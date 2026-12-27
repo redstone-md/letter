@@ -1,0 +1,17 @@
+id = "word-count"
+name = "Word count"
+version = "1.0.0"
+description = "Counts the words of a message and estimates the reading time."
+permissions = ["read-body"]
+
+[runtime]
+command = "python3"
+args = ["server.py"]
+
+[[actions]]
+id = "count"
+title = "Word count"
+result = "text"
+
+[actions.arguments]
+words_per_minute = "200"
