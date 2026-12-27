@@ -12,7 +12,7 @@ use url::Url;
 
 use crate::{
     canvas::Canvas,
-    fonts::Fonts,
+    engine::PageEngine,
     look::{Look, is_designed},
     page::{PageSource, Tile},
     resources::PageResources,
@@ -54,7 +54,7 @@ impl PageDocument {
     pub fn parse(
         source: &PageSource,
         look: Look,
-        fonts: &Fonts,
+        engine: &PageEngine,
         commands: Sender<Command>,
     ) -> Result<Self, PageError> {
         if source.markup.len() > LARGEST_MARKUP {
@@ -82,7 +82,7 @@ impl PageDocument {
                 UserAgentStylesheet::parse(&look.stylesheet(is_designed, source.hides_quotes)),
             ],
             net_provider: Some(Arc::new(resources)),
-            font_ctx: Some(fonts.context()),
+            font_ctx: Some(engine.fonts()),
             // Frames are not loaded beyond a limit, and this is above it.
             subdocument_depth: usize::MAX / 2,
             ..DocumentConfig::default()

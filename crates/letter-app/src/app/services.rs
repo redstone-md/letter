@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use letter_accounts::{AccountRepository, KeyringSecretStore, MemorySecretStore, SecretStore};
 use letter_core::{AppPaths, TomlFile};
-use letter_html::{Fonts, PictureLoader, RemotePictures};
+use letter_html::{PageEngine, PictureLoader, RemotePictures};
 use letter_mail::MailStore;
 use letter_modules::{AiModule, AiOptions, Module, ModuleHost};
 use letter_settings::Settings;
@@ -32,8 +32,8 @@ pub struct Services {
     pub spam: Arc<SpamFilter>,
     pub modules: Arc<ModuleHost>,
     pub ai: Arc<AiModule>,
-    /// Fonts for designed messages.
-    pub fonts: Arc<Fonts>,
+    /// Draws designed messages.
+    pub pages: Arc<PageEngine>,
     /// Fetches the pictures of messages the user trusts.
     pub pictures: Arc<dyn PictureLoader>,
     /// Whether accounts synchronise with their servers.
@@ -109,7 +109,7 @@ impl Services {
             spam: Arc::new(spam),
             modules: Arc::new(modules),
             ai,
-            fonts: Fonts::new(Assets::fonts().map(|font| font.into_owned()).collect()),
+            pages: PageEngine::new(Assets::fonts().map(|font| font.into_owned()).collect()),
             pictures,
             is_online,
         })

@@ -12,7 +12,7 @@ inside a GPUI layout on Linux.
 ## Decision
 `letter-html` lays messages out with Blitz, which combines the CSS engine of
 Firefox with its own layout, and paints them on the CPU into strips that GPUI
-shows as pictures. Every open message has its own thread. Blitz has no scripts,
+shows as pictures. An open message has a thread to itself, which later messages use again. Blitz has no scripts,
 and Letter answers all its requests for files itself.
 
 ## Consequences

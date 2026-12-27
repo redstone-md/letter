@@ -4,20 +4,16 @@ use std::{
         Arc,
         mpsc::{self, Sender},
     },
-    thread,
 };
 
 use futures::channel::mpsc::{UnboundedReceiver, unbounded};
 
 use crate::{
-    fonts::Fonts,
+    engine::PageEngine,
     look::{Look, has_quotes},
     resources::PictureLoader,
     worker::{Command, Worker},
 };
-
-/// Layout goes as deep as the markup is nested. Only used pages take memory.
-const STACK_SIZE: usize = 256 * 1024 * 1024;
 
 pub struct PageSource {
     pub markup: String,
@@ -73,7 +69,7 @@ pub enum Pointer {
     Leave,
 }
 
-/// An open page. It lives on its own thread, so a slow page holds up nothing
+/// An open page. It has a thread to itself, so a slow page holds up nothing
 /// else. Dropping it closes the page.
 pub struct Page {
     commands: Sender<Command>,
@@ -85,15 +81,15 @@ impl Page {
 
     pub fn open(
         source: PageSource,
-        fonts: Arc<Fonts>,
+        engine: &Arc<PageEngine>,
     ) -> std::io::Result<(Self, UnboundedReceiver<PageEvent>)> {
         let (commands, received) = mpsc::channel();
         let (events, updates) = unbounded();
         let sender = commands.clone();
-        thread::Builder::new()
-            .name("letter-page".into())
-            .stack_size(STACK_SIZE)
-            .spawn(move || Worker::run(source, &fonts, sender, &received, &events))?;
+        let shared = engine.clone();
+        engine
+            .threads
+            .run(move || Worker::run(source, &shared, sender, &received, &events))?;
         Ok((Self { commands }, updates))
     }
 

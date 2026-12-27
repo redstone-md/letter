@@ -6,7 +6,7 @@ use gpui::{
     Window,
 };
 use image::{Frame, RgbaImage};
-use letter_html::{Fonts, Look, Page, PageEvent, PageSource, PictureLoader, Pointer, Tile};
+use letter_html::{Look, Page, PageEngine, PageEvent, PageSource, PictureLoader, Pointer, Tile};
 use letter_mail::{MailStore, MessageId};
 
 use super::CopySelection;
@@ -17,7 +17,7 @@ const EXPECTED_HEIGHT: f32 = 160.;
 pub struct LetterOptions {
     pub message: MessageId,
     pub store: Arc<MailStore>,
-    pub fonts: Arc<Fonts>,
+    pub engine: Arc<PageEngine>,
     pub loader: Option<Arc<dyn PictureLoader>>,
     /// Whether to offer showing pictures of this sender from now on.
     pub can_trust: bool,
@@ -227,6 +227,6 @@ fn open_page(options: LetterOptions) -> anyhow::Result<(Page, UnboundedReceiver<
         hides_quotes: options.hides_quotes,
     };
     let hides_quotes = options.hides_quotes && source.has_quotes();
-    let (page, events) = Page::open(source, options.fonts)?;
+    let (page, events) = Page::open(source, &options.engine)?;
     Ok((page, events, hides_quotes))
 }

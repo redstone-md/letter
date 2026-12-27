@@ -9,9 +9,10 @@ use futures::channel::mpsc::UnboundedSender;
 
 use crate::{
     document::{PageDocument, PageError},
-    fonts::Fonts,
+    engine::PageEngine,
     look::Look,
     page::{PageEvent, PageSource, Pointer},
+    threads::Outcome,
 };
 
 pub(crate) enum Command {
@@ -27,7 +28,7 @@ pub(crate) enum Command {
 /// Owns the document of one page and draws what is visible.
 pub(crate) struct Worker<'a> {
     source: PageSource,
-    fonts: &'a Fonts,
+    engine: &'a PageEngine,
     commands: Sender<Command>,
     events: &'a UnboundedSender<PageEvent>,
     page: Option<PageDocument>,
@@ -47,14 +48,14 @@ impl<'a> Worker<'a> {
     /// wrong in it must cost this page only.
     pub fn run(
         source: PageSource,
-        fonts: &'a Fonts,
+        engine: &'a PageEngine,
         commands: Sender<Command>,
         received: &Receiver<Command>,
         events: &'a UnboundedSender<PageEvent>,
-    ) {
+    ) -> Outcome {
         let mut worker = Self {
             source,
-            fonts,
+            engine,
             commands,
             events,
             page: None,
@@ -68,14 +69,16 @@ impl<'a> Worker<'a> {
         };
         let outcome = catch_unwind(AssertUnwindSafe(|| worker.work(received)));
         match outcome {
-            Ok(Ok(())) => {}
+            Ok(Ok(())) => Outcome::Done,
             Ok(Err(error)) => {
                 tracing::warn!(%error, "a message is shown as text");
                 worker.emit(PageEvent::Failed);
+                Outcome::Done
             }
             Err(_) => {
                 tracing::error!("the page engine crashed; the message is shown as text");
                 worker.emit(PageEvent::Failed);
+                Outcome::Crashed
             }
         }
     }
@@ -132,7 +135,7 @@ impl<'a> Worker<'a> {
             (Some(look), Some(page)) if page.can_resize_to(&look) => page.resize(look),
             (Some(look), _) => {
                 let commands = self.commands.clone();
-                let page = PageDocument::parse(&self.source, look, self.fonts, commands)?;
+                let page = PageDocument::parse(&self.source, look, self.engine, commands)?;
                 self.page = Some(page);
             }
             (None, Some(page)) if refresh => page.lay_out(),

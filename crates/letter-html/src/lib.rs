@@ -3,14 +3,15 @@
 
 mod canvas;
 mod document;
-mod fonts;
+mod engine;
 mod look;
 mod page;
 mod remote;
 mod resources;
+mod threads;
 mod worker;
 
-pub use fonts::Fonts;
+pub use engine::PageEngine;
 pub use look::{Look, PageColors};
 pub use page::{Page, PageEvent, PageSource, Pointer, Tile};
 pub use remote::RemotePictures;

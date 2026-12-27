@@ -4,8 +4,8 @@ use std::sync::{Arc, Mutex};
 
 use futures::{StreamExt, channel::mpsc::UnboundedReceiver, executor::block_on};
 use letter_html::{
-    Fonts, Look, Page, PageColors, PageEvent, PageSource, PictureHandler, PictureLoader, Pointer,
-    Tile,
+    Look, Page, PageColors, PageEngine, PageEvent, PageSource, PictureHandler, PictureLoader,
+    Pointer, Tile,
 };
 use url::Url;
 
@@ -30,7 +30,7 @@ fn open(
         loader,
         hides_quotes: true,
     };
-    let (page, events) = Page::open(source, Fonts::new(Vec::new())).expect("a thread");
+    let (page, events) = Page::open(source, &PageEngine::new(Vec::new())).expect("a thread");
     page.set_look(Look {
         width: 600.,
         scale: 1.,

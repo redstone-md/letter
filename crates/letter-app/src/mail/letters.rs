@@ -113,7 +113,7 @@ impl Reader {
         LetterOptions {
             message: message.id,
             store: session.services.store.clone(),
-            fonts: session.services.fonts.clone(),
+            engine: session.services.pages.clone(),
             loader: shows_pictures.then(|| session.services.pictures.clone()),
             can_trust: !is_spam,
             hides_quotes: hides_quotes && !self.letters.with_quotes.contains(&message.id),
