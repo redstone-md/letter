@@ -1,0 +1,71 @@
+# Getting started
+
+## Prerequisites
+
+- Stable Rust, tested with 1.100.
+- macOS: Xcode with its command line tools.
+- Windows: Visual Studio Build Tools with the C++ workload.
+- Debian or Ubuntu:
+
+```bash
+sudo apt-get install build-essential libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libfontconfig-dev libfreetype-dev
+```
+
+Linux also needs a Vulkan driver, and a Secret Service such as GNOME Keyring
+or KWallet for passwords.
+
+## Run
+
+```bash
+cargo run -- --demo
+```
+
+The demo shows sample mail in memory and writes nothing to disk. Without
+`--demo` Letter asks for a mailbox:
+
+```bash
+cargo run --release
+```
+
+## Connecting a mailbox
+
+Letter signs in with a password over IMAP and SMTP.
+
+- Gmail, iCloud, Yahoo: create an app password on the account's security page.
+- Outlook.com and Microsoft 365 accept only OAuth, which Letter does not
+  support yet.
+- Other providers: servers are guessed as `imap.<domain>` and
+  `smtp.<domain>`. Press **Servers** to enter `host` or `host:port`. Ports 143
+  and 587 use STARTTLS, others TLS. A server on `localhost` is used without
+  encryption.
+
+## Shortcuts
+
+Use Cmd instead of Ctrl on macOS.
+
+| Keys | Action |
+|---|---|
+| Ctrl+N | New message |
+| Ctrl+F | Search |
+| Ctrl+1, Ctrl+2 | Mail, messenger |
+| Ctrl+R, F5 | Check for mail |
+| Ctrl+, | Settings |
+| ↑ ↓ | Previous, next message or chat |
+| E, Delete | Archive, delete |
+| Ctrl+Enter | Send. In chats Enter sends and Shift+Enter breaks the line |
+| Escape | Back to mail |
+
+## Checks
+
+```bash
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
+
+One test runs against a real IMAP server. It starts its own Dovecot from a
+temporary directory, so it needs `dovecot-imapd` and root:
+
+```bash
+cargo test -p letter-mail --test servers -- --ignored
+```

@@ -1,0 +1,50 @@
+# Configuration
+
+Everything on the settings page is stored in files that can also be edited by
+hand while Letter is closed.
+
+| System | Configuration | Data |
+|---|---|---|
+| Linux | `~/.config/letter` | `~/.local/share/letter` |
+| macOS | `~/Library/Application Support/md.Redstone.Letter` | the same |
+| Windows | `%APPDATA%\Redstone\Letter\config` | `%LOCALAPPDATA%\Redstone\Letter\data` |
+
+| File | Contents |
+|---|---|
+| `settings.toml` | Preferences, below |
+| `accounts.toml` | Accounts and servers, without passwords |
+| `themes/*.toml` | Your themes |
+| `modules/*/` | [Modules](domains/modules.md) |
+| data: `mail.sqlite3` | Local copy of mail, not encrypted |
+| data: `spam.toml` | What the spam filter has learned |
+
+Passwords and API keys are kept in the system keychain only.
+
+## `settings.toml`
+
+| Key | Default | Meaning |
+|---|---|---|
+| `mode` | `"mail"` | `"mail"` or `"messenger"` |
+| `mcp-server` | `false` | Allows `letter mcp` to serve mail |
+| `appearance.theme` | `"airmail"` | Theme id: its file name without `.toml` |
+| `appearance.density` | `"comfortable"` | Or `"compact"` |
+| `appearance.font-size` | `14.0` | Base text size in pixels |
+| `appearance.language` | the system's | `"en"` or `"ru"` |
+| `spam.move-automatically` | `true` | Moves suspected spam to the spam folder |
+| `spam.threshold` | `0.95` | Score from 0 to 1 that counts as spam |
+| `modules.enabled` | `[]` | Ids of enabled modules |
+| `modules.options.ai.base-url` | `"http://localhost:11434/v1"` | OpenAI-compatible API |
+| `modules.options.ai.model` | `"llama3.2"` | Model name |
+
+## Themes
+
+A theme is a TOML file with a name, a kind and 13 colours. Copy one of
+[the built-in themes](../crates/letter-settings/themes) into `themes/`, change
+it and restart Letter. A broken theme is reported and skipped.
+
+## Environment variables
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `LETTER_HOME` | not set | Keeps configuration and data under this directory, for portable use |
+| `LETTER_LOG` | `warn` | Log filter for stderr, for example `letter=debug` |

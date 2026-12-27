@@ -1,0 +1,69 @@
+# Architecture
+
+Letter is a Cargo workspace. Each business domain is a crate with its own
+layers; `letter-app` is the only crate that knows GPUI.
+
+```mermaid
+flowchart TD
+    app[letter-app<br>GPUI interface, wiring] --> mail[letter-mail]
+    app --> modules[letter-modules]
+    app --> import[letter-import]
+    app --> spam[letter-spam]
+    app --> settings[letter-settings]
+    modules --> mail
+    modules --> accounts
+    import --> accounts[letter-accounts]
+    mail --> accounts
+    accounts --> core[letter-core<br>paths, TOML files]
+    mail --> core
+    settings --> core
+```
+
+| Crate | Responsibility | Guide |
+|---|---|---|
+| `letter-core` | Data directories, atomic TOML files | [configuration](configuration.md) |
+| `letter-accounts` | Accounts, server presets, secret storage | [accounts](domains/accounts.md) |
+| `letter-mail` | Messages, SQLite store, IMAP, SMTP, synchronisation | [mail](domains/mail.md) |
+| `letter-spam` | The local learning filter | [spam](domains/spam.md) |
+| `letter-settings` | Preferences and themes | [configuration](configuration.md) |
+| `letter-import` | Accounts from Thunderbird and Mailspring | [accounts](domains/accounts.md) |
+| `letter-modules` | Modules, AI assistant, MCP client and server | [modules](domains/modules.md) |
+| `letter-app` | Windows, views, own components, dependency wiring | below |
+
+## Layers
+
+- `domain/` holds types and rules and does no I/O.
+- `application/` holds use cases, such as `MailSynchronizer` and `Outbox`.
+- `infrastructure/` talks to SQLite, servers and the operating system.
+
+Small crates keep these roles in single files instead of folders.
+
+## Inside `letter-app`
+
+```
+src/
+├── app/        # composition root: Services, gateway, demo data, launch
+├── session/    # Session, the state every view observes, and its operations
+├── workspace/  # window layout, account rail, folder sidebar, shortcuts
+├── mail/       # message list, reader, composer, module actions
+├── messenger/  # chat list and chat view
+├── accounts/   # account form and import
+├── settings/   # settings page
+└── shared/     # palette, dates, error texts, own UI components
+```
+
+Views never call the network. They call `Session`, which starts work on a
+Tokio runtime and applies the result on the interface thread. `MailGateway`
+separates changes that must reach a server (`OnlineGateway`) from the demo
+(`LocalGateway`).
+
+## Flow of a new message
+
+1. A worker per account opens a connection that watches the inbox, then
+   synchronises all folders over a second connection.
+2. New messages are parsed, scored by the spam filter and stored.
+3. The worker reports to `Session`, which moves suspected spam if the user
+   allows it and reloads the visible lists from SQLite.
+4. The worker waits on the watching connection (IMAP IDLE) until the server
+   reports a change. After an error it retries with growing delays, from
+   15 seconds to 15 minutes.
