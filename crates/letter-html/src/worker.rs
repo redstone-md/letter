@@ -1,0 +1,211 @@
+use std::{
+    collections::HashMap,
+    ops::Range,
+    panic::{AssertUnwindSafe, catch_unwind},
+    sync::mpsc::{Receiver, Sender, TryRecvError},
+};
+
+use futures::channel::mpsc::UnboundedSender;
+
+use crate::{
+    document::{PageDocument, PageError},
+    fonts::Fonts,
+    look::Look,
+    page::{PageEvent, PageSource, Pointer},
+};
+
+pub(crate) enum Command {
+    Look(Look),
+    Show(Range<usize>),
+    Point(Pointer),
+    Copy,
+    /// A picture or a stylesheet arrived.
+    Refresh,
+    Close,
+}
+
+/// Owns the document of one page and draws what is visible.
+pub(crate) struct Worker<'a> {
+    source: PageSource,
+    fonts: &'a Fonts,
+    commands: Sender<Command>,
+    events: &'a UnboundedSender<PageEvent>,
+    page: Option<PageDocument>,
+    next_look: Option<Look>,
+    needs_layout: bool,
+    visible: Range<usize>,
+    /// Grows with every change. A tile drawn before it is out of date.
+    revision: u64,
+    drawn: HashMap<usize, u64>,
+    hovered: Option<String>,
+    /// The link under the button when it went down.
+    pressed: Option<String>,
+}
+
+impl<'a> Worker<'a> {
+    /// Runs until the page is closed. The engine is young: whatever goes
+    /// wrong in it must cost this page only.
+    pub fn run(
+        source: PageSource,
+        fonts: &'a Fonts,
+        commands: Sender<Command>,
+        received: &Receiver<Command>,
+        events: &'a UnboundedSender<PageEvent>,
+    ) {
+        let mut worker = Self {
+            source,
+            fonts,
+            commands,
+            events,
+            page: None,
+            next_look: None,
+            needs_layout: false,
+            visible: 0..0,
+            revision: 0,
+            drawn: HashMap::new(),
+            hovered: None,
+            pressed: None,
+        };
+        let outcome = catch_unwind(AssertUnwindSafe(|| worker.work(received)));
+        match outcome {
+            Ok(Ok(())) => {}
+            Ok(Err(error)) => {
+                tracing::warn!(%error, "a message is shown as text");
+                worker.emit(PageEvent::Failed);
+            }
+            Err(_) => {
+                tracing::error!("the page engine crashed; the message is shown as text");
+                worker.emit(PageEvent::Failed);
+            }
+        }
+    }
+
+    fn emit(&self, event: PageEvent) {
+        // Nobody listens once the page is closed.
+        self.events.unbounded_send(event).ok();
+    }
+
+    fn work(&mut self, received: &Receiver<Command>) -> Result<(), PageError> {
+        loop {
+            // Everything that waits is taken first, so that a burst of
+            // resizes or pointer moves costs one drawing.
+            loop {
+                match received.try_recv() {
+                    Ok(Command::Close) | Err(TryRecvError::Disconnected) => return Ok(()),
+                    Ok(command) => self.take(command),
+                    Err(TryRecvError::Empty) => break,
+                }
+            }
+            self.lay_out()?;
+            if self.draw_next() {
+                continue;
+            }
+            match received.recv() {
+                Ok(Command::Close) | Err(_) => return Ok(()),
+                Ok(command) => self.take(command),
+            }
+        }
+    }
+
+    fn take(&mut self, command: Command) {
+        match command {
+            Command::Look(look) => self.next_look = Some(look),
+            Command::Show(tiles) => {
+                // Tiles out of sight are dropped by the receiver.
+                self.drawn.retain(|index, _| tiles.contains(index));
+                self.visible = tiles;
+            }
+            Command::Refresh => self.needs_layout = true,
+            Command::Point(pointer) => self.point(pointer),
+            Command::Copy => {
+                if let Some(text) = self.page.as_ref().and_then(PageDocument::selected_text) {
+                    self.emit(PageEvent::Copied(text));
+                }
+            }
+            Command::Close => {}
+        }
+    }
+
+    fn lay_out(&mut self) -> Result<(), PageError> {
+        let refresh = std::mem::take(&mut self.needs_layout);
+        match (self.next_look.take(), &mut self.page) {
+            (Some(look), Some(page)) if page.can_resize_to(&look) => page.resize(look),
+            (Some(look), _) => {
+                let commands = self.commands.clone();
+                let page = PageDocument::parse(&self.source, look, self.fonts, commands)?;
+                self.page = Some(page);
+            }
+            (None, Some(page)) if refresh => page.lay_out(),
+            _ => return Ok(()),
+        }
+        self.revision += 1;
+        if let Some(page) = &self.page {
+            self.emit(PageEvent::Layout {
+                height: page.height(),
+                is_designed: page.is_designed,
+                blocked: page.blocked(),
+            });
+        }
+        Ok(())
+    }
+
+    /// Draws one tile that is out of date; false when there is none.
+    fn draw_next(&mut self) -> bool {
+        let Some(page) = &mut self.page else {
+            return false;
+        };
+        let outdated = self
+            .visible
+            .clone()
+            .find(|index| self.drawn.get(index) != Some(&self.revision));
+        let Some(index) = outdated else {
+            return false;
+        };
+        self.drawn.insert(index, self.revision);
+        if let Some(tile) = page.draw(index) {
+            self.emit(PageEvent::Tile(tile));
+        }
+        true
+    }
+
+    fn point(&mut self, pointer: Pointer) {
+        let Some(page) = &mut self.page else {
+            return;
+        };
+        match pointer {
+            Pointer::Move(x, y) => {
+                let link = page.link_at(x, y);
+                self.hover(link);
+            }
+            Pointer::Leave => self.hover(None),
+            Pointer::Down(x, y) => {
+                self.pressed = page.link_at(x, y);
+                if page.select_from(x, y) {
+                    self.revision += 1;
+                }
+            }
+            Pointer::Drag(x, y) => {
+                if page.select_to(x, y) {
+                    self.revision += 1;
+                }
+            }
+            Pointer::Up(x, y) => {
+                let link = page.link_at(x, y);
+                let pressed = self.pressed.take();
+                if let Some(link) = link
+                    && pressed.as_ref() == Some(&link)
+                    && page.selected_text().is_none()
+                {
+                    self.emit(PageEvent::Open(link));
+                }
+            }
+        }
+    }
+
+    fn hover(&mut self, link: Option<String>) {
+        if self.hovered != link {
+            self.hovered.clone_from(&link);
+            self.emit(PageEvent::Hover(link));
+        }
+    }
+}

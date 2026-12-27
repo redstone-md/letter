@@ -15,7 +15,10 @@ pub use domain::{
     draft::Draft,
     error::MailError,
     folder::{FolderId, FolderRole, MailFolder},
-    message::{Attachment, IncomingMessage, Message, MessageId, MessageState, MessageSummary},
+    message::{
+        Attachment, HtmlBody, IncomingMessage, InlineImage, Message, MessageId, MessageState,
+        MessageSummary,
+    },
     reply_text::ReplyText,
     scope::MailScope,
 };

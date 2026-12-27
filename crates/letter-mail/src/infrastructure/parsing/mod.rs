@@ -3,7 +3,7 @@ use mail_parser::{Headers, MessageParser, MessageRef};
 
 use crate::domain::{
     address::Address,
-    message::{Attachment, IncomingMessage},
+    message::{Attachment, HtmlBody, IncomingMessage, InlineImage},
 };
 
 const SPAM_HEADERS: &[&str] = &["X-Spam-Flag", "X-Spam-Status", "X-Spam"];
@@ -39,13 +39,15 @@ impl MimeParser {
                 .unwrap_or_default()
         };
 
+        let html = Self::html(parsed.root());
         Some(IncomingMessage {
             in_reply_to: list(parsed.in_reply_to()).into_iter().next(),
             references: list(parsed.references()),
             is_mailing_list: parsed.headers().contains("List-Id"),
             flagged_as_spam: Self::is_flagged_as_spam(parsed.headers()),
             body: Self::body(parsed.root()),
-            attachments: Self::attachments(parsed.root()),
+            attachments: Self::attachments(parsed.root(), html.as_ref()),
+            html,
             rfc_id,
             from,
             recipients,
@@ -79,9 +81,40 @@ impl MimeParser {
         lines.join("\n").trim_end().to_owned()
     }
 
-    fn attachments(message: MessageRef<'_>) -> Vec<Attachment> {
+    /// `None` for plain text messages. Several HTML parts follow one another.
+    fn html(message: MessageRef<'_>) -> Option<HtmlBody> {
+        let markup = message
+            .html_body()
+            .filter(|part| part.is_content_type("text", "html"))
+            .filter_map(|part| part.text().map(|text| text.into_owned()))
+            .collect::<Vec<_>>()
+            .join("\n");
+        if markup.trim().is_empty() {
+            return None;
+        }
+        let images = message
+            .parts()
+            .filter_map(|part| {
+                let content_id = part.content_id()?;
+                let is_used =
+                    markup.contains(content_id) || markup.contains(&content_id.replace('@', "%40"));
+                is_used.then(|| InlineImage {
+                    content_id: content_id.to_owned(),
+                    data: part.decoded().into_owned(),
+                })
+            })
+            .collect();
+        Some(HtmlBody { markup, images })
+    }
+
+    /// Pictures shown in the text are not attachments.
+    fn attachments(message: MessageRef<'_>, html: Option<&HtmlBody>) -> Vec<Attachment> {
+        let is_shown = |id: &str| {
+            html.is_some_and(|html| html.images.iter().any(|image| image.content_id == id))
+        };
         message
             .attachments()
+            .filter(|part| !part.content_id().is_some_and(is_shown))
             .filter_map(|part| {
                 Some(Attachment {
                     name: part.attachment_name()?.to_owned(),
@@ -126,5 +159,31 @@ mod tests {
         assert!(message.is_mailing_list && message.flagged_as_spam);
         assert!(message.body.contains("Первый") && message.body.contains("Второй"));
         assert!(!message.body.contains("color:red"));
+        assert!(
+            message
+                .html
+                .is_some_and(|html| html.markup.contains("color:red"))
+        );
+    }
+
+    #[test]
+    fn a_picture_in_the_text_is_not_an_attachment() {
+        let raw = "From: ann@example.com\r\n\
+            Content-Type: multipart/related; boundary=b\r\n\r\n\
+            --b\r\nContent-Type: text/html\r\n\r\n<img src=\"cid:logo@mail\">\r\n\
+            --b\r\nContent-Type: image/png; name=logo.png\r\nContent-ID: <logo@mail>\r\n\
+            Content-Transfer-Encoding: base64\r\n\r\nUE5H\r\n\
+            --b\r\nContent-Type: application/pdf; name=plan.pdf\r\n\r\nPDF\r\n--b--\r\n";
+
+        let message = MimeParser
+            .parse(raw.as_bytes(), Utc::now())
+            .expect("a message");
+
+        let html = message.html.expect("a designed version");
+        assert_eq!(html.images.len(), 1);
+        assert_eq!(html.images[0].content_id, "logo@mail");
+        assert_eq!(html.images[0].data, b"PNG");
+        assert_eq!(message.attachments.len(), 1);
+        assert_eq!(message.attachments[0].name, "plan.pdf");
     }
 }

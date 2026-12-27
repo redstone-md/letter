@@ -1,9 +1,13 @@
+mod newsletter;
+
 use chrono::{TimeDelta, Utc};
 use letter_accounts::{Account, AccountId};
 use letter_mail::{
     Address, Attachment, FolderRole, IncomingMessage, MailError, MailStore, MessageState,
 };
 use rust_i18n::t;
+
+pub use newsletter::Pictures;
 
 const WORK: &str = "mira@northwind.example";
 const PERSONAL: &str = "mira.sol@letterbox.example";
@@ -20,6 +24,7 @@ struct Sample {
     seen: bool,
     parent: Option<&'static str>,
     attachment: Option<(&'static str, u64)>,
+    is_newsletter: bool,
 }
 
 impl Sample {
@@ -40,6 +45,7 @@ impl Sample {
             seen,
             parent: None,
             attachment: None,
+            is_newsletter: false,
         }
     }
 
@@ -60,6 +66,7 @@ impl Sample {
             seen: true,
             parent: Some(parent),
             attachment: None,
+            is_newsletter: false,
         }
     }
 
@@ -70,6 +77,11 @@ impl Sample {
 
     const fn attached(mut self, name: &'static str, size: u64) -> Self {
         self.attachment = Some((name, size));
+        self
+    }
+
+    const fn designed(mut self) -> Self {
+        self.is_newsletter = true;
         self
     }
 
@@ -92,6 +104,7 @@ const SAMPLES: &[Sample] = &[
     Sample::received(WORK, "review-3", TOMAS, 64, false).replying_to("review-2"),
     Sample::sent(WORK, "review-2", TOMAS.1, 95, "review-1"),
     Sample::received(WORK, "review-1", TOMAS, 140, true),
+    Sample::received(PERSONAL, "news", LIBRARY, 60 * 7, false).designed(),
     Sample::received(PERSONAL, "library", LIBRARY, 60 * 26, true),
     Sample::received(WORK, "print", PRINTER, 60 * 29, true).attached("quote-1187.pdf", 184_000),
     Sample::sent(PERSONAL, "tent-2", LEO.1, 60 * 49, "tent-1"),
@@ -121,15 +134,20 @@ pub fn fill(store: &MailStore) -> Result<(), MailError> {
         let account = AccountId::from_address(sample.account);
         let folder = store.folder_with_role(&account, sample.role)?;
         let (name, email) = sample.from.unwrap_or(("Mira Sol", sample.account));
+        let subject = t!(format!("demo.{}.subject", sample.text)).into_owned();
+        let body = t!(format!("demo.{}.body", sample.text)).into_owned();
         let message = IncomingMessage {
             rfc_id: format!("{}@demo", sample.text),
             in_reply_to: sample.parent.map(|parent| format!("{parent}@demo")),
             references: Vec::new(),
             from: Address::new(name, email),
             recipients: vec![Address::new("", sample.to)],
-            subject: t!(format!("demo.{}.subject", sample.text)).into_owned(),
+            html: sample
+                .is_newsletter
+                .then(|| newsletter::design(&subject, &body)),
+            subject,
             sent_at: Utc::now() - TimeDelta::minutes(sample.minutes_ago),
-            body: t!(format!("demo.{}.body", sample.text)).into_owned(),
+            body,
             attachments: sample
                 .attachment
                 .map(|(name, size)| Attachment {
@@ -138,7 +156,7 @@ pub fn fill(store: &MailStore) -> Result<(), MailError> {
                 })
                 .into_iter()
                 .collect(),
-            is_mailing_list: false,
+            is_mailing_list: sample.is_newsletter,
             flagged_as_spam: false,
         };
         let state = MessageState {

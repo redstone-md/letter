@@ -9,6 +9,10 @@ use crate::shared::{
     ui::{Avatar, Hover, IconButton, IconName, icon, linked_text},
 };
 
+const AVATAR: gpui::Pixels = px(36.);
+/// Aligns text with the name beside the avatar.
+const TEXT_INDENT: gpui::Pixels = px(48.);
+
 impl Reader {
     /// An earlier message of the thread on one line.
     pub(super) fn folded_message(
@@ -83,9 +87,40 @@ impl Reader {
             .into_any_element()
     }
 
-    pub(super) fn open_message(index: usize, message: &Message, cx: &Context<Self>) -> AnyElement {
+    pub(super) fn open_message(
+        &mut self,
+        index: usize,
+        message: &Message,
+        cx: &mut Context<Self>,
+    ) -> gpui::Div {
         let palette = Palette::of(cx);
-        let text = ReplyText::split(&message.body);
+        // Earlier messages of the thread are above, so quotes only repeat them.
+        let letter = self.letter(message, index > 0, cx);
+        let body = match letter {
+            Some(letter) => div().pt_3().child(letter),
+            None => {
+                let text = ReplyText::split(&message.body);
+                div()
+                    .pt_2()
+                    .pl(TEXT_INDENT)
+                    .line_height(gpui::relative(1.55))
+                    .child(linked_text(("body", index), text.fresh, cx))
+            }
+        };
+        div()
+            .py_5()
+            .flex()
+            .flex_col()
+            .when(index > 0, |this| {
+                this.border_t_1().border_color(palette.border)
+            })
+            .child(self.message_header(index, message, cx))
+            .child(body)
+            .children(attachment_chips(&message.attachments, cx).map(|chips| chips.pl(TEXT_INDENT)))
+    }
+
+    fn message_header(&self, index: usize, message: &Message, cx: &Context<Self>) -> gpui::Div {
+        let palette = Palette::of(cx);
         let recipients = message
             .recipients
             .iter()
@@ -93,77 +128,68 @@ impl Reader {
             .collect::<Vec<_>>()
             .join(", ");
         let body = message.body.clone();
-        div()
-            .py_5()
-            .flex()
-            .gap_3()
-            .when(index > 0, |this| {
-                this.border_t_1().border_color(palette.border)
-            })
-            .child(Avatar::new(
-                message.from.display_name().to_owned(),
-                message.from.email.clone(),
-                px(36.),
-            ))
+        let names = div()
+            .flex_1()
+            .min_w_0()
             .child(
                 div()
-                    .flex_1()
-                    .min_w_0()
                     .flex()
-                    .flex_col()
-                    .gap_1()
+                    .items_center()
+                    .gap_2()
                     .child(
                         div()
-                            .flex()
-                            .items_center()
-                            .gap_2()
-                            .child(
-                                div()
-                                    .font_weight(FontWeight::SEMIBOLD)
-                                    .child(message.from.display_name().to_owned()),
-                            )
-                            // The address is always visible: a name proves nothing.
-                            .child(
-                                div()
-                                    .flex_1()
-                                    .min_w_0()
-                                    .truncate()
-                                    .text_size(px(12.5))
-                                    .text_color(palette.muted)
-                                    .child(message.from.email.clone()),
-                            )
-                            .child(
-                                div()
-                                    .flex_none()
-                                    .text_size(px(12.5))
-                                    .text_color(palette.muted)
-                                    .child(DateLabel::new(message.sent_at).full()),
-                            )
-                            .child(
-                                IconButton::new(("copy", index), IconName::Copy, t!("action.copy"))
-                                    .on_click(move |_, _, cx| {
-                                        cx.write_to_clipboard(ClipboardItem::new_string(
-                                            body.clone(),
-                                        ));
-                                    }),
-                            ),
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(message.from.display_name().to_owned()),
                     )
+                    // The address is always visible: a name proves nothing.
                     .child(
                         div()
+                            .flex_1()
+                            .min_w_0()
                             .truncate()
                             .text_size(px(12.5))
                             .text_color(palette.muted)
-                            .child(t!("mail.to", names = recipients).into_owned()),
-                    )
+                            .child(message.from.email.clone()),
+                    ),
+            )
+            .child(
+                div()
+                    .truncate()
+                    .text_size(px(12.5))
+                    .text_color(palette.muted)
+                    .child(t!("mail.to", names = recipients).into_owned()),
+            );
+        div()
+            .flex()
+            .items_center()
+            .gap_3()
+            .child(Avatar::new(
+                message.from.display_name().to_owned(),
+                message.from.email.clone(),
+                AVATAR,
+            ))
+            .child(names)
+            .child(
+                div()
+                    .flex()
+                    .flex_none()
+                    .items_center()
+                    .gap_1()
                     .child(
                         div()
-                            .pt_2()
-                            .line_height(gpui::relative(1.55))
-                            .child(linked_text(("body", index), text.fresh, cx)),
+                            .pr_1()
+                            .text_size(px(12.5))
+                            .text_color(palette.muted)
+                            .child(DateLabel::new(message.sent_at).full()),
                     )
-                    .children(attachment_chips(&message.attachments, cx)),
+                    .children(self.version_button(index, message, cx))
+                    .child(
+                        IconButton::new(("copy", index), IconName::Copy, t!("action.copy"))
+                            .on_click(move |_, _, cx| {
+                                cx.write_to_clipboard(ClipboardItem::new_string(body.clone()));
+                            }),
+                    ),
             )
-            .into_any_element()
     }
 }
 

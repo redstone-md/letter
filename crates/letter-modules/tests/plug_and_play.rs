@@ -23,6 +23,7 @@ fn message(body: &str) -> Message {
         sent_at: Utc::now(),
         state: MessageState::default(),
         outgoing: false,
+        has_html: false,
         attachments: Vec::new(),
     }
 }

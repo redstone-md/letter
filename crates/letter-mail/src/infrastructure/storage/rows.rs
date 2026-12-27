@@ -15,7 +15,8 @@ pub(super) const SUMMARY_COLUMNS: &str = "m.id, m.account, m.folder, m.thread_ke
 
 pub(super) const MESSAGE_COLUMNS: &str = "m.id, m.account, m.folder, m.thread_key, m.from_name,
     m.from_email, m.subject, m.body, m.sent_at, m.uid, m.seen, m.flagged, m.spam_score,
-    m.outgoing, m.attachments, m.rfc_id, m.refs, m.chat_key, m.recipients";
+    m.outgoing, m.attachments, m.rfc_id, m.refs, m.chat_key, m.recipients,
+    EXISTS (SELECT 1 FROM message_html h WHERE h.message = m.id)";
 
 pub(super) fn to_json<T: Serialize>(value: &T) -> rusqlite::Result<String> {
     serde_json::to_string(value)
@@ -75,5 +76,6 @@ pub(super) fn message_from_row(row: &Row<'_>) -> rusqlite::Result<Message> {
         references: from_json(row, 16)?,
         chat_key: row.get(17)?,
         recipients: from_json(row, 18)?,
+        has_html: row.get(19)?,
     })
 }

@@ -107,6 +107,7 @@ impl MailGateway for LocalGateway {
             subject: draft.subject.clone(),
             sent_at: now,
             body: draft.body.clone(),
+            html: None,
             attachments: Vec::new(),
             is_mailing_list: false,
             flagged_as_spam: false,

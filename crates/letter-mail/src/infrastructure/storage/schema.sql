@@ -33,6 +33,19 @@ CREATE TABLE messages (
     UNIQUE (folder, uid)
 );
 
+-- Kept apart from messages, so lists never read it. Compressed with zlib.
+CREATE TABLE message_html (
+    message INTEGER PRIMARY KEY REFERENCES messages (id) ON DELETE CASCADE,
+    markup  BLOB NOT NULL
+);
+
+CREATE TABLE inline_images (
+    message    INTEGER NOT NULL REFERENCES messages (id) ON DELETE CASCADE,
+    content_id TEXT NOT NULL,
+    data       BLOB NOT NULL,
+    PRIMARY KEY (message, content_id)
+) WITHOUT ROWID;
+
 CREATE INDEX messages_by_folder ON messages (folder, sent_at DESC);
 CREATE INDEX messages_unread ON messages (folder) WHERE seen = 0;
 CREATE INDEX messages_by_chat ON messages (account, chat_key, sent_at);

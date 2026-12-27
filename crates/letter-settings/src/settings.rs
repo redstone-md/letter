@@ -84,6 +84,26 @@ pub struct ModuleSettings {
     pub options: BTreeMap<String, BTreeMap<String, String>>,
 }
 
+/// Pictures that a message fetches from the internet. Fetching them tells the
+/// sender when and where the message was opened.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "kebab-case")]
+pub struct PictureSettings {
+    pub show_always: bool,
+    /// Addresses whose pictures are shown without asking.
+    pub trusted_senders: BTreeSet<String>,
+}
+
+impl PictureSettings {
+    pub fn trust(&mut self, sender: &str) {
+        self.trusted_senders.insert(sender.to_lowercase());
+    }
+
+    pub fn allows(&self, sender: &str) -> bool {
+        self.show_always || self.trusted_senders.contains(&sender.to_lowercase())
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "kebab-case")]
 pub struct Settings {
@@ -92,5 +112,6 @@ pub struct Settings {
     pub mcp_server: bool,
     pub appearance: Appearance,
     pub spam: SpamSettings,
+    pub pictures: PictureSettings,
     pub modules: ModuleSettings,
 }

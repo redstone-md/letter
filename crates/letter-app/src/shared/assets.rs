@@ -15,12 +15,14 @@ pub struct Assets;
 
 impl Assets {
     pub fn load_fonts(cx: &App) -> Result<()> {
-        let fonts = Self::iter()
+        cx.text_system().add_fonts(Self::fonts().collect())
+    }
+
+    pub fn fonts() -> impl Iterator<Item = Cow<'static, [u8]>> {
+        Self::iter()
             .filter(|path| path.starts_with("fonts/"))
             .filter_map(|path| Self::get(&path))
             .map(|file| file.data)
-            .collect();
-        cx.text_system().add_fonts(fonts)
     }
 }
 

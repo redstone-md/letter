@@ -35,6 +35,8 @@ Passwords and API keys are kept in the system keychain only.
 | `appearance.language` | the system's | `"en"` or `"ru"` |
 | `spam.move-automatically` | `true` | Moves suspected spam to the spam folder |
 | `spam.threshold` | `0.95` | Score from 0 to 1 that counts as spam |
+| `pictures.show-always` | `false` | Loads pictures from the internet without asking, except in spam |
+| `pictures.trusted-senders` | `[]` | Addresses whose pictures are always loaded, except in spam |
 | `modules.enabled` | `[]` | Ids of enabled modules |
 | `modules.options.ai.base-url` | `"http://localhost:11434/v1"` | OpenAI-compatible API |
 | `modules.options.ai.model` | `"llama3.2"` | Model name |

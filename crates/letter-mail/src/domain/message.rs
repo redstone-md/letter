@@ -13,6 +13,21 @@ pub struct Attachment {
     pub size: u64,
 }
 
+/// A picture that travels inside the message.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InlineImage {
+    /// The name the HTML refers to as `cid:…`.
+    pub content_id: String,
+    pub data: Vec<u8>,
+}
+
+/// The designed version of a message.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct HtmlBody {
+    pub markup: String,
+    pub images: Vec<InlineImage>,
+}
+
 /// A message parsed from its source, not yet stored.
 #[derive(Debug, Clone, PartialEq)]
 pub struct IncomingMessage {
@@ -24,6 +39,7 @@ pub struct IncomingMessage {
     pub subject: String,
     pub sent_at: DateTime<Utc>,
     pub body: String,
+    pub html: Option<HtmlBody>,
     pub attachments: Vec<Attachment>,
     pub is_mailing_list: bool,
     /// The receiving server already marked the message as spam.
@@ -73,4 +89,6 @@ pub struct Message {
     pub state: MessageState,
     pub outgoing: bool,
     pub attachments: Vec<Attachment>,
+    /// `MailStore::html` returns the designed version.
+    pub has_html: bool,
 }

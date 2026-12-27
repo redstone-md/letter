@@ -4,7 +4,7 @@ use gpui::{Context, Entity, FontWeight, ScrollHandle, SharedString, Window, div,
 use letter_mail::MessageId;
 use rust_i18n::t;
 
-use super::module_panel;
+use super::{letters::Letters, module_panel};
 use crate::{
     session::{ModuleOutput, Session},
     shared::{
@@ -25,6 +25,7 @@ pub struct Reader {
     thread_key: Option<String>,
     /// Earlier messages the user asked to see.
     pub(super) unfolded: HashSet<MessageId>,
+    pub(super) letters: Letters,
     scroll: ScrollHandle,
     smooth: SmoothScroll,
 }
@@ -46,6 +47,7 @@ impl Reader {
             reply,
             thread_key: None,
             unfolded: HashSet::new(),
+            letters: Letters::default(),
             smooth: SmoothScroll::new(&scroll),
             scroll,
         }
@@ -60,6 +62,7 @@ impl Reader {
         if key != self.thread_key {
             self.thread_key = key;
             self.unfolded.clear();
+            self.letters = Letters::default();
             self.smooth.stop();
             self.scroll.set_offset(gpui::Point::default());
             self.reply.update(cx, |reply, cx| reply.set_text("", cx));
@@ -139,11 +142,11 @@ impl Render for Reader {
             .map(|(index, message)| {
                 let is_open = index == last || message.id == selected.id;
                 if self.unfolded.contains(&message.id) {
-                    let unfolded = div().child(Self::open_message(index, message, cx));
+                    let unfolded = div().child(self.open_message(index, message, cx));
                     let id = ("unfolded", message.id.0 as u64);
                     enter(unfolded, id, Duration::ZERO, 10.).into_any_element()
                 } else if is_open {
-                    Self::open_message(index, message, cx)
+                    self.open_message(index, message, cx).into_any_element()
                 } else {
                     Self::folded_message(index, message, window, cx)
                 }
@@ -184,7 +187,14 @@ impl Render for Reader {
             .flex_col()
             .child(self.toolbar(&selected, cx))
             .children(module_panel(&self.session, cx))
-            .child(div().flex_1().min_h_0().child(self.smooth.wrap(content)))
+            .child(
+                div()
+                    .relative()
+                    .flex_1()
+                    .min_h_0()
+                    .child(self.smooth.wrap(content))
+                    .children(self.letters.link_target(cx)),
+            )
             .child(self.reply_box(cx))
     }
 }

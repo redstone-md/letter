@@ -12,6 +12,6 @@ The interface is written in Rust with GPUI, which draws on the GPU. Letter has
 its own components in `letter-app/src/shared/ui`, including the text field.
 
 ## Consequences
-One process and one language. There is no HTML renderer, so HTML mail is shown
-as text. GPUI is below 1.0, so its updates can break code; only `letter-app`
+One process and one language. GPUI has no HTML renderer; see
+[0003](0003-blitz-draws-html-mail.md). GPUI is below 1.0, so its updates can break code; only `letter-app`
 depends on it.

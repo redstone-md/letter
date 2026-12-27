@@ -1,4 +1,5 @@
 mod folders;
+mod html;
 mod messages;
 mod queries;
 mod rows;
@@ -14,7 +15,9 @@ use rusqlite::Connection;
 use crate::domain::error::MailError;
 
 const SCHEMA: &str = include_str!("schema.sql");
-const SCHEMA_VERSION: i64 = 1;
+const SCHEMA_VERSION: i64 = 2;
+/// The store is a copy of the server, so an old one is downloaded again.
+const RESET: &str = "DROP TABLE messages_text; DROP TABLE messages; DROP TABLE folders;";
 
 /// The local copy of all mail, in one SQLite database.
 ///
@@ -47,6 +50,9 @@ impl MailStore {
         let version: i64 = connection.query_row("PRAGMA user_version", [], |row| row.get(0))?;
         if version < SCHEMA_VERSION {
             let transaction = connection.transaction()?;
+            if version > 0 {
+                transaction.execute_batch(RESET)?;
+            }
             transaction.execute_batch(SCHEMA)?;
             transaction.pragma_update(None, "user_version", SCHEMA_VERSION)?;
             transaction.commit()?;

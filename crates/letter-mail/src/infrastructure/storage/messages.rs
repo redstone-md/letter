@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use letter_accounts::AccountId;
 use rusqlite::{Connection, OptionalExtension, params};
 
-use super::{MailStore, rows::to_json};
+use super::{MailStore, html::insert_html, rows::to_json};
 use crate::domain::{
     conversation::ConversationKeys,
     error::MailError,
@@ -74,6 +74,9 @@ impl MailStore {
                 |row| row.get(0),
             )
             .optional()?;
+        if let (Some(id), Some(html)) = (id, &message.html) {
+            insert_html(&transaction, id, html)?;
+        }
         transaction.commit()?;
         Ok(id.map(MessageId))
     }

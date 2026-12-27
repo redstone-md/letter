@@ -61,6 +61,12 @@ impl SettingsPage {
                 cx,
             ))
             .child(self.switch(
+                "pictures",
+                settings.pictures.show_always,
+                |settings, on| settings.pictures.show_always = on,
+                cx,
+            ))
+            .child(self.switch(
                 "mcp",
                 settings.mcp_server,
                 |settings, on| settings.mcp_server = on,

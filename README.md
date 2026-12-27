@@ -13,8 +13,8 @@ and grows with plug-and-play modules, including AI.
 </div>
 
 > [!NOTE]
-> Early development. Attachments cannot be opened or sent yet, HTML mail is
-> shown as text, and Outlook accounts (OAuth) are not supported.
+> Early development. Attachments cannot be opened or sent yet, and Outlook
+> accounts (OAuth) are not supported.
 
 ![Messenger view in the dark theme](docs/assets/messenger.png)
 
@@ -33,13 +33,14 @@ and grows with plug-and-play modules, including AI.
 
 - **Two views of one mailbox:** folders and threads, or a chat per person.
 - **All accounts together:** one inbox for every mailbox, or one at a time.
+- **HTML mail as designed:** drawn without a browser, scripts or tracking.
 - **Smooth everywhere:** lists, pages and the wheel move with springs; one switch turns the motion off.
 - **A spam filter of your own:** it learns locally from what you do with mail.
 - **Plug-and-play modules:** drop in a folder, press a switch. No rebuild, no restart.
 - **AI on your terms:** summaries and reply drafts from a local model or any OpenAI-compatible API, off by default.
 - **MCP in both directions:** modules are MCP servers, and Letter can serve your mail to AI clients, read-only.
 - **An easy move:** accounts are imported from Thunderbird and Mailspring.
-- **Private by default:** no telemetry, no remote images, passwords in the system keychain.
+- **Private by default:** no telemetry, remote images only when you ask, passwords in the system keychain.
 
 ![Mail view in the light theme](docs/assets/mail.png)
 
@@ -80,6 +81,7 @@ in [docs/configuration.md](docs/configuration.md).
 crates/
 ├── letter-app/       # GPUI interface and wiring
 ├── letter-mail/      # messages, SQLite store, IMAP, SMTP
+├── letter-html/      # draws HTML messages
 ├── letter-accounts/  # accounts and secrets
 ├── letter-spam/      # learning spam filter
 ├── letter-modules/   # modules, AI assistant, MCP

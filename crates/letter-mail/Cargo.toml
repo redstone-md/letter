@@ -11,6 +11,7 @@ workspace = true
 [dependencies]
 async-imap.workspace = true
 chrono.workspace = true
+flate2.workspace = true
 futures.workspace = true
 letter-accounts.workspace = true
 letter-core.workspace = true

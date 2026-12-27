@@ -27,7 +27,9 @@ icons! {
     Compose => "pen-line",
     Copy => "copy",
     Draft => "file-pen",
+    Design => "palette",
     Folder => "folder",
+    Image => "image",
     Import => "import",
     Inbox => "inbox",
     Mail => "mail",
@@ -45,6 +47,7 @@ icons! {
     Sparkles => "sparkles",
     Stamp => "stamp",
     Star => "star",
+    Text => "text-align-start",
     Trash => "trash-2",
 }
 

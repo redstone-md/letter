@@ -11,6 +11,8 @@ action:
   not_spam: Not spam
   send: Send
   spam: Spam
+  show_design: Show the design
+  show_text: Show as text
   star: Star
 account:
   address: Email address
@@ -105,6 +107,10 @@ permission:
   network: network
   read_body: text of the open message
   read_headers: sender, subject and date
+pictures:
+  hidden: "Pictures are hidden: loading them would tell the sender that you opened the message."
+  show: Show
+  trust: Always from this sender
 rail:
   add: Add an account
   settings: Settings
@@ -126,6 +132,8 @@ settings:
   mail: Mail
   mcp: Mail access for AI clients
   mcp_hint: Lets “letter mcp” serve your local mail, read-only, to Claude Desktop and other MCP clients.
+  pictures: Always show pictures in messages
+  pictures_hint: Pictures loaded from the internet tell senders when you read a message. In spam they stay hidden until you ask.
   remove: Remove
   remove_hint: Removing an account deletes its local copy and password. Mail on the server stays.
   spam: Move suspected spam automatically
@@ -164,6 +172,20 @@ demo:
     subject: "Re: Notes on the autumn issue"
     body: |-
       Yes, do that. Can you send me the new layout by Thursday? I will be on a plane on Friday.
+  news:
+    subject: January at the library
+    button: All events
+    body: |-
+      Long evenings are made for reading. Here is what we have planned for the new year.
+
+      The Lighthouse Keeper’s Log
+      Tomas Lind reads from the book and answers questions. 16 January, 19:00, main hall.
+
+      Maps by hand
+      A workshop for anyone who has ever got lost with pleasure. 21 January, 18:00, second floor.
+
+      Night at the library
+      Blankets, tea and ghost stories until morning. 30 January, bring your own torch.
   library:
     subject: Your book is ready to collect
     body: |-

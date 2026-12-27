@@ -2,7 +2,9 @@
 
 use chrono::{TimeDelta, Utc};
 use letter_accounts::AccountId;
-use letter_mail::{Address, FolderRole, IncomingMessage, MailStore, MessageState};
+use letter_mail::{
+    Address, FolderRole, HtmlBody, IncomingMessage, InlineImage, MailStore, MessageState,
+};
 
 const OWNER: &str = "me@example.com";
 
@@ -16,6 +18,7 @@ fn message(rfc_id: &str, from: (&str, &str), to: &str, body: &str) -> IncomingMe
         subject: "Lunch".into(),
         sent_at: Utc::now(),
         body: body.into(),
+        html: None,
         attachments: Vec::new(),
         is_mailing_list: false,
         flagged_as_spam: false,
@@ -103,4 +106,30 @@ fn search_matches_word_beginnings_and_survives_query_syntax() {
 
     assert_eq!(store.search(None, "хост ann", 10).unwrap().len(), 1);
     assert!(store.search(None, "\" OR NEAR(*", 10).unwrap().is_empty());
+}
+
+#[test]
+fn a_designed_message_keeps_its_markup_and_pictures() {
+    let store = MailStore::in_memory().unwrap();
+    let account = AccountId::from_address(OWNER);
+    let inbox = store
+        .save_folder(&account, "INBOX", "Inbox", FolderRole::Inbox)
+        .unwrap();
+    let html = HtmlBody {
+        markup: "<p>Привет</p>".repeat(100),
+        images: vec![InlineImage {
+            content_id: "logo".into(),
+            data: vec![0, 159, 1],
+        }],
+    };
+    let mut designed = message("a", ("Ann", "ann@example.com"), OWNER, "Hi");
+    designed.html = Some(html.clone());
+
+    let id = store
+        .insert_message(&account, inbox, &designed, with_uid(1))
+        .unwrap()
+        .unwrap();
+
+    assert!(store.message(id).unwrap().has_html);
+    assert_eq!(store.html(id).unwrap(), Some(html));
 }

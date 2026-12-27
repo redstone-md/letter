@@ -1,6 +1,8 @@
 //! The list, the open thread and the composer.
 
 mod composer;
+pub mod designed;
+mod letters;
 mod list_pane;
 mod message_row;
 mod message_view;

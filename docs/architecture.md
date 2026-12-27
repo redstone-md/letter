@@ -6,6 +6,7 @@ layers; `letter-app` is the only crate that knows GPUI.
 ```mermaid
 flowchart TD
     app[letter-app<br>GPUI interface, wiring] --> mail[letter-mail]
+    app --> html[letter-html]
     app --> modules[letter-modules]
     app --> import[letter-import]
     app --> spam[letter-spam]
@@ -24,6 +25,7 @@ flowchart TD
 | `letter-core` | Data directories, atomic TOML files | [configuration](configuration.md) |
 | `letter-accounts` | Accounts, server presets, secret storage | [accounts](domains/accounts.md) |
 | `letter-mail` | Messages, SQLite store, IMAP, SMTP, synchronisation | [mail](domains/mail.md) |
+| `letter-html` | Draws HTML messages into pictures, loads remote pictures | [mail](domains/mail.md#html-messages) |
 | `letter-spam` | The local learning filter | [spam](domains/spam.md) |
 | `letter-settings` | Preferences and themes | [configuration](configuration.md) |
 | `letter-import` | Accounts from Thunderbird and Mailspring | [accounts](domains/accounts.md) |

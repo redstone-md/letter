@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use letter_accounts::{AccountRepository, KeyringSecretStore, MemorySecretStore, SecretStore};
 use letter_core::{AppPaths, TomlFile};
+use letter_html::{Fonts, PictureLoader, RemotePictures};
 use letter_mail::MailStore;
 use letter_modules::{AiModule, AiOptions, Module, ModuleHost};
 use letter_settings::Settings;
@@ -13,6 +14,7 @@ use super::{
     gateway::{LocalGateway, MailGateway, OnlineGateway},
     spam_filter::SpamFilter,
 };
+use crate::shared::assets::Assets;
 
 /// Id of the built-in AI module in the settings.
 pub const AI_MODULE: &str = "ai";
@@ -30,6 +32,10 @@ pub struct Services {
     pub spam: Arc<SpamFilter>,
     pub modules: Arc<ModuleHost>,
     pub ai: Arc<AiModule>,
+    /// Fonts for designed messages.
+    pub fonts: Arc<Fonts>,
+    /// Fetches the pictures of messages the user trusts.
+    pub pictures: Arc<dyn PictureLoader>,
     /// Whether accounts synchronise with their servers.
     pub is_online: bool,
 }
@@ -83,11 +89,17 @@ impl Services {
             vec![ai.clone() as Arc<dyn Module>],
             settings.modules.enabled.clone(),
         );
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            .build()?;
+        let pictures: Arc<dyn PictureLoader> = if is_online {
+            Arc::new(RemotePictures::new(runtime.handle().clone())?)
+        } else {
+            Arc::new(demo::Pictures)
+        };
         Ok(Self {
-            runtime: tokio::runtime::Builder::new_multi_thread()
-                .worker_threads(2)
-                .enable_all()
-                .build()?,
+            runtime,
             settings_file: TomlFile::new(paths.settings_file()),
             accounts: AccountRepository::new(paths.accounts_file()),
             paths,
@@ -97,6 +109,8 @@ impl Services {
             spam: Arc::new(spam),
             modules: Arc::new(modules),
             ai,
+            fonts: Fonts::new(Assets::fonts().map(|font| font.into_owned()).collect()),
+            pictures,
             is_online,
         })
     }

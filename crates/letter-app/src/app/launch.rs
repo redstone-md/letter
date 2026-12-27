@@ -8,6 +8,7 @@ use letter_settings::Settings;
 
 use super::services::Services;
 use crate::{
+    mail::designed,
     session::Session,
     shared::{assets::Assets, keys::main_key, ui::text_field},
     workspace::{self, Workspace},
@@ -84,6 +85,7 @@ pub fn set_language(chosen: Option<&str>) {
 
 fn bind_keys(cx: &mut App) {
     text_field::bind_keys(cx);
+    designed::bind_keys(cx);
     let context = Some(workspace::KEY_CONTEXT);
     cx.bind_keys([
         KeyBinding::new(main_key!("n"), workspace::Compose, context),
