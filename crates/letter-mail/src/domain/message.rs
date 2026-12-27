@@ -1,0 +1,76 @@
+use chrono::{DateTime, Utc};
+use letter_accounts::AccountId;
+use serde::{Deserialize, Serialize};
+
+use super::{address::Address, folder::FolderId};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct MessageId(pub i64);
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Attachment {
+    pub name: String,
+    pub size: u64,
+}
+
+/// A message parsed from its source, not yet stored.
+#[derive(Debug, Clone, PartialEq)]
+pub struct IncomingMessage {
+    pub rfc_id: String,
+    pub in_reply_to: Option<String>,
+    pub references: Vec<String>,
+    pub from: Address,
+    pub recipients: Vec<Address>,
+    pub subject: String,
+    pub sent_at: DateTime<Utc>,
+    pub body: String,
+    pub attachments: Vec<Attachment>,
+    pub is_mailing_list: bool,
+    /// The receiving server already marked the message as spam.
+    pub flagged_as_spam: bool,
+}
+
+/// What the server and the spam filter know beyond the message itself.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct MessageState {
+    /// `None` while a sent or moved message waits for the server's copy.
+    pub uid: Option<u32>,
+    pub seen: bool,
+    pub flagged: bool,
+    pub spam_score: f32,
+}
+
+/// The part of a message that lists need.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MessageSummary {
+    pub id: MessageId,
+    pub account: AccountId,
+    pub folder: FolderId,
+    pub thread_key: String,
+    pub from: Address,
+    pub subject: String,
+    pub preview: String,
+    pub sent_at: DateTime<Utc>,
+    pub state: MessageState,
+    pub outgoing: bool,
+    pub has_attachments: bool,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Message {
+    pub id: MessageId,
+    pub account: AccountId,
+    pub folder: FolderId,
+    pub rfc_id: String,
+    pub references: Vec<String>,
+    pub thread_key: String,
+    pub chat_key: String,
+    pub from: Address,
+    pub recipients: Vec<Address>,
+    pub subject: String,
+    pub body: String,
+    pub sent_at: DateTime<Utc>,
+    pub state: MessageState,
+    pub outgoing: bool,
+    pub attachments: Vec<Attachment>,
+}

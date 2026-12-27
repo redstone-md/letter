@@ -1,0 +1,33 @@
+use letter_accounts::SecretError;
+use thiserror::Error;
+
+#[derive(Debug, Error)]
+pub enum MailError {
+    #[error("the local mail database failed: {0}")]
+    Storage(#[from] rusqlite::Error),
+    #[error("cannot prepare the mail directory: {0}")]
+    Directory(#[source] std::io::Error),
+    #[error("cannot reach {host}: {source}")]
+    Connection {
+        host: String,
+        source: std::io::Error,
+    },
+    #[error("{0} is not a valid server name")]
+    InvalidHost(String),
+    #[error("{host} did not answer in time")]
+    Timeout { host: String },
+    #[error("the server rejected the login: {0}")]
+    Authentication(String),
+    #[error("the mail server reported an error: {0}")]
+    Imap(#[from] async_imap::error::Error),
+    #[error("the message was not sent: {0}")]
+    Smtp(#[from] lettre::transport::smtp::Error),
+    #[error("the message cannot be built: {0}")]
+    InvalidDraft(String),
+    #[error("message {0} no longer exists")]
+    MessageNotFound(i64),
+    #[error("the account has no {0:?} folder")]
+    FolderNotFound(super::folder::FolderRole),
+    #[error(transparent)]
+    Secret(#[from] SecretError),
+}

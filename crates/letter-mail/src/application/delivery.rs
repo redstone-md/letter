@@ -1,0 +1,186 @@
+use std::{collections::BTreeMap, sync::Arc};
+
+use chrono::Utc;
+use letter_accounts::Account;
+use secrecy::SecretString;
+
+use crate::{
+    domain::{
+        draft::Draft,
+        error::MailError,
+        folder::{FolderRole, MailFolder},
+        message::{Message, MessageId, MessageState},
+    },
+    infrastructure::{
+        imap::ImapConnection, parsing::MimeParser, smtp::SmtpSender, storage::MailStore,
+    },
+};
+
+/// These servers file sent mail themselves; an upload would duplicate it.
+const SELF_FILING_SERVERS: &[&str] = &["smtp.gmail.com"];
+
+/// Changes that leave the computer: sending, moving and flagging mail.
+pub struct Outbox {
+    store: Arc<MailStore>,
+}
+
+impl Outbox {
+    pub fn new(store: Arc<MailStore>) -> Self {
+        Self { store }
+    }
+
+    /// Sends the draft, then files a copy locally and on the server.
+    pub async fn send(
+        &self,
+        account: &Account,
+        password: &SecretString,
+        draft: &Draft,
+    ) -> Result<(), MailError> {
+        let raw = SmtpSender.send(account, password, draft).await?;
+        // From here on the message is out. Filing problems must not look like
+        // a failed send, or the user would send it twice.
+        if let Err(error) = self.file_sent(account, password, &raw).await {
+            tracing::warn!(%error, "sent, but no copy was filed");
+        }
+        Ok(())
+    }
+
+    async fn file_sent(
+        &self,
+        account: &Account,
+        password: &SecretString,
+        raw: &[u8],
+    ) -> Result<(), MailError> {
+        let sent = self
+            .ensure_folder(account, password, FolderRole::Sent)
+            .await?;
+        if let Some(message) = MimeParser.parse(raw, Utc::now()) {
+            let state = MessageState {
+                seen: true,
+                ..MessageState::default()
+            };
+            self.store
+                .insert_message(&account.id, sent.id, &message, state)?;
+        }
+        if !SELF_FILING_SERVERS.contains(&account.smtp.host.as_str()) {
+            let mut connection = ImapConnection::open(&account.imap, password).await?;
+            connection.append_seen(&sent.remote_name, raw).await?;
+            connection.close().await;
+        }
+        Ok(())
+    }
+
+    /// Moves on the server first: a local-only move would reappear next sync.
+    pub async fn move_message(
+        &self,
+        account: &Account,
+        password: &SecretString,
+        id: MessageId,
+        role: FolderRole,
+    ) -> Result<(), MailError> {
+        let target = self.ensure_folder(account, password, role).await?;
+        let message = self.store.message(id)?;
+        if message.folder == target.id {
+            return Ok(());
+        }
+        if let Some(uid) = message.state.uid {
+            let mut connection = ImapConnection::open(&account.imap, password).await?;
+            connection.select(&self.remote_folder(&message)?).await?;
+            connection.move_to(uid, &target.remote_name).await?;
+            connection.close().await;
+        }
+        self.store.move_message(id, target.id)
+    }
+
+    /// Marks messages of one account as read, with one connection for all.
+    pub async fn mark_seen(
+        &self,
+        account: &Account,
+        password: &SecretString,
+        ids: &[MessageId],
+    ) -> Result<(), MailError> {
+        for id in ids {
+            self.store.set_seen(*id, true)?;
+        }
+        self.push_flag(account, password, ids, "\\Seen", true).await
+    }
+
+    pub async fn set_flagged(
+        &self,
+        account: &Account,
+        password: &SecretString,
+        id: MessageId,
+        flagged: bool,
+    ) -> Result<(), MailError> {
+        self.store.set_flagged(id, flagged)?;
+        self.push_flag(account, password, &[id], "\\Flagged", flagged)
+            .await
+    }
+
+    async fn push_flag(
+        &self,
+        account: &Account,
+        password: &SecretString,
+        ids: &[MessageId],
+        flag: &str,
+        enabled: bool,
+    ) -> Result<(), MailError> {
+        let mut by_folder = BTreeMap::<String, Vec<u32>>::new();
+        for id in ids {
+            let message = self.store.message(*id)?;
+            if let Some(uid) = message.state.uid {
+                let folder = self.remote_folder(&message)?;
+                by_folder.entry(folder).or_default().push(uid);
+            }
+        }
+        if by_folder.is_empty() {
+            return Ok(());
+        }
+        let mut connection = ImapConnection::open(&account.imap, password).await?;
+        for (folder, uids) in &by_folder {
+            connection.select(folder).await?;
+            connection.set_flag(uids, flag, enabled).await?;
+        }
+        connection.close().await;
+        Ok(())
+    }
+
+    /// Creates the folder when the account has none for this role. Servers
+    /// often lack an archive, and some lack more.
+    async fn ensure_folder(
+        &self,
+        account: &Account,
+        password: &SecretString,
+        role: FolderRole,
+    ) -> Result<MailFolder, MailError> {
+        match self.store.folder_with_role(&account.id, role) {
+            Err(MailError::FolderNotFound(_)) => {}
+            found => return found,
+        }
+        // Some servers accept new folders only below the inbox.
+        let prefix = self
+            .store
+            .folders(Some(&account.id))?
+            .iter()
+            .find_map(|folder| {
+                ["INBOX.", "INBOX/"]
+                    .into_iter()
+                    .find(|prefix| folder.remote_name.starts_with(prefix))
+            })
+            .unwrap_or_default();
+        let name = format!("{prefix}{}", role.default_name());
+        let mut connection = ImapConnection::open(&account.imap, password).await?;
+        connection.create_folder(&name).await?;
+        connection.close().await;
+        self.store
+            .save_folder(&account.id, &name, role.default_name(), role)?;
+        self.store.folder_with_role(&account.id, role)
+    }
+
+    fn remote_folder(&self, message: &Message) -> Result<String, MailError> {
+        let folder = self.store.folder(message.folder)?;
+        folder
+            .map(|folder| folder.remote_name)
+            .ok_or(MailError::MessageNotFound(message.id.0))
+    }
+}
