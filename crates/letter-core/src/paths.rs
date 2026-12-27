@@ -1,0 +1,66 @@
+use std::path::{Path, PathBuf};
+
+use directories::ProjectDirs;
+use thiserror::Error;
+
+/// Overrides every application directory, for portable installs and tests.
+const HOME_VARIABLE: &str = "LETTER_HOME";
+
+#[derive(Debug, Error)]
+pub enum PathsError {
+    #[error("the operating system did not report a home directory")]
+    NoHomeDirectory,
+}
+
+/// Where Letter keeps its configuration and its mail.
+#[derive(Debug, Clone)]
+pub struct AppPaths {
+    config: PathBuf,
+    data: PathBuf,
+}
+
+impl AppPaths {
+    /// Uses `LETTER_HOME` when set, otherwise the platform's directories.
+    pub fn discover() -> Result<Self, PathsError> {
+        if let Some(home) = std::env::var_os(HOME_VARIABLE) {
+            return Ok(Self::rooted(Path::new(&home)));
+        }
+        let project =
+            ProjectDirs::from("md", "Redstone", "Letter").ok_or(PathsError::NoHomeDirectory)?;
+        Ok(Self {
+            config: project.config_dir().to_path_buf(),
+            data: project.data_local_dir().to_path_buf(),
+        })
+    }
+
+    pub fn rooted(root: &Path) -> Self {
+        Self {
+            config: root.join("config"),
+            data: root.join("data"),
+        }
+    }
+
+    pub fn settings_file(&self) -> PathBuf {
+        self.config.join("settings.toml")
+    }
+
+    pub fn accounts_file(&self) -> PathBuf {
+        self.config.join("accounts.toml")
+    }
+
+    pub fn themes_dir(&self) -> PathBuf {
+        self.config.join("themes")
+    }
+
+    pub fn modules_dir(&self) -> PathBuf {
+        self.config.join("modules")
+    }
+
+    pub fn mail_database(&self) -> PathBuf {
+        self.data.join("mail.sqlite3")
+    }
+
+    pub fn spam_model(&self) -> PathBuf {
+        self.data.join("spam.toml")
+    }
+}
