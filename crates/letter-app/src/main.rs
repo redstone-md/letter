@@ -1,0 +1,45 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod accounts;
+mod app;
+mod mail;
+mod messenger;
+mod session;
+mod settings;
+mod shared;
+mod workspace;
+
+use clap::{Parser, Subcommand};
+use tracing_subscriber::EnvFilter;
+
+rust_i18n::i18n!("locales", fallback = "en");
+
+/// A light desktop mail client.
+#[derive(Debug, Parser)]
+#[command(version, about)]
+struct Arguments {
+    /// Show sample mail. Nothing is read from or written to disk.
+    #[arg(long)]
+    demo: bool,
+    #[command(subcommand)]
+    command: Option<Command>,
+}
+
+#[derive(Debug, Subcommand)]
+enum Command {
+    /// Serve local mail, read-only, to an AI client over MCP.
+    Mcp,
+}
+
+fn main() -> anyhow::Result<()> {
+    // Standard output belongs to the MCP protocol, so logs go to stderr.
+    tracing_subscriber::fmt()
+        .with_env_filter(EnvFilter::try_from_env("LETTER_LOG").unwrap_or_else(|_| "warn".into()))
+        .with_writer(std::io::stderr)
+        .init();
+    let arguments = Arguments::parse();
+    match arguments.command {
+        Some(Command::Mcp) => app::mcp::serve(),
+        None => app::launch::run(arguments.demo),
+    }
+}

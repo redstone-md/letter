@@ -1,0 +1,140 @@
+use gpui::{Context, Entity, Focusable, FontWeight, Window, div, prelude::*, px};
+use letter_mail::{Address, Draft};
+use rust_i18n::t;
+
+use crate::{
+    session::Session,
+    shared::{
+        palette::Palette,
+        ui::{Button, IconName, TextField},
+    },
+};
+
+/// Writes a new message.
+pub struct Composer {
+    session: Entity<Session>,
+    to: Entity<TextField>,
+    subject: Entity<TextField>,
+    body: Entity<TextField>,
+}
+
+impl Composer {
+    pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
+        cx.observe(&session, |_, _, cx| cx.notify()).detach();
+        let to = cx.new(|cx| TextField::new(t!("compose.to"), cx));
+        let subject = cx.new(|cx| TextField::new(t!("compose.subject"), cx));
+        let body = cx.new(|cx| {
+            TextField::new(t!("compose.body"), cx)
+                .multiline(false)
+                .frameless()
+        });
+        for field in [&to, &subject, &body] {
+            cx.observe(field, |_, _, cx| cx.notify()).detach();
+        }
+        Self {
+            session,
+            to,
+            subject,
+            body,
+        }
+    }
+
+    pub fn focus_first(&self, window: &mut Window, cx: &mut Context<Self>) {
+        window.focus(&self.to.focus_handle(cx), cx);
+    }
+
+    fn draft(&self, cx: &Context<Self>) -> Draft {
+        Draft {
+            to: Address::parse_list(self.to.read(cx).text()),
+            subject: self.subject.read(cx).text().trim().to_owned(),
+            body: self.body.read(cx).text().to_owned(),
+            ..Draft::default()
+        }
+    }
+
+    fn send(&mut self, cx: &mut Context<Self>) {
+        let draft = self.draft(cx);
+        let fields = [self.to.clone(), self.subject.clone(), self.body.clone()];
+        self.session.update(cx, |session, cx| {
+            session.send_new(draft, cx, move |cx| {
+                for field in fields {
+                    field.update(cx, |field, cx| field.set_text("", cx));
+                }
+            });
+        });
+    }
+}
+
+impl Render for Composer {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let palette = Palette::of(cx);
+        let draft = self.draft(cx);
+        let ready = !draft.to.is_empty() && !draft.body.trim().is_empty();
+        let sender = self
+            .session
+            .read(cx)
+            .current_account()
+            .map(|account| account.address.clone())
+            .unwrap_or_default();
+        div()
+            .size_full()
+            .p_6()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .child(
+                        div()
+                            .flex_1()
+                            .text_size(px(21.))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(t!("compose.title").into_owned()),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(13.))
+                            .text_color(palette.muted)
+                            .child(t!("compose.from", address = sender).into_owned()),
+                    ),
+            )
+            .child(self.to.clone())
+            .child(self.subject.clone())
+            .child(
+                div()
+                    .id("compose-body")
+                    .flex_1()
+                    .min_h_0()
+                    .p_3()
+                    .overflow_y_scroll()
+                    .rounded(px(7.))
+                    .border_1()
+                    .border_color(palette.border)
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        window.focus(&this.body.focus_handle(cx), cx);
+                    }))
+                    .child(self.body.clone()),
+            )
+            .child(
+                div()
+                    .flex()
+                    .justify_end()
+                    .gap_2()
+                    .child(
+                        Button::new("send", t!("action.send"))
+                            .icon(IconName::Send)
+                            .primary()
+                            .disabled(!ready)
+                            .on_click(cx.listener(|this, _, _, cx| this.send(cx))),
+                    )
+                    .child(Button::new("leave-compose", t!("compose.leave")).on_click(
+                        cx.listener(|this, _, _, cx| {
+                            this.session.update(cx, Session::show_home);
+                        }),
+                    )),
+            )
+    }
+}

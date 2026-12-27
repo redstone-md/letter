@@ -1,0 +1,65 @@
+use letter_accounts::{AccountError, SecretError};
+use letter_mail::MailError;
+use letter_modules::ModuleError;
+use rust_i18n::t;
+
+/// Explains an error in the user's language. Rare technical errors keep their
+/// English text, which is also what a bug report needs.
+pub fn describe(error: &anyhow::Error) -> String {
+    let known = if let Some(error) = error.downcast_ref::<MailError>() {
+        describe_mail(error)
+    } else if let Some(error) = error.downcast_ref::<SecretError>() {
+        Some(describe_secret(error))
+    } else if let Some(error) = error.downcast_ref::<AccountError>() {
+        Some(describe_account(error))
+    } else if let Some(error) = error.downcast_ref::<ModuleError>() {
+        describe_module(error)
+    } else {
+        None
+    };
+    known.unwrap_or_else(|| error.to_string())
+}
+
+fn describe_mail(error: &MailError) -> Option<String> {
+    let text = match error {
+        MailError::Connection { host, source } => {
+            t!("error.connection", host = host, reason = source)
+        }
+        MailError::InvalidHost(host) => t!("error.host", host = host),
+        MailError::Timeout { host } => t!("error.timeout", host = host),
+        MailError::Authentication(reason) => t!("error.login", reason = reason),
+        MailError::Imap(reason) => t!("error.imap", reason = reason),
+        MailError::Smtp(reason) => t!("error.smtp", reason = reason),
+        MailError::InvalidDraft(reason) => t!("error.draft", reason = reason),
+        MailError::Secret(error) => return Some(describe_secret(error)),
+        _ => return None,
+    };
+    Some(text.into_owned())
+}
+
+fn describe_secret(error: &SecretError) -> String {
+    match error {
+        SecretError::Missing(_) => t!("error.no_secret"),
+        SecretError::Unavailable(reason) => t!("error.keychain", reason = reason),
+    }
+    .into_owned()
+}
+
+fn describe_account(error: &AccountError) -> String {
+    match error {
+        AccountError::InvalidAddress(address) => t!("error.address", address = address),
+        AccountError::MissingHost => t!("error.no_host"),
+        AccountError::UnencryptedRemote(host) => t!("error.unencrypted", host = host),
+    }
+    .into_owned()
+}
+
+fn describe_module(error: &ModuleError) -> Option<String> {
+    let text = match error {
+        ModuleError::Launch(reason) => t!("error.module_launch", reason = reason),
+        ModuleError::Timeout => t!("error.module_timeout"),
+        ModuleError::Failed(reason) => t!("error.module_failed", reason = reason),
+        _ => return None,
+    };
+    Some(text.into_owned())
+}

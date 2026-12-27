@@ -1,0 +1,184 @@
+_version: 1
+action:
+  archive: Archive
+  close: Close
+  compose: New message
+  copy: Copy
+  delete: Delete
+  not_spam: Not spam
+  send: Send
+  spam: Spam
+  star: Star
+account:
+  address: Email address
+  bad_port: "%{server}: the port is not a number"
+  checking: Checking…
+  connect: Connect
+  demo: This is a demo. Start Letter without --demo to connect a mailbox.
+  imap: Incoming server (IMAP)
+  name: Your name
+  password: Password
+  password_hint: Gmail, iCloud and Yahoo need an app password from your account's security page. The password is kept in the system keychain.
+  servers: Servers
+  smtp: Outgoing server (SMTP)
+  title: Connect a mailbox
+ai:
+  base_url: Address of an OpenAI-compatible API
+  description: Summaries and reply drafts. Uses a local Ollama server unless you set another one.
+  key: API key, if the server needs one
+  model: Model
+  name: AI assistant
+  reply: Draft a reply
+  save: Save
+  saved: AI settings saved
+  summarize: Summarise
+chat:
+  choose: Choose a chat to read it
+  placeholder: Write a message
+  you: "You: %{text}"
+compose:
+  body: Write your message
+  from: from %{address}
+  leave: Finish later
+  subject: Subject
+  title: New message
+  to: To
+error:
+  address: "“%{address}” is not an email address"
+  connection: "Cannot reach %{host}: %{reason}"
+  draft: "The message cannot be built: %{reason}"
+  host: "%{host} is not a valid server name"
+  imap: "The mail server reported an error: %{reason}"
+  keychain: "The system keychain is unavailable: %{reason}"
+  login: "The server rejected the login: %{reason}"
+  module_failed: "The module failed: %{reason}"
+  module_launch: "Cannot start the module: %{reason}"
+  module_timeout: The module did not answer in time
+  no_host: Enter a server name
+  no_secret: No password is saved. Connect the mailbox again to enter it.
+  smtp: "The message was not sent: %{reason}"
+  timeout: "%{host} did not answer in time"
+  unencrypted: "%{host} would receive the password without encryption"
+folder:
+  archive: Archive
+  drafts: Drafts
+  inbox: Inbox
+  sent: Sent
+  spam: Spam
+  trash: Trash
+import:
+  hint: Letter can read addresses and servers from Thunderbird and Mailspring. Passwords are not copied.
+  nothing: No accounts found in Thunderbird or Mailspring.
+  scan: Look for accounts
+  skipped: "%{account}: this kind of account is not supported"
+  title: Import from another client
+  use: Use
+list:
+  empty: No messages here
+  nothing_found: Nothing found
+  search: Search mail
+mail:
+  choose: Choose a message to read it
+  kilobytes: "%{size} KB"
+  no_subject: No subject
+  reply_placeholder: Reply. Ctrl or Cmd with Enter sends
+  to: to %{names}
+mode:
+  mail: Mail
+  messenger: Messenger
+modules:
+  access: "Access: %{list}"
+  hint: Copy a module's folder into the modules folder and it appears here at once. A module is a program that runs with your user rights, so enable only those you trust.
+  open_folder: Open the modules folder
+  running: Working…
+  title: Modules
+notice:
+  sending: Sending…
+  sent: Sent
+permission:
+  network: network
+  read_body: text of the open message
+  read_headers: sender, subject and date
+rail:
+  add: Add an account
+  all: All accounts
+  settings: Settings
+  sync: Check for mail
+settings:
+  accounts: Accounts
+  appearance: Appearance
+  comfortable: Comfortable
+  compact: Compact
+  density: List density
+  font_size: Text size
+  language: Language
+  language_hint: Module names and field hints change after a restart.
+  mail: Mail
+  mcp: Mail access for AI clients
+  mcp_hint: Lets “letter mcp” serve your local mail, read-only, to Claude Desktop and other MCP clients.
+  remove: Remove
+  remove_hint: Removing an account deletes its local copy and password. Mail on the server stays.
+  spam: Move suspected spam automatically
+  spam_hint: The filter learns on this computer from what you mark as spam, and from mail you answer, star or archive.
+  title: Settings
+demo:
+  cover:
+    subject: Cover, third version
+    body: |-
+      Hi Mira,
+
+      I moved the title up and gave the lighthouse more air. The blue is now the one from the poster, so the two will sit well together on a shelf.
+
+      Could you look at the spine before I send it to the printer? The proof is at https://studio.example/proofs/cover-v3
+
+      Aigul
+  trip:
+    subject: Saturday
+    body: |-
+      Train leaves at 8:12 from platform 4. I have both tickets, just bring the thermos.
+  review-1:
+    subject: Notes on the autumn issue
+    body: |-
+      The interview is strong. I would cut the second page by a third and open with the storm, that is where it comes alive.
+  review-2:
+    subject: "Re: Notes on the autumn issue"
+    body: |-
+      Agreed about the storm. If we cut the harbour paragraph too, the photo can take the whole page.
+
+      > I would cut the second page by a third and open with the storm
+  review-3:
+    subject: "Re: Notes on the autumn issue"
+    body: |-
+      Yes, do that. Can you send me the new layout by Thursday? I will be on a plane on Friday.
+  library:
+    subject: Your book is ready to collect
+    body: |-
+      “The Lighthouse Keeper’s Log” is held for you until 14 January at the front desk.
+  print:
+    subject: Quote 1187
+    body: |-
+      Good afternoon,
+
+      500 copies on uncoated 120 g paper come to 1,140, delivery included. The price holds for two weeks. The quote is attached.
+
+      Harbour Print
+  tent-1:
+    subject: Tent
+    body: |-
+      Do you still have the green tent? Mine did not survive August.
+  tent-2:
+    subject: "Re: Tent"
+    body: |-
+      I do, and all the pegs too. I will bring it on Saturday.
+  palette-1:
+    subject: Colours for the winter issue
+    body: |-
+      I am between cold blue with a red accent and warm kraft paper. Which one feels like winter to you?
+  palette-2:
+    subject: "Re: Colours for the winter issue"
+    body: |-
+      Blue with red. It reminds me of airmail envelopes.
+  lottery:
+    subject: You are a winner, claim within 24 hours
+    body: |-
+      Congratulations! Your address was selected. Send your card details to receive the prize.

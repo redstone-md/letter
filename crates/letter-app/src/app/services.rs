@@ -1,0 +1,107 @@
+use std::sync::Arc;
+
+use letter_accounts::{AccountRepository, KeyringSecretStore, MemorySecretStore, SecretStore};
+use letter_core::{AppPaths, TomlFile};
+use letter_mail::MailStore;
+use letter_modules::{AiModule, AiOptions, Module, ModuleHost};
+use letter_settings::Settings;
+use rust_i18n::t;
+use tokio::runtime::Runtime;
+
+use super::{
+    demo,
+    gateway::{LocalGateway, MailGateway, OnlineGateway},
+    spam_filter::SpamFilter,
+};
+
+/// Id of the built-in AI module in the settings.
+pub const AI_MODULE: &str = "ai";
+
+/// Everything below the user interface.
+pub struct Services {
+    /// Network work runs here, never on the interface thread.
+    pub runtime: Runtime,
+    pub paths: AppPaths,
+    pub settings_file: TomlFile<Settings>,
+    pub accounts: AccountRepository,
+    pub secrets: Arc<dyn SecretStore>,
+    pub store: Arc<MailStore>,
+    pub gateway: Arc<dyn MailGateway>,
+    pub spam: Arc<SpamFilter>,
+    pub modules: Arc<ModuleHost>,
+    pub ai: Arc<AiModule>,
+    /// Whether accounts synchronise with their servers.
+    pub is_online: bool,
+}
+
+impl Services {
+    pub fn online(paths: AppPaths, settings: &Settings) -> anyhow::Result<Self> {
+        let secrets: Arc<dyn SecretStore> = Arc::new(KeyringSecretStore);
+        let store = Arc::new(MailStore::open(&paths.mail_database())?);
+        let gateway = Arc::new(OnlineGateway::new(store.clone(), secrets.clone()));
+        let spam = SpamFilter::load(TomlFile::new(paths.spam_model()))?;
+        Self::assemble(paths, settings, secrets, store, gateway, spam, true)
+    }
+
+    /// Sample mail in a temporary home that is never written to.
+    pub fn demo(settings: &Settings) -> anyhow::Result<Self> {
+        let home = std::env::temp_dir().join(format!("letter-demo-{}", std::process::id()));
+        let store = Arc::new(MailStore::in_memory()?);
+        demo::fill(&store)?;
+        Self::assemble(
+            AppPaths::rooted(&home),
+            settings,
+            Arc::new(MemorySecretStore::default()),
+            store.clone(),
+            Arc::new(LocalGateway::new(store)),
+            SpamFilter::in_memory(),
+            false,
+        )
+    }
+
+    fn assemble(
+        paths: AppPaths,
+        settings: &Settings,
+        secrets: Arc<dyn SecretStore>,
+        store: Arc<MailStore>,
+        gateway: Arc<dyn MailGateway>,
+        spam: SpamFilter,
+        is_online: bool,
+    ) -> anyhow::Result<Self> {
+        let ai = Arc::new(AiModule::new(
+            AiOptions::from_settings(settings.modules.options.get(AI_MODULE)),
+            secrets.clone(),
+            [
+                t!("ai.name").into_owned(),
+                t!("ai.description").into_owned(),
+                t!("ai.summarize").into_owned(),
+                t!("ai.reply").into_owned(),
+            ],
+        ));
+        let modules = ModuleHost::new(
+            paths.modules_dir(),
+            vec![ai.clone() as Arc<dyn Module>],
+            settings.modules.enabled.clone(),
+        );
+        Ok(Self {
+            runtime: tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(2)
+                .enable_all()
+                .build()?,
+            settings_file: TomlFile::new(paths.settings_file()),
+            accounts: AccountRepository::new(paths.accounts_file()),
+            paths,
+            secrets,
+            store,
+            gateway,
+            spam: Arc::new(spam),
+            modules: Arc::new(modules),
+            ai,
+            is_online,
+        })
+    }
+
+    pub fn demo_accounts() -> Vec<letter_accounts::Account> {
+        demo::accounts()
+    }
+}

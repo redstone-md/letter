@@ -1,0 +1,39 @@
+[package]
+name = "letter-app"
+default-run = "letter"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "letter"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+async-trait.workspace = true
+chrono.workspace = true
+clap.workspace = true
+futures.workspace = true
+gpui.workspace = true
+gpui_platform.workspace = true
+letter-accounts.workspace = true
+letter-core.workspace = true
+letter-import.workspace = true
+letter-mail.workspace = true
+letter-modules.workspace = true
+letter-settings.workspace = true
+letter-spam.workspace = true
+regex.workspace = true
+rust-embed.workspace = true
+rust-i18n.workspace = true
+secrecy.workspace = true
+sys-locale.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+unicode-segmentation.workspace = true
