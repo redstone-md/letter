@@ -1,154 +1,190 @@
-use gpui::{Context, Entity, SharedString, Window, div, prelude::*, px};
-use letter_mail::{FolderRole, MailScope};
+use std::collections::HashSet;
+
+use gpui::{AnimationExt, Context, Entity, FontWeight, SharedString, Window, div, prelude::*, px};
+use letter_mail::FolderRole;
 use rust_i18n::t;
 
-use super::Compose;
+use super::{Compose, ToggleSidebar, nav_row::ROW_HEIGHT, ribbon::ribbon};
 use crate::{
-    session::Session,
+    session::{Page, Session},
     shared::{
+        motion::snappy,
         palette::Palette,
-        ui::{Button, IconName, icon},
+        ui::{Hover, IconButton, IconName, icon},
     },
 };
 
-struct Entry {
-    scope: MailScope,
-    icon: IconName,
-    label: SharedString,
-    unread: u32,
-}
+const WIDTH: f32 = 252.;
+/// Leaves exactly the icons visible.
+const NARROW_WIDTH: f32 = 60.;
+pub(super) const GAP: f32 = 2.;
 
-/// Folders of the chosen account, or of all accounts merged by role.
+/// Folders of all accounts by role, each with the accounts below it.
 pub struct Sidebar {
-    session: Entity<Session>,
+    pub(super) session: Entity<Session>,
+    pub(super) unfolded: HashSet<FolderRole>,
 }
 
 impl Sidebar {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
         cx.observe(&session, |_, _, cx| cx.notify()).detach();
-        Self { session }
-    }
-
-    fn role_icon(role: FolderRole) -> IconName {
-        match role {
-            FolderRole::Inbox => IconName::Inbox,
-            FolderRole::Sent => IconName::Send,
-            FolderRole::Drafts => IconName::Draft,
-            FolderRole::Archive => IconName::Archive,
-            FolderRole::Spam => IconName::Spam,
-            FolderRole::Trash => IconName::Trash,
-            FolderRole::Other => IconName::Folder,
+        Self {
+            session,
+            unfolded: HashSet::from([FolderRole::Inbox]),
         }
     }
 
-    fn entries(session: &Session) -> Vec<Entry> {
-        let filter = session.account_filter.as_ref();
-        let folders = || {
-            session
-                .folders
-                .iter()
-                .filter(move |folder| filter.is_none_or(|account| account == &folder.account))
+    fn compose_button(window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let palette = Palette::of(cx);
+        let id = SharedString::from("compose").into();
+        let hover = Hover::new(&id, window, cx);
+        hover
+            .track(div().id(id))
+            .role(gpui::Role::Button)
+            .aria_label(t!("action.compose").into_owned())
+            .relative()
+            .h(px(36.))
+            .w_full()
+            .pl(px(10.))
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(px(10.))
+            .overflow_hidden()
+            .rounded(px(10.))
+            .bg(palette.accent)
+            .text_color(palette.on_accent)
+            .text_size(px(13.5))
+            .font_weight(FontWeight::SEMIBOLD)
+            .cursor_pointer()
+            .tab_index(0)
+            .active(|style| style.opacity(0.8))
+            .focus_visible(|style| style.border_2().border_color(palette.sidebar_text))
+            .on_click(|_, window, cx| window.dispatch_action(Box::new(Compose), cx))
+            .child(hover.fill(palette.on_accent.opacity(0.14), px(10.)))
+            .child(icon(IconName::Compose, px(16.), palette.on_accent))
+            .child(
+                div()
+                    .relative()
+                    .whitespace_nowrap()
+                    .child(t!("action.compose").into_owned()),
+            )
+    }
+
+    /// One line of buttons, which wraps into a column in the narrow sidebar.
+    fn footer(&self, cx: &Context<Self>) -> gpui::Div {
+        let session = self.session.read(cx);
+        let page = session.page;
+        let sync = if session.syncing.is_empty() {
+            t!("rail.sync")
+        } else {
+            t!("sidebar.syncing")
         };
-        let standard = FolderRole::STANDARD.into_iter().map(|role| Entry {
-            scope: MailScope::Role {
-                account: session.account_filter.clone(),
-                role,
-            },
-            icon: Self::role_icon(role),
-            label: t!(format!("folder.{}", role.as_str())).into_owned().into(),
-            unread: folders()
-                .filter(|folder| folder.role == role)
-                .map(|folder| folder.unread)
-                .sum(),
-        });
-        // Personal folders of several accounts would only be confusing.
-        let own = folders()
-            .filter(|folder| filter.is_some() && folder.role == FolderRole::Other)
-            .map(|folder| Entry {
-                scope: MailScope::Folder(folder.id),
-                icon: IconName::Folder,
-                label: folder.display_name.clone().into(),
-                unread: folder.unread,
-            });
-        standard.chain(own).collect()
+        div()
+            .flex()
+            .flex_none()
+            .flex_wrap()
+            .justify_between()
+            .gap(px(GAP))
+            .child(
+                IconButton::new("synchronize", IconName::Refresh, sync)
+                    .on_sidebar()
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.session.update(cx, Session::synchronize);
+                    })),
+            )
+            .child(
+                IconButton::new("add-account", IconName::Plus, t!("rail.add"))
+                    .on_sidebar()
+                    .active(page == Page::AddAccount)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.session
+                            .update(cx, |session, cx| session.show(Page::AddAccount, cx));
+                    })),
+            )
+            .child(
+                IconButton::new("settings", IconName::Settings, t!("rail.settings"))
+                    .on_sidebar()
+                    .active(page == Page::Settings)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.session.update(cx, |session, cx| {
+                            if session.page == Page::Settings {
+                                session.show_home(cx);
+                            } else {
+                                session.show(Page::Settings, cx);
+                            }
+                        });
+                    })),
+            )
+            .child(
+                IconButton::new("fold-sidebar", IconName::Panel, t!("sidebar.fold"))
+                    .on_sidebar()
+                    .on_click(|_, window, cx| {
+                        window.dispatch_action(Box::new(ToggleSidebar), cx);
+                    }),
+            )
     }
 }
 
 impl Render for Sidebar {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let palette = Palette::of(cx);
         let session = self.session.read(cx);
-        let (current, entries) = (session.scope.clone(), Self::entries(session));
+        let is_syncing = !session.syncing.is_empty();
+        let is_narrow = session.settings.appearance.narrow_sidebar;
+        let rows = self.rows(cx);
+        let marker = rows.current.map(|top| {
+            div()
+                .absolute()
+                .left_0()
+                .w_full()
+                .h(px(ROW_HEIGHT))
+                .rounded(px(8.))
+                .bg(palette.sidebar_selected)
+                .with_spring("marker", snappy(px(top)), |marker, top| marker.top(top))
+        });
         div()
-            .w(px(196.))
             .h_full()
-            .flex_none()
             .flex()
+            .flex_none()
             .flex_col()
-            .gap_3()
-            .p_3()
-            .bg(palette.raised)
-            .border_r_1()
-            .border_color(palette.border)
-            .child(
-                Button::new("compose", t!("action.compose"))
-                    .icon(IconName::Compose)
-                    .primary()
-                    .on_click(|_, window, cx| {
-                        window.dispatch_action(Box::new(Compose), cx);
-                    }),
-            )
+            .overflow_hidden()
+            .bg(palette.sidebar)
+            .child(ribbon(is_syncing, cx))
             .child(
                 div()
-                    .id("folders")
                     .flex_1()
                     .min_h_0()
-                    .overflow_y_scroll()
+                    .w_full()
+                    .px_3()
+                    .pt(px(9.))
+                    .pb_3()
                     .flex()
                     .flex_col()
-                    .gap(px(2.))
-                    .children(entries.into_iter().enumerate().map(|(index, entry)| {
-                        let selected = entry.scope == current;
-                        let color = if selected {
-                            palette.accent
-                        } else {
-                            palette.muted
-                        };
+                    .gap_3()
+                    .child(Self::compose_button(window, cx))
+                    .child(
                         div()
-                            .id(("folder", index))
-                            .role(gpui::Role::Button)
-                            .aria_label(entry.label.clone())
-                            .h(px(32.))
-                            .px_2()
-                            .flex()
-                            .flex_none()
-                            .items_center()
-                            .gap_2()
-                            .rounded(px(7.))
-                            .cursor_pointer()
-                            .tab_index(0)
-                            .text_size(px(13.5))
-                            .when(selected, |this| this.bg(palette.selected))
-                            .when(!selected, |this| {
-                                this.hover(|style| style.bg(palette.hover))
-                            })
-                            .focus_visible(|style| style.border_2().border_color(palette.accent))
-                            .on_click(cx.listener(move |this, _, _, cx| {
-                                let scope = entry.scope.clone();
-                                this.session
-                                    .update(cx, |session, cx| session.open_scope(scope, cx));
-                            }))
-                            .child(icon(entry.icon, px(16.), color))
-                            .child(div().flex_1().min_w_0().truncate().child(entry.label))
-                            .when(entry.unread > 0, |this| {
-                                this.child(
-                                    div()
-                                        .text_size(px(12.))
-                                        .text_color(palette.muted)
-                                        .child(entry.unread.to_string()),
-                                )
-                            })
-                    })),
+                            .id("folders")
+                            .flex_1()
+                            .min_h_0()
+                            .overflow_y_scroll()
+                            .child(
+                                div()
+                                    .relative()
+                                    .flex()
+                                    .flex_col()
+                                    .gap(px(GAP))
+                                    .children(marker)
+                                    .children(rows.elements),
+                            ),
+                    )
+                    .child(self.footer(cx)),
+            )
+            .with_spring(
+                "width",
+                snappy(px(if is_narrow { NARROW_WIDTH } else { WIDTH })),
+                |sidebar, width| sidebar.w(width),
             )
     }
 }

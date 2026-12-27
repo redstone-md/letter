@@ -1,22 +1,21 @@
-use gpui::{
-    AnyElement, ClipboardItem, Context, Entity, FontWeight, SharedString, Window, div, prelude::*,
-    px,
-};
-use letter_mail::{Attachment, Message, ReplyText};
+use std::{collections::HashSet, time::Duration};
+
+use gpui::{Context, Entity, FontWeight, ScrollHandle, SharedString, Window, div, prelude::*, px};
+use letter_mail::MessageId;
 use rust_i18n::t;
 
 use super::module_panel;
 use crate::{
     session::{ModuleOutput, Session},
     shared::{
-        dates::DateLabel,
+        motion::enter,
         palette::Palette,
-        ui::{
-            Avatar, Button, IconButton, IconName, TextField, TextFieldEvent, empty_state, icon,
-            linked_text,
-        },
+        ui::{Button, IconName, SmoothScroll, TextField, TextFieldEvent, empty_state},
     },
 };
+
+/// Longer lines are tiring to read.
+const COLUMN: f32 = 860.;
 
 /// The open thread with a reply field below it.
 pub struct Reader {
@@ -24,6 +23,10 @@ pub struct Reader {
     reply: Entity<TextField>,
     /// Thread the reply text belongs to.
     thread_key: Option<String>,
+    /// Earlier messages the user asked to see.
+    pub(super) unfolded: HashSet<MessageId>,
+    scroll: ScrollHandle,
+    smooth: SmoothScroll,
 }
 
 impl Reader {
@@ -37,10 +40,14 @@ impl Reader {
             cx.notify();
         })
         .detach();
+        let scroll = ScrollHandle::new();
         Self {
             session,
             reply,
             thread_key: None,
+            unfolded: HashSet::new(),
+            smooth: SmoothScroll::new(&scroll),
+            scroll,
         }
     }
 
@@ -52,6 +59,9 @@ impl Reader {
             .map(|message| message.thread_key.clone());
         if key != self.thread_key {
             self.thread_key = key;
+            self.unfolded.clear();
+            self.smooth.stop();
+            self.scroll.set_offset(gpui::Point::default());
             self.reply.update(cx, |reply, cx| reply.set_text("", cx));
         }
         if !session.read(cx).is_messenger()
@@ -73,150 +83,45 @@ impl Reader {
         });
     }
 
-    fn message(&self, index: usize, message: &Message, cx: &Context<Self>) -> AnyElement {
-        let palette = Palette::of(cx);
-        let text = ReplyText::split(&message.body);
-        let recipients = message
-            .recipients
-            .iter()
-            .map(|person| person.display_name())
-            .collect::<Vec<_>>()
-            .join(", ");
-        let body = message.body.clone();
-        div()
-            .py_4()
-            .flex()
-            .gap_3()
-            .when(index > 0, |this| {
-                this.border_t_1().border_color(palette.border)
-            })
-            .child(Avatar::new(
-                message.from.display_name().to_owned(),
-                message.from.email.clone(),
-                px(36.),
-            ))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .flex()
-                    .flex_col()
-                    .gap_1()
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .gap_2()
-                            .child(
-                                div()
-                                    .font_weight(FontWeight::SEMIBOLD)
-                                    .child(message.from.display_name().to_owned()),
-                            )
-                            // The address is always visible: a name proves nothing.
-                            .child(
-                                div()
-                                    .flex_1()
-                                    .min_w_0()
-                                    .truncate()
-                                    .text_size(px(12.5))
-                                    .text_color(palette.muted)
-                                    .child(message.from.email.clone()),
-                            )
-                            .child(
-                                div()
-                                    .flex_none()
-                                    .text_size(px(12.5))
-                                    .text_color(palette.muted)
-                                    .child(DateLabel::new(message.sent_at).full()),
-                            )
-                            .child(
-                                IconButton::new(("copy", index), IconName::Copy, t!("action.copy"))
-                                    .on_click(move |_, _, cx| {
-                                        cx.write_to_clipboard(ClipboardItem::new_string(
-                                            body.clone(),
-                                        ));
-                                    }),
-                            ),
-                    )
-                    .child(
-                        div()
-                            .truncate()
-                            .text_size(px(12.5))
-                            .text_color(palette.muted)
-                            .child(t!("mail.to", names = recipients).into_owned()),
-                    )
-                    .child(
-                        div()
-                            .pt_2()
-                            .max_w(px(720.))
-                            .line_height(gpui::relative(1.55))
-                            .child(linked_text(("body", index), text.fresh, cx)),
-                    )
-                    .children(attachment_chips(&message.attachments, cx)),
-            )
-            .into_any_element()
-    }
-
     fn reply_box(&self, cx: &mut Context<Self>) -> gpui::Div {
         let is_empty = self.reply.read(cx).text().trim().is_empty();
         div()
             .flex_none()
-            .px_5()
-            .py_3()
             .flex()
-            .items_end()
-            .gap_2()
+            .justify_center()
             .border_t_1()
             .border_color(Palette::of(cx).border)
             .child(
                 div()
-                    .id("reply-field")
-                    .flex_1()
-                    .min_w_0()
-                    .max_h(px(220.))
-                    .overflow_y_scroll()
-                    .child(self.reply.clone()),
-            )
-            .child(
-                Button::new("send-reply", t!("action.send"))
-                    .icon(IconName::Send)
-                    .primary()
-                    .disabled(is_empty)
-                    .on_click(cx.listener(|this, _, _, cx| this.send(cx))),
+                    .w_full()
+                    .max_w(px(COLUMN))
+                    .px_6()
+                    .py_3()
+                    .flex()
+                    .items_end()
+                    .gap_2()
+                    .child(
+                        div()
+                            .id("reply-field")
+                            .flex_1()
+                            .min_w_0()
+                            .max_h(px(220.))
+                            .overflow_y_scroll()
+                            .child(self.reply.clone()),
+                    )
+                    .child(
+                        Button::new("send-reply", t!("action.send"))
+                            .icon(IconName::Send)
+                            .primary()
+                            .disabled(is_empty)
+                            .on_click(cx.listener(|this, _, _, cx| this.send(cx))),
+                    ),
             )
     }
 }
 
-/// Names and sizes of attached files.
-pub fn attachment_chips(attachments: &[Attachment], cx: &gpui::App) -> Option<gpui::Div> {
-    let palette = Palette::of(cx);
-    (!attachments.is_empty()).then(|| {
-        div()
-            .pt_2()
-            .flex()
-            .flex_wrap()
-            .gap_2()
-            .children(attachments.iter().map(|attachment| {
-                let size = t!("mail.kilobytes", size = attachment.size.div_ceil(1024));
-                div()
-                    .px_2()
-                    .py_1()
-                    .flex()
-                    .items_center()
-                    .gap_2()
-                    .rounded(px(7.))
-                    .border_1()
-                    .border_color(palette.border)
-                    .text_size(px(12.5))
-                    .child(icon(IconName::Paperclip, px(14.), palette.muted))
-                    .child(attachment.name.clone())
-                    .child(div().text_color(palette.muted).child(size.into_owned()))
-            }))
-    })
-}
-
 impl Render for Reader {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let session = self.session.read(cx);
         let Some(selected) = session.selected_message().cloned() else {
             return empty_state(IconName::Mail, t!("mail.choose").into_owned(), cx);
@@ -227,35 +132,59 @@ impl Render for Reader {
         } else {
             selected.subject.clone().into()
         };
+        let last = thread.len().saturating_sub(1);
+        let messages: Vec<_> = thread
+            .iter()
+            .enumerate()
+            .map(|(index, message)| {
+                let is_open = index == last || message.id == selected.id;
+                if self.unfolded.contains(&message.id) {
+                    let unfolded = div().child(Self::open_message(index, message, cx));
+                    let id = ("unfolded", message.id.0 as u64);
+                    enter(unfolded, id, Duration::ZERO, 10.).into_any_element()
+                } else if is_open {
+                    Self::open_message(index, message, cx)
+                } else {
+                    Self::folded_message(index, message, window, cx)
+                }
+            })
+            .collect();
+        let letter = div()
+            .w_full()
+            .max_w(px(COLUMN))
+            .px_6()
+            .pt_6()
+            .pb_4()
+            .child(
+                div()
+                    .pb_2()
+                    .text_size(px(24.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .line_height(gpui::relative(1.25))
+                    .child(subject),
+            )
+            .children(messages);
+        let content = div()
+            .id("letter")
+            .size_full()
+            .overflow_y_scroll()
+            .track_scroll(&self.scroll)
+            .flex()
+            .items_start()
+            .justify_center()
+            .child(enter(
+                letter,
+                ("letter", selected.id.0 as u64),
+                Duration::ZERO,
+                14.,
+            ));
         div()
             .size_full()
             .flex()
             .flex_col()
             .child(self.toolbar(&selected, cx))
             .children(module_panel(&self.session, cx))
-            .child(
-                div()
-                    .id(SharedString::from(selected.thread_key.clone()))
-                    .flex_1()
-                    .min_h_0()
-                    .overflow_y_scroll()
-                    .px_5()
-                    .pt_4()
-                    .child(
-                        div()
-                            .pb_2()
-                            .text_size(px(21.))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .line_height(gpui::relative(1.25))
-                            .child(subject),
-                    )
-                    .children(
-                        thread
-                            .iter()
-                            .enumerate()
-                            .map(|(index, message)| self.message(index, message, cx)),
-                    ),
-            )
+            .child(div().flex_1().min_h_0().child(self.smooth.wrap(content)))
             .child(self.reply_box(cx))
     }
 }

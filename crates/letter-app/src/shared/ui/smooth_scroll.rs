@@ -1,0 +1,153 @@
+use std::{cell::RefCell, rc::Rc, time::Instant};
+
+use gpui::{
+    App, DispatchPhase, Div, EntityId, HitboxBehavior, ListState, Pixels, ScrollDelta, ScrollEvent,
+    ScrollHandle, UniformListScrollHandle, Window, canvas, div, point, prelude::*, px,
+};
+
+/// Share of the remaining distance covered per second, as an exponent.
+const GLIDE_SPEED: f32 = 17.;
+
+/// Something that can be moved by a distance. Positive moves towards the end.
+trait Scrollable {
+    /// Returns false at the edge, when nothing moved.
+    fn scroll_by(&self, distance: Pixels) -> bool;
+}
+
+impl Scrollable for ScrollHandle {
+    fn scroll_by(&self, distance: Pixels) -> bool {
+        let offset = self.offset();
+        let y = (offset.y - distance).clamp(-self.max_offset().y, px(0.));
+        self.set_offset(point(offset.x, y));
+        y != offset.y
+    }
+}
+
+impl Scrollable for UniformListScrollHandle {
+    fn scroll_by(&self, distance: Pixels) -> bool {
+        let handle = self.0.borrow().base_handle.clone();
+        handle.scroll_by(distance)
+    }
+}
+
+impl Scrollable for ListState {
+    fn scroll_by(&self, distance: Pixels) -> bool {
+        let before = self.scroll_px_offset_for_scrollbar();
+        Self::scroll_by(self, distance);
+        self.scroll_px_offset_for_scrollbar() != before
+    }
+}
+
+#[derive(Default)]
+struct Glide {
+    remaining: Pixels,
+    last_frame: Option<Instant>,
+}
+
+/// Turns the steps of a mouse wheel into a glide. Touchpads already send small
+/// distances with their own momentum, so they are left alone.
+#[derive(Clone)]
+pub struct SmoothScroll {
+    target: Rc<dyn Scrollable>,
+    glide: Rc<RefCell<Glide>>,
+}
+
+impl SmoothScroll {
+    pub fn new(handle: &ScrollHandle) -> Self {
+        Self::over(handle.clone())
+    }
+
+    pub fn uniform(handle: &UniformListScrollHandle) -> Self {
+        Self::over(handle.clone())
+    }
+
+    pub fn list(state: &ListState) -> Self {
+        Self::over(state.clone())
+    }
+
+    fn over(target: impl Scrollable + 'static) -> Self {
+        Self {
+            target: Rc::new(target),
+            glide: Rc::default(),
+        }
+    }
+
+    pub fn stop(&self) {
+        *self.glide.borrow_mut() = Glide::default();
+    }
+
+    /// Glides by a distance, added to what is left of the current glide.
+    pub fn glide_by(&self, distance: Pixels, view: EntityId, window: &Window, cx: &App) {
+        if cx.reduce_motion() {
+            self.target.scroll_by(distance);
+            return;
+        }
+        let mut glide = self.glide.borrow_mut();
+        // Turning the wheel back must answer at once.
+        if (glide.remaining > px(0.)) != (distance > px(0.)) {
+            glide.remaining = px(0.);
+        }
+        glide.remaining += distance;
+        if glide.last_frame.is_none() {
+            glide.last_frame = Some(Instant::now());
+            drop(glide);
+            self.clone().schedule(view, window);
+        }
+    }
+
+    fn schedule(self, view: EntityId, window: &Window) {
+        window.on_next_frame(move |window, cx| {
+            if self.advance() {
+                self.schedule(view, window);
+            }
+            cx.notify(view);
+        });
+    }
+
+    /// Moves one frame further; false when the glide is over.
+    fn advance(&self) -> bool {
+        let mut glide = self.glide.borrow_mut();
+        let Some(last) = glide.last_frame.replace(Instant::now()) else {
+            return false;
+        };
+        let share = 1. - (-GLIDE_SPEED * last.elapsed().as_secs_f32()).exp();
+        let is_last = glide.remaining.abs() < px(0.5);
+        let step = if is_last {
+            glide.remaining
+        } else {
+            glide.remaining * share
+        };
+        glide.remaining -= step;
+        let moved = self.target.scroll_by(step);
+        if is_last || !moved {
+            *glide = Glide::default();
+            return false;
+        }
+        true
+    }
+
+    /// Wraps the scrolled content.
+    pub fn wrap(&self, content: impl IntoElement) -> Div {
+        let scroll = self.clone();
+        div().relative().size_full().child(content).child(
+            canvas(
+                |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
+                move |_, hitbox, window, _| {
+                    let view = window.current_view();
+                    window.on_mouse_event(move |event: &ScrollEvent, phase, window, cx| {
+                        let ScrollDelta::Lines(_) = event.delta else {
+                            return;
+                        };
+                        if phase == DispatchPhase::Capture && hitbox.should_handle_scroll(window) {
+                            let delta = event.delta.pixel_delta(window.line_height());
+                            scroll.glide_by(-delta.y, view, window, cx);
+                            cx.stop_propagation();
+                        }
+                    });
+                },
+            )
+            .absolute()
+            .inset_0(),
+        )
+    }
+}

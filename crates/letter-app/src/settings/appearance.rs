@@ -1,11 +1,11 @@
 use gpui::{Context, Div, FontWeight, Hsla, div, prelude::*, px, rgb};
-use letter_settings::{Density, Theme};
+use letter_settings::{Density, Layout, Theme};
 use rust_i18n::t;
 
 use super::{SettingsPage, row::row};
 use crate::shared::{
     palette::Palette,
-    ui::{Segmented, section_title},
+    ui::{Segmented, Toggle, section_title},
 };
 
 const LANGUAGES: [(&str, &str); 2] = [("en", "English"), ("ru", "Русский")];
@@ -29,6 +29,7 @@ impl SettingsPage {
             .iter()
             .position(|(id, _)| *id == &*rust_i18n::locale())
             .unwrap_or_default();
+        let (for_layout, for_motion) = (self.session.clone(), self.session.clone());
         let (for_density, for_size, for_language) = (
             self.session.clone(),
             self.session.clone(),
@@ -57,6 +58,40 @@ impl SettingsPage {
                                 };
                             });
                         });
+                    },
+                ),
+                cx,
+            ))
+            .child(row(
+                t!("settings.layout").into_owned(),
+                None,
+                Segmented::new(
+                    "layout",
+                    vec![
+                        t!("settings.layout_list").into_owned().into(),
+                        t!("settings.layout_split").into_owned().into(),
+                    ],
+                    usize::from(appearance.layout == Layout::Split),
+                    move |index, _, cx| {
+                        let layout = if index == 0 {
+                            Layout::List
+                        } else {
+                            Layout::Split
+                        };
+                        for_layout.update(cx, |session, cx| session.set_layout(layout, cx));
+                    },
+                ),
+                cx,
+            ))
+            .child(row(
+                t!("settings.animations").into_owned(),
+                Some(t!("settings.animations_hint").into_owned().into()),
+                Toggle::new(
+                    "animations",
+                    t!("settings.animations").into_owned(),
+                    appearance.animations,
+                    move |on, _, cx| {
+                        for_motion.update(cx, |session, cx| session.set_animations(on, cx));
                     },
                 ),
                 cx,
@@ -135,7 +170,7 @@ impl SettingsPage {
                     .overflow_hidden()
                     .rounded(px(7.))
                     .bg(rgb(theme.surface.0))
-                    .child(div().w(px(22.)).h_full().bg(preview.canvas))
+                    .child(div().w(px(22.)).h_full().bg(preview.sidebar))
                     .child(
                         div()
                             .flex_1()

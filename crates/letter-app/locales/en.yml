@@ -1,5 +1,8 @@
 _version: 1
 action:
+  back: Back to the list
+  next: Next message
+  previous: Previous message
   archive: Archive
   close: Close
   compose: New message
@@ -74,10 +77,13 @@ import:
   title: Import from another client
   use: Use
 list:
+  split: Show messages beside the list
+  wide: Show messages over the list
   empty: No messages here
   nothing_found: Nothing found
   search: Search mail
 mail:
+  expand: Show the whole message
   choose: Choose a message to read it
   kilobytes: "%{size} KB"
   no_subject: No subject
@@ -101,10 +107,14 @@ permission:
   read_headers: sender, subject and date
 rail:
   add: Add an account
-  all: All accounts
   settings: Settings
   sync: Check for mail
 settings:
+  animations: Animations
+  animations_hint: Turn off if motion is distracting or the computer is slow.
+  layout: Open messages
+  layout_list: Over the list
+  layout_split: Beside the list
   accounts: Accounts
   appearance: Appearance
   comfortable: Comfortable
@@ -121,6 +131,10 @@ settings:
   spam: Move suspected spam automatically
   spam_hint: The filter learns on this computer from what you mark as spam, and from mail you answer, star or archive.
   title: Settings
+sidebar:
+  chats: Chats
+  fold: Fold the sidebar
+  syncing: Checking mail…
 demo:
   cover:
     subject: Cover, third version

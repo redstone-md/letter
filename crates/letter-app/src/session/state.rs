@@ -1,17 +1,14 @@
 use std::{collections::HashSet, future::Future, sync::Arc, time::Duration};
 
-use gpui::Context;
+use gpui::{Context, Task};
 use letter_accounts::{Account, AccountId};
 use letter_mail::{Chat, FolderRole, MailFolder, MailScope, Message, MessageId, MessageSummary};
 use letter_modules::ModuleWatcher;
-use letter_settings::{MailMode, Settings, ThemeCatalog};
+use letter_settings::{Layout, MailMode, Settings, ThemeCatalog};
 use rust_i18n::t;
 
-use super::{ModuleOutput, sync::SyncTasks};
+use super::{ListKey, ModuleOutput, sync::SyncTasks};
 use crate::{app::services::Services, shared::errors::describe};
-
-/// Rows kept in memory for lists. Older mail is reached by searching.
-const LIST_LIMIT: usize = 1000;
 
 const NOTICE_TIME: Duration = Duration::from_secs(3);
 
@@ -23,7 +20,7 @@ pub enum Page {
     Settings,
 }
 
-/// A short message at the bottom of the window.
+/// A short message above the page.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Notice {
     pub text: String,
@@ -49,13 +46,23 @@ pub struct Session {
     pub folders: Vec<MailFolder>,
     pub messages: Vec<MessageSummary>,
     pub chats: Vec<Chat>,
+    /// The list `messages` or `chats` belong to.
+    pub listed: Option<ListKey>,
+    /// The highlighted row, which keyboard shortcuts act on.
+    pub cursor: Option<MessageId>,
     pub selected: Option<MessageId>,
+    /// False while the reader slides away with the last message still in it.
+    pub is_reading: bool,
     /// The thread of the selected message, oldest first.
     pub thread: Vec<Message>,
     pub open_chat: Option<OpenChat>,
     pub module_output: Option<ModuleOutput>,
     pub notice: Option<Notice>,
     pub syncing: HashSet<AccountId>,
+    /// Messages already gone from the lists while the server still moves them.
+    pub(super) leaving: HashSet<MessageId>,
+    pub(super) reloading: Option<Task<()>>,
+    pub(super) recolouring: Option<Task<()>>,
     pub(super) sync_tasks: SyncTasks,
     pub(super) module_watcher: Option<ModuleWatcher>,
 }
@@ -82,12 +89,18 @@ impl Session {
             folders: Vec::new(),
             messages: Vec::new(),
             chats: Vec::new(),
+            listed: None,
+            cursor: None,
             selected: None,
+            is_reading: false,
             thread: Vec::new(),
             open_chat: None,
             module_output: None,
             notice: None,
             syncing: HashSet::new(),
+            leaving: HashSet::new(),
+            reloading: None,
+            recolouring: None,
             sync_tasks: SyncTasks::default(),
             module_watcher: None,
             services,
@@ -105,15 +118,21 @@ impl Session {
         if session.accounts.is_empty() {
             session.page = Page::AddAccount;
         }
+        cx.set_reduce_motion(!session.settings.appearance.animations);
         session.apply_theme(cx);
         session.watch_modules(cx);
         session.start_sync(cx);
-        session.reload(cx);
+        session.load_now();
         session
     }
 
     pub fn is_messenger(&self) -> bool {
         self.settings.mode == MailMode::Messenger
+    }
+
+    /// True when messages open over a list as wide as the window.
+    pub fn is_wide(&self) -> bool {
+        !self.is_messenger() && self.settings.appearance.layout == Layout::List
     }
 
     pub fn account(&self, id: &AccountId) -> Option<&Account> {
@@ -134,55 +153,6 @@ impl Session {
             .filter(|folder| &folder.account == account && folder.role == role)
             .map(|folder| folder.unread)
             .sum()
-    }
-
-    /// Reads the visible lists and the open conversation from the store.
-    pub fn reload(&mut self, cx: &mut Context<Self>) {
-        if let Err(error) = self.try_reload() {
-            self.report(error);
-        }
-        cx.notify();
-    }
-
-    fn try_reload(&mut self) -> anyhow::Result<()> {
-        let store = &self.services.store;
-        let filter = self.account_filter.as_ref();
-        self.folders = store.folders(None)?;
-        // Only the list on screen is read; switching modes reloads.
-        if self.settings.mode == MailMode::Messenger {
-            let query = self.query.trim().to_lowercase();
-            self.chats = store.chats(filter, LIST_LIMIT)?;
-            self.chats.retain(|chat| {
-                chat.title.to_lowercase().contains(&query) || chat.key.contains(&query)
-            });
-        } else if self.query.trim().is_empty() {
-            self.messages = store.list(&self.scope, LIST_LIMIT)?;
-        } else {
-            self.messages = store.search(filter, &self.query, LIST_LIMIT)?;
-        }
-        if let Some(open) = &mut self.open_chat {
-            open.messages = store.chat(&open.chat.account, &open.chat.key)?;
-        }
-        if let Some(id) = self.selected {
-            self.thread = self.load_thread(id)?;
-        }
-        Ok(())
-    }
-
-    /// Spam and trash are left out of threads, so a message opened from those
-    /// folders is shown alone.
-    pub(super) fn load_thread(&self, id: MessageId) -> anyhow::Result<Vec<Message>> {
-        let message = self.services.store.message(id)?;
-        let thread = self
-            .services
-            .store
-            .thread(&message.account, &message.thread_key)?;
-        let contains_selected = thread.iter().any(|other| other.rfc_id == message.rfc_id);
-        Ok(if contains_selected {
-            thread
-        } else {
-            vec![message]
-        })
     }
 
     pub fn report(&mut self, error: impl Into<anyhow::Error>) {

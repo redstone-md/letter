@@ -93,6 +93,12 @@ fn bind_keys(cx: &mut App) {
         KeyBinding::new(main_key!("1"), workspace::ShowMail, context),
         KeyBinding::new(main_key!("2"), workspace::ShowMessenger, context),
         KeyBinding::new(main_key!(","), workspace::ShowSettings, context),
+        KeyBinding::new(main_key!("b"), workspace::ToggleSidebar, context),
+        KeyBinding::new(
+            "enter",
+            workspace::OpenCurrent,
+            Some("Workspace && !TextField"),
+        ),
         KeyBinding::new("escape", workspace::Dismiss, context),
         KeyBinding::new("down", workspace::Next, Some("Workspace && !TextField")),
         KeyBinding::new("up", workspace::Previous, Some("Workspace && !TextField")),

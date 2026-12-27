@@ -1,7 +1,7 @@
 use gpui::Context;
 use letter_accounts::{Account, AccountId, SecretKey};
-use letter_mail::ImapConnection;
-use letter_settings::Settings;
+use letter_mail::{FolderRole, ImapConnection, MailScope};
+use letter_settings::{Layout, Settings};
 use secrecy::SecretString;
 
 use super::{Page, Session};
@@ -18,6 +18,21 @@ impl Session {
         cx.notify();
     }
 
+    pub fn set_animations(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.change_settings(cx, |settings| settings.appearance.animations = on);
+        cx.set_reduce_motion(!on);
+    }
+
+    pub fn set_layout(&mut self, layout: Layout, cx: &mut Context<Self>) {
+        self.change_settings(cx, |settings| settings.appearance.layout = layout);
+    }
+
+    pub fn toggle_sidebar(&mut self, cx: &mut Context<Self>) {
+        self.change_settings(cx, |settings| {
+            settings.appearance.narrow_sidebar = !settings.appearance.narrow_sidebar;
+        });
+    }
+
     pub fn set_theme(&mut self, id: &str, cx: &mut Context<Self>) {
         self.change_settings(cx, |settings| settings.appearance.theme = id.to_owned());
         self.apply_theme(cx);
@@ -30,8 +45,7 @@ impl Session {
             .get(&self.settings.appearance.theme)
             .or(self.themes.all().first());
         if let Some(theme) = theme {
-            cx.set_global(Palette::from(theme));
-            cx.refresh_windows();
+            self.recolouring = Palette::from(theme).change_to(cx);
         }
     }
 
@@ -99,7 +113,13 @@ impl Session {
             self.report(error);
         }
         self.accounts.retain(|account| &account.id != id);
-        self.filter_account(None, cx);
+        self.open_scope(
+            MailScope::Role {
+                account: None,
+                role: FolderRole::Inbox,
+            },
+            cx,
+        );
         self.show(Page::Settings, cx);
     }
 }

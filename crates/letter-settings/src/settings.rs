@@ -18,12 +18,27 @@ pub enum Density {
     Comfortable,
 }
 
+/// Where a message opens in the mail view.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Layout {
+    /// Over a list as wide as the window.
+    #[default]
+    List,
+    /// Next to a narrow list.
+    Split,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "kebab-case")]
 pub struct Appearance {
     /// Id of a built-in theme or of a file in the themes directory.
     pub theme: String,
     pub density: Density,
+    pub layout: Layout,
+    /// Shows only the icons of the sidebar.
+    pub narrow_sidebar: bool,
+    pub animations: bool,
     pub font_size: f32,
     /// `None` follows the operating system.
     pub language: Option<String>,
@@ -34,6 +49,9 @@ impl Default for Appearance {
         Self {
             theme: "airmail".into(),
             density: Density::default(),
+            layout: Layout::default(),
+            narrow_sidebar: false,
+            animations: true,
             font_size: 14.0,
             language: None,
         }

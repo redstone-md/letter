@@ -4,5 +4,5 @@ mod chat_row;
 mod chat_view;
 mod timeline;
 
-pub use chat_row::chat_row;
+pub use chat_row::ChatRow;
 pub use chat_view::ChatView;

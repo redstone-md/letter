@@ -44,18 +44,30 @@ Small crates keep these roles in single files instead of folders.
 src/
 ├── app/        # composition root: Services, gateway, demo data, launch
 ├── session/    # Session, the state every view observes, and its operations
-├── workspace/  # window layout, account rail, folder sidebar, shortcuts
+├── workspace/  # window layout, folder and account tree, shortcuts, notices
 ├── mail/       # message list, reader, composer, module actions
 ├── messenger/  # chat list and chat view
 ├── accounts/   # account form and import
 ├── settings/   # settings page
-└── shared/     # palette, dates, error texts, own UI components
+└── shared/     # palette, motion, dates, error texts, own UI components
 ```
 
 Views never call the network. They call `Session`, which starts work on a
 Tokio runtime and applies the result on the interface thread. `MailGateway`
 separates changes that must reach a server (`OnlineGateway`) from the demo
 (`LocalGateway`).
+
+Lists are read from SQLite off the interface thread. Moving, starring and
+deleting change the visible list at once; the server is told afterwards, and
+the list is read again if that fails.
+
+## Motion
+
+`shared/motion.rs` holds the springs and durations; views do not define their
+own. Springs keep their speed when the target changes midway, so quick clicks
+do not cause jumps. `ListMotion` moves the rows left after a message is gone,
+`SmoothScroll` turns wheel steps into a glide and leaves touchpads alone. With
+`appearance.animations` off, GPUI jumps to the final state.
 
 ## Flow of a new message
 

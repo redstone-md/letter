@@ -3,5 +3,5 @@
 mod settings;
 mod theme;
 
-pub use settings::{Appearance, Density, MailMode, ModuleSettings, Settings, SpamSettings};
+pub use settings::{Appearance, Density, Layout, MailMode, ModuleSettings, Settings, SpamSettings};
 pub use theme::{HexColor, Theme, ThemeCatalog, ThemeError, ThemeKind};

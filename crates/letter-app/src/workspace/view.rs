@@ -1,22 +1,15 @@
-use gpui::{
-    AnyElement, Context, Entity, FocusHandle, FontWeight, Window, actions, div, prelude::*, px,
-};
+use gpui::{Context, Entity, FocusHandle, Window, actions, div, prelude::*, px};
 use letter_mail::FolderRole;
 use letter_settings::MailMode;
-use rust_i18n::t;
 
-use super::{rail::Rail, sidebar::Sidebar};
+use super::{sidebar::Sidebar, toast::Toast};
 use crate::{
     accounts::AccountForm,
     mail::{Composer, ListPane, Reader},
     messenger::ChatView,
     session::{Page, Session},
     settings::SettingsPage,
-    shared::{
-        assets::FONT_FAMILY,
-        palette::Palette,
-        ui::{IconButton, IconName, icon},
-    },
+    shared::{assets::FONT_FAMILY, motion::Presence, palette::Palette},
 };
 
 actions!(
@@ -29,40 +22,48 @@ actions!(
         FocusNext,
         FocusPrevious,
         Next,
+        OpenCurrent,
         Previous,
         Search,
         ShowMail,
         ShowMessenger,
         ShowSettings,
         Synchronize,
+        ToggleSidebar,
     ]
 );
 
 pub const KEY_CONTEXT: &str = "Workspace";
 
 pub struct Workspace {
-    session: Entity<Session>,
+    pub(super) session: Entity<Session>,
     focus: FocusHandle,
-    rail: Entity<Rail>,
-    sidebar: Entity<Sidebar>,
-    list: Entity<ListPane>,
-    reader: Entity<Reader>,
-    chat: Entity<ChatView>,
-    composer: Entity<Composer>,
-    accounts: Entity<AccountForm>,
-    settings: Entity<SettingsPage>,
+    pub(super) sidebar: Entity<Sidebar>,
+    pub(super) list: Entity<ListPane>,
+    pub(super) reader: Entity<Reader>,
+    pub(super) chat: Entity<ChatView>,
+    pub(super) composer: Entity<Composer>,
+    pub(super) accounts: Entity<AccountForm>,
+    pub(super) settings: Entity<SettingsPage>,
+    toast: Entity<Toast>,
+    pub(super) composing: Presence,
 }
 
 impl Workspace {
     pub fn new(session: Entity<Session>, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        cx.observe(&session, |_, _, cx| cx.notify()).detach();
+        cx.observe(&session, |this, session, cx| {
+            let is_open = session.read(cx).page == Page::Compose;
+            this.composing
+                .set(is_open, |workspace: &mut Self| &mut workspace.composing, cx);
+            cx.notify();
+        })
+        .detach();
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
         // Shortcuts need a focused element, and pages come and go.
         cx.on_focus_lost(window, |this, window, cx| window.focus(&this.focus, cx))
             .detach();
         Self {
-            rail: cx.new(|cx| Rail::new(session.clone(), cx)),
             sidebar: cx.new(|cx| Sidebar::new(session.clone(), cx)),
             list: cx.new(|cx| ListPane::new(session.clone(), cx)),
             reader: cx.new(|cx| Reader::new(session.clone(), cx)),
@@ -70,12 +71,14 @@ impl Workspace {
             composer: cx.new(|cx| Composer::new(session.clone(), cx)),
             accounts: cx.new(|cx| AccountForm::new(session.clone(), cx)),
             settings: cx.new(|cx| SettingsPage::new(session.clone(), cx)),
+            toast: cx.new(|cx| Toast::new(session.clone(), cx)),
+            composing: Presence::default(),
             session,
             focus,
         }
     }
 
-    fn update(
+    pub(super) fn update(
         &self,
         cx: &mut Context<Self>,
         change: impl FnOnce(&mut Session, &mut Context<Session>),
@@ -83,89 +86,28 @@ impl Workspace {
         self.session.update(cx, change);
     }
 
+    /// Closes whatever is on top.
     fn dismiss(&mut self, _: &Dismiss, window: &mut Window, cx: &mut Context<Self>) {
         window.focus(&self.focus, cx);
         self.update(cx, |session, cx| {
             session.dismiss_notice(cx);
-            session.show_home(cx);
+            if session.page == Page::Mail && session.is_wide() && session.is_reading {
+                session.close_reader(cx);
+            } else {
+                session.show_home(cx);
+            }
         });
     }
 
-    fn content(&self, cx: &Context<Self>) -> AnyElement {
+    /// Enter opens the highlighted message, unless something else has focus.
+    fn open_current(&mut self, _: &OpenCurrent, window: &mut Window, cx: &mut Context<Self>) {
         let session = self.session.read(cx);
-        let border = Palette::of(cx).border;
-        let conversation = if session.is_messenger() {
-            self.chat.clone().into_any_element()
-        } else {
-            self.reader.clone().into_any_element()
-        };
-        match session.page {
-            Page::AddAccount => self.accounts.clone().into_any_element(),
-            Page::Settings => self.settings.clone().into_any_element(),
-            Page::Compose => self.composer.clone().into_any_element(),
-            Page::Mail => div()
-                .size_full()
-                .flex()
-                .when(!session.is_messenger(), |this| {
-                    this.child(self.sidebar.clone())
-                })
-                .child(
-                    div()
-                        .w(px(340.))
-                        .h_full()
-                        .flex_none()
-                        .border_r_1()
-                        .border_color(border)
-                        .child(self.list.clone()),
-                )
-                .child(div().flex_1().h_full().min_w_0().child(conversation))
-                .into_any_element(),
+        match session.cursor {
+            Some(id) if self.focus.is_focused(window) && session.page == Page::Mail => {
+                self.update(cx, |session, cx| session.open_message(id, cx));
+            }
+            _ => cx.propagate(),
         }
-    }
-
-    fn notice(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let palette = Palette::of(cx);
-        let notice = self.session.read(cx).notice.clone()?;
-        let (name, color) = if notice.is_error {
-            (IconName::Alert, palette.signal)
-        } else {
-            (IconName::Check, palette.accent)
-        };
-        Some(
-            div()
-                .absolute()
-                .bottom_4()
-                // Clear of the rail and of the fields where replies are written.
-                .left(px(76.))
-                .max_w(px(420.))
-                .pl_3()
-                .pr_1()
-                .py_1()
-                .flex()
-                .items_center()
-                .gap_2()
-                .rounded(px(9.))
-                .border_1()
-                .border_color(palette.border)
-                .bg(palette.surface)
-                .shadow_lg()
-                .child(icon(name, px(16.), color))
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .text_size(px(13.))
-                        .font_weight(FontWeight::MEDIUM)
-                        .child(notice.text),
-                )
-                .child(
-                    IconButton::new("dismiss-notice", IconName::Close, t!("action.close"))
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.update(cx, Session::dismiss_notice);
-                        })),
-                )
-                .into_any_element(),
-        )
     }
 }
 
@@ -194,6 +136,10 @@ impl Render for Workspace {
             .on_action(cx.listener(|this, _: &ShowMessenger, _, cx| {
                 this.update(cx, |session, cx| session.set_mode(MailMode::Messenger, cx));
             }))
+            .on_action(cx.listener(|this, _: &ToggleSidebar, _, cx| {
+                this.update(cx, Session::toggle_sidebar);
+            }))
+            .on_action(cx.listener(Self::open_current))
             .on_action(cx.listener(|this, _: &Next, _, cx| {
                 this.update(cx, |session, cx| session.step(true, cx));
             }))
@@ -202,12 +148,12 @@ impl Render for Workspace {
             }))
             .on_action(cx.listener(|this, _: &Archive, _, cx| {
                 this.update(cx, |session, cx| {
-                    session.move_selected(FolderRole::Archive, cx);
+                    session.move_current(FolderRole::Archive, cx);
                 });
             }))
             .on_action(cx.listener(|this, _: &Delete, _, cx| {
                 this.update(cx, |session, cx| {
-                    session.move_selected(FolderRole::Trash, cx);
+                    session.move_current(FolderRole::Trash, cx);
                 });
             }))
             .on_action(cx.listener(|this, _: &Search, window, cx| {
@@ -225,8 +171,23 @@ impl Render for Workspace {
             .font_family(FONT_FAMILY)
             .text_size(px(font_size))
             .line_height(gpui::relative(1.4))
-            .child(self.rail.clone())
-            .child(div().flex_1().h_full().min_w_0().child(self.content(cx)))
-            .children(self.notice(cx))
+            .child(self.sidebar.clone())
+            .child(
+                div()
+                    .relative()
+                    .flex_1()
+                    .h_full()
+                    .min_w_0()
+                    .child(self.page(cx))
+                    .child(
+                        // Clear of the toolbar above and of the reply field below.
+                        div()
+                            .absolute()
+                            .top(px(68.))
+                            .right_4()
+                            .child(self.toast.clone()),
+                    ),
+            )
+            .children(self.compose_sheet(cx))
     }
 }

@@ -68,12 +68,13 @@ impl Stamp {
         }
     }
 
-    /// Accounts often share a user name, so the domain names the stamp.
-    fn label(address: &str) -> SharedString {
-        let domain = address.rsplit('@').next().unwrap_or(address);
-        domain
+    /// Several accounts often live at one provider, so the user name is what
+    /// tells them apart. Small stamps have room for one letter.
+    fn label(&self) -> SharedString {
+        let letters = if self.size < px(28.) { 1 } else { 2 };
+        self.address
             .graphemes(true)
-            .take(2)
+            .take(letters)
             .collect::<String>()
             .to_uppercase()
             .into()
@@ -83,6 +84,7 @@ impl Stamp {
 impl RenderOnce for Stamp {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let color = Palette::of(cx).identity(&self.address);
+        let is_small = self.size < px(28.);
         div()
             .relative()
             .size(self.size)
@@ -95,12 +97,17 @@ impl RenderOnce for Stamp {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .border_1()
-                    .border_color(white().opacity(0.45))
+                    .when(!is_small, |this| {
+                        this.border_1().border_color(white().opacity(0.45))
+                    })
                     .text_color(white())
-                    .text_size((self.size * 0.3).max(px(9.)))
+                    .text_size(if is_small {
+                        self.size * 0.55
+                    } else {
+                        self.size * 0.3
+                    })
                     .font_weight(FontWeight::BOLD)
-                    .child(Self::label(&self.address)),
+                    .child(self.label()),
             )
     }
 }

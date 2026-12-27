@@ -28,6 +28,9 @@ Passwords and API keys are kept in the system keychain only.
 | `mcp-server` | `false` | Allows `letter mcp` to serve mail |
 | `appearance.theme` | `"airmail"` | Theme id: its file name without `.toml` |
 | `appearance.density` | `"comfortable"` | Or `"compact"` |
+| `appearance.layout` | `"list"` | `"list"` opens a message over the list, `"split"` beside it |
+| `appearance.narrow-sidebar` | `false` | Shows the sidebar as a column of icons |
+| `appearance.animations` | `true` | Moving and fading interface parts |
 | `appearance.font-size` | `14.0` | Base text size in pixels |
 | `appearance.language` | the system's | `"en"` or `"ru"` |
 | `spam.move-automatically` | `true` | Moves suspected spam to the spam folder |
@@ -38,7 +41,9 @@ Passwords and API keys are kept in the system keychain only.
 
 ## Themes
 
-A theme is a TOML file with a name, a kind and 13 colours. Copy one of
+A theme is a TOML file with a name, a kind and 13 colours. Four more are
+optional and give the sidebar its own colours: `sidebar`, `sidebar-text`,
+`sidebar-muted` and `sidebar-selected`. Copy one of
 [the built-in themes](../crates/letter-settings/themes) into `themes/`, change
 it and restart Letter. A broken theme is reported and skipped.
 

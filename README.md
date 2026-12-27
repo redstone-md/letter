@@ -33,6 +33,7 @@ and grows with plug-and-play modules, including AI.
 
 - **Two views of one mailbox:** folders and threads, or a chat per person.
 - **All accounts together:** one inbox for every mailbox, or one at a time.
+- **Smooth everywhere:** lists, pages and the wheel move with springs; one switch turns the motion off.
 - **A spam filter of your own:** it learns locally from what you do with mail.
 - **Plug-and-play modules:** drop in a folder, press a switch. No rebuild, no restart.
 - **AI on your terms:** summaries and reply drafts from a local model or any OpenAI-compatible API, off by default.

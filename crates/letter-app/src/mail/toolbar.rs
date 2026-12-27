@@ -28,12 +28,11 @@ impl Reader {
             })
         };
         let spam = if is_spam {
-            IconButton::new("not-spam", IconName::NotSpam, t!("action.not_spam")).on_click(act(
-                |session, cx| session.judge_selected(Verdict::Wanted, cx),
-            ))
+            IconButton::new("not-spam", IconName::NotSpam, t!("action.not_spam"))
+                .on_click(act(|session, cx| session.judge_open(Verdict::Wanted, cx)))
         } else {
             IconButton::new("spam", IconName::Spam, t!("action.spam"))
-                .on_click(act(|session, cx| session.judge_selected(Verdict::Spam, cx)))
+                .on_click(act(|session, cx| session.judge_open(Verdict::Spam, cx)))
         };
         div()
             .h(px(52.))
@@ -44,15 +43,22 @@ impl Reader {
             .gap_1()
             .border_b_1()
             .border_color(Palette::of(cx).border)
+            .when(self.session.read(cx).is_wide(), |this| {
+                this.child(
+                    IconButton::new("back", IconName::Back, t!("action.back"))
+                        .on_click(act(Session::close_reader)),
+                )
+                .child(separator(cx))
+            })
             .child(
                 IconButton::new("archive", IconName::Archive, t!("action.archive")).on_click(act(
-                    |session, cx| session.move_selected(FolderRole::Archive, cx),
+                    |session, cx| session.move_current(FolderRole::Archive, cx),
                 )),
             )
             .child(spam)
             .child(
                 IconButton::new("delete", IconName::Trash, t!("action.delete")).on_click(act(
-                    |session, cx| session.move_selected(FolderRole::Trash, cx),
+                    |session, cx| session.move_current(FolderRole::Trash, cx),
                 )),
             )
             .child(
@@ -65,5 +71,18 @@ impl Reader {
             )
             .child(div().flex_1())
             .children(module_actions(&self.session, cx))
+            .child(separator(cx))
+            .child(
+                IconButton::new("newer", IconName::ChevronUp, t!("action.previous"))
+                    .on_click(act(|session, cx| session.step(false, cx))),
+            )
+            .child(
+                IconButton::new("older", IconName::ChevronDown, t!("action.next"))
+                    .on_click(act(|session, cx| session.step(true, cx))),
+            )
     }
+}
+
+fn separator(cx: &gpui::App) -> Div {
+    div().w(px(1.)).h(px(20.)).mx_1().bg(Palette::of(cx).border)
 }

@@ -1,11 +1,11 @@
-use gpui::{Context, Div, Entity, FontWeight, Window, div, prelude::*, px};
+use gpui::{Context, Div, Entity, FontWeight, ScrollHandle, Window, div, prelude::*, px};
 use letter_settings::Settings;
 use rust_i18n::t;
 
 use super::row::row;
 use crate::{
     session::Session,
-    shared::ui::{Button, Stamp, TextField, Toggle, section_title},
+    shared::ui::{Button, SmoothScroll, Stamp, TextField, Toggle, section_title},
 };
 
 pub struct SettingsPage {
@@ -13,13 +13,18 @@ pub struct SettingsPage {
     pub(super) ai_url: Entity<TextField>,
     pub(super) ai_model: Entity<TextField>,
     pub(super) ai_key: Entity<TextField>,
+    scroll: ScrollHandle,
+    smooth: SmoothScroll,
 }
 
 impl SettingsPage {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
         cx.observe(&session, |_, _, cx| cx.notify()).detach();
         let options = session.read(cx).ai_options();
+        let scroll = ScrollHandle::new();
         Self {
+            smooth: SmoothScroll::new(&scroll),
+            scroll,
             session,
             ai_url: cx.new(|cx| TextField::new(t!("ai.base_url"), cx).with_text(&options.base_url)),
             ai_model: cx.new(|cx| TextField::new(t!("ai.model"), cx).with_text(&options.model)),
@@ -99,8 +104,9 @@ impl SettingsPage {
 
 impl Render for SettingsPage {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        div()
+        let page = div()
             .id("settings-page")
+            .track_scroll(&self.scroll)
             .size_full()
             .overflow_y_scroll()
             .flex()
@@ -123,6 +129,7 @@ impl Render for SettingsPage {
                     .child(self.mail(cx))
                     .child(self.modules(cx))
                     .child(self.accounts(cx)),
-            )
+            );
+        self.smooth.wrap(page)
     }
 }

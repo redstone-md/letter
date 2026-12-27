@@ -1,10 +1,15 @@
 use std::rc::Rc;
 
 use gpui::{
-    App, ElementId, FontWeight, IntoElement, RenderOnce, SharedString, Window, div, prelude::*, px,
+    AnimationExt, App, Bounds, ElementId, FontWeight, IntoElement, Pixels, RenderOnce,
+    SharedString, Window, div, prelude::*, px,
 };
 
-use crate::shared::palette::Palette;
+use super::hover::fill;
+use crate::shared::{
+    motion::{lively, snappy},
+    palette::Palette,
+};
 
 type ChangeHandler<T> = Box<dyn Fn(T, &mut Window, &mut App) + 'static>;
 type SharedChangeHandler<T> = Rc<dyn Fn(T, &mut Window, &mut App) + 'static>;
@@ -45,21 +50,27 @@ impl RenderOnce for Toggle {
             .aria_toggled(on.into())
             .w(px(38.))
             .h(px(22.))
-            .p(px(3.))
-            .flex()
+            .relative()
             .flex_none()
-            .when(on, |this| this.justify_end())
             .rounded_full()
             .cursor_pointer()
             .tab_index(0)
-            .bg(if on { palette.accent } else { palette.border })
+            .bg(palette.border)
             .focus_visible(|style| style.border_2().border_color(palette.text))
             .on_click(move |_, window, cx| on_change(!on, window, cx))
-            .child(div().size(px(16.)).rounded_full().bg(if on {
-                palette.on_accent
-            } else {
-                palette.surface
-            }))
+            .child(fill("on", on, palette.accent, px(11.)))
+            .child(
+                div()
+                    .absolute()
+                    .top(px(3.))
+                    .size(px(16.))
+                    .rounded_full()
+                    .bg(palette.surface)
+                    .shadow_sm()
+                    .with_spring("knob", lively(on), |knob, phase| {
+                        knob.left(phase.interpolate(px(3.), px(19.)))
+                    }),
+            )
     }
 }
 
@@ -89,15 +100,30 @@ impl Segmented {
 }
 
 impl RenderOnce for Segmented {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let palette = Palette::of(cx);
-        div()
+        // Labels differ in width, so the thumb needs their measured places.
+        let measured =
+            window.use_keyed_state(self.id.clone(), cx, |_, _| Vec::<Bounds<Pixels>>::new());
+        let place = match measured.read(cx).as_slice() {
+            [first, ..] => measured
+                .read(cx)
+                .get(self.selected)
+                .map(|bounds| (bounds.left() - first.left(), bounds.size.width)),
+            [] => None,
+        };
+        let options = div()
+            .relative()
             .flex()
-            .flex_none()
-            .p(px(3.))
             .gap(px(2.))
-            .rounded(px(8.))
-            .bg(palette.canvas)
+            .on_children_prepainted(move |bounds, _, cx| {
+                if *measured.read(cx) != bounds {
+                    measured.update(cx, |measured, cx| {
+                        *measured = bounds;
+                        cx.notify();
+                    });
+                }
+            })
             .children(self.options.into_iter().enumerate().map(|(index, label)| {
                 let on_change = self.on_change.clone();
                 let selected = index == self.selected;
@@ -120,10 +146,31 @@ impl RenderOnce for Segmented {
                     } else {
                         palette.muted
                     })
-                    .when(selected, |this| this.bg(palette.surface))
                     .focus_visible(|style| style.border_2().border_color(palette.accent))
                     .on_click(move |_, window, cx| on_change(index, window, cx))
                     .child(label)
+            }));
+        div()
+            .id(self.id)
+            .relative()
+            .flex()
+            .flex_none()
+            .p(px(3.))
+            .rounded(px(8.))
+            .bg(palette.canvas)
+            .children(place.map(|(left, width)| {
+                div()
+                    .absolute()
+                    .top(px(3.))
+                    .h(px(26.))
+                    .rounded(px(6.))
+                    .bg(palette.surface)
+                    .shadow_sm()
+                    .with_spring("left", snappy(left + px(3.)), |thumb, left| {
+                        thumb.left(left)
+                    })
+                    .map_element(move |thumb| thumb.w(width))
             }))
+            .child(options)
     }
 }

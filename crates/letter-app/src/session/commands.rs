@@ -50,8 +50,10 @@ impl Session {
         self.run(work, cx, |_, _, _| {});
     }
 
+    /// The star changes at once and returns if the server refuses.
     pub fn toggle_flag(&mut self, id: MessageId, cx: &mut Context<Self>) {
-        let Ok(message) = self.services.store.message(id) else {
+        let store = self.services.store.clone();
+        let Ok(message) = store.message(id) else {
             return;
         };
         let Some(account) = self.account(&message.account).cloned() else {
@@ -62,37 +64,51 @@ impl Session {
         if flagged {
             self.learn_wanted(&message);
         }
+        if let Err(error) = store.set_flagged(id, flagged) {
+            self.report(error);
+        }
+        self.reload(cx);
         let work = async move { Ok(gateway.set_flagged(&account, id, flagged).await?) };
-        self.run(work, cx, |session, _, cx| session.reload(cx));
+        self.run(work, cx, move |session, done, cx| {
+            if done.is_none() && store.set_flagged(id, !flagged).is_ok() {
+                session.reload(cx);
+            }
+        });
     }
 
-    /// Moves the selected message and opens the next one.
-    pub fn move_selected(&mut self, role: FolderRole, cx: &mut Context<Self>) {
-        let Some(message) = self.selected_message().cloned() else {
-            return;
+    /// Moves the open message, or the highlighted one when none is open.
+    pub fn move_current(&mut self, role: FolderRole, cx: &mut Context<Self>) {
+        if let Some(id) = self.selected.or(self.cursor) {
+            self.move_by_id(id, role, cx);
+        }
+    }
+
+    /// The message leaves the list at once and returns if the server refuses.
+    pub fn move_by_id(&mut self, id: MessageId, role: FolderRole, cx: &mut Context<Self>) {
+        let message = match self.services.store.message(id) {
+            Ok(message) => message,
+            Err(error) => return self.report(error),
         };
         if role == FolderRole::Archive {
             self.learn_wanted(&message);
         }
-        let next = self
-            .messages
-            .iter()
-            .position(|other| other.id == message.id)
-            .and_then(|index| {
-                self.messages.get(index + 1).or_else(|| {
-                    index
-                        .checked_sub(1)
-                        .map(|previous| &self.messages[previous])
-                })
-            })
-            .map(|summary| summary.id);
-        self.move_message(&message, role, cx, move |session, cx| {
-            session.close_conversation();
-            session.reload(cx);
-            if let Some(next) = next {
-                session.open_message(next, cx);
+        let position = self.position(id);
+        self.leaving.insert(id);
+        self.messages.retain(|other| other.id != id);
+        if self.cursor == Some(id) {
+            self.cursor = position
+                .map(|index| index.min(self.messages.len().saturating_sub(1)))
+                .and_then(|index| self.messages.get(index))
+                .map(|next| next.id);
+        }
+        if self.selected == Some(id) {
+            match self.cursor {
+                Some(next) if !self.is_wide() => self.open_message(next, cx),
+                _ => self.close_reader(cx),
             }
-        });
+        }
+        cx.notify();
+        self.move_message(&message, role, cx);
     }
 
     /// Answering, starring or archiving a message shows that it is wanted.
@@ -107,7 +123,7 @@ impl Session {
     }
 
     /// Teaches the filter and files the message accordingly.
-    pub fn judge_selected(&mut self, verdict: Verdict, cx: &mut Context<Self>) {
+    pub fn judge_open(&mut self, verdict: Verdict, cx: &mut Context<Self>) {
         let Some(message) = self.selected_message() else {
             return;
         };
@@ -118,26 +134,19 @@ impl Session {
             Verdict::Spam => FolderRole::Spam,
             Verdict::Wanted => FolderRole::Inbox,
         };
-        self.move_selected(role, cx);
+        self.move_current(role, cx);
     }
 
-    pub(super) fn move_message(
-        &self,
-        message: &Message,
-        role: FolderRole,
-        cx: &mut Context<Self>,
-        finish: impl FnOnce(&mut Self, &mut Context<Self>) + 'static,
-    ) {
+    pub(super) fn move_message(&self, message: &Message, role: FolderRole, cx: &mut Context<Self>) {
         let Some(account) = self.account(&message.account).cloned() else {
             return;
         };
         let gateway = self.services.gateway.clone();
         let id = message.id;
         let work = async move { Ok(gateway.move_message(&account, id, role).await?) };
-        self.run(work, cx, |session, moved, cx| {
-            if moved.is_some() {
-                finish(session, cx);
-            }
+        self.run(work, cx, move |session, _, cx| {
+            session.leaving.remove(&id);
+            session.reload(cx);
         });
     }
 

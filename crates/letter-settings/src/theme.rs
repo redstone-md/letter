@@ -62,6 +62,12 @@ pub struct Theme {
     pub signal: HexColor,
     pub bubble: HexColor,
     pub own_bubble: HexColor,
+    /// The sidebar can have colours of its own. Without them it uses `canvas`,
+    /// `text`, `muted` and `selected`.
+    pub sidebar: Option<HexColor>,
+    pub sidebar_text: Option<HexColor>,
+    pub sidebar_muted: Option<HexColor>,
+    pub sidebar_selected: Option<HexColor>,
 }
 
 impl Theme {

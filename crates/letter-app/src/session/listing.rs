@@ -1,0 +1,150 @@
+use gpui::{AppContext, Context};
+use letter_accounts::AccountId;
+use letter_mail::{Chat, MailFolder, MailScope, MailStore, Message, MessageId, MessageSummary};
+use letter_settings::MailMode;
+
+use super::Session;
+
+/// Rows kept in memory for lists. Older mail is reached by searching.
+const LIST_LIMIT: usize = 1000;
+
+/// Which list is on screen. When it changes, the list starts from the top.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ListKey {
+    pub mode: MailMode,
+    pub scope: MailScope,
+    pub is_search: bool,
+}
+
+/// What has to be read from the store.
+struct Request {
+    key: ListKey,
+    account: Option<AccountId>,
+    query: String,
+    open_chat: Option<(AccountId, String)>,
+    selected: Option<MessageId>,
+}
+
+struct Snapshot {
+    folders: Vec<MailFolder>,
+    messages: Vec<MessageSummary>,
+    chats: Vec<Chat>,
+    chat_messages: Vec<Message>,
+    thread: Vec<Message>,
+}
+
+impl Request {
+    fn read(&self, store: &MailStore) -> anyhow::Result<Snapshot> {
+        let account = self.account.as_ref();
+        let (mut messages, mut chats) = (Vec::new(), Vec::new());
+        // Only the list on screen is read; switching modes reloads.
+        if self.key.mode == MailMode::Messenger {
+            let query = self.query.to_lowercase();
+            chats = store.chats(account, LIST_LIMIT)?;
+            chats.retain(|chat| {
+                chat.title.to_lowercase().contains(&query) || chat.key.contains(&query)
+            });
+        } else if self.key.is_search {
+            messages = store.search(account, &self.query, LIST_LIMIT)?;
+        } else {
+            messages = store.list(&self.key.scope, LIST_LIMIT)?;
+        }
+        Ok(Snapshot {
+            folders: store.folders(None)?,
+            messages,
+            chats,
+            chat_messages: match &self.open_chat {
+                Some((account, key)) => store.chat(account, key)?,
+                None => Vec::new(),
+            },
+            thread: match self.selected {
+                Some(id) => load_thread(store, id)?,
+                None => Vec::new(),
+            },
+        })
+    }
+}
+
+/// Spam and trash are left out of threads, so a message opened from those
+/// folders is shown alone.
+pub(super) fn load_thread(store: &MailStore, id: MessageId) -> anyhow::Result<Vec<Message>> {
+    let message = store.message(id)?;
+    let thread = store.thread(&message.account, &message.thread_key)?;
+    let contains_selected = thread.iter().any(|other| other.rfc_id == message.rfc_id);
+    Ok(if contains_selected {
+        thread
+    } else {
+        vec![message]
+    })
+}
+
+impl Session {
+    fn request(&self) -> Request {
+        let query = self.query.trim().to_owned();
+        Request {
+            key: ListKey {
+                mode: self.settings.mode,
+                scope: self.scope.clone(),
+                is_search: !query.is_empty(),
+            },
+            account: self.account_filter.clone(),
+            query,
+            open_chat: self
+                .open_chat
+                .as_ref()
+                .map(|open| (open.chat.account.clone(), open.chat.key.clone())),
+            selected: self.selected,
+        }
+    }
+
+    /// Reads the visible lists and the open conversation from the store. The
+    /// interface never waits: a large mailbox would cost it several frames.
+    pub fn reload(&mut self, cx: &mut Context<Self>) {
+        let request = self.request();
+        let store = self.services.store.clone();
+        let reading = cx.background_spawn(async move {
+            let result = request.read(&store);
+            (request, result)
+        });
+        // A newer request replaces the task and with it the older answer.
+        self.reloading = Some(cx.spawn(async move |this, cx| {
+            let (request, result) = reading.await;
+            this.update(cx, |session, cx| {
+                session.apply(request, result);
+                cx.notify();
+            })
+            .ok();
+        }));
+        cx.notify();
+    }
+
+    /// Fills the first frame, so that the window does not open empty.
+    pub(super) fn load_now(&mut self) {
+        let request = self.request();
+        let result = request.read(&self.services.store);
+        self.apply(request, result);
+    }
+
+    fn apply(&mut self, request: Request, result: anyhow::Result<Snapshot>) {
+        let mut snapshot = match result {
+            Ok(snapshot) => snapshot,
+            Err(error) => return self.report(error),
+        };
+        snapshot
+            .messages
+            .retain(|message| !self.leaving.contains(&message.id));
+        self.folders = snapshot.folders;
+        self.messages = snapshot.messages;
+        self.chats = snapshot.chats;
+        self.listed = Some(request.key);
+        if let (Some(open), Some((account, key))) = (&mut self.open_chat, request.open_chat)
+            && open.chat.account == account
+            && open.chat.key == key
+        {
+            open.messages = snapshot.chat_messages;
+        }
+        if self.selected.is_some() && self.selected == request.selected {
+            self.thread = snapshot.thread;
+        }
+    }
+}

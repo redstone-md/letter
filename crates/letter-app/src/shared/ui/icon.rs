@@ -1,4 +1,4 @@
-use gpui::{Hsla, Pixels, Styled, Svg, svg};
+use gpui::{Hsla, Pixels, Styled, Svg, Transformation, size, svg};
 
 macro_rules! icons {
     ($($variant:ident => $file:literal),+ $(,)?) => {
@@ -15,10 +15,15 @@ macro_rules! icons {
 }
 
 icons! {
+    Back => "arrow-left",
     Alert => "circle-alert",
     Archive => "archive",
     Check => "check",
+    ChevronDown => "chevron-down",
+    ChevronRight => "chevron-right",
+    ChevronUp => "chevron-up",
     Close => "x",
+    Columns => "columns-2",
     Compose => "pen-line",
     Copy => "copy",
     Draft => "file-pen",
@@ -30,7 +35,9 @@ icons! {
     NotSpam => "shield-check",
     Paperclip => "paperclip",
     Plus => "plus",
+    Panel => "panel-left",
     Refresh => "refresh-cw",
+    Rows => "rows-3",
     Search => "search",
     Send => "send",
     Settings => "settings",
@@ -47,4 +54,9 @@ pub fn icon(name: IconName, size: Pixels, color: Hsla) -> Svg {
         .size(size)
         .flex_none()
         .text_color(color)
+}
+
+/// Grows or shrinks an icon around its centre.
+pub fn scaled(icon: Svg, factor: f32) -> Svg {
+    icon.with_transformation(Transformation::scale(size(factor, factor)))
 }

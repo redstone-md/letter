@@ -11,5 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Import of accounts from Thunderbird and Mailspring.
 - Modules that load without a restart, and a built-in AI assistant.
 - Read-only MCP server for AI clients, `letter mcp`.
+- One-line message list with messages opening over it, or a split layout.
+- Sidebar with every account under each folder, which folds into icons.
+- Animated interface that can be switched off, and smooth wheel scrolling.
 - Three themes and user themes, list density, text size, English and Russian.
 - Demo with sample mail, `letter --demo`.

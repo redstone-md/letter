@@ -107,11 +107,7 @@ impl Session {
         }
         for id in &report.suspected_spam {
             match self.services.store.message(*id) {
-                Ok(message) => {
-                    self.move_message(&message, FolderRole::Spam, cx, |session, cx| {
-                        session.reload(cx);
-                    });
-                }
+                Ok(message) => self.move_message(&message, FolderRole::Spam, cx),
                 Err(error) => self.report(error),
             }
         }

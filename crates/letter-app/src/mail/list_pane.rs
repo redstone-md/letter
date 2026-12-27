@@ -1,24 +1,35 @@
+use std::ops::Range;
+
 use gpui::{
-    AnyElement, Context, Entity, Focusable, SharedString, Window, div, prelude::*, px, uniform_list,
+    AnyElement, Context, Entity, Focusable, ScrollStrategy, SharedString, UniformListScrollHandle,
+    Window, div, prelude::*, px, uniform_list,
 };
-use letter_settings::{Density, MailMode};
+use letter_mail::MessageId;
+use letter_settings::{Density, Layout, MailMode};
 use rust_i18n::t;
 
-use super::message_row::message_row;
+use super::message_row::{MessageRow, RowStyle};
 use crate::{
-    messenger::chat_row,
-    session::Session,
+    messenger::ChatRow,
+    session::{ListKey, Session},
     shared::{
         palette::Palette,
-        ui::{IconButton, IconName, Segmented, TextField, TextFieldEvent, empty_state, icon},
+        ui::{
+            IconButton, IconName, ListMotion, Segmented, SmoothScroll, TextField, TextFieldEvent,
+            empty_state, icon,
+        },
     },
-    workspace::Compose,
 };
 
-/// The middle column: search, the view switch, and messages or chats.
+/// Search, the view switch, and messages or chats.
 pub struct ListPane {
     session: Entity<Session>,
     search: Entity<TextField>,
+    scroll: UniformListScrollHandle,
+    smooth: SmoothScroll,
+    motion: ListMotion,
+    shown: Option<ListKey>,
+    cursor: Option<MessageId>,
 }
 
 impl ListPane {
@@ -33,87 +44,126 @@ impl ListPane {
             }
         })
         .detach();
-        Self { session, search }
+        let scroll = UniformListScrollHandle::new();
+        let mut pane = Self {
+            smooth: SmoothScroll::uniform(&scroll),
+            session: session.clone(),
+            search,
+            scroll,
+            motion: ListMotion::default(),
+            shown: None,
+            cursor: None,
+        };
+        pane.follow_session(session, cx);
+        pane
     }
 
     pub fn focus_search(&self, window: &mut Window, cx: &mut Context<Self>) {
         window.focus(&self.search.focus_handle(cx), cx);
     }
 
-    /// Opening a folder clears the query; the field has to show that.
     fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
+        // Opening a folder clears the query; the field has to show that.
         if session.read(cx).query.is_empty() && !self.search.read(cx).text().is_empty() {
             self.search.update(cx, |search, cx| search.set_text("", cx));
         }
+        let session = session.read(cx);
+        let is_new_list = session.listed != self.shown;
+        if session.is_messenger() {
+            let keys = session
+                .chats
+                .iter()
+                .map(|chat| ListMotion::key((&chat.account, &chat.key)));
+            self.motion.follow(keys, is_new_list);
+        } else {
+            let keys = session.messages.iter().map(|message| message.id.0 as u64);
+            self.motion.follow(keys, is_new_list);
+        }
+        if is_new_list {
+            self.shown = session.listed.clone();
+            self.smooth.stop();
+            self.scroll.scroll_to_item_strict(0, ScrollStrategy::Top);
+        } else if session.cursor != self.cursor
+            && let Some(index) = session.cursor.and_then(|id| session.position(id))
+        {
+            self.scroll.scroll_to_item(index, ScrollStrategy::Nearest);
+        }
+        self.cursor = session.cursor;
         cx.notify();
     }
 
-    fn header(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let palette = Palette::of(cx);
-        let messenger = self.session.read(cx).is_messenger();
+    fn mode_switch(&self, cx: &Context<Self>) -> Segmented {
         let session = self.session.clone();
         let labels: Vec<SharedString> = ["mode.mail", "mode.messenger"]
             .map(|key| t!(key).into_owned().into())
             .to_vec();
+        let selected = usize::from(self.session.read(cx).is_messenger());
+        Segmented::new("mode", labels, selected, move |index, _, cx| {
+            let mode = if index == 0 {
+                MailMode::Mail
+            } else {
+                MailMode::Messenger
+            };
+            session.update(cx, |session, cx| session.set_mode(mode, cx));
+        })
+    }
+
+    fn layout_switch(&self, cx: &Context<Self>) -> IconButton {
+        let (icon, label, layout) = if self.session.read(cx).is_wide() {
+            (IconName::Columns, t!("list.split"), Layout::Split)
+        } else {
+            (IconName::Rows, t!("list.wide"), Layout::List)
+        };
+        IconButton::new("layout", icon, label).on_click(cx.listener(move |this, _, _, cx| {
+            this.session
+                .update(cx, |session, cx| session.set_layout(layout, cx));
+        }))
+    }
+
+    fn header(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let palette = Palette::of(cx);
+        let session = self.session.read(cx);
+        let (is_wide, is_messenger) = (session.is_wide(), session.is_messenger());
+        let search = div()
+            .h(px(34.))
+            .px_2()
+            .flex()
+            .items_center()
+            .gap_2()
+            .rounded(px(8.))
+            .bg(palette.raised)
+            .text_size(px(13.5))
+            .child(icon(IconName::Search, px(15.), palette.muted))
+            .child(self.search.clone());
+        let switches = div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_between()
+            .gap_2()
+            .child(self.mode_switch(cx))
+            .when(!is_messenger, |this| this.child(self.layout_switch(cx)));
         div()
             .flex_none()
             .p_3()
             .flex()
-            .flex_col()
             .gap_2()
             .border_b_1()
             .border_color(palette.border)
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .child(Segmented::new(
-                        "mode",
-                        labels,
-                        usize::from(messenger),
-                        move |index, _, cx| {
-                            let mode = if index == 0 {
-                                MailMode::Mail
-                            } else {
-                                MailMode::Messenger
-                            };
-                            session.update(cx, |session, cx| session.set_mode(mode, cx));
-                        },
-                    ))
-                    .when(messenger, |this| {
-                        // The sidebar with the large button is hidden in this mode.
-                        this.child(
-                            IconButton::new(
-                                "compose-chat",
-                                IconName::Compose,
-                                t!("action.compose"),
-                            )
-                            .on_click(|_, window, cx| {
-                                window.dispatch_action(Box::new(Compose), cx);
-                            }),
-                        )
-                    }),
-            )
-            .child(
-                div()
-                    .h(px(34.))
-                    .px_2()
-                    .flex()
-                    .items_center()
-                    .gap_2()
-                    .rounded(px(7.))
-                    .bg(palette.raised)
-                    .text_size(px(13.5))
-                    .child(icon(IconName::Search, px(15.), palette.muted))
-                    .child(self.search.clone()),
-            )
+            .map(|this| {
+                if is_wide {
+                    this.items_center()
+                        .child(search.flex_1().min_w_0())
+                        .child(switches)
+                } else {
+                    this.flex_col().child(switches).child(search)
+                }
+            })
     }
 
     fn list(&self, cx: &mut Context<Self>) -> AnyElement {
         let session = self.session.read(cx);
-        let messenger = session.is_messenger();
-        let count = if messenger {
+        let count = if session.is_messenger() {
             session.chats.len()
         } else {
             session.messages.len()
@@ -126,35 +176,58 @@ impl ListPane {
             };
             return empty_state(IconName::Inbox, text.into_owned(), cx).into_any_element();
         }
-        let id = if messenger { "chats" } else { "messages" };
-        uniform_list(
-            id,
+        let list = uniform_list(
+            "rows",
             count,
-            cx.processor(move |this, range: std::ops::Range<usize>, _, cx| {
-                let session = this.session.read(cx);
-                let compact = session.settings.appearance.density == Density::Compact;
-                range
-                    .filter_map(|index| {
-                        if messenger {
-                            let chat = session.chats.get(index)?;
-                            Some(chat_row(&this.session, session, index, chat, compact, cx))
-                        } else {
-                            let message = session.messages.get(index)?;
-                            Some(message_row(
-                                &this.session,
-                                session,
-                                index,
-                                message,
-                                compact,
-                                cx,
-                            ))
-                        }
-                    })
-                    .collect::<Vec<_>>()
-            }),
+            cx.processor(|this, range: Range<usize>, _, cx| this.rows(range, cx)),
         )
-        .size_full()
-        .into_any_element()
+        .track_scroll(&self.scroll)
+        .size_full();
+        self.smooth.wrap(list).into_any_element()
+    }
+
+    fn rows(&self, range: Range<usize>, cx: &Context<Self>) -> Vec<AnyElement> {
+        let session = self.session.read(cx);
+        let is_compact = session.settings.appearance.density == Density::Compact;
+        let style = RowStyle {
+            is_wide: session.is_wide(),
+            is_compact,
+            shows_account: session.account_filter.is_none() && session.accounts.len() > 1,
+        };
+        let first = range.start;
+        range
+            .filter_map(|index| {
+                let (row, key, height) = if session.is_messenger() {
+                    let chat = session.chats.get(index)?.clone();
+                    let key = ListMotion::key((&chat.account, &chat.key));
+                    let row = ChatRow {
+                        session: self.session.clone(),
+                        is_open: session.open_chat.as_ref().is_some_and(|open| {
+                            open.chat.key == chat.key && open.chat.account == chat.account
+                        }),
+                        chat,
+                        key,
+                        is_compact,
+                    };
+                    let height = row.height();
+                    (row.into_any_element(), key, height)
+                } else {
+                    let message = session.messages.get(index)?.clone();
+                    let key = message.id.0 as u64;
+                    let row = MessageRow {
+                        session: self.session.clone(),
+                        is_current: session.cursor == Some(message.id),
+                        message,
+                        style,
+                    };
+                    (row.into_any_element(), key, style.height())
+                };
+                Some(
+                    self.motion
+                        .apply(row, key, index.saturating_sub(first), height),
+                )
+            })
+            .collect()
     }
 }
 
@@ -165,6 +238,12 @@ impl Render for ListPane {
             .flex()
             .flex_col()
             .child(self.header(cx))
-            .child(div().flex_1().min_h_0().child(self.list(cx)))
+            .child(
+                div()
+                    .flex_1()
+                    .min_h_0()
+                    .overflow_hidden()
+                    .child(self.list(cx)),
+            )
     }
 }
