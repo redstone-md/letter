@@ -1,11 +1,15 @@
-use std::{collections::HashSet, future::Future, sync::Arc, time::Duration};
+use std::{
+    collections::{HashMap, HashSet},
+    future::Future,
+    sync::Arc,
+    time::Duration,
+};
 
 use gpui::{Context, Task};
 use letter_accounts::{Account, AccountId};
 use letter_mail::{Chat, FolderRole, MailFolder, MailScope, Message, MessageId, MessageSummary};
 use letter_modules::ModuleWatcher;
 use letter_settings::{Layout, MailMode, Settings, ThemeCatalog};
-use rust_i18n::t;
 
 use super::{ListKey, ModuleOutput, sync::SyncTasks};
 use crate::{app::services::Services, shared::errors::describe};
@@ -59,6 +63,12 @@ pub struct Session {
     pub module_output: Option<ModuleOutput>,
     pub notice: Option<Notice>,
     pub syncing: HashSet<AccountId>,
+    /// Downloads in progress, by message.
+    pub downloading: HashMap<MessageId, usize>,
+    /// Large messages whose rest was asked for since the start.
+    pub(super) completed: HashSet<MessageId>,
+    /// A second click must not send the message twice.
+    pub is_sending: bool,
     /// Messages already gone from the lists while the server still moves them.
     pub(super) leaving: HashSet<MessageId>,
     pub(super) reloading: Option<Task<()>>,
@@ -98,6 +108,9 @@ impl Session {
             module_output: None,
             notice: None,
             syncing: HashSet::new(),
+            downloading: HashMap::new(),
+            completed: HashSet::new(),
+            is_sending: false,
             leaving: HashSet::new(),
             reloading: None,
             recolouring: None,
@@ -123,6 +136,7 @@ impl Session {
         session.watch_modules(cx);
         session.start_sync(cx);
         session.load_now();
+        session.tidy_opened_files();
         session
     }
 
@@ -173,9 +187,9 @@ impl Session {
     }
 
     /// Shows good news for a moment. Errors stay until they are dismissed.
-    pub fn inform(&mut self, key: &str, cx: &mut Context<Self>) {
+    pub fn inform(&mut self, text: impl Into<String>, cx: &mut Context<Self>) {
         let notice = Notice {
-            text: t!(key).into_owned(),
+            text: text.into(),
             is_error: false,
         };
         self.notice = Some(notice.clone());

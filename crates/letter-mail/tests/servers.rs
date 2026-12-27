@@ -8,8 +8,8 @@ use std::{sync::Arc, time::Duration};
 
 use letter_accounts::{Account, Endpoint, Security};
 use letter_mail::{
-    AcceptAll, Address, Draft, FolderRole, ImapConnection, MailScope, MailStore, MailSynchronizer,
-    MessageSummary, Outbox,
+    AcceptAll, Address, Downloads, Draft, FolderRole, ImapConnection, MailScope, MailStore,
+    MailSynchronizer, MessageSummary, MimeParser, Outbox,
 };
 use secrecy::SecretString;
 use support::{Dovecot, PASSWORD, receive_one_message};
@@ -20,6 +20,24 @@ fn letter(id: &str, subject: &str) -> String {
     format!(
         "From: Tomas <tomas@letter.test>\nTo: {USER}\nMessage-ID: <{id}@letter.test>\n\
          Date: Sat, 26 Dec 2026 10:00:00 +0000\nSubject: {subject}\n\nBody of {subject}\n"
+    )
+}
+
+/// Two attachments; the first alone exceeds what a synchronisation reads.
+fn heavy_letter() -> String {
+    let megabyte = format!("{}\n", "QUJD".repeat(19)).repeat(18_000);
+    let file = |name: &str, data: &str| {
+        format!(
+            "--b\nContent-Type: application/pdf; name={name}\n\
+             Content-Disposition: attachment\nContent-Transfer-Encoding: base64\n\n{data}\n"
+        )
+    };
+    format!(
+        "From: Tomas <tomas@letter.test>\nTo: {USER}\nMessage-ID: <heavy@letter.test>\n\
+         Date: Sat, 26 Dec 2026 11:00:00 +0000\nSubject: Heavy\nMIME-Version: 1.0\n\
+         Content-Type: multipart/mixed; boundary=b\n\n{}{}--b--\n",
+        file("big.pdf", &megabyte),
+        file("small.pdf", "UERG"),
     )
 }
 
@@ -127,4 +145,31 @@ async fn mail_travels_between_the_server_and_the_store() {
         let read = device.list(FolderRole::Inbox);
         assert_eq!(read.iter().filter(|message| message.state.seen).count(), 1);
     }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs Dovecot and root"]
+async fn a_large_message_is_completed_when_it_is_needed() {
+    let server = Dovecot::start();
+    let mailbox = Mailbox::new(server.port, 1);
+    mailbox.synchronize().await;
+    server.deliver(USER, "1.h.test", &heavy_letter());
+    mailbox.synchronize().await;
+    let id = mailbox.list(FolderRole::Inbox)[0].id;
+    let before = mailbox.store.message(id).expect("a message");
+    assert!(before.state.is_partial);
+
+    let raw = Downloads::new(mailbox.store.clone())
+        .source(&mailbox.account, &mailbox.password, id)
+        .await
+        .expect("the whole message");
+
+    let after = mailbox.store.message(id).expect("a message");
+    assert!(!after.state.is_partial);
+    assert_eq!(after.attachments.len(), 2);
+    let small = MimeParser.attached_file(&raw, 1).expect("a file");
+    assert_eq!(
+        (small.name.as_str(), small.data),
+        ("small.pdf", b"PDF".to_vec())
+    );
 }

@@ -1,9 +1,12 @@
-use chrono::{DateTime, Utc};
-use mail_parser::{Headers, MessageParser, MessageRef};
+mod names;
 
+use chrono::{DateTime, Utc};
+use mail_parser::{Headers, MessageParser, MessagePart, MessageRef};
+
+use self::names::file_name;
 use crate::domain::{
     address::Address,
-    message::{Attachment, HtmlBody, IncomingMessage, InlineImage},
+    message::{AttachedFile, Attachment, HtmlBody, IncomingMessage, InlineImage},
 };
 
 const SPAM_HEADERS: &[&str] = &["X-Spam-Flag", "X-Spam-Status", "X-Spam"];
@@ -107,21 +110,38 @@ impl MimeParser {
         Some(HtmlBody { markup, images })
     }
 
-    /// Pictures shown in the text are not attachments.
+    /// The attached file at a position in `Message::attachments`.
+    pub fn attached_file(self, raw: &[u8], index: usize) -> Option<AttachedFile> {
+        let parsed = MessageParser::new().parse(raw)?;
+        let html = Self::html(parsed.root());
+        let part = Self::attached_parts(parsed.root(), html.as_ref()).nth(index)?;
+        Some(AttachedFile {
+            name: file_name(&part, index),
+            data: part.decoded().into_owned(),
+        })
+    }
+
     fn attachments(message: MessageRef<'_>, html: Option<&HtmlBody>) -> Vec<Attachment> {
-        let is_shown = |id: &str| {
-            html.is_some_and(|html| html.images.iter().any(|image| image.content_id == id))
-        };
-        message
-            .attachments()
-            .filter(|part| !part.content_id().is_some_and(is_shown))
-            .filter_map(|part| {
-                Some(Attachment {
-                    name: part.attachment_name()?.to_owned(),
-                    size: part.decoded_len() as u64,
-                })
+        Self::attached_parts(message, html)
+            .enumerate()
+            .map(|(index, part)| Attachment {
+                name: file_name(&part, index),
+                size: part.decoded_len() as u64,
             })
             .collect()
+    }
+
+    /// Pictures shown in the text are not attachments.
+    fn attached_parts<'m>(
+        message: MessageRef<'m>,
+        html: Option<&HtmlBody>,
+    ) -> impl Iterator<Item = MessagePart<'m>> {
+        message.attachments().filter(move |part| {
+            let is_shown = part.content_id().is_some_and(|id| {
+                html.is_some_and(|html| html.images.iter().any(|image| image.content_id == id))
+            });
+            !is_shown
+        })
     }
 
     fn is_flagged_as_spam(headers: Headers<'_>) -> bool {

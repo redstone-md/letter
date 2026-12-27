@@ -45,9 +45,9 @@ impl MailStore {
             .query_row(
                 "INSERT INTO messages (account, folder, uid, rfc_id, refs, thread_key, chat_key,
                      chat_title, from_name, from_email, recipients, subject, preview, body,
-                     attachments, sent_at, seen, flagged, outgoing, spam_score)
+                     attachments, sent_at, seen, flagged, outgoing, spam_score, is_partial)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16,
-                     ?17, ?18, ?19, ?20)
+                     ?17, ?18, ?19, ?20, ?21)
                  ON CONFLICT (folder, uid) DO NOTHING RETURNING id",
                 params![
                     account.as_str(),
@@ -70,6 +70,7 @@ impl MailStore {
                     state.flagged,
                     keys.outgoing,
                     state.spam_score,
+                    state.is_partial,
                 ],
                 |row| row.get(0),
             )
@@ -168,7 +169,7 @@ fn thread_key(
     Ok(root.unwrap_or(&message.rfc_id).clone())
 }
 
-fn preview(body: &str) -> String {
+pub(super) fn preview(body: &str) -> String {
     let fresh = ReplyText::split(body).fresh;
     let mut text = String::new();
     for word in fresh.split_whitespace() {

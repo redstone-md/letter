@@ -127,6 +127,7 @@ impl MailSynchronizer {
             seen: remote.seen,
             flagged: remote.flagged,
             spam_score,
+            is_partial: remote.is_partial,
         };
         let stored = self
             .store

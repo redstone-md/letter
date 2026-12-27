@@ -111,6 +111,7 @@ impl Session {
             let (request, result) = reading.await;
             this.update(cx, |session, cx| {
                 session.apply(request, result);
+                session.complete_selected(cx);
                 cx.notify();
             })
             .ok();

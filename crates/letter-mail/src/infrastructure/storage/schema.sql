@@ -30,6 +30,7 @@ CREATE TABLE messages (
     flagged     INTEGER NOT NULL,
     outgoing    INTEGER NOT NULL,
     spam_score  REAL NOT NULL,
+    is_partial  INTEGER NOT NULL,
     UNIQUE (folder, uid)
 );
 
@@ -45,6 +46,13 @@ CREATE TABLE inline_images (
     data       BLOB NOT NULL,
     PRIMARY KEY (message, content_id)
 ) WITHOUT ROWID;
+
+-- Complete messages kept for their attachments, up to a total size.
+CREATE TABLE sources (
+    message INTEGER PRIMARY KEY REFERENCES messages (id) ON DELETE CASCADE,
+    raw     BLOB NOT NULL,
+    used_at INTEGER NOT NULL
+);
 
 CREATE INDEX messages_by_folder ON messages (folder, sent_at DESC);
 CREATE INDEX messages_unread ON messages (folder) WHERE seen = 0;
@@ -66,4 +74,11 @@ END;
 CREATE TRIGGER messages_text_delete AFTER DELETE ON messages BEGIN
     INSERT INTO messages_text (messages_text, rowid, subject, from_name, from_email, recipients, body)
     VALUES ('delete', old.id, old.subject, old.from_name, old.from_email, old.recipients, old.body);
+END;
+
+CREATE TRIGGER messages_text_update AFTER UPDATE OF body ON messages BEGIN
+    INSERT INTO messages_text (messages_text, rowid, subject, from_name, from_email, recipients, body)
+    VALUES ('delete', old.id, old.subject, old.from_name, old.from_email, old.recipients, old.body);
+    INSERT INTO messages_text (rowid, subject, from_name, from_email, recipients, body)
+    VALUES (new.id, new.subject, new.from_name, new.from_email, new.recipients, new.body);
 END;

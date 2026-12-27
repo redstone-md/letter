@@ -17,6 +17,8 @@ use crate::shared::{
 #[derive(Default)]
 pub struct Letters {
     open: HashMap<MessageId, Entity<DesignedLetter>>,
+    /// Open letters of which only the beginning was here.
+    partial: HashSet<MessageId>,
     as_text: HashSet<MessageId>,
     with_pictures: HashSet<MessageId>,
     with_quotes: HashSet<MessageId>,
@@ -63,7 +65,15 @@ impl Reader {
             return None;
         }
         let letter = match self.letters.open.get(&message.id) {
-            Some(letter) => letter.clone(),
+            Some(letter) => {
+                let letter = letter.clone();
+                let is_complete = !message.state.is_partial;
+                if is_complete && self.letters.partial.remove(&message.id) {
+                    let options = self.letter_options(message, hides_quotes, cx);
+                    letter.update(cx, |letter, cx| letter.open(options, cx));
+                }
+                letter
+            }
             None => self.open_letter(message, hides_quotes, cx),
         };
         (!letter.read(cx).has_failed()).then_some(letter)
@@ -79,6 +89,9 @@ impl Reader {
         let letter = cx.new(|cx| DesignedLetter::new(options, cx));
         cx.observe(&letter, |_, _, cx| cx.notify()).detach();
         self.letters.open.insert(message.id, letter.clone());
+        if message.state.is_partial {
+            self.letters.partial.insert(message.id);
+        }
         let message = message.clone();
         cx.subscribe(&letter, move |this, letter, event, cx| {
             match event {

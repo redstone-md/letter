@@ -13,8 +13,7 @@ and grows with plug-and-play modules, including AI.
 </div>
 
 > [!NOTE]
-> Early development. Attachments cannot be opened or sent yet, and Outlook
-> accounts (OAuth) are not supported.
+> Early development. Outlook accounts (OAuth) are not supported yet.
 
 ![Messenger view in the dark theme](docs/assets/messenger.png)
 
@@ -34,6 +33,7 @@ and grows with plug-and-play modules, including AI.
 - **Two views of one mailbox:** folders and threads, or a chat per person.
 - **All accounts together:** one inbox for every mailbox, or one at a time.
 - **HTML mail as designed:** drawn without a browser, scripts or tracking.
+- **Attachments:** open, save and send files, or drop them on a letter or a chat.
 - **Smooth everywhere:** lists, pages and the wheel move with springs; one switch turns the motion off.
 - **A spam filter of your own:** it learns locally from what you do with mail.
 - **Plug-and-play modules:** drop in a folder, press a switch. No rebuild, no restart.

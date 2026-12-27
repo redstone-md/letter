@@ -37,6 +37,15 @@ ai:
   save: Сохранить
   saved: Настройки ИИ сохранены
   summarize: Кратко
+attachment:
+  attach: "Прикрепить файлы"
+  downloading: "Загружаю…"
+  load_rest: "Загрузить письмо целиком"
+  open: "Открыть %{name}"
+  remove: "Убрать"
+  save: "Сохранить как…"
+  save_all: "Сохранить все"
+  too_large: "Вместе %{size}: многие серверы столько не примут"
 chat:
   choose: Выберите чат, чтобы прочитать его
   placeholder: Сообщение
@@ -52,6 +61,7 @@ error:
   address: "«%{address}» не похоже на адрес почты"
   connection: "Не удалось подключиться к %{host}: %{reason}"
   draft: "Не удалось собрать письмо: %{reason}"
+  file: "Не удалось прочитать «%{name}»: %{reason}"
   host: "%{host}: неверное имя сервера"
   imap: "Почтовый сервер сообщил об ошибке: %{reason}"
   keychain: "Системное хранилище ключей недоступно: %{reason}"
@@ -61,6 +71,7 @@ error:
   module_timeout: Модуль не ответил вовремя
   no_host: Укажите сервер
   no_secret: Пароль не сохранён. Подключите ящик заново, чтобы ввести его.
+  not_on_server: На сервере нет этого письма. Проверьте почту и попробуйте ещё раз.
   smtp: "Письмо не отправлено: %{reason}"
   timeout: "%{host} не ответил вовремя"
   unencrypted: "%{host} получил бы пароль без шифрования"
@@ -88,6 +99,7 @@ mail:
   expand: Показать письмо целиком
   choose: Выберите письмо, чтобы прочитать его
   kilobytes: "%{size} КБ"
+  megabytes: "%{size} МБ"
   no_subject: Без темы
   reply_placeholder: Ответить. Ctrl или Cmd с Enter отправляет
   to: кому %{names}
@@ -101,6 +113,7 @@ modules:
   running: Работаю…
   title: Модули
 notice:
+  saved: "Сохранено: %{path}"
   sending: Отправляю…
   sent: Отправлено
 permission:

@@ -2,6 +2,7 @@ use gpui::{Context, Entity, Focusable, FontWeight, Window, div, prelude::*, px};
 use letter_mail::{Address, Draft};
 use rust_i18n::t;
 
+use super::{AttachmentTray, accept_files, attach_button};
 use crate::{
     session::Session,
     shared::{
@@ -16,6 +17,7 @@ pub struct Composer {
     to: Entity<TextField>,
     subject: Entity<TextField>,
     body: Entity<TextField>,
+    files: Entity<AttachmentTray>,
 }
 
 impl Composer {
@@ -31,8 +33,11 @@ impl Composer {
         for field in [&to, &subject, &body] {
             cx.observe(field, |_, _, cx| cx.notify()).detach();
         }
+        let files = cx.new(|_| AttachmentTray::new(session.clone()));
+        cx.observe(&files, |_, _, cx| cx.notify()).detach();
         Self {
             session,
+            files,
             to,
             subject,
             body,
@@ -55,8 +60,11 @@ impl Composer {
     fn send(&mut self, cx: &mut Context<Self>) {
         let draft = self.draft(cx);
         let fields = [self.to.clone(), self.subject.clone(), self.body.clone()];
+        let files = self.files.clone();
+        let paths = files.read(cx).paths();
         self.session.update(cx, |session, cx| {
-            session.send_new(draft, cx, move |cx| {
+            session.send_new(draft, paths, cx, move |cx| {
+                files.update(cx, AttachmentTray::clear);
                 for field in fields {
                     field.update(cx, |field, cx| field.set_text("", cx));
                 }
@@ -69,14 +77,17 @@ impl Render for Composer {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let palette = Palette::of(cx);
         let draft = self.draft(cx);
-        let ready = !draft.to.is_empty() && !draft.body.trim().is_empty();
+        let has_files = !self.files.read(cx).is_empty();
+        let ready = !draft.to.is_empty()
+            && (has_files || !draft.body.trim().is_empty())
+            && !self.session.read(cx).is_sending;
         let sender = self
             .session
             .read(cx)
             .current_account()
             .map(|account| account.address.clone())
             .unwrap_or_default();
-        div()
+        accept_files(div(), &self.files, cx)
             .size_full()
             .p_6()
             .flex()
@@ -118,11 +129,14 @@ impl Render for Composer {
                     }))
                     .child(self.body.clone()),
             )
+            .when(has_files, |this| this.child(self.files.clone()))
             .child(
                 div()
                     .flex()
-                    .justify_end()
+                    .items_center()
                     .gap_2()
+                    .child(attach_button(&self.files))
+                    .child(div().flex_1())
                     .child(
                         Button::new("send", t!("action.send"))
                             .icon(IconName::Send)

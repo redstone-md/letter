@@ -1,12 +1,12 @@
 use gpui::{AnyElement, ClipboardItem, Context, FontWeight, div, prelude::*, px};
-use letter_mail::{Attachment, Message, ReplyText};
+use letter_mail::{Message, ReplyText};
 use rust_i18n::t;
 
-use super::Reader;
+use super::{Reader, received_files};
 use crate::shared::{
     dates::DateLabel,
     palette::Palette,
-    ui::{Avatar, Hover, IconButton, IconName, icon, linked_text},
+    ui::{Avatar, Hover, IconButton, IconName, linked_text},
 };
 
 const AVATAR: gpui::Pixels = px(36.);
@@ -97,14 +97,17 @@ impl Reader {
         // Earlier messages of the thread are above, so quotes only repeat them.
         let letter = self.letter(message, index > 0, cx);
         let body = match letter {
-            Some(letter) => div().pt_3().child(letter),
+            Some(letter) => Some(div().pt_3().child(letter)),
+            // Letters with files often have no text.
+            None if message.body.trim().is_empty() => None,
             None => {
                 let text = ReplyText::split(&message.body);
-                div()
+                let text = div()
                     .pt_2()
                     .pl(TEXT_INDENT)
                     .line_height(gpui::relative(1.55))
-                    .child(linked_text(("body", index), text.fresh, cx))
+                    .child(linked_text(("body", index), text.fresh, cx));
+                Some(text)
             }
         };
         div()
@@ -115,8 +118,8 @@ impl Reader {
                 this.border_t_1().border_color(palette.border)
             })
             .child(self.message_header(index, message, cx))
-            .child(body)
-            .children(attachment_chips(&message.attachments, cx).map(|chips| chips.pl(TEXT_INDENT)))
+            .children(body)
+            .children(received_files(message, &self.session, cx).map(|files| files.pl(TEXT_INDENT)))
     }
 
     fn message_header(&self, index: usize, message: &Message, cx: &Context<Self>) -> gpui::Div {
@@ -191,32 +194,4 @@ impl Reader {
                     ),
             )
     }
-}
-
-/// Names and sizes of attached files.
-pub fn attachment_chips(attachments: &[Attachment], cx: &gpui::App) -> Option<gpui::Div> {
-    let palette = Palette::of(cx);
-    (!attachments.is_empty()).then(|| {
-        div()
-            .pt_2()
-            .flex()
-            .flex_wrap()
-            .gap_2()
-            .children(attachments.iter().map(|attachment| {
-                let size = t!("mail.kilobytes", size = attachment.size.div_ceil(1024));
-                div()
-                    .px_2()
-                    .py_1()
-                    .flex()
-                    .items_center()
-                    .gap_2()
-                    .rounded(px(7.))
-                    .border_1()
-                    .border_color(palette.border)
-                    .text_size(px(12.5))
-                    .child(icon(IconName::Paperclip, px(14.), palette.muted))
-                    .child(attachment.name.clone())
-                    .child(div().text_color(palette.muted).child(size.into_owned()))
-            }))
-    })
 }

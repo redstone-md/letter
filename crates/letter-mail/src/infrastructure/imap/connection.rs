@@ -1,9 +1,6 @@
 use std::{collections::HashMap, time::Duration};
 
-use async_imap::{
-    Session,
-    types::{Fetch, Flag},
-};
+use async_imap::{Session, types::Fetch};
 use chrono::{DateTime, Utc};
 use futures::TryStreamExt;
 use letter_accounts::Endpoint;
@@ -12,10 +9,12 @@ use secrecy::{ExposeSecret, SecretString};
 use super::{
     folders::RemoteFolder,
     transport::{BoxedStream, connect},
+    wire::{flags_of, server_message, uid_set},
 };
 use crate::domain::error::MailError;
 
-/// Bodies are read up to this size. Large attachments stay on the server.
+/// Bodies are read up to this size. The rest stays on the server
+/// until somebody opens the message.
 const MAX_BODY_BYTES: u32 = 512 * 1024;
 
 /// Servers drop idle clients after 30 minutes (RFC 2177).
@@ -28,6 +27,8 @@ pub(crate) struct RemoteMessage {
     pub flagged: bool,
     pub received_at: DateTime<Utc>,
     pub raw: Vec<u8>,
+    /// The message is larger than `raw`.
+    pub is_partial: bool,
 }
 
 /// The state of a folder right after it was selected.
@@ -121,6 +122,7 @@ impl ImapConnection {
             .iter()
             .filter_map(|message| {
                 let (seen, flagged) = flags_of(message);
+                let raw = message.body()?.to_vec();
                 Some(RemoteMessage {
                     uid: message.uid?,
                     seen,
@@ -128,10 +130,38 @@ impl ImapConnection {
                     received_at: message
                         .internal_date()
                         .map_or_else(Utc::now, |date| date.with_timezone(&Utc)),
-                    raw: message.body()?.to_vec(),
+                    is_partial: raw.len() >= MAX_BODY_BYTES as usize,
+                    raw,
                 })
             })
             .collect())
+    }
+
+    /// The whole source of a message in the selected folder.
+    pub(crate) async fn source(&mut self, uid: u32) -> Result<Option<Vec<u8>>, MailError> {
+        let fetched: Vec<Fetch> = self
+            .session
+            .uid_fetch(uid.to_string(), "(UID BODY.PEEK[])")
+            .await?
+            .try_collect()
+            .await?;
+        Ok(fetched
+            .iter()
+            .find(|message| message.uid == Some(uid))
+            .and_then(|message| Some(message.body()?.to_vec())))
+    }
+
+    /// Finds a message by its Message-ID in the selected folder.
+    pub(crate) async fn find(&mut self, rfc_id: &str) -> Result<Option<u32>, MailError> {
+        // The id comes from the sender and must not become a command.
+        if rfc_id.contains(|letter: char| letter.is_control() || "\"\\".contains(letter)) {
+            return Ok(None);
+        }
+        let found = self
+            .session
+            .uid_search(format!("HEADER Message-ID \"{rfc_id}\""))
+            .await?;
+        Ok(found.into_iter().max())
     }
 
     /// Seen and flagged state by UID. UIDs that no longer exist are absent.
@@ -230,41 +260,4 @@ impl ImapConnection {
             tracing::debug!(%error, "logout failed");
         }
     }
-}
-
-/// The library reports refusals as `code: …, info: Some("[CODE] text")`.
-/// Users need the text alone.
-fn server_message(reason: &str) -> String {
-    let text = reason
-        .split_once("Some(\"")
-        .and_then(|(_, rest)| rest.rsplit_once("\")"))
-        .map_or(reason, |(text, _)| text);
-    match text.strip_prefix('[').and_then(|rest| rest.split_once(']')) {
-        Some((_code, text)) => text.trim().to_owned(),
-        None => text.to_owned(),
-    }
-}
-
-fn flags_of(message: &Fetch) -> (bool, bool) {
-    message
-        .flags()
-        .fold((false, false), |(seen, flagged), flag| {
-            (seen || flag == Flag::Seen, flagged || flag == Flag::Flagged)
-        })
-}
-
-/// Writes UIDs as an IMAP sequence set, folding runs: `1:4,9`.
-fn uid_set(uids: &[u32]) -> String {
-    let mut sorted = uids.to_vec();
-    sorted.sort_unstable();
-    sorted.dedup();
-    sorted
-        .chunk_by(|left, right| left + 1 == *right)
-        .map(|run| match run {
-            [only] => only.to_string(),
-            [first, .., last] => format!("{first}:{last}"),
-            [] => String::new(),
-        })
-        .collect::<Vec<_>>()
-        .join(",")
 }

@@ -6,6 +6,7 @@ mod infrastructure;
 
 pub use application::{
     delivery::Outbox,
+    downloads::Downloads,
     filter::{AcceptAll, MessageFilter},
     synchronizer::{MailSynchronizer, SyncReport},
 };
@@ -16,12 +17,13 @@ pub use domain::{
     error::MailError,
     folder::{FolderId, FolderRole, MailFolder},
     message::{
-        Attachment, HtmlBody, IncomingMessage, InlineImage, Message, MessageId, MessageState,
-        MessageSummary,
+        AttachedFile, Attachment, HtmlBody, IncomingMessage, InlineImage, Message, MessageId,
+        MessageState, MessageSummary,
     },
     reply_text::ReplyText,
     scope::MailScope,
 };
 pub use infrastructure::{
-    imap::ImapConnection, parsing::MimeParser, smtp::SmtpSender, storage::MailStore,
+    composing::MimeComposer, imap::ImapConnection, parsing::MimeParser, smtp::SmtpSender,
+    storage::MailStore,
 };

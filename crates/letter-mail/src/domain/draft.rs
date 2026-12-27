@@ -1,4 +1,7 @@
-use super::{address::Address, message::Message};
+use super::{
+    address::Address,
+    message::{AttachedFile, Message},
+};
 
 /// An outgoing message before it is encoded.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -9,6 +12,7 @@ pub struct Draft {
     pub body: String,
     pub in_reply_to: Option<String>,
     pub references: Vec<String>,
+    pub files: Vec<AttachedFile>,
 }
 
 impl Draft {
@@ -37,6 +41,7 @@ impl Draft {
             body: body.into(),
             in_reply_to: Some(message.rfc_id.clone()),
             references,
+            files: Vec::new(),
         }
     }
 }

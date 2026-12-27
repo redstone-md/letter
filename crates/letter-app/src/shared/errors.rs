@@ -31,6 +31,7 @@ fn describe_mail(error: &MailError) -> Option<String> {
         MailError::Imap(reason) => t!("error.imap", reason = reason),
         MailError::Smtp(reason) => t!("error.smtp", reason = reason),
         MailError::InvalidDraft(reason) => t!("error.draft", reason = reason),
+        MailError::NotOnServer => t!("error.not_on_server"),
         MailError::Secret(error) => return Some(describe_secret(error)),
         _ => return None,
     };

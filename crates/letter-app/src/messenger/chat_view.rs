@@ -4,21 +4,17 @@ use gpui::{
     AnyElement, Context, Entity, FontWeight, ListAlignment, ListState, SharedString, Window, div,
     list, prelude::*, px,
 };
-use letter_mail::{Message, ReplyText};
 use rust_i18n::t;
 
-use super::timeline::BubbleContext;
+use super::{bubble::bubble, timeline::BubbleContext};
 use crate::{
-    mail::{attachment_chips, module_actions, module_panel},
+    mail::{AttachmentTray, accept_files, attach_button, module_actions, module_panel},
     session::{ModuleOutput, Session},
     shared::{
         dates::DateLabel,
         motion::enter,
         palette::Palette,
-        ui::{
-            Avatar, IconButton, IconName, SmoothScroll, TextField, TextFieldEvent, empty_state,
-            linked_text,
-        },
+        ui::{Avatar, IconButton, IconName, SmoothScroll, TextField, TextFieldEvent, empty_state},
     },
 };
 
@@ -32,6 +28,7 @@ const ARRIVAL: Duration = Duration::from_millis(500);
 pub struct ChatView {
     session: Entity<Session>,
     input: Entity<TextField>,
+    files: Entity<AttachmentTray>,
     timeline: ListState,
     /// Account and key of the chat on screen, and its number of messages.
     shown: Option<(String, usize)>,
@@ -55,8 +52,11 @@ impl ChatView {
         })
         .detach();
         let timeline = ListState::new(0, ListAlignment::Bottom, OVERDRAW);
+        let files = cx.new(|_| AttachmentTray::new(session.clone()));
+        cx.observe(&files, |_, _, cx| cx.notify()).detach();
         Self {
             session,
+            files,
             input,
             smooth: SmoothScroll::list(&timeline),
             timeline,
@@ -79,6 +79,7 @@ impl ChatView {
             let chat = |shown: &Option<(String, usize)>| shown.as_ref().map(|(key, _)| key.clone());
             if chat(&shown) != chat(&self.shown) {
                 self.input.update(cx, |input, cx| input.set_text("", cx));
+                self.files.update(cx, AttachmentTray::clear);
                 self.arrived = None;
             } else if let Some((_, count)) = &self.shown {
                 self.arrived = Some((*count, Instant::now()));
@@ -97,9 +98,11 @@ impl ChatView {
 
     fn send(&mut self, cx: &mut Context<Self>) {
         let body = self.input.read(cx).text().to_owned();
-        let input = self.input.clone();
+        let (input, files) = (self.input.clone(), self.files.clone());
+        let paths = files.read(cx).paths();
         self.session.update(cx, |session, cx| {
-            session.reply(&body, cx, move |cx| {
+            session.reply(&body, paths, cx, move |cx| {
+                files.update(cx, AttachmentTray::clear);
                 input.update(cx, |input, cx| input.set_text("", cx));
             });
         });
@@ -137,7 +140,13 @@ impl ChatView {
                 div()
                     .flex()
                     .when(message.outgoing, |this| this.justify_end())
-                    .child(Self::bubble(index, message, context.shows_subject, cx)),
+                    .child(bubble(
+                        index,
+                        message,
+                        context.shows_subject,
+                        &self.session,
+                        cx,
+                    )),
             );
         match self.arrived {
             Some((first, at)) if index >= first && at.elapsed() < ARRIVAL => {
@@ -145,60 +154,6 @@ impl ChatView {
             }
             _ => entry.into_any_element(),
         }
-    }
-
-    fn bubble(
-        index: usize,
-        message: &Message,
-        shows_subject: bool,
-        cx: &Context<Self>,
-    ) -> gpui::Div {
-        let palette = Palette::of(cx);
-        let background = if message.outgoing {
-            palette.own_bubble
-        } else {
-            palette.bubble
-        };
-        div()
-            .max_w(gpui::relative(0.76))
-            .px_3()
-            .py_2()
-            .flex()
-            .flex_col()
-            .gap_1()
-            .rounded(px(14.))
-            // The square corner points at whoever wrote the message.
-            .map(|this| {
-                if message.outgoing {
-                    this.rounded_br(px(3.))
-                } else {
-                    this.rounded_bl(px(3.))
-                }
-            })
-            .bg(background)
-            .when(shows_subject, |this| {
-                this.child(
-                    div()
-                        .text_size(px(13.))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(palette.accent)
-                        .child(message.subject.clone()),
-                )
-            })
-            .child(linked_text(
-                ("bubble", index),
-                ReplyText::split(&message.body).fresh,
-                cx,
-            ))
-            .children(attachment_chips(&message.attachments, cx))
-            .child(
-                div()
-                    .flex()
-                    .justify_end()
-                    .text_size(px(11.))
-                    .text_color(palette.muted)
-                    .child(DateLabel::new(message.sent_at).time()),
-            )
     }
 
     fn header(&self, title: String, key: String, cx: &Context<Self>) -> gpui::Div {
@@ -244,7 +199,8 @@ impl Render for ChatView {
         };
         let (title, key) = (open.chat.title.clone(), open.chat.key.clone());
         let chat = SharedString::from(format!("{} {key}", open.chat.account.as_str()));
-        div()
+        let has_files = !self.files.read(cx).is_empty();
+        accept_files(div(), &self.files, cx)
             .size_full()
             .flex()
             .flex_col()
@@ -270,16 +226,20 @@ impl Render for ChatView {
                     .flex_none()
                     .mx_4()
                     .mb_4()
-                    .pl_3()
-                    .pr_1()
+                    .px_1()
                     .py_1()
                     .flex()
+                    .flex_wrap()
                     .items_end()
                     .gap_2()
                     .rounded(px(14.))
                     .bg(palette.surface)
                     .border_1()
                     .border_color(palette.border)
+                    .when(has_files, |this| {
+                        this.child(div().w_full().p_1().child(self.files.clone()))
+                    })
+                    .child(attach_button(&self.files))
                     .child(
                         div()
                             .id("chat-field")

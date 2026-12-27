@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Mail view with threads and a messenger view with chats.
 - HTML messages as their senders designed them, with pictures from the internet
   blocked until allowed.
+- Attachments: open, save, send, and drop files on a message.
 - Full-text search in local mail.
 - Spam filter that learns on the computer.
 - Import of accounts from Thunderbird and Mailspring.

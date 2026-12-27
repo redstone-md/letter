@@ -3,6 +3,7 @@ mod html;
 mod messages;
 mod queries;
 mod rows;
+mod sources;
 
 use std::{
     fs,
@@ -15,9 +16,15 @@ use rusqlite::Connection;
 use crate::domain::error::MailError;
 
 const SCHEMA: &str = include_str!("schema.sql");
-const SCHEMA_VERSION: i64 = 2;
+const SCHEMA_VERSION: i64 = 3;
 /// The store is a copy of the server, so an old one is downloaded again.
-const RESET: &str = "DROP TABLE messages_text; DROP TABLE messages; DROP TABLE folders;";
+const RESET: &str = "
+    DROP TABLE IF EXISTS messages_text;
+    DROP TABLE IF EXISTS sources;
+    DROP TABLE IF EXISTS inline_images;
+    DROP TABLE IF EXISTS message_html;
+    DROP TABLE IF EXISTS messages;
+    DROP TABLE IF EXISTS folders;";
 
 /// The local copy of all mail, in one SQLite database.
 ///

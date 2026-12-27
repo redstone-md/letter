@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use directories::ProjectDirs;
+use directories::{ProjectDirs, UserDirs};
 use thiserror::Error;
 
 /// Overrides every application directory, for portable installs and tests.
@@ -58,6 +58,21 @@ impl AppPaths {
 
     pub fn mail_database(&self) -> PathBuf {
         self.data.join("mail.sqlite3")
+    }
+
+    /// Attachments handed to other programs.
+    pub fn opened_files_dir(&self) -> PathBuf {
+        self.data.join("opened")
+    }
+
+    /// The user's own folder for downloads.
+    pub fn downloads_dir() -> PathBuf {
+        UserDirs::new()
+            .and_then(|user| {
+                let downloads = user.download_dir().map(Path::to_path_buf);
+                downloads.or_else(|| Some(user.home_dir().to_path_buf()))
+            })
+            .unwrap_or_else(std::env::temp_dir)
     }
 
     pub fn spam_model(&self) -> PathBuf {

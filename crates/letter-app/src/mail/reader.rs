@@ -4,7 +4,7 @@ use gpui::{Context, Entity, FontWeight, ScrollHandle, SharedString, Window, div,
 use letter_mail::MessageId;
 use rust_i18n::t;
 
-use super::{letters::Letters, module_panel};
+use super::{AttachmentTray, accept_files, attach_button, letters::Letters, module_panel};
 use crate::{
     session::{ModuleOutput, Session},
     shared::{
@@ -21,6 +21,7 @@ const COLUMN: f32 = 860.;
 pub struct Reader {
     pub(super) session: Entity<Session>,
     reply: Entity<TextField>,
+    files: Entity<AttachmentTray>,
     /// Thread the reply text belongs to.
     thread_key: Option<String>,
     /// Earlier messages the user asked to see.
@@ -41,9 +42,12 @@ impl Reader {
             cx.notify();
         })
         .detach();
+        let files = cx.new(|_| AttachmentTray::new(session.clone()));
+        cx.observe(&files, |_, _, cx| cx.notify()).detach();
         let scroll = ScrollHandle::new();
         Self {
             session,
+            files,
             reply,
             thread_key: None,
             unfolded: HashSet::new(),
@@ -66,6 +70,7 @@ impl Reader {
             self.smooth.stop();
             self.scroll.set_offset(gpui::Point::default());
             self.reply.update(cx, |reply, cx| reply.set_text("", cx));
+            self.files.update(cx, AttachmentTray::clear);
         }
         if !session.read(cx).is_messenger()
             && let Some(ModuleOutput::Reply(text)) = session.read(cx).module_output.clone()
@@ -78,16 +83,20 @@ impl Reader {
 
     fn send(&mut self, cx: &mut Context<Self>) {
         let body = self.reply.read(cx).text().to_owned();
-        let reply = self.reply.clone();
+        let (reply, files) = (self.reply.clone(), self.files.clone());
+        let paths = files.read(cx).paths();
         self.session.update(cx, |session, cx| {
-            session.reply(&body, cx, move |cx| {
+            session.reply(&body, paths, cx, move |cx| {
+                files.update(cx, AttachmentTray::clear);
                 reply.update(cx, |reply, cx| reply.set_text("", cx));
             });
         });
     }
 
     fn reply_box(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let is_empty = self.reply.read(cx).text().trim().is_empty();
+        let has_files = !self.files.read(cx).is_empty();
+        let has_text = !self.reply.read(cx).text().trim().is_empty();
+        let is_ready = (has_files || has_text) && !self.session.read(cx).is_sending;
         div()
             .flex_none()
             .flex()
@@ -101,8 +110,13 @@ impl Reader {
                     .px_6()
                     .py_3()
                     .flex()
+                    .flex_wrap()
                     .items_end()
                     .gap_2()
+                    .when(has_files, |this| {
+                        this.child(div().w_full().child(self.files.clone()))
+                    })
+                    .child(attach_button(&self.files))
                     .child(
                         div()
                             .id("reply-field")
@@ -116,7 +130,7 @@ impl Reader {
                         Button::new("send-reply", t!("action.send"))
                             .icon(IconName::Send)
                             .primary()
-                            .disabled(is_empty)
+                            .disabled(!is_ready)
                             .on_click(cx.listener(|this, _, _, cx| this.send(cx))),
                     ),
             )
@@ -181,7 +195,7 @@ impl Render for Reader {
                 Duration::ZERO,
                 14.,
             ));
-        div()
+        accept_files(div(), &self.files, cx)
             .size_full()
             .flex()
             .flex_col()

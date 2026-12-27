@@ -4,8 +4,8 @@ use async_trait::async_trait;
 use chrono::Utc;
 use letter_accounts::{Account, SecretKey, SecretStore};
 use letter_mail::{
-    Address, Draft, FolderRole, IncomingMessage, MailError, MailStore, MessageId, MessageState,
-    Outbox,
+    Downloads, Draft, FolderRole, MailError, MailStore, MessageId, MessageState, MimeComposer,
+    MimeParser, Outbox,
 };
 use secrecy::SecretString;
 
@@ -13,6 +13,8 @@ use secrecy::SecretString;
 #[async_trait]
 pub trait MailGateway: Send + Sync {
     async fn send(&self, account: &Account, draft: &Draft) -> Result<(), MailError>;
+    /// The complete source of a message, with its attachments.
+    async fn source(&self, account: &Account, id: MessageId) -> Result<Vec<u8>, MailError>;
     async fn move_message(
         &self,
         account: &Account,
@@ -31,13 +33,15 @@ pub trait MailGateway: Send + Sync {
 /// Applies changes on the account's server and in the local store.
 pub struct OnlineGateway {
     outbox: Outbox,
+    downloads: Downloads,
     secrets: Arc<dyn SecretStore>,
 }
 
 impl OnlineGateway {
     pub fn new(store: Arc<MailStore>, secrets: Arc<dyn SecretStore>) -> Self {
         Self {
-            outbox: Outbox::new(store),
+            outbox: Outbox::new(store.clone()),
+            downloads: Downloads::new(store),
             secrets,
         }
     }
@@ -52,6 +56,11 @@ impl MailGateway for OnlineGateway {
     async fn send(&self, account: &Account, draft: &Draft) -> Result<(), MailError> {
         let password = self.password(account)?;
         self.outbox.send(account, &password, draft).await
+    }
+
+    async fn source(&self, account: &Account, id: MessageId) -> Result<Vec<u8>, MailError> {
+        let password = self.password(account)?;
+        self.downloads.source(account, &password, id).await
     }
 
     async fn move_message(
@@ -97,28 +106,22 @@ impl LocalGateway {
 impl MailGateway for LocalGateway {
     async fn send(&self, account: &Account, draft: &Draft) -> Result<(), MailError> {
         let sent = self.store.folder_with_role(&account.id, FolderRole::Sent)?;
-        let now = Utc::now();
-        let message = IncomingMessage {
-            rfc_id: format!("{}@demo", now.timestamp_micros()),
-            in_reply_to: draft.in_reply_to.clone(),
-            references: draft.references.clone(),
-            from: Address::new(&account.name, &account.address),
-            recipients: draft.to.clone(),
-            subject: draft.subject.clone(),
-            sent_at: now,
-            body: draft.body.clone(),
-            html: None,
-            attachments: Vec::new(),
-            is_mailing_list: false,
-            flagged_as_spam: false,
-        };
+        let raw = MimeComposer.compose(account, draft)?;
+        let message = MimeParser
+            .parse(&raw, Utc::now())
+            .ok_or_else(|| MailError::InvalidDraft("it is empty".into()))?;
         let state = MessageState {
             seen: true,
             ..MessageState::default()
         };
-        self.store
+        let id = self
+            .store
             .insert_message(&account.id, sent.id, &message, state)?;
-        Ok(())
+        id.map_or(Ok(()), |id| self.store.save_source(id, &raw))
+    }
+
+    async fn source(&self, _: &Account, id: MessageId) -> Result<Vec<u8>, MailError> {
+        self.store.source(id)?.ok_or(MailError::NotOnServer)
     }
 
     async fn move_message(

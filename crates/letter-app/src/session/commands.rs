@@ -1,8 +1,11 @@
+use std::path::PathBuf;
+
 use gpui::Context;
 use letter_mail::{Draft, FolderRole, Message, MessageId};
 use letter_spam::Verdict;
+use rust_i18n::t;
 
-use super::{Page, Session};
+use super::{Page, Session, attachments::read_files};
 
 impl Session {
     /// Messages on screen: the open thread or the open chat.
@@ -155,6 +158,7 @@ impl Session {
     pub fn reply(
         &mut self,
         body: &str,
+        files: Vec<PathBuf>,
         cx: &mut Context<Self>,
         sent: impl FnOnce(&mut Context<Self>) + 'static,
     ) {
@@ -164,42 +168,51 @@ impl Session {
             .iter()
             .rfind(|message| !message.outgoing)
             .or(messages.last());
-        let (Some(parent), false) = (parent, body.trim().is_empty()) else {
+        let (Some(parent), false) = (parent, body.trim().is_empty() && files.is_empty()) else {
             return;
         };
         let draft = Draft::reply_to(parent, parent.account.as_str(), body.trim());
         let (account, parent) = (parent.account.clone(), parent.clone());
         self.learn_wanted(&parent);
-        self.deliver(&account, draft, cx, sent);
+        self.deliver(&account, draft, files, cx, sent);
     }
 
     pub fn send_new(
         &mut self,
         draft: Draft,
+        files: Vec<PathBuf>,
         cx: &mut Context<Self>,
         sent: impl FnOnce(&mut Context<Self>) + 'static,
     ) {
         if let Some(account) = self.current_account().map(|account| account.id.clone()) {
-            self.deliver(&account, draft, cx, sent);
+            self.deliver(&account, draft, files, cx, sent);
         }
     }
 
     fn deliver(
         &mut self,
         account: &letter_accounts::AccountId,
-        draft: Draft,
+        mut draft: Draft,
+        files: Vec<PathBuf>,
         cx: &mut Context<Self>,
         sent: impl FnOnce(&mut Context<Self>) + 'static,
     ) {
         let Some(account) = self.account(account).cloned() else {
             return;
         };
-        self.inform("notice.sending", cx);
+        if std::mem::replace(&mut self.is_sending, true) {
+            return;
+        }
+        self.inform(t!("notice.sending"), cx);
         let gateway = self.services.gateway.clone();
-        let work = async move { Ok(gateway.send(&account, &draft).await?) };
+        let work = async move {
+            draft.files = tokio::task::spawn_blocking(move || read_files(&files)).await??;
+            Ok(gateway.send(&account, &draft).await?)
+        };
         self.run(work, cx, |session, delivered, cx| {
+            session.is_sending = false;
             if delivered.is_some() {
-                session.inform("notice.sent", cx);
+                session.inform(t!("notice.sent"), cx);
                 if session.page == Page::Compose {
                     session.page = Page::Mail;
                 }

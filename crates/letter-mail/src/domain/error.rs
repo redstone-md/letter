@@ -26,6 +26,8 @@ pub enum MailError {
     InvalidDraft(String),
     #[error("message {0} no longer exists")]
     MessageNotFound(i64),
+    #[error("the server does not have the message")]
+    NotOnServer,
     #[error("the account has no {0:?} folder")]
     FolderNotFound(super::folder::FolderRole),
     #[error(transparent)]

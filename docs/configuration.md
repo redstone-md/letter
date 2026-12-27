@@ -16,6 +16,7 @@ hand while Letter is closed.
 | `themes/*.toml` | Your themes |
 | `modules/*/` | [Modules](domains/modules.md) |
 | data: `mail.sqlite3` | Local copy of mail, not encrypted |
+| data: `opened` | Attachments opened in other programs, kept for a week |
 | data: `spam.toml` | What the spam filter has learned |
 
 Passwords and API keys are kept in the system keychain only.

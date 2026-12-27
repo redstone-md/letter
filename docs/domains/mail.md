@@ -9,8 +9,29 @@ read only the store, so they work offline.
 - The HTML of a message and the pictures inside it are kept compressed, apart
   from its text. Search, the spam filter, chats and AI use the text.
 - After an update that changes the store, mail is downloaded again.
-- Attachments are listed by name and size. They cannot be opened or sent yet.
 - Gmail's virtual folders, such as All Mail, are skipped: they repeat others.
+
+## Attachments
+
+A synchronisation reads the first 512 KB of each message. The rest is
+downloaded when a larger message is opened, or on request in a chat.
+
+- **Open.** A click opens a file in the program the system uses for it. The copy
+  is written to `opened` in the data directory and removed after a week, at the
+  next start.
+- **Save.** The arrow asks for a place. "Save all" writes to the downloads folder
+  and never replaces a file.
+- **Programs.** A file that would run when opened (`exe`, `js`, `desktop` and
+  others) carries a warning sign, and a click saves it instead. On Windows every
+  file is marked as downloaded, so the system warns before running it.
+- **Names.** A sender's name loses its path, characters that Windows forbids, and
+  the marks that reverse text to hide the real extension.
+- **Send.** The paper clip chooses files, and files can be dropped on a letter, a
+  chat or a new message. Files are read when the message is sent. Above 18 MB
+  Letter warns: encoding adds a third, and many servers stop at 25 MB.
+
+Complete messages stay in the store up to 256 MB in total. Beyond that, those used
+longest ago are downloaded again when needed.
 
 ## Threads and chats
 

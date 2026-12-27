@@ -11,12 +11,12 @@ use crate::domain::{
 
 pub(super) const SUMMARY_COLUMNS: &str = "m.id, m.account, m.folder, m.thread_key, m.from_name,
     m.from_email, m.subject, m.preview, m.sent_at, m.uid, m.seen, m.flagged, m.spam_score,
-    m.outgoing, m.attachments <> '[]'";
+    m.outgoing, m.attachments <> '[]', m.is_partial";
 
 pub(super) const MESSAGE_COLUMNS: &str = "m.id, m.account, m.folder, m.thread_key, m.from_name,
     m.from_email, m.subject, m.body, m.sent_at, m.uid, m.seen, m.flagged, m.spam_score,
     m.outgoing, m.attachments, m.rfc_id, m.refs, m.chat_key, m.recipients,
-    EXISTS (SELECT 1 FROM message_html h WHERE h.message = m.id)";
+    EXISTS (SELECT 1 FROM message_html h WHERE h.message = m.id), m.is_partial";
 
 pub(super) fn to_json<T: Serialize>(value: &T) -> rusqlite::Result<String> {
     serde_json::to_string(value)
@@ -40,6 +40,7 @@ fn state_from(row: &Row<'_>) -> rusqlite::Result<MessageState> {
         seen: row.get(10)?,
         flagged: row.get(11)?,
         spam_score: row.get(12)?,
+        is_partial: row.get("is_partial")?,
     })
 }
 

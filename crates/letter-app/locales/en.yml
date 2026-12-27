@@ -37,6 +37,15 @@ ai:
   save: Save
   saved: AI settings saved
   summarize: Summarise
+attachment:
+  attach: "Attach files"
+  downloading: "Downloading…"
+  load_rest: "Load the whole message"
+  open: "Open %{name}"
+  remove: "Remove"
+  save: "Save as…"
+  save_all: "Save all"
+  too_large: "%{size} together: many servers refuse this much"
 chat:
   choose: Choose a chat to read it
   placeholder: Write a message
@@ -52,6 +61,7 @@ error:
   address: "“%{address}” is not an email address"
   connection: "Cannot reach %{host}: %{reason}"
   draft: "The message cannot be built: %{reason}"
+  file: "Cannot read “%{name}”: %{reason}"
   host: "%{host} is not a valid server name"
   imap: "The mail server reported an error: %{reason}"
   keychain: "The system keychain is unavailable: %{reason}"
@@ -61,6 +71,7 @@ error:
   module_timeout: The module did not answer in time
   no_host: Enter a server name
   no_secret: No password is saved. Connect the mailbox again to enter it.
+  not_on_server: The server does not have this message. Check for mail and try again.
   smtp: "The message was not sent: %{reason}"
   timeout: "%{host} did not answer in time"
   unencrypted: "%{host} would receive the password without encryption"
@@ -88,6 +99,7 @@ mail:
   expand: Show the whole message
   choose: Choose a message to read it
   kilobytes: "%{size} KB"
+  megabytes: "%{size} MB"
   no_subject: No subject
   reply_placeholder: Reply. Ctrl or Cmd with Enter sends
   to: to %{names}
@@ -101,6 +113,7 @@ modules:
   running: Working…
   title: Modules
 notice:
+  saved: "Saved: %{path}"
   sending: Sending…
   sent: Sent
 permission:

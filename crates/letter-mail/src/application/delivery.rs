@@ -59,8 +59,12 @@ impl Outbox {
                 seen: true,
                 ..MessageState::default()
             };
-            self.store
+            let copy = self
+                .store
                 .insert_message(&account.id, sent.id, &message, state)?;
+            if let Some(id) = copy {
+                self.store.save_source(id, raw)?;
+            }
         }
         if !SELF_FILING_SERVERS.contains(&account.smtp.host.as_str()) {
             let mut connection = ImapConnection::open(&account.imap, password).await?;

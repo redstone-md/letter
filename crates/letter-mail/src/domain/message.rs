@@ -13,6 +13,13 @@ pub struct Attachment {
     pub size: u64,
 }
 
+/// A file on its way to or from a message.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AttachedFile {
+    pub name: String,
+    pub data: Vec<u8>,
+}
+
 /// A picture that travels inside the message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InlineImage {
@@ -54,6 +61,9 @@ pub struct MessageState {
     pub seen: bool,
     pub flagged: bool,
     pub spam_score: f32,
+    /// Only the beginning of a large message is here so far. Its attachments
+    /// may be missing or cut off.
+    pub is_partial: bool,
 }
 
 /// The part of a message that lists need.

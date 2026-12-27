@@ -105,7 +105,7 @@ impl SettingsPage {
         let key = self.ai_key.read(cx).text().trim().to_owned();
         self.session.update(cx, |session, cx| {
             session.configure_ai(&url, &model, cx);
-            session.inform("ai.saved", cx);
+            session.inform(t!("ai.saved"), cx);
             // An empty field keeps the stored key.
             if !key.is_empty()
                 && let Err(error) = session
