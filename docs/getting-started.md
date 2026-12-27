@@ -49,11 +49,13 @@ Use Cmd instead of Ctrl on macOS.
 | Ctrl+F | Search |
 | Ctrl+1, Ctrl+2 | Mail, messenger |
 | Ctrl+R, F5 | Check for mail |
+| Ctrl+B | Fold or unfold the sidebar |
 | Ctrl+, | Settings |
 | ↑ ↓ | Previous, next message or chat |
+| Enter | Open the selected message |
 | E, Delete | Archive, delete |
 | Ctrl+Enter | Send. In chats Enter sends and Shift+Enter breaks the line |
-| Escape | Back to mail |
+| Escape | Back: from a message to the list, from a page to mail |
 
 ## Checks
 
@@ -62,6 +64,9 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
+
+GitHub Actions checks Linux on pull requests and on `main`. Start the workflow
+by hand to check macOS and Windows as well: their minutes cost more.
 
 One test runs against a real IMAP server. It starts its own Dovecot from a
 temporary directory, so it needs `dovecot-imapd` and root:
