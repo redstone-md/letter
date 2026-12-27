@@ -45,6 +45,7 @@ pub struct Session {
     pub account_filter: Option<AccountId>,
     pub scope: MailScope,
     pub query: String,
+    /// Folders of every account.
     pub folders: Vec<MailFolder>,
     pub messages: Vec<MessageSummary>,
     pub chats: Vec<Chat>,
@@ -127,6 +128,14 @@ impl Session {
         }
     }
 
+    pub fn unread(&self, account: &AccountId, role: FolderRole) -> u32 {
+        self.folders
+            .iter()
+            .filter(|folder| &folder.account == account && folder.role == role)
+            .map(|folder| folder.unread)
+            .sum()
+    }
+
     /// Reads the visible lists and the open conversation from the store.
     pub fn reload(&mut self, cx: &mut Context<Self>) {
         if let Err(error) = self.try_reload() {
@@ -138,16 +147,19 @@ impl Session {
     fn try_reload(&mut self) -> anyhow::Result<()> {
         let store = &self.services.store;
         let filter = self.account_filter.as_ref();
-        self.folders = store.folders(filter)?;
-        self.messages = if self.query.trim().is_empty() {
-            store.list(&self.scope, LIST_LIMIT)?
+        self.folders = store.folders(None)?;
+        // Only the list on screen is read; switching modes reloads.
+        if self.settings.mode == MailMode::Messenger {
+            let query = self.query.trim().to_lowercase();
+            self.chats = store.chats(filter, LIST_LIMIT)?;
+            self.chats.retain(|chat| {
+                chat.title.to_lowercase().contains(&query) || chat.key.contains(&query)
+            });
+        } else if self.query.trim().is_empty() {
+            self.messages = store.list(&self.scope, LIST_LIMIT)?;
         } else {
-            store.search(filter, &self.query, LIST_LIMIT)?
-        };
-        self.chats = store.chats(filter, LIST_LIMIT)?;
-        let query = self.query.trim().to_lowercase();
-        self.chats
-            .retain(|chat| chat.title.to_lowercase().contains(&query) || chat.key.contains(&query));
+            self.messages = store.search(filter, &self.query, LIST_LIMIT)?;
+        }
         if let Some(open) = &mut self.open_chat {
             open.messages = store.chat(&open.chat.account, &open.chat.key)?;
         }

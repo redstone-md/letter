@@ -24,14 +24,11 @@ impl Rail {
     fn accounts(&self, cx: &mut Context<Self>) -> Vec<gpui::Stateful<gpui::Div>> {
         let palette = Palette::of(cx);
         let session = self.session.read(cx);
-        let store = session.services.store.clone();
         let entries: Vec<_> = session
             .accounts
             .iter()
             .map(|account| {
-                let unread = store
-                    .unread_in(&account.id, FolderRole::Inbox)
-                    .unwrap_or_default();
+                let unread = session.unread(&account.id, FolderRole::Inbox);
                 let selected = session.account_filter.as_ref() == Some(&account.id);
                 (
                     account.id.clone(),

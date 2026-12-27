@@ -8,7 +8,6 @@ use super::{
 use crate::domain::{
     conversation::Chat,
     error::MailError,
-    folder::FolderRole,
     message::{Message, MessageId, MessageSummary},
     scope::MailScope,
 };
@@ -98,10 +97,11 @@ impl MailStore {
     ) -> Result<Vec<Message>, MailError> {
         let connection = self.connection();
         // The same message can sit in two folders, such as Inbox and Archive.
+        // The plus sign keeps SQLite from walking the whole account by rfc_id.
         let mut statement = connection.prepare_cached(&format!(
             "SELECT {MESSAGE_COLUMNS} FROM messages m
              WHERE m.account = ?1 AND {key_column} = ?2 AND m.folder NOT IN ({HIDDEN_FROM_CHATS})
-             GROUP BY m.rfc_id ORDER BY m.sent_at, m.id"
+             GROUP BY +m.rfc_id ORDER BY m.sent_at, m.id"
         ))?;
         let messages = statement
             .query_map([account.as_str(), key], message_from_row)?
@@ -141,15 +141,6 @@ impl MailStore {
             )?
             .collect::<Result<_, _>>()?;
         Ok(chats)
-    }
-
-    pub fn unread_in(&self, account: &AccountId, role: FolderRole) -> Result<u32, MailError> {
-        Ok(self
-            .folders(Some(account))?
-            .iter()
-            .filter(|folder| folder.role == role)
-            .map(|folder| folder.unread)
-            .sum())
     }
 }
 

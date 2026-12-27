@@ -34,6 +34,7 @@ CREATE TABLE messages (
 );
 
 CREATE INDEX messages_by_folder ON messages (folder, sent_at DESC);
+CREATE INDEX messages_unread ON messages (folder) WHERE seen = 0;
 CREATE INDEX messages_by_chat ON messages (account, chat_key, sent_at);
 CREATE INDEX messages_by_thread ON messages (account, thread_key);
 CREATE INDEX messages_by_rfc_id ON messages (account, rfc_id);

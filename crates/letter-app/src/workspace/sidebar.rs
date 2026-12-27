@@ -42,6 +42,13 @@ impl Sidebar {
     }
 
     fn entries(session: &Session) -> Vec<Entry> {
+        let filter = session.account_filter.as_ref();
+        let folders = || {
+            session
+                .folders
+                .iter()
+                .filter(move |folder| filter.is_none_or(|account| account == &folder.account))
+        };
         let standard = FolderRole::STANDARD.into_iter().map(|role| Entry {
             scope: MailScope::Role {
                 account: session.account_filter.clone(),
@@ -49,18 +56,14 @@ impl Sidebar {
             },
             icon: Self::role_icon(role),
             label: t!(format!("folder.{}", role.as_str())).into_owned().into(),
-            unread: session
-                .folders
-                .iter()
+            unread: folders()
                 .filter(|folder| folder.role == role)
                 .map(|folder| folder.unread)
                 .sum(),
         });
         // Personal folders of several accounts would only be confusing.
-        let own = session
-            .folders
-            .iter()
-            .filter(|folder| session.account_filter.is_some() && folder.role == FolderRole::Other)
+        let own = folders()
+            .filter(|folder| filter.is_some() && folder.role == FolderRole::Other)
             .map(|folder| Entry {
                 scope: MailScope::Folder(folder.id),
                 icon: IconName::Folder,

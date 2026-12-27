@@ -23,6 +23,7 @@ impl Session {
 
     pub fn set_mode(&mut self, mode: MailMode, cx: &mut Context<Self>) {
         self.change_settings(cx, |settings| settings.mode = mode);
+        self.reload(cx);
         self.show_home(cx);
     }
 
