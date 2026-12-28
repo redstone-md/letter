@@ -1,182 +1,288 @@
-mod files;
-mod newsletter;
+//! Sample mail for `letter --demo`: twelve accounts, one of which cannot sign
+//! in, and a ticket among sixty notices of the same sender.
 
-use chrono::{TimeDelta, Utc};
-use letter_accounts::{Account, AccountId};
-use letter_core::{Alternative, AlternativeKind, Arrival, BulkMarks, MessageContent};
+use std::collections::HashMap;
+
+use chrono::{DateTime, NaiveTime, TimeDelta, Utc};
+use letter_accounts::{Account, AccountId, complete_stamps};
+use letter_attention::{
+    AnswerWay, History, Ledger, MessageKey, ObjectKind, Organisation, OrganisationId, OwnObject,
+    ReturnItem,
+};
 use letter_mail::{
-    Address, FolderRole, IncomingMessage, MailError, MailStore, MessageState, MimeParser, ReadStage,
+    Address, Failure, FailureKind, FolderHealth, FolderRole, HealthLog, MessageState, MimeParser,
+    ReadStage,
 };
 use rust_i18n::t;
 
+mod files;
+mod newsletter;
+mod post;
+mod samples;
+#[cfg(test)]
+mod tests;
+mod world;
+
 pub use newsletter::Pictures;
 
-const WORK: &str = "mira@northwind.example";
-const PERSONAL: &str = "mira.sol@letterbox.example";
-
-struct Sample {
-    account: &'static str,
-    role: FolderRole,
-    /// Key of the subject and body under `demo` in the locale files.
-    text: &'static str,
-    /// `None` when the owner of the account wrote it.
-    from: Option<(&'static str, &'static str)>,
-    to: &'static str,
-    minutes_ago: i64,
-    seen: bool,
-    parent: Option<&'static str>,
-    files: &'static [&'static str],
-    is_newsletter: bool,
-}
-
-impl Sample {
-    const fn received(
-        account: &'static str,
-        text: &'static str,
-        from: (&'static str, &'static str),
-        minutes_ago: i64,
-        seen: bool,
-    ) -> Self {
-        Self {
-            account,
-            role: FolderRole::Inbox,
-            text,
-            from: Some(from),
-            to: account,
-            minutes_ago,
-            seen,
-            parent: None,
-            files: &[],
-            is_newsletter: false,
-        }
-    }
-
-    const fn sent(
-        account: &'static str,
-        text: &'static str,
-        to: &'static str,
-        minutes_ago: i64,
-        parent: &'static str,
-    ) -> Self {
-        Self {
-            account,
-            role: FolderRole::Sent,
-            text,
-            from: None,
-            to,
-            minutes_ago,
-            seen: true,
-            parent: Some(parent),
-            files: &[],
-            is_newsletter: false,
-        }
-    }
-
-    const fn replying_to(mut self, parent: &'static str) -> Self {
-        self.parent = Some(parent);
-        self
-    }
-
-    const fn attached(mut self, files: &'static [&'static str]) -> Self {
-        self.files = files;
-        self
-    }
-
-    const fn designed(mut self) -> Self {
-        self.is_newsletter = true;
-        self
-    }
-
-    const fn filed(mut self, role: FolderRole) -> Self {
-        self.role = role;
-        self
-    }
-}
-
-const TOMAS: (&str, &str) = ("Tomas Lind", "tomas@northwind.example");
-const AIGUL: (&str, &str) = ("Aigul Serikova", "aigul@studio.example");
-const PRINTER: (&str, &str) = ("Harbour Print", "orders@harbourprint.example");
-const LEO: (&str, &str) = ("Leo Marsh", "leo.marsh@letterbox.example");
-const LIBRARY: (&str, &str) = ("City Library", "hold@library.example");
-const LOTTERY: (&str, &str) = ("Prize Office", "claim@prize-office.example");
-
-const SAMPLES: &[Sample] = &[
-    Sample::received(WORK, "cover", AIGUL, 12, false).attached(&["cover-v3.pdf", "cover-v3.png"]),
-    Sample::received(PERSONAL, "trip", LEO, 38, false),
-    Sample::received(WORK, "review-3", TOMAS, 64, false).replying_to("review-2"),
-    Sample::sent(WORK, "review-2", TOMAS.1, 95, "review-1"),
-    Sample::received(WORK, "review-1", TOMAS, 140, true),
-    Sample::received(PERSONAL, "news", LIBRARY, 60 * 7, false).designed(),
-    Sample::received(PERSONAL, "library", LIBRARY, 60 * 26, true),
-    Sample::received(WORK, "print", PRINTER, 60 * 29, true).attached(&["quote-1187.pdf"]),
-    Sample::sent(PERSONAL, "tent-2", LEO.1, 60 * 49, "tent-1"),
-    Sample::received(PERSONAL, "tent-1", LEO, 60 * 51, true),
-    Sample::sent(WORK, "palette-2", AIGUL.1, 60 * 70, "palette-1"),
-    Sample::received(WORK, "palette-1", AIGUL, 60 * 73, true),
-    Sample::received(PERSONAL, "lottery", LOTTERY, 60 * 5, false).filed(FolderRole::Spam),
-];
+use self::{
+    post::{Envelope, SERVER},
+    samples::{SAMPLES, Sample},
+    world::{ADDRESSES, IMPORTANT, Letter, OWNER, UNIVERSITY},
+};
+use super::{
+    services::Services,
+    triage::{Command, Wait, local_zone},
+};
 
 pub fn accounts() -> Vec<Account> {
-    [WORK, PERSONAL]
+    let mut accounts: Vec<_> = ADDRESSES
         .iter()
-        .filter_map(|address| Account::from_address("Mira Sol", address).ok())
-        .collect()
+        .filter_map(|address| Account::from_address(OWNER, address).ok())
+        .map(|mut account| {
+            account.result_servers = vec![SERVER.to_owned()];
+            account
+        })
+        .collect();
+    complete_stamps(&mut accounts);
+    accounts
 }
 
-/// Fills an empty store with a few conversations in the active language.
-pub fn fill(store: &MailStore) -> Result<(), MailError> {
-    for address in [WORK, PERSONAL] {
-        let account = AccountId::from_address(address);
-        for role in FolderRole::STANDARD {
-            store.save_folder(&account, role.as_str(), role.as_str(), role)?;
+/// Fills empty stores in the same way as synchronisation does.
+pub fn fill(services: &Services) -> anyhow::Result<()> {
+    let world = World {
+        services,
+        accounts: accounts(),
+        now: Utc::now(),
+    };
+    services.desk.evidence.set_accounts(world.accounts.clone());
+    world.open_mailboxes()?;
+    let mut mails = Vec::new();
+    for sample in SAMPLES {
+        mails.push(world.sample(sample)?);
+    }
+    for letter in world::letters() {
+        mails.push(world.letter(letter.name, &letter));
+    }
+    mails.extend(world::notices().map(|(name, letter)| world.letter(&name, &letter)));
+    // Oldest first, so replies find the thread they belong to.
+    mails.sort_by_key(|mail| mail.at);
+    // What came last meets the decisions about earlier mail.
+    let lately = world.now - LATELY;
+    let latest = mails.split_off(mails.partition_point(|mail| mail.at < lately));
+    let known = world.deliver_all(&mails, 1)?;
+    services.desk.catch_up()?;
+    world.decide(&known)?;
+    world.deliver_all(&latest, u32::try_from(mails.len())? + 1)?;
+    services.desk.catch_up()?;
+    Ok(())
+}
+
+/// The latest mail arrives while the program runs, so it may alert.
+const LATELY: TimeDelta = TimeDelta::minutes(30);
+
+/// A mail on its way into the store.
+struct Mail {
+    name: String,
+    account: &'static str,
+    role: FolderRole,
+    at: DateTime<Utc>,
+    seen: bool,
+    raw: Vec<u8>,
+}
+
+struct World<'a> {
+    services: &'a Services,
+    accounts: Vec<Account>,
+    now: DateTime<Utc>,
+}
+
+impl World<'_> {
+    fn open_mailboxes(&self) -> anyhow::Result<()> {
+        let work = &self.services.work;
+        for account in &self.accounts {
+            let is_refused = account.address == UNIVERSITY;
+            for role in FolderRole::STANDARD {
+                let name = role.as_str();
+                self.services
+                    .store
+                    .save_folder(&account.id, name, name, role)?;
+                let last_ok = if is_refused {
+                    self.now - TimeDelta::days(239)
+                } else {
+                    self.now - TimeDelta::minutes(3)
+                };
+                work.save(&FolderHealth {
+                    account: account.id.clone(),
+                    remote_name: name.to_owned(),
+                    role,
+                    last_ok: Some(last_ok),
+                    failing_since: is_refused.then_some(last_ok),
+                    failure: is_refused.then(|| Failure {
+                        kind: FailureKind::PasswordRefused,
+                        detail: "Invalid credentials".to_owned(),
+                    }),
+                    next_try: None,
+                })?;
+            }
+            work.set_read_back_to(&account.id, DateTime::UNIX_EPOCH)?;
+        }
+        for (kind, value) in [
+            (ObjectKind::Host, "web-1"),
+            (ObjectKind::Host, "db-2"),
+            (ObjectKind::Address, "192.0.2.14"),
+            (ObjectKind::Domain, "atelier-sol.example"),
+        ] {
+            let value = value.to_owned();
+            work.save_own_object(&OwnObject { kind, value })?;
+        }
+        for (name, domain) in IMPORTANT {
+            work.save_organisation(&Organisation {
+                id: OrganisationId::new(domain),
+                name: name.to_owned(),
+                domains: vec![domain.to_owned()],
+                is_important: true,
+                may_wake: false,
+                sends_infrastructure: true,
+                panel: None,
+                answer_way: AnswerWay::Unknown,
+            })?;
+        }
+        Ok(())
+    }
+
+    /// A conversation in the language of the interface.
+    fn sample(&self, sample: &Sample) -> anyhow::Result<Mail> {
+        let at = self.now - TimeDelta::minutes(sample.minutes_ago);
+        let subject = t!(format!("demo.{}.subject", sample.text));
+        let body = t!(format!("demo.{}.body", sample.text));
+        let (name, email) = sample.from.unwrap_or((OWNER, sample.account));
+        let envelope = Envelope {
+            name: sample.text,
+            from: Address::new(name, email),
+            to: sample.to,
+            subject: &subject,
+            at,
+            answers: sample.parent,
+            is_proven: sample.from.map(|_| sample.role != FolderRole::Spam),
+            is_newsletter: sample.is_newsletter,
+        };
+        let account = self.accounts.iter().find(|it| it.address == sample.account);
+        let raw = match account.filter(|_| !sample.files.is_empty()) {
+            Some(account) => envelope.with_files(account, &body, sample.files)?,
+            None if sample.is_newsletter => {
+                envelope.designed(&body, &newsletter::design(&subject, &body))
+            }
+            None => envelope.plain(&body),
+        };
+        Ok(Mail {
+            name: sample.text.to_owned(),
+            account: sample.account,
+            role: sample.role,
+            at,
+            seen: sample.seen,
+            raw,
+        })
+    }
+
+    /// A mail from a file, whose first line is the subject.
+    fn letter(&self, name: &str, letter: &Letter) -> Mail {
+        let at = self.now - TimeDelta::minutes(letter.minutes_ago);
+        let (head, body) = letter.source.split_once('\n').unwrap_or_default();
+        let is_sent = letter.role == FolderRole::Sent;
+        let (from, to) = if is_sent {
+            (Address::new(OWNER, letter.account), letter.person.1)
+        } else {
+            let (name, email) = letter.person;
+            (Address::new(name, email), letter.account)
+        };
+        let raw = Envelope {
+            name,
+            from,
+            to,
+            subject: head.trim_start_matches("Subject:").trim(),
+            at,
+            answers: letter.answers,
+            is_proven: (!is_sent).then_some(letter.is_proven),
+            is_newsletter: false,
+        }
+        .plain(body.trim());
+        Mail {
+            name: name.to_owned(),
+            account: letter.account,
+            role: letter.role,
+            at,
+            seen: letter.seen,
+            raw,
         }
     }
-    // Oldest first, so replies find the thread they belong to.
-    for (index, sample) in SAMPLES.iter().rev().enumerate() {
-        let account = AccountId::from_address(sample.account);
-        let folder = store.folder_with_role(&account, sample.role)?;
-        let (name, email) = sample.from.unwrap_or(("Mira Sol", sample.account));
-        let subject = t!(format!("demo.{}.subject", sample.text)).into_owned();
-        let body = t!(format!("demo.{}.body", sample.text)).into_owned();
-        let source = files::source(sample.account, sample.files)?;
-        let sent_at = Utc::now() - TimeDelta::minutes(sample.minutes_ago);
-        let message = IncomingMessage {
-            rfc_id: format!("{}@demo", sample.text),
-            html: sample
-                .is_newsletter
-                .then(|| newsletter::design(&subject, &body)),
-            sent_at,
-            arrival: Arrival::decide(None, Some(sent_at)),
-            content: MessageContent {
-                message_id: Some(format!("{}@demo", sample.text)),
-                in_reply_to: sample.parent.map(|parent| format!("{parent}@demo")),
-                from: vec![Address::new(name, email)],
-                to: vec![Address::new("", sample.to)],
-                written_at: Some(sent_at),
-                bulk: BulkMarks {
-                    list_id: sample.is_newsletter.then(|| email.to_owned()),
-                    ..BulkMarks::default()
-                },
-                alternatives: vec![Alternative::whole(AlternativeKind::Plain, body.as_str())],
-                attachments: source
-                    .as_ref()
-                    .and_then(|raw| MimeParser.parse(raw, None, ReadStage::Complete))
-                    .map(|parsed| parsed.content.attachments)
-                    .unwrap_or_default(),
-                subject,
-                ..MessageContent::default()
-            },
-            body,
+
+    fn deliver_all<'a>(
+        &self,
+        mails: &'a [Mail],
+        first_uid: u32,
+    ) -> anyhow::Result<HashMap<&'a str, MessageKey>> {
+        let mut known = HashMap::new();
+        for (uid, mail) in (first_uid..).zip(mails) {
+            if let Some(key) = self.deliver(mail, uid)? {
+                known.insert(mail.name.as_str(), key);
+            }
+        }
+        Ok(known)
+    }
+
+    fn deliver(&self, mail: &Mail, uid: u32) -> anyhow::Result<Option<MessageKey>> {
+        let store = &self.services.store;
+        let account = AccountId::from_address(mail.account);
+        let folder = store.folder_with_role(&account, mail.role)?;
+        let Some(message) = MimeParser.parse(&mail.raw, Some(mail.at), ReadStage::Complete) else {
+            return Ok(None);
         };
         let state = MessageState {
-            uid: Some(index as u32 + 1),
-            seen: sample.seen,
+            uid: Some(uid),
+            seen: mail.seen,
             ..MessageState::default()
         };
-        let id = store.insert_message(&account, folder.id, &message, state)?;
-        if let (Some(id), Some(raw)) = (id, source) {
-            store.save_source(id, &raw)?;
-        }
+        let stored = if mail.role == FolderRole::Inbox && mail.at >= self.now - LATELY {
+            store.insert_news(&account, folder.id, &message, state)?
+        } else {
+            store.insert_message(&account, folder.id, &message, state)?
+        };
+        let Some(id) = stored else {
+            return Ok(None);
+        };
+        store.save_source(id, &mail.raw)?;
+        Ok(Some(store.message(id)?.key))
     }
-    Ok(())
+
+    /// What the owner decided before the demo begins.
+    fn decide(&self, known: &HashMap<&str, MessageKey>) -> anyhow::Result<()> {
+        let mut commands = vec![
+            ("attack-0", Command::StayVisible),
+            ("attack-over-0", Command::StayVisible),
+            ("disk_earlier", Command::StayVisible),
+            ("backup", Command::StayVisible),
+            ("news", Command::StayVisible),
+            ("tent-1", Command::Done),
+            ("palette-1", Command::Done),
+        ];
+        let morning = NaiveTime::from_hms_opt(9, 0, 0).unwrap_or_default();
+        let tomorrow = self.now.with_timezone(&local_zone()).date_naive() + TimeDelta::days(1);
+        let until = tomorrow.and_time(morning).and_local_timezone(local_zone());
+        if let Some(until) = until.earliest() {
+            let wait = Wait {
+                until: until.to_utc(),
+                until_answer: false,
+                note: String::new(),
+            };
+            commands.push(("library", Command::Later(wait)));
+        }
+        for (name, command) in commands {
+            if let Some(key) = known.get(name) {
+                let item = ReturnItem::Mail(key.clone());
+                self.services.desk.decisions.carry_out(item, command)?;
+            }
+        }
+        Ok(())
+    }
 }

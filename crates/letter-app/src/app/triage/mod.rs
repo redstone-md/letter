@@ -1,11 +1,101 @@
-//! Connects the mail store with the rules and the cases. Package 1.8.
+//! Connects the mail store with the rules and the cases: every message goes
+//! through here on its way to a place, and every decision of the user.
 
-// Holds the dependency until this module uses it.
-use letter_attention as _;
+use std::sync::Arc;
 
-// Holds the dependency until this module uses it.
-use letter_work as _;
+use letter_mail::{Intake, MailStore};
+use letter_work::WorkStore;
 
+mod affected;
 mod balance;
+mod caretaker;
+mod comeback;
+mod command;
+mod consequences;
+mod decisions;
 mod evidence;
+mod fault;
+mod intake;
+mod kept;
+mod mailbox_notes;
+mod reach;
 mod repair;
+#[cfg(test)]
+mod tests;
+mod undo;
+
+pub use balance::Balance;
+pub use caretaker::{Caretaker, DeskEvent, Errand};
+pub use command::{Command, Move, Receipt, Wait};
+pub use decisions::Decisions;
+pub use evidence::{EvidenceMaker, local_zone};
+pub use fault::Fault;
+
+use self::{
+    affected::Affected, comeback::Comeback, intake::TriageIntake, mailbox_notes::MailboxNotes,
+    repair::Repair,
+};
+use super::spam_filter::SpamFilter;
+
+/// Everything that decides where mail stands, put together once.
+pub struct Desk {
+    pub evidence: Arc<EvidenceMaker>,
+    pub decisions: Decisions,
+    store: Arc<MailStore>,
+    work: Arc<WorkStore>,
+    intake: Arc<TriageIntake>,
+    affected: Arc<Affected>,
+    comeback: Arc<Comeback>,
+    repair: Arc<Repair>,
+    notes: MailboxNotes,
+}
+
+impl Desk {
+    pub fn new(store: Arc<MailStore>, work: Arc<WorkStore>, spam: Arc<SpamFilter>) -> Self {
+        let evidence = Arc::new(EvidenceMaker::new(store.clone(), spam.clone()));
+        let affected = Arc::new(Affected::default());
+        let comeback = Arc::new(Comeback::new(work.clone(), affected.clone()));
+        let intake = Arc::new(TriageIntake::new(
+            store.clone(),
+            work.clone(),
+            evidence.clone(),
+            comeback.clone(),
+            affected.clone(),
+        ));
+        let repair = Arc::new(Repair::new(
+            store.clone(),
+            work.clone(),
+            intake.clone(),
+            affected.clone(),
+        ));
+        Self {
+            decisions: Decisions::new(
+                store.clone(),
+                work.clone(),
+                spam,
+                repair.clone(),
+                comeback.clone(),
+            ),
+            notes: MailboxNotes::new(store.clone(), work.clone()),
+            evidence,
+            store,
+            work,
+            intake,
+            affected,
+            comeback,
+            repair,
+        }
+    }
+
+    /// What synchronisation hands new messages to.
+    pub fn intake(&self) -> Arc<dyn Intake> {
+        self.intake.clone()
+    }
+
+    /// Analyses everything that waits, at once. For the demo and for tests.
+    pub fn catch_up(&self) -> Result<(), Fault> {
+        self.repair.catch_up()?;
+        self.repair.settle()?;
+        Ok(())
+    }
+}

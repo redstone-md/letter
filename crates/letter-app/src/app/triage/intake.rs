@@ -1,0 +1,179 @@
+//! Takes a message through the rules, in the order that survives a crash.
+
+use std::sync::{Arc, Mutex, PoisonError};
+
+use chrono::{DateTime, TimeDelta, Utc};
+use letter_attention::{
+    AlertBook, AlertLimit, AlertRequest, AlertSort, Case, CaseChange, CaseState, Evidence, History,
+    Ledger, MessageKey, Placement, PortError, SenderCheck, Triage, WordRules, write_records,
+};
+use letter_mail::{AnalysisRecord, Intake, MailStore, Origin, PendingMessage};
+use letter_work::WorkStore;
+
+use super::{affected::Affected, comeback::Comeback, evidence::EvidenceMaker, kept::Keeper};
+
+/// The limit of alerts looks back so far.
+const A_DAY: TimeDelta = TimeDelta::days(1);
+
+/// Connects the mail store with the rules and the cases.
+///
+/// Every write may be repeated: cases and history know a message by its key,
+/// alerts by their mark. So whatever a crash left out is made up for by the
+/// same message going through once more.
+pub struct TriageIntake {
+    triage: Triage,
+    evidence: Arc<EvidenceMaker>,
+    work: Arc<WorkStore>,
+    keeper: Arc<Keeper>,
+    comeback: Arc<Comeback>,
+    affected: Arc<Affected>,
+    /// From `pending` to `placed`. Messages are placed one after another.
+    wish: Mutex<Option<AlertRequest>>,
+}
+
+impl TriageIntake {
+    pub fn new(
+        store: Arc<MailStore>,
+        work: Arc<WorkStore>,
+        evidence: Arc<EvidenceMaker>,
+        comeback: Arc<Comeback>,
+        affected: Arc<Affected>,
+    ) -> Self {
+        let triage = Triage::new(
+            Arc::new(WordRules::new()),
+            Arc::new(SenderCheck::new(work.clone())),
+            work.clone(),
+            work.clone(),
+        );
+        Self {
+            triage,
+            evidence,
+            keeper: Arc::new(Keeper::new(store, work.clone())),
+            comeback,
+            affected,
+            work,
+            wish: Mutex::default(),
+        }
+    }
+
+    pub fn keeper(&self) -> &Arc<Keeper> {
+        &self.keeper
+    }
+
+    fn set_wish(&self, wish: Option<AlertRequest>) -> Option<AlertRequest> {
+        let mut standing = self.wish.lock().unwrap_or_else(PoisonError::into_inner);
+        std::mem::replace(&mut *standing, wish)
+    }
+
+    /// Carries out what the message does to the cases. Other messages of a
+    /// case that moved stand somewhere else from now on.
+    fn change_cases(
+        &self,
+        evidence: &Evidence,
+        placement: &Placement,
+        now: DateTime<Utc>,
+    ) -> Result<(), PortError> {
+        let key = &evidence.key;
+        let at = evidence.arrival.at.or(evidence.content.written_at);
+        let before = match &placement.case {
+            CaseChange::Update { case, .. } => self.work.case(*case)?,
+            CaseChange::Open(_) | CaseChange::None => self.work.case_of(key)?,
+        };
+        let Some(id) = self.work.apply(key, at.unwrap_or(now), &placement.case)? else {
+            return Ok(());
+        };
+        let Some(case) = self.work.case(id)? else {
+            return Ok(());
+        };
+        self.comeback.case_moved(&case, now)?;
+        if before.is_some_and(|before| before.state != case.state) {
+            let others = case.messages.into_iter().filter(|other| other != key);
+            self.affected.add(others);
+        }
+        Ok(())
+    }
+
+    /// Mail that is not new asks for attention only when it belongs to an open
+    /// case of which nobody has heard yet, and calls at once only while its
+    /// date lies ahead.
+    fn late_alert(
+        &self,
+        mut request: AlertRequest,
+        case: Option<&Case>,
+        now: DateTime<Utc>,
+    ) -> Result<Option<AlertRequest>, PortError> {
+        let Some(case) = case.filter(|case| case.state == CaseState::NeedsMe) else {
+            return Ok(None);
+        };
+        if !self.work.of_case(case.id)?.is_empty() {
+            return Ok(None);
+        }
+        let due = case.content.due.as_ref().and_then(|due| due.at);
+        if due.is_none_or(|due| due <= now) {
+            request.sort = AlertSort::Digest;
+        }
+        Ok(Some(request))
+    }
+}
+
+impl Intake for TriageIntake {
+    fn rule_version(&self) -> u32 {
+        Triage::RULE_VERSION
+    }
+
+    fn pending(&self, message: &PendingMessage, _: Origin) -> Result<AnalysisRecord, PortError> {
+        self.set_wish(None);
+        let now = Utc::now();
+        let evidence = self.evidence.of(message)?;
+        let facts = self.triage.read(&evidence)?;
+        let placement = self.triage.place(&evidence, &facts)?;
+        let seen = self
+            .work
+            .record(&self.triage.observation(&evidence, &facts))?;
+        self.affected.add(seen.affected);
+        self.change_cases(&evidence, &placement, now)?;
+        if message.outgoing {
+            // An answer changes what the mail before it still asks for.
+            self.affected.add(received(message));
+        } else {
+            self.comeback.answered(&evidence, &placement, now)?;
+        }
+        self.keeper.follow(message, placement.place, now)?;
+        let records = write_records(&facts, &placement).map_err(PortError::unavailable)?;
+        self.set_wish(placement.alert);
+        Ok(AnalysisRecord {
+            place: placement.place,
+            rule_version: placement.rule_version,
+            records,
+        })
+    }
+
+    fn placed(
+        &self,
+        message: &PendingMessage,
+        _: &AnalysisRecord,
+        origin: Origin,
+    ) -> Result<(), PortError> {
+        let Some(mut request) = self.set_wish(None) else {
+            return Ok(());
+        };
+        let now = Utc::now();
+        let case = self.work.case_of(&message.key)?;
+        request.case = case.as_ref().map(|case| case.id);
+        if origin != Origin::New {
+            match self.late_alert(request, case.as_ref(), now)? {
+                Some(late) => request = late,
+                None => return Ok(()),
+            }
+        }
+        let today = self.work.unconfirmed_since(&request.party, now - A_DAY)?;
+        self.work
+            .request(now, &AlertLimit::fit(request, &today))
+            .map(|_| ())
+    }
+}
+
+fn received(message: &PendingMessage) -> Vec<MessageKey> {
+    let others = message.thread.iter().filter(|other| !other.outgoing);
+    others.map(|other| other.key.clone()).collect()
+}

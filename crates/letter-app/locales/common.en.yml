@@ -36,12 +36,18 @@ error:
   sign_in_again: "The service asks to sign in again: Settings, then “Sign in again”"
   sign_in_refused: "The service refused the sign-in: %{reason}"
   sign_in_timeout: "Nobody signed in within ten minutes. Try again."
+  store: "The local data could not be read or written: %{reason}"
+  newer_program: "This data needs Letter %{version} or newer"
   smtp: "The message was not sent: %{reason}"
   timeout: "%{host} did not answer in time"
   unencrypted: "%{host} would receive the password without encryption"
   no_mail_access: "Letter was not allowed to read mail. Sign in again and tick access to Gmail."
   sign_in_unreachable: "Cannot reach the sign-in service: %{reason}"
 notice:
+  spam_stays: "Letter no longer moves mail to spam by itself. What looks like spam now only stands under Spam in Letter; nothing moves on the server until you say so."
+  work_lost: "The file with your cases and decisions was damaged and there was no copy. Letter starts without them; your mail is all here."
+  work_restored: "The file with your cases and decisions was damaged. Letter went back to the copy of %{day}."
+  work_read_only: "Your cases and decisions were written by a newer Letter. This one shows them, but cannot change them. Install Letter %{version} or newer."
   mail_rebuilt: "The local copy of your mail was damaged. It is being read from your servers again; this may take a while."
   saved: "Saved: %{path}"
   sending: Sending…

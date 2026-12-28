@@ -1,0 +1,130 @@
+//! What follows a command: other mail is judged again, the filter learns.
+
+use std::collections::HashSet;
+
+use chrono::{DateTime, Utc};
+use letter_attention::{Act, CaseState, History, Ledger, MessageKey, Target};
+use letter_mail::FolderRole;
+use letter_spam::Verdict;
+
+use super::{
+    Fault,
+    command::{Command, Move, Receipt},
+    decisions::Decisions,
+    repair::Repair,
+};
+
+/// Messages that are asked for at once.
+const PAGE: usize = 200;
+
+impl Decisions {
+    /// Judges again everything the command or its undo reaches.
+    pub(super) fn follow(&self, receipt: &Receipt) -> Result<(), Fault> {
+        self.repair.place_again(&receipt.before.messages)?;
+        for target in &receipt.reach {
+            if !matches!(target, Target::Mail(_) | Target::Case(_)) {
+                self.judge_again(target, Utc::now())?;
+            }
+        }
+        self.repair.settle()?;
+        Ok(())
+    }
+
+    pub(super) fn judge_again(&self, target: &Target, now: DateTime<Utc>) -> Result<(), Fault> {
+        match self.reached(target)? {
+            Some(keys) => self.repair.place_again(&keys),
+            // Nothing leads to these messages, so every one is looked at.
+            None => self.repair.judge_since(now - Repair::RULES_REACH),
+        }
+    }
+
+    /// Every message a target reaches, the newest first.
+    pub(super) fn reached(&self, target: &Target) -> Result<Option<Vec<MessageKey>>, Fault> {
+        let mut keys: Vec<MessageKey> = Vec::new();
+        loop {
+            let Some(page) = self.work.messages_of(target, keys.last(), PAGE)? else {
+                return Ok(None);
+            };
+            let is_last = page.len() < PAGE;
+            keys.extend(page);
+            if is_last {
+                return Ok(Some(keys));
+            }
+        }
+    }
+
+    /// Many copies of one text may each have opened a case. What the user says
+    /// about the text settles those that hold nothing else, or sixty notices
+    /// would have to be settled one by one. A case with a date or a stated loss
+    /// ends only by a decision that denies it.
+    pub(super) fn dissolve(&self, receipt: &mut Receipt, act: Act) -> Result<(), Fault> {
+        let Some(target) = receipt.reach.last() else {
+            return Ok(());
+        };
+        let reached = self.reached(target)?.unwrap_or_default();
+        receipt.alike = reached.len();
+        let alike: HashSet<_> = reached.iter().collect();
+        for key in &reached {
+            let Some(case) = self.work.case_of(key)? else {
+                continue;
+            };
+            let content = &case.content;
+            let is_bare = content.due.is_none() && content.consequence.is_none();
+            let is_settled = case.state == CaseState::NeedsMe
+                && (is_bare || act != Act::StayVisible)
+                && case.messages.iter().all(|other| alike.contains(other));
+            if !is_settled {
+                continue;
+            }
+            receipt.before.cases.extend(self.work.snapshot(case.id)?);
+            for message in &case.messages {
+                self.work.detach(message)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// The filter learns from one mail, and that mail goes where it belongs.
+    pub(super) fn teach(&self, receipt: &mut Receipt, verdict: Verdict) -> Result<(), Fault> {
+        let Some(key) = &receipt.message else {
+            return Ok(());
+        };
+        let Some(id) = self.store.ids_of(key)?.first().copied() else {
+            return Ok(());
+        };
+        let message = self.store.message(id)?;
+        if message.outgoing {
+            return Ok(());
+        }
+        self.spam.learn(&message, verdict)?;
+        receipt.before.lesson = Some((id, verdict));
+        let folder = self.store.folder(message.folder)?;
+        let from = folder.map_or(FolderRole::Other, |folder| folder.role);
+        let to = match (&receipt.command, from) {
+            (Command::Spam, FolderRole::Spam) => return Ok(()),
+            (Command::Spam, _) => FolderRole::Spam,
+            (Command::NotSpam, FolderRole::Spam) => FolderRole::Inbox,
+            _ => return Ok(()),
+        };
+        receipt.moves.push(Move {
+            message: id,
+            from,
+            to,
+        });
+        Ok(())
+    }
+
+    /// The decisions that call this mail spam now, and the mail itself.
+    pub(super) fn standing_against(&self, receipt: &Receipt) -> Result<Vec<Target>, Fault> {
+        let mails = receipt.before.messages.iter().cloned();
+        let mut targets: Vec<_> = mails.map(Target::Mail).collect();
+        let reach = self.reach(receipt)?;
+        for target in reach.map(|reach| reach.every()).unwrap_or_default() {
+            let decision = self.work.decision(&target)?;
+            if decision.is_some_and(|decision| decision.content.act == Act::Spam) {
+                targets.push(target);
+            }
+        }
+        Ok(targets)
+    }
+}

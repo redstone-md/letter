@@ -169,7 +169,8 @@ impl Session {
             None => self.accounts.push(account),
         }
         self.dismiss_notice(cx);
-        self.start_sync(cx);
+        self.load_health();
+        self.start_sync();
         self.show(Page::Mail, cx);
         true
     }
@@ -189,6 +190,12 @@ impl Session {
             self.report(error);
         }
         self.accounts.retain(|account| &account.id != id);
+        self.health.remove(id);
+        self.services
+            .desk
+            .evidence
+            .set_accounts(self.accounts.clone());
+        self.reload_board(cx);
         self.open_scope(
             MailScope::Role {
                 account: None,

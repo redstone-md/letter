@@ -30,8 +30,8 @@ flowchart TD
 | `letter-core` | Data directories, atomic TOML files, the types every crate uses to talk about a message | [configuration](configuration.md) |
 | `letter-accounts` | Accounts, server presets, secret storage | [accounts](domains/accounts.md) |
 | `letter-mail` | Messages, SQLite store, IMAP, SMTP, synchronisation | [mail](domains/mail.md) |
-| `letter-attention` | Which mail needs the user, and why: types and ports; the rules are being built | in the crate |
-| `letter-work` | `work.db`, which will implement those ports | in the crate |
+| `letter-attention` | Which mail needs the user, and why: the rules and the ports they need | in the crate |
+| `letter-work` | `work.db`, which implements those ports: cases, decisions, history, alerts, health | in the crate |
 | `letter-html` | Draws HTML messages into pictures, loads remote pictures | [mail](domains/mail.md#html-messages) |
 | `letter-spam` | The local learning filter | [spam](domains/spam.md) |
 | `letter-settings` | Preferences and themes | [configuration](configuration.md) |
@@ -52,6 +52,7 @@ Small crates keep these roles in single files instead of folders.
 ```
 src/
 ├── app/        # composition root: Services, gateway, demo data, launch
+│   └── triage/ # rules over both stores: intake, repair, decisions, undo
 ├── session/    # Session, the state every view observes, and its operations
 ├── workspace/  # window layout, folder and account tree, shortcuts, notices
 ├── mail/       # message list, reader, composer, module actions
@@ -70,6 +71,13 @@ Lists are read from SQLite off the interface thread. Moving, starring and
 deleting change the visible list at once; the server is told afterwards, and
 the list is read again if that fails.
 
+## Decisions of the user
+
+`Session::decide` hands a `Command` to `Decisions`. It appends to the journal in
+`work.db`, judges the mail again that the decision reaches, and returns a
+`Receipt`. `Session::undo` takes the last receipt back: the journal entry, the
+state of the case, the lesson of the spam filter and the move on the server.
+
 ## Motion
 
 `shared/motion.rs` holds the springs and durations; views do not define their
@@ -83,9 +91,16 @@ do not cause jumps. `ListMotion` moves the rows left after a message is gone,
 1. A worker per account opens a connection that watches the inbox, then
    synchronises all folders over a second connection.
 2. New messages are parsed and stored in the place Unclear. The `Intake` port
-   then decides their place; today the spam filter answers it.
-3. The worker reports to `Session`, which moves suspected spam if the user
-   allows it and reloads the visible lists from SQLite.
-4. The worker waits on the watching connection (IMAP IDLE) until the server
+   then decides their place. `TriageIntake` collects the evidence, lets the
+   rules of `letter-attention` judge it, and writes history, case and kept copy
+   to `work.db`. The place follows in `mail.db`, the alert after that.
+3. Every one of these writes may be repeated. `Repair` finishes what a crash
+   interrupted: messages without a place, alerts that did not go out, cases and
+   places that differ. It runs at the start and every hour, when `Balance`
+   counts whether each received message has a place.
+4. `Caretaker` does this work, one thing after another, and brings put-away
+   items back. What synchronisation and the caretaker report changes `Session`,
+   which reloads the visible lists and `attention.board`. Nothing polls.
+5. The worker waits on the watching connection (IMAP IDLE) until the server
    reports a change. After an error it retries with growing delays, from
    15 seconds to 15 minutes.

@@ -9,6 +9,7 @@ use letter_html::{PageEngine, PictureLoader, RemotePictures};
 use letter_mail::MailStore;
 use letter_modules::{AiModule, AiOptions, Module, ModuleHost};
 use letter_settings::Settings;
+use letter_work::WorkStore;
 use rust_i18n::t;
 use tokio::runtime::Runtime;
 
@@ -17,6 +18,7 @@ use super::{
     gateway::{LocalGateway, MailGateway, OnlineGateway},
     registrations::registration,
     spam_filter::SpamFilter,
+    triage::Desk,
 };
 use crate::shared::assets::Assets;
 
@@ -29,11 +31,15 @@ pub struct Services {
     pub runtime: Runtime,
     pub paths: AppPaths,
     pub settings_file: TomlFile<Settings>,
-    pub accounts: AccountRepository,
+    pub accounts: Arc<AccountRepository>,
     pub secrets: Arc<dyn SecretStore>,
     /// What accounts log in with.
     pub credentials: Arc<Credentials>,
     pub store: Arc<MailStore>,
+    /// Cases, decisions and everything else that must not be lost.
+    pub work: Arc<WorkStore>,
+    /// Decides where mail stands.
+    pub desk: Arc<Desk>,
     pub gateway: Arc<dyn MailGateway>,
     pub spam: Arc<SpamFilter>,
     pub modules: Arc<ModuleHost>,
@@ -55,12 +61,14 @@ impl Services {
         let credentials = Self::credentials(&secrets, settings)?;
         let store = Arc::new(MailStore::open(&paths.mail_database())?);
         let gateway = Arc::new(OnlineGateway::new(store.clone(), credentials.clone()));
-        let spam = SpamFilter::load(TomlFile::new(paths.spam_model()))?;
+        let work = WorkStore::open(&paths.work_database(), &paths.work_copies_dir())?;
+        let spam = TomlFile::new(paths.spam_model());
+        let spam = SpamFilter::load(spam, settings.spam.threshold)?;
         Self::assemble(
             paths,
             settings,
             (secrets, credentials),
-            store,
+            (store, Arc::new(work)),
             gateway,
             spam,
             true,
@@ -71,18 +79,19 @@ impl Services {
     pub fn demo(settings: &Settings) -> anyhow::Result<Self> {
         let home = std::env::temp_dir().join(format!("letter-demo-{}", std::process::id()));
         let store = Arc::new(MailStore::in_memory()?);
-        demo::fill(&store)?;
         let secrets: Arc<dyn SecretStore> = Arc::new(MemorySecretStore::default());
         let credentials = Self::credentials(&secrets, settings)?;
-        Self::assemble(
+        let services = Self::assemble(
             AppPaths::rooted(&home),
             settings,
             (secrets, credentials),
-            store.clone(),
+            (store.clone(), Arc::new(WorkStore::in_memory()?)),
             Arc::new(LocalGateway::new(store)),
-            SpamFilter::in_memory(),
+            SpamFilter::in_memory(settings.spam.threshold),
             false,
-        )
+        )?;
+        demo::fill(&services)?;
+        Ok(services)
     }
 
     fn credentials(
@@ -103,7 +112,7 @@ impl Services {
         paths: AppPaths,
         settings: &Settings,
         (secrets, credentials): (Arc<dyn SecretStore>, Arc<Credentials>),
-        store: Arc<MailStore>,
+        (store, work): (Arc<MailStore>, Arc<WorkStore>),
         gateway: Arc<dyn MailGateway>,
         spam: SpamFilter,
         is_online: bool,
@@ -118,6 +127,8 @@ impl Services {
                 t!("ai.reply").into_owned(),
             ],
         ));
+        let spam = Arc::new(spam);
+        let desk = Desk::new(store.clone(), work.clone(), spam.clone());
         let modules = ModuleHost::new(
             paths.modules_dir(),
             vec![ai.clone() as Arc<dyn Module>],
@@ -135,13 +146,15 @@ impl Services {
         Ok(Self {
             runtime,
             settings_file: TomlFile::new(paths.settings_file()),
-            accounts: AccountRepository::new(paths.accounts_file()),
+            accounts: Arc::new(AccountRepository::new(paths.accounts_file())),
             paths,
             secrets,
             credentials,
             store,
+            work,
+            desk: Arc::new(desk),
             gateway,
-            spam: Arc::new(spam),
+            spam,
             modules: Arc::new(modules),
             ai,
             pages: PageEngine::new(Assets::fonts().map(|font| font.into_owned()).collect()),

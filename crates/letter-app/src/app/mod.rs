@@ -10,4 +10,4 @@ mod presence;
 pub mod registrations;
 pub mod services;
 pub mod spam_filter;
-mod triage;
+pub mod triage;

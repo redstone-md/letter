@@ -1,7 +1,144 @@
-//! Turns a stored message into evidence for the rules. Package 1.8.
+//! Turns a stored message into evidence for the rules.
 
-// Holds the dependency until this module uses it.
-use chrono_tz as _;
+use std::sync::{Arc, PoisonError, RwLock};
 
-// Holds the dependency until this module uses it.
-use iana_time_zone as _;
+use chrono::NaiveTime;
+use chrono_tz::Tz;
+use letter_accounts::Account;
+use letter_attention::{Evidence, FoundIn, MessageKey, PortError, Receiver, SentMail, Thread};
+use letter_mail::{FolderRole, MailStore, PendingMessage, ThreadMember};
+
+use crate::app::spam_filter::SpamFilter;
+
+/// "By Friday" means until then (5.7).
+const END_OF_WORK: NaiveTime = NaiveTime::from_hms_opt(18, 0, 0).expect("a time of the day");
+
+/// The time zone of this computer. A name that nobody knows counts as UTC.
+pub fn local_zone() -> Tz {
+    iana_time_zone::get_timezone()
+        .ok()
+        .and_then(|name| name.parse().ok())
+        .unwrap_or(Tz::UTC)
+}
+
+/// Knows the mailboxes and their owner, whom every message is judged for.
+pub struct EvidenceMaker {
+    store: Arc<MailStore>,
+    spam: Arc<SpamFilter>,
+    owner: RwLock<Owner>,
+}
+
+struct Owner {
+    accounts: Vec<Account>,
+    time_zone: Tz,
+}
+
+impl EvidenceMaker {
+    pub fn new(store: Arc<MailStore>, spam: Arc<SpamFilter>) -> Self {
+        Self {
+            store,
+            spam,
+            owner: RwLock::new(Owner {
+                accounts: Vec::new(),
+                time_zone: local_zone(),
+            }),
+        }
+    }
+
+    /// Call it whenever an account is added, changed or removed.
+    pub fn set_accounts(&self, accounts: Vec<Account>) {
+        *self.owner.write().unwrap_or_else(PoisonError::into_inner) = Owner {
+            accounts,
+            time_zone: local_zone(),
+        };
+    }
+
+    pub fn of(&self, message: &PendingMessage) -> Result<Evidence, PortError> {
+        Ok(Evidence {
+            key: message.key.clone(),
+            arrival: message.arrival,
+            found_in: found_in(message.role),
+            is_outgoing: message.outgoing,
+            receiver: self.receiver(&message.key),
+            thread: self.thread(message)?,
+            // The check on this computer has no say yet.
+            signatures: None,
+            spam: self.spam.opinion(message),
+            content: message.content.clone(),
+        })
+    }
+
+    fn receiver(&self, key: &MessageKey) -> Receiver {
+        let owner = self.owner.read().unwrap_or_else(PoisonError::into_inner);
+        let (receiving, others): (Vec<_>, Vec<_>) = owner
+            .accounts
+            .iter()
+            .partition(|account| account.id == *key.account());
+        let own_addresses = receiving
+            .iter()
+            .chain(&others)
+            .flat_map(|account| account.own_addresses())
+            .collect();
+        let forwarders = receiving
+            .iter()
+            .flat_map(|account| &account.forwarders)
+            .map(|address| address.to_lowercase())
+            .collect();
+        let account = receiving.first();
+        Receiver {
+            own_addresses,
+            forwarders,
+            imap_host: account.map_or_else(String::new, |account| account.imap.host.clone()),
+            result_servers: account
+                .map(|account| account.result_servers.clone())
+                .unwrap_or_default(),
+            has_no_results: account.is_some_and(|account| account.writes_no_results),
+            time_zone: owner.time_zone,
+            end_of_work: END_OF_WORK,
+        }
+    }
+
+    fn thread(&self, message: &PendingMessage) -> Result<Thread, PortError> {
+        // A report that mail was not delivered names it by its id only.
+        let returned = message
+            .content
+            .failure
+            .as_ref()
+            .and_then(|failure| failure.message_id.as_deref());
+        let returned = match returned {
+            Some(id) => self
+                .store
+                .sent_as(message.key.account(), id)
+                .map_err(PortError::unavailable)?,
+            None => None,
+        };
+        let answered = message
+            .thread
+            .iter()
+            .filter(|member| member.outgoing && member.is_ancestor)
+            .max_by_key(|member| member.sent_at)
+            .cloned();
+        Ok(Thread {
+            answers: returned.or(answered).map(sent),
+            members: message.thread.iter().map(|it| it.key.clone()).collect(),
+        })
+    }
+}
+
+fn sent(member: ThreadMember) -> SentMail {
+    SentMail {
+        key: member.key,
+        sent_at: member.sent_at,
+    }
+}
+
+fn found_in(role: FolderRole) -> FoundIn {
+    match role {
+        FolderRole::Inbox => FoundIn::Inbox,
+        FolderRole::Spam => FoundIn::Spam,
+        FolderRole::Sent => FoundIn::Sent,
+        FolderRole::Drafts | FolderRole::Archive | FolderRole::Trash | FolderRole::Other => {
+            FoundIn::Other
+        }
+    }
+}

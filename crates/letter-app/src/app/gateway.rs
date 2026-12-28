@@ -13,6 +13,9 @@ pub trait MailGateway: Send + Sync {
     async fn send(&self, account: &Account, draft: &Draft) -> Result<(), MailError>;
     /// The complete source of a message, with its attachments.
     async fn source(&self, account: &Account, id: MessageId) -> Result<Vec<u8>, MailError>;
+    /// Fetches the sources of several messages and keeps them in the store. One
+    /// that the server does not deliver is left out.
+    async fn keep_sources(&self, account: &Account, ids: &[MessageId]) -> Result<(), MailError>;
     async fn move_message(
         &self,
         account: &Account,
@@ -55,6 +58,18 @@ impl MailGateway for OnlineGateway {
     async fn source(&self, account: &Account, id: MessageId) -> Result<Vec<u8>, MailError> {
         let credential = self.credentials.of(account).await?;
         self.downloads.source(account, &credential, id).await
+    }
+
+    async fn keep_sources(&self, account: &Account, ids: &[MessageId]) -> Result<(), MailError> {
+        let credential = self.credentials.of(account).await?;
+        let taken = |id: MessageId, source: Result<Vec<u8>, MailError>| {
+            if let Err(error) = source {
+                tracing::debug!(%error, id = id.0, "a source did not come");
+            }
+        };
+        self.downloads
+            .sources(account, &credential, ids, taken)
+            .await
     }
 
     async fn move_message(
@@ -118,6 +133,10 @@ impl MailGateway for LocalGateway {
 
     async fn source(&self, _: &Account, id: MessageId) -> Result<Vec<u8>, MailError> {
         self.store.source(id)?.ok_or(MailError::NotOnServer)
+    }
+
+    async fn keep_sources(&self, _: &Account, _: &[MessageId]) -> Result<(), MailError> {
+        Ok(())
     }
 
     async fn move_message(

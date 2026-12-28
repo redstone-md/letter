@@ -1,7 +1,11 @@
 use letter_accounts::{AccountError, CredentialError, SecretError};
+use letter_attention::PortError;
 use letter_mail::MailError;
 use letter_modules::ModuleError;
+use letter_work::WorkError;
 use rust_i18n::t;
+
+use crate::app::triage::Fault;
 
 /// Explains an error in the user's language. Rare technical errors keep their
 /// English text, which is also what a bug report needs.
@@ -16,6 +20,8 @@ pub fn describe(error: &anyhow::Error) -> String {
         Some(describe_account(error))
     } else if let Some(error) = error.downcast_ref::<ModuleError>() {
         describe_module(error)
+    } else if let Some(error) = error.downcast_ref::<Fault>() {
+        describe_fault(error)
     } else {
         None
     };
@@ -84,4 +90,19 @@ fn describe_module(error: &ModuleError) -> Option<String> {
         _ => return None,
     };
     Some(text.into_owned())
+}
+
+fn describe_fault(error: &Fault) -> Option<String> {
+    match error {
+        Fault::Mail(error) => describe_mail(error),
+        Fault::Port(PortError::ReadOnly { needed })
+        | Fault::Work(WorkError::ReadOnly { needed }) => {
+            Some(t!("error.newer_program", version = needed).into_owned())
+        }
+        Fault::Port(PortError::Unavailable(reason)) => {
+            Some(t!("error.store", reason = reason).into_owned())
+        }
+        Fault::Work(reason) => Some(t!("error.store", reason = reason).into_owned()),
+        Fault::Port(PortError::NotFound(_)) | Fault::Storage(_) => None,
+    }
 }

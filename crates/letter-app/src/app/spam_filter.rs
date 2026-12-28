@@ -1,94 +1,90 @@
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use letter_core::{AlternativeKind, Place, PortError, StorageError, TomlFile};
-use letter_mail::{AnalysisRecord, FolderRole, Intake, Message, Origin, PendingMessage};
+use letter_attention::SpamOpinion;
+use letter_core::{AlternativeKind, StorageError, TomlFile};
+use letter_mail::{Message, PendingMessage};
 use letter_spam::{SpamClassifier, SpamEvidence, SpamModel, Verdict};
 
-/// Connects the classifier to synchronisation and keeps it on disk.
+/// Connects the classifier to the rules and keeps it on disk. It moves nothing:
+/// what it says is one reason among others.
 pub struct SpamFilter {
     classifier: Mutex<SpamClassifier>,
     /// `None` in the demo, which must not write files.
     file: Option<TomlFile<SpamModel>>,
+    /// From this score on, mail counts as spam.
+    threshold: f32,
 }
 
 impl SpamFilter {
-    pub fn load(file: TomlFile<SpamModel>) -> Result<Self, StorageError> {
+    pub fn load(file: TomlFile<SpamModel>, threshold: f32) -> Result<Self, StorageError> {
         Ok(Self {
             classifier: Mutex::new(SpamClassifier::new(file.load()?)),
             file: Some(file),
+            threshold,
         })
     }
 
-    pub fn in_memory() -> Self {
+    pub fn in_memory(threshold: f32) -> Self {
         Self {
             classifier: Mutex::default(),
             file: None,
+            threshold,
         }
     }
 
+    /// Learns from what the user said about one mail. Archive, delete, a star
+    /// and bulk work say nothing about the sort of a mail and teach nothing.
     pub fn learn(&self, message: &Message, verdict: Verdict) -> Result<(), StorageError> {
-        let mut classifier = self
-            .classifier
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        classifier.learn(
-            &SpamEvidence {
-                sender: &message.from.email,
-                subject: &message.subject,
-                body: &message.body,
-                flagged_by_server: false,
-            },
-            verdict,
-        );
-        match &self.file {
-            Some(file) => file.save(classifier.model()),
-            None => Ok(()),
-        }
+        let mut classifier = self.classifier();
+        classifier.learn(&seen_by_filter(message), verdict);
+        self.save(&classifier)
     }
 
-    /// From 0 (wanted) to 1 (spam).
-    fn score(&self, message: &PendingMessage) -> f32 {
+    /// Takes back one `learn` of the same mail.
+    pub fn forget(&self, message: &Message, verdict: Verdict) -> Result<(), StorageError> {
+        let mut classifier = self.classifier();
+        classifier.forget(&seen_by_filter(message), verdict);
+        self.save(&classifier)
+    }
+
+    /// The opinion of the trained filter, with the words behind it.
+    pub fn opinion(&self, message: &PendingMessage) -> SpamOpinion {
         let content = &message.content;
         let body = [AlternativeKind::Plain, AlternativeKind::Html]
             .into_iter()
             .find_map(|kind| content.alternative(kind))
             .map_or("", |text| text.text.as_str());
+        let opinion = self.classifier().judge(&SpamEvidence {
+            sender: &content.sender().email,
+            subject: &content.subject,
+            body,
+            flagged_by_server: content.flagged_as_spam,
+        });
+        SpamOpinion {
+            is_spam: opinion.score >= self.threshold,
+            words: opinion.words,
+        }
+    }
+
+    fn classifier(&self) -> MutexGuard<'_, SpamClassifier> {
         self.classifier
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .score(&SpamEvidence {
-                sender: &content.sender().email,
-                subject: &content.subject,
-                body,
-                flagged_by_server: content.flagged_as_spam,
-            })
+    }
+
+    fn save(&self, classifier: &SpamClassifier) -> Result<(), StorageError> {
+        match &self.file {
+            Some(file) => file.save(classifier.model()),
+            None => Ok(()),
+        }
     }
 }
 
-/// Sorts new inbox mail into spam and the rest, which stays Unclear until
-/// there are rules that know more.
-pub struct SpamIntake {
-    filter: Arc<SpamFilter>,
-    threshold: f32,
-}
-
-impl SpamIntake {
-    pub fn new(filter: Arc<SpamFilter>, threshold: f32) -> Self {
-        Self { filter, threshold }
-    }
-}
-
-impl Intake for SpamIntake {
-    fn rule_version(&self) -> u32 {
-        0
-    }
-
-    fn pending(&self, message: &PendingMessage, _: Origin) -> Result<AnalysisRecord, PortError> {
-        let is_spam =
-            message.role == FolderRole::Inbox && self.filter.score(message) >= self.threshold;
-        Ok(AnalysisRecord {
-            place: if is_spam { Place::Spam } else { Place::Unclear },
-            ..AnalysisRecord::default()
-        })
+fn seen_by_filter(message: &Message) -> SpamEvidence<'_> {
+    SpamEvidence {
+        sender: &message.from.email,
+        subject: &message.subject,
+        body: &message.body,
+        flagged_by_server: false,
     }
 }

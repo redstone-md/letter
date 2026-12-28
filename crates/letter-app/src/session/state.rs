@@ -9,7 +9,10 @@ use letter_settings::{Layout, MailMode, Settings, ThemeCatalog};
 use rust_i18n::t;
 use tokio::sync::oneshot;
 
-use super::{ModuleOutput, health_state::HealthState, mail_state::MailState, sync::SyncTasks};
+use super::{
+    ModuleOutput, attention_state::AttentionState, health_state::HealthState,
+    mail_state::MailState, sync::SyncTasks,
+};
 use crate::{app::services::Services, shared::errors::describe};
 
 const NOTICE_TIME: Duration = Duration::from_secs(3);
@@ -36,6 +39,7 @@ pub struct Session {
     pub accounts: Vec<Account>,
     pub page: Page,
     pub mail: MailState,
+    pub attention: AttentionState,
     pub health: HealthState,
     pub module_output: Option<ModuleOutput>,
     pub notice: Option<Notice>,
@@ -62,6 +66,7 @@ impl Session {
             accounts: Vec::new(),
             page: Page::Mail,
             mail: MailState::default(),
+            attention: AttentionState::default(),
             health: HealthState::default(),
             module_output: None,
             notice: None,
@@ -94,8 +99,12 @@ impl Session {
         cx.set_reduce_motion(!session.settings.appearance.animations);
         session.apply_theme(cx);
         session.watch_modules(cx);
-        session.start_sync(cx);
+        session.load_health();
+        session.start_caretaker(cx);
+        session.start_sync();
         session.load_now();
+        session.load_board_now(cx);
+        session.tell_of_changes(cx);
         session.tidy_opened_files();
         session
     }
@@ -140,14 +149,6 @@ impl Session {
             text: describe(&error),
             is_error: true,
         });
-    }
-
-    /// Reports an error of one account among several.
-    pub(super) fn report_for(&mut self, account: &AccountId, error: impl Into<anyhow::Error>) {
-        self.report(error);
-        if let Some(notice) = &mut self.notice {
-            notice.text = format!("{}: {}", account.as_str(), notice.text);
-        }
     }
 
     /// Shows good news for a moment. Errors stay until they are dismissed.

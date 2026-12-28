@@ -2,11 +2,11 @@
 
 mod accounts;
 mod attachments;
-mod attention;
-mod attention_state;
+pub mod attention;
+pub mod attention_state;
 mod commands;
 mod first_start;
-mod health_state;
+pub mod health_state;
 mod listing;
 mod mail_state;
 mod modules;

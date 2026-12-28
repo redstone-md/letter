@@ -1,11 +1,13 @@
 use std::path::PathBuf;
 
 use gpui::Context;
+use letter_attention::ReturnItem;
 use letter_mail::{Draft, FolderRole, Message, MessageId};
 use letter_spam::Verdict;
 use rust_i18n::t;
 
 use super::{Page, Session, attachments::read_files};
+use crate::app::triage::{Command, Errand};
 
 impl Session {
     /// Messages on screen: the open thread or the open chat.
@@ -66,9 +68,6 @@ impl Session {
         };
         let gateway = self.services.gateway.clone();
         let flagged = !message.state.flagged;
-        if flagged {
-            self.learn_wanted(&message);
-        }
         if let Err(error) = store.set_flagged(id, flagged) {
             self.report(error);
         }
@@ -94,9 +93,12 @@ impl Session {
             Ok(message) => message,
             Err(error) => return self.report(error),
         };
-        if role == FolderRole::Archive {
-            self.learn_wanted(&message);
-        }
+        self.take_off_list(id, cx);
+        self.move_message(&message, role, cx);
+    }
+
+    /// The next message takes the place of one that leaves.
+    fn take_off_list(&mut self, id: MessageId, cx: &mut Context<Self>) {
         let position = self.position(id);
         self.mail.leaving.insert(id);
         self.mail.messages.retain(|other| other.id != id);
@@ -113,11 +115,10 @@ impl Session {
             }
         }
         cx.notify();
-        self.move_message(&message, role, cx);
     }
 
-    /// Answering, starring or archiving a message shows that it is wanted.
-    /// Few people press "Not spam", and the filter needs both kinds.
+    /// Answering a message shows that it is wanted. Few people press
+    /// "Not spam", and the filter needs both kinds.
     fn learn_wanted(&mut self, message: &Message) {
         if message.outgoing {
             return;
@@ -127,19 +128,18 @@ impl Session {
         }
     }
 
-    /// Teaches the filter and files the message accordingly.
+    /// Decides about the open message, which teaches the filter and moves it.
     pub fn judge_open(&mut self, verdict: Verdict, cx: &mut Context<Self>) {
         let Some(message) = self.selected_message() else {
             return;
         };
-        if let Err(error) = self.services.spam.learn(message, verdict) {
-            self.report(error);
-        }
-        let role = match verdict {
-            Verdict::Spam => FolderRole::Spam,
-            Verdict::Wanted => FolderRole::Inbox,
+        let (id, item) = (message.id, ReturnItem::Mail(message.key.clone()));
+        let command = match verdict {
+            Verdict::Spam => Command::Spam,
+            Verdict::Wanted => Command::NotSpam,
         };
-        self.move_current(role, cx);
+        self.take_off_list(id, cx);
+        self.decide(item, command, cx);
     }
 
     pub(super) fn move_message(&self, message: &Message, role: FolderRole, cx: &mut Context<Self>) {
@@ -221,6 +221,7 @@ impl Session {
                 }
                 sent(cx);
                 session.reload(cx);
+                session.send_for(Errand::CatchUp);
                 // Some servers file the sent message themselves.
                 session.synchronize_account(&id);
             }
