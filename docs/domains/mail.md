@@ -29,7 +29,7 @@ read only the store, so they work offline.
 | `type:` | `person`, `infrastructure`, `money`, `travel`, `security`, `social`, `newsletter`, `advert`, `unknown` |
 | `place:` | `needs-me`, `unclear`, `later`, `quiet`, `spam` |
 | `is:` | `unread`, `older-unread`, `starred`, `answered`, `draft` |
-| `has:` | `file`, `picture`, `code`, `amount`, `invitation` |
+| `has:` | `file`, `picture`, `code`, `amount`, `sign-in`, `invitation` |
 | `before:` `after:` | `2025`, `2025-11`, `2025-11-03`, `3.11.2025`; `after` includes the day |
 | `in:` | `inbox`, `sent`, `drafts`, `archive`, `spam`, `trash` or the name of a folder |
 

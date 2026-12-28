@@ -10,16 +10,17 @@ use std::{sync::Arc, time::Duration};
 use chrono::{TimeDelta, Utc};
 use letter_accounts::{Account, Credential, Endpoint, OwnAddress, Security};
 use letter_mail::{
-    Address, Draft, DraftId, MailError, MailStore, MimeComposer, OutgoingId, OutgoingState,
+    Address, Draft, DraftStore, MailError, MailStore, MimeComposer, OutgoingId, OutgoingState,
     PostRoom, Posting, Refused, SendResult, SmtpPatience, SmtpSender,
 };
 
-use post::{MemoryOutbox, at_once, credentials, draft};
+use letter_work::WorkStore;
+use post::{at_once, credentials, draft, entry, outbox};
 use sink::{CUT, END, SILENCE, SmtpSink, TEXT};
 
 struct Office {
     account: Account,
-    log: Arc<MemoryOutbox>,
+    log: Arc<WorkStore>,
     room: PostRoom,
 }
 
@@ -31,7 +32,7 @@ impl Office {
             .expect("an account");
         let alias = OwnAddress::new("info@firm.example").expect("an address");
         account.set_address(alias).expect("an own address");
-        let log = Arc::new(MemoryOutbox::default());
+        let log = outbox();
         let store = Arc::new(MailStore::in_memory().expect("a store"));
         Self {
             account,
@@ -52,7 +53,7 @@ impl Office {
     }
 
     fn state(&self, id: OutgoingId) -> OutgoingState {
-        self.log.get(id).state
+        entry(&self.log, id).state
     }
 }
 
@@ -86,9 +87,12 @@ async fn a_new_text_for_an_unclear_message_is_not_dropped_quietly() {
     let server = SmtpSink::start().await;
     server.answer(END, CUT);
     let office = Office::new(server.port);
+    let account = &office.account.id;
+    let saved = office.log.create(Utc::now(), account, None, &draft());
+    let saved = saved.expect("a draft");
     let post = |body: &str| {
         let posting = Posting {
-            draft: Some(DraftId(7)),
+            draft: Some(saved),
             ..at_once()
         };
         let draft = Draft {
@@ -122,7 +126,7 @@ async fn a_line_cut_within_the_text_leaves_no_doubt() {
 
     office.run().await;
 
-    let entry = office.log.get(id);
+    let entry = entry(&office.log, id);
     assert_eq!(entry.state, OutgoingState::Held);
     assert!(matches!(entry.result, Some(SendResult::NotNow { .. })));
     assert!(entry.content.send_after > Utc::now());
@@ -213,7 +217,7 @@ async fn a_refusal_names_what_was_refused() {
 
         office.run().await;
 
-        let entry = office.log.get(id);
+        let entry = entry(&office.log, id);
         assert_eq!(entry.state, OutgoingState::Failed, "{answer}");
         let Some(SendResult::Refused { what, reason }) = entry.result else {
             panic!("{answer} is no refusal");
