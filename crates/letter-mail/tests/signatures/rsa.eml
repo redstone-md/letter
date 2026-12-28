@@ -1,0 +1,18 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=host.example;
+ i=@mail.host.example; q=dns/txt; s=s2; t=1798440378; h=from : to :
+ subject : date; bh=VcEWEBPnakQP5GMVRV++MIjapUcsfOWejeEK5pgwUFU=;
+ b=GUUW2a6ihxyoR9qFY4Xjf6cRBWSt+MvJHp4omFtXCpyjx4khN4ikl44i16cvaQ/a0nj4D
+ s6WTNq8UldIMFMgdmfGw9OjjVM3xECI2XR0x9WTWVe99/6yD+2x2hOhn9KCv+5uUxOPDrLi
+ t2uYXJPYOCjbzc+E+B/53sFb1IbYzjr+W6+AC5PeHHoNNICBUxmxDo30zAOzEQMJ1N8xL/j
+ FKyrBF/Bv8tjyGAc8yQxm98JqWSQoq/rJjt5Sn1NYl5QOKW1HUOtx36hStadIfZLm/p0U3q
+ suXntoBbkdrh7WyI0cr4XOGjsJP2DjuArUDiXxp9glgxFfCwNoIEDV7FWs7w==
+From: Host Nord <abuse@host.example>
+To: ops@example.com
+Subject: Abuse report
+ for 192.0.2.7
+Date: Mon, 28 Dec 2026 10:00:00 +0000
+Message-ID: <t2@host.example>
+
+Please answer  within 24 hours. 
+
+

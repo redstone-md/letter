@@ -4,12 +4,12 @@ mod dns;
 
 use std::{sync::Arc, time::Duration};
 
-use chrono::Utc;
+use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::AccountId;
 use letter_core::{SignatureCheck, SignatureVerdict};
 use letter_mail::{
-    DnsServers, FolderRole, LocalSignatureCheck, MailStore, MessageState, MimeParser, ReadStage,
-    SignatureVerifier,
+    DnsServers, FolderRole, LocalSignatureCheck, MailStore, MessageId, MessageState, MimeParser,
+    ReadStage, SignatureVerifier,
 };
 use mail_auth::{crypto::Ed25519Key, dkim::DkimSigner, headers::HeaderWriter};
 use tokio::{net::UdpSocket, runtime::Handle, task::spawn_blocking};
@@ -81,6 +81,39 @@ async fn a_genuine_message_is_told_from_a_changed_one_and_dns_is_asked_once() {
     assert_eq!(dns.questions(), 1);
 }
 
+/// Signed by another program (dkimpy), with the usual kind of key, which does
+/// not fit into one string of a DNS record.
+#[tokio::test]
+async fn a_message_with_an_rsa_signature_is_checked_too() {
+    let dns = Dns::start().await;
+    dns.publish("s2._domainkey.host.example", include_str!("rsa.key.txt"));
+    let verifier = SignatureVerifier::new(dns.servers());
+    let lines = include_str!("rsa.eml").lines();
+    let raw: String = lines.map(|line| format!("{line}\r\n")).collect();
+
+    let genuine = verifier.check(raw.as_bytes()).await;
+    assert_eq!(verdicts(&genuine), [(DOMAIN, SignatureVerdict::Valid)]);
+
+    let date = raw.replace("28 Dec 2026", "29 Dec 2026");
+    let changed = verifier.check(date.as_bytes()).await;
+    assert_eq!(verdicts(&changed), [(DOMAIN, SignatureVerdict::Invalid)]);
+}
+
+#[tokio::test]
+async fn a_key_is_kept_no_longer_than_its_sender_allows() {
+    let dns = Dns::start().await;
+    let raw = signed();
+    let verifier = SignatureVerifier::new(dns.servers());
+    dns.publish_for(KEY_NAME, &record(OTHER_PUBLIC), 1);
+    let before = verifier.check(raw.as_bytes()).await;
+    assert_eq!(verdicts(&before), [(DOMAIN, SignatureVerdict::Invalid)]);
+
+    dns.publish(KEY_NAME, &record(PUBLIC));
+    tokio::time::sleep(Duration::from_millis(1500)).await;
+    let after = verifier.check(raw.as_bytes()).await;
+    assert_eq!(verdicts(&after), [(DOMAIN, SignatureVerdict::Valid)]);
+}
+
 #[tokio::test]
 async fn a_second_subject_on_top_of_a_genuine_message_proves_nothing() {
     let dns = Dns::start().await;
@@ -141,46 +174,81 @@ async fn hostile_headers_cause_few_questions_and_unsigned_mail_none() {
     assert!((1..=16).contains(&dns.questions()), "{}", dns.questions());
 }
 
+/// A message in the store, looked at as `Intake` does.
+struct Kept {
+    store: Arc<MailStore>,
+    id: MessageId,
+}
+
+impl Kept {
+    fn new(raw: &str, arrived_at: DateTime<Utc>) -> Self {
+        let store = Arc::new(MailStore::in_memory().expect("a store"));
+        let account = AccountId::from_address("ops@example.com");
+        let inbox = store
+            .save_folder(&account, "INBOX", "Inbox", FolderRole::Inbox)
+            .expect("a folder");
+        let message = MimeParser
+            .parse(raw.as_bytes(), Some(arrived_at), ReadStage::Complete)
+            .expect("a message");
+        let id = store
+            .insert_message(&account, inbox, &message, MessageState::default())
+            .expect("a stored message")
+            .expect("a new message");
+        Self { store, id }
+    }
+
+    /// Each look is one of a program that started again.
+    async fn look(&self, dns: &Dns, source: Option<&str>) -> Option<Vec<SignatureVerdict>> {
+        let verifier = SignatureVerifier::new(dns.servers());
+        let check = LocalSignatureCheck::new(self.store.clone(), verifier, Handle::current());
+        let mut message = self.store.pending(self.id).expect("a message");
+        message.raw = source.map(|raw| raw.as_bytes().into());
+        let checks = spawn_blocking(move || check.of(&message))
+            .await
+            .expect("a check")?;
+        Some(checks.iter().map(|check| check.verdict).collect())
+    }
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn a_proof_outlives_the_key_and_the_source() {
+    use SignatureVerdict::{Unknown, Valid};
     let dns = Dns::start().await;
-    let raw = signed();
-    let store = Arc::new(MailStore::in_memory().expect("a store"));
-    let account = AccountId::from_address("ops@example.com");
-    let inbox = store
-        .save_folder(&account, "INBOX", "Inbox", FolderRole::Inbox)
-        .expect("a folder");
-    let message = MimeParser
-        .parse(raw.as_bytes(), Some(Utc::now()), ReadStage::Complete)
-        .expect("a message");
-    let id = store
-        .insert_message(&account, inbox, &message, MessageState::default())
-        .expect("a stored message")
-        .expect("a new message");
+    // The key of the upper signature is never found.
+    let once = signed();
+    let upper = once[..once.len() - TICKET.len()].replace("s=s1;", "s=s0;");
+    let raw = format!("{upper}{once}");
+    let kept = Kept::new(&raw, Utc::now());
 
-    // Each look is one of a program that started again.
-    let look = async |source: Option<&str>| {
-        let verifier = SignatureVerifier::new(dns.servers());
-        let check = LocalSignatureCheck::new(store.clone(), verifier, Handle::current());
-        let mut message = store.pending(id).expect("a message");
-        message.raw = source.map(|raw| raw.as_bytes().into());
-        spawn_blocking(move || check.of(&message))
-            .await
-            .expect("a check")
-    };
-    let is = |verdict| {
-        Some(vec![SignatureCheck {
-            domain: DOMAIN.into(),
-            verdict,
-        }])
-    };
-    assert_eq!(look(None).await, None);
-    assert_eq!(look(Some(&raw)).await, is(SignatureVerdict::Unknown));
+    assert_eq!(kept.look(&dns, None).await, None);
+    let nothing = Some(vec![Unknown, Unknown]);
+    assert_eq!(kept.look(&dns, Some(&raw)).await, nothing);
     // The key could be fetched at the second attempt.
     dns.publish(KEY_NAME, &record(PUBLIC));
-    assert_eq!(look(Some(&raw)).await, is(SignatureVerdict::Valid));
+    let proven = Some(vec![Unknown, Valid]);
+    assert_eq!(kept.look(&dns, Some(&raw)).await, proven);
 
     dns.withdraw_all();
-    assert_eq!(look(Some(&raw)).await, is(SignatureVerdict::Valid));
-    assert_eq!(look(None).await, is(SignatureVerdict::Valid));
+    assert_eq!(kept.look(&dns, Some(&raw)).await, proven);
+    assert_eq!(kept.look(&dns, None).await, proven);
+    // The sender put a new key in the place of the old one.
+    dns.publish(KEY_NAME, &record(OTHER_PUBLIC));
+    assert_eq!(kept.look(&dns, Some(&raw)).await, proven);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_replaced_key_does_not_accuse_old_mail() {
+    use SignatureVerdict::{Invalid, Unknown, Valid};
+    let dns = Dns::start().await;
+    dns.publish(KEY_NAME, &record(OTHER_PUBLIC));
+    let raw = signed();
+
+    let old = Kept::new(&raw, Utc::now() - TimeDelta::days(30));
+    assert_eq!(old.look(&dns, Some(&raw)).await, Some(vec![Unknown]));
+
+    // DNS still had the old key when the first mail with the new one came.
+    let new = Kept::new(&raw, Utc::now());
+    assert_eq!(new.look(&dns, Some(&raw)).await, Some(vec![Invalid]));
+    dns.publish(KEY_NAME, &record(PUBLIC));
+    assert_eq!(new.look(&dns, Some(&raw)).await, Some(vec![Valid]));
 }

@@ -54,9 +54,12 @@ Letter can check DKIM signatures itself (`checks_signatures`, off by default).
   expired signature and silence of DNS are unknown, never invalid. So is a
   genuine message that carries a second subject, sender, date, reply address or
   content type.
-- **What is kept.** Keys stay in memory for at least an hour. The answer stays
-  with the message, because senders withdraw old keys. An unknown one is tried
-  again when the message is analysed again and its source is at hand.
+- **What is kept.** Keys stay in memory as long as their sender allows. The
+  answer stays with the message, because senders withdraw or replace old keys. A
+  proof is never taken back. Any other answer is looked for again when the
+  message is analysed again and its source is at hand.
+- **Old mail.** Invalid is said only of mail of the last seven days: a sender who
+  replaced his key would make all his earlier mail look forged.
 - **Limits.** 16 signatures and five seconds for one message; two seconds while
   DNS does not answer at all.
 

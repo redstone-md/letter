@@ -1,7 +1,8 @@
-//! Keys of senders from DNS. The resolver keeps them for their lifetime.
+//! Keys of senders from DNS. The resolver keeps them as long as the sender
+//! allows and no longer: a replaced key makes genuine mail look forged.
 
 use std::{
-    net::SocketAddr,
+    net::{IpAddr, SocketAddr},
     sync::{
         Mutex, PoisonError,
         atomic::{AtomicU32, Ordering},
@@ -26,8 +27,6 @@ const PATIENCE: Duration = Duration::from_secs(5);
 const SHORT_PATIENCE: Duration = Duration::from_secs(2);
 /// So many messages in a row without any answer mean that DNS is gone.
 const SILENT_MESSAGES: u32 = 10;
-/// Senders often allow a few minutes only, and change a key once a year.
-const SHORTEST_LIFETIME: Duration = Duration::from_secs(60 * 60);
 
 /// Where the keys of senders are asked for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -39,10 +38,14 @@ pub enum DnsServers {
 
 pub(super) struct KeyDirectory {
     servers: DnsServers,
-    /// Made at the first question, and again when nobody answers: the computer
-    /// may be in another network by then.
-    client: Mutex<Option<MessageAuthenticator>>,
+    client: Mutex<Option<Client>>,
     silent_messages: AtomicU32,
+}
+
+/// Asks the servers it was made for, and holds the keys.
+struct Client {
+    asks: Vec<IpAddr>,
+    authenticator: MessageAuthenticator,
 }
 
 impl KeyDirectory {
@@ -91,31 +94,36 @@ impl KeyDirectory {
         records
     }
 
+    /// Made again when the computer has other servers than before: after a
+    /// change of the network the old ones often do not answer any more.
     fn client(&self) -> Result<MessageAuthenticator, NetError> {
         let mut client = self.client.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some(client) = &*client {
-            return Ok(client.clone());
-        }
         let (config, mut options) = match self.servers {
             DnsServers::System => read_system_conf()?,
             DnsServers::At(address) => (only(address), ResolverOpts::default()),
         };
-        options.positive_min_ttl = Some(SHORTEST_LIFETIME);
+        let asks: Vec<_> = config.name_servers().iter().map(|one| one.ip).collect();
+        if let Some(client) = &*client
+            && client.asks == asks
+        {
+            return Ok(client.authenticator.clone());
+        }
         // Two tries fit into the patience for a message.
         options.timeout = options.timeout.min(PATIENCE / 3);
-        Ok(client
-            .insert(MessageAuthenticator::new(config, options)?)
-            .clone())
+        let authenticator = MessageAuthenticator::new(config, options)?;
+        self.silent_messages.store(0, Ordering::Relaxed);
+        *client = Some(Client {
+            asks,
+            authenticator: authenticator.clone(),
+        });
+        Ok(authenticator)
     }
 
     fn note(&self, was_answered: bool) {
         if was_answered {
             self.silent_messages.store(0, Ordering::Relaxed);
-            return;
-        }
-        let silent = self.silent_messages.fetch_add(1, Ordering::Relaxed) + 1;
-        if silent.is_multiple_of(SILENT_MESSAGES) {
-            *self.client.lock().unwrap_or_else(PoisonError::into_inner) = None;
+        } else {
+            self.silent_messages.fetch_add(1, Ordering::Relaxed);
         }
     }
 }

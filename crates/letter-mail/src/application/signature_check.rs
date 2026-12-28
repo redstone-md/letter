@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use chrono::{DateTime, TimeDelta, Utc};
 use letter_core::{SignatureCheck, SignatureVerdict};
 use tokio::runtime::Handle;
 
@@ -7,6 +8,11 @@ use crate::{
     domain::message::PendingMessage,
     infrastructure::{signatures::SignatureVerifier, storage::MailStore},
 };
+
+/// Some senders put a new key in the place of the old one, and all their earlier
+/// mail looks forged from then on. So only mail that has just arrived can be
+/// found wrong.
+const KEY_IS_OF_ITS_TIME: TimeDelta = TimeDelta::days(7);
 
 /// The signature check on this computer, for the analysis of a message.
 ///
@@ -43,13 +49,16 @@ impl LocalSignatureCheck {
         let is_settled = known.is_some_and(|checks| {
             checks
                 .iter()
-                .all(|check| check.verdict != SignatureVerdict::Unknown)
+                .all(|check| check.verdict == SignatureVerdict::Valid)
         });
         let raw = match &message.raw {
             Some(raw) if !is_settled => raw,
             _ => return message.signatures.clone(),
         };
         let mut checks = self.runtime.block_on(self.verifier.check(raw));
+        if !has_just_arrived(message.arrival.at) {
+            accuse_nobody(&mut checks);
+        }
         keep_known(&mut checks, known.unwrap_or_default());
         if known != Some(checks.as_slice())
             && let Err(error) = self.store.save_signatures(message.id, &checks)
@@ -61,11 +70,26 @@ impl LocalSignatureCheck {
     }
 }
 
-/// What was found out once stays, when the key is gone by now.
+fn has_just_arrived(at: Option<DateTime<Utc>>) -> bool {
+    at.is_some_and(|at| Utc::now() - at < KEY_IS_OF_ITS_TIME)
+}
+
+fn accuse_nobody(checks: &mut [SignatureCheck]) {
+    for check in checks {
+        if check.verdict == SignatureVerdict::Invalid {
+            check.verdict = SignatureVerdict::Unknown;
+        }
+    }
+}
+
+/// A proof stays when the key is gone or replaced by now, and what was wrong
+/// stays wrong unless it is proven after all.
 fn keep_known(checks: &mut [SignatureCheck], known: &[SignatureCheck]) {
     // The message is the same, so its signatures stand in the same order.
     for (check, known) in checks.iter_mut().zip(known) {
-        if check.verdict == SignatureVerdict::Unknown && check.domain == known.domain {
+        let is_known_better =
+            known.verdict == SignatureVerdict::Valid || check.verdict == SignatureVerdict::Unknown;
+        if is_known_better && check.domain == known.domain {
             check.verdict = known.verdict;
         }
     }

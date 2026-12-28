@@ -15,7 +15,8 @@ use tokio::net::UdpSocket;
 
 #[derive(Default)]
 struct Zone {
-    records: Mutex<HashMap<String, String>>,
+    /// The text of a name, and for how many seconds it may be kept.
+    records: Mutex<HashMap<String, (String, u32)>>,
     questions: AtomicUsize,
 }
 
@@ -38,8 +39,12 @@ impl Dns {
     }
 
     pub fn publish(&self, name: &str, record: &str) {
+        self.publish_for(name, record, 3600);
+    }
+
+    pub fn publish_for(&self, name: &str, record: &str, seconds: u32) {
         let mut records = self.zone.records.lock().expect("the zone");
-        records.insert(format!("{name}."), record.to_owned());
+        records.insert(format!("{name}."), (record.to_owned(), seconds));
     }
 
     pub fn withdraw_all(&self) {
@@ -72,10 +77,10 @@ fn answer(question: &Message, zone: &Zone) -> Message {
     let name = question.queries[0].name().clone();
     let records = zone.records.lock().expect("the zone");
     match records.get(&name.to_string().to_lowercase()) {
-        Some(text) => {
-            let data =
-                RData::TXT(TXT::try_new([text.as_bytes()].into_iter()).expect("a short text"));
-            answer.add_answer(Record::from_rdata(name, 1, data));
+        Some((text, seconds)) => {
+            // One string of a record holds no more than 255 bytes.
+            let text = TXT::try_new(text.as_bytes().chunks(255)).expect("a text");
+            answer.add_answer(Record::from_rdata(name, *seconds, RData::TXT(text)));
         }
         None => answer.metadata.response_code = ResponseCode::NXDomain,
     }
