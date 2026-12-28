@@ -83,13 +83,20 @@ impl DayShelf {
         let (count, words) = self.total();
         let line = if self.mails.is_empty() {
             let time = DateLabel::new(self.board.day.since).time();
+            let unexamined = self.session.read(cx).presence.unexamined.count;
+            // What came and could not be examined has no sheet yet.
+            let words = if unexamined > 0 {
+                plural("claim.unexamined", unexamined as u64)
+            } else {
+                t!("shelf.none", time = time).into_owned()
+            };
             line.child(
                 div()
                     .flex_1()
                     .min_w_0()
                     .truncate()
                     .text_color(palette.desk_text)
-                    .child(t!("shelf.none", time = time).into_owned()),
+                    .child(words),
             )
             // Whether nothing came or nothing was read makes the difference.
             .child(div().flex_none().child(summary(self.session.read(cx))))
@@ -128,12 +135,13 @@ impl DayShelf {
     }
 
     fn fold_button(&self, is_folded: bool, cx: &Context<Self>) -> IconButton {
-        let (icon, label) = if is_folded {
-            (IconName::ChevronUp, t!("shelf.show"))
+        // Two names, so that the hint of the one goes away with it.
+        let (id, icon, label) = if is_folded {
+            ("show-shelf", IconName::ChevronUp, t!("shelf.show"))
         } else {
-            (IconName::ChevronDown, t!("shelf.fold"))
+            ("fold-shelf", IconName::ChevronDown, t!("shelf.fold"))
         };
-        IconButton::new("fold-shelf", icon, label)
+        IconButton::new(id, icon, label)
             .on_desk()
             .on_click(cx.listener(|this, _, _, cx| {
                 this.session

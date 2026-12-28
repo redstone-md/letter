@@ -31,7 +31,7 @@ mod unclear;
 pub(crate) use board::BoardReader;
 pub(crate) use cases::due_time;
 pub use claim::Claim;
-pub use focus::{RowPointed, UNCLEAR_ON_NOW};
+pub use focus::RowPointed;
 pub use later::PATIENCE;
 
 /// The clock never waits longer, because a computer that slept wakes late.
@@ -61,7 +61,7 @@ impl Session {
 
     fn board_reader(&self) -> BoardReader {
         BoardReader::new(self.services.store.clone(), self.services.work.clone())
-            .starting(self.start())
+            .starting(self.start(), self.first_look().is_some())
     }
 
     fn show_board(&mut self, result: Result<Board, Fault>, cx: &mut Context<Self>) {
@@ -175,6 +175,16 @@ impl Session {
         let missing = state.balance.missing();
         if missing > 0 {
             return Some(Claim::BalanceOff { count: missing });
+        }
+        let unexamined = self.presence.unexamined;
+        if unexamined.count > 0 {
+            return Some(Claim::Unexamined {
+                count: unexamined.count as u64,
+                is_disk_full: unexamined.is_disk_full,
+            });
+        }
+        if self.accounts.is_empty() {
+            return Some(Claim::NoMailbox);
         }
         let health = self.health.summary();
         // Without a mailbox nothing is read, and nothing is proved.

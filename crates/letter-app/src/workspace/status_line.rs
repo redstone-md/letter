@@ -3,7 +3,7 @@ use rust_i18n::t;
 
 use super::{ShowSettings, Synchronize, sidebar::Sidebar};
 use crate::{
-    accounts::summary,
+    accounts::{summary, summary_parts},
     session::Page,
     shared::{
         keys::shortcut,
@@ -19,6 +19,12 @@ impl Sidebar {
         let palette = Palette::of(cx);
         let session = self.session.read(cx);
         let text = summary(session);
+        let (count, age) = summary_parts(session);
+        let count = if age.is_some() {
+            format!("{count},")
+        } else {
+            count
+        };
         let buttons = div()
             .flex()
             .flex_none()
@@ -67,7 +73,13 @@ impl Sidebar {
                     this.session
                         .update(cx, |session, cx| session.show(Page::Accounts, cx));
                 }))
-                .child(div().flex_1().min_w_0().child(text)),
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .child(div().truncate().child(count))
+                        .children(age.map(|age| div().truncate().child(age))),
+                ),
         )
         .child(buttons)
     }

@@ -1,4 +1,4 @@
-use letter_attention::{Place, REASON, Reason, read_records};
+use letter_attention::{Place, REASON, Reason, UnclearGroup, read_records};
 use letter_mail::{ListCursor, MailScope, MessageSummary};
 
 use super::{
@@ -10,6 +10,10 @@ use super::{
 };
 use crate::app::triage::Fault;
 
+/// Lines of Unclear that Now shows. The rest is one more line.
+const ON_NOW: usize = 5;
+/// Urgent ones that the first look shows.
+const AT_FIRST: usize = 12;
 /// Rows whose reasons are read. The number of all of them is exact anyway.
 const READ: usize = 1000;
 
@@ -37,7 +41,10 @@ impl BoardReader {
             {
                 continue;
             }
-            let group = analysis.group;
+            let is_apart = |group: &UnclearGroup| {
+                self.is_first_look && *group == UnclearGroup::UnconfirmedUrgent
+            };
+            let group = analysis.group.filter(|group| !is_apart(group));
             let row = self.unclear_row(message, analysis.reasons)?;
             kept += 1;
             oldest = Some(row.at);
@@ -58,6 +65,13 @@ impl BoardReader {
                 entry.group = None;
             }
         }
+        let mut shown = ON_NOW;
+        if self.is_first_look {
+            // The newest first among each other.
+            entries.sort_by_key(|entry| !entry.is_pressing());
+            let pressing = entries.iter().take_while(|entry| entry.is_pressing());
+            shown = pressing.count().clamp(ON_NOW, AT_FIRST);
+        }
         let total = match self.start {
             None => total,
             // Recent mail beyond what was looked at counts as well.
@@ -67,6 +81,7 @@ impl BoardReader {
             total,
             entries,
             oldest,
+            shown,
         })
     }
 

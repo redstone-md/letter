@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use chrono::{Local, Timelike, Utc};
 use gpui::{
-    AnyElement, Context, Div, Entity, ListAlignment, ListState, Task, Window, div, list,
+    AnyElement, Context, Div, Entity, ListAlignment, ListState, Stateful, Task, Window, div, list,
     prelude::*, px,
 };
 use letter_attention::ReturnItem;
@@ -17,7 +17,7 @@ use self::parts::title;
 use super::{
     case_row::CaseLine,
     claim::{catching_up_words, claim_block},
-    now_lines::{Line, changed, lines},
+    now_lines::{Line, changed, faults, lines},
     summary_lines::{aside_line, below, later_line, people_line, section_line},
     unclear_row::UnclearLine,
 };
@@ -87,10 +87,6 @@ impl NowPage {
             self.list.splice(range, count);
         }
         self.lines = lines;
-        let faults = self.lines.iter().position(|line| *line == Line::CasesHead);
-        // The words of a fault change with the time it lasts, and with them
-        // its height.
-        self.list.remeasure_items(0..faults.unwrap_or_default());
         let cursor = &session.attention.cursor;
         if *cursor != self.cursor {
             self.cursor.clone_from(cursor);
@@ -108,7 +104,7 @@ impl NowPage {
             (Line::Unclear(key), ReturnItem::Mail(mail)) => key == mail,
             _ => false,
         })?;
-        // The first row brings its heading and the faults along.
+        // The first row brings its heading along.
         let is_first = matches!(self.lines.get(position - 1), Some(Line::CasesHead));
         Some(if is_first { 0 } else { position })
     }
@@ -141,10 +137,29 @@ impl NowPage {
             )
     }
 
-    fn line(&self, index: usize, cx: &Context<Self>) -> AnyElement {
-        let Some(line) = self.lines.get(index) else {
-            return div().into_any_element();
-        };
+    /// What is wrong. It stays in sight while the list below is scrolled.
+    fn faults(&self, cx: &Context<Self>) -> Stateful<Div> {
+        let faults = faults(self.session.read(cx));
+        div()
+            .id("faults")
+            .flex_none()
+            .max_h(dp(200.))
+            .overflow_y_scroll()
+            .children(faults.iter().map(|line| self.line(line, cx)))
+    }
+
+    /// Whether lines are hidden above and below.
+    fn hidden(&self) -> (bool, bool) {
+        let top = self.list.logical_scroll_top();
+        let is_scrolled = top.item_ix > 0 || top.offset_in_item > px(0.);
+        let (most, now) = (
+            self.list.max_offset_for_scrollbar().y,
+            -self.list.scroll_px_offset_for_scrollbar().y,
+        );
+        (is_scrolled, now + px(1.) < most)
+    }
+
+    fn line(&self, line: &Line, cx: &Context<Self>) -> AnyElement {
         let state = self.session.read(cx);
         let board = &state.attention.board;
         let padded = |line: FaultLine| div().px(dp(12.)).pb(dp(8.)).child(line);
@@ -183,7 +198,7 @@ impl NowPage {
                 });
                 div().children(row).into_any_element()
             }
-            Line::Claim => claim_block(state, cx).into_any_element(),
+            Line::Claim => claim_block(&self.session, cx).into_any_element(),
             Line::UnclearHead => self.unclear_head(cx).into_any_element(),
             Line::Unclear(key) => {
                 let entry = state
@@ -199,6 +214,7 @@ impl NowPage {
             Line::People => below(people_line(&self.session, cx)).into_any_element(),
             Line::Later => later_line(&self.session, cx).into_any_element(),
             Line::Aside(place) => aside_line(&self.session, *place, cx).into_any_element(),
+            Line::Edge => div().h(dp(16.)).into_any_element(),
             Line::Trust => div()
                 .px(dp(24.))
                 .py(dp(12.))
@@ -214,16 +230,27 @@ impl Render for NowPage {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let rows = list(
             self.list.clone(),
-            cx.processor(|this, index: usize, _, cx| this.line(index, cx)),
+            cx.processor(|this, index: usize, _, cx| match this.lines.get(index) {
+                Some(line) => this.line(line, cx),
+                None => div().into_any_element(),
+            }),
         )
         .size_full();
         let session = self.session.clone();
+        let (has_more_above, has_more_below) = self.hidden();
+        let line = Palette::of(cx).border;
+        let edge = |is_shown: bool| {
+            let edge = div().flex_none().h(px(1.)).w_full();
+            edge.when(is_shown, |edge| edge.bg(line))
+        };
         div()
             .size_full()
             .flex()
             .flex_col()
             .type_body()
             .child(self.head(cx))
+            .child(self.faults(cx))
+            .child(edge(has_more_above))
             .child(
                 div()
                     .id("now")
@@ -242,5 +269,6 @@ impl Render for NowPage {
                     })
                     .child(self.smooth.wrap(rows)),
             )
+            .child(edge(has_more_below))
     }
 }

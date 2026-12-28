@@ -1,20 +1,20 @@
 //! What may honestly be said while no case is open (section 7.1).
 
-use chrono::Utc;
-use gpui::{App, Div, div, prelude::*};
+use chrono::{DateTime, Local, Utc};
+use gpui::{App, Div, Entity, div, prelude::*};
 use letter_accounts::AccountId;
 use rust_i18n::t;
 
 use super::envelope::closed_envelope;
 use crate::{
     accounts::summary,
-    session::{Session, attention::Claim},
+    session::{Page, Session, attention::Claim},
     shared::{
         dates::DateLabel,
         due::span,
         palette::Palette,
         plural::plural,
-        ui::{TypeScale, dp},
+        ui::{Button, TypeScale, dp},
     },
 };
 
@@ -25,11 +25,14 @@ struct Words {
 }
 
 /// The place of the cases when there are none.
-pub fn claim_block(session: &Session, cx: &App) -> Div {
+pub fn claim_block(session: &Entity<Session>, cx: &App) -> Div {
     let palette = Palette::of(cx);
-    let words = match session.claim() {
-        Some(claim) => words(claim, session),
-        None if session.attention.is_unreadable => Words {
+    let state = session.read(cx);
+    let claim = state.claim();
+    let way = way_out(session, claim.as_ref());
+    let words = match claim {
+        Some(claim) => words(claim, state),
+        None if state.attention.is_unreadable => Words {
             title: t!("claim.unreadable").into_owned(),
             detail: String::new(),
         },
@@ -50,6 +53,8 @@ pub fn claim_block(session: &Session, cx: &App) -> Div {
             div()
                 .flex_1()
                 .min_w_0()
+                .max_w(dp(680.))
+                .whitespace_normal()
                 .child(div().type_heading().child(words.title))
                 .when(!words.detail.is_empty(), |this| {
                     this.child(
@@ -59,8 +64,27 @@ pub fn claim_block(session: &Session, cx: &App) -> Div {
                             .text_color(palette.muted)
                             .child(words.detail),
                     )
-                }),
+                })
+                .children(way.map(|way| div().pt(dp(12.)).flex().child(way))),
         )
+}
+
+/// What helps, where something does.
+fn way_out(session: &Entity<Session>, claim: Option<&Claim>) -> Option<Button> {
+    let (page, label) = match claim? {
+        Claim::NoMailbox => (Page::AddAccount, t!("claim.add_mailbox")),
+        Claim::NotRead { .. } => (Page::Accounts, t!("claim.open_accounts")),
+        _ => return None,
+    };
+    let session = session.clone();
+    let button = Button::new("way-out", label).on_click(move |_, _, cx| {
+        session.update(cx, |session, cx| session.show(page, cx));
+    });
+    Some(if page == Page::AddAccount {
+        button.primary()
+    } else {
+        button
+    })
 }
 
 fn words(claim: Claim, session: &Session) -> Words {
@@ -68,6 +92,21 @@ fn words(claim: Claim, session: &Session) -> Words {
         Claim::BalanceOff { count } => Words {
             title: format!("{}.", plural("now.no_place", count)),
             detail: summary(session),
+        },
+        Claim::Unexamined {
+            count,
+            is_disk_full,
+        } => Words {
+            title: plural("claim.unexamined", count),
+            detail: if is_disk_full {
+                t!("error.disk_full").into_owned()
+            } else {
+                t!("claim.unexamined_hint").into_owned()
+            },
+        },
+        Claim::NoMailbox => Words {
+            title: t!("claim.no_mailbox").into_owned(),
+            detail: t!("claim.no_mailbox_hint").into_owned(),
         },
         Claim::NotRead { accounts, others } => Words {
             title: if others == 0 {
@@ -122,19 +161,37 @@ fn words(claim: Claim, session: &Session) -> Words {
     }
 }
 
+/// Each mailbox with its last check. More than two are one sentence, and the
+/// page of the accounts tells them apart.
 fn not_read(accounts: &[AccountId], session: &Session) -> String {
+    let last = |id: &AccountId| session.health.mailbox(id).and_then(|it| it.last_read());
+    if accounts.len() > 2 {
+        let count = plural("claim.mailboxes", accounts.len() as u64);
+        let oldest: Option<Vec<_>> = accounts.iter().map(last).collect();
+        return match oldest.and_then(|all| all.into_iter().min()) {
+            Some(at) => t!("claim.last_checked", account = count, date = checked(at)),
+            None => t!("claim.some_never_checked", mailboxes = count),
+        }
+        .into_owned();
+    }
     let words = accounts.iter().filter_map(|id| {
         let address = &session.account(id)?.address;
-        let last = session.health.mailbox(id).and_then(|it| it.last_read());
-        Some(match last {
-            Some(at) => {
-                let date = DateLabel::new(at).since();
-                t!("claim.last_checked", account = address, date = date).into_owned()
-            }
-            None => t!("claim.never_checked", account = address).into_owned(),
+        Some(match last(id) {
+            Some(at) => t!("claim.last_checked", account = address, date = checked(at)),
+            None => t!("claim.never_checked", account = address),
         })
     });
     words.collect::<Vec<_>>().join(" ")
+}
+
+/// "at 11:01", "on 3 May".
+fn checked(at: DateTime<Utc>) -> String {
+    let label = DateLabel::new(at);
+    if label.date() == Local::now().date_naive() {
+        t!("claim.at", time = label.time()).into_owned()
+    } else {
+        t!("claim.on", date = label.since()).into_owned()
+    }
 }
 
 fn history(read: u64, total: u64) -> String {

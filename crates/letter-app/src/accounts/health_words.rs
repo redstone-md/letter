@@ -186,12 +186,22 @@ pub fn failure_words(mailbox: &Mailbox) -> Vec<String> {
 
 /// How many mailboxes were read, and how long ago at worst.
 pub fn summary(session: &Session) -> String {
+    let (count, age) = summary_parts(session);
+    [Some(count), age]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// The same in two parts, for a place with two short lines.
+pub fn summary_parts(session: &Session) -> (String, Option<String>) {
     let total = session.accounts.len() as u64;
     if total == 0 {
-        return t!("status.no_accounts").into_owned();
+        return (t!("status.no_accounts").into_owned(), None);
     }
     if !session.health.syncing.is_empty() {
-        return t!("sidebar.syncing").into_owned();
+        return (t!("sidebar.syncing").into_owned(), None);
     }
     let health = session.health.summary();
     let read = health.read as u64;
@@ -206,7 +216,7 @@ pub fn summary(session: &Session) -> String {
         .into_owned()
     };
     let Some(oldest) = health.oldest else {
-        return count;
+        return (count, None);
     };
     let age = Utc::now() - oldest;
     let age = if age < TimeDelta::minutes(1) {
@@ -216,5 +226,5 @@ pub fn summary(session: &Session) -> String {
     } else {
         t!("status.oldest", time = span(age)).into_owned()
     };
-    format!("{count}, {age}")
+    (count, Some(age))
 }

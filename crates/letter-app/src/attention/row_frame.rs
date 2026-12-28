@@ -63,3 +63,23 @@ pub fn row_frame(
                 })
         })
 }
+
+/// Facts beside a title or below it. The second one stands there only when it
+/// fits whole: it would wrap, and the next line is not shown.
+pub fn reasons_beside(reasons: Vec<String>, cx: &App) -> Div {
+    let mut reasons = reasons.into_iter();
+    let first = reasons.next().unwrap_or_default();
+    div()
+        .flex_1()
+        .min_w_0()
+        .h(dp(20.))
+        .overflow_hidden()
+        .flex()
+        .flex_wrap()
+        .text_color(Palette::of(cx).muted)
+        .child(div().max_w_full().truncate().child(first))
+        .children(reasons.map(|words| {
+            let words = format!("\u{a0}· {words}");
+            div().flex_none().whitespace_nowrap().child(words)
+        }))
+}

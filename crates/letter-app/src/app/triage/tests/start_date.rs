@@ -10,7 +10,10 @@ use crate::session::{
 impl Bench {
     fn board(&self, start: Option<Start>) -> Board {
         let reader = BoardReader::new(self.store.clone(), self.work.clone());
-        reader.starting(start).read(Utc::now()).expect("a board")
+        reader
+            .starting(start, false)
+            .read(Utc::now())
+            .expect("a board")
     }
 }
 

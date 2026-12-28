@@ -9,8 +9,9 @@ use letter_mail::{MailStore, MessageId};
 use rust_i18n::t;
 
 use super::{
-    reasons::{case_words, reason_words, unclear_words},
+    reason_list::reason_list,
     sheet_frame::frame,
+    statements::{self, Statement},
     why_reach::{OF_CASE, OF_MAIL},
 };
 use crate::{
@@ -18,7 +19,7 @@ use crate::{
     session::Session,
     shared::{
         palette::Palette,
-        ui::{Button, IconName, TypeScale, dp, icon},
+        ui::{Button, TypeScale, dp},
     },
 };
 
@@ -43,7 +44,7 @@ pub struct WhySheet {
     place: String,
     is_case: bool,
     /// `None` until they are known.
-    reasons: Option<Vec<String>>,
+    reasons: Option<Vec<Statement>>,
     prospect: Option<Prospect>,
 }
 
@@ -71,8 +72,8 @@ impl WhySheet {
         let unclear = unclear.find(|row| ReturnItem::Mail(row.key.clone()) == item);
         let is_later = board.later.iter().any(|row| row.item == item);
         let (place, reasons) = match (case, unclear) {
-            (Some(case), _) => (Place::NeedsMe, Some(case_words(case))),
-            (_, Some(row)) => (Place::Unclear, Some(unclear_words(row))),
+            (Some(case), _) => (Place::NeedsMe, Some(statements::of_case(case))),
+            (_, Some(row)) => (Place::Unclear, Some(statements::of_unclear(row))),
             _ if is_later => (Place::Later, None),
             _ => (Place::Ordinary, None),
         };
@@ -112,7 +113,7 @@ impl WhySheet {
                     if !is_later {
                         sheet.place = place_words(place);
                     }
-                    sheet.reasons = Some(reasons.iter().map(reason_words).collect());
+                    sheet.reasons = Some(statements::said(&reasons));
                 }
                 sheet.reasons.get_or_insert_default();
                 cx.notify();
@@ -125,30 +126,11 @@ impl WhySheet {
     fn explanation(&self, cx: &Context<Self>) -> Div {
         let palette = Palette::of(cx);
         let reasons = self.reasons.as_deref();
-        let lines = reasons.unwrap_or_default().iter().map(|words| {
-            div()
-                .flex()
-                .gap(dp(10.))
-                .child(
-                    div()
-                        .pt(dp(2.))
-                        .child(icon(IconName::Check, dp(16.), palette.text)),
-                )
-                .child(div().flex_1().min_w_0().child(words.clone()))
-        });
+        let title = t!("why.stands_in", place = self.place).into_owned();
         let muted = |text: String| div().text_color(palette.muted).child(text);
-        div()
+        reason_list(title, reasons.unwrap_or_default(), cx)
             .px(dp(24.))
             .pb(dp(16.))
-            .flex()
-            .flex_col()
-            .gap(dp(6.))
-            .child(
-                div()
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(t!("why.stands_in", place = self.place).into_owned()),
-            )
-            .children(lines)
             .when(reasons.is_some_and(<[_]>::is_empty), |this| {
                 this.child(muted(t!("why.no_reason").into_owned()))
             })

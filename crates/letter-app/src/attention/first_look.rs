@@ -21,7 +21,7 @@ use super::{
     case_row::{CaseLine, RowForm},
     links::TextLink,
     now_lines::changed,
-    summary_lines::section_line,
+    summary_lines::{later_line, section_line},
     unclear_row::UnclearLine,
 };
 use crate::{
@@ -205,6 +205,7 @@ impl FirstLookPage {
                 });
                 div().children(row).into_any_element()
             }
+            Line::Later => later_line(&self.session, cx).into_any_element(),
             Line::Hints => plain()
                 .type_note()
                 .text_color(muted)

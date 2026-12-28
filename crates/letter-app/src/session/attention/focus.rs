@@ -12,9 +12,6 @@ use super::super::{
     attention_state::{Asking, AttentionState, UnclearEntry},
 };
 
-/// Rows of Unclear that Now shows; the page Unclear has all of them.
-pub const UNCLEAR_ON_NOW: usize = 5;
-
 /// Nobody aims at a row with a pointer that rests for so long.
 const RESTING: Duration = Duration::from_secs(30);
 
@@ -59,7 +56,7 @@ impl AttentionState {
 
     /// The rows of Unclear on Now, each by its newest mail.
     pub(in crate::session) fn unclear_lines(&self) -> impl Iterator<Item = ReturnItem> {
-        let entries = self.board.unclear.entries.iter().take(UNCLEAR_ON_NOW);
+        let entries = self.board.unclear.on_now();
         entries.filter_map(UnclearEntry::first_item)
     }
 

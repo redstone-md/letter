@@ -6,7 +6,7 @@ use rust_i18n::t;
 
 use super::rest;
 use crate::{
-    session::{FoundLine, Session, attention::UNCLEAR_ON_NOW},
+    session::{FoundLine, Session},
     shared::{
         dates::DateLabel,
         plural::{grouped, plural},
@@ -20,6 +20,8 @@ pub enum Line {
     Found(FoundLine),
     UnclearHead,
     Unclear(MessageKey),
+    /// What the user put away already.
+    Later,
     /// What the keys do.
     Hints,
 }
@@ -40,6 +42,7 @@ pub fn height(line: &Line) -> f32 {
         Line::Found(FoundLine::Case(_)) => 30.,
         Line::Unclear(_) => 36.,
         Line::UnclearHead => 40.,
+        Line::Later => 52.,
         Line::Note(_) | Line::Found(_) | Line::Hints => 32.,
     }
 }
@@ -54,9 +57,12 @@ pub fn lines(session: &Session) -> Vec<Line> {
     lines.extend(found.into_iter().map(Line::Found));
     if unclear.total > 0 {
         lines.push(Line::UnclearHead);
-        let entries = unclear.entries.iter().take(UNCLEAR_ON_NOW);
+        let entries = unclear.on_now();
         let first = entries.filter_map(|entry| entry.rows.first());
         lines.extend(first.map(|row| Line::Unclear(row.key.clone())));
+    }
+    if !session.attention.board.later.is_empty() {
+        lines.push(Line::Later);
     }
     if lines.iter().any(|line| line.item().is_some()) {
         lines.push(Line::Hints);
@@ -85,7 +91,22 @@ fn nothing(session: &Session) -> String {
             let mailbox = session.health.mailbox(&account.id);
             mailbox.is_some_and(|it| matches!(it.state, AccountState::CatchingUp { .. }))
         });
-    if is_reading || here < total {
+    let board = &session.attention.board;
+    let doubtful = board.unclear.pressing() as u64;
+    if doubtful > 0 {
+        // They stand right below: "nothing found" would be wrong.
+        plural("first_look.doubtful", doubtful)
+    } else if board.waiting > 0 {
+        let (read, total) = (grouped(here), grouped(total));
+        let waiting = grouped(board.waiting);
+        t!(
+            "first_look.judging",
+            read = read,
+            total = total,
+            waiting = waiting
+        )
+        .into_owned()
+    } else if is_reading || here < total {
         let (read, total) = (grouped(here), grouped(total));
         t!("first_look.nothing_yet", read = read, total = total).into_owned()
     } else if total == 0 && !session.health.is_everything_read() {

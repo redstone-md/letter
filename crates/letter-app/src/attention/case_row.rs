@@ -12,15 +12,16 @@ use rust_i18n::t;
 use super::{
     action_bar::Decision,
     links::TextLink,
-    reasons::{case_words, in_row},
-    row_frame::{Columns, row_frame},
+    reasons::case_notes,
+    row_frame::{Columns, reasons_beside, row_frame},
+    statements::in_row,
 };
 use crate::{
     accounts::account_stamp,
     session::{Session, attention::RowPointed, attention_state::CaseRow},
     shared::{
         palette::Palette,
-        ui::{Button, Hover, IconName, Pennant, dp, icon},
+        ui::{Button, Hover, IconButton, IconName, Pennant, dp, icon},
     },
     workspace::{OpenPanel, Reply},
 };
@@ -131,6 +132,14 @@ impl CaseLine {
             session.update(cx, |session, cx| session.focus_item(item.clone(), cx));
             action(window, cx);
         };
+        if is_active && self.session.read(cx).is_cramped {
+            // The words of the row need the room more.
+            return IconButton::new("answer", symbol, label)
+                .outlined()
+                .active(is_focused)
+                .on_click(act)
+                .into_any_element();
+        }
         if is_active {
             let button = Button::new("answer", label)
                 .small()
@@ -162,7 +171,7 @@ impl CaseLine {
         .join(", ")
     }
 
-    fn what(&self, reasons: String, cx: &App) -> Div {
+    fn what(&self, reasons: Vec<String>, cx: &App) -> Div {
         let weight = match self.form {
             RowForm::Short | RowForm::Closed => FontWeight::NORMAL,
             _ => FontWeight::SEMIBOLD,
@@ -171,11 +180,7 @@ impl CaseLine {
             .truncate()
             .font_weight(weight)
             .child(self.case.title.clone());
-        let reasons = div()
-            .min_w_0()
-            .truncate()
-            .text_color(Palette::of(cx).muted)
-            .child(reasons);
+        let reasons = reasons_beside(reasons, cx);
         let what = div().flex_1().min_w_0().overflow_hidden();
         match self.form {
             RowForm::TwoLines => what.child(title).child(reasons),
@@ -185,7 +190,7 @@ impl CaseLine {
                 .items_center()
                 .gap(dp(10.))
                 .child(title.flex_none().max_w_full())
-                .child(reasons.flex_1()),
+                .child(reasons),
         }
     }
 }
@@ -210,14 +215,14 @@ impl RenderOnce for CaseLine {
             }
         });
         let is_active = is_focused || hover.is_over();
-        let reasons = in_row(&case_words(&self.case));
+        let reasons = in_row(case_notes(&self.case), &self.case.reasons, &self.case.title);
         let weight = match self.form {
             RowForm::Short | RowForm::Closed => FontWeight::NORMAL,
             _ => FontWeight::SEMIBOLD,
         };
         let row = hover
             .track(row_frame(id, self.form.height(), is_focused, window, cx))
-            .aria_label(self.sentence(&reasons))
+            .aria_label(self.sentence(&reasons.join(", ")))
             .on_click({
                 let session = self.session.clone();
                 move |_, _, cx| {

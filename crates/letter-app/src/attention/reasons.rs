@@ -5,12 +5,9 @@ use letter_core::{Gap, SectionKind};
 use rust_i18n::t;
 
 use crate::{
-    session::attention_state::{CameBack, CameBackWhy, CaseRow, UnclearRow},
+    session::attention_state::{CameBack, CameBackWhy, CaseRow},
     shared::{dates::DateLabel, due::span, plural::plural},
 };
-
-/// So many facts of a mail fit into a row.
-const IN_ROW: usize = 3;
 
 pub fn reason_words(reason: &Reason) -> String {
     match &reason.value {
@@ -149,9 +146,8 @@ fn came_back_words(back: &CameBack) -> String {
     }
 }
 
-/// Why a case stands there, the strongest first. What time and the user added
-/// comes before what the mail said.
-pub fn case_words(case: &CaseRow) -> Vec<String> {
+/// What time and the user added to a case. It comes before what the mail said.
+pub fn case_notes(case: &CaseRow) -> Vec<String> {
     let back = case.came_back.as_ref();
     let note = back.filter(|back| !back.note.is_empty());
     let said_closed = case
@@ -164,32 +160,5 @@ pub fn case_words(case: &CaseRow) -> Vec<String> {
     words.extend(back.map(came_back_words));
     words.extend(note.map(|back| quote(&back.note)));
     words.extend(said_closed);
-    add_all(&mut words, &case.reasons);
     words
-}
-
-pub fn unclear_words(row: &UnclearRow) -> Vec<String> {
-    let mut words = Vec::new();
-    if row.is_deleted_elsewhere {
-        words.push(t!("reason.deleted_elsewhere").into_owned());
-    }
-    add_all(&mut words, &row.reasons);
-    if row.reasons.is_empty() {
-        words.push(t!("reason.not_analysed").into_owned());
-    }
-    words
-}
-
-fn add_all(words: &mut Vec<String>, reasons: &[Reason]) {
-    for sentence in reasons.iter().map(reason_words) {
-        if !words.contains(&sentence) {
-            words.push(sentence);
-        }
-    }
-}
-
-/// The part of them that a row shows.
-pub fn in_row(words: &[String]) -> String {
-    let shown = &words[..words.len().min(IN_ROW)];
-    shown.join(" · ")
 }

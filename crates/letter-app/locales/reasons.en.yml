@@ -17,6 +17,8 @@ why:
   loading: "looking how far it reaches…"
   no_reason: "No reason was noted for this mail."
 reason:
+  loss: "threatens a loss: %{words}"
+  date: "names a date: %{words}"
   quote: "“%{words}”"
   answer_to: "answer to your mail of %{date}"
   awaited: "answer you waited for"

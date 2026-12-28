@@ -24,6 +24,9 @@ pub(crate) struct BoardReader {
     pub work: Arc<WorkStore>,
     /// Older mail stands here only if it may still need the user.
     pub start: Option<Start>,
+    /// Every urgent mail of an unproven sender stands on a line of its own:
+    /// whether the sender is proven is only being learnt.
+    pub is_first_look: bool,
 }
 
 impl BoardReader {
@@ -32,11 +35,16 @@ impl BoardReader {
             store,
             work,
             start: None,
+            is_first_look: false,
         }
     }
 
-    pub fn starting(self, start: Option<Start>) -> Self {
-        Self { start, ..self }
+    pub fn starting(self, start: Option<Start>, is_first_look: bool) -> Self {
+        Self {
+            start,
+            is_first_look,
+            ..self
+        }
     }
 
     pub fn read(&self, now: DateTime<Utc>) -> Result<Board, Fault> {
@@ -61,6 +69,7 @@ impl BoardReader {
                 since,
                 mails: self.store.arrivals_since(since)?,
             },
+            waiting: self.store.waiting_count()?,
             places,
         })
     }

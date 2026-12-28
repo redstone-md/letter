@@ -77,7 +77,7 @@ fn a_start_date_loses_no_unread_mail() {
     let services = Services::demo(&Settings::default()).expect("the demo");
     let today = chrono::Local::now().date_naive();
     let reader = BoardReader::new(services.store.clone(), services.work.clone());
-    let started = reader.starting(Some(Start::on(today)));
+    let started = reader.starting(Some(Start::on(today)), false);
     let started = started.read(Utc::now()).expect("a board");
 
     let standing = started.standing_keys();

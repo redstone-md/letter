@@ -5,10 +5,7 @@ use letter_attention::{CaseId, MessageKey, ReturnItem};
 use letter_core::Place;
 
 use super::case_row::RowForm;
-use crate::session::{
-    Session,
-    attention::{Claim, UNCLEAR_ON_NOW},
-};
+use crate::session::{Session, attention::Claim};
 
 /// One line, told from the others by what it shows and how high it is.
 #[derive(Debug, Clone, PartialEq)]
@@ -37,15 +34,15 @@ pub enum Line {
     /// How far all of this can be trusted, while the sidebar has no room for
     /// it.
     Trust,
+    /// Room below the last line.
+    Edge,
 }
 
 pub fn lines(session: &Session) -> Vec<Line> {
     let state = &session.attention;
     let board = &state.board;
     let density = session.settings.appearance.density;
-    let mut lines = faults(session);
-
-    lines.push(Line::CasesHead);
+    let mut lines = vec![Line::CasesHead];
     if !state.withheld.is_empty() {
         lines.push(Line::Withheld(state.withheld.len()));
     }
@@ -63,7 +60,7 @@ pub fn lines(session: &Session) -> Vec<Line> {
 
     if board.unclear.total > 0 {
         lines.push(Line::UnclearHead);
-        let entries = board.unclear.entries.iter().take(UNCLEAR_ON_NOW);
+        let entries = board.unclear.on_now();
         let first = entries.filter_map(|entry| entry.rows.first());
         lines.extend(first.map(|row| Line::Unclear(row.key.clone())));
         if more_unclear(session) > 0 {
@@ -80,11 +77,12 @@ pub fn lines(session: &Session) -> Vec<Line> {
     if session.has_rail() {
         lines.push(Line::Trust);
     }
+    lines.push(Line::Edge);
     lines
 }
 
-/// What is broken stands on top and never folds away.
-fn faults(session: &Session) -> Vec<Line> {
+/// What is broken stands in the head, where it cannot be scrolled away.
+pub fn faults(session: &Session) -> Vec<Line> {
     let health = session.health.summary();
     let mut lines = Vec::new();
     if session.attention.is_unreadable {
@@ -111,7 +109,7 @@ fn faults(session: &Session) -> Vec<Line> {
 /// Mails of Unclear that no line of Now stands for.
 pub fn more_unclear(session: &Session) -> u64 {
     let unclear = &session.attention.board.unclear;
-    let shown = unclear.entries.iter().take(UNCLEAR_ON_NOW);
+    let shown = unclear.on_now();
     let shown: usize = shown.map(|entry| entry.rows.len()).sum();
     unclear.total.saturating_sub(shown as u64)
 }

@@ -77,6 +77,15 @@ impl MailStore {
         )
     }
 
+    /// How many messages wait for their analysis.
+    pub fn waiting_count(&self) -> Result<u64, MailError> {
+        let count = "SELECT COUNT(*) FROM messages WHERE analysis = 0";
+        let connection = self.reader();
+        let mut statement = connection.prepare_cached(count)?;
+        let count: i64 = statement.query_row([], |row| row.get(0))?;
+        Ok(u64::try_from(count).unwrap_or_default())
+    }
+
     /// Messages since a date that older rules placed, newest first.
     pub fn outdated(
         &self,

@@ -4,36 +4,35 @@
 use gpui::{App, Div, FontWeight, div, prelude::*};
 use rust_i18n::t;
 
-use super::reasons::{case_words, unclear_words};
+use super::statements::{Statement, of_case, of_unclear};
 use crate::{
     session::attention_state::{CaseRow, UnclearRow},
     shared::{
         palette::Palette,
-        ui::{IconName, dp, icon},
+        ui::{dp, icon},
     },
 };
 
 /// Every reason why a mail is not clear.
 pub fn doubts(row: &UnclearRow, cx: &App) -> Div {
     let title = t!("unclear.why").into_owned();
-    reason_list(title, IconName::Question, unclear_words(row), cx)
+    reason_list(title, &of_unclear(row), cx)
 }
 
 /// Every reason why a case needs the user.
 pub fn why_here(case: &CaseRow, cx: &App) -> Div {
-    let title = t!("why.here").into_owned();
-    reason_list(title, IconName::Check, case_words(case), cx)
+    reason_list(t!("why.here").into_owned(), &of_case(case), cx)
 }
 
-fn reason_list(title: String, symbol: IconName, words: Vec<String>, cx: &App) -> Div {
+pub(super) fn reason_list(title: String, statements: &[Statement], cx: &App) -> Div {
     let palette = Palette::of(cx);
-    let lines = words.into_iter().map(|words| {
-        let symbol = icon(symbol, dp(16.), palette.ink);
+    let lines = statements.iter().map(|line| {
+        let symbol = icon(line.symbol, dp(16.), palette.ink);
         div()
             .flex()
             .gap(dp(10.))
             .child(div().pt(dp(2.)).child(symbol))
-            .child(div().flex_1().min_w_0().child(words))
+            .child(div().flex_1().min_w_0().child(line.words.clone()))
     });
     div()
         .flex()

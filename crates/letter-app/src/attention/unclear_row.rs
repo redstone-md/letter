@@ -1,14 +1,14 @@
 //! A line of Unclear on Now, with the same columns as a case.
 
 use gpui::{App, Entity, SharedString, Window, div, prelude::*};
-use letter_attention::{ReasonValue, ReturnItem};
+use letter_attention::{Reason, ReasonValue, ReturnItem};
 use rust_i18n::t;
 
 use super::{
     action_bar::Decision,
     group_words::group_words,
-    reasons::{in_row, unclear_words},
-    row_frame::{Columns, row_frame},
+    row_frame::{Columns, reasons_beside, row_frame},
+    statements::{in_row, of_unclear},
 };
 use crate::{
     accounts::account_stamp,
@@ -39,20 +39,13 @@ pub struct UnclearLine {
     pub entry: UnclearEntry,
 }
 
-/// What kind of doubt it is.
-fn symbol(row: &UnclearRow) -> IconName {
-    let has = |value: &dyn Fn(&ReasonValue) -> bool| {
-        row.reasons.iter().any(|reason| value(&reason.value))
-    };
-    if has(&|value| {
-        matches!(
-            value,
-            ReasonValue::SenderNotConfirmed | ReasonValue::SenderContradicted
-        )
-    }) {
+/// What kind of doubt it is, on every list the same.
+pub fn doubt_symbol(reasons: &[Reason]) -> IconName {
+    let has = |value: &ReasonValue| reasons.iter().any(|reason| reason.value == *value);
+    if has(&ReasonValue::SenderNotConfirmed) || has(&ReasonValue::SenderContradicted) {
         IconName::Spam
-    } else if has(&|value| *value == ReasonValue::FirstMail) {
-        IconName::Users
+    } else if has(&ReasonValue::FirstMail) {
+        IconName::UserPlus
     } else {
         IconName::Question
     }
@@ -72,10 +65,21 @@ impl RenderOnce for UnclearLine {
         let group = group_words(&self.entry);
         let is_group = group.is_some();
         let (mark, who, what, why) = match group {
-            Some((who, words)) => (IconName::Layers, who, words, row.subject.clone()),
+            Some((who, words)) => (IconName::Layers, who, words, vec![row.subject.clone()]),
             None => {
-                let words = in_row(&unclear_words(&row));
-                (symbol(&row), row.who.clone(), subject(&row), words)
+                let words = in_row(Vec::new(), &row.reasons, &row.subject);
+                let words = if words.is_empty() || row.is_deleted_elsewhere {
+                    let lines = of_unclear(&row).into_iter();
+                    lines.map(|line| line.words).take(2).collect()
+                } else {
+                    words
+                };
+                (
+                    doubt_symbol(&row.reasons),
+                    row.who.clone(),
+                    subject(&row),
+                    words,
+                )
             }
         };
         let id = SharedString::from(format!("unclear {}", row.id.0)).into();
@@ -100,7 +104,7 @@ impl RenderOnce for UnclearLine {
         let place = t!("place.unclear");
         hover
             .track(row_frame(id, 36., is_focused, window, cx))
-            .aria_label(format!("{place}, {who}, {what}, {why}"))
+            .aria_label(format!("{place}, {who}, {what}, {}", why.join(", ")))
             .on_click({
                 let session = self.session.clone();
                 move |_, _, cx| {
@@ -134,14 +138,7 @@ impl RenderOnce for UnclearLine {
                     .gap(dp(10.))
                     .overflow_hidden()
                     .child(div().flex_none().max_w_full().truncate().child(what))
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .truncate()
-                            .text_color(palette.muted)
-                            .child(why),
-                    ),
+                    .child(reasons_beside(why, cx)),
             )
             .child(ends.ml(dp(12.)).flex().flex_none().items_center())
             .into_any_element()

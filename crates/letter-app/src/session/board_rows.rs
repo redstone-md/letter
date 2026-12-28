@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
 use letter_attention::{
-    AnswerWay, CaseId, ClosedBy, MessageKey, OwnObject, Party, Quote, Reason, ReturnItem,
+    AnswerWay, CaseId, ClosedBy, MessageKey, OwnObject, Party, Quote, Reason, ReturnItem, Rule,
     UnclearGroup,
 };
 use letter_core::Place;
@@ -14,6 +14,8 @@ use letter_mail::{Arrival, MessageId, PlaceCount};
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Board {
+    /// Mail that is here and was not judged yet.
+    pub waiting: u64,
     /// Open cases in the order of section 7.1.
     pub needs_me: Vec<CaseRow>,
     /// Closed by the other side since midnight, shown dimmed.
@@ -133,6 +135,30 @@ pub struct Unclear {
     pub entries: Vec<UnclearEntry>,
     /// The date of the oldest one that was looked at.
     pub oldest: Option<DateTime<Utc>>,
+    /// Lines of it that Now and the first look show.
+    pub shown: usize,
+}
+
+impl Unclear {
+    pub fn on_now(&self) -> impl Iterator<Item = &UnclearEntry> {
+        self.entries.iter().take(self.shown)
+    }
+
+    /// Lines that name a loss or a date.
+    pub fn pressing(&self) -> usize {
+        let entries = self.entries.iter();
+        entries.filter(|entry| entry.is_pressing()).count()
+    }
+}
+
+impl UnclearEntry {
+    /// It names a loss or a date, and only its sender or a detail is doubtful.
+    pub fn is_pressing(&self) -> bool {
+        let reasons = self.rows.iter().flat_map(|row| &row.reasons);
+        reasons
+            .into_iter()
+            .any(|reason| matches!(reason.rule, Rule::Loss | Rule::DateAndRequest))
+    }
 }
 
 /// One line. Rows that belong together are folded.

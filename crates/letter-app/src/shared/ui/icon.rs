@@ -81,7 +81,9 @@ icons! {
     Text => "text-align-start",
     Train => "train-front",
     Trash => "trash-2",
+    UserPlus => "user-plus",
     Users => "users",
+    Warning => "triangle-alert",
 }
 
 pub fn icon(name: IconName, size: impl Into<Length>, color: Hsla) -> Svg {
