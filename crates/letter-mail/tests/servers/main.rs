@@ -8,6 +8,7 @@ mod faults;
 mod gmail;
 mod health;
 mod history;
+mod jobs;
 mod kept;
 mod renewal;
 mod restart;

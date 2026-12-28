@@ -2,6 +2,7 @@
 //! and ports kept in memory.
 
 mod dovecot;
+mod gmail;
 mod mailbox;
 mod maildir;
 mod ports;
@@ -10,6 +11,7 @@ mod scripted;
 mod smtp;
 
 pub use dovecot::{Dovecot, MailLayout, PASSWORD, TOKEN};
+pub use gmail::Gmail;
 pub use mailbox::{Mailbox, letter, quick, soon};
 pub use ports::{Events, MemoryHealth, Origins};
 pub use proxy::Proxy;

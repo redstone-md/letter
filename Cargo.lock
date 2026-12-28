@@ -4311,6 +4311,7 @@ dependencies = [
  "hickory-resolver",
  "letter-accounts",
  "letter-core",
+ "letter-work",
  "lettre",
  "levenshtein_automata",
  "mail-auth",
