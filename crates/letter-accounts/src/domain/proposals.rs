@@ -8,9 +8,12 @@ use super::account::{Account, is_address};
 /// owner.
 const DELIVERIES_NEEDED: u32 = 3;
 /// A mailbox that receives a whole domain sees a new address with every spam.
+/// Rare ones make room, so that these cannot hide the addresses in use.
 const MOST_CANDIDATES: usize = 2_000;
 /// More delivery headers than this are not honest.
 const MOST_PER_MESSAGE: usize = 10;
+/// The longest address that mail servers accept.
+const LONGEST: usize = 254;
 
 /// An address that is probably the owner's. It counts only once confirmed.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -69,7 +72,7 @@ impl AddressProposals {
         let mut proposals: Vec<_> = self
             .seen
             .iter()
-            .filter(|(_, (delivered, sent))| *sent > 0 || *delivered >= DELIVERIES_NEEDED)
+            .filter(|(_, (delivered, sent))| is_used(*delivered, *sent))
             .filter(|(email, _)| {
                 !account.is_own(email)
                     && !account.declined_addresses.contains(email)
@@ -91,7 +94,12 @@ impl AddressProposals {
 
     fn tally(&mut self, email: String, delivered: u32, sent: u32) {
         if self.seen.len() >= MOST_CANDIDATES && !self.seen.contains_key(&email) {
-            return;
+            self.seen
+                .retain(|_, (delivered, sent)| is_used(*delivered, *sent));
+            // The owner does not send from thousands of addresses.
+            if self.seen.len() >= MOST_CANDIDATES && sent == 0 {
+                return;
+            }
         }
         let counts = self.seen.entry(email).or_default();
         counts.0 = counts.0.saturating_add(delivered);
@@ -99,10 +107,16 @@ impl AddressProposals {
     }
 }
 
+fn is_used(delivered: u32, sent: u32) -> bool {
+    sent > 0 || delivered >= DELIVERIES_NEEDED
+}
+
 /// Each valid address once, however often the headers repeat it.
 fn addresses<'a>(found: impl Iterator<Item = &'a str>) -> BTreeSet<String> {
     found
-        .map(|email| email.trim().to_lowercase())
+        .map(str::trim)
+        .filter(|email| email.len() <= LONGEST)
+        .map(str::to_lowercase)
         .filter(|email| is_address(email))
         .collect()
 }

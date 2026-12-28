@@ -146,9 +146,10 @@ pub(super) fn is_address(text: &str) -> bool {
     text.split_once('@').is_some_and(|(local, domain)| {
         !local.is_empty()
             && domain.contains('.')
-            && !domain.starts_with('.')
-            && !domain.ends_with('.')
+            && domain.split('.').all(|label| !label.is_empty())
             && !text.contains(char::is_whitespace)
+            // Pasted with its brackets, or two at once: it would match no mail.
+            && !text.contains(['<', '>', '(', ')', ',', ';', ':', '"'])
             && !domain.contains('@')
     })
 }
