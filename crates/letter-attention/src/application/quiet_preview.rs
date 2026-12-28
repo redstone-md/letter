@@ -103,10 +103,12 @@ fn proposed(family: &[Member], ends: &Ends) -> ProposedText {
     let parts = sentences::bounds(family);
     let prints = || family.iter().flat_map(|member| member.prints());
     let files = prints().flat_map(|print| print.file_types.iter().cloned());
+    let names = prints().map(|print| print.sender_name.clone());
     let keys = prints().map(|print| print.key.clone());
     let text = ApprovedText {
         label: newest.map_or_else(String::new, |it| it.evidence.content.subject.clone()),
         subject_mask: print.map_or_else(String::new, |it| it.subject_mask.clone()),
+        sender_names: Vec::from_iter(BTreeSet::from_iter(names)),
         keys: Vec::from_iter(BTreeSet::from_iter(keys)),
         file_types: Vec::from_iter(BTreeSet::from_iter(files)),
         state: state.map(|notice| notice.state),
@@ -164,7 +166,7 @@ fn is_quiet(example: &Example, approvals: &[Approval]) -> bool {
     approvals.iter().any(|approval| {
         approval.act == Act::Quiet
             && approval.trial_until.is_none()
-            && gate::is_text(&approval.text, &example.facts).is_ok()
+            && gate::is_quiet_text(&approval.text, &example.facts).is_ok()
     })
 }
 

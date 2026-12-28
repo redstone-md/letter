@@ -17,8 +17,14 @@ pub struct TextPrint {
     pub key: TextKey,
     pub party: Party,
     pub subject_mask: String,
+    /// The masked name beside the address of the sender. It is not part of the
+    /// key.
+    pub sender_name: String,
     /// Hashes of the masked sentences, in order, each once.
     pub sentences: Vec<u64>,
+    /// Those that the text has more than once, with their number, in order.
+    /// They are not part of the key.
+    pub repeated: Vec<(u64, u32)>,
     /// Masked picture addresses with the number of times each is shown.
     pub pictures: Vec<(String, u32)>,
     /// Registrable domains of the links, sorted.

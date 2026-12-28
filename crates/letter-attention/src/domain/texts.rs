@@ -23,6 +23,7 @@ const KEY_BYTES: usize = 16;
 /// One print for each displayed alternative.
 pub(crate) fn prints(content: &MessageContent, party: &Party, masker: &Masker) -> Vec<TextPrint> {
     let subject = masker.line(&content.subject);
+    let sender_name = masker.line(&content.sender().name);
     let mut file_types: Vec<String> = content
         .attachments
         .iter()
@@ -43,6 +44,7 @@ pub(crate) fn prints(content: &MessageContent, party: &Party, masker: &Masker) -
             let sentences = masker.sentences(&part.text);
             let mut print = print_of(part, party, &sentences);
             print.subject_mask.clone_from(&subject);
+            print.sender_name.clone_from(&sender_name);
             print.file_types.clone_from(&file_types);
             print.picture_sizes.clone_from(&picture_sizes);
             print.is_complete &= was_read;
@@ -84,6 +86,13 @@ fn print_of(part: &Alternative, party: &Party, sentences: &Sentences) -> TextPri
         key: TextKey(String::new()),
         party: party.clone(),
         subject_mask: String::new(),
+        sender_name: String::new(),
+        repeated: sentences
+            .list
+            .iter()
+            .filter(|sentence| sentence.count > 1)
+            .map(|sentence| (short_hash(&sentence.mask), sentence.count))
+            .collect(),
         sentences: sentences
             .list
             .iter()

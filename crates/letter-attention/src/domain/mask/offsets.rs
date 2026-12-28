@@ -2,7 +2,7 @@
 
 use std::ops::Range;
 
-use regex::Regex;
+use regex::{Captures, Regex};
 
 #[derive(Default)]
 pub(super) struct Masked {
@@ -20,13 +20,14 @@ impl Masked {
         self.ends.push((self.text.len(), source_end));
     }
 
-    /// Puts one sign in the place of every match.
-    pub fn collapse(mut self, pattern: &Regex, sign: char) -> Self {
+    /// Puts something shorter in the place of every match.
+    pub fn collapse(mut self, pattern: &Regex, new: fn(&Captures<'_>) -> String) -> Self {
         let mut text = String::with_capacity(self.text.len());
         let mut end = 0;
-        for found in pattern.find_iter(&self.text) {
+        for captures in pattern.captures_iter(&self.text) {
+            let found = captures.get_match();
             text.push_str(&self.text[end..found.start()]);
-            text.push(sign);
+            text.push_str(&new(&captures));
             end = found.end();
             self.joined.push((text.len(), end));
         }

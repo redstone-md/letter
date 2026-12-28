@@ -4,25 +4,27 @@
 //! not have, and whatever they all had and this mail lacks, keeps the mail in
 //! sight.
 
+mod bounds;
+
 use std::collections::HashSet;
 
 use chrono::{DateTime, Utc};
 
+pub(crate) use self::bounds::is_quiet_text;
+use self::bounds::is_text;
 use super::{
     mask::loosened,
-    pictures,
     place::{context::Context, newsletter},
     rules::Hits,
 };
 use crate::model::{
-    approval::{Approval, ApprovalId, ApprovedPart, ApprovedText, GateAnswer, Proven},
+    approval::{Approval, ApprovalId, ApprovedText, GateAnswer, Proven},
     decision::{Act, DecidedBy, Decision, NewDecision, Target},
     facts::Facts,
     finding::What,
     incident::ServiceState,
     reason::{ReasonValue, Rule},
     sender::Standing,
-    text::TextPrint,
 };
 
 /// Share of the required sentences that makes a mail a changed version.
@@ -181,62 +183,16 @@ fn check(approval: &Approval, facts: &Facts) -> Result<(), Proven> {
     if facts.sender.standing != Standing::Proven {
         return Err(Proven::IsTheSender);
     }
-    is_text(&approval.text, facts)?;
-    if approval.act == Act::Quiet {
-        has_its_end(&approval.text, facts)?;
-        speaks_for_itself(&approval.text, facts)?;
+    if approval.act != Act::Quiet {
+        return is_text(&approval.text, facts);
     }
-    Ok(())
+    is_quiet_text(&approval.text, facts)?;
+    has_its_end(&approval.text, facts)?;
+    speaks_for_itself(&approval.text, facts)
 }
 
 pub(crate) fn is_complete(facts: &Facts) -> bool {
     !facts.prints.is_empty() && facts.prints.iter().all(|print| print.is_complete)
-}
-
-/// Whether the mail stays within the bounds of this one text.
-pub(crate) fn is_text(text: &ApprovedText, facts: &Facts) -> Result<(), Proven> {
-    let prints = &facts.prints;
-    let mut pairs = Vec::with_capacity(prints.len());
-    for print in prints {
-        let part = text.parts.iter().find(|part| part.part == print.part);
-        pairs.push((part.ok_or(Proven::IsApproved)?, print));
-    }
-    if pairs.len() != text.parts.len()
-        || prints.iter().any(|it| it.subject_mask != text.subject_mask)
-    {
-        return Err(Proven::IsApproved);
-    }
-    let every = |holds: fn(&ApprovedPart, &TextPrint) -> bool, proof| {
-        let is_proven = pairs.iter().all(|(part, print)| holds(part, print));
-        is_proven.then_some(()).ok_or(proof)
-    };
-    every(
-        |part, print| is_within(&print.sentences, &part.known),
-        Proven::HasOnlyKnownSentences,
-    )?;
-    every(
-        |part, print| is_within(&part.required, &print.sentences),
-        Proven::HasEveryRequiredSentence,
-    )?;
-    every(has_known_pictures, Proven::HasOnlyKnownParts)?;
-    let has_known_files = prints
-        .iter()
-        .all(|print| is_within(&print.file_types, &text.file_types));
-    has_known_files
-        .then_some(())
-        .ok_or(Proven::HasOnlyKnownParts)
-}
-
-fn has_known_pictures(part: &ApprovedPart, print: &TextPrint) -> bool {
-    let shown = pictures::shown(print);
-    is_within(&print.link_domains, &part.link_domains)
-        && is_within(&shown, &part.known_pictures)
-        && is_within(&part.required_pictures, &shown)
-}
-
-fn is_within<T: Eq + std::hash::Hash>(some: &[T], all: &[T]) -> bool {
-    let all: HashSet<_> = all.iter().collect();
-    some.iter().all(|one| all.contains(one))
 }
 
 /// Trouble is only quiet while Letter watches for its end.
