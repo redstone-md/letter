@@ -1,32 +1,46 @@
 //! What servers added on the way: hops and the results of their checks.
 
+use chrono::{DateTime, Utc};
 use letter_core::{Hop, TraceLine};
 use mail_parser::{Headers, Host, Received};
 
-use super::headers::{date_of, unfold};
+use super::{
+    headers::{date_of, unfold},
+    reading::Reading,
+};
+
+/// The user's own server stands at the top, so later lines matter less.
+const MAX_LINES: usize = 200;
 
 /// The trace of a message, top to bottom.
-pub(super) fn trace_of(headers: Headers<'_>) -> Vec<TraceLine> {
-    headers
-        .iter()
-        .filter_map(|header| {
-            let value = || unfold(header.raw_value());
-            Some(match header.raw_name().to_ascii_lowercase().as_str() {
-                "received" => TraceLine::Received(
-                    header.value().as_received().map(hop_of).unwrap_or_default(),
-                ),
-                "authentication-results" => TraceLine::Results(value()),
-                "received-spf" => TraceLine::Spf(value()),
-                "dkim-signature" => TraceLine::Dkim(value()),
-                _ => return None,
-            })
+pub(super) fn trace_of(headers: Headers<'_>, reading: &mut Reading) -> Vec<TraceLine> {
+    let lines = headers.iter().filter_map(|header| {
+        let value = || unfold(header.raw_value());
+        Some(match header.raw_name().to_ascii_lowercase().as_str() {
+            "received" => {
+                TraceLine::Received(header.value().as_received().map(hop_of).unwrap_or_default())
+            }
+            "authentication-results" => TraceLine::Results(value()),
+            "received-spf" => TraceLine::Spf(value()),
+            "dkim-signature" => TraceLine::Dkim(value()),
+            _ => return None,
         })
-        .collect()
+    });
+    reading.take(lines, MAX_LINES)
+}
+
+/// When the user's server took the message. Only the topmost line can tell;
+/// the sender may have written the others.
+pub(super) fn arrival_in(trace: &[TraceLine]) -> Option<DateTime<Utc>> {
+    trace.iter().find_map(|line| match line {
+        TraceLine::Received(hop) => Some(hop.at),
+        _ => None,
+    })?
 }
 
 fn hop_of(line: Received<'_>) -> Hop {
     let name = |host: Option<Host<'_>>| match host? {
-        Host::Name(name) => Some(name.to_lowercase()),
+        Host::Name(name) => Some(name.trim_end_matches('.').to_lowercase()),
         Host::IpAddr(address) => Some(address.to_string()),
     };
     Hop {

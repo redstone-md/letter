@@ -1,21 +1,42 @@
 mod alternatives;
 mod calendar;
+mod charset;
+mod failure;
+mod files;
 mod headers;
+mod html;
+mod links;
 mod names;
 mod protected;
+mod reading;
 mod received;
+mod tidy;
 
 use chrono::{DateTime, TimeDelta, Utc};
-use letter_core::{Alternative, AlternativeKind, Arrival, Attachment, Gap, MessageContent};
-use mail_parser::{MessageParser, MessagePart, MessageRef, decoders::html::html_to_text};
+use letter_core::{Arrival, Gap, MessageContent, Protection};
+use mail_parser::{Message, MessageParser, MessageRef, PartFlags};
 
 use self::{
-    headers::{date_of, headers_of},
-    names::file_name,
+    alternatives::{Displayed, markup_of},
+    calendar::{calendar_of, is_calendar},
+    failure::failure_of,
+    files::Files,
+    headers::headers_of,
+    protected::{is_wrapped, protection_of},
+    reading::Reading,
+    received::arrival_in,
 };
-use crate::domain::message::{AttachedFile, HtmlBody, IncomingMessage, InlineImage, ReadStage};
+use crate::domain::message::{AttachedFile, HtmlBody, IncomingMessage, ReadStage};
 
-/// Turns RFC 5322 bytes into a message. HTML bodies become plain text.
+/// Levels of parts inside parts (specification 5.2). Deeper ones are files.
+const MAX_DEPTH: usize = 20;
+/// Every file can be saved up to this number, although fewer are examined.
+const MAX_PARTS: usize = 2000;
+/// Files named as not read when the message says nothing itself.
+const MAX_NAMED_FILES: usize = 5;
+
+/// Turns RFC 5322 bytes into a message, whatever is wrong with them. The work
+/// grows with the length of the message only.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct MimeParser;
 
@@ -31,31 +52,52 @@ impl MimeParser {
         internal_date: Option<DateTime<Utc>>,
         stage: ReadStage,
     ) -> Option<IncomingMessage> {
-        let parsed = MessageParser::new().parse(raw)?;
+        let parsed = Self::open(raw)?;
         let root = parsed.root();
-        let mut content = headers_of(root);
-        let received = parsed.all_received().next().and_then(|hop| hop.date());
-        let arrival = Arrival::decide(received.and_then(date_of), internal_date);
+        let mut reading = Reading::default();
+        let mut content = headers_of(root, &mut reading);
+        let arrival = Arrival::decide(arrival_in(&content.trace), internal_date);
         let sent_at = Self::list_date(&content, arrival);
         let rfc_id = content.message_id.clone().unwrap_or_else(|| {
-            let sender = content.sender().email;
-            format!("{}.{sender}@letter.invalid", sent_at.timestamp())
+            let digest = &content.header_digest;
+            format!("{digest}@letter.invalid")
         });
+        if root.headers().is_empty() {
+            reading.miss(Gap::Unreadable);
+        }
+        if Self::reached_limit(&parsed) {
+            reading.miss(Gap::TooLarge);
+        }
 
-        let html = Self::html(root);
         let mut body = String::new();
+        let mut html = None;
         if stage == ReadStage::Headers {
-            content.gaps.push(Gap::TextMissing);
+            reading.miss(Gap::TextMissing);
         } else {
-            body = Self::body(root);
-            content.attachments = Self::attachments(root, html.as_ref());
-            content.alternatives = Self::alternatives(root, html.as_ref(), stage);
+            let markup = markup_of(root);
+            let files = Files::new(root, markup.as_deref());
+            let displayed = Displayed::read(root, &content.subject, stage, &mut reading);
+            content.attachments = files.list();
+            content.calendar = calendar_of(root, stage == ReadStage::Complete, &mut reading);
+            content.failure = failure_of(root);
+            Self::miss_files(root, &content, displayed.has_text(), &mut reading);
+            content.alternatives = displayed.alternatives;
+            body = displayed.body;
+            html = markup.map(|markup| HtmlBody {
+                markup,
+                images: files.pictures(),
+            });
+        }
+        content.protection = protection_of(root, &content.alternatives);
+        if content.protection == Protection::Encrypted {
+            reading.miss(Gap::Encrypted);
         }
         match stage {
-            ReadStage::Excerpt => content.gaps.push(Gap::MiddleMissing),
-            ReadStage::Cut => content.gaps.push(Gap::Cut),
+            ReadStage::Excerpt => reading.miss(Gap::MiddleMissing),
+            ReadStage::Cut => reading.miss(Gap::Cut),
             ReadStage::Headers | ReadStage::Complete => {}
         }
+        content.gaps = reading.into_gaps();
         Some(IncomingMessage {
             rfc_id,
             sent_at,
@@ -64,6 +106,32 @@ impl MimeParser {
             html,
             content,
         })
+    }
+
+    /// The attached file at a position in `Message::attachments`.
+    pub fn attached_file(self, raw: &[u8], index: usize) -> Option<AttachedFile> {
+        let parsed = Self::open(raw)?;
+        let markup = markup_of(parsed.root());
+        Files::new(parsed.root(), markup.as_deref()).get(index)
+    }
+
+    fn open(raw: &[u8]) -> Option<Message<'_>> {
+        // An empty line before the headers would turn them into text.
+        MessageParser::new()
+            .max_depth(MAX_DEPTH)
+            .max_parts(MAX_PARTS)
+            .parse(raw.trim_ascii_start())
+    }
+
+    fn reached_limit(message: &Message<'_>) -> bool {
+        let limits = [
+            PartFlags::LIMIT_REACHED,
+            PartFlags::NESTING_LIMIT,
+            PartFlags::HEADER_LIMIT,
+        ];
+        message
+            .parts()
+            .any(|part| limits.iter().any(|limit| part.flags().intersects(*limit)))
     }
 
     /// A date from the future would pin the message to the top forever.
@@ -75,117 +143,29 @@ impl MimeParser {
             .unwrap_or(latest)
     }
 
-    /// Every version that a mail program may show.
-    fn alternatives(
+    /// A file matters to the rules when it stands in place of the text. Whether
+    /// the text points to one is decided there.
+    fn miss_files(
         message: MessageRef<'_>,
-        html: Option<&HtmlBody>,
-        stage: ReadStage,
-    ) -> Vec<Alternative> {
-        let plain = message
-            .text_body()
-            .filter(|part| !part.is_content_type("text", "html"))
-            .filter_map(|part| part.text())
-            .collect::<Vec<_>>()
-            .join("\n\n");
-        let plain = (!plain.trim().is_empty())
-            .then(|| Alternative::whole(AlternativeKind::Plain, tidy(&plain)));
-        let designed = html.map(|html| {
-            Alternative::whole(AlternativeKind::Html, tidy(&html_to_text(&html.markup)))
-        });
-        plain
-            .into_iter()
-            .chain(designed)
-            .map(|part| Alternative {
-                is_complete: stage == ReadStage::Complete,
-                ..part
-            })
-            .collect()
-    }
-
-    fn body(message: MessageRef<'_>) -> String {
-        let text = message.text_bodies().collect::<Vec<_>>().join("\n\n");
-        tidy(&text)
-    }
-
-    /// `None` for plain text messages. Several HTML parts follow one another.
-    fn html(message: MessageRef<'_>) -> Option<HtmlBody> {
-        let markup = message
-            .html_body()
-            .filter(|part| part.is_content_type("text", "html"))
-            .filter_map(|part| part.text().map(|text| text.into_owned()))
-            .collect::<Vec<_>>()
-            .join("\n");
-        if markup.trim().is_empty() {
-            return None;
+        content: &MessageContent,
+        has_text: bool,
+        reading: &mut Reading,
+    ) {
+        if has_text && !message.parts().any(|part| is_wrapped(&part)) {
+            return;
         }
-        let images = message
-            .parts()
-            .filter_map(|part| {
-                let content_id = part.content_id()?;
-                let is_used =
-                    markup.contains(content_id) || markup.contains(&content_id.replace('@', "%40"));
-                is_used.then(|| InlineImage {
-                    content_id: content_id.to_owned(),
-                    data: part.decoded().into_owned(),
-                })
-            })
-            .collect();
-        Some(HtmlBody { markup, images })
-    }
-
-    /// The attached file at a position in `Message::attachments`.
-    pub fn attached_file(self, raw: &[u8], index: usize) -> Option<AttachedFile> {
-        let parsed = MessageParser::new().parse(raw)?;
-        let html = Self::html(parsed.root());
-        let part = Self::attached_parts(parsed.root(), html.as_ref()).nth(index)?;
-        Some(AttachedFile {
-            name: file_name(&part, index),
-            data: part.decoded().into_owned(),
-        })
-    }
-
-    fn attachments(message: MessageRef<'_>, html: Option<&HtmlBody>) -> Vec<Attachment> {
-        Self::attached_parts(message, html)
-            .enumerate()
-            .map(|(index, part)| Attachment {
-                name: file_name(&part, index),
-                size: part.decoded_len() as u64,
-                media_type: media_type(&part),
-            })
-            .collect()
-    }
-
-    /// Pictures shown in the text are not attachments.
-    fn attached_parts<'m>(
-        message: MessageRef<'m>,
-        html: Option<&HtmlBody>,
-    ) -> impl Iterator<Item = MessagePart<'m>> {
-        message.attachments().filter(move |part| {
-            let is_shown = part.content_id().is_some_and(|id| {
-                html.is_some_and(|html| html.images.iter().any(|image| image.content_id == id))
-            });
-            !is_shown
-        })
-    }
-}
-
-fn media_type(part: &MessagePart<'_>) -> String {
-    part.content_type()
-        .and_then(|kind| Some(format!("{}/{}", kind.ctype(), kind.subtype()?).to_lowercase()))
-        .unwrap_or_default()
-}
-
-/// Text as it is stored: without trailing spaces and runs of blank lines, which
-/// converted HTML tables leave behind.
-fn tidy(text: &str) -> String {
-    let mut lines: Vec<&str> = Vec::new();
-    for line in text.lines().map(str::trim_end) {
-        let repeats_blank = line.is_empty() && lines.last().is_none_or(|last| last.is_empty());
-        if !repeats_blank {
-            lines.push(line);
+        let invitations = message.parts().filter(is_calendar).count();
+        if content.calendar.len() >= invitations.max(1) {
+            return;
+        }
+        let files = content.attachments.iter();
+        for file in files
+            .filter(|file| !file.is_signature())
+            .take(MAX_NAMED_FILES)
+        {
+            reading.miss(Gap::File(file.name.clone()));
         }
     }
-    lines.join("\n").trim_end().to_owned()
 }
 
 #[cfg(test)]
