@@ -1,0 +1,215 @@
+//! From the parts of a phrase to the steps that find it.
+
+use std::collections::HashMap;
+
+use super::Part;
+use crate::domain::demand::index::{Extent, WordId, WordIndex};
+
+/// One step of a program. Every step but `Fork` and `Jump` leads to the next.
+#[derive(Debug, Clone, Copy)]
+pub enum Step {
+    /// The word is one of this list.
+    Words(ListId),
+    Any,
+    /// Any word but one of these signs.
+    Except(ListId),
+    SentenceStart,
+    /// Tries the first way, then the second.
+    Fork(u32, u32),
+    Jump(u32),
+    Done,
+}
+
+#[derive(Debug, Default)]
+pub struct Program {
+    pub steps: Box<[Step]>,
+}
+
+pub type ListId = u32;
+
+/// The word lists of all programs of a pack, each kept once: the same set of
+/// words stands in dozens of phrases.
+#[derive(Debug, Default)]
+pub struct WordLists {
+    lists: Vec<Box<[WordId]>>,
+    known: HashMap<Box<[WordId]>, ListId>,
+}
+
+impl WordLists {
+    fn number(&mut self, mut words: Vec<WordId>) -> ListId {
+        words.sort_unstable();
+        words.dedup();
+        let words = words.into_boxed_slice();
+        if let Some(known) = self.known.get(&words) {
+            return *known;
+        }
+        let number = narrow(self.lists.len());
+        self.lists.push(words.clone());
+        self.known.insert(words, number);
+        number
+    }
+
+    /// Forgets what is only needed while programs are written.
+    pub fn finish(&mut self) {
+        self.known = HashMap::new();
+    }
+
+    pub fn of(&self, list: ListId) -> &[WordId] {
+        self.lists.get(list as usize).map_or(&[], |words| words)
+    }
+
+    pub fn holds(&self, list: ListId, ids: &[WordId]) -> bool {
+        let words = self.of(list);
+        ids.iter().any(|id| words.binary_search(id).is_ok())
+    }
+}
+
+/// Signs that may stand between two words of a phrase.
+const PAUSES: [&str; 4] = [",", ":", "#", "-"];
+/// Signs that end a clause.
+const ENDS: [&str; 3] = [",", ":", "-"];
+
+pub(super) struct Writer<'a> {
+    steps: Vec<Step>,
+    lists: &'a mut WordLists,
+    pauses: ListId,
+    /// Where a gap stops; `None` when it may pass every word.
+    ends: Option<ListId>,
+}
+
+impl<'a> Writer<'a> {
+    pub(super) fn new(
+        index: &mut WordIndex,
+        lists: &'a mut WordLists,
+        stays_in_clause: bool,
+    ) -> Self {
+        let mut signs = |signs: &[&str]| {
+            let signs = signs.iter().map(|sign| index.number(Extent::Whole, sign));
+            lists.number(signs.collect())
+        };
+        let pauses = signs(&PAUSES);
+        let ends = stays_in_clause.then(|| signs(&ENDS));
+        Self {
+            steps: Vec::new(),
+            lists,
+            pauses,
+            ends,
+        }
+    }
+
+    pub(super) fn finish(mut self) -> Program {
+        self.steps.push(Step::Done);
+        Program {
+            steps: self.steps.into_boxed_slice(),
+        }
+    }
+
+    pub(super) fn write(&mut self, parts: &[Part]) {
+        let mut may_pause = false;
+        for part in parts {
+            match part {
+                Part::Gap(most) => {
+                    let end = narrow(self.steps.len() + 2 * most);
+                    for _ in 0..*most {
+                        // The nearest word wins, so going on comes first.
+                        let next = self.here() + 1;
+                        self.steps.push(Step::Fork(end, next));
+                        self.steps.push(self.ends.map_or(Step::Any, Step::Except));
+                    }
+                    may_pause = false;
+                }
+                Part::SentenceStart => self.steps.push(Step::SentenceStart),
+                Part::Optional(part) => {
+                    self.optional(|writer| writer.word_part(part, may_pause));
+                }
+                part => {
+                    self.word_part(part, may_pause);
+                    may_pause = true;
+                }
+            }
+        }
+    }
+
+    fn word_part(&mut self, part: &Part, may_pause: bool) {
+        if may_pause {
+            let pauses = self.pauses;
+            self.optional(|writer| writer.steps.push(Step::Words(pauses)));
+        }
+        match part {
+            Part::Word(word) => self.words(vec![*word]),
+            Part::Choice(ways) => self.choice(ways),
+            other => self.write(std::slice::from_ref(other)),
+        }
+    }
+
+    fn words(&mut self, words: Vec<WordId>) {
+        let list = self.lists.number(words);
+        self.steps.push(Step::Words(list));
+    }
+
+    /// Single words become one step, however many there are. Longer ways are
+    /// tried before them.
+    fn choice(&mut self, ways: &[Vec<Part>]) {
+        let mut words = Vec::new();
+        let mut longer: Vec<&[Part]> = Vec::new();
+        for way in ways {
+            if !single_words(way, &mut words) {
+                longer.push(way);
+            }
+        }
+        let mut ends = Vec::new();
+        for (index, way) in longer.iter().enumerate() {
+            let is_last = words.is_empty() && index + 1 == longer.len();
+            let fork = self.steps.len();
+            if !is_last {
+                self.steps.push(Step::Fork(0, 0));
+            }
+            self.write(way);
+            if !is_last {
+                ends.push(self.steps.len());
+                self.steps.push(Step::Jump(0));
+                self.steps[fork] = Step::Fork(narrow(fork) + 1, self.here());
+            }
+        }
+        if !words.is_empty() {
+            self.words(words);
+        }
+        let end = self.here();
+        for jump in ends {
+            self.steps[jump] = Step::Jump(end);
+        }
+    }
+
+    fn optional(&mut self, write: impl FnOnce(&mut Self)) {
+        let fork = self.steps.len();
+        self.steps.push(Step::Fork(0, 0));
+        write(self);
+        self.steps[fork] = Step::Fork(narrow(fork) + 1, self.here());
+    }
+
+    fn here(&self) -> u32 {
+        narrow(self.steps.len())
+    }
+}
+
+/// Programs and lists are parts of one pack; the compiler refuses any that
+/// would come near this limit.
+fn narrow(number: usize) -> u32 {
+    u32::try_from(number).unwrap_or(u32::MAX)
+}
+
+/// Collects the words when the way consists of nothing but one of them.
+fn single_words(way: &[Part], words: &mut Vec<WordId>) -> bool {
+    match way {
+        [Part::Word(word)] => words.push(*word),
+        [Part::Choice(ways)] => {
+            let known = words.len();
+            if !ways.iter().all(|way| single_words(way, words)) {
+                words.truncate(known);
+                return false;
+            }
+        }
+        _ => return false,
+    }
+    true
+}

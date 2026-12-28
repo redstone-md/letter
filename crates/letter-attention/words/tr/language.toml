@@ -1,0 +1,33 @@
+# Turkish: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Turkish"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# Languages that Letter does not have look like this one.
+has_lookalikes = true
+# Every letter outside a to z, small.
+letters = "âçğıîöşüû"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "bir", "o", "bu", "için", "çok", "ne", "un", "ve", "ben", "onu", "var", "daha", "i", "bunu",
+  "onun", "kadar", "şey", "değil", "bana", "mi", "iyi", "olduğunu", "her", "nin", "zaman", "a",
+  "benim", "da", "söyledi", "mı", "neden", "hiç", "sadece", "de", "gibi", "beni", "yok",
+  "gerçekten", "nasıl", "istiyorum", "sana", "hakkında", "ona", "senin", "en", "sen", "burada",
+  "yardım", "onlar", "önce", "biz", "musun", "ile", "etti", "ye", "ama", "ya", "seni", "biraz",
+  "u", "lütfen", "yi", "zorunda", "fazla", "yapmak", "asla", "olarak", "mu", "şimdi", "sonra",
+  "büyük", "misin", "gün", "şeyi", "hiçbir", "bütün", "üç", "leyla", "bugün", "geri", "yeni",
+  "başka", "gece", "hâlâ", "artık", "dan", "la", "ali", "biliyorum", "izin", "bunun", "güzel",
+  "kız", "sanırım", "oldu", "kim", "tek", "olacak", "etmek", "uzun", "dün", "yarın", "olmak",
+  "biliyor", "görünüyor", "istiyor", "ki", "kişi", "birlikte", "fransızca", "son", "değilim",
+  "para", "orada", "bize", "yıl", "vardı", "yemek", "nereli", "muhtemelen", "gitmek", "doğru",
+  "herkes", "hafta", "hangi", "eve", "bile", "aynı", "gerektiğini", "yaptı", "onları", "olan",
+  "saat", "kendi", "satın", "değildi", "nerede", "oldukça", "iki", "gerekiyor", "kötü", "aldı",
+  "onunla", "bizim", "ziyaret", "verdi", "birkaç", "geç", "nın", "kimse", "erkek", "gitti",
+  "onların", "kabul", "istemiyorum", "tekrar", "geçen", "mutlu", "iş", "emin", "şu", "buraya",
+  "ediyorum", "olur", "seninle", "henüz", "evde", "neredeyse", "olmadığını", "geldi", "olabilir",
+  "söyle", "az", "akşam", "istedi", "kaç", "düşünüyor", "biri", "fark", "miyim", "birçok", "zor",
+  "kez", "karar", "tüm", "küçük", "yapmayı", "araba", "ilk", "düşünüyorum", "tarafından",
+  "bilmiyorum", "böyle", "tane", "eski", "adam", "olduğu", "değildir", "kitap", "yoktu"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

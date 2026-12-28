@@ -1,0 +1,32 @@
+# Maltese: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Maltese"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# Every letter outside a to z, small.
+letters = "àċġħìòùżèé"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "jrid", "l", "il", "rima", "jista", "dejjem", "ma", "kien", "tabib", "it", "lil", "hu", "jien",
+  "fuq", "huwa", "pprova", "li", "jara", "fil", "mar", "jorqod", "dan", "waħdu", "enrico", "biex",
+  "tal", "se", "paul", "m", "sab", "snienu", "minn", "jħobb", "hija", "ikun", "qed", "id",
+  "jipprova", "lit", "tiegħu", "ktieb", "joqgħod", "aktar", "dak", "għandi", "d", "xogħol",
+  "għaliex", "dar", "kull", "tajjeb", "jistax", "reġa", "fejn", "xejn", "ta", "mill", "imur",
+  "ix", "jaħsel", "fl", "dinja", "jilgħab", "kollha", "jaqra", "hemm", "ukoll", "ftit", "iniex",
+  "b", "is", "mejda", "qiegħed", "arloġġ", "nies", "wisq", "tiegħek", "jilbes", "tiegħi", "bżonn",
+  "tagħmel", "oħra", "jċempel", "in", "t", "meta", "belt", "titkellem", "din", "kont", "wara",
+  "kollox", "hi", "jinġiebu", "ordna", "dokumenti", "jgħin", "fix", "kamra", "jaf", "kċina",
+  "jew", "jiġi", "bank", "skużani", "jkolli", "qabel", "jimxi", "mhux", "kmieni", "forn",
+  "jinbidel", "pizza", "stefan", "daħal", "jixrob", "naħseb", "għandna", "isptar", "tmur", "f",
+  "jisma", "għandniex", "ħasel", "tnejn", "wieħed", "sena", "differenti", "u", "iżda", "rrid",
+  "kważi", "alġerija", "tifla", "żiemel", "għandha", "millie", "jaħdem", "jgħix", "qtates",
+  "ġurnata", "kbira", "jibqa", "hawn", "taljan", "bit", "jiġġieled", "iktar", "ommu", "biss",
+  "mod", "bil", "malajr", "xi", "qal", "bl", "jitkellem", "kafè", "fih", "jagħmel", "isir",
+  "madwar", "ikel", "kompla", "ivvutajt", "ra", "jiena", "min", "flus", "bħalissa", "kulħadd",
+  "wikipedija", "merħba", "int", "kelb", "couch", "imħuħ", "sabha", "offra", "jsajjar", "ommi",
+  "tnaddaf", "terapista", "bieb", "ħabbat", "televiżjoni", "inbusha", "ipprovajt", "tgħid",
+  "almenu", "tista", "grazzi", "nduna", "jitfi", "wasal", "karozza", "nesa", "dwal", "malli",
+  "miġugħ"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

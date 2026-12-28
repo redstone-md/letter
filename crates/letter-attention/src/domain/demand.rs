@@ -1,30 +1,43 @@
 //! Losses, demands, requests, case numbers and own objects.
 
 mod case_number;
+mod check;
+mod elision;
 mod endings;
 mod findings;
 mod fold;
+mod head;
 mod hits;
 mod index;
 mod lexicon;
 mod matcher;
 mod objects;
+mod pack;
+mod packs;
 mod pattern;
+mod phrases;
 mod reading;
 mod reports;
 mod rest;
+mod spelling;
 mod tokens;
+mod topic;
 mod vocabulary;
 mod withdrawn;
 mod zones;
 
+pub use check::Mistake;
+pub use fold::plain;
+pub use head::{DateOrder, Head, Trust};
 pub use hits::Hits;
 pub use index::WordIndex;
-pub use lexicon::{Lexicon, Topic};
-pub use matcher::Matcher;
-pub use pattern::{Compiler, Sets};
+pub use lexicon::Lexicon;
+pub use packs::{Packs, PacksError};
+pub use pattern::{Compiler, Sets, WordLists};
+pub use phrases::Phrases;
 pub use reading::WordRules;
 pub use rest::Rest;
-pub use tokens::{Span, Text};
+pub use tokens::{Span, Text, Token};
+pub use topic::Topic;
 pub use vocabulary::{Vocabulary, WordSet};
 pub use zones::{Zone, forward_counts, own_length};

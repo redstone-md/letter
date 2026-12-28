@@ -12,6 +12,7 @@ pub mod figure;
 pub mod finding;
 pub mod history;
 pub mod incident;
+pub mod language;
 pub mod look;
 pub mod parties;
 pub mod placement;

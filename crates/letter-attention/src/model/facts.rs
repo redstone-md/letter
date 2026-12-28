@@ -4,8 +4,9 @@ use serde::{Deserialize, Serialize};
 
 use super::{
     figure::FoundFigure,
-    finding::{AutomaticAnswer, Finding, Language},
+    finding::{AutomaticAnswer, Finding},
     incident::StateNotice,
+    language::Language,
     parties::Party,
     sender::{Proof, Relation, Standing},
     text::TextPrint,

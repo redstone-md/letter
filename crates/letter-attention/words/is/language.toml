@@ -1,0 +1,32 @@
+# Icelandic: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Icelandic"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# Languages that Letter does not have look like this one.
+has_lookalikes = true
+# Every letter outside a to z, small.
+letters = "áæðéíóöþúý"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "að", "er", "ég", "í", "ekki", "á", "það", "hann", "við", "þú", "hún", "til", "og", "var",
+  "sem", "þetta", "mér", "með", "af", "fyrir", "um", "eru", "þér", "hvað", "en", "mig", "fara",
+  "honum", "því", "þig", "svo", "vera", "hefur", "mjög", "ertu", "þau", "gera", "minn", "eftir",
+  "hef", "eins", "hans", "út", "þegar", "okkar", "ert", "mun", "verður", "hver", "þessi",
+  "hverju", "ef", "frá", "hafa", "vel", "hvernig", "segja", "gær", "sér", "svona", "tíma", "of",
+  "sé", "aftur", "getur", "mikið", "okkur", "hvar", "vinsamlegast", "allt", "kom", "get", "dag",
+  "verið", "ekkert", "fór", "tala", "upp", "úr", "ráðlagði", "koma", "hversu", "mín", "hennar",
+  "sagði", "þið", "hana", "þinn", "klukkan", "henni", "alltaf", "þarf", "langar", "ættir", "eða",
+  "taka", "mitt", "sá", "bara", "þín", "enn", "enginn", "þess", "fer", "erum", "maður", "hér",
+  "væri", "aldrei", "eitthvað", "læra", "fá", "þitt", "yfir", "geturðu", "mínum", "heldur",
+  "fólk", "sinni", "áður", "tók", "vegna", "sig", "kemur", "hvaða", "hvort", "þar", "einn",
+  "heim", "má", "morgun", "bill", "mína", "þeir", "átt", "bók", "ætti", "voru", "finnst", "nú",
+  "þessa", "oft", "hafði", "veit", "dyrnar", "líkar", "ár", "meira", "sínum", "kann", "þessu",
+  "borða", "lesa", "þá", "hjá", "hugsa", "rétt", "undir", "gert", "viltu", "kaupa", "hérna",
+  "þeim", "verða", "verðum", "hvenær", "hefurðu", "núna", "gerði", "allir", "bækur", "hvert",
+  "þína", "hvers", "pabbi", "vil", "vildi", "margar", "sjá", "saman", "tíu", "lengi", "búinn",
+  "mundi", "elska", "öll", "sama", "held", "drekka", "lengur", "þessum", "gaman", "fékk", "inn",
+  "geta", "satt", "þær", "niður", "gæti", "áfram"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

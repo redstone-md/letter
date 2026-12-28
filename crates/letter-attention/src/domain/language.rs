@@ -1,300 +1,268 @@
-//! Which language a text is written in.
+//! Which languages a mail is written in, and whether its rules may judge it.
 
-use letter_core::{MessageContent, SectionKind};
-use whatlang::{Info, Lang, detect};
+use std::{collections::BTreeSet, sync::Arc};
 
-use crate::model::finding::Language;
+use letter_core::MessageContent;
+
+use self::{
+    detector::{Detector, Opinion},
+    parts::{letters, split},
+    signs::{by_letters, by_signs, is_plain_czech},
+    statistics::{Guess, Statistics, is_counted},
+};
+use super::demand::{Head, Packs};
+use crate::model::language::Language;
+
+mod detector;
+mod parts;
+mod signs;
+mod statistics;
 
 /// Letters without which a guess is worthless.
 const SHORTEST: usize = 25;
-/// What people answer in a word or two. Only a text made of nothing else is
-/// recognised by them.
-const SHORT_ANSWERS: [(Language, &[&str]); 4] = [
-    (
-        Language::English,
-        &[
-            "ok", "okay", "yes", "no", "thanks", "thank", "you", "many", "very", "much", "fine",
-            "great", "agreed", "done", "got", "it", "all", "good", "perfect", "sure", "see", "bye",
-            "hi", "hello", "dear", "cheers", "sounds", "will", "do", "well", "received",
-        ],
-    ),
-    (
-        Language::Russian,
-        &[
-            "да",
-            "нет",
-            "ок",
-            "окей",
-            "хорошо",
-            "спасибо",
-            "большое",
-            "понял",
-            "поняла",
-            "понятно",
-            "ясно",
-            "договорились",
-            "отлично",
-            "супер",
-            "привет",
-            "пока",
-            "готово",
-            "принято",
-            "согласен",
-            "согласна",
-            "вам",
-            "тебе",
-            "получил",
-            "получила",
-        ],
-    ),
-    (
-        Language::Ukrainian,
-        &[
-            "так",
-            "ні",
-            "ок",
-            "добре",
-            "дякую",
-            "дуже",
-            "зрозумів",
-            "зрозуміла",
-            "зрозуміло",
-            "ясно",
-            "домовились",
-            "домовилися",
-            "чудово",
-            "супер",
-            "привіт",
-            "бувай",
-            "готово",
-            "згоден",
-            "згодна",
-            "вам",
-            "тобі",
-            "отримав",
-            "отримала",
-        ],
-    ),
-    (
-        Language::Czech,
-        &[
-            "ano",
-            "ne",
-            "ok",
-            "jo",
-            "dobře",
-            "dobrý",
-            "den",
-            "díky",
-            "moc",
-            "děkuji",
-            "děkuju",
-            "jasně",
-            "rozumím",
-            "domluveno",
-            "platí",
-            "super",
-            "výborně",
-            "skvělé",
-            "ahoj",
-            "hotovo",
-            "souhlasím",
-            "mějte",
-            "se",
-            "mám",
-            "to",
-        ],
-    ),
-];
 /// A paragraph of this many letters in a foreign language is not a name or a
 /// quotation: the rules did not understand the mail.
 const PARAGRAPH: usize = 160;
 const EXAMINED: usize = 6_000;
-/// Small English words that are no words in Czech, Polish, German or Dutch.
-const ENGLISH: [&str; 30] = [
-    "and", "are", "be", "been", "can", "did", "for", "from", "has", "have", "how", "if", "it",
-    "me", "my", "not", "of", "our", "please", "thank", "thanks", "that", "the", "this", "we",
-    "what", "will", "with", "you", "your",
-];
-/// Small Czech words that Slovak and Polish write differently.
-const CZECH: [&str; 9] = [
-    "jsme", "jsem", "jste", "jsou", "není", "nebo", "pokud", "díky", "který",
-];
-/// The same without accents, which statistics take for Slovene or Croatian.
-/// Two of them settle it.
-const PLAIN_CZECH: [&str; 10] = [
-    "jsme", "jsem", "jste", "jsou", "neni", "nebo", "pokud", "ktery", "jeste", "protoze",
-];
-/// Small Ukrainian words that are no words in Russian.
-const UKRAINIAN: [&str; 14] = [
-    "як",
-    "що",
-    "щоб",
-    "бо",
-    "чи",
-    "від",
-    "ось",
-    "але",
-    "або",
-    "це",
-    "цей",
-    "якщо",
-    "ще",
-    "добрий",
-];
-/// `whatlang` calls short texts unreliable even when it is right about them.
-const SURE: f64 = 0.35;
+/// Statistics need no more of a text than this.
+const SAMPLE: usize = 1_500;
 
-/// `None` when the text is too short or not in one of the four languages.
-pub fn language_of(content: &MessageContent) -> Option<Language> {
-    let mut paragraphs = Vec::new();
-    for alternative in &content.alternatives {
-        let own = alternative.pieces(SectionKind::Newest);
-        let words: Vec<String> = own
-            .flat_map(|(_, piece)| piece.split("\n\n"))
-            .map(words)
-            .collect();
-        if letters(&words) > letters(&paragraphs) {
-            paragraphs = words;
+/// The languages of one mail.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Heard {
+    /// Set only when everything the sender wrote is in this one language and
+    /// its pack may judge.
+    pub language: Option<Language>,
+    /// What the text as a whole sounds like, the best guess first.
+    pub likely: Vec<Language>,
+    /// Whose words read the mail, in a fixed order.
+    pub packs: Vec<Language>,
+}
+
+pub struct Listener {
+    detector: Detector,
+    packs: Arc<Packs>,
+}
+
+impl Listener {
+    pub fn new(packs: &Arc<Packs>) -> Self {
+        Self {
+            detector: Detector::new(packs),
+            packs: Arc::clone(packs),
         }
     }
-    if letters(&paragraphs) < PARAGRAPH {
-        paragraphs.push(words(&content.subject));
-    }
-    if let Some(language) = short_answer(content) {
-        return Some(language);
-    }
-    if letters(&paragraphs) < SHORTEST {
-        return None;
-    }
-    let mut whole = paragraphs.join(" ");
-    whole.truncate(whole.floor_char_boundary(EXAMINED));
-    let is_foreign = |text: &String| {
-        letters(std::slice::from_ref(text)) >= PARAGRAPH
-            && detect(text).is_some_and(|info| info.is_reliable() && known(&info).is_none())
-            && !is_plain_czech(text)
-    };
-    if paragraphs.iter().take(200).any(is_foreign) {
-        return None;
-    }
-    let guess = detect(&whole);
-    if let Some(info) = guess
-        .as_ref()
-        .filter(|info| info.is_reliable() || info.confidence() >= SURE)
-        && letters(&paragraphs) >= PARAGRAPH
-    {
-        let plain = || is_plain_czech(&whole).then_some(Language::Czech);
-        return known(info)
-            .map(|language| by_letters(&whole, language))
-            .or_else(plain);
-    }
-    // Statistics take short Russian for Bulgarian and short English for
-    // anything, while a single letter or a few small words settle it.
-    by_signs(&whole).or_else(|| {
-        let is_enough =
-            |info: &Info| info.is_reliable() || matches!(info.lang(), Lang::Ces | Lang::Rus);
-        known(&guess.filter(is_enough)?)
-    })
-}
 
-/// "Ok, thanks!" is too short for statistics, and every word of it is known.
-fn short_answer(content: &MessageContent) -> Option<Language> {
-    let own: Vec<String> = content
-        .alternatives
-        .iter()
-        .flat_map(|alternative| alternative.pieces(SectionKind::Newest))
-        .map(|(_, piece)| piece.to_lowercase())
-        .collect();
-    if letters(&own) >= SHORTEST {
-        return None;
+    pub fn hear(&self, content: &MessageContent) -> Heard {
+        let paragraphs = parts::own(content, PARAGRAPH);
+        let mut whole = paragraphs.join(" ");
+        whole.truncate(whole.floor_char_boundary(EXAMINED));
+        let opinion = self.detector.hear(split(&whole));
+        let language = self.judge(content, &paragraphs, &whole, &opinion);
+        let likely = match language {
+            Some(language) => vec![language],
+            None => opinion.likely.clone(),
+        };
+        let packs = self.readers(content, language, &opinion);
+        Heard {
+            language,
+            likely,
+            packs,
+        }
     }
-    let words: Vec<&str> = own
-        .iter()
-        .flat_map(|text| text.split(|sign: char| !sign.is_alphanumeric()))
-        .filter(|word| !word.is_empty())
-        .collect();
-    let known = SHORT_ANSWERS
-        .iter()
-        .find(|(_, answers)| words.iter().all(|word| answers.contains(word)));
-    known
-        .filter(|_| !words.is_empty())
-        .map(|(language, _)| *language)
-}
 
-/// Judges by letters and words that the neighbouring languages do not have.
-fn by_signs(text: &str) -> Option<Language> {
-    let text = text.to_lowercase();
-    let has = |signs: &str| text.contains(|sign| signs.contains(sign));
-    // Bulgarian has the soft sign only before "о".
-    let has_soft_sign = || {
-        text.match_indices('ь')
-            .any(|(index, sign)| !text[index + sign.len()..].starts_with('о'))
-    };
-    if has("іїєґ") {
-        return (!has("ыэъёў")).then_some(Language::Ukrainian);
-    }
-    let words: Vec<&str> = text
-        .split(|sign: char| !sign.is_alphabetic())
-        .filter(|word| !word.is_empty())
-        .collect();
-    if !has("ыэёъ") && words.iter().any(|word| UKRAINIAN.contains(word)) {
-        return Some(Language::Ukrainian);
-    }
-    if has("ыэё") || has_soft_sign() {
-        return Some(Language::Russian);
-    }
-    if has("ěřů") || words.iter().any(|word| CZECH.contains(word)) {
-        return Some(Language::Czech);
-    }
-    let english = words.iter().filter(|word| ENGLISH.contains(word)).count();
-    (text.is_ascii() && english > 0 && english * 7 >= words.len()).then_some(Language::English)
-}
-
-fn is_plain_czech(text: &str) -> bool {
-    let text = text.to_lowercase();
-    let words: Vec<&str> = text.split(|sign: char| !sign.is_alphabetic()).collect();
-    let known = PLAIN_CZECH.iter().filter(|word| words.contains(word));
-    text.is_ascii() && known.count() > 1
-}
-
-/// The text without links, addresses and numbers.
-fn words(paragraph: &str) -> String {
-    let is_word =
-        |word: &&str| !word.contains(['@', '/', '_']) && word.contains(char::is_alphabetic);
-    let kept: Vec<&str> = paragraph.split_whitespace().filter(is_word).collect();
-    kept.join(" ")
-}
-
-fn letters(paragraphs: &[String]) -> usize {
-    paragraphs
-        .iter()
-        .map(|text| text.chars().filter(|sign| sign.is_alphabetic()).count())
-        .sum()
-}
-
-fn known(info: &Info) -> Option<Language> {
-    match info.lang() {
-        Lang::Rus => Some(Language::Russian),
-        Lang::Ukr => Some(Language::Ukrainian),
-        Lang::Ces => Some(Language::Czech),
-        Lang::Eng => Some(Language::English),
-        _ => None,
-    }
-}
-
-/// Russian and Ukrainian differ in letters that the other one does not have.
-fn by_letters(text: &str, guess: Language) -> Language {
-    let count = |signs: &str| text.chars().filter(|sign| signs.contains(*sign)).count();
-    match guess {
-        Language::Russian | Language::Ukrainian => {
-            let ukrainian = count("іїєґІЇЄҐ");
-            let russian = count("ыэъёЫЭЪЁ");
-            match ukrainian.cmp(&russian) {
-                std::cmp::Ordering::Greater => Language::Ukrainian,
-                std::cmp::Ordering::Less => Language::Russian,
-                std::cmp::Ordering::Equal => guess,
+    /// The packs for every part of the mail. A part that is not clear is read
+    /// by several.
+    fn readers(
+        &self,
+        content: &MessageContent,
+        language: Option<Language>,
+        whole: &Opinion,
+    ) -> Vec<Language> {
+        // Program reports and set phrases are English everywhere.
+        let mut readers = BTreeSet::from([Language::English]);
+        readers.extend(language);
+        let mut unclear: Vec<&str> = Vec::new();
+        let parts = parts::all(content);
+        for part in &parts {
+            let opinion = self.detector.hear(part.iter().copied());
+            if opinion.is_strong() {
+                let length: usize = part.iter().map(|word| word.len()).sum();
+                self.add(&opinion.likely, length < PARAGRAPH, &mut readers);
+            } else {
+                unclear.extend(part);
             }
         }
-        _ => guess,
+        if readers.len() == 1 {
+            self.add(&whole.likely, true, &mut readers);
+        }
+        let opinion = self.detector.hear(unclear);
+        let is_new = !opinion.likely.iter().any(|likely| readers.contains(likely));
+        if is_new && (opinion.hits > 1 || readers.len() == 1) {
+            self.add(&opinion.likely, true, &mut readers);
+        }
+        readers.into_iter().collect()
     }
+
+    fn add(&self, likely: &[Language], is_short: bool, readers: &mut BTreeSet<Language>) {
+        for language in likely {
+            readers.insert(*language);
+            let Some(head) = self.packs.head(*language) else {
+                continue;
+            };
+            readers.extend(&head.twins);
+            if is_short {
+                readers.extend(&head.relatives);
+            }
+        }
+    }
+
+    /// `None` when the text is too short, or any larger part of it is not in a
+    /// language whose pack may judge.
+    fn judge(
+        &self,
+        content: &MessageContent,
+        paragraphs: &[String],
+        whole: &str,
+        opinion: &Opinion,
+    ) -> Option<Language> {
+        if let Some(language) = self.short_answer(content) {
+            return Some(language);
+        }
+        let length = letters(paragraphs);
+        if length < SHORTEST {
+            return None;
+        }
+        let long = paragraphs
+            .iter()
+            .filter(|text| letters(std::slice::from_ref(text)) >= PARAGRAPH);
+        if long.take(200).any(|text| !self.is_understood(text)) {
+            return None;
+        }
+        if let Some(language) = self.plain(opinion) {
+            return Some(language);
+        }
+        let statistics = Statistics::of(sample(whole));
+        let guess = self
+            .by_statistics(&statistics, whole, length)
+            .filter(|language| {
+                !opinion.is_strong() || opinion.likely.contains(language) || !opinion.is_plain()
+            });
+        guess.or_else(|| self.by_words(opinion, &statistics))
+    }
+
+    /// The language when its words leave no doubt.
+    fn plain(&self, opinion: &Opinion) -> Option<Language> {
+        let [language] = opinion.likely[..] else {
+            return None;
+        };
+        let head = self.trusted(language)?;
+        (opinion.is_plain() && !head.has_lookalikes).then_some(language)
+    }
+
+    fn trusted(&self, language: Language) -> Option<&Head> {
+        let head = self.packs.head(language)?;
+        self.packs.is_trusted(language).then_some(&**head)
+    }
+
+    /// Whether a long paragraph is in a language whose pack may judge.
+    fn is_understood(&self, text: &str) -> bool {
+        let opinion = self.detector.hear(split(text));
+        if self.plain(&opinion).is_some() {
+            return true;
+        }
+        let is_trusted = |language: &Language| self.packs.is_trusted(*language);
+        if opinion.is_plain() && !opinion.likely.iter().all(is_trusted) {
+            return false;
+        }
+        let statistics = Statistics::of(sample(text));
+        let is_foreign = match statistics.guess() {
+            Some(Guess::Known(language)) => !is_trusted(&language),
+            Some(Guess::Foreign) => true,
+            None => false,
+        };
+        !(statistics.is_reliable() && is_foreign) || is_plain_czech(text)
+    }
+
+    /// English, Russian, Ukrainian and Czech, whose neighbours are told apart
+    /// by signs of their own.
+    fn by_statistics(
+        &self,
+        statistics: &Statistics,
+        whole: &str,
+        length: usize,
+    ) -> Option<Language> {
+        let guess = match statistics.guess() {
+            Some(Guess::Known(language)) if is_signed(language) => Some(language),
+            _ => None,
+        };
+        if statistics.is_likely() && length >= PARAGRAPH {
+            let plain = || is_plain_czech(whole).then_some(Language::Czech);
+            return guess
+                .map(|language| by_letters(whole, language))
+                .or_else(plain);
+        }
+        // Statistics take short Russian for Bulgarian and short English for
+        // anything, while a single letter or a few small words settle it.
+        by_signs(whole).or_else(|| {
+            let is_enough = |language: &Language| {
+                statistics.is_reliable() || matches!(language, Language::Czech | Language::Russian)
+            };
+            guess.filter(is_enough)
+        })
+    }
+
+    /// Any other language, when its words are clear and nothing speaks
+    /// against it.
+    fn by_words(&self, opinion: &Opinion, statistics: &Statistics) -> Option<Language> {
+        let best = *opinion.likely.first()?;
+        let is_clear = opinion.is_strong()
+            && opinion.coverage >= 0.25
+            && opinion
+                .likely
+                .iter()
+                .all(|language| self.packs.is_trusted(*language));
+        let is_denied = statistics.is_reliable()
+            && match statistics.guess() {
+                Some(Guess::Known(language)) => {
+                    is_counted(best) && !opinion.likely.contains(&language)
+                }
+                Some(Guess::Foreign) => true,
+                None => false,
+            };
+        (is_clear && !is_denied).then_some(best)
+    }
+
+    /// "Ok, thanks!" is too short for statistics, and every word of it is
+    /// known.
+    fn short_answer(&self, content: &MessageContent) -> Option<Language> {
+        let own: Vec<String> = parts::newest(content);
+        if letters(&own) >= SHORTEST {
+            return None;
+        }
+        let words: Vec<&str> = own
+            .iter()
+            .flat_map(|text| text.split(|sign: char| !sign.is_alphanumeric()))
+            .filter(|word| !word.is_empty())
+            .collect();
+        let fits = |head: &Head| {
+            let is_known = |word: &&str| head.answers.iter().any(|answer| answer == word);
+            words.iter().all(is_known)
+        };
+        self.packs
+            .heads()
+            .find(|(language, head)| self.packs.is_trusted(*language) && fits(head))
+            .filter(|_| !words.is_empty())
+            .map(|(language, _)| language)
+    }
+}
+
+fn is_signed(language: Language) -> bool {
+    matches!(
+        language,
+        Language::English | Language::Russian | Language::Ukrainian | Language::Czech
+    )
+}
+
+fn sample(text: &str) -> &str {
+    &text[..text.floor_char_boundary(SAMPLE)]
 }

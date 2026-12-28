@@ -1,0 +1,32 @@
+# Galician: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Galician"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# What a short text is easily taken for.
+relatives = ["es", "pt"]
+# Every letter outside a to z, small.
+letters = "áéíñóúüï"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "a", "o", "que", "de", "non", "é", "e", "un", "os", "unha", "do", "en", "se", "máis", "as",
+  "da", "para", "por", "no", "ao", "el", "son", "está", "na", "meu", "ela", "á", "miña", "súa",
+  "con", "hai", "como", "seu", "ten", "me", "moi", "dos", "todo", "esta", "cando", "teño", "eu",
+  "pero", "este", "ser", "foi", "ou", "só", "xa", "quen", "vida", "estou", "moito", "seus",
+  "casa", "aínda", "pode", "tempo", "teu", "das", "día", "facer", "sen", "podo", "nada", "agora",
+  "sempre", "onde", "lingua", "nunca", "pola", "amor", "era", "aquí", "ti", "tan", "mañá", "polo",
+  "ben", "novo", "iso", "mesmo", "home", "noite", "están", "anos", "hoxe", "nos", "lle", "tes",
+  "inglés", "traballo", "isto", "túa", "todos", "mundo", "estaba", "quero", "te", "dous", "deus",
+  "nai", "entre", "corazón", "ás", "coma", "favor", "porque", "algo", "fai", "podes", "sobre",
+  "vai", "xente", "mellor", "cada", "ver", "sei", "estás", "coa", "ninguén", "aos", "min",
+  "falar", "antes", "pai", "despois", "vou", "tarde", "menos", "moitas", "mentres", "vez", "ese",
+  "coche", "nosa", "esa", "ata", "pouco", "frases", "moitos", "dun", "libro", "eles", "cartos",
+  "muller", "ter", "co", "che", "linguas", "súas", "ollos", "nome", "nun", "estar", "bo",
+  "demasiado", "dixo", "morte", "contra", "meus", "gran", "aprender", "durante", "erro", "case",
+  "veces", "escola", "nin", "tres", "todas", "di", "tatoeba", "frase", "boa", "dicir", "canto",
+  "nunha", "ir", "auga", "verdade", "dende", "cidade", "sexa", "ano", "teus", "así", "fala",
+  "difícil", "si", "creo", "días", "guerra", "teñen", "persoas", "dúas", "vivir", "hora",
+  "historia", "persoa"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

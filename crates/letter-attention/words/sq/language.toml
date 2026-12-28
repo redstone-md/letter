@@ -1,0 +1,30 @@
+# Albanian: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Albanian"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# Every letter outside a to z, small.
+letters = "çë"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "të", "e", "nuk", "në", "është", "i", "një", "do", "më", "për", "që", "unë", "me", "shumë",
+  "po", "se", "kam", "jam", "ka", "ajo", "te", "dhe", "ju", "ta", "u", "ishte", "ai", "janë",
+  "ti", "mund", "kjo", "nga", "ç", "ne", "dua", "farë", "mirë", "a", "si", "duhet", "mos", "jo",
+  "ke", "pse", "këtu", "tij", "apo", "parë", "këtë", "gjuhë", "kush", "ata", "pa", "ime", "ku",
+  "kurrë", "shkon", "duke", "kombësie", "çfarë", "isha", "pëlqen", "atë", "shqiptarët", "tha",
+  "tjetër", "gjithë", "di", "keni", "kemi", "t", "tyre", "shkoj", "mendoj", "shtëpi", "kur",
+  "lutem", "sot", "ishin", "ky", "tuaj", "im", "asgjë", "bëj", "tani", "por", "kishte", "je",
+  "vërtetë", "bukur", "bërë", "shkosh", "vetëm", "ende", "sa", "diçka", "qenë", "duket", "para",
+  "ndonjë", "jemi", "gjithmonë", "jeni", "ditë", "time", "tomit", "qe", "pak", "bën", "shkojnë",
+  "nje", "dy", "së", "jetë", "nëse", "ndërtosh", "ty", "s", "nesër", "herë", "fëmijë", "gjë",
+  "çdo", "nevojë", "ndërtoj", "asnjë", "keq", "shume", "mua", "edhe", "shkojmë", "une", "shkollë",
+  "duan", "gjuha", "frëngjisht", "kaluar", "dikush", "disa", "tim", "flet", "anglisht", "saj",
+  "eshte", "shum", "lumtur", "ato", "shkoni", "sajë", "sepse", "aq", "gëzuar", "askush", "jem",
+  "lirë", "kanë", "as", "meri", "kaq", "mia", "thjeshtë", "ndërtojnë", "thotë", "asnjëherë",
+  "kohë", "gjithçka", "vend", "bësh", "vertete", "paktën", "erdhi", "dije", "sapo", "bëri",
+  "shoh", "ardhur", "shqiptare", "gratë", "re", "pëlqejnë", "deri", "na", "vogël", "ri", "vdekur",
+  "pastaj", "tatoeba", "frikë", "ndoshta", "them", "per", "pashë", "nqs", "problem", "imja",
+  "gjatë", "pyeti", "pasur", "thjesht", "thuash"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

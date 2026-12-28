@@ -1,55 +1,122 @@
-//! Numbers for the words of the lists, so that a text is compared with all of
+//! Numbers for the words of a pack, so that a text is compared with all of
 //! them at once.
 
 use std::collections::HashMap;
 
+/// Counted from zero without gaps, so that lists can be indexed by it.
 pub type WordId = u32;
 
-/// Which words of the lists a word of a text is: "blocked" is `blocked` and
+/// Which words of a pack a word of a text is: "blocked" is `blocked` and
 /// `block*`.
 #[derive(Debug, Default)]
 pub struct WordIndex {
-    whole: HashMap<String, WordId>,
-    beginnings: HashMap<String, WordId>,
-    endings: HashMap<String, WordId>,
+    whole: Names,
+    beginnings: Names,
+    endings: Names,
     count: WordId,
-    /// Bytes of the longest beginning or ending.
-    longest: usize,
+}
+
+/// How much of a word an entry names.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Extent {
+    Whole,
+    Beginning,
+    Ending,
+}
+
+#[derive(Debug, Default)]
+struct Names {
+    own: HashMap<Box<str>, WordId>,
+    /// Other spellings. One of them can belong to several words.
+    others: HashMap<Box<str>, Vec<WordId>>,
+    /// Which lengths in bytes occur, by the sign at the open side. Asking for
+    /// every length of every word would take most of the time.
+    lengths: HashMap<char, u64>,
 }
 
 impl WordIndex {
-    pub fn whole(&mut self, word: &str) -> WordId {
-        Self::number(&mut self.whole, &mut self.count, word)
+    /// The number of a word given in its plain form.
+    pub fn number(&mut self, extent: Extent, plain: &str) -> WordId {
+        let count = &mut self.count;
+        let names = match extent {
+            Extent::Whole => &mut self.whole,
+            Extent::Beginning => &mut self.beginnings,
+            Extent::Ending => &mut self.endings,
+        };
+        if let Some(known) = names.own.get(plain) {
+            return *known;
+        }
+        let number = *count;
+        *count += 1;
+        names.own.insert(plain.into(), number);
+        names.note_length(extent, plain);
+        number
     }
 
-    pub fn beginning(&mut self, word: &str) -> WordId {
-        self.longest = self.longest.max(word.len());
-        Self::number(&mut self.beginnings, &mut self.count, word)
+    /// `plain` is another way to write word `number`.
+    pub fn also(&mut self, extent: Extent, plain: &str, number: WordId) {
+        let names = match extent {
+            Extent::Whole => &mut self.whole,
+            Extent::Beginning => &mut self.beginnings,
+            Extent::Ending => &mut self.endings,
+        };
+        let known = names.others.entry(plain.into()).or_default();
+        if !known.contains(&number) {
+            known.push(number);
+        }
+        names.note_length(extent, plain);
     }
 
-    pub fn ending(&mut self, word: &str) -> WordId {
-        self.longest = self.longest.max(word.len());
-        Self::number(&mut self.endings, &mut self.count, word)
+    pub fn len(&self) -> usize {
+        self.count as usize
     }
 
-    fn number(known: &mut HashMap<String, WordId>, count: &mut WordId, word: &str) -> WordId {
-        *known.entry(word.to_owned()).or_insert_with(|| {
-            *count += 1;
-            *count
+    /// Adds the numbers of a word of a text to `found`.
+    pub fn collect(&self, word: &str, found: &mut Vec<WordId>) {
+        self.whole.collect(word, found);
+        let (Some(first), Some(last)) = (word.chars().next(), word.chars().next_back()) else {
+            return;
+        };
+        for length in self.beginnings.lengths_of(first, word.len()) {
+            if let Some(beginning) = word.get(..length) {
+                self.beginnings.collect(beginning, found);
+            }
+        }
+        for length in self.endings.lengths_of(last, word.len()) {
+            if let Some(ending) = word.get(word.len() - length..) {
+                self.endings.collect(ending, found);
+            }
+        }
+    }
+}
+
+impl Names {
+    fn note_length(&mut self, extent: Extent, plain: &str) {
+        let sign = match extent {
+            Extent::Whole => return,
+            Extent::Beginning => plain.chars().next(),
+            Extent::Ending => plain.chars().next_back(),
+        };
+        if let Some(sign) = sign {
+            *self.lengths.entry(sign).or_default() |= 1 << plain.len().min(63);
+        }
+    }
+
+    fn collect(&self, name: &str, found: &mut Vec<WordId>) {
+        found.extend(self.own.get(name));
+        if !self.others.is_empty() {
+            found.extend(self.others.get(name).into_iter().flatten());
+        }
+    }
+
+    fn lengths_of(&self, sign: char, most: usize) -> impl Iterator<Item = usize> + use<> {
+        let mut known = self.lengths.get(&sign).copied().unwrap_or_default();
+        std::iter::from_fn(move || {
+            let length = known.trailing_zeros() as usize;
+            known &= known.checked_sub(1)?;
+            Some(length)
         })
-    }
-
-    pub fn ids<'a>(&'a self, word: &'a str) -> impl Iterator<Item = WordId> + 'a {
-        let most = self.longest.min(word.len());
-        let beginnings = (1..=most).filter_map(|end| self.beginnings.get(word.get(..end)?));
-        let endings =
-            (1..=most).filter_map(|length| self.endings.get(word.get(word.len() - length..)?));
-        self.whole
-            .get(word)
-            .into_iter()
-            .chain(beginnings)
-            .chain(endings)
-            .copied()
+        .take_while(move |length| *length <= most)
     }
 }
 
@@ -61,8 +128,8 @@ pub struct WordIds {
 }
 
 impl WordIds {
-    pub fn push(&mut self, ids: impl Iterator<Item = WordId>) {
-        self.ids.extend(ids);
+    pub fn push(&mut self, word: &str, index: &WordIndex) {
+        index.collect(word, &mut self.ids);
         self.ends.push(self.ids.len());
     }
 

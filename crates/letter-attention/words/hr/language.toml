@@ -1,0 +1,34 @@
+# Croatian: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Croatian"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# No statistics tell these apart, so their packs always run together.
+twins = ["sr", "bs"]
+# What a short text is easily taken for.
+relatives = ["sl"]
+# Every letter outside a to z, small.
+letters = "čćđšž"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "je", "se", "u", "ne", "da", "li", "sam", "na", "to", "što", "i", "mi", "nije", "su", "on",
+  "od", "si", "ti", "za", "ja", "te", "s", "me", "ona", "mogu", "smo", "ću", "će", "ima", "bio",
+  "o", "nisam", "kako", "gdje", "bi", "jesi", "biti", "moj", "tko", "još", "znam", "više", "kada",
+  "sve", "ovo", "rekao", "želim", "dobro", "zašto", "moja", "nego", "danas", "vrijeme", "koliko",
+  "imam", "ovdje", "kao", "uvijek", "ali", "ljudi", "nešto", "bilo", "samo", "ga", "možeš",
+  "volim", "prije", "može", "puno", "a", "koji", "želiš", "ići", "tako", "taj", "ništa", "svoju",
+  "jako", "vrlo", "dan", "nema", "mislim", "kad", "bih", "bila", "sa", "iz", "jučer", "tamo",
+  "život", "knjigu", "mnogo", "moram", "vremena", "svoj", "tu", "molim", "po", "ova", "posao",
+  "imaš", "ovaj", "engleski", "tvoj", "reći", "sutra", "ako", "živi", "ju", "čovjek", "koje",
+  "svoje", "knjiga", "mene", "pomoći", "vidio", "ili", "ćeš", "doći", "radi", "do", "raditi",
+  "sada", "želi", "dobar", "govori", "njegov", "vidjeti", "znaš", "dvije", "svi", "oni", "mogao",
+  "godina", "već", "nas", "vas", "godine", "mu", "kupio", "koja", "joj", "zbog", "tome", "otišao",
+  "francuski", "trebao", "nikad", "moraš", "moje", "novac", "ovu", "bez", "vrata", "stvari",
+  "nemam", "voli", "tvoja", "dok", "došao", "ta", "ih", "tvoje", "nikada", "dijete", "svaki",
+  "zar", "ostati", "jedan", "bili", "mačka", "često", "nekoliko", "možete", "htio", "zna", "malo",
+  "žena", "znao", "sviđa", "grad", "prijatelji", "otac", "svojim", "kojeg", "učiniti", "ćemo",
+  "tebe", "kući", "kaže", "neki", "sati", "imamo", "bolje", "nam", "netko", "knjige", "kuću",
+  "dao", "svatko"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

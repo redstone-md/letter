@@ -4,10 +4,11 @@ use std::collections::HashMap;
 
 use crate::domain::demand::{Lexicon, Text, Topic};
 
-const TOPICS: [Topic; 11] = [
+const TOPICS: [Topic; 12] = [
     Topic::Within,
     Topic::Left,
     Topic::By,
+    Topic::ByAfter,
     Topic::Ends,
     Topic::Today,
     Topic::Tomorrow,

@@ -9,8 +9,8 @@ use super::{
     names::{self, trimmed},
 };
 use crate::domain::{
-    demand::{Lexicon, Text},
-    pairs::{is_in_subject, sentence::Said},
+    demand::Text,
+    pairs::{is_in_subject, sentence::Said, words::StateWords},
 };
 
 /// A longer one is an id, which every notice has anew.
@@ -108,8 +108,8 @@ impl Things<'_> {
             return None;
         }
         let mut read = Text::default();
-        read.push(&inner, 0);
-        let calendar = &Lexicon::shared().vocabulary;
+        read.push(&inner, 0, StateWords::lexicon());
+        let calendar = &StateWords::lexicon().vocabulary;
         let says_nothing = (0..read.tokens().len()).all(|at| {
             let word = read.word(at).unwrap_or_default();
             !word.contains(char::is_alphanumeric)

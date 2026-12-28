@@ -1,0 +1,32 @@
+# Slovak: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Slovak"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# What a short text is easily taken for.
+relatives = ["cs"]
+# Every letter outside a to z, small.
+letters = "áäčďéíĺľňóôŕšťúýž"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "je", "sa", "som", "to", "si", "na", "v", "že", "a", "čo", "ako", "nie", "mi", "sú", "má",
+  "ste", "do", "o", "by", "po", "prečo", "s", "z", "veľmi", "mám", "bol", "kde", "sme", "ti",
+  "mesto", "aby", "bola", "ma", "rád", "kto", "za", "tu", "všetko", "toto", "už", "hlavné",
+  "dnes", "môj", "mestom", "ja", "hlavným", "ťa", "jej", "pre", "vás", "prosím", "moja",
+  "povedal", "ho", "máš", "koľko", "od", "aj", "byť", "jeho", "ešte", "vám", "ale", "niečo", "ju",
+  "dobre", "nikdy", "zajtra", "ísť", "rada", "vo", "veľa", "nič", "chcem", "bolo", "myslím", "mu",
+  "deň", "kedy", "teraz", "alebo", "keď", "tam", "urobiť", "hovorí", "neviem", "ak", "pravdu",
+  "tomovi", "ty", "máte", "tak", "len", "ich", "boli", "viem", "bude", "ani", "tento", "včera",
+  "čas", "jazyk", "k", "naozaj", "moje", "každý", "so", "urobil", "ktorý", "majú", "knihu", "mal",
+  "hovoríš", "tvoja", "všetci", "máme", "on", "niekedy", "nemám", "doma", "povedz", "chceš",
+  "vždy", "vieš", "ľudia", "svoje", "môžem", "aký", "tri", "videl", "nás", "meno", "aké", "viete",
+  "musím", "páči", "mňa", "ten", "ďakujem", "táto", "pomôcť", "ona", "viac", "francúzsky", "môže",
+  "nemôžem", "chcel", "tvoj", "príliš", "povedala", "stále", "bez", "nám", "zo", "teba", "kávu",
+  "kniha", "dobrý", "hovoríte", "domov", "iba", "deti", "čaj", "toho", "anna", "otec", "hovoriť",
+  "človek", "mačka", "pri", "dlho", "robiť", "áno", "rokov", "ráno", "nemá", "povedať", "budem",
+  "život", "anglicky", "stalo", "pes", "milujem", "sám", "môžeš", "tým", "jeden", "nikto",
+  "medzi", "myslíš", "dom", "slovo", "dvere", "žena", "videla", "všetky", "svoju", "ktoré",
+  "však", "vie"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

@@ -1,0 +1,34 @@
+# Finnish: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Finnish"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# What a short text is easily taken for.
+relatives = ["et"]
+# Every letter outside a to z, small.
+letters = "äöå"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "on", "ei", "hän", "en", "se", "että", "ja", "ole", "minä", "oli", "olen", "mitä", "sinä",
+  "tämä", "minun", "kuin", "hänen", "ovat", "niin", "sinun", "sen", "kun", "minulle", "sitä",
+  "voi", "onko", "olet", "mutta", "jos", "ollut", "minulla", "kaikki", "he", "paljon", "minua",
+  "vain", "olla", "me", "nyt", "tuo", "todella", "siitä", "tehdä", "älä", "koskaan", "miksi",
+  "mitään", "kuinka", "hyvin", "joka", "kanssa", "hyvä", "miten", "sinua", "mari", "tämän",
+  "täällä", "olisi", "et", "aina", "oletko", "tänään", "häntä", "täytyy", "missä", "haluan",
+  "pitää", "vähän", "mennä", "vielä", "te", "meidän", "tomilla", "mikä", "ranskaa", "sinulle",
+  "tässä", "jo", "sinulla", "enää", "jotain", "hänellä", "ne", "olin", "tulee", "eivät", "tätä",
+  "pitäisi", "olemme", "juuri", "kuka", "tiedä", "koko", "puhua", "osaa", "sanoi", "liian",
+  "ennen", "viime", "aikaa", "tietää", "minusta", "hänet", "tomille", "halua", "kolme", "marin",
+  "sitten", "pidän", "pidä", "meni", "yksi", "hyvää", "meillä", "mä", "kotiin", "kaksi",
+  "hänelle", "vai", "koska", "aika", "tuota", "huomenna", "mies", "tomia", "saa", "tommi",
+  "kukaan", "eilen", "kiitos", "tulla", "ikinä", "tule", "siellä", "päivä", "näin", "anna",
+  "olevan", "siihen", "emme", "anteeksi", "siinä", "tuli", "vaan", "mistä", "usein", "noin",
+  "takaisin", "minut", "enemmän", "syödä", "tiedän", "ettei", "kyllä", "näyttää", "ihan", "sai",
+  "ilman", "tästä", "nähnyt", "itse", "olivat", "myös", "ulos", "nämä", "tänä", "haluaa", "rahaa",
+  "sinut", "tee", "teidän", "vanha", "tai", "vuotta", "yhtä", "kaiken", "tykkää", "eikö", "usko",
+  "mun", "kello", "ajan", "jonka", "yksin", "bostonissa", "vaikka", "jälkeen", "tekee",
+  "voisitko", "varma", "tapahtui", "haluaisin", "haluat", "haluatko", "halusi", "voit", "jotka",
+  "milloin", "tuon", "mihin"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

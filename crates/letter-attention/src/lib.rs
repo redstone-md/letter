@@ -22,7 +22,7 @@ pub use application::{
     triage::Triage,
 };
 pub use domain::{
-    WordRules,
+    DateOrder, Head, Heard, Mistake, Packs, PacksError, Trust, WordRules,
     alert_limit::AlertLimit,
     organisation::registrable_or_self,
     place::code::one_time_code,
@@ -39,9 +39,10 @@ pub use model::{
     evidence::{Evidence, FoundIn, Receiver, SentMail, SpamOpinion, Thread},
     facts::{Facts, SenderFacts, TextFacts},
     figure::{Figure, FoundFigure},
-    finding::{AutomaticAnswer, Finding, Language, Loss, What},
+    finding::{AutomaticAnswer, Finding, Loss, What},
     history::{Observation, Recorded, SenderHistory, TextHistory},
     incident::{Broken, Incident, Raised, ServiceState, StateEvent, StateNotice, Stream, Topic},
+    language::Language,
     look::Look,
     parties::{ObjectKind, Organisation, OrganisationId, OwnObject, Party},
     placement::{Placement, UnclearGroup},

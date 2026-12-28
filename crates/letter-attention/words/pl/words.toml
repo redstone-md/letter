@@ -1,0 +1,68 @@
+# Polish. The notation is explained in `words/README.md`.
+
+[sets]
+thing = ["dostaw*", "energii", "konta", "konto", "kontem", "usług*", "dostęp*", "domen*", "umow*"]
+lock = [
+  "wstrzyman*", "wstrzymamy", "wstrzymać", "odłączen*", "odłączymy", "zablokowan*", "zablokujemy",
+  "zawieszen*", "zawiesimy", "ograniczen*", "ograniczymy", "ograniczyć", "usunięt*", "wyłączen*",
+  "wyłączymy",
+]
+
+[words]
+suspended = ["{thing} ~~ {lock}", "{lock} ~ {thing}"]
+expires = ["(ważnoś*|domen*|licencj*|certyfikat*) ~~ (kończy|wygasa|wygaśnie|upływa|wygasła)"]
+overdue = [
+  "(zaległoś*|zaległe*|windykacj*|nieopłacon*|przeterminowan*)", "wezwanie do (zapłaty|uregulowania)",
+  "brak (wpłaty|zapłaty)",
+]
+payment_failed = ["(płatnoś*|przelew*) ~~ (odrzucon*|nie powiod*|nieudan*)"]
+legal = ["(komornik*|komornicz*)", "postępowani* ~ sądow*", "kar* (porządkow*|umown*|pienięż*)"]
+demand = [
+  "(należy|trzeba|musi pan|musi pani|muszą państwo) ~ (złożyć|zapłacić|przesłać|podać|uregulować|dostarczyć|podpisać|potwierdzić)",
+  "(wzywa|wzywamy) ~",
+]
+request = ["(prosimy|proszę|prosi się) o ~", "prosimy ~ (przesłać|zapłacić|podać|potwierdzić|uregulować)"]
+not_needed = [
+  "(można|mogą państwo) ~ (zwrócić|zmienić|złożyć)",
+  "nie ~ (trzeba|musi|muszą|należy|potrzeba|wymagane|jest wymagane) ~", "(prosimy|proszę) ~ nie ~",
+  "brak zaległości",
+]
+offer = ["w (razie|przypadku) ~ (pytań|wątpliwości|problemów)"]
+as_asked = ["na (pana|pani|państwa) (prośbę|życzenie)"]
+disclaimer = ["nie jest ~ adresatem", "nie ~ (wysyłamy|prosimy|pytamy) ~~ (haseł|hasła|hasło|linków|kodów)"]
+promise = [
+  "(mogą państwo|może pan|może pani|można)",
+  "(zwrócimy|skontaktujemy|odezwę|prześlemy|wyślemy|poinformujemy)",
+]
+sale = ["(wyprzedaż*|zniżk*|promocj*)"]
+delivery = ["(przesyłk*|paczk*)"]
+by = ["najpóźniej do", "w terminie do", "nieprzekraczalnym terminie do", "do dnia"]
+ends = ["kończy się", "wygasa"]
+within = ["w terminie", "w ciągu", "w przeciągu", "do"]
+today = ["dziś", "dzisiaj"]
+tomorrow = ["jutro"]
+now = ["niezwłocznie"]
+
+# Single words from here on.
+[tokens]
+no = ["nie", "bez", "brak"]
+helper = ["jest", "są", "będzie", "będą", "został*", "być", "może"]
+ago = ["temu"]
+at = ["godz", "o"]
+hour = ["godzin*", "godz"]
+day = ["dzień", "dni", "dnia"]
+week = ["tydzień", "tygodni*"]
+month = ["miesiąc*", "miesięcy"]
+working = ["robocz*"]
+this = ["w", "dnia"]
+year = ["r", "roku"]
+weekdays = ["poniedział*", "wtor*|wtorek", "środ*", "czwart*", "piąt*", "sobot*", "niedziel*"]
+months = [
+  "styczeń|stycznia|styczniu", "luty|lutego|lutym", "marzec|marca|marcu", "kwiecień|kwietnia|kwietniu",
+  "maj|maja|maju", "czerwiec|czerwca|czerwcu", "lipiec|lipca|lipcu", "sierp*", "wrześ*", "paździer*",
+  "listopad*", "grudzień|grudnia|grudniu",
+]
+numbers = [
+  "jeden", "dwa|dwóch", "trzy|trzech", "cztery|czterech", "pięć|pięciu", "sześć|sześciu", "siedem|siedmiu",
+  "osiem|ośmiu", "dziewięć|dziewięciu", "dziesięć|dziesięciu",
+]

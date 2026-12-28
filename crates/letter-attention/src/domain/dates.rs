@@ -21,7 +21,7 @@ use self::{
     relative::{Amount, Unit},
 };
 use super::demand::{Hits, Span, Topic, Vocabulary};
-use crate::model::{deadline::DeadlineBasis, finding::Language};
+use crate::model::deadline::DeadlineBasis;
 
 pub use ahead::days_ahead;
 pub use clock::Clock;
@@ -57,11 +57,10 @@ enum Lead {
 }
 
 /// Finds the deadlines of one text. Every one of them stands next to a loss,
-/// a demand or a request of `hits`; other dates are left out. `language` is
-/// that of the whole mail.
-pub fn deadlines(hits: &Hits<'_>, clock: &Clock, language: Option<Language>) -> Vec<Found> {
+/// a demand or a request of `hits`; other dates are left out.
+pub fn deadlines(hits: &Hits<'_>, clock: &Clock) -> Vec<Found> {
     let marks = Marks::find(hits.lexicon, hits.text);
-    Reader::new(hits, clock, language, &marks).read_all()
+    Reader::new(hits, clock, &marks).read_all()
 }
 
 struct Reader<'a> {
@@ -73,13 +72,8 @@ struct Reader<'a> {
 }
 
 impl<'a> Reader<'a> {
-    fn new(
-        hits: &'a Hits<'a>,
-        clock: &'a Clock,
-        language: Option<Language>,
-        marks: &'a Marks,
-    ) -> Self {
-        let words = hits.lexicon.vocabulary_in(language);
+    fn new(hits: &'a Hits<'a>, clock: &'a Clock, marks: &'a Marks) -> Self {
+        let words = &hits.lexicon.vocabulary;
         Self {
             hits,
             clock,
@@ -90,8 +84,7 @@ impl<'a> Reader<'a> {
                 words,
                 marks,
                 clock,
-                // Only English mail writes the month first.
-                month_may_lead: matches!(language, None | Some(Language::English)),
+                order: hits.lexicon.date_order(),
             },
         }
     }
@@ -146,6 +139,10 @@ impl<'a> Reader<'a> {
             .or_else(|| self.moment(at, by))
             .or_else(|| self.day(at, lead))?;
         let next = next.min(end);
+        let (lead, next) = match self.by_behind(at, next).filter(|_| lead == Lead::None) {
+            Some(next) => (Lead::By, next),
+            None => (lead, next),
+        };
         let words = Span {
             first: by.or(self.lead(Topic::Within, at)).unwrap_or(at),
             last: next.checked_sub(1)?.max(at),
@@ -174,6 +171,19 @@ impl<'a> Reader<'a> {
         None
     }
 
+    /// "Péntekig", "15 Ocak'a kadar": the word for "by" stands behind the date
+    /// or is the end of its last word. Returns the word after it.
+    fn by_behind(&self, first: usize, next: usize) -> Option<usize> {
+        if let Some(last) = self.marks.starting(Topic::ByAfter, next) {
+            return Some(last + 1);
+        }
+        let is_end = |at| {
+            let word = self.hits.text.word(at);
+            word.is_some_and(|word| self.words.by_endings.is_end_of(word))
+        };
+        (first..next).any(is_end).then_some(next)
+    }
+
     fn span(&self, at: usize, by: Option<usize>) -> Option<(Meaning, usize)> {
         let text = self.hits.text;
         let (amount, next) = relative::amount(text, self.words, at)?;
@@ -184,18 +194,20 @@ impl<'a> Reader<'a> {
         }
         let lead = text.word(at.checked_sub(1)?);
         // "Overdue by 30 days" and "for 30 days" are no deadlines.
-        if within.is_none() && matches!(lead, Some("by" | "на" | "na")) {
+        if within.is_none() && lead.is_some_and(|word| self.words.not_by.has(word)) {
             return None;
         }
         if text.word(next).is_some_and(|word| self.words.ago.has(word)) {
             return None;
         }
         // "500 Kč za hodinu" is a price, "do týdne" is a span.
-        if amount.is_implied && (within.is_none() || matches!(lead, Some("за" | "za" | "po"))) {
+        let is_price = || lead.is_some_and(|word| self.words.price.has(word));
+        if amount.is_implied && (within.is_none() || is_price()) {
             return None;
         }
         // "Do dne 5. 1." leads to a date.
-        if amount.is_implied && amount.unit == Unit::Day && lead == Some("do") {
+        let leads_to_day = || lead.is_some_and(|word| self.words.leads_to_day.has(word));
+        if amount.is_implied && amount.unit == Unit::Day && leads_to_day() {
             return None;
         }
         let is_clock = amount.unit == Unit::Hour && amount.count < 24 && !amount.is_implied;

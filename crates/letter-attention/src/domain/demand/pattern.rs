@@ -1,53 +1,44 @@
-//! The small notation of the word lists, turned into programs for `Matcher`.
-//!
-//! | Written | Meaning |
-//! |---|---|
-//! | `word`, `word*`, `*word` | exactly this word, any word with this beginning or end |
-//! | `^` | the beginning of a sentence |
-//! | `a b` | one after the other; a comma, colon or dash may stand between |
-//! | `(a\|b c)` | one of them |
-//! | `x?` | may be missing |
-//! | `~`, `~~` | up to four, up to nine words between |
-//! | `{name}` | one entry of the list `name` in `[sets]` of the same file |
+//! The small notation of the packs, turned into programs for `Matcher`. It is
+//! explained in `words/README.md`.
 
 use std::{collections::BTreeMap, iter::Peekable, str::Chars};
 
 use thiserror::Error;
 
 use super::{
-    fold::fold,
-    index::{WordId, WordIndex},
+    elision::parts,
+    fold::plain,
+    index::{Extent, WordId, WordIndex},
+    spelling::{Initials, Spelling},
 };
+
+mod program;
+
+use program::Writer;
+pub use program::{Program, Step, WordLists};
 
 pub type Sets = BTreeMap<String, Vec<String>>;
 
-#[derive(Debug, Error)]
+#[derive(Debug, Error, PartialEq, Eq)]
 pub enum PatternError {
-    #[error("the list {0:?} does not exist")]
+    #[error("the list {0:?} does not exist in [sets]")]
     UnknownSet(String),
+    #[error("the endings {0:?} do not exist in [endings]")]
+    UnknownEndings(String),
     #[error("the lists lead back to {0:?}")]
     Circle(String),
-    #[error("a bracket is not closed in {0:?}")]
+    #[error("a bracket is not closed before {0:?}, or closed too often")]
     Unclosed(String),
-}
-
-/// One step of a program. Every step but `Fork` and `Jump` leads to the next.
-#[derive(Debug)]
-pub enum Step {
-    /// The word is one of these.
-    Words(Vec<WordId>),
-    Any,
-    /// Any word but one of these signs.
-    Except(Vec<WordId>),
-    SentenceStart,
-    /// Tries the first way, then the second.
-    Fork(usize, usize),
-    Jump(usize),
-    Done,
+    #[error("{0:?} stands where a word is expected")]
+    NoWord(String),
+    #[error("a phrase must begin with a word, not with a gap")]
+    BeginsWithGap,
+    #[error("the phrase becomes {0} steps long; split it")]
+    TooLong(usize),
 }
 
 /// A phrase as it is written.
-enum Part {
+pub(super) enum Part {
     Word(WordId),
     Gap(usize),
     SentenceStart,
@@ -57,26 +48,38 @@ enum Part {
 
 /// Lists inside lists; more than this is a circle.
 const DEEPEST: usize = 6;
-/// Signs that may stand between two words of a phrase.
-const PAUSES: [&str; 4] = [",", ":", "#", "-"];
-/// Signs that end a clause.
-const ENDS: [&str; 3] = [",", ":", "-"];
+/// The longest phrase of the first four packs has under three thousand.
+const MOST_STEPS: usize = 20_000;
 
 pub struct Compiler<'a> {
     pub sets: &'a Sets,
+    pub endings: &'a Sets,
+    pub spelling: &'a Spelling,
+    pub initials: &'a Initials,
     pub index: &'a mut WordIndex,
+    pub lists: &'a mut WordLists,
     /// A gap stops at a comma. For lists that take a warning back: in "we
     /// have no payment, your debt is" the "no" says nothing about the debt.
     pub stays_in_clause: bool,
 }
 
 impl Compiler<'_> {
-    pub fn compile(&mut self, pattern: &str) -> Result<Vec<Step>, PatternError> {
+    pub fn compile(&mut self, pattern: &str) -> Result<Program, PatternError> {
         let parts = self.phrase(pattern, 0)?;
-        let mut steps = Vec::new();
-        self.write(&parts, &mut steps);
-        steps.push(Step::Done);
-        Ok(steps)
+        if let [Part::Choice(ways)] = &parts[..]
+            && ways
+                .iter()
+                .any(|way| matches!(way.first(), Some(Part::Gap(_))))
+        {
+            return Err(PatternError::BeginsWithGap);
+        }
+        let mut writer = Writer::new(self.index, self.lists, self.stays_in_clause);
+        writer.write(&parts);
+        let program = writer.finish();
+        if program.steps.len() > MOST_STEPS {
+            return Err(PatternError::TooLong(program.steps.len()));
+        }
+        Ok(program)
     }
 
     fn phrase(&mut self, pattern: &str, depth: usize) -> Result<Vec<Part>, PatternError> {
@@ -123,37 +126,69 @@ impl Compiler<'_> {
             '^' => Part::SentenceStart,
             '*' => {
                 let word = letters(None, signs);
-                Part::Word(self.index.ending(&word))
+                self.word(Extent::Ending, &word)?
             }
             '(' => {
                 let inner = self.choice(signs, depth)?;
-                let unclosed = || PatternError::Unclosed(signs.clone().collect());
-                signs
-                    .clone()
-                    .next()
-                    .filter(|sign| *sign == ')')
-                    .ok_or_else(unclosed)?;
-                signs.next();
+                if signs.next_if_eq(&')').is_none() {
+                    return Err(PatternError::Unclosed(signs.collect()));
+                }
                 inner
             }
             '{' => {
-                let mut name = String::new();
-                while let Some(sign) = signs.next_if(|sign| *sign != '}') {
-                    name.push(sign);
-                }
-                signs.next();
+                let name = name(signs, '}')?;
                 self.set(name, depth)?
             }
             first => {
                 let word = letters(Some(first), signs);
-                let is_open = signs.next_if_eq(&'*').is_some();
-                Part::Word(if is_open {
-                    self.index.beginning(&word)
+                if signs.next_if_eq(&'<').is_some() {
+                    let endings = name(signs, '>')?;
+                    self.inflected(&word, endings)?
+                } else if signs.next_if_eq(&'*').is_some() {
+                    self.word(Extent::Beginning, &word)?
                 } else {
-                    self.index.whole(&word)
-                })
+                    self.word(Extent::Whole, &word)?
+                }
             }
         }))
+    }
+
+    /// A word, or two when it is written like the French "l'accès".
+    fn word(&mut self, extent: Extent, word: &str) -> Result<Part, PatternError> {
+        let mut words = Vec::new();
+        for (index, part) in parts(word).enumerate() {
+            let is_last = index + 1 == parts(word).count();
+            let extent = match extent {
+                Extent::Beginning if !is_last => Extent::Whole,
+                Extent::Ending if index > 0 => Extent::Whole,
+                extent => extent,
+            };
+            let own = plain(part);
+            if own.is_empty() {
+                return Err(PatternError::NoWord(word.to_owned()));
+            }
+            let number = self.index.number(extent, &own);
+            let begins = extent != Extent::Ending;
+            for form in self.spelling.forms(self.initials, part, begins) {
+                self.index.also(extent, &form, number);
+            }
+            words.push(Part::Word(number));
+        }
+        if words.is_empty() {
+            return Err(PatternError::NoWord(word.to_owned()));
+        }
+        Ok(Part::Choice(vec![words]))
+    }
+
+    /// `lasku<case>`: the word with each of its endings.
+    fn inflected(&mut self, stem: &str, name: String) -> Result<Part, PatternError> {
+        let endings = self.endings.get(&name);
+        let endings = endings.ok_or(PatternError::UnknownEndings(name))?;
+        let ways = endings.iter().map(|ending| {
+            let word = format!("{stem}{ending}");
+            Ok(vec![self.word(Extent::Whole, &word)?])
+        });
+        Ok(Part::Choice(ways.collect::<Result<_, PatternError>>()?))
     }
 
     fn set(&mut self, name: String, depth: usize) -> Result<Part, PatternError> {
@@ -162,118 +197,26 @@ impl Compiler<'_> {
         let ways = entries.iter().map(|entry| self.phrase(entry, depth + 1));
         Ok(Part::Choice(ways.collect::<Result<_, _>>()?))
     }
-
-    fn write(&mut self, parts: &[Part], steps: &mut Vec<Step>) {
-        let mut may_pause = false;
-        for part in parts {
-            match part {
-                Part::Gap(most) => {
-                    let end = steps.len() + 2 * most;
-                    let ends = sorted(ENDS.map(|sign| self.index.whole(sign)).to_vec());
-                    for _ in 0..*most {
-                        // The nearest word wins, so going on comes first.
-                        steps.push(Step::Fork(end, steps.len() + 1));
-                        steps.push(if self.stays_in_clause {
-                            Step::Except(ends.clone())
-                        } else {
-                            Step::Any
-                        });
-                    }
-                    may_pause = false;
-                }
-                Part::SentenceStart => steps.push(Step::SentenceStart),
-                Part::Optional(part) => {
-                    Self::optional(steps, |steps| self.word_part(part, may_pause, steps));
-                }
-                part => {
-                    self.word_part(part, may_pause, steps);
-                    may_pause = true;
-                }
-            }
-        }
-    }
-
-    fn word_part(&mut self, part: &Part, may_pause: bool, steps: &mut Vec<Step>) {
-        if may_pause {
-            let pauses = PAUSES.map(|sign| self.index.whole(sign)).to_vec();
-            Self::optional(steps, |steps| steps.push(Step::Words(sorted(pauses))));
-        }
-        match part {
-            Part::Word(word) => steps.push(Step::Words(vec![*word])),
-            Part::Choice(ways) => self.write_choice(ways, steps),
-            other => self.write(std::slice::from_ref(other), steps),
-        }
-    }
-
-    /// Single words become one step, however many there are. Longer ways are
-    /// tried before them.
-    fn write_choice(&mut self, ways: &[Vec<Part>], steps: &mut Vec<Step>) {
-        let mut words = Vec::new();
-        let mut longer: Vec<&[Part]> = Vec::new();
-        for way in ways {
-            if !single_words(way, &mut words) {
-                longer.push(way);
-            }
-        }
-        let mut ends = Vec::new();
-        for (index, way) in longer.iter().enumerate() {
-            let is_last = words.is_empty() && index + 1 == longer.len();
-            let fork = steps.len();
-            if !is_last {
-                steps.push(Step::Fork(fork + 1, 0));
-            }
-            self.write(way, steps);
-            if !is_last {
-                ends.push(steps.len());
-                steps.push(Step::Jump(0));
-                steps[fork] = Step::Fork(fork + 1, steps.len());
-            }
-        }
-        if !words.is_empty() {
-            steps.push(Step::Words(sorted(words)));
-        }
-        let end = steps.len();
-        for jump in ends {
-            steps[jump] = Step::Jump(end);
-        }
-    }
-
-    fn optional(steps: &mut Vec<Step>, write: impl FnOnce(&mut Vec<Step>)) {
-        let fork = steps.len();
-        steps.push(Step::Fork(fork + 1, 0));
-        write(steps);
-        steps[fork] = Step::Fork(fork + 1, steps.len());
-    }
 }
 
 type Signs<'a> = Peekable<Chars<'a>>;
 
-/// Collects the words when the way consists of nothing but one of them.
-fn single_words(way: &[Part], words: &mut Vec<WordId>) -> bool {
-    match way {
-        [Part::Word(word)] => words.push(*word),
-        [Part::Choice(ways)] => {
-            let known = words.len();
-            if !ways.iter().all(|way| single_words(way, words)) {
-                words.truncate(known);
-                return false;
-            }
-        }
-        _ => return false,
+/// The name in `{name}` or `<name>`, whose opening sign is already read.
+fn name(signs: &mut Signs<'_>, end: char) -> Result<String, PatternError> {
+    let mut name = String::new();
+    while let Some(sign) = signs.next_if(|sign| *sign != end) {
+        name.push(sign);
     }
-    true
-}
-
-fn sorted(mut words: Vec<WordId>) -> Vec<WordId> {
-    words.sort_unstable();
-    words.dedup();
-    words
+    match signs.next() {
+        Some(_) => Ok(name),
+        None => Err(PatternError::Unclosed(name)),
+    }
 }
 
 fn letters(first: Option<char>, signs: &mut Signs<'_>) -> String {
-    let mut plain = String::from_iter(first);
-    while let Some(sign) = signs.next_if(|sign| !" ()|?*{}~-".contains(*sign)) {
-        plain.push(sign);
+    let mut word = String::from_iter(first);
+    while let Some(sign) = signs.next_if(|sign| !" ()|?*{}<>~-".contains(*sign)) {
+        word.push(sign);
     }
-    plain.chars().filter_map(fold).collect()
+    word
 }

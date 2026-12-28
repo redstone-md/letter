@@ -124,3 +124,14 @@ numbers = ["a|an|one|single", "two", "three", "four", "five", "six", "seven", "e
 year = []
 # A span after these belongs to its own sentence: "it takes a day", "in ten minutes".
 loose = ["in", "after", "for", "over"]
+tens = ["twenty", "forty", "thirty"]
+noon = ["noon"]
+before_noon = ["am", "a.m"]
+after_noon = ["pm", "p.m"]
+day_mark = ["st", "nd", "rd", "th"]
+through = ["to"]
+not_by = ["by"]
+abbreviations = [
+  "mr", "mrs", "ms", "dr", "prof", "nr", "inc", "ltd", "jan", "feb", "aug", "sept", "oct", "nov", "dec",
+  "approx", "a.m", "p.m",
+]

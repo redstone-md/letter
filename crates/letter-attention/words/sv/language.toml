@@ -1,0 +1,32 @@
+# Swedish: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Swedish"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# What a short text is easily taken for.
+relatives = ["nb", "da"]
+# Every letter outside a to z, small.
+letters = "åäöé"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "jag", "är", "det", "att", "inte", "du", "en", "har", "på", "i", "han", "var", "mig", "här",
+  "för", "vi", "till", "den", "hon", "om", "med", "och", "kan", "ett", "som", "dig", "vad", "de",
+  "av", "vill", "ni", "min", "kommer", "hur", "så", "sig", "skulle", "mycket", "göra", "ska",
+  "där", "måste", "ut", "tycker", "honom", "hade", "vara", "ha", "vet", "din", "när", "nu",
+  "alla", "varför", "ingen", "behöver", "gå", "än", "bara", "gör", "oss", "er", "går", "man",
+  "upp", "sin", "henne", "bra", "någon", "från", "ta", "hans", "gillar", "kom", "blev", "aldrig",
+  "dag", "mitt", "men", "tror", "åt", "fick", "vem", "gjorde", "ser", "alltid", "finns", "lite",
+  "eller", "detta", "får", "gick", "två", "efter", "sa", "allt", "kunde", "något", "mina", "såg",
+  "känner", "många", "dem", "bli", "ditt", "älskar", "över", "väldigt", "komma", "verkligen",
+  "borde", "igen", "få", "ge", "tre", "talar", "hjälpa", "in", "år", "ville", "bor", "hennes",
+  "tog", "barn", "pratar", "hela", "sitt", "se", "äta", "bil", "vid", "mer", "fortfarande", "tid",
+  "vilken", "någonting", "kunna", "sina", "ligger", "hem", "franska", "äter", "själv", "tillbaka",
+  "mot", "pengar", "denna", "stor", "säger", "inget", "vilja", "dina", "också", "hus", "hund",
+  "varje", "tack", "prata", "ingenting", "några", "säga", "tala", "redan", "länge", "låt",
+  "morgon", "hemma", "fel", "engelska", "trodde", "rätt", "sedan", "idag", "håller", "helt",
+  "visste", "dörren", "verkar", "bättre", "åka", "hatar", "utan", "namn", "varit", "boken",
+  "blir", "vår", "ofta", "längre", "sett", "gav", "skolan", "under", "tar", "vänta", "står",
+  "nya", "huset", "inga", "köpte"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

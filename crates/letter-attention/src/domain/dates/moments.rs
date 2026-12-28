@@ -77,9 +77,9 @@ impl Reader<'_> {
     /// Passes the second time of "from 9:00 to 14:00": the first one counts.
     fn after_range(&self, at: usize) -> usize {
         let text = self.hits.text;
-        let is_range = text
-            .word(at)
-            .is_some_and(|word| matches!(word, "-" | "to") || self.words.at.has(word));
+        let is_range = text.word(at).is_some_and(|word| {
+            word == "-" || self.words.through.has(word) || self.words.at.has(word)
+        });
         let second = is_range.then(|| time::time_at(text, self.words, at + 1, true));
         second.flatten().map_or(at, |(_, end)| end)
     }

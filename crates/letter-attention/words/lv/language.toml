@@ -1,0 +1,31 @@
+# Latvian: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Latvian"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# Every letter outside a to z, small.
+letters = "āčēģīķļņšūž"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "ir", "es", "man", "vai", "tas", "tu", "ka", "to", "viņš", "nav", "un", "kā", "ar", "ko",
+  "bija", "par", "esmu", "viņa", "no", "tā", "kas", "mēs", "uz", "tev", "ļoti", "mani", "lai",
+  "jūs", "tik", "viņi", "viņam", "savu", "daudz", "bet", "esi", "mums", "viņu", "kaut", "ja",
+  "pārāk", "kāpēc", "patīk", "var", "būt", "jums", "ne", "tikai", "kur", "tevi", "neesmu",
+  "nepatīk", "kad", "šī", "darīt", "šo", "jau", "labi", "mana", "lūdzu", "šodien", "šeit",
+  "vienkārši", "pēc", "viņai", "pie", "vairs", "mans", "teica", "vēl", "vajag", "vienmēr",
+  "nevaru", "cilvēki", "cik", "šis", "arī", "viss", "labāk", "nezinu", "sevi", "pats", "visu",
+  "būtu", "domāju", "jūsu", "biju", "nekad", "varētu", "viens", "tiešām", "viņiem", "jūtos",
+  "nekā", "kāds", "vairāk", "tur", "izdarīt", "vajadzētu", "mūsu", "tam", "neko", "nebija",
+  "diezgan", "vien", "gribu", "varu", "šķiet", "jo", "tagad", "vari", "kurš", "tās", "esam",
+  "visi", "bez", "cilvēkiem", "nevar", "dzīve", "pa", "tad", "pat", "palīdzēt", "pret", "dzīvi",
+  "mājās", "laiku", "iet", "esat", "būs", "izskatās", "mazliet", "bieži", "dzīvo", "domā",
+  "viņas", "gandrīz", "dzīvot", "cilvēks", "negribu", "nē", "jādara", "manu", "savas", "kādu",
+  "zinu", "laikam", "dienu", "savā", "laiks", "cilvēku", "valodu", "gribi", "tavs", "tika",
+  "varbūt", "doties", "labs", "grūti", "neviens", "nekas", "līdz", "pateikt", "laikā", "viegli",
+  "kāda", "runāt", "mūs", "parasti", "runā", "šajā", "bijis", "vienu", "vispār", "šīs",
+  "joprojām", "nevajadzētu", "paldies", "pirms", "valodā", "iespējams", "zināt", "taisnība",
+  "vajadzēja", "saka", "tavu", "neesi", "beidz", "ēst", "tava", "vaina", "gan", "tāds",
+  "pārliecināts", "ilgi", "pietiekami", "laba", "gribētu", "citu", "gatavs", "katru"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

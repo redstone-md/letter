@@ -4,10 +4,7 @@ use std::sync::LazyLock;
 
 use regex::{Captures, Regex};
 
-use super::{
-    lexicon::{Lexicon, Topic},
-    tokens::Text,
-};
+use super::{lexicon::Lexicon, tokens::Text, topic::Topic};
 
 /// What follows the word "ticket". The first group is what introduces a
 /// number, the second the number.

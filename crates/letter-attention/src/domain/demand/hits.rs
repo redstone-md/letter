@@ -1,8 +1,9 @@
 //! The losses, demands and requests of one text, after the refusals.
 
 use super::{
-    lexicon::{Lexicon, Topic},
+    lexicon::Lexicon,
     tokens::{Span, Text},
+    topic::Topic,
 };
 use crate::model::finding::Loss;
 

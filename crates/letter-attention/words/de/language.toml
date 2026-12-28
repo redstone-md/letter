@@ -1,0 +1,39 @@
+# German: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "German"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "full"
+# "5. Januar": nouns have a capital.
+capital_nouns = true
+# Every letter outside a to z, small.
+letters = "äöüß"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "ich", "ist", "nicht", "die", "sie", "das", "du", "der", "zu", "es", "er", "in", "ein", "und",
+  "hat", "dass", "den", "sich", "auf", "mit", "eine", "wir", "was", "habe", "wie", "mir", "ihr",
+  "von", "sind", "war", "an", "haben", "mich", "dem", "als", "so", "wenn", "einen", "für", "kann",
+  "im", "noch", "aus", "man", "sein", "wird", "hast", "um", "bin", "nach", "dich", "dir", "sehr",
+  "nur", "uns", "meine", "aber", "schon", "etwas", "werden", "hier", "auch", "mehr", "immer",
+  "diese", "des", "mein", "einem", "vor", "warum", "ihn", "zum", "über", "keine", "heute",
+  "nichts", "will", "viel", "bist", "gibt", "gut", "bei", "am", "muss", "alles", "machen",
+  "einer", "dieses", "oder", "tun", "ihm", "wurde", "seine", "können", "alle", "weiß", "leben",
+  "hatte", "werde", "da", "wo", "bitte", "euch", "dieser", "ihre", "doch", "mal", "gehen",
+  "ihnen", "daß", "viele", "zeit", "kein", "sagen", "menschen", "nie", "jetzt", "deine", "wer",
+  "kannst", "wirklich", "zur", "würde", "drei", "gesagt", "wieder", "geld", "möchte", "einmal",
+  "morgen", "essen", "hause", "geht", "hätte", "sagte", "macht", "sehen", "habt", "kommt",
+  "wissen", "zwei", "müssen", "selbst", "seinen", "arbeit", "ohne", "haus", "bis", "tag", "mann",
+  "denn", "gerne", "dann", "lange", "dein", "glaube", "frau", "waren", "besser", "durch", "sei",
+  "sprechen", "gerade", "gesehen", "wäre", "willst", "ihren", "keinen", "mag", "ins", "soll",
+  "buch", "ab", "lassen", "kinder", "auto", "welt", "einfach", "ob", "ganz", "liebe", "eines",
+  "anderen", "kommen", "helfen", "gestern", "wollte", "sollte", "französisch", "diesem", "wollen",
+  "seiner", "weg", "gemacht", "meinen", "vom", "vater", "damit", "andere", "ging"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []
+# What people answer in a word or two.
+answers = [
+  "ok", "okay", "ja", "nein", "danke", "dankeschön", "vielen", "herzlichen", "dank", "bitte",
+  "gut", "alles", "klar", "verstanden", "passt", "super", "prima", "gerne", "einverstanden",
+  "hallo", "tschüss", "erledigt", "perfekt", "bis", "dann", "mache", "ich", "dir", "ihnen",
+  "schön", "sehr", "genau", "stimmt"
+]

@@ -1,0 +1,34 @@
+# Portuguese: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Portuguese"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# What a short text is easily taken for.
+relatives = ["gl", "es"]
+# Languages that Letter does not have look like this one.
+has_lookalikes = true
+# Every letter outside a to z, small.
+letters = "áâãàçéêíóôõú"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "o", "que", "de", "a", "não", "é", "eu", "você", "um", "para", "e", "se", "uma", "em", "ele",
+  "com", "está", "do", "por", "me", "os", "isso", "ela", "da", "no", "mais", "na", "muito", "as",
+  "tem", "foi", "fazer", "meu", "como", "seu", "estava", "à", "ao", "estou", "sua", "minha",
+  "são", "eles", "nós", "quando", "mas", "casa", "vocês", "vai", "ser", "tenho", "já", "há",
+  "aqui", "disse", "te", "quem", "pode", "bem", "vou", "nos", "tempo", "onde", "todos", "quero",
+  "dos", "nunca", "era", "estão", "este", "ainda", "posso", "nada", "acho", "ou", "hoje", "isto",
+  "ter", "sei", "quer", "falar", "tão", "lhe", "mesmo", "tudo", "sobre", "esta", "anos", "sabe",
+  "dia", "sou", "seus", "sempre", "agora", "vida", "até", "qual", "das", "ir", "esse", "pessoas",
+  "só", "preciso", "melhor", "mundo", "essa", "francês", "dizer", "favor", "dele", "mim", "sem",
+  "quanto", "pouco", "carro", "vez", "gosto", "noite", "pelo", "queria", "bom", "três", "pai",
+  "tinha", "novo", "pela", "lá", "ninguém", "ontem", "coisa", "também", "ficar", "dinheiro",
+  "livro", "meus", "vamos", "verdade", "fez", "parece", "gosta", "amanhã", "às", "grande",
+  "homem", "escola", "elas", "lo", "trabalho", "estar", "todo", "depois", "faz", "dois",
+  "precisa", "ver", "nem", "assim", "algo", "será", "inglês", "gostaria", "alguém", "antes",
+  "água", "coisas", "suas", "muitas", "sabia", "senhor", "deve", "horas", "estamos", "apenas",
+  "cidade", "deveria", "dela", "porque", "mãe", "vezes", "entre", "nossa", "nome", "lugar",
+  "muitos", "têm", "tu", "feliz", "comigo", "aos", "duas", "poderia", "diz", "seja", "ficou",
+  "certeza", "saber", "professor", "semana", "demais", "língua"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

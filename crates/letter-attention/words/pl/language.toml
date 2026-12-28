@@ -1,0 +1,32 @@
+# Polish: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Polish"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# Languages that Letter does not have look like this one.
+has_lookalikes = true
+# Every letter outside a to z, small.
+letters = "ąćęłńóśźż"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "nie", "się", "jest", "w", "to", "na", "że", "z", "do", "czy", "i", "co", "jak", "o", "mi",
+  "on", "mnie", "ma", "za", "po", "tego", "jestem", "są", "ten", "tak", "ona", "bardzo", "od",
+  "mam", "tym", "już", "był", "jesteś", "jego", "go", "dla", "ale", "ci", "kiedy", "jej", "mogę",
+  "było", "nigdy", "będzie", "tylko", "mój", "domu", "przez", "może", "tu", "być", "proszę",
+  "coś", "chcę", "pan", "cię", "zrobić", "żeby", "ze", "a", "dlaczego", "gdzie", "wszystko",
+  "tej", "niż", "ja", "ta", "była", "nic", "sobie", "dobrze", "jeszcze", "zawsze", "jeśli", "mu",
+  "powiedział", "teraz", "masz", "naprawdę", "tam", "dużo", "wiem", "muszę", "chcesz", "moja",
+  "by", "możesz", "kto", "ciebie", "moje", "mówi", "wczoraj", "chciałbym", "wszyscy", "dzisiaj",
+  "więcej", "chce", "lubię", "dziś", "tutaj", "trochę", "te", "myślę", "zbyt", "lubi", "iść",
+  "tę", "dzieci", "jutro", "byłem", "samochód", "lat", "będę", "prawda", "oni", "czasu", "ty",
+  "wiele", "bez", "miał", "ile", "ją", "przed", "roku", "trzy", "mamy", "nas", "nikt", "jesteśmy",
+  "lepiej", "ich", "musisz", "swoje", "pieniędzy", "sam", "został", "swój", "dom", "właśnie",
+  "moim", "twój", "robić", "pokoju", "pracy", "nim", "tobą", "który", "niego", "aby", "nam",
+  "wygląda", "szybko", "wiesz", "dwa", "pieniądze", "kilka", "powiedzieć", "ojciec", "mówić",
+  "ktoś", "często", "ludzi", "raz", "mojego", "musimy", "czas", "można", "pani", "mają", "pod",
+  "też", "chciał", "rzeczy", "ludzie", "dzień", "pracę", "pomóc", "rano", "nawet", "czego",
+  "swoją", "każdy", "książkę", "przy", "drzwi", "francusku", "mojej", "musi", "je", "powinieneś",
+  "zrobił", "życie", "gdy", "czemu", "twoja", "możemy", "zobaczyć", "siebie", "robi", "wszystkie"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

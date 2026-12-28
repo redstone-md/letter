@@ -1,0 +1,32 @@
+# Slovene: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Slovene"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# What a short text is easily taken for.
+relatives = ["hr"]
+# Every letter outside a to z, small.
+letters = "čšž"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "je", "se", "ali", "v", "ne", "sem", "govorite", "in", "to", "govoriš", "da", "na", "kaj", "so",
+  "ni", "za", "si", "mesto", "govorim", "glavno", "mi", "ki", "bi", "moj", "kako", "lahko",
+  "zelo", "jaz", "bil", "moja", "ta", "ime", "me", "zakaj", "koliko", "ima", "bo", "iz", "kot",
+  "moje", "vse", "z", "dan", "ga", "kje", "ti", "bilo", "jezik", "prosim", "imam", "ona", "še",
+  "on", "danes", "od", "bila", "po", "nikoli", "dobro", "že", "vedno", "več", "če", "nisem",
+  "kdo", "s", "naj", "jo", "svojo", "oče", "pa", "veliko", "smo", "kar", "a", "živi", "življenje",
+  "brez", "živali", "ko", "tukaj", "vem", "te", "knjigo", "bom", "lepa", "imajo", "težka",
+  "živijo", "pesem", "ljubim", "svet", "jih", "lepo", "stane", "svetu", "vsi", "ura", "kdaj",
+  "tvoj", "tako", "reče", "ljudi", "tudi", "morem", "biti", "angleško", "povedal", "nekaj", "ob",
+  "dežela", "brat", "ljudje", "rad", "francosko", "tega", "rekel", "nimam", "med", "časa", "ena",
+  "hočem", "kdor", "do", "jutri", "samo", "o", "všeč", "življenja", "tem", "nemško", "let",
+  "pred", "bolj", "napisal", "mati", "ste", "človek", "zdaj", "malo", "slovenščina", "sta",
+  "svoje", "boš", "res", "dve", "ljubezen", "sobi", "špansko", "nič", "vprašanje", "prijateljica",
+  "pod", "toliko", "mama", "tisoč", "imaš", "pomeni", "čas", "težek", "svojega", "kralj", "srce",
+  "svoboda", "včeraj", "zjutraj", "žena", "mu", "videl", "hvala", "vam", "vendar", "mogoče",
+  "jezika", "denarja", "star", "ker", "beseda", "pride", "vrata", "težko", "knjig", "učiteljica",
+  "vodo", "sto", "misli", "kjer", "oči", "le", "pogosto", "dober", "najboljši", "zgodilo",
+  "mojega", "nočem", "prišel", "vedeti", "pevka", "novo", "vas"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

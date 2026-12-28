@@ -1,0 +1,57 @@
+# Slovak. The notation is explained in `words/README.md`.
+
+[sets]
+thing = ["účet", "účtu", "služb*", "prívod*", "dodávk*", "prístup*", "domén*", "zmluv*"]
+lock = [
+  "pozastavíme", "prerušíme", "odpojíme", "odpojen*", "uzavretý", "uzavretá", "uzavrieme", "zablokujeme",
+  "obmedzíme", "obmedzen*", "vymažeme",
+]
+
+[words]
+suspended = ["{thing} ~~ {lock}", "{lock} ~ {thing}"]
+expires = ["platnosť* ~~ (končí|uplynie|vyprší)"]
+overdue = ["(upomienk*|omeškan*|neuhraden*|nezaplaten*)"]
+payment_failed = ["(platb*|inkas*) ~~ (zamietnut*|zlyhal*|neprebehl*)"]
+legal = ["(exekúci*|exekútor*|súdnou cestou)"]
+demand = [
+  "(musíte|musíš|potrebujeme|potrebujem) ~ (vedieť|dostať|poslať|zaplatiť|potvrdiť|objednať|vyplniť)",
+  "inak ~~ (nebude|prepadne|zanikne)",
+]
+request = ["(pošlite|uhraďte|zaplaťte|vyberte|oznámte|nahláste|vyplňte|podpíšte|doplňte)"]
+not_needed = [
+  "(môžete|môžeš) ~ (podať|vrátiť|zmeniť|zrušiť)", "(nie je|nie sú) ~ (potrebné|nutné|treba) ~",
+  "(nemusíte|nemusíš|netreba) ~",
+]
+offer = ["(v prípade|ak) ~ (otázok|otázky|problémov)"]
+as_asked = ["na vašu žiadosť"]
+promise = ["(môžete|môžeš)", "(ozveme|zašleme|vrátime|pošleme)"]
+sale = ["(zľav*|výpredaj*)"]
+by = ["najneskôr do"]
+tomorrow = ["zajtra"]
+now = ["(bezodkladne|okamžite)"]
+within = ["do"]
+
+# Single words from here on.
+[tokens]
+no = ["nie", "bez"]
+helper = ["je", "sú", "bude", "budú", "bol*", "byť"]
+ago = ["pred"]
+at = ["o", "do"]
+hour = ["hodin*", "hod"]
+minute = ["minút*"]
+day = ["deň", "dňa", "dni", "dní"]
+week = ["týždeň", "týždň*"]
+month = ["mesiac*"]
+working = ["pracovn*"]
+this = ["v", "vo", "dňa"]
+year = ["roku"]
+leads_to_day = ["do"]
+weekdays = ["pondelok|pondelka", "utorok|utorka", "stred*", "štvrt*", "piatok|piatka", "sobot*", "nedeľ*"]
+months = [
+  "január*", "február*", "marec|marca", "apríl*", "máj*", "jún*", "júl*", "august*", "septemb*", "októb*",
+  "novemb*", "decemb*",
+]
+numbers = [
+  "jeden|jedného", "dva|dvoch|dve", "tri|troch", "štyri|štyroch", "päť|piatich", "šesť|šiestich",
+  "sedem|siedmich", "osem|ôsmich", "deväť|deviatich", "desať|desiatich",
+]

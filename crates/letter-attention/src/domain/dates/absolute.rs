@@ -3,7 +3,7 @@
 use chrono::{NaiveDate, Weekday};
 
 use super::{clock::Clock, marks::Marks};
-use crate::domain::demand::{Text, Vocabulary};
+use crate::domain::demand::{DateOrder, Text, Vocabulary};
 
 /// A day as the words give it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -30,7 +30,7 @@ pub struct DayReader<'a> {
     pub marks: &'a Marks,
     pub clock: &'a Clock,
     /// "03/04" may be the fourth of March.
-    pub month_may_lead: bool,
+    pub order: DateOrder,
 }
 
 impl DayReader<'_> {
@@ -77,11 +77,13 @@ impl DayReader<'_> {
                 let by_month = date(year, first, second);
                 Some((self.either(sign, by_day, by_month, Shape::Plain), at + 1))
             }
-            [first, second] if sign != '-' => {
+            [first, second] if sign != '-' || self.leads_with_month(word) => {
                 let by_day = self.clock.with_year(second, first);
                 let by_month = self.clock.with_year(first, second);
                 let is_day = (1..=12).contains(&second) && (1..=31).contains(&first)
-                    || sign == '/' && (1..=12).contains(&first) && (1..=31).contains(&second);
+                    || (sign == '/' || self.month_may_lead(sign, Shape::Weak))
+                        && (1..=12).contains(&first)
+                        && (1..=31).contains(&second);
                 let next = at + 1;
                 let next = if self.word(next) == Some(".") {
                     next + 1
@@ -115,6 +117,14 @@ impl DayReader<'_> {
     }
 
     fn in_spaced_figures(&self, at: usize) -> Option<(Day, usize)> {
+        if let Some(year) = year(self.word(at)?).filter(|_| self.word(at + 1) == Some(".")) {
+            // "2027. 01. 15."
+            let (month, day) = (
+                small(self.word(at + 2)?, 12)?,
+                small(self.word(at + 4)?, 31)?,
+            );
+            return Some((Day::exact(date(year, month, day)), at + 5));
+        }
         let day = small(self.word(at)?, 31)?;
         let month = small(self.word(at + 2)?, 12)?;
         if self.word(at + 1) != Some(".") || self.word(at + 3) != Some(".") {
@@ -138,12 +148,26 @@ impl DayReader<'_> {
         by_month: Option<NaiveDate>,
         shape: Shape,
     ) -> Day {
-        let by_month = by_month.filter(|_| sign != '.' && self.month_may_lead);
+        let by_month = by_month.filter(|_| self.month_may_lead(sign, shape));
         let (date, other) = match (by_day, by_month) {
             (Some(one), Some(two)) if one != two => (Some(one.min(two)), Some(one.max(two))),
             (one, two) => (one.or(two), None),
         };
         Day { date, other, shape }
+    }
+
+    /// Where the year stands first, so does the month in a date without it.
+    fn month_may_lead(&self, sign: char, shape: Shape) -> bool {
+        match self.order {
+            DateOrder::DayFirst => false,
+            DateOrder::MonthOrDay => sign != '.',
+            DateOrder::YearFirst => shape == Shape::Weak,
+        }
+    }
+
+    /// "01-15", which is no span such as "3-5".
+    fn leads_with_month(&self, word: &str) -> bool {
+        self.order == DateOrder::YearFirst && word.len() == 5 && word.starts_with('0')
     }
 
     pub(super) fn month(&self, at: usize) -> Option<u32> {
@@ -240,7 +264,7 @@ impl DayReader<'_> {
         while next < at + 4
             && self
                 .word(next)
-                .is_some_and(|word| matches!(word, "," | "." | "den") || self.words.this.has(word))
+                .is_some_and(|word| matches!(word, "," | ".") || self.words.this.has(word))
         {
             next += 1;
         }

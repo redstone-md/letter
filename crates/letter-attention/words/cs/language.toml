@@ -1,0 +1,37 @@
+# Czech: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Czech"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "full"
+# What a short text is easily taken for.
+relatives = ["sk"]
+# Every letter outside a to z, small.
+letters = "áčďéěíňóřšťúůýž"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "se", "je", "to", "jsem", "na", "že", "v", "si", "co", "mi", "s", "a", "do", "jsi", "o", "mě",
+  "byl", "už", "z", "tomovi", "jak", "má", "jsou", "není", "jsme", "proč", "mám", "by", "za",
+  "ti", "tak", "řekl", "bych", "pro", "rád", "ještě", "ve", "když", "měl", "jako", "k", "než",
+  "ten", "tu", "ale", "jste", "ho", "nikdy", "kdo", "aby", "být", "velmi", "tam", "jeho", "kde",
+  "tohle", "tě", "můj", "tady", "moje", "nic", "bude", "tomem", "udělat", "ty", "něco", "mu",
+  "byla", "já", "od", "bylo", "nás", "své", "moc", "toho", "chci", "všechno", "udělal", "teď",
+  "jít", "vás", "ji", "dnes", "nikdo", "po", "chtěl", "máš", "jen", "dělat", "jí", "prosím",
+  "myslím", "dobře", "před", "vám", "kolik", "hodně", "chce", "tento", "nemám", "všichni", "auto",
+  "lidé", "až", "čas", "práci", "kdy", "děti", "jestli", "včera", "bys", "ne", "nám", "tím",
+  "abych", "den", "opravdu", "ani", "zítra", "musím", "mohl", "nevím", "ta", "stále", "nemá",
+  "nebo", "práce", "neměl", "viděl", "peníze", "nechci", "někdo", "vím", "bez", "sám", "často",
+  "svého", "dům", "chceš", "tři", "tebe", "život", "příliš", "někdy", "musí", "mluvit", "budu",
+  "musíš", "šel", "můžeš", "i", "knihu", "vůbec", "svůj", "ze", "její", "té", "u", "mít",
+  "pravdu", "nejsem", "tato", "měli", "stalo", "každý", "domů", "říct", "nechce", "nebyl", "líbí",
+  "může", "tvůj", "problém", "koupil", "svoji", "které", "jim", "všechny", "doma", "dlouho",
+  "tvoje", "otec", "trochu", "ses", "který", "dal", "máme", "dělá", "pomoc", "tome", "školy",
+  "nemohu", "brzy", "on", "ona", "máte", "toto", "budeš", "mají", "vědět"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []
+# What people answer in a word or two.
+answers = [
+  "ano", "ne", "ok", "jo", "dobře", "dobrý", "den", "díky", "moc", "děkuji", "děkuju", "jasně",
+  "rozumím", "domluveno", "platí", "super", "výborně", "skvělé", "ahoj", "hotovo", "souhlasím",
+  "mějte", "se", "mám", "to"
+]

@@ -2,8 +2,9 @@
 
 use crate::{
     domain::demand::{
-        lexicon::{Lexicon, Topic},
+        lexicon::Lexicon,
         tokens::{Span, Text},
+        topic::Topic,
     },
     model::finding::Loss,
 };

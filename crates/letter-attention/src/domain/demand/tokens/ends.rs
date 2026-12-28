@@ -1,6 +1,6 @@
 //! Where a word, a number, a link or an address ends.
 
-use crate::domain::demand::fold::is_dropped;
+use crate::domain::demand::fold::{is_apostrophe, is_dropped};
 
 /// How far a word is followed to see whether it is an address.
 const MAX_ADDRESS: usize = 320;
@@ -56,7 +56,9 @@ pub(super) fn word_end(piece: &str, at: usize) -> usize {
         } else {
             sign.is_alphanumeric()
                 || is_dropped(sign)
-                || "'’ʼ`".contains(sign) && next.is_some_and(char::is_alphabetic)
+                || is_apostrophe(sign) && next.is_some_and(char::is_alphabetic)
+                // The Catalan "l·l".
+                || sign == '·' && rest[..index].ends_with(['l', 'L']) && matches!(next, Some('l' | 'L'))
                 || sign == '.' && next.is_some_and(|next| next.is_lowercase() || next.is_numeric())
         };
         if !belongs {

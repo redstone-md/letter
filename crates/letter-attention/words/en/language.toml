@@ -1,0 +1,37 @@
+# English: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "English"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "full"
+# "03/04" is a day in March or in April.
+date_order = "month_or_day"
+# Every letter outside a to z, small.
+letters = ""
+# The most frequent words of the language, the most frequent first.
+common = [
+  "to", "the", "i", "a", "you", "t", "that", "is", "he", "in", "s", "of", "and", "was", "do",
+  "it", "for", "be", "we", "have", "this", "she", "me", "his", "are", "on", "don", "what", "with",
+  "they", "not", "can", "my", "at", "know", "said", "her", "didn", "think", "like", "m", "has",
+  "your", "want", "there", "him", "did", "about", "will", "all", "had", "how", "going", "re",
+  "if", "go", "from", "as", "ll", "by", "out", "one", "were", "ve", "time", "but", "up", "get",
+  "told", "would", "here", "very", "should", "an", "when", "who", "been", "why", "isn", "us",
+  "just", "so", "could", "really", "thought", "doesn", "no", "need", "tell", "d", "more", "now",
+  "never", "good", "people", "than", "got", "help", "much", "them", "back", "doing", "rima",
+  "let", "still", "some", "their", "into", "where", "too", "come", "any", "take", "home", "only",
+  "see", "won", "our", "or", "day", "many", "wasn", "make", "something", "wanted", "went", "lot",
+  "say", "today", "work", "way", "does", "money", "french", "always", "house", "new", "algeria",
+  "well", "knew", "made", "next", "school", "life", "again", "please", "over", "things", "other",
+  "asked", "right", "better", "australia", "done", "last", "left", "down", "love", "room", "look",
+  "car", "first", "find", "put", "saw", "already", "leave", "three", "able", "after", "anything",
+  "everything", "long", "man", "wants", "knows", "give", "before", "off", "am", "away", "both",
+  "used", "sure", "every", "couldn", "wouldn", "eat", "might", "little", "hope", "around", "two",
+  "talk", "which", "tried", "took", "speak", "even", "years"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []
+# What people answer in a word or two.
+answers = [
+  "ok", "okay", "yes", "no", "thanks", "thank", "you", "many", "very", "much", "fine", "great",
+  "agreed", "done", "got", "it", "all", "good", "perfect", "sure", "see", "bye", "hi", "hello",
+  "dear", "cheers", "sounds", "will", "do", "well", "received"
+]

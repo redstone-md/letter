@@ -3,8 +3,12 @@
 use std::{ops::Range, sync::OnceLock};
 
 use super::{
-    fold::fold,
+    elision::parts,
+    fold::{fold_into, plain},
+    head::DateOrder,
     index::{WordIds, WordIndex},
+    lexicon::Lexicon,
+    matcher::Reading,
 };
 
 mod ends;
@@ -17,29 +21,6 @@ const MAIL: &str = "<mail>";
 const WRAPPED: usize = 45;
 /// Specification 5.2.
 const MAX_SENTENCES: usize = 4_000;
-/// A full stop after these ends no sentence.
-const ABBREVIATIONS: &[&str] = &[
-    "mr", "mrs", "ms", "dr", "ing", "prof", "nr", "inc", "ltd", "jan", "feb", "aug", "sept", "oct",
-    "nov", "dec", "approx", "a.m", "p.m", "cca", "tj", "tzn", "napr", "resp", "ст", "см", "ул",
-    "им", "руб", "тел", "вул", "ім", "див", "тис", "тыс", "грн", "напр", "дн", "янв", "фев", "авг",
-];
-
-const GERMAN_MONTHS: [&str; 13] = [
-    "Januar",
-    "Jänner",
-    "Februar",
-    "März",
-    "April",
-    "Mai",
-    "Juni",
-    "Juli",
-    "August",
-    "September",
-    "Oktober",
-    "November",
-    "Dezember",
-];
-
 /// One word or sign. `start..end` are bytes of the source.
 #[derive(Debug, Clone, Copy)]
 pub struct Token {
@@ -70,6 +51,7 @@ pub struct Text {
     tokens: Vec<Token>,
     sentences: Vec<Range<usize>>,
     open: usize,
+    readings: OnceLock<Vec<Reading>>,
     ids: OnceLock<WordIds>,
 }
 
@@ -98,16 +80,26 @@ impl Text {
             .map_or(0, |token| token.sentence)
     }
 
-    /// Which words of the lists every word is; asked once for each text.
+    pub fn words(&self) -> impl Iterator<Item = &str> {
+        (0..self.tokens.len()).map(|index| self.word(index).unwrap_or_default())
+    }
+
+    /// Where phrases of each pack may begin. Asked once for each text, always
+    /// with the packs that the text was read for.
+    /// Which words of a list outside the packs every word is; asked for one
+    /// index only.
     pub fn ids(&self, index: &WordIndex) -> &WordIds {
         self.ids.get_or_init(|| {
             let mut ids = WordIds::default();
-            for token in &self.tokens {
-                let word = self.folded.get(token.folded..token.folded_end);
-                ids.push(index.ids(word.unwrap_or_default()));
+            for word in self.words() {
+                ids.push(word, index);
             }
             ids
         })
+    }
+
+    pub fn readings(&self, lexicon: &Lexicon) -> &[Reading] {
+        self.readings.get_or_init(|| lexicon.read(self))
     }
 
     /// The words that stand on these bytes of the source.
@@ -140,7 +132,7 @@ impl Text {
     }
 
     /// Reads one more piece of the source, which starts there at `offset`.
-    pub fn push(&mut self, piece: &str, offset: usize) {
+    pub fn push(&mut self, piece: &str, offset: usize, lexicon: &Lexicon) {
         let mut at = 0;
         while let Some(next) = piece[at..].chars().next() {
             if self.sentences.len() >= MAX_SENTENCES {
@@ -154,23 +146,33 @@ impl Text {
                 end
             } else if next.is_alphanumeric() {
                 let end = word_end(piece, at);
-                self.add_word(&piece[at..end], offset + at..offset + end);
+                let mut start = at;
+                for word in parts(&piece[at..end]) {
+                    self.add_word(word, offset + start..offset + start + word.len());
+                    start += word.len();
+                }
                 end
             } else {
-                self.sign(piece, at, next, offset)
+                self.sign(piece, at, next, offset, lexicon)
             };
         }
         self.end_sentence();
     }
 
     fn add_word(&mut self, word: &str, source: Range<usize>) {
-        let folded: String = word.chars().filter_map(fold).collect();
-        self.add(&folded, source);
+        let at = self.folded.len();
+        fold_into(word, &mut self.folded);
+        self.close_token(at, source);
     }
 
     fn add(&mut self, folded: &str, source: Range<usize>) {
         let at = self.folded.len();
         self.folded.push_str(folded);
+        self.close_token(at, source);
+    }
+
+    /// The new token is what `folded` holds from `at` on.
+    fn close_token(&mut self, at: usize, source: Range<usize>) {
         self.tokens.push(Token {
             start: source.start,
             end: source.end,
@@ -211,13 +213,21 @@ impl Text {
         is_short || line.ends_with(':') || !first.is_alphanumeric() && !"([\"'«„“*".contains(first)
     }
 
-    fn sign(&mut self, piece: &str, at: usize, sign: char, offset: usize) -> usize {
+    fn sign(
+        &mut self,
+        piece: &str,
+        at: usize,
+        sign: char,
+        offset: usize,
+        lexicon: &Lexicon,
+    ) -> usize {
         let end = at + sign.len_utf8();
         let before = piece[..at].chars().next_back();
         let after = piece[end..].chars().next();
         let folded = match sign {
             '.' | '…' | '。' => ".",
-            '?' | '？' | '؟' | '⁇' | '⁉' | '‽' => "?",
+            '?' | '？' | '؟' | '⁇' | '⁉' | '‽' | '\u{37e}' => "?",
+            ';' if before.is_some_and(is_greek) => "?",
             '!' | '！' => "!",
             ',' | ';' => ",",
             ':' => ":",
@@ -228,13 +238,13 @@ impl Text {
         };
         self.add(folded, offset + at..offset + end);
         let closes = matches!(folded, "." | "?" | "!");
-        if closes && self.ends_here(folded, &piece[end..]) {
+        if closes && self.ends_here(folded, &piece[end..], lexicon) {
             self.end_sentence();
         }
         end
     }
 
-    fn ends_here(&self, sign: &str, rest: &str) -> bool {
+    fn ends_here(&self, sign: &str, rest: &str, lexicon: &Lexicon) -> bool {
         let closing = |sign: char| "\"')»”“*_]".contains(sign);
         let after = rest.trim_start_matches(closing);
         let Some(next) = after.chars().next() else {
@@ -262,23 +272,36 @@ impl Text {
         }
         let is_ordinal = word.len() <= 2 && word.bytes().all(|byte| byte.is_ascii_digit());
         if is_ordinal {
-            return follows.is_none_or(char::is_uppercase) && !begins_with_month(after);
+            return follows.is_none_or(char::is_uppercase) && !begins_with_month(after, lexicon);
         }
         // "2027. január 10.": the year stands first in Hungarian.
         let is_year = word.len() == 4 && word.starts_with("20");
-        if is_year && follows.is_some_and(char::is_lowercase) {
+        let goes_on = |sign: char| {
+            let is_figure = sign.is_ascii_digit() && lexicon.date_order() == DateOrder::YearFirst;
+            sign.is_lowercase() || is_figure
+        };
+        if is_year && follows.is_some_and(goes_on) {
             return false;
         }
         let is_initial = word.chars().count() == 1 && word != "i" && word != "я" && word != "г";
-        !(is_initial || ABBREVIATIONS.contains(&word))
+        !(is_initial || lexicon.vocabulary.abbreviations.has(word))
     }
 }
 
-/// "5. Januar": German writes the month with a capital.
-fn begins_with_month(text: &str) -> bool {
+/// "5. Januar": some languages write the month with a capital.
+fn begins_with_month(text: &str, lexicon: &Lexicon) -> bool {
+    if !lexicon.has_capital_nouns() {
+        return false;
+    }
     let text = text.trim_start();
     let end = text.find(|sign: char| !sign.is_alphabetic());
-    GERMAN_MONTHS.contains(&text.get(..end.unwrap_or(text.len())).unwrap_or_default())
+    let word = plain(&text[..end.unwrap_or(text.len())]);
+    let mut months = lexicon.vocabulary.months.iter();
+    months.any(|month| month.has_whole(&word))
+}
+
+fn is_greek(sign: char) -> bool {
+    matches!(sign, '\u{370}'..='\u{3ff}' | '\u{1f00}'..='\u{1fff}')
 }
 
 fn joins(before: Option<char>, after: Option<char>) -> bool {

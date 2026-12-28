@@ -1,0 +1,57 @@
+# Romanian. The notation is explained in `words/README.md`.
+
+[sets]
+thing = ["contul*", "accesul", "serviciul*", "serviciile", "furnizarea", "domeniul*", "contractul*"]
+lock = ["suspendat*", "suspendare*", "blocat*", "restricționat*", "închis*", "șters*"]
+
+[words]
+suspended = ["{thing} ~ {lock}", "{lock} ~ {thing}"]
+expires = ["(domeniul*|certificatul*|valabilitatea) ~~ (expiră|expira)"]
+overdue = ["(restanț*|restanțier*|neachitat*|penalități)"]
+payment_failed = ["plata ~~ (respinsă|eșuată|nereușită)"]
+legal = ["(în instanță|în judecată|executor* judecătoresc*)"]
+demand = [
+  "se depun ~~ până", "trebuie să ~ (depună|depuneți|plătiți|trimiteți|semnați|confirmați|prezentați)",
+  "(dacă|până) ~~ nu ~ (ajunge|primim|plătiți)",
+]
+request = [
+  "(vă rugăm|vă rog|te rog) ~~ (achitați|plătiți|trimiteți|confirmați|comunicați|semnați|completați|prezentați|trimite|confirma|spune)",
+  "zi mi",
+]
+not_needed = [
+  "(nu trebuie|nu este ~ nevoie|nu este necesar*|nu e nevoie) ~",
+  "nu (aveți|ai|există) ~ (restanț*|datorii|penalități)", "(vă rugăm|vă rog|te rugăm|te rog) să nu ~",
+]
+offer = ["(dacă aveți|pentru) ~ (întrebări|nelămuriri)"]
+as_asked = ["la cererea dumneavoastră"]
+disclaimer = ["(din greșeală|nu transmiteți ~ nimănui)"]
+promise = ["(puteți|poți)", "(vom|va) ~ (trimite|returna|contacta|reveni|emisă|anunța)"]
+sale = ["(reducere*|reduceri*|promoție|promoții|promoția)"]
+delivery = ["(livrare*|coletul*)"]
+by = ["(cel târziu)? până (la|pe|în data de)?", "termen limită"]
+ends = ["expiră (pe|la)?"]
+within = ["în termen de", "în (următoarele|următorii)"]
+today = ["astăzi"]
+tomorrow = ["mâine"]
+now = ["de urgență"]
+
+# Single words from here on.
+[tokens]
+no = ["nu", "fără"]
+helper = ["este", "sunt", "va", "fi", "fost"]
+at = ["ora", "la"]
+hour = ["ore", "oră", "orei"]
+minute = ["minute"]
+day = ["zi", "zile"]
+week = ["săptămân*"]
+month = ["lună", "luni"]
+working = ["lucrătoare"]
+filler = ["de"]
+year = ["anului"]
+this = ["data", "de", "pe"]
+weekdays = ["luni", "marți", "miercuri", "joi", "vineri", "sâmbătă", "duminic*"]
+months = [
+  "ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie",
+  "octombrie", "noiembrie", "decembrie",
+]
+numbers = ["un|o|una", "două|doi", "trei", "patru", "cinci", "șase", "șapte", "opt", "nouă", "zece"]

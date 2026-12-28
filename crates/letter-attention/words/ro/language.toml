@@ -1,0 +1,29 @@
+# Romanian: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Romanian"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# Every letter outside a to z, small.
+letters = "ăâîșțşţ"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "să", "a", "de", "nu", "este", "în", "o", "am", "la", "că", "și", "un", "pe", "cu", "mai", "ce",
+  "sunt", "pentru", "se", "din", "el", "asta", "fost", "mi", "e", "ai", "te", "mă", "care", "lui",
+  "au", "s", "i", "ea", "trebuie", "fi", "ei", "ar", "foarte", "va", "are", "l", "ca", "meu",
+  "când", "era", "mult", "ne", "pot", "mea", "spus", "acest", "dacă", "îmi", "eu", "voi",
+  "această", "place", "poate", "cred", "bine", "face", "făcut", "așa", "cum", "ești", "ți",
+  "aici", "vă", "dar", "noi", "m", "timp", "acum", "mine", "unde", "îi", "vreau", "decât", "într",
+  "nevoie", "mare", "ceva", "prea", "fac", "poți", "cine", "cel", "trebui", "multe", "rog",
+  "știu", "vrea", "spune", "cât", "le", "aș", "atât", "tine", "putea", "încă", "niciodată",
+  "despre", "fie", "ta", "doar", "facă", "al", "tu", "după", "nimic", "chiar", "fără", "ani",
+  "sau", "toate", "nici", "n", "văzut", "pare", "tot", "îl", "ceea", "avut", "zi", "acasă", "bun",
+  "îți", "lor", "tău", "cineva", "trei", "timpul", "nimeni", "știe", "fiecare", "bună", "avea",
+  "ați", "până", "toți", "mâine", "dat", "vrei", "două", "nou", "oameni", "faci", "avem",
+  "aceasta", "există", "cea", "astăzi", "toată", "suntem", "acesta", "venit", "acolo", "își",
+  "viața", "mulți", "înainte", "dintre", "lucru", "școală", "dumneavoastră", "loc", "lumea",
+  "noastră", "deja", "sa", "vor", "mele", "ieri", "copiii", "știi", "putut", "prin", "oamenii",
+  "bani", "mereu", "totul", "puțin", "merg", "început", "merge", "rău", "întotdeauna", "carte",
+  "aceste", "vom", "singur", "său", "casă", "cartea", "mașina", "vei", "cele", "luat", "limba"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

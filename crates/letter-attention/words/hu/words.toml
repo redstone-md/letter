@@ -1,0 +1,59 @@
+# Hungarian. The notation is explained in `words/README.md`.
+
+[sets]
+lock = [
+  "felfüggesztjük", "felfüggesztés*", "felfüggesztésre", "korlátozzuk", "letiltjuk", "letiltás*",
+  "kikapcsoljuk", "megszüntetjük", "töröljük",
+]
+
+[words]
+suspended = ["{lock}"]
+expires = ["(érvényesség*|domain*|tanúsítvány*) ~~ (lejár|megszűnik)"]
+overdue = ["(tartozás*|számlatartozás*|hátralék*)", "fizetési felszólítás*"]
+payment_failed = ["(fedezethiány*|sikertelen ~~ (átutalás*|fizetés*|terhelés*))"]
+legal = ["(bírság*|pótdíj*|jogi út*|végrehajtás*)"]
+demand = [
+  "(szükségünk van|szükséges ~ (befizetni|megküldeni|jóváhagyni)|amennyiben ~~ nem ~ (érkezik|kapjuk))",
+  "(ha|amennyiben) ~~ nem kapjuk",
+]
+request = [
+  "kérjük ~~ (rendezze|fizesse|küldje|gondoskodjon|erősítse|indítsa|jelezze|töltse|csatolja)",
+  "(küldd|írd|szólj|hívj)",
+]
+not_needed = [
+  "(nem kell|nincs szükség|nincs teendő*|nem szükséges) ~", "nincs ~ (tartozás*|hátralék*)",
+  "(tartozás*|fizetnivaló*) nincs",
+]
+offer = ["(kérdés*|probléma) esetén"]
+as_asked = ["kérésére"]
+disclaimer = ["soha ~~ (jelszó*|jelszavát|pin)", "nem ön a címzett"]
+promise = ["(lehetősége van|teheti meg)", "(visszatérítjük|értesítjük|jelentkezünk|elküldjük)"]
+sale = ["(kedvezmény*|akció|akciós|akcióban)"]
+delivery = ["(szállítás*|csomag*)"]
+by = ["legkésőbb", "(fizetési)? határidő"]
+ends = ["lejár"]
+left = ["(napon|órán) belül", "belül"]
+today = ["még ma"]
+tomorrow = ["holnap"]
+now = ["(haladéktalanul|azonnal)"]
+
+# Single words from here on.
+[tokens]
+no = ["nem", "nincs", "ne", "sem"]
+helper = ["van", "volt", "lesz"]
+ago = ["ezelőtt"]
+at = ["óra", "kor"]
+minute = ["perc", "percen"]
+hour = ["óra", "órán"]
+day = ["nap", "napon"]
+week = ["hét", "héten"]
+month = ["hónap*"]
+working = ["munkanap*"]
+year = ["év"]
+by_endings = ["ig"]
+weekdays = ["hétfő*", "kedd*", "szerda|szerdá*", "csütörtök*", "péntek*", "szombat*", "vasárnap*"]
+months = [
+  "január*", "február*", "március*", "április*", "május*", "június*", "július*", "augusztus*",
+  "szeptember*", "október*", "november*", "december*",
+]
+numbers = ["egy", "két|kettő", "három", "négy", "öt", "hat", "hét", "nyolc", "kilenc", "tíz"]

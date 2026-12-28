@@ -44,10 +44,16 @@ pub struct Judge {
 }
 
 impl Judge {
-    pub fn new() -> Self {
+    pub fn new(words: WordRules) -> Self {
         Self {
-            words: Arc::new(WordRules::new()),
+            words: Arc::new(words),
         }
+    }
+
+    /// The word rules, to ask them how they heard a mail.
+    #[allow(dead_code, reason = "only the example `check_pack` asks")]
+    pub fn words(&self) -> &WordRules {
+        &self.words
     }
 
     pub fn judge(&self, sample: &Sample) -> Judged {

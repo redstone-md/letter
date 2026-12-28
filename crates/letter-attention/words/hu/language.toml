@@ -1,0 +1,33 @@
+# Hungarian: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Hungarian"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# "2027. 01. 15.", and "01. 15." without the year.
+date_order = "year_first"
+# Every letter outside a to z, small.
+letters = "áéíóöőúüű"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "a", "nem", "az", "hogy", "egy", "van", "ez", "meg", "és", "is", "volt", "én", "már", "még",
+  "csak", "kell", "ezt", "el", "ha", "azt", "vagyok", "ki", "mint", "ne", "vagy", "te", "mit",
+  "nekem", "nagyon", "itt", "de", "mi", "most", "sem", "miért", "jó", "olyan", "nincs", "minden",
+  "ő", "úgy", "neked", "mindig", "tudom", "amit", "ma", "be", "fel", "volna", "lehet", "hol",
+  "le", "lesz", "sok", "neki", "amikor", "jól", "tamás", "milyen", "őt", "új", "ilyen", "valami",
+  "nagy", "akkor", "engem", "két", "vannak", "nap", "rá", "mikor", "ember", "soha", "mert", "fog",
+  "ott", "kellett", "mindent", "egész", "semmit", "majd", "tudod", "semmi", "szép", "tudok",
+  "aki", "senki", "túl", "egyedül", "több", "tud", "lenne", "voltam", "hogyan", "emberek",
+  "holnap", "mindenki", "vele", "tegnap", "után", "valamit", "mari", "szeretem", "vagyunk",
+  "melyik", "három", "lett", "mondta", "elég", "kellene", "láttam", "téged", "benne", "kis",
+  "így", "ön", "e", "ebben", "akarok", "kérlek", "tudja", "sokat", "vissza", "este", "biztos",
+  "erre", "velem", "hiszem", "akar", "ide", "magam", "jobb", "teljesen", "tudtam", "szeretnék",
+  "őket", "első", "mondd", "nekünk", "egyszer", "tudsz", "akarsz", "igaz", "otthon", "kicsit",
+  "akarom", "ti", "át", "történt", "csinálni", "beszél", "oda", "magát", "ezek", "más", "hány",
+  "jobban", "pénzt", "kérem", "rossz", "gyakran", "előtt", "saját", "minket", "valaki", "arra",
+  "alatt", "miatt", "megint", "tetszik", "veled", "fogok", "reggel", "megy", "inkább", "tűnik",
+  "mondani", "hanem", "mondtam", "lenni", "mennyi", "egyáltalán", "rám", "éva", "jött", "jön",
+  "beszélni", "ahogy", "néhány", "voltak", "ennek", "mégis", "szereti", "először", "másik",
+  "együtt", "könyvet", "szerintem", "gyorsan", "hosszú"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

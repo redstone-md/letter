@@ -1,0 +1,37 @@
+# Luxembourgish: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Luxembourgish"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# What a short text is easily taken for.
+relatives = ["de"]
+# Languages that Letter does not have look like this one.
+has_lookalikes = true
+# "5. Januar": nouns have a capital.
+capital_nouns = true
+# Every letter outside a to z, small.
+letters = "äëéöüèêâôû"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "ech", "ass", "dir", "du", "net", "d", "et", "den", "mir", "e", "an", "hunn", "si", "wéi",
+  "hutt", "huet", "wat", "eng", "de", "dat", "der", "en", "sinn", "wou", "meng", "hien", "hues",
+  "bass", "hu", "iech", "kann", "gär", "gesinn", "mäi", "scho", "a", "keng", "zu", "vun", "hei",
+  "mat", "mech", "op", "sidd", "hie", "dass", "am", "är", "iessen", "lëtzebuerg", "fra", "vill",
+  "véier", "ginn", "auer", "schaffen", "wunnen", "kaz", "dem", "fir", "froen", "haut", "dräi",
+  "aus", "lëtzebuergesch", "vu", "ze", "hond", "al", "oder", "hëllefen", "mussen", "geet", "war",
+  "méi", "komme", "weess", "wunnt", "um", "zéng", "midd", "kee", "dech", "fro", "nach", "gutt",
+  "papp", "buch", "dësch", "numm", "hoffen", "dag", "eppes", "frou", "esou", "kazen", "kënnt",
+  "mann", "dëst", "eis", "elo", "fäerdeg", "dëse", "park", "all", "welt", "ëmmer", "mamm",
+  "kënne", "bicher", "eelef", "erausfannen", "déi", "gleewen", "äre", "wouhi", "wien", "kanns",
+  "schreiwen", "land", "kofferen", "keen", "daf", "gëschter", "gemaach", "mam", "gi", "meedchen",
+  "och", "ee", "gesäit", "haus", "sichen", "no", "gestuerwen", "termin", "verluer", "bei",
+  "einfach", "u", "heescht", "goen", "awer", "firwat", "recht", "brauch", "waasser", "verstinn",
+  "braucht", "schwätze", "franséisch", "englesch", "däitsch", "gewielt", "telefonsnummer", "auto",
+  "iwwerhaapt", "studentin", "deng", "liesen", "engem", "fouss", "aarbecht", "ka", "geäntwert",
+  "ganz", "gesot", "äntwert", "televisioun", "geschicht", "schafft", "stad", "facebook", "kennen",
+  "gitt", "ären", "owend", "séi", "déif", "meenung", "brauchen", "kichen", "denger",
+  "normalerweis", "kleng", "gepaakt", "datt", "gees", "nuddelen", "vous", "moien", "rendez",
+  "dann", "ricardo", "hätt", "leed", "musek", "wunneng", "frankräich", "loscht"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

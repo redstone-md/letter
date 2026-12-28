@@ -46,30 +46,13 @@ pub fn amount(text: &Text, words: &Vocabulary, at: usize) -> Option<(Amount, usi
         let is_ending = word.chars().count() <= 2 && count.is_some();
         let is_number = number_word(words, word).is_some() && count.is_some();
         let is_filler = words.working.has(word) || words.filler.has(word);
-        if !(is_ending || is_number || is_filler || TENS.contains(&word)) {
+        if !(is_ending || is_number || is_filler || words.tens.has(word)) {
             return None;
         }
         next += 1;
     }
     None
 }
-
-/// Written out behind or before the digits, where only the digits are read.
-const TENS: [&str; 5] = ["twenty", "forty", "thirty", "двадцати", "двадцяти"];
-
-/// Czech letters of authorities write their spans out; the word lists stop at
-/// ten. Beginnings of words.
-const LARGER: [(&str, u32); 9] = [
-    ("ctyriadvacet", 24),
-    ("osmactyricet", 48),
-    ("dvanact", 12),
-    ("ctrnact", 14),
-    ("patnact", 15),
-    ("dvacet", 20),
-    ("tricet", 30),
-    ("sedesat", 60),
-    ("devadesat", 90),
-];
 
 fn number(text: &Text, words: &Vocabulary, at: usize, end: usize) -> Option<(u32, usize)> {
     let mut written = None;
@@ -80,7 +63,7 @@ fn number(text: &Text, words: &Vocabulary, at: usize, end: usize) -> Option<(u32
         }
         match number_word(words, word) {
             Some(count) => written = written.or(Some((count, index + 1))),
-            None if TENS.contains(&word) => {}
+            None if words.tens.has(word) => {}
             None => break,
         }
     }
@@ -104,7 +87,8 @@ fn digits(word: &str) -> Option<u32> {
 }
 
 fn number_word(words: &Vocabulary, word: &str) -> Option<u32> {
-    if let Some((_, count)) = LARGER.iter().find(|(start, _)| word.starts_with(start)) {
+    let mut larger = words.more_numbers.iter();
+    if let Some((count, _)) = larger.find(|(_, entries)| entries.has(word)) {
         return Some(*count);
     }
     let found = words.numbers.iter().position(|number| number.has(word))?;

@@ -1,166 +1,77 @@
-//! The word lists of the four languages and a short one of their neighbours,
-//! ready for searching.
+//! The packs that read one mail, asked as if they were one list.
 
-use std::{collections::BTreeMap, sync::LazyLock};
-
-use serde::Deserialize;
+use std::sync::Arc;
 
 use super::{
-    index::WordIndex,
-    matcher::Matcher,
-    pattern::{Compiler, Sets, Step},
+    head::{DateOrder, Trust},
+    matcher::{Hit, Reading},
+    pack::Pack,
     tokens::{Span, Text},
-    vocabulary::{TokenList, Vocabulary},
+    topic::Topic,
+    vocabulary::Vocabulary,
 };
-use crate::model::finding::Language;
+use crate::{domain::language::Heard, model::language::Language};
 
-/// Every list is searched in all languages at once: mail is often mixed, and
-/// recognising the language of a short text is less sure than its words.
-static LEXICON: LazyLock<Lexicon> = LazyLock::new(|| {
-    Lexicon::build(&[
-        include_str!("../../../words/en.toml"),
-        include_str!("../../../words/ru.toml"),
-        include_str!("../../../words/uk.toml"),
-        include_str!("../../../words/cs.toml"),
-        include_str!("../../../words/neighbours.toml"),
-    ])
-});
+use super::packs::Packs;
 
-/// The lists under `[words]`; what each one is for stands in the files.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Topic {
-    Suspended,
-    Closed,
-    Expires,
-    Abuse,
-    Legal,
-    Overdue,
-    PaymentFailed,
-    Demand,
-    Request,
-    Now,
-    Core,
-    Service,
-    Mine,
-    Other,
-    NotNeeded,
-    Offer,
-    ServiceQuestion,
-    Disclaimer,
-    Advice,
-    Promise,
-    Delivery,
-    Sale,
-    AnswerMail,
-    AnswerPanel,
-    SeeFile,
-    PointsElsewhere,
-    Ended,
-    Greeting,
-    Farewell,
-    Courtesy,
-    Locked,
-    InQuote,
-    AsAsked,
-    RenewsItself,
-    NoAction,
-    Condition,
-    Receipt,
-    ReceiptPromise,
-    AutomaticReply,
-    AutomaticNote,
-    Absence,
-    CaseLabel,
-    ReplyPrefix,
-    Within,
-    Left,
-    By,
-    Ends,
-    CalledOff,
-    Today,
-    Tomorrow,
-    AfterTomorrow,
-    DayEnd,
-    WeekEnd,
-    MonthEnd,
-    YearEnd,
-}
-
-impl Topic {
-    /// Whether a hit makes other hits worthless.
-    fn takes_back(self) -> bool {
-        matches!(
-            self,
-            Self::NotNeeded | Self::Disclaimer | Self::Advice | Self::Offer | Self::Courtesy
-        )
-    }
-}
-
-/// One file.
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct WordList {
-    sets: Sets,
-    words: BTreeMap<Topic, Vec<String>>,
-    tokens: TokenList,
-}
-
-/// All lists together.
+/// Mail is often mixed, and recognising the language of a short text is less
+/// sure than its words, so several packs may read a mail together.
 pub struct Lexicon {
-    index: WordIndex,
-    topics: BTreeMap<Topic, Matcher>,
+    packs: Vec<Arc<Pack>>,
     pub vocabulary: Vocabulary,
-    /// For Russian text, in which "1 год" is a year and no Ukrainian hour.
-    russian: Vocabulary,
+    order: DateOrder,
 }
 
 impl Lexicon {
-    /// The lists that come with the program.
-    pub fn shared() -> &'static Self {
-        &LEXICON
-    }
-
-    fn build(files: &[&str]) -> Self {
-        let mut index = WordIndex::default();
-        let mut phrases: BTreeMap<Topic, Vec<Vec<Step>>> = BTreeMap::new();
+    /// The packs for a mail in which these languages were heard.
+    pub fn new(packs: &Packs, heard: &Heard) -> Self {
         let mut vocabulary = Vocabulary::default();
-        for file in files {
-            let list: WordList =
-                toml::from_str(file).expect("the word lists are part of the program");
-            let mut compiler = Compiler {
-                sets: &list.sets,
-                index: &mut index,
-                stays_in_clause: false,
-            };
-            for (topic, patterns) in &list.words {
-                compiler.stays_in_clause = topic.takes_back();
-                let compiled = patterns.iter().map(|pattern| {
-                    compiler
-                        .compile(pattern)
-                        .expect("the word lists are part of the program")
-                });
-                phrases.entry(*topic).or_default().extend(compiled);
+        let packs: Vec<Arc<Pack>> = heard
+            .packs
+            .iter()
+            .filter_map(|language| packs.get(*language).cloned())
+            .collect();
+        for pack in &packs {
+            vocabulary.add(&pack.words);
+            if heard.language == Some(pack.language) {
+                vocabulary.prefer_years_of(&pack.words);
             }
-            vocabulary.add(&list.tokens);
         }
-        let topics = phrases
-            .into_iter()
-            .map(|(topic, phrases)| (topic, Matcher::new(phrases)));
+        // Whoever is not sure of the language allows for both orders.
+        let mut orders = heard.likely.iter().map(|language| {
+            let pack = packs.iter().find(|pack| pack.language == *language);
+            pack.map_or(DateOrder::MonthOrDay, |pack| pack.head.date_order)
+        });
+        let order = match orders.next() {
+            None => DateOrder::MonthOrDay,
+            Some(first) if orders.all(|order| order == first) => first,
+            Some(_) => DateOrder::MonthOrDay,
+        };
         Self {
-            topics: topics.collect(),
-            index,
-            russian: vocabulary.clone().with_years_before_hours(),
+            packs,
             vocabulary,
+            order,
         }
     }
 
-    /// The words about time as the language of the mail means them.
-    pub fn vocabulary_in(&self, language: Option<Language>) -> &Vocabulary {
-        match language {
-            Some(Language::Russian) => &self.russian,
-            _ => &self.vocabulary,
-        }
+    pub fn date_order(&self) -> DateOrder {
+        self.order
+    }
+
+    pub fn languages(&self) -> impl Iterator<Item = Language> {
+        self.packs.iter().map(|pack| pack.language)
+    }
+
+    /// Whether a language in which "5. Januar" has a capital reads the mail.
+    pub fn has_capital_nouns(&self) -> bool {
+        self.packs.iter().any(|pack| pack.head.capital_nouns)
+    }
+
+    pub fn read(&self, text: &Text) -> Vec<Reading> {
+        self.packs
+            .iter()
+            .map(|pack| pack.matcher.read(text))
+            .collect()
     }
 
     /// Every place where one of the phrases stands, from left to right.
@@ -177,16 +88,13 @@ impl Lexicon {
         accepts: impl Fn(Span) -> bool,
     ) -> Vec<Span> {
         let mut spans = Vec::new();
-        let Some(matcher) = self.topics.get(&topic) else {
-            return spans;
-        };
-        let ids = text.ids(&self.index);
-        let mut at = 0;
-        while at < text.tokens().len() {
-            let found = matcher.at(text, ids, at).filter(|span| accepts(*span));
-            at = found.map_or(at, |span| span.last) + 1;
-            spans.extend(found);
-        }
+        self.each(topic, text, |span| {
+            let is_accepted = accepts(span);
+            if is_accepted {
+                spans.push(span);
+            }
+            Next::After(if is_accepted { span.last } else { span.first })
+        });
         spans
     }
 
@@ -199,10 +107,67 @@ impl Lexicon {
 
     /// Whether one of the phrases stands anywhere.
     pub fn has(&self, topic: Topic, text: &Text) -> bool {
-        let Some(matcher) = self.topics.get(&topic) else {
-            return false;
-        };
-        let ids = text.ids(&self.index);
-        (0..text.tokens().len()).any(|at| matcher.at(text, ids, at).is_some())
+        let mut is_found = false;
+        self.each(topic, text, |_| {
+            is_found = true;
+            Next::Stop
+        });
+        is_found
     }
+
+    /// Shows `visit` the phrase at every word where one begins. Of several,
+    /// also from different packs, the longest one counts.
+    fn each(&self, topic: Topic, text: &Text, mut visit: impl FnMut(Span) -> Next) {
+        let mut open = Vec::new();
+        let mut packs: Vec<(&Pack, &Reading, &[(u32, u32)])> = self
+            .packs
+            .iter()
+            .zip(text.readings(self))
+            .filter(|(pack, _)| pack.head.trust == Trust::Full || !topic.calms())
+            .map(|(pack, reading)| (&**pack, reading, reading.places(topic)))
+            .filter(|(_, _, places)| !places.is_empty())
+            .collect();
+        while let Some(at) = packs
+            .iter()
+            .filter_map(|(_, _, places)| Some(places.first()?.0))
+            .min()
+        {
+            let first = at as usize;
+            let mut best: Option<Hit> = None;
+            for (pack, reading, places) in &mut packs {
+                let own = places.partition_point(|(token, _)| *token == at);
+                let (here, later) = places.split_at(own);
+                *places = later;
+                let phrases = here.iter().map(|(_, phrase)| *phrase);
+                let hit = pack
+                    .matcher
+                    .at(topic, text, reading, first, phrases, &mut open);
+                if let Some(hit) = hit
+                    && best.is_none_or(|best| hit.length > best.length)
+                {
+                    best = Some(hit);
+                }
+            }
+            let Some(hit) = best else {
+                continue;
+            };
+            let next = visit(Span {
+                first,
+                last: hit.end - 1,
+            });
+            let Next::After(last) = next else {
+                return;
+            };
+            for (_, _, places) in &mut packs {
+                let passed = places.partition_point(|(token, _)| *token as usize <= last);
+                *places = &places[passed..];
+            }
+        }
+    }
+}
+
+/// Where the search goes on.
+enum Next {
+    After(usize),
+    Stop,
 }

@@ -1,0 +1,32 @@
+# Serbian: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Serbian"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# No statistics tell these apart, so their packs always run together.
+twins = ["hr", "bs"]
+# What a short text is easily taken for.
+relatives = ["mk"]
+# Every letter outside a to z, small.
+letters = "čćđšžабвгдђежзијклљмнњопрстћуфхцчџш"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "да", "da", "је", "je", "се", "сам", "se", "ли", "sam", "у", "не", "то", "u", "ne", "li", "to",
+  "на", "na", "i", "ми", "и", "mi", "si", "ја", "су", "za", "није", "nije", "sa", "su", "шта",
+  "за", "šta", "on", "он", "си", "ti", "са", "od", "ће", "што", "нисам", "ти", "što", "од", "ja",
+  "ме", "nisam", "ово", "bio", "će", "ona", "она", "смо", "био", "me", "овде", "bi", "бих", "ovo",
+  "има", "kada", "много", "треба", "те", "samo", "знам", "sve", "мислим", "би", "како", "te",
+  "kako", "mogu", "ima", "ко", "када", "o", "mnogo", "ovde", "сте", "treba", "smo", "само", "још",
+  "колико", "рекао", "све", "нешто", "о", "nešto", "било", "могу", "зашто", "веома", "ali", "га",
+  "који", "možeš", "moj", "ništa", "tako", "kao", "više", "uvek", "добро", "bilo", "као", "veoma",
+  "може", "али", "sada", "вас", "koliko", "koji", "зна", "више", "zašto", "može", "bih", "уради",
+  "хоће", "ako", "где", "с", "мој", "волим", "još", "молим", "увек", "ви", "ако", "већ", "danas",
+  "bila", "време", "gde", "тамо", "ga", "mislim", "ko", "зар", "била", "biti", "данас", "dobro",
+  "желим", "ћу", "бити", "ништа", "требало", "до", "iz", "сви", "из", "mogao", "ради", "нико",
+  "имам", "хоћу", "тако", "želim", "meri", "кући", "oni", "овај", "жели", "mene", "znam", "воли",
+  "нам", "jedan", "иде", "три", "svi", "ovaj", "видео", "никад", "а", "do", "стварно", "rekao",
+  "вам", "му", "već", "људи", "често", "ni", "идем", "радим", "знаш", "тај", "zar", "можеш",
+  "мене", "пре", "него", "nego", "vreme", "svoje"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

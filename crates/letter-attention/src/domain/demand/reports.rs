@@ -2,11 +2,7 @@
 
 use letter_core::SectionKind;
 
-use super::{
-    findings::Found,
-    lexicon::{Lexicon, Topic},
-    zones::Zone,
-};
+use super::{findings::Found, lexicon::Lexicon, topic::Topic, zones::Zone};
 use crate::{
     domain::structure::fault,
     model::finding::{Finding, Loss, What},

@@ -1,0 +1,32 @@
+# Irish: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Irish"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# Languages that Letter does not have look like this one.
+has_lookalikes = true
+# Every letter outside a to z, small.
+letters = "áéíóú"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "an", "tá", "a", "is", "ag", "mé", "é", "ar", "bhfuil", "go", "tú", "seo", "agam", "sé", "ní",
+  "níl", "liom", "mo", "i", "sin", "bhí", "le", "na", "í", "maith", "do", "sí", "sa", "agus",
+  "leat", "féidir", "tomás", "mhaith", "ba", "orm", "cén", "atá", "d", "táim", "cá", "raibh",
+  "agat", "leabhar", "ann", "cad", "t", "rud", "aon", "duine", "dul", "obair", "ina", "iarraidh",
+  "leis", "fhios", "air", "ach", "siad", "as", "dhéanamh", "cé", "scríobh", "nach", "anseo",
+  "anois", "mar", "teach", "féin", "dúirt", "chónaí", "ithe", "ná", "dom", "m", "in", "duit",
+  "máire", "bith", "fear", "ríomhaire", "bheith", "leor", "foghlaim", "sibh", "nua", "fearr",
+  "níos", "fáth", "uaim", "ea", "ó", "níor", "ort", "bás", "bhean", "mian", "bhaile", "uisce",
+  "labhairt", "cat", "cheannaigh", "aithne", "ainm", "aige", "chun", "éigin", "iad", "n", "gur",
+  "ansin", "faoin", "rinne", "chlog", "acu", "tar", "cailín", "faoi", "dó", "ól", "isteach",
+  "mór", "fuair", "chuir", "áit", "bhfaca", "bhur", "dtí", "fheiceáil", "aici", "carr", "déanamh",
+  "tháinig", "muid", "san", "gach", "abhaile", "éis", "thú", "béarla", "linn", "léi", "gan",
+  "iníon", "páistí", "caithfidh", "mó", "den", "beidh", "chéile", "buachaill", "madra", "chomh",
+  "gcónaí", "rachaidh", "mise", "thug", "ocras", "conas", "feirste", "mbéal", "leabhair",
+  "teanga", "fraincis", "caint", "táimid", "thomáis", "eile", "ndáiríre", "bán", "bia", "álainn",
+  "scoil", "aois", "nuair", "deich", "chonaic", "cheana", "léamh", "snámh", "dia", "dhá", "grá",
+  "mháthair", "chuaigh", "thoil", "teacht", "don", "tusa", "uair", "lá", "athair", "lán", "ceart",
+  "á", "amárach", "shin", "bheidh", "bliain", "imeacht", "againn"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

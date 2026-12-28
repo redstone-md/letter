@@ -1,0 +1,34 @@
+# Danish: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Danish"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# What a short text is easily taken for.
+relatives = ["nb"]
+# Languages that Letter does not have look like this one.
+has_lookalikes = true
+# Every letter outside a to z, small.
+letters = "æøåé"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "er", "jeg", "i", "at", "en", "har", "ikke", "det", "du", "på", "til", "han", "for", "og",
+  "med", "et", "var", "af", "der", "mig", "kan", "den", "hun", "vi", "de", "min", "om", "dig",
+  "hvad", "vil", "hvor", "så", "som", "ved", "meget", "her", "sig", "blev", "ham", "sin", "denne",
+  "alle", "havde", "skal", "din", "være", "fra", "noget", "dag", "går", "dette", "op", "ud",
+  "lide", "mange", "os", "men", "end", "man", "have", "hvorfor", "ingen", "godt", "ville", "mit",
+  "kommer", "hende", "over", "hans", "to", "gøre", "tog", "år", "mine", "kunne", "sagde", "nu",
+  "efter", "eller", "tre", "alt", "hvem", "aldrig", "hvis", "dem", "kun", "ønsker", "taler",
+  "tager", "bil", "elsker", "må", "lad", "ser", "hund", "god", "brug", "selv", "hvordan", "tror",
+  "lige", "mor", "far", "penge", "bliver", "morgen", "gå", "bor", "kom", "da", "hele", "se",
+  "gik", "hendes", "gør", "tage", "vores", "set", "været", "altid", "deres", "tid", "når",
+  "fransk", "dit", "mere", "blive", "komme", "siden", "spiser", "få", "siger", "tale", "børn",
+  "sine", "skulle", "dine", "blevet", "ind", "nogen", "nogle", "bange", "mennesker", "hus",
+  "kender", "gerne", "sit", "kaffe", "før", "hver", "også", "kat", "vand", "nok", "mand",
+  "tilbage", "ligger", "stadig", "gang", "verden", "hjemme", "sprog", "alene", "købte", "jer",
+  "uden", "hjem", "ret", "gav", "hvornår", "fik", "købt", "allerede", "bare", "helt", "engelsk",
+  "anden", "sammen", "købe", "står", "venner", "holder", "sige", "spise", "disse", "gammel",
+  "får", "bog", "drikker", "lidt", "under", "arbejde", "synes", "ti", "nye", "virkelig", "første",
+  "stor", "sidste", "ned"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

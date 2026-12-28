@@ -1,0 +1,94 @@
+# German. The notation is explained in `words/README.md`.
+
+[sets]
+thing = [
+  "konto", "anschluss", "vertrag*", "zugang", "domain*", "belieferung", "versorgung", "strom", "karte",
+  "server*", "betrieb", "website",
+]
+lock = [
+  "gesperrt", "sperren", "sperrung", "abgeschaltet", "abschalten", "abschaltung", "unterbrechen",
+  "untersagen", "gelöscht",
+]
+act = [
+  "überweisen", "zahlen", "bezahlen", "begleichen", "senden", "schicken", "übermitteln", "übersenden",
+  "reichen", "geben", "bringen", "teilen", "nennen", "bestätigen", "vereinbaren", "verlängern", "erneuern",
+  "unterschreiben", "ergänzen", "antworten", "laden", "wählen", "entscheiden",
+]
+
+[words]
+suspended = ["{thing} ~~ {lock}", "{lock} ~ {thing}"]
+expires = [
+  "(domain*|frist*|leihfrist|zertifikat*|ausweis|karte|lizenz*) ~~ (endet|abgelaufen|ablaufen)",
+  "läuft ~~ ab", "ablaufdatum",
+]
+overdue = [
+  "(mahnung|mahnkosten|mahngebühr*|zahlungserinnerung|säumnisgebühr*|zahlungsrückstand|zahlungsverzug|überfällig*)",
+  "offener (gesamtbetrag|betrag)", "(keinen|kein) ~ (eingang|zahlungseingang)",
+  "(liegt|liegen) ~~ nicht vor",
+]
+payment_failed = [
+  "(lastschrift*|zahlung|abbuchung*|überweisung) ~~ (zurückgegeben|fehlgeschlagen|abgelehnt|nicht ~ (eingelöst|ausgeführt|abgebucht))",
+]
+demand = [
+  "(brauchen|benötigen) wir ~ (von ihnen|von jedem|noch)?", "wir ~ (brauchen|benötigen)",
+  "(fehlt|fehlen) (uns|mir|noch)", "(sie müssen|müssen sie)", "ich bitte sie", "wir bitten ~ (um|sie)",
+  "(ohne|andernfalls|sonst) ~~ (kann|können|wird|werden|verfällt) ~ (nicht|kein*)",
+  "gelegenheit ~~ (stellung|stellungnahme)", "nicht ~~ verlängert",
+]
+request = ["bitte ~ {act}", "{act} sie"]
+not_needed = [
+  "bitte ~ (beachten|nicht) ~", "(können|kannst) ~~ (widersprechen|kündigen|widerrufen)",
+  "(müssen|brauchen|musst|brauchst|müsst) ~ (nichts|nicht) ~", "nichts ~ (tun|unternehmen|veranlassen)",
+  "(kein|keine|keinen) ~ (mahn*|handlungsbedarf|sperrung|eile)",
+]
+offer = [
+  "(bei|falls|wenn|sollten) ~~ (fragen|rückfragen|problemen|probleme|schwierigkeiten)",
+  "falls sie ~~ nicht",
+]
+as_asked = [
+  "(kündigung|gekündigt) ~~ (bestätigen|bestätigt|erhalten|eingegangen)",
+  "(bestätigen|erhalten) ~ kündigung", "auf ihren wunsch",
+]
+disclaimer = [
+  "(niemals|nie) ~~ (passwort|pin|tan|zahlungen|kontodaten)", "(irrtümlich|nicht der richtige adressat)",
+  "(widerrufsrecht|widerrufen|schlichtungsstelle)", "vor gefälschten",
+]
+promise = [
+  "sie können", "(buchen|senden|schicken|erstatten|überweisen|melden|informieren|liefern|legen) wir",
+  "wir ~ (buchen|senden|erstatten|melden|informieren|liefern|legen)", "abbuchung am",
+  "(automatisch|wie gewohnt) ~ (abgebucht|eingezogen|verlängert|erneuert|ab)",
+]
+delivery = ["(sendung*|lieferung*|zustellung*)"]
+by = [
+  "bis", "bis zum", "bis spätestens", "bis spätestens zum", "spätestens", "abholbar bis", "fällig am",
+  "bis einschließlich",
+]
+ends = ["endet am", "ablaufdatum", "läuft am"]
+within = ["binnen", "innerhalb von", "innerhalb der nächsten"]
+today = ["heute"]
+tomorrow = ["bis morgen", "morgen früh"]
+now = ["(unverzüglich|umgehend)"]
+legal = [
+  "(verspätungszuschlag|bußgeld*|inkassobüro|gerichtlich*|rechtsstreit|mahnbescheid*|zwangsvollstreckung)",
+]
+sale = ["(rabatt*|gutschein*|ausverkauf|schnäppchen)"]
+
+# Single words from here on.
+[tokens]
+no = ["nicht", "kein*", "nie"]
+helper = ["wird", "werden", "wurde", "ist"]
+purpose = ["damit"]
+this = ["spätestens", "zum", "dem", "der", "den"]
+at = ["um", "uhr"]
+minute = ["minuten"]
+hour = ["stunden", "stunde", "uhr"]
+day = ["tage", "tagen"]
+week = ["woche", "wochen"]
+month = ["monat*"]
+working = ["werktag*"]
+weekdays = ["montag*", "dienstag*", "mittwoch*", "donnerstag*", "freitag*", "samstag*|sonnabend*", "sonntag*"]
+months = [
+  "januar|jänner", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober",
+  "november", "dezember",
+]
+numbers = ["einem|einer", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn"]

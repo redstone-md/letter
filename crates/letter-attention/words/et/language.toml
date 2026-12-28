@@ -1,0 +1,33 @@
+# Estonian: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Estonian"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# What a short text is easily taken for.
+relatives = ["fi"]
+# Every letter outside a to z, small.
+letters = "äõöüšž"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "on", "ma", "ei", "sa", "see", "ta", "kas", "et", "kui", "seda", "me", "oma", "mul", "oli",
+  "minu", "ja", "olen", "ole", "mu", "keelt", "mulle", "mida", "väga", "pole", "nad", "selle",
+  "oled", "kõik", "mis", "palju", "miks", "midagi", "ära", "kes", "te", "tema", "mind", "sulle",
+  "sind", "kus", "tahan", "sul", "nii", "palun", "veel", "hea", "sinu", "teha", "saa", "meeldib",
+  "välja", "siin", "kuidas", "pean", "su", "ema", "tal", "täna", "meie", "olnud", "keegi", "isa",
+  "keel", "tagasi", "talle", "ütles", "olla", "teda", "minna", "teie", "tomil", "homme",
+  "prantsuse", "tean", "hästi", "aru", "ilus", "meil", "räägi", "seal", "kunagi", "koer", "kass",
+  "nagu", "mina", "kaks", "raha", "tahab", "tomile", "pealinn", "räägid", "vaja", "peale",
+  "rääkida", "need", "pärast", "või", "taha", "armastan", "tea", "mitte", "inglise", "üle",
+  "kolm", "arvan", "aga", "liiga", "valmis", "ainult", "nüüd", "süüa", "emakeel", "suur", "auto",
+  "tee", "ka", "kell", "oleme", "enam", "juba", "koju", "elab", "eest", "sellest", "meeldi",
+  "maja", "tegema", "alati", "õpetaja", "olete", "räägin", "tahad", "olid", "millal", "üks",
+  "mees", "läheb", "naine", "aastat", "üles", "eile", "raamatut", "raamat", "läbi", "võib",
+  "tuli", "kedagi", "jaoks", "minema", "raamatu", "juhtus", "koos", "eesti", "ikka", "teine",
+  "aasta", "inimene", "tere", "vana", "selles", "ilma", "tegi", "enda", "minust", "lapsed",
+  "kodus", "tahtnud", "rohkem", "isegi", "vabandust", "õppida", "kiiresti", "saanud", "õde",
+  "öelda", "sinuga", "praegu", "parem", "asub", "oskab", "saab", "õpin", "siis", "elu", "tead",
+  "vastu", "meeldivad", "teada", "piisavalt", "kindel", "surnud", "arvad", "kinni", "end", "meid",
+  "natuke", "hispaania", "elan", "tõenäoliselt", "pead"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

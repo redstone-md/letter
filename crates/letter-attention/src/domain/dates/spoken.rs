@@ -3,7 +3,7 @@
 use chrono::{Datelike, Days, Months, NaiveDate, Weekday};
 
 use super::absolute::{Day, DayReader, Shape, date, small, year};
-use crate::domain::demand::{Topic, WordSet};
+use crate::domain::demand::{Token, Topic, WordSet};
 
 impl DayReader<'_> {
     pub(super) fn spoken(&self, at: usize) -> Option<(Day, usize)> {
@@ -99,15 +99,39 @@ impl DayReader<'_> {
         }
     }
 
-    /// "By the 5th", "до 5-го числа": the next day of that number.
+    /// "By the 5th", "до 5-го числа", "bis zum 5.": the next day of that number.
     pub(super) fn day_of_month(&self, at: usize) -> Option<(Day, usize)> {
-        const MARKS: [&str; 6] = ["st", "nd", "rd", "th", "го", "числа"];
         let day = small(self.word(at)?, 31)?;
-        let is_mark = |index| self.word(index).is_some_and(|word| MARKS.contains(&word));
+        let is_mark = |index| {
+            let word = self.word(index);
+            word.is_some_and(|word| self.words.day_mark.has(word))
+        };
         if !is_mark(at + 1) {
-            return None;
+            return self
+                .is_bare_day(at)
+                .then(|| (Day::new(self.clock.next_day(day), Shape::Weak), at + 1));
         }
         let next = if is_mark(at + 2) { at + 3 } else { at + 2 };
         Some((Day::new(self.clock.next_day(day), Shape::Weak), next))
+    }
+    /// "Le 5", "zum 5.": the word before says that the number is a day, unless
+    /// something is counted: "zum 5. Mal".
+    fn is_bare_day(&self, at: usize) -> bool {
+        let is_led = at
+            .checked_sub(1)
+            .and_then(|before| self.word(before))
+            .is_some_and(|word| self.words.bare_day.has(word));
+        let behind = if self.word(at + 1) == Some(".") {
+            at + 2
+        } else {
+            at + 1
+        };
+        let counts = |token: &Token| {
+            let word = self.word(behind).unwrap_or_default();
+            token.sentence == self.text.tokens()[at].sentence
+                && (word == "%" || word.contains(char::is_alphanumeric))
+                && !self.words.at.has(word)
+        };
+        is_led && !self.text.tokens().get(behind).is_some_and(counts)
     }
 }

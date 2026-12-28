@@ -1,0 +1,32 @@
+# Dutch: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Dutch"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# Languages that Letter does not have look like this one.
+has_lookalikes = true
+# Every letter outside a to z, small.
+letters = "éëïóöüè"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "ik", "de", "is", "het", "een", "je", "niet", "dat", "zijn", "in", "van", "te", "hij", "heb",
+  "heeft", "op", "ze", "mijn", "we", "en", "was", "met", "voor", "wat", "er", "om", "ben", "me",
+  "aan", "naar", "u", "dit", "kan", "geen", "als", "hebben", "haar", "die", "jullie", "nog",
+  "wil", "deze", "maar", "uit", "hem", "zal", "moet", "doen", "zou", "weet", "waar", "zo", "dan",
+  "had", "veel", "hier", "gaan", "mij", "waarom", "hoe", "zij", "al", "goed", "over", "meer",
+  "ons", "bent", "bij", "moeten", "kunnen", "nodig", "nooit", "wie", "zich", "ga", "gaat", "laat",
+  "hebt", "jij", "uw", "denk", "iets", "erg", "nu", "huis", "worden", "of", "door", "werd",
+  "heel", "jaar", "tijd", "s", "altijd", "laten", "hou", "niets", "alleen", "mensen", "wordt",
+  "dag", "ook", "zei", "graag", "alles", "auto", "zien", "niemand", "daar", "vandaag", "echt",
+  "wij", "morgen", "iedereen", "ging", "tot", "leven", "geld", "twee", "drie", "wanneer", "boek",
+  "waren", "toen", "eten", "komt", "af", "hun", "helpen", "maken", "komen", "wel", "zullen",
+  "onze", "eens", "vader", "houdt", "weg", "tegen", "willen", "werk", "jou", "gezien", "hoeveel",
+  "terug", "gedaan", "kinderen", "leuk", "nieuwe", "snel", "zeggen", "zit", "wist", "frans",
+  "elkaar", "man", "weten", "geef", "kon", "ge", "water", "zonder", "iemand", "kom", "uur",
+  "vrouw", "wilde", "jouw", "staat", "spreken", "australië", "vroeg", "doe", "vraag", "alle",
+  "mee", "kunt", "kamer", "doet", "zeker", "goede", "weer", "andere", "praten", "alsjeblieft",
+  "kwam", "land", "vinden", "deed", "na", "houden", "vind", "alstublieft", "mag", "dacht",
+  "engels", "steeds", "keer", "blijven", "school"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

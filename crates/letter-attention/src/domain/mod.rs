@@ -29,4 +29,5 @@ pub(crate) mod sentences;
 mod structure;
 pub(crate) mod texts;
 
-pub use demand::WordRules;
+pub use demand::{DateOrder, Head, Mistake, Packs, PacksError, Trust, WordRules};
+pub use language::Heard;

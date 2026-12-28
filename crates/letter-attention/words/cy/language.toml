@@ -1,0 +1,30 @@
+# Welsh: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Welsh"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# Every letter outside a to z, small.
+letters = "âêîôûŵŷáéíóúàèìòùäëïöü"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "yn", "n", "i", "mae", "dw", "r", "y", "ti", "o", "ddim", "hoffi", "hi", "chi", "ar", "a", "fy",
+  "wyt", "ni", "ei", "bod", "yw", "wedi", "dy", "yr", "ydy", "iawn", "roedd", "nhw", "mynd", "am",
+  "beth", "â", "eisiau", "meddwl", "siarad", "oes", "di", "gyda", "newydd", "ble", "mewn", "gen",
+  "dwi", "byw", "gwybod", "ydych", "yma", "e", "rhaid", "dim", "mi", "bwyta", "yfed", "ôl",
+  "dych", "bydd", "wneud", "gwneud", "ond", "dda", "eich", "chwarae", "hynny", "gweithio", "un",
+  "gan", "dydy", "gallu", "da", "fod", "na", "hyn", "fel", "gwisgo", "dyn", "prynu", "hwn",
+  "pryd", "cysgu", "eu", "ddoe", "fi", "dysgu", "maen", "rwyt", "ardd", "llyfr", "lle", "dod",
+  "sy", "deall", "rhy", "dydw", "bob", "yng", "faint", "adre", "wrth", "cael", "gael", "oedd",
+  "os", "heddiw", "brynu", "cymraeg", "pam", "ysgol", "darllen", "gweld", "angen", "ein", "dal",
+  "astudio", "swydd", "ac", "nad", "mari", "dywedodd", "gath", "ci", "edrych", "wythnos",
+  "gwylio", "nid", "enw", "rydw", "iddo", "coffi", "waith", "iaith", "ffrind", "dŵr", "does",
+  "methu", "fe", "aros", "gwin", "gar", "paid", "saesneg", "ydw", "efo", "ffrangeg", "pwy",
+  "sydd", "erbyn", "dweud", "fynd", "yno", "at", "amser", "gadael", "llun", "cartref", "arian",
+  "drws", "wnest", "bwrw", "anrheg", "hon", "ga", "yna", "dan", "cyn", "gwely", "hapus", "trwy",
+  "ffilm", "allan", "nesa", "dau", "mwynhau", "teledu", "ffilmiau", "efallai", "caru", "fwy",
+  "ifanc", "byd", "ginio", "wyth", "ddigon", "rhywbeth", "ddwy", "lloegr", "hyd", "byth", "fawr",
+  "sut", "yfory", "neu", "gloch", "dylet", "teimlo", "glaw", "cafodd", "nadolig", "dwyt", "bara",
+  "bwrdd"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = []

@@ -2,7 +2,7 @@
 
 use letter_core::{Alternative, MessageContent, SectionKind, TextPart};
 
-use super::tokens::Text;
+use super::{lexicon::Lexicon, tokens::Text};
 
 /// Of a long text only the beginning and the end are examined.
 const HEAD: usize = 8 * 1024;
@@ -29,13 +29,14 @@ pub struct Zone<'a> {
 }
 
 impl<'a> Zone<'a> {
-    pub fn all(content: &'a MessageContent) -> Vec<Self> {
+    pub fn all(content: &'a MessageContent, lexicon: &Lexicon) -> Vec<Self> {
         let subject = vec![(0, clip_head(&content.subject, HEAD))];
         let mut zones = vec![Self::new(
             TextPart::Subject,
             SectionKind::Newest,
             true,
             subject,
+            lexicon,
         )];
         for alternative in &content.alternatives {
             let is_forward = forward_counts(alternative);
@@ -44,17 +45,29 @@ impl<'a> Zone<'a> {
                 let counts =
                     kind == SectionKind::Newest || (kind == SectionKind::Forwarded && is_forward);
                 if !pieces.is_empty() {
-                    zones.push(Self::new(alternative.kind.into(), kind, counts, pieces));
+                    zones.push(Self::new(
+                        alternative.kind.into(),
+                        kind,
+                        counts,
+                        pieces,
+                        lexicon,
+                    ));
                 }
             }
         }
         zones
     }
 
-    fn new(part: TextPart, kind: SectionKind, counts: bool, pieces: Vec<(usize, &'a str)>) -> Self {
+    fn new(
+        part: TextPart,
+        kind: SectionKind,
+        counts: bool,
+        pieces: Vec<(usize, &'a str)>,
+        lexicon: &Lexicon,
+    ) -> Self {
         let mut text = Text::default();
         for (offset, piece) in &pieces {
-            text.push(piece, *offset);
+            text.push(piece, *offset, lexicon);
         }
         Self {
             part,
