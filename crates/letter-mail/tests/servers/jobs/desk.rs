@@ -72,7 +72,7 @@ impl Desk {
         let account = &self.mailbox.account.id;
         for _ in 0..40 {
             self.run_once().await;
-            let Some(next) = self.log.next_at(account).expect("a look") else {
+            let Some(next) = self.log.next_at(account, Utc::now()).expect("a look") else {
                 return;
             };
             tokio::time::sleep((next - Utc::now()).to_std().unwrap_or_default()).await;

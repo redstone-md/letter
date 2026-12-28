@@ -1,122 +1,19 @@
 //! What a job does on this computer before a server hears of it.
 
+mod desk;
+mod faults;
+
 use std::{
     collections::HashMap,
-    path::Path,
-    sync::Arc,
     time::{Duration, Instant},
 };
 
-use chrono::{TimeDelta, Utc};
-use letter_accounts::AccountId;
-use letter_core::{Arrival, MessageContent};
+use chrono::Utc;
 use letter_mail::{
-    Address, FolderId, FolderRole, IncomingMessage, JobLog, JobOrigin, JobState, Jobs, MailChange,
-    MailError, MailScope, MailStore, MessageId, MessageState, StepAction, StepState,
+    FolderRole, JobLog, JobOrigin, JobState, Jobs, MailChange, MailError, StepAction, StepState,
 };
-use letter_work::WorkStore;
 
-struct Desk {
-    store: Arc<MailStore>,
-    log: Arc<WorkStore>,
-    jobs: Jobs,
-    account: AccountId,
-    inbox: FolderId,
-}
-
-impl Desk {
-    fn new(store: MailStore, log: WorkStore) -> Self {
-        let (store, log) = (Arc::new(store), Arc::new(log));
-        let account = AccountId::from_address("ops@example.com");
-        let folder = |name, role| {
-            store
-                .save_folder(&account, name, name, role)
-                .expect("a folder")
-        };
-        let inbox = folder("INBOX", FolderRole::Inbox);
-        folder("Archive", FolderRole::Archive);
-        folder("Trash", FolderRole::Trash);
-        store.renew_uid_validity(inbox, 7).expect("a numbering");
-        Self {
-            jobs: Jobs::new(store.clone(), log.clone()),
-            store,
-            log,
-            account,
-            inbox,
-        }
-    }
-
-    fn in_memory() -> Self {
-        Self::new(
-            MailStore::in_memory().expect("a store"),
-            WorkStore::in_memory().expect("a log"),
-        )
-    }
-
-    fn on_disk(folder: &Path) -> Self {
-        let log = WorkStore::open(&folder.join("work.db"), &folder.join("copies"));
-        Self::new(
-            MailStore::open(&folder.join("mail.db")).expect("a store"),
-            log.expect("a log"),
-        )
-    }
-
-    /// Every third one is read and every fifth has a star.
-    fn fill(&self, count: u32) -> Vec<MessageId> {
-        (1..=count)
-            .map(|uid| self.put(self.inbox, uid, None).expect("a new message"))
-            .collect()
-    }
-
-    fn put(&self, folder: FolderId, uid: u32, gmail_id: Option<u64>) -> Option<MessageId> {
-        let name = format!("{uid}@example.net");
-        let message = IncomingMessage {
-            rfc_id: name.clone(),
-            sent_at: Utc::now() - TimeDelta::minutes(uid.into()),
-            arrival: Arrival::default(),
-            body: format!("Notice {uid}"),
-            html: None,
-            content: MessageContent {
-                message_id: Some(name),
-                from: vec![Address::new("Host Nord", "abuse@example.net")],
-                subject: format!("Notice {uid}"),
-                ..MessageContent::default()
-            },
-        };
-        let state = MessageState {
-            uid: Some(uid),
-            gmail_id,
-            seen: uid.is_multiple_of(3),
-            flagged: uid.is_multiple_of(5),
-            ..MessageState::default()
-        };
-        self.store
-            .insert_message(&self.account, folder, &message, state)
-            .expect("a store")
-    }
-
-    fn begin(&self, change: MailChange, ids: &[MessageId]) -> letter_mail::JobId {
-        let begun = self.jobs.begin(JobOrigin::You, change, ids, "", None);
-        begun.expect("a job")
-    }
-
-    /// Uid, seen and star of every message of a folder.
-    fn rows(&self, role: FolderRole) -> Vec<(Option<u32>, bool, bool)> {
-        let scope = MailScope::Role {
-            account: Some(self.account.clone()),
-            role,
-        };
-        let mut rows: Vec<_> = self
-            .store
-            .list(&scope, usize::MAX >> 1)
-            .expect("a list")
-            .iter()
-            .map(|row| (row.state.uid, row.state.seen, row.state.flagged))
-            .collect();
-        rows.sort_unstable();
-        rows
-    }
-}
+use self::desk::Desk;
 
 #[test]
 fn a_change_shows_at_once_and_a_synchronisation_does_not_take_it_back() {
@@ -152,7 +49,10 @@ fn a_change_shows_at_once_and_a_synchronisation_does_not_take_it_back() {
     }
     assert_eq!(desk.rows(FolderRole::Inbox), before);
     assert!(desk.rows(FolderRole::Archive).is_empty());
-    assert_eq!(desk.log.next_at(&desk.account).expect("a look"), None);
+    assert_eq!(
+        desk.log.next_at(&desk.account, Utc::now()).expect("a look"),
+        None
+    );
 
     // From now on the server has the word again.
     let elsewhere = there.keys().map(|uid| (*uid, (true, true))).collect();
@@ -175,7 +75,7 @@ fn a_letter_key_is_held_and_only_the_user_deletes_for_ever() {
         .jobs
         .begin(JobOrigin::You, archive, &ids[..1], "", Some(until));
     held.expect("a job");
-    let next = desk.log.next_at(&desk.account).expect("a look");
+    let next = desk.log.next_at(&desk.account, Utc::now()).expect("a look");
     assert_eq!(
         next.expect("a time").timestamp_millis(),
         until.timestamp_millis()
