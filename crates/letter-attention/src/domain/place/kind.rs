@@ -3,14 +3,13 @@
 
 use std::{collections::HashSet, sync::LazyLock};
 
-use letter_core::{Alternative, ContentMark, MessageContent, SectionKind};
+use letter_core::{MessageContent, SectionKind};
 use regex::Regex;
 use serde::Deserialize;
 
 use crate::{
-    domain::{amount::names_amount, mask::within, role::is_role},
+    domain::{mask::within, role::is_role},
     model::{
-        evidence::Evidence,
         facts::{MailKind, SenderFacts, TextFacts},
         finding::What,
         parties::Party,
@@ -134,37 +133,12 @@ pub(crate) fn has_one_time_code(content: &MessageContent) -> bool {
     super::code::stands_in(&topic(content))
 }
 
-/// What people search for, and what a program that reads mail gets only when the
-/// user allows it. No place depends on it, so unlike the place it is found in
-/// every part of the mail, in bulk mail and in what was quoted or passed on.
-pub(crate) fn marks(evidence: &Evidence, sender: &SenderFacts) -> Vec<ContentMark> {
-    let content = &evidence.content;
-    let texts = content.alternatives.iter().map(|part| part.text.as_str());
-    let has_code = std::iter::once(content.subject.as_str())
-        .chain(texts)
-        .any(super::code::stands_in);
-    // Two people may well write about a new login.
-    let is_between_people = evidence.is_outgoing || is_person(sender);
-    let speaks_of_sign_in = |part: &Alternative, kind| {
-        part.pieces(kind)
-            .any(|(_, piece)| speaks_of(&LISTS.security, within(piece, MAX_BYTES)))
-    };
-    let is_sign_in = (!is_between_people && speaks_of(&LISTS.security, &content.subject))
-        || content.alternatives.iter().any(|part| {
-            speaks_of_sign_in(part, SectionKind::Forwarded)
-                || (!is_between_people && speaks_of_sign_in(part, SectionKind::Newest))
-        });
-    [
-        (has_code, ContentMark::Code),
-        (is_sign_in, ContentMark::SignIn),
-        (names_amount(content), ContentMark::Amount),
-    ]
-    .into_iter()
-    .filter_map(|(is_there, mark)| is_there.then_some(mark))
-    .collect()
+/// Whether a text is about signing in or the safety of an account.
+pub(super) fn speaks_of_security(text: &str) -> bool {
+    speaks_of(&LISTS.security, within(text, MAX_BYTES))
 }
 
-fn is_person(sender: &SenderFacts) -> bool {
+pub(super) fn is_person(sender: &SenderFacts) -> bool {
     matches!(sender.relation, Relation::KnownPerson { .. })
         || matches!(sender.party, Party::Person(_))
 }

@@ -13,11 +13,7 @@ use crate::{
     domain::{
         mask::Masker,
         pairs::StateReading,
-        place::{
-            self,
-            context::Context,
-            kind::{self, kind_of},
-        },
+        place::{self, context::Context, kind::kind_of, marks::marks},
         rules::choose_appointment,
         sender::last_hop,
         texts::prints,
@@ -106,7 +102,7 @@ impl Triage {
             gaps: self.gaps(evidence, &sender, &text)?,
             has_unclear_state: reported == StateReading::Unclear,
             state: reported.notice(),
-            marks: kind::marks(evidence, &sender),
+            marks: marks(evidence, &sender),
             sender,
             text,
         })
