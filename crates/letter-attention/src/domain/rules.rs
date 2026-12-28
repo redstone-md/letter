@@ -4,6 +4,7 @@ use letter_core::{Gap, SectionKind};
 
 use super::place::context::{Context, fact};
 use crate::model::{
+    facts::MailKind,
     finding::What,
     reason::{Reason, ReasonValue, Rule},
     sender::Relation,
@@ -52,6 +53,17 @@ impl Hits {
     /// Whether the mail threatens or sets a date.
     pub fn is_urgent(&self) -> bool {
         self.has(Rule::Loss) || self.has(Rule::DateAndRequest)
+    }
+
+    /// Whether anything speaks against the end of a case. A text nobody decided
+    /// about (R5) is no objection by itself. Otherwise an important provider
+    /// could never close a ticket.
+    pub fn object_to_end(&self) -> bool {
+        self.has_urgent_bulk
+            || self
+                .raised
+                .iter()
+                .any(|hit| !matches!(hit.reason.rule, Rule::NewText | Rule::YourPins))
     }
 
     fn add(&mut self, reason: Reason, is_needed: bool) {
@@ -199,8 +211,11 @@ fn known_person(context: &Context, hits: &mut Hits) {
 
 /// R5. It speaks on every arrival until the user has decided.
 fn new_text(context: &Context, hits: &mut Hits) {
-    let is_receipt_for_me = context.is_mere_receipt() && context.facts.answers.is_some();
-    if !context.matters() || context.decisions.is_decided() || is_receipt_for_me {
+    let is_person = context.is_known_person() || context.facts.kind == MailKind::Person;
+    let is_decided = context
+        .decisions
+        .is_decided(is_person, context.is_important());
+    if !context.matters() || is_decided || context.is_worded_receipt_for_me() {
         return;
     }
     let value = match context.seen_before {

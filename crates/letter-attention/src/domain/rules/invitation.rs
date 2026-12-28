@@ -1,5 +1,6 @@
 //! R9: invitations to one of the user's addresses.
 
+use chrono::TimeDelta;
 use letter_core::{CalendarMethod, CalendarPart};
 
 use super::Hits;
@@ -64,10 +65,17 @@ pub(super) fn raise(context: &Context, hits: &mut Hits) {
     }
 }
 
-/// A repeated appointment goes on after its first date.
+/// A repeated appointment goes on after its first date, and a whole day
+/// without an end lasts until midnight.
 fn is_over(context: &Context, part: &CalendarPart) -> bool {
-    let end = part.ends.as_ref().or(part.starts.as_ref());
-    match (end.and_then(|time| time.at), context.arrival()) {
+    let end = match (&part.ends, &part.starts) {
+        (Some(end), _) => end.at,
+        (None, Some(start)) if start.is_whole_day => start
+            .at
+            .and_then(|at| at.checked_add_signed(TimeDelta::days(1))),
+        (None, start) => start.as_ref().and_then(|start| start.at),
+    };
+    match (end, context.arrival()) {
         (Some(end), Some(arrival)) => part.recurrence.is_empty() && end < arrival,
         _ => false,
     }

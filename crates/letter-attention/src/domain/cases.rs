@@ -72,7 +72,14 @@ impl Joined {
         let numbers = numbers(facts);
         for number in numbers.iter().take(MAX_NUMBERS) {
             if let Some(case) = ledger.case_numbered(&facts.sender.party, number)? {
-                return Ok(Some(Self::other(case, &evidence.key, Tie::Number)));
+                // The thread proves more than a number, which anybody can copy.
+                let is_in_thread = thread(evidence).any(|key| case.messages.contains(key));
+                let tie = if is_in_thread {
+                    Tie::Thread
+                } else {
+                    Tie::Number
+                };
+                return Ok(Some(Self::other(case, &evidence.key, tie)));
             }
         }
         if let Some(case) = case_of_thread(evidence, &numbers, ledger)? {
@@ -136,6 +143,12 @@ pub(crate) fn numbers(facts: &Facts) -> Vec<String> {
     numbers
 }
 
+/// The other messages of the thread, the answered one first, then the newest.
+fn thread(evidence: &Evidence) -> impl Iterator<Item = &MessageKey> {
+    let answered = evidence.thread.answers.iter().map(|sent| &sent.key);
+    answered.chain(evidence.thread.members.iter().rev().take(MAX_THREAD))
+}
+
 /// Some systems put every notice into one thread. A different number is a
 /// different case there.
 fn case_of_thread(
@@ -143,9 +156,7 @@ fn case_of_thread(
     numbers: &[String],
     ledger: &dyn Ledger,
 ) -> Result<Option<Case>, PortError> {
-    let answered = evidence.thread.answers.iter().map(|sent| &sent.key);
-    let members = evidence.thread.members.iter().rev().take(MAX_THREAD);
-    for key in answered.chain(members) {
+    for key in thread(evidence) {
         let Some(case) = ledger.case_of(key)? else {
             continue;
         };

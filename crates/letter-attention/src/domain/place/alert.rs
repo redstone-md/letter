@@ -1,7 +1,7 @@
 //! Which alert a message asks for. Whether and when it is shown is decided by
 //! the program, with the quiet hours and the limit for unconfirmed mail.
 
-use chrono::TimeDelta;
+use chrono::{DateTime, NaiveDate, Offset, TimeDelta, TimeZone, Utc};
 use letter_core::{Gap, Place};
 
 use super::context::Context;
@@ -113,14 +113,20 @@ fn is_due_soon(context: &Context) -> bool {
     let Some(arrival) = context.arrival() else {
         return false;
     };
-    let zone = context.evidence.receiver.time_zone;
-    let today = arrival.with_timezone(&zone).date_naive();
+    let today = day_of(context, arrival);
     context
         .deadlines()
         .filter_map(|(deadline, _)| deadline.at)
-        .any(|due| {
-            due.with_timezone(&zone).date_naive() <= today || due - arrival <= TimeDelta::days(1)
-        })
+        .any(|due| day_of(context, due) <= today || due - arrival <= TimeDelta::days(1))
+}
+
+/// The day where the user is. A header may hold a date at the end of time,
+/// which has no local form.
+fn day_of(context: &Context, at: DateTime<Utc>) -> NaiveDate {
+    let at = at.naive_utc();
+    let zone = context.evidence.receiver.time_zone;
+    let offset = zone.offset_from_utc_datetime(&at).fix();
+    at.checked_add_offset(offset).unwrap_or(at).date()
 }
 
 fn request(context: &Context, sort: AlertSort, cause: AlertCause, same: Same) -> AlertRequest {
@@ -167,10 +173,7 @@ fn mark(context: &Context, sort: AlertSort, same: &Same) -> String {
         }
         return mark.finish();
     }
-    let zone = context.evidence.receiver.time_zone;
-    let day = context
-        .arrival()
-        .map(|at| at.with_timezone(&zone).date_naive().to_string());
+    let day = context.arrival().map(|at| day_of(context, at).to_string());
     mark.add(&day.unwrap_or_default());
     mark.list(facts.prints.iter().map(|print| &print.key.0));
     if matches!(same, Same::Claim) {

@@ -138,17 +138,19 @@ impl Decisions {
         Ok(())
     }
 
-    /// Whether the user settled what happens to mail like this.
-    pub fn is_decided(&self) -> bool {
-        let settles = |decision: &Option<Decision>| {
-            decision.as_ref().is_some_and(|decision| {
-                matches!(
-                    decision.content.act,
-                    Act::StayVisible | Act::Spam | Act::AlwaysForward
-                )
-            })
+    /// Whether the user settled what happens to this text. "Stay visible" for
+    /// an address settles the texts of a person only, and an organisation that
+    /// was marked as important is never spam as a whole (section 3).
+    pub fn is_decided(&self, is_person: bool, is_important: bool) -> bool {
+        let is_settled = |decision: &Option<Decision>, acts: &[Act]| {
+            decision
+                .as_ref()
+                .is_some_and(|decision| acts.contains(&decision.content.act))
         };
-        settles(&self.text) || settles(&self.sender) || settles(&self.forward)
+        is_settled(&self.text, &[Act::StayVisible, Act::Spam])
+            || is_settled(&self.forward, &[Act::AlwaysForward])
+            || (is_person && is_settled(&self.sender, &[Act::StayVisible]))
+            || (!is_important && is_settled(&self.sender, &[Act::Spam]))
     }
 
     /// The decision that lowers this message: the text before the sender.

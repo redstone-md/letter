@@ -81,3 +81,25 @@ fn an_appointment_that_is_over_asks_for_nothing() {
 
     assert_eq!(world.deliver(&late).place, Place::Ordinary);
 }
+
+#[test]
+fn a_whole_day_lasts_until_midnight_and_unknown_times_are_not_compared() {
+    let world = World::new();
+    world.knows(MIRA, Standing::Proven, FRIEND);
+    let with_start = |sent, sequence, at, is_whole_day| {
+        let mut mail = invitation(sent, CalendarMethod::Request, sequence, 0);
+        let starts = mail.content.calendar[0].starts.as_mut().expect("a start");
+        (starts.at, starts.is_whole_day) = (at, is_whole_day);
+        mail
+    };
+    let today = with_start(8, 0, Some(hour(0)), true);
+    assert_eq!(world.deliver(&today).place, Place::NeedsMe);
+
+    let world = World::new();
+    world.knows(MIRA, Standing::Proven, FRIEND);
+    let first = with_start(0, 0, None, false);
+    world.deliver(&first);
+    world.put(&first, CaseState::Done, hour(1));
+    let moved = with_start(2, 1, None, false);
+    assert_eq!(world.deliver(&moved).place, Place::NeedsMe);
+}

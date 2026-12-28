@@ -7,7 +7,7 @@ use super::decisions::Decisions;
 use crate::{
     domain::cases::Joined,
     model::{
-        deadline::Deadline,
+        deadline::{Deadline, DeadlineBasis},
         evidence::{Evidence, FoundIn},
         facts::{Facts, MailKind},
         finding::{AutomaticAnswer, Finding, Loss, What},
@@ -23,6 +23,8 @@ const LONG_HISTORY_DAYS: i64 = 90;
 /// "I am one of at most 3 recipients."
 const FEW_RECIPIENTS: u32 = 3;
 const MAX_QUOTE: usize = 300;
+/// A `Date` header that is older than this says nothing about the delay.
+const LONGEST_DELAY_DAYS: i64 = 3;
 
 /// Everything the order of decision looks at, asked from the ports once.
 pub(crate) struct Context<'a> {
@@ -101,7 +103,7 @@ impl<'a> Context<'a> {
         matches!(self.facts.sender.relation, Relation::KnownPerson { .. })
     }
 
-    fn is_important(&self) -> bool {
+    pub fn is_important(&self) -> bool {
         self.organisation
             .as_ref()
             .is_some_and(|organisation| organisation.is_important)
@@ -116,7 +118,9 @@ impl<'a> Context<'a> {
                 .as_ref()
                 .is_some_and(|organisation| organisation.sends_infrastructure)
             || (self.facts.kind == MailKind::Infrastructure
-                && matches!(self.facts.sender.party, Party::Organisation(_)))
+                && matches!(self.facts.sender.party, Party::Organisation(_))
+                // Offers of cheap servers fill the spam folder of the provider.
+                && (!self.is_in_spam_folder() || self.is_known()))
     }
 
     pub fn is_in_spam_folder(&self) -> bool {
@@ -144,20 +148,39 @@ impl<'a> Context<'a> {
             })
     }
 
-    /// Dates that lie ahead, or that nobody could read.
+    /// Dates that lay ahead when the mail was written, or that nobody could
+    /// read. "Immediately" and "within 24 hours" count however late the mail
+    /// arrives: they are counted from the writing, and a passed one matters
+    /// most.
     pub fn deadlines(&self) -> impl Iterator<Item = (&'a Deadline, &'a Finding)> {
-        let at = self.arrival();
+        let from = self.writing();
         self.counted()
             .filter_map(|finding| match &finding.what {
                 What::Deadline(deadline) => Some((deadline, finding)),
                 _ => None,
             })
-            .filter(move |(deadline, _)| match (deadline.at, at) {
-                (Some(due), Some(at)) => {
-                    due >= at || deadline.other_reading.is_some_and(|other| other >= at)
+            .filter(move |(deadline, _)| match (deadline.at, from) {
+                (Some(due), Some(from)) => {
+                    let is_span = matches!(
+                        deadline.basis,
+                        DeadlineBasis::AtOnce | DeadlineBasis::Within { .. }
+                    );
+                    is_span
+                        || due >= from
+                        || deadline.other_reading.is_some_and(|other| other >= from)
                 }
                 _ => true,
             })
+    }
+
+    /// The earlier of writing and arrival, unless the header is absurd (5.7).
+    fn writing(&self) -> Option<DateTime<Utc>> {
+        let arrival = self.arrival()?;
+        let written = self.evidence.content.written_at.filter(|written| {
+            let delay = arrival.signed_duration_since(*written);
+            (TimeDelta::zero()..=TimeDelta::days(LONGEST_DELAY_DAYS)).contains(&delay)
+        });
+        Some(written.unwrap_or(arrival))
     }
 
     pub fn arrival(&self) -> Option<DateTime<Utc>> {
@@ -176,8 +199,12 @@ impl<'a> Context<'a> {
     }
 
     /// A receipt or an absence note. Mail that a system merely marks as
-    /// automatic may still be the answer of a person at a help desk.
+    /// automatic may still be the answer of a person at a help desk. A bounce
+    /// is automatic too, and always news.
     pub fn is_mere_receipt(&self) -> bool {
+        if self.facts.failure.is_some() {
+            return false;
+        }
         match self.facts.text.automatic {
             None => false,
             Some(AutomaticAnswer::Receipt | AutomaticAnswer::Absence) => true,
@@ -190,10 +217,12 @@ impl<'a> Context<'a> {
         }
     }
 
-    /// A receipt that joins a wait without ending it. "We received a complaint,
-    /// the server will be suspended" looks like one and is none.
-    pub fn is_harmless_receipt(&self) -> bool {
-        self.is_mere_receipt() && self.losses().all(|(loss, _)| loss == Loss::Closed)
+    /// A receipt in the words of one, in answer to a mail of the user. The mark
+    /// of a machine alone proves nothing about its text.
+    pub fn is_worded_receipt_for_me(&self) -> bool {
+        self.facts.answers.is_some()
+            && self.is_mere_receipt()
+            && self.facts.text.automatic != Some(AutomaticAnswer::Other)
     }
 
     /// The user's own servers, addresses and domains the new text names.

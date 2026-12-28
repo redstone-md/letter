@@ -19,13 +19,22 @@ use crate::{
 pub const KNOWN: Relation = Relation::KnownOrganisation;
 pub const FRIEND: Relation = Relation::KnownPerson { times_written: 14 };
 
-/// What the invented senders write, and what it means.
+/// What the invented senders write, and what it means. Spans are counted from
+/// `at`, the moment of writing.
 fn meaning(phrase: &str, at: DateTime<Utc>, source: SourceRange) -> What {
     let due = |hours| {
         What::Deadline(Deadline {
             at: Some(at + TimeDelta::hours(hours)),
             other_reading: None,
-            basis: DeadlineBasis::By,
+            basis: match hours {
+                0 => DeadlineBasis::AtOnce,
+                24 => DeadlineBasis::Within {
+                    minutes: 24 * 60,
+                    from: at,
+                    arrived: None,
+                },
+                _ => DeadlineBasis::By,
+            },
             is_uncertain: false,
             quote: Quote {
                 text: phrase.to_owned(),
@@ -36,6 +45,7 @@ fn meaning(phrase: &str, at: DateTime<Utc>, source: SourceRange) -> What {
     match phrase {
         "within 24 hours" | "до завтра" => due(24),
         "by 15 January" => due(260),
+        "immediately" => due(0),
         "suspended" | "locked" | "заблокирован" => What::Loss(Loss::Suspended),
         "expires" => What::Loss(Loss::Expires),
         "be closed" => What::Loss(Loss::Closed),
@@ -49,10 +59,11 @@ fn meaning(phrase: &str, at: DateTime<Utc>, source: SourceRange) -> What {
     }
 }
 
-const PHRASES: [&str; 18] = [
+const PHRASES: [&str; 19] = [
     "within 24 hours",
     "до завтра",
     "by 15 January",
+    "immediately",
     "suspended",
     "locked",
     "заблокирован",
@@ -89,6 +100,8 @@ impl LanguageRules for Words {
             return TextFacts::default();
         }
         let content = &evidence.content;
+        let arrived = evidence.seen_from();
+        let written = content.written_at.unwrap_or(arrived).min(arrived);
         let mut findings = Vec::new();
         let subject = (
             TextPart::Subject,
@@ -116,7 +129,7 @@ impl LanguageRules for Words {
                         end: offset + start + phrase.len(),
                     };
                     findings.push(Finding {
-                        what: meaning(phrase, evidence.seen_from(), source),
+                        what: meaning(phrase, written, source),
                         source,
                         section,
                         counts: section == SectionKind::Newest,

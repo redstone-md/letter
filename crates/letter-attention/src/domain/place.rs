@@ -8,6 +8,7 @@ pub(crate) mod context;
 pub(crate) mod decisions;
 mod in_case;
 pub(crate) mod kind;
+mod outgoing;
 mod unraised;
 
 use self::context::{Context, fact};
@@ -54,13 +55,13 @@ impl Decided {
 /// the notices.
 pub(crate) fn decide(context: &Context, ledger: &dyn Ledger) -> Result<Decided, PortError> {
     if context.evidence.is_outgoing {
-        return Ok(in_case::outgoing(context));
+        return outgoing::place(context, ledger);
     }
     let hits = rules::raise(context);
     let mut decided = if let Some(chosen) = about_this_mail(context, &hits) {
         chosen
     } else if let Some(joined) = &context.case {
-        in_case::place(context, joined, &hits)
+        in_case::place(context, joined, &hits, ledger)?
     } else if hits.needs_me() {
         open_case(context, &hits, ledger)?
     } else {
@@ -117,7 +118,7 @@ fn open_case(context: &Context, hits: &Hits, ledger: &dyn Ledger) -> Result<Deci
         .checked_sub_signed(TimeDelta::days(COPY_DAYS))
         .unwrap_or(context.at);
     if let Some(joined) = Joined::find_copy(context.evidence, since, ledger)? {
-        return Ok(in_case::place(context, &joined, hits));
+        return in_case::place(context, &joined, hits, ledger);
     }
     Ok(Decided {
         case: CaseChange::Open(Box::new(cases::draft(context, hits))),

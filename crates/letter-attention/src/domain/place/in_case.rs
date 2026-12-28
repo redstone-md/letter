@@ -1,6 +1,6 @@
 //! Step 2: the message belongs to a case.
 
-use letter_core::{Gap, Place};
+use letter_core::{Gap, Place, PortError};
 
 use super::{
     Decided, alert,
@@ -14,24 +14,56 @@ use crate::{
         rules::{self, Hits},
     },
     model::{
-        case::{Case, CaseChange, CaseDraft, CaseState, CaseUpdate, ClosedBy},
-        deadline::AnswerWay,
+        case::{Case, CaseChange, CaseDraft, CaseState, ClosedBy},
+        finding::{AutomaticAnswer, Finding, Loss, What},
         reason::{Reason, ReasonValue, Rule},
     },
+    ports::ledger::Ledger,
 };
 
-pub(super) fn place(context: &Context, joined: &Joined, hits: &Hits) -> Decided {
+pub(super) fn place(
+    context: &Context,
+    joined: &Joined,
+    hits: &Hits,
+    ledger: &dyn Ledger,
+) -> Result<Decided, PortError> {
     if joined.is_known_news() {
-        return known_news(context, joined, hits);
+        return Ok(known_news(context, joined, hits));
     }
+    if !may_join(context, joined) {
+        // It may still need the user for a reason of its own, such as an answer
+        // to a mail of the user. An invitation keeps its one case.
+        return if hits.needs_me() && joined.tie != Tie::Invitation {
+            open_beside(context, hits, ledger)
+        } else {
+            Ok(doubtful(context, hits))
+        };
+    }
+    Ok(news(context, joined, hits))
+}
+
+/// A case apart from the one the mail only names. It does not take over the
+/// number, which would lead later mail of the real sender away.
+fn open_beside(context: &Context, hits: &Hits, ledger: &dyn Ledger) -> Result<Decided, PortError> {
+    let mut decided = super::open_case(context, hits, ledger)?;
+    if let CaseChange::Open(draft) = &mut decided.case {
+        draft.case_number = None;
+    }
+    Ok(decided)
+}
+
+fn news(context: &Context, joined: &Joined, hits: &Hits) -> Decided {
     // Without its text nobody knows whether the mail closes the case or brings
     // it back. It joins when the text is here.
-    let is_only_headers = context.facts.gaps.contains(&Gap::TextMissing);
-    if !may_join(context, joined) || is_only_headers {
+    if context.facts.gaps.contains(&Gap::TextMissing) {
         return doubtful(context, hits);
     }
     let mut update = cases::update(context, joined, hits);
-    if rules::is_cancelled(context) {
+    let is_older = context.at < joined.case.last_news_at;
+    let is_cancelled = rules::is_cancelled(context);
+    // "Cancelled. Can you come next week instead?" still waits for an answer.
+    let ends = is_cancelled && !is_older && !hits.object_to_end();
+    if ends && is_same_invitation(context, joined) {
         update.close = Some(ClosedBy::Invitation);
         let reason = fact(Rule::Invitation, ReasonValue::InvitationCancelled);
         return Decided {
@@ -41,9 +73,9 @@ pub(super) fn place(context: &Context, joined: &Joined, hits: &Hits) -> Decided 
         };
     }
     // Older mail that is read late, a receipt and the same invitation once
-    // more join the case and change nothing about it.
-    let is_receipt = context.is_harmless_receipt();
-    if context.at < joined.case.last_news_at || is_receipt || repeats_invitation(context, joined) {
+    // more join the case and do not bring it back.
+    let is_receipt = is_silent_receipt(context, hits, joined.case.state);
+    if is_older || is_receipt || repeats_invitation(context, joined) {
         let value = if is_receipt {
             ReasonValue::AutomaticAnswer
         } else {
@@ -52,13 +84,19 @@ pub(super) fn place(context: &Context, joined: &Joined, hits: &Hits) -> Decided 
         let mut reasons = hits.reasons();
         reasons.insert(0, fact(Rule::Case, value));
         update.reasons = Vec::new();
-        update.due = None;
+        if !is_older {
+            update.due = None;
+        }
+        // The threat may be read after the harmless reminder that opened the
+        // case, and was never announced.
+        let is_threat = is_older && hits.is_urgent() && joined.case.state == CaseState::NeedsMe;
         return Decided {
             case: joined.change(update),
+            alert: is_threat.then(|| alert::for_case(context, hits, false)),
             ..Decided::plain(place_of(joined.case.state), reasons)
         };
     }
-    let ending = closing::weigh(context, hits);
+    let ending = closing::weigh(context, &joined.case, hits);
     if ending == Ending::Closes {
         update.close = Some(ClosedBy::Them);
         update.reasons = Vec::new();
@@ -86,6 +124,9 @@ pub(super) fn place(context: &Context, joined: &Joined, hits: &Hits) -> Decided 
     reasons.push(fact(Rule::Case, ReasonValue::JoinsCase));
     if update.is_said_closed {
         reasons.push(says_closed());
+    }
+    if is_cancelled {
+        reasons.push(fact(Rule::Invitation, ReasonValue::InvitationCancelled));
     }
     update.reasons.clone_from(&reasons);
     Decided {
@@ -141,7 +182,7 @@ fn known_news(context: &Context, joined: &Joined, hits: &Hits) -> Decided {
         joined.change(cases::update(context, joined, hits))
     };
     // A case the user made by hand needs no announcement.
-    let was_news = hits.needs_me() || (!opened_it && !context.is_harmless_receipt());
+    let was_news = hits.needs_me() || (!opened_it && !is_silent_receipt(context, hits, state));
     Decided {
         case,
         // The mark is the same as the first time, so this repeats nothing; it
@@ -163,8 +204,10 @@ fn repeated_draft(context: &Context, case: &Case, hits: &Hits) -> CaseDraft {
     draft.title.clone_from(&case.content.title);
     draft.due = update.due.or_else(|| case.content.due.clone());
     draft.consequence = update.consequence.or(case.content.consequence.clone());
+    // The draft counts down for its own date. One that an unconfirmed mail added
+    // later does not become sure because the first mail was.
     draft.has_countdown = draft.due.is_some()
-        && (context.is_sure() || context.decisions.confirms_date || case.content.has_countdown);
+        && (draft.has_countdown || context.decisions.confirms_date || case.content.has_countdown);
     if draft.invitation.is_none() {
         draft.invitation.clone_from(&case.content.invitation);
     }
@@ -177,33 +220,6 @@ fn repeated_draft(context: &Context, case: &Case, hits: &Hits) -> CaseDraft {
     draft
 }
 
-/// Mail of the user. A reply settles a question; a stated loss, a date or a
-/// panel needs more than a mail.
-pub(super) fn outgoing(context: &Context) -> Decided {
-    let mut decided = Decided::plain(
-        Place::Ordinary,
-        vec![fact(Rule::Ordinary, ReasonValue::AsksNothing)],
-    );
-    let Some(joined) = &context.case else {
-        return decided;
-    };
-    let case = &joined.case;
-    let mut update = CaseUpdate::default();
-    let settles = !joined.is_known_news()
-        && case.state == CaseState::NeedsMe
-        && context.at >= case.last_news_at
-        && case.content.consequence.is_none()
-        && case.content.case_number.is_none()
-        && (case.content.due.is_none() || case.content.invitation.is_some())
-        && case.content.answer_way != AnswerWay::Panel;
-    if settles {
-        update.close = Some(ClosedBy::You);
-    }
-    decided.case = joined.change(update);
-    decided.reasons = vec![fact(Rule::Case, ReasonValue::JoinsCase)];
-    decided
-}
-
 fn place_of(state: CaseState) -> Place {
     match state {
         CaseState::NeedsMe => Place::NeedsMe,
@@ -213,21 +229,49 @@ fn place_of(state: CaseState) -> Place {
 }
 
 fn is_answer(context: &Context, joined: &Joined) -> bool {
-    context.facts.answers.is_some()
-        || context.is_awaited
-        || joined.tie == Tie::Person
-        || joined.case.state == CaseState::Later
+    // A bounce names a mail of the user too.
+    context.facts.failure.is_none()
+        && (context.facts.answers.is_some()
+            || context.is_awaited
+            || joined.tie == Tie::Person
+            || joined.case.state == CaseState::Later)
+}
+
+/// Automatic mail that joins a case without ending a wait. "We received a
+/// complaint, the server will be suspended" and "we received your request,
+/// please send us a statement by Friday" look like receipts and are none. Help
+/// desks mark whole answers as automatic, so without the words of a receipt a
+/// new text counts, and so does everything after the case was done.
+fn is_silent_receipt(context: &Context, hits: &Hits, state: CaseState) -> bool {
+    let is_harmless =
+        context.is_mere_receipt() && context.losses().all(|(loss, _)| loss == Loss::Closed);
+    is_harmless
+        && match context.facts.text.automatic {
+            Some(AutomaticAnswer::Receipt) => {
+                let demands = |finding: &Finding| finding.what == What::Demand;
+                context.deadlines().next().is_none() && !context.counted().any(demands)
+            }
+            Some(AutomaticAnswer::Other) => {
+                state != CaseState::Done && !hits.has(Rule::NewText) && !hits.has(Rule::YourPins)
+            }
+            Some(AutomaticAnswer::Absence) | None => true,
+        }
 }
 
 /// The same question after the case has come back.
 fn was_answer(context: &Context, case: &Case) -> bool {
-    context.facts.answers.is_some()
-        || context.is_awaited
-        || case
-            .content
-            .reasons
-            .iter()
-            .any(|reason| reason.value == ReasonValue::AwaitedAnswer)
+    let is_awaited = |reason: &Reason| reason.value == ReasonValue::AwaitedAnswer;
+    context.facts.failure.is_none()
+        && (context.facts.answers.is_some()
+            || context.is_awaited
+            || case.content.reasons.iter().any(is_awaited))
+}
+
+/// The cancellation speaks of the appointment the case stands for, and not of
+/// another one in the same thread.
+fn is_same_invitation(context: &Context, joined: &Joined) -> bool {
+    let uid = context.facts.appointment.as_ref().map(|part| &part.uid);
+    uid.is_some() && joined.case.content.invitation.as_ref() == uid
 }
 
 /// A reminder of the calendar with nothing new in it.
@@ -239,7 +283,8 @@ fn repeats_invitation(context: &Context, joined: &Joined) -> bool {
         .and_then(|part| part.starts.as_ref())
         .and_then(|time| time.at);
     let known = joined.case.content.due.as_ref().and_then(|due| due.at);
-    joined.tie == Tie::Invitation && start == known
+    // Two times in an unknown zone cannot be compared.
+    joined.tie == Tie::Invitation && start.is_some() && start == known
 }
 
 fn says_closed() -> Reason {

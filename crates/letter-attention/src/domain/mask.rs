@@ -15,6 +15,7 @@ const CHANGING: &str = "#";
 /// incomplete.
 const MAX_BYTES: usize = 512 * 1024;
 const MAX_SENTENCES: usize = 4_000;
+const MAX_WORD: usize = 1_000;
 /// Shorter names are ordinary words too often.
 const MIN_NAME: usize = 3;
 
@@ -156,10 +157,9 @@ impl Masker {
     fn mask(&self, text: &str) -> String {
         let mut masked = String::with_capacity(text.len());
         let mut end = 0;
-        for token in TOKEN.find_iter(text) {
-            masked.push_str(&text[end..token.start()]);
-            end = token.end();
-            let token = token.as_str();
+        for (start, token) in tokens(text) {
+            masked.push_str(&text[end..start]);
+            end = start + token.len();
             if token
                 .chars()
                 .all(|sign| !sign.is_numeric() && !is_joint(sign))
@@ -196,6 +196,24 @@ impl Masker {
             None => masked.push_str(word),
         }
     }
+}
+
+/// The tokens of one line with their places. The pattern looks far ahead for an
+/// "@", so it is run on every word alone and on pieces of absurdly long ones.
+/// Otherwise 500 KB without a space would take minutes.
+fn tokens(line: &str) -> impl Iterator<Item = (usize, &str)> {
+    let mut rest = line;
+    let pieces = std::iter::from_fn(move || {
+        let piece = within(rest, MAX_WORD).split_inclusive(' ').next()?;
+        let start = line.len() - rest.len();
+        rest = &rest[piece.len()..];
+        Some((start, piece))
+    });
+    pieces.flat_map(|(start, piece)| {
+        TOKEN
+            .find_iter(piece)
+            .map(move |token| (start + token.start(), token.as_str()))
+    })
 }
 
 /// Signs that only links, addresses and hosts have.

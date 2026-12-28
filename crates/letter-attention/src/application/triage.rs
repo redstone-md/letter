@@ -122,7 +122,10 @@ impl Triage {
                 && facts.sender.standing == Standing::Proven
                 && evidence.found_in != FoundIn::Spam,
             hop: reading::last_hop(&evidence.content).filter(|_| is_received),
-            is_infrastructure: is_received && facts.kind == MailKind::Infrastructure,
+            // Nor may it make its sender a provider whose texts are watched.
+            is_infrastructure: is_received
+                && facts.kind == MailKind::Infrastructure
+                && evidence.found_in != FoundIn::Spam,
             prints: if is_received {
                 facts.prints.clone()
             } else {
