@@ -151,6 +151,41 @@ fn a_letter_that_is_a_picture_was_not_read() {
     assert_eq!(described, ("scan.png", 3, "image/png"));
 }
 
+/// Apple Mail puts pictures and sounds between the texts, without a name in the
+/// page. Those that nobody shows are files.
+#[test]
+fn media_between_the_texts_that_no_page_shows_are_files() {
+    let picture =
+        "Content-Type: image/png; name=scan.png\r\nContent-Disposition: inline\r\n\r\nPNG";
+    let unnamed = "Content-Type: image/jpeg\r\n\r\nJPG";
+    let sound = "Content-Type: audio/mpeg; name=call.mp3\r\nContent-Disposition: inline\r\n\r\nMP3";
+    let shown =
+        "Content-Type: image/png\r\nContent-ID: <1@x>\r\nContent-Disposition: inline\r\n\r\nGIF";
+    for text in [
+        "Content-Type: text/plain\r\n\r\nHello",
+        "Content-Type: text/html\r\n\r\n<p>Hello<img src='cid:1@x'>",
+    ] {
+        let is_page = text.contains("html");
+        let body = parts(&[text, picture, unnamed, shown, sound]);
+        let raw = format!(
+            "From: ann@example.com\r\nContent-Type: multipart/mixed; boundary=b\r\n\r\n{body}"
+        );
+        let files = parse(&raw).content.attachments;
+        let kinds: Vec<_> = files.iter().map(|file| file.media_type.as_str()).collect();
+        let mut expected = vec!["image/png", "image/jpeg", "image/png", "audio/mpeg"];
+        if is_page {
+            expected.remove(2);
+        }
+        assert_eq!(kinds, expected);
+        for (index, file) in files.iter().enumerate() {
+            let saved = MimeParser.attached_file(raw.as_bytes(), index);
+            let saved = saved.expect("the file");
+            assert_eq!((&saved.name, saved.data.len()), (&file.name, 3));
+        }
+        assert_eq!(files.last().expect("a file").name, "call.mp3");
+    }
+}
+
 #[test]
 fn a_clock_that_was_not_set_does_not_hide_a_new_message() {
     let raw = "Received: from a by b; Mon, 28 Dec 2026 10:00:00 +0000\r\nFrom: ann@example.com\r\n\
