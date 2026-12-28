@@ -42,6 +42,17 @@ impl MailStore {
         self.insert_as(account, folder, message, state, Novelty::Known)
     }
 
+    /// `insert_message` for mail that has just arrived, so an alert may be due.
+    pub fn insert_news(
+        &self,
+        account: &AccountId,
+        folder: FolderId,
+        message: &IncomingMessage,
+        state: MessageState,
+    ) -> Result<Option<MessageId>, MailError> {
+        self.insert_as(account, folder, message, state, Novelty::News)
+    }
+
     /// `insert_message` that also notes how the message came here.
     pub(crate) fn insert_as(
         &self,

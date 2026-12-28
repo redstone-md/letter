@@ -20,6 +20,7 @@ pub use application::triage::Triage;
 pub use domain::{
     WordRules,
     alert_limit::AlertLimit,
+    organisation::registrable_or_self,
     sender::{SenderCheck, last_hop},
 };
 pub use letter_core::{AccountId, Address, MessageKey, Place, PortError};

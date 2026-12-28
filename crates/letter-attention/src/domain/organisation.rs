@@ -67,7 +67,7 @@ pub(crate) fn registrable_domain(name: &str) -> Option<String> {
 
 /// The same for a comparison that needs some name in every case: an address
 /// made of numbers and a single name stand for themselves.
-pub(crate) fn registrable_or_self(host: &str) -> String {
+pub fn registrable_or_self(host: &str) -> String {
     registrable_domain(host).unwrap_or_else(|| host.trim_end_matches('.').to_lowercase())
 }
 
