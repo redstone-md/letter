@@ -27,6 +27,7 @@ mod prospect;
 mod reach;
 mod relearning;
 mod repair;
+mod resting;
 mod stalled;
 #[cfg(test)]
 mod tests;
