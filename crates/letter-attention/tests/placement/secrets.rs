@@ -41,6 +41,43 @@ fn a_reset_link_is_marked_whoever_the_service_writes_as() {
     }
 }
 
+/// A connected program must get none of them.
+#[test]
+fn ordinary_mail_with_a_code_or_a_way_in_is_marked() {
+    let world = World::new();
+    let texts = [
+        "Enter this code to sign in:\n\n482913",
+        "Use the following code to finish signing in\n\nG-482913",
+        "Here is the login code you requested:\n\n5F3KP",
+        "Your code:\n\nXKQPLM\n\nIt ends in ten minutes.",
+        "Your OTP is 48 29 13",
+        "482913\n\nNever tell anybody this code.",
+        "Confirm payment of 1200 CZK with code 482913",
+        "Никому не сообщайте код: 482913",
+        "Your temporary password is Xk29!aa7",
+        "Your recovery codes: abcd-1234 efgh-5678",
+        "Open this page to set a new password.",
+        "Obnova hesla\n\nOtevřete tuto stránku.",
+        "Восстановление пароля\n\nОткройте эту страницу.",
+        "Відновлення пароля\n\nВідкрийте цю сторінку.",
+    ];
+    for (at, text) in (0..).zip(texts) {
+        let mail = Mail::new("noreply@shop.example", hour(at), "Your account", text);
+        let marks = world.facts(&mail).marks;
+        let is_secret = |mark: &ContentMark| *mark != ContentMark::Amount;
+        assert!(marks.iter().any(is_secret), "{text}");
+    }
+    for (at, text) in (50..).zip([
+        "Your parcel 48291377 leaves our store today.",
+        "Our postal code is 11000 and has not changed since 2019.",
+        "Use the promo code SAVE20 until Sunday.",
+        "Your password protects your account. It is as old as 2024.",
+    ]) {
+        let mail = Mail::new("noreply@shop.example", hour(at), "Your order", text);
+        assert_eq!(world.facts(&mail).marks, [], "{text}");
+    }
+}
+
 #[test]
 fn talk_between_people_is_marked_only_for_what_was_passed_on() {
     let world = World::new();

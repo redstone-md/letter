@@ -9,6 +9,7 @@ pub(crate) mod context;
 pub(crate) mod decisions;
 mod in_case;
 pub(crate) mod kind;
+pub(crate) mod marks;
 pub(crate) mod newsletter;
 mod outgoing;
 mod unraised;
