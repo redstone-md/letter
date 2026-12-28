@@ -42,6 +42,7 @@ error:
   no_mail_access: "Letter was not allowed to read mail. Sign in again and tick access to Gmail."
   sign_in_unreachable: "Cannot reach the sign-in service: %{reason}"
 notice:
+  mail_rebuilt: "The local copy of your mail was damaged. It is being read from your servers again; this may take a while."
   saved: "Saved: %{path}"
   sending: Sending…
   sent: Sent

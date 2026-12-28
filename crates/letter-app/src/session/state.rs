@@ -2,10 +2,11 @@ use std::{future::Future, sync::Arc, time::Duration};
 
 use gpui::{Context, Task};
 use letter_accounts::{Account, AccountId};
-use letter_mail::FolderRole;
+use letter_mail::{FolderRole, MailError};
 use letter_modules::ModuleWatcher;
 use letter_settings::{Layout, MailMode, Settings, ThemeCatalog};
 
+use rust_i18n::t;
 use tokio::sync::oneshot;
 
 use super::{ModuleOutput, health_state::HealthState, mail_state::MailState, sync::SyncTasks};
@@ -81,6 +82,12 @@ impl Session {
                 is_error: true,
             });
         }
+        if session.services.store.was_rebuilt() {
+            session.notice = Some(Notice {
+                text: t!("notice.mail_rebuilt").into_owned(),
+                is_error: true,
+            });
+        }
         if session.accounts.is_empty() {
             session.page = Page::AddAccount;
         }
@@ -125,6 +132,9 @@ impl Session {
 
     pub fn report(&mut self, error: impl Into<anyhow::Error>) {
         let error = error.into();
+        if let Some(error) = error.downcast_ref::<MailError>() {
+            self.services.store.heed(error);
+        }
         tracing::warn!(%error, "shown to the user");
         self.notice = Some(Notice {
             text: describe(&error),
