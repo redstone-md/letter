@@ -13,7 +13,9 @@ CREATE TABLE jobs(
   ambiguous INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX jobs_at ON jobs(at);
 CREATE INDEX jobs_unfinished ON jobs(id) WHERE state IN ('waiting', 'running');
-CREATE UNIQUE INDEX jobs_undo ON jobs(undo_of) WHERE undo_of IS NOT NULL;
+-- A job is undone once, unless that was cancelled.
+CREATE UNIQUE INDEX jobs_undo ON jobs(undo_of)
+  WHERE undo_of IS NOT NULL AND state <> 'cancelled';
 
 -- One command: an account, a folder, at most 500 messages.
 CREATE TABLE steps(
