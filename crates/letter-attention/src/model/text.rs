@@ -1,0 +1,30 @@
+use letter_core::AlternativeKind;
+use serde::{Deserialize, Serialize};
+
+use super::parties::Party;
+
+/// The name of one wording of one sender: a digest of party and masked subject
+/// and sentences. It is stored; the way it is computed belongs to the rule
+/// version.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct TextKey(pub String);
+
+/// One displayed alternative with everything changeable masked.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TextPrint {
+    pub part: AlternativeKind,
+    pub key: TextKey,
+    pub party: Party,
+    pub subject_mask: String,
+    /// Hashes of the masked sentences, in order, each once.
+    pub sentences: Vec<u64>,
+    /// Masked picture addresses with the number of times each is shown.
+    pub pictures: Vec<(String, u32)>,
+    /// Registrable domains of the links, sorted.
+    pub link_domains: Vec<String>,
+    /// Media types of the attachments, sorted, without signature files.
+    pub file_types: Vec<String>,
+    /// Only a complete text may ever match a decision.
+    pub is_complete: bool,
+}

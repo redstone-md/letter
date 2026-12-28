@@ -1,0 +1,78 @@
+use letter_core::{CalendarPart, DeliveryFailure, Gap};
+use serde::{Deserialize, Serialize};
+
+use super::{
+    finding::{AutomaticAnswer, Finding, Language},
+    parties::Party,
+    sender::{Proof, Relation, Standing},
+    text::TextPrint,
+};
+
+/// What is known about one message. Placement is a function of these facts,
+/// the decisions and the rule version, so it can be repeated at any time.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Facts {
+    pub kind: MailKind,
+    pub sender: SenderFacts,
+    pub text: TextFacts,
+    /// One for each displayed alternative.
+    pub prints: Vec<TextPrint>,
+    /// To, Cc or the delivery headers name one of the user's addresses, or the
+    /// message arrived with none of them (Bcc, list alias).
+    pub is_addressed_to_me: bool,
+    pub recipients: u32,
+    pub is_bulk: bool,
+    /// The date of the user's own message that this one answers.
+    pub answers: Option<chrono::DateTime<chrono::Utc>>,
+    /// The part that counts, if there are several.
+    pub appointment: Option<CalendarPart>,
+    /// A bounce, and whether it names a message the user sent.
+    pub failure: Option<(DeliveryFailure, bool)>,
+    /// Not empty means: never Quiet and never ordinary.
+    pub gaps: Vec<Gap>,
+}
+
+/// Chooses icon and group. It never decides whether a rule counts.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MailKind {
+    Person,
+    Infrastructure,
+    Money,
+    Travel,
+    Security,
+    Social,
+    Newsletter,
+    Advert,
+    #[default]
+    Unknown,
+}
+
+/// What `SenderRules` finds out.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SenderFacts {
+    pub party: Party,
+    /// The visible name, for the row.
+    pub name: String,
+    /// The visible address, lowercase.
+    pub address: String,
+    pub standing: Standing,
+    /// What the standing rests on.
+    pub proof: Proof,
+    pub relation: Relation,
+    /// Came through an address the user marked as an own forwarder.
+    pub is_forwarded_by_me: bool,
+    /// Reply-To leads to another organisation than From.
+    pub answers_go_elsewhere: bool,
+}
+
+/// What `LanguageRules` finds in the words.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TextFacts {
+    /// `None` when the text is too short or in another language. Such a text
+    /// never becomes known by repetition.
+    pub language: Option<Language>,
+    /// In the order of the text.
+    pub findings: Vec<Finding>,
+    pub automatic: Option<AutomaticAnswer>,
+}

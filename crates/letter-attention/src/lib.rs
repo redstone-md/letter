@@ -1,0 +1,45 @@
+//! Attention: which mail needs the user, and why.
+//!
+//! Rules only. This crate reads no file, no database and no network; whatever
+//! it has to remember goes through the traits in `ports`, which `letter-work`
+//! implements. It does not know `letter-mail`: the program hands it `Evidence`.
+//!
+//! The order of the work, which the program follows for every message:
+//!
+//! ```text
+//! Evidence --LanguageRules + SenderRules + History--> Facts
+//! Facts + Ledger ------------------------------------> Placement
+//! ```
+
+mod application;
+mod domain;
+mod model;
+mod ports;
+
+pub use letter_core::{AccountId, Address, MessageKey, Place, PortError};
+pub use model::{
+    alert::{Alert, AlertCause, AlertId, AlertRequest, AlertSort, AlertState},
+    case::{Case, CaseChange, CaseDraft, CaseId, CaseState, CaseUpdate, ClosedBy},
+    deadline::{AnswerWay, Deadline, DeadlineBasis, Quote},
+    decision::{Act, DecidedBy, Decision, DecisionId, NewDecision, Target},
+    evidence::{Evidence, FoundIn, Receiver, SentMail, SpamOpinion, Thread},
+    facts::{Facts, MailKind, SenderFacts, TextFacts},
+    finding::{AutomaticAnswer, Finding, Language, Loss, What},
+    history::{Observation, Recorded, SenderHistory, TextHistory},
+    parties::{ObjectKind, Organisation, OrganisationId, OwnObject, Party},
+    placement::{Placement, UnclearGroup},
+    reason::{Reason, ReasonValue, Rule},
+    records::{StoredAnalysis, read_records, write_records},
+    returns::{NewReturn, Return, ReturnId, ReturnItem},
+    sender::{Proof, Relation, Standing},
+    text::{TextKey, TextPrint},
+};
+pub use ports::{
+    alerts::AlertBook,
+    history::History,
+    kept::{KeptCopies, KeptCopy},
+    ledger::Ledger,
+    returns::Returns,
+    rules::{LanguageRules, SenderRules},
+    run_log::RunLog,
+};
