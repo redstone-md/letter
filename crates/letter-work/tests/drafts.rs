@@ -185,9 +185,9 @@ fn a_discarded_draft_can_be_brought_back_until_it_is_cleaned_up() {
     assert!(copies.outdated(at(0)).is_empty());
     assert_eq!(copies.outdated(at(1)).len(), 1);
 
-    // Its copy is gone, so bringing it back means a new upload.
-    store.remove_copy(&account(), "v1").expect("removed");
+    // Brought back while a round is removing the copy: it goes up again.
     assert!(DraftStore::restore(&store, id).expect("a store"));
+    store.remove_copy(&account(), "v1").expect("removed");
     assert_eq!(store.waiting(&account()).expect("a store").len(), 1);
 
     store

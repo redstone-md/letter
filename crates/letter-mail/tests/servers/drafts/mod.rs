@@ -1,3 +1,6 @@
+mod adopted;
+mod refusals;
+
 use std::sync::Arc;
 
 use chrono::{DateTime, TimeDelta, Utc};
@@ -7,7 +10,7 @@ use letter_mail::{
 };
 use letter_work::WorkStore;
 
-use crate::support::{Dovecot, MailLayout, Mailbox, Proxy, USER, quick};
+use crate::support::{Dovecot, Mailbox, Proxy, USER, quick};
 
 /// One computer with its drafts.
 struct Desk {
@@ -217,75 +220,4 @@ async fn a_line_that_breaks_at_any_point_leaves_one_copy() {
         assert_eq!(on_server(&server).await, [text]);
     }
     assert!(breaks > 10, "only {breaks} breaks");
-}
-
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs Dovecot and root"]
-async fn a_server_that_cannot_replace_a_copy_gets_none() {
-    let server = Dovecot::with(
-        MailLayout::Maildir,
-        "protocol imap {\n  imap_capability = IMAP4rev1 IDLE MOVE\n}\n",
-    );
-    let desk = Desk::new(server.port);
-    let id = desk.write(0, "Only here");
-    desk.drafts.close(id);
-
-    let report = desk.run(0).await.expect("a round");
-    let account = desk.mailbox.account.id.clone();
-    assert_eq!(report.news, [DraftNews::AccountKeepsNone(account)]);
-    desk.save(id, 1, "Still only here");
-    // Said once.
-    assert_eq!(desk.run(1).await.expect("a round"), DraftReport::default());
-
-    assert!(on_server(&server).await.is_empty());
-    let list = desk.work.drafts().expect("a list");
-    assert!(list[0].is_only_here && list[0].preview == "Still only here");
-}
-
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs Dovecot and root"]
-async fn a_draft_from_elsewhere_is_opened_and_replaced() {
-    let server = Dovecot::start();
-    let desk = Desk::new(server.port);
-    let other = desk.write(0, "Makes the folder");
-    desk.drafts.close(other);
-    desk.run(0).await.expect("a round");
-    desk.drafts
-        .discard(other, at(0))
-        .expect("a discarded draft");
-    desk.run(1).await.expect("a round");
-    server.deliver_to(
-        ".Drafts",
-        "1.phone.test",
-        &foreign("p1@example.com", "Begun"),
-    );
-    assert_eq!(desk.listed().await, [(false, "Begun".into())]);
-    let found = desk.mailbox.list(FolderRole::Drafts)[0].id;
-    let (account, credential) = (&desk.mailbox.account, &desk.mailbox.credential);
-
-    let adopt = || desk.drafts.adopt(account, credential, found, at(2));
-    let id = adopt().await.expect("a draft");
-    assert_eq!(adopt().await.expect("a draft"), id);
-
-    let opened = desk.drafts.open(id).expect("a store").expect("the draft");
-    let content = opened.content;
-    assert_eq!(content.body, "Begun");
-    assert_eq!(content.bcc, Address::parse_list("hidden@example.net"));
-    assert_eq!(content.files[0].name, "plan.pdf");
-    assert_eq!(content.files[0].data, b"PDF");
-    desk.drafts.close(id);
-    desk.run(3).await.expect("a round");
-    assert_eq!(desk.listed().await, [(true, "Begun".into())]);
-    assert_eq!(on_server(&server).await, ["Begun"]);
-
-    let changed = Draft {
-        body: "Finished".into(),
-        ..content
-    };
-    desk.drafts
-        .save(id, at(4), &account.id, &changed)
-        .expect("a saved draft");
-    desk.run(4).await.expect("a round");
-    assert_eq!(on_server(&server).await, ["Finished"]);
-    assert_eq!(desk.listed().await, [(true, "Finished".into())]);
 }

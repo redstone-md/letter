@@ -58,7 +58,7 @@ impl DraftsFolder {
             .iter()
             .map(|folder| folder.remote_name.as_str());
         let name = role.new_name(existing);
-        self.connection.create_folder(&name).await?;
+        self.connection.create_drafts_folder(&name).await?;
         self.folders.push(RemoteFolder {
             remote_name: name.clone(),
             display_name: name.clone(),

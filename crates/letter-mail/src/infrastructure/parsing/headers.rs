@@ -186,11 +186,35 @@ fn people<'m>(
 }
 
 /// Nobody receives them, so only drafts name them.
-pub(super) fn blind_copies(raw: &[u8]) -> Vec<Address> {
+pub(super) struct BlindCopies {
+    pub people: Vec<Address>,
+    /// There are more than Letter reads.
+    pub is_cut: bool,
+}
+
+pub(super) fn blind_copies(raw: &[u8]) -> BlindCopies {
     let parsed = MessageParser::new().parse_headers(raw.trim_ascii_start());
-    parsed.map_or_else(Vec::new, |message| {
-        let lists = message.headers().all_bcc();
-        lists.flat_map(addresses).take(MAX_PEOPLE).collect()
+    let mut reading = Reading::default();
+    let people = parsed.map_or_else(Vec::new, |message| {
+        people(message.headers().all_bcc(), &mut reading)
+    });
+    BlindCopies {
+        people,
+        is_cut: !reading.into_gaps().is_empty(),
+    }
+}
+
+/// Whether a draft names somebody without an address yet.
+pub(super) fn has_unfinished_people(raw: &[u8]) -> bool {
+    let parsed = MessageParser::new().parse_headers(raw.trim_ascii_start());
+    parsed.is_some_and(|message| {
+        let headers = message.headers();
+        headers
+            .all_to()
+            .chain(headers.all_cc())
+            .chain(headers.all_bcc())
+            .flat_map(|list| list.mailboxes())
+            .any(|mailbox| !mailbox.address().unwrap_or_default().contains('@'))
     })
 }
 

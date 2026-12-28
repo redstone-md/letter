@@ -3,7 +3,7 @@ use letter_accounts::AccountId;
 use letter_core::MessageKey;
 
 use super::{
-    draft::{Draft, DraftFileRole},
+    draft::{Draft, DraftFileRole, Original},
     message::MessageSummary,
 };
 
@@ -38,11 +38,22 @@ impl StoredDraft {
     /// Attached files that stay on this computer until the draft is sent.
     pub fn files_kept_here(&self) -> impl Iterator<Item = &str> {
         let mut allowance = UploadAllowance::default();
-        self.content
-            .files
-            .iter()
-            .filter(move |file| !allowance.takes(file.data.len()))
-            .map(|file| file.name.as_str())
+        let mut names = Vec::new();
+        for file in &self.content.files {
+            if !allowance.takes(file.data.len()) {
+                names.push(file.name.as_str());
+            }
+        }
+        // In the order of `Draft::take_files`, which decides what travels.
+        for picture in self.content.html.iter().flat_map(|html| &html.images) {
+            allowance.takes(picture.data.len());
+        }
+        if let Some(Original::Attached(message)) = &self.content.original
+            && !allowance.takes(message.data.len())
+        {
+            names.push(message.name.as_str());
+        }
+        names.into_iter()
     }
 }
 
@@ -185,4 +196,40 @@ pub struct DraftReport {
     pub news: Vec<DraftNews>,
     /// When there is something to do again without a further change.
     pub next: Option<DateTime<Utc>>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::message::AttachedFile;
+
+    #[test]
+    fn a_large_forwarded_message_is_named_among_the_files_kept_here() {
+        let file = |name: &str, size| AttachedFile {
+            name: name.into(),
+            data: vec![0; size],
+        };
+        let at = DateTime::UNIX_EPOCH;
+        let content = Draft {
+            files: vec![file("small.txt", 10), file("large.pdf", LARGEST_UPLOAD)],
+            original: Some(Original::Attached(file("report.eml", LARGEST_UPLOAD))),
+            ..Draft::default()
+        };
+        let stored = StoredDraft {
+            id: DraftId(1),
+            account: AccountId::from_address("me@example.com"),
+            content: content.clone(),
+            answers: None,
+            changed_at: at,
+            uploaded_at: None,
+            discarded_at: None,
+            copies: Vec::new(),
+        };
+
+        let kept: Vec<_> = stored.files_kept_here().collect();
+
+        assert_eq!(kept, ["large.pdf", "report.eml"]);
+        let travelling = for_server(content).take_files();
+        assert_eq!(travelling.len(), 1);
+    }
 }

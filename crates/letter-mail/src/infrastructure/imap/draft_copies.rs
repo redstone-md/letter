@@ -48,12 +48,28 @@ impl ImapConnection {
         if (self.abilities.gmail || !self.abilities.uidplus)
             && let Some(trash) = trash
         {
-            return self.move_to(uid, trash).await;
+            let moved = self.move_to(uid, trash).await;
+            return moved.map_err(|error| self.plain(error));
         }
         self.set_flag(&[uid], "\\Deleted", true).await?;
         if self.abilities.uidplus {
             self.exchange(&format!("UID EXPUNGE {uid}"), |_| {}).await?;
         }
         Ok(())
+    }
+
+    /// `create_folder` for a server that may not want it.
+    pub(crate) async fn create_drafts_folder(&mut self, name: &str) -> Result<(), MailError> {
+        let created = self.create_folder(name).await;
+        created.map_err(|error| self.plain(error))
+    }
+
+    /// The library's own commands report a refusal like a broken connection,
+    /// which would end the round and every later one.
+    fn plain(&self, error: MailError) -> MailError {
+        match error {
+            MailError::Imap(error) => self.refused(error),
+            other => other,
+        }
     }
 }

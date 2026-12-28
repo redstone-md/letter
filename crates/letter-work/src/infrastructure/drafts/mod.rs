@@ -183,11 +183,10 @@ impl DraftStore for WorkStore {
 
     fn restore(&self, id: DraftId) -> Result<bool, PortError> {
         self.write(|work| {
-            // Its copies may have been removed because it was discarded, so
-            // then it has to go up again.
+            // Its copies may have been removed because it was discarded, or are
+            // being removed right now, so it has to go up again.
             work.execute(
-                "UPDATE drafts SET discarded_at = NULL, uploaded_at = CASE WHEN EXISTS(
-                     SELECT 1 FROM draft_copies WHERE draft = ?1) THEN uploaded_at END
+                "UPDATE drafts SET discarded_at = NULL, uploaded_at = NULL
                  WHERE id = ?1 AND discarded_at IS NOT NULL",
                 [id.0],
             )?;
