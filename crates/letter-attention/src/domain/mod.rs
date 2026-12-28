@@ -1,7 +1,7 @@
 //! The rules themselves. One file for each concern of specification 5.
 
 pub mod alert_limit;
-mod amount;
+pub(crate) mod amount;
 mod automatic;
 mod cases;
 mod closing;
