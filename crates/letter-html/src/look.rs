@@ -46,6 +46,9 @@ pub struct Look {
 /// because pages are drawn once and not on a clock.
 const BASE: &str = "
     * { transition: none !important; animation: none !important; }
+    /* The window has no height of its own, so a share of it would cut the mail. */
+    html { height: auto !important; }
+    html, body { overflow: visible !important; }
     iframe, object, embed, video, audio, form input, form textarea, form select
         { display: none !important; }
     img { max-width: 100%; }

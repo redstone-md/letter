@@ -6,6 +6,7 @@ use std::{collections::HashMap, ops::Range};
 use blitz_dom::{BaseDocument, NodeId, local_name};
 
 use crate::{
+    hidden::Hidden,
     lines::{Letter, Line, text_layout},
     page::Area,
     surroundings::{Standing, Surroundings, box_of},
@@ -34,6 +35,7 @@ pub(crate) type LineId = (NodeId, usize);
 pub(crate) struct Shown {
     pub text: String,
     pub pieces: Vec<Piece>,
+    pub hidden: Hidden,
     zoom: f32,
 }
 
@@ -45,6 +47,7 @@ impl Shown {
             shown: Self {
                 text: String::new(),
                 pieces: Vec::new(),
+                hidden: Hidden::default(),
                 zoom,
             },
             unfinished: Vec::new(),
@@ -234,12 +237,16 @@ impl Reader<'_> {
             return;
         };
         let standing = self.around.standing(first.node);
+        let whole = line.area_of(letters);
         let area = window
-            .and_then(|window| line.area_of(letters).inside(window))
-            .filter(|area| area.has_room() && standing.is_written() && !first.is_tiny);
+            .and_then(|window| whole.seen_in(window))
+            .filter(|_| standing.is_written() && !first.is_tiny && !first.is_box);
         let Some(area) = area else {
+            if window.is_some() && whole.has_room() && standing.is_shown() && !first.is_box {
+                self.shown.hidden.add(self.shown.text.len(), words);
+            }
             // A line break takes no room, and still stands between two words.
-            if words.contains(char::is_whitespace) {
+            if first.is_box || words.contains(char::is_whitespace) {
                 self.shown.text.push(' ');
             }
             return;
@@ -258,7 +265,9 @@ impl Reader<'_> {
 }
 
 fn is_one_piece(one: &Letter, next: &Letter) -> bool {
-    one.node == next.node && one.is_tiny == next.is_tiny && one.text.end >= next.text.start
+    one.node == next.node
+        && (one.is_tiny, one.is_box) == (next.is_tiny, next.is_box)
+        && one.text.end >= next.text.start
 }
 
 /// The words of a block and the boxes between them, in the order of the text.

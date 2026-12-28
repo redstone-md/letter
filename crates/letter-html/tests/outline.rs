@@ -75,10 +75,38 @@ fn what_the_sender_hid_is_not_read() {
         <div style='height:30px;overflow:hidden'><p style='margin-top:90px'>preview i</p></div>
         <div>\u{200c}&nbsp;\u{34f}&zwnj;&nbsp;</div>
         <img src='https://ads.example/open.gif' width=1 height=1>
+        <div style='overflow:clip;max-height:0'>preview j</div>
+        <div style='max-height:1px;overflow:hidden'>preview k</div>
+        <div style='transform:scale(0)'>preview l</div>
         <div style='visibility:hidden'>x<b style='visibility:visible'>Hello</b></div>
         <div class=gmail_quote>Earlier message</div>";
 
     assert_eq!(notes(&outline(mail)), "text: Hello\n");
+}
+
+#[test]
+fn letters_without_a_colour_of_their_own_are_read_when_they_can_be_seen() {
+    let gradient = "background:linear-gradient(red,blue);-webkit-background-clip:text";
+    let mail = format!(
+        "<h1 style='{gradient};color:transparent'>Server <b>locked</b></h1>
+         <p style='color:transparent;-webkit-text-fill-color:red'>Reply today</p>
+         <p style='-webkit-text-fill-color:transparent'>preview</p>"
+    );
+
+    assert_eq!(
+        notes(&outline(&mail)),
+        "h1: Server locked\ntext: Reply today\n"
+    );
+}
+
+#[test]
+fn words_beside_a_picture_do_not_take_its_place() {
+    let outline = outline("<p>See <img width=100 height=20 alt=plan> below</p>");
+
+    let [see, plan, below] = [0, 1, 2].map(|index| outline.items[index].areas[0]);
+    assert!(see.x + see.width <= plan.x + 1., "{outline:?}");
+    assert!(below.x >= plan.x + plan.width, "{outline:?}");
+    assert_eq!(outline.items[2].areas.len(), 1);
 }
 
 #[test]
@@ -167,6 +195,8 @@ fn hostile_markup_is_read_or_refused() {
     assert_eq!(outline(&boxes).items.len(), 1000);
     assert_eq!(outline(&deep).items.len(), 1);
 
-    let (page, _events) = open(&"<div>".repeat(600));
-    assert!(block_on(page.outline()).is_err(), "nobody waits for ever");
+    for refused in ["<div>".repeat(600), "<i>x</i>".repeat(30_000)] {
+        let (page, _events) = open(&refused);
+        assert!(block_on(page.outline()).is_err(), "nobody waits for ever");
+    }
 }

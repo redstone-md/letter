@@ -94,6 +94,18 @@ fn a_loader_is_asked_for_pictures_and_styles_only() {
 }
 
 #[test]
+fn a_page_as_high_as_its_window_is_not_cut_off() {
+    let (_page, mut events) = open(
+        "<html style='height:100%'><body style='margin:0;height:100%;overflow:hidden'>
+         <div style='height:100%;overflow:auto'>
+         <p style='margin:0;height:40px;background:#ff0000'>Server locked</p></div>",
+        None,
+    );
+
+    assert_eq!(pixel(&first_tile(&mut events), 300, 30), [0, 0, 0xff, 0xff]);
+}
+
+#[test]
 fn plain_letters_take_the_theme_and_designs_get_paper() {
     let (_plain, mut plain_events) = open("<p>Hello</p>", None);
     let (_design, mut design_events) = open(

@@ -42,8 +42,10 @@ fn words_over_a_line_end_have_an_area_in_each_line() {
 #[test]
 fn found_words_are_drawn_marked_until_the_search_ends() {
     let (page, mut events) = open("<p>locked and locked</p>");
-    let found = block_on(page.find("locked")).expect("an answer");
+    let found = page.find("locked");
+    // Nobody has to wait for the answer to choose.
     page.choose(Some(1));
+    let found = block_on(found).expect("an answer");
 
     let mut wait_for = |colors: [[u8; 3]; 2]| {
         loop {

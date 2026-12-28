@@ -174,6 +174,8 @@ impl Page {
     /// make no difference, and hidden text is not found.
     pub fn find(&self, words: impl Into<String>) -> oneshot::Receiver<Found> {
         let words = words.into();
+        // Not together with the answer: a choice sent right after would be lost.
+        self.choose(None);
         self.ask(|answer| Question::Find(words, answer))
     }
 
