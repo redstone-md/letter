@@ -204,10 +204,13 @@ pub enum Anchor {
 }
 
 /// The marks that have room, `gap` apart as a share of the height. Years come
-/// first, then the newest months.
+/// first, then the months before the first of them: a month further down could
+/// be of any year.
 pub fn with_room(marks: &[Mark], gap: f32) -> Vec<Mark> {
     let mut placed: Vec<Mark> = Vec::new();
     let (years, months): (Vec<_>, Vec<_>) = marks.iter().copied().partition(|mark| mark.is_year);
+    let newest = years.first().map_or(1., |year| year.share);
+    let months = months.into_iter().filter(|month| month.share < newest);
     for mark in years.into_iter().chain(months) {
         let has_room = placed
             .iter()
@@ -290,8 +293,10 @@ mod tests {
             years.iter().map(|it| it.day.year()).collect::<Vec<_>>(),
             [2025, 2024]
         );
-        let shown = with_room(&marks, 0.1);
+        let shown = with_room(&marks, 0.05);
         assert!(years.iter().all(|year| shown.contains(year)));
-        assert!(shown.len() < marks.len() && shown.len() > years.len());
+        let months = shown.iter().filter(|mark| !mark.is_year);
+        assert!(shown.len() > years.len());
+        assert!(months.into_iter().all(|month| month.day.year() == 2026));
     }
 }
