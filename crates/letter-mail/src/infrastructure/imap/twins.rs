@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::AccountId;
 use letter_core::MessageKey;
 
@@ -23,6 +23,8 @@ const MOST: usize = 50;
 pub(crate) struct Sought {
     pub key: MessageKey,
     pub rfc_id: String,
+    /// What to ask for when the Message-ID is no use.
+    pub build: Option<Build>,
 }
 
 /// What `COPY` leaves as it was.
@@ -130,8 +132,30 @@ fn criterion(sought: &Sought) -> Option<String> {
     }
     let id = sought.rfc_id.trim();
     let is_strange = |letter: char| !letter.is_ascii_graphic() || "\"\\".contains(letter);
-    let is_usable = !id.is_empty() && id.len() <= 250 && !id.contains(is_strange);
-    is_usable.then(|| format!("HEADER Message-ID \"{id}\""))
+    // Without a Message-ID, the store made one up that no server knows.
+    let is_usable = sought.key.has_message_id()
+        && !id.is_empty()
+        && id.len() <= 250
+        && !id.contains(is_strange);
+    if is_usable {
+        return Some(format!("HEADER Message-ID \"{id}\""));
+    }
+    let Build {
+        size,
+        internal_date,
+    } = sought.build?;
+    // Servers compare the day in a time zone of their own.
+    let day = |days| {
+        let day = internal_date?.checked_add_signed(TimeDelta::days(days))?;
+        Some(day.format("%-d-%b-%Y"))
+    };
+    Some(format!(
+        "(LARGER {} SMALLER {} SINCE {} BEFORE {})",
+        size.checked_sub(1)?,
+        size.checked_add(1)?,
+        day(-1)?,
+        day(2)?
+    ))
 }
 
 fn any_of(criteria: &[&str]) -> String {

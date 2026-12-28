@@ -25,6 +25,16 @@ pub(crate) struct Marks {
     pub flagged: Option<bool>,
 }
 
+impl Marks {
+    /// Seen and flagged as the server told them.
+    pub fn both((seen, flagged): (bool, bool)) -> Self {
+        Self {
+            seen: Some(seen),
+            flagged: Some(flagged),
+        }
+    }
+}
+
 /// A message on its way to another folder.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Travel {

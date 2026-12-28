@@ -68,6 +68,11 @@ impl MessageKey {
         self.stamp.strip_prefix("gm:")?.parse().ok()
     }
 
+    /// Whether the message is told from others by its Message-ID.
+    pub fn has_message_id(&self) -> bool {
+        self.stamp.starts_with("id:")
+    }
+
     /// Reads the text form.
     pub fn parse(text: &str) -> Option<Self> {
         let (stamp, account) = text.split_once('|')?;

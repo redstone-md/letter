@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::AccountId;
 use letter_core::MessageKey;
 use serde::{Deserialize, Serialize};
@@ -175,6 +175,12 @@ pub struct Step {
     /// The numbering of the target folder that `uid_after` belongs to.
     pub uid_validity_after: Option<u32>,
     pub error: Option<String>,
+}
+
+impl Step {
+    /// How long to wait before asking again for a step that is held up by one
+    /// that is with a server.
+    pub const MEANWHILE: TimeDelta = TimeDelta::seconds(2);
 }
 
 /// What came out of a step that was sent.

@@ -19,7 +19,7 @@ use crate::{
         folder::FolderId,
         job::{Flag, ItemOutcome, NewStep, StepItem},
     },
-    infrastructure::storage::{Hold, MailStore, Marks, Spot, Travel},
+    infrastructure::storage::{Heard, Hold, MailStore, Marks, Spot, Travel},
 };
 
 pub(super) struct Local {
@@ -47,12 +47,23 @@ impl Local {
         Ok(())
     }
 
-    /// Lets go of what `hold` took for the same step.
-    pub fn release(&self, step: &NewStep) -> Result<(), MailError> {
-        self.store.release(&self.hold_of(step)?);
+    /// Lets go of what `hold` took for the same step, and returns the flags
+    /// that the server told meanwhile.
+    pub fn release(&self, step: &NewStep) -> Result<Vec<Heard>, MailError> {
+        let heard = self.store.release(&self.hold_of(step)?);
         let mut inboxes = self.inboxes();
         for item in &step.items {
             inboxes.remove(&item.key);
+        }
+        Ok(heard)
+    }
+
+    /// Lets go of a step that will not happen. What other devices changed
+    /// meanwhile shows now, for some servers tell of it only once.
+    pub fn give_way(&self, step: &NewStep) -> Result<(), MailError> {
+        for Heard { key, folder, flags } in self.release(step)? {
+            self.store
+                .mark(folder, &[(key, Spot::Any, Marks::both(flags))])?;
         }
         Ok(())
     }
@@ -173,19 +184,28 @@ impl Local {
         };
         match Effect::of(&self.store, step)? {
             Effect::Mark(folder, flag, _) => {
+                let mut own = HashMap::<&MessageKey, u32>::new();
+                for (item, _) in items() {
+                    *own.entry(&item.key).or_default() += 1;
+                }
+                let is_newer_here = |item: &StepItem, flags: &Option<(bool, bool)>| {
+                    let own = own.get(&item.key).copied().unwrap_or_default();
+                    let is_newer = self.store.is_marked_again(&item.key, folder, own);
+                    if let Some(flags) = flags.filter(|_| is_newer) {
+                        self.store.hear(&item.key, folder, flags);
+                    }
+                    is_newer
+                };
                 let seen_there = step.items.iter().zip(&report.flags);
                 let changes: Vec<_> = seen_there
                     .zip(&report.result.items)
-                    .filter(|((item, _), _)| {
+                    .filter(|((item, flags), _)| {
                         // A newer step has the last word.
-                        item.is_waiting() && !self.store.is_marked_again(&item.key, folder)
+                        item.is_waiting() && !is_newer_here(item, flags)
                     })
                     .filter_map(|((item, flags), (outcome, _))| {
                         let marks = match (flags, outcome) {
-                            (Some((seen, flagged)), _) => Marks {
-                                seen: Some(*seen),
-                                flagged: Some(*flagged),
-                            },
+                            (Some(flags), _) => Marks::both(*flags),
                             // The next synchronisation notices that it is gone.
                             (None, ItemOutcome::Gone) => return None,
                             (None, _) => marks(flag, item.was(flag)),

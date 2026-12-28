@@ -15,7 +15,7 @@ use crate::{
         job::{ItemOutcome, Step, StepAction, StepResult, StepState},
     },
     infrastructure::{
-        imap::{Command, Copied, FlagsByUid, ImapConnection, Sought},
+        imap::{Build, Command, Copied, FlagsByUid, ImapConnection, Sought},
         storage::MailStore,
     },
 };
@@ -134,6 +134,16 @@ impl<'a> Work<'a> {
         &mut self,
         items: &[usize],
     ) -> Result<HashMap<MessageKey, Vec<u32>>, MailError> {
+        self.find_built(items, HashMap::new()).await
+    }
+
+    /// `find` that knows size and arrival of these messages, for those that
+    /// have no Message-ID.
+    pub async fn find_built(
+        &mut self,
+        items: &[usize],
+        builds: HashMap<MessageKey, Build>,
+    ) -> Result<HashMap<MessageKey, Vec<u32>>, MailError> {
         let keys: HashSet<MessageKey> = items
             .iter()
             .map(|at| self.step.content.items[*at].key.clone())
@@ -142,7 +152,8 @@ impl<'a> Work<'a> {
             let mut sought = Vec::with_capacity(keys.len());
             for key in keys {
                 let rfc_id = store.rfc_id(&key)?.unwrap_or_default();
-                sought.push(Sought { key, rfc_id });
+                let build = builds.get(&key).copied();
+                sought.push(Sought { key, rfc_id, build });
             }
             Ok(sought)
         })

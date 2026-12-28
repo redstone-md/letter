@@ -91,7 +91,7 @@ impl MailStore {
         for uids in known.chunks(COMPARED_AT_ONCE) {
             let mut connection = self.writer();
             let transaction = connection.transaction()?;
-            let newer = self.marked_here(&transaction, folder, uids)?;
+            let newer = self.marked_here(&transaction, folder, uids, remote)?;
             compare(&transaction, folder, uids, remote, &newer)?;
             transaction.commit()?;
         }

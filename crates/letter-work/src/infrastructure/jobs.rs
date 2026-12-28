@@ -9,14 +9,10 @@ use rusqlite::{Connection, OptionalExtension, Transaction, params};
 
 use super::{
     columns::{Json, Time, Word},
-    job_line::next_step,
+    job_line::{CANCELLABLE, next_at, next_step},
     job_rows::{JOB, STEP, jobs, steps},
 };
 use crate::{error::WorkError, store::WorkStore};
-
-/// Whether a step never left the computer. One that was tried and put back may
-/// have reached the server.
-const UNTOUCHED: &str = "attempts = 0 AND state IN ('waiting', 'done')";
 
 impl JobLog for WorkStore {
     fn add(&self, at: DateTime<Utc>, job: &NewJob) -> Result<JobId, PortError> {
@@ -118,10 +114,19 @@ impl JobLog for WorkStore {
         })
     }
 
+    fn cancellable(&self, job: JobId) -> Result<Vec<StepId>, PortError> {
+        self.read(|work| {
+            let sql = format!("SELECT id FROM steps WHERE job = ?1 AND {CANCELLABLE} ORDER BY id");
+            let mut find = work.prepare_cached(&sql)?;
+            let found = find.query_map([job.0], |row| row.get(0).map(StepId))?;
+            Ok(found.collect::<Result<_, _>>()?)
+        })
+    }
+
     fn cancel(&self, job: JobId) -> Result<bool, PortError> {
         self.write(|work| {
             work.execute(
-                &format!("UPDATE steps SET state = 'cancelled' WHERE job = ?1 AND {UNTOUCHED}"),
+                &format!("UPDATE steps SET state = 'cancelled' WHERE job = ?1 AND {CANCELLABLE}"),
                 [job.0],
             )?;
             let went_out: i64 = work.query_row(
@@ -168,15 +173,12 @@ impl JobLog for WorkStore {
         })
     }
 
-    fn next_at(&self, account: &AccountId) -> Result<Option<DateTime<Utc>>, PortError> {
-        self.read(|work| {
-            let next: Option<Time> = work
-                .prepare_cached(
-                    "SELECT MIN(not_before) FROM steps WHERE account = ?1 AND state = 'waiting'",
-                )?
-                .query_row([account.as_str()], |row| row.get(0))?;
-            Ok(next.map(|Time(next)| next))
-        })
+    fn next_at(
+        &self,
+        account: &AccountId,
+        now: DateTime<Utc>,
+    ) -> Result<Option<DateTime<Utc>>, PortError> {
+        self.read(|work| Ok(next_at(work, account, now)?))
     }
 
     fn clean_up(&self, steps: DateTime<Utc>, jobs: DateTime<Utc>) -> Result<(), PortError> {

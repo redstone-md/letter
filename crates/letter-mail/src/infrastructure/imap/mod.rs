@@ -24,5 +24,5 @@ pub use patience::Patience;
 pub(crate) use ranges::{Comparison, FlagsByUid, windows};
 pub(crate) use reading::Depth;
 pub(crate) use remote_message::RemoteMessage;
-pub(crate) use twins::Sought;
+pub(crate) use twins::{Build, Sought};
 pub(crate) use watching::Sight;

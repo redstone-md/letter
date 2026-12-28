@@ -16,7 +16,10 @@ use std::sync::Arc;
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::{Account, Credential};
 
-use self::{desk::Desk, work::Work};
+use self::{
+    desk::{Desk, Taken},
+    work::Work,
+};
 use super::{off_thread::off_thread, ports::jobs::JobLog};
 use crate::{
     domain::{
@@ -32,8 +35,6 @@ use crate::{
 
 /// How long a step rests after each failure, in seconds; the last one repeats.
 const RESTS: [i64; 5] = [2, 15, 60, 300, 1800];
-/// When every step that is due waits for one that another connection carries.
-const MEANWHILE: TimeDelta = TimeDelta::seconds(2);
 
 /// Changes of mail on the servers that survive a lost connection and a
 /// restart, and that can be taken back exactly.
@@ -93,7 +94,8 @@ impl Jobs {
     /// Restores every message that the job changed to its own earlier state,
     /// and no other. Returns the job that does so on the server; a second call
     /// returns the same one. It is the job itself, now cancelled, when nothing
-    /// had gone out yet.
+    /// had gone out yet and no newer job builds on it. To take several back,
+    /// begin with the newest.
     pub fn undo(&self, job: JobId) -> Result<JobId, MailError> {
         self.desk.undo(job)
     }
@@ -118,7 +120,9 @@ impl Jobs {
         let mut line = None;
         let next = loop {
             let id = account.id.clone();
-            let next = self.at_desk(move |desk| Ok(desk.log.next_at(&id)?)).await?;
+            let next = self
+                .at_desk(move |desk| Ok(desk.log.next_at(&id, Utc::now())?))
+                .await?;
             if next.is_none_or(|next| next > Utc::now()) {
                 break next;
             }
@@ -129,20 +133,33 @@ impl Jobs {
                 ),
             };
             let id = account.id.clone();
-            let taken = self.at_desk(move |desk| Ok(desk.log.take(&id, Utc::now())?));
-            let Some(step) = taken.await? else {
-                break Some(Utc::now() + MEANWHILE);
+            let desk = self.desk.clone();
+            // The flight begins and ends on the worker, which goes on when the
+            // work is dropped: no step may stay out with nobody to carry it.
+            let taken = off_thread(move || {
+                let taken = desk.take(&id, Utc::now())?;
+                Ok::<_, MailError>(taken.map(|taken| {
+                    let flight = Flight::of(&desk, &taken.step);
+                    (taken, flight)
+                }))
+            });
+            let Some((Taken { step, to_do }, mut flight)) = taken.await?? else {
+                break Some(Utc::now() + Step::MEANWHILE);
             };
-            let mut flight = Flight::of(&self.desk, &step);
-            let done = match Work::carry_out(&self.desk.local.store, connection, &step).await {
-                Ok(report) => self.at_desk(move |desk| desk.settle(&step, &report)).await,
-                Err(error) => Err(error),
-            };
-            if let Err(error) = done {
-                flight.broke_off(&error);
-                return Err(error);
+            match Work::carry_out(&self.desk.local.store, connection, &to_do).await {
+                Ok(report) => {
+                    let settled = self.at_desk(move |desk| {
+                        let settled = desk.settle(&step, &report);
+                        flight.land(&settled);
+                        settled
+                    });
+                    settled.await?;
+                }
+                Err(error) => {
+                    flight.broke_off(&error);
+                    return Err(error);
+                }
             }
-            flight.has_landed = true;
         };
         if let Some(connection) = line {
             connection.close().await;
@@ -179,6 +196,13 @@ impl Flight {
             rest: TimeDelta::zero(),
             reason: "the work was interrupted".into(),
             has_landed: false,
+        }
+    }
+
+    fn land(&mut self, settled: &Result<(), MailError>) {
+        match settled {
+            Ok(()) => self.has_landed = true,
+            Err(error) => self.broke_off(error),
         }
     }
 
