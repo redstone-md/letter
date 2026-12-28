@@ -32,4 +32,8 @@ common = [
   "zrobił", "życie", "gdy", "czemu", "twoja", "możemy", "zobaczyć", "siebie", "robi", "wszystkie"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "konto", "faktura", "płatność", "zamówienie", "umowa", "dostawa", "wizyta", "zostanie",
+  "zostało", "zablokowane", "zawieszone", "rozwiązana", "wypowiedzenie", "termin",
+  "przypomnienie", "potwierdzenie", "abonament", "zamknięte", "usunięte", "państwa", "twoje",
+]

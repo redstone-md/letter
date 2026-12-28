@@ -28,7 +28,12 @@ common = [
   "talk", "which", "tried", "took", "speak", "even", "years"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "account", "invoice", "payment", "server", "order", "delivery", "reminder", "notice",
+  "invitation", "confirmation", "document", "documents", "request", "ticket", "password",
+  "access", "domain", "hosting", "subscription", "overdue", "suspended", "blocked", "expired",
+  "expires", "renewal", "deadline", "contract", "attached", "report", "update",
+]
 # What people answer in a word or two.
 answers = [
   "ok", "okay", "yes", "no", "thanks", "thank", "you", "many", "very", "much", "fine", "great",

@@ -29,4 +29,8 @@ common = [
   "aceste", "vom", "singur", "său", "casă", "cartea", "mașina", "vei", "cele", "luat", "limba"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "contul", "factura", "plată", "comanda", "contract", "livrare", "programare", "blocat",
+  "suspendat", "reziliat", "reziliere", "scadență", "scadentă", "reamintire", "confirmare",
+  "abonament", "închis", "șters",
+]

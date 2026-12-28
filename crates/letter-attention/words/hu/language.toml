@@ -33,4 +33,8 @@ common = [
   "együtt", "könyvet", "szerintem", "gyorsan", "hosszú"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "fiók", "fiókja", "számla", "fizetés", "rendelés", "szerződés", "szállítás", "időpont",
+  "zárolva", "zároljuk", "felfüggesztjük", "felmondás", "határidő", "emlékeztető",
+  "megerősítés", "előfizetés", "lejárt", "megszűnik", "törlésre",
+]

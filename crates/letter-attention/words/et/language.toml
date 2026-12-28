@@ -30,4 +30,8 @@ common = [
   "natuke", "hispaania", "elan", "tõenäoliselt", "pead"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "konto", "arve", "makse", "tellimus", "leping", "tarne", "aeg", "blokeeritakse",
+  "blokeeritud", "peatatakse", "ülesütlemine", "tähtaeg", "meeldetuletus", "kinnitus",
+  "tellimuse", "suletakse", "suletud", "kustutatakse",
+]

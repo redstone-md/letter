@@ -28,4 +28,8 @@ common = [
   "passé", "école", "peur", "ans", "heure", "heures", "soit", "pouvez", "parle", "souvent"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "compte", "facture", "paiement", "commande", "contrat", "livraison", "rendez-vous", "bloqué",
+  "suspendu", "résilié", "résiliation", "échéance", "relance", "confirmation", "abonnement",
+  "impayé", "impayée", "fermé", "supprimé",
+]

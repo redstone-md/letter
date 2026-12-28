@@ -31,4 +31,8 @@ common = [
   "milloin", "tuon", "mihin"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "tili", "tilisi", "lasku", "maksu", "tilaus", "sopimus", "toimitus", "ajanvaraus",
+  "suljetaan", "suljettu", "estetty", "irtisanominen", "eräpäivä", "muistutus", "vahvistus",
+  "tilauksesi", "päättyy", "poistetaan", "erääntynyt",
+]

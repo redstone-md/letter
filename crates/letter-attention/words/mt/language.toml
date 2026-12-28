@@ -29,4 +29,7 @@ common = [
   "miġugħ"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "fattura", "ħlas", "ordni", "kuntratt", "konsenja", "appuntament", "imblukkat", "sospiż",
+  "terminazzjoni", "skadenza", "tfakkira", "konferma", "abbonament", "magħluq", "imħassar",
+]

@@ -34,4 +34,8 @@ common = [
   "dann", "ricardo", "hätt", "leed", "musek", "wunneng", "frankräich", "loscht"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "konto", "rechnung", "bezuelung", "bestellung", "kontrakt", "liwwerung", "rendez-vous",
+  "gespaart", "suspendéiert", "kënnegung", "frist", "erënnerung", "confirmatioun", "abonnement",
+  "zougemaach", "geläscht", "gëtt",
+]

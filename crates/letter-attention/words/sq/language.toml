@@ -27,4 +27,7 @@ common = [
   "gjatë", "pyeti", "pasur", "thjesht", "thuash"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "llogaria", "fatura", "pagesa", "porosia", "kontrata", "dorëzimi", "takimi", "bllokuar",
+  "pezulluar", "anulimi", "afati", "kujtesë", "konfirmimi", "abonimi", "mbyllur", "fshirë",
+]

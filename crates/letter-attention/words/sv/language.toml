@@ -29,4 +29,8 @@ common = [
   "nya", "huset", "inga", "köpte"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "konto", "faktura", "betalning", "beställning", "avtal", "leverans", "bokning", "spärras",
+  "spärrat", "stängs", "avstängt", "uppsägning", "förfallodag", "påminnelse", "bekräftelse",
+  "prenumeration", "avslutas", "raderas",
+]

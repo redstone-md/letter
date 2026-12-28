@@ -32,4 +32,8 @@ common = [
   "však", "vie"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "účet", "faktúra", "platba", "objednávka", "zmluva", "dodanie", "termín", "zablokovaný",
+  "zablokujeme", "pozastavený", "ukončená", "výpoveď", "splatnosť", "upomienka", "potvrdenie",
+  "predplatné", "zrušený", "vymazaný",
+]

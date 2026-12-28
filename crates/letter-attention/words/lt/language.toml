@@ -30,4 +30,8 @@ common = [
   "namas", "kažką"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "paskyra", "sąskaita", "mokėjimas", "užsakymas", "sutartis", "pristatymas", "vizitas",
+  "užblokuota", "sustabdyta", "nutraukimas", "terminas", "priminimas", "patvirtinimas",
+  "prenumerata", "uždaryta", "ištrinta",
+]

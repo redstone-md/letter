@@ -29,4 +29,9 @@ common = [
   "мене", "пре", "него", "nego", "vreme", "svoje"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "račun", "plaćanje", "porudžbina", "ugovor", "isporuka", "termin", "blokiran", "obustavljen",
+  "raskid", "otkaz", "dospeće", "opomena", "potvrda", "pretplata", "zatvoren", "obrisan",
+  "рачун", "плаћање", "поруџбина", "уговор", "испорука", "блокиран", "обустављен", "опомена",
+  "потврда", "затворен", "обрисан",
+]

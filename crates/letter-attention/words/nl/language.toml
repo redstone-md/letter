@@ -29,4 +29,8 @@ common = [
   "engels", "steeds", "keer", "blijven", "school"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "rekening", "factuur", "betaling", "bestelling", "contract", "levering", "afspraak",
+  "geblokkeerd", "opgeschort", "opgezegd", "opzegging", "vervaldatum", "herinnering",
+  "bevestiging", "abonnement", "gesloten", "verwijderd", "verlopen",
+]

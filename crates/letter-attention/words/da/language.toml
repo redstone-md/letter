@@ -31,4 +31,8 @@ common = [
   "stor", "sidste", "ned"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "konto", "faktura", "betaling", "ordre", "aftale", "levering", "spærres", "spærret", "lukkes",
+  "lukket", "opsigelse", "forfaldsdato", "påmindelse", "rykker", "bekræftelse", "abonnement",
+  "ophører", "slettes",
+]

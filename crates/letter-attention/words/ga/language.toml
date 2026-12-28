@@ -29,4 +29,7 @@ common = [
   "á", "amárach", "shin", "bheidh", "bliain", "imeacht", "againn"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "cuntas", "sonrasc", "íocaíocht", "ordú", "conradh", "seachadadh", "coinne", "blocáilte",
+  "bac", "cealú", "spriocdháta", "meabhrúchán", "deimhniú", "síntiús", "dúnta", "scriosta",
+]

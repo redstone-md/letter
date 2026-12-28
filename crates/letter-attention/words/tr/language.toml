@@ -30,4 +30,8 @@ common = [
   "bilmiyorum", "böyle", "tane", "eski", "adam", "olduğu", "değildir", "kitap", "yoktu"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "hesabınız", "hesap", "fatura", "faturanız", "ödeme", "sipariş", "siparişiniz", "sözleşme",
+  "teslimat", "randevu", "engellenecek", "askıya", "iptal", "vade", "hatırlatma", "onay",
+  "abonelik", "kapatılacak", "silinecek",
+]

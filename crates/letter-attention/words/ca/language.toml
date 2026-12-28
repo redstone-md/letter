@@ -30,4 +30,8 @@ common = [
   "soc", "plau", "altres", "demà", "perdre", "també", "feina", "bon"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "compte", "factura", "pagament", "comanda", "contracte", "lliurament", "cita", "blocat",
+  "bloquejat", "suspès", "cancel·lació", "venciment", "recordatori", "confirmació",
+  "subscripció", "tancat", "eliminat",
+]

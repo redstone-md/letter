@@ -29,4 +29,7 @@ common = [
   "geta", "satt", "þær", "niður", "gæti", "áfram"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "reikningur", "reikningnum", "greiðsla", "pöntun", "samningur", "afhending", "tími", "lokað",
+  "læst", "uppsögn", "gjalddagi", "eindagi", "áminning", "staðfesting", "áskrift", "eytt",
+]

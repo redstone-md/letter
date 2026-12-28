@@ -27,4 +27,7 @@ common = [
   "bwrdd"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "cyfrif", "anfoneb", "taliad", "archeb", "contract", "danfoniad", "apwyntiad", "rwystro",
+  "atal", "canslo", "dyddiad", "nodyn", "cadarnhad", "tanysgrifiad", "cau", "dileu",
+]

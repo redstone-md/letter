@@ -31,4 +31,8 @@ common = [
   "certeza", "saber", "professor", "semana", "demais", "língua"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "conta", "fatura", "pagamento", "encomenda", "contrato", "entrega", "consulta", "bloqueada",
+  "bloqueado", "suspensa", "suspenso", "cancelada", "cancelamento", "vencimento", "lembrete",
+  "confirmação", "subscrição", "encerrada", "eliminada",
+]

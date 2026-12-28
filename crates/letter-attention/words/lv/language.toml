@@ -28,4 +28,8 @@ common = [
   "pārliecināts", "ilgi", "pietiekami", "laba", "gribētu", "citu", "gatavs", "katru"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "konts", "rēķins", "maksājums", "pasūtījums", "līgums", "piegāde", "tikšanās", "bloķēts",
+  "apturēts", "izbeigšana", "termiņš", "atgādinājums", "apstiprinājums", "abonements", "slēgts",
+  "dzēsts",
+]
