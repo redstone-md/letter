@@ -12,6 +12,7 @@ use rust_i18n::t;
 pub use files::is_program;
 
 use super::Session;
+use crate::app::triage::Errand;
 
 impl Session {
     /// Removes files opened long ago.
@@ -146,6 +147,8 @@ impl Session {
                 }
             }
             if was_partial {
+                // The whole text may ask for more than its beginning did.
+                session.send_for(Errand::CatchUp);
                 session.reload(cx);
             }
             if let Some(done) = done {

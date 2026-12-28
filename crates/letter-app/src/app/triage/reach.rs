@@ -31,12 +31,7 @@ impl Reach {
 
     /// For a person the address, for anybody else mail like this.
     pub fn visible(&self) -> Option<Target> {
-        let sender = &self.0.sender;
-        let is_person = !self.0.is_bulk
-            && (matches!(sender.party, Party::Person(_))
-                || matches!(sender.relation, Relation::KnownPerson { .. })
-                || self.0.kind == MailKind::Person);
-        if is_person {
+        if is_from_person(&self.0) {
             self.address()
         } else {
             self.text()
@@ -80,4 +75,12 @@ impl Reach {
         let address = &self.0.sender.address;
         (!address.is_empty()).then(|| Target::Sender(address.clone()))
     }
+}
+
+pub(super) fn is_from_person(facts: &Facts) -> bool {
+    let sender = &facts.sender;
+    !facts.is_bulk
+        && (matches!(sender.party, Party::Person(_))
+            || matches!(sender.relation, Relation::KnownPerson { .. })
+            || facts.kind == MailKind::Person)
 }

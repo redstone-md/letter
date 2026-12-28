@@ -5,7 +5,7 @@ use std::{collections::HashSet, sync::Arc};
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::AccountId;
 use letter_attention::{CaseState, Ledger, MessageKey, Place};
-use letter_mail::{Intake, MailScope, MailStore, MessageId, Origin, Placer};
+use letter_mail::{Intake, MailError, MailScope, MailStore, MessageId, Origin, Placer};
 use letter_work::WorkStore;
 
 use super::{Fault, affected::Affected};
@@ -64,10 +64,8 @@ impl Repair {
 
     /// Judges again everything since a date.
     pub fn judge_since(&self, since: DateTime<Utc>) -> Result<(), Fault> {
-        for id in self.store.outdated(u32::MAX, since, MOST_AT_ONCE)? {
-            self.placer.place(id, Origin::Again)?;
-        }
-        Ok(())
+        let ids = self.store.outdated(u32::MAX, since, MOST_AT_ONCE)?;
+        each(ids, |id| self.place(id, Origin::Again))
     }
 
     /// Judges again what depends on something that changed.
@@ -76,21 +74,36 @@ impl Repair {
         for _ in 0..MOST_ROUNDS {
             let keys = self.affected.take(BATCH);
             if keys.is_empty() {
-                break;
+                return Ok(handled);
             }
             handled += keys.len();
-            self.place_again(&keys)?;
+            if let Err(fault) = self.place_again(&keys) {
+                self.affected.put_back(keys);
+                return Err(fault);
+            }
         }
+        self.affected.remind();
         Ok(handled)
     }
 
     pub fn place_again(&self, keys: &[MessageKey]) -> Result<(), Fault> {
-        for key in keys {
-            for id in self.store.ids_of(key)? {
-                self.placer.place(id, Origin::Again)?;
-            }
+        each(keys, |key| {
+            each(self.store.ids_of(key)?, |id| self.place(id, Origin::Again))
+        })
+    }
+
+    /// Judges these again as soon as somebody has time.
+    pub fn later(&self, keys: Vec<MessageKey>) {
+        self.affected.add(keys);
+    }
+
+    /// Synchronisation may drop a message that was found a moment ago. One that
+    /// is gone needs no place.
+    fn place(&self, id: MessageId, origin: Origin) -> Result<(), Fault> {
+        match self.placer.place(id, origin) {
+            Ok(_) | Err(MailError::MessageNotFound(_)) => Ok(()),
+            Err(error) => Err(error.into()),
         }
-        Ok(())
     }
 
     /// Lets every message in Unclear be judged again, for one account.
@@ -161,10 +174,27 @@ impl Repair {
             if fresh.is_empty() {
                 return Ok(handled.len());
             }
-            for id in fresh {
-                let origin = self.store.origin_of(id)?;
-                self.placer.place(id, origin)?;
-            }
+            each(fresh, |id| match self.store.origin_of(id) {
+                Ok(origin) => self.place(id, origin),
+                Err(MailError::MessageNotFound(_)) => Ok(()),
+                Err(error) => Err(error.into()),
+            })?;
         }
     }
+}
+
+/// Does the work for all of them, also behind one that fails, and returns the
+/// first failure. One message must not keep others from their place.
+fn each<T>(
+    items: impl IntoIterator<Item = T>,
+    mut work: impl FnMut(T) -> Result<(), Fault>,
+) -> Result<(), Fault> {
+    let mut first = Ok(());
+    for item in items {
+        let done = work(item);
+        if first.is_ok() {
+            first = done;
+        }
+    }
+    first
 }

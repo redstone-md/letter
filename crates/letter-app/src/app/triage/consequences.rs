@@ -40,6 +40,12 @@ impl Decisions {
         }
     }
 
+    /// Judges mail again that stands in another folder now: what lies in the
+    /// spam folder is judged by other rules. Somebody does it soon.
+    pub fn moved(&self, keys: Vec<MessageKey>) {
+        self.repair.later(keys);
+    }
+
     /// Follows the decisions since a moment once more, also those taken back. A
     /// program that ended behind the journal had not judged the mail again.
     pub fn follow_since(&self, since: DateTime<Utc>) -> Result<(), Fault> {
@@ -101,33 +107,30 @@ impl Decisions {
         Ok(())
     }
 
-    /// The filter learns from one mail, and that mail goes where it belongs.
+    /// The filter learns from one mail, and every mail goes where it belongs.
     pub(super) fn teach(&self, receipt: &mut Receipt, verdict: Verdict) -> Result<(), Fault> {
-        let Some(key) = &receipt.message else {
-            return Ok(());
-        };
-        let Some(id) = self.store.ids_of(key)?.first().copied() else {
-            return Ok(());
-        };
-        let message = self.store.message(id)?;
-        if message.outgoing {
-            return Ok(());
+        for key in receipt.before.messages.clone() {
+            let Some(id) = self.store.ids_of(&key)?.first().copied() else {
+                continue;
+            };
+            let message = self.store.message(id)?;
+            if message.outgoing {
+                continue;
+            }
+            if receipt.message.as_ref() == Some(&key) {
+                self.spam.learn(&message, verdict)?;
+                receipt.before.lesson = Some((key.clone(), verdict));
+            }
+            let folder = self.store.folder(message.folder)?;
+            let from = folder.map_or(FolderRole::Other, |folder| folder.role);
+            let to = match (&receipt.command, from) {
+                (Command::Spam, FolderRole::Spam) => continue,
+                (Command::Spam, _) => FolderRole::Spam,
+                (Command::NotSpam, FolderRole::Spam) => FolderRole::Inbox,
+                _ => continue,
+            };
+            receipt.moves.push(Move { key, from, to });
         }
-        self.spam.learn(&message, verdict)?;
-        receipt.before.lesson = Some((id, verdict));
-        let folder = self.store.folder(message.folder)?;
-        let from = folder.map_or(FolderRole::Other, |folder| folder.role);
-        let to = match (&receipt.command, from) {
-            (Command::Spam, FolderRole::Spam) => return Ok(()),
-            (Command::Spam, _) => FolderRole::Spam,
-            (Command::NotSpam, FolderRole::Spam) => FolderRole::Inbox,
-            _ => return Ok(()),
-        };
-        receipt.moves.push(Move {
-            message: id,
-            from,
-            to,
-        });
         Ok(())
     }
 

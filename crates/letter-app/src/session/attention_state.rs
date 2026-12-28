@@ -1,7 +1,10 @@
 //! What Now, Unclear and Later show (section 7): typed, without a word of the
 //! interface in it.
 
-use std::{collections::HashSet, sync::Arc};
+use std::{
+    collections::{HashMap, HashSet},
+    sync::Arc,
+};
 
 use chrono::{DateTime, Utc};
 use gpui::Task;
@@ -11,6 +14,7 @@ use letter_attention::{
     UnclearGroup,
 };
 use letter_mail::{MessageId, PlaceCount};
+use tokio::sync::Mutex;
 
 use crate::app::triage::{Balance, Receipt};
 
@@ -29,6 +33,14 @@ pub struct AttentionState {
     pub started_at: DateTime<Utc>,
     /// Items that a command took away before it is written down.
     pub(super) leaving: HashSet<ReturnItem>,
+    /// Numbers of the commands that are being carried out, the last one last.
+    pub(super) running: Vec<u64>,
+    /// Those of them that are taken back as soon as they are done.
+    pub(super) recalled: HashSet<u64>,
+    /// How many commands were given so far.
+    pub(super) started: u64,
+    /// One move on a server after another.
+    pub(super) move_turns: HashMap<AccountId, Arc<Mutex<()>>>,
     pub(super) reloading: Option<Task<()>>,
     /// Waits for the next moment at which time alone changes the board.
     pub(super) clock: Option<Task<()>>,
@@ -44,6 +56,10 @@ impl Default for AttentionState {
             closed_since: None,
             started_at: Utc::now(),
             leaving: HashSet::new(),
+            running: Vec::new(),
+            recalled: HashSet::new(),
+            started: 0,
+            move_turns: HashMap::new(),
             reloading: None,
             clock: None,
         }
@@ -96,12 +112,33 @@ pub struct CaseRow {
     /// The other side says that it is closed; Letter was not sure.
     pub is_said_closed: bool,
     pub closed: Option<(DateTime<Utc>, ClosedBy)>,
+    /// Set while it stands here because "Later" ended.
+    pub came_back: Option<CameBack>,
     pub opened_at: DateTime<Utc>,
     pub last_news_at: DateTime<Utc>,
     /// Its messages that are here, oldest first.
     pub messages: Vec<MessageId>,
     /// All of them, here or not.
     pub keys: Vec<MessageKey>,
+}
+
+/// "You asked for it today", or "No answer since Tue" (section 7.10).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CameBack {
+    pub at: DateTime<Utc>,
+    pub put_away_at: DateTime<Utc>,
+    pub why: CameBackWhy,
+    /// What the user wrote for this moment; may be empty.
+    pub note: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CameBackWhy {
+    /// The date the user chose has come.
+    Date,
+    /// The date has come, and nobody had answered.
+    NoAnswer,
+    Answer,
 }
 
 /// Until when, as a row shows it.

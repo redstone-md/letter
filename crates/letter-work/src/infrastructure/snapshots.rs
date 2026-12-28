@@ -24,6 +24,7 @@ enum Again {
 /// that it belongs to and is not stored.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CaseSnapshot {
+    id: CaseId,
     tables: Vec<Rows>,
 }
 
@@ -31,6 +32,12 @@ pub struct CaseSnapshot {
 struct Rows {
     columns: Vec<String>,
     values: Vec<Vec<Value>>,
+}
+
+impl CaseSnapshot {
+    pub fn id(&self) -> CaseId {
+        self.id
+    }
 }
 
 impl WorkStore {
@@ -42,7 +49,7 @@ impl WorkStore {
                 .map(|(table, name, _)| rows_of(work, table, name, case))
                 .collect::<Result<Vec<_>, _>>()?;
             let is_there = tables.first().is_some_and(|rows| !rows.values.is_empty());
-            Ok(is_there.then_some(CaseSnapshot { tables }))
+            Ok(is_there.then_some(CaseSnapshot { id: case, tables }))
         })
     }
 

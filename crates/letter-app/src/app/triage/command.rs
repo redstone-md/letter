@@ -2,7 +2,7 @@
 
 use chrono::{DateTime, Utc};
 use letter_attention::{DecisionId, MessageKey, NewReturn, ReturnItem, Target};
-use letter_mail::{FolderRole, MessageId};
+use letter_mail::{FolderRole, MailError, MailStore, MessageId};
 use letter_spam::Verdict;
 use letter_work::CaseSnapshot;
 
@@ -54,15 +54,28 @@ pub struct Receipt {
     pub(super) before: Before,
 }
 
-/// A mail that goes to another folder of its account.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// A mail that goes to another folder of its account. It goes by its key,
+/// because the copy in the other folder has another number.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Move {
-    pub message: MessageId,
+    pub key: MessageKey,
     pub from: FolderRole,
     pub to: FolderRole,
 }
 
 impl Move {
+    /// The copy that has to go. `None` when it is not there any more, or left
+    /// already.
+    pub fn standing(&self, store: &MailStore) -> Result<Option<MessageId>, MailError> {
+        for id in store.ids_of(&self.key)? {
+            let folder = store.folder(store.message(id)?.folder)?;
+            if folder.is_some_and(|folder| folder.role == self.from) {
+                return Ok(Some(id));
+            }
+        }
+        Ok(None)
+    }
+
     pub fn back(self) -> Self {
         Self {
             from: self.to,
@@ -80,5 +93,5 @@ pub(super) struct Before {
     pub wait: Option<NewReturn>,
     /// Messages whose place may change.
     pub messages: Vec<MessageKey>,
-    pub lesson: Option<(MessageId, Verdict)>,
+    pub lesson: Option<(MessageKey, Verdict)>,
 }

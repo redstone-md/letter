@@ -18,11 +18,29 @@ impl Decisions {
     /// Takes a command back, whatever arrived since.
     pub fn undo(&self, receipt: &Receipt) -> Result<(), Fault> {
         let _turn = self.turn.lock().unwrap_or_else(PoisonError::into_inner);
-        let now = Utc::now();
-        let before = &receipt.before;
-        for id in before.decisions.iter().rev() {
-            self.work.undo(*id, now)?;
+        self.restore(receipt, Utc::now())?;
+        // A mail that came since has perhaps set a nearer date, which the case
+        // as it stood before does not know.
+        let mut messages = receipt.before.messages.clone();
+        for case in &receipt.before.cases {
+            let case = self.work.case(case.id())?;
+            messages.extend(case.into_iter().flat_map(|case| case.messages));
         }
+        let judged = self
+            .repair
+            .place_again(&messages)
+            .and_then(|()| self.follow(receipt));
+        if let Err(error) = judged {
+            tracing::warn!(%error, "a command is taken back and its mail waits to be judged again");
+            self.repair.later(messages);
+        }
+        Ok(())
+    }
+
+    /// Writes everything as it stood before the command. The cases come first:
+    /// a program that ends in between must not leave one closed.
+    pub(super) fn restore(&self, receipt: &Receipt, now: DateTime<Utc>) -> Result<(), Fault> {
+        let before = &receipt.before;
         let makes_case = matches!(receipt.command, Command::NeedsMe | Command::ChangeDate(_));
         if makes_case && matches!(receipt.item, ReturnItem::Mail(_)) {
             for key in &before.messages {
@@ -38,10 +56,15 @@ impl Decisions {
             }
             None => self.comeback.end(&receipt.item, now)?,
         }
-        if let Some((id, verdict)) = before.lesson {
-            self.spam.forget(&self.store.message(id)?, verdict)?;
+        for id in before.decisions.iter().rev() {
+            self.work.undo(*id, now)?;
         }
-        self.follow(receipt)
+        if let Some((key, verdict)) = &before.lesson
+            && let Some(id) = self.store.ids_of(key)?.first()
+        {
+            self.spam.forget(&self.store.message(*id)?, *verdict)?;
+        }
+        Ok(())
     }
 
     /// Takes back one line of the journal, also after a restart. A case that

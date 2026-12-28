@@ -40,6 +40,7 @@ impl BoardReader {
 
     fn row_of(&self, case: Case, now: DateTime<Utc>) -> Result<CaseRow, Fault> {
         let due = due_time(&case, now);
+        let came_back = self.came_back(&case)?;
         let mut accounts = Vec::new();
         let mut messages = Vec::new();
         for key in &case.messages {
@@ -66,6 +67,7 @@ impl BoardReader {
             reasons: content.reasons,
             is_said_closed: case.is_said_closed,
             closed: case.closed,
+            came_back,
             opened_at: case.opened_at,
             last_news_at: case.last_news_at,
             messages,

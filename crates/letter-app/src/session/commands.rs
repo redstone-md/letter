@@ -52,6 +52,8 @@ impl Session {
             }
         }
         self.reload(cx);
+        // Reading empties "From people".
+        self.reload_board(cx);
         let gateway = self.services.gateway.clone();
         let work = async move { Ok(gateway.mark_seen(&account, &unseen).await?) };
         self.run(work, cx, |_, _, _| {});
@@ -139,19 +141,26 @@ impl Session {
             Verdict::Wanted => Command::NotSpam,
         };
         self.take_off_list(id, cx);
-        self.decide(item, command, cx);
+        self.decide_listed(item, command, Some(id), cx);
     }
 
-    pub(super) fn move_message(&self, message: &Message, role: FolderRole, cx: &mut Context<Self>) {
+    fn move_message(&self, message: &Message, role: FolderRole, cx: &mut Context<Self>) {
         let Some(account) = self.account(&message.account).cloned() else {
             return;
         };
         let gateway = self.services.gateway.clone();
-        let id = message.id;
-        let work = async move { Ok(gateway.move_message(&account, id, role).await?) };
+        let desk = self.services.desk.clone();
+        let (id, key) = (message.id, message.key.clone());
+        let work = async move {
+            gateway.move_message(&account, id, role).await?;
+            desk.decisions.moved(vec![key]);
+            Ok(())
+        };
         self.run(work, cx, move |session, _, cx| {
             session.mail.leaving.remove(&id);
             session.reload(cx);
+            // Mail in the trash stands in no place.
+            session.reload_board(cx);
         });
     }
 

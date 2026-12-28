@@ -4,10 +4,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use chrono::{DateTime, Utc};
 use letter_attention::{
-    Act, Case, CaseChange, CaseState, CaseUpdate, ClosedBy, Deadline, DeadlineBasis, DecidedBy,
-    Ledger, MessageKey, NewDecision, NewReturn, PortError, Quote, ReturnItem, Returns, Target,
+    Act, Case, CaseState, ClosedBy, DecidedBy, Ledger, MessageKey, NewDecision, NewReturn,
+    PortError, ReturnItem, Returns, Target,
 };
-use letter_core::{SourceRange, TextPart};
 use letter_mail::MailStore;
 use letter_spam::Verdict;
 use letter_work::WorkStore;
@@ -84,8 +83,17 @@ impl Decisions {
             command,
             item,
         };
-        self.write(&mut receipt, case.as_ref(), now)?;
-        self.follow(&receipt)?;
+        if let Err(fault) = self.write(&mut receipt, case.as_ref(), now) {
+            // The item comes back on the screen, so it must not be half settled.
+            if let Err(error) = self.restore(&receipt, now) {
+                tracing::error!(%error, "a command was carried out in part");
+            }
+            return Err(fault);
+        }
+        if let Err(error) = self.follow(&receipt) {
+            tracing::warn!(%error, "a decision stands and its mail waits to be judged again");
+            self.repair.later(receipt.before.messages.clone());
+        }
         Ok(receipt)
     }
 
@@ -179,42 +187,7 @@ impl Decisions {
         Ok(())
     }
 
-    /// The date counts from now on, whatever newer rules read.
-    fn change_date(
-        &self,
-        receipt: &mut Receipt,
-        at: DateTime<Utc>,
-        now: DateTime<Utc>,
-    ) -> Result<(), Fault> {
-        if matches!(receipt.item, ReturnItem::Mail(_)) {
-            // A date belongs to a case, so there has to be one.
-            self.decide_mails(receipt, Act::NeedsMe, now)?;
-            self.repair.place_again(&receipt.before.messages)?;
-        }
-        let key = self.message(receipt)?;
-        let case = self.work.case_of(&key)?;
-        let case = case.ok_or_else(|| PortError::NotFound(format!("the case of {key}")))?;
-        // The sentence it was read from stays beside the corrected date.
-        let quote = case.content.due.map_or_else(no_quote, |due| due.quote);
-        let update = CaseUpdate {
-            due: Some(Deadline {
-                at: Some(at),
-                other_reading: None,
-                basis: DeadlineBasis::SetByUser,
-                is_uncertain: false,
-                quote,
-            }),
-            ..CaseUpdate::default()
-        };
-        let change = CaseChange::Update {
-            case: case.id,
-            update: Box::new(update),
-        };
-        self.work.apply(&key, case.last_news_at, &change)?;
-        Ok(())
-    }
-
-    fn decide_mails(
+    pub(super) fn decide_mails(
         &self,
         receipt: &mut Receipt,
         act: Act,
@@ -269,7 +242,7 @@ impl Decisions {
         })
     }
 
-    fn message(&self, receipt: &Receipt) -> Result<MessageKey, Fault> {
+    pub(super) fn message(&self, receipt: &Receipt) -> Result<MessageKey, Fault> {
         let key = receipt.message.clone();
         Ok(key.ok_or_else(|| PortError::NotFound("the mail".into()))?)
     }
@@ -283,16 +256,5 @@ impl Decisions {
             }
         }
         Ok(None)
-    }
-}
-
-fn no_quote() -> Quote {
-    Quote {
-        text: String::new(),
-        source: SourceRange {
-            part: TextPart::Subject,
-            start: 0,
-            end: 0,
-        },
     }
 }

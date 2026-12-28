@@ -10,7 +10,7 @@ use tokio::{sync::mpsc as errands, task::JoinHandle};
 
 use super::{Notice, Session};
 use crate::{
-    app::triage::{Caretaker, DeskEvent, Errand, Fault},
+    app::triage::{Caretaker, Crew, DeskEvent, Errand, Fault},
     shared::dates::DateLabel,
 };
 
@@ -63,14 +63,13 @@ impl Session {
         let (told, desk_events) = mpsc::unbounded();
         let (errands, inbox) = errands::unbounded_channel();
         let services = &self.services;
-        let caretaker = Caretaker {
+        let crew = Crew {
             desk: services.desk.clone(),
             accounts: services.accounts.clone(),
             gateway: services.gateway.clone(),
-            errands: inbox,
             events: told,
         };
-        services.runtime.spawn(caretaker.run());
+        services.runtime.spawn(Caretaker::new(crew, inbox).run());
         self.sync_tasks.line = Some(Line { synced, errands });
         let mut events =
             futures::stream::select(sync_events.map(Event::Sync), desk_events.map(Event::Desk))

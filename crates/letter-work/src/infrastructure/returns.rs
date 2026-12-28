@@ -73,6 +73,26 @@ impl Returns for WorkStore {
 }
 
 impl WorkStore {
+    /// How the last wait for an item ended, and when. `None` while it waits and
+    /// when it was never put away.
+    pub fn last_return(
+        &self,
+        item: &ReturnItem,
+    ) -> Result<Option<(Return, DateTime<Utc>)>, PortError> {
+        self.read(|work| {
+            Ok(work
+                .prepare_cached(
+                    "SELECT id, item, due, time_zone, until_answer, note, put_away_at, returned_at
+                     FROM returns WHERE item = ?1 AND returned_at IS NOT NULL
+                     ORDER BY returned_at DESC, id DESC LIMIT 1",
+                )?
+                .query_row([item_name(item)], |row| {
+                    Ok((read(row)?, row.time("returned_at")?))
+                })
+                .optional()?)
+        })
+    }
+
     fn list(&self, sql: &str, values: impl Params) -> Result<Vec<Return>, PortError> {
         self.read(|work| {
             let mut statement = work.prepare_cached(sql)?;

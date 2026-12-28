@@ -5,24 +5,24 @@ use std::{sync::Arc, time::Duration};
 use chrono::Utc;
 use gpui::{AppContext, Context};
 use letter_attention::{DecisionId, ReturnItem};
-use letter_mail::{AccountState, MessageId};
+use letter_mail::AccountState;
 
 use super::{
     Session,
     attention_state::{Board, Claim},
 };
-use crate::app::triage::{Command, Fault, Move, Receipt};
+use crate::app::triage::{Command, Fault};
 
 mod board;
 mod cases;
+mod comeback;
+mod deciding;
 mod later;
 mod people;
 mod unclear;
 
 pub(crate) use board::BoardReader;
 
-/// Commands that can be taken back one after another (section 11).
-const UNDO_STEPS: usize = 100;
 /// The clock never waits longer, because a computer that slept wakes late.
 const LONGEST_WAIT: Duration = Duration::from_secs(15 * 60);
 
@@ -85,87 +85,25 @@ impl Session {
             .ok();
         }));
     }
-
-    /// Carries out a command. The item leaves the board at once and returns
-    /// with the reason when that fails. The receipt of a finished command is
-    /// the last one in `attention.done`.
-    pub fn decide(&mut self, item: ReturnItem, command: Command, cx: &mut Context<Self>) {
-        // An open case whose date changes, or that stays one, stays visible.
-        if !matches!(command, Command::ChangeDate(_) | Command::NeedsMe) {
-            self.attention.leaving.insert(item.clone());
-            let mut board = (*self.attention.board).clone();
-            board.leave_out(&self.attention.leaving);
-            self.attention.board = Arc::new(board);
-            cx.notify();
-        }
-        let desk = self.services.desk.clone();
-        let decided = item.clone();
-        let work = async move {
-            let carry_out = move || desk.decisions.carry_out(decided, command);
-            Ok(tokio::task::spawn_blocking(carry_out).await??)
-        };
-        self.run(work, cx, move |session, receipt, cx| {
-            session.attention.leaving.remove(&item);
-            if let Some(receipt) = receipt {
-                session.move_all(receipt.moves.clone(), cx);
-                session.remember(receipt);
-            }
-            session.reload(cx);
-            session.reload_board(cx);
-        });
-    }
-
-    fn remember(&mut self, receipt: Receipt) {
-        let done = &mut self.attention.done;
-        if done.len() >= UNDO_STEPS {
-            done.remove(0);
-        }
-        done.push(receipt);
-    }
-
-    fn move_all(&mut self, moves: Vec<Move>, cx: &mut Context<Self>) {
-        for Move { message, to, .. } in moves {
-            self.move_quietly(message, to, cx);
-        }
-    }
-
-    fn move_quietly(
-        &mut self,
-        id: MessageId,
-        role: letter_mail::FolderRole,
-        cx: &mut Context<Self>,
-    ) {
-        match self.services.store.message(id) {
-            Ok(message) => self.move_message(&message, role, cx),
-            Err(error) => self.report(error),
-        }
-    }
 }
 
 #[expect(dead_code, reason = "the pages of package 1.10a call it")]
 impl Session {
-    /// Takes back the last command that was not taken back yet.
+    /// Carries out a command. The item leaves the board at once and returns
+    /// with the reason when that fails. The receipt of a finished command is
+    /// the last one in `attention.done`.
+    pub fn decide(&mut self, item: ReturnItem, command: Command, cx: &mut Context<Self>) {
+        self.decide_listed(item, command, None, cx);
+    }
+
+    /// Takes back the last command that was not taken back yet. One that is
+    /// still being carried out is taken back as soon as it is done.
     pub fn undo(&mut self, cx: &mut Context<Self>) {
-        let Some(receipt) = self.attention.done.pop() else {
-            return;
-        };
-        let desk = self.services.desk.clone();
-        let taken = receipt.clone();
-        let work = async move {
-            let undo = move || desk.decisions.undo(&taken);
-            Ok(tokio::task::spawn_blocking(undo).await??)
-        };
-        self.run(work, cx, move |session, done, cx| {
-            match done {
-                Some(()) => {
-                    let back = receipt.moves.iter().map(|it| it.back()).collect();
-                    session.move_all(back, cx);
-                }
-                None => session.remember(receipt),
-            }
-            session.reload(cx);
-            session.reload_board(cx);
-        });
+        if let Some(running) = self.attention.running.pop() {
+            self.attention.recalled.insert(running);
+        } else if let Some(receipt) = self.attention.done.pop() {
+            self.take_back(receipt, cx);
+        }
     }
 
     /// Takes back a line of the journal, also one from before the last start.

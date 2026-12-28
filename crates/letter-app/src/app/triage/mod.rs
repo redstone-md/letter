@@ -12,12 +12,14 @@ mod caretaker;
 mod comeback;
 mod command;
 mod consequences;
+mod crew;
 mod decisions;
 mod evidence;
 mod fault;
 mod intake;
 mod kept;
 mod mailbox_notes;
+mod new_date;
 mod reach;
 mod repair;
 #[cfg(test)]
@@ -27,6 +29,7 @@ mod undo;
 pub use balance::Balance;
 pub use caretaker::{Caretaker, DeskEvent, Errand};
 pub use command::{Command, Move, Receipt, Wait};
+pub use crew::Crew;
 pub use decisions::Decisions;
 pub use evidence::{EvidenceMaker, local_zone};
 pub use fault::Fault;
@@ -54,7 +57,7 @@ impl Desk {
     pub fn new(store: Arc<MailStore>, work: Arc<WorkStore>, spam: Arc<SpamFilter>) -> Self {
         let evidence = Arc::new(EvidenceMaker::new(store.clone(), spam.clone()));
         let affected = Arc::new(Affected::default());
-        let comeback = Arc::new(Comeback::new(work.clone(), affected.clone()));
+        let comeback = Arc::new(Comeback::new(store.clone(), work.clone(), affected.clone()));
         let intake = Arc::new(TriageIntake::new(
             store.clone(),
             work.clone(),

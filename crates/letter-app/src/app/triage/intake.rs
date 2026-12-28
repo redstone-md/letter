@@ -137,6 +137,7 @@ impl Intake for TriageIntake {
             self.affected.add(received(message));
         } else {
             self.comeback.answered(&evidence, &placement, now)?;
+            self.comeback.heard_from(&evidence, &facts, now)?;
         }
         self.keeper.follow(message, placement.place, now)?;
         let records = write_records(&facts, &placement).map_err(PortError::unavailable)?;
@@ -166,10 +167,14 @@ impl Intake for TriageIntake {
                 None => return Ok(()),
             }
         }
-        let today = self.work.unconfirmed_since(&request.party, now - A_DAY)?;
-        self.work
-            .request(now, &AlertLimit::fit(request, &today))
-            .map(|_| ())
+        // The limit looks at every alert of a day, which are many when spam pours
+        // in. It says nothing about a digest or a confirmed sender.
+        let is_limited = request.is_unconfirmed || request.is_from_stranger;
+        if is_limited && request.sort != AlertSort::Digest {
+            let today = self.work.unconfirmed_since(&request.party, now - A_DAY)?;
+            request = AlertLimit::fit(request, &today);
+        }
+        self.work.request(now, &request).map(|_| ())
     }
 }
 

@@ -13,6 +13,8 @@ use crate::app::spam_filter::SpamFilter;
 
 mod commands;
 mod crash;
+mod undo;
+mod waits;
 
 const ME: &str = "ops@me.example";
 const HOST: &str = "Host Nord <support@host-nord.example>";
@@ -97,7 +99,7 @@ impl Bench {
         let inbox = self.store.folder_with_role(&id, FolderRole::Inbox);
         let inbox = inbox.expect("an inbox").id;
         let state = MessageState {
-            uid: Some(u32::try_from(ago.num_seconds()).expect("a number")),
+            uid: Some(u32::try_from(ago.num_seconds() + 1000).expect("a number")),
             ..MessageState::default()
         };
         let stored = if is_news {
@@ -108,6 +110,24 @@ impl Bench {
         let id = stored.expect("stored").expect("a new mail");
         self.store.save_source(id, raw.as_bytes()).expect("kept");
         id
+    }
+
+    /// The server has the mail in another folder now, and that was read first.
+    fn copy_to(&self, id: MessageId, role: FolderRole) -> MessageId {
+        let account = AccountId::from_address(ME);
+        let folder = self.store.folder_with_role(&account, role);
+        let folder = folder.expect("a folder").id;
+        let raw = self.store.source(id).expect("read").expect("a source");
+        let message = MimeParser.parse(&raw, None, ReadStage::Complete);
+        let state = MessageState {
+            uid: Some(9),
+            ..MessageState::default()
+        };
+        let copy = self
+            .store
+            .insert_message(&account, folder, &message.expect("a mail"), state);
+        self.store.move_message(id, folder).expect("moved");
+        copy.expect("stored").expect("a copy")
     }
 
     fn key(&self, id: MessageId) -> MessageKey {

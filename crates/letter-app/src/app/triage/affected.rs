@@ -36,6 +36,19 @@ impl Affected {
         taken
     }
 
+    /// Keeps keys for the next time without asking for it now, because the same
+    /// trouble would meet them at once.
+    pub fn put_back(&self, keys: Vec<MessageKey>) {
+        self.keys().extend(keys);
+    }
+
+    /// Asks for another round when something is left.
+    pub fn remind(&self) {
+        if !self.keys().is_empty() {
+            self.arrived.notify_one();
+        }
+    }
+
     /// Ends when something was added since the last call.
     pub async fn wait(&self) {
         self.arrived.notified().await;
