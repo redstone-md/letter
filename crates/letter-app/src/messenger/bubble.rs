@@ -1,15 +1,37 @@
+use chrono::Utc;
 use gpui::{App, Div, Entity, FontWeight, div, prelude::*, px};
+use letter_attention::ReturnItem;
 use letter_mail::{Message, ReplyText};
 
 use crate::{
+    attention::Decision,
     mail::received_files,
     session::Session,
     shared::{
         dates::DateLabel,
         palette::Palette,
-        ui::{TypeScale, dp, linked_text},
+        ui::{Pennant, TypeScale, dp, linked_text},
     },
 };
+
+/// The open case that the message belongs to, with the time that is left.
+fn case_line(message: &Message, session: &Entity<Session>, cx: &App) -> Option<Div> {
+    let state = session.read(cx);
+    let case = state.attention.case_of(&message.key)?;
+    let latest = state
+        .open_messages()
+        .iter()
+        .rfind(|it| case.keys.contains(&it.key));
+    // Several mails of a case show it once.
+    if latest.map(|it| it.id) != Some(message.id) {
+        return None;
+    }
+    let due = case.time_left(Utc::now());
+    let done = Decision::Done.icon_button(session, &ReturnItem::Case(case.id));
+    let line = div().flex().items_center().justify_between().gap(dp(12.));
+    let time = Pennant::new(due.urgency(), due.words(), 26.);
+    Some(line.child(time).child(done))
+}
 
 /// One message of a chat.
 pub(super) fn bubble(
@@ -62,6 +84,7 @@ pub(super) fn bubble(
             this.child(linked_text(("bubble", index), text, cx))
         })
         .children(received_files(message, session, open, cx))
+        .children(case_line(message, session, cx))
         .child(
             div()
                 .flex()

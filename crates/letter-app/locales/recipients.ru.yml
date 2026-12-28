@@ -1,0 +1,16 @@
+_version: 1
+recipients:
+  remove: "Убрать: %{name}"
+  broken: "Это не похоже на адрес"
+  more_later: "Людей станет больше, пока читаются старые письма."
+  name: "Имя"
+  rename: "Сохранить имя"
+  renamed: "%{address} теперь зовётся «%{name}»"
+  same_as: "Это тот же человек, что…"
+  merged: "%{name} и %{other} теперь один человек"
+  separate: "Отделить"
+  separated: "%{address} снова отдельный человек"
+  forget: "Больше не предлагать"
+  forgotten: "%{address} больше не предлагается"
+  take_out: "Убрать из письма"
+  new: "На этот адрес вы ещё не писали"

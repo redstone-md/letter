@@ -172,6 +172,7 @@ command:
     archive: "store away"
     delete: "trash remove bin"
     reply: "answer respond"
+    forward: "pass on share resend"
     star: "favourite flag mark"
     panel: "website link"
     copy: "clipboard one-time"

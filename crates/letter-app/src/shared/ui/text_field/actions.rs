@@ -2,6 +2,7 @@ use gpui::{App, ClipboardItem, Context, Div, KeyBinding, Window, actions, prelud
 
 use super::{
     field::{TextField, TextFieldEvent},
+    formatting,
     history::{History, Origin},
     lines::{self, LineStyle},
 };
@@ -37,9 +38,6 @@ actions!(
         Submit,
         Undo,
         Redo,
-        ToggleBullets,
-        ToggleNumbers,
-        ToggleQuote,
     ]
 );
 
@@ -78,10 +76,8 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new(main_key!("enter"), Submit, context),
         KeyBinding::new(main_key!("z"), Undo, context),
         KeyBinding::new(main_key!("shift-z"), Redo, context),
-        KeyBinding::new(main_key!("shift-o"), ToggleNumbers, context),
-        KeyBinding::new(main_key!("shift-l"), ToggleBullets, context),
-        KeyBinding::new(main_key!("shift-q"), ToggleQuote, context),
     ]);
+    formatting::bind_keys(cx);
     if cfg!(windows) {
         cx.bind_keys([KeyBinding::new("ctrl-y", Redo, context)]);
     }
@@ -256,7 +252,7 @@ impl TextField {
 
 impl TextField {
     pub(super) fn register_actions(&self, element: Div, cx: &mut Context<Self>) -> Div {
-        element
+        Self::register_formatting(element, cx)
             .on_action(cx.listener(Self::backspace))
             .on_action(cx.listener(Self::delete))
             .on_action(cx.listener(Self::delete_word))
@@ -284,14 +280,5 @@ impl TextField {
             .on_action(cx.listener(Self::submit))
             .on_action(cx.listener(Self::undo))
             .on_action(cx.listener(Self::redo))
-            .on_action(cx.listener(|this, _: &ToggleBullets, window, cx| {
-                this.toggle_lines(LineStyle::Bullets, window, cx);
-            }))
-            .on_action(cx.listener(|this, _: &ToggleNumbers, window, cx| {
-                this.toggle_lines(LineStyle::Numbers, window, cx);
-            }))
-            .on_action(cx.listener(|this, _: &ToggleQuote, window, cx| {
-                this.toggle_lines(LineStyle::Quote, window, cx);
-            }))
     }
 }

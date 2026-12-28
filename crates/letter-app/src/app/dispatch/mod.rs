@@ -20,9 +20,10 @@ use std::{
 };
 
 use chrono::{DateTime, TimeDelta, Utc};
+use letter_core::MessageKey;
 use letter_mail::{
     DraftId, DraftStore, Drafts, Job, JobId, JobLog, JobState, Jobs, MailError, MailStore,
-    OutboxLog, Outgoing, PostRoom,
+    MimeParser, OutboxLog, Outgoing, PostRoom, ReadStage,
 };
 use letter_work::WorkStore;
 
@@ -113,6 +114,7 @@ impl Dispatch {
             if let Some(draft) = letter.content.draft.filter(|draft| open.contains(draft)) {
                 self.drafts.discard(draft, now)?;
                 sent.push(SentLetter {
+                    key: name_of(&letter),
                     account: letter.content.account,
                     follow_up: letter.content.follow_up,
                 });
@@ -145,4 +147,14 @@ impl Dispatch {
         let mut told = self.told.lock().unwrap_or_else(PoisonError::into_inner);
         told.insert(job.id)
     }
+}
+
+/// The key that the copy of a sent letter has in the store.
+fn name_of(letter: &Outgoing) -> Option<MessageKey> {
+    let source = &letter.content.mail.raw;
+    let sent = MimeParser.parse(source, None, ReadStage::Headers)?;
+    Some(MessageKey::of(
+        letter.content.account.clone(),
+        &sent.content,
+    ))
 }

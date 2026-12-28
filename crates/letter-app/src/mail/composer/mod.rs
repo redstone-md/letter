@@ -3,7 +3,8 @@
 mod drafts;
 mod drafts_page;
 mod editor;
-mod sender;
+mod opening;
+mod original;
 mod sheet;
 
 use gpui::{AnyView, App, Context, Div, Entity, actions, prelude::*};

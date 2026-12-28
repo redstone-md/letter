@@ -44,6 +44,8 @@ pub struct TextField {
     pub(super) masked: bool,
     pub(super) shows_placeholder: bool,
     framed: bool,
+    /// Bold words and links look like it, see `marks`.
+    pub(super) formatted: bool,
     pub(super) selecting: bool,
 }
 
@@ -64,6 +66,7 @@ impl TextField {
             masked: false,
             shows_placeholder: true,
             framed: true,
+            formatted: false,
             selecting: false,
         }
     }
@@ -91,6 +94,12 @@ impl TextField {
     /// Keeps the hint for screen readers when a visible label says the same.
     pub fn labelled(mut self) -> Self {
         self.shows_placeholder = false;
+        self
+    }
+
+    /// The text may be formatted with signs.
+    pub fn formatted(mut self) -> Self {
+        self.formatted = true;
         self
     }
 

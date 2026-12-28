@@ -1,94 +1,107 @@
-use gpui::{App, Context, Entity, prelude::*};
+//! What stands below an open conversation: whom the answer goes to, its text,
+//! its files, and the draft in which all of it is kept.
 
-use super::AttachmentTray;
+mod opening;
+mod view;
+
+use std::collections::HashSet;
+
+use gpui::{App, Context, Entity, FocusHandle, Focusable, prelude::*};
+use letter_attention::CaseId;
+use letter_mail::{Address, AnswerTo, MessageId};
+use rust_i18n::t;
+
+use super::{
+    AttachmentTray,
+    writing::{AfterLine, Remedy, Review, SenderChosen, SenderPicker},
+};
 use crate::{
     session::{
-        ModuleOutput, Session,
-        writing::{CaseEnd, DraftKeeper, Letter, LetterFile, Slot},
+        Session,
+        writing::{
+            DraftKeeper, FollowUp, Letter, LetterFile, Prepared, Sending, Slot,
+            checks::asks_somebody,
+        },
     },
     shared::ui::{TextField, TextFieldEvent},
 };
 
-/// What stands below an open conversation: the text of the answer, its files,
-/// and the draft in which both are kept.
+/// Where an answer is written.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Place {
+    /// Below a mail: to one person, with the mail quoted.
+    Reader,
+    /// Below a chat: to everybody in it, and nothing is quoted.
+    Chat,
+}
+
 pub struct Answer {
     session: Entity<Session>,
+    place: Place,
     text: Entity<TextField>,
     files: Entity<AttachmentTray>,
     keeper: Entity<DraftKeeper>,
+    sender: Entity<SenderPicker>,
+    after: Entity<AfterLine>,
+    review: Entity<Review>,
     /// Names the conversation it belongs to.
     conversation: Option<String>,
-    /// What becomes of its case once the answer is out.
-    pub(super) end: Option<CaseEnd>,
+    /// What an answer to its last mail begins with.
+    prepared: Option<Prepared>,
+    /// The letter without what the fields hold.
+    base: Option<Letter>,
+    to: AnswerTo,
+    /// Mails whose pictures the user has loaded.
+    pictures: HashSet<MessageId>,
+    /// The open case when `prepared` was asked for.
+    case: Option<CaseId>,
+    /// The composer was open, perhaps with the draft of this field.
+    was_composing: bool,
 }
 
 impl Answer {
-    pub fn new(
-        session: Entity<Session>,
-        text: Entity<TextField>,
-        files: Entity<AttachmentTray>,
-        cx: &mut Context<Self>,
-    ) -> Self {
+    pub fn new(session: Entity<Session>, place: Place, cx: &mut Context<Self>) -> Self {
+        let text = cx.new(|cx| match place {
+            Place::Reader => TextField::new(t!("mail.reply_placeholder"), cx)
+                .multiline(false)
+                .formatted(),
+            Place::Chat => TextField::new(t!("chat.placeholder"), cx)
+                .multiline(true)
+                .formatted()
+                .frameless(),
+        });
         cx.subscribe(&text, |this, _, event: &TextFieldEvent, cx| match event {
             TextFieldEvent::Submitted => this.send(cx),
             TextFieldEvent::Changed => this.keep(cx),
         })
         .detach();
+        let files = cx.new(|_| AttachmentTray::new(session.clone()));
         cx.observe(&files, |this, _, cx| this.keep(cx)).detach();
+        let sender = cx.new(|cx| SenderPicker::new(session.clone(), true, cx));
+        cx.subscribe(&sender, |this, _, _: &SenderChosen, cx| this.keep(cx))
+            .detach();
+        let review = cx.new(|_| Review::new(session.clone()));
+        cx.subscribe(&review, |this, _, remedy: &Remedy, cx| {
+            this.put_right(remedy, cx)
+        })
+        .detach();
+        cx.observe(&review, |_, _, cx| cx.notify()).detach();
         Self {
             keeper: cx.new(|cx| DraftKeeper::new(session.clone(), cx)),
+            after: cx.new(|_| AfterLine::new(session.clone())),
             session,
+            place,
             text,
             files,
+            sender,
+            review,
             conversation: None,
-            end: None,
-        }
-    }
-
-    /// Another conversation is open: its unfinished answer comes back. Without
-    /// one nothing holds the draft, so another editor may open it.
-    pub fn follow(&mut self, conversation: Option<String>, cx: &mut Context<Self>) {
-        if conversation == self.conversation {
-            return self.take_suggestion(cx);
-        }
-        self.keeper.update(cx, |keeper, cx| keeper.leave(cx));
-        self.conversation.clone_from(&conversation);
-        // The text stays while its mail fades away.
-        if conversation.is_none() {
-            return;
-        }
-        self.fill("", Vec::new(), cx);
-        let messages = self.session.read(cx).open_messages();
-        let keys: Vec<_> = messages.iter().map(|it| it.key.clone()).collect();
-        if keys.is_empty() {
-            return;
-        }
-        let this = cx.entity().downgrade();
-        self.session.update(cx, |session, cx| {
-            session.find_answer(keys, cx, move |letter, slot, session, cx| {
-                let is_taken = this.update(cx, |this, cx| {
-                    let is_it = this.conversation == conversation && this.is_empty(cx);
-                    if is_it {
-                        this.go_on(letter, slot.clone(), cx);
-                    }
-                    is_it
-                });
-                if !is_taken.unwrap_or_default() {
-                    session.close_draft(&slot);
-                }
-            });
-        });
-    }
-
-    /// Takes a text that a module wrote for this conversation.
-    fn take_suggestion(&mut self, cx: &mut Context<Self>) {
-        if self.conversation.is_none() {
-            return;
-        }
-        let output = &self.session.read(cx).module_output;
-        if let Some(ModuleOutput::Reply(text)) = output.clone() {
-            self.text.update(cx, |field, cx| field.rewrite(&text, cx));
-            self.session.update(cx, Session::close_module_output);
+            prepared: None,
+            base: None,
+            to: AnswerTo::One,
+            pictures: HashSet::new(),
+            case: None,
+            was_composing: false,
         }
     }
 
@@ -96,29 +109,46 @@ impl Answer {
         !self.is_empty(cx) && self.session.read(cx).writing.sending.is_none()
     }
 
+    /// Files that are dropped near the field join its letter.
+    pub fn tray(&self) -> &Entity<AttachmentTray> {
+        &self.files
+    }
+
     fn is_empty(&self, cx: &App) -> bool {
         self.files.read(cx).is_empty() && self.text.read(cx).text().trim().is_empty()
     }
 
+    /// The letter as it stands here now.
     fn letter(&self, cx: &App) -> Option<Letter> {
-        let text = self.text.read(cx).text();
-        let files = self.files.read(cx).files();
-        self.session.read(cx).answer(text, files)
+        let session = self.session.read(cx);
+        let sender = self.sender.read(cx).address(cx);
+        let mut letter = self.base.clone()?;
+        if let Some(account) = session
+            .account_with(&sender)
+            .and_then(|id| session.account(&id))
+        {
+            letter.account = account.id.clone();
+            letter.draft.from = session.identity(account, &sender);
+        }
+        letter.draft.body = self.text.read(cx).text().trim_end().to_owned();
+        letter.files = self.files.read(cx).files();
+        Some(letter)
     }
 
     fn keep(&mut self, cx: &mut Context<Self>) {
         if let Some(letter) = self.letter(cx) {
+            let asks = asks_somebody(&letter);
+            self.after.update(cx, |after, cx| after.set_asks(asks, cx));
+            let sender = self.sender.read(cx).address(cx);
+            if !letter.is_blank() {
+                let looked_at = letter.clone();
+                self.review
+                    .update(cx, |review, cx| review.look(looked_at, sender, cx));
+            }
             self.keeper
                 .update(cx, |keeper, cx| keeper.touch(letter, cx));
         }
         cx.notify();
-    }
-
-    fn go_on(&mut self, letter: Letter, slot: Slot, cx: &mut Context<Self>) {
-        let (text, files) = (letter.draft.body.clone(), letter.files.clone());
-        self.keeper
-            .update(cx, |keeper, _| keeper.go_on(letter, slot));
-        self.fill(&text, files, cx);
     }
 
     fn fill(&self, text: &str, files: Vec<LetterFile>, cx: &mut Context<Self>) {
@@ -126,21 +156,64 @@ impl Answer {
         self.files.update(cx, |tray, cx| tray.fill(files, cx));
     }
 
+    /// To one person, or to everybody who got the mail as well.
+    pub fn address_to(&mut self, to: AnswerTo, cx: &mut Context<Self>) {
+        self.to = to;
+        if let (Some(prepared), Some(base)) = (&self.prepared, &mut self.base) {
+            let draft = prepared.draft(to);
+            base.draft.to.clone_from(&draft.to);
+            base.draft.cc.clone_from(&draft.cc);
+            self.keep(cx);
+        }
+        cx.notify();
+    }
+
+    fn put_right(&mut self, remedy: &Remedy, cx: &mut Context<Self>) {
+        match remedy {
+            Remedy::Attach => self.files.update(cx, AttachmentTray::choose),
+            Remedy::WriteAs(address) => {
+                let address = address.clone();
+                self.sender
+                    .update(cx, |sender, cx| sender.choose(address, cx));
+            }
+            Remedy::HideRecipients => {
+                if let Some(base) = &mut self.base {
+                    base.hide_recipients();
+                }
+            }
+            Remedy::Replace { address, by } => {
+                if let Some(base) = &mut self.base {
+                    let everybody = base.draft.to.iter_mut().chain(&mut base.draft.cc);
+                    for person in everybody.filter(|person| person.is(address)) {
+                        *person = Address::new("", by);
+                    }
+                }
+            }
+        }
+        self.keep(cx);
+    }
+
     pub fn send(&mut self, cx: &mut Context<Self>) {
         let letter = self.letter(cx).filter(|_| self.is_ready(cx));
         let Some(mut letter) = letter.filter(|_| self.conversation.is_some()) else {
             return;
         };
-        letter.follow_up = self.end.map(CaseEnd::written);
+        let sender = self.sender.read(cx).address(cx);
+        let may_go =
+            |review: &mut Review, cx: &mut Context<Review>| review.lets_go(&letter, &sender, cx);
+        if !self.review.update(cx, may_go) {
+            return cx.notify();
+        }
+        letter.follow_up = self.after.read(cx).wish(cx).as_ref().map(FollowUp::written);
         let known = self.keeper.update(cx, |keeper, _| keeper.take());
         let slot = known.map_or_else(Slot::default, |(_, slot)| slot);
         let (kept, this) = ((letter.clone(), slot.clone()), cx.entity().downgrade());
         self.session.update(cx, |session, cx| {
-            let what = session.sending_answer();
-            session.post(letter, slot, what, cx, move |is_posted, _, cx| {
+            let what = Sending::of(letter.answers.as_ref(), session);
+            session.post(letter, slot, what, cx, move |is_posted, cx| {
                 this.update(cx, |this, cx| {
                     if is_posted {
-                        this.fill("", Vec::new(), cx);
+                        this.begin_anew(cx);
                     } else {
                         let (letter, slot) = kept;
                         this.keeper
@@ -150,5 +223,11 @@ impl Answer {
                 .ok();
             });
         });
+    }
+}
+
+impl Focusable for Answer {
+    fn focus_handle(&self, cx: &App) -> FocusHandle {
+        self.text.focus_handle(cx)
     }
 }

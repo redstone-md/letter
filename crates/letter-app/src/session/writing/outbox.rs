@@ -1,6 +1,7 @@
 //! Letters that do not go out by themselves, and what the user can do.
 
 use chrono::Utc;
+use letter_accounts::AccountId;
 use letter_mail::{OutgoingId, OutgoingState, Refused, SendResult, SentCopies};
 use rust_i18n::t;
 
@@ -15,11 +16,13 @@ pub struct Stuck {
     pub way_out: WayOut,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WayOut {
     Send,
     /// It may arrive twice.
     SendAgain,
+    /// From the main address, because the other one was refused.
+    SendAsMain(String),
     TryAgain,
     /// It is tried again without anybody.
     Wait,
@@ -57,10 +60,8 @@ impl Session {
                     }
                     (OutgoingState::Failed, Some(SendResult::Refused { what, reason })) => {
                         let why = refused(what, reason);
-                        (
-                            t!("outbox.failed", subject = subject, reason = why),
-                            WayOut::TryAgain,
-                        )
+                        let words = t!("outbox.failed", subject = subject, reason = why);
+                        (words, self.way_out_of(what, &content.account))
                     }
                     (OutgoingState::Held, Some(SendResult::NotNow { reason }))
                         if content.send_after + PATIENCE < now =>
@@ -81,6 +82,16 @@ impl Session {
             .collect();
         stuck.sort_by_key(|letter| letter.way_out == WayOut::Wait);
         stuck
+    }
+
+    fn way_out_of(&self, refusal: &Refused, account: &AccountId) -> WayOut {
+        let main = self.account(account).map(|account| &account.address);
+        match (refusal, main) {
+            (Refused::Sender(refused), Some(main)) if !main.eq_ignore_ascii_case(refused) => {
+                WayOut::SendAsMain(main.clone())
+            }
+            _ => WayOut::TryAgain,
+        }
     }
 }
 

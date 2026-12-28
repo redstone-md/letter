@@ -33,6 +33,7 @@ mod time_line;
 
 pub use facts::{Line, lines};
 pub use meeting::Meeting;
+pub use stripes::air_mail;
 
 pub use self::correction::Editing;
 
@@ -72,7 +73,7 @@ pub(super) fn frame(cx: &App) -> Div {
         .bg(palette.surface)
         .overflow_hidden()
         .type_body()
-        .child(stripes::air_mail(cx))
+        .child(air_mail(cx))
 }
 
 impl Reader {

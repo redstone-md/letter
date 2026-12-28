@@ -1,0 +1,188 @@
+//! Which letter is in the sheet, and where it goes when the sheet is left.
+
+use gpui::{App, Context, Entity, Focusable, Window};
+use letter_mail::{Draft, SentCopies};
+use rust_i18n::t;
+
+use super::Composer;
+use crate::{
+    mail::writing::Reason,
+    session::{
+        Page, Session,
+        writing::{FollowUp, Letter, Prepared, Slot, Waiting},
+    },
+};
+
+impl Composer {
+    pub fn focus_first(&self, window: &mut Window, cx: &mut Context<Self>) {
+        window.focus(&self.focus_handle(cx), cx);
+    }
+
+    /// Closing the sheet keeps the letter among the drafts, and the next one is
+    /// another letter.
+    pub(super) fn follow_session(
+        &mut self,
+        session: Entity<Session>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let is_open = session.read(cx).page == Page::Compose;
+        let was_open = std::mem::replace(&mut self.is_open, is_open);
+        let wants_other = session.read(cx).writing.to_open.is_some();
+        if was_open && (!is_open || wants_other) {
+            self.leave(cx);
+        }
+        if let Some(draft) = session.update(cx, |session, _| session.writing.to_open.take()) {
+            let id = draft.id;
+            let wish = session.update(cx, |session, _| {
+                session.writing.in_composer = Some(id);
+                session.writing.wish.take()
+            });
+            let mut letter = Letter::from_stored(draft);
+            letter.follow_up = wish;
+            let slot = Slot::of(id, letter.files.clone());
+            self.keeper
+                .update(cx, |keeper, _| keeper.go_on(letter.clone(), slot));
+            self.show(Some(letter), cx);
+            self.focus_first(window, cx);
+        } else if is_open && !was_open {
+            self.show(None, cx);
+        }
+        cx.notify();
+    }
+
+    fn leave(&mut self, cx: &mut Context<Self>) {
+        let is_kept = self.keeper.update(cx, |keeper, cx| keeper.leave(cx));
+        self.session.update(cx, |session, cx| {
+            session.writing.in_composer = None;
+            if is_kept {
+                session.inform(t!("drafts.kept"), cx);
+            }
+            cx.notify();
+        });
+        self.show(None, cx);
+    }
+
+    pub(super) fn show(&mut self, letter: Option<Letter>, cx: &mut Context<Self>) {
+        let draft = letter.as_ref().map(|letter| letter.draft.clone());
+        let draft = draft.unwrap_or_default();
+        let files = letter.as_ref().map(|letter| letter.files.clone());
+        let from = letter
+            .as_ref()
+            .and_then(|letter| self.sender_of(letter, cx));
+        let wish = letter
+            .as_ref()
+            .and_then(|letter| letter.follow_up.as_deref());
+        let wish = wish.and_then(FollowUp::read);
+        self.sender.update(cx, |sender, cx| sender.reset(from, cx));
+        self.after.update(cx, |after, cx| after.reset(wish, cx));
+        self.review.update(cx, |review, cx| review.reset(cx));
+        self.shows_original = false;
+        self.has_copies = false;
+        self.usual_signature.clear();
+        let (subject, body) = (draft.subject.clone(), draft.body.clone());
+        let signature = draft.signature.clone();
+        let answers = letter.as_ref().and_then(|letter| letter.answers.clone());
+        self.base = letter;
+        self.show_people(draft, cx);
+        self.follow_sender(cx);
+        if let Some(own) = signature {
+            self.signature
+                .update(cx, |field, cx| field.set_text(&own, cx));
+        }
+        self.subject.update(cx, |field, cx| {
+            field.set_text(&subject, cx);
+            field.place_cursor(0);
+        });
+        self.body.update(cx, |field, cx| field.set_text(&body, cx));
+        self.files
+            .update(cx, |tray, cx| tray.fill(files.unwrap_or_default(), cx));
+        if let Some(key) = answers {
+            let this = cx.entity().downgrade();
+            self.session.update(cx, |session, cx| {
+                session.begin_answer(key, false, cx, move |prepared, cx| {
+                    this.update(cx, |this, cx| this.look_around(prepared, cx))
+                        .ok();
+                });
+            });
+        }
+    }
+
+    /// What is known of the mail that is answered.
+    fn look_around(&mut self, prepared: Prepared, cx: &mut Context<Self>) {
+        let answers = self
+            .base
+            .as_ref()
+            .and_then(|letter| letter.answers.as_ref());
+        if answers != Some(&prepared.answers) {
+            return;
+        }
+        let reason = Reason::of_answer(prepared.around.written_to.clone());
+        self.sender
+            .update(cx, |sender, cx| sender.explain(reason, cx));
+        self.after.update(cx, |after, cx| {
+            after.concern(prepared.case, Some(Waiting::Mail(prepared.answers)), cx);
+        });
+        self.review
+            .update(cx, |review, _| review.around = prepared.around);
+        self.keep(cx);
+    }
+
+    pub(super) fn show_people(&mut self, draft: Draft, cx: &mut Context<Self>) {
+        self.has_copies |= !draft.cc.is_empty() || !draft.bcc.is_empty();
+        let fields = [
+            (&self.to, draft.to),
+            (&self.cc, draft.cc),
+            (&self.bcc, draft.bcc),
+        ];
+        for (field, people) in fields {
+            field.update(cx, |field, cx| field.show(people, cx));
+        }
+    }
+
+    /// The first recipient may decide the address, and the address decides the
+    /// signature and whom the address book names first.
+    pub(super) fn follow_sender(&mut self, cx: &mut Context<Self>) {
+        let first = self.to.read(cx).people(cx);
+        let first = first.first().map(|person| person.email.clone());
+        self.sender
+            .update(cx, |sender, cx| sender.follow_recipient(first, cx));
+        let sender = self.sender.read(cx).address(cx);
+        let session = self.session.read(cx);
+        let account = session.account_with(&sender);
+        let account = account.and_then(|id| session.account(&id));
+        let identity = account.and_then(|account| account.identity_of(&sender));
+        let signature = identity.map(|own| own.signature).unwrap_or_default();
+        let copies = account.map(SentCopies::of);
+        let account = account.map(|account| account.id.clone());
+        for field in [&self.to, &self.cc, &self.bcc] {
+            field.update(cx, |field, _| field.set_account(account.clone()));
+        }
+        // Another provider names its copy anew, and nobody could find it.
+        let is_new = self
+            .base
+            .as_ref()
+            .is_none_or(|letter| letter.answers.is_none());
+        if is_new {
+            let waiting = (copies == Some(SentCopies::ByLetter)).then_some(Waiting::Letter);
+            self.after
+                .update(cx, |after, cx| after.concern(None, waiting, cx));
+        }
+        if signature != self.usual_signature {
+            let is_untouched = self.signature.read(cx).text() == self.usual_signature;
+            self.usual_signature.clone_from(&signature);
+            if is_untouched {
+                self.signature
+                    .update(cx, |field, cx| field.set_text(&signature, cx));
+            }
+        }
+    }
+
+    /// The address that a stored letter leaves from.
+    fn sender_of(&self, letter: &Letter, cx: &App) -> Option<String> {
+        let chosen = letter.draft.from.as_ref().map(|from| from.email.clone());
+        let session = self.session.read(cx);
+        let main = || Some(session.account(&letter.account)?.address.clone());
+        chosen.or_else(main)
+    }
+}

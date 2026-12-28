@@ -2,13 +2,11 @@ use std::collections::HashSet;
 
 use gpui::{
     Context, Entity, FocusHandle, Focusable, Pixels, ScrollHandle, Task, Window, div, prelude::*,
-    px,
 };
-use letter_mail::MessageId;
-use rust_i18n::t;
+use letter_mail::{AnswerTo, MessageId};
 
 use super::{
-    Answer, AttachmentTray, attach_button,
+    answer::{self, Answer},
     case_card::{CaseCard, Line},
     dossier::Dossier,
     letters::Letters,
@@ -19,11 +17,10 @@ use super::{
     wire::Wire,
 };
 use crate::{
-    session::{Session, writing::AfterSending},
+    session::Session,
     shared::{
-        keys::shortcut,
         palette::Palette,
-        ui::{Button, IconName, SmoothScroll, TextField, dp},
+        ui::{SmoothScroll, dp},
     },
 };
 
@@ -33,11 +30,7 @@ pub(super) const COLUMN: f32 = 860.;
 /// The open thread with a reply field below it.
 pub struct Reader {
     pub(super) session: Entity<Session>,
-    reply: Entity<TextField>,
-    /// What the user chose to happen to the case once it is answered.
-    pub(super) after: Option<AfterSending>,
-    pub(super) files: Entity<AttachmentTray>,
-    answer: Entity<Answer>,
+    pub(super) answer: Entity<Answer>,
     /// Thread the reply text belongs to.
     thread_key: Option<String>,
     /// Earlier messages the user asked to see.
@@ -68,16 +61,11 @@ pub struct Reader {
 impl Reader {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
         cx.observe(&session, Self::follow_session).detach();
-        let reply = cx.new(|cx| TextField::new(t!("mail.reply_placeholder"), cx).multiline(false));
-        let files = cx.new(|_| AttachmentTray::new(session.clone()));
-        let answer = cx.new(|cx| Answer::new(session.clone(), reply.clone(), files.clone(), cx));
+        let answer = cx.new(|cx| Answer::new(session.clone(), answer::Place::Reader, cx));
         cx.observe(&answer, |_, _, cx| cx.notify()).detach();
         let scroll = ScrollHandle::new();
         Self {
             session,
-            files,
-            reply,
-            after: None,
             answer,
             thread_key: None,
             unfolded: HashSet::new(),
@@ -109,7 +97,6 @@ impl Reader {
             .map(|message| message.thread_key.clone());
         if key != self.thread_key {
             self.thread_key = key;
-            self.after = None;
             self.unfolded.clear();
             self.unfolded_passages.clear();
             self.card = CaseCard::default();
@@ -123,29 +110,28 @@ impl Reader {
         let state = session.read(cx);
         let is_here = !state.is_messenger() && state.mail.is_reading;
         let thread = self.thread_key.clone().filter(|_| is_here);
-        self.answer
-            .update(cx, |answer, cx| answer.follow(thread, cx));
+        let with_pictures = &self.letters.loading;
+        self.answer.update(cx, |answer, cx| {
+            answer.show_pictures_of(with_pictures, cx);
+            answer.follow(thread, cx);
+        });
         self.follow_dossier(cx);
-        self.settle_case_end(cx);
         cx.notify();
-    }
-
-    /// Tells the answer what shall become of the case once it is out.
-    pub(super) fn settle_case_end(&self, cx: &mut Context<Self>) {
-        let end = self.case_end();
-        self.answer.update(cx, |answer, _| answer.end = end);
     }
 
     /// Lets the user write an answer to the open mail.
     pub fn focus_reply(&self, window: &mut Window, cx: &mut Context<Self>) {
-        window.focus(&self.reply.focus_handle(cx), cx);
+        window.focus(&self.answer.focus_handle(cx), cx);
     }
 
-    pub(super) fn reply_box(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let has_files = !self.files.read(cx).is_empty();
-        let has_text = !self.reply.read(cx).text().trim().is_empty();
-        let is_ready = self.answer.read(cx).is_ready(cx);
-        let answer = self.answer.clone();
+    /// The same, to everybody who got the mail.
+    pub fn focus_reply_to_all(&self, window: &mut Window, cx: &mut Context<Self>) {
+        self.answer
+            .update(cx, |answer, cx| answer.address_to(AnswerTo::All, cx));
+        self.focus_reply(window, cx);
+    }
+
+    pub(super) fn reply_box(&self, cx: &Context<Self>) -> gpui::Div {
         div()
             .flex_none()
             .flex()
@@ -158,34 +144,7 @@ impl Reader {
                     .max_w(dp(COLUMN))
                     .px(dp(24.))
                     .py(dp(12.))
-                    .flex()
-                    .flex_wrap()
-                    .items_end()
-                    .gap(dp(8.))
-                    .when(has_files || has_text, |this| {
-                        this.children(self.after_line(cx))
-                    })
-                    .when(has_files, |this| {
-                        this.child(div().w_full().child(self.files.clone()))
-                    })
-                    .child(attach_button(&self.files))
-                    .child(
-                        div()
-                            .id("reply-field")
-                            .flex_1()
-                            .min_w_0()
-                            .max_h(px(220.))
-                            .overflow_y_scroll()
-                            .child(self.reply.clone()),
-                    )
-                    .child(
-                        Button::new("send-reply", t!("action.send"))
-                            .icon(IconName::Send)
-                            .key(shortcut("↵"))
-                            .primary()
-                            .disabled(!is_ready)
-                            .on_click(move |_, _, cx| answer.update(cx, Answer::send)),
-                    ),
+                    .child(self.answer.clone()),
             )
     }
 }

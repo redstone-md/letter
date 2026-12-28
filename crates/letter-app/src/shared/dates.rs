@@ -132,6 +132,11 @@ impl DateLabel {
         format!("{} {day}, {}", self.weekday(), self.time())
     }
 
+    /// `28 December 2026, 09:14`, for mail that is read elsewhere and later.
+    pub fn in_full(&self) -> String {
+        self.format("%-d %B %Y, %H:%M")
+    }
+
     /// `29.12.2026 06:10`, for a field in which it is corrected.
     pub fn numeric(&self) -> String {
         self.format("%d.%m.%Y %H:%M")

@@ -1,5 +1,6 @@
 _version: 1
 attachment:
+  pasted: "Picture"
   attach: "Attach files"
   downloading: "Downloading…"
   load_rest: "Load the whole message"
@@ -9,6 +10,8 @@ attachment:
   save_all: "Save all"
   too_large: "%{size} together: many servers refuse this much"
 field:
+  bold: "Bold"
+  link: "Link"
   bullets: "List"
   numbers: "Numbered list"
   quote: "Quote"
@@ -95,6 +98,9 @@ card:
   save: "Save"
   cancel: "Cancel"
 letter:
+  reply_all: "Reply to all"
+  forward: "Forward"
+  forward_file: "Forward as a file"
   links_of_design: "Links in the design"
   page: "The message as its sender designed it"
   more: "More"
@@ -186,4 +192,5 @@ reply:
   after: "After sending:"
   close: "close the case"
   keep: "keep it on Now"
-  wait: "wait for their answer, until %{date} at most"
+  wait: "back if no answer until %{date}"
+  other_date: "Another date"

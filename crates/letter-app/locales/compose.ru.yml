@@ -1,10 +1,60 @@
 _version: 1
 compose:
+  title: Новое письмо
+  answer_title: Ответ
+  sender: От кого
+  to: Кому
+  cc: Копия
+  bcc: Скрытая
+  add_copies: Копия, скрытая копия
+  subject: Тема
   body: Текст письма
+  signature: Подпись
   from: от %{address}
+  why:
+    written_to: "на него вам написали"
+    unknown: "в их письме нет ни одного вашего адреса"
+    used: "с него вы писали в прошлый раз"
   leave: Оставить в черновиках
   keeps: Сохраняется в черновиках само
-  cc: Копия
-  subject: Тема
-  title: Новое письмо
-  to: Кому
+  send_anyway: Всё равно отправить
+  enlarge: Открыть на большом листе
+  to_names: "кому: %{names}"
+  to_all:
+    one: "Ответить всем, %{count} человек"
+    few: "Ответить всем, %{count} человека"
+    many: "Ответить всем, %{count} человек"
+  they_wrote: "%{when}, %{who}:"
+  quoted:
+    one: "Цитата, %{count} строка"
+    few: "Цитата, %{count} строки"
+    many: "Цитата, %{count} строк"
+  forwarded:
+    one: "Пересланное письмо, %{count} строка"
+    few: "Пересланное письмо, %{count} строки"
+    many: "Пересланное письмо, %{count} строк"
+  attached: "Письмо целиком, файлом: %{name}"
+  with_design: с оформлением
+  remove_original: Убрать
+  head:
+    title: "Пересланное письмо"
+    from: От кого
+    to: Кому
+    cc: Копия
+    date: Дата
+    subject: Тема
+  check:
+    fine: Так и надо
+    hide: Скрыть адреса друг от друга
+    take: "Взять %{address}"
+    write_as: "Писать от %{address}"
+    broken: "«%{address}» не похоже на адрес"
+    not_read: "Файл не удалось прочитать, он не уйдёт: %{files}"
+    no_file: "В тексте есть «%{word}», а файла нет"
+    no_subject: "Тема пустая"
+    like_known: "На %{address} вы ещё не писали, а на %{known} писали"
+    outside: "%{address} не участвует в этой переписке"
+    other_sender: "Вам писали на %{usual}, а ответ уйдёт от %{address}"
+    other_account: "Номера счёта %{number} нет в их письмах"
+    other_domain: "Домена %{domain} нет в их письмах, там %{known}"
+    many_seen: "Адреса друг друга увидят получатели: %{count}"

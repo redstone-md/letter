@@ -1,21 +1,33 @@
 //! Letters that are being written: saved while somebody types, sent through the
 //! outbox, brought back by undo.
 
-mod case_end;
+mod answering;
+pub mod checks;
+mod follow_up;
+mod formatting;
+mod forwarding;
 mod keeper;
 mod letter;
 mod opening;
 mod outbox;
+mod pending;
 mod senders;
 mod sending;
 mod storing;
 
+use letter_attention::MessageKey;
 use letter_mail::{Correspondent, DraftId, Outgoing, OutgoingId, OutgoingState, StoredDraft};
 
-pub use case_end::{AfterSending, CaseEnd};
+use super::Session;
+
+pub use answering::Prepared;
+pub use follow_up::{AfterSending, FollowUp, Waiting};
+pub use forwarding::ForwardAs;
 pub use keeper::DraftKeeper;
 pub use letter::{Letter, LetterFile};
 pub use outbox::{WayOut, words_of_refusal};
+pub use pending::{Leaving, Pending};
+pub use sending::Recallable;
 pub use storing::Slot;
 
 /// `Session::writing`.
@@ -25,10 +37,14 @@ pub struct WritingState {
     pub sending: Option<Sending>,
     /// Letters that wait for the end of their undo time or for a server.
     on_the_way: Vec<(OutgoingId, Sending)>,
+    /// The last letter while it can be taken back.
+    pub recallable: Option<Recallable>,
     /// What is in the outbox and not out.
     pub unsent: Vec<Outgoing>,
     /// A draft that the composer shows next. Whoever takes it closes it.
     pub to_open: Option<StoredDraft>,
+    /// What was chosen for the letter of `to_open` when it was sent before.
+    pub wish: Option<String>,
     /// The draft in the composer, which no other editor may open.
     pub in_composer: Option<DraftId>,
     /// People for the fields of recipients, the newest exchange first.
@@ -62,6 +78,21 @@ pub fn goes_by_itself(letter: &Outgoing) -> bool {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Sending {
     NewMail,
-    /// The answer to a thread, by its key.
-    Answer(String),
+    Answer {
+        thread: String,
+        /// The mail that is answered.
+        to: MessageKey,
+    },
+}
+
+impl Sending {
+    /// What a letter is that answers one of the open messages, or none.
+    pub fn of(answers: Option<&MessageKey>, session: &Session) -> Self {
+        let mut open = session.open_messages().iter();
+        let parent = answers.and_then(|key| open.find(|message| message.key == *key));
+        parent.map_or(Self::NewMail, |parent| Self::Answer {
+            thread: parent.thread_key.clone(),
+            to: parent.key.clone(),
+        })
+    }
 }

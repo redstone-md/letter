@@ -4,11 +4,7 @@ use futures::channel::mpsc::{UnboundedReceiver, unbounded};
 use gpui::Context;
 use letter_accounts::AccountId;
 
-use super::{
-    Session,
-    notices::Notice,
-    writing::{CaseEnd, words_of_refusal},
-};
+use super::{Session, notices::Notice, writing::words_of_refusal};
 use crate::app::{
     dispatch::{Couriers, DispatchEvent, Roads},
     triage::Errand,
@@ -67,10 +63,7 @@ impl Session {
                     self.call_for_drafts(&letter.account);
                     // Some servers file the sent message themselves.
                     self.synchronize_account(&letter.account);
-                    let end = letter.follow_up.as_deref().and_then(CaseEnd::read);
-                    if let Some(end) = end {
-                        self.end_case(end, cx);
-                    }
+                    self.follow_up(&letter, cx);
                 }
                 self.send_for(Errand::CatchUp);
                 self.reload(cx);

@@ -1,20 +1,20 @@
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
 
 use gpui::{
-    AnyElement, App, Bounds, Context, Entity, FontWeight, ListAlignment, ListOffset, ListState,
-    Pixels, Task, Window, canvas, div, list, prelude::*, px,
+    AnyElement, Context, Entity, FontWeight, ListAlignment, ListState, Task, Window, div, list,
+    prelude::*, px,
 };
 use letter_mail::MessageId;
 use rust_i18n::t;
 
-use super::{bubble::bubble, timeline::BubbleContext};
+use super::{bubble::bubble, pending::pending_bubble, timeline::BubbleContext};
 use crate::{
-    mail::{Answer, AttachmentTray, accept_files, attach_button, module_actions, module_panel},
-    session::Session,
+    mail::{Answer, Place, accept_files, module_actions, module_panel},
+    session::{Session, writing::Pending},
     shared::{
         dates::DateLabel,
         palette::Palette,
-        ui::{Avatar, IconButton, IconName, SmoothScroll, TextField, TypeScale, dp, empty_state},
+        ui::{Avatar, IconName, SmoothScroll, TypeScale, dp, empty_state},
     },
 };
 
@@ -24,13 +24,14 @@ const OVERDRAW: gpui::Pixels = px(400.);
 /// The open chat with a message field below it.
 pub struct ChatView {
     session: Entity<Session>,
-    input: Entity<TextField>,
-    files: Entity<AttachmentTray>,
     answer: Entity<Answer>,
     timeline: ListState,
     /// Account and key of the chat on screen, and its number of messages.
     shown: Option<(String, usize)>,
-    pub smooth: SmoothScroll,
+    /// Letters to this chat that are not out, below its messages.
+    pending: Vec<Pending>,
+    reading: Task<()>,
+    smooth: SmoothScroll,
     /// The part of the chat that is looked at, and what waits until that was
     /// long enough to count as read.
     looked_at: Option<(LookedAt, Task<()>)>,
@@ -47,25 +48,16 @@ type LookedAt = (Option<(String, usize)>, usize, ListOffset);
 impl ChatView {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
         cx.observe(&session, Self::follow_session).detach();
-        let input = cx.new(|cx| {
-            TextField::new(t!("chat.placeholder"), cx)
-                .multiline(true)
-                .frameless()
-        });
         let timeline = ListState::new(0, ListAlignment::Bottom, OVERDRAW);
-        let files = cx.new(|_| AttachmentTray::new(session.clone()));
-        let answer = cx.new(|cx| Answer::new(session.clone(), input.clone(), files.clone(), cx));
-        cx.observe(&answer, |_, _, cx| cx.notify()).detach();
+        let answer = cx.new(|cx| Answer::new(session.clone(), Place::Chat, cx));
         Self {
             session,
-            files,
-            input,
             answer,
             smooth: SmoothScroll::list(&timeline),
             timeline,
             shown: None,
-            looked_at: None,
-            places: Places::default(),
+            pending: Vec::new(),
+            reading: Task::ready(()),
         }
     }
 
@@ -80,6 +72,14 @@ impl ChatView {
             self.timeline
                 .reset(shown.as_ref().map_or(0, |(_, count)| *count));
             self.shown = shown;
+            self.pending.clear();
+        }
+        let unsent = session.read(cx).unsent_ids_here();
+        if !unsent
+            .iter()
+            .eq(self.pending.iter().map(|letter| &letter.id))
+        {
+            self.read_pending(cx);
         }
         let is_here = session.read(cx).is_messenger();
         let chat = self.shown.as_ref().filter(|_| is_here);
@@ -88,10 +88,37 @@ impl ChatView {
         cx.notify();
     }
 
+    fn read_pending(&mut self, cx: &mut Context<Self>) {
+        let read = self
+            .session
+            .update(cx, |session, cx| session.read_pending(cx));
+        self.reading = cx.spawn(async move |this, cx| {
+            let pending = read.await;
+            this.update(cx, |this, cx| {
+                let count = this.shown.as_ref().map_or(0, |(_, count)| *count);
+                let end = count..this.timeline.item_count();
+                this.timeline.splice(end, pending.len());
+                this.pending = pending;
+                cx.notify();
+            })
+            .ok();
+        });
+    }
+
+    /// Below the last message: what is not out.
+    fn pending_entry(&self, index: usize, cx: &Context<Self>) -> Option<AnyElement> {
+        let letter = self.pending.get(index)?;
+        let leaving = self.session.read(cx).leaving(letter.id)?;
+        let bubble = pending_bubble(index, letter, leaving, &self.session, cx);
+        let row = div().w_full().px(dp(24.)).py(dp(3.));
+        Some(row.flex().justify_end().child(bubble).into_any_element())
+    }
+
     fn entry(&self, index: usize, cx: &Context<Self>) -> AnyElement {
         let messages = self.session.read(cx).open_messages();
         let Some(message) = messages.get(index) else {
-            return div().into_any_element();
+            let pending = self.pending_entry(index - messages.len(), cx);
+            return pending.unwrap_or_else(|| div().into_any_element());
         };
         let previous = index.checked_sub(1).and_then(|index| messages.get(index));
         let context = BubbleContext::new(previous, message);
@@ -177,9 +204,7 @@ impl Render for ChatView {
             return empty_state(IconName::Messages, t!("chat.choose").into_owned(), cx);
         };
         let (title, key) = (open.chat.title.clone(), open.chat.key.clone());
-        let has_files = !self.files.read(cx).is_empty();
-        let answer = self.answer.clone();
-        accept_files(div(), &self.files, cx)
+        accept_files(div(), self.answer.read(cx).tray(), cx)
             .size_full()
             .flex()
             .flex_col()
@@ -202,32 +227,11 @@ impl Render for ChatView {
                     .flex_none()
                     .mx(dp(24.))
                     .mb(dp(16.))
-                    .p(dp(4.))
-                    .flex()
-                    .flex_wrap()
-                    .items_end()
-                    .gap(dp(8.))
+                    .p(dp(8.))
                     .rounded(px(10.))
                     .border_1()
                     .border_color(palette.bar)
-                    .when(has_files, |this| {
-                        this.child(div().w_full().p_1().child(self.files.clone()))
-                    })
-                    .child(attach_button(&self.files))
-                    .child(
-                        div()
-                            .id("chat-field")
-                            .flex_1()
-                            .min_w_0()
-                            .py(dp(4.))
-                            .max_h(px(180.))
-                            .overflow_y_scroll()
-                            .child(self.input.clone()),
-                    )
-                    .child(
-                        IconButton::new("send-chat", IconName::Send, t!("action.send"))
-                            .on_click(move |_, _, cx| answer.update(cx, Answer::send)),
-                    ),
+                    .child(self.answer.clone()),
             )
     }
 }

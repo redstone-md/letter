@@ -1,4 +1,5 @@
 use letter_accounts::AccountId;
+use letter_core::MessageKey;
 use letter_mail::{DraftNews, MailChange, MailError, Outgoing};
 
 /// Why the changes of an account do not go out now. They go on by themselves
@@ -36,6 +37,9 @@ pub enum DispatchEvent {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SentLetter {
     pub account: AccountId,
+    /// The name of its copy among the sent mail. `None` where the provider
+    /// gives it another one.
+    pub key: Option<MessageKey>,
     /// See `NewOutgoing::follow_up`.
     pub follow_up: Option<String>,
 }

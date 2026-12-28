@@ -1,13 +1,13 @@
 //! Drafts that somebody opens again.
 
 use chrono::Utc;
-use gpui::Context;
+use gpui::{App, Context};
 use letter_accounts::AccountId;
 use letter_attention::MessageKey;
-use letter_mail::{Draft, DraftId, DraftNews, Message, MessageId};
+use letter_mail::{DraftId, DraftNews, MessageId};
 use rust_i18n::t;
 
-use super::{Letter, LetterFile, Sending, Slot};
+use super::{Letter, Slot};
 use crate::{app::dispatch::Dispatch, session::Session};
 
 impl Session {
@@ -27,6 +27,31 @@ impl Session {
             }
             session.writing.to_open = draft;
             session.compose(cx);
+        });
+    }
+
+    /// Moves a letter from another editor into the composer. `opened` says
+    /// whether it is there; else it has to stay where it was.
+    pub fn open_letter(
+        &mut self,
+        slot: Slot,
+        letter: Letter,
+        cx: &mut Context<Self>,
+        opened: impl FnOnce(bool, &mut App) + 'static,
+    ) {
+        let work = move |dispatch: &Dispatch| {
+            let id = slot.save(dispatch, &letter)?;
+            dispatch.drafts.close(id);
+            Ok(dispatch.drafts.open(id)?)
+        };
+        self.write_down(work, cx, |session, draft, cx| {
+            let draft = draft.flatten();
+            let is_open = draft.is_some();
+            if is_open {
+                session.writing.to_open = draft;
+                session.compose(cx);
+            }
+            cx.defer(move |cx| opened(is_open, cx));
         });
     }
 
@@ -96,7 +121,7 @@ impl Session {
         &self,
         messages: Vec<MessageKey>,
         cx: &mut Context<Self>,
-        found: impl FnOnce(Letter, Slot, &Self, &mut Context<Self>) + 'static,
+        found: impl FnOnce(Letter, Slot, &mut App) + 'static,
     ) {
         let in_composer = self.writing.in_composer;
         let work = move |dispatch: &Dispatch| {
@@ -111,12 +136,12 @@ impl Session {
             }
             Ok(None)
         };
-        self.write_down(work, cx, |session, draft, cx| {
+        self.write_down(work, cx, |_, draft, cx| {
             if let Some(draft) = draft.flatten() {
                 let id = draft.id;
                 let letter = Letter::from_stored(draft);
                 let slot = Slot::of(id, letter.files.clone());
-                found(letter, slot, session, cx);
+                cx.defer(move |cx| found(letter, slot, cx));
             }
         });
     }
@@ -126,28 +151,6 @@ impl Session {
         if let Some(id) = slot.id() {
             self.services.dispatch.drafts.close(id);
         }
-    }
-
-    /// The answer to what is open, as the field below it holds it.
-    pub fn answer(&self, body: &str, files: Vec<LetterFile>) -> Option<Letter> {
-        let messages = self.open_messages();
-        // Answer the latest letter from others, or continue one's own.
-        let received = messages.iter().rfind(|message| !message.outgoing);
-        let parent = received.or(messages.last())?;
-        Some(Letter {
-            account: parent.account.clone(),
-            answers: Some(parent.key.clone()),
-            draft: Draft::reply_to(parent, parent.account.as_str(), body.trim()),
-            files,
-            follow_up: None,
-        })
-    }
-
-    /// What an answer to the open thread is called while it is on its way.
-    pub fn sending_answer(&self) -> Sending {
-        let thread = self.open_messages().first();
-        let key = thread.map(|message: &Message| message.thread_key.clone());
-        key.map_or(Sending::NewMail, Sending::Answer)
     }
 
     /// Keeps a letter whose editor closes.

@@ -1,9 +1,13 @@
-use std::path::{Path, PathBuf};
+use std::{
+    path::{Path, PathBuf},
+    sync::Arc,
+};
 
 use gpui::{
-    Context, Div, Entity, ExternalPaths, FontWeight, PathPromptOptions, StyleRefinement, Window,
-    div, prelude::*, px,
+    ClipboardEntry, Context, Div, Entity, ExternalPaths, FontWeight, Image, PathPromptOptions,
+    StyleRefinement, Window, div, prelude::*, px,
 };
+use letter_mail::{DraftFile, DraftFileRole};
 use rust_i18n::t;
 
 use super::{icon_for, size_label};
@@ -11,7 +15,7 @@ use crate::{
     session::{Session, writing::LetterFile},
     shared::{
         palette::Palette,
-        ui::{IconButton, IconName, TypeScale, dp, icon},
+        ui::{IconButton, IconName, TypeScale, dp, icon, text_field::Paste},
     },
 };
 
@@ -45,6 +49,11 @@ impl AttachmentTray {
         self.files.is_empty()
     }
 
+    /// The size of what is attached, in bytes.
+    pub fn total(&self) -> u64 {
+        self.files.iter().map(|file| file.size).sum()
+    }
+
     /// Everything that belongs to the letter, for its draft.
     pub fn files(&self) -> Vec<LetterFile> {
         let attached = self.files.iter().map(|file| &file.content);
@@ -58,6 +67,11 @@ impl AttachmentTray {
         self.files.clear();
         self.take_in(attached);
         cx.notify();
+    }
+
+    /// Pictures of a quotation, which nobody sees in the tray.
+    pub fn pass_on(&mut self, pictures: Vec<LetterFile>) {
+        self.others = pictures;
     }
 
     fn take_in(&mut self, files: Vec<LetterFile>) {
@@ -87,7 +101,7 @@ impl AttachmentTray {
         cx.notify();
     }
 
-    fn choose(&mut self, cx: &mut Context<Self>) {
+    pub fn choose(&mut self, cx: &mut Context<Self>) {
         let answer = cx.prompt_for_paths(PathPromptOptions {
             files: true,
             directories: false,
@@ -179,10 +193,50 @@ pub fn accept_files<E: InteractiveElement>(
         })
 }
 
+/// Files and pictures from the clipboard join the letter; words go on into the
+/// field that has the keyboard.
+pub fn paste_files<E: InteractiveElement>(surface: E, tray: &Entity<AttachmentTray>) -> E {
+    let tray = tray.clone();
+    surface.capture_action(move |_: &Paste, _, cx| {
+        let entries = cx.read_from_clipboard().map(|item| item.into_entries());
+        let mut has_files = false;
+        for entry in entries.into_iter().flatten() {
+            let files = match entry {
+                ClipboardEntry::ExternalPaths(paths) => paths
+                    .paths()
+                    .iter()
+                    .cloned()
+                    .map(LetterFile::OnDisk)
+                    .collect(),
+                ClipboardEntry::Image(image) => vec![pasted(&image)],
+                ClipboardEntry::String(_) => continue,
+            };
+            has_files = true;
+            tray.update(cx, |tray, cx| {
+                tray.take_in(files);
+                cx.notify();
+            });
+        }
+        if has_files {
+            cx.stop_propagation();
+        }
+    })
+}
+
+fn pasted(image: &Image) -> LetterFile {
+    let kind = image.format.mime_type().rsplit('/').next();
+    let kind = kind.map_or("png", |kind| kind.trim_end_matches("+xml"));
+    LetterFile::Kept(Arc::new(DraftFile {
+        role: DraftFileRole::Attached,
+        name: format!("{}.{kind}", t!("attachment.pasted")),
+        data: image.bytes.clone(),
+    }))
+}
+
 impl Render for AttachmentTray {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let palette = Palette::of(cx);
-        let total: u64 = self.files.iter().map(|file| file.size).sum();
+        let total = self.total();
         let chips = self
             .files
             .iter()

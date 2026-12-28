@@ -24,7 +24,7 @@ pub struct Letters {
     /// Open letters of which only the beginning was here.
     partial: HashSet<MessageId>,
     /// Open letters that may load their pictures.
-    loading: HashSet<MessageId>,
+    pub(super) loading: HashSet<MessageId>,
     /// Shown the other way than the settings say: as text, or as a page.
     switched: HashSet<MessageId>,
     with_pictures: HashSet<MessageId>,
@@ -146,6 +146,9 @@ impl Reader {
             }
             let options = this.letter_options(&message, hides_quotes, cx);
             this.open_again(&letter, options, cx);
+            let loaded = &this.letters.loading;
+            this.answer
+                .update(cx, |answer, cx| answer.show_pictures_of(loaded, cx));
         })
         .detach();
         letter

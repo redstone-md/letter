@@ -1,12 +1,13 @@
 //! Keys of the open mail that act wherever the keyboard is.
 
 use gpui::{App, Context, Div, KeyBinding, Window, actions, prelude::*, px};
+use letter_mail::MessageId;
 
 use super::{Reader, link_walk::LINKS};
 use crate::{
     areas::Area,
     command::{Command, commands, on_open_mail},
-    session::Session,
+    session::{Session, writing::ForwardAs},
     shared::{keys::main_key, ui::Menu},
     workspace::Workspace,
 };
@@ -17,7 +18,10 @@ const PAGE: f32 = 0.88;
 const NOT_WRITING: &str = "Workspace && !TextField";
 const READING: &str = "Workspace && !TextField && !Sheet";
 
-actions!(reader, [SaveAs, PageDown, PageUp]);
+actions!(
+    reader,
+    [SaveAs, PageDown, PageUp, ReplyToAll, Forward, ForwardFile]
+);
 
 pub struct ReaderArea;
 
@@ -26,6 +30,8 @@ impl Area for ReaderArea {
         Menu::bind_keys(cx);
         cx.bind_keys([
             KeyBinding::new(main_key!("s"), SaveAs, Some(NOT_WRITING)),
+            KeyBinding::new("shift-r", ReplyToAll, Some(READING)),
+            KeyBinding::new("f", Forward, Some(READING)),
             KeyBinding::new("space", PageDown, Some(READING)),
             KeyBinding::new("shift-space", PageUp, Some(READING)),
             KeyBinding::new("pagedown", PageDown, Some(READING)),
@@ -34,8 +40,11 @@ impl Area for ReaderArea {
     }
 
     fn commands(&self) -> &'static [Command] {
-        static OF_READER: [Command; 3] = commands! {
+        static OF_READER: [Command; 6] = commands! {
             Decide: "command.do.save", "save", Download, SaveAs, on_open_mail;
+            Decide: "letter.reply_all", "reply", ReplyAll, ReplyToAll, on_open_mail;
+            Decide: "letter.forward", "forward", Forward, Forward, on_open_mail;
+            Decide: "letter.forward_file", "forward", Forward, ForwardFile, on_open_mail;
             Lists: "command.do.page_down", "screen", ChevronDown, PageDown, on_open_mail;
             Lists: "command.do.page_up", "screen", ChevronUp, PageUp, on_open_mail;
         };
@@ -49,6 +58,18 @@ impl Area for ReaderArea {
         }))
         .on_action(cx.listener(|this, _: &PageUp, window, cx| {
             turn(this, false, window, cx);
+        }))
+        .on_action(cx.listener(|this, _: &ReplyToAll, window, cx| {
+            this.reader
+                .update(cx, |reader, cx| reader.focus_reply_to_all(window, cx));
+        }))
+        .on_action(cx.listener(|this, _: &Forward, _, cx| {
+            this.reader
+                .update(cx, |reader, cx| reader.forward_current(ForwardAs::Text, cx));
+        }))
+        .on_action(cx.listener(|this, _: &ForwardFile, _, cx| {
+            this.reader
+                .update(cx, |reader, cx| reader.forward_current(ForwardAs::File, cx));
         }))
     }
 }
@@ -66,6 +87,22 @@ fn turn(workspace: &Workspace, forward: bool, window: &Window, cx: &mut Context<
 }
 
 impl Reader {
+    fn forward_current(&self, way: ForwardAs, cx: &mut Context<Self>) {
+        let session = self.session.read(cx);
+        let id = session.mail.selected.filter(|_| session.mail.is_reading);
+        if let Some(id) = id {
+            self.forward(id, way, cx);
+        }
+    }
+
+    /// The pictures on screen travel along; others would tell their sender.
+    pub(super) fn forward(&self, id: MessageId, way: ForwardAs, cx: &mut Context<Self>) {
+        let has_pictures = self.letters.loading.contains(&id);
+        self.with_message(id, cx, |session, message, cx| {
+            session.forward(message, way, has_pictures, cx);
+        });
+    }
+
     /// Gives the keyboard to the first link of the open mail, so that Tab does
     /// not go through the whole window before. False when there is none.
     pub fn enter_links(&self, window: &mut Window, cx: &mut App) -> bool {

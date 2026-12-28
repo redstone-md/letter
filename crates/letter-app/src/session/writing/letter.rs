@@ -49,12 +49,19 @@ impl Letter {
         }
     }
 
+    /// Moves everybody to the blind copies, so that nobody sees the others.
+    pub fn hide_recipients(&mut self) {
+        let draft = &mut self.draft;
+        draft.bcc.append(&mut draft.to);
+        draft.bcc.append(&mut draft.cc);
+    }
+
     /// Nobody wrote anything. Of an answer the head is filled in already.
     pub fn is_blank(&self) -> bool {
         let draft = &self.draft;
         let has_head = draft.recipients().next().is_some() || !draft.subject.trim().is_empty();
         draft.body.trim().is_empty()
-            && self.files.is_empty()
+            && !self.files.iter().any(LetterFile::is_attached)
             && (self.answers.is_some() || draft.original.is_none() && !has_head)
     }
 }

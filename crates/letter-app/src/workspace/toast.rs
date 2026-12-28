@@ -81,31 +81,62 @@ impl Toast {
     }
 }
 
+impl Toast {
+    /// The last letter, as long as it can come back. No other notice takes its
+    /// place.
+    fn capsule(&self, cx: &Context<Self>) -> Option<Stateful<Div>> {
+        let palette = Palette::of(cx);
+        let letter = self.session.read(cx).writing.recallable.as_ref()?;
+        let words = t!("outbox.leaving", to = letter.to).into_owned();
+        let id = letter.id;
+        let back = Self::button("take-back", t!("outbox.take_back").into_owned(), cx).on_click(
+            cx.listener(move |this, _, _, cx| {
+                this.session
+                    .update(cx, |session, cx| session.recall(id, cx));
+            }),
+        );
+        let capsule = notice_frame("capsule", &words, palette);
+        Some(
+            capsule
+                .child(icon(IconName::MailOpen, dp(16.), gpui::white()))
+                .child(div().min_w_0().truncate().child(words))
+                .child(back),
+        )
+    }
+}
+
+fn notice_frame(id: &'static str, words: &str, palette: Palette) -> Stateful<Div> {
+    div()
+        .id(id)
+        .role(gpui::Role::Status)
+        .aria_label(words.to_owned())
+        .occlude()
+        .max_w(px(640.))
+        .min_w_0()
+        .min_h(dp(32.))
+        .mr(dp(8.))
+        .pl(dp(12.))
+        .pr(dp(4.))
+        .flex()
+        .items_center()
+        .gap(dp(8.))
+        .rounded(px(7.))
+        .bg(palette.note)
+        .text_color(gpui::white())
+        .type_body()
+}
+
 impl Render for Toast {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let palette = Palette::of(cx);
         let notice = self.session.read(cx).notice.clone();
-        div().min_w_0().children(notice.map(|notice| {
+        let capsule = self.capsule(cx);
+        let line = div().min_w_0().flex().items_center().children(capsule);
+        line.children(notice.map(|notice| {
             let fault = notice
                 .is_error
                 .then(|| icon(IconName::Alert, dp(16.), palette.desk_signal));
-            div()
-                .id("toast")
-                .role(gpui::Role::Status)
-                .aria_label(notice.text.clone())
-                .occlude()
-                .max_w(px(640.))
-                .min_h(dp(32.))
-                .mr(dp(8.))
-                .pl(dp(12.))
-                .pr(dp(4.))
-                .flex()
-                .items_center()
-                .gap(dp(8.))
-                .rounded(px(7.))
-                .bg(palette.note)
-                .text_color(gpui::white())
-                .type_body()
+            notice_frame("toast", &notice.text, palette)
                 // An error of a server may be longer than two lines.
                 .when(notice.is_error, |this| {
                     this.tooltip(Tooltip::of(notice.text.clone(), None))

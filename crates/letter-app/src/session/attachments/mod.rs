@@ -11,6 +11,7 @@ use letter_mail::{AttachedFile, MailError, Message, MessageId, MimeParser};
 use rust_i18n::t;
 
 pub use files::is_program;
+pub(super) use original::{original_name, source};
 
 use super::Session;
 use crate::app::triage::Errand;

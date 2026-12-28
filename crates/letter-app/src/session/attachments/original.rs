@@ -122,7 +122,7 @@ impl Session {
     }
 }
 
-async fn source(
+pub(in crate::session) async fn source(
     services: &Services,
     account: &Account,
     message: Message,
@@ -136,7 +136,7 @@ async fn source(
 }
 
 /// The subject as the name of a file.
-fn original_name(subject: &str, kind: &str) -> String {
+pub(in crate::session) fn original_name(subject: &str, kind: &str) -> String {
     let mut name: String = subject
         .chars()
         .map(|letter| match letter {

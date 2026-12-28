@@ -99,6 +99,9 @@ now:
   later_next: "next one %{date}:"
   since: "%{count} since yesterday %{time}"
 case:
+  answer_leaving: "your answer is going out"
+  answer_stuck: "your answer was not sent"
+  answer_unclear: "your answer may not have arrived"
   open_panel: "Open panel"
   reply: "Reply"
 group:

@@ -1,6 +1,8 @@
 _version: 1
 outbox:
-  waits: "Goes out in %{seconds} s"
+  leaving: "Letter to %{to} is leaving"
+  take_back: "Take back"
+  send_as: "Send as %{address}"
   too_late: "It is too late to take it back: the letter is already going out"
   asking: "“%{subject}” was not sent yet, because Letter was closed"
   unclear: "The server did not confirm “%{subject}”. Look into Sent before you send it again."

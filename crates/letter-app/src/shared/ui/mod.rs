@@ -36,6 +36,6 @@ pub use menu::{Menu, MenuClosed, MenuEntry};
 pub use pen::{lines_of, pen_stroke};
 pub use pennant::Pennant;
 pub use smooth_scroll::SmoothScroll;
-pub use text_field::{TextField, TextFieldEvent, line_tools};
+pub use text_field::{LineKind, Mark, TextField, TextFieldEvent, kind_of, marks, writing_tools};
 pub use toggle::{Segmented, Tick, Toggle};
 pub use tooltip::Tooltip;

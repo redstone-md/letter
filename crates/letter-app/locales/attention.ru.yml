@@ -99,6 +99,9 @@ now:
   later_next: "ближайшее %{date}:"
   since: "%{count} со вчерашних %{time}"
 case:
+  answer_leaving: "ваш ответ уходит"
+  answer_stuck: "ваш ответ не отправлен"
+  answer_unclear: "ваш ответ мог не дойти"
   open_panel: "Открыть панель"
   reply: "Ответить"
 group:

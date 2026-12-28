@@ -25,17 +25,25 @@ impl Workspace {
             .enumerate()
             .map(|(index, letter)| {
                 let id = letter.id;
+                let as_main = matches!(letter.way_out, WayOut::SendAsMain(_));
                 let release = match letter.way_out {
                     WayOut::Send => Some(t!("action.send")),
                     WayOut::SendAgain => Some(t!("outbox.send_again")),
                     WayOut::TryAgain => Some(t!("outbox.try_again")),
+                    WayOut::SendAsMain(address) => Some(t!("outbox.send_as", address = address)),
                     WayOut::Wait => None,
                 };
                 let release = release.map(|label| {
                     Button::new(("release", index), label.into_owned())
                         .small()
                         .on_click(cx.listener(move |this, _, _, cx| {
-                            this.update(cx, |session, cx| session.release(id, cx));
+                            this.update(cx, |session, cx| {
+                                if as_main {
+                                    session.send_as_main(id, cx);
+                                } else {
+                                    session.release(id, cx);
+                                }
+                            });
                         }))
                 });
                 let open = Button::new(("recall", index), t!("outbox.open"))

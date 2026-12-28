@@ -6,7 +6,7 @@ use rust_i18n::t;
 
 use super::{Reader, reader_area::SaveAs};
 use crate::{
-    session::Session,
+    session::{Session, writing::ForwardAs},
     shared::{
         keys::shortcut,
         ui::{IconButton, IconName, Menu, MenuClosed, MenuEntry},
@@ -113,9 +113,23 @@ impl Reader {
         );
         let seen = with_key(seen, "M");
         let place = with_key(place, "V");
-        [Some(seen), Some(place), Some(save), files, Some(original)]
-            .into_iter()
-            .flatten()
-            .collect()
+        let forward = |icon, label: &str, way: ForwardAs| {
+            let (reader, id) = (cx.entity().downgrade(), message.id);
+            MenuEntry::new(icon, t!(label).into_owned(), move |_, cx| {
+                reader.update(cx, |this, cx| this.forward(id, way, cx)).ok();
+            })
+        };
+        let pass_on = forward(IconName::Forward, "letter.forward", ForwardAs::Text);
+        let as_file = forward(IconName::Paperclip, "letter.forward_file", ForwardAs::File);
+        let entries = [
+            Some(with_key(pass_on, "F")),
+            Some(as_file),
+            Some(seen),
+            Some(place),
+            Some(save),
+            files,
+            Some(original),
+        ];
+        entries.into_iter().flatten().collect()
     }
 }

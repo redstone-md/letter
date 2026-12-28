@@ -32,6 +32,7 @@ mod waited_for;
 mod why;
 mod why_reach;
 
+pub use action_bar::Decision;
 pub use day_shelf::DayShelf;
 pub use first_look::FirstLookPage;
 pub use later::LaterPage;

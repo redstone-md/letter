@@ -11,6 +11,42 @@ pub enum LineStyle {
     Quote,
 }
 
+/// What a line is by its first signs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LineKind {
+    Words,
+    Bullet,
+    Number,
+    Quote,
+}
+
+/// The kind of a line and its words without the signs. A list inside a quote
+/// counts as quote.
+pub fn kind_of(line: &str) -> (LineKind, &str) {
+    let signs = Signs::of(line);
+    if signs.quote > 0 {
+        return (LineKind::Quote, &line[signs.quote..]);
+    }
+    let kind = match signs.list {
+        // "28. December" is no list.
+        Some(Item {
+            number: Some(number),
+            ..
+        }) if number > 20 => LineKind::Words,
+        Some(Item {
+            number: Some(_), ..
+        }) => LineKind::Number,
+        Some(Item { number: None, .. }) => LineKind::Bullet,
+        None => LineKind::Words,
+    };
+    let start = if kind == LineKind::Words {
+        0
+    } else {
+        signs.len()
+    };
+    (kind, &line[start..])
+}
+
 /// A change of the text and where the cursor stands after it.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct Change {

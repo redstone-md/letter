@@ -122,11 +122,10 @@ impl Session {
         let Some(account) = account.and_then(|id| self.account(&id)) else {
             return self.show(Page::AddAccount, cx);
         };
-        let is_main = account.address.eq_ignore_ascii_case(&sender);
-        let own = account.identity_of(&sender).filter(|_| !is_main);
+        let from = self.identity(account, &sender);
         let account = account.id.clone();
         let draft = Draft {
-            from: own.map(|own| Address::new(&own.name, &own.email)),
+            from,
             to: vec![to],
             ..Draft::default()
         };

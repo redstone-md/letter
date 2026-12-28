@@ -1,14 +1,18 @@
-//! Which letter is in the fields, and where it goes when the page is left.
+//! The letter in the fields: what it holds, how it is kept and sent.
 
-use gpui::{App, Context, Entity, Focusable, Window, prelude::*};
+use gpui::{App, Context, Entity, FocusHandle, Focusable, Window, prelude::*};
 use letter_mail::{Address, Draft};
 use rust_i18n::t;
 
 use crate::{
-    mail::{AttachmentTray, recipients::RecipientField},
+    mail::{
+        AttachmentTray,
+        recipients::RecipientField,
+        writing::{AfterLine, Remedy, Review, SenderChosen, SenderPicker},
+    },
     session::{
-        Page, Session,
-        writing::{DraftKeeper, Letter, Sending, Slot},
+        Session,
+        writing::{DraftKeeper, FollowUp, Letter, Sending, Slot, checks::asks_somebody},
     },
     shared::ui::{TextField, TextFieldEvent},
 };
@@ -16,19 +20,25 @@ use crate::{
 /// Writes a new message, or goes on with a draft.
 pub struct Composer {
     pub(super) session: Entity<Session>,
-    /// The own address the user chose; `None` follows the recipient.
-    pub(super) from: Option<String>,
-    pub(super) is_choosing_sender: bool,
+    pub(super) sender: Entity<SenderPicker>,
     pub(super) to: Entity<RecipientField>,
     pub(super) cc: Entity<RecipientField>,
-    pub(super) has_cc: bool,
+    pub(super) bcc: Entity<RecipientField>,
+    pub(super) has_copies: bool,
     pub(super) subject: Entity<TextField>,
     pub(super) body: Entity<TextField>,
+    pub(super) signature: Entity<TextField>,
+    /// The signature of the address as it was put in. Another text is the
+    /// user's own and stays when the address changes.
+    pub(super) usual_signature: String,
     pub(super) files: Entity<AttachmentTray>,
+    pub(super) after: Entity<AfterLine>,
+    pub(super) review: Entity<Review>,
     pub(super) keeper: Entity<DraftKeeper>,
     /// What the fields do not show: the account, the thread, a quotation.
-    base: Option<Letter>,
-    is_open: bool,
+    pub(super) base: Option<Letter>,
+    pub(super) shows_original: bool,
+    pub(super) is_open: bool,
 }
 
 impl Composer {
@@ -48,17 +58,20 @@ impl Composer {
         };
         let to = recipients("compose.to", cx);
         let cc = recipients("compose.cc", cx);
-        let subject = cx.new(|cx| TextField::new(t!("compose.subject"), cx));
+        let bcc = recipients("compose.bcc", cx);
+        let subject = cx.new(|cx| TextField::new(t!("compose.subject"), cx).labelled());
         let body = cx.new(|cx| {
-            TextField::new(t!("compose.body"), cx)
-                .multiline(false)
-                .frameless()
+            let field = TextField::new(t!("compose.body"), cx).multiline(false);
+            field.formatted().frameless()
         });
-        for field in [&subject, &body] {
-            cx.subscribe(field, |this, _, event: &TextFieldEvent, cx| {
-                if *event == TextFieldEvent::Changed {
-                    this.keep(cx);
-                }
+        let signature = cx.new(|cx| {
+            let field = TextField::new(t!("compose.signature"), cx).multiline(false);
+            field.frameless()
+        });
+        for field in [&subject, &body, &signature] {
+            cx.subscribe(field, |this, _, event: &TextFieldEvent, cx| match event {
+                TextFieldEvent::Changed => this.keep(cx),
+                TextFieldEvent::Submitted => {}
             })
             .detach();
         }
@@ -74,119 +87,56 @@ impl Composer {
         cx.observe(&files, |this, _, cx| this.keep(cx)).detach();
         let keeper = cx.new(|cx| DraftKeeper::new(session.clone(), cx));
         cx.observe(&keeper, |_, _, cx| cx.notify()).detach();
+        let sender = cx.new(|cx| SenderPicker::new(session.clone(), false, cx));
+        cx.subscribe(&sender, |this, _, _: &SenderChosen, cx| this.keep(cx))
+            .detach();
+        let review = cx.new(|_| Review::new(session.clone()));
+        cx.observe(&review, |_, _, cx| cx.notify()).detach();
+        cx.subscribe(&review, |this, _, remedy: &Remedy, cx| {
+            this.put_right(remedy, cx)
+        })
+        .detach();
         Self {
+            after: cx.new(|_| AfterLine::new(session.clone())),
             session,
-            from: None,
-            is_choosing_sender: false,
-            files,
+            sender,
             to,
             cc,
-            has_cc: false,
+            bcc,
+            has_copies: false,
             subject,
             body,
+            signature,
+            usual_signature: String::new(),
+            files,
+            review,
             keeper,
             base: None,
+            shows_original: false,
             is_open: false,
         }
     }
 
-    pub fn focus_first(&self, window: &mut Window, cx: &mut Context<Self>) {
-        let is_begun = !self.to.read(cx).text(cx).is_empty();
-        let field = if is_begun {
-            self.body.focus_handle(cx)
-        } else {
-            self.to.focus_handle(cx)
-        };
-        window.focus(&field, cx);
-    }
-
-    /// Closing the sheet keeps the letter among the drafts, and the next one is
-    /// another letter.
-    fn follow_session(
-        &mut self,
-        session: Entity<Session>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let is_open = session.read(cx).page == Page::Compose;
-        let was_open = std::mem::replace(&mut self.is_open, is_open);
-        let wants_other = session.read(cx).writing.to_open.is_some();
-        if was_open && (!is_open || wants_other) {
-            self.leave(cx);
-        }
-        if let Some(draft) = session.update(cx, |session, _| session.writing.to_open.take()) {
-            let id = draft.id;
-            session.update(cx, |session, _| {
-                session.writing.in_composer = Some(id);
-            });
-            let letter = Letter::from_stored(draft);
-            let slot = Slot::of(id, letter.files.clone());
-            self.keeper
-                .update(cx, |keeper, _| keeper.go_on(letter.clone(), slot));
-            self.show(Some(letter), cx);
-            self.focus_first(window, cx);
-        }
-        cx.notify();
-    }
-
-    fn leave(&mut self, cx: &mut Context<Self>) {
-        let is_kept = self.keeper.update(cx, |keeper, cx| keeper.leave(cx));
-        self.session.update(cx, |session, cx| {
-            session.writing.in_composer = None;
-            if is_kept {
-                session.inform(t!("drafts.kept"), cx);
-            }
-        });
-        self.show(None, cx);
-    }
-
-    fn show(&mut self, letter: Option<Letter>, cx: &mut Context<Self>) {
-        let draft = letter.as_ref().map(|letter| letter.draft.clone());
-        let draft = draft.unwrap_or_default();
-        let files = letter.as_ref().map(|letter| letter.files.clone());
-        self.from = letter
-            .as_ref()
-            .and_then(|letter| self.sender_of(letter, cx));
-        self.is_choosing_sender = false;
-        self.has_cc = !draft.cc.is_empty();
-        self.base = letter;
-        for (field, people) in [(&self.to, draft.to), (&self.cc, draft.cc)] {
-            let typed: Vec<_> = people.iter().map(Address::typed).collect();
-            let text = typed.join(", ");
-            field.update(cx, |field, cx| field.set_text(&text, cx));
-        }
-        for (field, text) in [(&self.subject, draft.subject), (&self.body, draft.body)] {
-            field.update(cx, |field, cx| field.set_text(&text, cx));
-        }
-        self.files
-            .update(cx, |tray, cx| tray.fill(files.unwrap_or_default(), cx));
-    }
-
-    /// The address that a stored letter leaves from.
-    fn sender_of(&self, letter: &Letter, cx: &App) -> Option<String> {
-        let chosen = letter.draft.from.as_ref().map(|from| from.email.clone());
-        let session = self.session.read(cx);
-        let main = || Some(session.account(&letter.account)?.address.clone());
-        chosen.or_else(main)
-    }
-
+    /// The letter as the fields hold it now.
     pub(super) fn letter(&self, cx: &App) -> Option<Letter> {
         let base = self.base.clone();
         let session = self.session.read(cx);
-        let sender = self.sender(cx);
+        let sender = self.sender.read(cx).address(cx);
         let account = session.account(&session.account_with(&sender)?)?;
-        let is_main = account.address.eq_ignore_ascii_case(&sender);
-        let own = account.identity_of(&sender).filter(|_| !is_main);
         let draft = base.as_ref().map(|letter| letter.draft.clone());
+        let signature = self.signature.read(cx).text();
         Some(Letter {
             account: account.id.clone(),
             answers: base.and_then(|letter| letter.answers),
             draft: Draft {
-                from: own.map(|own| Address::new(&own.name, &own.email)),
-                to: Address::parse_list(self.to.read(cx).text(cx)),
-                cc: Address::parse_list(self.cc.read(cx).text(cx)),
+                from: session.identity(account, &sender),
+                to: self.to.read(cx).people(cx),
+                cc: self.cc.read(cx).people(cx),
+                bcc: self.bcc.read(cx).people(cx),
                 subject: self.subject.read(cx).text().trim().to_owned(),
                 body: self.body.read(cx).text().to_owned(),
+                signature: (signature != self.usual_signature)
+                    .then(|| signature.trim_end().to_owned()),
                 ..draft.unwrap_or_default()
             },
             files: self.files.read(cx).files(),
@@ -195,11 +145,47 @@ impl Composer {
     }
 
     pub(super) fn keep(&mut self, cx: &mut Context<Self>) {
+        self.follow_sender(cx);
         if let Some(letter) = self.letter(cx).filter(|_| self.is_open) {
+            let asks = asks_somebody(&letter);
+            self.after.update(cx, |after, cx| after.set_asks(asks, cx));
+            let sender = self.sender.read(cx).address(cx);
+            let looked_at = letter.clone();
+            self.review
+                .update(cx, |review, cx| review.look(looked_at, sender, cx));
             self.keeper
                 .update(cx, |keeper, cx| keeper.touch(letter, cx));
         }
         cx.notify();
+    }
+
+    fn put_right(&mut self, remedy: &Remedy, cx: &mut Context<Self>) {
+        match remedy {
+            Remedy::Attach => self.files.update(cx, AttachmentTray::choose),
+            Remedy::WriteAs(address) => {
+                let address = address.clone();
+                self.sender
+                    .update(cx, |sender, cx| sender.choose(address, cx));
+            }
+            Remedy::HideRecipients => {
+                if let Some(mut letter) = self.letter(cx) {
+                    letter.hide_recipients();
+                    self.show_people(letter.draft, cx);
+                }
+            }
+            Remedy::Replace { address, by } => {
+                if let Some(Letter { mut draft, .. }) = self.letter(cx) {
+                    let everybody = draft.to.iter_mut().chain(&mut draft.cc);
+                    for person in everybody.chain(&mut draft.bcc) {
+                        if person.is(address) {
+                            *person = Address::new("", by);
+                        }
+                    }
+                    self.show_people(draft, cx);
+                }
+            }
+        }
+        self.keep(cx);
     }
 
     pub(super) fn is_ready(&self, cx: &App) -> bool {
@@ -212,36 +198,42 @@ impl Composer {
     }
 
     pub(super) fn send(&mut self, cx: &mut Context<Self>) {
-        let Some(letter) = self.letter(cx).filter(|_| self.is_ready(cx)) else {
+        let Some(mut letter) = self.letter(cx).filter(|_| self.is_ready(cx)) else {
             return;
         };
+        let sender = self.sender.read(cx).address(cx);
+        let may_go =
+            |review: &mut Review, cx: &mut Context<Review>| review.lets_go(&letter, &sender, cx);
+        if !self.review.update(cx, may_go) {
+            return cx.notify();
+        }
+        letter.follow_up = self.after.read(cx).wish(cx).as_ref().map(FollowUp::written);
         let known = self.keeper.update(cx, |keeper, _| keeper.take());
         let slot = known.map_or_else(Slot::default, |(_, slot)| slot);
         let (kept, this) = ((letter.clone(), slot.clone()), cx.entity().downgrade());
+        let owner = self.session.clone();
+        let answers = letter.answers.clone();
         self.session.update(cx, |session, cx| {
-            session.post(
-                letter,
-                slot,
-                Sending::NewMail,
-                cx,
-                move |is_posted, session, cx| {
-                    this.update(cx, |this, cx| {
-                        if is_posted {
-                            this.is_open = false;
-                            this.show(None, cx);
-                        } else {
-                            let (letter, slot) = kept;
-                            this.keeper
-                                .update(cx, |keeper, _| keeper.go_on(letter, slot));
-                        }
-                    })
-                    .ok();
+            let what = Sending::of(answers.as_ref(), session);
+            session.post(letter, slot, what, cx, move |is_posted, cx| {
+                this.update(cx, |this, cx| {
                     if is_posted {
+                        this.is_open = false;
+                        this.show(None, cx);
+                    } else {
+                        let (letter, slot) = kept;
+                        this.keeper
+                            .update(cx, |keeper, _| keeper.go_on(letter, slot));
+                    }
+                })
+                .ok();
+                if is_posted {
+                    owner.update(cx, |session, cx| {
                         session.writing.in_composer = None;
                         session.close_composer(cx);
-                    }
-                },
-            );
+                    });
+                }
+            });
         });
     }
 
@@ -259,5 +251,15 @@ impl Composer {
                 session.discard_letter(slot, letter, cx);
             }
         });
+    }
+}
+
+impl Focusable for Composer {
+    fn focus_handle(&self, cx: &App) -> FocusHandle {
+        if self.to.read(cx).people(cx).is_empty() {
+            self.to.focus_handle(cx)
+        } else {
+            self.body.focus_handle(cx)
+        }
     }
 }

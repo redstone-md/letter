@@ -1,135 +1,204 @@
-use gpui::{Context, Div, Focusable, Window, div, prelude::*, px};
+//! The sheet of a letter: its head, its text, what is worth a look, "Send".
+
+use gpui::{AnyElement, Context, Div, Focusable, Window, div, prelude::*, px};
+use letter_mail::LARGEST_UPLOAD;
 use rust_i18n::t;
 
 use super::Composer;
 use crate::{
     attention::TextLink,
-    mail::{accept_files, attach_button},
+    mail::{accept_files, attach_button, attachments::paste_files, case_card::air_mail},
     session::Session,
     shared::{
         dates::DateLabel,
         keys::shortcut,
         palette::Palette,
-        ui::{Button, IconButton, IconName, TypeScale, dp, line_tools},
+        ui::{Button, IconButton, IconName, TypeScale, dp, writing_tools},
     },
 };
 
+/// The words before the fields, one below the other.
+const NAMES: f32 = 84.;
+
 impl Composer {
-    fn head(&self, cx: &Context<Self>) -> Div {
+    fn row(name: &str, field: impl IntoElement, cx: &Context<Self>) -> Div {
         div()
             .flex()
             .items_center()
             .gap(dp(8.))
             .child(
                 div()
-                    .flex_1()
-                    .whitespace_nowrap()
-                    .type_title()
-                    .child(t!("compose.title").into_owned()),
+                    .flex_none()
+                    .w(dp(NAMES))
+                    .truncate()
+                    .text_color(Palette::of(cx).muted)
+                    .child(name.to_owned()),
             )
-            .child(self.sender_choice(cx))
+            .child(div().flex_1().min_w_0().child(field))
     }
 
-    fn recipients(&self, cx: &Context<Self>) -> Div {
-        let more = (!self.has_cc).then(|| {
+    fn head(&self, cx: &Context<Self>) -> Div {
+        let more = (!self.has_copies).then(|| {
             TextLink::new(
                 "add-copy",
-                t!("compose.cc"),
+                t!("compose.add_copies"),
                 cx.listener(|this, _, window, cx| {
-                    this.has_cc = true;
+                    this.has_copies = true;
                     window.focus(&this.cc.focus_handle(cx), cx);
                     cx.notify();
                 }),
             )
         });
+        let to = Self::row(&t!("compose.to"), self.to.clone(), cx);
         div()
             .flex()
             .flex_col()
-            .gap(dp(12.))
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(dp(12.))
-                    .child(div().flex_1().min_w_0().child(self.to.clone()))
-                    .children(more),
-            )
-            .when(self.has_cc, |this| this.child(self.cc.clone()))
+            .flex_none()
+            .gap(dp(8.))
+            .child(Self::row(&t!("compose.sender"), self.sender.clone(), cx))
+            .child(to.children(more))
+            .when(self.has_copies, |this| {
+                this.child(Self::row(&t!("compose.cc"), self.cc.clone(), cx))
+                    .child(Self::row(&t!("compose.bcc"), self.bcc.clone(), cx))
+            })
+            .child(Self::row(&t!("compose.subject"), self.subject.clone(), cx))
     }
 
-    fn body_field(&self, cx: &Context<Self>) -> impl IntoElement + use<> {
+    /// What the user writes, the signature below it, and the earlier mail.
+    fn page(&self, cx: &Context<Self>) -> impl IntoElement + use<> {
+        let palette = Palette::of(cx);
+        let is_signed = !self.signature.read(cx).text().is_empty();
+        let has_signature = is_signed || !self.usual_signature.is_empty();
         div()
             .id("compose-body")
             .flex_1()
-            .min_h_0()
-            .p(dp(12.))
+            .min_h(dp(96.))
+            .px(dp(12.))
+            .py(dp(10.))
             .overflow_y_scroll()
             .rounded(px(7.))
             .border_1()
-            .border_color(Palette::of(cx).bar)
+            .border_color(palette.bar)
             .on_click(cx.listener(|this, _, window, cx| {
                 window.focus(&this.body.focus_handle(cx), cx);
             }))
-            .child(self.body.clone())
+            .child(div().min_h(dp(72.)).child(self.body.clone()))
+            .when(has_signature, |this| {
+                this.child(
+                    div()
+                        .id("signature")
+                        .pt(dp(12.))
+                        .text_color(palette.muted)
+                        .on_click(|_, _, cx| cx.stop_propagation())
+                        .child("--")
+                        .child(self.signature.clone()),
+                )
+            })
+            .children(self.original(cx))
+    }
+
+    fn note(&self, cx: &Context<Self>) -> Div {
+        let stays_here = self.files.read(cx).total() > LARGEST_UPLOAD as u64;
+        let saved_at = self.keeper.read(cx).saved_at;
+        let saved = saved_at.map_or_else(
+            || t!("compose.keeps"),
+            |at| t!("drafts.saved_at", time = DateLabel::new(at).time()),
+        );
+        let note = if stays_here && saved_at.is_some() {
+            format!("{saved} · {}", t!("drafts.files_here"))
+        } else {
+            saved.into_owned()
+        };
+        div()
+            .flex_1()
+            .min_w_0()
+            .truncate()
+            .type_note()
+            .text_color(Palette::of(cx).muted)
+            .child(note)
     }
 
     fn foot(&self, cx: &Context<Self>) -> Div {
         let is_blank = self.letter(cx).is_none_or(|letter| letter.is_blank());
-        let saved_at = self.keeper.read(cx).saved_at;
-        let note = saved_at.map_or_else(
-            || t!("compose.keeps"),
-            |at| t!("drafts.saved_at", time = DateLabel::new(at).time()),
-        );
-        let send = Button::new("send", t!("action.send"))
+        let is_held = self.review.read(cx).has_lines();
+        let label = if is_held {
+            t!("compose.send_anyway")
+        } else {
+            t!("action.send")
+        };
+        let send = Button::new("send", label)
             .icon(IconName::Send)
             .key(shortcut("↵"))
             .primary()
             .disabled(!self.is_ready(cx))
             .on_click(cx.listener(|this, _, _, cx| this.send(cx)));
         // Leaving keeps the draft in every case; the words say so before.
-        let leave = Button::new("leave-compose", t!("compose.leave")).on_click(cx.listener(
-            |this, _, _, cx| {
+        let leave = Button::new("leave-compose", t!("compose.leave"))
+            .key("Esc")
+            .on_click(cx.listener(|this, _, _, cx| {
                 this.session.update(cx, Session::show_home);
-            },
-        ));
+            }));
         let delete = IconButton::new("delete-draft", IconName::Trash, t!("drafts.discard"))
             .on_click(cx.listener(|this, _, _, cx| this.discard(cx)));
         div()
             .flex()
+            .flex_none()
             .items_center()
             .gap(dp(8.))
             .child(attach_button(&self.files))
-            .child(line_tools(&self.body, cx))
+            .child(writing_tools(&self.body, cx))
             .when(!is_blank, |this| this.child(delete))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .type_note()
-                    .text_color(Palette::of(cx).muted)
-                    .child(note.into_owned()),
-            )
+            .child(div().flex_1())
             .child(leave)
             .child(send)
+    }
+
+    fn title(&self) -> String {
+        let is_answer = self.base.as_ref().is_some_and(|it| it.answers.is_some());
+        if is_answer {
+            t!("compose.answer_title").into_owned()
+        } else {
+            t!("compose.title").into_owned()
+        }
     }
 }
 
 impl Render for Composer {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let has_files = !self.files.read(cx).is_empty();
-        accept_files(div(), &self.files, cx)
+        let has_lines = self.review.read(cx).has_lines();
+        let part = |part: AnyElement| div().flex_none().child(part);
+        let surface = accept_files(div(), &self.files, cx);
+        paste_files(surface, &self.files)
+            .relative()
             .size_full()
-            .p(dp(24.))
+            .py(dp(20.))
+            .pr(dp(24.))
+            .pl(dp(32.))
             .flex()
             .flex_col()
             .gap(dp(12.))
             .type_body()
+            // Not sent yet: the edge of the envelope.
+            .child(air_mail(cx))
+            .child(part(
+                div()
+                    .flex()
+                    .items_baseline()
+                    .gap(dp(16.))
+                    .child(div().type_title().child(self.title()))
+                    .child(self.note(cx).text_right())
+                    .into_any_element(),
+            ))
             .child(self.head(cx))
-            .child(self.recipients(cx))
-            .child(self.subject.clone())
-            .child(self.body_field(cx))
-            .when(has_files, |this| this.child(self.files.clone()))
+            .child(self.page(cx))
+            .when(has_files, |this| {
+                this.child(part(self.files.clone().into_any_element()))
+            })
+            .when(has_lines, |this| {
+                this.child(part(self.review.clone().into_any_element()))
+            })
+            .child(part(self.after.clone().into_any_element()))
             .child(self.foot(cx))
     }
 }

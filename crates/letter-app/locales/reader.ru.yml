@@ -1,5 +1,6 @@
 _version: 1
 attachment:
+  pasted: "Картинка"
   attach: "Прикрепить файлы"
   downloading: "Загружаю…"
   load_rest: "Загрузить письмо целиком"
@@ -9,6 +10,8 @@ attachment:
   save_all: "Сохранить все"
   too_large: "Вместе %{size}: многие серверы столько не примут"
 field:
+  bold: "Полужирный"
+  link: "Ссылка"
   bullets: "Список"
   numbers: "Нумерованный список"
   quote: "Цитата"
@@ -95,6 +98,9 @@ card:
   save: "Сохранить"
   cancel: "Отмена"
 letter:
+  reply_all: "Ответить всем"
+  forward: "Переслать"
+  forward_file: "Переслать файлом"
   links_of_design: "Ссылки из оформления"
   page: "Письмо в оформлении отправителя"
   more: "Ещё"
@@ -186,4 +192,5 @@ reply:
   after: "После отправки:"
   close: "закрыть дело"
   keep: "оставить в «Сейчас»"
-  wait: "ждать ответа, не дольше чем до %{date}"
+  wait: "вернуть, если не ответят до %{date}"
+  other_date: "Другой день"
