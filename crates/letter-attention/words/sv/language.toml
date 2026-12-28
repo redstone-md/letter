@@ -5,6 +5,15 @@ name = "Swedish"
 trust = "partial"
 # What a short text is easily taken for.
 relatives = ["nb", "da"]
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "januari", "jan", "februari", "feb", "mars", "april", "apr", "maj", "juni", "jun", "juli", "jul",
+  "augusti", "aug", "september", "sept", "sep", "oktober", "okt", "november", "nov", "december",
+  "dec",
+]
+weekdays = [
+  "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag", "söndag",
+]
 # Every letter outside a to z, small.
 letters = "åäöé"
 # The most frequent words of the language, the most frequent first.
@@ -30,7 +39,20 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "konto", "faktura", "betalning", "beställning", "avtal", "leverans", "bokning", "spärras",
-  "spärrat", "stängs", "avstängt", "uppsägning", "förfallodag", "påminnelse", "bekräftelse",
-  "prenumeration", "avslutas", "raderas",
+  "konto", "kontot", "faktura", "fakturan", "fakturor", "betalning", "betalningen", "betala",
+  "beställning", "beställningen", "order", "avtal", "avtalet", "leverans", "leveransen", "bokning",
+  "bokningen", "spärras", "spärrat", "spärrad", "stängs", "avstängt", "avstängd", "uppsägning",
+  "uppsagd", "förfallodag", "förfaller", "förfallen", "påminnelse", "påminnelsen", "bekräftelse",
+  "prenumeration", "prenumerationen", "abonnemang", "avslutas", "raderas", "lösenord", "kund",
+  "kundnummer", "ärende", "ärendet", "ansökan", "kallelse", "möte", "mötet", "inbjudan",
+  "inloggning", "driftstörning", "underhåll", "avbrott", "försäkring", "hyra", "hyran", "skola",
+  "skolan", "anmälan", "sista", "idag", "imorgon", "januari", "februari", "augusti", "december",
+  "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag", "söndag",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okej", "ja", "nej", "tack", "tackar", "mycket", "så", "stort", "bra", "absolut", "visst",
+  "självklart", "gärna", "perfekt", "toppen", "super", "kanon", "uppfattat", "förstått", "klart",
+  "fixat", "hej", "hejdå", "vi", "ses", "hörs", "det", "går", "låter", "jag", "gör", "dig", "er",
+  "stämmer", "precis",
 ]
