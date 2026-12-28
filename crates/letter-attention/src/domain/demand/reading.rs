@@ -11,12 +11,17 @@ use super::{
     hits::Hits,
     lexicon::{Lexicon, Topic},
     objects::ObjectIndex,
+    reports::faults,
     rest::Rest,
     tokens::Span,
+    withdrawn::withdraw,
     zones::{Zone, leaves_a_middle},
 };
 use crate::{
-    domain::{automatic::Machine, dates, dates::Clock, language::language_of, question::questions},
+    domain::{
+        automatic::Machine, dates, dates::Clock, language::language_of, question::questions,
+        structure,
+    },
     model::{
         deadline::{AnswerWay, Deadline},
         evidence::Evidence,
@@ -30,7 +35,7 @@ use crate::{
 /// Enough to explain a place; a hostile mail could hold thousands.
 const MOST_FINDINGS: usize = 400;
 
-/// The word rules for ru, uk, cs and en.
+/// The word rules for ru, uk, cs and en, and what the form of a mail says.
 pub struct WordRules {
     lexicon: &'static Lexicon,
 }
@@ -68,8 +73,10 @@ impl LanguageRules for WordRules {
             clock: Clock::new(evidence),
             language,
             by_machine: is_by_machine(content),
+            is_over: structure::is_marked_over(&content.subject),
         };
         let mut findings: Vec<Finding> = zones.iter().flat_map(|zone| reading.zone(zone)).collect();
+        findings.extend(faults(self.lexicon, &zones, reading.is_over));
         findings.extend(short_note(content, &findings));
         findings.extend(answers_in_quote(content));
         if !findings
@@ -127,6 +134,8 @@ struct Reading<'a> {
     clock: Clock,
     language: Option<Language>,
     by_machine: bool,
+    /// The subject says that the reported fault is over.
+    is_over: bool,
 }
 
 impl Reading<'_> {
@@ -148,6 +157,9 @@ impl Reading<'_> {
         hits.losses
             .extend(endings.iter().filter_map(|ending| ending.as_loss()));
         let mut found = Found::new(zone);
+        for words in withdraw(&mut hits, zone, self.by_machine, self.is_over) {
+            found.add(What::Withdrawn, words);
+        }
         for (loss, words) in &hits.losses {
             found.add(What::Loss(*loss), *words);
         }

@@ -75,6 +75,7 @@ fn label(what: &What) -> Vec<String> {
             Loss::Legal => "legal",
             Loss::Overdue => "overdue",
             Loss::PaymentFailed => "unpaid",
+            Loss::Fault => "fault",
         }),
         What::Deadline(deadline) if deadline.basis == DeadlineBasis::AtOnce => one("now"),
         What::Deadline(deadline) => {
@@ -101,6 +102,7 @@ fn label(what: &What) -> Vec<String> {
         | What::ExistingService
         | What::SaysMore
         | What::SeeQuote
-        | What::Notable => Vec::new(),
+        | What::Notable
+        | What::Withdrawn => Vec::new(),
     }
 }

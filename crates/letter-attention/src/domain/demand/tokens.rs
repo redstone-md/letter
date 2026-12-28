@@ -24,6 +24,22 @@ const ABBREVIATIONS: &[&str] = &[
     "им", "руб", "тел", "вул", "ім", "див", "тис", "тыс", "грн", "напр", "дн", "янв", "фев", "авг",
 ];
 
+const GERMAN_MONTHS: [&str; 13] = [
+    "Januar",
+    "Jänner",
+    "Februar",
+    "März",
+    "April",
+    "Mai",
+    "Juni",
+    "Juli",
+    "August",
+    "September",
+    "Oktober",
+    "November",
+    "Dezember",
+];
+
 /// One word or sign. `start..end` are bytes of the source.
 #[derive(Debug, Clone, Copy)]
 pub struct Token {
@@ -237,11 +253,23 @@ impl Text {
         }
         let is_ordinal = word.len() <= 2 && word.bytes().all(|byte| byte.is_ascii_digit());
         if is_ordinal {
-            return follows.is_none_or(char::is_uppercase);
+            return follows.is_none_or(char::is_uppercase) && !begins_with_month(after);
+        }
+        // "2027. január 10.": the year stands first in Hungarian.
+        let is_year = word.len() == 4 && word.starts_with("20");
+        if is_year && follows.is_some_and(char::is_lowercase) {
+            return false;
         }
         let is_initial = word.chars().count() == 1 && word != "i" && word != "я" && word != "г";
         !(is_initial || ABBREVIATIONS.contains(&word))
     }
+}
+
+/// "5. Januar": German writes the month with a capital.
+fn begins_with_month(text: &str) -> bool {
+    let text = text.trim_start();
+    let end = text.find(|sign: char| !sign.is_alphabetic());
+    GERMAN_MONTHS.contains(&text.get(..end.unwrap_or(text.len())).unwrap_or_default())
 }
 
 fn joins(before: Option<char>, after: Option<char>) -> bool {

@@ -12,6 +12,7 @@ use crate::{
     model::{
         decision::Act,
         facts::MailKind,
+        finding::What,
         parties::Party,
         placement::UnclearGroup,
         reason::{Reason, ReasonValue, Rule},
@@ -76,6 +77,10 @@ pub(super) fn ordinary(context: &Context) -> Option<Decided> {
         return None;
     }
     let facts = context.facts;
+    // Threats and faults that the mail takes back stay in sight all the same.
+    if context.counted().any(|found| found.what == What::Withdrawn) {
+        return None;
+    }
     // The rules that found nothing do not know the words of other languages.
     let is_understood = facts.text.language.is_some();
     if rules::is_cancelled(context) {

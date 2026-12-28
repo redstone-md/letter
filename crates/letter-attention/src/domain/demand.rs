@@ -11,9 +11,11 @@ mod matcher;
 mod objects;
 mod pattern;
 mod reading;
+mod reports;
 mod rest;
 mod tokens;
 mod vocabulary;
+mod withdrawn;
 mod zones;
 
 pub use hits::Hits;

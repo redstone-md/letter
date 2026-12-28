@@ -1,4 +1,5 @@
-//! The word lists of the four languages, ready for searching.
+//! The word lists of the four languages and a short one of their neighbours,
+//! ready for searching.
 
 use std::{collections::BTreeMap, sync::LazyLock};
 
@@ -21,6 +22,7 @@ static LEXICON: LazyLock<Lexicon> = LazyLock::new(|| {
         include_str!("../../../words/ru.toml"),
         include_str!("../../../words/uk.toml"),
         include_str!("../../../words/cs.toml"),
+        include_str!("../../../words/neighbours.toml"),
     ])
 });
 

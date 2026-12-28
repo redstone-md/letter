@@ -21,6 +21,10 @@ impl Reader<'_> {
         let is_spoken = matches!(meaning, Meaning::Day(day) if day.shape == Shape::Spoken);
         let anchor = context.anchor(words, is_plain, is_plain && is_spoken)?;
         let ends = lead == Lead::Ends || (lead == Lead::None && anchor.is_ending);
+        let is_today = matches!(meaning, Meaning::Day(day) if self.clock.today() == day.date);
+        if is_plain && is_today && anchor.is_event {
+            return None;
+        }
         let is_dated = |is_exact: bool| !is_exact && self.clock.is_uncertain;
         let (at, other_reading, basis, is_uncertain) = match meaning {
             Meaning::Span(amount) => {

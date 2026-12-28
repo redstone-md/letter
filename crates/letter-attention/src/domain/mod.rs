@@ -15,6 +15,7 @@ mod relation;
 pub(crate) mod role;
 pub(crate) mod rules;
 pub mod sender;
+mod structure;
 pub(crate) mod texts;
 
 pub use demand::WordRules;

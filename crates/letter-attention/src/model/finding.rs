@@ -55,6 +55,9 @@ pub enum What {
     /// A day that lies ahead, or a cancellation the user asked for: too little
     /// to raise a mail, too much to call it ordinary.
     Notable,
+    /// Words of a loss that the mail itself takes back: a quoted headline, or
+    /// a fault marked as over. They open no case, and the mail stays in sight.
+    Withdrawn,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -67,6 +70,8 @@ pub enum Loss {
     Legal,
     Overdue,
     PaymentFailed,
+    /// A log or a report of a machine says that its work failed.
+    Fault,
 }
 
 /// Mail that a machine sent in answer. It never ends a wait.

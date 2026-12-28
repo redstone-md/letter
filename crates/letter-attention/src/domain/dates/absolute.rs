@@ -39,6 +39,7 @@ impl DayReader<'_> {
         self.in_figures(at)
             .or_else(|| self.day_then_month(at))
             .or_else(|| self.month_then_day(at))
+            .or_else(|| self.year_first(at))
             .or_else(|| self.weekday(at))
             .or_else(|| self.spoken(at))
             .or_else(|| self.day_of_month(at))
@@ -153,6 +154,11 @@ impl DayReader<'_> {
         let day = small(self.word(at)?, 99)?;
         let month_at = self.skip(at + 1);
         let month = self.month(month_at)?;
+        // "The act of 29 August 1997" is no day of this year.
+        let is_long_ago = |word: &str| word.len() == 4 && word.starts_with("19");
+        if self.word(self.skip(month_at + 1)).is_some_and(is_long_ago) {
+            return None;
+        }
         Some(self.with_year(month, day, month_at + 1))
     }
 
@@ -166,6 +172,15 @@ impl DayReader<'_> {
         };
         let day = small(self.word(day_at)?, 31)?;
         Some(self.with_year(month, day, day_at + 1))
+    }
+
+    /// 2027. január 10.
+    fn year_first(&self, at: usize) -> Option<(Day, usize)> {
+        let year = year(self.word(at)?)?;
+        let month_at = self.skip(at + 1);
+        let month = self.month(month_at)?;
+        let day = small(self.word(month_at + 1)?, 31)?;
+        Some((Day::exact(date(year, month, day)), month_at + 2))
     }
 
     fn with_year(&self, month: u32, day: u32, after: usize) -> (Day, usize) {
@@ -196,12 +211,12 @@ impl DayReader<'_> {
         ];
         let word = self.word(at)?;
         let found = self.words.weekdays.iter().position(|day| day.has(word))?;
-        // "Friday, 15 January": the date says more.
+        // "Friday, 15 January", "Freitag, den 8. Januar": the date says more.
         let mut next = at + 1;
         while next < at + 4
             && self
                 .word(next)
-                .is_some_and(|word| word == "," || word == "." || self.words.this.has(word))
+                .is_some_and(|word| matches!(word, "," | "." | "den") || self.words.this.has(word))
         {
             next += 1;
         }

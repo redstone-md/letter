@@ -6,10 +6,12 @@ use letter_core::PortError;
 
 use super::context::Context;
 use crate::{
+    domain::structure::names_address,
     model::{
+        deadline::DeadlineBasis,
         evidence::Evidence,
         facts::{Facts, MailKind},
-        finding::{Finding, What},
+        finding::{Finding, Loss, What},
         text::TextPrint,
     },
     ports::history::History,
@@ -22,7 +24,10 @@ const SHARED: usize = 2;
 
 pub(crate) fn is_one(context: &Context) -> bool {
     let facts = context.facts;
-    is_marked(context.evidence)
+    // Services put the marks of a newsletter on the reports of their machines.
+    let is_report = context.losses().any(|(loss, _)| loss == Loss::Fault);
+    !is_report
+        && is_marked(context.evidence)
         && matches!(
             facts.kind,
             MailKind::Newsletter | MailKind::Advert | MailKind::Social
@@ -58,9 +63,21 @@ pub(super) fn needs_no_look(context: &Context) -> bool {
     context.has_known_pattern || !has(|what| matches!(what, What::Question | What::Request))
 }
 
+/// "The certificate of api.example.com expires on 3 January." Registrars and
+/// monitors send this with the marks of a newsletter. An offer expires as well,
+/// so the sentence must name the thing by its address.
+pub(crate) fn ends_something(context: &Context) -> bool {
+    context.losses().any(|(loss, _)| loss == Loss::Expires)
+        && context.deadlines().any(|(deadline, _)| {
+            deadline.basis == DeadlineBasis::Ends && names_address(&deadline.quote.text)
+        })
+}
+
 /// The first words for which a newsletter is not simply ordinary.
 pub(super) fn notable<'a>(context: &Context<'a>) -> Option<&'a Finding> {
-    context.counted().find(|found| found.what == What::Notable)
+    context
+        .counted()
+        .find(|found| matches!(found.what, What::Notable | What::Withdrawn))
 }
 
 /// Whether earlier mail of the sender has the same subject line or shares its

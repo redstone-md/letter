@@ -141,7 +141,7 @@ impl Refusals {
                 let is_advice = self.advice.get(text.sentence_of(span)) == Some(&true);
                 !is_advice && !self.is_about_other(lexicon, text, loss, core)
             }
-            Loss::Abuse | Loss::Legal | Loss::Overdue | Loss::PaymentFailed => true,
+            Loss::Abuse | Loss::Legal | Loss::Overdue | Loss::PaymentFailed | Loss::Fault => true,
         }
     }
 

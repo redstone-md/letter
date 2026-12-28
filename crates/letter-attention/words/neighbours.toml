@@ -1,0 +1,140 @@
+# German, Polish, Slovak, Hungarian and Romanian: only the words that state a
+# loss, ask for something or name a day. The notation is explained in
+# `words/en.toml`.
+#
+# Such mail counts as written in an unknown language: these words may raise it
+# to Needs me, and nothing here can make it ordinary. All lists are searched in
+# every mail, so a word that means something else in English, Russian,
+# Ukrainian or Czech (accents do not count) has no place here.
+
+[sets]
+de_thing = ["konto", "anschluss", "vertrag*", "zugang", "domain*", "belieferung", "versorgung", "strom", "karte", "server*", "betrieb", "website"]
+de_lock = ["gesperrt", "sperren", "sperrung", "abgeschaltet", "abschalten", "abschaltung", "unterbrechen", "untersagen", "gelöscht"]
+de_act = ["überweisen", "zahlen", "bezahlen", "begleichen", "senden", "schicken", "übermitteln", "übersenden", "reichen", "geben", "bringen", "teilen", "nennen", "bestätigen", "vereinbaren", "verlängern", "erneuern", "unterschreiben", "ergänzen", "antworten", "laden", "wählen", "entscheiden"]
+pl_thing = ["dostaw*", "energii", "konta", "konto", "kontem", "usług*", "dostęp*", "domen*", "umow*"]
+pl_lock = ["wstrzyman*", "wstrzymamy", "wstrzymać", "odłączen*", "odłączymy", "zablokowan*", "zablokujemy", "zawieszen*", "zawiesimy", "ograniczen*", "ograniczymy", "ograniczyć", "usunięt*", "wyłączen*", "wyłączymy"]
+hu_lock = ["felfüggesztjük", "felfüggesztés*", "felfüggesztésre", "korlátozzuk", "letiltjuk", "letiltás*", "kikapcsoljuk", "megszüntetjük", "töröljük"]
+ro_thing = ["contul*", "accesul", "serviciul*", "serviciile", "furnizarea", "domeniul*", "contractul*"]
+ro_lock = ["suspendat*", "suspendare*", "blocat*", "restricționat*", "închis*", "șters*"]
+sk_thing = ["účet", "účtu", "služb*", "prívod*", "dodávk*", "prístup*", "domén*", "zmluv*"]
+sk_lock = ["pozastavíme", "prerušíme", "odpojíme", "odpojen*", "uzavretý", "uzavretá", "uzavrieme", "zablokujeme", "obmedzíme", "obmedzen*", "vymažeme"]
+
+[words]
+suspended = [
+  "{de_thing} ~~ {de_lock}", "{de_lock} ~ {de_thing}",
+  "{pl_thing} ~~ {pl_lock}", "{pl_lock} ~ {pl_thing}",
+  "{sk_thing} ~~ {sk_lock}", "{sk_lock} ~ {sk_thing}",
+  "{ro_thing} ~ {ro_lock}", "{ro_lock} ~ {ro_thing}",
+  "{hu_lock}",
+]
+expires = [
+  "(domain*|frist*|leihfrist|zertifikat*|ausweis|karte|lizenz*) ~~ (endet|abgelaufen|ablaufen)", "läuft ~~ ab", "ablaufdatum",
+  "(ważnoś*|domen*|licencj*|certyfikat*) ~~ (kończy|wygasa|wygaśnie|upływa|wygasła)",
+  "platnosť* ~~ (končí|uplynie|vyprší)",
+  "(érvényesség*|domain*|tanúsítvány*) ~~ (lejár|megszűnik)",
+  "(domeniul*|certificatul*|valabilitatea) ~~ (expiră|expira)",
+]
+overdue = [
+  "(mahnung|mahnkosten|mahngebühr*|zahlungserinnerung|säumnisgebühr*|zahlungsrückstand|zahlungsverzug|überfällig*)", "offener (gesamtbetrag|betrag)", "(keinen|kein) ~ (eingang|zahlungseingang)", "(liegt|liegen) ~~ nicht vor",
+  "(zaległoś*|zaległe*|windykacj*|nieopłacon*|przeterminowan*)", "wezwanie do (zapłaty|uregulowania)", "brak (wpłaty|zapłaty)",
+  "(upomienk*|omeškan*|neuhraden*|nezaplaten*)",
+  "(tartozás*|számlatartozás*|hátralék*)", "fizetési felszólítás*",
+  "(restanț*|restanțier*|neachitat*|penalități)",
+]
+payment_failed = [
+  "(lastschrift*|zahlung|abbuchung*|überweisung) ~~ (zurückgegeben|fehlgeschlagen|abgelehnt|nicht ~ (eingelöst|ausgeführt|abgebucht))",
+  "(płatnoś*|przelew*) ~~ (odrzucon*|nie powiod*|nieudan*)",
+  "(platb*|inkas*) ~~ (zamietnut*|zlyhal*|neprebehl*)",
+  "(fedezethiány*|sikertelen ~~ (átutalás*|fizetés*|terhelés*))",
+  "plata ~~ (respinsă|eșuată|nereușită)",
+]
+legal = [
+  "(verspätungszuschlag|bußgeld*|inkassobüro|gerichtlich*|rechtsstreit|mahnbescheid*|zwangsvollstreckung)",
+  "(komornik*|komornicz*)", "postępowani* ~ sądow*", "kar* (porządkow*|umown*|pienięż*)",
+  "(exekúci*|exekútor*|súdnou cestou)",
+  "(bírság*|pótdíj*|jogi út*|végrehajtás*)",
+  "(în instanță|în judecată|executor* judecătoresc*)",
+]
+demand = [
+  "(brauchen|benötigen) wir ~ (von ihnen|von jedem|noch)?", "wir ~ (brauchen|benötigen)", "(fehlt|fehlen) (uns|mir|noch)", "(sie müssen|müssen sie)", "ich bitte sie", "wir bitten ~ (um|sie)", "(ohne|andernfalls|sonst) ~~ (kann|können|wird|werden|verfällt) ~ (nicht|kein*)", "gelegenheit ~~ (stellung|stellungnahme)", "nicht ~~ verlängert",
+  "(należy|trzeba|musi pan|musi pani|muszą państwo) ~ (złożyć|zapłacić|przesłać|podać|uregulować|dostarczyć|podpisać|potwierdzić)", "(wzywa|wzywamy) ~",
+  "(musíte|musíš|potrebujeme|potrebujem) ~ (vedieť|dostať|poslať|zaplatiť|potvrdiť|objednať|vyplniť)", "inak ~~ (nebude|prepadne|zanikne)",
+  "(szükségünk van|szükséges ~ (befizetni|megküldeni|jóváhagyni)|amennyiben ~~ nem ~ (érkezik|kapjuk))", "(ha|amennyiben) ~~ nem kapjuk",
+  "se depun ~~ până", "trebuie să ~ (depună|depuneți|plătiți|trimiteți|semnați|confirmați|prezentați)", "(dacă|până) ~~ nu ~ (ajunge|primim|plătiți)",
+]
+request = [
+  "bitte ~ {de_act}", "{de_act} sie",
+  "(prosimy|proszę|prosi się) o ~", "prosimy ~ (przesłać|zapłacić|podać|potwierdzić|uregulować)",
+  "(pošlite|uhraďte|zaplaťte|vyberte|oznámte|nahláste|vyplňte|podpíšte|doplňte)",
+  "kérjük ~~ (rendezze|fizesse|küldje|gondoskodjon|erősítse|indítsa|jelezze|töltse|csatolja)", "(küldd|írd|szólj|hívj)",
+  "(vă rugăm|vă rog|te rog) ~~ (achitați|plătiți|trimiteți|confirmați|comunicați|semnați|completați|prezentați|trimite|confirma|spune)", "zi mi",
+]
+not_needed = [
+  "bitte ~ (beachten|nicht) ~", "(können|kannst) ~~ (widersprechen|kündigen|widerrufen)", "(môžete|môžeš) ~ (podať|vrátiť|zmeniť|zrušiť)", "(można|mogą państwo) ~ (zwrócić|zmienić|złożyć)",
+  "(müssen|brauchen|musst|brauchst|müsst) ~ (nichts|nicht) ~", "nichts ~ (tun|unternehmen|veranlassen)", "(kein|keine|keinen) ~ (mahn*|handlungsbedarf|sperrung|eile)",
+  "nie ~ (trzeba|musi|muszą|należy|potrzeba|wymagane|jest wymagane) ~", "(prosimy|proszę) ~ nie ~", "brak zaległości",
+  "(nie je|nie sú) ~ (potrebné|nutné|treba) ~", "(nemusíte|nemusíš|netreba) ~",
+  "(nem kell|nincs szükség|nincs teendő*|nem szükséges) ~", "nincs ~ (tartozás*|hátralék*)", "(tartozás*|fizetnivaló*) nincs",
+  "(nu trebuie|nu este ~ nevoie|nu este necesar*|nu e nevoie) ~", "nu (aveți|ai|există) ~ (restanț*|datorii|penalități)", "(vă rugăm|vă rog|te rugăm|te rog) să nu ~",
+]
+offer = [
+  "(bei|falls|wenn|sollten) ~~ (fragen|rückfragen|problemen|probleme|schwierigkeiten)", "falls sie ~~ nicht",
+  "w (razie|przypadku) ~ (pytań|wątpliwości|problemów)", "(v prípade|ak) ~ (otázok|otázky|problémov)",
+  "(kérdés*|probléma) esetén", "(dacă aveți|pentru) ~ (întrebări|nelămuriri)",
+]
+as_asked = ["(kündigung|gekündigt) ~~ (bestätigen|bestätigt|erhalten|eingegangen)", "(bestätigen|erhalten) ~ kündigung", "auf ihren wunsch", "na (pana|pani|państwa) (prośbę|życzenie)", "na vašu žiadosť", "la cererea dumneavoastră", "kérésére"]
+disclaimer = [
+  "(niemals|nie) ~~ (passwort|pin|tan|zahlungen|kontodaten)", "(irrtümlich|nicht der richtige adressat)", "(widerrufsrecht|widerrufen|schlichtungsstelle)", "vor gefälschten",
+  "nie ~ (wysyłamy|prosimy|pytamy) ~~ (haseł|hasła|hasło|linków|kodów)", "nie jest ~ adresatem",
+  "soha ~~ (jelszó*|jelszavát|pin)", "nem ön a címzett",
+  "(din greșeală|nu transmiteți ~ nimănui)",
+]
+promise = [
+  # What the reader may do is no demand.
+  "sie können", "(mogą państwo|może pan|może pani|można)", "(môžete|môžeš)", "(lehetősége van|teheti meg)", "(puteți|poți)",
+  "(buchen|senden|schicken|erstatten|überweisen|melden|informieren|liefern|legen) wir", "wir ~ (buchen|senden|erstatten|melden|informieren|liefern|legen)", "abbuchung am", "(automatisch|wie gewohnt) ~ (abgebucht|eingezogen|verlängert|erneuert|ab)",
+  "(zwrócimy|skontaktujemy|odezwę|prześlemy|wyślemy|poinformujemy)",
+  "(ozveme|zašleme|vrátime|pošleme)",
+  "(visszatérítjük|értesítjük|jelentkezünk|elküldjük)",
+  "(vom|va) ~ (trimite|returna|contacta|reveni|emisă|anunța)",
+]
+sale = ["(rabatt*|gutschein*|ausverkauf|schnäppchen)", "(wyprzedaż*|zniżk*|promocj*)", "(zľav*|výpredaj*)", "(kedvezmény*|akció|akciós|akcióban)", "(reducere*|reduceri*|promoție|promoții|promoția)"]
+delivery = ["(sendung*|lieferung*|zustellung*)", "(przesyłk*|paczk*)", "(szállítás*|csomag*)", "(livrare*|coletul*)"]
+by = ["bis", "bis zum", "bis spätestens", "bis spätestens zum", "spätestens", "abholbar bis", "fällig am", "bis einschließlich", "najpóźniej do", "w terminie do", "nieprzekraczalnym terminie do", "do dnia", "najneskôr do", "legkésőbb", "(fizetési)? határidő", "(cel târziu)? până (la|pe|în data de)?", "termen limită"]
+ends = ["endet am", "ablaufdatum", "läuft am", "kończy się", "wygasa", "lejár", "expiră (pe|la)?"]
+within = ["binnen", "innerhalb von", "innerhalb der nächsten", "w terminie", "w ciągu", "w przeciągu", "do", "în termen de", "în (următoarele|următorii)"]
+left = ["(napon|órán) belül", "belül"]
+today = ["heute", "dziś", "dzisiaj", "astăzi", "még ma"]
+tomorrow = ["bis morgen", "morgen früh", "jutro", "zajtra", "holnap", "mâine"]
+now = ["(unverzüglich|umgehend)", "niezwłocznie", "(bezodkladne|okamžite)", "(haladéktalanul|azonnal)", "de urgență"]
+
+# Single words from here on.
+[tokens]
+no = ["nicht", "kein*", "nie"]
+helper = ["wird", "werden", "wurde", "ist"]
+small = []
+purpose = ["damit"]
+next = []
+this = ["spätestens", "zum", "dem", "der"]
+into = []
+cause = []
+ago = ["temu", "ezelőtt"]
+end = []
+at = ["um", "uhr", "ora", "godz"]
+minute = ["minuten", "minúty", "perc", "percen"]
+hour = ["stunden", "stunde", "godzin*", "óra", "órán"]
+day = ["tage", "tagen", "nap", "napon", "zile"]
+week = ["woche", "wochen", "tygodni*", "týždň*", "héten", "săptămâni"]
+month = ["monat*", "miesiąc*", "miesięcy", "hónap*"]
+working = ["werktag*", "robocz*", "munkanap*", "lucrătoare"]
+filler = ["de"]
+ordinal = []
+year = ["év", "anului"]
+weekdays = ["montag*|poniedział*|pondelok|pondelka|hétfő*|luni", "dienstag*|wtor*|utorok|utorka|kedd*|marți", "mittwoch*|środ*|stred*|szerda|szerdá*|miercuri", "donnerstag*|czwart*|štvrt*|csütörtök*|joi", "freitag*|piąt*|piatok|piatka|péntek*|vineri", "samstag*|sonnabend*|szombat*|sâmbătă", "sonntag*|niedziel*|nedeľ*|vasárnap*|duminic*"]
+months = [
+  "januar*|jänner|styczeń|stycznia|styczniu|január*|ianuarie", "februar|luty|lutego|lutym|február*|februarie", "märz|marzec|marca|marcu|marec|március*|martie",
+  "april|kwiecień|kwietnia|kwietniu|apríl*|április*|aprilie", "mai|maj|maja|maju|mája|május*", "juni|czerwiec|czerwca|czerwcu|júna|június*|iunie",
+  "juli|lipiec|lipca|lipcu|júla|július*|iulie", "august*|sierp*|augusztus*", "september|wrześ*|septembr*|szeptember*|septembrie",
+  "oktober|paździer*|október*|októbr*|octombrie", "november*|novembr*|noiembrie", "dezember*|grudzień|grudnia|grudniu|december*|decembr*|decembrie",
+]
+numbers = ["einem|einer|jeden|egy", "zwei|dwa|dwóch|dvoch|két|două", "drei|trzy|trzech|troch|három|trei", "vier|cztery|štyri|négy|patru", "fünf|pięć|päť|cinci", "sechs|sześć|șase", "sieben|siedem|sedem|hét|șapte", "acht|osiem|osem|nyolc", "neun|dziewięć|deväť|kilenc|nouă", "zehn|dziesięć|desať|tíz|zece"]

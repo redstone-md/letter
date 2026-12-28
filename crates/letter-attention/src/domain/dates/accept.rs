@@ -17,6 +17,8 @@ pub struct Anchor {
     kind: Kind,
     /// Something ends on that day, so its beginning counts.
     pub is_ending: bool,
+    /// It has happened: "the payment failed on 28 December".
+    pub is_event: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -43,12 +45,14 @@ impl<'a> Context<'a> {
                 words: *words,
                 kind,
                 is_ending: false,
+                is_event: false,
             }
         };
         let losses = hits.losses.iter().map(|(loss, words)| Anchor {
             words: *words,
             kind: Kind::Loss,
             is_ending: matches!(loss, Loss::Suspended | Loss::Closed | Loss::Expires),
+            is_event: *loss == Loss::PaymentFailed,
         });
         let anchors = losses
             .chain(hits.demands.iter().map(plain(Kind::Demand)))
