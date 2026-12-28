@@ -7,8 +7,20 @@ use super::{OpenChat, Page, Session, listing::load_thread};
 use crate::shared::motion::leaving_time;
 
 impl Session {
+    /// Goes to a page from anywhere; a mail that is open there closes.
+    pub fn go_to(&mut self, page: Page, cx: &mut Context<Self>) {
+        self.show(page, cx);
+        if self.mail.is_reading {
+            self.close_reader(cx);
+        }
+    }
+
     pub fn show(&mut self, page: Page, cx: &mut Context<Self>) {
         self.attention.asking = None;
+        if self.page != page {
+            // No pointer rests on rows that are not there.
+            self.release_rows(cx);
+        }
         if page.is_ground() {
             self.stand_on(page);
         }

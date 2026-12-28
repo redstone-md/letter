@@ -37,7 +37,8 @@ fn place_words(place: Place) -> String {
 
 pub struct WhySheet {
     session: Entity<Session>,
-    focus: FocusHandle,
+    /// Of the whole sheet.
+    pub(super) focus: FocusHandle,
     title: String,
     place: String,
     is_case: bool,

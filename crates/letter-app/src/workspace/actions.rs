@@ -2,7 +2,7 @@
 
 mod attending;
 
-use gpui::{Action, Context, Div, Window, actions, div, prelude::*};
+use gpui::{Action, App, Context, Div, Window, actions, div, prelude::*};
 use letter_core::Place;
 use letter_mail::{FolderRole, MailScope};
 use letter_settings::MailMode;
@@ -76,8 +76,12 @@ impl Workspace {
                 this.list
                     .update(cx, |list, cx| list.focus_search(window, cx));
             }))
-            .on_action(|_: &FocusNext, window, cx| window.focus_next(cx))
-            .on_action(|_: &FocusPrevious, window, cx| window.focus_prev(cx))
+            .on_action(cx.listener(|this, _: &FocusNext, window, cx| {
+                this.move_focus(Window::focus_next, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &FocusPrevious, window, cx| {
+                this.move_focus(Window::focus_prev, window, cx);
+            }))
             .on_action(|_: &NoAction, _, _| {})
             .on_action(|_: &CancelGo, _, _| {});
         let root = Self::pages(root, cx);
@@ -103,9 +107,9 @@ impl Workspace {
     }
 
     fn pages(root: Div, cx: &Context<Self>) -> Div {
-        let root = Self::on::<ShowNow>(root, |it, cx| it.show(Page::Now, cx), cx);
-        let root = Self::on::<ShowUnclear>(root, |it, cx| it.show(Page::Unclear, cx), cx);
-        let root = Self::on::<ShowLater>(root, |it, cx| it.show(Page::Later, cx), cx);
+        let root = Self::on::<ShowNow>(root, |it, cx| it.go_to(Page::Now, cx), cx);
+        let root = Self::on::<ShowUnclear>(root, |it, cx| it.go_to(Page::Unclear, cx), cx);
+        let root = Self::on::<ShowLater>(root, |it, cx| it.go_to(Page::Later, cx), cx);
         let root = Self::on::<ShowAccounts>(root, |it, cx| it.show(Page::Accounts, cx), cx);
         let root = Self::on::<ShowSettings>(root, |it, cx| it.show(Page::Settings, cx), cx);
         let root = Self::on::<ShowMail>(root, |it, cx| it.set_mode(MailMode::Mail, cx), cx);
@@ -126,6 +130,22 @@ impl Workspace {
             },
             cx,
         )
+    }
+
+    /// While a sheet is open the focus goes round inside of it.
+    fn move_focus(
+        &mut self,
+        step: fn(&mut Window, &mut App),
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        const STOPS: usize = 500;
+        for _ in 0..STOPS {
+            step(window, cx);
+            if self.sheets.read(cx).allows_focus(window, cx) {
+                return;
+            }
+        }
     }
 
     /// Goes one step back: closes whatever is on top.

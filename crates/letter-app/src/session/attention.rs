@@ -34,6 +34,8 @@ pub use later::PATIENCE;
 
 /// The clock never waits longer, because a computer that slept wakes late.
 const LONGEST_WAIT: Duration = Duration::from_secs(15 * 60);
+/// A board that could not be read is read again so soon.
+const RETRY: Duration = Duration::from_secs(60);
 
 impl Session {
     /// Reads the board again in the background. Events call it; nothing asks
@@ -63,10 +65,17 @@ impl Session {
         let mut board = match result {
             Ok(board) => board,
             Err(fault) => {
-                self.report(fault);
+                // Once: it is tried again until it works.
+                if !std::mem::replace(&mut self.attention.is_unreadable, true) {
+                    self.report(fault);
+                }
+                self.read_again_soon(cx);
                 return cx.notify();
             }
         };
+        if std::mem::take(&mut self.attention.is_unreadable) {
+            cx.notify();
+        }
         board.leave_out(&self.attention.leaving);
         self.wait_for_change(&board, cx);
         if !self.attention.is_read || *self.attention.board != board {
@@ -82,7 +91,7 @@ impl Session {
     /// New cases wait while the pointer is over the list that shows them.
     fn withhold(&mut self, board: &Board) {
         let state = &mut self.attention;
-        if !state.is_read || !state.is_pointed || self.page != Page::Now {
+        if !state.is_read || state.pointed_at.is_none() || self.page != Page::Now {
             return state.withheld.clear();
         }
         let known: HashSet<_> = state.board.needs_me.iter().map(|case| case.id).collect();
@@ -97,6 +106,13 @@ impl Session {
         state
             .withheld
             .retain(|item| matches!(item, ReturnItem::Case(id) if standing.contains(id)));
+    }
+
+    fn read_again_soon(&mut self, cx: &mut Context<Self>) {
+        self.attention.clock = Some(cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(RETRY).await;
+            this.update(cx, Self::reload_board).ok();
+        }));
     }
 
     /// A date that passes and midnight change the board without any event.
@@ -146,7 +162,7 @@ impl Session {
     /// was not read, and while something needs the user.
     pub fn claim(&self) -> Option<Claim> {
         let state = &self.attention;
-        if !state.is_read || !state.board.needs_me.is_empty() {
+        if !state.is_read || state.is_unreadable || !state.board.needs_me.is_empty() {
             return None;
         }
         let missing = state.balance.missing();

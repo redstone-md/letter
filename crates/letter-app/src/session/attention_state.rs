@@ -3,6 +3,7 @@
 use std::{
     collections::{HashMap, HashSet},
     sync::Arc,
+    time::Instant,
 };
 
 use chrono::{DateTime, Utc};
@@ -23,6 +24,8 @@ pub struct AttentionState {
     /// reading, which `is_read` tells from "nothing needs me".
     pub board: Arc<Board>,
     pub is_read: bool,
+    /// The last reading failed: what stands there may be out of date.
+    pub is_unreadable: bool,
     /// The last command, which the bar names. Undo goes back through all.
     pub done: Vec<Done>,
     /// The result of the last comparison of mail and places.
@@ -38,8 +41,9 @@ pub struct AttentionState {
     pub(super) returning: Option<ReturnItem>,
     /// The sheet that lies above the page.
     pub asking: Option<Asking>,
-    /// The pointer is over the list, so that rows must not move under it.
-    pub(super) is_pointed: bool,
+    /// When the pointer last moved over the list, whose rows must not move
+    /// under it.
+    pub(super) pointed_at: Option<Instant>,
     /// New since then; they wait behind "2 new".
     pub withheld: HashSet<ReturnItem>,
     /// Items that a command took away before it is written down.
@@ -97,7 +101,8 @@ impl Default for AttentionState {
             lost_at: 0,
             returning: None,
             asking: None,
-            is_pointed: false,
+            pointed_at: None,
+            is_unreadable: false,
             withheld: HashSet::new(),
             leaving: HashSet::new(),
             running: HashSet::new(),

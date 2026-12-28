@@ -80,7 +80,7 @@ impl Workspace {
             now: cx.new(|cx| NowPage::new(session.clone(), cx)),
             unclear: cx.new(|cx| UnclearPage::new(session.clone(), cx)),
             later: cx.new(|cx| LaterPage::new(session.clone(), cx)),
-            sheets: cx.new(|cx| Sheets::new(session.clone(), window, cx)),
+            sheets: cx.new(|cx| Sheets::new(session.clone(), focus.clone(), window, cx)),
             list,
             reader: cx.new(|cx| Reader::new(session.clone(), cx)),
             chat: cx.new(|cx| ChatView::new(session.clone(), cx)),

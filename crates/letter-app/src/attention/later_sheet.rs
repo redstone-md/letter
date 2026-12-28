@@ -24,7 +24,8 @@ use crate::{
 
 pub struct LaterSheet {
     session: Entity<Session>,
-    focus: FocusHandle,
+    /// Of the whole sheet.
+    pub(super) focus: FocusHandle,
     title: String,
     /// Asks which date of the case is right, and not when it comes back.
     is_date: bool,

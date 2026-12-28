@@ -68,6 +68,10 @@ impl Board {
                 .rows
                 .retain(|row| !leaving.contains(&ReturnItem::Mail(row.key.clone())));
             hidden += before - entry.rows.len();
+            if entry.rows.len() == 1 {
+                // The last one of a group is a mail like any other.
+                entry.group = None;
+            }
         }
         self.unclear.entries.retain(|entry| !entry.rows.is_empty());
         let hidden = u64::try_from(hidden).unwrap_or_default();

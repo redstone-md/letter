@@ -61,7 +61,7 @@ pub struct Actions {
     steps: VecDeque<Step>,
     /// Tells a notice from a later one with the same words.
     number: usize,
-    /// How many ways back were kept since the start.
+    /// How many ways back were kept, without those that typing took back.
     kept: usize,
 }
 
@@ -120,8 +120,13 @@ impl Session {
     /// Takes back everything after the first `count` actions.
     fn undo_since(&mut self, count: usize, cx: &mut Context<Self>) {
         for _ in count..self.actions.kept {
-            self.undo(cx);
+            // Never further back, also when nothing is left of a step.
+            if let Some(step) = self.actions.steps.pop_back() {
+                step(self, cx);
+            }
         }
+        // The next letter of the same words finds nothing more to take back.
+        self.actions.kept = count;
     }
 
     /// Letters without a field were words: what they did is taken back, and the

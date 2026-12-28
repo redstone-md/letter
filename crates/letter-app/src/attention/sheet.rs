@@ -1,7 +1,9 @@
 //! What is asked about an item at the moment: until when, which date, or why it
 //! stands where it does.
 
-use gpui::{AnyView, App, Context, Entity, Focusable as _, KeyBinding, Window, prelude::*};
+use gpui::{
+    AnyView, App, Context, Entity, FocusHandle, Focusable as _, KeyBinding, Window, prelude::*,
+};
 
 use super::{later_sheet::LaterSheet, why::WhySheet};
 use crate::{
@@ -29,19 +31,36 @@ pub struct Sheets {
     session: Entity<Session>,
     asking: Option<Asking>,
     sheet: Option<AnyView>,
+    /// The focus of the open sheet, and where it goes afterwards.
+    focus: Option<FocusHandle>,
+    home: FocusHandle,
     presence: Presence,
 }
 
 impl Sheets {
-    pub fn new(session: Entity<Session>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    /// `home` has the keyboard while no sheet is open.
+    pub fn new(
+        session: Entity<Session>,
+        home: FocusHandle,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         cx.observe_in(&session, window, Self::follow_session)
             .detach();
         Self {
             session,
             asking: None,
             sheet: None,
+            focus: None,
+            home,
             presence: Presence::default(),
         }
+    }
+
+    /// An open sheet keeps the focus.
+    pub fn allows_focus(&self, window: &Window, cx: &App) -> bool {
+        let focus = self.focus.as_ref();
+        focus.is_none_or(|focus| focus.contains_focused(window, cx))
     }
 
     fn follow_session(
@@ -57,17 +76,25 @@ impl Sheets {
         self.asking.clone_from(&asking);
         self.presence
             .set(asking.is_some(), |this: &mut Self| &mut this.presence, cx);
+        if let Some(focus) = self.focus.take()
+            && focus.contains_focused(window, cx)
+        {
+            // The next key belongs to the page, also while the sheet fades.
+            window.focus(&self.home, cx);
+        }
         let session = self.session.clone();
         // The last sheet stays while it fades.
         self.sheet = match asking {
             Some(Asking::Why(item)) => {
                 let sheet = cx.new(|cx| WhySheet::new(session, item, cx));
                 window.focus(&sheet.focus_handle(cx), cx);
+                self.focus = Some(sheet.read(cx).focus.clone());
                 Some(sheet.into())
             }
             Some(asking) => {
                 let sheet = cx.new(|cx| LaterSheet::new(session, &asking, cx));
                 window.focus(&sheet.focus_handle(cx), cx);
+                self.focus = Some(sheet.read(cx).focus.clone());
                 Some(sheet.into())
             }
             None => self.sheet.take(),

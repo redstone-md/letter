@@ -2,15 +2,18 @@
 
 use chrono::{DateTime, Datelike, Days, Local, NaiveTime, TimeDelta, Timelike, Utc, Weekday};
 
-use crate::shared::calendar::{MORNING, local, working_days_after};
+use crate::{
+    session::attention::PATIENCE,
+    shared::calendar::{MORNING, local, working_days_after},
+};
 
 /// "Later today" is so far away, on the full hour.
 const LATER: TimeDelta = TimeDelta::hours(3);
 /// Nobody wants mail back after this hour.
 const EVENING: u32 = 21;
 const BEFORE_DATE: Days = Days::new(2);
-/// How long an answer may take.
-const PATIENCE: u32 = 3;
+/// Mail that comes back sooner was not put away.
+const SOONEST: TimeDelta = TimeDelta::hours(1);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Choice {
@@ -66,7 +69,7 @@ pub fn choices(now: DateTime<Utc>, due: Option<DateTime<Utc>>) -> Vec<Choice> {
     choices.extend(before.map(Choice::BeforeDate));
 
     choices.retain(|choice| {
-        let is_early = |at| at > now && due.is_none_or(|due| at < due);
+        let is_early = |at| at >= now + SOONEST && due.is_none_or(|due| at < due);
         choice.at().is_some_and(is_early)
     });
     choices.sort_by_key(|choice| choice.at());
@@ -114,6 +117,9 @@ mod tests {
         // Two days before the date is the working day that counts anyway.
         let far = choices(at(21, 12), Some(at(28, 18)));
         assert!(far.contains(&Choice::BeforeDate(at(26, 9))));
+        // Half an hour later is no waiting.
+        let early = choices(at(28, 8) + TimeDelta::minutes(30), Some(at(30, 18)));
+        assert_eq!(early[0], Choice::Today(at(28, 11)));
         assert_eq!(choices(at(28, 12), Some(at(27, 9))), [Choice::Other]);
     }
 }

@@ -13,6 +13,8 @@ use crate::session::{
 /// One line, told from the others by what it shows and how high it is.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Line {
+    /// This page itself could not be read again.
+    Unreadable,
     /// A mailbox that is not read.
     Fault(AccountId),
     /// All of them fail for one reason.
@@ -85,6 +87,9 @@ pub fn lines(session: &Session) -> Vec<Line> {
 fn faults(session: &Session) -> Vec<Line> {
     let health = session.health.summary();
     let mut lines = Vec::new();
+    if session.attention.is_unreadable {
+        lines.push(Line::Unreadable);
+    }
     match (&health.common_reason, health.not_read.first()) {
         (Some(_), Some(first)) if health.not_read.len() > 1 => {
             lines.push(Line::CommonFault(first.clone()));

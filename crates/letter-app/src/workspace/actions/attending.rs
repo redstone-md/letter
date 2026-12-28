@@ -8,7 +8,6 @@ use super::{
     ToggleStar, Why,
 };
 use crate::{
-    app::triage::Command,
     attention::remind,
     session::{Page, Session, attention_state::Asking},
 };
@@ -20,11 +19,7 @@ impl Workspace {
         let root = Self::on::<JudgeSpam>(root, Session::judge_current, cx);
         let root = Self::on::<OpenPanel>(root, Session::open_panel, cx);
         let root = Self::on::<GoToTop>(root, Session::go_to_top, cx);
-        let root = Self::on::<StayVisible>(
-            root,
-            |session, cx| session.decide_current(Command::StayVisible, cx),
-            cx,
-        );
+        let root = Self::on::<StayVisible>(root, Session::keep_current_visible, cx);
         let root = Self::on::<Later>(
             root,
             |session, cx| session.ask_about_current(Asking::UntilWhen, cx),
@@ -35,15 +30,7 @@ impl Workspace {
             |session, cx| session.ask_about_current(Asking::Why, cx),
             cx,
         );
-        Self::on::<ToggleStar>(
-            root,
-            |session, cx| {
-                if let Some(id) = session.current_message() {
-                    session.toggle_flag(id, cx);
-                }
-            },
-            cx,
-        )
+        Self::on::<ToggleStar>(root, Session::star_current, cx)
     }
 
     /// Opens the mail if it is not open yet, and lets the user write. Where
@@ -59,7 +46,11 @@ impl Workspace {
         match waiting.filter(|item| session.page == Page::Later && !is_open && is_asked(item)) {
             Some(item) => remind(&self.session, item, cx),
             None if !is_open => {
-                let Some(id) = session.current_message() else {
+                let id = session.current_message();
+                if self.session.update(cx, Session::open_group) {
+                    return;
+                }
+                let Some(id) = id else {
                     return;
                 };
                 self.update(cx, |session, cx| session.open_message(id, cx));

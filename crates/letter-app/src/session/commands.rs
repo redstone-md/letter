@@ -84,8 +84,25 @@ impl Session {
 
     /// Moves the open message, or the highlighted one when none is open.
     pub fn move_current(&mut self, role: FolderRole, cx: &mut Context<Self>) {
+        if self.open_group(cx) {
+            return;
+        }
         if let Some(id) = self.current_message() {
             self.move_by_id(id, role, cx);
+        }
+    }
+
+    /// The key for the star. Pressed again or taken back, it is as before.
+    pub fn star_current(&mut self, cx: &mut Context<Self>) {
+        if self.open_group(cx) {
+            return;
+        }
+        if let Some(id) = self.current_message() {
+            self.toggle_flag(id, cx);
+            self.keep_way_back(move |session, cx| {
+                session.toggle_flag(id, cx);
+                true
+            });
         }
     }
 
@@ -97,6 +114,9 @@ impl Session {
         }
         if self.mail.is_reading {
             return self.mail.selected;
+        }
+        if self.is_on_group() {
+            return None;
         }
         if self.page.is_attention() {
             return self.message_of(self.attention.cursor.as_ref()?);

@@ -6,7 +6,6 @@ use letter_attention::ReturnItem;
 use rust_i18n::t;
 
 use crate::{
-    app::triage::Command,
     session::{Session, attention_state::Asking},
     shared::ui::{Button, IconButton, IconName},
 };
@@ -58,7 +57,7 @@ impl Decision {
             Self::Done => session.finish_current(cx),
             Self::Later => session.ask_about_current(Asking::UntilWhen, cx),
             Self::NeedsMe => session.raise_current(cx),
-            Self::StayVisible => session.decide_current(Command::StayVisible, cx),
+            Self::StayVisible => session.keep_current_visible(cx),
             Self::Spam => session.judge_current(cx),
         }
     }

@@ -20,8 +20,7 @@ pub enum Change {
 }
 
 /// For a case that is open.
-pub const OF_CASE: [Change; 5] = [
-    Change::Decision(Decision::StayVisible),
+pub const OF_CASE: [Change; 4] = [
     Change::Decision(Decision::Spam),
     Change::AlwaysForward,
     Change::NotACase,

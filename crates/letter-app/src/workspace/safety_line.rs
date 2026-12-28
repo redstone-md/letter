@@ -23,7 +23,7 @@ impl Workspace {
     /// mailbox is not read. Nothing the user filters or searches hides it.
     pub(super) fn safety_line(&self, cx: &Context<Self>) -> Option<Div> {
         let session = self.session.read(cx);
-        if session.page == Page::Now {
+        if session.page == Page::Now && !session.mail.is_reading {
             // The page says the same, and more of it.
             return None;
         }
@@ -56,7 +56,7 @@ fn urgent_case(session: &Session, cx: &Context<Workspace>) -> Option<AnyElement>
     }
     let label = format!("{}: {}", title, due.words());
     let open = cx.listener(|this, _, _, cx| {
-        this.update(cx, |session, cx| session.show(Page::Now, cx));
+        this.update(cx, |session, cx| session.go_to(Page::Now, cx));
     });
     let line = part("urgent-case", label, open, cx)
         .child(Pennant::new(due.urgency(), due.words(), 20.).on_desk())

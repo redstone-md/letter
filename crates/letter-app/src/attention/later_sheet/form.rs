@@ -172,12 +172,25 @@ impl Render for LaterSheet {
         let sheet = div()
             .key_context(CONTEXT)
             .track_focus(&self.focus)
-            .on_action(cx.listener(|this, _: &Accept, _, cx| this.accept(cx)))
+            .on_action(cx.listener(|this, _: &Accept, window, cx| {
+                // A button that has the focus is pressed instead.
+                if this.focus.is_focused(window) {
+                    this.accept(cx);
+                } else {
+                    cx.propagate();
+                }
+            }))
             .on_action(cx.listener(|this, _: &ChooseNext, window, cx| this.step(true, window, cx)))
             .on_action(cx.listener(|this, _: &ChoosePrevious, window, cx| {
                 this.step(false, window, cx);
             }))
-            .on_action(cx.listener(|this, _: &Tick, _, cx| this.tick(cx)))
+            .on_action(cx.listener(|this, _: &Tick, window, cx| {
+                if this.focus.is_focused(window) {
+                    this.tick(cx);
+                } else {
+                    cx.propagate();
+                }
+            }))
             .type_body()
             .child(self.head(&title, cx))
             .child(body)

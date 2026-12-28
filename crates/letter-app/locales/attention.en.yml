@@ -72,6 +72,7 @@ now:
     many: "%{count} read, not answered:"
   people_none: "nothing new"
   and_more: "and %{count} more"
+  unreadable: "Letter could not read its files: this page may be out of date. It tries again every minute."
   later_none: "nothing is put away"
   later_today:
     one: "%{count} due today:"
@@ -99,6 +100,7 @@ claim:
     few: "All %{count} mailboxes checked, %{age}."
     many: "All %{count} mailboxes checked, %{age}."
   next: "Next: %{date}, %{title}."
+  unreadable: "Nobody knows what needs you."
   loading: "Reading what needs you…"
 case:
   open_panel: "Open panel"
@@ -204,6 +206,7 @@ bar:
   case_stays: "The case stays open"
   unclear_stays: "It still stands in Unclear"
   not_a_case: "Not a case, there is nothing to close"
+  case_visible: "An open case stays in sight. Only Done closes it"
   is_a_case: "This is a case already"
   not_here: "The mail of this case is not on this computer"
   no_panel: "You saved no address of their panel"

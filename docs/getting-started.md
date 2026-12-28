@@ -59,7 +59,7 @@ Use Cmd instead of Ctrl on macOS.
 | D | Done: the case is closed, no mail moves |
 | L | Later: until a time, or until they answer |
 | N | Needs me: a mail becomes a case |
-| S | Stay visible: mail like this never asks again |
+| S | Stay visible: mail like this never asks again. An open case stays as it is |
 | B | Spam, or not spam |
 | W | Why it stands here, and how to change that |
 | R | Reply |

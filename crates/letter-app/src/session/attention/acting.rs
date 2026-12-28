@@ -48,6 +48,16 @@ impl Session {
         self.decide_current(Command::NeedsMe, cx);
     }
 
+    /// Nothing asks about mail like the current one any more. An open case is
+    /// in sight anyway, and this key must not take it away: only Done ends it.
+    pub fn keep_current_visible(&mut self, cx: &mut Context<Self>) {
+        let item = self.current_item();
+        if item.is_some_and(|item| self.open_case(&item).is_some()) {
+            return self.inform(t!("bar.case_visible"), cx);
+        }
+        self.decide_current(Command::StayVisible, cx);
+    }
+
     /// Spam, or not spam where the mail stands as spam.
     pub fn judge_current(&mut self, cx: &mut Context<Self>) {
         let command = if self.is_among_spam() {
@@ -60,8 +70,8 @@ impl Session {
 
     pub fn decide_current(&mut self, command: Command, cx: &mut Context<Self>) {
         self.release_rows(cx);
-        if self.is_on_group() {
-            return self.show(Page::Unclear, cx);
+        if self.open_group(cx) {
+            return;
         }
         let Some(item) = self.current_item() else {
             return;
@@ -89,8 +99,8 @@ impl Session {
         cx: &mut Context<Self>,
     ) {
         self.release_rows(cx);
-        if self.is_on_group() {
-            return self.show(Page::Unclear, cx);
+        if self.open_group(cx) {
+            return;
         }
         if let Some(item) = self.current_item() {
             self.ask(question(item), cx);

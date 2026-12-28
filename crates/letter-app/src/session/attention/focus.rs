@@ -1,5 +1,7 @@
 //! The item that keys act on, and how it moves.
 
+use std::time::{Duration, Instant};
+
 use gpui::Context;
 use letter_attention::{MessageKey, ReturnItem};
 use letter_mail::MessageId;
@@ -12,6 +14,9 @@ use super::super::{
 
 /// Rows of Unclear that Now shows; the page Unclear has all of them.
 pub const UNCLEAR_ON_NOW: usize = 5;
+
+/// Nobody aims at a row with a pointer that rests for so long.
+const RESTING: Duration = Duration::from_secs(30);
 
 impl AttentionState {
     /// What J and K walk over on a page, in its order.
@@ -211,12 +216,23 @@ impl Session {
 
     /// A line of Now that stands for several mails. No key decides about them
     /// unseen.
-    pub(super) fn is_on_group(&self) -> bool {
-        let is_line = self.page == Page::Now && !self.mail.is_reading;
+    pub(in crate::session) fn is_on_group(&self) -> bool {
+        // A sheet speaks of its own mail, whatever joined the line meanwhile.
+        let is_line =
+            self.page == Page::Now && !self.mail.is_reading && self.attention.asking.is_none();
         let cursor = self.attention.cursor.as_ref().filter(|_| is_line);
         cursor
             .and_then(|item| self.attention.unclear_entry(item))
             .is_some_and(|entry| entry.rows.len() > 1)
+    }
+
+    /// Shows the mails of a group one by one instead. False on any other line.
+    pub fn open_group(&mut self, cx: &mut Context<Self>) -> bool {
+        let is_group = self.is_on_group();
+        if is_group {
+            self.show(Page::Unclear, cx);
+        }
+        is_group
     }
 
     /// Opens a row: a case as its mail, an unclear mail with its reasons.
@@ -244,12 +260,20 @@ impl Session {
 
     /// Rows must not move under the pointer. What comes meanwhile waits.
     pub fn hold_rows(&mut self) {
-        self.attention.is_pointed = true;
+        self.attention.pointed_at = Some(Instant::now());
+    }
+
+    /// A pointer that was left on the list does not keep new cases back.
+    pub fn release_idle_rows(&mut self, cx: &mut Context<Self>) {
+        let pointed_at = self.attention.pointed_at;
+        if pointed_at.is_some_and(|at| at.elapsed() >= RESTING) {
+            self.release_rows(cx);
+        }
     }
 
     /// Shows what was held back.
     pub fn release_rows(&mut self, cx: &mut Context<Self>) {
-        self.attention.is_pointed = false;
+        self.attention.pointed_at = None;
         if !self.attention.withheld.is_empty() {
             self.attention.withheld.clear();
             cx.notify();

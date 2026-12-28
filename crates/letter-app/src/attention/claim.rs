@@ -29,6 +29,10 @@ pub fn claim_block(session: &Session, cx: &App) -> Div {
     let palette = Palette::of(cx);
     let words = match session.claim() {
         Some(claim) => words(claim, session),
+        None if session.attention.is_unreadable => Words {
+            title: t!("claim.unreadable").into_owned(),
+            detail: String::new(),
+        },
         None => Words {
             title: t!("claim.loading").into_owned(),
             detail: String::new(),

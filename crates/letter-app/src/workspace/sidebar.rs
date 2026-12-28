@@ -180,7 +180,7 @@ impl Sidebar {
                 label,
                 cx.listener(move |this, _, _, cx| {
                     this.session.update(cx, |session, cx| match index {
-                        0 => session.show(Page::Now, cx),
+                        0 => session.go_to(Page::Now, cx),
                         1 => session.set_mode(MailMode::Mail, cx),
                         _ => session.set_mode(MailMode::Messenger, cx),
                     });

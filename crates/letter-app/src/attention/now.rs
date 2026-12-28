@@ -68,6 +68,7 @@ impl NowPage {
                     .timer(Duration::from_secs(left))
                     .await;
                 let ticked = this.update(cx, |page, cx| {
+                    page.session.update(cx, Session::release_idle_rows);
                     if page.session.read(cx).page == Page::Now {
                         cx.notify();
                     }
@@ -153,6 +154,7 @@ impl NowPage {
                 let fault = fault_line(&self.session, id, cx);
                 div().children(fault.map(padded)).into_any_element()
             }
+            Line::Unreadable => padded(FaultLine::new(t!("now.unreadable"))).into_any_element(),
             Line::CommonFault(_) => padded(self.common_fault(cx)).into_any_element(),
             Line::NoPlace(count) => {
                 padded(FaultLine::new(plural("now.no_place", *count))).into_any_element()
