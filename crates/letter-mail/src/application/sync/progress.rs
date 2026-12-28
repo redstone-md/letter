@@ -4,11 +4,8 @@ use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
 
 use crate::{
-    application::ports::{SyncEvent, SyncObserver},
-    domain::{
-        error::MailError,
-        health::{FolderCoverage, Progress},
-    },
+    application::ports::sync::{SyncEvent, SyncObserver},
+    domain::{error::MailError, health::FolderCoverage},
     infrastructure::storage::MailStore,
 };
 

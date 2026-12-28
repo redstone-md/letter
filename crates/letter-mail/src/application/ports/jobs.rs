@@ -1,0 +1,49 @@
+use chrono::{DateTime, Utc};
+use letter_accounts::AccountId;
+use letter_core::PortError;
+
+use crate::domain::job::{Job, JobId, NewJob, Step, StepId, StepResult};
+
+/// The jobs and their steps, on `work.db`.
+pub trait JobLog: Send + Sync {
+    /// Writes a job with all its steps, in one transaction.
+    fn add(&self, at: DateTime<Utc>, job: &NewJob) -> Result<JobId, PortError>;
+
+    /// The next step of an account that may go out now: urgent jobs first, then
+    /// the oldest. It is `Sent` from here on, by one atomic change, so that two
+    /// connections never take the same one.
+    fn take(&self, account: &AccountId, now: DateTime<Utc>) -> Result<Option<Step>, PortError>;
+
+    /// Writes down what became of a step, and brings state and numbers of its
+    /// job up to date, in one transaction.
+    fn finish(&self, step: StepId, result: &StepResult) -> Result<(), PortError>;
+
+    /// Puts a step back that certainly did not reach the server, or that was
+    /// found not to have done anything.
+    fn postpone(&self, step: StepId, until: DateTime<Utc>, error: &str) -> Result<(), PortError>;
+
+    /// Steps that were `Sent` when the program ended. Asked once at the start,
+    /// before the first `take`.
+    fn interrupted(&self) -> Result<Vec<Step>, PortError>;
+
+    /// Cancels what did not go out yet and says whether that was everything.
+    fn cancel(&self, job: JobId) -> Result<bool, PortError>;
+
+    fn job(&self, id: JobId) -> Result<Option<Job>, PortError>;
+
+    /// The steps with their items, for undo; empty 30 days after the job.
+    fn steps(&self, job: JobId) -> Result<Vec<Step>, PortError>;
+
+    /// The newest jobs that began at this moment or later.
+    fn jobs(&self, since: DateTime<Utc>, limit: usize) -> Result<Vec<Job>, PortError>;
+
+    /// Jobs that still have something to do, the oldest first.
+    fn unfinished(&self) -> Result<Vec<Job>, PortError>;
+
+    /// When the next step of an account may go out.
+    fn next_at(&self, account: &AccountId) -> Result<Option<DateTime<Utc>>, PortError>;
+
+    /// Drops the steps of finished jobs from before the first moment, which
+    /// ends their undo, and the jobs from before the second.
+    fn clean_up(&self, steps: DateTime<Utc>, jobs: DateTime<Utc>) -> Result<(), PortError>;
+}

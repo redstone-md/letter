@@ -31,7 +31,7 @@ use crate::{
         intake::Intake,
         off_thread::off_thread,
         placer::Placer,
-        ports::{HealthLog, SyncEvent, SyncObserver},
+        ports::sync::{HealthLog, SyncEvent, SyncObserver},
     },
     domain::{
         error::MailError,
