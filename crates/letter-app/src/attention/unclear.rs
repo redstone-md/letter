@@ -195,7 +195,7 @@ fn rows(board: &Board) -> impl Iterator<Item = &UnclearRow> {
 }
 
 impl Render for UnclearPage {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.session.read(cx);
         let board = state.attention.board.clone();
         let total = board.unclear.total;
@@ -224,7 +224,7 @@ impl Render for UnclearPage {
         let entry = entry.filter(|entry| entry.rows.len() > 1);
         let body = match entry {
             Some(entry) => self.group(&entry, cx),
-            None => self.single(&rows[index], cx),
+            None => self.single(&rows[index], window, cx),
         };
         let next: Vec<_> = rows.iter().skip(index + 1).take(AHEAD).cloned().collect();
         page.child(div().flex_1().min_h_0().child(body))

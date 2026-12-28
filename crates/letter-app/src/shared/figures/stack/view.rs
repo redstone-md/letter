@@ -144,6 +144,12 @@ impl Pile {
         }
     }
 
+    /// The old mail sank, and nothing was found that would stay.
+    fn is_gone(&self) -> bool {
+        let has_ended = self.moves.is_sunk() && !self.moves.is_acting();
+        has_ended && self.shape.tabs.iter().all(Option::is_none)
+    }
+
     /// The mails that still stand, while the groups sink.
     fn standing(&self) -> u64 {
         let pose = self.moves.pose(self.shape.slabs.len(), 0);
@@ -268,6 +274,9 @@ impl Render for Pile {
                 }
             }))
             .child(head)
-            .child(div().flex_1().min_h_0().child(self.drawing(level)))
+            // What sank leaves no empty outline behind.
+            .when(!self.is_gone(), |this| {
+                this.child(div().flex_1().min_h_0().child(self.drawing(level)))
+            })
     }
 }

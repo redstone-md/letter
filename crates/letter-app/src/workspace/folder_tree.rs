@@ -4,11 +4,11 @@ use letter_mail::{AccountState, FailureKind, FolderRole, MailScope};
 use rust_i18n::t;
 
 use super::{
-    nav_row::{NavRow, RowKind, Trailing},
+    nav_row::{NavRow, RowKind, STAMP, Trailing},
     sidebar::Sidebar,
 };
 use crate::{
-    accounts::account_stamp,
+    accounts::{account_stamp, short_address},
     session::{Page, Session},
     shared::{
         palette::Palette,
@@ -111,22 +111,24 @@ impl Sidebar {
         let is_current = shows_group && !is_open && !session.is_at_place();
         let name = account.map_or_else(
             || t!("tree.all").into_owned(),
-            |account| account.address.clone(),
+            |account| short_address(account, &session.accounts),
         );
         let key = account.map_or("", |account| account.address.as_str());
         let mut row = NavRow::new(
             gpui::SharedString::from(format!("account {key}")),
             RowKind::Account,
-            IconName::Users,
+            IconName::Mailboxes,
             name,
             self.open(inbox),
         )
         .current(is_current)
         .rail(is_rail);
         if let Some(account) = account {
-            row = row.trailing(lost(session, &account.id));
+            row = row
+                .full(account.address.clone())
+                .trailing(lost(session, &account.id));
         }
-        if let Some(stamp) = id.as_ref().and_then(|id| account_stamp(session, id, 20.)) {
+        if let Some(stamp) = id.as_ref().and_then(|id| account_stamp(session, id, STAMP)) {
             row = row.mark(stamp);
         }
         if has_folders {

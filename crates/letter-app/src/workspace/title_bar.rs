@@ -43,8 +43,11 @@ impl Workspace {
                     // A long answer must not push out what is urgent.
                     .min_w(relative(0.4))
                     .overflow_hidden()
-                    .children(self.first_look_title(cx))
-                    .children(self.safety_line(cx)),
+                    // One of them: the strip has the height of one line.
+                    .map(|this| match self.safety_line(cx) {
+                        Some(line) => this.child(line),
+                        None => this.children(self.first_look_title(cx)),
+                    }),
             )
             .child(div().min_w_0().child(self.toast.clone()))
             .children(window_buttons(window, close, cx))

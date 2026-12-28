@@ -9,6 +9,9 @@ use crate::shared::{
     ui::{IconName, Tooltip, TypeScale, dp, icon, inner_ring},
 };
 
+/// The size of the stamp of an account here.
+pub const STAMP: f32 = 20.;
+
 type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>;
 
 /// Which kind of line of the sidebar it is.
@@ -47,6 +50,8 @@ pub struct NavRow {
     id: ElementId,
     kind: RowKind,
     label: SharedString,
+    /// The whole name where the label is a short one.
+    full: Option<SharedString>,
     symbol: Symbol,
     trailing: Trailing,
     key: Option<SharedString>,
@@ -74,6 +79,7 @@ impl NavRow {
             id: id.into(),
             kind,
             label: label.into(),
+            full: None,
             symbol: Symbol::Icon(symbol),
             trailing: Trailing::Nothing,
             key: None,
@@ -87,6 +93,12 @@ impl NavRow {
     /// Drawn in place of the icon.
     pub fn mark(mut self, mark: impl IntoElement) -> Self {
         self.symbol = Symbol::Mark(mark.into_any_element());
+        self
+    }
+
+    /// What the label is short for: the tooltip, and what is read aloud.
+    pub fn full(mut self, name: impl Into<SharedString>) -> Self {
+        self.full = Some(name.into());
         self
     }
 
@@ -133,12 +145,13 @@ impl RenderOnce for NavRow {
             palette.desk_muted
         };
         // The rail has no room for what stands at the end of the line.
+        let name = self.full.clone().unwrap_or_else(|| self.label.clone());
         let spoken: SharedString = match &self.trailing {
-            Trailing::Nothing => self.label.clone(),
+            Trailing::Nothing => name.clone(),
             Trailing::Waiting(count) | Trailing::Count(count) => {
-                format!("{}: {}", self.label, grouped(*count)).into()
+                format!("{name}: {}", grouped(*count)).into()
             }
-            Trailing::Lost(text) => format!("{}: {text}", self.label).into(),
+            Trailing::Lost(text) => format!("{name}: {text}").into(),
         };
         let indent = match kind {
             RowKind::View => 10.,
@@ -172,6 +185,14 @@ impl RenderOnce for NavRow {
                     .child(icon(chevron, dp(12.), palette.desk_muted))
             });
         let symbol = match self.symbol {
+            // As wide as the stamps below it, so that the names stand in line.
+            Symbol::Icon(name) if kind == RowKind::Account => div()
+                .w(dp(STAMP))
+                .flex()
+                .flex_none()
+                .justify_center()
+                .child(icon(name, dp(16.), color))
+                .into_any_element(),
             Symbol::Icon(name) => icon(name, dp(16.), color).into_any_element(),
             Symbol::Mark(mark) => mark,
         };
@@ -190,8 +211,9 @@ impl RenderOnce for NavRow {
             .type_body()
             .text_color(color)
             // The mark of the views glides, so it is drawn behind them.
+            // The view has the strong one: two alike would ask which counts.
             .when(self.is_current && kind != RowKind::View, |this| {
-                this.bg(palette.desk_selected)
+                this.bg(palette.desk_selected.opacity(0.45))
             })
             .when(self.is_current, |this| this.font_weight(FontWeight::MEDIUM))
             .when(!self.is_current, |this| {
@@ -221,13 +243,16 @@ impl RenderOnce for NavRow {
                         .child(symbol)
                         .children(badge);
                 }
-                this.when(!is_foldable, |this| this.pl(dp(indent)))
-                    .pr(dp(6.))
-                    .gap(dp(if kind == RowKind::View { 10. } else { 6. }))
-                    .children(disclosure)
-                    .child(symbol)
-                    .child(div().flex_1().min_w_0().truncate().child(self.label))
-                    .children(trailing(self.trailing, palette))
+                this.when_some(self.full, |this, full| {
+                    this.tooltip(Tooltip::of(full, None))
+                })
+                .when(!is_foldable, |this| this.pl(dp(indent)))
+                .pr(dp(6.))
+                .gap(dp(if kind == RowKind::View { 10. } else { 6. }))
+                .children(disclosure)
+                .child(symbol)
+                .child(div().flex_1().min_w_0().truncate().child(self.label))
+                .children(trailing(self.trailing, palette))
             })
     }
 }

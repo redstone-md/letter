@@ -61,7 +61,8 @@ impl Figure {
         };
         let (facts, marks) = facts(session);
         let total = facts.total();
-        let caption = caption(total, marks.len() as u64);
+        let is_all = marks.len() == session.attention.board.needs_me.len();
+        let caption = caption(total, if is_all { marks.len() as u64 } else { 0 });
         let is_seen = session.shows_first_look() && !session.mail.is_reading && total > 0;
         let before = self.stage;
         if is_seen {

@@ -2,8 +2,12 @@
 
 use super::facts::PileFacts;
 
-/// The whole pile, whatever it holds.
+/// The room of the pile.
 pub const LENGTH: f32 = 1240.;
+/// So many mails fill the room; fewer make a shorter block.
+const FULL: f32 = 2000.;
+/// The block of a few dozen mails, as a share of the room.
+const SHORTEST: f32 = 0.3;
 pub const DEPTH: f32 = 170.;
 const GAP: f32 = 10.;
 /// A handful among thousands still has to be seen.
@@ -66,11 +70,15 @@ impl Shape {
     }
 }
 
+fn length(facts: &PileFacts) -> f32 {
+    LENGTH * (facts.total() as f32 / FULL).sqrt().clamp(SHORTEST, 1.)
+}
+
 /// The length of a part is its share of the mails. What the thinnest parts get
 /// on top is taken from the others.
 fn lengths(facts: &PileFacts) -> Vec<f32> {
     let gaps = GAP * facts.groups.len().saturating_sub(1) as f32;
-    let free = LENGTH - gaps;
+    let free = length(facts) - gaps;
     let total = facts.total().max(1) as f32;
     let parts = facts.groups.iter().enumerate().map(|(index, group)| {
         let found = facts.found.iter().filter(|found| **found == Some(index));
@@ -95,12 +103,18 @@ fn lengths(facts: &PileFacts) -> Vec<f32> {
 
 fn slabs(facts: &PileFacts) -> Vec<Slab> {
     let mut x = -LENGTH / 2.;
-    let lengths = lengths(facts).into_iter().zip(HEIGHTS.iter().cycle());
+    let counts = facts.groups.iter().map(|group| group.count);
+    let lengths = lengths(facts)
+        .into_iter()
+        .zip(HEIGHTS.iter().cycle())
+        .zip(counts);
     // Always the same unevenness, so that nothing trembles.
     let mut dice = 42_u64;
     lengths
-        .map(|(width, height)| {
-            let count = (width / SHEET).round().max(3.) as usize;
+        .map(|((width, height), mails)| {
+            // Never more sheets than there are mails.
+            let most = usize::try_from(mails).unwrap_or(usize::MAX).max(1);
+            let count = ((width / SHEET).round().max(3.) as usize).min(most);
             let sheets = (0..=count).map(|sheet| {
                 dice = dice * 16_807 % 2_147_483_647;
                 let low = 1. - (dice % 1000) as f32 / 1000. * 0.08;

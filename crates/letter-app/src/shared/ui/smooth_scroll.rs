@@ -1,17 +1,23 @@
 use std::{cell::RefCell, rc::Rc, time::Instant};
 
 use gpui::{
-    App, DispatchPhase, Div, EntityId, HitboxBehavior, ListState, Pixels, ScrollDelta, ScrollEvent,
-    ScrollHandle, UniformListScrollHandle, Window, canvas, div, point, prelude::*, px,
+    App, DispatchPhase, Div, EntityId, HitboxBehavior, Hsla, ListState, Pixels, ScrollDelta,
+    ScrollEvent, ScrollHandle, UniformListScrollHandle, Window, canvas, div, linear_color_stop,
+    point, prelude::*, px,
 };
 
 /// Share of the remaining distance covered per second, as an exponent.
 const GLIDE_SPEED: f32 = 17.;
+/// The height of the edge that says that more is below.
+const FADE: Pixels = px(28.);
 
 /// Something that can be moved by a distance. Positive moves towards the end.
 trait Scrollable {
     /// Returns false at the edge, when nothing moved.
     fn scroll_by(&self, distance: Pixels) -> bool;
+
+    /// How much is hidden below the lower edge.
+    fn below(&self) -> Pixels;
 }
 
 impl Scrollable for ScrollHandle {
@@ -21,12 +27,20 @@ impl Scrollable for ScrollHandle {
         self.set_offset(point(offset.x, y));
         y != offset.y
     }
+
+    fn below(&self) -> Pixels {
+        self.max_offset().y + self.offset().y
+    }
 }
 
 impl Scrollable for UniformListScrollHandle {
     fn scroll_by(&self, distance: Pixels) -> bool {
         let handle = self.0.borrow().base_handle.clone();
         handle.scroll_by(distance)
+    }
+
+    fn below(&self) -> Pixels {
+        self.0.borrow().base_handle.below()
     }
 }
 
@@ -35,6 +49,10 @@ impl Scrollable for ListState {
         let before = self.scroll_px_offset_for_scrollbar();
         Self::scroll_by(self, distance);
         self.scroll_px_offset_for_scrollbar() != before
+    }
+
+    fn below(&self) -> Pixels {
+        self.max_offset_for_scrollbar().y + self.scroll_px_offset_for_scrollbar().y
     }
 }
 
@@ -124,6 +142,32 @@ impl SmoothScroll {
             return false;
         }
         true
+    }
+
+    /// `wrap`, and the lower edge fades into `ground` while more is below it: a
+    /// row that is cut in half looks like the last one.
+    pub fn wrap_faded(&self, content: impl IntoElement, ground: Hsla) -> Div {
+        let scroll = self.clone();
+        self.wrap(content).child(
+            canvas(
+                |_, _, _| {},
+                move |bounds, (), window, _| {
+                    if scroll.target.below() > px(1.) {
+                        let fade = gpui::linear_gradient(
+                            180.,
+                            linear_color_stop(ground.opacity(0.), 0.),
+                            linear_color_stop(ground, 1.),
+                        );
+                        window.paint_quad(gpui::fill(bounds, fade));
+                    }
+                },
+            )
+            .absolute()
+            .bottom_0()
+            .left_0()
+            .w_full()
+            .h(FADE),
+        )
     }
 
     /// Wraps the scrolled content.

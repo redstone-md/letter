@@ -162,7 +162,7 @@ group:
 unclear:
   position: "%{index} of %{total}"
   why: "What is not clear"
-  answer_by: "Answer by %{date}, %{left} left"
+  answer_by: "The mail says by %{date}"
   was_due: "The date in the mail has passed: %{date}"
   to: "to %{account}"
   next: "Next: %{names}"

@@ -18,6 +18,6 @@ mod provider_choice;
 mod removal;
 
 pub use account_form::AccountForm;
-pub use account_stamp::account_stamp;
+pub use account_stamp::{account_stamp, short_address};
 pub use health_page::HealthPage;
 pub use health_words::{failure_words, fault_line, last_check, summary, summary_parts};

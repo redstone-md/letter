@@ -1,5 +1,6 @@
 //! A line of Unclear on Now, with the same columns as a case.
 
+use chrono::Utc;
 use gpui::{App, Entity, SharedString, Window, div, prelude::*};
 use letter_attention::ReturnItem;
 use rust_i18n::t;
@@ -19,6 +20,7 @@ use crate::{
     },
     shared::{
         dates::DateLabel,
+        due::Due,
         palette::Palette,
         ui::{Edge, Hover, IconName, dp, icon},
     },
@@ -84,9 +86,14 @@ impl RenderOnce for UnclearLine {
             let buttons = DECISIONS.map(|decision| decision.icon_button(&self.session, &item));
             div().gap(dp(4.)).children(buttons)
         } else {
+            let due = row.due.filter(|_| !is_group).map(|at| {
+                let date = Due::stated(at, Utc::now());
+                div().text_color(palette.text).child(date.words())
+            });
             div()
                 .gap(dp(12.))
                 .text_color(palette.muted)
+                .children(due)
                 .child(DateLabel::new(row.at).short())
                 .children(stamp)
         };

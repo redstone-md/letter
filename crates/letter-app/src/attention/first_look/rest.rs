@@ -60,6 +60,9 @@ pub fn sunk_head(session: &Entity<Session>, cx: &App) -> AnyElement {
         .into_any_element()
 }
 
+/// Fewer mails are a number and no picture of a heap.
+const A_PILE: u64 = 30;
+
 /// The list goes first in a low window; from a common height on the pile is
 /// high enough to be read as one.
 fn room(window: &Window) -> f32 {
@@ -70,8 +73,10 @@ fn room(window: &Window) -> f32 {
 impl FirstLookPage {
     pub(super) fn rest(&self, window: &Window, cx: &Context<Self>) -> Div {
         let session = self.session.read(cx);
-        let mut accounts = session.accounts.iter();
-        let is_empty = accounts.all(|account| session.old_mail(&account.id) == 0);
+        let accounts = session.accounts.iter();
+        let is_empty = accounts
+            .clone()
+            .all(|account| session.old_mail(&account.id) == 0);
         let area = div()
             .flex_1()
             .min_h(dp(room(window)))
@@ -80,6 +85,15 @@ impl FirstLookPage {
             .overflow_hidden();
         if is_empty {
             let words = t!("first_look.no_rest").into_owned();
+            return area
+                .type_heading()
+                .text_color(Palette::of(cx).desk_text)
+                .child(words);
+        }
+        let old: u64 = accounts.map(|account| session.old_mail(&account.id)).sum();
+        let is_undecided = session.first_look() == Some(FirstLook::Undecided);
+        if old < A_PILE && is_undecided {
+            let words = t!("first_look.older_line", count = grouped(old)).into_owned();
             return area
                 .type_heading()
                 .text_color(Palette::of(cx).desk_text)

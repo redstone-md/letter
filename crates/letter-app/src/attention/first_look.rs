@@ -6,10 +6,13 @@ mod mailboxes;
 mod pile;
 mod rest;
 
+use std::collections::HashMap;
+
 use chrono::Utc;
 use gpui::{
     AnyElement, Context, Div, Entity, ListAlignment, ListState, Window, div, list, prelude::*, px,
 };
+use letter_accounts::AccountId;
 use letter_attention::ReturnItem;
 use rust_i18n::t;
 
@@ -43,6 +46,8 @@ pub struct FirstLookPage {
     smooth: SmoothScroll,
     cursor: Option<ReturnItem>,
     figure: Figure,
+    /// How far each mailbox was read at most.
+    reached: HashMap<AccountId, u64>,
 }
 
 impl FirstLookPage {
@@ -56,6 +61,7 @@ impl FirstLookPage {
             list,
             cursor: None,
             figure: Figure::new(session.clone(), cx),
+            reached: HashMap::new(),
         };
         page.follow_session(session, cx);
         page
@@ -66,6 +72,12 @@ impl FirstLookPage {
         let session = session.read(cx);
         if session.first_look().is_none() {
             return;
+        }
+        for account in &session.accounts {
+            if let Some(mailbox) = session.health.mailbox(&account.id) {
+                let reached = self.reached.entry(account.id.clone()).or_default();
+                *reached = (*reached).max(mailboxes::reach(&mailbox.state));
+            }
         }
         let lines = lines(session);
         let (range, count) = changed(&self.lines, &lines);
@@ -261,7 +273,7 @@ impl FirstLookPage {
                             session.update(cx, Session::release_rows);
                         }
                     })
-                    .child(self.smooth.wrap(rows)),
+                    .child(self.smooth.wrap_faded(rows, Palette::of(cx).surface)),
             )
     }
 }

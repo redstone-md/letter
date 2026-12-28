@@ -106,11 +106,11 @@ fn nothing(session: &Session) -> String {
             waiting = waiting
         )
         .into_owned()
+    } else if here == 0 && !session.health.is_everything_read() {
+        t!("first_look.nothing_read").into_owned()
     } else if is_reading || here < total {
         let (read, total) = (grouped(here), grouped(total));
         t!("first_look.nothing_yet", read = read, total = total).into_owned()
-    } else if total == 0 && !session.health.is_everything_read() {
-        t!("first_look.nothing_read").into_owned()
     } else {
         plural("first_look.nothing", total)
     }

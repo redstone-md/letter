@@ -269,7 +269,7 @@ impl Render for NowPage {
                             session.update(cx, Session::release_rows);
                         }
                     })
-                    .child(self.smooth.wrap(rows)),
+                    .child(self.smooth.wrap_faded(rows, Palette::of(cx).surface)),
             )
             .child(edge(has_more_below))
     }

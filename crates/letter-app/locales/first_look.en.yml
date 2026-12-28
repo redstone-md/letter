@@ -15,7 +15,7 @@ first_look:
   back_to: "history read back to %{date}"
   looking: "Looking through your mail…"
   nothing_yet: "Nothing open found in %{read} of %{total} unread. Still reading."
-  nothing_read: "Nothing has been read yet."
+  nothing_read: "Nothing was checked yet."
   nothing:
     one: "Nothing open found in %{count} unread message."
     few: "Nothing open found in %{count} unread messages."
@@ -59,7 +59,7 @@ first_look:
     sign_in: "sign-in missing"
     refused: "sign-in refused"
     not_read: "not read"
-    waiting: "waiting"
+    waiting: "in the queue"
   setting: "Count unread mail from"
   setting_hint: "Mail that came earlier stays in Mail and Search but does not count. An empty field counts everything"
   setting_wrong: "This needs a past date, such as 28.12.2026"

@@ -163,7 +163,7 @@ group:
 unclear:
   position: "%{index} из %{total}"
   why: "Что неясно"
-  answer_by: "Ответить до %{date}, осталось %{left}"
+  answer_by: "Срок в письме: %{date}"
   was_due: "Срок из письма прошёл: %{date}"
   to: "для %{account}"
   next: "Дальше: %{names}"

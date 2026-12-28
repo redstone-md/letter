@@ -1,7 +1,7 @@
 //! One unclear mail: who, what is not clear about it, and its text.
 
 use gpui::{
-    AnyElement, Context, Div, FontWeight, HighlightStyle, SharedString, StyledText, div,
+    AnyElement, Context, Div, FontWeight, SharedString, StyledText, Window, canvas, div,
     prelude::*, px,
 };
 use rust_i18n::t;
@@ -16,15 +16,25 @@ use crate::{
     shared::{
         dates::DateLabel,
         palette::Palette,
-        ui::{Avatar, IconName, TypeScale, dp, icon},
+        ui::{Avatar, IconName, TypeScale, dp, icon, lines_of, pen_stroke},
     },
 };
 
 /// In units of the text size, see `dp`.
 const COLUMN: f32 = 760.;
+/// From this width of the window on the doubts stand beside the text.
+const ROOMY: f32 = 1400.;
+const ASIDE: f32 = 360.;
 
 impl UnclearPage {
-    pub(super) fn single(&self, row: &UnclearRow, cx: &Context<Self>) -> AnyElement {
+    pub(super) fn single(
+        &self,
+        row: &UnclearRow,
+        window: &Window,
+        cx: &Context<Self>,
+    ) -> AnyElement {
+        let width = window.viewport_size().width / window.rem_size() * 16.;
+        let is_wide = width >= ROOMY;
         let palette = Palette::of(cx);
         let line = || div().w_full().h(px(1.)).bg(palette.border);
         let content = div()
@@ -32,8 +42,12 @@ impl UnclearPage {
             .size_full()
             .overflow_y_scroll()
             .track_scroll(&self.scroll)
+            .flex()
+            .items_start()
             .child(
                 div()
+                    .flex_1()
+                    .min_w_0()
                     .max_w(dp(COLUMN))
                     .px(dp(24.))
                     .pt(dp(20.))
@@ -44,10 +58,24 @@ impl UnclearPage {
                     .child(div().type_title().child(subject(row)))
                     .child(self.sender(row, cx))
                     .child(line())
-                    .child(doubts(row, cx).type_body())
-                    .child(line())
+                    .when(!is_wide, |this| {
+                        this.child(doubts(row, cx).type_body()).child(line())
+                    })
                     .child(self.text(row, cx)),
-            );
+            )
+            // The room beside the text is for what the decision is about.
+            .when(is_wide, |this| {
+                this.child(
+                    div()
+                        .flex_none()
+                        .w(dp(ASIDE))
+                        .mt(dp(20.))
+                        .pl(dp(20.))
+                        .border_l_1()
+                        .border_color(palette.border)
+                        .child(doubts(row, cx).type_body()),
+                )
+            });
         self.smooth.wrap(content).into_any_element()
     }
 
@@ -109,16 +137,26 @@ impl UnclearPage {
         if excerpt.text.is_empty() {
             return note(t!("unclear.no_text").into_owned());
         }
-        let mark = HighlightStyle {
-            background_color: Some(palette.pen),
-            ..HighlightStyle::default()
-        };
-        let marks: Vec<_> = excerpt
-            .marks
-            .iter()
-            .map(|range| (range.clone(), mark))
-            .collect();
-        let text = StyledText::new(SharedString::from(excerpt.text.clone())).with_highlights(marks);
+        let words = SharedString::from(excerpt.text.clone());
+        let marks = excerpt.marks.clone();
+        let text = StyledText::new(words.clone());
+        let layout = text.layout().clone();
+        let strokes = canvas(
+            |_, _, _| {},
+            // The text was measured by now, and is drawn above.
+            move |_, (), window, cx| {
+                for line in marks
+                    .iter()
+                    .flat_map(|mark| lines_of(&layout, &words, mark))
+                {
+                    pen_stroke(line, false, window, cx);
+                }
+            },
+        );
+        let text = div()
+            .relative()
+            .child(strokes.absolute().inset_0().size_full())
+            .child(text);
         div()
             .flex()
             .flex_col()

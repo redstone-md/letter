@@ -3,14 +3,14 @@
 
 use std::collections::HashSet;
 
-use chrono::{DateTime, TimeDelta, Utc};
+use chrono::{DateTime, Utc};
 use letter_attention::{Reason, ReasonValue, Rule};
 use rust_i18n::t;
 
 use super::reasons::{case_notes, quote, reason_words};
 use crate::{
     session::attention_state::{CaseRow, UnclearRow},
-    shared::{dates::DateLabel, due::span, ui::IconName},
+    shared::{dates::DateLabel, ui::IconName},
 };
 
 /// Quotes that stand on one line. More would say the same again.
@@ -52,12 +52,12 @@ pub fn of_unclear(row: &UnclearRow) -> Vec<Statement> {
     lines.chain(said(&others)).chain(not_yet).collect()
 }
 
-/// "Answer by Tue, 14:36, 21 h left".
+/// The date as the mail tells it. Hours that run out would lend a sender whom
+/// nobody confirmed a weight he must not have (5.6).
 fn due_words(at: DateTime<Utc>) -> String {
     let date = DateLabel::new(at).moment();
-    let left = at - Utc::now();
-    if left > TimeDelta::zero() {
-        t!("unclear.answer_by", date = date, left = span(left)).into_owned()
+    if at > Utc::now() {
+        t!("unclear.answer_by", date = date).into_owned()
     } else {
         t!("unclear.was_due", date = date).into_owned()
     }

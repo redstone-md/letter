@@ -12,11 +12,13 @@ use crate::{
     shared::{
         dates::DateLabel,
         palette::Palette,
-        ui::{IconName, Tooltip, TypeScale, dp, icon, inner_ring},
+        ui::{IconName, Stamp, Tooltip, TypeScale, dp, icon, inner_ring},
     },
 };
 
-const STAMP: f32 = 44.;
+/// The height of a stamp; its paper is 44 wide.
+const STAMP: f32 = 54.;
+const PAPER: f32 = 44.;
 
 impl FirstLookPage {
     pub(super) fn mailboxes(&self, cx: &Context<Self>) -> Div {
@@ -37,7 +39,8 @@ impl FirstLookPage {
     fn mailbox(&self, session: &Session, account: &Account, cx: &Context<Self>) -> Stateful<Div> {
         let palette = Palette::of(cx);
         let state = session.health.mailbox(&account.id);
-        let (words, is_lost) = state_words(session, account, state);
+        let reached = self.reached.get(&account.id).copied().unwrap_or_default();
+        let (words, is_lost) = state_words(session, account, state, reached);
         let color = if is_lost {
             palette.desk_signal
         } else {
@@ -62,8 +65,8 @@ impl FirstLookPage {
                 }
             });
         }))
-        .children(account_stamp(session, &account.id, STAMP))
-        .child(label(short_address(&account.address)))
+        .children(account_stamp(session, &account.id, STAMP).map(Stamp::large))
+        .children(label(&account.address, palette))
         .child(div().max_w_full().truncate().text_color(color).child(words))
     }
 
@@ -82,7 +85,8 @@ impl FirstLookPage {
         }))
         .child(
             div()
-                .size(dp(STAMP))
+                .w(dp(PAPER))
+                .h(dp(STAMP))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -92,7 +96,7 @@ impl FirstLookPage {
                 .border_color(palette.desk_muted)
                 .child(icon(IconName::Plus, dp(16.), palette.desk_text)),
         )
-        .child(label(title))
+        .children(label(&title, palette))
         .child(div().text_color(palette.desk_muted).child(words))
     }
 }
@@ -118,26 +122,36 @@ fn cell(id: String, sentence: String, palette: Palette) -> Stateful<Div> {
         .focus_visible(|style| style.shadow(inner_ring(palette.desk_focus)))
 }
 
-fn label(name: String) -> Div {
-    div()
-        .pt(dp(5.))
-        .max_w_full()
-        .truncate()
-        .font_weight(gpui::FontWeight::MEDIUM)
-        .child(name)
+/// The name, and below it where: a cut name could be that of another mailbox.
+fn label(address: &str, palette: Palette) -> [Div; 2] {
+    let (name, domain) = address.split_once('@').unwrap_or((address, ""));
+    let line = |text: &str| div().max_w_full().truncate().child(text.to_owned());
+    let name = line(name).pt(dp(5.));
+    [
+        name.font_weight(gpui::FontWeight::MEDIUM),
+        line(domain).text_color(palette.desk_muted),
+    ]
 }
 
-/// `ops@northwind` for ops@northwind.example: enough to tell them apart.
-fn short_address(address: &str) -> String {
-    let (name, domain) = address.split_once('@').unwrap_or((address, ""));
-    match domain.split('.').next().filter(|label| !label.is_empty()) {
-        Some(label) => format!("{name}@{label}"),
-        None => name.to_owned(),
+const WHOLE: u64 = 100;
+
+/// How far a mailbox was read, of a hundred.
+pub(super) fn reach(state: &AccountState) -> u64 {
+    match state {
+        AccountState::Current => WHOLE,
+        // Not a hundred while something is missing.
+        AccountState::CatchingUp { read, total } if *total > 0 => (read * 100 / total).min(99),
+        _ => 0,
     }
 }
 
 /// What stands under the stamp, and whether the mailbox is not read.
-fn state_words(session: &Session, account: &Account, state: Option<&Mailbox>) -> (String, bool) {
+fn state_words(
+    session: &Session,
+    account: &Account,
+    state: Option<&Mailbox>,
+    reached: u64,
+) -> (String, bool) {
     let say = |key: &str| t!(format!("first_look.state.{key}")).into_owned();
     let is_syncing = session.health.syncing.contains(&account.id);
     let Some(mailbox) = state else {
@@ -158,24 +172,14 @@ fn state_words(session: &Session, account: &Account, state: Option<&Mailbox>) ->
             t!("first_look.state.retry", time = time).into_owned()
         }
         AccountState::CatchingUp { .. } if mailbox.paused_until.is_some() => say("paused"),
-        AccountState::CatchingUp { read, total } if *total > 0 => {
-            // Not 100 while something is missing.
-            let percent = (read * 100 / total).min(99);
-            t!("first_look.state.reading_part", percent = percent).into_owned()
+        // It goes forward only: a folder that is opened later does not make a
+        // mailbox less read than it was.
+        _ if reached >= WHOLE => say("read"),
+        AccountState::CatchingUp { .. } if reached > 0 => {
+            t!("first_look.state.reading_part", percent = reached).into_owned()
         }
         AccountState::CatchingUp { .. } => say("reading"),
         AccountState::Current => say("read"),
     };
     (words, false)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::short_address;
-
-    #[test]
-    fn a_short_address_still_tells_the_mailbox() {
-        assert_eq!(short_address("ops@northwind.example"), "ops@northwind");
-        assert_eq!(short_address("nobody"), "nobody");
-    }
 }

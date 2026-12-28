@@ -72,6 +72,7 @@ pub struct Stamp {
     color: u32,
     size: f32,
     is_struck: bool,
+    is_large: bool,
 }
 
 impl Stamp {
@@ -82,6 +83,7 @@ impl Stamp {
             color: stamp.color().rgb(),
             size,
             is_struck: false,
+            is_large: false,
         }
     }
 
@@ -110,6 +112,12 @@ impl Stamp {
         self
     }
 
+    /// On white paper and higher than wide, where the mailboxes are the topic.
+    pub fn large(mut self) -> Self {
+        self.is_large = true;
+        self
+    }
+
     /// Grey with a line through it: this mailbox is not read.
     pub fn struck(mut self, is_struck: bool) -> Self {
         self.is_struck = is_struck;
@@ -127,6 +135,11 @@ impl RenderOnce for Stamp {
             self.color
         };
         let size = dp(self.size);
+        let field = if self.is_large {
+            IconName::StampLarge
+        } else {
+            IconName::Stamp
+        };
         let share = if self.letter.chars().count() > 1 {
             0.46
         } else {
@@ -139,8 +152,15 @@ impl RenderOnce for Stamp {
             .flex()
             .items_center()
             .justify_center()
+            .when(self.is_large, |this| {
+                this.child(
+                    icon(IconName::StampLargeRim, size, white())
+                        .absolute()
+                        .inset_0(),
+                )
+            })
             .child(
-                icon(IconName::Stamp, size, gpui::rgb(color).into())
+                icon(field, size, gpui::rgb(color).into())
                     .absolute()
                     .inset_0(),
             )
