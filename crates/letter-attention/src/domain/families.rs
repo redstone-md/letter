@@ -49,6 +49,7 @@ struct Frame {
     subject: String,
     parts: Vec<AlternativeKind>,
     state: Option<(Topic, bool)>,
+    has_unclear_state: bool,
     outcomes: BTreeSet<u64>,
 }
 
@@ -105,6 +106,7 @@ impl<'a> Member<'a> {
                 .unwrap_or_default(),
             parts: prints.iter().map(|print| print.part).collect(),
             state: state.map(|it| (it.topic, it.state == ServiceState::Trouble)),
+            has_unclear_state: self.example.facts.has_unclear_state,
             outcomes: self.outcomes.clone(),
         }
     }

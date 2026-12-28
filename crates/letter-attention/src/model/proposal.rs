@@ -67,6 +67,8 @@ pub enum Hindrance {
     NotProven,
     NotRead,
     PointsElsewhere,
+    /// It speaks of a trouble or its end, but not of one state of one thing.
+    UnclearState,
 }
 
 impl Hindrance {

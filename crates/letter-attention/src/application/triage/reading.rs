@@ -6,13 +6,12 @@ use crate::{
     domain::{
         WordRules,
         organisation::{domain_of, registrable_or_self},
-        pairs,
+        pairs::{self, StateReading},
     },
     model::{
         evidence::{Evidence, Receiver},
         facts::TextFacts,
         finding::What,
-        incident::StateNotice,
         parties::OwnObject,
     },
 };
@@ -42,13 +41,13 @@ pub(super) fn is_addressed_to_me(evidence: &Evidence) -> bool {
 }
 
 /// What a machine reports about the state of one thing.
-pub(super) fn state(evidence: &Evidence, objects: &[OwnObject]) -> Option<StateNotice> {
+pub(super) fn state(evidence: &Evidence, objects: &[OwnObject]) -> StateReading {
     if evidence.is_outgoing {
-        return None;
+        return StateReading::None;
     }
     let content = &evidence.content;
     let sender = domain_of(&content.sender().email).map(|domain| registrable_or_self(&domain));
-    pairs::read(content, sender.as_deref(), objects).notice()
+    pairs::read(content, sender.as_deref(), objects)
 }
 
 /// Everything Letter did not read, and a document that carries the message

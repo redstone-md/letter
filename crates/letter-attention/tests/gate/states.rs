@@ -1,79 +1,64 @@
 //! Notices that report a state: a beginning is only quiet with a known end.
 
-use letter_attention::{Act, Example, Facts, Hindrance, Proven, ServiceState, StateNotice, Topic};
-use letter_core::{SourceRange, TextPart};
+use letter_attention::{Act, Example, Hindrance, Proven};
 
 use crate::{
     notices::{Notice, end},
     world::{Mail, Mailbox, assert_quiet, assert_refused},
 };
 
-/// What the rules for states will say about an attack.
-fn reports(state: ServiceState) -> impl Fn(&mut Facts) {
-    move |facts| {
-        facts.state = Some(StateNotice {
-            topic: Topic::Attack,
-            state,
-            object: "192.0.2.1".into(),
-            source: SourceRange {
-                part: TextPart::Subject,
-                start: 0,
-                end: 6,
-            },
-        });
-    }
-}
-
-fn example(mailbox: &Mailbox, mail: &Mail, state: ServiceState) -> Example {
-    let mut example = mailbox.example(mail);
-    reports(state)(&mut example.facts);
-    example
+fn examples(mailbox: &Mailbox, mail: impl Fn(i64) -> Mail) -> Vec<Example> {
+    let days = 1..4;
+    days.map(|day| mailbox.example(&mail(-24 * day))).collect()
 }
 
 #[test]
 fn trouble_without_a_known_end_is_never_quiet() {
     let mailbox = Mailbox::new();
-    let starts: Vec<_> = (1..4)
-        .map(|day| {
-            example(
-                &mailbox,
-                &Notice::default().mail(-24 * day),
-                ServiceState::Trouble,
-            )
-        })
-        .collect();
+    let starts = examples(&mailbox, |at| Notice::default().mail(at));
     let alone = mailbox.propose(&starts);
     assert_eq!(alone.texts[0].hindrance, Some(Hindrance::UnknownEnd));
     assert!(!alone.texts[0].is_ticked);
 
     mailbox.accept(Act::Quiet, alone, None);
-    let trouble = reports(ServiceState::Trouble);
-    let placement = mailbox.deliver_as(&Notice::default().mail(1), &trouble);
+    let placement = mailbox.deliver(&Notice::default().mail(1));
     assert_refused(&placement, Proven::HasItsEnd, "nobody watches");
 }
 
 #[test]
-fn a_pair_is_quiet_as_long_as_each_mail_reports_its_state() {
+fn a_pair_is_quiet_from_its_beginning_to_its_end() {
     let mailbox = Mailbox::new();
-    let mut examples = Vec::new();
-    for day in 1..4 {
-        let start = Notice::default().mail(-24 * day);
-        examples.push(example(&mailbox, &start, ServiceState::Trouble));
-        examples.push(example(&mailbox, &end(-24 * day + 1), ServiceState::Normal));
-    }
-    let pair = mailbox.propose(&examples);
+    let mut both = examples(&mailbox, |at| Notice::default().mail(at));
+    both.extend(examples(&mailbox, |at| end(at + 1)));
+    let pair = mailbox.propose(&both);
     assert_eq!(pair.texts.len(), 2);
     assert!(pair.texts.iter().all(|text| text.is_ticked), "{pair:#?}");
     mailbox.accept(Act::Quiet, pair, None);
 
-    let trouble = reports(ServiceState::Trouble);
-    let start = mailbox.deliver_as(&Notice::default().mail(1), trouble);
+    let start = mailbox.deliver(&Notice::default().mail(1));
     assert_quiet(&start, "the beginning");
-    let over = mailbox.deliver_as(&end(2), reports(ServiceState::Normal));
-    assert_quiet(&over, "the end");
-    // Two things in one mail, or a word nobody knows: then no state is found.
-    let unclear = mailbox.deliver(&Notice::default().mail(3));
-    assert_refused(&unclear, Proven::HasItsEnd, "no single state");
+    assert_quiet(&mailbox.deliver(&end(2)), "the end");
+}
+
+/// Two servers in one mail: nobody could tell when both are well again.
+#[test]
+fn a_state_of_several_things_is_never_quiet() {
+    let mailbox = Mailbox::new();
+    let several = |at| {
+        let text = "Dear Alex,\n\nWe have just detected an attack on 192.0.2.1 and \
+                    198.51.100.9.\n\nCustomer support Mon-Fri 8:00-20:00.";
+        Mail::plain(at, "Attack detected on 192.0.2.1 and 198.51.100.9", text)
+    };
+    let mut mails = examples(&mailbox, several);
+    mails.extend(examples(&mailbox, |at| end(at + 1)));
+    let mut proposal = mailbox.propose(&mails);
+    proposal.texts.retain(|it| it.text.label.contains(" and "));
+    assert_eq!(proposal.texts[0].hindrance, Some(Hindrance::UnclearState));
+    assert!(!proposal.texts[0].is_ticked);
+
+    mailbox.accept(Act::Quiet, proposal, None);
+    let placement = mailbox.deliver(&several(1));
+    assert_refused(&placement, Proven::HasItsEnd, "two things");
 }
 
 /// "The check of web-1: passed" and "... failed" have the same subject.

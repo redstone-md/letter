@@ -12,6 +12,7 @@ pub(crate) use reading::own_names;
 use crate::{
     domain::{
         mask::Masker,
+        pairs::StateReading,
         place::{
             self,
             context::Context,
@@ -89,6 +90,7 @@ impl Triage {
                 .chain(objects.iter().map(|object| object.value.as_str())),
         );
         let is_answer_known = evidence.thread.answers.is_some();
+        let reported = reading::state(evidence, &objects);
         Ok(Facts {
             kind: kind_of(content, &sender, &text),
             prints: prints(content, &sender.party, &masker),
@@ -102,7 +104,8 @@ impl Triage {
                 .clone()
                 .map(|failure| (failure, is_answer_known)),
             gaps: self.gaps(evidence, &sender, &text)?,
-            state: reading::state(evidence, &objects),
+            has_unclear_state: reported == StateReading::Unclear,
+            state: reported.notice(),
             marks: kind::marks(evidence, &sender),
             sender,
             text,

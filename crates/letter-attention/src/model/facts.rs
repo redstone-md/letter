@@ -35,6 +35,10 @@ pub struct Facts {
     /// It reports that something went wrong or is well again.
     #[serde(default)]
     pub state: Option<StateNotice>,
+    /// It speaks of a state, but not of one state of one thing. Nobody can watch
+    /// for its end, so it is never quiet.
+    #[serde(default)]
+    pub has_unclear_state: bool,
     /// What people search for.
     #[serde(default)]
     pub marks: Vec<ContentMark>,
