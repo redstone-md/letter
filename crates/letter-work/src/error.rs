@@ -1,7 +1,7 @@
 use std::io;
 
 use letter_core::PortError;
-use rusqlite::ErrorCode;
+use letter_mail::is_damage;
 use thiserror::Error;
 
 /// Why `work.db` could not be opened, read or written.
@@ -26,10 +26,7 @@ impl WorkError {
     pub(crate) fn is_damage(&self) -> bool {
         match self {
             Self::Damaged(_) => true,
-            Self::Database(error) => matches!(
-                error.sqlite_error_code(),
-                Some(ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase)
-            ),
+            Self::Database(error) => is_damage(error),
             _ => false,
         }
     }

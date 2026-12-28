@@ -1,14 +1,14 @@
 //! Opens `work.db` and brings it to the current layout.
 
 use std::{
-    fs::{self, File},
+    fs,
     path::{Path, PathBuf},
     sync::{Mutex, MutexGuard, PoisonError},
 };
 
 use chrono::NaiveDate;
 use letter_core::PortError;
-use letter_mail::keep_a_log;
+use letter_mail::{DataFile, keep_a_log};
 use rusqlite::{Connection, OpenFlags, Transaction, TransactionBehavior};
 
 use crate::{
@@ -52,12 +52,7 @@ impl WorkStore {
         let copies = Copies::new(copies);
         // The window and the server for other programs start together. Two
         // that go back to a copy at once would take each other's file away.
-        let turn = File::options()
-            .create(true)
-            .truncate(false)
-            .write(true)
-            .open(recovery::turn(path))?;
-        turn.lock()?;
+        let turn = DataFile::new(path).turn()?;
         let open = || Self::connect(path, &copies);
         let has_data = fs::metadata(path).is_ok_and(|file| file.len() > 0);
         let is_lost = !has_data && !copies.newest_first()?.is_empty();
@@ -133,7 +128,7 @@ impl WorkStore {
         let source = Connection::open_with_flags(&files.path, flags)?;
         let result = files.copies.write_day(&source, today);
         if result.as_ref().is_err_and(WorkError::is_damage) {
-            fs::write(recovery::suspicion(&files.path), "")?;
+            DataFile::new(&files.path).suspect()?;
         }
         result
     }
@@ -156,11 +151,9 @@ impl WorkStore {
             if let Some(needed) = Migrations::default().needed(&reader)? {
                 return Ok((reader, Some(needed)));
             }
-            let suspicion = recovery::suspicion(path);
-            recovery::check(&reader, suspicion.exists())?;
-            if suspicion.exists() {
-                fs::remove_file(suspicion)?;
-            }
+            let file = DataFile::new(path);
+            recovery::check(&reader, file.is_suspect())?;
+            file.clear()?;
         }
         let mut connection = Connection::open(path)?;
         connection.execute_batch("PRAGMA busy_timeout = 5000; PRAGMA synchronous = FULL;")?;

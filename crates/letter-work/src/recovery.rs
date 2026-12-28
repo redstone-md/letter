@@ -7,6 +7,7 @@ use std::{
 };
 
 use chrono::{DateTime, Utc};
+use letter_mail::DataFile;
 use rusqlite::Connection;
 
 use crate::{copies::Copies, error::WorkError};
@@ -54,16 +55,6 @@ pub(crate) fn check(connection: &Connection, everything: bool) -> Result<(), Wor
     Ok(())
 }
 
-/// Exists while the file has to be checked completely at the next start.
-pub(crate) fn suspicion(path: &Path) -> PathBuf {
-    beside(path, ".suspect")
-}
-
-/// Whoever holds a lock on this file opens or repairs the data.
-pub(crate) fn turn(path: &Path) -> PathBuf {
-    beside(path, ".turn")
-}
-
 /// Moves the broken file away, opens the newest copy that works with `open`,
 /// and an empty file when there is none.
 pub(crate) fn recover<T>(
@@ -71,13 +62,14 @@ pub(crate) fn recover<T>(
     copies: &Copies,
     open: impl Fn() -> Result<T, WorkError>,
 ) -> Result<(T, Recovery), WorkError> {
-    let damaged_file = put_aside(path)?;
+    let file = DataFile::new(path);
+    let damaged_file = put_aside(&file)?;
     for (copy, taken) in copies.newest_first()? {
-        let partial = beside(path, ".partial");
+        let partial = file.beside(".partial");
         fs::copy(&copy, &partial)?;
         // Checked completely, or a copy with hidden damage would be opened
         // again at every start.
-        fs::write(suspicion(path), "")?;
+        file.suspect()?;
         fs::rename(&partial, path)?;
         match open() {
             Ok(opened) => {
@@ -91,7 +83,7 @@ pub(crate) fn recover<T>(
             }
             Err(error) if error.is_damage() => {
                 tracing::warn!(%error, "a copy of the local data is damaged too");
-                remove(path)?;
+                file.remove()?;
             }
             Err(error) => return Err(error),
         }
@@ -105,39 +97,9 @@ pub(crate) fn recover<T>(
     ))
 }
 
-/// The write-ahead log goes along: it belongs to the old file and would be
-/// played into the copy.
-fn put_aside(path: &Path) -> io::Result<Option<PathBuf>> {
+fn put_aside(file: &DataFile) -> io::Result<Option<PathBuf>> {
     let now = SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
         .map_or(0, |time| time.as_secs());
-    let target = beside(path, &format!(".damaged-{now}"));
-    for part in ["", "-wal", "-shm"] {
-        rename_if_there(&beside(path, part), &beside(&target, part))?;
-    }
-    rename_if_there(&suspicion(path), &beside(&target, ".suspect"))?;
-    Ok(target.exists().then_some(target))
-}
-
-fn remove(path: &Path) -> io::Result<()> {
-    for part in ["", "-wal", "-shm", ".suspect"] {
-        match fs::remove_file(beside(path, part)) {
-            Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
-            _ => {}
-        }
-    }
-    Ok(())
-}
-
-fn rename_if_there(from: &Path, to: &Path) -> io::Result<()> {
-    match fs::rename(from, to) {
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
-        result => result,
-    }
-}
-
-fn beside(path: &Path, ending: &str) -> PathBuf {
-    let mut name = path.as_os_str().to_owned();
-    name.push(ending);
-    PathBuf::from(name)
+    file.put_aside(&format!(".damaged-{now}"))
 }
