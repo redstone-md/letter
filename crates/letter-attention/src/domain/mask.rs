@@ -9,10 +9,23 @@ use std::{collections::HashSet, sync::LazyLock};
 use regex::Regex;
 use unicode_segmentation::UnicodeSegmentation;
 
+use self::calendar::{AFTER_TIME, MONTHS, SHORT_WEEKDAYS, WEEKDAYS, unit};
 use super::organisation::registrable_or_self;
 
+mod calendar;
+mod links;
+mod offsets;
+
+pub(crate) use links::link_domain;
+use offsets::Masked;
+
 /// Stands for everything that may change from one notice to the next.
-const CHANGING: &str = "#";
+const CHANGING: char = '#';
+/// Stands for nothing at all: "0 errors" and "3 errors" do not say the same.
+/// The sign has no meaning of its own, so no mail can use it to say something.
+const ZERO: char = '\u{e000}';
+/// Between a short sentence and the one it belongs to.
+const JOINT: char = '\u{1}';
 /// Text and sentences beyond this are not compared; the text then counts as
 /// incomplete.
 const MAX_BYTES: usize = 512 * 1024;
@@ -20,58 +33,8 @@ const MAX_SENTENCES: usize = 4_000;
 const MAX_WORD: usize = 1_000;
 /// Shorter names are ordinary words too often.
 const MIN_NAME: usize = 3;
-
-/// Months next to a number are part of a date.
-static MONTHS: LazyLock<HashSet<&str>> = LazyLock::new(|| {
-    words(
-        "jan january feb february mar march apr april may jun june jul july aug august sep sept \
-         september oct october nov november dec december \
-         leden ledna únor února březen března duben dubna květen května červen června červenec \
-         července srpen srpna září říjen října listopad listopadu prosinec prosince \
-         янв январь января фев февраль февраля мар март марта апр апрель апреля май мая июнь июня \
-         июль июля авг август августа сен сентябрь сентября окт октябрь октября ноя ноябрь ноября \
-         дек декабрь декабря \
-         січень січня лютий лютого березень березня квітень квітня травень травня червень червня \
-         липень липня серпень серпня вересень вересня жовтень жовтня листопад листопада грудень \
-         грудня",
-    )
-});
-static WEEKDAYS: LazyLock<HashSet<&str>> = LazyLock::new(|| {
-    words(
-        "monday tuesday wednesday thursday friday saturday sunday \
-         pondělí úterý středa středu čtvrtek pátek sobota sobotu neděle neděli \
-         понедельник вторник среда среду четверг пятница пятницу суббота субботу воскресенье \
-         понеділок вівторок середа середу четвер п'ятниця п'ятницю п’ятниця п’ятницю субота суботу \
-         неділя неділю",
-    )
-});
-/// Too short to be a weekday without a date behind them.
-static SHORT_WEEKDAYS: LazyLock<HashSet<&str>> = LazyLock::new(|| {
-    words("mon tue wed thu fri sat sun po út st čt pá so ne пн вт ср чт пт сб вс нд")
-});
-/// They belong to the time or the year before them.
-static AFTER_TIME: LazyLock<HashSet<&str>> =
-    LazyLock::new(|| words("am pm utc gmt cet cest eet eest msk мск bst г р года року"));
-/// "1 minute" and "9 minutes" are one wording.
-static UNITS: LazyLock<[HashSet<&str>; 4]> = LazyLock::new(|| {
-    [
-        words(
-            "sec second seconds sekunda sekundy sekund сек секунда секунду секунды секунд секунди",
-        ),
-        words(
-            "min minute minutes minuta minutu minuty minut мин минута минуту минуты минут \
-             хв хвилина хвилину хвилини хвилин",
-        ),
-        words(
-            "hour hours hodina hodinu hodiny hodin час часа часов часы година годину години годин",
-        ),
-        words("day days den dny dní день дня дней дні днів"),
-    ]
-});
-
-fn words(list: &'static str) -> HashSet<&'static str> {
-    list.split_whitespace().collect()
-}
+/// "Yes", "Not needed": it only speaks together with what stands before it.
+const SHORT_WORDS: usize = 2;
 
 /// Divides a text into links, addresses, hosts, words with numbers and other
 /// words. The first branch that fits wins. It has neither groups nor word
@@ -96,6 +59,16 @@ static NEIGHBOURS: LazyLock<Regex> =
 static PARAGRAPH: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\n\s*\n").expect("constant pattern"));
 
+/// "0", "0.00", but not the end of "1 000".
+static NOTHING: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^0(?:[.,]0+)?$").expect("constant pattern"));
+
+/// A line may consist of nothing but a green or a red mark.
+static SYMBOL: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"[\p{Extended_Pictographic}\x{2190}-\x{21ff}\x{2700}-\x{27bf}]")
+        .expect("constant pattern")
+});
+
 pub(crate) struct Masker {
     /// Lowercase words: the user's names and the names of own servers.
     names: HashSet<String>,
@@ -104,9 +77,21 @@ pub(crate) struct Masker {
 /// The masked sentences of one text, in order, each once.
 #[derive(Default)]
 pub(crate) struct Sentences {
-    pub masks: Vec<String>,
+    pub list: Vec<Sentence>,
     /// False when the text was longer than Letter compares.
     pub is_complete: bool,
+}
+
+pub(crate) struct Sentence {
+    /// What the quiet gate compares. A short sentence carries the one before
+    /// it: "Action needed: / No" is not "Action needed: / Yes".
+    pub mask: String,
+    /// What names the text: every number is alike, and it stands alone.
+    pub loose: String,
+    /// As it stands in the mail, on one line.
+    pub words: String,
+    /// The same with the sentence it belongs to.
+    pub in_context: String,
 }
 
 impl Masker {
@@ -120,63 +105,83 @@ impl Masker {
         Self { names }
     }
 
-    /// One line, such as a subject.
+    /// One line, such as a subject, as the quiet gate compares it.
     pub fn line(&self, text: &str) -> String {
-        self.mask(&one_line(within(text, MAX_BYTES))).to_lowercase()
+        let masked = self.mask(&one_line(within(text, MAX_BYTES)));
+        masked.text.to_lowercase()
     }
 
     pub fn sentences(&self, text: &str) -> Sentences {
         let read = within(text, MAX_BYTES).replace('\r', "");
         let mut found = Sentences {
-            masks: Vec::new(),
+            list: Vec::new(),
             is_complete: text.len() <= MAX_BYTES,
         };
         let mut known = HashSet::new();
-        for paragraph in PARAGRAPH.split(&read) {
+        let mut before: Option<(String, &str)> = None;
+        let paragraphs: Vec<String> = PARAGRAPH.split(&read).map(one_line).collect();
+        for paragraph in &paragraphs {
             // Masked first: "Traffic is down. 192.0.2.1 is ..." must be divided
             // at the same places whatever stands for the number.
-            let joined = one_line(paragraph);
-            let masked = self.mask(&joined);
-            for sentence in masked.split_sentence_bounds() {
+            let masked = self.mask(paragraph);
+            for (start, sentence) in masked.text.split_sentence_bound_indices() {
+                let end = start + sentence.trim_end().len();
+                let start = end - sentence.trim().len();
                 let sentence = sentence.trim().to_lowercase();
-                let has_words = sentence
-                    .chars()
-                    .any(|sign| sign.is_alphanumeric() || sign == '#');
-                if !has_words || known.contains(&sentence) {
+                if !says_something(&sentence) {
+                    continue;
+                }
+                let words = paragraph.get(masked.places(start, end)).unwrap_or_default();
+                let (mask, in_context) = match &before {
+                    Some((earlier, its_words)) if is_short(&sentence) => (
+                        format!("{earlier}{JOINT}{sentence}"),
+                        format!("{its_words} {words}"),
+                    ),
+                    _ => (sentence.clone(), words.to_owned()),
+                };
+                let loose = loosened(&sentence);
+                before = Some((sentence, words));
+                if known.contains(&mask) {
                     continue;
                 }
                 if known.len() == MAX_SENTENCES {
                     found.is_complete = false;
                     return found;
                 }
-                known.insert(sentence.clone());
-                found.masks.push(sentence);
+                known.insert(mask.clone());
+                found.list.push(Sentence {
+                    mask,
+                    loose,
+                    words: words.to_owned(),
+                    in_context,
+                });
             }
         }
         found
     }
 
-    fn mask(&self, text: &str) -> String {
-        let mut masked = String::with_capacity(text.len());
+    fn mask(&self, text: &str) -> Masked {
+        let mut masked = Masked::default();
         let mut end = 0;
         for (start, token) in tokens(text) {
-            masked.push_str(&text[end..start]);
+            masked.text.push_str(&text[end..start]);
             end = start + token.len();
-            if token
+            let is_word = token
                 .chars()
-                .all(|sign| !sign.is_numeric() && !is_joint(sign))
-            {
-                self.word(token, &text[end..], &mut masked);
+                .all(|sign| !sign.is_numeric() && !is_joint(sign));
+            let new = if is_word {
+                self.word(token, &text[end..], &masked.text)
             } else {
-                masked.push_str(&replacement(token));
-            }
+                replacement(token)
+            };
+            masked.replace(&new, end);
         }
-        masked.push_str(&text[end..]);
+        masked.text.push_str(&text[end..]);
         // A date with a time and a list of ports are one changing thing.
-        NEIGHBOURS.replace_all(&masked, CHANGING).into_owned()
+        masked.collapse(&NEIGHBOURS, CHANGING)
     }
 
-    fn word(&self, word: &str, rest: &str, masked: &mut String) {
+    fn word(&self, word: &str, rest: &str, masked: &str) -> String {
         let lower = word.to_lowercase();
         let key = lower.as_str();
         let before = masked.trim_end_matches([' ', '.', ',']);
@@ -189,14 +194,13 @@ impl Masker {
             || WEEKDAYS.contains(key);
         let is_time = follows_number && AFTER_TIME.contains(key);
         if is_date || is_time || self.names.contains(key) {
-            masked.push_str(CHANGING);
-            return;
+            return CHANGING.to_string();
         }
-        let unit = UNITS.iter().position(|forms| forms.contains(key));
-        match unit.filter(|_| masked.ends_with("# ")) {
-            Some(unit) => masked.push_str(["sec", "min", "hour", "day"][unit]),
-            None => masked.push_str(word),
-        }
+        let number = masked.strip_suffix(' ').unwrap_or_default();
+        unit(key)
+            .filter(|_| number.ends_with([CHANGING, ZERO]))
+            .unwrap_or(word)
+            .to_owned()
     }
 }
 
@@ -239,50 +243,36 @@ fn replacement(token: &str) -> String {
         // "std::vec" is no address.
         return token.to_owned();
     }
-    CHANGING.to_owned()
+    let is_nothing = NOTHING.is_match(token);
+    if is_nothing { ZERO } else { CHANGING }.to_string()
 }
 
-/// The registrable domain a link leads to, or its scheme when it leads to no
-/// host.
-pub(crate) fn link_domain(target: &str) -> String {
-    let target = target.trim().to_lowercase();
-    let target = target.as_str();
-    if let Some(address) = target.strip_prefix("mailto:") {
-        let address = address.split('?').next().unwrap_or_default();
-        let domain = address.rsplit_once('@').map_or("", |(_, domain)| domain);
-        return format!("mailto:{}", registrable_or_self(domain));
+/// The same with every number alike, also none at all.
+pub(crate) fn loosened(mask: &str) -> String {
+    if !mask.contains(ZERO) {
+        return mask.to_owned();
     }
-    let after_scheme = match target.split_once("://") {
-        Some((_, rest)) => rest,
-        None if target.starts_with("www.") => target,
-        None => {
-            let scheme = target.split(':').next().unwrap_or_default();
-            return within(scheme, 20).to_owned();
-        }
-    };
-    let host = after_scheme
-        .split(['/', '?', '#', '\\'])
-        .next()
-        .unwrap_or_default();
-    // What stands before "@" is a user name, a well-known trick.
-    let host = host.rsplit_once('@').map_or(host, |(_, host)| host);
-    let without_port = host
-        .rsplit_once(':')
-        .filter(|(_, port)| port.chars().all(|sign| sign.is_ascii_digit()))
-        .map_or(host, |(host, _)| host);
-    registrable_or_self(without_port)
+    let alike = mask.replace(ZERO, "#");
+    NEIGHBOURS.replace_all(&alike, "#").into_owned()
+}
+
+fn is_mark(sign: char) -> bool {
+    sign.is_alphanumeric() || sign == CHANGING || sign == ZERO
+}
+
+/// Lines and bullets are only drawn.
+fn says_something(sentence: &str) -> bool {
+    sentence.contains(is_mark) || SYMBOL.is_match(sentence)
+}
+
+fn is_short(sentence: &str) -> bool {
+    let words = sentence.split(' ').filter(|word| word.contains(is_mark));
+    words.take(SHORT_WORDS + 1).count() <= SHORT_WORDS
 }
 
 /// The beginning of a text, cut on a character boundary.
 pub(crate) fn within(text: &str, bytes: usize) -> &str {
-    if text.len() <= bytes {
-        return text;
-    }
-    let mut end = bytes;
-    while !text.is_char_boundary(end) {
-        end -= 1;
-    }
-    &text[..end]
+    &text[..text.floor_char_boundary(bytes)]
 }
 
 /// Joins wrapped lines.

@@ -21,7 +21,7 @@ use crate::{
 pub(super) const SHORT_TEXT: usize = 200;
 
 /// The names under which others address the user.
-pub(super) fn own_names(evidence: &Evidence) -> Vec<&str> {
+pub(crate) fn own_names(evidence: &Evidence) -> Vec<&str> {
     evidence
         .content
         .recipients()

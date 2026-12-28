@@ -18,6 +18,7 @@ mod ports;
 
 pub use application::{
     incident_watch::{BrokenPattern, IncidentWatch},
+    quiet_preview::QuietPreview,
     triage::Triage,
 };
 pub use domain::{

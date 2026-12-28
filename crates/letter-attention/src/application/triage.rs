@@ -7,6 +7,8 @@ use letter_core::{ContentMark, Gap, MessageContent, PortError};
 mod pictures;
 mod reading;
 
+pub(crate) use reading::own_names;
+
 use crate::{
     domain::{
         amount::names_amount,
@@ -30,6 +32,7 @@ use crate::{
         sender::{Relation, Standing},
     },
     ports::{
+        approvals::Approvals,
         history::History,
         ledger::Ledger,
         rules::{LanguageRules, SenderRules},
@@ -43,6 +46,7 @@ pub struct Triage {
     senders: Arc<dyn SenderRules>,
     history: Arc<dyn History>,
     ledger: Arc<dyn Ledger>,
+    approvals: Option<Arc<dyn Approvals>>,
 }
 
 impl Triage {
@@ -61,7 +65,15 @@ impl Triage {
             senders,
             history,
             ledger,
+            approvals: None,
         }
+    }
+
+    /// Lets approved texts and newsletters become quiet. Without it nothing
+    /// ever does.
+    pub fn with_approvals(mut self, approvals: Arc<dyn Approvals>) -> Self {
+        self.approvals = Some(approvals);
+        self
     }
 
     /// Finds out what the message says and who sent it.
@@ -70,7 +82,7 @@ impl Triage {
         let objects = self.ledger.own_objects()?;
         let sender = self.senders.check(evidence, self.history.as_ref())?;
         let text = self.language.read(evidence, &objects);
-        let names = reading::own_names(evidence);
+        let names = own_names(evidence);
         let masker = Masker::new(
             names
                 .iter()
@@ -122,8 +134,20 @@ impl Triage {
     /// Decides where the message stands. It reads cases, decisions and history
     /// as of the arrival and writes nothing, so it may run again at any time.
     pub fn place(&self, evidence: &Evidence, facts: &Facts) -> Result<Placement, PortError> {
-        let context =
-            Context::gather(evidence, facts, self.history.as_ref(), self.ledger.as_ref())?;
+        let approvals = match &self.approvals {
+            Some(approvals) => approvals.approvals_of(&facts.sender.party, evidence.seen_from())?,
+            None => Vec::new(),
+        };
+        let mut context = Context::gather(
+            evidence,
+            facts,
+            self.history.as_ref(),
+            self.ledger.as_ref(),
+            &approvals,
+        )?;
+        if self.approvals.is_none() {
+            context.decisions.bulk = None;
+        }
         let decided = place::decide(&context, self.ledger.as_ref())?;
         tracing::debug!(
             key = %evidence.key,
@@ -138,7 +162,7 @@ impl Triage {
             case: decided.case,
             alert: decided.alert,
             group: decided.group,
-            gate: None,
+            gate: decided.gate,
         })
     }
 

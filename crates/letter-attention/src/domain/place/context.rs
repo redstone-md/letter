@@ -7,6 +7,7 @@ use super::decisions::Decisions;
 use crate::{
     domain::cases::Joined,
     model::{
+        approval::Approval,
         deadline::{Deadline, DeadlineBasis},
         evidence::Evidence,
         facts::Facts,
@@ -53,6 +54,7 @@ impl<'a> Context<'a> {
         facts: &'a Facts,
         history: &dyn History,
         ledger: &dyn Ledger,
+        approvals: &[Approval],
     ) -> Result<Self, PortError> {
         let at = evidence.seen_from();
         let organisation = match &facts.sender.party {
@@ -75,7 +77,7 @@ impl<'a> Context<'a> {
             facts,
             at,
             organisation,
-            decisions: Decisions::gather(evidence, facts, history, ledger)?,
+            decisions: Decisions::gather(evidence, facts, history, ledger, approvals)?,
             case: Joined::find(evidence, facts, ledger)?,
             is_awaited: super::decisions::is_awaited(evidence, ledger)?,
             seen_before,
@@ -121,18 +123,7 @@ impl<'a> Context<'a> {
                 What::Deadline(deadline) => Some((deadline, finding)),
                 _ => None,
             })
-            .filter(move |(deadline, _)| match (deadline.at, from) {
-                (Some(due), Some(from)) => {
-                    let is_span = matches!(
-                        deadline.basis,
-                        DeadlineBasis::AtOnce | DeadlineBasis::Within { .. }
-                    );
-                    is_span
-                        || due >= from
-                        || deadline.other_reading.is_some_and(|other| other >= from)
-                }
-                _ => true,
-            })
+            .filter(move |(deadline, _)| is_ahead(deadline, from))
     }
 
     /// The earlier of writing and arrival, unless the header is absurd (5.7).
@@ -230,8 +221,20 @@ impl<'a> Context<'a> {
     }
 }
 
+/// Whether a date lay ahead at that moment, in one of its readings.
+pub(crate) fn is_ahead(deadline: &Deadline, from: Option<DateTime<Utc>>) -> bool {
+    let (Some(due), Some(from)) = (deadline.at, from) else {
+        return true;
+    };
+    matches!(
+        deadline.basis,
+        DeadlineBasis::AtOnce | DeadlineBasis::Within { .. }
+    ) || due >= from
+        || deadline.other_reading.is_some_and(|other| other >= from)
+}
+
 /// "The ticket has been closed" is news, not a threat.
-fn is_ending(facts: &Facts, loss: Loss, source: SourceRange) -> bool {
+pub(crate) fn is_ending(facts: &Facts, loss: Loss, source: SourceRange) -> bool {
     loss == Loss::Closed
         && facts.text.findings.iter().any(|finding| {
             finding.what == What::Ended { is_fact: true }
