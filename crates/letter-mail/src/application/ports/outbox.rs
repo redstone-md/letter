@@ -10,13 +10,21 @@ use crate::domain::outgoing::{Filing, NewOutgoing, Outgoing, OutgoingId, SendRes
 /// `Accepted` makes it `Sent`, `Refused` makes it `Failed`.
 pub trait OutboxLog: Send + Sync {
     /// Adding the same Message-ID again gives the entry that exists.
+    ///
+    /// A draft has one entry, so that a key pressed twice sends one message.
+    /// While nothing of it went out, the new text takes the place of the old one
+    /// under the same id. Once the server may have it, the entry stays as it is.
     fn add(&self, at: DateTime<Utc>, mail: &NewOutgoing) -> Result<OutgoingId, PortError>;
 
     /// Takes the oldest message whose time has come and makes it `Sending`, by
-    /// one atomic change: of two processes only one gets it.
+    /// one atomic change: of two processes only one gets it. Messages later than
+    /// `NewOutgoing::LATEST`, after a long sleep of the computer, become
+    /// `Asking` instead.
     fn take(&self, now: DateTime<Utc>) -> Result<Option<Outgoing>, PortError>;
 
     /// Writes down how an attempt ended. `retry_at` counts for `NotNow` only.
+    /// `Accepted` counts in every state, because the message is out; all other
+    /// results only for a message that is being sent.
     fn finish(
         &self,
         id: OutgoingId,
@@ -31,11 +39,14 @@ pub trait OutboxLog: Send + Sync {
 
     /// Lets a message go out from this moment on, which the user confirmed or
     /// wants to be tried again: `Asking`, `Failed` and `Unclear` become `Held`.
+    /// A `Held` one gets the new moment. What is being sent or was sent stays.
     fn release(&self, id: OutgoingId, send_after: DateTime<Utc>) -> Result<(), PortError>;
 
-    /// Called once at the start, by the process that owns the outbox: `Held`
-    /// becomes `Asking` when its time passed while Letter was closed, and
-    /// `Sending` becomes `Unclear`. Returns both.
+    /// Called once at the start, by the process that owns the outbox. `Sending`
+    /// becomes `Unclear`. `Held` becomes `Asking` when Letter was closed during
+    /// the undo time or the message is later than `NewOutgoing::LATEST`; mail
+    /// for later and mail that waits for the network stays `Held`. Returns
+    /// everything that the user has to decide, without sources.
     fn after_restart(&self, now: DateTime<Utc>) -> Result<Vec<Outgoing>, PortError>;
 
     /// Notes the copy in the Sent folder. The source of a message that is sent
@@ -47,7 +58,7 @@ pub trait OutboxLog: Send + Sync {
 
     fn outgoing(&self, id: OutgoingId) -> Result<Option<Outgoing>, PortError>;
 
-    /// Everything that is not sent, the oldest first.
+    /// Everything that is not sent, the oldest first, without sources.
     fn unsent(&self) -> Result<Vec<Outgoing>, PortError>;
 
     /// What was sent since a moment, the newest first, without its source.

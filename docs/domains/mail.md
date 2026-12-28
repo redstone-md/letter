@@ -213,3 +213,31 @@ of the server when the editor closes or after two minutes without a change.
   recipient without an address, a sender that is none of the user's addresses.
 - **Undo.** A draft that was sent or thrown away leaves the server after a minute
   and can be restored for a day.
+
+## Outbox
+
+`PostRoom` sends mail in the background. A message is encoded once and written
+to `work.db` through the port `OutboxLog` before its first byte goes out, so a
+later attempt sends the same Message-ID.
+
+- **Undo and later.** Both are one moment, `send_after`. Until then the message
+  can be recalled. A draft has one entry, however often it is sent.
+- **One sender.** Taking a message is one atomic change. Of two processes only
+  one gets it.
+- **After a restart.** Letter asks before it sends mail that was in its undo time
+  or is more than two hours late. Other waiting mail goes out by itself.
+- **No connection.** The message waits and is tried again after 30 seconds, then
+  less often, at last every 15 minutes.
+- **Refused.** The password, the sender, one recipient, the size or the text is
+  named with the words of the server. One refused recipient stops the message
+  for all.
+- **Unclear.** If the connection ends after the text and before the answer, or
+  Letter ends while it sends, nobody knows whether the message arrived. The
+  Sent folder on the server is asked: for a day on Gmail and Microsoft, for five
+  minutes elsewhere. A message that is found there was sent. Any other one stays
+  unclear until the user decides.
+- **Copies.** The copy in Sent is looked for before it is uploaded, so a crash in
+  between makes no second one.
+
+A daily copy of `work.db` marks its waiting mail as unclear, because after a
+return to that copy nobody knows what went out since.

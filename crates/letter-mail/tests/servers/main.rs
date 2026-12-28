@@ -11,6 +11,7 @@ mod health;
 mod history;
 mod jobs;
 mod kept;
+mod outbox;
 mod renewal;
 mod restart;
 #[path = "../support/mod.rs"]

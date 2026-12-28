@@ -1,3 +1,6 @@
+mod answers;
+mod transmission;
+
 use letter_accounts::{Account, Credential, Security};
 use lettre::{
     AsyncSmtpTransport, AsyncTransport, Tokio1Executor,
@@ -5,12 +8,16 @@ use lettre::{
 };
 use secrecy::ExposeSecret;
 
+pub use transmission::SmtpPatience;
+
 use super::composing::MimeComposer;
 use crate::domain::{draft::Draft, error::MailError};
 
 /// Hands messages to the account's SMTP server.
 #[derive(Debug, Default, Clone, Copy)]
-pub struct SmtpSender;
+pub struct SmtpSender {
+    pub patience: SmtpPatience,
+}
 
 impl SmtpSender {
     /// Sends the draft and returns its exact source, for the Sent folder.
@@ -32,20 +39,24 @@ impl SmtpSender {
                 AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(&server.host)
             }
         };
-        let (secret, mechanisms) = match credential {
-            Credential::Password(password) => (password, vec![Mechanism::Plain, Mechanism::Login]),
-            Credential::AccessToken(token) => (token, vec![Mechanism::Xoauth2]),
-        };
+        let (credentials, mechanisms) = login(account, credential);
         builder
             .port(server.port)
-            .credentials(Credentials::new(
-                server.username.clone(),
-                secret.expose_secret().to_owned(),
-            ))
+            .credentials(credentials)
             .authentication(mechanisms)
             .build()
             .send(message)
             .await?;
         Ok(raw)
     }
+}
+
+fn login(account: &Account, credential: &Credential) -> (Credentials, Vec<Mechanism>) {
+    let (secret, mechanisms) = match credential {
+        Credential::Password(password) => (password, vec![Mechanism::Plain, Mechanism::Login]),
+        Credential::AccessToken(token) => (token, vec![Mechanism::Xoauth2]),
+    };
+    let name = account.smtp.username.clone();
+    let credentials = Credentials::new(name, secret.expose_secret().to_owned());
+    (credentials, mechanisms)
 }
