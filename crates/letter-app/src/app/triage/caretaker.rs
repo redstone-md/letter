@@ -24,7 +24,7 @@ const GATHERING: Duration = Duration::from_millis(300);
 /// Something that the caretaker shall look at.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Errand {
-    /// An account was read; its history may be longer now.
+    /// More of an account was read; its history may be longer now.
     Synced(AccountId),
     /// The user chose something for an account that changes how its mail is
     /// judged, such as another address of his own.

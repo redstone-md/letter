@@ -1,4 +1,8 @@
-use std::{collections::HashMap, sync::Arc, time::Duration};
+use std::{
+    collections::{HashMap, HashSet},
+    sync::Arc,
+    time::Duration,
+};
 
 use chrono::{DateTime, Utc};
 use futures::{StreamExt, channel::mpsc};
@@ -166,13 +170,18 @@ impl Session {
         let now = self.health_time();
         let mut has_new_mail = false;
         let mut has_news = false;
+        // The first pass over a mailbox ends only after hours of history. What
+        // its server signs has to be known before, or no old ticket is found.
+        let mut read_on = HashSet::new();
         for event in events {
             match event {
                 Event::Sync(event) => {
                     has_news |= self.health.hear(&event, now);
                     match event {
                         SyncEvent::Changed { .. } => has_new_mail = true,
-                        SyncEvent::Finished(account) => self.send_for(Errand::Synced(account)),
+                        SyncEvent::Finished(account) | SyncEvent::Progress { account, .. } => {
+                            read_on.insert(account);
+                        }
                         _ => {}
                     }
                 }
@@ -202,6 +211,9 @@ impl Session {
                     }
                 },
             }
+        }
+        for account in read_on {
+            self.send_for(Errand::Synced(account));
         }
         if has_new_mail {
             self.reload(cx);
