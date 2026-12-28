@@ -117,7 +117,12 @@ impl DraftsFolder {
 
     /// Until the next synchronisation, the old version would stand in the list
     /// as a draft from elsewhere.
-    async fn forget(&self, copy: &ServerCopy, validity: u32, uid: u32) -> Result<(), MailError> {
+    async fn forget(
+        &mut self,
+        copy: &ServerCopy,
+        validity: u32,
+        uid: u32,
+    ) -> Result<(), MailError> {
         let (account, name) = (self.account.id.clone(), copy.folder.clone());
         with_store(&self.mail, move |store| {
             for folder in store.folders(Some(&account))? {
