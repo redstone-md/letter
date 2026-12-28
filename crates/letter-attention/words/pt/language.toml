@@ -7,8 +7,17 @@ trust = "partial"
 relatives = ["gl", "es"]
 # Languages that Letter does not have look like this one.
 has_lookalikes = true
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "janeiro", "jan", "fevereiro", "fev", "março", "abril", "abr", "maio", "junho", "jun", "julho",
+  "jul", "agosto", "ago", "setembro", "outubro", "novembro", "nov", "dezembro", "dez",
+]
+# "Segunda" to "sexta" are ordinary numbers as well.
+weekdays = [
+  "sábado", "domingo",
+]
 # Every letter outside a to z, small.
-letters = "áâãàçéêíóôõú"
+letters = "áâãàçéêíóôõúºª"
 # The most frequent words of the language, the most frequent first.
 common = [
   "o", "que", "de", "a", "não", "é", "eu", "você", "um", "para", "e", "se", "uma", "em", "ele",
@@ -32,7 +41,22 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "conta", "fatura", "pagamento", "encomenda", "contrato", "entrega", "consulta", "bloqueada",
-  "bloqueado", "suspensa", "suspenso", "cancelada", "cancelamento", "vencimento", "lembrete",
-  "confirmação", "subscrição", "encerrada", "eliminada",
+  "conta", "contas", "fatura", "faturas", "pagamento", "pagamentos", "encomenda", "pedido",
+  "contrato", "entrega", "consulta", "recibo", "boleto", "pix", "envio", "pacote", "reserva",
+  "valor", "saldo", "dívida", "débito", "multa", "coima", "notificação", "aviso", "prazo", "renda",
+  "aluguel", "matrícula", "inscrição", "orçamento", "documentação", "documento", "documentos",
+  "anexo", "senha", "acesso", "servidor", "serviço", "domínio", "apólice", "seguro", "reunião",
+  "agendamento", "avaria", "corte", "bloqueada", "bloqueado", "suspensa", "suspenso", "cancelada",
+  "cancelado", "cancelamento", "vencimento", "vencida", "vencido", "caducidade", "recusado",
+  "recusada", "pendente", "lembrete", "confirmação", "subscrição", "assinatura", "encerrada",
+  "eliminada", "urgente", "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
+  "setembro", "outubro", "novembro", "dezembro", "sábado", "domingo",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okay", "sim", "não", "obrigado", "obrigada", "obrigadão", "valeu", "muito", "de", "acordo",
+  "combinado", "perfeito", "ótimo", "beleza", "claro", "pronto", "feito", "entendido", "recebido",
+  "certo", "está", "bem", "tudo", "bom", "olá", "oi", "tchau", "adeus", "até", "logo", "amanhã",
+  "já", "com", "certeza", "faço", "isso", "abraço", "beijo", "beijinhos", "igualmente", "nada",
+  "fixe",
 ]
