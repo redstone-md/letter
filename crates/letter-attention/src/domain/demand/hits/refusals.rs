@@ -43,8 +43,12 @@ impl Refusals {
             (Topic::Other, Thing::Other),
             (Topic::Service, Thing::Service),
         ] {
+            // "obchod.example" is a site and no shop.
+            let is_site = |span: Span| text.word(span.first).is_some_and(|it| it.contains('.'));
             for span in lexicon.find(topic, text) {
-                things[span.first..=span.last].fill(Some(thing));
+                if thing == Thing::Service || !is_site(span) {
+                    things[span.first..=span.last].fill(Some(thing));
+                }
             }
         }
         let (cores, denied) = Self::denials(lexicon, text);

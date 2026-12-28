@@ -120,6 +120,11 @@ const ENGLISH: [&str; 30] = [
 const CZECH: [&str; 9] = [
     "jsme", "jsem", "jste", "jsou", "není", "nebo", "pokud", "díky", "který",
 ];
+/// The same without accents, which statistics take for Slovene or Croatian.
+/// Two of them settle it.
+const PLAIN_CZECH: [&str; 10] = [
+    "jsme", "jsem", "jste", "jsou", "neni", "nebo", "pokud", "ktery", "jeste", "protoze",
+];
 /// Small Ukrainian words that are no words in Russian.
 const UKRAINIAN: [&str; 14] = [
     "як",
@@ -167,6 +172,7 @@ pub fn language_of(content: &MessageContent) -> Option<Language> {
     let is_foreign = |text: &String| {
         letters(std::slice::from_ref(text)) >= PARAGRAPH
             && detect(text).is_some_and(|info| info.is_reliable() && known(&info).is_none())
+            && !is_plain_czech(text)
     };
     if paragraphs.iter().take(200).any(is_foreign) {
         return None;
@@ -177,7 +183,10 @@ pub fn language_of(content: &MessageContent) -> Option<Language> {
         .filter(|info| info.is_reliable() || info.confidence() >= SURE)
         && letters(&paragraphs) >= PARAGRAPH
     {
-        return known(info).map(|language| by_letters(&whole, language));
+        let plain = || is_plain_czech(&whole).then_some(Language::Czech);
+        return known(info)
+            .map(|language| by_letters(&whole, language))
+            .or_else(plain);
     }
     // Statistics take short Russian for Bulgarian and short English for
     // anything, while a single letter or a few small words settle it.
@@ -239,6 +248,13 @@ fn by_signs(text: &str) -> Option<Language> {
     }
     let english = words.iter().filter(|word| ENGLISH.contains(word)).count();
     (text.is_ascii() && english > 0 && english * 7 >= words.len()).then_some(Language::English)
+}
+
+fn is_plain_czech(text: &str) -> bool {
+    let text = text.to_lowercase();
+    let words: Vec<&str> = text.split(|sign: char| !sign.is_alphabetic()).collect();
+    let known = PLAIN_CZECH.iter().filter(|word| words.contains(word));
+    text.is_ascii() && known.count() > 1
 }
 
 /// The text without links, addresses and numbers.

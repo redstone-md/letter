@@ -194,6 +194,10 @@ impl<'a> Reader<'a> {
         if amount.is_implied && (within.is_none() || matches!(lead, Some("за" | "za" | "po"))) {
             return None;
         }
+        // "Do dne 5. 1." leads to a date.
+        if amount.is_implied && amount.unit == Unit::Day && lead == Some("do") {
+            return None;
+        }
         let is_clock = amount.unit == Unit::Hour && amount.count < 24 && !amount.is_implied;
         if is_clock && by.is_some() {
             let (time, _) = time::time_at(text, self.words, at, true)?;

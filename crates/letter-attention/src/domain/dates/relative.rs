@@ -55,13 +55,20 @@ pub fn amount(text: &Text, words: &Vocabulary, at: usize) -> Option<(Amount, usi
 }
 
 /// Written out behind or before the digits, where only the digits are read.
-const TENS: [&str; 6] = [
-    "twenty",
-    "forty",
-    "thirty",
-    "двадцати",
-    "двадцяти",
-    "dvaceti",
+const TENS: [&str; 5] = ["twenty", "forty", "thirty", "двадцати", "двадцяти"];
+
+/// Czech letters of authorities write their spans out; the word lists stop at
+/// ten. Beginnings of words.
+const LARGER: [(&str, u32); 9] = [
+    ("ctyriadvacet", 24),
+    ("osmactyricet", 48),
+    ("dvanact", 12),
+    ("ctrnact", 14),
+    ("patnact", 15),
+    ("dvacet", 20),
+    ("tricet", 30),
+    ("sedesat", 60),
+    ("devadesat", 90),
 ];
 
 fn number(text: &Text, words: &Vocabulary, at: usize, end: usize) -> Option<(u32, usize)> {
@@ -97,6 +104,9 @@ fn digits(word: &str) -> Option<u32> {
 }
 
 fn number_word(words: &Vocabulary, word: &str) -> Option<u32> {
+    if let Some((_, count)) = LARGER.iter().find(|(start, _)| word.starts_with(start)) {
+        return Some(*count);
+    }
     let found = words.numbers.iter().position(|number| number.has(word))?;
     u32::try_from(found + 1).ok()
 }

@@ -65,3 +65,119 @@ abuse | Bezpečnost :: Z vašeho serveru se rozesílá spam.
 - | Sdělení :: Tato zpráva je důvěrná. Pokud nejste zamýšleným příjemcem, neprodleně ji smažte.
 - | Hlášení :: Za posledních 24 hodin jsme odfiltrovali tři útoky na váš server.
 - | Podpora :: Odpovídáme do 24 hodin.
+# A sixth round: turned conditions, third persons, habits and rights with a limit.
+overdue legal ask at=2027-01-08 | Záloha na teplo :: Neuhradíte-li nedoplatek do 8. ledna, předáme věc právníkovi.
+ask at=2027-01-07 | Volba tarifu :: Každý zaměstnanec si musí do 7. ledna zvolit tarif stravného.
+ask at=2027-01-03 | Turnaj :: Kdo chce hrát, ať mi do neděle 3. 1. pošle startovné.
+ask at=2027-01-08 | Přihláška na kroužek :: Přihlášky odevzdávejte do 8. 1. třídní učitelce, později už místo nedržíme.
+legal ask at=2027-01-11 | Pokuta za parkování :: Příkaz k úhradě: zaplaťte 500 Kč. Nejpozději zaplatit: 11. 1. 2027.
+ask at=2027-01-07T00:00 | Výměna plynoměru :: Ve čtvrtek 7. 1. 2027 proběhne povinná výměna plynoměrů. Zajistěte přístup do bytu.
+ask at=2027-01-06T00:00 | Revize kotlů :: Ve středu 6. ledna přijde technik na povinnou revizi kotle, někdo musí být doma.
+ask at=2027-01-05 | Balík čeká :: Zásilka je připravena k vyzvednutí na pobočce, uložena je do 5. 1. 2027.
+ask at=2027-01-04 | Rezervace knihy :: Knihu vám držíme do pondělí 4. 1., pak ji půjčíme dalšímu čtenáři.
+suspended | Monitoring :: Web obchod.example neodpovídá už 12 minut.
+suspended | Zálohování :: Noční záloha selhala, na disku nezbývá volné místo.
+suspended | Upozornění hlídače :: Nedostupný: api.obchod.example (timeout)
+suspended | CI :: Nasazení na produkci selhalo v kroku migrace.
+suspended | Schránka :: Vaše schránka je plná, nové zprávy vám nedoručíme.
+suspended | Internet :: Od rána nám nefunguje internet ani telefon.
+unpaid | Trvalý příkaz :: Trvalý příkaz ve výši 9 000 Kč nebyl proveden pro nedostatek finančních prostředků.
+unpaid ~ask | Inkaso :: Inkaso za elektřinu neproběhlo, zkontrolujte limit.
+expires at=2027-01-20T00:00 | Technická kontrola :: Dne 20. 1. 2027 končí technická kontrola vašeho vozu.
+expires | Občanka :: Blíží se konec platnosti vašeho občanského průkazu.
+expires ask | Pojištění :: Nezaplatíte-li pojistné, pojištění zanikne.
+closed ~at=2027-01-02T00:00 | Změna jízdy :: Váš let OK 512 dne 2. 1. 2027 byl zrušen.
+closed ask | Koncert :: Koncert jsme museli z důvodu nemoci zrušit. Vyberte si náhradní termín.
+closed at=2027-01-10 | Data :: Stáhněte si soubory do 10. ledna, jinak o data přijdete.
+legal | Finanční úřad :: Zasíláme výzvu k odstranění pochybností v daňovém přiznání.
+legal | Přestupek :: Oznámení o přestupku řidiče vozidla najdete v datové schránce.
+legal overdue | Soud :: Byl vydán platební rozkaz ve věci dlužné částky.
+ask at=2027-01-06T00:00 | Datová zpráva :: Pokud se nepřihlásíte, bude zpráva považována za doručenou dnem 6. 1. 2027.
+ask at=2027-01-11T10:00 | Doplnění spisu :: Podklady je třeba doložit do čtrnácti dnů od doručení.
+ask at=2027-01-17T10:00 | Podnět :: Stanovisko nám zašlete do dvaceti dnů.
+ask at=2027-01-05 | Smlouva :: Podepsanou smlouvu vraťte do dne 5. 1. 2027.
+ask at=2026-12-31 | Podklady :: Účetní potřebuje podklady nejpozději ve čtvrtek.
+ask at=2027-01-01 | Klíče :: vrat mi prosim ty klice do patku, diky
+question ask | peníze :: Hele, kdy mi vrátíš ty dva tisíce? Docela bych je potřeboval.
+ask | Auto :: Auto je hotové, můžete si ho přijet vyzvednout.
+ask | Od vás :: Abychom mohli žádost vyřídit, chybí nám kopie občanského průkazu.
+ask | Doklady :: Ještě nám od vás schází potvrzení o studiu.
+# asks for nothing, or not of the reader
+~ask | Výměna zboží :: Zboží můžete vrátit do 30 dnů od převzetí.
+~ask | Vyřízení :: Vyřízení žádosti trvá zpravidla do 30 dnů.
+~ask | Reklamace uznána :: Peníze uvidíte na účtu zhruba do pěti pracovních dnů.
+~ask | Chat :: Dotazy řešíme na chatu, obvykle do pěti minut.
+~ask | Strženo :: Částku 199 Kč strhneme automaticky 5. ledna.
+~ask | Přijatá platba :: Platbu jsme přijali. Zbývá uhradit: 0,00 Kč. Při prodlení s úhradou je poskytovatel oprávněn účtovat úrok.
+~ask | Informace :: Tato zpráva není návrhem na uzavření smlouvy.
+~ask | Pojistka sjednána :: Pojistná smlouva byla uzavřena, dokumenty posíláme poštou.
+~ask | Prodlouženo :: Doména je prodloužena do 4. 1. 2028. Neplaťte, již uhrazeno.
+~ask | Web je zpět :: Web obchod.example opět odpovídá, výpadek trval 6 minut.
+~ask | Zálohy :: Záloha proběhla bez chyb, trvala 14 minut.
+~ask | Škodní událost :: Pojistná událost 26-118 byla uzavřena a plnění jsme odeslali.
+- | Pozdrav :: Mějte se krásně a užijte si svátky!
+- | Přehled :: Přehled změn za prosinec. Podrobnosti najdete v aplikaci.
+- | Děti :: Pořád si pouštíme to video, děkujeme za krásný den.
+- | Ordinace :: Ordinace bude od 31. 12. do 8. 1. zavřená. Akutní případy ošetří MUDr. Pešek, 1. patro.
+- | Výběr :: Výběr z bankomatu 2 000 Kč proběhl 28. 12.
+- | Sklad :: Naše středisko zpracovalo za čtvrtletí 300 zakázek.
+# Needs that stand in the middle of something else, and everyday Czech.
+suspended | Tarif :: Od ledna vám kvůli překročení limitu zpomalíme internet a omezíme rychlost připojení.
+suspended at=2027-01-31T00:00 | Novinky :: Starou verzi rozhraní k 31. lednu 2027 vypínáme, vaše klíče přestanou platit.
+closed | Konec služby :: Službu Fotoalbum rušíme, vaše fotky budou odstraněny.
+ask at=2027-01-10 | Zpravodaj oddílu :: Lékařskou prohlídku musí mít každý závodník hotovou do 10. ledna.
+ask at=2027-01-06 | Zpravodaj :: Zálohu na tábor prosíme uhradit do 6. ledna na oddílový účet.
+ask at=2027-01-12 | Kroužky :: Zájemci se hlaste do 12. ledna u vedoucího.
+ask at=2027-01-08 | Volby :: Své hlasy posílejte do pátku 8. ledna.
+ask at=2027-01-09 | Potvrzení :: Účast potvrďte do 9. 1., jinak místo nabídneme dalším.
+ask at=2026-12-28 other=2027-01-04 | Faktura :: Fakturu 118 prosím proplaťte do pondělí.
+ask at=2027-01-14 | Faktura 2027001 :: Celkem k úhradě 1 200 Kč, datum splatnosti: 14. 1. 2027.
+ask at=2027-01-14 | Vyúčtování :: Splatnost faktury je 14. ledna 2027.
+ask at=2027-01-14 | Faktura :: Splatné do 14.01.2027. Děkujeme za včasnou úhradu.
+ask at=2027-01-15 | Daň :: Platba musí být připsána na náš účet nejpozději 15. 1. 2027.
+ask at=2027-01-15 | Přiznání :: Přiznání se podává do 15. ledna 2027.
+ask at=2026-12-29 | Výkaz :: Výkazy práce chci mít na stole do úterý.
+ask at=2027-01-05 | Dovolená :: Dovolenou na leden mi nahlaste do úterka 5. ledna.
+ask question at=2026-12-30 ~at=2026-12-29 | prezentace :: stihneš to dodělat do zítřka večer? nejpozději ale do středy
+ask question ~at=2026-12-29T14:00 | Schůzka :: Můžeme se sejít zítra ve 14:00? Dej mi vědět, prosím.
+ask at=2027-01-07 ~at=2027-01-07T10:00 | Oprava :: Závadu prosím odstraňte do 10 dnů, tedy do 7. 1. 2027.
+ask at=2027-01-04T10:00 | Reklamace :: K vyřízení reklamace potřebujeme účtenku, pošlete ji do 7 dnů.
+ask | Podpis :: Dokument čeká na váš podpis.
+ask | Schválení :: Žádost o dovolenou čeká na schválení.
+ask | Úkol :: Byl vám přidělen úkol Kontrola skladu.
+ask | Registrace :: Pro dokončení registrace je potřeba ověřit e-mail.
+ask | Doklad :: Bez kopie dokladu totožnosti nemůžeme žádost vyřídit.
+ask | Adresa :: Doplňte chybějící údaje, jinak zásilku nemůžeme odeslat.
+ask | Karta :: Aktualizujte údaje o platební kartě.
+unpaid | Předplatné :: Platbu za předplatné se nám nepodařilo strhnout.
+unpaid | Karta :: Vaše karta byla při obnově předplatného odmítnuta.
+unpaid | Platba kartou :: Obnovení předplatného se nezdařilo, protože na kartě není dost peněz.
+overdue | Nájem :: Na účet nám zatím nepřišel nájem za prosinec.
+overdue ~ask | Připomínka :: Faktura 118 je už týden po splatnosti.
+overdue | Účet :: Zatím nemáme zaplacenou zálohu za leden.
+overdue ask | Kniha :: Výpůjčka je po termínu, vraťte prosím knihu.
+expires at=2027-01-11T10:00 | Heslo :: Vaše heslo vyprší za 14 dní.
+expires at=2027-01-10T00:00 | Doména :: Registrace domény obchod.example skončí 10. 1. 2027.
+expires | Dálniční známka :: Vaší dálniční známce brzy skončí platnost.
+expires ask at=2027-01-12 | Pas :: Váš pas je platný jen do 12. ledna, nezapomeňte si vyřídit nový.
+expires | Pojistka :: Pojistná smlouva vyprší s koncem roku.
+suspended ~at=2026-12-28 ~at=2026-12-29T00:00 | Voda :: Voda poteče až zítra, dnes je kvůli havárii přerušená dodávka vody.
+expires ~suspended | Certifikát :: Certifikát webu obchod.example je neplatný, prohlížeče stránku blokují.
+suspended | Disk :: Disk /dev/sdb hlásí chyby, pole RAID je degradované.
+suspended | Úložiště :: Využili jste 100 % úložiště, nové soubory se neukládají.
+suspended | Pošta :: E-maily odeslané z vašeho serveru jsou odmítány.
+suspended | Blokace :: Vaše IP adresa se objevila na blacklistu.
+abuse | Únik :: V úniku dat se objevilo vaše heslo.
+abuse | Přihlášení :: Do vašeho účtu se přihlásil někdo cizí.
+closed | Žádost :: Vaše objednávka byla zrušena, protože zboží není skladem.
+closed ~at=2027-01-05T00:00 | Zubař :: Váš termín u zubaře 5. ledna bohužel musíme zrušit.
+closed | Termín :: Ordinace ruší vaši návštěvu z důvodu nemoci lékaře.
+closed | Výpověď z nájmu :: Dáváme vám výpověď z nájmu bytu.
+legal ask | Dopis :: Pokud nezaplatíte, budeme se soudit.
+legal | Soud :: Předvolání k výslechu svědka.
+legal | Kontrola :: Zahajujeme u vás daňovou kontrolu.
+question | Oběd :: Tak jak, jdeš zítra na oběd?
+ask | Telefon :: Ozvi se mi, až budeš moct.
+ask | Klíče :: Nezapomeň mi vrátit klíče.
+ask | Prosba :: Mám na tebe prosbu, potřeboval bych půjčit vrtačku.
+ask question | Pomoc :: Pomohl bys mi se stěhováním?

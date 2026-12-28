@@ -2,16 +2,9 @@
 # lost: needs the user, is out of sight. only-unclear: needs the user, has no
 # case. false-case, false-alert: disturbs without need. wrong-date: another day
 # than the mail says, or none. invented-date: a case shows a day nobody set.
-cs-080: lost
-cs-083: lost
-cs-123: lost
-cs-036: only-unclear wrong-date
-cs-089: only-unclear
-noise-cs-026: only-unclear wrong-date
-cs-005: wrong-date
-cs-031: false-case
-cs-064: false-case invented-date
-noise-cs-002: false-case
+cs-123: invented-date
+cs-036: only-unclear
+noise-cs-026: only-unclear
 en-life-112: lost wrong-date
 en-life-009: only-unclear
 en-life-125: only-unclear
@@ -19,7 +12,6 @@ en-life-133: only-unclear
 en-ops-042: only-unclear
 en-ops-107: only-unclear wrong-date
 en-life-041: wrong-date
-en-life-034: wrong-date
 trick-en-003: wrong-date
 en-ops-030: false-case invented-date
 trick-en-005: false-case
