@@ -39,6 +39,19 @@ impl FolderRole {
         }
     }
 
+    /// The remote name for a new folder with this role beside the existing ones.
+    pub(crate) fn new_name<'a>(self, mut existing: impl Iterator<Item = &'a str>) -> String {
+        // Some servers accept new folders only below the inbox.
+        let prefix = existing
+            .find_map(|name| {
+                ["INBOX.", "INBOX/"]
+                    .into_iter()
+                    .find(|prefix| name.starts_with(prefix))
+            })
+            .unwrap_or_default();
+        format!("{prefix}{}", self.default_name())
+    }
+
     /// The name for a folder that the server does not have yet.
     pub(crate) fn default_name(self) -> &'static str {
         match self {

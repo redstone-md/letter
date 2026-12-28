@@ -7,6 +7,7 @@ mod infrastructure;
 pub use application::{
     delivery::Outbox,
     downloads::Downloads,
+    drafts::Drafts,
     intake::{Intake, NoIntake},
     jobs::Jobs,
     placer::Placer,
@@ -55,7 +56,10 @@ pub use domain::{
     },
     reply_text::ReplyText,
     scope::{ListCursor, MailScope},
-    stored_draft::{DraftId, DraftSummary, ServerCopy, StoredDraft},
+    stored_draft::{
+        DraftCopies, DraftId, DraftNews, DraftReport, DraftSummary, ListedDraft, ServerCopy,
+        StoredDraft, WaitingDraft,
+    },
 };
 pub use infrastructure::{
     composing::{DraftCopy, MimeComposer},

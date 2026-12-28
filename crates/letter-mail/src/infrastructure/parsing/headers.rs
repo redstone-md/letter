@@ -185,6 +185,15 @@ fn people<'m>(
     reading.take(lists.into_iter().flat_map(addresses), MAX_PEOPLE)
 }
 
+/// Nobody receives them, so only drafts name them.
+pub(super) fn blind_copies(raw: &[u8]) -> Vec<Address> {
+    let parsed = MessageParser::new().parse_headers(raw.trim_ascii_start());
+    parsed.map_or_else(Vec::new, |message| {
+        let lists = message.headers().all_bcc();
+        lists.flat_map(addresses).take(MAX_PEOPLE).collect()
+    })
+}
+
 fn addresses(list: AddressList<'_>) -> impl Iterator<Item = Address> {
     list.mailboxes().filter_map(|mailbox| {
         let email = mailbox.address()?;

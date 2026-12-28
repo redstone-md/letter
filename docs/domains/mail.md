@@ -238,3 +238,21 @@ steps of up to 500 messages.
   keeps the original, the copy is removed again, so nothing is there twice.
 - **Gmail.** Archiving takes the inbox label off. A message that returns from the
   trash gets its labels back.
+
+## Drafts
+
+`Drafts` saves every change in `work.db` and copies the text to the Drafts folder
+of the server when the editor closes or after two minutes without a change.
+
+- **One copy.** A new version goes up first, then the former one is removed by its
+  number. That needs `UIDPLUS`; without it, drafts stay on this computer. On Gmail
+  former versions go to the trash, because All Mail would keep them otherwise.
+- **Interruptions.** Each version has its own Message-ID, written down before the
+  upload. After a broken connection the next round looks for it.
+- **Large files.** Files go along up to 1 MB together. The others stay on this
+  computer until the message is sent.
+- **Other programs.** A version saved elsewhere is never overwritten: both stay in
+  the list. Opening such a draft makes it one of Letter's, and the next upload
+  replaces it, unless a part of it could not be read.
+- **Undo.** A draft that was sent or thrown away leaves the server after a minute
+  and can be restored for a day.

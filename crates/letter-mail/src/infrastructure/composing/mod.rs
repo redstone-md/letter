@@ -1,12 +1,14 @@
 //! Turns drafts into messages that mail servers and other programs understand.
 
 mod body;
+mod draft_copy;
 mod files;
 mod html;
 mod original;
 mod own_copy;
 mod pictures;
 
+pub(crate) use draft_copy::{DraftVersion, version_digest};
 use letter_accounts::{Account, Identity};
 use letter_core::Address;
 use lettre::{
