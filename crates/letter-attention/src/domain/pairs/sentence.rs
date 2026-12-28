@@ -10,6 +10,8 @@ use crate::{
     model::incident::{ServiceState, Topic},
 };
 
+mod label;
+
 /// A denial reaches this many words.
 const DENIAL_REACH: usize = 5;
 /// More ends or asides in one sentence are no sentence. Those left out can only
@@ -49,7 +51,7 @@ struct Hit {
 impl Sentences {
     pub fn read(&mut self, zone: &Zone, words: &StateWords) {
         for index in 0..zone.text.sentences() {
-            let reader = Reader::new(words, &zone.text, zone.text.sentence(index));
+            let reader = Reader::new(words, zone, zone.text.sentence(index));
             let is_label = zone.is_subject() && index == 0;
             let (hits, is_denied) = reader.hits(is_label);
             self.is_doubtful |= is_denied;
@@ -97,6 +99,8 @@ impl Sentences {
 struct Reader<'a> {
     words: &'a StateWords,
     text: &'a Text,
+    /// The first piece of the zone, which is all of a subject.
+    source: &'a str,
     range: Range<usize>,
     /// Where something begins that has not happened yet.
     condition: Option<usize>,
@@ -106,10 +110,11 @@ struct Reader<'a> {
 }
 
 impl<'a> Reader<'a> {
-    fn new(words: &'a StateWords, text: &'a Text, range: Range<usize>) -> Self {
+    fn new(words: &'a StateWords, zone: &'a Zone, range: Range<usize>) -> Self {
         let mut reader = Self {
             words,
-            text,
+            text: &zone.text,
+            source: zone.pieces.first().map_or("", |(_, piece)| piece),
             range,
             condition: None,
             waiting: None,
@@ -132,6 +137,8 @@ impl<'a> Reader<'a> {
         let mut troubles = Vec::new();
         let mut normals = Vec::new();
         let mut is_denied = false;
+        let lookalikes = self.find(&self.words.no_end);
+        let has_relapse = !self.find(&self.words.relapse).is_empty();
         for words in &self.words.topics {
             for span in self.find(&words.trouble) {
                 let is_told = asides.iter().any(|aside| aside.overlaps(span));
@@ -146,10 +153,12 @@ impl<'a> Reader<'a> {
             .chain([(None, &self.words.common_normal)]);
         for (topic, list) in ends {
             for span in self.find(list) {
-                if self.is_condition(span) || self.waits(span) {
+                let is_amount = self.is_amount(span.last);
+                if is_amount || self.is_condition(span) || self.waits(span) {
                     continue;
                 }
-                if self.is_denied(span) || self.denies_inside(span) {
+                let is_none = lookalikes.iter().any(|other| other.overlaps(span));
+                if has_relapse || is_none || self.is_denied(span) || self.denies_inside(span) {
                     is_denied = true;
                 } else {
                     normals.push(hit(topic, ServiceState::Normal, span));
@@ -175,41 +184,6 @@ impl<'a> Reader<'a> {
         (troubles, is_denied)
     }
 
-    /// "[Resolved] web-1 is down" and "FIRING: disk of web-1".
-    fn label(&self, troubles: &mut Vec<Hit>, normals: &mut Vec<Hit>) {
-        let first = self.range.start;
-        let label = |list| self.words.at(list, self.text, first);
-        if let Some(span) = label(&self.words.label_outage) {
-            troubles.push(hit(Some(Topic::Outage), ServiceState::Trouble, span));
-        }
-        if troubles.is_empty()
-            && normals.is_empty()
-            && let Some(span) = label(&self.words.label_attack)
-        {
-            troubles.push(hit(Some(Topic::Attack), ServiceState::Trouble, span));
-        }
-        if let Some(span) = label(&self.words.label_trouble) {
-            troubles.push(Hit {
-                is_label: true,
-                ..hit(None, ServiceState::Trouble, span)
-            });
-        }
-        let Some(span) = label(&self.words.label_normal) else {
-            return;
-        };
-        if troubles.is_empty() || self.has_turn || !normals.is_empty() {
-            normals.push(Hit {
-                is_label: true,
-                ..hit(None, ServiceState::Normal, span)
-            });
-            return;
-        }
-        normals.extend(troubles.drain(..).map(|trouble| Hit {
-            state: ServiceState::Normal,
-            ..trouble
-        }));
-    }
-
     fn find(&self, list: &Matcher) -> Vec<Span> {
         self.words.all(list, self.text, self.range.clone())
     }
@@ -231,13 +205,22 @@ impl<'a> Reader<'a> {
         self.waiting.is_some_and(|word| word <= span.last)
     }
 
-    fn is_beside_number(&self, span: Span) -> bool {
-        let is_number = |word: Option<usize>| {
-            word.filter(|word| self.range.contains(word))
-                .and_then(|word| self.text.word(word))
+    /// "The attack is over 12 Gbit/s."
+    fn is_amount(&self, word: usize) -> bool {
+        self.text.word(word) == Some("over") && self.is_number(word + 1)
+    }
+
+    fn is_number(&self, word: usize) -> bool {
+        self.range.contains(&word)
+            && self
+                .text
+                .word(word)
                 .is_some_and(|word| word.starts_with(|sign: char| sign.is_ascii_digit()))
-        };
-        is_number(span.first.checked_sub(1)) || is_number(Some(span.last + 1))
+    }
+
+    fn is_beside_number(&self, span: Span) -> bool {
+        let before = span.first.checked_sub(1);
+        before.is_some_and(|word| self.is_number(word)) || self.is_number(span.last + 1)
     }
 
     /// "No attack was detected", but not "no action is needed: web-1 is up".
@@ -256,11 +239,12 @@ impl<'a> Reader<'a> {
     }
 
     fn denies_inside(&self, span: Span) -> bool {
+        // "The attack on web-1 is almost over", "partially restored"
+        let hedged = span.first.saturating_sub(2).max(self.range.start)..span.last + 1;
         let inside = span.first..span.last + 1;
-        !self
-            .words
-            .all(&self.words.denial, self.text, inside)
-            .is_empty()
+        [(&self.words.denial, inside), (&self.words.nearly, hedged)]
+            .into_iter()
+            .any(|(list, range)| !self.words.all(list, self.text, range).is_empty())
     }
 }
 

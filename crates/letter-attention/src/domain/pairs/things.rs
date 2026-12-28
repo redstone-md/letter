@@ -11,7 +11,7 @@ use regex::Regex;
 use super::{sentence::Said, words::StateWords};
 use crate::{
     domain::{
-        demand::{Lexicon, Text, Zone},
+        demand::{Span, Text, Zone},
         pairs::is_in_subject,
     },
     model::{
@@ -21,8 +21,9 @@ use crate::{
 };
 
 mod names;
+mod title;
 
-use names::{Names, trimmed};
+use names::Names;
 
 /// A name longer than this is a sentence.
 const LONGEST: usize = 120;
@@ -31,14 +32,6 @@ static LABEL: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?im)^\s*(?:service|check|component|сервис|служба|сервіс|служба|služba)\s*:[ \t]*(\S[^\n\r]{0,60})$")
         .expect("constant pattern")
 });
-/// Numbers and versions, which every notice has anew.
-static NUMBER: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^(?:v?\d|[#№$€])").expect("constant pattern"));
-static COMMIT: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^[0-9a-f]*\d[0-9a-f]*$").expect("constant pattern"));
-static COUNT: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^([a-z]+):\d+$").expect("constant pattern"));
-const SHORTEST_COMMIT: usize = 7;
 
 pub struct Things<'a> {
     pub content: &'a MessageContent,
@@ -66,9 +59,9 @@ impl Things<'_> {
         let name = match topic {
             Topic::Attack => self.named(&near, topic)?,
             // The title tells what is wrong, and that is part of the name.
-            _ if is_label => self.of_check(&near)?,
-            Topic::Outage => self.of_outage(&near, is_in_title, &sentences)?,
-            Topic::Check => self.of_check(&near)?,
+            _ if is_label => self.of_check(&near, is_in_title, &sentences)?,
+            Topic::Outage => self.of_outage(&near, is_in_title, &sentences, saying)?,
+            Topic::Check => self.of_check(&near, is_in_title, &sentences)?,
         };
         let is_short = !name.is_empty() && name.len() <= LONGEST;
         is_short.then_some(name)
@@ -123,7 +116,13 @@ impl Things<'_> {
             })
     }
 
-    fn of_outage(&self, near: &Names, is_in_title: bool, sentences: &[&str]) -> Option<String> {
+    fn of_outage(
+        &self,
+        near: &Names,
+        is_in_title: bool,
+        sentences: &[&str],
+        saying: &[&Said],
+    ) -> Option<String> {
         let name = if near.is_empty() {
             // "Monitor is DOWN: My shop"
             match self.title() {
@@ -133,13 +132,21 @@ impl Things<'_> {
         } else {
             self.named(near, Topic::Outage)?
         };
-        let mut parts = self.parts(&self.content.subject);
-        if !is_in_title {
-            parts.extend(sentences.iter().flat_map(|sentence| self.parts(sentence)));
-        }
-        if parts.is_empty() {
-            parts.extend(self.label());
-        }
+        // "Mail on web-1 is up" must not end "Shop on web-1 is down".
+        let mut parts = if is_in_title {
+            self.beside(&name, saying)
+        } else {
+            let mut parts = self.parts(&self.content.subject);
+            parts.extend(self.parts_in(sentences, &name));
+            parts
+        };
+        parts.extend(self.label());
+        // "web-1:22" is a name of its own.
+        let port = parts.iter().find(|part| {
+            let rest = part.strip_prefix(name.as_str());
+            rest.is_some_and(|rest| rest.starts_with(':'))
+        });
+        let name = port.cloned().unwrap_or(name);
         parts.retain(|part| !name.contains(part.as_str()));
         parts.sort();
         parts.dedup();
@@ -148,7 +155,7 @@ impl Things<'_> {
 
     /// Builds and backups have names of any form, so everything in the subject
     /// that says something counts.
-    fn of_check(&self, near: &Names) -> Option<String> {
+    fn of_check(&self, near: &Names, is_in_title: bool, sentences: &[&str]) -> Option<String> {
         let mut name = self.title();
         if near.is_empty() {
             if name.is_empty() {
@@ -159,6 +166,11 @@ impl Things<'_> {
             if !near.are_in(&name) {
                 name = joined([name, thing]);
             }
+        }
+        if !is_in_title {
+            let mut parts = self.parts_in(sentences, &name);
+            parts.retain(|part| !name.contains(part.as_str()));
+            name = joined(std::iter::once(name).chain(parts));
         }
         if let Some(label) = self.label().filter(|label| !name.contains(label.as_str())) {
             name = joined([name, label]);
@@ -172,49 +184,36 @@ impl Things<'_> {
         Some(found[1].trim().to_lowercase())
     }
 
+    /// What the sentences say is checked: "HTTP", "Shop on web-1".
+    fn parts_in(&self, sentences: &[&str], name: &str) -> Vec<String> {
+        let of = |sentence: &&str| {
+            let mut parts = self.parts(sentence);
+            parts.extend(self.guests(sentence, name));
+            parts
+        };
+        let mut parts: Vec<String> = sentences.iter().flat_map(of).collect();
+        parts.sort();
+        parts.dedup();
+        parts
+    }
+
     fn parts(&self, text: &str) -> Vec<String> {
         let mut read = Text::default();
         read.push(text, 0);
         let found = self
             .words
             .all(&self.words.part, &read, 0..read.tokens().len());
-        found
-            .into_iter()
-            .filter_map(|span| read.word(span.first).map(str::to_owned))
-            .collect()
-    }
-
-    /// The words of the subject that name something.
-    fn title(&self) -> String {
-        let pieces = self.content.subject.split_whitespace();
-        joined(pieces.filter_map(|piece| self.telling(piece)))
-    }
-
-    fn telling(&self, piece: &str) -> Option<String> {
-        let inner = trimmed(piece).to_lowercase();
-        // "[FIRING:2]"
-        let inner = COUNT.replace(&inner, "$1").into_owned();
-        if piece.starts_with('#') || inner.contains("://") || inner.contains('@') {
-            return None;
-        }
-        if names::address(&inner).is_some() {
-            return Some(inner);
-        }
-        let is_commit = inner.len() >= SHORTEST_COMMIT && COMMIT.is_match(&inner);
-        if is_commit || NUMBER.is_match(&inner) {
-            return None;
-        }
-        let mut read = Text::default();
-        read.push(&inner, 0);
-        let calendar = &Lexicon::shared().vocabulary;
-        let says_nothing = (0..read.tokens().len()).all(|at| {
-            let word = read.word(at).unwrap_or_default();
-            !word.contains(char::is_alphanumeric)
-                || self.words.at(&self.words.filler, &read, at).is_some()
-                || calendar.months.iter().any(|month| month.has(word))
-                || calendar.weekdays.iter().any(|day| day.has(word))
-        });
-        (!says_nothing).then_some(inner)
+        let named = |span: Span| {
+            let part = read.word(span.first)?;
+            // "port 22", "disk 3"
+            let number = read.word(span.last + 1);
+            let number = number.filter(|next| title::is_short_number(next));
+            Some(match number {
+                Some(number) => format!("{part} {number}"),
+                None => part.to_owned(),
+            })
+        };
+        found.into_iter().filter_map(named).collect()
     }
 }
 

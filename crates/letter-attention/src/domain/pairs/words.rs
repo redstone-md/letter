@@ -47,6 +47,7 @@ struct Labels {
     outage_trouble: Vec<String>,
     trouble: Vec<String>,
     normal: Vec<String>,
+    normal_apart: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -56,6 +57,9 @@ struct Notes {
     earlier: Vec<String>,
     denial: Vec<String>,
     absence: Vec<String>,
+    no_end: Vec<String>,
+    relapse: Vec<String>,
+    nearly: Vec<String>,
     turn: Vec<String>,
     aside: Vec<String>,
     source: Vec<String>,
@@ -80,10 +84,14 @@ pub struct StateWords {
     pub label_outage: Matcher,
     pub label_trouble: Matcher,
     pub label_normal: Matcher,
+    pub label_normal_apart: Matcher,
     pub condition: Matcher,
     pub earlier: Matcher,
     pub denial: Matcher,
     pub absence: Matcher,
+    pub no_end: Matcher,
+    pub relapse: Matcher,
+    pub nearly: Matcher,
     pub turn: Matcher,
     pub aside: Matcher,
     pub source: Matcher,
@@ -130,10 +138,14 @@ impl StateWords {
             label_outage: list(&file.label.outage_trouble)?,
             label_trouble: list(&file.label.trouble)?,
             label_normal: list(&file.label.normal)?,
+            label_normal_apart: list(&file.label.normal_apart)?,
             condition: list(&notes.condition)?,
             earlier: list(&notes.earlier)?,
             denial: list(&notes.denial)?,
             absence: list(&notes.absence)?,
+            no_end: list(&notes.no_end)?,
+            relapse: list(&notes.relapse)?,
+            nearly: list(&notes.nearly)?,
             turn: list(&notes.turn)?,
             aside: list(&notes.aside)?,
             source: list(&notes.source)?,
@@ -152,6 +164,14 @@ impl StateWords {
     /// Every phrase in a range of words, also one inside another.
     pub fn all(&self, list: &Matcher, text: &Text, range: std::ops::Range<usize>) -> Vec<Span> {
         range.filter_map(|word| self.at(list, text, word)).collect()
+    }
+
+    /// Whether a word stands in any list, so that it may be part of a phrase.
+    pub fn knows(&self, word: &str) -> bool {
+        let mut text = Text::default();
+        text.push(word, 0);
+        let first = text.word(0).unwrap_or_default();
+        self.index.ids(first).next().is_some()
     }
 
     pub fn is(&self, list: &Matcher, word: &str) -> bool {

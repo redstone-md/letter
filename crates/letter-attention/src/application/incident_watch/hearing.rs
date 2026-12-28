@@ -17,7 +17,7 @@ impl IncidentWatch {
     /// found in it. Called for every message after its facts are known, new or
     /// not; repeating it changes nothing.
     ///
-    /// Returns the case that this message settles: it tells of the trouble that
+    /// Returns the case that this message settles, for `settle`: it tells of the trouble that
     /// ends here, and of no other that goes on. A flapping thing stays a case
     /// until the user is done with it, because its next end proves nothing.
     pub fn heard(&self, evidence: &Evidence, facts: &Facts) -> Result<Option<CaseId>, PortError> {
@@ -45,9 +45,14 @@ impl IncidentWatch {
         let is_credible = !evidence.is_outgoing
             && evidence.found_in != FoundIn::Spam
             && sender.standing == Standing::Proven;
-        // A mail without any date ends nothing and has no hour to count from.
-        let at = evidence.arrival.at.or(evidence.content.written_at);
-        let (Some(notice), Some(at), true) = (&facts.state, at, is_credible) else {
+        let (Some(notice), true) = (&facts.state, is_credible) else {
+            return Ok(None);
+        };
+        // The date of a sender may lie in the future. An end from there would
+        // hide every trouble until then.
+        let written_at = evidence.content.written_at;
+        let written_at = written_at.filter(|_| notice.state == ServiceState::Trouble);
+        let Some(at) = evidence.arrival.at.or(written_at) else {
             return Ok(None);
         };
         let is_heard = notice.state == ServiceState::Normal

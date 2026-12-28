@@ -24,7 +24,7 @@ pub struct BrokenPattern {
     /// stays the same while the pattern grows.
     pub message: MessageKey,
     pub why: Broken,
-    /// For `Raised::incidents`.
+    /// Every trouble that its case tells of.
     pub incidents: Vec<MessageKey>,
     pub content: CaseDraft,
     pub alert: AlertRequest,
@@ -120,11 +120,11 @@ fn mark(why: Broken, message: &MessageKey) -> String {
     mark.finish()
 }
 
-/// "web-1 (192.0.2.14)" names two objects.
+/// "web-1 (192.0.2.14) http" names two objects.
 fn named(incident: &Incident) -> impl Iterator<Item = OwnObject> {
     let name = &incident.stream.object;
     let (host, address) = match name.split_once(" (") {
-        Some((host, address)) => (host, Some(address.trim_end_matches(')'))),
+        Some((host, address)) => (host, address.split(')').next()),
         None => (name.as_str(), None),
     };
     [Some(host), address]
