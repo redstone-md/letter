@@ -3,45 +3,69 @@ use rusqlite::{OptionalExtension, params};
 
 use super::{
     MailStore,
+    places::PLACED,
     rows::{MESSAGE_COLUMNS, SUMMARY_COLUMNS, date_from, message_from_row, summary_from_row},
 };
 use crate::domain::{
     conversation::Chat,
     error::MailError,
     message::{Message, MessageId, MessageSummary},
-    scope::MailScope,
+    scope::{ListCursor, MailScope},
 };
 
 /// Folders whose messages never appear in chats.
 const HIDDEN_FROM_CHATS: &str = "SELECT id FROM folders WHERE role IN ('spam', 'trash', 'drafts')";
 
 impl MailStore {
+    /// The newest messages of a scope.
     pub fn list(&self, scope: &MailScope, limit: usize) -> Result<Vec<MessageSummary>, MailError> {
-        let (folder, role, account) = match scope {
-            MailScope::Folder(id) => (Some(id.0), None, None),
-            MailScope::Role { account, role } => (
-                None,
-                Some(role.as_str()),
-                account.as_ref().map(AccountId::as_str),
-            ),
-        };
-        let connection = self.connection();
-        let mut statement = connection.prepare_cached(&format!(
-            "SELECT {SUMMARY_COLUMNS} FROM messages m
-             WHERE m.folder IN (
+        self.list_below(scope, None, limit)
+    }
+
+    /// The next page of a scope: the messages below `cursor`, newest first.
+    pub fn list_below(
+        &self,
+        scope: &MailScope,
+        cursor: Option<ListCursor>,
+        limit: usize,
+    ) -> Result<Vec<MessageSummary>, MailError> {
+        let in_folders = "m.folder IN (
                  SELECT id FROM folders
                  WHERE (?1 IS NULL OR id = ?1)
                    AND (?2 IS NULL OR role = ?2)
-                   AND (?3 IS NULL OR account = ?3))
+                   AND (?3 IS NULL OR account = ?3))";
+        let in_place =
+            format!("m.place = ?1 AND ?2 IS NULL AND (?3 IS NULL OR m.account = ?3) AND {PLACED}");
+        let (number, role, account, filter) = match scope {
+            MailScope::Folder(id) => (Some(id.0), None, None, in_folders),
+            MailScope::Role { account, role } => {
+                (None, Some(role.as_str()), account.as_ref(), in_folders)
+            }
+            MailScope::Place { account, place } => (
+                Some(place.code()),
+                None,
+                account.as_ref(),
+                in_place.as_str(),
+            ),
+        };
+        // Compared as a pair, so that messages of the same second are neither
+        // repeated nor skipped.
+        let below = cursor.map_or("", |_| "AND (m.sent_at, m.id) < (?5, ?6)");
+        let connection = self.connection();
+        let mut statement = connection.prepare_cached(&format!(
+            "SELECT {SUMMARY_COLUMNS} FROM messages m WHERE {filter} {below}
              ORDER BY m.sent_at DESC, m.id DESC LIMIT ?4"
         ))?;
-        let messages = statement
-            .query_map(
-                params![folder, role, account, limit as i64],
+        let account = account.map(AccountId::as_str);
+        let limit = limit as i64;
+        let rows = match cursor {
+            Some(cursor) => statement.query_map(
+                params![number, role, account, limit, cursor.sent_at, cursor.id.0],
                 summary_from_row,
-            )?
-            .collect::<Result<_, _>>()?;
-        Ok(messages)
+            )?,
+            None => statement.query_map(params![number, role, account, limit], summary_from_row)?,
+        };
+        Ok(rows.collect::<Result<_, _>>()?)
     }
 
     /// Finds messages that contain every word of the query, newest first.

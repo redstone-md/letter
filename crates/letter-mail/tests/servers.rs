@@ -8,8 +8,8 @@ use std::{sync::Arc, time::Duration};
 
 use letter_accounts::{Account, Credential, Endpoint, Security};
 use letter_mail::{
-    AcceptAll, Address, Downloads, Draft, FolderRole, ImapConnection, MailError, MailScope,
-    MailStore, MailSynchronizer, MessageSummary, MimeParser, Outbox,
+    Address, Downloads, Draft, FolderRole, ImapConnection, MailError, MailScope, MailStore,
+    MailSynchronizer, MessageSummary, MimeParser, NoIntake, Outbox,
 };
 use support::{Dovecot, PASSWORD, TOKEN, receive_one_message};
 
@@ -58,7 +58,7 @@ impl Mailbox {
     }
 
     async fn synchronize(&self) -> usize {
-        MailSynchronizer::new(self.store.clone(), Arc::new(AcceptAll), 1.0)
+        MailSynchronizer::new(self.store.clone(), Arc::new(NoIntake))
             .synchronize(&self.account, &self.credential)
             .await
             .expect("a synchronisation")
@@ -157,7 +157,7 @@ async fn a_large_message_is_completed_when_it_is_needed() {
     mailbox.synchronize().await;
     let id = mailbox.list(FolderRole::Inbox)[0].id;
     let before = mailbox.store.message(id).expect("a message");
-    assert!(before.state.is_partial);
+    assert!(before.state.is_partial());
 
     let raw = Downloads::new(mailbox.store.clone())
         .source(&mailbox.account, &mailbox.credential, id)
@@ -165,7 +165,7 @@ async fn a_large_message_is_completed_when_it_is_needed() {
         .expect("the whole message");
 
     let after = mailbox.store.message(id).expect("a message");
-    assert!(!after.state.is_partial);
+    assert!(!after.state.is_partial());
     assert_eq!(after.attachments.len(), 2);
     let small = MimeParser.attached_file(&raw, 1).expect("a file");
     assert_eq!(

@@ -1,10 +1,12 @@
 use chrono::Utc;
 use rusqlite::{Connection, OptionalExtension, params};
 
-use super::{MailStore, html::insert_html, messages::preview, rows::to_json};
+use super::{
+    MailStore, facts::insert_content, html::insert_html, messages::preview, rows::to_json,
+};
 use crate::domain::{
     error::MailError,
-    message::{IncomingMessage, MessageId},
+    message::{IncomingMessage, MessageId, ReadStage},
 };
 
 /// Beyond this total, the messages used longest ago are downloaded again when
@@ -33,7 +35,7 @@ impl MailStore {
         Ok(())
     }
 
-    /// Replaces what was read from the beginning of a large message.
+    /// Replaces what was read of a message with all of it, and keeps the source.
     pub fn complete_message(
         &self,
         id: MessageId,
@@ -42,25 +44,55 @@ impl MailStore {
     ) -> Result<(), MailError> {
         let mut connection = self.connection();
         let transaction = connection.transaction()?;
-        transaction.execute(
-            "UPDATE messages SET body = ?2, preview = ?3, attachments = ?4, is_partial = 0
-             WHERE id = ?1",
-            params![
-                id.0,
-                message.body,
-                preview(&message.body),
-                to_json(&message.attachments)?,
-            ],
-        )?;
-        transaction.execute("DELETE FROM message_html WHERE message = ?1", [id.0])?;
-        transaction.execute("DELETE FROM inline_images WHERE message = ?1", [id.0])?;
-        if let Some(html) = &message.html {
-            insert_html(&transaction, id.0, html)?;
-        }
+        fill(&transaction, id, message, ReadStage::Complete)?;
         insert_source(&transaction, id, raw)?;
         transaction.commit()?;
         Ok(())
     }
+
+    /// Replaces what is here of a message with a reading that got further. One
+    /// that did not is ignored. The message waits for its analysis again and
+    /// keeps its place until then.
+    pub fn fill_message(
+        &self,
+        id: MessageId,
+        message: &IncomingMessage,
+        stage: ReadStage,
+    ) -> Result<(), MailError> {
+        let mut connection = self.connection();
+        let transaction = connection.transaction()?;
+        fill(&transaction, id, message, stage)?;
+        transaction.commit()?;
+        Ok(())
+    }
+}
+
+fn fill(
+    connection: &Connection,
+    id: MessageId,
+    message: &IncomingMessage,
+    stage: ReadStage,
+) -> rusqlite::Result<()> {
+    let filled = connection.execute(
+        "UPDATE messages SET body = ?2, preview = ?3, attachments = ?4, stage = ?5, analysis = 0
+         WHERE id = ?1 AND stage < ?5",
+        params![
+            id.0,
+            message.body,
+            preview(&message.body),
+            to_json(&message.content.attachments)?,
+            stage.code(),
+        ],
+    )?;
+    if filled == 0 {
+        return Ok(());
+    }
+    connection.execute("DELETE FROM message_html WHERE message = ?1", [id.0])?;
+    connection.execute("DELETE FROM inline_images WHERE message = ?1", [id.0])?;
+    if let Some(html) = &message.html {
+        insert_html(connection, id.0, html)?;
+    }
+    insert_content(connection, id.0, &message.content)
 }
 
 fn insert_source(connection: &Connection, id: MessageId, raw: &[u8]) -> rusqlite::Result<()> {

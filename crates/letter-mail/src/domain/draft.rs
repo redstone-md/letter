@@ -1,7 +1,6 @@
-use super::{
-    address::Address,
-    message::{AttachedFile, Message},
-};
+use letter_core::Address;
+
+use super::message::{AttachedFile, Message};
 
 /// An outgoing message before it is encoded.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

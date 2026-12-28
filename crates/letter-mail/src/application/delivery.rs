@@ -1,6 +1,5 @@
 use std::{collections::BTreeMap, sync::Arc};
 
-use chrono::Utc;
 use letter_accounts::{Account, Credential};
 
 use crate::{
@@ -8,7 +7,7 @@ use crate::{
         draft::Draft,
         error::MailError,
         folder::{FolderRole, MailFolder},
-        message::{Message, MessageId, MessageState},
+        message::{Message, MessageId, MessageState, ReadStage},
     },
     infrastructure::{
         imap::ImapConnection, parsing::MimeParser, smtp::SmtpSender, storage::MailStore,
@@ -60,7 +59,7 @@ impl Outbox {
         let sent = self
             .ensure_folder(account, credential, FolderRole::Sent)
             .await?;
-        if let Some(message) = MimeParser.parse(raw, Utc::now()) {
+        if let Some(message) = MimeParser.parse(raw, None, ReadStage::Complete) {
             let state = MessageState {
                 seen: true,
                 ..MessageState::default()

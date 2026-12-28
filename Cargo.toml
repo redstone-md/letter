@@ -11,12 +11,14 @@ publish = false
 [workspace.dependencies]
 letter-core = { path = "crates/letter-core" }
 letter-accounts = { path = "crates/letter-accounts" }
+letter-attention = { path = "crates/letter-attention" }
 letter-html = { path = "crates/letter-html" }
 letter-mail = { path = "crates/letter-mail" }
 letter-spam = { path = "crates/letter-spam" }
 letter-import = { path = "crates/letter-import" }
 letter-modules = { path = "crates/letter-modules" }
 letter-settings = { path = "crates/letter-settings" }
+letter-work = { path = "crates/letter-work" }
 
 anyhow = "1.0"
 # The Blitz crates are betas that change together, so their versions are exact.
@@ -28,9 +30,12 @@ blitz-paint = { version = "=0.3.0-beta.8", default-features = false }
 blitz-traits = "=0.3.0-beta.8"
 async-imap = { version = "0.12", default-features = false, features = ["runtime-tokio"] }
 async-trait = "0.1"
+auto-launch = "0.6"
 base64 = "0.23"
 bytes = "1"
-chrono = { version = "0.4", default-features = false, features = ["clock", "std", "unstable-locales"] }
+calcard = { version = "0.3", default-features = false }
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde", "std", "unstable-locales"] }
+chrono-tz = { version = "0.10", features = ["serde"] }
 clap = { version = "4.6", features = ["derive"] }
 data-url = "0.3"
 directories = "6.0"
@@ -42,15 +47,20 @@ hickory-resolver = "0.26"
 http-body-util = "0.1"
 hyper = { version = "1", features = ["http1", "server"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
+iana-time-zone = "0.1"
 image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
+interprocess = { version = "2.4", features = ["tokio"] }
 keyring = "4.2"
 kurbo = "0.13"
 lettre = { version = "0.11", default-features = false, features = ["builder", "hostname", "smtp-transport", "tokio1-rustls", "aws-lc-rs", "webpki-roots"] }
+mail-auth = { version = "0.17", default-features = false, features = ["dns-hickory", "aws-lc-rs"] }
 mail-parser = { version = "1.1", features = ["full_encoding"] }
 mime_guess = "2.0"
 notify = "9.0"
+notify-rust = "4.19"
 oauth2 = { version = "5.0", default-features = false }
 peniko = "0.6"
+psl = "2.1"
 regex = "1.13"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 rmcp = { version = "3.17", default-features = false, features = ["base64", "client", "macros", "server", "transport-child-process", "transport-io"] }
@@ -60,9 +70,11 @@ rust-embed = { version = "8", features = ["include-exclude"] }
 rust-i18n = "4.2"
 sanitize-filename = "0.6"
 schemars = "1.2"
+scraper = { version = "0.29", default-features = false }
 secrecy = "0.10"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+sha2 = "0.11"
 sys-locale = "0.3"
 tempfile = "3.27"
 thiserror = "2.0"
@@ -71,10 +83,13 @@ tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc
 toml = "1.2"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+# On Linux the tray speaks D-Bus itself, so GTK is not needed.
+tray-icon = { version = "0.29", default-features = false, features = ["ksni"] }
 url = "2.5"
 unicode-segmentation = "1.14"
 utf7-imap = "0.3"
 webpki-roots = "1.0"
+whatlang = "0.18"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

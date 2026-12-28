@@ -1,0 +1,57 @@
+//! What synchronisation needs from outside `letter-mail`.
+
+use chrono::NaiveDate;
+use letter_accounts::AccountId;
+use letter_core::PortError;
+
+use crate::domain::{
+    health::{DailyTraffic, FolderHealth},
+    message::MessageId,
+};
+
+/// Remembers how each folder answered. Implemented on `work.db`, because the
+/// state must survive a rebuild of `mail.db`.
+pub trait HealthLog: Send + Sync {
+    /// Replaces what is known about this folder.
+    fn save(&self, health: &FolderHealth) -> Result<(), PortError>;
+
+    /// Every folder ever recorded for the account.
+    fn folders(&self, account: &AccountId) -> Result<Vec<FolderHealth>, PortError>;
+
+    /// Forgets a folder that the server no longer lists, or that the user left
+    /// out.
+    fn forget(&self, account: &AccountId, remote_name: &str) -> Result<(), PortError>;
+
+    /// Adds to the traffic of a day and returns its total.
+    fn add_traffic(&self, traffic: &DailyTraffic) -> Result<u64, PortError>;
+
+    fn traffic(&self, account: &AccountId, day: NaiveDate) -> Result<u64, PortError>;
+}
+
+/// Hears what synchronisation does while it runs. Calls come from the network
+/// runtime and must return at once.
+pub trait SyncObserver: Send + Sync {
+    fn observe(&self, event: SyncEvent);
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum SyncEvent {
+    /// A pass over the folders begins.
+    Started(AccountId),
+    /// A pass has ended, with or without failures of single folders.
+    Finished(AccountId),
+    /// Messages are stored and placed; lists should be read again.
+    Changed {
+        account: AccountId,
+        /// New messages, already placed. Empty when only flags changed.
+        received: Vec<MessageId>,
+    },
+    /// The stored health of a folder changed.
+    Health(FolderHealth),
+    /// History: messages read of those the server has.
+    Progress {
+        account: AccountId,
+        read: u64,
+        total: u64,
+    },
+}

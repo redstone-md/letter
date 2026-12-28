@@ -4,12 +4,14 @@ use std::{collections::BTreeSet, fs, path::Path, sync::mpsc, time::Duration};
 
 use chrono::Utc;
 use letter_accounts::AccountId;
+use letter_core::{Arrival, MessageKey, Place};
 use letter_mail::{Address, FolderId, Message, MessageId, MessageState};
 use letter_modules::{ModuleError, ModuleHost, ModuleWatcher};
 
 fn message(body: &str) -> Message {
     Message {
         id: MessageId(1),
+        key: MessageKey::gmail(AccountId::from_address("me@example.com"), 1),
         account: AccountId::from_address("me@example.com"),
         folder: FolderId(1),
         rfc_id: "a".into(),
@@ -22,6 +24,8 @@ fn message(body: &str) -> Message {
         body: body.into(),
         sent_at: Utc::now(),
         state: MessageState::default(),
+        arrival: Arrival::default(),
+        place: Place::default(),
         outgoing: false,
         has_html: false,
         attachments: Vec::new(),

@@ -1,87 +1,110 @@
+mod alternatives;
+mod calendar;
+mod headers;
 mod names;
+mod protected;
+mod received;
 
-use chrono::{DateTime, Utc};
-use mail_parser::{Headers, MessageParser, MessagePart, MessageRef};
+use chrono::{DateTime, TimeDelta, Utc};
+use letter_core::{Alternative, AlternativeKind, Arrival, Attachment, Gap, MessageContent};
+use mail_parser::{MessageParser, MessagePart, MessageRef, decoders::html::html_to_text};
 
-use self::names::file_name;
-use crate::domain::{
-    address::Address,
-    message::{AttachedFile, Attachment, HtmlBody, IncomingMessage, InlineImage},
+use self::{
+    headers::{date_of, headers_of},
+    names::file_name,
 };
-
-const SPAM_HEADERS: &[&str] = &["X-Spam-Flag", "X-Spam-Status", "X-Spam"];
-const SPAM_VERDICTS: &[&str] = &["yes", "true"];
+use crate::domain::message::{AttachedFile, HtmlBody, IncomingMessage, InlineImage, ReadStage};
 
 /// Turns RFC 5322 bytes into a message. HTML bodies become plain text.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct MimeParser;
 
 impl MimeParser {
+    /// Reads `raw`, which holds as much of the message as `stage` says.
     /// Returns `None` when the bytes hold no headers at all.
-    pub fn parse(self, raw: &[u8], received_at: DateTime<Utc>) -> Option<IncomingMessage> {
+    ///
+    /// `internal_date` is what the server says about the arrival. It stays
+    /// `None` when the server says nothing.
+    pub fn parse(
+        self,
+        raw: &[u8],
+        internal_date: Option<DateTime<Utc>>,
+        stage: ReadStage,
+    ) -> Option<IncomingMessage> {
         let parsed = MessageParser::new().parse(raw)?;
-        let from = Self::addresses(parsed.from())
-            .into_iter()
-            .next()
-            .unwrap_or_else(|| Address::new("", "unknown"));
-        let mut recipients = Self::addresses(parsed.to());
-        recipients.extend(Self::addresses(parsed.cc()));
-        let sent_at = parsed
-            .date()
-            .and_then(|date| DateTime::from_timestamp(date.to_timestamp(), 0))
-            // A date from the future would pin the message to the top forever.
-            .filter(|date| *date <= received_at + chrono::TimeDelta::days(1))
-            .unwrap_or(received_at);
-        let subject = parsed.subject().unwrap_or_default().trim().to_owned();
-        let rfc_id = parsed.message_id().map_or_else(
-            || format!("{}.{}@letter.invalid", sent_at.timestamp(), from.email),
-            str::to_owned,
-        );
-        let list = |ids: Option<mail_parser::TextList<'_>>| -> Vec<String> {
-            ids.map(|ids| ids.iter().map(str::to_owned).collect())
-                .unwrap_or_default()
-        };
+        let root = parsed.root();
+        let mut content = headers_of(root);
+        let received = parsed.all_received().next().and_then(|hop| hop.date());
+        let arrival = Arrival::decide(received.and_then(date_of), internal_date);
+        let sent_at = Self::list_date(&content, arrival);
+        let rfc_id = content.message_id.clone().unwrap_or_else(|| {
+            let sender = content.sender().email;
+            format!("{}.{sender}@letter.invalid", sent_at.timestamp())
+        });
 
-        let html = Self::html(parsed.root());
+        let html = Self::html(root);
+        let mut body = String::new();
+        if stage == ReadStage::Headers {
+            content.gaps.push(Gap::TextMissing);
+        } else {
+            body = Self::body(root);
+            content.attachments = Self::attachments(root, html.as_ref());
+            content.alternatives = Self::alternatives(root, html.as_ref(), stage);
+        }
+        match stage {
+            ReadStage::Excerpt => content.gaps.push(Gap::MiddleMissing),
+            ReadStage::Cut => content.gaps.push(Gap::Cut),
+            ReadStage::Headers | ReadStage::Complete => {}
+        }
         Some(IncomingMessage {
-            in_reply_to: list(parsed.in_reply_to()).into_iter().next(),
-            references: list(parsed.references()),
-            is_mailing_list: parsed.headers().contains("List-Id"),
-            flagged_as_spam: Self::is_flagged_as_spam(parsed.headers()),
-            body: Self::body(parsed.root()),
-            attachments: Self::attachments(parsed.root(), html.as_ref()),
-            html,
             rfc_id,
-            from,
-            recipients,
-            subject,
             sent_at,
+            arrival,
+            body,
+            html,
+            content,
         })
     }
 
-    fn addresses(list: Option<mail_parser::AddressList<'_>>) -> Vec<Address> {
-        list.map(|list| {
-            list.mailboxes()
-                .filter_map(|mailbox| {
-                    let email = mailbox.address()?;
-                    Some(Address::new(mailbox.name().unwrap_or_default(), email))
-                })
-                .collect()
-        })
-        .unwrap_or_default()
+    /// A date from the future would pin the message to the top forever.
+    fn list_date(content: &MessageContent, arrival: Arrival) -> DateTime<Utc> {
+        let latest = arrival.at.unwrap_or_else(Utc::now);
+        content
+            .written_at
+            .filter(|date| *date <= latest + TimeDelta::days(1))
+            .unwrap_or(latest)
+    }
+
+    /// Every version that a mail program may show.
+    fn alternatives(
+        message: MessageRef<'_>,
+        html: Option<&HtmlBody>,
+        stage: ReadStage,
+    ) -> Vec<Alternative> {
+        let plain = message
+            .text_body()
+            .filter(|part| !part.is_content_type("text", "html"))
+            .filter_map(|part| part.text())
+            .collect::<Vec<_>>()
+            .join("\n\n");
+        let plain = (!plain.trim().is_empty())
+            .then(|| Alternative::whole(AlternativeKind::Plain, tidy(&plain)));
+        let designed = html.map(|html| {
+            Alternative::whole(AlternativeKind::Html, tidy(&html_to_text(&html.markup)))
+        });
+        plain
+            .into_iter()
+            .chain(designed)
+            .map(|part| Alternative {
+                is_complete: stage == ReadStage::Complete,
+                ..part
+            })
+            .collect()
     }
 
     fn body(message: MessageRef<'_>) -> String {
         let text = message.text_bodies().collect::<Vec<_>>().join("\n\n");
-        let mut lines: Vec<&str> = Vec::new();
-        for line in text.lines().map(str::trim_end) {
-            // Converted HTML tables leave long runs of blank lines.
-            let repeats_blank = line.is_empty() && lines.last().is_none_or(|last| last.is_empty());
-            if !repeats_blank {
-                lines.push(line);
-            }
-        }
-        lines.join("\n").trim_end().to_owned()
+        tidy(&text)
     }
 
     /// `None` for plain text messages. Several HTML parts follow one another.
@@ -127,6 +150,7 @@ impl MimeParser {
             .map(|(index, part)| Attachment {
                 name: file_name(&part, index),
                 size: part.decoded_len() as u64,
+                media_type: media_type(&part),
             })
             .collect()
     }
@@ -143,21 +167,31 @@ impl MimeParser {
             !is_shown
         })
     }
+}
 
-    fn is_flagged_as_spam(headers: Headers<'_>) -> bool {
-        SPAM_HEADERS.iter().any(|name| {
-            headers.get(*name).is_some_and(|header| {
-                let value = String::from_utf8_lossy(header.raw_value()).to_lowercase();
-                SPAM_VERDICTS
-                    .iter()
-                    .any(|verdict| value.trim_start().starts_with(verdict))
-            })
-        })
+fn media_type(part: &MessagePart<'_>) -> String {
+    part.content_type()
+        .and_then(|kind| Some(format!("{}/{}", kind.ctype(), kind.subtype()?).to_lowercase()))
+        .unwrap_or_default()
+}
+
+/// Text as it is stored: without trailing spaces and runs of blank lines, which
+/// converted HTML tables leave behind.
+fn tidy(text: &str) -> String {
+    let mut lines: Vec<&str> = Vec::new();
+    for line in text.lines().map(str::trim_end) {
+        let repeats_blank = line.is_empty() && lines.last().is_none_or(|last| last.is_empty());
+        if !repeats_blank {
+            lines.push(line);
+        }
     }
+    lines.join("\n").trim_end().to_owned()
 }
 
 #[cfg(test)]
 mod tests {
+    use letter_core::Address;
+
     use super::*;
 
     #[test]
@@ -171,12 +205,13 @@ mod tests {
             <style>p{color:red}</style><p>Первый</p><p>Второй</p>";
 
         let message = MimeParser
-            .parse(raw.as_bytes(), Utc::now())
+            .parse(raw.as_bytes(), None, ReadStage::Complete)
             .expect("a message");
 
-        assert_eq!(message.from, Address::new("Анна", "ann@example.com"));
-        assert_eq!(message.subject, "Привет");
-        assert!(message.is_mailing_list && message.flagged_as_spam);
+        let content = &message.content;
+        assert_eq!(content.sender(), Address::new("Анна", "ann@example.com"));
+        assert_eq!(content.subject, "Привет");
+        assert!(content.is_bulk() && content.flagged_as_spam);
         assert!(message.body.contains("Первый") && message.body.contains("Второй"));
         assert!(!message.body.contains("color:red"));
         assert!(
@@ -196,14 +231,14 @@ mod tests {
             --b\r\nContent-Type: application/pdf; name=plan.pdf\r\n\r\nPDF\r\n--b--\r\n";
 
         let message = MimeParser
-            .parse(raw.as_bytes(), Utc::now())
+            .parse(raw.as_bytes(), None, ReadStage::Complete)
             .expect("a message");
 
         let html = message.html.expect("a designed version");
         assert_eq!(html.images.len(), 1);
         assert_eq!(html.images[0].content_id, "logo@mail");
         assert_eq!(html.images[0].data, b"PNG");
-        assert_eq!(message.attachments.len(), 1);
-        assert_eq!(message.attachments[0].name, "plan.pdf");
+        assert_eq!(message.content.attachments.len(), 1);
+        assert_eq!(message.content.attachments[0].name, "plan.pdf");
     }
 }

@@ -2,6 +2,7 @@
 
 use chrono::{TimeDelta, Utc};
 use letter_accounts::AccountId;
+use letter_core::{Alternative, AlternativeKind, Arrival, MessageContent};
 use letter_mail::{
     Address, FolderRole, HtmlBody, IncomingMessage, InlineImage, MailStore, MessageState,
 };
@@ -11,17 +12,18 @@ const OWNER: &str = "me@example.com";
 fn message(rfc_id: &str, from: (&str, &str), to: &str, body: &str) -> IncomingMessage {
     IncomingMessage {
         rfc_id: rfc_id.into(),
-        in_reply_to: None,
-        references: Vec::new(),
-        from: Address::new(from.0, from.1),
-        recipients: vec![Address::new("", to)],
-        subject: "Lunch".into(),
         sent_at: Utc::now(),
+        arrival: Arrival::default(),
         body: body.into(),
         html: None,
-        attachments: Vec::new(),
-        is_mailing_list: false,
-        flagged_as_spam: false,
+        content: MessageContent {
+            message_id: Some(rfc_id.into()),
+            from: vec![Address::new(from.0, from.1)],
+            to: vec![Address::new("", to)],
+            subject: "Lunch".into(),
+            alternatives: vec![Alternative::whole(AlternativeKind::Plain, body)],
+            ..MessageContent::default()
+        },
     }
 }
 

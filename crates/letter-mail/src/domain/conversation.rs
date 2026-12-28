@@ -1,7 +1,8 @@
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
+use letter_core::Address;
 
-use super::{address::Address, message::IncomingMessage};
+use super::message::IncomingMessage;
 
 /// One row of the messenger view: everything exchanged with the same people.
 #[derive(Debug, Clone, PartialEq)]
@@ -27,13 +28,15 @@ impl ConversationKeys {
     /// A chat is the set of people other than the owner. Mailing lists are
     /// keyed by sender, otherwise every subscriber address would make a chat.
     pub fn resolve(message: &IncomingMessage, owner: &str) -> Self {
-        let outgoing = message.from.is(owner);
+        let content = &message.content;
+        let sender = content.sender();
+        let outgoing = sender.is(owner);
         let mut people: Vec<&Address> = Vec::new();
         if !outgoing {
-            people.push(&message.from);
+            people.push(&sender);
         }
-        if outgoing || !message.is_mailing_list {
-            for recipient in &message.recipients {
+        if outgoing || content.bulk.list_id.is_none() {
+            for recipient in content.recipients() {
                 let known = people.iter().any(|person| person.is(&recipient.email));
                 if !recipient.is(owner) && !known {
                     people.push(recipient);
@@ -42,7 +45,7 @@ impl ConversationKeys {
         }
         // A note to self still needs a chat to live in.
         if people.is_empty() {
-            people.push(&message.from);
+            people.push(&sender);
         }
 
         let chat_title = people

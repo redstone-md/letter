@@ -1,7 +1,27 @@
-//! Shared kernel: application paths and file-backed configuration.
+//! Shared kernel: application paths, file-backed configuration, and the words
+//! about mail that several crates use.
+//!
+//! `mail` exists so that `letter-mail` and `letter-attention` can speak about
+//! the same message without knowing each other. Only plain values belong there.
 
+mod mail;
 mod paths;
+mod port_error;
 mod toml_file;
 
+pub use mail::{
+    account_id::AccountId,
+    address::Address,
+    address_pattern::AddressPattern,
+    arrival::{Arrival, ArrivalSource},
+    calendar::{CalendarMethod, CalendarPart, CalendarTime},
+    content::{Attachment, BulkMarks, DeliveryFailure, Gap, MessageContent, Protection},
+    fact_record::FactRecord,
+    message_key::MessageKey,
+    place::Place,
+    text::{Alternative, AlternativeKind, Link, Section, SectionKind, SourceRange, TextPart},
+    trace::{Hop, SignatureCheck, SignatureVerdict, TraceLine},
+};
 pub use paths::{AppPaths, PathsError};
+pub use port_error::PortError;
 pub use toml_file::{StorageError, TomlFile};

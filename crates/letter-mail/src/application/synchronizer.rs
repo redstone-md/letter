@@ -1,13 +1,15 @@
-use std::sync::Arc;
+use std::{collections::HashSet, sync::Arc};
 
 use letter_accounts::{Account, Credential};
+use letter_core::Place;
 
-use super::filter::MessageFilter;
+use super::{intake::Intake, placer::Placer};
 use crate::{
     domain::{
         error::MailError,
         folder::{FolderId, FolderRole},
-        message::{MessageId, MessageState},
+        message::MessageId,
+        placement::Origin,
     },
     infrastructure::{
         imap::{ImapConnection, RemoteFolder, RemoteMessage},
@@ -24,23 +26,21 @@ const FETCH_BATCH: usize = 25;
 pub struct SyncReport {
     /// New unread inbox messages, for notifications.
     pub received: Vec<MessageId>,
-    /// New inbox messages that the filter scored at or above its threshold.
+    /// New unread inbox messages that were placed in Spam.
     pub suspected_spam: Vec<MessageId>,
 }
 
 /// Brings the local store in line with an account's IMAP server.
 pub struct MailSynchronizer {
     store: Arc<MailStore>,
-    filter: Arc<dyn MessageFilter>,
-    spam_threshold: f32,
+    placer: Placer,
 }
 
 impl MailSynchronizer {
-    pub fn new(store: Arc<MailStore>, filter: Arc<dyn MessageFilter>, spam_threshold: f32) -> Self {
+    pub fn new(store: Arc<MailStore>, intake: Arc<dyn Intake>) -> Self {
         Self {
+            placer: Placer::new(store.clone(), intake),
             store,
-            filter,
-            spam_threshold,
         }
     }
 
@@ -96,46 +96,43 @@ impl MailSynchronizer {
             self.store.reconcile_flags(folder, &known, &remote_flags)?;
         }
         for batch in new.rchunks(FETCH_BATCH) {
-            for message in connection.fetch(batch).await? {
-                self.ingest(account, folder, remote.role, &message, report)?;
-            }
+            let messages = connection.fetch(batch).await?;
+            self.ingest(account, folder, remote.role, &messages, report)
+                .await?;
         }
         Ok(())
     }
 
-    fn ingest(
+    /// Stores a batch, then places it.
+    async fn ingest(
         &self,
         account: &Account,
         folder: FolderId,
         role: FolderRole,
-        remote: &RemoteMessage,
+        batch: &[RemoteMessage],
         report: &mut SyncReport,
     ) -> Result<(), MailError> {
-        let Some(message) = MimeParser.parse(&remote.raw, remote.received_at) else {
-            tracing::warn!(uid = remote.uid, "skipped a message without headers");
-            return Ok(());
-        };
-        let is_inbox = role == FolderRole::Inbox;
-        let spam_score = if is_inbox {
-            self.filter.score(&message)
-        } else {
-            0.0
-        };
-        let state = MessageState {
-            uid: Some(remote.uid),
-            seen: remote.seen,
-            flagged: remote.flagged,
-            spam_score,
-            is_partial: remote.is_partial,
-        };
-        let stored = self
-            .store
-            .insert_message(&account.id, folder, &message, state)?;
-        if let Some(id) = stored.filter(|_| is_inbox && !remote.seen) {
-            if spam_score >= self.spam_threshold {
-                report.suspected_spam.push(id);
-            } else {
-                report.received.push(id);
+        let mut stored = Vec::new();
+        let mut unread = HashSet::new();
+        for remote in batch {
+            let parsed = MimeParser.parse(&remote.raw, remote.internal_date, remote.stage);
+            let Some(message) = parsed else {
+                tracing::warn!(uid = remote.uid, "skipped a message without headers");
+                continue;
+            };
+            let id = self
+                .store
+                .insert_message(&account.id, folder, &message, remote.state())?;
+            stored.extend(id);
+            unread.extend(id.filter(|_| role == FolderRole::Inbox && !remote.seen));
+        }
+        for (id, place) in self.placer.place_all(stored, Origin::New).await? {
+            if !unread.contains(&id) {
+                continue;
+            }
+            match place {
+                Place::Spam => report.suspected_spam.push(id),
+                _ => report.received.push(id),
             }
         }
         Ok(())

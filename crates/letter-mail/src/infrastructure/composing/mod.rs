@@ -1,4 +1,5 @@
 use letter_accounts::Account;
+use letter_core::Address;
 use lettre::{
     Message,
     message::{
@@ -7,7 +8,7 @@ use lettre::{
     },
 };
 
-use crate::domain::{address::Address, draft::Draft, error::MailError, message::AttachedFile};
+use crate::domain::{draft::Draft, error::MailError, message::AttachedFile};
 
 /// Turns drafts into messages that mail servers understand.
 #[derive(Debug, Default, Clone, Copy)]

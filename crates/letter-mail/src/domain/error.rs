@@ -30,6 +30,10 @@ pub enum MailError {
     NotOnServer,
     #[error("the account has no {0:?} folder")]
     FolderNotFound(super::folder::FolderRole),
+    #[error("the work was interrupted because the program is closing")]
+    Interrupted,
+    #[error(transparent)]
+    Port(#[from] letter_core::PortError),
     #[error(transparent)]
     Credential(#[from] CredentialError),
 }

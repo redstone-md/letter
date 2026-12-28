@@ -7,23 +7,30 @@ mod infrastructure;
 pub use application::{
     delivery::Outbox,
     downloads::Downloads,
-    filter::{AcceptAll, MessageFilter},
+    intake::{Intake, NoIntake},
+    placer::Placer,
+    ports::{HealthLog, SyncEvent, SyncObserver},
     synchronizer::{MailSynchronizer, SyncReport},
 };
 pub use domain::{
-    address::Address,
     conversation::{Chat, ConversationKeys},
     draft::Draft,
     error::MailError,
     folder::{FolderId, FolderRole, MailFolder},
-    message::{
-        AttachedFile, Attachment, HtmlBody, IncomingMessage, InlineImage, Message, MessageId,
-        MessageState, MessageSummary,
+    health::{
+        AccountState, DailyTraffic, Failure, FailureKind, FolderCoverage, FolderHealth,
+        RemoteCounts,
     },
+    message::{
+        AttachedFile, HtmlBody, IncomingMessage, InlineImage, Message, MessageId, MessageState,
+        MessageSummary, PendingMessage, ReadStage, ThreadMember,
+    },
+    placement::{AnalysisRecord, AnalysisState, Origin, PlaceCount},
     reply_text::ReplyText,
-    scope::MailScope,
+    scope::{ListCursor, MailScope},
 };
 pub use infrastructure::{
     composing::MimeComposer, imap::ImapConnection, parsing::MimeParser, smtp::SmtpSender,
     storage::MailStore,
 };
+pub use letter_core::{Address, Attachment};

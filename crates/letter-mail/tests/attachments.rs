@@ -1,9 +1,9 @@
 //! Attachments on their way out and back in.
 
-use chrono::Utc;
 use letter_accounts::{Account, AccountId, Endpoint, Security};
 use letter_mail::{
     Address, AttachedFile, Draft, FolderRole, MailStore, MessageState, MimeComposer, MimeParser,
+    ReadStage,
 };
 
 const OWNER: &str = "me@example.com";
@@ -37,14 +37,16 @@ fn files_arrive_with_their_names_and_exact_bytes() {
 
     let raw = draft_with(&files);
 
-    let message = MimeParser.parse(&raw, Utc::now()).expect("a message");
+    let message = MimeParser
+        .parse(&raw, None, ReadStage::Complete)
+        .expect("a message");
     assert_eq!(message.body, "See below");
-    assert_eq!(message.attachments.len(), 2);
+    assert_eq!(message.content.attachments.len(), 2);
     for (index, (name, data)) in files.iter().enumerate() {
         let file = MimeParser.attached_file(&raw, index).expect("a file");
         assert_eq!((file.name.as_str(), file.data.as_slice()), (*name, *data));
-        assert_eq!(message.attachments[index].name, *name);
-        assert_eq!(message.attachments[index].size, data.len() as u64);
+        assert_eq!(message.content.attachments[index].name, *name);
+        assert_eq!(message.content.attachments[index].size, data.len() as u64);
     }
 }
 
@@ -60,10 +62,15 @@ fn names_from_senders_cannot_leave_the_folder_or_pose_as_documents() {
         --b\r\nContent-Type: message/rfc822\r\n\r\nSubject: Inner\r\n\r\nText\r\n--b--\r\n";
 
     let message = MimeParser
-        .parse(raw.as_bytes(), Utc::now())
+        .parse(raw.as_bytes(), None, ReadStage::Complete)
         .expect("a message");
 
-    let names: Vec<_> = message.attachments.iter().map(|file| &file.name).collect();
+    let names: Vec<_> = message
+        .content
+        .attachments
+        .iter()
+        .map(|file| &file.name)
+        .collect();
     assert_eq!(
         names,
         [
@@ -89,27 +96,29 @@ fn completing_a_large_message_replaces_its_cut_off_part() {
     let raw = draft_with(&[("a.bin", &[7; 3000]), ("b.bin", &[8; 3000])]);
     let state = MessageState {
         uid: Some(1),
-        is_partial: true,
+        stage: ReadStage::Cut,
         ..MessageState::default()
     };
     let beginning = MimeParser
-        .parse(&raw[..raw.len() / 2], Utc::now())
+        .parse(&raw[..raw.len() / 2], None, ReadStage::Cut)
         .expect("its beginning");
     let id = store
         .insert_message(&account, inbox, &beginning, state)
         .expect("a store")
         .expect("a new message");
-    assert!(store.message(id).expect("a message").state.is_partial);
+    assert!(store.message(id).expect("a message").state.is_partial());
 
-    let mut complete = MimeParser.parse(&raw, Utc::now()).expect("a message");
+    let mut complete = MimeParser
+        .parse(&raw, None, ReadStage::Complete)
+        .expect("a message");
     complete.body = "Lighthouse".into();
     store
         .complete_message(id, &complete, &raw)
         .expect("a change");
 
     let message = store.message(id).expect("a message");
-    assert!(!message.state.is_partial);
-    assert_eq!(message.attachments, complete.attachments);
+    assert!(!message.state.is_partial());
+    assert_eq!(message.attachments, complete.content.attachments);
     assert_eq!(store.source(id).expect("a source"), Some(raw));
     let found = |query| {
         store

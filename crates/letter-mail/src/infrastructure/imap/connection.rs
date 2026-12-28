@@ -1,17 +1,18 @@
 use std::{collections::HashMap, time::Duration};
 
 use async_imap::{Session, types::Fetch};
-use chrono::{DateTime, Utc};
+use chrono::Utc;
 use futures::TryStreamExt;
 use letter_accounts::{Credential, Endpoint};
 
 use super::{
     folders::RemoteFolder,
     login::login,
+    remote_message::RemoteMessage,
     transport::{BoxedStream, connect},
     wire::{flags_of, uid_set},
 };
-use crate::domain::error::MailError;
+use crate::domain::{error::MailError, message::ReadStage};
 
 /// Bodies are read up to this size. The rest stays on the server
 /// until somebody opens the message.
@@ -19,17 +20,6 @@ const MAX_BODY_BYTES: u32 = 512 * 1024;
 
 /// Servers drop idle clients after 30 minutes (RFC 2177).
 const IDLE_LIMIT: Duration = Duration::from_secs(25 * 60);
-
-#[derive(Debug)]
-pub(crate) struct RemoteMessage {
-    pub uid: u32,
-    pub seen: bool,
-    pub flagged: bool,
-    pub received_at: DateTime<Utc>,
-    pub raw: Vec<u8>,
-    /// The message is larger than `raw`.
-    pub is_partial: bool,
-}
 
 /// The state of a folder right after it was selected.
 #[derive(Debug, Clone, Copy)]
@@ -115,14 +105,18 @@ impl ImapConnection {
             .filter_map(|message| {
                 let (seen, flagged) = flags_of(message);
                 let raw = message.body()?.to_vec();
+                let is_cut = raw.len() >= MAX_BODY_BYTES as usize;
                 Some(RemoteMessage {
                     uid: message.uid?,
+                    gmail_id: message.gmail_msg_id().copied(),
                     seen,
                     flagged,
-                    received_at: message
-                        .internal_date()
-                        .map_or_else(Utc::now, |date| date.with_timezone(&Utc)),
-                    is_partial: raw.len() >= MAX_BODY_BYTES as usize,
+                    internal_date: message.internal_date().map(|date| date.with_timezone(&Utc)),
+                    stage: if is_cut {
+                        ReadStage::Cut
+                    } else {
+                        ReadStage::Complete
+                    },
                     raw,
                 })
             })

@@ -1,0 +1,59 @@
+use letter_core::{Place, PortError};
+
+use crate::domain::{
+    message::PendingMessage,
+    placement::{AnalysisRecord, Origin},
+};
+
+/// Port through which every received message is analysed.
+///
+/// `letter-mail` knows neither the rules nor the cases behind it. The order of
+/// the calls is the write order that survives a crash at any point:
+///
+/// 1. `mail.db` has the message in Unclear, waiting.
+/// 2. `pending` analyses it and writes to `work.db`.
+/// 3. `mail.db` stores the returned record in one transaction.
+/// 4. `placed` sends what became due.
+///
+/// Both methods may run again for the same message after a crash, so both must
+/// lead to the same result when repeated. They run on a blocking worker.
+pub trait Intake: Send + Sync {
+    /// The version of the rules, noted at a message whose analysis broke off,
+    /// so that only newer rules try it again.
+    fn rule_version(&self) -> u32;
+
+    /// Decides the place. An error leaves the message waiting in Unclear; it
+    /// is tried again at the next start or balance check.
+    fn pending(
+        &self,
+        message: &PendingMessage,
+        origin: Origin,
+    ) -> Result<AnalysisRecord, PortError>;
+
+    /// The record is stored: alerts may go out. The default does nothing.
+    fn placed(
+        &self,
+        _message: &PendingMessage,
+        _record: &AnalysisRecord,
+        _origin: Origin,
+    ) -> Result<(), PortError> {
+        Ok(())
+    }
+}
+
+/// Leaves every message where unanalysed mail stands: visible, in Unclear.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct NoIntake;
+
+impl Intake for NoIntake {
+    fn rule_version(&self) -> u32 {
+        0
+    }
+
+    fn pending(&self, _: &PendingMessage, _: Origin) -> Result<AnalysisRecord, PortError> {
+        Ok(AnalysisRecord {
+            place: Place::Unclear,
+            ..AnalysisRecord::default()
+        })
+    }
+}

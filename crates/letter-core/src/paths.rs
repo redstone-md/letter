@@ -60,6 +60,16 @@ impl AppPaths {
         self.data.join("mail.sqlite3")
     }
 
+    /// Cases, decisions and everything else that exists nowhere else.
+    pub fn work_database(&self) -> PathBuf {
+        self.data.join("work.sqlite3")
+    }
+
+    /// Daily copies of `work_database`.
+    pub fn work_copies_dir(&self) -> PathBuf {
+        self.data.join("copies")
+    }
+
     /// Attachments handed to other programs.
     pub fn opened_files_dir(&self) -> PathBuf {
         self.data.join("opened")

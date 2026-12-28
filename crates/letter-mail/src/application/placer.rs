@@ -1,0 +1,77 @@
+use std::{
+    panic::{AssertUnwindSafe, catch_unwind},
+    sync::Arc,
+};
+
+use letter_core::Place;
+
+use super::intake::Intake;
+use crate::{
+    domain::{error::MailError, message::MessageId, placement::Origin},
+    infrastructure::storage::MailStore,
+};
+
+/// Takes stored messages through the analysis, in the order that `Intake`
+/// describes. Synchronisation, repair and decisions all use it.
+#[derive(Clone)]
+pub struct Placer {
+    store: Arc<MailStore>,
+    intake: Arc<dyn Intake>,
+}
+
+impl Placer {
+    pub fn new(store: Arc<MailStore>, intake: Arc<dyn Intake>) -> Self {
+        Self { store, intake }
+    }
+
+    /// Places messages one after another on a blocking worker. One that cannot
+    /// be analysed stays in Unclear and does not stop the rest. Messages that
+    /// disappeared meanwhile are left out of the result.
+    pub async fn place_all(
+        &self,
+        ids: Vec<MessageId>,
+        origin: Origin,
+    ) -> Result<Vec<(MessageId, Place)>, MailError> {
+        let placer = self.clone();
+        let work = move || {
+            let mut places = Vec::with_capacity(ids.len());
+            for id in ids {
+                match placer.place(id, origin) {
+                    Ok(place) => places.push((id, place)),
+                    Err(MailError::MessageNotFound(_)) => {}
+                    Err(error) => return Err(error),
+                }
+            }
+            Ok(places)
+        };
+        tokio::task::spawn_blocking(work)
+            .await
+            .map_err(|_| MailError::Interrupted)?
+    }
+
+    /// Places one message and returns where it stands now. It blocks.
+    pub fn place(&self, id: MessageId, origin: Origin) -> Result<Place, MailError> {
+        let message = self.store.pending(id)?;
+        // A message must not be able to stop the program or the messages
+        // behind it. The store is not touched inside, so nothing is left half
+        // written there.
+        let analysed = catch_unwind(AssertUnwindSafe(|| self.intake.pending(&message, origin)));
+        let record = match analysed {
+            Ok(Ok(record)) => record,
+            Ok(Err(error)) => {
+                tracing::warn!(%error, id = id.0, "a message waits for its analysis");
+                return self.store.place_of(id);
+            }
+            Err(_) => {
+                tracing::error!(id = id.0, "the analysis of a message broke off");
+                self.store.mark_failed(id, self.intake.rule_version())?;
+                return self.store.place_of(id);
+            }
+        };
+        self.store.save_analysis(id, &record)?;
+        if let Err(error) = self.intake.placed(&message, &record, origin) {
+            tracing::warn!(%error, id = id.0, "an alert waits for the next check");
+        }
+        Ok(record.place)
+    }
+}

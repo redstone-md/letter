@@ -5,7 +5,7 @@ use letter_accounts::{Account, Credential};
 use crate::{
     domain::{
         error::MailError,
-        message::{Message, MessageId},
+        message::{Message, MessageId, ReadStage},
     },
     infrastructure::{imap::ImapConnection, parsing::MimeParser, storage::MailStore},
 };
@@ -40,8 +40,8 @@ impl Downloads {
             .map_err(|_| MailError::Timeout {
                 host: account.imap.host.clone(),
             })??;
-        match MimeParser.parse(&raw, message.sent_at) {
-            Some(complete) if message.state.is_partial => {
+        match MimeParser.parse(&raw, message.arrival.at, ReadStage::Complete) {
+            Some(complete) if message.state.is_partial() => {
                 self.store.complete_message(id, &complete, &raw)?;
             }
             _ => self.store.save_source(id, &raw)?,

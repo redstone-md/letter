@@ -60,13 +60,13 @@ pub(super) fn insert_html(
     Ok(())
 }
 
-fn pack(text: &str) -> std::io::Result<Vec<u8>> {
+pub(super) fn pack(text: &str) -> std::io::Result<Vec<u8>> {
     let mut encoder = ZlibEncoder::new(Vec::new(), Compression::default());
     encoder.write_all(text.as_bytes())?;
     encoder.finish()
 }
 
-fn unpack(bytes: &[u8]) -> std::io::Result<String> {
+pub(super) fn unpack(bytes: &[u8]) -> std::io::Result<String> {
     let mut text = String::new();
     ZlibDecoder::new(bytes).read_to_string(&mut text)?;
     Ok(text)

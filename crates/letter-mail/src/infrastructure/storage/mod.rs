@@ -1,6 +1,10 @@
+mod counts;
+mod coverage;
+mod facts;
 mod folders;
 mod html;
 mod messages;
+mod places;
 mod queries;
 mod rows;
 mod sources;
@@ -16,10 +20,12 @@ use rusqlite::Connection;
 use crate::domain::error::MailError;
 
 const SCHEMA: &str = include_str!("schema.sql");
-const SCHEMA_VERSION: i64 = 3;
+const SCHEMA_VERSION: i64 = 4;
 /// The store is a copy of the server, so an old one is downloaded again.
 const RESET: &str = "
     DROP TABLE IF EXISTS messages_text;
+    DROP TABLE IF EXISTS facts;
+    DROP TABLE IF EXISTS message_content;
     DROP TABLE IF EXISTS sources;
     DROP TABLE IF EXISTS inline_images;
     DROP TABLE IF EXISTS message_html;
@@ -28,8 +34,9 @@ const RESET: &str = "
 
 /// The local copy of all mail, in one SQLite database.
 ///
-/// Methods are grouped by concern in the sibling modules: folders, message
-/// writes and list queries.
+/// Methods are grouped by concern in the sibling modules: folders and their
+/// coverage, message writes, places, facts and list queries. Methods block for
+/// the time of a query; none of them waits for the network.
 #[derive(Debug)]
 pub struct MailStore {
     connection: Mutex<Connection>,
