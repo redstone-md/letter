@@ -40,3 +40,30 @@ fn a_ticket_counts_as_soon_as_the_server_of_the_mailbox_is_known() {
     assert_eq!(bench.place(ticket), Place::NeedsMe);
     bench.assert_balance(&desk);
 }
+
+/// `work.db` was lost without a copy. The mail that is here still says who is
+/// known.
+#[test]
+fn a_lost_history_is_learnt_again_from_the_mail() {
+    let mut bench = Bench::new();
+    let ticket = bench.receive(HOST, "Ticket 417", TICKET, TimeDelta::minutes(5));
+    bench.start().catch_up().expect("caught up");
+    assert_eq!(bench.place(ticket), Place::NeedsMe);
+
+    bench.work = Arc::new(WorkStore::in_memory().expect("a work store"));
+    let id = AccountId::from_address(ME);
+    bench
+        .work
+        .set_read_back_to(&id, DateTime::UNIX_EPOCH)
+        .expect("noted");
+    let desk = bench.start();
+    let mut last = Some(MessageId(0));
+    while let Some(after) = last {
+        last = desk.relearn(after).expect("learnt");
+    }
+    desk.repair.settle().expect("settled");
+
+    assert_eq!(bench.place(ticket), Place::NeedsMe);
+    assert!(is_from_host(&bench.cases(CaseState::NeedsMe)[0]));
+    bench.assert_balance(&desk);
+}

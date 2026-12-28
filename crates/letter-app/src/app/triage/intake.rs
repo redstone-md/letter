@@ -74,6 +74,15 @@ impl TriageIntake {
         std::mem::replace(&mut *standing, wish)
     }
 
+    /// Only remembers what a message says about its sender and its text.
+    pub fn learn(&self, message: &PendingMessage) -> Result<(), PortError> {
+        let evidence = self.evidence.of(message)?;
+        let facts = self.triage.read(&evidence)?;
+        self.work
+            .record(&self.triage.observation(&evidence, &facts))?;
+        Ok(())
+    }
+
     /// Carries out what the message does to the cases. Other messages of a
     /// case that moved stand somewhere else from now on.
     fn change_cases(

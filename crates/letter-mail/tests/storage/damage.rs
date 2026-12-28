@@ -60,6 +60,25 @@ fn damage_that_shows_later_is_repaired_at_the_next_start() {
 }
 
 #[test]
+fn a_file_that_breaks_while_it_is_open_gives_way_to_an_empty_one() {
+    let directory = tempfile::tempdir().expect("a directory");
+    let path = directory.path().join("mail.sqlite3");
+    let mailbox = Mailbox::with(MailStore::open(&path).expect("a store"), OWNER);
+    let inbox = mailbox.folder(FolderRole::Inbox);
+    mailbox.receive(inbox, 1, &mail("a", 5, "Text"));
+    assert!(!mailbox.store.mend().expect("nothing to do"));
+
+    let broken = rusqlite::ffi::Error::new(rusqlite::ffi::SQLITE_CORRUPT);
+    let error = MailError::Storage(rusqlite::Error::SqliteFailure(broken, None));
+    mailbox.store.heed(&error);
+    assert!(mailbox.store.mend().expect("mended"));
+
+    assert_eq!(mailbox.store.folders(None).expect("read"), []);
+    let inbox = mailbox.folder(FolderRole::Inbox);
+    assert!(mailbox.receive(inbox, 1, &mail("a", 5, "Text")).is_some());
+}
+
+#[test]
 fn an_interrupted_renumbering_goes_on_with_what_is_left() {
     let directory = tempfile::tempdir().expect("a directory");
     let path = directory.path().join("mail.sqlite3");

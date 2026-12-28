@@ -20,6 +20,19 @@ impl Herald {
         }
     }
 
+    /// Said once: cases stay, and mail that comes meanwhile is told later.
+    pub(super) async fn tell_loss(&mut self, cx: &mut AsyncApp) {
+        let is_lost = cx.update(|cx| {
+            self.session.update(cx, |session, _| {
+                std::mem::take(&mut session.presence.is_mail_lost)
+            })
+        });
+        if is_lost {
+            let shown = self.toasts.show(Card::mail_lost(), cx).await;
+            self.report(shown, cx);
+        }
+    }
+
     pub(super) fn withdraw_settled(&mut self, plan: &Plan, cx: &AsyncApp) {
         let settled: Vec<_> = self
             .shown

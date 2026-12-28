@@ -28,6 +28,8 @@ pub struct PresenceState {
     has_rung: bool,
     /// Mails that were stored and could not be examined for minutes.
     pub unexamined: Unexamined,
+    /// The local mail was damaged and is read again.
+    pub is_mail_lost: bool,
 }
 
 /// One line at the lower edge of Now, one at a time.

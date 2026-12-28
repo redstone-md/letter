@@ -116,12 +116,18 @@ impl WorkStore {
     /// Others can go on writing meanwhile. Call it at the start and once an
     /// hour; a second call on one day costs nothing.
     pub fn copy_daily(&self, today: NaiveDate) -> Result<(), WorkError> {
+        match &self.files {
+            Some(files) if !files.copies.has_day(today)? => self.copy_now(today),
+            _ => Ok(()),
+        }
+    }
+
+    /// Writes another copy of this day, because what the first one has is not
+    /// worth much: it is from before the history of the mail was read.
+    pub fn copy_now(&self, today: NaiveDate) -> Result<(), WorkError> {
         let Some(files) = self.files.as_ref().filter(|_| self.needed.is_none()) else {
             return Ok(());
         };
-        if files.copies.has_day(today)? {
-            return Ok(());
-        }
         // Without the right to create: a file that vanished must not replace
         // the good copies with an empty one.
         let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX;

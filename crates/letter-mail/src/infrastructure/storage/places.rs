@@ -40,6 +40,14 @@ impl MailStore {
         Ok(ids.first().and_then(|id| date_of(id.0)))
     }
 
+    /// Every message behind this one, the oldest first.
+    pub fn ids_after(&self, id: MessageId, limit: usize) -> Result<Vec<MessageId>, MailError> {
+        self.ids(
+            "SELECT id FROM messages WHERE id > ?1 ORDER BY id LIMIT ?2",
+            params![id.0, limit as i64],
+        )
+    }
+
     /// Marks a message whose analysis broke off. It stays where it stands and
     /// is not tried again by the same rules.
     pub fn mark_failed(&self, id: MessageId, rule_version: u32) -> Result<(), MailError> {

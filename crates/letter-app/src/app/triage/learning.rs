@@ -1,7 +1,7 @@
 //! How the servers of mailboxes sign what they checked. Until that is known no
 //! sender counts as confirmed, so a real demand looks like a trap.
 
-use chrono::Utc;
+use chrono::{Local, Utc};
 use letter_accounts::{Account, AccountId, AccountRepository, LearntResults, ResultServerSurvey};
 use letter_mail::{FolderRole, MailScope};
 
@@ -21,6 +21,12 @@ impl Desk {
         id: &AccountId,
     ) -> Result<Vec<Account>, Fault> {
         let has_history = self.notes.note_reach(id, Utc::now())?;
+        if has_history {
+            let today = Local::now().date_naive();
+            if let Err(error) = self.work.copy_now(today) {
+                tracing::warn!(%error, "the first history has no copy yet");
+            }
+        }
         let known = repository.list()?;
         let mut learnt = Vec::new();
         for (id, results) in self.findings(&known, id)? {

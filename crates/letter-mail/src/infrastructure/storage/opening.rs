@@ -1,6 +1,7 @@
 use std::{fs, path::Path, sync::Mutex};
 
 use rusqlite::{Connection, TransactionBehavior};
+use tokio::sync::Notify;
 
 use super::{
     MailStore,
@@ -21,7 +22,7 @@ const SETTINGS: &str = "
     PRAGMA journal_size_limit = 67108864;";
 
 /// A damaged file is kept under this ending, the last one only.
-const DAMAGED: &str = ".damaged";
+pub(super) const DAMAGED: &str = ".damaged";
 
 impl MailStore {
     /// Opens the file, or creates it. Everything in it can be read again from
@@ -57,6 +58,7 @@ impl MailStore {
             reader: Some(Mutex::new(reader)),
             file: Some(file),
             was_rebuilt,
+            damage: Notify::new(),
             analysis: Mutex::default(),
         })
     }
@@ -67,6 +69,7 @@ impl MailStore {
             reader: None,
             file: None,
             was_rebuilt: false,
+            damage: Notify::new(),
             analysis: Mutex::default(),
         })
     }
@@ -76,23 +79,9 @@ impl MailStore {
     pub fn was_rebuilt(&self) -> bool {
         self.was_rebuilt
     }
-
-    /// Looks at an error of this store. After damage, the next start puts the
-    /// file aside.
-    pub fn heed(&self, error: &MailError) {
-        let MailError::Storage(error) = error else {
-            return;
-        };
-        if let Some(file) = self.file.as_ref().filter(|_| is_damage(error)) {
-            tracing::error!(%error, "the local mail is damaged");
-            if let Err(error) = file.suspect() {
-                tracing::warn!(%error, "the damage was not noted");
-            }
-        }
-    }
 }
 
-fn connect(path: &Path) -> rusqlite::Result<(Connection, Connection)> {
+pub(super) fn connect(path: &Path) -> rusqlite::Result<(Connection, Connection)> {
     let writer = prepare(Connection::open(path)?)?;
     let reader = Connection::open(path)?;
     reader.execute_batch(SETTINGS)?;

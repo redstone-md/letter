@@ -70,6 +70,7 @@ alert:
   unexamined_body: It is in Unclear. Letter tries again by itself.
   disk_full: The disk is full
   disk_full_body: Letter cannot examine new mail until there is room.
+  mail_lost: The local copy of your mail was damaged
   unheard: Letter is already running but does not answer. End it in the task manager, or restart the computer.
   fault:
     switched_off: This computer does not show Letter's alerts. They are switched off in the settings of the system.

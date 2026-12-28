@@ -187,6 +187,15 @@ impl Session {
                 }
                 Event::Desk(event) => match event {
                     DeskEvent::Changed => has_new_mail = true,
+                    DeskEvent::MailLost => {
+                        self.notice = Some(Notice::error(t!("notice.mail_rebuilt")));
+                        // The workers remember folders and numbers of the old
+                        // file.
+                        self.sync_tasks.accounts.clear();
+                        self.start_sync();
+                        self.presence.is_mail_lost = true;
+                        has_new_mail = true;
+                    }
                     DeskEvent::Stalled(unexamined) => {
                         self.presence.unexamined = unexamined;
                         has_news = true;

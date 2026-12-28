@@ -9,6 +9,7 @@ mod folders;
 mod html;
 mod ids;
 mod log;
+mod mending;
 mod messages;
 mod news;
 mod numbering;
@@ -30,6 +31,7 @@ pub(crate) use messages::Novelty;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use rusqlite::Connection;
+use tokio::sync::Notify;
 
 /// The local copy of all mail, in one SQLite database.
 ///
@@ -46,6 +48,8 @@ pub struct MailStore {
     /// `None` in memory.
     file: Option<DataFile>,
     was_rebuilt: bool,
+    /// Damage was seen since the file was opened.
+    damage: Notify,
     /// Held while one message goes through the analysis.
     analysis: Mutex<()>,
 }

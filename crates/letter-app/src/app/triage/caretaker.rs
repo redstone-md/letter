@@ -5,14 +5,14 @@ use std::time::Duration;
 use chrono::{DateTime, Local, TimeDelta, Utc};
 use letter_accounts::{Account, AccountId};
 use letter_attention::RunLog;
-use letter_mail::Intake;
+use letter_mail::{Intake, MessageId};
 use tokio::{
     sync::mpsc,
     task::JoinHandle,
     time::{Instant, MissedTickBehavior, interval, sleep},
 };
 
-use super::{Balance, Fault, Unexamined, crew::Crew};
+use super::{Balance, Desk, Fault, Unexamined, crew::Crew};
 
 const MINUTE: Duration = Duration::from_secs(60);
 /// The run log is written every minute, and a command may have needed another.
@@ -42,6 +42,8 @@ pub enum DeskEvent {
     Changed,
     /// Something was learnt about the server of an account.
     Learnt(Box<Account>),
+    /// The local mail was damaged and is empty now.
+    MailLost,
     /// So many mails were stored and could not be examined for minutes.
     Stalled(Unexamined),
     Balanced(Balance),
@@ -56,6 +58,8 @@ pub struct Caretaker {
     fetching: Option<JoinHandle<()>>,
     /// More waits to be judged than one step does.
     is_behind: bool,
+    /// The last message whose lost history was learnt again, until all is.
+    relearnt: Option<MessageId>,
     /// What `DeskEvent::Stalled` said last.
     told_stalled: Unexamined,
 }
@@ -67,6 +71,7 @@ impl Caretaker {
             errands,
             fetching: None,
             is_behind: false,
+            relearnt: None,
             told_stalled: Unexamined::default(),
         }
     }
@@ -89,6 +94,7 @@ impl Caretaker {
                     Some(Errand::CatchUp) => self.catch_up().await,
                     None => return,
                 },
+                () = desk.store.damaged() => self.mend().await,
                 () = desk.intake.stalled.wait() => self.try_again().await,
                 _ = minutes.tick() => self.minute().await,
                 () = tokio::time::sleep_until(next_check) => {
@@ -100,6 +106,9 @@ impl Caretaker {
                         sleep(GATHERING).await;
                     }
                     self.settle_some().await;
+                }
+                () = std::future::ready(()), if self.relearnt.is_some() => {
+                    self.relearn().await;
                 }
             }
         }
@@ -113,6 +122,7 @@ impl Caretaker {
         if let Some(since) = since.flatten() {
             self.crew.tell(DeskEvent::WasClosed(since));
         }
+        self.relearnt = self.crew.blocking(Desk::begin_relearning).await.flatten();
         self.bring_due().await;
         self.catch_up().await;
         if let Some(since) = since.flatten() {
@@ -129,6 +139,21 @@ impl Caretaker {
             self.crew.tell(DeskEvent::Changed);
         }
         self.check().await;
+    }
+
+    async fn relearn(&mut self) {
+        let Some(last) = self.relearnt else {
+            return;
+        };
+        let next = self.crew.blocking(move |desk| desk.relearn(last)).await;
+        self.relearnt = next.flatten();
+    }
+
+    /// Goes on with an empty file, which the servers fill again.
+    async fn mend(&self) {
+        if self.crew.blocking(|desk| Ok(desk.store.mend()?)).await == Some(true) {
+            self.crew.tell(DeskEvent::MailLost);
+        }
     }
 
     async fn catch_up(&self) {
@@ -163,6 +188,8 @@ impl Caretaker {
             .blocking(|desk| Ok(desk.work.alive(Utc::now())?))
             .await;
         self.bring_due().await;
+        // It may have failed for want of room.
+        self.mend().await;
         self.crew.tell(DeskEvent::Minute);
     }
 

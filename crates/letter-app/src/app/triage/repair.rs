@@ -65,10 +65,17 @@ impl Repair {
         self.each_batch(|| Ok(self.store.outdated(rule_version, since, BATCH)?))
     }
 
-    /// Judges again everything since a date.
+    /// Lets everything since a date be judged again, soon.
     pub fn judge_since(&self, since: DateTime<Utc>) -> Result<(), Fault> {
         let ids = self.store.outdated(u32::MAX, since, MOST_AT_ONCE)?;
-        each(ids, |id| self.place(id, Origin::Again))
+        each(ids, |id| match self.store.message(id) {
+            Ok(message) => {
+                self.affected.add_pressing([message.key]);
+                Ok(())
+            }
+            Err(MailError::MessageNotFound(_)) => Ok(()),
+            Err(error) => Err(error.into()),
+        })
     }
 
     /// Judges again what depends on something that changed.
