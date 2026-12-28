@@ -99,7 +99,7 @@ do not cause jumps. `ListMotion` moves the rows left after a message is gone,
    places that differ. It runs at the start and every hour, when `Balance`
    counts whether each received message has a place.
 4. `Caretaker` does this work, one thing after another, and brings put-away
-   items back. What synchronisation and the caretaker report changes `Session`,
+   items back. Copies are fetched beside it, because a server may be slow. What synchronisation and the caretaker report changes `Session`,
    which reloads the visible lists and `attention.board`. Nothing polls.
 5. The worker waits on the watching connection (IMAP IDLE) until the server
    reports a change. After an error it retries with growing delays, from

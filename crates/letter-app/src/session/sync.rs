@@ -188,6 +188,10 @@ impl Session {
                         has_news |= self.attention.balance != balance;
                         self.attention.balance = balance;
                     }
+                    // Said once at the start; every minute would say it again.
+                    DeskEvent::Failed(fault) if self.services.work.needed_program().is_some() => {
+                        tracing::debug!(%fault, "cases cannot be changed");
+                    }
                     DeskEvent::Failed(fault) => {
                         self.report(fault);
                         has_news = true;
