@@ -7,11 +7,13 @@ use crate::{
     areas::Area,
     session::Session,
     shared::{keys::main_key, ui::Menu},
-    workspace::{KEY_CONTEXT, Workspace},
+    workspace::Workspace,
 };
 
 /// How much of the view a page is; the rest is seen twice, to find the place.
 const PAGE: f32 = 0.88;
+/// Somebody who writes means the draft, which is saved already.
+const NOT_WRITING: &str = "Workspace && !TextField";
 const READING: &str = "Workspace && !TextField && !Sheet";
 
 actions!(reader, [SaveAs, PageDown, PageUp]);
@@ -22,7 +24,7 @@ impl Area for ReaderArea {
     fn bind_keys(&self, cx: &mut App) {
         Menu::bind_keys(cx);
         cx.bind_keys([
-            KeyBinding::new(main_key!("s"), SaveAs, Some(KEY_CONTEXT)),
+            KeyBinding::new(main_key!("s"), SaveAs, Some(NOT_WRITING)),
             KeyBinding::new("space", PageDown, Some(READING)),
             KeyBinding::new("shift-space", PageUp, Some(READING)),
             KeyBinding::new("pagedown", PageDown, Some(READING)),

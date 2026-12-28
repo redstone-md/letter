@@ -12,8 +12,8 @@ use rust_i18n::t;
 use super::{Session, files};
 use crate::app::services::Services;
 
-/// Longer names are cut; some systems refuse them.
-const LONGEST_NAME: usize = 80;
+/// In bytes. Longer names are cut; most systems take 255 and no more.
+const LONGEST_NAME: usize = 160;
 
 impl Session {
     /// Asks where to save the source of a message.
@@ -41,10 +41,14 @@ impl Session {
         let Some(id) = self.current_message() else {
             return;
         };
-        match self.services.store.message(id) {
-            Ok(message) => self.save_original(&message, cx),
-            Err(error) => self.report(error),
-        }
+        let store = self.services.store.clone();
+        let reading =
+            async move { Ok(tokio::task::spawn_blocking(move || store.message(id)).await??) };
+        self.run(reading, cx, |session, message, cx| {
+            if let Some(message) = message {
+                session.save_original(&message, cx);
+            }
+        });
     }
 
     /// Opens the source in the program for plain text. Under the name of a mail
@@ -140,8 +144,8 @@ fn original_name(subject: &str, kind: &str) -> String {
             letter if letter.is_control() => ' ',
             letter => letter,
         })
-        .take(LONGEST_NAME)
         .collect();
+    name.truncate(name.floor_char_boundary(LONGEST_NAME));
     name = name.split_whitespace().collect::<Vec<_>>().join(" ");
     let name = name.trim_matches(|letter: char| letter == '.' || letter.is_whitespace());
     let name = if name.is_empty() { "message" } else { name };
@@ -157,5 +161,6 @@ mod tests {
         assert_eq!(original_name("../../etc/passwd", "eml"), "etc passwd.eml");
         assert_eq!(original_name("C:\\a?\n", "eml"), "C a.eml");
         assert_eq!(original_name(" .. ", "eml"), "message.eml");
+        assert!(original_name(&"🎄".repeat(90), "eml").len() < 200);
     }
 }

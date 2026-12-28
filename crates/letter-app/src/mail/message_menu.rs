@@ -4,7 +4,7 @@ use gpui::{Context, Div, Entity, Window, div, prelude::*};
 use letter_mail::{Message, MessageId};
 use rust_i18n::t;
 
-use super::Reader;
+use super::{Reader, reader_area::SaveAs};
 use crate::{
     session::Session,
     shared::{
@@ -35,7 +35,19 @@ impl Reader {
         div()
             .relative()
             .child(button)
-            .children(open.map(|open| open.menu.clone()))
+            .when_some(open, |this, open| {
+                this.child(open.menu.clone())
+                    .on_action(cx.listener(Self::save_from_menu))
+            })
+    }
+
+    /// The key means the message whose menu is open, also an earlier one.
+    fn save_from_menu(&mut self, _: &SaveAs, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(open) = &self.menu {
+            let (id, menu) = (open.of, open.menu.clone());
+            menu.update(cx, |menu, cx| menu.close(window, cx));
+            self.with_message(id, cx, Session::save_original);
+        }
     }
 
     fn open_menu(&mut self, message: &Message, window: &mut Window, cx: &mut Context<Self>) {

@@ -96,7 +96,7 @@ impl Menu {
         cx.notify();
     }
 
-    fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.focus.is_focused(window)
             && let Some(home) = self.home.take()
         {

@@ -135,7 +135,7 @@ Use Cmd instead of Ctrl on macOS.
 | Ctrl+1, Ctrl+2, Ctrl+3 | Now, mail, messenger |
 | Ctrl+Z | Undo the last action |
 | Ctrl+R, F5 | Check for mail |
-| Ctrl+S | Save the chosen file, or else the message |
+| Ctrl+S | Save the chosen file, or else the message; not while you write |
 | Ctrl+B | Fold or unfold the sidebar |
 | Ctrl+, | Settings |
 | ↑ ↓, J K | Previous, next case, message or chat |
