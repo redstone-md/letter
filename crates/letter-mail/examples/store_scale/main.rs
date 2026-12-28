@@ -3,6 +3,7 @@
 //! ```text
 //! cargo run --release -p letter-mail --example store_scale -- fill <file> [messages] [headers]
 //! cargo run --release -p letter-mail --example store_scale -- measure <file>
+//! cargo run --release -p letter-mail --example store_scale -- search <file>
 //! ```
 //!
 //! `measure` changes flags and puts them back. Drop the page cache of the
@@ -10,10 +11,12 @@
 
 mod fill;
 mod measure;
+mod searches;
 mod words;
 
 use std::{env, error::Error, fs, path::PathBuf};
 
+use letter_accounts::AccountId;
 use letter_mail::MailStore;
 
 const DEFAULT_MESSAGES: usize = 500_000;
@@ -22,7 +25,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let arguments: Vec<String> = env::args().skip(1).collect();
     let (Some(command), Some(path)) = (arguments.first(), arguments.get(1).map(PathBuf::from))
     else {
-        return Err("usage: store_scale fill|measure <file> [messages]".into());
+        return Err("usage: store_scale fill|measure|search <file> [messages]".into());
     };
     let store = MailStore::open(&path)?;
     match command.as_str() {
@@ -43,6 +46,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 println!("{:.1} KB written for each", per_mail(after - before));
             }
         }
+        "search" => searches::measure(&store, &AccountId::from_address("account11@example.org"))?,
         "measure" => measure::measure(&store)?,
         other => return Err(format!("unknown command {other}").into()),
     }

@@ -11,13 +11,15 @@ use letter_accounts::AccountId;
 use letter_core::Place;
 use letter_mail::{FolderRole, ListCursor, MailError, MailScope, MailStore};
 
-const PAGE: usize = 100;
+use crate::searches;
+
+pub const PAGE: usize = 100;
 /// What the program reads for one list today.
 const LIST: usize = 1000;
 const REPEATS: usize = 9;
 
 /// Prints the first time, which reads from the disk, and the middle one.
-fn time<T: Display>(
+pub fn time<T: Display>(
     name: &str,
     mut work: impl FnMut() -> Result<T, MailError>,
 ) -> Result<(), MailError> {
@@ -100,21 +102,7 @@ pub fn measure(store: &MailStore) -> Result<(), Box<dyn Error>> {
         store.chats(None, LIST).map(|chats| chats.len())
     })?;
 
-    let find = |account, query| store.search(account, query, PAGE).map(|rows| rows.len());
-    for query in [
-        "k",
-        "ka",
-        "ser",
-        "karo",
-        "karo ver",
-        "ka karoser",
-        "s17@host17.example",
-    ] {
-        time(&format!("search {query:?}"), || find(None, query))?;
-    }
-    time("search \"ser\" in the smallest account", || {
-        find(Some(&small), "ser")
-    })?;
+    searches::measure(store, &small)?;
 
     let row = store.list(&one, 1)?.remove(0);
     time("one message with its text", || {
