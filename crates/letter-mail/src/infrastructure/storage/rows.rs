@@ -1,6 +1,8 @@
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
-use letter_core::{Address, Arrival, ArrivalSource, MessageKey, Place};
+use letter_core::{
+    Address, Arrival, ArrivalSource, ContentMark, FactRecord, MailKind, MessageKey, Place,
+};
 use rusqlite::{Row, types::Type};
 
 use crate::domain::{
@@ -36,6 +38,43 @@ pub(super) fn role_from_code(code: i64) -> FolderRole {
         .into_iter()
         .find(|role| role_code(*role) == code)
         .unwrap_or(FolderRole::Other)
+}
+
+pub(super) fn kind_code(kind: MailKind) -> i64 {
+    match kind {
+        MailKind::Person => 0,
+        MailKind::Infrastructure => 1,
+        MailKind::Money => 2,
+        MailKind::Travel => 3,
+        MailKind::Security => 4,
+        MailKind::Social => 5,
+        MailKind::Newsletter => 6,
+        MailKind::Advert => 7,
+        MailKind::Unknown => 8,
+    }
+}
+
+pub(super) fn mark_bit(mark: ContentMark) -> i64 {
+    match mark {
+        ContentMark::Code => 1,
+        ContentMark::Amount => 2,
+    }
+}
+
+/// The type and the marks that an analysis found, as `messages` holds them.
+pub(super) fn searched_facts(records: &[FactRecord]) -> (Option<i64>, i64) {
+    let words = |kind| {
+        records
+            .iter()
+            .filter(move |record| record.kind == kind)
+            .map(|record| record.value.as_str())
+    };
+    let kind = words(FactRecord::TYPE).find_map(MailKind::from_word);
+    let marks = [ContentMark::Code, ContentMark::Amount]
+        .into_iter()
+        .filter(|mark| words(FactRecord::MARK).any(|word| word == mark.word()))
+        .fold(0, |bits, mark| bits | mark_bit(mark));
+    (kind.map(kind_code), marks)
 }
 
 pub(super) fn source_code(source: ArrivalSource) -> i64 {

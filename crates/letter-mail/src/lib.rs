@@ -47,8 +47,8 @@ pub use domain::{
     person::{Correspondence, Person, PersonAddress, PersonId, Suggestion},
     placement::{AnalysisRecord, AnalysisState, Arrival, Origin, PlaceCount},
     query::{
-        Chip, Content, FoundFile, QueryError, QueryErrorKind, SearchQuery, SearchResults,
-        SearchedFolder, Trait,
+        Chip, Content, Correction, FoundFile, Obstacle, QueryError, QueryErrorKind, SearchQuery,
+        SearchReach, SearchResults, SearchedFolder, Trait,
     },
     reply_text::ReplyText,
     scope::{ListCursor, MailScope},

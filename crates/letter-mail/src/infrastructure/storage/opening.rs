@@ -11,7 +11,7 @@ use crate::domain::error::MailError;
 
 const SCHEMA: &str = include_str!("schema.sql");
 const TRIGGERS: &str = include_str!("triggers.sql");
-const SCHEMA_VERSION: i64 = 8;
+const SCHEMA_VERSION: i64 = 9;
 /// The cache is the largest part of the memory that a store holds.
 const SETTINGS: &str = "
     PRAGMA synchronous = NORMAL;
