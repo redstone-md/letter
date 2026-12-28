@@ -94,6 +94,24 @@ impl Services {
         Ok(services)
     }
 
+    /// Like the real program, but nothing outlives it outside of `home`.
+    #[cfg(test)]
+    pub fn in_home(home: &std::path::Path) -> anyhow::Result<Self> {
+        let settings = Settings::default();
+        let store = Arc::new(MailStore::in_memory()?);
+        let secrets: Arc<dyn SecretStore> = Arc::new(MemorySecretStore::default());
+        let credentials = Self::credentials(&secrets, &settings)?;
+        Self::assemble(
+            AppPaths::rooted(home),
+            &settings,
+            (secrets, credentials.clone()),
+            (store.clone(), Arc::new(WorkStore::in_memory()?)),
+            Arc::new(OnlineGateway::new(store, credentials)),
+            SpamFilter::in_memory(settings.spam.threshold),
+            true,
+        )
+    }
+
     pub(super) fn credentials(
         secrets: &Arc<dyn SecretStore>,
         settings: &Settings,

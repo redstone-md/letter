@@ -89,7 +89,7 @@ impl ImportList {
         cx.notify();
     }
 
-    fn take_in(
+    pub(super) fn take_in(
         &mut self,
         found: Vec<Result<ImportedAccounts, ImportError>>,
         cx: &mut Context<Self>,

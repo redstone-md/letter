@@ -51,8 +51,11 @@ impl ImportList {
             let list = cx.weak_entity();
             self.session.update(cx, |session, cx| {
                 session.try_password(account, password, cx, move |_, outcome, cx| {
-                    list.update(cx, |list, cx| list.settle(&id, outcome, cx))
-                        .ok();
+                    // The list reads the session, which is busy until this ends.
+                    cx.defer(move |cx| {
+                        list.update(cx, |list, cx| list.settle(&id, outcome, cx))
+                            .ok();
+                    });
                 });
             });
         }
@@ -155,5 +158,58 @@ impl ImportList {
     /// Chosen mailboxes that would come along without a sign-in.
     pub(super) fn not_signed_in(&self, cx: &Context<Self>) -> usize {
         self.open(cx).count()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{sync::Arc, time::Duration};
+
+    use gpui::{TestAppContext, prelude::*};
+    use letter_accounts::{Endpoint, Security};
+    use letter_import::ImportedAccounts;
+    use letter_settings::Settings;
+
+    use super::*;
+    use crate::app::services::Services;
+
+    /// Nobody listens there, so the server is lost at once.
+    fn unreachable(address: &str) -> Account {
+        let server = || Endpoint::new("127.0.0.1", 1, Security::Plain, address);
+        Account::new("Mira", address, server(), server()).expect("an account")
+    }
+
+    #[gpui::test]
+    async fn a_refused_password_stands_beside_its_mailbox(cx: &mut TestAppContext) {
+        cx.executor().allow_parking();
+        let home = tempfile::tempdir().expect("a folder");
+        let services = Services::in_home(home.path()).expect("services");
+        // Letter that is not empty looks for no other programs.
+        let known = unreachable("mira@host.example");
+        services.accounts.save(known).expect("saved");
+        let session = cx.new(|cx| Session::new(Arc::new(services), Settings::default(), cx));
+        let list = cx.new(|cx| ImportList::new(session, cx));
+        list.update(cx, |list, cx| {
+            let found = ImportedAccounts {
+                source: "Other",
+                accounts: vec![unreachable("ops@host.example")],
+                skipped: Vec::new(),
+            };
+            list.take_in(vec![Ok(found)], cx);
+            let field = list.candidates[0].password.clone().expect("a field");
+            field.update(cx, |field, cx| field.set_text("not this one", cx));
+            list.connect(cx);
+            assert!(list.candidates[0].is_checking);
+        });
+        for _ in 0..500 {
+            cx.run_until_parked();
+            if list.read_with(cx, |list, _| !list.candidates[0].is_checking) {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        list.read_with(cx, |list, _| {
+            assert!(list.candidates[0].fault.is_some());
+        });
     }
 }
