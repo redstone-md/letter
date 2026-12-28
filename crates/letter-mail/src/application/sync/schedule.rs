@@ -26,6 +26,9 @@ pub struct Pace {
     pub daily_bytes: u64,
     /// Rest between two batches of the oldest mail.
     pub breather: Duration,
+    /// The working connection is replaced after this time. Each new one lists
+    /// the folders again.
+    pub renewal: Duration,
 }
 
 impl Default for Pace {
@@ -38,6 +41,7 @@ impl Default for Pace {
             retries: [10, 30, 60, 120, 240, 300].map(Duration::from_secs).into(),
             daily_bytes: 1_500 * 1024 * 1024,
             breather: Duration::from_millis(200),
+            renewal: Duration::from_secs(60 * 60),
         }
     }
 }
@@ -70,6 +74,10 @@ pub(super) struct Schedule {
 impl Schedule {
     pub fn is_due(&self, folder: &str, now: DateTime<Utc>) -> bool {
         self.due.get(folder).is_none_or(|due| *due <= now)
+    }
+
+    pub fn due(&self, folder: &str) -> Option<DateTime<Utc>> {
+        self.due.get(folder).copied()
     }
 
     /// The next moment when one of these folders is due.

@@ -48,6 +48,10 @@ impl Refusal {
     fn general_kind(&self) -> Option<FailureKind> {
         let text = self.text.to_lowercase();
         let says = |words: &[&str]| words.iter().any(|word| text.contains(word));
+        // Too many wrong passwords, not too many connections.
+        if says(&["too many"]) && says(&["login failure", "failed", "attempt"]) {
+            return Some(FailureKind::SlowedDown);
+        }
         if says(&["too many"]) && says(&["connection", "session", "login"])
             || says(&["maximum number of connections", "connection limit"])
         {
@@ -72,6 +76,10 @@ impl Refusal {
     /// The meaning of a refused login. What is not understood counts as a
     /// refused password, because guessing on would lock the account.
     pub fn of_login(self) -> MailError {
+        // "Try again later" beside this code is meant for the user.
+        if self.code == "AUTHENTICATIONFAILED" {
+            return MailError::Authentication(self.text);
+        }
         // A failure inside the server says nothing about the password.
         let is_internal = ["UNAVAILABLE", "INUSE", "SERVERBUG"].contains(&self.code.as_str());
         let internal = is_internal.then_some(FailureKind::Other);
@@ -248,6 +256,14 @@ mod tests {
         };
 
         assert_eq!(kind("[AUTHENTICATIONFAILED] Invalid credentials"), None);
+        assert_eq!(
+            kind("[AUTHENTICATIONFAILED] Wrong password, try again later."),
+            None
+        );
+        assert_eq!(
+            kind("Too many login failures, please wait."),
+            Some(FailureKind::SlowedDown)
+        );
         assert_eq!(
             kind("Too many simultaneous connections. (Failure)"),
             Some(FailureKind::TooManyConnections)

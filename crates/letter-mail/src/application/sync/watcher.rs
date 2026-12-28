@@ -74,7 +74,7 @@ impl Watcher {
                 return Ok(());
             }
             tracing::trace!(changed = sight == Sight::Changed, "the inbox was heard");
-            self.signals.inbox.notify_one();
+            self.signals.call_inbox();
         }
     }
 }

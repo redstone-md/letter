@@ -13,13 +13,33 @@ pub(crate) struct RemoteFolder {
 }
 
 impl RemoteFolder {
-    /// `None` for containers without messages and for virtual folders, such as
-    /// Gmail's "All Mail", that repeat what other folders hold.
-    pub fn from_listing(name: &Name) -> Option<Self> {
+    /// The folders that have to be read to know every message.
+    pub fn all_of(names: &[Name], is_gmail: bool) -> Vec<Self> {
+        // Archived mail, and mail that a filter keeps out of the inbox, stands
+        // only in Gmail's "All Mail". The user can hide that folder.
+        let needs_all = is_gmail
+            && names
+                .iter()
+                .any(|name| name.attributes().contains(&NameAttribute::All));
+        names
+            .iter()
+            .filter_map(|name| Self::from_listing(name, needs_all))
+            .collect()
+    }
+
+    /// `None` for containers without messages and for virtual folders that only
+    /// repeat what others hold.
+    fn from_listing(name: &Name, needs_all: bool) -> Option<Self> {
         let mut role = None;
         for attribute in name.attributes() {
             match attribute {
+                NameAttribute::All if needs_all => role = Some(FolderRole::Other),
                 NameAttribute::NoSelect | NameAttribute::All | NameAttribute::Flagged => {
+                    return None;
+                }
+                NameAttribute::Extension(other)
+                    if needs_all && other.eq_ignore_ascii_case("\\Important") =>
+                {
                     return None;
                 }
                 NameAttribute::Sent => role = Some(FolderRole::Sent),

@@ -24,8 +24,10 @@ impl SyncWake {
 /// How the connections of one account talk to each other.
 pub(super) struct Signals {
     pub wake: SyncWake,
-    /// The inbox may have changed.
-    pub inbox: Notify,
+    /// Wakes the working connection to look at the inbox.
+    inbox: Notify,
+    /// The inbox may have changed and was not looked at yet.
+    is_inbox_called: AtomicBool,
     /// The account answers, so further connections may be opened.
     pub online: Notify,
     /// Old mail may be missing.
@@ -43,6 +45,7 @@ impl Signals {
         Self {
             wake,
             inbox: Notify::new(),
+            is_inbox_called: AtomicBool::new(false),
             online: Notify::new(),
             history: Notify::new(),
             is_watched: AtomicBool::new(false),
@@ -66,6 +69,25 @@ impl Signals {
         let _ended = changes.wait_for(|is_single| *is_single).await;
     }
 
+    pub fn call_inbox(&self) {
+        self.is_inbox_called.store(true, Ordering::Relaxed);
+        self.inbox.notify_one();
+    }
+
+    /// Returns when the inbox was called. The call itself stays until it is
+    /// taken.
+    pub async fn inbox_called(&self) {
+        self.inbox.notified().await;
+    }
+
+    pub fn is_inbox_called(&self) -> bool {
+        self.is_inbox_called.load(Ordering::Relaxed)
+    }
+
+    pub fn take_inbox_call(&self) -> bool {
+        self.is_inbox_called.swap(false, Ordering::Relaxed)
+    }
+
     pub fn is_watched(&self) -> bool {
         self.is_watched.load(Ordering::Relaxed)
     }
@@ -73,12 +95,12 @@ impl Signals {
     /// Either way the inbox has to be looked at: mail may have come between.
     pub fn set_watched(&self, is_watched: bool) {
         self.is_watched.store(is_watched, Ordering::Relaxed);
-        self.inbox.notify_one();
+        self.call_inbox();
     }
 
     pub fn doubt_login(&self) {
         self.is_doubted.store(true, Ordering::Relaxed);
-        self.inbox.notify_one();
+        self.call_inbox();
     }
 
     pub fn take_doubt(&self) -> bool {

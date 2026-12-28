@@ -8,7 +8,9 @@ read only the store, so they work offline.
 - The HTML of a message and the pictures inside it are kept compressed, apart
   from its text. Search, the spam filter, chats and AI use the text.
 - After an update that changes the store, mail is downloaded again.
-- Gmail's virtual folders, such as All Mail, are skipped: they repeat others.
+- Gmail's All Mail is read as well: mail that a filter kept out of the inbox is
+  only there. Starred and Important repeat others and are skipped. Copies of a
+  message share its place, which the copy that was read furthest decides.
 
 ## Synchronisation
 
@@ -16,13 +18,15 @@ read only the store, so they work offline.
 
 - **Connections.** One watches the inbox (IDLE), one reads folders when they are
   due, one reads history and closes afterwards. After "too many connections" a
-  single one does all of it in turn.
+  single one does all of it in turn. New mail of another folder gives way to the
+  inbox after each batch.
 - **History.** Everything on the server is read, newest first: recent and unread
   mail with its text, the rest by headers and then in excerpts. There is no saved
   position. Each step compares the server with the store, so an interruption
   costs one batch. History stops at 1,500 MB a day; new mail does not.
 - **Alerts.** Only mail that arrives after the first pass over a folder counts as
-  new. A folder that the server renumbered is history again.
+  new. A folder that the server renumbered is emptied, read again and history
+  again. Nothing is changed or downloaded by a number from before.
 - **Limits of time.** There is none for a whole answer, only for silence. A slow
   line that moves is not cut.
 - **Health.** Each folder records its last success and its failure.

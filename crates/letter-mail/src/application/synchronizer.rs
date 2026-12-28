@@ -85,7 +85,8 @@ impl MailSynchronizer {
         remote: &RemoteFolder,
         report: &mut SyncReport,
     ) -> Result<(), MailError> {
-        let pass = self.pass.run(connection, &account.id, remote).await?;
+        let pass = self.pass.run(connection, &account.id, remote, || false);
+        let pass = pass.await?;
         for batch in pass.older.rchunks(BODIES) {
             self.ingest
                 .read(

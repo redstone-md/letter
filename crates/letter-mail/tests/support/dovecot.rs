@@ -197,6 +197,23 @@ namespace inbox {{
         allow_all(&file);
     }
 
+    /// Files a message that was read long ago.
+    pub fn file_old(&self, folder: &str, name: &str, raw: &str) {
+        let file = self
+            .mail()
+            .join(folder)
+            .join("cur")
+            .join(format!("{name}:2,S"));
+        fs::write(&file, raw).expect("the message");
+        let past = std::time::SystemTime::now() - Duration::from_secs(200 * 24 * 3600);
+        fs::File::options()
+            .append(true)
+            .open(&file)
+            .and_then(|file| file.set_modified(past))
+            .expect("a date");
+        allow_all(&file);
+    }
+
     /// Makes a folder that the server lists and cannot open.
     pub fn add_closed_folder(&self, name: &str) {
         let folder = self.mail().join(format!(".{name}"));
@@ -244,6 +261,16 @@ namespace inbox {{
             .status()
             .is_ok_and(|status| status.success());
         assert!(is_done, "doveadm failed");
+    }
+
+    /// Loses the numbering of the inbox, as after a repair of the server. The
+    /// next message gets the UID of an earlier one.
+    pub fn lose_numbers(&self) {
+        for file in fs::read_dir(self.mail()).expect("a folder").flatten() {
+            if file.file_name().to_string_lossy().starts_with("dovecot") {
+                fs::remove_file(file.path()).expect("a deletion");
+            }
+        }
     }
 
     fn mail(&self) -> PathBuf {

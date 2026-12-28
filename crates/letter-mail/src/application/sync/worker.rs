@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use chrono::{DateTime, TimeDelta, Utc};
+use chrono::{DateTime, Utc};
 use tokio::sync::Mutex;
 
 use super::{
@@ -12,7 +12,8 @@ use super::{
     folder::FolderPass,
     health::HealthBook,
     history::{Advance, History},
-    schedule::{Pace, Rested, Schedule, after, rest_until},
+    schedule::{Pace, Rested, after, rest_until},
+    shift::Shift,
     signals::Signals,
 };
 use crate::{
@@ -23,13 +24,10 @@ use crate::{
         health::{Failure, FailureKind},
     },
     infrastructure::{
-        imap::{FlagsByUid, INBOX, ImapConnection, RemoteFolder, Sight},
+        imap::{FlagsByUid, INBOX, RemoteFolder, Sight},
         storage::MailStore,
     },
 };
-
-/// A new connection also lists the folders again.
-const RENEWED_AFTER: TimeDelta = TimeDelta::hours(1);
 
 pub(super) struct Worker {
     pub connections: Arc<Connections>,
@@ -40,19 +38,6 @@ pub(super) struct Worker {
     pub book: Arc<HealthBook>,
     pub observer: Arc<dyn SyncObserver>,
     pub history: Arc<Mutex<History>>,
-}
-
-/// What the loop remembers between two rounds.
-#[derive(Default)]
-struct Shift {
-    connection: Option<ImapConnection>,
-    connected_at: DateTime<Utc>,
-    folders: Vec<RemoteFolder>,
-    schedule: Schedule,
-    /// The account as a whole is not asked before this moment.
-    not_before: Option<DateTime<Utc>>,
-    /// Only the user can help; nothing is tried until then.
-    is_parked: bool,
 }
 
 impl Worker {
@@ -71,6 +56,9 @@ impl Worker {
             return;
         }
         shift.not_before = None;
+        if self.signals.take_inbox_call() {
+            shift.schedule.call(INBOX);
+        }
         let is_due = |folder: &RemoteFolder| shift.schedule.is_due(&folder.remote_name, now);
         let due: Vec<RemoteFolder> = shift
             .folders
@@ -110,10 +98,20 @@ impl Worker {
                 return;
             };
             let account = &self.connections.account.id;
-            let read = self.pass.run(connection, account, &folder).await;
-            self.book.add_traffic(connection.take_traffic());
             let (name, role) = (&folder.remote_name, folder.role);
+            let inbox_due = shift.schedule.due(INBOX);
+            let is_inbox_waiting = || {
+                role != FolderRole::Inbox
+                    && (self.signals.is_inbox_called()
+                        || inbox_due.is_none_or(|due| due <= Utc::now()))
+            };
+            let pass = self
+                .pass
+                .run(connection, account, &folder, is_inbox_waiting);
+            let read = pass.await;
+            self.book.add_traffic(connection.take_traffic());
             match read {
+                Ok(pass) if pass.is_broken_off => return,
                 Ok(_) => {
                     let wait = self.pace.interval(role, self.signals.is_watched());
                     shift.schedule.succeeded(name, after(Utc::now(), wait));
@@ -137,14 +135,22 @@ impl Worker {
                     }
                 }
             }
+            // The folders that are left stay due for the next round.
+            if is_inbox_waiting() {
+                return;
+            }
         }
     }
 
     /// Checks the connection that rested since the last round, or opens one.
     async fn ensure_connection(&self, shift: &mut Shift) -> Result<(), MailError> {
-        let is_old = Utc::now() - shift.connected_at > RENEWED_AFTER;
-        if self.signals.take_doubt() || is_old {
-            shift.connection = None;
+        let is_old = Utc::now() > after(shift.connected_at, self.pace.renewal);
+        if (self.signals.take_doubt() || is_old)
+            && let Some(connection) = shift.connection.take()
+        {
+            // A server that allows few connections counts one that is only
+            // dropped for a while, and would refuse the next.
+            connection.close().await;
         }
         if let Some(mut rested) = shift.connection.take() {
             match rested.check().await {
@@ -204,7 +210,7 @@ impl Worker {
         let next = shift.not_before.map_or(next, |moment| moment.max(next));
         if shift.is_parked {
             self.signals.wake.woken().await;
-            return self.start_over(shift);
+            return shift.start_over();
         }
         if self.signals.is_single()
             && shift.not_before.is_none()
@@ -213,19 +219,13 @@ impl Worker {
             return;
         }
         tokio::select! {
-            () = self.signals.wake.woken() => self.start_over(shift),
-            () = self.signals.inbox.notified() => shift.schedule.call(INBOX),
+            () = self.signals.wake.woken() => shift.start_over(),
+            () = self.signals.inbox_called() => {}
             rested = rest_until(next) => if rested == Rested::Slept {
                 shift.connection = None;
-                self.start_over(shift);
+                shift.start_over();
             }
         }
-    }
-
-    fn start_over(&self, shift: &mut Shift) {
-        shift.is_parked = false;
-        shift.not_before = None;
-        shift.schedule.call_all();
     }
 
     /// With a single connection: reads a batch of history, or watches the
@@ -284,7 +284,7 @@ impl Worker {
             Err(error) => tracing::debug!(%error, "the watch has ended"),
         }
         if is_woken {
-            self.start_over(shift);
+            shift.start_over();
         }
         true
     }

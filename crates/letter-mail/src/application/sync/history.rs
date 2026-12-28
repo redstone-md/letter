@@ -1,9 +1,6 @@
 //! Reading everything the server has, newest first.
 
-use std::{
-    collections::{HashMap, VecDeque},
-    sync::Arc,
-};
+use std::{collections::VecDeque, sync::Arc};
 
 use chrono::Utc;
 use letter_accounts::AccountId;
@@ -13,12 +10,13 @@ use super::{
     folder::{BODIES, FolderPass},
     health::HealthBook,
     ingest::{Ingest, LocalFolder},
-    plan::{self, Need, Reading, Step},
+    plan::{self, COMPARED_DAILY, MISMATCH_CHECKED, Need, Reading, Step},
     progress::ProgressReport,
     selection::{Selection, Task},
+    settled::Settled,
 };
 use crate::{
-    domain::{error::MailError, folder::FolderId, message::ReadStage, placement::Origin},
+    domain::{error::MailError, placement::Origin},
     infrastructure::{
         imap::{DailyBudget, Depth, ImapConnection},
         storage::MailStore,
@@ -55,9 +53,7 @@ pub(super) struct History {
 pub(super) struct Position {
     steps: VecDeque<Step>,
     task: Option<Task>,
-    /// Total and local number after the last comparison. A difference that
-    /// the comparison could not remove is not looked at again every hour.
-    settled: HashMap<FolderId, (u64, u64)>,
+    settled: Settled,
     /// Messages at once. It shrinks to find one that cannot be read.
     batch: usize,
     /// Excerpts need a description of the message that some servers garble.
@@ -69,7 +65,7 @@ impl Default for Position {
         Self {
             steps: VecDeque::new(),
             task: None,
-            settled: HashMap::new(),
+            settled: Settled::default(),
             batch: usize::MAX,
             has_excerpts: true,
         }
@@ -90,9 +86,7 @@ impl History {
             let Some((covered, need)) = covered.and_then(|c| Some((c, Need::of(c, now)?))) else {
                 continue;
             };
-            let numbers = (covered.remote.total, covered.local);
-            let is_due_daily = need == Need::Comparison && covered.local == covered.remote.total;
-            if !is_due_daily && self.state.settled.get(&folder.id) == Some(&numbers) {
+            if self.state.settled.holds(covered, now) {
                 continue;
             }
             let local = LocalFolder {
@@ -103,7 +97,21 @@ impl History {
             needs.push((local, folder.remote_name, need));
         }
         self.state.steps = plan::steps(&needs);
+        if needs.iter().any(|(.., need)| *need == Need::Everything) {
+            // Said before anything is read, or the account looks complete.
+            self.progress.read(false)?;
+        }
         Ok(!self.state.steps.is_empty())
+    }
+
+    /// Tells the end when there is one. Other folders may have been listed
+    /// while the last ones were read.
+    fn is_over(&mut self) -> Result<bool, MailError> {
+        let is_over = !self.has_work()?;
+        if is_over {
+            self.progress.read(true)?;
+        }
+        Ok(is_over)
     }
 
     /// Whether enough was read for today. Then nothing has to be opened.
@@ -124,13 +132,23 @@ impl History {
             }
             if self.state.task.is_none() {
                 let Some(step) = self.state.steps.pop_front() else {
-                    return Ok(Advance::Done);
+                    if self.is_over()? {
+                        return Ok(Advance::Done);
+                    }
+                    continue;
                 };
                 match self.selection.task(connection, &step).await {
                     Ok(task) => self.state.task = Some(task),
                     Err(MailError::Refused(reason)) => {
                         self.leave_out(&step, &reason)?;
                         continue;
+                    }
+                    // It would be the same every time, and the folders behind
+                    // it would wait for ever.
+                    Err(error) if is_unreadable(&error) => {
+                        self.leave_out(&step, &error.to_string())?;
+                        self.is_over()?;
+                        return Err(error);
                     }
                     Err(error) => {
                         self.state.steps.push_front(step);
@@ -183,7 +201,10 @@ impl History {
             Depth::Body => BODIES,
         };
         let start = task.uids.len().saturating_sub(size.min(self.state.batch));
-        let batch = self.unfinished(&task, start)?;
+        let batch = self.selection.unfinished(&task, start)?;
+        // What is read already must not be taken for the one that cannot be.
+        task.uids.truncate(start);
+        task.uids.extend(&batch);
         let read = self
             .ingest
             .read(
@@ -215,26 +236,6 @@ impl History {
         Ok(Some(Advance::More { is_rest }))
     }
 
-    /// The part of the batch that this step still has to read.
-    fn unfinished(&self, task: &Task, start: usize) -> Result<Vec<u32>, MailError> {
-        let batch = &task.uids[start..];
-        if task.step.reading != Reading::Recent {
-            return Ok(batch.to_vec());
-        }
-        let mut open = Vec::with_capacity(batch.len());
-        for uid in batch {
-            let id = self.store.id_of_uid(task.step.folder.id, *uid)?;
-            let is_read = match id {
-                Some(id) => self.store.message(id)?.state.stage >= ReadStage::Cut,
-                None => false,
-            };
-            if !is_read {
-                open.push(*uid);
-            }
-        }
-        Ok(open)
-    }
-
     /// Changes the question, so that one strange message cannot stop history.
     fn avoid(&mut self, depth: Depth, task: &mut Task, asked: usize) {
         if depth == Depth::Text {
@@ -256,7 +257,7 @@ impl History {
         self.store.save_remote_counts(step.folder.id, &counts)?;
         self.state
             .settled
-            .insert(step.folder.id, (counts.total, coverage.local));
+            .insert(&coverage, COMPARED_DAILY, Utc::now());
         if coverage.local < counts.total {
             tracing::warn!(
                 folder = step.remote_name,
@@ -264,8 +265,7 @@ impl History {
                 "messages on the server are missing here"
             );
         }
-        let is_over = self.state.task.is_none() && self.state.steps.is_empty();
-        self.progress.read(is_over)
+        self.progress.read(false)
     }
 
     /// Drops the steps of a folder that the server does not open. The pass
@@ -276,8 +276,9 @@ impl History {
         let folder = step.folder.id;
         self.state.steps.retain(|other| other.folder.id != folder);
         let coverage = self.pass.coverage(&self.account, folder)?;
-        let numbers = (coverage.remote.total, coverage.local);
-        self.state.settled.insert(folder, numbers);
+        self.state
+            .settled
+            .insert(&coverage, MISMATCH_CHECKED, Utc::now());
         Ok(())
     }
 }

@@ -9,7 +9,7 @@ use super::{
     plan::{FIRST_LOOK, Reading, Step, recent_days},
 };
 use crate::{
-    domain::error::MailError,
+    domain::{error::MailError, message::ReadStage},
     infrastructure::{
         imap::{FlagsByUid, ImapConnection, windows},
         storage::MailStore,
@@ -87,6 +87,26 @@ impl Selection {
             uid_validity: status.uid_validity,
             uids,
         })
+    }
+
+    /// The part of the batch that this step still has to read.
+    pub fn unfinished(&self, task: &Task, start: usize) -> Result<Vec<u32>, MailError> {
+        let batch = &task.uids[start..];
+        if task.step.reading != Reading::Recent {
+            return Ok(batch.to_vec());
+        }
+        let mut open = Vec::with_capacity(batch.len());
+        for uid in batch {
+            let id = self.store.id_of_uid(task.step.folder.id, *uid)?;
+            let is_read = match id {
+                Some(id) => self.store.message(id)?.state.stage >= ReadStage::Cut,
+                None => false,
+            };
+            if !is_read {
+                open.push(*uid);
+            }
+        }
+        Ok(open)
     }
 
     async fn pile(

@@ -139,6 +139,8 @@ async fn one_connection_does_everything_when_the_server_allows_no_other() {
     // A program that was never here before.
     let mailbox = Mailbox::new(server.port, 1);
     let mut pace = quick();
+    // Listing the folders again must not count as a second connection.
+    pace.renewal = Duration::from_secs(2);
     // New mail is found by watching, not by asking often.
     pace.inbox = Duration::from_secs(60);
     pace.patience.watch = Duration::from_secs(60);
@@ -155,6 +157,7 @@ async fn one_connection_does_everything_when_the_server_allows_no_other() {
     // First its headers, then the message; both times without an alert.
     let placed = mailbox.origins.of("Old 7");
     assert!(!placed.is_empty() && placed.iter().all(|origin| *origin == Origin::History));
-    let inbox = mailbox.health.of("INBOX").expect("a record");
-    assert_eq!(inbox.failure, None);
+    let was_refused =
+        |event: &SyncEvent| matches!(event, SyncEvent::Health(health) if health.failure.is_some());
+    assert_eq!(mailbox.events.count(was_refused), 0);
 }

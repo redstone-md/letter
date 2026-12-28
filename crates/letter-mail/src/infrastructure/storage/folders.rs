@@ -87,6 +87,9 @@ impl MailStore {
     ///
     /// Messages whose place outlives the server stay until they are read again,
     /// so that nothing disappears from the user's view meanwhile.
+    ///
+    /// What was noted about it goes in the same transaction, or a program that
+    /// ends here would take the empty folder for a complete one.
     pub fn renew_uid_validity(&self, folder: FolderId, validity: u32) -> Result<(), MailError> {
         let mut connection = self.writer();
         let transaction = connection.transaction()?;
@@ -104,7 +107,8 @@ impl MailStore {
                 lose(&transaction, id)?;
             }
             transaction.execute(
-                "UPDATE folders SET uid_validity = ?2 WHERE id = ?1",
+                "UPDATE folders SET uid_validity = ?2, remote_total = 0, remote_unseen = 0,
+                     uid_next = 0, modseq = 0, compared_at = NULL WHERE id = ?1",
                 params![folder.0, validity],
             )?;
         }

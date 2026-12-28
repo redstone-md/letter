@@ -34,6 +34,8 @@ pub(crate) struct Pass {
     /// Messages in the window that the store lacks although they are old.
     /// History reads them; they are no news.
     pub older: Vec<u32>,
+    /// It gave way before the end. The next pass finds the rest new again.
+    pub is_broken_off: bool,
 }
 
 pub(crate) struct FolderPass {
@@ -53,11 +55,15 @@ impl FolderPass {
 
     /// Reads what happened in a folder since the last pass. The first pass
     /// only notes where the folder stands: everything in it is history.
+    ///
+    /// `gives_way` is asked between two batches of new mail, so that a large
+    /// backlog cannot hold up what is more urgent.
     pub async fn run(
         &self,
         connection: &mut ImapConnection,
         account: &AccountId,
         remote: &RemoteFolder,
+        gives_way: impl Fn() -> bool,
     ) -> Result<Pass, MailError> {
         let name = &remote.remote_name;
         let asked = connection.status(name).await?;
@@ -72,12 +78,14 @@ impl FolderPass {
             },
             received: Vec::new(),
             older: Vec::new(),
+            is_broken_off: false,
         };
-        let coverage = self.coverage(account, id)?;
-        let before = coverage.remote;
+        let last = self.coverage(account, id)?;
         let unseen = asked.and_then(|status| status.unseen).map(u64::from);
         if let Some(status) = asked {
             self.store.renew_uid_validity(id, status.uid_validity)?;
+            let coverage = self.coverage(account, id)?;
+            let before = coverage.remote;
             // While old mail is missing, each pass says which.
             let is_complete = before.compared_at.is_some() || coverage.local >= before.total;
             let is_same = is_complete
@@ -86,15 +94,21 @@ impl FolderPass {
                 && status.uid_next == Some(before.uid_next)
                 && u64::from(status.message_count) == before.total
                 && unseen == Some(before.unseen);
-            if is_same && !self.was_emptied(&coverage)? {
+            if is_same {
                 return Ok(pass);
             }
         }
 
         let status = connection.enter(name).await?;
         self.store.renew_uid_validity(id, status.uid_validity)?;
-        let was_emptied = self.was_emptied(&coverage)?;
-        let is_first = before.uid_next == 0 || was_emptied;
+        // Read again: a folder that the server built anew has lost its notes,
+        // perhaps through another connection.
+        let mut before = self.coverage(account, id)?.remote;
+        if before.uid_next == 0 && last.remote.uid_next > 0 && last.remote.total == 0 {
+            // It was empty when it was built anew, so everything in it is news.
+            before.uid_next = 1;
+        }
+        let is_first = before.uid_next == 0;
         let known = self.store.known_uids(id)?;
 
         let mut listed = FlagsByUid::new();
@@ -125,6 +139,10 @@ impl FolderPass {
             .into_iter()
             .partition(|uid| is_first || *uid < before.uid_next);
         for batch in new.rchunks(BODIES) {
+            if !pass.received.is_empty() && gives_way() {
+                pass.is_broken_off = true;
+                return Ok(pass);
+            }
             let read = self
                 .ingest
                 .read(connection, &pass.folder, batch, Depth::Body, Origin::New);
@@ -178,11 +196,6 @@ impl FolderPass {
                 without_text: 0,
                 oldest: None,
             }))
-    }
-
-    /// Whether the server has built the folder anew since `before`.
-    fn was_emptied(&self, before: &FolderCoverage) -> Result<bool, MailError> {
-        Ok(before.local > 0 && self.store.known_uids(before.folder)?.is_empty())
     }
 
     /// Applies the flags of `listed` and drops those of `known` that are not

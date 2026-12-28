@@ -1,6 +1,6 @@
 //! From the server into the store, and through the analysis.
 
-use std::{collections::HashSet, sync::Arc};
+use std::{collections::HashMap, sync::Arc};
 
 use letter_accounts::AccountId;
 use letter_core::Place;
@@ -72,13 +72,18 @@ impl Ingest {
         let stored = tokio::task::spawn_blocking(move || store_all(&store, &target, &messages))
             .await
             .map_err(|_| MailError::Interrupted)??;
-        let placed = self.placer.place_all(stored.waiting, origin).await?;
-        let received = placed
-            .into_iter()
-            .map(|(id, place)| Received {
-                id,
-                place,
-                is_unread: stored.unread.contains(&id),
+        let analysed = stored.waiting.iter().map(|waiting| waiting.fullest);
+        let placed = self.placer.place_all(analysed.collect(), origin).await?;
+        let places: HashMap<MessageId, Place> = placed.into_iter().collect();
+        let received = stored
+            .waiting
+            .iter()
+            .filter_map(|waiting| {
+                Some(Received {
+                    id: waiting.id,
+                    place: *places.get(&waiting.fullest)?,
+                    is_unread: waiting.is_unread,
+                })
             })
             .collect();
         Ok(Batch {
@@ -90,9 +95,15 @@ impl Ingest {
 
 #[derive(Default)]
 struct Stored {
-    waiting: Vec<MessageId>,
-    unread: HashSet<MessageId>,
+    waiting: Vec<Waiting>,
     added: u64,
+}
+
+struct Waiting {
+    id: MessageId,
+    /// The copy that is analysed for all of them.
+    fullest: MessageId,
+    is_unread: bool,
 }
 
 fn store_all(
@@ -126,10 +137,32 @@ fn store_all(
                 id
             }
         };
-        stored.waiting.push(id);
-        if !remote.seen {
-            stored.unread.insert(id);
-        }
+        stored.waiting.push(Waiting {
+            id,
+            fullest: fullest_copy(store, id)?,
+            is_unread: !remote.seen,
+        });
     }
     Ok(stored)
+}
+
+/// The copies of a message share its place. One that is known by its headers
+/// must not undo what the text of another said.
+fn fullest_copy(store: &MailStore, id: MessageId) -> Result<MessageId, MailError> {
+    let message = store.message(id)?;
+    let (mut fullest, mut stage) = (id, message.state.stage);
+    for copy in store.ids_of(&message.key)? {
+        if copy == id {
+            continue;
+        }
+        match store.message(copy) {
+            Ok(other) if other.state.stage > stage => {
+                (fullest, stage) = (copy, other.state.stage);
+            }
+            // Another connection may have dropped it meanwhile.
+            Ok(_) | Err(MailError::MessageNotFound(_)) => {}
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(fullest)
 }

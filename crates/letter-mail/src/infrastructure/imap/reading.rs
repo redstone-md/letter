@@ -55,9 +55,12 @@ impl ImapConnection {
         let mut found = FlagsByUid::new();
         self.exchange(command, |response| {
             if let Some(message) = Fetched::of(response)
-                && let (Some(uid), Some(flags)) = (message.uid(), message.flags())
+                && let Some(uid) = message.uid()
             {
-                found.insert(uid, flags);
+                // A message that is left out here counts as deleted. One whose
+                // flags cannot be read counts as unread instead.
+                let known = found.entry(uid).or_default();
+                *known = message.flags().unwrap_or(*known);
             }
         })
         .await?;

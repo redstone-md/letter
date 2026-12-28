@@ -6,7 +6,7 @@ use crate::{
     domain::{
         draft::Draft,
         error::MailError,
-        folder::{FolderRole, MailFolder},
+        folder::{FolderId, FolderRole, MailFolder},
         message::{Message, MessageId, MessageState, ReadStage},
     },
     infrastructure::{
@@ -97,7 +97,10 @@ impl Outbox {
         }
         if let Some(uid) = message.state.uid {
             let mut connection = ImapConnection::open(&account.imap, credential).await?;
-            connection.select(&self.remote_folder(&message)?).await?;
+            self.open(&mut connection, message.folder).await?;
+            if !self.store.still_holds(&message)? {
+                return Err(MailError::MessageNotFound(id.0));
+            }
             connection.move_to(uid, &target.remote_name).await?;
             connection.close().await;
         }
@@ -152,21 +155,30 @@ impl Outbox {
         flag: &str,
         enabled: bool,
     ) -> Result<(), MailError> {
-        let mut by_folder = BTreeMap::<String, Vec<u32>>::new();
+        let mut by_folder = BTreeMap::<i64, Vec<(u32, Message)>>::new();
         for id in ids {
             let message = self.store.message(*id)?;
             if let Some(uid) = message.state.uid {
-                let folder = self.remote_folder(&message)?;
-                by_folder.entry(folder).or_default().push(uid);
+                let numbers = by_folder.entry(message.folder.0).or_default();
+                numbers.push((uid, message));
             }
         }
         if by_folder.is_empty() {
             return Ok(());
         }
         let mut connection = ImapConnection::open(&account.imap, credential).await?;
-        for (folder, uids) in &by_folder {
-            connection.select(folder).await?;
-            connection.set_flag(uids, flag, enabled).await?;
+        for (folder, numbers) in by_folder {
+            let folder = FolderId(folder);
+            self.open(&mut connection, folder).await?;
+            let mut uids = Vec::with_capacity(numbers.len());
+            for (uid, message) in numbers {
+                if self.store.still_holds(&message)? {
+                    uids.push(uid);
+                }
+            }
+            if !uids.is_empty() {
+                connection.set_flag(&uids, flag, enabled).await?;
+            }
         }
         connection.close().await;
         Ok(())
@@ -204,10 +216,14 @@ impl Outbox {
         self.store.folder_with_role(&account.id, role)
     }
 
-    fn remote_folder(&self, message: &Message) -> Result<String, MailError> {
-        let folder = self.store.folder(message.folder)?;
-        folder
-            .map(|folder| folder.remote_name)
-            .ok_or(MailError::MessageNotFound(message.id.0))
+    /// Opens a folder for changes. Afterwards the store says which UIDs still
+    /// belong to their messages: a new UIDVALIDITY gives them to others.
+    async fn open(&self, connection: &mut ImapConnection, id: FolderId) -> Result<(), MailError> {
+        let folder = self.store.folder(id)?;
+        let folder = folder.ok_or(MailError::NotOnServer)?;
+        if let Some(uid_validity) = connection.select(&folder.remote_name).await? {
+            self.store.renew_uid_validity(id, uid_validity)?;
+        }
+        Ok(())
     }
 }

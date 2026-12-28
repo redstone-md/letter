@@ -1,0 +1,190 @@
+//! A small server that answers as Gmail does, in Gmail's order, and that can
+//! break, refuse or garble at a chosen point. Dovecot offers none of it.
+
+use std::sync::{
+    Arc, Mutex,
+    atomic::{AtomicBool, Ordering},
+};
+
+use tokio::{
+    io::{AsyncBufReadExt, AsyncWriteExt, BufReader},
+    net::{TcpListener, TcpStream},
+};
+
+/// A folder with its attribute, its name and its messages; UIDs start at 1.
+type Folder = (&'static str, &'static str, Vec<String>);
+
+/// A message with this line gets an answer that no client can read.
+pub const GARBLED: &str = "X-Garbled: yes";
+/// A message with this line gets flags that no client can read.
+pub const STRANGE_FLAGS: &str = "X-Strange: yes";
+
+#[derive(Default)]
+struct State {
+    folders: Mutex<Vec<Folder>>,
+    breaks_next_opening: AtomicBool,
+    closed_folder: Mutex<String>,
+}
+
+pub struct ScriptedServer {
+    pub port: u16,
+    state: Arc<State>,
+}
+
+impl ScriptedServer {
+    pub async fn start(folders: Vec<Folder>) -> Self {
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("a listener");
+        let port = listener.local_addr().expect("an address").port();
+        let state = Arc::new(State {
+            folders: Mutex::new(folders),
+            ..State::default()
+        });
+        let shared = state.clone();
+        tokio::spawn(async move {
+            while let Ok((stream, _)) = listener.accept().await {
+                tokio::spawn(converse(stream, shared.clone()));
+            }
+        });
+        Self { port, state }
+    }
+
+    pub fn deliver(&self, folder: &str, raw: String) {
+        let mut folders = self.state.folders.lock().expect("the folders");
+        let found = folders.iter_mut().find(|(_, name, _)| *name == folder);
+        found.expect("a folder").2.push(raw);
+    }
+
+    /// The connection ends while the next folder is being opened, after its
+    /// UIDVALIDITY and before the number of its messages.
+    pub fn break_next_opening(&self) {
+        self.state
+            .breaks_next_opening
+            .store(true, Ordering::Relaxed);
+    }
+
+    /// The folder is listed and can no longer be opened.
+    pub fn close_folder(&self, name: &str) {
+        name.clone_into(&mut self.state.closed_folder.lock().expect("the name"));
+    }
+}
+
+async fn converse(stream: TcpStream, state: Arc<State>) -> std::io::Result<()> {
+    let (reader, mut writer) = stream.into_split();
+    let mut lines = BufReader::new(reader).lines();
+    writer.write_all(b"* OK ready\r\n").await?;
+    let mut open = String::new();
+    while let Some(line) = lines.next_line().await? {
+        let (tag, command) = line.split_once(' ').unwrap_or((&line, ""));
+        if command == "IDLE" {
+            writer.write_all(b"+ idling\r\n").await?;
+            lines.next_line().await?;
+        }
+        let is_closed = command.starts_with("EXAMINE")
+            && quoted(command) == *state.closed_folder.lock().expect("the name");
+        if is_closed {
+            writer
+                .write_all(format!("{tag} NO refused\r\n").as_bytes())
+                .await?;
+            continue;
+        }
+        if command.starts_with("EXAMINE") {
+            open = quoted(command);
+            if state.breaks_next_opening.swap(false, Ordering::Relaxed) {
+                return writer
+                    .write_all(b"* FLAGS (\\Seen)\r\n* OK [UIDVALIDITY 7]\r\n")
+                    .await;
+            }
+        }
+        let answer = answer(command, &open, &state);
+        writer
+            .write_all(format!("{answer}{tag} OK done\r\n").as_bytes())
+            .await?;
+    }
+    Ok(())
+}
+
+fn quoted(command: &str) -> String {
+    command.split('"').nth(1).unwrap_or_default().to_owned()
+}
+
+fn answer(command: &str, open: &str, state: &State) -> String {
+    let folders = state.folders.lock().expect("the folders");
+    let messages = |name: &str| {
+        let found = folders.iter().find(|(_, known, _)| *known == name);
+        found.map(|(.., messages)| messages.clone())
+    };
+    let word = command.split(' ').next().unwrap_or_default();
+    match word {
+        "CAPABILITY" => "* CAPABILITY IMAP4rev1 IDLE X-GM-EXT-1\r\n".to_owned(),
+        "LIST" => folders
+            .iter()
+            .map(|(attribute, name, _)| format!("* LIST ({attribute}) \"/\" \"{name}\"\r\n"))
+            .collect(),
+        "STATUS" => {
+            let name = quoted(command);
+            let count = messages(&name).unwrap_or_default().len();
+            format!(
+                "* STATUS \"{name}\" (MESSAGES {count} UIDNEXT {} UIDVALIDITY 7 UNSEEN {count})\r\n",
+                count + 1
+            )
+        }
+        "EXAMINE" => {
+            let count = messages(open).unwrap_or_default().len();
+            format!(
+                "* FLAGS (\\Seen)\r\n* OK [UIDVALIDITY 7]\r\n* {count} EXISTS\r\n* 0 RECENT\r\n\
+                 * OK [UIDNEXT {}]\r\n",
+                count + 1
+            )
+        }
+        "FETCH" => fetched(command, &messages(open).unwrap_or_default(), 1),
+        "UID" if command.starts_with("UID FETCH") => {
+            fetched(command, &messages(open).unwrap_or_default(), 2)
+        }
+        "UID" => {
+            let count = messages(open).unwrap_or_default().len();
+            let uids: String = (1..=count).map(|uid| format!(" {uid}")).collect();
+            format!("* SEARCH{uids}\r\n")
+        }
+        _ => String::new(),
+    }
+}
+
+/// `position` is the place of the sequence set in the command. Numbers and UIDs
+/// are the same here.
+fn fetched(command: &str, messages: &[String], position: usize) -> String {
+    let set = command.split(' ').nth(position).unwrap_or_default();
+    let is_asked = |number: usize| {
+        set.split(',').any(|run| {
+            let (first, last) = run.split_once(':').unwrap_or((run, run));
+            let read = |text: &str| text.parse::<usize>().unwrap_or(usize::MAX);
+            (read(first)..=read(last)).contains(&number)
+        })
+    };
+    let mut answer = String::new();
+    for (number, raw) in (1..).zip(messages).filter(|(number, _)| is_asked(*number)) {
+        // The same mail has the same id in every folder.
+        let id: usize = raw.bytes().map(usize::from).sum();
+        if raw.contains(GARBLED) {
+            answer += &format!("* {number} BOGUS\r\n");
+            continue;
+        }
+        let flags = if raw.contains(STRANGE_FLAGS) {
+            "\""
+        } else {
+            ""
+        };
+        answer += &format!(
+            "* {number} FETCH (UID {number} FLAGS ({flags}) INTERNALDATE \"26-Dec-2026 10:00:00 +0000\" \
+             X-GM-MSGID {id} RFC822.SIZE {}",
+            raw.len()
+        );
+        let header = raw.split_inclusive("\r\n\r\n").next().unwrap_or_default();
+        if command.contains("[HEADER]") {
+            answer += &format!(" BODY[HEADER] {{{}}}\r\n{header}", header.len());
+        } else if command.contains("BODY.PEEK[]") {
+            answer += &format!(" BODY[]<0> {{{}}}\r\n{raw}", raw.len());
+        }
+        answer += ")\r\n";
+    }
+    answer
+}

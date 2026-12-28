@@ -11,6 +11,8 @@ mod plan;
 mod progress;
 pub(crate) mod schedule;
 mod selection;
+mod settled;
+mod shift;
 pub(crate) mod signals;
 mod watcher;
 mod worker;

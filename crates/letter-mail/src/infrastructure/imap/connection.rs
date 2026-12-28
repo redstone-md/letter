@@ -87,8 +87,13 @@ impl ImapConnection {
         let client = connect(endpoint, &patience, &line).await?;
         let session = async {
             let mut session = login(client, endpoint, credential).await?;
-            let abilities = Abilities::of(&session.capabilities().await?);
-            Ok((session, abilities))
+            let capabilities = session.capabilities().await?;
+            // No server is without any. The library says so when the
+            // connection ends before the answer.
+            if capabilities.is_empty() {
+                return Err(Error::ConnectionLost.into());
+            }
+            Ok((session, Abilities::of(&capabilities)))
         };
         let (session, abilities) = within(patience.command, &host, session).await?;
         Ok(Self {
@@ -113,10 +118,7 @@ impl ImapConnection {
         if names.is_empty() {
             return Err(Error::ConnectionLost.into());
         }
-        Ok(names
-            .iter()
-            .filter_map(RemoteFolder::from_listing)
-            .collect())
+        Ok(RemoteFolder::all_of(&names, self.abilities.gmail))
     }
 
     /// Asks about a folder without opening it. `None` when the answer cannot
@@ -150,6 +152,12 @@ impl ImapConnection {
         // empty folder when the connection ends in the middle.
         let uid_validity = mailbox.uid_validity.ok_or(Error::ConnectionLost)?;
         self.take_news();
+        // Some servers give the validity before the number of messages. Only a
+        // living connection proves that the folder is empty: everything here
+        // would be deleted otherwise.
+        if mailbox.exists == 0 || mailbox.uid_next.is_none() {
+            self.check().await?;
+        }
         self.entered = Some((folder.to_owned(), uid_validity));
         Ok(FolderStatus {
             uid_validity,
@@ -182,14 +190,13 @@ impl ImapConnection {
         std::mem::take(&mut self.has_news)
     }
 
-    /// Opens a folder for changes.
-    pub(crate) async fn select(&mut self, folder: &str) -> Result<(), MailError> {
+    /// Opens a folder for changes. Returns its UIDVALIDITY, if the server says it.
+    pub(crate) async fn select(&mut self, folder: &str) -> Result<Option<u32>, MailError> {
         self.entered = None;
         let host = self.host.clone();
         let opening = async { Ok(self.session.select(folder).await) };
         let opened = within(self.patience.command, &host, opening).await?;
-        opened.map_err(|error| self.refused(error))?;
-        Ok(())
+        Ok(opened.map_err(|error| self.refused(error))?.uid_validity)
     }
 
     /// Whether the server still answers.

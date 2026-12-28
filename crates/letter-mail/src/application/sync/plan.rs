@@ -17,8 +17,8 @@ const RECENT_DAYS: i64 = 90;
 /// Wrongly sorted mail in the spam folder is looked for in these days.
 const SPAM_DAYS: i64 = 30;
 
-const COMPARED_DAILY: TimeDelta = TimeDelta::days(1);
-const MISMATCH_CHECKED: TimeDelta = TimeDelta::hours(1);
+pub(super) const COMPARED_DAILY: TimeDelta = TimeDelta::days(1);
+pub(super) const MISMATCH_CHECKED: TimeDelta = TimeDelta::hours(1);
 
 /// What a step reads of its folder.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -65,9 +65,10 @@ pub(super) struct Step {
 /// Why history opens a folder.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Need {
-    /// The folder was never read to its end.
+    /// The folder was never read to its end, or messages are missing. What is
+    /// here already is not read again.
     Everything,
-    /// Only a comparison: once a day, or because the numbers differ.
+    /// Only a comparison, once a day.
     Comparison,
 }
 
@@ -82,7 +83,10 @@ impl Need {
         };
         let age = now - compared;
         let differs = coverage.local != coverage.remote.total;
-        (age >= COMPARED_DAILY || differs && age >= MISMATCH_CHECKED).then_some(Self::Comparison)
+        if differs && age >= MISMATCH_CHECKED {
+            return Some(Self::Everything);
+        }
+        (age >= COMPARED_DAILY).then_some(Self::Comparison)
     }
 }
 

@@ -153,6 +153,8 @@ impl AccountSync {
                 read: 0,
                 total: 0,
             });
+        } else if let Err(error) = self.history.lock().await.has_work() {
+            tracing::warn!(%error, "what is missing here cannot be told");
         }
         tokio::join!(self.worker.run(), self.watcher.run(), self.read_history());
     }

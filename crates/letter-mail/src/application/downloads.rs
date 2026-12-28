@@ -65,7 +65,13 @@ impl Downloads {
             .ok_or(MailError::MessageNotFound(message.id.0))?;
         let mut connection =
             ImapConnection::open_with(&account.imap, credential, self.patience).await?;
-        connection.enter(&folder.remote_name).await?;
+        let status = connection.enter(&folder.remote_name).await?;
+        // Under a new validity the UID belongs to another message.
+        self.store
+            .renew_uid_validity(folder.id, status.uid_validity)?;
+        if !self.store.still_holds(message)? {
+            return Err(MailError::MessageNotFound(message.id.0));
+        }
         // A message that has just been moved has no UID here yet.
         let uid = match message.state.uid {
             Some(uid) => Some(uid),

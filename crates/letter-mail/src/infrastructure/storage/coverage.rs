@@ -7,7 +7,7 @@ use crate::domain::{
     error::MailError,
     folder::FolderId,
     health::{FolderCoverage, RemoteCounts},
-    message::MessageId,
+    message::{Message, MessageId},
 };
 
 impl MailStore {
@@ -77,6 +77,18 @@ impl MailStore {
             .query_map(params![folder.0, limit as i64], |row| row.get(0))?
             .collect::<Result<_, _>>()?;
         Ok(uids)
+    }
+
+    /// Whether a message that was read before still stands where it stood. The
+    /// id alone does not tell: a folder that is read again gives its messages new UIDs.
+    pub fn still_holds(&self, message: &Message) -> Result<bool, MailError> {
+        match self.message(message.id) {
+            Ok(now) => Ok(now.key == message.key
+                && now.folder == message.folder
+                && now.state.uid == message.state.uid),
+            Err(MailError::MessageNotFound(_)) => Ok(false),
+            Err(error) => Err(error),
+        }
     }
 
     /// The message with this UID, for a reading that continues an earlier one.

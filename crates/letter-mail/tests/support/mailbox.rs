@@ -4,8 +4,8 @@ use letter_accounts::{
     Account, Credential, Credentials, Endpoint, MemorySecretStore, SecretKey, SecretStore, Security,
 };
 use letter_mail::{
-    AccountSync, FolderRole, MailScope, MailStore, MailSynchronizer, MessageSummary, NoIntake,
-    Pace, Patience, SyncServices, SyncWake,
+    AccountSync, FolderRole, Intake, MailScope, MailStore, MailSynchronizer, MessageSummary,
+    NoIntake, Pace, Patience, SyncServices, SyncWake,
 };
 use tokio::task::JoinHandle;
 
@@ -81,6 +81,10 @@ impl Mailbox {
 
     /// Starts the worker of the account as the program does.
     pub fn start(&self, password: &str, pace: Pace) -> Running {
+        self.start_with(self.origins.clone(), password, pace)
+    }
+
+    pub fn start_with(&self, intake: Arc<dyn Intake>, password: &str, pace: Pace) -> Running {
         let secrets = MemorySecretStore::default();
         secrets
             .set(&SecretKey::account(&self.account.id), password.into())
@@ -88,7 +92,7 @@ impl Mailbox {
         let services = SyncServices {
             credentials: Arc::new(Credentials::new(Arc::new(secrets), Vec::new())),
             store: self.store.clone(),
-            intake: self.origins.clone(),
+            intake,
             health: self.health.clone(),
             observer: self.events.clone(),
         };

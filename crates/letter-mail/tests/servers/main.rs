@@ -4,8 +4,11 @@
 
 mod delivery;
 mod downloads;
+mod faults;
+mod gmail;
 mod health;
 mod history;
 mod kept;
+mod renewal;
 #[path = "../support/mod.rs"]
 mod support;
