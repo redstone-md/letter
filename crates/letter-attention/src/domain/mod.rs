@@ -7,13 +7,13 @@ mod closing;
 mod dates;
 mod demand;
 mod language;
-mod mask;
+pub(crate) mod mask;
 mod organisation;
-mod place;
+pub(crate) mod place;
 mod question;
 mod relation;
-mod rules;
+pub(crate) mod rules;
 pub mod sender;
-mod texts;
+pub(crate) mod texts;
 
 pub use demand::WordRules;

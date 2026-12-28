@@ -16,6 +16,7 @@ mod domain;
 mod model;
 mod ports;
 
+pub use application::triage::Triage;
 pub use domain::{
     WordRules,
     alert_limit::AlertLimit,

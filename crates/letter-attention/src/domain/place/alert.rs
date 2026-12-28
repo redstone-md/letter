@@ -1,0 +1,187 @@
+//! Which alert a message asks for. Whether and when it is shown is decided by
+//! the program, with the quiet hours and the limit for unconfirmed mail.
+
+use chrono::TimeDelta;
+use letter_core::{Gap, Place};
+
+use super::context::Context;
+use crate::{
+    domain::{
+        cases,
+        rules::Hits,
+        texts::{Fields, wording},
+    },
+    model::{
+        alert::{AlertCause, AlertRequest, AlertSort},
+        decision::Act,
+        parties::Party,
+        reason::Rule,
+    },
+};
+
+/// How the mark of an alert is made: what counts as "the same again".
+enum Same {
+    /// This very mail, also when it reached two accounts.
+    Mail,
+    /// The text, once a day.
+    TextOfDay,
+    /// Text, case number and link domains, once a day, so that a forged mail
+    /// cannot use up the alert of the real one.
+    Claim,
+}
+
+/// A mail that opened a case or brought one back.
+pub(super) fn for_case(context: &Context, hits: &Hits, is_answer: bool) -> AlertRequest {
+    let is_pinned = context
+        .decisions
+        .forward
+        .as_ref()
+        .is_some_and(|decision| matches!(decision.content.act, Act::Pin | Act::AlwaysForward));
+    let is_urgent = hits.is_urgent();
+    let (sort, cause) = if hits.has(Rule::MyMailFailed) {
+        (AlertSort::AtOnce, AlertCause::SendingFailed)
+    } else if context.is_sure() && (hits.has(Rule::Loss) || is_due_soon(context)) {
+        (AlertSort::AtOnce, AlertCause::Case)
+    } else if is_urgent && !context.own_objects().is_empty() {
+        (AlertSort::Collected, AlertCause::MyObject)
+    } else if is_answer {
+        (AlertSort::Collected, AlertCause::AwaitedAnswer)
+    } else if is_pinned {
+        (AlertSort::Collected, AlertCause::PinnedPerson)
+    } else if hits.has(Rule::NewText) {
+        (AlertSort::Collected, AlertCause::NewText)
+    } else if hits.has(Rule::Invitation) {
+        (AlertSort::Digest, AlertCause::Invitation)
+    } else {
+        (AlertSort::Digest, AlertCause::Other)
+    };
+    request(context, sort, cause, Same::Mail)
+}
+
+pub(super) fn for_unclear(context: &Context, hits: &Hits) -> Option<AlertRequest> {
+    let is_urgent = hits.is_urgent();
+    // Without results of the server a relation by route is all there can be.
+    let is_known_by_route = context.evidence.receiver.has_no_results && context.is_known();
+    let request = if is_urgent && !context.own_objects().is_empty() {
+        request(
+            context,
+            AlertSort::Collected,
+            AlertCause::MyObject,
+            Same::Claim,
+        )
+    } else if is_urgent && is_known_by_route {
+        request(context, AlertSort::Collected, AlertCause::Case, Same::Claim)
+    } else if hits.has(Rule::NewText) {
+        let same = if context.is_proven() && !is_urgent {
+            Same::TextOfDay
+        } else {
+            Same::Claim
+        };
+        request(context, AlertSort::Collected, AlertCause::NewText, same)
+    } else {
+        for_digest(context)
+    };
+    Some(request)
+}
+
+pub(super) fn for_invitation(context: &Context) -> AlertRequest {
+    request(
+        context,
+        AlertSort::Digest,
+        AlertCause::Invitation,
+        Same::Mail,
+    )
+}
+
+pub(super) fn for_digest(context: &Context) -> AlertRequest {
+    request(context, AlertSort::Digest, AlertCause::Other, Same::Mail)
+}
+
+/// A one-time code is worth nothing in the next digest.
+pub(super) fn for_code(context: &Context, place: Place) -> Option<AlertRequest> {
+    let is_shown = !matches!(place, Place::Spam | Place::Quiet) && !context.is_in_spam_folder();
+    let is_new = context.decisions.mail.is_none() && context.case.is_none();
+    (is_shown && is_new && super::unraised::brings_code(context))
+        .then(|| request(context, AlertSort::AtOnce, AlertCause::Code, Same::Mail))
+}
+
+pub(super) fn is_quiet(request: &AlertRequest) -> bool {
+    request.sort == AlertSort::Digest
+}
+
+fn is_due_soon(context: &Context) -> bool {
+    let Some(arrival) = context.arrival() else {
+        return false;
+    };
+    let zone = context.evidence.receiver.time_zone;
+    let today = arrival.with_timezone(&zone).date_naive();
+    context
+        .deadlines()
+        .filter_map(|(deadline, _)| deadline.at)
+        .any(|due| {
+            due.with_timezone(&zone).date_naive() <= today || due - arrival <= TimeDelta::days(1)
+        })
+}
+
+fn request(context: &Context, sort: AlertSort, cause: AlertCause, same: Same) -> AlertRequest {
+    let facts = context.facts;
+    let text = facts
+        .prints
+        .iter()
+        .find(|print| print.is_complete)
+        .map(|print| print.key.clone());
+    AlertRequest {
+        sort,
+        cause,
+        message: context.evidence.key.clone(),
+        case: None,
+        party: facts.sender.party.clone(),
+        mark: mark(context, sort, &same),
+        text: (cause == AlertCause::NewText).then_some(text).flatten(),
+        is_unconfirmed: !context.is_proven(),
+    }
+}
+
+fn mark(context: &Context, sort: AlertSort, same: &Same) -> String {
+    let facts = context.facts;
+    let content = &context.evidence.content;
+    let mut mark = Fields::new();
+    // The text may arrive after the headers: what stood in a digest may still
+    // turn out to be worth an alert.
+    mark.add(match sort {
+        AlertSort::Digest => "digest",
+        AlertSort::AtOnce | AlertSort::Collected => "alert",
+    });
+    mark.add(match &facts.sender.party {
+        Party::Organisation(id) => id.as_str(),
+        Party::Person(address) => address,
+    });
+    let is_text_known = !facts.prints.is_empty() && facts.prints.iter().all(|it| it.is_complete);
+    if matches!(same, Same::Mail) || !is_text_known {
+        // With its text a mail may turn out to be more than its subject said.
+        let is_only_headers = facts.gaps.contains(&Gap::TextMissing);
+        mark.add(if is_only_headers { "headers" } else { "mail" });
+        match &content.message_id {
+            Some(id) => mark.add(id),
+            None => mark.add(&wording(content)),
+        }
+        return mark.finish();
+    }
+    let zone = context.evidence.receiver.time_zone;
+    let day = context
+        .arrival()
+        .map(|at| at.with_timezone(&zone).date_naive().to_string());
+    mark.add(&day.unwrap_or_default());
+    mark.list(facts.prints.iter().map(|print| &print.key.0));
+    if matches!(same, Same::Claim) {
+        mark.add("claim");
+        mark.list(cases::numbers(facts));
+        mark.list(
+            context
+                .own_objects()
+                .iter()
+                .map(|(object, _)| &object.value),
+        );
+    }
+    mark.finish()
+}

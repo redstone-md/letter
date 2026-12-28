@@ -1,0 +1,62 @@
+# Words that tell what a mail is about, in ru, uk, cs and en, as beginnings of
+# words. They choose icon and group. One of them has power: an organisation that
+# once sent infrastructure mail keeps its unknown texts visible.
+
+[infrastructure]
+# One of these is enough.
+strong = [
+  "ddos", "dns", "nameserver", "smartd", "s\\.m\\.a\\.r\\.t", "raid", "mdadm", "vps", "vds",
+  "data ?cent(?:er|re)", "datov\\w+ cent", "rechenzentrum", "дата-?центр", "ssl", "tls",
+  "traceroute", "uptime", "null-?rout", "blackhol", "cronjob", "abuse", "port ?scan",
+  "colocation", "firewall", "hypervisor", "dedicated server", "virtual server",
+  "ip[- ]?(?:address|adres|адрес)", "reverse dns", "registrar", "регистратор домен",
+]
+# Two different ones are needed.
+weak = [
+  "server", "сервер", "hosting", "хостинг", "domain", "domén", "domen", "домен", "backup",
+  "zálo[hž]", "резервн", "disk", "диск", "network", "síť", "síťov", "сет(?:ь|и|ев)", "мереж",
+  "outage", "výpad", "сбой", "збій", "maintenance", "údržb", "обслуживани", "обслуговуванн",
+  "certificate", "certifik", "сертификат", "сертифікат", "attack", "útok", "атак", "traffic",
+  "трафик", "трафік", "monitoring", "мониторинг", "моніторинг", "node", "cluster",
+]
+
+[money]
+strong = [
+  "invoice", "faktur", "счет-фактур", "сч[её]т (?:на|за|№)", "рахунок", "payment", "platb",
+  "плат[её]ж", "оплат", "receipt", "účtenk", "чек об", "квитанц", "bank statement", "výpis z účtu",
+  "выписк", "refund", "vrácení peněz", "incoming transfer", "příchozí platb", "зачислен",
+]
+
+[travel]
+strong = [
+  "boarding pass", "palubní lístek", "посадочн", "booking", "rezervac", "бронирован", "бронюван",
+  "itinerary", "flight", "\\blet\\b", "рейс", "check-?in", "parcel", "zásilk", "посылк", "посилк",
+  "tracking number", "out for delivery", "доставк", "courier", "kurýr", "курьер", "кур'єр",
+]
+
+[security]
+strong = [
+  "new sign-?in", "new login", "nové přihlášení", "новый вход", "новий вхід", "вход в аккаунт",
+  "password reset", "reset your password", "obnovení hesla", "сброс пароля", "скидання пароля",
+  "two-factor", "dvoufázov", "двухфакторн", "двофакторн", "verification code",
+]
+
+[social]
+strong = [
+  "commented on", "mentioned you", "started following", "friend request", "liked your",
+  "okomentoval", "označil vás", "žádost o přátelství", "прокомментировал", "упомянул вас",
+  "подписался на", "заявк\\w+ в друзья", "прокоментував", "згадав вас",
+]
+
+[advert]
+strong = [
+  "% off", "discount", "special offer", "coupon", "black friday", "slev[auy]", "akční nabídk",
+  "скидк", "промокод", "акци[яию]\\b", "распродаж", "знижк", "розпродаж",
+]
+
+[code]
+# Words beside a one-time code.
+strong = [
+  "one-time", "verification", "security code", "login code", "sign-?in code", "your code",
+  "code is", "passcode", "\\botp\\b", "jednorázov", "ověřovací", "kód", "код",
+]

@@ -1,1 +1,137 @@
-//! The order of decision. Package 1.5c.
+//! The order of decision.
+
+use chrono::TimeDelta;
+use letter_core::{Place, PortError};
+
+mod alert;
+pub(crate) mod context;
+pub(crate) mod decisions;
+mod in_case;
+pub(crate) mod kind;
+mod unraised;
+
+use self::context::{Context, fact};
+use super::{
+    cases::{self, Joined},
+    rules::{self, Hits},
+};
+use crate::{
+    model::{
+        alert::AlertRequest,
+        case::CaseChange,
+        decision::Act,
+        placement::UnclearGroup,
+        reason::{Reason, ReasonValue, Rule},
+    },
+    ports::ledger::Ledger,
+};
+
+/// The same message in a second account opens no second case for this long.
+const COPY_DAYS: i64 = 30;
+
+/// A placement before the rule version is put on it.
+pub(crate) struct Decided {
+    pub place: Place,
+    pub reasons: Vec<Reason>,
+    pub case: CaseChange,
+    pub alert: Option<AlertRequest>,
+    pub group: Option<UnclearGroup>,
+}
+
+impl Decided {
+    fn plain(place: Place, reasons: Vec<Reason>) -> Self {
+        Self {
+            place,
+            reasons,
+            case: CaseChange::None,
+            alert: None,
+            group: None,
+        }
+    }
+}
+
+/// Steps 1 to 7 of specification 5.2, without the quiet gate, which comes with
+/// the notices.
+pub(crate) fn decide(context: &Context, ledger: &dyn Ledger) -> Result<Decided, PortError> {
+    if context.evidence.is_outgoing {
+        return Ok(in_case::outgoing(context));
+    }
+    let hits = rules::raise(context);
+    let mut decided = if let Some(chosen) = about_this_mail(context, &hits) {
+        chosen
+    } else if let Some(joined) = &context.case {
+        in_case::place(context, joined, &hits)
+    } else if hits.needs_me() {
+        open_case(context, &hits, ledger)?
+    } else {
+        without_case(context, &hits)
+    };
+    if decided.alert.as_ref().is_none_or(alert::is_quiet)
+        && let Some(code) = alert::for_code(context, decided.place)
+    {
+        decided.alert = Some(code);
+    }
+    if context.is_in_spam_folder() && decided.place != Place::Spam {
+        let found = fact(Rule::Spam, ReasonValue::FoundInSpam);
+        decided.reasons.push(found);
+    }
+    Ok(decided)
+}
+
+/// What the user said about exactly this message. Once it stands in a case, the
+/// case says where it is, unless the user took it out.
+fn about_this_mail(context: &Context, hits: &Hits) -> Option<Decided> {
+    let decision = context.decisions.mail.as_ref()?;
+    let is_in_case = context.case.as_ref().is_some_and(Joined::is_known_news);
+    if is_in_case && !matches!(decision.content.act, Act::Spam | Act::NotACase) {
+        return None;
+    }
+    let place = match decision.content.act {
+        Act::NeedsMe | Act::AlwaysForward => Place::NeedsMe,
+        Act::Later => Place::Later,
+        Act::Spam => Place::Spam,
+        Act::Done | Act::StayVisible | Act::NotACase => Place::Ordinary,
+        Act::NotSpam | Act::Quiet | Act::ConfirmDate | Act::Pin => return None,
+    };
+    let chosen = decisions::reason(Rule::Decision, decision, 1);
+    let mut reasons = hits.reasons();
+    if place == Place::NeedsMe {
+        reasons.push(chosen);
+    } else {
+        reasons.insert(0, chosen);
+    }
+    let mut decided = Decided::plain(place, reasons);
+    if place == Place::NeedsMe {
+        // The user is looking at it, so there is nothing to announce.
+        let mut draft = cases::draft(context, hits);
+        draft.reasons.clone_from(&decided.reasons);
+        decided.case = CaseChange::Open(Box::new(draft));
+    }
+    Some(decided)
+}
+
+/// Somebody waits for the user, and no case knows about it yet.
+fn open_case(context: &Context, hits: &Hits, ledger: &dyn Ledger) -> Result<Decided, PortError> {
+    let since = context
+        .at
+        .checked_sub_signed(TimeDelta::days(COPY_DAYS))
+        .unwrap_or(context.at);
+    if let Some(joined) = Joined::find_copy(context.evidence, since, ledger)? {
+        return Ok(in_case::place(context, &joined, hits));
+    }
+    Ok(Decided {
+        case: CaseChange::Open(Box::new(cases::draft(context, hits))),
+        alert: Some(alert::for_case(context, hits, context.is_awaited)),
+        ..Decided::plain(Place::NeedsMe, hits.reasons())
+    })
+}
+
+fn without_case(context: &Context, hits: &Hits) -> Decided {
+    if !hits.raised.is_empty() {
+        return unraised::unclear(context, hits);
+    }
+    unraised::by_decision(context)
+        .or_else(|| (!hits.has_urgent_bulk).then(|| unraised::spam(context))?)
+        .or_else(|| (!hits.has_urgent_bulk).then(|| unraised::ordinary(context))?)
+        .unwrap_or_else(|| unraised::unclear(context, hits))
+}

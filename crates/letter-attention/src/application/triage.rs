@@ -1,4 +1,138 @@
-//! Runs the rules in order over one message. Package 1.5c.
+//! Runs the rules in order over one message.
 
-// Holds the dependency until this module uses it.
-use tracing as _;
+use std::sync::Arc;
+
+use letter_core::PortError;
+
+mod reading;
+
+use crate::{
+    domain::{
+        mask::Masker,
+        place::{self, context::Context, kind::kind_of},
+        rules::choose_appointment,
+        texts::prints,
+    },
+    model::{
+        evidence::{Evidence, FoundIn},
+        facts::{Facts, MailKind},
+        history::Observation,
+        placement::Placement,
+        sender::Standing,
+    },
+    ports::{
+        history::History,
+        ledger::Ledger,
+        rules::{LanguageRules, SenderRules},
+    },
+};
+
+/// Takes a message from what is known about it to its place. It only asks the
+/// ports; the program writes the results, in the order that survives a crash.
+pub struct Triage {
+    language: Arc<dyn LanguageRules>,
+    senders: Arc<dyn SenderRules>,
+    history: Arc<dyn History>,
+    ledger: Arc<dyn Ledger>,
+}
+
+impl Triage {
+    /// Raised with every change of a rule, a word list or a mask, so that
+    /// stored places can be computed again.
+    pub const RULE_VERSION: u32 = 1;
+
+    pub fn new(
+        language: Arc<dyn LanguageRules>,
+        senders: Arc<dyn SenderRules>,
+        history: Arc<dyn History>,
+        ledger: Arc<dyn Ledger>,
+    ) -> Self {
+        Self {
+            language,
+            senders,
+            history,
+            ledger,
+        }
+    }
+
+    /// Finds out what the message says and who sent it.
+    pub fn read(&self, evidence: &Evidence) -> Result<Facts, PortError> {
+        let content = &evidence.content;
+        let objects = self.ledger.own_objects()?;
+        let sender = self.senders.check(evidence, self.history.as_ref())?;
+        let text = self.language.read(evidence, &objects);
+        let names = reading::own_names(evidence);
+        let masker = Masker::new(
+            names
+                .iter()
+                .copied()
+                .chain(objects.iter().map(|object| object.value.as_str())),
+        );
+        let is_answer_known = evidence.thread.answers.is_some();
+        Ok(Facts {
+            kind: kind_of(content, &sender, &text),
+            prints: prints(content, &sender.party, &masker),
+            is_addressed_to_me: reading::is_addressed_to_me(evidence),
+            recipients: u32::try_from(content.recipients().count()).unwrap_or(u32::MAX),
+            is_bulk: content.is_bulk(),
+            answers: evidence.thread.answers.as_ref().map(|sent| sent.sent_at),
+            appointment: choose_appointment(evidence),
+            failure: content
+                .failure
+                .clone()
+                .map(|failure| (failure, is_answer_known)),
+            gaps: reading::gaps(evidence, &text),
+            sender,
+            text,
+        })
+    }
+
+    /// Decides where the message stands. It reads cases, decisions and history
+    /// as of the arrival and writes nothing, so it may run again at any time.
+    pub fn place(&self, evidence: &Evidence, facts: &Facts) -> Result<Placement, PortError> {
+        let context =
+            Context::gather(evidence, facts, self.history.as_ref(), self.ledger.as_ref())?;
+        let decided = place::decide(&context, self.ledger.as_ref())?;
+        tracing::debug!(
+            key = %evidence.key,
+            place = ?decided.place,
+            rule = ?decided.reasons.first().map(|reason| reason.rule),
+            "placed a message"
+        );
+        Ok(Placement {
+            place: decided.place,
+            reasons: decided.reasons,
+            rule_version: Self::RULE_VERSION,
+            case: decided.case,
+            alert: decided.alert,
+            group: decided.group,
+        })
+    }
+
+    /// What the message teaches the history.
+    pub fn observation(&self, evidence: &Evidence, facts: &Facts) -> Observation {
+        let is_received = !evidence.is_outgoing;
+        Observation {
+            key: evidence.key.clone(),
+            at: evidence.seen_from(),
+            party: facts.sender.party.clone(),
+            address: facts.sender.address.clone(),
+            // Spam that signs its mail must not earn a relation by repetition.
+            is_proven: is_received
+                && facts.sender.standing == Standing::Proven
+                && evidence.found_in != FoundIn::Spam,
+            hop: reading::last_hop(&evidence.content).filter(|_| is_received),
+            is_infrastructure: is_received && facts.kind == MailKind::Infrastructure,
+            prints: if is_received {
+                facts.prints.clone()
+            } else {
+                Vec::new()
+            },
+            written_to: if is_received {
+                Vec::new()
+            } else {
+                reading::written_to(evidence)
+            },
+        }
+    }
+}
