@@ -3,7 +3,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    notifications::NotificationSettings, programs::ProgramSettings, start::StartSettings,
+    notifications::NotificationSettings, programs::ProgramSettings, sending::SendingSettings,
+    start::StartSettings,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -140,4 +141,5 @@ pub struct Settings {
     pub sign_in: SignInSettings,
     pub notifications: NotificationSettings,
     pub start: StartSettings,
+    pub sending: SendingSettings,
 }
