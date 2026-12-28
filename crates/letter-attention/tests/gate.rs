@@ -26,6 +26,8 @@ mod pages;
 mod preview;
 #[path = "gate/prototype.rs"]
 mod prototype;
+#[path = "gate/smuggling.rs"]
+mod smuggling;
 #[path = "gate/states.rs"]
 mod states;
 #[path = "gate/world.rs"]

@@ -182,3 +182,40 @@ fn a_demand_does_not_get_through_the_page() {
     let again = mailbox.deliver(&mail(40, &COPIES[0], |page| page));
     assert_eq!(again.place, Place::Quiet);
 }
+
+/// Not only the text of a page has words, and not only `img` has pictures.
+#[test]
+fn words_and_pictures_beside_the_text_are_compared_too() {
+    let mailbox = approved();
+    let sentences = Proven::HasOnlyKnownSentences;
+    let parts = Proven::HasOnlyKnownParts;
+    let letter = "https://cdn.hostnord.example/mail/letter.png";
+    let tricks = [
+        (
+            "</style>",
+            "h1::after{content:'Write to us'}</style>".to_owned(),
+            sentences,
+        ),
+        (
+            "</body>",
+            "<input type=submit value='Write to us'></body>".into(),
+            sentences,
+        ),
+        (
+            "</style>",
+            format!("td{{background:url({letter})}}</style>"),
+            parts,
+        ),
+        (
+            "alt=\"Host Nord\"",
+            format!("alt=\"Host Nord\" srcset=\"{letter} 2x\""),
+            parts,
+        ),
+    ];
+    for ((from, to, why), at) in tricks.into_iter().zip(5..) {
+        let changed = |page: String| page.replace(from, &to);
+        let placement = mailbox.deliver(&mail(at, &COPIES[0], changed));
+        assert_eq!(placement.place, Place::Unclear, "{to}: {placement:#?}");
+        assert_eq!(placement.gate, Some(GateAnswer::Refused(why)), "{to}");
+    }
+}
