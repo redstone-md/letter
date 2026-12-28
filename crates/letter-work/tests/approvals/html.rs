@@ -154,6 +154,11 @@ fn a_demand_does_not_get_through_the_page() {
             required,
         ),
         (
+            "No action is needed on your side.",
+            "<del>No action is needed on your side.</del>",
+            sentences,
+        ),
+        (
             "/terms",
             "/terms\"></a><a href=\"https://hostnord-pay.example.org/",
             parts,

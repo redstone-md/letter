@@ -127,8 +127,8 @@ impl PostRoom {
     ///
     /// Several calls may run at the same time, but only on one `PostRoom`: use
     /// one value in one process. Two would never send a message twice, yet both
-    /// could file a copy of it. Do not wait for one call before the next message that is due: it may still be
-    /// uploading a copy.
+    /// could file a copy of it. Do not wait for one call before the next message
+    /// that is due: it may still be uploading a copy.
     /// Dropping the future does not interrupt a message that is going out.
     pub async fn run(
         &self,
