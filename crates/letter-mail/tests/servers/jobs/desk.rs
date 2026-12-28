@@ -2,7 +2,8 @@ use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
 use letter_mail::{
-    FolderRole, JobId, JobLog, JobOrigin, JobTally, Jobs, MailChange, MailScope, MessageId,
+    Departure, FolderRole, JobId, JobLog, JobOrigin, JobTally, Jobs, MailChange, MailScope,
+    MessageId, StepId,
 };
 use letter_work::WorkStore;
 
@@ -17,8 +18,12 @@ pub struct Desk {
 
 impl Desk {
     pub fn new(port: u16) -> Self {
+        Self::with_log(port, WorkStore::in_memory().expect("a log"))
+    }
+
+    pub fn with_log(port: u16, log: WorkStore) -> Self {
         let mailbox = Mailbox::new(port, 1);
-        let log = Arc::new(WorkStore::in_memory().expect("a log"));
+        let log = Arc::new(log);
         let jobs = Self::start(&mailbox, &log);
         Self { mailbox, log, jobs }
     }
@@ -89,6 +94,18 @@ impl Desk {
         self.jobs.run(account, credential).await.ok();
     }
 
+    /// The line of a step broke after its first command. Before it, the target
+    /// would have given this number next.
+    pub fn break_off(&self, step: StepId, target_next: u32) {
+        let departure = Departure {
+            target_next: Some(target_next),
+            ..Departure::default()
+        };
+        self.log.depart(step, &departure).expect("a note");
+        let now = Utc::now();
+        self.log.postpone(step, now, "lost").expect("a rest");
+    }
+
     pub fn tally(&self, job: JobId) -> JobTally {
         self.log.job(job).expect("a look").expect("a job").tally
     }
@@ -144,4 +161,12 @@ pub fn on_server(server: &Dovecot, folder: &str) -> Vec<String> {
         .collect();
     listed.sort_unstable();
     listed
+}
+
+/// Without a Message-ID.
+pub fn nameless(subject: &str) -> String {
+    let raw = letter("nameless", subject);
+    raw.split_inclusive('\n')
+        .filter(|line| !line.to_lowercase().starts_with("message-id"))
+        .collect()
 }

@@ -201,7 +201,11 @@ impl ImapConnection {
         let host = self.host.clone();
         let opening = async { Ok(self.session.select(folder).await) };
         let opened = within(self.patience.command, &host, opening).await?;
-        Ok(opened.map_err(|error| self.refused(error))?.uid_validity)
+        let uid_validity = opened.map_err(|error| self.refused(error))?.uid_validity;
+        // The library takes a connection that ends in the middle for an answer.
+        // Whoever changes mail would take all of it for gone.
+        self.check().await?;
+        Ok(uid_validity)
     }
 
     /// Whether the server still answers.

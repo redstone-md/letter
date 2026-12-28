@@ -6,7 +6,7 @@ use super::work::{Work, refusal};
 use crate::{
     domain::{
         error::MailError,
-        job::{Flag, ItemOutcome},
+        job::{Departure, Flag, ItemOutcome},
     },
     infrastructure::imap::Command,
 };
@@ -29,6 +29,9 @@ impl Work<'_> {
             } else {
                 open.push(uid);
             }
+        }
+        if !open.is_empty() {
+            self.depart(Departure::default()).await?;
         }
         let command = Command::Flag { name, on };
         let (refused, _) = self.in_shares(command, open.clone()).await?;
@@ -60,6 +63,9 @@ impl Work<'_> {
     pub async fn label(&mut self, name: &str, on: bool) -> Result<(), MailError> {
         self.give_up_missing(ItemOutcome::Gone);
         let open = self.found();
+        if !open.is_empty() {
+            self.depart(Departure::default()).await?;
+        }
         let uids = open.iter().map(|(_, uid)| *uid).collect();
         let command = Command::Label { name, on };
         let (refused, _) = self.in_shares(command, uids).await?;
@@ -74,12 +80,15 @@ impl Work<'_> {
     }
 
     pub async fn erase(&mut self) -> Result<(), MailError> {
-        self.give_up_missing(if self.is_retry() {
+        self.give_up_missing(if self.step.went_out {
             ItemOutcome::Done
         } else {
             ItemOutcome::Gone
         });
         let open = self.found();
+        if !open.is_empty() {
+            self.depart(Departure::default()).await?;
+        }
         let uids = open.iter().map(|(_, uid)| *uid).collect();
         let left = self.erase_here(uids).await?;
         for (at, uid) in open {

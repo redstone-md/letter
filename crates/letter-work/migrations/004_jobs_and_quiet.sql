@@ -27,6 +27,8 @@ CREATE TABLE steps(
   state TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
   is_urgent INTEGER NOT NULL,                   -- of the job, for the index
   not_before INTEGER NOT NULL,                  -- 0: at once
+  went_out INTEGER NOT NULL DEFAULT 0,          -- a command may have changed something
+  target_next INTEGER,                          -- UIDNEXT of the target before that
   uid_validity_after INTEGER, error TEXT);
 CREATE INDEX steps_job ON steps(job, id);
 CREATE INDEX steps_next ON steps(account, is_urgent DESC, id) WHERE state = 'waiting';
@@ -40,6 +42,7 @@ CREATE TABLE step_items(
   was_seen INTEGER NOT NULL, was_flagged INTEGER NOT NULL,
   labels_before TEXT NOT NULL,                  -- JSON
   uid_after INTEGER, outcome TEXT NOT NULL,
+  size INTEGER, arrived_at INTEGER,             -- of a message without a Message-ID
   PRIMARY KEY(step, position)) WITHOUT ROWID;
 CREATE INDEX step_items_message ON step_items(message);
 

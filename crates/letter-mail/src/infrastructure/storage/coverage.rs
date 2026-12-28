@@ -32,6 +32,23 @@ impl MailStore {
         Ok(())
     }
 
+    /// The next synchronisation reads mail of this folder that the server has
+    /// and that is not here, instead of an hour later.
+    pub(crate) fn look_for_missing(&self, folder: FolderId) -> Result<(), MailError> {
+        self.writer()
+            .prepare_cached("UPDATE folders SET compared_at = NULL WHERE id = ?1")?
+            .execute([folder.0])?;
+        Ok(())
+    }
+
+    /// The next synchronisation asks for all flags, not only for new ones.
+    pub(crate) fn doubt_flags(&self, folder: FolderId) -> Result<(), MailError> {
+        self.writer()
+            .prepare_cached("UPDATE folders SET modseq = MIN(modseq, 1) WHERE id = ?1")?
+            .execute([folder.0])?;
+        Ok(())
+    }
+
     /// Every folder of an account against its server.
     pub fn coverage(&self, account: &AccountId) -> Result<Vec<FolderCoverage>, MailError> {
         let connection = self.reader();
