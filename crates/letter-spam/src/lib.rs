@@ -4,5 +4,5 @@ mod classifier;
 mod model;
 mod tokens;
 
-pub use classifier::{SpamClassifier, SpamEvidence, Verdict};
+pub use classifier::{Opinion, SpamClassifier, SpamEvidence, Verdict};
 pub use model::SpamModel;

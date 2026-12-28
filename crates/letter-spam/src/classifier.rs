@@ -1,4 +1,7 @@
-use crate::{model::SpamModel, tokens::tokenize};
+use crate::{
+    model::SpamModel,
+    tokens::{shown, tokenize},
+};
 
 /// The verdict stays neutral until both kinds of mail have been seen this often.
 const MIN_EXAMPLES: u32 = 5;
@@ -8,6 +11,10 @@ const TELLING_TOKENS: usize = 20;
 const PRIOR_STRENGTH: f64 = 1.0;
 const NEUTRAL: f64 = 0.5;
 const SERVER_FLAG_SCORE: f32 = 0.99;
+/// Below this, the user's training says that the mail is wanted.
+const WANTED: f32 = 0.1;
+/// Words that are named as a reason.
+const MOST_WORDS: usize = 5;
 
 /// The parts of a message the filter looks at.
 #[derive(Debug, Clone, Copy)]
@@ -23,6 +30,17 @@ pub struct SpamEvidence<'a> {
 pub enum Verdict {
     Spam,
     Wanted,
+}
+
+/// What the filter thinks of a message.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Opinion {
+    /// From 0 (wanted) to 1 (spam).
+    pub score: f32,
+    /// What earlier spam had in common with it: words, or the address or the
+    /// domain of the sender. The most telling one comes first. Empty when the
+    /// opinion is only that of the server.
+    pub words: Vec<String>,
 }
 
 /// Scores messages against what the user marked before.
@@ -56,32 +74,54 @@ impl SpamClassifier {
 
     /// From 0 (wanted) to 1 (spam); 0 while there is too little to go on.
     pub fn score(&self, evidence: &SpamEvidence<'_>) -> f32 {
-        let learned = self.learned_score(evidence);
+        self.judge(evidence).score
+    }
+
+    /// The score with the words behind it.
+    pub fn judge(&self, evidence: &SpamEvidence<'_>) -> Opinion {
+        let learned = self.learned(evidence);
         // The user's own training outranks the server's opinion.
         match (evidence.flagged_by_server, learned) {
-            (_, Some(score)) if score < 0.1 => score,
-            (true, _) => SERVER_FLAG_SCORE,
-            (false, score) => score.unwrap_or_default(),
+            (true, Some(learned)) if learned.score >= WANTED => Opinion {
+                score: SERVER_FLAG_SCORE,
+                ..learned
+            },
+            (true, None) => Opinion {
+                score: SERVER_FLAG_SCORE,
+                words: Vec::new(),
+            },
+            (_, learned) => learned.unwrap_or_default(),
         }
     }
 
-    fn learned_score(&self, evidence: &SpamEvidence<'_>) -> Option<f32> {
+    fn learned(&self, evidence: &SpamEvidence<'_>) -> Option<Opinion> {
         if self.model.spam_messages < MIN_EXAMPLES || self.model.wanted_messages < MIN_EXAMPLES {
             return None;
         }
-        let mut probabilities: Vec<f64> = tokenize(evidence)
-            .iter()
-            .filter_map(|token| self.spam_probability(token))
+        let mut telling: Vec<(f64, String)> = tokenize(evidence)
+            .into_iter()
+            .filter_map(|token| Some((self.spam_probability(&token)?, token)))
             .collect();
-        probabilities
-            .sort_by(|left, right| (right - NEUTRAL).abs().total_cmp(&(left - NEUTRAL).abs()));
+        telling.sort_by(|(left, _), (right, _)| {
+            (right - NEUTRAL).abs().total_cmp(&(left - NEUTRAL).abs())
+        });
+        telling.truncate(TELLING_TOKENS);
         // Summing log-odds avoids the underflow of multiplying probabilities.
-        let log_odds: f64 = probabilities
+        let log_odds: f64 = telling
             .iter()
-            .take(TELLING_TOKENS)
-            .map(|probability| (probability / (1.0 - probability)).ln())
+            .map(|(probability, _)| (probability / (1.0 - probability)).ln())
             .sum();
-        Some((1.0 / (1.0 + (-log_odds).exp())) as f32)
+        let mut words = Vec::new();
+        for (_, token) in telling.iter().filter(|(share, _)| *share > NEUTRAL) {
+            let word = shown(token);
+            if words.len() < MOST_WORDS && !words.iter().any(|known| known == word) {
+                words.push(word.to_owned());
+            }
+        }
+        Some(Opinion {
+            score: (1.0 / (1.0 + (-log_odds).exp())) as f32,
+            words,
+        })
     }
 
     fn spam_probability(&self, token: &str) -> Option<f64> {
@@ -134,6 +174,24 @@ mod tests {
 
         assert!(spam > 0.9, "spam scored {spam}");
         assert!(wanted < 0.1, "wanted mail scored {wanted}");
+    }
+
+    #[test]
+    fn names_the_words_of_earlier_spam() {
+        let opinion = trained().judge(&evidence("new@other.test", "Проект: приз и бонус казино"));
+
+        assert!(!opinion.words.is_empty() && opinion.words.len() <= MOST_WORDS);
+        for word in &opinion.words {
+            assert!(
+                ["приз", "бонус", "казино"].contains(&word.as_str()),
+                "{word}"
+            );
+        }
+        let flagged = SpamEvidence {
+            flagged_by_server: true,
+            ..evidence("a@b.test", "приз")
+        };
+        assert!(SpamClassifier::default().judge(&flagged).words.is_empty());
     }
 
     #[test]
