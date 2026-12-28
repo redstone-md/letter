@@ -33,7 +33,19 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "konto", "faktura", "płatność", "zamówienie", "umowa", "dostawa", "wizyta", "zostanie",
-  "zostało", "zablokowane", "zawieszone", "rozwiązana", "wypowiedzenie", "termin",
-  "przypomnienie", "potwierdzenie", "abonament", "zamknięte", "usunięte", "państwa", "twoje",
+  "konto", "faktura", "faktury", "fakturę", "płatność", "płatności", "zapłaty", "wezwanie", "zamówienie", "zamówienia",
+  "umowa", "umowy", "dostawa", "przesyłka", "paczka", "wizyta", "wizyty", "zostanie", "zostało", "został", "została",
+  "zablokowane", "zawieszone", "rozwiązana", "wypowiedzenie", "termin", "terminu", "przypomnienie", "przypominamy",
+  "potwierdzenie", "potwierdzamy", "abonament", "subskrypcji", "zamknięte", "usunięte", "państwa", "twoje", "twoja",
+  "zaległość", "wygasa", "wygaśnie", "odnowienie", "serwer", "serwera", "dostęp", "dostępu", "domena", "domeny", "hasło",
+  "zgłoszenie", "zgłoszenia", "wniosek", "wniosku", "dokumenty", "powiadomienie", "zaproszenie", "rezerwacja", "spotkanie",
+  "pozdrawiam", "dziękujemy", "dziękuję", "prosimy", "dzień", "dobry", "cześć", "opłacona", "zakończona", "pomyślnie",
+  "stycznia", "lutego", "marca", "kwietnia", "czerwca", "lipca", "sierpnia", "września", "października", "grudnia",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okej", "tak", "nie", "dobrze", "dobra", "dzięki", "dziękuję", "dziękujemy", "bardzo", "super", "świetnie", "jasne",
+  "pewnie", "zgoda", "rozumiem", "zrozumiałem", "zrozumiałam", "zrobione", "gotowe", "załatwione", "przyjąłem", "przyjęłam",
+  "cześć", "hej", "pa", "do", "zobaczenia", "wielkie", "ja", "też", "tobie", "ci", "pozdrawiam", "potwierdzam", "pasuje",
+  "może", "być", "wszystko", "ma", "za", "co", "proszę", "oczywiście", "idealnie", "perfekcyjnie"
 ]

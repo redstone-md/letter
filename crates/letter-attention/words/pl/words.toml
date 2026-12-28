@@ -1,68 +1,435 @@
 # Polish. The notation is explained in `words/README.md`.
 
+[endings]
+konto = ["o", "a", "em"]
+woda = ["a", "y", "ę", ]
+
 [sets]
-thing = ["dostaw*", "energii", "konta", "konto", "kontem", "usług*", "dostęp*", "domen*", "umow*"]
+be = [
+  "zostanie", "zostaną", "został", "została", "zostało", "zostały", "zostaje", "zostają", "jest", "są", "będzie", "będą",
+  "był", "była", "było", "były", "może zostać", "mogą zostać", "może być", "mogą być", "pozostaje", "pozostają",
+]
+locked = [
+  "zablokowan*", "zawieszon*", "odłączon*", "wyłączon*", "wstrzyman*", "ograniczon*", "dezaktywowan*", "unieruchomion*",
+  "zatrzyman*", "zamrożon*", "przerwan*", "odcięt*", "zdezaktywowan*", "zastrzeżon*",
+]
 lock = [
-  "wstrzyman*", "wstrzymamy", "wstrzymać", "odłączen*", "odłączymy", "zablokowan*", "zablokujemy",
-  "zawieszen*", "zawiesimy", "ograniczen*", "ograniczymy", "ograniczyć", "usunięt*", "wyłączen*",
-  "wyłączymy",
+  "zablokujemy", "zablokuje", "zablokują", "zablokować", "zablokowali*", "zablokował*", "blokujemy", "blokuje",
+  "blokują", "blokować", "zawiesimy", "zawiesi", "zawieszą", "zawieszę", "zawiesić", "zawiesili*", "zawiesił*", "zawieszamy",
+  "zawieszają", "odłączymy", "odłączy", "odłączą", "odłączyć", "odłączyli*", "odłączył*", "odłączamy",
+  "odłączają", "odetniemy", "odetnie", "odetną", "odciąć", "odcięli*", "odcinamy", "odcinają", "wyłączymy", "wyłączy",
+  "wyłączą", "wyłączyć", "wyłączyli*", "wyłączył*", "wyłączamy", "wyłączają", "wstrzymamy", "wstrzyma",
+  "wstrzymają", "wstrzymać", "wstrzymali*", "wstrzymał*", "wstrzymujemy", "wstrzymuje", "wstrzymują", "ograniczymy",
+  "ograniczy", "ograniczą", "ograniczyć", "ograniczyli*", "ograniczył*", "ograniczamy", "ograniczają",
+  "dezaktywujemy", "dezaktywuje", "dezaktywują", "dezaktywować", "zatrzymamy", "zatrzyma", "zatrzymają", "zatrzymać",
+  "zatrzymaliśmy", "zamrozimy", "zamrozi", "zamrożą", "zamrozić", "zamroził*", "przerwiemy", "przerwie", "przerwać",
+]
+locking = [
+  "blokad*", "zablokowani*", "zawieszeni*", "odłączeni*", "wyłączeni*", "wstrzymani*", "ograniczeni*", "odcięci*",
+  "dezaktywacj*", "zamrożeni*",
+]
+closed = [
+  "zamknięt*", "usunięt*", "skasowan*", "wypowiedzian*", "rozwiązan*", "anulowan*", "wykreślon*", "skreślon*",
+  "zlikwidowan*", "wymazan*", "zniszczon*", "utracon*", "wyrejestrowan*", "unieważnion*", "cofnięt*", "odwołan*",
+]
+close = [
+  "zamkniemy", "zamknie", "zamkną", "zamknąć", "zamknęli*", "zamknął", "zamknęła", "zamykamy", "zamyka", "zamykają",
+  "usuniemy", "usunie", "usuną", "usunąć", "usunęli*", "usunął", "usunęła", "usuwamy", "usuwa", "usuwają", "skasujemy", "skasuje",
+  "skasują", "skasować", "skasował*", "skasowali*", "kasujemy", "kasuje", "kasują", "wypowiemy", "wypowie", "wypowiedzą",
+  "wypowiedzieć", "wypowiedział*", "wypowiedzieli*", "wypowiadamy", "wypowiadam", "wypowiada", "rozwiążemy", "rozwiąże",
+  "rozwiążą", "rozwiązać", "rozwiązujemy", "rozwiązuje", "anulujemy", "anuluje", "anulują", "anulować", "anulowali*",
+  "anulował*", "skreślimy", "skreśli", "skreślić", "wykreślimy", "wykreśli", "wykreślić", "zlikwidujemy", "zlikwiduje",
+  "zlikwidować", "wyrejestrujemy", "wyrejestruje", "wyrejestrować", "cofniemy", "cofnie", "cofną", "cofnąć", "odwołamy",
+  "odwoła", "odwołają", "odwołać", "unieważnimy", "unieważnić", "wymażemy", "wymazać",
+]
+closing = [
+  "zamknięci*", "usunięci*", "skasowani*", "wypowiedzeni*", "rozwiązani*", "anulowani*", "likwidacj*", "skreśleni*",
+  "wykreśleni*", "cofnięci*", "unieważnieni*", "wyrejestrowani*",
+]
+thing = [
+  "kont<konto>", "kont", "koncie", "rachunek", "rachunku", "rachunki", "rachunkiem", "serwer*", "vps", "vds", "instancj*",
+  "usług*", "usłudze", "hosting*", "domen*", "stron", "strona", "strony", "stronę", "witryn*", "skrzynk*", "skrzynce", "poczt*",
+  "dostęp", "dostępu", "dostępem", "dostępie", "ip", "adres", "adresy", "adresu", "adresów", "abonament*", "subskrypcj*",
+  "umow<woda>", "umowie", "taryf*", "projekt", "projektu", "projekty", "dane", "danych", "danymi", "plik", "pliki", "plików",
+  "kopie zapasowe", "kopii zapasowych", "kopia zapasowa", "kopie", "backup*", "baz<woda>", "bazie", "licencj*", "certyfikat*",
+  "kart<woda>", "karty", "karcie", "profil", "profilu", "profile", "polis*", "ubezpieczeni*", "numer", "numeru", "numery",
+  "internet", "internetu", "łącze", "łącza", "łączy", "prąd", "prądu", "gaz", "gazu", "wod<woda>", "energi*", "ogrzewani*",
+  "dostaw<woda>", "dostawy", "zasilani*", "kanał", "kanału", "klucz", "klucza", "klucze", "token*", "port", "portu", "porty",
+  "zasob*", "zasób", "wypłat*", "świadczeni*", "zasiłek", "zasiłku", "stypendium", "stypendia", "rezerwacj*", "członkostw*",
+  "karnet*", "najem", "najmu", "mieszkani*", "aplikacj*", "telefon*", "zezwoleni*", "pozwoleni*", "maszyn<woda>", "kredyt*",
+  "pakiet*", "system", "systemu", "panel*", "bilet*", "przepustk*", "leczeni*", "praw<konto>", "prawo jazdy", "uprawnieni*",
+  "windę", "winda", "windy", "limit*", "ogłoszeni*", "współprac*", "wizyt<woda>", "wizycie", "zamówieni*", "miejsc<konto>",
+]
+# What runs out on a day.
+dated = [
+  "ważnoś*", "termin*", "domen*", "licencj*", "certyfikat*", "abonament*", "subskrypcj*", "umow<woda>", "polis*", "ubezpieczeni*",
+  "oc", "ac", "kart<woda>", "dowód*", "paszport*", "wiz<woda>", "gwarancj*", "rezerwacj*", "hosting*", "usług*",
+  "pakiet*", "hasło", "hasła", "karnet*", "członkostw*", "zezwoleni*", "pozwoleni*", "najem", "najmu", "przepustk*", "bilet*",
+  "certyfikacj*", "badani*", "przegląd*", "okres", "serwer*", "vps", "dostęp", "orzeczeni*", "zaświadczeni*", "recept*",
+  "token*", "klucz*", "ofert*", "pełnomocnictw*", "legitymacj*", "prawo jazdy", "winiet*", "środki", "umowa najmu",
+]
+bill = [
+  "faktur*", "rachunek", "rachunku", "rachunki", "rachunków", "płatnoś*", "opłat<woda>", "opłat", "należnoś*", "składk*",
+  "składek", "rata", "raty", "ratę", "rat", "czynsz*", "kwot<woda>", "kwot", "kaucj*", "sald*", "podat*", "wpłat<woda>",
+  "zapłat<woda>", "mandat*", "koszt*", "abonament*", "zaliczk*", "grzywn*", "pieniądze", "pieniędzy", "przelew*", "raty kredytu",
+  "nota", "notę", "noty", "honorari*",
+]
+paper = [
+  "dokument*", "zaświadczeni*", "formularz*", "wniosek", "wniosku", "wnioski", "podpis*", "zgod<woda>", "potwierdzeni*",
+  "odpowied*", "oświadczeni*", "umow<woda>", "decyzj*", "skan*", "kopi<woda>", "kopii", "pit", "faktur*", "załącznik*", "danych",
+  "dane", "informacj*", "numer*", "pesel*", "nip", "zdjęci*", "wyjaśnie*", "ankiet*", "orzeczeni*", "akceptacj*", "wpłat<woda>",
+  "opłat<woda>", "opini*", "legitymacj*", "zwolnieni*", "deklaracj*", "odczyt*", "pełnomocnictw*", "listę", "lista",
+]
+# What an authority or a company names with "należy", "prosimy": the infinitive.
+act = [
+  "zapłacić", "opłacić", "uregulować", "wpłacić", "przelać", "spłacić", "dopłacić", "przesłać", "wysłać", "odesłać", "dosłać",
+  "nadesłać", "dostarczyć", "złożyć", "podpisać", "potwierdzić", "podać", "wypełnić", "uzupełnić", "odpowiedzieć", "odpisać",
+  "zgłosić", "stawić", "przyjść", "przyjechać", "przynieść", "przywieźć", "odebrać", "zwrócić", "oddać", "wybrać",
+  "zaktualizować", "zweryfikować", "przedłużyć", "odnowić", "zadzwonić", "oddzwonić", "skontaktować", "sprawdzić", "usunąć",
+  "poprawić", "wyjaśnić", "ustosunkować", "zająć stanowisko", "dokonać", "przedłożyć", "przedstawić", "załączyć", "dołączyć",
+  "wgrać", "pobrać", "zalogować", "zmienić", "napisać", "dać", "powiedzieć", "zrobić", "przejrzeć", "przeczytać", "zapoznać",
+  "umówić", "zapisać", "zarejestrować", "zaakceptować", "zatwierdzić", "przygotować", "przekazać", "udostępnić", "zapewnić",
+  "opróżnić", "przestawić", "zabrać", "wymienić", "zainstalować", "zakończyć", "wykonać", "udzielić", "określić", "wskazać",
+  "ustalić", "zdecydować", "poinformować", "kupić", "podjąć", "wnieść", "doładować", "pomóc", "zobaczyć", "rzucić okiem",
+  "podesłać", "wrzucić", "podrzucić", "spotkać", "wpaść", "odpowiadać", "zająć", "być", "wziąć", "naprawić", "ograniczyć",
+  "zwolnić", "opuścić", "rozliczyć", "zaplanować", "potwierdzać", "pojawić", "zadbać", "uiścić", "nadać", "zamówić",
+  "przeprowadzić", "zrealizować", "wydrukować", "przeliczyć", "skorygować", "unieszkodliwić", "wstrzymać",
+]
+# The same said to a friend, to one and to several.
+do = [
+  "prześlij", "wyślij", "odeślij", "podeślij", "doślij", "daj", "podaj", "odpowiedz", "odpisz", "napisz", "zadzwoń", "oddzwoń",
+  "potwierdź", "podpisz", "sprawdź", "powiedz", "zapłać", "opłać", "przelej", "wpłać", "ureguluj", "kup", "weź", "przynieś",
+  "przywieź", "zabierz", "odbierz", "oddaj", "zwróć", "wypełnij", "uzupełnij", "zrób", "zerknij", "spójrz", "popatrz",
+  "przejrzyj", "przeczytaj", "wpadnij", "przyjdź", "przyjedź", "pomóż", "popraw", "usuń", "zaktualizuj", "wybierz",
+  "zdecyduj", "zgłoś", "ustal", "dopisz", "wrzuć", "podrzuć", "rzuć okiem", "przygotuj", "przekaż", "zajmij się", "ogarnij",
+  "załatw", "odnów", "przedłuż", "zaloguj się", "zmień", "zweryfikuj", "skontaktuj się", "umów się", "określ", "wskaż",
+  "prześlijcie", "wyślijcie", "podeślijcie", "dajcie", "podajcie", "odpowiedzcie", "odpiszcie", "napiszcie", "zadzwońcie",
+  "potwierdźcie", "podpiszcie", "sprawdźcie", "powiedzcie", "zapłaćcie", "przelejcie", "weźcie", "przynieście", "zabierzcie",
+  "wypełnijcie", "uzupełnijcie", "zróbcie", "przejrzyjcie", "przyjdźcie", "wybierzcie", "zgłoście", "zerknijcie", "pomóżcie",
+  "doładuj", "zatwierdź", "zaakceptuj", "przypomnij", "zostaw", "nakarm", "podlej", "posprzątaj", "zarezerwuj", "zamów",
+  "przełóż", "przestaw", "wymień", "napraw", "dokończ", "wgraj", "dołącz", "załącz", "zeskanuj", "wydrukuj", "pożycz", "odwieź",
+]
+case = [
+  "zgłoszeni*", "ticket*", "tiket*", "sprawa", "sprawy", "sprawę", "sprawie", "spraw", "reklamacj*", "zapytani*", "incydent*",
+  "zleceni*", "wątek", "skarg*",
+]
+form = [
+  "formularz*", "panel*", "portal*", "platform*", "aplikacj*", "system zgłoszeń", "systemu zgłoszeń", "strefie klienta", "strefę klienta",
+  "biuro obsługi klienta", "ebok", "mbok", "epuap", "e puap", "pue", "ezus", "elektroniczny dziennik", "librus*", "vulcan", "bankowoś*",
+  "profil zaufany", "e urząd skarbowy", "e doręczeni*", "link*", "stron* internetow*", "e dziennik*", "dziennik* elektroniczn*",
+]
+job = [
+  "kopi* zapasow*", "backup*", "wdrożeni*", "synchronizacj*", "import", "eksport", "budowanie", "build", "pipeline", "zadanie cron",
+  "aktualizacj*", "migracj*", "odtwarzani*", "przywracani*", "skrypt*", "deploy*", "replikacj*",
+]
+# What the one that has not been done yet is called: "jeśli nie zapłacisz".
+answer = [
+  "zapłacisz", "zapłacicie", "zapłacą", "zapłaci", "opłacisz", "opłacą", "opłaci", "ureguluj*", "wpłyn*", "odpowie", "odpowiesz",
+  "odpowiecie", "odpowiedzą", "otrzymamy", "otrzymam", "dostaniemy", "dostanę", "potwierdz*", "prześl*", "dostarcz*", "przedłuż*",
+  "odnow*", "uzupełni*", "usunie*", "usuną", "zgłos*", "stawi*", "podpisz*", "podpisz", "odbierz*", "odbiorą", "zaktualizuj*",
+  "złoży*", "złożą", "odezw*", "dacie", "dasz", "da", "podejm*", "zostan* ~ {act}", "zostanie", "zostaną", "zweryfikuj*",
+  "dokon*", "zrobi*", "wyśl*", "przyjd*", "przyjedz*", "zwróci*", "zwrócą", "wyjaśni*", "spłac*", "przelej*", "doładuj*", "będzie",
 ]
 
 [words]
-suspended = ["{thing} ~~ {lock}", "{lock} ~ {thing}"]
-expires = ["(ważnoś*|domen*|licencj*|certyfikat*) ~~ (kończy|wygasa|wygaśnie|upływa|wygasła)"]
+suspended = [
+  "{thing} ~~ przestan* ~", "{thing} ~~ nie ~ (odnowion*|przedłużon*|opłacon* ~ zablok*)",
+  "{be} ~~ {locked}", "{thing} ~~ {locked}", "{locked} ~ {thing}", "{thing} ~~ {lock}", "{lock} ~ {thing}",
+  "(będziemy|jesteśmy|będę) (zmuszeni|zmuszona|zmuszony) ~~ ({lock}|{locking})", "(będziemy musieli|musimy|możemy|mamy prawo|będę musiał|będę musiała) ~~ {lock}",
+  "{locking} ~ {thing}", "(uniknąć|uniknięci*|groźb*|groz*|ryzyk*|zapobiec|zawiadomienie o|ostrzeżenie o|informacja o|skutkuj*|skutkować|spowoduj*|spowodować|planowan*|nastąpi|dojdzie do) ~ {locking}",
+  "(utrat*|utraci*|stracisz|stracą|stracicie|straci|tracisz|tracą|cofniemy|odbierzemy) ~ (dostęp*|praw*|ubezpieczeni*|uprawnie*|miejsc*|zasięg)",
+  "(nie masz|nie ma|brak|bez|nie mają) ~ (dostępu|prądu|ciepłej wody|zimnej wody|wody|gazu|ogrzewania|internetu|ubezpieczenia|ochrony ubezpieczeniowej)",
+  "(nie będzie|zabraknie) ~ (prądu|wody|gazu|ogrzewania|internetu|ciepłej wody|dostępu)",
+  "{thing} ~~ (nie (działa|działają|odpowiada|odpowiadają|otwiera|ładuje|jest dostępn*|są dostępn*|będzie dostępn*|będą dostępn*|będzie działa*|będą działa*|dział*)|niedostępn*|przestał* działać|przestanie działać|przestaną działać|padł*|leży)",
+  "(przestanie|przestaną|przestał*) działać ~ {thing}", "(niedostępn*|awari*) ~ (serwer*|usług*|stron*|sklep*|system*|dostęp*|kont*)",
+  "(klienci|użytkownicy|nikt|goście) ~~ nie (może|mogą|są w stanie) ~ (zamówić|zamawiać|zapłacić|zalogować|wejść|kupić|kupować|zamówi*)",
+  "nie (możemy|mogą|może) ~ (przyjmować|przyjąć) ~ (zamówie*|płatnoś*)", "(twój|twoja|twoje|pana|pani|państwa|wasz*) (sklep|logowanie|bot|biuro|reklam*|kampani*) ~~ {locked}",
+  "(dysk*|miejsc*|pamię*|skrzynk*|limit*|transfer*|quota) ~~ (zapełnion*|przepełnion*|pełn*|wyczerpan*|przekroczon*|kończy się|skończył*)",
+  "{job} ~~ (niekompletn*|nie wykonał*|z błędami|nie działa)", "(brak|brakuje|mało|koniec) ~ (miejsca|przestrzeni) ~ (na|w) ~", "{job} ~~ (nie powiod*|nie powiódł|nie udał*|nieudan*|zakończon* (błędem|niepowodzeniem)|zakończył* się (błędem|niepowodzeniem)|przerwan*|nie został* wykonan*|nie wykona*)",
+  "(nie powiod*|nie powiódł|nie udał*|nieudan*) ~ {job}", "wyrejestrowan* ~ (z ubezpieczenia|z urzędu|z kolejki)", "odcięcie ~ (prądu|wody|gazu|energii|mediów|dostaw*)",
+  "(sprzedaż|przyjmowanie zamówień|wysyłk*|realizacj*) ~~ {locked}", "{locked} ~ (sprzedaż|wysyłk*|realizacj*)",
+  "(wyłączymy|odetniemy|odłączymy|zablokujemy|zawiesimy|wstrzymamy) ~", "przerw* w (dostaw*|dostępie|świadczeniu|działaniu) ~ {thing}",
+]
+closed = [
+  "(wypowiadam|wypowiadamy|wypowiem) ~ (umow*|najem|najmu|współprac*)", "(rezygnuję|rezygnujemy|rezygnuje|rezygnują|wycofuj* się|odstępuj*) ~ (współprac*|z usług|z umowy|od umowy|najmu|z pracy|zlecenia|zamówienia|z oferty)", "(kończę|kończymy) ~ współprac*",
+  "{be} ~~ {closed}", "{thing} ~~ {closed}", "{closed} ~ {thing}", "{thing} ~~ {close}", "{close} ~ {thing}",
+  "(będziemy|jesteśmy|będę) (zmuszeni|zmuszona|zmuszony) ~~ ({close}|{closing})", "(będziemy musieli|musimy|możemy|mamy prawo|będę musiał|będę musiała) ~~ {close}",
+  "{closing} ~ {thing}", "(uniknąć|zapobiec|groźb*|ryzyk*|zawiadomienie o|informacja o|skutkuj*|skutkować|nastąpi|planowan*) ~ {closing}",
+  "(natychmiastow*|bez zachowania okresu) ~ {closing}", "{closing} ~ (trybie natychmiastowym|bez zachowania|bez wypowiedzenia)",
+  "(składam|składamy|złożyć|złożeni*|przesyłam|przesyłamy|wręczam*|załącz* ~) wypowiedzeni*", "wypowiedzenie ~ (umowy|najmu|pracy|warunków)",
+  "(bezpowrotnie|trwale|nieodwracalnie|ostatecznie) ~ ({closed}|{close}|utrac*|strac*)", "(wszystko|wszystkie) ~ (usuniemy|usunięt*|skasujemy|skasowan*|przepadn*|zniknie|znikną)",
+  "(utrat*|utraci*|stracisz|stracą|stracicie|przepadn*|przepada) ~ (dan*|plik*|kaucj*|zaliczk*|miejsc*|rezerwacj*|środk*|zadatk*|kolejk*|bilet*)",
+  "(zadatek|zaliczka|kaucja|miejsce|rezerwacja|bilet|wpłata|termin) ~~ (przepadnie|przepada|przepadł*)", "eksmisj*", "(opróżnić|opuścić|zwolnić|opróżnienie|opuszczenie) ~ (lokal*|mieszkani*|pokój|pokoju)",
+  "(oddamy|oddam|przekażemy|przekażę|sprzedamy|sprzedam|wynajmiemy|wynajmę|zaproponujemy|zaproponuję|zwolnimy) ~~ (komuś|innej|innemu|innym|kolejnej|kolejnemu|następnej|następnemu)",
+  "(miejsce|mieszkanie|termin|lokal|pokój|stolik) ~~ (przejdzie|trafi|otrzyma|dostanie|zostanie przyznan*|zajmie) ~~ (inn*|kolejn*|następn*|kto inny|ktoś)",
+  "(przesyłk*|paczk*|list|zamówieni*) ~~ (zostanie|zostaną|będzie|wróci|wrócą|odeślemy) ~ (zwrócon*|odesłan*|nadawcy|sprzedawcy)", "(zwrot|zwrócon*|odesłan*|wróci|wrócą) ~ do (nadawcy|sprzedawcy|magazynu)",
+  "(umow*|najem|najmu|kontrakt*) ~~ nie ~ (przedłużon*|przedłuży*|przedłużymy|odnowion*|odnowimy|przedłużać|przedłużę)", "nie (przedłużymy|przedłużamy|przedłużę|przedłużą) ~ (umow*|najmu|kontrakt*)",
+  "(wniosek|podanie|reklamacj*|kredyt*|zgłoszenie szkody|roszczeni*|odwołani*|kandydatur*|aplikacj*|prośb*) ~~ (odrzucon*|oddalon*|odmow*|nie został* (uznan*|przyjęt*|uwzględnion*|zaakceptowan*)|rozpatrzon* ~ (negatywnie|odmownie)|pozostanie bez rozpoznania|pozostawi* bez rozpoznania|pozostawion* bez rozpoznania)",
+  "(odmowa|odmowie|odmowę|odmawiamy|odmówiliśmy|odmówił*|odmówiono|odmówić) ~ (przyznania|wypłaty|wypłacenia|udzielenia|wydania|świadcz*|zwrotu|uznania|rejestracji|przyjęcia|kredytu|wizy)", "decyzj* odmown*",
+  "bez rozpoznania", "(skreśleni*|skreślon*|wykreśleni*|wykreślon*|usunięt*|usunięci*) ~ (z listy|z rejestru|ze studiów|z ewidencji|z kolejki)", "(zwolnieni*|zwolnion*) ~ (z pracy|grupow*|dyscyplinarn*)",
+  "(upadłoś*|syndyk*)", "(kończymy|zakończymy|zakończeni*) ~ (współprac*|świadczeni*|wsparci*|obsług*|działalnoś*)", "(zwolnimy|zwolnię) ~ (termin*|miejsc*|rezerwacj*)",
+  "(twój|twoja|twoje|pana|pani|państwa|wasz*) ~ {thing} ~~ {closed}", "(zamówienie|rezerwacj*|wizyt*|lot|rejs|termin) ~~ (anulowan*|odwołan*|anulujemy|przepadnie)", "(lot|rejs) ~ {closed}",
+]
+expires = [
+  "{dated} ~~ (kończy|kończą|skończy|skończą|skończył*|wygasa|wygasają|wygaśnie|wygasną|wygasł*|upływa|upływają|upłynie|upłyną|upłynął|upłynęł*|mija|mijają|minie|minął|minęł*|dobiega*|traci ważność|tracą ważność|straci ważność|straciły ważność|stracił* ważność|straci* moc|jest ważn* do|są ważn* do|nieważn*|przeterminowan*)",
+  "(kończy|kończą|skończy|skończył*|wygasa|wygasają|wygaśnie|wygasł*|upływa|upłynie|upłynął|upłynęł*|mija|minie|minął|dobiega* końca|traci ważność|traci moc) ~ {dated}",
+  "(kończy|kończą|skończył*) ci się ~", "(wygaśnięci*|upływ|zakończeni*|utrata) ~ (ważności|umowy|domen*|licencj*|certyfikat*|abonament*|subskrypcj*|polis*|gwarancj*|terminu)",
+  "(kończą|kończy|skończył*) ~ (środki|pieniądze|saldo|doładowanie|fundusze)", "(środki|saldo|doładowanie) ~ (kończą|kończy|skończył*|wyczerpan*|wyczerpał*)",
+  "(domen*|licencj*|abonament*|subskrypcj*|polis*|certyfikat*) ~ nie ~ (przedłużon*|odnowion*|opłacon*|przedłużył*)", "(ważn*|aktywn*) tylko do", "przestanie być (ważn*|obsługiwan*)",
+  "nie (będzie|będą|jest|są) (już|dłużej)? ~ (ważn*|wspieran*|obsługiwan*)", "(wymaga|wymagają) (przedłużenia|odnowienia)", "(ostatni* dzień|kończy się) ~ (przyjmowani*|składani*|nabor*|zapis*|rekrutacj*)",
+  "(nabór|rekrutacja|zapisy|składanie wniosków) ~~ (kończy|kończą|zakończy|zamyka|zamykamy|do)",
+]
+abuse = [
+  "(skarg*|zawiadomieni*|zgłoszeni*|doniesieni*) ~ (na|dotycząc*|odnośnie) ~ (twój|twoj*|pana|pani|państwa|wasz*|serwer*|ip|adres*|stron*|sklep*|treśc*|hałas*|zachowan*)", "(otrzymaliśmy|wpłynęł*|dostaliśmy|dostałem|dostałam|wpływają) ~ skarg*", "skarg* ~ (sąsiad*|najemc*|mieszkań*|lokator*)",
+  "(naruszeni*|naruszył*|naruszyli*|naruszają|narusza|naruszasz|łamie|łamią|złamani*|łamani*) ~ (praw*|regulamin*|zasad*|warunk*|umow*|polityk*|przepis*|licencj*|ciszy)", "(abuse|nadużyci*|nadużyć)",
+  "(nielegaln*|bezprawn*|niedozwolon*|zabronion*) ~ (treśc*|materiał*|działa*|plik*|aktywnoś*|udostępni*|wykorzysta*)", "(serwer*|ip|adres*|stron*|skrzynk*|kont*|witryn*) ~~ (rozsyła*|wysyła* ~ (spam*|niechcian*)|spam*|zainfekowan*|zhakowan*|przejęt*|skompromitowan*|złośliw*|atakuje|skanuje|phishing*|wyłudz*)",
+  "(spam*|atak*|skanowani*|phishing*|włamani*) ~~ (z|ze) (twojego|twojej|państwa|pana|pani|waszego|waszej|adresu|ip|serwera)", "(phishing*|fałszyw*|podszywa*) ~ (stron*|sklep*|formularz*) ~ (na|pod) ~ (twoim|twojej|państwa|serwer*|domen*)", "plagiat*", "(właściciel* praw|praw autorskich|prawa autorskie|praw* do znaku|znaku towarowego)",
+  "(ip|adres*|domen*|serwer*) ~~ (czarn* list*|blacklist*|na liście spam*)", "(zaprzestani*|zaprzestać|zaniechani*) ~ (narusze*|używan*|wykorzyst*|działa*)", "zakłócani* (ciszy|spokoju|porządku)",
+]
+legal = [
+  "(sądu|sądowi|sądem|sądow*|sądzie|sądami)", "sąd (rejonowy|okręgowy|apelacyjny|wojewódzki|najwyższy|pracy|wzywa|zobowiązuje|wydał|wyznaczył|postanowił)", "(pozew|pozwu|pozwem|pozwy|pozwan*)", "(komornik*|komornicz*|egzekucj*|egzekucyjn*)", "(windykacj*|windykacyjn*|windykator*)", "nakaz* zapłaty",
+  "(prokuratur*|prokurator*)", "(grzywn*|mandat|mandatu|mandaty|mandatem|mandatów)", "(kara|kary|karę|karą|kar) (umown*|pienięż*|porządkow*|grzywny|finansow*|administracyjn*|w wysokości|za)", "(nałożyć|nałożon*|nałożyliśmy|nakłada|naliczon*|naliczymy|grozi*) ~ (kar|kara|karę|kary|grzywn*|opłat* karn*|opłat* dodatkow*)",
+  "(krok*|działani*|konsekwencj*|drog*) (prawn*|sądow*|egzekucyjn*)", "(na drogę|drodze) (sądow*|postępowania)", "(wezwani*|zawiadomieni*|wezwan*) ~ (na rozpraw*|na przesłuchani*|na polic*|świadk*|do osobistego|do stawiennictwa|do usunięcia|do złożenia wyjaśnień|do uzupełnienia|do wydania)",
+  "(rozpraw*|przesłuchani*|posiedzeni* ~ sąd*)", "postępowani* (administracyjn*|sądow*|egzekucyjn*|karn*|wyjaśniając*|podatkow*|sprawdzając*|cywiln*|upominawcz*)", "(kontrol*) ~ (podatkow*|skarbow*|celno|celn*|zus|sanepid*|pip|inspekcj*|krajowej administracji|nadzor*)", "(urząd skarbowy|urzędu skarbowego|naczelnik urzędu) ~~ (wzywa|zawiadamia|kontrol*|wszcz*|nałożył|czynnoś*)", "czynnoś* sprawdzając*",
+  "(wszczęt*|wszczęci*|wszczynamy|wszczniemy) ~ (postępowani*|kontrol*|windykacj*|egzekucj*)", "(zajęcie|zajęciu|zajęcia) ~ (wynagrodzeni*|rachunk*|kont*|wierzytelnoś*|komornicz*)", "(big infomonitor|rejestr* dłużnik*|krd|krajowy rejestr długów|krajowego rejestru długów|list* dłużnik*|biura informacji gospodarczej)",
+  "(imieniu|zlecenie) ~ (moj* mandant*|moj* klient*|mocodaw*|wierzyciel*)", "(radca prawny|adwokat*|kancelari*) ~~ (wzywa*|w imieniu|reprezentuj*|zlec*|pełnomocnik*)", "przedsądow*", "(wydano|doręczamy|zapadł*) ~ (decyzj*|wyrok*|postanowieni*)", "(cesj*|sprzedaż) ~ (wierzytelnoś*|dług*)", "(akt oskarżenia|zarzut*|podejrzan*) ~~ (sąd*|polic*|prokurat*|sprawie)",
+  "stawiennictw* ~ obowiązkow*", "obowiązkow* stawiennictw*",
+]
 overdue = [
-  "(zaległoś*|zaległe*|windykacj*|nieopłacon*|przeterminowan*)", "wezwanie do (zapłaty|uregulowania)",
-  "brak (wpłaty|zapłaty)",
+  "dłużnik*", "(kara|kary|odsetki|należność|dług) ~ (nalicza*|rośnie|rosną|narasta*)",
+  "(zaległoś*|zaległy|zaległa|zaległe|zaległych|zaległej|zaległą|zaległego|zalega|zalegasz|zalegają|zaleganie)", "(nieopłacon*|niezapłacon*|nieuregulowan*|przeterminowan*|niespłacon*|nieuiszczon*)", "(wezwani*|monit*|ponagleni*) ~ (do zapłaty|do uregulowania|do spłaty|płatnoś*|zapłat*)", "(wezwanie do zapłaty|przypomnienie o (płatnoś*|zapłac*|opłac*|zaległ*|niezapłac*))", "monit (nr|numer|1|2|3)",
+  "brak (wpłat*|zapłat*|płatnoś*|opłat*)", "(nie (otrzymaliśmy|otrzymałem|otrzymałam|odnotowaliśmy|zaksięgowaliśmy|wpłynęł*|wpłynął|dotarł*|zaksięgowano|odnotowano|doszł*|przyszł*|przyszedł|widzę|widzimy|mamy|mam|dostaliśmy|dostałem|dostałam)) ~~ ({bill}|wpłat*|odpowiedzi|pieniędzy|{paper})",
+  "({bill}|wpłat*|odpowiedź) ~~ nie (wpłynęł*|wpłynął|dotarł*|został* ~ (zapłacon*|opłacon*|spłacon*|wpłacon*|uregulowan*|zaksięgowan*|uiszczon*)|jest (opłacon*|zapłacon*|uregulowan*)|są opłacone|doszł*|przyszł*|przyszedł)", "(zadłużeni*|dług|długu|długi|długiem|niedopłat*)", "(jest|są|był*) (przeterminowan*|po terminie)", "po terminie ~ (płatnoś*|zapłat*|zwrot*)", "minął termin ~ (płatnoś*|zapłat*|zwrot*|składani*|oddani*)", "termin ~ (płatnoś*|zapłat*|zwrot*) ~ (minął|upłynął)",
+  "(do dziś|do dzisiaj|do tej pory|do dnia dzisiejszego|nadal|wciąż|ciągle|jeszcze) ~ nie (otrzym*|dosta*|wpłynę*|wpłynął|zapłac*|ureguluj*|uregulow*|przelał*|oddał*|zwrócił*|odesłał*|złoży*|dostarcz*|przesła*|odpowied*|podpisa*|został* (opłacon*|zapłacon*|podpisan*|zwrócon*))", "(ostatnie|drugie|trzecie|kolejne|ponowne|ostateczne|powtórne) (przypomnienie|wezwanie|ostrzeżenie|ponaglenie|upomnienie)", "upomnieni*",
+  "(wisisz|jesteś|jest pan|jest pani|są państwo) (mi|nam|winien|winny|winna|winni) ~", "(odsetk*|odsetek) ~ (za zwłokę|za opóźnieni*|ustawow*|karn*|nalicz*)", "(po raz (drugi|trzeci|kolejny|ostatni)|ponownie) ~ (prosz*|pros*|przypomin*|wzywa*|pisz*|zwraca*)", "(zwlekasz|zwłok* z ~ zapłat*|opóźni* ~ (płatnoś*|zapłac*|spłac*|wpłac*))", "(kwota|suma|razem|saldo) do zapłaty ~~ (po terminie|zaległ*)", "ujemne saldo", "saldo ~ ujemne",
 ]
-payment_failed = ["(płatnoś*|przelew*) ~~ (odrzucon*|nie powiod*|nieudan*)"]
-legal = ["(komornik*|komornicz*)", "postępowani* ~ sądow*", "kar* (porządkow*|umown*|pienięż*)"]
+payment_failed = [
+  "(przelew|płatność|wpłata|wypłata|pieniądze) ~ (wrócił*|cofnął|cofnęł*|został* zwrócon*)", "(zły|błędny|nieprawidłowy|niepoprawny) (numer konta|numer rachunku|iban)",
+  "({bill}|płatnoś*|przelew*|kart*|transakcj*|obciążeni*|polecenie zapłaty|polecenia zapłaty|zleceni* stał*) ~~ (odrzucon*|odrzucił*|nie powiod*|nie powiódł|nieudan*|nie udał*|nie przeszł*|nie przeszedł|nie został* (zrealizowan*|zaksięgowan*|przyjęt*|pobran*|wykonan*)|odmow*|cofnięt*|zwrócon*|nie mogł* (być|zostać))", "(nieudan*|odrzucon*|niezrealizowan*) ~ (płatnoś*|przelew*|transakcj*|prób* (pobrani*|płatnoś*|obciążeni*)|poleceni* zapłaty)",
+  "(nie udało się|nie mogliśmy|nie możemy|nie byliśmy w stanie|nie zdołaliśmy) ~ (pobrać|pobrania|obciążyć|zrealizować|przetworzyć|ściągnąć|odnowić|zaksięgować|wypłacić|zwrócić|przelać) ~", "(brak|brakuje|niewystarczając*|za mało|niedostateczn*) ~ (środków|środki|pokrycia|pieniędzy)", "(problem*|błąd|kłopot*) ~ (z|ze|przy|podczas) ~ (płatnoś*|płatnością|kart*|obciążeni*|przelew*|pobrani*)",
+  "bank ~ (odrzucił|odmówił|zwrócił|cofnął|nie zrealizował)", "(kart*|metod* płatności) ~~ (straciła ważność|wygasła|nieważn*|nieprawidłow*|nie działa|została odrzucona|odrzucona|wygasa)",
+]
 demand = [
-  "(należy|trzeba|musi pan|musi pani|muszą państwo) ~ (złożyć|zapłacić|przesłać|podać|uregulować|dostarczyć|podpisać|potwierdzić)",
-  "(wzywa|wzywamy) ~",
+  "(należy|trzeba|musisz|musicie|powinieneś|powinnaś|powinniście) ~", "(musi|powinien|powinna) (pan|pani) ~", "(pan|pani) (musi|powinien|powinna) ~", "(muszą|powinni) (państwo|się|być) ~", "państwo (muszą|powinni) ~", "(ktoś|jeden|wszyscy|każdy|dziecko|pacjent|najemca|właściciel*|rodzic*|uczestnic*|pracowni*) ~ (musi|muszą|powinien|powinni|powinno) ~",
+  "(potrzebuję|potrzebujemy|potrzebna|potrzebny|potrzebne|potrzebni|potrzeba) ~", "(muszę|musimy) ~~ (wiedzieć|mieć|dać|przekazać|potwierdzić|zamówić|zarezerwować|złożyć|wysłać|zamknąć|odpowiedzieć|oddać|podać|zgłosić|zapłacić|kupić|ustalić|zdecydować|powiadomić|poinformować|dostać|otrzymać)",
+  "(wymagan*|wymaga|wymagają|wymagamy|konieczn*|niezbędn*|obowiązkow*|obligatoryjn*) ~", "(jest|są|jesteś|został*) ~ zobowiązan*", "zobowiązan* ~ (do|jest|są)", "(zobowiązujemy|zobowiązuje|wzywamy|wzywam|wzywa się|wzywa|żądamy|żądam|żąda) ~", "wezwan* do ~", "wezwani* do ~",
+  "(w przeciwnym (razie|wypadku|przypadku)|w innym (razie|wypadku|przypadku)|bo inaczej|inaczej|w razie (braku|niedotrzymania|niewykonania|niezapłac*|nieuregulowania|niestawi*|nieotrzymania|niedostarczenia|zwłoki)|w przypadku (braku|niedotrzymania|niezapłac*|nieuregulowania|niestawi*|nieotrzymania|niedostarczenia|nieopłac*|niewykonania|nieusunięcia|nieodebrania))",
+  "(brak|nieuregulowanie|niezapłacenie|niestawi*|niezłożenie|niedostarczenie|nieusunięcie) ~~ (spowoduj*|skutkuj*|będzie skutkow*|oznacza*|traktuj*|potraktuj*|uznamy|uzna*)", "(jeśli|jeżeli|gdy|dopóki|o ile) ~~ nie ~ {answer}", "(bez|do czasu) ~ (tego|podpis*|dokument*|potwierdz*|odpowied*|zgod*|decyzj*|wpłat*|opłac*|dopełnieni*|przesłani*|uzupełnieni*) ~~ nie",
+  "(brakuje|brak|nie ma|nie mamy|nie mam|czekamy na|czekam na|oczekujemy|oczekuję) ~ {paper}", "(czekam|czekamy) (tylko|jeszcze|już tylko)? na ~ (twoj*|twój|pana|pani|państwa|wasz*|decyzj*|potwierdzeni*|odpowied*|wpłat*|podpis*)", "{paper} ~~ (jest|są|będzie|będą)? (potrzebn*|wymagan*|niezbędn*|konieczn*)",
+  "(termin|terminem|terminu|terminy) (płatności|zapłaty|odpowiedzi|składania|złożenia|zgłoszeń|zgłoszenia|zwrotu|oddania|spłaty|wpłaty|rejestracji|odbioru|realizacji|nadsyłania|wykonania|usunięcia|przesłania|zapisów|wniesienia|na)", "(ostateczny|ostatni|ostatnim|nieprzekraczalny|nieprzekraczalnym|krańcowy) (termin|dzień|dniem|terminem|terminie|moment|dzwonek)", "(deadline*|dedlajn*)", "(płatn*|do zapłaty|wymagaln*) (do|w terminie|dnia|natychmiast)",
+  "(masz|macie|ma (pan|pani)|mają państwo|państwo mają|pozostał*|zostało|został|zostały) ~ (czas|dni|dzień|godzin*|tydzień|tygodni*|termin)", "(masz|macie|mamy) (czas)? (tylko|jeszcze|już tylko)? do ~", "(żeby|aby|by) uniknąć ~", "(trzymam|trzymamy|czekamy|czekam|wstrzymamy) ~ (tylko|najdłużej|maksymalnie)? do ~",
+  "(przysługuje|można|może pan|może pani|mogą państwo|możesz) ~ (odwołani*|wnieść ~ (odwołani*|sprzeciw*|skarg*|zażaleni*)|odwołać się|złożyć (odwołani*|sprzeciw*|wyjaśnieni*|zastrzeżeni*))", "(odwołanie|sprzeciw|zażalenie|zastrzeżenia|uwagi) ~ (wnieść|wnosi się|złożyć|zgłaszać|zgłosić|składa się|można)", "od (niniejsz*)? (decyzji|wyroku|postanowienia|nakazu) ~ (przysługuje|służy) ~ (odwołani*|sprzeciw*|skarg*|zażaleni*|apelacj*|środek)", "(po tym|po tym terminie|po upływie|po tej dacie|później) ~~ nie (będzie|będziemy|przyjm*|da się|możemy|uwzględni*|można)",
+  "(prosi|proszą|prosił|prosiła|pyta|wymaga|wymagają|chce|chcą) (cię|pana|panią|państwa|od nas|od ciebie|o ~ {paper})", "(czeka|czekają) ~ na ~ (ciebie|twoj*|twój|pana|panią|państwa|{paper})", "(jestem|będę|jesteśmy|będziemy) ~ (dostępn*|osiągaln*|w biurze|na miejscu|uchwytn*) ~ (tylko|jedynie)? do ~", "nie ~ (odkładać|zwlekać|odkładaj*|zwlekaj*)", "(jesteś|jest pan|jest pani|są państwo) ~ (potrzebn*|proszon*|wezwan*)", "(zostali*|został*) ~ (wyznaczon*|wezwan*|zobowiązan*|poproszon*)", "(prosimy|proszę) ~ (być|przebywać) ~ (w domu|na miejscu|obecn*)", "(obecność|dostęp do (lokalu|mieszkania|licznik*)) ~ (obowiązkow*|konieczn*|wymagan*|zapewnić)", "(zapewnić|zapewnienie|udostępnić|udostępnienie) ~ (dostęp*|obecnoś*|lokal*|mieszkani*)", "ktoś ~ (będzie|był|była|być) ~ (w domu|na miejscu)",
+  "(czy)? (zdążysz|zdążycie|zdąży pan|zdąży pani|zdążą państwo|wyrobisz|wyrobicie|dasz radę|dacie radę) ~", "(daję|dajemy|damy|dam|wyznaczamy|wyznaczam|wyznacza) ~ (ci|panu|pani|państwu|wam|termin*|czas)", "(przesyłk*|paczk*|list|awizo|zamówienie) ~~ (czeka|do odbioru|odebrać|odbierz)", "(do odbioru|odbiór|odebrać ~) (do|najpóźniej|w ciągu|tylko)", "(nie (dokończył*|dokończyli*|wypełnił*|wypełnili*|podpisał*|podpisali*|potwierdził*|przesłał*|przesłali*|złożył*|złożyli*|oddał*|odebrał*|zwrócił*|uzupełnił*|zaktualizował*|wybrał*|wybrali*|odpowiedział*|odpowiedzieli*)) ~",
+  "(nie zapomnij*|zapomniał*|zapomnieli*) ~", "(chce|chcą|chcę|chcemy|musi|muszą) ~ (mieć|dostać|otrzymać|zobaczyć) ~", "pamiętaj* ~ (o|żeby|by|aby|że) ~", "(najwyższy czas|najwyższa pora|pora|czas) ~ {act}", "(wymagane|konieczne|niezbędne|potrzebne) (jest)? ~ (działani*|podjęci*)", "(ma|mają|macie|masz) ~ (być|zostać|zrobić|oddać|wysłać|złożyć|zapłacić|przyjść|się stawić) ~", "kto ~ (jeszcze)? nie ~ (zapłacił|oddał|wpłacił|złożył|podpisał|dał|zapisał|przyniósł) ~", "(ci|ty|wy|państwo) ~ musi* ~",
 ]
-request = ["(prosimy|proszę|prosi się) o ~", "prosimy ~ (przesłać|zapłacić|podać|potwierdzić|uregulować)"]
+request = [
+  "(zrzućcie się|zrzucamy się|składamy się|zbieramy na|składka na) ~",
+  "(czy)? ~ (skończysz|skończycie|zrobisz|zrobicie|wyślesz|wyślecie|prześlesz|przyjdziesz|przyjdziecie|przyjedziesz|przyjedziecie|będziesz|pojedziesz|odbierzesz|kupisz|weźmiesz|oddasz|dasz|pomożesz|zadzwonisz|zdążysz|załatwisz|napiszesz|potwierdzisz|potwierdzacie|potwierdzasz|bierzesz|bierzecie|wchodzisz|wchodzicie|piszesz się|podjedziesz|przywieziesz|zostaniesz)",
+  "(proszę|prosimy|prosi się|poprosimy|poproszę|prosiłbym|prosiłabym|prosilibyśmy|upraszamy|uprasza się) ~", "(prośba|prośbę|prośbą) ~ (o|żeby|aby|by|do)", "mam (do (ciebie|pana|pani|państwa|was))? ~ prośbę", "(uprzejmie|bardzo|gorąco|serdecznie|pilnie) (proszę|prosimy|proszą)", "(zwracam*|zwróci*) się ~ z (prośbą|pytaniem|wnioskiem) ~",
+  "(czy)? (mógłby|mogłaby|może|zechciałby|zechciałaby|byłby|byłaby) (pan|pani|ktoś) ~", "(czy)? (pan|pani) (mógłby|mogłaby|może) ~", "(czy)? (mogliby|mogłyby|mogą|zechcieliby|byliby|zechcą) państwo ~", "(czy)? państwo (mogliby|mogą) ~", "(czy)? (możesz|mógłbyś|mogłabyś|możecie|moglibyście|mogłybyście|zechcesz|dałbyś|dałabyś|chcesz|chciałbyś|chciałabyś|dalibyście) ~",
+  "{do}", "(proszę|to|więc|zatem|no) {do} ~", "(czy)? (mogę|możemy|mogłabym|mógłbym|moglibyśmy|mogłybyśmy) ~ (prosić|poprosić|liczyć na) ~", "(prosi|proszą|prosił|prosiła|prosili) ~ (o|żeby|aby|by) ~", "(musimy|powinniśmy) (się|pilnie|jeszcze|koniecznie|szybko)? (spotkać|porozmawiać|pogadać|omówić|ustalić) ~", "(chciałbym|chciałabym|chcielibyśmy|chciałaby|chciałby|wolałbym|wolałabym) ~ (porozmawiać|omówić|spotkać|umówić|porozmawiać|mieć|dostać|otrzymać) ~", "(daj*|dać|dajcie|proszę dać) ~ znać", "(daj*|proszę dać|prosimy dać) ~ odpowiedź", "(będę|będziemy|byłbym|byłabym|bylibyśmy) ~ (wdzięczn*|zobowiązan*) ~ (za|jeśli|gdyby|o)", "(czekam|czekamy) ~ (na)? ~ (odpowied*|wiadomoś*|informacj*|decyzj*|sygnał|telefon|odzew|potwierdz*|opini*|uwagi)", "(z góry)? (dziękuję|dziękujemy|dzięki) za (przesłanie|odpowiedź|szybką odpowiedź|informację|pilną|potwierdzenie|opłacenie|podesłanie) ~",
+  "(co|jak) ~ (sądzisz|myślisz|sądzicie|myślicie|uważasz|pan sądzi|pani sądzi|państwo sądzą|powiesz|powiecie|na to)", "(co z|jak tam|jak idzie|jakie|jaki) ~ (status*|postęp*|decyzj*|z {paper}|{paper})", "(czy)? ~ (pasuje|pasowałoby|odpowiada|odpowiadałby|odpowiadałoby) (ci|panu|pani|państwu|wam|tobie) ~", "(chciałbym|chciałabym|chcielibyśmy|chciałem|chciałam|chcę|chcemy) ~ (zapytać|poprosić|prosić|dowiedzieć|spytać|wiedzieć|ustalić|potwierdzić|usłyszeć)",
+  "(na kiedy|do kiedy|o której|kiedy) ~ (możesz|możecie|pan|pani|państwo|będziesz|mogę|możemy|dasz|da)", "(zalecamy|zaleca się|zalecane jest|rekomendujemy|radzimy|sugerujemy) ~", "(kto|ktoś|czy ktoś) ~ (może|mógłby|chce|chciałby|weźmie|pomoże|idzie|jedzie|przyniesie|odbierze) ~", "(potrzebna|potrzebuję|przyda się|przydałaby się|przydałoby się) ~", "(może|mogłabyś|mógłbyś) (byś|byście|spotkamy|umówimy|zadzwonisz|wpadniesz|zrobisz) ~", "(niech|niechaj) ~ (pan|pani|państwo|ktoś|każdy) ~",
+  "(wypełnij|prześlij|podpisz|dostarcz|odeślij|złóż|skontaktuj|opłać|doładuj|przedłuż|odnów|zaktualizuj|potwierdź|zweryfikuj) ~", "(chciałby|chciałaby|chcieliby|chce|chcą) ~ (wiedzieć|poznać ~ (odpowied*|zdani*|decyzj*)|usłyszeć)", "(ustosunkuj*|odnie* się) ~ do ~",
+]
+now = [
+  "jak (najszybszy|najszybszą|najszybsze|najszybszego)", "w pierwszej kolejności",
+  "(niezwłocznie|natychmiast|natychmiastow*|bezzwłocznie|bezzwłoczn*|niezwłoczn*|pilnie|pilne|pilna|pilny|na już|na teraz|od razu|jak najszybciej|jak najprędzej|możliwie najszybciej|najszybciej jak|w trybie pilnym|w trybie natychmiastowym|bez zbędnej zwłoki|bez zwłoki|asap|czym prędzej)",
+]
+# The words of a loss itself, to see whether they are denied.
+core = [
+  "{locked}", "{lock}", "{locking}", "{closed}", "{close}", "{closing}", "zaległoś*", "zadłużeni*", "przeterminowan*", "wygasa", "wygaśnie",
+  "wygasł*", "nadużyc*", "przerw", "przerwy", "awari*", "narusze*", "opóźnie*", "kary", "opłat karnych", "przepadn*", "odsetek",
+]
+service = [
+  "{thing}", "(twój|twoja|twoje|pana|pani|państwa|wasz*|nasz*) ~ {thing}", "bez ~ (uprzedzenia|ostrzeżenia|powiadomienia|zapowiedzi)", "(twój|pana|pani|państwa|wasz) (sklep|bot|lokal|biuro)",
+]
+mine = [
+  "(twój|twoja|twoje|twoim|twojego|twojej|twoją|twoich|pana|pani|pańsk*|państwa|wasz*) ~ {thing}", "{thing} (pana|pani|państwa) ~", "(należąc*|przypisan*|zarejestrowan*) ~ (do|na) (ciebie|pana|panią|państwa)",
+]
+# Things whose blocking, closing or ending is no loss to the reader.
+other = [
+  "atak*", "prób*", "nadawc*", "obraz*", "zdjęci*", "spam*", "reklam*", "komentarz*", "powiadomieni*", "filtr*", "zapor*", "firewall*", "ruch", "ruchu",
+  "ulic*", "drog*", "dróg", "sklep", "sklepy", "sklepu", "biuro", "biura", "biurem", "oddział*", "filia", "filie", "filii", "bibliotek*", "muzeum", "restauracj*", "ofert*",
+  "akcj*", "promocj*", "rabat*", "kod", "kodu", "kody", "kupon*", "link", "linku", "linki", "sesj*", "zaproszeni*", "ankiet*", "głosowani*", "zgłoszeni*", "ticket*",
+  "tiket*", "sprawa", "sprawy", "sprawę", "sprawie", "zapytani*", "spotkani*", "zebrani*", "drzwi", "okn*", "bram*", "furtk*", "bot", "boty", "koszyk*", "produkt*", "zadani*",
+  "pytani*", "dyskusj*", "incydent*", "alert*", "alarm*", "wydarzeni*", "imprez*", "basen*", "szkoł*", "przedszkol*", "kuchni*", "błąd", "błędu", "błędy", "problem*", "usterk*", "luk*",
+  "podatnoś*", "podatność", "garaż*", "parking*", "stołówk*", "kawiarni*", "siłowni*", "saun*", "plac*", "kin*", "teatr*", "sala", "sali", "sale", "urząd*", "urzęd*", "przychodni*", "gabinet*", "poradni*",
+  "recepcj*", "konkurs*", "wyprzedaż*", "prac*", "etap*", "wakacj*", "feri*", "urlop*", "most*", "przejazd*", "przejści*", "tunel*", "tramwaj*", "autobus*", "lini*", "kurs*", "prace serwisowe", "konserwacj*", "wątek", "wątku",
+  "issue*", "pull request*", "gałąź", "gałęzi", "stare kopie", "starsze", "stary", "sezon*", "gra", "gry", "mecz*", "koncert*", "kasa", "kasy", "punkt*", "lad*", "plik* tymczasow*", "webinar*", "newsletter*", "lodowisk*",
+]
 not_needed = [
-  "(można|mogą państwo) ~ (zwrócić|zmienić|złożyć)",
-  "nie ~ (trzeba|musi|muszą|należy|potrzeba|wymagane|jest wymagane) ~", "(prosimy|proszę) ~ nie ~",
-  "brak zaległości",
+  "nie (musisz|musicie|musi|muszą|muszę|musimy|trzeba|należy|potrzeba|potrzebujesz|potrzebują|potrzebujecie|wymaga|wymagają|wymagamy|wymagan*|jest (wymagan*|konieczn*|potrzebn*|niezbędn*)|są (wymagan*|konieczn*|potrzebn*)|ma (potrzeby|konieczności|pośpiechu)) ~", "nic ~ (nie)? ~ (musisz|musicie|musi|trzeba|muszą|robić)", "(żadn*|dodatkow*) ~ (działa*|czynnoś*|opłat*) ~ nie ~ (wymagan*|potrzeb*|konieczn*|trzeba|są)", "nie ~ (podejmować|robić) ~ (żadnych|nic|działań)",
+  "(proszę|prosimy) ~ (nie|zignorować|ignorować|pominąć|o zignorowanie|o niepodawanie|o nieodpowiadanie) ~", "(brak|nie ma|nie masz|nie posiada*|nie mają|bez) ~ (zaległoś*|zadłuże*|zastrzeż*|blokad*|przerw|utrudnie*|ograniczeń|opłat|limitu|limitów|zobowiązań|kary)", "(zaległoś*|zadłużeni*|dług*|sald*) ~ (wynosi)? (0|0 , 00|0 zł|zerowe|uregulowan*|spłacon*)", "(wezwani*|przypomnieni*|wiadomość|monit*|pismo) ~~ (bezprzedmiotow*|nieaktualn*|za niebył*)",
+  "(jeśli|jeżeli|o ile) ~~ (już|został*) ~ (zapłac*|opłac*|uregulow*|dokona*|wpłac*|przesła*|wysła*)", "(został*|jest|są|był*|już) (już|w całości|całkowicie|w pełni)? (opłacon*|zapłacon*|uregulowan*|spłacon*|zaksięgowan*)", "(możesz|możecie|może (pan|pani)|mogą państwo|można|mogą) ~ (zrezygnować|anulować|wypisać|zwrócić|zmienić|odwołać|wypowiedzieć|skorzystać|nadal|dalej|spokojnie|dowolnym momencie|bezpłatnie|w każdej chwili)",
+  "(bezpłatn*|darmow*) (anulowani*|zwrot*|odwołani*|rezygnacj*)", "(w każdej chwili|w dowolnym momencie|kiedy chcesz) ~", "(nie wpłynie|nie wpływa|nie będzie miał* wpływu|bez wpływu) ~", "(nie spiesz się|bez pośpiechu|nie ma pośpiechu|nie przejmuj się|nie martw się|proszę się nie martwić|spokojnie)", "nie (powinno|powinny|spowoduj*|planujemy|przewidujemy|przewidziano|grozi) ~", "(do (wiadomości|informacji)|tylko informacyjnie|dla informacji|wyłącznie informacyjn*|charakter informacyjny|fyi)",
+  "(nie zapomnimy|przypomnimy|zadbamy|zajmiemy się)", "(zdjęt*|zdjęliśmy|usunęliśmy|usunięt*|odwołan*|cofnięt*|zniesion*) ~ {locking}", "(zażegnan*|rozwiązaliśmy ~ problem*|usunęliśmy ~ (awari*|usterk*|błąd))", "(działa|działają|działał*|był* dostępn*|są dostępn*|pozostan* dostępn*|pozostaje dostępn*) ~ (normalnie|prawidłowo|poprawnie|bez (zmian|przerwy|zakłóceń)|przez cały)", "(stare|starsze|poprzednie|nadmiarowe) (kopie|backupy|pliki|wersje) ~ {closed}",
+  "nie (podawaj*|udostępniaj*|przekazuj*|klikaj*|odpowiadaj*|otwieraj*|instaluj*|wysyłaj*)", "nikomu ~ nie ~", "(witamy|zapraszamy) ~", "(miłego|wesołych|udanego|smacznego|szczęśliwego|spokojnych) ~", "(nie chcesz|nie chce (pan|pani)|nie chcą państwo) ~ (otrzymywać|dostawać)", "(wróć* do zdrowia|wracaj* do zdrowia|odpocznij*|odpoczywaj*|trzymaj* się|baw* się dobrze|uważaj* na siebie|daj spokój)",
+  "(anulował*|anulowali*|odwołał*|zrezygnował*|zakończył*) (klient*|kupując*|gość|użytkownik)", "(klient*|kupując*|gość) ~ (anulował*|odwołał*|zrezygnował*)", "(krótk*|chwilow*|kilkuminutow*) ~ (przerw*|niedostępnoś*|utrudnieni*)", "(może|mogą) ~ (wystąpić|pojawić się) ~ (krótk*|chwilow*|przerw*)", "nie (kupuj*|bierz|bierzcie|przynoś*|przywoź*|przychodź*|przyjeżdżaj*|dzwoń*|pisz|piszcie|czekaj*|rób|róbcie|przejmuj*|martw*) ~", "(jeśli|jeżeli) (chcesz|chcecie|masz ochotę|chce pan|chce pani|chcą państwo|wolisz) ~", "0 (błędów|nieudanych)", "(wymagan*|konieczn*) (restart|ponowne uruchomienie|działani*|reakcj*|akcj*) : nie", "(usunięt*|zablokowan*|błęd*|nieudan*) : 0", "nowy termin zwrotu", "(przesunęliśmy|przedłużyliśmy|wydłużyliśmy|przesunięt*|wydłużon*) ~ termin* ~", "nikt nie czeka na ~",
 ]
-offer = ["w (razie|przypadku) ~ (pytań|wątpliwości|problemów)"]
-as_asked = ["na (pana|pani|państwa) (prośbę|życzenie)"]
-disclaimer = ["nie jest ~ adresatem", "nie ~ (wysyłamy|prosimy|pytamy) ~~ (haseł|hasła|hasło|linków|kodów)"]
+# A conditional offer of help or a service line: its verb asks for nothing.
+offer = [
+  "(w razie|w przypadku|jeśli|jeżeli|gdyby|przy) ~~ (pytań|pytania|wątpliwości|problemów|problemy|trudności|kłopotów|pomocy|pomoc)", "(jeśli|jeżeli) ~~ nie ~ (zakładał*|składał*|prosił*|rejestrował*|zamawiał*|logował*|zlecał*|dokonywał*|inicjował*|wysyłał*|wnioskował*|robił*|zmieniał*)", "(jeśli|jeżeli) to nie (ty|pan|pani|państwo) ~ (zignoruj|pomiń|proszę zignorować|nie rób|usuń tę)", "(jesteśmy|pozostajemy|pozostaję) ~ do ~ dyspozycji", "(służymy|chętnie) ~ (pomoc*|pomoż*|odpowie*)", "(zapraszamy|zachęcamy) ~",
+  "(wypisz się|wypisać się|zrezygnuj z|rezygnacj* z (otrzymywania|subskrypcji newslettera)|anuluj subskrypcję|wypisz mnie|zarządzaj ~ (powiadomieni*|subskrypcj*|ustawieni*))", "(obserwuj|polub|śledź|dołącz do|odwiedź|poznaj|odkryj|przekonaj się|skorzystaj|wypróbuj|zainspiruj|sięgnij|ciesz|zyskaj|zgarnij|oszczędź|oszczędzaj|złap|wygraj|nie przegap) ~", "(kup|zamów|kupuj|zapisz się|zarezerwuj|sprawdź|dowiedz się|czytaj|przeczytaj|zobacz|pobierz|wybierz|znajdź) (teraz|już|dziś|więcej|ofertę|nowości|szczegóły|online|kolekcję|promocj*|najlepsze|prezent*|na blogu|nasz*|swój|swoją)", "(oceń|oceńcie|podziel się|zostaw|wystaw|napisz) ~ (opini*|wrażeni*|recenzj*|zakup*|obsług*|ocen*|produkt*)",
+  "(zadzwoń|napisz|pisz|dzwoń|skontaktuj się|proszę dzwonić|prosimy dzwonić|prosimy pisać) (do nas|z nami|na infolinię|z infolinią|z biurem|z obsługą)", "(masz|mają państwo|ma pan|ma pani) ~ (pytania|pytanie|wątpliwości)", "nie wahaj* się", "śmiało ~", "(jeśli|jeżeli) ~~ (zgub*|skradzion*|kradzież*|podejrzewa*|zauważy*|utrac*) ~", "(jeśli|jeżeli|gdy|w razie) ~~ (pogorsz*|nasil*|nie ustąpi*|powtórzy*|powtórz*|ponownie wystąpi*|wróci)", "(zobacz|otwórz|wyświetl*) ~ (w przeglądarce|online)",
+]
+service_question = [
+  "(masz|macie|mają państwo|ma pan|ma pani|jakieś|dodatkowe|inne)? ~ (pytania|wątpliwości|pytanie)", "(potrzebujesz|potrzebują państwo|potrzebna) ~ (pomoc*|porad*|wsparci*|czegoś)", "nie (chcesz|chce pan|chce pani|chcą państwo) ~ (otrzymywać|dostawać) ~", "(nie pamiętasz|zapomniał*) ~ (hasła|hasło)", "(nie)? (widzisz|widać|wyświetla) ~", "(dlaczego|czemu) ~ (otrzymujesz|dostajesz|otrzymuje pan|otrzymują państwo|to dostaj*) ~", "(wiesz|wiecie|wiedział*|czy wiesz) ~ że ~", "(szukasz|marzysz|planujesz|chcesz) ~", "(zadowolon*|jak oceniasz|jak się podobał*) ~",
+]
+disclaimer = [
+  "(jeśli|jeżeli|gdy|gdyby) ~ (otrzymasz|dostaniesz|otrzymają państwo|otrzyma pan|otrzyma pani) ~ (wiadomość|sms|smsa|telefon|e mail|maila) ~~ (że|z prośbą|z informacją)",
+  "(jeśli|jeżeli) ~~ (nie jest ~ (adresatem|odbiorcą)|omyłk*|pomyłk*|przez pomyłkę)", "nie (jesteś|jest pan|jest pani|są państwo) ~ (adresatem|odbiorcą|adresatami)", "(poufn*|zastrzeżon*) ~ (informacj*|treś*|wiadomoś*|wyłącznie|dla)", "(wiadomość|informacje|treść|e mail) ~~ (poufn*|przeznaczon* ~ (wyłącznie|dla))", "(rozpowszechniani*|kopiowani*|ujawniani*) ~~ (zabronion*|zakazan*|niedozwolon*|bezprawn*)", "(nigdy) ~ nie ~ (prosimy|pytamy|wysyłamy|poprosimy|poprosi|zapyta|żądamy)", "nie ~ (wysyłamy|prosimy|pytamy|poprosi*) ~~ (haseł|hasła|hasło|linków|kodów|pin|kod|danych logowania|dane karty)",
+  "(sąd rejonowy|rejestr przedsiębiorców|krajowy rejestr sądowy|krajowego rejestru sądowego|krs) ~~ (krs|nip|regon|wydział|kapitał|numer*|rejestr*)", "kapitał zakładowy", "(odstąpić|odstąpienia|odstąpienie|odstąpieniu) ~ od umowy", "(administrator*|przetwarzani*|ochron*) ~ (danych osobowych|danych)", "rodo", "(przemyśl|zanim|przed) ~ wydruk*", "(dbaj|pomyśl) ~ (środowisko|środowisku)", "(wszelkie|wszystkie) (prawa|spory) ~", "(uwaga na|uważaj na|ostrzegamy przed|ostrzeżenie przed) ~ (oszu*|fałszyw*|phishing*)", "(otrzymujesz|otrzymują państwo|dostajesz|otrzymał* pan*|otrzymałeś|otrzymałaś) t* (wiadomość|e mail|mail|newsletter) ~",
+]
+advice = [
+  "^ (jak|dlaczego|co|kiedy|czemu) (uniknąć|nie|chronić|zabezpieczyć|odzyskać|rozpoznać|zrobić|zaoszczędzić|przygotować|dbać|wybrać|oszczędzać|sprawdzić|działa) ~", "(porad*|sposob*|sposób|wskazów*|trik*|przewodnik*|poradnik*|błędów|powodów) ~ (jak|na|dla|dlaczego|które|przy)", "(oszuści|oszust*|przestępc*|cyberprzestępc*|hakerzy) ~~ (podszywa*|wysyła*|dzwoni*|piszą|grożą|informują|twierdzą|próbują|podają|wykorzystuj*|wyłudza*|nakłania*)", "(dowiesz się|dowiedz się|radzimy|podpowiadamy|wyjaśniamy|tłumaczymy) ~ jak ~", "(eksperci|ekspert|prawnik|specjaliści) ~ (radz*|wyjaśnia*|tłumacz*|podpowiada*)",
+]
+# What the sender will do himself.
 promise = [
-  "(mogą państwo|może pan|może pani|można)",
-  "(zwrócimy|skontaktujemy|odezwę|prześlemy|wyślemy|poinformujemy)",
+  "(odpowiemy|odpiszemy|odpiszę|odpowiem|skontaktujemy|skontaktuje|skontaktuję|odezwiemy|odezwę|odezwie|rozpatrzymy|rozpatrzy|zwrócimy|prześlemy|prześlę|wyślemy|wyślę|poinformujemy|poinformuję|powiadomimy|dostarczymy|dostarczy|oddzwonimy|oddzwonię|oddzwoni|zadzwonimy|zadzwonię|zadzwoni|sprawdzimy|sprawdzę|naprawimy|przywrócimy|przygotujemy|przygotuję|zrealizujemy|przekażemy|załatwimy|załatwię|zajmiemy|zajmę|udzielimy|pokażemy|podeślę|przyniosę|przyniesiemy|przywiozę|kupię|wrócimy|wrócę|postaramy|zaksięgujemy|przelejemy|przeleję|obciążymy|pobierzemy|przedłużymy automatycznie|odnowimy)",
+  "(kurier|konsultant|doradca|technik|pracownik|serwisant|ekipa|zespół|kierowca) ~ (dostarczy|doręczy|skontaktuje|zadzwoni|przyjedzie|odezwie|odpowie|przygotuje|pracuje)", "(otrzymasz|otrzyma (pan|pani)|otrzymają państwo|dostaniesz|dostaniecie|dostaną państwo|otrzymacie|będziesz mógł|będziesz mogła) ~", "(zostanie|zostaną|będzie|będą|został*|jest|są) ~ (dostarczon*|doręczon*|wysłan*|zwrócon*|rozpatrzon*|zrealizowan*|zaksięgowan*|przywrócon*|gotow*|wykonan*|aktywowan*|przelan*|wypłacon*|pobran*|nadan*|naprawion*|odnowion*|przedłużon*|przetworzon*)",
+  "(trwa|potrwa|zajmuje|zajmie) ~ (do|od|około|ok|maksymalnie|nawet) ~", "(dostawa|zwrot|wysyłka|realizacja|rozpatrzenie|przelew|wypłata|odpowiedź) ~ (potrwa|trwa|nastąpi|planowana|przewidywana|zajmuje|zajmie|dotrze)", "(ważn*|otwart*|czynn*|dostępn*|aktywn*) ~ (do|od|przez|w)", "(możesz|może pan|może pani|mogą państwo|możecie) (też|również|także|teraz|już)? (śledzić|sprawdzić|odebrać|pobrać|korzystać|wykorzystać|znaleźć) ~",
 ]
-sale = ["(wyprzedaż*|zniżk*|promocj*)"]
-delivery = ["(przesyłk*|paczk*)"]
-by = ["najpóźniej do", "w terminie do", "nieprzekraczalnym terminie do", "do dnia"]
-ends = ["kończy się", "wygasa"]
-within = ["w terminie", "w ciągu", "w przeciągu", "do"]
-today = ["dziś", "dzisiaj"]
-tomorrow = ["jutro"]
-now = ["niezwłocznie"]
+# Says where a date without a demand comes from.
+delivery = ["(przesyłk*|paczk*|dostaw*|zwrot*|zamówieni*|doręczeni*|kurier*|wysyłk*|napraw*|paczkomat*)"]
+sale = [
+  "(wyprzedaż*|zniżk*|promocj*|promocyjn*|rabat*|kupon*|okazj*|taniej|gratis*|outlet*|bonus*|nagrod*|konkurs*|webinar*|newsletter*|black friday|black week|bestseller*|prezent*|darmow* dostaw*|bezpłatn* dostaw*|ofert* specjaln*|tylko (dziś|teraz|online)|do wyczerpania zapasów|ostatnie sztuki|kod* rabatow*|zaoszczędź|oszczędź)", "%", "(użyj|wpisz|wykorzystaj) ~ kod*", "(zakupy|kolekcj*)",
+]
+answer_mail = [
+  "(odpowiedz|odpowiadając|odpowiedzieć|odpisz|odpisać|odpowiedź|odpowiedzi|odpowiadać) ~ na (tę|tą|ten|tego|niniejsz*) (wiadomość|e mail|mail|maila|e maila|list)", "(w odpowiedzi|odpowiedzią) na (tę|tego|ten|tego) (wiadomość|e maila|maila|mail)", "(odpowiedz|odpisz|odpowiedź|potwierdź|prześlij|proszę przesłać|prosimy przesłać) ~ (mailem|mailowo|e mailem|drogą mailową|drogą elektroniczną|na adres)", "(wystarczy|po prostu) (odpowiedzieć|odpisać|odpisz|odpowiedz)",
+]
+answer_panel = [
+  "(odpowied*|wyjaśnieni*|zgłos*|prześl*|przesłać|złoży*|złóż|wypełni*|załącz*|podpisz|podpisać|potwierdź) ~~ (przez|poprzez|w|na|za pośrednictwem|za pomocą) ~ {form}", "(przez|poprzez|za pośrednictwem|za pomocą|w|na) ~ {form} ~~ (odpowied*|zgłos*|prześl*|przesłać|złoży*|wypełni*|podpisać|potwierdzić)", "(wypełnij|wypełnić|skorzystaj z|użyj) ~ {form}", "zaloguj* się ~~ (odpowied*|potwierdź|podpisz|złóż|prześlij)",
+]
+see_file = [
+  "(w|we) (załącznik*|załączeniu|załączniku)", "(załączam|załączamy|załączyłem|załączyłam|dołączam|dołączamy|przesyłam|przesyłamy|podsyłam|wysyłam) ~~ (załącznik*|załączeniu|plik*|dokument*|pismo|pdf|umow*|faktur*|formularz*|skan*)", "(załączon*|dołączon*) (plik*|dokument*|pism*|umow*|faktur*|pdf|formularz*|skan*)", "(patrz|zobacz|zob|otwórz|przeczytaj) ~ (załącznik*|załączon*|plik*)", "(szczegóły|treść|całość) ~ (załącznik*|pliku|pdf)", "(załącznik|załączniki)",
+]
+points_elsewhere = [
+  "(now*|nieprzeczytan*) ~ (wiadomoś*|dokument*|pism*|decyzj*|powiadomieni*|komunikat*|koresponden*|wyciąg*) ~~ (w|na) ~ (skrzynce|panel*|kont*|koncie|portal*|aplikacj*|profil*|bankowoś*|epuap|pue|ezus|doręczeni*|systemie|serwisie|librus*|e dziennik*|ikp)", "(w|na) ~ (skrzynce|panelu|koncie|portalu|aplikacji|profilu|serwisie|epuap|pue|librusie|ikp) ~~ (now*|nieprzeczytan*|czeka|pojawił*|dostępn*|udostępni*) ~ (wiadomoś*|dokument*|pism*|decyzj*|powiadomieni*|korespondenc*|wyciąg*)?", "zaloguj* się ~~ (aby|żeby|by|i) ~ (przeczyta*|zobacz*|pobra*|pobierz|odebra*|odbierz|zapozna*|wyświetli*|sprawdzi*|sprawdź|odczyta*)",
+  "(wiadomość|dokument|pismo|korespondencja|decyzja) ~~ (oczekuje|czeka|dostępn*|do odebrania) ~~ (w|na|po zalogowaniu)", "(otrzymał*|masz|mają państwo) ~ (now*|nieprzeczytan*) (wiadomoś*|pism*|dokument*|powiadomieni*|korespondencj*)",
+]
+ended = [
+  "{case} ~~ (zamknięt*|rozwiązan*|zakończon*|zamykamy|zamknęliśmy|załatwion*|rozpatrzon* pozytywnie|zrealizowan*)", "(zamknięt*|zamknęliśmy|zamykamy|zamykam|rozwiązan*|rozwiązaliśmy|zamknięcie) ~ {case}", "oznaczyliśmy ~ {case} ~ (jako)? (rozwiązan*|zamknięt*)",
+]
+# What may stand beside "the ticket has been closed" without meaning anything.
+greeting = ["^ (dzień dobry|dobry wieczór|witam|witamy|witaj|witajcie|cześć|hej|hejka|siema|szanown*|drogi|droga|drodzy|kochan*)"]
+farewell = [
+  "(z poważaniem|z wyrazami szacunku|pozdrawiam*|pozdrowienia|z pozdrowieniami|serdecznie pozdrawiam*|łączę pozdrowienia|pozdr|pzdr|do zobaczenia|do usłyszenia|na razie|trzymaj się|ściskam|buziaki)", "(zespół|ekipa|dział) ~",
+]
+courtesy = [
+  "(dziękuję|dziękujemy|dzięki|dziękuje) (bardzo|serdecznie|pięknie)? (za (twoj*|twój|pana|pani|państwa)? (cierpliwość|zrozumienie|wyrozumiałość|współpracę|zgłoszenie|kontakt|zaufanie|pomoc|odpowiedź|wiadomość|zakup*|zamówienie|informacj*|poświęcony czas|skorzystanie))?", "(życzę|życzymy) ~", "(miłego|udanego|dobrego|spokojnego|przyjemnego|wesołych|szczęśliwego) (dnia|weekendu|wieczoru|tygodnia|popołudnia|urlopu|świąt|nowego roku)", "(cieszymy się|cieszę się|miło nam) ~", "mam* nadzieję ~", "(problem|usterka|awaria|sprawa|pytanie|zgłoszenie) ~ (rozwiązan*|usunięt*|naprawion*|wyjaśnion*|załatwion*)",
+  "(odpowiedz|odpowiedź|odpowiadając|napisz|odpisz|odpisać) ~~ (otworzy*|ponownie otworz*|ponowne otwarcie|wznow*)", "(otworzyć|otwórz|otworzymy) ponownie ~", "{thing} ~ (przywrócon*|odblokowan*|znów działa*|znowu działa*|ponownie działa*|ponownie dostępn*|aktywowan*|znowu dostępn*)", "(odblokowaliśmy|przywróciliśmy|włączyliśmy) ~ {thing}", "(dotyczy|w sprawie|odnośnie) ~ {thing}", "(zespół|dział|biuro) (obsługi klienta|wsparcia|pomocy|techniczn*|supportu)", "na (pana|pani|państwa|twoj*) (prośbę|życzenie|wniosek)", "zgodnie z (prośbą|życzeniem|ustaleniami|umową|rozmową)", "(oceń|ocenić|ocena) ~ (obsług*|pomoc*|wsparci*|jakoś*)",
+  "(pomyślnie|dzisiaj|dziś|wszystko gra|wszystko w porządku|dobre wieści)", "(wiadomość|e mail|mail) ~ (wygenerowan*|wysłan*) (automatycznie|przez system)", "przepraszamy ~ (za|utrudnieni*|niedogodnoś*)",
+]
+# What the user ordered is no loss, and still worth a look.
+as_asked = [
+  "(na|zgodnie z) (pana|pani|państwa|twoj*|twoją|wasz*) (prośb*|życzeni*|wniosk*|wniosek|zleceni*|dyspozycj*) ~", "({closed}|{locked}) ~~ (na (pana|pani|państwa|twoj*|twoją) (prośbę|życzenie|wniosek)|zgodnie z (prośbą|dyspozycją|życzeniem))", "potwierdzamy ~ ({closing}|rezygnacj*)", "(otrzymaliśmy|przyjęliśmy) ~ (pana|pani|państwa|twoj*|twoją) ~ (rezygnacj*|wypowiedzeni*)", "(umowa|umowy|członkostwo|abonament|subskrypcja|karnet|konto|polisa|usługa) ~~ (zgodnie z (pana|pani|państwa|twoim)? (wypowiedzeniem|rezygnacją|dyspozycją|prośbą|życzeniem)|jak (prosiłeś|prosiłaś|pan prosił|pani prosiła|państwo prosili|prosiliście|ustaliliśmy|chciałeś|chciałaś))", "(tak)? jak (prosiłeś|prosiłaś|pan prosił|pani prosiła|państwo prosili|prosiliście|ustaliliśmy|chciałeś|chciałaś)", "zgodnie z (pana|pani|państwa|twoim)? (wypowiedzeniem|rezygnacją|dyspozycją|prośbą)", "(potwierdzenie|potwierdzamy) (anulowani*|rezygnacj*|rozwiązani*|zamknięci*|usunięci*|przyjęcia wypowiedzenia)",
+]
+renews_itself = [
+  "(odnowi się|odnawia się|przedłuży się|przedłuża się|zostanie odnowion*|zostanie przedłużon*|odnowion*|przedłużon*) ~ (automatycznie|samoczynnie)", "automatyczn* ~ (odnowi*|odnawia*|przedłuż*|odnowieni*|przedłużeni*)", "(został*) ~ (odnowion*|przedłużon*) ~", "(odnowiliśmy|przedłużyliśmy) ~",
+]
+# The mail says itself that nothing has to be done: its faults stay in sight, but do not alert.
+no_action = [
+  "nie (musisz|musi pan|musi pani|muszą państwo|musicie|trzeba) ~ (nic)? ~ (robić|podejmować)", "nic ~ nie (musisz|trzeba|musicie|muszą|musi) ~", "(żadne|dodatkowe) ~ (działani*|czynnoś*) ~ nie (jest|są) ~ (wymagan*|potrzebn*|konieczn*)", "nie (jest|są) ~ (wymagan*|konieczn*|potrzebn*) ~ (działani*|czynnoś*|reakcj*)", "nie wymaga ~ (działani*|reakcj*|czynnoś*)", "(z pana|z pani|z państwa|z twojej|z waszej) strony ~ nic ~", "nie ma potrzeby ~ (podejmowa*|działa*|reagowa*)",
+]
+# Beside one of the user's own servers these words are a loss.
+locked = ["niedostępn*", "nie (odpowiada|działa|otwiera)", "leży", "padł", "{locked}", "{lock}", "(pozostaje|pozostanie) ~ (offline|niedostępn*)"]
+in_quote = ["(odpowied*|odpowiadam|komentarz*|uwagi|odpisał*) ~ (poniżej|w treści|w tekście|na czerwono|na niebiesko|na zielono|między wierszami|kolorem|czerwonym|niebieskim)", "(patrz|zob|zobacz) ~ (poniżej|w treści|w tekście)", "^ poniżej"]
+condition = [
+  "jeśli", "jeżeli", "gdy", "gdyby", "kiedy", "o ile", "zostanie", "zostaną", "będzie", "będą", "może", "mogą", "zamkniemy", "zamykamy", "zamknie", "zamknąć", "po", "inaczej", "automatycznie", "chyba", "dopóki", "bez", "musimy", "nie",
+]
+receipt = [
+  "(otrzymaliśmy|przyjęliśmy|zarejestrowaliśmy|odebraliśmy|wpłynęł*|dotarł*) ~ ({case}|wiadomoś*|e mail|mail|wniosek|zapytani*|aplikacj*|podani*|pismo|formularz*)", "({case}|wiadomość|wniosek|aplikacja|podanie|pismo) ~~ (otrzyman*|przyjęt*|zarejestrowan*|utworzon*|wpłynęł*|wpłynął|dotarł*)", "(dziękujemy|dziękuję) ~ za ~ (kontakt|zgłoszeni*|wiadomość|zapytanie|wniosek|aplikacj*|zainteresowanie|przesłanie|skontaktowanie|złożenie)", "potwierdz* ~ (otrzymani*|przyjęci*|wpłynięci*|odbiór|odbioru)", "(utworzono|zarejestrowano|przyjęto) ~ {case}",
+]
+receipt_promise = [
+  "(odpowiemy|odpiszemy|skontaktujemy|odezwiemy|rozpatrzymy|skontaktuje|odpowie|rozpatrzon*|udzielimy odpowiedzi|zajmiemy|wrócimy) ~", "(automatyczn*|wygenerowan* automatycznie|automatycznie wygenerowan*)", "(numer|nr|identyfikator) ~ ({case}|sprawy|referencyjny|wniosku)", "(wkrótce|niebawem|jak najszybciej|tak szybko|najbliższym czasie|w kolejności zgłoszeń)",
+]
+automatic_reply = ["(automatyczna|autoodpowiedź|automatyczne|auto) ~ (odpowiedź|potwierdzenie|powiadomienie o nieobecności)", "(autoodpowiedź|autoresponder)", "odpowiedź automatyczna"]
+automatic_note = ["(to|ta|niniejsz*|jest to) ~ (wiadomość|odpowiedź|automatyczna|potwierdzenie) ~ (automatyczn*|wygenerowan*|odpowiedź)", "(wiadomość|odpowiedź) ~ (wygenerowan*|wysłan*|generowan*) ~ automatycznie"]
+absence = [
+  "(jestem|będę|przebywam|pozostaję) ~ (nieobecn*|na urlopie|na zwolnieniu|na macierzyńskim|na wychowawczym|w delegacji|w podróży|poza biurem|na chorobowym|niedostępn*)", "(poza biurem|nieobecność|nieobecności|na urlopie|na zwolnieniu lekarskim)", "(wracam|wrócę|będę z powrotem|ponownie dostępn*) ~", "(po powrocie|w pilnych sprawach|w sprawach pilnych|podczas mojej nieobecności|w czasie mojej nieobecności|zastępuje mnie|zastępstwo)", "(ograniczon* dostęp) ~ (poczt*|mail*|e mail*|internet*)", "(już)? nie pracuj* ~", "przerwa (świąteczna|urlopowa)",
+]
+case_label = ["{case} (nr|numer|id|no)?", "(numer|nr|id|identyfikator) ~ ({case}|sprawy|wniosku|referencyjny)", "(sygnatura|sygn|sygnatura akt|znak sprawy|nasz znak|numer szkody|nr szkody|ticket)"]
+reply_prefix = ["re", "odp", "pd", "fwd", "fw"]
+within = [
+  "w (ciągu|terminie|przeciągu|czasie|okresie) (do|najbliższych|kolejnych|następnych|maksymalnie|nie dłuższym niż|nieprzekraczalnym)?", "(przed upływem|nie później niż|nie dłużej niż|najpóźniej|maksymalnie|najdalej) (w ciągu|w|po|za|do)?", "za", "w (najbliższych|kolejnych|następnych|ostatecznym terminie|nieprzekraczalnym terminie|ustawowym terminie)", "przez (najbliższe|kolejne|następne)", "(odpowied*|odpowiedzi|odpisz|odpisać|zapłat*|zapłacić|wpłat*|wpłacić|przesłać|dostarczyć|dosłać|uzupełnić|zwrot|zwrócić|zgłosić|zgłoszenie|wnieść|złożyć|termin|płatne|płatna|reakcję) (nam|mi)? do", "(masz|macie|ma pan|ma pani|mają państwo|pozostało|pozostały|zostało|zostały|został) (na to|ci|panu|pani|państwu|wam|nam)? (tylko|jeszcze|już tylko|dokładnie|zaledwie)?", "(termin|czas) (na odpowiedź|płatności|zapłaty|realizacji)? (to|wynosi|do)?", "(daję|dajemy|damy|dam|wyznaczamy) (ci|panu|pani|państwu|wam)? (na to|jeszcze)?", "(jeśli|jeżeli) w ciągu", "najbliższe",
+]
+left = [
+  "(od|licząc od) (dnia|daty|momentu|chwili|otrzymania|doręczenia|dnia (otrzymania|doręczenia)|daty (otrzymania|doręczenia|wystawienia))", "na (odpowiedź|zapłatę|opłacenie|uregulowanie|wniesienie|złożenie|usunięcie|reakcję|decyzję|odbiór|to|podjęcie|spłatę|potwierdzenie)", "(aby|żeby|by) ~ {act}", "od otrzymania", "czasu",
+]
+by = [
+  "do (wieczora|rana|południa|popołudnia|poranka)",
+  "do", "do dnia", "najpóźniej (do|w|dnia|do dnia|we)?", "nie później niż (do|w|dnia|do dnia|we)?", "w terminie (do|do dnia)", "w nieprzekraczalnym terminie (do|do dnia)", "przed", "najdalej (do|w)", "termin (płatności|zapłaty|to|do|odpowiedzi|składania|zwrotu|odbioru|upływa|mija|zgłoszeń|spłaty|oddania|realizacji|wpłaty|na odpowiedź|na zapłatę|na złożenie)? (to|upływa|mija|do|do dnia|dnia|w|jest)?", "ostateczny termin (to|płatności|do|upływa|mija|:)?", "(ostatni dzień|deadline|dedlajn|ostateczna data) (to|na odpowiedź|na zapłatę|płatności|przypada|mija|składania wniosków)?", "płatne do", "ważn* do", "z terminem (do|płatności)?", "(jeszcze)? przed", "włącznie do", "data płatności", "data zapłaty", "termin", "(potrzebn*|potrzebuję|potrzebujemy|skończysz|zrobisz|skończycie|zrobicie|gotow*|oddać|zrobić|przygotuj*|przygotować|zdążyć|zdążysz|dokument*|raport|mieć|przyniesienie|przynieść|przynieś) ~ na", "maksymalnie do", "tylko do",
+]
+ends = [
+  "od", "od dnia", "z dniem", "począwszy od", "(kończy|kończą|skończy|wygasa|wygasają|wygaśnie|upływa|upłynie|mija) (się)? (w|we|dnia|z dniem|z)?", "dnia", "w dniu", "(data|termin) (wygaśnięcia|zakończenia|ważności|wyłączenia|usunięcia|odłączenia|zamknięcia|blokady)", "traci ważność", "straci ważność", "już",
+]
+called_off = ["do (dziś|dzisiaj|dnia dzisiejszego|dziś dnia|tej pory) ~ (nie|brak)", "(pociąg|lot|rejs|autobus|wizyta|kurs|spotkanie|rezerwacja|termin|koncert|zajęcia|lekcja|zabieg|badanie|konsultacja) ~~ (odwołan*|anulowan*|przełożon*|przeniesion*|nie kursuje|nie odbędzie|nie odbędą)", "(w dniu|na|dnia|zaplanowan* na) ~~ (odwołan*|anulowan*|przełożon*|przeniesion*|nie odbędzie)"]
+today = ["wieczora", "dziś", "dzisiaj", "dzisiejsz* (dnia|wieczoru|popołudnia)", "(jeszcze)? (dziś|dzisiaj) (wieczorem|po południu|rano|w nocy|w południe)"]
+tomorrow = ["jutro (rano|wieczorem|po południu|w południe|w ciągu dnia|z rana)?", "jutra", "jutrzejsz* (dnia|wieczoru|ranka)"]
+after_tomorrow = ["pojutrze", "pojutrza"]
+day_end = ["(końca|koniec|końcem) (dnia|dzisiejszego dnia|dnia roboczego|dnia pracy|pracy|godzin pracy)", "(północy|północ)"]
+week_end = ["(końca|koniec|końcem) (tego|bieżącego|obecnego)? tygodnia", "(weekendu|weekendem)"]
+month_end = ["(końca|koniec|końcem) (tego|bieżącego|obecnego)? miesiąca"]
+year_end = ["(końca|koniec|końcem) (tego|bieżącego|obecnego)? roku"]
 
 # Single words from here on.
 [tokens]
-no = ["nie", "bez", "brak"]
-helper = ["jest", "są", "będzie", "będą", "został*", "być", "może"]
-ago = ["temu"]
-at = ["godz", "o"]
-hour = ["godzin*", "godz"]
-day = ["dzień", "dni", "dnia"]
-week = ["tydzień", "tygodni*"]
-month = ["miesiąc*", "miesięcy"]
-working = ["robocz*"]
-this = ["w", "dnia"]
-year = ["r", "roku"]
-weekdays = ["poniedział*", "wtor*|wtorek", "środ*", "czwart*", "piąt*", "sobot*", "niedziel*"]
-months = [
-  "styczeń|stycznia|styczniu", "luty|lutego|lutym", "marzec|marca|marcu", "kwiecień|kwietnia|kwietniu",
-  "maj|maja|maju", "czerwiec|czerwca|czerwcu", "lipiec|lipca|lipcu", "sierp*", "wrześ*", "paździer*",
-  "listopad*", "grudzień|grudnia|grudniu",
+no = ["nie", "bez", "brak", "żaden", "żadn*", "nigdy", "nic", "ani"]
+helper = [
+  "jest", "są", "będzie", "będą", "zostanie", "zostaną", "został", "została", "zostało", "zostały", "był", "była", "było", "były", "być", "może", "mogą", "ma", "mają", "zostać", "się", "już", "jeszcze", "nam", "ci", "pana", "pani", "państwa", "żadnych", "żadnej", "automatycznie",
 ]
+small = [
+  "my", "ja", "ty", "nasz*", "wasz*", "twój", "twoj*", "pan", "pana", "panu", "pani", "panią", "państwo", "państwa", "państwu", "nam", "nas", "was", "wam", "i", "oraz", "a", "ale", "albo", "lub", "to", "ten", "ta", "te", "tak", "teraz", "już", "z", "ze", "w", "we", "na", "do", "od", "o", "jak", "numer", "nr", "id", "status", "dla", "po", "przez", "więc", "się", "też", "również", "czy", "tym", "tej", "tego", "r",
+]
+purpose = ["żeby", "aby", "by"]
+cause = ["przez", "wskutek", "ponieważ", "po", "wobec", "za", "bo"]
+into = ["do", "na", "w", "we", "z", "ze", "od", "dla", "o"]
+next = ["następn*", "przyszł*", "kolejn*", "najbliższ*"]
+this = ["w", "we", "ten", "tę", "tą", "tego", "tej", "najbliższ*", "przyszł*", "dnia", "bieżąc*", "nadchodząc*"]
+ago = ["temu", "wcześniej"]
+at = ["o", "do", "od", "godz", "godzin*", "przed", "na", "po", "g", "ok", "około", "r"]
+end = ["końca", "koniec", "końcem"]
+minute = ["minut*", "min"]
+# Without "godz": "do 30.12.2026 r. do godz. 14" would be 30 hours.
+hour = ["godzin", "godziny", "godzinę", "godzina", "godzinach", "h"]
+day = ["dzień", "dni", "dnia", "dniach", "doba", "doby", "dób", "dobę", "dniow*"]
+week = ["tydzień", "tygodni*", "tygodn*"]
+month = ["miesiąc*", "miesięcy", "mies"]
+year = ["r", "roku", "rok"]
+working = ["robocz*", "pracując*"]
+filler = ["kalendarzow*", "pełn*", "kolejn*", "następn*", "najbliższ*", "całych", "tylko"]
+weekdays = [
+  "poniedział*|pon", "wtorek|wtorku|wtorkiem|wtorki|wt", "środa|środy|środę|środą|środzie", "czwart*|czw", "piątek|piątku|piątkiem|piątki|pt", "sobot*|sob", "niedziel*|niedz|nd",
+]
+months = [
+  "styczeń|stycznia|styczniu|sty", "luty|lutego|lutym|lut", "marzec|marca|marcu|mar", "kwiecień|kwietnia|kwietniu|kwi", "maj|maja|maju", "czerwiec|czerwca|czerwcu|cze", "lipiec|lipca|lipcu|lip", "sierp*", "wrześ*|wrz", "paździer*|paź", "listopad*|lis", "grudzień|grudnia|grudniu|gru",
+]
+ordinal = ["go", "ego", "szego", "tego"]
 numbers = [
-  "jeden", "dwa|dwóch", "trzy|trzech", "cztery|czterech", "pięć|pięciu", "sześć|sześciu", "siedem|siedmiu",
+  "jeden|jednego|jednej|jedną|jedna|jednym", "dwa|dwóch|dwie|dwu|dwoma", "trzy|trzech|trzema", "cztery|czterech", "pięć|pięciu", "sześć|sześciu", "siedem|siedmiu",
   "osiem|ośmiu", "dziewięć|dziewięciu", "dziesięć|dziesięciu",
 ]
+tens = ["dwadzieścia|dwudziestu", "trzydzieści|trzydziestu", "czterdzieści|czterdziestu"]
+loose = ["za", "po", "przez", "od"]
+day_mark = ["go"]
+through = ["do"]
+not_by = ["o"]
+price = ["za", "na"]
+leads_to_day = ["do"]
+noon = ["południe", "południa"]
+before_noon = ["rano"]
+after_noon = ["wieczorem", "wieczór"]
+alarm = ["krytyczny", "krytyczne", "błąd", "awaria", "alarm", "problem", "ostrzeżenie", "alert"]
+abbreviations = [
+  "nr", "ul", "al", "godz", "tel", "dr", "prof", "mgr", "inż", "np", "tj", "tzn", "itd", "itp", "m.in", "ok", "zob", "pkt", "ust", "art", "poz", "sygn", "zł", "tys", "mln", "mies", "pow", "woj", "pl", "św", "ew", "wg", "ds", "sp", "o.o", "s.a", "r", "dz", "u", "lok", "gr", "kl", "wew", "pn", "wt", "śr", "czw", "pt", "sob", "niedz", "sty", "lut", "kwi", "cze", "lip", "wrz", "paź", "lis", "gru", "br", "bm", "ww", "adw", "ks", "dn",
+]
+
+# "14 dni" in words.
+[tokens.more_numbers]
+"12" = "dwanaście"
+"14" = "czternaście"
+"15" = "piętnaście"
+"20" = "dwudziestu"
+"30" = "trzydzieści"
