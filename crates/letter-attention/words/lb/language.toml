@@ -9,8 +9,15 @@ relatives = ["de"]
 has_lookalikes = true
 # "5. Januar": nouns have a capital.
 capital_nouns = true
+months = [
+  "januar", "jan", "februar", "feb", "mäerz", "abrëll", "abr", "juni", "juli", "august",
+  "aug", "september", "sept", "sep", "oktober", "okt", "november", "nov", "dezember", "dez",
+]
+weekdays = [
+  "méindeg", "dënschdeg", "mëttwoch", "donneschdeg", "freideg", "samschdeg", "sonndeg",
+]
 # Every letter outside a to z, small.
-letters = "äëéöüèêâôû"
+letters = "äëéöüèêâôûîàçïß"
 # The most frequent words of the language, the most frequent first.
 common = [
   "ech", "ass", "dir", "du", "net", "d", "et", "den", "mir", "e", "an", "hunn", "si", "wéi",
@@ -35,7 +42,20 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "konto", "rechnung", "bezuelung", "bestellung", "kontrakt", "liwwerung", "rendez-vous",
-  "gespaart", "suspendéiert", "kënnegung", "frist", "erënnerung", "confirmatioun", "abonnement",
-  "zougemaach", "geläscht", "gëtt",
+  "konto", "rechnung", "rechnungen", "bezuelung", "bestellung", "kontrakt", "liwwerung",
+  "rendez-vous", "gespaart", "suspendéiert", "kënnegung", "frist", "erënnerung", "confirmatioun",
+  "bestätegung", "abonnement", "zougemaach", "geläscht", "gëtt", "montant", "betrag", "mahnung",
+  "umeldung", "passwuert", "client", "clienten", "offer", "demande", "dokumenter", "annexe", "pann",
+  "stéierung", "maintenance", "iwwerweisung", "domiciliéierung", "versécherung", "matdeelung",
+  "kandidatur", "zougang", "invitatioun", "ufro", "refuséiert", "annuléiert", "feelgeschloen",
+  "verlängert", "pak", "bescheed", "recours", "loyer", "pai", "paiziedel", "gemeng", "schoul",
+  "crèche", "januar", "februar", "mäerz", "abrëll", "juni", "juli", "oktober", "dezember",
+  "méindeg", "dënschdeg", "mëttwoch", "donneschdeg", "freideg", "samschdeg", "sonndeg",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okay", "jo", "nee", "neen", "merci", "villmools", "gär", "geschitt", "gutt", "alles",
+  "kloer", "verstanen", "passt", "super", "prima", "perfekt", "averstanen", "erleedegt", "bis",
+  "dann", "muer", "moien", "äddi", "eis", "bescht", "ech", "maachen", "dat", "stëmmt", "genee",
+  "ganz", "flott", "tipptopp", "gudde", "gréiss",
 ]
