@@ -57,15 +57,17 @@ still confused is almost only Croatian, Serbian and Bosnian.
 
 ## Cost
 
-Measured with `measure_corpus` on a machine shared with other builds (load 14 to 17),
-before and after the packs of 39 languages, five runs of each in turn.
+Measured with `measure_corpus` on two halves of 591 and 594 mails, before and after the
+packs of 39 languages. The machine was busy with other builds (load 11 to 17), so the
+times say only that neither is slower; the instructions do not depend on the load.
 
 | | Before | After |
 |---|---|---|
-| Mean time per mail, two halves of 591 and 594 mails | 2.7 to 4.2 ms | 1.9 to 3.4 ms |
-| Longest mail | 10 to 24 ms | 10 to 22 ms |
-| Program with the rules, stripped | 13.54 MB | 14.15 MB |
-| Most memory while reading these mails | 32.8 MB | 35.8 MB |
+| Instructions for all mails, with the start | 33.2 billion | 31.3 billion |
+| Mean time per mail, five runs of each in turn | 3.7 to 5.7 ms | 3.3 to 5.7 ms |
+| Longest mail | 12 to 44 ms | 13 to 30 ms |
+| Most memory | 37.4 MB | 40.2 MB |
+| Program with the rules, stripped, both without LTO | 13.54 MB | 14.15 MB |
 
 The longest time belongs to the first mail of a language, which prepares its pack
 (about 40 million instructions for German). The patterns that every mail needs are

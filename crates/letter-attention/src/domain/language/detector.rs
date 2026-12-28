@@ -6,7 +6,10 @@
 
 use std::collections::HashMap;
 
-use super::{parts, tally::Tally};
+use super::{
+    parts,
+    tally::{COUNT, Tally},
+};
 use crate::{
     domain::demand::{Head, Packs, plain},
     model::language::Language,
@@ -105,8 +108,9 @@ impl Detector {
             .iter()
             .copied()
             .filter(|known| has_script(*known));
+        let lacking = self.lacking(tally);
         let known: Vec<(usize, Language)> = known
-            .map(|known| (self.lacks(known, tally), known))
+            .map(|known| (lacking[known as usize], known))
             .collect();
         let least = known.iter().map(|(lacks, _)| *lacks).min();
         let possible = known.iter().filter(|(lacks, _)| Some(*lacks) == least);
@@ -126,6 +130,18 @@ impl Detector {
     pub(super) fn lacks(&self, language: Language, tally: &Tally) -> usize {
         let strange = tally.strange.iter();
         strange.filter(|sign| !self.has(language, *sign)).count()
+    }
+
+    /// The same for every language, with one look at each letter.
+    fn lacking(&self, tally: &Tally) -> [usize; COUNT] {
+        let mut lacking = [0; COUNT];
+        for sign in tally.strange.iter() {
+            let has = self.letters.get(&sign).copied().unwrap_or_default();
+            for language in Language::ALL {
+                lacking[language as usize] += usize::from(has & bit(language) == 0);
+            }
+        }
+        lacking
     }
 
     /// Whether a language is written with this letter.
@@ -175,11 +191,9 @@ impl Detector {
             return self.by_letters(tally);
         }
         let mut points = *tally.points();
-        for sign in tally.strange.iter() {
-            for language in &self.known {
-                if !self.has(*language, sign) {
-                    points[*language as usize] -= STRANGE_LETTER;
-                }
+        for (points, lacks) in points.iter_mut().zip(self.lacking(tally)) {
+            for _ in 0..lacks {
+                *points -= STRANGE_LETTER;
             }
         }
         let mut order = self.known.clone();
