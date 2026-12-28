@@ -6,7 +6,7 @@ mod infrastructure;
 
 pub use application::credentials::Credentials;
 pub use domain::{
-    account::{Account, AccountError, AccountId},
+    account::{Account, AccountError, AccountId, arrange},
     credential::{Credential, CredentialError, SignIn},
     endpoint::{Endpoint, Security},
     identity::{Identity, IdentityError, OwnAddress},

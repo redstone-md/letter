@@ -170,6 +170,25 @@ impl Details {
                     .child(save),
             )
             .child(div().flex().flex_wrap().gap(dp(6.)).children(colors))
+            .child(self.order(cx))
+    }
+
+    /// Where the account stands among the others.
+    fn order(&self, cx: &Context<Self>) -> Div {
+        let step = |id: &'static str, label: &str, is_up: bool| {
+            Button::new(id, t!(label))
+                .small()
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    let id = this.account.clone();
+                    this.session
+                        .update(cx, |session, cx| session.move_account(&id, is_up, cx));
+                }))
+        };
+        div()
+            .flex()
+            .gap(dp(8.))
+            .child(step("account-up", "choice.move_up", true))
+            .child(step("account-down", "choice.move_down", false))
     }
 
     fn signature_part(&self, cx: &Context<Self>) -> Div {

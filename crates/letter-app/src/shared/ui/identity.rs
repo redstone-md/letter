@@ -58,11 +58,17 @@ impl RenderOnce for Avatar {
     }
 }
 
+fn first_letter(stamp: &StampChoice) -> String {
+    let mut letters = stamp.short_name().graphemes(true);
+    letters.next().unwrap_or("?").to_uppercase()
+}
+
 /// One of the user's accounts, as a postage stamp with the first letter of its
 /// short name.
 #[derive(IntoElement)]
 pub struct Stamp {
     letter: SharedString,
+    name: SharedString,
     color: u32,
     size: f32,
     is_struck: bool,
@@ -70,13 +76,38 @@ pub struct Stamp {
 
 impl Stamp {
     pub fn new(stamp: &StampChoice, size: f32) -> Self {
-        let letter = stamp.short_name().graphemes(true).next().unwrap_or("?");
         Self {
-            letter: letter.to_uppercase().into(),
+            letter: first_letter(stamp).into(),
+            name: stamp.short_name().to_owned().into(),
             color: stamp.color().rgb(),
             size,
             is_struck: false,
         }
+    }
+
+    /// Shows a second letter where others begin with the same one: the first
+    /// in which their names differ.
+    pub fn beside(mut self, others: &[&StampChoice]) -> Self {
+        let first = |name: &str| name.to_lowercase().chars().next();
+        let own = self.name.to_lowercase();
+        let others: Vec<_> = others
+            .iter()
+            .map(|other| other.short_name().to_lowercase())
+            .filter(|other| first(other) == first(&own))
+            .collect();
+        if others.is_empty() {
+            return self;
+        }
+        let tells_apart = |(place, letter): &(usize, char)| {
+            let mut others = others.iter();
+            others.all(|other| other.chars().nth(*place) != Some(*letter))
+        };
+        let mut rest = own.chars().enumerate().skip(1);
+        let second = rest.find(tells_apart).or(own.chars().enumerate().nth(1));
+        if let Some((_, second)) = second {
+            self.letter = format!("{}{second}", self.letter).into();
+        }
+        self
     }
 
     /// Grey with a line through it: this mailbox is not read.
@@ -96,6 +127,11 @@ impl RenderOnce for Stamp {
             self.color
         };
         let size = dp(self.size);
+        let share = if self.letter.chars().count() > 1 {
+            0.46
+        } else {
+            0.55
+        };
         div()
             .relative()
             .size(size)
@@ -112,7 +148,7 @@ impl RenderOnce for Stamp {
                 div()
                     .relative()
                     .text_color(white())
-                    .text_size(dp((self.size * 0.55).clamp(11., 22.)))
+                    .text_size(dp((self.size * share).clamp(10., 22.)))
                     .line_height(gpui::relative(1.))
                     .font_weight(FontWeight::SEMIBOLD)
                     .child(self.letter),
@@ -124,5 +160,24 @@ impl RenderOnce for Stamp {
                         .inset(px(0.)),
                 )
             })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use letter_accounts::StampColor;
+
+    use super::*;
+
+    #[test]
+    fn stamps_with_one_letter_show_where_their_names_differ() {
+        let stamp = |name| StampChoice::new(name, StampColor::default()).expect("a name");
+        let (poshta, pochta, ops) = (stamp("poshta"), stamp("pochta"), stamp("ops"));
+        let letters = |of: &StampChoice, others: &[&StampChoice]| {
+            Stamp::new(of, 22.).beside(others).letter.to_string()
+        };
+        assert_eq!(letters(&poshta, &[&pochta, &ops]), "Ps");
+        assert_eq!(letters(&pochta, &[&poshta, &ops]), "Pc");
+        assert_eq!(letters(&ops, &[&poshta, &pochta]), "O");
     }
 }

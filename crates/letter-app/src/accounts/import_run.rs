@@ -115,7 +115,27 @@ impl ImportList {
             }
             known.fault = outcome.err();
         }
+        self.arrange(cx);
         cx.notify();
+    }
+
+    /// Whichever server answered first, the mailboxes stand as they stood in
+    /// the other program.
+    fn arrange(&self, cx: &mut Context<Self>) {
+        let found: Vec<_> = self.candidates.iter().map(|it| &it.account.id).collect();
+        let accounts = &self.session.read(cx).accounts;
+        let mut order: Vec<_> = accounts.iter().map(|it| it.id.clone()).collect();
+        // Those that were here before keep their places.
+        let place = |id: &AccountId| {
+            let place = found.iter().position(|known| *known == id);
+            place.map_or(0, |place| place + 1)
+        };
+        order.sort_by_key(place);
+        let is_in_order = accounts.iter().map(|it| &it.id).eq(&order);
+        if !is_in_order {
+            self.session
+                .update(cx, |session, cx| session.arrange_accounts(order, cx));
+        }
     }
 
     /// Goes to the mail. Chosen mailboxes without a sign-in come along and say
@@ -127,8 +147,9 @@ impl ImportList {
         let left: Vec<_> = left.map(|it| it.account.clone()).collect();
         self.session.update(cx, |session, cx| {
             session.keep_accounts(left, cx);
-            session.show_new_mail(cx);
         });
+        self.arrange(cx);
+        self.session.update(cx, Session::show_new_mail);
     }
 
     /// Chosen mailboxes that would come along without a sign-in.

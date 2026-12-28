@@ -4,7 +4,7 @@ use letter_core::{StorageError, TomlFile};
 use serde::{Deserialize, Serialize};
 
 use crate::domain::{
-    account::{Account, AccountId},
+    account::{Account, AccountId, arrange},
     stamp::complete_stamps,
 };
 
@@ -89,6 +89,15 @@ impl AccountRepository {
         document.put(&mut account);
         self.file.save(&document)?;
         Ok(Some(account))
+    }
+
+    /// Puts the accounts in this order. One that is not named keeps its place
+    /// behind the others.
+    pub fn arrange(&self, order: &[AccountId]) -> Result<(), StorageError> {
+        let _writing = self.lock();
+        let mut document = self.load()?;
+        arrange(&mut document.accounts, order);
+        self.file.save(&document)
     }
 
     /// The other accounts keep their stamps.

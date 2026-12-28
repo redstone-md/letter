@@ -48,6 +48,8 @@ pub struct ImportList {
     pub(super) unusable: Vec<String>,
     /// Browser sign-ins that come after the one that runs.
     pub(super) waiting: VecDeque<AccountId>,
+    /// Mailboxes were just found: their passwords are the next thing to type.
+    pub(super) is_news: bool,
 }
 
 impl EventEmitter<EditByHand> for ImportList {}
@@ -67,6 +69,7 @@ impl ImportList {
             candidates: Vec::new(),
             unusable: Vec::new(),
             waiting: VecDeque::new(),
+            is_news: false,
         };
         if is_first_run {
             list.search(cx);
@@ -111,13 +114,17 @@ impl ImportList {
             let candidate = self.candidate(account, cx);
             self.candidates.push(candidate);
         }
+        self.is_news = true;
         cx.notify();
     }
 
     fn candidate(&self, account: Account, cx: &mut Context<Self>) -> Candidate {
         let service = usual_service(&account);
         let password = service.is_password().then(|| {
-            let field = cx.new(|cx| TextField::new(t!("account.password"), cx).masked());
+            let field = cx.new(|cx| {
+                let field = TextField::new(t!("account.password"), cx);
+                field.masked().first_by_tab()
+            });
             cx.subscribe(&field, |this, _, event, cx| {
                 if *event == TextFieldEvent::Submitted {
                     this.connect(cx);

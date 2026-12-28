@@ -7,7 +7,7 @@ use rust_i18n::t;
 
 use crate::{
     app::triage::Fault,
-    session::Session,
+    session::{Page, Session},
     shared::{
         palette::Palette,
         ui::{Segmented, Toggle, TypeScale, dp},
@@ -18,24 +18,44 @@ pub struct OrganisationList {
     session: Entity<Session>,
     /// Those whose mail rings before the digest, by name.
     known: Vec<Organisation>,
+    /// What the list was read for: the page, and how far the mail was read.
+    read_at: (bool, u64),
 }
 
 impl OrganisationList {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
-        cx.observe(&session, |_, _, cx| cx.notify()).detach();
-        let mut list = Self {
+        cx.observe(&session, |list, session, cx| {
+            let session = session.read(cx);
+            let read_at = (session.page == Page::Settings, session.mail.readings);
+            let is_new = list.read_at != read_at;
+            list.read_at = read_at;
+            // Mail teaches more of them while the page is open.
+            if is_new && read_at.0 {
+                list.read(cx);
+            }
+            cx.notify();
+        })
+        .detach();
+        Self {
             session,
             known: Vec::new(),
-        };
-        list.read(cx);
-        list
+            read_at: (false, 0),
+        }
     }
 
     fn read(&mut self, cx: &mut Context<Self>) {
-        let work = self.session.read(cx).services.work.clone();
+        let services = &self.session.read(cx).services;
+        let (work, store) = (services.work.clone(), services.store.clone());
         let reading = cx.background_spawn(async move {
             let mut known = work.organisations()?;
             known.retain(|it| it.is_important || it.sends_infrastructure || it.may_wake);
+            for organisation in &mut known {
+                // Nobody named it yet: it is called as it signs its mail.
+                if organisation.name == organisation.id.as_str() {
+                    let name = store.signature_of(organisation.id.as_str())?;
+                    organisation.name = name.unwrap_or_else(|| organisation.name.clone());
+                }
+            }
             known.sort_by_key(|it| it.name.to_lowercase());
             Ok::<_, Fault>(known)
         });

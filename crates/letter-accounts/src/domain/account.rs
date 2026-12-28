@@ -154,6 +154,16 @@ pub(super) fn is_address(text: &str) -> bool {
     })
 }
 
+/// Puts accounts in the order of `order`; those it does not name come last, as
+/// they were.
+pub fn arrange(accounts: &mut [Account], order: &[AccountId]) {
+    let place = |account: &Account| {
+        let place = order.iter().position(|id| *id == account.id);
+        place.unwrap_or(order.len())
+    };
+    accounts.sort_by_key(place);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

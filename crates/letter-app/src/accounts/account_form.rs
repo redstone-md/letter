@@ -16,6 +16,9 @@ use crate::{
     },
 };
 
+/// As wide as the column of the settings.
+const FORM: f32 = 632.;
+
 /// Connects a mailbox. Servers are guessed from the address and can be edited.
 pub struct AccountForm {
     pub(super) session: Entity<Session>,
@@ -228,7 +231,7 @@ impl Render for AccountForm {
         let import = || self.import.clone();
         let service = self.service(cx);
         let form = div()
-            .w(dp(460.))
+            .w(dp(FORM))
             .max_w_full()
             .py(dp(24.))
             .flex()
@@ -270,6 +273,9 @@ impl Render for AccountForm {
                     .min_h_0()
                     .overflow_y_scroll()
                     .px(dp(24.))
+                    .flex()
+                    .items_start()
+                    .justify_center()
                     .child(form),
             )
     }

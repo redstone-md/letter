@@ -1,7 +1,7 @@
 //! What the user chooses for a mailbox: its stamp, addresses and signature.
 
 use gpui::{AppContext, Context, Task};
-use letter_accounts::{Account, AccountId, AddressProposal, AddressProposals};
+use letter_accounts::{Account, AccountId, AddressProposal, AddressProposals, arrange};
 use letter_mail::{FolderRole, MailScope, MailStore};
 
 use super::{Page, Session};
@@ -58,6 +58,45 @@ impl Session {
                 cx.notify();
             })
             .ok();
+        })
+        .detach();
+    }
+
+    /// Moves an account one place up or down.
+    pub fn move_account(&mut self, id: &AccountId, is_up: bool, cx: &mut Context<Self>) {
+        let mut order: Vec<_> = self.accounts.iter().map(|it| it.id.clone()).collect();
+        let Some(place) = order.iter().position(|known| known == id) else {
+            return;
+        };
+        let other = if is_up {
+            place.checked_sub(1)
+        } else {
+            Some(place + 1).filter(|next| *next < order.len())
+        };
+        if let Some(other) = other {
+            order.swap(place, other);
+            self.arrange_accounts(order, cx);
+        }
+    }
+
+    /// Shows the accounts in this order from now on.
+    pub fn arrange_accounts(&mut self, order: Vec<AccountId>, cx: &mut Context<Self>) {
+        arrange(&mut self.accounts, &order);
+        self.tell_desk_of_accounts();
+        cx.notify();
+        if !self.services.is_online {
+            return;
+        }
+        let accounts = self.services.accounts.clone();
+        let saving = cx.background_spawn(async move { accounts.arrange(&order) });
+        cx.spawn(async move |this, cx| {
+            if let Err(error) = saving.await {
+                this.update(cx, |session, cx| {
+                    session.report(error);
+                    cx.notify();
+                })
+                .ok();
+            }
         })
         .detach();
     }

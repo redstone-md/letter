@@ -1,7 +1,7 @@
 //! How mailboxes of other programs look: those with a password first, those of
 //! the browser in one block.
 
-use gpui::{Context, Div, FontWeight, SharedString, div, prelude::*};
+use gpui::{Context, Div, Focusable, FontWeight, SharedString, Window, div, prelude::*};
 use letter_accounts::{AppPassword, MailProvider, SignIn};
 use rust_i18n::t;
 
@@ -212,10 +212,14 @@ impl ImportList {
 }
 
 impl Render for ImportList {
-    fn render(&mut self, _window: &mut gpui::Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if std::mem::take(&mut self.is_news) {
+            self.go_to_first_password(window, cx);
+        }
         let title = || section_title(t!("import.title").into_owned(), cx);
         let say = |key: &str| plain(t!(key).into_owned(), cx);
-        let section = div().flex().flex_col().gap(dp(8.));
+        // Tab goes through the passwords first, but not before the rest of the page.
+        let section = div().flex().flex_col().gap(dp(8.)).tab_group();
         let section = match self.search {
             Search::NotAsked => section.child(title()).child(say("import.hint")).child(
                 div().flex().child(
@@ -232,6 +236,19 @@ impl Render for ImportList {
         };
         let unusable = self.unusable.iter();
         section.children(unusable.map(|words| plain(words.clone(), cx)))
+    }
+}
+
+impl ImportList {
+    /// Not away from a field somebody is typing into.
+    fn go_to_first_password(&self, window: &mut Window, cx: &mut Context<Self>) {
+        let mut around = window.context_stack().into_iter();
+        let first = self.candidates.iter().find_map(|it| it.password.as_ref());
+        if let Some(field) = first
+            && !around.any(|context| context.contains("TextField"))
+        {
+            window.focus(&field.focus_handle(cx), cx);
+        }
     }
 }
 

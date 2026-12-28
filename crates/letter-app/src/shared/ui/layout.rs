@@ -9,7 +9,7 @@ use crate::shared::palette::Palette;
 /// The head of a page: what it shows, and room for its switches.
 pub fn page_head(title: impl Into<SharedString>, cx: &App) -> Div {
     div()
-        .h(dp(52.))
+        .h(dp(62.))
         .px(dp(24.))
         .flex()
         .flex_none()

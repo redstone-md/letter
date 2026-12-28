@@ -164,3 +164,22 @@ fn many_accounts_with_the_same_words_still_differ() {
     assert!(Stamp::new("a", StampColor::default()).is_err());
     assert!(Stamp::new("two w", StampColor::default()).is_err());
 }
+
+#[test]
+fn accounts_stand_as_the_user_arranged_them() {
+    let repository = AccountRepository::new(file("order.toml"));
+    let [first, second, third] = ["a@example.com", "b@example.com", "c@example.com"]
+        .map(|address| Account::from_address("Mira", address).expect("an account"));
+    for account in [&first, &second, &third] {
+        repository.save(account.clone()).expect("saved");
+    }
+
+    let order = [third.id.clone(), first.id.clone()];
+    repository.arrange(&order).expect("arranged");
+
+    let ids = |accounts: Vec<Account>| accounts.into_iter().map(|it| it.id).collect::<Vec<_>>();
+    let expected = [third.id.clone(), first.id, second.id];
+    assert_eq!(ids(repository.list().expect("loads")), expected);
+    repository.save(third).expect("saved again");
+    assert_eq!(ids(repository.list().expect("loads")), expected);
+}

@@ -1,12 +1,15 @@
-use gpui::{Context, Div, SharedString, div, prelude::*};
+use gpui::{Context, Div, ElementId, SharedString, div, prelude::*};
 use letter_accounts::{Account, OwnAddress};
 use rust_i18n::t;
 
 use super::details::{Details, hint, part};
-use crate::shared::{
-    palette::Palette,
-    plural::plural,
-    ui::{Button, IconButton, IconName, TypeScale, dp, icon},
+use crate::{
+    attention::TextLink,
+    shared::{
+        palette::Palette,
+        plural::plural,
+        ui::{Button, IconButton, IconName, TypeScale, dp, icon},
+    },
 };
 
 impl Details {
@@ -16,6 +19,9 @@ impl Details {
         let palette = Palette::of(cx);
         let main = line(account.address.clone(), account.name.clone(), cx)
             .child(note(t!("choice.main_address").into_owned(), cx));
+        let main = div()
+            .child(main)
+            .children(self.for_new_mail("main", &account.address, cx));
         let others = account.addresses.iter().enumerate().map(|(index, own)| {
             let pattern = own.pattern.clone();
             let remove = IconButton::new(
@@ -28,7 +34,10 @@ impl Details {
                 this.change(cx, move |account| account.remove_address(&pattern));
             }));
             let address = String::from(own.pattern.clone());
-            line(address, own.name.clone(), cx).child(remove)
+            let for_new = self.for_new_mail(("own", index), &address, cx);
+            div()
+                .child(line(address, own.name.clone(), cx).child(remove))
+                .children(for_new)
         });
         let proposals = self.proposals.iter().enumerate().map(|(index, proposal)| {
             let uses = u64::from(proposal.delivered.saturating_add(proposal.sent));
@@ -81,6 +90,40 @@ impl Details {
                             .on_click(cx.listener(|this, _, _, cx| this.add_address(cx))),
                     ),
             )
+    }
+
+    /// The address that new mail leaves from, or the way to make it that one.
+    fn for_new_mail(
+        &self,
+        id: impl Into<ElementId>,
+        address: &str,
+        cx: &Context<Self>,
+    ) -> Option<Div> {
+        let session = self.session.read(cx);
+        // Nobody can write from a whole domain.
+        session.account_with(address)?;
+        let main = session.settings.writing.main_address.as_deref();
+        let first = session.accounts.first().map(|first| first.address.as_str());
+        let is_main = main
+            .or(first)
+            .is_some_and(|main| main.eq_ignore_ascii_case(address));
+        // Under the address, which has little room as it is.
+        let below = div().pl(dp(24.)).pb(dp(4.)).flex().type_note();
+        if is_main {
+            let words = t!("choice.for_new_mail").into_owned();
+            return Some(below.child(note(words, cx)));
+        }
+        let address = address.to_owned();
+        let choose = cx.listener(move |this, _, _, cx| {
+            let address = address.clone();
+            this.session.update(cx, |session, cx| {
+                session.change_settings(cx, |settings| {
+                    settings.writing.main_address = Some(address);
+                });
+            });
+        });
+        let link = TextLink::new(id, t!("choice.use_for_new"), choose);
+        Some(below.child(link))
     }
 
     pub(super) fn add_address(&mut self, cx: &mut Context<Self>) {
