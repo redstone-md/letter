@@ -109,6 +109,10 @@ impl MailStore {
             "DELETE FROM senders WHERE id NOT IN (SELECT sender FROM messages)",
             [],
         )?;
+        transaction.execute(
+            "DELETE FROM vocabulary WHERE word NOT IN (SELECT term FROM present_words)",
+            [],
+        )?;
         transaction.commit()?;
         Ok(())
     }

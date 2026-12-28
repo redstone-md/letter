@@ -110,9 +110,10 @@ CREATE INDEX messages_by_folder ON messages (folder, id);
 CREATE INDEX messages_by_place ON messages (account, place, id) WHERE shown = 1;
 CREATE INDEX messages_by_stamp ON messages (account, stamp);
 CREATE INDEX messages_by_thread ON messages (thread);
-CREATE INDEX messages_own_by_thread ON messages (thread) WHERE outgoing = 1;
+CREATE INDEX messages_own_by_thread ON messages (thread, id, role) WHERE outgoing = 1;
 CREATE INDEX messages_by_chat ON messages (chat, id) WHERE role NOT IN (2, 4, 5);
 CREATE INDEX messages_waiting ON messages (id) WHERE analysis = 0;
+CREATE INDEX messages_without_kind ON messages (account) WHERE analysis = 2 AND kind IS NULL;
 CREATE INDEX messages_unannounced ON messages (id)
     WHERE is_news = 1 AND is_announced = 0;
 CREATE INDEX messages_stand_ins ON messages (folder) WHERE is_stand_in = 1;
@@ -208,5 +209,8 @@ CREATE VIRTUAL TABLE search_texts USING fts5 (
 );
 
 -- Every word that ever stood in a message, to find similar ones. Words of
--- deleted mail stay; they lead to nothing.
+-- deleted mail stay until an account is removed, so whoever suggests one asks
+-- the index whether it still stands somewhere.
 CREATE TABLE vocabulary (word TEXT PRIMARY KEY) WITHOUT ROWID;
+-- The words that stand in a message now. It is slow to begin at a certain one.
+CREATE VIRTUAL TABLE present_words USING fts5vocab (search_texts, row);

@@ -66,6 +66,37 @@ fn an_answer_says_what_was_not_searched() {
 }
 
 #[test]
+fn a_folder_that_was_never_compared_is_not_passed_over() {
+    let archive = Archive::new();
+    archive.add(&mail("New", 1, "Text"));
+    let store = &archive.store;
+    let compare = |role| {
+        let folder = store
+            .folder_with_role(&archive.account, role)
+            .expect("a folder");
+        let counts = RemoteCounts {
+            total: u64::from(role == FolderRole::Inbox),
+            compared_at: Some(days_ago(0)),
+            ..RemoteCounts::default()
+        };
+        store
+            .save_remote_counts(folder.id, &counts)
+            .expect("counts");
+    };
+    store
+        .save_folder(&archive.account, "Old", "Old", FolderRole::Archive)
+        .expect("a folder");
+
+    compare(FolderRole::Inbox);
+    let reach = &archive.find("new").reach[0];
+    assert_eq!((reach.missing, reach.folders_not_compared), (0, 1));
+    assert!(!reach.is_complete());
+
+    compare(FolderRole::Archive);
+    assert!(archive.find("new").reach[0].is_complete());
+}
+
+#[test]
 fn counting_ends_early_and_says_so() {
     let archive = Archive::new();
     for minute in 0..5_001 {

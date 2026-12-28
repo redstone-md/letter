@@ -154,6 +154,8 @@ fn copies_of_one_message_count_once() {
 fn hostile_input_is_only_text() {
     let archive = four_languages();
     let long = "w ".repeat(5000);
+    let one = "w1".repeat(50_000);
+    let folders: String = (0..2000).map(|number| format!("in:n{number} ")).collect();
     for typed in [
         "\" OR *",
         "NEAR(a b)",
@@ -162,13 +164,19 @@ fn hostile_input_is_only_text() {
         "-",
         "{subject}",
         &long,
+        &one,
+        &folders,
         "\0",
+        "invoice\0nowhere",
+        "from:a\0b",
+        "case:4\0 7",
         "\u{301}",
     ] {
         let (query, _) = letter_mail::SearchQuery::parse(typed, &[]);
         assert!(archive.answer(&query).messages.is_empty(), "{typed:.20}");
     }
     assert_eq!(archive.find(&long).left_out.len(), 5000 - 24);
+    assert_eq!(archive.find(&one).left_out, [one]);
 }
 
 #[test]

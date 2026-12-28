@@ -25,7 +25,8 @@ const REACH: &str = "SELECT a.id, a.address,
         FROM folders f WHERE f.account = a.id),
     (SELECT COUNT(*) FROM messages m WHERE m.account = a.id AND m.stage IN (1, 2)),
     (SELECT COUNT(*) FROM messages m JOIN folders f ON f.id = m.folder
-        WHERE m.is_stand_in = 1 AND f.account = a.id)
+        WHERE m.is_stand_in = 1 AND f.account = a.id),
+    (SELECT COUNT(*) FROM folders f WHERE f.account = a.id AND f.compared_at IS NULL)
     FROM accounts a ORDER BY a.id";
 
 /// What is here of the accounts that the query looks at.
@@ -79,6 +80,7 @@ fn reach_from_row(row: &Row<'_>) -> rusqlite::Result<(i64, SearchReach)> {
         texts_since: date(6)?,
         cut: count(7)?,
         unreadable: count(8)?,
+        folders_not_compared: count(9)?,
         not_analysed: 0,
     };
     Ok((row.get(0)?, reach))
@@ -92,11 +94,16 @@ fn asks_the_analysis(query: &SearchQuery) -> bool {
         .any(|chip| matches!(chip, Chip::Type(_) | Chip::Has(Content::Mark(_))))
 }
 
+/// Mail that waits, and mail whose analysis broke off before it had a type.
 fn not_analysed(connection: &Connection) -> rusqlite::Result<HashMap<i64, u64>> {
     connection
         .prepare_cached(
-            "SELECT account, COUNT(*) FROM messages INDEXED BY messages_waiting
-             WHERE analysis = 0 GROUP BY account",
+            "SELECT account, COUNT(*) FROM (
+                 SELECT account FROM messages INDEXED BY messages_waiting WHERE analysis = 0
+                 UNION ALL
+                 SELECT account FROM messages INDEXED BY messages_without_kind
+                     WHERE analysis = 2 AND kind IS NULL)
+             GROUP BY account",
         )?
         .query_map([], |row| {
             Ok((row.get(0)?, row.get::<_, i64>(1)?.cast_unsigned()))

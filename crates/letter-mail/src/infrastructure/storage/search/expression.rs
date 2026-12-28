@@ -86,7 +86,7 @@ impl Term {
 
     /// The word as it stands, wherever a reader sees it.
     pub fn whole(&self) -> String {
-        format!("{} : {}", Columns::All.filter(), quoted(&self.folded))
+        whole(&self.folded)
     }
 
     /// `is_short_completed` is for the index that can do it.
@@ -108,6 +108,11 @@ pub(super) fn terms(terms: &[Term], columns: Columns, is_short_completed: bool) 
         .map(|term| term.expression(is_short_completed))
         .collect::<Vec<_>>();
     (!all.is_empty()).then(|| format!("{} : ({})", columns.filter(), all.join(" AND ")))
+}
+
+/// A folded word as it stands, wherever a reader sees it.
+pub(super) fn whole(word: &str) -> String {
+    format!("{} : {}", Columns::All.filter(), quoted(word))
 }
 
 /// One of the marks.
@@ -149,6 +154,7 @@ fn any(phrases: impl Iterator<Item = String>) -> String {
     format!("({})", phrases.join(" OR "))
 }
 
+/// A NUL would end the expression for SQLite.
 fn quoted(text: &str) -> String {
-    format!("\"{}\"", text.replace('"', "\"\""))
+    format!("\"{}\"", text.replace('\0', " ").replace('"', "\"\""))
 }

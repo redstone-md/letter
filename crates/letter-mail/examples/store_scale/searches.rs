@@ -5,7 +5,7 @@ use crate::measure::{PAGE, time};
 
 /// Words of the invented vocabulary: often used ones, rare ones and others
 /// with mistakes.
-const TYPED: [&str; 24] = [
+const TYPED: [&str; 27] = [
     "k",
     "ka",
     "ser",
@@ -30,6 +30,9 @@ const TYPED: [&str; 24] = [
     "in:trash before:2019 has:file",
     "karo is:starred has:invitation",
     "лфкщ",
+    "xkaroser xromiser xverabka xtikkaro xnetdomka xingtaro xserverka xabtikro xdomnetka xkaverro",
+    "nobodykaroserverab nowherekaromiserta nothingverabtikka neverkaroserdomnet",
+    "karo ver is:starred has:invitation place:quiet type:travel in:trash is:unread has:picture",
 ];
 
 /// What the search field does after each key: the first page of 100 with its
