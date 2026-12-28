@@ -10,11 +10,9 @@ use letter_attention::{
 use super::{
     Fault,
     command::{Command, Receipt},
+    consequences::JOURNAL,
     decisions::Decisions,
 };
-
-/// Lines of the journal that can be taken back.
-const JOURNAL: usize = 10_000;
 
 impl Decisions {
     /// Takes a command back, whatever arrived since.

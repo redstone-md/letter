@@ -1,6 +1,6 @@
 //! What follows a command: other mail is judged again, the filter learns.
 
-use std::collections::HashSet;
+use std::{collections::HashSet, sync::PoisonError};
 
 use chrono::{DateTime, Utc};
 use letter_attention::{Act, CaseState, History, Ledger, MessageKey, Target};
@@ -16,6 +16,8 @@ use super::{
 
 /// Messages that are asked for at once.
 const PAGE: usize = 200;
+/// Lines of the journal that are looked through.
+pub(super) const JOURNAL: usize = 10_000;
 
 impl Decisions {
     /// Judges again everything the command or its undo reaches.
@@ -36,6 +38,21 @@ impl Decisions {
             // Nothing leads to these messages, so every one is looked at.
             None => self.repair.judge_since(now - Repair::RULES_REACH),
         }
+    }
+
+    /// Follows the decisions since a moment once more, also those taken back. A
+    /// program that ended behind the journal had not judged the mail again.
+    pub fn follow_since(&self, since: DateTime<Utc>) -> Result<(), Fault> {
+        let _turn = self.turn.lock().unwrap_or_else(PoisonError::into_inner);
+        let lines = self.work.journal(JOURNAL)?;
+        let is_late = |at: DateTime<Utc>| at >= since;
+        for line in lines {
+            if is_late(line.at) || line.undone_at.is_some_and(is_late) {
+                self.judge_again(&line.content.target, Utc::now())?;
+            }
+        }
+        self.repair.settle()?;
+        Ok(())
     }
 
     /// Every message a target reaches, the newest first.

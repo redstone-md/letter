@@ -23,7 +23,7 @@ use super::{
 use crate::app::spam_filter::SpamFilter;
 
 /// Every command is written down first and then followed by judging again what
-/// it touches. After a crash in between, the next balance check does that.
+/// it touches. After a crash in between, `follow_since` does that at the start.
 ///
 /// It blocks; run it away from the interface.
 pub struct Decisions {

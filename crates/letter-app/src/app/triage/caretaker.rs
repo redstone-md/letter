@@ -2,7 +2,7 @@
 
 use std::{sync::Arc, time::Duration};
 
-use chrono::{DateTime, Local, Utc};
+use chrono::{DateTime, Local, TimeDelta, Utc};
 use futures::channel::mpsc as events;
 use letter_accounts::{Account, AccountId, AccountRepository};
 use letter_attention::RunLog;
@@ -17,6 +17,8 @@ use super::{Balance, Desk, Fault};
 use crate::app::gateway::MailGateway;
 
 const MINUTE: Duration = Duration::from_secs(60);
+/// The run log is written every minute, and a command may have needed another.
+const UNNOTED: TimeDelta = TimeDelta::minutes(2);
 const HOUR: Duration = Duration::from_secs(3600);
 /// What several messages touch is judged once.
 const GATHERING: Duration = Duration::from_millis(300);
@@ -92,6 +94,11 @@ impl Caretaker {
         }
         self.bring_due().await;
         self.catch_up().await;
+        if let Some(since) = since.flatten() {
+            let since = since - UNNOTED;
+            self.blocking(move |desk| desk.decisions.follow_since(since))
+                .await;
+        }
         let renewed = self
             .blocking(|desk| desk.repair.renew(desk.intake.rule_version(), Utc::now()))
             .await;

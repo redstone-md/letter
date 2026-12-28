@@ -1,6 +1,6 @@
 //! The program may end between any two writes (17.1).
 
-use letter_attention::{KeptCopies, PortError};
+use letter_attention::{Act, DecidedBy, KeptCopies, NewDecision, PortError, Target};
 use letter_mail::{AnalysisRecord, Intake, Origin, PendingMessage, Placer};
 
 use super::*;
@@ -130,4 +130,26 @@ fn old_mail_calls_only_for_a_case_that_is_still_open() {
     desk.catch_up().expect("caught up");
     desk.catch_up().expect("caught up");
     assert_eq!(bench.alerts(), before + 1);
+}
+
+#[test]
+fn a_decision_that_was_only_written_down_is_followed_at_the_next_start() {
+    let bench = Bench::new();
+    let from = "Eva Novak <eva@new-person.example>";
+    let hello = bench.receive(from, "Hello", "I liked your talk.", TimeDelta::hours(2));
+    bench.start().catch_up().expect("caught up");
+    assert_eq!(bench.place(hello), Place::Unclear);
+    let before = Utc::now();
+    let decision = NewDecision {
+        by: DecidedBy::You,
+        act: Act::Spam,
+        target: Target::Sender("eva@new-person.example".into()),
+    };
+    bench.work.decide(before, &decision).expect("written down");
+
+    let desk = bench.start();
+    let since = before - TimeDelta::minutes(1);
+    desk.decisions.follow_since(since).expect("followed");
+
+    assert_eq!(bench.place(hello), Place::Spam);
 }
