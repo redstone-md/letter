@@ -166,3 +166,28 @@ except on Gmail, which files its own.
 
 Once SMTP accepted a message, problems with filing the copy are only logged:
 reporting them as a failure would make the user send the message twice.
+
+## Jobs
+
+`Jobs` changes any number of messages and can take it back. A job is written
+into `work.db` first, then the store changes, then the server hears of it, in
+steps of up to 500 messages.
+
+- **At once.** Lists show the change before the server has it. Until then a
+  synchronisation does not take it back.
+- **Undo.** Only messages that the job changed return to what they were, each to
+  its own earlier state. What never went out is cancelled without a trace. Undo
+  works for 30 days; deletion for ever cannot be undone, and only the user can
+  start it.
+- **Interruptions.** A step that broke off is compared with the mailbox before it
+  is repeated, after a lost line as after a restart.
+- **Order.** Up to 50 messages of the user go before large jobs. Steps that share
+  a message keep their order.
+- **New numbers.** `COPYUID` tells the UID of a moved message. Without it the
+  message is found by its Message-ID, sender and date. When several fit, none is
+  touched and the job reports it.
+- **Refusals.** When the server refuses a step, smaller shares find the messages
+  it means. Those return to their place, the others go on. What another device
+  changed meanwhile is counted and stays.
+- **Gmail.** Archiving takes the inbox label off. A message that returns from the
+  trash gets its labels back.
