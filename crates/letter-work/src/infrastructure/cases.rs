@@ -116,8 +116,15 @@ impl Cases<'_> {
         if gone > 0 {
             // Nothing may be shown or come back for a case that is no more.
             self.0.execute(
-                "UPDATE alerts SET state = ?2 WHERE case_id = ?1 AND state = ?3",
-                params![id.0, Word(AlertState::Dropped), Word(AlertState::Due)],
+                "UPDATE alerts SET state = CASE state WHEN ?2 THEN ?3 ELSE ?5 END
+                 WHERE case_id = ?1 AND state IN (?2, ?4)",
+                params![
+                    id.0,
+                    Word(AlertState::Due),
+                    Word(AlertState::Dropped),
+                    Word(AlertState::Posted),
+                    Word(AlertState::Opened),
+                ],
             )?;
             self.0.execute(
                 "DELETE FROM returns WHERE item = ?1 AND returned_at IS NULL",

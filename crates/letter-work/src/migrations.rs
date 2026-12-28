@@ -41,11 +41,14 @@ impl Migrations {
     }
 
     /// Each step is one transaction, so an interrupted one starts again.
+    /// References are not enforced meanwhile: replacing a table would delete
+    /// every row that belongs to it. The caller switches them on afterwards.
     pub fn run(
         self,
         connection: &mut Connection,
         copies: Option<&Copies>,
     ) -> Result<(), WorkError> {
+        connection.pragma_update(None, "foreign_keys", false)?;
         loop {
             let version = Self::version(connection)?;
             if version >= self.newest() {
@@ -85,6 +88,16 @@ mod tests {
     const BROKEN: &[&str] = &[
         MIGRATIONS[0],
         "DROP TABLE objects; ALTER TABLE nothing ADD COLUMN x;",
+    ];
+
+    /// How SQLite changes a table in ways `ALTER TABLE` cannot.
+    const REBUILT: &[&str] = &[
+        MIGRATIONS[0],
+        "CREATE TABLE organisations_new(
+             id TEXT PRIMARY KEY, name TEXT NOT NULL, answer_way TEXT NOT NULL) WITHOUT ROWID;
+         INSERT INTO organisations_new SELECT id, name, answer_way FROM organisations;
+         DROP TABLE organisations;
+         ALTER TABLE organisations_new RENAME TO organisations;",
     ];
 
     fn file() -> (tempfile::TempDir, Connection, Copies) {
@@ -136,6 +149,28 @@ mod tests {
         assert_eq!(Migrations::version(&connection).expect("version"), 1);
         let rows: i64 = connection
             .query_row("SELECT COUNT(*) FROM objects", [], |row| row.get(0))
+            .expect("rows");
+        assert_eq!(rows, 1);
+    }
+
+    #[test]
+    fn a_rebuilt_table_keeps_the_rows_that_refer_to_it() {
+        let (_folder, mut connection, copies) = file();
+        connection
+            .execute_batch(
+                "INSERT INTO organisations(id, name, answer_way)
+                     VALUES('host.example', 'Host Nord', 'panel');
+                 INSERT INTO organisation_domains VALUES('host.example', 'host.example');",
+            )
+            .expect("rows");
+
+        let next = Migrations { steps: REBUILT };
+        next.run(&mut connection, Some(&copies)).expect("change");
+
+        let rows: i64 = connection
+            .query_row("SELECT COUNT(*) FROM organisation_domains", [], |row| {
+                row.get(0)
+            })
             .expect("rows");
         assert_eq!(rows, 1);
     }

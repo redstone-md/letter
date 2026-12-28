@@ -1,5 +1,7 @@
 //! Kept copies, Later, health of the folders and the times Letter ran.
 
+use std::{sync::Barrier, thread};
+
 use crate::support::*;
 use letter_attention::{
     AccountId, CaseId, KeptCopies, KeptCopy, NewReturn, PortError, ReturnId, ReturnItem, Returns,
@@ -151,4 +153,25 @@ fn a_start_says_when_letter_was_last_alive() {
     store.alive(hour(5)).expect("alive");
     assert_eq!(store.started(hour(9)).expect("start"), Some(hour(5)));
     assert_eq!(store.started(hour(9)).expect("repeated"), Some(hour(5)));
+}
+
+/// Letting go of an old copy and keeping it anew happen at the same time.
+#[test]
+fn a_copy_is_there_after_it_was_kept() {
+    let store = store();
+    let full = copy("Subject: ticket", true);
+    for round in 0..2000 {
+        store.keep(&full).expect("keep");
+        store.release_at(&key(1), day(1)).expect("release");
+        let start = Barrier::new(2);
+        thread::scope(|scope| {
+            scope.spawn(|| {
+                start.wait();
+                store.clean_up(day(2)).expect("clean")
+            });
+            start.wait();
+            store.keep(&full).expect("keep again");
+        });
+        assert!(store.has(&key(1)).expect("read"), "round {round}");
+    }
 }

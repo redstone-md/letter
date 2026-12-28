@@ -12,37 +12,37 @@ use letter_work::WorkStore;
 use rusqlite::Connection;
 use tempfile::TempDir;
 
-struct Folder(TempDir);
+pub struct Folder(TempDir);
 
 impl Folder {
-    fn new() -> Self {
+    pub fn new() -> Self {
         Self(tempfile::tempdir().expect("folder"))
     }
 
-    fn file(&self) -> PathBuf {
+    pub fn file(&self) -> PathBuf {
         self.0.path().join("data/work.sqlite3")
     }
 
-    fn copies(&self) -> PathBuf {
+    pub fn copies(&self) -> PathBuf {
         self.0.path().join("copies")
     }
 
-    fn open(&self) -> WorkStore {
+    pub fn open(&self) -> WorkStore {
         WorkStore::open(&self.file(), &self.copies()).expect("open")
     }
 }
 
-fn today() -> NaiveDate {
+pub fn today() -> NaiveDate {
     hour(0).date_naive()
 }
 
-fn add_case(store: &WorkStore, number: u32) {
+pub fn add_case(store: &WorkStore, number: u32) {
     store
         .apply(&key(number), hour(0), &open(ticket()))
         .expect("apply");
 }
 
-fn cases(store: &WorkStore) -> usize {
+pub fn cases(store: &WorkStore) -> usize {
     store
         .cases(CaseState::NeedsMe, hour(0))
         .expect("list")

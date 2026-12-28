@@ -189,7 +189,8 @@ impl CaseChanges<'_> {
     }
 
     /// A message moves the case when it is news to it, or came after the last
-    /// change. So a repetition never undoes what the user did since.
+    /// change. So a repetition never undoes what the user did since. An ending
+    /// counts only as the last word: a newer message may demand something.
     fn change_state(
         &self,
         id: CaseId,
@@ -213,11 +214,12 @@ impl CaseChanges<'_> {
                 .execute("UPDATE cases SET is_said_closed = 0 WHERE id = ?1", [id.0])?;
         }
         if let Some(by) = update.close
+            && voice.is_latest
             && (state != CaseState::Done || update.reopen)
         {
             cases.set_state(id, CaseState::Done, by, at)?;
         }
-        if update.is_said_closed {
+        if update.is_said_closed && voice.is_latest {
             self.0
                 .execute("UPDATE cases SET is_said_closed = 1 WHERE id = ?1", [id.0])?;
         }

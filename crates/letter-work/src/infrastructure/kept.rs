@@ -12,40 +12,23 @@ use crate::store::WorkStore;
 
 impl KeptCopies for WorkStore {
     fn keep(&self, copy: &KeptCopy) -> Result<(), PortError> {
-        let message = copy.key.to_string();
-        let size = i64::try_from(copy.source.len()).unwrap_or(i64::MAX);
         let is_enough = self.read(|work| {
             let standing: Option<(bool, i64)> = work
                 .query_row(
                     "SELECT is_complete, size FROM kept WHERE message = ?1",
-                    [&message],
+                    [copy.key.to_string()],
                     |row| Ok((row.get(0)?, row.get(1)?)),
                 )
                 .optional()?;
-            Ok(standing.is_some_and(|standing| standing >= (copy.is_complete, size)))
+            Ok(standing.is_some_and(|standing| standing >= (copy.is_complete, size(copy))))
         })?;
+        if is_enough && self.put(copy, None)? {
+            return Ok(());
+        }
         // Compressed before the write begins, so that others do not wait.
-        let source = if is_enough {
-            None
-        } else {
-            Some(compress(&copy.source).map_err(PortError::unavailable)?)
-        };
-        self.write(|work| {
-            if let Some(source) = &source {
-                work.execute(
-                    "INSERT INTO kept(message, size, is_complete, source) VALUES(?1, ?2, ?3, ?4)
-                     ON CONFLICT(message) DO UPDATE SET size = excluded.size,
-                         is_complete = excluded.is_complete, source = excluded.source
-                     WHERE (excluded.is_complete, excluded.size) > (is_complete, size)",
-                    params![message, size, copy.is_complete, source],
-                )?;
-            }
-            work.execute(
-                "UPDATE kept SET release_at = NULL, server_deletes_at = ?2 WHERE message = ?1",
-                params![message, copy.server_deletes_at.map(Time)],
-            )?;
-            Ok(())
-        })
+        let source = compress(&copy.source).map_err(PortError::unavailable)?;
+        self.put(copy, Some(&source))?;
+        Ok(())
     }
 
     fn copy(&self, key: &MessageKey) -> Result<Option<KeptCopy>, PortError> {
@@ -111,6 +94,35 @@ impl KeptCopies for WorkStore {
             Ok(keys.collect::<Result<_, _>>()?)
         })
     }
+}
+
+impl WorkStore {
+    /// Writes a source unless a better one stands, and cancels the release.
+    /// False when nothing is there afterwards: without a source, the standing
+    /// copy may have been let go since it was looked at.
+    fn put(&self, copy: &KeptCopy, source: Option<&[u8]>) -> Result<bool, PortError> {
+        let message = copy.key.to_string();
+        self.write(|work| {
+            if let Some(source) = source {
+                work.execute(
+                    "INSERT INTO kept(message, size, is_complete, source) VALUES(?1, ?2, ?3, ?4)
+                     ON CONFLICT(message) DO UPDATE SET size = excluded.size,
+                         is_complete = excluded.is_complete, source = excluded.source
+                     WHERE (excluded.is_complete, excluded.size) > (is_complete, size)",
+                    params![message, size(copy), copy.is_complete, source],
+                )?;
+            }
+            let changed = work.execute(
+                "UPDATE kept SET release_at = NULL, server_deletes_at = ?2 WHERE message = ?1",
+                params![message, copy.server_deletes_at.map(Time)],
+            )?;
+            Ok(changed > 0)
+        })
+    }
+}
+
+fn size(copy: &KeptCopy) -> i64 {
+    i64::try_from(copy.source.len()).unwrap_or(i64::MAX)
 }
 
 fn compress(source: &[u8]) -> io::Result<Vec<u8>> {

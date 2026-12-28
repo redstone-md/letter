@@ -21,9 +21,11 @@ const SELECT: &str = "SELECT id, mark, sort, cause, message, case_id, party, tex
 const DAY: TimeDelta = TimeDelta::hours(20);
 
 impl AlertBook for WorkStore {
-    /// An alert that stands is only counted up. One that was settled or opened
-    /// before is due again for a new message, because nobody looks at it any
-    /// more; for undecided notices and unconfirmed senders once a day at most.
+    /// An alert that stands is only counted up for a day. One that was settled
+    /// or opened before is due again for a new message, because nobody looks at
+    /// it any more; for undecided notices and unconfirmed senders once a day at
+    /// most. A confirmed or more urgent message is always announced after a
+    /// weaker one.
     fn request(&self, at: DateTime<Utc>, request: &AlertRequest) -> Result<AlertId, PortError> {
         self.write(|work| {
             let standing = work
@@ -36,25 +38,31 @@ impl AlertBook for WorkStore {
             if !add_message(work, standing.id, request)? {
                 return Ok(standing.id);
             }
-            // Two causes with one mark: the more urgent way counts.
+            // Two causes with one mark: the more urgent way counts, and one
+            // confirmed sender is enough.
             work.execute(
-                "UPDATE alerts SET case_id = COALESCE(?2, case_id), sort = ?3 WHERE id = ?1",
+                "UPDATE alerts SET case_id = COALESCE(?2, case_id), sort = ?3,
+                     is_unconfirmed = is_unconfirmed AND ?4
+                 WHERE id = ?1",
                 params![
                     standing.id.0,
                     request.case.map(|case| case.0),
                     Word(request.sort.min(standing.request.sort)),
+                    request.is_unconfirmed,
                 ],
             )?;
-            if is_due_again(&standing, at) {
+            if is_due_again(&standing, request, at) {
                 work.execute(
                     "UPDATE alerts SET state = ?2, requested_at = ?3, message = ?4,
-                         posted_at = NULL, repeated_at = NULL
+                         cause = ?5, party = ?6, posted_at = NULL, repeated_at = NULL
                      WHERE id = ?1",
                     params![
                         standing.id.0,
                         Word(AlertState::Due),
                         Time(at),
                         request.message.to_string(),
+                        Word(request.cause),
+                        PartyName::text(&request.party),
                     ],
                 )?;
             }
@@ -138,13 +146,15 @@ impl WorkStore {
     }
 }
 
-fn is_due_again(standing: &Alert, at: DateTime<Utc>) -> bool {
-    let is_limited = standing.request.text.is_some() || standing.request.is_unconfirmed;
+fn is_due_again(standing: &Alert, request: &AlertRequest, at: DateTime<Utc>) -> bool {
+    let is_stronger = request.sort < standing.request.sort
+        || (standing.request.is_unconfirmed && !request.is_unconfirmed);
+    let is_limited = standing.request.text.is_some() || request.is_unconfirmed;
     let is_another_day = at - standing.posted_at.unwrap_or(standing.requested_at) >= DAY;
     match standing.state {
         AlertState::Due => false,
-        AlertState::Posted => standing.request.text.is_some() && is_another_day,
-        AlertState::Opened => !is_limited || is_another_day,
+        AlertState::Posted => is_stronger || is_another_day,
+        AlertState::Opened => is_stronger || !is_limited || is_another_day,
         AlertState::Dropped => true,
     }
 }

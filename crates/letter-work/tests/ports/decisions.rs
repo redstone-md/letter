@@ -116,6 +116,7 @@ fn an_organisation_keeps_what_the_user_said_when_it_is_joined() {
         .expect("found");
     assert!(joined.is_important);
     assert_eq!(joined.panel.as_deref(), Some("https://panel.host.example"));
+    assert_eq!(joined.answer_way, AnswerWay::Panel);
     let pinned = store.decision(&Target::Organisation(host)).expect("read");
     assert_eq!(act(pinned), Some(Act::Pin));
 }

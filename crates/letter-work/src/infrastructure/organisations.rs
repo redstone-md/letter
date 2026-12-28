@@ -159,10 +159,12 @@ impl Organisations<'_> {
                      may_wake = MAX(organisations.may_wake, other.may_wake),
                      sends_infrastructure =
                          MAX(organisations.sends_infrastructure, other.sends_infrastructure),
-                     panel = COALESCE(organisations.panel, other.panel)
+                     panel = COALESCE(organisations.panel, other.panel),
+                     answer_way = CASE organisations.answer_way WHEN ?3
+                         THEN other.answer_way ELSE organisations.answer_way END
                  FROM (SELECT * FROM organisations WHERE id = ?2) AS other
                  WHERE organisations.id = ?1",
-                [id, domain],
+                params![id, domain, Word(AnswerWay::Unknown)],
             )?;
         }
         for domain in &domains {

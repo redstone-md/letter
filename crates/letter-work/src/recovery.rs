@@ -70,13 +70,16 @@ pub(crate) fn recover<T>(
     for (copy, taken) in copies.newest_first()? {
         let partial = beside(path, ".partial");
         fs::copy(&copy, &partial)?;
+        // Checked completely, or a copy with hidden damage would be opened
+        // again at every start.
+        fs::write(suspicion(path), "")?;
         fs::rename(&partial, path)?;
         match open() {
             Ok(opened) => {
                 return Ok((
                     opened,
                     Recovery {
-                        copy_from: Some(taken.into()),
+                        copy_from: Some(taken),
                         damaged_file,
                     },
                 ));
@@ -112,7 +115,7 @@ fn put_aside(path: &Path) -> io::Result<Option<PathBuf>> {
 }
 
 fn remove(path: &Path) -> io::Result<()> {
-    for part in ["", "-wal", "-shm"] {
+    for part in ["", "-wal", "-shm", ".suspect"] {
         match fs::remove_file(beside(path, part)) {
             Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
             _ => {}

@@ -1,7 +1,7 @@
 //! No alert is lost and none is doubled.
 
 use crate::support::*;
-use letter_attention::{AlertBook, AlertState, Ledger, TextKey};
+use letter_attention::{AlertBook, AlertSort, AlertState, Ledger, TextKey};
 use letter_work::WorkStore;
 
 fn due(store: &WorkStore) -> usize {
@@ -121,4 +121,59 @@ fn a_case_that_is_none_is_not_announced() {
     assert_eq!(due(&store), 0);
     let of_case = store.of_case(case.expect("case")).expect("read");
     assert_eq!(of_case[0].state, AlertState::Dropped);
+}
+
+#[test]
+fn a_shown_alert_of_a_case_that_is_none_is_not_repeated() {
+    let store = store();
+    let case = store
+        .apply(&key(1), hour(0), &open(ticket()))
+        .expect("apply");
+    let mut request = alert(1, "ticket");
+    request.case = case;
+    let id = store.request(hour(0), &request).expect("request");
+    store.posted(id, hour(0)).expect("post");
+
+    store.detach(&key(1)).expect("detach");
+
+    assert!(store.unanswered().expect("read").is_empty());
+}
+
+/// The same words first came from a sender nobody could confirm.
+#[test]
+fn a_confirmed_or_more_urgent_mail_is_announced_after_a_weaker_one() {
+    let store = store();
+    let mut weak = alert(1, "ticket");
+    weak.is_unconfirmed = true;
+    let id = store.request(hour(0), &weak).expect("request");
+    store.posted(id, hour(0)).expect("post");
+    store.opened(id).expect("open");
+
+    store
+        .request(hour(1), &alert(2, "ticket"))
+        .expect("request");
+    let due = store.due().expect("due");
+    assert_eq!(due.len(), 1);
+    assert!(!due[0].request.is_unconfirmed);
+
+    store.posted(id, hour(1)).expect("post");
+    let mut urgent = alert(3, "ticket");
+    urgent.sort = AlertSort::AtOnce;
+    store.request(hour(2), &urgent).expect("request");
+    assert_eq!(store.due().expect("due")[0].request.sort, AlertSort::AtOnce);
+}
+
+#[test]
+fn a_reminder_days_later_is_announced_although_the_first_alert_was_ignored() {
+    let store = store();
+    let id = store.request(day(0), &alert(1, "ticket")).expect("request");
+    store.posted(id, day(0)).expect("post");
+
+    store
+        .request(hour(1), &alert(2, "ticket"))
+        .expect("request");
+    assert_eq!(due(&store), 0, "the first one still stands");
+    store.request(day(2), &alert(3, "ticket")).expect("request");
+
+    assert_eq!(due(&store), 1);
 }

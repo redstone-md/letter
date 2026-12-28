@@ -108,7 +108,10 @@ impl WorkStore {
         if files.copies.has_day(today) {
             return Ok(());
         }
-        let source = Connection::open(&files.path)?;
+        // Without the right to create: a file that vanished must not replace
+        // the good copies with an empty one.
+        let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+        let source = Connection::open_with_flags(&files.path, flags)?;
         let result = files.copies.write_day(&source, today);
         if result.as_ref().is_err_and(WorkError::is_damage) {
             fs::write(recovery::suspicion(&files.path), "")?;
@@ -147,7 +150,6 @@ impl WorkStore {
              PRAGMA synchronous = FULL;",
         )?;
         Migrations::default().run(&mut connection, Some(copies))?;
-        // Only now: a change of the layout may have to rebuild a table.
         connection.pragma_update(None, "foreign_keys", true)?;
         Ok((connection, None))
     }

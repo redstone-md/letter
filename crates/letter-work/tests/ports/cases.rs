@@ -243,3 +243,28 @@ fn a_case_goes_with_its_last_message_only() {
     let lost = store.apply(&key(3), hour(2), &update(id, reminder()));
     assert!(matches!(lost, Err(PortError::NotFound(_))));
 }
+
+/// Read newest first, as after a night without the program.
+#[test]
+fn an_older_closing_does_not_hide_a_newer_demand() {
+    let store = store();
+    let id = opened(&store);
+    store
+        .apply(&key(3), hour(10), &update(id, reminder()))
+        .expect("apply");
+    let closing = CaseUpdate {
+        close: Some(ClosedBy::Them),
+        is_said_closed: true,
+        ..CaseUpdate::default()
+    };
+
+    store
+        .apply(&key(2), hour(8), &update(id, closing))
+        .expect("apply");
+
+    let case = get(&store, id);
+    assert_eq!(
+        (case.state, case.is_said_closed),
+        (CaseState::NeedsMe, false)
+    );
+}

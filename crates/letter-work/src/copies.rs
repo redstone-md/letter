@@ -5,10 +5,9 @@ use std::{
     fs::{self, File},
     io,
     path::{Path, PathBuf},
-    time::SystemTime,
 };
 
-use chrono::NaiveDate;
+use chrono::{DateTime, NaiveDate, NaiveTime, TimeDelta, Utc};
 use rusqlite::Connection;
 
 use crate::error::WorkError;
@@ -16,6 +15,7 @@ use crate::error::WorkError;
 const KEPT: usize = 7;
 const PREFIX: &str = "work-";
 const SUFFIX: &str = ".sqlite3";
+const NOON: NaiveTime = NaiveTime::from_hms_opt(12, 0, 0).expect("a time of day");
 
 /// The folder with the copies.
 #[derive(Debug, Clone)]
@@ -57,26 +57,34 @@ impl Copies {
         let mut days: Vec<_> = self
             .files()?
             .iter()
-            .filter_map(|file| {
-                let name = file.file_name()?.to_str()?;
-                name.strip_prefix(PREFIX)?
-                    .strip_suffix(SUFFIX)?
-                    .parse()
-                    .ok()
-            })
+            .filter_map(|file| day_of(file))
             .collect();
         days.sort_unstable();
         Ok(days)
     }
 
-    /// Every copy with the time it was taken, newest first.
-    pub fn newest_first(&self) -> io::Result<Vec<(PathBuf, SystemTime)>> {
+    /// Every copy that holds something with the time it was taken, newest
+    /// first. The day in the name decides, because the time of a file changes
+    /// when its folder is synchronised or restored. For that reason the copies
+    /// from before a change of the layout, which name no day, come last.
+    pub fn newest_first(&self) -> io::Result<Vec<(PathBuf, DateTime<Utc>)>> {
         let mut copies = Vec::new();
         for file in self.files()? {
-            let taken = fs::metadata(&file)?.modified()?;
-            copies.push((file, taken));
+            let about = fs::metadata(&file)?;
+            if about.len() == 0 {
+                continue;
+            }
+            let changed = DateTime::<Utc>::from(about.modified()?);
+            let taken = match day_of(&file).map(|day| day.and_time(NOON).and_utc()) {
+                // The day is a local one.
+                Some(noon) if (changed - noon).abs() > TimeDelta::hours(36) => noon,
+                _ => changed,
+            };
+            copies.push((day_of(&file), taken, file));
         }
-        copies.sort_by_key(|(_, taken)| std::cmp::Reverse(*taken));
+        copies.sort_unstable();
+        let copies = copies.into_iter().rev();
+        let copies = copies.map(|(_, taken, file)| (file, taken)).collect();
         Ok(copies)
     }
 
@@ -114,9 +122,22 @@ impl Copies {
         let name = partial
             .to_str()
             .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "folder is not UTF-8"))?;
-        source.execute("VACUUM INTO ?1", [name])?;
+        if let Err(error) = source.execute("VACUUM INTO ?1", [name]) {
+            // Half a copy must not stay on a disk that is full. The first
+            // error is the one that matters.
+            let _ = fs::remove_file(&partial);
+            return Err(error.into());
+        }
         File::options().write(true).open(&partial)?.sync_all()?;
         fs::rename(&partial, target)?;
         Ok(())
     }
+}
+
+fn day_of(file: &Path) -> Option<NaiveDate> {
+    let name = file.file_name()?.to_str()?;
+    name.strip_prefix(PREFIX)?
+        .strip_suffix(SUFFIX)?
+        .parse()
+        .ok()
 }
