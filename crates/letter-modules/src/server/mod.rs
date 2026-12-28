@@ -21,10 +21,7 @@ use serde::Deserialize;
 
 pub use access::{ProgramAccess, ProgramRights};
 
-use self::{
-    access::{AllowedMail, Everything},
-    journal::{Journal, NoJournal},
-};
+use self::{access::AllowedMail, journal::Journal};
 use crate::domain::error::ModuleError;
 
 const MAX_RESULTS: usize = 50;
@@ -61,13 +58,6 @@ pub struct MailMcpServer {
 
 #[tool_router]
 impl MailMcpServer {
-    /// Hands out all mail of every account and notes nothing. It stays only
-    /// until the program calls `with_access`.
-    pub fn new(store: Arc<MailStore>) -> Self {
-        let everything = Everything(store.clone());
-        Self::with_access(store, everything, Arc::new(NoJournal))
-    }
-
     /// Hands out what `rights` allow. Each answer is noted in `log` first, and
     /// an answer that cannot be noted is not given.
     pub fn with_access(

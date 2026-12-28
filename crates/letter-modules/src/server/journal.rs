@@ -3,24 +3,11 @@
 use std::sync::Arc;
 
 use chrono::Local;
-use letter_core::{AccessDay, AccessLog, AccessUse, PortError, is_invisible};
+use letter_core::{AccessLog, AccessUse, PortError, is_invisible};
 use rmcp::{RoleServer, service::RequestContext};
 
 /// Characters of a program's name that the journal keeps.
 const NAME: usize = 60;
-
-/// For the server without a choice, which was never noted.
-pub(super) struct NoJournal;
-
-impl AccessLog for NoJournal {
-    fn note(&self, _: &str, _: chrono::NaiveDate, _: &AccessUse) -> Result<(), PortError> {
-        Ok(())
-    }
-
-    fn since(&self, _: chrono::NaiveDate) -> Result<Vec<AccessDay>, PortError> {
-        Ok(Vec::new())
-    }
-}
 
 #[derive(Clone)]
 pub(super) struct Journal(pub Arc<dyn AccessLog>);

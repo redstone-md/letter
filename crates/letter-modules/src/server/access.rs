@@ -1,6 +1,6 @@
 //! Which mail a connected program may read.
 
-use std::{collections::BTreeSet, sync::Arc};
+use std::collections::BTreeSet;
 
 use letter_core::{AccountId, ContentMark, FactRecord, MailKind, PortError};
 use letter_mail::{
@@ -29,19 +29,6 @@ pub trait ProgramRights: Send + Sync {
 impl ProgramRights for ProgramAccess {
     fn current(&self) -> Result<ProgramAccess, PortError> {
         Ok(self.clone())
-    }
-}
-
-/// Every account with all its mail, for the server without a choice.
-pub(super) struct Everything(pub Arc<MailStore>);
-
-impl ProgramRights for Everything {
-    fn current(&self) -> Result<ProgramAccess, PortError> {
-        let folders = self.0.folders(None).map_err(PortError::unavailable)?;
-        Ok(ProgramAccess {
-            accounts: folders.into_iter().map(|folder| folder.account).collect(),
-            security_mail: true,
-        })
     }
 }
 
