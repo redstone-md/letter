@@ -4390,6 +4390,7 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.24",
  "tracing",
+ "unicode-normalization",
 ]
 
 [[package]]
