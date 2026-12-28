@@ -143,6 +143,25 @@ impl Session {
         }
     }
 
+    /// False also for mail that is not known here. An open one can be of
+    /// another list.
+    fn are_seen(&self, ids: &[MessageId]) -> bool {
+        let is_seen = |id: &MessageId| {
+            let mut open = self.mail.thread.iter().filter(|_| self.mail.is_reading);
+            let row = self.mail.rows.message(*id).map(|row| row.state.seen);
+            row.unwrap_or_else(|| open.any(|it| it.id == *id && it.state.seen))
+        };
+        ids.iter().all(is_seen)
+    }
+
+    /// Whether M would mark the ticked mail as unread. Asked with every frame,
+    /// so a long selection counts as unread: its rows are not all here.
+    pub(super) fn is_selection_seen(&self) -> bool {
+        const KNOWN: usize = 600;
+        self.selection().is_some_and(|it| it.len() <= KNOWN)
+            && self.are_seen(&self.selected_messages())
+    }
+
     /// Marks the ticked mail, or the row under the cursor, as read, and as
     /// unread when all of it is read.
     pub(super) fn toggle_seen(&mut self, cx: &mut Context<Self>) {
@@ -151,19 +170,15 @@ impl Session {
         if !is_selection {
             ids = Vec::from_iter(self.current_message());
         }
-        let Some(first) = ids.first().copied() else {
+        if ids.is_empty() {
             return;
+        }
+        let is_seen = if is_selection {
+            self.is_selection_seen()
+        } else {
+            self.are_seen(&ids)
         };
-        let rows = &self.mail.rows;
-        let open = self.mail.thread.iter().filter(|_| self.mail.is_reading);
-        let is_open_seen = open
-            .filter(|message| message.id == first)
-            .any(|message| message.state.seen);
-        let is_seen = |id: &MessageId| {
-            let row = rows.message(*id);
-            row.map_or(is_open_seen, |row| row.state.seen)
-        };
-        let change = MailChange::Seen(!ids.iter().all(is_seen));
+        let change = MailChange::Seen(!is_seen);
         if is_selection {
             self.act_on_many(ids.into(), change, None, cx);
         } else {

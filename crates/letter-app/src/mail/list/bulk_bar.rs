@@ -111,6 +111,10 @@ impl ListPane {
             .mr(dp(6.))
         });
         let acts = ACTS.into_iter().map(|(symbol, name, key, act)| {
+            let name = match name {
+                "list.many.seen" if session.is_selection_seen() => "list.many.unseen",
+                name => name,
+            };
             let words = t!(name).into_owned();
             let label = if has_words { words } else { String::new() };
             let key = is_roomy.then_some(key);

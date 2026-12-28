@@ -60,6 +60,7 @@ list:
       many: "%{count} are out of sight"
     alike: "All from %{name}: %{count}"
     seen: Read
+    unseen: Unread
     move: Move
     to_inbox: To the inbox
     for_ever: "%{account}. On the server too; it can be taken back for 10 seconds only."
