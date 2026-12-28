@@ -8,7 +8,7 @@ mod dates;
 mod demand;
 mod language;
 pub(crate) mod mask;
-mod organisation;
+pub(crate) mod organisation;
 pub(crate) mod place;
 mod question;
 mod relation;

@@ -136,16 +136,20 @@ impl<'a> Context<'a> {
             .filter(|finding| finding.counts)
     }
 
-    /// Stated losses, without the words that say a ticket has been closed.
+    /// Stated losses, without the words that say a ticket has been closed. What
+    /// may happen stands before the accusation that most subjects begin with.
     pub fn losses(&self) -> impl Iterator<Item = (Loss, &'a Finding)> {
-        let facts = self.facts;
-        self.counted()
-            .filter_map(move |finding| match finding.what {
-                What::Loss(loss) if !is_ending(facts, loss, finding.source) => {
+        let mut losses: Vec<_> = self
+            .counted()
+            .filter_map(|finding| match finding.what {
+                What::Loss(loss) if !is_ending(self.facts, loss, finding.source) => {
                     Some((loss, finding))
                 }
                 _ => None,
             })
+            .collect();
+        losses.sort_by_key(|(loss, _)| *loss == Loss::Abuse);
+        losses.into_iter()
     }
 
     /// Dates that lay ahead when the mail was written, or that nobody could

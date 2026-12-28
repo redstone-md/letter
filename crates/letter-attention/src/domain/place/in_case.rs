@@ -1,6 +1,6 @@
 //! Step 2: the message belongs to a case.
 
-use letter_core::{Gap, Place, PortError};
+use letter_core::{Gap, Place, PortError, TextPart};
 
 use super::{
     Decided, alert,
@@ -62,7 +62,9 @@ fn news(context: &Context, joined: &Joined, hits: &Hits) -> Decided {
     let is_older = context.at < joined.case.last_news_at;
     let is_cancelled = rules::is_cancelled(context);
     // "Cancelled. Can you come next week instead?" still waits for an answer.
-    let ends = is_cancelled && !is_older && !hits.object_to_end();
+    let ends = is_cancelled
+        && !is_older
+        && !hits.object_to_end(cases::repeats_title(context, &joined.case));
     if ends && is_same_invitation(context, joined) {
         update.close = Some(ClosedBy::Invitation);
         let reason = fact(Rule::Invitation, ReasonValue::InvitationCancelled);
@@ -74,7 +76,7 @@ fn news(context: &Context, joined: &Joined, hits: &Hits) -> Decided {
     }
     // Older mail that is read late, a receipt and the same invitation once
     // more join the case and do not bring it back.
-    let is_receipt = is_silent_receipt(context, hits, joined.case.state);
+    let is_receipt = is_silent_receipt(context, hits, &joined.case);
     if is_older || is_receipt || repeats_invitation(context, joined) {
         let value = if is_receipt {
             ReasonValue::AutomaticAnswer
@@ -182,7 +184,8 @@ fn known_news(context: &Context, joined: &Joined, hits: &Hits) -> Decided {
         joined.change(cases::update(context, joined, hits))
     };
     // A case the user made by hand needs no announcement.
-    let was_news = hits.needs_me() || (!opened_it && !is_silent_receipt(context, hits, state));
+    let was_news =
+        hits.needs_me() || (!opened_it && !is_silent_receipt(context, hits, &joined.case));
     Decided {
         case,
         // The mark is the same as the first time, so this repeats nothing; it
@@ -242,9 +245,12 @@ fn is_answer(context: &Context, joined: &Joined) -> bool {
 /// please send us a statement by Friday" look like receipts and are none. Help
 /// desks mark whole answers as automatic, so without the words of a receipt a
 /// new text counts, and so does everything after the case was done.
-fn is_silent_receipt(context: &Context, hits: &Hits, state: CaseState) -> bool {
-    let is_harmless =
-        context.is_mere_receipt() && context.losses().all(|(loss, _)| loss == Loss::Closed);
+fn is_silent_receipt(context: &Context, hits: &Hits, case: &Case) -> bool {
+    let repeats_title = cases::repeats_title(context, case);
+    let is_harmless = context.is_mere_receipt()
+        && context.losses().all(|(loss, finding)| {
+            loss == Loss::Closed || (repeats_title && finding.source.part == TextPart::Subject)
+        });
     is_harmless
         && match context.facts.text.automatic {
             Some(AutomaticAnswer::Receipt) => {
@@ -252,7 +258,9 @@ fn is_silent_receipt(context: &Context, hits: &Hits, state: CaseState) -> bool {
                 context.deadlines().next().is_none() && !context.counted().any(demands)
             }
             Some(AutomaticAnswer::Other) => {
-                state != CaseState::Done && !hits.has(Rule::NewText) && !hits.has(Rule::YourPins)
+                case.state != CaseState::Done
+                    && !hits.has(Rule::NewText)
+                    && !hits.has(Rule::YourPins)
             }
             Some(AutomaticAnswer::Absence) | None => true,
         }

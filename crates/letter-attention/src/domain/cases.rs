@@ -6,7 +6,7 @@ use letter_core::{CalendarMethod, MessageKey, PortError};
 mod draft;
 mod update;
 
-pub(crate) use draft::draft;
+pub(crate) use draft::{draft, repeats_title};
 pub(crate) use update::update;
 
 use crate::{

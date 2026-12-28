@@ -4,7 +4,7 @@ use chrono::{DateTime, Utc};
 use letter_core::PortError;
 
 use crate::{
-    domain::{mask::registrable, texts::resembles},
+    domain::{organisation::registrable_or_self, texts::resembles},
     model::{
         decision::{Act, Decision, Target},
         evidence::Evidence,
@@ -114,7 +114,7 @@ impl Decisions {
         }
         if facts.is_bulk {
             if let Some((_, domain)) = address.rsplit_once('@') {
-                targets.push(Target::Domain(registrable(domain)));
+                targets.push(Target::Domain(registrable_or_self(domain)));
             }
             if let Some(list) = &evidence.content.bulk.list_id {
                 targets.push(Target::Newsletter(list.clone()));

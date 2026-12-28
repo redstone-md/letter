@@ -1,6 +1,6 @@
 //! When the other side has closed a case.
 
-use super::{place::context::Context, rules::Hits};
+use super::{cases::repeats_title, place::context::Context, rules::Hits};
 use crate::model::{case::Case, facts::Facts, finding::What};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -31,7 +31,8 @@ pub(crate) fn weigh(context: &Context, case: &Case, hits: &Hits) -> Ending {
         return Ending::None;
     }
     let may_close = context.is_proven() && context.facts.sender.party == case.content.party;
-    if may_close && !hits.object_to_end() && !context.has_text_gap() && !context.is_mere_receipt() {
+    let objects = hits.object_to_end(repeats_title(context, case));
+    if may_close && !objects && !context.has_text_gap() && !context.is_mere_receipt() {
         Ending::Closes
     } else {
         Ending::Said

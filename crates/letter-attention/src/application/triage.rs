@@ -11,6 +11,7 @@ use crate::{
         mask::Masker,
         place::{self, context::Context, kind::kind_of},
         rules::choose_appointment,
+        sender::last_hop,
         texts::prints,
     },
     model::{
@@ -121,7 +122,7 @@ impl Triage {
             is_proven: is_received
                 && facts.sender.standing == Standing::Proven
                 && evidence.found_in != FoundIn::Spam,
-            hop: reading::last_hop(&evidence.content).filter(|_| is_received),
+            hop: is_received.then(|| last_hop(evidence)).flatten(),
             // Nor may it make its sender a provider whose texts are watched.
             is_infrastructure: is_received
                 && facts.kind == MailKind::Infrastructure

@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use letter_core::{Gap, SectionKind, SourceRange};
+use letter_core::{Gap, SectionKind, SourceRange, TextPart};
 use serde::{Deserialize, Serialize};
 
 use super::{decision::Act, parties::OwnObject};
@@ -13,6 +13,14 @@ pub struct Reason {
     /// The words that are marked in the mail. `None` only for facts that do
     /// not stand in it, such as "you wrote to her 14 times".
     pub source: Option<SourceRange>,
+}
+
+impl Reason {
+    /// Its words stand in the subject.
+    pub fn is_from_subject(&self) -> bool {
+        self.source
+            .is_some_and(|source| source.part == TextPart::Subject)
+    }
 }
 
 /// Which rule spoke. R1 to R10 raise; the others explain the remaining steps.

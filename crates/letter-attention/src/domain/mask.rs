@@ -9,6 +9,8 @@ use std::{collections::HashSet, sync::LazyLock};
 use regex::Regex;
 use unicode_segmentation::UnicodeSegmentation;
 
+use super::organisation::registrable_or_self;
+
 /// Stands for everything that may change from one notice to the next.
 const CHANGING: &str = "#";
 /// Text and sentences beyond this are not compared; the text then counts as
@@ -230,7 +232,7 @@ fn replacement(token: &str) -> String {
         return format!("<{}>", link_domain(token));
     }
     if let Some((_, domain)) = token.rsplit_once('@') {
-        return format!("@<{}>", registrable(domain));
+        return format!("@<{}>", registrable_or_self(domain));
     }
     let has_digit = token.contains(char::is_numeric);
     if !has_digit && token.contains(':') {
@@ -248,7 +250,7 @@ pub(crate) fn link_domain(target: &str) -> String {
     if let Some(address) = target.strip_prefix("mailto:") {
         let address = address.split('?').next().unwrap_or_default();
         let domain = address.rsplit_once('@').map_or("", |(_, domain)| domain);
-        return format!("mailto:{}", registrable(domain));
+        return format!("mailto:{}", registrable_or_self(domain));
     }
     let after_scheme = match target.split_once("://") {
         Some((_, rest)) => rest,
@@ -268,17 +270,7 @@ pub(crate) fn link_domain(target: &str) -> String {
         .rsplit_once(':')
         .filter(|(_, port)| port.chars().all(|sign| sign.is_ascii_digit()))
         .map_or(host, |(host, _)| host);
-    registrable(without_port)
-}
-
-/// `mail.host.example` belongs to `host.example`. An address made of numbers
-/// stands for itself.
-pub(crate) fn registrable(host: &str) -> String {
-    let host = host.trim_end_matches('.').to_lowercase();
-    if host.parse::<std::net::IpAddr>().is_ok() || host.starts_with('[') {
-        return host;
-    }
-    psl::domain_str(&host).map_or_else(|| host.clone(), str::to_owned)
+    registrable_or_self(without_port)
 }
 
 /// The beginning of a text, cut on a character boundary.

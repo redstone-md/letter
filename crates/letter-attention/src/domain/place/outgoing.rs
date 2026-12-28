@@ -7,7 +7,7 @@ use super::{
     context::{Context, fact},
 };
 use crate::{
-    domain::mask::registrable,
+    domain::organisation::registrable_or_self,
     model::{
         case::{CaseState, CaseUpdate, ClosedBy},
         deadline::AnswerWay,
@@ -65,7 +65,7 @@ fn goes_to(context: &Context, party: &Party, ledger: &dyn Ledger) -> Result<bool
             Party::Person(person) => *person == email,
             Party::Organisation(id) => {
                 let domain = email.rsplit_once('@').map_or("", |(_, domain)| domain);
-                let domain = registrable(domain);
+                let domain = registrable_or_self(domain);
                 domain == id.as_str()
                     || ledger
                         .organisation(&domain)?

@@ -1,6 +1,6 @@
 //! Receipts and out-of-office answers.
 
-use letter_core::MessageContent;
+use letter_core::{MessageContent, TextPart};
 
 use super::demand::{Lexicon, Text, Topic};
 use crate::model::finding::{AutomaticAnswer, Finding, What};
@@ -25,10 +25,13 @@ pub struct Machine<'a> {
 impl Machine<'_> {
     /// A loss, a question or a demand speaks against a receipt without marks.
     pub fn answer(&self, findings: &[Finding]) -> Option<AutomaticAnswer> {
+        // The subject of a reply repeats the words of the mail it answers.
+        let is_said_now =
+            |found: &Finding| self.subject.is_some() || found.source.part != TextPart::Subject;
         let says = |is_sign: fn(&What) -> bool| {
             findings
                 .iter()
-                .any(|found| found.counts && is_sign(&found.what))
+                .any(|found| found.counts && is_said_now(found) && is_sign(&found.what))
         };
         let has_loss = says(|what| matches!(what, What::Loss(_)));
         let is_certain = self.is_certain();

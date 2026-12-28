@@ -75,8 +75,8 @@ impl<'a> Zone<'a> {
     }
 }
 
-/// Whether the new text, or a forwarded one that counts as new, has a middle that the rules do not examine. Such mail
-/// is never quiet or ordinary.
+/// Whether the new text, or a forwarded one that counts as new, has a middle
+/// that the rules do not examine. Such mail is never quiet or ordinary.
 pub fn leaves_a_middle(content: &MessageContent) -> bool {
     let is_long = |alternative: &Alternative, kind| {
         let length = alternative.pieces(kind).map(|(_, piece)| piece.len());

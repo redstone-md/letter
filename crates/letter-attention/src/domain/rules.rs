@@ -57,12 +57,14 @@ impl Hits {
 
     /// Whether anything speaks against the end of a case. A text nobody decided
     /// about (R5) is no objection by itself. Otherwise an important provider
-    /// could never close a ticket.
-    pub fn object_to_end(&self) -> bool {
+    /// could never close a ticket. Neither is a subject that only repeats the
+    /// name of the case: "Abuse report: the ticket has been closed".
+    pub fn object_to_end(&self, repeats_title: bool) -> bool {
         self.has_urgent_bulk
             || self
                 .raised
                 .iter()
+                .filter(|hit| !(repeats_title && hit.reason.is_from_subject()))
                 .any(|hit| !matches!(hit.reason.rule, Rule::NewText | Rule::YourPins))
     }
 

@@ -1,13 +1,14 @@
 //! The facts that need neither words nor a check of the sender.
 
-use std::net::{IpAddr, Ipv6Addr};
+use letter_core::{Attachment, Gap, MessageContent, Protection, SectionKind};
 
-use letter_core::{Attachment, Gap, MessageContent, Protection, SectionKind, TraceLine};
-
-use crate::model::{
-    evidence::{Evidence, Receiver},
-    facts::TextFacts,
-    finding::What,
+use crate::{
+    domain::WordRules,
+    model::{
+        evidence::{Evidence, Receiver},
+        facts::TextFacts,
+        finding::What,
+    },
 };
 
 /// With less own text than this, a document is the message.
@@ -42,6 +43,9 @@ pub(super) fn gaps(evidence: &Evidence, words: &TextFacts) -> Vec<Gap> {
     if content.protection == Protection::Encrypted && !gaps.contains(&Gap::Encrypted) {
         gaps.push(Gap::Encrypted);
     }
+    if WordRules::leaves_a_middle(content) && !gaps.contains(&Gap::MiddleMissing) {
+        gaps.push(Gap::MiddleMissing);
+    }
     let points_to_file = words
         .findings
         .iter()
@@ -56,16 +60,6 @@ pub(super) fn gaps(evidence: &Evidence, words: &TextFacts) -> Vec<Gap> {
         }
     }
     gaps
-}
-
-/// The address the message came from, as the first server saw it that took it
-/// from the open network. Hops inside the provider have private addresses or
-/// none.
-pub(super) fn last_hop(content: &MessageContent) -> Option<IpAddr> {
-    content.trace.iter().find_map(|line| match line {
-        TraceLine::Received(hop) => hop.address.filter(|address| is_public(*address)),
-        _ => None,
-    })
 }
 
 pub(super) fn written_to(evidence: &Evidence) -> Vec<String> {
@@ -105,20 +99,4 @@ fn is_document(file: &Attachment) -> bool {
         .any(|start| kind.starts_with(start));
     let is_calendar = kind == "application/ics" || file.name.to_lowercase().ends_with(".ics");
     !is_decoration && !is_calendar && !file.is_signature()
-}
-
-fn is_public(address: IpAddr) -> bool {
-    match address {
-        IpAddr::V4(address) => {
-            !(address.is_private() || address.is_loopback() || address.is_link_local())
-        }
-        IpAddr::V6(address) => match address.to_ipv4_mapped() {
-            Some(address) => is_public(IpAddr::V4(address)),
-            None => !is_local(address),
-        },
-    }
-}
-
-fn is_local(address: Ipv6Addr) -> bool {
-    address.is_loopback() || address.is_unique_local() || address.is_unicast_link_local()
 }

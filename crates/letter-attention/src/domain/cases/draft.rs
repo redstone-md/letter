@@ -10,7 +10,7 @@ use crate::{
         rules::Hits,
     },
     model::{
-        case::CaseDraft,
+        case::{Case, CaseDraft},
         deadline::{AnswerWay, Deadline, DeadlineBasis, Quote},
         finding::What,
         parties::{OwnObject, Party},
@@ -81,6 +81,13 @@ fn title(context: &Context) -> String {
         .map(|(_, text)| one_line(within(text, MAX_TITLE)))
         .find(|text| !text.is_empty());
     words.unwrap_or_default()
+}
+
+/// Whether the subject says nothing the case does not say already. Every mail
+/// about a ticket carries its name, and with it the words that opened it.
+pub(crate) fn repeats_title(context: &Context, case: &Case) -> bool {
+    !context.evidence.content.subject.trim().is_empty()
+        && case.content.title.contains(&title(context))
 }
 
 /// The earliest date that lies ahead. An invitation has its start.
