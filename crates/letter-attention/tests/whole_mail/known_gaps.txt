@@ -1,0 +1,53 @@
+# Mails that the rules judge wrongly today: id, colon, faults.
+# lost: needs the user, is out of sight. only-unclear: needs the user, has no
+# case. false-case, false-alert: disturbs without need. wrong-date: another day
+# than the mail says, or none. invented-date: a case shows a day nobody set.
+cs-080: lost
+cs-083: lost
+cs-123: lost
+cs-036: only-unclear wrong-date
+cs-089: only-unclear
+noise-cs-026: only-unclear wrong-date
+cs-005: wrong-date
+cs-031: false-case
+cs-064: false-case invented-date
+noise-cs-002: false-case
+en-life-112: lost wrong-date
+en-ops-080: lost
+en-life-009: only-unclear
+en-life-125: only-unclear
+en-life-133: only-unclear
+en-ops-042: only-unclear
+en-ops-107: only-unclear wrong-date
+en-life-041: wrong-date
+en-life-034: wrong-date
+trick-en-003: wrong-date
+en-life-033: false-case
+en-ops-030: false-case invented-date
+trick-en-005: false-case invented-date
+trick-en-015: false-case
+ru-014: lost
+ru-077: lost wrong-date
+ru-011: only-unclear
+ru-027: only-unclear
+ru-138: only-unclear
+noise-ru-023: only-unclear
+noise-ru-027: only-unclear
+ru-003: wrong-date
+ru-004: false-alert
+ru-044: false-case invented-date
+ru-125: false-case
+noise-uk-027: lost
+uk-015-disk-critical: only-unclear
+uk-054-tax-fop: only-unclear
+uk-076-uni-deadline: only-unclear wrong-date
+uk-154-refund-iban: only-unclear wrong-date
+uk-037-whois-verify: wrong-date
+uk-070-insurance-end: wrong-date
+uk-041-bank-loan-closed: false-case invented-date
+uk-102-dentist-reminder: false-case invented-date
+de-001: only-unclear wrong-date
+de-032: only-unclear wrong-date
+pl-001: only-unclear wrong-date
+hu-001: only-unclear wrong-date
+mx-021: only-unclear

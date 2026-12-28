@@ -93,3 +93,13 @@ temporary directory, so it needs `dovecot-imapd` and root:
 ```bash
 cargo test -p letter-mail --test servers -- --ignored
 ```
+
+`measure_corpus` runs collections of invented mail through the real rules and
+prints how much important mail was reached, false alerts, dates and time. Each
+collection is a `.jsonl` file with one mail a line. `LETTER_FAILURES` is
+optional and names a folder for the lists of failures:
+
+```bash
+LETTER_CORPUS=/path/to/collections LETTER_FAILURES=/path/to/lists \
+    cargo run -p letter-attention --example measure_corpus
+```

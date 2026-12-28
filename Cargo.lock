@@ -4236,6 +4236,7 @@ dependencies = [
  "chrono",
  "chrono-tz",
  "letter-core",
+ "letter-mail",
  "psl",
  "regex",
  "serde",
