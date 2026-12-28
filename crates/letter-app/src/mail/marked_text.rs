@@ -46,12 +46,12 @@ impl Reader {
         let styled = signs.styled(text.clone(), cx);
         let layout = styled.layout().clone();
         let (open, point) = Self::link_acts(message, cx);
-        let (clicked, opening) = (signs.clone(), open.clone());
+        let (clicked, opening, said) = (signs.clone(), open.clone(), text.clone());
         let (hovered, pointing) = (signs.clone(), point.clone());
         let words = InteractiveText::new(id.clone(), styled)
             .on_click(signs.ranges(), move |index, _, cx| {
-                if let Some(address) = clicked.address(index) {
-                    opening(address, cx);
+                if let Some((words, address)) = clicked.link(index, &said) {
+                    opening(words, address, cx);
                 }
             })
             .on_hover(move |letter, _, _, cx| {

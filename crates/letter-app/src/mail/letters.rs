@@ -39,14 +39,18 @@ impl Letters {
     pub(super) fn open_page(&self, message: MessageId) -> Option<&Entity<DesignedLetter>> {
         self.open.get(&message)
     }
+}
 
+impl Reader {
     /// Where the link leads that the pointer or the keyboard is on. It often
     /// claims to lead elsewhere.
     pub(super) fn link_target(&self, cx: &App) -> Option<gpui::Div> {
         let palette = Palette::of(cx);
-        let mut pages = self.open.values();
-        let on_page = pages.find_map(|letter| letter.read(cx).target().map(str::to_owned));
-        let link = on_page.or_else(|| self.pointed.clone())?;
+        let pages = self.letters.open.iter();
+        // A page behind its text still knows the last link it was on.
+        let mut pages = pages.filter(|(id, _)| !self.shows_text(**id, cx));
+        let on_page = pages.find_map(|(_, letter)| letter.read(cx).target().map(str::to_owned));
+        let link = on_page.or_else(|| self.letters.pointed.clone())?;
         Some(
             div()
                 .absolute()
@@ -65,9 +69,7 @@ impl Letters {
                 .child(link),
         )
     }
-}
 
-impl Reader {
     /// The message as its sender designed it, if there is such a version and
     /// the user has not chosen plain text.
     pub(super) fn letter(
@@ -80,15 +82,7 @@ impl Reader {
         if !message.has_html {
             return None;
         }
-        if self.shows_text(message.id, cx) {
-            // Its page knows the headings and links of the text.
-            let letter = match self.letters.open.get(&message.id) {
-                Some(letter) => letter.clone(),
-                None => self.open_letter(message, hides_quotes, cx),
-            };
-            letter.update(cx, |letter, cx| letter.read_only(window, cx));
-            return None;
-        }
+        let is_text = self.shows_text(message.id, cx);
         let letter = match self.letters.open.get(&message.id) {
             Some(letter) => {
                 let letter = letter.clone();
@@ -107,6 +101,11 @@ impl Reader {
             }
             None => self.open_letter(message, hides_quotes, cx),
         };
+        if is_text {
+            // The page knows the headings and links of the text.
+            letter.update(cx, |letter, cx| letter.read_only(window, cx));
+            return None;
+        }
         let marks = self.page_marks(message.id);
         let (active, wire) = (self.card.active(), self.wire.clone());
         letter.update(cx, |letter, cx| letter.mark(marks, active, &wire, cx));
@@ -196,7 +195,7 @@ impl Reader {
             .flat_map(|part| &part.links);
         // Several links may lead there; one that says something else counts.
         let named = links
-            .filter(|link| is_same_address(&link.target, target))
+            .filter(|link| normal_address(&link.target) == target)
             .map(|link| Destination::link(target, Some(&link.label)));
         let plain = Destination::link(target, None);
         let to = named.into_iter().find(|to| *to != plain).unwrap_or(plain);
@@ -254,7 +253,7 @@ impl Reader {
     }
 }
 
-/// The page gives addresses in their normal form, the mail as it was written.
-pub(super) fn is_same_address(written: &str, followed: &str) -> bool {
-    Url::parse(written.trim()).is_ok_and(|url| url.as_str() == followed)
+/// The page gives addresses in this form, the mail as they were written.
+pub(super) fn normal_address(written: &str) -> String {
+    Url::parse(written.trim()).map_or_else(|_| written.to_owned(), Into::into)
 }

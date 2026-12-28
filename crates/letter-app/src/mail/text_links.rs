@@ -20,7 +20,8 @@ use super::{
 };
 use crate::shared::palette::Palette;
 
-type Open = Rc<dyn Fn(&str, &mut App)>;
+/// Takes the words of a link and where it leads.
+type Open = Rc<dyn Fn(&str, &str, &mut App)>;
 type Point = Rc<dyn Fn(Option<&str>, &mut App)>;
 
 /// Words whose links Tab goes through.
@@ -71,7 +72,7 @@ impl RenderOnce for TextLinks {
         };
         let back = step.clone();
         let ring = at.and_then(|at| signs.range(at)).map(|range| {
-            let (layout, text) = (self.layout, self.text);
+            let (layout, text) = (self.layout, self.text.clone());
             let (state, wire) = (state.clone(), self.wire);
             canvas(
                 |_, _, _| {},
@@ -91,7 +92,7 @@ impl RenderOnce for TextLinks {
             .inset_0()
             .size_full()
         });
-        let open = self.open;
+        let (open, text) = (self.open, self.text);
         div()
             .id(self.id)
             .key_context(LINKS)
@@ -99,8 +100,8 @@ impl RenderOnce for TextLinks {
             .on_action(move |_: &NextLink, _, cx| step(true, cx))
             .on_action(move |_: &PreviousLink, _, cx| back(false, cx))
             .on_action(
-                move |_: &FollowLink, _, cx| match at.and_then(|at| signs.address(at)) {
-                    Some(address) => open(address, cx),
+                move |_: &FollowLink, _, cx| match at.and_then(|at| signs.link(at, &text)) {
+                    Some((words, address)) => open(words, address, cx),
                     None => cx.propagate(),
                 },
             )
@@ -137,8 +138,9 @@ impl Reader {
     /// What the links of a text do, for `TextLinks`.
     pub(super) fn link_acts(message: MessageId, cx: &Context<Self>) -> (Open, Point) {
         let (reader, pointing) = (cx.entity().downgrade(), cx.entity().downgrade());
-        let open = move |address: &str, cx: &mut App| {
-            let to = Destination::link(address, None);
+        let open = move |words: &str, address: &str, cx: &mut App| {
+            // The words may name another address than the one behind them.
+            let to = Destination::link(address, Some(words));
             reader
                 .update(cx, |this, cx| this.follow(message, to, cx))
                 .ok();

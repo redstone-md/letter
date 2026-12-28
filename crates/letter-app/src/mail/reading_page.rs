@@ -201,7 +201,7 @@ impl Reader {
                     .flex_1()
                     .min_h_0()
                     .child(self.smooth.wrap(scrolled))
-                    .children(self.letters.link_target(cx)),
+                    .children(self.link_target(cx)),
             )
             .child(self.reply_box(window, cx));
         let beside = beside.zip(column).map(|(card, width)| {

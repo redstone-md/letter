@@ -60,25 +60,33 @@ pub(crate) fn everywhere(words: &str, text: &str) -> Vec<Range<usize>> {
         .collect()
 }
 
+/// Bytes that `in_order` looks through at most. Thousands of links that a long
+/// text does not have would hold up the window.
+const MOST_LOOKED_AT: usize = 64 * 1024 * 1024;
+
 /// Where each of the words stands, one after the other, in a text that says the
-/// same in another way. Words that are not there are passed over. With `true`
+/// same in another way. Words that are not there are passed over, and so are all
+/// once the text was looked through too often. With `true`
 /// the next words may stand within these.
 pub(crate) fn in_order<'a>(
     words: impl Iterator<Item = (&'a str, bool)>,
     text: &str,
 ) -> Vec<Option<Range<usize>>> {
     let folded = Folded::new(text);
-    let mut from = 0;
+    let (mut from, mut looked_at) = (0, 0);
     words
         .map(|(words, may_hold_next)| {
             let words = Folded::new(words).text;
             let words = words.trim();
-            if words.is_empty() {
+            if words.is_empty() || looked_at > MOST_LOOKED_AT {
                 return None;
             }
             let found = folded.text[from..].match_indices(words);
             let mut found = found.map(|(start, _)| from + start..from + start + words.len());
-            let place = found.find(|place| folded.is_whole(place))?;
+            let place = found.find(|place| folded.is_whole(place));
+            let end = place.as_ref().map_or(folded.text.len(), |place| place.end);
+            looked_at += end - from;
+            let place = place?;
             from = if may_hold_next {
                 place.start
             } else {
