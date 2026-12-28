@@ -8,6 +8,9 @@
 //! `LETTER_CORPUS` is a folder of `.jsonl` files, one mail a line; the fields
 //! are those of `Sample`. Without `LETTER_FAILURES` only the shares appear.
 //!
+//! With `LETTER_STREAM` it plays streams of mail in the order of time instead,
+//! see `stream`.
+//!
 //! The id of a mail decides its half. Half A is there to learn from, and its
 //! failures are listed. Of half B only shares are ever shown: a rule that was
 //! written with one of its mails in view would measure itself.
@@ -23,6 +26,7 @@ mod post;
 mod report;
 #[path = "../../tests/whole_mail/sample.rs"]
 mod sample;
+mod stream;
 mod tally;
 #[path = "../../tests/whole_mail/verdict.rs"]
 mod verdict;
@@ -57,6 +61,9 @@ impl Half {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
+    if let Some(folder) = env::var_os("LETTER_STREAM") {
+        return stream::run(Path::new(&folder)).map_err(|fault| fault as Box<dyn Error>);
+    }
     let folder = env::var_os("LETTER_CORPUS").ok_or("LETTER_CORPUS names no folder")?;
     let lists = env::var_os("LETTER_FAILURES").map(PathBuf::from);
     let judge = Judge::new();
