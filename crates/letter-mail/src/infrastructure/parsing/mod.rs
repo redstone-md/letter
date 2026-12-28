@@ -5,7 +5,7 @@ mod charset;
 mod failure;
 mod files;
 mod headers;
-mod html;
+pub(crate) mod html;
 mod links;
 mod names;
 mod protected;

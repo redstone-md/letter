@@ -19,14 +19,14 @@ const MAX_ATTRIBUTES: usize = 64;
 /// More than this behind a tag or comment without an end was meant to be read.
 const TOLERATED: usize = 200;
 
-pub(super) enum Token<'p> {
+pub(crate) enum Token<'p> {
     Text(&'p str),
     Open(Tag<'p>),
     Close(String),
     Raw { name: String, content: &'p str },
 }
 
-pub(super) struct Tag<'p> {
+pub(crate) struct Tag<'p> {
     pub name: String,
     attributes: Vec<(&'p str, &'p str)>,
 }
@@ -39,9 +39,14 @@ impl<'p> Tag<'p> {
             .find(|(given, _)| given.eq_ignore_ascii_case(name))
             .map(|(_, value)| resolve(value, true))
     }
+
+    /// Names and values as they stand in the page.
+    pub fn attributes(&self) -> impl Iterator<Item = (&'p str, &'p str)> {
+        self.attributes.iter().copied()
+    }
 }
 
-pub(super) struct Lexer<'p> {
+pub(crate) struct Lexer<'p> {
     rest: &'p str,
     /// A tag, comment or style without an end swallowed part of the page.
     pub is_broken: bool,
