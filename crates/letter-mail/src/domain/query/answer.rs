@@ -28,7 +28,8 @@ pub struct SearchResults {
     pub other_layout: Option<Vec<String>>,
     /// Without a result: the chip that removes most.
     pub obstacle: Option<Obstacle>,
-    /// Words beyond the longest query that is searched.
+    /// Words that were not searched, because the query has too many of them or
+    /// they are too long.
     pub left_out: Vec<String>,
     /// What was searched of each account. One that is missing here has never
     /// been read.
@@ -70,6 +71,9 @@ pub struct SearchReach {
     pub compared_at: Option<DateTime<Utc>>,
     /// Messages that the server has and this computer does not.
     pub missing: u64,
+    /// Folders that were listed and never read to their end, or that could not
+    /// be opened. What is missing in them is unknown.
+    pub folders_not_compared: u64,
     /// The oldest message that is here.
     pub oldest: Option<DateTime<Utc>>,
     /// Messages of which only subject, people and date are here.
@@ -91,10 +95,11 @@ impl SearchReach {
         self.compared_at.is_some()
             && [
                 self.missing,
+                self.folders_not_compared,
                 self.only_headers,
                 self.cut,
                 self.unreadable,
                 self.not_analysed,
-            ] == [0; 5]
+            ] == [0; 6]
     }
 }

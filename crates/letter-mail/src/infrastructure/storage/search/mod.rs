@@ -29,6 +29,8 @@ use crate::domain::{
 
 /// A longer query is a pasted text; its first words find the message, too.
 const MAX_WORDS: usize = 24;
+/// Bytes. No word or phrase that somebody looks for is longer.
+const LONGEST_WORD: usize = 1000;
 /// Counting further would take longer than the next key, and nobody reads the
 /// difference. Longer pages are counted to their end.
 const COUNTED: usize = 5_000;
@@ -45,16 +47,15 @@ impl MailStore {
         query: &str,
         limit: usize,
     ) -> Result<Vec<MessageSummary>, MailError> {
+        let mut words = query.split_whitespace().map(str::to_owned).collect();
+        split_off_words(&mut words);
         let query = SearchQuery {
-            words: query
-                .split_whitespace()
-                .take(MAX_WORDS)
-                .map(str::to_owned)
-                .collect(),
+            words,
             chips: account.cloned().map(Chip::Account).into_iter().collect(),
             started: None,
         };
         let connection = self.reader();
+        let connection = connection.unchecked_transaction()?;
         let plan = Plan::new(&connection, &query)?;
         if plan.words.is_empty() {
             return Ok(Vec::new());
@@ -70,8 +71,11 @@ impl MailStore {
     /// words are tried in their place and named in `corrected`.
     pub fn find(&self, query: &SearchQuery, limit: usize) -> Result<SearchResults, MailError> {
         let connection = self.reader();
+        // All parts of the answer come from one state of the mail, whatever a
+        // synchronisation writes meanwhile.
+        let connection = connection.unchecked_transaction()?;
         let mut query = query.clone();
-        let left_out = query.words.split_off(query.words.len().min(MAX_WORDS));
+        let left_out = split_off_words(&mut query.words);
         let mut results = SearchResults {
             left_out,
             reach: reach::reach(&connection, &query)?,
@@ -110,6 +114,22 @@ impl MailStore {
         results.messages = page(&connection, &found.ids)?;
         Ok(results)
     }
+}
+
+/// Leaves as many words as a search can take and returns the others.
+fn split_off_words(words: &mut Vec<String>) -> Vec<String> {
+    let (mut searched, mut left_out) = (Vec::new(), Vec::new());
+    for word in words.drain(..) {
+        let is_taken = searched.len() < MAX_WORDS && word.len() <= LONGEST_WORD;
+        let side = if is_taken {
+            &mut searched
+        } else {
+            &mut left_out
+        };
+        side.push(word);
+    }
+    *words = searched;
+    left_out
 }
 
 fn page(connection: &Connection, ids: &[i64]) -> Result<Vec<MessageSummary>, MailError> {

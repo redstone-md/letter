@@ -127,6 +127,12 @@ fn a_file_with_another_layout_is_filled_anew_and_then_kept() {
 
     let rows = open().list(MailScope::Folder(inbox));
     assert_eq!(rows.first(), id.as_ref());
+
+    // Every table of today must be able to go as well.
+    Connection::open(&path)
+        .and_then(|file| file.pragma_update(None, "user_version", 1_000))
+        .expect("a newer file");
+    assert!(open().list(MailScope::Folder(inbox)).is_empty());
 }
 
 #[test]

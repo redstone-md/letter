@@ -68,7 +68,7 @@ fn type_place_and_marks_come_from_the_analysis() {
     let archive = Archive::new();
     let bill = archive.add(&mail("Bill", 1, "Text"));
     let code = archive.add(&mail("Code", 2, "Text"));
-    archive.add(&mail("New", 3, "Text"));
+    let new = archive.add(&mail("New", 3, "Text"));
     archive.analyse(
         bill,
         Place::NeedsMe,
@@ -90,6 +90,9 @@ fn type_place_and_marks_come_from_the_analysis() {
     );
     let reach = &archive.find("type:money").reach[0];
     assert_eq!(reach.not_analysed, 1);
+    // One whose analysis broke off has no type either.
+    archive.store.mark_failed(new, 3).expect("a mark");
+    assert_eq!(archive.find("type:money").reach[0].not_analysed, 1);
 
     // The next analysis replaces what the last one found.
     archive.analyse(bill, Place::Ordinary, &[("type", "travel")]);
@@ -174,6 +177,11 @@ fn answered_mail_drafts_and_invitations_are_told_apart() {
         recurrence: String::new(),
     }];
     archive.add(&question);
+    for role in [FolderRole::Drafts, FolderRole::Trash] {
+        archive.add_to(role, &answer, MessageState::default());
+    }
+    // An answer that was only begun is none.
+    assert!(archive.find("is:answered").messages.is_empty());
     archive.add_to(FolderRole::Sent, &answer, MessageState::default());
     archive.add(&later);
     archive.add(&meeting);
@@ -184,7 +192,7 @@ fn answered_mail_drafts_and_invitations_are_told_apart() {
     );
 
     assert_eq!(archive.subjects("is:answered"), ["Question"]);
-    assert_eq!(archive.subjects("is:draft"), ["Idea"]);
+    assert_eq!(archive.subjects("is:draft"), ["Idea", "Re: Question"]);
     assert_eq!(archive.subjects("has:invitation"), ["Meeting"]);
 }
 

@@ -17,12 +17,15 @@ use crate::{
 
 /// Copies in drafts (2) and trash (5) and what the user wrote have no place.
 const HAS_PLACE: &str = "m.outgoing = 0 AND m.role NOT IN (2, 5)";
-/// The list of threads comes first because it is built once.
+/// A draft (2) is no answer yet, and in spam (4) and trash (5) stand discarded
+/// drafts and mail that only claims to be from the user. The list of threads
+/// comes first because it is built once.
 const ANSWERED: &str = "m.outgoing = 0 AND m.thread IN (
-    SELECT o.thread FROM messages o INDEXED BY messages_own_by_thread WHERE o.outgoing = 1
+    SELECT o.thread FROM messages o INDEXED BY messages_own_by_thread
+    WHERE o.outgoing = 1 AND o.role NOT IN (2, 4, 5)
 ) AND EXISTS (
     SELECT 1 FROM messages o INDEXED BY messages_own_by_thread
-    WHERE o.thread = m.thread AND o.outgoing = 1 AND o.id > m.id)";
+    WHERE o.thread = m.thread AND o.outgoing = 1 AND o.role NOT IN (2, 4, 5) AND o.id > m.id)";
 const NEVER: &str = "0";
 
 /// Words of the people columns that belong to one chip.
@@ -74,7 +77,7 @@ impl Plan {
                 )),
                 Chip::Type(kind) => one_of.kinds.push(kind_code(*kind).to_string()),
                 Chip::Place(place) => one_of.places.push(place.code().to_string()),
-                Chip::In(folder) => one_of.folders.push(folder_limit(connection, folder)?),
+                Chip::In(folder) => one_of.add_folder(connection, folder)?,
                 Chip::Is(state) => plan.limits.push(state_limit(*state, query)),
                 Chip::Has(content) => plan.add_content(*content),
                 Chip::Case(number) => match expression::number(number) {
@@ -169,18 +172,43 @@ impl Plan {
 struct Alternatives {
     kinds: Vec<String>,
     places: Vec<String>,
+    roles: Vec<String>,
     folders: Vec<String>,
+    is_in_folder: bool,
 }
 
 impl Alternatives {
+    fn add_folder(
+        &mut self,
+        connection: &Connection,
+        folder: &SearchedFolder,
+    ) -> rusqlite::Result<()> {
+        self.is_in_folder = true;
+        match folder {
+            SearchedFolder::Role(role) => self.roles.push(role_code(*role).to_string()),
+            SearchedFolder::Named(name) => {
+                self.folders.extend(folders_named(connection, name)?);
+            }
+        }
+        Ok(())
+    }
+
     fn limits(self) -> impl Iterator<Item = String> {
-        let one_of = |column: &str, codes: &[String], also: &str| {
-            (!codes.is_empty()).then(|| format!("m.{column} IN ({}){also}", codes.join(", ")))
+        let one_of = |column: &str, codes: &[String]| {
+            (!codes.is_empty()).then(|| format!("m.{column} IN ({})", codes.join(", ")))
+        };
+        let folders: Vec<String> = [one_of("role", &self.roles), one_of("folder", &self.folders)]
+            .into_iter()
+            .flatten()
+            .collect();
+        let folders = match folders.is_empty() {
+            true => NEVER.into(),
+            false => folders.join(" OR "),
         };
         [
-            one_of("kind", &self.kinds, ""),
-            one_of("place", &self.places, &format!(" AND {HAS_PLACE}")),
-            (!self.folders.is_empty()).then(|| self.folders.join(" OR ")),
+            one_of("kind", &self.kinds),
+            one_of("place", &self.places).map(|places| format!("{places} AND {HAS_PLACE}")),
+            self.is_in_folder.then_some(folders),
         ]
         .into_iter()
         .flatten()
@@ -214,18 +242,16 @@ fn state_limit(state: Trait, query: &SearchQuery) -> String {
     }
 }
 
-fn folder_limit(connection: &Connection, folder: &SearchedFolder) -> rusqlite::Result<String> {
-    let name = match folder {
-        SearchedFolder::Role(role) => return Ok(format!("m.role = {}", role_code(*role))),
-        SearchedFolder::Named(name) => name.to_lowercase(),
-    };
+/// The numbers of the folders that are shown under this name.
+fn folders_named(connection: &Connection, name: &str) -> rusqlite::Result<Vec<String>> {
+    let name = name.to_lowercase();
     let mut statement = connection.prepare_cached("SELECT id, display_name FROM folders")?;
     let folders = statement
         .query_map([], |row| {
             Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))
         })?
         .collect::<Result<Vec<_>, _>>()?;
-    let ids: Vec<String> = folders
+    Ok(folders
         .into_iter()
         .filter(|(_, shown)| {
             let shown = shown.to_lowercase();
@@ -235,12 +261,7 @@ fn folder_limit(connection: &Connection, folder: &SearchedFolder) -> rusqlite::R
                     .is_some_and(|before| before.ends_with(['/', '.']))
         })
         .map(|(id, _)| id.to_string())
-        .collect();
-    Ok(if ids.is_empty() {
-        NEVER.into()
-    } else {
-        format!("m.folder IN ({})", ids.join(", "))
-    })
+        .collect())
 }
 
 /// The first id of a day where the user is. A day without a midnight begins an

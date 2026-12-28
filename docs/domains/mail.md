@@ -49,12 +49,17 @@ read only the store, so they work offline.
   are left out then.
 - **Mistakes.** When nothing has all the words, similar ones are tried: one
   mistake in 4 to 7 letters, two in longer words. The answer names them. Numbers
-  and words in quotes are never changed. Words of another keyboard layout are
-  offered and not taken.
+  and words in quotes are never changed. Only words that stand in a message now are
+  suggested. Words of another keyboard layout are offered and not taken.
+- **Answered** needs mail of the user that is no draft and not in spam or trash.
 - **Counting** ends at 5,000 messages. Copies in several folders count once.
 - **What was not searched** comes with every answer for each account: mail that is
-  only on the server, mail without its text or with a part of it, and mail that
-  was not analysed. Contents of attached files are never searched.
+  only on the server, folders that were never compared with it, mail without its
+  text or with a part of it, and mail without an analysis. A folder that could not
+  even be listed is known to `FolderHealth` only. Contents of attached files are
+  never searched.
+- **Removed accounts** leave no words behind. Those of single deleted messages stay
+  in the list of known words until then.
 
 ## Synchronisation
 
