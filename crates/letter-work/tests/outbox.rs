@@ -6,7 +6,7 @@ use chrono::{DateTime, TimeDelta, Utc};
 use letter_core::{AccountId, Address};
 use letter_mail::{
     Draft, DraftId, Filing, NewOutgoing, OutboxLog, OutgoingId, OutgoingMail, OutgoingState,
-    SendResult,
+    Refused, SendResult,
 };
 use letter_work::WorkStore;
 use rusqlite::Connection;
@@ -67,7 +67,7 @@ fn a_message_goes_its_way_and_leaves_a_line_for_the_journal() {
     assert_eq!((&taken.content, taken.attempts), (&sent, 1));
     assert!(store.recall(id).expect("recall").is_none(), "too late");
     store
-        .finish(id, at(11), &not_now(), at(41))
+        .finish("a@example.com", at(11), &not_now(), at(41))
         .expect("finish");
     assert!(store.take(at(40)).expect("take").is_none());
     assert_eq!(
@@ -79,16 +79,20 @@ fn a_message_goes_its_way_and_leaves_a_line_for_the_journal() {
         2
     );
     let accepted = SendResult::Accepted;
-    store.finish(id, at(42), &accepted, at(42)).expect("finish");
+    store
+        .finish("a@example.com", at(42), &accepted, at(42))
+        .expect("finish");
 
     // A late word of another attempt cannot bring it back.
     store
-        .finish(id, at(43), &not_now(), at(44))
+        .finish("a@example.com", at(43), &not_now(), at(44))
         .expect("finish");
     store.release(id, at(44)).expect("release");
     assert!(store.take(at(60)).expect("take").is_none());
 
-    assert_eq!(store.unfiled().expect("list")[0].content.mail, sent.mail);
+    assert_eq!(store.unfiled().expect("list")[0].id, id);
+    let source = store.outgoing(id).expect("read").expect("an entry");
+    assert_eq!(source.content.mail, sent.mail);
     store.filed(id, Filing::Done).expect("filed");
     assert!(store.unfiled().expect("list").is_empty());
     let line = &store.sent_since(at(42)).expect("list")[0];
@@ -140,8 +144,16 @@ fn a_restart_asks_about_everything_that_is_in_doubt() {
     store.take(at(10)).expect("take").expect("a message");
     let retry = at(hour);
     store
-        .finish(offline, at(11), &not_now(), retry)
+        .finish("offline@example.com", at(11), &not_now(), retry)
         .expect("finish");
+    let refused = add("refused@example.com", 0, 11);
+    store.take(at(11)).expect("take").expect("a message");
+    let no = SendResult::Refused {
+        what: Refused::Message,
+        reason: "spam".into(),
+    };
+    let finished = store.finish("refused@example.com", at(12), &no, at(12));
+    finished.expect("finish");
     let undoable = add("undo@example.com", hour, hour + 10);
     let planned = add("planned@example.com", 0, 2 * hour);
     let overdue = add("overdue@example.com", 0, 60);
@@ -152,7 +164,7 @@ fn a_restart_asks_about_everything_that_is_in_doubt() {
     let asked = store.after_restart(at(2 * hour + 61)).expect("restart");
 
     let asked: Vec<_> = asked.iter().map(|mail| mail.id).collect();
-    assert_eq!(asked, [sending, undoable, overdue]);
+    assert_eq!(asked, [sending, refused, undoable, overdue]);
     assert_eq!(state(&store, sending), OutgoingState::Unclear);
     assert_eq!(state(&store, undoable), OutgoingState::Asking);
     assert_eq!(state(&store, overdue), OutgoingState::Asking);
@@ -188,9 +200,38 @@ fn a_draft_has_one_message_however_often_it_is_sent() {
     assert_eq!(post("third@example.com"), id);
     assert!(store.take(at(0)).expect("take").is_none());
     let accepted = SendResult::Accepted;
-    store.finish(id, at(1), &accepted, at(1)).expect("finish");
+    let finish = |name: &str| store.finish(name, at(1), &accepted, at(1));
+    finish("second@example.com").expect("finish");
     assert_eq!(post("fourth@example.com"), id);
     assert!(store.take(at(1)).expect("take").is_none());
+}
+
+/// The Sent folder is asked about an unclear message while the user lets it go
+/// out again and then writes a new text.
+#[test]
+fn a_late_answer_about_the_old_text_does_not_stop_the_new_one() {
+    let folder = folder();
+    let store = open(&folder);
+    let draft = Some(stored_draft(&folder.path().join("work.sqlite3")));
+    let post = |name: &str| {
+        let mail = NewOutgoing {
+            draft,
+            ..letter(name, 0)
+        };
+        store.add(at(0), &mail).expect("add")
+    };
+    let id = post("old@example.com");
+    store.take(at(0)).expect("take").expect("a message");
+    store.after_restart(at(1)).expect("restart");
+    store.release(id, at(1)).expect("release");
+    assert_eq!(post("new@example.com"), id);
+
+    let accepted = SendResult::Accepted;
+    let late = store.finish("old@example.com", at(2), &accepted, at(2));
+    late.expect("finish");
+
+    let next = store.take(at(2)).expect("take").expect("a message");
+    assert_eq!(next.content.mail.rfc_id, "new@example.com");
 }
 
 /// The copy is from before the message went out.

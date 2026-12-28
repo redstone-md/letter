@@ -32,7 +32,8 @@ impl PostRoom {
             if self.pauses.is_due(&mail, now) {
                 if self.was_sent(clerk, account, &mail).await {
                     let sent = SendResult::Accepted;
-                    with_log(&self.log, move |log| log.finish(mail.id, now, &sent, now)).await?;
+                    let rfc_id = mail.content.mail.rfc_id;
+                    with_log(&self.log, move |log| log.finish(&rfc_id, now, &sent, now)).await?;
                     continue;
                 }
                 let limit = match SentCopies::of(account) {
@@ -92,7 +93,16 @@ impl PostRoom {
         mail: &Outgoing,
     ) -> Result<Filing, MailError> {
         let credential = clerk.credentials.of(account).await?;
-        let mail = &mail.content.mail;
-        self.sent.file(account, &credential, mail).await
+        let id = mail.id;
+        let Some(mail) = with_log(&self.log, move |log| log.outgoing(id)).await? else {
+            return Ok(Filing::Done);
+        };
+        // Another process filed it, so the source is gone.
+        if mail.filing != Filing::Waiting {
+            return Ok(mail.filing);
+        }
+        self.sent
+            .file(account, &credential, &mail.content.mail)
+            .await
     }
 }

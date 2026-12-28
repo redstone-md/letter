@@ -34,6 +34,10 @@ pub enum MailError {
     InvalidDraft(String),
     #[error("message {0} no longer exists")]
     MessageNotFound(i64),
+    /// The new text was not taken. Mail that is unclear has to be recalled
+    /// before its draft can be sent anew.
+    #[error("the draft was already handed over as message {}", .0.0)]
+    AlreadyPosted(super::outgoing::OutgoingId),
     #[error("the server does not have the message")]
     NotOnServer,
     #[error("the account has no {0:?} folder")]
