@@ -180,7 +180,9 @@ impl Session {
                 row.state.seen = true;
             }
         }
-        self.change_mail(MailChange::Seen(true), unseen, OPENED, cx, |_, _, _| {});
+        let change = MailChange::Seen(true);
+        let way_back = self.change_mail(change, unseen, OPENED, cx, |_, _, _| {});
+        self.keep_opening(way_back);
     }
 
     pub fn toggle_flag(&mut self, id: MessageId, cx: &mut Context<Self>) {

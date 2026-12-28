@@ -5,10 +5,13 @@ mod area_views;
 mod folder_tree;
 mod go_panel;
 mod key_guard;
+mod key_watch;
+mod letters;
 mod nav_row;
 mod outbox_line;
 mod pages;
 mod presence;
+mod pulse;
 mod safety_line;
 mod sidebar;
 mod status_line;
@@ -26,5 +29,6 @@ pub use actions::{
     ShowAccounts, ShowLater, ShowMail, ShowMessenger, ShowNow, ShowSettings, ShowUnclear,
     StayVisible, Synchronize, ToggleSidebar, ToggleStar, Undo, Why,
 };
+pub use key_guard::Words;
 pub use sidebar::sidebar_width;
 pub use view::{KEY_CONTEXT, Workspace};

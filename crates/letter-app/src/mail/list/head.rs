@@ -1,4 +1,4 @@
-use gpui::{AnyElement, Context, Div, SharedString, div, prelude::*, px};
+use gpui::{AnyElement, Context, Div, SharedString, div, prelude::*};
 use letter_core::Place;
 use letter_mail::{FolderRole, MailScope};
 use letter_settings::Layout;
@@ -7,10 +7,11 @@ use rust_i18n::t;
 use super::ListPane;
 use crate::{
     accounts::account_stamp,
+    command::search_line,
     session::Session,
     shared::{
         palette::Palette,
-        ui::{Button, Chip, IconButton, IconName, TypeScale, dp, icon},
+        ui::{Button, Chip, IconButton, IconName, TypeScale, dp},
     },
 };
 
@@ -32,7 +33,7 @@ impl ListPane {
     pub(super) fn head(&self, cx: &mut Context<Self>) -> Div {
         let session = self.session.read(cx);
         let is_wide = session.is_wide();
-        let has_search = session.has_rail();
+        let is_search = session.is_search();
         let is_at_place = session.is_at_place() && session.mail.query.is_empty();
         let line = div()
             .min_h(dp(52.))
@@ -47,33 +48,34 @@ impl ListPane {
         let line = if is_wide {
             line.map(|this| match places {
                 Some(places) => this.child(places.flex_1()),
+                None if is_search => this.child(search_line(&self.session, cx).flex_1().min_w_0()),
                 None => this
                     .child(self.title(session, cx))
                     .children(has_chips_beside.then(|| self.chips(cx).py(dp(6.))))
                     .child(div().flex_1()),
             })
             .children(self.switches(session, cx))
-            .when(has_search, |this| {
-                this.child(self.search_box(cx).w(dp(240.)).flex_none())
-            })
             .when(!session.is_cramped, |this| {
                 this.child(self.layout_switch(cx))
             })
         } else {
-            line.child(self.title(session, cx).flex_1())
-                .children(self.switches(session, cx))
-                .when(!session.is_messenger() && !session.is_cramped, |this| {
-                    this.child(self.layout_switch(cx))
-                })
+            line.map(|this| {
+                if is_search {
+                    this.child(search_line(&self.session, cx).flex_1().min_w_0())
+                } else {
+                    this.child(self.title(session, cx).flex_1())
+                }
+            })
+            .children(self.switches(session, cx))
+            .when(!session.is_messenger() && !session.is_cramped, |this| {
+                this.child(self.layout_switch(cx))
+            })
         };
         let below = (!is_wide || has_chips_below).then(|| {
             div()
                 .flex()
                 .flex_col()
                 .gap(dp(8.))
-                .when(has_search && !is_wide, |this| {
-                    this.child(self.search_box(cx).mb(dp(8.)))
-                })
                 .when(is_at_place && !is_wide, |this| {
                     this.child(self.places(cx).pb(dp(8.)))
                 })
@@ -93,9 +95,7 @@ impl ListPane {
 
     fn title(&self, session: &Session, cx: &Context<Self>) -> Div {
         let mail = &session.mail;
-        let title = if !mail.query.is_empty() {
-            found_words(session)
-        } else if session.is_messenger() {
+        let title = if session.is_messenger() {
             t!("view.messenger").into_owned()
         } else {
             match &mail.scope {
@@ -229,23 +229,6 @@ impl ListPane {
             .flex_wrap()
             .gap(dp(4.))
             .children(chips)
-    }
-
-    fn search_box(&self, cx: &Context<Self>) -> Div {
-        let palette = Palette::of(cx);
-        div()
-            .key_context(SEARCH_CONTEXT)
-            .h(dp(32.))
-            .px(dp(10.))
-            .flex()
-            .items_center()
-            .gap(dp(8.))
-            .rounded(px(7.))
-            .bg(palette.raised)
-            .border_1()
-            .border_color(palette.border)
-            .child(icon(IconName::Search, dp(16.), palette.muted))
-            .child(div().flex_1().min_w_0().child(self.search.clone()))
     }
 
     fn layout_switch(&self, cx: &Context<Self>) -> IconButton {

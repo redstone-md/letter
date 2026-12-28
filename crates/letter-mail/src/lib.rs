@@ -54,7 +54,7 @@ pub use domain::{
     placement::{AnalysisRecord, AnalysisState, Arrival, Origin, PlaceCount},
     query::{
         Chip, Content, Correction, FoundFile, Obstacle, QueryError, QueryErrorKind, SearchQuery,
-        SearchReach, SearchResults, SearchedFolder, Trait,
+        SearchReach, SearchResults, SearchedFolder, Trait, retyped,
     },
     reply_text::ReplyText,
     scope::{ListCursor, ListFilter, MailScope},

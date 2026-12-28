@@ -199,7 +199,7 @@ impl Session {
                 self.decide(ReturnItem::Case(case), Command::Later(wait), cx);
             }
             Offer::Archive(id) => self.move_by_id(id, FolderRole::Archive, cx),
-            Offer::Search(text) => self.search(&text, cx),
+            Offer::Search(text) => self.open_command(&text, cx),
         }
     }
 }

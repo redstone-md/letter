@@ -75,18 +75,6 @@ impl Workspace {
             }))
             .on_action(cx.listener(|this, _: &Next, window, cx| this.step(true, window, cx)))
             .on_action(cx.listener(|this, _: &Previous, window, cx| this.step(false, window, cx)))
-            .on_action(cx.listener(|this, _: &PageDown, window, cx| this.turn(true, window, cx)))
-            .on_action(cx.listener(|this, _: &PageUp, window, cx| this.turn(false, window, cx)))
-            .on_action(cx.listener(|this, _: &Search, window, cx| {
-                // The field stands above the list while the sidebar is a rail.
-                this.update(cx, |session, cx| {
-                    if session.page != Page::Mail {
-                        session.prepare_search(cx);
-                    }
-                });
-                this.list
-                    .update(cx, |list, cx| list.focus_search(window, cx));
-            }))
             .on_action(cx.listener(|this, _: &FocusNext, window, cx| {
                 let is_free = this.focus.is_focused(window);
                 let reader = this.reader.clone();
@@ -104,6 +92,7 @@ impl Workspace {
         let root = Self::decisions(root, cx);
         let root = Self::on::<Synchronize>(root, Session::synchronize, cx);
         let root = Self::on::<ToggleSidebar>(root, Session::toggle_sidebar, cx);
+        let root = Self::on::<Search>(root, Session::search_here, cx);
         let root = Self::on::<Undo>(root, Session::undo, cx);
         let root = Self::on::<Archive>(
             root,

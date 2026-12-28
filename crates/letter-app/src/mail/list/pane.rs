@@ -1,9 +1,8 @@
 use std::ops::Range;
 
-use gpui::{AnyElement, Context, Entity, FocusHandle, Focusable, Window, div, prelude::*};
+use gpui::{AnyElement, Context, Entity, FocusHandle, Window, div, prelude::*};
 use letter_mail::MessageId;
 use letter_settings::Density;
-use rust_i18n::t;
 
 use super::{
     lines::{Anchor, Line, Lines},
@@ -13,13 +12,12 @@ use super::{
 use crate::{
     accounts::fault_line,
     session::{ListKey, Session},
-    shared::ui::{LongList, SmoothScroll, TextField, TextFieldEvent, TypeScale, dp},
+    shared::ui::{LongList, SmoothScroll, TypeScale, dp},
 };
 
 /// Messages or chats, under a head that says which.
 pub struct ListPane {
     pub(super) session: Entity<Session>,
-    pub(super) search: Entity<TextField>,
     pub(super) place: LongList,
     pub(super) grip: Grip,
     smooth: SmoothScroll,
@@ -40,23 +38,10 @@ pub struct ListPane {
 impl ListPane {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
         cx.observe(&session, Self::follow_session).detach();
-        let search = cx.new(|cx| TextField::new(t!("list.search"), cx).frameless());
-        cx.subscribe(&search, |this, search, event: &TextFieldEvent, cx| {
-            if *event != TextFieldEvent::Changed {
-                return;
-            }
-            let query = search.read(cx).text().to_owned();
-            if query != this.session.read(cx).mail.query {
-                this.session
-                    .update(cx, |session, cx| session.search(&query, cx));
-            }
-        })
-        .detach();
         let place = LongList::default();
         let mut pane = Self {
             smooth: place.smooth(),
             session: session.clone(),
-            search,
             place,
             grip: Grip::default(),
             lines: Lines::default(),
@@ -73,23 +58,7 @@ impl ListPane {
         pane
     }
 
-    /// The sidebar shows the field while it has room for it.
-    pub fn search_field(&self) -> Entity<TextField> {
-        self.search.clone()
-    }
-
-    pub fn focus_search(&self, window: &mut Window, cx: &mut Context<Self>) {
-        window.focus(&self.search.focus_handle(cx), cx);
-    }
-
     fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
-        // Opening a folder clears the query; the field has to show that.
-        if session.read(cx).mail.query.is_empty() && !self.search.read(cx).text().is_empty() {
-            self.search.update(cx, |search, cx| search.set_text("", cx));
-        }
-        let is_on_desk = !session.read(cx).has_rail();
-        self.search
-            .update(cx, |search, _| search.set_on_desk(is_on_desk));
         self.arrange(session.read(cx));
         let mail = &session.read(cx).mail;
         if mail.listed != self.shown {
@@ -191,7 +160,8 @@ impl ListPane {
         RowStyle {
             is_wide: session.is_wide(),
             is_compact: session.settings.appearance.density == Density::Compact,
-            shows_account: session.mail.account_filter.is_none() && session.accounts.len() > 1,
+            shows_account: session.accounts.len() > 1
+                && (session.mail.account_filter.is_none() || session.is_search()),
             is_under_day: has_days(session),
             is_cramped: session.is_cramped,
             has_boxes: session.selection().is_some(),

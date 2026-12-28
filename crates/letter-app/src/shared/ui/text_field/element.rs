@@ -163,11 +163,7 @@ impl Element for TextFieldElement {
         let palette = Palette::of(cx);
         let field = self.field.read(cx);
         let line_height = window.line_height();
-        let (colors, accent) = if field.is_on_desk {
-            ((palette.desk_text, palette.desk_muted), palette.desk_focus)
-        } else {
-            ((palette.text, palette.muted), palette.accent)
-        };
+        let colors = (palette.text, palette.muted);
         let mut layout = FieldLayout {
             lines: Self::shape(
                 field,
@@ -189,11 +185,14 @@ impl Element for TextFieldElement {
         if !field.multiline && overflow > px(0.) {
             layout.bounds.origin.x -= overflow;
         }
-        let selection = Self::selection_quads(field, &layout, accent.opacity(0.25));
+        let selection = Self::selection_quads(field, &layout, palette.accent.opacity(0.25));
         let visible = field.focus.is_focused(window) && field.buffer.selection().is_empty();
         let cursor = visible.then(|| {
             let origin = layout.bounds.origin + cursor;
-            fill(Bounds::new(origin, size(CURSOR_WIDTH, line_height)), accent)
+            fill(
+                Bounds::new(origin, size(CURSOR_WIDTH, line_height)),
+                palette.accent,
+            )
         });
         PreparedField {
             layout,

@@ -43,7 +43,6 @@ pub struct TextField {
     pub(super) submit_on_enter: bool,
     pub(super) masked: bool,
     pub(super) shows_placeholder: bool,
-    pub(super) is_on_desk: bool,
     framed: bool,
     pub(super) selecting: bool,
 }
@@ -64,7 +63,6 @@ impl TextField {
             submit_on_enter: true,
             masked: false,
             shows_placeholder: true,
-            is_on_desk: false,
             framed: true,
             selecting: false,
         }
@@ -99,11 +97,6 @@ impl TextField {
     pub fn frameless(mut self) -> Self {
         self.framed = false;
         self
-    }
-
-    /// Uses the colours of the desk while the field lies on it.
-    pub fn set_on_desk(&mut self, is_on_desk: bool) {
-        self.is_on_desk = is_on_desk;
     }
 
     pub fn with_text(mut self, text: &str) -> Self {

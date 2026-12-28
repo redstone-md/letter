@@ -13,7 +13,9 @@ pub use editor::Composer;
 use self::drafts_page::DraftsPage;
 use crate::{
     areas::{Area, AreaPage, bind_letters},
+    command::{Command, Group, always},
     session::{Page, Session},
+    shared::ui::IconName,
     workspace::Workspace,
 };
 
@@ -38,6 +40,18 @@ impl Area for WritingArea {
 
     fn build(&self, _: AreaPage, session: &Entity<Session>, cx: &mut App) -> Option<AnyView> {
         Some(cx.new(|cx| DraftsPage::new(session.clone(), cx)).into())
+    }
+
+    fn commands(&self) -> &'static [Command] {
+        static DRAFTS: [Command; 1] = [Command {
+            name: "keys.drafts",
+            terms: "command.terms.drafts",
+            symbol: IconName::Draft,
+            group: Group::Go,
+            action: || Box::new(ShowDrafts),
+            hindrance: always,
+        }];
+        &DRAFTS
     }
 
     fn places(&self) -> &'static [(&'static str, &'static str)] {

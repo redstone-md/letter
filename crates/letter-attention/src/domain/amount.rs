@@ -21,6 +21,19 @@ static AMOUNT: LazyLock<Regex> = LazyLock::new(|| {
     .expect("constant pattern")
 });
 
+/// A whole amount with its sign or code, as it is written.
+static WRITTEN: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(&format!(
+        r"(?i)(?:{SIGNS}\s?{NUMBER}|\b{CODES}\s?{NUMBER}|\b{NUMBER}\s?{SCALE}(?:{SIGNS}|(?:{CODES}|{NAMES})\b))"
+    ))
+    .expect("constant pattern")
+});
+
+/// The first amount of money that a text names, as it is written there.
+pub fn first_amount(text: &str) -> Option<&str> {
+    WRITTEN.find(text).map(|found| found.as_str())
+}
+
 /// Whether the subject or a displayed version of the text names a price, a sum
 /// or a balance.
 pub(crate) fn names_amount(content: &MessageContent) -> bool {
@@ -58,6 +71,19 @@ mod tests {
         ] {
             assert!(stands_in(text), "{text}");
         }
+    }
+
+    #[test]
+    fn an_amount_is_taken_out_whole() {
+        for (text, amount) in [
+            ("Invoice over $1,234.00 is due", "$1,234.00"),
+            ("Please pay EUR 40 today", "EUR 40"),
+            ("К оплате: 1\u{a0}500 ₽, спасибо", "1\u{a0}500 ₽"),
+            ("K úhradě 1 234,50 Kč", "1 234,50 Kč"),
+        ] {
+            assert_eq!(first_amount(text), Some(amount), "{text}");
+        }
+        assert_eq!(first_amount("Case 4711 of 3.11.2025"), None);
     }
 
     #[test]

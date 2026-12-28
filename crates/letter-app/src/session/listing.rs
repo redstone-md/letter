@@ -4,6 +4,8 @@ use gpui::{AppContext, Context};
 use letter_mail::{FolderRole, ListFilter, MailScope};
 use letter_settings::{Layout, MailMode};
 
+use crate::command::parse;
+
 use super::{
     ListChip, ListKey, Session,
     list_request::{FIRST_PAGE, Listed, Request, Snapshot},
@@ -47,6 +49,7 @@ impl Session {
         Request {
             filter: self.list_filter(),
             account: self.mail.account_filter.clone(),
+            search: parse(self.mail.query.trim(), self).0,
             query: self.mail.query.trim().to_owned(),
             open_chat: self
                 .mail
@@ -55,7 +58,8 @@ impl Session {
                 .map(|open| (open.chat.account.clone(), open.chat.key.clone())),
             selected: self.mail.selected,
             left_out: match key.scope {
-                MailScope::Unread { .. } => {
+                // A search hides nothing, wherever it was begun.
+                MailScope::Unread { .. } if !self.is_search() => {
                     self.attention.board.standing_keys().into_iter().collect()
                 }
                 _ => Vec::new(),

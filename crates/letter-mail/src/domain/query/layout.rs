@@ -36,6 +36,14 @@ pub(crate) fn other_layouts(words: &[String], known: &[bool]) -> Vec<Vec<String>
     found
 }
 
+/// What the same keys write in the other layouts, without a look at whether
+/// anybody would write so.
+pub fn retyped(text: &str) -> Vec<String> {
+    let words = [text.to_owned()];
+    let found = other_layouts(&words, &[false]).into_iter();
+    found.flatten().collect()
+}
+
 fn retype(word: &str, typed: &str, meant: &str) -> String {
     let lower = word.to_lowercase();
     let changed = lower.chars().map(|sign| {

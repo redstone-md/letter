@@ -2,15 +2,11 @@
 //! binding: a key held down, and words typed without a field.
 
 use std::{
-    cell::RefCell,
-    collections::VecDeque,
     rc::Rc,
     time::{Duration, Instant},
 };
 
-use gpui::{Context, KeystrokeEvent, Window};
-
-use super::Workspace;
+use super::letters::{LETTERS, Letter, different, is_word, letter, sign};
 use crate::session::Standpoint;
 
 /// Keys that only move, and may go on while they are down. Of every other one a
@@ -18,29 +14,39 @@ use crate::session::Standpoint;
 const REPEATING: [&str; 11] = [
     "j", "k", "up", "down", "left", "right", "pageup", "pagedown", "home", "end", "tab",
 ];
-/// So many letters within `BURST` are words and not commands.
-const LETTERS: usize = 4;
 /// Tapping J four times is no word.
 const DIFFERENT: usize = 3;
-pub(super) const BURST: Duration = Duration::from_millis(400);
+const BURST: Duration = Duration::from_millis(400);
+/// People who type slowly. Nobody decides about four mails so fast in four
+/// different ways.
+const PACE: Duration = Duration::from_millis(250);
+/// Assumed between two letters when the program was too busy to tell.
+const USUAL: Duration = Duration::from_millis(100);
+/// Known words go on after a pause between two of them.
+const NEXT_WORD: Duration = Duration::from_millis(700);
+/// So long Enter still belongs to the words, and deletes nothing.
+const AFTERWARDS: Duration = Duration::from_secs(3);
 
 /// What should happen to a key.
 #[derive(Debug, Clone, PartialEq, Eq)]
-enum Verdict<S> {
+pub enum Verdict<S = Rc<Standpoint>> {
     Pass,
-    /// It is still held down from before.
+    /// It is still held down from before, or ends words.
     Stop,
-    /// It belongs to words. `since` is what was before the first letter.
-    Typed {
-        text: String,
-        since: S,
-    },
+    /// It belongs to words.
+    Typed(Words<S>),
+    /// Enter behind words, which looks for them.
+    Search(String),
 }
 
-struct Letter<S> {
-    text: String,
-    at: Instant,
-    before: S,
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Words<S = Rc<Standpoint>> {
+    pub text: String,
+    /// How things stood before the first letter, and when that came.
+    pub since: S,
+    pub began: Instant,
+    /// So many letters stand in a field that one of the first ones opened.
+    pub written: usize,
 }
 
 /// Follows the letters that are pressed outside of a field. `S` is how things
@@ -50,10 +56,15 @@ pub struct KeyGuard<S = Rc<Standpoint>> {
     held: Option<String>,
     /// It went down in a field, where it writes as often as it likes.
     is_held_in_field: bool,
-    letters: VecDeque<Letter<S>>,
+    letters: Vec<Letter<S>>,
     /// The letters are known to be words until a pause.
     is_typing: bool,
-    stray: StrayKeys,
+    /// The last words, and when their last letter came.
+    typed: Option<(String, Instant)>,
+    /// The key that is judged now has been waiting for the program.
+    pub is_late: bool,
+    /// The program itself presses keys.
+    pub is_correcting: bool,
 }
 
 impl<S> Default for KeyGuard<S> {
@@ -61,14 +72,17 @@ impl<S> Default for KeyGuard<S> {
         Self {
             held: None,
             is_held_in_field: false,
-            letters: VecDeque::new(),
+            letters: Vec::new(),
             is_typing: false,
+            typed: None,
+            is_late: false,
+            is_correcting: false,
         }
     }
 }
 
 impl<S: Clone> KeyGuard<S> {
-    fn press(&mut self, key: &str, text: Option<&str>, at: Instant, before: S) -> Verdict<S> {
+    pub fn press(&mut self, key: &str, text: Option<&str>, at: Instant, before: S) -> Verdict<S> {
         if self.held.as_deref() == Some(key) {
             let is_once = !REPEATING.contains(&key);
             return if is_once || self.is_typing {
@@ -79,78 +93,165 @@ impl<S: Clone> KeyGuard<S> {
         }
         self.held = Some(key.to_owned());
         self.is_held_in_field = false;
-        let is_near = |letter: &Letter<S>| at.duration_since(letter.at) <= BURST;
-        if !self.letters.back().is_some_and(is_near) {
-            self.forget_letters();
-        }
-        let text = text.filter(|text| text.chars().all(char::is_alphabetic));
-        let Some(text) = text.filter(|_| key.chars().count() == 1) else {
-            // A space or an arrow ends the word, but not what follows it.
-            if self.is_typing && key == "space" {
-                self.add(" ", at, before);
-                return self.typed();
-            }
-            self.forget_letters();
-            return Verdict::Pass;
+        self.forget_old_letters(at);
+        let is_begun = !self.letters.is_empty();
+        let sign = sign(key, text).filter(|_| is_begun);
+        let Some(text) = letter(key, text).or(sign) else {
+            return self.end_word(key, at);
         };
-        self.add(text, at, before);
-        if !self.is_typing {
-            self.letters
-                .retain(|letter| at.duration_since(letter.at) <= BURST);
-            let mut different: Vec<_> = self.letters.iter().map(|it| it.text.as_str()).collect();
-            different.sort_unstable();
-            different.dedup();
-            self.is_typing = self.letters.len() >= LETTERS && different.len() >= DIFFERENT;
-        }
+        self.add(text, at, before, false);
+        self.is_typing = self.is_typing || self.find_word();
         if self.is_typing {
-            self.typed()
+            self.take_words(at)
         } else {
             Verdict::Pass
         }
     }
 
-    /// True when the key is still down from before the field had the focus: R
-    /// opens an answer and does not write in it.
-    fn press_in_field(&mut self, key: &str) -> bool {
-        self.forget_letters();
+    /// A key in a field writes there. R opens an answer, and does not write in
+    /// it; neither does the word that began with it.
+    pub fn press_in_field(&mut self, key: &str, text: Option<&str>, at: Instant) -> Verdict<S> {
         if self.held.as_deref() == Some(key) {
-            return !self.is_held_in_field;
+            let is_from_before = !self.is_held_in_field;
+            return if is_from_before {
+                Verdict::Stop
+            } else {
+                Verdict::Pass
+            };
         }
         self.held = Some(key.to_owned());
         self.is_held_in_field = true;
-        false
+        self.forget_old_letters(at);
+        let text = letter(key, text).or_else(|| sign(key, text));
+        let text = text.filter(|_| !self.letters.is_empty());
+        let before = self.letters.first().map(|it| it.before.clone());
+        let Some((text, before)) = text.zip(before) else {
+            self.forget_letters();
+            return Verdict::Pass;
+        };
+        self.add(text, at, before, true);
+        if self.is_typing || self.is_in_rhythm() {
+            // The key itself is stopped and writes nothing.
+            self.letters.last_mut().expect("it was added").is_written = false;
+            self.is_typing = true;
+            self.is_held_in_field = false;
+            return self.take_words(at);
+        }
+        Verdict::Pass
     }
 
-    fn add(&mut self, text: &str, at: Instant, before: S) {
-        self.letters.push_back(Letter {
+    fn forget_old_letters(&mut self, at: Instant) {
+        let pause = if self.is_typing { NEXT_WORD } else { BURST };
+        if self.gap_before(at) > pause {
+            self.forget_letters();
+        }
+    }
+
+    /// How long after the last letter a key was pressed.
+    fn gap_before(&self, at: Instant) -> Duration {
+        let last = self.letters.last();
+        let gap = last.map_or(Duration::ZERO, |last| at.duration_since(last.at));
+        if self.is_late { gap.min(USUAL) } else { gap }
+    }
+
+    /// Keys that go on with no word.
+    fn end_word(&mut self, key: &str, at: Instant) -> Verdict<S> {
+        self.forget_letters();
+        let typed = self.typed.take();
+        let typed = typed.filter(|(_, last)| at.duration_since(*last) <= AFTERWARDS);
+        match (typed, key) {
+            (Some((text, _)), "enter") => Verdict::Search(text),
+            (Some(typed), "backspace" | "delete") => {
+                self.typed = Some(typed);
+                Verdict::Stop
+            }
+            _ => Verdict::Pass,
+        }
+    }
+
+    /// Whether the last letters are a word. Earlier ones were commands and are
+    /// let go.
+    fn find_word(&mut self) -> bool {
+        let mut age = Duration::ZERO;
+        let mut quick = self.letters.len();
+        for (index, letter) in self.letters.iter().enumerate().rev() {
+            if age > BURST {
+                break;
+            }
+            quick = index;
+            age += letter.gap;
+        }
+        let gaps = self.letters.iter().skip(1);
+        let steady = gaps.rev().position(|letter| letter.gap > PACE);
+        let steady = steady.map_or(0, |back| self.letters.len() - 1 - back);
+        let is_quick_word = is_word(&self.letters[quick..], DIFFERENT);
+        // Words have a K now and then, and next to never a J.
+        let count = |moves: &[&str]| {
+            let letters = self.letters[steady..].iter();
+            different(letters.filter(|it| !moves.contains(&it.text.as_str())))
+        };
+        let is_steady_word =
+            count(&["j", "о"]) >= LETTERS && count(&["j", "о", "k", "л"]) >= DIFFERENT;
+        let start = match (is_quick_word, is_steady_word) {
+            (_, true) => steady,
+            (true, false) => quick,
+            (false, false) => return false,
+        };
+        self.letters.drain(..start);
+        true
+    }
+
+    /// Whether a word goes on in the field that its first letters opened.
+    /// Whoever means the field waits a moment before writing in it.
+    fn is_in_rhythm(&self) -> bool {
+        let Some(first) = self.letters.iter().position(|letter| letter.is_written) else {
+            return false;
+        };
+        let Some((step, rest)) = self.letters[first..].split_first() else {
+            return false;
+        };
+        let count = u32::try_from(rest.len()).unwrap_or(u32::MAX).max(1);
+        let usual = rest.iter().map(|letter| letter.gap).sum::<Duration>() / count;
+        is_word(&self.letters, DIFFERENT)
+            && self.letters.iter().skip(1).all(|it| it.gap <= PACE)
+            && (step.is_late || step.gap * 2 <= usual * 3)
+    }
+
+    fn add(&mut self, text: &str, at: Instant, before: S, is_written: bool) {
+        self.letters.push(Letter {
             text: text.to_owned(),
             at,
+            gap: self.gap_before(at),
+            is_late: self.is_late,
             before,
+            is_written,
         });
     }
 
-    fn typed(&self) -> Verdict<S> {
-        self.letters.front().map_or(Verdict::Pass, |first| {
-            let text = self.letters.iter().map(|it| it.text.as_str());
-            Verdict::Typed {
-                text: text.collect(),
-                since: first.before.clone(),
-            }
-        })
+    fn take_words(&mut self, at: Instant) -> Verdict<S> {
+        let text: String = self.letters.iter().map(|it| it.text.as_str()).collect();
+        let text = text.trim().to_owned();
+        self.typed = Some((text.clone(), at));
+        let Some(first) = self.letters.first() else {
+            return Verdict::Pass;
+        };
+        let words = Words {
+            text,
+            since: first.before.clone(),
+            began: first.at,
+            written: self.letters.iter().filter(|it| it.is_written).count(),
+        };
+        // They are taken out once.
+        for letter in &mut self.letters {
+            letter.is_written = false;
+        }
+        Verdict::Typed(words)
     }
 
-    /// The V of "invoice" opens a sheet with a field, and the rest of the word
-    /// lands there. `None` when the letters belong into the field: a word does
-    /// not begin with a key that opens one and goes on at once.
-    fn press_in_sheet(&mut self, key: &str, text: Option<&str>, at: Instant) -> Option<Verdict<S>> {
-        const BEFORE_FIELD: usize = 2;
-        let last = self.letters.back()?;
-        let is_near = at.duration_since(last.at) <= BURST;
-        if !is_near || self.letters.len() < BEFORE_FIELD {
-            return None;
-        }
-        let before = last.before.clone();
-        Some(self.press(key, text, at, before))
+    /// Whether the key of this moment was a letter that acts, and might begin a
+    /// word.
+    pub fn has_letter_at(&self, at: Instant) -> bool {
+        self.letters.last().is_some_and(|letter| letter.at == at)
     }
 
     fn forget_letters(&mut self) {
@@ -165,86 +266,10 @@ impl<S: Clone> KeyGuard<S> {
         }
     }
 
-    fn forget(&mut self) {
+    pub fn forget(&mut self) {
         self.held = None;
+        self.typed = None;
         self.forget_letters();
-    }
-}
-
-impl Workspace {
-    /// Watches the keys of this window from now on.
-    pub(super) fn guard_keys(window: &mut Window, cx: &mut Context<Self>) -> Rc<RefCell<KeyGuard>> {
-        let guard = Rc::new(RefCell::new(KeyGuard::default()));
-        // The release goes to another window when that one comes to the front.
-        cx.observe_window_activation(window, {
-            let guard = guard.clone();
-            move |_, _, _| guard.borrow_mut().forget()
-        })
-        .detach();
-        let (workspace, own) = (cx.weak_entity(), window.window_handle());
-        let watched = guard.clone();
-        cx.intercept_keystrokes(move |event, window, cx| {
-            if window.window_handle() != own {
-                return;
-            }
-            let handled = workspace.update(cx, |workspace, cx| {
-                workspace.judge_key(&watched, event, window, cx)
-            });
-            if handled.is_ok_and(|is_stopped| is_stopped) {
-                cx.stop_propagation();
-            }
-        })
-        .detach();
-        guard
-    }
-
-    /// True when the key must not act.
-    fn judge_key(
-        &self,
-        guard: &RefCell<KeyGuard>,
-        event: &KeystrokeEvent,
-        window: &Window,
-        cx: &mut Context<Self>,
-    ) -> bool {
-        let stroke = &event.keystroke;
-        let mut contexts = event.context_stack.iter();
-        let is_in_field = contexts.any(|context| context.contains("TextField"));
-        let modifiers = stroke.modifiers;
-        // With Cmd macOS sends no release, so shortcuts are left alone.
-        if modifiers.control || modifiers.platform || modifiers.alt {
-            guard.borrow_mut().forget();
-            return false;
-        }
-        let is_letter = stroke.key.chars().count() == 1;
-        if !is_in_field && is_letter && self.session.read(cx).page.is_about_accounts() {
-            // It may be a password whose field lost the focus.
-            guard.borrow_mut().forget();
-            return true;
-        }
-        let (text, now) = (stroke.key_char.as_deref(), Instant::now());
-        let verdict = if is_in_field {
-            let mut contexts = event.context_stack.iter();
-            let is_in_sheet = contexts.any(|context| context.contains("Sheet"));
-            let mut guard = guard.borrow_mut();
-            let of_word = is_in_sheet
-                .then(|| guard.press_in_sheet(&stroke.key, text, now))
-                .flatten();
-            match of_word {
-                Some(verdict) => verdict,
-                None => return guard.press_in_field(&stroke.key),
-            }
-        } else {
-            let before = Rc::new(self.session.read(cx).standpoint());
-            guard.borrow_mut().press(&stroke.key, text, now, before)
-        };
-        match verdict {
-            Verdict::Pass => false,
-            Verdict::Stop => true,
-            Verdict::Typed { text, since } => {
-                self.update(cx, |session, cx| session.take_as_text(text, &since, cx));
-                true
-            }
-        }
     }
 }
 

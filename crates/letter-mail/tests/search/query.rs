@@ -3,7 +3,9 @@
 use chrono::NaiveDate;
 use letter_accounts::{Account, Stamp, StampColor};
 use letter_core::{ContentMark, MailKind, Place};
-use letter_mail::{Chip, Content, FolderRole, QueryErrorKind, SearchQuery, SearchedFolder, Trait};
+use letter_mail::{
+    Chip, Content, FolderRole, QueryErrorKind, SearchQuery, SearchedFolder, Trait, retyped,
+};
 
 fn accounts() -> Vec<Account> {
     [
@@ -97,4 +99,28 @@ fn colons_and_quotes_of_ordinary_text_stay_words() {
             (words.into_iter().map(String::from).collect(), 0)
         );
     }
+}
+
+#[test]
+fn a_chip_knows_the_bytes_it_was_typed_in() {
+    let typed = "счёт from:\"Host Nord\" year:1 has:file place:";
+    let chips = SearchQuery::chips_in(typed, &accounts());
+    let chips: Vec<_> = chips
+        .into_iter()
+        .map(|(at, chip)| (&typed[at], chip))
+        .collect();
+    assert_eq!(
+        chips,
+        [
+            ("from:\"Host Nord\"", Chip::From("Host Nord".into())),
+            ("has:file", Chip::Has(Content::File)),
+        ]
+    );
+}
+
+#[test]
+fn keys_are_read_as_another_layout_writes_them() {
+    assert!(retyped("cx`n").contains(&"счёт".to_owned()));
+    assert!(retyped("фкср").contains(&"arch".to_owned()));
+    assert!(retyped("4711").iter().all(|other| other != "4711"));
 }

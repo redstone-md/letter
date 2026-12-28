@@ -29,7 +29,6 @@ list:
     few: "The server has %{count} messages, not loaded yet."
     many: "The server has %{count} messages, not loaded yet."
   nothing_found: Nothing found
-  search: Search
   by_provider: by the provider
   by_provider_until: "by the provider, deleted there on %{date}"
   empty_trash: Empty the trash

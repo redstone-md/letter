@@ -201,6 +201,11 @@ impl Session {
             && matches!(self.mail.scope, MailScope::Place { .. })
     }
 
+    /// Whether the list of mails answers a search.
+    pub fn is_search(&self) -> bool {
+        !self.mail.query.trim().is_empty() && !self.is_messenger()
+    }
+
     /// True when messages open over a page or a list as wide as the window.
     pub fn is_wide(&self) -> bool {
         self.ground.is_attention()

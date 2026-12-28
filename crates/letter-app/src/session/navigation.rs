@@ -115,7 +115,28 @@ impl Session {
         self.reload(cx);
     }
 
-    /// Opens a mail over the page the user is on. It is read now.
+    /// From another page a search goes through all mail, whatever the lists
+    /// showed before.
+    fn widen_search(&mut self, cx: &mut Context<Self>) {
+        self.change_settings(cx, |settings| settings.mode = MailMode::Mail);
+        self.mail.account_filter = None;
+        self.mail.scope = MailScope::Role {
+            account: None,
+            role: FolderRole::Inbox,
+        };
+    }
+
+    pub fn search(&mut self, query: &str, cx: &mut Context<Self>) {
+        self.mail.query = query.to_owned();
+        if !query.is_empty() && !self.shows_mail() {
+            // The results stand in the list.
+            self.widen_search(cx);
+            self.show(Page::Mail, cx);
+        }
+        self.reload(cx);
+    }
+
+    /// Opens a mail over the page the user is on.
     pub fn open_message(&mut self, id: MessageId, cx: &mut Context<Self>) {
         if self.show_message(id, cx) {
             self.mark_open_as_seen(cx);
@@ -218,7 +239,7 @@ impl Session {
         .detach();
     }
 
-    pub(super) fn close_conversation(&mut self) {
+    pub fn close_conversation(&mut self) {
         self.mail.is_reading = false;
         self.mail.cursor = None;
         self.mail.selected = None;

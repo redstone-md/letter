@@ -8,6 +8,7 @@ use letter_attention::MessageKey;
 use letter_core::Place;
 use letter_mail::{
     Chat, Drafts, ListFilter, ListedDraft, MailFolder, MailScope, MailStore, Message, MessageId,
+    SearchQuery,
 };
 use letter_settings::MailMode;
 
@@ -40,6 +41,8 @@ pub(super) struct Request {
     pub filter: ListFilter,
     pub account: Option<AccountId>,
     pub query: String,
+    /// The same for the list of mails, which knows its own accounts.
+    pub search: SearchQuery,
     pub open_chat: Option<(AccountId, String)>,
     pub selected: Option<MessageId>,
     /// Older unread mail that stands on Now is not listed a second time.
@@ -75,10 +78,9 @@ impl Request {
                 rows: Vec::new(),
             });
         }
-        let account = self.account.as_ref();
         let (scope, filter) = (&self.key.scope, &self.filter);
         let mut ids = if self.key.is_search {
-            let found = store.search(account, &self.query, FOUND_LIMIT)?;
+            let found = store.find(&self.search, FOUND_LIMIT)?.messages;
             found.iter().map(|message| message.id).collect()
         } else {
             store.list_ids(scope, filter, limit)?

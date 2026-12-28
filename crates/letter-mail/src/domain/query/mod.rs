@@ -13,6 +13,7 @@ use letter_core::{ContentMark, MailKind, Place};
 
 pub use answer::{Correction, FoundFile, Obstacle, SearchReach, SearchResults};
 pub(crate) use layout::other_layouts;
+pub use layout::retyped;
 
 use super::folder::FolderRole;
 

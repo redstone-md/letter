@@ -24,6 +24,18 @@ impl SearchQuery {
         }
         (query, errors)
     }
+
+    /// Every chip of the input with the bytes it takes, so that it can be shown
+    /// and taken out there.
+    pub fn chips_in(text: &str, accounts: &[Account]) -> Vec<(Range<usize>, Chip)> {
+        let parts = parts(text).into_iter();
+        parts
+            .filter_map(|part| match part.read(accounts) {
+                Ok(Part::Chip(chip)) => Some((part.at, chip)),
+                _ => None,
+            })
+            .collect()
+    }
 }
 
 enum Part {

@@ -47,6 +47,11 @@ impl Session {
         start.date.or(start.first_look).map(Start::on)
     }
 
+    /// The moment from which mail counts.
+    pub fn started_at(&self) -> Option<DateTime<Utc>> {
+        self.start().map(|Start(at)| at)
+    }
+
     /// The first account is about to fill an empty Letter.
     pub(super) fn expect_first_look(&mut self, cx: &mut Context<Self>) {
         if self.accounts.is_empty() && self.settings.start.date.is_none() {

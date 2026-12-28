@@ -1,19 +1,25 @@
 //! The one line in the title bar that answers what the user just did.
 
-use std::{collections::VecDeque, time::Duration};
+use std::{
+    collections::VecDeque,
+    time::{Duration, Instant},
+};
 
 use gpui::Context;
 use letter_attention::{CaseId, ReturnItem};
 use letter_mail::{MailError, MessageId};
 use rust_i18n::t;
 
-use super::{Session, Standpoint};
-use crate::{app::triage::Fault, shared::errors::describe};
+use super::{Session, acts::WayBack};
+use crate::{app::triage::Fault, shared::errors::describe, workspace::Words};
 
 const NOTICE_TIME: Duration = Duration::from_secs(6);
 
 /// Actions that can be taken back one after another (section 11).
 const UNDO_STEPS: usize = 100;
+
+/// More mails than one word can open.
+const OPENINGS: usize = 20;
 
 /// Takes one action back. False when there is nothing left of it, because it
 /// failed; then the one before it is meant.
@@ -63,8 +69,14 @@ pub struct Actions {
     number: usize,
     /// How many ways back were kept, without those that typing took back.
     kept: usize,
-    /// Faults of files that the user did not close yet, the first one first.
-    of_files: VecDeque<String>,
+    /// Mails that a key opened lately, which marked them as read. Nobody takes
+    /// that back with Undo, but typing does.
+    opened: VecDeque<Opening>,
+}
+
+struct Opening {
+    at: Instant,
+    way_back: WayBack,
 }
 
 impl Session {
@@ -123,9 +135,31 @@ impl Session {
         steps.push_back(Box::new(step));
     }
 
+    pub fn can_undo(&self) -> bool {
+        !self.actions.steps.is_empty()
+    }
+
     /// Counts the actions so far, for `undo_since`.
     pub fn actions_so_far(&self) -> usize {
         self.actions.kept
+    }
+
+    /// Notes that a mail was opened and marked as read.
+    pub(super) fn keep_opening(&mut self, way_back: WayBack) {
+        let opened = &mut self.actions.opened;
+        if opened.len() == OPENINGS {
+            opened.pop_front();
+        }
+        opened.push_back(Opening {
+            at: Instant::now(),
+            way_back,
+        });
+    }
+
+    fn unsee_opened_since(&mut self, moment: Instant, cx: &mut Context<Self>) {
+        while let Some(opening) = self.actions.opened.pop_back_if(|it| it.at >= moment) {
+            self.take_back_change(&opening.way_back, cx);
+        }
     }
 
     /// Takes back everything after the first `count` actions.
@@ -142,11 +176,12 @@ impl Session {
 
     /// Letters without a field were words: what they did is taken back, and the
     /// words are offered as a search.
-    pub fn take_as_text(&mut self, text: String, since: &Standpoint, cx: &mut Context<Self>) {
-        self.undo_since(since.actions, cx);
-        self.return_to(since, cx);
+    pub fn take_as_text(&mut self, words: Words, cx: &mut Context<Self>) {
+        self.undo_since(words.since.actions, cx);
+        self.unsee_opened_since(words.began, cx);
+        self.return_to(&words.since, cx);
         self.inform(t!("bar.typed"), cx);
-        self.offer(Some(Offer::Search(text)));
+        self.offer(Some(Offer::Search(words.text)));
     }
 
     /// Takes back the last action that was not taken back yet, whether it moved

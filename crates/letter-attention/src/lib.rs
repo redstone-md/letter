@@ -24,6 +24,7 @@ pub use application::{
 pub use domain::{
     WordRules,
     alert_limit::AlertLimit,
+    amount::first_amount,
     organisation::registrable_or_self,
     place::code::one_time_code,
     sender::{SenderCheck, last_hop},

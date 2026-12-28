@@ -11,7 +11,9 @@ pub use keys::bind_letters;
 pub use state::AreaStates;
 
 use crate::{
-    attention, bulk, command, journal, mail,
+    attention, bulk,
+    command::{self, Command},
+    journal, mail,
     session::{Page, Session},
     settings,
     workspace::Workspace,
@@ -56,6 +58,11 @@ pub trait Area: Sync {
     /// Its part of the settings page.
     fn settings(&self, _session: &Entity<Session>, _cx: &mut App) -> Option<AnyView> {
         None
+    }
+
+    /// Its actions for the command field and the list of keys.
+    fn commands(&self) -> &'static [Command] {
+        &[]
     }
 
     /// Letters after G and where they lead, as the name of a text.

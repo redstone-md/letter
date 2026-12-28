@@ -36,7 +36,7 @@ impl ListPane {
         } else {
             t!("list.empty")
         };
-        if mail.account_filter.is_none() && !session.health.is_everything_read() {
+        if (is_search || mail.account_filter.is_none()) && !session.health.is_everything_read() {
             // The words alone would claim too much.
             let empty = empty.trim_end_matches('.');
             return empty_state(

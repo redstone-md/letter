@@ -29,7 +29,6 @@ list:
     few: "На сервере %{count} письма, ещё не загружены."
     many: "На сервере %{count} писем, ещё не загружены."
   nothing_found: Ничего не найдено
-  search: Поиск
   by_provider: убрал провайдер
   by_provider_until: "убрал провайдер, удалит %{date}"
   empty_trash: Очистить корзину

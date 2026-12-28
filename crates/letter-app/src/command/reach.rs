@@ -1,0 +1,76 @@
+//! How far a search could see.
+
+use letter_mail::{SearchReach, SearchResults};
+use rust_i18n::t;
+
+use crate::{
+    session::{Mailbox, Session},
+    shared::{dates::DateLabel, plural::plural},
+};
+
+/// Accounts that are behind and named; the others are counted.
+const NAMED: usize = 2;
+
+/// The line below the results: which accounts were searched and what of them
+/// is missing here.
+pub fn reach_words(results: &SearchResults, session: &Session) -> String {
+    let reach = &results.reach;
+    let last_read = |one: &SearchReach| {
+        let mailbox = session.health.mailbox(&one.account);
+        let last = mailbox.and_then(Mailbox::last_read);
+        last.or(one.compared_at)
+    };
+    let is_current =
+        |one: &SearchReach| last_read(one).is_some() && session.health.is_read(&one.account);
+    let read = reach.iter().filter(|one| is_current(one)).count();
+    let mut words = vec![if read == reach.len() {
+        plural("command.reach.all", reach.len() as u64)
+    } else {
+        t!("command.reach.some", read = read, total = reach.len()).into_owned()
+    }];
+    let behind: Vec<_> = reach.iter().filter(|one| !is_current(one)).collect();
+    for one in behind.iter().take(NAMED) {
+        let name = session.name_of_account(&one.account);
+        words.push(match last_read(one) {
+            Some(time) => {
+                let time = DateLabel::new(time).since();
+                t!("command.reach.until", account = name, time = time).into_owned()
+            }
+            None => t!("command.reach.never", account = name).into_owned(),
+        });
+    }
+    if behind.len() > NAMED {
+        let count = behind.len() - NAMED;
+        words.push(t!("command.reach.more", count = count).into_owned());
+    }
+    let sum = |count: fn(&SearchReach) -> u64| reach.iter().map(count).sum::<u64>();
+    let without_text = reach.iter().filter(|one| one.only_headers > 0);
+    if let Some(since) = without_text.filter_map(|one| one.texts_since).max() {
+        let date = DateLabel::new(since).beginning();
+        words.push(t!("command.reach.texts", date = date).into_owned());
+    }
+    for (key, count) in [
+        ("command.reach.missing", sum(|one| one.missing)),
+        ("command.reach.not_analysed", sum(|one| one.not_analysed)),
+    ] {
+        if count > 0 {
+            words.push(plural(key, count));
+        }
+    }
+    words.join(" ")
+}
+
+/// Said when nothing was found: how many accounts, and since when.
+pub fn nothing_words(results: &SearchResults) -> String {
+    let accounts = plural("command.accounts", results.reach.len() as u64);
+    let oldest = results.reach.iter().filter_map(|one| one.oldest).min();
+    match oldest {
+        Some(date) => t!(
+            "command.nothing_since",
+            accounts = accounts,
+            from = DateLabel::new(date).beginning()
+        ),
+        None => t!("command.nothing", accounts = accounts),
+    }
+    .into_owned()
+}

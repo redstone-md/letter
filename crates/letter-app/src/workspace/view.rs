@@ -78,9 +78,8 @@ impl Workspace {
         cx.observe_pending_input(window, |_, _, cx| cx.notify())
             .detach();
         let list = cx.new(|cx| ListPane::new(session.clone(), cx));
-        let search = list.read(cx).search_field();
         Self {
-            sidebar: cx.new(|cx| Sidebar::new(session.clone(), search, cx)),
+            sidebar: cx.new(|cx| Sidebar::new(session.clone(), cx)),
             now: cx.new(|cx| NowPage::new(session.clone(), cx)),
             shelf: cx.new(|cx| DayShelf::new(session.clone(), cx)),
             first_look: cx.new(|cx| FirstLookPage::new(session.clone(), cx)),
