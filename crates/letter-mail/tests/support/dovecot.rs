@@ -188,14 +188,33 @@ namespace inbox {{
     /// Gives the inbox a new UIDVALIDITY. Numbers and counts stay the same,
     /// which makes it the easiest change to overlook.
     pub fn renew_inbox(&self) {
-        let is_done = Command::new("doveadm")
+        self.administer(
+            &["mailbox", "update"],
+            &["--uid-validity", "4000000000", "INBOX"],
+        );
+    }
+
+    /// Runs a command of `doveadm` for the user and returns what it says.
+    pub fn administer(&self, command: &[&str], arguments: &[&str]) -> String {
+        let done = Command::new("doveadm")
             .arg("-c")
             .arg(self.home.path().join("dovecot.conf"))
-            .args(["mailbox", "update", "-u", USER])
-            .args(["--uid-validity", "4000000000", "INBOX"])
-            .status()
-            .is_ok_and(|status| status.success());
-        assert!(is_done, "doveadm failed");
+            .args(command)
+            .args(["-u", USER])
+            .args(arguments)
+            .output()
+            .expect("doveadm is installed");
+        let told = String::from_utf8_lossy(&done.stderr);
+        assert!(done.status.success(), "doveadm failed: {told}");
+        String::from_utf8(done.stdout).expect("text")
+    }
+
+    /// UIDs of the messages of a folder that fit, as the server has them now.
+    pub fn uids(&self, folder: &str, criterion: &str) -> Vec<u32> {
+        let query = ["mailbox", folder, criterion];
+        let listed = self.administer(&["search"], &query);
+        let uid = |line: &str| line.split(' ').nth(1)?.parse().ok();
+        listed.lines().filter_map(uid).collect()
     }
 }
 

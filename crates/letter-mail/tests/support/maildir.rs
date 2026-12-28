@@ -24,21 +24,29 @@ impl Dovecot {
         allow_all(&file);
     }
 
+    /// Files a message with flags in the letters of a maildir: `S` for seen,
+    /// `F` for a star, `T` for one that a program has marked as deleted.
+    pub fn file(&self, name: &str, flags: &str, raw: &str) -> PathBuf {
+        self.file_in("", name, flags, raw)
+    }
+
+    fn file_in(&self, folder: &str, name: &str, flags: &str, raw: &str) -> PathBuf {
+        let folder = self.mail().join(folder).join("cur");
+        let file = folder.join(format!("{name}:2,{flags}"));
+        fs::write(&file, raw).expect("the message");
+        allow_all(&file);
+        file
+    }
+
     /// Files a message that was read long ago.
     pub fn file_old(&self, folder: &str, name: &str, raw: &str) {
-        let file = self
-            .mail()
-            .join(folder)
-            .join("cur")
-            .join(format!("{name}:2,S"));
-        fs::write(&file, raw).expect("the message");
+        let file = self.file_in(folder, name, "S", raw);
         let past = std::time::SystemTime::now() - Duration::from_secs(200 * 24 * 3600);
         fs::File::options()
             .append(true)
             .open(&file)
             .and_then(|file| file.set_modified(past))
             .expect("a date");
-        allow_all(&file);
     }
 
     /// Takes from the server the right to read a message that it lists, or
