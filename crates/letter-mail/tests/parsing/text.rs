@@ -24,6 +24,22 @@ fn a_page_is_read_as_the_eye_sees_it() {
 }
 
 #[test]
+fn buttons_and_sheets_have_words_and_pictures_too() {
+    let page = html(
+        "<style>.a:before{content:\"\"} p:after{content: 'Pay now'} td{background:url('b.png')}</style>
+         <p>Your server</p><input type=hidden value=secret><input type=submit value='Reply &amp; keep'>
+         <input placeholder='Your name'><video poster='c.png'></video>
+         <img src='a.png' srcset='a.png 1x, d.png 2x'>",
+    );
+
+    assert_eq!(
+        page.text,
+        "Pay now\n\nYour server\n\nReply & keep Your name"
+    );
+    assert_eq!(page.pictures, ["b.png", "c.png", "a.png", "a.png", "d.png"]);
+}
+
+#[test]
 fn links_keep_their_words_and_addresses() {
     let page = html(
         "<a href='https://panel.example.com/t?id=1&amp;copy=2'>Open <b>the ticket</b></a>
