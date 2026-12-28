@@ -7,6 +7,19 @@ trust = "partial"
 twins = ["sr", "bs"]
 # What a short text is easily taken for.
 relatives = ["sl"]
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "siječanj", "siječnja", "siječnju", "veljača", "veljače", "veljači", "ožujak", "ožujka", "ožujku",
+  "travanj", "travnja", "travnju", "svibanj", "svibnja", "svibnju", "lipanj", "lipnja", "lipnju",
+  "srpanj", "srpnja", "srpnju", "kolovoz", "kolovoza", "kolovozu", "rujan", "rujna", "rujnu",
+  "listopad", "listopada", "listopadu", "studeni", "studenoga", "studenog", "studenom", "prosinac",
+  "prosinca", "prosincu", "januar", "januara", "februar", "februara", "marta", "april", "aprila",
+  "juna", "jula", "augusta", "septembra", "oktobra", "novembra", "decembra",
+]
+weekdays = [
+  "ponedjeljak", "ponedjeljka", "utorak", "utorka", "srijeda", "srijede", "srijedu", "četvrtak",
+  "četvrtka", "petak", "petka", "subota", "subote", "subotu", "nedjelja", "nedjelje", "nedjelju",
+]
 # Every letter outside a to z, small.
 letters = "čćđšž"
 # The most frequent words of the language, the most frequent first.
@@ -32,6 +45,24 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "račun", "plaćanje", "narudžba", "ugovor", "dostava", "termin", "blokiran", "obustavljen",
-  "raskid", "otkaz", "dospijeće", "opomena", "potvrda", "pretplata", "zatvoren", "izbrisan",
+  "račun", "računa", "računi", "računu", "plaćanje", "plaćanja", "uplata", "uplate", "uplatu",
+  "dug", "duga", "dugovanje", "dugovanja", "iznos", "ugovor", "ugovora", "termin", "termina",
+  "otkaz", "raskid", "potvrda", "potvrdu", "opomena", "opomenu", "podsjetnik", "obavijest", "rok",
+  "roka", "dostava", "isporuka", "pošiljka", "pošiljku", "paket", "prijava", "prijave", "zahtjev",
+  "zahtjeva", "ponuda", "ponudu", "dokument", "dokumenti", "dokumentacija", "prilog", "prilogu",
+  "lozinka", "lozinku", "korisnik", "korisnika", "pretplata", "članarina", "blokiran", "blokirana",
+  "obustavljen", "isključen", "isključenje", "zatvoren", "istekao", "istekla", "ističe",
+  "neuspješno", "neuspješna", "neplaćen", "poslužitelj", "server", "domena", "greška", "poziv",
+  "pozivnica", "molba", "upit", "odgovor", "hitno", "poštovani", "poštovana", "poštovanje",
+  "pozdrav", "narudžba", "narudžbe", "izbrisan", "istječe", "dospijeće", "najam", "najamnina",
+  "natječaj", "povrat", "putovnica", "rješenje", "žalba", "privitak", "privitku", "zaporka",
+  "nalog",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okej", "da", "ne", "hvala", "puno", "mnogo", "lijepa", "lijepo", "vam", "ti", "može",
+  "važi", "vrijedi", "dogovoreno", "u", "redu", "super", "odlično", "savršeno", "naravno",
+  "svakako", "jasno", "razumijem", "primljeno", "potvrđujem", "slažem", "se", "bok", "zdravo",
+  "ćao", "pozdrav", "pozdravi", "vidimo", "čujemo", "molim", "nema", "na", "čemu", "javim", "javit",
+  "ću", "riješeno", "gotovo", "dobro", "sve",
 ]
