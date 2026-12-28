@@ -22,22 +22,44 @@ pub struct Cause {
     pub words: Option<String>,
 }
 
-const EARLIER_TEXTS: usize = 50;
-const SHARED_SENTENCES: usize = 2;
-
 pub fn of(at: usize, desk: &Desk) -> Result<Vec<Cause>, Fault> {
     let mail = &desk.mails[at];
     let mut causes = raised(mail, desk)?;
+    // Its words were weighed against what the sender usually writes.
+    if is_usual(mail) {
+        return Ok(causes);
+    }
     for cause in missing(mail, causes.is_empty(), desk)? {
         if !causes.iter().any(|known| known.name == cause.name) {
             causes.push(cause);
         }
     }
+    let is_new = mail.placement.reasons.iter().any(|reason| {
+        reason.rule == Rule::NotUnderstood
+            && matches!(
+                reason.value,
+                ReasonValue::NeverSentBefore | ReasonValue::Undecided { .. }
+            )
+    });
+    if causes.is_empty() && is_new {
+        causes.push(cause("unlike what the sender usually writes"));
+    }
     Ok(causes)
 }
 
-/// Whether the causes fit the place. Mail in a case or with a decision stands
-/// where that says.
+/// The library called it ordinary mail of a known sender.
+fn is_usual(mail: &Mail) -> bool {
+    let mut reasons = mail.placement.reasons.iter();
+    mail.placement.place == Place::Ordinary
+        && reasons.any(|reason| {
+            matches!(
+                reason.value,
+                ReasonValue::KnownOrganisation | ReasonValue::Newsletter
+            )
+        })
+}
+
+/// Whether the causes fit the place, unless a case or a decision gave it.
 pub fn is_explained(mail: &Mail, causes: &[Cause]) -> bool {
     let is_settled = mail
         .placement
@@ -209,7 +231,7 @@ fn missing(mail: &Mail, is_unraised: bool, desk: &Desk) -> Result<Vec<Cause>, Fa
         return Ok(causes);
     }
     if is_newsletter(mail) {
-        causes.extend(of_newsletter(mail, desk)?);
+        causes.extend(of_newsletter(mail));
         return Ok(causes);
     }
     if !facts.sender.relation.is_known() {
@@ -230,39 +252,20 @@ fn missing(mail: &Mail, is_unraised: bool, desk: &Desk) -> Result<Vec<Cause>, Fa
     Ok(causes)
 }
 
-fn of_newsletter(mail: &Mail, desk: &Desk) -> Result<Vec<Cause>, Fault> {
-    let mut causes = Vec::new();
-    if let Some(found) = counted(mail, |what| *what == What::Demand) {
-        causes.push(quoted("newsletter: demand", found, mail));
-    }
-    let party = &mail.facts.sender.party;
-    let texts = desk
-        .work
-        .texts_of(party, mail.evidence.seen_from(), EARLIER_TEXTS)?;
-    let has_pattern = mail.facts.prints.iter().any(|print| {
-        texts.iter().any(|known| {
-            let shared = |it: &&u64| known.print.sentences.contains(it);
-            print.sentences.iter().filter(shared).count() >= SHARED_SENTENCES
-        })
-    });
-    let is_provider = match party {
-        Party::Organisation(id) => desk
-            .work
-            .organisation(id.as_str())?
-            .is_some_and(|organisation| organisation.sends_infrastructure),
-        Party::Person(_) => false,
-    };
-    if let Some(found) = counted(mail, |what| *what == What::Notable)
-        && (is_provider || !has_pattern)
-    {
-        causes.push(quoted("newsletter: words about a day ahead", found, mail));
-    }
-    let asks = |what: &What| matches!(what, What::Question | What::Request);
-    if let Some(found) = counted(mail, asks).filter(|_| !has_pattern) {
-        let name = "newsletter: question or request, unlike earlier ones";
-        causes.push(quoted(name, found, mail));
-    }
-    Ok(causes)
+fn of_newsletter(mail: &Mail) -> Vec<Cause> {
+    let kinds: [(&str, &[What]); 3] = [
+        ("newsletter: demand", &[What::Demand]),
+        ("newsletter: words about a day ahead", &[What::Notable]),
+        (
+            "newsletter: question or request, unlike earlier ones",
+            &[What::Question, What::Request],
+        ),
+    ];
+    let found = |whats: &[What]| counted(mail, |what| whats.contains(what));
+    let causes = kinds.iter();
+    causes
+        .filter_map(|(name, whats)| Some(quoted(name, found(whats)?, mail)))
+        .collect()
 }
 
 fn is_newsletter(mail: &Mail) -> bool {

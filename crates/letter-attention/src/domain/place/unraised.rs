@@ -8,7 +8,10 @@ use super::{
     decisions, kind, newsletter,
 };
 use crate::{
-    domain::rules::{self, Hits},
+    domain::{
+        habit::Manner,
+        rules::{self, Hits},
+    },
     model::{
         approval::GateAnswer,
         decision::{Act, Target},
@@ -102,7 +105,8 @@ pub(super) fn ordinary(context: &Context) -> Option<Decided> {
     }
     let facts = context.facts;
     // Threats and faults that the mail takes back stay in sight all the same.
-    if context.counted().any(|found| found.what == What::Withdrawn) {
+    let takes_back = context.counted().any(|found| found.what == What::Withdrawn);
+    if takes_back && !context.decisions.is_usual {
         return None;
     }
     // The rules that found nothing do not know the words of other languages.
@@ -145,8 +149,8 @@ pub(super) fn ordinary(context: &Context) -> Option<Decided> {
         ReasonValue::Newsletter
     } else if context.is_known()
         && !context.matters()
-        // No list has the words for every demand, but most of them name a day.
-        && !context.asks()
+        && context.manner != Manner::Surprising
+        && !context.asks_for_a_look()
         && !newsletter::is_one(context)
     {
         ReasonValue::KnownOrganisation

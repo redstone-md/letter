@@ -49,7 +49,7 @@ pub struct Triage {
 impl Triage {
     /// Raised with every change of a rule, a word list or a mask, so that
     /// stored places can be computed again.
-    pub const RULE_VERSION: u32 = 4;
+    pub const RULE_VERSION: u32 = 5;
 
     pub fn new(
         language: Arc<dyn LanguageRules>,
@@ -94,7 +94,7 @@ impl Triage {
         let reported = reading::state(evidence, &objects);
         Ok(Facts {
             kind: kind_of(content, &sender, &text),
-            prints: prints(content, &sender, &masker),
+            prints: prints(content, &sender, &text.findings, &masker),
             is_addressed_to_me: reading::is_addressed_to_me(evidence),
             recipients: u32::try_from(content.recipients().count()).unwrap_or(u32::MAX),
             is_bulk: content.is_bulk(),

@@ -22,6 +22,9 @@ pub(crate) struct Hits {
     pub raised: Vec<Hit>,
     /// Bulk mail with urgent words that did not count.
     pub has_urgent_bulk: bool,
+    /// The same, also where the sender always writes them. Repetition makes a
+    /// mail ordinary and never quiet.
+    pub has_uncounted_words: bool,
 }
 
 impl Hits {

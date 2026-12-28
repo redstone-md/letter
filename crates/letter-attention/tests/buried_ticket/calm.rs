@@ -98,3 +98,46 @@ fn a_silenced_service_still_reaches_me_with_a_question() {
     let asks = mailbox.deliver(&mail(2, "Can you send us the new licence by Friday?"));
     assert_ne!(asks.place, Place::Ordinary);
 }
+
+/// A bank, a landlord or a school sends its notices with the marks of a
+/// newsletter. What breaks with a hundred equal ones is news, in any words.
+#[test]
+fn what_a_sender_never_wrote_before_stays_in_sight() {
+    let notice = |day: i64, text: &str| {
+        let subject = format!("House letter {day}");
+        let text = format!("Dear tenants,\n\n{text}\n\nUnsubscribe any time.");
+        let mut letter = Letter::new("info@brookhouse.example", hour(day * 24), &subject, &text);
+        letter.content.bulk.list_id = Some("brookhouse.example".into());
+        letter.content.bulk.unsubscribe = Some("<https://brookhouse.example/u>".into());
+        letter
+    };
+    let usual = "The stairs were cleaned.\n\nThe bins are empty.";
+    let mailbox = Mailbox::new(true);
+    for day in 0..10 {
+        mailbox.deliver(&notice(day * 3, usual));
+    }
+    assert_eq!(mailbox.deliver(&notice(30, usual)).place, Place::Ordinary);
+    let news = notice(31, "The stairs were cleaned.\n\nWater runs down your wall.");
+    assert_ne!(mailbox.deliver(&news).place, Place::Ordinary);
+    let elsewhere = notice(32, usual).link("https://brook-house-pay.example/x");
+    assert_ne!(mailbox.deliver(&elsewhere).place, Place::Ordinary);
+}
+
+/// A state that is always the same is no name that changes each time.
+#[test]
+fn a_new_state_is_no_new_name() {
+    let report = |day: i64, host: &str, state: &str| {
+        let text = format!("Host: {host}\nResult: {state}\nThe copy has its own page.");
+        Letter::new("copies@paystile.example", hour(day * 24), "Copies", &text)
+    };
+    let mailbox = Mailbox::new(true);
+    for (day, host) in (0_i64..).zip(NAMES) {
+        mailbox.deliver(&report(day * 3, host, "done"));
+    }
+    let usual = mailbox.deliver(&report(30, "Greta Lind", "done"));
+    assert_eq!(usual.place, Place::Ordinary, "{:?}", usual.reasons);
+    assert_ne!(
+        mailbox.deliver(&report(31, "Hugo Maier", "damaged")).place,
+        Place::Ordinary
+    );
+}

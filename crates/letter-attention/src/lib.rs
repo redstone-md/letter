@@ -47,7 +47,7 @@ pub use model::{
     records::{REASON, StoredAnalysis, read_records, write_records},
     returns::{NewReturn, Return, ReturnId, ReturnItem},
     sender::{Proof, Relation, Standing},
-    text::{TextKey, TextPrint},
+    text::{TextKey, TextPrint, Unit},
 };
 pub use ports::{
     alerts::AlertBook,

@@ -64,6 +64,7 @@ pub enum Topic {
     InQuote,
     AsAsked,
     RenewsItself,
+    NoAction,
     Condition,
     Receipt,
     ReceiptPromise,
