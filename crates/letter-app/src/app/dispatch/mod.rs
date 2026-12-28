@@ -5,6 +5,7 @@ mod changes;
 mod couriers;
 mod early_drafts;
 mod events;
+mod letter_carrier;
 mod line;
 mod local_carrier;
 mod post_box;

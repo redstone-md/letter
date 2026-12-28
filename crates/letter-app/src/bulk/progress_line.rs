@@ -11,7 +11,8 @@ use super::{
 };
 use crate::{
     app::dispatch::{Halt, RunningJob},
-    session::Session,
+    journal::JOURNAL,
+    session::{Page, Session},
     shared::{
         palette::Palette,
         plural::{grouped, plural},
@@ -59,11 +60,15 @@ pub fn progress_line(session: &Entity<Session>, cx: &App) -> Option<AnyElement> 
             .type_body()
             .children(jobs)
             .children((hidden > 0).then(|| {
+                let session = session.clone();
+                let more = plural("bulk.more_jobs", hidden as u64);
                 div()
-                    .px(dp(12.))
-                    .type_note()
-                    .text_color(palette.muted)
-                    .child(plural("bulk.more_jobs", hidden as u64))
+                    .flex()
+                    .child(Button::new("more-jobs", more).small().quiet().on_click(
+                        move |_, _, cx| {
+                            session.update(cx, |it, cx| it.go_to(Page::Area(JOURNAL), cx));
+                        },
+                    ))
             }))
             .children(held)
             .into_any_element(),
@@ -81,9 +86,13 @@ fn of_job(
     let state = session.read(cx);
     let job = &running.job;
     let name = if job.undo_of.is_some() {
-        t!("bulk.job.undo", name = change_name(&job.change, state)).into_owned()
+        t!(
+            "bulk.job.undo",
+            name = change_name(&job.change, &state.mail.folders)
+        )
+        .into_owned()
     } else {
-        change_name(&job.change, state)
+        change_name(&job.change, &state.mail.folders)
     };
     let done = grouped(answered(&job.tally).into());
     let all = grouped(job.tally.total.into());

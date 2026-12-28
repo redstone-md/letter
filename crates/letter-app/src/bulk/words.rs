@@ -1,12 +1,11 @@
 //! Acts on many mails in words.
 
-use letter_mail::{FolderRole, JobTally, MailChange};
+use letter_mail::{FolderRole, JobTally, MailChange, MailFolder};
 use rust_i18n::t;
 
 use super::act::BulkAct;
 use crate::{
     app::triage::Command,
-    session::Session,
     shared::{
         dates::DateLabel,
         plural::{grouped, plural},
@@ -103,11 +102,11 @@ impl BulkAct {
 }
 
 /// What a job did to its mails: `Moved to Bills`.
-pub fn change_name(change: &MailChange, session: &Session) -> String {
+pub fn change_name(change: &MailChange, folders: &[MailFolder]) -> String {
     let folder = match change {
         MailChange::Move(role) => t!(format!("folder.{}", role.as_str())).into_owned(),
         MailChange::MoveTo(name) => {
-            let mut folders = session.mail.folders.iter();
+            let mut folders = folders.iter();
             let known = folders.find(|folder| folder.remote_name == *name);
             known.map_or_else(|| name.clone(), |folder| folder.display_name.clone())
         }

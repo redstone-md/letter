@@ -190,15 +190,19 @@ impl Session {
         self.decide_listed(item, command, Vec::new(), None, cx);
     }
 
-    /// Takes back a line of the journal, also one from before the last start.
+    /// Takes back lines of the journal, the newest first, also from before the last start.
     /// It does not move mail between folders of the server.
-    pub fn undo_decision(&mut self, id: DecisionId, cx: &mut Context<Self>) {
+    pub fn undo_decisions(&mut self, ids: Vec<DecisionId>, cx: &mut Context<Self>) {
         let desk = self.services.desk.clone();
         let work = async move {
-            let undo = move || desk.decisions.undo_decision(id);
+            let undo = move || {
+                let mut ids = ids.into_iter();
+                ids.try_for_each(|id| desk.decisions.undo_decision(id).map(drop))
+            };
             Ok(tokio::task::spawn_blocking(undo).await??)
         };
         self.run(work, cx, |session, _, cx| {
+            session.note_in_journal(cx);
             session.reload(cx);
             session.reload_board(cx);
         });

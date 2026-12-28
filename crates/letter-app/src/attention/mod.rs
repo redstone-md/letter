@@ -38,7 +38,7 @@ pub use later::LaterPage;
 pub use links::TextLink;
 pub use now::NowPage;
 pub use reason_list::{doubts, why_here};
-pub use reasons::answered_words;
+pub use reasons::{answered_words, reason_words};
 pub use reminders::remind;
 pub use sheet::{Sheets, bind_keys};
 pub use statements::doubt_symbol;

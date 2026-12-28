@@ -1,11 +1,8 @@
 //! The workers that bring to the servers what the user did.
 
-use std::{
-    collections::{BTreeSet, HashMap},
-    sync::Arc,
-};
+use std::{collections::HashMap, sync::Arc};
 
-use chrono::{DateTime, TimeDelta, Utc};
+use chrono::{DateTime, Utc};
 use futures::channel::mpsc::UnboundedSender;
 use letter_accounts::{Account, AccountId, AccountRepository, Credentials};
 use letter_mail::{MailError, MailStore};
@@ -13,18 +10,16 @@ use letter_work::WorkStore;
 use tokio::{
     runtime::Handle,
     sync::{Notify, mpsc},
-    task::{JoinHandle, JoinSet, spawn_blocking},
+    task::{JoinHandle, spawn_blocking},
 };
 
 use super::{
     Dispatch, DispatchEvent, Halt,
+    letter_carrier::carry_letters,
     local_carrier::LocalCarrier,
     post_box::{LocalPost, PostBox, ServerPost},
-    rounds::{go_round, retry_at, until},
+    rounds::{go_round, retry_at},
 };
-
-/// The outbox is not asked again at once, whatever moment it named.
-const PAUSE: TimeDelta = TimeDelta::seconds(1);
 
 /// How mail leaves this computer.
 pub enum Roads {
@@ -245,66 +240,17 @@ impl Worker {
     }
 }
 
-/// Starts a round whenever a letter is due, also while an earlier one still
-/// uploads a copy.
-async fn carry_letters(
-    dispatch: Arc<Dispatch>,
-    post_box: Arc<dyn PostBox>,
-    mut calls: mpsc::UnboundedReceiver<DateTime<Utc>>,
-    events: UnboundedSender<DispatchEvent>,
-) {
-    let mut moments = BTreeSet::from([Utc::now()]);
-    let mut rounds = JoinSet::new();
-    let mut failures = 0;
-    loop {
-        let first = moments.first().copied();
-        tokio::select! {
-            () = until(first.unwrap_or_default()), if first.is_some() => {
-                let now = Utc::now();
-                moments.retain(|moment| *moment > now);
-                let post_box = post_box.clone();
-                rounds.spawn(async move { post_box.empty().await });
-            }
-            call = calls.recv() => match call {
-                Some(moment) => {
-                    moments.insert(moment);
-                }
-                None => return,
-            },
-            Some(ended) = rounds.join_next() => {
-                let next = match ended.unwrap_or(Err(MailError::Interrupted)) {
-                    Ok(next) => {
-                        failures = 0;
-                        next
-                    }
-                    Err(error) => {
-                        tracing::warn!(%error, "the outbox waits");
-                        failures += 1;
-                        retry_at(&error, failures - 1, Utc::now())
-                    }
-                };
-                moments.extend(next.map(|next| next.max(Utc::now() + PAUSE)));
-                let dispatch = dispatch.clone();
-                let looked = blocking(move || {
-                    Ok(DispatchEvent::Posted {
-                        sent: dispatch.settle_sent()?,
-                        unsent: dispatch.unsent()?,
-                    })
-                });
-                tell_of(&events, looked.await);
-            }
-        }
-    }
-}
-
-async fn blocking<T: Send + 'static>(
+pub(super) async fn blocking<T: Send + 'static>(
     work: impl FnOnce() -> Result<T, MailError> + Send + 'static,
 ) -> Result<T, MailError> {
     let done = spawn_blocking(work).await;
     done.unwrap_or(Err(MailError::Interrupted))
 }
 
-fn tell_of(events: &UnboundedSender<DispatchEvent>, event: Result<DispatchEvent, MailError>) {
+pub(super) fn tell_of(
+    events: &UnboundedSender<DispatchEvent>,
+    event: Result<DispatchEvent, MailError>,
+) {
     tell(events, event.unwrap_or_else(DispatchEvent::Failed));
 }
 

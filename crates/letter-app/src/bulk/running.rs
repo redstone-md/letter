@@ -69,10 +69,12 @@ impl Session {
         self.run(reading, cx, |session, jobs, cx| {
             let state = session.area_mut::<Running>();
             state.is_reading = false;
+            let is_stale = std::mem::take(&mut state.is_stale);
             if let Some(jobs) = jobs {
                 state.jobs = jobs;
             }
-            if std::mem::take(&mut state.is_stale) {
+            session.note_in_journal(cx);
+            if is_stale {
                 session.look_at_running(cx);
             }
         });

@@ -6,7 +6,7 @@ mod notifications;
 mod organisations;
 mod page;
 pub mod programs;
-mod row;
+pub mod row;
 pub mod sending;
 mod start_date;
 mod times;

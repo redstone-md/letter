@@ -82,7 +82,7 @@ impl Session {
         self.write_down(work, cx, move |session, id, cx| {
             let Some(id) = id else { return };
             session.keep_way_back(move |session, cx| {
-                session.undo_decision(id, cx);
+                session.undo_decisions(vec![id], cx);
                 true
             });
             session.confirm(words, cx);
