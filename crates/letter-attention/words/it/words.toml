@@ -1,2 +1,260 @@
-# Italian: Letter recognises the language and has no words for it yet, so such
-# mail stays in sight. The notation is explained in `words/README.md`.
+# Italian. The notation is explained in `words/README.md`.
+
+[endings]
+# Of a participle or an adjective: "sospeso", "sospesa", "sospesi", "sospese".
+o = ["o", "a", "i", "e"]
+# "prego", "preghiamo"
+ere = ["o", "iamo"]
+
+[sets]
+be = [
+  "è", "sono", "era", "erano", "sarà", "saranno", "verrà", "verranno", "viene", "vengono", "risulta", "risultano",
+  "resta", "restano", "sia", "siano", "essere", "stat<o>",
+]
+locked = [
+  "sospes<o>", "bloccat<o>", "disattivat<o>", "spent<o>", "interrott<o>", "limitat<o>", "disabilitat<o>", "congelat<o>",
+  "staccat<o>", "scollegat<o>", "isolat<o>",
+]
+lock = [
+  "sospendere", "bloccare", "disattivare", "spegnere", "interrompere", "limitare", "disabilitare", "congelare", "staccare",
+  "sospenderemo", "bloccheremo", "disattiveremo", "spegneremo", "interromperemo",
+]
+locking = [
+  "sospensione", "blocco", "disattivazione", "spegnimento", "interruzione", "distacco", "limitazione", "riduzione di potenza",
+]
+closed = [
+  "chius<o>", "cancellat<o>", "eliminat<o>", "annullat<o>", "rimoss<o>", "revocat<o>", "cessat<o>", "risolt<o>", "decadut<o>",
+  "pers<o>", "distrutt<o>", "archiviat<o>",
+]
+close = [
+  "chiudere", "cancellare", "eliminare", "annullare", "rimuovere", "revocare", "chiuderemo", "cancelleremo", "elimineremo",
+  "annulleremo", "revocheremo",
+]
+closing = ["chiusura", "cancellazione", "eliminazione", "annullamento", "revoca", "cessazione", "decadenza", "risoluzione"]
+thing = [
+  "account", "conto", "servizio", "servizi", "server", "vps", "sito", "siti", "dominio", "domini", "hosting", "casella", "caselle",
+  "utenza", "utenze", "fornitura", "linea", "contratto", "contratti", "abbonamento", "abbonamenti", "carta", "carte", "accesso",
+  "profilo", "polizza", "certificato", "certificati", "licenza", "licenze", "backup", "database", "dati", "posta", "sim", "numero",
+  "istanza", "istanze", "macchina", "macchine", "disco", "spazio", "chiave", "chiavi", "credenziali", "password",
+]
+matter = [
+  "prenotazione", "ordine", "domanda", "pratica", "posto", "iscrizione", "prestazione", "appuntamento", "pacco", "spedizione",
+  "contributo", "richiesta", "deposito", "caparra", "garanzia", "diritto", "agevolazione",
+]
+bill = [
+  "fattura", "fatture", "bolletta", "bollette", "pagamento", "pagamenti", "importo", "importi", "rata", "rate", "canone", "saldo",
+  "quota", "somma", "f24", "affitto", "bollettino", "premio", "nota",
+]
+paper = [
+  "document<o>", "documenti", "documentazione", "modulo", "moduli", "copia", "firma", "contratto", "dichiarazione", "ricevuta",
+  "ricevute", "certificato", "estratto conto", "elementi", "allegati", "dati", "informazioni", "preventivo", "conferma", "iban",
+]
+act = [
+  "inviare", "inviarci", "inviarmi", "mandare", "mandarci", "mandarmi", "trasmettere", "restituire", "rispondere", "confermare",
+  "compilare", "firmare", "pagare", "versare", "saldare", "provvedere", "contattare", "contattarci", "chiamare", "chiamarci",
+  "comunicare", "comunicarci", "fornire", "fornirci", "presentare", "integrare", "aggiornare", "rinnovare", "ricaricare",
+  "verificare", "controllare", "completare", "caricare", "consegnare", "ritirare", "regolarizzare", "far avere", "farci avere",
+  "farmi avere", "farmi sapere", "farci sapere", "dirmi", "dirci", "indicare", "indicarci", "scegliere", "approvare", "autorizzare",
+  "effettuare", "sostituire", "modificare", "cambiare", "attivare", "correggere", "rimuovere", "presentarsi", "prenotare",
+]
+# The imperative, to a friend and to a customer.
+do = [
+  "invia", "inviate", "invii", "manda", "mandate", "mandi", "mandami", "mandaci", "rispondi", "rispondete", "risponda", "conferma",
+  "confermate", "confermi", "compila", "compilate", "compili", "firma", "firmate", "firmi", "paga", "pagate", "paghi", "versi",
+  "versate", "provveda", "provvedi", "provvedete", "contattaci", "contatti", "contattateci", "chiamami", "chiamaci", "chiami",
+  "richiami", "richiamami", "comunichi", "comunicateci", "ci comunichi", "aggiorna", "aggiornate", "aggiorni", "rinnova", "rinnovate",
+  "rinnovi", "ricarica", "ricarichi", "ricaricate", "verifica", "verificate", "verifichi", "controlla", "controllate", "controlli",
+  "completa", "completate", "completi", "carica", "carichi", "caricate", "consegna", "consegnate", "ritira", "ritiri", "ritirate",
+  "fammi sapere", "fateci sapere", "ci faccia sapere", "mi faccia sapere", "fammi avere", "ci faccia avere", "mi dica", "dimmi",
+  "scegli", "scelga", "scegliete", "cambia", "cambi", "cambiate", "sostituisci", "sostituisca", "riporta", "riporti", "scrivimi",
+]
+
+[words]
+suspended = [
+  "{thing} ~~ {be} ~ {locked}", "{be} ~ {locked} ~ {thing}", "{thing} ~ {locked}", "(sospeso|bloccato|disattivato|spento|interrotto) ~ {thing}",
+  "{lock} ~ {thing}", "{locking} ~ {thing}", "(evitare|evitarne|impedire|scongiurare) ~ {locking}", "procederemo ~~ {locking}",
+  "(saremo|siamo) costretti a ~ {lock}", "(perdere|perderà|perderai|perde) ~ (l'accesso|accesso)", "non ~ (accessibile|raggiungibile|utilizzabile)",
+  "non (potrà|potrai|potrete|può|puoi) più ~ (accedere|utilizzare|usare|inviare|ricevere)", "(spazio|casella|disco|quota) ~~ (pien<o>|esaurit<o>)",
+  "(credito|traffico) ~~ esaurito", "backup ~~ (fallit<o>|non riuscit<o>)", "{thing} ~ (offline|fuori servizio)",
+]
+closed = [
+  "{thing} ~~ {be} ~ {closed}", "{matter} ~~ {be} ~~ {closed}", "{be} ~ {closed} ~ ({thing}|{matter})", "({thing}|{matter}) ~ {closed}",
+  "{close} ~ ({thing}|{matter})", "{closing} ~ ({thing}|{matter})", "({matter}|diritto) ~~ (decade|decadrà|scade|si annulla|sarà rifiutata|sarà respinta)",
+  "(recesso|disdetta) ~ {thing}", "(assegnat<o>|vendut<o>|cedut<o>) ~ (altri|altro|altra persona)", "(liberiamo|libereremo|liberare|cediamo|cederemo) ~ (posto|camera|tavolo|prenotazione)",
+  "(torna|tornerà|rispedito|restituito|rinviato) al mittente", "(sfratto|licenziamento)", "non (potranno|potrà) ~ (essere)? recuperat<o>",
+]
+expires = [
+  "({thing}|{matter}|{bill}|passaporto|patente|revisione|tessera|assicurazione|token|permesso|offerta di lavoro) ~~ (scade|scadono|scadrà|scadranno|scadut<o>|termina|termineranno|terminerà)",
+  "(scade|scadono|scadrà|scadut<o>) ~ ({thing}|{matter}|{bill})", "(scadenza|scadenze) ~ ({thing}|{matter}|polizza|passaporto|patente)",
+  "in scadenza", "non è (stato|stata) rinnovat<o>", "(rinnovo) ~ (necessario|richiesto|obbligatorio)",
+]
+abuse = [
+  "(abuse|abuso)", "segnalazion* ~~ (abuso|spam|phishing|violazione|contro)", "(phishing|malware|spam|attacch*|port scan) ~~ (dal|dalla|proveniente|provenienti|originat<o>) ~ (suo|sua|tuo|tua|vostro|vostra|ip|indirizzo|server|dominio)",
+  "(violazione|violato|violazioni) ~~ (copyright|diritto d'autore|diritti|termini|condizioni|regolamento)", "{thing} ~~ (compromess<o>|violat<o>|infett<o>)",
+  "(accesso|accessi) non autorizzat<o>",
+]
+legal = [
+  "(verbale di accertamento|verbale di contestazione|atto giudiziario|atti giudiziari|intimazione a comparire|testimone|udienza|notifica a valore legale)",
+  "(tribunale|decreto ingiuntivo|citazione|diffida|ingiunzione|pignoramento|cartella esattoriale|cartella di pagamento|avviso di accertamento|contravvenzione|contravvenzioni)",
+  "recupero crediti", "vie legali", "azioni legali", "azione legale", "messa in mora", "(verbale|multa|multe) ~~ (violazione|codice della strada|notifica|importo|pagare)",
+  "(ufficiale giudiziario|giudice di pace|procura della repubblica|agenzia delle entrate riscossione)", "(ispezione|accertamento) ~ (fiscale|ispettorato|inps|asl)", "(sanzione|sanzioni) ~~ (carico|applicat<o>|amministrativ<o>|previst<o>)",
+]
+overdue = [
+  "(rate|quote|spese) ~ arretrat<o>", "(rate|quote|fatture|bollette) ~ (non pagate|scadute|insolute)",
+  "(sollecito|solleciti|insolut<o>|inadempienza|morosità|arretrat<o>)", "{bill} ~~ (scadut<o>|non pagat<o>|non saldat<o>|non versat<o>|in sospeso|scopert<o>|in ritardo)",
+  "{bill} ~~ (non|ancora) ~ (pervenut<o>|ricevut<o>|arrivat<o>|risulta|risultano)", "non ~ (ricevuto|pervenuto|arrivato|incassato) ~ {bill}", "non (abbiamo|ho) ancora (ricevuto|avuto) ~",
+  "non risulta ~ (pagat<o>|pervenut<o>|saldat<o>|{bill})", "(mancato|ritardato) (pagamento|versamento)", "(secondo|terzo|ultimo) (avviso|sollecito|promemoria)", "(debito|scoperto) ~ (di|pari)",
+  "(aspetto|attendo|attendiamo|aspettiamo) ancora ~", "in ritardo di ~",
+]
+payment_failed = [
+  "({bill}|addebito|carta|bonifico|transazione|rid|sdd) ~~ (fallit<o>|rifiutat<o>|respint<o>|non riuscit<o>|non andat<o> a buon fine|negat<o>|stornat<o>)",
+  "non (è stato possibile|siamo riusciti|abbiamo potuto|riusciamo) ~~ (addebitare|addebito|riscuotere|incassare|prelevare|elaborare|pagamento)",
+  "(problema|problemi) ~ (con|nel|al) ~ (pagamento|carta|addebito)", "(fondi|saldo) insufficienti", "(saldo|credito) insufficiente",
+]
+demand = [
+  "(deve|devi|dovete|dovrà|dovrai|dovrete|dovrebbe|dovresti) ~ {act}", "(è|sarà) (necessario|indispensabile|obbligatorio|urgente|richiesto|richiesta) ~", "occorre ~ ({act}|{paper})", "bisogna ~ {act}",
+  "(ci|mi) (serve|servono|occorre|occorrono|manca|mancano|servirebbe|servirebbero) ~", "({paper}|elementi) ~~ (mancante|mancanti)", "(mancano|manca) ~~ ({paper}|ancora)", "(ho|abbiamo|avremmo|avrei) bisogno ~",
+  "(in caso contrario|altrimenti|in mancanza|in assenza|trascorso|decorso|decorsi|trascorsi) ~~", "(si invita|la invitiamo|vi invitiamo|ti invitiamo|è invitat<o>|si richiede|si prega|si chiede) ~",
+  "(richiediamo|chiediamo|le chiedo|ti chiedo|vi chiedo|le chiediamo|vi chiediamo) ~ (di|un|una|la|il|l'|i|le) ~", "(devo|dobbiamo) ~~ (sapere|confermare|ordinare|prenotare|consegnare|comunicare|chiudere)",
+  "(da|entro cui) (pagare|versare|saldare|restituire|compilare|firmare|ritirare)", "(azione|firma|risposta|conferma|intervento) (richiesta|necessaria|richiesto|necessario|obbligatoria)",
+  "(può|puoi|potete) ~~ (ricorso|opposizione|osservazioni|impugnare)", "per (evitare|evitarne|non perdere|mantenere|mantenerlo|mantenerla) ~~", "(vuole|vorrebbe|desidera|desideriamo) ~ (sapere|parlarle|parlarti|una risposta)", "(ritiro|riconsegna|restituzione) ~ (entro|obbligatori<o>)", "va (restituito|restituita|pagato|pagata|consegnato|consegnata|firmato|firmata|ritirato|rinnovato)",
+  "se non (paga|paghi|pagate|provvede|provvedi|provvedete|risponde|rispondi|rispondete|riceviamo|ricevo|rinnova|rinnovi|rinnovate|conferma|confermi) ~", "(da consegnare|da pagare|da firmare|da restituire|da compilare)",
+]
+request = [
+  "(la|ti|vi) (prego|preghiamo|pregherei) ~", "(prego|pregherei|preghiamo) ~~ {act}", "^ {do} ~", "(per favore|per piacere|cortesemente|gentilmente) ~ ({do}|{act})", "({do}|{act}) ~~ (per favore|per piacere|cortesemente|gentilmente|grazie)",
+  "(può|puoi|potete|potrebbe|potresti|potreste|riesci|riesce|riuscite|riusciresti) ~ ({act}|darmi|darci|passare|guardare|dare|venire|portare)", "(mi|ci) (fai|fa|fate|faccia) (sapere|avere) ~", "se (puoi|può|potete|riesci) ~ {act}",
+  "(attendo|attendiamo|aspetto|aspettiamo|resto in attesa|restiamo in attesa) ~ (risposta|riscontro|conferma|notizie|sue|tue|vostre|suo|tuo|vostro)", "(fammi|fatemi|facci|fateci) ~ (sapere|avere)", "(dimmi|ditemi|dicci|diteci) ~",
+  "se non è stat<o> (lei|tu) ~", "ricordati di ~", "ricorda di ~", "(ci|mi) (invii|mandi|chiami|risponda|confermi|comunichi|dica|scriva|contatti) ~", "(ci|mi) (mandi|invii|confermi) ~",
+]
+now = ["(urgente|urgentemente|immediatamente|subito|tempestivamente|al più presto|quanto prima|il prima possibile|appena possibile|senza indugio)"]
+core = ["{locked}", "{lock}", "{locking}", "{closed}", "{close}", "{closing}", "scadut<o>", "scade", "scadrà", "scadenza", "abuso", "insolut<o>", "fallit<o>", "compromess<o>"]
+service = ["{thing}", "(suo|sua|suoi|sue|tuo|tua|tuoi|tue|vostro|vostra|vostri|vostre) {thing}", "{matter}"]
+mine = [
+  "(suo|sua|suoi|sue|tuo|tua|tuoi|tue|vostro|vostra|vostri|vostre) ~ ({thing}|{matter}|{bill})",
+]
+other = [
+  "attacc*", "strada", "strade", "via", "tratto", "traffico", "negozio", "negozi", "ufficio", "uffici", "sportello", "biblioteca", "scuola", "palestra", "piscina", "filiale",
+  "offerta", "offerte", "promozione", "promozioni", "sconto", "sconti", "coupon", "buono", "codice", "link", "sessione", "ticket", "segnalazione", "riunione", "sondaggio", "concorso", "commento",
+  "mostra", "evento", "spettacolo", "ascensore", "parcheggio", "mensa", "bar", "porta", "finestra", "errore", "attività", "votazione", "messaggio", "saldi", "concerto", "volantino", "carrello",
+]
+not_needed = [
+  "non (deve|devi|dovete|serve|occorre|è necessario|è necessaria|è richiesta|è richiesto) ~ (fare|nulla|niente|{act}|alcun*|nessun*|azione|risposta)", "nessun* (azione|intervento|risposta|operazione) ~",
+  "non (rispondere|risponda|rispondete) a (questa|questo) ~", "(già|regolarmente) (pagat<o>|saldat<o>|versat<o>)", "(può|puoi|potete) (disdire|annullare|cancellare|disattivare) ~ (in qualsiasi momento|quando|gratuitamente)",
+  "(se|qualora) ~ già ~ (pagato|provveduto|saldato|effettuato|risposto) ~~", "in qualsiasi momento",
+  "(tentativi|minacce|attacchi|virus|messaggi|pericolos<o>|dannos<o>) ~ (bloccat<o>|rilevat<o>)", "(0|zero|nessun*) ~ (minacce|errori|falliti)", "(prorogat<o>|rinnovat<o>) (automaticamente|d'ufficio)", "(prestit<o>|libri) ~~ in scadenza", "non (sarà|verrà|saranno|verranno) ~ (applicat<o>|addebitat<o>)",
+]
+offer = [
+  "(per|in caso di) (qualsiasi|ulteriori|maggiori|eventuali|altre|ogni) (informazioni|informazione|chiarimento|chiarimenti|domanda|domande|necessità|dubbi)", "(se|qualora) ~ (domande|dubbi|bisogno di aiuto|bisogno di assistenza)",
+  "(rest<ere>|siamo|sono|rimaniamo|rimango) ~ (a|sua|tua|vostra) disposizione", "(scopri|acquista|approfitta|approfittane|compra|iscriviti|prenota) ~ (ora|subito|adesso|offert*|oggi)", "(annulla|cancella|disiscriviti|annullare|cancellare) ~ (iscrizione|newsletter)",
+  "visualizza ~ (browser|online)", "seguici ~", "non esitare a ~", "non esiti a ~", "(assistenza|servizio) clienti ~ (al|numero|tel)",
+]
+service_question = ["(hai|ha|avete) (domande|bisogno di aiuto|dubbi|bisogno di assistenza)", "(serve|servono) aiuto", "password dimenticata", "hai dimenticato ~", "non vuoi più ricevere ~", "problemi ~ visualizzazione"]
+disclaimer = [
+  "(ricevut<o>|pervenut<o>) ~~ per errore", "per errore ~~ (ricevut<o>|messaggio|mail|distrugg*|cancell*)", "(informazioni|messaggio|contenuto) ~~ (riservat<o>|confidenziale|confidenziali|destinat<o> esclusivamente)", "(diffusione|distribuzione|copiatura) ~~ (vietata|proibita|vietato)",
+  "(regolamento ue|gdpr|d lgs|tutela dei dati|trattamento dei dati|informativa privacy|informativa sulla privacy)", "prima di stampare ~", "non chiederemo mai ~", "non (le|ti|vi) chiederà mai ~", "(sede legale|capitale sociale|cap soc|registro imprese|partita iva) ~",
+]
+advice = ["^ (come|perché|cosa|quando) (evitare|proteggere|riconoscere|difendersi|scegliere|fare) ~", "(consigli|trucchi|guida|errori|modi) ~ (per|su)", "(truffatori|criminali|hacker) ~~ (inviano|chiedono|usano|cercano|sfruttano)"]
+promise = [
+  "(le|ti|vi) (risponderemo|invieremo|contatteremo|comunicheremo|faremo sapere|rimborseremo|confermeremo|aggiorneremo|rispondo|invio|mando) ~", "(risponderemo|contatteremo|provvederemo|aggiorneremo|spediremo|consegneremo|rimborseremo) ~", "(riceverà|riceverai|riceverete) ~",
+  "(consegna|spedizione|rimborso|accredito|addebito) ~ (prevista|previsto|entro|avverrà|il)", "il tecnico ~ (passerà|arriverà|verrà)",
+]
+delivery = ["(consegna|consegnat<o>|spedizione|spedit<o>|pacco|corriere|rimborso|accredito|arrivo)"]
+sale = ["(sconto|sconti|saldi|promozione|promo|coupon|offerta|offerte|codice sconto|black friday|gratis|omaggio|webinar|newsletter|ultima occasione|approfitta|acquista|premi)", "%"]
+answer_mail = ["(rispondere|rispondi|risponda|rispondendo|rispondete|risposta) ~ (a)? (questa|questo|presente) (e mail|mail|messaggio|email)", "(via|per|tramite) (e mail|mail|email|pec)"]
+answer_panel = ["(tramite|sul|nel|dal|attraverso|su|al) ~ (portale|area clienti|area riservata|pannello|modulo online|sportello telematico|formulario|sito|cassetto fiscale|app)"]
+see_file = ["(in|come da) allegato", "(allego|alleghiamo|allegat<o>|in allegato|si allega)", "(trova|trovi|trovate) ~ (allegat<o>|allegato)"]
+points_elsewhere = [
+  "(nuovo|nuova|nuovi|un) (messaggio|comunicazione|documento|documenti|avviso|notifica) ~~ (area riservata|area clienti|portale|cassetto|casella|app|home banking)", "(disponibile|consultabile|pubblicat<o>) ~ (area riservata|area clienti|portale|home banking)",
+]
+ended = ["(ticket|segnalazione|pratica|richiesta) ~~ (chius<o>|risolt<o>|completat<o>)"]
+greeting = ["^ (buongiorno|buonasera|ciao|salve|gentile|gentilissim<o>|egregio|egregia|spett le|spettabile|caro|cara|car<o>|gent mo|gent ma|buon pomeriggio)"]
+farewell = ["(cordiali saluti|distinti saluti|cordialmente|un saluto|un caro saluto|saluti|a presto|buona giornata|buon lavoro|buone feste|un abbraccio|ciao|grazie)"]
+courtesy = ["grazie ~ (per|di|mille)", "(la|ti|vi) ringraziamo ~", "(scusi|scusate|ci scusiamo|mi scuso) ~ (disagio|ritardo|disturbo|inconveniente)", "(auguriamo|auguro|buon|buona|buone) ~ (giornata|anno|feste|natale|serata|fine settimana|lavoro)"]
+as_asked = ["(come|come da) (richiesto|richiesta|concordato|sua richiesta|tua richiesta)", "(confermiamo|conferma) ~ (disdetta|cancellazione|recesso|annullamento)"]
+renews_itself = ["(si rinnova|si rinnoverà|rinnovo|rinnovat<o>) ~ automaticamente", "rinnovo automatico ~ (attivo|attivato)?"]
+no_action = ["non (deve|devi|dovete) fare (nulla|niente)", "nessuna azione ~ (richiesta|necessaria)", "non è (richiesta|necessaria) alcuna azione"]
+locked = ["{locked}", "{lock}", "(resta|rimane) ~ (offline|spento|bloccato)"]
+in_quote = ["(risposte|commenti) ~ (sotto|nel testo|in rosso|in blu)", "^ (vedi|veda) sotto"]
+condition = ["se", "qualora", "quando", "sarà", "saranno", "verrà", "verranno", "può", "potrebbe", "altrimenti", "senza", "finché"]
+receipt = ["(abbiamo|ho) ricevuto ~ (richiesta|messaggio|mail|e mail|segnalazione|domanda|candidatura)", "(richiesta|messaggio|segnalazione|domanda|candidatura) ~~ (ricevut<o>|registrat<o>|presa in carico)"]
+receipt_promise = ["(risponderemo|risponderà|contatteremo) ~~ (al più presto|appena possibile|quanto prima|entro|a breve)"]
+automatic_reply = ["(risposta automatica|risposta automatica di assenza|messaggio automatico di assenza)"]
+automatic_note = ["(questa|questo) è (una|un) ~ (risposta automatica|messaggio di risposta automatica)"]
+absence = ["(fuori ufficio|in ferie|in vacanza|in congedo|assente dall'ufficio|in maternità)", "sono ~ assente", "rientr<ere> ~ il"]
+case_label = ["(ticket|pratica|protocollo|prot|rif|riferimento|segnalazione|caso) (n|nr|numero)?"]
+reply_prefix = ["r", "re", "rif"]
+within = ["entro", "entro (e non oltre|i prossimi|i|le|un|una|il termine di|massimo)", "(nei|nelle) (prossimi|prossime|successivi)?", "(hai|ha|avete) (ancora|solo)?", "(mancano|restano|rimangono) (solo|ancora)?", "nel giro di", "tra", "fra"]
+left = ["(rimasti|rimaste|rimanenti|di tempo)", "(dal|dalla|dalla data di) (ricevimento|ricezione|notifica|data|consegna|oggi)", "dalla presente"]
+by = [
+  "entro", "entro (il|l'|le|la|e non oltre|e non oltre il|e non oltre le|non oltre il|le ore|la data del|il giorno|e non oltre l')", "(fino|sino) (al|alle|a|all'|alle ore|al giorno)", "non oltre (il|l'|le)?", "prima (del|dell'|delle|di)", "al più tardi (il|entro)?",
+  "(scadenza|scadenza il|scadenza del|termine|termine ultimo|data limite|da pagare entro|pagare entro|entro la data del)", "(scade|scadono|scadrà|scadranno) (il|l'|alle|la)?",
+]
+ends = [
+  "(scade|scadono|scadrà|termina|terminano|terminerà|finisce|spegnimento|cancellazione|cessazione|disattivazione) (il|l'|alle|la|dal|del)?", "(a partire dal|dal|dall'|a decorrere dal|con effetto dal)", "(scadut<o>) (il|l')", "scaduto il", "il", "l'", "del", "per il", "al",
+]
+called_off = ["(del|di|dell') ~~ (è|sono|viene) ~ (annullat<o>|rinviat<o>|sospes<o>|spostat<o>)"]
+today = ["(oggi|stasera|stanotte|in giornata|entro oggi|entro stasera|oggi pomeriggio)"]
+tomorrow = ["(domani|domani mattina|domani sera|domattina|domani pomeriggio)"]
+after_tomorrow = ["dopodomani"]
+day_end = ["(fine giornata|fine della giornata|mezzanotte|chiusura degli uffici|orario di chiusura)"]
+week_end = ["(fine settimana|fine della settimana|questa settimana|weekend)"]
+month_end = ["(fine mese|fine del mese|fine di questo mese|ultimo giorno del mese)"]
+year_end = ["(fine anno|fine dell'anno|fine d'anno)"]
+
+# Single words from here on.
+[tokens]
+no = ["non", "né", "mai", "nessun*", "senza", "niente", "nulla"]
+helper = [
+  "è", "sono", "era", "sarà", "saranno", "verrà", "verranno", "viene", "stat<o>", "essere", "ancora", "più", "mai", "un", "uno", "una", "il", "lo", "la", "i", "gli", "le", "l", "del", "della", "suo", "sua", "tuo", "tua",
+  "vostro", "vostra", "alcun", "alcuna", "risulta", "ha", "abbiamo", "attualmente",
+]
+small = [
+  "io", "tu", "lei", "noi", "voi", "ci", "mi", "ti", "vi", "si", "e", "ed", "o", "ma", "anche", "che", "come", "di", "a", "da", "in", "con", "su", "per", "ora", "poi", "qui", "questo", "questa", "questi", "queste", "quindi", "allora", "sotto", "ha", "ho",
+]
+purpose = ["affinché", "perché", "così"]
+next = ["prossim<o>"]
+this = ["il", "l", "la", "le", "giorno", "questo", "questa", "prossim<o>", "entro", "di"]
+into = ["al", "alla", "allo", "ai", "agli", "alle", "all", "nel", "nella", "nello", "nei", "sul", "sulla", "del", "della", "dell", "di", "da", "dal", "dalla", "su", "a", "in", "per"]
+cause = ["causa", "per", "dovuto", "dovuta", "seguito", "poiché", "perché"]
+ago = ["fa", "prima", "scors<o>"]
+at = ["alle", "ore", "le", "h", "all", "dalle"]
+end = ["fine"]
+minute = ["minuto", "minuti", "min"]
+hour = ["ora", "ore"]
+day = ["giorno", "giorni", "gg"]
+week = ["settimana", "settimane"]
+month = ["mese", "mesi"]
+working = ["lavorativ<o>", "feriali", "feriale", "solari", "naturali"]
+filler = ["prossimi", "successivi", "interi", "consecutivi", "circa"]
+# "Lun-ven 8:30-12:30" are opening hours: the short names are left out.
+weekdays = [
+  "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica",
+]
+months = [
+  "gennaio|gen|genn", "febbraio|feb|febb", "marzo|mar", "aprile|apr", "maggio|mag", "giugno|giu", "luglio|lug", "agosto|ago", "settembre|set|sett", "ottobre|ott", "novembre|nov", "dicembre|dic",
+]
+numbers = ["un|uno|una", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci"]
+loose = ["tra", "fra", "nei", "nelle", "per", "da", "dopo", "durante"]
+noon = ["mezzogiorno"]
+before_noon = ["mattina", "mattino"]
+after_noon = ["pomeriggio", "sera"]
+bare_day = ["il", "l", "al", "giorno"]
+through = ["al", "alle"]
+not_by = ["di", "per"]
+price = ["al", "all"]
+alarm = ["critico", "critica", "errore", "guasto", "allarme", "avviso"]
+abbreviations = [
+  "sig", "sigg", "dott", "ing", "avv", "rag", "geom", "prof", "arch", "gent", "egr", "spett", "art", "artt", "n", "nr", "pag", "tel", "ecc", "es", "prot", "rif", "cap", "soc", "ca", "u.s", "c.a", "c.m", "p", "s.p", "gen", "feb", "apr", "giu", "lug", "ago", "sett", "ott", "nov", "dic",
+]
+
+# "Trenta giorni" in words.
+[tokens.more_numbers]
+"12" = "dodici"
+"14" = "quattordici"
+"15" = "quindici"
+"20" = "venti"
+"24" = "ventiquattro"
+"30" = "trenta"
+"48" = "quarantotto"
+"60" = "sessanta"
+"90" = "novanta"

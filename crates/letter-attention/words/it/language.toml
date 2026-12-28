@@ -5,6 +5,15 @@ name = "Italian"
 trust = "partial"
 # Languages that Letter does not have look like this one.
 has_lookalikes = true
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "gennaio", "gen", "febbraio", "feb", "marzo", "aprile", "apr", "maggio", "mag", "giugno",
+  "giu", "luglio", "lug", "agosto", "settembre", "sett", "ottobre", "ott", "novembre", "nov",
+  "dicembre", "dic",
+]
+weekdays = [
+  "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica",
+]
 # Every letter outside a to z, small.
 letters = "àèéìíîòóù"
 # The most frequent words of the language, the most frequent first.
@@ -29,4 +38,18 @@ common = [
   "vostra", "studiare", "lì", "grande", "australia", "insegnare"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "fattura", "fatture", "pagamento", "pagamenti", "conto", "contratto", "disdetta", "ordine",
+  "consegna", "appuntamento", "importo", "sollecito", "scadenza", "scaduta", "scaduto",
+  "iscrizione", "password", "cliente", "clienti", "offerta", "domanda", "documenti",
+  "documento", "allegato", "guasto", "manutenzione", "conferma", "promemoria", "bonifico",
+  "assicurazione", "comunicazione", "candidatura", "sospensione", "accesso", "invito",
+  "prenotazione", "richiesta", "bloccato", "sospeso", "rinnovo", "bolletta", "riunione",
+  "servizio", "gennaio", "febbraio", "marzo", "aprile", "giugno", "luglio", "dicembre",
+  "lunedì", "martedì", "mercoledì", "giovedì", "venerdì",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okay", "sì", "no", "grazie", "mille", "va", "bene", "perfetto", "ricevuto", "ciao",
+  "d'accordo", "certo", "fatto", "ottimo", "a", "presto", "buona", "giornata",
+]
