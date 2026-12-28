@@ -6,6 +6,10 @@ use gpui::{
 use super::measure::dp;
 use crate::shared::{due::Urgency, palette::Palette};
 
+/// More letters do not grow with the urgency, or they would need the next
+/// column.
+const LONG: usize = 8;
+
 /// The only yellow object: something waits for the user.
 ///
 /// Its length says how soon in five steps, and the words always stand inside.
@@ -85,6 +89,7 @@ impl RenderOnce for Pennant {
         let size = match self.urgency {
             Urgency::Undated => measures.text.min(16.),
             Urgency::Distant | Urgency::Days => measures.text,
+            _ if self.words.chars().count() > LONG => measures.text,
             _ => measures.near_text,
         };
         let cut = dp(measures.cut);
@@ -104,7 +109,8 @@ impl RenderOnce for Pennant {
             .pl(dp(measures.padding))
             .map(|this| {
                 if self.height > 22. {
-                    this.w(dp(length))
+                    // A long word makes room for itself.
+                    this.min_w(dp(length)).pr(dp(measures.cut + 6.))
                 } else {
                     this.pr(dp(10. + length))
                 }

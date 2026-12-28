@@ -77,6 +77,11 @@ impl Due {
         }
     }
 
+    /// False where only words like "today" are known.
+    pub fn has_date(self) -> bool {
+        self.at.is_some()
+    }
+
     fn left(self) -> Option<TimeDelta> {
         self.at.map(|at| at - self.now)
     }

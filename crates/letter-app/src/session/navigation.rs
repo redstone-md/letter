@@ -8,18 +8,36 @@ use crate::shared::motion::leaving_time;
 
 impl Session {
     pub fn show(&mut self, page: Page, cx: &mut Context<Self>) {
+        self.attention.asking = None;
+        if page.is_ground() {
+            self.stand_on(page);
+        }
         self.page = page;
         cx.notify();
     }
 
-    /// Goes back to mail, or to the first-run page when there is no account.
+    /// Goes back to where the user came from, or to the first-run page when
+    /// there is no account.
     pub fn show_home(&mut self, cx: &mut Context<Self>) {
         let page = if self.accounts.is_empty() {
             Page::AddAccount
         } else {
-            Page::Mail
+            self.ground
         };
         self.show(page, cx);
+    }
+
+    /// An open mail belongs to the page it was opened from.
+    fn stand_on(&mut self, page: Page) {
+        if self.ground != page {
+            self.ground = page;
+            self.mail.is_reading = false;
+            self.mail.selected = None;
+            self.mail.thread.clear();
+        }
+        if page.is_attention() {
+            self.settle_cursor();
+        }
     }
 
     pub fn set_mode(&mut self, mode: MailMode, cx: &mut Context<Self>) {
@@ -38,7 +56,7 @@ impl Session {
             );
         }
         self.reload(cx);
-        self.show_home(cx);
+        self.show(Page::Mail, cx);
     }
 
     /// Shows the received mail of one place from every account.
@@ -65,18 +83,23 @@ impl Session {
         };
         self.mail.scope = scope;
         self.mail.query.clear();
-        self.page = Page::Mail;
+        self.show(Page::Mail, cx);
         self.close_conversation();
         self.reload(cx);
     }
 
     pub fn search(&mut self, query: &str, cx: &mut Context<Self>) {
         self.mail.query = query.to_owned();
+        if !query.is_empty() && !self.shows_mail() {
+            // The results stand in the list.
+            self.show(Page::Mail, cx);
+        }
         self.reload(cx);
     }
 
+    /// Opens a mail over the page the user is on.
     pub fn open_message(&mut self, id: MessageId, cx: &mut Context<Self>) {
-        self.page = Page::Mail;
+        self.page = self.ground;
         self.module_output = None;
         self.mail.cursor = Some(id);
         match load_thread(&self.services.store, id) {
@@ -92,7 +115,7 @@ impl Session {
     }
 
     pub fn open_chat(&mut self, chat: Chat, cx: &mut Context<Self>) {
-        self.page = Page::Mail;
+        self.show(Page::Mail, cx);
         self.module_output = None;
         match self.services.store.chat(&chat.account, &chat.key) {
             Ok(messages) => {
@@ -106,6 +129,9 @@ impl Session {
 
     /// Opens the neighbour of the current message or chat.
     pub fn step(&mut self, forward: bool, cx: &mut Context<Self>) {
+        if self.page.is_attention() {
+            return self.step_item(forward, cx);
+        }
         // Other pages have no list, and opening a message marks it as read.
         if self.page != Page::Mail {
             return;

@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use letter_accounts::AccountId;
-use letter_attention::{MessageKey, Place};
+use letter_attention::{MessageKey, Place, ReturnItem};
 use tokio::sync::Mutex;
 
 use super::super::attention_state::{AttentionState, CaseRow};
@@ -13,6 +13,56 @@ impl AttentionState {
     pub fn case_of(&self, message: &MessageKey) -> Option<&CaseRow> {
         let mut cases = self.board.needs_me.iter();
         cases.find(|case| case.keys.contains(message))
+    }
+
+    /// How the row of an item calls the other side.
+    pub(super) fn name_of(&self, item: &ReturnItem) -> Option<String> {
+        let board = &self.board;
+        match item {
+            ReturnItem::Case(id) => {
+                let mut cases = board.needs_me.iter();
+                cases
+                    .find(|case| case.id == *id)
+                    .map(|case| case.who.clone())
+            }
+            ReturnItem::Mail(key) => {
+                let mut rows = board.unclear.entries.iter().flat_map(|entry| &entry.rows);
+                rows.find(|row| &row.key == key).map(|row| row.who.clone())
+            }
+        }
+    }
+
+    /// What a sheet about an item is headed with: "Host Nord, Network abuse".
+    pub fn title_of(&self, item: &ReturnItem) -> Option<String> {
+        let board = &self.board;
+        let words = |who: &str, title: &str| {
+            let parts = [who, title].into_iter().filter(|part| !part.is_empty());
+            parts.collect::<Vec<_>>().join(", ")
+        };
+        if let Some(row) = board.later.iter().find(|row| &row.item == item) {
+            return Some(words(&row.who, &row.title));
+        }
+        match item {
+            ReturnItem::Case(id) => {
+                let case = board.needs_me.iter().find(|case| case.id == *id)?;
+                Some(words(&case.who, &case.title))
+            }
+            ReturnItem::Mail(key) => {
+                let mut unclear = board.unclear.entries.iter().flat_map(|entry| &entry.rows);
+                let unclear = unclear.find(|row| &row.key == key);
+                let unclear = unclear.map(|row| words(&row.who, &row.subject));
+                let asked = || board.asked.iter().find(|row| &row.key == key);
+                unclear.or_else(|| asked().map(|row| words(&row.to, &row.subject)))
+            }
+        }
+    }
+
+    /// Whether the user asked something and nobody answered yet.
+    pub fn waits_for_answer(&self, item: &ReturnItem) -> bool {
+        let mut later = self.board.later.iter();
+        let mut asked = self.board.asked.iter();
+        later.any(|row| row.until_answer && &row.item == item)
+            || asked.any(|row| matches!(item, ReturnItem::Mail(key) if &row.key == key))
     }
 
     /// Received mail that stands in a place.

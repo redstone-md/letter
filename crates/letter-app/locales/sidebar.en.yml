@@ -51,6 +51,8 @@ due:
   days: '%{count} d'
   today: Today, %{date}
   yesterday: Yesterday, %{date}
+  at_today: 'at %{time}'
+  at_tomorrow: 'tomorrow, %{time}'
 moved:
   inbox: Moved to the inbox
   archive: Archived

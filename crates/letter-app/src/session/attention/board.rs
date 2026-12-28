@@ -2,13 +2,16 @@
 
 use std::{collections::HashSet, sync::Arc};
 
-use chrono::{DateTime, Days, Local, NaiveDate, NaiveTime, TimeZone, Utc};
+use chrono::{DateTime, Days, Local, NaiveTime, Utc};
 use letter_attention::{Place, ReturnItem};
 use letter_mail::MailStore;
 use letter_work::WorkStore;
 
 use super::super::attention_state::{Board, DaySummary, DueTime};
-use crate::app::triage::Fault;
+use crate::{
+    app::triage::Fault,
+    shared::calendar::{local, start_of},
+};
 
 /// The summary of a day begins in the evening before.
 const EVENING: NaiveTime = NaiveTime::from_hms_opt(18, 0, 0).expect("a time of the day");
@@ -30,7 +33,7 @@ impl BoardReader {
         let unclear = places.iter().find(|count| count.place == Place::Unclear);
         let unclear = self.unclear(unclear.map_or(0, |count| count.total))?;
         let yesterday = today.checked_sub_days(Days::new(1)).unwrap_or(today);
-        let since = at(yesterday, EVENING);
+        let since = local(yesterday, EVENING);
         Ok(Board {
             needs_me: self.open_cases(now)?,
             closed_by_them: self.closed_by_them(now, midnight)?,
@@ -56,6 +59,8 @@ impl Board {
         self.needs_me
             .retain(|row| !leaving.contains(&ReturnItem::Case(row.id)));
         self.later.retain(|row| !leaving.contains(&row.item));
+        self.asked
+            .retain(|row| !leaving.contains(&ReturnItem::Mail(row.key.clone())));
         let mut hidden = 0;
         for entry in &mut self.unclear.entries {
             let before = entry.rows.len();
@@ -79,21 +84,4 @@ impl Board {
         });
         dates.fold(start_of(tomorrow), DateTime::min)
     }
-}
-
-pub(super) fn start_of(day: NaiveDate) -> DateTime<Utc> {
-    at(day, NaiveTime::MIN)
-}
-
-/// Some midnights do not exist, where clocks change then; an hour later does.
-fn at(day: NaiveDate, time: NaiveTime) -> DateTime<Utc> {
-    let moment = day.and_time(time);
-    let local = Local.from_local_datetime(&moment).earliest();
-    let later = || {
-        let next = moment.checked_add_signed(chrono::TimeDelta::hours(1))?;
-        Local.from_local_datetime(&next).earliest()
-    };
-    local
-        .or_else(later)
-        .map_or_else(|| moment.and_utc(), |date| date.to_utc())
 }

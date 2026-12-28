@@ -1,6 +1,8 @@
 use std::collections::HashSet;
 
-use gpui::{Context, Entity, ScrollHandle, SharedString, Window, div, prelude::*, px};
+use gpui::{
+    Context, Entity, Focusable as _, ScrollHandle, SharedString, Window, div, prelude::*, px,
+};
 use letter_mail::MessageId;
 use rust_i18n::t;
 
@@ -82,6 +84,11 @@ impl Reader {
             session.update(cx, Session::close_module_output);
         }
         cx.notify();
+    }
+
+    /// Lets the user write an answer to the open mail.
+    pub fn focus_reply(&self, window: &mut Window, cx: &mut Context<Self>) {
+        window.focus(&self.reply.focus_handle(cx), cx);
     }
 
     fn send(&mut self, cx: &mut Context<Self>) {

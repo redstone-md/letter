@@ -1,5 +1,4 @@
-//! What Now, Unclear and Later show (section 7): typed, without a word of the
-//! interface in it.
+//! The state behind Now, Unclear and Later (section 7).
 
 use std::{
     collections::{HashMap, HashSet},
@@ -9,13 +8,13 @@ use std::{
 use chrono::{DateTime, Utc};
 use gpui::Task;
 use letter_accounts::AccountId;
-use letter_attention::{
-    AnswerWay, CaseId, ClosedBy, MessageKey, OwnObject, Party, Quote, Reason, ReturnItem,
-    UnclearGroup,
-};
-use letter_mail::{MessageId, PlaceCount};
+use letter_attention::ReturnItem;
 use tokio::sync::Mutex;
 
+pub use super::board_rows::{
+    AskedRow, Board, CameBack, CameBackWhy, CaseRow, DaySummary, DueTime, LaterRow, People,
+    PersonRow, Unclear, UnclearEntry, UnclearRow,
+};
 use crate::app::triage::{Balance, Receipt};
 
 /// The state behind the attention pages. `Session::attention`.
@@ -31,6 +30,18 @@ pub struct AttentionState {
     /// Letter was not running from then until `started_at`.
     pub closed_since: Option<DateTime<Utc>>,
     pub started_at: DateTime<Utc>,
+    /// The item that keys act on, on Now and the pages below it.
+    pub cursor: Option<ReturnItem>,
+    /// Where the cursor stood when its item went away by itself.
+    pub(super) lost_at: usize,
+    /// An item that is taken back; the cursor goes to it.
+    pub(super) returning: Option<ReturnItem>,
+    /// The sheet that lies above the page.
+    pub asking: Option<Asking>,
+    /// The pointer is over the list, so that rows must not move under it.
+    pub(super) is_pointed: bool,
+    /// New since then; they wait behind "2 new".
+    pub withheld: HashSet<ReturnItem>,
     /// Items that a command took away before it is written down.
     pub(super) leaving: HashSet<ReturnItem>,
     /// Numbers of the commands that are being carried out.
@@ -44,6 +55,25 @@ pub struct AttentionState {
     pub(super) reloading: Option<Task<()>>,
     /// Waits for the next moment at which time alone changes the board.
     pub(super) clock: Option<Task<()>>,
+}
+
+/// What a sheet above the page asks or explains.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Asking {
+    /// Until when it shall be put away.
+    UntilWhen(ReturnItem),
+    /// The right date of a case.
+    WhichDate(ReturnItem),
+    /// Why it stands where it stands.
+    Why(ReturnItem),
+}
+
+impl Asking {
+    pub fn item(&self) -> &ReturnItem {
+        match self {
+            Self::UntilWhen(item) | Self::WhichDate(item) | Self::Why(item) => item,
+        }
+    }
 }
 
 /// A command that was carried out.
@@ -63,6 +93,12 @@ impl Default for AttentionState {
             balance: Balance::default(),
             closed_since: None,
             started_at: Utc::now(),
+            cursor: None,
+            lost_at: 0,
+            returning: None,
+            asking: None,
+            is_pointed: false,
+            withheld: HashSet::new(),
             leaving: HashSet::new(),
             running: HashSet::new(),
             recalled: HashSet::new(),
@@ -70,201 +106,6 @@ impl Default for AttentionState {
             move_turns: HashMap::new(),
             reloading: None,
             clock: None,
-        }
-    }
-}
-
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct Board {
-    /// Open cases in the order of section 7.1.
-    pub needs_me: Vec<CaseRow>,
-    /// Closed by the other side since midnight, shown dimmed.
-    pub closed_by_them: Vec<CaseRow>,
-    pub unclear: Unclear,
-    pub people: People,
-    /// The nearest date first.
-    pub later: Vec<LaterRow>,
-    /// Own questions without an answer for more than 3 working days.
-    pub asked: Vec<AskedRow>,
-    pub day: DaySummary,
-    /// Every received message by place, in the order of `Place::ALL`.
-    pub places: Vec<PlaceCount>,
-}
-
-/// One open or lately closed case.
-#[derive(Debug, Clone, PartialEq)]
-pub struct CaseRow {
-    pub id: CaseId,
-    pub party: Party,
-    /// The visible name of the other side.
-    pub who: String,
-    pub title: String,
-    /// The account that will answer.
-    pub account: AccountId,
-    /// Every account that holds mail of it.
-    pub accounts: Vec<AccountId>,
-    pub due: DueTime,
-    /// The date may be shown as hours that run out: its sender is proven and
-    /// known, or the user set it.
-    pub has_countdown: bool,
-    /// Words of a mail with their place in it. A case may hold several mails:
-    /// it is the one of `messages` that has these words at this place.
-    pub consequence: Option<Quote>,
-    /// The sentence the date was read from.
-    pub due_quote: Option<Quote>,
-    pub answer_way: AnswerWay,
-    pub case_number: Option<String>,
-    pub objects: Vec<OwnObject>,
-    /// The strongest first, with their places in the mail.
-    pub reasons: Vec<Reason>,
-    /// The other side says that it is closed; Letter was not sure.
-    pub is_said_closed: bool,
-    pub closed: Option<(DateTime<Utc>, ClosedBy)>,
-    /// Set while it stands here because "Later" ended.
-    pub came_back: Option<CameBack>,
-    pub opened_at: DateTime<Utc>,
-    pub last_news_at: DateTime<Utc>,
-    /// Its messages that are here, oldest first.
-    pub messages: Vec<MessageId>,
-    /// All of them, here or not.
-    pub keys: Vec<MessageKey>,
-}
-
-/// "You asked for it today", or "No answer since Tue" (section 7.10).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CameBack {
-    pub at: DateTime<Utc>,
-    pub put_away_at: DateTime<Utc>,
-    pub why: CameBackWhy,
-    /// What the user wrote for this moment; may be empty.
-    pub note: String,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum CameBackWhy {
-    /// The date the user chose has come.
-    Date,
-    /// The date has come, and nobody had answered.
-    NoAnswer,
-    Answer,
-}
-
-/// Until when, as a row shows it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum DueTime {
-    Passed(DateTime<Utc>),
-    /// Ahead; `is_uncertain` stands for a date with two readings or an
-    /// uncertain arrival.
-    At {
-        at: DateTime<Utc>,
-        is_uncertain: bool,
-    },
-    /// The mail names a date that Letter did not understand.
-    NotUnderstood,
-    /// No date, but a loss is stated: it counts as today.
-    Today,
-    /// The answer you waited for.
-    Awaited,
-    None,
-}
-
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct Unclear {
-    /// How many mails stand there; always exact.
-    pub total: u64,
-    /// Rows and folded groups, the newest first.
-    pub entries: Vec<UnclearEntry>,
-    /// The date of the oldest one that was looked at.
-    pub oldest: Option<DateTime<Utc>>,
-}
-
-/// One line. Rows that belong together are folded.
-#[derive(Debug, Clone, PartialEq)]
-pub struct UnclearEntry {
-    /// `None` for a row that stands alone.
-    pub group: Option<UnclearGroup>,
-    /// Never empty, the newest first.
-    pub rows: Vec<UnclearRow>,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct UnclearRow {
-    pub id: MessageId,
-    pub key: MessageKey,
-    pub account: AccountId,
-    /// The visible name, or the address when there is none.
-    pub who: String,
-    pub address: String,
-    pub subject: String,
-    pub preview: String,
-    pub at: DateTime<Utc>,
-    pub is_read: bool,
-    /// Why it is not clear. Empty while it waits for its analysis.
-    pub reasons: Vec<Reason>,
-    /// Another program deleted it unread. Letter still has it.
-    pub is_deleted_elsewhere: bool,
-}
-
-/// "3 new: Petr N., J. Novak · 1 read, not answered".
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct People {
-    /// Unread ordinary mail from known people, one row for each conversation.
-    pub new: Vec<PersonRow>,
-    /// Read yesterday and not answered; back for one day.
-    pub not_answered: Vec<PersonRow>,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct PersonRow {
-    /// The newest mail of the conversation.
-    pub id: MessageId,
-    pub key: MessageKey,
-    pub account: AccountId,
-    pub who: String,
-    pub subject: String,
-    pub at: DateTime<Utc>,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct LaterRow {
-    pub item: ReturnItem,
-    pub who: String,
-    pub title: String,
-    pub account: Option<AccountId>,
-    /// The mail that opens with the row, when it is here.
-    pub message: Option<MessageId>,
-    pub until: DateTime<Utc>,
-    /// It stands under "Until they answer".
-    pub until_answer: bool,
-    pub is_due_today: bool,
-    pub put_away_at: DateTime<Utc>,
-    pub note: String,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct AskedRow {
-    pub id: MessageId,
-    pub key: MessageKey,
-    pub account: AccountId,
-    /// Whom the question went to.
-    pub to: String,
-    pub subject: String,
-    pub at: DateTime<Utc>,
-}
-
-/// "163 since yesterday 18:00".
-#[derive(Debug, Clone, PartialEq)]
-pub struct DaySummary {
-    pub since: DateTime<Utc>,
-    /// What came since then, in the order of `Place::ALL`.
-    pub places: Vec<PlaceCount>,
-}
-
-impl Default for DaySummary {
-    fn default() -> Self {
-        Self {
-            since: DateTime::UNIX_EPOCH,
-            places: Vec::new(),
         }
     }
 }

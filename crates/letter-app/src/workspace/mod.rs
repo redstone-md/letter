@@ -2,6 +2,8 @@
 
 mod actions;
 mod folder_tree;
+mod go_panel;
+mod key_guard;
 mod nav_row;
 mod pages;
 mod safety_line;
@@ -13,7 +15,9 @@ mod view;
 mod window_frame;
 
 pub use actions::{
-    Archive, Compose, Delete, Dismiss, FocusNext, FocusPrevious, Next, OpenCurrent, Previous,
-    Search, ShowMail, ShowMessenger, ShowNow, ShowSettings, Synchronize, ToggleSidebar, Undo,
+    Archive, CancelGo, Compose, Delete, Dismiss, Done, FocusNext, FocusPrevious, GoToTop,
+    JudgeSpam, Later, NeedsMe, Next, NoAction, OpenCurrent, OpenPanel, Previous, Reply, Search,
+    ShowAccounts, ShowDrafts, ShowLater, ShowMail, ShowMessenger, ShowNow, ShowSettings,
+    ShowUnclear, StayVisible, Synchronize, ToggleSidebar, ToggleStar, Undo, Why,
 };
 pub use view::{KEY_CONTEXT, Workspace};

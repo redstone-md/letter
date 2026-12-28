@@ -144,7 +144,7 @@ impl World<'_> {
                 is_important: true,
                 may_wake: false,
                 sends_infrastructure: true,
-                panel: None,
+                panel: (name == "Host Nord").then(|| format!("https://panel.{domain}")),
                 answer_way: AnswerWay::Unknown,
             })?;
         }

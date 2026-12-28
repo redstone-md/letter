@@ -3,11 +3,12 @@
 use std::collections::HashMap;
 
 use gpui::Context;
+use letter_attention::ReturnItem;
 use letter_core::MessageKey;
 use letter_mail::{FolderRole, MailError, Message, MessageId};
 use rust_i18n::t;
 
-use super::Session;
+use super::{Offer, Session};
 
 /// Messages on their way to another folder. The lists leave them out, unless
 /// the user took the move back.
@@ -64,7 +65,16 @@ impl Session {
         role: FolderRole,
         cx: &mut Context<Self>,
     ) {
-        let text = t!(format!("moved.{}", role.as_str())).into_owned();
+        let mut text = t!(format!("moved.{}", role.as_str())).into_owned();
+        // A moved mail does not settle what it asks for.
+        let case = self.attention.case_of(&message.key).map(|case| case.id);
+        let item = ReturnItem::Mail(message.key.clone());
+        if case.is_some() {
+            text = format!("{text}. {}", t!("bar.case_stays"));
+        } else if role == FolderRole::Archive && self.attention.unclear_entry(&item).is_some() {
+            text = format!("{text}. {}", t!("bar.unclear_stays"));
+        }
+        let offer = case.map(Offer::CloseCase);
         let origin = self
             .mail
             .folders
@@ -74,7 +84,8 @@ impl Session {
             // The server is asked by role, and own folders have none.
             .filter(|origin| *origin != FolderRole::Other && *origin != role);
         let Some(origin) = origin else {
-            return self.inform(text, cx);
+            self.inform(text, cx);
+            return self.offer(offer);
         };
         let (id, key) = (message.id, message.key.clone());
         self.inform_undoable(text, cx, move |session, cx| {
@@ -84,6 +95,7 @@ impl Session {
                 session.bring_back(id, &key, role, origin, cx);
             }
         });
+        self.offer(offer);
     }
 
     /// Moves a message from `role`, where it was put, back to `origin`.

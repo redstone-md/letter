@@ -41,7 +41,10 @@ impl Decisions {
     /// a program that ends in between must not leave one closed.
     pub(super) fn restore(&self, receipt: &Receipt, now: DateTime<Utc>) -> Result<(), Fault> {
         let before = &receipt.before;
-        let makes_case = matches!(receipt.command, Command::NeedsMe | Command::ChangeDate(_));
+        let makes_case = matches!(
+            receipt.command,
+            Command::NeedsMe | Command::AlwaysForward | Command::ChangeDate(_)
+        );
         if makes_case && matches!(receipt.item, ReturnItem::Mail(_)) {
             for key in &before.messages {
                 self.work.detach(key)?;

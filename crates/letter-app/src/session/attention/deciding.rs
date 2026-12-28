@@ -20,7 +20,16 @@ impl Session {
         cx: &mut Context<Self>,
     ) {
         // An open case whose date changes, or that stays one, stays visible.
-        if !matches!(command, Command::ChangeDate(_) | Command::NeedsMe) {
+        let keeps_case = matches!(
+            command,
+            Command::ChangeDate(_) | Command::NeedsMe | Command::AlwaysForward
+        );
+        let who = self.attention.name_of(&item);
+        if !(keeps_case && self.open_case(&item).is_some()) {
+            let next = self.neighbour_of(&item);
+            if self.attention.cursor.as_ref() == Some(&item) {
+                self.attention.cursor = next;
+            }
             self.attention.leaving.insert(item.clone());
             let mut board = (*self.attention.board).clone();
             board.leave_out(&self.attention.leaving);
@@ -29,8 +38,9 @@ impl Session {
         }
         self.attention.started += 1;
         let number = self.attention.started;
+        let returning = item.clone();
         self.attention.running.insert(number);
-        self.keep_command(number, listed);
+        self.keep_command(number, listed, returning);
         let desk = self.services.desk.clone();
         let decided = item.clone();
         let carry_out = move || desk.decisions.carry_out(decided, command);
@@ -43,15 +53,21 @@ impl Session {
             session.move_all(moves.unwrap_or_default(), listed, cx);
             match receipt {
                 Some(receipt) if is_recalled => session.take_back(Done { number, receipt }, cx),
-                Some(receipt) => session.attention.done.push(Done { number, receipt }),
-                None => {}
+                Some(receipt) => {
+                    session.announce_command(&receipt, who.as_deref(), cx);
+                    session.attention.done.push(Done { number, receipt });
+                }
+                None => session.attention.returning = Some(item),
             }
             session.reload_board(cx);
         });
     }
 
-    fn keep_command(&mut self, number: u64, listed: Option<MessageId>) {
-        self.keep_way_back(move |session, cx| session.recall(number, listed, cx));
+    fn keep_command(&mut self, number: u64, listed: Option<MessageId>, item: ReturnItem) {
+        self.keep_way_back(move |session, cx| {
+            session.attention.returning = Some(item);
+            session.recall(number, listed, cx)
+        });
     }
 
     /// Takes a command back, or notes it when the command still runs. False
@@ -85,7 +101,7 @@ impl Session {
                     session.move_all(moves.map(Move::back).collect(), None, cx);
                 }
                 None => {
-                    session.keep_command(done.number, None);
+                    session.keep_command(done.number, None, done.receipt.item.clone());
                     session.attention.done.push(done);
                 }
             }

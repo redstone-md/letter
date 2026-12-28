@@ -63,6 +63,22 @@ impl DateLabel {
         }
     }
 
+    /// When something comes back: `at 18:00`, `tomorrow, 09:00`, `Mon, 09:00`.
+    pub fn return_words(&self) -> String {
+        let days = (self.0.date_naive() - Local::now().date_naive()).num_days();
+        match days {
+            0 => t!("due.at_today", time = self.time()).into_owned(),
+            1 => t!("due.at_tomorrow", time = self.time()).into_owned(),
+            2..7 => format!("{}, {}", self.weekday(), self.time()),
+            _ => self.since(),
+        }
+    }
+
+    /// `Monday, 28 December`.
+    pub fn long_day(&self) -> String {
+        self.format("%A, %-d %B")
+    }
+
     /// For "not read since": `3 May`, today the time.
     pub fn since(&self) -> String {
         let today = Local::now().date_naive();

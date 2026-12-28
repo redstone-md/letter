@@ -3,7 +3,9 @@
 use std::{collections::VecDeque, time::Duration};
 
 use gpui::Context;
-use letter_mail::MailError;
+use letter_attention::{CaseId, ReturnItem};
+use letter_mail::{MailError, MessageId};
+use rust_i18n::t;
 
 use super::Session;
 use crate::shared::errors::describe;
@@ -18,12 +20,27 @@ const UNDO_STEPS: usize = 100;
 type Step = Box<dyn FnOnce(&mut Session, &mut Context<Session>) -> bool>;
 
 /// A short message in the title bar.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Notice {
     pub text: String,
     pub is_error: bool,
     /// Whether the action it speaks of can be taken back.
     pub can_undo: bool,
+    pub offer: Option<Offer>,
+}
+
+/// The next step that a notice proposes, one press away.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Offer {
+    /// The mail is archived, its case is still open.
+    CloseCase(CaseId),
+    /// Mail like this becomes a case from now on.
+    AlwaysForward(ReturnItem),
+    /// Brings a closed case back when nobody confirms it.
+    Remind(CaseId),
+    Archive(MessageId),
+    /// What was typed outside of a field.
+    Search(String),
 }
 
 impl Notice {
@@ -32,6 +49,7 @@ impl Notice {
             text: text.into(),
             is_error: true,
             can_undo: false,
+            offer: None,
         }
     }
 }
@@ -43,6 +61,8 @@ pub struct Actions {
     steps: VecDeque<Step>,
     /// Tells a notice from a later one with the same words.
     number: usize,
+    /// How many ways back were kept since the start.
+    kept: usize,
 }
 
 impl Session {
@@ -84,11 +104,33 @@ impl Session {
         &mut self,
         step: impl FnOnce(&mut Self, &mut Context<Self>) -> bool + 'static,
     ) {
+        self.actions.kept += 1;
         let steps = &mut self.actions.steps;
         if steps.len() == UNDO_STEPS {
             steps.pop_front();
         }
         steps.push_back(Box::new(step));
+    }
+
+    /// Counts the actions so far, for `undo_since`.
+    pub fn actions_so_far(&self) -> usize {
+        self.actions.kept
+    }
+
+    /// Takes back everything after the first `count` actions.
+    fn undo_since(&mut self, count: usize, cx: &mut Context<Self>) {
+        for _ in count..self.actions.kept {
+            self.undo(cx);
+        }
+    }
+
+    /// Letters without a field were words: what they did is taken back, and the
+    /// words are offered as a search.
+    pub fn take_as_text(&mut self, text: String, since: usize, cx: &mut Context<Self>) {
+        self.undo_since(since, cx);
+        self.stop_asking(cx);
+        self.inform(t!("bar.typed"), cx);
+        self.offer(Some(Offer::Search(text)));
     }
 
     /// Takes back the last action that was not taken back yet, whether it moved
@@ -103,6 +145,13 @@ impl Session {
         }
     }
 
+    /// Adds a next step to the notice that was just given.
+    pub(super) fn offer(&mut self, offer: Option<Offer>) {
+        if let Some(notice) = &mut self.notice {
+            notice.offer = offer;
+        }
+    }
+
     pub fn dismiss_notice(&mut self, cx: &mut Context<Self>) {
         self.notice = None;
         cx.notify();
@@ -113,6 +162,7 @@ impl Session {
             text,
             is_error: false,
             can_undo,
+            offer: None,
         });
         self.actions.number += 1;
         let number = self.actions.number;

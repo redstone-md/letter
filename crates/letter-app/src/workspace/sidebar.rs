@@ -4,7 +4,6 @@ use gpui::{
     AnimationExt, Context, Div, Entity, SharedString, Stateful, Window, div, prelude::*, px, white,
 };
 use letter_accounts::AccountId;
-use letter_core::Place;
 use letter_settings::MailMode;
 use rust_i18n::t;
 
@@ -15,7 +14,7 @@ use super::{
     window_frame::{LEADING_SPACE, draggable},
 };
 use crate::{
-    session::Session,
+    session::{Page, Session},
     shared::{
         keys::shortcut,
         motion::quick,
@@ -163,8 +162,8 @@ impl Sidebar {
     /// The three views, with a mark that glides to the current one.
     fn views(&self, is_rail: bool, window: &Window, cx: &Context<Self>) -> Div {
         let session = self.session.read(cx);
-        let current = session.page.shows_mail().then(|| {
-            if session.is_at_place() {
+        let current = (session.shows_mail() || session.shows_attention()).then(|| {
+            if session.shows_attention() || session.is_at_place() {
                 0
             } else if session.is_messenger() {
                 2
@@ -181,7 +180,7 @@ impl Sidebar {
                 label,
                 cx.listener(move |this, _, _, cx| {
                     this.session.update(cx, |session, cx| match index {
-                        0 => session.open_place(Place::NeedsMe, cx),
+                        0 => session.show(Page::Now, cx),
                         1 => session.set_mode(MailMode::Mail, cx),
                         _ => session.set_mode(MailMode::Messenger, cx),
                     });

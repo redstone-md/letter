@@ -91,12 +91,15 @@ impl Session {
 
     /// The message a key acts on. Never one that is not on screen: keys work on
     /// every page, and the lists keep their place behind the others.
-    fn current_message(&self) -> Option<MessageId> {
-        if self.page != Page::Mail || self.is_messenger() {
+    pub fn current_message(&self) -> Option<MessageId> {
+        if !self.page.is_ground() || self.is_messenger() {
             return None;
         }
         if self.mail.is_reading {
             return self.mail.selected;
+        }
+        if self.page.is_attention() {
+            return self.message_of(self.attention.cursor.as_ref()?);
         }
         self.mail.cursor.filter(|id| self.position(*id).is_some())
     }
@@ -113,7 +116,7 @@ impl Session {
     }
 
     /// The next message takes the place of one that leaves.
-    fn take_off_list(&mut self, id: MessageId, cx: &mut Context<Self>) {
+    pub(super) fn take_off_list(&mut self, id: MessageId, cx: &mut Context<Self>) {
         let position = self.position(id);
         self.mail.moves.start(id);
         self.mail.messages.retain(|other| other.id != id);
@@ -149,13 +152,12 @@ impl Session {
             return;
         };
         let (id, item) = (message.id, ReturnItem::Mail(message.key.clone()));
-        let (command, answer) = match verdict {
-            Verdict::Spam => (Command::Spam, t!("moved.spam")),
-            Verdict::Wanted => (Command::NotSpam, t!("moved.inbox")),
+        let command = match verdict {
+            Verdict::Spam => Command::Spam,
+            Verdict::Wanted => Command::NotSpam,
         };
         self.take_off_list(id, cx);
         self.decide_listed(item, command, Some(id), cx);
-        self.confirm(answer, cx);
     }
 
     /// Moves a message on the server, after the moves of its account that were
@@ -253,7 +255,7 @@ impl Session {
             if delivered.is_some() {
                 session.inform(t!("notice.sent"), cx);
                 if session.page == Page::Compose {
-                    session.page = Page::Mail;
+                    session.page = session.ground;
                 }
                 sent(cx);
                 session.reload(cx);

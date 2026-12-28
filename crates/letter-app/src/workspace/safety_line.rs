@@ -2,7 +2,6 @@ use chrono::Utc;
 use gpui::{
     AnyElement, App, ClickEvent, Context, Div, SharedString, Stateful, Window, div, prelude::*, px,
 };
-use letter_core::Place;
 use letter_mail::AccountState;
 use rust_i18n::t;
 
@@ -24,6 +23,10 @@ impl Workspace {
     /// mailbox is not read. Nothing the user filters or searches hides it.
     pub(super) fn safety_line(&self, cx: &Context<Self>) -> Option<Div> {
         let session = self.session.read(cx);
+        if session.page == Page::Now {
+            // The page says the same, and more of it.
+            return None;
+        }
         let parts: Vec<_> = [urgent_case(session, cx), unread_mailboxes(session, cx)]
             .into_iter()
             .flatten()
@@ -53,7 +56,7 @@ fn urgent_case(session: &Session, cx: &Context<Workspace>) -> Option<AnyElement>
     }
     let label = format!("{}: {}", title, due.words());
     let open = cx.listener(|this, _, _, cx| {
-        this.update(cx, |session, cx| session.open_place(Place::NeedsMe, cx));
+        this.update(cx, |session, cx| session.show(Page::Now, cx));
     });
     let line = part("urgent-case", label, open, cx)
         .child(Pennant::new(due.urgency(), due.words(), 20.).on_desk())

@@ -1,14 +1,16 @@
-use std::sync::Arc;
+use std::{cell::RefCell, rc::Rc, sync::Arc};
 
 use gpui::{Context, Entity, FocusHandle, FontFeatures, Pixels, Window, div, prelude::*, px};
 
 use super::{
+    key_guard::KeyGuard,
     sidebar::Sidebar,
     toast::Toast,
     window_frame::{resize_grips, sheet_corners},
 };
 use crate::{
     accounts::{AccountForm, HealthPage},
+    attention::{LaterPage, NowPage, Sheets, UnclearPage},
     mail::{Composer, ListPane, Reader},
     messenger::ChatView,
     session::{Page, Session},
@@ -32,6 +34,10 @@ pub struct Workspace {
     pub(super) session: Entity<Session>,
     pub(super) focus: FocusHandle,
     pub(super) sidebar: Entity<Sidebar>,
+    pub(super) now: Entity<NowPage>,
+    pub(super) unclear: Entity<UnclearPage>,
+    pub(super) later: Entity<LaterPage>,
+    pub(super) sheets: Entity<Sheets>,
     pub(super) list: Entity<ListPane>,
     pub(super) reader: Entity<Reader>,
     pub(super) chat: Entity<ChatView>,
@@ -42,6 +48,7 @@ pub struct Workspace {
     pub(super) toast: Entity<Toast>,
     pub(super) composing: Presence,
     pub(super) entrance: Entrance,
+    guard: Rc<RefCell<KeyGuard>>,
 }
 
 impl Workspace {
@@ -63,10 +70,17 @@ impl Workspace {
             Self::measure(&this.session, window, cx);
         })
         .detach();
+        // The choices after G come and go with it.
+        cx.observe_pending_input(window, |_, _, cx| cx.notify())
+            .detach();
         let list = cx.new(|cx| ListPane::new(session.clone(), cx));
         let search = list.read(cx).search_field();
         Self {
             sidebar: cx.new(|cx| Sidebar::new(session.clone(), search, cx)),
+            now: cx.new(|cx| NowPage::new(session.clone(), cx)),
+            unclear: cx.new(|cx| UnclearPage::new(session.clone(), cx)),
+            later: cx.new(|cx| LaterPage::new(session.clone(), cx)),
+            sheets: cx.new(|cx| Sheets::new(session.clone(), window, cx)),
             list,
             reader: cx.new(|cx| Reader::new(session.clone(), cx)),
             chat: cx.new(|cx| ChatView::new(session.clone(), cx)),
@@ -77,6 +91,7 @@ impl Workspace {
             toast: cx.new(|cx| Toast::new(session.clone(), cx)),
             composing: Presence::default(),
             entrance: Entrance::default(),
+            guard: Self::guard_keys(window, cx),
             session,
             focus,
         }
@@ -108,7 +123,11 @@ impl Render for Workspace {
         let font_size = self.session.read(cx).settings.appearance.font_size;
         // Everything measured in `dp` follows the text size.
         window.set_rem_size(px(font_size / 14. * 16.));
+        let guard = self.guard.clone();
         self.actions(cx)
+            .capture_key_up(move |event, _, _| {
+                guard.borrow_mut().release(&event.keystroke.key);
+            })
             .key_context(KEY_CONTEXT)
             .track_focus(&self.focus)
             .relative()
@@ -130,19 +149,32 @@ impl Render for Workspace {
                     .flex_col()
                     .child(self.title_bar(window, cx))
                     .child(
-                        div().flex_1().min_h_0().pr(dp(8.)).pb(dp(8.)).child(
-                            div()
-                                .relative()
-                                .size_full()
-                                .overflow_hidden()
-                                .rounded(SHEET_RADIUS)
-                                .bg(palette.surface)
-                                .child(self.page(window, cx))
-                                .child(sheet_corners(SHEET_RADIUS, palette.desk_end)),
-                        ),
+                        // A column, so that the shelf can stand under the sheet
+                        // and take its height from it.
+                        div()
+                            .flex_1()
+                            .min_h_0()
+                            .flex()
+                            .flex_col()
+                            .pr(dp(8.))
+                            .pb(dp(8.))
+                            .child(
+                                div()
+                                    .relative()
+                                    .flex_1()
+                                    .min_h_0()
+                                    .w_full()
+                                    .overflow_hidden()
+                                    .rounded(SHEET_RADIUS)
+                                    .bg(palette.surface)
+                                    .child(self.page(window, cx))
+                                    .child(sheet_corners(SHEET_RADIUS, palette.desk_end))
+                                    .children(self.go_panel(window, cx)),
+                            ),
                     ),
             )
             .children(self.compose_sheet(window, cx))
+            .child(self.sheets.clone())
             .children(resize_grips(window))
     }
 }

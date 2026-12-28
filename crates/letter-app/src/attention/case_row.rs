@@ -1,1 +1,251 @@
-//! A case on one line. Package 1.10a.
+//! A case on one line (section 6.2): time left, who, what and why, how to
+//! answer, account.
+
+use chrono::{DateTime, Utc};
+use gpui::{
+    AnyElement, App, ClickEvent, Div, Entity, FontWeight, SharedString, Window, div, prelude::*,
+};
+use letter_attention::{AnswerWay, ReturnItem};
+use letter_settings::Density;
+use rust_i18n::t;
+
+use super::{
+    action_bar::Decision,
+    links::TextLink,
+    reasons::{case_words, in_row},
+    row_frame::{Columns, row_frame},
+};
+use crate::{
+    accounts::account_stamp,
+    session::{Session, attention_state::CaseRow},
+    shared::{
+        palette::Palette,
+        ui::{Button, Hover, IconName, Pennant, dp, icon},
+    },
+    workspace::{OpenPanel, Reply},
+};
+
+/// How much room a row takes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RowForm {
+    Line,
+    TwoLines,
+    /// For the 13th case and later.
+    Short,
+    /// Closed by the other side: dimmed, nothing left to do.
+    Closed,
+}
+
+impl RowForm {
+    pub fn open(position: usize, density: Density) -> Self {
+        const IN_FULL: usize = 12;
+        match density {
+            _ if position >= IN_FULL => Self::Short,
+            Density::Compact => Self::Line,
+            Density::Comfortable => Self::TwoLines,
+        }
+    }
+
+    fn height(self) -> f32 {
+        match self {
+            Self::Line | Self::Closed => 40.,
+            Self::TwoLines => 56.,
+            Self::Short => 28.,
+        }
+    }
+}
+
+#[derive(IntoElement)]
+pub struct CaseLine {
+    pub session: Entity<Session>,
+    pub case: CaseRow,
+    pub form: RowForm,
+    pub now: DateTime<Utc>,
+}
+
+impl CaseLine {
+    fn item(&self) -> ReturnItem {
+        ReturnItem::Case(self.case.id)
+    }
+
+    /// The time left. The wedge says it by its length, the words exactly.
+    fn time(&self, cx: &App) -> AnyElement {
+        let due = self.case.time_left(self.now);
+        match self.form {
+            RowForm::Short | RowForm::Closed => div()
+                .pl(dp(24.))
+                .text_color(Palette::of(cx).muted)
+                .child(match self.form {
+                    RowForm::Closed => t!("now.closed").into_owned(),
+                    _ => due.words(),
+                })
+                .into_any_element(),
+            _ => Pennant::new(due.urgency(), due.words(), 34.).into_any_element(),
+        }
+    }
+
+    /// Done, Later and the way to answer. The last one is blue only in the row
+    /// that has the attention, so that there is one blue button at a time.
+    fn tools(&self, is_active: bool, is_focused: bool, cx: &App) -> Div {
+        let item = self.item();
+        let tools = div().flex().flex_none().items_center().gap(dp(4.));
+        let way = self.answer(is_active, is_focused, cx);
+        if !is_active {
+            return tools.child(way);
+        }
+        tools
+            .child(Decision::Done.icon_button(&self.session, &item))
+            .child(Decision::Later.icon_button(&self.session, &item))
+            .child(div().pl(dp(4.)).child(way))
+    }
+
+    fn answer(&self, is_active: bool, is_focused: bool, cx: &App) -> AnyElement {
+        let item = self.item();
+        let has_panel = self.session.read(cx).panel_of(&item).is_some();
+        let (symbol, label, action): (_, _, Act) = if has_panel {
+            (
+                IconName::ExternalLink,
+                t!("case.open_panel"),
+                |window, cx| {
+                    window.dispatch_action(Box::new(OpenPanel), cx);
+                },
+            )
+        } else if matches!(self.case.answer_way, AnswerWay::Mail | AnswerWay::Unknown) {
+            (IconName::Reply, t!("case.reply"), |window, cx| {
+                window.dispatch_action(Box::new(Reply), cx);
+            })
+        } else {
+            (IconName::Mail, t!("act.open"), |window, cx| {
+                window.dispatch_action(Box::new(crate::workspace::OpenCurrent), cx);
+            })
+        };
+        let session = self.session.clone();
+        let act = move |_: &ClickEvent, window: &mut Window, cx: &mut App| {
+            cx.stop_propagation();
+            session.update(cx, |session, cx| session.focus_item(item.clone(), cx));
+            action(window, cx);
+        };
+        if is_active {
+            let button = Button::new("answer", label)
+                .small()
+                .icon(symbol)
+                .on_click(act);
+            let button = if is_focused { button.primary() } else { button };
+            return button.into_any_element();
+        }
+        div()
+            .flex()
+            .items_center()
+            .gap(dp(8.))
+            .pr(dp(10.))
+            .child(icon(symbol, dp(16.), Palette::of(cx).accent))
+            .child(TextLink::new("answer", label, act))
+            .into_any_element()
+    }
+
+    /// The row as one sentence for screen readers.
+    fn sentence(&self, reasons: &str) -> String {
+        let due = self.case.time_left(self.now);
+        [
+            t!("place.needs_me").into_owned(),
+            due.words(),
+            self.case.who.clone(),
+            self.case.title.clone(),
+            reasons.to_owned(),
+        ]
+        .join(", ")
+    }
+
+    fn what(&self, reasons: String, cx: &App) -> Div {
+        let weight = match self.form {
+            RowForm::Short | RowForm::Closed => FontWeight::NORMAL,
+            _ => FontWeight::SEMIBOLD,
+        };
+        let title = div()
+            .truncate()
+            .font_weight(weight)
+            .child(self.case.title.clone());
+        let reasons = div()
+            .min_w_0()
+            .truncate()
+            .text_color(Palette::of(cx).muted)
+            .child(reasons);
+        let what = div().flex_1().min_w_0().overflow_hidden();
+        match self.form {
+            RowForm::TwoLines => what.child(title).child(reasons),
+            RowForm::Short => what.child(title),
+            _ => what
+                .flex()
+                .items_center()
+                .gap(dp(10.))
+                .child(title.flex_none().max_w_full())
+                .child(reasons.flex_1()),
+        }
+    }
+}
+
+type Act = fn(&mut Window, &mut App);
+
+impl RenderOnce for CaseLine {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let palette = Palette::of(cx);
+        let item = self.item();
+        let session = self.session.read(cx);
+        let is_open = self.form != RowForm::Closed;
+        let is_focused = is_open && session.attention.cursor.as_ref() == Some(&item);
+        let columns = Columns::of(session);
+        let stamp = account_stamp(session, &self.case.account, 22.);
+        let id = SharedString::from(format!("case {}", self.case.id.0)).into();
+        let hover = Hover::new(&id, window, cx);
+        let is_active = is_focused || hover.is_over();
+        let reasons = in_row(&case_words(&self.case));
+        let weight = if self.form == RowForm::Line || self.form == RowForm::TwoLines {
+            FontWeight::SEMIBOLD
+        } else {
+            FontWeight::NORMAL
+        };
+        let row = hover
+            .track(row_frame(id, self.form.height(), is_focused, window, cx))
+            .aria_label(self.sentence(&reasons))
+            .on_click({
+                let session = self.session.clone();
+                move |_, _, cx| {
+                    session.update(cx, |session, cx| session.open_item(item.clone(), cx));
+                }
+            })
+            .child(
+                div()
+                    .w(dp(columns.who))
+                    .flex_none()
+                    .flex()
+                    .child(self.time(cx)),
+            )
+            .child(
+                div()
+                    .w(dp(columns.what - columns.who))
+                    .pr(dp(12.))
+                    .flex_none()
+                    .truncate()
+                    .font_weight(weight)
+                    .child(self.case.who.clone()),
+            )
+            .child(self.what(reasons, cx))
+            .when(
+                is_open && (self.form != RowForm::Short || is_active),
+                |row| row.child(self.tools(is_active, is_focused, cx).ml(dp(12.))),
+            )
+            .child(
+                div()
+                    .w(dp(34.))
+                    .flex_none()
+                    .flex()
+                    .justify_end()
+                    .children(stamp),
+            );
+        if is_open {
+            row
+        } else {
+            row.text_color(palette.muted)
+        }
+    }
+}

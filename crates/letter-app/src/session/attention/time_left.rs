@@ -22,3 +22,13 @@ impl CaseRow {
         }
     }
 }
+
+impl DueTime {
+    /// The date itself, where one is known.
+    pub fn at(&self) -> Option<DateTime<Utc>> {
+        match self {
+            Self::Passed(at) | Self::At { at, .. } => Some(*at),
+            _ => None,
+        }
+    }
+}

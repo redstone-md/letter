@@ -106,6 +106,16 @@ impl Decisions {
         match receipt.command.clone() {
             Command::Done => self.set(receipt, case, CaseState::Done, Act::Done, now),
             Command::NeedsMe => self.set(receipt, case, CaseState::NeedsMe, Act::NeedsMe, now),
+            Command::AlwaysForward => {
+                if case.is_none() {
+                    self.set(receipt, case, CaseState::NeedsMe, Act::NeedsMe, now)?;
+                }
+                if let Some(text) = self.reach(receipt)?.and_then(|reach| reach.text()) {
+                    receipt.alike = self.count(&text)?;
+                    self.decide(receipt, Act::AlwaysForward, text, now)?;
+                }
+                Ok(())
+            }
             Command::Later(wait) => {
                 self.put_away(&receipt.item, wait, now)?;
                 self.set(receipt, case, CaseState::Later, Act::Later, now)
@@ -235,7 +245,7 @@ impl Decisions {
         Ok(())
     }
 
-    fn case_of(&self, item: &ReturnItem) -> Result<Option<Case>, Fault> {
+    pub(super) fn case_of(&self, item: &ReturnItem) -> Result<Option<Case>, Fault> {
         Ok(match item {
             ReturnItem::Case(id) => self.work.case(*id)?,
             ReturnItem::Mail(key) => self.work.case_of(key)?,

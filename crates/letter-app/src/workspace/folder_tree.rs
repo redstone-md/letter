@@ -107,7 +107,7 @@ impl Sidebar {
             account: id.clone(),
             role: FolderRole::Inbox,
         };
-        let shows_group = session.page.shows_mail() && session.mail.account_filter == id;
+        let shows_group = session.shows_mail() && session.mail.account_filter == id;
         let is_current = shows_group && !is_open && !session.is_at_place();
         let name = account.map_or_else(
             || t!("tree.all").into_owned(),
@@ -146,7 +146,7 @@ impl Sidebar {
         let session = self.session.read(cx);
         let key = account.map_or("", AccountId::as_str);
         let row = |name: String, symbol, label: String, scope: MailScope| {
-            let is_current = session.page.shows_mail() && session.mail.scope == scope;
+            let is_current = session.shows_mail() && session.mail.scope == scope;
             let id = gpui::SharedString::from(format!("folder {key} {name}"));
             NavRow::new(id, RowKind::Folder, symbol, label, self.open(scope)).current(is_current)
         };

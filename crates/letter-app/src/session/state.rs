@@ -21,6 +21,12 @@ use crate::app::services::Services;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
+    /// What needs the user; the start page.
+    Now,
+    /// Unclear mail, one item at a time.
+    Unclear,
+    /// What was put away.
+    Later,
     Mail,
     Compose,
     Accounts,
@@ -29,9 +35,14 @@ pub enum Page {
 }
 
 impl Page {
-    /// Whether the lists are on screen; the composer floats above them.
-    pub fn shows_mail(self) -> bool {
-        matches!(self, Self::Mail | Self::Compose)
+    /// Now and the pages one step below it.
+    pub fn is_attention(self) -> bool {
+        matches!(self, Self::Now | Self::Unclear | Self::Later)
+    }
+
+    /// Whether other pages lead back to it.
+    pub fn is_ground(self) -> bool {
+        self.is_attention() || self == Self::Mail
     }
 }
 
@@ -41,6 +52,9 @@ pub struct Session {
     pub themes: ThemeCatalog,
     pub accounts: Vec<Account>,
     pub page: Page,
+    /// The page the user comes back to, and the one below the composer: one of
+    /// Now, Unclear, Later and Mail.
+    pub ground: Page,
     pub mail: MailState,
     pub attention: AttentionState,
     pub health: HealthState,
@@ -73,7 +87,8 @@ impl Session {
             themes,
             settings,
             accounts: Vec::new(),
-            page: Page::Mail,
+            page: Page::Now,
+            ground: Page::Now,
             mail: MailState::default(),
             attention: AttentionState::default(),
             health: HealthState::default(),
@@ -119,17 +134,35 @@ impl Session {
     }
 
     pub fn is_messenger(&self) -> bool {
-        self.settings.mode == MailMode::Messenger
+        self.settings.mode == MailMode::Messenger && self.ground == Page::Mail
+    }
+
+    /// Whether Now or a page below it is on screen, perhaps under the composer.
+    pub fn shows_attention(&self) -> bool {
+        self.ground.is_attention()
+            && matches!(
+                self.page,
+                Page::Compose | Page::Now | Page::Unclear | Page::Later
+            )
+    }
+
+    /// Whether the lists are on screen, perhaps under the composer.
+    pub fn shows_mail(&self) -> bool {
+        self.ground == Page::Mail && matches!(self.page, Page::Mail | Page::Compose)
     }
 
     /// Whether the list shows a place instead of a folder.
     pub fn is_at_place(&self) -> bool {
-        !self.is_messenger() && matches!(self.mail.scope, MailScope::Place { .. })
+        self.ground == Page::Mail
+            && !self.is_messenger()
+            && matches!(self.mail.scope, MailScope::Place { .. })
     }
 
-    /// True when messages open over a list as wide as the window.
+    /// True when messages open over a page or a list as wide as the window.
     pub fn is_wide(&self) -> bool {
-        !self.is_messenger() && (self.is_cramped || self.settings.appearance.layout == Layout::List)
+        self.ground.is_attention()
+            || !self.is_messenger()
+                && (self.is_cramped || self.settings.appearance.layout == Layout::List)
     }
 
     /// Whether the sidebar has room only for icons.

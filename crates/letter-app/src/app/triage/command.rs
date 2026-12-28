@@ -17,16 +17,15 @@ pub struct Wait {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "the pages of package 1.10a send the other ones")
-)]
 pub enum Command {
     /// The case is closed, or the mail is settled. Nothing moves on the server.
     Done,
     Later(Wait),
     /// Makes a case of a mail, or brings a case back.
     NeedsMe,
+    /// Mail like this becomes a case from now on, and this one does if it is
+    /// none.
+    AlwaysForward,
     /// The text of this mail makes no case any more.
     NotACase,
     /// Mail like this, or everything from this person, never asks again and is

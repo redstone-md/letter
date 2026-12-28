@@ -5,6 +5,7 @@ action:
   previous: Предыдущее письмо
   archive: В архив
   close: Закрыть
+  cancel: Отмена
   compose: Новое письмо
   copy: Копировать
   delete: Удалить

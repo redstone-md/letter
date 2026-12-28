@@ -51,6 +51,8 @@ due:
   days: '%{count} дн.'
   today: Сегодня, %{date}
   yesterday: Вчера, %{date}
+  at_today: 'сегодня в %{time}'
+  at_tomorrow: 'завтра в %{time}'
 moved:
   inbox: Во входящих
   archive: В архиве

@@ -23,6 +23,11 @@ impl Decisions {
     /// Judges again everything the command or its undo reaches.
     pub(super) fn follow(&self, receipt: &Receipt) -> Result<(), Fault> {
         self.repair.place_again(&receipt.before.messages)?;
+        if receipt.command == Command::AlwaysForward {
+            // It speaks of mail to come. Old copies would all open cases.
+            self.repair.settle()?;
+            return Ok(());
+        }
         for target in &receipt.reach {
             if !matches!(target, Target::Mail(_) | Target::Case(_)) {
                 self.judge_again(target, Utc::now())?;

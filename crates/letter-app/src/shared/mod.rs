@@ -1,4 +1,5 @@
 pub mod assets;
+pub mod calendar;
 pub mod dates;
 pub mod due;
 pub mod errors;

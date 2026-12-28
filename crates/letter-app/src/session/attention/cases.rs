@@ -1,14 +1,14 @@
 use std::cmp::Ordering;
 
 use chrono::{DateTime, Utc};
-use letter_attention::{Case, CaseState, ClosedBy, Ledger, MessageKey, ReasonValue, Rule};
+use letter_attention::{Case, CaseState, ClosedBy, Ledger, MessageKey, Party, ReasonValue, Rule};
 use letter_mail::MessageId;
 
 use super::{
     super::attention_state::{CaseRow, DueTime},
     board::BoardReader,
 };
-use crate::app::triage::Fault;
+use crate::{app::triage::Fault, shared::calendar::start_of};
 
 impl BoardReader {
     pub(super) fn open_cases(&self, now: DateTime<Utc>) -> Result<Vec<CaseRow>, Fault> {
@@ -50,6 +50,7 @@ impl BoardReader {
             messages.extend(self.here(key)?);
         }
         let content = case.content;
+        let panel = self.panel(&content.party)?;
         Ok(CaseRow {
             id: case.id,
             party: content.party,
@@ -62,6 +63,7 @@ impl BoardReader {
             consequence: content.consequence,
             due_quote: content.due.map(|due| due.quote),
             answer_way: content.answer_way,
+            panel,
             case_number: content.case_number,
             objects: content.objects,
             reasons: content.reasons,
@@ -73,6 +75,15 @@ impl BoardReader {
             messages,
             keys: case.messages,
         })
+    }
+
+    /// The address of their panel, if the user saved one.
+    pub(super) fn panel(&self, party: &Party) -> Result<Option<String>, Fault> {
+        let Party::Organisation(id) = party else {
+            return Ok(None);
+        };
+        let organisation = self.work.organisation(id.as_str())?;
+        Ok(organisation.and_then(|organisation| organisation.panel))
     }
 
     /// One copy of a message, if any is here.
@@ -126,5 +137,5 @@ fn compare(one: &CaseRow, other: &CaseRow, tonight: DateTime<Utc>) -> Ordering {
 
 fn end_of_today() -> DateTime<Utc> {
     let today = chrono::Local::now().date_naive();
-    super::board::start_of(today.succ_opt().unwrap_or(today))
+    start_of(today.succ_opt().unwrap_or(today))
 }

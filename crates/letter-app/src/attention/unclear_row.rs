@@ -1,0 +1,150 @@
+//! A line of Unclear on Now, with the same columns as a case.
+
+use gpui::{App, Entity, SharedString, Window, div, prelude::*};
+use letter_attention::{ReasonValue, ReturnItem};
+use rust_i18n::t;
+
+use super::{
+    action_bar::Decision,
+    group_words::group_words,
+    reasons::{in_row, unclear_words},
+    row_frame::{Columns, row_frame},
+};
+use crate::{
+    accounts::account_stamp,
+    session::{
+        Session,
+        attention_state::{UnclearEntry, UnclearRow},
+    },
+    shared::{
+        dates::DateLabel,
+        palette::Palette,
+        ui::{Edge, Hover, IconName, dp, icon},
+    },
+};
+
+/// Everything that a row of Unclear offers.
+pub const DECISIONS: [Decision; 4] = [
+    Decision::NeedsMe,
+    Decision::StayVisible,
+    Decision::Spam,
+    Decision::Later,
+];
+
+/// One mail, or a group as one line that says how many it holds.
+#[derive(IntoElement)]
+pub struct UnclearLine {
+    pub session: Entity<Session>,
+    pub entry: UnclearEntry,
+}
+
+/// What kind of doubt it is.
+fn symbol(row: &UnclearRow) -> IconName {
+    let has = |value: &dyn Fn(&ReasonValue) -> bool| {
+        row.reasons.iter().any(|reason| value(&reason.value))
+    };
+    if has(&|value| {
+        matches!(
+            value,
+            ReasonValue::SenderNotConfirmed | ReasonValue::SenderContradicted
+        )
+    }) {
+        IconName::Spam
+    } else if has(&|value| *value == ReasonValue::FirstMail) {
+        IconName::Users
+    } else {
+        IconName::Question
+    }
+}
+
+impl RenderOnce for UnclearLine {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let palette = Palette::of(cx);
+        let Some(row) = self.entry.rows.first().cloned() else {
+            return div().into_any_element();
+        };
+        let item = ReturnItem::Mail(row.key.clone());
+        let session = self.session.read(cx);
+        let is_focused = session.attention.cursor.as_ref() == Some(&item);
+        let columns = Columns::of(session);
+        let stamp = account_stamp(session, &row.account, 22.);
+        let group = group_words(&self.entry);
+        let is_group = group.is_some();
+        let (mark, who, what, why) = match group {
+            Some((who, words)) => (IconName::Layers, who, words, row.subject.clone()),
+            None => {
+                let words = in_row(&unclear_words(&row));
+                (symbol(&row), row.who.clone(), subject(&row), words)
+            }
+        };
+        let id = SharedString::from(format!("unclear {}", row.id.0)).into();
+        let hover = Hover::new(&id, window, cx);
+        let is_active = is_focused || hover.is_over();
+        let ends = if is_active && !is_group {
+            let buttons = DECISIONS.map(|decision| decision.icon_button(&self.session, &item));
+            div().gap(dp(4.)).children(buttons)
+        } else {
+            div()
+                .gap(dp(12.))
+                .text_color(palette.muted)
+                .child(DateLabel::new(row.at).short())
+                .children(stamp)
+        };
+        let place = t!("place.unclear");
+        hover
+            .track(row_frame(id, 36., is_focused, window, cx))
+            .aria_label(format!("{place}, {who}, {what}, {why}"))
+            .on_click({
+                let session = self.session.clone();
+                move |_, _, cx| {
+                    session.update(cx, |session, cx| session.open_item(item.clone(), cx));
+                }
+            })
+            .child(Edge::Unclear)
+            .child(
+                div()
+                    .w(dp(columns.who))
+                    .pr(dp(24.))
+                    .flex_none()
+                    .flex()
+                    .justify_end()
+                    .child(icon(mark, dp(16.), palette.ink)),
+            )
+            .child(
+                div()
+                    .w(dp(columns.what - columns.who))
+                    .pr(dp(12.))
+                    .flex_none()
+                    .truncate()
+                    .child(who),
+            )
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .flex()
+                    .items_center()
+                    .gap(dp(10.))
+                    .overflow_hidden()
+                    .child(div().flex_none().max_w_full().truncate().child(what))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .truncate()
+                            .text_color(palette.muted)
+                            .child(why),
+                    ),
+            )
+            .child(ends.ml(dp(12.)).flex().flex_none().items_center())
+            .into_any_element()
+    }
+}
+
+pub fn subject(row: &UnclearRow) -> String {
+    if row.subject.trim().is_empty() {
+        t!("mail.no_subject").into_owned()
+    } else {
+        row.subject.clone()
+    }
+}

@@ -13,11 +13,18 @@ use crate::{
 impl Workspace {
     pub(super) fn page(&mut self, window: &Window, cx: &Context<Self>) -> AnyElement {
         let session = self.session.read(cx);
-        let (index, content): (usize, _) = match session.page {
+        // The composer floats above the page it was opened from.
+        let page = match session.page {
+            Page::Compose => session.ground,
+            page => page,
+        };
+        let (index, content): (usize, _) = match page {
             Page::AddAccount => (0, self.accounts.clone().into_any_element()),
             Page::Settings => (1, self.settings.clone().into_any_element()),
             Page::Accounts => (2, self.mailboxes.clone().into_any_element()),
-            // The composer floats above the mail.
+            Page::Now => (5, self.below_reader(self.now.clone(), window, cx)),
+            Page::Unclear => (6, self.below_reader(self.unclear.clone(), window, cx)),
+            Page::Later => (7, self.below_reader(self.later.clone(), window, cx)),
             Page::Mail | Page::Compose if session.is_messenger() => (3, self.messenger(cx)),
             Page::Mail | Page::Compose => (4, self.mail(window, cx)),
         };
@@ -34,6 +41,17 @@ impl Workspace {
         if !session.is_wide() {
             return self.beside_list(self.reader.clone().into_any_element(), cx);
         }
+        self.below_reader(self.list.clone(), window, cx)
+    }
+
+    /// A page that an open mail covers.
+    fn below_reader(
+        &self,
+        page: impl IntoElement,
+        window: &Window,
+        cx: &Context<Self>,
+    ) -> AnyElement {
+        let session = self.session.read(cx);
         let is_reading = session.mail.is_reading;
         let reader = session.mail.selected.is_some().then(|| {
             div()
@@ -54,7 +72,7 @@ impl Workspace {
         div()
             .relative()
             .size_full()
-            .child(self.list.clone())
+            .child(page)
             .children(reader)
             .into_any_element()
     }

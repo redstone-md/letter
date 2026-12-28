@@ -1,20 +1,26 @@
 //! Decisions of the user, their undo, and the board that shows what is left.
 
-use std::{sync::Arc, time::Duration};
+use std::{collections::HashSet, sync::Arc, time::Duration};
 
 use chrono::Utc;
 use gpui::{AppContext, Context};
 use letter_attention::{DecisionId, ReturnItem};
 use letter_mail::AccountState;
 
-use super::{Session, attention_state::Board};
+use super::{
+    Mailbox, Page, Session,
+    attention_state::{Board, CaseRow},
+};
 use crate::app::triage::{Command, Fault};
 
+mod acting;
+mod bar;
 mod board;
 mod cases;
 mod claim;
 mod comeback;
 mod deciding;
+mod focus;
 mod later;
 mod lookup;
 mod people;
@@ -23,6 +29,8 @@ mod unclear;
 
 pub(crate) use board::BoardReader;
 pub use claim::Claim;
+pub use focus::UNCLEAR_ON_NOW;
+pub use later::PATIENCE;
 
 /// The clock never waits longer, because a computer that slept wakes late.
 const LONGEST_WAIT: Duration = Duration::from_secs(15 * 60);
@@ -62,10 +70,33 @@ impl Session {
         board.leave_out(&self.attention.leaving);
         self.wait_for_change(&board, cx);
         if !self.attention.is_read || *self.attention.board != board {
+            let before = self.attention_items();
+            self.withhold(&board);
             self.attention.board = Arc::new(board);
             self.attention.is_read = true;
+            self.follow_board(&before, cx);
             cx.notify();
         }
+    }
+
+    /// New cases wait while the pointer is over the list that shows them.
+    fn withhold(&mut self, board: &Board) {
+        let state = &mut self.attention;
+        if !state.is_read || !state.is_pointed || self.page != Page::Now {
+            return state.withheld.clear();
+        }
+        let known: HashSet<_> = state.board.needs_me.iter().map(|case| case.id).collect();
+        let is_new = |case: &&CaseRow| !known.contains(&case.id);
+        let returning = state.returning.as_ref();
+        let arrived = board.needs_me.iter().filter(is_new);
+        let arrived = arrived.map(|case| ReturnItem::Case(case.id));
+        let arrived = arrived.filter(|item| Some(item) != returning);
+        state.withheld.extend(arrived);
+        // One that was settled elsewhere does not wait any more.
+        let standing: HashSet<_> = board.needs_me.iter().map(|case| case.id).collect();
+        state
+            .withheld
+            .retain(|item| matches!(item, ReturnItem::Case(id) if standing.contains(id)));
     }
 
     /// A date that passes and midnight change the board without any event.
@@ -88,7 +119,6 @@ impl Session {
     }
 }
 
-#[expect(dead_code, reason = "the pages of package 1.10a call it")]
 impl Session {
     /// Carries out a command. The item leaves the board at once and returns
     /// with the reason when that fails. The receipt of a finished command is
@@ -99,6 +129,7 @@ impl Session {
 
     /// Takes back a line of the journal, also one from before the last start.
     /// It does not move mail between folders of the server.
+    #[expect(dead_code, reason = "the journal of a later package calls it")]
     pub fn undo_decision(&mut self, id: DecisionId, cx: &mut Context<Self>) {
         let desk = self.services.desk.clone();
         let work = async move {
@@ -123,29 +154,19 @@ impl Session {
             return Some(Claim::BalanceOff { count: missing });
         }
         let health = self.health.summary();
-        if !health.not_read.is_empty() {
+        // Without a mailbox nothing is read, and nothing is proved.
+        if !health.not_read.is_empty() || health.total == 0 {
             return Some(Claim::NotRead {
                 others: health.total - health.not_read.len(),
                 accounts: health.not_read,
             });
         }
-        let mailboxes = || {
-            let accounts = self.accounts.iter();
-            accounts.filter_map(|account| self.health.mailbox(&account.id))
-        };
-        let read = mailboxes()
-            .filter(|mailbox| mailbox.last_read() >= Some(state.started_at))
-            .count();
-        if let Some(from) = state.closed_since.filter(|_| read < health.total) {
-            return Some(Claim::WasClosed {
-                from,
-                to: state.started_at,
-                read,
-                total: health.total,
-            });
+        if let Some(claim) = self.catching_up() {
+            return Some(claim);
         }
         if health.read < health.total {
-            let progress = mailboxes()
+            let progress = self
+                .mailboxes()
                 .filter(|mailbox| mailbox.state != AccountState::Current)
                 .filter_map(|mailbox| mailbox.progress);
             let (read, total) = progress.fold((0, 0), |sum, part| (sum.0 + part.0, sum.1 + part.1));
@@ -162,5 +183,26 @@ impl Session {
             oldest: health.oldest,
             next: next.map(|row| (row.until, row.title.clone())),
         })
+    }
+
+    /// Letter was closed, and not every mailbox was read since.
+    pub fn catching_up(&self) -> Option<Claim> {
+        let (from, to) = (self.attention.closed_since?, self.attention.started_at);
+        let total = self.health.summary().total;
+        let mailboxes = self.mailboxes();
+        let read = mailboxes
+            .filter(|mailbox| mailbox.last_read() >= Some(to))
+            .count();
+        (read < total).then_some(Claim::WasClosed {
+            from,
+            to,
+            read,
+            total,
+        })
+    }
+
+    fn mailboxes(&self) -> impl Iterator<Item = &Mailbox> {
+        let accounts = self.accounts.iter();
+        accounts.filter_map(|account| self.health.mailbox(&account.id))
     }
 }

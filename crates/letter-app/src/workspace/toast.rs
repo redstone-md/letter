@@ -1,14 +1,17 @@
-use gpui::{Context, Entity, FontWeight, Window, div, prelude::*, px};
+use gpui::{Context, Div, Entity, FontWeight, Stateful, Window, div, prelude::*, px};
 use rust_i18n::t;
 
 use crate::{
-    session::Session,
+    session::{Offer, Session},
     shared::{
         keys::shortcut,
         palette::Palette,
         ui::{IconButton, IconName, Tooltip, TypeScale, dp, icon, inner_ring},
     },
 };
+
+/// Of words that were typed without a field.
+const SHOWN_LETTERS: usize = 24;
 
 /// The answer to the last action, in the title bar, where it covers nothing.
 pub struct Toast {
@@ -21,12 +24,12 @@ impl Toast {
         Self { session }
     }
 
-    fn undo_button(cx: &Context<Self>) -> impl IntoElement + use<> {
+    fn button(id: &'static str, label: String, cx: &Context<Self>) -> Stateful<Div> {
         let palette = Palette::of(cx);
         div()
-            .id("undo")
+            .id(id)
             .role(gpui::Role::Button)
-            .aria_label(t!("act.undo").into_owned())
+            .aria_label(label.clone())
             .h(dp(26.))
             .px(dp(9.))
             .flex()
@@ -39,10 +42,35 @@ impl Toast {
             .hover(|style| style.bg(gpui::white().opacity(0.19)))
             .tab_index(0)
             .focus_visible(|style| style.shadow(inner_ring(palette.desk_focus)))
+            .whitespace_nowrap()
+            .child(label)
+    }
+
+    /// The next step that the notice proposes.
+    fn offer_button(offer: Offer, cx: &Context<Self>) -> Stateful<Div> {
+        let label = match &offer {
+            Offer::CloseCase(_) => t!("offer.close"),
+            Offer::AlwaysForward(_) => t!("offer.always"),
+            Offer::Remind(_) => t!("offer.remind"),
+            Offer::Archive(_) => t!("act.archive"),
+            Offer::Search(text) => {
+                let short: String = text.chars().take(SHOWN_LETTERS).collect();
+                t!("offer.search", text = short)
+            }
+        };
+        Self::button("offer", label.into_owned(), cx).on_click(cx.listener(
+            move |this, _, _, cx| {
+                this.session
+                    .update(cx, |session, cx| session.take_offer(offer.clone(), cx));
+            },
+        ))
+    }
+
+    fn undo_button(cx: &Context<Self>) -> Stateful<Div> {
+        Self::button("undo", t!("act.undo").into_owned(), cx)
             .on_click(cx.listener(|this, _, _, cx| {
                 this.session.update(cx, Session::undo);
             }))
-            .child(t!("act.undo").into_owned())
             .child(
                 div()
                     .type_note()
@@ -92,6 +120,7 @@ impl Render for Toast {
                         .text_ellipsis()
                         .child(notice.text.clone()),
                 )
+                .children(notice.offer.map(|offer| Self::offer_button(offer, cx)))
                 .when(notice.can_undo, |this| this.child(Self::undo_button(cx)))
                 .child(
                     IconButton::new("dismiss-notice", IconName::Close, t!("action.close"))

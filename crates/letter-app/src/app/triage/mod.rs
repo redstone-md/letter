@@ -20,6 +20,7 @@ mod intake;
 mod kept;
 mod mailbox_notes;
 mod new_date;
+mod prospect;
 mod reach;
 mod repair;
 #[cfg(test)]
@@ -34,6 +35,7 @@ pub use crew::Crew;
 pub use decisions::Decisions;
 pub use evidence::{EvidenceMaker, local_zone};
 pub use fault::Fault;
+pub use prospect::{Extent, Prospect};
 
 use self::{
     affected::Affected, comeback::Comeback, intake::TriageIntake, mailbox_notes::MailboxNotes,

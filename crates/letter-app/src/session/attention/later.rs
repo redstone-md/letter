@@ -1,15 +1,18 @@
-use chrono::{DateTime, Datelike, Days, Local, NaiveDate, TimeDelta, Utc, Weekday};
-use letter_attention::{Ledger, Return, ReturnItem, Returns, What, read_records};
+use chrono::{DateTime, Local, NaiveDate, TimeDelta, Utc};
+use letter_attention::{Act, Ledger, Return, ReturnItem, Returns, Target, What, read_records};
 use letter_mail::{FolderRole, MailScope, MessageSummary};
 
 use super::{
     super::attention_state::{AskedRow, LaterRow},
-    board::{BoardReader, start_of},
+    board::BoardReader,
 };
-use crate::app::triage::Fault;
+use crate::{
+    app::triage::Fault,
+    shared::calendar::{start_of, working_days_before},
+};
 
 /// A question may stay without an answer for so many working days.
-const PATIENCE: u32 = 3;
+pub const PATIENCE: u32 = 3;
 /// Nobody expects an answer to older questions any more.
 const REACH: TimeDelta = TimeDelta::days(30);
 const READ: usize = 500;
@@ -27,6 +30,7 @@ impl BoardReader {
 
     fn later_row(&self, away: Return, today: NaiveDate) -> Result<Option<LaterRow>, Fault> {
         let content = away.content;
+        let mut panel = None;
         let (who, title, account, message) = match &content.item {
             ReturnItem::Case(id) => {
                 let Some(case) = self.work.case(*id)? else {
@@ -37,12 +41,15 @@ impl BoardReader {
                     message = message.or(self.here(key)?);
                 }
                 let content = case.content;
+                panel = self.panel(&content.party)?;
                 (content.who, content.title, Some(content.account), message)
             }
             ReturnItem::Mail(key) => match self.here(key)? {
                 Some(id) => {
                     let message = self.store.message(id)?;
-                    let who = message.from.display_name().to_owned();
+                    let own = message.outgoing.then(|| message.recipients.first());
+                    let party = own.flatten().unwrap_or(&message.from);
+                    let who = party.display_name().to_owned();
                     (who, message.subject, Some(message.account), Some(id))
                 }
                 // Not read yet after `mail.db` was built anew; it still waits.
@@ -63,6 +70,7 @@ impl BoardReader {
             until: content.due,
             until_answer: content.until_answer,
             is_due_today: content.due.with_timezone(&Local).date_naive() <= today,
+            panel,
             put_away_at: away.put_away_at,
             note: content.note,
         }))
@@ -101,13 +109,19 @@ impl BoardReader {
         Ok(rows)
     }
 
+    /// The user expects no answer any more.
+    fn is_done(&self, message: &MessageSummary) -> Result<bool, Fault> {
+        let decision = self.work.decision(&Target::Mail(message.key.clone()))?;
+        Ok(decision.is_some_and(|decision| decision.content.act == Act::Done))
+    }
+
     fn is_open_question(&self, message: &MessageSummary) -> Result<bool, Fault> {
         let facts = read_records(&self.store.facts(message.id)?).facts;
         let asks = facts.is_some_and(|facts| {
             let mut findings = facts.text.findings.iter();
             findings.any(|finding| finding.counts && finding.what == What::Question)
         });
-        if !asks || self.work.case_of(&message.key)?.is_some() {
+        if !asks || self.work.case_of(&message.key)?.is_some() || self.is_done(message)? {
             return Ok(false);
         }
         let thread = self.store.thread(&message.account, &message.thread_key)?;
@@ -120,16 +134,4 @@ impl BoardReader {
         }
         Ok(true)
     }
-}
-
-fn working_days_before(day: NaiveDate, count: u32) -> NaiveDate {
-    let mut day = day;
-    let mut left = count;
-    while left > 0 {
-        day = day.checked_sub_days(Days::new(1)).unwrap_or(day);
-        if !matches!(day.weekday(), Weekday::Sat | Weekday::Sun) {
-            left -= 1;
-        }
-    }
-    day
 }

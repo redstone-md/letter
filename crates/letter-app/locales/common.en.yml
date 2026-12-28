@@ -5,6 +5,7 @@ action:
   previous: Previous message
   archive: Archive
   close: Close
+  cancel: Cancel
   compose: New message
   copy: Copy
   delete: Delete

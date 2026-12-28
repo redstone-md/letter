@@ -17,6 +17,7 @@ use crate::app::spam_filter::SpamFilter;
 
 mod commands;
 mod crash;
+mod forward;
 mod signatures;
 mod undo;
 mod waits;
