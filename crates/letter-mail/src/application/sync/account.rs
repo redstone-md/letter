@@ -10,14 +10,16 @@ use tokio::{
 };
 
 use super::{
+    careful::CarefulReader,
+    clock::{after, rest_until},
     connections::Connections,
     faults::{is_local, is_login},
     folder::FolderPass,
-    health::HealthBook,
+    health_book::HealthBook,
     history::{Advance, History, Position},
     ingest::Ingest,
     progress::ProgressReport,
-    schedule::{Pace, after, rest_until},
+    schedule::Pace,
     selection::Selection,
     signals::{Signals, SyncWake},
     watcher::Watcher,
@@ -26,6 +28,7 @@ use super::{
 use crate::{
     application::{
         intake::Intake,
+        off_thread::off_thread,
         placer::Placer,
         ports::{HealthLog, SyncEvent, SyncObserver},
     },
@@ -83,7 +86,7 @@ impl AccountSync {
         let history = Arc::new(Mutex::new(History {
             account: id.clone(),
             store: store.clone(),
-            ingest,
+            careful: CarefulReader::new(ingest),
             pass: pass.clone(),
             selection: Selection {
                 store: store.clone(),
@@ -142,10 +145,9 @@ impl AccountSync {
     /// and leaves the store in a state from which the next run goes on.
     pub async fn run(self) {
         let account = &self.connections.account.id;
-        let is_new = self
-            .health
-            .folders(account)
-            .is_ok_and(|folders| folders.is_empty());
+        let (health, id) = (self.health.clone(), account.clone());
+        let folders = off_thread(move || health.folders(&id)).await;
+        let is_new = matches!(folders, Ok(Ok(folders)) if folders.is_empty());
         if is_new {
             // Until the first answer the account is catching up, not lost.
             self.worker.observer.observe(SyncEvent::Progress {
@@ -167,7 +169,7 @@ impl AccountSync {
             self.signals.history.notified().await;
             let mut history = self.history.lock().await;
             let has_work = history.has_work();
-            let is_idle = !has_work.unwrap_or_default() || history.is_paused();
+            let is_idle = !has_work.unwrap_or_default() || history.is_paused().await;
             if self.signals.is_single() || is_idle {
                 continue;
             }
@@ -175,8 +177,17 @@ impl AccountSync {
                 failures = 0;
                 continue;
             };
+            if history.take_success() {
+                failures = 0;
+            }
+            let is_hurried = history.careful.take_hurry();
             drop(history);
             tracing::debug!(%error, "history was interrupted");
+            self.worker.store.heed(&error);
+            if is_hurried {
+                self.signals.history.notify_one();
+                continue;
+            }
             if Failure::of(&error).kind == FailureKind::TooManyConnections {
                 self.signals.go_single();
             } else if is_login(&error) {
@@ -194,7 +205,7 @@ impl AccountSync {
     async fn read_all(&self, history: &mut MutexGuard<'_, History>) -> Result<(), MailError> {
         let mut connection = self.connections.open().await?;
         let read = self.read_steps(history, &mut connection).await;
-        self.book.add_traffic(connection.take_traffic());
+        self.book.add_traffic(connection.take_traffic()).await;
         if read.as_ref().err().is_none_or(is_local) {
             connection.close().await;
         }
@@ -208,7 +219,7 @@ impl AccountSync {
     ) -> Result<(), MailError> {
         while !self.signals.is_single() {
             let advanced = history.advance(connection).await?;
-            self.book.add_traffic(connection.take_traffic());
+            self.book.add_traffic(connection.take_traffic()).await;
             match advanced {
                 Advance::Done | Advance::Paused => break,
                 Advance::More { is_rest: false } => {}

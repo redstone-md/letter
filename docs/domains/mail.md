@@ -8,6 +8,9 @@ read only the store, so they work offline.
 - The HTML of a message and the pictures inside it are kept compressed, apart
   from its text. Search, the spam filter, chats and AI use the text.
 - After an update that changes the store, mail is downloaded again.
+- A damaged file is kept beside the new one as `mail.sqlite3.damaged`. Letter
+  says so and reads the mail again. Damage that shows while Letter runs is
+  repaired at the next start.
 - Gmail's All Mail is read as well: mail that a filter kept out of the inbox is
   only there. Starred and Important repeat others and are skipped. Copies of a
   message share its place, which the copy that was read furthest decides.
@@ -24,9 +27,14 @@ read only the store, so they work offline.
   mail with its text, the rest by headers and then in excerpts. There is no saved
   position. Each step compares the server with the store, so an interruption
   costs one batch. History stops at 1,500 MB a day; new mail does not.
+- **Messages that cannot be read.** One such message does not stop the others.
+  New mail arrives at least with its headers, or as an empty entry in Unclear
+  that the message replaces later. Old mail is tried again after a day.
 - **Alerts.** Only mail that arrives after the first pass over a folder counts as
   new. A folder that the server renumbered is emptied, read again and history
-  again. Nothing is changed or downloaded by a number from before.
+  again. Nothing is changed or downloaded by a number from before. A new message
+  stays new until its alert was handed over, also when the program ends before.
+- **Clock.** After a jump of the clock everything that waits is due at once.
 - **Limits of time.** There is none for a whole answer, only for silence. A slow
   line that moves is not cut.
 - **Health.** Each folder records its last success and its failure.
@@ -87,7 +95,8 @@ are kept. SVG pictures are not shown.
 ## Changes
 
 `Outbox` changes the server first and the store second when moving, because a
-local move alone would be undone by the next synchronisation. If the target
+local move alone would be undone by the next synchronisation. A message whose
+new folder was not read yet is found there by its Message-ID. If the target
 folder does not exist, it is created. A copy of sent mail is filed in Sent,
 except on Gmail, which files its own.
 

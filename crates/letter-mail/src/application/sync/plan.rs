@@ -82,6 +82,10 @@ impl Need {
             return Some(Self::Everything);
         };
         let age = now - compared;
+        // A date from the future was written by a clock that was wrong.
+        if age < TimeDelta::minutes(-1) {
+            return Some(Self::Everything);
+        }
         let differs = coverage.local != coverage.remote.total;
         if differs && age >= MISMATCH_CHECKED {
             return Some(Self::Everything);
@@ -123,4 +127,33 @@ pub(super) fn steps(folders: &[(LocalFolder, String, Need)]) -> VecDeque<Step> {
         }
     }
     steps
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::{folder::FolderId, health::RemoteCounts};
+
+    #[test]
+    fn a_comparison_from_the_future_does_not_count() {
+        let now = Utc::now();
+        let need = |compared_at| {
+            let coverage = FolderCoverage {
+                folder: FolderId(1),
+                remote: RemoteCounts {
+                    total: 9,
+                    uid_next: 10,
+                    compared_at: Some(compared_at),
+                    ..RemoteCounts::default()
+                },
+                local: 8,
+                without_text: 0,
+                oldest: None,
+            };
+            Need::of(&coverage, now)
+        };
+
+        assert_eq!(need(now), None);
+        assert_eq!(need(now + TimeDelta::days(30)), Some(Need::Everything));
+    }
 }

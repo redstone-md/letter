@@ -10,5 +10,7 @@ mod health;
 mod history;
 mod kept;
 mod renewal;
+mod restart;
 #[path = "../support/mod.rs"]
 mod support;
+mod unreadable;

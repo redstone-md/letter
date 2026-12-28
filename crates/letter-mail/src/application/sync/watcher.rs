@@ -5,9 +5,10 @@ use std::sync::Arc;
 use chrono::Utc;
 
 use super::{
+    clock::{after, rest_until},
     connections::Connections,
     faults::is_login,
-    schedule::{Pace, after, rest_until},
+    schedule::Pace,
     signals::Signals,
 };
 use crate::{

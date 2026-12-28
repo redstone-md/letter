@@ -1,6 +1,6 @@
-use std::{sync::Arc, time::Duration};
+use std::time::Duration;
 
-use letter_mail::{FolderRole, MailSynchronizer, NoIntake, Origin};
+use letter_mail::{FolderRole, Origin};
 
 use crate::support::{Mailbox, PASSWORD, ScriptedServer, letter, quick, soon};
 
@@ -17,14 +17,11 @@ async fn a_line_that_breaks_while_a_folder_opens_loses_no_mail() {
 
     server.deliver("INBOX", mail("c"));
     server.break_next_opening();
-    let broken = MailSynchronizer::new(mailbox.store.clone(), Arc::new(NoIntake))
-        .synchronize(&mailbox.account, &mailbox.credential)
-        .await;
 
-    assert!(broken.is_err(), "{broken:?}");
-    assert_eq!(mailbox.list(FolderRole::Inbox).len(), 2);
-    // Only the new one is news.
+    // Taken for an empty folder, it would lose the old ones and call all three
+    // new when it is opened again.
     assert_eq!(mailbox.synchronize().await, 1);
+    assert_eq!(mailbox.list(FolderRole::Inbox).len(), 3);
 }
 
 #[tokio::test(flavor = "multi_thread")]

@@ -3,13 +3,9 @@
 use std::{collections::HashMap, time::Duration};
 
 use chrono::{DateTime, TimeDelta, Utc};
-use tokio::time::sleep;
 
+use super::clock::after;
 use crate::{domain::folder::FolderRole, infrastructure::imap::Patience};
-
-/// The longest nap. The clock of a sleeping computer goes on while the timers
-/// of a program stand still, so the wall clock is looked at in between.
-const NAP: Duration = Duration::from_secs(30);
 
 /// How often and how much an account is read.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -112,32 +108,5 @@ impl Schedule {
         *failures = failures.saturating_add(1);
         self.due.insert(folder.to_owned(), next);
         next
-    }
-}
-
-pub(super) fn after(now: DateTime<Utc>, wait: Duration) -> DateTime<Utc> {
-    now + TimeDelta::from_std(wait).unwrap_or(TimeDelta::days(1))
-}
-
-/// Why a rest ended.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Rested {
-    Enough,
-    /// The computer slept meanwhile, so every connection is stale.
-    Slept,
-}
-
-/// Rests until a moment of the wall clock.
-pub(super) async fn rest_until(moment: DateTime<Utc>) -> Rested {
-    loop {
-        let start = Utc::now();
-        let Ok(left) = (moment - start).to_std() else {
-            return Rested::Enough;
-        };
-        let nap = left.min(NAP);
-        sleep(nap).await;
-        if Utc::now() > after(start, nap + 2 * NAP) {
-            return Rested::Slept;
-        }
     }
 }

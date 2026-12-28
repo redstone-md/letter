@@ -9,6 +9,7 @@ use super::{
     plan::{FIRST_LOOK, Reading, Step, recent_days},
 };
 use crate::{
+    application::off_thread::with_store,
     domain::{error::MailError, message::ReadStage},
     infrastructure::{
         imap::{FlagsByUid, ImapConnection, windows},
@@ -40,7 +41,7 @@ impl Selection {
     ) -> Result<Task, MailError> {
         let folder = step.folder.id;
         let status = connection.enter(&step.remote_name).await?;
-        self.store.renew_uid_validity(folder, status.uid_validity)?;
+        self.pass.renew(folder, status.uid_validity).await?;
         // What came later is news and belongs to the pass over the folder.
         let news = self
             .pass
@@ -48,8 +49,7 @@ impl Selection {
             .remote
             .uid_next;
         // Known before the listing: mail that arrives meanwhile is not in it.
-        let known = self.store.known_uids(folder)?;
-        let is_missing = |uid: &u32| known.binary_search(uid).is_err();
+        let known = with_store(&self.store, move |store| store.known_uids(folder)).await?;
         let mut uids: Vec<u32> = match step.reading {
             Reading::FirstLook => {
                 let newest = windows(status.message_count, FIRST_LOOK as u32).next();
@@ -57,23 +57,22 @@ impl Selection {
                     Some(newest) => connection.list(newest).await?,
                     None => FlagsByUid::new(),
                 };
-                listed.into_keys().filter(is_missing).collect()
+                listed.into_keys().collect()
             }
             Reading::EarlyHeaders | Reading::Rest => {
                 let mut listed = FlagsByUid::new();
                 for window in windows(status.message_count, LISTED) {
                     listed.extend(connection.list(window).await?);
                 }
-                self.pass.reconcile(folder, &known, &listed)?;
-                listed.into_keys().filter(is_missing).collect()
+                self.pass.reconcile(folder, known.clone(), &listed).await?;
+                listed.into_keys().collect()
             }
-            Reading::Pile => {
-                let mut pile = self.pile(connection, step).await?;
-                pile.retain(is_missing);
-                pile
-            }
+            Reading::Pile => self.pile(connection, step).await?,
             Reading::PileText => {
-                let bare = self.store.without_text(folder, i64::MAX as usize)?;
+                let bare = with_store(&self.store, move |store| {
+                    store.without_text(folder, i64::MAX as usize)
+                })
+                .await?;
                 let bare: HashSet<u32> = bare.into_iter().collect();
                 let mut pile = self.pile(connection, step).await?;
                 pile.retain(|uid| bare.contains(uid));
@@ -81,7 +80,13 @@ impl Selection {
             }
             Reading::Recent => connection.received_since(first_day(step)).await?,
         };
-        uids.retain(|uid| *uid < news);
+        // The other two look for what is here and not complete.
+        if !matches!(step.reading, Reading::PileText | Reading::Recent) {
+            uids.retain(|uid| known.binary_search(uid).is_err());
+        }
+        // The pass over the folder tries unreadable news again.
+        let unreadable = with_store(&self.store, move |store| store.stand_ins(folder)).await?;
+        uids.retain(|uid| *uid < news && unreadable.binary_search(uid).is_err());
         Ok(Task {
             step: step.clone(),
             uid_validity: status.uid_validity,

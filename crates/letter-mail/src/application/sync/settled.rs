@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, ops::Range};
 
 use chrono::{DateTime, TimeDelta, Utc};
 
@@ -8,7 +8,7 @@ use crate::domain::{folder::FolderId, health::FolderCoverage};
 /// remove. They are left alone for a while, not for ever: what the server
 /// refuses now, it may give later, and other mail may be missing by then.
 #[derive(Default)]
-pub(super) struct Settled(HashMap<FolderId, (Numbers, DateTime<Utc>)>);
+pub(super) struct Settled(HashMap<FolderId, (Numbers, Range<DateTime<Utc>>)>);
 
 /// Messages on the server and here.
 type Numbers = (u64, u64);
@@ -16,14 +16,14 @@ type Numbers = (u64, u64);
 impl Settled {
     pub fn insert(&mut self, folder: &FolderCoverage, rest: TimeDelta, now: DateTime<Utc>) {
         self.0
-            .insert(folder.folder, (Self::numbers(folder), now + rest));
+            .insert(folder.folder, (Self::numbers(folder), now..now + rest));
     }
 
     /// Whether nothing has changed that would make another look worthwhile.
     pub fn holds(&self, folder: &FolderCoverage, now: DateTime<Utc>) -> bool {
         self.0
             .get(&folder.folder)
-            .is_some_and(|(numbers, until)| *numbers == Self::numbers(folder) && now < *until)
+            .is_some_and(|(numbers, rest)| *numbers == Self::numbers(folder) && rest.contains(&now))
     }
 
     fn numbers(folder: &FolderCoverage) -> Numbers {
@@ -55,5 +55,7 @@ mod tests {
         assert!(settled.holds(&folder(8), now));
         assert!(!settled.holds(&folder(7), now));
         assert!(!settled.holds(&folder(8), now + hour));
+        // The clock was set back.
+        assert!(!settled.holds(&folder(8), now - hour));
     }
 }

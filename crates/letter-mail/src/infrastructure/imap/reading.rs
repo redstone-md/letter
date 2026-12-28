@@ -51,6 +51,15 @@ impl ImapConnection {
         .await
     }
 
+    /// Flags of those of these messages that the folder still lists.
+    pub(crate) async fn flags_of(&mut self, uids: &[u32]) -> Result<FlagsByUid, MailError> {
+        let command = format!("UID FETCH {} (UID FLAGS)", uid_set(uids));
+        let mut listed = self.flags(&command).await?;
+        // The server may mention others in passing.
+        listed.retain(|uid, _| uids.contains(uid));
+        Ok(listed)
+    }
+
     async fn flags(&mut self, command: &str) -> Result<FlagsByUid, MailError> {
         let mut found = FlagsByUid::new();
         self.exchange(command, |response| {

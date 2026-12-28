@@ -108,6 +108,7 @@ pub(crate) fn is_local(error: &MailError) -> bool {
             | MailError::Storage(_)
             | MailError::Port(_)
             | MailError::MessageNotFound(_)
+            | MailError::NotOnServer
             | MailError::FolderNotFound(_)
     )
 }
@@ -121,5 +122,30 @@ pub(super) fn is_unreadable(error: &MailError) -> bool {
         }
         MailError::Imap(async_imap::error::Error::Parse(_)) => true,
         _ => false,
+    }
+}
+
+/// Why messages did not come. Everything else has nothing to do with them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Trouble {
+    /// The answer cannot be read.
+    Answer,
+    /// The server refused the command and goes on.
+    Refusal,
+    /// The connection ended or fell silent.
+    Line,
+}
+
+impl Trouble {
+    pub fn of(error: &MailError) -> Option<Self> {
+        match error {
+            error if is_unreadable(error) => Some(Self::Answer),
+            MailError::Refused(_) => Some(Self::Refusal),
+            MailError::Timeout { .. }
+            | MailError::Imap(
+                async_imap::error::Error::ConnectionLost | async_imap::error::Error::Io(_),
+            ) => Some(Self::Line),
+            _ => None,
+        }
     }
 }

@@ -6,16 +6,19 @@ use chrono::Utc;
 use letter_accounts::AccountId;
 
 use super::{
+    careful::CarefulReader,
     faults::is_unreadable,
     folder::{BODIES, FolderPass},
-    health::HealthBook,
-    ingest::{Ingest, LocalFolder},
+    health_book::HealthBook,
+    ingest::LocalFolder,
     plan::{self, COMPARED_DAILY, MISMATCH_CHECKED, Need, Reading, Step},
     progress::ProgressReport,
     selection::{Selection, Task},
     settled::Settled,
+    skipped::Skipped,
 };
 use crate::{
+    application::off_thread::with_store,
     domain::{error::MailError, placement::Origin},
     infrastructure::{
         imap::{DailyBudget, Depth, ImapConnection},
@@ -40,7 +43,7 @@ pub(super) enum Advance {
 pub(super) struct History {
     pub account: AccountId,
     pub store: Arc<MailStore>,
-    pub ingest: Ingest,
+    pub careful: CarefulReader,
     pub pass: Arc<FolderPass>,
     pub selection: Selection,
     pub progress: ProgressReport,
@@ -54,10 +57,11 @@ pub(super) struct Position {
     steps: VecDeque<Step>,
     task: Option<Task>,
     settled: Settled,
-    /// Messages at once. It shrinks to find one that cannot be read.
-    batch: usize,
+    skipped: Skipped,
     /// Excerpts need a description of the message that some servers garble.
     has_excerpts: bool,
+    /// Something was read since the last question about it.
+    has_read: bool,
 }
 
 impl Default for Position {
@@ -66,8 +70,9 @@ impl Default for Position {
             steps: VecDeque::new(),
             task: None,
             settled: Settled::default(),
-            batch: usize::MAX,
+            skipped: Skipped::default(),
             has_excerpts: true,
+            has_read: false,
         }
     }
 }
@@ -115,8 +120,8 @@ impl History {
     }
 
     /// Whether enough was read for today. Then nothing has to be opened.
-    pub fn is_paused(&mut self) -> bool {
-        let pause = self.book.pause(self.budget);
+    pub async fn is_paused(&mut self) -> bool {
+        let pause = self.book.pause(self.budget).await;
         if let Some(until) = pause {
             self.progress.paused(until);
         }
@@ -127,7 +132,7 @@ impl History {
     /// call goes on with the same batch.
     pub async fn advance(&mut self, connection: &mut ImapConnection) -> Result<Advance, MailError> {
         loop {
-            if self.is_paused() {
+            if self.is_paused().await {
                 return Ok(Advance::Paused);
             }
             if self.state.task.is_none() {
@@ -138,7 +143,13 @@ impl History {
                     continue;
                 };
                 match self.selection.task(connection, &step).await {
-                    Ok(task) => self.state.task = Some(task),
+                    Ok(mut task) => {
+                        let (folder, validity) = (task.step.folder.id, task.uid_validity);
+                        let skipped = &self.state.skipped;
+                        task.uids
+                            .retain(|uid| !skipped.holds(folder, validity, *uid));
+                        self.state.task = Some(task);
+                    }
                     Err(MailError::Refused(reason)) => {
                         self.leave_out(&step, &reason)?;
                         continue;
@@ -160,7 +171,7 @@ impl History {
                 continue;
             };
             if task.uids.is_empty() {
-                self.finish(&task.step)?;
+                self.finish(&task.step).await?;
                 continue;
             }
             let step = task.step.clone();
@@ -200,68 +211,64 @@ impl History {
             Depth::Text => 50,
             Depth::Body => BODIES,
         };
-        let start = task.uids.len().saturating_sub(size.min(self.state.batch));
+        let start = task.uids.len().saturating_sub(size);
         let batch = self.selection.unfinished(&task, start)?;
         // What is read already must not be taken for the one that cannot be.
         task.uids.truncate(start);
         task.uids.extend(&batch);
+        let folder = &task.step.folder;
         let read = self
-            .ingest
-            .read(
-                connection,
-                &task.step.folder,
-                &batch,
-                depth,
-                Origin::History,
-            )
+            .careful
+            .read(connection, folder, &batch, (size, depth), Origin::History)
             .await;
-        match read {
-            Ok(_) => {
-                self.state.batch = usize::MAX;
-                task.uids.truncate(start);
-            }
+        let share = match read {
+            Ok(share) => share,
             Err(error) => {
-                if is_unreadable(&error) {
-                    self.avoid(depth, &mut task, batch.len());
+                if depth == Depth::Text && is_unreadable(&error) {
+                    self.state.has_excerpts = false;
                 }
                 self.state.task = Some(task);
                 return Err(error);
             }
+        };
+        task.uids.truncate(task.uids.len() - share.done);
+        for uid in share.unreadable {
+            tracing::warn!(uid, "skipped a message that the server cannot deliver");
+            self.state.skipped.insert(folder.id, task.uid_validity, uid);
         }
         let is_rest = task.step.reading == Reading::Rest;
         self.state.task = Some(task);
-        if !batch.is_empty() {
+        if share.done > 0 {
+            self.state.has_read = true;
             self.progress.stored()?;
         }
         Ok(Some(Advance::More { is_rest }))
     }
 
-    /// Changes the question, so that one strange message cannot stop history.
-    fn avoid(&mut self, depth: Depth, task: &mut Task, asked: usize) {
-        if depth == Depth::Text {
-            self.state.has_excerpts = false;
-        } else if asked > 1 {
-            self.state.batch = asked / 2;
-        } else if let Some(uid) = task.uids.pop() {
-            tracing::warn!(uid, "skipped a message whose answer cannot be read");
-        }
+    /// Whether anything was read since the last call.
+    pub fn take_success(&mut self) -> bool {
+        std::mem::take(&mut self.state.has_read)
     }
 
-    fn finish(&mut self, step: &Step) -> Result<(), MailError> {
+    async fn finish(&mut self, step: &Step) -> Result<(), MailError> {
         if step.reading != Reading::Rest {
             return Ok(());
         }
         let coverage = self.pass.coverage(&self.account, step.folder.id)?;
         let mut counts = coverage.remote;
         counts.compared_at = Some(Utc::now());
-        self.store.save_remote_counts(step.folder.id, &counts)?;
+        let folder = step.folder.id;
+        with_store(&self.store, move |store| {
+            store.save_remote_counts(folder, &counts)
+        })
+        .await?;
         self.state
             .settled
             .insert(&coverage, COMPARED_DAILY, Utc::now());
-        if coverage.local < counts.total {
+        if coverage.local < coverage.remote.total {
             tracing::warn!(
                 folder = step.remote_name,
-                missing = counts.total - coverage.local,
+                missing = coverage.remote.total - coverage.local,
                 "messages on the server are missing here"
             );
         }
