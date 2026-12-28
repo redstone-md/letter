@@ -34,8 +34,9 @@ const AT_ONCE: usize = 3;
 /// Everything about a message that is not in its text.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Posting {
-    /// The stored draft, which stays until the message is out. A second `post`
-    /// of the same draft does not make a second message.
+    /// The stored draft, which stays until the message is out. It has to be in
+    /// the `DraftStore` already. A second `post` of the same draft does not make
+    /// a second message.
     pub draft: Option<DraftId>,
     /// The end of the undo time, or the moment the user chose.
     pub send_after: DateTime<Utc>,
