@@ -2,6 +2,8 @@
 
 use std::sync::Arc;
 
+use letter_core::SectionKind;
+
 use super::{
     head::{DateOrder, Trust},
     matcher::{Hit, Reading},
@@ -23,6 +25,9 @@ pub struct Lexicon {
     packs: Vec<Arc<Pack>>,
     pub vocabulary: Vocabulary,
     order: DateOrder,
+    orders: Vec<(SectionKind, DateOrder)>,
+    /// The mail is in a language whose pack may judge.
+    is_sure: bool,
 }
 
 impl Lexicon {
@@ -34,31 +39,33 @@ impl Lexicon {
             .iter()
             .filter_map(|language| packs.get(*language).cloned())
             .collect();
+        let is_sure = heard.language.is_some();
         for pack in &packs {
-            vocabulary.add(&pack.words);
+            // "Nu" denies in Romanian and means "now" in Dutch.
+            let may_deny = !is_sure || pack.head.trust == Trust::Full;
+            vocabulary.add(&pack.words, may_deny);
             if heard.language == Some(pack.language) {
                 vocabulary.prefer_years_of(&pack.words);
             }
         }
-        // Whoever is not sure of the language allows for both orders.
-        let mut orders = heard.likely.iter().map(|language| {
-            let pack = packs.iter().find(|pack| pack.language == *language);
-            pack.map_or(DateOrder::MonthOrDay, |pack| pack.head.date_order)
-        });
-        let order = match orders.next() {
-            None => DateOrder::MonthOrDay,
-            Some(first) if orders.all(|order| order == first) => first,
-            Some(_) => DateOrder::MonthOrDay,
-        };
+        let order = order_of(&packs, &heard.likely);
+        let elsewhere = heard.elsewhere.iter();
+        let orders = elsewhere
+            .map(|(kind, likely)| (*kind, order_of(&packs, likely)))
+            .collect();
         Self {
             packs,
             vocabulary,
             order,
+            orders,
+            is_sure,
         }
     }
 
-    pub fn date_order(&self) -> DateOrder {
-        self.order
+    /// How dates are written in one part of the mail.
+    pub fn date_order(&self, kind: SectionKind) -> DateOrder {
+        let own = self.orders.iter().find(|(other, _)| *other == kind);
+        own.map_or(self.order, |(_, order)| *order)
     }
 
     pub fn languages(&self) -> impl Iterator<Item = Language> {
@@ -118,6 +125,13 @@ impl Lexicon {
         is_found
     }
 
+    /// A pack that may only raise mail takes nothing back in a mail that
+    /// another one judges.
+    fn may_ask(&self, pack: &Pack, topic: Topic) -> bool {
+        let lowers = topic.calms() || self.is_sure && topic.lowers();
+        pack.head.trust == Trust::Full || !lowers
+    }
+
     /// Shows `visit` the phrase at every word where one begins. Of several,
     /// also from different packs, the longest one counts.
     fn each(&self, topic: Topic, text: &Text, mut visit: impl FnMut(Span) -> Next) {
@@ -126,7 +140,7 @@ impl Lexicon {
             .packs
             .iter()
             .zip(text.readings(self))
-            .filter(|(pack, _)| pack.head.trust == Trust::Full || !topic.calms())
+            .filter(|(pack, _)| self.may_ask(pack, topic))
             .map(|(pack, reading)| (&**pack, reading, reading.places(topic)))
             .filter(|(_, _, places)| !places.is_empty())
             .collect();
@@ -166,6 +180,18 @@ impl Lexicon {
                 *places = &places[passed..];
             }
         }
+    }
+}
+
+/// Whoever is not sure of the language allows for both orders.
+fn order_of(packs: &[Arc<Pack>], likely: &[Language]) -> DateOrder {
+    let mut orders = likely.iter().map(|language| {
+        let pack = packs.iter().find(|pack| pack.language == *language);
+        pack.map_or(DateOrder::MonthOrDay, |pack| pack.head.date_order)
+    });
+    match orders.next() {
+        Some(first) if orders.all(|order| order == first) => first,
+        _ => DateOrder::MonthOrDay,
     }
 }
 

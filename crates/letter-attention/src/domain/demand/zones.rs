@@ -65,7 +65,7 @@ impl<'a> Zone<'a> {
         pieces: Vec<(usize, &'a str)>,
         lexicon: &Lexicon,
     ) -> Self {
-        let mut text = Text::default();
+        let mut text = Text::in_order(lexicon.date_order(kind));
         for (offset, piece) in &pieces {
             text.push(piece, *offset, lexicon);
         }
@@ -113,7 +113,8 @@ pub fn own_length(alternative: &Alternative) -> usize {
         .sum()
 }
 
-fn examined(pieces: Vec<(usize, &str)>) -> Vec<(usize, &str)> {
+/// The beginning and the end of a long text.
+pub fn examined(pieces: Vec<(usize, &str)>) -> Vec<(usize, &str)> {
     let total: usize = pieces.iter().map(|(_, piece)| piece.len()).sum();
     if total <= HEAD + TAIL {
         return pieces;

@@ -1,27 +1,20 @@
-//! The parts of a mail whose languages are asked one by one.
+//! The text of a mail as the words whose language is asked.
 
-use letter_core::{Alternative, MessageContent, SectionKind};
+use std::borrow::Cow;
 
-const KINDS: [SectionKind; 5] = [
-    SectionKind::Newest,
-    SectionKind::Forwarded,
-    SectionKind::Quoted,
-    SectionKind::Evidence,
-    SectionKind::Signature,
-];
+use letter_core::{MessageContent, SectionKind};
+use unicode_normalization::UnicodeNormalization;
 
-/// Words of one part that are looked at; a language is clear long before.
-const WORDS: usize = 120;
-/// Parts of one mail; more of them are lists.
-const PARTS: usize = 200;
+use crate::domain::demand::{examined, is_dropped};
 
 /// The paragraphs the sender wrote now, in the longest version of the text,
 /// and the subject when they are short.
 pub(super) fn own(content: &MessageContent, short: usize) -> Vec<String> {
     let mut paragraphs = Vec::new();
     for alternative in &content.alternatives {
-        let own = alternative.pieces(SectionKind::Newest);
+        let own = examined(alternative.pieces(SectionKind::Newest).collect());
         let words: Vec<String> = own
+            .into_iter()
             .flat_map(|(_, piece)| piece.split("\n\n"))
             .map(words)
             .collect();
@@ -40,42 +33,27 @@ pub(super) fn newest(content: &MessageContent) -> Vec<String> {
     content
         .alternatives
         .iter()
-        .flat_map(|alternative| alternative.pieces(SectionKind::Newest))
+        .flat_map(|alternative| examined(alternative.pieces(SectionKind::Newest).collect()))
         .map(|(_, piece)| piece.to_lowercase())
         .collect()
-}
-
-/// The words of every paragraph of the mail, quotations and signatures too.
-/// A long paragraph is several parts.
-pub(super) fn all(content: &MessageContent) -> Vec<Vec<&str>> {
-    let texts = KINDS.iter().flat_map(|kind| {
-        let pieces = |alternative| Alternative::pieces(alternative, *kind);
-        content.alternatives.iter().flat_map(pieces)
-    });
-    let paragraphs = texts.flat_map(|(_, piece)| piece.split("\n\n"));
-    let mut parts = Vec::new();
-    for paragraph in std::iter::once(content.subject.as_str()).chain(paragraphs) {
-        let words: Vec<&str> = paragraph
-            .split_whitespace()
-            .filter(is_word)
-            .flat_map(split)
-            .take(WORDS * PARTS)
-            .collect();
-        parts.extend(words.chunks(WORDS).map(<[&str]>::to_vec));
-        if parts.len() >= PARTS {
-            break;
-        }
-    }
-    parts
 }
 
 /// The text without links, addresses and numbers.
 fn words(paragraph: &str) -> String {
     let kept: Vec<&str> = paragraph.split_whitespace().filter(is_word).collect();
-    kept.join(" ")
+    composed(&kept.join(" ")).into_owned()
 }
 
-fn is_word(word: &&str) -> bool {
+/// "ü" may arrive as "u" with an accent behind it, and soft hyphens stand
+/// anywhere: one spelling for the word lists and for the statistics.
+pub(super) fn composed(text: &str) -> Cow<'_, str> {
+    if text.is_ascii() || !text.contains(is_dropped) {
+        return text.into();
+    }
+    text.nfc().filter(|sign| !is_dropped(*sign)).collect()
+}
+
+pub(super) fn is_word(word: &&str) -> bool {
     !word.contains(['@', '/', '_']) && word.contains(char::is_alphabetic)
 }
 
@@ -88,6 +66,9 @@ pub(super) fn letters(paragraphs: &[String]) -> usize {
 
 /// Single words without the signs around them.
 pub(super) fn split(text: &str) -> impl Iterator<Item = &str> {
-    text.split(|sign: char| !(sign.is_alphanumeric() || matches!(sign, '\'' | '’')))
+    let belongs =
+        |sign: char| sign.is_alphanumeric() || matches!(sign, '\'' | '’') || is_dropped(sign);
+    text.split(move |sign: char| !belongs(sign))
+        .map(|word| word.trim_start_matches(|sign| is_dropped(sign) || matches!(sign, '\'' | '’')))
         .filter(|word| word.starts_with(char::is_alphabetic))
 }

@@ -53,4 +53,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An icon beside the clock, start with the computer, and mail watched without a window.
 - Mail in German is understood like English, Russian, Ukrainian and Czech. 34 more European
   languages are recognised; mail in them stays in Unclear until their word packs are complete.
+  So does mail in a known language with a sentence in one of them.
 - Demo with sample mail, `letter --demo`.

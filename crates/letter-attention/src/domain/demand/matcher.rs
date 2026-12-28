@@ -95,6 +95,13 @@ impl Matcher {
         reading
     }
 
+    /// Whether a phrase uses this word, given in its plain form.
+    pub fn knows(&self, plain: &str) -> bool {
+        let mut found = Vec::new();
+        self.index.collect(plain, &mut found);
+        !found.is_empty()
+    }
+
     pub fn has(&self, topic: Topic) -> bool {
         !self.phrases[topic as usize].is_empty()
     }

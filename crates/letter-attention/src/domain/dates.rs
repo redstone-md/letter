@@ -85,7 +85,7 @@ impl<'a> Reader<'a> {
                 words,
                 marks,
                 clock,
-                order: hits.lexicon.date_order(),
+                order: hits.text.date_order(),
             },
         }
     }
@@ -177,6 +177,11 @@ impl<'a> Reader<'a> {
     fn by_behind(&self, first: usize, next: usize) -> Option<usize> {
         if let Some(last) = self.marks.starting(Topic::ByAfter, next) {
             return Some(last + 1);
+        }
+        // "01.15-ig": the ending behind a number is a word of its own.
+        let behind = self.hits.text.word(next);
+        if behind.is_some_and(|word| self.words.by_endings.has_whole(word)) {
+            return Some(next + 1);
         }
         let is_end = |at| {
             let word = self.hits.text.word(at);

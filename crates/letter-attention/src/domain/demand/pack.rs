@@ -49,6 +49,8 @@ pub struct Pack {
     pub head: Arc<Head>,
     pub matcher: Matcher,
     pub words: Words,
+    /// Every phrase could be read.
+    pub is_whole: bool,
 }
 
 impl Pack {
@@ -94,6 +96,7 @@ impl Pack {
             head,
             matcher: Matcher::new(index, lists, found),
             words: Words::new(&file.tokens, &writing),
+            is_whole: mistakes.is_empty(),
         };
         (pack, mistakes)
     }

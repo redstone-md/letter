@@ -1,6 +1,9 @@
 //! Where a word, a number, a link or an address ends.
 
-use crate::domain::demand::fold::{is_apostrophe, is_dropped};
+use crate::domain::demand::{
+    fold::{is_apostrophe, is_dropped, plain},
+    lexicon::Lexicon,
+};
 
 /// How far a word is followed to see whether it is an address.
 const MAX_ADDRESS: usize = 320;
@@ -80,4 +83,25 @@ pub(super) fn is_day_and_month(word: &str) -> bool {
             .is_some_and(|part| is_short(part) && is_number(part))
     };
     next() && next() && parts.next().is_none()
+}
+
+pub(super) fn is_greek(sign: char) -> bool {
+    matches!(sign, '\u{370}'..='\u{3ff}' | '\u{1f00}'..='\u{1fff}')
+}
+
+pub(super) fn joins(before: Option<char>, after: Option<char>) -> bool {
+    let is_word = |sign: Option<char>| sign.is_some_and(char::is_alphanumeric);
+    is_word(before) && is_word(after)
+}
+
+/// "5. Januar": some languages write the month with a capital.
+pub(super) fn begins_with_month(text: &str, lexicon: &Lexicon) -> bool {
+    if !lexicon.has_capital_nouns() {
+        return false;
+    }
+    let text = text.trim_start();
+    let end = text.find(|sign: char| !sign.is_alphabetic());
+    let word = plain(&text[..end.unwrap_or(text.len())]);
+    let mut months = lexicon.vocabulary.months.iter();
+    months.any(|month| month.has_whole(&word))
 }

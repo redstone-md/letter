@@ -11,19 +11,29 @@ in [`words/README.md`](../crates/letter-attention/words/README.md).
 | `partial` | the other 34 | the pack raises mail and reads dates; everything else stays in Unclear |
 
 A mail counts as understood only when all that its sender wrote is in one language
-with a full pack. One paragraph in another language, a text too short to tell, or a
-language Letter does not know keeps the mail in sight. pl, sk, hu and ro have a
-short list of words so far, 30 packs are still empty.
+with a full pack. One sentence or a subject in another language, a text too short to
+tell, or a language Letter does not know keeps the mail in sight. A pack with a mistake
+is not trusted, and a partial pack takes no warning of a full one back. Italian has a
+pack that raises mail, pl, sk, hu and ro have a short list of words, 29 packs are still empty.
+
+What may still pass as part of the mail around it: a short sentence in a close relative
+of the mail's language (Slovak or Croatian in a Czech mail, Bulgarian, Macedonian or
+Belarusian in a Russian one), two or three words that no pack knows, and Scots. Of one
+short sentence each in 34 languages, put into English, German, Russian and Czech mail,
+243 of 272 kept the mail in sight; these sentences were not used for the packs.
 
 ## Which packs read a mail
 
 1. The mail is cut into its parts: subject, own text, quoted and forwarded text.
 2. Each part is compared with the 200 most frequent words and the letters of
-   every language. All languages close to the best one are kept, at most six.
+   every language. All languages close to the best one are kept, at most six. The
+   same is done for each sentence, so that one foreign line gets its own pack.
 3. Their packs read the mail together with English, which programs write
    everywhere. Languages that nothing tells apart (hr, sr, bs) always run together.
    Relatives such as cs and sk, da and nb, es and gl run together in short texts.
-4. `whatlang` gives a second opinion before a mail may be ordinary.
+4. Numbers such as 03/04 are read in the order of the language of their own part: a
+   forwarded English mail keeps the month first in a German answer.
+5. `whatlang` gives a second opinion before a mail may be ordinary.
 
 All 39 `language.toml` files are read at the start. A `words.toml` is prepared by
 the first mail that needs it and kept until Letter ends.
@@ -47,15 +57,15 @@ still confused is almost only Croatian, Serbian and Bosnian.
 
 ## Cost
 
-Measured with `measure_corpus` on a machine shared with other builds (load 12 to 15),
-before and after the packs of 39 languages.
+Measured with `measure_corpus` on a machine shared with other builds (load 14 to 17),
+before and after the packs of 39 languages, five runs of each in turn.
 
 | | Before | After |
 |---|---|---|
-| Mean time per mail, two halves of 591 and 594 mails | 2.6 to 2.8 ms | 1.5 to 2.7 ms |
-| Longest mail | 9 to 20 ms | 9 to 22 ms |
-| Program with the rules, stripped | 13.54 MB | 14.01 MB |
-| Memory after 446 mails in all languages | 30.9 MB | 32.8 MB |
+| Mean time per mail, two halves of 591 and 594 mails | 2.7 to 4.2 ms | 1.9 to 3.4 ms |
+| Longest mail | 10 to 24 ms | 10 to 22 ms |
+| Program with the rules, stripped | 13.54 MB | 14.15 MB |
+| Most memory while reading these mails | 32.8 MB | 35.8 MB |
 
 The longest time belongs to the first mail of a language, which prepares its pack
 (about 40 million instructions for German). The patterns that every mail needs are

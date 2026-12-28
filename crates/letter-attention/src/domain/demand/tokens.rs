@@ -4,7 +4,7 @@ use std::{ops::Range, sync::OnceLock};
 
 use super::{
     elision::parts,
-    fold::{fold_into, plain},
+    fold::fold_into,
     head::DateOrder,
     index::{WordIds, WordIndex},
     lexicon::Lexicon,
@@ -13,7 +13,7 @@ use super::{
 
 mod ends;
 
-use ends::{address_end, is_day_and_month, is_link, word_end};
+use ends::{address_end, begins_with_month, is_day_and_month, is_greek, is_link, joins, word_end};
 
 const LINK: &str = "<link>";
 const MAIL: &str = "<mail>";
@@ -53,9 +53,22 @@ pub struct Text {
     open: usize,
     readings: OnceLock<Vec<Reading>>,
     ids: OnceLock<WordIds>,
+    order: DateOrder,
 }
 
 impl Text {
+    /// An empty text whose dates are written in this order.
+    pub fn in_order(order: DateOrder) -> Self {
+        Self {
+            order,
+            ..Self::default()
+        }
+    }
+
+    pub fn date_order(&self) -> DateOrder {
+        self.order
+    }
+
     pub fn tokens(&self) -> &[Token] {
         &self.tokens
     }
@@ -281,7 +294,7 @@ impl Text {
         // "2027. január 10.": the year stands first in Hungarian.
         let is_year = word.len() == 4 && word.starts_with("20");
         let goes_on = |sign: char| {
-            let is_figure = sign.is_ascii_digit() && lexicon.date_order() == DateOrder::YearFirst;
+            let is_figure = sign.is_ascii_digit() && self.order == DateOrder::YearFirst;
             sign.is_lowercase() || is_figure
         };
         if is_year && follows.is_some_and(goes_on) {
@@ -290,25 +303,4 @@ impl Text {
         let is_initial = word.chars().count() == 1 && word != "i" && word != "я" && word != "г";
         !(is_initial || lexicon.vocabulary.abbreviations.has(word))
     }
-}
-
-/// "5. Januar": some languages write the month with a capital.
-fn begins_with_month(text: &str, lexicon: &Lexicon) -> bool {
-    if !lexicon.has_capital_nouns() {
-        return false;
-    }
-    let text = text.trim_start();
-    let end = text.find(|sign: char| !sign.is_alphabetic());
-    let word = plain(&text[..end.unwrap_or(text.len())]);
-    let mut months = lexicon.vocabulary.months.iter();
-    months.any(|month| month.has_whole(&word))
-}
-
-fn is_greek(sign: char) -> bool {
-    matches!(sign, '\u{370}'..='\u{3ff}' | '\u{1f00}'..='\u{1fff}')
-}
-
-fn joins(before: Option<char>, after: Option<char>) -> bool {
-    let is_word = |sign: Option<char>| sign.is_some_and(char::is_alphanumeric);
-    is_word(before) && is_word(after)
 }

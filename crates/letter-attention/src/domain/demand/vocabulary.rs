@@ -78,7 +78,9 @@ macro_rules! word_sets {
         }
 
         impl Vocabulary {
-            pub fn add(&mut self, words: &Words) {
+            /// `may_deny` says whether its "not" counts.
+            pub fn add(&mut self, words: &Words, may_deny: bool) {
+                let denying = (!may_deny).then(|| self.no.clone());
                 $(self.$name.add(&words.$name);)*
                 self.more_numbers.extend(words.more_numbers.iter().cloned());
                 let rows = (self.weekdays.iter_mut().zip(&words.weekdays))
@@ -86,6 +88,9 @@ macro_rules! word_sets {
                     .chain(self.numbers.iter_mut().zip(&words.numbers));
                 for (set, entries) in rows {
                     set.add(entries);
+                }
+                if let Some(no) = denying {
+                    self.no = no;
                 }
             }
 

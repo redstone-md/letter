@@ -27,7 +27,7 @@ mod withdrawn;
 mod zones;
 
 pub use check::Mistake;
-pub use fold::plain;
+pub use fold::{is_dropped, plain};
 pub use head::{DateOrder, Head, Trust};
 pub use hits::Hits;
 pub use index::WordIndex;
@@ -40,4 +40,4 @@ pub use rest::Rest;
 pub use tokens::{Span, Text, Token};
 pub use topic::Topic;
 pub use vocabulary::{Vocabulary, WordSet};
-pub use zones::{Zone, forward_counts, own_length};
+pub use zones::{Zone, examined, forward_counts, own_length};

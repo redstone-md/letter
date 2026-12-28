@@ -6,12 +6,11 @@
 
 use std::collections::HashMap;
 
+use super::{parts, tally::Tally};
 use crate::{
     domain::demand::{Head, Packs, plain},
     model::language::Language,
 };
-
-const COUNT: usize = Language::ALL.len();
 
 /// Points of a word by its place in the list: what it says against a language
 /// that does not have it.
@@ -67,7 +66,7 @@ impl Detector {
         self.known.push(language);
         let is_latin = |word: &String| word.starts_with(|sign: char| sign.is_ascii_alphabetic());
         if head.common.iter().any(is_latin) {
-            self.latin |= 1 << language as u8;
+            self.latin |= bit(language);
         }
         for (place, word) in (3u16..).zip(&head.common) {
             self.add_word(language, word, UNKNOWN - f32::from(place).ln());
@@ -76,7 +75,7 @@ impl Detector {
             self.add_word(language, word, MAIL);
         }
         for letter in head.letters.chars().flat_map(char::to_lowercase) {
-            *self.letters.entry(letter).or_default() |= 1 << language as u8;
+            *self.letters.entry(letter).or_default() |= bit(language);
         }
     }
 
@@ -92,27 +91,23 @@ impl Detector {
     }
 
     /// What the letters say of a text without one frequent word: "Faktura viz
-    /// příloha". `strange` are its letters outside a to z.
-    fn by_letters(&self, strange: &[char], words: usize) -> Opinion {
+    /// příloha".
+    pub(super) fn by_letters(&self, tally: &Tally) -> Opinion {
+        let strange = &tally.strange;
         // A subject such as "Invoice 5512" says nothing.
-        if strange.is_empty() && words < 4 {
+        if strange.is_empty() && tally.words < 4 {
             return Opinion::default();
         }
-        let lacks = |language: Language| {
-            let missing = strange.iter().filter(|sign| {
-                let has = self.letters.get(sign).copied().unwrap_or_default();
-                has & (1 << language as u8) == 0
-            });
-            missing.count()
-        };
-        let is_latin = strange.is_empty() || strange.iter().any(|sign| is_latin(*sign));
-        let has_script = |language: Language| is_latin == (self.latin & (1 << language as u8) != 0);
+        let is_latin = strange.is_empty() || strange.iter().any(is_latin);
+        let has_script = |language: Language| is_latin == (self.latin & bit(language) != 0);
         let known = self
             .known
             .iter()
             .copied()
             .filter(|known| has_script(*known));
-        let known: Vec<(usize, Language)> = known.map(|known| (lacks(known), known)).collect();
+        let known: Vec<(usize, Language)> = known
+            .map(|known| (self.lacks(known, tally), known))
+            .collect();
         let least = known.iter().map(|(lacks, _)| *lacks).min();
         let possible = known.iter().filter(|(lacks, _)| Some(*lacks) == least);
         let possible: Vec<Language> = possible.map(|(_, language)| *language).collect();
@@ -127,40 +122,65 @@ impl Detector {
         }
     }
 
-    /// `words` are parts of a text without links and numbers.
-    pub(super) fn hear<'a>(&self, words: impl IntoIterator<Item = &'a str>) -> Opinion {
-        let mut points = [0f32; COUNT];
-        let mut found = [0usize; COUNT];
-        let (mut all, mut hits) = (0usize, 0usize);
-        let mut strange: Vec<char> = Vec::new();
+    /// How many letters of the text a language does not have.
+    pub(super) fn lacks(&self, language: Language, tally: &Tally) -> usize {
+        let strange = tally.strange.iter();
+        strange.filter(|sign| !self.has(language, *sign)).count()
+    }
+
+    /// Whether a language is written with this letter.
+    pub(super) fn has(&self, language: Language, letter: char) -> bool {
+        let has = self.letters.get(&letter).copied().unwrap_or_default();
+        has & bit(language) != 0
+    }
+
+    /// Whether one of `languages` has this word, given in its plain form.
+    pub(super) fn is_frequent(&self, plain: &str, languages: &[Language]) -> bool {
+        let mut known = self.words.get(plain).into_iter().flatten();
+        known.any(|(own, _)| languages.iter().any(|language| *language as u8 == *own))
+    }
+
+    /// Whether any language is written with this letter.
+    pub(super) fn knows(&self, letter: char) -> bool {
+        self.letters.contains_key(&letter)
+    }
+
+    /// Looks up `words`, the parts of a text without links and numbers.
+    pub(super) fn count<'a>(&self, words: impl IntoIterator<Item = &'a str>) -> Tally {
+        let mut tally = Tally::default();
         for word in words {
-            let word = word.to_lowercase().replace('’', "'");
+            let word = parts::composed(word).to_lowercase().replace('’', "'");
+            // The dot that "İ" leaves behind.
+            let word = word.replace('\u{307}', "");
             // "l'accès": the part behind the apostrophe is the word.
             for word in word.split('\'').filter(|word| !word.is_empty()) {
-                all += 1;
-                strange.extend(word.chars().filter(|sign| !sign.is_ascii()));
+                tally.words += 1;
+                for sign in word.chars() {
+                    tally.strange.add(sign);
+                }
                 if let Some(known) = self.words.get(word) {
-                    hits += 1;
-                    for (language, more) in known {
-                        points[usize::from(*language)] += more;
-                        found[usize::from(*language)] += 1;
-                    }
+                    tally.hit(known);
                 }
             }
         }
-        strange.sort_unstable();
-        strange.dedup();
-        strange.retain(|sign| sign.is_alphabetic());
-        for sign in &strange {
-            let has = self.letters.get(sign).copied().unwrap_or_default();
+        tally
+    }
+
+    pub(super) fn hear<'a>(&self, words: impl IntoIterator<Item = &'a str>) -> Opinion {
+        self.judge(&self.count(words))
+    }
+
+    pub(super) fn judge(&self, tally: &Tally) -> Opinion {
+        if tally.hits == 0 {
+            return self.by_letters(tally);
+        }
+        let mut points = *tally.points();
+        for sign in tally.strange.iter() {
             for language in &self.known {
-                if has & (1 << *language as u8) == 0 {
+                if !self.has(*language, sign) {
                     points[*language as usize] -= STRANGE_LETTER;
                 }
             }
-        }
-        if hits == 0 {
-            return self.by_letters(&strange, all);
         }
         let mut order = self.known.clone();
         order.sort_by(|one, two| points[*two as usize].total_cmp(&points[*one as usize]));
@@ -173,10 +193,14 @@ impl Detector {
         Opinion {
             likely: order,
             possible: Vec::new(),
-            hits,
-            coverage: ratio(found[best as usize], all),
+            hits: tally.hits,
+            coverage: ratio(tally.found(best), tally.words),
         }
     }
+}
+
+fn bit(language: Language) -> u64 {
+    1 << language as u8
 }
 
 fn is_latin(sign: char) -> bool {

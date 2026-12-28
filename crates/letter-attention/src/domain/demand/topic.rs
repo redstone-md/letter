@@ -106,6 +106,20 @@ impl Topic {
         )
     }
 
+    /// Whether a hit can make a loss or a demand worthless.
+    pub fn lowers(self) -> bool {
+        self.takes_back()
+            || matches!(
+                self,
+                Self::Other
+                    | Self::AsAsked
+                    | Self::Promise
+                    | Self::ServiceQuestion
+                    | Self::Delivery
+                    | Self::Sale
+            )
+    }
+
     /// Whether a pack can judge mail as ordinary without this list.
     pub fn is_optional(self) -> bool {
         matches!(self, Self::RenewsItself | Self::CalledOff | Self::ByAfter)

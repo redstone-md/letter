@@ -25,6 +25,10 @@ impl DayReader<'_> {
             Weekday::Sun,
         ];
         let word = self.word(at)?;
+        // Polish and Czech "do" is "by", and a German Thursday.
+        if self.marks.ending(Topic::By, at).is_some() {
+            return None;
+        }
         let found = self.words.weekdays.iter().position(|day| day.has(word))?;
         // "Friday, 15 January", "Freitag, den 8. Januar": the date says more.
         let mut next = at + 1;
