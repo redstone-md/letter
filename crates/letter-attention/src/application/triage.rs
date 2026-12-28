@@ -91,7 +91,7 @@ impl Triage {
                 .clone()
                 .map(|failure| (failure, is_answer_known)),
             gaps: self.gaps(evidence, &sender, &text)?,
-            state: None,
+            state: reading::state(evidence, &objects),
             marks: marks(content),
             sender,
             text,

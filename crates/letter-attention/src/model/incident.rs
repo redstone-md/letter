@@ -52,6 +52,10 @@ pub struct StateEvent {
     pub state: ServiceState,
     /// When the notice arrived.
     pub at: DateTime<Utc>,
+    /// The visible name of the sender and the cleaned subject, for a case that
+    /// may be opened when nobody has the mail at hand.
+    pub who: String,
+    pub title: String,
 }
 
 /// Trouble from its first notice to the first good one after it.
@@ -63,12 +67,47 @@ pub struct Incident {
     pub started_at: DateTime<Utc>,
     /// `None` while it is open.
     pub ended_at: Option<DateTime<Utc>>,
+    /// Of the notice that began it.
+    pub who: String,
+    pub title: String,
 }
 
 impl Incident {
     /// An incident is told when it is open for longer than this, unless the
     /// user set another limit for its stream.
     pub const LIMIT: TimeDelta = TimeDelta::hours(1);
+
+    /// Computes the troubles of one stream, the oldest first, from its notices
+    /// in any order. Only a good notice that arrived later than the first bad
+    /// one ends a trouble; of two at the same moment the bad one counts as the
+    /// later one.
+    pub fn all_in(mut events: Vec<StateEvent>) -> Vec<Self> {
+        events.sort_by(|one, other| {
+            let order = |event: &StateEvent| (event.at, event.state == ServiceState::Trouble);
+            order(one)
+                .cmp(&order(other))
+                .then_with(|| one.message.cmp(&other.message))
+        });
+        let mut incidents: Vec<Self> = Vec::new();
+        for event in events {
+            let open = incidents
+                .last_mut()
+                .filter(|incident| incident.ended_at.is_none());
+            match (event.state, open) {
+                (ServiceState::Normal, Some(open)) => open.ended_at = Some(event.at),
+                (ServiceState::Trouble, None) => incidents.push(Self {
+                    stream: event.stream,
+                    started_by: event.message,
+                    started_at: event.at,
+                    ended_at: None,
+                    who: event.who,
+                    title: event.title,
+                }),
+                (ServiceState::Normal, None) | (ServiceState::Trouble, Some(_)) => {}
+            }
+        }
+        incidents
+    }
 }
 
 /// Why a pattern counts as broken (R6).
