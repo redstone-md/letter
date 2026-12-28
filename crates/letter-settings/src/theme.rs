@@ -62,9 +62,23 @@ pub struct Theme {
     pub signal: HexColor,
     pub bubble: HexColor,
     pub own_bubble: HexColor,
-    /// The sidebar can have colours of its own. Without them it uses `canvas`,
-    /// `text`, `muted` and `selected`.
+    // Themes written before these existed get them derived from the others.
+    /// Outlines of buttons and cards.
+    pub border_strong: Option<HexColor>,
+    /// Outlines of checkboxes, switches and fields.
+    pub bar: Option<HexColor>,
+    /// Icons of senders and the edge of undecided mail.
+    pub ink: Option<HexColor>,
+    /// Marks of what needs no attention.
+    pub quiet: Option<HexColor>,
+    pub accent_hover: Option<HexColor>,
+    /// Behind a line that says what is lost.
+    pub signal_background: Option<HexColor>,
+    /// The desk around the page can have colours of its own. Without them it
+    /// uses `canvas`, `text`, `muted` and `selected`.
     pub sidebar: Option<HexColor>,
+    /// The colour at the bottom of the desk, which starts with `sidebar`.
+    pub sidebar_end: Option<HexColor>,
     pub sidebar_text: Option<HexColor>,
     pub sidebar_muted: Option<HexColor>,
     pub sidebar_selected: Option<HexColor>,

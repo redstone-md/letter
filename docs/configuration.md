@@ -30,7 +30,7 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `mode` | `"mail"` | `"mail"` or `"messenger"` |
 | `mcp-server` | `false` | Allows `letter mcp` to serve mail |
 | `appearance.theme` | `"airmail"` | Theme id: its file name without `.toml` |
-| `appearance.density` | `"comfortable"` | Or `"compact"` |
+| `appearance.density` | `"compact"` | Or `"comfortable"`, with higher rows |
 | `appearance.layout` | `"list"` | `"list"` opens a message over the list, `"split"` beside it |
 | `appearance.narrow-sidebar` | `false` | Shows the sidebar as a column of icons |
 | `appearance.animations` | `true` | Moving and fading interface parts |
@@ -47,9 +47,18 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 
 ## Themes
 
-A theme is a TOML file with a name, a kind and 13 colours. Four more are
-optional and give the sidebar its own colours: `sidebar`, `sidebar-text`,
-`sidebar-muted` and `sidebar-selected`. Copy one of
+A theme is a TOML file with a name, a kind and 13 colours. Eleven more are
+optional; Letter derives them when they are missing:
+
+- `sidebar`, `sidebar-end`, `sidebar-text`, `sidebar-muted` and
+  `sidebar-selected` colour the desk around the sheet, from its upper to its
+  lower end.
+- `border-strong` outlines buttons, `bar` outlines fields, `ink` draws icons
+  and `quiet` the least important marks.
+- `accent-hover` is the accent colour under the pointer, and
+  `signal-background` lies behind a fault.
+
+Copy one of
 [the built-in themes](../crates/letter-settings/themes) into `themes/`, change
 it and restart Letter. A broken theme is reported and skipped.
 
