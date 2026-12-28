@@ -13,7 +13,9 @@ const VOID_ELEMENTS: &[&str] = &[
     "track", "wbr",
 ];
 /// Their content is not shown by mail programs.
-const UNSEEN_ELEMENTS: &[&str] = &["template", "svg", "select", "datalist"];
+const UNSEEN_ELEMENTS: &[&str] = &["template", "datalist"];
+/// Their content is crossed out.
+const STRUCK_ELEMENTS: &[&str] = &["s", "del", "strike"];
 
 const QUOTES: &[&str] = &[
     "gmail_quote",
@@ -46,6 +48,10 @@ struct Element {
     /// A quote by its markup, also inside another one.
     is_quote: bool,
     keeps_lines: bool,
+    /// Its words are crossed out, by itself or by an element around it.
+    is_struck: bool,
+    /// Where the words begin that this element crosses out.
+    strikes_from: Option<usize>,
     /// Its section ends with the page.
     goes_on: bool,
     /// The section that this element forms, and where it begins.
@@ -98,6 +104,11 @@ impl Elements {
         let keeps_lines = tag.name == "pre"
             || look.keeps_lines
             || parent.is_some_and(|parent| parent.keeps_lines);
+        let was_struck = parent.is_some_and(|parent| parent.is_struck);
+        let is_struck = was_struck
+            || look.is_struck
+            || STRUCK_ELEMENTS.contains(&tag.name.as_str())
+            || sheet.strikes(tag);
         if VOID_ELEMENTS.contains(&tag.name.as_str()) {
             return !is_gone && !is_unseen;
         }
@@ -108,6 +119,8 @@ impl Elements {
             writer.pause(Break::Line);
         }
         *self.counts.entry(tag.name.clone()).or_default() += 1;
+        let is_read = !is_gone && !is_sizeless && !is_unseen;
+        let strikes_from = (is_struck && !was_struck && is_read).then(|| writer.strike());
         self.open.push(Element {
             name: tag.name.clone(),
             is_gone,
@@ -115,6 +128,8 @@ impl Elements {
             is_unseen,
             is_quote: tag.name == "blockquote" && kind == Some(SectionKind::Quoted),
             keeps_lines,
+            is_struck,
+            strikes_from,
             goes_on: mark.is_some() && calls_itself(tag, QUOTES_TO_THE_END),
             mark: mark.map(|kind| (kind, writer.text.len())),
         });
@@ -165,6 +180,9 @@ impl Elements {
         let element = self.open.pop()?;
         if let Some(count) = self.counts.get_mut(&element.name) {
             *count -= 1;
+        }
+        if let Some(start) = element.strikes_from {
+            writer.end_strike(start);
         }
         if element.goes_on {
             self.last_quote = element.mark.map(|(_, start)| start);

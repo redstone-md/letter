@@ -70,11 +70,9 @@ impl Fragment {
             match token {
                 // A sign left alone could join with what follows to a tag.
                 Token::Text(text) => writer.markup.push_str(&text.replace('<', "&lt;")),
-                Token::Raw {
-                    name,
-                    media,
-                    content,
-                } if name == "style" => writer.style(media, content),
+                Token::Raw { tag, content } if tag.name == "style" => {
+                    writer.style(tag.written("media"), content);
+                }
                 Token::Raw { .. } => {}
                 Token::Open(tag) => writer.open(&tag),
                 Token::Close(name) => writer.close(&name),

@@ -133,6 +133,7 @@ struct Version {
     pictures: Vec<String>,
     is_cut: bool,
     is_damaged: bool,
+    is_uncertain: bool,
 }
 
 impl Version {
@@ -145,6 +146,7 @@ impl Version {
             pictures: Vec::new(),
             is_cut: false,
             is_damaged: false,
+            is_uncertain: false,
         }
     }
 
@@ -201,6 +203,7 @@ impl Version {
         self.pictures.extend(page.pictures);
         self.is_cut |= page.is_cut;
         self.is_damaged |= page.is_broken;
+        self.is_uncertain |= page.is_uncertain;
     }
 
     fn is_empty(&self) -> bool {
@@ -232,7 +235,10 @@ impl Version {
             text: self.text,
             links: self.links,
             pictures: self.pictures,
-            is_complete: stage == ReadStage::Complete && !self.is_cut && !self.is_damaged,
+            is_complete: stage == ReadStage::Complete
+                && !self.is_cut
+                && !self.is_damaged
+                && !self.is_uncertain,
         }
     }
 }

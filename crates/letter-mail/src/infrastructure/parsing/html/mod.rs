@@ -1,16 +1,19 @@
 //! What a reader sees of a page: its text, links and pictures, and which part
 //! of it is a quote or a signature.
 
+mod addresses;
 mod elements;
 pub(crate) mod lexer;
 mod style;
 mod writer;
 
-use std::{borrow::Cow, collections::HashSet};
+use std::borrow::Cow;
 
 use letter_core::{Link, Section};
 
+pub(crate) use self::addresses::{embedded, embedded_addresses};
 use self::{
+    addresses::urls,
     elements::Elements,
     lexer::{Lexer, Tag, Token, resolve},
     style::Sheet,
@@ -19,9 +22,6 @@ use self::{
 
 const MAX_LINKS: usize = 2000;
 const MAX_PICTURES: usize = 2000;
-/// Addresses of embedded pictures that are looked at, and their longest one.
-const MAX_EMBEDDED: usize = 10_000;
-const MAX_ADDRESS: usize = 500;
 
 /// The visible content of one or more pages that are shown one after another.
 #[derive(Debug, Default)]
@@ -35,6 +35,9 @@ pub(super) struct VisiblePage {
     pub is_cut: bool,
     /// The markup ends inside a tag, comment or style.
     pub is_broken: bool,
+    /// It has a drawing, a page of its own or a closed section, so that the
+    /// words are not all that a reader sees, or are more than that.
+    pub is_uncertain: bool,
 }
 
 impl VisiblePage {
@@ -59,6 +62,7 @@ struct Reader {
     links: Vec<Link>,
     pictures: Vec<String>,
     is_cut: bool,
+    is_uncertain: bool,
 }
 
 impl Reader {
@@ -72,6 +76,7 @@ impl Reader {
             links: Vec::new(),
             pictures: Vec::new(),
             is_cut: false,
+            is_uncertain: false,
         }
     }
 
@@ -85,12 +90,8 @@ impl Reader {
                     let keeps_lines = self.elements.keeps_lines();
                     self.writer.write(&resolve(text, false), keeps_lines);
                 }
-                Token::Raw {
-                    name,
-                    media,
-                    content,
-                } if name == "style" => self.style(media, content),
-                Token::Text(_) | Token::Raw { .. } => {}
+                Token::Raw { tag, content } => self.raw(&tag, content),
+                Token::Text(_) => {}
                 Token::Open(tag) => self.open(&tag),
                 Token::Close(name) => self.close(&name),
             }
@@ -104,6 +105,29 @@ impl Reader {
             links: self.links,
             pictures: self.pictures,
             is_broken: lexer.is_broken,
+            is_uncertain: self.is_uncertain,
+        }
+    }
+
+    fn raw(&mut self, tag: &Tag<'_>, content: &str) {
+        match tag.name.as_str() {
+            "style" => self.style(tag.written("media"), content),
+            "iframe" => {
+                self.open(tag);
+                self.close(&tag.name);
+            }
+            name @ ("textarea" | "xmp") => {
+                self.open(tag);
+                if self.is_visible() {
+                    let words = match name {
+                        "textarea" => resolve(content, false),
+                        _ => Cow::Borrowed(content),
+                    };
+                    self.writer.write(&words, true);
+                }
+                self.close(name);
+            }
+            _ => {}
         }
     }
 
@@ -141,9 +165,7 @@ impl Reader {
                 }
             }
             "img" => {
-                if let Some(source) = tag.attribute("src") {
-                    self.picture(source.trim());
-                }
+                self.load(tag, "src");
                 if let Some(words) = tag.attribute("alt").filter(|words| is_description(words)) {
                     // Pictures are blocked at first, so the reader sees this.
                     self.writer.write(&format!(" {words} "), false);
@@ -151,11 +173,27 @@ impl Reader {
                 self.sources(tag);
             }
             "source" => self.sources(tag),
-            "video" => {
-                if let Some(source) = tag.attribute("poster") {
-                    self.picture(source.trim());
+            "iframe" | "embed" => {
+                self.is_uncertain |= tag.attribute("srcdoc").is_some();
+                self.load(tag, "src");
+            }
+            "object" => self.load(tag, "data"),
+            // Those of a drawing.
+            "image" => {
+                self.load(tag, "href");
+                self.load(tag, "xlink:href");
+            }
+            "path" | "rect" | "circle" | "ellipse" | "line" | "polyline" | "polygon" | "use" => {
+                self.is_uncertain = true;
+            }
+            // Many programs show what is inside all the same.
+            "details" => self.is_uncertain |= tag.attribute("open").is_none(),
+            "form" => {
+                if let Some(target) = tag.attribute("action").filter(|target| leads_away(target)) {
+                    self.add_link(target.trim(), "");
                 }
             }
+            "video" => self.load(tag, "poster"),
             "input" => {
                 if let Some(words) = field_words(tag) {
                     self.writer.write(&format!(" {words} "), false);
@@ -163,9 +201,7 @@ impl Reader {
             }
             _ => {}
         }
-        if let Some(source) = tag.attribute("background") {
-            self.picture(source.trim());
-        }
+        self.load(tag, "background");
         if let Some(style) = tag.attribute("style") {
             for source in urls(&style) {
                 self.picture(source);
@@ -185,15 +221,26 @@ impl Reader {
         let Some((target, start)) = self.link.take() else {
             return;
         };
+        let words = self.writer.text.get(start..).unwrap_or_default();
+        let label = super::links::label(words);
+        self.add_link(&target, &label);
+    }
+
+    fn add_link(&mut self, target: &str, label: &str) {
         if self.links.len() == MAX_LINKS {
             self.is_cut = true;
             return;
         }
-        let words = self.writer.text.get(start..).unwrap_or_default();
         self.links.push(Link {
-            target: super::links::shortened(&target),
-            label: super::links::label(words),
+            target: super::links::shortened(target),
+            label: label.to_owned(),
         });
+    }
+
+    fn load(&mut self, tag: &Tag<'_>, attribute: &str) {
+        if let Some(source) = tag.attribute(attribute) {
+            self.picture(source.trim());
+        }
     }
 
     /// The other sizes of a picture may be other pictures.
@@ -237,36 +284,4 @@ fn field_words<'t>(tag: &'t Tag<'_>) -> Option<Cow<'t, str>> {
 fn is_description(words: &str) -> bool {
     let words = words.trim();
     !words.is_empty() && (words.contains(' ') || !words.contains('.'))
-}
-
-fn urls(style: &str) -> impl Iterator<Item = &str> {
-    style.split("url(").skip(1).filter_map(|rest| {
-        let (source, _) = rest.split_once(')')?;
-        Some(source.trim_matches(['"', '\'', ' ']))
-    })
-}
-
-/// The names of the pictures that a page takes from its own message. Both
-/// spellings of "@" occur.
-pub(crate) fn embedded(markup: &str) -> HashSet<String> {
-    embedded_addresses(markup)
-        .map(|(_, address)| address.replace("%40", "@"))
-        .collect()
-}
-
-/// What follows each `cid:` in a page, and where it stands. An address without
-/// an end is left out, so that a page full of them costs little.
-pub(crate) fn embedded_addresses(markup: &str) -> impl Iterator<Item = (usize, &str)> {
-    markup
-        .match_indices("cid:")
-        .take(MAX_EMBEDDED)
-        .filter_map(|(at, scheme)| {
-            let start = at + scheme.len();
-            let rest = &markup[start..];
-            let mut near = rest.bytes().take(MAX_ADDRESS + 1);
-            let end =
-                near.position(|sign| b"\"'()<>".contains(&sign) || sign.is_ascii_whitespace());
-            let end = end.or((rest.len() <= MAX_ADDRESS).then_some(rest.len()))?;
-            Some((start, &rest[..end]))
-        })
 }
