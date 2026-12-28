@@ -13,6 +13,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   blocked until allowed.
 - Attachments: open, save, send, and drop files on a message.
 - Full-text search in local mail.
+- Search with fields for people, account, case number, type, place, state, content, dates
+  and folder. It repairs typing mistakes, finds file names and says what it could not
+  search. Mail is downloaded again once after the update.
 - Spam filter that learns on the computer.
 - Import of all accounts from Thunderbird and Mailspring at once.
 - A first look after the first start: how far each mailbox is, what may still need you
