@@ -49,6 +49,8 @@ writes dates, numbers and lists, and which numbers take which form.
 They come from the CLDR through ICU4X. `data/cldr.blob` holds what our languages
 need, 0.7 MB, 0.3 MB in the program. The data of the ICU crates would add
 2.8 MB. English uses the dates of Great Britain, and every language 24 hours.
+Irish, Luxembourgish and Maltese lack some patterns there and would get American
+ones with the month first; `rules/dates.rs` puts their day first.
 
 The blob belongs to the version of the ICU crates. After an update, or for a new
 language, make it again with the same version of the tool, the sources that this

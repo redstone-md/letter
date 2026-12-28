@@ -57,8 +57,15 @@ pub enum Shape {
 
 const SHAPES: usize = Shape::ShortMonth as usize + 1;
 
-/// One formatter for each shape, in their order.
-pub struct Dates([Formatter; SHAPES]);
+/// The CLDR lacks some patterns of these languages and lends them the American
+/// ones: `Nollaig 28, 2026`.
+const LENT: [&str; 3] = ["ga", "lb", "mt"];
+
+pub struct Dates {
+    /// One for each shape, in their order.
+    formatters: [Formatter; SHAPES],
+    is_lent: bool,
+}
 
 impl Dates {
     pub fn read(locale: &Locale) -> Self {
@@ -75,7 +82,7 @@ impl Dates {
                 ),+]
             };
         }
-        Self(formatters![
+        let formatters = formatters![
             T::hm(),
             E::short(),
             E::short().with_time_hm(),
@@ -93,14 +100,41 @@ impl Dates {
             E::long(),
             M::long(),
             M::medium(),
-        ])
+        ];
+        Self {
+            formatters,
+            is_lent: LENT.contains(&locale.id.language.as_str()),
+        }
     }
 
     pub fn write(&self, shape: Shape, at: NaiveDateTime) -> String {
+        let own = self.is_lent.then(|| self.compose(shape, at)).flatten();
+        own.unwrap_or_else(|| self.format(shape, at))
+    }
+
+    /// The lent shapes, put together from those that the language has.
+    fn compose(&self, shape: Shape, at: NaiveDateTime) -> Option<String> {
+        let part = |shape| self.write(shape, at);
+        let (first, between, last) = match shape {
+            Shape::ShortDay => {
+                let date = part(Shape::ShortDate);
+                let day = date.strip_suffix(&part(Shape::Year))?;
+                return Some(day.trim_end_matches([',', ' ']).to_owned());
+            }
+            Shape::Date => (Shape::Day, " ", Shape::Year),
+            Shape::DateTime => (Shape::Date, ", ", Shape::Time),
+            Shape::WeekdayDay => (Shape::WholeWeekday, ", ", Shape::Day),
+            Shape::WeekdayDayTime => (Shape::WeekdayDay, ", ", Shape::Time),
+            _ => return None,
+        };
+        Some([part(first), part(last)].join(between))
+    }
+
+    fn format(&self, shape: Shape, at: NaiveDateTime) -> String {
         match converted(at) {
             // Bulgarian adds the word for hours to a time, before a weekday even
             // twice. 14:05 is understood without it.
-            Some(moment) => self.0[shape as usize]
+            Some(moment) => self.formatters[shape as usize]
                 .format(&moment)
                 .to_string()
                 .replace(" ч.", ""),

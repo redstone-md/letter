@@ -85,6 +85,9 @@ fn dates_keep_the_order_and_the_signs_of_the_language() {
         ("el", Shape::Time, "14:05"),
         ("sr-Latn", Shape::Day, "28. decembar"),
         ("en-XA", Shape::Day, "28 December"),
+        ("ga", Shape::Date, "28 Nollaig 2026"),
+        ("lb", Shape::WeekdayDay, "Méindeg, 28. Dezember"),
+        ("mt", Shape::ShortDay, "28 ta’ Diċ"),
     ] {
         let written = rules(tag).date(shape, moment);
         assert_eq!(written, words, "{tag} {shape:?}");

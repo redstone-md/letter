@@ -2,7 +2,7 @@
 
 use chrono::{DateTime, Datelike, Days, Local, NaiveDate, NaiveTime, Utc};
 use letter_core::fold;
-use letter_language::Language;
+use letter_language::{Language, Shape};
 use rust_i18n::t;
 
 use crate::shared::{
@@ -37,7 +37,7 @@ pub fn read_time(text: &str, now: DateTime<Utc>, language: Language) -> Option<D
     let (mut day, mut time) = (None, None);
     let (mut number, mut month) = (None, None);
     for word in words.filter(|word| !word.is_empty()).take(MOST_WORDS) {
-        if let Some(date) = read_date(word, today) {
+        if let Some(date) = read_date(word, today).or_else(|| known.date(word, today)) {
             day = Some(date);
         } else if let Some(clock) = read_clock(word) {
             time = Some(clock);
@@ -99,7 +99,18 @@ impl Vocabulary {
 
     /// `at`, `on`, and what else stands beside a time without a meaning.
     fn is_small(&self, word: &str) -> bool {
+        let mut languages = self.0.iter();
         self.is_said("later.small_words", word)
+            || languages.any(|language| language.rules().is_date_filler(word))
+    }
+
+    /// `02-14` in Lithuanian. Elsewhere it may as well be the other way round.
+    fn date(&self, word: &str, today: NaiveDate) -> Option<NaiveDate> {
+        let (month, day) = word.split_once('-')?;
+        let date = next_date(day.parse().ok()?, month.parse().ok()?, today)?;
+        let rules = self.0[0].rules();
+        let shown = rules.date(Shape::ShortDay, date.and_time(MORNING));
+        (shown == word).then_some(date)
     }
 
     fn month(&self, word: &str) -> Option<u32> {
@@ -200,6 +211,26 @@ mod tests {
         ] {
             assert_eq!(read_time(text, now, language("ru")), None, "{text}");
         }
+    }
+
+    #[test]
+    fn every_language_reads_the_dates_that_it_shows() {
+        let now = local(NaiveDate::from_ymd_opt(2026, 12, 28).unwrap(), MORNING);
+        let mut wrong = Vec::new();
+        for language in Language::all() {
+            for month in 1..=12 {
+                let day = NaiveDate::from_ymd_opt(2027, month, 14).unwrap();
+                for shape in [Shape::Day, Shape::ShortDay] {
+                    let shown = language.rules().date(shape, day.and_time(MORNING));
+                    // Basque adds an ending to the number.
+                    let read = read_time(&shown.replace("(a)", ""), now, language);
+                    if read != Some(local(day, MORNING)) {
+                        wrong.push(format!("{language:?}: {shown}"));
+                    }
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:#?}");
     }
 
     #[test]
