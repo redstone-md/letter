@@ -3,7 +3,7 @@
 mod demo;
 pub mod dry_run;
 pub mod gateway;
-mod keys;
+pub mod keys;
 pub mod launch;
 pub mod mcp;
 pub mod presence;
