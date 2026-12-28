@@ -98,7 +98,7 @@ impl Mailbox {
 
 impl HealthState {
     /// Reads what was stored about an account, before its first connection.
-    pub(super) fn load(
+    pub(crate) fn load(
         &mut self,
         accounts: &[Account],
         log: &dyn HealthLog,
@@ -160,7 +160,7 @@ impl HealthState {
     }
 
     /// Takes in what synchronisation tells. True when the screen has to follow.
-    pub(super) fn hear(&mut self, event: &SyncEvent, now: DateTime<Utc>) -> bool {
+    pub(crate) fn hear(&mut self, event: &SyncEvent, now: DateTime<Utc>) -> bool {
         match event {
             SyncEvent::Started(account) => self.syncing.insert(account.clone()),
             SyncEvent::Finished(account) => {

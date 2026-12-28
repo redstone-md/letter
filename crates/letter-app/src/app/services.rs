@@ -94,7 +94,7 @@ impl Services {
         Ok(services)
     }
 
-    fn credentials(
+    pub(super) fn credentials(
         secrets: &Arc<dyn SecretStore>,
         settings: &Settings,
     ) -> anyhow::Result<Arc<Credentials>> {

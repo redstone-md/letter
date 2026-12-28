@@ -30,6 +30,9 @@ struct Arguments {
 enum Command {
     /// Serve local mail, read-only, to an AI client over MCP.
     Mcp,
+    /// Try the rules on your real mail and write a report. It only reads:
+    /// nothing is marked, moved or sent, and Letter's own data stays as it is.
+    DryRun(app::dry_run::Options),
 }
 
 fn main() -> anyhow::Result<()> {
@@ -41,6 +44,7 @@ fn main() -> anyhow::Result<()> {
     let arguments = Arguments::parse();
     match arguments.command {
         Some(Command::Mcp) => app::mcp::serve(),
+        Some(Command::DryRun(options)) => app::dry_run::run(&options),
         None => app::launch::run(arguments.demo),
     }
 }

@@ -43,6 +43,9 @@ use self::{
 };
 use super::spam_filter::SpamFilter;
 
+/// Turns of `Desk::finish`, each of up to ten thousand messages.
+const MOST_TURNS: usize = 200;
+
 /// Everything that decides where mail stands, put together once.
 pub struct Desk {
     pub evidence: Arc<EvidenceMaker>,
@@ -101,6 +104,19 @@ impl Desk {
     /// What synchronisation hands new messages to.
     pub fn intake(&self) -> Arc<dyn Intake> {
         self.intake.clone()
+    }
+
+    /// Goes on until nothing waits or depends on something that changed, and
+    /// counts. For a dry run, which has an end.
+    pub fn finish(&self) -> Result<Balance, Fault> {
+        self.repair.catch_up()?;
+        // Mail that keeps changing the places of others must not go on for ever.
+        for _ in 0..MOST_TURNS {
+            if self.repair.settle()? == 0 {
+                break;
+            }
+        }
+        Balance::check(&self.store, &self.repair)
     }
 
     /// Analyses everything that waits, at once. For the demo and for tests.
