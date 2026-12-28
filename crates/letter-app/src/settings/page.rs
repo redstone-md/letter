@@ -81,12 +81,6 @@ impl SettingsPage {
                 |settings, on| settings.pictures.show_always = on,
                 cx,
             ))
-            .child(self.switch(
-                "mcp",
-                settings.mcp_server,
-                |settings, on| settings.mcp_server = on,
-                cx,
-            ))
     }
 
     /// The mailboxes have a page of their own, which a narrow sidebar shows no
