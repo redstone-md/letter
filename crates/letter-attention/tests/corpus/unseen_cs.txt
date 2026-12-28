@@ -1,0 +1,57 @@
+# Written after the word lists, with other wordings; some without accents.
+abuse ask at=2026-12-29T10:00 suspended | Útok z vaší IP adresy :: Dobrý den,\n\nz vašeho serveru 192.0.2.14 jsme zaznamenali skenování portů. Prověřte to prosím a dejte nám vědět do 24 hodin. V opačném případě stroj odpojíme od sítě.\n\nS pozdravem\nbezpečnostní tým
+abuse ask at=2027-01-02T10:00 closed | Nárok držitele práv :: Na vašem webu jsou cizí fotografie. Máte pět dní na jejich odstranění, poté bude web smazán.
+suspended overdue | Hosting vypnut :: Platbu za listopad jsme stále nedostali, servery jsou proto odstavené.
+suspended ask at=2026-12-31 | Kredit :: Na účtu zbývá 12 korun. Dobijte ho do 31. prosince, aby služby nebyly vypnuty.
+closed ask ~expires at=2027-01-31 | Tarif končí :: Starý tarif rušíme. Do 31. ledna přejděte na jiný, jinak data smažeme.
+expires at=2027-01-12T00:00 | Občanský průkaz :: Platnost vašeho průkazu končí 12. 1. 2027.
+expires ask at=2027-01-10 | domena example.org :: Vase domena brzy vyprsi. Prodluzte ji prosim do 10. ledna.
+unpaid ask at=2027-01-02T10:00 | Inkaso :: Inkaso se nezdařilo, na účtu není dost peněz. Doplňte prosím zůstatek během 5 dnů.
+overdue ask at=2027-01-08 | Odsouhlasení salda :: Podle našich údajů dlužíte 2 400 Kč. Částku prosím převeďte do pátku 8. ledna.
+legal overdue | Poslední upozornění :: Dluh jsme předali vymahačům, dále se bude řešit u soudu.
+legal ask at=2027-01-20T09:30 | Předvolání :: Musíte se dostavit k soudu 20. ledna 2027 v 9:30.
+legal ask at=2027-01-12T10:00 | Pokuta :: Byla vám uložena pokuta. Je třeba ji zaplatit do 15 dnů.
+suspended ask | Podezřelá platba :: Vaši kartu jsme dočasně zablokovali. Zavolejte nám a platbu potvrďte.
+closed ask at=2027-03-28T10:00 | Neaktivní schránka :: Rok jste se nepřihlásili. Za tři měsíce vaši schránku smažeme. Chcete-li ji zachovat, přihlaste se.
+question ask | Výlet :: Ahoj! Jdeš ještě s námi? Jestli jo, vezmi stan.
+question | Re: Zahrada :: Domluveno. Která barva se ti líbí víc?
+ask question at=2026-12-30 | Cisla do rozpoctu :: Ahoj Marku, dodelavam rozpocet a chybi mi jen tvoje cisla. Muzes mi je poslat do stredy?\n\nDiky\nJana
+ask at=2027-01-04T09:00 | Pohovor :: Potvrďte prosím pohovor do pondělí, 9:00.
+ask | Podpis :: Smlouva je hotová, chybí jen váš podpis.
+ask at=2027-01-15 | Výlet třídy :: Vážení rodiče, souhlas je třeba odevzdat do 15. ledna.
+ask now | Výpadek :: Připojte se prosím okamžitě k hovoru, potřebujeme vás.
+ask at=2027-01-06 | Vízum :: Velvyslanectví žádá o doplnění chybějících dokladů do 6. ledna.
+suspended at=2027-01-02T00:00 overdue | Elektřina :: Kvůli nezaplaceným fakturám vám 2. ledna odpojíme elektřinu.
+ended case=45121 | Požadavek č. 45121 vyřešen :: Váš požadavek č. 45121 vyřešil síťový tým.
+ended | Dotaz vyřízen :: Váš dotaz jsme označili za vyřízený. Hezký den!
+ending closed ask at=2027-01-02T10:00 | Čekáme na vás :: Stále čekáme na vaši odpověď. Za 5 dnů bez odpovědi se tiket automaticky uzavře.
+receipt case=77120 | Založen tiket 77120 :: Dobrý den, vaše zpráva k nám dorazila a dostala číslo 77120. Kolega se na ni brzy podívá.
+receipt | Děkujeme, že jste napsali :: Toto je automatické potvrzení, že jsme vaši zprávu obdrželi. Obvykle odpovídáme do jednoho pracovního dne.
+absence | Automatická odpověď: Rozpočet :: Do 7. ledna jsem na služební cestě, poštu čtu jen občas.
+absence | Nepřítomnost: Rozpočet :: Vrátím se 11. ledna, pište Anně.
+file | Rozpočet :: Dobrý den, rozpočet přikládám.
+file | Sken :: V příloze je podepsaný výtisk.
+elsewhere | Oznámení banky :: V aplikaci banky na vás čeká nový dokument.
+panel ask | Potřebujeme vyjádření :: Potřebujeme vaše vyjádření. Odpovědi přijímáme pouze přes formulář v panelu, e-maily nečteme.
+abuse suspended | Inzerát stažen :: Váš inzerát porušuje pravidla tržiště, profil je dočasně omezen.
+- | Monitoring :: web-1 je zase online, výpadek trval 4 minuty. Nemusíte nic dělat.
+- | Začal útok :: Útok na 192.0.2.14 začal v 10:02. Filtry běží, služba funguje.
+- | Účtenka :: Děkujeme! Z karty jsme strhli 120 Kč. Účtenka je ve vašem účtu.
+- | Balík je na cestě :: Kurýr ho přiveze zítra mezi 9. a 12. hodinou.
+- | Zbývají 2 dny :: Slevy až 70 % na boty a bundy. Jen do středy!
+~ask | Webinář zdarma :: Zaregistrujte se do 12. ledna a záznam máte jako dárek.
+- | Nové přihlášení :: Do vašeho účtu se někdo přihlásil z Prahy. Pokud jste to byli vy, nemusíte nic dělat.
+- | Nové podmínky :: Od 1. února platí nové zásady ochrany soukromí. Není potřeba nic dělat.
+- | Přání :: Veselé Vánoce a šťastný nový rok!
+- | Verze 4.2 :: Opraveno: relace končila příliš brzy. Opraveno: okno se zavřelo při prázdném seznamu.
+- | Nabídky práce :: 12 nových nabídek podle vašeho hledání.
+- | Zálohování :: Záloha web-1 dokončena. Bez chyb, 3 soubory přeskočeny.
+- | Kino :: Moc jsme si to užili, díky za pozvání!
+- | Newsletter :: Jak se vyhnout zablokování účtu: deset rad pro prodejce. Čtěte na blogu.
+- | Knihovna :: Knihovna bude od 24. prosince do 2. ledna zavřená.
+- | Anketa :: Řekněte nám, jak se vám u nás líbilo. Anketa zabere 2 minuty a končí v pátek.
+- | Heslo změněno :: Vaše heslo bylo změněno. Pokud jste to nebyli vy, obraťte se na podporu.
+- | Výpis :: Výpis z karty za prosinec. Nic neplatíte.
+- | Oprava silnice :: Ulice bude do 10. ledna uzavřena pro auta.
+- | Článek :: Jak pekárna za šest měsíců zdvojnásobila prodej.
+- | Zápis :: Poznámky ze schůzky: chyba přihlášení je opravená, dál export.

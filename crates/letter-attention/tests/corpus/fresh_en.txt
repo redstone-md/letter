@@ -1,0 +1,31 @@
+# Written last and never used to choose a word; see `language_corpus.rs`.
+abuse ask at=2026-12-30T10:00 suspended ~case=88213 | Spam complaint 88213 :: Hello,\n\nseveral recipients reported unsolicited mail sent by your server. Please clean the machine and send us a short report within 48 hours, or we will be forced to block port 25.\n\nBest regards\nTrust and Safety
+abuse suspended ~ask | Phishing page :: A phishing page was found on shop.example.org. The site has been disabled until you clean it up.
+expires at=2026-12-31T00:00 | Your trial :: Your subscription ends on 31 December.
+expires ask at=2027-01-04T00:00 | Backup plan :: Your backup plan runs out next week. Please renew before Monday, 4 January.
+unpaid ask | Direct debit returned :: The bank returned our direct debit. Please check your account details and pay the invoice by transfer.
+overdue closed ask at=2027-01-04T10:00 | Final notice :: Invoice 5531 is 30 days past due. Pay within 7 days or your account will be terminated.
+legal ask at=2027-01-11T10:00 ~abuse ~file | Notice of claim :: We represent Nordfilm. You have shared a protected film. Sign the attached declaration within 14 days to avoid court proceedings.
+suspended at=2027-01-05T00:00 | Planned disconnection :: Your internet connection will be cut off on January 5.
+closed ask | Storage full :: Your mailbox is over quota. Old messages will be deleted unless you free some space.
+ask at=2026-12-29T17:00 ~question | Slides :: Hi, could you send me the slides by tomorrow 5 pm? I still have to print them.
+ask at=2027-01-01 | Rent contract :: Please return the signed copy no later than 1 January.
+question | Weekend :: Would Saturday work for you?
+ask question | Bike :: Is the bike still for sale? Please call me in the evening.
+ask at=2026-12-28 | Doctor's appointment :: You need to confirm your appointment today, otherwise we will give it to someone else.
+ended case=99120 | Case 99120 :: Case 99120 is now closed. Thank you for your patience.
+ending closed ~ask | Ticket update :: If we don't hear from you, this ticket will be closed.
+receipt case=5561 | [Ticket#5561] Your request :: Thank you for contacting us. Your request has been received and a member of staff will answer it shortly.
+absence | Automatic reply: Offer :: I am on parental leave until March. Please contact Anna in urgent cases.
+file ~ask | Contract :: Please find attached the contract.
+elsewhere | New document :: A new document is available in your customer portal.
+- | Maintenance :: We will restart our mail servers on 5 January between 2 and 4 am. You do not need to take any action.
+- | Order shipped :: Your order was shipped today and will arrive within 3 days.
+- | Attack ended :: The attack on 192.0.2.14 ended after 12 minutes. Your server was reachable the whole time.
+- | Payment received :: We received your payment of EUR 24. Thank you!
+- | Year in review :: You listened to 320 hours of music this year.
+- | Meeting notes :: We agreed on the blue version. Peter orders the paper.
+- | New comment :: Tom commented on your photo: what a view!
+- | Welcome :: Your account is ready. Have fun!
+- | Security digest :: This month 14 vulnerabilities were closed in popular plugins.
+- | Price change :: Our prices for new customers go up on 1 February. Nothing changes for you.

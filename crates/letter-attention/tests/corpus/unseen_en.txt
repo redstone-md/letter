@@ -1,0 +1,61 @@
+# Written after the word lists, with other wordings; see `language_corpus.rs`.
+abuse ask at=2026-12-29T10:00 suspended case=AB-20417 | [Abuse ID: AB-20417] Complaint about 192.0.2.14 :: Dear customer,\n\nwe have been notified of port scans coming from your server. Kindly look into this and get back to us within 24h. Should we not receive an answer, we will have to null-route the address.\n\nKind regards,\nHost Nord Abuse Desk
+suspended ask at=2027-01-02T10:00 | Copyright issue with your website :: Hello,\n\na rights owner has asked us to take down pages on your site. You have five days to remove them. After that your hosting is going to be switched off.
+abuse ask ~at=2026-12-28T23:59 ~now | Your VPS is attacking others :: Our network team noticed that your virtual machine takes part in a DDoS attack. Stop this at once and tell us what happened by the end of today.
+suspended overdue ~ask | Hosting suspended for non-payment :: We didn't receive any money for October and November. The machines are offline now.
+closed ask at=2027-01-31 | We're retiring the old plan :: The Classic plan will be discontinued. Move to another plan by 31 January or your sites get deleted.
+expires ask ~at=2027-01-12T00:00 ~at=2027-01-12 | example.org needs renewal :: Your domain is due for renewal on 12 Jan. Renew it in the panel to keep it.
+expires at=2027-01-27T10:00 | TLS certificate :: The certificate of mail.example.org runs out in 30 days.
+unpaid ask at=2027-01-02T10:00 suspended | We couldn't process your payment :: Your card was declined. Please add another card within the next 5 days, otherwise access will be paused.
+overdue ask at=2027-01-08 | Account statement :: Our records show an open balance of EUR 120.40. Kindly transfer the amount no later than Friday, 8 January.
+overdue legal | Third reminder :: Despite two reminders the invoice has not been paid. We are passing the claim to our lawyers and a court.
+legal ask at=2027-01-20T09:30 | Hearing :: The district court requires you to appear on 20 January 2027 at 9:30.
+closed at=2027-01-31T00:00 | Your lease :: Your lease is being terminated effective 31 January 2027.
+suspended ask | Unusual sign-in :: We've temporarily frozen your card after a suspicious payment. Call us to confirm the payment was yours.
+closed ask at=2027-03-28T10:00 | Inactive mailbox :: Because you haven't logged in for a year, we'll remove your mailbox in three months. Sign in to keep it.
+ask at=2027-01-11 | Annual report :: The authority still needs your annual report. Filing deadline: 11 January 2027
+question ask | Trip :: Hey! Are you still up for the hike? If so, bring your tent.
+- | Keys :: found your keys, they are with the neighbour
+question | Re: Garden :: Sounds good. Which colour do you prefer, though?
+question ask at=2026-12-30 | Budget numbers :: Hi Marek,\n\nI'm finishing the budget and only your numbers are missing. Can you get them to me by Wednesday?\n\nThanks\nJana
+ask at=2027-01-04T09:00 | Interview :: We'd like you to confirm the interview until Monday, 9 am.
+ask | Signature :: The contract is ready, it only needs your signature.
+ask at=2027-01-15 | School trip :: Parents, the consent form has to be handed in by the 15th of January.
+ask now | Outage :: All hands: we need you on the call right away.
+question ask at=2026-12-29T10:00 | Phone number :: Would you mind sending me his number within a day?
+ended case=INC0045121 | INC0045121 resolved :: Your incident INC0045121 was resolved by the network team.
+ended | Request solved :: We've marked your request as solved. Have a nice day.
+ending closed ask ~at=2027-01-02T10:00 | Waiting for you :: We're still waiting for your reply. The case closes automatically after 5 days without an answer.
+receipt case=77120 | Ticket 77120 created :: Hello, your message reached us and was given ticket number 77120. An agent will look at it soon.
+receipt | Thanks for reaching out :: This is an automatic confirmation that we got your enquiry. We reply to most enquiries within one business day.
+absence | Out of the office Re: Quote :: Thanks for your mail. I'm travelling until 7 January and will read mails only now and then.
+absence | Auto: Re: Quote :: Our office is closed for the holidays. I'm back on 4 January.
+file | Quote :: Hello, the quote is attached. Best, Tom
+file | Scan :: Enclosed is the signed copy.
+~ask elsewhere | Secure message :: Your bank sent you a secure message. Please sign in to your account to view it.
+panel ask | Statement needed :: We need your statement. Answer only through our abuse form, mails to this address are not read.
+abuse suspended ~ask ~closed | Listing removed :: Your ad breaches our guidelines and your profile was put on hold. You can appeal by writing to us.
+ask at=2027-01-06 | Visa :: The embassy asks that you hand in the missing papers by 6 Jan.
+suspended ~overdue at=2027-01-02T00:00 | Power :: Electricity at your address will be disconnected on 2 January because of unpaid bills.
+- | Uptime :: web-1 is back online after 4 minutes. No response from you is needed.
+- | DDoS mitigation started :: Attack on 192.0.2.14 started at 10:02. Our filters are active, your service keeps running.
+- | Invoice 2026-311 :: Thanks! We charged your card EUR 12.00. The receipt is in your account.
+- | Your parcel is on its way :: The courier will deliver it tomorrow between 9 and 12.
+- | Only 2 days left :: Up to 70 % off boots and coats. Ends Wednesday!
+~ask | Free webinar :: Register before 12 January and get the slides for free.
+- | New sign-in :: We noticed a new sign-in to your account from Prague. If this was you, you don't need to do anything.
+- | Terms update :: We are updating our privacy policy on 1 February. You don't have to do anything.
+- | Holiday greetings :: Merry Christmas and a happy new year from all of us.
+- | Release notes 4.2 :: Fixed: sessions that expired too early. Fixed: the window closed when the list was empty.
+~ask | Job alert :: 12 new jobs match your search. Apply today.
+~ended | Commit :: anna closed issue 118: button disabled after reload.
+- | Backup report :: Backup of web-1 completed. 0 errors, 3 files skipped.
+- | Movie night :: We had a great time, thank you for having us!
+- | Newsletter :: How to avoid account suspension: ten tips for shop owners. Read more on our blog.
+- | Library :: The library will be closed from 24 December to 2 January.
+- | Survey :: Tell us how we did. The survey takes 2 minutes and closes on Friday.
+- | Password changed :: Your password was changed. If you did not do this, contact support.
+- | Statement :: Your bank statement for December. No payment is due.
+- | Road works :: Main street will be blocked for cars until 10 January.
+- | Case study :: How a bakery doubled its sales within six months.
+- | Sprint review :: Notes from today: the login bug is fixed, the export is next.

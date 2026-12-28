@@ -1,0 +1,67 @@
+# expected | subject :: text
+abuse ask at=2026-12-29T10:00 suspended | Stížnost na váš server :: Obdrželi jsme stížnost na obsah vašeho serveru. Žádáme vás, abyste obsah odstranili do 24 hodin, jinak bude server zablokován.
+abuse ask at=2027-01-05 | Porušení autorských práv :: Zjistili jsme porušení autorských práv. Prosíme o vyjádření nejpozději do 5. ledna 2027.
+abuse ask at=2026-12-30T10:00 suspended case=88120417 | Tiket č. 88120417 :: Obdrželi jsme stížnost na IP adresu 192.0.2.14. Pokud neodpovíte do 48 hodin, budeme nuceni službu pozastavit.
+suspended | Oznámení :: Váš účet byl zablokován kvůli podezřelé aktivitě.
+suspended | Oznámení :: Přístup do vaší schránky byl omezen.
+suspended ask | Platba za hosting :: Abyste předešli vypnutí služby, dobijte si prosím kredit.
+suspended at=2027-01-10T00:00 | Oznámení :: Provoz serveru bude pozastaven 10. ledna.
+closed at=2027-01-15T00:00 | Zrušení účtu :: Váš účet bude zrušen 15. ledna 2027.
+closed | Smlouva :: Smlouva o poskytování služeb byla ukončena.
+closed at=2027-01-04T10:00 | Smazání dat :: Všechna data vašeho projektu budou smazána za 7 dní.
+expires at=2027-01-04T00:00 | Doména :: Platnost domény example.org vyprší 4. ledna.
+expires at=2026-12-31T10:00 | Předplatné :: Vaše předplatné končí za 3 dny.
+expires | Certifikát :: Platnost certifikátu vypršela.
+expires ask at=2027-01-10 | Licence :: Končí platnost vaší licence. Prodlužte ji nejpozději do 10. 1. 2027.
+unpaid | Platba :: Nepodařilo se strhnout platbu z vaší karty.
+unpaid ask | Platba neproběhla :: Vaše platba byla zamítnuta bankou. Aktualizujte prosím údaje o kartě.
+~ask overdue | Upomínka :: Evidujeme fakturu po splatnosti.
+overdue ask at=2027-01-04T10:00 | Druhá upomínka :: Faktura nebyla uhrazena. Žádáme vás o úhradu dlužné částky do týdne.
+legal overdue ask at=2027-01-11T10:00 | Předžalobní výzva :: Pokud dluh neuhradíte do 14 dnů, podáme žalobu k soudu.
+legal | Předvolání :: Bylo vám zasláno předvolání k soudu.
+legal | Exekuce :: Oznamujeme zahájení exekučního řízení.
+ask at=2027-01-01 | Zpráva :: Pošlete mi prosím podepsanou zprávu do pátku.
+question | Oběd :: Ahoj, můžeš ve čtvrtek?
+question | Byt :: Je byt ještě volný?
+ask | Návrh :: Podívej se prosím na smlouvu a napiš mi připomínky.
+ask at=2026-12-28T17:00 | Prezentace :: Potřebuji od tebe prezentaci dnes do 17:00.
+ask at=2026-12-29 | Nabídka :: Potvrďte prosím objednávku do zítřka.
+ask at=2026-12-31T10:00 | Dokumenty :: Máte 3 dny na doložení dokumentů.
+ask at=2027-01-05T12:00 | Formulář :: Vyplněný formulář je nutné vrátit do 5. ledna 2027 do 12:00.
+ask now | Incident :: Je nutné neprodleně přijmout opatření.
+ask at=2026-12-31T10:00 | Vyjádření :: Zašlete nám vyjádření do tří pracovních dnů.
+~ask ending closed | Požadavek :: Pokud neodpovíte, tiket bude uzavřen.
+ended | Tiket :: Váš tiket byl uzavřen.
+ended suspended case=417 | Tiket :: Tiket č. 417 uzavřen: neobdrželi jsme odpověď, IP adresa byla zablokována.
+- | Tiket :: Tiket ještě nebyl uzavřen.
+receipt case=5512 | Přijali jsme váš požadavek č. 5512 :: Děkujeme za zprávu. Váš požadavek jsme přijali a ozveme se vám do 24 hodin.
+receipt | Potvrzení přijetí :: Toto je automatická odpověď, neodpovídejte na ni. Vaši zprávu jsme obdrželi a brzy se vám ozveme.
+absence | Automatická odpověď: Smlouva :: Do 5. ledna mám dovolenou. V naléhavých případech kontaktujte kolegy.
+absence | Mimo kancelář :: Jsem mimo kancelář do pondělí.
+file | Smlouva :: V příloze zasílám smlouvu.
+file | Faktura :: Faktura viz příloha.
+elsewhere | Nová zpráva :: V zákaznické sekci máte novou zprávu. Přihlaste se a přečtěte si ji.
+elsewhere | Datová schránka :: Do vaší datové schránky byla dodána nová zpráva.
+panel ask at=2026-12-30T10:00 abuse | Stížnost :: Obdrželi jsme stížnost na váš web. Odpovězte do 48 hodin prostřednictvím formuláře v administraci.
+abuse suspended | Podmínky :: Váš účet byl vypnut kvůli porušení podmínek služby.
+abuse | Bezpečnost :: Z vašeho serveru se rozesílá spam.
+# mail that asks for nothing
+- | Útok na 192.0.2.14 :: Zjistili jsme útok na adresu 192.0.2.14. Provoz se filtruje. Není třeba nic dělat.
+- | Útok skončil :: Situace se vrátila do normálu, ochrana byla vypnuta.
+- | Vaše objednávka :: Objednávku jsme předali dopravci. Doručení trvá 2 až 3 dny.
+- | Vrácení peněz :: Peníze vám vrátíme do 5 pracovních dnů.
+- | Slevy :: Sleva 50 % na vše! Akce končí 31. prosince.
+- | Poslední šance :: Nabídka vyprší za 24 hodin. Nakupujte hned.
+- | Kód :: Ověřovací kód je 482913. Platnost kódu vyprší za 10 minut.
+- | Obnovení hesla :: Klikněte na odkaz. Odkaz vyprší za 24 hodin. Pokud jste o obnovení nežádali, tuto zprávu ignorujte.
+- | Platba přijata :: Děkujeme, platbu jsme přijali. Nemáte žádný nedoplatek.
+- | Odstávka :: 5. ledna aktualizujeme síť. Váš server nebude vypnut.
+- | Přehled :: Deset receptů na zimu. Tento e-mail dostáváte, protože odebíráte novinky.
+- | Vítejte :: Váš server je připraven. Pokud máte dotazy, napište nám.
+- | Přihlášení :: Pokus o přihlášení z nového zařízení byl zablokován. Váš účet je v bezpečí.
+- | Ahoj :: Díky za včerejší večer, bylo to moc fajn.
+- | Otevírací doba :: Naše prodejna je 1. ledna zavřená.
+- | Přístup :: Váš účet byl odblokován.
+- | Sdělení :: Tato zpráva je důvěrná. Pokud nejste zamýšleným příjemcem, neprodleně ji smažte.
+- | Hlášení :: Za posledních 24 hodin jsme odfiltrovali tři útoky na váš server.
+- | Podpora :: Odpovídáme do 24 hodin.

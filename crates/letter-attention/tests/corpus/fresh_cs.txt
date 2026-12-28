@@ -1,0 +1,31 @@
+# Written last and never used to choose a word.
+abuse ask at=2026-12-30T10:00 suspended | Stížnost na spam 88213 :: Dobrý den,\n\nněkolik příjemců si stěžovalo na nevyžádanou poštu z vašeho serveru. Vyčistěte prosím stroj a pošlete nám krátkou zprávu do 48 hodin, jinak budeme muset zablokovat port 25.\n\nOddělení bezpečnosti
+abuse suspended ~ask | Phishing :: Na webu shop.example.org byla nalezena phishingová stránka. Web je vypnutý, dokud ji neodstraníte.
+expires at=2026-12-31T00:00 | Zkušební období :: Vaše předplatné končí 31. prosince.
+expires ask at=2027-01-04 | Zálohování :: Příští týden vyprší tarif zálohování. Prodlužte ho prosím do pondělí 4. ledna.
+unpaid ask | Vrácená platba :: Banka platbu zamítla. Zkontrolujte údaje a uhraďte fakturu převodem.
+overdue closed ask at=2027-01-04T10:00 | Poslední výzva :: Faktura 5531 je 30 dní po splatnosti. Uhraďte ji do 7 dnů, nebo bude smlouva ukončena.
+legal ask at=2027-01-11T10:00 ~abuse ~file | Předžalobní výzva :: Zastupujeme držitele práv. Podepište přiložené prohlášení do 14 dnů, abyste předešli soudnímu řízení.
+suspended at=2027-01-05T00:00 | Plánované odpojení :: 5. ledna vám odpojíme internet.
+closed ask | Plná schránka :: Schránka je plná. Staré zprávy budou smazány, pokud neuvolníte místo.
+ask at=2026-12-29T17:00 | Prezentace :: Ahoj, pošli mi prosím prezentaci do zítřka do 17:00. Ještě ji musím vytisknout.
+ask at=2027-01-01 | Nájemní smlouva :: Podepsaný výtisk prosím vraťte nejpozději 1. ledna.
+question | Víkend :: Hodí se ti sobota?
+ask question | Kolo :: Je kolo ještě na prodej? Zavolejte mi prosím večer.
+ask at=2026-12-28 | Objednání k lékaři :: Potvrďte prosím termín ještě dnes, jinak ho dáme někomu jinému.
+ended case=99120 | Požadavek 99120 :: Požadavek 99120 byl uzavřen. Děkujeme za trpělivost.
+ending closed ~ask | Aktualizace tiketu :: Pokud neodpovíte, tiket bude uzavřen.
+receipt case=5561 | [Požadavek #5561] Váš dotaz :: Děkujeme za váš dotaz. Přijali jsme ho a kolega vám brzy odpoví.
+absence | Automatická odpověď: Nabídka :: Do března jsem na rodičovské dovolené. V naléhavých případech pište Anně.
+file | Smlouva :: Smlouva je v příloze.
+elsewhere | Nový dokument :: V zákaznickém portálu je k dispozici nový dokument.
+- | Údržba :: 5. ledna mezi 2. a 4. hodinou restartujeme poštovní servery. Nemusíte nic dělat.
+- | Objednávka odeslána :: Vaše objednávka byla dnes odeslána a dorazí do 3 dnů.
+- | Útok skončil :: Útok na 192.0.2.14 skončil po 12 minutách. Server byl celou dobu dostupný.
+- | Platba přijata :: Přijali jsme vaši platbu 240 Kč. Děkujeme!
+- | Ohlédnutí za rokem :: Letos jste poslouchali hudbu 320 hodin.
+- | Zápis z porady :: Vybrali jsme modrou variantu. Petr objedná papír.
+- | Nový komentář :: Tom napsal k vaší fotce: to je výhled!
+- | Vítejte :: Váš účet je připraven. Ať se vám u nás líbí!
+- | Bezpečnostní přehled :: Tento měsíc bylo v oblíbených pluginech uzavřeno 14 zranitelností.
+- | Nové ceny :: Od 1. února zdražíme pro nové zákazníky. Pro vás se nic nemění.

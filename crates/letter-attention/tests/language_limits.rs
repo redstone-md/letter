@@ -1,0 +1,71 @@
+//! Long, hostile and empty mail.
+
+mod language_support;
+
+use std::time::{Duration, Instant};
+
+use language_support::{plain, read};
+use letter_attention::{TextFacts, What, WordRules};
+use letter_core::{Alternative, AlternativeKind, MessageContent};
+
+fn has_loss(facts: &TextFacts) -> bool {
+    facts
+        .findings
+        .iter()
+        .any(|found| matches!(found.what, What::Loss(_)))
+}
+
+#[test]
+fn the_middle_of_a_long_text_is_left_out_and_reported() {
+    let filler = "Nothing to see here, just words that fill the page.\n\n";
+    let demand = "Your server will be suspended.\n\n";
+    let long = |before: usize, after: usize| {
+        plain(
+            "Report",
+            &[filler.repeat(before), demand.into(), filler.repeat(after)].concat(),
+        )
+    };
+    assert!(has_loss(&read(long(10, 400))));
+    assert!(has_loss(&read(long(400, 10))));
+    assert!(!has_loss(&read(long(250, 250))));
+    assert!(WordRules::leaves_a_middle(&long(250, 250)));
+    assert!(!WordRules::leaves_a_middle(&long(20, 20)));
+}
+
+/// Mail is written by strangers: nothing in it may stop or slow the program.
+#[test]
+fn hostile_text_neither_panics_nor_takes_long() {
+    read(plain("", "The word lists are ready now."));
+    let texts = [
+        ".".repeat(100_000),
+        "?!".repeat(50_000),
+        "a".repeat(100_000),
+        "x@".repeat(50_000),
+        "1.".repeat(50_000),
+        "24 24 24 hours days ".repeat(5_000),
+        "please reply by within before until ".repeat(3_000),
+        "ваш сервер не будет не будет ".repeat(3_000),
+        "если вы не ".repeat(5_000),
+        "\u{200b}\u{ad}\u{301}".repeat(20_000),
+        "и\u{306}🦀ß\u{0}\r\n".repeat(10_000),
+        "by 99.99.9999 99:99 31.02.0000 4294967296 days ".repeat(2_000),
+        "[](<>)\"'«»".repeat(10_000),
+    ];
+    for text in texts {
+        let mut content = plain(&text, &text);
+        let html = Alternative::whole(AlternativeKind::Html, text.clone());
+        content.alternatives.push(html);
+        let started = Instant::now();
+        let facts = read(content);
+        let taken = started.elapsed();
+        let start: String = text.chars().take(20).collect();
+        assert!(taken < Duration::from_secs(5), "{start:?} took {taken:?}");
+        assert!(facts.findings.len() <= 400, "{start:?}");
+    }
+}
+
+#[test]
+fn an_empty_mail_says_nothing() {
+    let facts = read(MessageContent::default());
+    assert!(facts.findings.is_empty() && facts.automatic.is_none());
+}
