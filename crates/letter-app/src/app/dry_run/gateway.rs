@@ -43,4 +43,8 @@ impl MailGateway for ReadingGateway {
     async fn set_flagged(&self, _: &Account, _: MessageId, _: bool) -> Result<(), MailError> {
         Err(refused())
     }
+
+    async fn restore_to_inbox(&self, _: &Account, _: &[u8]) -> Result<(), MailError> {
+        Err(refused())
+    }
 }
