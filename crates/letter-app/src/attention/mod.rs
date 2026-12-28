@@ -4,6 +4,7 @@ mod action_bar;
 mod case_row;
 mod choices;
 mod claim;
+mod day_shelf;
 mod envelope;
 mod first_look;
 mod group_words;
@@ -29,6 +30,7 @@ mod waited_for;
 mod why;
 mod why_reach;
 
+pub use day_shelf::DayShelf;
 pub use later::LaterPage;
 pub use now::NowPage;
 pub use reason_list::{doubts, why_here};

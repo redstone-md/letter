@@ -34,6 +34,7 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `appearance.density` | `"compact"` | Or `"comfortable"`, with higher rows |
 | `appearance.layout` | `"list"` | `"list"` opens a message over the list, `"split"` beside it |
 | `appearance.narrow-sidebar` | `false` | Shows the sidebar as a column of icons |
+| `appearance.folded-shelf` | `false` | Leaves only the numbers of the shelf below Now |
 | `appearance.animations` | `true` | Moving and fading interface parts |
 | `appearance.font-size` | `14.0` | Base text size in pixels |
 | `appearance.language` | the system's | `"en"` or `"ru"` |

@@ -31,7 +31,7 @@ pub use domain::{
         AttachedFile, HtmlBody, IncomingMessage, InlineImage, Message, MessageId, MessageState,
         MessageSummary, PendingMessage, ReadStage, ThreadMember,
     },
-    placement::{AnalysisRecord, AnalysisState, Origin, PlaceCount},
+    placement::{AnalysisRecord, AnalysisState, Arrival, Origin, PlaceCount},
     reply_text::ReplyText,
     scope::{ListCursor, MailScope},
 };

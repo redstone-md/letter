@@ -10,7 +10,7 @@ use super::{
 };
 use crate::{
     accounts::{AccountForm, HealthPage},
-    attention::{LaterPage, NowPage, Sheets, UnclearPage},
+    attention::{DayShelf, LaterPage, NowPage, Sheets, UnclearPage},
     mail::{Composer, ListPane, Reader},
     messenger::ChatView,
     session::{Page, Session},
@@ -35,6 +35,7 @@ pub struct Workspace {
     pub(super) focus: FocusHandle,
     pub(super) sidebar: Entity<Sidebar>,
     pub(super) now: Entity<NowPage>,
+    pub(super) shelf: Entity<DayShelf>,
     pub(super) unclear: Entity<UnclearPage>,
     pub(super) later: Entity<LaterPage>,
     pub(super) sheets: Entity<Sheets>,
@@ -78,6 +79,7 @@ impl Workspace {
         Self {
             sidebar: cx.new(|cx| Sidebar::new(session.clone(), search, cx)),
             now: cx.new(|cx| NowPage::new(session.clone(), cx)),
+            shelf: cx.new(|cx| DayShelf::new(session.clone(), cx)),
             unclear: cx.new(|cx| UnclearPage::new(session.clone(), cx)),
             later: cx.new(|cx| LaterPage::new(session.clone(), cx)),
             sheets: cx.new(|cx| Sheets::new(session.clone(), focus.clone(), window, cx)),
@@ -123,6 +125,7 @@ impl Render for Workspace {
         let font_size = self.session.read(cx).settings.appearance.font_size;
         // Everything measured in `dp` follows the text size.
         window.set_rem_size(px(font_size / 14. * 16.));
+        let shelf = DayShelf::below_sheet(&self.shelf, window, cx);
         let guard = self.guard.clone();
         self.actions(cx)
             .capture_key_up(move |event, _, _| {
@@ -173,7 +176,8 @@ impl Render for Workspace {
                                     .children(self.presence_line(cx))
                                     .child(sheet_corners(SHEET_RADIUS, palette.desk_end))
                                     .children(self.go_panel(window, cx)),
-                            ),
+                            )
+                            .children(shelf),
                     ),
             )
             .children(self.compose_sheet(window, cx))

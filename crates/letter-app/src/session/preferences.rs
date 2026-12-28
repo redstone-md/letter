@@ -30,6 +30,12 @@ impl Session {
         });
     }
 
+    pub fn toggle_shelf(&mut self, cx: &mut Context<Self>) {
+        self.change_settings(cx, |settings| {
+            settings.appearance.folded_shelf = !settings.appearance.folded_shelf;
+        });
+    }
+
     pub fn set_theme(&mut self, id: &str, cx: &mut Context<Self>) {
         self.change_settings(cx, |settings| settings.appearance.theme = id.to_owned());
         self.apply_theme(cx);

@@ -61,7 +61,7 @@ src/
 ├── messenger/  # chat list and chat view
 ├── accounts/   # account form and import
 ├── settings/   # settings page
-└── shared/     # palette, motion, dates, error texts, own UI components
+└── shared/     # palette, motion, figures, dates, error texts, own UI components
 ```
 
 Views never call the network. They call `Session`, which starts work on a
@@ -102,6 +102,27 @@ own. Springs keep their speed when the target changes midway, so quick clicks
 do not cause jumps. `ListMotion` moves the rows left after a message is gone,
 `SmoothScroll` turns wheel steps into a glide and leaves touchpads alone. With
 `appearance.animations` off, GPUI jumps to the final state.
+
+### Figures
+
+`shared/figures/` draws pictures made of numbers with quads and projected faces;
+GPUI has no shaders of its own. `Level::of` decides for every picture what it may
+do:
+
+| Level | When | Picture |
+|---|---|---|
+| Full | otherwise | moves, and ends within 1.2 s |
+| Calm | no graphics card, battery saving, a window in the background, or two pictures in a row above 12 ms | the same, changes at once |
+| None | `appearance.animations` is off | flat |
+
+- **Shelf** (`shelf/`): every mail since yesterday 18:00 is one sheet at its time.
+  `ShelfPlan` places them; mail that nobody has to act on shares a sheet when
+  there is no room, and the shelf says so. `attention/day_shelf/` joins it with
+  the mail. The numbers are counted from the same sheets, so they add up.
+
+Both are views that are drawn with `.cached(...)`: nothing else repaints when they
+move, and they do not repaint when something else does. A figure at rest asks for
+no frame.
 
 ## Flow of a new message
 

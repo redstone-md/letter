@@ -23,6 +23,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Three themes and user themes, list density, text size, English and Russian.
 - Now, Unclear and Later: the cases that need you with the time left, mail that is not
   clear, and what you put away, each with its reasons, one-key decisions and undo.
+- A shelf below Now: every mail since yesterday evening is one sheet, high when it needs
+  you. Its numbers add up, a click opens the mail, and it folds into one line.
 - A card beside a case with its date, the words it was read from, its reminders and its
   actions.
 - Alerts for cases that need you, with reminders, quiet hours, digests and one repetition;

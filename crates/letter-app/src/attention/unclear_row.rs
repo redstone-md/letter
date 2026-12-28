@@ -78,7 +78,14 @@ impl RenderOnce for UnclearLine {
             }
         };
         let id = SharedString::from(format!("unclear {}", row.id.0)).into();
-        let hover = Hover::new(&id, window, cx);
+        let hover = Hover::new(&id, window, cx).on_change({
+            let (session, item) = (self.session.clone(), item.clone());
+            move |is_over, cx| {
+                session.update(cx, |session, cx| {
+                    session.point_at(item.clone(), is_over, cx)
+                });
+            }
+        });
         let is_active = is_focused || hover.is_over();
         let ends = if is_active && !is_group {
             let buttons = DECISIONS.map(|decision| decision.icon_button(&self.session, &item));

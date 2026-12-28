@@ -40,6 +40,8 @@ pub struct Appearance {
     pub layout: Layout,
     /// Shows only the icons of the sidebar.
     pub narrow_sidebar: bool,
+    /// Leaves only the numbers of the shelf below Now.
+    pub folded_shelf: bool,
     pub animations: bool,
     pub font_size: f32,
     /// `None` follows the operating system.
@@ -53,6 +55,7 @@ impl Default for Appearance {
             density: Density::default(),
             layout: Layout::default(),
             narrow_sidebar: false,
+            folded_shelf: false,
             animations: true,
             font_size: 14.0,
             language: None,

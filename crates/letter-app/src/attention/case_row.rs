@@ -196,7 +196,14 @@ impl RenderOnce for CaseLine {
         let columns = Columns::of(session);
         let stamp = account_stamp(session, &self.case.account, 22.);
         let id = SharedString::from(format!("case {}", self.case.id.0)).into();
-        let hover = Hover::new(&id, window, cx);
+        let hover = Hover::new(&id, window, cx).on_change({
+            let (session, item) = (self.session.clone(), item.clone());
+            move |is_over, cx| {
+                session.update(cx, |session, cx| {
+                    session.point_at(item.clone(), is_over, cx)
+                });
+            }
+        });
         let is_active = is_focused || hover.is_over();
         let reasons = in_row(&case_words(&self.case));
         let weight = if self.form == RowForm::Line || self.form == RowForm::TwoLines {

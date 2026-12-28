@@ -117,10 +117,7 @@ pub fn more_unclear(session: &Session) -> u64 {
 }
 
 pub fn since_yesterday(session: &Session, place: Place) -> u64 {
-    let mut places = session.attention.board.day.places.iter();
-    places
-        .find(|count| count.place == place)
-        .map_or(0, |count| count.total)
+    session.attention.board.day.count(place)
 }
 
 /// The lines that two states share at both ends: only what is between them is

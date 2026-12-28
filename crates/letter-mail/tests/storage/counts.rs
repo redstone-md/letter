@@ -80,8 +80,13 @@ impl Ledger<'_> {
         assert_eq!(listed.len(), visible.len());
         assert_eq!(store.received().ok(), Some(visible.len() as u64));
         assert_eq!(listed.into_iter().collect::<HashSet<_>>(), visible);
-        let long_ago = store.place_counts_since(DateTime::UNIX_EPOCH);
-        assert_eq!(long_ago.ok(), store.place_counts(None).ok());
+        // One by one they are as many as the totals say.
+        let arrivals = store.arrivals_since(DateTime::UNIX_EPOCH).expect("them");
+        assert!(arrivals.is_sorted_by_key(|arrival| arrival.at));
+        for count in store.place_counts(None).expect("counts") {
+            let here = arrivals.iter().filter(|mail| mail.place == count.place);
+            assert_eq!(here.count() as u64, count.total);
+        }
 
         let shown_in_chats = |row: &&MessageSummary| {
             matches!(

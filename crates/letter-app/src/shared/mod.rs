@@ -3,6 +3,7 @@ pub mod calendar;
 pub mod dates;
 pub mod due;
 pub mod errors;
+pub mod figures;
 pub mod keys;
 pub mod motion;
 pub mod palette;

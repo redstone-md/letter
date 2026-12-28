@@ -43,7 +43,7 @@ impl BoardReader {
             asked: self.asked(now, today)?,
             day: DaySummary {
                 since,
-                places: self.store.place_counts_since(since)?,
+                mails: self.store.arrivals_since(since)?,
             },
             places,
         })

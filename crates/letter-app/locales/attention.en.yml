@@ -221,3 +221,44 @@ keys:
   then: "then"
   drafts: "Drafts"
   top: "Top of the list"
+shelf:
+  total:
+    one: "message since yesterday, %{time}"
+    few: "messages since yesterday, %{time}"
+    many: "messages since yesterday, %{time}"
+  none: "No mail came since yesterday, %{time}"
+  now: "now"
+  needs_me:
+    one: "needs me"
+    few: "need me"
+    many: "need me"
+  unclear:
+    one: "unclear"
+    few: "unclear"
+    many: "unclear"
+  later:
+    one: "later"
+    few: "later"
+    many: "later"
+  ordinary:
+    one: "other"
+    few: "other"
+    many: "other"
+  quiet:
+    one: "quiet"
+    few: "quiet"
+    many: "quiet"
+  spam:
+    one: "spam"
+    few: "spam"
+    many: "spam"
+  mails:
+    one: "%{count} message"
+    few: "%{count} messages"
+    many: "%{count} messages"
+  shared:
+    one: "a sheet is %{count} message"
+    few: "a sheet is up to %{count} messages"
+    many: "a sheet is up to %{count} messages"
+  show: "Show the shelf"
+  fold: "Fold the shelf"

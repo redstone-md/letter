@@ -251,6 +251,20 @@ impl Session {
         cx.notify();
     }
 
+    /// The pointer came to a row of Now, or left it.
+    pub fn point_at(&mut self, item: ReturnItem, is_over: bool, cx: &mut Context<Self>) {
+        let hovered = &mut self.attention.hovered;
+        if is_over {
+            *hovered = Some(item);
+        } else if *hovered == Some(item) {
+            // The row that was entered next may have spoken first.
+            *hovered = None;
+        } else {
+            return;
+        }
+        cx.notify();
+    }
+
     /// Rows must not move under the pointer. What comes meanwhile waits.
     pub fn hold_rows(&mut self) {
         self.attention.pointed_at = Some(Instant::now());

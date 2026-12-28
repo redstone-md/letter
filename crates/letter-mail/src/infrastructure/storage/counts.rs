@@ -3,8 +3,15 @@ use letter_accounts::AccountId;
 use letter_core::Place;
 use rusqlite::{Connection, Params};
 
-use super::{MailStore, ids::first_at};
-use crate::domain::{error::MailError, placement::PlaceCount};
+use super::{
+    MailStore,
+    ids::{date_of, first_at},
+};
+use crate::domain::{
+    error::MailError,
+    message::MessageId,
+    placement::{Arrival, PlaceCount},
+};
 
 /// Received messages that no copy stands for, by their oldest copy. There are
 /// none as long as the triggers do their work.
@@ -24,14 +31,22 @@ impl MailStore {
         )
     }
 
-    /// `place_counts` of what arrived since a moment, counted one by one.
-    pub fn place_counts_since(&self, since: DateTime<Utc>) -> Result<Vec<PlaceCount>, MailError> {
-        counted(
-            &self.reader(),
-            "SELECT place, COUNT(*), SUM(seen = 0) FROM messages
-             WHERE id >= ?1 AND shown = 1 GROUP BY place",
-            [first_at(since)],
-        )
+    /// The received messages that `place_counts` counts, one by one, from a
+    /// moment on. The oldest comes first.
+    pub fn arrivals_since(&self, since: DateTime<Utc>) -> Result<Vec<Arrival>, MailError> {
+        let connection = self.reader();
+        let mut statement = connection.prepare_cached(
+            "SELECT id, place FROM messages WHERE id >= ?1 AND shown = 1 ORDER BY id",
+        )?;
+        let arrivals = statement.query_map([first_at(since)], |row| {
+            let id = row.get(0)?;
+            Ok(Arrival {
+                id: MessageId(id),
+                place: Place::from_code(row.get(1)?),
+                at: date_of(id).unwrap_or(since),
+            })
+        })?;
+        Ok(arrivals.collect::<Result<_, _>>()?)
     }
 
     /// How many messages were received, counted without looking at places. The

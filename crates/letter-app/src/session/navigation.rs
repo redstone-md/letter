@@ -20,6 +20,7 @@ impl Session {
         if self.page != page {
             // No pointer rests on rows that are not there.
             self.release_rows(cx);
+            self.attention.hovered = None;
         }
         if page.is_ground() {
             self.stand_on(page);

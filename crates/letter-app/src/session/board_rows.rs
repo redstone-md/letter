@@ -7,7 +7,8 @@ use letter_attention::{
     AnswerWay, CaseId, ClosedBy, MessageKey, OwnObject, Party, Quote, Reason, ReturnItem,
     UnclearGroup,
 };
-use letter_mail::{MessageId, PlaceCount};
+use letter_core::Place;
+use letter_mail::{Arrival, MessageId, PlaceCount};
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Board {
@@ -193,19 +194,26 @@ pub struct AskedRow {
     pub at: DateTime<Utc>,
 }
 
-/// "163 since yesterday 18:00".
+/// Everything received since the evening before.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DaySummary {
     pub since: DateTime<Utc>,
-    /// What came since then, in the order of `Place::ALL`.
-    pub places: Vec<PlaceCount>,
+    /// The oldest first.
+    pub mails: Vec<Arrival>,
+}
+
+impl DaySummary {
+    /// Counted from the mails themselves, so the numbers always add up.
+    pub fn count(&self, place: Place) -> u64 {
+        self.mails.iter().filter(|mail| mail.place == place).count() as u64
+    }
 }
 
 impl Default for DaySummary {
     fn default() -> Self {
         Self {
             since: DateTime::UNIX_EPOCH,
-            places: Vec::new(),
+            mails: Vec::new(),
         }
     }
 }

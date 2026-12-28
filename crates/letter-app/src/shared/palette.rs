@@ -160,7 +160,7 @@ impl Palette {
 }
 
 /// Through RGB: between two hues, HSL would pass through a third one.
-fn mix(from: Hsla, to: Hsla, share: f32) -> Hsla {
+pub fn mix(from: Hsla, to: Hsla, share: f32) -> Hsla {
     Rgba::interpolate(from.into(), to.into(), share).into()
 }
 

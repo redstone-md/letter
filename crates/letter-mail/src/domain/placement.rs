@@ -1,4 +1,7 @@
+use chrono::{DateTime, Utc};
 use letter_core::{FactRecord, Place};
+
+use super::message::MessageId;
 
 /// The result of an analysis, stored in one transaction.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -45,6 +48,14 @@ pub enum Origin {
     History,
     /// It was placed before: after a decision, by newer rules or by a repair.
     Again,
+}
+
+/// A received message on the line of time.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Arrival {
+    pub id: MessageId,
+    pub place: Place,
+    pub at: DateTime<Utc>,
 }
 
 /// How many messages stand in each place.

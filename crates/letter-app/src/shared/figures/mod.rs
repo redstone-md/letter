@@ -1,0 +1,12 @@
+//! Pictures made of numbers: the shelf below Now and the pile of the first
+//! look. Drawn with quads and projected faces, because GPUI has no shaders of
+//! its own. Nothing here moves by itself: a figure at rest draws no frame.
+
+mod faces;
+mod glide;
+mod level;
+mod shelf;
+mod tones;
+
+pub use level::Level;
+pub use shelf::{Shelf, ShelfMark, ShelfMotion, ShelfPlace, shelf_drawing};
