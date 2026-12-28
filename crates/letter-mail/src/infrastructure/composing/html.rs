@@ -1,8 +1,9 @@
 //! Pages as pieces of a bigger page.
 
-use std::collections::HashMap;
+use std::{borrow::Cow, collections::HashMap};
 
-use crate::infrastructure::parsing::html::lexer::{Lexer, Tag, Token};
+use super::look::{harmless, is_remote, scoped};
+use crate::infrastructure::parsing::html::lexer::{Lexer, Tag, Token, resolve};
 
 /// The page around the pieces is ours, and nothing in mail runs programs.
 const DROPPED: &[&str] = &[
@@ -26,6 +27,8 @@ const UNCLOSED: &[&str] = &[
 ];
 /// Attributes that move from the body of a page to the element in its place.
 const OF_THE_BODY: &[&str] = &["class", "id", "dir", "lang"];
+/// Attributes with an address that a mail program loads by itself.
+const LOADED: &[&str] = &["src", "background", "poster", "data", "lowsrc", "dynsrc"];
 const TAB: &str = "&nbsp;&nbsp;&nbsp;&nbsp;";
 
 /// A part of a page that can stand between others: it closes what it opens and
@@ -46,8 +49,23 @@ impl Fragment {
         }
     }
 
+    /// A page that was written here.
     pub fn of_page(page: &str) -> Self {
-        let mut writer = Writer::default();
+        Self::read(page, Writer::default())
+    }
+
+    /// The page of another message. It keeps to its place, and it loads nothing
+    /// that does not travel with it: such pictures tell their author who reads
+    /// the answer. Their description takes their place.
+    pub fn of_original(page: &str) -> Self {
+        let writer = Writer {
+            is_original: true,
+            ..Writer::default()
+        };
+        Self::read(page, writer)
+    }
+
+    fn read(page: &str, mut writer: Writer) -> Self {
         for token in Lexer::new(page) {
             match token {
                 // A sign left alone could join with what follows to a tag.
@@ -56,16 +74,7 @@ impl Fragment {
                     name,
                     media,
                     content,
-                } if name == "style" => {
-                    writer.styles.push_str("<style");
-                    // A style for paper would change the page on the screen.
-                    if let Some(media) = media {
-                        write_attribute(&mut writer.styles, "media", media);
-                    }
-                    writer.styles.push('>');
-                    writer.styles.push_str(content);
-                    writer.styles.push_str("</style>\n");
-                }
+                } if name == "style" => writer.style(media, content),
                 Token::Raw { .. } => {}
                 Token::Open(tag) => writer.open(&tag),
                 Token::Close(name) => writer.close(&name),
@@ -82,9 +91,26 @@ struct Writer {
     /// Elements by name: when the first one was opened, and how many are open.
     open: HashMap<String, (usize, usize)>,
     has_body: bool,
+    is_original: bool,
 }
 
 impl Writer {
+    fn style(&mut self, media: Option<&str>, rules: &str) {
+        let rules = if self.is_original {
+            Cow::Owned(scoped(rules))
+        } else {
+            Cow::Borrowed(rules)
+        };
+        self.styles.push_str("<style");
+        // A style for paper would change the page on the screen.
+        if let Some(media) = media {
+            write_attribute(&mut self.styles, "media", media);
+        }
+        self.styles.push('>');
+        self.styles.push_str(&rules);
+        self.styles.push_str("</style>\n");
+    }
+
     fn open(&mut self, tag: &Tag<'_>) {
         let name = tag.name.as_str();
         if name == "body" {
@@ -94,10 +120,23 @@ impl Writer {
         if DROPPED.contains(&name) || !is_name(name) {
             return;
         }
+        if name == "img" && self.is_original && tag.attribute("src").is_none_or(|it| is_remote(&it))
+        {
+            let words = tag.attribute("alt").unwrap_or_default();
+            self.markup.push_str(&line(words.trim()));
+            return;
+        }
         self.markup.push('<');
         self.markup.push_str(name);
+        let is_link = ["a", "area"].contains(&name);
         for (attribute, value) in tag.attributes() {
-            self.attribute(attribute, value);
+            let is_loaded = LOADED.iter().any(|known| is(attribute, known))
+                || !is_link && (is(attribute, "href") || is(attribute, "xlink:href"));
+            // Other sizes of a picture have addresses of their own.
+            let is_unwanted = is_loaded && is_remote(value) || is(attribute, "srcset");
+            if !(self.is_original && is_unwanted) {
+                self.attribute(attribute, value);
+            }
         }
         self.markup.push('>');
         let order = self.open.len();
@@ -156,7 +195,12 @@ impl Writer {
         if runs_programs || !is_name(name) {
             return;
         }
-        write_attribute(&mut self.markup, name, value);
+        if self.is_original && is(name, "style") {
+            let style = harmless(&resolve(value, true)).replace('&', "&amp;");
+            write_attribute(&mut self.markup, name, &style);
+        } else {
+            write_attribute(&mut self.markup, name, value);
+        }
     }
 
     fn finish(mut self) -> Fragment {

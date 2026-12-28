@@ -146,8 +146,10 @@ fn a_forwarded_design_keeps_its_look_and_both_messages_keep_their_pictures() {
 
     let markup = &html.markup;
     let head = markup.find("</head>").expect("a head");
-    assert!(markup[..head].contains(".price{color:red}"));
-    assert!(markup[..head].contains("<style media=\"print\">.price{display:none}"));
+    assert!(markup[..head].contains(".letter-original .price{color:red;}"));
+    assert!(
+        markup[..head].contains("<style media=\"print\">.letter-original .price{display:none;}")
+    );
     assert!(
         markup.contains("<div style=\"background-color:#eeeeee;\">"),
         "{markup}"

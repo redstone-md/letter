@@ -3,7 +3,8 @@
 use crate::domain::draft::Original;
 
 /// What stands around the two pieces of an original: its introduction and its
-/// text. Mail programs fold and colour a quotation by these names.
+/// text. Mail programs fold and colour a quotation by these names, and the
+/// class is `look::SCOPE`.
 pub(super) struct Frame {
     pub above: &'static str,
     pub between: &'static str,
@@ -14,13 +15,13 @@ pub(super) fn frame(original: &Original) -> Frame {
     match original {
         Original::Quoted(_) => Frame {
             above: "<br><div class=\"gmail_quote\"><div>",
-            between: "</div><blockquote type=\"cite\" style=\"margin:0 0 0 .8ex;\
+            between: "</div><blockquote type=\"cite\" class=\"letter-original\" style=\"margin:0 0 0 .8ex;\
                 border-left:1px solid #ccc;padding-left:1ex\">",
             below: "</blockquote></div>",
         },
         Original::Forwarded(_) | Original::Attached(_) => Frame {
             above: "<br><div class=\"moz-forward-container\"><div>",
-            between: "</div><br><div>",
+            between: "</div><br><div class=\"letter-original\">",
             below: "</div></div>",
         },
     }

@@ -58,8 +58,8 @@ fn plain(mut draft: Draft) -> Draft {
                 .map(|text| text.trim_end())
                 .join("\n\n");
         }
-        Some(Original::Attached(file)) => draft.files.push(file),
-        None => {}
+        // As a file of the draft it would still name its blind copies.
+        attached => draft.original = attached,
     }
     draft
 }
@@ -100,11 +100,13 @@ mod tests {
     use super::*;
     use crate::domain::{draft::OriginalText, message::AttachedFile};
 
+    fn account() -> Account {
+        let endpoint = || Endpoint::new("127.0.0.1", 1, Security::Plain, "me@example.com");
+        Account::new("Me", "me@example.com", endpoint(), endpoint()).expect("an account")
+    }
+
     #[test]
     fn an_unfinished_draft_travels_with_its_words_and_without_large_files() {
-        let endpoint = || Endpoint::new("127.0.0.1", 1, Security::Plain, "me@example.com");
-        let account =
-            Account::new("Me", "me@example.com", endpoint(), endpoint()).expect("an account");
         let file = |name: &str, size| AttachedFile {
             name: name.into(),
             data: vec![0; size],
@@ -124,7 +126,7 @@ mod tests {
             ..Draft::default()
         };
 
-        let version = DraftVersion::of(&account, draft).expect("a version");
+        let version = DraftVersion::of(&account(), draft).expect("a version");
 
         assert!(version.raw.len() < 10_000);
         let raw = String::from_utf8(version.raw).expect("text");
@@ -137,5 +139,21 @@ mod tests {
             assert!(raw.contains(word), "{word}: {raw}");
         }
         assert!(!raw.contains("scan.pdf") && !raw.contains("\nTo:"));
+    }
+
+    #[test]
+    fn an_attached_message_never_names_its_blind_copies() {
+        let draft = Draft {
+            from: Some(Address::new("", "old@example.org")),
+            original: Some(Original::Attached(AttachedFile {
+                name: "Offer".into(),
+                data: b"Bcc: hidden@example.net\r\nSubject: Offer\r\n\r\nHello\r\n".to_vec(),
+            })),
+            ..Draft::default()
+        };
+        let version = DraftVersion::of(&account(), draft).expect("a version");
+        let raw = String::from_utf8(version.raw).expect("text");
+        assert!(raw.contains("Offer.eml") && raw.contains("\nHello"));
+        assert!(!raw.contains("hidden@example.net"), "{raw}");
     }
 }

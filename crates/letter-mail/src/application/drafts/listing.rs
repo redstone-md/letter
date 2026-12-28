@@ -7,7 +7,10 @@ use letter_accounts::{Account, AccountId, Credential};
 
 use super::Drafts;
 use crate::{
-    application::{downloads::Downloads, off_thread::with_store},
+    application::{
+        downloads::Downloads,
+        off_thread::{off_thread, with_store},
+    },
     domain::{
         error::MailError,
         folder::{FolderId, FolderRole},
@@ -68,21 +71,24 @@ impl Drafts {
         now: DateTime<Utc>,
     ) -> Result<DraftId, MailError> {
         let copies = self.stored(|drafts| drafts.copies()).await?;
-        let (folder, uid) = with_store(&self.mail, move |store| {
+        let (copies, owner) = with_store(&self.mail, move |store| {
             let message = store.message(id)?;
-            Ok((FolderNow::of(store, message.folder)?, message.state.uid))
+            let folder = FolderNow::of(store, message.folder)?;
+            let owner = folder.owner(&copies, message.state.uid, || Ok(message.rfc_id))?;
+            Ok((copies, owner))
         })
         .await?;
-        if let Some(draft) = self.owner(&copies, &folder, uid, id)? {
+        if let Some(draft) = owner {
             return self.brought_back(draft).await;
         }
         let downloads = Downloads::with_patience(self.mail.clone(), self.patience);
         let raw = downloads.source(account, credential, id).await?;
-        let found = FoundDraft::read(account, &raw)
-            .ok_or_else(|| MailError::InvalidDraft("it cannot be read".into()))?;
+        let owner = account.clone();
+        let read = off_thread(move || (FoundDraft::read(&owner, &raw), version_digest(&raw)));
+        let (found, digest) = read.await?;
+        let found = found.ok_or_else(|| MailError::InvalidDraft("it cannot be read".into()))?;
         // Read after the download, which may have learned of a new numbering.
         let (message, copy, answers) = with_store(&self.mail, {
-            let digest = version_digest(&raw);
             let parent = found.content.in_reply_to.clone();
             move |store| {
                 let message = store.message(id)?;
@@ -156,41 +162,8 @@ impl Drafts {
             Entry::Occupied(folder) => folder.into_mut(),
             Entry::Vacant(place) => place.insert(FolderNow::of(&self.mail, found.folder)?),
         };
-        self.owner(copies, folder, found.state.uid, found.id)
-    }
-
-    /// The draft that this message is an uploaded version of. The message itself
-    /// is read only when its number does not tell.
-    fn owner(
-        &self,
-        copies: &[DraftCopies],
-        folder: &FolderNow,
-        uid: Option<u32>,
-        id: MessageId,
-    ) -> Result<Option<DraftId>, MailError> {
-        let mut unnumbered = Vec::new();
-        for draft in copies {
-            for copy in &draft.copies {
-                if copy.account != folder.account || copy.folder != folder.remote_name {
-                    continue;
-                }
-                match copy.place {
-                    Some((numbering, known)) if numbering == folder.numbering => {
-                        if uid == Some(known) {
-                            return Ok(Some(draft.draft));
-                        }
-                    }
-                    _ => unnumbered.push((draft.draft, &copy.rfc_id)),
-                }
-            }
-        }
-        if unnumbered.is_empty() {
-            return Ok(None);
-        }
-        // Until the number is known, the Message-ID has to do.
-        let rfc_id = self.mail.message(id)?.rfc_id;
-        let owner = unnumbered.into_iter().find(|(_, known)| **known == rfc_id);
-        Ok(owner.map(|(draft, _)| draft))
+        let rfc_id = || Ok(self.mail.message(found.id)?.rfc_id);
+        folder.owner(copies, found.state.uid, rfc_id)
     }
 }
 
@@ -211,5 +184,38 @@ impl FolderNow {
             account: folder.account,
             remote_name: folder.remote_name,
         })
+    }
+
+    /// The draft that a message of this folder is an uploaded version of. Its
+    /// Message-ID is asked for only when its number does not tell.
+    fn owner(
+        &self,
+        copies: &[DraftCopies],
+        uid: Option<u32>,
+        rfc_id: impl FnOnce() -> Result<String, MailError>,
+    ) -> Result<Option<DraftId>, MailError> {
+        let mut unnumbered = Vec::new();
+        for draft in copies {
+            for copy in &draft.copies {
+                if copy.account != self.account || copy.folder != self.remote_name {
+                    continue;
+                }
+                match copy.place {
+                    Some((numbering, known)) if numbering == self.numbering => {
+                        if uid == Some(known) {
+                            return Ok(Some(draft.draft));
+                        }
+                    }
+                    _ => unnumbered.push((draft.draft, &copy.rfc_id)),
+                }
+            }
+        }
+        if unnumbered.is_empty() {
+            return Ok(None);
+        }
+        // Until the number is known, the Message-ID has to do.
+        let rfc_id = rfc_id()?;
+        let owner = unnumbered.into_iter().find(|(_, known)| **known == rfc_id);
+        Ok(owner.map(|(draft, _)| draft))
     }
 }
