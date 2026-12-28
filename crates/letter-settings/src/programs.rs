@@ -15,17 +15,18 @@ pub struct ProgramSettings {
 impl ProgramSettings {
     /// Whether programs may read the account with this main address.
     pub fn may_read(&self, address: &str) -> bool {
-        self.accounts.contains(&key(address))
+        let address = key(address);
+        self.accounts.iter().any(|known| key(known) == address)
     }
 
     /// Call it with `false` as well when an account is removed, so that it is
     /// not open to programs when it comes back.
     pub fn let_read(&mut self, address: &str, is_allowed: bool) {
         let address = key(address);
+        // A file that was edited by hand may hold it in another spelling.
+        self.accounts.retain(|known| key(known) != address);
         if is_allowed {
             self.accounts.insert(address);
-        } else {
-            self.accounts.remove(&address);
         }
     }
 }
@@ -51,5 +52,15 @@ mod tests {
         let stored: Settings = toml::from_str(&text).unwrap();
         assert!(stored.programs.may_read("me@example.com"));
         assert!(!stored.programs.may_read("work@example.com"));
+    }
+
+    #[test]
+    fn a_tick_written_by_hand_can_be_taken_back() {
+        let text = "[programs]\naccounts = [\" Me@Example.com\"]";
+        let mut settings: Settings = toml::from_str(text).unwrap();
+        assert!(settings.programs.may_read("me@example.com"));
+
+        settings.programs.let_read("me@example.com", false);
+        assert!(settings.programs.accounts.is_empty());
     }
 }
