@@ -28,6 +28,29 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "cyfrif", "anfoneb", "taliad", "archeb", "contract", "danfoniad", "apwyntiad", "rwystro",
-  "atal", "canslo", "dyddiad", "nodyn", "cadarnhad", "tanysgrifiad", "cau", "dileu",
+  "cyfrif", "anfoneb", "anfonebau", "bil", "biliau", "taliad", "daliad", "taliadau", "archeb",
+  "contract", "gontract", "danfoniad", "parsel", "apwyntiad", "cyfweliad", "canlyniadau",
+  "rwystro", "rhwystro", "atal", "hatal", "ataliwyd", "cloi", "canslo", "ganslo", "dyddiad", "cau",
+  "dileu", "ddileu", "nodyn", "atgoffa", "rhybudd", "hysbysiad", "cadarnhad", "cadarnhau",
+  "tanysgrifiad", "adnewyddu", "derbynneb", "dirwy", "dyled", "ddyledus", "gorddyledus", "cais",
+  "ateb", "ffurflen", "llofnod", "llofnodi", "cyfarfod", "tocyn", "cwyn", "methu", "methodd",
+  "gwall", "gweinydd", "gwefan", "parth", "gwesteio", "tystysgrif", "trwydded", "cyfrinair",
+  "mynediad", "diweddariad", "cyfriflen", "rhent", "tenantiaeth", "treth", "yswiriant", "gwŷs",
+  "gwahoddiad", "brys",
+]
+# What people answer in a word or two.
+answers = [
+  "diolch", "yn", "fawr", "iawn", "da", "ie", "ia", "oes", "nac", "ydy", "ydw", "do", "naddo",
+  "na", "popeth", "perffaith", "gwych", "grêt", "cytuno", "cytunwn", "deall", "wedi", "ei",
+  "wneud", "gwneud", "derbyn", "siŵr", "siwr", "wrth", "gwrs", "dim", "problem", "hwyl", "wela",
+  "i", "di", "chi", "ti", "helo", "haia", "shwmae", "bore", "ok", "croeso",
+]
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "ionawr", "chwefror", "mawrth", "fawrth", "ebrill", "mai", "fai", "mehefin", "fehefin",
+  "gorffennaf", "orffennaf", "awst", "medi", "fedi", "hydref", "tachwedd", "dachwedd", "rhagfyr",
+  "ragfyr",
+]
+weekdays = [
+  "llun", "mawrth", "fawrth", "mercher", "fercher", "iau", "gwener", "wener", "sadwrn", "sul",
 ]
