@@ -43,9 +43,15 @@ due:
   unsure: date unsure
   this_day: today
   passed: passed %{time}
-  minutes: '%{count} min'
-  hours: '%{count} h'
-  days: '%{count} d'
+  minutes:
+    one: '%{count} min'
+    other: '%{count} min'
+  hours:
+    one: '%{count} h'
+    other: '%{count} h'
+  days:
+    one: '%{count} d'
+    other: '%{count} d'
   today: Today, %{date}
   yesterday: Yesterday, %{date}
   at_today: 'at %{time}'

@@ -49,6 +49,11 @@ pub(crate) fn source(language: Language) -> Option<Language> {
     pack::has(source.tag()).then_some(source)
 }
 
+/// Whether enough of a language is translated to offer it.
+pub(crate) fn is_ready(language: Language) -> bool {
+    source(language).is_some_and(|source| pack::is_ready(source.tag()))
+}
+
 fn table(language: Language) -> Option<&'static Table> {
     TABLES[language.index()]
         .get_or_init(|| {

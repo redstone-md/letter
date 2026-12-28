@@ -170,7 +170,6 @@ dry_run:
     kilobytes: "%{count} КБ"
     megabytes: "%{count} МБ"
     gigabytes: "%{count} ГБ"
-    point: ","
   console:
     start: "Читаю ваши ящики. На серверах ничего не меняется. Отчёт пополняется в файле %{path}. Чтобы закончить раньше, нажмите Ctrl+C."
     progress: "Писем: %{read} из %{total}. Открытых дел: %{cases}."

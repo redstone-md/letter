@@ -47,9 +47,18 @@ due:
   unsure: срок неточный
   this_day: сегодня
   passed: прошло %{time}
-  minutes: '%{count} мин'
-  hours: '%{count} ч'
-  days: '%{count} дн.'
+  minutes:
+    one: '%{count} мин'
+    few: '%{count} мин'
+    many: '%{count} мин'
+  hours:
+    one: '%{count} ч'
+    few: '%{count} ч'
+    many: '%{count} ч'
+  days:
+    one: '%{count} дн.'
+    few: '%{count} дн.'
+    many: '%{count} дн.'
   today: Сегодня, %{date}
   yesterday: Вчера, %{date}
   at_today: 'сегодня в %{time}'

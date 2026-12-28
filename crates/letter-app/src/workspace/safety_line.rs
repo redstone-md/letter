@@ -13,6 +13,7 @@ use crate::{
         dates::DateLabel,
         due::Urgency,
         palette::Palette,
+        phrase::colon,
         plural::plural,
         ui::{IconName, Pennant, TypeScale, dp, icon, inner_ring},
     },
@@ -54,7 +55,7 @@ fn urgent_case(session: &Session, cx: &Context<Workspace>) -> Option<AnyElement>
     if others > 0 {
         title = format!("{title}, {}", plural("safety.more_cases", others));
     }
-    let label = format!("{}: {}", title, due.words());
+    let label = colon(&title, due.words());
     let open = cx.listener(|this, _, _, cx| {
         this.update(cx, |session, cx| session.go_to(Page::Now, cx));
     });

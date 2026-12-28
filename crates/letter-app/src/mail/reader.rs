@@ -60,7 +60,7 @@ pub struct Reader {
 impl Reader {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
         cx.observe(&session, Self::follow_session).detach();
-        let reply = cx.new(|cx| TextField::new(t!("mail.reply_placeholder"), cx).multiline(false));
+        let reply = cx.new(|cx| TextField::new("mail.reply_placeholder", cx).multiline(false));
         cx.subscribe(&reply, |this, _, event: &TextFieldEvent, cx| {
             if *event == TextFieldEvent::Submitted {
                 this.send(cx);

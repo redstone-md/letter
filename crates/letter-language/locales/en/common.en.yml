@@ -55,3 +55,5 @@ notice:
   saved: "Saved: %{path}"
   sending: Sending…
   sent: Sent
+phrase:
+  colon: "%{first}: %{second}"

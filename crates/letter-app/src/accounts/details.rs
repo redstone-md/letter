@@ -38,14 +38,14 @@ impl Details {
             (short_name, account.signature)
         });
         let short_name =
-            cx.new(|cx| TextField::new(t!("choice.short_name"), cx).with_text(&short_name));
+            cx.new(|cx| TextField::new("choice.short_name", cx).with_text(&short_name));
         let signature = cx.new(|cx| {
-            TextField::new(t!("choice.signature_hint"), cx)
+            TextField::new("choice.signature_hint", cx)
                 .multiline(false)
                 .with_text(&signature)
         });
-        let new_address = cx.new(|cx| TextField::new(t!("choice.address_hint"), cx));
-        let new_name = cx.new(|cx| TextField::new(t!("choice.name_hint"), cx));
+        let new_address = cx.new(|cx| TextField::new("choice.address_hint", cx));
+        let new_name = cx.new(|cx| TextField::new("choice.name_hint", cx));
         cx.subscribe(&short_name, |this, field, event: &TextFieldEvent, cx| {
             if *event == TextFieldEvent::Submitted {
                 let name = field.read(cx).text().to_owned();

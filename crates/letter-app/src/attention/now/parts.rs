@@ -17,7 +17,7 @@ use crate::{
     shared::{
         due::{Urgency, span},
         palette::Palette,
-        plural::plural,
+        plural::{plural, plural_with},
         ui::{Button, FaultLine, TypeScale, dp},
     },
 };
@@ -72,7 +72,7 @@ impl NowPage {
         let session = self.session.read(cx);
         let oldest = session.attention.board.unclear.oldest;
         let age = oldest.map_or_else(String::new, |at| span(Utc::now() - at));
-        let words = plural("now.more_unclear", more_unclear(session)).replace("%{time}", &age);
+        let words = plural_with("now.more_unclear", more_unclear(session), &[("time", &age)]);
         div()
             .h(dp(32.))
             .px(dp(24.))

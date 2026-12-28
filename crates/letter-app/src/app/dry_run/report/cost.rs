@@ -4,6 +4,7 @@ use std::time::Duration;
 
 use chrono::TimeDelta;
 use letter_attention::Place;
+use letter_language::Rules;
 use letter_mail::PlaceCount;
 use rust_i18n::t;
 
@@ -11,7 +12,10 @@ use super::{
     super::findings::Findings,
     html::{escape, section},
 };
-use crate::shared::{due::span, plural::grouped};
+use crate::shared::{
+    due::span,
+    plural::{grouped, plural},
+};
 
 const TWO_MINUTES: Duration = Duration::from_secs(120);
 
@@ -59,7 +63,10 @@ pub fn section_of(findings: &Findings) -> String {
         let analyses = u64::from(tally.analyses);
         let milliseconds = tally.time.as_secs_f64() * 1000. / f64::from(tally.analyses);
         rows.push((t!("dry_run.cost.facts"), each(tally.fact_bytes, analyses)));
-        let time = t!("dry_run.cost.milliseconds", count = decimal(milliseconds));
+        let time = t!(
+            "dry_run.cost.milliseconds",
+            count = Rules::current().decimal(milliseconds)
+        );
         rows.push((t!("dry_run.cost.analysis"), time.into_owned()));
     }
     if let Some(memory) = cost.memory {
@@ -99,9 +106,9 @@ pub fn length(time: Duration) -> String {
     if minutes < TimeDelta::hours(1) {
         return span(minutes);
     }
-    let hours = t!("due.hours", count = minutes.num_hours());
+    let hours = plural("due.hours", minutes.num_hours().unsigned_abs());
     if rest.is_zero() {
-        return hours.into_owned();
+        return hours;
     }
     format!("{hours} {}", span(rest))
 }
@@ -116,16 +123,9 @@ pub fn size(bytes: u64) -> String {
     } else {
         (bytes / KILO / KILO / KILO, "gigabytes")
     };
-    t!(format!("dry_run.cost.{unit}"), count = decimal(number)).into_owned()
-}
-
-/// One place behind the point, or the comma that Russian uses. Large numbers
-/// need none.
-pub fn decimal(number: f64) -> String {
-    if number >= 100. {
-        return grouped(number.round() as u64);
-    }
-    let text = format!("{number:.1}");
-    let text = text.strip_suffix(".0").unwrap_or(&text);
-    text.replace('.', &t!("dry_run.cost.point"))
+    t!(
+        format!("dry_run.cost.{unit}"),
+        count = Rules::current().decimal(number)
+    )
+    .into_owned()
 }

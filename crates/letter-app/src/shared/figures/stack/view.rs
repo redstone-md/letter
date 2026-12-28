@@ -18,6 +18,7 @@ use super::{
 };
 use crate::shared::{
     palette::Palette,
+    phrase::colon,
     plural::grouped,
     ui::{TypeScale, dp},
 };
@@ -159,7 +160,7 @@ impl Pile {
         let groups = groups.map(|group| format!("{} {}", grouped(group.count), group.name));
         let groups: Vec<_> = groups.collect();
         let total = grouped(self.facts.total());
-        format!("{total} {}: {}", self.caption, groups.join(", "))
+        colon(format!("{total} {}", self.caption), groups.join(", "))
     }
 
     fn head(&self, cx: &App) -> AnyElement {

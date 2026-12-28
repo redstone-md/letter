@@ -36,7 +36,7 @@ impl ChatView {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
         cx.observe(&session, Self::follow_session).detach();
         let input = cx.new(|cx| {
-            TextField::new(t!("chat.placeholder"), cx)
+            TextField::new("chat.placeholder", cx)
                 .multiline(true)
                 .frameless()
         });

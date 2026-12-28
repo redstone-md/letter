@@ -6,6 +6,7 @@ mod tray;
 pub use received::received_files;
 pub use tray::{AttachmentTray, accept_files, attach_button};
 
+use letter_language::Rules;
 use rust_i18n::t;
 
 use crate::shared::ui::IconName;
@@ -30,7 +31,7 @@ fn size_label(bytes: u64) -> String {
     if bytes < MEGABYTE {
         t!("mail.kilobytes", size = bytes.div_ceil(1024)).into_owned()
     } else {
-        let size = format!("{:.1}", bytes as f64 / MEGABYTE as f64);
+        let size = Rules::current().decimal(bytes as f64 / MEGABYTE as f64);
         t!("mail.megabytes", size = size).into_owned()
     }
 }

@@ -37,7 +37,7 @@ impl TextFieldElement {
         let is_empty = displayed.is_empty();
         let (text, color): (SharedString, Hsla) = if is_empty {
             let hint = if field.shows_placeholder {
-                field.placeholder.clone()
+                field.placeholder.words()
             } else {
                 SharedString::default()
             };

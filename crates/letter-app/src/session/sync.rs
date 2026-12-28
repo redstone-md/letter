@@ -8,6 +8,7 @@ use chrono::{DateTime, Utc};
 use futures::{StreamExt, channel::mpsc};
 use gpui::Context;
 use letter_accounts::{Account, AccountId};
+use letter_language::sentence;
 use letter_mail::{AccountSync, Pace, SyncEvent, SyncObserver, SyncServices, SyncWake};
 use rust_i18n::t;
 use tokio::{sync::mpsc as errands, task::JoinHandle};
@@ -249,7 +250,11 @@ impl Session {
             (t!("notice.work_read_only", version = version), true)
         } else if let Some(recovery) = work.recovery() {
             let text = match recovery.copy_from {
-                Some(taken) => t!("notice.work_restored", day = DateLabel::new(taken).full()),
+                Some(taken) => sentence(&t!(
+                    "notice.work_restored",
+                    day = DateLabel::new(taken).full()
+                ))
+                .into(),
                 None => t!("notice.work_lost"),
             };
             (text, true)

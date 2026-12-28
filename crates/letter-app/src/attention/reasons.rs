@@ -16,7 +16,7 @@ pub fn reason_words(reason: &Reason) -> String {
             t!("reason.answer_to", date = DateLabel::new(*at).day()).into_owned()
         }
         ReasonValue::TimesWritten(times) => plural("reason.times_written", u64::from(*times)),
-        ReasonValue::Undecided { times } => t!("reason.undecided", times = times).into_owned(),
+        ReasonValue::Undecided { times } => plural("reason.undecided", u64::from(*times)),
         ReasonValue::OpenFor { minutes, usual } => open_words(*minutes, *usual),
         ReasonValue::NotDelivered(answer) => {
             let answer = first_line(answer);

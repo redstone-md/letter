@@ -240,7 +240,7 @@ impl Render for Sidebar {
             .mt(dp(4.))
             .mb(dp(12.))
             .when(is_rail, |this| {
-                let search = IconButton::new("search", IconName::Search, t!("action.search"))
+                let search = IconButton::new("search", IconName::Search, t!("list.search"))
                     .key(shortcut("F"))
                     .on_desk()
                     .on_click(|_, window, cx| window.dispatch_action(Box::new(Search), cx));

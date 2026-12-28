@@ -19,6 +19,8 @@ const END: &str = "\0";
 const MISSING: &str = "\u{1}";
 /// The rules of our languages, made as `docs/languages.md` tells.
 const RULES: &str = "data/cldr.blob";
+/// How many of a hundred texts a language needs to be offered.
+const READY: usize = 90;
 /// A mark of the files, not a text.
 const VERSION: &str = "_version";
 
@@ -40,18 +42,25 @@ fn main() -> Result<(), Box<dyn Error>> {
     let all: Vec<&str> = keys.iter().copied().collect();
     pack(&out.join("keys.pack"), all.join(END).as_bytes())?;
 
+    let english = languages.get("en").map(BTreeMap::keys);
+    let english: Vec<&String> = english.into_iter().flatten().collect();
     let mut list = String::from("[\n");
-    for (language, texts) in &languages {
-        let text = |key: &&str| texts.get(*key).map_or(MISSING, String::as_str);
+    for (language, texts_of) in &languages {
+        let text = |key: &&str| texts_of.get(*key).map_or(MISSING, String::as_str);
         let texts: Vec<&str> = keys.iter().map(text).collect();
         pack(
             &out.join(format!("{language}.pack")),
             texts.join(END).as_bytes(),
         )?;
+        let translated = english
+            .iter()
+            .filter(|key| texts_of.contains_key(**key))
+            .count();
+        let is_ready = translated * 100 >= english.len() * READY;
         let file = format!("concat!(env!(\"OUT_DIR\"), \"/{language}.pack\")");
         writeln!(
             list,
-            "    (\"{language}\", include_bytes!({file}).as_slice()),"
+            "    (\"{language}\", {is_ready}, include_bytes!({file}).as_slice()),"
         )?;
     }
     list.push(']');

@@ -71,9 +71,9 @@ impl Language {
         (0..Self::PSEUDO.0).map(Self)
     }
 
-    /// Those that have texts, in the order of their names.
+    /// Those that are translated, in the order of their names.
     pub fn offered() -> Vec<Self> {
-        let mut offered: Vec<_> = Self::all().filter(|it| it.has_texts()).collect();
+        let mut offered: Vec<_> = Self::all().filter(|it| it.is_ready()).collect();
         let rules = Self::ENGLISH.rules();
         offered.sort_by(|a, b| rules.compare(a.name(), b.name()));
         offered
@@ -97,6 +97,13 @@ impl Language {
         ENTRIES[self.0].name
     }
 
+    /// Whether nearly every text is translated. Before that only the settings
+    /// file chooses the language, so that its translator sees it.
+    pub fn is_ready(self) -> bool {
+        texts::is_ready(self)
+    }
+
+    /// Whether there is any text.
     pub fn has_texts(self) -> bool {
         texts::source(self).is_some()
     }

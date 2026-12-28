@@ -3,13 +3,13 @@
 use std::collections::HashMap;
 
 use chrono::{Local, NaiveDate, NaiveTime, TimeZone};
+use letter_language::Rules;
 use rust_i18n::t;
 
 use super::{
     super::findings::{Day, UnclearMail, Undecided, reason_key},
     Detail, MOST_LINES,
     cases::reason_words,
-    cost::decimal,
     html::{escape, folded, foreign, head, number_head, section, table},
 };
 use crate::shared::{
@@ -151,7 +151,7 @@ pub fn sorts(unclear: &Undecided) -> String {
                 name = escape(&sort_name(sort.key())),
                 mails = grouped(share.mails as u64),
                 lines = grouped(share.lines as u64),
-                daily = decimal(share.lines as f64 / days),
+                daily = Rules::current().decimal(share.lines as f64 / days),
                 senders = senders(mails),
             )
         })

@@ -4,7 +4,7 @@ use letter_attention::{AnswerWay, Deadline, DeadlineBasis, Party, Standing, What
 use rust_i18n::t;
 
 use super::super::dossier::{CaseFile, Source};
-use crate::shared::{dates::DateLabel, plural::plural};
+use crate::shared::{dates::DateLabel, phrase::list, plural::plural};
 
 /// One value of the card, in the order in which they are shown.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -161,8 +161,8 @@ fn about(file: &CaseFile) -> Option<Line> {
         })
         .collect();
     let source = named.first()?.1.clone();
-    let names: Vec<_> = named.into_iter().map(|(name, _)| name).collect();
-    let mut line = Line::new("card.about", names.join(", "));
+    let names = named.into_iter().map(|(name, _)| name);
+    let mut line = Line::new("card.about", list(names));
     line.source = Some(source);
     Some(line)
 }

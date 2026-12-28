@@ -11,6 +11,7 @@ use crate::{
     shared::{
         dates::DateLabel,
         due::span,
+        phrase::colon,
         plural::{grouped, plural},
         ui::{Button, FaultLine},
     },
@@ -26,7 +27,7 @@ pub fn fault_line(session: &Entity<Session>, id: &AccountId, cx: &App) -> Option
     let mut text = format!("{} {}", account.address, state_words(mailbox));
     let causes = failure_words(mailbox);
     if !causes.is_empty() {
-        text = format!("{text}: {}", causes.join(", "));
+        text = colon(&text, causes.join(", "));
     }
     let remedy = remedy(session, &account, &mailbox.state);
     Some(FaultLine::new(text).action(remedy))

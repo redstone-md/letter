@@ -163,7 +163,6 @@ dry_run:
     kilobytes: "%{count} KB"
     megabytes: "%{count} MB"
     gigabytes: "%{count} GB"
-    point: "."
   console:
     start: "Reading your mailboxes. Nothing on the servers changes. The report grows in %{path}. Press Ctrl+C to stop early."
     progress: "Mails: %{read} of %{total}. Open cases: %{cases}."

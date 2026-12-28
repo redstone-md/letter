@@ -37,7 +37,7 @@ pub struct ListPane {
 impl ListPane {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
         cx.observe(&session, Self::follow_session).detach();
-        let search = cx.new(|cx| TextField::new(t!("list.search"), cx).frameless());
+        let search = cx.new(|cx| TextField::new("list.search", cx).frameless());
         cx.subscribe(&search, |this, search, _: &TextFieldEvent, cx| {
             let query = search.read(cx).text().to_owned();
             if query != this.session.read(cx).mail.query {

@@ -16,6 +16,8 @@ flowchart TD
     app --> import[letter-import]
     app --> spam[letter-spam]
     app --> settings[letter-settings]
+    app --> language[letter-language]
+    language --> core
     modules --> mail
     modules --> accounts
     import --> accounts[letter-accounts]
@@ -35,6 +37,7 @@ flowchart TD
 | `letter-html` | Draws HTML messages into pictures, loads remote pictures | [mail](domains/mail.md#html-messages) |
 | `letter-spam` | The local learning filter | [spam](domains/spam.md) |
 | `letter-settings` | Preferences and themes | [configuration](configuration.md) |
+| `letter-language` | The languages of the interface: texts, plurals, numbers, dates, lists | [languages](languages.md) |
 | `letter-import` | Accounts from Thunderbird and Mailspring | [accounts](domains/accounts.md) |
 | `letter-modules` | Modules, AI assistant, MCP client and server | [modules](domains/modules.md) |
 | `letter-app` | Windows, views, own components, dependency wiring | below |

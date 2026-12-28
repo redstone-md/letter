@@ -37,7 +37,7 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `appearance.folded-shelf` | `false` | Leaves only the numbers of the shelf below Now |
 | `appearance.animations` | `true` | Moving and fading interface parts |
 | `appearance.font-size` | `14.0` | Base text size in pixels |
-| `appearance.language` | the system's | `"en"` or `"ru"` |
+| `appearance.language` | the system's | Tag of a [language](languages.md), such as `"en"` or `"ru"` |
 | `spam.threshold` | `0.95` | Score from 0 to 1 that counts as spam. Such mail stands under Spam in Letter; nothing moves on the server |
 | `pictures.show-always` | `false` | Loads pictures from the internet without asking, except in spam |
 | `pictures.trusted-senders` | `[]` | Addresses whose pictures are always loaded, except in spam |

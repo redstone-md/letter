@@ -11,6 +11,7 @@ mod shared;
 mod workspace;
 
 use clap::{Parser, Subcommand};
+use letter_language::Language;
 use tracing_subscriber::EnvFilter;
 
 /// The one of glibc keeps what the first reading of a mailbox needed for as
@@ -30,6 +31,9 @@ struct Arguments {
     /// Show sample mail. Nothing is read from or written to disk.
     #[arg(long)]
     demo: bool,
+    /// The language of the demo, also one that is not finished.
+    #[arg(long, requires = "demo", value_parser = app::dry_run::spoken)]
+    language: Option<Language>,
     /// Start without a window, beside the clock only.
     #[arg(long, conflicts_with = "demo")]
     background: bool,
@@ -56,7 +60,7 @@ fn main() -> anyhow::Result<()> {
     match arguments.command {
         Some(Command::Mcp) => app::mcp::serve(),
         Some(Command::DryRun(options)) => app::dry_run::run(&options),
-        None if arguments.demo => app::launch::run_demo(),
+        None if arguments.demo => app::launch::run_demo(arguments.language),
         None => app::launch::run(arguments.background),
     }
 }

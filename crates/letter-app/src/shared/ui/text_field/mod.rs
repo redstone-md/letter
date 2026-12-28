@@ -5,6 +5,7 @@ mod buffer;
 mod element;
 mod field;
 mod input_handler;
+mod placeholder;
 mod positions;
 
 pub use actions::{Down, Submit, Up, bind_keys};

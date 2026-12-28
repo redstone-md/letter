@@ -13,7 +13,10 @@ use rust_i18n::t;
 use super::{AttachmentTray, recipients::RecipientField};
 use crate::{
     session::{Page, Session, blank},
-    shared::ui::{TextField, TextFieldEvent},
+    shared::{
+        phrase::list,
+        ui::{TextField, TextFieldEvent},
+    },
 };
 
 /// A pause in typing after which the draft is stored.
@@ -39,18 +42,17 @@ pub struct Composer {
 impl Composer {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
         cx.observe(&session, Self::follow_session).detach();
-        let recipients = |label: &str, cx: &mut Context<Self>| {
-            let field =
-                cx.new(|cx| RecipientField::new(session.clone(), t!(label).into_owned(), cx));
+        let recipients = |label: &'static str, cx: &mut Context<Self>| {
+            let field = cx.new(|cx| RecipientField::new(session.clone(), label, cx));
             cx.subscribe(&field, |this, _, _: &TextFieldEvent, cx| this.touch(cx))
                 .detach();
             field
         };
         let to = recipients("compose.to", cx);
         let cc = recipients("compose.cc", cx);
-        let subject = cx.new(|cx| TextField::new(t!("compose.subject"), cx));
+        let subject = cx.new(|cx| TextField::new("compose.subject", cx));
         let body = cx.new(|cx| {
-            TextField::new(t!("compose.body"), cx)
+            TextField::new("compose.body", cx)
                 .multiline(false)
                 .frameless()
         });
@@ -124,7 +126,7 @@ impl Composer {
             .files
             .update(cx, |files, cx| files.replace(&draft.files, cx));
         if !gone.is_empty() {
-            let words = t!("compose.files_gone", files = gone.join(", ")).into_owned();
+            let words = t!("compose.files_gone", files = list(&gone)).into_owned();
             self.session
                 .update(cx, |session, _| session.report(anyhow::anyhow!(words)));
         }

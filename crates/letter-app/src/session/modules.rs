@@ -29,7 +29,8 @@ impl Session {
             return;
         };
         let host = self.services.modules.clone();
-        let Some(definition) = host
+        let Some(definition) = self
+            .services
             .manifests()
             .iter()
             .find(|manifest| manifest.id == module)

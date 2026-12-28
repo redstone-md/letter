@@ -11,7 +11,8 @@ settings:
   density: List density
   font_size: Text size
   language: Language
-  language_hint: Module names and field hints change after a restart.
+  language_hint: It changes at once. What a translation lacks is in English.
+  language_system: "As the system: %{name}"
   mail: Mail
   mcp: Mail access for AI clients
   mcp_hint: Lets “letter mcp” serve your local mail, read-only, to Claude Desktop and other MCP clients.

@@ -36,7 +36,7 @@ pub fn system_language() -> Language {
             "sr-Latn".clone_into(wish);
         }
     }
-    nearest(wishes.iter().map(String::as_str), Language::has_texts)
+    nearest(wishes.iter().map(String::as_str), Language::is_ready)
 }
 
 /// `sr_RS@latin` is how Linux names Serbian in Latin letters.

@@ -8,7 +8,6 @@ use crate::shared::{
     ui::{Segmented, Toggle, TypeScale, section_title},
 };
 
-const LANGUAGES: [(&str, &str); 2] = [("en", "English"), ("ru", "Русский")];
 const FONT_SIZES: [f32; 4] = [13., 14., 15., 17.];
 
 impl SettingsPage {
@@ -25,16 +24,8 @@ impl SettingsPage {
             .iter()
             .position(|size| *size >= appearance.font_size)
             .unwrap_or(FONT_SIZES.len() - 1);
-        let language = LANGUAGES
-            .iter()
-            .position(|(id, _)| *id == &*rust_i18n::locale())
-            .unwrap_or_default();
         let (for_layout, for_motion) = (self.session.clone(), self.session.clone());
-        let (for_density, for_size, for_language) = (
-            self.session.clone(),
-            self.session.clone(),
-            self.session.clone(),
-        );
+        let (for_density, for_size) = (self.session.clone(), self.session.clone());
         div()
             .child(section_title(t!("settings.appearance").into_owned(), cx))
             .child(div().py_3().flex().flex_wrap().gap_3().children(themes))
@@ -113,21 +104,7 @@ impl SettingsPage {
                 ),
                 cx,
             ))
-            .child(row(
-                t!("settings.language").into_owned(),
-                Some(t!("settings.language_hint").into_owned().into()),
-                Segmented::new(
-                    "language",
-                    LANGUAGES.map(|(_, name)| name.into()).to_vec(),
-                    language,
-                    move |index, _, cx| {
-                        for_language.update(cx, |session, cx| {
-                            session.choose_language(LANGUAGES[index].0, cx);
-                        });
-                    },
-                ),
-                cx,
-            ))
+            .child(self.language(cx))
     }
 
     /// A miniature of the window in the theme's own colours.

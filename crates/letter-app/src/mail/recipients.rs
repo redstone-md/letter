@@ -1,6 +1,7 @@
 //! A field for addresses that knows the people the user writes with.
 
 use gpui::{Context, Entity, EventEmitter, FocusHandle, Focusable, Window, div, prelude::*, px};
+use letter_core::fold;
 use letter_mail::Correspondent;
 
 use crate::{
@@ -27,7 +28,7 @@ pub struct RecipientField {
 impl EventEmitter<TextFieldEvent> for RecipientField {}
 
 impl RecipientField {
-    pub fn new(session: Entity<Session>, label: String, cx: &mut Context<Self>) -> Self {
+    pub fn new(session: Entity<Session>, label: &'static str, cx: &mut Context<Self>) -> Self {
         let field = cx.new(|cx| TextField::new(label, cx));
         cx.subscribe(&field, |this, _, event: &TextFieldEvent, cx| {
             this.look_up(cx);
@@ -152,7 +153,7 @@ fn last_start(text: &str) -> usize {
 /// field already are not offered again.
 fn offer(people: &[Correspondent], text: &str) -> Vec<Correspondent> {
     let (before, typed) = text.split_at(last_start(text));
-    let (before, typed) = (before.to_lowercase(), typed.trim().to_lowercase());
+    let (before, typed) = (before.to_lowercase(), fold(typed.trim()));
     if typed.is_empty() {
         return Vec::new();
     }
@@ -163,7 +164,7 @@ fn offer(people: &[Correspondent], text: &str) -> Vec<Correspondent> {
             // Nothing is left to complete.
             return Vec::new();
         }
-        let is_meant = email.contains(&typed) || person.name.to_lowercase().contains(&typed);
+        let is_meant = email.contains(&*typed) || fold(&person.name).contains(&*typed);
         let is_new = !before.contains(&email)
             && !offered
                 .iter()
@@ -210,7 +211,7 @@ mod tests {
             written_from: None,
         };
         let people = [
-            person("Novak, Jan", "jan@example.org"),
+            person("Novák, Jan", "jan@example.org"),
             person("Jan at work", "JAN@example.org"),
             person("abuse@host.example", "abuse@host.example"),
         ];
@@ -220,9 +221,9 @@ mod tests {
         assert!(offer(&people, "jan@example.org, jan").is_empty());
 
         let text = complete("ops@example.com, nov", &found[0]);
-        assert_eq!(text, "ops@example.com, Novak Jan <jan@example.org>, ");
+        assert_eq!(text, "ops@example.com, Novák Jan <jan@example.org>, ");
         let parsed = Address::parse_list(&text);
-        assert_eq!(parsed[1], Address::new("Novak Jan", "jan@example.org"));
+        assert_eq!(parsed[1], Address::new("Novák Jan", "jan@example.org"));
         assert_eq!(complete("ab", &people[2]), "abuse@host.example, ");
     }
 }

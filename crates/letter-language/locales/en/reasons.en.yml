@@ -30,7 +30,9 @@ reason:
     one: "you wrote to them once"
     other: "you wrote to them %{count} times"
   new_text: "never sent this text before"
-  undecided: "%{times} messages like this so far, and you have not decided about them"
+  undecided:
+    one: "%{count} message like this so far, and you have not decided about it"
+    other: "%{count} messages like this so far, and you have not decided about them"
   open_usual: "open for %{time}, usually %{usual}"
   open: "open for %{time}, no end reported"
   not_delivered: "your mail did not arrive: %{reason}"
@@ -85,8 +87,3 @@ reason:
     no_case: "you said this is not a case on %{date}"
     date: "you set the date on %{date}"
     pin: "you marked it as important on %{date}"
-reminder:
-  russian: "Здравствуйте!\n\nНапоминаю о своём письме: удалось ли посмотреть?"
-  ukrainian: "Вітаю!\n\nНагадую про свій лист: чи вдалося подивитися?"
-  czech: "Dobrý den,\n\ndovoluji si připomenout svůj e-mail. Podařilo se Vám na něj podívat?"
-  english: "Hello,\n\na short reminder of my mail below. Did you have time to look at it?"

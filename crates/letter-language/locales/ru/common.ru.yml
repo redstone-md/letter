@@ -55,3 +55,5 @@ notice:
   saved: "Сохранено: %{path}"
   sending: Отправляю…
   sent: Отправлено
+phrase:
+  colon: "%{first}: %{second}"

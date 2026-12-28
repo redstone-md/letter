@@ -3,7 +3,7 @@
 use chrono::{DateTime, Local, TimeDelta, Utc};
 use rust_i18n::t;
 
-use super::dates::DateLabel;
+use super::{dates::DateLabel, plural::plural};
 
 /// The five steps of a pennant, and none. Its length changes only here, so
 /// nothing ticks.
@@ -127,11 +127,11 @@ impl Due {
 /// A length of time in its largest whole unit: `40 min`, `21 h`, `3 days`.
 pub fn span(time: TimeDelta) -> String {
     if time < TimeDelta::hours(1) {
-        t!("due.minutes", count = time.num_minutes().max(1)).into_owned()
+        plural("due.minutes", time.num_minutes().max(1).unsigned_abs())
     } else if time <= TimeDelta::hours(24) {
-        t!("due.hours", count = time.num_hours()).into_owned()
+        plural("due.hours", time.num_hours().unsigned_abs())
     } else {
-        t!("due.days", count = time.num_days()).into_owned()
+        plural("due.days", time.num_days().unsigned_abs())
     }
 }
 
