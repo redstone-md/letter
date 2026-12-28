@@ -28,6 +28,14 @@ reason:
     many: "you wrote to them %{count} times"
   new_text: "never sent this text before"
   undecided: "you have not decided about this text, time %{times}"
+  flapping:
+    one: "started once in an hour"
+    few: "started %{count} times in an hour"
+    many: "started %{count} times in an hour"
+  many_at_once:
+    one: "trouble with one thing"
+    few: "trouble with %{count} things at once"
+    many: "trouble with %{count} things at once"
   open_usual: "open for %{time}, usually %{usual}"
   open: "open for %{time}, no end reported"
   not_delivered: "your mail did not arrive: %{reason}"
