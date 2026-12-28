@@ -1,10 +1,11 @@
 //! The parts of a mail row that carry one fact.
 
-use chrono::Utc;
+use chrono::{DateTime, TimeDelta, Utc};
 use gpui::{AnyElement, App, FontWeight, div, prelude::*};
+use letter_accounts::Account;
 use letter_attention::MailKind;
 use letter_core::Place;
-use letter_mail::MessageSummary;
+use letter_mail::{FolderRole, MailFolder, MailScope, MessageSummary};
 use rust_i18n::t;
 
 use crate::{
@@ -27,15 +28,22 @@ pub enum Fact {
     Waits(Due),
     /// Letter is not sure.
     Check,
-    /// It was set aside as spam and still lies in its folder.
-    SetAside,
     /// A journey or a meeting begins.
     Begins(DateLabel),
+    /// Letter took it for spam; on the server it is still in its folder.
+    Spam,
+    /// The same, in the list of all spam.
+    SetAside,
+    /// The provider took it for spam, and deletes it then.
+    ByProvider(Option<DateLabel>),
 }
 
 impl Fact {
-    pub fn of(message: &MessageSummary, facts: RowFacts, session: &Session) -> Option<Self> {
+    pub fn of(message: &MessageSummary, facts: &RowFacts, session: &Session) -> Option<Self> {
         let now = Utc::now();
+        if let Some(spam) = spam_fact(message, session, now) {
+            return Some(spam);
+        }
         let counts = !session.is_left_behind(message);
         if counts && message.place == Place::NeedsMe {
             let case = session.attention.case_of(&message.key);
@@ -45,9 +53,6 @@ impl Fact {
         if counts && message.place == Place::Unclear {
             return Some(Self::Check);
         }
-        if message.place == Place::Spam && !session.shows_spam() {
-            return Some(Self::SetAside);
-        }
         let ahead = facts.begins.filter(|begins| *begins > now);
         ahead.map(|begins| Self::Begins(DateLabel::new(begins)))
     }
@@ -56,8 +61,13 @@ impl Fact {
         match self {
             Self::Waits(due) => due.words(),
             Self::Check => t!("list.check").into_owned(),
-            Self::SetAside => t!("list.set_aside").into_owned(),
             Self::Begins(at) => at.moment(),
+            Self::Spam => t!("list.spam").into_owned(),
+            Self::SetAside => t!("list.set_aside").into_owned(),
+            Self::ByProvider(Some(until)) => {
+                t!("list.by_provider_until", date = until.short()).into_owned()
+            }
+            Self::ByProvider(None) => t!("list.by_provider").into_owned(),
         }
     }
 
@@ -65,7 +75,7 @@ impl Fact {
         match self {
             Self::Waits(_) => Some(Edge::Waits),
             Self::Check => Some(Edge::Unclear),
-            Self::SetAside | Self::Begins(_) => None,
+            _ => None,
         }
     }
 
@@ -74,7 +84,7 @@ impl Fact {
             Self::Waits(due) => {
                 Pennant::new(due.urgency(), self.words(), PENNANT).into_any_element()
             }
-            Self::Check | Self::SetAside => div()
+            Self::Check | Self::Spam | Self::SetAside | Self::ByProvider(_) => div()
                 .text_color(Palette::of(cx).muted)
                 .child(self.words())
                 .into_any_element(),
@@ -84,6 +94,36 @@ impl Fact {
                 .into_any_element(),
         }
     }
+}
+
+/// Who took a mail for spam. A mail in the spam folder of its server is always
+/// the provider's.
+fn spam_fact(message: &MessageSummary, session: &Session, now: DateTime<Utc>) -> Option<Fact> {
+    let mut folders = session.mail.folders.iter();
+    let is_there =
+        |folder: &MailFolder| folder.id == message.folder && folder.role == FolderRole::Spam;
+    if folders.any(is_there) {
+        let until = session
+            .account(&message.account)
+            .and_then(kept_for)
+            .map(|time| message.arrival.at.unwrap_or(message.sent_at) + time);
+        let until = until.filter(|until| *until > now);
+        return Some(Fact::ByProvider(until.map(DateLabel::new)));
+    }
+    let is_all_spam = matches!(session.mail.scope, MailScope::Spam { .. });
+    (message.place == Place::Spam).then_some(if is_all_spam {
+        Fact::SetAside
+    } else {
+        Fact::Spam
+    })
+}
+
+/// How long a provider keeps spam, where it says so.
+fn kept_for(account: &Account) -> Option<TimeDelta> {
+    const MONTH: [&str; 3] = ["imap.gmail.com", "imap.googlemail.com", "imap.mail.me.com"];
+    let host = account.imap.host.as_str();
+    let is_known = MONTH.iter().any(|known| host.eq_ignore_ascii_case(known));
+    is_known.then(|| TimeDelta::days(30))
 }
 
 /// People have initials, machines and shops an icon in one tone.
@@ -101,7 +141,7 @@ pub fn sender_symbol(kind: MailKind) -> Option<IconName> {
 }
 
 /// The mark of a sender. A doubt about them comes before anything else.
-pub fn sender_mark(name: &str, facts: RowFacts, is_unclear: bool, cx: &App) -> AnyElement {
+pub fn sender_mark(name: &str, facts: &RowFacts, is_unclear: bool, cx: &App) -> AnyElement {
     let doubt = facts.doubt.filter(|_| is_unclear);
     let Some(symbol) = doubt.or_else(|| sender_symbol(facts.sender)) else {
         return Avatar::new(name.to_owned(), AVATAR).into_any_element();

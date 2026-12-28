@@ -115,6 +115,10 @@ impl Workspace {
         }
     }
 
+    pub(crate) fn session(&self) -> &Entity<Session> {
+        &self.session
+    }
+
     pub(super) fn update(
         &self,
         cx: &mut Context<Self>,

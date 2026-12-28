@@ -1,8 +1,7 @@
 //! What a single key does to the current item, on every page.
 
 use gpui::Context;
-use letter_attention::{MessageKey, ReturnItem};
-use letter_core::Place;
+use letter_attention::{MessageKey, Place, ReturnItem};
 use letter_mail::{FolderRole, MailScope, MessageId};
 use rust_i18n::t;
 
@@ -137,13 +136,15 @@ impl Session {
     pub fn shows_spam(&self) -> bool {
         matches!(
             self.mail.scope,
-            MailScope::Place {
-                place: Place::Spam,
-                ..
-            } | MailScope::Role {
-                role: FolderRole::Spam,
-                ..
-            }
+            MailScope::Spam { .. }
+                | MailScope::Place {
+                    place: Place::Spam,
+                    ..
+                }
+                | MailScope::Role {
+                    role: FolderRole::Spam,
+                    ..
+                }
         ) && self.mail.query.is_empty()
     }
 
@@ -156,7 +157,7 @@ impl Session {
         }
         let mail = &self.mail;
         let open = mail.thread.iter().find(|message| message.id == id);
-        let listed = mail.messages.iter().find(|message| message.id == id);
+        let listed = mail.rows.message(id);
         let is_aside = |place: Place| place == Place::Spam;
         if open.is_some_and(|mail| is_aside(mail.place))
             || listed.is_some_and(|mail| is_aside(mail.place))

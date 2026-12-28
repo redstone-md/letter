@@ -171,12 +171,14 @@ impl Sidebar {
         };
         for role in FolderRole::STANDARD {
             let label = t!(format!("folder.{}", role.as_str())).into_owned();
-            let scope = MailScope::Role {
-                account: account.cloned(),
-                role,
+            let account = account.cloned();
+            let scope = match role {
+                // Spam of the server and of this program is one list.
+                FolderRole::Spam => MailScope::Spam { account },
+                role => MailScope::Role { account, role },
             };
             // Those of one account stand in its folder, as its server has them.
-            let line = if role == FolderRole::Drafts && account.is_none() {
+            let line = if role == FolderRole::Drafts && key.is_empty() {
                 self.drafts_row(label, session)
             } else {
                 row(role.as_str().to_owned(), role_icon(role), label, scope)

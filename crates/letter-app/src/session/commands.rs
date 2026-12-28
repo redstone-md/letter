@@ -68,15 +68,7 @@ impl Session {
 
     /// The next message takes the place of one that leaves.
     pub fn take_off_list(&mut self, id: MessageId, cx: &mut Context<Self>) {
-        let position = self.position(id);
-        self.mail.moves.start(id);
-        self.mail.messages.retain(|other| other.id != id);
-        if self.mail.cursor == Some(id) {
-            self.mail.cursor = position
-                .map(|index| index.min(self.mail.messages.len().saturating_sub(1)))
-                .and_then(|index| self.mail.messages.get(index))
-                .map(|next| next.id);
-        }
+        self.take_rows_off(&[id], cx);
         if self.mail.selected == Some(id) {
             match self.mail.cursor {
                 Some(next) if !self.is_wide() => {
@@ -84,6 +76,26 @@ impl Session {
                 }
                 _ => self.close_reader(cx),
             }
+        }
+        cx.notify();
+    }
+
+    /// The same for many. The cursor goes to the row that comes up in its
+    /// place.
+    pub fn take_rows_off(&mut self, ids: &[MessageId], cx: &mut Context<Self>) {
+        let cursor = self.mail.cursor;
+        let position = cursor.and_then(|id| self.position(id));
+        for id in ids {
+            self.mail.moves.start(*id);
+        }
+        let moves = &self.mail.moves;
+        self.mail.rows.leave_out(|id| moves.hides(id));
+        if let Some(position) = position
+            && cursor.is_some_and(|id| self.position(id).is_none())
+        {
+            let rows = &self.mail.rows;
+            let last = rows.len().saturating_sub(1);
+            self.mail.cursor = rows.id_at(position.min(last));
         }
         cx.notify();
     }

@@ -1,35 +1,33 @@
 use std::ops::Range;
 
-use gpui::{
-    AnyElement, Context, Entity, Focusable, ScrollStrategy, UniformListScrollHandle, Window, div,
-    prelude::*, uniform_list,
-};
+use gpui::{AnyElement, Context, Entity, Focusable, Window, div, prelude::*};
 use letter_mail::MessageId;
 use letter_settings::Density;
 use rust_i18n::t;
 
 use super::{
-    entries::{Entry, by_day, line_of, plain},
-    lines::{day_line, older_line},
-    row::{MessageRow, RowStyle},
+    lines::{Anchor, Line, Lines},
+    row_parts::RowStyle,
+    scale::Grip,
 };
 use crate::{
     accounts::fault_line,
-    messenger::ChatRow,
     session::{ListKey, Session},
-    shared::{
-        plural::grouped,
-        ui::{SmoothScroll, TextField, TextFieldEvent, TypeScale, dp},
-    },
+    shared::ui::{LongList, SmoothScroll, TextField, TextFieldEvent, TypeScale, dp},
 };
 
 /// Messages or chats, under a head that says which.
 pub struct ListPane {
     pub(super) session: Entity<Session>,
     pub(super) search: Entity<TextField>,
-    scroll: UniformListScrollHandle,
-    pub smooth: SmoothScroll,
-    entries: Vec<Entry>,
+    pub(super) place: LongList,
+    pub(super) grip: Grip,
+    smooth: SmoothScroll,
+    pub(super) lines: Lines,
+    /// The order of the rows that `lines` was made from.
+    arranged: Option<(u64, bool)>,
+    /// What stood at the top of the screen in the last frame.
+    anchor: Option<Anchor>,
     shown: Option<ListKey>,
     cursor: Option<MessageId>,
     visit: u64,
@@ -50,13 +48,16 @@ impl ListPane {
             }
         })
         .detach();
-        let scroll = UniformListScrollHandle::new();
+        let place = LongList::default();
         let mut pane = Self {
-            smooth: SmoothScroll::uniform(&scroll),
+            smooth: place.smooth(),
             session: session.clone(),
             search,
-            scroll,
-            entries: Vec::new(),
+            place,
+            grip: Grip::default(),
+            lines: Lines::default(),
+            arranged: None,
+            anchor: None,
             shown: None,
             cursor: None,
             visit: 0,
@@ -82,109 +83,125 @@ impl ListPane {
         let is_on_desk = !session.read(cx).has_rail();
         self.search
             .update(cx, |search, _| search.set_on_desk(is_on_desk));
-        let session = session.read(cx);
-        let mail = &session.mail;
-        self.entries = if session.is_messenger() {
-            plain(mail.chats.len())
-        } else if session.is_wide() && mail.query.is_empty() {
-            by_day(&mail.messages)
-        } else {
-            plain(mail.messages.len())
-        };
-        if mail.is_cut && !session.is_messenger() {
-            self.entries.push(Entry::Cut);
-        }
-        self.entries.extend(older_line(session));
+        self.arrange(session.read(cx));
+        let mail = &session.read(cx).mail;
         if mail.listed != self.shown {
             self.shown = mail.listed.clone();
             self.smooth.stop();
-            self.scroll.scroll_to_item_strict(0, ScrollStrategy::Top);
+            self.place.go_to_start();
         } else if mail.cursor != self.cursor
-            && let Some(line) = mail
-                .cursor
-                .and_then(|id| line_of(id, &mail.messages, &self.entries))
+            && let Some(line) = self.line_of_cursor(session.read(cx))
         {
-            self.scroll.scroll_to_item(line, ScrollStrategy::Nearest);
+            self.smooth.stop();
+            self.place.reveal(line);
         }
-        self.cursor = mail.cursor;
+        self.cursor = session.read(cx).mail.cursor;
         cx.notify();
     }
 
+    /// The first row takes its heading along.
+    fn line_of_cursor(&self, session: &Session) -> Option<usize> {
+        let row = session.position(session.mail.cursor?)?;
+        let line = self.lines.line_of(row)?;
+        Some(if row == 0 { 0 } else { line })
+    }
+
+    /// Lays the lines out anew when the order of the messages changed. What is
+    /// in sight stays there, whatever came above.
+    fn arrange(&mut self, session: &Session) {
+        let rows = &session.mail.rows;
+        let notes = session.end_notes();
+        if session.is_messenger() {
+            self.arranged = None;
+            self.lines = Lines::plain(session.mail.chats.len(), notes);
+            return self.place.set_lines(self.lines.len());
+        }
+        let is_by_day = has_days(session);
+        let is_same = self.arranged == Some((rows.version(), is_by_day));
+        if is_same && self.lines.notes() == notes {
+            return;
+        }
+        let (top, cut) = self.place.top();
+        let anchor = self.anchor.take().filter(|_| !self.place.is_at_start());
+        self.lines = if is_by_day {
+            Lines::by_day(rows.order(), notes)
+        } else {
+            Lines::plain(rows.len(), notes)
+        };
+        self.place.set_lines(self.lines.len());
+        let line = anchor.and_then(|anchor| self.lines.line_of_anchor(anchor, rows.order()));
+        if let Some(line) = line.filter(|line| *line != top) {
+            self.place.restore(line, cut);
+        }
+        self.arranged = Some((rows.version(), is_by_day));
+    }
+
     fn list(&self, cx: &mut Context<Self>) -> AnyElement {
-        if self.entries.is_empty() {
+        if self.lines.is_empty() {
             return self.nothing(cx).into_any_element();
         }
-        let list = uniform_list(
-            "rows",
-            self.entries.len(),
-            cx.processor(|this, range: Range<usize>, _, cx| this.lines(range, cx)),
-        )
-        .track_scroll(&self.scroll)
-        .size_full();
-        self.smooth.wrap(list).into_any_element()
+        let style = self.style(cx);
+        let rows = self.place.show(style.height(), cx, move |this, range, cx| {
+            this.follow_view(&range, cx);
+            this.draw(range, style, cx)
+        });
+        div()
+            .size_full()
+            .flex()
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .h_full()
+                    .child(self.smooth.wrap(rows)),
+            )
+            .children(self.scale(cx))
+            .into_any_element()
     }
 
-    fn lines(&self, range: Range<usize>, cx: &Context<Self>) -> Vec<AnyElement> {
+    /// Whether months stand beside the list.
+    pub(super) fn has_scale(&self, cx: &Context<Self>) -> bool {
         let session = self.session.read(cx);
-        let is_compact = session.settings.appearance.density == Density::Compact;
-        let style = RowStyle {
-            is_wide: session.is_wide(),
-            is_compact,
-            shows_account: session.mail.account_filter.is_none() && session.accounts.len() > 1,
-            is_under_day: session.is_wide() && session.mail.query.is_empty(),
-            is_cramped: session.is_cramped,
-        };
-        self.entries
-            .get(range)
-            .unwrap_or_default()
-            .iter()
-            .filter_map(|entry| match entry {
-                Entry::Day(day) => Some(day_line(day, style, cx).into_any_element()),
-                Entry::Cut => {
-                    let count = grouped(session.mail.messages.len() as u64);
-                    let text = if session.mail.query.is_empty() {
-                        t!("list.cut", count = count)
-                    } else {
-                        t!("list.cut_search", count = count)
-                    };
-                    Some(day_line(&text, style, cx).into_any_element())
-                }
-                Entry::Older(count) => Some(self.older(*count, style, cx).into_any_element()),
-                Entry::Row(index) if session.is_messenger() => {
-                    self.chat_row(*index, is_compact, session)
-                }
-                Entry::Row(index) => {
-                    let message = session.mail.messages.get(*index)?.clone();
-                    let row = MessageRow {
-                        session: self.session.clone(),
-                        is_current: session.mail.cursor == Some(message.id),
-                        facts: session
-                            .mail
-                            .facts
-                            .get(&message.id)
-                            .copied()
-                            .unwrap_or_default(),
-                        message,
-                        style,
-                    };
-                    Some(row.into_any_element())
-                }
-            })
-            .collect()
+        session.is_wide() && has_days(session)
     }
 
-    fn chat_row(&self, index: usize, is_compact: bool, session: &Session) -> Option<AnyElement> {
-        let chat = session.mail.chats.get(index)?.clone();
-        let open = session.mail.open_chat.as_ref();
-        let row = ChatRow {
-            session: self.session.clone(),
-            is_open: open
-                .is_some_and(|open| open.chat.key == chat.key && open.chat.account == chat.account),
-            chat,
-            is_compact,
-        };
-        Some(row.into_any_element())
+    fn style(&self, cx: &Context<Self>) -> RowStyle {
+        let session = self.session.read(cx);
+        RowStyle {
+            is_wide: session.is_wide(),
+            is_compact: session.settings.appearance.density == Density::Compact,
+            shows_account: session.mail.account_filter.is_none() && session.accounts.len() > 1,
+            is_under_day: has_days(session),
+            is_cramped: session.is_cramped,
+            has_boxes: session.selection().is_some(),
+        }
     }
+
+    /// Tells the session which rows have to be here.
+    fn follow_view(&mut self, range: &Range<usize>, cx: &mut Context<Self>) {
+        let session = self.session.read(cx);
+        if session.is_messenger() {
+            return;
+        }
+        let order = session.mail.rows.order();
+        self.anchor = self.lines.anchor(range.start, order);
+        let mut rows = range.clone().filter_map(|line| match self.lines.at(line) {
+            Some(Line::Row(row)) => Some(row),
+            _ => None,
+        });
+        let Some(first) = rows.next() else { return };
+        let view = first..rows.next_back().unwrap_or(first) + 1;
+        if session.mail.view != view {
+            self.session
+                .update(cx, |session, cx| session.show_rows(view, cx));
+        }
+    }
+}
+
+/// Days stand above the rows where there is room for them. The results of a
+/// search are few, and their dates are part of the answer.
+pub(super) fn has_days(session: &Session) -> bool {
+    session.is_wide() && session.mail.query.is_empty()
 }
 
 impl Render for ListPane {
@@ -205,5 +222,6 @@ impl Render for ListPane {
                     .overflow_hidden()
                     .child(self.list(cx)),
             )
+            .children(self.bulk_bar(cx))
     }
 }

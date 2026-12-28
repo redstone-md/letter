@@ -1,4 +1,4 @@
-use gpui::{Context, Div, SharedString, div, prelude::*, px};
+use gpui::{AnyElement, Context, Div, SharedString, div, prelude::*, px};
 use letter_core::Place;
 use letter_mail::{FolderRole, MailScope};
 use letter_settings::Layout;
@@ -10,8 +10,7 @@ use crate::{
     session::Session,
     shared::{
         palette::Palette,
-        plural::grouped,
-        ui::{Chip, IconButton, IconName, TypeScale, dp, icon},
+        ui::{Button, Chip, IconButton, IconName, TypeScale, dp, icon},
     },
 };
 
@@ -47,8 +46,10 @@ impl ListPane {
                 Some(places) => this.child(places.flex_1()),
                 None => this
                     .child(self.title(session, cx))
-                    .children(self.unread_chip(cx)),
+                    .children(session.has_chips().then(|| self.chips(cx)))
+                    .child(div().flex_1()),
             })
+            .children(self.switches(session, cx))
             .when(has_search, |this| {
                 this.child(self.search_box(cx).w(dp(240.)).flex_none())
             })
@@ -56,8 +57,8 @@ impl ListPane {
                 this.child(self.layout_switch(cx))
             })
         } else {
-            line.child(self.title(session, cx))
-                .children(self.unread_chip(cx))
+            line.child(self.title(session, cx).flex_1())
+                .children(self.switches(session, cx))
                 .when(!session.is_messenger() && !session.is_cramped, |this| {
                     this.child(self.layout_switch(cx))
                 })
@@ -71,6 +72,9 @@ impl ListPane {
                     this.child(self.search_box(cx).mb(dp(8.)))
                 })
                 .when(is_at_place, |this| this.child(self.places(cx).pb(dp(8.))))
+                .when(session.has_chips(), |this| {
+                    this.child(self.chips(cx).ml(dp(-10.)).pb(dp(8.)))
+                })
         });
         div()
             .flex_none()
@@ -90,6 +94,10 @@ impl ListPane {
             t!("view.messenger").into_owned()
         } else {
             match &mail.scope {
+                MailScope::Role {
+                    account: None,
+                    role: FolderRole::Inbox,
+                } => t!("tree.all").into_owned(),
                 MailScope::Role { role, .. } => {
                     t!(format!("folder.{}", role.as_str())).into_owned()
                 }
@@ -100,18 +108,23 @@ impl ListPane {
                     .map(|folder| folder.display_name.clone())
                     .unwrap_or_default(),
                 MailScope::Place { .. } => t!("view.now").into_owned(),
-                MailScope::Unread { .. } if session.is_unread_only() => {
-                    t!("folder.inbox").into_owned()
-                }
+                MailScope::Spam { .. } => t!("folder.spam").into_owned(),
                 MailScope::Unread { .. } => t!("first_look.older").into_owned(),
             }
         };
         let account = mail.account_filter.as_ref();
+        let is_overview = matches!(
+            mail.scope,
+            MailScope::Role {
+                account: None,
+                role: FolderRole::Inbox
+            }
+        ) && mail.query.is_empty()
+            && !session.is_messenger();
         let owner = account
             .and_then(|id| session.account(id))
             .map_or_else(|| t!("tree.all").into_owned(), |it| it.address.clone());
         div()
-            .flex_1()
             .min_w_0()
             .flex()
             .items_center()
@@ -129,45 +142,54 @@ impl ListPane {
                     })
                     .child(title),
             )
-            // Beside a mail the title needs the room, and the sidebar says it.
-            .when(session.is_wide() || account.is_some(), |this| {
-                this.child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .truncate()
-                        .text_color(Palette::of(cx).muted)
-                        .child(owner),
-                )
-            })
+            .when(
+                !is_overview && (session.is_wide() || account.is_some()),
+                |this| {
+                    this.child(
+                        div()
+                            .min_w_0()
+                            .truncate()
+                            .text_color(Palette::of(cx).muted)
+                            .child(owner),
+                    )
+                },
+            )
     }
 
-    /// "Unread 12", which leaves only those in the list.
-    fn unread_chip(&self, cx: &Context<Self>) -> Option<Chip> {
-        let session = self.session.read(cx);
-        let is_only = session.is_unread_only();
-        let is_inbox = matches!(
-            session.mail.scope,
+    /// What belongs to one list only: quiet mail in the overview, and the
+    /// button that empties the trash.
+    fn switches(&self, session: &Session, cx: &Context<Self>) -> Option<AnyElement> {
+        let key = session.list_key();
+        if key.is_search || session.is_messenger() {
+            return None;
+        }
+        if session.is_in_trash() {
+            let is_empty = session.mail.rows.len() == 0;
+            let empty = cx.listener(|this, _, _, cx| {
+                this.session.update(cx, Session::empty_trash);
+            });
+            return Some(
+                Button::new("empty-trash", t!("list.empty_trash").into_owned())
+                    .small()
+                    .disabled(is_empty)
+                    .on_click(empty)
+                    .into_any_element(),
+            );
+        }
+        let is_overview = matches!(
+            key.scope,
             MailScope::Role {
-                role: FolderRole::Inbox,
-                ..
+                account: None,
+                role: FolderRole::Inbox
             }
         );
-        let count = session.counted_unread(session.mail.account_filter.as_ref());
-        let is_here = (is_inbox && count > 0 || is_only)
-            && session.mail.query.is_empty()
-            && !session.is_messenger();
-        is_here.then(|| {
-            let label = t!("list.only_unread").into_owned();
-            Chip::new(
-                "only-unread",
-                label,
-                is_only,
-                cx.listener(|this, _, _, cx| {
-                    this.session.update(cx, Session::toggle_unread);
-                }),
-            )
-            .count(count)
+        is_overview.then(|| {
+            let is_on = session.settings.appearance.shows_quiet;
+            let toggle = cx.listener(|this, _, _, cx| this.toggle_quiet(cx));
+            IconButton::new("quiet", IconName::Bell, t!("list.show_quiet").into_owned())
+                .active(is_on)
+                .on_click(toggle)
+                .into_any_element()
         })
     }
 

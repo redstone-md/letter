@@ -177,7 +177,7 @@ impl Session {
         if self.page.is_attention() {
             self.attention.cursor = self.attention_items().into_iter().next();
         } else if self.page == Page::Mail && !self.is_messenger() {
-            self.mail.cursor = self.mail.messages.first().map(|message| message.id);
+            self.mail.cursor = self.mail.rows.id_at(0);
         }
         cx.notify();
     }
@@ -220,9 +220,11 @@ impl Session {
     fn key_of(&self, id: MessageId) -> Option<MessageKey> {
         let mail = &self.mail;
         let open = mail.thread.iter().find(|message| message.id == id);
-        let listed = || mail.messages.iter().find(|message| message.id == id);
+        // A key may be pressed before the row under the cursor was read.
+        let stored = || Some(self.services.store.message(id).ok()?.key);
         open.map(|message| message.key.clone())
-            .or_else(|| listed().map(|message| message.key.clone()))
+            .or_else(|| Some(mail.rows.message(id)?.key.clone()))
+            .or_else(stored)
     }
 
     /// A line of Now that stands for several mails. No key decides about them

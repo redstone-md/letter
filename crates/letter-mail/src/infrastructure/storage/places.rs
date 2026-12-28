@@ -5,6 +5,7 @@ use rusqlite::{OptionalExtension, params};
 use super::{
     MailStore,
     ids::{date_of, first_at},
+    listing::ids_of,
     rows::stamp_of,
 };
 use crate::domain::{error::MailError, message::MessageId, placement::AnalysisState};
@@ -105,11 +106,6 @@ impl MailStore {
         sql: &str,
         parameters: impl rusqlite::Params,
     ) -> Result<Vec<MessageId>, MailError> {
-        let connection = self.reader();
-        let mut statement = connection.prepare_cached(sql)?;
-        let ids = statement
-            .query_map(parameters, |row| row.get(0).map(MessageId))?
-            .collect::<Result<_, _>>()?;
-        Ok(ids)
+        ids_of(&self.reader(), sql, parameters)
     }
 }

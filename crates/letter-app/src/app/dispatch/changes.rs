@@ -1,6 +1,6 @@
 //! Marks and moves of the user, written down for the servers.
 
-use std::{collections::HashSet, sync::Arc};
+use std::{collections::HashSet, sync::Arc, time::Duration};
 
 use chrono::Utc;
 use letter_accounts::AccountId;
@@ -12,6 +12,9 @@ use crate::app::triage::Move;
 /// The reason of a job that nobody asked for with a key: a mail was opened, so
 /// it is read. The journal leaves these out.
 pub const OPENED: &str = "opened";
+
+/// How long mail that is deleted for ever can still be brought back.
+pub const DELETE_HOLD: Duration = Duration::from_secs(10);
 
 /// Jobs that belong to one act of the user, and who has to carry them out.
 #[derive(Debug, Clone, Default)]
@@ -28,7 +31,11 @@ impl Dispatch {
         ids: &[MessageId],
         reason: &str,
     ) -> Result<Written, MailError> {
-        let hold = (reason != OPENED).then(|| Utc::now() + Jobs::KEY_HOLD);
+        let hold = match change {
+            _ if reason == OPENED => None,
+            MailChange::Delete => Some(Utc::now() + DELETE_HOLD),
+            _ => Some(Utc::now() + Jobs::KEY_HOLD),
+        };
         let job = self.jobs.begin(JobOrigin::You, change, ids, reason, hold)?;
         self.written(vec![job])
     }

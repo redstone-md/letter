@@ -29,6 +29,6 @@ mod wire;
 pub use answer::Answer;
 pub use attachments::{AttachmentTray, accept_files, attach_button, received_files};
 pub use composer::Composer;
-pub use list::ListPane;
+pub use list::{ListPane, ListState};
 pub use module_panel::{module_actions, module_panel};
 pub use reader::Reader;

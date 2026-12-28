@@ -54,6 +54,9 @@ pub struct Appearance {
     pub narrow_sidebar: bool,
     /// Leaves only the numbers of the shelf below Now.
     pub folded_shelf: bool,
+    /// The list of all accounts shows quiet mail one by one instead of as one
+    /// line for each day.
+    pub shows_quiet: bool,
     pub animations: bool,
     pub font_size: f32,
     /// `None` follows the operating system.
@@ -68,6 +71,7 @@ impl Default for Appearance {
             layout: Layout::default(),
             narrow_sidebar: false,
             folded_shelf: false,
+            shows_quiet: false,
             animations: true,
             font_size: 14.0,
             language: None,

@@ -7,7 +7,7 @@ use letter_attention::{CaseId, ReturnItem};
 use letter_mail::{MailError, MessageId};
 use rust_i18n::t;
 
-use super::Session;
+use super::{Session, Standpoint};
 use crate::{app::triage::Fault, shared::errors::describe};
 
 const NOTICE_TIME: Duration = Duration::from_secs(6);
@@ -142,9 +142,9 @@ impl Session {
 
     /// Letters without a field were words: what they did is taken back, and the
     /// words are offered as a search.
-    pub fn take_as_text(&mut self, text: String, since: usize, cx: &mut Context<Self>) {
-        self.undo_since(since, cx);
-        self.stop_asking(cx);
+    pub fn take_as_text(&mut self, text: String, since: &Standpoint, cx: &mut Context<Self>) {
+        self.undo_since(since.actions, cx);
+        self.return_to(since, cx);
         self.inform(t!("bar.typed"), cx);
         self.offer(Some(Offer::Search(text)));
     }

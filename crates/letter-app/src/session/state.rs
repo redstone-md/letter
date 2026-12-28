@@ -168,6 +168,8 @@ impl Session {
         } else {
             session.load_now();
             session.load_board_now(cx);
+            // The first page was enough for the first frame.
+            session.reload(cx);
         }
         session.tell_of_changes(cx);
         session.tidy_opened_files();

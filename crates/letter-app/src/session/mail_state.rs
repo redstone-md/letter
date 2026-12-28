@@ -1,15 +1,14 @@
 use std::{
     collections::{HashMap, HashSet},
+    ops::Range,
     sync::Arc,
 };
 
 use gpui::Task;
 use letter_accounts::AccountId;
-use letter_mail::{
-    Chat, FolderRole, ListedDraft, MailFolder, MailScope, Message, MessageId, MessageSummary,
-};
+use letter_mail::{Chat, FolderRole, ListedDraft, MailFolder, MailScope, Message, MessageId};
 
-use super::{Holdings, ListKey, RowFacts, moves::Moves, searching::Standpoint};
+use super::{Holdings, ListChips, ListKey, MailRows, moves::Moves};
 
 pub struct OpenChat {
     pub chat: Chat,
@@ -32,17 +31,16 @@ pub struct MailState {
     pub folders: Vec<MailFolder>,
     /// What is here of every account.
     pub holdings: HashMap<AccountId, Holdings>,
-    /// Messages that a folder has on its server and that are not here yet.
-    pub missing: HashMap<FolderId, u64>,
-    pub messages: Vec<MessageSummary>,
-    /// Of the messages that were analysed.
-    pub facts: HashMap<MessageId, RowFacts>,
-    /// There is more mail than `messages`.
-    pub is_cut: bool,
+    /// The messages of the list on screen.
+    pub rows: MailRows,
+    /// The rows on the screen, by position.
+    pub view: Range<usize>,
+    /// What narrows the list.
+    pub chips: ListChips,
     pub chats: Vec<Chat>,
     /// Unfinished letters of all accounts, the one changed last first.
     pub drafts: Arc<Vec<ListedDraft>>,
-    /// The list `messages` or `chats` belong to.
+    /// The list `rows` or `chats` belong to.
     pub listed: Option<ListKey>,
     /// The highlighted row, which keyboard shortcuts act on.
     pub cursor: Option<MessageId>,
@@ -65,8 +63,8 @@ pub struct MailState {
     /// Messages already gone from the lists while the server still moves them.
     pub moves: Moves,
     pub(super) reloading: Option<Task<()>>,
-    /// Waits until the open mail counts as read.
-    pub(super) looking: Option<Task<()>>,
+    /// Reads more rows of the list.
+    pub(super) paging: Option<Task<()>>,
 }
 
 impl Default for MailState {
@@ -84,10 +82,9 @@ impl Default for MailState {
             opens_first: false,
             folders: Vec::new(),
             holdings: HashMap::new(),
-            missing: HashMap::new(),
-            messages: Vec::new(),
-            facts: HashMap::new(),
-            is_cut: false,
+            rows: MailRows::default(),
+            view: 0..0,
+            chips: ListChips::default(),
             chats: Vec::new(),
             drafts: Arc::default(),
             listed: None,
@@ -102,7 +99,7 @@ impl Default for MailState {
             completed: HashSet::new(),
             moves: Moves::default(),
             reloading: None,
-            looking: None,
+            paging: None,
         }
     }
 }

@@ -1,0 +1,63 @@
+//! What narrows the list where it stands.
+
+use gpui::{Context, Div, div, prelude::*};
+use rust_i18n::t;
+
+use super::ListPane;
+use crate::{
+    session::{ListChip, Session},
+    shared::ui::{Chip, IconName, dp},
+};
+
+fn look_of(chip: ListChip) -> (&'static str, IconName) {
+    match chip {
+        ListChip::Unread => ("chips.unread", IconName::Mail),
+        ListChip::Files => ("chips.files", IconName::Paperclip),
+        ListChip::People => ("chips.people", IconName::Users),
+        ListChip::Notices => ("chips.notices", IconName::Infrastructure),
+        ListChip::Newsletters => ("chips.newsletters", IconName::Newspaper),
+        ListChip::Money => ("chips.money", IconName::Money),
+    }
+}
+
+impl Session {
+    /// The list goes back to its top with every change.
+    fn toggle_chip(&mut self, chip: ListChip, cx: &mut Context<Self>) {
+        self.mail.chips.toggle(chip);
+        self.mail.cursor = None;
+        self.reload(cx);
+    }
+
+    /// Every list of messages but the results of a search, which have chips of
+    /// their own.
+    pub(super) fn has_chips(&self) -> bool {
+        !self.is_messenger() && self.mail.query.is_empty() && !self.is_at_place()
+    }
+}
+
+impl ListPane {
+    pub(super) fn chips(&self, cx: &Context<Self>) -> Div {
+        let session = self.session.read(cx);
+        // Beside an open mail there is no room for words.
+        let has_icons = session.is_wide() && !session.is_cramped;
+        let chips = ListChip::ALL.into_iter().map(|chip| {
+            let (name, symbol) = look_of(chip);
+            Chip::new(
+                ("chip", chip as usize),
+                t!(name).into_owned(),
+                session.mail.chips.has(chip),
+                cx.listener(move |this, _, _, cx| {
+                    this.session
+                        .update(cx, |session, cx| session.toggle_chip(chip, cx));
+                }),
+            )
+            .when(has_icons, |this| this.icon(symbol))
+        });
+        div()
+            .min_w_0()
+            .flex()
+            .flex_wrap()
+            .gap(dp(4.))
+            .children(chips)
+    }
+}

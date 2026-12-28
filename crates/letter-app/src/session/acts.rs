@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use gpui::Context;
 use letter_attention::{MessageKey, ReturnItem};
-use letter_mail::{FolderRole, JobId, MailChange, Message, MessageId};
+use letter_mail::{FolderRole, JobId, MailChange, MailError, MailStore, Message, MessageId};
 use rust_i18n::t;
 
 use super::{Offer, Session};
@@ -32,6 +32,15 @@ impl WayBack {
 
     pub fn is_void(&self) -> bool {
         self.change(|trace| trace.is_void)
+    }
+}
+
+/// An act for messages that are all gone would do nothing and say it did.
+fn keys_of(store: &MailStore, ids: &[MessageId]) -> anyhow::Result<Vec<MessageKey>> {
+    let rows = store.rows_of(ids)?;
+    match (rows.is_empty(), ids.first()) {
+        (true, Some(id)) => Err(MailError::MessageNotFound(id.0).into()),
+        _ => Ok(rows.into_iter().map(|row| row.key).collect()),
     }
 }
 
@@ -65,8 +74,7 @@ impl Session {
         let services = self.services.clone();
         let work = move |dispatch: &Dispatch| {
             let moved = if is_move {
-                let keys = ids.iter().map(|id| Ok(services.store.message(*id)?.key));
-                keys.collect::<anyhow::Result<Vec<_>>>()
+                keys_of(&services.store, &ids)
             } else {
                 Ok(Vec::new())
             };
@@ -114,6 +122,31 @@ impl Session {
         true
     }
 
+    /// Stops an act that is held back, before a server knows of it. What was
+    /// deleted here comes back with the next synchronisation. False when the
+    /// act was void.
+    pub fn cancel_change(&mut self, way_back: &WayBack, cx: &mut Context<Self>) -> bool {
+        if way_back.change(|trace| std::mem::replace(&mut trace.is_void, true)) {
+            return false;
+        }
+        let trace = way_back.clone();
+        let work = move |dispatch: &Dispatch| {
+            let mut is_all = true;
+            for job in trace.change(|trace| std::mem::take(&mut trace.jobs)) {
+                is_all &= dispatch.jobs.cancel(job)?;
+            }
+            Ok(is_all)
+        };
+        self.write_down(work, cx, |session, is_all, cx| {
+            if is_all == Some(false) {
+                session.inform(t!("bulk.too_late"), cx);
+            }
+            session.synchronize(cx);
+            session.carry(None, cx);
+        });
+        true
+    }
+
     /// Sends the couriers off and shows what is written down.
     pub fn carry(&mut self, written: Option<Written>, cx: &mut Context<Self>) {
         if let (Some(couriers), Some(written)) = (&self.couriers, written) {
@@ -142,8 +175,10 @@ impl Session {
         for message in self.mail.thread.iter_mut().chain(in_chat) {
             message.state.seen |= unseen.contains(&message.id);
         }
-        for row in &mut self.mail.messages {
-            row.state.seen |= unseen.contains(&row.id);
+        for id in &unseen {
+            if let Some(row) = self.mail.rows.message_mut(*id) {
+                row.state.seen = true;
+            }
         }
         self.change_mail(MailChange::Seen(true), unseen, OPENED, cx, |_, _, _| {});
     }
@@ -160,7 +195,7 @@ impl Session {
 
     /// Changes the star on the screen and returns what it is now.
     fn flip_star(&mut self, id: MessageId) -> Option<bool> {
-        let row = self.mail.messages.iter().find(|row| row.id == id);
+        let row = self.mail.rows.message(id);
         let open = self.mail.thread.iter().find(|message| message.id == id);
         let shown = row
             .map(|row| row.state.flagged)
@@ -169,7 +204,7 @@ impl Session {
             Some(flagged) => !flagged,
             None => !self.services.store.message(id).ok()?.state.flagged,
         };
-        for row in self.mail.messages.iter_mut().filter(|row| row.id == id) {
+        if let Some(row) = self.mail.rows.message_mut(id) {
             row.state.flagged = flagged;
         }
         for message in self.mail.thread.iter_mut().filter(|it| it.id == id) {

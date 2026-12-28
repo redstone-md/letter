@@ -58,6 +58,10 @@ pub struct Palette {
     pub compose_hover: Hsla,
     /// Notes and tooltips that float for a moment.
     pub note: Hsla,
+    /// The bar below a list about its ticked rows, and what is written on it.
+    pub bulk: Hsla,
+    pub on_bulk: Hsla,
+    pub bulk_muted: Hsla,
 
     /// Dims the page behind a dialog.
     pub scrim: Hsla,
@@ -105,6 +109,9 @@ macro_rules! each_color {
             compose,
             compose_hover,
             note,
+            bulk,
+            on_bulk,
+            bulk_muted,
             scrim,
             shadow
         )
@@ -223,6 +230,9 @@ impl From<&Theme> for Palette {
             compose: color(0x35_63_ea),
             compose_hover: color(0x46_72_f0),
             note: color(0x2b_3f_86),
+            bulk: by_kind(0x17_22_4a, 0x0c_12_30),
+            on_bulk: color(0xee_f2_ff),
+            bulk_muted: color(0xa9_b6_de),
             scrim: if is_dark {
                 color(0x04_07_14).opacity(0.6)
             } else {

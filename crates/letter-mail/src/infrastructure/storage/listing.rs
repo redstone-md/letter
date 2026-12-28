@@ -2,12 +2,17 @@
 //! order of half a million messages fits into memory, and a window needs the
 //! rows themselves only where it stands.
 
+use std::collections::HashMap;
+
 use chrono::{DateTime, Utc};
-use rusqlite::params;
+use letter_accounts::AccountId;
+use letter_core::{Address, MessageContent};
+use rusqlite::{Connection, Params, params};
 
 use super::{
     MailStore,
     ids::{date_of, first_at},
+    packing::unpack_json,
     queries::{numbered, rows_by_id, whole},
     rows::kind_code,
 };
@@ -70,10 +75,13 @@ impl MailStore {
         );
         let (number, account) = numbered(scope);
         let before = before.map_or(i64::MAX, first_at);
-        let mut ids = self.ids(&sql, params![number, account, before, filter.sender])?;
-        if limit.is_none() {
-            ids.sort_unstable_by(|one, other| other.cmp(one));
+        let values = params![number, account, before, filter.sender];
+        if limit.is_some() {
+            return ids_of(&self.reader(), &sql, values);
         }
+        // Pages of rows do not wait for the whole list.
+        let mut ids = ids_of(&self.searcher(), &sql, values)?;
+        ids.sort_unstable_by(|one, other| other.cmp(one));
         Ok(ids)
     }
 
@@ -83,12 +91,62 @@ impl MailStore {
         let ids: Vec<i64> = ids.iter().map(|id| id.0).collect();
         rows_by_id(&self.reader(), &ids)
     }
+
+    /// The accounts that have at least one of these messages.
+    pub fn accounts_of(&self, ids: &[MessageId]) -> Result<Vec<AccountId>, MailError> {
+        let ids: Vec<i64> = ids.iter().map(|id| id.0).collect();
+        let connection = self.searcher();
+        let mut statement = connection.prepare_cached(
+            "SELECT address FROM accounts WHERE id IN (
+                 SELECT m.account FROM json_each(?1) j
+                 CROSS JOIN messages m INDEXED BY messages_searched ON m.id = j.value)
+             ORDER BY id",
+        )?;
+        let addresses = statement.query_map([serde_json::Value::from(ids).to_string()], |row| {
+            Ok(AccountId::from_address(&row.get::<_, String>(0)?))
+        })?;
+        Ok(addresses.collect::<Result<_, _>>()?)
+    }
+
+    /// To whom these messages went, for lists of own mail.
+    pub fn recipients_of(
+        &self,
+        ids: &[MessageId],
+    ) -> Result<HashMap<MessageId, Vec<Address>>, MailError> {
+        let connection = self.reader();
+        let mut statement =
+            connection.prepare_cached("SELECT envelope FROM contents WHERE message = ?1")?;
+        let mut known = HashMap::with_capacity(ids.len());
+        for id in ids {
+            let mut rows = statement.query([id.0])?;
+            if let Some(row) = rows.next()? {
+                let content: MessageContent = unpack_json(row, "envelope")?;
+                known.insert(*id, content.recipients().cloned().collect());
+            }
+        }
+        Ok(known)
+    }
+}
+
+pub(super) fn ids_of(
+    connection: &Connection,
+    sql: &str,
+    values: impl Params,
+) -> Result<Vec<MessageId>, MailError> {
+    let mut statement = connection.prepare_cached(sql)?;
+    let ids = statement.query_map(values, |row| row.get(0).map(MessageId))?;
+    Ok(ids.collect::<Result<_, _>>()?)
 }
 
 impl MessageId {
     /// The moment that decides where the message stands in lists.
     pub fn listed_at(self) -> Option<DateTime<Utc>> {
         date_of(self.0)
+    }
+
+    /// The lowest id of a moment: everything from it on arrived then or later.
+    pub fn first_of(moment: DateTime<Utc>) -> Self {
+        Self(first_at(moment))
     }
 }
 

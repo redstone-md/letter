@@ -1,5 +1,27 @@
-use chrono::{DateTime, Datelike, Local, Locale, NaiveDate, NaiveTime, TimeDelta, Utc};
+use chrono::{
+    DateTime, Datelike, Local, Locale, NaiveDate, NaiveDateTime, NaiveTime, TimeDelta, Utc,
+};
+use letter_mail::MessageId;
 use rust_i18n::t;
+
+/// The day here on which a list shows a message.
+pub fn day_of(id: MessageId) -> NaiveDate {
+    let moment = id.listed_at().unwrap_or(DateTime::UNIX_EPOCH);
+    moment.with_timezone(&Local).date_naive()
+}
+
+/// The lowest id that a message of this day can have.
+pub fn first_id_of(day: NaiveDate) -> MessageId {
+    MessageId::first_of(midnight(day))
+}
+
+/// The first moment of a day here. Some days begin at one o'clock.
+fn midnight(day: NaiveDate) -> DateTime<Utc> {
+    let start = day.and_time(NaiveTime::MIN);
+    let here = |time: NaiveDateTime| time.and_local_timezone(Local).earliest();
+    let begins = here(start).or_else(|| here(start + TimeDelta::hours(1)));
+    begins.map_or_else(|| start.and_utc(), |at| at.to_utc())
+}
 
 /// Formats dates the way mail lists do: the closer, the more precise.
 #[derive(Debug, Clone, Copy)]
@@ -8,6 +30,17 @@ pub struct DateLabel(DateTime<Local>);
 impl DateLabel {
     pub fn new(date: DateTime<Utc>) -> Self {
         Self(date.with_timezone(&Local))
+    }
+
+    /// The beginning of a day here.
+    pub fn of_day(day: NaiveDate) -> Self {
+        Self::new(midnight(day))
+    }
+
+    /// `dec`, for a scale.
+    pub fn month(&self) -> String {
+        let name = self.format("%b").to_string();
+        name.trim_end_matches('.').chars().take(3).collect()
     }
 
     /// `Wed 3 Mar 2027`, for a day that is the same in every time zone.

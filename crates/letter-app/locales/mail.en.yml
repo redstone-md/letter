@@ -7,8 +7,6 @@ folder:
   spam: Spam
   trash: Trash
 list:
-  only_unread: Unread
-  set_aside: spam
   check: unclear
   cut_search: "These are the newest %{count} messages. Search for more words to see the others."
   unread: unread
@@ -34,6 +32,28 @@ list:
     many: "The server has %{count} messages, not loaded yet."
   nothing_found: Nothing found
   search: Search
+  by_provider: by the provider
+  by_provider_until: "by the provider, deleted there on %{date}"
+  empty_trash: Empty the trash
+  fold: Hide
+  of_mail:
+    one: "%{count} mail"
+    few: "%{count} mails"
+    many: "%{count} mails"
+  quiet:
+    one: "%{count} quiet mail"
+    few: "%{count} quiet mails"
+    many: "%{count} quiet mails"
+  reading: "Older mail is being read: %{here} of %{all}"
+  scale: Place in the list
+  set_aside: set aside by Letter
+  show_quiet: Show quiet mail in the list
+  spam: spam
+  still_reading: The list is still being read. Try again in a moment.
+  tick: Select
+  to: "to %{names}"
+  to_nobody: nobody yet
+  unfold: Show
 mail:
   expand: Show the whole message
   choose: Choose a message to read it

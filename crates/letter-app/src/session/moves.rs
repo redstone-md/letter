@@ -23,6 +23,10 @@ impl Moves {
         }
     }
 
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
     pub fn hides(&self, id: MessageId) -> bool {
         self.0.contains_key(&id)
     }

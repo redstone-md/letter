@@ -4,7 +4,7 @@ mod attending;
 
 use gpui::{Action, App, Context, Div, Window, actions, div, prelude::*};
 use letter_core::Place;
-use letter_mail::{FolderRole, MailScope};
+use letter_mail::{FolderRole, MailChange, MailScope};
 use letter_settings::MailMode;
 
 use super::Workspace;
@@ -102,14 +102,14 @@ impl Workspace {
         let root = Self::on::<Undo>(root, Session::undo, cx);
         let root = Self::on::<Archive>(
             root,
-            |session, cx| session.move_current(FolderRole::Archive, cx),
+            |session, cx| {
+                if !session.act_on_selection(MailChange::Move(FolderRole::Archive), cx) {
+                    session.move_current(FolderRole::Archive, cx);
+                }
+            },
             cx,
         );
-        let root = Self::on::<Delete>(
-            root,
-            |session, cx| session.move_current(FolderRole::Trash, cx),
-            cx,
-        );
+        let root = Self::on::<Delete>(root, Session::delete_current, cx);
         areas::ALL
             .iter()
             .fold(root, |root, area| area.listen(root, cx))
@@ -166,6 +166,7 @@ impl Workspace {
                 session.stop_asking(cx);
             } else if session.page.is_ground() && session.is_wide() && session.mail.is_reading {
                 session.close_reader(cx);
+            } else if session.clear_selection(cx) {
             } else if session.page == Page::Mail && !session.mail.query.is_empty() {
                 session.search("", cx);
             } else if matches!(session.page, Page::Unclear | Page::Later | Page::Area(_))
@@ -197,6 +198,11 @@ impl Workspace {
         if !self.focus.is_focused(window) {
             return cx.propagate();
         }
+        if session.question().is_some() {
+            return self.update(cx, |session, cx| {
+                session.answer_question(cx);
+            });
+        }
         if session.page.is_attention() && !session.mail.is_reading {
             if let Some(item) = session.attention.cursor.clone() {
                 self.update(cx, |session, cx| session.open_item(item, cx));
@@ -209,7 +215,7 @@ impl Workspace {
         let has_list = session.page == Page::Mail && !session.is_messenger();
         match session.mail.cursor {
             Some(id) if has_list => {
-                self.update(cx, |session, cx| session.open_message(id, cx));
+                self.update(cx, |session, cx| session.open_listed(id, cx));
             }
             _ => cx.propagate(),
         }

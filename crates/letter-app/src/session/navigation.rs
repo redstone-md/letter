@@ -3,7 +3,7 @@ use letter_core::Place;
 use letter_mail::{Chat, FolderRole, MailScope, Message, MessageId};
 use letter_settings::MailMode;
 
-use super::{OpenChat, Page, Session, listing::load_thread};
+use super::{OpenChat, Page, Session, list_request::load_thread};
 use crate::{areas, shared::motion::leaving_time};
 
 impl Session {
@@ -82,21 +82,22 @@ impl Session {
     }
 
     /// Shows the received mail of one place from every account.
+    /// Spam is one list with the spam folders.
     pub fn open_place(&mut self, place: Place, cx: &mut Context<Self>) {
         self.change_settings(cx, |settings| settings.mode = MailMode::Mail);
-        self.open_scope(
-            MailScope::Place {
-                account: None,
-                place,
-            },
-            cx,
-        );
+        let account = None;
+        let scope = match place {
+            Place::Spam => MailScope::Spam { account },
+            place => MailScope::Place { account, place },
+        };
+        self.open_scope(scope, cx);
     }
 
     pub fn open_scope(&mut self, scope: MailScope, cx: &mut Context<Self>) {
         self.mail.account_filter = match &scope {
             MailScope::Role { account, .. }
             | MailScope::Place { account, .. }
+            | MailScope::Spam { account }
             | MailScope::Unread { account, .. } => account.clone(),
             MailScope::Folder(id) => self
                 .mail
@@ -108,7 +109,7 @@ impl Session {
         self.visits += 1;
         self.mail.scope = scope;
         self.mail.query.clear();
-        self.mail.before_search = None;
+        self.mail.chips.clear();
         self.show(Page::Mail, cx);
         self.close_conversation();
         self.reload(cx);
@@ -184,8 +185,9 @@ impl Session {
             }
         } else {
             let current = self.mail.cursor.and_then(|id| self.position(id));
-            if let Some(index) = neighbour(current, self.mail.messages.len()) {
-                let id = self.mail.messages[index].id;
+            if let Some(index) = neighbour(current, self.mail.rows.len())
+                && let Some(id) = self.mail.rows.id_at(index)
+            {
                 if self.is_wide() && !self.mail.is_reading {
                     self.mail.cursor = Some(id);
                     cx.notify();
@@ -194,13 +196,6 @@ impl Session {
                 }
             }
         }
-    }
-
-    pub fn position(&self, id: MessageId) -> Option<usize> {
-        self.mail
-            .messages
-            .iter()
-            .position(|message| message.id == id)
     }
 
     /// Returns to the list. The message stays loaded while it slides away.

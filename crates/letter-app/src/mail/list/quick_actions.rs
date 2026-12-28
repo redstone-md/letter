@@ -1,10 +1,10 @@
+//! What can be done with the row under the pointer.
+
 use gpui::{App, ClickEvent, Context, Div, Entity, Window, div, prelude::*};
-use letter_attention::ReturnItem;
 use letter_mail::{FolderRole, MessageSummary};
 use rust_i18n::t;
 
 use crate::{
-    app::triage::Command,
     session::{Session, attention_state::Asking},
     shared::{
         palette::Palette,
@@ -12,53 +12,68 @@ use crate::{
     },
 };
 
-/// Buttons under the pointer. Deleting is not among them: the reader and the
-/// key do it, where nobody hits it by accident.
+type Act = fn(&mut Session, &mut Context<Session>);
+
+const ARCHIVE: (IconName, &str, &str, Act) =
+    (IconName::Archive, "action.archive", "E", |session, cx| {
+        session.move_current(FolderRole::Archive, cx);
+    });
+const LATER: (IconName, &str, &str, Act) = (IconName::Clock, "act.later", "L", |session, cx| {
+    session.ask_about_current(Asking::UntilWhen, cx);
+});
+const DONE: (IconName, &str, &str, Act) =
+    (IconName::Check, "act.done", "D", Session::finish_current);
+const WHY: (IconName, &str, &str, Act) =
+    (IconName::Question, "act.why", "W", Session::explain_current);
+const NOT_SPAM: (IconName, &str, &str, Act) = (
+    IconName::NotSpam,
+    "act.not_spam",
+    "B",
+    Session::judge_current,
+);
+const DELETE: (IconName, &str, &str, Act) = (
+    IconName::Trash,
+    "action.delete",
+    "Del",
+    Session::delete_current,
+);
+const TO_INBOX: (IconName, &str, &str, Act) =
+    (IconName::Inbox, "bulk.to_inbox", "", |session, cx| {
+        session.move_current(FolderRole::Inbox, cx);
+    });
+
+/// Buttons that take the place of the fact under the pointer. Each does what
+/// its key does to the row under the cursor.
 pub(super) fn quick_actions(session: &Entity<Session>, message: &MessageSummary, cx: &App) -> Div {
     let state = session.read(cx);
-    let case = state.attention.case_of(&message.key);
-    let case = case.map(|case| ReturnItem::Case(case.id));
-    let item = case
-        .clone()
-        .unwrap_or_else(|| ReturnItem::Mail(message.key.clone()));
-    let settle = match case {
-        Some(case) => IconButton::new("done", IconName::Check, t!("act.done"))
-            .key("D")
-            .on_click(act(session, move |session, cx| {
-                session.decide(case.clone(), Command::Done, cx);
-            })),
-        None => {
-            let id = message.id;
-            IconButton::new("archive", IconName::Archive, t!("action.archive"))
-                .key("E")
-                .on_click(act(session, move |session, cx| {
-                    session.move_by_id(id, FolderRole::Archive, cx);
-                }))
-        }
+    let is_case = state.attention.case_of(&message.key).is_some();
+    let acts = match state.listed_role() {
+        Some(FolderRole::Trash) => vec![TO_INBOX, DELETE],
+        Some(FolderRole::Drafts) => vec![DELETE],
+        _ if state.lists_spam() => vec![NOT_SPAM, WHY],
+        _ if is_case => vec![ARCHIVE, LATER, DONE],
+        _ => vec![ARCHIVE, LATER, WHY],
     };
-    let ask = |question: fn(ReturnItem) -> Asking| {
-        let item = item.clone();
-        act(session, move |session, cx| {
-            session.ask(question(item.clone()), cx);
-        })
-    };
+    let id = message.id;
+    let buttons = acts.into_iter().map(|(icon, name, key, act)| {
+        let session = session.clone();
+        IconButton::new(name, icon, t!(name))
+            .outlined()
+            .when(!key.is_empty(), |button| button.key(key))
+            .on_click(move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
+                // The row below would open the message.
+                cx.stop_propagation();
+                session.update(cx, |session, cx| {
+                    session.mail.cursor = Some(id);
+                    act(session, cx);
+                });
+            })
+    });
     div()
         .flex()
         .gap(dp(4.))
         .text_color(Palette::of(cx).text)
-        .child(settle.outlined())
-        .child(
-            IconButton::new("later", IconName::Clock, t!("act.later"))
-                .outlined()
-                .key("L")
-                .on_click(ask(Asking::UntilWhen)),
-        )
-        .child(
-            IconButton::new("why", IconName::Info, t!("act.why"))
-                .outlined()
-                .key("W")
-                .on_click(ask(Asking::Why)),
-        )
+        .children(buttons)
 }
 
 fn act(

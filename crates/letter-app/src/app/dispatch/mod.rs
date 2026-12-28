@@ -23,7 +23,7 @@ use letter_mail::{
 };
 use letter_work::WorkStore;
 
-pub use changes::{OPENED, Written};
+pub use changes::{DELETE_HOLD, OPENED, Written};
 pub use couriers::{Couriers, Roads};
 pub use events::{DispatchEvent, Refusal, SentLetter};
 pub use line::Line;

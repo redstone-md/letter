@@ -7,8 +7,6 @@ folder:
   spam: Спам
   trash: Корзина
 list:
-  only_unread: Непрочитанные
-  set_aside: спам
   check: непонятное
   cut_search: "Здесь последние %{count} писем. Уточните запрос, чтобы увидеть остальные."
   unread: не прочитано
@@ -34,6 +32,28 @@ list:
     many: "На сервере %{count} писем, ещё не загружены."
   nothing_found: Ничего не найдено
   search: Поиск
+  by_provider: убрал провайдер
+  by_provider_until: "убрал провайдер, удалит %{date}"
+  empty_trash: Очистить корзину
+  fold: Скрыть
+  of_mail:
+    one: "%{count} письмо"
+    few: "%{count} письма"
+    many: "%{count} писем"
+  quiet:
+    one: "%{count} тихое"
+    few: "%{count} тихих"
+    many: "%{count} тихих"
+  reading: "Читаю старые письма: %{here} из %{all}"
+  scale: Место в списке
+  set_aside: убрал Letter
+  show_quiet: Показывать тихие письма в списке
+  spam: спам
+  still_reading: Список ещё читается. Повторите через мгновение.
+  tick: Выбрать
+  to: "кому: %{names}"
+  to_nobody: пока никому
+  unfold: Показать
 mail:
   expand: Показать письмо целиком
   choose: Выберите письмо, чтобы прочитать его

@@ -1,0 +1,184 @@
+//! The bar below the list: how much is ticked, and what can be done with it.
+
+use gpui::{AnyElement, App, ClickEvent, Context, Div, SharedString, Window, div, prelude::*, px};
+use letter_mail::{FolderRole, MailChange};
+use rust_i18n::t;
+
+use super::{ListPane, bulk::Question};
+use crate::{
+    session::Session,
+    shared::{
+        palette::Palette,
+        plural::{grouped, plural},
+        ui::{IconName, TypeScale, dp, icon, inner_ring},
+    },
+};
+
+const HEIGHT: f32 = 52.;
+
+/// What a button of the bar does.
+type Act = fn(&mut Session, &mut Context<Session>);
+
+/// Icon, text, key and act of each button.
+const ACTS: [(IconName, &str, &str, Act); 4] = [
+    (IconName::Archive, "action.archive", "E", |session, cx| {
+        session.act_on_selection(MailChange::Move(FolderRole::Archive), cx);
+    }),
+    (IconName::MailOpen, "bulk.seen", "M", |session, cx| {
+        session.toggle_seen(cx);
+    }),
+    (IconName::FolderInput, "bulk.move", "V", |session, cx| {
+        session.choose_folder(cx);
+    }),
+    (IconName::Trash, "action.delete", "Del", |session, cx| {
+        session.delete_current(cx);
+    }),
+];
+
+impl ListPane {
+    /// `None` while nothing is ticked and nothing is asked.
+    pub(super) fn bulk_bar(&self, cx: &Context<Self>) -> Option<Div> {
+        let session = self.session.read(cx);
+        if let Some(question) = session.question() {
+            return Some(self.asking(question, cx));
+        }
+        let (count, beyond) = session.ticked_count()?;
+        let palette = Palette::of(cx);
+        let is_roomy = session.is_wide() && !session.is_cramped;
+        let beyond = (beyond > 0 && is_roomy).then(|| {
+            div()
+                .pr(dp(10.))
+                .text_color(palette.bulk_muted)
+                .child(plural("bulk.beyond", beyond as u64))
+        });
+        let alike = session.alike().filter(|_| is_roomy).map(|alike| {
+            let count = grouped(alike.ids.len() as u64);
+            let words = t!("bulk.alike", name = alike.name, count = count);
+            self.button(
+                "alike",
+                None,
+                words.into_owned(),
+                None,
+                Session::select_alike,
+                cx,
+            )
+            .bg(palette.on_bulk.opacity(0.14))
+            .max_w(dp(280.))
+            .mr(dp(6.))
+        });
+        let acts = ACTS.into_iter().map(|(symbol, name, key, act)| {
+            let words = t!(name).into_owned();
+            let label = if is_roomy { words } else { String::new() };
+            self.button(name, Some(symbol), label, Some(key), act, cx)
+                .aria_label(t!(name).into_owned())
+        });
+        let count = grouped(count as u64);
+        Some(
+            bar(palette)
+                .child(
+                    div()
+                        .pl(dp(12.))
+                        .pr(dp(10.))
+                        .font_weight(gpui::FontWeight::SEMIBOLD)
+                        .child(t!("bulk.selected", count = count).into_owned()),
+                )
+                .children(beyond)
+                .children(alike)
+                .children(acts)
+                .child(div().flex_1())
+                .child(self.close_button(cx)),
+        )
+    }
+
+    fn asking(&self, question: &Question, cx: &Context<Self>) -> Div {
+        let palette = Palette::of(cx);
+        let yes: Act = |session, cx| {
+            session.answer_question(cx);
+        };
+        let note = question.is_final().then(|| {
+            div()
+                .min_w_0()
+                .truncate()
+                .pr(dp(10.))
+                .text_color(palette.bulk_muted)
+                .child(t!("bulk.for_ever").into_owned())
+        });
+        bar(palette)
+            .child(
+                div()
+                    .min_w_0()
+                    .truncate()
+                    .pl(dp(12.))
+                    .pr(dp(10.))
+                    .font_weight(gpui::FontWeight::SEMIBOLD)
+                    .child(question.asks()),
+            )
+            .children(note)
+            .child(div().flex_1())
+            .child(
+                self.button("yes", None, question.verb(), Some("Enter"), yes, cx)
+                    .bg(palette.on_bulk.opacity(0.14))
+                    .mr(dp(6.)),
+            )
+            .child(self.close_button(cx))
+    }
+
+    fn close_button(&self, cx: &Context<Self>) -> AnyElement {
+        let close: Act = |session, cx| {
+            session.clear_selection(cx);
+        };
+        let symbol = Some(IconName::Close);
+        self.button("close-bulk", symbol, String::new(), Some("Esc"), close, cx)
+            .aria_label(t!("action.cancel").into_owned())
+            .into_any_element()
+    }
+
+    fn button(
+        &self,
+        id: &'static str,
+        symbol: Option<IconName>,
+        label: String,
+        key: Option<&'static str>,
+        act: Act,
+        cx: &Context<Self>,
+    ) -> gpui::Stateful<Div> {
+        let palette = Palette::of(cx);
+        let session = self.session.clone();
+        div()
+            .id(id)
+            .role(gpui::Role::Button)
+            .aria_label(SharedString::from(label.clone()))
+            .h(dp(36.))
+            .px(dp(9.))
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(dp(8.))
+            .rounded(px(7.))
+            .hover(|style| style.bg(palette.on_bulk.opacity(0.11)))
+            .tab_index(0)
+            .focus_visible(|style| style.shadow(inner_ring(palette.desk_focus)))
+            .on_click(move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
+                session.update(cx, act);
+            })
+            .children(symbol.map(|symbol| icon(symbol, dp(16.), palette.on_bulk)))
+            .when(!label.is_empty(), |this| {
+                this.child(div().min_w_0().truncate().child(label))
+            })
+            .children(key.map(|key| div().type_note().text_color(palette.bulk_muted).child(key)))
+    }
+}
+
+fn bar(palette: Palette) -> Div {
+    div()
+        .h(dp(HEIGHT))
+        .px(dp(12.))
+        .flex()
+        .flex_none()
+        .items_center()
+        .gap(dp(2.))
+        .overflow_hidden()
+        .whitespace_nowrap()
+        .bg(palette.bulk)
+        .text_color(palette.on_bulk)
+}
