@@ -1,7 +1,9 @@
 pub mod account;
 pub mod credential;
 pub mod endpoint;
-mod identity;
+pub mod identity;
+pub mod proposals;
 pub mod provider;
+pub mod result_servers;
 pub mod secret_store;
-mod stamp;
+pub mod stamp;

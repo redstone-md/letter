@@ -2,7 +2,10 @@ pub use letter_core::AccountId;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-use super::{credential::SignIn, endpoint::Endpoint, provider::MailProvider};
+use super::{
+    credential::SignIn, endpoint::Endpoint, identity::OwnAddress, provider::MailProvider,
+    stamp::Stamp,
+};
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum AccountError {
@@ -14,10 +17,15 @@ pub enum AccountError {
     UnencryptedRemote(String),
 }
 
+/// A mailbox, its servers, and what its owner chose for it.
+///
+/// Every field added after the first version has a default, so that files
+/// written before still load.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Account {
     pub id: AccountId,
     pub name: String,
+    /// The main address. The others are in `addresses`.
     pub address: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub signature: String,
@@ -25,6 +33,30 @@ pub struct Account {
     pub sign_in: SignIn,
     pub imap: Endpoint,
     pub smtp: Endpoint,
+    /// Short name and colour. Blank until the account is saved.
+    #[serde(default, skip_serializing_if = "Stamp::is_blank")]
+    pub stamp: Stamp,
+    /// The owner's other addresses that reach this mailbox. Change them with
+    /// `set_address` and `remove_address`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub addresses: Vec<OwnAddress>,
+    /// Proposed addresses that the owner refused, lowercase.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub declined_addresses: Vec<String>,
+    /// Addresses that forward the owner's mail to this mailbox, lowercase.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub forwarders: Vec<String>,
+    /// Names under which the server of this mailbox signs its sender checks,
+    /// lowercase, as far as they were learnt.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub result_servers: Vec<String>,
+    /// The server was found to write no results of sender checks.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub writes_no_results: bool,
+    /// The owner agreed to check signatures on this computer, which asks the
+    /// DNS resolver about senders.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub checks_signatures: bool,
 }
 
 impl Account {
@@ -44,6 +76,13 @@ impl Account {
             sign_in: SignIn::for_server(&imap.host),
             imap,
             smtp,
+            stamp: Stamp::default(),
+            addresses: Vec::new(),
+            declined_addresses: Vec::new(),
+            forwarders: Vec::new(),
+            result_servers: Vec::new(),
+            writes_no_results: false,
+            checks_signatures: false,
         };
         account.validate()?;
         Ok(account)
@@ -65,6 +104,28 @@ impl Account {
         self.smtp.validate()
     }
 
+    /// This account, newly signed in, with everything that was chosen and
+    /// learnt for `known` before. What was learnt about a server is dropped
+    /// when the server changed.
+    pub fn with_choices_of(self, known: &Self) -> Self {
+        let same_server = self.imap.host.eq_ignore_ascii_case(&known.imap.host);
+        Self {
+            signature: known.signature.clone(),
+            stamp: known.stamp.clone(),
+            addresses: known.addresses.clone(),
+            declined_addresses: known.declined_addresses.clone(),
+            forwarders: known.forwarders.clone(),
+            result_servers: if same_server {
+                known.result_servers.clone()
+            } else {
+                Vec::new()
+            },
+            writes_no_results: same_server && known.writes_no_results,
+            checks_signatures: known.checks_signatures,
+            ..self
+        }
+    }
+
     pub fn display_name(&self) -> &str {
         if self.name.is_empty() {
             &self.address
@@ -74,18 +135,22 @@ impl Account {
     }
 
     fn validate_address(address: &str) -> Result<(), AccountError> {
-        let valid = address.split_once('@').is_some_and(|(local, domain)| {
-            !local.is_empty()
-                && domain.contains('.')
-                && !domain.starts_with('.')
-                && !domain.ends_with('.')
-                && !address.contains(char::is_whitespace)
-                && !domain.contains('@')
-        });
-        valid
+        is_address(address)
             .then_some(())
             .ok_or_else(|| AccountError::InvalidAddress(address.to_owned()))
     }
+}
+
+/// Whether the text has the form of one address.
+pub(super) fn is_address(text: &str) -> bool {
+    text.split_once('@').is_some_and(|(local, domain)| {
+        !local.is_empty()
+            && domain.contains('.')
+            && !domain.starts_with('.')
+            && !domain.ends_with('.')
+            && !text.contains(char::is_whitespace)
+            && !domain.contains('@')
+    })
 }
 
 #[cfg(test)]

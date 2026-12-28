@@ -1,0 +1,166 @@
+//! `accounts.toml` across versions: what an older build wrote must load.
+
+use std::{fs, path::PathBuf};
+
+use letter_accounts::{
+    Account, AccountRepository, OwnAddress, SignIn, Stamp, StampColor, complete_stamps,
+};
+
+/// Written by the version before stamps and own addresses.
+const OLD_FILE: &str = r#"
+[[accounts]]
+id = "ops.sol@example.com"
+name = "Mira Sol"
+address = "Ops.Sol@example.com"
+signature = "Mira"
+
+[accounts.imap]
+host = "imap.example.com"
+port = 993
+security = "tls"
+username = "ops"
+
+[accounts.smtp]
+host = "smtp.example.com"
+port = 465
+security = "tls"
+username = "ops"
+
+[[accounts]]
+id = "ops@firm.example"
+name = ""
+address = "ops@firm.example"
+sign_in = "microsoft"
+
+[accounts.imap]
+host = "imap.firm.example"
+port = 993
+security = "tls"
+username = "ops@firm.example"
+
+[accounts.smtp]
+host = "smtp.firm.example"
+port = 587
+security = "start-tls"
+username = "ops@firm.example"
+"#;
+
+fn file(name: &str) -> PathBuf {
+    let path = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(name);
+    if path.exists() {
+        fs::remove_file(&path).expect("the file of an earlier run goes");
+    }
+    path
+}
+
+fn names(accounts: &[Account]) -> Vec<&str> {
+    accounts
+        .iter()
+        .map(|account| account.stamp.short_name())
+        .collect()
+}
+
+#[test]
+fn a_file_from_before_loads_and_gets_unique_stamps_that_stay() {
+    let path = file("old.toml");
+    fs::write(&path, OLD_FILE).expect("a file");
+    let repository = AccountRepository::new(&path);
+
+    let accounts = repository.list().expect("the old file loads");
+    assert_eq!(accounts[0].address, "Ops.Sol@example.com");
+    assert_eq!(accounts[0].signature, "Mira");
+    assert!(accounts[0].addresses.is_empty() && accounts[0].result_servers.is_empty());
+    assert!(!accounts[0].checks_signatures && !accounts[0].writes_no_results);
+    assert_eq!(accounts[1].sign_in, SignIn::Microsoft);
+    assert_eq!(names(&accounts), ["ops", "firm"]);
+    assert_ne!(accounts[0].stamp.color(), accounts[1].stamp.color());
+
+    repository.remove(&accounts[0].id).expect("removed");
+    let left = repository.list().expect("the new file loads");
+    assert_eq!(left, accounts[1..]);
+}
+
+#[test]
+fn everything_chosen_and_learnt_survives_the_file_and_a_new_sign_in() {
+    let repository = AccountRepository::new(file("choices.toml"));
+    let mut account = Account::from_address("Mira Sol", "mira@example.com").expect("an account");
+    let mut sales = OwnAddress::new("Sales@firm.example").expect("an address");
+    sales.signature = Some(String::new());
+    account.set_address(sales).expect("added");
+    account
+        .set_address(OwnAddress::new("*@shop.example").expect("a domain"))
+        .expect("added");
+    account.decline_address("team@firm.example");
+    account.add_forwarder("old@uni.example").expect("added");
+    account.result_servers = vec!["mx.example.com".into()];
+    account.checks_signatures = true;
+    account.stamp = Stamp::new("Mine", StampColor::ALL[4]).expect("a name");
+
+    let stored = repository.save(account.clone()).expect("saved");
+    assert_eq!(stored, account);
+    assert_eq!(repository.list().expect("loads"), [account.clone()]);
+
+    let again = Account::from_address("Mira", "mira@example.com").expect("an account");
+    let mut expected = account.clone();
+    expected.name = "Mira".into();
+    assert_eq!(again.clone().with_choices_of(&account), expected);
+
+    let mut moved = again;
+    moved.imap.host = "mail.other.example".into();
+    let moved = moved.with_choices_of(&account);
+    assert!(
+        moved.result_servers.is_empty(),
+        "learnt about another server"
+    );
+    assert_eq!(moved.addresses, account.addresses);
+}
+
+#[test]
+fn a_taken_short_name_changes_the_saved_account_and_not_the_other() {
+    let repository = AccountRepository::new(file("taken.toml"));
+    let account = |address| Account::from_address("", address).expect("an account");
+
+    let first = repository
+        .save(account("info@firm.example"))
+        .expect("saved");
+    assert_eq!(first.stamp.short_name(), "firm");
+
+    let mut second = account("mira@example.com");
+    second.stamp = Stamp::new("FIRM", StampColor::ALL[7]).expect("a name");
+    let second = repository.save(second).expect("saved");
+    assert_eq!(second.stamp.short_name(), "mira");
+    assert_eq!(second.stamp.color(), StampColor::ALL[7]);
+
+    assert_eq!(repository.list().expect("loads"), [first, second]);
+}
+
+#[test]
+fn a_damaged_stamp_does_not_stop_the_accounts_from_loading() {
+    let path = file("damaged.toml");
+    let damaged = OLD_FILE.replacen(
+        "[[accounts]]\nid = \"ops@",
+        "[accounts.stamp]\nshort_name = \"much too long\"\ncolor = \"pink\"\n\n[[accounts]]\nid = \"ops@",
+        1,
+    );
+    assert_ne!(damaged, OLD_FILE);
+    fs::write(&path, damaged).expect("a file");
+
+    let accounts = AccountRepository::new(&path).list().expect("loads");
+    assert_eq!(names(&accounts), ["ops", "firm"]);
+}
+
+#[test]
+fn many_accounts_with_the_same_words_still_differ() {
+    let mut accounts: Vec<_> = (0..14)
+        .map(|_| Account::from_address("", "mailbox@mailbox.example").expect("an account"))
+        .collect();
+    complete_stamps(&mut accounts);
+
+    let mut unique = names(&accounts);
+    unique.sort_unstable();
+    unique.dedup();
+    assert_eq!(unique.len(), 14);
+    assert!(unique.iter().all(|name| (2..=6).contains(&name.len())));
+    assert!(Stamp::new("a", StampColor::default()).is_err());
+    assert!(Stamp::new("two w", StampColor::default()).is_err());
+}

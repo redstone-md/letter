@@ -9,8 +9,12 @@ pub use domain::{
     account::{Account, AccountError, AccountId},
     credential::{Credential, CredentialError, SignIn},
     endpoint::{Endpoint, Security},
+    identity::{Identity, IdentityError, OwnAddress},
+    proposals::{AddressProposal, AddressProposals},
     provider::{AppPassword, MailProvider},
+    result_servers::{LearntResults, ResultServerSurvey},
     secret_store::{SecretError, SecretKey, SecretStore},
+    stamp::{InvalidShortName, Stamp, StampColor, complete_stamps},
 };
 pub use infrastructure::{
     account_repository::AccountRepository,
