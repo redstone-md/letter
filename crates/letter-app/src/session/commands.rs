@@ -205,11 +205,12 @@ impl Session {
         }
         self.inform(t!("notice.sending"), cx);
         let gateway = self.services.gateway.clone();
+        let id = account.id.clone();
         let work = async move {
             draft.files = tokio::task::spawn_blocking(move || read_files(&files)).await??;
             Ok(gateway.send(&account, &draft).await?)
         };
-        self.run(work, cx, |session, delivered, cx| {
+        self.run(work, cx, move |session, delivered, cx| {
             session.is_sending = false;
             if delivered.is_some() {
                 session.inform(t!("notice.sent"), cx);
@@ -218,6 +219,8 @@ impl Session {
                 }
                 sent(cx);
                 session.reload(cx);
+                // Some servers file the sent message themselves.
+                session.synchronize_account(&id);
             }
         });
     }

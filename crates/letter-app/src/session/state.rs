@@ -11,6 +11,8 @@ use letter_mail::{Chat, FolderRole, MailFolder, MailScope, Message, MessageId, M
 use letter_modules::ModuleWatcher;
 use letter_settings::{Layout, MailMode, Settings, ThemeCatalog};
 
+use tokio::sync::oneshot;
+
 use super::{ListKey, ModuleOutput, sync::SyncTasks};
 use crate::{app::services::Services, shared::errors::describe};
 
@@ -69,6 +71,8 @@ pub struct Session {
     pub(super) completed: HashSet<MessageId>,
     /// A second click must not send the message twice.
     pub is_sending: bool,
+    /// Dropping it cancels the sign-in that waits for the browser.
+    pub(super) sign_in: Option<oneshot::Sender<()>>,
     /// Messages already gone from the lists while the server still moves them.
     pub(super) leaving: HashSet<MessageId>,
     pub(super) reloading: Option<Task<()>>,
@@ -111,6 +115,7 @@ impl Session {
             downloading: HashMap::new(),
             completed: HashSet::new(),
             is_sending: false,
+            sign_in: None,
             leaving: HashSet::new(),
             reloading: None,
             recolouring: None,

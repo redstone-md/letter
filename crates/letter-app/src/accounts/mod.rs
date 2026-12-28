@@ -2,5 +2,7 @@
 
 mod account_form;
 mod import_list;
+mod microsoft;
+mod password;
 
 pub use account_form::AccountForm;

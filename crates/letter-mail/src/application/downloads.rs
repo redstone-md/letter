@@ -1,7 +1,6 @@
 use std::{sync::Arc, time::Duration};
 
-use letter_accounts::Account;
-use secrecy::SecretString;
+use letter_accounts::{Account, Credential};
 
 use crate::{
     domain::{
@@ -29,14 +28,14 @@ impl Downloads {
     pub async fn source(
         &self,
         account: &Account,
-        password: &SecretString,
+        credential: &Credential,
         id: MessageId,
     ) -> Result<Vec<u8>, MailError> {
         if let Some(raw) = self.store.source(id)? {
             return Ok(raw);
         }
         let message = self.store.message(id)?;
-        let raw = tokio::time::timeout(TIME_LIMIT, self.fetch(account, password, &message))
+        let raw = tokio::time::timeout(TIME_LIMIT, self.fetch(account, credential, &message))
             .await
             .map_err(|_| MailError::Timeout {
                 host: account.imap.host.clone(),
@@ -53,14 +52,14 @@ impl Downloads {
     async fn fetch(
         &self,
         account: &Account,
-        password: &SecretString,
+        credential: &Credential,
         message: &Message,
     ) -> Result<Vec<u8>, MailError> {
         let folder = self
             .store
             .folder(message.folder)?
             .ok_or(MailError::MessageNotFound(message.id.0))?;
-        let mut connection = ImapConnection::open(&account.imap, password).await?;
+        let mut connection = ImapConnection::open(&account.imap, credential).await?;
         connection.select(&folder.remote_name).await?;
         // A message that has just been moved has no UID here yet.
         let uid = match message.state.uid {

@@ -1,7 +1,6 @@
 use std::sync::Arc;
 
-use letter_accounts::Account;
-use secrecy::SecretString;
+use letter_accounts::{Account, Credential};
 
 use super::filter::MessageFilter;
 use crate::{
@@ -48,9 +47,9 @@ impl MailSynchronizer {
     pub async fn synchronize(
         &self,
         account: &Account,
-        password: &SecretString,
+        credential: &Credential,
     ) -> Result<SyncReport, MailError> {
-        let mut connection = ImapConnection::open(&account.imap, password).await?;
+        let mut connection = ImapConnection::open(&account.imap, credential).await?;
         let mut folders = connection.folders().await?;
         // The inbox comes first: it is what the user is waiting for.
         folders.sort_by_key(|folder| folder.role != FolderRole::Inbox);

@@ -13,7 +13,8 @@ and grows with plug-and-play modules, including AI.
 </div>
 
 > [!NOTE]
-> Early development. Outlook accounts (OAuth) are not supported yet.
+> Early development. Signing in to Outlook needs an [application
+> ID from Microsoft](docs/domains/accounts.md#registering-letter).
 
 ![Messenger view in the dark theme](docs/assets/messenger.png)
 

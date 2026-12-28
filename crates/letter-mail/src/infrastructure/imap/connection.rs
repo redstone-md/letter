@@ -3,13 +3,13 @@ use std::{collections::HashMap, time::Duration};
 use async_imap::{Session, types::Fetch};
 use chrono::{DateTime, Utc};
 use futures::TryStreamExt;
-use letter_accounts::Endpoint;
-use secrecy::{ExposeSecret, SecretString};
+use letter_accounts::{Credential, Endpoint};
 
 use super::{
     folders::RemoteFolder,
+    login::login,
     transport::{BoxedStream, connect},
-    wire::{flags_of, server_message, uid_set},
+    wire::{flags_of, uid_set},
 };
 use crate::domain::error::MailError;
 
@@ -45,17 +45,9 @@ pub struct ImapConnection {
 }
 
 impl ImapConnection {
-    pub async fn open(endpoint: &Endpoint, password: &SecretString) -> Result<Self, MailError> {
+    pub async fn open(endpoint: &Endpoint, credential: &Credential) -> Result<Self, MailError> {
         let client = connect(endpoint).await?;
-        let session = client
-            .login(&endpoint.username, password.expose_secret())
-            .await
-            .map_err(|(error, _)| match error {
-                async_imap::error::Error::No(reason) | async_imap::error::Error::Bad(reason) => {
-                    MailError::Authentication(server_message(&reason))
-                }
-                other => MailError::Imap(other),
-            })?;
+        let session = login(client, endpoint, credential).await?;
         Ok(Self { session })
     }
 
@@ -232,9 +224,9 @@ impl ImapConnection {
     /// synchronisation: the server then reports whatever arrives meanwhile.
     pub async fn watch_inbox(
         endpoint: &Endpoint,
-        password: &SecretString,
+        credential: &Credential,
     ) -> Result<Self, MailError> {
-        let mut connection = Self::open(endpoint, password).await?;
+        let mut connection = Self::open(endpoint, credential).await?;
         connection.session.select("INBOX").await?;
         Ok(connection)
     }

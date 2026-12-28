@@ -3,7 +3,7 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-use super::{endpoint::Endpoint, preset::ProviderPreset};
+use super::{credential::SignIn, endpoint::Endpoint, preset::ProviderPreset};
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum AccountError {
@@ -43,6 +43,8 @@ pub struct Account {
     pub address: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub signature: String,
+    #[serde(default, skip_serializing_if = "SignIn::is_password")]
+    pub sign_in: SignIn,
     pub imap: Endpoint,
     pub smtp: Endpoint,
 }
@@ -61,6 +63,7 @@ impl Account {
             name: name.trim().to_owned(),
             address: address.to_owned(),
             signature: String::new(),
+            sign_in: SignIn::for_server(&imap.host),
             imap,
             smtp,
         };

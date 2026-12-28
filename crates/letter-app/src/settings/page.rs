@@ -1,4 +1,5 @@
 use gpui::{Context, Div, Entity, FontWeight, ScrollHandle, Window, div, prelude::*, px};
+use letter_accounts::SignIn;
 use letter_settings::Settings;
 use rust_i18n::t;
 
@@ -84,6 +85,27 @@ impl SettingsPage {
                     this.session
                         .update(cx, |session, cx| session.remove_account(&id, cx));
                 }));
+            let sign_in = (account.sign_in == SignIn::Microsoft).then(|| {
+                let (name, address) = (account.name.clone(), account.address.clone());
+                // A closed browser gives no sign, so the wait can be ended here.
+                let label = if session.is_signing_in() {
+                    t!("sign_in.cancel")
+                } else {
+                    t!("sign_in.again")
+                };
+                Button::new(("sign-in-again", index), label)
+                    .disabled(!session.services.is_online)
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        let (name, address) = (name.clone(), address.clone());
+                        this.session.update(cx, |session, cx| {
+                            if session.is_signing_in() {
+                                session.cancel_sign_in(cx);
+                            } else {
+                                session.sign_in_with_microsoft(name, address, cx, |_, _| {});
+                            }
+                        });
+                    }))
+            });
             row(
                 account.address.clone(),
                 Some(account.imap.host.clone().into()),
@@ -92,6 +114,7 @@ impl SettingsPage {
                     .items_center()
                     .gap_3()
                     .child(Stamp::new(account.address.clone(), px(34.)))
+                    .children(sign_in)
                     .child(remove),
                 cx,
             )

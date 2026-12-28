@@ -2,7 +2,7 @@ use std::{collections::HashMap, sync::Arc, time::Duration};
 
 use futures::{StreamExt, channel::mpsc};
 use gpui::Context;
-use letter_accounts::{Account, AccountId, SecretKey, SecretStore};
+use letter_accounts::{Account, AccountId, Credentials};
 use letter_mail::{FolderRole, ImapConnection, MailError, MailStore, MailSynchronizer, SyncReport};
 use tokio::{sync::Notify, task::JoinHandle};
 
@@ -47,7 +47,7 @@ impl Session {
             let worker = SyncWorker {
                 account: account.clone(),
                 services: WorkerServices {
-                    secrets: self.services.secrets.clone(),
+                    credentials: self.services.credentials.clone(),
                     store: self.services.store.clone(),
                     spam: self.services.spam.clone(),
                 },
@@ -82,6 +82,13 @@ impl Session {
             task.wake.notify_one();
         }
         self.reload(cx);
+    }
+
+    /// Asks the worker of one account to synchronise now.
+    pub(super) fn synchronize_account(&self, id: &AccountId) {
+        if let Some(task) = self.sync_tasks.0.get(id) {
+            task.wake.notify_one();
+        }
     }
 
     fn on_sync_event(&mut self, event: SyncEvent, cx: &mut Context<Self>) {
@@ -158,17 +165,19 @@ impl SyncWorker {
     /// Returns the report and a connection that has watched the inbox since
     /// before the synchronisation, so no arrival is missed in between.
     async fn synchronize(&self) -> Result<(ImapConnection, SyncReport), MailError> {
-        let password = self
-            .services
-            .secrets
-            .get(&SecretKey::account(&self.account.id))?;
-        let watch = ImapConnection::watch_inbox(&self.account.imap, &password).await?;
+        let credentials = &self.services.credentials;
+        let credential = credentials.of(&self.account).await?;
+        let watch = ImapConnection::watch_inbox(&self.account.imap, &credential).await;
+        if let Err(MailError::Authentication(_)) = &watch {
+            credentials.forget_token(&self.account.id);
+        }
+        let watch = watch?;
         let synchronizer = MailSynchronizer::new(
             self.services.store.clone(),
             self.services.spam.clone(),
             self.threshold,
         );
-        let report = synchronizer.synchronize(&self.account, &password).await?;
+        let report = synchronizer.synchronize(&self.account, &credential).await?;
         Ok((watch, report))
     }
 }
@@ -176,7 +185,7 @@ impl SyncWorker {
 /// The services a worker needs. Holding all of `Services` would keep the
 /// runtime alive from inside itself.
 struct WorkerServices {
-    secrets: Arc<dyn SecretStore>,
+    credentials: Arc<Credentials>,
     store: Arc<MailStore>,
     spam: Arc<SpamFilter>,
 }

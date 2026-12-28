@@ -1,4 +1,4 @@
-use letter_accounts::{AccountError, SecretError};
+use letter_accounts::{AccountError, CredentialError, SecretError};
 use letter_mail::MailError;
 use letter_modules::ModuleError;
 use rust_i18n::t;
@@ -8,6 +8,8 @@ use rust_i18n::t;
 pub fn describe(error: &anyhow::Error) -> String {
     let known = if let Some(error) = error.downcast_ref::<MailError>() {
         describe_mail(error)
+    } else if let Some(error) = error.downcast_ref::<CredentialError>() {
+        describe_credential(error)
     } else if let Some(error) = error.downcast_ref::<SecretError>() {
         Some(describe_secret(error))
     } else if let Some(error) = error.downcast_ref::<AccountError>() {
@@ -32,8 +34,24 @@ fn describe_mail(error: &MailError) -> Option<String> {
         MailError::Smtp(reason) => t!("error.smtp", reason = reason),
         MailError::InvalidDraft(reason) => t!("error.draft", reason = reason),
         MailError::NotOnServer => t!("error.not_on_server"),
-        MailError::Secret(error) => return Some(describe_secret(error)),
+        MailError::Credential(error) => return describe_credential(error),
         _ => return None,
+    };
+    Some(text.into_owned())
+}
+
+fn describe_credential(error: &CredentialError) -> Option<String> {
+    let text = match error {
+        CredentialError::Secret(error) => return Some(describe_secret(error)),
+        CredentialError::NotRegistered => t!("error.not_registered"),
+        CredentialError::SignInAgain => t!("error.sign_in_again"),
+        CredentialError::OtherUser(user) => t!("error.other_user", user = user),
+        CredentialError::SignInTimeout => t!("error.sign_in_timeout"),
+        CredentialError::Refused(reason) => t!("error.sign_in_refused", reason = reason),
+        CredentialError::Unreachable(reason) => {
+            t!("error.connection", host = "Microsoft", reason = reason)
+        }
+        CredentialError::Listener(_) => return None,
     };
     Some(text.into_owned())
 }

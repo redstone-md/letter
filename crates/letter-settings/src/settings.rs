@@ -106,6 +106,14 @@ impl PictureSettings {
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "kebab-case")]
+pub struct SignInSettings {
+    /// The id under which Letter is registered with Microsoft. Empty means the
+    /// one Letter was built with.
+    pub microsoft_client_id: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "kebab-case")]
 pub struct Settings {
     pub mode: MailMode,
     /// Lets `letter mcp` serve mail to AI clients on this computer.
@@ -114,4 +122,5 @@ pub struct Settings {
     pub spam: SpamSettings,
     pub pictures: PictureSettings,
     pub modules: ModuleSettings,
+    pub sign_in: SignInSettings,
 }

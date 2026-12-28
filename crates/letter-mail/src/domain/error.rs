@@ -1,4 +1,4 @@
-use letter_accounts::SecretError;
+use letter_accounts::CredentialError;
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -31,5 +31,5 @@ pub enum MailError {
     #[error("the account has no {0:?} folder")]
     FolderNotFound(super::folder::FolderRole),
     #[error(transparent)]
-    Secret(#[from] SecretError),
+    Credential(#[from] CredentialError),
 }

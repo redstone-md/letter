@@ -6,13 +6,12 @@ mod support;
 
 use std::{sync::Arc, time::Duration};
 
-use letter_accounts::{Account, Endpoint, Security};
+use letter_accounts::{Account, Credential, Endpoint, Security};
 use letter_mail::{
-    AcceptAll, Address, Downloads, Draft, FolderRole, ImapConnection, MailScope, MailStore,
-    MailSynchronizer, MessageSummary, MimeParser, Outbox,
+    AcceptAll, Address, Downloads, Draft, FolderRole, ImapConnection, MailError, MailScope,
+    MailStore, MailSynchronizer, MessageSummary, MimeParser, Outbox,
 };
-use secrecy::SecretString;
-use support::{Dovecot, PASSWORD, receive_one_message};
+use support::{Dovecot, PASSWORD, TOKEN, receive_one_message};
 
 const USER: &str = "mira@letter.test";
 
@@ -43,7 +42,7 @@ fn heavy_letter() -> String {
 
 struct Mailbox {
     account: Account,
-    password: SecretString,
+    credential: Credential,
     store: Arc<MailStore>,
 }
 
@@ -53,14 +52,14 @@ impl Mailbox {
         Self {
             account: Account::new("Mira", USER, endpoint(imap_port), endpoint(smtp_port))
                 .expect("a valid account"),
-            password: SecretString::from(PASSWORD),
+            credential: Credential::Password(PASSWORD.into()),
             store: Arc::new(MailStore::in_memory().expect("a store")),
         }
     }
 
     async fn synchronize(&self) -> usize {
         MailSynchronizer::new(self.store.clone(), Arc::new(AcceptAll), 1.0)
-            .synchronize(&self.account, &self.password)
+            .synchronize(&self.account, &self.credential)
             .await
             .expect("a synchronisation")
             .received
@@ -86,7 +85,8 @@ async fn mail_travels_between_the_server_and_the_store() {
     let mailbox = Mailbox::new(server.port, smtp_port);
     let other_device = Mailbox::new(server.port, smtp_port);
 
-    let refused = ImapConnection::open(&mailbox.account.imap, &SecretString::from("wrong")).await;
+    let refused =
+        ImapConnection::open(&mailbox.account.imap, &Credential::Password("wrong".into())).await;
     assert_eq!(
         refused.expect_err("a refused login").to_string(),
         "the server rejected the login: Authentication failed."
@@ -100,7 +100,7 @@ async fn mail_travels_between_the_server_and_the_store() {
 
     // A letter that arrives after the watch began ends the wait, even though
     // nobody was listening at that moment.
-    let watch = ImapConnection::watch_inbox(&mailbox.account.imap, &mailbox.password)
+    let watch = ImapConnection::watch_inbox(&mailbox.account.imap, &mailbox.credential)
         .await
         .expect("a watch");
     server.deliver(USER, "3.c.test", &letter("c", "Third"));
@@ -113,13 +113,13 @@ async fn mail_travels_between_the_server_and_the_store() {
     // Local changes reach the server, and through it another device.
     let inbox = mailbox.list(FolderRole::Inbox);
     let outbox = Outbox::new(mailbox.store.clone());
-    let (account, password) = (&mailbox.account, &mailbox.password);
+    let (account, credential) = (&mailbox.account, &mailbox.credential);
     outbox
-        .mark_seen(account, password, &[inbox[0].id])
+        .mark_seen(account, credential, &[inbox[0].id])
         .await
         .expect("a flag");
     outbox
-        .move_message(account, password, inbox[1].id, FolderRole::Archive)
+        .move_message(account, credential, inbox[1].id, FolderRole::Archive)
         .await
         .expect("a move into a folder that did not exist");
     let draft = Draft {
@@ -130,7 +130,7 @@ async fn mail_travels_between_the_server_and_the_store() {
     };
     let received = tokio::spawn(receive_one_message(smtp));
     outbox
-        .send(account, password, &draft)
+        .send(account, credential, &draft)
         .await
         .expect("a sent message");
     let raw = received.await.expect("a task").expect("an SMTP session");
@@ -160,7 +160,7 @@ async fn a_large_message_is_completed_when_it_is_needed() {
     assert!(before.state.is_partial);
 
     let raw = Downloads::new(mailbox.store.clone())
-        .source(&mailbox.account, &mailbox.password, id)
+        .source(&mailbox.account, &mailbox.credential, id)
         .await
         .expect("the whole message");
 
@@ -172,4 +172,23 @@ async fn a_large_message_is_completed_when_it_is_needed() {
         (small.name.as_str(), small.data),
         ("small.pdf", b"PDF".to_vec())
     );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs Dovecot and root"]
+async fn a_token_opens_the_mailbox_and_a_refused_one_ends_the_login() {
+    let server = Dovecot::start();
+    let endpoint = Mailbox::new(server.port, 1).account.imap;
+    let login = |token: &str| {
+        let credential = Credential::AccessToken(token.into());
+        let endpoint = endpoint.clone();
+        async move { ImapConnection::open(&endpoint, &credential).await }
+    };
+
+    login(TOKEN).await.expect("a session").close().await;
+
+    let refused = tokio::time::timeout(Duration::from_secs(20), login("expired"))
+        .await
+        .expect("an answer");
+    assert!(matches!(refused, Err(MailError::Authentication(_))));
 }

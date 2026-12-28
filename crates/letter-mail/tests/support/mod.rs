@@ -2,10 +2,12 @@
 
 use std::{
     fs,
+    io::{Read, Write},
     net::{TcpListener, TcpStream},
     os::unix::fs::PermissionsExt,
     path::Path,
     process::{Child, Command, Stdio},
+    sync::atomic::{AtomicU16, Ordering},
     time::Duration,
 };
 
@@ -13,12 +15,53 @@ use tempfile::TempDir;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 
 pub const PASSWORD: &str = "letter-test";
+pub const TOKEN: &str = "letter-token";
 
+/// Ports below the range that the system hands out on its own. A port from that
+/// range could be taken again before Dovecot binds it.
 fn free_port() -> u16 {
-    TcpListener::bind("127.0.0.1:0")
-        .and_then(|listener| listener.local_addr())
-        .expect("a free port")
-        .port()
+    static NEXT: AtomicU16 = AtomicU16::new(0);
+    let start = 10_000 + (std::process::id() % 1000) as u16 * 20;
+    loop {
+        let port = start + NEXT.fetch_add(1, Ordering::Relaxed);
+        if TcpListener::bind(("127.0.0.1", port)).is_ok() {
+            return port;
+        }
+    }
+}
+
+/// Whether an IMAP server greets on this port.
+fn greets(port: u16) -> bool {
+    let mut greeting = [0; 4];
+    TcpStream::connect(("127.0.0.1", port))
+        .and_then(|mut stream| stream.read_exact(&mut greeting))
+        .is_ok_and(|()| &greeting == b"* OK")
+}
+
+/// Tells Dovecot whose token it was shown.
+fn introspection_server() -> u16 {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("a listener");
+    let port = listener.local_addr().expect("an address").port();
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let mut request = [0; 4096];
+            let read = stream.read(&mut request).unwrap_or_default();
+            let is_known =
+                String::from_utf8_lossy(&request[..read]).contains(&format!("Bearer {TOKEN}\r\n"));
+            let (status, body) = if is_known {
+                ("200 OK", r#"{"email":"mira@letter.test"}"#)
+            } else {
+                ("401 Unauthorized", "{}")
+            };
+            let length = body.len();
+            write!(
+                stream,
+                "HTTP/1.1 {status}\r\nContent-Length: {length}\r\nConnection: close\r\n\r\n{body}"
+            )
+            .ok();
+        }
+    });
+    port
 }
 
 pub struct Dovecot {
@@ -40,6 +83,12 @@ impl Dovecot {
         let port = free_port();
         let config = home.path().join("dovecot.conf");
         fs::write(&config, Self::config(home.path(), port)).expect("the configuration");
+        let introspection = format!(
+            "introspection_mode = auth\nintrospection_url = http://127.0.0.1:{}/\n\
+             username_attribute = email\n",
+            introspection_server()
+        );
+        fs::write(home.path().join("oauth2.conf"), introspection).expect("the configuration");
         let process = Command::new("dovecot")
             .arg("-F")
             .arg("-c")
@@ -53,7 +102,7 @@ impl Dovecot {
             port,
         };
         for _ in 0..100 {
-            if TcpStream::connect(("127.0.0.1", port)).is_ok() {
+            if greets(port) {
                 return server;
             }
             std::thread::sleep(Duration::from_millis(50));
@@ -74,6 +123,12 @@ state_dir = {home}/state
 log_path = {home}/dovecot.log
 mail_location = maildir:{home}/mail/%u
 first_valid_uid = 1
+auth_mechanisms = plain login xoauth2
+passdb {{
+  driver = oauth2
+  mechanisms = xoauth2
+  args = {home}/oauth2.conf
+}}
 passdb {{
   driver = static
   args = password={PASSWORD}

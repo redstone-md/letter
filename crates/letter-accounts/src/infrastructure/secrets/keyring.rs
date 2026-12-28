@@ -10,6 +10,10 @@ const SERVICE: &str = "md.redstone.letter";
 pub struct KeyringSecretStore;
 
 impl KeyringSecretStore {
+    /// Characters that fit into one entry. Windows allows 1280 UTF-16 units, and
+    /// a character takes one or two; tokens and most passwords take one.
+    pub const LONGEST: usize = if cfg!(windows) { 640 } else { usize::MAX };
+
     fn entry(key: &SecretKey) -> Result<Entry, SecretError> {
         Entry::new(SERVICE, key.as_str()).map_err(|error| Self::map_error(key, error))
     }

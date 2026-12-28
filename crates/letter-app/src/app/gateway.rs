@@ -2,12 +2,11 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use chrono::Utc;
-use letter_accounts::{Account, SecretKey, SecretStore};
+use letter_accounts::{Account, Credentials};
 use letter_mail::{
     Downloads, Draft, FolderRole, MailError, MailStore, MessageId, MessageState, MimeComposer,
     MimeParser, Outbox,
 };
-use secrecy::SecretString;
 
 /// Changes to mail that must reach the server.
 #[async_trait]
@@ -34,33 +33,29 @@ pub trait MailGateway: Send + Sync {
 pub struct OnlineGateway {
     outbox: Outbox,
     downloads: Downloads,
-    secrets: Arc<dyn SecretStore>,
+    credentials: Arc<Credentials>,
 }
 
 impl OnlineGateway {
-    pub fn new(store: Arc<MailStore>, secrets: Arc<dyn SecretStore>) -> Self {
+    pub fn new(store: Arc<MailStore>, credentials: Arc<Credentials>) -> Self {
         Self {
             outbox: Outbox::new(store.clone()),
             downloads: Downloads::new(store),
-            secrets,
+            credentials,
         }
-    }
-
-    fn password(&self, account: &Account) -> Result<SecretString, MailError> {
-        Ok(self.secrets.get(&SecretKey::account(&account.id))?)
     }
 }
 
 #[async_trait]
 impl MailGateway for OnlineGateway {
     async fn send(&self, account: &Account, draft: &Draft) -> Result<(), MailError> {
-        let password = self.password(account)?;
-        self.outbox.send(account, &password, draft).await
+        let credential = self.credentials.of(account).await?;
+        self.outbox.send(account, &credential, draft).await
     }
 
     async fn source(&self, account: &Account, id: MessageId) -> Result<Vec<u8>, MailError> {
-        let password = self.password(account)?;
-        self.downloads.source(account, &password, id).await
+        let credential = self.credentials.of(account).await?;
+        self.downloads.source(account, &credential, id).await
     }
 
     async fn move_message(
@@ -69,13 +64,15 @@ impl MailGateway for OnlineGateway {
         id: MessageId,
         role: FolderRole,
     ) -> Result<(), MailError> {
-        let password = self.password(account)?;
-        self.outbox.move_message(account, &password, id, role).await
+        let credential = self.credentials.of(account).await?;
+        self.outbox
+            .move_message(account, &credential, id, role)
+            .await
     }
 
     async fn mark_seen(&self, account: &Account, ids: &[MessageId]) -> Result<(), MailError> {
-        let password = self.password(account)?;
-        self.outbox.mark_seen(account, &password, ids).await
+        let credential = self.credentials.of(account).await?;
+        self.outbox.mark_seen(account, &credential, ids).await
     }
 
     async fn set_flagged(
@@ -84,9 +81,9 @@ impl MailGateway for OnlineGateway {
         id: MessageId,
         flagged: bool,
     ) -> Result<(), MailError> {
-        let password = self.password(account)?;
+        let credential = self.credentials.of(account).await?;
         self.outbox
-            .set_flagged(account, &password, id, flagged)
+            .set_flagged(account, &credential, id, flagged)
             .await
     }
 }

@@ -1,6 +1,9 @@
 use std::sync::Arc;
 
-use letter_accounts::{AccountRepository, KeyringSecretStore, MemorySecretStore, SecretStore};
+use letter_accounts::{
+    AccountRepository, Credentials, KeyringSecretStore, MemorySecretStore, MicrosoftSignIn,
+    Provider, SecretStore, SplitSecretStore,
+};
 use letter_core::{AppPaths, TomlFile};
 use letter_html::{PageEngine, PictureLoader, RemotePictures};
 use letter_mail::MailStore;
@@ -19,6 +22,25 @@ use crate::shared::assets::Assets;
 /// Id of the built-in AI module in the settings.
 pub const AI_MODULE: &str = "ai";
 
+/// The id under which Letter is registered with Microsoft. It is not a secret:
+/// every sign-in shows it in the address of the page.
+const MICROSOFT_CLIENT_ID: Option<&str> = option_env!("LETTER_MICROSOFT_CLIENT_ID");
+
+/// Whether users can sign in without a registration of their own.
+pub fn has_microsoft_id() -> bool {
+    MICROSOFT_CLIENT_ID.is_some_and(|id| !id.trim().is_empty())
+}
+
+/// The user's own registration, or else the one of this build.
+pub fn microsoft_id(settings: &Settings) -> &str {
+    let own = settings.sign_in.microsoft_client_id.trim();
+    if own.is_empty() {
+        MICROSOFT_CLIENT_ID.unwrap_or_default()
+    } else {
+        own
+    }
+}
+
 /// Everything below the user interface.
 pub struct Services {
     /// Network work runs here, never on the interface thread.
@@ -27,6 +49,8 @@ pub struct Services {
     pub settings_file: TomlFile<Settings>,
     pub accounts: AccountRepository,
     pub secrets: Arc<dyn SecretStore>,
+    /// What accounts log in with.
+    pub credentials: Arc<Credentials>,
     pub store: Arc<MailStore>,
     pub gateway: Arc<dyn MailGateway>,
     pub spam: Arc<SpamFilter>,
@@ -42,11 +66,23 @@ pub struct Services {
 
 impl Services {
     pub fn online(paths: AppPaths, settings: &Settings) -> anyhow::Result<Self> {
-        let secrets: Arc<dyn SecretStore> = Arc::new(KeyringSecretStore);
+        let secrets: Arc<dyn SecretStore> = Arc::new(SplitSecretStore::new(
+            KeyringSecretStore,
+            KeyringSecretStore::LONGEST,
+        ));
+        let credentials = Self::credentials(&secrets, settings)?;
         let store = Arc::new(MailStore::open(&paths.mail_database())?);
-        let gateway = Arc::new(OnlineGateway::new(store.clone(), secrets.clone()));
+        let gateway = Arc::new(OnlineGateway::new(store.clone(), credentials.clone()));
         let spam = SpamFilter::load(TomlFile::new(paths.spam_model()))?;
-        Self::assemble(paths, settings, secrets, store, gateway, spam, true)
+        Self::assemble(
+            paths,
+            settings,
+            (secrets, credentials),
+            store,
+            gateway,
+            spam,
+            true,
+        )
     }
 
     /// Sample mail in a temporary home that is never written to.
@@ -54,10 +90,12 @@ impl Services {
         let home = std::env::temp_dir().join(format!("letter-demo-{}", std::process::id()));
         let store = Arc::new(MailStore::in_memory()?);
         demo::fill(&store)?;
+        let secrets: Arc<dyn SecretStore> = Arc::new(MemorySecretStore::default());
+        let credentials = Self::credentials(&secrets, settings)?;
         Self::assemble(
             AppPaths::rooted(&home),
             settings,
-            Arc::new(MemorySecretStore::default()),
+            (secrets, credentials),
             store.clone(),
             Arc::new(LocalGateway::new(store)),
             SpamFilter::in_memory(),
@@ -65,10 +103,19 @@ impl Services {
         )
     }
 
+    fn credentials(
+        secrets: &Arc<dyn SecretStore>,
+        settings: &Settings,
+    ) -> anyhow::Result<Arc<Credentials>> {
+        let id = microsoft_id(settings);
+        let microsoft = MicrosoftSignIn::new(Provider::default(), id)?;
+        Ok(Arc::new(Credentials::new(secrets.clone(), microsoft)))
+    }
+
     fn assemble(
         paths: AppPaths,
         settings: &Settings,
-        secrets: Arc<dyn SecretStore>,
+        (secrets, credentials): (Arc<dyn SecretStore>, Arc<Credentials>),
         store: Arc<MailStore>,
         gateway: Arc<dyn MailGateway>,
         spam: SpamFilter,
@@ -104,6 +151,7 @@ impl Services {
             accounts: AccountRepository::new(paths.accounts_file()),
             paths,
             secrets,
+            credentials,
             store,
             gateway,
             spam: Arc::new(spam),

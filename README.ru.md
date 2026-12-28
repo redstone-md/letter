@@ -13,7 +13,8 @@ Letter — нативный почтовый клиент для macOS, Linux и
 </div>
 
 > [!NOTE]
-> Ранняя разработка. Аккаунты Outlook (OAuth) пока не поддерживаются.
+> Ранняя разработка. Для входа в Outlook нужен [идентификатор
+> приложения Microsoft](docs/domains/accounts.md#registering-letter).
 
 ![Режим мессенджера в тёмной теме](docs/assets/messenger.png)
 

@@ -4,6 +4,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 ### Added
+- Sign-in with Microsoft for Outlook.com and Microsoft 365.
 - Several IMAP and SMTP accounts, kept up to date with IMAP IDLE.
 - Mail view with threads and a messenger view with chats.
 - HTML messages as their senders designed them, with pictures from the internet

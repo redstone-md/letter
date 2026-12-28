@@ -19,7 +19,7 @@ hand while Letter is closed.
 | data: `opened` | Attachments opened in other programs, kept for a week |
 | data: `spam.toml` | What the spam filter has learned |
 
-Passwords and API keys are kept in the system keychain only.
+Passwords, sign-in tokens and API keys are kept in the system keychain only.
 
 ## `settings.toml`
 
@@ -38,6 +38,7 @@ Passwords and API keys are kept in the system keychain only.
 | `spam.threshold` | `0.95` | Score from 0 to 1 that counts as spam |
 | `pictures.show-always` | `false` | Loads pictures from the internet without asking, except in spam |
 | `pictures.trusted-senders` | `[]` | Addresses whose pictures are always loaded, except in spam |
+| `sign-in.microsoft-client-id` | `""` | [Application ID](domains/accounts.md#registering-letter) for Microsoft; empty uses the built-in one |
 | `modules.enabled` | `[]` | Ids of enabled modules |
 | `modules.options.ai.base-url` | `"http://localhost:11434/v1"` | OpenAI-compatible API |
 | `modules.options.ai.model` | `"llama3.2"` | Model name |
@@ -56,3 +57,5 @@ it and restart Letter. A broken theme is reported and skipped.
 |---|---|---|
 | `LETTER_HOME` | not set | Keeps configuration and data under this directory, for portable use |
 | `LETTER_LOG` | `warn` | Log filter for stderr, for example `letter=debug` |
+
+While building, `LETTER_MICROSOFT_CLIENT_ID` sets the built-in application ID.

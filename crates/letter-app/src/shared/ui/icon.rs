@@ -29,6 +29,7 @@ icons! {
     Download => "download",
     Draft => "file-pen",
     Design => "palette",
+    ExternalLink => "external-link",
     FileArchive => "file-archive",
     FileImage => "file-image",
     FileTable => "file-spreadsheet",

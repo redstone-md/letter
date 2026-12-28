@@ -24,6 +24,11 @@ impl SecretKey {
         Self(format!("module:{id}"))
     }
 
+    /// Names a further entry of the same secret.
+    pub(crate) fn part(&self, index: usize) -> Self {
+        Self(format!("{}#{index}", self.0))
+    }
+
     pub fn as_str(&self) -> &str {
         &self.0
     }

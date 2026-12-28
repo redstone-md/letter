@@ -1,10 +1,7 @@
 use gpui::Context;
-use letter_accounts::{Account, AccountId, SecretKey};
-use letter_mail::{FolderRole, ImapConnection, MailScope};
 use letter_settings::{Layout, Settings};
-use secrecy::SecretString;
 
-use super::{Page, Session};
+use super::Session;
 use crate::{app::launch::set_language, shared::palette::Palette};
 
 impl Session {
@@ -55,71 +52,5 @@ impl Session {
         });
         set_language(Some(language));
         cx.refresh_windows();
-    }
-
-    /// Saves the account only after its server accepted the password.
-    pub fn add_account(
-        &mut self,
-        account: Account,
-        password: SecretString,
-        cx: &mut Context<Self>,
-        finish: impl FnOnce(bool, &mut Context<Self>) + 'static,
-    ) {
-        let endpoint = account.imap.clone();
-        let work = async move {
-            ImapConnection::open(&endpoint, &password)
-                .await?
-                .close()
-                .await;
-            Ok(password)
-        };
-        self.run(work, cx, move |session, accepted, cx| {
-            let saved = accepted.is_some_and(|password| session.store_account(account, password));
-            if saved {
-                session.start_sync(cx);
-                session.show(Page::Mail, cx);
-            }
-            finish(saved, cx);
-        });
-    }
-
-    fn store_account(&mut self, account: Account, password: SecretString) -> bool {
-        let services = &self.services;
-        let saved = services
-            .secrets
-            .set(&SecretKey::account(&account.id), password)
-            .map_err(anyhow::Error::from)
-            .and_then(|()| Ok(services.accounts.save(account.clone())?));
-        if let Err(error) = saved {
-            self.report(error);
-            return false;
-        }
-        self.accounts.retain(|existing| existing.id != account.id);
-        self.accounts.push(account);
-        true
-    }
-
-    /// Removes the local copy and the password. Mail on the server stays.
-    pub fn remove_account(&mut self, id: &AccountId, cx: &mut Context<Self>) {
-        self.stop_sync(id);
-        let services = &self.services;
-        let removed = services
-            .accounts
-            .remove(id)
-            .map_err(anyhow::Error::from)
-            .and_then(|()| Ok(services.secrets.remove(&SecretKey::account(id))?))
-            .and_then(|()| Ok(services.store.remove_account(id)?));
-        if let Err(error) = removed {
-            self.report(error);
-        }
-        self.accounts.retain(|account| &account.id != id);
-        self.open_scope(
-            MailScope::Role {
-                account: None,
-                role: FolderRole::Inbox,
-            },
-            cx,
-        );
-        self.show(Page::Settings, cx);
     }
 }

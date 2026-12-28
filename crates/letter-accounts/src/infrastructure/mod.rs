@@ -1,3 +1,3 @@
 pub mod account_repository;
-pub mod keyring_store;
-pub mod memory_store;
+pub mod oauth;
+pub mod secrets;

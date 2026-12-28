@@ -72,6 +72,11 @@ error:
   no_host: Enter a server name
   no_secret: No password is saved. Connect the mailbox again to enter it.
   not_on_server: The server does not have this message. Check for mail and try again.
+  other_user: "You signed in as %{user}, but this account belongs to someone else. Choose the right account on Microsoft’s page."
+  not_registered: "Letter is not registered with Microsoft yet. Enter an application ID on the account page."
+  sign_in_again: "Microsoft asks to sign in again: Settings, then “Sign in again”"
+  sign_in_refused: "Microsoft refused the sign-in: %{reason}"
+  sign_in_timeout: "Nobody signed in within ten minutes. Try again."
   smtp: "The message was not sent: %{reason}"
   timeout: "%{host} did not answer in time"
   unencrypted: "%{host} would receive the password without encryption"
@@ -231,3 +236,16 @@ demo:
     subject: You are a winner, claim within 24 hours
     body: |-
       Congratulations! Your address was selected. Send your card details to receive the prize.
+sign_in:
+  accepted: "Letter has the answer from Microsoft. Close this page and return to Letter."
+  refused: "The sign-in did not succeed. Close this page and return to Letter."
+  again: "Sign in again"
+  cancel: "Cancel"
+  client_id: "Application ID"
+  client_id_hint: "Letter must be registered with Microsoft once. The guide shows how to get the ID; it is not a secret."
+  guide: "Open the guide"
+  hint: "Microsoft asks for the password on its own page in your browser. Letter never sees it."
+  microsoft: "Sign in with Microsoft"
+  password: "Use a password"
+  waiting: "Waiting for the browser…"
+  work: "Microsoft 365"
