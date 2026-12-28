@@ -99,7 +99,7 @@ impl ImapConnection {
     }
 
     /// UIDs in ascending order.
-    async fn search(&mut self, query: &str) -> Result<Vec<u32>, MailError> {
+    pub(super) async fn search(&mut self, query: &str) -> Result<Vec<u32>, MailError> {
         let mut found = Vec::new();
         self.exchange(&format!("UID SEARCH {query}"), |response| {
             if let Response::MailboxData(MailboxDatum::Search(uids)) = response {

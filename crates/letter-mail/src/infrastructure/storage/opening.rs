@@ -6,6 +6,7 @@ use super::{
     MailStore,
     data_file::{DataFile, is_damage},
     log::keep_a_log,
+    pending::Pending,
 };
 use crate::domain::error::MailError;
 
@@ -58,6 +59,7 @@ impl MailStore {
             file: Some(file),
             was_rebuilt,
             analysis: Mutex::default(),
+            pending: Pending::default(),
         })
     }
 
@@ -68,6 +70,7 @@ impl MailStore {
             file: None,
             was_rebuilt: false,
             analysis: Mutex::default(),
+            pending: Pending::default(),
         })
     }
 

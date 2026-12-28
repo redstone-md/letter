@@ -221,7 +221,8 @@ impl ImapConnection {
         }
     }
 
-    /// Runs a command, hands every answer to `take`, and returns its result.
+    /// Runs a command, hands every answer to `take`, the last one included, and
+    /// returns its result.
     ///
     /// The library's own methods for reading and marking messages ignore a
     /// refusal and a connection that ends in the middle. Mail would be missing
@@ -243,14 +244,14 @@ impl ImapConnection {
                 response.parsed(),
                 Response::MailboxData(MailboxDatum::Exists(_)) | Response::Expunge(_)
             );
+            take(response.parsed());
             if let Some(result) = end_of(response.parsed(), &tag) {
                 return result;
             }
-            take(response.parsed());
         }
     }
 
-    fn refused(&self, error: Error) -> MailError {
+    pub(super) fn refused(&self, error: Error) -> MailError {
         match error {
             Error::No(reason) | Error::Bad(reason) => Refusal::from_library(&reason).of_command(),
             Error::Io(error) => self.fault(error),

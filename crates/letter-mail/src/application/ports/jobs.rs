@@ -6,27 +6,30 @@ use crate::domain::job::{Job, JobId, NewJob, Step, StepId, StepResult};
 
 /// The jobs and their steps, on `work.db`.
 pub trait JobLog: Send + Sync {
-    /// Writes a job with all its steps, in one transaction.
+    /// Writes a job with all its steps, in one transaction. Items may come with
+    /// an outcome; a step without a waiting one is done at once.
     fn add(&self, at: DateTime<Utc>, job: &NewJob) -> Result<JobId, PortError>;
 
     /// The next step of an account that may go out now: urgent jobs first, then
     /// the oldest. It is `Sent` from here on, by one atomic change, so that two
-    /// connections never take the same one.
+    /// connections never take the same one. A step waits for older ones that
+    /// have a message in common with it.
     fn take(&self, account: &AccountId, now: DateTime<Utc>) -> Result<Option<Step>, PortError>;
 
     /// Writes down what became of a step, and brings state and numbers of its
     /// job up to date, in one transaction.
     fn finish(&self, step: StepId, result: &StepResult) -> Result<(), PortError>;
 
-    /// Puts a step back that certainly did not reach the server, or that was
-    /// found not to have done anything.
+    /// Puts a step back that was `Sent` and has no result. `Step::attempts`
+    /// tells the next try that this one may have reached the server.
     fn postpone(&self, step: StepId, until: DateTime<Utc>, error: &str) -> Result<(), PortError>;
 
     /// Steps that were `Sent` when the program ended. Asked once at the start,
     /// before the first `take`.
     fn interrupted(&self) -> Result<Vec<Step>, PortError>;
 
-    /// Cancels what did not go out yet and says whether that was everything.
+    /// Cancels what did not go out yet and says whether that was everything. A
+    /// step that was tried and put back may have gone out.
     fn cancel(&self, job: JobId) -> Result<bool, PortError>;
 
     fn job(&self, id: JobId) -> Result<Option<Job>, PortError>;

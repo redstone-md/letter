@@ -38,6 +38,13 @@ pub enum MailError {
     NotOnServer,
     #[error("the account has no {0:?} folder")]
     FolderNotFound(super::folder::FolderRole),
+    #[error("the account has no folder with the name {0}")]
+    UnknownFolder(String),
+    /// Deleted for ever, too long ago, or never done.
+    #[error("this cannot be undone")]
+    NotUndoable,
+    #[error("only the user may delete mail for ever")]
+    OnlyByUser,
     #[error("the work was interrupted because the program is closing")]
     Interrupted,
     #[error(transparent)]

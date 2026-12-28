@@ -1,3 +1,4 @@
+mod ahead;
 mod changes;
 mod contents;
 mod conversations;
@@ -15,17 +16,22 @@ mod numbering;
 mod opening;
 mod own_mail;
 mod packing;
+mod pending;
 mod places;
 mod queries;
 mod rows;
 mod search;
 mod signatures;
 mod sources;
+mod standing;
 
 pub use data_file::{DataFile, is_damage, is_disk_full};
 pub use log::keep_a_log;
 
+pub(crate) use ahead::{Marks, Spot, Travel};
 pub(crate) use messages::Novelty;
+pub(crate) use pending::Hold;
+pub(crate) use standing::Standing;
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -48,6 +54,8 @@ pub struct MailStore {
     was_rebuilt: bool,
     /// Held while one message goes through the analysis.
     analysis: Mutex<()>,
+    /// Changes that are made here and not yet on the server.
+    pending: pending::Pending,
 }
 
 impl MailStore {

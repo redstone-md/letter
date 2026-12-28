@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use letter_accounts::{Account, Credential};
 
-use super::off_thread::with_store;
+use super::{locating::new_folder_name, off_thread::with_store};
 use crate::{
     domain::{
         error::MailError,
@@ -38,18 +38,7 @@ impl Outbox {
             Err(MailError::FolderNotFound(_)) => {}
             found => return found,
         }
-        // Some servers accept new folders only below the inbox.
-        let prefix = self
-            .store
-            .folders(Some(&account.id))?
-            .iter()
-            .find_map(|folder| {
-                ["INBOX.", "INBOX/"]
-                    .into_iter()
-                    .find(|prefix| folder.remote_name.starts_with(prefix))
-            })
-            .unwrap_or_default();
-        let name = format!("{prefix}{}", role.default_name());
+        let name = new_folder_name(&self.store, &account.id, role)?;
         let mut connection = ImapConnection::open(&account.imap, credential).await?;
         connection.create_folder(&name).await?;
         connection.close().await;

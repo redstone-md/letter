@@ -63,6 +63,11 @@ impl MessageKey {
         &self.account
     }
 
+    /// Gmail's own number of the message; `None` for mail of other servers.
+    pub fn gmail_id(&self) -> Option<u64> {
+        self.stamp.strip_prefix("gm:")?.parse().ok()
+    }
+
     /// Reads the text form.
     pub fn parse(text: &str) -> Option<Self> {
         let (stamp, account) = text.split_once('|')?;
@@ -116,9 +121,8 @@ mod tests {
             "id:d8e9c93c548f453664deed63964ff365|ops@example.com"
         );
         assert_eq!(MessageKey::parse(&key.to_string()), Some(key));
-        assert_eq!(
-            MessageKey::gmail(account, 7).to_string(),
-            "gm:7|ops@example.com"
-        );
+        let gmail = MessageKey::gmail(account, 7);
+        assert_eq!(gmail.to_string(), "gm:7|ops@example.com");
+        assert_eq!(gmail.gmail_id(), Some(7));
     }
 }
