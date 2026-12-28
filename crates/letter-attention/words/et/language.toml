@@ -5,6 +5,19 @@ name = "Estonian"
 trust = "partial"
 # What a short text is easily taken for.
 relatives = ["fi"]
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "jaanuar", "jaanuaril", "jaanuari", "jaanuariks", "veebruar", "veebruaril", "veebruari",
+  "märts", "märtsil", "märtsi", "aprill", "aprillil", "aprilli", "mai", "mail", "maiks", "juuni",
+  "juunil", "juuli", "juulil", "august", "augustil", "augusti", "september", "septembril",
+  "septembri", "oktoober", "oktoobril", "oktoobri", "november", "novembril", "novembri",
+  "detsember", "detsembril", "detsembri",
+]
+weekdays = [
+  "esmaspäev", "esmaspäeval", "esmaspäevaks", "teisipäev", "teisipäeval", "kolmapäev",
+  "kolmapäeval", "neljapäev", "neljapäeval", "reede", "reedel", "reedeks", "laupäev", "laupäeval",
+  "pühapäev", "pühapäeval",
+]
 # Every letter outside a to z, small.
 letters = "äõöüšž"
 # The most frequent words of the language, the most frequent first.
@@ -14,24 +27,47 @@ common = [
   "oled", "kõik", "mis", "palju", "miks", "midagi", "ära", "kes", "te", "tema", "mind", "sulle",
   "sind", "kus", "tahan", "sul", "nii", "palun", "veel", "hea", "sinu", "teha", "saa", "meeldib",
   "välja", "siin", "kuidas", "pean", "su", "ema", "tal", "täna", "meie", "olnud", "keegi", "isa",
-  "keel", "tagasi", "talle", "ütles", "olla", "teda", "minna", "teie", "tomil", "homme",
-  "prantsuse", "tean", "hästi", "aru", "ilus", "meil", "räägi", "seal", "kunagi", "koer", "kass",
-  "nagu", "mina", "kaks", "raha", "tahab", "tomile", "pealinn", "räägid", "vaja", "peale",
-  "rääkida", "need", "pärast", "või", "taha", "armastan", "tea", "mitte", "inglise", "üle",
-  "kolm", "arvan", "aga", "liiga", "valmis", "ainult", "nüüd", "süüa", "emakeel", "suur", "auto",
-  "tee", "ka", "kell", "oleme", "enam", "juba", "koju", "elab", "eest", "sellest", "meeldi",
-  "maja", "tegema", "alati", "õpetaja", "olete", "räägin", "tahad", "olid", "millal", "üks",
-  "mees", "läheb", "naine", "aastat", "üles", "eile", "raamatut", "raamat", "läbi", "võib",
-  "tuli", "kedagi", "jaoks", "minema", "raamatu", "juhtus", "koos", "eesti", "ikka", "teine",
-  "aasta", "inimene", "tere", "vana", "selles", "ilma", "tegi", "enda", "minust", "lapsed",
-  "kodus", "tahtnud", "rohkem", "isegi", "vabandust", "õppida", "kiiresti", "saanud", "õde",
-  "öelda", "sinuga", "praegu", "parem", "asub", "oskab", "saab", "õpin", "siis", "elu", "tead",
-  "vastu", "meeldivad", "teada", "piisavalt", "kindel", "surnud", "arvad", "kinni", "end", "meid",
-  "natuke", "hispaania", "elan", "tõenäoliselt", "pead"
+  "keel", "tagasi", "talle", "ütles", "olla", "teda", "minna", "teie", "homme", "tean", "hästi",
+  "aru", "ilus", "meil", "räägi", "seal", "kunagi", "koer", "kass", "nagu", "mina", "kaks",
+  "raha", "tahab", "pealinn", "räägid", "vaja", "peale", "rääkida", "need", "pärast", "või",
+  "taha", "armastan", "tea", "mitte", "inglise", "üle", "kolm", "arvan", "aga", "liiga", "valmis",
+  "ainult", "nüüd", "süüa", "emakeel", "suur", "auto", "tee", "ka", "kell", "oleme", "enam",
+  "juba", "koju", "elab", "eest", "sellest", "meeldi", "maja", "tegema", "alati", "õpetaja",
+  "olete", "räägin", "tahad", "olid", "millal", "üks", "mees", "läheb", "naine", "aastat", "üles",
+  "eile", "raamatut", "raamat", "läbi", "võib", "tuli", "kedagi", "jaoks", "minema", "raamatu",
+  "juhtus", "koos", "eesti", "ikka", "teine", "aasta", "inimene", "tere", "vana", "selles",
+  "ilma", "tegi", "enda", "minust", "lapsed", "kodus", "tahtnud", "rohkem", "isegi", "vabandust",
+  "õppida", "kiiresti", "saanud", "õde", "öelda", "sinuga", "praegu", "parem", "asub", "oskab",
+  "saab", "õpin", "siis", "elu", "tead", "vastu", "meeldivad", "teada", "piisavalt", "kindel",
+  "surnud", "arvad", "kinni", "end", "meid", "natuke", "elan", "tõenäoliselt", "pead",
+  "tervitustega", "lugupidamisega", "teil", "teile", "teid", "teilt", "oleks", "kuni", "alates",
+  "kohta", "kaudu", "jooksul", "hiljemalt", "järgmine", "järgmised", "palume", "saate", "saame",
+  "võite", "võime", "vajadusel", "lisaks", "lisatud", "samuti", "meiega", "teiega", "ning", "ega",
+  "sest", "kuid", "mille", "millest", "olema", "tuleb", "peab", "peate", "vastasel", "tänan",
+  "aitäh", "kontakt", "uus", "uue", "neid", "nende", "tuleks", "enne",
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "konto", "arve", "makse", "tellimus", "leping", "tarne", "aeg", "blokeeritakse",
-  "blokeeritud", "peatatakse", "ülesütlemine", "tähtaeg", "meeldetuletus", "kinnitus",
-  "tellimuse", "suletakse", "suletud", "kustutatakse",
+  "konto", "kontole", "arve", "arved", "arvet", "makse", "makset", "maksmata", "tellimus",
+  "tellimuse", "teie", "leping", "lepingu", "lepingut", "tarne", "saadetis", "pakk", "aeg",
+  "visiit", "broneering", "broneeringu", "koosolek", "kohtumine", "kutse", "teade", "teatis",
+  "teavitus", "registreerimine", "taotlus", "taotluse", "avaldus", "otsus", "kindlustus",
+  "blokeeritakse", "blokeeritud", "peatatakse", "peatatud", "ülesütlemine", "tähtaeg", "tähtaja",
+  "võlgnevus", "võlg", "meeldetuletus", "kinnitus", "kinnitage", "kinnita", "suletakse",
+  "suletud", "kustutatakse", "lõpeb", "aegub", "ebaõnnestus", "katkestus", "hooldus",
+  "hooldustööd", "rike", "parool", "klient", "kliendinumber", "pakkumine", "küsimus", "vastus",
+  "manus", "dokument", "dokumendid", "ankeet", "tagastamine", "kviitung", "üür", "üürileping",
+  "hoiatus", "uudiskiri", "tasuda", "tasumata", "esitada", "jaanuar", "jaanuaril", "veebruar",
+  "veebruaril", "märts", "märtsil", "aprill", "aprillil", "juuni", "juunil", "juuli", "juulil",
+  "august", "augustil", "september", "oktoober", "november", "detsember", "detsembril",
+  "esmaspäev", "esmaspäeval", "teisipäev", "teisipäeval", "kolmapäev", "kolmapäeval", "neljapäev",
+  "neljapäeval", "reede", "reedel", "reedeks", "laupäev", "laupäeval", "pühapäev", "pühapäeval",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okei", "jah", "jaa", "ei", "aitäh", "tänan", "suur", "tänud", "väga", "hea", "super",
+  "selge", "sobib", "sobis", "hästi", "olgu", "teeme", "nii", "muidugi", "loomulikult", "nõus",
+  "tehtud", "korras", "kõik", "saan", "aru", "tore", "äge", "vahva", "tere", "tsau", "tšau",
+  "nägemist", "kohtumiseni", "parimat", "palun", "teile", "sulle", "samad", "sõnad", "täpselt",
+  "just",
 ]
