@@ -6,6 +6,11 @@ layers; `letter-app` is the only crate that knows GPUI.
 ```mermaid
 flowchart TD
     app[letter-app<br>GPUI interface, wiring] --> mail[letter-mail]
+    app --> attention[letter-attention]
+    app --> work[letter-work]
+    work --> attention
+    work --> mail
+    attention --> core
     app --> html[letter-html]
     app --> modules[letter-modules]
     app --> import[letter-import]
@@ -15,16 +20,18 @@ flowchart TD
     modules --> accounts
     import --> accounts[letter-accounts]
     mail --> accounts
-    accounts --> core[letter-core<br>paths, TOML files]
+    accounts --> core[letter-core<br>paths, TOML files, words about mail]
     mail --> core
     settings --> core
 ```
 
 | Crate | Responsibility | Guide |
 |---|---|---|
-| `letter-core` | Data directories, atomic TOML files | [configuration](configuration.md) |
+| `letter-core` | Data directories, atomic TOML files, the types every crate uses to talk about a message | [configuration](configuration.md) |
 | `letter-accounts` | Accounts, server presets, secret storage | [accounts](domains/accounts.md) |
 | `letter-mail` | Messages, SQLite store, IMAP, SMTP, synchronisation | [mail](domains/mail.md) |
+| `letter-attention` | Which mail needs the user, and why: types and ports; the rules are being built | in the crate |
+| `letter-work` | `work.db`, which will implement those ports | in the crate |
 | `letter-html` | Draws HTML messages into pictures, loads remote pictures | [mail](domains/mail.md#html-messages) |
 | `letter-spam` | The local learning filter | [spam](domains/spam.md) |
 | `letter-settings` | Preferences and themes | [configuration](configuration.md) |
@@ -75,7 +82,8 @@ do not cause jumps. `ListMotion` moves the rows left after a message is gone,
 
 1. A worker per account opens a connection that watches the inbox, then
    synchronises all folders over a second connection.
-2. New messages are parsed, scored by the spam filter and stored.
+2. New messages are parsed and stored in the place Unclear. The `Intake` port
+   then decides their place; today the spam filter answers it.
 3. The worker reports to `Session`, which moves suspected spam if the user
    allows it and reloads the visible lists from SQLite.
 4. The worker waits on the watching connection (IMAP IDLE) until the server

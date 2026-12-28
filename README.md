@@ -83,6 +83,8 @@ in [docs/configuration.md](docs/configuration.md).
 crates/
 ├── letter-app/       # GPUI interface and wiring
 ├── letter-mail/      # messages, SQLite store, IMAP, SMTP
+├── letter-attention/ # which mail needs you, and why (being built)
+├── letter-work/      # cases and decisions in work.db (being built)
 ├── letter-html/      # draws HTML messages
 ├── letter-accounts/  # accounts and secrets
 ├── letter-spam/      # learning spam filter

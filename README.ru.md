@@ -83,6 +83,8 @@ Gmail, iCloud, Outlook, Seznam и другие сервисы
 crates/
 ├── letter-app/       # интерфейс на GPUI и сборка зависимостей
 ├── letter-mail/      # письма, хранилище SQLite, IMAP, SMTP
+├── letter-attention/ # какие письма требуют внимания и почему (в работе)
+├── letter-work/      # дела и решения в work.db (в работе)
 ├── letter-html/      # рисует HTML-письма
 ├── letter-accounts/  # аккаунты и секреты
 ├── letter-spam/      # обучаемый фильтр спама
