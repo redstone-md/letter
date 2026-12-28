@@ -1,6 +1,7 @@
 //! What the parser reads from messages, also from broken and hostile ones.
 
 mod calendar;
+mod elements;
 mod headers;
 mod hostile;
 mod overlooked;

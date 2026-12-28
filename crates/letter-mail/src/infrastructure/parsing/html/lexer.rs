@@ -8,7 +8,7 @@ use std::borrow::Cow;
 
 use mail_parser::add_html_token;
 
-/// Elements whose content is not markup and not shown.
+/// Elements whose content is not markup.
 const RAW_ELEMENTS: &[&str] = &[
     "style", "script", "title", "textarea", "xmp", "iframe", "noembed", "noframes",
 ];
@@ -23,10 +23,9 @@ pub(crate) enum Token<'p> {
     Text(&'p str),
     Open(Tag<'p>),
     Close(String),
+    /// An element whose content is no markup.
     Raw {
-        name: String,
-        /// Where a style applies, as it stands in the page.
-        media: Option<&'p str>,
+        tag: Tag<'p>,
         content: &'p str,
     },
 }
@@ -39,10 +38,14 @@ pub(crate) struct Tag<'p> {
 impl<'p> Tag<'p> {
     /// The value with its references resolved. The first of two counts.
     pub fn attribute(&self, name: &str) -> Option<Cow<'p, str>> {
-        self.attributes
-            .iter()
-            .find(|(given, _)| given.eq_ignore_ascii_case(name))
-            .map(|(_, value)| resolve(value, true))
+        self.written(name).map(|value| resolve(value, true))
+    }
+
+    /// The value as it stands in the page.
+    pub fn written(&self, name: &str) -> Option<&'p str> {
+        let mut attributes = self.attributes.iter();
+        let found = attributes.find(|(given, _)| given.eq_ignore_ascii_case(name));
+        found.map(|(_, value)| *value)
     }
 
     /// Names and values as they stand in the page.
@@ -143,15 +146,8 @@ impl<'p> Lexer<'p> {
         }
         if RAW_ELEMENTS.contains(&name.as_str()) {
             let content = self.raw_content(&name);
-            let media = attributes
-                .iter()
-                .find(|(given, _)| given.eq_ignore_ascii_case("media"))
-                .map(|(_, value)| *value);
-            return Some(Token::Raw {
-                name,
-                media,
-                content,
-            });
+            let tag = Tag { name, attributes };
+            return Some(Token::Raw { tag, content });
         }
         Some(Token::Open(Tag { name, attributes }))
     }
