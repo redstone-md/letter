@@ -129,7 +129,7 @@ act = [
 do = [
   "invi<imp>", "mand<imp>", "inoltr<imp>", "compil<imp>", "controll<imp>", "ritir<imp>", "rinnov<imp>", "aggiorn<imp>", "complet<imp>", "sald<imp>",
   "contatt<imp>", "chiam<imp>", "richiam<imp>", "telefon<imp>", "segnal<imp>", "prenot<imp>", "approv<imp>", "autorizz<imp>", "effettu<imp>", "cambi<imp>", "attiv<imp>", "riattiv<imp>", "present<imp>", "ricord<imp>",
-  "regolarizz<imp>", "deposit<imp>", "liber<imp>", "svuot<imp>", "sistem<imp>", "riavvi<imp>", "install<imp>", "acced<impe>", "pass<imp>", "port<imp>", "avvis<imp>", "inform<imp>", "guard<imp>", "compr<imp>", "prepar<imp>", "aiut<imp>",
+  "regolarizz<imp>", "deposit<imp>", "liber<imp>", "svuot<imp>", "sistem<imp>", "riavvi<imp>", "install<imp>", "acced<impe>", "pass<imp>", "porta", "portami", "portaci", "portalo", "portala", "portate", "portateci", "portatemi", "mi porti", "ci porti", "avvis<imp>", "inform<imp>", "guard<imp>", "compr<imp>", "prepar<imp>", "aiut<imp>",
   "decid<impe>", "rispond<impe>", "scriv<impe>", "trasmett<impe>", "provved<impe>", "risolv<impe>", "legg<impe>", "prend<impe>", "chied<impe>", "richied<impe>", "chiud<impe>", "vien<impe>",
   "pag<imph>", "comunic<imph>", "indic<imph>", "alleg<imph>", "verifichi", "verificate", "verificatelo", "carichi", "caricate", "caricalo", "scaricate", "scarichi", "modifichi", "modificate", "ricarichi", "ricaricate", "confermi", "confermate", "confermami", "confermaci", "confermatemi", "confermateci", "confermino",
   "firmi", "firmate", "firmalo", "firmala", "firmatelo", "firmatela", "firmino", "consegni", "consegnate", "consegnalo", "consegnino", "versi", "versate", "restituisci", "restituisca", "restituite", "restituiscano", "sostituisci", "sostituisca", "sostituite", "fornisca", "fornisci", "fornite", "forniscano", "corregga", "correggi", "correggete",
@@ -157,6 +157,7 @@ place = [
 
 [words]
 suspended = [
+  "non (potrai|potrà|potrete|potranno|sarà|saranno) più", "non (sarà|saranno) più ~ (valid<o>|accettat<o>|utilizzabil*)",
   "(abbiamo|ho|hanno|ha|sono|sono stati) ~ (sospes<o>|bloccat<o>|congelat<o>|trattenut<o>) ~ {bill}",
   "(pena|sotto pena di|a pena di) (la|l'|il)? {locking}",
   "(lo|la|li|le|l') {lock}", "(smetterà|smetteranno|smette|smettono|cesserà|cesseranno) di (funzionare|essere|rispondere)",
@@ -229,6 +230,7 @@ demand = [
   "(hai|ha|avete) (ancora|solo|tempo|a disposizione|tempo fino) ~ (giorni|ore|giorno|ora|entro|al|alle|settimana|settimane|di tempo)", "(in giacenza|disponibile per il ritiro|pronto per il ritiro|pronta per il ritiro|giacenza presso)", "(chi|quanti|coloro che) ~~ (vuole|volesse|desidera|intende|interessat<o>|partecip*|viene) ~~ (entro|deve|risponda|scriva|comunichi|lo dica|mi dica|avvisi|confermi)", "(la|ti|vi) (aspettiamo|aspetto|attendiamo|attendo) (il|alle|l'|per|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domani|oggi|entro)", "(urge|urgono|serve urgentemente|è urgente|urgente:)", "non dimentic<are>", "non dimenticate", "obbligo di ~ {act}", "(a|al) (suo|tuo|vostro) carico", "(ricord<are>|ricordo|ricordiamo|ricordi|ricordati|ricordatevi|promemoria) ~ (di|che|scadenza|per) ~ {act}",
 ]
 request = [
+  "(puoi|può|potete|riesci|riesce|riuscite|va bene|andrebbe bene|ti va bene|le va bene|saresti liber<o>|sei liber<o>|è liber<o>) (lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica|domani|dopodomani|il|alle)",
   "(^|,|:|e) (lo|la|li|le|l'|ne|ce|me) {do}", "(blocca|blocchi|bloccate|bloccala|bloccalo) ~ (subito|carta|accesso|conto)",
   "^ {act}", "(:|;) {act}",
   "mi chiedevo se", "(vi|ti|le) andrebbe ~", "(fai|fate|faccia) (attenzione|in modo)", "se ce la fai",
@@ -253,6 +255,7 @@ other = [
   "cookie", "newsletter", "bando", "discussione", "conversazione", "bot", "firewall", "pubblicità", "email sospett<o>", "spam", "pacco", "pacchi",
 ]
 not_needed = [
+  "{do} ~ in ~ (minuti|minuto|secondi)", "(compromess<o>|fallit<o>|respint<o>|bloccat<o>|rilevat<o>|insolut<o>|scadut<o>|errori) (0|zero|nessun*)",
   "per (disdire|annullare|cancellare|recedere|cancellarti|disattivare|modificare|chiudere|spostare) ~~ (chiam*|clicc*|contatt*|scriv*|accedi|acceda|vai|vada|sufficiente|basta|telefon*|invi<are>|visit*)",
   "non (deve|devi|dovete|serve|occorre|bisogna|è necessario|è necessaria|è richiesta|è richiesto|è obbligatorio|c'è bisogno|sarà necessario|dovrà|dovrai|dovrete|devono) ~ (fare|nulla|niente|{act}|alcun*|nessun*|azione|risposta|preoccuparsi|preoccuparti|più)", "nessun* ~ (azione|intervento|risposta|operazione|adempimento|disservizio|interruzione|impatto|penale|costo|spesa|sanzione|problema|debito|insoluto|scadenza|perdita|modifica) ~ (richiest<o>|necessari<o>|previst<o>|da)?", "senza (alcun* )?(interruzione|interruzioni|costi|costo|vincoli|vincolo|penali|penale|impegno|obbligo|spese|disservizi|problemi|fretta)",
   "(si prega di|prego|preghiamo di|per favore|vi preghiamo di|la preghiamo di|ti preghiamo di|ti prego di) non", "non (rispondere|risponda|rispondete|rispondi) a (questa|questo|questo indirizzo|quest'email)", "(già|regolarmente|correttamente|interamente) (pagat<o>|saldat<o>|versat<o>|quietanzat<o>|regolat<o>|rinnovat<o>)", "(pagat<o>|saldat<o>|versat<o>|rinnovat<o>) (correttamente|regolarmente|con successo)",
