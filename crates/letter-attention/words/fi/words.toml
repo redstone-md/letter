@@ -1,2 +1,481 @@
-# Finnish: Letter recognises the language and has no words for it yet, so such
-# mail stays in sight. The notation is explained in `words/README.md`.
+# Finnish. The notation is explained in `words/README.md`.
+
+# Letter compares words without the dots, so "a" stands for "ä" as well and
+# each ending is written once.
+[endings]
+# Of a noun whose stem ends in a vowel: "tilin", "tililläsi", "laskunne".
+n = [
+  "", "n", "t", "a", "ta", "tta", "si", "ni", "mme", "nne", "nsa", "an", "en", "in", "on", "un", "seen", "ssa", "sta",
+  "lla", "lta", "lle", "ksi", "na", "asi", "tasi", "ssasi", "stasi", "llasi", "ltasi", "llesi", "ksesi", "insi", "onsi",
+  "unsi", "ensi", "ansi", "anne", "tanne", "ssanne", "stanne", "llanne", "ltanne", "llenne", "inne", "onne", "unne", "enne",
+  "amme", "ssamme", "stamme", "llamme", "llemme", "ani", "llani", "lleni", "stani", "ssani", "ja", "jen", "ia", "ien", "ita",
+  "iden", "iin", "ihin", "issa", "ista", "illa", "ilta", "ille", "iksi", "jasi", "iasi", "itasi", "jenne", "ienne", "idenne",
+  "issasi", "istasi", "ianne", "janne", "itanne", "kin",
+]
+# "suljetaan", "suljettiin", "suljettu", "suljetut", "ei suljeta".
+pass = [
+  "taan", "ttiin", "ttu", "tut", "ttua", "tun", "tuksi", "tuista", "ta", "ttaisiin", "ttava", "ttavaksi", "ttavissa",
+  "ttuja", "tuissa", "ttuna", "tulla", "tulta",
+]
+
+[sets]
+cut = [
+  "sulje<pass>", "suljemme", "suljimme", "sulkeutuu", "sulkeutui", "sulkeutunut", "lukitaan", "lukittiin", "lukittu",
+  "lukitut", "lukita", "lukitsemme", "lukittuu", "lukittui", "lukittunut", "lukkiutunut", "lukkiutuu", "este<pass>", "estämme",
+  "estyy", "estynyt", "katkaistaan", "katkaistiin", "katkaistu", "katkaistut", "katkaista", "katkaistaisiin", "katkaistava",
+  "katkaisemme", "katkeaa", "katkesi", "katkennut", "katkeavat", "keskeyte<pass>", "keskeytämme", "keskeytyy", "keskeytyi",
+  "keskeytynyt", "keskeytyvät", "jäädyte<pass>", "jäädytämme", "rajoitetaan", "rajoitettiin", "rajoitettu", "rajoiteta",
+  "rajoitamme", "sammute<pass>", "sammutamme", "pysäyte<pass>", "pysäytämme", "kuolete<pass>", "kuoletamme", "deaktivoi<pass>",
+  "deaktivoitu", "evätään", "evätty", "evättiin", "kytketään (pois|irti|päältä)", "kytketty (pois|irti|päältä)",
+  "kytkemme (pois|irti|päältä)", "pois käytöstä", "käyttökieltoon", "käyttökiellossa", "asetettu estolle", "pannaan kiinni",
+  "laitetaan kiinni", "laitetaan jäihin", "jäissä", "hyllytetty", "poissa käytöstä", "irrotetaan verkosta", "irrotettu verkosta",
+  "sulkeneet", "sulkenut", "sulkeutuneet", "lukinneet", "lukinnut", "katkaisseet", "katkaissut", "keskeyttäneet", "keskeyttänyt", "jäädyttäneet", "jäädyttänyt", "rajoittaneet", "estäneet", "estänyt", "pysäyttäneet", "deaktivoineet", "kuolettaneet", "sammuttaneet",
+]
+# After "we have to" and "can be".
+cutting = [
+  "sulkea", "sulkemaan", "sulkeminen", "sulkemisen", "sulkemista", "sulkemisesta", "sulkemiseen", "lukitsemaan",
+  "lukitseminen", "lukitsemisen", "lukitus", "lukituksen", "lukitusta", "lukitsemista", "estää", "estämään", "estäminen",
+  "estämisen", "käyttöesto", "käytönesto", "käytöneston", "katkaisemaan", "katkaiseminen", "katkaisemisen", "katkaisemista",
+  "katkaisu", "katkaisun", "katkaisua", "katkaisusta", "keskeyttää", "keskeyttämään", "keskeyttäminen", "keskeyttämisen",
+  "keskeyttämistä", "keskeytys", "keskeytyksen", "keskeytystä", "keskeytyksestä", "jäädyttää", "jäädyttämään", "jäädyttäminen",
+  "jäädytys", "rajoittaa", "rajoittamaan", "sammuttaa", "sammuttamaan", "pysäyttää", "pysäyttämään", "deaktivointi",
+  "deaktivoida", "deaktivoimaan", "kytkemään (pois|irti)", "kytkeä (pois|irti)",
+]
+ended = [
+  "poiste<pass>", "poistamme", "poistuu", "poistunut", "poistuvat", "irtisano<pass>", "irtisanottu", "irtisanottiin",
+  "irtisanotut", "irtisanomme", "sanotaan irti", "sanottu irti", "sanottiin irti", "sanomme irti", "lakkaute<pass>",
+  "lakkautamme", "lakkaa", "lakkaavat", "lakannut", "lakkasi", "lope<pass>", "lopete<pass>", "lopetamme", "peruute<pass>",
+  "peruutamme", "peruuntuu", "peruuntui", "peruuntunut", "perutaan", "peruttiin", "peruttu", "perutut", "peruta", "perumme",
+  "peruuntuvat", "puretaan", "purettiin", "purettu", "pureta", "puramme", "hävite<pass>", "hävitämme", "tuhotaan", "tuhottu",
+  "tuhoamme", "tuhoutuu", "tuhoutunut", "hylätään", "hylättiin", "hylätty", "hylkäämme", "hylkäsimme", "mitätöidään",
+  "mitätöitiin", "mitätöity", "mitätöimme", "raukeaa", "rauennut", "raukesi", "raukeavat", "menetetään", "menetetty",
+  "tyhjennetään", "tyhjennetty", "häviää", "häviävät", "hävinnyt", "katoaa", "katoavat", "kadonnut", "vapautetaan",
+  "poistaneet", "poistanut", "peruneet", "perunut", "peruuttaneet", "irtisanoneet", "irtisanonut", "purkaneet", "purkanut", "hylänneet", "lopettaneet", "mitätöineet",
+]
+ending = [
+  "poistaa", "poistamaan", "poistaminen", "poistamisen", "poistamista", "poistamisesta", "poisto", "poiston", "poistoa",
+  "irtisanoa", "irtisanomaan", "irtisanominen", "irtisanomisen", "irtisanomista", "irtisanomisesta", "sanoa irti",
+  "sanomaan irti", "lakkauttaa", "lakkauttamaan", "lakkauttaminen", "lakkauttamisen", "lakkautus", "lopettaa", "lopettamaan",
+  "lopettaminen", "lopettamisen", "lopettamista", "lopetus", "lopetuksen", "peruuttaa", "peruuttamaan", "peruuttaminen",
+  "peruuttamisen", "peruutus", "peruutuksen", "perua", "perumaan", "peruminen", "perumisen", "purkaa", "purkamaan",
+  "purkaminen", "purkamisen", "purku", "hävittää", "hävittämään", "mitätöidä", "mitätöimään", "mitätöinti", "hylätä",
+  "hylkäämään", "häätö", "häädön", "häätöä", "häädetään",
+]
+# What the reader has and can lose.
+thing = [
+  "tili<n>", "*tili", "*tilin", "*tilisi", "*tiliäsi", "*tiliä", "*tilinne", "*tiliänne", "*tilit", "käyttäjätunnus<n>",
+  "tunnus", "tunnuksesi", "tunnuksen", "tunnuksenne", "tunnusta", "tunnustasi", "tunnukset", "tunnuksia", "*tunnuksesi",
+  "*tunnuksen", "*tunnukset", "verkkotunnus", "verkkotunnusta", "verkkotunnuksenne", "verkkotunnustasi", "domain<n>",
+  "domaini<n>", "palvelin", "palvelinta", "palvelintasi", "palvelime<n>", "palvelimi<n>", "*palvelin", "*palvelimen",
+  "*palvelimesi", "*palvelinta", "serveri<n>", "palvelu<n>", "*palvelu", "*palvelun", "*palvelusi", "*palvelua",
+  "*palvelunne", "vps", "hosting", "webhotelli<n>", "sopimus", "sopimusta", "sopimustasi", "sopimustanne", "sopimukse<n>",
+  "sopimuksi<n>", "*sopimus", "*sopimuksen", "*sopimuksesi", "*sopimuksenne", "*sopimusta", "*sopimustasi", "*sopimustanne",
+  "liittymä<n>", "*liittymä", "*liittymän", "*liittymäsi", "*liittymänne", "*liittymää", "nettiyhtey<n>", "nettiyhteys",
+  "yhteys", "yhteyden", "yhteytesi", "yhteytenne", "laajakaista<n>", "netti", "netin", "internet", "tilaus", "tilausta",
+  "tilaustasi", "tilaustanne", "tilaukse<n>", "tilauksi<n>", "*tilaus", "*tilauksen", "*tilauksesi", "jäsenyys",
+  "jäsenyyden", "jäsenyytesi", "jäsenyyttä", "jäsenyyttäsi", "jäsenyytenne", "vakuutus", "vakuutusta", "vakuutukse<n>",
+  "vakuutuksi<n>", "*vakuutus", "*vakuutuksen", "*vakuutuksesi", "vakuutusturva<n>", "kortti", "korttia", "korttisi",
+  "korttinne", "korttiasi", "kortin", "kortit", "korttien", "korttianne", "*kortti", "*korttisi", "*korttinne", "*kortin",
+  "*korttiasi", "käyttöoikeu<n>", "käyttöoikeus", "käyttöoikeutesi", "käyttöoikeuttasi", "*oikeutesi", "*oikeuksia",
+  "*oikeuksiasi", "*oikeudet", "*oikeutenne", "pääsy", "pääsyn", "pääsysi", "pääsyä", "pääsyäsi", "pääsynne", "lisenssi<n>",
+  "*lisenssi", "*lisenssin", "varmenne", "varmennetta", "varmentee<n>", "varmentei<n>", "*varmenne", "*varmenteen",
+  "sertifikaatti", "sertifikaatin", "sertifikaattia", "sertifikaatit", "sähkö", "sähkön", "sähköt", "sähkönne", "sähkösi",
+  "sähkönjakelu*", "sähköntoimitu*", "vesi", "veden", "vedet", "vettä", "vedentulo", "vedenjakelu*", "lämmin vesi",
+  "kaukolämpö", "kaukolämmön", "lämmitys", "lämmityksen", "lämpö", "kaasu", "kaasun", "puhelin", "puhelimen", "puhelimesi",
+  "puhelinnumero<n>", "numerosi", "numeronne", "numeron", "tietosi", "tietonne", "tiedot", "tietoja", "tietojasi", "tiedosto<n>",
+  "tiedostosi", "varmuuskopio<n>", "varmistu<n>", "kuvasi", "tallennustila<n>", "levytila<n>", "tietokanta<n>",
+  "tietokannat", "tietokannan", "postilaatikko", "postilaatikkosi", "postilaatikon", "postilaatikkonne", "sähköposti<n>",
+  "osoite", "osoitteesi", "osoitteen", "osoitteenne", "ip", "ip osoite", "ip osoitteesi", "ip osoitteen", "ip osoitteenne",
+  "sivusto<n>", "*sivusto", "*sivustosi", "sivusi", "sivunne", "kotisivu<n>", "verkkosivu<n>", "verkkokauppasi",
+  "verkkokauppanne", "kauppasi", "sovellukse<n>", "sovellus", "projekti<n>", "instanssi<n>", "avain", "avaimen", "avaimesi",
+  "avaimet", "*avain", "*avaimen", "etuus", "etuuden", "etuutesi", "etuutta", "*etuus", "*etuuden", "*etuutesi", "*tuki",
+  "*tuen", "*tukesi", "*tukea", "tukesi", "tuen", "*raha", "*rahan", "*rahasi", "eläke", "eläkkeen", "eläkkeesi", "lupa",
+  "luvan", "lupasi", "lupaa", "*lupa", "*luvan", "*lupasi", "hoitopaikka", "hoitopaikan", "hoitopaikkasi", "*paikkasi",
+  "*paikan", "asunto<n>", "asunnon", "asuntosi", "vuokrasuhde", "vuokrasuhteen", "vuokrasuhteesi", "työsuhde", "työsuhteen",
+  "työsuhteesi", "työsuhteenne", "profiili<n>", "ilmoituksesi", "portti", "kone", "koneen", "koneesi", "saldo", "saldosi",
+  "maksuaika*", "luotto<n>", "luottosi", "luoton", "laina<n>", "lainasi",
+  "varasto", "varaston", "varastosi", "varastotila", "varastotilan", "varastotilasta", "toimitila", "toimitilan", "liiketila", "liiketilan", "autopaikka", "autopaikan", "autopaikkasi", "työtila", "työtilan",
+]
+# What runs out on a day.
+dated = [
+  "{thing}", "passi", "passisi", "passin", "ajokortti", "ajokorttisi", "henkilökortti", "henkilökorttisi", "salasana<n>",
+  "takuu", "takuun", "takuusi", "määräaika", "määräajan", "määräajat", "maksuaika", "kokeilujakso<n>", "koeaika", "koejakso",
+  "voimassaolo", "voimassaoloaika", "valtakirja", "valtuutus", "valtuus", "todistus", "todistuksesi", "todistuksen",
+  "oleskelulupa", "oleskelulupasi", "viisumi<n>", "resepti", "reseptisi", "reseptin", "lähete", "lähetteesi", "katsastus",
+  "katsastuksen", "katsastusaika", "lahjakortti", "lahjakorttisi", "kortinhaltija", "jäsenkausi", "vuokra aika", "tarjouksemme",
+  "varaus", "varauksesi", "varauksen", "valitusaika", "hakuaika", "kausikortti", "kausikorttisi", "suostumus", "suostumuksesi",
+]
+bill = [
+  "lasku<n>", "*lasku", "*laskun", "*laskusi", "*laskua", "*laskut", "maksu<n>", "*maksu", "*maksun", "*maksusi", "*maksut",
+  "*maksua", "vuokra", "vuokran", "vuokrasi", "vuokranne", "vuokraa", "vuokrat", "vuokria", "vastike", "vastikkeet",
+  "vastikkeen", "*vastike", "*vastikkeen", "summa<n>", "saldo<n>", "erä", "erän", "erät", "maksuerä<n>", "lyhennys",
+  "lyhennyksen", "saatava", "saatavan", "saatavamme", "saatavat", "saatavaa", "suoritus", "suoritusta", "suoritustasi",
+  "suoritustanne", "suorituksen", "suorituksesi", "rahat", "rahoja", "velka", "velan", "velkasi", "korko", "korot", "vakuus",
+  "takuuvuokra", "takuuvuokran", "vero", "veron", "verot", "veroa", "*vero", "*veron", "*veroa", "jäännösvero*", "ennakko",
+  "ennakkomaksu", "palkkio", "palkkion", "kulut",
+]
+# "Please ...": one person, then several or politely.
+do = [
+  "vastaa", "maksa", "lähetä", "laita", "pistä", "pane", "toimita", "ilmoita", "vahvista", "varmista", "palauta", "täytä",
+  "allekirjoita", "soita", "soittele", "kerro", "tarkista", "tarkasta", "päivitä", "uudista", "kirjaudu", "varaa",
+  "valitse", "hae", "nouda", "tuo", "ota", "katso", "kato", "lue", "tee", "anna", "käy", "tule", "muista", "siirrä", "vaihda",
+  "korjaa", "asenna", "lataa", "liitä", "osta", "hoida", "selvitä", "hyväksy", "huolehdi", "pyydä", "kirjoita", "viestitä",
+  "kysy", "jätä", "avaa", "tyhjennä", "vapauta", "lisää", "säästä", "suorita", "esitä", "ehdota", "tallenna", "sammuta",
+  "käynnistä", "auta", "päätä", "sovi", "ilmoittaudu", "rekisteröidy", "kuittaa", "kuittaathan", "kommentoi", "reagoi", "maksathan",
+  "vastaathan", "ilmoitathan", "lähetäthän", "toimitathan", "muistathan", "tarkistathan", "otathan", "varmistathan", "palautathan",
+  "tuothan", "huolehdithan", "kerrothan", "vahvistathan", "täytäthän", "soitathan", "tulethan", "huomaathan", "viitsitkö",
+]
+do_all = [
+  "vastatkaa", "maksakaa", "lähettäkää", "laittakaa", "toimittakaa", "ilmoittakaa", "vahvistakaa", "varmistakaa", "palauttakaa",
+  "täyttäkää", "allekirjoittakaa", "soittakaa", "kertokaa", "tarkistakaa", "tarkastakaa", "päivittäkää", "uusikaa", "kirjautukaa",
+  "varatkaa", "valitkaa", "hakekaa", "noutakaa", "tuokaa", "ottakaa", "katsokaa", "lukekaa", "tehkää", "antakaa", "käykää",
+  "tulkaa", "muistakaa", "siirtäkää", "vaihtakaa", "korjatkaa", "asentakaa", "ladatkaa", "liittäkää", "ostakaa", "hoitakaa",
+  "selvittäkää", "hyväksykää", "huolehtikaa", "pyytäkää", "kirjoittakaa", "jättäkää", "avatkaa", "tyhjentäkää", "vapauttakaa",
+  "lisätkää", "suorittakaa", "esittäkää", "ehdottakaa", "tallentakaa", "sammuttakaa", "poistakaa", "lopettakaa", "päättäkää",
+  "sopikaa", "ilmoittautukaa", "rekisteröitykää", "kuitatkaa", "reagoikaa", "esittäkäät", "saapukaa", "pitäkää", "vastaattehan",
+  "maksattehan", "ilmoitattehan", "toimitattehan", "muistattehan", "otattehan", "lähetättehän", "palautattehan", "varmistattehan",
+]
+# "You must ...", "could you ...", "it would be good to ...".
+act = [
+  "vastata", "vastaamaan", "maksaa", "maksamaan", "lähettää", "lähettämään", "laittaa", "laittamaan", "toimittaa",
+  "toimittamaan", "ilmoittaa", "ilmoittamaan", "vahvistaa", "vahvistamaan", "varmistaa", "varmistamaan", "palauttaa",
+  "palauttamaan", "täyttää", "täyttämään", "allekirjoittaa", "allekirjoittamaan", "soittaa", "soittamaan", "kertoa", "kertomaan",
+  "tarkistaa", "tarkistamaan", "tarkastaa", "tarkastamaan", "päivittää", "päivittämään", "uusia", "uusimaan", "uudistaa",
+  "kirjautua", "kirjautumaan", "varata", "varaamaan", "valita", "valitsemaan", "hakea", "hakemaan", "noutaa", "noutamaan",
+  "tuoda", "tuomaan", "ottaa", "ottamaan", "katsoa", "katsomaan", "lukea", "lukemaan", "tehdä", "tekemään", "antaa", "antamaan",
+  "käydä", "käymään", "tulla", "tulemaan", "muistaa", "siirtää", "siirtämään", "vaihtaa", "vaihtamaan", "korjata", "korjaamaan",
+  "asentaa", "asentamaan", "ladata", "lataamaan", "liittää", "liittämään", "ostaa", "ostamaan", "hoitaa", "hoitamaan",
+  "selvittää", "selvittämään", "hyväksyä", "hyväksymään", "huolehtia", "huolehtimaan", "pyytää", "kirjoittaa", "jättää",
+  "jättämään", "avata", "avaamaan", "tyhjentää", "tyhjentämään", "vapauttaa", "lisätä", "lisäämään", "suorittaa",
+  "suorittamaan", "esittää", "esittämään", "tallentaa", "sammuttamaan", "auttaa", "auttamaan", "päättää", "sopia", "sopimaan",
+  "ilmoittautua", "ilmoittautumaan", "rekisteröityä", "saapua", "saapumaan", "reagoida", "reagoimaan", "ryhtyä", "tutkia",
+  "oikaista", "oikaisemaan", "täydentää", "täydentämään", "luovuttaa", "luovuttamaan", "muuttaa", "olla paikalla",
+  "olla yhteydessä", "olla kotona", "kuitata", "kommentoida", "katsastaa", "katsastamaan", "poistamaan", "huomioida", "lainata",
+  "irrottaa", "puhdistaa", "siivota", "todistaa", "tunnistautua", "tunnistautumaan", "esittäytyä",
+]
+# "On maksettava": what is to be done.
+due = [
+  "maksettava", "toimitettava", "palautettava", "vastattava", "allekirjoitettava", "uusittava", "tehtävä", "haettava",
+  "noudettava", "ilmoitettava", "vahvistettava", "täytettävä", "lähetettävä", "päivitettävä", "suoritettava", "esitettävä",
+  "jätettävä", "tarkistettava", "tarkastettava", "korjattava", "poistettava", "vaihdettava", "siirrettävä", "täydennettävä",
+  "luovutettava", "oltava", "saatava", "saavuttava", "varattava", "otettava", "tuotava", "annettava", "hyväksyttävä",
+  "tyhjennettävä", "katsastettava", "kirjauduttava", "ilmoittauduttava", "hoidettava", "selvitettävä", "tunnistauduttava",
+  "päätettävä", "oikaistava", "lopetettava", "muutettava", "pidettävä", "valittava", "käytävä", "tiedettävä",
+]
+paper = [
+  "allekirjoitus*", "allekirjoituksesi", "allekirjoituksenne", "allekirjoitettu*", "lomake", "lomaketta", "lomakkeen",
+  "lomakkeet", "*lomake", "*lomakkeen", "*lomaketta", "liite", "liitteet", "liitteitä", "liitettä", "todistus", "todistusta",
+  "todistukset", "*todistus", "*todistusta", "*todistuksen", "selvitys", "selvitystä", "selvityksesi", "selvityksen",
+  "*selvitys", "vastaus", "vastausta", "vastaustasi", "vastaustanne", "vastauksesi", "vastauksenne", "vahvistus", "vahvistusta",
+  "vahvistuksesi", "vahvistuksen", "vahvistustasi", "hyväksyntä", "hyväksyntää", "hyväksyntäsi", "hyväksyntääsi", "hyväksynnän",
+  "suostumus", "suostumusta", "suostumuksesi", "suostumustasi", "lupa", "lupalappu*", "tositte*", "tosite", "kuitti",
+  "kuitit", "kuittia", "kuitteja", "hakemus", "hakemuksen", "hakemusta", "*hakemus", "*hakemuksen", "asiakirja*", "dokumentti*",
+  "dokumentit", "dokumentteja", "tilinumero*", "henkilötunnus*", "yhteystie*", "tietoja", "tiedot", "kopio*", "ilmoitus",
+  "ilmoitusta", "ilmoittautuminen", "ilmoittautumisesi", "ilmoittautumista", "tuntilista*", "tunnit", "raportti", "raporttia",
+  "sopimus", "sopimusta", "maksu", "maksua", "kannanotto*", "kommentti*", "kommentteja", "palaute", "palautetta", "päätös",
+  "päätöstä", "päätöksesi", "tieto", "tietoa", "vastine", "vastinetta", "vastineen", "lääkärintodistus*", "lukema*",
+  "mittarilukema*", "kuittaus*", "tarjous", "tarjousta", "valtakirja*",
+]
+case = [
+  "tiketti", "tikettisi", "tiketin", "tukipyyntö", "tukipyyntösi", "tukipyynnön", "palvelupyyntö", "palvelupyyntösi",
+  "palvelupyynnön", "palvelupyyntönne", "yhteydenotto", "yhteydenottosi", "vikailmoitus", "vikailmoituksesi", "vikailmoituksen",
+  "asiasi", "asianne", "pyyntö", "pyyntösi", "pyynnön", "tapaus", "tapauksesi", "tapauksen", "tukitapaus", "tapahtumailmoitus",
+  "häiriöilmoitus", "ticket", "reklamaatio", "reklamaatiosi", "reklamaation",
+]
+form = [
+  "lomake", "lomakkeella", "lomakkeen", "lomakkeelle", "*lomakkeella", "*lomakkeen", "omaposti*", "omavero*", "omakanta*",
+  "oma sivut", "omilla sivuilla", "omilta sivuilta", "oma palvelu", "asiakasportaali*", "portaali*", "*portaalissa",
+  "*portaalin", "verkkopankissa", "verkkopankin", "verkkopalvelu*", "asiointipalvelu*", "hallintapaneeli*", "asiakassivut",
+  "asiakassivuilla", "wilma", "wilmassa", "wilman", "wilmaan", "omakela*", "asiakastilillä", "sovelluksessa", "järjestelmässä",
+  "asiointitilillä", "oma tili",
+]
+job = [
+  "varmuuskopio*", "varmistus*", "varmistuks*", "ajo", "ajastettu*", "eräajo*", "tehtävä", "job", "backup*", "build", "deploy*",
+  "julkaisu", "synkronoin*", "tuonti", "vienti", "siirto", "tiedonsiirto*", "päivitys", "palautus", "levyvedos", "putki",
+]
+matter = [
+  "hakemuksesi", "hakemuksenne", "hakemus", "hakemuksen", "*hakemuksesi", "*hakemus", "*hakemuksen", "aikasi", "aikanne",
+  "ajanvaraus", "ajanvarauksesi", "ajanvarauksenne", "vastaanottoaikasi", "varaus", "varauksesi", "varauksenne", "varauksen",
+  "*varauksesi", "*varauksen", "lento", "lentosi", "lentonne", "matkasi", "matkanne", "paikkasi", "paikkanne", "huone",
+  "huoneesi", "hotellivarauksesi", "osallistumisesi", "maksatus", "tilauksesi", "tilauksenne", "korvaushakemus",
+  "korvausvaatimuksesi", "opiskelupaikka", "opiskelupaikkasi",
+  "lääkäriaikasi", "lääkäriaika", "hammaslääkäriaikasi", "leikkausaikasi", "tutkimusaikasi", "vastaanottoaikanne",
+]
+gone = [
+  "epäonnistui", "epäonnistunut", "epäonnistuivat", "epäonnistuneet", "epäonnistuu", "keskeytyi", "kaatui", "kaatunut",
+  "ei onnistunut", "eivät onnistuneet", "ei valmistunut", "ei käynnistynyt", "ei ole suoritettu", "ei ole onnistunut",
+]
+runs_out = [
+  "päättyy", "päättyvät", "päättymässä", "päättyi", "päättynyt", "päättyivät", "päättyneet", "päättyessä", "vanhenee",
+  "vanhenevat", "vanhentuu", "vanhentunut", "vanhentuneet", "vanheni", "vanhenemassa", "umpeutuu", "umpeutuvat", "umpeutunut",
+  "umpeutui", "umpeutumassa", "raukeaa", "erääntymässä", "loppuu", "loppumassa", "loppunut", "loppuvat", "loppui",
+]
+
+[words]
+suspended = [
+  "{thing} ~~ {cut}", "{cut} ~ {thing}", "{thing} ~~ {cutting}", "{cutting} ~ {thing}",
+  "(muuten|muutoin|muussa tapauksessa|silloin|tällöin|jälkeen|jälkeenkään) ~~ (suljemme|lukitsemme|katkaisemme|keskeytämme|jäädytämme|rajoitamme|{cut})",
+  "(joudumme|joudun|voimme|saatamme|voidaan|joudutaan|saatetaan|oikeus|pakko) ~~ {cutting}",
+  "^ (se|ne|tili|palvelu|palvelin) ~ {cut}", "(välttää|välttääksesi|välttääksenne|välttämiseksi|estääksesi|uhkaa|uhka|uhalla) ~ {cutting}",
+  "{cutting} ~ (välttämiseksi|uhalla|uhkaa|estämiseksi|välttääksesi)", "ilmoitus ~ {cutting}",
+  "(katkaisuvaroitus*|katkaisuilmoitus*|sulkuilmoitus*|sulku uhka|sulkemisuhka*|sähkökatko*|vesikatko*|lämpökatko*|sähkönkatkaisu*|lukitusilmoitus*)",
+  "{thing} ~~ (ei|eivät) (ole)? (enää|tällä hetkellä|nyt|juuri nyt|lainkaan)? ~ (käytettävissä|käytössä|saatavilla|tavoitettavissa|voimassa|käytettävänä|toimi|toiminnassa|vastaa|aukea|lataudu|käynnisty|yhteydessä)",
+  "(ei|et|emme|eivät|ette) (voi|voida|voit|voitu|voineet|pysty|pääse|pääsevät|voivat) ~ (enää)? ~ (kirjautua|kirjautumaan|käyttämään|käyttää|maksaa|tilata|tilaamaan|ostaa|ostamaan|lähettää|vastaanottaa|liikennöidä|matkustaa)",
+  "(asiakkaat|käyttäjät|kävijät|kukaan) ~~ (ei|eivät) ~ (pääse|voi|pysty|saa)", "(menetät|menetätte|menettää|menettävät|menettämään|menetetään) ~~ (pääsy*|käyttöoikeu*|oikeu*|{thing})",
+  "{thing} ~ (on|ovat|oli|olivat)? ~ (alhaalla|poikki|jumissa|nurin|kaatunut|kaatui|rikki|epäkunnossa|offline|kylmänä)",
+  "(sivut|sivu|kauppa|verkkokauppa|kassa|lomake|netti|järjestelmä|ohjelma) ~ (kaatui|kaatunut|jumissa|alhaalla|rikki|ei toimi|eivät toimi|ei aukea|ei lataudu)",
+  "(ei|ilman) (tule|ole)? ~ (sähköä|lämmintä vettä|vettä|lämmitystä|nettiä|vakuutusturvaa|pääsyä|yhteyttä)", "{job} ~~ {gone}", "epäonnistu* ~ {job}",
+  "(levytila*|levy|levyn|tallennustila*|postilaatikko*|postilaatikon|kiintiö|kiintiön|muisti|osio|sähköpostilaatikko*) ~~ (täynnä|täyttynyt|täyttymässä|täyttyy|ylittynyt|ylitetty|loppu|loppuu|loppumassa|lopussa|vähissä)",
+  "(toimitus|toimitukset|jakelu|maksatus|etuuden maksaminen|palkanmaksu|käyttö|tuki|ylläpito) ~ {cut}", "{thing} ~~ (toimitus|jakelu|käyttö|maksaminen|maksu) ~ {cut}",
+  "(pois|pois päältä|irti) ~ {thing}", "vakuutusturva* ~~ (ei ole voimassa|lakkaa|päättyy|katkeaa)",
+  "(ei vastaa|ei ole vastannut|alhaalla|ei toimi) (jo|enää|ollut)? ~ (minuut*|tunti*|tunnin)", "(verkkopankki*|verkkopankin) ~~ {cut}",
+]
+closed = [
+  "{thing} ~~ {ended}", "{ended} ~ {thing}", "{thing} ~~ {ending}", "{ending} ~ {thing}", "{matter} ~~ {ended}", "{ended} ~ {matter}",
+  "(muuten|muutoin|muussa tapauksessa|silloin|tällöin|jälkeen) ~~ {ended}", "(joudumme|joudun|voimme|saatamme|voidaan|joudutaan|saatetaan|oikeus|pakko) ~~ {ending}",
+  "^ (se|ne|tili|palvelu|palvelin) ~ {ended}", "(välttää|välttääksesi|välttämiseksi|estääksesi|uhkaa|uhka|uhalla) ~ {ending}", "{ending} ~ (välttämiseksi|uhalla|uhkaa|estämiseksi)",
+  "(pysyvästi|lopullisesti|peruuttamattomasti) ~ ({ended}|{cut}|menetetty)", "({ended}|{cut}|häviää|katoaa) ~ (pysyvästi|lopullisesti|peruuttamattomasti)",
+  "sanomme ~~ irti", "sanotaan ~~ irti", "sanon ~~ irti", "irtisanon ~", "(irtisanomisilmoitus*|irtisanomisuhka*|häätö*|häädet*|poistoilmoitus*|purkuilmoitus*|varoitus irtisanomisesta)",
+  "(annamme|annetaan|tarjoamme|tarjotaan|luovutamme|luovutetaan|vuokraamme|vuokrataan|myymme|myydään|siirtyy|menee) ~~ (seuraavalle|toiselle|toisille|muille|jollekin muulle|eteenpäin|seuraaville)",
+  "(muuten|muutoin|sitten|muussa tapauksessa) ~ (kysyn|otan|otamme|kysymme|annan|myyn) ~ (toiselta|muilta|toisen|jonkun muun|seuraavan|seuraavalle|toiselle|jollekin muulle)",
+  "(menetät|menetätte|menettää|menettämään|menetetään) ~~ (paikka*|paikan|varau*|ennakko*|vakuu*|numero*|tiedot|tietosi|domain*|verkkotunnu*|rahat|rahasi)",
+  "(sopimusta|vuokrasopimusta|vakuutusta|määräaikaista sopimusta) ei ~ (jatketa|uusita)", "(emme|ei|en) (enää)? (jatka|uusi|jatketa|uusita) ~ (sopimus*|vuokrasopimus*|sopimuks*)", "(palautetaan|palautuu|palautamme) ~ lähettäjälle",
+  "(konkurssi*|konkurssiin|yrityssaneerau*)", "{matter} ~ (hylättiin|hylätty|hylätään|evätty|evätään|ei hyväksytty|ei ole hyväksytty|on kielteinen)", "(kielteinen|hylkäävä) päätös", "(päätimme|päättänyt|päätettiin) olla ~",
+  "(lentosi|lentonne|lento|junavuoro*|laivavuoro*|matkasi) ~~ (peruttu|peruutettu|perutaan|on peruuntunut|myöhästyy)", "palvelun ~ (alasajo|loppuminen|päättäminen)", "alasajetaan", "ajetaan alas",
+  "(tarvitsee|tarvitsemme|tarvitsen|otamme|ottaa|otan|tulee|menee) ~~ (omaan käyttöön|omaan käyttöönsä|omaan käyttöömme|omaan käyttööni)", "{thing} ~~ (tyhjennettävä|tyhjäksi|luovutettava|tyhjennettynä)",
+  "(talo|asunto|huoneisto|kiinteistö|tila|tilat|talon|asunnon|huoneiston|kiinteistön|tilan) ~~ (myydään|myymme|myyn|myyntiin|ostaja|ostajan|uudelle omistajalle)", "uusi omistaja ~",
+  "(irtisanoo|purkaa|riitauttaa) ~ {thing}", "{thing} ~ irtisanoo", "(auto*|ajoneuvo*|moottoripyör*) ~~ (varikolle|hinattu|hinataan|siirretty pois|romutet*)", "(oikeus|oikeutesi) ~ (menetetään|lakkaa|raukeaa)",
+]
+expires = [
+  "{dated} ~~ {runs_out}", "{runs_out} ~ {dated}", "voimassaolo* ~~ {runs_out}", "voimassaolo* ~ (loppuu|lakkaa)", "(ei|eivät) (ole)? (enää)? voimassa", "voimassa enää",
+  "(viimeinen voimassaolopäivä|päättymispäivä*|vanhenemispäivä*|vanhentumispäivä*|umpeutumispäivä*|viimeinen käyttöpäivä)", "(uusittava|uusiminen|uusia) ~ (ennen|mennessä|viimeistään)", "aika uusia ~", "{thing} ~ uusimisen aika",
+  "(tuki|ylläpito) ~ {runs_out}", "määräaikai* ~~ {runs_out}",
+]
+abuse = [
+  "(väärinkäytö*|väärinkäyttö*|väärinkäyttöilmoitus*|abuse ilmoitus*|abuse)", "(tietojenkalastelu*|haittaohjelm*|roskaposti*|hyökkäy*|porttiskannau*|botnet*|palvelunestohyökkäy*) ~~ (palvelimeltasi|palvelimeltanne|palvelimeltanne|osoitteestasi|osoitteestanne|tililtäsi|tililtänne|verkostanne|sivustollasi|sivustollanne|sivuiltasi|ip osoitteesta|liittymästäsi|liittymästänne|palvelimellasi|palvelimellanne)",
+  "(palvelimeltasi|palvelimeltanne|osoitteestasi|osoitteestanne|tililtäsi|tililtänne|verkostanne|sivustollasi|sivustollanne|ip osoitteestasi|ip osoitteesta|liittymästäsi|liittymästänne|palvelimellasi|palvelimellanne) ~~ (lähete* ~ (roskaposti*|viestejä)|roskaposti*|hyökkäy*|haittaohjelm*|tietojenkalastelu*|haittaliiken*|skannau*|hyökkäyksiä)",
+  "{thing} ~~ (murrettu|kaapattu|hakkeroitu|saastunut|vaarantunut|vuotanut|väärissä käsissä)", "(tekijänoikeu*|tavaramerkki*|tekijänoikeusrikkomus*|oikeudenloukkau*)", "(rikkoo|rikkonut|rikkoneet|rikkovat|rikkomus*|rikkominen|rikkomisesta|vastainen|vastaista|vastaisesti|loukkaa|loukannut) ~~ (ehto*|käyttöehto*|ehtojen|ehtoja|sääntö*|sääntöjä|sopimus*|järjestyssäänt*|lakia|oikeuks*|käytäntö*)",
+  "(ehto*|käyttöehto*|ehtojen|ehtoja|sääntöjä|sääntöjen|järjestyssäänt*|sopimusehto*) ~ (rikko*|vastai*|vastaisesti)", "(laiton*|luvaton*|luvattom*|laittom*|asiaton*) ~ (sisältö*|sisällön|käyttö*|käytön|toiminta*|materiaali*|aineisto*|julkaisu*)",
+  "(valitus|valituksia|valituksen|häiriöilmoitus*|ilmianto*|ilmoituksen) ~~ (sinusta|teistä|asunnostasi|asunnostanne|sivustostasi|palvelimestasi|toiminnastasi|metelistä|melusta)", "(järjestyshäiriö*|häiriköin*|häiritsevä* (meteli*|melu*|elämä*))",
+  "(melu*|meteli*|häiriö*|haju*) ~ (valitus|valituksia|valitettu|valituksen)", "(valitettu|valitus|valituksia) ~ (melu*|meteli*|häiriö*|asunno*)",
+]
+legal = [
+  "(käräjäoikeu*|hovioikeu*|hallinto oikeu*|hallinto oikeudelle|korkein oikeus|tuomioistuim*|tuomioistuin*|oikeudenkäyn*|oikeusprosessi*|oikeuskäsittely*|haastehakemu*|haastemies*|haastemiehe*|riidanratkaisu*)",
+  "(ulosotto*|ulosoton|ulosottoviranomais*|ulosmittau*|perintä*|perintään|perinnässä|perintätoimisto*|velkomus*|velkomuskan*|maksuhäiriö*|maksuhäiriömerkin*|saneerausmenettely*)",
+  "(sakko|sakot|sakon|sakkoa|sakkoja|sakkojen|rikesakko*|uhkasakko*|uhkasakon|päiväsakko*|pysäköintivirhemaksu*|virhemaksu*|valvontamaksu*|yksityinen pysäköinninvalvontamaksu|tarkastusmaksu*|laiminlyöntimaksu*|seuraamusmaksu*|veronkorotu*|myöhästymismaksu*|hallinnollinen seuraamus)",
+  "(kanne|kanteen|kannetta|kantaja|syyte|syytteen|syyttäjä*|esitutkinta*|esitutkinnan|kuulustelu*|kuulusteluun|rikosilmoitus*|rikosilmoituks*|rikoksesta epäil*)", "(oikeudelli*|laillis*) (toim*|toimen*|toimiin|seuraamu*|menettely*|vaatimu*)", "(oikeustoim*|vahingonkorvausvaatimus*|vahingonkorvausvaatimuks*|vahingonkorvauks*)",
+  "(päämieheni|päämiehemme|päämiestäni|päämiehen|asiakkaamme puolesta)", "(asianajaja*|asianajotoimisto*|lakimies|lakimiehe*|juristi*) ~~ (vaati*|edusta*|kirje*|siirt*|annetaan|käänty*|hoidettava*|toimeksian*|puoleen|välityksellä)", "(vien|viemme|viedään|siirrämme|siirretään|siirtyy|annetaan|jätämme|etenee) ~~ (oikeuteen|käräjille|käräjäoikeuteen|lakimiehelle|juristille|asianajajalle|asianajajallemme|poliisille)",
+  "(verotarkastu*|verotarkastuks*|avi tarkastu*|työsuojelutarkastu*|terveystarkasta*|asbesti ~ kielto)", "(kutsutaan|kutsuttu|kutsumme|haastetaan|velvoitetaan) ~~ (oikeuteen|kuultavaksi|todistajaksi|kuulusteluun|istuntoon)", "(kuulemiskirje*|kuulemispyyn*|kuulemistilaisuu*|varataan ~ tilaisuus ~ tulla kuulluksi|tilaisuus antaa ~ (selvity*|vastine*))", "(sopimussakko*|sopimussakon|kieltokirje*|kirjallinen varoitus|kirjallisen varoituksen)",
+]
+overdue = [
+  "(maksumuistutu*|maksumuistutuks*|maksukehotu*|maksuvaatimu*|muistutuslasku*|karhukirje*|karhulasku*|maksuhuomautu*|perintäkirje*|muistutusmaksu*|viivästyskor*|viivästysko*|viivästysmaksu*|maksurästi*|vuokrarästi*|vuokrarästejä|vuokravelka*|vuokravelan|rästi|rästit|rästissä|rästejä|vastikerästi*)",
+  "{bill} ~~ (erääntynyt|erääntyneet|erääntyi|erääntyneitä|maksamatta|maksamaton|maksamattomana|suorittamatta|avoinna|myöhässä|avoin|auki|viivästynyt|puuttuu|rästissä)", "(erääntynyt|erääntyneen|erääntyneet|erääntyneitä|erääntyneestä|maksamaton|maksamattoman|maksamattomat|maksamattomia|maksamattomasta|avoin|avoimen|avoimet|avoimia|avoimesta|avoinna oleva*|myöhässä oleva*) ~ {bill}",
+  "eräpäivä* ~ (meni|on mennyt|ohi|on ohi|ohitettu|umpeutu*|ylit*)", "(ei|emme|en|eikä) ole ~~ (maksettu|saapunut|tullut|kuulunut|näkynyt|kirjautunut|toimitettu|palautettu|saatu|suoritettu|saanut|saaneet|vastaanottaneet|vastaanotettu|kuullut|kuulleet|löytynyt|maksanut|palauttanut|vastannut|ilmoitettu|jätetty|allekirjoitettu|täytetty)",
+  "(ette|et) ole ~~ (maksanut|maksaneet|palauttanut|palauttaneet|vastannut|vastanneet|toimittanut|toimittaneet|jättänyt|jättäneet|ilmoittanut|ilmoittaneet|allekirjoittanut|suorittanut|reagoinut|hakenut|noutanut)", "(odotamme|odotan|odottelen|odotellaan) (edelleen|yhä|vieläkin|vielä|jo)", "(edelleen|yhä|vieläkin) (odotamme|odotan|odottamassa|puuttuu|puuttuvat|kesken|maksamatta|auki|avoinna|saamatta|toimittamatta)",
+  "(toinen|kolmas|neljäs|viimeinen|2|3|uusi|toistuva) (muistutus|huomautus|maksumuistutus|kehotus|varoitus|maksukehotus)", "(viimeinen|viimeisen) ~ (muistutu*|kehotu*|varoitu*|mahdollisuu*)", "(olet|olette|on|oot) (minulle|meille|mulle|vielä)? (velkaa|velassa)", "(on|ovat) (vielä|edelleen|yhä|jäänyt)? (maksamatta|palauttamatta|toimittamatta|vastaamatta|allekirjoittamatta|saamatta|tekemättä|täyttämättä|jättämättä|hoitamatta|kuittaamatta|noutamatta)",
+  "(jo|nyt) (toinen|kolmas|toisen|kolmannen|neljännen|kolmatta|toista) (kerta|kerran|kertaa)", "(kysyn|muistutan|kirjoitan|laitan viestiä) ~ (toisen|kolmannen|uudestaan|uudelleen|jälleen)", "(velkasi|velkanne|velan määrä|velkasaldo|erääntynyt velka|saatavamme)",
+  "(peritään|peritty|perimme|perii) ~ takaisin", "(takaisinperin*|takaisinperi*|takaisinperit*|liikaa maksettu etuus|liikaa maksettua)",
+]
+payment_failed = [
+  "({bill}|veloitus|veloituksen|suoraveloitus|tilisiirto|maksutapahtuma|kortti*|korttimaksu*|suoritus|lyhennys|veloitusyritys) ~~ (epäonnistu*|hylätty|hylättiin|ei onnistunut|ei ole onnistunut|ei mennyt läpi|palautui|palautunut|estettiin|ei voitu ~ (suorittaa|käsitellä|toteuttaa|veloittaa)|ei onnistu|ei hyväksytty)",
+  "epäonnistu* ~ (maksu*|veloitu*|korttimaksu*|suoraveloitu*)", "(emme|ei|eikä) ~~ (voineet|voitu|pystyneet|pystytty|onnistuneet|onnistuttu|saaneet|saatu) ~~ (veloittaa|veloittamaan|veloitettua|perittyä|periä|perimään|maksettua|maksaa|käsitellä maksua|tilittää)", "(maksua|veloitusta|korttimaksua) ei ~ (voitu|saatu|hyväksytty|voida|pystytty) ~",
+  "(ei|liian vähän) ~ (katetta|varoja)", "(kate|varat) (ei|eivät) ~ (riitä|riittänyt|riittäneet)", "(kortti*|korttisi|korttinne|maksukortti*|luottokortti*|kortin|maksutieto*|maksutapa*) ~~ (vanhentunut|vanhenee|vanhentunee|ei ole ~ voimassa|virheellinen|virheelliset|ei toimi|hylät*|vanhentuneet)",
+  "(ongelma*|ongelmia|häiriö) ~ (maksu*|maksussa|maksun|veloitu*|laskutu*|kortti*|maksutavan)", "(palautettu|palautunut) maksu", "(tilinumero*|iban) ~~ (virheellinen|väärä|väärin|ei kelpaa|ei ole oikein)",
+  "({bill}|tilisiirto|tilisiirtosi|maksusi|maksunne) ~~ (pysäytetty|pysäytimme|keskeytetty|keskeytimme|pidätetty|jäädytetty|jäädytimme)", "(pysäytimme|keskeytimme|jäädytimme) ~~ ({bill}|maksun|maksusi|tilisiirron)",
+]
+demand = [
+  "(sinun|teidän|sun|teiän|asiakkaan|vuokralaisen|huoltajan|hakijan|osakkaan|kaikkien|jokaisen) ~~ (täytyy|täytyisi|pitää|pitäisi|tulee|tulisi|on ~ {due}|on pakko|kuuluu)", "(täytyy|täytyisi|pitää|pitäisi|tulee|tulisi|on pakko|kannattaa) ~~ {act}", "(on|ovat|oli|olisi) ~~ {due}", "^ {due} ~",
+  "(tarvitsemme|tarvitsen|tarvitaan|tarvitsisin|tarvitsisimme|tarviin|tarttisin|tarvitsee|vaadimme|vaadin|vaaditaan|edellytämme|edellytetään|odotamme|edellyttää|edellyttävät) ~~ ({paper}|{bill}|sinulta|teiltä|sinun|teidän|tietää|toimenpi*|toimia|toimintaa|huomiota*|vastata|uusimista|maksamista|allekirjoitu*)",
+  "(vaatii|vaativat|vaaditaan|edellyttää) (sinulta|teiltä|välit*|toimenpi*|toimia|huomio*|vastau*|allekirjoitu*|hyväksy*|vahvistu*|pikai*)", "(toimenpiteitä|toimia|vastausta|vastauksesi|allekirjoitus|allekirjoitustasi|vahvistus|vahvistusta|hyväksyntä|hyväksyntääsi|maksu|kuittaus) ~ (vaaditaan|tarvitaan|odotetaan|puuttuu|edellytetään|odottaa|pyydetään|vaatii)",
+  "(puuttuu|puuttuvat|puuttuva|puuttuvan|puuttuvat|puuttuvia|uupuu) ~ {paper}", "{paper} ~~ (puuttuu|puuttuvat|uupuu|on toimittamatta|on palauttamatta|on puutteellinen|vielä saamatta)", "(hakemuksesi|hakemuksenne|ilmoituksesi|hakemus) ~ (on puutteellinen|puutteellinen|on kesken|vaatii täydennystä)", "(täydennyspyyntö*|lisäselvityspyyntö*|selvityspyyntö*|vastinepyyntö*|kuulemispyyntö*)",
+  "(muuten|muutoin|muussa tapauksessa|sitten vasta|ennen kuin|ennenkuin|vasta kun) ~~ (joudumme|voi|voida|voimme|en voi|emme voi|tulee|menee|lähtee|peritään|lisätään|pääset|raukeaa|jatkaa|voidaan|ei|toimitamme|tilaus|aloittaa|päätämme)",
+  "(ellei|ellet|ellette|elleivät|ellemme|jollei|jollet|jollette|jollemme|mikäli (et|ette|emme|ei|en)|jos (et|ette|emme|ei|en|eivät)) ~~ (vastaa|maksa|maksettu|maksata|saa|saada|kuulu|kuule|toimita|toimiteta|palauta|palauteta|ilmoita|ilmoiteta|reagoi|suorita|suoriteta|hae|noudeta|nouda|uusi|uusita|päivitä|vahvista|allekirjoita|tee|tehdä|saapunut|poista|korjata|korjaa|esitä|täytä|täydennetä|vahvisteta)",
+  "(viimeinen|viimeisin) (maksupäivä|päivä|noutopäivä|palautuspäivä|hakupäivä|ilmoittautumispäivä|vastauspäivä|mahdollinen)", "(määräaika*|määräajan|määräajassa|määräpäivä*|eräpäivä*|eräpäivään|deadline*|takaraja*|dedis*|dedikset)", "(maksettava|maksettavaa|maksettavaksi|erääntyy maksettavaksi|erääntyy|erääntyvät|maksuun)", "(maksuaikaa|vastausaikaa|aikaa) ~ (on|jäljellä|vastata|maksaa|vielä)",
+  "(sinulla|teillä|sulla) on ~~ aikaa ~", "(kehotamme|kehotan|kehotetaan|velvoitamme|velvoitetaan|velvollinen|velvollisuu*|määrätään|määräämme) ~", "(sinua|teitä) (pyydetään|kehotetaan|vaaditaan) ~", "(pakollinen|pakollista|pakolliset|välttämätöntä|välttämätön)", "(minun|meidän|mun|meiän) ~ (täytyy|pitää|pitäisi|on pakko|tarvitsee) ~ (tietää|ilmoittaa|tilata|varata|saada|vahvistaa|vastata|päättää|sopia|maksaa)",
+  "(haluan|haluaisin|haluamme|haluaisimme|tahdon|pakko saada|pitää saada|täytyy saada|tarttis saada) ~ (tietää|vastauk*|varmistu*|kuulla|tieto*|päätök*|sen|ne|rahat)", "(valitus|valituksen|valitusta|oikaisuvaatimus|oikaisuvaatimuksen|oikaisuvaatimusta|muutosta|vastalause|huomautukset|kantelu) ~~ (on tehtävä|tehtävä|on jätettävä|jätettävä|tulee tehdä|voi tehdä|voi hakea|haetaan|toimitettava|voi vaatia|on toimitettava)",
+  "(valitusaika|muutoksenhaku*|muutoksenhakuaika|oikaisuvaatimusaika|vastausaika|maksuaika|palautusaika|ilmoittautumisaika|hakuaika|noutoaika) ~", "(jonkun|jonkun aikuisen|aikuisen) ~ (täytyy|pitää|on) ~ (oltava|olla) ~ (paikalla|kotona)", "(sitova* ilmoittautumi*|ilmoittautumiset|ilmoittautuminen|ilmoittautumisten) ~ (viimeistään|mennessä|päättyy|on|tehtävä)", "(noudettavissa|noudettavana|haettavissa) ~", "(kiireellinen|kiireellistä|vaatii pikaista|vaatii välitöntä)",
+  "(jotta|että) ~~ (voimme|voidaan|pystymme|voin|ehdimme|ehdin|saamme|ehditään)", "(jotta|ettei) ~~ ({thing}|{matter}) ~~ (ei|{cut}|{ended}|katkea|sulkeudu|keskeydy)", "(voisitko|voisitteko|voitko|voitteko|pystytkö|ehditkö|ehtisitkö) ~~ (mennessä|tänään|huomenna|huomiseen|viimeistään|tällä viikolla)",
+  "(pyydämme|pyydän|pyydetään|pyytäisin|pyytäisimme) ~~ (mennessä|viimeistään|kuluessa|välittömästi|viipymättä|sisällä)", "(toivomme|toivon|toivoisin|toivotaan|toivoisimme) ~~ (vastau*|maksu*|suoritu*|mennessä|viimeistään|ilmoitta*|vahvistu*|palautta*)", "ota* (yhteyttä|yhteys) ~~ (mennessä|viimeistään|välittömästi|heti|kuluessa)", "(maksu|maksa|lasku) ~ (heti|viipymättä|välittömästi)",
+  "(olisi|ois) (hyvä|kiva|tärkeä|tärkeää) ~ (saada|tietää|jos|että)", "(tarkoitus|määrä) (olisi)? ~ (palauttaa|maksaa|toimittaa)", "(lopeta|lopettakaa) ~", "(poista|poistakaa) ~~ (mennessä|välittömästi|viipymättä|heti|kuluessa|viimeistään)",
+  "(ellei|jollei|jos|mikäli) ~~ ole ~ (maksettu|maksanut|maksaneet|palautettu|toimitettu|vastannut|vastanneet|saapunut|noudettu|tehty|vahvistettu|uusittu|kirjautunut|suoritettu|poistettu|korjattu|ilmoittautunut)", "kutsu ~ (kokoukseen|palaveriin|kuulemiseen|neuvotteluun|neuvotteluihin|haastatteluun|keskusteluun|yhtiökokoukseen|tapaamiseen|vastaanotolle|tarkastukseen)", "(muutosneuvottelu*|yt neuvottelu*|yhteistoimintaneuvottelu*)",
+  "(säilytys|säilytysaika|noutoaika|säilytetään) ~ (päättyy|asti|saakka)",
+  "(haluaisin|haluaisimme|haluamme|haluan) ~ (keskustella|jutella|tavata|sopia tapaami*)", "(ehdotan|ehdotamme|tarjoamme|tarjoan) ~ (aikaa|tapaami*)",
+  "{due}", "(palautetaan|toimitetaan|maksetaan|ilmoitetaan|lähetetään|täytetään|vastataan|jätetään|tilitetään) ~~ (viimeistään|mennessä)", "(palautus|toimitus|ilmoittautumiset|vastaukset|ilmoitukset|varaukset) ~ (viimeistään|mennessä)",
+]
+request = [
+  "^ {do} ~", "^ {do_all} ~", "{do_all}", "(ja|tai|sekä|niin|joten|siis|eli|sitten|siksi|mutta|nyt|muuten|,) {do} ~", "(jos|mikäli) ~~ , {do} ~", "{do} (minulle|meille|mulle|meijän|mua|minua|meitä|meihin|minuun|muhun|asap|se|ne|tämä|nämä|tää|sitten|heti|vielä|nyt|kiitos|pliis|please|ystävällisesti|puuttuv*|liitteen|oheinen|ohei*|alla|tästä) ~",
+  "(voisitko|voisitteko|voisitsä|voitko|voitteko|voitsä|voiko joku|voisiko joku|voisiko|voisiks|voiks|viitsisitkö|viitsitkö|viitsisitteko|pystyisitkö|pystyisittekö|pystytkö|pystyttekö|ehditkö|ehdittekö|ehtisitkö|ehtisittekö|haluaisitko|haluaisitteko|haluatko|haluatteko|saisinko|saisimmeko|saisiko|saanko|jaksatko|jaksaisitko|lähdetkö|tuletko|tuletteko|pääsetkö|pääsettekö|kävisikö|käykö|sopisiko|sopiiko|sopiko|onnistuisiko|onnistuuko|muistitko|muistatko) ~",
+  "(pyydämme|pyydän|pyytäisin|pyytäisimme|pyydetään|pyydettiin|pyysin|pyysimme) ~", "(toivomme|toivon|toivoisin|toivoisimme|toivottavasti) ~ (vastau*|kuul*|saa*|palautet*|kommen*|ilmoit*|että)", "(odotamme|odotan|jään odottamaan|jäämme odottamaan) ~ (vastau*|kuittau*|kommen*|tieto*|yhteydenotto*|viesti*|palaut*|vahvistu*)", "(ota|ottakaa|ottaisitko|ottaisitteko|otathan|ottaa) ~ (yhteyttä|yhteys|yhteytta) ~", "(olisin|olisimme|oisin) (kiitollinen|kiitollisia) ~", "(olisi|ois) (kiva|hyvä|mukava|hienoa|mahtavaa|ihanaa) ~ jos ~",
+  "(tarvitsen|tarvitsisin|tarvitsemme|tarvitsisimme|tarviin|kaipaan|kaipaisin|kaipaamme|kaipaisimme) ~", "(mitä|mikä) ~ (mieltä|sanot|sanotte|tuumaat|arvelet)", "(laita|pistä|heitä|laittaisitko|laittakaa) ~ (viesti*|tekstari*|mailia|sähköposti*|tietoa|kommentti*|meili*)", "(älä|älkää) (unohda|unohtako|unohtakaa) ~", "(sinua|teitä) pyydetään ~", "(suosittelemme|suosittelen|suositellaan|kehotamme|neuvomme) ~ {act}", "(suosittelemme|suosittelen|kehotamme) ~ (että|vaihta*|varaamaan|uusi*|päivit*)",
+  "(saatko|saatteko|saisitko|saisitteko) ~", "(milloin|koska|mihin aikaan|monelta) ~ (voisit|voitte|sopii|sopisi|kävisi|ehdit|pääset|olisi|pääsisit|voit)", "(onko|olisiko) (sinulla|teillä|sulla|mahdollista|mahdollisuutta|aikaa) ~", "(muistutus|muistutan|muistutamme|muistathan|muistattehan) ~", "(palataan|palaathan|palaa|palatkaa|palaisitko) ~ asiaan", "vastauspyyntö", "(kiitos|kiitän) (etukäteen|jo etukäteen)",
+  "(*sitko|*sitteko|*athan|*ethan|*ithan|*attehan|*ettehan|*ittehan|*atteko|*etteko) ~", "(vastaatko|lähetätkö|ilmoitatko|palautatko|hoidatko|maksatko|soitatko|laitatko|haetko|tiedätkö|otatko|teetkö|annatko|kerrotko|varaatko|tilaatko|vahvistatko|katsotko|autatko|tulitko|jatkatko|osallistutko|hyväksytkö|tarkistatko|tuotko|viitkö|menetkö|oletko (jo|ehtinyt|kotona|paikalla|tulossa|saanut)) ~",
+  "uusi (nyt|heti|tilauksesi|sopimuksesi|vakuutuksesi|lisenssisi|jäsenyytesi|passisi|verkkotunnuksesi|domainisi|domain|salasanasi|ajokorttisi|varmenteesi|varmenne|sertifikaatti|reseptisi|se|ne|ajoissa) ~",
+  "(odotamme|tervetuloa) ~ (vastaanotolle|haastatteluun|kokoukseen|tarkastukseen|tapaamiseen|palaveriin)",
+]
+now = [
+  "(välittömästi|viipymättä|viivytyksettä|heti paikalla|heti kohta|kiireellisesti|kiireesti|pikaisesti|pikimmiten|pikimmin|mitä pikimmin)", "heti (kun|kuin)? ~ (mahdollista|voit|ehdit|pystyt)", "niin (pian|nopeasti) kuin (mahdollista|voit|voitte|pystyt)", "mahdollisimman (pian|nopeasti)", "(asap|heti)", "ilman (aiheetonta)? viivytystä", "saman tien",
+]
+# The words of a loss itself, to see whether they are denied.
+core = ["{cut}", "{cutting}", "{ended}", "{ending}", "{runs_out}", "päätty", "päättynyt", "vanhentunut", "erääntynyt", "maksamatta", "vanhene", "umpeudu", "sulkeudu", "katkea", "keskeydy", "ratkaistu", "ratkennut", "epäonnistunut", "väärinkäy*", "voimassa"]
+service = ["{thing}", "(sinun|teidän|sun|meidän) ~ {thing}", "ilman ~ (ennakkoilmoitusta|eri ilmoitusta|varoitusta)", "(kassa|verkkokauppa|kauppa|sivut|lomake) ~ (ei toimi|rikki|alhaalla|kaatui)"]
+mine = [
+  "(sinun|teidän|sun|teiän) ~ ({thing}|{matter}|{bill})",
+  "(tilisi|tilinne|tiliäsi|tiliänne|palvelimesi|palvelimenne|palvelusi|palvelunne|sopimuksesi|sopimuksenne|sopimustasi|sopimustanne|liittymäsi|liittymänne|tilauksesi|tilauksenne|korttisi|korttinne|verkkotunnuksesi|verkkotunnuksenne|vakuutuksesi|vakuutuksenne|tunnuksesi|tunnuksenne|jäsenyytesi|jäsenyytenne|sivustosi|sivustonne|kotisivusi|kotisivunne|laskusi|laskunne|vuokrasi|vuokranne|varauksesi|varauksenne|aikasi|aikanne|lentosi|lentonne|hakemuksesi|hakemuksenne|etuutesi|asuntosi|asuntonne|tietosi|tietonne|tiedostosi|sähkösopimuksesi|vuokrasopimuksesi|vuokrasopimuksenne|domainisi|postilaatikkosi)",
+]
+# Things whose blocking, closing or ending is no loss to the reader.
+other = [
+  "hyökkäys", "hyökkäyksen", "hyökkäykset", "hyökkäystä", "hyökkäyksiä", "hyökkäysyrity*", "hyökkääjä*", "palvelunestohyökkäy*", "lähettäjä", "lähettäjän", "lähettäjät", "kuvat", "kuva", "kuvia", "mainos", "mainokset", "mainoksia", "haittaohjelma*", "virus*", "tie", "tien", "katu", "kadun", "silta", "sillan", "kaista",
+  "tieosuus*", "väylä", "kommentti*", "kommentit", "ilmoitukset", "ilmoitusten", "ilmoituksia", "suodatin", "palomuuri*", "kauppa", "kaupat", "kaupan", "myymälä*", "myymälämme", "toimisto*", "toimistomme", "konttori*", "asiakaspalvelu*", "asiakaspalvelumme", "kirjasto*", "kirjastot", "ravintola*", "museo*", "uimahalli*", "liikuntahalli*", "kuntosali*", "urheiluhalli*",
+  "tarjous", "tarjoukset", "tarjouksen", "kampanja*", "alennus*", "alennuks*", "alennuskoodi*", "etukoodi*", "koodi", "koodin", "koodisi", "kertakäyttökoodi*", "vahvistuskoodi*", "linkki", "linkin", "linkit", "istunto*", "istunnon", "kutsu", "kutsun", "kysely", "kyselyn", "kyselyyn", "tiketti", "tiketin", "palvelupyyntö", "palvelupyynnön", "tukipyyntö*", "tukipyynnön",
+  "kokous", "kokouksen", "palaveri*", "eväste*", "ovi", "oven", "ovet", "portit", "vika", "vian", "häiriö", "häiriön", "häiriöt", "äänestys", "äänestyksen", "tapahtuma*", "keikka", "konsertti*", "konsertin", "ottelu*", "peli", "harjoitukset", "treenit", "näyttely*", "keittiö*", "kahvila*", "ruokala*", "hissi", "hissin", "hissit", "sauna", "saunat", "pysäköintipaik*", "parkkipaik*", "parkkihalli*", "haavoittuvuu*",
+  "huoltotyö*", "huolto", "huoltokatko*", "remontti*", "kirjautumisyrity*", "kirjautuminen", "kirjautumisen", "istuntosi", "arvonta*", "kilpailu*", "virhe", "tehtävä", "keskustelu*", "uutiskirje*", "tuote", "tuotteen", "tuotteet", "ostoskori*", "kurssi", "kurssin", "luento", "loma", "lomat", "kausi", "kauden", "myynti", "ale", "alen", "vuosi", "vuoden", "päivystys", "vastaanotto", "terveysasema*", "koulu", "koulun", "päiväkoti*", "neuvola*", "bussi*",
+  "pysäkki*", "raitiovaunu*", "metro*", "leikkipuisto*", "ulko ovi", "ryhmä", "hälytys", "hälytyksen", "varoitus", "postimyynti", "aukioloaj*", "pilotti", "seuranta", "vanhat",
+]
+not_needed = [
+  "(ei|et|en|emme|ette|eivät) (enää)? (tarvitse|tarvi|tartte|tarvinnut|vaadi|vaadita|edellytä|edellytetä|aiheuta|aiheudu) ~", "(toimenpiteitä|toimia|vastausta|maksua|mitään) ei (tarvita|vaadita|tarvitse|edellytetä)", "ei (muita)? (toimenpiteitä|vastauspakkoa|kiirettä|pakkoa|kiire|pakko)",
+  "(jos|mikäli) ~~ (jo|ehtinyt) ~~ (maksanut|maksaneet|maksettu|suorittanut|suoritettu|vastannut|hoitanut|palauttanut|toimittanut|tehnyt|uusinut) ~", "(muistutus|viesti|kirje|tämä) ~ (on)? (aiheeton|tarpeeton)", "(voit|voitte|voi|saat) (milloin tahansa|koska tahansa|halutessasi|halutessanne|myös|aina|itse|vapaasti|maksutta) ~", "(milloin|koska) (tahansa|vain) ~ (peruuttaa|perua|irtisanoa|lopettaa|poistaa)", "(voit|voitte) ~ (peruuttaa|perua|irtisanoa|lopettaa|poistaa|muuttaa|sulkea) ~ (tilau*|uutiskirje*|milloin|koska|maksutta|asetuks*|ilmaiseksi|omilla|omista|itse)",
+  "(peruuttaa|perua|irtisanoa|lopettaa) ~ (milloin tahansa|koska tahansa|maksutta|ilmaiseksi|veloituksetta)", "(älä|älkää) (vastaa|vastatko) ~", "(tiedoksi|tiedoksesi|tiedoksenne|pelkästään tiedoksi|vain tiedoksi)", "(ei|eivät) ~ (vaikuta|vaikutusta|muutu) ~", "ilman (katkoksia|keskeytyksiä|katkoa|sitoutumista|lisäkuluja|muutoksia)", "(ei|emme|eivät) ~ (suljettu|lukittu|estetty|katkaistu|keskeytetty|poistettu|irtisanottu) (eikä|ole)?", "ei ~ (peruta|poisteta|suljeta|katkaista|keskeytetä|irtisanota)",
+  "(käytettävissä|toiminnassa|saatavilla|voimassa|toimii|toimivat) ~ (normaalisti|jälleen|taas|edelleen|koko ajan)", "(jälleen|taas|edelleen|normaalisti) ~ (käytettävissä|toiminnassa|käytössä|saatavilla|voimassa|auki)", "(0|nolla|ei) (epäonnistun*|virheitä|virhettä)", "ei (avoimia|erääntyneitä|maksamattomia|rästejä|maksettavaa) ~", "(lasku|maksu|velka|saldo|vuokra) ~ (on|kokonaan)? (maksettu|suoritettu|hoidettu|kunnossa|kuitattu)", "(perintä|muistutus|irtisanominen|valitus) ~ (peruttu|perutaan|on aiheeton)",
+  "(huomioithan|huomaathan|huomioi|huomatkaa|huomioikaa|otathan huomioon) ~", "(tervetuloa|nauti|nauttikaa|tutustu|tutustukaa|lue lisää|katso lisää) ~", "(säilytä|säilyttäkää) ~", "(ota|ottakaa|jätä|jättäkää) ~ huomi*", "(lyhyt|lyhyitä|lyhytaikai*|hetkellisi*) ~ (katko*|keskeyty*|häiriö*)",
+]
+# A conditional offer of help or a service line: its verb asks for nothing.
+offer = [
+  "(jos|mikäli) ~~ (kysyttävää|kysymyksiä|kysyttävä|apua|lisätietoja|ongelmia|epäselvää|vaikeuksia|maksuvaikeuksia|huolta|toivomuksia)", "(lisätietoja|lisätiedot|kysymykset|tiedustelut|lisätieto) ~", "(autamme|vastaamme|palvelemme) (mielellämme|sinua|teitä) ~", "(autan|vastaan) mielelläni", "(jos|mikäli|ellet|ellette) ~~ (et|ette|itse|sinä|te|ollut|tehnyt) ~~ (pyytänyt|tilannut|rekisteröitynyt|tehnyt|kirjautunut|tunnista|ollut|tehneet|pyytäneet|yrittänyt|sinä|halua|toivo|haluakaan)", "(peruuta|peru|lopeta|peruuttaa|perua|lopettaa) (uutiskirje*|tilau*|uutiskirjeen tilau*)",
+  "(peruuta|peru) tilaus", "(osta|tilaa|varaa|hanki|tutustu|lue|katso|kokeile|löydä|hyödynnä|liity|tule|säästä|klikkaa|voita|osallistu) (nyt|heti|jo tänään|lisää|tästä|täältä|täällä|uutuudet|tarjou*|mukaan|ilmaiseksi)", "(seuraa|seuratkaa) (meitä|minua)", "(tykkää|seuraa) ~ (facebook*|instagram*|somessa)", "(arvostele|arvioi|kerro mielipiteesi|anna palautetta|kerro kokemuksesi) ~", "(vastaa|osallistu|osallistukaa) ~ (kyselyyn|asiakaskyselyyn|kilpailuun|arvontaan)", "(avaa|katso|lue) ~ (selaimessa|verkkoversio*)", "älä epäröi ~", "(ota|ottakaa|olethan|ole|olkaa) (rohkeasti|vapaasti|tarvittaessa|matalalla kynnyksellä) ~", "(ota|ottakaa) ~ yhteyttä ~ (jos|mikäli|aina|asiakaspalvelu*)",
+  "(jos|mikäli) ~~ (ongelma|vika|häiriö|asia|sama) ~ (toistuu|jatkuu|uusiutuu|palaa)", "tavoitat (meidät|minut) ~", "(asiakaspalvelumme|tukemme) (auttaa|palvelee|vastaa) ~", "(jos|mikäli) (haluat|haluatte|haluaisit) ~", "(voit|voitte) (halutessasi|halutessanne) ~",
+]
+service_question = ["(onko|jäikö|heräsikö) (sinulla|teillä|sinulle|teille)? ~ (kysyttävää|kysymyksiä|jotain|kysymys)", "(tarvitsetko|tarvitsetteko|kaipaatko) ~ (apua|neuvoa|lisätietoja|tukea)", "(unohditko|oletko unohtanut|unohtunut) ~ (salasanan|salasanasi|salasana|tunnuksen)", "(etkö|ettekö) (ollut|näe|pysty|halua|pyytänyt|ollutkaan) ~", "(miksi) (sain|saan|saat) ~ (viestin|tämän|sähköpostia)", "(olitko|olitteko|miten|kuinka) ~ (tyytyväinen|tyytyväisiä|onnistuimme|suosittelisit)", "tiesitkö", "(haluatko|haluatteko) ~ (säästää|lisää|vähemmän|lopettaa|olla)"]
+disclaimer = [
+  "(emme|ei) (koskaan|ikinä) ~~ (kysy|pyydä|kysytä|pyydetä)", "(pankki|poliisi|viranomainen) ~ (ei) ~ (koskaan|ikinä)? ~ (kysy|pyydä)", "(viesti|sähköposti|tämä|liitteet) ~ (luottamukselli*|voi sisältää|saattaa sisältää|on tarkoitettu)", "(jos|mikäli) ~~ (vahingossa|erehdyksessä|ei ole tarkoitettu|et ole ~ vastaanottaja|ette ole ~ vastaanottaja)", "(oikeudeton|luvaton) ~ (käyttö|kopiointi|levittäminen|jakelu)", "(kuluttajariitalautaku*|riitaisuudet|erimielisyydet|sovelletaan suomen lakia)", "(peruuttamisoikeu*|peruutusoikeu*|palautusoikeu*)", "(y tunnus|kaupparekisteri*|tietosuojaselos*|tietosuojakäytän*|rekisteriselos*)",
+  "(saat|sait|saatte) tämän ~ (viestin|uutiskirjeen|sähköpostin) ~ koska", "(pidätämme|pidätetään|varaamme) ~ oikeu* ~ (muutoks*|muuttaa|hinnanmuutok*)", "ellei toisin mainita",
+]
+advice = ["^ (näin|kuinka|miten|miksi|milloin) ~", "(vinkit|vinkkiä|vinkkejä|ohjeet|opas|muistilista|keinoa|syytä|virhettä) ~", "(huijarit|rikolliset|huijausvies*|huijari|huijaus*) ~", "(lue|katso) (miten|kuinka|näin|mistä) ~"]
+# "We answer within two days" is their promise, not the reader's deadline.
+promise = [
+  "(vastaamme|palaamme|käsittelemme|otamme yhteyttä|olemme yhteydessä|lähetämme|toimitamme|palautamme|hyvitämme|ilmoitamme|soitamme|tarkistamme|selvitämme|korjaamme|hoidamme|maksamme|veloitamme|tulemme|kerromme|tiedotamme|jatkamme|avaamme|pyrimme|laitamme|uusimme) ~",
+  "(vastaan|palaan|lähetän|otan yhteyttä|soitan|tuon|haen|hoidan|laitan|tulen|ilmoitan|kerron|maksan|teen|katson|selvitän|palautan) ~", "(asentaja*|kuljettaja*|asiantuntija*|käsittelijä*|tiimimme|joku meistä|asiakaspalvelija*|lääkäri|hoitaja) ~ (ottaa|soittaa|palaa|tulee|vastaa|on yhteydessä|saapuu)", "(saat|saatte|tulet saamaan|sinulle|teille) ~ (vahvistu*|viesti*|laskun|ilmoitu*|vastauk*|erillis*|lähetetään|toimitetaan|postitse|ennen)",
+  "(toimitetaan|lähetetään|postitetaan|palautetaan|hyvitetään|maksetaan|veloitetaan|käsitellään|toimitusaika|käsittelyaika|vastausaika|arvioitu*|vastataan|saapuu|perille|tilillesi|korjataan) ~", "(on|ovat) ~ (toimitettu|lähetetty|hyvitetty|korjattu|ratkaistu|vastaanotettu|käsitelty|palautettu|postitettu|palautunut|valmistunut)", "(uusiutuu|jatkuu|uusitaan|veloitetaan) (automaattisesti|toistaiseksi) ~", "(avoinna|auki|palvelemme) ~",
+  ", uusi eräpäivä ~", "joiden ~ eräpäivä olisi ollut",
+  "(maksetaan|veloitetaan|veloitamme) ~ (automaattisesti|eräpäivänä|eräpäivä|suoraveloituksena|tililtäsi|tililtänne|kortiltasi)", "(olen|olemme|on|lomalla) ~ (lomalla|poissa|vapaalla|sairauslomalla|vanhempainvapaalla|työmatkalla) ~",
+  "(maksetaan|veloitetaan|veloitamme) ~ eräpäivänä",
+]
+# Says where a date without a demand comes from.
+delivery = ["(toimitu*|toimituks*|lähetys|lähetykse*|paketti*|paketin|pakettisi|kuljetu*|kuljetuks*|hyvitys|hyvitykse*|palautus|palautukse*|tilausvahvistu*|noutopiste*|seurantatunnu*)"]
+sale = [
+  "(alennus*|alennuks*|alennuskood*|tarjoushin*|tarjouks* voimassa|kampanja*|ale|alen|alessa|alea|loppuunmyyn*|etukood*|lahjakort* arvo*|black friday|joulumyynti|arvonta*|arvonna*|kilpailu*|voita|webinaari*|uutiskirje*|uutuudet|ilmaiseksi|ilmainen|ilmaista|kylkiäi*|bestsell*|säästä|säästät|etuhin*|verkkokaupasta|ennakkomyyn*|varhaislintu*|early bird)", "%", "(osta|tilaa|varaa|hanki) (nyt|heti|omasi|liput|lippusi)", "(vain|enää) (tänään|muutaman päivän|rajoitetun ajan)", "niin kauan kuin (tavaraa|varastoa) ~",
+]
+answer_mail = ["(vastaa|vastaamalla|vastatkaa|vastaathan|vastata|vastaisitko|vastaus) ~ (tähän (viestiin|sähköpostiin|mailiin|meiliin)|viestiin|sähköpostilla|sähköpostitse|tähän)", "(sähköpostilla|sähköpostitse|paluupostissa|sähköpostiin|meilillä)", "vastaamalla (suoraan|tähän)"]
+answer_panel = ["(vastaa|vastatkaa|vastaus|vastata|toimita|toimittakaa|jätä|palauta|lähetä|ilmoita|täytä|ilmoittaudu|selvitys|vastine|hoida|maksa|vahvista) ~~ {form}", "{form} ~~ (kautta|vastaa*|täyttä*|lähettä*|jättä*|toimitta*|ilmoitta*|palautta*|vahvista*)", "(viestiin|sähköpostiin|osoitteeseen) ei (voi|voida) vastata", "kirjaudu* ~~ (vastaamaan|vastataksesi|ja vastaa|täyttämään|ja täytä|ja vahvista)"]
+see_file = ["(liitteenä|liitteessä|ohessa|oheisena|oheisessa|oheinen|oheisen|liitteestä|liitteen mukai*|liitetiedosto*|liite|liitteet|liitteitä)", "(katso|avaa|lue|ks) ~ (liite*|liittee*|pdf*)", "(liitän|liitin|laitan|lähetän) ~ (liitteen|liitteenä|ohessa|mukaan)"]
+points_elsewhere = ["(uusi|uutta|uusia|lukematon|lukemattomia) ~ (viesti*|asiakirja*|dokument*|kirje*|päätö*|ilmoitu*|posti*) ~~ (omaposti*|omavero*|omakanta*|omakela*|verkkopankki*|verkkopanki*|palvelu*|suomi.fi*|portaali*|wilma*|omissa|omilla|asiointi*|sovellu*)", "(suomi.fi|omaposti*|omavero*|omakanta*|omakela*|verkkopanki*|verkkopankk*|wilma*|asiointipalvelu*|portaali*) ~~ (viesti*|asiakirja*|päätö*|kirje*|dokument*|posti*)", "(kirjaudu|kirjautukaa|kirjautumalla) ~~ (lukemaan|lukeaksesi|katsomaan|avaa*|nähdäksesi|ja lue)", "(viesti|asiakirja|päätös|kirje|dokumentti|lasku) ~~ (on|ovat) ~ (luettavissa|nähtävissä|saatavilla) ~"]
+ended = ["{case} ~~ (suljettu|ratkaistu|käsitelty|suljetaan|sulkeutuu|suljettiin|päätetty|valmis|sulkeutunut)", "(suljettu|ratkaistu|suljemme|suljimme|olemme sulkeneet) ~ {case}", "{case} ~~ (suljemme|suljimme|sulkeneet)"]
+# What may stand beside "the ticket has been closed" without meaning anything.
+greeting = ["^ (hei|heippa|moi|moikka|terve|tervehdys|hyvä|arvoisa|arvoisat|hyvää päivää|hyvää huomenta|hyvää iltaa|huomenta|päivää|iltaa|hyvät|rakas|rakkaat|moro|tere|no moi|hei taas)"]
+farewell = ["(ystävällisin|parhain|terveisin|lämpimin|sydämellisin|kunnioittavasti|yhteistyöterveisin|joulu*|aurinkoisin|kollegiaalisin) (terveisin)?", "(terveisin|terkuin|t|ystävällisesti|kunnioittaen|terv|yt|yst terv|terveiset|nähdään|moikka|heippa|hei hei)"]
+courtesy = [
+  "(kiitos|kiitokset|kiitoksia|suurkiitos|kiitti|kiitämme|kiitän) (paljon|vielä|jo|erittäin|sinulle|teille|suuresti|kovasti)? (viestistäsi|viestistänne|yhteydenotostasi|yhteydenotostanne|yhteydenotosta|kärsivällisyydestäsi|kärsivällisyydestänne|ymmärryksestäsi|ymmärryksestänne|avusta|avustasi|vastauksesta|vastauksestasi|palautteesta|palautteestasi|yhteistyöstä|tilauksestasi|maksusta|luottamuksestasi|nopeasta vastauksesta|kaikesta|viestistä)?", "(toivotamme|toivotan|mukavaa|hyvää|kivaa|ihanaa|rentouttavaa|aurinkoista) ~ (päivää|päivänjatkoa|iltaa|viikonloppua|viikkoa|joulua|uutta vuotta|vuotta|kesää|lomaa|viikonjatkoa|juhlapyhiä|pyhiä)", "(ilo|iloinen|mukava|kiva) ~ (auttaa|kuulla|että)",
+  "(toivottavasti|toivomme) ~ (auttoi|apua|tyytyväinen|ratkesi|kunnossa)", "(ongelma|asia|vika|häiriö|kysymys|kaikki) ~ (ratkaistu|ratkesi|korjattu|hoidettu|kunnossa|hoitunut|selvitetty)", "(vastaamalla|vastaa) ~~ (avautuu|avataan|uudelleen)", "{thing} ~ (palautettu|avattu|toimii jälleen|toimii taas|on taas käytössä|on jälleen käytössä|aktivoitu|vapautettu)", "(avasimme|olemme avanneet) ~ {thing}", "(koskien|liittyen|asia|koskee) ~ {thing}", "(tukitiimi|asiakaspalvelu|asiakastuki|tiimi|tekninen tuki)", "(pyynnöstäsi|pyynnöstänne|sovitusti|kuten sovittiin|kuten sovittu|toiveidesi mukaan)",
+  "(tämä|viesti) (viesti)? ~ (lähetetty|lähetettiin) automaattisesti", "(onnistuneesti|tänään|hyviä uutisia|kaikki hyvin|ole hyvä|olkaa hyvä|eipä kestä|onnea|onnittelut)", "(pahoittelemme|pahoittelut|anteeksi|pahoittelen) (häiriötä|vaivaa|viivästystä|aiheutunutta haittaa)?",
+]
+# What the user ordered is no loss, and still worth a look.
+as_asked = [
+  "(irtisanominen|irtisanomisesi|peruutus|peruutuksesi|peruutuksen|lopetuspyyn*|irtisanomisilmoituks*) ~~ (vahvistu*|vahvistamme|vastaanotettu|vastaanottaneet|saapunut|käsitelty|rekisteröity)", "(vahvistamme|vahvistus|vastaanotimme|olemme vastaanottaneet|olemme käsitelleet) ~~ (irtisanomi*|peruutu*|lopetu*|peruutuks*)", "(pyynnöstäsi|pyynnöstänne|toiveestasi|pyyntösi mukaisesti|pyyntösi mukaan|pyytämäsi|pyytämänne) ~~ ({cut}|{ended}|{ending}|{cutting})", "({cut}|{ended}) ~ (pyynnöstäsi|pyynnöstänne|toiveestasi|pyyntösi mukaisesti|pyyntösi mukaan|sovitusti|kuten sovittiin|kuten sovittu|kuten pyysit)",
+  "(kuten|niin kuin) (pyysit|pyysitte|sovittiin|sovimme|toivoit|toivoitte) ~~ ({cut}|{ended})", "(olet|olette) (itse|onnistuneesti)? (peruuttanut|perunut|irtisanonut|poistanut|sulkenut|lopettanut) ~",
+]
+renews_itself = ["(uusiutuu|uusitaan|jatkuu|uudistuu|uusiutuvat|uudistetaan) (automaattisesti|toistaiseksi|itsestään|aina)", "automaattinen (uusiminen|uusinta|jatko|uusiutuminen) ~ (käytössä|päällä|voimassa)", "(uusimme|uusitaan|uudistamme) ~ (automaattisesti|puolestasi)", "(on|ovat) ~ uusittu ~"]
+# The mail says itself that nothing has to be done: its faults stay in sight, but do not alert.
+no_action = ["(ei|eivät) (vaadi|edellytä|aiheuta) ~ (toimenpiteitä|toimia|mitään|toimenpidettä)", "(sinun|teidän|asiakkaan) ei ~ (tarvitse) ~ (tehdä|mitään)", "(ei tarvitse|ei tarvi|ei tartte) tehdä mitään", "(toimenpiteitä|toimia) ei (tarvita|vaadita|edellytetä)", "ei (vaadittavia)? (toimenpiteitä|toimia)"]
+# Beside one of the user's own servers these words are a loss.
+locked = ["{cut}", "{cutting}", "(alhaalla|offline|nurin|kaatunut|kaatui)", "(ei|eivät) ~ (vastaa|tavoitettavissa|toimi)"]
+in_quote = ["(vastaukset|vastaukseni|vastailen|kommentit|kommenttini|vastasin|kommentoin|vastaan) ~ (alla|alle|tekstin sekaan|tekstin seassa|viestin sekaan|punaisella|sinisellä|vihreällä|lihavoituna|rivien väliin|alempana)", "(ks|katso) (alla|alempaa|alempana|tekstin seasta)", "^ (ks|katso)? (alla|alempana)"]
+condition = [
+  "jos", "mikäli", "ellei", "ellet", "ellette", "jollei", "jollet", "kun", "kunnes", "voi", "voidaan", "saattaa", "saatetaan", "muuten", "muutoin", "jälkeen", "mennessä", "suljetaan", "suljemme", "sulkeutuu", "ennen", "automaattisesti", "tullaan", "tulee", "täytyy", "pitää", "sitten kun", "vasta", "asti",
+]
+receipt = [
+  "(olemme|olen) ~ (vastaanottaneet|vastaanottanut|saaneet|saanut|kirjanneet) ~ ({case}|viestisi|viestinne|hakemuksesi|hakemuksenne|ilmoituksesi|tilauksesi|sähköpostisi|kysymyksesi|palautteesi|työhakemuksesi)", "({case}|viestisi|viestinne|hakemuksesi|hakemuksenne|ilmoituksesi|sähköpostisi|kysymyksesi|palautteesi|työhakemuksesi) ~ (on|ovat) ~ (vastaanotettu|saapunut|kirjattu|otettu vastaan|rekisteröity|perillä|tullut perille)", "(vastaanotimme|saimme|kirjasimme) ~ ({case}|viestisi|viestinne|hakemuksesi|ilmoituksesi|kysymyksesi|palautteesi)",
+  "(kiitos|kiitämme) ~ (yhteydenoto*|viestistä*|hakemukse*|palautteesta*|ilmoitukse*|kiinnostukse*|työhakemukse*)", "(vastaanottovahvistus|saapumisvahvistus|vastaanottokuittaus)",
+]
+receipt_promise = ["(vastaamme|palaamme|käsittelemme|otamme yhteyttä|olemme yhteydessä|selvitämme) ~~ (mahdollisimman (pian|nopeasti)|pian|kuluessa|sisällä|arkipäiv*|sinulle|sinuun|teihin|teille|asiaan|pikimmiten)", "(automaattinen|automaattisesti|automaattikuittaus) ~ (viesti|vastaus|lähetetty|vahvistus|sähköposti)", "(tikettinumero*|asianumero*|viitenumero*|tunnistenumero*|palvelupyynnön numero|tapausnumero*|diaarinumero*)"]
+automatic_reply = ["(automaattinen|automaatti) (vastaus|vastausviesti|poissaolo*|poissaoloilmoitus|poissaoloviesti)", "(automaattivastau*|poissaoloviesti|poissaoloilmoitus|poissaolovastaus|lomavastaus|autoreply)"]
+automatic_note = ["(tämä|viesti) (on|viesti on) ~ (automaattinen|automaattisesti) ~ (vastaus|vastausviesti|luotu|lähetetty|kuittaus|vahvistus)?", "(tämä|viesti|vastaus) ~ (on)? ~ (lähetetty|luotu) automaattisesti"]
+absence = ["(olen|olemme) ~~ (lomalla|vuosilomalla|poissa|vanhempainvapaalla|perhevapaalla|äitiyslomalla|hoitovapaalla|sairauslomalla|työmatkalla|matkoilla|vapaalla|opintovapaalla|talvilomalla|kesälomalla)", "(poissa toimistolta|en ole ~ (tavoitettavissa|paikalla|töissä|toimistolla))", "(palaan|palaamme) (töihin|takaisin|toimistolle|lomalta) ~", "(palaan|palaamme) ~~ (töihin|lomalta|toimistolle)", "en työskentele enää", "(toimistomme|toimisto) (on|ovat)? ~ suljettu", "(luen|vastaan) ~ sähköpost* ~ (satunnaisesti|harvoin|rajoitetusti)"]
+case_label = ["{case} (id|nro|numero|no|nr)?", "(tikettinumero|asianumero|viitenumero|viite|viitteemme|viitteenne|tunniste|tapausnumero|asiakasnumero|vahinkonumero|vahinkotunnus|diaarinumero|dnro|asianro|asiatunnus|käsittelynumero|hakemusnumero)", "(asia|tapaus|viite) (nro|numero|id)"]
+reply_prefix = ["vs", "re", "sv"]
+within = [
+  "(sinulla|teillä|sulla|meillä) on ~ (aikaa|vielä|enää|vain|noin)?", "(viimeistään|enintään|korkeintaan|vain|enää|noin|vielä|jo|joka) (seuraavan|seuraavien|tulevan)?", "(seuraavan|seuraavien|lähimmän|tulevan|tulevien|lähipäivien)", "(maksuaika|vastausaika|määräaika|irtisanomisaika|valitusaika|maksuehto) (on|:)?", "aikaa (on|vastata|maksaa|:)? (vielä|vain|enää)?", "ei myöhemmin kuin",
+  "(vastaathan|vastaamaan|vastattava|tehtävä|noudettava|nouda|palautettava|ilmoitettava|reagoi|peruttava|suoritettava|toimitettava|meille|teidän|sinun)",
+]
+# "14 päivän kuluessa": in Finnish the word for "within" stands behind.
+left = [
+  "(kuluessa|sisällä|aikana|kuluttua|sisään|päästä|jälkeen)", "(aikaa|jäljellä|maksuaikaa|vastausaikaa|armonaikaa) ~", "(tämän|laskun|kirjeen|viestin|päätöksen|ilmoituksen|tiedoksisaannin) ~ (kuluessa|päiväyksestä|vastaanottamisesta|saamisesta|tiedoksisaannista|päivämäärästä|lähettämisestä|jälkeen)", "(päiväyksestä|vastaanottamisesta|saamisesta|tiedoksisaannista|laskun päiväyksestä)", "netto",
+]
+by = [
+  "(viimeistään|viimeistään jo|ennen|jo ennen|viimeistään (viikon|ensi viikon)?|korkeintaan)", "(eräpäivä|eräpäivänä|eräpäivän|määräaika|määräpäivä|deadline|dl|takaraja|viimeinen (maksupäivä|noutopäivä|palautuspäivä|hakupäivä|ilmoittautumispäivä|päivä|vastauspäivä|käyttöpäivä)|uusi eräpäivä|maksun eräpäivä) (on|oli|:|jo)?", "(eräpäivä*|erääntyy|erääntyvä|erääntyy maksettavaksi|maksettava|maksettava viimeistään) (on)?", "(ei|eikä) myöhemmin kuin", "(määräaika|hakuaika|ilmoittautumisaika|vastausaika|ilmoittautuminen|palautusaika|valitusaika) (päättyy|umpeutuu|loppuu)", "(asti|saakka)",
+  "aikaa (on|vastata|maksaa)?",
+]
+by_after = ["mennessä", "(asti|saakka)", "(päivään|päivä|iltaan|aamuun|puoleenpäivään|loppuun) mennessä", "klo ~ mennessä", "ennen", "kello ~ mennessä", ". mennessä", ". asti", ". saakka", ". päivään mennessä", ". päivä mennessä", "iltaan mennessä", "aamuun mennessä"]
+ends = ["(päättyy|umpeutuu|vanhenee|loppuu|päättyvät|vanhenevat|umpeutuvat|vanhentuu|raukeaa|poistuu)", "(päättymispäivä|vanhenemispäivä|voimassa) (on|:)?", "alkaen", "(suljetaan|poistetaan|katkaistaan|keskeytetään|lukitaan|irtisanotaan|jäädytetään)", "lukien"]
+called_off = ["(peruttu|peruutettu|perutaan|peruuntuu|peruuntunut|siirretty|siirretään|siirtyy) ~~ (tapaaminen|kokous|palaveri|tunti|keikka|harjoitukset|treenit|lento|matka)", "(pidettävä|sovittu|suunniteltu|oleva|olevat|tapaaminen|kokous|palaveri|tunti|harjoitukset|treenit|keikka) ~~ (on|ovat)? (peruttu|peruutettu|perutaan|peruuntuu|peruuntunut|siirretty|siirretään|siirtyy)"]
+today = ["tänään", "(vielä|jo|heti) tänään", "(tänä|tämän) (iltana|aamuna|iltapäivänä|päivän)", "tämän päivän (aikana|puolella|kuluessa)", "illalla", "tänä iltana", "iltaan mennessä"]
+tomorrow = ["(huomenna|huomiseen|huomiseksi|huomisen)", "huomenna (aamulla|aamupäivällä|iltapäivällä|illalla|aamusta)", "huomis (aamuun|iltaan|iltapäivään)", "(huomisaamuun|huomisiltaan|huomisaamuna|huomisiltana)", "huomisen (aikana|päivän aikana)"]
+after_tomorrow = ["(ylihuomenna|ylihuomiseen|ylihuomiseksi)"]
+day_end = ["(päivän|työpäivän|tämän päivän) (loppuun|päätteeksi|lopussa|päättyessä|aikana)", "(keskiyöhön|puoleenyöhön|virka ajan loppuun|toimistoajan loppuun)"]
+week_end = ["(viikon|tämän viikon|kuluvan viikon|työviikon) (loppuun|lopussa|päätteeksi|loppupuolella|aikana)", "(viikonloppuun|viikonloppuna|viikonlopuksi)", "(tällä viikolla|loppuviikosta|loppuviikon aikana)"]
+month_end = ["(kuun|kuukauden|tämän kuun|tämän kuukauden|kuluvan kuun|kuluvan kuukauden) (loppuun|lopussa|päätteeksi|vaihteeseen|vaihteessa|viimeinen|viimeisenä)", "(kuunvaihteeseen|kuunvaihteessa|kuukauden vaihteeseen)"]
+year_end = ["(vuoden|tämän vuoden|kuluvan vuoden) (loppuun|lopussa|vaihteeseen|vaihteessa|aikana|viimeisenä)", "(vuodenvaihteeseen|vuodenvaihteessa|uuteen vuoteen)", "(uudenvuodenaatto*|uudenvuodenaattona|uudeksi vuodeksi|uudeksivuodeksi)"]
+
+# Single words from here on.
+[tokens]
+no = ["ei", "en", "et", "emme", "ette", "eivät", "eikä", "enkä", "etkä", "emmekä", "ettekä", "eivätkä", "älä", "älkää", "ilman", "tuskin"]
+helper = [
+  "ole", "olla", "ollut", "olleet", "oltu", "olisi", "tulla", "tule", "voida", "voi", "vielä", "enää", "automaattisesti", "missään", "kuitenkaan", "siis", "näin", "ollen", "nyt", "tällä", "hetkellä", "toistaiseksi", "siksi", "koskaan", "tarvitse", "tarvittu", "jouduta", "saa", "aiota", "aio", "ollenkaan", "lainkaan", "mitään", "suoraan", "haluta", "halua",
+]
+small = [
+  "minä", "sinä", "hän", "me", "te", "he", "se", "ne", "tämä", "nämä", "tuo", "sen", "sitä", "tämän", "minun", "sinun", "meidän", "teidän", "minulle", "sinulle", "meille", "teille", "ja", "sekä", "tai", "on", "ovat", "oli", "olemme", "olen", "olet", "olette", "kun", "kuin", "niin", "että", "joka", "jo", "vain", "myös", "sitten", "siitä", "tästä", "tähän", "siihen", "tässä", "siinä", "mutta",
+  "nyt", "onnistuneesti", "id", "nro", "numero", "klo", "vs", "re", "joten", "eli", "noin", "nyttemmin", "ohella",
+]
+purpose = ["jotta", "ettei", "jottei", "etteivät", "ettemme"]
+next = ["ensi", "seuraava", "seuraavana", "seuraavan", "seuraavaan", "tuleva", "tulevan", "tulevana"]
+this = ["viimeistään", "tämä", "tämän", "tänä", "tulevana", "tulevaan", "tuleva", "kuluvan", "seuraavana", "seuraavaan", "heti", "jo", "aina", "nyt", "on", "viikon"]
+into = ["vastaan", "kohti", "varten", "koskien", "liittyen", "koskeva", "koskevat", "koskee", "kohdistuva", "kohdistuvat", "kohdistunut"]
+cause = ["johdosta", "takia", "vuoksi", "koska", "perusteella", "syystä", "johtuen", "seurauksena", "jälkeen"]
+ago = ["sitten", "aiemmin", "aikaisemmin", "takaperin", "myöhässä", "vanha", "vanhat"]
+at = ["klo", "kello", "kl", "noin", "viimeistään", "."]
+end = ["loppu"]
+minute = ["minuutti", "minuuttia", "minuutin", "minuutissa", "min"]
+hour = ["tunti", "tuntia", "tunnin", "tuntien", "tunnissa", "h", "t"]
+day = ["päivä", "päivää", "päivän", "päivien", "päivässä", "pv", "pvä", "vuorokausi", "vuorokautta", "vuorokauden", "vrk", "arkipäivä", "arkipäivää", "arkipäivän", "työpäivä", "työpäivää", "työpäivän", "pankkipäivä", "pankkipäivää", "pankkipäivän", "kalenteripäivä", "kalenteripäivää", "kalenteripäivän", "arkipv"]
+week = ["viikko", "viikkoa", "viikon", "viikkojen", "viikossa", "vko", "vk"]
+month = ["kuukausi", "kuukautta", "kuukauden", "kuukausien", "kuukaudessa", "kk"]
+year = []
+working = ["arkipäivä", "arkipäivää", "arkipäivän", "työpäivä", "työpäivää", "työpäivän", "pankkipäivä", "pankkipäivää", "pankkipäivän", "arkipv"]
+filler = ["täyden", "täyttä", "seuraavan", "seuraavien", "kokonaisen", "lyhyen", "tulevan", "peräkkäisen"]
+weekdays = [
+  "maanantai*|ma", "tiistai*|ti", "keskiviikko*|keskiviikon|keskiviikolle|ke", "torstai*|to", "perjantai*|pe", "lauantai*|la", "sunnuntai*|su",
+]
+months = [
+  "tammikuu*|tammi", "helmikuu*|helmi", "maaliskuu*|maalis", "huhtikuu*|huhti", "toukokuu*|touko", "kesäkuu*|kesä", "heinäkuu*|heinä", "elokuu*|elo", "syyskuu*|syys", "lokakuu*|loka", "marraskuu*|marras", "joulukuu*|joulu",
+]
+ordinal = ["päivä", "päivänä", "päivään", "pnä", "pv", "p"]
+numbers = [
+  "yksi|yhden|yhtä|yhdessä", "kaksi|kahden|kahta|kahdessa|pari|parin", "kolme|kolmen|kolmea|kolmessa", "neljä|neljän|neljää", "viisi|viiden|viittä", "kuusi|kuuden|kuutta", "seitsemän|seitsemää", "kahdeksan|kahdeksaa", "yhdeksän|yhdeksää", "kymmenen|kymmentä",
+]
+loose = ["noin"]
+noon = ["puoleenpäivään", "keskipäivään", "puolilta"]
+before_noon = ["aamulla", "aamupäivällä"]
+after_noon = ["illalla", "iltapäivällä"]
+day_mark = ["päivä", "päivänä", "päivään", "pnä"]
+through = ["klo", "ja"]
+not_by = ["yli", "jo"]
+by_endings = ["ksi"]
+alarm = ["kriittinen", "virhe", "häiriö", "hälytys", "ongelma", "varoitus", "vika"]
+abbreviations = [
+  "klo", "kl", "nro", "nr", "esim", "ym", "yms", "jne", "ks", "vrt", "mm", "ns", "huom", "puh", "os", "tel", "tri", "prof", "dipl.ins", "ma", "ti", "ke", "to", "pe", "la", "su", "ko", "k.o", "em", "ao", "alv", "sis", "kpl", "ent", "synt", "v", "y.t", "p", "n", "ts", "tms", "eur", "min", "max", "va", "mrd", "milj", "dnro", "htun", "tark",
+]
+
+# Whole tens and usual spans in words.
+[tokens.more_numbers]
+"14" = "neljätoista|neljäntoista|neljäätoista"
+"20" = "kaksikymmentä|kahdenkymmenen"
+"24" = "kaksikymmentäneljä|kahdenkymmenenneljän"
+"30" = "kolmekymmentä|kolmenkymmenen"
