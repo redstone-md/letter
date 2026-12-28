@@ -1,3 +1,4 @@
+mod alphabet;
 mod alternatives;
 mod calendar;
 mod charset;

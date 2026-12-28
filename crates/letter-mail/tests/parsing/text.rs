@@ -130,3 +130,60 @@ fn bytes_that_are_no_text_count_as_not_read() {
         assert!(!alternative(&unread, AlternativeKind::Plain).is_complete);
     }
 }
+
+/// Russian text in the order of the letters of windows-1251 or KOI8-R.
+fn encoded(text: &str, alphabet: &str) -> Vec<u8> {
+    let lower: Vec<char> = alphabet.chars().collect();
+    let (small, large) = if alphabet.starts_with('а') {
+        (0xe0, 0xc0)
+    } else {
+        (0xc0, 0xe0)
+    };
+    let byte = |sign: char| {
+        let is_small = sign.is_lowercase();
+        let sign = sign.to_lowercase().next().unwrap_or(sign);
+        match lower.iter().position(|known| *known == sign) {
+            Some(place) => place as u8 + if is_small { small } else { large },
+            None => u8::try_from(sign).expect("an ASCII sign"),
+        }
+    };
+    text.chars().map(byte).collect()
+}
+
+#[test]
+fn a_wrongly_named_character_set_is_seen_through() {
+    let text = "Здравствуйте! Завтра мы отключим ваш сервер web-1, если долг не будет оплачен.";
+    let windows = encoded(text, "абвгдежзийклмнопрстуфхцчшщъыьэюя");
+    let loud = encoded(&text.to_uppercase(), "абвгдежзийклмнопрстуфхцчшщъыьэюя");
+    let koi = encoded(text, "юабцдефгхийклмнопярстужвьызшэщчъ");
+    for (body, wrong) in [
+        (&windows, "iso-8859-1"),
+        (&windows, "windows-1252"),
+        (&windows, "koi8-r"),
+        (&loud, "koi8-r"),
+        (&koi, "windows-1251"),
+        (&koi, "iso-8859-15"),
+    ] {
+        let read = message(&format!("text/plain; charset={wrong}"), body);
+        assert_eq!(read.body.to_lowercase(), text.to_lowercase(), "{wrong}");
+        assert!(read.content.gaps.is_empty());
+    }
+
+    let german = b"Viele Gr\xfc\xdfe, die Gr\xf6\xdfe der F\xfc\xdfe \xe4ndert sich nicht";
+    let read = message("text/plain; charset=iso-8859-1", german);
+    assert_eq!(
+        read.body,
+        "Viele Grüße, die Größe der Füße ändert sich nicht"
+    );
+}
+
+#[test]
+fn a_text_in_an_alphabet_that_nobody_named_counts_as_not_read() {
+    // Greek, "Your server will be locked".
+    let greek = b"\xcf \xe4\xe9\xe1\xea\xef\xec\xe9\xf3\xf4\xde\xf2 \xf3\xe1\xf2 \xe8\xe1 \xea\xeb\xe5\xe9\xe4\xf9\xe8\xe5\xdf";
+
+    let unread = message("text/plain; charset=iso-8859-1", greek);
+    assert_eq!(unread.content.gaps, [Gap::Unreadable]);
+    let read = message("text/plain; charset=iso-8859-7", greek);
+    assert!(read.content.gaps.is_empty());
+}

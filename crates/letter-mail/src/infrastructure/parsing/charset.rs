@@ -2,14 +2,12 @@ use std::borrow::Cow;
 
 use mail_parser::{Charset, DecodeProblems, Encoding, MessagePart};
 
+use super::alphabet::{self, Verdict};
+
 /// Where a page names its own character set.
 const HEAD: usize = 4096;
-/// Bytes that are enough to tell the character sets apart.
-const SAMPLE: usize = 8192;
 /// A text with more damage than one sign in this many was not understood.
 const DAMAGE: usize = 20;
-/// The most frequent letters of Russian and Ukrainian.
-const COMMON_CYRILLIC: &str = "оеаинтсрвлі";
 /// Words of this length in a row are encoded data, not language.
 const MAX_WORD: usize = 60;
 
@@ -26,8 +24,10 @@ pub(super) fn text_of(part: &MessagePart<'_>) -> Decoded {
         let is_page = part.is_content_type("text", "html");
         is_page.then(|| named_in_page(&bytes)).flatten()
     });
-    let text = decode(&bytes, declared).into_owned();
+    let (text, is_doubtful) = understand(&bytes, declared);
+    let text = text.into_owned();
     let is_damaged = is_garbled
+        || is_doubtful
         || has_damage(&text)
         || (!part.has_known_transfer_encoding() && is_still_encoded(&text));
     Decoded { text, is_damaged }
@@ -86,17 +86,26 @@ pub(super) fn declared_in(part: &MessagePart<'_>) -> Option<Charset> {
 
 /// Decodes with the declared character set, unless the bytes contradict it.
 pub(super) fn decode(bytes: &[u8], declared: Option<Charset>) -> Cow<'_, str> {
+    understand(bytes, declared).0
+}
+
+/// `decode`, and whether it may have used the wrong character set.
+fn understand(bytes: &[u8], declared: Option<Charset>) -> (Cow<'_, str>, bool) {
     if !bytes.is_ascii()
         && !declared.is_some_and(may_look_like_utf8)
         && let Ok(text) = std::str::from_utf8(bytes)
     {
         // By accident, no text of a one-byte character set is valid UTF-8.
-        return Cow::Borrowed(text);
+        return (Cow::Borrowed(text), false);
     }
     match declared {
-        Some(Charset::Utf8) | None if bytes.is_ascii() => String::from_utf8_lossy(bytes),
-        Some(Charset::Utf8) | None => guess(bytes).decode(bytes),
-        Some(charset) => charset.decode(bytes),
+        Some(Charset::Utf8) | None if bytes.is_ascii() => (String::from_utf8_lossy(bytes), false),
+        Some(Charset::Utf8) | None => (guess(bytes).decode(bytes), false),
+        Some(charset) => match alphabet::check(bytes, charset) {
+            Verdict::Fits => (charset.decode(bytes), false),
+            Verdict::IsRather(other) => (other.decode(bytes), false),
+            Verdict::Doubtful => (charset.decode(bytes), true),
+        },
     }
 }
 
@@ -133,33 +142,7 @@ fn guess(bytes: &[u8]) -> Charset {
     if signs > errors {
         return Charset::Utf8;
     }
-    let sample: Vec<u8> = bytes
-        .iter()
-        .copied()
-        .filter(|byte| *byte != b'\n')
-        .collect();
-    let first = sample.iter().position(|byte| !byte.is_ascii()).unwrap_or(0);
-    let sample = &sample[first..sample.len().min(first + SAMPLE)];
-    let high = sample.iter().filter(|byte| !byte.is_ascii()).count();
-    let pairs = sample
-        .windows(2)
-        .filter(|pair| pair.iter().all(|byte| !byte.is_ascii()))
-        .count();
-    // Accented letters stand alone, Cyrillic ones side by side.
-    if pairs * 2 < high {
-        return Charset::Windows1250;
-    }
-    let score = |charset: Charset| {
-        let text = charset.decode(sample).to_lowercase();
-        text.chars()
-            .filter(|sign| COMMON_CYRILLIC.contains(*sign))
-            .count()
-    };
-    if score(Charset::Koi8U) > score(Charset::Windows1251) {
-        Charset::Koi8U
-    } else {
-        Charset::Windows1251
-    }
+    alphabet::guess(bytes)
 }
 
 fn named_in_page(bytes: &[u8]) -> Option<Charset> {
