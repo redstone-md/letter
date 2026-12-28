@@ -1,8 +1,11 @@
-use chrono::Utc;
 use rusqlite::{Connection, OptionalExtension, params};
 
 use super::{
-    MailStore, facts::insert_content, html::insert_html, messages::preview, rows::to_json,
+    MailStore,
+    contents::insert_content,
+    html::insert_html,
+    messages::{now, preview},
+    search::index_message,
 };
 use crate::domain::{
     error::MailError,
@@ -16,11 +19,11 @@ const MAX_TOTAL_BYTES: i64 = 256 * 1024 * 1024;
 impl MailStore {
     /// The complete source of a message, if it is kept here.
     pub fn source(&self, id: MessageId) -> Result<Option<Vec<u8>>, MailError> {
-        let connection = self.connection();
+        let connection = self.writer();
         Ok(connection
             .query_row(
                 "UPDATE sources SET used_at = ?2 WHERE message = ?1 RETURNING raw",
-                params![id.0, Utc::now().timestamp()],
+                params![id.0, now()],
                 |row| row.get(0),
             )
             .optional()?)
@@ -28,7 +31,7 @@ impl MailStore {
 
     /// Keeps the complete source of a message.
     pub fn save_source(&self, id: MessageId, raw: &[u8]) -> Result<(), MailError> {
-        let mut connection = self.connection();
+        let mut connection = self.writer();
         let transaction = connection.transaction()?;
         insert_source(&transaction, id, raw)?;
         transaction.commit()?;
@@ -42,7 +45,7 @@ impl MailStore {
         message: &IncomingMessage,
         raw: &[u8],
     ) -> Result<(), MailError> {
-        let mut connection = self.connection();
+        let mut connection = self.writer();
         let transaction = connection.transaction()?;
         fill(&transaction, id, message, ReadStage::Complete)?;
         insert_source(&transaction, id, raw)?;
@@ -59,7 +62,7 @@ impl MailStore {
         message: &IncomingMessage,
         stage: ReadStage,
     ) -> Result<(), MailError> {
-        let mut connection = self.connection();
+        let mut connection = self.writer();
         let transaction = connection.transaction()?;
         fill(&transaction, id, message, stage)?;
         transaction.commit()?;
@@ -73,32 +76,35 @@ fn fill(
     message: &IncomingMessage,
     stage: ReadStage,
 ) -> rusqlite::Result<()> {
-    let filled = connection.execute(
-        "UPDATE messages SET body = ?2, preview = ?3, attachments = ?4, stage = ?5, analysis = 0
-         WHERE id = ?1 AND stage < ?5",
-        params![
-            id.0,
-            message.body,
-            preview(&message.body),
-            to_json(&message.content.attachments)?,
-            stage.code(),
-        ],
-    )?;
-    if filled == 0 {
+    let filled: Option<(i64, String)> = connection
+        .query_row(
+            "UPDATE messages SET preview = ?2, has_files = ?3, stage = ?4, analysis = 0
+             WHERE id = ?1 AND stage < ?4 RETURNING account, subject",
+            params![
+                id.0,
+                preview(&message.body),
+                !message.content.attachments.is_empty(),
+                stage.code(),
+            ],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
+    let Some((account, subject)) = filled else {
         return Ok(());
-    }
+    };
     connection.execute("DELETE FROM message_html WHERE message = ?1", [id.0])?;
     connection.execute("DELETE FROM inline_images WHERE message = ?1", [id.0])?;
     if let Some(html) = &message.html {
         insert_html(connection, id.0, html)?;
     }
-    insert_content(connection, id.0, &message.content)
+    insert_content(connection, id.0, message)?;
+    index_message(connection, id.0, account, &subject, message)
 }
 
 fn insert_source(connection: &Connection, id: MessageId, raw: &[u8]) -> rusqlite::Result<()> {
     connection.execute(
         "INSERT OR REPLACE INTO sources (message, raw, used_at) VALUES (?1, ?2, ?3)",
-        params![id.0, raw, Utc::now().timestamp()],
+        params![id.0, raw, now()],
     )?;
     // The newest one stays even when it is larger than the limit.
     connection.execute(

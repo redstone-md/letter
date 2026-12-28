@@ -26,15 +26,12 @@ pub enum MailScope {
 /// The last row of a page; the next page starts below it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ListCursor {
-    pub(crate) sent_at: i64,
     pub(crate) id: MessageId,
 }
 
 impl ListCursor {
     pub fn below(row: &MessageSummary) -> Self {
-        Self {
-            sent_at: row.sent_at.timestamp(),
-            id: row.id,
-        }
+        // Ids follow the date, so the id alone is the position.
+        Self { id: row.id }
     }
 }

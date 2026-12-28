@@ -1,9 +1,18 @@
+-- A copy of the servers that can be read again at any time. What exists
+-- nowhere else is in work.db.
+
+CREATE TABLE accounts (
+    id      INTEGER PRIMARY KEY,
+    address TEXT NOT NULL UNIQUE
+);
+
 CREATE TABLE folders (
     id           INTEGER PRIMARY KEY,
-    account      TEXT NOT NULL,
+    account      INTEGER NOT NULL REFERENCES accounts (id),
     remote_name  TEXT NOT NULL,
     display_name TEXT NOT NULL,
-    role         TEXT NOT NULL,
+    -- 0 inbox, 1 sent, 2 drafts, 3 archive, 4 spam, 5 trash, 6 other
+    role         INTEGER NOT NULL,
     uid_validity INTEGER NOT NULL DEFAULT 0,
     -- What the server said last. modseq follows only after every change below
     -- it is stored.
@@ -12,46 +21,106 @@ CREATE TABLE folders (
     remote_total  INTEGER NOT NULL DEFAULT 0,
     remote_unseen INTEGER NOT NULL DEFAULT 0,
     compared_at   INTEGER,
+    -- Kept by the triggers. The last two count messages with a UID only.
+    unread       INTEGER NOT NULL DEFAULT 0,
+    synced       INTEGER NOT NULL DEFAULT 0,
+    without_text INTEGER NOT NULL DEFAULT 0,
     UNIQUE (account, remote_name)
 );
 
+-- One row for each signature, so a changed name never rewrites older mail.
+CREATE TABLE senders (
+    id    INTEGER PRIMARY KEY,
+    email TEXT NOT NULL,
+    name  TEXT NOT NULL,
+    UNIQUE (email, name)
+);
+
+-- last and unread are kept by the triggers; last is NULL while every message
+-- of the chat is in spam, trash or drafts.
+CREATE TABLE chats (
+    id        INTEGER PRIMARY KEY,
+    account   INTEGER NOT NULL REFERENCES accounts (id),
+    key       TEXT NOT NULL,
+    title     TEXT NOT NULL,
+    titled_by INTEGER NOT NULL,
+    last      INTEGER,
+    unread    INTEGER NOT NULL DEFAULT 0,
+    UNIQUE (account, key)
+);
+
+-- One row for each copy in a folder. Lists read nothing else, so it is narrow.
 CREATE TABLE messages (
+    -- Arrival in seconds << 20 | sequence: the order of ids is the order of lists.
     id          INTEGER PRIMARY KEY,
-    account     TEXT NOT NULL,
+    account     INTEGER NOT NULL,
     folder      INTEGER NOT NULL REFERENCES folders (id) ON DELETE CASCADE,
+    -- Of the folder, repeated for the partial indexes.
+    role        INTEGER NOT NULL,
     uid         INTEGER,
-    -- The text form of MessageKey. Copies in other folders share it.
-    stable_key  TEXT NOT NULL,
-    gmail_id    INTEGER,
-    rfc_id      TEXT NOT NULL,
-    refs        TEXT NOT NULL,
-    thread_key  TEXT NOT NULL,
-    chat_key    TEXT NOT NULL,
-    chat_title  TEXT NOT NULL,
-    from_name   TEXT NOT NULL,
-    from_email  TEXT NOT NULL,
-    recipients  TEXT NOT NULL,
+    -- When the server lost a message that stays here. NULL together with an
+    -- empty uid means that the server's copy is still to be read.
+    lost_at     INTEGER,
+    -- MessageKey without its account. Copies in other folders share it.
+    stamp       TEXT NOT NULL,
+    rfc_hash    INTEGER NOT NULL,
+    thread      INTEGER NOT NULL,
+    chat        INTEGER NOT NULL,
+    sender      INTEGER NOT NULL,
     subject     TEXT NOT NULL,
     preview     TEXT NOT NULL,
-    body        TEXT NOT NULL,
-    attachments TEXT NOT NULL,
     sent_at     INTEGER NOT NULL,
-    seen        INTEGER NOT NULL,
-    flagged     INTEGER NOT NULL,
-    outgoing    INTEGER NOT NULL,
     arrived_at        INTEGER,
     arrival_source    INTEGER NOT NULL,
     arrival_uncertain INTEGER NOT NULL,
+    seen        INTEGER NOT NULL,
+    flagged     INTEGER NOT NULL,
+    outgoing    INTEGER NOT NULL,
+    has_files   INTEGER NOT NULL,
     -- 0 headers, 1 excerpt, 2 cut, 3 complete
     stage        INTEGER NOT NULL,
     -- A new message stands in Unclear (1) and waits (0) for its analysis.
     place        INTEGER NOT NULL DEFAULT 1,
     analysis     INTEGER NOT NULL DEFAULT 0,
     rule_version INTEGER NOT NULL DEFAULT 0,
-    UNIQUE (folder, uid)
+    -- This copy stands for the message in places. Kept by the triggers.
+    shown        INTEGER NOT NULL DEFAULT 0
 );
 
--- Kept apart from messages, so lists never read it. Compressed with zlib.
+CREATE UNIQUE INDEX messages_uid ON messages (folder, uid) WHERE uid IS NOT NULL;
+CREATE INDEX messages_by_folder ON messages (folder, id);
+CREATE INDEX messages_by_place ON messages (account, place, id) WHERE shown = 1;
+CREATE INDEX messages_by_stamp ON messages (account, stamp);
+CREATE INDEX messages_by_thread ON messages (thread);
+CREATE INDEX messages_by_chat ON messages (chat, id) WHERE role NOT IN (2, 4, 5);
+CREATE INDEX messages_waiting ON messages (id) WHERE analysis = 0;
+CREATE INDEX messages_without_uid ON messages (folder, rfc_hash) WHERE uid IS NULL;
+CREATE INDEX messages_without_text ON messages (folder, id)
+    WHERE stage = 0 AND uid IS NOT NULL;
+CREATE INDEX chats_by_date ON chats (account, last) WHERE last IS NOT NULL;
+
+-- Every id a message ever named, so parents that arrive late still join.
+CREATE TABLE thread_refs (
+    account  INTEGER NOT NULL,
+    rfc_hash INTEGER NOT NULL,
+    thread   INTEGER NOT NULL,
+    PRIMARY KEY (account, rfc_hash)
+) WITHOUT ROWID;
+
+-- What a message says; read when it is opened or analysed. Blobs are
+-- compressed with zlib.
+CREATE TABLE contents (
+    message  INTEGER PRIMARY KEY REFERENCES messages (id) ON DELETE CASCADE,
+    rfc_id   TEXT NOT NULL,
+    -- MessageContent as JSON without the texts of the next two columns.
+    envelope BLOB NOT NULL,
+    plain    BLOB,
+    html     BLOB,
+    -- The text of the reader: 0 in body, 1 the same as plain, 2 as html.
+    body_in  INTEGER NOT NULL,
+    body     BLOB
+);
+
 CREATE TABLE message_html (
     message INTEGER PRIMARY KEY REFERENCES messages (id) ON DELETE CASCADE,
     markup  BLOB NOT NULL
@@ -64,19 +133,16 @@ CREATE TABLE inline_images (
     PRIMARY KEY (message, content_id)
 ) WITHOUT ROWID;
 
--- MessageContent as JSON, compressed with zlib. Only the analysis reads it.
-CREATE TABLE message_content (
-    message INTEGER PRIMARY KEY REFERENCES messages (id) ON DELETE CASCADE,
-    content BLOB NOT NULL
-);
-
--- What the analysis found, with the words it was read from.
+-- What the analysis found. The range names the words it was read from.
 CREATE TABLE facts (
-    message  INTEGER NOT NULL REFERENCES messages (id) ON DELETE CASCADE,
-    position INTEGER NOT NULL,
-    kind     TEXT NOT NULL,
-    value    TEXT NOT NULL,
-    source   TEXT,
+    message     INTEGER NOT NULL REFERENCES messages (id) ON DELETE CASCADE,
+    position    INTEGER NOT NULL,
+    kind        TEXT NOT NULL,
+    value       TEXT NOT NULL,
+    -- 0 subject, 1 plain, 2 html
+    part        INTEGER,
+    range_start INTEGER,
+    range_end   INTEGER,
     PRIMARY KEY (message, position)
 ) WITHOUT ROWID;
 
@@ -87,34 +153,21 @@ CREATE TABLE sources (
     used_at INTEGER NOT NULL
 );
 
-CREATE INDEX messages_by_folder ON messages (folder, sent_at DESC);
-CREATE INDEX messages_unread ON messages (folder) WHERE seen = 0;
-CREATE INDEX messages_by_chat ON messages (account, chat_key, sent_at);
-CREATE INDEX messages_by_thread ON messages (account, thread_key);
-CREATE INDEX messages_by_key ON messages (stable_key);
-CREATE INDEX messages_by_place ON messages (place, sent_at DESC) WHERE outgoing = 0;
-CREATE INDEX messages_waiting ON messages (id) WHERE analysis = 0;
-CREATE INDEX messages_by_rfc_id ON messages (account, rfc_id);
+CREATE TABLE place_counts (
+    account INTEGER NOT NULL,
+    place   INTEGER NOT NULL,
+    total   INTEGER NOT NULL,
+    unread  INTEGER NOT NULL,
+    PRIMARY KEY (account, place)
+) WITHOUT ROWID;
 
-CREATE VIRTUAL TABLE messages_text USING fts5 (
-    subject, from_name, from_email, recipients, body,
-    content = 'messages', content_rowid = 'id',
+-- Two indexes, because a prefix index over all texts would triple the size.
+-- Their rows are written by search.rs: the texts are no columns of a table.
+CREATE VIRTUAL TABLE search_headers USING fts5 (
+    subject, people, content = '', contentless_delete = 1, prefix = '2 3',
     tokenize = 'unicode61 remove_diacritics 2'
 );
-
-CREATE TRIGGER messages_text_insert AFTER INSERT ON messages BEGIN
-    INSERT INTO messages_text (rowid, subject, from_name, from_email, recipients, body)
-    VALUES (new.id, new.subject, new.from_name, new.from_email, new.recipients, new.body);
-END;
-
-CREATE TRIGGER messages_text_delete AFTER DELETE ON messages BEGIN
-    INSERT INTO messages_text (messages_text, rowid, subject, from_name, from_email, recipients, body)
-    VALUES ('delete', old.id, old.subject, old.from_name, old.from_email, old.recipients, old.body);
-END;
-
-CREATE TRIGGER messages_text_update AFTER UPDATE OF body ON messages BEGIN
-    INSERT INTO messages_text (messages_text, rowid, subject, from_name, from_email, recipients, body)
-    VALUES ('delete', old.id, old.subject, old.from_name, old.from_email, old.recipients, old.body);
-    INSERT INTO messages_text (rowid, subject, from_name, from_email, recipients, body)
-    VALUES (new.id, new.subject, new.from_name, new.from_email, new.recipients, new.body);
-END;
+CREATE VIRTUAL TABLE search_texts USING fts5 (
+    subject, people, body, content = '', contentless_delete = 1,
+    tokenize = 'unicode61 remove_diacritics 2'
+);

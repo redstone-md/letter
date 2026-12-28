@@ -1,14 +1,18 @@
 use letter_accounts::AccountId;
-use rusqlite::{OptionalExtension, Row, params};
+use rusqlite::{Connection, OptionalExtension, Row, params};
 
-use super::MailStore;
+use super::{
+    MailStore,
+    changes::lose,
+    rows::{role_code, role_from_code},
+};
 use crate::domain::{
     error::MailError,
     folder::{FolderId, FolderRole, MailFolder},
 };
 
-const FOLDER_COLUMNS: &str = "f.id, f.account, f.remote_name, f.display_name, f.role,
-    (SELECT COUNT(*) FROM messages m WHERE m.folder = f.id AND m.seen = 0)";
+const FOLDERS: &str = "SELECT f.id, a.address, f.remote_name, f.display_name, f.role, f.unread
+    FROM folders f JOIN accounts a ON a.id = f.account";
 
 impl MailStore {
     pub fn save_folder(
@@ -18,22 +22,40 @@ impl MailStore {
         display_name: &str,
         role: FolderRole,
     ) -> Result<FolderId, MailError> {
-        let id = self.connection().query_row(
+        let mut connection = self.writer();
+        let transaction = connection.transaction()?;
+        let account = account_number(&transaction, account)?;
+        let id = transaction.query_row(
             "INSERT INTO folders (account, remote_name, display_name, role) VALUES (?1, ?2, ?3, ?4)
              ON CONFLICT (account, remote_name)
              DO UPDATE SET display_name = excluded.display_name, role = excluded.role
              RETURNING id",
-            params![account.as_str(), remote_name, display_name, role.as_str()],
+            params![account, remote_name, display_name, role_code(role)],
             |row| row.get(0),
         )?;
+        // The messages of a folder share its role, so the newest one tells
+        // whether it changed.
+        let known: Option<i64> = transaction
+            .query_row(
+                "SELECT role FROM messages WHERE folder = ?1 ORDER BY id DESC LIMIT 1",
+                [id],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if known.is_some_and(|known| known != role_code(role)) {
+            transaction.execute(
+                "UPDATE messages SET role = ?2 WHERE folder = ?1",
+                params![id, role_code(role)],
+            )?;
+        }
+        transaction.commit()?;
         Ok(FolderId(id))
     }
 
     pub fn folders(&self, account: Option<&AccountId>) -> Result<Vec<MailFolder>, MailError> {
-        let connection = self.connection();
+        let connection = self.reader();
         let mut statement = connection.prepare_cached(&format!(
-            "SELECT {FOLDER_COLUMNS} FROM folders f
-             WHERE ?1 IS NULL OR f.account = ?1 ORDER BY f.display_name"
+            "{FOLDERS} WHERE ?1 IS NULL OR a.address = ?1 ORDER BY f.display_name, f.id"
         ))?;
         let folders = statement
             .query_map([account.map(AccountId::as_str)], folder_from_row)?
@@ -42,10 +64,10 @@ impl MailStore {
     }
 
     pub fn folder(&self, id: FolderId) -> Result<Option<MailFolder>, MailError> {
-        let sql = format!("SELECT {FOLDER_COLUMNS} FROM folders f WHERE f.id = ?1");
-        let connection = self.connection();
-        Ok(connection
-            .query_row(&sql, [id.0], folder_from_row)
+        Ok(self
+            .reader()
+            .prepare_cached(&format!("{FOLDERS} WHERE f.id = ?1"))?
+            .query_row([id.0], folder_from_row)
             .optional()?)
     }
 
@@ -62,8 +84,11 @@ impl MailStore {
 
     /// Records the folder's UIDVALIDITY. When it changed, every stored UID is
     /// meaningless (RFC 3501, 2.3.1.1) and the folder is emptied for a resync.
+    ///
+    /// Messages whose place outlives the server stay until they are read again,
+    /// so that nothing disappears from the user's view meanwhile.
     pub fn renew_uid_validity(&self, folder: FolderId, validity: u32) -> Result<(), MailError> {
-        let mut connection = self.connection();
+        let mut connection = self.writer();
         let transaction = connection.transaction()?;
         let known: u32 = transaction.query_row(
             "SELECT uid_validity FROM folders WHERE id = ?1",
@@ -71,10 +96,13 @@ impl MailStore {
             |row| row.get(0),
         )?;
         if known != validity {
-            transaction.execute(
-                "DELETE FROM messages WHERE folder = ?1 AND uid IS NOT NULL",
-                [folder.0],
-            )?;
+            let ids: Vec<i64> = transaction
+                .prepare("SELECT id FROM messages WHERE folder = ?1 AND uid IS NOT NULL")?
+                .query_map([folder.0], |row| row.get(0))?
+                .collect::<Result<_, _>>()?;
+            for id in ids {
+                lose(&transaction, id)?;
+            }
             transaction.execute(
                 "UPDATE folders SET uid_validity = ?2 WHERE id = ?1",
                 params![folder.0, validity],
@@ -85,17 +113,55 @@ impl MailStore {
     }
 
     pub fn remove_account(&self, account: &AccountId) -> Result<(), MailError> {
-        // Messages go first: cascades would skip the full-text triggers.
-        let mut connection = self.connection();
+        let mut connection = self.writer();
         let transaction = connection.transaction()?;
-        for table in ["messages", "folders"] {
+        // Chats and counts go first, so that no trigger keeps them up to date
+        // for every message.
+        for table in [
+            "chats",
+            "place_counts",
+            "messages",
+            "folders",
+            "thread_refs",
+        ] {
             transaction.execute(
-                &format!("DELETE FROM {table} WHERE account = ?1"),
+                &format!(
+                    "DELETE FROM {table}
+                     WHERE account = (SELECT id FROM accounts WHERE address = ?1)"
+                ),
                 [account.as_str()],
             )?;
         }
+        transaction.execute(
+            "DELETE FROM accounts WHERE address = ?1",
+            [account.as_str()],
+        )?;
+        transaction.execute(
+            "DELETE FROM senders WHERE id NOT IN (SELECT sender FROM messages)",
+            [],
+        )?;
         transaction.commit()?;
         Ok(())
+    }
+}
+
+/// The number of an account; an unknown one gets the next.
+pub(super) fn account_number(
+    connection: &Connection,
+    account: &AccountId,
+) -> rusqlite::Result<i64> {
+    let find = "SELECT id FROM accounts WHERE address = ?1";
+    let known = connection
+        .prepare_cached(find)?
+        .query_row([account.as_str()], |row| row.get(0))
+        .optional()?;
+    match known {
+        Some(number) => Ok(number),
+        None => connection.query_row(
+            "INSERT INTO accounts (address) VALUES (?1) RETURNING id",
+            [account.as_str()],
+            |row| row.get(0),
+        ),
     }
 }
 
@@ -105,7 +171,7 @@ fn folder_from_row(row: &Row<'_>) -> rusqlite::Result<MailFolder> {
         account: AccountId::from_address(&row.get::<_, String>(1)?),
         remote_name: row.get(2)?,
         display_name: row.get(3)?,
-        role: FolderRole::from_key(&row.get::<_, String>(4)?),
+        role: role_from_code(row.get(4)?),
         unread: row.get(5)?,
     })
 }

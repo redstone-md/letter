@@ -68,8 +68,9 @@ impl ReadStage {
 pub struct IncomingMessage {
     /// The Message-ID, or a made-up one, so that threads always have a name.
     pub rfc_id: String,
-    /// Where the message stands in lists: its `Date`, else its arrival, else
-    /// the moment it was read. Rules use `arrival` and `content.written_at`.
+    /// The date shown beside the message: its `Date`, else its arrival, else
+    /// the moment it was read. Lists follow the arrival, when it is known.
+    /// Rules use `arrival` and `content.written_at`.
     pub sent_at: DateTime<Utc>,
     pub arrival: Arrival,
     /// The text the reader shows when there is no design: the plain version,

@@ -1,38 +1,27 @@
-use letter_core::{FactRecord, MessageContent, MessageKey};
-use rusqlite::{Connection, OptionalExtension, params, types::Type};
+use std::collections::HashSet;
+
+use letter_core::{FactRecord, MessageContent, SourceRange, TextPart};
+use rusqlite::{Row, params};
 
 use super::{
     MailStore,
-    html::{pack, unpack},
-    rows::{date_from, key_from, to_json},
+    messages::rfc_hash,
+    rows::{date_from, key_from, stamp_of},
 };
 use crate::domain::{
     error::MailError,
     folder::FolderRole,
-    message::{MessageId, PendingMessage, ThreadMember},
+    message::{Message, MessageId, PendingMessage, ThreadMember},
     placement::{AnalysisRecord, AnalysisState},
 };
 
-impl MailStore {
-    /// What the message says, as it was parsed.
-    pub fn content(&self, id: MessageId) -> Result<MessageContent, MailError> {
-        self.connection()
-            .query_row(
-                "SELECT content FROM message_content WHERE message = ?1",
-                [id.0],
-                |row| {
-                    let packed: Vec<u8> = row.get(0)?;
-                    let failure = |error: Box<dyn std::error::Error + Send + Sync>| {
-                        rusqlite::Error::FromSqlConversionFailure(0, Type::Blob, error)
-                    };
-                    let text = unpack(&packed).map_err(|error| failure(error.into()))?;
-                    serde_json::from_str(&text).map_err(|error| failure(error.into()))
-                },
-            )
-            .optional()?
-            .ok_or(MailError::MessageNotFound(id.0))
-    }
+const PARTS: [(TextPart, i64); 3] = [
+    (TextPart::Subject, 0),
+    (TextPart::Plain, 1),
+    (TextPart::Html, 2),
+];
 
+impl MailStore {
     /// Everything the analysis needs to know about a stored message.
     pub fn pending(&self, id: MessageId) -> Result<PendingMessage, MailError> {
         let message = self.message(id)?;
@@ -40,7 +29,7 @@ impl MailStore {
         let role = self
             .folder(message.folder)?
             .map_or(FolderRole::Other, |folder| folder.role);
-        let thread = self.thread_members(&message.key, &message.thread_key, &content)?;
+        let thread = self.thread_members(&message, &content)?;
         Ok(PendingMessage {
             id,
             key: message.key,
@@ -56,27 +45,37 @@ impl MailStore {
 
     fn thread_members(
         &self,
-        key: &MessageKey,
-        thread: &str,
+        message: &Message,
         content: &MessageContent,
     ) -> Result<Vec<ThreadMember>, MailError> {
-        let connection = self.connection();
+        let ancestors: HashSet<i64> = content
+            .in_reply_to
+            .iter()
+            .chain(&content.references)
+            .map(|name| rfc_hash(name))
+            .collect();
+        let key = &message.key;
+        let connection = self.reader();
+        // The plus sign keeps SQLite from walking the whole account by stamp.
         let mut statement = connection.prepare_cached(
-            "SELECT stable_key, outgoing, sent_at, rfc_id FROM messages
-             WHERE account = ?1 AND thread_key = ?2 AND stable_key <> ?3
-             GROUP BY stable_key ORDER BY sent_at, id",
+            "SELECT m.stamp, m.outgoing, m.sent_at, m.rfc_hash, MIN(m.id) FROM messages m
+             WHERE m.thread = ?1 AND m.stamp <> ?3
+               AND +m.account = (SELECT id FROM accounts WHERE address = ?2)
+             GROUP BY +m.stamp ORDER BY m.sent_at, m.id",
         )?;
         let members = statement
             .query_map(
-                params![key.account().as_str(), thread, key.to_string()],
+                params![
+                    message.thread_key.parse::<i64>().ok(),
+                    key.account().as_str(),
+                    stamp_of(key)
+                ],
                 |row| {
-                    let rfc_id: String = row.get(3)?;
                     Ok(ThreadMember {
-                        key: key_from(row, "stable_key")?,
+                        key: key_from(key.account().as_str(), &row.get::<_, String>(0)?)?,
                         outgoing: row.get(1)?,
-                        sent_at: date_from(row, 2)?,
-                        is_ancestor: content.in_reply_to.as_ref() == Some(&rfc_id)
-                            || content.references.contains(&rfc_id),
+                        sent_at: date_from(row.get(2)?),
+                        is_ancestor: ancestors.contains(&row.get(3)?),
                     })
                 },
             )?
@@ -87,39 +86,43 @@ impl MailStore {
     /// Stores place, facts and reasons in one transaction, for every copy of
     /// the message in the account.
     pub fn save_analysis(&self, id: MessageId, record: &AnalysisRecord) -> Result<(), MailError> {
-        let mut connection = self.connection();
+        let mut connection = self.writer();
         let transaction = connection.transaction()?;
-        let changed = transaction.execute(
-            "UPDATE messages SET place = ?2, rule_version = ?3, analysis = ?4
-             WHERE stable_key = (SELECT stable_key FROM messages WHERE id = ?1)",
-            params![
+        let changed = transaction
+            .prepare_cached(
+                "UPDATE messages SET place = ?2, rule_version = ?3, analysis = ?4
+                 WHERE (account, stamp) = (SELECT account, stamp FROM messages WHERE id = ?1)",
+            )?
+            .execute(params![
                 id.0,
                 record.place.code(),
                 record.rule_version,
                 AnalysisState::Done.code(),
-            ],
-        )?;
+            ])?;
         if changed == 0 {
             return Err(MailError::MessageNotFound(id.0));
         }
-        transaction.execute(
-            "DELETE FROM facts WHERE message IN (SELECT id FROM messages WHERE stable_key =
-                 (SELECT stable_key FROM messages WHERE id = ?1))",
-            [id.0],
-        )?;
+        transaction
+            .prepare_cached(
+                "DELETE FROM facts WHERE message IN (SELECT id FROM messages
+                 WHERE (account, stamp) = (SELECT account, stamp FROM messages WHERE id = ?1))",
+            )?
+            .execute([id.0])?;
         {
             let mut statement = transaction.prepare_cached(
-                "INSERT INTO facts (message, position, kind, value, source)
-                 VALUES (?1, ?2, ?3, ?4, ?5)",
+                "INSERT INTO facts (message, position, kind, value, part, range_start, range_end)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
             )?;
             for (position, fact) in record.records.iter().enumerate() {
-                let source = fact.source.as_ref().map(to_json).transpose()?;
+                let source = fact.source;
                 statement.execute(params![
                     id.0,
                     position as i64,
                     fact.kind,
                     fact.value,
-                    source
+                    source.and_then(|source| part_code(source.part)),
+                    source.map(|source| source.start as i64),
+                    source.map(|source| source.end as i64),
                 ])?;
             }
         }
@@ -130,30 +133,19 @@ impl MailStore {
     /// The stored facts and reasons, in the order they were given. Any copy of
     /// the message answers for all.
     pub fn facts(&self, id: MessageId) -> Result<Vec<FactRecord>, MailError> {
-        let connection = self.connection();
+        let connection = self.reader();
         let mut statement = connection.prepare_cached(
-            "SELECT kind, value, source FROM facts WHERE message IN (
+            "SELECT kind, value, part, range_start, range_end FROM facts WHERE message IN (
                  SELECT id FROM messages
-                 WHERE stable_key = (SELECT stable_key FROM messages WHERE id = ?1))
+                 WHERE (account, stamp) = (SELECT account, stamp FROM messages WHERE id = ?1))
              ORDER BY position",
         )?;
         let facts = statement
             .query_map([id.0], |row| {
-                let source: Option<String> = row.get(2)?;
                 Ok(FactRecord {
                     kind: row.get(0)?,
                     value: row.get(1)?,
-                    source: source
-                        .map(|text| {
-                            serde_json::from_str(&text).map_err(|error| {
-                                rusqlite::Error::FromSqlConversionFailure(
-                                    2,
-                                    Type::Text,
-                                    Box::new(error),
-                                )
-                            })
-                        })
-                        .transpose()?,
+                    source: source_from(row)?,
                 })
             })?
             .collect::<Result<_, _>>()?;
@@ -161,16 +153,22 @@ impl MailStore {
     }
 }
 
-pub(super) fn insert_content(
-    connection: &Connection,
-    message: i64,
-    content: &MessageContent,
-) -> rusqlite::Result<()> {
-    let packed = pack(&to_json(content)?)
-        .map_err(|error| rusqlite::Error::ToSqlConversionFailure(Box::new(error)))?;
-    connection.execute(
-        "INSERT OR REPLACE INTO message_content (message, content) VALUES (?1, ?2)",
-        params![message, packed],
-    )?;
-    Ok(())
+fn part_code(part: TextPart) -> Option<i64> {
+    let (_, code) = PARTS.iter().find(|(known, _)| *known == part)?;
+    Some(*code)
+}
+
+fn source_from(row: &Row<'_>) -> rusqlite::Result<Option<SourceRange>> {
+    let code: Option<i64> = row.get(2)?;
+    let Some((part, _)) = PARTS.iter().find(|(_, known)| Some(*known) == code) else {
+        return Ok(None);
+    };
+    let position = |index| -> rusqlite::Result<usize> {
+        Ok(usize::try_from(row.get::<_, i64>(index)?).unwrap_or_default())
+    };
+    Ok(Some(SourceRange {
+        part: *part,
+        start: position(3)?,
+        end: position(4)?,
+    }))
 }

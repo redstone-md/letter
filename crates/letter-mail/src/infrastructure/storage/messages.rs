@@ -1,14 +1,17 @@
-use std::collections::HashMap;
-
+use chrono::Utc;
 use letter_accounts::AccountId;
 use letter_core::MessageKey;
 use rusqlite::{Connection, OptionalExtension, params};
 
 use super::{
     MailStore,
-    facts::insert_content,
+    contents::insert_content,
+    conversations::{chat_of, thread_of},
+    folders::account_number,
     html::insert_html,
-    rows::{source_code, to_json},
+    ids::{next_at, position},
+    rows::{source_code, stamp_of},
+    search::index_message,
 };
 use crate::domain::{
     conversation::ConversationKeys,
@@ -25,7 +28,8 @@ impl MailStore {
     /// id, or `None` when it is already here.
     ///
     /// A local copy that waits for its UID (just sent or just moved) adopts
-    /// the server's copy instead of being duplicated.
+    /// the server's copy instead of being duplicated. So does a message that
+    /// stayed here after the server lost it, in whatever folder it turns up.
     pub fn insert_message(
         &self,
         account: &AccountId,
@@ -33,173 +37,162 @@ impl MailStore {
         message: &IncomingMessage,
         state: MessageState,
     ) -> Result<Option<MessageId>, MailError> {
-        let mut connection = self.connection();
+        let mut connection = self.writer();
         let transaction = connection.transaction()?;
-        let key = match state.gmail_id {
-            Some(id) => MessageKey::gmail(account.clone(), id),
-            None => MessageKey::of(account.clone(), &message.content),
-        }
-        .to_string();
-        // SQLite knows signed numbers only; the bits are what counts.
-        let gmail_id = state.gmail_id.map(u64::cast_signed);
-        let adopted = transaction.execute(
-            "UPDATE OR IGNORE messages SET uid = ?3, stable_key = ?4, gmail_id = ?5 WHERE id = (
-                 SELECT id FROM messages
-                 WHERE folder = ?1 AND rfc_id = ?2 AND uid IS NULL LIMIT 1)",
-            params![folder.0, message.rfc_id, state.uid, key, gmail_id],
-        )?;
-        if adopted > 0 && state.uid.is_some() {
+        let place = Copy {
+            account: account_number(&transaction, account)?,
+            folder: folder.0,
+            stamp: stamp_of(&match state.gmail_id {
+                Some(id) => MessageKey::gmail(account.clone(), id),
+                None => MessageKey::of(account.clone(), &message.content),
+            }),
+            rfc_hash: rfc_hash(&message.rfc_id),
+            state,
+        };
+        if place.is_known(&transaction)? || place.is_adopted(&transaction)? {
             transaction.commit()?;
             return Ok(None);
         }
-
         let keys = ConversationKeys::resolve(message, account.as_str());
-        let thread_key = thread_key(&transaction, account, message)?;
-        let content = &message.content;
-        let sender = content.sender();
-        let recipients: Vec<_> = content.recipients().collect();
-        let id = transaction
-            .query_row(
-                "INSERT INTO messages (account, folder, uid, rfc_id, refs, thread_key, chat_key,
-                     chat_title, from_name, from_email, recipients, subject, preview, body,
-                     attachments, sent_at, seen, flagged, outgoing, stage, stable_key, gmail_id,
-                     arrived_at, arrival_source, arrival_uncertain)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16,
-                     ?17, ?18, ?19, ?20, ?21, ?22, ?23, ?24, ?25)
-                 ON CONFLICT (folder, uid) DO NOTHING RETURNING id",
-                params![
-                    account.as_str(),
-                    folder.0,
-                    state.uid,
-                    message.rfc_id,
-                    to_json(&content.references)?,
-                    thread_key,
-                    keys.chat_key,
-                    keys.chat_title,
-                    sender.name,
-                    sender.email,
-                    to_json(&recipients)?,
-                    content.subject,
-                    preview(&message.body),
-                    message.body,
-                    to_json(&content.attachments)?,
-                    message.sent_at.timestamp(),
-                    state.seen,
-                    state.flagged,
-                    keys.outgoing,
-                    state.stage.code(),
-                    key,
-                    gmail_id,
-                    message.arrival.at.map(|date| date.timestamp()),
-                    source_code(message.arrival.source),
-                    message.arrival.is_uncertain,
-                ],
-                |row| row.get(0),
-            )
-            .optional()?;
-        if let Some(id) = id {
-            insert_content(&transaction, id, content)?;
-            if let Some(html) = &message.html {
-                insert_html(&transaction, id, html)?;
-            }
+        let id = place.insert(&transaction, message, &keys)?;
+        insert_content(&transaction, id, message)?;
+        if let Some(html) = &message.html {
+            insert_html(&transaction, id, html)?;
         }
+        index_message(
+            &transaction,
+            id,
+            place.account,
+            &message.content.subject,
+            message,
+        )?;
         transaction.commit()?;
-        Ok(id.map(MessageId))
-    }
-
-    pub fn set_seen(&self, id: MessageId, seen: bool) -> Result<(), MailError> {
-        self.connection().execute(
-            "UPDATE messages SET seen = ?2 WHERE id = ?1",
-            params![id.0, seen],
-        )?;
-        Ok(())
-    }
-
-    pub fn set_flagged(&self, id: MessageId, flagged: bool) -> Result<(), MailError> {
-        self.connection().execute(
-            "UPDATE messages SET flagged = ?2 WHERE id = ?1",
-            params![id.0, flagged],
-        )?;
-        Ok(())
-    }
-
-    /// Moves the local copy. Its UID is assigned when the target folder syncs.
-    pub fn move_message(&self, id: MessageId, target: FolderId) -> Result<(), MailError> {
-        self.connection().execute(
-            "UPDATE messages SET folder = ?2, uid = NULL WHERE id = ?1",
-            params![id.0, target.0],
-        )?;
-        Ok(())
-    }
-
-    /// UIDs known in a folder, in ascending order.
-    pub fn known_uids(&self, folder: FolderId) -> Result<Vec<u32>, MailError> {
-        let connection = self.connection();
-        let mut statement = connection.prepare_cached(
-            "SELECT uid FROM messages WHERE folder = ?1 AND uid IS NOT NULL ORDER BY uid",
-        )?;
-        let uids = statement
-            .query_map([folder.0], |row| row.get(0))?
-            .collect::<Result<_, _>>()?;
-        Ok(uids)
-    }
-
-    /// Applies the server's flags and drops messages the server no longer has.
-    /// `known` limits the change to the UIDs that were asked about.
-    pub fn reconcile_flags(
-        &self,
-        folder: FolderId,
-        known: &[u32],
-        remote: &HashMap<u32, (bool, bool)>,
-    ) -> Result<(), MailError> {
-        let mut connection = self.connection();
-        let transaction = connection.transaction()?;
-        for uid in known {
-            match remote.get(uid) {
-                Some((seen, flagged)) => transaction.execute(
-                    "UPDATE messages SET seen = ?3, flagged = ?4
-                     WHERE folder = ?1 AND uid = ?2 AND (seen <> ?3 OR flagged <> ?4)",
-                    params![folder.0, uid, seen, flagged],
-                )?,
-                None => transaction.execute(
-                    "DELETE FROM messages WHERE folder = ?1 AND uid = ?2",
-                    params![folder.0, uid],
-                )?,
-            };
-        }
-        transaction.commit()?;
-        Ok(())
+        Ok(Some(MessageId(id)))
     }
 }
 
-/// Joins the thread of any message this one refers to, or starts its own.
-fn thread_key(
-    connection: &Connection,
-    account: &AccountId,
-    message: &IncomingMessage,
-) -> rusqlite::Result<String> {
-    let content = &message.content;
-    let mut statement = connection
-        .prepare_cached("SELECT thread_key FROM messages WHERE account = ?1 AND rfc_id = ?2")?;
-    let ancestors = content.in_reply_to.iter().chain(&content.references);
-    for ancestor in ancestors.clone().chain([&message.rfc_id]) {
-        let known = statement
-            .query_row(params![account.as_str(), ancestor], |row| row.get(0))
-            .optional()?;
-        if let Some(key) = known {
-            return Ok(key);
-        }
+/// What the mailbox knows about a message that comes in.
+struct Copy {
+    account: i64,
+    folder: i64,
+    stamp: String,
+    rfc_hash: i64,
+    state: MessageState,
+}
+
+impl Copy {
+    fn is_known(&self, connection: &Connection) -> rusqlite::Result<bool> {
+        connection
+            .prepare_cached("SELECT 1 FROM messages WHERE folder = ?1 AND uid = ?2")?
+            .exists(params![self.folder, self.state.uid])
     }
-    // The root's id is the key even before the root itself arrives.
-    let root = content.references.first().or(content.in_reply_to.as_ref());
-    Ok(root.unwrap_or(&message.rfc_id).clone())
+
+    fn is_adopted(&self, connection: &Connection) -> rusqlite::Result<bool> {
+        if self.state.uid.is_none() {
+            return Ok(false);
+        }
+        let waiting: Option<i64> = connection
+            .prepare_cached(
+                "SELECT id FROM messages WHERE folder = ?1 AND rfc_hash = ?2 AND uid IS NULL
+                 ORDER BY id LIMIT 1",
+            )?
+            .query_row(params![self.folder, self.rfc_hash], |row| row.get(0))
+            .optional()?;
+        let local = match waiting {
+            Some(id) => Some(id),
+            None => connection
+                .prepare_cached(
+                    "SELECT id FROM messages
+                     WHERE account = ?1 AND stamp = ?2 AND lost_at IS NOT NULL
+                     ORDER BY id LIMIT 1",
+                )?
+                .query_row(params![self.account, self.stamp], |row| row.get(0))
+                .optional()?,
+        };
+        let Some(id) = local else {
+            return Ok(false);
+        };
+        connection
+            .prepare_cached(
+                "UPDATE messages SET folder = ?2, role = (SELECT role FROM folders WHERE id = ?2),
+                     uid = ?3, stamp = ?4, lost_at = NULL WHERE id = ?1",
+            )?
+            .execute(params![id, self.folder, self.state.uid, self.stamp])?;
+        Ok(true)
+    }
+
+    fn insert(
+        &self,
+        connection: &Connection,
+        message: &IncomingMessage,
+        keys: &ConversationKeys,
+    ) -> rusqlite::Result<i64> {
+        let id = next_at(connection, position(message, keys.outgoing))?;
+        let role: i64 = connection
+            .prepare_cached("SELECT role FROM folders WHERE id = ?1")?
+            .query_row([self.folder], |row| row.get(0))?;
+        connection
+            .prepare_cached(
+                "INSERT INTO messages (id, account, folder, role, uid, stamp, rfc_hash, thread,
+                     chat, sender, subject, preview, sent_at, arrived_at, arrival_source,
+                     arrival_uncertain, seen, flagged, outgoing, has_files, stage)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16,
+                     ?17, ?18, ?19, ?20, ?21)",
+            )?
+            .execute(params![
+                id,
+                self.account,
+                self.folder,
+                role,
+                self.state.uid,
+                self.stamp,
+                self.rfc_hash,
+                thread_of(connection, self.account, message)?,
+                chat_of(connection, self.account, id, role, keys)?,
+                sender_number(connection, message)?,
+                message.content.subject,
+                preview(&message.body),
+                message.sent_at.timestamp(),
+                message.arrival.at.map(|date| date.timestamp()),
+                source_code(message.arrival.source),
+                message.arrival.is_uncertain,
+                self.state.seen,
+                self.state.flagged,
+                keys.outgoing,
+                !message.content.attachments.is_empty(),
+                self.state.stage.code(),
+            ])?;
+        Ok(id)
+    }
+}
+
+fn sender_number(connection: &Connection, message: &IncomingMessage) -> rusqlite::Result<i64> {
+    let sender = message.content.sender();
+    connection
+        .prepare_cached("INSERT OR IGNORE INTO senders (email, name) VALUES (?1, ?2)")?
+        .execute(params![sender.email, sender.name])?;
+    connection
+        .prepare_cached("SELECT id FROM senders WHERE email = ?1 AND name = ?2")?
+        .query_row(params![sender.email, sender.name], |row| row.get(0))
+}
+
+/// A Message-ID as a number: 64 bits of a digest, which nobody can aim at
+/// another message by accident.
+pub(super) fn rfc_hash(rfc_id: &str) -> i64 {
+    let digest = MessageKey::digest(rfc_id.trim().as_bytes());
+    let digits = digest.get(..16).unwrap_or_default();
+    u64::from_str_radix(digits, 16)
+        .unwrap_or_default()
+        .cast_signed()
 }
 
 pub(super) fn preview(body: &str) -> String {
     let fresh = ReplyText::split(body).fresh;
     let mut text = String::new();
+    let mut length = 0;
     for word in fresh.split_whitespace() {
-        if text.chars().count() + word.chars().count() > PREVIEW_LENGTH {
+        length += word.chars().count() + 1;
+        if length > PREVIEW_LENGTH + 1 {
             break;
         }
         if !text.is_empty() {
@@ -208,4 +201,9 @@ pub(super) fn preview(body: &str) -> String {
         text.push_str(word);
     }
     text
+}
+
+/// The moment that `lost_at` and `used_at` count in.
+pub(super) fn now() -> i64 {
+    Utc::now().timestamp()
 }

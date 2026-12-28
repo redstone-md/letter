@@ -2,50 +2,40 @@ use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
 use letter_core::{Address, Arrival, ArrivalSource, MessageKey, Place};
 use rusqlite::{Row, types::Type};
-use serde::{Serialize, de::DeserializeOwned};
 
 use crate::domain::{
-    folder::FolderId,
-    message::{Message, MessageId, MessageState, MessageSummary, ReadStage},
+    folder::{FolderId, FolderRole},
+    message::{MessageId, MessageState, MessageSummary, ReadStage},
 };
 
-pub(super) const SUMMARY_COLUMNS: &str = "m.id, m.account, m.folder, m.thread_key, m.from_name,
-    m.from_email, m.subject, m.preview, m.sent_at, m.uid, m.seen, m.flagged, m.gmail_id,
-    m.outgoing, m.attachments <> '[]', m.stage, m.stable_key, m.place, m.arrived_at,
-    m.arrival_source, m.arrival_uncertain";
+/// Every column of a list row. Queries that use it name the message `m` and
+/// join with `SUMMARY_TABLES`.
+pub(super) const SUMMARY_COLUMNS: &str = "m.id, a.address, m.folder, m.thread, s.name, s.email,
+    m.subject, m.preview, m.sent_at, m.uid, m.seen, m.flagged, m.outgoing, m.has_files, m.stage,
+    m.stamp, m.place, m.arrived_at, m.arrival_source, m.arrival_uncertain";
 
-pub(super) const MESSAGE_COLUMNS: &str = "m.id, m.account, m.folder, m.thread_key, m.from_name,
-    m.from_email, m.subject, m.body, m.sent_at, m.uid, m.seen, m.flagged, m.gmail_id,
-    m.outgoing, m.attachments, m.rfc_id, m.refs, m.chat_key, m.recipients,
-    EXISTS (SELECT 1 FROM message_html h WHERE h.message = m.id), m.stage, m.stable_key, m.place,
-    m.arrived_at, m.arrival_source, m.arrival_uncertain";
+/// The planner must start from the message: the other two are looked up by id.
+pub(super) const SUMMARY_TABLES: &str = "messages m
+    CROSS JOIN accounts a ON a.id = m.account CROSS JOIN senders s ON s.id = m.sender";
 
-pub(super) fn to_json<T: Serialize>(value: &T) -> rusqlite::Result<String> {
-    serde_json::to_string(value)
-        .map_err(|error| rusqlite::Error::ToSqlConversionFailure(Box::new(error)))
+/// The number that the triggers and the partial indexes know a role by.
+pub(super) fn role_code(role: FolderRole) -> i64 {
+    match role {
+        FolderRole::Inbox => 0,
+        FolderRole::Sent => 1,
+        FolderRole::Drafts => 2,
+        FolderRole::Archive => 3,
+        FolderRole::Spam => 4,
+        FolderRole::Trash => 5,
+        FolderRole::Other => 6,
+    }
 }
 
-fn from_json<T: DeserializeOwned>(row: &Row<'_>, index: usize) -> rusqlite::Result<T> {
-    serde_json::from_str(&row.get::<_, String>(index)?).map_err(|error| {
-        rusqlite::Error::FromSqlConversionFailure(index, Type::Text, Box::new(error))
-    })
-}
-
-pub(super) fn date_from(row: &Row<'_>, index: usize) -> rusqlite::Result<DateTime<Utc>> {
-    let seconds: i64 = row.get(index)?;
-    Ok(DateTime::from_timestamp(seconds, 0).unwrap_or(DateTime::UNIX_EPOCH))
-}
-
-fn state_from(row: &Row<'_>) -> rusqlite::Result<MessageState> {
-    Ok(MessageState {
-        uid: row.get(9)?,
-        seen: row.get(10)?,
-        flagged: row.get(11)?,
-        gmail_id: row
-            .get::<_, Option<i64>>("gmail_id")?
-            .map(i64::cast_unsigned),
-        stage: ReadStage::from_code(row.get("stage")?),
-    })
+pub(super) fn role_from_code(code: i64) -> FolderRole {
+    FolderRole::STANDARD
+        .into_iter()
+        .find(|role| role_code(*role) == code)
+        .unwrap_or(FolderRole::Other)
 }
 
 pub(super) fn source_code(source: ArrivalSource) -> i64 {
@@ -56,69 +46,60 @@ pub(super) fn source_code(source: ArrivalSource) -> i64 {
     }
 }
 
-fn arrival_from(row: &Row<'_>) -> rusqlite::Result<Arrival> {
-    let at: Option<i64> = row.get("arrived_at")?;
-    Ok(Arrival {
-        at: at.and_then(|seconds| DateTime::from_timestamp(seconds, 0)),
-        source: match row.get::<_, i64>("arrival_source")? {
-            1 => ArrivalSource::Received,
-            2 => ArrivalSource::InternalDate,
-            _ => ArrivalSource::Unknown,
-        },
-        is_uncertain: row.get("arrival_uncertain")?,
-    })
+pub(super) fn date_from(seconds: i64) -> DateTime<Utc> {
+    DateTime::from_timestamp(seconds, 0).unwrap_or(DateTime::UNIX_EPOCH)
 }
 
-pub(super) fn key_from(row: &Row<'_>, column: &str) -> rusqlite::Result<MessageKey> {
-    let text: String = row.get(column)?;
+/// The part of a key that `messages.stamp` holds; the account has its own
+/// column.
+pub(super) fn stamp_of(key: &MessageKey) -> String {
+    let text = key.to_string();
+    text.split_once('|')
+        .map_or(text.as_str(), |(stamp, _)| stamp)
+        .to_owned()
+}
+
+pub(super) fn key_from(address: &str, stamp: &str) -> rusqlite::Result<MessageKey> {
+    let text = format!("{stamp}|{address}");
     MessageKey::parse(&text).ok_or_else(|| {
-        rusqlite::Error::FromSqlConversionFailure(
-            row.as_ref().column_index(column).unwrap_or_default(),
-            Type::Text,
-            format!("{text} is not a message key").into(),
-        )
+        let error = format!("{text} is not a message key");
+        rusqlite::Error::FromSqlConversionFailure(0, Type::Text, error.into())
     })
 }
 
+/// Reads by position, because lists read a thousand rows at once.
 pub(super) fn summary_from_row(row: &Row<'_>) -> rusqlite::Result<MessageSummary> {
+    let address: String = row.get(1)?;
+    let stamp: String = row.get(15)?;
+    let arrived_at: Option<i64> = row.get(17)?;
     Ok(MessageSummary {
         id: MessageId(row.get(0)?),
-        key: key_from(row, "stable_key")?,
-        place: Place::from_code(row.get("place")?),
-        arrival: arrival_from(row)?,
-        account: AccountId::from_address(&row.get::<_, String>(1)?),
+        key: key_from(&address, &stamp)?,
+        account: AccountId::from_address(&address),
         folder: FolderId(row.get(2)?),
-        thread_key: row.get(3)?,
+        thread_key: row.get::<_, i64>(3)?.to_string(),
         from: Address::new(row.get::<_, String>(4)?, row.get::<_, String>(5)?),
         subject: row.get(6)?,
         preview: row.get(7)?,
-        sent_at: date_from(row, 8)?,
-        state: state_from(row)?,
-        outgoing: row.get(13)?,
-        has_attachments: row.get(14)?,
-    })
-}
-
-pub(super) fn message_from_row(row: &Row<'_>) -> rusqlite::Result<Message> {
-    Ok(Message {
-        id: MessageId(row.get(0)?),
-        key: key_from(row, "stable_key")?,
-        place: Place::from_code(row.get("place")?),
-        arrival: arrival_from(row)?,
-        account: AccountId::from_address(&row.get::<_, String>(1)?),
-        folder: FolderId(row.get(2)?),
-        thread_key: row.get(3)?,
-        from: Address::new(row.get::<_, String>(4)?, row.get::<_, String>(5)?),
-        subject: row.get(6)?,
-        body: row.get(7)?,
-        sent_at: date_from(row, 8)?,
-        state: state_from(row)?,
-        outgoing: row.get(13)?,
-        attachments: from_json(row, 14)?,
-        rfc_id: row.get(15)?,
-        references: from_json(row, 16)?,
-        chat_key: row.get(17)?,
-        recipients: from_json(row, 18)?,
-        has_html: row.get(19)?,
+        sent_at: date_from(row.get(8)?),
+        state: MessageState {
+            uid: row.get(9)?,
+            gmail_id: stamp.strip_prefix("gm:").and_then(|id| id.parse().ok()),
+            seen: row.get(10)?,
+            flagged: row.get(11)?,
+            stage: ReadStage::from_code(row.get(14)?),
+        },
+        outgoing: row.get(12)?,
+        has_attachments: row.get(13)?,
+        place: Place::from_code(row.get(16)?),
+        arrival: Arrival {
+            at: arrived_at.and_then(|seconds| DateTime::from_timestamp(seconds, 0)),
+            source: match row.get::<_, i64>(18)? {
+                1 => ArrivalSource::Received,
+                2 => ArrivalSource::InternalDate,
+                _ => ArrivalSource::Unknown,
+            },
+            is_uncertain: row.get(19)?,
+        },
     })
 }
