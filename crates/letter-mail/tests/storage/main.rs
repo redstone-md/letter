@@ -6,5 +6,6 @@ mod elsewhere;
 mod finding;
 mod identity;
 mod kept;
+mod listing;
 mod mailbox;
 mod writing;

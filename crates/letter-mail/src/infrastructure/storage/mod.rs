@@ -13,6 +13,7 @@ mod facts;
 mod folders;
 mod html;
 mod ids;
+mod listing;
 mod log;
 mod mending;
 mod messages;

@@ -120,10 +120,10 @@ CREATE INDEX messages_stand_ins ON messages (folder) WHERE is_stand_in = 1;
 CREATE INDEX messages_renumbered ON messages (folder) WHERE is_renumbered = 1;
 CREATE INDEX messages_without_uid ON messages (folder, rfc_hash) WHERE uid IS NULL;
 CREATE INDEX messages_cut ON messages (account) WHERE stage IN (1, 2);
--- Every column that can limit a search. It is a tenth of the table, so all of
--- it can be read between two keys.
+-- Every column that can limit a search or a list. It is a tenth of the table, so
+-- all of it can be read between two keys.
 CREATE INDEX messages_searched ON messages (id, account, shown, folder, role, place, kind, marks,
-    seen, flagged, outgoing, thread);
+    seen, flagged, outgoing, thread, has_files, sender);
 CREATE INDEX messages_without_text ON messages (folder, id)
     WHERE stage = 0 AND uid IS NOT NULL;
 CREATE INDEX chats_by_date ON chats (account, last) WHERE last IS NOT NULL;

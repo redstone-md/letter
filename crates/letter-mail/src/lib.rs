@@ -57,7 +57,7 @@ pub use domain::{
         SearchReach, SearchResults, SearchedFolder, Trait,
     },
     reply_text::ReplyText,
-    scope::{ListCursor, MailScope},
+    scope::{ListCursor, ListFilter, MailScope},
     stored_draft::{
         DraftCopies, DraftId, DraftNews, DraftReport, DraftSummary, ListedDraft, ServerCopy,
         StoredDraft, WaitingDraft,

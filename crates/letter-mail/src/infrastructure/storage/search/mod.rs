@@ -11,7 +11,7 @@ mod spelling;
 mod walk;
 
 use letter_accounts::AccountId;
-use rusqlite::{Connection, params};
+use rusqlite::Connection;
 
 pub(super) use self::index::index_message;
 use self::{
@@ -20,7 +20,7 @@ use self::{
     plan::Plan,
     walk::{Found, walk},
 };
-use super::{MailStore, queries::summaries};
+use super::{MailStore, queries::rows_by_id};
 use crate::domain::{
     error::MailError,
     message::MessageSummary,
@@ -61,7 +61,7 @@ impl MailStore {
             return Ok(Vec::new());
         }
         let found = walk(&connection, &plan, Columns::All, limit)?;
-        page(&connection, &found.ids)
+        rows_by_id(&connection, &found.ids)
     }
 
     /// Answers a query with its newest messages, the files that it names, and
@@ -111,7 +111,7 @@ impl MailStore {
         results.accounts = search.accounts(&found)?;
         results.files = search.files(&plan, &found, limit.min(MAX_FILES))?;
         found.ids.truncate(limit);
-        results.messages = page(&connection, &found.ids)?;
+        results.messages = rows_by_id(&connection, &found.ids)?;
         Ok(results)
     }
 }
@@ -130,11 +130,6 @@ fn split_off_words(words: &mut Vec<String>) -> Vec<String> {
     }
     *words = searched;
     left_out
-}
-
-fn page(connection: &Connection, ids: &[i64]) -> Result<Vec<MessageSummary>, MailError> {
-    let ids = serde_json::Value::from(ids).to_string();
-    summaries(connection, "SELECT value FROM json_each(?1)", params![ids])
 }
 
 /// One query on its way to an answer.

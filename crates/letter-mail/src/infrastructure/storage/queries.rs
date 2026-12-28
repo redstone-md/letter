@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use letter_accounts::AccountId;
 use letter_core::{MessageContent, Place};
 use rusqlite::{Connection, OptionalExtension, Row, params};
@@ -43,17 +45,19 @@ const IN_PLACE: &str = "SELECT x.id
           ORDER BY y.id DESC LIMIT 1 OFFSET ?3 - 1), -(1 << 62))
     ORDER BY x.id DESC LIMIT ?3";
 
-/// The folder of the server and what Letter set aside, which stays in its own
-/// folder until it is moved: one list, as they carry one name.
+/// The newest of both halves; an outer query puts them in order.
 const IN_SPAM: &str = "SELECT id FROM (SELECT x.id
-        FROM folders f CROSS JOIN messages x INDEXED BY messages_by_folder
-        WHERE f.role = ?1 AND (?4 IS NULL OR f.account = (SELECT id FROM accounts WHERE address = ?4))
-          AND x.folder = f.id AND x.id < ?2 ORDER BY x.id DESC LIMIT ?3)
+    FROM folders f CROSS JOIN messages x INDEXED BY messages_by_folder
+    WHERE f.role = 4 AND (?4 IS NULL OR f.account = (SELECT id FROM accounts WHERE address = ?4))
+      AND x.folder = f.id AND x.id < ?2
+    ORDER BY x.id DESC LIMIT ?3)
     UNION SELECT id FROM (SELECT x.id
-        FROM accounts a CROSS JOIN messages x INDEXED BY messages_by_place
-        WHERE (?4 IS NULL OR a.address = ?4)
-          AND x.account = a.id AND x.place = ?5 AND x.shown = 1 AND x.id < ?2
-        ORDER BY x.id DESC LIMIT ?3)
+    FROM accounts a CROSS JOIN messages x INDEXED BY messages_by_place
+    WHERE (?4 IS NULL OR a.address = ?4)
+      AND x.account = a.id AND x.place = ?1 AND x.shown = 1 AND x.id < ?2
+      AND NOT EXISTS (SELECT 1 FROM messages o
+          WHERE o.account = x.account AND o.stamp = x.stamp AND o.role = 4)
+    ORDER BY x.id DESC LIMIT ?3)
     ORDER BY id DESC LIMIT ?3";
 
 /// Goes down the ids themselves: whoever comes with a pile of unread mail finds
@@ -91,35 +95,22 @@ impl MailStore {
         cursor: Option<ListCursor>,
         limit: usize,
     ) -> Result<Vec<MessageSummary>, MailError> {
-        let mut below = cursor.map_or(i64::MAX, |cursor| cursor.id.0);
+        let below = cursor.map_or(i64::MAX, |cursor| cursor.id.0);
         let limit = limit as i64;
         let connection = self.reader();
-        if let MailScope::Role {
-            account,
-            role: FolderRole::Spam,
-        } = scope
-        {
-            let account = account.as_ref().map(AccountId::as_str);
-            let (role, place) = (role_code(FolderRole::Spam), Place::Spam.code());
-            return summaries(
-                &connection,
-                IN_SPAM,
-                params![role, below, limit, account, place],
-            );
+        let scope = whole(scope);
+        let scope = scope.as_ref();
+        if let MailScope::Folder(id) = scope {
+            return summaries(&connection, IN_FOLDER, params![id.0, below, limit]);
         }
-        let (ids, number, account) = match scope {
-            MailScope::Folder(id) => {
-                return summaries(&connection, IN_FOLDER, params![id.0, below, limit]);
-            }
-            MailScope::Role { account, role } => (IN_ROLE, role_code(*role), account),
-            MailScope::Place { account, place } => (IN_PLACE, place.code(), account),
-            MailScope::Unread { account, before } => {
-                below = below.min(first_at(*before));
-                (UNREAD, Place::Spam.code(), account)
-            }
+        let (ids, bound) = match scope {
+            MailScope::Role { .. } | MailScope::Folder(_) => (IN_ROLE, below),
+            MailScope::Place { .. } => (IN_PLACE, below),
+            MailScope::Spam { .. } => (IN_SPAM, below),
+            MailScope::Unread { before, .. } => (UNREAD, below.min(first_at(*before))),
         };
-        let account = account.as_ref().map(AccountId::as_str);
-        summaries(&connection, ids, params![number, below, limit, account])
+        let (number, account) = numbered(scope);
+        summaries(&connection, ids, params![number, bound, limit, account])
     }
 
     /// Messages of a place below `cursor` with a fact of a kind that has one of
@@ -152,8 +143,35 @@ impl MailStore {
     }
 }
 
+/// Spam that waits for its move stands in its own folder until then. The list
+/// of the folder shows it already: both carry one name.
+pub(super) fn whole(scope: &MailScope) -> Cow<'_, MailScope> {
+    match scope {
+        MailScope::Role {
+            account,
+            role: FolderRole::Spam,
+        } => Cow::Owned(MailScope::Spam {
+            account: account.clone(),
+        }),
+        scope => Cow::Borrowed(scope),
+    }
+}
+
+/// The number that the statements of a scope compare with, and its account.
+pub(super) fn numbered(scope: &MailScope) -> (i64, Option<&str>) {
+    let (number, account) = match scope {
+        MailScope::Folder(id) => (id.0, &None),
+        MailScope::Role { account, role } => (role_code(*role), account),
+        MailScope::Place { account, place } => (place.code(), account),
+        MailScope::Spam { account } | MailScope::Unread { account, .. } => {
+            (Place::Spam.code(), account)
+        }
+    };
+    (number, account.as_ref().map(AccountId::as_str))
+}
+
 /// The list rows of the ids that a query finds, newest first.
-pub(super) fn summaries(
+fn summaries(
     connection: &Connection,
     ids: &str,
     parameters: impl rusqlite::Params,
@@ -165,6 +183,15 @@ pub(super) fn summaries(
         .query_map(parameters, summary_from_row)?
         .collect::<Result<_, _>>()?;
     Ok(rows)
+}
+
+/// The list rows of these messages, newest first, without those that are gone.
+pub(super) fn rows_by_id(
+    connection: &Connection,
+    ids: &[i64],
+) -> Result<Vec<MessageSummary>, MailError> {
+    let ids = serde_json::Value::from(ids).to_string();
+    summaries(connection, "SELECT value FROM json_each(?1)", params![ids])
 }
 
 pub(super) fn message_from_row(row: &Row<'_>) -> rusqlite::Result<Message> {
