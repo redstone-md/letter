@@ -3,6 +3,7 @@ use std::collections::{HashMap, HashSet};
 use gpui::{AppContext, Context};
 use letter_accounts::AccountId;
 use letter_attention::MessageKey;
+use letter_core::fold;
 use letter_mail::{Chat, MailFolder, MailScope, MailStore, Message, MessageId, MessageSummary};
 use letter_settings::MailMode;
 
@@ -47,11 +48,9 @@ impl Request {
         let (mut messages, mut chats) = (Vec::new(), Vec::new());
         // Only the list on screen is read; switching modes reloads.
         if self.key.mode == MailMode::Messenger {
-            let query = self.query.to_lowercase();
+            let query = fold(&self.query);
             chats = store.chats(account, LIST_LIMIT)?;
-            chats.retain(|chat| {
-                chat.title.to_lowercase().contains(&query) || chat.key.contains(&query)
-            });
+            chats.retain(|chat| fold(&chat.title).contains(&*query) || chat.key.contains(&*query));
         } else if self.key.is_search {
             messages = store.search(account, &self.query, LIST_LIMIT)?;
         } else {

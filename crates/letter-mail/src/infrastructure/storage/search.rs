@@ -1,5 +1,5 @@
 use letter_accounts::AccountId;
-use letter_core::Address;
+use letter_core::{Address, fold};
 use rusqlite::{Connection, OptionalExtension, params};
 
 use super::{MailStore, queries::summaries};
@@ -38,6 +38,8 @@ impl MailStore {
                 }
             }
         };
+        // SQLite removes the accents of Latin letters only, and not all.
+        let query = fold(query);
         let words: Vec<&str> = query
             .split_whitespace()
             .filter(|word| word.contains(char::is_alphanumeric))
@@ -104,6 +106,7 @@ pub(super) fn index_message(
     };
     add(&message.content.sender());
     message.content.recipients().for_each(add);
+    let (subject, people) = (fold(subject), fold(&people));
 
     for table in ["search_headers", "search_texts"] {
         connection
@@ -117,6 +120,6 @@ pub(super) fn index_message(
         .prepare_cached(
             "INSERT INTO search_texts (rowid, subject, people, body) VALUES (?1, ?2, ?3, ?4)",
         )?
-        .execute(params![id, subject, people, message.body])?;
+        .execute(params![id, subject, people, fold(&message.body)])?;
     Ok(())
 }
