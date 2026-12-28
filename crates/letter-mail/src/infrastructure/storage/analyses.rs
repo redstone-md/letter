@@ -1,5 +1,7 @@
 //! What the analysis said about messages.
 
+use std::collections::HashMap;
+
 use letter_core::{FactRecord, SourceRange, TextPart};
 use rusqlite::{Connection, Row, params};
 
@@ -14,6 +16,8 @@ use crate::domain::{
     placement::{AnalysisRecord, AnalysisState},
 };
 
+/// Messages whose facts one query reads.
+const AT_ONCE: usize = 200;
 const PARTS: [(TextPart, i64); 3] = [
     (TextPart::Subject, 0),
     (TextPart::Plain, 1),
@@ -67,6 +71,31 @@ impl MailStore {
         Ok(saved)
     }
 
+    /// `facts` for every message of a list that has some.
+    pub fn facts_of(
+        &self,
+        ids: &[MessageId],
+    ) -> Result<HashMap<MessageId, Vec<FactRecord>>, MailError> {
+        let connection = self.reader();
+        let mut statement = connection.prepare_cached(
+            "SELECT f.kind, f.value, f.part, f.range_start, f.range_end, m.id
+             FROM json_each(?1) wanted CROSS JOIN messages m ON m.id = wanted.value
+             CROSS JOIN messages o ON o.account = m.account AND o.stamp = m.stamp
+             CROSS JOIN facts f ON f.message = o.id
+             ORDER BY m.id, f.position",
+        )?;
+        let mut known: HashMap<_, Vec<_>> = HashMap::with_capacity(ids.len());
+        for some in ids.chunks(AT_ONCE) {
+            let wanted: Vec<String> = some.iter().map(|id| id.0.to_string()).collect();
+            let mut rows = statement.query([format!("[{}]", wanted.join(","))])?;
+            while let Some(row) = rows.next()? {
+                let facts = known.entry(MessageId(row.get(5)?)).or_default();
+                facts.push(fact(row)?);
+            }
+        }
+        Ok(known)
+    }
+
     /// The stored facts and reasons, in the order they were given. Any copy of
     /// the message answers for all.
     pub fn facts(&self, id: MessageId) -> Result<Vec<FactRecord>, MailError> {
@@ -78,13 +107,7 @@ impl MailStore {
              ORDER BY position",
         )?;
         let facts = statement
-            .query_map([id.0], |row| {
-                Ok(FactRecord {
-                    kind: row.get(0)?,
-                    value: unpack_long(row, "value")?,
-                    source: source_from(row)?,
-                })
-            })?
+            .query_map([id.0], fact)?
             .collect::<Result<_, _>>()?;
         Ok(facts)
     }
@@ -146,6 +169,14 @@ fn save(
         }
     }
     Ok(true)
+}
+
+fn fact(row: &Row<'_>) -> rusqlite::Result<FactRecord> {
+    Ok(FactRecord {
+        kind: row.get(0)?,
+        value: unpack_long(row, "value")?,
+        source: source_from(row)?,
+    })
 }
 
 fn part_code(part: TextPart) -> Option<i64> {

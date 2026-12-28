@@ -137,8 +137,13 @@ impl Session {
         session.load_health();
         session.start_caretaker(cx);
         session.start_sync();
-        session.load_now();
-        session.load_board_now(cx);
+        if session.services.is_online {
+            session.reload(cx);
+            session.reload_board(cx);
+        } else {
+            session.load_now();
+            session.load_board_now(cx);
+        }
         session.tell_of_changes(cx);
         session.tidy_opened_files();
         session

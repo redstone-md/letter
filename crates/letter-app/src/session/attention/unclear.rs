@@ -26,8 +26,10 @@ impl BoardReader {
         }
         let mut entries: Vec<UnclearEntry> = Vec::new();
         let (mut kept, mut oldest) = (0, None);
+        let ids: Vec<_> = messages.iter().map(|message| message.id).collect();
+        let mut facts = self.store.facts_of(&ids)?;
         for message in messages {
-            let analysis = read_records(&self.store.facts(message.id)?);
+            let analysis = read_records(&facts.remove(&message.id).unwrap_or_default());
             let is_unread = !message.state.seen;
             if self
                 .start

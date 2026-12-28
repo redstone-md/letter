@@ -32,22 +32,25 @@ impl BoardReader {
         let since = now - REACH;
         let mut conversations = HashSet::new();
         let mut people = People::default();
-        for message in self.store.list(&scope, READ)? {
-            let at = date(&message);
-            if at < since {
-                break;
-            }
-            let is_new = !message.state.seen;
-            let is_left = !is_new && (yesterday..midnight).contains(&at);
-            if !is_new && !is_left {
-                continue;
-            }
-            let facts = read_records(&self.store.facts(message.id)?).facts;
+        let is_new = |message: &MessageSummary| !message.state.seen;
+        let mut recent = self.store.list(&scope, READ)?;
+        recent.retain(|message| {
+            let at = date(message);
+            at >= since && (is_new(message) || (yesterday..midnight).contains(&at))
+        });
+        let ids: Vec<_> = recent.iter().map(|message| message.id).collect();
+        let mut known = self.store.facts_of(&ids)?;
+        for message in recent {
+            let (at, is_new) = (date(&message), is_new(&message));
+            let records = known.remove(&message.id).unwrap_or_default();
+            let facts = read_records(&records).facts;
             if !facts.is_some_and(|facts| is_from_known_person(&facts)) {
                 continue;
             }
             let conversation = (message.account.clone(), message.thread_key.clone());
-            if !conversations.insert(conversation) || (is_left && self.is_answered(&message, at)?) {
+            if !conversations.insert(conversation)
+                || (!is_new && self.store.is_answered(message.id, at)?)
+            {
                 continue;
             }
             let row = PersonRow {
@@ -65,13 +68,6 @@ impl BoardReader {
             }
         }
         Ok(people)
-    }
-
-    fn is_answered(&self, message: &MessageSummary, at: DateTime<Utc>) -> Result<bool, Fault> {
-        let thread = self.store.thread(&message.account, &message.thread_key)?;
-        Ok(thread
-            .iter()
-            .any(|other| other.outgoing && other.sent_at > at))
     }
 }
 

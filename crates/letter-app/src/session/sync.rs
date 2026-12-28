@@ -12,7 +12,7 @@ use letter_mail::{AccountSync, Pace, SyncEvent, SyncObserver, SyncServices, Sync
 use rust_i18n::t;
 use tokio::{sync::mpsc as errands, task::JoinHandle};
 
-use super::{Session, notices::Notice};
+use super::{Session, notices::Notice, refreshing::Refreshing};
 use crate::{
     app::triage::{Caretaker, Crew, DeskEvent, Errand, Fault},
     shared::dates::DateLabel,
@@ -26,6 +26,7 @@ const GATHERING: Duration = Duration::from_millis(200);
 pub struct SyncTasks {
     accounts: HashMap<AccountId, SyncTask>,
     line: Option<Line>,
+    pub(super) refreshing: Refreshing,
 }
 
 struct SyncTask {
@@ -202,9 +203,7 @@ impl Session {
                     }
                     DeskEvent::Learnt(account) => self.replace_account(*account),
                     DeskEvent::Minute => {
-                        self.health.refresh(now);
-                        // Every age and every time left on screen moves on.
-                        has_news = true;
+                        has_news |= self.health.refresh(now);
                     }
                     DeskEvent::WasClosed(since) => {
                         self.attention.closed_since = Some(since);
@@ -229,9 +228,9 @@ impl Session {
             self.send_for(Errand::Synced(account));
         }
         if has_new_mail {
-            self.reload(cx);
-            self.reload_board(cx);
-        } else if has_news {
+            self.refresh(cx);
+        }
+        if has_news {
             cx.notify();
         }
     }

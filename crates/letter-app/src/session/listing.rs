@@ -138,7 +138,7 @@ impl Session {
         cx.notify();
     }
 
-    /// Fills the first frame, so that the window does not open empty.
+    /// Fills the first frame of the demo, whose mail lies in memory.
     pub(super) fn load_now(&mut self) {
         let request = self.request();
         let result = request.read(&self.services.store);

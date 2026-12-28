@@ -23,7 +23,7 @@ use super::{
 };
 use crate::{
     accounts::{fault_line, summary},
-    session::{Page, Session},
+    session::Session,
     shared::{
         dates::DateLabel,
         palette::Palette,
@@ -40,7 +40,8 @@ pub struct NowPage {
     list: ListState,
     smooth: SmoothScroll,
     cursor: Option<ReturnItem>,
-    /// The clock in the head and the hours in the pennants go on by themselves.
+    /// The clock in the head and every age and time left on any page go on by
+    /// themselves, once a minute.
     _minute: Task<()>,
 }
 
@@ -69,9 +70,7 @@ impl NowPage {
                     .await;
                 let ticked = this.update(cx, |page, cx| {
                     page.session.update(cx, Session::release_idle_rows);
-                    if page.session.read(cx).page == Page::Now {
-                        cx.notify();
-                    }
+                    cx.notify();
                 });
                 if ticked.is_err() {
                     return;

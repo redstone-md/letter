@@ -53,7 +53,7 @@ impl Session {
         }));
     }
 
-    /// Fills the first frame.
+    /// Fills the first frame of the demo.
     pub(super) fn load_board_now(&mut self, cx: &mut Context<Self>) {
         let result = self.board_reader().read(Utc::now());
         self.show_board(result, cx);

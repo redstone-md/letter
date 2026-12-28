@@ -19,8 +19,9 @@ pub(super) fn read_facts(
     rows: &[MessageSummary],
 ) -> anyhow::Result<HashMap<MessageId, RowFacts>> {
     let mut known = HashMap::new();
-    for row in rows {
-        let Some(facts) = read_records(&store.facts(row.id)?).facts else {
+    let ids: Vec<MessageId> = rows.iter().map(|row| row.id).collect();
+    for (id, records) in store.facts_of(&ids)? {
+        let Some(facts) = read_records(&records).facts else {
             continue;
         };
         let begins = facts.appointment.and_then(|event| event.starts);
@@ -28,7 +29,7 @@ pub(super) fn read_facts(
             kind: facts.kind,
             begins: begins.and_then(|time| time.at),
         };
-        known.insert(row.id, facts);
+        known.insert(id, facts);
     }
     Ok(known)
 }
