@@ -25,9 +25,13 @@ pub trait OutboxLog: Send + Sync {
     /// Writes down how an attempt ended. `retry_at` counts for `NotNow` only.
     /// `Accepted` counts in every state, because the message is out; all other
     /// results only for a message that is being sent.
+    ///
+    /// The Message-ID names the message, because the text behind an
+    /// `OutgoingId` can change meanwhile. A late answer about the old text must
+    /// not mark the new one as sent.
     fn finish(
         &self,
-        id: OutgoingId,
+        rfc_id: &str,
         at: DateTime<Utc>,
         result: &SendResult,
         retry_at: DateTime<Utc>,
@@ -46,14 +50,15 @@ pub trait OutboxLog: Send + Sync {
     /// becomes `Unclear`. `Held` becomes `Asking` when Letter was closed during
     /// the undo time or the message is later than `NewOutgoing::LATEST`; mail
     /// for later and mail that waits for the network stays `Held`. Returns
-    /// everything that the user has to decide, without sources.
+    /// everything that the user has to decide, refused mail included, without
+    /// sources.
     fn after_restart(&self, now: DateTime<Utc>) -> Result<Vec<Outgoing>, PortError>;
 
     /// Notes the copy in the Sent folder. The source of a message that is sent
     /// and filed is dropped; its line stays for the journal.
     fn filed(&self, id: OutgoingId, filing: Filing) -> Result<(), PortError>;
 
-    /// Sent messages without a copy, to be filed after a restart.
+    /// Sent messages without a copy in the Sent folder, without sources.
     fn unfiled(&self) -> Result<Vec<Outgoing>, PortError>;
 
     fn outgoing(&self, id: OutgoingId) -> Result<Option<Outgoing>, PortError>;

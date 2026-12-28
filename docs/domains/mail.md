@@ -265,7 +265,9 @@ to `work.db` through the port `OutboxLog` before its first byte goes out, so a
 later attempt sends the same Message-ID.
 
 - **Undo and later.** Both are one moment, `send_after`. Until then the message
-  can be recalled. A draft has one entry, however often it is sent.
+  can be recalled. A draft has one entry, however often it is sent. A new text
+  replaces the old one as long as the server cannot have it; after that `post`
+  answers `AlreadyPosted`, so a changed text is never dropped quietly.
 - **One sender.** Taking a message is one atomic change. Of two processes only
   one gets it.
 - **After a restart.** Letter asks before it sends mail that was in its undo time

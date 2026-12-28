@@ -61,7 +61,7 @@ impl OutboxLog for WorkStore {
 
     fn finish(
         &self,
-        id: OutgoingId,
+        rfc_id: &str,
         at: DateTime<Utc>,
         result: &SendResult,
         retry_at: DateTime<Utc>,
@@ -77,8 +77,8 @@ impl OutboxLog for WorkStore {
             work.execute(
                 "UPDATE outbox SET state = ?2, result = ?3, ended_at = ?4,
                      send_after = COALESCE(?5, send_after)
-                 WHERE id = ?1 AND (state = 'sending' OR (?2 = 'sent' AND state <> 'sent'))",
-                params![id.0, Word(state), Json(result), ended_at, send_after],
+                 WHERE rfc_id = ?1 AND (state = 'sending' OR (?2 = 'sent' AND state <> 'sent'))",
+                params![rfc_id, Word(state), Json(result), ended_at, send_after],
             )?;
             Ok(())
         })
@@ -122,7 +122,11 @@ impl OutboxLog for WorkStore {
                     NewOutgoing::LONGEST_UNDO.num_milliseconds()
                 ],
             )?;
-            list(work, "state IN ('asking', 'unclear') ORDER BY id", &[])
+            list(
+                work,
+                "state IN ('asking', 'unclear', 'failed') ORDER BY id",
+                &[],
+            )
         })
     }
 
@@ -140,13 +144,8 @@ impl OutboxLog for WorkStore {
 
     fn unfiled(&self) -> Result<Vec<Outgoing>, PortError> {
         self.read(|work| {
-            let sql = format!(
-                "SELECT {COLUMNS}, raw FROM outbox WHERE state = 'sent' AND filing = 'waiting'
-                 ORDER BY id"
-            );
-            let mut statement = work.prepare_cached(&sql)?;
-            let found = statement.query_map([], outgoing_from)?;
-            Ok(found.collect::<Result<_, _>>()?)
+            let wanted = "state = 'sent' AND filing = 'waiting' ORDER BY id";
+            list(work, wanted, &[])
         })
     }
 

@@ -10,8 +10,8 @@ use std::{sync::Arc, time::Duration};
 use chrono::{TimeDelta, Utc};
 use letter_accounts::{Account, Credential, Endpoint, OwnAddress, Security};
 use letter_mail::{
-    Address, Draft, MailStore, MimeComposer, OutgoingId, OutgoingState, PostRoom, Posting, Refused,
-    SendResult, SmtpPatience, SmtpSender,
+    Address, Draft, DraftId, MailError, MailStore, MimeComposer, OutgoingId, OutgoingState,
+    PostRoom, Posting, Refused, SendResult, SmtpPatience, SmtpSender,
 };
 
 use post::{MemoryOutbox, at_once, credentials, draft};
@@ -79,6 +79,35 @@ async fn a_line_cut_after_the_text_is_unclear_and_never_repeated_by_itself() {
     let taken = server.taken();
     assert_eq!(taken.len(), 2);
     assert_eq!(taken[0].text, taken[1].text);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_new_text_for_an_unclear_message_is_not_dropped_quietly() {
+    let server = SmtpSink::start().await;
+    server.answer(END, CUT);
+    let office = Office::new(server.port);
+    let post = |body: &str| {
+        let posting = Posting {
+            draft: Some(DraftId(7)),
+            ..at_once()
+        };
+        let draft = Draft {
+            body: body.into(),
+            ..draft()
+        };
+        office.room.post(&office.account, &draft, posting)
+    };
+    let id = post("Hello").expect("an entry");
+    office.run().await;
+
+    let refused = post("Hello again");
+    assert!(matches!(refused, Err(MailError::AlreadyPosted(known)) if known == id));
+
+    office.room.recall(id).expect("a recall");
+    server.answer(END, "250 taken");
+    post("Hello again").expect("an entry");
+    office.run().await;
+    assert!(server.taken()[1].text.contains("Hello again"));
 }
 
 #[tokio::test(flavor = "multi_thread")]

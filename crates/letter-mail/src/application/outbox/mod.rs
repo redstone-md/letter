@@ -70,6 +70,9 @@ impl PostRoom {
 
     /// Encodes a message and writes it down. It goes out with the first `run`
     /// after `send_after`.
+    ///
+    /// `AlreadyPosted` when this draft is being sent, was sent or is unclear:
+    /// the text given here does not go out, and the user has to know.
     pub fn post(
         &self,
         account: &Account,
@@ -83,7 +86,14 @@ impl PostRoom {
             send_after: posting.send_after,
             follow_up: posting.follow_up,
         };
-        Ok(self.log.add(Utc::now(), &entry)?)
+        let id = self.log.add(Utc::now(), &entry)?;
+        if entry.draft.is_some() {
+            let kept = self.log.outgoing(id)?;
+            if kept.is_some_and(|kept| kept.content.mail.rfc_id != entry.mail.rfc_id) {
+                return Err(MailError::AlreadyPosted(id));
+            }
+        }
+        Ok(id)
     }
 
     /// Takes a message back: undo, editing, giving up. `None` when it is too
@@ -109,7 +119,9 @@ impl PostRoom {
     /// messages, files missing copies, and returns when to come again. Without
     /// network the messages stay and are due again later.
     ///
-    /// Several calls may run at the same time, also in several processes.
+    /// Several calls may run at the same time, also in several processes. Do not
+    /// wait for one call before the next message that is due: it may still be
+    /// uploading a copy.
     /// Dropping the future does not interrupt a message that is going out.
     pub async fn run(
         &self,

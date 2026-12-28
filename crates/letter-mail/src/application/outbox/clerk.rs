@@ -34,13 +34,13 @@ impl Clerk {
     pub async fn work(self: Arc<Self>) -> Result<(), MailError> {
         while let Some(mail) = with_log(&self.log, |log| log.take(Utc::now())).await? {
             let result = self.attempt(&mail).await;
-            tracing::debug!(id = mail.id.0, ?result, "a message was handed over");
+            tracing::debug!(id = mail.id.0, "an attempt to send ended");
             let now = Utc::now();
             let retry_at = next_attempt(mail.attempts, now);
             // If this fails, the message stays "being sent", and the next start
             // makes it unclear. It cannot go out twice.
             with_log(&self.log, move |log| {
-                log.finish(mail.id, now, &result, retry_at)
+                log.finish(&mail.content.mail.rfc_id, now, &result, retry_at)
             })
             .await?;
         }

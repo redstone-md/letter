@@ -44,6 +44,14 @@ fn find(entries: &mut [Outgoing], is_wanted: impl Fn(&Outgoing) -> bool) -> Opti
 impl OutboxLog for MemoryOutbox {
     fn add(&self, at: DateTime<Utc>, mail: &NewOutgoing) -> Result<OutgoingId, PortError> {
         let mut entries = self.entries();
+        let is_out = |known: &Outgoing| {
+            mail.draft.is_some()
+                && known.content.draft == mail.draft
+                && known.state != OutgoingState::Held
+        };
+        if let Some(known) = find(&mut entries, is_out) {
+            return Ok(known.id);
+        }
         let id = OutgoingId(i64::try_from(entries.len()).unwrap_or(i64::MAX));
         entries.push(Outgoing {
             id,
@@ -71,12 +79,13 @@ impl OutboxLog for MemoryOutbox {
 
     fn finish(
         &self,
-        id: OutgoingId,
+        rfc_id: &str,
         at: DateTime<Utc>,
         result: &SendResult,
         retry_at: DateTime<Utc>,
     ) -> Result<(), PortError> {
-        self.change(id, |mail| {
+        let of_id = |mail: &Outgoing| mail.content.mail.rfc_id == rfc_id;
+        for mail in self.entries().iter_mut().filter(|mail| of_id(mail)) {
             mail.ended_at = Some(at);
             mail.result = Some(result.clone());
             mail.state = match result {
@@ -88,7 +97,7 @@ impl OutboxLog for MemoryOutbox {
                     OutgoingState::Held
                 }
             };
-        });
+        }
         Ok(())
     }
 
