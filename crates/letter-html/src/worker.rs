@@ -11,7 +11,7 @@ use crate::{
     document::{PageDocument, PageError},
     engine::PageEngine,
     look::Look,
-    page::{PageEvent, PageSource, Pointer},
+    page::{Mark, PageEvent, PageSource, Pointer},
     threads::Outcome,
 };
 
@@ -20,6 +20,8 @@ pub(crate) enum Command {
     Show(Range<usize>),
     Point(Pointer),
     Copy,
+    Mark(Vec<Mark>),
+    Activate(Option<u64>),
     /// A picture or a stylesheet arrived.
     Refresh,
     Close,
@@ -34,6 +36,8 @@ pub(crate) struct Worker<'a> {
     page: Option<PageDocument>,
     next_look: Option<Look>,
     needs_layout: bool,
+    marks: Vec<Mark>,
+    active: Option<u64>,
     visible: Range<usize>,
     /// Grows with every change. A tile drawn before it is out of date.
     revision: u64,
@@ -61,6 +65,8 @@ impl<'a> Worker<'a> {
             page: None,
             next_look: None,
             needs_layout: false,
+            marks: Vec::new(),
+            active: None,
             visible: 0..0,
             revision: 0,
             drawn: HashMap::new(),
@@ -125,6 +131,14 @@ impl<'a> Worker<'a> {
                     self.emit(PageEvent::Copied(text));
                 }
             }
+            Command::Mark(marks) => {
+                self.marks = marks;
+                self.place_marks();
+            }
+            Command::Activate(mark) => {
+                self.active = mark;
+                self.revision += 1;
+            }
             Command::Close => {}
         }
     }
@@ -149,7 +163,18 @@ impl<'a> Worker<'a> {
                 blocked: page.blocked(),
             });
         }
+        if !self.marks.is_empty() {
+            self.place_marks();
+        }
         Ok(())
+    }
+
+    fn place_marks(&mut self) {
+        if let Some(page) = &mut self.page {
+            let places = page.mark(&self.marks);
+            self.revision += 1;
+            self.emit(PageEvent::Marked(places));
+        }
     }
 
     /// Draws one tile that is out of date; false when there is none.
@@ -165,7 +190,7 @@ impl<'a> Worker<'a> {
             return false;
         };
         self.drawn.insert(index, self.revision);
-        if let Some(tile) = page.draw(index) {
+        if let Some(tile) = page.draw(index, self.active) {
             self.emit(PageEvent::Tile(tile));
         }
         true

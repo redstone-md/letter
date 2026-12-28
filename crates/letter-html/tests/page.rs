@@ -40,6 +40,8 @@ fn open(
             background: 0x112233,
             text: 0xffffff,
             link: 0x88aaff,
+            pen: 0x6b5410,
+            pen_active: 0x7f620b,
         },
     });
     page.show(0..1);

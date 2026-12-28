@@ -4,14 +4,28 @@ pub struct PageColors {
     pub background: u32,
     pub text: u32,
     pub link: u32,
+    /// Under words that were marked.
+    pub pen: u32,
+    /// Under the ones that are pointed at.
+    pub pen_active: u32,
 }
 
 impl PageColors {
     /// What senders design for.
-    const PAPER: Self = Self {
+    pub(crate) const PAPER: Self = Self {
         background: 0xffffff,
         text: 0x1a1a1a,
         link: 0x1a56c4,
+        pen: 0xffe07a,
+        pen_active: 0xffd23f,
+    };
+    /// A part of a design with light letters on a dark ground.
+    pub(crate) const NIGHT: Self = Self {
+        background: 0x151b30,
+        text: 0xe9eeff,
+        link: 0x93b3ff,
+        pen: 0x6b5410,
+        pen_active: 0x7f620b,
     };
 }
 

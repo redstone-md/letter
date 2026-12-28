@@ -5,7 +5,9 @@ mod canvas;
 mod document;
 mod engine;
 mod look;
+mod marks;
 mod page;
+mod phrase;
 mod remote;
 mod resources;
 mod threads;
@@ -13,6 +15,7 @@ mod worker;
 
 pub use engine::PageEngine;
 pub use look::{Look, PageColors};
-pub use page::{Page, PageEvent, PageSource, Pointer, Tile};
+pub use page::{Area, Mark, Page, PageEvent, PageSource, Pointer, Tile};
+pub use phrase::Phrase;
 pub use remote::RemotePictures;
 pub use resources::{PictureHandler, PictureLoader};

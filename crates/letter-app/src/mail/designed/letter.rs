@@ -158,6 +158,8 @@ impl DesignedLetter {
             PageEvent::Hover(link) => self.hovered = link,
             PageEvent::Open(link) => cx.open_url(&link),
             PageEvent::Copied(text) => cx.write_to_clipboard(ClipboardItem::new_string(text)),
+            // Nothing is marked yet.
+            PageEvent::Marked(_) => {}
             PageEvent::Failed => self.fail(cx),
         }
         cx.notify();

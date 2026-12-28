@@ -14,7 +14,8 @@ use crate::{
     canvas::Canvas,
     engine::PageEngine,
     look::{Look, is_designed},
-    page::{PageSource, Tile},
+    marks::{self, Pens},
+    page::{Area, Mark, Page, PageSource, Tile},
     resources::PageResources,
     worker::Command,
 };
@@ -46,6 +47,7 @@ pub(crate) struct PageDocument {
     canvas: Canvas,
     look: Look,
     zoom: f32,
+    marked: Vec<(u64, Vec<Area>)>,
     blocked: Arc<AtomicUsize>,
     pub is_designed: bool,
 }
@@ -96,6 +98,7 @@ impl PageDocument {
             canvas: Canvas::default(),
             look,
             zoom: 1.,
+            marked: Vec::new(),
             blocked,
             is_designed,
         };
@@ -150,15 +153,41 @@ impl PageDocument {
         self.blocked.load(Ordering::Relaxed)
     }
 
-    pub fn draw(&mut self, index: usize) -> Option<Tile> {
+    /// Finds the words of the marks in the present layout.
+    pub fn mark(&mut self, marks: &[Mark]) -> Vec<(u64, Vec<Area>)> {
+        self.marked = marks::place(&self.document, marks, self.zoom);
+        self.marked.clone()
+    }
+
+    pub fn draw(&mut self, index: usize, active: Option<u64>) -> Option<Tile> {
         let scale = self.look.scale;
         let size = (
             (self.look.width.min(WIDEST) * scale).round() as u32,
             (self.height() * scale).ceil() as u32,
         );
-        let background = self.look.colors_for(self.is_designed).background;
-        self.canvas
-            .draw(&mut self.document, index, size, scale, background)
+        let colors = self.look.colors_for(self.is_designed);
+        let document = &mut self.document;
+        let mut tile = self
+            .canvas
+            .draw(document, index, size, scale, colors.background)?;
+        let pens = Pens {
+            own: (!self.is_designed).then_some(colors),
+            scale,
+        };
+        let top = index as f32 * Page::TILE;
+        let (chosen, others): (Vec<_>, Vec<_>) =
+            self.marked.iter().partition(|(id, _)| Some(*id) == active);
+        for (_, areas) in &others {
+            // One pen goes over the same words only once.
+            let is_covered = |area: &Area| chosen.iter().any(|(_, over)| over.contains(area));
+            for area in areas.iter().filter(|area| !is_covered(area)) {
+                marks::draw(&mut tile, top, area, false, pens);
+            }
+        }
+        for area in chosen.iter().flat_map(|(_, areas)| areas) {
+            marks::draw(&mut tile, top, area, true, pens);
+        }
+        Some(tile)
     }
 
     /// The web or mail address a click at this point would open.

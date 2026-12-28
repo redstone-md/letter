@@ -61,6 +61,8 @@ fn look(width: Pixels, window: &Window, cx: &gpui::App) -> Look {
             background: hex(palette.surface),
             text: hex(palette.text),
             link: hex(palette.accent),
+            pen: hex(palette.pen),
+            pen_active: hex(palette.pen_active),
         },
     }
 }

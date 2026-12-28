@@ -11,6 +11,7 @@ use futures::channel::mpsc::{UnboundedReceiver, unbounded};
 use crate::{
     engine::PageEngine,
     look::{Look, has_quotes},
+    phrase::Phrase,
     resources::PictureLoader,
     worker::{Command, Worker},
 };
@@ -39,6 +40,22 @@ pub struct Tile {
     pub pixels: Vec<u8>,
 }
 
+/// Words to mark, under a number that the caller chose.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Mark {
+    pub id: u64,
+    pub phrase: Phrase,
+}
+
+/// A part of the page, in logical pixels from its top left corner.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Area {
+    pub x: f32,
+    pub y: f32,
+    pub width: f32,
+    pub height: f32,
+}
+
 pub enum PageEvent {
     /// The page has a new size. Tiles that follow belong to it.
     Layout {
@@ -55,6 +72,9 @@ pub enum PageEvent {
     /// The user clicked a link.
     Open(String),
     Copied(String),
+    /// Where the marks stand, one area for each line. Words that the page does
+    /// not show have none.
+    Marked(Vec<(u64, Vec<Area>)>),
     /// The page cannot be drawn; its text version still can.
     Failed,
 }
@@ -110,6 +130,17 @@ impl Page {
     /// Answers with `PageEvent::Copied` when text is selected.
     pub fn copy(&self) {
         self.send(Command::Copy);
+    }
+
+    /// Marks words, in place of those marked before. Answered with
+    /// `PageEvent::Marked`, now and after each new layout.
+    pub fn mark(&self, marks: Vec<Mark>) {
+        self.send(Command::Mark(marks));
+    }
+
+    /// Draws one mark stronger than the others.
+    pub fn activate(&self, mark: Option<u64>) {
+        self.send(Command::Activate(mark));
     }
 
     fn send(&self, command: Command) {
