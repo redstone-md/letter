@@ -1,7 +1,10 @@
 use letter_core::Place;
 use serde::{Deserialize, Serialize};
 
-use super::{alert::AlertRequest, case::CaseChange, parties::Party, reason::Reason, text::TextKey};
+use super::{
+    alert::AlertRequest, approval::GateAnswer, case::CaseChange, parties::Party, reason::Reason,
+    text::TextKey,
+};
 
 /// The answer of the rules for one message.
 ///
@@ -20,6 +23,9 @@ pub struct Placement {
     pub alert: Option<AlertRequest>,
     /// How rows of Unclear are folded together.
     pub group: Option<UnclearGroup>,
+    /// What the quiet gate said; `None` when the user approved nothing of this
+    /// sender.
+    pub gate: Option<GateAnswer>,
 }
 
 /// Rows of Unclear that belong on one line. A row without a group stands

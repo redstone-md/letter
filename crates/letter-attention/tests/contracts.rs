@@ -1,9 +1,9 @@
 //! What `mail.db` stores of an analysis comes back unchanged.
 
 use letter_attention::{
-    CaseChange, Facts, Finding, Loss, MailKind, OrganisationId, Party, Place, Placement, Proof,
-    Reason, ReasonValue, Relation, Rule, SenderFacts, Standing, TextFacts, TextKey, TextPrint,
-    UnclearGroup, What, read_records, write_records,
+    CaseChange, ContentMark, Facts, Finding, GateAnswer, Loss, MailKind, OrganisationId, Party,
+    Place, Placement, Proof, Proven, Reason, ReasonValue, Relation, Rule, SenderFacts, Standing,
+    TextFacts, TextKey, TextPrint, UnclearGroup, What, read_records, write_records,
 };
 use letter_core::{AlternativeKind, FactRecord, SectionKind, SourceRange, TextPart};
 
@@ -55,6 +55,8 @@ fn analysis() -> (Facts, Placement) {
         appointment: None,
         failure: None,
         gaps: Vec::new(),
+        state: None,
+        marks: vec![ContentMark::Code],
     };
     let placement = Placement {
         place: Place::Unclear,
@@ -74,6 +76,7 @@ fn analysis() -> (Facts, Placement) {
         case: CaseChange::None,
         alert: None,
         group: Some(UnclearGroup::FirstSeen(party)),
+        gate: Some(GateAnswer::Refused(Proven::HasEveryRequiredSentence)),
     };
     (facts, placement)
 }
@@ -89,6 +92,15 @@ fn an_analysis_survives_its_storage() {
     assert_eq!(stored.reasons, placement.reasons);
     assert_eq!(stored.facts, Some(facts));
     assert_eq!(stored.group, placement.group);
+    assert_eq!(stored.gate, placement.gate);
+    let words = |kind| {
+        records
+            .iter()
+            .find(|it| it.kind == kind)
+            .map(|it| it.value.as_str())
+    };
+    assert_eq!(words(FactRecord::TYPE), Some("infrastructure"));
+    assert_eq!(words(FactRecord::MARK), Some("code"));
 }
 
 #[test]

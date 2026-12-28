@@ -2,6 +2,7 @@ use letter_core::FactRecord;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 use super::{
+    approval::GateAnswer,
     facts::Facts,
     finding::Finding,
     placement::{Placement, UnclearGroup},
@@ -13,6 +14,7 @@ pub const REASON: &str = "reason";
 const FINDING: &str = "finding";
 const FACTS: &str = "facts";
 const GROUP: &str = "group";
+const GATE: &str = "gate";
 
 /// An analysis as it is read back from `mail.db`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -23,6 +25,7 @@ pub struct StoredAnalysis {
     /// message then has to be analysed again.
     pub facts: Option<Facts>,
     pub group: Option<UnclearGroup>,
+    pub gate: Option<GateAnswer>,
 }
 
 /// Puts facts and reasons into the neutral form that `mail.db` stores. Reasons
@@ -37,6 +40,13 @@ pub fn write_records(
     }
     if let Some(group) = &placement.group {
         records.push(record(GROUP, group, None)?);
+    }
+    if let Some(gate) = &placement.gate {
+        records.push(record(GATE, gate, None)?);
+    }
+    records.push(plain(FactRecord::TYPE, facts.kind.word()));
+    for mark in &facts.marks {
+        records.push(plain(FactRecord::MARK, mark.word()));
     }
     for finding in &facts.text.findings {
         records.push(record(FINDING, finding, Some(finding.source))?);
@@ -60,6 +70,16 @@ pub fn read_records(records: &[FactRecord]) -> StoredAnalysis {
         reasons: values(records, REASON).collect(),
         facts,
         group: values(records, GROUP).next(),
+        gate: values(records, GATE).next(),
+    }
+}
+
+/// A line that a search asks for.
+fn plain(kind: &str, word: &str) -> FactRecord {
+    FactRecord {
+        kind: kind.to_owned(),
+        value: word.to_owned(),
+        source: None,
     }
 }
 

@@ -2,6 +2,7 @@
 //! business of `domain`.
 
 pub mod alert;
+pub mod approval;
 pub mod case;
 pub mod deadline;
 pub mod decision;
@@ -9,9 +10,11 @@ pub mod evidence;
 pub mod facts;
 pub mod finding;
 pub mod history;
+pub mod incident;
 mod packed;
 pub mod parties;
 pub mod placement;
+pub mod proposal;
 pub mod reason;
 pub mod records;
 pub mod returns;
