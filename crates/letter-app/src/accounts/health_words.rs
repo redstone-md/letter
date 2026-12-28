@@ -233,7 +233,7 @@ fn parts(session: &Session, some_read: &str) -> (String, Option<String>) {
     } else if read == 1 {
         t!("status.ago", time = span(age)).into_owned()
     } else {
-        t!("status.oldest", time = span(age)).into_owned()
+        t!("status.oldest_short", time = span(age)).into_owned()
     };
     (count, Some(age))
 }

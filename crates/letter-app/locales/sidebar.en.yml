@@ -47,6 +47,7 @@ status:
     few: "%{count} mails left"
     many: "%{count} mails left"
   oldest: "oldest check: %{time} ago"
+  oldest_short: "oldest check: %{time} ago"
 due:
   none: no date
   unsure: date unsure
