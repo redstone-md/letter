@@ -1,6 +1,8 @@
 //! Who writes to the owner of the demo, and when. The mail lies beside this
 //! file in four languages. Everything in it is invented.
 
+use std::borrow::Cow;
+
 use letter_mail::FolderRole;
 
 pub(super) const OWNER: &str = "Mira Sol";
@@ -49,13 +51,13 @@ const FORGER: Person = ("PayService", "service@pay-service-help.example");
 const PAYMENTS: Person = ("Harbour Pay", "news@harbour-pay.example");
 const STRANGER: Person = ("Kateřina Součková", "katerina@souckova.example");
 
-const HOUR: i64 = 60;
-const DAY: i64 = 24 * HOUR;
+pub(super) const HOUR: i64 = 60;
+pub(super) const DAY: i64 = 24 * HOUR;
 
 /// One mail from a file.
 pub(super) struct Letter {
     pub name: &'static str,
-    pub source: &'static str,
+    pub source: Cow<'static, str>,
     pub account: &'static str,
     /// The other side: who wrote it, or whom the owner wrote to.
     pub person: Person,
@@ -65,23 +67,26 @@ pub(super) struct Letter {
     /// The server could confirm the sender.
     pub is_proven: bool,
     pub answers: Option<&'static str>,
+    pub is_newsletter: bool,
 }
 
 macro_rules! letter {
     ($name:literal, $account:expr, $person:expr, $minutes:expr) => {
-        Letter {
+        $crate::app::demo::world::Letter {
             name: $name,
-            source: include_str!(concat!("mails/", $name, ".eml")),
+            source: std::borrow::Cow::Borrowed(include_str!(concat!("mails/", $name, ".eml"))),
             account: $account,
             person: $person,
-            role: FolderRole::Inbox,
+            role: letter_mail::FolderRole::Inbox,
             minutes_ago: $minutes,
             seen: false,
             is_proven: true,
             answers: None,
+            is_newsletter: false,
         }
     };
 }
+pub(super) use letter;
 
 /// Everything except the notices of the provider.
 pub(super) fn letters() -> Vec<Letter> {
@@ -117,7 +122,7 @@ fn sent(letter: Letter) -> Letter {
     }
 }
 
-fn read(letter: Letter) -> Letter {
+pub(super) fn read(letter: Letter) -> Letter {
     Letter {
         seen: true,
         ..letter

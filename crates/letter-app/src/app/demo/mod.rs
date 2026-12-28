@@ -18,6 +18,7 @@ use rust_i18n::t;
 mod files;
 mod newsletter;
 mod post;
+mod repeated;
 mod samples;
 mod servers;
 #[cfg(test)]
@@ -66,7 +67,8 @@ pub fn fill(services: &Services) -> anyhow::Result<()> {
     for letter in world::letters() {
         mails.push(world.letter(letter.name, &letter));
     }
-    mails.extend(world::notices().map(|(name, letter)| world.letter(&name, &letter)));
+    let notices = world::notices().chain(repeated::repeated());
+    mails.extend(notices.map(|(name, letter)| world.letter(&name, &letter)));
     // Oldest first, so replies find the thread they belong to.
     mails.sort_by_key(|mail| mail.at);
     // What came last meets the decisions about earlier mail.
@@ -211,7 +213,7 @@ impl World<'_> {
             at,
             answers: letter.answers,
             is_proven: (!is_sent).then_some(letter.is_proven),
-            is_newsletter: false,
+            is_newsletter: letter.is_newsletter,
         }
         .plain(body.trim());
         Mail {
@@ -269,6 +271,8 @@ impl World<'_> {
             ("attack-over-0", Command::StayVisible),
             ("disk_earlier", Command::StayVisible),
             ("backup", Command::StayVisible),
+            ("down-0", Command::StayVisible),
+            ("up-0", Command::StayVisible),
             ("news", Command::StayVisible),
             ("tent-1", Command::Done),
             ("palette-1", Command::Done),
