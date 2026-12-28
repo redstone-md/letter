@@ -64,6 +64,8 @@ impl DayReader<'_> {
             .map(|part| part.parse().ok().filter(|_| part.len() <= 4))
             .collect::<Option<_>>()?;
         match parts[..] {
+            // "000/1204/26" is the number of a case.
+            [first, second, _] if first <= 31 && second > 99 => None,
             [year, month, day] if year > 31 => Some((Day::exact(date(year, month, day)), at + 1)),
             [first, second, year] => {
                 let year = if year < 100 { year + 2000 } else { year };
@@ -147,7 +149,7 @@ impl DayReader<'_> {
     }
 
     /// 15 January 2027, 15-го января, 5. ledna
-    fn day_then_month(&self, at: usize) -> Option<(Day, usize)> {
+    pub(super) fn day_then_month(&self, at: usize) -> Option<(Day, usize)> {
         let day = small(self.word(at)?, 99)?;
         let month_at = self.skip(at + 1);
         let month = self.month(month_at)?;

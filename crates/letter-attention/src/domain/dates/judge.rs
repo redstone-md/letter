@@ -13,6 +13,10 @@ impl Reader<'_> {
         meaning: Meaning,
         words: Span,
     ) -> Option<Found> {
+        // The foot of a mail names the hours of its help desk.
+        if self.is_in_range(lead, meaning, words) && !context.has_demand_beside(words) {
+            return None;
+        }
         let is_plain = lead == Lead::None && !matches!(meaning, Meaning::Span(_));
         let is_spoken = matches!(meaning, Meaning::Day(day) if day.shape == Shape::Spoken);
         let anchor = context.anchor(words, is_plain, is_plain && is_spoken)?;

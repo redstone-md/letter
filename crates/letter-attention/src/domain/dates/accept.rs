@@ -125,6 +125,13 @@ impl<'a> Context<'a> {
                 .any(|anchor| anchor.kind == Kind::Promise)
     }
 
+    /// Whether a loss or a demand stands in the same sentence. A mere request
+    /// does not count: "call us from 8:00 to 22:00".
+    pub fn has_demand_beside(&self, date: Span) -> bool {
+        self.in_sentence(self.hits.text.sentence_of(date))
+            .any(|anchor| matches!(anchor.kind, Kind::Loss | Kind::Demand))
+    }
+
     /// "Immediately" says something only about its own sentence.
     pub fn belongs_to_sentence(&self, words: Span) -> bool {
         self.anchor(words, true, false).is_some()

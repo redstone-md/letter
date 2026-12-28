@@ -23,6 +23,13 @@ impl DayReader<'_> {
             (Topic::Today, 0),
         ] {
             if let Some(last) = self.marks.starting(topic, at) {
+                // "до вечора п'ятниці", "до вечера 5 января"
+                let named = self
+                    .weekday(last + 1)
+                    .or_else(|| self.day_then_month(last + 1));
+                if topic == Topic::Today && named.is_some() {
+                    return named;
+                }
                 return Some((Day::new(ahead(days), Shape::Spoken), last + 1));
             }
         }

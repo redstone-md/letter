@@ -50,6 +50,13 @@ impl Refusals {
         let (cores, denied) = Self::denials(lexicon, text);
         let mut not_needed = lexicon.find(Topic::NotNeeded, text);
         not_needed.extend(lexicon.find(Topic::AsAsked, text));
+        // "We have not lifted the suspension" takes nothing back.
+        let is_no = |at: usize| {
+            text.word(at)
+                .is_some_and(|word| lexicon.vocabulary.no.has(word))
+        };
+        not_needed
+            .retain(|words| is_no(words.first) || !words.first.checked_sub(1).is_some_and(is_no));
         Self {
             not_needed,
             denied,
