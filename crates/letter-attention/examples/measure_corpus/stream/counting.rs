@@ -1,6 +1,6 @@
 //! Turns what happened into figures for each day.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{CaseState, Ledger};
@@ -41,7 +41,12 @@ impl Player {
     }
 
     pub(super) fn count_told(&mut self) {
+        let entries = self.course.entries.iter().enumerate();
+        let known: HashMap<_, _> = entries.map(|(at, entry)| (entry.number, at)).collect();
         for told in std::mem::take(&mut self.bell.told) {
+            for at in told.mails.iter().filter_map(|number| known.get(number)) {
+                self.course.entries[*at].told_at.get_or_insert(told.at);
+            }
             let Some(day) = self.day_of(told.at) else {
                 continue;
             };

@@ -148,11 +148,12 @@ fn important(text: &mut String, played: &[Played], choose: Choose) {
             text,
             "- {}: out of sight when it came: {} vital, {} other. Taken away by a decision about \
              other mail: {}. Vital without an alert: {silent}, of them inside a row that stood \
-             there already: {in_groups}.",
+             there already: {in_groups}. {}",
             stream.name,
             missed(true),
             missed(false),
             course.swept.len(),
+            delays(&course.entries),
         );
         for entry in course.entries.iter().filter(|entry| {
             entry.sample.expect == Expected::NeedsMe && !is_open(entry.place) && entry.may_be_shown
@@ -176,6 +177,25 @@ fn important(text: &mut String, played: &[Played], choose: Choose) {
         );
     }
     text.push('\n');
+}
+
+/// How soon a notification spoke of the vital mails.
+fn delays(entries: &[Entry]) -> String {
+    let vital = entries.iter().filter(|entry| entry.is_vital);
+    let mut told: Vec<_> = vital
+        .clone()
+        .filter_map(|entry| Some((entry.told_at? - entry.at).num_minutes()))
+        .collect();
+    told.sort_unstable();
+    let within = |minutes| told.iter().filter(|delay| **delay <= minutes).count();
+    format!(
+        "Vital told within 15 minutes: {}, within 3 hours: {}, within 12 hours: {}, ever: {} of {}.",
+        within(15),
+        within(3 * 60),
+        within(12 * 60),
+        told.len(),
+        vital.count(),
+    )
 }
 
 /// The causes are read from the facts a second time, and may disagree.

@@ -19,7 +19,7 @@ const MOST_TOLD: f64 = 5.0;
 
 type Figure = fn(&Day) -> usize;
 
-const FIGURES: [(&str, Figure); 13] = [
+const FIGURES: [(&str, Figure); 14] = [
     ("Unclear rows with new mail", |day| day.rows),
     ("... of them only noise", |day| day.noise_rows),
     ("Unclear rows not there before", |day| day.new_rows),
@@ -32,6 +32,9 @@ const FIGURES: [(&str, Figure); 13] = [
     ("... of them only noise", |day| day.false_told),
     ("repeated notifications", |day| day.repeated),
     ("reminders of cases", |day| day.reminders),
+    ("all sounds: told, repeated, reminders", |day| {
+        day.told + day.repeated + day.reminders
+    }),
     ("decisions of the user", |day| day.decided),
 ];
 
