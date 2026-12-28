@@ -11,7 +11,7 @@ pub use keys::bind_letters;
 pub use state::AreaStates;
 
 use crate::{
-    bulk, command, journal, mail,
+    attention, bulk, command, journal, mail,
     session::{Page, Session},
     settings,
     workspace::Workspace,
@@ -76,10 +76,11 @@ pub trait Area: Sync {
 }
 
 /// Later ones float above earlier ones.
-pub const ALL: [&dyn Area; 8] = [
+pub const ALL: [&dyn Area; 9] = [
     &mail::list::ListArea,
     &mail::composer::WritingArea,
     &mail::groups::GroupsArea,
+    &attention::quiet_preview::QuietArea,
     &bulk::BulkArea,
     &journal::JournalArea,
     &settings::sending::SendingArea,

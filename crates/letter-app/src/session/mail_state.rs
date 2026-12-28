@@ -55,7 +55,7 @@ pub struct MailState {
     /// Large messages whose rest was asked for since the start.
     pub(super) completed: HashSet<MessageId>,
     /// Messages already gone from the lists while the server still moves them.
-    pub(super) moves: Moves,
+    pub moves: Moves,
     pub(super) reloading: Option<Task<()>>,
 }
 

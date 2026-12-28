@@ -59,6 +59,7 @@ impl Session {
                 session.learn_wanted(&key);
             }
             posted(true, session, cx);
+            session.reload(cx);
             session.offer_recall(id, send_after, undo_time, cx);
         });
     }
@@ -118,10 +119,9 @@ impl Session {
         cx: &mut Context<Self>,
     ) {
         let writing = &mut self.writing;
-        writing.unsent = unsent;
-        let is_out = |id| writing.unsent.iter().all(|letter| letter.id != id);
+        let is_out = |id| unsent.iter().all(|letter| letter.id != id);
         let has_sent = writing.on_the_way.iter().any(|(id, _)| is_out(*id));
-        writing.forget_recalled();
+        writing.note(unsent);
         if has_sent {
             self.inform(t!("notice.sent"), cx);
         }

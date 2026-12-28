@@ -30,8 +30,9 @@ pub struct Composer {
 }
 
 impl Composer {
-    pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
-        cx.observe(&session, Self::follow_session).detach();
+    pub fn new(session: Entity<Session>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        cx.observe_in(&session, window, Self::follow_session)
+            .detach();
         let to = cx.new(|cx| TextField::new(t!("compose.to"), cx));
         let subject = cx.new(|cx| TextField::new(t!("compose.subject"), cx));
         let body = cx.new(|cx| {
@@ -75,7 +76,12 @@ impl Composer {
 
     /// Closing the sheet keeps the letter among the drafts, and the next one is
     /// another letter.
-    fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
+    fn follow_session(
+        &mut self,
+        session: Entity<Session>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let is_open = session.read(cx).page == Page::Compose;
         let was_open = std::mem::replace(&mut self.is_open, is_open);
         let wants_other = session.read(cx).writing.to_open.is_some();
@@ -91,7 +97,10 @@ impl Composer {
             let slot = Slot::of(id, letter.files.clone());
             self.keeper
                 .update(cx, |keeper, _| keeper.go_on(letter.clone(), slot));
+            let is_addressed = !letter.draft.to.is_empty();
             self.show(Some(letter), cx);
+            let field = if is_addressed { &self.body } else { &self.to };
+            window.focus(&field.focus_handle(cx), cx);
         }
         cx.notify();
     }

@@ -35,6 +35,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   you. Its numbers add up, a click opens the mail, and it folds into one line.
 - A card beside a case with its date, the words it was read from, its reminders and its
   actions.
+- Drafts are saved while you write, also answers below a mail, and stand together under
+  Drafts with those of other programs. Servers that can replace drafts keep a copy.
+- A letter waits 10 seconds after "Send", or as long as you choose, and can be taken back.
+  One that did not go out stays in sight with the words of the server and a way on.
+- Archive, delete, star and read marks work without a connection and are brought to the
+  server later. Undo takes them back there too.
 - Alerts for cases that need you, with reminders, quiet hours, digests and one repetition;
   they survive a crash, a restart and a sleeping computer.
 - An icon beside the clock, start with the computer, and mail watched without a window.

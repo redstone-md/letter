@@ -90,7 +90,7 @@ impl Workspace {
             list,
             reader: cx.new(|cx| Reader::new(session.clone(), cx)),
             chat: cx.new(|cx| ChatView::new(session.clone(), cx)),
-            composer: cx.new(|cx| Composer::new(session.clone(), cx)),
+            composer: cx.new(|cx| Composer::new(session.clone(), window, cx)),
             accounts: cx.new(|cx| AccountForm::new(session.clone(), cx)),
             mailboxes: cx.new(|cx| HealthPage::new(session.clone(), cx)),
             settings: cx.new(|cx| SettingsPage::new(session.clone(), cx)),

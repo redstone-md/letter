@@ -135,7 +135,9 @@ impl Workspace {
         const STOPS: usize = 500;
         for _ in 0..STOPS {
             step(window, cx);
-            if self.sheets.read(cx).allows_focus(window, cx) {
+            let held = self.session.read(cx).held_focus.as_ref();
+            let is_held = held.is_none_or(|focus| focus.contains_focused(window, cx));
+            if is_held && self.sheets.read(cx).allows_focus(window, cx) {
                 return;
             }
         }

@@ -14,6 +14,7 @@ mod links;
 mod now;
 mod now_lines;
 mod page_top;
+pub mod quiet_preview;
 mod reason_list;
 mod reasons;
 mod reminders;

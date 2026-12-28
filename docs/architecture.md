@@ -52,8 +52,10 @@ Small crates keep these roles in single files instead of folders.
 ```
 src/
 ├── app/        # composition root: Services, gateway, demo data, launch
+│   ├── dispatch/ # changes, drafts and letters on their way to servers
 │   ├── presence/ # alerts, tray, one instance, start with the computer
 │   └── triage/ # rules over both stores: intake, repair, decisions, undo
+├── areas/      # what an area may bring: page, keys, settings, state
 ├── session/    # Session, the state every view observes, and its operations
 ├── workspace/  # window layout, folder and account tree, shortcuts, notices
 ├── attention/  # Now, Unclear, Later, the reasons and the sheets
@@ -61,17 +63,30 @@ src/
 ├── messenger/  # chat list and chat view
 ├── accounts/   # account form and import
 ├── settings/   # settings page
+├── command/, bulk/, journal/ # areas of their own
 └── shared/     # palette, motion, figures, dates, error texts, own UI components
 ```
 
 Views never call the network. They call `Session`, which starts work on a
-Tokio runtime and applies the result on the interface thread. `MailGateway`
-separates changes that must reach a server (`OnlineGateway`) from the demo
-(`LocalGateway`).
+Tokio runtime and applies the result on the interface thread.
+
+Everything the user does to mail goes through `Dispatch`. An act is written to
+`work.db` on one line of work, in the order of the keys, and only then the screen
+says that it is done. `Couriers` bring it to the servers: one worker of marks and
+moves and one of drafts for each account, and one for the outbox. They sleep
+until the next moment they were given or until they are called. `Dispatch` is
+made by the program that holds `letter.lock`, so no letter goes out twice. The
+demo has a `LocalPost`, which files letters without a server.
+
+`MailGateway` fetches the source of a mail and puts a lost one back.
 
 Lists are read from SQLite off the interface thread. Moving, starring and
-deleting change the visible list at once; the server is told afterwards, and
-the list is read again if that fails.
+deleting change the visible list at once; the server is told afterwards. What it
+refuses comes back into the list and is named in the title bar. Search has a
+reading connection of its own, so a list never waits for it.
+
+An `Area` brings a page, letters, a part of the settings or something that floats
+above the window. It stands in one module, and `areas::ALL` names it once.
 
 ## Decisions of the user
 

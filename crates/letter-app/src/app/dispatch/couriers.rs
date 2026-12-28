@@ -193,7 +193,7 @@ impl Worker {
         let credential = self.credentials.of(&self.account).await?;
         let drafts = &self.dispatch.drafts;
         let report = drafts.run(&self.account, &credential, Utc::now()).await?;
-        if !report.news.is_empty() {
+        if report.has_uploaded || !report.news.is_empty() {
             tell(&self.events, DispatchEvent::Drafts(report.news));
         }
         Ok(report.next)

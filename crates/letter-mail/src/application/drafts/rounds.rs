@@ -47,6 +47,7 @@ impl Drafts {
         }
         Ok(DraftReport {
             news: std::mem::take(&mut self.memory().news),
+            has_uploaded: !plan.due.is_empty(),
             next: plan.next,
         })
     }

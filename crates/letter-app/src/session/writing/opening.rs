@@ -4,7 +4,7 @@ use chrono::Utc;
 use gpui::Context;
 use letter_accounts::AccountId;
 use letter_attention::MessageKey;
-use letter_mail::{Draft, DraftId, DraftNews, MailError, Message, MessageId};
+use letter_mail::{Draft, DraftId, DraftNews, Message, MessageId};
 use rust_i18n::t;
 
 use super::{Letter, LetterFile, Sending, Slot};
@@ -17,19 +17,14 @@ impl Session {
     /// Shows a draft in the composer. Its letter does not go out meanwhile.
     pub fn open_draft(&mut self, id: DraftId, cx: &mut Context<Self>) {
         let work = move |dispatch: &Dispatch| {
-            if let Some(letter) = dispatch.letter_of(id)?
-                && dispatch.post.recall(letter.id)?.is_none()
-            {
-                return Err(MailError::AlreadyPosted(letter.id).into());
-            }
-            Ok((dispatch.drafts.open(id)?, dispatch.unsent()?))
+            let unsent = dispatch.hold_back(id)?;
+            Ok((dispatch.drafts.open(id)?, unsent))
         };
         self.write_down(work, cx, |session, opened, cx| {
             let Some((draft, unsent)) = opened else {
                 return;
             };
-            session.writing.unsent = unsent;
-            session.writing.forget_recalled();
+            session.writing.note(unsent);
             if draft.is_none() {
                 return session.inform(t!("drafts.gone"), cx);
             }
@@ -56,13 +51,18 @@ impl Session {
         });
     }
 
-    /// Throws a draft away, with the way back.
+    /// Throws a draft away, with the way back. Its letter does not go out.
     pub fn discard_draft(&mut self, id: DraftId, account: AccountId, cx: &mut Context<Self>) {
-        let work = move |dispatch: &Dispatch| Ok(dispatch.drafts.discard(id, Utc::now())?);
-        self.write_down(work, cx, move |session, done, cx| {
-            if done.is_none() {
+        let work = move |dispatch: &Dispatch| {
+            let unsent = dispatch.hold_back(id)?;
+            dispatch.drafts.discard(id, Utc::now())?;
+            Ok(unsent)
+        };
+        self.write_down(work, cx, move |session, unsent, cx| {
+            let Some(unsent) = unsent else {
                 return;
-            }
+            };
+            session.writing.note(unsent);
             session.call_for_drafts(&account);
             session.inform_undoable(t!("drafts.discarded"), cx, move |session, cx| {
                 let work = move |dispatch: &Dispatch| Ok(dispatch.drafts.restore(id)?);
