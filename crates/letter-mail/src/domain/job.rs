@@ -1,0 +1,209 @@
+use chrono::{DateTime, Utc};
+use letter_accounts::AccountId;
+use letter_core::MessageKey;
+use serde::{Deserialize, Serialize};
+
+use super::folder::FolderRole;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct JobId(pub i64);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct StepId(pub i64);
+
+/// One thing the user or somebody else did to any number of messages on the
+/// servers. It is written down before the first command goes out, so that it
+/// goes on after a lost connection or a restart and can be undone exactly.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NewJob {
+    pub origin: JobOrigin,
+    pub change: MailChange,
+    /// Why, for the journal, when it was not the user.
+    pub reason: String,
+    /// The job that this one takes back. `change` is then the change that is
+    /// undone, and the steps restore each message to its own earlier state.
+    pub undo_of: Option<JobId>,
+    /// A small act of the user goes before the rest of a large job.
+    pub is_urgent: bool,
+    /// Nothing goes out before this moment, so that an accidental key can be
+    /// taken back.
+    pub hold_until: Option<DateTime<Utc>>,
+    pub steps: Vec<NewStep>,
+}
+
+/// Who began a job.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum JobOrigin {
+    You,
+    Letter,
+    Filter,
+    Module,
+    Program,
+}
+
+/// What happens to every message of a job.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MailChange {
+    Seen(bool),
+    Flagged(bool),
+    /// Into the folder with this role. On Gmail, the archive means that the
+    /// label of the inbox is taken off.
+    Move(FolderRole),
+    /// Into a folder by its name on the server.
+    MoveTo(String),
+    /// For ever. It cannot be undone, and only the user can begin it.
+    Delete,
+}
+
+/// One command for the server: an account, a folder and at most
+/// `NewStep::LARGEST` messages.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NewStep {
+    pub account: AccountId,
+    /// The name of the folder as the server spells it.
+    pub folder: String,
+    /// The numbering that `StepItem::uid` belongs to.
+    pub uid_validity: u32,
+    pub action: StepAction,
+    pub items: Vec<StepItem>,
+}
+
+impl NewStep {
+    pub const LARGEST: usize = 500;
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum StepAction {
+    Mark {
+        flag: Flag,
+        on: bool,
+    },
+    /// Into a folder by its name on the server.
+    Move {
+        to: String,
+    },
+    /// Gmail only: puts a label on or takes it off.
+    Label {
+        name: String,
+        on: bool,
+    },
+    Delete,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Flag {
+    Seen,
+    Flagged,
+}
+
+/// A message in a step, with its state before, which is what undo restores.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StepItem {
+    pub key: MessageKey,
+    /// `None` for a message that was just moved here and has no number yet; it
+    /// is found by its Message-ID.
+    pub uid: Option<u32>,
+    pub was_seen: bool,
+    pub was_flagged: bool,
+    /// Gmail only.
+    pub labels_before: Vec<String>,
+    /// Its number in the target folder, as `COPYUID` gave it.
+    pub uid_after: Option<u32>,
+    pub outcome: ItemOutcome,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ItemOutcome {
+    #[default]
+    Waiting,
+    Done,
+    /// It was in the wanted state before; undo leaves it alone.
+    Unchanged,
+    Refused,
+    /// Another device changed it meanwhile, and the newer change wins.
+    ChangedElsewhere,
+    /// The server does not have it any more.
+    Gone,
+    /// Several messages, or none, fit; so none was touched.
+    Ambiguous,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum StepState {
+    Waiting,
+    /// The command may have reached the server. After a crash the mailbox is
+    /// looked at before anything is sent again.
+    Sent,
+    Done,
+    Failed,
+    Cancelled,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Step {
+    pub id: StepId,
+    pub job: JobId,
+    pub content: NewStep,
+    pub state: StepState,
+    /// How often it was tried.
+    pub attempts: u32,
+    /// The numbering of the target folder that `uid_after` belongs to.
+    pub uid_validity_after: Option<u32>,
+    pub error: Option<String>,
+}
+
+/// What came out of a step that was sent.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StepResult {
+    /// `Done` or `Failed`.
+    pub state: StepState,
+    pub uid_validity_after: Option<u32>,
+    pub error: Option<String>,
+    /// For each item, in the order of the step: what happened and its number in
+    /// the target folder.
+    pub items: Vec<(ItemOutcome, Option<u32>)>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum JobState {
+    /// Nothing went out yet, so it can be cancelled without a trace.
+    Waiting,
+    Running,
+    /// Every step ended; `JobTally` says how well.
+    Done,
+    Cancelled,
+}
+
+/// A line of the journal.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Job {
+    pub id: JobId,
+    pub at: DateTime<Utc>,
+    pub origin: JobOrigin,
+    pub change: MailChange,
+    pub reason: String,
+    pub undo_of: Option<JobId>,
+    /// The job that took this one back.
+    pub undone_by: Option<JobId>,
+    pub state: JobState,
+    pub tally: JobTally,
+}
+
+/// "36,988 of 37,000, 12 refused". The numbers stay after the items are gone.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct JobTally {
+    pub total: u32,
+    /// `Done` and `Unchanged`.
+    pub done: u32,
+    pub refused: u32,
+    /// `ChangedElsewhere` and `Gone`.
+    pub elsewhere: u32,
+    pub ambiguous: u32,
+}

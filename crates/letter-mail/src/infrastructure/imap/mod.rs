@@ -1,9 +1,10 @@
+mod append;
 mod budget;
-mod changes;
 mod connection;
 mod excerpt;
 mod folders;
 mod login;
+mod moves;
 mod patience;
 mod ranges;
 mod reading;

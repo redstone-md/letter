@@ -1,4 +1,4 @@
-//! Commands that change the mailbox on the server.
+//! Moves, flags and new folders on the server.
 
 use super::{connection::ImapConnection, ranges::uid_set};
 use crate::domain::error::MailError;
@@ -33,19 +33,5 @@ impl ImapConnection {
             self.exchange(&format!("UID EXPUNGE {uid}"), |_| {}).await?;
         }
         Ok(())
-    }
-
-    pub(crate) async fn append_seen(&mut self, folder: &str, raw: &[u8]) -> Result<(), MailError> {
-        let flags = Some("(\\Seen)");
-        Ok(self.session.append(folder, flags, None, raw).await?)
-    }
-
-    /// Puts a message into a folder as if it had just arrived there.
-    pub(crate) async fn append_unread(
-        &mut self,
-        folder: &str,
-        raw: &[u8],
-    ) -> Result<(), MailError> {
-        Ok(self.session.append(folder, None, None, raw).await?)
     }
 }

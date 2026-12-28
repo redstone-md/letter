@@ -1,8 +1,11 @@
 pub mod delivery;
 pub mod downloads;
+pub mod drafts;
 pub mod intake;
+pub mod jobs;
 mod locating;
 mod off_thread;
+pub mod outbox;
 pub mod placer;
 pub mod ports;
 pub mod signature_check;

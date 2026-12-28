@@ -9,7 +9,13 @@ pub use application::{
     downloads::Downloads,
     intake::{Intake, NoIntake},
     placer::Placer,
-    ports::{HealthLog, SyncEvent, SyncObserver},
+    ports::{
+        drafts::DraftStore,
+        jobs::JobLog,
+        outbox::OutboxLog,
+        people::People,
+        sync::{HealthLog, SyncEvent, SyncObserver},
+    },
     signature_check::LocalSignatureCheck,
     sync::{
         account::{AccountSync, SyncServices},
@@ -20,20 +26,33 @@ pub use application::{
 };
 pub use domain::{
     conversation::{Chat, ConversationKeys},
-    draft::Draft,
+    draft::{Draft, DraftFile, DraftFileRole, Original, OriginalText},
     error::MailError,
     folder::{FolderId, FolderRole, MailFolder},
     health::{
         AccountState, DailyTraffic, Failure, FailureKind, FolderCoverage, FolderHealth,
         RemoteCounts,
     },
+    job::{
+        Flag, ItemOutcome, Job, JobId, JobOrigin, JobState, JobTally, MailChange, NewJob, NewStep,
+        Step, StepAction, StepId, StepItem, StepResult, StepState,
+    },
     message::{
         AttachedFile, HtmlBody, IncomingMessage, InlineImage, Message, MessageId, MessageState,
         MessageSummary, PendingMessage, ReadStage, ThreadMember,
     },
+    outgoing::{
+        Filing, NewOutgoing, Outgoing, OutgoingId, OutgoingMail, OutgoingState, Refused, SendResult,
+    },
+    person::{Correspondence, Person, PersonAddress, PersonId, Suggestion},
     placement::{AnalysisRecord, AnalysisState, Arrival, Origin, PlaceCount},
+    query::{
+        Chip, Content, FoundFile, QueryError, QueryErrorKind, SearchQuery, SearchResults,
+        SearchedFolder, Trait,
+    },
     reply_text::ReplyText,
     scope::{ListCursor, MailScope},
+    stored_draft::{DraftId, DraftSummary, ServerCopy, StoredDraft},
 };
 pub use infrastructure::{
     composing::MimeComposer,
