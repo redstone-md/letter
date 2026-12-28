@@ -4,7 +4,6 @@ mod alerts;
 mod cases;
 mod decisions;
 mod doubts;
-mod drafts;
 mod files;
 mod history;
 mod mailbox;

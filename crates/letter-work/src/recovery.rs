@@ -24,11 +24,13 @@ pub struct Recovery {
 
 /// Tables that grow with all mail. They are checked only after a copy failed,
 /// so that a start does not read hundreds of megabytes.
-const LARGE: [&str; 6] = [
+const LARGE: [&str; 8] = [
     "kept",
     "names",
     "observations",
     "observed_texts",
+    "state_notices",
+    "step_items",
     "texts",
     "written",
 ];
