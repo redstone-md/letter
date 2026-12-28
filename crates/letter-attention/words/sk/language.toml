@@ -33,7 +33,19 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "účet", "faktúra", "platba", "objednávka", "zmluva", "dodanie", "termín", "zablokovaný",
-  "zablokujeme", "pozastavený", "ukončená", "výpoveď", "splatnosť", "upomienka", "potvrdenie",
-  "predplatné", "zrušený", "vymazaný",
+  "účet", "účtu", "faktúra", "faktúry", "faktúru", "platba", "platby", "platbu", "objednávka",
+  "objednávky", "objednávku", "zmluva", "zmluvy", "zmluvu", "dodanie", "zásielka", "termín",
+  "termínu", "zablokovaný", "zablokujeme", "pozastavený", "ukončená", "výpoveď", "splatnosť",
+  "upomienka", "nedoplatok", "potvrdenie", "predplatné", "zrušený", "vymazaný", "doména",
+  "server", "služba", "služby", "heslo", "prihlásenie", "karta", "poistenie", "poistka", "pokuta",
+  "žiadosť", "oznámenie", "upozornenie", "pripomienka", "výzva", "správa", "stretnutie",
+  "schôdza", "dokument", "príloha", "ponuka", "odstávka", "výpadok", "zaplaťte", "uhraďte",
+  "pošlite", "potvrďte", "prosíme",
+]
+# What people answer in a word or two.
+answers = [
+  "áno", "nie", "ok", "okej", "jo", "dobre", "dobrý", "deň", "ďakujem", "ďakujeme", "vďaka",
+  "díky", "dík", "pekne", "prosím", "jasné", "rozumiem", "súhlasím", "platí", "dohodnuté",
+  "super", "výborne", "skvelé", "perfektné", "hotovo", "vybavené", "ahoj", "čau", "maj", "sa",
+  "majte", "mám", "to", "môže", "byť",
 ]
