@@ -47,6 +47,8 @@ CREATE TABLE outbox(
   attempts INTEGER NOT NULL DEFAULT 0, result TEXT,         -- JSON
   filing TEXT NOT NULL,
   raw BLOB);                                    -- NULL once sent and filed
+-- A draft goes out once.
+CREATE UNIQUE INDEX outbox_draft ON outbox(draft) WHERE draft IS NOT NULL;
 CREATE INDEX outbox_state ON outbox(state, send_after);
 CREATE INDEX outbox_unfiled ON outbox(id) WHERE state = 'sent' AND filing = 'waiting';
 
