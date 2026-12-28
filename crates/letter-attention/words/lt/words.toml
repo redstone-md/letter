@@ -444,7 +444,7 @@ mine = ["{your} ~ {thing}", "{your} ~ {matter}", "(jums|tau) ~ (priklaus*|suteik
 # Things whose blocking, closing or ending is no loss to the reader.
 other = [
   "atak<n>", "užklaus<n>", "kreipin<n>", "ticket", "užpuolik<n>", "įsilaužėl<n>", "siuntėj<n>", "paveikslėl<n>",
-  "paveiksl<n>", "nuotrauk<n>", "spam", "šlamšt<n>", "brukal<n>", "reklam<n>", "skelbimas spaudoje", "gatv<n>",
+  "paveiksl<n>", "spam", "šlamšt<n>", "brukal<n>", "reklam<n>", "skelbimas spaudoje", "gatv<n>",
   "kel<n>", "kelias", "kelio", "eism<n>", "tilt<n>", "komentar<n>", "filtr<n>", "ugniasien<n>", "užkard<n>",
   "parduotuv<n>", "biuras", "biuro", "biurai", "skyr<n>", "skyrius", "skyriaus", "skyriai", "filial<n>",
   "bibliotek<n>", "restoran<n>", "kavin<n>", "muziej<n>", "akcij<n>", "nuolaid<n>", "išpardavim<n>", "kupon<n>",
