@@ -54,18 +54,21 @@ async fn a_program_that_ends_while_it_empties_a_rebuilt_folder_reads_it_again() 
         .store
         .renew_uid_validity(inbox(&mailbox), 4_000_000_000)
         .expect("an emptied folder");
-    assert!(mailbox.list(FolderRole::Inbox).is_empty());
+    // What was placed stays in sight, without a number on the server.
+    let kept = mailbox.list(FolderRole::Inbox).remove(0);
+    assert_eq!(kept.state.uid, None);
 
     let _running = mailbox.start(PASSWORD, quick());
-    soon("the mail is here again, with its text", LIMIT, || {
+    soon("the mail has its number again", LIMIT, || {
         let listed = mailbox.list(FolderRole::Inbox);
-        listed
-            .first()
-            .is_some_and(|message| message.state.stage == ReadStage::Complete)
+        listed.iter().any(|message| message.state.uid.is_some())
     })
     .await;
-    let origins = mailbox.origins.of("Known");
-    assert!(origins[1..].iter().all(|origin| *origin == Origin::History));
+    let again = mailbox.list(FolderRole::Inbox);
+    assert_eq!(again.len(), 1);
+    assert_eq!(again[0].id, kept.id);
+    assert_eq!(again[0].state.stage, ReadStage::Complete);
+    assert_eq!(mailbox.origins.of("Known"), [Origin::New]);
 }
 
 #[tokio::test(flavor = "multi_thread")]

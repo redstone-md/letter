@@ -4,7 +4,7 @@ use crate::support::{Dovecot, Mailbox, letter};
 
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs Dovecot and root"]
-async fn mail_that_the_provider_deleted_can_be_put_back_into_the_inbox() {
+async fn undecided_mail_that_the_provider_deleted_stays_and_can_be_put_back() {
     let server = Dovecot::start();
     let mailbox = Mailbox::new(server.port, 1);
     mailbox.synchronize().await;
@@ -19,6 +19,12 @@ async fn mail_that_the_provider_deleted_can_be_put_back_into_the_inbox() {
 
     server.empty_inbox();
     mailbox.synchronize().await;
+    let alone = mailbox.list(FolderRole::Inbox);
+    assert_eq!(alone.len(), 1);
+    assert_eq!((alone[0].id, alone[0].state.uid), (before.id, None));
+    let opened = mailbox.store.message(before.id).expect("the message");
+    assert!(opened.body.contains("Body of Undecided"), "{}", opened.body);
+
     Outbox::new(mailbox.store.clone())
         .restore_to_inbox(account, credential, &kept)
         .await
@@ -27,8 +33,8 @@ async fn mail_that_the_provider_deleted_can_be_put_back_into_the_inbox() {
 
     let after = mailbox.list(FolderRole::Inbox);
     assert_eq!(after.len(), 1);
-    // The same key: cases and decisions hold on to it.
-    assert_eq!(after[0].key, before.key);
+    // The same row and the same key: cases and decisions hold on to them.
+    assert_eq!((after[0].id, &after[0].key), (before.id, &before.key));
     assert!(after[0].state.uid.is_some() && after[0].state.uid != before.state.uid);
     assert!(!after[0].state.seen);
 }

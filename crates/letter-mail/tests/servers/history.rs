@@ -149,22 +149,23 @@ async fn a_folder_that_the_server_built_anew_is_read_again_without_alerts() {
     })
     .await;
 
+    let before = mailbox.list(FolderRole::Inbox).remove(0);
     server.renew_inbox();
-    let again = [Origin::New, Origin::History];
-    soon("the mail is read again", LIMIT, || {
-        mailbox.origins.of("Known").starts_with(&again)
+    let renewed = Utc::now();
+    soon("the folder is compared again", LIMIT, || {
+        let covered = mailbox.store.coverage(&mailbox.account.id);
+        covered.expect("a coverage").iter().any(|folder| {
+            folder.folder == before.folder && folder.remote.compared_at > Some(renewed)
+        })
     })
     .await;
-    assert_eq!(mailbox.list(FolderRole::Inbox).len(), 1);
+    let after = mailbox.list(FolderRole::Inbox);
+    assert_eq!(after.len(), 1);
     assert_eq!(
-        mailbox
-            .origins
-            .of("Known")
-            .iter()
-            .filter(|o| **o == Origin::New)
-            .count(),
-        1
+        (after[0].id, after[0].state.uid),
+        (before.id, before.state.uid)
     );
+    assert_eq!(mailbox.origins.of("Known"), [Origin::New]);
 }
 
 #[tokio::test(flavor = "multi_thread")]
