@@ -6,9 +6,10 @@
 
 [![CI](https://github.com/redstone-md/letter/actions/workflows/ci.yml/badge.svg)](https://github.com/redstone-md/letter/actions/workflows/ci.yml)
 
-Letter is a native desktop mail client for macOS, Linux and Windows. It shows
-the same mail as a classic mailbox or as chats, filters spam on your computer,
-and grows with plug-and-play modules, including AI.
+Letter is a native desktop mail client for macOS, Linux and Windows. It reads
+all your mailboxes and brings forward what needs an answer or an action, with
+the date and the reason. The same mail is there as a classic mailbox and as
+chats, and plug-and-play modules, including AI, add more.
 
 </div>
 
@@ -16,7 +17,7 @@ and grows with plug-and-play modules, including AI.
 > Early development. Signing in to Outlook needs a [client ID
 > from Microsoft](docs/domains/accounts.md#registering-letter).
 
-![Messenger view in the dark theme](docs/assets/messenger.png)
+![Now: six cases that need an answer or an action, with the time left](docs/assets/now.png)
 
 ## Table of contents
 
@@ -31,6 +32,11 @@ and grows with plug-and-play modules, including AI.
 
 ## Features
 
+- **Now:** a mail from a sender you know that names a loss, a date or a question becomes a case, with the time left. A case ends when it is settled, not when it is read.
+- **Unclear instead of hidden:** mail that Letter does not understand, or whose sender is not confirmed, stays in sight until you decide.
+- **A reason for everything:** each case quotes the words it was read from, and every decision can be undone.
+- **Alerts that can be trusted:** reminders before a date, quiet hours, a digest for the rest, and a clear word when a mailbox is not read.
+- **A dry run:** `letter dry-run` tries the rules on your real mail and writes a report. It only reads.
 - **Two views of one mailbox:** folders and threads, or a chat per person.
 - **All accounts together:** one inbox for every mailbox, or one at a time.
 - **HTML mail as designed:** drawn without a browser, scripts or tracking.
@@ -43,7 +49,9 @@ and grows with plug-and-play modules, including AI.
 - **An easy move:** accounts are imported from Thunderbird and Mailspring.
 - **Private by default:** no telemetry, remote images only when you ask, passwords in the system keychain.
 
-![Mail view in the light theme](docs/assets/mail.png)
+![A mail beside its case: the date, the consequence and where to answer](docs/assets/case.png)
+
+![Messenger view in the dark theme](docs/assets/messenger.png)
 
 ## Quick start
 
@@ -66,14 +74,16 @@ cargo run --release
 
 Letter asks for an address and a password, or finds accounts in Thunderbird
 and Mailspring. Gmail, iCloud, Outlook, Seznam and other services
-are set up from the address alone. See
+are set up from the address alone. After the first start Letter shows what may still
+need you among old mail. To see how it would sort your mail first, make a
+[dry run](docs/getting-started.md#dry-run). See also
 [connecting a mailbox](docs/getting-started.md#connecting-a-mailbox),
 [shortcuts](docs/getting-started.md#shortcuts) and
 [modules](docs/domains/modules.md).
 
 ## Configuration
 
-The settings page covers themes, density, text size, language, spam, modules
+The settings page covers themes, density, text size, language, alerts, modules
 and AI. The same options, custom themes and environment variables are described
 in [docs/configuration.md](docs/configuration.md).
 
@@ -83,8 +93,8 @@ in [docs/configuration.md](docs/configuration.md).
 crates/
 ├── letter-app/       # GPUI interface and wiring
 ├── letter-mail/      # messages, SQLite store, IMAP, SMTP
-├── letter-attention/ # which mail needs you, and why (being built)
-├── letter-work/      # cases and decisions in work.db (being built)
+├── letter-attention/ # which mail needs you, and why
+├── letter-work/      # cases, decisions, alerts and drafts
 ├── letter-html/      # draws HTML messages
 ├── letter-accounts/  # accounts and secrets
 ├── letter-spam/      # learning spam filter
@@ -100,6 +110,8 @@ examples/modules/     # a module to copy
 - [Getting started](docs/getting-started.md)
 - [Architecture](docs/architecture.md)
 - [Configuration](docs/configuration.md)
+- [How Letter decides what needs you](docs/domains/attention.md)
+- [Mail](docs/domains/mail.md), [accounts](docs/domains/accounts.md) and [spam filter](docs/domains/spam.md)
 - [Modules, AI and MCP](docs/domains/modules.md)
 - [Decisions (ADR)](docs/adr/)
 - [Changelog](CHANGELOG.md)

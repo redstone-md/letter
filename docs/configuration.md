@@ -21,6 +21,7 @@ hand while Letter is closed.
 | data: `work.sqlite3` | Your cases, decisions and everything else that no server has |
 | data: `copies` | Daily copies of `work.sqlite3`, of the last seven days with Letter |
 | data: `opened` | Attachments opened in other programs, kept for a week |
+| data: `dry-run` | Mail of a [dry run](getting-started.md#dry-run), only while it lasts |
 | data: `letter.lock` | Held by the running Letter, so that each data folder has only one |
 | data: `spam.toml` | What the spam filter has learned |
 
@@ -59,6 +60,19 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `modules.options.ai.base-url` | `"http://localhost:11434/v1"` | OpenAI-compatible API |
 | `modules.options.ai.model` | `"llama3.2"` | Model name |
 
+## `accounts.toml`
+
+The Accounts page writes one `[[accounts]]` for each mailbox. These keys may be missing:
+
+| Key | Meaning |
+|---|---|
+| `signature` | The text below your messages |
+| `addresses` | Your other addresses of this mailbox; `*@example.com` stands for a domain |
+| `declined_addresses` | Proposed addresses that you refused |
+| `forwarders` | Your addresses elsewhere that forward to this mailbox. Can be set only here |
+| `result_servers`, `writes_no_results` | What Letter learned about how the server checks senders |
+| `checks_signatures` | Letter [checks signatures itself](domains/mail.md#signatures) |
+
 ## Themes
 
 A theme is a TOML file with a name, a kind and 13 colours. Eleven more are
@@ -83,6 +97,8 @@ it and restart Letter. A broken theme is reported and skipped.
 | `letter` | Opens the window, or brings the one of the running Letter to the front |
 | `letter --background` | Starts without a window, with an icon beside the clock; used when Letter starts with the computer |
 | `letter --demo` | Sample mail, without alerts and without a second start |
+| `letter dry-run` | Tries the rules on your real mail and writes a report, see [its options](getting-started.md#dry-run) |
+| `letter mcp` | Serves local mail to an AI client, read-only, see [modules](domains/modules.md#letter-as-an-mcp-server). `mcp-server` must be on |
 
 ## Environment variables
 

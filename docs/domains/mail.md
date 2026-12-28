@@ -9,8 +9,8 @@ read only the store, so they work offline.
   from its text. Search, the spam filter, chats and AI use the text.
 - After an update that changes the store, mail is downloaded again.
 - A damaged file is kept beside the new one as `mail.sqlite3.damaged`. Letter
-  says so and reads the mail again. Damage that shows while Letter runs is
-  repaired at the next start.
+  says so and reads the mail again, also when the damage shows while it runs.
+  Cases and decisions are in another file ([why](../adr/0004-two-databases.md)).
 - Gmail's All Mail is read as well: mail that a filter kept out of the inbox is
   only there. Starred and Important repeat others and are skipped. Copies of a
   message share its place, which the copy that was read furthest decides.

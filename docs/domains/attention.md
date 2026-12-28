@@ -1,0 +1,192 @@
+# Attention
+
+Letter works with **cases**, not with unread mail. A case exists because somebody waits for
+you, and it ends when it is settled, not when its mail is opened, read or archived. The rules
+are in `letter-attention`, what you decided and what they need to remember in `letter-work`.
+
+Two sentences decide everything else: raising a mail needs one reason, and mail that Letter
+does not understand stays in sight.
+
+## Places
+
+Every received message stands in exactly one place. A place is a mark in the store of Letter;
+the message stays in its folder on the server
+([why](../adr/0005-placement-is-local.md)).
+
+| Place | Meaning | Leaves when |
+|---|---|---|
+| **Needs me** | An open case | You press Done or Later, answer, or the other side closes it |
+| **Unclear** | Letter cannot prove that it is harmless, did not read all of it, or cannot confirm its sender | You decide, or read it on another device before it was deleted there. Never by age |
+| **Later** | Put away until a moment or an answer | One of the two comes |
+| Other mail | Ordinary mail without a demand, found in Mail only | |
+| **Spam** | The spam folder of the server, and what Letter set aside here | You decide |
+
+The code knows a sixth place, `Quiet`, for texts that you agreed to silence. No message gets
+there yet.
+
+## Order of decision
+
+The first step that has an answer wins.
+
+1. A message is stored as Unclear before anything looks at it.
+2. What you decided about exactly this message.
+3. An open or earlier case that it belongs to: same thread, same case number with the same
+   organisation, same invitation, or the same message in another mailbox.
+4. The raise rules below. A rule that is sure opens a case; one that is not leaves the message
+   in Unclear.
+5. What you decided about this text or its sender.
+6. Spam: the filter or the server says so, the sender is new, no rule fired, and it is not
+   confirmed personal mail with a question.
+7. Ordinary mail: everything was read, in a language that Letter knows, and it is an answer
+   without a question, mail of a person you write to, a newsletter that asks for nothing, or a
+   confirmed notice of a known organisation that never writes about servers or domains.
+8. Everything else is Unclear.
+
+The result depends only on the message, your decisions, the version of the rules and the
+history as it was when the message arrived. So Letter can judge old mail again after an
+update, 90 days back.
+
+## Raise rules
+
+| Rule | Speaks when | Opens a case when |
+|---|---|---|
+| My thread | an answer to your mail asks something, or is the answer you waited for | the sender is not contradicted |
+| Loss | the mail names a consequence: locked, closed, expired, overdue, abuse, a fault | the sender is confirmed and known |
+| Date and request | a date stands beside a demand | the same |
+| Known person | somebody you wrote to asks a question | the sender is confirmed |
+| New text | an organisation that writes about servers or domains sends a text you have not decided about, each time it comes | never, it is Unclear |
+| My mail failed | a mail of yours came back | it names a mail you sent |
+| Always bring forward | you chose that for this text | the sender is confirmed |
+| Invitation | a calendar invitation to one of your addresses | the sender is confirmed and known |
+| Not read here | a demand stands in a quoted or forwarded part, in a file Letter did not read, or the mail is encrypted | never, it is Unclear |
+
+- Words and dates are understood in English, Russian, Ukrainian and Czech. `words/*.toml` in
+  `letter-attention` holds them. `neighbours.toml` recognises urgent words of related
+  languages. Other mail is Unclear and never becomes ordinary because it came often.
+- Capitals, red banners and "importance" headers have no weight.
+- A newsletter with urgent words opens no case by them alone. It stands in Unclear on one line
+  with others like it.
+- Every reason is a sentence of the mail or a fact that can be counted. **W** shows all of them.
+
+## Who sent it
+
+The results of a sender check count only when the server of your own mailbox wrote them.
+Letter knows how Gmail signs them and learns the names of other servers from the mail it reads.
+
+| | Means |
+|---|---|
+| Confirmed | DKIM or SPF passed for the domain that you see in From. A bare `dmarc=pass` is not enough |
+| Not confirmed | There is no result. It never says "failed" |
+| Contradicted | There is more than one sender, or the results disagree with it |
+
+An organisation is **known** when you wrote to it, or when three confirmed mails came over at
+least 14 days. While less than 90 days of a mailbox were read, one confirmed mail is enough.
+A person is known when you wrote to that address.
+
+A countdown needs both, a confirmed sender and a known one. In other mail the date stands as
+text until you click it. Links and files of such mail do not open at once: a card shows the real
+address first.
+
+If a server checks nobody, the route of earlier mail has to do, or
+[Letter checks signatures itself](mail.md#signatures).
+
+## Dates
+
+- "Within 24 hours" counts from the arrival, or from the date in the mail when that is earlier
+  by at most three days. "By 15 January" ends with that day, "expires on 15 January" with its
+  beginning.
+- With two readings, such as 03/04, the earlier one counts. The sentence always stands beside
+  the date, and a click on the date corrects it.
+- A date is never made up. A loss without one says so and stands with the cases of today.
+- After its date a case stays and says how long ago that was.
+
+## Cases
+
+- **Done** closes at once. The mail does not move.
+- **Answering** closes a case only if a mail can settle it. A loss, a date, a case number or
+  "please use our form" needs more; the line above the reply says what will happen and can be
+  changed.
+- **The other side** closes a case when a confirmed mail of the same party says as a fact that
+  it is over, and nothing else. "Will be closed if" and "closed: no answer received" close
+  nothing. A case closed this way stays on Now, dimmed, until midnight.
+- **A new mail** in the thread or with the number brings a finished or put-away case back.
+- **Later** ends at its moment, or when they answer. Automatic receipts and absence notes end
+  no wait.
+- The first mail of a case with a ticket number, a thread or both is joined by later ones, also
+  from another of your mailboxes.
+
+## Decisions and their reach
+
+The bar at the bottom names the reach of each decision and takes it back.
+
+| Decision | Reaches |
+|---|---|
+| Done, Later | this case or mail |
+| Needs me | this mail; "always" adds mail with the same text |
+| Stay visible | mail with the same text; for a confirmed person, the address |
+| Spam | a new sender: the address, or the domain of bulk mail. Anybody who wrote normal mail before: this text only |
+| Not a case | mail with the same text opens no case |
+
+"The same text" means equal after numbers, dates and names were masked. A text that only
+resembles a decided one is Unclear again. The journal of decisions is append-only; undo marks a
+line and judges the mail again.
+
+## Alerts
+
+| When | What |
+|---|---|
+| At once | A case with a loss, or a date within the day; your mail came back; a one-time code |
+| Within 10 minutes, together | An answer you waited for, mail you always bring forward, a new text of a provider, urgent mail that is not confirmed but comes by a known way |
+| In the digest | Everything else in Needs me and Unclear |
+
+- An alert at once that nobody opened is repeated one time, after ten minutes. More than five
+  within an hour are told together.
+- A case is reminded of at half and at 85 % of the time left, a loss without a date after four
+  hours, an invitation 15 minutes before it begins. A reminder that would
+  fall into the quiet hours comes before or after them, as long as that is in time.
+- In the quiet hours only a case that ends by the next morning rings, and a loss without a date
+  from an organisation that may wake you.
+- Mail that is not confirmed raises at most five alerts a day for one organisation, so a flood
+  of forgeries does not ring all day. A different mail has its own alert, so a forgery does not
+  use up that of the real one.
+- A mailbox that is not read is told after 15 minutes, a refused password at once.
+- What came while Letter was closed or the computer slept is told at the start, together and
+  with its age.
+
+Times are in [`settings.toml`](../configuration.md#settingstoml).
+
+## Safety nets
+
+- **Balance.** Every hour the number of received messages is compared with the sum of the
+  places, and cases with their messages. What does not fit is repaired, or Now says how many
+  messages have no place.
+- **Mailboxes.** "Nothing needs you" is said only when every mailbox was read. Otherwise the
+  sentence names those that were not.
+- **Kept copies.** The source of each message in Needs me, Unclear and Later is held in
+  `work.sqlite3`, whatever the server does with it, and released 30 days after it was settled.
+  Of messages above 25 MB the first megabyte is kept.
+- **Spam folders** are read as well. A demand in one is placed like any other, with the note
+  that it was found in spam.
+- **Read, not answered.** Yesterday's mail of people you know that was read and not answered
+  stands on Now for one day.
+
+## What can still be missed
+
+- A demand that stands only in a picture or a file, from a sender you do not know.
+- Unconfirmed mail of an unknown person in the spam folder of the server.
+- A loss without a date at night, from an organisation that may not wake you: it rings in the
+  morning.
+- Everything while the computer is off or Letter does not run. The next start tells it.
+
+## Limits of this version
+
+- Your servers and domains cannot be entered yet. The rules already know what to do with their
+  names, but only the demo has some.
+- Domains that belong to one organisation cannot be joined yet, and organisations cannot be
+  marked as important. Letter finds out by itself which ones write about servers and domains.
+
+## Trying the rules
+
+`letter dry-run` runs them over your real mail and writes a report, without changing anything:
+[a guide](../getting-started.md#dry-run). `measure_corpus` does it with
+[collections of invented mail](../getting-started.md#checks).

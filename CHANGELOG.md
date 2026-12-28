@@ -45,4 +45,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `settings.toml` and `accounts.toml` when a file has a mistake, and says so when the
   disk is full.
 - The status line says how much old mail is still judged again.
+- `letter dry-run` tries the rules on your real mail, read-only, and writes a report.
 - Demo with sample mail, `letter --demo`.

@@ -30,8 +30,8 @@ flowchart TD
 | `letter-core` | Data directories, atomic TOML files, the types every crate uses to talk about a message | [configuration](configuration.md) |
 | `letter-accounts` | Accounts, server presets, secret storage | [accounts](domains/accounts.md) |
 | `letter-mail` | Messages, SQLite store, IMAP, SMTP, synchronisation | [mail](domains/mail.md) |
-| `letter-attention` | Which mail needs the user, and why: the rules and the ports they need | in the crate |
-| `letter-work` | `work.db`, which implements those ports: cases, decisions, history, alerts, health | in the crate |
+| `letter-attention` | Which mail needs the user, and why: the rules and the ports they need | [attention](domains/attention.md) |
+| `letter-work` | `work.db`, which implements those ports: cases, decisions, history, alerts, health, drafts | [two databases](adr/0004-two-databases.md) |
 | `letter-html` | Draws HTML messages into pictures, loads remote pictures | [mail](domains/mail.md#html-messages) |
 | `letter-spam` | The local learning filter | [spam](domains/spam.md) |
 | `letter-settings` | Preferences and themes | [configuration](configuration.md) |
@@ -47,11 +47,16 @@ flowchart TD
 
 Small crates keep these roles in single files instead of folders.
 
+`work.db` and `mail.db` in this guide and in comments are the files `work.sqlite3` and
+`mail.sqlite3`.
+
 ## Inside `letter-app`
 
 ```
 src/
 ├── app/        # composition root: Services, gateway, demo data, launch
+│   ├── demo/   # sample mail for --demo
+│   ├── dry_run/ # the read-only run over real mail and its report
 │   ├── presence/ # alerts, tray, one instance, start with the computer
 │   └── triage/ # rules over both stores: intake, repair, decisions, undo
 ├── session/    # Session, the state every view observes, and its operations
@@ -97,6 +102,13 @@ again, never loses it. What was told, reminded and put off is kept in the tables
 
 The first Letter of a data folder holds `letter.lock` and listens on a local
 socket. A second one hands over its wish to open the window and ends.
+
+## Dry run
+
+`dry_run::Engine` runs the same synchronisation, `TriageIntake` and `Caretaker` as the window
+does, on a `Scratch` home that is deleted at the end. Its `ReadingGateway` refuses every change
+of a server. `Findings` reads the two stores, and `report/` turns them into one HTML page, which
+is replaced every half minute while the run lasts.
 
 ## Motion
 

@@ -41,6 +41,83 @@ also behind a company domain, and shows how it signs in.
   and 587 use STARTTLS, others TLS. A server on `localhost` is used without
   encryption.
 
+## First look
+
+After the first mailbox Letter opens the first look in place of Now: how far each mailbox is
+read, what may still need you among old mail, and two buttons. **Start from today** keeps older
+unread mail in Mail and Search but out of every count; **Keep it all as it is** counts
+everything. Both can be taken back, and the date can be changed in Settings. Nothing changes on
+the servers.
+
+## Dry run
+
+`letter dry-run`, or `cargo run -- dry-run` in the source, tries the rules on your real mail
+and writes one local HTML report: the cases
+Letter would raise, how many lines a day stand in Unclear and why, mailboxes that could not be
+read, time, memory and disk.
+
+- It only reads. Nothing on the servers is marked, moved or sent, and Letter's own cases,
+  settings and mail stay as they are.
+- It downloads the mail once more into the folder `dry-run` beside Letter's data and deletes it
+  at the end. When it is killed, the next run deletes it.
+- The report holds names of senders and dates. Subjects and sentences are in it only with
+  `--with-text`. Read it before you give it to somebody.
+
+| Option | Meaning |
+|---|---|
+| `--report <FILE>` | Where to write. Without it `letter-dry-run-<date>-<time>.html` in the downloads folder |
+| `--with-text` | Adds subjects and the decisive sentences |
+| `--mailbox <ADDRESS>` | Only this mailbox; may be given several times |
+| `--minutes <MINUTES>` | Stops after so long, 1 to 1440; 120 without it |
+| `--language <en or ru>` | Language of the report; without it that of Letter |
+| `--no-open` | Does not open the report in the browser |
+
+### Dry run on Windows
+
+1. Install Git, Rust and the C++ tools in PowerShell, then open a new PowerShell window:
+
+   ```powershell
+   winget install Git.Git
+   winget install Rustlang.Rustup
+   winget install Microsoft.VisualStudio.2022.BuildTools --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+   ```
+
+2. Get the source and see the demo. The first build takes a while:
+
+   ```powershell
+   git clone https://github.com/redstone-md/letter.git
+   cd letter
+   cargo run -- --demo
+   ```
+
+3. Start Letter and connect the mailboxes, by hand or from Thunderbird or Mailspring. The dry
+   run signs in with what you enter here:
+
+   ```powershell
+   cargo run
+   ```
+
+4. End Letter: close the window, and choose **Quit** in the menu of the icon beside the clock if
+   it is there. Some servers allow few connections at a time.
+5. Begin with one mailbox and ten minutes:
+
+   ```powershell
+   cargo run -- dry-run --mailbox you@example.com --minutes 10
+   ```
+
+   The report opens in the browser and renews itself every half minute until the run is over.
+6. Then read all of them. Ctrl+C stops early and still finishes the report:
+
+   ```powershell
+   cargo run -- dry-run
+   ```
+
+7. Look at three things: is a mail missing among the cases that needed you, does Unclear stay
+   below 30 lines a day, and is any mailbox listed under "Not read".
+
+Use the build without `--release` here. A release build for Windows has no console, so it shows
+no progress and does not hear Ctrl+C; the report itself is the same.
+
 ## Shortcuts
 
 Use Cmd instead of Ctrl on macOS.
@@ -94,11 +171,12 @@ cargo test --workspace
 GitHub Actions checks Linux on pull requests and on `main`. Start the workflow
 by hand to check macOS and Windows as well: their minutes cost more.
 
-One test runs against a real IMAP server. It starts its own Dovecot from a
-temporary directory, so it needs `dovecot-imapd` and root:
+Some tests are ignored without a flag, because they run against a real IMAP server. They start
+their own Dovecot from a temporary directory, so they need Linux, `dovecot-imapd` and root:
 
 ```bash
 cargo test -p letter-mail --test servers -- --ignored
+cargo test -p letter-app dry_run -- --ignored
 ```
 
 `measure_corpus` runs collections of invented mail through the real rules and
