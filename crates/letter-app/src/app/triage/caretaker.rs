@@ -6,6 +6,7 @@ use chrono::{DateTime, Local, TimeDelta, Utc};
 use letter_accounts::{Account, AccountId};
 use letter_attention::RunLog;
 use letter_mail::{Intake, MessageId};
+use letter_work::Recovery;
 use tokio::{
     sync::mpsc,
     task::JoinHandle,
@@ -44,6 +45,9 @@ pub enum DeskEvent {
     Learnt(Box<Account>),
     /// The local mail was damaged and is empty now.
     MailLost,
+    /// The cases were damaged and an older copy stands in their place. `None`
+    /// when they cannot be opened any more.
+    WorkDamaged(Option<Recovery>),
     /// So many mails were stored and could not be examined for minutes.
     Stalled(Unexamined),
     Balanced(Balance),
@@ -65,6 +69,7 @@ pub struct Caretaker {
     relearnt: Option<MessageId>,
     /// What `DeskEvent::Stalled` said last.
     told_stalled: Unexamined,
+    is_work_broken: bool,
 }
 
 impl Caretaker {
@@ -78,6 +83,7 @@ impl Caretaker {
             rested_at: None,
             relearnt: None,
             told_stalled: Unexamined::default(),
+            is_work_broken: false,
         }
     }
 
@@ -100,6 +106,7 @@ impl Caretaker {
                     None => return,
                 },
                 () = desk.store.damaged() => self.mend().await,
+                () = desk.work.damaged() => self.mend_work().await,
                 () = desk.intake.stalled.wait() => self.try_again().await,
                 _ = minutes.tick() => self.minute().await,
                 () = tokio::time::sleep_until(next_check) => {
@@ -162,6 +169,26 @@ impl Caretaker {
         }
     }
 
+    /// Goes back to a copy of the cases, and learns from the mail what the
+    /// copy does not know.
+    async fn mend_work(&mut self) {
+        let mended = self.crew.blocking(|desk| Ok(desk.work.mend())).await;
+        match mended {
+            Some(Ok(Some(recovery))) => {
+                self.is_work_broken = false;
+                self.crew.tell(DeskEvent::WorkDamaged(Some(recovery)));
+                self.relearnt = self.crew.blocking(Desk::begin_relearning).await.flatten();
+                self.check().await;
+            }
+            Some(Err(error)) if !self.is_work_broken => {
+                tracing::error!(%error, "no copy of the cases can be opened");
+                self.is_work_broken = true;
+                self.crew.tell(DeskEvent::WorkDamaged(None));
+            }
+            _ => {}
+        }
+    }
+
     async fn catch_up(&self) {
         self.crew.blocking(|desk| desk.catch_up()).await;
         self.crew.tell(DeskEvent::Changed);
@@ -200,6 +227,7 @@ impl Caretaker {
         self.crew.blocking(|desk| desk.repair.press_demands()).await;
         // It may have failed for want of room.
         self.mend().await;
+        self.mend_work().await;
         self.rest().await;
         self.crew.tell(DeskEvent::Minute);
     }

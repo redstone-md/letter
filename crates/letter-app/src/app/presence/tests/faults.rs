@@ -15,6 +15,7 @@ fn not_read(since: &str, needs_user: bool) -> NotRead {
         since: Some(at(since)),
         reason: String::new(),
         needs_user,
+        is_disk_full: false,
     }
 }
 

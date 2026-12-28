@@ -1,15 +1,18 @@
 //! Opens `work.db` and brings it to the current layout.
 
 use std::{
+    cell::RefCell,
     fs,
     path::{Path, PathBuf},
-    sync::{Mutex, MutexGuard, PoisonError},
+    sync::{Mutex, MutexGuard, PoisonError, atomic::AtomicI64},
 };
 
 use chrono::NaiveDate;
 use letter_core::PortError;
-use letter_mail::{CHANGE_MARK, DataFile, keep_a_log};
-use rusqlite::{Connection, OpenFlags, Transaction, TransactionBehavior};
+use letter_mail::{DataFile, keep_a_log};
+use parking_lot::ReentrantMutex;
+use rusqlite::{Connection, OpenFlags};
+use tokio::sync::Notify;
 
 use crate::{
     copies::Copies,
@@ -25,20 +28,41 @@ use crate::{
 /// disk when its method returns.
 #[derive(Debug)]
 pub struct WorkStore {
-    connection: Mutex<Connection>,
+    /// One thread may write several times inside of `together`.
+    pub(crate) writer: ReentrantMutex<RefCell<Connection>>,
     /// Reads while somebody writes. `None` in memory and for a file of a newer
     /// program, which nobody writes.
-    reader: Option<Mutex<Connection>>,
+    pub(crate) reader: Option<Mutex<Connection>>,
     /// The program that could write, when a newer one made the file.
-    needed: Option<String>,
-    files: Option<Files>,
-    recovery: Option<Recovery>,
+    pub(crate) needed: Option<String>,
+    pub(crate) files: Option<Files>,
+    pub(crate) recovery: Mutex<Option<Recovery>>,
+    /// Counts what this program wrote, except that it is still running.
+    pub(crate) changes: AtomicI64,
+    /// Damage was seen since the file was opened.
+    pub(crate) damage: Notify,
+}
+
+/// The log grows to 16 MB before it is written into the file, so that a page
+/// which changes again and again is written there once.
+const SETTINGS: &str = "
+    PRAGMA busy_timeout = 5000;
+    PRAGMA synchronous = FULL;
+    PRAGMA temp_store = MEMORY;
+    PRAGMA wal_autocheckpoint = 4000;
+    PRAGMA journal_size_limit = 67108864;";
+
+pub(crate) struct Opened {
+    pub(crate) connection: Connection,
+    /// The program that could write it.
+    pub(crate) needed: Option<String>,
+    pub(crate) recovery: Option<Recovery>,
 }
 
 #[derive(Debug)]
-struct Files {
-    path: PathBuf,
-    copies: Copies,
+pub(crate) struct Files {
+    pub(crate) path: PathBuf,
+    pub(crate) copies: Copies,
 }
 
 impl WorkStore {
@@ -50,10 +74,30 @@ impl WorkStore {
             fs::create_dir_all(folder)?;
         }
         let copies = Copies::new(copies);
+        let opened = Self::open_file(path, &copies)?;
+        let reader = match &opened.needed {
+            Some(_) => None,
+            None => Some(Mutex::new(Self::reader(path)?)),
+        };
+        Ok(Self {
+            writer: ReentrantMutex::new(RefCell::new(opened.connection)),
+            reader,
+            needed: opened.needed,
+            files: Some(Files {
+                path: path.to_path_buf(),
+                copies,
+            }),
+            recovery: Mutex::new(opened.recovery),
+            changes: AtomicI64::default(),
+            damage: Notify::new(),
+        })
+    }
+
+    pub(crate) fn open_file(path: &Path, copies: &Copies) -> Result<Opened, WorkError> {
         // The window and the server for other programs start together. Two
         // that go back to a copy at once would take each other's file away.
         let turn = DataFile::new(path).turn()?;
-        let open = || Self::connect(path, &copies);
+        let open = || Self::connect(path, copies);
         let has_data = fs::metadata(path).is_ok_and(|file| file.len() > 0);
         let is_lost = !has_data && !copies.newest_first()?.is_empty();
         let opened = if is_lost { None } else { Some(open()) };
@@ -66,23 +110,14 @@ impl WorkStore {
                     ?reason,
                     "the local data is damaged; opening the newest copy"
                 );
-                let (opened, recovery) = recovery::recover(path, &copies, open)?;
+                let (opened, recovery) = recovery::recover(path, copies, open)?;
                 (opened, Some(recovery))
             }
         };
-        let reader = match &needed {
-            Some(_) => None,
-            None => Some(Mutex::new(Self::reader(path)?)),
-        };
         turn.unlock()?;
-        Ok(Self {
-            connection: Mutex::new(connection),
-            reader,
+        Ok(Opened {
+            connection,
             needed,
-            files: Some(Files {
-                path: path.to_path_buf(),
-                copies,
-            }),
             recovery,
         })
     }
@@ -93,17 +128,19 @@ impl WorkStore {
         Migrations::default().run(&mut connection, None)?;
         connection.pragma_update(None, "foreign_keys", true)?;
         Ok(Self {
-            connection: Mutex::new(connection),
+            writer: ReentrantMutex::new(RefCell::new(connection)),
             reader: None,
             needed: None,
             files: None,
-            recovery: None,
+            recovery: Mutex::default(),
+            changes: AtomicI64::default(),
+            damage: Notify::new(),
         })
     }
 
-    /// Set when this start had to go back to a copy.
-    pub fn recovery(&self) -> Option<&Recovery> {
-        self.recovery.as_ref()
+    /// Set when Letter had to go back to a copy since its start.
+    pub fn recovery(&self) -> Option<Recovery> {
+        locked(&self.recovery).clone()
     }
 
     /// The version of Letter that is needed to change anything here; `None`
@@ -162,19 +199,11 @@ impl WorkStore {
             file.clear()?;
         }
         let mut connection = Connection::open(path)?;
-        connection.execute_batch("PRAGMA busy_timeout = 5000; PRAGMA synchronous = FULL;")?;
+        connection.execute_batch(SETTINGS)?;
         keep_a_log(&connection)?;
         Migrations::default().run(&mut connection, Some(copies))?;
         connection.pragma_update(None, "foreign_keys", true)?;
         Ok((connection, None))
-    }
-
-    /// Differs from an earlier number when something was written since.
-    pub fn change_mark(&self) -> Result<i64, PortError> {
-        // Outside of a transaction, which would go on seeing the old state.
-        let connection = locked(self.reader.as_ref().unwrap_or(&self.connection));
-        let mark = connection.query_row(CHANGE_MARK, [], |row| row.get(0));
-        Ok(mark.map_err(WorkError::from)?)
     }
 
     /// Everything the query asks is answered from one moment.
@@ -182,63 +211,33 @@ impl WorkStore {
         &self,
         query: impl FnOnce(&Connection) -> Result<T, WorkError>,
     ) -> Result<T, PortError> {
-        let connection = locked(self.reader.as_ref().unwrap_or(&self.connection));
-        let moment = connection
-            .unchecked_transaction()
-            .map_err(WorkError::from)?;
-        Ok(query(&moment)?)
+        let result = match &self.reader {
+            Some(reader) if !self.is_writing() => at_one_moment(&locked(reader), query),
+            _ => at_one_moment(&self.writer.lock().borrow(), query),
+        };
+        self.heeded(result)
     }
 
-    fn reader(path: &Path) -> Result<Connection, WorkError> {
+    pub(crate) fn reader(path: &Path) -> Result<Connection, WorkError> {
         let reader = Connection::open(path)?;
         reader.pragma_update(None, "busy_timeout", 5000)?;
-        reader.pragma_update(None, "query_only", true)?;
+        reader.execute_batch("PRAGMA temp_store = MEMORY; PRAGMA query_only = ON;")?;
         Ok(reader)
     }
-
-    /// All or nothing: an error or a panic leaves the file as it was.
-    pub(crate) fn write<T>(
-        &self,
-        change: impl FnOnce(&Transaction<'_>) -> Result<T, WorkError>,
-    ) -> Result<T, PortError> {
-        if let Some(needed) = self.needed.clone() {
-            return Err(PortError::ReadOnly { needed });
-        }
-        Ok(commit(&mut locked(&self.connection), change)?)
-    }
-
-    /// `write` for what the mail teaches again. It does not wait for the disk,
-    /// so a power cut may undo the last ones; the next `write` settles them.
-    pub(crate) fn write_repeatable<T>(
-        &self,
-        change: impl FnOnce(&Transaction<'_>) -> Result<T, WorkError>,
-    ) -> Result<T, PortError> {
-        if let Some(needed) = self.needed.clone() {
-            return Err(PortError::ReadOnly { needed });
-        }
-        let mut connection = locked(&self.connection);
-        synchronous(&connection, "NORMAL")?;
-        let result = commit(&mut connection, change);
-        synchronous(&connection, "FULL")?;
-        Ok(result?)
-    }
 }
 
-fn synchronous(connection: &Connection, level: &str) -> Result<(), WorkError> {
-    Ok(connection.pragma_update(None, "synchronous", level)?)
-}
-
-fn commit<T>(
-    connection: &mut Connection,
-    change: impl FnOnce(&Transaction<'_>) -> Result<T, WorkError>,
+fn at_one_moment<T>(
+    connection: &Connection,
+    query: impl FnOnce(&Connection) -> Result<T, WorkError>,
 ) -> Result<T, WorkError> {
-    let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    let result = change(&transaction)?;
-    transaction.commit()?;
-    Ok(result)
+    if !connection.is_autocommit() {
+        return query(connection);
+    }
+    let moment = connection.unchecked_transaction()?;
+    query(&moment)
 }
 
 /// SQLite rolls back an interrupted change, so the data stays valid.
-fn locked(connection: &Mutex<Connection>) -> MutexGuard<'_, Connection> {
-    connection.lock().unwrap_or_else(PoisonError::into_inner)
+pub(crate) fn locked<T>(shared: &Mutex<T>) -> MutexGuard<'_, T> {
+    shared.lock().unwrap_or_else(PoisonError::into_inner)
 }

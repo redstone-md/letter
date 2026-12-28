@@ -25,4 +25,4 @@ pub use mail::{
 };
 pub use paths::{AppPaths, PathsError};
 pub use port_error::PortError;
-pub use toml_file::{StorageError, TomlFile};
+pub use toml_file::{Loaded, StorageError, TomlFile};

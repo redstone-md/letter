@@ -2,9 +2,12 @@
 
 use letter_accounts::{CredentialError, SecretError};
 
-use crate::domain::{
-    error::MailError,
-    health::{Failure, FailureKind},
+use crate::{
+    domain::{
+        error::MailError,
+        health::{Failure, FailureKind},
+    },
+    infrastructure::storage::is_disk_full,
 };
 
 impl Failure {
@@ -24,6 +27,7 @@ impl Failure {
 impl FailureKind {
     pub fn of(error: &MailError) -> Self {
         match error {
+            error if is_disk_full(error) => Self::DiskFull,
             MailError::Busy { kind, .. } => *kind,
             MailError::Authentication(words) => Self::of_login(words),
             MailError::Refused(_) => Self::FolderRefused,

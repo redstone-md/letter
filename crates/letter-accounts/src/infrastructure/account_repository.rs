@@ -1,6 +1,6 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use letter_core::{StorageError, TomlFile};
+use letter_core::{Loaded, StorageError, TomlFile};
 use serde::{Deserialize, Serialize};
 
 use crate::domain::{
@@ -55,6 +55,13 @@ impl AccountRepository {
     /// Every account has a stamp, also when the file is from before stamps.
     pub fn list(&self) -> Result<Vec<Account>, StorageError> {
         Ok(self.load()?.accounts)
+    }
+
+    /// `list` with the reason when the file cannot be used and the accounts
+    /// come from the copy beside it.
+    pub fn list_with_fault(&self) -> Result<(Vec<Account>, Option<StorageError>), StorageError> {
+        let (document, fault) = self.read()?;
+        Ok((document.accounts, fault))
     }
 
     /// Adds the account, or replaces the one with the same address. Returns it
@@ -113,8 +120,18 @@ impl AccountRepository {
     }
 
     fn load(&self) -> Result<AccountsDocument, StorageError> {
-        let mut document = self.file.load()?;
+        self.read().map(|(document, _)| document)
+    }
+
+    /// The user removes accounts here and not in the file, so a file without
+    /// any that had some lost them.
+    fn read(&self) -> Result<(AccountsDocument, Option<StorageError>), StorageError> {
+        let has_accounts = |document: &AccountsDocument| !document.accounts.is_empty();
+        let (mut document, fault) = match self.file.load_or_copy(has_accounts)? {
+            Loaded::File(document) => (document, None),
+            Loaded::Copy(document, fault) => (document, Some(fault)),
+        };
         complete_stamps(&mut document.accounts);
-        Ok(document)
+        Ok((document, fault))
     }
 }

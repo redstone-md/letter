@@ -19,7 +19,7 @@ use super::{
     presence::PresenceState,
     sync::SyncTasks,
 };
-use crate::app::services::Services;
+use crate::app::{presence::FileTrouble, services::Services};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
@@ -96,9 +96,9 @@ pub struct Session {
 impl Session {
     pub fn new(services: Arc<Services>, settings: Settings, cx: &mut Context<Self>) -> Self {
         let accounts = if services.is_online {
-            services.accounts.list()
+            services.accounts.list_with_fault()
         } else {
-            Ok(Services::demo_accounts())
+            Ok((Services::demo_accounts(), None))
         };
         let themes = ThemeCatalog::load(&services.paths.themes_dir());
         let mut session = Self {
@@ -125,11 +125,17 @@ impl Session {
             services,
         };
         match accounts {
-            Ok(mut accounts) => {
+            Ok((mut accounts, fault)) => {
                 complete_stamps(&mut accounts);
                 session.accounts = accounts;
+                if let Some(fault) = fault {
+                    session.tell_trouble(FileTrouble::unreadable(&fault, true));
+                }
             }
-            Err(error) => session.report(error),
+            Err(error) => {
+                session.presence.are_accounts_unknown = true;
+                session.tell_trouble(FileTrouble::unreadable(&error, false));
+            }
         }
         if let Some(problem) = session.themes.problems.first() {
             session.notice = Some(Notice::error(problem));

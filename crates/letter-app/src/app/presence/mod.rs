@@ -33,6 +33,7 @@ mod telling;
 mod tests;
 mod toast;
 mod tray;
+mod trouble;
 mod unheard;
 mod watch;
 #[cfg(windows)]
@@ -45,6 +46,7 @@ pub use self::{
     moments::reminders_of,
     plan::Target,
     toast::{ToastFault, Way},
+    trouble::FileTrouble,
     unheard::tell_unheard,
     watch::watch,
 };
@@ -74,5 +76,7 @@ pub struct TrayState {
     /// Open cases, and alerts without a case that nobody opened.
     pub open: usize,
     pub accounts_not_read: usize,
+    /// The file that names the accounts cannot be used.
+    pub are_accounts_unknown: bool,
     pub language: String,
 }

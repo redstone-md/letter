@@ -60,6 +60,7 @@ mime_guess = "2.0"
 notify = "9.0"
 notify-rust = "4.19"
 oauth2 = { version = "5.0", default-features = false }
+parking_lot = "0.12"
 peniko = "0.6"
 psl = "2.1"
 regex = "1.13"

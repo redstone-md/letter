@@ -2,12 +2,15 @@
 
 use std::{
     fs,
+    panic::{AssertUnwindSafe, catch_unwind},
     path::{Path, PathBuf},
 };
 
 use crate::support::*;
 use chrono::{Days, NaiveDate};
-use letter_attention::{CaseState, KeptCopies, KeptCopy, Ledger, MessageKey, PortError};
+use letter_attention::{
+    CaseState, KeptCopies, KeptCopy, Ledger, MessageKey, PortError, ReturnId, Returns,
+};
 use letter_work::WorkStore;
 use rusqlite::Connection;
 use tempfile::TempDir;
@@ -64,6 +67,31 @@ fn damage(file: &Path) {
     let middle = bytes.len() / 8;
     bytes[middle..].fill(0xA5);
     fs::write(file, bytes).expect("write");
+}
+
+/// Many writes for one wait on the disk. A single one of them may still fail.
+#[test]
+fn writes_together_stand_or_fall_together() {
+    let folder = Folder::new();
+    let store = folder.open();
+    store
+        .together(|| {
+            add_case(&store, 1);
+            assert!(store.brought_back(ReturnId(99), hour(1)).is_err());
+            assert_eq!(cases(&store), 1, "it reads what it wrote");
+            add_case(&store, 2);
+        })
+        .expect("stored");
+    let broken = catch_unwind(AssertUnwindSafe(|| {
+        store.together(|| {
+            add_case(&store, 3);
+            panic!("half of it");
+        })
+    }));
+    assert!(broken.is_err());
+    drop(store);
+
+    assert_eq!(cases(&folder.open()), 2);
 }
 
 #[test]

@@ -30,6 +30,7 @@ impl Look {
         }
         let untold: Vec<&NotRead> = not_read
             .iter()
+            .filter(|it| !it.is_disk_full)
             .filter(|it| it.needs_user || it.since.is_none_or(|since| since + PATIENCE <= now))
             .filter(|it| self.is_untold(it))
             .collect();

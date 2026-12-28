@@ -6,13 +6,14 @@ use super::{
     ToastFault, TrayState, Way, Wish, glance::accounts_not_read, herald::Herald, plan::Plan,
     toast::Card,
 };
+use crate::app::triage::Unexamined;
 
 impl Herald {
     /// Mail that cannot be examined has no alert that a store could keep, so
     /// this one does not ask the stores.
     pub(super) async fn tell_unexamined(&mut self, cx: &mut AsyncApp) {
-        let unexamined = cx.update(|cx| self.session.read(cx).presence.unexamined);
-        if unexamined.count == 0 {
+        let unexamined = cx.update(|cx| self.session.read(cx).unexamined());
+        if unexamined == Unexamined::default() {
             self.has_told_unexamined = false;
         } else if !self.has_told_unexamined {
             let shown = self.toasts.show(Card::unexamined(unexamined), cx).await;
@@ -20,16 +21,21 @@ impl Herald {
         }
     }
 
-    /// Said once: cases stay, and mail that comes meanwhile is told later.
-    pub(super) async fn tell_loss(&mut self, cx: &mut AsyncApp) {
-        let is_lost = cx.update(|cx| {
+    /// One that the desktop did not take is said at the next look.
+    pub(super) async fn tell_troubles(&mut self, cx: &mut AsyncApp) {
+        let untold = cx.update(|cx| {
             self.session.update(cx, |session, _| {
-                std::mem::take(&mut session.presence.is_mail_lost)
+                std::mem::take(&mut session.presence.untold)
             })
         });
-        if is_lost {
-            let shown = self.toasts.show(Card::mail_lost(), cx).await;
-            self.report(shown, cx);
+        for trouble in untold {
+            let shown = self.toasts.show(trouble.card(), cx).await;
+            if !self.report(shown, cx) {
+                cx.update(|cx| {
+                    self.session
+                        .update(cx, |session, _| session.presence.untold.push(trouble));
+                });
+            }
         }
     }
 
@@ -54,6 +60,7 @@ impl Herald {
                 TrayState {
                     open: session.attention.board.needs_me.len() + plan.unanswered,
                     accounts_not_read: accounts_not_read(session).len(),
+                    are_accounts_unknown: session.presence.are_accounts_unknown,
                     language: rust_i18n::locale().to_string(),
                 }
             })

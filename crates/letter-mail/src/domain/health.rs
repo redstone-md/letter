@@ -50,11 +50,13 @@ pub enum FailureKind {
     /// One folder that cannot be opened; the others go on.
     FolderRefused,
     MailboxFull,
+    /// This computer has no room for new mail.
+    DiskFull,
     Other,
 }
 
 impl FailureKind {
-    const NAMES: [(Self, &'static str); 14] = [
+    const NAMES: [(Self, &'static str); 15] = [
         (Self::PasswordRefused, "password_refused"),
         (Self::NotSignedIn, "not_signed_in"),
         (Self::AppPasswordNeeded, "app_password_needed"),
@@ -68,6 +70,7 @@ impl FailureKind {
         (Self::SlowedDown, "slowed_down"),
         (Self::FolderRefused, "folder_refused"),
         (Self::MailboxFull, "mailbox_full"),
+        (Self::DiskFull, "disk_full"),
         (Self::Other, "other"),
     ];
 

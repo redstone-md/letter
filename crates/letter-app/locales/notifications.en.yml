@@ -4,6 +4,7 @@ tray:
   check: Check for mail
   quit: Quit
   nothing: no open cases
+  none_read: "no mailbox is read"
   waiting:
     one: '%{count} case waits for you'
     few: '%{count} cases wait for you'
@@ -67,10 +68,12 @@ alert:
     one: '%{count} mail could not be examined'
     few: '%{count} mails could not be examined'
     many: '%{count} mails could not be examined'
-  unexamined_body: It is in Unclear. Letter tries again by itself.
+  unexamined_body: "The mail itself is here. Letter tries again by itself."
   disk_full: The disk is full
-  disk_full_body: Letter cannot examine new mail until there is room.
+  disk_full_body: "Letter cannot take in new mail until there is room."
   mail_lost: The local copy of your mail was damaged
+  work_damaged: "The file with your cases was damaged"
+  unreadable: "A settings file of Letter cannot be read"
   unheard: Letter is already running but does not answer. End it in the task manager, or restart the computer.
   fault:
     switched_off: This computer does not show Letter's alerts. They are switched off in the settings of the system.

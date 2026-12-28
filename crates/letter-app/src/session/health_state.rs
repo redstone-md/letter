@@ -80,6 +80,13 @@ impl HealthState {
             .all(|mailbox| mailbox.is_read() && mailbox.last_read().is_some())
     }
 
+    /// Whether mail cannot be stored for want of room.
+    pub fn is_disk_full(&self) -> bool {
+        self.mailboxes
+            .values()
+            .any(|mailbox| !mailbox.is_read() && mailbox.reason() == Some(FailureKind::DiskFull))
+    }
+
     pub fn summary(&self) -> HealthSummary {
         let mut summary = HealthSummary {
             total: self.mailboxes.len(),

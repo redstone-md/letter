@@ -5,13 +5,13 @@ use gpui::{
     App, Bounds, Entity, QuitMode, Task, TitlebarOptions, WindowBounds, WindowDecorations,
     WindowHandle, WindowOptions, point, prelude::*, px, size,
 };
-use letter_core::{AppPaths, TomlFile};
+use letter_core::{AppPaths, Loaded, TomlFile};
 use letter_settings::{Settings, ThemeCatalog};
 
 use super::{
     keys::bind_keys,
     presence::{
-        self, APP_ID, APP_NAME, Wish,
+        self, APP_ID, APP_NAME, FileTrouble, Wish,
         instance::{Claim, claim},
     },
     services::Services,
@@ -52,7 +52,7 @@ pub fn run_demo() -> anyhow::Result<()> {
 /// the icon beside the clock until somebody asks for the window.
 pub fn run(in_background: bool) -> anyhow::Result<()> {
     let paths = AppPaths::discover()?;
-    let settings = TomlFile::<Settings>::new(paths.settings_file()).load()?;
+    let (settings, fault) = settings_of(&paths);
     set_language(settings.appearance.language.as_deref());
     let (wishes, wished) = mpsc::unbounded();
     // Held until the end of the process.
@@ -76,6 +76,9 @@ pub fn run(in_background: bool) -> anyhow::Result<()> {
         let session = cx.new(|cx| {
             let mut session = Session::new(services, settings, cx);
             session.presence.wishes = Some(wishes.clone());
+            if let Some(fault) = fault {
+                session.tell_trouble(fault);
+            }
             session
         });
         let (watched, quits) = (session.clone(), wishes.clone());
@@ -89,6 +92,19 @@ pub fn run(in_background: bool) -> anyhow::Result<()> {
         presence::watch(session, (wishes, wished), in_background, cx);
     });
     Ok(())
+}
+
+/// A mistake in the file must not end the watch, so Letter goes on with what
+/// the file held before, or with what a new user gets.
+fn settings_of(paths: &AppPaths) -> (Settings, Option<FileTrouble>) {
+    let (settings, error, has_copy) =
+        match TomlFile::new(paths.settings_file()).load_or_copy(|_| true) {
+            Ok(Loaded::File(settings)) => return (settings, None),
+            Ok(Loaded::Copy(settings, error)) => (settings, error, true),
+            Err(error) => (Settings::default(), error, false),
+        };
+    tracing::error!(%error, has_copy, "the settings cannot be used");
+    (settings, Some(FileTrouble::unreadable(&error, has_copy)))
 }
 
 /// Runs the interface until something quits it.

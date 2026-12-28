@@ -15,10 +15,12 @@ flate2.workspace = true
 letter-attention.workspace = true
 letter-core.workspace = true
 letter-mail.workspace = true
+parking_lot.workspace = true
 rusqlite.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
+tokio.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]

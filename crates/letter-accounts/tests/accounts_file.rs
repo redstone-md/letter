@@ -183,3 +183,34 @@ fn accounts_stand_as_the_user_arranged_them() {
     repository.save(third).expect("saved again");
     assert_eq!(ids(repository.list().expect("loads")), expected);
 }
+
+/// People edit the file by hand, and synchronising tools empty it.
+#[test]
+fn a_file_that_cannot_be_used_does_not_lose_the_accounts() {
+    let path = file("rescued.toml");
+    let copy = file("rescued.last.toml");
+    let broken = file("rescued.broken.toml");
+    let repository = AccountRepository::new(&path);
+    fs::write(&path, "[[accounts]]\nid = ").expect("written");
+    let error = repository.list_with_fault().expect_err("no copy yet");
+    assert_eq!(error.line(), Some(2));
+    fs::write(&path, OLD_FILE).expect("written");
+    assert_eq!(repository.list().expect("read").len(), 2);
+
+    for (damage, line) in [("", None), ("\n[[accounts", Some(2))] {
+        fs::write(&path, damage).expect("written");
+        let (accounts, fault) = repository.list_with_fault().expect("the copy");
+        assert_eq!(accounts.len(), 2);
+        assert_eq!(fault.expect("told").line(), line);
+    }
+    let first = repository.list().expect("read").remove(0);
+    repository.remove(&first.id).expect("removed");
+
+    assert_eq!(fs::read_to_string(&broken).expect("kept"), "\n[[accounts");
+    let last = repository.list_with_fault().expect("read");
+    assert!(last.1.is_none());
+    repository.remove(&last.0[0].id).expect("removed");
+    let (accounts, fault) = repository.list_with_fault().expect("read");
+    assert!(accounts.is_empty() && fault.is_none(), "removed on purpose");
+    fs::remove_file(copy).expect("the copy goes");
+}

@@ -104,6 +104,8 @@ pub(super) struct NotRead {
     pub reason: String,
     /// Only the user can help, so waiting is no use.
     pub needs_user: bool,
+    /// Told on its own, whichever mailbox notices it.
+    pub is_disk_full: bool,
 }
 
 /// What a digest speaks of.

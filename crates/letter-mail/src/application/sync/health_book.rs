@@ -1,6 +1,9 @@
 //! Writes down how the folders of an account answer.
 
-use std::sync::Arc;
+use std::{
+    collections::HashMap,
+    sync::{Arc, Mutex, MutexGuard, PoisonError},
+};
 
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
@@ -25,6 +28,8 @@ pub(super) struct HealthBook {
     account: AccountId,
     log: Arc<dyn HealthLog>,
     observer: Arc<dyn SyncObserver>,
+    /// Since when folders fail. On a full disk the log cannot remember it.
+    failing: Mutex<HashMap<String, DateTime<Utc>>>,
 }
 
 impl HealthBook {
@@ -37,10 +42,16 @@ impl HealthBook {
             account,
             log,
             observer,
+            failing: Mutex::default(),
         }
     }
 
+    fn failing(&self) -> MutexGuard<'_, HashMap<String, DateTime<Utc>>> {
+        self.failing.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
     pub async fn succeeded(&self, folder: &str, role: FolderRole) {
+        self.failing().remove(folder);
         self.save(FolderHealth {
             account: self.account.clone(),
             remote_name: folder.to_owned(),
@@ -68,12 +79,16 @@ impl HealthBook {
         let (last_ok, failing_since) = before.map_or((None, None), |health| {
             (health.last_ok, health.failing_since)
         });
+        let failing_since = *self
+            .failing()
+            .entry(folder.to_owned())
+            .or_insert_with(|| failing_since.unwrap_or_else(Utc::now));
         self.save(FolderHealth {
             account: self.account.clone(),
             remote_name: folder.to_owned(),
             role,
             last_ok,
-            failing_since: failing_since.or_else(|| Some(Utc::now())),
+            failing_since: Some(failing_since),
             failure: Some(failure),
             next_try,
         })

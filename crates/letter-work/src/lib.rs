@@ -7,9 +7,11 @@
 mod copies;
 mod error;
 mod infrastructure;
+mod mending;
 mod migrations;
 mod recovery;
 mod store;
+mod writing;
 
 pub use error::WorkError;
 pub use infrastructure::snapshots::CaseSnapshot;

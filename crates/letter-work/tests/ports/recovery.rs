@@ -11,7 +11,7 @@ use crate::{
     support::*,
 };
 use chrono::Days;
-use letter_attention::{KeptCopies, KeptCopy, MessageKey};
+use letter_attention::{KeptCopies, KeptCopy, Ledger, MessageKey};
 
 fn damage_the_second_half(file: &Path) {
     let mut bytes = fs::read(file).expect("read");
@@ -97,6 +97,30 @@ fn several_programs_may_create_or_repair_the_file_at_once() {
     }
     let recovered = stores.iter().filter(|store| store.recovery().is_some());
     assert_eq!(recovered.count(), 1);
+}
+
+/// The program may run for weeks before somebody starts it again.
+#[test]
+fn damage_is_mended_while_the_file_is_open() {
+    let folder = Folder::new();
+    let store = folder.open();
+    add_case(&store, 1);
+    store.copy_daily(today()).expect("copy");
+    // So that the damage is in the file and not covered by the log.
+    drop(store);
+    let store = folder.open();
+    assert_eq!(store.mend().expect("sound"), None);
+    fs::write(folder.file(), [0xA5; 200_000]).expect("damage");
+
+    assert!(store.case_of(&key(1)).is_err(), "the damage shows");
+    let recovery = store.mend().expect("mended").expect("a copy was opened");
+
+    assert!(recovery.copy_from.is_some());
+    assert_eq!(store.recovery(), Some(recovery));
+    assert_eq!(cases(&store), 1);
+    add_case(&store, 2);
+    drop(store);
+    assert_eq!(cases(&folder.open()), 2);
 }
 
 #[test]

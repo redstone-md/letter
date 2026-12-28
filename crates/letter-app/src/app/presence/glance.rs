@@ -3,7 +3,7 @@
 use chrono::{DateTime, TimeDelta, Utc};
 use gpui::AsyncApp;
 use letter_attention::UnclearGroup;
-use letter_mail::AccountState;
+use letter_mail::{AccountState, FailureKind};
 
 use super::{
     herald::Herald,
@@ -63,6 +63,7 @@ pub(super) fn accounts_not_read(session: &Session) -> Vec<NotRead> {
             since,
             reason: failure_words(mailbox).join(", "),
             needs_user: reason.needs_user(),
+            is_disk_full: reason == FailureKind::DiskFull,
         })
     });
     accounts.collect()

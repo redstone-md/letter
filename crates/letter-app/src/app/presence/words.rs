@@ -35,17 +35,6 @@ pub(super) struct Words {
 }
 
 impl Card {
-    pub fn mail_lost() -> Self {
-        Self {
-            tag: "mail-lost".into(),
-            title: t!("alert.mail_lost").into_owned(),
-            body: t!("notice.mail_rebuilt").into_owned(),
-            buttons: Vec::new(),
-            is_silent: false,
-        }
-    }
-
-    /// Shows the user what an alert looks and sounds like.
     /// Mail that is here and that nobody could examine.
     pub fn unexamined(unexamined: Unexamined) -> Self {
         let (title, body) = if unexamined.is_disk_full {
@@ -69,6 +58,7 @@ impl Card {
         }
     }
 
+    /// Shows the user what an alert looks and sounds like.
     pub fn test() -> Self {
         Self {
             tag: "test".into(),

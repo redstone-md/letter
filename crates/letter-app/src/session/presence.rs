@@ -3,10 +3,10 @@
 use gpui::{AppContext as _, Context, Window};
 use letter_attention::{Ledger as _, ReturnItem};
 
-use super::{Page, Session};
+use super::{Page, Session, notices::Notice};
 use crate::app::{
     presence::{
-        Target, ToastFault, Way, Wish, Wishes,
+        FileTrouble, Target, ToastFault, Way, Wish, Wishes,
         autostart::{self, Autostart},
     },
     triage::{Fault, Unexamined},
@@ -28,8 +28,9 @@ pub struct PresenceState {
     has_rung: bool,
     /// Mails that were stored and could not be examined for minutes.
     pub unexamined: Unexamined,
-    /// The local mail was damaged and is read again.
-    pub is_mail_lost: bool,
+    /// What is wrong with the files and was not said on the desktop yet.
+    pub untold: Vec<FileTrouble>,
+    pub are_accounts_unknown: bool,
 }
 
 /// One line at the lower edge of Now, one at a time.
@@ -46,6 +47,21 @@ impl Session {
     /// Whether Letter goes on when its window is closed.
     pub fn is_watching_on(&self) -> bool {
         self.settings.notifications.keep_watching == Some(true)
+    }
+
+    /// Mail that came and was not examined, or could not even be stored.
+    pub fn unexamined(&self) -> Unexamined {
+        let stored = self.presence.unexamined;
+        Unexamined {
+            is_disk_full: stored.is_disk_full || self.health.is_disk_full(),
+            ..stored
+        }
+    }
+
+    /// Says it in the window now, and on the desktop at the next look.
+    pub(crate) fn tell_trouble(&mut self, trouble: FileTrouble) {
+        self.notice = Some(Notice::error(trouble.words()));
+        self.presence.untold.push(trouble);
     }
 
     pub fn presence_line(&self) -> Option<PresenceLine> {

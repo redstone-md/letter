@@ -40,7 +40,7 @@ error:
   sign_in_again: "The service asks to sign in again: Accounts, then “Sign in again”"
   sign_in_refused: "The service refused the sign-in: %{reason}"
   sign_in_timeout: "Nobody signed in within ten minutes. Try again."
-  disk_full: "The disk is full. Letter cannot examine new mail until there is room."
+  disk_full: "The disk is full. Letter cannot take in new mail until there is room."
   store: "The local data could not be read or written: %{reason}"
   newer_program: "This data needs Letter %{version} or newer"
   smtp: "The message was not sent: %{reason}"
@@ -51,9 +51,14 @@ error:
 notice:
   spam_stays: "Letter no longer moves mail to spam by itself. What looks like spam now only stands under Spam in Letter; nothing moves on the server until you say so."
   work_lost: "The file with your cases and decisions was damaged and there was no copy. Letter starts without them; your mail is all here."
+  work_broken: "The file with your cases is damaged and no copy could be opened. No alerts come. Check that the disk has room, and restart Letter."
   work_restored: "The file with your cases and decisions was damaged. Letter went back to the copy of %{day}."
   work_read_only: "Your cases and decisions were written by a newer Letter. This one shows them, but cannot change them. Install Letter %{version} or newer."
   mail_rebuilt: "The local copy of your mail was damaged. It is being read from your servers again; this may take a while."
+  unreadable_line: "There is a mistake in %{file}, line %{line}."
+  unreadable: "This file cannot be read: %{file}."
+  uses_copy: "Letter goes on with what it held before."
+  has_no_copy: "There is no earlier copy, so it has no effect."
   saved: "Saved: %{path}"
   sending: Sending…
   sent: Sent

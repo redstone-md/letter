@@ -27,7 +27,7 @@ impl RunLog for WorkStore {
     }
 
     fn alive(&self, at: DateTime<Utc>) -> Result<(), PortError> {
-        self.write(|work| {
+        self.write_unnoticed(|work| {
             work.execute(
                 "UPDATE run_log SET last_alive = MAX(last_alive, ?1)
                  WHERE id = (SELECT MAX(id) FROM run_log)",

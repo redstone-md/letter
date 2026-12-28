@@ -13,9 +13,9 @@ use rust_i18n::t;
 use tokio::{sync::mpsc as errands, task::JoinHandle};
 
 use super::{Session, notices::Notice, refreshing::Refreshing};
-use crate::{
-    app::triage::{Caretaker, Crew, DeskEvent, Errand, Fault},
-    shared::dates::DateLabel,
+use crate::app::{
+    presence::FileTrouble,
+    triage::{Caretaker, Crew, DeskEvent, Errand, Fault},
 };
 
 /// Events that come within this time are shown together.
@@ -189,12 +189,16 @@ impl Session {
                 Event::Desk(event) => match event {
                     DeskEvent::Changed => has_new_mail = true,
                     DeskEvent::MailLost => {
-                        self.notice = Some(Notice::error(t!("notice.mail_rebuilt")));
                         // The workers remember folders and numbers of the old
                         // file.
                         self.sync_tasks.accounts.clear();
                         self.start_sync();
-                        self.presence.is_mail_lost = true;
+                        self.tell_trouble(FileTrouble::MailLost);
+                        has_new_mail = true;
+                    }
+                    DeskEvent::WorkDamaged(recovery) => {
+                        let trouble = recovery.map_or(FileTrouble::WorkBroken, FileTrouble::from);
+                        self.tell_trouble(trouble);
                         has_new_mail = true;
                     }
                     DeskEvent::Stalled(unexamined) => {
@@ -245,24 +249,14 @@ impl Session {
     /// Says once what is different about the files since the last start.
     pub(super) fn tell_of_changes(&mut self, cx: &mut Context<Self>) {
         let work = self.services.work.clone();
-        let (text, is_error) = if let Some(version) = work.needed_program() {
-            (t!("notice.work_read_only", version = version), true)
+        if let Some(version) = work.needed_program() {
+            let text = t!("notice.work_read_only", version = version);
+            self.notice = Some(Notice::error(text));
         } else if let Some(recovery) = work.recovery() {
-            let text = match recovery.copy_from {
-                Some(taken) => t!("notice.work_restored", day = DateLabel::new(taken).full()),
-                None => t!("notice.work_lost"),
-            };
-            (text, true)
+            self.tell_trouble(recovery.into());
         } else if self.settings.spam.move_automatically {
             self.change_settings(cx, |settings| settings.spam.move_automatically = false);
-            (t!("notice.spam_stays"), false)
-        } else {
-            return;
-        };
-        if is_error {
-            self.notice = Some(Notice::error(text));
-        } else {
-            self.inform(text, cx);
+            self.inform(t!("notice.spam_stays"), cx);
         }
     }
 }

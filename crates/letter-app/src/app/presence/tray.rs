@@ -93,7 +93,7 @@ impl Tray {
 fn draw(state: &TrayState) -> anyhow::Result<Icon> {
     let envelope = Envelope {
         has_dot: state.open > 0,
-        is_struck: state.accounts_not_read > 0,
+        is_struck: state.accounts_not_read > 0 || state.are_accounts_unknown,
     };
     Ok(Icon::from_rgba(envelope.pixels(), SIZE, SIZE)?)
 }
@@ -105,7 +105,9 @@ fn tooltip(state: &TrayState) -> String {
     } else {
         plural("tray.waiting", state.open as u64)
     }];
-    if state.accounts_not_read > 0 {
+    if state.are_accounts_unknown {
+        parts.push(t!("tray.none_read").into_owned());
+    } else if state.accounts_not_read > 0 {
         parts.push(plural("tray.not_read", state.accounts_not_read as u64));
     }
     format!("{APP_NAME}: {}", parts.join(", "))
