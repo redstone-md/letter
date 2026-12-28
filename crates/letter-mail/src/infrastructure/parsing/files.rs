@@ -56,7 +56,8 @@ impl<'m> Files<'m> {
 
     fn attached(&self) -> impl Iterator<Item = MessagePart<'m>> {
         self.message
-            .attachments()
+            .parts()
+            .filter(is_file)
             // Another form of the text for one mail program.
             .filter(|part| !part.is_content_type("text", "x-amp-html"))
             // The reader sees its text already.
@@ -80,6 +81,12 @@ impl<'m> Files<'m> {
         part.content_id()
             .is_some_and(|id| self.shown.contains(id) && is_picture())
     }
+}
+
+/// A picture or a sound between the texts belongs to the text for the standard.
+/// Here it is a file, unless the page shows it.
+fn is_file(part: &MessagePart<'_>) -> bool {
+    part.is_attachment() || !part.is_text() && !part.is_multipart()
 }
 
 fn described<'m>(parts: impl Iterator<Item = MessagePart<'m>>) -> Vec<Attachment> {
