@@ -1,9 +1,8 @@
-use gpui::{
-    AnyElement, App, Context, Div, Font, FontWeight, Hsla, SharedString, TextRun, Window, div,
-    prelude::*, px,
-};
+use gpui::{AnyElement, App, Context, Div, SharedString, Window, div, prelude::*, px};
 use letter_mail::{FolderRole, Message};
 use rust_i18n::t;
+
+mod room;
 
 use super::{Reader, module_actions};
 use crate::{
@@ -16,17 +15,10 @@ use crate::{
     },
 };
 
-/// Size of the words on a tool.
-const TEXT: f32 = 14.;
-/// What a tool needs beside its words: sign, key, and air.
-const TOOL: f32 = 62.;
-/// The usual width of an action of a module.
-const MODULE: f32 = 150.;
 /// From this width on the address stands beside its stamp.
 const ADDRESS: f32 = 750.;
-/// Everything else in the line: the way back, the position, spam, delete and
-/// star, the account and the two arrows.
-const AROUND: f32 = 480.;
+/// Longer addresses are cut.
+const LONGEST_ADDRESS: f32 = 180.;
 
 impl Reader {
     /// Actions on the open message, followed by those of modules.
@@ -51,7 +43,7 @@ impl Reader {
         } else {
             IconButton::new("spam", IconName::Spam, t!("action.spam"))
         };
-        let has_words = self.fits_words(is_open, is_unclear, window, cx);
+        let has_words = self.fits_words(message, window, cx);
         let tool = |id, icon, label: std::borrow::Cow<'_, str>, key| {
             Tool::new(id, icon, &label, key, has_words)
         };
@@ -155,45 +147,6 @@ impl Reader {
             .child(ends)
     }
 
-    /// Whether the words of all actions fit into the measured pane, in the
-    /// language that is spoken.
-    fn fits_words(&self, is_open: bool, is_unclear: bool, window: &Window, cx: &App) -> bool {
-        let mut labels = vec![
-            t!("letter.reply"),
-            t!("action.archive"),
-            t!("act.later"),
-            t!("act.why"),
-        ];
-        labels.extend(is_open.then(|| t!("act.done")));
-        if is_unclear {
-            labels.extend([t!("act.needs_me"), t!("act.stay_visible")]);
-        }
-        let unit = dp(1.).to_pixels(window.rem_size());
-        let run = |text: &str| TextRun {
-            len: text.len(),
-            font: Font {
-                weight: FontWeight::MEDIUM,
-                ..window.text_style().font()
-            },
-            color: Hsla::default(),
-            background_color: None,
-            underline: None,
-            strikethrough: None,
-        };
-        let words = labels.into_iter().map(|label| {
-            let text = SharedString::from(label.into_owned());
-            let runs = [run(&text)];
-            let line = window
-                .text_system()
-                .shape_line(text, unit * TEXT, &runs, None);
-            line.width + unit * TOOL
-        });
-        let words = words.fold(px(0.), |sum, width| sum + width);
-        let modules = module_actions(&self.session, cx).len() as f32;
-        let needed = words + unit * (AROUND + modules * MODULE);
-        self.width.is_some_and(|width| width >= needed)
-    }
-
     /// The page that an open mail lies on.
     fn back_label(&self, cx: &Context<Self>) -> SharedString {
         let key = match self.session.read(cx).ground {
@@ -206,7 +159,7 @@ impl Reader {
     }
 
     /// `1 of 4`, counted in the list that the message was opened from.
-    fn position(&self, message: &Message, cx: &Context<Self>) -> Option<Div> {
+    fn position_words(&self, message: &Message, cx: &App) -> Option<String> {
         let session = self.session.read(cx);
         let (index, count) = if session.shows_attention() {
             let cursor = session.attention.cursor.as_ref()?;
@@ -219,7 +172,11 @@ impl Reader {
             (index, listed.len())
         };
         let (index, count) = (grouped(index as u64 + 1), grouped(count as u64));
-        let words = t!("letter.position", index = index, count = count);
+        Some(t!("letter.position", index = index, count = count).into_owned())
+    }
+
+    fn position(&self, message: &Message, cx: &Context<Self>) -> Option<Div> {
+        let words = self.position_words(message, cx)?;
         let color = Palette::of(cx).muted;
         Some(
             div()
@@ -227,7 +184,7 @@ impl Reader {
                 .whitespace_nowrap()
                 .type_note()
                 .text_color(color)
-                .child(words.into_owned()),
+                .child(words),
         )
     }
 
@@ -251,7 +208,7 @@ impl Reader {
                 .children(account_stamp(session, &message.account, 16.))
                 .when(is_roomy, |this| {
                     let address = account.address.clone();
-                    this.child(div().max_w(dp(180.)).truncate().child(address))
+                    this.child(div().max_w(dp(LONGEST_ADDRESS)).truncate().child(address))
                 }),
         )
     }
