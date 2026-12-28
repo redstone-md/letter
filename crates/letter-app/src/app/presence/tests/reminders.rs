@@ -83,3 +83,24 @@ fn in_one_hour_means_in_one_hour_even_after_a_restart() {
     let told = reminders(&mut computer, "2 09:30", "2 10:30");
     assert_eq!(times(&told), [at("2 10:05")]);
 }
+
+#[test]
+fn a_night_never_makes_one_reminder_of_two() {
+    // Half of the time is over at 23:00 and 85 % at 03:12.
+    let mut computer = with_case(ticket(due(at("3 05:00"), DeadlineBasis::On)));
+    let told = reminders(&mut computer, "2 17:00", "3 02:00");
+    assert_eq!(times(&told), [at("2 19:30"), at("2 21:59")]);
+}
+
+/// The battery of a clock is empty, and the next year stands on it for an hour.
+#[test]
+fn a_clock_that_was_far_ahead_silences_nothing() {
+    let mut computer = with_case(ticket(due(at("2 19:00"), DeadlineBasis::On)));
+    computer.tell(at("2 09:00"));
+    let next_year = at("2 10:00") + TimeDelta::days(365);
+    computer.tell(next_year);
+    computer.tell(next_year + TimeDelta::minutes(1));
+
+    let told = reminders(&mut computer, "2 10:05", "2 21:00");
+    assert_eq!(told.len(), 2, "{:?}", times(&told));
+}

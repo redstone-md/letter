@@ -39,6 +39,7 @@ pub use evidence::{EvidenceMaker, local_zone};
 pub use fault::Fault;
 pub use mailbox_notes::MailboxNotes;
 pub use prospect::{Extent, Prospect};
+pub use stalled::Unexamined;
 
 use self::{affected::Affected, comeback::Comeback, intake::TriageIntake, repair::Repair};
 use super::spam_filter::SpamFilter;

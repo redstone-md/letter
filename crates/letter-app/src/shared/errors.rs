@@ -1,6 +1,6 @@
 use letter_accounts::{AccountError, CredentialError, SecretError};
 use letter_attention::PortError;
-use letter_mail::MailError;
+use letter_mail::{MailError, is_disk_full};
 use letter_modules::ModuleError;
 use letter_work::WorkError;
 use rust_i18n::t;
@@ -10,6 +10,9 @@ use crate::app::triage::Fault;
 /// Explains an error in the user's language. Rare technical errors keep their
 /// English text, which is also what a bug report needs.
 pub fn describe(error: &anyhow::Error) -> String {
+    if is_disk_full(error.as_ref()) {
+        return t!("error.disk_full").into_owned();
+    }
     let known = if let Some(error) = error.downcast_ref::<MailError>() {
         describe_mail(error)
     } else if let Some(error) = error.downcast_ref::<CredentialError>() {

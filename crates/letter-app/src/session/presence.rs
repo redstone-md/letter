@@ -9,7 +9,7 @@ use crate::app::{
         Target, ToastFault, Way, Wish, Wishes,
         autostart::{self, Autostart},
     },
-    triage::Fault,
+    triage::{Fault, Unexamined},
 };
 
 /// `Session::presence`.
@@ -27,7 +27,7 @@ pub struct PresenceState {
     /// A real alert was shown at some time.
     has_rung: bool,
     /// Mails that were stored and could not be examined for minutes.
-    pub stalled: usize,
+    pub unexamined: Unexamined,
 }
 
 /// One line at the lower edge of Now, one at a time.

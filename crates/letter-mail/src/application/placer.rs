@@ -101,10 +101,11 @@ impl Placer {
         raw: Option<Arc<[u8]>>,
     ) -> Result<Place, MailError> {
         let placed = origin().and_then(|origin| self.go_through(id, origin, raw));
-        if !matches!(placed, Ok(_) | Err(MailError::MessageNotFound(_))) {
-            self.intake.stalled(id);
-        }
-        placed
+        placed.inspect_err(|error| {
+            if !matches!(error, MailError::MessageNotFound(_)) {
+                self.intake.stalled(id, error);
+            }
+        })
     }
 
     fn go_through(
@@ -131,7 +132,7 @@ impl Placer {
             Ok(Ok(record)) => record,
             Ok(Err(error)) => {
                 tracing::warn!(%error, id = id.0, "a message waits for its analysis");
-                self.intake.stalled(id);
+                self.intake.stalled(id, &error);
                 return self.store.place_of(id);
             }
             Err(_) => {
@@ -150,7 +151,7 @@ impl Placer {
             Ok(()) => {}
             Err(error) => {
                 tracing::warn!(%error, id = id.0, "an alert waits");
-                self.intake.stalled(id);
+                self.intake.stalled(id, &error);
             }
         }
         Ok(record.place)

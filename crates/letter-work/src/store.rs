@@ -8,7 +8,7 @@ use std::{
 
 use chrono::NaiveDate;
 use letter_core::PortError;
-use letter_mail::{DataFile, keep_a_log};
+use letter_mail::{CHANGE_MARK, DataFile, keep_a_log};
 use rusqlite::{Connection, OpenFlags, Transaction, TransactionBehavior};
 
 use crate::{
@@ -164,6 +164,14 @@ impl WorkStore {
     }
 
     /// Everything the query asks is answered from one moment.
+    /// Differs from an earlier number when something was written since.
+    pub fn change_mark(&self) -> Result<i64, PortError> {
+        // Outside of a transaction, which would go on seeing the old state.
+        let connection = locked(self.reader.as_ref().unwrap_or(&self.connection));
+        let mark = connection.query_row(CHANGE_MARK, [], |row| row.get(0));
+        Ok(mark.map_err(WorkError::from)?)
+    }
+
     pub(crate) fn read<T>(
         &self,
         query: impl FnOnce(&Connection) -> Result<T, WorkError>,

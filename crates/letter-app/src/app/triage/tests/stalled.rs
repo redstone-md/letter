@@ -17,8 +17,8 @@ impl Intake for Full {
         Err(PortError::unavailable("no room"))
     }
 
-    fn stalled(&self, id: MessageId) {
-        self.0.stalled(id);
+    fn stalled(&self, id: MessageId, reason: &(dyn std::error::Error + 'static)) {
+        self.0.stalled(id, reason);
     }
 }
 

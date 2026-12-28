@@ -12,7 +12,7 @@ use tokio::{
     time::{Instant, MissedTickBehavior, interval, sleep},
 };
 
-use super::{Balance, Fault, crew::Crew};
+use super::{Balance, Fault, Unexamined, crew::Crew};
 
 const MINUTE: Duration = Duration::from_secs(60);
 /// The run log is written every minute, and a command may have needed another.
@@ -43,7 +43,7 @@ pub enum DeskEvent {
     /// Something was learnt about the server of an account.
     Learnt(Box<Account>),
     /// So many mails were stored and could not be examined for minutes.
-    Stalled(usize),
+    Stalled(Unexamined),
     Balanced(Balance),
     Minute,
     Failed(Fault),
@@ -57,7 +57,7 @@ pub struct Caretaker {
     /// More waits to be judged than one step does.
     is_behind: bool,
     /// What `DeskEvent::Stalled` said last.
-    told_stalled: usize,
+    told_stalled: Unexamined,
 }
 
 impl Caretaker {
@@ -67,7 +67,7 @@ impl Caretaker {
             errands,
             fetching: None,
             is_behind: false,
-            told_stalled: 0,
+            told_stalled: Unexamined::default(),
         }
     }
 

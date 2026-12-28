@@ -1,6 +1,7 @@
 //! The files around a SQLite file, for every store of Letter.
 
 use std::{
+    error::Error,
     fs::{self, File},
     io,
     path::{Path, PathBuf},
@@ -88,4 +89,17 @@ pub fn is_damage(error: &rusqlite::Error) -> bool {
         error.sqlite_error_code(),
         Some(ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase)
     )
+}
+
+/// Whether an error of any store means that the disk has no room left.
+pub fn is_disk_full(error: &(dyn Error + 'static)) -> bool {
+    let mut causes = std::iter::successors(Some(error), |error: &&'_ (dyn Error + 'static)| {
+        Error::source(*error)
+    });
+    causes.any(|error| {
+        let database = error.downcast_ref::<rusqlite::Error>();
+        let file = error.downcast_ref::<std::io::Error>();
+        database.and_then(rusqlite::Error::sqlite_error_code) == Some(ErrorCode::DiskFull)
+            || file.is_some_and(|file| file.kind() == std::io::ErrorKind::StorageFull)
+    })
 }

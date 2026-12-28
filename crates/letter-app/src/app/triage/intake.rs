@@ -1,13 +1,18 @@
 //! Takes a message through the rules, in the order that survives a crash.
 
-use std::sync::{Arc, Mutex, PoisonError};
+use std::{
+    error::Error,
+    sync::{Arc, Mutex, PoisonError},
+};
 
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
     AlertBook, AlertLimit, AlertRequest, AlertSort, Case, CaseChange, CaseState, Evidence, History,
     Ledger, MessageKey, Placement, PortError, SenderCheck, Triage, WordRules, write_records,
 };
-use letter_mail::{AnalysisRecord, Intake, MailStore, MessageId, Origin, PendingMessage};
+use letter_mail::{
+    AnalysisRecord, Intake, MailStore, MessageId, Origin, PendingMessage, is_disk_full,
+};
 use letter_work::WorkStore;
 
 use super::{
@@ -181,8 +186,8 @@ impl Intake for TriageIntake {
         self.work.request(now, &request).map(|_| ())
     }
 
-    fn stalled(&self, id: MessageId) {
-        self.stalled.add(id);
+    fn stalled(&self, id: MessageId, reason: &(dyn Error + 'static)) {
+        self.stalled.add(id, is_disk_full(reason));
     }
 }
 

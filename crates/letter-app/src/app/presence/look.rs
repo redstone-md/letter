@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
     Alert, AlertBook, AlertCause, AlertSort, Case, CaseId, CaseState, KeptCopies, Ledger,
-    MessageKey, OrganisationId, Party, Place, SignalLog, one_time_code,
+    MessageKey, OrganisationId, Party, Place, one_time_code,
 };
 use letter_mail::{MailError, MailStore, Message};
 use letter_settings::NotificationSettings;
@@ -13,6 +13,7 @@ use letter_work::WorkStore;
 
 use super::{
     clock::DayClock,
+    moments::notes,
     plan::{Counts, NotRead},
 };
 use crate::app::triage::{Fault, local_zone};
@@ -39,6 +40,14 @@ pub(super) struct Glance {
     pub is_waking: bool,
 }
 
+impl Glance {
+    fn count_vanishing(&mut self, count: u64) {
+        if let Some(counts) = &mut self.counts {
+            counts.vanishing = count;
+        }
+    }
+}
+
 /// The mail behind an alert.
 #[derive(Debug, Clone)]
 pub(super) struct Letter {
@@ -51,6 +60,8 @@ pub(super) struct Letter {
 
 pub(super) struct Look {
     pub glance: Glance,
+    /// Mail that its server will delete soon.
+    pub vanishing: u64,
     pub zone: chrono_tz::Tz,
     pub due: Vec<Alert>,
     /// Shown, and not opened yet.
@@ -95,13 +106,13 @@ impl Look {
                 letters.insert(key.clone(), letter);
             }
         }
-        if let Some(counts) = &mut glance.counts {
-            let vanishing = work.vanishing_before(now + VANISHING)?;
-            counts.vanishing = u64::try_from(vanishing.len()).unwrap_or(u64::MAX);
-        }
+        let vanishing = work.vanishing_before(now + VANISHING)?.len();
+        let vanishing = u64::try_from(vanishing).unwrap_or(u64::MAX);
+        glance.count_vanishing(vanishing);
         let organisations = work.organisations()?.into_iter();
         Ok(Self {
             glance,
+            vanishing,
             zone: local_zone(),
             due,
             unanswered,
@@ -111,10 +122,17 @@ impl Look {
                 .filter(|it| it.may_wake)
                 .map(|it| it.id)
                 .collect(),
-            signals: work.signals()?,
+            signals: notes(work, now)?,
             recent: Vec::new(),
             last_bundle: None,
         })
+    }
+
+    /// The same stores at another moment.
+    pub fn at(mut self, mut glance: Glance) -> Self {
+        glance.count_vanishing(self.vanishing);
+        self.glance = glance;
+        self
     }
 
     pub fn now(&self) -> DateTime<Utc> {

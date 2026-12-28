@@ -1,5 +1,7 @@
 //! When a case is told again, seen from the moment Letter first knew its date.
 
+use std::collections::HashMap;
+
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{Case, DeadlineBasis, PortError, SignalLog as _};
 use letter_settings::NotificationSettings;
@@ -10,6 +12,9 @@ use crate::app::triage::local_zone;
 
 /// Letter's own reminder of a loss without a date.
 const UNDATED: TimeDelta = TimeDelta::hours(4);
+/// "In 1 hour" is the only note about a moment that comes, and clocks differ a
+/// little.
+const LONGEST_NOTE: TimeDelta = TimeDelta::hours(2);
 const BEFORE_INVITATION: TimeDelta = TimeDelta::minutes(15);
 
 /// One moment at which a case is told again.
@@ -34,7 +39,8 @@ pub fn reminders_of(
     if due_of(case).is_none() && !is_loss(case) {
         return Ok(Vec::new());
     }
-    let seen = work.signals()?.get(&seen_note(&notes_of(case))).copied();
+    let now = Utc::now();
+    let seen = notes(work, now)?.get(&seen_note(&notes_of(case))).copied();
     let clock = DayClock {
         zone: local_zone(),
         settings,
@@ -65,10 +71,19 @@ pub(super) fn moments(clock: &DayClock, case: &Case, seen: DateTime<Utc>) -> Vec
         .filter(|end| is_whole_day && *end > seen && *end < due)
         .unwrap_or(due);
     let left = aim - seen;
-    vec![
-        moment("half", seen + left / 2, Some(due)),
-        moment("late", seen + left / 20 * 17, Some(due)),
-    ]
+    let late = moment("late", seen + left / 20 * 17, Some(due));
+    let half = moment("half", seen + left / 2, Some(due));
+    if half.at != late.at {
+        return vec![half, late];
+    }
+    // One night moved both to one moment, where the second says nothing. The
+    // first keeps its distance when there is room for it.
+    let half = moment("half", seen + (late.at - seen) / 2, Some(due));
+    if half.at < late.at {
+        vec![half, late]
+    } else {
+        vec![late]
+    }
 }
 
 /// Nobody hears a reminder at night, so it comes before the quiet hours, or
@@ -93,6 +108,17 @@ fn outside_quiet_hours(
 
 fn due_of(case: &Case) -> Option<DateTime<Utc>> {
     case.content.due.as_ref()?.at
+}
+
+/// What was told and when. A clock that was far ahead for a while leaves notes
+/// from the future; they would keep every reminder silent until then.
+pub(super) fn notes(
+    work: &WorkStore,
+    now: DateTime<Utc>,
+) -> Result<HashMap<String, DateTime<Utc>>, PortError> {
+    let mut notes = work.signals()?;
+    notes.retain(|_, at| *at <= now + LONGEST_NOTE);
+    Ok(notes)
 }
 
 /// Another date of the same case has its own reminders.

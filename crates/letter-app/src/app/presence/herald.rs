@@ -18,10 +18,9 @@ use super::linux_toast::Toasts;
 #[cfg(windows)]
 use super::windows_toast::Toasts;
 use super::{
-    ToastFault, TrayState, Way, Wish, Wishes,
-    glance::accounts_not_read,
+    ToastFault, Wishes,
     look::Look,
-    plan::{Pace, Plan, Signal, Target},
+    plan::{Pace, Signal, Target},
     reading::{Reading, SEEN},
     toast::Card,
     words::Words,
@@ -34,7 +33,7 @@ use crate::{
 /// Without news the clock alone may ask for something.
 const PULSE: Duration = Duration::from_secs(30);
 /// What several events change is looked at once.
-const GATHERING: Duration = Duration::from_secs(1);
+const GATHERING: Duration = Duration::from_secs(2);
 /// Between two looks nothing longer happens while the computer is awake.
 const ASLEEP: TimeDelta = TimeDelta::minutes(3);
 /// After the desktop refused.
@@ -81,6 +80,10 @@ pub(super) struct Herald {
     silent_until: Option<DateTime<Utc>>,
     /// Notifications that the desktop did not want, and when to try again.
     refused: HashMap<String, DateTime<Utc>>,
+    /// The stores as they were read last, and the marks they had then.
+    known: Option<((i64, i64), Look)>,
+    /// The user was told of mail that nobody can examine.
+    pub(super) has_told_unexamined: bool,
 }
 
 impl Herald {
@@ -100,6 +103,8 @@ impl Herald {
             is_blind: false,
             silent_until: None,
             refused: HashMap::new(),
+            known: None,
+            has_told_unexamined: false,
         }
     }
 
@@ -145,20 +150,32 @@ impl Herald {
     async fn look(&mut self, cx: &mut AsyncApp) {
         let now = Utc::now();
         self.follow_clock(now);
+        self.tell_unexamined(cx).await;
         let (glance, words) = self.glance(now, cx);
         self.recent.retain(|at| now - *at < TimeDelta::hours(1));
         let (recent, last_bundle) = (self.recent.clone(), self.last_bundle);
         let services = self.services.clone();
+        let known = self.known.take();
         let looking = cx.background_spawn(async move {
-            let mut look = Look::take(glance, &services.store, &services.work)?;
+            let (store, work) = (&services.store, &services.work);
+            // Asked before the stores are read, or a change in between is lost.
+            let marks = (store.change_mark()?, work.change_mark()?);
+            let mut look = match known {
+                // Only time went by, which costs no reading.
+                Some((then, look)) if then == marks => look.at(glance),
+                _ => Look::take(glance, store, work)?,
+            };
             look.recent = recent;
             look.last_bundle = last_bundle;
             let plan = look.plan();
-            plan.settle(&services.work, now)?;
-            Ok::<_, Fault>(plan)
+            plan.settle(work, now)?;
+            Ok::<_, Fault>((plan, (marks, look)))
         });
         let plan = match looking.await {
-            Ok(plan) => plan,
+            Ok((plan, known)) => {
+                self.known = Some(known);
+                plan
+            }
             Err(fault) => {
                 // The next look tries again; nothing was marked as told.
                 tracing::warn!(%fault, "what has to be told is not known");
@@ -237,46 +254,5 @@ impl Herald {
                 code: signal.code,
             },
         );
-    }
-
-    fn withdraw_settled(&mut self, plan: &Plan, cx: &AsyncApp) {
-        let settled: Vec<_> = self
-            .shown
-            .iter()
-            .filter(|(_, shown)| !plan.standing.holds(&shown.target, &shown.alerts))
-            .map(|(tag, _)| tag.clone())
-            .collect();
-        for tag in settled {
-            self.shown.remove(&tag);
-            self.toasts.withdraw(&tag, cx);
-        }
-    }
-
-    fn update_window(&self, plan: &Plan, cx: &mut AsyncApp) {
-        let state = cx.update(|cx| {
-            self.session.update(cx, |session, cx| {
-                session.note_first_alert(plan.has_rung, cx);
-                session.forget_blindness(cx);
-                TrayState {
-                    open: session.attention.board.needs_me.len() + plan.unanswered,
-                    accounts_not_read: accounts_not_read(session).len(),
-                    language: rust_i18n::locale().to_string(),
-                }
-            })
-        });
-        let _closed = self.wishes.unbounded_send(Wish::Show(state));
-    }
-
-    /// Lets the window know whether alerts reach the user.
-    fn report(&self, shown: Result<Way, ToastFault>, cx: &mut AsyncApp) -> bool {
-        if let Err(fault) = &shown {
-            tracing::warn!(%fault, "a notification was not shown");
-        }
-        let is_shown = shown.is_ok();
-        cx.update(|cx| {
-            self.session
-                .update(cx, |session, cx| session.note_way_of_alerts(shown, cx));
-        });
-        is_shown
     }
 }

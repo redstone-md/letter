@@ -1,0 +1,63 @@
+//! What the herald changes on the screen beside its notifications.
+
+use gpui::AsyncApp;
+
+use super::{
+    ToastFault, TrayState, Way, Wish, glance::accounts_not_read, herald::Herald, plan::Plan,
+    toast::Card,
+};
+
+impl Herald {
+    /// Mail that cannot be examined has no alert that a store could keep, so
+    /// this one does not ask the stores.
+    pub(super) async fn tell_unexamined(&mut self, cx: &mut AsyncApp) {
+        let unexamined = cx.update(|cx| self.session.read(cx).presence.unexamined);
+        if unexamined.count == 0 {
+            self.has_told_unexamined = false;
+        } else if !self.has_told_unexamined {
+            let shown = self.toasts.show(Card::unexamined(unexamined), cx).await;
+            self.has_told_unexamined = self.report(shown, cx);
+        }
+    }
+
+    pub(super) fn withdraw_settled(&mut self, plan: &Plan, cx: &AsyncApp) {
+        let settled: Vec<_> = self
+            .shown
+            .iter()
+            .filter(|(_, shown)| !plan.standing.holds(&shown.target, &shown.alerts))
+            .map(|(tag, _)| tag.clone())
+            .collect();
+        for tag in settled {
+            self.shown.remove(&tag);
+            self.toasts.withdraw(&tag, cx);
+        }
+    }
+
+    pub(super) fn update_window(&self, plan: &Plan, cx: &mut AsyncApp) {
+        let state = cx.update(|cx| {
+            self.session.update(cx, |session, cx| {
+                session.note_first_alert(plan.has_rung, cx);
+                session.forget_blindness(cx);
+                TrayState {
+                    open: session.attention.board.needs_me.len() + plan.unanswered,
+                    accounts_not_read: accounts_not_read(session).len(),
+                    language: rust_i18n::locale().to_string(),
+                }
+            })
+        });
+        let _closed = self.wishes.unbounded_send(Wish::Show(state));
+    }
+
+    /// Lets the window know whether alerts reach the user.
+    pub(super) fn report(&self, shown: Result<Way, ToastFault>, cx: &mut AsyncApp) -> bool {
+        if let Err(fault) = &shown {
+            tracing::warn!(%fault, "a notification was not shown");
+        }
+        let is_shown = shown.is_ok();
+        cx.update(|cx| {
+            self.session
+                .update(cx, |session, cx| session.note_way_of_alerts(shown, cx));
+        });
+        is_shown
+    }
+}

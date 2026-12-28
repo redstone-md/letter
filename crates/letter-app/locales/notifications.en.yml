@@ -63,12 +63,18 @@ alert:
       many: '%{count} mails will soon be deleted on their server'
   test_title: This is how an alert looks
   test_body: Did you hear it as well?
+  unexamined:
+    one: '%{count} mail could not be examined'
+    few: '%{count} mails could not be examined'
+    many: '%{count} mails could not be examined'
+  unexamined_body: It is in Unclear. Letter tries again by itself.
+  disk_full: The disk is full
+  disk_full_body: Letter cannot examine new mail until there is room.
   unheard: Letter is already running but does not answer. End it in the task manager, or restart the computer.
   fault:
     switched_off: This computer does not show Letter's alerts. They are switched off in the settings of the system.
     no_answer: This computer does not show Letter's alerts. The desktop does not answer, or it has no program for them.
     unknown: "Letter cannot look up what it has to tell you, so no alerts come: %{reason}."
-    refused: "This computer does not show Letter's alerts: %{reason}."
 presence:
   keep_watching: Keep watching for mail, and start with the computer without a window?
   only_open: Letter only watches while it is open.

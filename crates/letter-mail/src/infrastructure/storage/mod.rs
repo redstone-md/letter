@@ -22,7 +22,7 @@ mod search;
 mod signatures;
 mod sources;
 
-pub use data_file::{DataFile, is_damage};
+pub use data_file::{DataFile, is_damage, is_disk_full};
 pub use log::keep_a_log;
 
 pub(crate) use messages::Novelty;
@@ -61,11 +61,21 @@ impl MailStore {
         self.analysis.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// Differs from an earlier number when something was written since. It
+    /// costs nothing, so whoever would read a lot asks first.
+    pub fn change_mark(&self) -> Result<i64, crate::MailError> {
+        let mark = self.reader().query_row(CHANGE_MARK, [], |row| row.get(0))?;
+        Ok(mark)
+    }
+
     /// For methods that change nothing.
     fn reader(&self) -> MutexGuard<'_, Connection> {
         lock(self.reader.as_ref().unwrap_or(&self.writer))
     }
 }
+
+/// Counts what other connections wrote, and in memory what this one did.
+pub const CHANGE_MARK: &str = "SELECT data_version + total_changes() FROM pragma_data_version";
 
 fn lock(connection: &Mutex<Connection>) -> MutexGuard<'_, Connection> {
     // SQLite rolls back an interrupted statement, so the data stays valid.

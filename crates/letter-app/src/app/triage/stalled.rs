@@ -18,6 +18,13 @@ const DELAYS: [Duration; 3] = [
 /// After this time the user hears of mail that nobody could examine.
 const PATIENCE: Duration = Duration::from_secs(120);
 
+/// Mail that nobody could examine for minutes. "Nothing came" is not true then.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Unexamined {
+    pub count: usize,
+    pub is_disk_full: bool,
+}
+
 /// It lives in memory only: when it is needed, writing is what fails. A new
 /// start finds the same mail by its missing analysis.
 #[derive(Default)]
@@ -32,10 +39,11 @@ struct Trouble {
     next_try: Instant,
     failures: usize,
     is_tried: bool,
+    is_disk_full: bool,
 }
 
 impl Stalled {
-    pub fn add(&self, id: MessageId) {
+    pub fn add(&self, id: MessageId, is_disk_full: bool) {
         let now = Instant::now();
         let mut messages = self.messages();
         let trouble = messages.entry(id).or_insert(Trouble {
@@ -43,7 +51,9 @@ impl Stalled {
             next_try: now,
             failures: 0,
             is_tried: true,
+            is_disk_full,
         });
+        trouble.is_disk_full = is_disk_full;
         if trouble.is_tried {
             trouble.is_tried = false;
             trouble.next_try = now + DELAYS[trouble.failures.min(DELAYS.len() - 1)];
@@ -74,14 +84,17 @@ impl Stalled {
         messages.len() < before
     }
 
-    /// How many could not be examined for so long that the user has to know.
-    pub fn overdue(&self) -> usize {
+    /// What could not be examined for so long that the user has to know.
+    pub fn overdue(&self) -> Unexamined {
         let now = Instant::now();
         let messages = self.messages();
-        messages
+        let overdue = messages
             .values()
-            .filter(|trouble| now - trouble.since >= PATIENCE)
-            .count()
+            .filter(|trouble| now - trouble.since >= PATIENCE);
+        overdue.fold(Unexamined::default(), |all, trouble| Unexamined {
+            count: all.count + 1,
+            is_disk_full: all.is_disk_full || trouble.is_disk_full,
+        })
     }
 
     /// Ends when a message may be tried again.
@@ -112,23 +125,27 @@ mod tests {
     async fn failed_mail_is_tried_soon_and_told_after_two_minutes() {
         let stalled = Stalled::default();
         let start = Instant::now();
-        stalled.add(MessageId(7));
-        stalled.add(MessageId(7));
+        stalled.add(MessageId(7), true);
+        stalled.add(MessageId(7), true);
         let mut tries = Vec::new();
         for _ in 0..4 {
             stalled.wait().await;
             assert_eq!(stalled.due(), [MessageId(7)]);
             tries.push((Instant::now() - start).as_secs());
-            stalled.add(MessageId(7));
+            stalled.add(MessageId(7), true);
             stalled.tried();
         }
         assert_eq!(tries, [10, 40, 100, 160]);
-        assert_eq!(stalled.overdue(), 1);
+        let told = Unexamined {
+            count: 1,
+            is_disk_full: true,
+        };
+        assert_eq!(stalled.overdue(), told);
 
         stalled.wait().await;
         stalled.due();
         stalled.tried();
-        assert_eq!(stalled.overdue(), 0);
+        assert_eq!(stalled.overdue(), Unexamined::default());
         assert!(stalled.due().is_empty());
     }
 }

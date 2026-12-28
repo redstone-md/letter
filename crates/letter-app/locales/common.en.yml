@@ -37,6 +37,7 @@ error:
   sign_in_again: "The service asks to sign in again: Accounts, then “Sign in again”"
   sign_in_refused: "The service refused the sign-in: %{reason}"
   sign_in_timeout: "Nobody signed in within ten minutes. Try again."
+  disk_full: "The disk is full. Letter cannot examine new mail until there is room."
   store: "The local data could not be read or written: %{reason}"
   newer_program: "This data needs Letter %{version} or newer"
   smtp: "The message was not sent: %{reason}"

@@ -1,3 +1,5 @@
+use std::error::Error;
+
 use letter_core::{Place, PortError};
 
 use crate::domain::{
@@ -43,7 +45,7 @@ pub trait Intake: Send + Sync {
     /// The message, its record or its alert could not be stored. It is tried
     /// again at the next start or balance check at the latest; whoever can do
     /// it sooner notes the message here. The default does nothing.
-    fn stalled(&self, _id: MessageId) {}
+    fn stalled(&self, _id: MessageId, _reason: &(dyn Error + 'static)) {}
 }
 
 /// Leaves every message where unanalysed mail stands: visible, in Unclear.

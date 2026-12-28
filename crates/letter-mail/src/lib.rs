@@ -41,6 +41,6 @@ pub use infrastructure::{
     parsing::MimeParser,
     signatures::{DnsServers, SignatureVerifier},
     smtp::SmtpSender,
-    storage::{DataFile, MailStore, is_damage, keep_a_log},
+    storage::{CHANGE_MARK, DataFile, MailStore, is_damage, is_disk_full, keep_a_log},
 };
 pub use letter_core::{Address, Attachment};

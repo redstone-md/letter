@@ -12,6 +12,7 @@ use super::{
     toast::{COPY, Card, LATER, ToastFault},
 };
 use crate::{
+    app::triage::Unexamined,
     session::{attention::due_time, attention_state::DueTime},
     shared::{
         dates::DateLabel,
@@ -35,6 +36,29 @@ pub(super) struct Words {
 
 impl Card {
     /// Shows the user what an alert looks and sounds like.
+    /// Mail that is here and that nobody could examine.
+    pub fn unexamined(unexamined: Unexamined) -> Self {
+        let (title, body) = if unexamined.is_disk_full {
+            (
+                t!("alert.disk_full").into_owned(),
+                t!("alert.disk_full_body"),
+            )
+        } else {
+            let count = unexamined.count as u64;
+            (
+                plural("alert.unexamined", count),
+                t!("alert.unexamined_body"),
+            )
+        };
+        Self {
+            tag: "unexamined".into(),
+            title,
+            body: body.into_owned(),
+            buttons: Vec::new(),
+            is_silent: false,
+        }
+    }
+
     pub fn test() -> Self {
         Self {
             tag: "test".into(),
@@ -52,8 +76,8 @@ impl ToastFault {
         match self {
             #[cfg(windows)]
             Self::SwitchedOff => t!("alert.fault.switched_off").into_owned(),
-            Self::NoAnswer => t!("alert.fault.no_answer").into_owned(),
-            Self::Refused(reason) => t!("alert.fault.refused", reason = reason).into_owned(),
+            // The words of the desktop help nobody; they are in the log.
+            Self::NoAnswer | Self::Refused(_) => t!("alert.fault.no_answer").into_owned(),
             Self::Unknown(reason) => t!("alert.fault.unknown", reason = reason).into_owned(),
         }
     }
