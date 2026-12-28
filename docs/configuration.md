@@ -47,6 +47,8 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `notifications.hide-content` | `true` | Alerts without names and subjects |
 | `notifications.keep-watching` | not set | Whether Letter goes on without its window; asked when it is first closed |
 | `notifications.digest-only` | `[]` | Domains of organisations whose less urgent mail waits for the digest |
+| `start.date` | not set | Unread mail from before this day, such as `"2026-12-28"`, stays in Mail and Search but does not count; not set counts everything |
+| `start.first-look` | `false` | The first look stands in place of Now; set with the first mailbox and ended by its buttons |
 | `notifications.is-checked` | `false` | You answered whether you saw and heard an alert |
 | `sign-in.microsoft-client-id` | `""` | [Client ID](domains/accounts.md#registering-letter) for Microsoft; empty uses the built-in one |
 | `sign-in.google-client-id`, `sign-in.google-client-secret` | `""` | The same for Google |

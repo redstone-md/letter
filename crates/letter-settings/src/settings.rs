@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use crate::notifications::NotificationSettings;
+use crate::{notifications::NotificationSettings, start::StartSettings};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -135,4 +135,5 @@ pub struct Settings {
     pub modules: ModuleSettings,
     pub sign_in: SignInSettings,
     pub notifications: NotificationSettings,
+    pub start: StartSettings,
 }

@@ -2,6 +2,7 @@
 
 mod notifications;
 mod settings;
+mod start;
 mod theme;
 
 pub use notifications::{ClockTime, InvalidClockTime, NotificationSettings, QuietHours};
@@ -9,4 +10,5 @@ pub use settings::{
     Appearance, Density, Layout, MailMode, ModuleSettings, PictureSettings, Settings,
     SignInSettings, SpamSettings,
 };
+pub use start::StartSettings;
 pub use theme::{HexColor, Theme, ThemeCatalog, ThemeError, ThemeKind};
