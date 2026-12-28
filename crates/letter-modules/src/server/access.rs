@@ -154,6 +154,10 @@ fn is_harmless(facts: &[FactRecord]) -> bool {
     let is_known = words_of(FactRecord::TYPE).next().is_some();
     let is_other_kind = words_of(FactRecord::TYPE)
         .all(|word| MailKind::from_word(word).is_some_and(|kind| kind != MailKind::Security));
-    let has_code = words_of(FactRecord::MARK).any(|word| word == ContentMark::Code.word());
-    is_known && is_other_kind && !has_code
+    let is_secret = |word| {
+        [ContentMark::Code, ContentMark::SignIn]
+            .map(ContentMark::word)
+            .contains(&word)
+    };
+    is_known && is_other_kind && !words_of(FactRecord::MARK).any(is_secret)
 }

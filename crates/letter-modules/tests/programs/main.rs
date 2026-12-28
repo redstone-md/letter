@@ -3,7 +3,7 @@
 
 mod world;
 
-use letter_core::MailKind;
+use letter_core::{ContentMark, MailKind};
 use letter_mail::{MessageId, ReadStage};
 use letter_modules::ProgramAccess;
 use serde_json::json;
@@ -57,7 +57,16 @@ async fn codes_and_security_mail_are_left_out_unless_ticked() {
     world.mail(ME, "lunch", vec![kind(MailKind::Person)]);
     let held_back = [
         world.mail(ME, "sign-in", vec![kind(MailKind::Security)]),
-        world.mail(ME, "number", vec![kind(MailKind::Unknown), code()]),
+        world.mail(
+            ME,
+            "number",
+            vec![kind(MailKind::Unknown), mark(ContentMark::Code)],
+        ),
+        world.mail(
+            ME,
+            "reset",
+            vec![kind(MailKind::Infrastructure), mark(ContentMark::SignIn)],
+        ),
         // Read by rules that did not look for codes yet.
         world.mail(ME, "old", Vec::new()),
         world.add(ME, &letter("new", "words"), ReadStage::Complete),
@@ -75,7 +84,7 @@ async fn codes_and_security_mail_are_left_out_unless_ticked() {
         ..access(&[ME])
     });
     for list in LISTS {
-        assert_eq!(program.subjects(list).await.len(), 5);
+        assert_eq!(program.subjects(list).await.len(), 6);
     }
     for id in held_back {
         assert!(program.read(id).await.is_ok());
@@ -97,7 +106,7 @@ async fn a_text_that_arrives_later_is_held_back_until_it_was_analysed() {
     assert!(program.read(id).await.is_err());
     assert!(program.subjects("search_mail").await.is_empty());
 
-    world.analysed(id, vec![kind(MailKind::Unknown), code()]);
+    world.analysed(id, vec![kind(MailKind::Unknown), mark(ContentMark::Code)]);
     assert!(program.read(id).await.is_err());
 }
 
@@ -119,8 +128,8 @@ async fn mail_that_is_held_back_does_not_push_other_mail_out() {
 async fn every_answer_is_noted_before_it_goes_out() {
     let world = World::new(access(&[ME, WORK]));
     let id = world.mail(ME, "lunch", vec![kind(MailKind::Person)]);
-    let code = world.mail(WORK, "number", vec![code()]);
-    let program = world.connect("Desk\n helper").await;
+    let code = world.mail(WORK, "number", vec![mark(ContentMark::Code)]);
+    let program = world.connect("\u{202e}Desk\n helper\u{200b}").await;
     for list in LISTS {
         program.subjects(list).await;
     }

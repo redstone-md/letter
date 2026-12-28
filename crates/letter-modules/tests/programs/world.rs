@@ -36,8 +36,8 @@ pub fn kind(kind: MailKind) -> FactRecord {
     fact(FactRecord::TYPE, kind.word())
 }
 
-pub fn code() -> FactRecord {
-    fact(FactRecord::MARK, ContentMark::Code.word())
+pub fn mark(mark: ContentMark) -> FactRecord {
+    fact(FactRecord::MARK, mark.word())
 }
 
 fn fact(kind: &str, value: &str) -> FactRecord {

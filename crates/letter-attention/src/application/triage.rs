@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use letter_core::{ContentMark, Gap, MessageContent, PortError};
+use letter_core::{Gap, PortError};
 
 mod pictures;
 mod reading;
@@ -11,12 +11,11 @@ pub(crate) use reading::own_names;
 
 use crate::{
     domain::{
-        amount::names_amount,
         mask::Masker,
         place::{
             self,
             context::Context,
-            kind::{has_one_time_code, kind_of},
+            kind::{self, kind_of},
         },
         rules::choose_appointment,
         sender::last_hop,
@@ -104,7 +103,7 @@ impl Triage {
                 .map(|failure| (failure, is_answer_known)),
             gaps: self.gaps(evidence, &sender, &text)?,
             state: reading::state(evidence, &objects),
-            marks: marks(content),
+            marks: kind::marks(evidence, &sender),
             sender,
             text,
         })
@@ -203,17 +202,6 @@ impl Triage {
             },
         }
     }
-}
-
-/// What people search for in the text.
-fn marks(content: &MessageContent) -> Vec<ContentMark> {
-    [
-        (ContentMark::Code, has_one_time_code(content)),
-        (ContentMark::Amount, names_amount(content)),
-    ]
-    .into_iter()
-    .filter_map(|(mark, is_there)| is_there.then_some(mark))
-    .collect()
 }
 
 /// Proven, or known by its route where the server checks nobody.
