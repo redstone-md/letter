@@ -7,6 +7,9 @@ trust = "partial"
 relatives = ["hr"]
 # Every letter outside a to z, small.
 letters = "čšž"
+# As they stand in a date. Two notices are compared without them.
+months = ["januar", "januarja", "februar", "februarja", "marec", "marca", "april", "aprila", "maj", "maja", "junij", "junija", "julij", "julija", "avgust", "avgusta", "september", "septembra", "oktober", "oktobra", "november", "novembra", "december", "decembra"]
+weekdays = ["ponedeljek", "ponedeljka", "torek", "torka", "sreda", "sredo", "srede", "četrtek", "četrtka", "petek", "petka", "sobota", "soboto", "sobote", "nedelja", "nedeljo", "nedelje"]
 # The most frequent words of the language, the most frequent first.
 common = [
   "je", "se", "ali", "v", "ne", "sem", "govorite", "in", "to", "govoriš", "da", "na", "kaj", "so",
@@ -30,6 +33,18 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "račun", "plačilo", "naročilo", "pogodba", "dostava", "termin", "blokiran", "začasno",
-  "odpoved", "zapadlost", "opomin", "potrditev", "naročnina", "zaprt", "izbrisan", "prekinjena",
+  "račun", "računa", "računi", "plačilo", "plačila", "naročilo", "naročila", "pogodba", "pogodbe",
+  "pogodbo", "dostava", "pošiljka", "paket", "termin", "termina", "blokiran", "začasno",
+  "odpoved", "zapadlost", "opomin", "dolg", "potrditev", "naročnina", "zaprt", "izbrisan",
+  "prekinjena", "domena", "strežnik", "storitev", "storitve", "geslo", "prijava", "kartica",
+  "zavarovanje", "polica", "globa", "kazen", "vloga", "vlogo", "obvestilo", "opozorilo",
+  "opomnik", "poziv", "sporočilo", "sestanek", "dokument", "priponka", "ponudba", "izpad",
+  "vzdrževanje", "plačajte", "poravnajte", "pošljite", "potrdite", "prosimo",
+]
+# What people answer in a word or two.
+answers = [
+  "ja", "da", "ne", "ok", "okej", "v", "redu", "dobro", "dober", "dan", "hvala", "lepa",
+  "najlepša", "prosim", "jasno", "razumem", "velja", "drži", "zmenjeno", "dogovorjeno",
+  "strinjam", "se", "super", "odlično", "odlicno", "krasno", "urejeno", "opravljeno", "živjo",
+  "zivjo", "adijo", "čao", "lp",
 ]
