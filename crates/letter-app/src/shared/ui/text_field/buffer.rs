@@ -2,8 +2,9 @@ use std::ops::Range;
 
 use unicode_segmentation::UnicodeSegmentation;
 
-/// Text with a selection, addressed in UTF-8 bytes on grapheme boundaries.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+/// Text with a selection, addressed in UTF-8 bytes on grapheme boundaries. It
+/// has no `Debug`, because it may be a password.
+#[derive(Clone, Default, PartialEq, Eq)]
 pub(super) struct EditBuffer {
     text: String,
     /// The end that stays in place while the selection grows.
@@ -39,9 +40,14 @@ impl EditBuffer {
         }
     }
 
-    pub fn select(&mut self, range: Range<usize>) {
-        self.anchor = range.start.min(self.text.len());
-        self.cursor = range.end.min(self.text.len());
+    /// The end that stays in place, and the cursor.
+    pub fn ends(&self) -> (usize, usize) {
+        (self.anchor, self.cursor)
+    }
+
+    pub fn select(&mut self, anchor: usize, cursor: usize) {
+        self.anchor = anchor.min(self.text.len());
+        self.cursor = cursor.min(self.text.len());
     }
 
     /// Replaces the range and leaves the cursor after the new text.

@@ -62,6 +62,8 @@ impl Composer {
             })
             .detach();
         }
+        // The buttons for lists follow the cursor.
+        cx.observe(&body, |_, _, cx| cx.notify()).detach();
         cx.subscribe(&body, |this, _, event: &TextFieldEvent, cx| {
             if *event == TextFieldEvent::Submitted {
                 this.send(cx);

@@ -1,6 +1,10 @@
 use gpui::{App, ClipboardItem, Context, Div, KeyBinding, Window, actions, prelude::*};
 
-use super::field::{TextField, TextFieldEvent};
+use super::{
+    field::{TextField, TextFieldEvent},
+    history::{History, Origin},
+    lines::{self, LineStyle},
+};
 use crate::shared::keys::{main_key, word_key};
 
 actions!(
@@ -31,11 +35,16 @@ actions!(
         Copy,
         NewLine,
         Submit,
+        Undo,
+        Redo,
+        ToggleBullets,
+        ToggleNumbers,
+        ToggleQuote,
     ]
 );
 
 pub(super) const KEY_CONTEXT: &str = "TextField";
-/// The field has no text: keys that work on text have nothing to do in it.
+/// Nothing was written in the field: keys that take back do so elsewhere.
 pub(super) const EMPTY_CONTEXT: &str = "TextField empty";
 
 pub fn bind_keys(cx: &mut App) {
@@ -67,7 +76,15 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("enter", Submit, context),
         KeyBinding::new("shift-enter", NewLine, context),
         KeyBinding::new(main_key!("enter"), Submit, context),
+        KeyBinding::new(main_key!("z"), Undo, context),
+        KeyBinding::new(main_key!("shift-z"), Redo, context),
+        KeyBinding::new(main_key!("shift-o"), ToggleNumbers, context),
+        KeyBinding::new(main_key!("shift-l"), ToggleBullets, context),
+        KeyBinding::new(main_key!("shift-q"), ToggleQuote, context),
     ]);
+    if cfg!(windows) {
+        cx.bind_keys([KeyBinding::new("ctrl-y", Redo, context)]);
+    }
 }
 
 /// Declares handlers that move the cursor, with or without selecting.
@@ -90,16 +107,16 @@ movements! {
     right(Right, extend: false) => |field| if field.buffer.selection().is_empty() {
         field.buffer.next_grapheme(field.buffer.cursor())
     } else { field.buffer.selection().end };
-    word_left(WordLeft, extend: false) => |field| field.buffer.previous_word(field.buffer.cursor());
-    word_right(WordRight, extend: false) => |field| field.buffer.next_word(field.buffer.cursor());
+    word_left(WordLeft, extend: false) => |field| field.word_before(field.buffer.cursor());
+    word_right(WordRight, extend: false) => |field| field.word_after(field.buffer.cursor());
     up(Up, extend: false) => |field| field.offset_by_rows(-1);
     down(Down, extend: false) => |field| field.offset_by_rows(1);
     home(Home, extend: false) => |field| field.buffer.line_start(field.buffer.cursor());
     end(End, extend: false) => |field| field.buffer.line_end(field.buffer.cursor());
     select_left(SelectLeft, extend: true) => |field| field.buffer.previous_grapheme(field.buffer.cursor());
     select_right(SelectRight, extend: true) => |field| field.buffer.next_grapheme(field.buffer.cursor());
-    select_word_left(SelectWordLeft, extend: true) => |field| field.buffer.previous_word(field.buffer.cursor());
-    select_word_right(SelectWordRight, extend: true) => |field| field.buffer.next_word(field.buffer.cursor());
+    select_word_left(SelectWordLeft, extend: true) => |field| field.word_before(field.buffer.cursor());
+    select_word_right(SelectWordRight, extend: true) => |field| field.word_after(field.buffer.cursor());
     select_up(SelectUp, extend: true) => |field| field.offset_by_rows(-1);
     select_down(SelectDown, extend: true) => |field| field.offset_by_rows(1);
     select_home(SelectHome, extend: true) => |field| field.buffer.line_start(field.buffer.cursor());
@@ -124,12 +141,25 @@ impl TextField {
 
     pub(super) fn backspace(&mut self, _: &Backspace, window: &mut Window, cx: &mut Context<Self>) {
         let cursor = self.buffer.cursor();
-        self.erase(self.buffer.previous_grapheme(cursor), window, cx);
+        let is_free = self.multiline && self.buffer.selection().is_empty();
+        let sign = is_free.then(|| lines::erase_sign(self.buffer.text(), cursor));
+        match sign.flatten() {
+            Some(sign) => self.erase(sign.start, Origin::Whole, window, cx),
+            None => {
+                let start = self.buffer.previous_grapheme(cursor);
+                self.erase(start, Origin::Erased, window, cx);
+            }
+        }
     }
 
     pub(super) fn delete(&mut self, _: &Delete, window: &mut Window, cx: &mut Context<Self>) {
         let cursor = self.buffer.cursor();
-        self.erase(self.buffer.next_grapheme(cursor), window, cx);
+        self.erase(
+            self.buffer.next_grapheme(cursor),
+            Origin::Erased,
+            window,
+            cx,
+        );
     }
 
     pub(super) fn delete_word(
@@ -139,20 +169,29 @@ impl TextField {
         cx: &mut Context<Self>,
     ) {
         let cursor = self.buffer.cursor();
-        self.erase(self.buffer.previous_word(cursor), window, cx);
+        self.erase(self.word_before(cursor), Origin::Whole, window, cx);
     }
 
     /// Erases the selection, or the text between the cursor and `boundary`.
-    fn erase(&mut self, boundary: usize, window: &mut Window, cx: &mut Context<Self>) {
-        if self.buffer.selection().is_empty() {
-            self.buffer.move_to(boundary, true);
+    fn erase(
+        &mut self,
+        boundary: usize,
+        origin: Origin,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let selected = self.buffer.selection();
+        if self.marked.is_some() || !selected.is_empty() {
+            return self.insert("", Origin::Whole, window, cx);
         }
-        self.insert("", window, cx);
+        let cursor = self.buffer.cursor();
+        let range = boundary.min(cursor)..boundary.max(cursor);
+        self.replace(range, "", origin, window, cx);
     }
 
     pub(super) fn paste(&mut self, _: &Paste, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) {
-            self.insert(&text, window, cx);
+            self.insert(&text, Origin::Whole, window, cx);
         }
     }
 
@@ -167,21 +206,55 @@ impl TextField {
     pub(super) fn cut(&mut self, _: &Cut, window: &mut Window, cx: &mut Context<Self>) {
         if !self.buffer.selection().is_empty() && !self.masked {
             self.copy(&Copy, window, cx);
-            self.insert("", window, cx);
+            self.insert("", Origin::Whole, window, cx);
         }
     }
 
     pub(super) fn new_line(&mut self, _: &NewLine, window: &mut Window, cx: &mut Context<Self>) {
-        if self.multiline {
-            self.insert("\n", window, cx);
+        if !self.multiline {
+            return;
+        }
+        let is_free = self.marked.is_none() && self.buffer.selection().is_empty();
+        let text = self.buffer.text();
+        let next = is_free.then(|| lines::break_line(text, self.buffer.cursor()));
+        match next.flatten() {
+            Some(next) => self.apply(&next, window, cx),
+            None => self.insert("\n", Origin::Typed, window, cx),
         }
     }
 
     pub(super) fn submit(&mut self, _: &Submit, window: &mut Window, cx: &mut Context<Self>) {
         if self.multiline && !self.submit_on_enter && !window.modifiers().secondary(cx) {
-            self.insert("\n", window, cx);
+            self.new_line(&NewLine, window, cx);
         } else {
             cx.emit(TextFieldEvent::Submitted);
+        }
+    }
+
+    pub(super) fn undo(&mut self, _: &Undo, window: &mut Window, cx: &mut Context<Self>) {
+        self.step_through(History::undo, window, cx);
+    }
+
+    pub(super) fn redo(&mut self, _: &Redo, window: &mut Window, cx: &mut Context<Self>) {
+        self.step_through(History::redo, window, cx);
+    }
+
+    pub(super) fn is_styled(&self, style: LineStyle) -> bool {
+        lines::is_styled(self.buffer.text(), self.buffer.selection(), style)
+    }
+
+    /// Turns the lines of the selection into a list or a quote, or back.
+    pub fn toggle_lines(&mut self, style: LineStyle, window: &mut Window, cx: &mut Context<Self>) {
+        if self.multiline {
+            let selected = self.buffer.selection();
+            let had_selection = !selected.is_empty();
+            let change = lines::restyle(self.buffer.text(), selected, style);
+            self.apply(&change, window, cx);
+            if had_selection {
+                // The same lines may be turned back, or into something else.
+                self.move_cursor(change.range.start, false, window, cx);
+                self.move_cursor(change.range.start + change.text.len(), true, window, cx);
+            }
         }
     }
 }
@@ -214,5 +287,16 @@ impl TextField {
             .on_action(cx.listener(Self::cut))
             .on_action(cx.listener(Self::new_line))
             .on_action(cx.listener(Self::submit))
+            .on_action(cx.listener(Self::undo))
+            .on_action(cx.listener(Self::redo))
+            .on_action(cx.listener(|this, _: &ToggleBullets, window, cx| {
+                this.toggle_lines(LineStyle::Bullets, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &ToggleNumbers, window, cx| {
+                this.toggle_lines(LineStyle::Numbers, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &ToggleQuote, window, cx| {
+                this.toggle_lines(LineStyle::Quote, window, cx);
+            }))
     }
 }

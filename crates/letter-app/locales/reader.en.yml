@@ -8,6 +8,10 @@ attachment:
   save: "Save as…"
   save_all: "Save all"
   too_large: "%{size} together: many servers refuse this much"
+field:
+  bullets: "List"
+  numbers: "Numbered list"
+  quote: "Quote"
 pictures:
   hidden: "Pictures are hidden: loading them would tell the sender that you opened the message."
   show: Show

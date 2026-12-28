@@ -87,7 +87,7 @@ impl Answer {
         }
         let output = &self.session.read(cx).module_output;
         if let Some(ModuleOutput::Reply(text)) = output.clone() {
-            self.text.update(cx, |field, cx| field.set_text(&text, cx));
+            self.text.update(cx, |field, cx| field.rewrite(&text, cx));
             self.session.update(cx, Session::close_module_output);
         }
     }

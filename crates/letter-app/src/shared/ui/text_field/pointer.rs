@@ -1,39 +1,12 @@
-//! Where a place of the text stands in the field, and back.
+//! Where the text is on screen, and what the mouse does with it.
 
-use gpui::{Pixels, Point, SharedString, point, px};
+use gpui::{
+    Context, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Window, point, px,
+};
 
 use super::field::{FieldLayout, TextField};
 
 impl TextField {
-    /// What is drawn: the text, or one dot per character when masked.
-    pub(super) fn displayed(&self) -> SharedString {
-        if self.masked {
-            "•".repeat(self.buffer.text().chars().count()).into()
-        } else {
-            self.buffer.text().to_owned().into()
-        }
-    }
-
-    pub(super) fn to_displayed(&self, offset: usize) -> usize {
-        if self.masked {
-            self.buffer.text()[..offset].chars().count() * '•'.len_utf8()
-        } else {
-            offset
-        }
-    }
-
-    fn offset_of_displayed(&self, offset: usize) -> usize {
-        if self.masked {
-            let index = offset / '•'.len_utf8();
-            let text = self.buffer.text();
-            text.char_indices()
-                .nth(index)
-                .map_or(text.len(), |(index, _)| index)
-        } else {
-            offset
-        }
-    }
-
     /// Position of a text offset, relative to the text's top left corner.
     pub(super) fn position_of(layout: &FieldLayout, displayed: usize) -> Point<Pixels> {
         let mut start = 0;
@@ -85,10 +58,43 @@ impl TextField {
         self.offset_at(point(position.x, position.y + middle))
     }
 
-    pub(super) fn offset_at_mouse(&self, mouse: Point<Pixels>) -> usize {
+    fn offset_at_mouse(&self, mouse: Point<Pixels>) -> usize {
         match &self.layout {
             Some(layout) => self.offset_at(mouse - layout.bounds.origin),
             None => 0,
+        }
+    }
+
+    pub(super) fn mouse_down(
+        &mut self,
+        event: &MouseDownEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.selecting = true;
+        window.focus(&self.focus, cx);
+        let offset = self.offset_at_mouse(event.position);
+        if event.click_count == 2 {
+            let start = self.word_before(self.word_after(offset));
+            self.move_cursor(start, false, window, cx);
+            self.move_cursor(self.word_after(start), true, window, cx);
+        } else {
+            self.move_cursor(offset, event.modifiers.shift, window, cx);
+        }
+    }
+
+    pub(super) fn mouse_up(&mut self, _: &MouseUpEvent, _: &mut Window, _: &mut Context<Self>) {
+        self.selecting = false;
+    }
+
+    pub(super) fn mouse_move(
+        &mut self,
+        event: &MouseMoveEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.selecting {
+            self.move_cursor(self.offset_at_mouse(event.position), true, window, cx);
         }
     }
 }

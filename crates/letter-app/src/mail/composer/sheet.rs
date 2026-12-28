@@ -10,7 +10,7 @@ use crate::{
         dates::DateLabel,
         keys::shortcut,
         palette::Palette,
-        ui::{Button, IconButton, IconName, TypeScale, dp},
+        ui::{Button, IconButton, IconName, TypeScale, dp, line_tools},
     },
 };
 
@@ -114,6 +114,7 @@ impl Composer {
             .items_center()
             .gap(dp(8.))
             .child(attach_button(&self.files))
+            .child(line_tools(&self.body, cx))
             .when(!is_blank, |this| this.child(delete))
             .child(
                 div()
