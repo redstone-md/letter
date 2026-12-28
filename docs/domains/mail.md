@@ -209,6 +209,7 @@ of the server when the editor closes or after two minutes without a change.
   computer until the message is sent.
 - **Other programs.** A version saved elsewhere is never overwritten: both stay in
   the list. Opening such a draft makes it one of Letter's, and the next upload
-  replaces it, unless a part of it could not be read.
+  replaces it, unless a part of it could not be taken over: an unread part, a
+  recipient without an address, a sender that is none of the user's addresses.
 - **Undo.** A draft that was sent or thrown away leaves the server after a minute
   and can be restored for a day.

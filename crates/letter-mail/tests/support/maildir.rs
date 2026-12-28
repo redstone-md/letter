@@ -119,6 +119,19 @@ impl Dovecot {
         }
     }
 
+    /// Takes every message out of a folder and puts it back, which gives it a new
+    /// number.
+    pub fn deliver_again(&self, folder: &str) {
+        let folder = self.mail().join(folder);
+        for file in fs::read_dir(folder.join("cur")).expect("a folder") {
+            let old = file.expect("a file");
+            let name = old.file_name().to_string_lossy().into_owned();
+            let name = name.split([',', ':']).next().unwrap_or_default();
+            let new = folder.join("new").join(format!("9{name}"));
+            fs::rename(old.path(), new).expect("a move");
+        }
+    }
+
     /// Loses the numbering of the inbox, as after a repair of the server. The
     /// next message gets the UID of an earlier one.
     pub fn lose_numbers(&self) {

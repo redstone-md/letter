@@ -1,19 +1,21 @@
 //! The Drafts list, and drafts that another program put into it.
 
+use std::collections::{HashMap, hash_map::Entry};
+
 use chrono::{DateTime, Utc};
-use letter_accounts::{Account, Credential};
+use letter_accounts::{Account, AccountId, Credential};
 
 use super::Drafts;
 use crate::{
     application::{downloads::Downloads, off_thread::with_store},
     domain::{
         error::MailError,
-        folder::FolderRole,
-        message::{Message, MessageId},
+        folder::{FolderId, FolderRole},
+        message::{MessageId, MessageSummary},
         scope::MailScope,
         stored_draft::{DraftCopies, DraftId, ListedDraft, ServerCopy},
     },
-    infrastructure::{composing::version_digest, parsing::FoundDraft},
+    infrastructure::{composing::version_digest, parsing::FoundDraft, storage::MailStore},
 };
 
 impl Drafts {
@@ -28,13 +30,14 @@ impl Drafts {
             account: None,
             role: FolderRole::Drafts,
         };
+        let mut known = HashMap::new();
         for found in self.mail.list(&folders, limit)? {
-            let is_ours = !copies.is_empty()
-                && self
-                    .owner(&copies, &self.mail.message(found.id)?)?
-                    .is_some();
-            if !is_ours {
-                list.push(ListedDraft::Elsewhere(found));
+            match self.owner_of(&copies, &found, &mut known) {
+                Ok(Some(_)) => {}
+                Ok(None) => list.push(ListedDraft::Elsewhere(found)),
+                // A synchronisation took it away meanwhile.
+                Err(MailError::MessageNotFound(_) | MailError::FolderNotFound(_)) => {}
+                Err(error) => return Err(error),
             }
         }
         list.sort_by_key(|draft| std::cmp::Reverse(draft.changed_at()));
@@ -65,7 +68,12 @@ impl Drafts {
         now: DateTime<Utc>,
     ) -> Result<DraftId, MailError> {
         let copies = self.stored(|drafts| drafts.copies()).await?;
-        if let Some(draft) = self.owner(&copies, &self.mail.message(id)?)? {
+        let (folder, uid) = with_store(&self.mail, move |store| {
+            let message = store.message(id)?;
+            Ok((FolderNow::of(store, message.folder)?, message.state.uid))
+        })
+        .await?;
+        if let Some(draft) = self.owner(&copies, &folder, uid, id)? {
             return self.brought_back(draft).await;
         }
         let downloads = Downloads::with_patience(self.mail.clone(), self.patience);
@@ -99,16 +107,23 @@ impl Drafts {
         })
         .await?;
         // Our own version that was moved away and back has another number.
-        let same = copies.iter().find(|draft| {
-            draft.copies.iter().any(|known| {
-                known.account == copy.account
-                    && known.rfc_id == copy.rfc_id
-                    && known.digest == copy.digest
-            })
+        let versions = copies
+            .iter()
+            .flat_map(|draft| draft.copies.iter().map(|known| (draft.draft, known)));
+        let same = versions.into_iter().find(|(_, known)| {
+            known.account == copy.account
+                && known.rfc_id == copy.rfc_id
+                && known.digest == copy.digest
         });
-        if let Some(draft) = same {
-            self.note(draft.draft, copy.clone(), copy.place).await?;
-            return self.brought_back(draft.draft).await;
+        if let Some((draft, known)) = same {
+            // Its moment stays: a later one would hide a change from the next
+            // upload.
+            let known = ServerCopy {
+                folder: copy.folder,
+                ..known.clone()
+            };
+            self.note(draft, known, copy.place).await?;
+            return self.brought_back(draft).await;
         }
         // What cannot be taken over completely stays there as well.
         let is_replaceable = found.is_whole && copy.place.is_some();
@@ -130,28 +145,71 @@ impl Drafts {
         Ok(id)
     }
 
-    /// The draft that this message is an uploaded version of.
+    /// `owner` for one of many messages, whose folders are looked up once.
+    fn owner_of(
+        &self,
+        copies: &[DraftCopies],
+        found: &MessageSummary,
+        folders: &mut HashMap<FolderId, FolderNow>,
+    ) -> Result<Option<DraftId>, MailError> {
+        let folder = match folders.entry(found.folder) {
+            Entry::Occupied(folder) => folder.into_mut(),
+            Entry::Vacant(place) => place.insert(FolderNow::of(&self.mail, found.folder)?),
+        };
+        self.owner(copies, folder, found.state.uid, found.id)
+    }
+
+    /// The draft that this message is an uploaded version of. The message itself
+    /// is read only when its number does not tell.
     fn owner(
         &self,
         copies: &[DraftCopies],
-        message: &Message,
+        folder: &FolderNow,
+        uid: Option<u32>,
+        id: MessageId,
     ) -> Result<Option<DraftId>, MailError> {
-        let Some(folder) = self.mail.folder(message.folder)? else {
-            return Ok(None);
-        };
-        let validity = self.mail.uid_validity(folder.id)?;
-        let is_this = |copy: &ServerCopy| {
-            let is_in = copy.account == message.account && copy.folder == folder.remote_name;
-            is_in
-                && match copy.place {
-                    Some((numbering, uid)) if numbering == validity => {
-                        message.state.uid == Some(uid)
-                    }
-                    // Until its number is known, the Message-ID has to do.
-                    _ => copy.rfc_id == message.rfc_id,
+        let mut unnumbered = Vec::new();
+        for draft in copies {
+            for copy in &draft.copies {
+                if copy.account != folder.account || copy.folder != folder.remote_name {
+                    continue;
                 }
-        };
-        let owner = copies.iter().find(|draft| draft.copies.iter().any(is_this));
-        Ok(owner.map(|draft| draft.draft))
+                match copy.place {
+                    Some((numbering, known)) if numbering == folder.numbering => {
+                        if uid == Some(known) {
+                            return Ok(Some(draft.draft));
+                        }
+                    }
+                    _ => unnumbered.push((draft.draft, &copy.rfc_id)),
+                }
+            }
+        }
+        if unnumbered.is_empty() {
+            return Ok(None);
+        }
+        // Until the number is known, the Message-ID has to do.
+        let rfc_id = self.mail.message(id)?.rfc_id;
+        let owner = unnumbered.into_iter().find(|(_, known)| **known == rfc_id);
+        Ok(owner.map(|(draft, _)| draft))
+    }
+}
+
+/// A folder as it was read last.
+struct FolderNow {
+    account: AccountId,
+    remote_name: String,
+    numbering: u32,
+}
+
+impl FolderNow {
+    fn of(store: &MailStore, id: FolderId) -> Result<Self, MailError> {
+        let folder = store
+            .folder(id)?
+            .ok_or(MailError::FolderNotFound(FolderRole::Drafts))?;
+        Ok(Self {
+            numbering: store.uid_validity(id)?,
+            account: folder.account,
+            remote_name: folder.remote_name,
+        })
     }
 }

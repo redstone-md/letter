@@ -26,7 +26,9 @@ impl Drafts {
         let Some(draft) = draft.filter(|draft| draft.discarded_at.is_none()) else {
             return Ok(());
         };
-        if draft.account != account.id {
+        // An upload whose answer was lost may have been found by now.
+        let is_there = draft.uploaded_at.is_some_and(|at| at >= draft.changed_at);
+        if draft.account != account.id || is_there {
             return Ok(());
         }
         let changed_at = draft.changed_at;
@@ -72,8 +74,9 @@ impl Drafts {
             Ok(Some(place)) => Some(place),
             Ok(None) => folder.find(&copy).await?,
             Err(error) => {
-                // After a refusal there is nothing to look for.
-                if matches!(error, MailError::Refused(_) | MailError::Busy { .. }) {
+                // After a refusal there is nothing to look for. A busy server
+                // may have said goodbye after it took the draft.
+                if matches!(error, MailError::Refused(_)) {
                     self.forget_copy(&copy).await?;
                 }
                 return Err(error);
