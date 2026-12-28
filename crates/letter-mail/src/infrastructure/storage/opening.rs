@@ -1,14 +1,8 @@
-use std::{
-    fs,
-    path::Path,
-    sync::Mutex,
-    thread::sleep,
-    time::{Duration, Instant},
-};
+use std::{fs, path::Path, sync::Mutex};
 
-use rusqlite::{Connection, ErrorCode, TransactionBehavior};
+use rusqlite::{Connection, TransactionBehavior};
 
-use super::MailStore;
+use super::{MailStore, log::keep_a_log};
 use crate::domain::error::MailError;
 
 const SCHEMA: &str = include_str!("schema.sql");
@@ -21,8 +15,6 @@ const SETTINGS: &str = "
     PRAGMA busy_timeout = 5000;
     PRAGMA cache_size = -16000;
     PRAGMA journal_size_limit = 67108864;";
-/// As long as SQLite itself waits for another program.
-const PATIENCE: Duration = Duration::from_secs(5);
 
 impl MailStore {
     pub fn open(path: &Path) -> Result<Self, MailError> {
@@ -71,23 +63,6 @@ fn prepare(mut connection: Connection) -> rusqlite::Result<Connection> {
     // meanwhile; one that starts by writing waits for it.
     connection.set_transaction_behavior(TransactionBehavior::Immediate);
     Ok(connection)
-}
-
-/// Turns on the write-ahead log. The file remembers it. When two programs do
-/// this to a new file, SQLite refuses one of them without waiting.
-fn keep_a_log(connection: &Connection) -> rusqlite::Result<()> {
-    let start = Instant::now();
-    loop {
-        match connection.pragma_update(None, "journal_mode", "WAL") {
-            Err(error)
-                if error.sqlite_error_code() == Some(ErrorCode::DatabaseBusy)
-                    && start.elapsed() < PATIENCE =>
-            {
-                sleep(Duration::from_millis(10));
-            }
-            done => return done,
-        }
-    }
 }
 
 fn drop_everything(connection: &Connection) -> rusqlite::Result<()> {

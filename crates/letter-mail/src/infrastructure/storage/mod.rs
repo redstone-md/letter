@@ -7,6 +7,7 @@ mod facts;
 mod folders;
 mod html;
 mod ids;
+mod log;
 mod messages;
 mod opening;
 mod packing;
@@ -15,6 +16,8 @@ mod queries;
 mod rows;
 mod search;
 mod sources;
+
+pub use log::keep_a_log;
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 

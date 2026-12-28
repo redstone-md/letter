@@ -39,6 +39,6 @@ pub use infrastructure::{
     imap::{ImapConnection, Patience},
     parsing::MimeParser,
     smtp::SmtpSender,
-    storage::MailStore,
+    storage::{MailStore, keep_a_log},
 };
 pub use letter_core::{Address, Attachment};
