@@ -24,6 +24,7 @@ mod linux_toast;
 mod look;
 mod marks;
 mod plan;
+mod reading;
 mod reminders;
 mod telling;
 #[cfg(test)]

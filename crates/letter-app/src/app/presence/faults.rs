@@ -18,8 +18,8 @@ impl Look {
         plan.standing.has_faults = !not_read.is_empty();
         let now = self.now();
         let read_again = self.signals.keys().filter(|name| {
-            name.strip_prefix("account/")
-                .is_some_and(|id| not_read.iter().all(|it| it.account.as_str() != id))
+            let is_note = name.starts_with(BROKEN) || name.starts_with(REFUSED);
+            is_note && not_read.iter().all(|it| note(it) != **name)
         });
         let is_old = |name: &&String| self.signals[*name] + FLAPPING <= now;
         plan.marks
@@ -31,7 +31,7 @@ impl Look {
         let untold: Vec<&NotRead> = not_read
             .iter()
             .filter(|it| it.needs_user || it.since.is_none_or(|since| since + PATIENCE <= now))
-            .filter(|it| !self.signals.contains_key(&note(it)))
+            .filter(|it| self.is_untold(it))
             .collect();
         if untold.is_empty() {
             return;
@@ -49,8 +49,22 @@ impl Look {
             },
         });
     }
+
+    fn is_untold(&self, account: &NotRead) -> bool {
+        let Some(told) = self.signals.get(&note(account)) else {
+            return true;
+        };
+        // It worked in between and broke again.
+        let is_new = account.since.is_some_and(|since| since > *told);
+        is_new && *told + FLAPPING <= self.now()
+    }
 }
 
+const BROKEN: &str = "account/";
+const REFUSED: &str = "refused/";
+
+/// A refused password is another matter than a line that is down.
 fn note(account: &NotRead) -> String {
-    format!("account/{}", account.account.as_str())
+    let kind = if account.needs_user { REFUSED } else { BROKEN };
+    format!("{kind}{}", account.account.as_str())
 }

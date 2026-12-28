@@ -6,7 +6,7 @@ use letter_attention::{Case, DeadlineBasis};
 use super::{
     alerts::is_loss,
     look::{Look, case_tag},
-    plan::{Occasion, Pace, Plan},
+    plan::{Occasion, Pace, Plan, Signal},
 };
 
 /// Letter's own reminder of a loss without a date.
@@ -42,7 +42,15 @@ impl Look {
             };
             let mut ripe = self.moments(case, due, seen, &prefix);
             ripe.retain(|moment| moment.at <= now && !self.signals.contains_key(&moment.note));
-            if ripe.is_empty() || self.glance.is_waking || self.is_told_elsewhere(case) {
+            if ripe.is_empty() || self.glance.is_waking {
+                continue;
+            }
+            let mut notes: Vec<_> = ripe.into_iter().map(|moment| (moment.note, now)).collect();
+            if let Some(signal) = self.signal_of(case, plan) {
+                signal.marks.notes.append(&mut notes);
+                continue;
+            }
+            if self.is_told_later(case) {
                 continue;
             }
             if let Some(night) = night
@@ -50,7 +58,6 @@ impl Look {
             {
                 continue;
             }
-            let mut notes: Vec<_> = ripe.into_iter().map(|moment| (moment.note, now)).collect();
             if due.is_some_and(|at| at + LATE < now) {
                 plan.marks.notes.append(&mut notes);
                 continue;
@@ -68,8 +75,21 @@ impl Look {
         }
     }
 
+    /// The case is spoken of at this moment, which reminds of it as well.
+    fn signal_of<'a>(&self, case: &Case, plan: &'a mut Plan) -> Option<&'a mut Signal> {
+        let alerts = self.due.iter().chain(&self.unanswered);
+        let alerts: Vec<_> = alerts
+            .filter(|alert| alert.request.case == Some(case.id))
+            .map(|alert| alert.id)
+            .collect();
+        let tag = case_tag(case.id);
+        plan.signals.iter_mut().find(|signal| {
+            signal.tag == tag || signal.marks.alerts.iter().any(|id| alerts.contains(id))
+        })
+    }
+
     /// An alert of the case is on its way, or the user asked for an hour.
-    fn is_told_elsewhere(&self, case: &Case) -> bool {
+    fn is_told_later(&self, case: &Case) -> bool {
         let is_coming = |signal: &letter_attention::Alert| {
             signal.request.case == Some(case.id)
                 && self.sort_of(signal) != letter_attention::AlertSort::Digest

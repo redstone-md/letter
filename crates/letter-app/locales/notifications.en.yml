@@ -67,6 +67,7 @@ alert:
   fault:
     switched_off: This computer does not show Letter's alerts. They are switched off in the settings of the system.
     no_answer: This computer does not show Letter's alerts. The desktop does not answer, or it has no program for them.
+    unknown: "Letter cannot look up what it has to tell you, so no alerts come: %{reason}."
     refused: "This computer does not show Letter's alerts: %{reason}."
 presence:
   keep_watching: Keep watching for mail, and start with the computer without a window?

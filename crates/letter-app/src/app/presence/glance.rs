@@ -1,17 +1,54 @@
 //! What the window knows and the stores do not.
 
-use chrono::{DateTime, Utc};
-use letter_attention::{MessageKey, UnclearGroup};
+use chrono::{DateTime, TimeDelta, Utc};
+use gpui::AsyncApp;
+use letter_attention::UnclearGroup;
 use letter_mail::AccountState;
 
 use super::{
+    herald::Herald,
+    look::Glance,
     plan::{Counts, NotRead},
+    reading::{OnScreen, Reading},
     words::Words,
 };
 use crate::{
     accounts::failure_words,
     session::{Page, Session},
 };
+
+/// Mailboxes that do not answer must not hold back an alert any longer.
+const WAKING: TimeDelta = TimeDelta::minutes(2);
+
+impl Herald {
+    /// What the window knows at this moment, and how things are called.
+    pub(super) fn glance(&mut self, now: DateTime<Utc>, cx: &mut AsyncApp) -> (Glance, Words) {
+        let (mut glance, words, open) = cx.update(|cx| {
+            let is_active = cx.active_window().is_some();
+            let session = self.session.read(cx);
+            let is_waking =
+                now - self.resumed_at < WAKING && !was_read_since(session, self.resumed_at);
+            let glance = Glance {
+                now,
+                settings: session.settings.notifications.clone(),
+                counts: digest_counts(session),
+                not_read: accounts_not_read(session),
+                attended: Vec::new(),
+                attended_from: now,
+                resumed_at: self.resumed_at,
+                is_waking,
+            };
+            let open = is_active.then(|| on_screen(session)).flatten();
+            (glance, words(session, now), open)
+        });
+        self.reading = Reading::follow(self.reading.take(), open);
+        if let Some((keys, from)) = self.reading.as_ref().and_then(Reading::attended) {
+            glance.attended = keys;
+            glance.attended_from = from;
+        }
+        (glance, words)
+    }
+}
 
 /// Accounts whose silence means nothing. One that was never asked, such as
 /// before the first connection, is not among them.
@@ -76,15 +113,25 @@ pub(super) fn digest_counts(session: &Session) -> Option<Counts> {
 }
 
 /// The mail the user has before his eyes.
-pub(super) fn on_screen(session: &Session) -> Vec<MessageKey> {
+pub(super) fn on_screen(session: &Session) -> Option<OnScreen> {
+    if session.page != Page::Mail {
+        return None;
+    }
     let messages = session.open_messages();
-    let visible = match session.page {
+    let (conversation, visible) = if session.is_messenger() {
+        let chat = &session.mail.open_chat.as_ref()?.chat;
+        let name = format!("{}/{}", chat.account.as_str(), chat.key);
         // A chat shows its end.
-        Page::Mail if session.is_messenger() => &messages[messages.len().saturating_sub(1)..],
-        Page::Mail if session.mail.is_reading => messages,
-        _ => &[],
+        (name, &messages[messages.len().saturating_sub(1)..])
+    } else if session.mail.is_reading {
+        (messages.first()?.key.to_string(), messages)
+    } else {
+        return None;
     };
-    visible.iter().map(|message| message.key.clone()).collect()
+    Some(OnScreen {
+        conversation,
+        keys: visible.iter().map(|message| message.key.clone()).collect(),
+    })
 }
 
 pub(super) fn words(session: &Session, now: DateTime<Utc>) -> Words {

@@ -54,6 +54,7 @@ impl ToastFault {
             Self::SwitchedOff => t!("alert.fault.switched_off").into_owned(),
             Self::NoAnswer => t!("alert.fault.no_answer").into_owned(),
             Self::Refused(reason) => t!("alert.fault.refused", reason = reason).into_owned(),
+            Self::Unknown(reason) => t!("alert.fault.unknown", reason = reason).into_owned(),
         }
     }
 }

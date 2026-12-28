@@ -45,7 +45,9 @@ impl Look {
         let mut signal = match groups.as_slice() {
             [group] => self.tell_one(group[0], pace),
             _ => Signal {
-                tag: "several".into(),
+                // One of its own, so that it neither swallows another one nor
+                // takes it from the screen.
+                tag: format!("several/{}", alerts.first().map_or(0, |alert| alert.id.0)),
                 said: Said::Several {
                     lines: groups.iter().map(|group| self.line(group[0])).collect(),
                     since: None,

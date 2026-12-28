@@ -74,11 +74,12 @@ fn a_reminder_missed_while_letter_was_closed_comes_once_at_the_start() {
 #[test]
 fn in_one_hour_means_in_one_hour_even_after_a_restart() {
     let mut computer = Computer::new();
-    let case = computer.receive(1, at("2 09:00"), due(at("6 09:00"), DeadlineBasis::On));
+    // Half of the time is over at 10:00, in the hour the user asked for.
+    let case = computer.receive(1, at("2 09:00"), due(at("2 11:00"), DeadlineBasis::On));
     let note = snooze(&case_tag(case));
     computer.tell(at("2 09:00"));
     letter_attention::SignalLog::note(&computer.work, &[(note, at("2 10:05"))]).expect("written");
     computer.restart(at("2 09:30"));
-    let told = reminders(&mut computer, "2 09:30", "2 12:00");
+    let told = reminders(&mut computer, "2 09:30", "2 10:30");
     assert_eq!(times(&told), [at("2 10:05")]);
 }

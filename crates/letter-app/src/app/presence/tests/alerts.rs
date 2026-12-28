@@ -28,12 +28,17 @@ fn an_alert_survives_a_crash_before_it_was_shown_and_comes_once() {
 #[test]
 fn what_nobody_answered_is_repeated_once_and_stays_on_the_icon() {
     let mut computer = Computer::new();
+    computer.deliver(1, at("2 09:00"));
     computer.request(1, at("2 09:00"), AlertSort::AtOnce, None);
     assert_eq!(computer.tell(at("2 09:00")).len(), 1);
     assert!(computer.tell(at("2 09:09")).is_empty());
     assert_eq!(computer.tell(at("2 09:10")).len(), 1);
     assert!(computer.tell(at("2 12:00")).is_empty());
     assert_eq!(computer.plan(at("2 12:00")).unanswered, 1);
+
+    let gone = computer.letters.remove(&key(1)).expect("a letter");
+    assert_eq!(computer.plan(at("2 12:00")).unanswered, 0, "deleted");
+    computer.letters.insert(key(1), gone);
 
     computer.glance.attended = vec![key(1)];
     computer.tell(at("2 12:01"));
@@ -74,6 +79,22 @@ fn mail_that_came_during_sleep_is_told_together_with_its_age() {
         panic!("two cases are told together");
     };
     assert_eq!(*since, Some(at("2 10:00")));
+}
+
+#[test]
+fn mail_that_drips_in_after_an_absence_does_not_ring_for_each() {
+    let mut computer = Computer::new();
+    computer.glance.resumed_at = at("9 12:00");
+    let mut rung = 0;
+    for number in 1..=30 {
+        computer.deliver(number, at("5 10:00"));
+        computer.receive(number, at("9 12:01"), None);
+        rung += computer.tell(at("9 12:01")).len();
+    }
+    assert_eq!(rung, 6, "five and one for the rest so far");
+    let told = computer.tell(at("9 12:11"));
+    let left = told.iter().find(|signal| signal.pace == Pace::Bundle);
+    assert_eq!(left.map(|signal| signal.marks.alerts.len()), Some(24));
 }
 
 #[test]
@@ -153,4 +174,25 @@ fn a_digest_comes_once_at_each_time_and_only_with_something_to_say() {
     assert_eq!(told.len(), 1);
     assert_eq!(told[0].pace, Pace::Digest);
     assert!(computer.tell(at("3 17:01")).is_empty());
+}
+
+#[test]
+fn two_collections_at_one_moment_are_two_notifications() {
+    let mut computer = Computer::new();
+    computer.receive(1, at("2 08:59"), None);
+    computer.receive(2, at("2 08:59"), None);
+    computer.tell(at("2 09:00"));
+    for number in [3, 4] {
+        computer.request(number, at("2 09:00"), AlertSort::Collected, None);
+    }
+    // The first two are repeated when the others are ripe.
+    let told = computer.tell(at("2 09:10"));
+    let named: usize = told
+        .iter()
+        .map(|signal| match &signal.said {
+            Said::Several { lines, .. } => lines.len(),
+            _ => 1,
+        })
+        .sum();
+    assert_eq!(named, 4, "whatever is marked as told is also said");
 }

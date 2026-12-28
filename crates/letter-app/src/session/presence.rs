@@ -161,6 +161,19 @@ impl Session {
         }
     }
 
+    /// What has to be told is known again.
+    pub fn forget_blindness(&mut self, cx: &mut Context<Self>) {
+        let is_blind = |way: &Result<Way, ToastFault>| matches!(way, Err(ToastFault::Unknown(_)));
+        if self
+            .presence
+            .way_of_alerts
+            .take_if(|it| is_blind(it))
+            .is_some()
+        {
+            cx.notify();
+        }
+    }
+
     pub fn note_first_alert(&mut self, has_rung: bool, cx: &mut Context<Self>) {
         if self.presence.has_rung != has_rung {
             self.presence.has_rung = has_rung;
@@ -188,7 +201,13 @@ impl Session {
             .iter()
             .rev()
             .find_map(|key| store.ids_of(key).ok()?.first().copied());
-        self.open_place(Place::NeedsMe, cx);
+        // The list beside the mail shall be the one it stands in.
+        let place = match (target, newest) {
+            (Target::Mail(_), Some(id)) => store.message(id).map(|it| it.place).ok(),
+            _ => None,
+        };
+        let place = place.filter(|place| *place == Place::Unclear);
+        self.open_place(place.unwrap_or(Place::NeedsMe), cx);
         if let Some(message) = newest {
             self.open_message(message, cx);
         }

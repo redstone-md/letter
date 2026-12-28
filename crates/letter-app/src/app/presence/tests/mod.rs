@@ -2,5 +2,6 @@
 //! hours are 22:00 to 08:00.
 
 mod alerts;
+mod faults;
 mod reminders;
 mod support;

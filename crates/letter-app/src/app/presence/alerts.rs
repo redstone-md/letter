@@ -26,7 +26,9 @@ impl Look {
         plan.standing.alerts = shown.iter().map(|alert| alert.id).collect();
         plan.unanswered = shown
             .iter()
-            .filter(|alert| alert.request.case.is_none() && self.is_urgent(alert))
+            .filter(|alert| {
+                alert.request.case.is_none() && self.is_urgent(alert) && !self.is_gone(alert)
+            })
             .count();
         if self.glance.is_waking {
             return;
@@ -40,8 +42,8 @@ impl Look {
         } else {
             self.plan_day(due, plan);
             self.plan_repeats(&shown, plan);
-            self.plan_snoozed(&shown, plan);
         }
+        self.plan_snoozed(&shown, plan);
     }
 
     /// Ends what the user has seen or settled and returns the rest.
@@ -122,22 +124,43 @@ impl Look {
         let (held, fresh): (Vec<_>, Vec<_>) = due
             .into_iter()
             .partition(|alert| self.since(alert) < fresh_since);
-        if !held.is_empty() {
-            let pace = if held.iter().any(|alert| self.is_urgent(alert)) {
-                Pace::AtOnce
-            } else {
-                Pace::Usual
-            };
-            plan.signals.push(self.tell_with_age(&held, pace));
-        }
+        self.plan_held(&held, plan);
 
         let (urgent, collected): (Vec<_>, Vec<_>) =
             fresh.into_iter().partition(|alert| self.is_urgent(alert));
         self.plan_urgent(&urgent, plan);
-        let is_ripe = |alert: &&Alert| alert.requested_at + COLLECTED <= now;
-        if collected.iter().any(is_ripe) {
+        if collected.iter().any(|alert| self.is_ripe(alert)) {
             plan.signals.push(self.tell(&collected, Pace::Usual));
         }
+    }
+
+    /// After a long absence mail drips in for minutes; that must not ring for
+    /// each of them.
+    fn plan_held(&self, held: &[&Alert], plan: &mut Plan) {
+        let pace = if !held.iter().any(|alert| self.is_urgent(alert)) {
+            Pace::Usual
+        } else if self.recent.len() < MOST {
+            Pace::AtOnce
+        } else {
+            Pace::Bundle
+        };
+        let is_time = match pace {
+            Pace::AtOnce => true,
+            Pace::Bundle => self.may_bundle(),
+            _ => held.iter().any(|alert| self.is_ripe(alert)),
+        };
+        if is_time {
+            plan.signals.push(self.tell_with_age(held, pace));
+        }
+    }
+
+    fn is_ripe(&self, alert: &Alert) -> bool {
+        alert.requested_at + COLLECTED <= self.now()
+    }
+
+    fn may_bundle(&self) -> bool {
+        let last = self.last_bundle;
+        last.is_none_or(|at| at + COLLECTED <= self.now())
     }
 
     fn plan_urgent(&self, urgent: &[&Alert], plan: &mut Plan) {
@@ -148,10 +171,7 @@ impl Look {
         if self.recent.len() + groups.len() <= MOST {
             let signals = groups.iter().map(|group| self.tell(group, Pace::AtOnce));
             plan.signals.extend(signals);
-        } else if self
-            .last_bundle
-            .is_none_or(|at| at + COLLECTED <= self.now())
-        {
+        } else if self.may_bundle() {
             plan.signals.push(self.tell(urgent, Pace::Bundle));
         }
     }
@@ -164,6 +184,7 @@ impl Look {
                 let is_old = |at: DateTime<Utc>| at + REPEATED <= self.now();
                 self.is_urgent(alert)
                     && alert.repeated_at.is_none()
+                    && !self.is_gone(alert)
                     && alert.posted_at.is_some_and(is_old)
                     && self.snoozed_until(&alert_tag(alert)).is_none()
             })
@@ -173,8 +194,10 @@ impl Look {
         }
     }
 
-    /// "In 1 hour" is over.
+    /// "In 1 hour" is over. At night only what is over in the morning rings: the
+    /// user has asked for just this moment.
     fn plan_snoozed(&self, shown: &[&Alert], plan: &mut Plan) {
+        let night = self.clock().night_at(self.now());
         for (name, until) in &self.signals {
             let Some(subject) = name.strip_prefix("snooze/") else {
                 continue;
@@ -187,7 +210,9 @@ impl Look {
             let case = self.cases.iter().find(|case| case_tag(case.id) == subject);
             if alerts.is_empty() && case.is_none() {
                 plan.marks.forgotten.push(name.clone());
-            } else if *until <= self.now() {
+            } else if *until <= self.now()
+                && night.is_none_or(|night| case.is_some_and(|case| self.ends_in(case, night)))
+            {
                 let mut signal = match case {
                     Some(case) => self.tell_case(case, Occasion::News, Pace::Usual),
                     None => self.tell(&alerts, Pace::Usual),

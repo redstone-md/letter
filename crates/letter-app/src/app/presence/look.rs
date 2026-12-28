@@ -7,7 +7,7 @@ use letter_attention::{
     Alert, AlertBook, AlertCause, AlertSort, Case, CaseId, CaseState, KeptCopies, Ledger,
     MessageKey, OrganisationId, Party, Place, SignalLog, one_time_code,
 };
-use letter_mail::MailStore;
+use letter_mail::{MailError, MailStore, Message};
 use letter_settings::NotificationSettings;
 use letter_work::WorkStore;
 
@@ -30,8 +30,9 @@ pub(super) struct Glance {
     /// `None` while the board was not read yet.
     pub counts: Option<Counts>,
     pub not_read: Vec<NotRead>,
-    /// The mail that the user has open for some seconds.
+    /// The mail that the user has open for some seconds, and since when.
     pub attended: Vec<MessageKey>,
+    pub attended_from: DateTime<Utc>,
     /// Letter was started or the computer woke up at this moment.
     pub resumed_at: DateTime<Utc>,
     /// The mailboxes were not asked since then.
@@ -73,8 +74,13 @@ impl Look {
         let mut letters = HashMap::new();
         for alert in due.iter().chain(&unanswered) {
             let key = &alert.request.message;
-            if let Some(id) = store.ids_of(key)?.first() {
-                let message = store.message(*id)?;
+            // One mail that cannot be read must not silence all the others; its
+            // alert still names the sender.
+            let message = open_copy(store, key).unwrap_or_else(|fault| {
+                tracing::warn!(%fault, "the mail of an alert cannot be read");
+                None
+            });
+            if let Some(message) = message {
                 let is_code = alert.request.cause == AlertCause::Code;
                 let text = || format!("{}\n{}", message.subject, message.body);
                 let letter = Letter {
@@ -126,14 +132,25 @@ impl Look {
         self.cases.iter().find(|case| case.id == id)
     }
 
-    /// The user looks at it, so nothing has to be said.
+    /// The user looks at it, so nothing has to be said. What comes into a case
+    /// that is open already rings, because the user may be away.
     pub fn is_attended(&self, alert: &Alert) -> bool {
+        let Glance {
+            attended,
+            attended_from,
+            ..
+        } = &self.glance;
         let case = alert.request.case.and_then(|id| self.case(id));
-        let keys = case.map_or(&[][..], |case| &case.messages);
-        self.glance
-            .attended
+        let is_older = alert.requested_at <= *attended_from;
+        let keys = case.filter(|_| is_older).map(|case| &case.messages);
+        attended
             .iter()
-            .any(|key| *key == alert.request.message || keys.contains(key))
+            .any(|key| *key == alert.request.message || keys.is_some_and(|keys| keys.contains(key)))
+    }
+
+    /// Its mail was deleted elsewhere, or `mail.db` is being read anew.
+    pub fn is_gone(&self, alert: &Alert) -> bool {
+        alert.request.case.is_none() && !self.letters.contains_key(&alert.request.message)
     }
 
     /// The true age. Mail that came while the computer slept is read, and its
@@ -155,7 +172,7 @@ impl Look {
         }
         self.letters
             .get(&alert.request.message)
-            .is_none_or(|letter| matches!(letter.place, Place::NeedsMe | Place::Unclear))
+            .is_none_or(|letter| asks(letter.place))
     }
 
     /// The user may move what Letter collects to the digest; what is lost
@@ -173,6 +190,20 @@ impl Look {
     pub fn snoozed_until(&self, subject: &str) -> Option<DateTime<Utc>> {
         self.signals.get(&snooze(subject)).copied()
     }
+}
+
+/// Of several copies, one that still asks for the user.
+fn open_copy(store: &MailStore, key: &MessageKey) -> Result<Option<Message>, MailError> {
+    let mut copies = Vec::new();
+    for id in store.ids_of(key)? {
+        copies.push(store.message(id)?);
+    }
+    copies.sort_by_key(|copy| !asks(copy.place));
+    Ok(copies.into_iter().next())
+}
+
+fn asks(place: Place) -> bool {
+    matches!(place, Place::NeedsMe | Place::Unclear)
 }
 
 /// The note of "In 1 hour" for a case or an alert.

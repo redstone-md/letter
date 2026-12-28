@@ -130,6 +130,16 @@ impl Computer {
         self.work.request(now, &request).expect("written");
     }
 
+    /// A further mail of a case.
+    pub fn add_to_case(&self, number: u32, case: CaseId) {
+        let change = CaseChange::Update {
+            case,
+            update: Box::default(),
+        };
+        let joined = self.work.apply(&key(number), at("2 11:00"), &change);
+        joined.expect("written");
+    }
+
     /// A complaint that alerts at once.
     pub fn receive(&self, number: u32, now: DateTime<Utc>, due: Option<Deadline>) -> CaseId {
         let case = self.open_case(number, now, ticket(due));

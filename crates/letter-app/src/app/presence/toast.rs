@@ -43,6 +43,9 @@ pub enum ToastFault {
     NoAnswer,
     #[error("the desktop refused: {0}")]
     Refused(String),
+    /// Not the desktop fails but the files that say what has to be told.
+    #[error("what has to be told is not known: {0}")]
+    Unknown(String),
 }
 
 /// Waits for the desktop, but not for ever.
