@@ -10,7 +10,7 @@ use std::{
 use chrono::{DateTime, NaiveDate, NaiveTime, TimeDelta, Utc};
 use rusqlite::Connection;
 
-use crate::error::WorkError;
+use crate::{error::WorkError, infrastructure::outbox::distrust};
 
 const KEPT: usize = 7;
 const PREFIX: &str = "work-";
@@ -132,11 +132,15 @@ impl Copies {
         let name = partial
             .to_str()
             .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "folder is not UTF-8"))?;
-        if let Err(error) = source.execute("VACUUM INTO ?1", [name]) {
+        let written = source
+            .execute("VACUUM INTO ?1", [name])
+            .map_err(WorkError::from)
+            .and_then(|_| distrust(&Connection::open(&partial)?, Utc::now()));
+        if let Err(error) = written {
             // Half a copy must not stay on a disk that is full. The first
             // error is the one that matters.
             let _ = fs::remove_file(&partial);
-            return Err(error.into());
+            return Err(error);
         }
         File::options().write(true).open(&partial)?.sync_all()?;
         fs::rename(&partial, target)?;

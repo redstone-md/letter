@@ -21,7 +21,7 @@ mod ledger;
 mod names;
 mod observations;
 mod organisations;
-mod outbox;
+pub(crate) mod outbox;
 mod people;
 mod reach;
 mod returns;
