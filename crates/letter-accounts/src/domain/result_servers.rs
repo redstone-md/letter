@@ -66,6 +66,18 @@ impl ResultServerSurvey {
         }
     }
 
+    /// How many messages were looked at, and the names seen in them with their
+    /// number, the most frequent first. Known before `outcome` is.
+    pub fn seen(&self) -> (u32, Vec<(String, u32)>) {
+        let mut names: Vec<_> = self
+            .names
+            .iter()
+            .map(|(name, count)| (name.clone(), *count))
+            .collect();
+        names.sort_by(|one, other| other.1.cmp(&one.1).then_with(|| one.0.cmp(&other.0)));
+        (self.messages, names)
+    }
+
     /// `None` until enough mail was read.
     pub fn outcome(&self) -> Option<LearntResults> {
         if self.messages < SAMPLE {

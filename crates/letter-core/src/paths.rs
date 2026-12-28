@@ -70,6 +70,11 @@ impl AppPaths {
         self.data.join("copies")
     }
 
+    /// Where a dry run keeps its own copy of the mail while it lasts.
+    pub fn dry_run_dir(&self) -> PathBuf {
+        self.data.join("dry-run")
+    }
+
     /// Attachments handed to other programs.
     pub fn opened_files_dir(&self) -> PathBuf {
         self.data.join("opened")
