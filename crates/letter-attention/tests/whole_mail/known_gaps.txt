@@ -15,3 +15,4 @@ ru-004: false-alert
 uk-015-disk-critical: invented-date
 uk-154-refund-iban: wrong-date
 en-ops-080: invented-date
+new-ru-11: wrong-date

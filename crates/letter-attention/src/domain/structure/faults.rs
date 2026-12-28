@@ -10,10 +10,10 @@ use regex::Regex;
 static CERTAIN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(concat!(
         r"(?m)(?-u:\b)(?i:exit(?:ed)?(?: with)?(?: code| status)?|exit-code)[ :=]+[1-9]\d{0,2}(?-u:\b)",
-        // A line that begins with the word for an error in capitals.
-        r"|^[ \t]*(?:\[[^\]\n]{1,30}\][ \t]*)?(?:ERROR|FATAL|CRITICAL|FEHLER|ОШИБКА|ПОМИЛКА|CHYBA|BŁĄD|HIBA|EROARE)[ \t]*:",
+        // A line that begins with the word for a fault in capitals.
+        r"|^[ \t]*(?:\[[^\]\n]{1,30}\][ \t]*)?(?:ERROR|FATAL|CRITICAL|PROBLEM|DOWN|FEHLER|ОШИБКА|ПОМИЛКА|CHYBA|BŁĄD|HIBA|EROARE)[ \t]*:",
         // The state that monitors put before a subject.
-        r"|\[(?:DOWN|CRITICAL|PROBLEM|FAILED|FIRING(?::\d+)?)\]",
+        r"|\[(?:DOWN|CRITICAL|PROBLEM|FAILED|СБОЙ|ЗБІЙ|ПРОБЛЕМА|VÝPADEK|FIRING(?::\d+)?)\]",
         // A disk array that lost a member.
         r"|\[(?:U+_[U_]*|_[U_]*U[U_]*)\]",
         r"|(?-u:\b)(?i:run|job|build|pipeline|deploy(?:ment)?|workflow|backup|cron job)s? (?i:has |have )?(?i:failed)[ \t]*(?:[:.!(-]|$)",

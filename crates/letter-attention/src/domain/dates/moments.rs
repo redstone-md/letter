@@ -31,26 +31,12 @@ impl Reader<'_> {
         if let Some((day, end)) = self.days.read(day_at) {
             return Some((self.at_time(day, time), end));
         }
-        // "Daily from 8:00 to 17:00" are hours of work.
-        if by.is_some_and(|by| self.ends_range(by)) {
-            return None;
-        }
         let next_time = Meaning::Moment {
             at: self.clock.next_time(time),
             other: None,
             is_exact: false,
         };
         is_expected.then_some((next_time, next))
-    }
-
-    /// Whether "from 8:00" stands directly before the word at `by`.
-    fn ends_range(&self, by: usize) -> bool {
-        let text = self.hits.text;
-        let word = |back: usize| by.checked_sub(back).and_then(|at| text.word(at));
-        let is_from = word(2).is_some_and(|word| self.words.at.has(word));
-        is_from
-            && word(1).is_some_and(|word| word.contains(':'))
-            && time::time_at(text, self.words, by - 1, true).is_some()
     }
 
     fn at_time(&self, day: Day, time: Time) -> Meaning {

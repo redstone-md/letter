@@ -6,6 +6,7 @@ use super::{
     Clock, Found, Lead, Meaning, Reader,
     absolute::Shape,
     accept::{Context, Manner},
+    relative::Unit,
 };
 use crate::{domain::demand::Span, model::deadline::DeadlineBasis};
 
@@ -32,7 +33,7 @@ impl Reader<'_> {
         words: Span,
     ) -> Option<Found> {
         // The foot of a mail names the hours of its help desk.
-        if self.is_in_range(lead, meaning, words) && !context.has_demand_beside(words) {
+        if self.is_in_range(lead, meaning, words) && !context.has_loss_beside(words) {
             return None;
         }
         let is_plain = lead == Lead::None && !matches!(meaning, Meaning::Span(_));
@@ -100,16 +101,25 @@ impl Reader<'_> {
     }
 
     fn manner(&self, lead: Lead, meaning: Meaning, words: Span) -> Manner {
-        let first = self.hits.text.word(words.first);
         match meaning {
             _ if lead != Lead::None => Manner::Bound,
-            Meaning::Span(_) if first.is_some_and(|word| self.words.loose.has(word)) => {
-                Manner::Loose
+            Meaning::Span(amount) if self.is_loose(Some(words.first)) => {
+                // "It takes you five minutes."
+                if amount.unit == Unit::Minute {
+                    Manner::Plain
+                } else {
+                    Manner::Loose
+                }
             }
             Meaning::Span(_) => Manner::Bound,
             Meaning::Day(day) if day.shape == Shape::Spoken => Manner::Spoken,
             Meaning::Day(_) | Meaning::Moment { .. } => Manner::Plain,
         }
+    }
+
+    fn is_loose(&self, at: Option<usize>) -> bool {
+        at.and_then(|at| self.hits.text.word(at))
+            .is_some_and(|word| self.words.loose.has(word))
     }
 
     /// "14 January 2027", written before that day.
