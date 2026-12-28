@@ -14,6 +14,9 @@ mod store;
 mod writing;
 
 pub use error::WorkError;
-pub use infrastructure::snapshots::CaseSnapshot;
+pub use infrastructure::{
+    early_drafts::{EarlyDraft, EarlyFields},
+    snapshots::CaseSnapshot,
+};
 pub use recovery::Recovery;
 pub use store::WorkStore;

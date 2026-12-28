@@ -1,4 +1,4 @@
--- What the first composer kept. `EarlyDrafts` brings it into the table below.
+-- What the first composer kept. `WorkStore::early_drafts` brings it into the table below.
 ALTER TABLE drafts RENAME TO early_drafts;
 
 CREATE TABLE drafts(

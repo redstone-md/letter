@@ -150,6 +150,27 @@ mod tests {
     }
 
     #[test]
+    fn a_letter_of_the_first_composer_waits_for_its_new_place() {
+        let (_folder, mut connection, copies) = file();
+        let third = Migrations {
+            steps: &MIGRATIONS[..3],
+        };
+        third.run(&mut connection, Some(&copies)).expect("drafts");
+        let content = r#"{"to":"ops@example.com","body":"Dear"}"#;
+        connection
+            .execute("INSERT INTO drafts VALUES(1, 0, ?1)", [content])
+            .expect("a draft");
+
+        let now = Migrations::default();
+        now.run(&mut connection, Some(&copies)).expect("change");
+
+        let kept: String = connection
+            .query_row("SELECT content FROM early_drafts", [], |row| row.get(0))
+            .expect("the draft");
+        assert_eq!(kept, content);
+    }
+
+    #[test]
     fn a_failed_change_changes_nothing() {
         let (_folder, mut connection, copies) = file();
 

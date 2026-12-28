@@ -74,7 +74,7 @@ impl Services {
         let work = WorkStore::open(&paths.work_database(), &paths.work_copies_dir())?;
         let spam = TomlFile::new(paths.spam_model());
         let spam = SpamFilter::load(spam, settings.spam.threshold)?;
-        Self::assemble(
+        let services = Self::assemble(
             paths,
             settings,
             (secrets, credentials),
@@ -82,7 +82,15 @@ impl Services {
             gateway,
             spam,
             true,
-        )
+        )?;
+        if let Err(error) = services.adopt_early_drafts() {
+            tracing::error!(%error, "drafts of the first composer wait");
+        }
+        Ok(services)
+    }
+
+    fn adopt_early_drafts(&self) -> anyhow::Result<()> {
+        Ok(self.dispatch.adopt_early_drafts(&self.accounts.list()?)?)
     }
 
     /// Sample mail in a temporary home that is never written to.
