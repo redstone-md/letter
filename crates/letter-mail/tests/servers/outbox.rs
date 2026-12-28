@@ -5,7 +5,7 @@ use letter_work::WorkStore;
 
 use crate::support::{
     CUT, Dovecot, END, Mailbox, PASSWORD, ScriptedServer, SmtpSink, at_once, credentials, draft,
-    entry, outbox,
+    entry,
 };
 
 async fn run(mailbox: &Mailbox, log: &Arc<WorkStore>) {
@@ -27,7 +27,7 @@ async fn an_unclear_message_that_stands_in_sent_was_sent() {
     smtp.answer(END, CUT);
     let mailbox = Mailbox::new(imap.port, smtp.port);
     mailbox.synchronize().await;
-    let log = outbox();
+    let log = Arc::new(WorkStore::in_memory().expect("a store"));
     let room = PostRoom::new(mailbox.store.clone(), log.clone());
     let posted = room.post(&mailbox.account, &draft(), at_once());
     let id = posted.expect("an entry");
@@ -50,7 +50,7 @@ async fn a_sent_message_gets_one_copy_even_after_a_crash() {
     let smtp = SmtpSink::start().await;
     let mailbox = Mailbox::new(imap.port, smtp.port);
     mailbox.synchronize().await;
-    let log = outbox();
+    let log = Arc::new(WorkStore::in_memory().expect("a store"));
     let room = PostRoom::new(mailbox.store.clone(), log.clone());
     let posted = room.post(&mailbox.account, &draft(), at_once());
     let id = posted.expect("an entry");

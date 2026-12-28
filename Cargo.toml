@@ -37,6 +37,7 @@ calcard = { version = "0.3", default-features = false }
 chrono = { version = "0.4", default-features = false, features = ["clock", "serde", "std", "unstable-locales"] }
 chrono-tz = { version = "0.10", features = ["serde"] }
 clap = { version = "4.6", features = ["derive"] }
+cssparser = "0.38"
 data-url = "0.3"
 directories = "6.0"
 flate2 = "1.1"
@@ -54,7 +55,7 @@ keyring = "4.2"
 kurbo = "0.13"
 # Its last release is from 2021; tantivy searches with it.
 levenshtein_automata = "0.2"
-lettre = { version = "0.11", default-features = false, features = ["builder", "hostname", "smtp-transport", "tokio1-rustls", "aws-lc-rs", "webpki-roots"] }
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls", "aws-lc-rs", "webpki-roots"] }
 mail-auth = { version = "0.17", default-features = false, features = ["dns-hickory", "aws-lc-rs"] }
 mail-parser = { version = "1.1", features = ["full_encoding"] }
 mime_guess = "2.0"

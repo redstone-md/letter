@@ -5,10 +5,6 @@ use letter_accounts::{Account, Credentials, MemorySecretStore, SecretKey, Secret
 use letter_mail::{Address, Draft, OutboxLog, Outgoing, OutgoingId, Posting};
 use letter_work::WorkStore;
 
-pub fn outbox() -> Arc<WorkStore> {
-    Arc::new(WorkStore::in_memory().expect("a store"))
-}
-
 pub fn entry(log: &WorkStore, id: OutgoingId) -> Outgoing {
     let found = log.outgoing(id).expect("a log");
     found.expect("an entry")

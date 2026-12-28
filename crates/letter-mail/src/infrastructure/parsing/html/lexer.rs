@@ -231,7 +231,7 @@ impl<'p> Iterator for Lexer<'p> {
 }
 
 /// Resolves references such as `&amp;` and `&#1072;`.
-pub(super) fn resolve(text: &str, is_attribute: bool) -> Cow<'_, str> {
+pub(crate) fn resolve(text: &str, is_attribute: bool) -> Cow<'_, str> {
     let Some(first) = text.find('&') else {
         return Cow::Borrowed(text);
     };

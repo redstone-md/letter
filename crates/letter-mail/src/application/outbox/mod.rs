@@ -3,6 +3,7 @@
 
 mod clerk;
 mod copies;
+mod endings;
 mod pauses;
 mod settling;
 
@@ -15,7 +16,7 @@ use letter_core::PortError;
 
 pub(crate) use copies::keep_sent;
 
-use self::{clerk::Clerk, copies::SentFolder, pauses::Pauses};
+use self::{clerk::Clerk, copies::SentFolder, endings::Endings, pauses::Pauses};
 use super::{off_thread::off_thread, ports::outbox::OutboxLog};
 use crate::{
     domain::{
@@ -53,6 +54,7 @@ pub struct PostRoom {
     sender: SmtpSender,
     sent: SentFolder,
     pauses: Pauses,
+    endings: Arc<Endings>,
     /// Held while copies are looked for and filed. Two at once would both miss
     /// a copy and both upload it.
     desk: tokio::sync::Mutex<()>,
@@ -65,6 +67,7 @@ impl PostRoom {
             sender: SmtpSender::default(),
             sent: SentFolder::new(store),
             pauses: Pauses::default(),
+            endings: Arc::default(),
             desk: tokio::sync::Mutex::default(),
         }
     }
@@ -100,6 +103,7 @@ impl PostRoom {
     /// Takes a message back: undo, editing, giving up. `None` when it is too
     /// late, because it is being sent or was sent.
     pub fn recall(&self, id: OutgoingId) -> Result<Option<Outgoing>, MailError> {
+        self.endings.write(self.log.as_ref(), None)?;
         Ok(self.log.recall(id)?)
     }
 
@@ -107,6 +111,7 @@ impl PostRoom {
     /// "Try again", and "Send again, it may arrive twice". It keeps its
     /// Message-ID.
     pub fn release(&self, id: OutgoingId, send_after: DateTime<Utc>) -> Result<(), MailError> {
+        self.endings.write(self.log.as_ref(), None)?;
         Ok(self.log.release(id, send_after)?)
     }
 
@@ -120,8 +125,9 @@ impl PostRoom {
     /// messages, files missing copies, and returns when to come again. Without
     /// network the messages stay and are due again later.
     ///
-    /// Several calls may run at the same time, also in several processes. Do not
-    /// wait for one call before the next message that is due: it may still be
+    /// Several calls may run at the same time, but only on one `PostRoom`: use
+    /// one value in one process. Two would never send a message twice, yet both
+    /// could file a copy of it. Do not wait for one call before the next message that is due: it may still be
     /// uploading a copy.
     /// Dropping the future does not interrupt a message that is going out.
     pub async fn run(
@@ -129,8 +135,12 @@ impl PostRoom {
         accounts: &[Account],
         credentials: &Arc<Credentials>,
     ) -> Result<Option<DateTime<Utc>>, MailError> {
+        // What is known already must not be lost behind what comes now.
+        let endings = self.endings.clone();
+        with_log(&self.log, move |log| endings.write(log, None)).await?;
         let clerk = Arc::new(Clerk {
             log: self.log.clone(),
+            endings: self.endings.clone(),
             sender: self.sender,
             sent: self.sent.clone(),
             accounts: accounts.to_vec(),
@@ -148,7 +158,9 @@ impl PostRoom {
             unclear.into_iter().chain(unfiled).min()
         };
         let next = with_log(&self.log, |log| log.next_at()).await?;
-        Ok(next.into_iter().chain(later).min())
+        // Another run may have met a full disk meanwhile.
+        let owed = self.endings.next(Utc::now());
+        Ok(next.into_iter().chain(later).chain(owed).min())
     }
 }
 

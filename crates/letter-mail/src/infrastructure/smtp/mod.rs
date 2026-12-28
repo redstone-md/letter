@@ -1,10 +1,15 @@
 mod answers;
 mod transmission;
 
+use std::net::Ipv4Addr;
+
 use letter_accounts::{Account, Credential, Security};
 use lettre::{
     AsyncSmtpTransport, AsyncTransport, Tokio1Executor,
-    transport::smtp::authentication::{Credentials, Mechanism},
+    transport::smtp::{
+        authentication::{Credentials, Mechanism},
+        extension::ClientId,
+    },
 };
 use secrecy::ExposeSecret;
 
@@ -42,6 +47,7 @@ impl SmtpSender {
         let (credentials, mechanisms) = login(account, credential);
         builder
             .port(server.port)
+            .hello_name(greeting())
             .credentials(credentials)
             .authentication(mechanisms)
             .build()
@@ -49,6 +55,12 @@ impl SmtpSender {
             .await?;
         Ok(raw)
     }
+}
+
+/// How this computer introduces itself. Its real name would stand in the headers
+/// of every message.
+fn greeting() -> ClientId {
+    ClientId::Ipv4(Ipv4Addr::LOCALHOST)
 }
 
 fn login(account: &Account, credential: &Credential) -> (Credentials, Vec<Mechanism>) {

@@ -20,6 +20,8 @@ pub const TEXT: &str = "TEXT";
 /// A message whose whole text arrived, whatever was answered.
 #[derive(Debug, Clone, Default)]
 pub struct Taken {
+    /// How the program introduced itself.
+    pub greeting: String,
     pub sender: String,
     pub recipients: Vec<String>,
     pub text: String,
@@ -85,6 +87,7 @@ async fn converse(stream: TcpStream, state: Arc<State>) -> std::io::Result<()> {
             return Ok(());
         }
         match word.as_str() {
+            "EHLO" => mail.greeting = line.trim().to_owned(),
             "MAIL" => mail.sender = address,
             "RCPT" => mail.recipients.push(address),
             "DATA" if !read_text(&mut reader, &mut writer, &state, &mut mail).await? => {

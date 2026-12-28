@@ -15,7 +15,7 @@ use letter_mail::{
 };
 
 use letter_work::WorkStore;
-use post::{at_once, credentials, draft, entry, outbox};
+use post::{at_once, credentials, draft, entry};
 use sink::{CUT, END, SILENCE, SmtpSink, TEXT};
 
 struct Office {
@@ -32,7 +32,7 @@ impl Office {
             .expect("an account");
         let alias = OwnAddress::new("info@firm.example").expect("an address");
         account.set_address(alias).expect("an own address");
-        let log = outbox();
+        let log = Arc::new(WorkStore::in_memory().expect("a store"));
         let store = Arc::new(MailStore::in_memory().expect("a store"));
         Self {
             account,
@@ -154,6 +154,9 @@ async fn mail_written_offline_goes_out_once_the_server_is_there() {
         ["ann@example.net", "hidden@example.net"]
     );
     assert!(!taken[0].text.contains("hidden@example.net"));
+    // The server writes it into the headers; the name of this computer is
+    // nobody's business.
+    assert_eq!(taken[0].greeting, "EHLO [127.0.0.1]");
 }
 
 #[tokio::test(flavor = "multi_thread")]

@@ -19,13 +19,13 @@ use lettre::{
         Error,
         client::{AsyncSmtpConnection, TlsParameters},
         commands::{Data, Mail, Rcpt},
-        extension::{ClientId, Extension, MailBodyParameter, MailParameter},
+        extension::{Extension, MailBodyParameter, MailParameter},
         response::{Response, Severity},
     },
 };
 use tokio::time::timeout;
 
-use super::{SmtpSender, answers::Fault, login};
+use super::{SmtpSender, answers::Fault, greeting, login};
 use crate::domain::outgoing::{OutgoingMail, Refused, SendResult};
 
 /// How much of the text goes out at once. Each part proves that the line moves.
@@ -86,7 +86,7 @@ impl SmtpSender {
 
     async fn connect(self, account: &Account) -> Result<AsyncSmtpConnection, Fault> {
         let server = &account.smtp;
-        let me = ClientId::default();
+        let me = greeting();
         let work = async {
             let encryption = match server.security {
                 Security::Plain => None,

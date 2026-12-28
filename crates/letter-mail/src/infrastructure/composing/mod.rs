@@ -4,6 +4,7 @@ mod body;
 mod draft_copy;
 mod files;
 mod html;
+mod look;
 mod original;
 mod own_copy;
 mod pictures;
@@ -15,6 +16,7 @@ use lettre::{
     address::Envelope,
     message::{Mailbox, header::MessageId},
 };
+use url::Host;
 
 pub use self::own_copy::DraftCopy;
 use self::{body::Text, files::Files};
@@ -122,15 +124,14 @@ impl MimeComposer {
     }
 }
 
-/// The generated id ends with the name of this computer, which is nobody's
-/// business, and which spam filters distrust.
+/// The generated id does not end with the domain of the sender, which spam
+/// filters distrust. The header takes only the ASCII spelling of a domain.
 fn name_after(message: &mut Message, domain: &str) -> Result<(), MailError> {
-    if domain.is_ascii() {
-        let generated = rfc_id(message)?;
-        let unique = generated.split('@').next().unwrap_or_default();
-        let id = MessageId::from(format!("<{unique}@{domain}>"));
-        message.headers_mut().set(id);
-    }
+    let domain = Host::parse(domain).map_err(invalid)?;
+    let generated = rfc_id(message)?;
+    let unique = generated.split('@').next().unwrap_or_default();
+    let id = MessageId::from(format!("<{unique}@{domain}>"));
+    message.headers_mut().set(id);
     Ok(())
 }
 

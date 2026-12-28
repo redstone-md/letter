@@ -60,7 +60,7 @@ impl<'d> Page<'d> {
             return None;
         }
         let mut page = Self::default();
-        let body = page_or_text(written, &draft.body);
+        let body = page_or_text(written, &draft.body, Fragment::of_page);
         page.add("<div>", body, written, "</div>");
         if !signature.is_empty() {
             let signature = Fragment::of_text(&format!("-- \n{signature}"));
@@ -69,7 +69,7 @@ impl<'d> Page<'d> {
         if let (Some(original), Some(text)) = (&draft.original, text) {
             let frame = original::frame(original);
             page.add(frame.above, Fragment::of_text(&text.intro), None, "");
-            let earlier_text = page_or_text(earlier, text.text.trim_end());
+            let earlier_text = page_or_text(earlier, text.text.trim_end(), Fragment::of_original);
             page.add(frame.between, earlier_text, earlier, frame.below);
         }
         Some(page)
@@ -106,9 +106,6 @@ fn designed(html: Option<&HtmlBody>) -> Option<&HtmlBody> {
     html.filter(|html| !html.markup.trim().is_empty())
 }
 
-fn page_or_text(html: Option<&HtmlBody>, text: &str) -> Fragment {
-    html.map_or_else(
-        || Fragment::of_text(text),
-        |html| Fragment::of_page(&html.markup),
-    )
+fn page_or_text(html: Option<&HtmlBody>, text: &str, read: fn(&str) -> Fragment) -> Fragment {
+    html.map_or_else(|| Fragment::of_text(text), |html| read(&html.markup))
 }

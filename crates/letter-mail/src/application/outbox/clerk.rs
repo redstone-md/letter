@@ -7,7 +7,11 @@ use letter_accounts::{
     Account, AccountId, Credential, CredentialError, Credentials, SecretError, SignIn,
 };
 
-use super::{copies::SentFolder, with_log};
+use super::{
+    copies::SentFolder,
+    endings::{Ending, Endings},
+    with_log,
+};
 use crate::{
     application::ports::outbox::OutboxLog,
     domain::{
@@ -23,6 +27,7 @@ const RETRIES: [i64; 6] = [30, 60, 120, 300, 600, 900];
 
 pub(super) struct Clerk {
     pub log: Arc<dyn OutboxLog>,
+    pub endings: Arc<Endings>,
     pub sender: SmtpSender,
     pub sent: SentFolder,
     pub accounts: Vec<Account>,
@@ -36,13 +41,17 @@ impl Clerk {
             let result = self.attempt(&mail).await;
             tracing::debug!(id = mail.id.0, "an attempt to send ended");
             let now = Utc::now();
-            let retry_at = next_attempt(mail.attempts, now);
-            // If this fails, the message stays "being sent", and the next start
-            // makes it unclear. It cannot go out twice.
-            with_log(&self.log, move |log| {
-                log.finish(&mail.content.mail.rfc_id, now, &result, retry_at)
-            })
-            .await?;
+            let ending = Ending {
+                rfc_id: mail.content.mail.rfc_id,
+                at: now,
+                result,
+                retry_at: next_attempt(mail.attempts, now),
+            };
+            // If this fails, the message stays "being sent" until a later run
+            // writes it down. The next start of the program would make it
+            // unclear. It cannot go out twice.
+            let endings = self.endings.clone();
+            with_log(&self.log, move |log| endings.write(log, Some(ending))).await?;
         }
         Ok(())
     }
