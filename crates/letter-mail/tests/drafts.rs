@@ -21,7 +21,7 @@ fn an_alias_sends_under_its_own_name_and_blind_copies_stay_blind() {
     let draft = Draft {
         from: Some(Address::new("", "sales@example.org")),
         to: Address::parse_list("ann@example.net"),
-        bcc: Address::parse_list("hidden@example.net"),
+        bcc: Address::parse_list("Ann <ann@example.net>, Скрытый <hidden@example.net>"),
         body: "Hello".into(),
         ..Draft::default()
     };
@@ -30,10 +30,41 @@ fn an_alias_sends_under_its_own_name_and_blind_copies_stay_blind() {
 
     assert_eq!(mail.sender, "sales@example.org");
     assert_eq!(mail.recipients, ["ann@example.net", "hidden@example.net"]);
-    let raw = String::from_utf8(mail.raw).expect("text");
+    let raw = String::from_utf8(mail.raw.clone()).expect("text");
     assert!(raw.contains(&format!("Message-ID: <{}>", mail.rfc_id)));
+    assert!(mail.rfc_id.ends_with("@example.org"), "{}", mail.rfc_id);
     assert!(raw.contains("Sales team") && !raw.contains("Private"));
-    assert!(!raw.contains("hidden@example.net"));
+    assert!(!raw.contains("hidden@example.net") && !raw.to_lowercase().contains("bcc:"));
+
+    // The copy on this computer names them and is the same message otherwise.
+    let own = String::from_utf8(mail.own_copy()).expect("text");
+    let (header, rest) = own.split_at(own.len() - raw.len());
+    assert_eq!(rest, raw);
+    assert!(
+        header.starts_with("Bcc: ") && header.ends_with("\r\n"),
+        "{header}"
+    );
+    assert!(header.contains("<hidden@example.net>"), "{header}");
+}
+
+#[test]
+fn an_unfinished_draft_can_be_copied_but_not_sent() {
+    let draft = Draft {
+        bcc: Address::parse_list("hidden@example.net"),
+        body: "To be continued".into(),
+        ..Draft::default()
+    };
+
+    let copies = [0, 1].map(|_| MimeComposer.draft_copy(&account(), &draft).expect("a copy"));
+
+    assert_ne!(copies[0].rfc_id, copies[1].rfc_id);
+    assert!(String::from_utf8_lossy(&copies[0].raw).contains("hidden@example.net"));
+    let empty = Draft {
+        bcc: Vec::new(),
+        ..draft
+    };
+    assert!(MimeComposer.draft_copy(&account(), &empty).is_ok());
+    assert!(MimeComposer.prepare(&account(), &empty).is_err());
 }
 
 #[test]

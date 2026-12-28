@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use letter_accounts::Credential;
-use letter_mail::{Address, Draft, FolderRole, ImapConnection, MailError, Outbox};
+use letter_mail::{Address, Downloads, Draft, FolderRole, ImapConnection, MailError, Outbox};
 
 use crate::support::{Dovecot, Mailbox, TOKEN, letter, receive_one_message};
 
@@ -55,6 +55,7 @@ async fn mail_travels_between_the_server_and_the_store() {
         .expect("a move into a folder that did not exist");
     let draft = Draft {
         to: Address::parse_list("tomas@letter.test"),
+        bcc: Address::parse_list("hidden@letter.test"),
         subject: "Ответ".into(),
         body: "Готово к четвергу".into(),
         ..Draft::default()
@@ -66,6 +67,7 @@ async fn mail_travels_between_the_server_and_the_store() {
         .expect("a sent message");
     let raw = received.await.expect("a task").expect("an SMTP session");
     assert!(raw.contains("To: tomas@letter.test"), "{raw}");
+    assert!(!raw.contains("hidden@letter.test"), "{raw}");
 
     other_device.synchronize().await;
     mailbox.synchronize().await;
@@ -76,6 +78,13 @@ async fn mail_travels_between_the_server_and_the_store() {
         let read = device.list(FolderRole::Inbox);
         assert_eq!(read.iter().filter(|message| message.state.seen).count(), 1);
     }
+    let filed = other_device.list(FolderRole::Sent)[0].id;
+    let filed = Downloads::new(other_device.store.clone())
+        .source(account, credential, filed)
+        .await
+        .expect("the copy on the server");
+    let filed = String::from_utf8_lossy(&filed);
+    assert!(filed.contains("tomas@letter.test") && !filed.contains("hidden@letter.test"));
 }
 
 #[tokio::test(flavor = "multi_thread")]

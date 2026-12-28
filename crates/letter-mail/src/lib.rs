@@ -26,6 +26,7 @@ pub use application::{
     synchronizer::{MailSynchronizer, SyncReport},
 };
 pub use domain::{
+    answer::AnswerTo,
     conversation::{Chat, ConversationKeys},
     draft::{Draft, DraftFile, DraftFileRole, Original, OriginalText},
     error::MailError,
@@ -56,7 +57,7 @@ pub use domain::{
     stored_draft::{DraftId, DraftSummary, ServerCopy, StoredDraft},
 };
 pub use infrastructure::{
-    composing::MimeComposer,
+    composing::{DraftCopy, MimeComposer},
     imap::{ImapConnection, Patience},
     parsing::MimeParser,
     signatures::{DnsServers, SignatureVerifier},
