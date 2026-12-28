@@ -106,6 +106,8 @@ async fn a_draft_lives_until_its_letter_is_out() {
     assert!(bench.dispatch.settle_sent().expect("nothing").is_empty());
     let waiting = bench.dispatch.letter_of(draft).expect("the outbox");
     assert_eq!(waiting.map(|waiting| waiting.id), Some(letter));
+    let text = bench.dispatch.text_of(letter).expect("its text");
+    assert!(text.is_some_and(|text| text.contains("192.0.2.7")));
 
     let post = LocalPost {
         store: bench.store.clone(),
@@ -114,7 +116,11 @@ async fn a_draft_lives_until_its_letter_is_out() {
     post.empty().await.expect("sent");
     assert_eq!(bench.count(FolderRole::Sent), 1);
     let settled = bench.dispatch.settle_sent().expect("settled");
+    let key = settled.first().and_then(|sent| sent.key.clone());
+    let copy = bench.store.ids_of(key.as_ref().expect("its copy"));
+    assert_eq!(copy.expect("a look").len(), 1);
     let sent = SentLetter {
+        key,
         account: account().id,
         follow_up: Some("close:7".into()),
     };

@@ -23,7 +23,7 @@ use chrono::{DateTime, TimeDelta, Utc};
 use letter_core::MessageKey;
 use letter_mail::{
     DraftId, DraftStore, Drafts, Job, JobId, JobLog, JobState, Jobs, MailError, MailStore,
-    MimeParser, OutboxLog, Outgoing, PostRoom, ReadStage,
+    MimeParser, OutboxLog, Outgoing, OutgoingId, PostRoom, ReadStage,
 };
 use letter_work::WorkStore;
 
@@ -48,6 +48,7 @@ pub struct Dispatch {
     pub post: PostRoom,
     /// Acts of the user, one after another.
     pub line: Line,
+    store: Arc<MailStore>,
     work: Arc<WorkStore>,
     started_at: DateTime<Utc>,
     /// Jobs whose refusals the user knows.
@@ -59,8 +60,9 @@ impl Dispatch {
         Ok(Self {
             jobs: Jobs::new(store.clone(), work.clone()),
             drafts: Drafts::new(store.clone(), work.clone()),
-            post: PostRoom::new(store, work.clone()),
+            post: PostRoom::new(store.clone(), work.clone()),
             line: Line::new()?,
+            store,
             work,
             started_at: Utc::now(),
             told: Mutex::default(),
@@ -114,13 +116,28 @@ impl Dispatch {
             if let Some(draft) = letter.content.draft.filter(|draft| open.contains(draft)) {
                 self.drafts.discard(draft, now)?;
                 sent.push(SentLetter {
-                    key: name_of(&letter),
+                    key: self.copy_of(&letter)?,
                     account: letter.content.account,
                     follow_up: letter.content.follow_up,
                 });
             }
         }
         Ok(sent)
+    }
+
+    /// The copy of a sent letter among the mail here.
+    fn copy_of(&self, letter: &Outgoing) -> Result<Option<MessageKey>, MailError> {
+        let content = &letter.content;
+        let copy = self.store.sent_as(&content.account, &content.mail.rfc_id)?;
+        Ok(copy.map(|copy| copy.key))
+    }
+
+    /// What a letter says that waits in the outbox. The lists come without it.
+    pub fn text_of(&self, id: OutgoingId) -> Result<Option<String>, MailError> {
+        let letter = self.work.outgoing(id)?;
+        let raw = letter.map(|letter| letter.content.mail.raw);
+        let mail = raw.and_then(|raw| MimeParser.parse(&raw, None, ReadStage::Complete));
+        Ok(mail.map(|mail| mail.body))
     }
 
     /// What servers refused since the start and nobody was told yet.
@@ -147,14 +164,4 @@ impl Dispatch {
         let mut told = self.told.lock().unwrap_or_else(PoisonError::into_inner);
         told.insert(job.id)
     }
-}
-
-/// The key that the copy of a sent letter has in the store.
-fn name_of(letter: &Outgoing) -> Option<MessageKey> {
-    let source = &letter.content.mail.raw;
-    let sent = MimeParser.parse(source, None, ReadStage::Headers)?;
-    Some(MessageKey::of(
-        letter.content.account.clone(),
-        &sent.content,
-    ))
 }

@@ -12,7 +12,7 @@ compose:
   signature: Signature
   from: from %{address}
   why:
-    written_to: "the address they wrote to"
+    written_to: "they wrote to it"
     unknown: "none of your addresses is in their mail"
     used: "last used with them"
   leave: Keep in Drafts

@@ -3,7 +3,7 @@
 
 use chrono::{DateTime, Utc};
 use gpui::{App, Context, Entity, Window, div, prelude::*};
-use letter_attention::CaseId;
+use letter_attention::{CaseId, MessageKey, ReturnItem};
 use rust_i18n::t;
 
 use crate::{
@@ -57,7 +57,7 @@ impl AfterLine {
         self.menu = None;
         self.until = in_working_days(PATIENCE);
         self.chosen = wish.map(|wish| match wish {
-            FollowUp::Close(_) => AfterSending::Close,
+            FollowUp::Close(_) | FollowUp::Settle(_) => AfterSending::Close,
             FollowUp::Keep(_) => AfterSending::Keep,
             FollowUp::Wait { until, .. } => {
                 self.until = until;
@@ -85,6 +85,16 @@ impl AfterLine {
         }
     }
 
+    /// The mail that is answered, if it still stands in Unclear.
+    fn unclear(&self, cx: &App) -> Option<MessageKey> {
+        let Some(Waiting::Mail(key)) = self.waiting.as_ref().filter(|_| self.case.is_none()) else {
+            return None;
+        };
+        let item = ReturnItem::Mail(key.clone());
+        let entry = self.session.read(cx).attention.unclear_entry(&item);
+        entry.map(|_| key.clone())
+    }
+
     /// What the user chose, else what suits the letter.
     fn after(&self, cx: &App) -> AfterSending {
         let can_wait = self.waiting.is_some();
@@ -92,11 +102,13 @@ impl AfterLine {
         let usual = || match self.case {
             _ if self.asks && can_wait && waits_for_questions => AfterSending::Wait,
             Some((_, usual)) => usual,
+            // Who answers a mail has made up their mind about it.
+            None if self.unclear(cx).is_some() => AfterSending::Close,
             None => AfterSending::Keep,
         };
         self.chosen
             .filter(|chosen| match chosen {
-                AfterSending::Close => self.case.is_some(),
+                AfterSending::Close => self.case.is_some() || self.unclear(cx).is_some(),
                 AfterSending::Wait => can_wait,
                 AfterSending::Keep => true,
             })
@@ -106,7 +118,10 @@ impl AfterLine {
     pub fn wish(&self, cx: &App) -> Option<FollowUp> {
         match self.after(cx) {
             AfterSending::Keep => Some(FollowUp::Keep(self.case?.0)),
-            AfterSending::Close => Some(FollowUp::Close(self.case?.0)),
+            AfterSending::Close => match self.case {
+                Some((case, _)) => Some(FollowUp::Close(case)),
+                None => self.unclear(cx).map(FollowUp::Settle),
+            },
             AfterSending::Wait => Some(FollowUp::Wait {
                 what: self.waiting.clone()?,
                 until: self.until,
@@ -145,11 +160,18 @@ impl AfterLine {
 impl Render for AfterLine {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let current = self.after(cx);
+        // The words for "over" and for "leave it where it is".
+        let ends = match self.case {
+            Some(_) => Some((t!("reply.close"), t!("reply.keep"))),
+            None => self
+                .unclear(cx)
+                .map(|_| (t!("reply.settle"), t!("reply.keep_unclear"))),
+        };
+        let has_ends = ends.is_some();
         let chip = |id: &'static str, words: String, after: AfterSending, cx: &Context<Self>| {
-            let has_case = self.case.is_some();
             let choose = cx.listener(move |this: &mut Self, _, _, cx| {
-                // Without a case the wait is the only thing to take or leave.
-                let is_off = !has_case && current == after;
+                // Where nothing can end, the wait is the only thing to take or leave.
+                let is_off = !has_ends && current == after;
                 let after = if is_off { AfterSending::Keep } else { after };
                 this.choose(after, cx);
             });
@@ -158,20 +180,10 @@ impl Render for AfterLine {
         let date = DateLabel::new(self.until);
         let date = format!("{} {}", date.weekday(), date.short());
         let back = t!("reply.wait", date = date).into_owned();
-        let of_case = self.case.is_some().then(|| {
+        let ends = ends.map(|(over, stays)| {
             [
-                chip(
-                    "after-close",
-                    t!("reply.close").into_owned(),
-                    AfterSending::Close,
-                    cx,
-                ),
-                chip(
-                    "after-keep",
-                    t!("reply.keep").into_owned(),
-                    AfterSending::Keep,
-                    cx,
-                ),
+                chip("after-close", over.into_owned(), AfterSending::Close, cx),
+                chip("after-keep", stays.into_owned(), AfterSending::Keep, cx),
             ]
         });
         let wait = self.waiting.is_some().then(|| {
@@ -202,7 +214,7 @@ impl Render for AfterLine {
                         .child(t!("reply.after").into_owned()),
                 )
             })
-            .children(of_case.into_iter().flatten())
+            .children(ends.into_iter().flatten())
             .children(wait)
     }
 }

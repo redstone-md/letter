@@ -178,8 +178,10 @@ impl Sidebar {
                 FolderRole::Spam => MailScope::Spam { account },
                 role => MailScope::Role { account, role },
             };
-            // Those of one account stand in its folder, as its server has them.
-            let line = if role == FolderRole::Drafts && key.is_empty() {
+            // Beside others an account shows what its server has. A single one has
+            // no list of all accounts above it that would hold the rest.
+            let is_all = key.is_empty() || session.accounts.len() == 1;
+            let line = if role == FolderRole::Drafts && is_all {
                 self.drafts_row(label, session)
             } else {
                 row(role.as_str().to_owned(), role_icon(role), label, scope)

@@ -34,12 +34,14 @@ impl Composer {
         let lines = plural(title, text.text.lines().count() as u64);
         let has_design = text.html.is_some();
         let design = has_design.then(|| {
-            Tick::new(
+            let tick = Tick::new(
                 "with-design",
                 t!("compose.with_design").into_owned(),
                 true,
                 cx.listener(|this, _, _, cx| this.drop_design(cx)),
-            )
+            );
+            let line = div().flex().items_center().gap(dp(6.)).child(tick);
+            line.child(t!("compose.with_design").into_owned())
         });
         let words = self.shows_original.then(|| {
             let shown = text.text.lines().take(SHOWN_LINES);
@@ -48,7 +50,7 @@ impl Composer {
                 .pl(dp(22.))
                 .type_note()
                 .text_color(Palette::of(cx).muted)
-                .child(SharedString::from(format!("{}\n{shown}", text.intro)))
+                .child(SharedString::from(format!("{}\n\n{shown}", text.intro)))
         });
         let line = self.original_line(lines, design.map(IntoElement::into_any_element), cx);
         Some(line.children(words))

@@ -2,7 +2,7 @@
 
 use gpui::{AppContext, Context, Task};
 use letter_attention::CaseId;
-use letter_mail::{MimeParser, Outgoing, OutgoingId, OutgoingState, ReadStage, ReplyText};
+use letter_mail::{Outgoing, OutgoingId, OutgoingState, ReplyText};
 
 use super::{FollowUp, goes_by_itself};
 use crate::session::Session;
@@ -77,17 +77,17 @@ impl Session {
 
     /// Reads what these letters say. They may be large.
     pub fn read_pending(&self, cx: &mut Context<Self>) -> Task<Vec<Pending>> {
-        let letters: Vec<_> = self
-            .unsent_here()
-            .map(|letter| (letter.id, letter.content.mail.raw.clone()))
-            .collect();
+        let (services, letters) = (self.services.clone(), self.unsent_ids_here());
         cx.background_spawn(async move {
-            let read = |(id, raw): (OutgoingId, Vec<u8>)| {
-                let mail = MimeParser.parse(&raw, None, ReadStage::Complete);
-                let text = mail.map(|mail| ReplyText::split(&mail.body).fresh.to_owned());
+            let read = |id| {
+                let text = services.dispatch.text_of(id).unwrap_or_else(|error| {
+                    tracing::warn!(%error, "a waiting letter could not be read");
+                    None
+                });
+                let text = text.unwrap_or_default();
                 Pending {
                     id,
-                    text: text.unwrap_or_default().trim().to_owned(),
+                    text: ReplyText::split(&text).fresh.trim().to_owned(),
                 }
             };
             letters.into_iter().map(read).collect()

@@ -50,6 +50,8 @@ pub enum Waiting {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FollowUp {
     Close(CaseId),
+    /// The mail that was answered leaves Unclear.
+    Settle(MessageKey),
     /// Nothing happens to it; the outbox still knows whose answer this is.
     Keep(CaseId),
     Wait {
@@ -64,6 +66,7 @@ impl FollowUp {
         match self {
             Self::Close(case) => format!("close:{}", case.0),
             Self::Keep(case) => format!("keep:{}", case.0),
+            Self::Settle(key) => format!("settle:{key}"),
             Self::Wait { what, until } => {
                 let until = until.timestamp();
                 match what {
@@ -84,6 +87,7 @@ impl FollowUp {
         let (what, until) = match name {
             "close" => return Some(Self::Close(case(rest)?)),
             "keep" => return Some(Self::Keep(case(rest)?)),
+            "settle" => return Some(Self::Settle(MessageKey::parse(rest)?)),
             "wait" => match rest.split_once(':') {
                 Some((id, until)) => (Waiting::Case(case(id)?), moment(until)?),
                 None => (Waiting::Case(case(rest)?), in_working_days(PATIENCE)),
@@ -107,7 +111,7 @@ impl FollowUp {
                 what: Waiting::Case(case),
                 ..
             } => Some(*case),
-            Self::Wait { .. } => None,
+            Self::Settle(_) | Self::Wait { .. } => None,
         }
     }
 }
@@ -126,6 +130,13 @@ impl Session {
         let (item, command) = match wish {
             FollowUp::Keep(_) => return,
             FollowUp::Close(case) => (ReturnItem::Case(case), Command::Done),
+            FollowUp::Settle(key) => {
+                let item = ReturnItem::Mail(key);
+                if self.attention.unclear_entry(&item).is_none() {
+                    return;
+                }
+                (item, Command::Done)
+            }
             FollowUp::Wait { what, until } => {
                 let item = match what {
                     Waiting::Case(case) => ReturnItem::Case(case),
@@ -161,6 +172,7 @@ mod tests {
         for wish in [
             FollowUp::Close(CaseId(12)),
             FollowUp::Keep(CaseId(12)),
+            FollowUp::Settle(key.clone()),
             wait(Waiting::Case(CaseId(12))),
             wait(Waiting::Mail(key)),
             wait(Waiting::Letter),

@@ -13,7 +13,7 @@ use crate::{
         dates::DateLabel,
         keys::shortcut,
         palette::Palette,
-        ui::{Button, IconButton, IconName, TypeScale, dp, writing_tools},
+        ui::{Button, IconButton, IconName, TypeScale, dp, text_field::Submit, writing_tools},
     },
 };
 
@@ -89,7 +89,10 @@ impl Composer {
                         .id("signature")
                         .pt(dp(12.))
                         .text_color(palette.muted)
-                        .on_click(|_, _, cx| cx.stop_propagation())
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            window.focus(&this.signature.focus_handle(cx), cx);
+                            cx.stop_propagation();
+                        }))
                         .child("--")
                         .child(self.signature.clone()),
                 )
@@ -169,7 +172,15 @@ impl Render for Composer {
         let has_lines = self.review.read(cx).has_lines();
         let part = |part: AnyElement| div().flex_none().child(part);
         let surface = accept_files(div(), &self.files, cx);
+        // From every field, also from those that take Enter for themselves.
+        let send = cx.listener(|this, _: &Submit, window: &mut Window, cx| {
+            if window.modifiers().secondary(cx) {
+                cx.stop_propagation();
+                this.send(cx);
+            }
+        });
         paste_files(surface, &self.files)
+            .capture_action(send)
             .relative()
             .size_full()
             .py(dp(20.))

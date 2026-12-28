@@ -77,12 +77,6 @@ impl Composer {
         }
         // The buttons for lists follow the cursor.
         cx.observe(&body, |_, _, cx| cx.notify()).detach();
-        cx.subscribe(&body, |this, _, event: &TextFieldEvent, cx| {
-            if *event == TextFieldEvent::Submitted {
-                this.send(cx);
-            }
-        })
-        .detach();
         let files = cx.new(|_| AttachmentTray::new(session.clone()));
         cx.observe(&files, |this, _, cx| this.keep(cx)).detach();
         let keeper = cx.new(|cx| DraftKeeper::new(session.clone(), cx));

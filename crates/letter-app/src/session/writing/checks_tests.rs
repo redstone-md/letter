@@ -33,7 +33,7 @@ fn a_forgotten_file_is_named_by_the_word_that_speaks_of_it() {
     for (text, word) in [
         ("The offer is attached.", "attached"),
         ("Договор во вложении", "вложении"),
-        ("Smlouvu najdete v příloze.", "příloze"),
+        ("Smlouvu najdete v příloze.", "v příloze"),
     ] {
         let concerns = found(&letter("eva@example.org", text), &around);
         assert_eq!(concerns, [Concern::NoFile(word.into())]);
