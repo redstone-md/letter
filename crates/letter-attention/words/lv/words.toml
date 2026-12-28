@@ -11,6 +11,12 @@ p = [
 v = ["sim", "s", "jam", "ja", "ju", "šu", "jusi", "jis", "jot"]
 
 [sets]
+# Without the bare "parāda", "parādās", "parādā", "parādi": these also mean "shows", "appears", "show".
+debt = [
+  "parāds", "parādu", "parādam", "parādus", "parādiem", "parādsaist*",
+  "parāda (summ<n>|apmēr*|atlikum*|dzēš*|segš*|atmaks*|samaks*|apmaks*|piedzi*|lieta|lietu|apmaksu|daļ<n>)",
+  "(jūsu|kopējā|kopējais|visi|neapmaksāti|esošā|minētā|šī) (parāda|parādi)", "parāda (ir|sastāda|pieaug)",
+]
 be = [
   "ir", "tiks", "tiek", "tika", "ir ticis", "ir tikusi", "būs", "bija", "tiktu", "būtu", "tapa", "kļuva", "kļūs",
   "esam", "esmu",
@@ -66,7 +72,6 @@ closing = [
 # "Slēgt" also means to sign a contract, so it stands only beside these.
 shut = [
   "kont<n>", "norēķinu kont<n>", "kart<n>", "piekļuv<n>", "projekt<n>", "profil<n>", "pastkast<n>", "pakalpojum<n>",
-  "rēķin<n>",
 ]
 thing = [
   "kont<n>", "lietotājkont<n>", "server<n>", "virtuālserver<n>", "vps", "pakalpojum<n>", "hosting<n>", "mitināšan<n>",
@@ -82,11 +87,11 @@ thing = [
   "pabalst<n>", "atļauj<n>", "reģistrācij<n>", "seif<n>", "krātuv<n>", "disk<n>", "tīkl<n>", "sistēm<n>",
   "virtuālā mašīn*", "virtuālo mašīn*", "maksājum<n>", "kredītlimit<n>", "overdraft<n>", "parol<n>", "autorizācij<n>",
   "smart id", "internetbank<n>", "vietne", "sludinājum<n>", "veikala lap<n>", "klienta kart<n>", "elektrapgād<n>",
-  "elektropiegād<n>", "elektroapgād<n>", "eļļ<n>",
+  "elektropiegād<n>", "elektroapgād<n>",
 ]
 dated = [
   "domēn<n>", "domēnvārd<n>", "sertifikāt<n>", "abonement<n>", "licenc<n>", "tarif<n>", "līgum<n>", "hosting<n>",
-  "mitināšan<n>", "parol<n>", "kart<n>", "dalīb<n>", "apdrošināšan<n>", "polis<n>", "octa", "kasko", "pas<n>",
+  "mitināšan<n>", "parol<n>", "kart<n>", "dalīb<n>", "apdrošināšan<n>", "polis<n>", "octa", "kasko", "pase", "pasi",
   "pases", "id kart<n>", "personas apliecīb<n>", "apliecīb<n>", "vīz<n>", "garantij<n>", "server<n>", "atslēga",
   "atslēgas", "token<n>", "talon<n>", "kredīt<n>", "rezervācij<n>", "atļauj<n>", "uzturēšanās atļauj<n>", "kont<n>",
   "termiņ<n>", "piekļuv<n>", "tehniskā apskate", "tehniskās apskates", "tehnisko apskati", "izmēģinājum<n>",
@@ -94,7 +99,7 @@ dated = [
   "reģistrācij<n>", "derīgum<n>", "ssl", "biļet<n>",
 ]
 bill = [
-  "rēķin<n>", "maksājum<n>", "summ<n>", "parād<n>", "parādsaist*", "nomaks<n>", "īres maks<n>", "maks<n>", "īr<n>",
+  "rēķin<n>", "maksājum<n>", "summ<n>", "{debt}", "nomaks<n>", "īres maks<n>", "maks<n>", "īr<n>",
   "iemaks<n>", "līzing<n>", "nodokl<n>", "nodev<n>", "sod<n>", "naud<n>", "atlikum<n>", "avans<n>",
   "drošības naud<n>", "pārskaitījum<n>", "komunālie", "komunālo", "komunālajiem", "dalības maks<n>",
   "abonēšanas maks<n>", "apmaks<n>", "samaks<n>", "procent<n>", "kredīt<n>",
@@ -175,7 +180,7 @@ paper = [
   "atbild<n>", "informācij<n>", "paskaidrojum<n>", "lēmum<n>", "personas kod<n>", "iban", "konta numur<n>",
   "adres<n>", "iemaks<n>", "līgum<n>", "skaitītāj<n>", "rādījum<n>", "parol<n>", "fotogrāfij<n>", "foto",
   "slimības lap<n>", "zīm<n>", "ārsta zīm<n>", "ček<n>", "kvīt<n>", "rēķin<n>", "atsauksm<n>", "viedokl<n>",
-  "atskait<n>", "pārskat<n>", "pierādījum<n>", "atļauj<n>", "pas<n>", "vienošan<n>", "tām<n>",
+  "atskait<n>", "pārskat<n>", "pierādījum<n>", "atļauj<n>", "pase", "pasi", "pases", "vienošan<n>", "tām<n>",
 ]
 case = [
   "pieteikum<n>", "pieprasījum<n>", "biļet<n>", "ticket", "tickets", "tiket<n>", "liet<n>", "jautājum<n>",
@@ -196,7 +201,7 @@ matter = [
   "braucien<n>", "ceļojum<n>", "pasūtījum<n>", "izmaks<n>", "viet<n>", "numuriņ<n>", "istab<n>", "dzīvokl<n>",
   "dalīb<n>", "sūtījum<n>", "pak<n>", "tikšan<n>", "konsultācij<n>", "laik<n> pie", "biļet<n>",
 ]
-unless = ["pretējā gadījumā", "citādi", "savādāk", "ja ne", "tad"]
+unless = ["pretējā gadījumā", "citādi", "savādāk", "ja ne"]
 your = ["jūsu", "tav<n>", "jums", "tev", "tavējais"]
 cannot = [
   "nevar", "nevaram", "nevaru", "nevarēs", "nevarēsim", "nevarēsiet", "nevarēsi", "nevarēja", "nevarējām", "nevarat",
@@ -218,6 +223,12 @@ suspended = [
   "(izvairītos|izvairīties|novērstu|nepieļautu|novērst|nepieļaut|draud|bez|brīdinājum<n>) ~ {locking}",
   "{locking} ~ (draud|notiks|veikta|stāsies|sāksies)",
   "(zaudēsiet|zaudēsi|zaudējat|zaudēs|zaudējām) ~~ (piekļuv<n>|pieej<n>|tiesības|aizsardzīb<n>|apdrošināšan<n>)",
+  "(nevar|nevarēs|nespēj) ~ (pieslēgties|piekļūt|ielogoties)",
+  "(pil|tek|plūst|sūcas|gāžas|līst) ~ (ūdens|griest<n>|sien<n>)", "ūdens ~ (pil|tek|plūst|sūcas|gāžas)",
+  "(applūd<n>|applūda|applūst|applūdis|appludina|appludināt<p>|noplūd<n>|pārplīs<n>|pārplīsa|plīsa|plīsusi)",
+  "(jauns|jaunas|jaunus|jaunu) ~ (vēstul<n>|ziņ<n>|e past<n>) ~ (nesaņemsiet|nesaņemsi|nepienāks)",
+  "{thing} ~ (nomira|uzkārās|uzkāries|nokārās|nobruka|nobrucis|nobrukusi|pazuda|pazudis|pazudusi|beigts|beigta|nost)",
+  "neko nevar (atvērt|ielādēt|izdarīt)", "nekas ~ (nestrādā|nedarbojas|neveras|neielādējas)",
   "(nebūs|nav|bez) ~ (elektrīb<n>|elektroenerģij<n>|siltā ūdens|karstā ūdens|aukstā ūdens|ūdens|apkur<n>|gāzes|interneta|siltuma|piekļuves|pieejas|apdrošināšan<n>|strāvas|sakaru)",
   "nav derīg<p> ~ (polis<n>|apdrošināšan<n>)",
   "{cannot} ~~ (pieslēgties|ielogoties|piekļūt|izmantot|lietot|iepirkties|pasūtīt|samaksāt|norēķināties|atvērt|tikt iekšā|ieiet|autorizēties|sazvanīt|sasniegt|strādāt|sūtīt|saņemt)",
@@ -260,16 +271,29 @@ closed = [
   "(izlikšan<n>|izliks no|izlikt no|izlikts no|izlikta no)",
   "(atlaišan<n>|atlaist<p>|darba tiesisk* attiecīb* izbeigšan*|štata samazināšan<n>|darba uzteikum*)",
   "(maksātnespēj<n>|bankrot<n>|likvidācijas proces<n>)",
+  "(izvēlējāmies|izvēlējušies|izraudzījāmies|priekšroku) ~ (cit<n>|citam) (kandidāt<n>|pretendent<n>|piedāvājum<n>)?",
+  "(kandidatūr<n>|pieteikum<n>|piedāvājum<n>|projekt<n>) ~~ (netika|nav|neesam) ~ (izvēlēt<p>|izvēlējušies|atbalstīt<p>|izraudzīt<p>)",
+  "(pabalst<n>|atļauj<n>|kredīt<n>|vīz<n>|stipendij<n>|naud<n>) ~ (nepiešķirs|nepiešķirsim|neizsniegs|neizmaksās|neizmaksāsim|neapstiprinās)",
+  "(mašīn<n>|auto|automašīn<n>|automobil<n>) ~ (aizvilkt<p>|evakuēt<p>|aizvilka|evakuēja|nozagt<p>|sasist<p>|bojāt<p>)",
   "(noraidīt<p>|noraidījum<n>|noraidām|noraidījām|atteikum<n>|atteikt<p>|atsaka|atteikušies|atteicās)",
   "{paper} ~ (nav pieņemt<p>|netika pieņemt<p>|nepieņēma|nav apstiprināt<p>|netika apstiprināt<p>)",
-  "(eksmatrikulē<v>|eksmatrikulēt<p>|eksmatrikulācij<n>)",
+  "(eksmatrikulē<v>|eksmatrikulēt<p>|eksmatrikulācij<n>)", "{matter} ~~ (nenotiks|nenotiek|nenotika)",
+  "(amat<n>|štata viet<n>|darba viet<n>|darba attiecīb<n>) ~~ ({closed}|{close}|samazināt<p>|beidzas|beigsies)",
+  "(izbeig*|pārtrauk*|lauz*) ~ darba (attiecīb<n>|līgum<n>)", "štat<n> samazināšan<n>",
+  "({matter}|operācij<n>|procedūr<n>|izmeklējum<n>|pārbaude|sēde) ~~ (pārcelt<p>|atlikt<p>|pārceļam|pārcēlām)",
+  "(kredīt<n>|aizdevum<n>|pabalst<n>|atļauj<n>|viet<n>|līgum<n>|vīz<n>|stipendij<n>) ~~ (nevaram|nevar|nevarēsim|netiks|netika|atteic*) ~ (piešķirt|piešķirt<p>|pagarināt|izsniegt|noslēgt|apstiprināt|piedāvāt)",
+  "(kredīt<n>|aizdevum<n>|pabalst<n>|atļauj<n>|vīz<n>) ~ (piešķirt|izsniegt|apstiprināt) ~ (nevaram|nevarēsim|nevar)",
+  "(nevaram|nevarēsim|nevar) ~ (piešķirt|pagarināt|izsniegt|apstiprināt) ~~ (kredīt<n>|aizdevum<n>|pabalst<n>|atļauj<n>|vīz<n>|līgum<n>|stipendij<n>)",
+  "(līgum<n>|īr<n>|nom<n>|abonement<n>) ~~ (neatjaunos|neatjaunosim|nepagarinās|nepagarināsim|neatjaunošu|nepagarināšu|nevēlas pagarināt)",
+  "(dzīvokl<n>|māj<n>|telp<n>) ~ (pārdot|pārdod|pārdošan<n>|pārdots)",
   "(atcēlām|atcelsim|atceļam|atcēla|atceļ) ~ (rezervācij<n>|pasūtījum<n>|vizīt<n>|lidojum<n>|reis<n>|pierakst<n>|līgum<n>)",
 ]
 expires = [
   "{dated} ~~ (beidzas|beigsies|beidzies|beigusies|beidzās|beidzamies|beigušies|beigušās|notecējis|notecēs|notek|izbeidzas|izbeigsies|izbeidzās|zaudē spēku|zaudēs spēku|nav derīg<p>|nederīg<p>|nebūs derīg<p>|nav spēkā|nebūs spēkā|vairs nebūs)",
   "(beidzas|beigsies|beidzies|beigusies|beidzās|beigušies|izbeidzas) ~ {dated}",
   "(derīgum<n>|darbīb<n>|līguma|spēkā esamīb<n>|izmēģinājum<n>) ~~ (beidzas|beigsies|beidzies|beigusies|beidzās|beigām|beigas)",
-  "(derīgs|derīga|derīgi|spēkā|darbojas) (tikai)? līdz", "(derīguma|darbības|termiņa) (beigas|beigām)",
+  "(derīgs|derīga|derīgi|spēkā|darbojas) (tikai)? līdz",
+  "(derīg<p>|spēkā) ~ (vairs|vēl|tikai) ~ (dien<n>|nedēļ<n>|stund<n>|mēnes<n>)", "(derīguma|darbības|termiņa) (beigas|beigām)",
   "derīguma termiņ<n>", "(zaudē|zaudēs|zaudējis|zaudējusi) ~ (spēku|derīgumu)",
   "(vairs|turpmāk) (nebūs|nav) ~ (derīg<p>|atbalstīt<p>|spēkā)",
   "(termiņš|laiks) ~ (beidzas|beigsies|tuvojas|beidzies)", "{dated} ~~ (jāatjauno|jāpagarina|jāmaina|jānomaina)",
@@ -288,13 +312,17 @@ abuse = [
   "(sūdzīb<n>|ziņojum<n>|pretenzij<n>) ~ (par|pret|saistībā ar) ~ (jūsu|tav<n>|jums|tevi|ip)",
   "(saņemta|saņēmām|saņemtas|saņemtu|saņēmuši) ~ sūdzīb<n>",
   "(aizdomīg<p>|neparast<p>|neatļaut<p>|nesankcionēt<p>) ~ (darbīb<n>|datplūsm<n>|izmantošan<n>|publicēšan<n>|pieslēgšan<n>|darījum<n>)",
-  "bez ~ atļaujas ~ (izmanto*|publicē*|lieto*)", "(trokšņ<n>|miera traucēšan<n>) ~ (sūdzīb<n>|pārkāpum<n>)",
+  "bez ~ atļaujas ~ (izmanto*|publicē*|lieto*)",
+  "(kart<n>|kont<n>|parol<n>|profil<n>) ~~ (izmanto*|lietot*|maksāt*|pieslēg*) ~~ bez (jūsu|tavas) (ziņas|piekrišanas|atļaujas)",
+  "(parol<n>|e past<n>|tālruņa numur<n>|adres<n>) ~ (nomainīja|mainīja|nomainīts|nomainīta|mainīta) ~ (kāds|cits|sveš<n>|nevis jūs|bez)", "kāds cits ~ (nomainīj*|pieslēd*|izmanto*|piekļuv*)",
+  "(jauns|jauna|jaunas|nezināma|nepazīstama|sveša) ~ (ierīc<n>|pieslēgšan<n>|atrašanās viet<n>)", "(zādzīb<n>|nozagt<p>|nozaga|ielauz*|uzlauza)", "(trokšņ<n>|miera traucēšan<n>) ~ (sūdzīb<n>|pārkāpum<n>)",
 ]
 legal = [
-  "(tiesvedīb<n>|tiesas sēd<n>|tiesas process|tiesas spriedum<n>|tiesas pavēst<n>|tiesas lēmum<n>|pavēst<n>|tiesu izpildītāj<n>|tiesas izpildītāj<n>|tiesnes<n>|prasības pieteikum<n>|izpildu liet<n>|izpildraksts|izpildrakst<n>|šķīrējties<n>)",
+  "(tiesvedīb<n>|tiesas sēd<n>|tiesas process|tiesas spriedum<n>|tiesas pavēst<n>|tiesas lēmum<n>|pavēst<n>|tiesu izpildītāj<n>|tiesas izpildītāj<n>|prasības pieteikum<n>|izpildu liet<n>|izpildraksts|izpildrakst<n>|šķīrējties<n>)",
   "(rajona|pilsētas|apgabal*|administratīv<p>|augstāk<p>|vidzemes|rīgas) ties<n>",
   "(vērsties|vērsīsimies|vērsīsies|vēršamies|griezties|griezīsimies|iesniegt|iesniegsim|iesniegšu|iesniegta|nodosim|nodot|sniegsim|sūdzēsim|sūdzēt) ~ (tiesā|tiesai)",
   "(uz|pie|no|caur) (tiesu|tiesas|tiesai)",
+  "tiesnes<n> ~ (nolēm*|lēmum<n>|uzaicin*|izsauc*|sēd<n>)",
   "ties<n> ~ (nolēma|nolēmusi|uzaicina|uzaicināj*|izsauc|aicina|piesprie*|sprieda|pieprasa)",
   "(tiesisk<p>|juridisk<p>) (sol<n>|darbīb<n>|darbības|sekas|sekām|sekam|līdzekļ<n>|process)",
   "(parād<n> piedzi*|parādu piedzi*|piedziņ<n>|piedzīšan<n>|inkaso|kreditor<n>|parādu atgūšan<n>|ārpustiesas)",
@@ -321,13 +349,19 @@ overdue = [
   "{bill} ~~ (nav|neesam|joprojām|vēl|vēl nav|netika) ~ (apmaksāt<p>|samaksāt<p>|saņemt<p>|saņēmuši|veikt<p>|segt<p>|ienāk<n>|ienākusi|ienācis|dzēst<p>|nomaksāt<p>|atvērt<p>|parādā|pienākusi)",
   "(neapmaksāt<p>|nesamaksāt<p>|nenomaksāt<p>|nesegt<p>|neatmaksāt<p>|atvērt<p>) ~ {bill}",
   "{bill} ~~ (neapmaksāt<p>|nesamaksāt<p>|nenomaksāt<p>|nesegt<p>|neesat apmaksājis|neesat samaksājis|neesat apmaksājuši|neesat veikuši|neesat veicis)",
-  "(parād<n>|parādniek<n>|parādsaistīb<n>|parādsaistības)", "(esat|esi|palicis|palikuši|paliec|palika) ~ parādā",
+  "({debt}|parādniek<n>)", "(esat|esi|palicis|palikuši|paliec|palika) ~ parādā",
   "(maksājum<n>|naud<n>|pārskaitījum<n>|summ<n>|rēķin<n>) ~~ (neesam|neesmu|nav|nesaņēmām|nesaņēmu) ~",
   "(neesam|neesmu|nesaņēmām|nesaņēmu) ~~ (saņēmuši|saņēmis|saņēmusi|redzam|redzu)? ~ (maksājum<n>|naud<n>|pārskaitījum<n>|summ<n>|samaks<n>|īr<n>)",
   "(atgādinājums|atgādinām|atgādinu) ~~ (rēķin<n>|maksājum<n>|parād<n>|apmaks<n>|samaks<n>|nomaks<n>)",
   "(pēdējais|pēdējo|pēdējā|otrais|otro|trešais|trešo|atkārtots|atkārtotu|atkārtotais|atkārtoti|galīgais|pirmstiesas) (brīdinājum<n>|atgādinājum<n>|paziņojum<n>|uzaicinājum<n>|atgādinām|iespēj<n>)",
   "(brīdinājums) par (parādu|neapmaks*|maksājum*|nesamaks*)",
+  "(naud<n>|maksājum<n>|īr<n>|parād<n>|algu|alga|algas) ~~ (nav|neesmu|neesam) ~ (atnāk<n>|atnākusi|atnācis|pienākusi|pienācis|ienākusi|ienācis|saņemt<p>|redzēj*|dabūj*)",
+  "(neredzu|neredzam|gaidu|gaidām) ~ (naud<n>|maksājum<n>|pārskaitījum<n>|algu)",
+  "nekas nav (samaksāts|apmaksāts|saņemts|iesniegts|atbildēts|izdarīts|darīts)",
+  "(bērns|bērna|meita|dēls|skolēns|audzēknis|kavējum<n>|stund<n>) ~~ (nav ieradies|nav ieradusies|nav bijis|nav bijusi|neierad*|neapmeklē*|neattaisnot<p>|kavē|kavējis|kavējusi)",
+  "(kas notiek|kur palika|kur ir) (ar)? (naud<n>|maksājum<n>|parād<n>|mana nauda)",
   "(joprojām|vēl aizvien|vēl arvien|vēl|līdz šim|diemžēl) ~ (neesam|neesmu|nav|nesaņēmām|nesaņēmu|neatbildēj*) ~ (saņēmuši|saņēmis|saņēmusi|saņemt<p>|dzirdēj*|atnāk<n>|atnācis|atnākusi|iesniegt<p>|atbildēj*|redzēj*|atbild<n>|pienāc*|pienākusi)",
+  "(nav|netika) (iesniegt<p>|saņemt<p>|parakstīt<p>|atsūtīt<p>|pievienot<p>) ~ {paper}",
   "(neesam|neesmu) ~ (saņēmuši|saņēmis|saņēmusi|sagaidījuši|sagaidījusi|sagaidījis) ~ {paper}",
   "(neesat|neesi) ~ (iesniedz<n>|iesniedzis|iesnieguši|iesniegusi|atbildējis|atbildējuši|atbildējusi|samaksājis|samaksājuši|samaksājusi|atsūtījis|atsūtījuši|atsūtījusi|apmaksājis|apmaksājuši|apmaksājusi|parakstījis|parakstījuši|parakstījusi|nodevis|nodevuši|nodevusi|atdevis|atdevuši|atdevusi|ieradies|ieradušies|ieradusies|aizpildījis|aizpildījuši|aizpildījusi|veicis|veikuši|veikusi)",
   "{paper} ~~ (nav|netika) ~ (iesniegt<p>|saņemt<p>|nodot<p>|parakstīt<p>|pievienot<p>|aizpildīt<p>)",
@@ -351,6 +385,12 @@ payment_failed = [
   "(apstrīdēts|apstrīdēta|apstrīdējis|apstrīdējusi) ~ (maksājum<n>|darījum<n>)",
 ]
 demand = [
+  "(būtu|būs|būšu) ~ (labi|jauki|lieliski|superīgi|super|forši|ideāli|brīnišķīgi|vēlams|vēlami|priecīg<p>|pateicīg<p>) ~ (ja|lai) ~",
+  "ja ~~ (nesaņemsim|nesaņemšu|nedzirdēsim|neatbildēsiet) ~~ (uzskat*|pieņemsim)", "bez (jums|tevis) ~~ (netiks|nevar*|netiek|nenotiks)",
+  "(jums|tev|mums|man) (ir)? (jāizlemj|jāsaprot|jāvienojas)", "bez (jūsu|tava|tavas|viņa|viņas) (parakst<n>|atbild<n>|piekrišan<n>|apstiprinājum<n>|ziņas)",
+  "(gribētu|gribētos|vēlētos|vēlētu|vajadzētu|gribam|vēlamies) ~~ (pārrunāt|aprunāties|parunāt|apspriest|satikties|tikties)",
+  "(aicinām|aicina|lūdzam|gaidām|gaidīsim) ~ (uz)? (sarun<n>|pārrun<n>|tikšan<n>|konsultācij<n>|vizīt<n>)",
+  "(gribētu|gribam|vajag|jāzina|gribu) ~ zināt ~",
   "(man|mums) ~ (trūkst|pietrūkst|iztrūkst)", "(trūkst|pietrūkst) :", "{must} ~",
   "(nepieciešam<p>|vajadzīg<p>|obligāt<p>|obligāti|nepieciešams|vajag|vajadzēs|vajadzētu|vajadzīgs) ~",
   "(jums|tev|mums|man) ~ (jābūt|{must})",
@@ -383,6 +423,8 @@ demand = [
 request = [
   "lūdzu", "lūdzam", "(lūdzu|lūdzam|ludzu) ~~ ({act}|{imp}|{fam})", "({act}|{imp}|{fam}) ~~ lūdzu", "^ {imp} ~",
   "(un|tad|tāpēc|tādēļ|vai) {imp} ~", "{imp} (mums|man|to|šo|savu|savus|līdz|uz) ~",
+  "vai ~ (varam|varētu|varētum|varētum mēs) ~ (parunāt|aprunāties|satikties|sazvanīties|tikties|pārrunāt)",
+  "(dotu|dotum|dotiet|iedotu|iedotum) ~ (ziņu|zināt)",
   "(vai)? ~ (varat|varētu|varētu jūs|varētu tu|vari|varētum|varēsiet|varēsi) ~~ {act}",
   "(vai|varbūt) (jūs|tu)? (varat|varētu|vari|varēsiet|varēsi) ~", "(jūs|tu) (varat|varētu|vari|varēsi) ~",
   "^ {fam} (man|mums|lūdzu|to|šo|līdz|vai|kad|savu) ~", "{fam} (man|mums) ~", "(dod|dodiet|padod|padodiet) ~ ziņu",
@@ -406,7 +448,7 @@ now = [
 core = [
   "{locked}", "{lock}", "{locking}", "{closed}", "{close}", "{closing}", "slēgt<p>", "slēgt", "beidzies", "beigusies",
   "beidzas", "beigsies", "kavēt<p>", "nokavēt<p>", "atrisināt<p>", "pārkāpum<n>", "traucēt<p>", "skart<p>",
-  "parād<n>", "zaudēt<p>",
+  "{debt}", "zaudēt<p>",
 ]
 service = [
   "bez ~ (brīdinājum<n>|iepriekšēj<p>)", "(jūsu|tav<n>|mūsu|šis|šī|šo|mans|mana|manu) ~ {thing}", "{thing}",
@@ -424,55 +466,58 @@ other = [
   "aptauj<n>", "balsošan<n>", "sapulc<n>", "sanāksm<n>", "sīkdat<n>", "sīkfail<n>", "durv<n>", "vārt<n>", "kļūda",
   "uzdevum<n>", "diskusij<n>", "tēm<n>", "incident<n>", "trauksm<n>", "brīdinājum<n>", "punkti", "robot<n>", "log<n>",
   "pasākum<n>", "koncert<n>", "baseins", "basein<n>", "sporta zāl<n>", "virtuv<n>", "ēdnīc<n>", "bērnudārz<n>",
-  "skol<n>", "poliklīnik<n>", "prakse", "vakanc<n>", "amat<n>", "preč<n>", "saraksts", "ievainojamīb<n>", "garāž<n>",
+  "skol<n>", "poliklīnik<n>", "prakse", "vakanc<n>", "preč<n>", "saraksts", "ievainojamīb<n>", "garāž<n>",
   "stāvviet<n>", "autostāvviet<n>", "lift<n>", "saun<n>", "rotaļlaukum<n>", "kino", "teātr<n>", "apkop<n>", "darbi",
   "remont<n>", "pārbaud<n>", "sezon<n>", "brīvdien<n>", "brīvlaik<n>", "konkurs<n>", "loterij<n>", "grup<n>", "vecās",
   "vecie", "vecos", "vecā", "vecais", "autobus<n>", "tramvaj<n>", "trolejbus<n>", "vilcien<n>", "maršrut<n>",
   "tirg<n>", "nodarbīb<n>", "pulciņ<n>", "treniņ<n>", "izstād<n>", "zoom",
 ]
 not_needed = [
-  "(pieteikum<n>|pieprasījum<n>|ticket|tiket<n>) ~~ (slēgt<p>|aizvērt<p>|atrisināt<p>|slēdzam|aizveram)",
+  "(pieteikum<n>|pieprasījum<n>|ticket|tiket<n>) (nr)? (ir|tika|tiek|ir veiksmīgi|ir atrisināts un|atrisināts un)? (slēgt<p>|aizvērt<p>|atrisināt<p>)", "atrisināt<p> un (slēgt<p>|aizvērt<p>)", "(slēdzam|aizveram) (jūsu|šo)? (pieteikum<n>|pieprasījum<n>|ticket)",
   "(aizvērām|slēdzām|aizveram) ~ (pieteikum<n>|pieprasījum<n>|ticket|tiket<n>)",
-  "(termiņš|termiņu) ~ (pagarināt<p>|pagarinājām|pagarinām)", "(pagarināt<p>|pagarinājām) ~ (termiņš|termiņu)",
+  "(termiņš|termiņu) (ir|tika|tiek|esam|jums)? (pagarināt<p>|pagarinājām|pagarinām)",
+  "(pagarināt<p>|pagarinājām) (jūsu|jums|tavu|tev)? (termiņš|termiņu)",
   "(izslēgt|izslēdziet|atslēgt|pārvaldīt|mainīt|atcelt) ~ (paziņojum<n>|atgādinājum<n>|jaunum<n>|vēstul<n>)",
-  "pretenzijas ~ (pieņemam|varat|var|iesniegt) ~",
+  "pretenzijas ~ pieņemam",
   "(par|kad|ja) ~ (elektrotraum<n>|avārij<n>|bojājum<n>|bojāt<p>|gāzes noplūd<n>) ~~ (ziņojiet|zvaniet|ziņot|zvanīt) ~",
-  "prec<n> ~ (atgriež*|atgriezt|atdot|jāatdod|jāatgriež|apmainīt) ~~ (laikā|ja)",
-  "(atgriezt|atdot|apmainīt) ~ prec<n> ~", "(beidzies|beidzas|beigsies) ~ verifikācij<n> ~",
-  "verifikācij<n> ~ (beidzies|beidzas|beigsies)",
-  "(nav|nebūs) ~ (nepieciešam<p>|vajadzīg<p>|jādara|obligāt<p>|jāuztraucas|jāveic|jāmaksā|jāsūta|jāatbild|jārīkojas|jāierodas)",
+  "prec<n> ~ (atgriezt|apmainīt) ~~ (laikā|ja)", "prec<n> (jāatdod|jāatgriež) ~ dien<n> laikā",
+  "(atgriezt|atdot|apmainīt) ~ prec<n> ~", "skaitītāj<n> verifikācij<n> ~ (beidzies|beidzas|beigsies)",
+  "(nav|nebūs) (jums|tev|tas|vairs|papildus|obligāti|par to)? (nepieciešams|nepieciešama|nepieciešami|nepieciešamas|vajadzīgs|vajadzīga|vajadzīgi|vajadzīgas|jādara|obligāts|obligāta|obligāti|jāuztraucas|jāveic|jāmaksā|jāsūta|jāatbild|jārīkojas|jāierodas)",
   "(nevajag|nevajadzēs|nevajadzētu) ~",
-  "(jums|tev)? ~ (nekas|neko|nekas cits) ~ (nav|nebūs|nevajag|nevajadz*) ~ (jādara|darīt|jāveic|jāmaina|jāmaksā|jāpilda|jāiesniedz)?",
+  "(jums|tev)? ~ (nekas|neko|nekas cits) ~ (nav|nebūs|nevajag|nevajadz*) ~ (jādara|darīt|jāveic|jāmaina|jāmaksā|jāpilda|jāiesniedz)",
   "nekas nav {must}", "nekādas ~ (darbības|rīcība|izmaiņas) ~ (nav|nevajag|nebūs)",
-  "(nekād<p>|bez) ~ (parād<n>|maks<n>|papildmaks<n>|saistīb<n>|pārtraukum<n>|ierobežojum<n>|izmaiņ<n>|sod<n>)",
-  "(varat|vari|var|varēsiet|varēsi|drīkstat) ~~ (jebkurā (laikā|brīdī)|bez maksas|arī|droši|mierīgi|tiešsaistē|vienkārši|paturēt|bezmaksas)",
+  "(nekād<p>|bez) (papildu|īpašām|citām)? (parādiem|parādu|maksas|papildmaks<n>|saistīb<n>|pārtraukum<n>|ierobežojum<n>|izmaiņ<n>|sodiem|kļūdām|kļūmēm|problēmām)",
+  "(kavējuma naudas|nokavējuma naudas|soda naudas|līgumsoda|parāda) (nav|nebija|nebūs)", "(parādu|parāda) (jums|tev) nav",
+  "nav (nekādu|neviena|neapmaksātu)? (parādu|parāda|kavējuma naudas|nokavējuma naudas|soda naudas)",
+  "(varat|vari|varēsiet|varēsi|drīkstat) ~ (jebkurā (laikā|brīdī)|bez maksas|mierīgi|paturēt)",
   "(jebkurā|jebkurā jums ērtā) (laikā|brīdī) ~ (varat|vari|var|atcelt|atteikties|mainīt|pārtraukt|izbeigt)?",
   "(atteikties|atcelt|pārtraukt|mainīt|izbeigt|lauzt) ~ (jebkurā (laikā|brīdī)|bez maksas)",
   "(ignorējiet|neņemiet vērā|uzskatiet ~ par nebijušu|ignorēt|neņemt vērā|atvainojiet|atvainojamies|nesatraucieties|neuztraucieties|neuztraucies|nesatraucies)",
-  "(rēķins|maksājums|parāds|viss) ~ (ir|jau|tika) ~ (apmaksāts|samaksāts|segts|veikts|dzēsts|saņemts|nomaksāts|nokārtots)",
+  "(rēķins|maksājums|parāds|viss) (nr)? (ir|jau|tika|jau ir|ir jau|ir veiksmīgi|ir pilnībā) (apmaksāts|samaksāts|segts|veikts|dzēsts|saņemts|nomaksāts|nokārtots)",
   "(ja) ~~ (jau|tomēr) ~ (samaksājāt|samaksājis|samaksājuši|apmaksājāt|apmaksājis|apmaksājuši|veicāt|veikuši|veicis|veikts|apmaksāts|samaksāts|esat maksāj*)",
   "(maksājums|rēķins) (ir)? (saņemts|apmaksāts|veiksmīgi*|veiksmīgs)",
   "(paldies|pateicamies) par (maksājum<n>|samaks<n>|apmaks<n>)",
-  "(nav|nebija|netika|netiks|netiek|nebūs) ~ (bloķēt<p>|apturēt<p>|atslēgt<p>|pārtraukt<p>|skart<p>|ietekmēt<p>|dzēst<p>|zaudēt<p>|slēgt<p>|ierobežot<p>|atcelt<p>)",
+  "(nav|nebija|netika|netiks|netiek|nebūs) (tikusi|ticis|tikuši|nekādi|vairs|tāpēc)? (bloķēt<p>|apturēt<p>|atslēgt<p>|pārtraukt<p>|skart<p>|ietekmēt<p>|dzēst<p>|zaudēt<p>|slēgt<p>|ierobežot<p>|atcelt<p>)",
   "(īslaicīg<p>|uz brīdi|īsi|uz īsu brīdi) ~ (pārtraukt<p>|traucēt<p>|nepieejam<p>|pārtraukum<n>|traucējum<n>|nedarbo*|nebūt)",
   "(var būt|iespējami|iespējams|iespējamas) ~ (īs<p>|īslaicīg<p>) ~",
-  "(darbojas|strādā|pieejam<p>|sasniedzam<p>) ~ (normāli|kā parasti|kā ierasts|bez traucējumiem|atkal|nepārtraukti)",
-  "(atkal|joprojām) ~ (darbojas|strādā|pieejam<p>|sasniedzam<p>)",
-  "(0|neviens|neviena|nav) ~ (kļūdu|kļūdas|neizdevušies|neizdevušos)", "(tikai|vienīgi) (informācijai|zināšanai)",
+  "(darbojas|strādā|pieejam<p>|sasniedzam<p>) (normāli|kā parasti|kā ierasts|bez traucējumiem|atkal|nepārtraukti)",
+  "(atkal|joprojām) (ir|pilnībā|jau|ir pilnībā)? (darbojas|strādā|pieejam<p>|sasniedzam<p>)",
+  "(bloķēt<p>|dzēst<p>|apturēt<p>) (:)? 0 ~",
+  "(0|neviena|nav|nebija) (kļūdu|kļūdas|neizdevušies|neizdevušos)", "(tikai|vienīgi) (informācijai|zināšanai)",
   "(informācijai|zināšanai)",
   "(nesteidzies|nesteidzieties|nav steigas|nesteidz|nekas steidzams|nav steidzami|kad būs laiks|kad tev ērti|nedeg)",
-  "lūdzu (ņemiet vērā|ņem vērā|neatbildiet|nesūtiet|neaizmirst|nemaksājiet|nezvaniet|saudz*|izbaud*) ~",
+  "lūdzu (ņemiet vērā|ņem vērā|neatbildiet|nesūtiet|nemaksājiet|nezvaniet|saudz*|izbaud*)",
   "(ņemiet|ņem) vērā", "(negaida|negaidām|negaidu) ~ (atbild<n>|neko)", "(atbildēt) (nav|nevajag) ~",
   "(ja) ~ (vēlaties|gribat|gribi|vēlies|interesē|nepieciešams|rodas) ~",
   "(nekas|neko|nekādi) ~ (nemainās|nemainīsies|nezaudēsiet|nezaudē|nezaudēsi|nemaksāsiet|nemaksā)",
   "(vecā|vecās|vecie|vecos|veco) ~ (kopij<n>|fail<n>|žurnāl<n>|ierakst<n>|dublējum<n>) ~ {closed}",
-  "(bez brīdinājuma nav)",
 ]
 # A conditional offer of help or a service line: its verb asks for nothing.
 offer = [
   "(par|kad|ja) ~ (elektrotraum<n>|avārij<n>|bojājum<n>|bojāt<p>|gāzes noplūd<n>) ~~ (ziņojiet|zvaniet|ziņot|zvanīt)",
   "(bojājum<n>|avārij<n>|traucējum<n>) ~ gadījumā ~~ (ziņo*|zvan*)",
-  "(ja|jautājumu|neskaidrību|problēmu|neskaidrībām) ~~ (jautājum<n>|neskaidrīb<n>|neskaidrības|problēm<n>|grūtīb<n>|grūtības|palīdzīb<n>|informācij<n>|gadījumā)",
+  "(ja|jautājumu|neskaidrību|problēmu|neskaidrībām) ~~ (jautājum<n>|neskaidrīb<n>|neskaidrības|problēm<n>|grūtīb<n>|grūtības|palīdzīb<n>)",
+  "ja ~ (nepieciešam<p>|vajadzīg<p>|vajag|vēlaties|vēlies) ~ informācij<n>",
   "(jautājumu|neskaidrību|problēmu) gadījumā", "(papildu|plašākai|sīkākai|papildus) informācij<n>",
   "ja ~ (nepieprasījāt|nepieprasīji|nereģistrējāties|nereģistrējies|neveicāt|neveici|nebijāt|nebiji|neesat pieprasīj*|nesūtījāt|nepasūtījāt|neesat veic*|neesat reģistrēj*|nav paredzēta jums)",
   "(atrakstīties|atteikties|atrakstieties|abonēšanas atcelšana|pārvaldīt paziņojumus|mainīt iestatījumus|atteikties no jaunumiem|atrakstīties no jaunumiem)",
@@ -484,7 +529,7 @@ offer = [
   "(seko|sekojiet|pievienojies|pievienojieties) ~ (mums|mūsu|facebook|instagram|kopienai)",
   "(novērtē|novērtējiet|vērtējiet|atstājiet|atstāj|dalieties|dalies) ~ (pirkum<n>|pasūtījum<n>|mūsu|atsauksm<n>|vērtējum<n>|pakalpojum<n>|apkalpošan<n>|pieredz<n>)",
   "(apmeklējiet|apmeklē) ~ (mūsu|mājaslap<n>|vietn<n>|veikal<n>|www)",
-  "(sazinieties|zvaniet|rakstiet|vērsieties|sazinies|zvani|raksti|vaicājiet) ~ (ar mums|mums|pie mums|klientu|atbalst<n>|pa tālruni|uz|droši|jebkurā|pa telefonu|servis<n>|dienest<n>)",
+  "(sazinieties|zvaniet|rakstiet|vērsieties|sazinies|zvani|raksti|vaicājiet) ~ (klientu|atbalst<n>|droši|jebkurā|servis<n>|dienest<n>)",
   "(mēs)? (labprāt|vienmēr) ~ (palīdzēsim|atbildēsim|esam gatavi)",
   "(ja) ~ (atkārtojas|atkārtosies|atkal|parādās|turpinās)",
   "(nevēlaties|nevēlies|vairs nevēlaties|negribat) ~ saņemt",
@@ -500,11 +545,11 @@ service_question = [
 disclaimer = [
   "savlaicīgi (neapmaksājot|nesamaksājot|neapmaksātiem) ~",
   "(neapmaksājot|nesamaksājot) ~ laikā ~~ (aprēķināt<p>|piemērot<p>)",
-  "ja ~ (rēķins|maksājums) ~ (netiek|nav) ~ (apmaksāts|samaksāts|veikts) ~ (laikā|termiņā)",
+  "ja (rēķins|maksājums) netiek (apmaksāts|samaksāts|veikts) (laikā|termiņā|savlaicīgi)",
   "par ~ (kavētu|nokavētu|savlaicīgi neveiktu) ~ (maksājum<n>|dien<n>) ~ (tiek|var tikt) ~ (aprēķināt<p>|piemērot<p>)",
   "(nekad|nekādā gadījumā) ~~ (parol<n>|pin|kod<n>|kart<n> dat<n>|smart id|datus|lūdz*|prasa|prasīs|prasām|saites|neprasa|neprasām|nelūdz*|neprasīs)",
-  "(kļūd<n>|nejauši|kļūdas pēc|pārpratuma pēc) ~~ (saņēmāt|saņēmis|saņēmuši|saņemta|saņēmusi|adresēt*)",
-  "(konfidenciāl<p>|konfidenciāli) ~ (informācij<n>|satur<n>|vēstul<n>|ziņ<n>|e past<n>)?",
+  "(kļūdaini|nejauši|kļūdas pēc|pārpratuma pēc) ~~ (saņēmāt|saņēmis|saņēmuši|saņēmusi|adresēt*)",
+  "(konfidenciāl<p>|konfidenciāli) ~ (informācij<n>|satur<n>|ziņ<n>)",
   "(paredzēts|paredzēta|domāta|adresēta) (tikai|vienīgi) ~ (adresāt<n>|saņēmēj<n>)",
   "(neatļaut<p>|aizliegt<p>|nesankcionēt<p>) ~ (izplatīšan<n>|kopēšan<n>|izpaušan<n>|pārsūtīšan<n>|publicēšan<n>)",
   "(kopēšan<n>|izplatīšan<n>|izpaušan<n>) ~~ (aizliegt<p>|nav atļaut<p>)",
@@ -512,14 +557,14 @@ disclaimer = [
   "(atteikuma tiesīb<n>|atteikuma tiesības|patērētāju (tiesību|strīdu)|strīdu (risināšan<n>|komisij<n>|izskatīšan<n>))",
   "(uzmanieties|sargieties|piesargieties|uzmanies) no ~",
   "(vispārīgā datu aizsardzības|datu aizsardzības regul*|personas datu (apstrād<n>|aizsardzīb<n>)|vdar|gdpr)",
-  "(jūs|tu) (saņēmāt|saņemat|saņēmi|saņem) šo ~ (jo|tāpēc|tādēļ|ziņu|vēstuli|e pastu)",
-  "(šis|šī) (e pasts|vēstule|ziņojums|ziņa) (ir paredzēt*|satur|var saturēt|tika nosūtīt*)",
+  "(saņēmāt|saņemat|saņēmi|saņem) šo ~~ (jo|tāpēc ka|tādēļ ka) (tu|jūs)? (esat|esi) (reģistrēj*|pieteic*|pieteik*|abonēj*|abonent<n>|pieraksti*|klients|piekrit*|parakst*)",
+  "(šis|šī) (e pasts|vēstule|ziņojums|ziņa) (ir paredzēt* tikai|satur konfidenciāl*|var saturēt)",
   "visas tiesības (aizsargātas|paturētas)", "(iespējamas kļūdas|cenas var mainīties)",
 ]
 advice = [
-  "^ (kā|kāpēc|kad) (jūs|tu|mēs|pasargāt|izvairīties|atpazīt|izvēlēties|ietaupīt|sagatavoties|pareizi|labāk|neizkrist) ~",
-  "(padom<n>|ieteikum<n>|triki|kļūdas|veidi|idejas|soļi|iemesli) ~ (kā|kāpēc|lai|par|jūsu|iesācējiem)",
-  "(krāpniek<n>|ļaundar<n>|noziedzniek<n>|uzbrucēj<n>|krāpniecisk<p>) ~~ (izliekas|sūta|zvana|izmanto|mēģina|raksta|draud|apgalvo|uzdodas|izsūta|cenšas|izkrāp*|vēstul<n>|ziņ<n>)",
+  "^ (kā|kāpēc) (pasargāt|izvairīties|atpazīt|izvēlēties|ietaupīt|sagatavoties|pareizi|labāk|neizkrist) ~",
+  "(padom<n>|ieteikum<n>|triki|veidi|idejas) ~ (kā|kāpēc|lai|iesācējiem)",
+  "(krāpniek<n>|ļaundar<n>|noziedzniek<n>|uzbrucēj<n>|krāpniecisk<p>) ~~ (izliekas|sūta|zvana|raksta|draud|apgalvo|uzdodas|izsūta|izkrāpj)",
   "kā (atpazīt|pasargāt|aizsargāt|izvairīties|rīkoties|ietaupīt|izvēlēties) ~",
   "(raksts|rakstā|pastāstām|stāstām|skaidrojam|lasiet|uzziniet|uzzini) ~ (kā|kāpēc|par to)",
 ]
@@ -527,8 +572,8 @@ advice = [
 promise = [
   "(atbildēsim|atbildēšu|sazināsimies|sazināšos|nosūtīsim|nosūtīšu|piegādāsim|atmaksāsim|pārskaitīsim|informēsim|paziņosim|paziņošu|izskatīsim|apstrādāsim|pārbaudīsim|piezvanīsim|piezvanīšu|atgriezīsimies|atzvanīsim|atzvanīšu|palīdzēsim|pagarināsim|sagatavosim|atsūtīsim|atsūtīšu|novērsīsim|salabosim|sakārtosim|nokārtosim|nokārtošu|atgādināsim|noskaidrosim|noskaidrošu|izdarīšu|atbildam|sazinās|sazināsies|atbildēs|piezvanīs|atbrauks|ieradīsies|ieradīsimies|atnākšu|atbraukšu|būšu klāt) ~",
   "(jūs|tu) ~ (saņemsiet|saņemsi|varēsiet|varēsi) ~", "(saņemsiet|saņemsi) ~",
-  "(mēs|es|kolēģis|kolēģi|speciālists|speciālisti|komanda|tehniķis|meistars|kurjers|operators) ~ (atbild*|sazin*|nosūt*|piezvan*|ierad*|atbrauk*|piegād*|pārbaud*|izskat*|salabo*|apstrād*|informē*|atgriez*)",
-  "(atmaksa|atmaksu|piegāde|atbilde|izskatīšana|apstrāde|pārskaitījums|nauda) ~ (notiks|ilgst|aizņem|tiks|līdz|parasti|paredzama|gaidāma|laikā)",
+  "(mēs|es|kolēģis|kolēģi|speciālists|speciālisti|komanda|tehniķis|meistars|kurjers|operators) ~ (atbildēs*|atbildam|sazinās*|nosūtīs*|piezvanīs*|ieradīs*|atbrauks*|piegādās*|pārbaudīs*|izskatīs*|salabos*|apstrādās*|informēs*|atgriezīs*)",
+  "(atmaksa|piegāde|atbilde|izskatīšana|apstrāde|pārskaitījums|nauda) ~ (notiks|ilgst|aizņem|parasti|paredzama|gaidāma)", "(atmaksa|piegāde) ~ laikā",
   "(automātiski|kā ierasts|kā parasti) ~ (norakstīsim|tiks norakstīt<p>|tiks pagarināt<p>|atjaunot<p>|pagarināt<p>|iekasēt<p>|ieturēt<p>|pagarināsies|atjaunosies)",
   "(tiks|ir|tika) ~ (atjaunot<p>|piegādāt<p>|nosūtīt<p>|izsūtīt<p>|novērst<p>|salabot<p>|atrisināt<p>|atmaksāt<p>|atgriezta summa|ieskaitīt<p>|apstiprināt<p>|pabeigt<p>|iedarbināt<p>)",
   "(atbildes laiks|izskatīšanas laiks|apstrādes laiks|piegādes laiks)",
@@ -570,9 +615,9 @@ points_elsewhere = [
   "(jums|tev) ~ (jauns|jauna|nelasīta|nelasīts|1|viena) ~ (ziņa|ziņojums|vēstule|dokuments|paziņojums)",
 ]
 ended = [
-  "{case} ~~ (slēgt<p>|aizvērt<p>|atrisināt<p>|pabeigt<p>|noslēgt<p>|izskatīt<p>)",
+  "{case} (nr)? (ir|tika|ir veiksmīgi|veiksmīgi|ir atrisināt<p> un|atrisināt<p> un)? (slēgt<p>|aizvērt<p>|atrisināt<p>|pabeigt<p>|noslēgt<p>|izskatīt<p>)",
   "(slēgt<p>|aizvērt<p>|atrisināt<p>|noslēgt<p>|slēdzam|aizveram|noslēdzam|slēgsim|aizvērsim) ~ {case}",
-  "{case} ~~ (slēdzam|aizveram|slēgsim|aizvērsim)",
+  "{case} ~~ atrisināt<p>", "{case} ~ (slēdzam|aizveram|slēgsim|aizvērsim)",
 ]
 greeting = [
   "^ (labdien|labrīt|labvakar|sveiki|sveiks|sveika|čau|čauki|sveicināt<p>|godātais|godātā|godātie|cienījamais|cienījamā|cienījamie|cien|mīļais|mīļā|mīļie|dārgais|dārgā|dārgie|hei|hallo|esiet sveicināti|labu dienu|esi sveicināts|esi sveicināta)",
@@ -602,8 +647,9 @@ courtesy = [
 ]
 # What the user ordered is no loss, and still worth a look.
 as_asked = [
-  "(apstiprinām|apstiprinājums|saņēmām|saņemts) ~~ (atcelšan<n>|uzteikum<n>|atteikum<n>|izbeigšan<n>|dzēšan<n>)",
-  "(uzteikum<n>|atcelšan<n>|atteikšan<n>) ~~ (saņemt<p>|apstiprināt<p>|pieņemt<p>)",
+  "(apstiprinām|saņēmām|saņemts|esam saņēmuši) (jūsu|tavu) ~ (atcelšan<n>|uzteikum<n>|izbeigšan<n>|dzēšan<n>|atteikšan<n>)",
+  "(apstiprinām|apstiprinājums) ~ (atcelšan<n>|atteikšan<n>|dzēšan<n>)",
+  "(jūsu|tavs|tavu) (uzteikum<n>|atcelšanas pieprasījum<n>|atteikšan<n>) ~ (saņemt<p>|apstiprināt<p>)",
   "(pēc|uz) (jūsu|tava|tavu) (lūguma|pieprasījuma|vēlēšanās|iesniegum<n>|pieprasījumu|lūgumu) ~~ ({closed}|{locked}|slēgt<p>|{lock}|{close})?",
   "({closed}|{locked}|slēgt<p>) ~ (pēc|uz) (jūsu|tava|tavu) (lūguma|pieprasījuma|vēlēšanās|pieprasījumu|lūgumu)",
   "kā (lūdzāt|lūdzi|pieprasījāt|vēlējāties|vienojāmies|norunājām|runājām) ~~ ({closed}|{locked}|slēgt<p>)",
@@ -668,7 +714,7 @@ within = [
   "(tuvāko|tuvākajās|nākamo|nākamajās|turpmāko|turpmākajās|pēdējo)",
   "(jums|tev|mums) ~ (ir|atlikušas|atlikusi|palikušas|palikusi|paliek|atliek) (tikai|vēl|vēl tikai)?",
   "(atlikušas|atlikusi|palikušas|palikusi|atlicis|atliek|paliek) (tikai|vēl|vēl tikai|vairs)?",
-  "(termiņš|termiņu|apmaksas termiņš|samaksas termiņš) (ir|:)?", "pēc", "(vairs|vēl) tikai", "vismaz", "uz",
+  "(termiņš|termiņu|apmaksas termiņš|samaksas termiņš) (ir|:)?", "pēc", "(vairs|vēl) (tikai)?", "tikai", "vismaz", "uz",
 ]
 left = [
   "(laikā|laika)", "(laikā|laika) (no|pēc|kopš)",
@@ -694,11 +740,12 @@ called_off = [
 ]
 today = ["(šodien|šovakar|šonakt|šopēcpusdien|šorīt)", "(vēl|jau) (šodien|šovakar)", "šodienai", "šodienas laikā"]
 tomorrow = [
+  "(rītam|rītvakaram|rīta vakaram)",
   "diennakts laikā", "(rīt|rītdien|rītdiena|rītdienai|rītdienas)",
   "rīt (no rīta|vakarā|pēcpusdienā|pusdienlaikā|dienā)", "rītvakar",
 ]
 after_tomorrow = ["parīt", "parītdien"]
-day_end = ["(dienas|darba dienas|darbdienas|darba laika) (beigām|beigas|beigās)", "(pusnakts|pusnaktij|pusnaktī)"]
+day_end = ["(vakaram|naktij)", "(dienas|darba dienas|darbdienas|darba laika) (beigām|beigas|beigās)", "(pusnakts|pusnaktij|pusnaktī)"]
 week_end = [
   "(nedēļas|vienas nedēļas) laikā", "(nedēļas|darba nedēļas) (beigām|beigas|beigās)",
   "nedēļas (nogale|nogalei|nogalē)",
