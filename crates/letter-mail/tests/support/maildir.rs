@@ -122,8 +122,13 @@ impl Dovecot {
     /// Deletes every message of the inbox, as a provider or another program
     /// would.
     pub fn empty_inbox(&self) {
+        self.empty_folder("");
+    }
+
+    /// The same for a folder such as `.Drafts`.
+    pub fn empty_folder(&self, folder: &str) {
         for part in ["cur", "new"] {
-            for file in fs::read_dir(self.mail().join(part)).expect("a folder") {
+            for file in fs::read_dir(self.mail().join(folder).join(part)).expect("a folder") {
                 fs::remove_file(file.expect("a file").path()).expect("a deletion");
             }
         }

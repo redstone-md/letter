@@ -5,6 +5,7 @@
 mod closing;
 mod delivery;
 mod downloads;
+mod drafts;
 mod faults;
 mod gmail;
 mod health;
