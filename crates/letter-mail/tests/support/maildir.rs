@@ -147,6 +147,15 @@ impl Dovecot {
         }
     }
 
+    /// The sources in a folder such as `.Sent`; an empty name is the inbox.
+    pub fn sources(&self, folder: &str) -> Vec<String> {
+        ["new", "cur"]
+            .into_iter()
+            .flat_map(|part| fs::read_dir(self.mail().join(folder).join(part)).expect("a folder"))
+            .map(|file| fs::read_to_string(file.expect("a file").path()).expect("text"))
+            .collect()
+    }
+
     /// Loses the numbering of the inbox, as after a repair of the server. The
     /// next message gets the UID of an earlier one.
     pub fn lose_numbers(&self) {

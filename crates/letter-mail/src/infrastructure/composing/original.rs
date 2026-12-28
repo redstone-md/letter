@@ -57,9 +57,9 @@ fn quoted(text: &str) -> String {
     lines.join("\n")
 }
 
-/// The source of an attached message without its `Bcc` header, which only the
+/// The source of a message without its `Bcc` header, which only the
 /// user's own copy of a sent message has. Every other byte stays.
-pub(super) fn without_blind_copies(source: &[u8]) -> Vec<u8> {
+pub(crate) fn without_blind_copies(source: &[u8]) -> Vec<u8> {
     let mut kept = Vec::with_capacity(source.len());
     let mut rest = source;
     let mut is_inside = false;

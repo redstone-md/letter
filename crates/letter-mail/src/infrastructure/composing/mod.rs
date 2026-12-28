@@ -8,7 +8,6 @@ mod original;
 mod own_copy;
 mod pictures;
 
-pub(crate) use draft_copy::{DraftVersion, version_digest};
 use letter_accounts::{Account, Identity};
 use letter_core::Address;
 use lettre::{
@@ -20,6 +19,10 @@ use uuid::Uuid;
 
 pub use self::own_copy::DraftCopy;
 use self::{body::Text, files::Files};
+pub(crate) use self::{
+    draft_copy::{DraftVersion, version_digest},
+    original::without_blind_copies,
+};
 use crate::domain::{
     draft::{Draft, Original},
     error::MailError,

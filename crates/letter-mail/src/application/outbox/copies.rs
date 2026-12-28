@@ -59,7 +59,8 @@ impl SentFolder {
         let folder = Outbox::new(self.store.clone())
             .ensure_folder(account, credential, FolderRole::Sent)
             .await?;
-        let (owner, rfc_id, source) = (account.id.clone(), mail.rfc_id.clone(), mail.raw.clone());
+        // Only the copy on this computer names the blind copies.
+        let (owner, rfc_id, source) = (account.id.clone(), mail.rfc_id.clone(), mail.own_copy());
         with_store(&self.store, move |store| {
             // A synchronisation may have brought it already.
             if store.sent_as(&owner, &rfc_id)?.is_some() {

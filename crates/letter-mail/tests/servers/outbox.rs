@@ -61,6 +61,14 @@ async fn a_sent_message_gets_one_copy_even_after_a_crash() {
     run(&mailbox, &log).await;
     assert_eq!(log.get(id).filing, Filing::Done);
 
+    // Only the copy on this computer names the blind copies.
+    let kept = mailbox.list(FolderRole::Sent)[0].id;
+    let kept = mailbox.store.source(kept).expect("a store");
+    let kept = String::from_utf8(kept.expect("a source")).expect("text");
+    assert!(kept.starts_with("Bcc: hidden@example.net\r\n"), "{kept}");
+    let sent = imap.sources(".Sent");
+    assert_eq!(sent.len(), 1);
+    assert!(!sent[0].contains("hidden@example.net"), "{}", sent[0]);
     let other_device = Mailbox::new(imap.port, smtp.port);
     for device in [&mailbox, &other_device] {
         device.synchronize().await;
