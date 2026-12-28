@@ -14,7 +14,7 @@ use letter_core::{
     MessageContent, MessageKey, TraceLine,
 };
 
-use crate::{approvals::Texts, history::Remembered, ledger::Book};
+use crate::{approvals::Texts, history::Remembered, ledger::Book, notices::end};
 
 pub const ME: &str = "ops@me.example";
 pub const HOST: &str = "support@hostnord.example";
@@ -146,7 +146,7 @@ impl Mailbox {
         self.deliver_as(mail, |_| {})
     }
 
-    /// The whole way of a message, with facts that no rule finds yet.
+    /// The whole way of a message, with facts that the test world cannot give.
     pub fn deliver_as(&self, mail: &Mail, change: impl Fn(&mut Facts)) -> Placement {
         let evidence = evidence(mail);
         let mut facts = self.facts(mail);
@@ -174,9 +174,12 @@ impl Mailbox {
         preview.propose(&party, examples).expect("a proposal")
     }
 
-    /// The user ticks every text of the preview.
+    /// The user ticks every text of the preview. The end of an attack is among
+    /// the mail, because its beginning cannot be quiet without one.
     pub fn approve(&self, act: Act, examples: &[Mail]) -> DecisionId {
-        let examples: Vec<_> = examples.iter().map(|it| self.example(it)).collect();
+        let end = end(-24 * 9);
+        let mails = examples.iter().chain([&end]);
+        let examples: Vec<_> = mails.map(|it| self.example(it)).collect();
         let proposal = self.propose(&examples);
         self.accept(act, proposal, None)
     }

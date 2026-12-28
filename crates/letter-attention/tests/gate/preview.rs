@@ -36,6 +36,8 @@ fn a_rare_sentence_does_not_become_known_among_many() {
         mails.push(mail);
     }
 
+    mails.push(end(-5));
+
     let mut proposal = propose(&mailbox, &mails);
 
     let found: Vec<_> = proposal
@@ -46,7 +48,12 @@ fn a_rare_sentence_does_not_become_known_among_many() {
     let rare = Some(Hindrance::SeenRarely);
     assert_eq!(
         found,
-        [(57, true, None), (2, false, rare), (2, false, rare)]
+        [
+            (57, true, None),
+            (2, false, rare),
+            (2, false, rare),
+            (1, false, rare)
+        ]
     );
 
     proposal.texts.retain(|text| text.is_ticked);
@@ -129,7 +136,7 @@ fn mail_that_comes_forward_anyway_is_listed_apart() {
     mails.push(Notice::default().mail(-11).unproven());
     let mut cut = Notice::default().mail(-12);
     cut.content.alternatives[0].is_complete = false;
-    mails.push(cut);
+    mails.extend([cut, end(-13)]);
 
     let proposal = propose(&mailbox, &mails);
 
@@ -138,7 +145,7 @@ fn mail_that_comes_forward_anyway_is_listed_apart() {
         .iter()
         .map(|text| (text.text.label.as_str(), text.hindrance))
         .collect();
-    assert_eq!(texts.len(), 2, "{texts:?}");
+    assert_eq!(texts.len(), 3, "{texts:?}");
     assert!(texts.contains(&("Attack detected on 192.0.2.1", None)));
     assert!(texts.contains(&("New message", Some(Hindrance::PointsElsewhere))));
     let count = |why| proposal.others.iter().filter(|it| it.why == why).count();
@@ -195,11 +202,12 @@ fn what_is_quiet_already_is_not_offered_again() {
         .map(|day| Notice::default().mail(-24 * day))
         .collect();
     mailbox.approve(Act::Quiet, &mails);
-    mails.push(end(-1));
+    let news = "Hello Alex,\n\nthe colours of the panel are new.";
+    mails.push(Mail::plain(-1, "New colours", news));
 
     let proposal = propose(&mailbox, &mails);
 
     let labels: Vec<_> = proposal.texts.iter().map(|it| &it.text.label).collect();
-    assert_eq!(labels, ["End of the attack on 192.0.2.1"]);
+    assert_eq!(labels, ["New colours"]);
     assert!(propose(&mailbox, &mails[..0]).texts.is_empty());
 }

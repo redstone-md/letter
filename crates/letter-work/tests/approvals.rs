@@ -5,5 +5,7 @@
 mod html;
 #[path = "approvals/port.rs"]
 mod port;
+#[path = "approvals/watched.rs"]
+mod watched;
 #[path = "approvals/world.rs"]
 mod world;

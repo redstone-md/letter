@@ -243,7 +243,7 @@ fn is_within<T: Eq + std::hash::Hash>(some: &[T], all: &[T]) -> bool {
 fn has_its_end(text: &ApprovedText, facts: &Facts) -> Result<(), Proven> {
     let state = facts.state.as_ref().map(|notice| notice.state);
     let is_watched = text.state != Some(ServiceState::Trouble) || !text.ended_by.is_empty();
-    (state == text.state && is_watched)
+    (state == text.state && is_watched && !facts.has_unclear_state)
         .then_some(())
         .ok_or(Proven::HasItsEnd)
 }

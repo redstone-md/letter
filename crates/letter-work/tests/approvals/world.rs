@@ -5,8 +5,9 @@ use std::sync::Arc;
 
 use chrono::{DateTime, NaiveTime, TimeDelta, Utc};
 use letter_attention::{
-    Act, Approvals, DecidedBy, Evidence, Example, FoundIn, History, Ledger, NewApproval, Placement,
-    QuietPreview, QuietProposal, Receiver, SenderCheck, SpamOpinion, Thread, Triage, WordRules,
+    Act, AlertBook, Approvals, Case, CaseId, DecidedBy, Evidence, Example, FoundIn, History,
+    IncidentWatch, Ledger, NewApproval, Placement, QuietPreview, QuietProposal, Receiver,
+    SenderCheck, SpamOpinion, Thread, Triage, WordRules,
 };
 use letter_core::{AccountId, AddressPattern, MessageKey};
 use letter_mail::{MimeParser, ReadStage};
@@ -37,6 +38,7 @@ pub fn page(at: i64, subject: &str, markup: &str) -> (String, DateTime<Utc>) {
 
 pub struct Mailbox {
     triage: Triage,
+    watch: IncidentWatch,
     work: Arc<WorkStore>,
 }
 
@@ -50,6 +52,7 @@ impl Mailbox {
         let triage = Triage::new(words, senders, work.clone(), work.clone());
         Self {
             triage: triage.with_approvals(work.clone()),
+            watch: IncidentWatch::new(work.clone()),
             work,
         }
     }
@@ -62,7 +65,33 @@ impl Mailbox {
         self.work
             .apply(&evidence.key, raw.1, &placement.case)
             .expect("applied");
+        if let Some(case) = self.watch.heard(&evidence, &facts).expect("heard") {
+            self.watch
+                .settle(&*self.work, raw.1, case)
+                .expect("settled");
+        }
         placement
+    }
+
+    /// What the program does once a minute; the cases it opened.
+    pub fn watch(&self, now: DateTime<Utc>) -> Vec<Case> {
+        let broken = self.watch.check(now).expect("checked");
+        let tell = |pattern| self.watch.tell(&*self.work, &*self.work, now, pattern);
+        broken
+            .iter()
+            .map(|pattern| self.case(tell(pattern).expect("told")))
+            .collect()
+    }
+
+    pub fn case(&self, id: CaseId) -> Case {
+        self.work.case(id).expect("asked").expect("a case")
+    }
+
+    pub fn alerts_of(&self, case: CaseId) -> usize {
+        let due = self.work.due().expect("asked");
+        due.iter()
+            .filter(|alert| alert.request.case == Some(case))
+            .count()
     }
 
     pub fn propose(&self, mails: &[(String, DateTime<Utc>)]) -> QuietProposal {

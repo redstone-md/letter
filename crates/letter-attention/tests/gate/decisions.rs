@@ -3,7 +3,7 @@
 use letter_attention::{Act, GateAnswer, Ledger, Place, Proven, ReasonValue, Rule, Target};
 
 use crate::{
-    notices::Notice,
+    notices::{Notice, end},
     world::{Mail, Mailbox, assert_quiet, assert_refused, hour},
 };
 
@@ -14,6 +14,7 @@ fn examples() -> Vec<Mail> {
     };
     let mut examples: Vec<_> = (1..4).map(|day| short.mail(-24 * day)).collect();
     examples.extend((4..7).map(|day| Notice::default().mail(-24 * day)));
+    examples.push(end(-24 * 8));
     examples
 }
 
@@ -51,7 +52,7 @@ fn a_trial_only_says_what_would_have_been() {
     assert_eq!(during.place, before.place);
     assert_eq!(during.reasons, before.reasons);
     // What is only tried can still be made quiet for good.
-    assert_eq!(mailbox.propose(&examples).texts.len(), 1);
+    assert_eq!(mailbox.propose(&examples).texts.len(), 2);
 
     let after = mailbox.deliver(&Notice::default().mail(24 * 8));
     assert_eq!(after.gate, None);

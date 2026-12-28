@@ -131,6 +131,8 @@ fn hindrance(text: &ApprovedText, family: &[Member]) -> Option<Hindrance> {
     let speaks = |member: &Member| gate::speaks_for_itself(text, &member.example.facts).is_ok();
     if !family.iter().all(speaks) {
         Some(Hindrance::PointsElsewhere)
+    } else if family.iter().any(|it| it.example.facts.has_unclear_state) {
+        Some(Hindrance::UnclearState)
     } else if text.state == Some(ServiceState::Trouble) && text.ended_by.is_empty() {
         Some(Hindrance::UnknownEnd)
     } else if family.iter().any(|member| may_raise(member.example)) {
