@@ -15,6 +15,9 @@ pub const OPENED: &str = "opened";
 
 /// How long mail that is deleted for ever can still be brought back.
 pub const DELETE_HOLD: Duration = Duration::from_secs(10);
+/// Added for each mail: writing thousands of them down takes seconds, and the
+/// time to take them back begins only then.
+const DELETE_WRITING: Duration = Duration::from_millis(1);
 
 /// Jobs that belong to one act of the user, and who has to carry them out.
 #[derive(Debug, Clone, Default)]
@@ -31,9 +34,10 @@ impl Dispatch {
         ids: &[MessageId],
         reason: &str,
     ) -> Result<Written, MailError> {
+        let count = u32::try_from(ids.len()).unwrap_or(u32::MAX);
         let hold = match change {
             _ if reason == OPENED => None,
-            MailChange::Delete => Some(Utc::now() + DELETE_HOLD),
+            MailChange::Delete => Some(Utc::now() + DELETE_HOLD + DELETE_WRITING * count),
             _ => Some(Utc::now() + Jobs::KEY_HOLD),
         };
         let job = self.jobs.begin(JobOrigin::You, change, ids, reason, hold)?;

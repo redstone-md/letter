@@ -1,7 +1,7 @@
 //! What a key does to the ticked mail. More than the eye can check waits for a
 //! yes that names the number.
 
-use std::{sync::Arc, time::Instant};
+use std::{cell::Cell, rc::Rc, sync::Arc, time::Instant};
 
 use gpui::{AppContext, Context};
 use letter_mail::{Flag, FolderRole, MailChange, MessageId};
@@ -214,7 +214,8 @@ impl Session {
         } else {
             self.show_marks(&change, &ids);
         }
-        let since = Instant::now();
+        let written_at = Rc::new(Cell::new(None::<Instant>));
+        let written = written_at.clone();
         let taken = ids.clone();
         let way_back = self.change_mail(change, ids.to_vec(), "", cx, move |session, done, cx| {
             if leaves {
@@ -224,10 +225,9 @@ impl Session {
             }
             match (done.is_void(), is_final) {
                 (true, _) => {}
-                // Offered no longer than it can be taken back.
                 (_, true) => {
-                    let left = DELETE_HOLD.saturating_sub(since.elapsed());
-                    session.confirm_for(left, words, cx);
+                    written.set(Some(Instant::now()));
+                    session.confirm_for(DELETE_HOLD, words, cx);
                 }
                 (_, false) => session.confirm(words, cx),
             }
@@ -235,7 +235,8 @@ impl Session {
         self.keep_way_back(move |session, cx| {
             if is_final {
                 // What the server erased does not come back.
-                since.elapsed() < DELETE_HOLD && session.cancel_change(&way_back, cx)
+                let is_in_time = written_at.get().is_none_or(|at| at.elapsed() < DELETE_HOLD);
+                is_in_time && session.cancel_change(&way_back, cx)
             } else {
                 session.take_back_change(&way_back, cx)
             }
