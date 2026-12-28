@@ -214,7 +214,11 @@ impl CommandField {
             }
         }
         self.build_rows(cx);
-        if std::mem::take(&mut self.is_awaited) {
+        // Nobody has seen yet that Enter would carry out a command: whoever
+        // looks for "archive" and finds nothing archives nothing.
+        let is_command = |item: &Item| matches!(item.target, Target::Run(_));
+        let is_unseen = self.current().is_some_and(|(_, item)| is_command(item));
+        if std::mem::take(&mut self.is_awaited) && !is_unseen {
             self.choose(false, cx);
         }
     }
@@ -234,7 +238,14 @@ impl CommandField {
             } else {
                 self.query.words.join(" ")
             };
-            of_query(self.found.as_ref(), &words, session)
+            let mut rows = of_query(self.found.as_ref(), &words, session);
+            if !self.errors.is_empty() {
+                // The list would leave out the limit that is not understood.
+                rows.retain(
+                    |row| !matches!(row, Row::Item(it) if matches!(it.target, Target::AllMail)),
+                );
+            }
+            rows
         };
         cx.notify();
     }

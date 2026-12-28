@@ -165,7 +165,8 @@ impl Sidebar {
         let session = self.session.read(cx);
         let key = account.map_or("", AccountId::as_str);
         let row = |name: String, symbol, label: String, scope: MailScope| {
-            let is_current = session.shows_mail() && session.mail.scope == scope;
+            let is_current =
+                session.shows_mail() && !session.is_search() && session.mail.scope == scope;
             let id = gpui::SharedString::from(format!("folder {key} {name}"));
             NavRow::new(id, RowKind::Folder, symbol, label, self.open(scope)).current(is_current)
         };

@@ -100,6 +100,18 @@ command:
       one: "%{count} mail is not here yet."
       few: "%{count} mails are not here yet."
       many: "%{count} mails are not here yet."
+    folders:
+      one: "%{count} folder was not read to its end."
+      few: "%{count} folders were not read to their end."
+      many: "%{count} folders were not read to their end."
+    cut:
+      one: "Of %{count} mail only a part of the text is here."
+      few: "Of %{count} mails only a part of the text is here."
+      many: "Of %{count} mails only a part of the text is here."
+    unreadable:
+      one: "The server cannot deliver %{count} mail."
+      few: "The server cannot deliver %{count} mails."
+      many: "The server cannot deliver %{count} mails."
     not_analysed:
       one: "%{count} mail has no type yet."
       few: "%{count} mails have no type yet."

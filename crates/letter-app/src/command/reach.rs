@@ -51,6 +51,9 @@ pub fn reach_words(results: &SearchResults, session: &Session) -> String {
     }
     for (key, count) in [
         ("command.reach.missing", sum(|one| one.missing)),
+        ("command.reach.folders", sum(|one| one.folders_not_compared)),
+        ("command.reach.cut", sum(|one| one.cut)),
+        ("command.reach.unreadable", sum(|one| one.unreadable)),
         ("command.reach.not_analysed", sum(|one| one.not_analysed)),
     ] {
         if count > 0 {

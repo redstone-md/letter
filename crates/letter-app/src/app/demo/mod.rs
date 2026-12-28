@@ -11,7 +11,7 @@ use letter_attention::{
 };
 use letter_mail::{
     Address, Failure, FailureKind, FolderHealth, FolderRole, HealthLog, MessageState, MimeParser,
-    ReadStage,
+    ReadStage, RemoteCounts,
 };
 use rust_i18n::t;
 
@@ -107,14 +107,18 @@ impl World<'_> {
             let is_refused = account.address == UNIVERSITY;
             for role in FolderRole::STANDARD {
                 let name = role.as_str();
-                self.services
-                    .store
-                    .save_folder(&account.id, name, name, role)?;
+                let store = &self.services.store;
+                let folder = store.save_folder(&account.id, name, name, role)?;
                 let last_ok = if is_refused {
                     self.now - TimeDelta::days(239)
                 } else {
                     self.now - TimeDelta::minutes(3)
                 };
+                let counts = RemoteCounts {
+                    compared_at: Some(last_ok),
+                    ..RemoteCounts::default()
+                };
+                store.save_remote_counts(folder, &counts)?;
                 work.save(&FolderHealth {
                     account: account.id.clone(),
                     remote_name: name.to_owned(),
