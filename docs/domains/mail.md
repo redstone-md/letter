@@ -187,16 +187,42 @@ are kept. SVG pictures are not shown.
 
 ## Writing
 
-- **Drafts.** A new message is saved two seconds after the last key and when its sheet
-  closes. Drafts live in `work.db` on this computer only, stand first in Drafts with
-  "only here", and are not copied to the server. A reply that is not sent is not kept.
-- **Sender.** A new message leaves from the address chosen for new mail in Accounts, or
-  from the first mailbox. The sheet offers every address of the user; a pattern such as
-  `*@example.com` is not offered. A reply leaves from the mailbox that got the mail.
-- **People.** Suggestions come from stored mail, those the user wrote to first.
-- **After sending.** The line above a reply says what becomes of its case. A case that
-  asks for more than a mail, such as a form in a panel, stays open. When the end is taken
-  back, the copy in Sent does not close the case again.
+A new message, a forwarded mail, a reply below a mail and a message in a chat use the
+same parts, so all of them have the same sender, checks and "After sending".
+
+- **Drafts.** Every editor saves two seconds after the last key and when it closes, also
+  a reply. Drafts and letters that did not go out stand together under Drafts; see
+  [Drafts](#drafts) for the copy on the server.
+- **Sender.** A reply leaves from the address that the mail came to. A new message leaves
+  from the address last used with that person, else from the address chosen for new mail
+  in Accounts. The line says why, and warns when the address had to be guessed. If a
+  server refuses the address, the letter stays here and can be sent from the main one.
+- **Signature.** Each address can have its own, in Accounts. Another sender brings its
+  signature along unless the text was edited in this letter. `writing.signs-answers`
+  leaves it out of replies.
+- **Recipients.** Reply-To is honoured, and "Reply to all" names the number of people.
+  Suggestions start with the first letter, those the user wrote to first, always with the
+  full address. A click on a person renames them, joins two entries, parts them again, or
+  stops the suggestion. The server and the recipients never see who is in Bcc.
+- **Text.** Bold, links, lists and quotes. The recipient gets HTML when the text needs it,
+  always with a plain version.
+- **Earlier mail.** The quote is folded and can be removed. It keeps its design and its
+  files. Pictures from the internet travel only if the user had loaded them, and are then
+  part of the mail. "Forward as file" sends the untouched mail as an `.eml` file. Files
+  that cannot be read are named, and nothing is sent without them.
+- **Checks.** One line each above "Send": a file is mentioned but missing, no subject, a
+  person outside the conversation, an address almost like a known one, another sender than
+  before, many visible recipients. A second "Send" goes past them. An address that no
+  server takes, and a file that could not be read, have to be settled.
+- **After sending.** The line says what becomes of the case, or of a mail in Unclear, and
+  offers to bring the letter back if nobody answers. A question sets that by itself unless
+  `writing.awaits-answers` is off. A case that asks for more than a mail, such as a form
+  in a panel, stays open. The wish is stored with the letter and carried out once a server
+  took it. When the end is taken back, the copy in Sent does not close the case again.
+- **On its way.** Case, chat and Drafts say "leaving", "not sent" or "not confirmed". When
+  the connection broke after the text went out, Letter looks for the mail in Sent. If it
+  cannot tell, it asks before sending again, because the letter may arrive twice. What was
+  waiting when Letter closed is asked about at the next start.
 
 ## Changes
 

@@ -95,6 +95,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The mail list shows all mail of a mailbox, also half a million messages, with months
   and years beside it. Quiet mail of a day folds into one line, and chips narrow the
   list to unread mail, files, people, notices, newsletters or money.
+- One way to write everywhere: new mail, replies, chats and forwarded mail (F) have the
+  same sender with a reason, Cc, Bcc, bold, links, files and "After sending". Shift+R
+  answers all, each address can have its own signature, and people can be renamed or
+  joined. Before sending, Letter names a missing file, an empty subject or a stranger
+  among the recipients. Cases and chats say whether your answer is leaving or not sent.
 - Many mails at once: tick them with X, Shift, Ctrl or the mouse, all of a list or of a
   sender, then archive, mark, move or delete, or decide about up to ten in one step.
   More than 50, or any out of sight, ask first.

@@ -55,6 +55,8 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `notifications.keep-watching` | not set | Whether Letter goes on without its window; asked when it is first closed |
 | `notifications.digest-only` | `[]` | Domains of organisations whose less urgent mail waits for the digest |
 | `writing.main-address` | not set | Address that new mail leaves from; not set uses the first mailbox |
+| `writing.signs-answers` | `true` | Replies carry the signature of their address |
+| `writing.awaits-answers` | `true` | A letter with a question comes back if nobody answers; changed for each letter above "Send" |
 | `start.date` | not set | Unread mail from before this day, such as `"2026-12-28"`, stays in Mail and Search but does not count; not set counts everything |
 | `start.first-look` | not set | The day on which the first look took the place of Now; set with the first mailbox, removed by its buttons |
 | `notifications.is-checked` | `false` | You answered whether you saw and heard an alert |

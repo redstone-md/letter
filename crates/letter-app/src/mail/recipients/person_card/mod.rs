@@ -174,6 +174,13 @@ impl PersonCard {
         self.other.update(cx, |field, cx| field.set_text("", cx));
     }
 
+    fn merge_first(&mut self, cx: &mut Context<Self>) {
+        let person = self.person.as_ref().map(|person| person.id);
+        if let Some((into, other)) = person.zip(self.others.first().cloned()) {
+            self.merge(into, &other, cx);
+        }
+    }
+
     fn separate(&self, from: PersonId, email: String, cx: &mut Context<Self>) {
         let words = t!("recipients.separated", address = email);
         self.change(

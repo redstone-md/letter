@@ -50,6 +50,8 @@ impl PersonCard {
                 .items_center()
                 .rounded(px(5.))
                 .cursor_pointer()
+                // Enter takes it.
+                .when(index == 0, |row| row.bg(palette.selected))
                 .hover(|style| style.bg(palette.hover))
                 .tab_index(0)
                 .on_click(cx.listener(move |this, _, _, cx| this.merge(id, &chosen, cx)))
@@ -107,6 +109,9 @@ impl Render for PersonCard {
             .capture_action(cx.listener(move |this, _: &Submit, window, cx| {
                 if is_naming.is_focused(window) {
                     this.rename(cx);
+                    cx.stop_propagation();
+                } else if this.other.focus_handle(cx).is_focused(window) {
+                    this.merge_first(cx);
                     cx.stop_propagation();
                 }
             }))

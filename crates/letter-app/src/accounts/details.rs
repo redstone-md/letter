@@ -1,5 +1,6 @@
 use gpui::{Context, Div, Entity, Window, div, prelude::*, px, rgb, white};
 use letter_accounts::{Account, AccountId, AddressProposal, Stamp, StampColor};
+use letter_core::AddressPattern;
 use rust_i18n::t;
 
 use crate::{
@@ -21,7 +22,9 @@ pub struct Details {
     pub(super) session: Entity<Session>,
     pub(super) account: AccountId,
     short_name: Entity<TextField>,
-    signature: Entity<TextField>,
+    pub(super) signature: Entity<TextField>,
+    /// Whose signature is in the field. `None`: that of the main address.
+    pub(super) signs: Option<AddressPattern>,
     pub(super) new_address: Entity<TextField>,
     pub(super) new_name: Entity<TextField>,
     pub(super) proposals: Vec<AddressProposal>,
@@ -80,6 +83,7 @@ impl Details {
             account: id,
             short_name,
             signature,
+            signs: None,
             new_address,
             new_name,
             proposals: Vec::new(),
@@ -191,27 +195,6 @@ impl Details {
             .child(step("account-down", "choice.move_down", false))
     }
 
-    fn signature_part(&self, cx: &Context<Self>) -> Div {
-        let save = Button::new("save-signature", t!("choice.save")).on_click(cx.listener(
-            |this, _, _, cx| {
-                let text = this.signature.read(cx).text().trim_end().to_owned();
-                this.change(cx, move |account| account.signature.clone_from(&text));
-                this.session.update(cx, |session, cx| {
-                    session.inform(t!("choice.saved"), cx);
-                });
-            },
-        ));
-        part(t!("choice.signature").into_owned(), cx)
-            .child(
-                div()
-                    .id("signature")
-                    .max_h(px(160.))
-                    .overflow_y_scroll()
-                    .child(self.signature.clone()),
-            )
-            .child(div().flex().child(save))
-    }
-
     fn server_part(&self, account: &Account, cx: &Context<Self>) -> Div {
         let this = cx.entity();
         let check = Toggle::new(
@@ -275,7 +258,7 @@ impl Render for Details {
             .border_color(palette.border)
             .child(self.address_part(&account, cx))
             .child(self.stamp_part(&account, cx))
-            .child(self.signature_part(cx))
+            .child(self.signature_part(&account, cx))
             .child(self.server_part(&account, cx))
     }
 }

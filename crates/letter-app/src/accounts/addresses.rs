@@ -139,8 +139,11 @@ impl Details {
     fn accept_address(&mut self, address: &str, name: &str, cx: &mut Context<Self>) -> bool {
         let known = self.session.read(cx).account(&self.account).cloned();
         let checked = OwnAddress::new(address).and_then(|own| {
+            let mut before = known.iter().flat_map(|account| &account.addresses);
+            let before = before.find(|before| before.pattern == own.pattern);
             let own = OwnAddress {
                 name: name.to_owned(),
+                signature: before.and_then(|before| before.signature.clone()),
                 ..own
             };
             // The same check again, on a copy, so that the answer is known now.

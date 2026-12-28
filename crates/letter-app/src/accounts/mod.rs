@@ -16,6 +16,7 @@ mod import_view;
 mod password;
 mod provider_choice;
 mod removal;
+mod signatures;
 mod renewal;
 
 pub use account_form::AccountForm;

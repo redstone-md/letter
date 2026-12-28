@@ -148,7 +148,8 @@ Use Cmd instead of Ctrl on macOS.
 | S | Stay visible: mail like this never asks again. An open case stays as it is |
 | B | Spam, or not spam |
 | W | Why it stands here, and how to change that |
-| R | Reply |
+| R, Shift+R | Reply, reply to all |
+| F | Forward |
 | O | Open the saved address of their panel |
 | P | Star |
 | E, Delete | Archive, delete; in the trash Delete is for ever and asks first |
@@ -173,6 +174,7 @@ While you write:
 | Ctrl+Z, Ctrl+Shift+Z | Undo and redo, word by word |
 | Ctrl+Shift+L, Ctrl+Shift+O | Bullet list, numbered list |
 | Ctrl+Shift+Q | Quote |
+| Ctrl+B, Ctrl+Shift+K | Bold, link |
 
 Letters act outside of text fields, and on every keyboard layout. When several
 letters come like a typed word, Letter takes back what they did, also the read
