@@ -59,8 +59,9 @@ CREATE INDEX approvals_decision ON approvals(decision);
 CREATE TABLE state_notices(
   message TEXT PRIMARY KEY,
   party TEXT NOT NULL, topic TEXT NOT NULL, object TEXT NOT NULL,
-  state TEXT NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID;
-CREATE INDEX state_notices_stream ON state_notices(party, topic, object, at);
+  state TEXT NOT NULL, at INTEGER NOT NULL,
+  who TEXT NOT NULL, title TEXT NOT NULL) WITHOUT ROWID;
+CREATE INDEX state_notices_stream ON state_notices(party, topic, object, at, state);
 CREATE INDEX state_notices_at ON state_notices(party, at);
 
 CREATE TABLE incident_limits(
