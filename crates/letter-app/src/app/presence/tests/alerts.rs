@@ -60,6 +60,23 @@ fn sleep_and_night_lead_to_one_notification_with_its_age() {
 }
 
 #[test]
+fn mail_that_came_during_sleep_is_told_together_with_its_age() {
+    let mut computer = Computer::new();
+    computer.tell(at("2 09:00"));
+    computer.glance.resumed_at = at("2 12:00");
+    for number in [1, 2] {
+        computer.deliver(number, at("2 10:00"));
+        computer.receive(number, at("2 12:01"), None);
+    }
+    let told = computer.tell(at("2 12:01"));
+    assert_eq!(told.len(), 1);
+    let Said::Several { since, .. } = &told[0].said else {
+        panic!("two cases are told together");
+    };
+    assert_eq!(*since, Some(at("2 10:00")));
+}
+
+#[test]
 fn only_what_cannot_wait_for_the_morning_rings_at_night() {
     let mut computer = Computer::new();
     let case = computer.receive(1, at("2 23:00"), due(at("3 08:50"), DeadlineBasis::On));

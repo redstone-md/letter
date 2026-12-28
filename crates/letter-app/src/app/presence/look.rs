@@ -45,6 +45,7 @@ pub(super) struct Letter {
     pub subject: String,
     pub place: Place,
     pub code: Option<String>,
+    pub arrived_at: Option<DateTime<Utc>>,
 }
 
 pub(super) struct Look {
@@ -81,6 +82,7 @@ impl Look {
                     code: is_code
                         .then(text)
                         .and_then(|text| one_time_code(&text).map(str::to_owned)),
+                    arrived_at: message.arrival.at.filter(|_| !message.arrival.is_uncertain),
                     subject: message.subject,
                     place: message.place,
                 };
@@ -134,11 +136,19 @@ impl Look {
             .any(|key| *key == alert.request.message || keys.contains(key))
     }
 
+    /// The true age. Mail that came while the computer slept is read, and its
+    /// alert written, only afterwards.
+    pub fn since(&self, alert: &Alert) -> DateTime<Utc> {
+        let letter = self.letters.get(&alert.request.message);
+        let arrived_at = letter.and_then(|letter| letter.arrived_at);
+        arrived_at.map_or(alert.requested_at, |at| at.min(alert.requested_at))
+    }
+
     /// Whether it still asks for the user. Mail that is not here counts as
     /// asking, because `mail.db` may be read anew.
     pub fn is_open(&self, alert: &Alert) -> bool {
         if alert.request.cause == AlertCause::Code {
-            return self.now() - alert.requested_at < CODE_LIFE;
+            return self.now() - self.since(alert) < CODE_LIFE;
         }
         if let Some(case) = alert.request.case {
             return self.case(case).is_some();

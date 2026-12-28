@@ -1,10 +1,12 @@
 //! A computer with its files, and what it tells at a given moment.
 
+use std::collections::HashMap;
+
 use chrono::{DateTime, Utc};
 use letter_attention::{
     AccountId, AlertBook as _, AlertCause, AlertRequest, AlertSort, AnswerWay, CaseChange,
     CaseDraft, CaseId, Deadline, DeadlineBasis, Ledger as _, MessageKey, Organisation,
-    OrganisationId, Party, Quote, Reason, ReasonValue, Rule,
+    OrganisationId, Party, Place, Quote, Reason, ReasonValue, Rule,
 };
 use letter_core::{SourceRange, TextPart};
 use letter_mail::MailStore;
@@ -12,7 +14,7 @@ use letter_work::WorkStore;
 use tempfile::TempDir;
 
 use crate::app::presence::{
-    look::{Glance, Look},
+    look::{Glance, Letter, Look},
     plan::{Counts, Pace, Plan, Signal},
 };
 
@@ -21,6 +23,7 @@ pub struct Computer {
     mail: MailStore,
     pub work: WorkStore,
     pub glance: Glance,
+    pub letters: HashMap<MessageKey, Letter>,
     recent: Vec<DateTime<Utc>>,
     last_bundle: Option<DateTime<Utc>>,
 }
@@ -93,6 +96,7 @@ impl Computer {
                 resumed_at: at("1 09:00"),
                 ..Glance::default()
             },
+            letters: HashMap::new(),
             recent: Vec::new(),
             last_bundle: None,
         }
@@ -133,6 +137,18 @@ impl Computer {
         case
     }
 
+    /// The mail of an alert lies in `mail.db` and came at this moment.
+    pub fn deliver(&mut self, number: u32, at: DateTime<Utc>) {
+        let letter = Letter {
+            who: "Host Nord".into(),
+            subject: "Copyright complaint, web-1".into(),
+            place: Place::NeedsMe,
+            code: None,
+            arrived_at: Some(at),
+        };
+        self.letters.insert(key(number), letter);
+    }
+
     pub fn allow_waking(&self) {
         let organisation = Organisation {
             id: OrganisationId::new("host.example"),
@@ -152,6 +168,7 @@ impl Computer {
         glance.now = now;
         let mut look = Look::take(glance, &self.mail, &self.work).expect("a look");
         look.zone = chrono_tz::UTC;
+        look.letters.clone_from(&self.letters);
         look.recent.clone_from(&self.recent);
         look.last_bundle = self.last_bundle;
         look.plan()

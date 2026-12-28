@@ -121,7 +121,7 @@ impl Look {
         let fresh_since = self.glance.resumed_at.max(morning);
         let (held, fresh): (Vec<_>, Vec<_>) = due
             .into_iter()
-            .partition(|alert| alert.requested_at < fresh_since);
+            .partition(|alert| self.since(alert) < fresh_since);
         if !held.is_empty() {
             let pace = if held.iter().any(|alert| self.is_urgent(alert)) {
                 Pace::AtOnce

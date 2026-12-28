@@ -30,7 +30,7 @@ impl Look {
 
     pub(super) fn tell_with_age(&self, alerts: &[&Alert], pace: Pace) -> Signal {
         let mut signal = self.tell(alerts, pace);
-        let oldest = alerts.iter().map(|alert| alert.requested_at).min();
+        let oldest = alerts.iter().map(|alert| self.since(alert)).min();
         if let Said::Case { since, .. } | Said::Mail { since, .. } | Said::Several { since, .. } =
             &mut signal.said
         {
