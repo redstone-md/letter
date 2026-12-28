@@ -153,13 +153,8 @@ impl TextField {
     }
 
     pub(super) fn delete(&mut self, _: &Delete, window: &mut Window, cx: &mut Context<Self>) {
-        let cursor = self.buffer.cursor();
-        self.erase(
-            self.buffer.next_grapheme(cursor),
-            Origin::Erased,
-            window,
-            cx,
-        );
+        let end = self.buffer.next_grapheme(self.buffer.cursor());
+        self.erase(end, Origin::Erased, window, cx);
     }
 
     pub(super) fn delete_word(

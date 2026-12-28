@@ -146,12 +146,19 @@ fn a_word_goes_on_in_the_sheet_that_one_of_its_letters_opened() {
     for (key, actions) in [("i", 3), ("n", 3), ("v", 4)] {
         assert_eq!(typist.tap(key, key, 90, actions), Verdict::Pass);
     }
-    let now = typist.now + Duration::from_millis(90);
-    let verdict = typist.guard.press_in_field("o", Some("o"), now);
-    let Verdict::Typed(words) = verdict else {
+    let mut last = Verdict::Pass;
+    for letter in ["o", "i"] {
+        typist.now += Duration::from_millis(90);
+        let (guard, now) = (&mut typist.guard, typist.now);
+        last = guard.press_in_field(letter, Some(letter), now);
+        guard.release(letter);
+    }
+    let Verdict::Typed(words) = last else {
         panic!("no words");
     };
-    assert_eq!((words.text.as_str(), words.since), ("invo", 3));
+    // The O was written before the I showed that a word goes on.
+    let found = (words.text.as_str(), words.since, words.written);
+    assert_eq!(found, ("invoi", 3, 1));
 }
 
 /// R opened an answer; what follows after `pause` goes into its field.
