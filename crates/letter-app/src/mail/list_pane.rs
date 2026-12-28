@@ -38,7 +38,7 @@ impl ListPane {
         let search = cx.new(|cx| TextField::new(t!("list.search"), cx).frameless());
         cx.subscribe(&search, |this, search, _: &TextFieldEvent, cx| {
             let query = search.read(cx).text().to_owned();
-            if query != this.session.read(cx).query {
+            if query != this.session.read(cx).mail.query {
                 this.session
                     .update(cx, |session, cx| session.search(&query, cx));
             }
@@ -64,31 +64,36 @@ impl ListPane {
 
     fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
         // Opening a folder clears the query; the field has to show that.
-        if session.read(cx).query.is_empty() && !self.search.read(cx).text().is_empty() {
+        if session.read(cx).mail.query.is_empty() && !self.search.read(cx).text().is_empty() {
             self.search.update(cx, |search, cx| search.set_text("", cx));
         }
         let session = session.read(cx);
-        let is_new_list = session.listed != self.shown;
+        let is_new_list = session.mail.listed != self.shown;
         if session.is_messenger() {
             let keys = session
+                .mail
                 .chats
                 .iter()
                 .map(|chat| ListMotion::key((&chat.account, &chat.key)));
             self.motion.follow(keys, is_new_list);
         } else {
-            let keys = session.messages.iter().map(|message| message.id.0 as u64);
+            let keys = session
+                .mail
+                .messages
+                .iter()
+                .map(|message| message.id.0 as u64);
             self.motion.follow(keys, is_new_list);
         }
         if is_new_list {
-            self.shown = session.listed.clone();
+            self.shown = session.mail.listed.clone();
             self.smooth.stop();
             self.scroll.scroll_to_item_strict(0, ScrollStrategy::Top);
-        } else if session.cursor != self.cursor
-            && let Some(index) = session.cursor.and_then(|id| session.position(id))
+        } else if session.mail.cursor != self.cursor
+            && let Some(index) = session.mail.cursor.and_then(|id| session.position(id))
         {
             self.scroll.scroll_to_item(index, ScrollStrategy::Nearest);
         }
-        self.cursor = session.cursor;
+        self.cursor = session.mail.cursor;
         cx.notify();
     }
 
@@ -164,12 +169,12 @@ impl ListPane {
     fn list(&self, cx: &mut Context<Self>) -> AnyElement {
         let session = self.session.read(cx);
         let count = if session.is_messenger() {
-            session.chats.len()
+            session.mail.chats.len()
         } else {
-            session.messages.len()
+            session.mail.messages.len()
         };
         if count == 0 {
-            let text = if session.query.is_empty() {
+            let text = if session.mail.query.is_empty() {
                 t!("list.empty")
             } else {
                 t!("list.nothing_found")
@@ -192,17 +197,17 @@ impl ListPane {
         let style = RowStyle {
             is_wide: session.is_wide(),
             is_compact,
-            shows_account: session.account_filter.is_none() && session.accounts.len() > 1,
+            shows_account: session.mail.account_filter.is_none() && session.accounts.len() > 1,
         };
         let first = range.start;
         range
             .filter_map(|index| {
                 let (row, key, height) = if session.is_messenger() {
-                    let chat = session.chats.get(index)?.clone();
+                    let chat = session.mail.chats.get(index)?.clone();
                     let key = ListMotion::key((&chat.account, &chat.key));
                     let row = ChatRow {
                         session: self.session.clone(),
-                        is_open: session.open_chat.as_ref().is_some_and(|open| {
+                        is_open: session.mail.open_chat.as_ref().is_some_and(|open| {
                             open.chat.key == chat.key && open.chat.account == chat.account
                         }),
                         chat,
@@ -212,11 +217,11 @@ impl ListPane {
                     let height = row.height();
                     (row.into_any_element(), key, height)
                 } else {
-                    let message = session.messages.get(index)?.clone();
+                    let message = session.mail.messages.get(index)?.clone();
                     let key = message.id.0 as u64;
                     let row = MessageRow {
                         session: self.session.clone(),
-                        is_current: session.cursor == Some(message.id),
+                        is_current: session.mail.cursor == Some(message.id),
                         message,
                         style,
                     };

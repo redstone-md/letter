@@ -7,7 +7,7 @@ use letter_mail::{FolderRole, ImapConnection, MailError, MailStore, MailSynchron
 use tokio::{sync::Notify, task::JoinHandle};
 
 use super::Session;
-use crate::app::spam_filter::SpamFilter;
+use crate::app::spam_filter::{SpamFilter, SpamIntake};
 
 const FIRST_RETRY: Duration = Duration::from_secs(15);
 const LAST_RETRY: Duration = Duration::from_secs(15 * 60);
@@ -73,7 +73,7 @@ impl Session {
 
     pub(super) fn stop_sync(&mut self, id: &AccountId) {
         self.sync_tasks.0.remove(id);
-        self.syncing.remove(id);
+        self.health.syncing.remove(id);
     }
 
     /// Asks every worker to synchronise now.
@@ -94,11 +94,11 @@ impl Session {
     fn on_sync_event(&mut self, event: SyncEvent, cx: &mut Context<Self>) {
         match event {
             SyncEvent::Started(account) => {
-                self.syncing.insert(account);
+                self.health.syncing.insert(account);
                 cx.notify();
             }
             SyncEvent::Finished(account, result) => {
-                self.syncing.remove(&account);
+                self.health.syncing.remove(&account);
                 match result {
                     Ok(report) => self.file_suspected_spam(&report, cx),
                     Err(error) => self.report_for(&account, error),
@@ -174,8 +174,7 @@ impl SyncWorker {
         let watch = watch?;
         let synchronizer = MailSynchronizer::new(
             self.services.store.clone(),
-            self.services.spam.clone(),
-            self.threshold,
+            Arc::new(SpamIntake::new(self.services.spam.clone(), self.threshold)),
         );
         let report = synchronizer.synchronize(&self.account, &credential).await?;
         Ok((watch, report))

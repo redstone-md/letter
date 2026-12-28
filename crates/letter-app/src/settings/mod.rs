@@ -2,6 +2,7 @@
 
 mod appearance;
 mod modules;
+mod notifications;
 mod page;
 mod row;
 

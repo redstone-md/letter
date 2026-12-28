@@ -26,11 +26,13 @@ impl Session {
     pub(super) fn complete_selected(&mut self, cx: &mut Context<Self>) {
         let partial = self
             .selected_message()
-            .filter(|message| message.state.is_partial && !self.completed.contains(&message.id))
+            .filter(|message| {
+                message.state.is_partial() && !self.mail.completed.contains(&message.id)
+            })
             .cloned();
         if let Some(message) = partial {
             // One attempt: a failure would otherwise repeat with every reload.
-            self.completed.insert(message.id);
+            self.mail.completed.insert(message.id);
             self.complete(&message, cx);
         }
     }
@@ -128,8 +130,8 @@ impl Session {
             return;
         };
         let id: MessageId = message.id;
-        let was_partial = message.state.is_partial;
-        *self.downloading.entry(id).or_default() += 1;
+        let was_partial = message.state.is_partial();
+        *self.mail.downloading.entry(id).or_default() += 1;
         cx.notify();
         let gateway = self.services.gateway.clone();
         let task = async move {
@@ -137,10 +139,10 @@ impl Session {
             tokio::task::spawn_blocking(move || work(raw)).await?
         };
         self.run(task, cx, move |session, done, cx| {
-            if let Some(count) = session.downloading.get_mut(&id) {
+            if let Some(count) = session.mail.downloading.get_mut(&id) {
                 *count -= 1;
                 if *count == 0 {
-                    session.downloading.remove(&id);
+                    session.mail.downloading.remove(&id);
                 }
             }
             if was_partial {

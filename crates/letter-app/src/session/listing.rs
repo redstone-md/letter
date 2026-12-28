@@ -80,20 +80,21 @@ pub(super) fn load_thread(store: &MailStore, id: MessageId) -> anyhow::Result<Ve
 
 impl Session {
     fn request(&self) -> Request {
-        let query = self.query.trim().to_owned();
+        let query = self.mail.query.trim().to_owned();
         Request {
             key: ListKey {
                 mode: self.settings.mode,
-                scope: self.scope.clone(),
+                scope: self.mail.scope.clone(),
                 is_search: !query.is_empty(),
             },
-            account: self.account_filter.clone(),
+            account: self.mail.account_filter.clone(),
             query,
             open_chat: self
+                .mail
                 .open_chat
                 .as_ref()
                 .map(|open| (open.chat.account.clone(), open.chat.key.clone())),
-            selected: self.selected,
+            selected: self.mail.selected,
         }
     }
 
@@ -107,7 +108,7 @@ impl Session {
             (request, result)
         });
         // A newer request replaces the task and with it the older answer.
-        self.reloading = Some(cx.spawn(async move |this, cx| {
+        self.mail.reloading = Some(cx.spawn(async move |this, cx| {
             let (request, result) = reading.await;
             this.update(cx, |session, cx| {
                 session.apply(request, result);
@@ -133,19 +134,19 @@ impl Session {
         };
         snapshot
             .messages
-            .retain(|message| !self.leaving.contains(&message.id));
-        self.folders = snapshot.folders;
-        self.messages = snapshot.messages;
-        self.chats = snapshot.chats;
-        self.listed = Some(request.key);
-        if let (Some(open), Some((account, key))) = (&mut self.open_chat, request.open_chat)
+            .retain(|message| !self.mail.leaving.contains(&message.id));
+        self.mail.folders = snapshot.folders;
+        self.mail.messages = snapshot.messages;
+        self.mail.chats = snapshot.chats;
+        self.mail.listed = Some(request.key);
+        if let (Some(open), Some((account, key))) = (&mut self.mail.open_chat, request.open_chat)
             && open.chat.account == account
             && open.chat.key == key
         {
             open.messages = snapshot.chat_messages;
         }
-        if self.selected.is_some() && self.selected == request.selected {
-            self.thread = snapshot.thread;
+        if self.mail.selected.is_some() && self.mail.selected == request.selected {
+            self.mail.thread = snapshot.thread;
         }
     }
 }

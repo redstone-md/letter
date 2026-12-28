@@ -1,11 +1,10 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use chrono::Utc;
 use letter_accounts::{Account, Credentials};
 use letter_mail::{
     Downloads, Draft, FolderRole, MailError, MailStore, MessageId, MessageState, MimeComposer,
-    MimeParser, Outbox,
+    MimeParser, Outbox, ReadStage,
 };
 
 /// Changes to mail that must reach the server.
@@ -105,7 +104,7 @@ impl MailGateway for LocalGateway {
         let sent = self.store.folder_with_role(&account.id, FolderRole::Sent)?;
         let raw = MimeComposer.compose(account, draft)?;
         let message = MimeParser
-            .parse(&raw, Utc::now())
+            .parse(&raw, None, ReadStage::Complete)
             .ok_or_else(|| MailError::InvalidDraft("it is empty".into()))?;
         let state = MessageState {
             seen: true,

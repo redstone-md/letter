@@ -14,12 +14,12 @@ use crate::{
 /// The files of a message: a click opens one, the arrow saves it.
 pub fn received_files(message: &Message, session: &Entity<Session>, cx: &App) -> Option<Div> {
     let palette = Palette::of(cx);
-    let is_downloading = session.read(cx).downloading.contains_key(&message.id);
-    if message.attachments.is_empty() && !message.state.is_partial {
+    let is_downloading = session.read(cx).mail.downloading.contains_key(&message.id);
+    if message.attachments.is_empty() && !message.state.is_partial() {
         return None;
     }
     let files = (0..message.attachments.len()).map(|index| file(message, index, session, cx));
-    let save_all = (message.attachments.len() > 1 && !message.state.is_partial).then(|| {
+    let save_all = (message.attachments.len() > 1 && !message.state.is_partial()).then(|| {
         let (session, all) = (session.clone(), message.clone());
         let id = SharedString::from(format!("save-all-{}", message.id.0));
         Button::new(id, t!("attachment.save_all"))
@@ -28,7 +28,7 @@ pub fn received_files(message: &Message, session: &Entity<Session>, cx: &App) ->
                 session.update(cx, |session, cx| session.save_all_attachments(&all, cx));
             })
     });
-    let load_rest = (message.state.is_partial && !is_downloading).then(|| {
+    let load_rest = (message.state.is_partial() && !is_downloading).then(|| {
         let (session, partial) = (session.clone(), message.clone());
         let id = SharedString::from(format!("load-rest-{}", message.id.0));
         Button::new(id, t!("attachment.load_rest"))
@@ -69,7 +69,7 @@ fn file(message: &Message, index: usize, session: &Entity<Session>, cx: &App) ->
         }
     };
     // Of a message known in part, the size is not known either.
-    let size = (!message.state.is_partial).then(|| size_label(attachment.size));
+    let size = (!message.state.is_partial()).then(|| size_label(attachment.size));
     let (name, color) = if is_program(&attachment.name) {
         (IconName::Alert, palette.signal)
     } else {

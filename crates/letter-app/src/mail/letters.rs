@@ -67,7 +67,7 @@ impl Reader {
         let letter = match self.letters.open.get(&message.id) {
             Some(letter) => {
                 let letter = letter.clone();
-                let is_complete = !message.state.is_partial;
+                let is_complete = !message.state.is_partial();
                 if is_complete && self.letters.partial.remove(&message.id) {
                     let options = self.letter_options(message, hides_quotes, cx);
                     letter.update(cx, |letter, cx| letter.open(options, cx));
@@ -89,7 +89,7 @@ impl Reader {
         let letter = cx.new(|cx| DesignedLetter::new(options, cx));
         cx.observe(&letter, |_, _, cx| cx.notify()).detach();
         self.letters.open.insert(message.id, letter.clone());
-        if message.state.is_partial {
+        if message.state.is_partial() {
             self.letters.partial.insert(message.id);
         }
         let message = message.clone();
@@ -118,6 +118,7 @@ impl Reader {
         let session = self.session.read(cx);
         // A picture in spam would confirm that the address is in use.
         let is_spam = session
+            .mail
             .folders
             .iter()
             .any(|folder| folder.id == message.folder && folder.role == FolderRole::Spam);

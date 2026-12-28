@@ -61,7 +61,7 @@ impl Sidebar {
     pub(super) fn rows(&self, cx: &Context<Self>) -> Rows {
         let session = self.session.read(cx);
         let shows_mail = matches!(session.page, Page::Mail | Page::Compose);
-        let is_current = |scope: &MailScope| shows_mail && *scope == session.scope;
+        let is_current = |scope: &MailScope| shows_mail && *scope == session.mail.scope;
         let roles = if session.is_messenger() {
             &FolderRole::STANDARD[..1]
         } else {
@@ -72,11 +72,11 @@ impl Sidebar {
             self.section(&mut rows, role, &is_current, cx);
         }
         // Personal folders of several accounts would only be confusing.
-        let own = session.folders.iter().filter(|folder| {
+        let own = session.mail.folders.iter().filter(|folder| {
             folder.role == FolderRole::Other
                 && !session.is_messenger()
                 && (session.accounts.len() == 1
-                    || session.account_filter.as_ref() == Some(&folder.account))
+                    || session.mail.account_filter.as_ref() == Some(&folder.account))
         });
         for (index, folder) in own.enumerate() {
             let scope = MailScope::Folder(folder.id);

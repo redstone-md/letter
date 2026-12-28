@@ -16,13 +16,18 @@ workspace = true
 [dependencies]
 anyhow.workspace = true
 async-trait.workspace = true
+auto-launch.workspace = true
+chrono-tz.workspace = true
 chrono.workspace = true
 clap.workspace = true
 futures.workspace = true
 gpui.workspace = true
 gpui_platform.workspace = true
+iana-time-zone.workspace = true
 image.workspace = true
+interprocess.workspace = true
 letter-accounts.workspace = true
+letter-attention.workspace = true
 letter-core.workspace = true
 letter-html.workspace = true
 letter-import.workspace = true
@@ -30,16 +35,23 @@ letter-mail.workspace = true
 letter-modules.workspace = true
 letter-settings.workspace = true
 letter-spam.workspace = true
+letter-work.workspace = true
 regex.workspace = true
 rust-embed.workspace = true
 rust-i18n.workspace = true
 secrecy.workspace = true
+serde_json.workspace = true
 sys-locale.workspace = true
+thiserror.workspace = true
 tokio.workspace = true
-tracing.workspace = true
 tracing-subscriber.workspace = true
+tracing.workspace = true
+tray-icon.workspace = true
 unicode-segmentation.workspace = true
 url.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+notify-rust.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true

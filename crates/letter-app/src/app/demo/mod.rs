@@ -3,8 +3,9 @@ mod newsletter;
 
 use chrono::{TimeDelta, Utc};
 use letter_accounts::{Account, AccountId};
+use letter_core::{Alternative, AlternativeKind, Arrival, BulkMarks, MessageContent};
 use letter_mail::{
-    Address, FolderRole, IncomingMessage, MailError, MailStore, MessageState, MimeParser,
+    Address, FolderRole, IncomingMessage, MailError, MailStore, MessageState, MimeParser, ReadStage,
 };
 use rust_i18n::t;
 
@@ -138,25 +139,34 @@ pub fn fill(store: &MailStore) -> Result<(), MailError> {
         let subject = t!(format!("demo.{}.subject", sample.text)).into_owned();
         let body = t!(format!("demo.{}.body", sample.text)).into_owned();
         let source = files::source(sample.account, sample.files)?;
+        let sent_at = Utc::now() - TimeDelta::minutes(sample.minutes_ago);
         let message = IncomingMessage {
             rfc_id: format!("{}@demo", sample.text),
-            in_reply_to: sample.parent.map(|parent| format!("{parent}@demo")),
-            references: Vec::new(),
-            from: Address::new(name, email),
-            recipients: vec![Address::new("", sample.to)],
             html: sample
                 .is_newsletter
                 .then(|| newsletter::design(&subject, &body)),
-            subject,
-            sent_at: Utc::now() - TimeDelta::minutes(sample.minutes_ago),
+            sent_at,
+            arrival: Arrival::decide(None, Some(sent_at)),
+            content: MessageContent {
+                message_id: Some(format!("{}@demo", sample.text)),
+                in_reply_to: sample.parent.map(|parent| format!("{parent}@demo")),
+                from: vec![Address::new(name, email)],
+                to: vec![Address::new("", sample.to)],
+                written_at: Some(sent_at),
+                bulk: BulkMarks {
+                    list_id: sample.is_newsletter.then(|| email.to_owned()),
+                    ..BulkMarks::default()
+                },
+                alternatives: vec![Alternative::whole(AlternativeKind::Plain, body.as_str())],
+                attachments: source
+                    .as_ref()
+                    .and_then(|raw| MimeParser.parse(raw, None, ReadStage::Complete))
+                    .map(|parsed| parsed.content.attachments)
+                    .unwrap_or_default(),
+                subject,
+                ..MessageContent::default()
+            },
             body,
-            attachments: source
-                .as_ref()
-                .and_then(|raw| MimeParser.parse(raw, Utc::now()))
-                .map(|parsed| parsed.attachments)
-                .unwrap_or_default(),
-            is_mailing_list: sample.is_newsletter,
-            flagged_as_spam: false,
         };
         let state = MessageState {
             uid: Some(index as u32 + 1),

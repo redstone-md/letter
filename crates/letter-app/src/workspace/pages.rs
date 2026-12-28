@@ -39,8 +39,8 @@ impl Workspace {
         if !session.is_wide() {
             return self.beside_list(self.reader.clone().into_any_element(), cx);
         }
-        let is_reading = session.is_reading;
-        let reader = session.selected.is_some().then(|| {
+        let is_reading = session.mail.is_reading;
+        let reader = session.mail.selected.is_some().then(|| {
             div()
                 .absolute()
                 .top_0()

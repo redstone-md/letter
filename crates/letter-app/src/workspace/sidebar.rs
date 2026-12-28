@@ -75,7 +75,7 @@ impl Sidebar {
     fn footer(&self, cx: &Context<Self>) -> gpui::Div {
         let session = self.session.read(cx);
         let page = session.page;
-        let sync = if session.syncing.is_empty() {
+        let sync = if session.health.syncing.is_empty() {
             t!("rail.sync")
         } else {
             t!("sidebar.syncing")
@@ -130,7 +130,7 @@ impl Render for Sidebar {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let palette = Palette::of(cx);
         let session = self.session.read(cx);
-        let is_syncing = !session.syncing.is_empty();
+        let is_syncing = !session.health.syncing.is_empty();
         let is_narrow = session.settings.appearance.narrow_sidebar;
         let rows = self.rows(cx);
         let marker = rows.current.map(|top| {

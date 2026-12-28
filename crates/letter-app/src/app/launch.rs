@@ -1,18 +1,11 @@
 use std::sync::Arc;
 
-use gpui::{
-    App, Bounds, KeyBinding, TitlebarOptions, WindowBounds, WindowOptions, prelude::*, px, size,
-};
+use gpui::{Bounds, TitlebarOptions, WindowBounds, WindowOptions, prelude::*, px, size};
 use letter_core::{AppPaths, TomlFile};
 use letter_settings::Settings;
 
-use super::services::Services;
-use crate::{
-    mail::designed,
-    session::Session,
-    shared::{assets::Assets, keys::main_key, ui::text_field},
-    workspace::{self, Workspace},
-};
+use super::{keys::bind_keys, services::Services};
+use crate::{session::Session, shared::assets::Assets, workspace::Workspace};
 
 const APP_ID: &str = "md.redstone.letter";
 
@@ -81,32 +74,4 @@ pub fn set_language(chosen: Option<&str>) {
         .unwrap_or_default();
     let language = if locale.starts_with("ru") { "ru" } else { "en" };
     rust_i18n::set_locale(language);
-}
-
-fn bind_keys(cx: &mut App) {
-    text_field::bind_keys(cx);
-    designed::bind_keys(cx);
-    let context = Some(workspace::KEY_CONTEXT);
-    cx.bind_keys([
-        KeyBinding::new(main_key!("n"), workspace::Compose, context),
-        KeyBinding::new(main_key!("r"), workspace::Synchronize, context),
-        KeyBinding::new("f5", workspace::Synchronize, context),
-        KeyBinding::new(main_key!("f"), workspace::Search, context),
-        KeyBinding::new(main_key!("1"), workspace::ShowMail, context),
-        KeyBinding::new(main_key!("2"), workspace::ShowMessenger, context),
-        KeyBinding::new(main_key!(","), workspace::ShowSettings, context),
-        KeyBinding::new(main_key!("b"), workspace::ToggleSidebar, context),
-        KeyBinding::new(
-            "enter",
-            workspace::OpenCurrent,
-            Some("Workspace && !TextField"),
-        ),
-        KeyBinding::new("escape", workspace::Dismiss, context),
-        KeyBinding::new("down", workspace::Next, Some("Workspace && !TextField")),
-        KeyBinding::new("up", workspace::Previous, Some("Workspace && !TextField")),
-        KeyBinding::new("e", workspace::Archive, Some("Workspace && !TextField")),
-        KeyBinding::new("delete", workspace::Delete, Some("Workspace && !TextField")),
-        KeyBinding::new("tab", workspace::FocusNext, context),
-        KeyBinding::new("shift-tab", workspace::FocusPrevious, context),
-    ]);
 }

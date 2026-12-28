@@ -60,6 +60,7 @@ impl Reader {
     fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
         let key = session
             .read(cx)
+            .mail
             .thread
             .first()
             .map(|message| message.thread_key.clone());
@@ -143,7 +144,7 @@ impl Render for Reader {
         let Some(selected) = session.selected_message().cloned() else {
             return empty_state(IconName::Mail, t!("mail.choose").into_owned(), cx);
         };
-        let thread = session.thread.clone();
+        let thread = session.mail.thread.clone();
         let subject: SharedString = if selected.subject.is_empty() {
             t!("mail.no_subject").into_owned().into()
         } else {

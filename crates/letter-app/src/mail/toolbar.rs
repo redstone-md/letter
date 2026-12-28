@@ -19,6 +19,7 @@ impl Reader {
         let is_spam = self
             .session
             .read(cx)
+            .mail
             .folders
             .iter()
             .any(|folder| folder.id == message.folder && folder.role == FolderRole::Spam);

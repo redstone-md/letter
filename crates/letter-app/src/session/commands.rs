@@ -11,19 +11,21 @@ impl Session {
     /// Messages on screen: the open thread or the open chat.
     pub fn open_messages(&self) -> &[Message] {
         if self.is_messenger() {
-            self.open_chat
+            self.mail
+                .open_chat
                 .as_ref()
                 .map_or(&[], |open| open.messages.as_slice())
         } else {
-            &self.thread
+            &self.mail.thread
         }
     }
 
     pub fn selected_message(&self) -> Option<&Message> {
-        self.thread
+        self.mail
+            .thread
             .iter()
-            .find(|message| Some(message.id) == self.selected)
-            .or(self.thread.last())
+            .find(|message| Some(message.id) == self.mail.selected)
+            .or(self.mail.thread.last())
     }
 
     pub(super) fn mark_open_as_seen(&mut self, cx: &mut Context<Self>) {
@@ -81,7 +83,7 @@ impl Session {
 
     /// Moves the open message, or the highlighted one when none is open.
     pub fn move_current(&mut self, role: FolderRole, cx: &mut Context<Self>) {
-        if let Some(id) = self.selected.or(self.cursor) {
+        if let Some(id) = self.mail.selected.or(self.mail.cursor) {
             self.move_by_id(id, role, cx);
         }
     }
@@ -96,16 +98,16 @@ impl Session {
             self.learn_wanted(&message);
         }
         let position = self.position(id);
-        self.leaving.insert(id);
-        self.messages.retain(|other| other.id != id);
-        if self.cursor == Some(id) {
-            self.cursor = position
-                .map(|index| index.min(self.messages.len().saturating_sub(1)))
-                .and_then(|index| self.messages.get(index))
+        self.mail.leaving.insert(id);
+        self.mail.messages.retain(|other| other.id != id);
+        if self.mail.cursor == Some(id) {
+            self.mail.cursor = position
+                .map(|index| index.min(self.mail.messages.len().saturating_sub(1)))
+                .and_then(|index| self.mail.messages.get(index))
                 .map(|next| next.id);
         }
-        if self.selected == Some(id) {
-            match self.cursor {
+        if self.mail.selected == Some(id) {
+            match self.mail.cursor {
                 Some(next) if !self.is_wide() => self.open_message(next, cx),
                 _ => self.close_reader(cx),
             }
@@ -148,7 +150,7 @@ impl Session {
         let id = message.id;
         let work = async move { Ok(gateway.move_message(&account, id, role).await?) };
         self.run(work, cx, move |session, _, cx| {
-            session.leaving.remove(&id);
+            session.mail.leaving.remove(&id);
             session.reload(cx);
         });
     }

@@ -28,35 +28,36 @@ impl Session {
     }
 
     pub fn open_scope(&mut self, scope: MailScope, cx: &mut Context<Self>) {
-        self.account_filter = match &scope {
-            MailScope::Role { account, .. } => account.clone(),
+        self.mail.account_filter = match &scope {
+            MailScope::Role { account, .. } | MailScope::Place { account, .. } => account.clone(),
             MailScope::Folder(id) => self
+                .mail
                 .folders
                 .iter()
                 .find(|folder| folder.id == *id)
                 .map(|folder| folder.account.clone()),
         };
-        self.scope = scope;
-        self.query.clear();
+        self.mail.scope = scope;
+        self.mail.query.clear();
         self.page = Page::Mail;
         self.close_conversation();
         self.reload(cx);
     }
 
     pub fn search(&mut self, query: &str, cx: &mut Context<Self>) {
-        self.query = query.to_owned();
+        self.mail.query = query.to_owned();
         self.reload(cx);
     }
 
     pub fn open_message(&mut self, id: MessageId, cx: &mut Context<Self>) {
         self.page = Page::Mail;
         self.module_output = None;
-        self.cursor = Some(id);
+        self.mail.cursor = Some(id);
         match load_thread(&self.services.store, id) {
             Ok(thread) => {
-                self.thread = thread;
-                self.selected = Some(id);
-                self.is_reading = true;
+                self.mail.thread = thread;
+                self.mail.selected = Some(id);
+                self.mail.is_reading = true;
                 self.mark_open_as_seen(cx);
             }
             Err(error) => self.report(error),
@@ -69,7 +70,7 @@ impl Session {
         self.module_output = None;
         match self.services.store.chat(&chat.account, &chat.key) {
             Ok(messages) => {
-                self.open_chat = Some(OpenChat { chat, messages });
+                self.mail.open_chat = Some(OpenChat { chat, messages });
                 self.mark_open_as_seen(cx);
             }
             Err(error) => self.report(error),
@@ -85,20 +86,21 @@ impl Session {
             (Some(index), false) => index.checked_sub(1),
         };
         if self.is_messenger() {
-            let current = self.open_chat.as_ref().and_then(|open| {
-                self.chats
+            let current = self.mail.open_chat.as_ref().and_then(|open| {
+                self.mail
+                    .chats
                     .iter()
                     .position(|chat| chat.key == open.chat.key && chat.account == open.chat.account)
             });
-            if let Some(index) = neighbour(current, self.chats.len()) {
-                self.open_chat(self.chats[index].clone(), cx);
+            if let Some(index) = neighbour(current, self.mail.chats.len()) {
+                self.open_chat(self.mail.chats[index].clone(), cx);
             }
         } else {
-            let current = self.cursor.and_then(|id| self.position(id));
-            if let Some(index) = neighbour(current, self.messages.len()) {
-                let id = self.messages[index].id;
-                if self.is_wide() && !self.is_reading {
-                    self.cursor = Some(id);
+            let current = self.mail.cursor.and_then(|id| self.position(id));
+            if let Some(index) = neighbour(current, self.mail.messages.len()) {
+                let id = self.mail.messages[index].id;
+                if self.is_wide() && !self.mail.is_reading {
+                    self.mail.cursor = Some(id);
                     cx.notify();
                 } else {
                     self.open_message(id, cx);
@@ -108,21 +110,24 @@ impl Session {
     }
 
     pub fn position(&self, id: MessageId) -> Option<usize> {
-        self.messages.iter().position(|message| message.id == id)
+        self.mail
+            .messages
+            .iter()
+            .position(|message| message.id == id)
     }
 
     /// Returns to the list. The message stays loaded while it slides away.
     pub fn close_reader(&mut self, cx: &mut Context<Self>) {
-        self.is_reading = false;
+        self.mail.is_reading = false;
         self.module_output = None;
         cx.notify();
-        let (closed, time) = (self.selected, leaving_time(cx));
+        let (closed, time) = (self.mail.selected, leaving_time(cx));
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(time).await;
             this.update(cx, |session, cx| {
-                if !session.is_reading && session.selected == closed {
-                    session.selected = None;
-                    session.thread.clear();
+                if !session.mail.is_reading && session.mail.selected == closed {
+                    session.mail.selected = None;
+                    session.mail.thread.clear();
                     cx.notify();
                 }
             })
@@ -132,11 +137,11 @@ impl Session {
     }
 
     pub(super) fn close_conversation(&mut self) {
-        self.is_reading = false;
-        self.cursor = None;
-        self.selected = None;
-        self.thread.clear();
-        self.open_chat = None;
+        self.mail.is_reading = false;
+        self.mail.cursor = None;
+        self.mail.selected = None;
+        self.mail.thread.clear();
+        self.mail.open_chat = None;
         self.module_output = None;
     }
 }

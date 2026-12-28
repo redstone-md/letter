@@ -1,9 +1,13 @@
 //! Composition root: builds the services and opens the window.
 
 mod demo;
+mod dry_run;
 pub mod gateway;
+mod keys;
 pub mod launch;
 pub mod mcp;
+mod presence;
 pub mod registrations;
 pub mod services;
 pub mod spam_filter;
+mod triage;

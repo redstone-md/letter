@@ -67,7 +67,7 @@ impl ChatView {
 
     fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
         let state = session.read(cx);
-        let shown = state.open_chat.as_ref().map(|open| {
+        let shown = state.mail.open_chat.as_ref().map(|open| {
             let key = format!("{} {}", open.chat.account.as_str(), open.chat.key);
             (key, open.messages.len())
         });
@@ -194,7 +194,7 @@ impl ChatView {
 impl Render for ChatView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let palette = Palette::of(cx);
-        let Some(open) = &self.session.read(cx).open_chat else {
+        let Some(open) = &self.session.read(cx).mail.open_chat else {
             return empty_state(IconName::Messages, t!("chat.choose").into_owned(), cx);
         };
         let (title, key) = (open.chat.title.clone(), open.chat.key.clone());

@@ -1,19 +1,14 @@
-use std::{
-    collections::{HashMap, HashSet},
-    future::Future,
-    sync::Arc,
-    time::Duration,
-};
+use std::{future::Future, sync::Arc, time::Duration};
 
 use gpui::{Context, Task};
 use letter_accounts::{Account, AccountId};
-use letter_mail::{Chat, FolderRole, MailFolder, MailScope, Message, MessageId, MessageSummary};
+use letter_mail::FolderRole;
 use letter_modules::ModuleWatcher;
 use letter_settings::{Layout, MailMode, Settings, ThemeCatalog};
 
 use tokio::sync::oneshot;
 
-use super::{ListKey, ModuleOutput, sync::SyncTasks};
+use super::{ModuleOutput, health_state::HealthState, mail_state::MailState, sync::SyncTasks};
 use crate::{app::services::Services, shared::errors::describe};
 
 const NOTICE_TIME: Duration = Duration::from_secs(3);
@@ -33,49 +28,20 @@ pub struct Notice {
     pub is_error: bool,
 }
 
-pub struct OpenChat {
-    pub chat: Chat,
-    pub messages: Vec<Message>,
-}
-
 pub struct Session {
     pub services: Arc<Services>,
     pub settings: Settings,
     pub themes: ThemeCatalog,
     pub accounts: Vec<Account>,
     pub page: Page,
-    /// `None` shows every account together.
-    pub account_filter: Option<AccountId>,
-    pub scope: MailScope,
-    pub query: String,
-    /// Folders of every account.
-    pub folders: Vec<MailFolder>,
-    pub messages: Vec<MessageSummary>,
-    pub chats: Vec<Chat>,
-    /// The list `messages` or `chats` belong to.
-    pub listed: Option<ListKey>,
-    /// The highlighted row, which keyboard shortcuts act on.
-    pub cursor: Option<MessageId>,
-    pub selected: Option<MessageId>,
-    /// False while the reader slides away with the last message still in it.
-    pub is_reading: bool,
-    /// The thread of the selected message, oldest first.
-    pub thread: Vec<Message>,
-    pub open_chat: Option<OpenChat>,
+    pub mail: MailState,
+    pub health: HealthState,
     pub module_output: Option<ModuleOutput>,
     pub notice: Option<Notice>,
-    pub syncing: HashSet<AccountId>,
-    /// Downloads in progress, by message.
-    pub downloading: HashMap<MessageId, usize>,
-    /// Large messages whose rest was asked for since the start.
-    pub(super) completed: HashSet<MessageId>,
     /// A second click must not send the message twice.
     pub is_sending: bool,
     /// Dropping it cancels the sign-in that waits for the browser.
     pub(super) sign_in: Option<oneshot::Sender<()>>,
-    /// Messages already gone from the lists while the server still moves them.
-    pub(super) leaving: HashSet<MessageId>,
-    pub(super) reloading: Option<Task<()>>,
     pub(super) recolouring: Option<Task<()>>,
     pub(super) sync_tasks: SyncTasks,
     pub(super) module_watcher: Option<ModuleWatcher>,
@@ -94,30 +60,12 @@ impl Session {
             settings,
             accounts: Vec::new(),
             page: Page::Mail,
-            account_filter: None,
-            scope: MailScope::Role {
-                account: None,
-                role: FolderRole::Inbox,
-            },
-            query: String::new(),
-            folders: Vec::new(),
-            messages: Vec::new(),
-            chats: Vec::new(),
-            listed: None,
-            cursor: None,
-            selected: None,
-            is_reading: false,
-            thread: Vec::new(),
-            open_chat: None,
+            mail: MailState::default(),
+            health: HealthState::default(),
             module_output: None,
             notice: None,
-            syncing: HashSet::new(),
-            downloading: HashMap::new(),
-            completed: HashSet::new(),
             is_sending: false,
             sign_in: None,
-            leaving: HashSet::new(),
-            reloading: None,
             recolouring: None,
             sync_tasks: SyncTasks::default(),
             module_watcher: None,
@@ -160,14 +108,15 @@ impl Session {
 
     /// The account new messages are written from.
     pub fn current_account(&self) -> Option<&Account> {
-        match &self.account_filter {
+        match &self.mail.account_filter {
             Some(id) => self.account(id),
             None => self.accounts.first(),
         }
     }
 
     pub fn unread(&self, account: &AccountId, role: FolderRole) -> u32 {
-        self.folders
+        self.mail
+            .folders
             .iter()
             .filter(|folder| &folder.account == account && folder.role == role)
             .map(|folder| folder.unread)

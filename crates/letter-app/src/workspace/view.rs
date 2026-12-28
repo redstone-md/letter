@@ -1,6 +1,4 @@
-use gpui::{Context, Entity, FocusHandle, Window, actions, div, prelude::*, px};
-use letter_mail::FolderRole;
-use letter_settings::MailMode;
+use gpui::{Context, Entity, FocusHandle, Window, div, prelude::*, px};
 
 use super::{sidebar::Sidebar, toast::Toast};
 use crate::{
@@ -12,32 +10,11 @@ use crate::{
     shared::{assets::FONT_FAMILY, motion::Presence, palette::Palette},
 };
 
-actions!(
-    workspace,
-    [
-        Archive,
-        Compose,
-        Delete,
-        Dismiss,
-        FocusNext,
-        FocusPrevious,
-        Next,
-        OpenCurrent,
-        Previous,
-        Search,
-        ShowMail,
-        ShowMessenger,
-        ShowSettings,
-        Synchronize,
-        ToggleSidebar,
-    ]
-);
-
 pub const KEY_CONTEXT: &str = "Workspace";
 
 pub struct Workspace {
     pub(super) session: Entity<Session>,
-    focus: FocusHandle,
+    pub(super) focus: FocusHandle,
     pub(super) sidebar: Entity<Sidebar>,
     pub(super) list: Entity<ListPane>,
     pub(super) reader: Entity<Reader>,
@@ -85,84 +62,15 @@ impl Workspace {
     ) {
         self.session.update(cx, change);
     }
-
-    /// Closes whatever is on top.
-    fn dismiss(&mut self, _: &Dismiss, window: &mut Window, cx: &mut Context<Self>) {
-        window.focus(&self.focus, cx);
-        self.update(cx, |session, cx| {
-            session.dismiss_notice(cx);
-            if session.page == Page::Mail && session.is_wide() && session.is_reading {
-                session.close_reader(cx);
-            } else {
-                session.show_home(cx);
-            }
-        });
-    }
-
-    /// Enter opens the highlighted message, unless something else has focus.
-    fn open_current(&mut self, _: &OpenCurrent, window: &mut Window, cx: &mut Context<Self>) {
-        let session = self.session.read(cx);
-        match session.cursor {
-            Some(id) if self.focus.is_focused(window) && session.page == Page::Mail => {
-                self.update(cx, |session, cx| session.open_message(id, cx));
-            }
-            _ => cx.propagate(),
-        }
-    }
 }
 
 impl Render for Workspace {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let palette = Palette::of(cx);
         let font_size = self.session.read(cx).settings.appearance.font_size;
-        div()
+        self.actions(cx)
             .key_context(KEY_CONTEXT)
             .track_focus(&self.focus)
-            .on_action(cx.listener(Self::dismiss))
-            .on_action(cx.listener(|this, _: &Compose, window, cx| {
-                this.update(cx, |session, cx| session.show(Page::Compose, cx));
-                this.composer
-                    .update(cx, |composer, cx| composer.focus_first(window, cx));
-            }))
-            .on_action(cx.listener(|this, _: &ShowSettings, _, cx| {
-                this.update(cx, |session, cx| session.show(Page::Settings, cx));
-            }))
-            .on_action(cx.listener(|this, _: &Synchronize, _, cx| {
-                this.update(cx, Session::synchronize);
-            }))
-            .on_action(cx.listener(|this, _: &ShowMail, _, cx| {
-                this.update(cx, |session, cx| session.set_mode(MailMode::Mail, cx));
-            }))
-            .on_action(cx.listener(|this, _: &ShowMessenger, _, cx| {
-                this.update(cx, |session, cx| session.set_mode(MailMode::Messenger, cx));
-            }))
-            .on_action(cx.listener(|this, _: &ToggleSidebar, _, cx| {
-                this.update(cx, Session::toggle_sidebar);
-            }))
-            .on_action(cx.listener(Self::open_current))
-            .on_action(cx.listener(|this, _: &Next, _, cx| {
-                this.update(cx, |session, cx| session.step(true, cx));
-            }))
-            .on_action(cx.listener(|this, _: &Previous, _, cx| {
-                this.update(cx, |session, cx| session.step(false, cx));
-            }))
-            .on_action(cx.listener(|this, _: &Archive, _, cx| {
-                this.update(cx, |session, cx| {
-                    session.move_current(FolderRole::Archive, cx);
-                });
-            }))
-            .on_action(cx.listener(|this, _: &Delete, _, cx| {
-                this.update(cx, |session, cx| {
-                    session.move_current(FolderRole::Trash, cx);
-                });
-            }))
-            .on_action(cx.listener(|this, _: &Search, window, cx| {
-                this.update(cx, Session::show_home);
-                this.list
-                    .update(cx, |list, cx| list.focus_search(window, cx));
-            }))
-            .on_action(|_: &FocusNext, window, cx| window.focus_next(cx))
-            .on_action(|_: &FocusPrevious, window, cx| window.focus_prev(cx))
             .relative()
             .size_full()
             .flex()

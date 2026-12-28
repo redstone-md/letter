@@ -2,6 +2,7 @@
 
 mod accounts;
 mod app;
+mod attention;
 mod mail;
 mod messenger;
 mod session;
