@@ -28,6 +28,8 @@ pub struct Rules {
     pub history_days: u64,
     /// Rows of Unclear that the user decides each day.
     pub decisions: usize,
+    /// He also says which cases are none, within the same number.
+    pub refuses_cases: bool,
 }
 
 /// One received mail and what became of it.
@@ -51,6 +53,8 @@ pub struct Entry {
     pub news: CaseNews,
     pub voice: Voice,
     pub causes: Vec<Cause>,
+    /// The first reason that is shown.
+    pub why: String,
     pub is_explained: bool,
 }
 
@@ -182,6 +186,11 @@ impl Player {
             row_size: self.desk.board.size_of(number),
             news: mail.news,
             voice: mail.voice,
+            why: mail
+                .placement
+                .reasons
+                .first()
+                .map_or_else(String::new, |reason| format!("{:?}", reason.rule)),
             is_explained: causes::is_explained(mail, &causes),
             causes,
         });
@@ -212,6 +221,13 @@ impl Player {
 
     fn decide(&mut self, now: DateTime<Utc>) -> Result<(), Fault> {
         for _ in 0..self.rules.decisions {
+            if self.rules.refuses_cases
+                && let Some(at) = self.false_case(now)
+            {
+                user::refuse_case(&mut self.desk, at, now)?;
+                self.today().decided += 1;
+                continue;
+            }
             let Some(top) = self.first.and_then(|first| self.desk.board.top(first)) else {
                 return Ok(());
             };
@@ -229,6 +245,21 @@ impl Player {
             self.today().decided += 1;
         }
         Ok(())
+    }
+
+    /// The newest mail of today that opened a case for nothing.
+    fn false_case(&self, now: DateTime<Utc>) -> Option<usize> {
+        let since = now - TimeDelta::hours(24);
+        let numbers = (0..self.desk.mails.len()).rev();
+        let mut today = numbers.take_while(|at| self.desk.mails[*at].letter.at > since);
+        today.find(|at| {
+            let mail = &self.desk.mails[*at];
+            let is_noise = matches!(
+                mail.letter.sample.expect,
+                Expected::Ordinary | Expected::Spam
+            );
+            is_noise && !mail.letter.is_outgoing && mail.placement.place == Place::NeedsMe
+        })
     }
 
     fn today(&mut self) -> &mut Day {

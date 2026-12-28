@@ -52,6 +52,12 @@ impl Board {
         row.map_or(0, HashSet::len)
     }
 
+    /// All mails of the row of this one.
+    pub fn row_mates(&self, at: usize) -> Vec<usize> {
+        let row = self.row_of(at).and_then(|key| self.rows.get(key));
+        row.into_iter().flatten().copied().collect()
+    }
+
     /// Rows with a mail that came at this number or later.
     pub fn count_since(&self, first: usize) -> usize {
         let rows = self.rows.values();

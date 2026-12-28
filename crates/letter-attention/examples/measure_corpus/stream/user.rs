@@ -3,7 +3,7 @@
 
 use chrono::{DateTime, Utc};
 use letter_attention::{
-    Act, CaseState, DecidedBy, Ledger, MailKind, MessageKey, NewDecision, Party, Relation, Target,
+    Act, CaseState, DecidedBy, Ledger, MessageKey, NewDecision, Party, Relation, Standing, Target,
     registrable_or_self,
 };
 use letter_attention::{Facts, History};
@@ -27,7 +27,10 @@ pub fn decide(desk: &mut Desk, at: usize, now: DateTime<Utc>) -> Result<(), Faul
     if act != Act::NeedsMe {
         work.detach(&key)?;
     }
-    let mut reached = vec![key.clone()];
+    // The mails of one row may differ in values, so all of them are asked again.
+    let mates = desk.board.row_mates(at);
+    let mates = mates.iter().map(|at| desk.mails[*at].evidence.key.clone());
+    let mut reached: Vec<_> = mates.chain([key.clone()]).collect();
     for target in std::iter::once(Target::Mail(key)).chain(widest) {
         let decision = NewDecision {
             by: DecidedBy::You,
@@ -44,13 +47,37 @@ pub fn decide(desk: &mut Desk, at: usize, now: DateTime<Utc>) -> Result<(), Faul
     desk.judge_again(reached, now)
 }
 
-/// For a person the address, for anybody else mail like this.
+/// Says of a case that it is none, and that mail with this text opens none.
+pub fn refuse_case(desk: &mut Desk, at: usize, now: DateTime<Utc>) -> Result<(), Fault> {
+    let mail = &desk.mails[at];
+    let key = mail.evidence.key.clone();
+    let wording = text(&mail.facts);
+    let work = desk.work.clone();
+    let mut reached = vec![key.clone()];
+    if let Some(case) = work.case_of(&key)? {
+        reached.extend(case.messages.iter().cloned());
+    }
+    work.detach(&key)?;
+    for target in std::iter::once(Target::Mail(key)).chain(wording) {
+        let decision = NewDecision {
+            by: DecidedBy::You,
+            act: Act::NotACase,
+            target,
+        };
+        work.decide(now, &decision)?;
+    }
+    desk.judge_again(reached, now)
+}
+
+/// For a confirmed person the address, for anybody else mail like this. A
+/// decision about an address does not count for unconfirmed mail, and a service
+/// that passes on the words of people is no person.
 fn visible(facts: &Facts) -> Option<Target> {
     let sender = &facts.sender;
-    let is_person = !facts.is_bulk
+    let is_person = sender.standing == Standing::Proven
+        && !facts.is_bulk
         && (matches!(sender.party, Party::Person(_))
-            || matches!(sender.relation, Relation::KnownPerson { .. })
-            || facts.kind == MailKind::Person);
+            || matches!(sender.relation, Relation::KnownPerson { .. }));
     if is_person {
         address(facts)
     } else {

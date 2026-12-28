@@ -10,6 +10,9 @@
 //! twice: nobody decides anything, and a user decides five rows a day.
 //! `LETTER_HISTORY_DAYS` lets so many days pass as history before the first
 //! day, as if the mailboxes were added then; without it they begin empty.
+//! With `LETTER_REFUSE_CASES` any of the five may be "not a case" for a false
+//! case of the day, which counts before the rows.
+//! `LETTER_ENTRIES` names a file for one line of facts about each mail.
 
 use std::{env, error::Error, fs, path::Path, sync::Arc, thread};
 
@@ -21,6 +24,7 @@ mod board;
 mod causes;
 mod counting;
 mod desk;
+mod entries;
 mod letter;
 mod lists;
 mod play;
@@ -72,6 +76,9 @@ pub fn run(folder: &Path) -> Result<(), Fault> {
     if let Some(path) = env::var_os("LETTER_CAUSES") {
         fs::write(path, report::causes(&played, history_days))?;
     }
+    if let Some(path) = env::var_os("LETTER_ENTRIES") {
+        fs::write(path, entries::table(&played))?;
+    }
     Ok(())
 }
 
@@ -83,6 +90,7 @@ fn play_file(file: &Path, words: &Arc<WordRules>, history_days: u64) -> Result<P
         let rules = Rules {
             history_days,
             decisions,
+            refuses_cases: env::var_os("LETTER_REFUSE_CASES").is_some(),
         };
         play::play(letters, words.clone(), rules)
     };
