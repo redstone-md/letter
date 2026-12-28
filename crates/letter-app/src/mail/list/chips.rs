@@ -43,7 +43,7 @@ impl ListPane {
         let has_icons = session.is_wide();
         // Of the user's own mail all is read and nothing is a newsletter.
         let is_own = matches!(
-            session.listed_role(),
+            session.scope_role(),
             Some(FolderRole::Sent | FolderRole::Drafts)
         );
         let chips = ListChip::ALL.into_iter();

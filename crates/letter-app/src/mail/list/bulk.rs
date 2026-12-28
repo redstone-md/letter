@@ -49,7 +49,11 @@ impl Session {
             target,
             accounts: Vec::new(),
         };
-        if question.is_final() || self.is_out_of_sight(&question.ids) {
+        // The question stands below the list. From another page only the mail
+        // under the cursor is meant, and there it could not be seen.
+        let is_current = matches!(question.ids[..], [id] if self.current_message() == Some(id));
+        let has_to_ask = self.page == Page::Mail && !is_current;
+        if question.is_final() || has_to_ask && self.is_out_of_sight(&question.ids) {
             return self.ask_first(question, cx);
         }
         self.carry_out(question, cx);
@@ -126,12 +130,17 @@ impl Session {
         }
     }
 
+    /// All of the trash, once it is known. Chips would leave a part of it.
+    pub(super) fn whole_trash(&self) -> Option<Arc<Vec<MessageId>>> {
+        let order = self.mail.rows.order();
+        let is_whole = self.is_in_trash() && self.mail.chips.is_empty() && order.is_whole();
+        (is_whole && !order.shown().is_empty()).then(|| order.shown().clone())
+    }
+
     pub(super) fn empty_trash(&mut self, cx: &mut Context<Self>) {
-        let ids = self.mail.rows.order().shown().clone();
-        if !self.mail.rows.order().is_whole() || ids.is_empty() {
-            return;
+        if let Some(ids) = self.whole_trash() {
+            self.act_on_many(ids, MailChange::Delete, None, cx);
         }
-        self.act_on_many(ids, MailChange::Delete, None, cx);
     }
 
     /// Marks the ticked mail, or the row under the cursor, as read, and as
@@ -190,6 +199,7 @@ impl Session {
         } else {
             self.show_marks(&change, &ids);
         }
+        let since = Instant::now();
         let taken = ids.clone();
         let way_back = self.change_mail(change, ids.to_vec(), "", cx, move |session, done, cx| {
             if leaves {
@@ -199,11 +209,14 @@ impl Session {
             }
             match (done.is_void(), is_final) {
                 (true, _) => {}
-                (_, true) => session.confirm_for(DELETE_HOLD, words, cx),
+                // Offered no longer than it can be taken back.
+                (_, true) => {
+                    let left = DELETE_HOLD.saturating_sub(since.elapsed());
+                    session.confirm_for(left, words, cx);
+                }
                 (_, false) => session.confirm(words, cx),
             }
         });
-        let since = Instant::now();
         self.keep_way_back(move |session, cx| {
             if is_final {
                 // What the server erased does not come back.

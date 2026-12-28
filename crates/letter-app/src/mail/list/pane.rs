@@ -149,7 +149,17 @@ impl ListPane {
 
     fn list(&self, cx: &mut Context<Self>) -> AnyElement {
         if self.lines.is_empty() {
-            return self.nothing(cx).into_any_element();
+            // What the end of the list says counts all the more here.
+            let style = self.style(cx);
+            let notes = self.lines.notes().iter();
+            let notes = notes.map(|note| self.note(*note, style, cx));
+            return div()
+                .size_full()
+                .flex()
+                .flex_col()
+                .children(notes)
+                .child(self.nothing(cx).flex_1())
+                .into_any_element();
         }
         let style = self.style(cx);
         let rows = self.place.show(style.height(), cx, move |this, range, cx| {

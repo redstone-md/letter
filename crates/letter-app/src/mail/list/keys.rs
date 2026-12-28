@@ -98,7 +98,13 @@ impl Session {
     }
 
     fn leap(&mut self, leap: Leap, cx: &mut Context<Self>) -> bool {
-        let has_list = self.page == Page::Mail && !self.is_messenger() && !self.is_list_covered();
+        // A mail beside the list is what the other keys mean. Pages go through
+        // its text, and the ends of the list open like any other row.
+        let is_beside = self.mail.is_reading;
+        let has_list = self.page == Page::Mail
+            && !self.is_messenger()
+            && !self.is_list_covered()
+            && !(is_beside && matches!(leap, Leap::Screen { .. }));
         let last = self.mail.rows.len().checked_sub(1);
         let (Some(last), true) = (last, has_list) else {
             return false;
@@ -113,7 +119,10 @@ impl Session {
             Leap::Screen { forward: true } => (from + screen).min(last),
             Leap::Screen { forward: false } => from.saturating_sub(screen),
         };
-        self.mail.cursor = self.mail.rows.id_at(to);
+        match self.mail.rows.id_at(to) {
+            Some(id) if is_beside => self.open_message(id, cx),
+            id => self.mail.cursor = id,
+        }
         cx.notify();
         true
     }

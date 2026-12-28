@@ -168,15 +168,14 @@ impl ListPane {
         if key.is_search || session.is_messenger() {
             return None;
         }
-        if session.is_in_trash() {
-            let is_empty = session.mail.rows.len() == 0;
+        if session.scope_role() == Some(FolderRole::Trash) {
             let empty = cx.listener(|this, _, _, cx| {
                 this.session.update(cx, Session::empty_trash);
             });
             return Some(
                 Button::new("empty-trash", t!("list.empty_trash").into_owned())
                     .small()
-                    .disabled(is_empty)
+                    .disabled(session.whole_trash().is_none())
                     .on_click(empty)
                     .into_any_element(),
             );

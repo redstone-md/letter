@@ -2,7 +2,7 @@
 
 use gpui::Context;
 use letter_attention::{MessageKey, Place, ReturnItem};
-use letter_mail::{FolderRole, MailScope, MessageId};
+use letter_mail::{FolderRole, MessageId};
 use rust_i18n::t;
 
 use super::{
@@ -132,27 +132,11 @@ impl Session {
         cases.find(|case| ReturnItem::Case(case.id) == *item)
     }
 
-    /// Whether the list holds nothing but spam.
-    pub fn shows_spam(&self) -> bool {
-        matches!(
-            self.mail.scope,
-            MailScope::Spam { .. }
-                | MailScope::Place {
-                    place: Place::Spam,
-                    ..
-                }
-                | MailScope::Role {
-                    role: FolderRole::Spam,
-                    ..
-                }
-        ) && self.mail.query.is_empty()
-    }
-
     pub fn is_among_spam(&self) -> bool {
         let Some(id) = self.current_message().filter(|_| self.page == Page::Mail) else {
             return false;
         };
-        if self.shows_spam() {
+        if self.lists_spam() {
             return true;
         }
         let mail = &self.mail;

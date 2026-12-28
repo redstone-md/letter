@@ -62,7 +62,7 @@ list:
     seen: Read
     move: Move
     to_inbox: To the inbox
-    for_ever: "%{account}, on the server too."
+    for_ever: "%{account}. On the server too; it can be taken back for 10 seconds only."
     several:
       one: "%{count} mailbox"
       few: "%{count} mailboxes"

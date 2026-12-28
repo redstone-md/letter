@@ -209,7 +209,7 @@ impl Session {
             return;
         };
         let known = self.area::<ListState>().and_then(|it| it.alike.as_ref());
-        if known.is_some_and(|known| known.address == sender.email) || self.is_search() {
+        if known.is_some_and(|known| known.address == sender.email) || self.list_key().is_search {
             return;
         }
         let filter = ListFilter {
@@ -226,7 +226,10 @@ impl Session {
                     return;
                 }
                 match found {
-                    Ok(ids) => {
+                    Ok(mut ids) => {
+                        // Folded mail is not in the list and is not ticked.
+                        let shown = session.mail.rows.order().shown();
+                        ids.retain(|id| shown.binary_search_by(|other| id.cmp(other)).is_ok());
                         session.area_mut::<ListState>().alike = Some(Alike {
                             address: sender.email.clone(),
                             name: sender.display_name().to_owned(),
@@ -242,21 +245,34 @@ impl Session {
         .detach();
     }
 
-    fn is_search(&self) -> bool {
-        !self.mail.query.trim().is_empty()
-    }
-
     /// Whether the list on screen holds what was thrown away.
     pub fn is_in_trash(&self) -> bool {
         self.listed_role() == Some(FolderRole::Trash)
     }
 
-    pub(super) fn lists_spam(&self) -> bool {
-        matches!(self.mail.scope, MailScope::Spam { .. })
-            || self.listed_role() == Some(FolderRole::Spam)
+    pub fn lists_spam(&self) -> bool {
+        self.lists_all_spam() || self.listed_role() == Some(FolderRole::Spam)
     }
 
+    /// Whether the rows on screen are those of the opened folder. A search
+    /// finds mail anywhere, and for a moment another list still stands there.
+    pub(super) fn lists_scope(&self) -> bool {
+        let is_here = |listed: &ListKey| !listed.is_search && *listed == self.list_key();
+        self.mail.listed.as_ref().is_some_and(is_here)
+    }
+
+    pub fn lists_all_spam(&self) -> bool {
+        matches!(self.mail.scope, MailScope::Spam { .. }) && self.lists_scope()
+    }
+
+    /// The role of the folder that all rows on screen are in. What a key does
+    /// to them can depend on it.
     pub(super) fn listed_role(&self) -> Option<FolderRole> {
+        self.scope_role().filter(|_| self.lists_scope())
+    }
+
+    /// The role of the folder that was opened, for what stands around the list.
+    pub(super) fn scope_role(&self) -> Option<FolderRole> {
         match &self.mail.scope {
             MailScope::Role { role, .. } => Some(*role),
             MailScope::Folder(id) => {

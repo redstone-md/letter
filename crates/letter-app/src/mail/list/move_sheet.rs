@@ -6,7 +6,7 @@ use gpui::{
     AnyElement, App, Context, Div, Entity, FocusHandle, Focusable, IntoElement, KeyBinding,
     SharedString, Window, div, prelude::*, px,
 };
-use letter_mail::{MailChange, MessageId};
+use letter_mail::{MailChange, MailError, MessageId};
 use rust_i18n::t;
 
 use super::{
@@ -117,16 +117,27 @@ impl MoveSheet {
 
     fn find_targets(&mut self, cx: &mut Context<Self>) {
         let session = self.session.read(cx);
-        self.targets = targets(&session.mail.folders, &[], session.listed_role());
+        self.targets = targets(&session.mail.folders, &[], None);
         let (store, ids) = (session.services.store.clone(), self.ids.clone());
-        let reading = cx.background_spawn(async move { store.accounts_of(&ids) });
+        let reading = cx.background_spawn(async move {
+            // The list behind the sheet need not be where a single mail is.
+            let folder = match ids[..] {
+                [id] => Some(store.message(id)?.folder),
+                _ => None,
+            };
+            Ok::<_, MailError>((store.accounts_of(&ids)?, folder))
+        });
         cx.spawn(async move |this, cx| {
-            let accounts = reading.await;
+            let found = reading.await;
             this.update(cx, |this, cx| {
-                match accounts {
-                    Ok(accounts) => {
+                match found {
+                    Ok((accounts, folder)) => {
                         let session = this.session.read(cx);
-                        let (folders, from) = (&session.mail.folders, session.listed_role());
+                        let folders = &session.mail.folders;
+                        let from = match folder {
+                            Some(id) => folders.iter().find(|it| it.id == id).map(|it| it.role),
+                            None => session.listed_role(),
+                        };
                         this.targets = targets(folders, &accounts, from);
                     }
                     Err(error) => this.session.update(cx, |session, _| session.report(error)),

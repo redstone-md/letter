@@ -29,7 +29,7 @@ impl ListPane {
         if !is_search && !session.health.syncing.is_empty() {
             return empty_state(IconName::Refresh, t!("sidebar.syncing").into_owned(), cx);
         }
-        let empty = if is_search {
+        let empty = if is_search || !mail.chips.is_empty() {
             t!("list.nothing_found")
         } else if session.is_messenger() {
             t!("chat.empty")
@@ -45,7 +45,7 @@ impl ListPane {
                 cx,
             );
         }
-        if is_search {
+        if is_search || !mail.chips.is_empty() {
             return empty_state(IconName::Search, empty.into_owned(), cx);
         }
         let checked = last_check(session, mail.account_filter.as_ref());
