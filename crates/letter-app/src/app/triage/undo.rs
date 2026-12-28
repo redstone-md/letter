@@ -89,7 +89,11 @@ impl Decisions {
         let lines = self.work.journal(JOURNAL)?;
         let line = lines.into_iter().find(|line| line.id == id);
         let line = line.ok_or_else(|| PortError::NotFound(format!("decision {}", id.0)))?;
+        let agreement = self.agreement_in(&line)?;
         self.work.undo(id, now)?;
+        if let Some(agreement) = agreement {
+            return self.follow_withdrawal(&agreement, now);
+        }
         let target = line.content.target;
         let item = match &target {
             Target::Case(case) => {

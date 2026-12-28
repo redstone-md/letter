@@ -1,0 +1,85 @@
+//! What a preview shows before the user agrees.
+
+use std::{collections::HashMap, sync::Arc};
+
+use chrono::{DateTime, Utc};
+use letter_attention::{Example, Hindrance, MessageKey, ProposedText, Proven};
+use letter_mail::MessageId;
+
+use super::Consent;
+
+/// Why a mail stays in sight.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Why {
+    Hindrance(Hindrance),
+    /// The gate said so for this one mail.
+    Proof(Proven),
+    /// It waits for the user already.
+    NeedsYou,
+    /// The user decided something else about it.
+    YouDecided,
+    /// It is not simply there to be read.
+    NotOnlyToRead,
+}
+
+/// What a text says about something that breaks and is well again.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Role {
+    Start,
+    End,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RehearsedMail {
+    pub id: MessageId,
+    pub key: MessageKey,
+    pub who: String,
+    pub subject: String,
+    pub at: DateTime<Utc>,
+    /// `None` when it would have been quiet.
+    pub why: Option<Why>,
+}
+
+/// One line of the preview: a text that can be agreed to, or the issues of one
+/// newsletter.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RehearsedText {
+    pub label: String,
+    /// `None` for newsletters, which are agreed to as a whole.
+    pub proposed: Option<ProposedText>,
+    pub role: Option<Role>,
+    /// The newest first.
+    pub mails: Vec<RehearsedMail>,
+    /// It is the text the user pointed at, or the other half of its pair.
+    pub is_meant: bool,
+}
+
+impl RehearsedText {
+    pub fn hindrance(&self) -> Option<Hindrance> {
+        self.proposed.as_ref()?.hindrance
+    }
+
+    pub fn can_be_ticked(&self) -> bool {
+        self.proposed.is_some() && self.hindrance().is_none_or(Hindrance::can_be_ticked)
+    }
+
+    pub fn quiet(&self) -> usize {
+        self.mails.iter().filter(|mail| mail.why.is_none()).count()
+    }
+}
+
+/// Everything a preview shows. Nothing is decided yet.
+#[derive(Debug, Clone)]
+pub struct Rehearsal {
+    pub consent: Consent,
+    pub who: String,
+    pub texts: Vec<RehearsedText>,
+    /// Mail of the same sender that no agreement could make quiet.
+    pub others: Vec<RehearsedMail>,
+    /// Mail like this one already is quiet, or on trial.
+    pub already: usize,
+    /// When the oldest mail came that was read, if that is less than 90 days.
+    pub read_since: Option<DateTime<Utc>>,
+    pub(super) examples: Arc<HashMap<MessageKey, Example>>,
+    pub(super) ids: Arc<HashMap<MessageKey, MessageId>>,
+}

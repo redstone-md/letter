@@ -26,6 +26,7 @@ mod mailbox_notes;
 mod mending;
 mod new_date;
 mod prospect;
+mod quieting;
 mod reach;
 mod relearning;
 mod repair;
@@ -47,6 +48,10 @@ pub use fault::Fault;
 pub use finishing::Finished;
 pub use mailbox_notes::MailboxNotes;
 pub use prospect::{Extent, Prospect};
+pub use quieting::{
+    Agreement, Consent, READING, Rehearsal, RehearsedMail, RehearsedText, Rehearser, Role, WINDOW,
+    Why,
+};
 pub use stalled::Unexamined;
 
 use self::{
@@ -59,6 +64,7 @@ use super::spam_filter::SpamFilter;
 pub struct Desk {
     pub evidence: Arc<EvidenceMaker>,
     pub decisions: Decisions,
+    pub rehearser: Rehearser,
     store: Arc<MailStore>,
     work: Arc<WorkStore>,
     intake: Arc<TriageIntake>,
@@ -106,6 +112,7 @@ impl Desk {
                 repair.clone(),
                 comeback.clone(),
             ),
+            rehearser: Rehearser::new(store.clone(), work.clone(), evidence.clone()),
             notes: MailboxNotes::new(store.clone(), work.clone()),
             evidence,
             store,

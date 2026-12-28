@@ -4,6 +4,7 @@ mod demo;
 pub mod dispatch;
 pub mod dry_run;
 pub mod gateway;
+pub mod groups;
 pub mod keys;
 pub mod launch;
 pub mod mcp;

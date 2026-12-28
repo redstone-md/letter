@@ -1,0 +1,13 @@
+//! Making mail quiet: first shown, then agreed to, and taken back at any time.
+
+mod agreements;
+mod examples;
+mod preview;
+mod rehearsal;
+mod supposed;
+
+pub use agreements::Agreement;
+pub use examples::{READING, WINDOW};
+pub use preview::{Rehearsal, RehearsedMail, RehearsedText, Role, Why};
+pub use rehearsal::Rehearser;
+pub use supposed::Consent;
