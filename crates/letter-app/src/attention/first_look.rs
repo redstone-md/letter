@@ -84,11 +84,13 @@ impl FirstLookPage {
         let palette = Palette::of(cx);
         let session = self.session.read(cx);
         let found = session.attention.board.needs_me.len() as u64;
-        let mut among = plural("first_look.among", rest::unread(session));
-        if let Some(date) = session.attention.board.read_back_to {
+        // Without a find the first line of the list says how much was read.
+        let among = (found > 0).then(|| plural("first_look.among", rest::unread(session)));
+        let back_to = session.attention.board.read_back_to.map(|date| {
             let date = DateLabel::new(date).reach();
-            among = format!("{among}, {}", t!("first_look.back_to", date = date));
-        }
+            t!("first_look.back_to", date = date).into_owned()
+        });
+        let parts: Vec<_> = among.into_iter().chain(back_to).collect();
         div()
             .h(dp(HEAD))
             .px(dp(24.))
@@ -117,7 +119,7 @@ impl FirstLookPage {
                     .min_w_0()
                     .truncate()
                     .text_color(palette.muted)
-                    .child(among),
+                    .child(parts.join(", ")),
             )
     }
 

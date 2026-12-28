@@ -37,7 +37,7 @@ pub use model::{
     parties::{ObjectKind, Organisation, OrganisationId, OwnObject, Party},
     placement::{Placement, UnclearGroup},
     reason::{Reason, ReasonValue, Rule},
-    records::{StoredAnalysis, read_records, write_records},
+    records::{REASON, StoredAnalysis, read_records, write_records},
     returns::{NewReturn, Return, ReturnId, ReturnItem},
     sender::{Proof, Relation, Standing},
     text::{TextKey, TextPrint},

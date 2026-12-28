@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use chrono::{Local, NaiveDate, TimeDelta, Utc};
+use chrono::{DateTime, Local, NaiveDate, TimeDelta, Utc};
 use gpui::Context;
 use letter_accounts::AccountId;
 use letter_attention::ReturnItem;
@@ -32,7 +32,7 @@ impl Session {
             Some(_) => FirstLook::Started,
             None => FirstLook::Undecided,
         };
-        start.first_look.then_some(stage)
+        start.first_look.map(|_| stage)
     }
 
     /// Whether the first look is on screen, and no mail over it.
@@ -40,23 +40,26 @@ impl Session {
         self.ground == Page::Now && self.shows_attention() && self.first_look().is_some()
     }
 
-    /// What the board measures old mail against. The first look shows what
-    /// would be left if the counting began today.
+    /// What the board measures old mail against. An undecided first look keeps
+    /// the day it began: somebody who never decides loses nothing by waiting.
     pub(super) fn start(&self) -> Option<Start> {
         let start = &self.settings.start;
-        let today = || start.first_look.then(|| Local::now().date_naive());
-        start.date.or_else(today).map(Start::on)
+        start.date.or(start.first_look).map(Start::on)
     }
 
     /// The first account is about to fill an empty Letter.
     pub(super) fn expect_first_look(&mut self, cx: &mut Context<Self>) {
         if self.accounts.is_empty() && self.settings.start.date.is_none() {
-            self.change_settings(cx, |settings| settings.start.first_look = true);
+            let today = Local::now().date_naive();
+            self.change_settings(cx, |settings| settings.start.first_look = Some(today));
         }
     }
 
     pub fn open_first_look(&mut self, cx: &mut Context<Self>) {
-        self.change_start(cx, |start| start.first_look = true);
+        let today = Local::now().date_naive();
+        self.change_start(cx, |start| {
+            start.first_look.get_or_insert(today);
+        });
         self.go_to(Page::Now, cx);
     }
 
@@ -80,7 +83,7 @@ impl Session {
     }
 
     pub fn leave_first_look(&mut self, cx: &mut Context<Self>) {
-        self.change_start(cx, |start| start.first_look = false);
+        self.change_start(cx, |start| start.first_look = None);
     }
 
     pub fn set_start_date(&mut self, day: Option<NaiveDate>, cx: &mut Context<Self>) {
@@ -116,12 +119,16 @@ impl Session {
             return false;
         };
         let at = message.arrival.at.unwrap_or(message.sent_at);
+        if at >= start.unclear_from() {
+            // It may be so new that the board does not know it yet.
+            return false;
+        }
         match message.place {
             Place::NeedsMe => self.attention.case_of(&message.key).is_none(),
             Place::Unclear => {
                 let entries = &self.attention.board.unclear.entries;
                 let mut rows = entries.iter().flat_map(|entry| &entry.rows);
-                at < start.unclear_from() && !rows.any(|row| row.key == message.key)
+                !rows.any(|row| row.key == message.key)
             }
             _ => false,
         }
@@ -137,17 +144,17 @@ impl Session {
     }
 
     /// The same, with mail that is still to come from the server while history
-    /// is read.
+    /// is read. Afterwards only what is here counts: the number of the server
+    /// has copies in it, spam, and mail that was opened since it was asked.
     pub fn old_mail(&self, account: &AccountId) -> u64 {
         let pile = &self.attention.board.unread;
         let of = |counts: &HashMap<_, u64>| counts.get(account).copied().unwrap_or_default();
         let (here, older) = (of(&pile.total), of(&pile.older));
-        let on_server = self
-            .mail
-            .holdings
-            .get(account)
-            .map_or(0, |held| held.unread);
-        older + on_server.saturating_sub(here)
+        let Some(held) = self.mail.holdings.get(account) else {
+            return older;
+        };
+        let missing = held.remote.saturating_sub(held.local);
+        older + held.unread.saturating_sub(here).min(missing)
     }
 
     pub fn open_older_unread(&mut self, account: Option<AccountId>, cx: &mut Context<Self>) {
@@ -173,10 +180,16 @@ impl Session {
         for case in &mut board.needs_me {
             let is_back = state.returning == Some(ReturnItem::Case(case.id));
             let is_new = state.is_read && !is_moved && !is_back && !known.contains(&case.id);
-            if is_new && case.last_news_at < start {
+            if is_new && !case.is_chosen() && case.last_news_at < start {
                 state.found.insert(case.id, now);
             }
             case.is_just_found = state.found.contains_key(&case.id);
         }
+    }
+
+    /// When the next "found just now" is no longer true.
+    pub(super) fn next_found_change(&self) -> Option<DateTime<Utc>> {
+        let oldest = self.attention.found.values().min()?;
+        Some(*oldest + JUST_NOW)
     }
 }

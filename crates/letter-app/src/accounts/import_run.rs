@@ -119,9 +119,12 @@ impl ImportList {
     }
 
     /// Goes to the mail. Chosen mailboxes without a sign-in come along and say
-    /// that they are not read.
+    /// that they are not read. So does one whose password is still being
+    /// checked: nobody sees here any more that it was refused.
     pub(super) fn finish(&mut self, cx: &mut Context<Self>) {
-        let left: Vec<_> = self.open(cx).map(|it| it.account.clone()).collect();
+        let chosen = self.candidates.iter().filter(|it| it.is_chosen);
+        let left = chosen.filter(|it| !self.is_connected(it, cx));
+        let left: Vec<_> = left.map(|it| it.account.clone()).collect();
         self.session.update(cx, |session, cx| {
             session.keep_accounts(left, cx);
             session.show_new_mail(cx);

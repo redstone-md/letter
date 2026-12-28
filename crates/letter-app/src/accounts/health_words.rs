@@ -40,7 +40,16 @@ pub(super) fn remedy(session: &Entity<Session>, account: &Account, state: &Accou
         AccountState::NotRead { reason, .. }
             if reason.needs_user() || *reason == FailureKind::ServerNotFound
     );
-    let label = if needs_form {
+    let is_new = matches!(
+        state,
+        AccountState::NotRead {
+            reason: FailureKind::NotSignedIn,
+            ..
+        }
+    );
+    let label = if is_new {
+        t!("sign_in.first")
+    } else if needs_form {
         t!("sign_in.again")
     } else {
         t!("health.try_again")

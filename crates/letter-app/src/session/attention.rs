@@ -123,6 +123,9 @@ impl Session {
     fn wait_for_change(&mut self, board: &Board, cx: &mut Context<Self>) {
         let now = Utc::now();
         let next = board.next_change(now);
+        let next = self
+            .next_found_change()
+            .map_or(next, |found| found.min(next));
         let wait = (next - now).to_std().unwrap_or_default();
         self.attention.clock = Some(cx.spawn(async move |this, cx| {
             cx.background_executor().timer(wait.min(LONGEST_WAIT)).await;

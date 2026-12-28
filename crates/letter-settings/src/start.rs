@@ -9,8 +9,9 @@ pub struct StartSettings {
     /// Unread mail from before this day is kept but not counted. `None` counts
     /// everything.
     pub date: Option<NaiveDate>,
-    /// The first look still stands in place of Now.
-    pub first_look: bool,
+    /// The day on which the first look took the place of Now; `None` when it is
+    /// over. Until the user decides, old mail is measured against this day.
+    pub first_look: Option<NaiveDate>,
 }
 
 #[cfg(test)]
@@ -20,7 +21,7 @@ mod tests {
 
     #[test]
     fn a_day_can_be_written_by_hand() {
-        let text = "[start]\ndate = \"2026-12-28\"\nfirst-look = true\n";
+        let text = "[start]\ndate = \"2026-12-28\"\nfirst-look = \"2026-12-27\"\n";
         let settings: Settings = toml::from_str(text).expect("settings");
         assert_eq!(settings.start.date, NaiveDate::from_ymd_opt(2026, 12, 28));
         let written = toml::to_string(&settings).expect("text");

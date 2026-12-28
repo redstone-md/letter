@@ -1,0 +1,57 @@
+//! What a start date leaves on Unclear when nobody can prove a sender (18).
+
+use super::*;
+use crate::session::{
+    Start,
+    attention::BoardReader,
+    attention_state::{Board, UnclearRow},
+};
+
+impl Bench {
+    fn board(&self, start: Option<Start>) -> Board {
+        let reader = BoardReader::new(self.store.clone(), self.work.clone());
+        reader.starting(start).read(Utc::now()).expect("a board")
+    }
+}
+
+fn subjects(board: &Board) -> Vec<&str> {
+    let rows = board.unclear.entries.iter().flat_map(|entry| &entry.rows);
+    let mut subjects: Vec<_> = rows.map(|row: &UnclearRow| row.subject.as_str()).collect();
+    subjects.sort_unstable();
+    subjects
+}
+
+#[test]
+fn an_old_ticket_of_an_unproven_sender_stays_on_unclear() {
+    let bench = Bench::new();
+    let desk = bench.start();
+    // Its server says nothing about senders.
+    let account = Account::from_address("Ops", ME).expect("an account");
+    desk.evidence.set_accounts(vec![account]);
+    let old = [
+        ("Complaint [Ticket#417]", TICKET, 200),
+        ("Your server", TICKET, 45),
+        ("Your address", TICKET, 75),
+        (
+            "Notes",
+            "The new rack has arrived and stands in hall 4.",
+            46,
+        ),
+    ];
+    for (subject, text, days) in old {
+        bench.store_as(false, HOST, subject, text, TimeDelta::days(days));
+    }
+    desk.catch_up().expect("caught up");
+    assert!(
+        bench.cases(CaseState::NeedsMe).is_empty(),
+        "nothing is proven"
+    );
+
+    let today = chrono::Local::now().date_naive();
+    let started = bench.board(Some(Start::on(today)));
+    assert_eq!(
+        subjects(&started),
+        ["Complaint [Ticket#417]", "Your server"]
+    );
+    assert_eq!(started.unclear.total, 2);
+}

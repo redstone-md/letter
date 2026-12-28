@@ -8,7 +8,8 @@ use super::{
     reason::Reason,
 };
 
-const REASON: &str = "reason";
+/// The kind of the lines that hold a `Reason`.
+pub const REASON: &str = "reason";
 const FINDING: &str = "finding";
 const FACTS: &str = "facts";
 const GROUP: &str = "group";

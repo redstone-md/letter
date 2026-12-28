@@ -23,6 +23,7 @@ mod row_facts;
 mod start;
 mod state;
 mod sync;
+mod unread_pile;
 
 pub use accounts::Outcome;
 pub use attachments::is_program;

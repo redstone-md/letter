@@ -5,6 +5,7 @@ use std::collections::{HashSet, VecDeque};
 use gpui::{Context, Entity, EventEmitter, prelude::*};
 use letter_accounts::{Account, AccountId, MailProvider, SignIn};
 use letter_import::{ImportError, ImportService, ImportedAccounts};
+use letter_mail::{AccountState, FailureKind};
 use rust_i18n::t;
 
 use crate::{
@@ -141,11 +142,19 @@ impl ImportList {
         self.is_first_run && !self.candidates.is_empty()
     }
 
+    /// One that only came along still waits for its sign-in here.
     pub(super) fn is_connected(&self, candidate: &Candidate, cx: &Context<Self>) -> bool {
-        self.session
-            .read(cx)
-            .account(&candidate.account.id)
-            .is_some()
+        let session = self.session.read(cx);
+        let id = &candidate.account.id;
+        let state = session.health.mailbox(id).map(|mailbox| &mailbox.state);
+        let is_waiting = matches!(
+            state,
+            Some(AccountState::NotRead {
+                reason: FailureKind::NotSignedIn,
+                ..
+            })
+        );
+        session.account(id).is_some() && !is_waiting
     }
 }
 

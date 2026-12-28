@@ -49,6 +49,14 @@ const UNREAD: &str = "SELECT x.id FROM messages x
       AND (?4 IS NULL OR x.account = (SELECT id FROM accounts WHERE address = ?4))
     ORDER BY x.id DESC LIMIT ?3";
 
+/// Looks at the first fact lines, where the reasons stand.
+const IN_PLACE_SAYING: &str = "SELECT x.id
+    FROM accounts a CROSS JOIN messages x INDEXED BY messages_by_place
+    WHERE x.account = a.id AND x.place = ?1 AND x.shown = 1 AND x.id < ?2
+      AND EXISTS (SELECT 1 FROM facts f WHERE f.message = x.id AND f.kind = ?3
+          AND (instr(f.value, ?4) > 0 OR instr(f.value, ?5) > 0))
+    ORDER BY x.id DESC LIMIT ?6";
+
 /// What `message_from_row` needs beyond a list row.
 pub(super) const MESSAGE_COLUMNS: &str =
     "(SELECT c.key FROM chats c WHERE c.id = m.chat) AS chat_key,
@@ -85,6 +93,24 @@ impl MailStore {
         };
         let account = account.as_ref().map(AccountId::as_str);
         summaries(&connection, ids, params![number, below, limit, account])
+    }
+
+    /// Messages of a place below `cursor` with a fact of a kind that has one of
+    /// two words in its value. It goes through the whole place.
+    pub fn list_saying(
+        &self,
+        place: Place,
+        cursor: ListCursor,
+        (kind, words): (&str, [&str; 2]),
+        limit: usize,
+    ) -> Result<Vec<MessageSummary>, MailError> {
+        let [one, other] = words;
+        let limit = limit as i64;
+        summaries(
+            &self.reader(),
+            IN_PLACE_SAYING,
+            params![place.code(), cursor.id.0, kind, one, other, limit],
+        )
     }
 
     pub fn message(&self, id: MessageId) -> Result<Message, MailError> {

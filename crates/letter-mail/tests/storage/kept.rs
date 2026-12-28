@@ -2,7 +2,7 @@
 
 use crate::mailbox::{Mailbox, mail};
 use letter_core::{FactRecord, Place};
-use letter_mail::{AnalysisRecord, FolderRole, MailScope};
+use letter_mail::{AnalysisRecord, FolderRole, ListCursor, MailScope};
 
 #[test]
 fn an_unclear_message_survives_its_deletion_on_the_server() {
@@ -115,4 +115,44 @@ fn a_move_that_the_synchronisation_overtook_leaves_one_message() {
 
     assert_eq!(mailbox.list(MailScope::Folder(archive)), [copy]);
     assert_eq!(mailbox.placed(Place::Unclear), [copy]);
+}
+
+#[test]
+fn an_old_demand_is_found_behind_a_page_of_other_mail() {
+    let mailbox = Mailbox::new();
+    let store = &mailbox.store;
+    let inbox = mailbox.folder(FolderRole::Inbox);
+    let receive = |uid: u32, rule: &str| {
+        let message = mail(&format!("m{uid}"), i64::from(uid), "Answer");
+        let id = mailbox.receive(inbox, uid, &message).expect("a new one");
+        let reason = FactRecord {
+            kind: "reason".into(),
+            value: format!(r#"{{"rule":"{rule}"}}"#),
+            source: None,
+        };
+        let record = AnalysisRecord {
+            place: Place::Unclear,
+            rule_version: 1,
+            records: vec![reason],
+        };
+        store.save_analysis(id, &record).expect("an analysis");
+        id
+    };
+    receive(1, "loss");
+    receive(2, "new_text");
+    receive(3, "new_text");
+    let old = [receive(4, "date"), receive(5, "loss")];
+    let scope = MailScope::Place {
+        account: None,
+        place: Place::Unclear,
+    };
+    let page = store.list(&scope, 2).expect("a page");
+
+    let below = ListCursor::below(page.last().expect("a row"));
+    let words = ["\"loss\"", "\"date\""];
+    let found = store
+        .list_saying(Place::Unclear, below, ("reason", words), 10)
+        .expect("a list");
+    let found: Vec<_> = found.iter().map(|row| row.id).collect();
+    assert_eq!(found, old, "newest first, without the page and new texts");
 }

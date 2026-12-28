@@ -1,11 +1,17 @@
 //! The list of the first look: which cases it shows, and in what order.
 
+use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{CaseId, Party, ReturnItem};
 
-use super::{Session, attention_state::CaseRow};
+use super::{
+    Session,
+    attention_state::{CaseRow, DueTime},
+};
 
 /// So many are shown before "Open all".
 const SHOWN: usize = 12;
+/// A date missed since then may still be saved.
+const LATELY: TimeDelta = TimeDelta::days(14);
 /// From here on a plain list is too long to go through.
 const GROUPED: usize = 40;
 
@@ -24,7 +30,9 @@ impl Session {
     pub fn found_lines(&self) -> Vec<FoundLine> {
         let state = &self.attention;
         let is_shown = |case: &&CaseRow| !state.withheld.contains(&ReturnItem::Case(case.id));
-        let cases: Vec<_> = state.board.needs_me.iter().filter(is_shown).collect();
+        let mut cases: Vec<_> = state.board.needs_me.iter().filter(is_shown).collect();
+        let now = Utc::now();
+        cases.sort_by_key(|case| standing(case.due, now));
         let withheld = Some(state.withheld.len()).filter(|count| *count > 0);
         let mut lines: Vec<_> = withheld.map(FoundLine::Withheld).into_iter().collect();
         lines.extend(arranged(&cases, state.shows_all_found));
@@ -46,6 +54,17 @@ impl Session {
     pub fn show_all_found(&mut self, cx: &mut gpui::Context<Self>) {
         self.attention.shows_all_found = true;
         cx.notify();
+    }
+}
+
+/// Now begins with what is overdue. Here that would be a year of missed dates,
+/// with the one ticket that can still be answered behind "Open all".
+fn standing(due: DueTime, now: DateTime<Utc>) -> (u8, i64) {
+    match due {
+        DueTime::At { at, .. } => (0, at.timestamp()),
+        DueTime::Passed(at) if now - at < LATELY => (1, -at.timestamp()),
+        DueTime::Passed(at) => (3, -at.timestamp()),
+        _ => (2, 0),
     }
 }
 
@@ -109,5 +128,33 @@ mod tests {
 
         let few = arranged(&many[..13], false);
         assert_eq!(few.len(), 13, "one more row needs no button");
+    }
+
+    #[test]
+    fn what_can_still_be_answered_stands_before_old_misses() {
+        let now = Utc::now();
+        let on = |days| now + TimeDelta::days(days);
+        let ahead = |days| DueTime::At {
+            at: on(days),
+            is_uncertain: false,
+        };
+        let mut dues = [
+            DueTime::Passed(on(-300)),
+            DueTime::Passed(on(-20)),
+            DueTime::None,
+            DueTime::Passed(on(-2)),
+            ahead(5),
+            ahead(1),
+        ];
+        dues.sort_by_key(|due| standing(*due, now));
+        let expected = [
+            ahead(1),
+            ahead(5),
+            DueTime::Passed(on(-2)),
+            DueTime::None,
+            DueTime::Passed(on(-20)),
+            DueTime::Passed(on(-300)),
+        ];
+        assert_eq!(dues, expected);
     }
 }

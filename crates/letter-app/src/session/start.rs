@@ -1,24 +1,28 @@
-//! The start date (section 18): which old mail may still need the user, and how
-//! much there is of the rest.
-
-use std::collections::{HashMap, HashSet};
+//! The start date (section 18): which old mail may still need the user.
 
 use chrono::{DateTime, NaiveDate, TimeDelta, Utc};
-use letter_attention::{MessageKey, Party, ReasonValue, Rule, UnclearGroup};
+use letter_attention::{Facts, Party, ReasonValue, Rule, StoredAnalysis, UnclearGroup, What};
 
-use super::{
-    attention::BoardReader,
-    attention_state::{Board, CaseRow, DueTime, Unclear, UnreadPile},
-};
-use crate::{
-    app::triage::{Fault, MailboxNotes},
-    shared::calendar::start_of,
-};
+use super::attention_state::{CaseRow, DueTime};
+use crate::shared::calendar::start_of;
 
 /// The moment from which mail counts. Older mail is measured against it and not
 /// against the clock, so that nothing leaves the board by waiting.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Start(pub(super) DateTime<Utc>);
+
+/// What old mail says of itself, whether it opened a case or stands on Unclear
+/// because its sender is not proven.
+struct Remains<'a> {
+    party: &'a Party,
+    at: DateTime<Utc>,
+    due: Option<DateTime<Utc>>,
+    /// It names a date nobody could read, or brings an awaited answer.
+    is_open_end: bool,
+    has_number: bool,
+    is_loss: bool,
+    is_unread: bool,
+}
 
 impl Start {
     /// Older mail that would be unclear is worth a look for so long.
@@ -39,100 +43,101 @@ impl Start {
 
     /// Whether a case from before the start may still need the user.
     pub fn keeps(self, case: &CaseRow) -> bool {
-        let within = |days| case.last_news_at >= self.days_before(days);
-        let says = |value: fn(&ReasonValue) -> bool| {
-            case.reasons.iter().any(|reason| value(&reason.value))
-        };
-        let is_chosen =
-            case.came_back.is_some() || says(|it| matches!(it, ReasonValue::YouDecided { .. }));
-        let is_open = match case.due {
-            DueTime::At { .. } => true,
-            DueTime::Passed(at) => at >= self.days_before(Self::UNCLEAR),
-            _ => false,
-        };
-        if is_chosen || is_open || case.case_number.is_some() || within(Self::UNCLEAR) {
-            return true;
-        }
         let is_loss = case.consequence.is_some()
             || case.reasons.iter().any(|reason| reason.rule == Rule::Loss);
-        match case.party {
-            // One that was opened is forgotten sooner.
-            Party::Organisation(_) if is_loss && case.is_unread => within(Self::LOSS),
-            Party::Organisation(_) => is_loss && within(Self::NEW_TEXT),
-            Party::Person(_) => within(Self::NEW_TEXT),
-        }
+        case.is_chosen()
+            || self.concerns(&Remains {
+                party: &case.party,
+                at: case.last_news_at,
+                due: case.due.at(),
+                is_open_end: matches!(case.due, DueTime::NotUnderstood | DueTime::Awaited),
+                has_number: case.case_number.is_some(),
+                is_loss,
+                is_unread: case.is_unread,
+            })
     }
 
-    /// Whether mail of this moment can be on Unclear at all.
-    pub fn reaches(self, at: DateTime<Utc>) -> bool {
-        at >= self.days_before(Self::NEW_TEXT)
+    fn concerns(self, mail: &Remains) -> bool {
+        let within = |days| mail.at >= self.days_before(days);
+        let is_open = mail.due >= Some(self.days_before(Self::UNCLEAR));
+        if is_open || mail.has_number || within(Self::UNCLEAR) {
+            return true;
+        }
+        match mail.party {
+            // One that was opened is forgotten sooner.
+            Party::Organisation(_) if mail.is_loss && mail.is_unread => within(Self::LOSS),
+            Party::Organisation(_) => (mail.is_loss || mail.is_open_end) && within(Self::NEW_TEXT),
+            Party::Person(_) => within(Self::NEW_TEXT),
+        }
     }
 
     pub fn unclear_from(self) -> DateTime<Utc> {
         self.days_before(Self::UNCLEAR)
     }
 
-    pub fn keeps_unclear(self, group: Option<&UnclearGroup>, at: DateTime<Utc>) -> bool {
-        let is_new_text = matches!(
-            group,
-            Some(UnclearGroup::FirstSeen(Party::Organisation(_)) | UnclearGroup::Text(_))
-        );
-        at >= self.unclear_from() || is_new_text && self.reaches(at)
-    }
-}
-
-impl BoardReader {
-    pub(super) fn unread(&self, cases: &[CaseRow], unclear: &Unclear) -> Result<UnreadPile, Fault> {
-        let mut pile = UnreadPile {
-            total: self.store.unread_before(DateTime::<Utc>::MAX_UTC)?,
-            older: HashMap::new(),
-        };
-        let Some(Start(start)) = self.start else {
-            return Ok(pile);
-        };
-        pile.older = self.store.unread_before(start)?;
-        for key in standing(cases, unclear) {
-            if self.store.unread_since(key)?.is_some_and(|at| at < start)
-                && let Some(count) = pile.older.get_mut(key.account())
-            {
-                *count = count.saturating_sub(1);
-            }
+    /// The same for mail on Unclear. A ticket whose sender is not proven stands
+    /// there and nowhere else, so its date and number count as those of a case.
+    pub fn keeps_unclear(
+        self,
+        analysis: &StoredAnalysis,
+        at: DateTime<Utc>,
+        is_unread: bool,
+    ) -> bool {
+        if at >= self.unclear_from() {
+            return true;
         }
-        Ok(pile)
-    }
-
-    /// The month up to which the first look can speak for the mail.
-    pub(super) fn read_back_to(&self) -> Result<Option<DateTime<Utc>>, Fault> {
-        let mut newest = None;
-        let notes = MailboxNotes::new(self.store.clone(), self.work.clone());
-        let folders = self.store.folders(None)?;
-        let accounts: HashSet<_> = folders.into_iter().map(|folder| folder.account).collect();
-        for account in accounts {
-            let Some(date) = notes.read_back_to(&account)? else {
-                return Ok(None);
-            };
-            newest = newest.max(Some(date));
+        let is_new_text = match &analysis.group {
+            Some(UnclearGroup::FirstSeen(Party::Organisation(_)) | UnclearGroup::Text(_)) => true,
+            Some(UnclearGroup::UrgentBulk | UnclearGroup::BulkMail) => return false,
+            _ => false,
+        };
+        if is_new_text && at >= self.days_before(Self::NEW_TEXT) {
+            return true;
         }
-        Ok(newest.filter(|date| *date > DateTime::UNIX_EPOCH))
+        let mut rules = analysis.reasons.iter().map(|reason| reason.rule);
+        let is_demand =
+            |rule: Rule| rule.raises() && !matches!(rule, Rule::NewText | Rule::NotReadHere);
+        let facts = analysis.facts.as_ref();
+        facts.is_some_and(|facts| {
+            rules.clone().any(is_demand)
+                && self.concerns(&Remains {
+                    is_loss: rules.any(|rule| rule == Rule::Loss),
+                    ..remains(facts, at, is_unread)
+                })
+        })
     }
 }
 
-/// Every mail that has a line on the board.
-fn standing<'a>(
-    cases: &'a [CaseRow],
-    unclear: &'a Unclear,
-) -> impl Iterator<Item = &'a MessageKey> {
-    let rows = unclear.entries.iter().flat_map(|entry| &entry.rows);
-    let cases = cases.iter().flat_map(|case| &case.keys);
-    cases
-        .chain(rows.map(|row| &row.key))
-        .collect::<HashSet<_>>()
-        .into_iter()
+/// What the words of a mail say. A loss counts only if a rule found it.
+fn remains(facts: &Facts, at: DateTime<Utc>, is_unread: bool) -> Remains<'_> {
+    let counted = facts.text.findings.iter().filter(|finding| finding.counts);
+    let dates = counted.clone().filter_map(|finding| match &finding.what {
+        What::Deadline(deadline) => Some(deadline.at),
+        _ => None,
+    });
+    let starts = facts
+        .appointment
+        .as_ref()
+        .and_then(|it| it.starts.as_ref()?.at);
+    Remains {
+        party: &facts.sender.party,
+        at,
+        due: dates.clone().flatten().chain(starts).max(),
+        is_open_end: dates.clone().any(|date| date.is_none()),
+        has_number: counted
+            .clone()
+            .any(|finding| matches!(finding.what, What::CaseNumber(_))),
+        is_loss: false,
+        is_unread,
+    }
 }
 
-impl Board {
-    pub fn standing_keys(&self) -> HashSet<MessageKey> {
-        standing(&self.needs_me, &self.unclear).cloned().collect()
+impl CaseRow {
+    /// The user put it here, now or by an earlier "Later".
+    pub(super) fn is_chosen(&self) -> bool {
+        let mut reasons = self.reasons.iter();
+        self.came_back.is_some()
+            || reasons.any(|reason| matches!(reason.value, ReasonValue::YouDecided { .. }))
     }
 }
 

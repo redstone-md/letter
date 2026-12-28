@@ -59,11 +59,13 @@ impl MailStore {
     ) -> Result<HashMap<AccountId, u64>, MailError> {
         let connection = self.reader();
         let mut statement = connection.prepare_cached(
-            "SELECT a.address, SUM(c.unread) - (
-                 SELECT COUNT(*) FROM messages x
-                 WHERE x.id >= ?1 AND x.shown = 1 AND x.seen = 0 AND x.place <> ?2
-                   AND x.account = a.id) AS older
+            // Without the hint SQLite reads every message of every account.
+            "SELECT a.address, SUM(c.unread) - COALESCE(MAX(later.unread), 0) AS older
              FROM accounts a JOIN place_counts c ON c.account = a.id
+             LEFT JOIN (
+                 SELECT account, COUNT(*) AS unread FROM messages NOT INDEXED
+                 WHERE id >= ?1 AND shown = 1 AND seen = 0 AND place <> ?2
+                 GROUP BY account) later ON later.account = a.id
              WHERE c.place <> ?2 GROUP BY a.id HAVING older > 0",
         )?;
         let values = params![first_at(moment), Place::Spam.code()];

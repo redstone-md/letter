@@ -19,6 +19,7 @@ mod commands;
 mod crash;
 mod forward;
 mod signatures;
+mod start_date;
 mod undo;
 mod waits;
 

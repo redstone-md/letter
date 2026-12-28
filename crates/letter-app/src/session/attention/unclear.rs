@@ -1,5 +1,5 @@
-use letter_attention::{Place, UnclearGroup, read_records};
-use letter_mail::{MailScope, MessageSummary};
+use letter_attention::{Place, REASON, Reason, read_records};
+use letter_mail::{ListCursor, MailScope, MessageSummary};
 
 use super::{
     super::{
@@ -19,24 +19,24 @@ impl BoardReader {
             account: None,
             place: Place::Unclear,
         };
-        let messages = self.store.list(&scope, READ)?;
-        let is_whole = messages.len() < READ;
+        let mut messages = self.store.list(&scope, READ)?;
         let listed = messages.len() as u64;
-        // Newest first: nothing below this row is recent enough.
-        let recent = messages
-            .iter()
-            .take_while(|message| self.start.is_none_or(|start| start.reaches(date(message))));
-        let recent = recent.count();
+        if self.start.is_some() && messages.len() == READ {
+            messages.extend(self.older_demands(&messages)?);
+        }
         let mut entries: Vec<UnclearEntry> = Vec::new();
         let (mut kept, mut oldest) = (0, None);
-        for message in messages.into_iter().take(recent) {
-            let (group, row) = self.unclear_row(message)?;
+        for message in messages {
+            let analysis = read_records(&self.store.facts(message.id)?);
+            let is_unread = !message.state.seen;
             if self
                 .start
-                .is_some_and(|start| !start.keeps_unclear(group.as_ref(), row.at))
+                .is_some_and(|start| !start.keeps_unclear(&analysis, date(&message), is_unread))
             {
                 continue;
             }
+            let group = analysis.group;
+            let row = self.unclear_row(message, analysis.reasons)?;
             kept += 1;
             oldest = Some(row.at);
             let standing = entries
@@ -58,8 +58,7 @@ impl BoardReader {
         }
         let total = match self.start {
             None => total,
-            Some(_) if is_whole || recent as u64 != listed => kept,
-            // More than was looked at, all of it recent.
+            // Recent mail beyond what was looked at counts as well.
             Some(start) => kept + self.unclear_since(start)?.saturating_sub(listed),
         };
         Ok(Unclear {
@@ -67,6 +66,20 @@ impl BoardReader {
             entries,
             oldest,
         })
+    }
+
+    /// Behind a thousand new texts an old ticket must not be lost: it is not
+    /// counted among the rest, so nobody would ever hear of it.
+    fn older_demands(&self, listed: &[MessageSummary]) -> Result<Vec<MessageSummary>, Fault> {
+        let Some(last) = listed.last() else {
+            return Ok(Vec::new());
+        };
+        let words = [r#""rule":"loss""#, r#""rule":"date_and_request""#];
+        let cursor = ListCursor::below(last);
+        let demands = (REASON, words);
+        Ok(self
+            .store
+            .list_saying(Place::Unclear, cursor, demands, READ)?)
     }
 
     fn unclear_since(&self, start: Start) -> Result<u64, Fault> {
@@ -78,9 +91,9 @@ impl BoardReader {
     fn unclear_row(
         &self,
         message: MessageSummary,
-    ) -> Result<(Option<UnclearGroup>, UnclearRow), Fault> {
-        let analysis = read_records(&self.store.facts(message.id)?);
-        let row = UnclearRow {
+        reasons: Vec<Reason>,
+    ) -> Result<UnclearRow, Fault> {
+        Ok(UnclearRow {
             id: message.id,
             at: date(&message),
             is_deleted_elsewhere: self.store.is_lost(message.id)?,
@@ -91,9 +104,8 @@ impl BoardReader {
             subject: message.subject,
             preview: message.preview,
             is_read: message.state.seen,
-            reasons: analysis.reasons,
-        };
-        Ok((analysis.group, row))
+            reasons,
+        })
     }
 }
 

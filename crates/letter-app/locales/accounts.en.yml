@@ -38,6 +38,7 @@ import:
 sign_in:
   accepted: "Letter has the answer. Close this page and return to Letter."
   refused: "The sign-in did not succeed. Close this page and return to Letter."
+  first: "Sign in"
   again: "Sign in again"
   cancel: "Cancel"
   client_id: "Client ID"
