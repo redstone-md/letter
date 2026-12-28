@@ -25,6 +25,16 @@ pub(super) struct Judgement {
     pub is_forwarded_by_me: bool,
 }
 
+/// What earlier mail of a sender was like.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Habit {
+    /// Proven as a rule.
+    Proven,
+    /// Enough mail of this address, and it was not proven as a rule.
+    Unproven,
+    Unknown,
+}
+
 /// Everything the judgement looks at.
 pub(super) struct Judge<'a> {
     pub evidence: &'a Evidence,
@@ -32,8 +42,7 @@ pub(super) struct Judge<'a> {
     pub checks: &'a Checks,
     /// Of the visible sender, `None` when there is no usable one.
     pub domain: Option<&'a str>,
-    /// Whether earlier mail of this sender was proven as a rule.
-    pub was_proven: bool,
+    pub habit: Habit,
     pub ledger: &'a dyn Ledger,
 }
 
@@ -76,6 +85,12 @@ impl Judge<'_> {
         if dmarc.is_some_and(|check| check.outcome == Outcome::Fail) {
             return Ok(match signature {
                 Some(LocalSignature::ValidForExactly) => (Standing::Proven, Proof::LocalSignature),
+                // An honest mistake: the owner signed under a name his policy
+                // does not allow, or this address never passes.
+                Some(LocalSignature::Valid) => (Standing::NotConfirmed, Proof::None),
+                _ if self.checks.prove(domain) || self.habit == Habit::Unproven => {
+                    (Standing::NotConfirmed, Proof::None)
+                }
                 _ => DISAGREES,
             });
         }
@@ -87,14 +102,14 @@ impl Judge<'_> {
                 (Standing::Proven, Proof::LocalSignature)
             }
             _ if self.checks.contradict_themselves() => DISAGREES,
-            _ if self.was_proven
+            _ if self.habit == Habit::Proven
                 && self
                     .checks
                     .are_conclusive(domain, &self.evidence.content.trace) =>
             {
                 DISAGREES
             }
-            Some(LocalSignature::Invalid) if self.was_proven => {
+            Some(LocalSignature::Invalid) if self.habit == Habit::Proven => {
                 (Standing::Contradicted, Proof::LocalSignature)
             }
             _ => (Standing::NotConfirmed, Proof::None),

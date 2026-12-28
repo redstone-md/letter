@@ -15,6 +15,9 @@ fn dkim_or_spf_of_the_visible_owner_is_enough() {
         "dkim=fail (2048-bit key; unprotected) header.d=host.example; dkim=pass header.d=host.example",
         "dkim=temperror header.d=host.example; spf=pass (google.com: domain of b@host.example designates 192.0.2.9) smtp.mailfrom=b@host.example",
         "DKIM/1 = pass header.d = \"Host.Example\"",
+        // The greeting is checked apart from the envelope sender.
+        "spf=none smtp.helo=mail.host.example; spf=pass smtp.mailfrom=b@host.example",
+        "dkim=pass header.b=AbCdEf== header.d=host.example",
         "spf=pass smtp.mailfrom=<bounce+me=example.org@mail.host.example>",
     ];
     for found in genuine {
@@ -29,7 +32,7 @@ fn dkim_or_spf_of_the_visible_owner_is_enough() {
 
 #[test]
 fn icloud_writes_one_header_for_each_method_and_spf_apart() {
-    let trace = |last: TraceLine| {
+    let trace = |dkim: &str, last: TraceLine| {
         vec![
             received(
                 "p11-mailgateway-smtp-3",
@@ -38,17 +41,18 @@ fn icloud_writes_one_header_for_each_method_and_spf_apart() {
             ),
             received("p00-icloudmta-smtpin-1", "mail.host.example", "192.0.2.9"),
             results("bimi.icloud.com; bimi=skipped"),
-            results("dkim-verifier.icloud.com; dkim=none"),
+            results(&format!("dkim-verifier.icloud.com; {dkim}")),
             last,
         ]
     };
     let spf = "pass (spf.icloud.com: domain of bounce@host.example designates 192.0.2.9 as permitted \
                sender) receiver=spf.icloud.com; client-ip=192.0.2.9; envelope-from=bounce@host.example";
-    for last in [
-        TraceLine::Spf(spf.into()),
-        results("dkim-verifier.icloud.com; dkim=pass (1024-bit key) header.d=host.example"),
+    let signed = "dkim-verifier.icloud.com; dkim=pass (1024-bit key) header.d=host.example";
+    for (dkim, last) in [
+        ("dkim=none", TraceLine::Spf(spf.into())),
+        ("dkim=fail header.d=mailer.example", results(signed)),
     ] {
-        let facts = World::new().check(&mail(HOST, "p42-imap.mail.me.com", trace(last)));
+        let facts = World::new().check(&mail(HOST, "p42-imap.mail.me.com", trace(dkim, last)));
         assert_eq!(facts.standing, Standing::Proven);
     }
 }
@@ -133,6 +137,25 @@ fn an_address_that_never_signs_contradicts_nothing() {
     world.receive(&ticket, &[10, 20, 30]);
 
     assert_eq!(world.check(&ticket).standing, Standing::NotConfirmed);
+}
+
+/// A real ticket may fail DMARC. "Earlier mail was confirmed" would be untrue,
+/// and a contradiction gets no alert of its own.
+#[test]
+fn a_failed_policy_does_not_accuse_a_sender_who_always_fails_it() {
+    let world = World::new();
+    let ticket = at_gmail(
+        "tickets@host.example",
+        "dkim=none; spf=pass smtp.mailfrom=helpdesk.example; dmarc=fail (p=NONE) header.from=host.example",
+    );
+    assert_eq!(world.check(&ticket).standing, Standing::Contradicted);
+    world.receive(&ticket, &[10, 20, 30]);
+    assert_eq!(world.check(&ticket).standing, Standing::NotConfirmed);
+
+    // Signed by the owner, whose policy asks for the exact name.
+    let strict = "dkim=pass header.d=host.example; dmarc=fail header.from=tickets.host.example";
+    let facts = World::new().check(&at_gmail(HOST, strict));
+    assert_eq!(facts.standing, Standing::NotConfirmed);
 }
 
 #[test]

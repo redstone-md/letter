@@ -10,13 +10,16 @@ use super::{
 };
 use crate::domain::organisation::is_same_owner;
 
+/// Honest mail has a handful of findings. More are not worth the work.
+const MOST_CHECKS: usize = 100;
+
 /// Every finding that stands where only the user's server can have written it.
 #[derive(Debug, Default)]
 pub(super) struct Checks(Vec<Check>);
 
 impl Checks {
     pub fn collect(route: &Route<'_>, provider: Provider, servers: &[String]) -> Self {
-        let mut found = Vec::new();
+        let mut found: Vec<(String, Check)> = Vec::new();
         let mut spf_lines = Vec::new();
         let above = route.above.iter().map(|line| (line, true));
         let below = route.below.iter().map(|line| (line, false));
@@ -41,13 +44,26 @@ impl Checks {
                 continue;
             }
             let results = read_results(&text);
-            if let Some((_, checks)) = results.filter(|(server, _)| servers.contains(server)) {
-                found.extend(checks);
+            if let Some((server, checks)) = results.filter(|(server, _)| servers.contains(server)) {
+                // A server does not correct itself in a second header, but a
+                // forger does it for a server that lets his lines pass.
+                let new: Vec<(String, Check)> = checks
+                    .into_iter()
+                    .filter(|check| {
+                        !found
+                            .iter()
+                            .any(|(by, first)| *by == server && first.rules_out(check))
+                    })
+                    .take(MOST_CHECKS - found.len())
+                    .map(|check| (server.clone(), check))
+                    .collect();
+                found.extend(new);
             }
-            if provider.writes_one_header() {
+            if provider.writes_one_header() || found.len() == MOST_CHECKS {
                 break;
             }
         }
+        let mut found: Vec<Check> = found.into_iter().map(|(_, check)| check).collect();
         if !found.iter().any(|check| check.method == Method::Spf) {
             found.extend(spf_lines.into_iter().map(|(_, check)| check).next());
         }
@@ -112,6 +128,20 @@ impl Checks {
 }
 
 impl Check {
+    /// Whether a later DKIM pass cannot be from the server that wrote this:
+    /// it found no signature, or a broken one of the same domain.
+    fn rules_out(&self, later: &Self) -> bool {
+        let is_final = match self.outcome {
+            Outcome::Fail => self.domain == later.domain,
+            Outcome::Nothing => self.domain.is_none(),
+            Outcome::Pass | Outcome::Undecided => false,
+        };
+        self.method == Method::Dkim
+            && later.method == Method::Dkim
+            && later.outcome == Outcome::Pass
+            && is_final
+    }
+
     fn is_about(&self, domain: &str) -> bool {
         self.domain
             .as_ref()
@@ -128,6 +158,8 @@ fn is_signed_by(domain: &str, trace: &[TraceLine]) -> bool {
         };
         tags.split(';')
             .filter_map(|tag| tag.split_once('='))
-            .any(|(name, value)| name.trim() == "d" && is_same_owner(value, domain))
+            // A valid signature has this tag once.
+            .find(|(name, _)| name.trim() == "d")
+            .is_some_and(|(_, value)| is_same_owner(value, domain))
     })
 }

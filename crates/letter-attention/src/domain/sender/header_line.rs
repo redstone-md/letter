@@ -55,6 +55,8 @@ impl HeaderLine {
                         read.parts.push(std::mem::take(&mut part));
                         is_value_next = false;
                     }
+                    // Not the first one in a word: a value such as `AbCd==`.
+                    '=' if !is_value_next && has_value(&part) => part.push('='),
                     '=' => {
                         part.truncate(part.trim_end().len());
                         part.push('=');
@@ -81,6 +83,13 @@ impl HeaderLine {
         read.parts.push(part);
         Some(read)
     }
+}
+
+/// Whether the last word already stands behind its `=`.
+fn has_value(part: &str) -> bool {
+    part.rsplit(char::is_whitespace)
+        .next()
+        .is_some_and(|word| word.contains('='))
 }
 
 fn plain(letter: char) -> char {

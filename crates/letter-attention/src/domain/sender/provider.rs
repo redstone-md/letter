@@ -4,6 +4,8 @@ use std::net::IpAddr;
 
 use letter_core::Hop;
 
+use super::route::is_private;
+
 /// How to read the headers of a mailbox, chosen by its IMAP host.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Provider {
@@ -69,15 +71,21 @@ impl Provider {
         let Some(by) = hop.by.as_deref() else {
             return Place::Inside;
         };
-        let is_own_name = |by: &str| {
-            domains.iter().any(|domain| {
-                by.strip_suffix(domain)
-                    .is_some_and(|rest| rest.is_empty() || rest.ends_with('.'))
-            })
+        let is_own_name = |name: &str| {
+            !name.contains('.')
+                || domains.iter().any(|domain| {
+                    name.strip_suffix(domain)
+                        .is_some_and(|rest| rest.is_empty() || rest.ends_with('.'))
+                })
         };
+        // A stranger was let in here, so this is a border server with a new
+        // name. The lines below are his, whatever they are called. Gmail shows
+        // no public address on its inner lines at all.
+        let is_new_border = hop.address.is_some_and(|address| !is_private(address))
+            && (self == Self::Gmail || !hop.from.as_deref().is_none_or(is_own_name));
         if is_border(by) {
             Place::Border
-        } else if !by.contains('.') || by.parse::<IpAddr>().is_ok() || is_own_name(by) {
+        } else if !is_new_border && (is_own_name(by) || by.parse::<IpAddr>().is_ok()) {
             Place::Inside
         } else {
             Place::Foreign

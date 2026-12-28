@@ -97,6 +97,10 @@ fn from_the_sixth_on_the_standing_alert_counts() {
     let other = request(&Party::Person("b@other.example".into()), "forged 6");
     assert!(AlertLimit::allows(&other, &today));
 
+    // Counting on an alert that was opened would tell nobody.
+    today[4].state = AlertState::Opened;
+    assert_eq!(AlertLimit::fit(sixth.clone(), &today).mark, "forged 4");
+
     today[0].state = AlertState::Dropped;
     assert!(AlertLimit::allows(&sixth, &today), "one was never shown");
 }

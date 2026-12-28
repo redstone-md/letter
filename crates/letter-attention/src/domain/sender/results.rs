@@ -65,12 +65,16 @@ fn check_of(part: &str) -> Option<Check> {
     };
     let domain = properties
         .iter()
-        .find_map(|name| value_of(words.clone(), name))
-        .and_then(domain_in);
+        .find_map(|name| value_of(words.clone(), name));
+    // A result about the greeting says nothing about the envelope sender, which
+    // some servers report right after it.
+    if method == Method::Spf && domain.is_none() && value_of(words, "smtp.helo").is_some() {
+        return None;
+    }
     Some(Check {
         method,
         outcome: Outcome::parse(&outcome.to_lowercase()),
-        domain,
+        domain: domain.and_then(domain_in),
     })
 }
 

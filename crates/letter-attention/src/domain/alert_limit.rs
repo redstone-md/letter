@@ -23,13 +23,21 @@ impl AlertLimit {
     }
 
     /// The request as it should be written. Above the limit it takes the mark
-    /// of the newest standing alert, so that this one counts it: "6 mails
-    /// claim to be Host Nord".
+    /// of a standing alert, so that this one counts it: "6 mails claim to be
+    /// Host Nord". One that is still to be shown comes first, then one that
+    /// was not opened yet, because nobody looks at an opened one again.
     pub fn fit(request: AlertRequest, today: &[Alert]) -> AlertRequest {
         if Self::allows(&request, today) {
             return request;
         }
-        let standing = Self::shown(&request, today).max_by_key(|alert| alert.requested_at);
+        let standing = Self::shown(&request, today).max_by_key(|alert| {
+            let urgency = match alert.state {
+                AlertState::Due => 2,
+                AlertState::Posted => 1,
+                AlertState::Opened | AlertState::Dropped => 0,
+            };
+            (urgency, alert.requested_at)
+        });
         match standing {
             Some(alert) => AlertRequest {
                 mark: alert.request.mark.clone(),

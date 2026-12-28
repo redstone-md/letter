@@ -119,6 +119,48 @@ fn unproven_mail_of_a_proven_sender_is_a_contradiction() {
     assert!(facts.relation.is_known());
 }
 
+/// The provider renamed its border server. The forger brings the old name.
+#[test]
+fn an_unknown_border_server_does_not_hand_over_to_a_forged_one() {
+    let cases = [
+        (GMAIL, "mx-in.google.com", "mx.google.com", "mx.google.com"),
+        (
+            ICLOUD,
+            "p00-inbound-1",
+            "p00-icloudmta-smtpin-1",
+            "dkim-verifier.icloud.com",
+        ),
+    ];
+    for (mailbox, renamed, known, signer) in cases {
+        let trace = vec![
+            received(renamed, "vps.example", "192.0.2.66"),
+            received(known, "mail.host.example", "192.0.2.9"),
+            results(&format!("{signer}; {PASS}")),
+        ];
+        let facts = World::new().check(&mail(HOST, mailbox, trace));
+        assert_eq!(facts.standing, Standing::NotConfirmed, "{renamed}");
+    }
+}
+
+/// Not every server removes forged results under its own name.
+#[test]
+fn a_later_header_cannot_correct_the_first_one() {
+    for genuine in ["dkim=none", "dkim=fail header.d=host.example"] {
+        let mut evidence = mail(
+            HOST,
+            OWN,
+            vec![
+                received(OWN_MX, "vps.example", "192.0.2.66"),
+                results(&format!("{OWN_MX}; {genuine}")),
+                results(&format!("{OWN_MX}; dkim=pass header.d=host.example")),
+            ],
+        );
+        evidence.receiver.result_servers = vec![OWN_MX.into()];
+        let facts = World::new().check(&evidence);
+        assert_eq!(facts.standing, Standing::NotConfirmed, "{genuine}");
+    }
+}
+
 #[test]
 fn a_greeting_with_the_name_of_the_own_server_is_not_believed() {
     // The stranger calls itself like the own server and brings a line along.
@@ -147,6 +189,10 @@ fn a_name_cannot_pose_as_an_address_or_turn_the_line() {
 
     assert_eq!(
         shown("abuse@host.example <x@evil.example>"),
+        "x@evil.example"
+    );
+    assert_eq!(
+        shown("abuse@host.example via x@evil.example <x@evil.example>"),
         "x@evil.example"
     );
     assert_eq!(shown("Host\u{202e} Nord <x@evil.example>"), "Host Nord");

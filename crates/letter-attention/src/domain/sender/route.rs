@@ -100,8 +100,8 @@ pub(super) fn is_local(hop: &Hop) -> bool {
     })
 }
 
-fn is_private(address: IpAddr) -> bool {
-    match address {
+pub(super) fn is_private(address: IpAddr) -> bool {
+    match address.to_canonical() {
         IpAddr::V4(address) => {
             // 100.64.0.0/10 is shared behind the NAT of a provider.
             let is_shared = matches!(address.octets(), [100, 64..=127, ..]);

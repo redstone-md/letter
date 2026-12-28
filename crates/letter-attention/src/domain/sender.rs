@@ -20,7 +20,7 @@ use self::{
     checks::Checks,
     provider::Provider,
     route::Route,
-    standing::{Judge, is_usually_proven},
+    standing::{Habit, Judge, is_usually_proven},
 };
 use super::{
     organisation::{Identity, domain_of, identify, registrable_domain},
@@ -46,9 +46,13 @@ impl SenderCheck {
         Self { ledger }
     }
 
-    fn was_proven(&self, identity: &Identity, domain: &str, past: &Past) -> bool {
+    fn habit(identity: &Identity, domain: &str, past: &Past) -> Habit {
         if past.address.has_grown() {
-            return is_usually_proven(&past.address);
+            return if is_usually_proven(&past.address) {
+                Habit::Proven
+            } else {
+                Habit::Unproven
+            };
         }
         // A joined domain does not inherit the habits of the first one.
         let speaks_for_domain = match &identity.party {
@@ -57,7 +61,11 @@ impl SenderCheck {
                 registrable_domain(domain).as_deref().unwrap_or(domain) == id.as_str()
             }
         };
-        speaks_for_domain && is_usually_proven(&past.party)
+        if speaks_for_domain && is_usually_proven(&past.party) {
+            Habit::Proven
+        } else {
+            Habit::Unknown
+        }
     }
 
     fn answers_go_elsewhere(&self, evidence: &Evidence, party: &Party) -> Result<bool, PortError> {
@@ -98,9 +106,9 @@ impl SenderRules for SenderCheck {
             route: route.as_ref(),
             checks: &checks,
             domain: domain.as_deref(),
-            was_proven: domain
-                .as_ref()
-                .is_some_and(|domain| self.was_proven(&identity, domain, &past)),
+            habit: domain.as_ref().map_or(Habit::Unknown, |domain| {
+                Self::habit(&identity, domain, &past)
+            }),
             ledger: &*self.ledger,
         }
         .decide()?;
@@ -151,7 +159,7 @@ fn visible_name(sender: &Address) -> String {
         .take(LONGEST_NAME)
         .collect();
     let name = name.trim();
-    if name.is_empty() || name.contains('@') && !name.to_lowercase().contains(&sender.email) {
+    if name.is_empty() || name.contains('@') && !sender.is(name) {
         sender.email.clone()
     } else {
         name.to_owned()
