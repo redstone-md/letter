@@ -30,9 +30,10 @@ fn draft_with(files: &[(&str, &[u8])]) -> Vec<u8> {
 #[test]
 fn files_arrive_with_their_names_and_exact_bytes() {
     let binary: Vec<u8> = (0..=255).cycle().take(5000).collect();
-    let files: [(&str, &[u8]); 2] = [
+    let files: [(&str, &[u8]); 3] = [
         ("Смета на январь, версия 2.pdf", &binary),
         ("notes.txt", b"one\ntwo\r\n"),
+        ("page.mht", b"MIME-Version: 1.0\n\nx"),
     ];
 
     let raw = draft_with(&files);
@@ -41,7 +42,9 @@ fn files_arrive_with_their_names_and_exact_bytes() {
         .parse(&raw, None, ReadStage::Complete)
         .expect("a message");
     assert_eq!(message.body, "See below");
-    assert_eq!(message.content.attachments.len(), 2);
+    assert_eq!(message.content.attachments.len(), 3);
+    // Only a message that travels unpacked may call itself one.
+    assert!(!String::from_utf8_lossy(&raw).contains("message/rfc822"));
     for (index, (name, data)) in files.iter().enumerate() {
         let file = MimeParser.attached_file(&raw, index).expect("a file");
         assert_eq!((file.name.as_str(), file.data.as_slice()), (*name, *data));

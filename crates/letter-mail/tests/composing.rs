@@ -110,7 +110,8 @@ fn formatted_text_travels_beside_the_same_words_as_text() {
 #[test]
 fn a_forwarded_design_keeps_its_look_and_both_messages_keep_their_pictures() {
     let theirs = "<!DOCTYPE html><html><head><meta charset=\"windows-1251\"><title>Offer</title>\
-        <style>.price{color:red}</style></head><body bgcolor=\"#eeeeee\" onload=\"x()\">\
+        <style>.price{color:red}</style>\
+        <style media='print'>.price{display:none}</style></head><body bgcolor=\"#eeeeee\" onload=\"x()\">\
         </div></blockquote><table><tr><td class='price' title='a \"b\"'>100\
         <img src=\"cid:logo%40mail\"><script>x()</script></body></html>";
     let (_, read) = compose(Draft {
@@ -146,6 +147,7 @@ fn a_forwarded_design_keeps_its_look_and_both_messages_keep_their_pictures() {
     let markup = &html.markup;
     let head = markup.find("</head>").expect("a head");
     assert!(markup[..head].contains(".price{color:red}"));
+    assert!(markup[..head].contains("<style media=\"print\">.price{display:none}"));
     assert!(
         markup.contains("<div style=\"background-color:#eeeeee;\">"),
         "{markup}"
@@ -209,6 +211,23 @@ fn an_attached_original_arrives_byte_for_byte_with_all_its_headers() {
             assert_eq!(top.contains(&header), encoding == "8bit");
         }
     }
+}
+
+#[test]
+fn a_sent_mail_passed_on_as_a_file_does_not_name_its_blind_copies() {
+    let sent = "BCC: Hidden\r\n <hidden@example.net>,\r\n\tother@example.net\r\n\
+        Subject: Offer\r\n\r\nBcc: is a word here\r\n";
+    let (raw, _) = compose(Draft {
+        original: Some(Original::Attached(AttachedFile {
+            name: "Offer".into(),
+            data: sent.into(),
+        })),
+        ..Draft::default()
+    });
+
+    let file = MimeParser.attached_file(&raw, 0).expect("the original");
+    let kept = "Subject: Offer\r\n\r\nBcc: is a word here\r\n";
+    assert_eq!(String::from_utf8_lossy(&file.data), kept);
 }
 
 #[test]

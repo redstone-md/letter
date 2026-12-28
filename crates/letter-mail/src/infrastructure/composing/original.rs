@@ -56,3 +56,38 @@ fn quoted(text: &str) -> String {
         .collect();
     lines.join("\n")
 }
+
+/// The source of an attached message without its `Bcc` header, which only the
+/// user's own copy of a sent message has. Every other byte stays.
+pub(super) fn without_blind_copies(source: &[u8]) -> Vec<u8> {
+    let mut kept = Vec::with_capacity(source.len());
+    let mut rest = source;
+    let mut is_inside = false;
+    let mut is_blind = false;
+    while !rest.is_empty() {
+        let end = rest.iter().position(|byte| *byte == b'\n');
+        let (line, after) = rest.split_at(end.map_or(rest.len(), |at| at + 1));
+        let is_empty = line.trim_ascii().is_empty();
+        // A folded header goes on in lines that begin with a space.
+        let goes_on = line.starts_with(b" ") || line.starts_with(b"\t");
+        if is_empty && is_inside && !goes_on {
+            break;
+        }
+        is_inside |= !is_empty;
+        if !goes_on {
+            is_blind = is_blind_copy(line);
+        }
+        if !is_blind {
+            kept.extend_from_slice(line);
+        }
+        rest = after;
+    }
+    kept.extend_from_slice(rest);
+    kept
+}
+
+fn is_blind_copy(line: &[u8]) -> bool {
+    let name = line.split(|byte| *byte == b':').next().unwrap_or_default();
+    let name = name.trim_ascii_end();
+    name.eq_ignore_ascii_case(b"Bcc") || name.eq_ignore_ascii_case(b"Resent-Bcc")
+}

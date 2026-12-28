@@ -59,6 +59,12 @@ fn an_unfinished_draft_can_be_copied_but_not_sent() {
 
     assert_ne!(copies[0].rfc_id, copies[1].rfc_id);
     assert!(String::from_utf8_lossy(&copies[0].raw).contains("hidden@example.net"));
+    // A copy that quietly lost somebody would be sent to too few.
+    let unfinished = Draft {
+        bcc: Address::parse_list("hidden@example.net, hid"),
+        ..draft.clone()
+    };
+    assert!(MimeComposer.draft_copy(&account(), &unfinished).is_err());
     let empty = Draft {
         bcc: Vec::new(),
         ..draft
