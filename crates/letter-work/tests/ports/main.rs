@@ -8,4 +8,5 @@ mod history;
 mod mailbox;
 mod reach;
 mod recovery;
+mod snapshots;
 mod support;

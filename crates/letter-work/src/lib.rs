@@ -12,5 +12,6 @@ mod recovery;
 mod store;
 
 pub use error::WorkError;
+pub use infrastructure::snapshots::CaseSnapshot;
 pub use recovery::Recovery;
 pub use store::WorkStore;
