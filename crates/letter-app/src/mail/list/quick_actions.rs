@@ -38,7 +38,7 @@ const DELETE: (IconName, &str, &str, Act) = (
     Session::delete_current,
 );
 const TO_INBOX: (IconName, &str, &str, Act) =
-    (IconName::Inbox, "bulk.to_inbox", "", |session, cx| {
+    (IconName::Inbox, "list.many.to_inbox", "", |session, cx| {
         session.move_current(FolderRole::Inbox, cx);
     });
 

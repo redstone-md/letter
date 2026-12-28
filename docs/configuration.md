@@ -36,6 +36,7 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `appearance.theme` | `"airmail"` | Theme id: its file name without `.toml` |
 | `appearance.density` | `"compact"` | Or `"comfortable"`, with higher rows |
 | `appearance.layout` | `"list"` | `"list"` opens a message over the list, `"split"` beside it |
+| `appearance.shows-quiet` | `false` | Shows quiet mail one by one in the list of all mailboxes, not as a line for each day |
 | `appearance.narrow-sidebar` | `false` | Shows the sidebar as a column of icons |
 | `appearance.folded-shelf` | `false` | Leaves only the numbers of the shelf below Now |
 | `appearance.animations` | `true` | Moving and fading interface parts |

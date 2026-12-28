@@ -12,12 +12,12 @@ use crate::{
 
 fn look_of(chip: ListChip) -> (&'static str, IconName) {
     match chip {
-        ListChip::Unread => ("chips.unread", IconName::Mail),
-        ListChip::Files => ("chips.files", IconName::Paperclip),
-        ListChip::People => ("chips.people", IconName::Users),
-        ListChip::Notices => ("chips.notices", IconName::Infrastructure),
-        ListChip::Newsletters => ("chips.newsletters", IconName::Newspaper),
-        ListChip::Money => ("chips.money", IconName::Money),
+        ListChip::Unread => ("list.chips.unread", IconName::Mail),
+        ListChip::Files => ("list.chips.files", IconName::Paperclip),
+        ListChip::People => ("list.chips.people", IconName::Users),
+        ListChip::Notices => ("list.chips.notices", IconName::Infrastructure),
+        ListChip::Newsletters => ("list.chips.newsletters", IconName::Newspaper),
+        ListChip::Money => ("list.chips.money", IconName::Money),
     }
 }
 

@@ -3,72 +3,14 @@
 
 use std::{sync::Arc, time::Instant};
 
-use gpui::Context;
+use gpui::{AppContext, Context};
 use letter_mail::{Flag, FolderRole, MailChange, MessageId};
-use rust_i18n::t;
 
-use super::state::ListState;
+use super::{question::Question, state::ListState};
 use crate::{
     app::dispatch::DELETE_HOLD,
     session::{Page, Session},
-    shared::plural::plural,
 };
-
-/// Something that would happen to many messages, or to some for ever.
-#[derive(Debug, Clone)]
-pub struct Question {
-    pub change: MailChange,
-    pub ids: Arc<Vec<MessageId>>,
-    /// Where the mail goes, for a folder without a role.
-    pub target: Option<String>,
-}
-
-impl Question {
-    /// The name of the texts about it, below `bulk`.
-    fn topic(&self) -> &'static str {
-        match self.change {
-            MailChange::Seen(true) => "seen",
-            MailChange::Seen(false) => "unseen",
-            MailChange::Flagged(_) => "starred",
-            MailChange::Move(FolderRole::Archive) => "archive",
-            MailChange::Move(FolderRole::Trash) => "trash",
-            MailChange::Move(_) | MailChange::MoveTo(_) => "move",
-            MailChange::Delete => "erase",
-        }
-    }
-
-    fn words(&self, form: &str) -> String {
-        let count = plural("list.of_mail", self.ids.len() as u64);
-        let key = format!("bulk.{form}.{}", self.topic());
-        t!(key, count = count, folder = self.folder()).into_owned()
-    }
-
-    fn folder(&self) -> String {
-        match (&self.target, &self.change) {
-            (Some(name), _) => name.clone(),
-            (None, MailChange::Move(role)) => t!(format!("folder.{}", role.as_str())).into_owned(),
-            _ => String::new(),
-        }
-    }
-
-    /// `Move 641 mails to the archive?`
-    pub fn asks(&self) -> String {
-        self.words("ask")
-    }
-
-    /// The word on the button.
-    pub fn verb(&self) -> String {
-        self.words("verb")
-    }
-
-    fn done(&self) -> String {
-        self.words("done")
-    }
-
-    pub fn is_final(&self) -> bool {
-        self.change == MailChange::Delete
-    }
-}
 
 impl Session {
     /// What waits for a yes under the list on screen.
@@ -87,7 +29,7 @@ impl Session {
     /// the key means the row under the cursor.
     pub fn act_on_selection(&mut self, change: MailChange, cx: &mut Context<Self>) -> bool {
         let ids = self.selected_messages();
-        if ids.is_empty() || self.mail.is_reading {
+        if ids.is_empty() || self.is_list_covered() {
             return false;
         }
         self.act_on_many(ids.into(), change, None, cx);
@@ -105,6 +47,7 @@ impl Session {
             change,
             ids,
             target,
+            accounts: Vec::new(),
         };
         if question.is_final() || self.is_out_of_sight(&question.ids) {
             return self.ask_first(question, cx);
@@ -113,7 +56,7 @@ impl Session {
     }
 
     fn ask_first(&mut self, question: Question, cx: &mut Context<Self>) {
-        if self.mail.is_reading && self.is_wide() {
+        if self.is_list_covered() {
             // The question stands below the list.
             self.close_reader(cx);
         }
@@ -123,8 +66,33 @@ impl Session {
             *state = ListState::default();
             state.of = listed;
         }
+        let (ids, is_final) = (question.ids.clone(), question.is_final());
         state.question = Some(question);
         cx.notify();
+        if is_final {
+            self.look_whose(ids, cx);
+        }
+    }
+
+    /// Adds to the question whose mail it is about.
+    fn look_whose(&mut self, ids: Arc<Vec<MessageId>>, cx: &mut Context<Self>) {
+        let store = self.services.store.clone();
+        let asked = ids.clone();
+        let reading = cx.background_spawn(async move { store.accounts_of(&asked) });
+        cx.spawn(async move |this, cx| {
+            let found = reading.await;
+            this.update(cx, |session, cx| {
+                let question = session.area_mut::<ListState>().question.as_mut();
+                match (question.filter(|it| Arc::ptr_eq(&it.ids, &ids)), found) {
+                    (Some(question), Ok(accounts)) => question.accounts = accounts,
+                    (_, Err(error)) => session.report(error),
+                    (None, _) => {}
+                }
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
     }
 
     /// Yes to what was asked. False when nothing was.
@@ -170,7 +138,7 @@ impl Session {
     /// unread when all of it is read.
     pub(super) fn toggle_seen(&mut self, cx: &mut Context<Self>) {
         let mut ids = self.selected_messages();
-        let is_selection = !ids.is_empty() && !self.mail.is_reading;
+        let is_selection = !ids.is_empty() && !self.is_list_covered();
         if !is_selection {
             ids = Vec::from_iter(self.current_message());
         }
@@ -196,6 +164,7 @@ impl Session {
                     change,
                     ids,
                     target: None,
+                    accounts: Vec::new(),
                 },
                 cx,
             );
@@ -212,6 +181,11 @@ impl Session {
             self.take_rows_off(&ids, cx);
             if self.mail.selected.is_some_and(|id| ids.contains(&id)) {
                 self.close_reader(cx);
+                if is_final {
+                    // Nothing is left to slide away or to be read again.
+                    self.mail.selected = None;
+                    self.mail.thread.clear();
+                }
             }
         } else {
             self.show_marks(&change, &ids);

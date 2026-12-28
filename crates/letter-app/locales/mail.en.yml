@@ -10,9 +10,7 @@ list:
   check: unclear
   cut_search: "These are the newest %{count} messages. Search for more words to see the others."
   unread: unread
-  found: "Found %{count}"
-  found_many: "Found more than %{count}"
-  cut: "These are the newest %{count} messages. Search finds older ones."
+  found: Search results
   checked: "Checked %{time}."
   split: Show messages beside the list
   wide: Show messages over the list
@@ -54,6 +52,60 @@ list:
   to: "to %{names}"
   to_nobody: nobody yet
   unfold: Show
+  many:
+    selected: "%{count} selected"
+    beyond:
+      one: "%{count} is out of sight"
+      few: "%{count} are out of sight"
+      many: "%{count} are out of sight"
+    alike: "All from %{name}: %{count}"
+    seen: Read
+    move: Move
+    to_inbox: To the inbox
+    for_ever: "%{account}, on the server too."
+    several:
+      one: "%{count} mailbox"
+      few: "%{count} mailboxes"
+      many: "%{count} mailboxes"
+    too_late: Some of it was already deleted on the server.
+    where: "Where to move %{count}?"
+    find_folder: Name of the folder
+    no_folder: No folder has this name.
+    more_folders:
+      one: "%{count} more folder"
+      few: "%{count} more folders"
+      many: "%{count} more folders"
+    ask:
+      archive: "Archive %{count}?"
+      trash: "Move %{count} to the trash?"
+      move: "Move %{count} to %{folder}?"
+      seen: "Mark %{count} as read?"
+      unseen: "Mark %{count} as unread?"
+      starred: "Change the star of %{count}?"
+      erase: "Delete %{count} for ever?"
+    verb:
+      archive: Archive
+      trash: Move to trash
+      move: Move
+      seen: Mark as read
+      unseen: Mark as unread
+      starred: Change
+      erase: Delete for ever
+    done:
+      archive: "Archived: %{count}"
+      trash: "Moved to the trash: %{count}"
+      move: "Moved to %{folder}: %{count}"
+      seen: "Marked as read: %{count}"
+      unseen: "Marked as unread: %{count}"
+      starred: "Star changed: %{count}"
+      erase: "Deleted: %{count}"
+  chips:
+    unread: Unread
+    files: With files
+    people: People
+    notices: Notices
+    newsletters: Newsletters
+    money: Money
 mail:
   expand: Show the whole message
   choose: Choose a message to read it

@@ -98,7 +98,7 @@ impl Session {
     }
 
     fn leap(&mut self, leap: Leap, cx: &mut Context<Self>) -> bool {
-        let has_list = self.page == Page::Mail && !self.is_messenger() && !self.mail.is_reading;
+        let has_list = self.page == Page::Mail && !self.is_messenger() && !self.is_list_covered();
         let last = self.mail.rows.len().checked_sub(1);
         let (Some(last), true) = (last, has_list) else {
             return false;

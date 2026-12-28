@@ -1,10 +1,12 @@
 //! Folders into which mail can go.
 
+use gpui::Context;
 use letter_accounts::AccountId;
 use letter_mail::{FolderRole, MailChange, MailFolder};
 use rust_i18n::t;
 
-use crate::shared::ui::IconName;
+use super::state::ListState;
+use crate::{session::Session, shared::ui::IconName};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Target {
@@ -53,6 +55,32 @@ pub fn targets(
         icon: IconName::Folder,
     }));
     targets
+}
+
+impl Session {
+    /// Asks where the ticked mail goes, or the row under the cursor.
+    pub(super) fn choose_folder(&mut self, cx: &mut Context<Self>) {
+        let mut ids = self.selected_messages();
+        if ids.is_empty() || self.is_list_covered() {
+            ids = Vec::from_iter(self.current_message());
+        }
+        if !ids.is_empty() {
+            self.area_mut::<ListState>().moving = Some(ids.into());
+            cx.notify();
+        }
+    }
+
+    /// Closes the sheet. False when it was not open.
+    pub fn stop_choosing_folder(&mut self, cx: &mut Context<Self>) -> bool {
+        let is_open = self
+            .area::<ListState>()
+            .is_some_and(|state| state.moving.is_some());
+        if is_open {
+            self.area_mut::<ListState>().moving = None;
+            cx.notify();
+        }
+        is_open
+    }
 }
 
 #[cfg(test)]

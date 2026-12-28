@@ -54,32 +54,6 @@ pub struct MoveSheet {
     chosen: usize,
 }
 
-impl Session {
-    /// Asks where the ticked mail goes, or the row under the cursor.
-    pub(super) fn choose_folder(&mut self, cx: &mut Context<Self>) {
-        let mut ids = self.selected_messages();
-        if ids.is_empty() || self.mail.is_reading {
-            ids = Vec::from_iter(self.current_message());
-        }
-        if !ids.is_empty() {
-            self.area_mut::<ListState>().moving = Some(ids.into());
-            cx.notify();
-        }
-    }
-
-    /// Closes the sheet. False when it was not open.
-    pub fn stop_choosing_folder(&mut self, cx: &mut Context<Self>) -> bool {
-        let is_open = self
-            .area::<ListState>()
-            .is_some_and(|state| state.moving.is_some());
-        if is_open {
-            self.area_mut::<ListState>().moving = None;
-            cx.notify();
-        }
-        is_open
-    }
-}
-
 impl MoveSheet {
     pub fn new(
         session: Entity<Session>,
@@ -89,7 +63,7 @@ impl MoveSheet {
     ) -> Self {
         cx.observe_in(&session, window, Self::follow_session)
             .detach();
-        let field = cx.new(|cx| TextField::new(t!("bulk.find_folder"), cx));
+        let field = cx.new(|cx| TextField::new(t!("list.many.find_folder"), cx));
         cx.subscribe(&field, |this, _, event, cx| {
             match event {
                 TextFieldEvent::Changed => this.chosen = 0,
@@ -247,7 +221,7 @@ impl MoveSheet {
                 .px(dp(10.))
                 .py(dp(6.))
                 .text_color(palette.muted)
-                .child(t!("bulk.no_folder").into_owned())
+                .child(t!("list.many.no_folder").into_owned())
         });
         div()
             .p(dp(20.))
@@ -272,7 +246,7 @@ impl MoveSheet {
                     .px(dp(10.))
                     .type_note()
                     .text_color(palette.muted)
-                    .child(plural("bulk.more_folders", hidden as u64))
+                    .child(plural("list.many.more_folders", hidden as u64))
             }))
     }
 }
@@ -283,7 +257,7 @@ impl Render for MoveSheet {
             return div();
         }
         let count = plural("list.of_mail", self.ids.len() as u64);
-        let title = SharedString::from(t!("bulk.where", count = count).into_owned());
+        let title = SharedString::from(t!("list.many.where", count = count).into_owned());
         let sheet = self.sheet(&title, cx);
         let session = self.session.clone();
         let close = move |_: &mut Window, cx: &mut App| {

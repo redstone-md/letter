@@ -25,7 +25,7 @@ pub struct ListState {
     pub(super) of: Option<ListKey>,
     alike: Option<Alike>,
     /// What waits for a yes.
-    pub(super) question: Option<super::bulk::Question>,
+    pub(super) question: Option<super::question::Question>,
     /// Mail for which a folder is being chosen.
     pub(super) moving: Option<Arc<Vec<MessageId>>>,
 }
@@ -57,6 +57,11 @@ impl Session {
         (alike.ids.len() > ticked).then_some(alike)
     }
 
+    /// An open mail stands over the list, and keys are about that mail.
+    pub(super) fn is_list_covered(&self) -> bool {
+        self.mail.is_reading && self.is_wide()
+    }
+
     fn change_selection(&mut self, cx: &mut Context<Self>, change: impl FnOnce(&mut Selection)) {
         if self.page != Page::Mail || self.is_messenger() {
             return;
@@ -79,7 +84,7 @@ impl Session {
 
     /// X ticks the row under the cursor.
     pub(super) fn toggle_current(&mut self, cx: &mut Context<Self>) {
-        if let Some(id) = self.current_message().filter(|_| !self.mail.is_reading) {
+        if let Some(id) = self.current_message().filter(|_| !self.is_list_covered()) {
             self.toggle_selected(id, cx);
         }
     }
@@ -93,7 +98,7 @@ impl Session {
 
     /// Shift with an arrow takes the next row along.
     pub(super) fn select_step(&mut self, forward: bool, cx: &mut Context<Self>) {
-        if self.page != Page::Mail || self.mail.is_reading {
+        if self.page != Page::Mail || self.is_list_covered() {
             return;
         }
         let Some(from) = self.mail.cursor.filter(|id| self.position(*id).is_some()) else {
@@ -115,7 +120,7 @@ impl Session {
 
     /// Ctrl+A takes the whole view, also what was never on the screen.
     pub(super) fn select_all(&mut self, cx: &mut Context<Self>) {
-        if self.mail.is_reading {
+        if self.is_list_covered() {
             return;
         }
         if !self.mail.rows.order().is_whole() {

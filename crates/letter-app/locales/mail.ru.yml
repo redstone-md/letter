@@ -10,9 +10,7 @@ list:
   check: непонятное
   cut_search: "Здесь последние %{count} писем. Уточните запрос, чтобы увидеть остальные."
   unread: не прочитано
-  found: "Найдено %{count}"
-  found_many: "Найдено больше %{count}"
-  cut: "Здесь последние %{count} писем. Более старые найдёт поиск."
+  found: Найдено
   checked: "Проверено %{time}."
   split: Показывать письма рядом со списком
   wide: Показывать письма поверх списка
@@ -54,6 +52,60 @@ list:
   to: "кому: %{names}"
   to_nobody: пока никому
   unfold: Показать
+  many:
+    selected: "Выбрано %{count}"
+    beyond:
+      one: "%{count} за краем экрана"
+      few: "%{count} за краем экрана"
+      many: "%{count} за краем экрана"
+    alike: "Все от %{name}: %{count}"
+    seen: Прочитано
+    move: Переместить
+    to_inbox: Во входящие
+    for_ever: "%{account}, и на сервере тоже."
+    several:
+      one: "%{count} ящик"
+      few: "%{count} ящика"
+      many: "%{count} ящиков"
+    too_late: Часть писем уже удалена на сервере.
+    where: "Куда переместить %{count}?"
+    find_folder: Название папки
+    no_folder: Папки с таким названием нет.
+    more_folders:
+      one: "Ещё %{count} папка"
+      few: "Ещё %{count} папки"
+      many: "Ещё %{count} папок"
+    ask:
+      archive: "Убрать в архив %{count}?"
+      trash: "Переместить в корзину %{count}?"
+      move: "Переместить %{count} в папку «%{folder}»?"
+      seen: "Отметить прочитанными %{count}?"
+      unseen: "Отметить непрочитанными %{count}?"
+      starred: "Изменить звёздочку у %{count}?"
+      erase: "Удалить навсегда %{count}?"
+    verb:
+      archive: В архив
+      trash: В корзину
+      move: Переместить
+      seen: Прочитано
+      unseen: Не прочитано
+      starred: Изменить
+      erase: Удалить навсегда
+    done:
+      archive: "В архиве: %{count}"
+      trash: "В корзине: %{count}"
+      move: "В папке «%{folder}»: %{count}"
+      seen: "Прочитано: %{count}"
+      unseen: "Не прочитано: %{count}"
+      starred: "Звёздочка изменена: %{count}"
+      erase: "Удалено: %{count}"
+  chips:
+    unread: Непрочитанные
+    files: С файлами
+    people: Люди
+    notices: Уведомления
+    newsletters: Рассылки
+    money: Деньги
 mail:
   expand: Показать письмо целиком
   choose: Выберите письмо, чтобы прочитать его

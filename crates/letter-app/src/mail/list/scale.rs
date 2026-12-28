@@ -12,7 +12,7 @@ use rust_i18n::t;
 
 use super::{
     ListPane,
-    lines::{Mark, with_room},
+    marks::{Mark, with_room},
 };
 use crate::shared::{
     dates::DateLabel,

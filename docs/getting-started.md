@@ -148,7 +148,12 @@ Use Cmd instead of Ctrl on macOS.
 | R | Reply |
 | O | Open the saved address of their panel |
 | P | Star |
-| E, Delete | Archive, delete |
+| E, Delete | Archive, delete; in the trash Delete is for ever and asks first |
+| X | Tick the mail; E, M, V and Delete then mean all ticked ones |
+| Shift+↑, Shift+↓, Ctrl+A | Tick a range, or the whole list |
+| M | Read or unread |
+| V | Move to a folder |
+| Home, End, Page Up, Page Down | Go through the list |
 | G, then N M P | Now, mail, messenger |
 | G, then U L D A | Unclear, later, drafts, accounts |
 | G, then T | Top of the list |
@@ -156,8 +161,8 @@ Use Cmd instead of Ctrl on macOS.
 | Escape | One step back |
 
 Letters act outside of text fields, and on every keyboard layout. When several
-letters come as fast as typing, Letter takes back what they did and offers to
-search for the word.
+letters come as fast as typing, Letter takes back what they did, returns to where
+you were and offers to search for the word.
 
 ## Known limits
 

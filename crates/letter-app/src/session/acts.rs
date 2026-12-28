@@ -139,7 +139,7 @@ impl Session {
         };
         self.write_down(work, cx, |session, is_all, cx| {
             if is_all == Some(false) {
-                session.inform(t!("bulk.too_late"), cx);
+                session.inform(t!("list.many.too_late"), cx);
             }
             session.synchronize(cx);
             session.carry(None, cx);

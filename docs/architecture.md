@@ -91,6 +91,13 @@ deleting change the visible list at once; the server is told afterwards. What it
 refuses comes back into the list and is named in the title bar. Search has a
 reading connection of its own, so a list never waits for it.
 
+A list holds the order of all its messages and few of the messages themselves. The
+number of a message holds the time of its arrival, so its order, its day and its
+time are known before it is read. `MailStore::list_ids` reads the first page and then
+the whole order, `session/paging.rs` the rows around the screen, and
+`shared/ui/long_list.rs` draws the lines in sight. What is done to many messages
+goes through `mail/list/bulk.rs`, which asks when the eye cannot check it.
+
 An `Area` brings a page, letters, a part of the settings or something that floats
 above the window. It stands in one module, and `areas::ALL` names it once.
 

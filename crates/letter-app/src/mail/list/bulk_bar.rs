@@ -9,7 +9,7 @@ use gpui::{
 use letter_mail::{FolderRole, MailChange};
 use rust_i18n::t;
 
-use super::{ListPane, bulk::Question};
+use super::{ListPane, question::Question};
 use crate::{
     session::Session,
     shared::{
@@ -30,12 +30,17 @@ const ACTS: [(IconName, &str, &str, Act); 4] = [
     (IconName::Archive, "action.archive", "E", |session, cx| {
         session.act_on_selection(MailChange::Move(FolderRole::Archive), cx);
     }),
-    (IconName::MailOpen, "bulk.seen", "M", |session, cx| {
+    (IconName::MailOpen, "list.many.seen", "M", |session, cx| {
         session.toggle_seen(cx);
     }),
-    (IconName::FolderInput, "bulk.move", "V", |session, cx| {
-        session.choose_folder(cx);
-    }),
+    (
+        IconName::FolderInput,
+        "list.many.move",
+        "V",
+        |session, cx| {
+            session.choose_folder(cx);
+        },
+    ),
     (IconName::Trash, "action.delete", "Del", |session, cx| {
         session.delete_current(cx);
     }),
@@ -88,11 +93,11 @@ impl ListPane {
             div()
                 .pr(dp(10.))
                 .text_color(palette.bulk_muted)
-                .child(plural("bulk.beyond", beyond as u64))
+                .child(plural("list.many.beyond", beyond as u64))
         });
         let alike = session.alike().filter(|_| has_words).map(|alike| {
             let count = grouped(alike.ids.len() as u64);
-            let words = t!("bulk.alike", name = alike.name, count = count);
+            let words = t!("list.many.alike", name = alike.name, count = count);
             self.button(
                 "alike",
                 None,
@@ -120,7 +125,7 @@ impl ListPane {
                         .pl(dp(12.))
                         .pr(dp(10.))
                         .font_weight(gpui::FontWeight::SEMIBOLD)
-                        .child(t!("bulk.selected", count = count).into_owned()),
+                        .child(t!("list.many.selected", count = count).into_owned()),
                 )
                 .children(beyond)
                 .children(alike)
@@ -135,33 +140,47 @@ impl ListPane {
         let yes: Act = |session, cx| {
             session.answer_question(cx);
         };
-        let note = question.is_final().then(|| {
-            div()
-                .min_w_0()
-                .truncate()
-                .pr(dp(10.))
-                .text_color(palette.bulk_muted)
-                .child(t!("bulk.for_ever").into_owned())
-        });
-        bar(palette)
+        let note = question
+            .whose()
+            .map(|whose| div().text_color(palette.bulk_muted).child(whose));
+        let text = div()
+            .min_w_0()
+            .flex_1()
+            .px(dp(12.))
+            .flex()
+            .flex_wrap()
+            .gap_x(dp(10.))
+            .whitespace_normal()
             .child(
                 div()
-                    .min_w_0()
-                    .truncate()
-                    .pl(dp(12.))
-                    .pr(dp(10.))
                     .font_weight(gpui::FontWeight::SEMIBOLD)
                     .child(question.asks()),
             )
-            .children(note)
-            .child(div().flex_1())
+            .children(note);
+        let answers = div()
+            .flex()
+            .flex_none()
+            .items_center()
             .child(
                 self.button("yes", None, question.verb(), Some("Enter"), yes, cx)
                     .track_focus(&self.yes)
                     .bg(palette.on_bulk.opacity(0.14))
                     .mr(dp(6.)),
             )
-            .child(self.close_button(cx))
+            .child(self.close_button(cx));
+        let bar = bar(palette);
+        if self.session.read(cx).is_wide() {
+            bar.child(text).child(answers)
+        } else {
+            // The words need the whole width beside an open mail.
+            bar.h_auto()
+                .py(dp(8.))
+                .flex_col()
+                .items_stretch()
+                .gap(dp(6.))
+                .child(text.flex_none())
+                .child(answers.justify_end())
+        }
     }
 
     fn close_button(&self, cx: &Context<Self>) -> AnyElement {
