@@ -37,6 +37,25 @@ pub struct ApprovedText {
     pub ended_by: Vec<TextKey>,
 }
 
+impl ApprovedText {
+    /// The user says in the preview whether a mail may lack this sentence. One
+    /// that no example had stays unknown.
+    pub fn require(&mut self, sentence: u64, is_required: bool) {
+        for part in &mut self.parts {
+            if part.known.binary_search(&sentence).is_err() {
+                continue;
+            }
+            match (part.required.binary_search(&sentence), is_required) {
+                (Err(place), true) => part.required.insert(place, sentence),
+                (Ok(place), false) => {
+                    part.required.remove(place);
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
 /// What one displayed alternative must and may contain.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ApprovedPart {
@@ -45,7 +64,8 @@ pub struct ApprovedPart {
     pub required: Vec<u64>,
     /// Every sentence that a mail may have, the required ones included, sorted.
     pub known: Vec<u64>,
-    /// Masked pictures with their number; the same two bounds.
+    /// Masked pictures with their number; the same two bounds. A picture that
+    /// comes with the mail also stands here by its size.
     pub required_pictures: Vec<(String, u32)>,
     pub known_pictures: Vec<(String, u32)>,
     /// Registrable domains that a link may lead to, sorted.
@@ -94,7 +114,7 @@ pub enum GateAnswer {
 
 /// What has to be proven before a mail may be quiet, in the order in which it
 /// is asked.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Proven {
     /// The whole text of every alternative is here.

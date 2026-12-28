@@ -35,7 +35,7 @@ pub(crate) fn is_one(context: &Context) -> bool {
 }
 
 /// `Precedence: bulk` stands on tickets of help desks as well.
-fn is_marked(evidence: &Evidence) -> bool {
+pub(super) fn is_marked(evidence: &Evidence) -> bool {
     let bulk = &evidence.content.bulk;
     bulk.list_id.is_some() || bulk.unsubscribe.is_some()
 }
@@ -44,7 +44,7 @@ fn is_marked(evidence: &Evidence) -> bool {
 /// registrars, banks and landlords send their notices with them. So its words
 /// must be understood and ask for nothing, or it must look like the earlier
 /// ones, which always invite to something.
-pub(super) fn needs_no_look(context: &Context) -> bool {
+pub(crate) fn needs_no_look(context: &Context) -> bool {
     if !is_one(context) || context.facts.text.language.is_none() {
         return false;
     }

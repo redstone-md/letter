@@ -3,9 +3,11 @@
 use chrono::{DateTime, Utc};
 use letter_core::PortError;
 
+use super::newsletter;
 use crate::{
-    domain::{organisation::registrable_or_self, texts::resembles},
+    domain::{gate::Approved, organisation::registrable_or_self, texts::resembles},
     model::{
+        approval::Approval,
         decision::{Act, Decision, Target},
         evidence::Evidence,
         facts::Facts,
@@ -36,16 +38,32 @@ pub(crate) struct Decisions {
     /// domain.
     pub sender: Option<Decision>,
     pub marks_organisation: bool,
+    /// What approved texts say about this one.
+    pub approved: Approved,
+    /// "Newsletters are quiet", or this one is.
+    pub bulk: Option<QuietBulk>,
+}
+
+/// What makes bulk mail quiet without an approved text (5.5, way 2).
+pub(crate) struct QuietBulk {
+    pub decision: Decision,
+    /// It is about every newsletter, not about this one.
+    pub is_general: bool,
 }
 
 impl Decisions {
+    /// `approvals` are the texts of this sender that the user decided about.
     pub fn gather(
         evidence: &Evidence,
         facts: &Facts,
         history: &dyn History,
         ledger: &dyn Ledger,
+        approvals: &[Approval],
     ) -> Result<Self, PortError> {
-        let mut found = Self::default();
+        let mut found = Self {
+            approved: Approved::find(approvals, facts, evidence.seen_from()),
+            ..Self::default()
+        };
         if let Some(decision) = ledger.decision(&Target::Mail(evidence.key.clone()))? {
             match decision.content.act {
                 Act::ConfirmDate => found.confirms_date = true,
@@ -57,7 +75,7 @@ impl Decisions {
             let pin = ledger.decision(&Target::Organisation(id.clone()))?;
             found.marks_organisation = pin.is_some_and(|pin| pin.content.act == Act::Pin);
         }
-        found.read_texts(facts, history, ledger)?;
+        found.read_texts(facts, history, ledger, approvals)?;
         found.read_senders(evidence, facts, ledger)?;
         Ok(found)
     }
@@ -67,22 +85,27 @@ impl Decisions {
         facts: &Facts,
         history: &dyn History,
         ledger: &dyn Ledger,
+        approvals: &[Approval],
     ) -> Result<(), PortError> {
         let is_proven = facts.sender.standing == Standing::Proven;
+        self.text = self.approved.decision.take();
+        self.changed = self.approved.is_changed;
         for decision in ledger.text_decisions(&facts.sender.party)? {
             let Target::Text(keys) = &decision.content.target else {
                 continue;
             };
             let act = decision.content.act;
+            // Quiet needs the bounds of the text, and they stand in its approval.
+            let is_approval = approvals.iter().any(|it| it.decision == decision.id);
+            if is_approval || act == Act::Quiet {
+                continue;
+            }
             let is_same = is_same_text(facts, keys);
             if matches!(act, Act::AlwaysForward | Act::Pin) {
                 if is_same || is_alike(facts, keys, history)? {
                     keep_newest(&mut self.forward, decision);
                 }
-            } else if !matches!(
-                act,
-                Act::StayVisible | Act::Spam | Act::NotACase | Act::Quiet
-            ) {
+            } else if !matches!(act, Act::StayVisible | Act::Spam | Act::NotACase) {
                 continue;
             } else if is_same && is_proven {
                 keep_newest(&mut self.text, decision);
@@ -120,11 +143,16 @@ impl Decisions {
                 targets.push(Target::Newsletter(list.clone()));
             }
         }
+        // The last word about this sender or newsletter.
+        let mut latest = None;
         for target in targets {
             let is_organisation = matches!(target, Target::Organisation(_));
             let Some(decision) = ledger.decision(&target)? else {
                 continue;
             };
+            if !is_organisation {
+                keep_newest(&mut latest, decision.clone());
+            }
             match decision.content.act {
                 // For an organisation this only means "important".
                 Act::Pin if is_organisation => {}
@@ -135,6 +163,22 @@ impl Decisions {
                 _ => {}
             }
         }
+        self.bulk = match latest {
+            _ if !newsletter::is_marked(evidence) => None,
+            Some(decision) if decision.content.act == Act::Quiet => {
+                self.sender = None;
+                Some((decision, false))
+            }
+            Some(_) => None,
+            None => ledger
+                .decision(&Target::every_newsletter())?
+                .filter(|decision| decision.content.act == Act::Quiet)
+                .map(|decision| (decision, true)),
+        }
+        .map(|(decision, is_general)| QuietBulk {
+            decision,
+            is_general,
+        });
         Ok(())
     }
 
@@ -147,7 +191,7 @@ impl Decisions {
                 .as_ref()
                 .is_some_and(|decision| acts.contains(&decision.content.act))
         };
-        is_settled(&self.text, &[Act::StayVisible, Act::Spam])
+        is_settled(&self.text, &[Act::StayVisible, Act::Spam, Act::Quiet])
             || is_settled(&self.forward, &[Act::AlwaysForward])
             || (is_person && is_settled(&self.sender, &[Act::StayVisible]))
             || (!is_important && is_settled(&self.sender, &[Act::Spam]))

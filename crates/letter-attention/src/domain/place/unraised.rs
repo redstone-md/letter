@@ -13,6 +13,7 @@ use crate::{
         rules::{self, Hits},
     },
     model::{
+        approval::GateAnswer,
         decision::Act,
         facts::MailKind,
         finding::What,
@@ -33,6 +34,26 @@ pub(super) fn by_decision(context: &Context) -> Option<Decided> {
         _ if context.has_gap() => None,
         _ => Some(Decided::plain(Place::Ordinary, vec![reason])),
     }
+}
+
+/// Step 4. What the gate let through; the reason names the decision behind it.
+pub(super) fn quiet(context: &Context, gate: Option<&GateAnswer>) -> Option<Decided> {
+    let decisions = &context.decisions;
+    let alike = context.seen_before.saturating_add(1);
+    let decision = match gate? {
+        GateAnswer::Quiet(_) => decisions.text.as_ref()?,
+        GateAnswer::QuietBulk => &decisions.bulk.as_ref()?.decision,
+        GateAnswer::WouldBeQuiet(_) | GateAnswer::Refused(_) => return None,
+    };
+    let mut reasons = vec![decisions::reason(Rule::Decision, decision, alike)];
+    if matches!(gate, Some(GateAnswer::QuietBulk)) {
+        reasons.push(fact(Rule::Ordinary, ReasonValue::Newsletter));
+        if context.is_first_mail {
+            // The journal names every new sender that was quiet at once.
+            reasons.push(fact(Rule::Sender, ReasonValue::FirstMail));
+        }
+    }
+    Some(Decided::plain(Place::Quiet, reasons))
 }
 
 /// Step 5. The filter alone sets nobody aside.
