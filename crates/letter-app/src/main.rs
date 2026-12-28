@@ -15,6 +15,7 @@ use tracing_subscriber::EnvFilter;
 
 /// The one of glibc keeps what the first reading of a mailbox needed for as
 /// long as the program runs, and it runs all day.
+#[cfg(target_os = "linux")]
 #[global_allocator]
 static MEMORY: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
