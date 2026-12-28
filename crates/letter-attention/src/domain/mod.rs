@@ -1,6 +1,6 @@
 //! The rules themselves. One file for each concern of specification 5.
 
-mod alert_limit;
+pub mod alert_limit;
 mod automatic;
 mod cases;
 mod closing;
@@ -13,7 +13,7 @@ mod place;
 mod question;
 mod relation;
 mod rules;
-mod sender;
+pub mod sender;
 mod texts;
 
 pub use demand::WordRules;
