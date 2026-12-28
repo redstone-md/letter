@@ -22,6 +22,40 @@ read only the store, so they work offline.
   needs up to 390 MB of memory meanwhile, about 300 MB afterwards and about 245 MB after its
   next start, all without a graphics card. Then 85 MB of it draw the window.
 
+## Search
+
+`SearchQuery::parse` reads what was typed, `MailStore::find` answers it.
+
+| Typed | Finds |
+|---|---|
+| `invoice nord` | mail with both words, also as the beginning of a longer one, in subject, people, file names or text |
+| `"host nord"` | the words one after the other, as they stand |
+| `from:` `to:` `person:` | words that begin a name or an address |
+| `account:` | short name, name or address of an account, or an unmistakable beginning |
+| `case:HN-4711` | a number as a whole, also written `HN4711` |
+| `type:` | `person`, `infrastructure`, `money`, `travel`, `security`, `social`, `newsletter`, `advert`, `unknown` |
+| `place:` | `needs-me`, `unclear`, `later`, `quiet`, `spam` |
+| `is:` | `unread`, `older-unread`, `starred`, `answered`, `draft` |
+| `has:` | `file`, `picture`, `code`, `amount`, `invitation` |
+| `before:` `after:` | `2025`, `2025-11`, `2025-11-03`, `3.11.2025`; `after` includes the day |
+| `in:` | `inbox`, `sent`, `drafts`, `archive`, `spam`, `trash` or the name of a folder |
+
+- Every chip limits the result. Of several accounts, types, places or folders one
+  is enough. A part that is no query is an error with its position and limits
+  nothing.
+- Accents, ё, ґ and the apostrophe of Ukrainian make no difference. Up to three
+  letters are completed only in subject, people and file names.
+- An address that somebody has is found as it stands. Longer ones that begin with it
+  are left out then.
+- **Mistakes.** When nothing has all the words, similar ones are tried: one
+  mistake in 4 to 7 letters, two in longer words. The answer names them. Numbers
+  and words in quotes are never changed. Words of another keyboard layout are
+  offered and not taken.
+- **Counting** ends at 5,000 messages. Copies in several folders count once.
+- **What was not searched** comes with every answer for each account: mail that is
+  only on the server, mail without its text or with a part of it, and mail that
+  was not analysed. Contents of attached files are never searched.
+
 ## Synchronisation
 
 `AccountSync` runs for each account and never ends by itself.
