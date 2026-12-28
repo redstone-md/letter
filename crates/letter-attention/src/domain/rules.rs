@@ -7,7 +7,7 @@ use super::place::{
     newsletter,
 };
 use crate::model::{
-    finding::What,
+    finding::{Loss, What},
     parties::Party,
     reason::{ReasonValue, Rule},
     sender::Relation,
@@ -62,11 +62,16 @@ fn loss_and_date(context: &Context, hits: &mut Hits) {
         let is_enough = if context.is_known() && newsletter::is_one(context) {
             // News about a court or a closed bridge concerns nobody's account.
             has_both && newsletter::ends_something(context)
+        } else if newsletter::is_news(context.facts, context.manner) {
+            // An offer ends as well, and every newsletter names days.
+            newsletter::ends_something(context)
+                || context.losses().any(|(loss, _)| loss != Loss::Expires)
         } else {
             has_both || context.is_known()
         };
         if !is_enough {
-            hits.has_urgent_bulk = true;
+            hits.has_uncounted_words = true;
+            hits.has_urgent_bulk = !context.repeats_itself();
             return;
         }
     }

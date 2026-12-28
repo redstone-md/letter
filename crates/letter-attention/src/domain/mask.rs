@@ -10,7 +10,7 @@ use std::{
     sync::LazyLock,
 };
 
-use regex::{Captures, Regex};
+use regex::Regex;
 use unicode_segmentation::UnicodeSegmentation;
 
 use self::calendar::{AFTER_TIME, MONTHS, SHORT_WEEKDAYS, WEEKDAYS, unit};
@@ -20,15 +20,20 @@ mod calendar;
 mod figures;
 mod lines;
 mod links;
+mod neighbours;
 mod offsets;
 mod telling;
 mod tokens;
+mod units;
 
-use figures::{TELLING, ZERO, sign_of};
+use figures::{TELLING, sign_of};
 use lines::Before;
 pub(crate) use links::link_domain;
+pub(crate) use neighbours::loosened;
+use neighbours::{NEIGHBOURS, joined};
 use offsets::Masked;
 use tokens::{is_joint, tokens};
+pub(crate) use units::is_label;
 
 /// Stands for everything that may change from one notice to the next.
 const CHANGING: char = '#';
@@ -42,18 +47,6 @@ const MIN_NAME: usize = 3;
 const MOST_DIGITS: usize = 2;
 /// "Yes", "Not needed": it only speaks together with what stands before it.
 const SHORT_WORDS: usize = 2;
-
-/// Numbers side by side, and "1 hour 5 min", which is a longer "55 min".
-static NEIGHBOURS: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        r"(?x)
-        [\#\x{e000}]
-        (?:\x20(?:day|hour|min),?(?:\x20(?:and|a|и|і|та))?\x20[\#\x{e000}])+\x20(hour|min|sec)\b
-        |\#(?:[.,]?\s?\#)+
-        ",
-    )
-    .expect("constant pattern")
-});
 
 static PARAGRAPH: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\n\s*\n").expect("constant pattern"));
@@ -75,6 +68,8 @@ pub(crate) struct Masker {
 #[derive(Default)]
 pub(crate) struct Sentences {
     pub list: Vec<Sentence>,
+    /// The whole text in order, cut at its sentences and labels.
+    pub units: Vec<String>,
     /// False when the text was longer than Letter compares.
     pub is_complete: bool,
 }
@@ -122,10 +117,16 @@ impl Masker {
         masked.text.to_lowercase()
     }
 
+    /// The units of one line, such as a subject or a few words of the text.
+    pub fn units(&self, text: &str) -> Vec<String> {
+        units::units(&self.line(text))
+    }
+
     pub fn sentences(&self, text: &str) -> Sentences {
         let read = within(text, MAX_BYTES).replace('\r', "");
         let mut found = Sentences {
             list: Vec::new(),
+            units: Vec::new(),
             is_complete: text.len() <= MAX_BYTES,
         };
         let mut known = HashMap::new();
@@ -142,6 +143,7 @@ impl Masker {
                 if !says_something(&sentence) {
                     continue;
                 }
+                found.units.extend(units::units(&sentence));
                 let words = paragraph.get(masked.places(start, end)).unwrap_or_default();
                 let alone = sentence.clone();
                 let is_short = is_short(&sentence);
@@ -241,34 +243,11 @@ fn is_negative(before: &str, number: &str) -> bool {
             .is_none_or(|sign| sign.is_whitespace() || "([=:".contains(sign))
 }
 
-/// The same with every number alike, also none at all and the whole. Only good
-/// for finding what resembles a text, never for lowering a mail.
-pub(crate) fn loosened(mask: &str) -> String {
-    if !mask.contains(TELLING) {
-        return mask.to_owned();
-    }
-    let alike = mask.replace(TELLING, "#");
-    NEIGHBOURS.replace_all(&alike, joined).into_owned()
-}
-
-/// What stands for numbers side by side.
-fn joined(numbers: &Captures<'_>) -> String {
-    let sign = if numbers[0].contains(CHANGING) {
-        CHANGING
-    } else {
-        ZERO
-    };
-    match numbers.get(1) {
-        Some(unit) => format!("{sign} {}", unit.as_str()),
-        None => sign.to_string(),
-    }
-}
-
 fn is_number(sign: char) -> bool {
     sign == CHANGING || TELLING.contains(&sign)
 }
 
-fn is_mark(sign: char) -> bool {
+pub(crate) fn is_mark(sign: char) -> bool {
     sign.is_alphanumeric() || is_number(sign)
 }
 

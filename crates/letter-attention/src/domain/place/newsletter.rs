@@ -2,11 +2,12 @@
 
 use std::collections::HashSet;
 
-use letter_core::PortError;
-
 use super::context::Context;
 use crate::{
-    domain::structure::names_address,
+    domain::{
+        habit::{Habit, Manner},
+        structure::names_address,
+    },
     model::{
         deadline::DeadlineBasis,
         evidence::Evidence,
@@ -14,18 +15,23 @@ use crate::{
         finding::{Finding, Loss, What},
         text::TextPrint,
     },
-    ports::history::History,
 };
 
-/// Earlier texts of the sender that are compared.
-const MOST_TEXTS: usize = 50;
 /// One equal sentence is "Unsubscribe"; two are the frame of a newsletter.
 const SHARED: usize = 2;
 
 pub(crate) fn is_one(context: &Context) -> bool {
     // Services put the marks of a newsletter on the reports of their machines.
     let is_report = context.losses().any(|(loss, _)| loss == Loss::Fault);
-    !is_report && goes_to_many(context.evidence, context.facts)
+    !is_report
+        && !is_news(context.facts, context.manner)
+        && goes_to_many(context.evidence, context.facts)
+}
+
+/// Whoever repeats himself has no issues, so what he never wrote is news. Offers
+/// and voices of a network are new each time.
+pub(crate) fn is_news(facts: &Facts, manner: Manner) -> bool {
+    facts.kind == MailKind::Newsletter && manner == Manner::Surprising
 }
 
 /// It bears the marks of a newsletter and speaks like one.
@@ -47,7 +53,14 @@ pub(super) fn is_marked(evidence: &Evidence) -> bool {
 /// registrars, banks and landlords send their notices with them. So its words
 /// must be understood and ask for nothing, or it must look like the earlier
 /// ones, which always invite to something.
-pub(crate) fn needs_no_look(context: &Context) -> bool {
+pub(super) fn needs_no_look(context: &Context) -> bool {
+    let is_understood = context.facts.text.language.is_some();
+    (is_one(context) && is_understood && context.repeats_itself()) || asks_for_nothing(context)
+}
+
+/// The same without the habit of the sender. That may keep a mail in the list
+/// of all mail, and never makes it quiet.
+pub(crate) fn asks_for_nothing(context: &Context) -> bool {
     if !is_one(context) || context.facts.text.language.is_none() {
         return false;
     }
@@ -60,10 +73,12 @@ pub(crate) fn needs_no_look(context: &Context) -> bool {
         .organisation
         .as_ref()
         .is_some_and(|organisation| organisation.sends_infrastructure);
-    if has(|what| *what == What::Notable) && (is_provider || !context.has_known_pattern) {
+    // The frame of a newsletter says nothing about a part nobody has seen.
+    let is_like_earlier = context.has_known_pattern && !is_news(context.facts, context.manner);
+    if has(|what| *what == What::Notable) && (is_provider || !is_like_earlier) {
         return false;
     }
-    context.has_known_pattern || !has(|what| matches!(what, What::Question | What::Request))
+    is_like_earlier || !has(|what| matches!(what, What::Question | What::Request))
 }
 
 /// "The certificate of api.example.com expires on 3 January." Registrars and
@@ -83,21 +98,14 @@ pub(super) fn notable<'a>(context: &Context<'a>) -> Option<&'a Finding> {
         .find(|found| matches!(found.what, What::Notable | What::Withdrawn))
 }
 
-/// Whether earlier mail of the sender has the same subject line or shares its
-/// frame with this one.
-pub(super) fn has_known_pattern(
-    evidence: &Evidence,
-    facts: &Facts,
-    history: &dyn History,
-) -> Result<bool, PortError> {
-    if !is_marked(evidence) {
-        return Ok(false);
-    }
-    let texts = history.texts_of(&facts.sender.party, evidence.seen_from(), MOST_TEXTS)?;
-    Ok(facts
-        .prints
-        .iter()
-        .any(|print| texts.iter().any(|known| shares_frame(print, &known.print))))
+/// Whether earlier mail of the sender shares its frame with this one.
+pub(super) fn has_known_pattern(evidence: &Evidence, facts: &Facts, habit: &Habit) -> bool {
+    let texts = &habit.texts;
+    is_marked(evidence)
+        && facts
+            .prints
+            .iter()
+            .any(|print| texts.iter().any(|known| shares_frame(print, &known.print)))
 }
 
 fn shares_frame(print: &TextPrint, known: &TextPrint) -> bool {

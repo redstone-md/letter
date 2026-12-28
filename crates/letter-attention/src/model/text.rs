@@ -41,12 +41,28 @@ pub struct TextPrint {
     /// They are not part of the key.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub picture_sizes: Vec<u64>,
-    /// The key this text would have with any other name in the place of the one
-    /// that subject and text share. Only of confirmed mail, so that nobody
-    /// else can teach what a name is.
+    /// Subject and text in small pieces, to learn how the sender writes. Only
+    /// of confirmed mail, so that nobody else can teach a habit. Empty when
+    /// there are too many.
     #[serde(default)]
-    pub frame: Option<TextKey>,
+    pub units: Vec<Unit>,
+    /// Places in `units` with a question, a demand, a date or a loss. One that
+    /// was not found again counts as `u32::MAX`.
+    #[serde(default)]
+    pub asking: Vec<u32>,
     /// Only a complete text may ever match a decision.
     #[serde(default, skip_serializing_if = "Not::not")]
     pub is_complete: bool,
+}
+
+/// A label, its value or a sentence: a short digest of the masked words, and
+/// one bit for each word, to see what several units have in common. A label has
+/// no bits. Two bare numbers keep the stored text small.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Unit(pub u32, pub u64);
+
+impl Unit {
+    pub fn is_label(self) -> bool {
+        self.1 == 0
+    }
 }

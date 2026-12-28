@@ -132,7 +132,8 @@ pub fn print(text: &str) -> TextPrint {
         link_domains: vec!["host.example".into()],
         file_types: Vec::new(),
         picture_sizes: Vec::new(),
-        frame: None,
+        units: Vec::new(),
+        asking: Vec::new(),
         is_complete: true,
     }
 }

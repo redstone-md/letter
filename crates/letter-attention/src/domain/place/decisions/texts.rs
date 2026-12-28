@@ -5,7 +5,13 @@ use letter_core::PortError;
 
 use super::{Decisions, keep_newest};
 use crate::{
-    domain::{gate, names, place::newsletter, relation::came_as_ever, texts::resembles},
+    domain::{
+        gate,
+        habit::{Habit, Manner},
+        place::newsletter,
+        relation::came_as_ever,
+        texts::resembles,
+    },
     model::{
         approval::Approval,
         decision::{Act, Decision, Target},
@@ -22,6 +28,16 @@ struct Reader<'a> {
     evidence: &'a Evidence,
     facts: &'a Facts,
     history: &'a dyn History,
+    habit: &'a Habit,
+}
+
+/// A mail beside a decided text that is not exactly it.
+enum Version {
+    Unrelated,
+    /// The same but for names and values that always change.
+    Usual,
+    /// The user has to look again.
+    Changed,
 }
 
 impl Decisions {
@@ -30,6 +46,7 @@ impl Decisions {
         evidence: &Evidence,
         facts: &Facts,
         history: &dyn History,
+        habit: &Habit,
         ledger: &dyn Ledger,
         approvals: &[Approval],
     ) -> Result<(), PortError> {
@@ -37,15 +54,16 @@ impl Decisions {
             evidence,
             facts,
             history,
+            habit,
         };
         self.text = self.approved.decision.take();
         for approval in approvals
             .iter()
             .filter(|it| gate::is_other_version(it, facts))
         {
-            let keys = &approval.text.keys;
-            self.changed |=
-                approval.act != Act::StayVisible || !reader.is_usual(&reader.decided(keys)?)?;
+            let decided = reader.decided(&approval.text.keys)?;
+            let version = reader.version(approval.act, &decided, approval.text.parts.len());
+            self.note(&version);
         }
         for decision in ledger.text_decisions(&facts.sender.party)? {
             let Target::Text(keys) = &decision.content.target else {
@@ -67,10 +85,13 @@ impl Decisions {
                 Act::StayVisible | Act::Spam | Act::NotACase => {
                     if is_same && reader.believes(act)? {
                         keep_newest(&mut self.text, decision);
-                    } else if act != Act::NotACase
-                        && (is_same || reader.is_other_version(act, keys)?)
-                    {
-                        self.changed = true;
+                    } else if act != Act::NotACase {
+                        let decided = reader.decided(keys)?;
+                        if is_same {
+                            self.note(&Version::Changed);
+                        } else if reader.is_alike(&decided) {
+                            self.note(&reader.version(act, &decided, keys.len()));
+                        }
                     }
                 }
                 _ => {}
@@ -86,6 +107,14 @@ impl Decisions {
         }
         Ok(())
     }
+
+    fn note(&mut self, version: &Version) {
+        match version {
+            Version::Unrelated => {}
+            Version::Usual => self.is_usual = true,
+            Version::Changed => self.changed = true,
+        }
+    }
 }
 
 impl Reader<'_> {
@@ -97,19 +126,28 @@ impl Reader<'_> {
                 && came_as_ever(self.evidence, &self.facts.sender, self.history)?))
     }
 
-    /// Whether the user has to look at it because it differs from what he
-    /// decided about.
-    fn is_other_version(&self, act: Act, keys: &[TextKey]) -> Result<bool, PortError> {
-        let decided = self.decided(keys)?;
-        Ok(self.is_alike(&decided) && !(act == Act::StayVisible && self.is_usual(&decided)?))
-    }
-
-    /// Every issue of a newsletter has a text of its own. To let one pass must
-    /// not hold back the next, which would pass without any decision. The same
-    /// goes for a notice with another name.
-    fn is_usual(&self, decided: &[TextPrint]) -> Result<bool, PortError> {
-        Ok(newsletter::goes_to_many(self.evidence, self.facts)
-            || names::differ_only(self.evidence, self.facts, decided, self.history)?)
+    /// What a mail is beside a text with so many displayed parts that it only
+    /// resembles. "Stay visible" must not make noise by itself: another name,
+    /// or the next issue of a newsletter, is no change.
+    fn version(&self, act: Act, decided: &[TextPrint], parts: usize) -> Version {
+        // A displayed part more or less may say something else.
+        let is_whole = self.facts.prints.len() == parts;
+        if act != Act::StayVisible || !is_whole {
+            return Version::Changed;
+        }
+        match self.habit.manner_beside(self.facts, decided) {
+            Manner::Usual { asks_anew: false } => Version::Usual,
+            Manner::Usual { .. } => Version::Unrelated,
+            // Every issue has a text of its own. To let one pass must not hold
+            // back the next, which would pass without any decision.
+            manner
+                if newsletter::goes_to_many(self.evidence, self.facts)
+                    && !newsletter::is_news(self.facts, manner) =>
+            {
+                Version::Unrelated
+            }
+            Manner::Unknown | Manner::Surprising => Version::Changed,
+        }
     }
 
     /// The decided texts are looked up as such, not as history: a decision also

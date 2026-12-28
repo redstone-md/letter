@@ -22,6 +22,8 @@ mod letters;
 mod newsletters;
 #[path = "understood/people.rs"]
 mod people;
+#[path = "understood/plain_words.rs"]
+mod plain_words;
 #[path = "understood/providers.rs"]
 mod providers;
 #[path = "understood/routine.rs"]

@@ -14,6 +14,8 @@ mod bulk;
 mod closing;
 #[path = "gate/decisions.rs"]
 mod decisions;
+#[path = "gate/habits.rs"]
+mod habits;
 #[path = "memory/history.rs"]
 mod history;
 #[path = "memory/ledger.rs"]

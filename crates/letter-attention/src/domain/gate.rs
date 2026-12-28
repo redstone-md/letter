@@ -111,7 +111,7 @@ pub(crate) fn judge(context: &Context, hits: &Hits) -> Option<GateAnswer> {
     {
         if bulk.is_general {
             // The general consent is for mail that would be ordinary anyway.
-            let is_plain = newsletter::needs_no_look(context) && !context.is_important();
+            let is_plain = newsletter::asks_for_nothing(context) && !context.is_important();
             if earlier.is_none() && is_plain {
                 return Some(GateAnswer::QuietBulk);
             }
@@ -155,7 +155,7 @@ fn is_raised(context: &Context, hits: &Hits) -> bool {
         }
         _ => false,
     };
-    hits.has_urgent_bulk
+    hits.has_uncounted_words
         || hits
             .raised
             .iter()

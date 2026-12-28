@@ -4,7 +4,7 @@ use letter_core::PortError;
 
 use super::newsletter;
 use crate::{
-    domain::{gate::Approved, organisation::registrable_or_self},
+    domain::{gate::Approved, habit::Habit, organisation::registrable_or_self},
     model::{
         approval::Approval,
         decision::{Act, Decision, Target},
@@ -32,6 +32,9 @@ pub(crate) struct Decisions {
     pub text: Option<Decision>,
     /// About a text that this one only resembles. The user has to look again.
     pub changed: bool,
+    /// The user let mail pass that differs from this one only in names and
+    /// values. That settles what such mail always asks for.
+    pub is_usual: bool,
     /// "Always bring forward" and pinned senders.
     pub forward: Option<Decision>,
     /// About everything from the address, the newsletter or, for bulk mail, the
@@ -57,6 +60,7 @@ impl Decisions {
         evidence: &Evidence,
         facts: &Facts,
         history: &dyn History,
+        habit: &Habit,
         ledger: &dyn Ledger,
         approvals: &[Approval],
     ) -> Result<Self, PortError> {
@@ -75,7 +79,7 @@ impl Decisions {
             let pin = ledger.decision(&Target::Organisation(id.clone()))?;
             found.marks_organisation = pin.is_some_and(|pin| pin.content.act == Act::Pin);
         }
-        found.read_texts(evidence, facts, history, ledger, approvals)?;
+        found.read_texts(evidence, facts, history, habit, ledger, approvals)?;
         found.read_senders(evidence, facts, ledger)?;
         Ok(found)
     }

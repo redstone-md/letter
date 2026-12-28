@@ -46,9 +46,20 @@ impl Refusals {
             // "obchod.example" is a site and no shop.
             let is_site = |span: Span| text.word(span.first).is_some_and(|it| it.contains('.'));
             for span in lexicon.find(topic, text) {
-                if thing == Thing::Service || !is_site(span) {
-                    things[span.first..=span.last].fill(Some(thing));
+                if thing == Thing::Other && is_site(span) {
+                    continue;
                 }
+                // "The attack on the server" is an attack, and only what
+                // follows it is a server.
+                let is_aimed = |index: &usize| {
+                    things[*index] == Some(Thing::Other)
+                        && text
+                            .word(index + 1)
+                            .is_some_and(|word| lexicon.vocabulary.into.has(word))
+                };
+                let aimed = (span.first..span.last).rev().find(is_aimed);
+                let first = aimed.map_or(span.first, |index| index + 1);
+                things[first..=span.last].fill(Some(thing));
             }
         }
         let (cores, denied) = Self::denials(lexicon, text);
@@ -179,9 +190,13 @@ impl Refusals {
             };
             let is_other =
                 subject.is_some_and(|(index, thing)| thing == Thing::Other && !is_cause(index));
-            let points_into = (clause..nearest)
+            // "The attack on your server web-1": the thing begins at "your".
+            let begin = (clause..nearest)
                 .rev()
-                .take(2)
+                .take_while(|index| self.things[*index] == Some(Thing::Service))
+                .last()
+                .unwrap_or(nearest);
+            let points_into = (begin.saturating_sub(2).max(clause)..nearest)
                 .filter_map(|index| text.word(index))
                 .any(|word| lexicon.vocabulary.into.has(word));
             return thing == Thing::Other || (is_other && points_into);

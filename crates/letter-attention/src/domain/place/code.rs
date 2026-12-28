@@ -69,3 +69,10 @@ static AUTHORISES: LazyLock<Regex> = LazyLock::new(|| compile(AUTH));
 pub(super) fn is_year(number: &str) -> bool {
     number.len() == 4 && (number.starts_with("19") || number.starts_with("20"))
 }
+
+/// Builds the patterns, which takes longer than reading a mail.
+pub(crate) fn prepare() {
+    for pattern in [&NAMED, &LEADING, &COUNTED, &OTHER_CODE, &AUTHORISES] {
+        LazyLock::force(pattern);
+    }
+}

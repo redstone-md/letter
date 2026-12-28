@@ -5,7 +5,11 @@ use letter_core::{Gap, PortError, SourceRange};
 
 use super::decisions::Decisions;
 use crate::{
-    domain::{cases::Joined, mask, phrase},
+    domain::{
+        cases::Joined,
+        habit::{Habit, Manner},
+        mask, phrase,
+    },
     model::{
         approval::Approval,
         deadline::{Deadline, DeadlineBasis},
@@ -46,6 +50,8 @@ pub(crate) struct Context<'a> {
     pub is_history_short: bool,
     /// The newsletter has the look of earlier ones of its sender.
     pub has_known_pattern: bool,
+    /// Whether the sender usually writes like this.
+    pub manner: Manner,
 }
 
 impl<'a> Context<'a> {
@@ -72,18 +78,20 @@ impl<'a> Context<'a> {
             (Some(read_back), Some(long_ago)) => read_back > long_ago,
             _ => true,
         };
+        let habit = Habit::of(evidence, facts, history)?;
         Ok(Self {
             evidence,
             facts,
             at,
             organisation,
-            decisions: Decisions::gather(evidence, facts, history, ledger, approvals)?,
+            decisions: Decisions::gather(evidence, facts, history, &habit, ledger, approvals)?,
             case: Joined::find(evidence, facts, ledger)?,
             is_awaited: super::decisions::is_awaited(evidence, ledger)?,
             seen_before,
             is_first_mail: history.party(&facts.sender.party, at)?.count == 0,
             is_history_short,
-            has_known_pattern: super::newsletter::has_known_pattern(evidence, facts, history)?,
+            has_known_pattern: super::newsletter::has_known_pattern(evidence, facts, &habit),
+            manner: habit.manner(facts),
         })
     }
 
@@ -162,6 +170,27 @@ impl<'a> Context<'a> {
         self.question().is_some()
             || self.deadlines().next().is_some()
             || super::newsletter::notable(self).is_some()
+    }
+
+    /// The sender wrote all of this often before, but for names and values, and
+    /// what it asks for stands in the part that never changes.
+    pub fn repeats_itself(&self) -> bool {
+        self.manner == Manner::Usual { asks_anew: false }
+    }
+
+    /// Whether it asks for something that neither the user nor repetition has
+    /// settled. No list has the words for every demand, but most of them name
+    /// a day, so a day counts too, unless it is the usual one of a notice.
+    pub fn asks_for_a_look(&self) -> bool {
+        let is_usual = matches!(self.manner, Manner::Usual { .. });
+        let mut counted = self.counted();
+        let demands = counted.any(|found| found.what == What::Demand);
+        let asks = self.question().is_some() && (demands || !self.repeats_itself());
+        let is_settled = self.decisions.is_usual;
+        !is_settled
+            && (asks
+                || self.deadlines().next().is_some()
+                || (!is_usual && super::newsletter::notable(self).is_some()))
     }
 
     /// A receipt or an absence note. Mail that a system merely marks as

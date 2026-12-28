@@ -5,13 +5,16 @@ use std::collections::{BTreeMap, HashSet};
 use letter_core::{Alternative, Attachment, Gap, MessageContent};
 use sha2::{Digest, Sha256};
 
+mod pieces;
+
+use self::pieces::Pieces;
 use super::{
     mask::{Masker, Sentence, Sentences, link_domain, loosened, within},
-    names::shared_name,
     pictures,
 };
 use crate::model::{
     facts::SenderFacts,
+    finding::Finding,
     parties::Party,
     sender::Standing,
     text::{TextKey, TextPrint},
@@ -27,6 +30,7 @@ const KEY_BYTES: usize = 16;
 pub(crate) fn prints(
     content: &MessageContent,
     sender: &SenderFacts,
+    findings: &[Finding],
     masker: &Masker,
 ) -> Vec<TextPrint> {
     let is_proven = sender.standing == Standing::Proven;
@@ -58,7 +62,8 @@ pub(crate) fn prints(
             print.is_complete &= was_read;
             print.key = key_of(&print, &sentences);
             if is_proven {
-                print.frame = frame_of(&print, &content.subject, &part.text, masker);
+                let pieces = Pieces::new(masker.units(&content.subject), sentences.units);
+                pieces.write(&mut print, content, part, findings, masker);
             }
             print
         })
@@ -77,17 +82,6 @@ pub(crate) fn wordings(
     let sentences = masker.sentences(&part.text).list;
     let hashes = print.sentences.iter().copied();
     (sentences.len() == print.sentences.len()).then(|| hashes.zip(sentences).collect())
-}
-
-/// The key of the same text with a mask over the name it shares with the subject.
-fn frame_of(print: &TextPrint, subject: &str, text: &str, masker: &Masker) -> Option<TextKey> {
-    let name = shared_name(subject, text)?;
-    let sentences = masker.sentences(&text.replace(name, "#"));
-    let framed = TextPrint {
-        subject_mask: masker.line(&subject.replace(name, "#")),
-        ..print.clone()
-    };
-    Some(key_of(&framed, &sentences))
 }
 
 fn print_of(part: &Alternative, party: &Party, sentences: &Sentences) -> TextPrint {
@@ -124,7 +118,8 @@ fn print_of(part: &Alternative, party: &Party, sentences: &Sentences) -> TextPri
         link_domains,
         file_types: Vec::new(),
         picture_sizes: Vec::new(),
-        frame: None,
+        units: Vec::new(),
+        asking: Vec::new(),
         is_complete: part.is_complete
             && sentences.is_complete
             && part.pictures.len() <= MAX_PARTS
