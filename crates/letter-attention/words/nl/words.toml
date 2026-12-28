@@ -17,10 +17,11 @@ be = [
 # As the end of a sentence: "is sinds vandaag geblokkeerd".
 locked = [
   "geblokkeerd<adj>", "gedeactiveerd<adj>", "uitgeschakeld<adj>", "afgesloten", "opgeschort<adj>", "geschorst<adj>",
-  "bevroren", "stopgezet<adj>", "stilgelegd<adj>", "afgekoppeld<adj>", "losgekoppeld<adj>", "beperkt", "ingeperkt",
+  "bevroren", "stopgezet<adj>", "stilgelegd<adj>", "afgekoppeld<adj>", "losgekoppeld<adj>", "ingeperkt",
   "onderbroken", "offline gehaald", "offline gezet", "uit de lucht gehaald", "van het net gehaald", "uitgezet",
   "gepauzeerd<adj>", "ingetrokken", "ontzegd", "geknepen", "vergrendeld<adj>", "gestaakt", "gestremd",
   "op zwart gezet", "on hold gezet", "in de wacht gezet", "geweigerd", "ingehouden", "buiten gebruik gesteld", "afgeknepen",
+  "geblokeerd<adj>", "geblokkeert", "geblokeert", "dichtgezet", "dichtgedraaid", "platgelegd",
 ]
 lock = [
   "blokkeren", "deactiveren", "uitschakelen", "afsluiten", "opschorten", "schorsen", "bevriezen", "stopzetten",
@@ -34,6 +35,7 @@ locking = [
 closed = [
   "verwijderd<adj>", "opgezegd<adj>", "gesloten", "beëindigd<adj>", "geannuleerd<adj>", "opgeheven", "ontbonden", "gewist<adj>",
   "vernietigd<adj>", "geschrapt<adj>", "uitgeschreven", "afgewezen", "geweigerd<adj>", "verbroken", "gestopt", "geroyeerd",
+  "stopgezet", "geanuleerd", "geannulleerd",
 ]
 close = [
   "verwijderen", "opzeggen", "sluiten", "beëindigen", "annuleren", "opheffen", "ontbinden", "wissen", "vernietigen",
@@ -57,6 +59,7 @@ thing = [
   "appartement", "huurwoning", "kamer", "kot", "poort", "poorten", "nummer", "lijn", "simkaart", "vergunning*",
   "*vergunning", "inschrijving", "registratie", "reservering", "bankrekening", "betaalrekening", "spaarrekening",
   "zakelijke rekening", "digid", "studiefinanciering", "dossier", "listing", "advertentieaccount", "winkel", "kentekenbewijs",
+  "lease", "leasecontract", "leaseperiode", "leaseauto", "versturen", "verzending", "samenwerking", "huur", "arbeidsovereenkomst", "zorgtoeslag",
 ]
 # What runs out on a day.
 dated = [
@@ -66,11 +69,12 @@ dated = [
   "identiteitskaart", "rijbewijs", "visum", "garantie", "server", "sleutel", "token", "tegoed", "beltegoed", "reservering",
   "vergunning*", "*vergunning", "machtiging", "account", "termijn", "*termijn", "looptijd", "proefperiode", "apk",
   "keuring", "toegang", "boeking", "volmacht", "indicatie", "verwijzing", "attest", "keuringsbewijs", "optie", "mandaat",
+  "lease", "leaseperiode", "leasecontract",
 ]
 bill = [
   "factuur", "facturen", "*factuur", "*facturen", "rekening", "rekeningen", "*nota", "nota", "nota s", "bedrag", "bedragen", "*bedrag",
   "betaling", "betalingen", "*betaling", "kosten", "*kosten", "huur", "borg", "waarborg", "termijn*", "premie", "premies", "*premie",
-  "contributie", "bijdrage", "*bijdrage", "saldo", "post", "posten", "vordering", "schuld", "boete", "boetes", "belasting",
+  "contributie", "bijdrage", "*bijdrage", "saldo", "openstaande post", "posten", "vordering", "schuld", "boete", "boetes", "belasting",
   "*belasting", "aanslag", "*aanslag", "voorschot", "geld", "lesgeld", "schoolgeld", "collegegeld", "ereloon", "aanbetaling",
 ]
 # "Wilt u ... betalen", "gelieve ... te betalen": the verb at the end.
@@ -140,10 +144,17 @@ suspended = [
   "{thing} ~~ niet (meer|langer) ~ (bereikbaar|beschikbaar|toegankelijk|gebruiken|bruikbaar|inloggen|werken|gebruikt|geldig|actief)", "{thing} ~~ (onbereikbaar|onbeschikbaar|onbruikbaar|ontoegankelijk|offline|plat|down|uit de lucht)",
   "niet (meer|langer) ~~ (inloggen|aanmelden|toegang|mailen|bellen|gebruiken|bestellen)", "(kunt|kun|kan|kunnen) ~~ (geen|niet) ~~ (inloggen|aanmelden|bestellen|betalen|afrekenen|afspraken maken|verzenden)", "(verliest|verlies|verliezen) ~~ (toegang|recht|dekking|uitkering|toeslag)", "(geen|zonder) ~ (toegang|dekking|stroom|verwarming|warm water|gas|water|elektriciteit|internet|verzekering)",
   "(klanten|bezoekers|gebruikers|niemand|leden|patiënten) ~~ (kan|kunnen) ~~ (niet|geen|meer) ~ (bestellen|betalen|afrekenen|inloggen|aanmelden|openen|kopen|bereiken)", "(klanten|bezoekers|gebruikers|niemand) (kan|kunnen) ~ (bestellen|betalen|afrekenen|inloggen|aanmelden|openen|kopen|bereiken)",
-  "(schijf|opslag*|mailbox|postvak|quotum|datalimiet|bundel|databundel|tegoed) ~~ (vol|bijna vol|overschreden|bereikt|op|opgebruikt|verbruikt)", "{job} ~~ (mislukt|gefaald|afgebroken|faalde|faalt|vastgelopen|niet ~ (gelukt|gestart|uitgevoerd|voltooid|afgerond))", "(mislukt<adj>|gefaald<adj>|afgebroken) ~ {job}",
+  "(schijf|opslag*|mailbox|postvak|quotum|datalimiet|bundel|databundel|tegoed) ~~ (vol|bijna vol|overschreden|bereikt|bijna op|raakt op|opgebruikt|verbruikt)", "{job} ~~ (mislukt|gefaald|afgebroken|faalde|faalt|vastgelopen|niet ~ (gelukt|gestart|uitgevoerd|voltooid|afgerond))", "(mislukt<adj>|gefaald<adj>|afgebroken) ~ {job}",
   "({thing}|webshop|website|site|kassa|checkout|formulier|menu|lift|verwarming|ketel) ~~ (doet het niet|werkt niet|werkt niet meer|ligt eruit|ligt plat|laadt niet|start niet|ligt stil|is stuk|is kapot|doet niets)", "(werkt|werken|doet|laadt|start|reageert|reageren) ~ {thing} ~ niet", "{thing} ~~ (werkt|werken|reageert|reageren|laadt|start) ~ niet (meer)?", "uitval van ~ {thing}", "storing ~ (in|aan|op|met) ~ {thing}", "{thing} ~~ valt ~ (weg|uit)", "(wij|we) (verliezen|lopen) ~~ (klanten|omzet|bestellingen|geld)",
   "({thing}|{matter}|bestelling|order|zending|factuur) ~~ (on hold|in de wacht|op pauze)", "{thing} ~~ (stopt|stoppen|vervalt|vervallen)", "(uitbetaling*|betaling*|uitkering*) ~~ (tegengehouden|vastgehouden|aangehouden|ingehouden|stopgezet|opgeschort)", "wij {lock} (de|het|uw|je|jullie) ~",
   "{thing} (is|wordt|zijn|worden|werd) ~ gestopt", "(terugroepactie|veiligheidsterugroepactie|productterugroeping)",
+  "{thing} ~~ (wordt|worden|is|zijn) ~ beperkt",
+  "(schakelen|zetten|draaien|sluiten|leggen) ~~ {thing} ~ (uit|af|stil|stop)", "(gaat|gaan) ~ (het licht|de stroom|het gas|de verwarming|het internet) ~ uit",
+  "{thing} ~~ niet ~ (bereikbaar|beschikbaar|toegankelijk)", "(reageert|antwoordt) ~~ niet (meer)? ~ (ping|verzoeken|http)",
+  "(is|was) (sinds|vandaag|gisteren|vannacht) ~~ niet (meer)? ~ bereikbaar", "(ligt|staat) ~~ (productie|fabriek|zaak|kassa|bouw) ~ (plat|stil)",
+  "(productie|fabriek|bouw) ~~ (ligt|staat) ~ (plat|stil)", "{thing} ~~ doet het ~~ niet", "(versturen|verzending|bezorging) ~~ {locked}",
+  "(harde schijf|schijf|ssd|raid) ~~ (geeft|heeft|meldt) ~ (fouten|storing)", "(harde schijf|schijf|ssd|raid) ~~ (uitvallen|uitgevallen|defect|kapot)",
+  "(mails|mailtjes|berichten) ~~ (in de|als) spam ~", "(mails|berichten) ~~ (komen|kwamen) ~~ niet ~ aan",
 ]
 closed = [
   "{modal} ~~ {closed} ~ (worden|zijn)", "{modal} ~~ (worden|zijn) ~ {closed}", "{be} ~~ {closed}", "{thing} ~~ {closed}", "{closed} (is|wordt|zijn|worden|werd)", "(heeft|hebben|hebt|heb) ~~ {thing} ~~ {closed}",
@@ -155,32 +166,68 @@ closed = [
   "(verliest|verlies|verliezen|kwijt) ~~ (plaats|plek|gegevens|recht|domein|domeinnaam|aanbetaling|borg|reservering|afspraak|nummer|data)", "{matter} ~~ (vervalt|vervallen|komt te vervallen|verloopt|geannuleerd)", "(vervalt|vervallen) ~ (uw|je|de|het|jullie) ~ {matter}", "(retour|terug) (naar|aan) ~ afzender", "(teruggestuurd|geretourneerd) ~ (naar)? ~ (afzender|verzender)",
   "(contract|huurcontract|overeenkomst|huurovereenkomst|arbeidsovereenkomst|polis) ~~ niet ~ (verlengd|vernieuwd|voortgezet)", "(failliet|faillissement*|curator|surseance)", "({matter}|{case}|document*|factuur|bezwaar|beroep|toeslag|vergunning) ~~ (afgewezen|geweigerd|afgekeurd|niet ~ (goedgekeurd|toegekend|geaccepteerd|aanvaard|ontvankelijk))", "(wijzen|wijst) ~~ (aanvraag|verzoek|claim|bezwaar) ~~ af", "(stoppen|stopt) (wij|we) ~~ {thing}", "(leveringsovereenkomst|dienstverlening) ~~ (eindigt|stopt)",
   "(wij|we) stoppen ~~ {thing}", "{thing} ~~ te laten (vervallen|verlopen)",
+  "(contract|samenwerking|huurcontract|arbeidsovereenkomst|proeftijd|dienstverband|overeenkomst) ~~ niet ~ (voortzetten|voortgezet|verlengen|verlengd|voort|door)",
+  "(niet|afscheid) ~ (met|van) (je|jou|u) ~ (verder|door|nemen)", "(met|van) (je|jou|u) ~ (niet verder|afscheid)", "afscheid ~ (nemen|van) ~ (je|jou|u)",
+  "(gaan|kunnen) ~~ niet met (je|jou|u) (verder|door)", "(voorgoed|definitief|permanent) ~ (kwijt|weg|verloren)",
+  "(bestanden|gegevens|foto s|mails) ~~ (kwijt|voorgoed weg|definitief weg|verloren)", "(geven|geeft) ~~ (plaats|plaatsen|plek|plekken|kamer|reservering) ~ (vrij|weg|door|af)",
+  "(volgende|ander*) ~ (aan de beurt|voor)", "(afspraak|vlucht|reis|boeking|operatie|rit|trein|bezoek|les|levering) ~~ (gaat|gaan|kan|kunnen) ~~ niet ~ door*",
+  "(afspraak|vlucht|reis|boeking|operatie) ~~ (afgezegd|afgelast|vervalt|uitvallen)", "(moeten|moet) (wij|we|ik) ~ (je|jou|u) ~ (afwijzen|afzeggen|teleurstellen)",
+  "(keuze|voorkeur) ~~ (andere|ander) (kandidaat|kandidaten|sollicitant)", "(lening|hypotheek|krediet|*aanvraag) ~~ (afgewezen|niet ~ (goedgekeurd|toegekend|akkoord))",
+  "(bezwaar|beroep|klacht|verzoek) ~~ (ongegrond|niet ontvankelijk)", "(moeten|moet) ~~ afwijzen", "(voor|gekozen) ~~ (andere|ander) (kandidaat|sollicitant) ~ (gekozen)?",
+  "(cursus|les|reis|vlucht|afspraak|training) ~~ gaat niet door", "{thing} ~~ (afgesneden|doorgesneden|dichtgezet)", "(bent|ben|is|wordt) ~ ontslagen",
+  "ontslagen (per|met ingang)", "(leggen|zetten) (we|wij) ~ werk ~ (stil|stop)", "(bestelling|opdracht) ~~ niet ~ (leveren|uitvoeren)", "{dated} ~~ niet ~ (vernieuwd|verlengd)",
+  "{dated} ~~ niet worden (vernieuwd|verlengd)",
+  "(functie|baan|afdeling|positie) ~~ (vervalt|verdwijnt|geschrapt|opgeheven)", "(haakt|haken|stapt|stappen) ~ (af|op) ~",
+  "{thing} ~~ (iemand anders|ander*) ~ (geregistreerd|overgenomen|gekocht)", "(garantie|recht) ~~ vervalt",
+  "(wij|we|ik) (hebben|heb) ~~ {matter} ~~ (ander*|volgende) ~ (gegeven|toegewezen)", "(pakket|zending|levering|brief) ~~ (vermist|verloren|kwijt|zoekgeraakt|beschadigd)",
+  "(leverancier|klant|partner|bedrijf) ~~ (failliet|insolvent)", "wegen scheiden", "(heeft|hebben) (je|jou|u) ~ uitgeschreven",
 ]
 expires = [
   "{dated} ~~ (verloopt|verlopen|vervalt|vervallen|eindigt|eindigen|ongeldig)", "(verloopt|verlopen|vervalt|eindigt) ~ {dated}", "{dated} ~~ (loopt|lopen|liep) ~~ af", "(loopt|lopen) ~ {dated} ~~ af", "(loopt|lopen) ~~ af", "{dated} ~~ afgelopen", "{dated} ~~ (aflopen|afloopt)",
-  "(vervaldatum|einddatum|verloopdatum|contracteinde|afloopdatum) ~ {dated}", "{dated} ~ (vervaldatum|einddatum|verloopdatum)", "(verliest|verliezen) ~ geldigheid", "niet (meer|langer) ~ (geldig|ondersteund)", "nog (maar|slechts|tot)? ~ geldig", "geldig tot ~ {dated}", "{dated} ~~ (geldig tot|is geldig tot|maar geldig)", "(verlenging|vernieuwing) ~ (nodig|vereist|noodzakelijk)", "(toe aan|tijd voor) ~ (verlenging|vernieuwing)", "(verlopen|vervallen) ~ {dated}",
+  "(vervaldatum|einddatum|verloopdatum|contracteinde|afloopdatum) ~ {dated}", "{dated} ~ (vervaldatum|einddatum|verloopdatum)", "(verliest|verliezen) ~ geldigheid", "niet (meer|langer) ~ (geldig|ondersteund)", "nog (maar|slechts|tot)? ~ geldig (tot|t m)?", "geldig tot ~ {dated}", "{dated} ~~ (geldig tot|geldig t m|maar geldig (tot|t m)|maar geldig)", "(verlenging|vernieuwing) ~ (nodig|vereist|noodzakelijk)", "(toe aan|tijd voor) ~ (verlenging|vernieuwing)", "(verlopen|vervallen) ~ {dated}",
+  "{thing} ~~ nog (maar|slechts)? (tot|geldig|enkele)", "{thing} ~~ (zit|zitten) ~ erop", "(zit|zitten) ~ {thing} ~ erop", "(uw|je|jouw) {thing} ~ (is|zijn) ~ vervallen",
+  "{dated} ~~ (is|raakt) ~ (vervallen|verlopen)",
+  "{dated} ~~ geldt ~ (maar|nog|slechts) ~ tot", "{thing} ~~ alleen nog ~",
 ]
 abuse = [
   "(misbruik|misbruikmelding|abuse)", "(phishing|malware|spam|botnet|aanval|aanvallen|poortscan*|brute force|virus) ~~ (vanaf|vanuit|via|door|van) ~ (uw|jouw|je|het ip|ip)", "(uw|jouw|je|jullie) ~ {thing} ~~ (gehackt|gecompromitteerd|besmet|geïnfecteerd|spam|aanval*|gekraakt)",
   "(auteursrecht*|merkenrecht*|merkinbreuk|merkrecht*|portretrecht*|plagiaat)", "(inbreuk|schending|overtreding|in strijd|schendt|overtreedt) ~~ (op|van|met) ~~ (voorwaarden|recht*|regels|beleid|reglement|huisregels|wet)", "(onrechtmatig<adj>|illegale|ongeoorloofde|verboden|ongewenste) ~ (inhoud|content|activiteit*|gebruik|e mail*|berichten)", "(klacht|klachten|melding|meldingen) ~~ (over|tegen|betreffende) ~ (uw|je|jouw|jullie|u|het ip)", "ongeautoriseerd gebruik", "(overlast|geluidsoverlast) ~~ (door|van|uit|veroorzaakt)",
   "(uw|je|jouw) ~ ({paper}|gegevens|wachtwoord|klantgegevens) ~~ (gelekt|ingezien|gestolen|buitgemaakt|op straat|getroffen|gekopieerd|verkeerde handen)",
   "(datalek|gegevenslek|datadiefstal) ~~ (u|uw|je|jouw|getroffen)",
+  "(voor|van) fraude ~", "(onbevoegd*|ongeautoriseerd*|ongeoorloofd*) ~ (toegang|persoon|personen|gebruik|inlog*)", "ingebroken in ~ (systeem|account|server)",
+  "(iemand|onbekende*) ~~ (probeerde|probeert|geprobeerd) ~~ (uw|je|jouw|in te loggen|telefoonnummer|account)",
+  "(klacht|klachten) ~ (van|door) ~ (buren|klant*|gast*|huurder*|ouders)",
 ]
 legal = [
-  "(rechtbank|kantonrechter|kantongerecht|gerechtshof|vredegerecht|vrederechter|arbeidsrechtbank|politierechtbank|ondernemingsrechtbank|rechter|rechtszaak|rechtszitting|zitting|gerechtelijk<adj>|vonnis)", "(dagvaarding|dagvaarden|gedagvaard|kort geding|geding|beslaglegging|loonbeslag|bankbeslag|beslag|dwangbevel|dwangsom|dwanginvordering|deurwaarder*|gerechtsdeurwaarder*|procesverbaal|proces verbaal|kracht van gewijsde)",
-  "(incassobureau|incassokosten|incassotraject|incassoprocedure|incassogemachtigde|invordering*|vordering|ter incasso|incasso overgedragen|naar incasso|gerechtelijke incasso)", "(naheffing*|naheffingsaanslag|bekeuring|verkeersboete|parkeerboete|cjib|verzuimboete|dwangsom|gas boete|administratieve sanctie|onmiddellijke inning|belastingverhoging)", "(juridisch<adj>|rechts*) (stappen|maatregelen|procedure|gevolgen|actie)", "(advocaat|advocaten|jurist|juristen|raadsman|advocatenkantoor)", "(namens|in opdracht van) ~ (cliënt*|cliënte|onze klant)", "(mijn|onze) cliënt*",
-  "(boekenonderzoek|belastingcontrole|fiscale controle|inspectie|controle van uw|aansprakelijk gesteld|aansprakelijkstelling|aansprakelijk|ingebrekestelling|in gebreke|sommatie|sommeren|sommeer|gesommeerd|gerechtskosten)", "(aangifte|politie) ~~ (tegen|gedaan|doen|verhoor|onderzoek)", "(verhoor|opgeroepen als|oproeping|dagstelling|getuige)", "(voornemen|voornemens) ~~ (boete|last|terugvordering|opleggen|terugvorderen)", "terugvordering", "terugvorderen", "bezwaarschrift", "bestuursdwang", "wettelijke rente", "nalatigheidsinterest*",
+  "(rechtbank|kantonrechter|kantongerecht|gerechtshof|vredegerecht|vrederechter|arbeidsrechtbank|politierechtbank|ondernemingsrechtbank|rechtszaak|rechtszitting|zitting|gerechtelijk<adj>|vonnis)", "(dagvaarding|dagvaarden|gedagvaard|kort geding|geding|beslaglegging|loonbeslag|bankbeslag|dwangbevel|dwangsom|dwanginvordering|deurwaarder*|gerechtsdeurwaarder*|procesverbaal|proces verbaal|kracht van gewijsde)",
+  "(incassobureau|incassokosten|incassotraject|incassoprocedure|incassogemachtigde|invordering*|vordering|ter incasso|incasso overgedragen|naar incasso|gerechtelijke incasso)", "(naheffing*|naheffingsaanslag|bekeuring|verkeersboete|parkeerboete|cjib|verzuimboete|dwangsom|gas boete|administratieve sanctie|onmiddellijke inning|belastingverhoging)", "(juridisch<adj>|rechts*) (stappen|maatregelen|procedure|gevolgen|actie)", "(advocaten|juristen|raadsman|advocatenkantoor)", "(namens|in opdracht van) ~ (cliënt*|cliënte|onze klant)", "(mijn|onze) cliënt*",
+  "(boekenonderzoek|belastingcontrole|fiscale controle|aansprakelijk gesteld|aansprakelijkstelling|aansprakelijk|ingebrekestelling|in gebreke|sommatie|sommeren|sommeer|gesommeerd|gerechtskosten)", "(aangifte|politie) ~~ (tegen|gedaan|doen|verhoor|onderzoek)", "(verhoor|opgeroepen als|oproeping|dagstelling|getuige)", "(voornemen|voornemens) ~~ (boete|last|terugvordering|opleggen|terugvorderen)", "terugvordering", "terugvorderen", "bezwaarschrift", "bestuursdwang", "wettelijke rente", "nalatigheidsinterest*",
   "(uw|je|een|de) ~ (boete|boetes) ~ (van|ontvangen|gekregen|betalen|opgelegd|voor|is|wordt|niet)?",
   "(boete|boetes) ~ (betalen|opgelegd|riskeert|riskeer|ontvangen)",
+  "(de|een|door de|voor de) rechter ~ (heeft|beslist|besloten|uitspraak|bepaald|stap*|zal)", "(naar|voor|bij) de rechter", "beslag ~ (gelegd|leggen|op uw|op je|laten)",
+  "in beslag (genomen|nemen)", "(mijn|naar een|naar de|zijn|haar) (advocaat|jurist) ~", "onze (advocaat|jurist) ~ (zal|neemt|heeft|gaat|namens)",
+  "(advocaat|jurist|incassobureau) ~~ (ingeschakeld|inschakelen|overdragen|overgedragen|namens)", "(verzoekschrift|wederpartij|verweerschrift|griffie|griffier) ~",
+  "(zelf|ambtshalve) ~ schatting ~", "ambtshalve ~",
+  "(reed|gereden|snelheid) ~~ (te hard|km|overschreden)",
 ]
 overdue = [
-  "(betalingsherinnering*|betaalherinnering*|aanmaning*|aanmanen|herinneringskosten|aanmaningskosten|betalingsachterstand*|huurachterstand|achterstand|achterstallig<adj>|wanbetaling|rappel|achterstanden)", "(openstaand<adj>|onbetaald<adj>|openstaat|uitstaande|verschuldigd<adj>) ~ {bill}", "{bill} ~~ (openstaand|open|openstaat|staat open|onbetaald|vervallen|niet betaald|niet voldaan|niet ontvangen|niet binnen|achterstallig|te laat|uitgebleven)", "(openstaat|openstaand saldo|staat ~ open|staan ~ open)",
-  "(geen|niet|nooit) ~ (betaling|geld|storting|overschrijving|bijschrijving) ~ (ontvangen|binnen|gezien|gekregen)?", "(eerste|tweede|derde|laatste|2e|3e|2de|3de) (herinnering|aanmaning|betalingsherinnering|waarschuwing|verzoek|oproep)", "{notyet} ~~ (ontvangen|gekregen|gehoord|binnen|betaald|voldaan|vernomen|gezien|ingediend|ingeleverd|aangeleverd|doorgegeven|bezorgd|aangekomen|geleverd|binnengekomen|gehad|gereageerd|getekend|ondertekend)", "(heb|hebben) ~~ (niets|niks) (meer|nog)? ~ (gehoord|vernomen|ontvangen)", "(betalingstermijn|vervaldatum|betaaltermijn|termijn) ~~ (verstreken|overschreden|verlopen|voorbij)", "(is|zijn) ~~ (verstreken|overschreden)", "te laat ~ (betaald|betaling|met)", "(wacht|wachten) (nog|al|nog steeds|nog altijd) ~ (op)?", "(bent|staat|ben|sta) ~ (mij|ons|me) ~ (schuldig|verschuldigd)", "(bent|ben) ~ (schuldig|verschuldigd)", "(krijg|krijgen|tegoed) ~~ (nog)? ~ van (je|jou|u|jullie) ~", "ontbreekt nog ~", "voor de (tweede|derde|vierde|zoveelste) keer", "nog te betalen", "rood staan", "ongeoorloofd rood", "in verzuim", "niet (kunnen)? ~ (thuisbrengen|koppelen) aan ~",
+  "(betalingsherinnering*|betaalherinnering*|aanmaning*|aanmanen|herinneringskosten|aanmaningskosten|betalingsachterstand*|huurachterstand|achterstallig<adj>|wanbetaling|rappel)", "(openstaand<adj>|onbetaald<adj>|openstaat|uitstaande|verschuldigd<adj>) ~ {bill}", "{bill} ~~ (openstaand|open|openstaat|staat open|onbetaald|vervallen|niet betaald|niet voldaan|niet ontvangen|niet binnen|achterstallig|te laat|uitgebleven)", "(openstaat|openstaand saldo|staat ~ open|staan ~ open)",
+  "(geen|niet|nooit) ~ (betaling|geld|storting|overschrijving|bijschrijving) ~ (ontvangen|binnen|gezien|gekregen)?", "(eerste|tweede|derde|laatste|2e|3e|2de|3de) (herinnering|aanmaning|betalingsherinnering|waarschuwing|verzoek|oproep)", "{notyet} ~~ (ontvangen|gekregen|gehoord|binnen|betaald|voldaan|vernomen|gezien|ingediend|ingeleverd|aangeleverd|doorgegeven|bezorgd|aangekomen|geleverd|binnengekomen|gehad|gereageerd|getekend|ondertekend)", "(heb|hebben) ~~ (niets|niks) (meer|nog)? ~ (gehoord|vernomen|ontvangen)", "(betalingstermijn|vervaldatum|betaaltermijn|termijn) ~~ (verstreken|overschreden|verlopen|voorbij)", "(is|zijn) ~~ (verstreken|overschreden)", "te laat ~ (betaald|betaling|met)", "(wacht|wachten) (nog|al|nog steeds|nog altijd) ~ (op)?", "(bent|staat|ben|sta) ~ (mij|ons|me) ~ (schuldig|verschuldigd)", "(bent|ben) ~ (schuldig|verschuldigd)", "(krijg|krijgen|tegoed) ~~ (nog)? ~ van (je|jou|u|jullie) ~", "ontbreekt nog ~", "voor de (tweede|derde|vierde|zoveelste) keer ~~ (gevraagd|verzoek|verzoeken|herinner*|gemaild|gebeld|vraag|betaling|betalen)", "nog te betalen", "rood staan", "ongeoorloofd rood", "in verzuim", "niet (kunnen)? ~ (thuisbrengen|koppelen) aan ~",
   "(in het rood|onder nul|roodstand|onvoldoende saldo)",
+  "(uw|je|jouw|de) achterstand ~ (bedraagt|bestaat|voldoen|betalen|in de betaling|van €|euro)", "(achterstand|achterstanden) ~ (betaling|huur|betalen|premie|hypotheek|aflossing)",
+  "(is|wegens|door|vanwege) (de|een|uw|je) (achterstand|betalingsachterstand)",
+  "(wacht|wachten) ~ (al|sinds|nog steeds) ~", "(nooit) ~ {bill} ~ (ontvangen|gekregen|gezien)", "(geld|bedrag|betaling|huur) ~~ (is|staat) (er)? ~ (nog)? (steeds)? niet ~",
+  "{bill} ~~ staat ~ (nog)? ~ open", "(niets|niks|geen) ~ meer ~ (van u|van je|van jou) ~ (ontvangen|gehoord|gekregen)", "{notyet} ~~ (reactie|antwoord|betaling|bericht) ~",
+  "(aangifte|btw aangifte|stukken|formulier|documenten) ~~ (niet|nog niet) ~ (ontvangen|binnen|ingediend)",
 ]
 payment_failed = [
   "({bill}|incasso|afschrijving*|overboeking*|overschrijving*|creditcard*|kredietkaart|kaart|domiciliëring*|transactie|automatische incasso) ~~ (mislukt|geweigerd|gestorneerd|teruggeboekt|teruggedraaid|afgewezen|niet gelukt|niet geslaagd|gefaald|gestrand|geretourneerd)", "({bill}|incasso|afschrijving*|overboeking*|overschrijving*|creditcard*|kredietkaart|domiciliëring*|transactie|automatische incasso) ~~ (kon|konden|kan|is|zijn|werd) ~~ (niet|geen) ~ (worden)? ~ (verwerkt|afgeschreven|uitgevoerd|geïncasseerd|geïnd|verwerken|gelukt|voltooid|afgerond)",
   "(kon|konden|kunnen|hebben) (wij|we)? ~~ niet ~ (afschrijven|incasseren|afgeschreven|geïncasseerd|innen|geïnd|uitbetalen|uitbetaald|verwerken)", "(storno|stornering|terugboeking|onvoldoende saldo|saldotekort|saldo ontoereikend|ontoereikend saldo|onvoldoende middelen|chargeback)", "(mislukte|geweigerde) (betaling|afschrijving|incasso|transactie|overboeking|domiciliëring|betalingen)", "(probleem|problemen|fout) ~ (met|bij) ~ (betaling|afschrijving|creditcard|incasso|betaalmethode|domiciliëring)", "(creditcard|kaart|betaalkaart|iban|rekeningnummer|betaalmethode|betaalgegevens) ~~ (ongeldig|verlopen|onjuist|niet geldig|klopt niet|kloppen niet)", "(bank) ~~ (geweigerd|geweigerd|afgewezen) ~", "het ~ (incasseren|afschrijven) ~ (mislukt|niet gelukt)",
+  "(kon|konden|kunnen|kan) (wij|we)? ~~ (kaart|rekening|creditcard) ~ niet ~ (belasten|debiteren|afschrijven)",
+  "(incasso|betaling|afschrijving) ~~ (is|werd) ~ (teruggeboekt|geweigerd|gestorneerd|teruggekomen)", "(te weinig|onvoldoende|niet genoeg|geen) ~ (saldo|geld) ~ (op|staat)",
+  "zorg ~ (genoeg|voldoende) ~ (geld|saldo)",
+  "(te veel) ~~ (salaris|geld|uitkering|toeslag|betaald)", "(houden|trekken) ~~ (dat|dit|bedrag) ~~ (in|af)",
+  "(ten onrechte|per ongeluk|dubbel) ~~ (toeslag|salaris|geld|terugbetaling|bedrag|betaald) ~",
 ]
 demand = [
   "(wij|we|ik) (hebben|heb) ~~ nodig", "(heb|hebben) (wij|we|ik) ~~ nodig", "nodig (hebben|heb|van)", "(ontvangen|vernemen|horen|krijgen|zien) (wij|we) ~ (graag|gaarne)", "(ontvang|hoor|verneem|krijg|zie) ik ~ (graag|gaarne)", "(wij|we|ik) (ontvangen|ontvang|vernemen|verneem|horen|hoor|krijgen|krijg|zien|zie) ~ (graag|gaarne)", "(graag|gaarne) (ontvangen|ontvang|vernemen|horen|hoor|zien|zie|krijgen|krijg) (wij|we|ik) ~", "(graag|gaarne) ~~ {act}", "(graag|gaarne) ~ (uw|je|jullie|een) ~ {paper}", "(wij|we) verwachten ~", "(verwachten|verwacht) (wij|we|ik) ~", "ik verwacht ~",
@@ -206,10 +253,36 @@ demand = [
   "(moet|moeten|dient|dienen) ~~ (op onze rekening|binnen zijn|ontvangen zijn|betaald zijn|bijgeschreven|voldaan zijn|ingeleverd zijn|terug zijn|staan|thuis zijn|aanwezig zijn)",
   "(arm|been|gezicht|hand) ~~ (niet|nauwelijks) ~~ (optillen|bewegen|voelen)", "(verward|onduidelijk) ~ (praat|praten|sprak|gepraat)",
   "(geen lucht|benauwd|pijn op de borst|hoge koorts|heeft koorts)",
+  "(vergeet|vergeten) niet ~", "niet vergeten ~", "(hoor|horen|ontvangen|ontvang|krijgen|krijg) (ik|wij|we) ~ (niets|niks|geen) ~",
+  "(is|staat) (het|er|het geld|het bedrag) ~~ niet ~ dan ~", "(houden|reserveren) (wij|we)? ~~ (vast|vrij|tot)", "(we|wij) (houden|reserveren) ~~ (vast|vrij|tot)",
+  "(moet|moeten) ~~ (op|voor|uiterlijk|tot) ~~ (staan|zijn|liggen|terug|worden|binnen)", "(staan|zijn|worden|liggen) ~ moet ~",
+  "wie ~~ (meldt|laat|mailt|geeft|appt) ~ (zich|weten|door|het) ~ (voor|uiterlijk|tot)", "heb ~~ (vandaag|morgen|nog) ~ nodig", "ga akkoord ~",
+  "(ligt|liggen) ~ (nog)? tot ~~ (afhaalpunt|postkantoor|servicepunt|pakketpunt|depot|balie)",
+  "(onbruikbaar|beschadigd|kapot aangekomen|kromgetrokken|verkeerd geleverd|reclameren|reclamatie)", "(uitslag|bloeduitslag|bloed|foto|scan) ~~ (afwijkend*|gevonden|bespreken)",
+  "(tevergeefs|dichte deur|twee keer voor)", "(ik|zij|hij|we) (kom|komt|komen|kan|red|haal) ~ niet ~",
+  "(ziek|griep|koorts) ~~ (niet komen|kom niet|niet werken|overnemen|vervangen)", "(dienst|taak) ~~ (overnemen|draaien)",
+  "helaas ~~ (niet|geen|moeten|moet|niets)", "(moeten|moet) ~~ helaas ~", "(tot onze spijt|tot mijn spijt|het spijt ons|slecht nieuws|verdrietig nieuws) ~",
+  "(wij|we|ik) (kunnen|kan) ~~ niet ~ (leveren|uitbetalen|toezeggen|uitvoeren|aanbieden|goedkeuren)",
+  "(kunnen|kan|konden) (wij|we|ik) ~~ niet ~ (leveren|uitbetalen|uitvoeren|verwerken|aanbieden|betalen)",
+  "(als|mochten|indien) ~~ (geld|betaling|antwoord|stukken) ~~ (niet|geen) ~", "(missen|mis) (we|wij|ik) (nog)? ~", "(alleen|enkel) nog via ~", "(geldt|geldig) maar tot",
+  "niet geslaagd ~", "(moeder|vader|mama|papa|oma|opa|man|vrouw|broer|zus|zoon|dochter|vriend|vriendin|tante|oom) ~~ (overleden|gestorven)",
+  "(loopt|lekt|druppelt) ~~ (plafond|muur|kelder) ~", "door het plafond", "(fraude|frauduleus*|onbevoegd*|gemanipuleerd) ~", "(advocaat|jurist) nodig",
+  "(teleurgesteld|onacceptabel|zo kan het niet langer)", "klopt ~ iets niet",
+  "(moeten|moet) ~~ (praten|spreken|bespreken|overleggen)", "(wil|willen|zou|zouden) ~~ (spreken|bespreken|praten)",
+  "(wil|willen|eist|eisen) ~~ (geld|betaling|aanbetaling) ~ terug", "(woest|woedend|boos|dreigt) ~", "(trek|red|houd|hou) ~ (het|dit) ~ niet (meer|vol)",
+  "(kelder|keuken|badkamer) ~~ (blank|onder water|water)", "(gebreken|schade|overtredingen) ~ (gevonden|vastgesteld|geconstateerd)",
+  "(gebreken|tekortkomingen) ~~ (gevonden|vastgesteld|geconstateerd)", "(herstel|reparatie) ~ (voor|vóór|uiterlijk|vereist)", "(vervroegd|naar voren gehaald)",
+  "(kind|zoon|dochter|hond|kat) ~~ (weggelopen|vermist|ophalen|luizen|gewond|ziek|kwijt)", "(niet|nog niet) ~ (terug|bevestigd|beantwoord|gereageerd)",
+  "(jeugdzorg|gemeente|uwv|svb|cak|ind|vdab|ocmw|rva) ~~ (wil|vraagt|nodigt|eist|controleert)", "(inspecteur|controleur|taxateur) ~ (komt|komen)",
+  "(lager|minder) ~ (uit|uitvallen|uitbetaald)", "(wordt|worden) ~~ (gekort|verlaagd|herberekend)", "{paper} ~ (ontbreken|ontbreekt) ~", "ontbreken nog", "te hard ~ (gereden)?",
+  "(betaal|stort|maak) ~~ terug",
+  "(kan|kunnen) ~~ niet ~~ zonder ~", "(pas|alleen) ~ (als|wanneer|nadat) (u|je|jullie) ~", "(gestolen|beroofd|gejat|weggesleept|mishandeld)",
+  "(mogen|moeten|zullen) (wij|we|ik) ~", "(verkeerd|fout) ~ (berekend|geleverd|verwerkt|gefactureerd)", "(wachtwoord|pincode) ~~ (opnieuw ingesteld|gereset|gewijzigd|veranderd)",
 ]
 request = [
   "(wil|wilt|kun|kunt|kan|zou|zoudt|kunnen|willen|zouden|zoude) (u|je|jij|jullie|ge|gij) ~", "{youcan} ~~ {act}", "(alsjeblieft|alstublieft|aub|svp|a.u.b|s.v.p|ajb)", "{do} ~ (alsjeblieft|alstublieft|aub|svp|even|eens|mij|me|ons|dan|dit|het|uw|je|jouw|de|deze|contact|a.u.b)", "^ {do}", "(^|en|dan|of|,) {do} ~ (dit|het|uw|je|jouw|de|een|deze|contact|ons|mij|me|hier|via|naar|dan)",
   "(laat|laten) ~ (weten|horen)", "(geef|geeft) ~ (door|aan|even)", "(neem|neemt|opnemen|nemen) ~ contact", "contact ~ (op te nemen|opnemen)", "(bel|mail|app|schrijf) (mij|me|ons|even|terug) ~", "(kan|kunnen|wil|zou) (iemand|er iemand|een van jullie) ~", "(graag|gaarne) ~~ {act}", "(graag|gaarne) ~~ {paper}", "(graag|gaarne) (even|een|uw|je|jouw|voor|vóór|uiterlijk|nog|vandaag|morgen|z s m|per|binnen|zo|direct|zsm|iets|van|dat) ~", "(heb|heeft|hebben|hebt) (je|jij|u|jullie) ~~ (al|tijd|even|gelegenheid|nog)", "(lukt|past|schikt) ~ (het|dat) ~ (je|jou|u|jullie|om)", "(lukt|past|schikt) (het|dat) ~", "(zie|zien|hoor|horen) ~ (ik|we|wij) ~ (tegemoet|graag)", "(ik|we|wij) (zou|wil|wilde|wou|willen) ~~ (vragen|weten|verzoeken)", "(ik|we) (vraag|vragen) (me|ons) af", "wat (vind|vinden|denk|denken) (je|jij|jullie|u) ~", "(denk|denkt) (je|jij|u|jullie)? ~ (aan|eraan)", "(vergeet|vergeten) ~ niet ~", "(niet vergeten|vergeet niet)", "(we|wij|ik) ~ (raden|adviseren|adviseer|bevelen) ~ (u|je|jullie) ~", "(zou|het zou) ~ (fijn|handig|mooi|goed|prettig|leuk|lief) zijn als", "(was|bent|ben) (u|jij) dit niet", "hoor (het)? (graag|wel)", "(in|ter) afwachting van ~", "(ben|bent|zijn) (je|jij|u|jullie) ~ (beschikbaar|erbij|akkoord|vrij|aanwezig|thuis)", "(wanneer|hoe laat) (kun|kan|kunt|kom|komt|kunnen|ben|bent) (je|jij|u|jullie) ~", "(kom|komt) (je|jij|u|jullie) ~",
+  "bel ons ~", "neem dan ~ contact ~", "(verander|wijzig|verleng|stuur|dien|zorg|bel) ~",
 ]
 now = [
   "(onmiddellijk<adj>|onverwijld<adj>|meteen|per direct|terstond|dadelijk|per ommegaande|spoedig|dringend|onverwijlde|spoedeisend)", "zo (snel|spoedig|vlug|gauw|rap) mogelijk", "zonder (verdere)? (uitstel|vertraging)", "met spoed", "met onmiddellijke ingang", "asap", "per omgaande", "nu meteen",
@@ -229,31 +302,39 @@ other = [
   "aanval*", "aanvaller*", "afzender*", "afbeelding*", "spam", "reclame", "advertentie*", "malware", "virus", "weg", "wegen", "straat", "brug", "tunnel", "afrit", "oprit", "rijbaan", "snelweg", "commentaar", "reacties", "opmerking*", "melding", "meldingen", "notificatie*", "filter", "firewall", "verkeer", "winkel", "winkels", "filiaal", "filialen", "kantoor", "kantoren", "balie", "loket", "bibliotheek", "restaurant", "museum",
   "aanbieding*", "actie", "acties", "korting*", "kortingscode", "waardebon*", "cadeaubon*", "code", "codes", "link", "links", "sessie", "sessies", "uitnodiging", "enquête", "ticket", "tickets", "zaak", "vergadering", "cookies", "deur", "poort van", "stemming", "fout", "bug", "taak", "discussie", "vraag", "onderwerp", "incident", "alarm", "waarschuwing", "punten", "aanmelding", "bot", "raam", "evenement*", "zwembad", "sporthal", "gym",
   "keuken", "kantine", "cafetaria", "speeltuin", "vacature", "winkelmand", "winkelwagen", "artikel", "lijst", "menu", "kwetsbaarheid*", "lek", "garage", "parkeergarage", "parkeerplaats", "parkeerplaatsen", "lift", "gemeentehuis", "stadhuis", "sauna", "bioscoop", "theater", "onderhoud", "werkzaamheden", "onderzoek", "bestelling", "zending", "projectfase", "seizoen", "vakantie", "prijsvraag", "loterij", "issue", "pull request", "oude", "groep", "voorstelling", "station", "spoor", "containerpark", "recyclagepark", "milieustraat", "*sessie", "parkeeractie", "rit", "ritten", "nieuwsbrief", "zwembaden", "markt", "receptie", "afdeling", "praktijk", "spreekuur", "klas", "les", "lessen", "cursus", "training", "wedstrijd", "wedstrijden", "piste", "bushalte", "halte", "veerpont", "inschrijvingen", "nummers", "bellers",
+  "weduwe", "moordenaar", "film", "serie", "aflevering", "roman", "boek", "bureau",
 ]
 not_needed = [
-  "(kan|kunnen|zal|zullen) ~~ (kort|kortstondig|even|heel even) ~ ({locked}|onbereikbaar|niet bereikbaar|niet beschikbaar) ~", "(0|nul|geen) (mislukte|gefaalde|fouten)", "(hoeft|hoef|hoeven) ~~ (niet|niets|geen|niks) ~", "(u|je|jullie) ~ (niets|niks) ~ te (doen|ondernemen)", "(niets|niks) te doen", "geen ~ (actie|reactie|antwoord|verdere actie|handeling*|haast|kosten|gevolgen|maatregelen|aanmaning|boete|achterstand) ~ (nodig|vereist|verplicht)?", "niet (nodig|noodzakelijk|vereist|verplicht|getroffen)",
-  "(kunt|kun|kan|kunnen|mag|mogen) (u|je|jij|jullie) ~~ (altijd|gratis|kosteloos|ook|gewoon|zelf|online|eenvoudig|makkelijk|op elk moment|op ieder moment|te allen tijde)", "(u|je|jij|jullie) (kunt|kan|kunnen|mag|mogen) ~~ (altijd|gratis|kosteloos|gewoon|zelf|eenvoudig|makkelijk|op elk moment|op ieder moment|opzeggen|annuleren|houden|blijven)", "(dagelijks|maandelijks|altijd|op elk moment|op ieder moment) ~ (opzegbaar|opzeggen|annuleren|annuleerbaar)", "(gratis|kosteloos) (annuleren|opzeggen|geannuleerd)",
-  "(ter|voor uw|voor je) (informatie|info|kennisgeving|kennisneming)", "(heeft u|heb je|hebt u|mocht u|indien u|als u|als je) ~~ (al|reeds|inmiddels|intussen|ondertussen) ~~ (betaald|voldaan|overgemaakt|gereageerd|geregeld)", "(beschouw|beschouwen|negeer|negeren) ~~ (als niet verzonden|deze|dit|dan)", "(herinnering|aanmaning|brief|factuur|{thing}) ~~ (vervallen|niet verzonden|opgelost|geregeld) ~ (beschouwen)?", "(volledig|reeds|al|geheel|inmiddels) (betaald|voldaan|vereffend)", "niet {locked}", "niet {closed}", "{thing} (blijft|blijven|bleef|bleven) ~ (gewoon|bereikbaar|beschikbaar|actief|online|werken|behouden)", "(was|waren|is|zijn) ~~ (weer|gewoon|normaal|opnieuw) ~ (bereikbaar|beschikbaar|toegankelijk|online)", "{lock} (wij|we)? ~~ niet", "(zonder) ~ (onderbreking|beperking*|opgave van reden*|extra kosten)", "(gaat|gaan) ~ niet door", "(vraag|vragen) (wij|we) ~ (nooit|niet)", "(u|je) (merkt|merk) ~ (niets|niks)", "wie ~~ (wil|zin heeft|liever)", "(neem|doe) (rustig aan|de tijd|gerust)", "geen (openstaande|onbetaalde|achterstallige) ~",
-  "(blijft|blijven) ~ (gesloten|dicht)", "(bestanden|records) (opgeslagen|gekopieerd)",
+  "(kan|kunnen|zal|zullen) ~~ (kort|kortstondig|even|heel even) ~ ({locked}|onbereikbaar|niet bereikbaar|niet beschikbaar) ~", "(0|nul|geen) (mislukte|gefaalde|fouten)", "(hoeft|hoef|hoeven) ~~ (niet|niets|geen|niks) ~", "(u|je|jullie) ~ (niets|niks) ~ te (doen|ondernemen)", "(niets|niks) te doen", "geen ~ (haast|extra kosten|aanmaning|boete|achterstand)", "geen ~ (actie|reactie|antwoord|verdere actie|handeling*|maatregelen) ~ (nodig|vereist|verplicht|noodzakelijk)", "niet (nodig|noodzakelijk|vereist|verplicht|getroffen)",
+  "(kunt|kun|kan|kunnen|mag|mogen) (u|je|jij|jullie) ~~ (altijd|gratis|kosteloos|eenvoudig|makkelijk|op elk moment|op ieder moment|te allen tijde)", "(u|je|jij|jullie) (kunt|kan|kunnen|mag|mogen) ~~ (altijd|gratis|kosteloos|eenvoudig|makkelijk|op elk moment|op ieder moment)", "(dagelijks|maandelijks|altijd|op elk moment|op ieder moment) ~ (opzegbaar|opzeggen|annuleren|annuleerbaar)", "(gratis|kosteloos) (annuleren|opzeggen|geannuleerd)",
+  "(ter|voor uw|voor je) (informatie|info|kennisgeving|kennisneming)", "(heeft u|heb je|hebt u|mocht u|indien u|als u|als je) ~~ (al|reeds|inmiddels|intussen|ondertussen) ~~ (betaald|voldaan|overgemaakt|gereageerd|geregeld)", "(beschouw|beschouwen|negeer|negeren) ~~ (als niet verzonden|deze|dit|dan)", "(herinnering|aanmaning|brief) ~~ (vervallen|niet verzonden) ~ beschouwen", "(herinnering|aanmaning|brief) ~~ als (vervallen|niet verzonden)", "(volledig|reeds|al|geheel|inmiddels) (betaald|voldaan|vereffend)", "niet {locked}", "niet {closed}", "{thing} (blijft|blijven|bleef|bleven) (gewoon|bereikbaar|beschikbaar|actief|online|werken|behouden)", "(was|waren|is|zijn) ~~ (weer|gewoon|normaal|weer gewoon|weer volledig) (bereikbaar|beschikbaar|toegankelijk|online)", "(zonder) ~ (onderbreking|beperking*|opgave van reden*|extra kosten)", "(vraag|vragen) (wij|we) ~ (nooit|niet)", "(u|je) (merkt|merk) ~ (niets|niks)", "(neem|doe) (rustig aan|de tijd|gerust)", "geen (openstaande|onbetaalde|achterstallige) ~",
+  "(bestanden|records) (opgeslagen|gekopieerd)",
   "^ (de|het) (*straat|*weg|*laan|*brug|*plein|*tunnel|straat|weg|brug) (is|wordt|blijft) ~~ {locked}",
+  "{lock} (wij|we) (uw|je|het|dit)? {thing}? niet", "(dagen|weken|dag) ~ (bedenktijd|retourrecht|retourneren|ruilen)", "wie (wil|zin heeft|liever)",
+  "(praktijk|school|kantoor|winkel|filiaal|gemeentehuis|bibliotheek|restaurant|balie) ~~ (blijft|blijven) ~ (gesloten|dicht)",
+  "(betaling|bedrag|overschrijving) ~~ (aanmaning|herinnering|betalingsherinnering|factuur) ~~ (is|zijn) (binnen|ontvangen|bijgeschreven|verwerkt)",
+  "(bedankt|dank) ~~ (betaling|overschrijving) ~~ (aanmaning|herinnering|factuur)",
 ]
 # A conditional offer of help or a service line: its verb asks for nothing.
 offer = [
-  "(bij|als|indien|voor|mocht*|heeft u|heb je|hebt u) ~~ (vragen|vraag|problemen|probleem|klachten|onduidelijkheden|opmerkingen|hulp|twijfel|meer informatie)", "(staan|sta|staat) ~~ (klaar|tot uw dienst|paraat|ter beschikking)", "(als|indien|mocht|mochten) (u|je|jij) ~~ (niet|geen) ~~ (aangevraagd|aangemeld|geregistreerd|gedaan|ontvangen|verwacht|herkent|herken|was|bent|besteld|uitgevoerd|heeft)", "(was|bent|ben) (u|jij|je) (dit|dat) niet", "(uitschrijven|afmelden|uitschrijf*|afmeldlink) ~ (voor|van|nieuwsbrief|hier|via)?", "(uitschrijven|afmelden)", "(bekijk|lees|open) ~ (online|in de browser|in je browser|webversie|onlineversie)", "(aarzel|twijfel) (dan)? (niet|gerust)", "(nu|hier|direct|vandaag nog) (bestellen|kopen|boeken|shoppen|ontdekken|kijken|lezen|inschrijven|aanmelden|besparen)", "(bestel|koop|boek|shop|ontdek|profiteer|bespaar) (nu|hier|direct|snel|vandaag|online)", "(meer|verder|lees) (weten|lezen|info|informatie|meer|verder)", "(bezoek|volg|beoordeel|vind|like) ons", "(beoordeel|beoordelen) ~ (aankoop|bestelling|verblijf|product|ervaring)", "(hoe|wat) (tevreden|vond|vondt|was uw|was je) ~",
+  "(bij|als|indien|voor|mocht*|heeft u|heb je|hebt u) ~~ (vragen|vraag|problemen|probleem|klachten|onduidelijkheden|opmerkingen|hulp|twijfel|meer informatie)", "(staan|sta|staat) ~~ (klaar|tot uw dienst|paraat|ter beschikking)", "(als|indien|mocht|mochten) (u|je|jij) ~~ (niet|geen) ~~ (aangevraagd|aangemeld|geregistreerd|ontvangen|verwacht|besteld)", "(uitschrijven|afmelden|uitschrijf*|afmeldlink) ~ (voor|van|nieuwsbrief|hier|via)?", "(uitschrijven|afmelden)", "(bekijk|lees|open) ~ (online|in de browser|in je browser|webversie|onlineversie)", "(aarzel|twijfel) (dan)? (niet|gerust)", "(nu|hier|direct|vandaag nog) (bestellen|kopen|boeken|shoppen|ontdekken|kijken|lezen|inschrijven|aanmelden|besparen)", "(bestel|koop|boek|shop|ontdek|profiteer|bespaar) (nu|hier|direct|snel|vandaag|online)", "(meer|verder|lees) (weten|lezen|info|informatie|meer|verder)", "(bezoek|volg|beoordeel|vind|like) ons", "(beoordeel|beoordelen) ~ (aankoop|bestelling|verblijf|product|ervaring)", "(hoe|wat) (tevreden|vond|vondt|was uw|was je) ~",
   "(bel|mail|schrijf|contacteer|app) (ons)? ~ (gerust|gratis|vrijblijvend|altijd)", "(neem|kunt) ~ (gerust|vrijblijvend) ~ contact", "(u|je) (bereikt|kunt|kan) ons ~", "(wij|we) (zijn|helpen) ~ (bereikbaar|graag|je graag|u graag)", "(wilt|wil) (u|je) ~~ (geen|niet) ~~ (meer|ontvangen)", "(probeer|ontdek|geniet|ervaar) ~", "(als|wanneer|mocht) ~ (probleem|storing|fout) ~~ (terugkomt|terugkeert|aanhoudt|optreedt|opnieuw)", "(als|indien|wilt|wil) (u|je) ~ (wijzigen|annuleren|verzetten|verplaatsen) ~",
-  "neem dan ~ contact ~", "(vraag|bel|mail) dan ~", "(verdacht|verdachte|vreemd) ~~ (doorsturen|verwijder|verwijderen|melden|stuur)",
+  "(vraag|bel|mail) dan ~", "(verdacht|verdachte|vreemd) ~~ (doorsturen|verwijder|verwijderen|melden|stuur)",
   "(kunt|kun) (u|je) ~ (niet|onverhoopt) ~ (komen|verhinderd|aanwezig)", "bent u verhinderd ~",
+  "neem dan (per omgaande|zo snel mogelijk|tijdig|zo spoedig mogelijk) contact ~", "neem dan (gerust|gewoon|even|gerust even) contact ~",
+  "(vragen|vraag|hulp nodig|meer weten) ~ neem dan ~ contact ~",
 ]
 service_question = [
   "(nog|heeft u|heb je|hebt u|andere)? ~ vragen", "(hulp|ondersteuning|meer informatie|advies) nodig", "(problemen|moeite) ~ (met|bij) ~ (weergave|inloggen|lezen|bekijken)", "(geen|niet) ~ (meer)? ~ (ontvangen|mails|nieuwsbrief)", "waarom (ontvang|krijg|krijgt) (ik|u|je) ~", "wachtwoord vergeten", "(niet thuis|wist je dat|wist u dat|al gezien|wist je|wist u)", "(was|bent|ben) (u|jij|je) (dit|dat) niet", "(tevreden|hoe tevreden) ~", "(wilt|wil) (u|je) (meer|ook|liever|graag|geen) ~", "hoe (was|vond) ~",
 ]
 disclaimer = [
-  "(nooit) ~~ (wachtwoord|pincode|betaling*|gegevens|codes|link*)", "(ten onrechte|abusievelijk|per abuis|per ongeluk|per vergissing) ~~ (ontvangen|bericht|e mail)", "niet de (bedoelde|beoogde) ontvanger", "niet voor u bestemd", "(uitsluitend|alleen) bestemd voor", "(herroepingsrecht|bedenktijd|geschillencommissie|herroeping|verzakingsrecht|ombudsdienst|ombudsman)", "(vertrouwelijk|vertrouwelijke) ~ (informatie|bericht|e mail|inhoud)", "(openbaarmaking|vermenigvuldiging|verspreiding|verveelvoudiging) ~~ (niet toegestaan|verboden|toestemming)", "(ingeschreven|geregistreerd|kvk|rpr|handelsregister) ~ (rechtbank|kvk|kamer van koophandel|nummer|nr|ondernemingsrechtbank|onder)", "(rpr|rechtspersonenregister) ~", "(bevoegde|bevoegd) (rechter|rechtbank*)", "(onder voorbehoud|voorbehouden) ~ (wijzigingen|fouten|typefouten|drukfouten)", "(wijzigingen|typefouten|drukfouten|fouten) ~ voorbehouden", "(u|je) ontvangt (deze|dit) ~ (e mail|mail|bericht|nieuwsbrief) ~", "aan (deze|dit) ~ kunnen geen rechten ~", "(algemene voorwaarden|privacyverklaring|privacybeleid) ~", "(aansprakelijk|aansprakelijkheid) ~~ (virussen|schade door|inhoud van|onjuiste|e mail)", "(alle) rechten voorbehouden",
-  "uw ~~ wat nu",
+  "(nooit) ~~ (wachtwoord|pincode|inloggegevens|codes)", "(ten onrechte|abusievelijk|per abuis|per ongeluk|per vergissing) ~ (dit|deze) ~ (bericht|e mail|mail)", "(dit|deze) (bericht|e mail|mail) ~ (ten onrechte|abusievelijk|per abuis|per ongeluk|per vergissing) ~", "niet de (bedoelde|beoogde) ontvanger", "niet voor u bestemd", "(uitsluitend|alleen) bestemd voor", "(herroepingsrecht|geschillencommissie|verzakingsrecht|ombudsdienst)", "(vertrouwelijk|vertrouwelijke) ~ (informatie|bericht|e mail|inhoud)", "(openbaarmaking|vermenigvuldiging|verspreiding|verveelvoudiging) ~~ (niet toegestaan|verboden|toestemming)", "(ingeschreven|geregistreerd|kvk|rpr|handelsregister) ~ (rechtbank|kvk|kamer van koophandel|nummer|nr|ondernemingsrechtbank|onder)", "(rpr|rechtspersonenregister) ~", "(bevoegde|bevoegd) (rechter|rechtbank*)", "(onder voorbehoud|voorbehouden) ~ (wijzigingen|fouten|typefouten|drukfouten)", "(wijzigingen|typefouten|drukfouten|fouten) ~ voorbehouden", "(u|je) ontvangt (deze|dit) ~ (e mail|mail|bericht|nieuwsbrief) ~~ (aangemeld|ingeschreven|abonnee|geabonneerd|nieuwsbrief|toestemming)", "aan (deze|dit) ~ kunnen geen rechten ~", "(algemene voorwaarden|privacyverklaring|privacybeleid) ~~ (van toepassing|hier|website|lees|bekijk)", "(lees|bekijk) ~ (algemene voorwaarden|privacyverklaring|privacybeleid)", "(geen|niet) ~ (aansprakelijk|aansprakelijkheid) ~~ (virussen|schade|inhoud van|onjuiste|e mail)", "(alle) rechten voorbehouden",
+  "^ uw ~~ wat nu",
 ]
 advice = [
-  "^ (hoe|waarom|wat|wanneer) (u|je|jij|we|moet|kun|kunt|kan|doe) ~", "(tips|trucs|manieren|fouten|redenen|ideeën|stappen|adviezen) ~ (om|voor|tegen|waarom|die|bij|over)", "(oplichters|criminelen|fraudeurs|cybercriminelen|internetoplichters) ~~ (gebruiken|proberen|doen zich|vragen|dreigen|schrijven|sturen|versturen)", "zo (herken|voorkom|bescherm|bespaar|werkt|doe|maak) (je|u) ~", "(valse|nep) ~ (mails|e mails|berichten|sms*|brieven|websites)", "redenen (om|waarom)", "(leggen|legt|laten|laat|lees) ~ (uit|zien) ~ hoe ~", "lees ~ hoe ~",
+  "^ (hoe|waarom|wat) (u|je|jij|moet|kun|kunt|doe) ~", "(tips|trucs|manieren|veelgemaakte fouten|ideeën|adviezen) ~ (om|voor|tegen|waarom|die|bij|over)", "(oplichters|criminelen|fraudeurs|cybercriminelen|internetoplichters) ~~ (gebruiken|proberen|doen zich|vragen|dreigen|schrijven|sturen|versturen)", "zo (herken|voorkom|bescherm|bespaar|werkt|doe|maak) (je|u) ~", "(valse|nep) ~ (mails|e mails|berichten|sms*|brieven|websites)", "(leggen|legt|laten|laat|lees) ~ (uit|zien) ~ hoe ~", "lees ~ hoe ~",
   "wat nu", "(wat|hoe) ~ (als|nu) (je|uw|u) ~",
+  "(goede|drie|vijf|zeven|tien|3|5|7|10) (redenen|stappen) ~",
 ]
 # "Wij nemen contact op" is their promise, not the reader's deadline.
 promise = [
@@ -270,7 +351,7 @@ promise = [
 delivery = ["(zending*|levering*|bezorging*|pakket*|pakje|verzending*|terugbetaling*|bestelling*|bezorgd|geleverd|creditnota|onderweg)"]
 sale = [
   "(korting*|kortingscode|waardebon*|uitverkoop|koopje*|aanbieding*|sale|solden|actiecode|vroegboek*|vroegboekkorting|voordeel*|cadeau*|winactie|prijsvraag|winnen|win|webinar|nieuwsbrief|bestseller*|gratis|black friday|laatste kans|deal|deals|shop|spaarpunten|promo*|koopjes)", "(nu|vandaag) ~ (besparen|profiteren|bestellen|shoppen|kopen|boeken)", "(alleen|enkel) (vandaag|nog|deze week|dit weekend)", "(zolang|tot) de voorraad strekt", "op is op", "{do} mee",
-  "% (extra|op|rabatt|remise|méi bëlleg|goedkoper)",
+  "% (extra|korting|goedkoper)",
 ]
 answer_mail = ["(antwoord|antwoorden|beantwoord|beantwoorden|reageer|reageren) ~ (op|van)? (deze|dit|de) (e mail|mail|bericht|mailtje)", "(per|via) (e mail|mail|kerende post|kerende mail|return)", "(antwoord|reageer|beantwoord) (gewoon|direct|rechtstreeks|eenvoudig)", "(deze|dit) (mail|e mail|bericht) ~ (beantwoorden|te beantwoorden)"]
 answer_panel = ["(antwoord*|reageer|reageren|reactie|indienen|inleveren|uploaden|melden|doorgeven|aanleveren) ~~ (via|in|op|met|door) ~ {form}", "(via|in) (het|de|ons|onze|uw|je|jouw|mijn) ~ {form} ~~ (indienen|antwoorden|reageren|uploaden|beantwoorden|doorgeven|melden|aanleveren)", "(gebruik|vul) ~ {form}", "niet ~ (gelezen|gemonitord|beantwoord|gecontroleerd) ~~ {form}", "log in ~~ om te (reageren|antwoorden)"]
@@ -287,9 +368,11 @@ courtesy = [
 ]
 # What the user ordered is no loss, and still worth a look.
 as_asked = [
-  "(opzegging|opgezegd|annulering|uitschrijving) ~~ (bevestigen|bevestigd|bevestiging|ontvangen|verwerkt)", "(bevestigen|ontvangen|bevestiging|verwerkt) ~~ (opzegging|annulering|uitschrijving)", "op uw (eigen)? verzoek", "op (jouw|je) (eigen)? verzoek", "zoals (door u)? (gevraagd|gewenst|aangevraagd|verzocht|afgesproken|besproken) ~~ ({closed}|{locked})", "({closed}|{locked}) ~ zoals (gevraagd|gewenst|afgesproken|besproken)", "(u|je) (hebt|heeft) ~~ (zelf|met succes) ~ {closed}",
+  "op uw (eigen)? verzoek", "op (jouw|je) (eigen)? verzoek", "zoals (door u)? (gevraagd|gewenst|aangevraagd|verzocht|afgesproken|besproken) ~~ ({closed}|{locked})", "({closed}|{locked}) ~ zoals (gevraagd|gewenst|afgesproken|besproken)", "(u|je) (hebt|heeft) ~~ (zelf|met succes) ~ {closed}",
   "(eindigt|stopt) ~ zoals (gevraagd|gewenst|afgesproken|besproken)",
   "(op eigen verzoek|zoals gewenst|zoals gevraagd) ~~ (beëindigd|stopgezet|verwijderd|geannuleerd|eindigt|stopt)",
+  "(uw|je|jouw) (opzegging|annulering|uitschrijving) ~~ (bevestigd|verwerkt|is ontvangen|ontvangen|bevestigen)",
+  "(bevestigen|bevestiging) ~ (uw|je|jouw|van uw|van je|van de) (opzegging|annulering|uitschrijving)", "(opzegbevestiging|annuleringsbevestiging)",
 ]
 renews_itself = ["(wordt|worden) ~~ (automatisch|stilzwijgend) ~ (verlengd|vernieuwd)", "(verlengen|vernieuwen) (wij|we) ~~ (automatisch|voor u|voor je)", "(automatische|stilzwijgende) (verlenging|vernieuwing) ~ (staat aan|is actief|ingeschakeld|geactiveerd)?", "(is|zijn|hebben) ~~ (succesvol|automatisch|met succes) ~~ (verlengd|vernieuwd)", "(verlengt|vernieuwt) ~ automatisch"]
 # The mail says itself that nothing has to be done: its faults stay in sight, but do not alert.
@@ -318,7 +401,10 @@ ends = [
   "(zitting|zittingsdatum|passeerafspraak|dagstelling|hoorzitting|mondelinge behandeling|ontruimingsdatum|afsluitdatum|operatiedatum)",
 ]
 called_off = ["(op|van|voor) ~~ (gaat|gaan) ~ niet door", "(op|van|voor) ~~ (is|zijn|wordt|worden) ~ (afgelast|geannuleerd|uitgesteld|verplaatst|verzet|verschoven)", "(op|van|voor) ~~ vervalt"]
-today = ["vandaag", "vandaag nog", "(vanavond|vanmiddag|vannacht|vanochtend|vanmorgen|heden)", "nog vandaag", "vandaag (de dag)?"]
+today = [
+  "vandaag", "vandaag nog", "(vanavond|vanmiddag|vannacht|vanochtend|vanmorgen|heden)", "nog vandaag", "vandaag (de dag)?",
+  "(vanmorgen|vanochtend) vroeg",
+]
 tomorrow = ["morgen", "morgen (vroeg|avond|middag|namiddag|voormiddag)", "(morgenochtend|morgenmiddag|morgenavond|morgenvroeg|morgennamiddag|morgenvoormiddag)"]
 after_tomorrow = ["overmorgen"]
 day_end = ["(einde|eind) (van)? (de|deze) (dag|werkdag)", "(sluitingstijd|einde dag|eind van de middag|einde werkdag|middernacht|einde kantoortijd|eod)"]
