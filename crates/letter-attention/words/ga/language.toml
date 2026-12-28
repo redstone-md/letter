@@ -30,6 +30,29 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "cuntas", "sonrasc", "íocaíocht", "ordú", "conradh", "seachadadh", "coinne", "blocáilte",
-  "bac", "cealú", "spriocdháta", "meabhrúchán", "deimhniú", "síntiús", "dúnta", "scriosta",
+  "cuntas", "chuntas", "sonrasc", "sonraisc", "bille", "billí", "íocaíocht", "íocaíochta",
+  "íocaíochtaí", "ordú", "orduithe", "conradh", "seachadadh", "beart", "coinne", "choinne",
+  "agallamh", "torthaí", "tástáil", "dochtúir", "glaoch", "blocáilte", "bac", "bactha", "cealú",
+  "cealaithe", "spriocdháta", "meabhrúchán", "fógra", "deimhniú", "admháil", "síntiús", "dúnta",
+  "dúnfar", "scriosta", "scriosfar", "fionraí", "glasáilte", "riaráistí", "dlite", "fíneáil",
+  "pionós", "iarratas", "freagra", "foirm", "síniú", "síniúchán", "cruinniú", "ticéad", "gearán",
+  "teip", "theip", "earráid", "freastalaí", "suíomh", "fearann", "óstáil", "teastas", "ceadúnas",
+  "pasfhocal", "rochtain", "cúltaca", "nuashonrú", "athnuachan", "ráiteas", "cíos", "tionóntacht",
+  "cáin", "toghairm", "cuireadh", "práinneach", "aisíocaíocht",
+]
+# What people answer in a word or two.
+answers = [
+  "go", "raibh", "míle", "maith", "agat", "agaibh", "ceart", "leor", "tá", "níl", "cinnte", "sea",
+  "ní", "hea", "togha", "iontach", "slán", "fuaireas", "fuair", "mé", "aontaím", "déanta",
+  "déanfaidh", "déanfad", "fáilte", "romhat", "dia", "duit", "dhuit", "haigh", "ok", "thuig",
+  "tuigim", "foirfe", "breá", "gan", "fadhb", "feicfidh", "thú", "tú", "sin", "é",
+]
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "eanáir", "feabhra", "márta", "aibreán", "aibreáin", "bealtaine", "meitheamh", "meithimh",
+  "iúil", "lúnasa", "fómhair", "fómhar", "samhain", "samhna", "nollaig", "nollag",
+]
+weekdays = [
+  "luan", "luain", "máirt", "céadaoin", "déardaoin", "aoine", "haoine", "satharn", "sathairn",
+  "domhnach", "domhnaigh",
 ]
