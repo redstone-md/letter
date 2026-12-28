@@ -74,6 +74,7 @@ fn paint(
     cx: &gpui::App,
 ) {
     let letter = letter.read(cx);
+    letter.marks.note(bounds);
     let last = (letter.height / Page::TILE).ceil() as usize;
     let scale = window.scale_factor();
     for (index, tile) in &letter.tiles {

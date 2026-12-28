@@ -1,0 +1,232 @@
+//! The open thread with its card: beside the text where there is room, above
+//! it elsewhere.
+
+use gpui::{AnyElement, Context, Div, Pixels, SharedString, Window, canvas, div, prelude::*, px};
+use letter_core::TextPart;
+use letter_mail::Message;
+use rust_i18n::t;
+
+use super::{
+    Reader, accept_files,
+    case_card::{Meeting, column_width, lines},
+    module_panel,
+    reader::COLUMN,
+};
+use crate::shared::ui::{IconName, TypeScale, dp, empty_state};
+
+/// From this width on the card stands beside the text.
+const ROOMY: f32 = 820.;
+/// A line longer than this is tiring to read.
+const TEXT: f32 = 728.;
+/// Room between the text and the card.
+const GAP: f32 = 72.;
+
+impl Reader {
+    /// The newest invitation of the thread.
+    fn meeting(&self, thread: &[Message], cx: &gpui::App) -> Option<Meeting> {
+        let dossier = self.dossier.as_ref()?;
+        let (message, part) = dossier.invitation(thread)?;
+        Some(Meeting {
+            message: message.id,
+            part: part.clone(),
+            was: dossier.moved_from.clone(),
+            file: Meeting::file_among(&message.attachments),
+            is_open: self.open_item(cx).is_some(),
+        })
+    }
+
+    /// The card of the thread. An invitation takes the place of its case.
+    fn side_card(&mut self, thread: &[Message], cx: &mut Context<Self>) -> Option<Div> {
+        if let Some(meeting) = self.meeting(thread, cx) {
+            return Some(self.meeting_card(&meeting, cx));
+        }
+        let Some(file) = self.dossier.as_ref().map(|dossier| dossier.case.as_ref()) else {
+            // The room is kept, so that nothing jumps when it is read.
+            let attention = &self.session.read(cx).attention;
+            let mut keys = thread.iter().map(|message| &message.key);
+            return keys.any(|key| attention.case_of(key).is_some()).then(div);
+        };
+        let file = file?.clone();
+        self.lines = lines(&file);
+        let shown = self.lines.clone();
+        Some(self.case_card(&file, &shown, cx))
+    }
+
+    /// Before the first frame was measured, the usual columns are assumed.
+    fn is_roomy(&self, window: &Window, cx: &gpui::App) -> bool {
+        let rem = window.rem_size();
+        let assumed = || {
+            let beside = if self.session.read(cx).is_wide() {
+                240.
+            } else {
+                600.
+            };
+            window.viewport_size().width - dp(beside).to_pixels(rem)
+        };
+        self.width.unwrap_or_else(assumed) >= dp(ROOMY).to_pixels(rem)
+    }
+
+    pub(super) fn has_wide_toolbar(&self, cx: &gpui::App) -> bool {
+        let width = self.width.unwrap_or_default();
+        !self.session.read(cx).is_cramped && width >= px(ROOMY)
+    }
+
+    fn measure(cx: &Context<Self>) -> impl IntoElement + use<> {
+        let reader = cx.entity().downgrade();
+        canvas(
+            move |bounds, window, cx| {
+                let width = bounds.size.width;
+                let is_new = reader.read_with(cx, |this, _| this.width != Some(width));
+                if is_new.unwrap_or_default() {
+                    window.on_next_frame(move |_, cx| {
+                        let note = |this: &mut Self, cx: &mut Context<Self>| {
+                            this.width = Some(width);
+                            cx.notify();
+                        };
+                        reader.update(cx, note).ok();
+                    });
+                }
+            },
+            |_, (), _, _| {},
+        )
+        .absolute()
+        .inset_0()
+        .size_full()
+    }
+
+    fn title(&self, selected: &Message, cx: &Context<Self>) -> Div {
+        let subject = if selected.subject.is_empty() {
+            t!("mail.no_subject").into_owned()
+        } else {
+            selected.subject.clone()
+        };
+        let marks = self.marks_in(None, TextPart::Subject, &subject);
+        let id = SharedString::from("subject");
+        self.marked_text(id, selected.id, subject, marks, cx)
+            .pb(dp(8.))
+            .type_title()
+    }
+
+    fn letter_column(
+        &mut self,
+        selected: &Message,
+        thread: &[Message],
+        card_above: Option<Div>,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        let last = thread.len().saturating_sub(1);
+        let messages: Vec<AnyElement> = thread
+            .iter()
+            .enumerate()
+            .map(|(index, message)| {
+                let is_open = index == last || message.id == selected.id;
+                if is_open || self.unfolded.contains(&message.id) {
+                    self.open_message(index, message, cx).into_any_element()
+                } else {
+                    Self::folded_message(index, message, cx)
+                }
+            })
+            .collect();
+        div()
+            .w_full()
+            .px(dp(24.))
+            .pt(dp(24.))
+            .pb(dp(16.))
+            .children(card_above.map(|card| card.max_w(dp(TEXT)).pb(dp(20.))))
+            .child(self.title(selected, cx))
+            .children(messages)
+    }
+
+    /// A key that opens another mail must act on the next frame, so the page
+    /// draws what it has and fills in the rest when it is read.
+    fn page(&mut self, selected: &Message, window: &Window, cx: &mut Context<Self>) -> Div {
+        let thread = self.session.read(cx).mail.thread.clone();
+        self.lines.clear();
+        let card = self.side_card(&thread, cx);
+        let is_beside = card.is_some() && self.is_roomy(window, cx);
+        let column = is_beside.then(|| self.card_width(window));
+        let (beside, above) = if is_beside {
+            (card, None)
+        } else {
+            (None, card)
+        };
+        let text = self.letter_column(selected, &thread, above, cx);
+        let scrolled = div()
+            .id("letter")
+            .size_full()
+            .overflow_y_scroll()
+            .track_scroll(&self.scroll)
+            .flex()
+            .items_start()
+            .when(!is_beside, Styled::justify_center)
+            .child(text.max_w(dp(if is_beside { TEXT } else { COLUMN })));
+        let letter = div()
+            .flex_1()
+            .min_w_0()
+            .h_full()
+            .flex()
+            .flex_col()
+            .child(
+                div()
+                    .relative()
+                    .flex_1()
+                    .min_h_0()
+                    .child(self.smooth.wrap(scrolled))
+                    .children(self.letters.link_target(cx)),
+            )
+            .child(self.reply_box(cx));
+        let beside = beside.zip(column).map(|(card, width)| {
+            div()
+                .id("card-column")
+                .w(width)
+                .h_full()
+                .flex_none()
+                .overflow_y_scroll()
+                .pt(dp(16.))
+                .pb(dp(16.))
+                .pl(dp(8.))
+                .pr(dp(24.))
+                .child(card)
+        });
+        let scroll = (self.scroll.clone(), self.smooth.clone());
+        let line = self.wire.layer(self.card.active(), column, scroll);
+        // On a wide screen the card stays near the words it speaks of.
+        let whole = column.map(|card| card + dp(TEXT + GAP).to_pixels(window.rem_size()));
+        div().flex_1().min_h_0().flex().justify_center().child(
+            div()
+                .relative()
+                .size_full()
+                .when_some(whole, Styled::max_w)
+                .flex()
+                .child(letter)
+                .children(beside)
+                .child(line),
+        )
+    }
+
+    fn card_width(&self, window: &Window) -> Pixels {
+        let whole = self.width.unwrap_or_else(|| window.viewport_size().width);
+        column_width(whole, window.rem_size())
+    }
+}
+
+impl Render for Reader {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.wire.begin();
+        let Some(selected) = self.session.read(cx).selected_message().cloned() else {
+            return empty_state(IconName::Mail, t!("mail.choose").into_owned(), cx);
+        };
+        let page = self.page(&selected, window, cx);
+        accept_files(div(), &self.files, cx)
+            .relative()
+            .size_full()
+            .flex()
+            .flex_col()
+            .type_body()
+            .child(Self::measure(cx))
+            .child(self.toolbar(&selected, cx))
+            .children(module_panel(&self.session, cx))
+            .child(page)
+            .children(self.show_link_card(window, cx))
+    }
+}

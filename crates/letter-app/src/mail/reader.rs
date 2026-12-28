@@ -1,38 +1,60 @@
 use std::collections::HashSet;
 
-use gpui::{
-    Context, Entity, Focusable as _, ScrollHandle, SharedString, Window, div, prelude::*, px,
-};
+use gpui::{Context, Entity, Focusable, Pixels, ScrollHandle, Task, Window, div, prelude::*, px};
+use letter_attention::{CaseState, ReturnItem};
+use letter_core::Place;
 use letter_mail::MessageId;
 use rust_i18n::t;
 
-use super::{AttachmentTray, accept_files, attach_button, letters::Letters, module_panel};
+use super::{
+    AttachmentTray, attach_button,
+    case_card::{CaseCard, Line},
+    dossier::Dossier,
+    letters::Letters,
+    link_card::LinkCard,
+    link_row::KnownLink,
+    opening::Reading,
+    wire::Wire,
+};
 use crate::{
     session::{ModuleOutput, Session},
     shared::{
         keys::shortcut,
         palette::Palette,
-        ui::{
-            Button, IconName, SmoothScroll, TextField, TextFieldEvent, TypeScale, dp, empty_state,
-        },
+        ui::{Button, IconName, SmoothScroll, TextField, TextFieldEvent, dp},
     },
 };
 
 /// Longer lines are tiring to read. In units of the text size, see `dp`.
-const COLUMN: f32 = 860.;
+pub(super) const COLUMN: f32 = 860.;
 
 /// The open thread with a reply field below it.
 pub struct Reader {
     pub(super) session: Entity<Session>,
     reply: Entity<TextField>,
-    files: Entity<AttachmentTray>,
+    pub(super) files: Entity<AttachmentTray>,
     /// Thread the reply text belongs to.
     thread_key: Option<String>,
     /// Earlier messages the user asked to see.
     pub(super) unfolded: HashSet<MessageId>,
+    /// Folded parts of a text the user asked to see.
+    pub(super) unfolded_passages: HashSet<(MessageId, usize)>,
     pub(super) letters: Letters,
-    scroll: ScrollHandle,
-    smooth: SmoothScroll,
+    /// What is known of the thread. `None` for a moment after it was opened.
+    pub(super) dossier: Option<Dossier>,
+    pub(super) dossier_of: Option<Reading>,
+    pub(super) reading: Task<()>,
+    pub(super) links: Vec<KnownLink>,
+    pub(super) looking_up: Task<()>,
+    /// The values of the case, as they are on screen.
+    pub(super) lines: Vec<Line>,
+    pub(super) card: CaseCard,
+    pub(super) link_card: Option<LinkCard>,
+    pub(super) wire: Wire,
+    /// Measured in the last frame.
+    pub(super) width: Option<Pixels>,
+    pub(super) scroll: ScrollHandle,
+    pub(super) smooth: SmoothScroll,
 }
 
 impl Reader {
@@ -55,7 +77,18 @@ impl Reader {
             reply,
             thread_key: None,
             unfolded: HashSet::new(),
+            unfolded_passages: HashSet::new(),
             letters: Letters::default(),
+            dossier: None,
+            dossier_of: None,
+            reading: Task::ready(()),
+            links: Vec::new(),
+            looking_up: Task::ready(()),
+            lines: Vec::new(),
+            card: CaseCard::default(),
+            link_card: None,
+            wire: Wire::default(),
+            width: None,
             smooth: SmoothScroll::new(&scroll),
             scroll,
         }
@@ -71,6 +104,9 @@ impl Reader {
         if key != self.thread_key {
             self.thread_key = key;
             self.unfolded.clear();
+            self.unfolded_passages.clear();
+            self.card = CaseCard::default();
+            self.link_card = None;
             self.letters = Letters::default();
             self.smooth.stop();
             self.scroll.set_offset(gpui::Point::default());
@@ -83,6 +119,7 @@ impl Reader {
             self.reply.update(cx, |reply, cx| reply.set_text(&text, cx));
             session.update(cx, Session::close_module_output);
         }
+        self.follow_dossier(cx);
         cx.notify();
     }
 
@@ -103,7 +140,22 @@ impl Reader {
         });
     }
 
-    fn reply_box(&self, cx: &mut Context<Self>) -> gpui::Div {
+    /// What "Done" settles here: the case, or a mail that is not sorted out.
+    pub(super) fn open_item(&self, cx: &gpui::App) -> Option<ReturnItem> {
+        let session = self.session.read(cx);
+        let case = self
+            .dossier
+            .as_ref()
+            .and_then(|dossier| dossier.case.as_ref());
+        if let Some(file) = case {
+            return (file.case.state != CaseState::Done).then(|| file.item());
+        }
+        let message = session.selected_message()?;
+        let is_waiting = matches!(message.place, Place::Unclear | Place::NeedsMe);
+        is_waiting.then(|| ReturnItem::Mail(message.key.clone()))
+    }
+
+    pub(super) fn reply_box(&self, cx: &mut Context<Self>) -> gpui::Div {
         let has_files = !self.files.read(cx).is_empty();
         let has_text = !self.reply.read(cx).text().trim().is_empty();
         let is_ready = (has_files || has_text) && !self.session.read(cx).is_sending;
@@ -145,66 +197,5 @@ impl Reader {
                             .on_click(cx.listener(|this, _, _, cx| this.send(cx))),
                     ),
             )
-    }
-}
-
-impl Render for Reader {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let session = self.session.read(cx);
-        let Some(selected) = session.selected_message().cloned() else {
-            return empty_state(IconName::Mail, t!("mail.choose").into_owned(), cx);
-        };
-        let thread = session.mail.thread.clone();
-        let subject: SharedString = if selected.subject.is_empty() {
-            t!("mail.no_subject").into_owned().into()
-        } else {
-            selected.subject.clone().into()
-        };
-        let last = thread.len().saturating_sub(1);
-        let messages: Vec<_> = thread
-            .iter()
-            .enumerate()
-            .map(|(index, message)| {
-                let is_open = index == last || message.id == selected.id;
-                if is_open || self.unfolded.contains(&message.id) {
-                    self.open_message(index, message, cx).into_any_element()
-                } else {
-                    Self::folded_message(index, message, cx)
-                }
-            })
-            .collect();
-        let letter = div()
-            .w_full()
-            .max_w(dp(COLUMN))
-            .px(dp(24.))
-            .pt(dp(24.))
-            .pb(dp(16.))
-            .child(div().pb(dp(8.)).type_title().child(subject))
-            .children(messages);
-        let content = div()
-            .id("letter")
-            .size_full()
-            .overflow_y_scroll()
-            .track_scroll(&self.scroll)
-            .flex()
-            .items_start()
-            .justify_center()
-            .child(letter);
-        accept_files(div(), &self.files, cx)
-            .size_full()
-            .flex()
-            .flex_col()
-            .type_body()
-            .child(self.toolbar(&selected, cx))
-            .children(module_panel(&self.session, cx))
-            .child(
-                div()
-                    .relative()
-                    .flex_1()
-                    .min_h_0()
-                    .child(self.smooth.wrap(content))
-                    .children(self.letters.link_target(cx)),
-            )
-            .child(self.reply_box(cx))
     }
 }

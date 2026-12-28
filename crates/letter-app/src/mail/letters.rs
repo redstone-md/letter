@@ -7,6 +7,8 @@ use rust_i18n::t;
 use super::{
     Reader,
     designed::{DesignedLetter, LetterEvent, LetterOptions},
+    dossier::Trust,
+    link_card::Destination,
 };
 use crate::shared::{
     palette::Palette,
@@ -19,12 +21,18 @@ pub struct Letters {
     open: HashMap<MessageId, Entity<DesignedLetter>>,
     /// Open letters of which only the beginning was here.
     partial: HashSet<MessageId>,
+    /// Open letters that may load their pictures.
+    loading: HashSet<MessageId>,
     as_text: HashSet<MessageId>,
     with_pictures: HashSet<MessageId>,
     with_quotes: HashSet<MessageId>,
 }
 
 impl Letters {
+    pub(super) fn page_of(&self, message: MessageId) -> Option<&Entity<DesignedLetter>> {
+        self.open.get(&message)
+    }
+
     /// The address under the pointer. A link often claims to lead elsewhere.
     pub(super) fn link_target(&self, cx: &App) -> Option<gpui::Div> {
         let palette = Palette::of(cx);
@@ -67,15 +75,24 @@ impl Reader {
         let letter = match self.letters.open.get(&message.id) {
             Some(letter) => {
                 let letter = letter.clone();
+                let options = self.letter_options(message, hides_quotes, cx);
                 let is_complete = !message.state.is_partial();
-                if is_complete && self.letters.partial.remove(&message.id) {
-                    let options = self.letter_options(message, hides_quotes, cx);
-                    letter.update(cx, |letter, cx| letter.open(options, cx));
+                let has_grown = is_complete && self.letters.partial.remove(&message.id);
+                // The sender is looked at while the page opens already.
+                let is_allowed =
+                    options.loader.is_some() && !self.letters.loading.contains(&message.id);
+                if has_grown || is_allowed {
+                    self.open_again(&letter, options, cx);
+                } else {
+                    letter.update(cx, |letter, _| letter.can_trust = options.can_trust);
                 }
                 letter
             }
             None => self.open_letter(message, hides_quotes, cx),
         };
+        let marks = self.page_marks(message.id);
+        let (active, wire) = (self.card.active(), self.wire.clone());
+        letter.update(cx, |letter, cx| letter.mark(marks, active, &wire, cx));
         (!letter.read(cx).has_failed()).then_some(letter)
     }
 
@@ -86,6 +103,9 @@ impl Reader {
         cx: &mut Context<Self>,
     ) -> Entity<DesignedLetter> {
         let options = self.letter_options(message, hides_quotes, cx);
+        if options.loader.is_some() {
+            self.letters.loading.insert(message.id);
+        }
         let letter = cx.new(|cx| DesignedLetter::new(options, cx));
         cx.observe(&letter, |_, _, cx| cx.notify()).detach();
         self.letters.open.insert(message.id, letter.clone());
@@ -95,6 +115,7 @@ impl Reader {
         let message = message.clone();
         cx.subscribe(&letter, move |this, letter, event, cx| {
             match event {
+                LetterEvent::Follow(link) => return this.follow_page_link(message.id, link, cx),
                 LetterEvent::ShowPictures => {
                     this.letters.with_pictures.insert(message.id);
                 }
@@ -108,10 +129,22 @@ impl Reader {
                 }
             }
             let options = this.letter_options(&message, hides_quotes, cx);
-            letter.update(cx, |letter, cx| letter.open(options, cx));
+            this.open_again(&letter, options, cx);
         })
         .detach();
         letter
+    }
+
+    fn open_again(
+        &mut self,
+        letter: &Entity<DesignedLetter>,
+        options: LetterOptions,
+        cx: &mut Context<Self>,
+    ) {
+        if options.loader.is_some() {
+            self.letters.loading.insert(options.message);
+        }
+        letter.update(cx, |letter, cx| letter.open(options, cx));
     }
 
     fn letter_options(&self, message: &Message, hides_quotes: bool, cx: &App) -> LetterOptions {
@@ -122,16 +155,47 @@ impl Reader {
             .folders
             .iter()
             .any(|folder| folder.id == message.folder && folder.role == FolderRole::Spam);
-        let is_trusted = !is_spam && session.settings.pictures.allows(&message.from.email);
+        // Neither would a stranger behind a known name learn that it was opened.
+        let is_guarded = is_spam || self.trust(message.id) != Trust::Confirmed;
+        let is_trusted = !is_guarded && session.settings.pictures.allows(&message.from.email);
         let shows_pictures = is_trusted || self.letters.with_pictures.contains(&message.id);
         LetterOptions {
             message: message.id,
             store: session.services.store.clone(),
             engine: session.services.pages.clone(),
             loader: shows_pictures.then(|| session.services.pictures.clone()),
-            can_trust: !is_spam,
+            can_trust: !is_guarded,
             hides_quotes: hides_quotes && !self.letters.with_quotes.contains(&message.id),
         }
+    }
+
+    /// The link says more than its target when it stands on other words.
+    fn follow_page_link(&mut self, id: MessageId, target: &str, cx: &mut Context<Self>) {
+        let links = self
+            .letter_of(id)
+            .into_iter()
+            .flat_map(|letter| &letter.content.alternatives)
+            .flat_map(|part| &part.links);
+        // Several links may lead there; one that says something else counts.
+        let named = links
+            .filter(|link| link.target.trim() == target)
+            .map(|link| Destination::link(target, Some(&link.label)));
+        let plain = Destination::link(target, None);
+        let to = named.into_iter().find(|to| *to != plain).unwrap_or(plain);
+        self.follow(id, to, cx);
+    }
+
+    /// Whether the design of a message was tried and could not be drawn.
+    pub(super) fn has_no_design(&self, id: MessageId, cx: &App) -> bool {
+        let letter = self.letters.open.get(&id);
+        letter.is_some_and(|letter| letter.read(cx).has_failed())
+    }
+
+    /// Shows the text version, in which every word can be marked.
+    pub(super) fn show_as_text(&mut self, id: MessageId, cx: &mut Context<Self>) {
+        self.letters.as_text.insert(id);
+        self.letters.open.remove(&id);
+        cx.notify();
     }
 
     /// Switches between the designed and the text version.
@@ -142,12 +206,7 @@ impl Reader {
         cx: &Context<Self>,
     ) -> Option<IconButton> {
         let id = message.id;
-        let has_failed = self
-            .letters
-            .open
-            .get(&id)
-            .is_some_and(|letter| letter.read(cx).has_failed());
-        if !message.has_html || has_failed {
+        if !message.has_html || self.has_no_design(id, cx) {
             return None;
         }
         // Separate ids, so that the tooltip changes with the button.
@@ -159,12 +218,11 @@ impl Reader {
             IconButton::new(("show-text", index), IconName::Text, label)
         };
         Some(button.on_click(cx.listener(move |this, _, _, cx| {
-            let letters = &mut this.letters;
-            if !letters.as_text.remove(&id) {
-                letters.as_text.insert(id);
-                letters.open.remove(&id);
+            if this.letters.as_text.remove(&id) {
+                cx.notify();
+            } else {
+                this.show_as_text(id, cx);
             }
-            cx.notify();
         })))
     }
 }

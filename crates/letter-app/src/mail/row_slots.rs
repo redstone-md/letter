@@ -80,18 +80,22 @@ impl Fact {
 }
 
 /// People have initials, machines and shops an icon in one tone.
+pub fn sender_symbol(kind: MailKind) -> Option<IconName> {
+    match kind {
+        MailKind::Person | MailKind::Unknown => None,
+        MailKind::Infrastructure => Some(IconName::Infrastructure),
+        MailKind::Money => Some(IconName::Money),
+        MailKind::Travel => Some(IconName::Train),
+        MailKind::Security => Some(IconName::Key),
+        MailKind::Social => Some(IconName::Users),
+        MailKind::Newsletter => Some(IconName::Newspaper),
+        MailKind::Advert => Some(IconName::Megaphone),
+    }
+}
+
 pub fn sender_mark(name: &str, kind: MailKind, cx: &App) -> AnyElement {
-    let symbol = match kind {
-        MailKind::Person | MailKind::Unknown => {
-            return Avatar::new(name.to_owned(), AVATAR).into_any_element();
-        }
-        MailKind::Infrastructure => IconName::Infrastructure,
-        MailKind::Money => IconName::Money,
-        MailKind::Travel => IconName::Train,
-        MailKind::Security => IconName::Key,
-        MailKind::Social => IconName::Users,
-        MailKind::Newsletter => IconName::Newspaper,
-        MailKind::Advert => IconName::Megaphone,
+    let Some(symbol) = sender_symbol(kind) else {
+        return Avatar::new(name.to_owned(), AVATAR).into_any_element();
     };
     div()
         .size(dp(AVATAR))

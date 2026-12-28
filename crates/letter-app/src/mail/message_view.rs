@@ -1,17 +1,20 @@
-use gpui::{AnyElement, ClipboardItem, Context, FontWeight, div, prelude::*};
+use gpui::{AnyElement, ClipboardItem, Context, Div, FontWeight, div, prelude::*};
+use letter_core::{Alternative, AlternativeKind, TextPart};
 use letter_mail::{Message, ReplyText};
 use rust_i18n::t;
 
-use super::{Reader, received_files};
+use super::{
+    Reader, dossier::Letter, link_card::Destination, received_files, row_slots::sender_symbol,
+};
 use crate::shared::{
     dates::DateLabel,
     palette::Palette,
-    ui::{Avatar, IconButton, IconName, TypeScale, dp, inner_ring, linked_text},
+    ui::{Avatar, IconButton, IconName, TypeScale, dp, icon, inner_ring, linked_text},
 };
 
-const AVATAR: f32 = 32.;
-/// Aligns text with the name beside the avatar.
-const TEXT_INDENT: f32 = 44.;
+const AVATAR: f32 = 36.;
+/// Longer lines are tiring to read.
+const TEXT: f32 = 680.;
 
 impl Reader {
     /// An earlier message of the thread on one line.
@@ -82,22 +85,15 @@ impl Reader {
         cx: &mut Context<Self>,
     ) -> gpui::Div {
         let palette = Palette::of(cx);
-        // Earlier messages of the thread are above, so quotes only repeat them.
-        let letter = self.letter(message, index > 0, cx);
-        let body = match letter {
-            Some(letter) => Some(div().pt_3().child(letter)),
-            // Letters with files often have no text.
-            None if message.body.trim().is_empty() => None,
-            None => {
-                let text = ReplyText::split(&message.body);
-                let text = div()
-                    .pt_2()
-                    .pl(dp(TEXT_INDENT))
-                    .type_letter()
-                    .child(linked_text(("body", index), text.fresh, cx));
-                Some(text)
-            }
+        let body = match self.unshown(message, cx) {
+            Some(words) => Some(words.mt(dp(12.))),
+            None => self.message_body(index, message, cx),
         };
+        // The parts of a sealed letter say nothing; its original can be saved.
+        let is_sealed = self.letter_of(message.id).is_some_and(Letter::is_encrypted);
+        let files = (!is_sealed).then(|| self.files_of(message, cx)).flatten();
+        let notes = self.message_notes(message, cx);
+        let rows = self.link_rows(message.id, cx);
         div()
             .py(dp(16.))
             .flex()
@@ -106,10 +102,57 @@ impl Reader {
                 this.border_t_1().border_color(palette.border)
             })
             .child(self.message_header(index, message, cx))
+            .when(!notes.is_empty(), |this| {
+                this.child(
+                    div()
+                        .pt(dp(12.))
+                        .flex()
+                        .flex_col()
+                        .gap(dp(6.))
+                        .children(notes),
+                )
+            })
             .children(body)
-            .children(
-                received_files(message, &self.session, cx).map(|files| files.pl(dp(TEXT_INDENT))),
-            )
+            .children(files)
+            .when(!rows.is_empty(), |this| {
+                this.child(div().pt(dp(8.)).type_body().children(rows))
+            })
+    }
+
+    fn files_of(&self, message: &Message, cx: &Context<Self>) -> Option<Div> {
+        let reader = cx.entity().downgrade();
+        let id = message.id;
+        // A file of a sender who is not confirmed asks first, like a link.
+        let open = move |index: usize, name: &str, cx: &mut gpui::App| {
+            let to = Destination::File(index, name.to_owned());
+            reader.update(cx, |this, cx| this.follow(id, to, cx)).ok();
+        };
+        received_files(message, &self.session, open, cx)
+    }
+
+    fn message_body(
+        &mut self,
+        index: usize,
+        message: &Message,
+        cx: &mut Context<Self>,
+    ) -> Option<Div> {
+        // Earlier messages of the thread are above, so quotes only repeat them.
+        if let Some(letter) = self.letter(message, index > 0, cx) {
+            return Some(div().pt(dp(12.)).child(letter));
+        }
+        let text = div().pt(dp(16.)).max_w(dp(TEXT));
+        if let Some(shown) = self.letter_of(message.id).and_then(shown_text).cloned() {
+            let marks = self.marks_in(Some(message.id), TextPart::from(shown.kind), &shown.text);
+            return Some(text.child(self.passages(message.id, &shown, &marks, cx)));
+        }
+        // Letters with files often have no text.
+        let words = ReplyText::split(&message.body).fresh;
+        let is_known = self.letter_of(message.id).is_some();
+        let has_words = !is_known && !words.trim().is_empty();
+        has_words.then(|| {
+            text.type_letter()
+                .child(linked_text(("body", index), words, cx))
+        })
     }
 
     fn message_header(&self, index: usize, message: &Message, cx: &Context<Self>) -> gpui::Div {
@@ -156,7 +199,7 @@ impl Reader {
             .flex()
             .items_center()
             .gap(dp(12.))
-            .child(Avatar::new(message.from.display_name().to_owned(), AVATAR))
+            .child(self.sender_picture(message, cx))
             .child(names)
             .child(
                 div()
@@ -180,4 +223,38 @@ impl Reader {
                     ),
             )
     }
+
+    /// People have initials, machines and shops an icon.
+    fn sender_picture(&self, message: &Message, cx: &Context<Self>) -> AnyElement {
+        let facts = self
+            .letter_of(message.id)
+            .and_then(|letter| letter.facts.as_ref());
+        let symbol = facts.and_then(|facts| sender_symbol(facts.kind));
+        let Some(symbol) = symbol else {
+            let name = message.from.display_name().to_owned();
+            return Avatar::new(name, AVATAR).into_any_element();
+        };
+        let palette = Palette::of(cx);
+        div()
+            .size(dp(AVATAR))
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_center()
+            .rounded_full()
+            .border_1()
+            .border_color(palette.border_strong)
+            .bg(palette.raised)
+            .child(icon(symbol, dp(16.), palette.ink))
+            .into_any_element()
+    }
+}
+
+/// The text version, or what a reader of the design would see.
+fn shown_text(letter: &Letter) -> Option<&Alternative> {
+    let kinds = [AlternativeKind::Plain, AlternativeKind::Html];
+    kinds
+        .iter()
+        .filter_map(|kind| letter.content.alternative(*kind))
+        .find(|text| !text.text.trim().is_empty())
 }

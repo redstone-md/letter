@@ -1,6 +1,7 @@
 //! Opening and saving the files of messages.
 
 mod files;
+mod original;
 
 use std::path::{Path, PathBuf};
 

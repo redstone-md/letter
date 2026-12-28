@@ -9,7 +9,7 @@ use image::{Frame, RgbaImage};
 use letter_html::{Look, Page, PageEngine, PageEvent, PageSource, PictureLoader, Pointer, Tile};
 use letter_mail::{MailStore, MessageId};
 
-use super::CopySelection;
+use super::{CopySelection, marks::Marks};
 
 /// Space kept for a page until its height is known.
 const EXPECTED_HEIGHT: f32 = 160.;
@@ -29,6 +29,8 @@ pub enum LetterEvent {
     ShowPictures,
     TrustSender,
     ShowQuotes,
+    /// A click on a link.
+    Follow(String),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -41,11 +43,12 @@ pub(super) enum State {
 /// One message drawn by the page engine, strip by strip.
 pub struct DesignedLetter {
     pub(super) state: State,
-    page: Option<Page>,
+    pub(super) page: Option<Page>,
+    pub(super) marks: Marks,
     pub(super) height: f32,
     pub(super) is_designed: bool,
     pub(super) blocked: usize,
-    pub(super) can_trust: bool,
+    pub can_trust: bool,
     pub(super) hides_quotes: bool,
     pub(super) tiles: BTreeMap<usize, Arc<RenderImage>>,
     visible: Range<usize>,
@@ -77,6 +80,7 @@ impl DesignedLetter {
         let mut letter = Self {
             state: State::Opening,
             page: None,
+            marks: Marks::default(),
             height: EXPECTED_HEIGHT,
             is_designed: false,
             blocked: 0,
@@ -114,6 +118,7 @@ impl DesignedLetter {
                     page.set_look(look.clone());
                     page.show(this.visible.clone());
                 }
+                this.marks.send(&page);
                 this.page = Some(page);
                 cx.notify();
             });
@@ -156,10 +161,9 @@ impl DesignedLetter {
                 self.keep(tile, cx);
             }
             PageEvent::Hover(link) => self.hovered = link,
-            PageEvent::Open(link) => cx.open_url(&link),
+            PageEvent::Open(link) => cx.emit(LetterEvent::Follow(link)),
             PageEvent::Copied(text) => cx.write_to_clipboard(ClipboardItem::new_string(text)),
-            // Nothing is marked yet.
-            PageEvent::Marked(_) => {}
+            PageEvent::Marked(places) => self.marks.placed(places),
             PageEvent::Failed => self.fail(cx),
         }
         cx.notify();

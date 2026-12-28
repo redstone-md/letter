@@ -26,7 +26,7 @@ pub use icon::{IconName, icon};
 pub use icon_button::IconButton;
 pub use identity::{Avatar, Stamp};
 pub use layout::{empty_state, page_head, section_title};
-pub use linked_text::linked_text;
+pub use linked_text::{link_ranges, link_style, linked_text};
 pub use measure::{TypeScale, dp, float_shadow, focus_ring, inner_ring};
 pub use pennant::Pennant;
 pub use smooth_scroll::SmoothScroll;

@@ -29,6 +29,8 @@ pub trait MailGateway: Send + Sync {
         id: MessageId,
         flagged: bool,
     ) -> Result<(), MailError>;
+    /// Puts a message that the server lost back into its inbox, unread.
+    async fn restore_to_inbox(&self, account: &Account, raw: &[u8]) -> Result<(), MailError>;
 }
 
 /// Applies changes on the account's server and in the local store.
@@ -100,6 +102,13 @@ impl MailGateway for OnlineGateway {
             .set_flagged(account, &credential, id, flagged)
             .await
     }
+
+    async fn restore_to_inbox(&self, account: &Account, raw: &[u8]) -> Result<(), MailError> {
+        let credential = self.credentials.of(account).await?;
+        self.outbox
+            .restore_to_inbox(account, &credential, raw)
+            .await
+    }
 }
 
 /// Applies changes to the local store only. Used by the demo.
@@ -160,5 +169,9 @@ impl MailGateway for LocalGateway {
         flagged: bool,
     ) -> Result<(), MailError> {
         self.store.set_flagged(id, flagged)
+    }
+    /// Here is no server that could lose anything.
+    async fn restore_to_inbox(&self, _: &Account, _: &[u8]) -> Result<(), MailError> {
+        Ok(())
     }
 }

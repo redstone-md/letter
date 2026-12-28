@@ -25,6 +25,12 @@ pub(super) fn bubble(
     } else {
         palette.bubble
     };
+    let (from, source) = (session.clone(), message.clone());
+    let open = move |index: usize, _: &str, cx: &mut App| {
+        from.update(cx, |session, cx| {
+            session.open_attachment(&source, index, cx)
+        });
+    };
     div()
         .max_w(gpui::relative(0.76))
         .px(dp(12.))
@@ -55,7 +61,7 @@ pub(super) fn bubble(
             let text = ReplyText::split(&message.body).fresh;
             this.child(linked_text(("bubble", index), text, cx))
         })
-        .children(received_files(message, session, cx))
+        .children(received_files(message, session, open, cx))
         .child(
             div()
                 .flex()

@@ -1,4 +1,4 @@
-use chrono::{DateTime, Datelike, Local, Locale, NaiveDate, Utc};
+use chrono::{DateTime, Datelike, Local, Locale, NaiveDate, NaiveTime, TimeDelta, Utc};
 use rust_i18n::t;
 
 /// Formats dates the way mail lists do: the closer, the more precise.
@@ -8,6 +8,19 @@ pub struct DateLabel(DateTime<Local>);
 impl DateLabel {
     pub fn new(date: DateTime<Utc>) -> Self {
         Self(date.with_timezone(&Local))
+    }
+
+    /// `Wed 3 Mar 2027`, for a day that is the same in every time zone.
+    pub fn whole_day(day: NaiveDate) -> String {
+        let noon = day.and_time(NaiveTime::MIN) + TimeDelta::hours(12);
+        let here = noon.and_local_timezone(Local).earliest();
+        here.map_or_else(
+            || day.to_string(),
+            |at| {
+                let label = Self(at);
+                format!("{} {}", label.weekday(), label.format("%-d %b %Y"))
+            },
+        )
     }
 
     /// `14:05` today, `3 Mar` this year, `3 Mar 2024` before that.
@@ -79,6 +92,18 @@ impl DateLabel {
         self.format("%A, %-d %B")
     }
 
+    /// `Tue 29 Dec, 06:10`, for a date that must not be mistaken.
+    pub fn exact(&self) -> String {
+        let is_near = self.0.year() == Local::now().year();
+        let day = self.format(if is_near { "%-d %b" } else { "%-d %b %Y" });
+        format!("{} {day}, {}", self.weekday(), self.time())
+    }
+
+    /// `29.12.2026 06:10`, for a field in which it is corrected.
+    pub fn numeric(&self) -> String {
+        self.format("%d.%m.%Y %H:%M")
+    }
+
     /// For "not read since": `3 May`, today the time.
     pub fn since(&self) -> String {
         let today = Local::now().date_naive();
@@ -93,6 +118,15 @@ impl DateLabel {
 
     pub fn year(&self) -> i32 {
         self.0.year()
+    }
+
+    /// `2021`, or `3 March` within this year.
+    pub fn beginning(&self) -> String {
+        if self.0.year() == Local::now().year() {
+            self.format("%-d %B")
+        } else {
+            self.format("%Y")
+        }
     }
 
     pub fn day(&self) -> String {

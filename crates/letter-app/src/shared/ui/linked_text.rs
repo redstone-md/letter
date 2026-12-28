@@ -12,6 +12,24 @@ static LINK: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"https?://[^\s<>"']+[^\s<>"'.,;:!?)\]]"#).unwrap()
 });
 
+/// Where web addresses stand in a text.
+pub fn link_ranges(text: &str) -> Vec<Range<usize>> {
+    LINK.find_iter(text).map(|link| link.range()).collect()
+}
+
+pub fn link_style(cx: &App) -> HighlightStyle {
+    let accent = Palette::of(cx).accent;
+    HighlightStyle {
+        color: Some(accent),
+        underline: Some(UnderlineStyle {
+            thickness: px(1.),
+            color: Some(accent.opacity(0.4)),
+            wavy: false,
+        }),
+        ..HighlightStyle::default()
+    }
+}
+
 /// Message text whose web addresses open in the browser. The visible text is
 /// the real address, so a link cannot disguise where it leads.
 pub fn linked_text(
@@ -20,17 +38,7 @@ pub fn linked_text(
     cx: &App,
 ) -> InteractiveText {
     let text: SharedString = text.into();
-    let accent = Palette::of(cx).accent;
-    let ranges: Vec<Range<usize>> = LINK.find_iter(&text).map(|link| link.range()).collect();
-    let style = HighlightStyle {
-        color: Some(accent),
-        underline: Some(UnderlineStyle {
-            thickness: px(1.),
-            color: Some(accent.opacity(0.4)),
-            wavy: false,
-        }),
-        ..HighlightStyle::default()
-    };
+    let (ranges, style) = (link_ranges(&text), link_style(cx));
     let highlights = ranges.iter().map(|range| (range.clone(), style));
     let styled = StyledText::new(text.clone()).with_highlights(highlights.collect::<Vec<_>>());
     let targets: Vec<String> = ranges

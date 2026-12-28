@@ -2,6 +2,7 @@
 
 mod canvas;
 mod letter;
+mod marks;
 mod view;
 
 pub use letter::{DesignedLetter, LetterEvent, LetterOptions};

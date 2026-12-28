@@ -20,6 +20,7 @@ pub struct Button {
     key: Option<SharedString>,
     is_primary: bool,
     is_small: bool,
+    is_quiet: bool,
     is_disabled: bool,
     on_click: Option<ClickHandler>,
 }
@@ -33,6 +34,7 @@ impl Button {
             key: None,
             is_primary: false,
             is_small: false,
+            is_quiet: false,
             is_disabled: false,
             on_click: None,
         }
@@ -57,6 +59,12 @@ impl Button {
     /// For rows and lines of text.
     pub fn small(mut self) -> Self {
         self.is_small = true;
+        self
+    }
+
+    /// For a toolbar, where frames around every action would be noise.
+    pub fn quiet(mut self) -> Self {
+        self.is_quiet = true;
         self
     }
 
@@ -104,10 +112,10 @@ impl RenderOnce for Button {
             .gap(dp(8.))
             .rounded(px(7.))
             .border_1()
-            .border_color(if self.is_primary {
-                palette.accent
-            } else {
-                palette.border_strong
+            .border_color(match (self.is_primary, self.is_quiet) {
+                (true, _) => palette.accent,
+                (_, true) => gpui::transparent_black(),
+                _ => palette.border_strong,
             })
             .bg(fill)
             .text_color(text)

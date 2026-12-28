@@ -11,15 +11,28 @@ use crate::{
     },
 };
 
-/// The files of a message: a click opens one, the arrow saves it.
-pub fn received_files(message: &Message, session: &Entity<Session>, cx: &App) -> Option<Div> {
+/// The files of a message: a click hands one to `open`, the arrow saves it.
+/// Signatures only prove who wrote it and are left out.
+pub fn received_files(
+    message: &Message,
+    session: &Entity<Session>,
+    open: impl Fn(usize, &str, &mut App) + Clone + 'static,
+    cx: &App,
+) -> Option<Div> {
     let palette = Palette::of(cx);
     let is_downloading = session.read(cx).mail.downloading.contains_key(&message.id);
-    if message.attachments.is_empty() && !message.state.is_partial() {
+    let listed = message.attachments.iter().enumerate();
+    let listed: Vec<_> = listed
+        .filter(|(_, file)| !file.is_signature())
+        .map(|(index, _)| index)
+        .collect();
+    if listed.is_empty() && !message.state.is_partial() {
         return None;
     }
-    let files = (0..message.attachments.len()).map(|index| file(message, index, session, cx));
-    let save_all = (message.attachments.len() > 1 && !message.state.is_partial()).then(|| {
+    let files = listed
+        .iter()
+        .map(|index| file(message, *index, session, open.clone(), cx));
+    let save_all = (listed.len() > 1 && !message.state.is_partial()).then(|| {
         let (session, all) = (session.clone(), message.clone());
         let id = SharedString::from(format!("save-all-{}", message.id.0));
         Button::new(id, t!("attachment.save_all"))
@@ -58,16 +71,18 @@ pub fn received_files(message: &Message, session: &Entity<Session>, cx: &App) ->
     )
 }
 
-fn file(message: &Message, index: usize, session: &Entity<Session>, cx: &App) -> Div {
+fn file(
+    message: &Message,
+    index: usize,
+    session: &Entity<Session>,
+    open: impl Fn(usize, &str, &mut App) + 'static,
+    cx: &App,
+) -> Div {
     let palette = Palette::of(cx);
     let attachment = &message.attachments[index];
     let id = |action| SharedString::from(format!("{action}-{}-{index}", message.id.0));
-    let act = |change: fn(&mut Session, &Message, usize, &mut gpui::Context<Session>)| {
-        let (session, message) = (session.clone(), message.clone());
-        move |_: &gpui::ClickEvent, _: &mut gpui::Window, cx: &mut App| {
-            session.update(cx, |session, cx| change(session, &message, index, cx));
-        }
-    };
+    let name_of_file = attachment.name.clone();
+    let (saving, saved) = (session.clone(), message.clone());
     // Of a message known in part, the size is not known either.
     let size = (!message.state.is_partial()).then(|| size_label(attachment.size));
     let (name, color) = if is_program(&attachment.name) {
@@ -100,7 +115,7 @@ fn file(message: &Message, index: usize, session: &Entity<Session>, cx: &App) ->
                 .tab_index(0)
                 .hover(|style| style.bg(palette.hover))
                 .focus_visible(|style| style.shadow(inner_ring(palette.accent)))
-                .on_click(act(Session::open_attachment))
+                .on_click(move |_, _, cx| open(index, &name_of_file, cx))
                 .child(icon(name, dp(16.), color))
                 .child(
                     div()
@@ -119,7 +134,10 @@ fn file(message: &Message, index: usize, session: &Entity<Session>, cx: &App) ->
                 })),
         )
         .child(
-            IconButton::new(id("save"), IconName::Download, t!("attachment.save"))
-                .on_click(act(Session::save_attachment)),
+            IconButton::new(id("save"), IconName::Download, t!("attachment.save")).on_click(
+                move |_, _, cx| {
+                    saving.update(cx, |session, cx| session.save_attachment(&saved, index, cx));
+                },
+            ),
         )
 }
