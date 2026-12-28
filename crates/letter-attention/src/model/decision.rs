@@ -71,3 +71,11 @@ pub enum Target {
     Organisation(OrganisationId),
     Object(OwnObject),
 }
+
+impl Target {
+    /// "Newsletters are quiet", for the general rule of specification 5.5, way
+    /// 2. No list has this name.
+    pub fn every_newsletter() -> Self {
+        Self::Newsletter("*".into())
+    }
+}

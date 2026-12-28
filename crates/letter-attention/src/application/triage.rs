@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use letter_core::{Gap, PortError};
+use letter_core::{ContentMark, Gap, PortError};
 
 mod pictures;
 mod reading;
@@ -10,7 +10,11 @@ mod reading;
 use crate::{
     domain::{
         mask::Masker,
-        place::{self, context::Context, kind::kind_of},
+        place::{
+            self,
+            context::Context,
+            kind::{has_one_time_code, kind_of},
+        },
         rules::choose_appointment,
         sender::last_hop,
         texts::prints,
@@ -43,7 +47,7 @@ pub struct Triage {
 impl Triage {
     /// Raised with every change of a rule, a word list or a mask, so that
     /// stored places can be computed again.
-    pub const RULE_VERSION: u32 = 2;
+    pub const RULE_VERSION: u32 = 3;
 
     pub fn new(
         language: Arc<dyn LanguageRules>,
@@ -86,6 +90,11 @@ impl Triage {
                 .clone()
                 .map(|failure| (failure, is_answer_known)),
             gaps: self.gaps(evidence, &sender, &text)?,
+            state: None,
+            marks: has_one_time_code(content)
+                .then_some(ContentMark::Code)
+                .into_iter()
+                .collect(),
             sender,
             text,
         })
@@ -131,6 +140,7 @@ impl Triage {
             case: decided.case,
             alert: decided.alert,
             group: decided.group,
+            gate: None,
         })
     }
 

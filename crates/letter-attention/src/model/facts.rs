@@ -1,8 +1,10 @@
-use letter_core::{CalendarPart, DeliveryFailure, Gap};
+pub use letter_core::MailKind;
+use letter_core::{CalendarPart, ContentMark, DeliveryFailure, Gap};
 use serde::{Deserialize, Serialize};
 
 use super::{
     finding::{AutomaticAnswer, Finding, Language},
+    incident::StateNotice,
     parties::Party,
     sender::{Proof, Relation, Standing},
     text::TextPrint,
@@ -30,22 +32,12 @@ pub struct Facts {
     pub failure: Option<(DeliveryFailure, bool)>,
     /// Not empty means: never Quiet and never ordinary.
     pub gaps: Vec<Gap>,
-}
-
-/// Chooses icon and group. It never decides whether a rule counts.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum MailKind {
-    Person,
-    Infrastructure,
-    Money,
-    Travel,
-    Security,
-    Social,
-    Newsletter,
-    Advert,
-    #[default]
-    Unknown,
+    /// It reports that something went wrong or is well again.
+    #[serde(default)]
+    pub state: Option<StateNotice>,
+    /// What people search for.
+    #[serde(default)]
+    pub marks: Vec<ContentMark>,
 }
 
 /// What `SenderRules` finds out.

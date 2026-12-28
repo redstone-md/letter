@@ -24,18 +24,21 @@ pub use domain::{
     place::code::one_time_code,
     sender::{SenderCheck, last_hop},
 };
-pub use letter_core::{AccountId, Address, MessageKey, Place, PortError};
+pub use letter_core::{AccountId, Address, ContentMark, MailKind, MessageKey, Place, PortError};
 pub use model::{
     alert::{Alert, AlertCause, AlertId, AlertRequest, AlertSort, AlertState},
+    approval::{Approval, ApprovalId, ApprovedPart, ApprovedText, GateAnswer, NewApproval, Proven},
     case::{Case, CaseChange, CaseDraft, CaseId, CaseState, CaseUpdate, ClosedBy},
     deadline::{AnswerWay, Deadline, DeadlineBasis, Quote},
     decision::{Act, DecidedBy, Decision, DecisionId, NewDecision, Target},
     evidence::{Evidence, FoundIn, Receiver, SentMail, SpamOpinion, Thread},
-    facts::{Facts, MailKind, SenderFacts, TextFacts},
+    facts::{Facts, SenderFacts, TextFacts},
     finding::{AutomaticAnswer, Finding, Language, Loss, What},
     history::{Observation, Recorded, SenderHistory, TextHistory},
+    incident::{Broken, Incident, Raised, ServiceState, StateEvent, StateNotice, Stream, Topic},
     parties::{ObjectKind, Organisation, OrganisationId, OwnObject, Party},
     placement::{Placement, UnclearGroup},
+    proposal::{Example, Hindrance, ProposedSentence, ProposedText, QuietProposal, StaysVisible},
     reason::{Reason, ReasonValue, Rule},
     records::{REASON, StoredAnalysis, read_records, write_records},
     returns::{NewReturn, Return, ReturnId, ReturnItem},
@@ -44,7 +47,9 @@ pub use model::{
 };
 pub use ports::{
     alerts::AlertBook,
+    approvals::Approvals,
     history::History,
+    incidents::Incidents,
     kept::{KeptCopies, KeptCopy},
     ledger::Ledger,
     returns::Returns,
