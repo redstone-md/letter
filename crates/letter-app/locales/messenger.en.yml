@@ -1,0 +1,8 @@
+_version: 1
+chat:
+  choose: Choose a chat to read it
+  placeholder: Write a message
+  you: "You: %{text}"
+mode:
+  mail: Mail
+  messenger: Messenger

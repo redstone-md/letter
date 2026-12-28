@@ -1,0 +1,38 @@
+_version: 1
+account:
+  address: Email address
+  bad_port: "%{server}: the port is not a number"
+  checking: Checking…
+  connect: Connect
+  demo: This is a demo. Start Letter without --demo to connect a mailbox.
+  imap: Incoming server (IMAP)
+  name: Your name
+  password: Password
+  password_hint: "The password is kept in the system keychain."
+  servers: Servers
+  smtp: Outgoing server (SMTP)
+  title: Connect a mailbox
+  found: "Service: %{service}"
+  app_password_always: "This service accepts only an app password, not the usual one."
+  app_password_two_steps: "If two-step sign-in is on, use an app password."
+  app_password_open: "Create an app password"
+import:
+  hint: Letter can read addresses and servers from Thunderbird and Mailspring. Passwords are not copied.
+  nothing: No accounts found in Thunderbird or Mailspring.
+  scan: Look for accounts
+  skipped: "%{account}: this kind of account is not supported"
+  title: Import from another client
+  use: Use
+sign_in:
+  accepted: "Letter has the answer. Close this page and return to Letter."
+  refused: "The sign-in did not succeed. Close this page and return to Letter."
+  again: "Sign in again"
+  cancel: "Cancel"
+  client_id: "Client ID"
+  client_id_hint: "Letter must be registered with %{service} once. The guide shows how to get these values."
+  guide: "Open the guide"
+  hint: "%{service} asks for the password on its own page in your browser. Letter never sees it."
+  password: "Use a password"
+  waiting: "Waiting for the browser…"
+  client_secret: "Client secret"
+  with: "Sign in with %{service}"

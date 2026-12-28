@@ -1,0 +1,8 @@
+_version: 1
+compose:
+  body: Текст письма
+  from: от %{address}
+  leave: Дописать позже
+  subject: Тема
+  title: Новое письмо
+  to: Кому

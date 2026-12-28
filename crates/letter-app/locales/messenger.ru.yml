@@ -1,0 +1,8 @@
+_version: 1
+chat:
+  choose: Выберите чат, чтобы прочитать его
+  placeholder: Сообщение
+  you: "Вы: %{text}"
+mode:
+  mail: Почта
+  messenger: Мессенджер

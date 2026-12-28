@@ -1,0 +1,22 @@
+_version: 1
+folder:
+  archive: Архив
+  drafts: Черновики
+  inbox: Входящие
+  sent: Отправленные
+  spam: Спам
+  trash: Корзина
+list:
+  split: Показывать письма рядом со списком
+  wide: Показывать письма поверх списка
+  empty: Здесь нет писем
+  nothing_found: Ничего не найдено
+  search: Поиск по почте
+mail:
+  expand: Показать письмо целиком
+  choose: Выберите письмо, чтобы прочитать его
+  kilobytes: "%{size} КБ"
+  megabytes: "%{size} МБ"
+  no_subject: Без темы
+  reply_placeholder: Ответить. Ctrl или Cmd с Enter отправляет
+  to: кому %{names}

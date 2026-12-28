@@ -1,0 +1,8 @@
+_version: 1
+compose:
+  body: Write your message
+  from: from %{address}
+  leave: Finish later
+  subject: Subject
+  title: New message
+  to: To

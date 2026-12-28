@@ -1,0 +1,22 @@
+_version: 1
+folder:
+  archive: Archive
+  drafts: Drafts
+  inbox: Inbox
+  sent: Sent
+  spam: Spam
+  trash: Trash
+list:
+  split: Show messages beside the list
+  wide: Show messages over the list
+  empty: No messages here
+  nothing_found: Nothing found
+  search: Search mail
+mail:
+  expand: Show the whole message
+  choose: Choose a message to read it
+  kilobytes: "%{size} KB"
+  megabytes: "%{size} MB"
+  no_subject: No subject
+  reply_placeholder: Reply. Ctrl or Cmd with Enter sends
+  to: to %{names}

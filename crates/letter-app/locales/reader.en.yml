@@ -1,0 +1,14 @@
+_version: 1
+attachment:
+  attach: "Attach files"
+  downloading: "Downloading…"
+  load_rest: "Load the whole message"
+  open: "Open %{name}"
+  remove: "Remove"
+  save: "Save as…"
+  save_all: "Save all"
+  too_large: "%{size} together: many servers refuse this much"
+pictures:
+  hidden: "Pictures are hidden: loading them would tell the sender that you opened the message."
+  show: Show
+  trust: Always from this sender

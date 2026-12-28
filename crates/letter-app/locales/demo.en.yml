@@ -1,0 +1,76 @@
+_version: 1
+demo:
+  cover:
+    subject: Cover, third version
+    body: |-
+      Hi Mira,
+
+      I moved the title up and gave the lighthouse more air. The blue is now the one from the poster, so the two will sit well together on a shelf.
+
+      Could you look at the spine before I send it to the printer? The proof is at https://studio.example/proofs/cover-v3
+
+      Aigul
+  trip:
+    subject: Saturday
+    body: |-
+      Train leaves at 8:12 from platform 4. I have both tickets, just bring the thermos.
+  review-1:
+    subject: Notes on the autumn issue
+    body: |-
+      The interview is strong. I would cut the second page by a third and open with the storm, that is where it comes alive.
+  review-2:
+    subject: "Re: Notes on the autumn issue"
+    body: |-
+      Agreed about the storm. If we cut the harbour paragraph too, the photo can take the whole page.
+
+      > I would cut the second page by a third and open with the storm
+  review-3:
+    subject: "Re: Notes on the autumn issue"
+    body: |-
+      Yes, do that. Can you send me the new layout by Thursday? I will be on a plane on Friday.
+  news:
+    subject: January at the library
+    button: All events
+    body: |-
+      Long evenings are made for reading. Here is what we have planned for the new year.
+
+      The Lighthouse Keeper’s Log
+      Tomas Lind reads from the book and answers questions. 16 January, 19:00, main hall.
+
+      Maps by hand
+      A workshop for anyone who has ever got lost with pleasure. 21 January, 18:00, second floor.
+
+      Night at the library
+      Blankets, tea and ghost stories until morning. 30 January, bring your own torch.
+  library:
+    subject: Your book is ready to collect
+    body: |-
+      “The Lighthouse Keeper’s Log” is held for you until 14 January at the front desk.
+  print:
+    subject: Quote 1187
+    body: |-
+      Good afternoon,
+
+      500 copies on uncoated 120 g paper come to 1,140, delivery included. The price holds for two weeks. The quote is attached.
+
+      Harbour Print
+  tent-1:
+    subject: Tent
+    body: |-
+      Do you still have the green tent? Mine did not survive August.
+  tent-2:
+    subject: "Re: Tent"
+    body: |-
+      I do, and all the pegs too. I will bring it on Saturday.
+  palette-1:
+    subject: Colours for the winter issue
+    body: |-
+      I am between cold blue with a red accent and warm kraft paper. Which one feels like winter to you?
+  palette-2:
+    subject: "Re: Colours for the winter issue"
+    body: |-
+      Blue with red. It reminds me of airmail envelopes.
+  lottery:
+    subject: You are a winner, claim within 24 hours
+    body: |-
+      Congratulations! Your address was selected. Send your card details to receive the prize.

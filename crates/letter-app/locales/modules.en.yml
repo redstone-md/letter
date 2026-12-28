@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: Address of an OpenAI-compatible API
+  description: Summaries and reply drafts. Uses a local Ollama server unless you set another one.
+  key: API key, if the server needs one
+  model: Model
+  name: AI assistant
+  reply: Draft a reply
+  save: Save
+  saved: AI settings saved
+  summarize: Summarise
+modules:
+  access: "Access: %{list}"
+  hint: Copy a module's folder into the modules folder and it appears here at once. A module is a program that runs with your user rights, so enable only those you trust.
+  open_folder: Open the modules folder
+  running: Working…
+  title: Modules
+permission:
+  network: network
+  read_body: text of the open message
+  read_headers: sender, subject and date

@@ -1,0 +1,9 @@
+_version: 1
+rail:
+  add: Add an account
+  settings: Settings
+  sync: Check for mail
+sidebar:
+  chats: Chats
+  fold: Fold the sidebar
+  syncing: Checking mail…

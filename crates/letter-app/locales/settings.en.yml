@@ -1,0 +1,25 @@
+_version: 1
+settings:
+  animations: Animations
+  animations_hint: Turn off if motion is distracting or the computer is slow.
+  layout: Open messages
+  layout_list: Over the list
+  layout_split: Beside the list
+  accounts: Accounts
+  appearance: Appearance
+  comfortable: Comfortable
+  compact: Compact
+  density: List density
+  font_size: Text size
+  language: Language
+  language_hint: Module names and field hints change after a restart.
+  mail: Mail
+  mcp: Mail access for AI clients
+  mcp_hint: Lets “letter mcp” serve your local mail, read-only, to Claude Desktop and other MCP clients.
+  pictures: Always show pictures in messages
+  pictures_hint: Pictures loaded from the internet tell senders when you read a message. In spam they stay hidden until you ask.
+  remove: Remove
+  remove_hint: Removing an account deletes its local copy and password. Mail on the server stays.
+  spam: Move suspected spam automatically
+  spam_hint: The filter learns on this computer from what you mark as spam, and from mail you answer, star or archive.
+  title: Settings

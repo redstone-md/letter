@@ -1,0 +1,9 @@
+_version: 1
+rail:
+  add: Добавить аккаунт
+  settings: Настройки
+  sync: Проверить почту
+sidebar:
+  chats: Чаты
+  fold: Свернуть панель
+  syncing: Проверяю почту…
