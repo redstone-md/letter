@@ -60,17 +60,14 @@ pub fn reach_words(results: &SearchResults, session: &Session) -> String {
     words.join(" ")
 }
 
-/// Said when nothing was found: how many accounts, and since when.
+/// Said when nothing was found. The line below says in which accounts.
 pub fn nothing_words(results: &SearchResults) -> String {
-    let accounts = plural("command.accounts", results.reach.len() as u64);
-    let oldest = results.reach.iter().filter_map(|one| one.oldest).min();
-    match oldest {
+    match results.reach.iter().filter_map(|one| one.oldest).min() {
         Some(date) => t!(
             "command.nothing_since",
-            accounts = accounts,
             from = DateLabel::new(date).beginning()
         ),
-        None => t!("command.nothing", accounts = accounts),
+        None => t!("command.nothing"),
     }
     .into_owned()
 }

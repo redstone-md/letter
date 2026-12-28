@@ -66,7 +66,8 @@ src/
 ├── messenger/  # chat list and chat view
 ├── accounts/   # account form and import
 ├── settings/   # settings page
-├── command/, bulk/, journal/ # areas of their own
+├── command/    # command field, table of commands, help on the keys
+├── bulk/, journal/ # areas of their own
 └── shared/     # palette, motion, figures, dates, error texts, own UI components
 ```
 

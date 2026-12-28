@@ -131,7 +131,9 @@ Use Cmd instead of Ctrl on macOS.
 | Keys | Action |
 |---|---|
 | Ctrl+N | New message |
-| Ctrl+F | Search |
+| Ctrl+K | Find mail, files, people, places and commands |
+| Ctrl+F | The same field, limited to what is open |
+| F1 | The keys that work here |
 | Ctrl+1, Ctrl+2, Ctrl+3 | Now, mail, messenger |
 | Ctrl+Z | Undo the last action |
 | Ctrl+R, F5 | Check for mail |
@@ -155,6 +157,7 @@ Use Cmd instead of Ctrl on macOS.
 | M | Read or unread |
 | V | Move to a folder |
 | Home, End, Page Up, Page Down | Go through the list |
+| C | Copy the code, amount or case number of a mail |
 | G, then N M P | Now, mail, messenger |
 | G, then U L D A | Unclear, later, drafts, accounts |
 | G, then T | Top of the list |
@@ -172,8 +175,13 @@ While you write:
 | Ctrl+Shift+Q | Quote |
 
 Letters act outside of text fields, and on every keyboard layout. When several
-letters come as fast as typing, Letter takes back what they did, returns to where
-you were and offers to search for the word.
+letters come like a typed word, Letter takes back what they did, also the read
+marks and an answer they began, returns to where you were and offers to search
+for the word.
+
+In the command field `>` shows only commands, and limits such as `from:`,
+`has:file` and `is:unread` become chips. Enter opens the chosen line, and Ctrl+S
+saves a file. A command typed on the wrong keyboard layout is found as well.
 
 ## Known limits
 
