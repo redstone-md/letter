@@ -6,6 +6,7 @@ use rust_i18n::t;
 use super::{super::row::row, ACCESS_LOG};
 use crate::{
     accounts::account_stamp,
+    app::presence::autostart,
     session::{Page, Session},
     shared::{
         palette::Palette,
@@ -191,7 +192,7 @@ fn choice(tick: Tick) -> Div {
 
 /// Letter may stand anywhere, so a program needs the whole path.
 fn command() -> String {
-    let program = std::env::current_exe().ok();
+    let program = autostart::program().ok();
     let program = program.map_or_else(|| "letter".into(), |path| path.display().to_string());
     if program.contains(' ') {
         format!("\"{program}\" mcp")

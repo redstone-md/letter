@@ -33,7 +33,7 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 |---|---|---|
 | `mode` | `"mail"` | `"mail"` or `"messenger"` |
 | `mcp-server` | `false` | Allows `letter mcp` to serve mail of the accounts below |
-| `programs.accounts` | `[]` | Ids of accounts that connected programs may read; empty for none |
+| `programs.accounts` | `[]` | Main addresses of the accounts that connected programs may read; empty for none |
 | `programs.security-mail` | `false` | Serves them one-time codes and mail about sign-ins too |
 | `appearance.theme` | `"airmail"` | Theme id: its file name without `.toml` |
 | `appearance.density` | `"compact"` | Or `"comfortable"`, with higher rows |

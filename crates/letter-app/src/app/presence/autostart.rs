@@ -1,5 +1,7 @@
 //! Starting with the computer, without a window.
 
+use std::{io, path::PathBuf};
+
 use auto_launch::{AutoLaunch, AutoLaunchBuilder};
 use letter_core::AppPaths;
 
@@ -64,13 +66,15 @@ pub fn renew() {
     }
 }
 
-fn entry() -> anyhow::Result<AutoLaunch> {
+/// The file by which other programs can start Letter.
+pub fn program() -> io::Result<PathBuf> {
     // The running file lies in a mounted image that is gone after the end.
     let image = std::env::var_os("APPIMAGE").filter(|_| cfg!(target_os = "linux"));
-    let program = match image {
-        Some(image) => image.into(),
-        None => std::env::current_exe()?,
-    };
+    image.map_or_else(std::env::current_exe, |image| Ok(image.into()))
+}
+
+fn entry() -> anyhow::Result<AutoLaunch> {
+    let program = program()?;
     let mut builder = AutoLaunchBuilder::new();
     builder
         .set_app_name(APP_NAME)
