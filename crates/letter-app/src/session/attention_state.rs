@@ -8,9 +8,7 @@ use std::{
 
 use chrono::{DateTime, NaiveDate, Utc};
 use gpui::Task;
-use letter_accounts::AccountId;
 use letter_attention::{CaseId, ReturnItem};
-use tokio::sync::Mutex;
 
 pub use super::board_rows::{
     Board, CameBack, CameBackWhy, CaseRow, DaySummary, DueTime, People, PersonRow, UnreadPile,
@@ -18,7 +16,7 @@ pub use super::board_rows::{
 use super::now_list::Kind;
 pub use super::unclear_rows::{Unclear, UnclearEntry, UnclearRow};
 pub use super::waiting_rows::{AskedRow, LaterRow};
-use crate::app::triage::{Balance, Receipt};
+use crate::app::triage::Balance;
 
 /// The state behind the attention pages. `Session::attention`.
 pub struct AttentionState {
@@ -28,8 +26,8 @@ pub struct AttentionState {
     pub is_read: bool,
     /// The last reading failed: what stands there may be out of date.
     pub is_unreadable: bool,
-    /// The last command, which the bar names. Undo goes back through all.
-    pub done: Vec<Done>,
+    /// How many commands were written down or taken back so far.
+    pub decided: usize,
     /// The result of the last comparison of mail and places.
     pub balance: Balance,
     /// Older mails that are judged again right now.
@@ -52,12 +50,6 @@ pub struct AttentionState {
     pub withheld: HashSet<ReturnItem>,
     /// Items that a command took away before it is written down.
     pub(super) leaving: HashSet<ReturnItem>,
-    /// Numbers of the commands that are being carried out.
-    pub(super) running: HashSet<u64>,
-    /// Those of them that are taken back as soon as they are done.
-    pub(super) recalled: HashSet<u64>,
-    /// How many commands were given so far.
-    pub(super) started: u64,
     /// The first look shows every case, not only the first ones.
     pub shows_all_found: bool,
     /// Kinds of repeated alerts that Now shows one by one.
@@ -68,8 +60,6 @@ pub struct AttentionState {
     pub(super) found: HashMap<CaseId, DateTime<Utc>>,
     /// The start date of the board that is shown.
     pub(super) counted_from: Option<NaiveDate>,
-    /// One move on a server after another.
-    pub(super) move_turns: HashMap<AccountId, Arc<Mutex<()>>>,
     pub(super) reloading: Option<Task<()>>,
     /// Waits for the next moment at which time alone changes the board.
     pub(super) clock: Option<Task<()>>,
@@ -94,20 +84,12 @@ impl Asking {
     }
 }
 
-/// A command that was carried out.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Done {
-    /// Its number among all commands since the start.
-    pub(super) number: u64,
-    pub receipt: Receipt,
-}
-
 impl Default for AttentionState {
     fn default() -> Self {
         Self {
             board: Arc::default(),
             is_read: false,
-            done: Vec::new(),
+            decided: 0,
             balance: Balance::default(),
             judging: 0,
             closed_since: None,
@@ -120,15 +102,11 @@ impl Default for AttentionState {
             is_unreadable: false,
             withheld: HashSet::new(),
             leaving: HashSet::new(),
-            running: HashSet::new(),
-            recalled: HashSet::new(),
-            started: 0,
             shows_all_found: false,
             unfolded: Vec::new(),
             shows_old_cases: false,
             found: HashMap::new(),
             counted_from: None,
-            move_turns: HashMap::new(),
             reloading: None,
             clock: None,
         }

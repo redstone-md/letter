@@ -282,6 +282,10 @@ impl Session {
         if let Err(error) = removed {
             self.report(error);
         }
+        if let Some(address) = self.account(id).map(|account| account.address.clone()) {
+            // It must not be open to programs when it comes back.
+            self.change_settings(cx, |settings| settings.programs.let_read(&address, false));
+        }
         self.accounts.retain(|account| &account.id != id);
         self.health.remove(id);
         self.tell_desk_of_accounts();

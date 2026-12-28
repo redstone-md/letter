@@ -1,20 +1,39 @@
 //! Commands on their way: the item leaves the screen at once, the files and the
 //! server follow.
 
-use std::{collections::HashSet, time::Duration};
+use std::{
+    collections::HashSet,
+    sync::{Arc, Mutex, PoisonError},
+    time::Duration,
+};
 
 use gpui::Context;
 use letter_attention::{MessageKey, ReturnItem, UnclearGroup};
-use letter_mail::MessageId;
-use tokio::task::spawn_blocking;
+use letter_mail::{JobId, MessageId};
 
-use super::super::{Session, attention_state::Done};
-use rust_i18n::t;
-
-use crate::{
-    app::triage::{Command, Move, Receipt},
-    shared::errors::NotMoved,
+use super::super::Session;
+use crate::app::{
+    dispatch::Dispatch,
+    triage::{Command, Receipt},
 };
+
+/// A command that is written down after the ones before it.
+#[derive(Clone, Default)]
+struct Given(Arc<Mutex<Course>>);
+
+#[derive(Default)]
+struct Course {
+    /// Set as soon as it is written down, with the moves that follow from it.
+    done: Option<(Receipt, Vec<JobId>)>,
+    has_failed: bool,
+    is_recalled: bool,
+}
+
+impl Given {
+    fn change<T>(&self, change: impl FnOnce(&mut Course) -> T) -> T {
+        change(&mut self.0.lock().unwrap_or_else(PoisonError::into_inner))
+    }
+}
 
 /// The mail that a decision reaches is judged again within this time.
 const JUDGING: Duration = Duration::from_secs(8);
@@ -81,54 +100,43 @@ impl Session {
             self.attention.board = board.into();
             cx.notify();
         }
-        self.attention.started += 1;
-        let number = self.attention.started;
-        let returning = item.clone();
-        self.attention.running.insert(number);
-        self.keep_command(number, listed, returning);
-        let desk = self.services.desk.clone();
-        let decided = item.clone();
-        let write_down = move || desk.decisions.write_down(decided, command, &group);
-        let work = async move { Ok(spawn_blocking(write_down).await??) };
-        self.run(work, cx, move |session, receipt, cx| {
-            let mut items = others;
-            items.push(item.clone());
-            session.attention.running.remove(&number);
-            let is_recalled = session.attention.recalled.remove(&number);
-            let moves = receipt.as_ref().map(|receipt| receipt.moves.clone());
-            session.move_all(moves.unwrap_or_default(), listed, cx);
-            match receipt {
-                Some(receipt) if is_recalled => {
-                    session.take_back(Done { number, receipt }, cx);
-                }
-                Some(receipt) => {
-                    session.keep_out(&receipt.reached, cx);
-                    // The bar speaks of the last key, whatever ends last.
-                    if number == session.attention.started {
-                        session.announce_command(&receipt, who.as_deref(), cx);
-                    }
-                    let followed = receipt.clone();
-                    session.attention.done.push(Done { number, receipt });
-                    session.follow_command(followed, items, cx);
-                }
-                None => {
-                    session.attention.stays(&items);
-                    session.attention.returning = Some(item);
-                    session.reload_board(cx);
-                }
+        let group = match command {
+            Command::StayVisible => self.group_of(&item),
+            _ => Vec::new(),
+        };
+        let given = Given::default();
+        self.keep_command(given.clone(), item.clone());
+        let services = self.services.clone();
+        let (course, decided) = (given.clone(), item.clone());
+        let work = move |dispatch: &Dispatch| {
+            let decisions = &services.desk.decisions;
+            let carried_out = decisions.carry_out_in_group(decided, command, &group);
+            let receipt =
+                carried_out.inspect_err(|_| course.change(|course| course.has_failed = true))?;
+            // The decision stands, also when its mail cannot move.
+            let written = dispatch.follow(&services.store, &receipt.moves);
+            let keys = receipt.moves.iter().map(|step| step.key.clone());
+            decisions.moved(keys.collect());
+            let jobs = written.as_ref().map_or(Vec::new(), |it| it.jobs.clone());
+            course.change(|course| course.done = Some((receipt.clone(), jobs)));
+            Ok((receipt, written))
+        };
+        self.write_down(work, cx, move |session, done, cx| {
+            session.attention.leaving.remove(&item);
+            session.attention.decided += 1;
+            if let Some(id) = listed {
+                session.mail.moves.finish(id);
             }
-        });
-    }
-
-    /// The command stands. What it changes is judged now, and until then the
-    /// board would still show it.
-    fn follow_command(&mut self, receipt: Receipt, items: Vec<ReturnItem>, cx: &mut Context<Self>) {
-        let desk = self.services.desk.clone();
-        let follow = move || desk.decisions.follow_up(&receipt);
-        let work = async move { Ok(spawn_blocking(follow).await?) };
-        self.run(work, cx, move |session, _: Option<()>, cx| {
-            session.attention.stays(&items);
-            session.reload_board(cx);
+            let Some((receipt, written)) = done else {
+                session.attention.returning = Some(item);
+                return session.carry(None, cx);
+            };
+            if !given.change(|course| course.is_recalled) {
+                session.keep_out(&receipt.reached, cx);
+                session.announce_command(&receipt, who.as_deref(), cx);
+            }
+            let written = written.map_err(|error| session.report(error)).ok();
+            session.carry(written, cx);
         });
         self.reload_board(cx);
     }
@@ -175,102 +183,49 @@ impl Session {
         .detach();
     }
 
-    fn keep_command(&mut self, number: u64, listed: Option<MessageId>, item: ReturnItem) {
+    /// Undo finds nothing of a command that failed.
+    fn keep_command(&mut self, given: Given, item: ReturnItem) {
         self.keep_way_back(move |session, cx| {
-            session.attention.returning = Some(item);
-            session.recall(number, listed, cx)
-        });
-    }
-
-    /// Takes a command back, or notes it when the command still runs. False
-    /// when it failed, so that nothing of it is left.
-    fn recall(&mut self, number: u64, listed: Option<MessageId>, cx: &mut Context<Self>) -> bool {
-        if let Some(id) = listed {
-            self.mail.moves.show(id);
-            self.reload(cx);
-        }
-        let done = &mut self.attention.done;
-        if self.attention.running.contains(&number) {
-            self.attention.recalled.insert(number);
-        } else if let Some(index) = done.iter().position(|done| done.number == number) {
-            let done = done.remove(index);
-            self.take_back(done, cx);
-        } else {
-            return false;
-        }
-        true
-    }
-
-    fn take_back(&mut self, done: Done, cx: &mut Context<Self>) {
-        self.attention.stays(&done.receipt.touched());
-        let desk = self.services.desk.clone();
-        let taken = done.receipt.clone();
-        let undo = move || desk.decisions.take_back(&taken);
-        let work = async move { Ok(spawn_blocking(undo).await??) };
-        self.run(work, cx, move |session, undone, cx| {
-            match undone {
-                Some(()) => {
-                    session.inform(t!("bar.taken_back"), cx);
-                    let moves = done.receipt.moves.iter().cloned();
-                    session.move_all(moves.map(Move::back).collect(), None, cx);
-                    session.follow_undo(done.receipt, cx);
+            let (is_void, reached) = given.change(|course| {
+                course.is_recalled = true;
+                let done = course.done.as_ref();
+                let reached = done.map(|(receipt, _)| receipt.reached.clone());
+                (course.has_failed, reached.unwrap_or_default())
+            });
+            if !is_void {
+                for key in reached {
+                    session.attention.leaving.remove(&ReturnItem::Mail(key));
                 }
-                None => {
-                    session.keep_command(done.number, None, done.receipt.item.clone());
-                    session.attention.done.push(done);
-                }
+                session.attention.returning = Some(item.clone());
+                session.take_back(given, item, cx);
             }
-            session.reload_board(cx);
+            !is_void
         });
     }
 
-    fn follow_undo(&mut self, receipt: Receipt, cx: &mut Context<Self>) {
+    fn take_back(&mut self, given: Given, item: ReturnItem, cx: &mut Context<Self>) {
         let desk = self.services.desk.clone();
-        let (item, cursor) = (receipt.item.clone(), self.attention.cursor.clone());
-        let follow = move || desk.decisions.follow_undone(&receipt);
-        let work = async move { Ok(spawn_blocking(follow).await??) };
-        self.run(work, cx, move |session, _: Option<()>, cx| {
-            // It may stand there only now. Whoever moved on meanwhile stays.
-            if session.attention.cursor == cursor {
-                session.attention.returning = Some(item);
+        let course = given.clone();
+        let work = move |dispatch: &Dispatch| {
+            let Some((receipt, jobs)) = course.change(|course| course.done.take()) else {
+                return Ok(None);
+            };
+            if let Err(fault) = desk.decisions.undo(&receipt) {
+                // It stands as before, so it can be tried again.
+                course.change(|course| course.done = Some((receipt, jobs)));
+                return Err(fault.into());
             }
-            session.reload_board(cx);
-        });
-    }
-
-    /// Moves mail on the server, for each account in the order in which it was
-    /// asked for: the way back must not overtake a slow way there. Then the
-    /// list shows again what `listed` hid.
-    fn move_all(&mut self, moves: Vec<Move>, listed: Option<MessageId>, cx: &mut Context<Self>) {
-        let mut steps = Vec::new();
-        for step in moves {
-            if let Some(account) = self.account(step.key.account()).cloned() {
-                let turn = self.attention.move_turn(&account.id);
-                steps.push((account, turn, step));
-            }
-        }
-        let (store, gateway) = (self.services.store.clone(), self.services.gateway.clone());
-        let desk = self.services.desk.clone();
-        let work = async move {
-            let mut first = Ok(());
-            for (account, turn, step) in steps {
-                let _turn = turn.lock().await;
-                let moved = match step.standing(&store) {
-                    Ok(Some(id)) => gateway.move_message(&account, id, step.to).await,
-                    Ok(None) => Ok(()),
-                    Err(error) => Err(error),
-                };
-                first = first.and(moved);
-                desk.decisions.moved(vec![step.key]);
-            }
-            Ok(first.map_err(NotMoved)?)
+            let written = dispatch.undo(&jobs)?;
+            let moved = receipt.moves.into_iter().map(|step| step.key);
+            desk.decisions.moved(moved.collect());
+            Ok(Some(written))
         };
-        self.run(work, cx, move |session, _: Option<()>, cx| {
-            if let Some(id) = listed {
-                session.mail.moves.show(id);
+        self.write_down(work, cx, move |session, undone, cx| {
+            session.attention.decided += 1;
+            if given.change(|course| course.done.is_some()) {
+                session.keep_command(given, item);
             }
-            session.reload(cx);
-            session.reload_board(cx);
+            session.carry(undone.flatten(), cx);
         });
     }
 }

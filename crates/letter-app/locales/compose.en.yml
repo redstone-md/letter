@@ -4,16 +4,7 @@ compose:
   from: from %{address}
   leave: Keep in Drafts
   keeps: Kept in Drafts while you write
-  needs_text: "Write a text or attach a file"
-  needs_recipient: "Say who it is for"
-  bad_address: "The address “%{address}” is not complete"
-  kept: Kept in Drafts
-  delete: Delete draft
-  deleted: Draft deleted
-  only_here: only here
-  no_recipient: No recipient yet
-  files_gone: "These files are not there any more: %{files}"
-  cc: "Cc"
+  cc: Copy
   subject: Subject
   title: New message
   to: To

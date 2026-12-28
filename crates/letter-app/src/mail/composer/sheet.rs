@@ -7,7 +7,8 @@ use crate::{
     mail::{accept_files, attach_button},
     session::Session,
     shared::{
-        keys::{main_key, shortcut},
+        dates::DateLabel,
+        keys::shortcut,
         palette::Palette,
         ui::{Button, IconButton, IconName, TypeScale, dp},
     },
@@ -88,9 +89,12 @@ impl Composer {
     }
 
     fn foot(&self, cx: &Context<Self>) -> Div {
-        let is_empty = self.written(cx).is_empty();
-        // An untouched page needs no advice.
-        let trouble = self.trouble(cx).filter(|_| !is_empty);
+        let is_blank = self.letter(cx).is_none_or(|letter| letter.is_blank());
+        let saved_at = self.keeper.read(cx).saved_at;
+        let note = saved_at.map_or_else(
+            || t!("compose.keeps"),
+            |at| t!("drafts.saved_at", time = DateLabel::new(at).time()),
+        );
         let send = Button::new("send", t!("action.send"))
             .icon(IconName::Send)
             .key(shortcut("↵"))
@@ -103,14 +107,14 @@ impl Composer {
                 this.session.update(cx, Session::show_home);
             },
         ));
-        let delete = IconButton::new("delete-draft", IconName::Trash, t!("compose.delete"))
-            .on_click(cx.listener(|this, _, _, cx| this.delete(cx)));
+        let delete = IconButton::new("delete-draft", IconName::Trash, t!("drafts.discard"))
+            .on_click(cx.listener(|this, _, _, cx| this.discard(cx)));
         div()
             .flex()
             .items_center()
             .gap(dp(8.))
             .child(attach_button(&self.files))
-            .when(!is_empty, |this| this.child(delete))
+            .when(!is_blank, |this| this.child(delete))
             .child(
                 div()
                     .flex_1()
@@ -118,7 +122,7 @@ impl Composer {
                     .truncate()
                     .type_note()
                     .text_color(Palette::of(cx).muted)
-                    .child(trouble.unwrap_or_else(|| t!("compose.keeps").into_owned())),
+                    .child(note.into_owned()),
             )
             .child(leave)
             .child(send)

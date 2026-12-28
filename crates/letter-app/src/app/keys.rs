@@ -2,11 +2,13 @@
 
 mod layouts;
 
+pub use layouts::with_twins;
+
 use gpui::{App, KeyBinding};
 
 use crate::{
-    attention,
-    mail::{composer, designed},
+    areas, attention,
+    mail::designed,
     shared::{keys::main_key, ui::text_field},
     workspace::{self, KEY_CONTEXT},
 };
@@ -45,7 +47,6 @@ macro_rules! letters {
             bind("g p", Box::new(ShowMessenger)),
             bind("g u", Box::new(ShowUnclear)),
             bind("g l", Box::new(ShowLater)),
-            bind("g d", Box::new(ShowDrafts)),
             bind("g a", Box::new(ShowAccounts)),
             bind("g t", Box::new(GoToTop)),
             // These lead nowhere, and must not decide anything instead.
@@ -66,6 +67,9 @@ pub fn bind_keys(cx: &mut App) {
     designed::bind_keys(cx);
     composer::bind_keys(cx);
     attention::bind_keys(cx);
+    for area in areas::ALL {
+        area.bind_keys(cx);
+    }
     // Menus and tooltips name the key that was bound last.
     layouts::bind_keys(cx);
     let plain = letters!(|keys: &str, action| layouts::binding(keys, action, cx));

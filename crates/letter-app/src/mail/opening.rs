@@ -30,7 +30,7 @@ impl Reading {
             thread: ThreadKey::of(&session.mail.thread),
             selected: session.mail.selected,
             board: session.attention.board.clone(),
-            decided: session.attention.done.len(),
+            decided: session.attention.decided,
             mail: session.mail.readings,
         }
     }
@@ -85,6 +85,7 @@ impl Reader {
                 match result {
                     Ok(dossier) => {
                         this.dossier = Some(dossier);
+                        this.settle_case_end(cx);
                         this.looking_up = this.look_up_links(cx);
                     }
                     // A missing card would look like a mail without a date.

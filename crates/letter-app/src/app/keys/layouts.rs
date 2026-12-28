@@ -19,6 +19,17 @@ pub fn binding(keys: &str, action: Box<dyn Action>, cx: &App) -> KeyBinding {
         .expect("the names of the keys are constants")
 }
 
+/// The same, also by the names of other layouts where they are needed. The
+/// Latin one goes last, because menus name it.
+pub fn with_twins(keys: &str, action: Box<dyn Action>, cx: &App) -> Vec<KeyBinding> {
+    let mut names = vec![keys.to_owned()];
+    if cfg!(windows) {
+        names.splice(0..0, [twin(keys, false), twin(keys, true)]);
+    }
+    let bind = |name: String| binding(&name, action.boxed_clone(), cx);
+    names.into_iter().map(bind).collect()
+}
+
 /// Only names that the plain ones do not cover. They go first.
 pub fn bind_keys(cx: &mut App) {
     #[cfg(windows)]
@@ -58,7 +69,6 @@ fn bind_cyrillic(cx: &mut App) {
 
 /// The same keys as a Russian or Ukrainian keyboard names them: "к" for "r".
 /// Never capitals, which Caps Lock alone would hit.
-#[cfg(any(windows, test))]
 fn twin(keys: &str, ukrainian: bool) -> String {
     const LATIN: &str = "qwertyuiopasdfghjklzxcvbnm";
     const CYRILLIC: &str = "йцукенгшщзфывапролдячсмить";

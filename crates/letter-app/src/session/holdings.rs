@@ -14,11 +14,6 @@ pub struct Holdings {
     /// Unread messages on the server, without spam and trash.
     pub unread: u64,
     pub oldest: Option<DateTime<Utc>>,
-    /// Drafts that wait to be finished.
-    pub drafts: u64,
-    /// Sent mail tells whom the user knows. While some of it is missing here,
-    /// nobody can be called a stranger.
-    pub is_sent_read: bool,
 }
 
 /// What the servers have, folder by folder.
@@ -53,10 +48,6 @@ pub(super) fn read_holdings(store: &MailStore, folders: &[MailFolder]) -> Result
             }
             let role = folders.iter().find(|folder| folder.id == part.folder);
             match role.map(|folder| folder.role) {
-                Some(FolderRole::Sent) => {
-                    held.is_sent_read = part.remote.uid_next > 0 && !is_missing;
-                }
-                Some(FolderRole::Drafts) => held.drafts += part.local,
                 Some(FolderRole::Inbox | FolderRole::Other) => filed += part.remote.unseen,
                 Some(FolderRole::Archive) => archived += part.remote.unseen,
                 _ => {}

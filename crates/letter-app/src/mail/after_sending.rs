@@ -7,7 +7,10 @@ use rust_i18n::t;
 
 use super::Reader;
 use crate::{
-    session::{AfterSending, attention::PATIENCE},
+    session::{
+        attention::PATIENCE,
+        writing::{AfterSending, CaseEnd},
+    },
     shared::{
         calendar::in_working_days,
         dates::DateLabel,
@@ -24,15 +27,20 @@ impl Reader {
     }
 
     /// What the user chose, else the usual end of such a case.
-    pub(super) fn after_sending(&self) -> AfterSending {
-        let usual = self.ends().map(|choices| choices[0]);
-        let chosen = self.after.filter(|_| usual.is_some());
-        chosen.or(usual).unwrap_or(AfterSending::Keep)
+    fn after_sending(&self) -> Option<AfterSending> {
+        let usual = self.ends()?[0];
+        Some(self.after.unwrap_or(usual))
+    }
+
+    pub(super) fn case_end(&self) -> Option<CaseEnd> {
+        let after = self.after_sending()?;
+        let case = self.dossier.as_ref()?.case.as_ref()?.case.id;
+        Some(CaseEnd { case, after })
     }
 
     pub(super) fn after_line(&self, cx: &Context<Self>) -> Option<Div> {
         let choices = self.ends()?;
-        let current = self.after_sending();
+        let current = self.after_sending()?;
         let chips = choices.into_iter().map(|choice| {
             let (id, words) = match choice {
                 AfterSending::Close => ("after-close", t!("reply.close")),
@@ -44,6 +52,7 @@ impl Reader {
             };
             let choose = cx.listener(move |this: &mut Self, _, _, cx| {
                 this.after = Some(choice);
+                this.settle_case_end(cx);
                 cx.notify();
             });
             Chip::new(id, words.into_owned(), choice == current, choose)

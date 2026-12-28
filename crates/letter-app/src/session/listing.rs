@@ -1,9 +1,14 @@
-use std::collections::{HashMap, HashSet};
+use std::{
+    collections::{HashMap, HashSet},
+    sync::Arc,
+};
 
 use gpui::{AppContext, Context};
 use letter_accounts::AccountId;
 use letter_attention::MessageKey;
-use letter_mail::{Chat, MailFolder, MailScope, MailStore, Message, MessageId, MessageSummary};
+use letter_mail::{
+    Chat, Drafts, ListedDraft, MailFolder, MailScope, MailStore, Message, MessageId, MessageSummary,
+};
 use letter_settings::MailMode;
 
 use super::{
@@ -16,6 +21,8 @@ use super::{
 
 /// Rows kept in memory for lists. Older mail is reached by searching.
 const LIST_LIMIT: usize = 1000;
+/// Drafts of other programs that are listed.
+const DRAFT_LIMIT: usize = 500;
 
 /// Which list is on screen. When it changes, the list starts from the top.
 #[derive(Debug, Clone, PartialEq)]
@@ -46,12 +53,13 @@ struct Snapshot {
     is_cut: bool,
     facts: HashMap<MessageId, RowFacts>,
     chats: Vec<Chat>,
+    drafts: Vec<ListedDraft>,
     chat_messages: Vec<Message>,
     thread: Vec<Message>,
 }
 
 impl Request {
-    fn read(&self, store: &MailStore) -> anyhow::Result<Snapshot> {
+    fn read(&self, store: &MailStore, drafts: &Drafts) -> anyhow::Result<Snapshot> {
         let account = self.account.as_ref();
         let (mut messages, mut chats, mut is_cut) = (Vec::new(), Vec::new(), false);
         let folders = store.folders(None)?;
@@ -83,6 +91,11 @@ impl Request {
             facts: read_facts(store, &messages)?,
             messages,
             chats,
+            // Without them the mail is still readable.
+            drafts: drafts.list(DRAFT_LIMIT).unwrap_or_else(|error| {
+                tracing::warn!("the drafts cannot be listed: {error}");
+                Vec::new()
+            }),
             chat_messages: match &self.open_chat {
                 Some((account, key)) => store.chat(account, key)?,
                 None => Vec::new(),
@@ -143,8 +156,9 @@ impl Session {
     pub fn reload(&mut self, cx: &mut Context<Self>) {
         let request = self.request();
         let store = self.services.store.clone();
+        let dispatch = self.services.dispatch.clone();
         let reading = cx.background_spawn(async move {
-            let result = request.read(&store);
+            let result = request.read(&store, &dispatch.drafts);
             (request, result)
         });
         // A newer request replaces the task and with it the older answer.
@@ -164,7 +178,7 @@ impl Session {
     /// Fills the first frame of the demo, whose mail lies in memory.
     pub(super) fn load_now(&mut self) {
         let request = self.request();
-        let result = request.read(&self.services.store);
+        let result = request.read(&self.services.store, &self.services.dispatch.drafts);
         self.apply(request, result);
     }
 
@@ -206,6 +220,7 @@ impl Session {
         self.mail.messages = snapshot.messages;
         self.mail.facts = snapshot.facts;
         self.mail.chats = snapshot.chats;
+        self.mail.drafts = Arc::new(snapshot.drafts);
         self.mail.listed = Some(request.key);
         self.mail.found_for = request.query;
         if let (Some(open), Some((account, key))) = (&mut self.mail.open_chat, request.open_chat)

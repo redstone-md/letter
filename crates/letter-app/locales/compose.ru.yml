@@ -4,15 +4,6 @@ compose:
   from: от %{address}
   leave: Оставить в черновиках
   keeps: Сохраняется в черновиках само
-  needs_text: "Напишите текст или приложите файл"
-  needs_recipient: "Укажите, кому отправить"
-  bad_address: "Адрес «%{address}» неполный"
-  kept: Сохранено в черновиках
-  delete: Удалить черновик
-  deleted: Черновик удалён
-  only_here: только здесь
-  no_recipient: Адресата пока нет
-  files_gone: "Этих файлов больше нет: %{files}"
   cc: Копия
   subject: Тема
   title: Новое письмо

@@ -9,10 +9,9 @@ use letter_settings::Density;
 use rust_i18n::t;
 
 use super::{
-    list_entries::{Entry, by_day, line_of, plain},
-    list_lines::{day_line, older_line},
-    message_row::MessageRow,
-    row_style::RowStyle,
+    entries::{Entry, by_day, line_of, plain},
+    lines::{day_line, older_line},
+    row::{MessageRow, RowStyle},
 };
 use crate::{
     accounts::fault_line,
@@ -96,12 +95,7 @@ impl ListPane {
             self.entries.push(Entry::Cut);
         }
         self.entries.extend(older_line(session));
-        if session.shows_drafts() {
-            let here = 0..session.writing.drafts.len();
-            self.entries.splice(0..0, here.map(Entry::Draft));
-        }
-        if mail.listed != self.shown || session.visits != self.visit {
-            self.visit = session.visits;
+        if mail.listed != self.shown {
             self.shown = mail.listed.clone();
             self.smooth.stop();
             self.scroll.scroll_to_item_strict(0, ScrollStrategy::Top);
@@ -154,10 +148,6 @@ impl ListPane {
                         t!("list.cut_search", count = count)
                     };
                     Some(day_line(&text, style, cx).into_any_element())
-                }
-                Entry::Draft(index) => {
-                    let draft = session.writing.drafts.get(*index)?.clone();
-                    Some(self.draft_row(*index, draft, style, cx).into_any_element())
                 }
                 Entry::Older(count) => Some(self.older(*count, style, cx).into_any_element()),
                 Entry::Row(index) if session.is_messenger() => {

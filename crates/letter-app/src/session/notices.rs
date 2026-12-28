@@ -84,12 +84,22 @@ impl Session {
 
     /// Confirms an action for a moment. Errors stay until they are dismissed.
     pub fn inform(&mut self, text: impl Into<String>, cx: &mut Context<Self>) {
-        self.announce(text.into(), false, cx);
+        self.announce(text.into(), false, NOTICE_TIME, cx);
     }
 
     /// Confirms an action whose way back is known already.
     pub(super) fn confirm(&mut self, text: impl Into<String>, cx: &mut Context<Self>) {
-        self.announce(text.into(), true, cx);
+        self.announce(text.into(), true, NOTICE_TIME, cx);
+    }
+
+    /// The same for an action that can be taken back only for some time.
+    pub(super) fn confirm_for(
+        &mut self,
+        time: Duration,
+        text: impl Into<String>,
+        cx: &mut Context<Self>,
+    ) {
+        self.announce(text.into(), true, time, cx);
     }
 
     /// Confirms an action and keeps the way back.
@@ -173,16 +183,7 @@ impl Session {
         cx.notify();
     }
 
-    /// Something is wrong with a file. It stands until the user closed it, and
-    /// comes back after the notices of other things.
-    pub(super) fn warn_of_file(&mut self, text: impl Into<String>) {
-        self.actions.of_files.push_back(text.into());
-        if self.notice.is_none() {
-            self.notice = self.actions.of_files.front().map(Notice::error);
-        }
-    }
-
-    fn announce(&mut self, text: String, can_undo: bool, cx: &mut Context<Self>) {
+    fn announce(&mut self, text: String, can_undo: bool, time: Duration, cx: &mut Context<Self>) {
         self.notice = Some(Notice {
             text,
             is_error: false,
@@ -193,7 +194,7 @@ impl Session {
         let number = self.actions.number;
         cx.notify();
         cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(NOTICE_TIME).await;
+            cx.background_executor().timer(time).await;
             this.update(cx, |session, cx| {
                 if session.actions.number == number {
                     session.dismiss_notice(cx);

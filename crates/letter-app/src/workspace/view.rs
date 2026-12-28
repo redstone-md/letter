@@ -3,6 +3,7 @@ use std::{cell::RefCell, rc::Rc, sync::Arc};
 use gpui::{Context, Entity, FocusHandle, FontFeatures, Pixels, Window, div, prelude::*, px};
 
 use super::{
+    area_views::AreaViews,
     key_guard::KeyGuard,
     sidebar::Sidebar,
     toast::Toast,
@@ -50,6 +51,7 @@ pub struct Workspace {
     pub(super) toast: Entity<Toast>,
     pub(super) composing: Presence,
     pub(super) entrance: Entrance,
+    pub(super) areas: AreaViews,
     guard: Rc<RefCell<KeyGuard>>,
 }
 
@@ -95,6 +97,7 @@ impl Workspace {
             toast: cx.new(|cx| Toast::new(session.clone(), cx)),
             composing: Presence::default(),
             entrance: Entrance::default(),
+            areas: AreaViews::new(&session, &focus, window, cx),
             guard: Self::guard_keys(window, cx),
             session,
             focus,
@@ -178,6 +181,7 @@ impl Render for Workspace {
                                     .flex()
                                     .flex_col()
                                     .child(div().flex_1().min_h_0().child(self.page(window, cx)))
+                                    .children(self.outbox_line(cx))
                                     .children(self.presence_line(cx))
                                     .children(
                                         (!is_on_desk)
@@ -190,6 +194,7 @@ impl Render for Workspace {
             )
             .children(self.compose_sheet(window, cx))
             .child(self.sheets.clone())
+            .children(self.areas.overlays.clone())
             .children(self.closing_question(cx))
             .children(resize_grips(window))
     }

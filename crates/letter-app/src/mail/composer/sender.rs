@@ -1,6 +1,7 @@
 //! "From …": every own address, one click away.
 
-use gpui::{Context, Div, SharedString, deferred, div, prelude::*, px};
+use gpui::{App, Context, Div, SharedString, deferred, div, prelude::*, px};
+use letter_mail::Address;
 use rust_i18n::t;
 
 use super::Composer;
@@ -13,6 +14,20 @@ use crate::{
 };
 
 impl Composer {
+    fn first_recipient(&self, cx: &App) -> Option<String> {
+        let to = Address::parse_list(self.to.read(cx).text(cx));
+        to.first().map(|address| address.email.clone())
+    }
+
+    /// The own address that it would leave from now.
+    pub(super) fn sender(&self, cx: &App) -> String {
+        let session = self.session.read(cx);
+        let chosen = self.from.clone();
+        chosen
+            .filter(|address| session.account_with(address).is_some())
+            .unwrap_or_else(|| session.sender_for(self.first_recipient(cx).as_deref()))
+    }
+
     pub(super) fn sender_choice(&self, cx: &Context<Self>) -> Div {
         let palette = Palette::of(cx);
         let session = self.session.read(cx);
@@ -80,7 +95,7 @@ impl Composer {
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.from = Some(chosen.clone());
                         this.is_choosing_sender = false;
-                        this.touch(cx);
+                        this.keep(cx);
                     }))
                     .children(account_stamp(session, &account.id, 22.))
                     .child(div().truncate().child(SharedString::from(address)))

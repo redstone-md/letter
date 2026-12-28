@@ -85,14 +85,6 @@ impl Move {
         }
         Ok(None)
     }
-
-    pub fn back(self) -> Self {
-        Self {
-            from: self.to,
-            to: self.from,
-            ..self
-        }
-    }
 }
 
 /// How things stood, for undo.

@@ -2,19 +2,21 @@ use gpui::{AnyElement, Context, FontWeight, Window, div, prelude::*, px};
 use rust_i18n::t;
 
 use super::Workspace;
-use crate::shared::{
-    palette::Palette,
-    ui::{TypeScale, dp, float_shadow},
+use crate::{
+    areas,
+    shared::{
+        palette::Palette,
+        ui::{TypeScale, dp, float_shadow},
+    },
 };
 
 /// Where G leads, with the letter that follows it.
-const PLACES: [(&str, &str); 8] = [
+const PLACES: [(&str, &str); 7] = [
     ("N", "view.now"),
     ("M", "view.mail"),
     ("P", "view.messenger"),
     ("U", "place.unclear"),
     ("L", "place.later"),
-    ("D", "keys.drafts"),
     ("A", "view.accounts"),
     ("T", "keys.top"),
 ];
@@ -25,7 +27,10 @@ impl Workspace {
         let pending = window.pending_input_keystrokes()?;
         pending.first().filter(|stroke| stroke.key == "g")?;
         let palette = Palette::of(cx);
-        let places = PLACES.map(|(key, place)| {
+        let of_areas = areas::ALL
+            .iter()
+            .flat_map(|area| area.places().iter().copied());
+        let places = PLACES.into_iter().chain(of_areas).map(|(key, place)| {
             div()
                 .flex()
                 .items_center()

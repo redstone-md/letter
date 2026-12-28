@@ -1,10 +1,6 @@
 //! Questions that other pages ask the board.
 
-use std::sync::Arc;
-
-use letter_accounts::AccountId;
 use letter_attention::{MessageKey, Place, ReturnItem};
-use tokio::sync::Mutex;
 
 use super::super::attention_state::{AttentionState, CaseRow, UnclearRow};
 
@@ -98,11 +94,5 @@ impl AttentionState {
         places
             .find(|count| count.place == place)
             .map_or(0, |count| count.total)
-    }
-
-    /// Moves of one account go one after another: the way back must not
-    /// overtake a slow way there.
-    pub(in crate::session) fn move_turn(&mut self, account: &AccountId) -> Arc<Mutex<()>> {
-        self.move_turns.entry(account.clone()).or_default().clone()
     }
 }

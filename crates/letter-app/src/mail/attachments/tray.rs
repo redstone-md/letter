@@ -8,7 +8,7 @@ use rust_i18n::t;
 
 use super::{icon_for, size_label};
 use crate::{
-    session::Session,
+    session::{Session, writing::LetterFile},
     shared::{
         palette::Palette,
         ui::{IconButton, IconName, TypeScale, dp, icon},
@@ -19,7 +19,7 @@ use crate::{
 const LARGEST_TOTAL: u64 = 18 * 1024 * 1024;
 
 struct ChosenFile {
-    path: PathBuf,
+    content: LetterFile,
     name: String,
     size: u64,
 }
@@ -28,6 +28,8 @@ struct ChosenFile {
 pub struct AttachmentTray {
     session: Entity<Session>,
     files: Vec<ChosenFile>,
+    /// Pictures of the text and forwarded mail, which it only passes on.
+    others: Vec<LetterFile>,
 }
 
 impl AttachmentTray {
@@ -35,6 +37,7 @@ impl AttachmentTray {
         Self {
             session,
             files: Vec::new(),
+            others: Vec::new(),
         }
     }
 
@@ -42,42 +45,45 @@ impl AttachmentTray {
         self.files.is_empty()
     }
 
-    pub fn paths(&self) -> Vec<PathBuf> {
-        self.files.iter().map(|file| file.path.clone()).collect()
+    /// Everything that belongs to the letter, for its draft.
+    pub fn files(&self) -> Vec<LetterFile> {
+        let attached = self.files.iter().map(|file| &file.content);
+        attached.chain(&self.others).cloned().collect()
     }
 
-    pub fn clear(&mut self, cx: &mut Context<Self>) {
+    /// Shows the files of another letter.
+    pub fn fill(&mut self, files: Vec<LetterFile>, cx: &mut Context<Self>) {
+        let (attached, others) = files.into_iter().partition(LetterFile::is_attached);
+        self.others = others;
         self.files.clear();
+        self.take_in(attached);
         cx.notify();
     }
 
-    /// Shows the files of a draft. Returns the names of those that are gone.
-    pub fn replace(&mut self, paths: &[PathBuf], cx: &mut Context<Self>) -> Vec<String> {
-        self.files.clear();
-        self.add(paths, cx);
-        let is_here = |path: &PathBuf| self.files.iter().any(|file| file.path == *path);
-        let gone = paths.iter().filter(|path| !is_here(path));
-        gone.map(|path| path.display().to_string()).collect()
-    }
-
-    /// Folders and files added before are left out.
-    fn add(&mut self, paths: &[PathBuf], cx: &mut Context<Self>) {
-        for path in paths {
-            let Some(size) = file_size(path) else {
-                continue;
+    fn take_in(&mut self, files: Vec<LetterFile>) {
+        for content in files {
+            let named = match &content {
+                LetterFile::Kept(file) => Some((file.name.clone(), file.data.len() as u64)),
+                LetterFile::OnDisk(path) => file_size(path).map(|size| {
+                    let name = path.file_name().unwrap_or_default();
+                    (name.to_string_lossy().into_owned(), size)
+                }),
             };
-            if self.files.iter().all(|file| &file.path != path) {
+            if let Some((name, size)) = named
+                && self.files.iter().all(|file| file.content != content)
+            {
                 self.files.push(ChosenFile {
-                    path: path.clone(),
-                    name: path
-                        .file_name()
-                        .unwrap_or_default()
-                        .to_string_lossy()
-                        .into_owned(),
+                    content,
+                    name,
                     size,
                 });
             }
         }
+    }
+
+    /// Folders and files added before are left out.
+    fn add(&mut self, paths: &[PathBuf], cx: &mut Context<Self>) {
+        self.take_in(paths.iter().cloned().map(LetterFile::OnDisk).collect());
         cx.notify();
     }
 

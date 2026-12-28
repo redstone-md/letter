@@ -60,7 +60,7 @@ pub fn run(in_background: bool) -> anyhow::Result<()> {
     set_language(settings.appearance.language.as_deref());
     let (wishes, wished) = mpsc::unbounded();
     // Held until the end of the process.
-    let _owner = match claim(paths.data_dir(), &wishes)? {
+    let owner = match claim(paths.data_dir(), &wishes)? {
         Claim::First(owner) => owner,
         Claim::Passed => return Ok(()),
         Claim::Unheard(error) => {
@@ -75,7 +75,7 @@ pub fn run(in_background: bool) -> anyhow::Result<()> {
             return Ok(());
         }
     };
-    let services = Arc::new(Services::online(paths, &settings)?);
+    let services = Arc::new(Services::online(paths, &settings, &owner)?);
     start(move |cx| {
         let session = cx.new(|cx| {
             let mut session = Session::new(services, settings, cx);

@@ -1,12 +1,13 @@
 //! The state shared by all views, and the operations users perform on it.
 
 mod accounts;
+mod acts;
 mod attachments;
 pub mod attention;
 pub mod attention_state;
 mod board_rows;
 mod commands;
-mod drafts;
+mod couriers;
 mod first_start;
 mod found_list;
 mod found_threads;
@@ -25,19 +26,16 @@ mod preferences;
 pub mod presence;
 mod refreshing;
 mod row_facts;
-mod searching;
-pub mod seeing;
-mod sending;
 mod start;
 mod state;
 mod sync;
 mod unclear_rows;
 mod unread_pile;
 mod waiting_rows;
+pub mod writing;
 
 pub use accounts::{Outcome, Refusal};
 pub use attachments::is_program;
-pub use drafts::blank;
 pub use first_start::FirstLook;
 pub use found_list::FoundLine;
 pub use holdings::Holdings;
@@ -48,7 +46,6 @@ pub use modules::ModuleOutput;
 pub use notices::Offer;
 pub use now_list::NowCase;
 pub use row_facts::RowFacts;
-pub use sending::AfterSending;
 #[cfg(test)]
 pub use start::Start;
-pub use state::{Page, Sending, Session};
+pub use state::{Page, Session};
