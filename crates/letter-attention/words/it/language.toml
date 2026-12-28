@@ -46,10 +46,14 @@ mail = [
   "assicurazione", "comunicazione", "candidatura", "sospensione", "accesso", "invito",
   "prenotazione", "richiesta", "bloccato", "sospeso", "rinnovo", "bolletta", "riunione",
   "servizio", "gennaio", "febbraio", "marzo", "aprile", "giugno", "luglio", "dicembre",
-  "lunedì", "martedì", "mercoledì", "giovedì", "venerdì",
+  "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "multa", "verbale", "avviso", "ricevuta",
+  "spedizione", "abbonamento", "account", "polizza", "affitto", "rata", "visita", "referto", "convocazione",
+  "assemblea", "condominio", "preventivo", "urgente", "annullato", "cancellato", "scade", "chiuso",
 ]
 # What people answer in a word or two.
 answers = [
-  "ok", "okay", "sì", "no", "grazie", "mille", "va", "bene", "perfetto", "ricevuto", "ciao",
-  "d'accordo", "certo", "fatto", "ottimo", "a", "presto", "buona", "giornata",
+  "ok", "okay", "sì", "si", "no", "grazie", "mille", "tante", "va", "vanno", "bene", "benissimo", "perfetto", "ricevuto",
+  "ciao", "d", "accordo", "certo", "certamente", "fatto", "ottimo", "a", "presto", "buona", "buon", "giornata", "serata",
+  "weekend", "confermo", "confermato", "volentieri", "esatto", "capito", "dopo", "domani", "ci", "vediamo", "sentiamo",
+  "prego", "anche", "te", "lei", "voi", "saluti", "tutto", "ricevuta", "molte", "molto", "gentile", "salve", "buongiorno",
 ]
