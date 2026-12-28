@@ -146,19 +146,23 @@ impl Session {
     }
 
     /// Saves a checked account and shows its mail. A known one is replaced and
-    /// keeps its place and signature.
-    fn store_account(&mut self, mut account: Account, cx: &mut Context<Self>) -> bool {
+    /// keeps its place and everything chosen for it.
+    fn store_account(&mut self, account: Account, cx: &mut Context<Self>) -> bool {
         let position = self
             .accounts
             .iter()
             .position(|known| known.id == account.id);
-        if let Some(known) = position.and_then(|position| self.accounts.get(position)) {
-            account.signature.clone_from(&known.signature);
-        }
-        if let Err(error) = self.services.accounts.save(account.clone()) {
-            self.report(error);
-            return false;
-        }
+        let account = match position.and_then(|position| self.accounts.get(position)) {
+            Some(known) => account.with_choices_of(known),
+            None => account,
+        };
+        let account = match self.services.accounts.save(account) {
+            Ok(stored) => stored,
+            Err(error) => {
+                self.report(error);
+                return false;
+            }
+        };
         self.stop_sync(&account.id);
         match position.and_then(|position| self.accounts.get_mut(position)) {
             Some(known) => *known = account,
