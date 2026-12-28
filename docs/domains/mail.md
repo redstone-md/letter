@@ -58,6 +58,10 @@ Letter can check DKIM signatures itself (`checks_signatures`, off by default).
   answer stays with the message, because senders withdraw or replace old keys. A
   proof is never taken back. Any other answer is looked for again when the
   message is analysed again and its source is at hand.
+- **Mail from before.** When the check is switched on, and every hour after that,
+  Letter looks through the newest 200 messages of the inbox. It fetches and
+  checks those of the last 60 days that were never checked. An unknown answer is
+  tried again for a day.
 - **Old mail.** Invalid is said only of mail of the last seven days: a sender who
   replaced his key would make all his earlier mail look forged.
 - **Limits.** 16 signatures and five seconds for one message; two seconds while

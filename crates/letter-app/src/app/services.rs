@@ -6,7 +6,7 @@ use letter_accounts::{
 };
 use letter_core::{AppPaths, TomlFile};
 use letter_html::{PageEngine, PictureLoader, RemotePictures};
-use letter_mail::MailStore;
+use letter_mail::{DnsServers, LocalSignatureCheck, MailStore, SignatureVerifier};
 use letter_modules::{AiModule, AiOptions, Module, ModuleHost};
 use letter_settings::Settings;
 use letter_work::WorkStore;
@@ -127,17 +127,22 @@ impl Services {
                 t!("ai.reply").into_owned(),
             ],
         ));
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            .build()?;
+        let signatures = LocalSignatureCheck::new(
+            store.clone(),
+            SignatureVerifier::new(DnsServers::System),
+            runtime.handle().clone(),
+        );
         let spam = Arc::new(spam);
-        let desk = Desk::new(store.clone(), work.clone(), spam.clone());
+        let desk = Desk::new(store.clone(), work.clone(), spam.clone(), signatures);
         let modules = ModuleHost::new(
             paths.modules_dir(),
             vec![ai.clone() as Arc<dyn Module>],
             settings.modules.enabled.clone(),
         );
-        let runtime = tokio::runtime::Builder::new_multi_thread()
-            .worker_threads(2)
-            .enable_all()
-            .build()?;
         let pictures: Arc<dyn PictureLoader> = if is_online {
             Arc::new(RemotePictures::new(runtime.handle().clone())?)
         } else {

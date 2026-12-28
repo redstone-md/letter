@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use letter_mail::{Intake, MailStore};
+use letter_mail::{Intake, LocalSignatureCheck, MailStore};
 use letter_work::WorkStore;
 
 mod affected;
@@ -25,6 +25,7 @@ mod repair;
 #[cfg(test)]
 mod tests;
 mod undo;
+mod unproven;
 
 pub use balance::Balance;
 pub use caretaker::{Caretaker, DeskEvent, Errand};
@@ -54,8 +55,13 @@ pub struct Desk {
 }
 
 impl Desk {
-    pub fn new(store: Arc<MailStore>, work: Arc<WorkStore>, spam: Arc<SpamFilter>) -> Self {
-        let evidence = Arc::new(EvidenceMaker::new(store.clone(), spam.clone()));
+    pub fn new(
+        store: Arc<MailStore>,
+        work: Arc<WorkStore>,
+        spam: Arc<SpamFilter>,
+        signatures: LocalSignatureCheck,
+    ) -> Self {
+        let evidence = Arc::new(EvidenceMaker::new(store.clone(), spam.clone(), signatures));
         let affected = Arc::new(Affected::default());
         let comeback = Arc::new(Comeback::new(store.clone(), work.clone(), affected.clone()));
         let intake = Arc::new(TriageIntake::new(

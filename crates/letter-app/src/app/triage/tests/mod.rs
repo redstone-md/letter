@@ -5,14 +5,19 @@ use std::sync::Arc;
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::{Account, AccountId};
 use letter_attention::{AlertBook, Case, CaseState, History, Ledger, MessageKey, Party, Place};
-use letter_mail::{FolderRole, MailStore, MessageId, MessageState, MimeParser, ReadStage};
+use letter_mail::{
+    DnsServers, FolderRole, LocalSignatureCheck, MailStore, MessageId, MessageState, MimeParser,
+    ReadStage, SignatureVerifier,
+};
 use letter_work::WorkStore;
+use tokio::runtime::Runtime;
 
 use super::{Balance, Desk};
 use crate::app::spam_filter::SpamFilter;
 
 mod commands;
 mod crash;
+mod signatures;
 mod undo;
 mod waits;
 
@@ -25,6 +30,8 @@ const TICKET: &str = "Please send us your statement within 24 hours. \
 struct Bench {
     store: Arc<MailStore>,
     work: Arc<WorkStore>,
+    runtime: Runtime,
+    dns: DnsServers,
 }
 
 impl Bench {
@@ -32,6 +39,9 @@ impl Bench {
         let bench = Self {
             store: Arc::new(MailStore::in_memory().expect("a mail store")),
             work: Arc::new(WorkStore::in_memory().expect("a work store")),
+            runtime: Runtime::new().expect("a runtime"),
+            // Nobody listens there.
+            dns: DnsServers::At(([127, 0, 0, 1], 9).into()),
         };
         let id = AccountId::from_address(ME);
         for role in FolderRole::STANDARD {
@@ -58,7 +68,12 @@ impl Bench {
     /// A new start of the program on the same files.
     fn start(&self) -> Desk {
         let spam = Arc::new(SpamFilter::in_memory(0.95));
-        let desk = Desk::new(self.store.clone(), self.work.clone(), spam);
+        let signatures = LocalSignatureCheck::new(
+            self.store.clone(),
+            SignatureVerifier::new(self.dns),
+            self.runtime.handle().clone(),
+        );
+        let desk = Desk::new(self.store.clone(), self.work.clone(), spam, signatures);
         let mut account = Account::from_address("Ops", ME).expect("an account");
         account.result_servers = vec!["mx.me.example".into()];
         desk.evidence.set_accounts(vec![account]);

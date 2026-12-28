@@ -5,6 +5,7 @@ use letter_accounts::{Account, AccountId, AddressProposal, AddressProposals};
 use letter_mail::{FolderRole, MailScope, MailStore};
 
 use super::{Page, Session};
+use crate::app::triage::Errand;
 
 /// Enough to see every address in use, and read in a moment.
 const LOOKED_AT: usize = 300;
@@ -20,14 +21,22 @@ impl Session {
         let Some(known) = self.accounts.iter_mut().find(|known| &known.id == id) else {
             return;
         };
+        let before = known.clone();
         change(known);
+        let is_judged_anew = before.own_addresses() != known.own_addresses()
+            || before.forwarders != known.forwarders
+            || before.checks_signatures != known.checks_signatures;
         self.tell_desk_of_accounts();
         cx.notify();
         if !self.services.is_online {
+            if is_judged_anew {
+                self.send_for(Errand::Changed(id.clone()));
+            }
             return;
         }
         let (accounts, id) = (self.services.accounts.clone(), id.clone());
-        let saving = cx.background_spawn(async move { accounts.update(&id, change) });
+        let saved_id = id.clone();
+        let saving = cx.background_spawn(async move { accounts.update(&saved_id, change) });
         cx.spawn(async move |this, cx| {
             let saved = saving.await;
             this.update(cx, |session, cx| {
@@ -39,6 +48,9 @@ impl Session {
                             *known = stored;
                         }
                         session.tell_desk_of_accounts();
+                        if is_judged_anew {
+                            session.send_for(Errand::Changed(id));
+                        }
                     }
                     Ok(None) => {}
                     Err(error) => session.report(error),

@@ -4,9 +4,10 @@ use std::sync::{Arc, PoisonError, RwLock};
 
 use chrono::NaiveTime;
 use chrono_tz::Tz;
-use letter_accounts::Account;
+use letter_accounts::{Account, AccountId};
 use letter_attention::{Evidence, FoundIn, MessageKey, PortError, Receiver, SentMail, Thread};
-use letter_mail::{FolderRole, MailStore, PendingMessage, ThreadMember};
+use letter_core::SignatureCheck;
+use letter_mail::{FolderRole, LocalSignatureCheck, MailStore, PendingMessage, ThreadMember};
 
 use crate::app::spam_filter::SpamFilter;
 
@@ -25,6 +26,7 @@ pub fn local_zone() -> Tz {
 pub struct EvidenceMaker {
     store: Arc<MailStore>,
     spam: Arc<SpamFilter>,
+    signatures: LocalSignatureCheck,
     owner: RwLock<Owner>,
 }
 
@@ -34,10 +36,15 @@ struct Owner {
 }
 
 impl EvidenceMaker {
-    pub fn new(store: Arc<MailStore>, spam: Arc<SpamFilter>) -> Self {
+    pub fn new(
+        store: Arc<MailStore>,
+        spam: Arc<SpamFilter>,
+        signatures: LocalSignatureCheck,
+    ) -> Self {
         Self {
             store,
             spam,
+            signatures,
             owner: RwLock::new(Owner {
                 accounts: Vec::new(),
                 time_zone: local_zone(),
@@ -61,11 +68,23 @@ impl EvidenceMaker {
             is_outgoing: message.outgoing,
             receiver: self.receiver(&message.key),
             thread: self.thread(message)?,
-            // The check on this computer has no say yet.
-            signatures: None,
+            signatures: self.signatures(message),
             spam: self.spam.opinion(message),
             content: message.content.clone(),
         })
+    }
+
+    /// Asks the DNS about the sender, but only for a mailbox whose owner agreed.
+    fn signatures(&self, message: &PendingMessage) -> Option<Vec<SignatureCheck>> {
+        let is_wanted = !message.outgoing && self.is_checking(message.key.account());
+        is_wanted.then(|| self.signatures.of(message)).flatten()
+    }
+
+    /// Whether signatures of this mailbox are checked on this computer.
+    pub fn is_checking(&self, id: &AccountId) -> bool {
+        let owner = self.owner.read().unwrap_or_else(PoisonError::into_inner);
+        let mut accounts = owner.accounts.iter();
+        accounts.any(|account| account.id == *id && account.checks_signatures)
     }
 
     fn receiver(&self, key: &MessageKey) -> Receiver {

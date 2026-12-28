@@ -2,8 +2,10 @@
 
 use std::sync::Arc;
 
+use chrono::Utc;
 use futures::channel::mpsc::UnboundedSender;
-use letter_accounts::AccountRepository;
+use letter_accounts::{Account, AccountId, AccountRepository};
+use letter_mail::MessageId;
 use tokio::task::spawn_blocking;
 
 use super::{Desk, DeskEvent, Fault};
@@ -21,7 +23,8 @@ pub struct Crew {
 }
 
 impl Crew {
-    /// Fetches what is undecided and not kept yet.
+    /// Fetches what is undecided and not kept yet, and mail whose signatures
+    /// were not checked.
     pub async fn fetch_copies(&self) {
         let accounts = match self.accounts.list() {
             Ok(accounts) => accounts,
@@ -32,24 +35,56 @@ impl Crew {
             let missing = self
                 .blocking(move |desk| Ok(desk.intake.keeper().missing(&id, FETCHED)?))
                 .await;
-            let missing = missing.unwrap_or_default();
-            if missing.is_empty() {
-                continue;
-            }
-            // The mailbox itself reports what is wrong with it.
-            if let Err(error) = self.gateway.keep_sources(&account, &missing).await {
-                tracing::debug!(%error, "copies wait for the next check");
-            }
-            self.blocking(move |desk| {
-                for id in missing {
-                    if desk.store.source(id)?.is_some() {
-                        desk.affected.add([desk.store.message(id)?.key]);
-                    }
+            self.bring_sources(&account, missing.unwrap_or_default())
+                .await;
+            self.prove(&account).await;
+        }
+    }
+
+    /// `prove` for a mailbox whose owner has just agreed to it.
+    pub async fn prove_one(&self, id: &AccountId) {
+        let accounts = self.accounts.list().unwrap_or_default();
+        if let Some(account) = accounts.iter().find(|account| account.id == *id) {
+            self.prove(account).await;
+        }
+    }
+
+    /// Lets signatures be checked that nobody could look at yet: of large
+    /// messages, of mail from before the check was switched on, and of mail
+    /// that came while the DNS did not answer.
+    async fn prove(&self, account: &Account) {
+        let id = account.id.clone();
+        let unproven = self
+            .blocking(move |desk| {
+                if desk.evidence.is_checking(&id) {
+                    desk.unproven(&id, Utc::now())
+                } else {
+                    Ok(Vec::new())
                 }
-                Ok(())
             })
             .await;
+        self.bring_sources(account, unproven.unwrap_or_default())
+            .await;
+    }
+
+    /// Fetches the sources of messages, which are then judged again.
+    async fn bring_sources(&self, account: &Account, missing: Vec<MessageId>) {
+        if missing.is_empty() {
+            return;
         }
+        // The mailbox itself reports what is wrong with it.
+        if let Err(error) = self.gateway.keep_sources(account, &missing).await {
+            tracing::debug!(%error, "sources wait for the next check");
+        }
+        self.blocking(move |desk| {
+            for id in missing {
+                if desk.store.source(id)?.is_some() {
+                    desk.affected.add([desk.store.message(id)?.key]);
+                }
+            }
+            Ok(())
+        })
+        .await;
     }
 
     /// Runs work on the files. An error is told and does not end the rest.

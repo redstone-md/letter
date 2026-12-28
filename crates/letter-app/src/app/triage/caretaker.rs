@@ -26,6 +26,9 @@ const GATHERING: Duration = Duration::from_millis(300);
 pub enum Errand {
     /// An account was read; its history may be longer now.
     Synced(AccountId),
+    /// The user chose something for an account that changes how its mail is
+    /// judged, such as another address of his own.
+    Changed(AccountId),
     /// Something was stored outside of synchronisation, such as sent mail.
     CatchUp,
 }
@@ -75,6 +78,7 @@ impl Caretaker {
                 }
                 errand = self.errands.recv() => match errand {
                     Some(Errand::Synced(account)) => self.look_at(account).await,
+                    Some(Errand::Changed(account)) => self.judge_anew(account).await,
                     Some(Errand::CatchUp) => self.catch_up().await,
                     None => return,
                 },
@@ -166,6 +170,16 @@ impl Caretaker {
             let crew = self.crew.clone();
             self.fetching = Some(tokio::spawn(async move { crew.fetch_copies().await }));
         }
+    }
+
+    /// Undecided mail may be clear now.
+    async fn judge_anew(&self, id: AccountId) {
+        let account = id.clone();
+        self.crew
+            .blocking(move |desk| desk.repair.doubt(&account))
+            .await;
+        let crew = self.crew.clone();
+        tokio::spawn(async move { crew.prove_one(&id).await });
     }
 
     async fn look_at(&self, id: AccountId) {
