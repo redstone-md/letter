@@ -119,6 +119,8 @@ do:
   `ShelfPlan` places them; mail that nobody has to act on shares a sheet when
   there is no room, and the shelf says so. `attention/day_shelf/` joins it with
   the mail. The numbers are counted from the same sheets, so they add up.
+- **Pile** (`stack/`): all unread mail of the first look as one block. Length is
+  the number of mails, the yellow sheets are the ones that may need the user.
 
 Both are views that are drawn with `.cached(...)`: nothing else repaints when they
 move, and they do not repaint when something else does. A figure at rest asks for
