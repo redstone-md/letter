@@ -36,6 +36,15 @@ impl Address {
         parts.is_some_and(is_whole) && !self.email.contains(char::is_whitespace)
     }
 
+    /// How it stands in a recipient field, so that `parse_list` reads it again.
+    pub fn typed(&self) -> String {
+        if self.name.is_empty() || self.name.contains([',', ';', '<']) {
+            self.email.clone()
+        } else {
+            format!("{} <{}>", self.name, self.email)
+        }
+    }
+
     /// Splits what a user typed into a recipient field.
     pub fn parse_list(input: &str) -> Vec<Self> {
         input
