@@ -26,6 +26,11 @@ static ESCAPED: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"%[0-9A-Fa-f]{2}").expect("constant pattern"));
 static WORD: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[0-9A-Za-z]+").expect("constant pattern"));
+/// The kind of a file is never a part of the id before it.
+static KIND_OF_FILE: LazyLock<Regex> = LazyLock::new(|| {
+    let kinds = "gif|png|jpe?g|webp|svg|bmp|php|aspx?|ashx|html?";
+    Regex::new(&format!(r"(?i)\.(?:{kinds})[/?&;=]?$")).expect("constant pattern")
+});
 /// The parts of one id, with the signs that fill it up.
 static NEIGHBOURS: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"#(?:[-_.~+=:]*#)*[+=~]*").expect("constant pattern"));
@@ -56,6 +61,10 @@ pub(crate) fn mask(address: &str) -> String {
 }
 
 fn value_mask(value: &str) -> String {
+    let end = KIND_OF_FILE
+        .find(value)
+        .map_or(value.len(), |it| it.start());
+    let (value, kind) = value.split_at(end);
     let is_hexadecimal = WORD.find_iter(value).any(|word| is_number(word.as_str()));
     let is_mixed = WORD.find_iter(value).any(|word| is_mixed(word.as_str()));
     let masked = WORD.replace_all(value, |word: &regex::Captures<'_>| {
@@ -72,7 +81,7 @@ fn value_mask(value: &str) -> String {
         let number = if letters.len() < word.len() { "#" } else { "" };
         format!("{letters}{number}")
     });
-    masked.into_owned()
+    masked.into_owned() + kind
 }
 
 /// Letters that people put together, with a number after them at most.

@@ -20,8 +20,8 @@ fn a_counting_picture_does_not_make_a_new_text() {
     let services = [
         [
             "https://t.hostnord.example/o/3f9a1c77e2b04d5c.gif",
-            "https://t.hostnord.example/o/00be19d2aa01f3c4.gif",
-            "https://t.hostnord.example/o/fadebeefcafe1234.gif",
+            "https://t.hostnord.example/o/QxZkPfaBcDeRtYuIoP.gif",
+            "https://t.hostnord.example/o/550e8400-e29b-41d4-a716-446655440000.gif",
             "https://t.hostnord.example/o/1b2c3d4e5f607182.gif",
         ],
         [
