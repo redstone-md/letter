@@ -4,16 +4,16 @@ use std::sync::Arc;
 
 use chrono::{DateTime, NaiveTime, TimeDelta, Utc};
 use letter_attention::{
-    AccountId, Address, AlertRequest, BrokenPattern, CaseChange, CaseId, Evidence, FoundIn,
-    History, IncidentWatch, Incidents, Ledger, MessageKey, Observation, OrganisationId, Party,
-    Raised, Receiver, SenderCheck, SpamOpinion, StateNotice, Thread, Triage, WordRules,
+    AccountId, Address, AlertRequest, BrokenPattern, CaseId, CaseState, Evidence, FoundIn, History,
+    IncidentWatch, Ledger, MessageKey, Observation, OrganisationId, Party, Receiver, SenderCheck,
+    SpamOpinion, StateNotice, Thread, Triage, WordRules,
 };
 use letter_core::{
     AddressPattern, Alternative, AlternativeKind, Arrival, ArrivalSource, Hop, MessageContent,
     TraceLine,
 };
 
-use crate::{history::Remembered, incidents::Notices, ledger::Book};
+use crate::{alerts::Requests, history::Remembered, incidents::Notices, ledger::Book};
 
 pub const ME: &str = "ops@me.example";
 pub const HOST: &str = "noreply@host.example";
@@ -33,6 +33,7 @@ pub struct Notice {
     pub text: String,
     pub is_proven: bool,
     pub found_in: FoundIn,
+    pub has_arrival: bool,
 }
 
 impl Notice {
@@ -44,6 +45,7 @@ impl Notice {
             text: text.into(),
             is_proven: true,
             found_in: FoundIn::Inbox,
+            has_arrival: true,
         }
     }
 
@@ -101,7 +103,7 @@ impl Notice {
             key: MessageKey::of(AccountId::from_address(ME), &content),
             content,
             arrival: Arrival {
-                at: Some(self.at),
+                at: self.has_arrival.then_some(self.at),
                 source: ArrivalSource::Received,
                 is_uncertain: false,
             },
@@ -126,7 +128,8 @@ impl Notice {
 /// The program without screen and servers.
 pub struct Desk {
     triage: Triage,
-    book: Arc<Book>,
+    pub book: Arc<Book>,
+    alerts: Requests,
     pub notices: Arc<Notices>,
     watch: IncidentWatch,
 }
@@ -162,6 +165,7 @@ impl Desk {
             ),
             watch: IncidentWatch::new(notices.clone()),
             book,
+            alerts: Requests::default(),
             notices,
         }
     }
@@ -181,35 +185,32 @@ impl Desk {
         self.watch.check(minute(at)).expect("checked")
     }
 
-    /// Opens the case and notes it, as the program does.
     pub fn tell(&self, at: i64, pattern: &BrokenPattern) -> CaseId {
-        let change = CaseChange::Open(Box::new(pattern.content.clone()));
-        let case = self
-            .book
-            .apply(&pattern.message, minute(at), &change)
-            .expect("applied")
-            .expect("a case");
-        let raised = Raised {
-            why: pattern.why,
-            incidents: pattern.incidents.clone(),
-            case,
-        };
-        self.notices.raise(minute(at), &raised).expect("noted");
-        case
+        let told = self
+            .watch
+            .tell(&*self.book, &self.alerts, minute(at), pattern);
+        told.expect("told")
     }
 
-    /// Checks every minute and tells everything; returns the alerts.
+    pub fn settle(&self, at: i64, case: CaseId) -> bool {
+        let settled = self.watch.settle(&*self.book, minute(at), case);
+        settled.expect("settled")
+    }
+
+    pub fn state_of(&self, case: CaseId) -> CaseState {
+        let case = self.book.case(case).expect("read");
+        case.expect("a case").state
+    }
+
+    /// Checks every minute and tells everything; returns the new alerts.
     pub fn live(&self, minutes: std::ops::RangeInclusive<i64>) -> Vec<AlertRequest> {
-        let mut alerts: Vec<AlertRequest> = Vec::new();
+        let known = self.alerts.0.lock().expect("requests").len();
         for at in minutes {
             for pattern in self.check(at) {
                 self.tell(at, &pattern);
-                if alerts.iter().all(|alert| alert.mark != pattern.alert.mark) {
-                    alerts.push(pattern.alert);
-                }
             }
         }
-        alerts
+        self.alerts.0.lock().expect("requests")[known..].to_vec()
     }
 }
 

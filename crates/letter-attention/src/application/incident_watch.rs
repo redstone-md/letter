@@ -10,6 +10,7 @@ use letter_core::{MessageKey, PortError};
 
 mod hearing;
 mod pattern;
+mod telling;
 
 pub use pattern::BrokenPattern;
 
@@ -29,6 +30,9 @@ const LAST_ENDED: usize = 20;
 /// case for every server that was ever switched off.
 const FORGOTTEN: TimeDelta = TimeDelta::days(30);
 
+/// Who reports good checks as well.
+type Watched = HashMap<Party, bool>;
+
 /// Watches the troubles that notices report. Quiet mail of this kind is only
 /// safe because of it.
 pub struct IncidentWatch {
@@ -44,21 +48,21 @@ impl IncidentWatch {
     /// many things at once, one that flaps, one that is open for too long. Each
     /// trouble is in one of them at most.
     ///
-    /// The program opens the case of `content` for `message`, asks for the
-    /// alert, and then calls `Incidents::raise`; until then the same pattern
-    /// comes back. A pattern that grows comes back as well, with the message it
+    /// The program hands each to `tell`; until then the same pattern comes
+    /// back. A pattern that grows comes back as well, with the message it
     /// had, so that its case is completed and nothing is told twice.
     ///
     /// Call it once a minute, and only after new mail was read: an end that
     /// waits on the server is not known here.
     pub fn check(&self, now: DateTime<Utc>) -> Result<Vec<BrokenPattern>, PortError> {
-        let untold = self.untold(now)?;
+        let mut watched = Watched::new();
+        let untold = self.untold(now, &mut watched)?;
         let oldest = self.horizons(&untold, now)?;
         let mut broken = Vec::new();
         for (party, from) in oldest {
             let mut recent = Vec::new();
             for incident in self.incidents.started_since(&party, from)? {
-                if incident.started_at <= now && self.is_watched(&incident)? {
+                if incident.started_at <= now && self.is_watched(&incident, &mut watched)? {
                     recent.push(incident);
                 }
             }
@@ -100,12 +104,16 @@ impl IncidentWatch {
     }
 
     /// Open troubles that are watched and of which nobody was told.
-    fn untold(&self, now: DateTime<Utc>) -> Result<Vec<Incident>, PortError> {
+    fn untold(
+        &self,
+        now: DateTime<Utc>,
+        watched: &mut Watched,
+    ) -> Result<Vec<Incident>, PortError> {
         let mut untold = Vec::new();
         for incident in self.incidents.open()? {
             let is_present = incident.started_at <= now && now - incident.started_at <= FORGOTTEN;
             if is_present
-                && self.is_watched(&incident)?
+                && self.is_watched(&incident, watched)?
                 && self.incidents.told_in(&incident.started_by)?.is_none()
             {
                 untold.push(incident);
@@ -116,10 +124,20 @@ impl IncidentWatch {
 
     /// Many programs report a failed build and never a good one. An attack or a
     /// dead server is worth a case from anybody.
-    fn is_watched(&self, incident: &Incident) -> Result<bool, PortError> {
-        let stream = &incident.stream;
-        Ok(stream.topic != Topic::Check
-            || self.incidents.tells_ends(&stream.party, stream.topic)?)
+    ///
+    /// Asked once for each sender: one that never tells an end may have
+    /// thousands of open failures.
+    fn is_watched(&self, incident: &Incident, watched: &mut Watched) -> Result<bool, PortError> {
+        let party = &incident.stream.party;
+        if incident.stream.topic != Topic::Check {
+            return Ok(true);
+        }
+        if let Some(known) = watched.get(party) {
+            return Ok(*known);
+        }
+        let tells_ends = self.incidents.tells_ends(party, Topic::Check)?;
+        watched.insert(party.clone(), tells_ends);
+        Ok(tells_ends)
     }
 
     fn many_at_once(

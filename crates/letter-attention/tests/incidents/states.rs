@@ -187,11 +187,31 @@ fn what_is_not_a_fact_ends_nothing() {
         "The backup of web-1 was not successful.",
         "Please back up web-1 today.",
         "The new version is available for web-1.",
+        "The attack on 192.0.2.14 is stronger: over 12 Gbit/s.",
+        "The attack on 192.0.2.14 lasts for over an hour.",
+        "The attack on 192.0.2.14 is almost over.",
+        "The attack on 192.0.2.14 ended an hour ago and began again.",
+        "An end of the attack on 192.0.2.14 is not in sight.",
+        "Конец атаки на 192.0.2.14 пока не виден.",
+        "Атака на 192.0.2.14 почти прекратилась.",
+        "Útok na 192.0.2.14 téměř skončil.",
+        "Traffic normally sent to 192.0.2.14 during the attack is dropped.",
+        "The connection to web-1 is partially restored.",
     ];
-    for text in texts {
-        let read = desk.state(&Notice::new(0, "News about your service", text));
+    let titles = [
+        "DDoS attack on 192.0.2.14 over 12 Gbit/s",
+        "Up to 40 Gbps attack on 192.0.2.14",
+        "Up to 3 checks failed on web-1",
+        "Fixed IP 192.0.2.14 is down",
+        "Fixed attack rules for 192.0.2.14",
+        "Online shop web-1 is down",
+        "Recovery of web-1 failed",
+    ];
+    let texts = texts.map(|text| ("News about your service", text));
+    for (subject, text) in texts.into_iter().chain(titles.map(|title| (title, ""))) {
+        let read = desk.state(&Notice::new(0, subject, text));
         let is_end = read.as_ref().is_some_and(|read| read.state == Normal);
-        assert!(!is_end, "{text}: {read:?}");
+        assert!(!is_end, "{subject}, {text}: {read:?}");
     }
 }
 

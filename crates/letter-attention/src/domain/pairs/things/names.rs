@@ -39,7 +39,8 @@ pub fn address(word: &str) -> Option<String> {
     if let Some((host, rest)) = plain.split_once('/')
         && let Ok(address) = host.parse::<IpAddr>()
     {
-        let is_network = rest.parse::<u8>().is_ok();
+        let whole = if address.is_ipv4() { 32 } else { 128 };
+        let is_network = rest.parse::<u8>().is_ok_and(|bits| bits < whole);
         return Some(if is_network {
             format!("{address}/{rest}")
         } else {
