@@ -7,6 +7,23 @@ trust = "partial"
 twins = ["hr", "bs"]
 # What a short text is easily taken for.
 relatives = ["mk"]
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "januar", "januara", "januaru", "februar", "februara", "februaru", "mart", "marta", "martu",
+  "april", "aprila", "aprilu", "maj", "maja", "maju", "jun", "juna", "junu", "jul", "jula", "julu",
+  "avgust", "avgusta", "avgustu", "septembar", "septembra", "septembru", "oktobar", "oktobra",
+  "oktobru", "novembar", "novembra", "novembru", "decembar", "decembra", "decembru", "јануар",
+  "јануара", "јануару", "фебруар", "фебруара", "фебруару", "март", "марта", "марту", "април",
+  "априла", "априлу", "мај", "маја", "мају", "јун", "јуна", "јуну", "јул", "јула", "јулу", "август",
+  "августа", "августу", "септембар", "септембра", "септембру", "октобар", "октобра", "октобру",
+  "новембар", "новембра", "новембру", "децембар", "децембра", "децембру",
+]
+# "nedelja" is missing: it is also a week.
+weekdays = [
+  "ponedeljak", "ponedeljka", "utorak", "utorka", "sreda", "srede", "sredu", "četvrtak", "četvrtka",
+  "petak", "petka", "subota", "subote", "subotu", "понедељак", "понедељка", "уторак", "уторка",
+  "среда", "среде", "среду", "четвртак", "четвртка", "петак", "петка", "субота", "суботе", "суботу",
+]
 # Every letter outside a to z, small.
 letters = "čćđšžабвгдђежзијклљмнњопрстћуфхцчџш"
 # The most frequent words of the language, the most frequent first.
@@ -30,8 +47,37 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "račun", "plaćanje", "porudžbina", "ugovor", "isporuka", "termin", "blokiran", "obustavljen",
-  "raskid", "otkaz", "dospeće", "opomena", "potvrda", "pretplata", "zatvoren", "obrisan",
-  "рачун", "плаћање", "поруџбина", "уговор", "испорука", "блокиран", "обустављен", "опомена",
-  "потврда", "затворен", "обрисан",
+  "račun", "računa", "računi", "računu", "plaćanje", "plaćanja", "uplata", "uplate", "uplatu",
+  "dug", "duga", "dugovanje", "dugovanja", "iznos", "ugovor", "ugovora", "termin", "termina",
+  "otkaz", "raskid", "potvrda", "potvrdu", "opomena", "opomenu", "podsetnik", "obavest", "rok",
+  "roka", "dostava", "isporuka", "pošiljka", "pošiljku", "paket", "prijava", "prijave", "zahtev",
+  "zahteva", "ponuda", "ponudu", "dokument", "dokumenti", "dokumentacija", "prilog", "prilogu",
+  "lozinka", "lozinku", "nalog", "korisnik", "korisnika", "pretplata", "članarina", "blokiran",
+  "blokirana", "obustavljen", "isključen", "isključenje", "zatvoren", "istekao", "istekla",
+  "ističe", "neuspešno", "neuspešna", "neplaćen", "serveru", "server", "domen", "greška", "poziv",
+  "pozivnica", "molba", "upit", "odgovor", "hitno", "poštovani", "poštovana", "poštovanje",
+  "pozdrav", "porudžbina", "porudžbine", "obrisan", "dospeće", "kirija", "konkurs", "povraćaj",
+  "pasoš", "rešenje", "žalba", "saglasnost", "obaveštenje", "рачун", "рачуна", "рачуни", "рачуну",
+  "плаћање", "плаћања", "уплата", "уплате", "уплату", "дуг", "дуга", "дуговање", "дуговања",
+  "износ", "уговор", "уговора", "термин", "термина", "отказ", "раскид", "потврда", "потврду",
+  "опомена", "опомену", "подсетник", "обавест", "рок", "рока", "достава", "испорука", "пошиљка",
+  "пошиљку", "пакет", "пријава", "пријаве", "захтев", "захтева", "понуда", "понуду", "документ",
+  "документи", "документација", "прилог", "прилогу", "лозинка", "лозинку", "налог", "корисник",
+  "корисника", "претплата", "чланарина", "блокиран", "блокирана", "обустављен", "искључен",
+  "искључење", "затворен", "истекао", "истекла", "истиче", "неуспешно", "неуспешна", "неплаћен",
+  "серверу", "сервер", "домен", "грешка", "позив", "позивница", "молба", "упит", "одговор", "хитно",
+  "поштовани", "поштована", "поштовање", "поздрав", "поруџбина", "поруџбине", "обрисан", "доспеће",
+  "кирија", "конкурс", "повраћај", "пасош", "решење", "жалба", "сагласност", "обавештење",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okej", "da", "ne", "hvala", "puno", "mnogo", "lepa", "lepo", "vam", "ti", "može", "važi",
+  "vredi", "dogovoreno", "u", "redu", "super", "odlično", "savršeno", "naravno", "svakako", "jasno",
+  "razumem", "primljeno", "potvrđujem", "slažem", "se", "bok", "zdravo", "ćao", "pozdrav",
+  "pozdravi", "vidimo", "čujemo", "molim", "nema", "na", "čemu", "javim", "javit", "ću", "rešeno",
+  "gotovo", "dobro", "sve", "океј", "да", "не", "хвала", "пуно", "много", "лепа", "лепо", "вам",
+  "ти", "може", "важи", "вреди", "договорено", "у", "реду", "супер", "одлично", "савршено",
+  "наравно", "свакако", "јасно", "разумем", "примљено", "потврђујем", "слажем", "се", "бок",
+  "здраво", "ћао", "поздрав", "поздрави", "видимо", "чујемо", "молим", "нема", "на", "чему",
+  "јавим", "јавит", "ћу", "решено", "готово", "добро", "све",
 ]
