@@ -36,8 +36,9 @@ impl Copies {
         Ok(self.numbered()?.iter().any(|copy| copy.day == day))
     }
 
-    /// Writes the copy of a day, then deletes the oldest beyond seven. An
-    /// older copy is never touched before the new one is complete.
+    /// Writes the copy of a day, then deletes an earlier one of that day and the
+    /// oldest beyond seven days. An older copy is never touched before the new
+    /// one is complete.
     pub fn write_day(&self, source: &Connection, day: NaiveDate) -> Result<(), WorkError> {
         let others = self.numbered()?;
         let number = others
@@ -45,7 +46,12 @@ impl Copies {
             .map_or(1, |copy| copy.number.saturating_add(1));
         let name = format!("{PREFIX}{number:06}-{day}{SUFFIX}");
         self.write(source, &self.folder.join(name))?;
-        for old in others.iter().rev().skip(KEPT - 1) {
+        // Seven copies of one day would push out the days before.
+        let (same, before): (Vec<_>, Vec<_>) = others.iter().partition(|copy| copy.day == day);
+        for old in same
+            .into_iter()
+            .chain(before.into_iter().rev().skip(KEPT - 1))
+        {
             fs::remove_file(&old.file)?;
         }
         Ok(())

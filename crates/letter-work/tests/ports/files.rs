@@ -104,6 +104,21 @@ fn seven_daily_copies_are_kept() {
     assert!(folder.copy_of(today() + Days::new(3)).exists());
 }
 
+/// Twelve mailboxes that are read for the first time ask for twelve copies.
+#[test]
+fn a_later_copy_of_a_day_replaces_only_the_earlier_one() {
+    let folder = Folder::new();
+    let store = folder.open();
+    store.copy_daily(today()).expect("copy");
+    for _ in 0..8 {
+        store.copy_now(today() + Days::new(1)).expect("copy");
+    }
+
+    let copies = fs::read_dir(folder.copies()).expect("list").count();
+    assert_eq!(copies, 2);
+    assert!(folder.copy_of(today()).exists());
+}
+
 #[test]
 fn a_damaged_file_is_replaced_by_the_newest_good_copy() {
     let folder = Folder::new();
