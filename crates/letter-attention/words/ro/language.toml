@@ -30,7 +30,20 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "contul", "factura", "plată", "comanda", "contract", "livrare", "programare", "blocat",
-  "suspendat", "reziliat", "reziliere", "scadență", "scadentă", "reamintire", "confirmare",
-  "abonament", "închis", "șters",
+  "contul", "factura", "facturi", "plată", "plata", "comanda", "contract", "contractul", "livrare",
+  "programare", "programarea", "blocat", "suspendat", "suspendare", "reziliat", "reziliere", "scadență",
+  "scadentă", "scadent", "reamintire", "confirmare", "confirmați", "abonament", "abonamentul", "închis",
+  "închidere", "șters", "anulat", "anulare", "expiră", "expirat", "restanță", "restante", "neachitată",
+  "neplătită", "somație", "înștiințare", "notificare", "amendă", "rezervare", "colet", "coletul",
+  "ședință", "ședința", "cerere", "cererea", "documente", "chirie", "chiria", "întreținere", "polița",
+  "rata", "oferta", "urgent", "întrerupere", "curent", "eșuat", "respinsă", "respins", "avertisment",
+  "securitate", "autentificare", "parola", "serviciul", "domeniul", "răspuns", "decizie", "salariu",
+  "concediu", "întâlnire", "bilet", "zbor",
+]
+# What an answer consists of that says no more than yes, thanks or see you.
+answers = [
+  "ok", "okay", "da", "nu", "bine", "mersi", "mulțumesc", "mulțumim", "mult", "frumos", "perfect", "super", "sigur",
+  "desigur", "gata", "făcut", "am", "înțeles", "primit", "confirm", "confirmat", "exact", "așa", "rămâne", "e", "în",
+  "regulă", "salut", "bună", "ziua", "seara", "pa", "pe", "mâine", "curând", "ne", "vedem", "auzim", "și", "eu",
+  "tu", "vă", "îți", "la", "fel", "cu", "drag", "plăcere", "zi", "weekend", "plăcut", "o", "foarte", "stimă",
 ]

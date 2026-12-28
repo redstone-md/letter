@@ -1,57 +1,291 @@
 # Romanian. The notation is explained in `words/README.md`.
 
+[endings]
+# Of a participle or an adjective: "suspendat", "suspendată", "suspendați".
+p = ["", "ă", "i", "e", "ul", "ele", "ii"]
+# "închis", "închisă", "închiși"
+s = ["s", "să", "se", "și", "sele"]
+# A noun with its article and its cases: "cont", "contul", "conturilor".
+u = ["", "ul", "ului", "uri", "urile", "urilor", "u"]
+# "contract", "contractul", "contractele"
+e = ["", "ul", "ului", "e", "ele", "elor", "ii", "ilor", "i", "u"]
+# "serviciu", "serviciul", "serviciile"
+iu = ["iu", "iul", "iului", "ii", "iile", "iilor"]
+# "factură", "factura", "facturii", "facturile"
+a = ["ă", "ei", "ii", "i", "ile", "ilor", "e", "ele", "elor"]
+# "poliță", "poliței", "polițele"
+ie = ["ie", "ia", "iei", "ii", "iile", "iilor"]
+# "suspendare", "suspendarea", "suspendării"
+re = ["re", "rea", "rii", "ri", "rile", "rilor"]
+
+# "să trimiteți", "a trimite", "trimiți", "trimită"
+v = ["", "e", "eți", "i", "ă", "em"]
+v2 = ["a", "ați", "ezi", "eze"]
+v3 = ["a", "ați", "ezi", "eze", "i", "e", "ăm", "ează"]
+v4 = ["i", "iți", "ești", "ească", "esc", "im", "ește"]
+ea = ["e", "ea", "ii", "i", "ile", "ilor"]
+ic = ["iciu", "iciul", "iciului", "icii", "iciile", "iciilor"]
+are = ["area", "are", "ării", "ări", "ările"]
+l = ["", "l", "lui"]
+
 [sets]
-thing = ["contul*", "accesul", "serviciul*", "serviciile", "furnizarea", "domeniul*", "contractul*"]
-lock = ["suspendat*", "suspendare*", "blocat*", "restricționat*", "închis*", "șters*"]
+be = [
+  "este", "e", "sunt", "sînt", "era", "erau", "fi", "fie", "fost", "fiind", "rămâne", "rămân", "s a", "s au", "se va", "se vor", "va fi", "vor fi", "a fost", "au fost", "ar fi", "pare",
+]
+my = [
+  "dvs", "dumneavoastră", "dv", "dumitale", "matale", "tău", "ta", "tăi", "tale", "voastră", "vostru", "voastre", "voștri",
+]
+locked = [
+  "suspendat<p>", "blocat<p>", "restricționat<p>", "dezactivat<p>", "deconectat<p>", "debranșat<p>", "întrerupt<p>", "sistat<p>", "limitat<p>", "oprit<p>", "înghețat<p>",
+  "indisponibilizat<p>", "tăiat<p>", "izolat<p>", "retras<p>", "inaccesibil<p>", "indisponibil<p>", "stins<p>", "căzut<p>", "poprit<p>",
+]
+lock = [
+  "suspenda", "suspende", "suspendăm", "suspendați", "bloca", "blocheze", "blocăm", "blochează", "restricționa", "restricționeze", "dezactiva", "dezactiveze", "dezactivăm", "deconecta", "deconecteze", "deconectăm", "debranșa", "debranșeze", "debranșăm", "întrerupe", "întrerupă", "întrerupem", "sista", "sisteze", "sistăm", "limita", "limiteze", "opri", "oprească", "oprim", "îngheța", "tăia", "taie", "tăiem", "închide accesul",
+]
+locking = [
+  "suspenda<re>", "bloca<re>", "restricționa<re>", "dezactiva<re>", "deconecta<re>", "debranșa<re>", "întrerupe<re>", "sista<re>", "opri<re>", "limita<re>", "întreruperi", "întreruperile", "îngheța<re>",
+]
+closed = [
+  "închi<s>", "șters", "ștearsă", "șterse", "șterși", "anulat<p>", "reziliat<p>", "încetat<p>", "eliminat<p>", "desființat<p>", "revocat<p>", "pierdut<p>", "distru<s>", "radiat<p>", "denunțat<p>", "desfăcut", "epurat<p>", "excl<s>", "exclus<p>", "decăzut<p>",
+]
+close = [
+  "închide", "închidă", "închidem", "șterge", "șteargă", "ștergem", "anula", "anuleze", "anulăm", "rezilia", "rezilieze", "reziliem", "înceta", "înceteze", "elimina", "eliminăm", "revoca", "revoce", "revocăm", "pierde", "pierdeți", "pierzi", "piardă", "denunța", "denunțăm", "radia", "desființa",
+]
+closing = [
+  "închide<re>", "șterge<re>", "anula<re>", "rezilie<re>", "înceta<re>", "elimina<re>", "revoca<re>", "pierde<re>", "desființa<re>", "denunța<re>", "radie<re>", "evacua<re>", "excludere", "excluderea", "decădere", "decăderea",
+]
+# What the reader has and may lose.
+thing = [
+  "cont<u>", "serv<ic>", "server", "serverul", "serverului", "servere", "serverele", "serverelor", "vps", "site", "site ul", "siteul", "site uri", "site urile", "pagina web", "magazin online", "magazinul online", "domen<iu>", "hosting", "hostingul", "găzduirea", "găzduire", "căsuț<a>", "căsuța poștală", "căsuța de e mail", "mailbox",
+  "contract<e>", "abonament<e>", "card<u>", "cardul bancar", "acces<u>", "profil<u>", "poliț<a>", "asigura<re>", "certificat<e>", "licenț<a>", "backup", "backup ul", "baz<a> de date", "date", "datele", "fișiere", "fișierele", "sim", "cartela", "numărul", "numărul de telefon", "instanța virtuală", "mașina virtuală", "mașini virtuale", "disc", "discul", "spațiul", "spațiu", "chei", "cheia", "parola", 
+  "furniza<re>", "aliment<are>", "energie", "energia", "energia electrică", "energiei electrice", "curent", "curentul", "curentului", "electricitate", "electricitatea", "gaz", "gazul", "gaze", "gazele", "gazelor", "apă", "apei", "căldur<a>", "încălzirea", "apa caldă", "internet", "internetul", "internetului", "telefon", "telefonul", "telefonia", "linia", "conexiunea", "conexiune", "contor<u>", "aplicați<ie>", "aplicația", "aplicație",
+  "adresa ip", "ip ul", "trafic", "traficul", "rețea", "rețeaua", "plan", "planul", "apartament<u>", "locuinț<a>", "contractul de închiriere", "contractul de muncă", "contractul individual de muncă", "cim", "cim ul", "raportul de muncă", "raporturile de muncă", "proiectul", "sistem<e>", "portul", "semnătura electronică", "colaborarea", "colaborării", "arhiva", "utilizatorul", "utilizator",
+]
+# What the reader has asked for or been promised.
+matter = [
+  "rezerva<re>", "comand<a>", "cerer<ea>", "dosar<u>", "loc", "locul", "locurile", "înscrie<re>", "programa<re>", "vizit<a>", "consultați<ie>", "zbor<u>", "călători<ie>", "cazarea", "camera", "bilet<e>", "avans<u>", "garanți<ie>", "drept<u>", "indemnizați<ie>", "ajutor<u>", "ajutorul social", "alocați<ie>", "burs<a>", "subvenți<ie>", "pensia", "prestația", "candidatur<a>", "oferta de muncă", "autorizați<ie>", "aviz<u>", "proiecție", "mas<a>", "poziți<ie>", "împrumut<u>", "credit<e>", "examen<e>",
+]
+# What runs out on a day.
+dated = [
+  "{thing}", "{matter}", "pașaport<u>", "permis<u>", "permisul de conducere", "carte<a> de identitate", "cartea de identitate", "buletin<u>", "buletinul", "itp", "itp ul", "rca", "rca ul", "casco", "rovinieta", "viza", "vignet<a>", "token", "perioada de probă", "perioada de testare", "valabilitat<ea>", "termen<u>", "termenul", "legitimația", "atestat<u>", "promoția contului", "scrisoarea de garanție", "ipotec<a>", "rețet<a>", "trimitere", "trimiterea", "mandat<u>", "chiria", "delegația", "certifica<re>",
+]
+bill = [
+  "factur<a>", "plat<a>", "plăț<ie>", "plăți", "plățile", "plăților", "sum<a>", "sume", "sumele", "rat<a>", "ratele", "chiri<ie>", "chirie", "chiria", "chiriei", "întreținerea", "întreținere", "întreținerii", "cotizați<ie>", "cot<a>", "tax<a>", "impozit<e>", "contribuți<ie>", "contribuții", "sold<u>", "debit<e>", "datori<ie>", "amend<a>", "prim<a>", "avans<u>", "garanția", "abonamentul", "bani", "banii", "onorariu", "onorariul", "cheltuieli", "cheltuielile", "împrumutul", "restanț<a>", "bon", "ordin de plată", "virament<u>", "transfer<u>", "chenzina",
+]
+paper = [
+  "document<e>", "acte", "actele", "act<u>", "formular<e>", "cerer<ea>", "copi<ie>", "copia", "semnătur<a>", "contract<e>", "declarați<ie>", "chitanț<a>", "dovad<a>", "certificat<e>", "adeverinț<a>", "extras<e>", "extrasul de cont", "anex<a>", "date", "datele", "informați<ie>", "informații", "confirma<re>", "răspuns<u>", "iban", "iban ul", "cont bancar", "buletin<u>", "carte<a> de identitate", "ci", "cnp", "împuternicire", "procur<a>", "acord<u>", "acordul", "consimțământ<u>", "consimțământul", "factur<a>", "dosar<u>", "ofert<a>", "poz<a>", "poze", "pozele", "fotografi<ie>", "index<u>", "indexul", "citirea", "autocitirea", "fluturaș<u>", "scan<u>", "detali<ie>", "detaliile", "detalii", "aprob<are>", "aprobarea", "plata", "avans<u>", "numărul", "adres<a>", "original<e>", "analiz<e>", "analizele", "raport<u>", "chestionar<u>", "decont<u>", "referat<e>", "punct de vedere", "lista",
+]
+# "să trimiteți", "a trimite", "trimiteți", "trimite", "trimiți"
+act = [
+  "trimit<v>", "expedi<v2>", "transmit<v>", "înainta", "înaintați", "comunic<v3>", "comunicați", "plăt<v4>", "achit<v3>", "achitați", "vir<v3>", "virați", "depun<v>", "depune", "răspund<v>", "răspunde", "confirm<v3>", "confirmați", "semn<v3>", "semnați", "complet<v3>", "completați", "returna", "returnați", "returnezi", "returneze", "restitui", "restituiți", "prezent<v3>", "prezentați", "prezinte", "prezinți", "contact<v3>", "contactați", "sun<v3>", "sunați", "suna", "apela", "apelați", "apelezi", "anunța", "anunțați", "anunți", "furniz<v3>", "furnizați",
+  "actualiz<v3>", "actualizați", "reînno<v4>", "reînnoiți", "prelung<v4>", "prelungiți", "verific<v3>", "verificați", "verifici", "control<v3>", "ridic<v3>", "ridicați", "ridici", "ridice", "încărc<v3>", "încărcați", "încarci", "încarce", "descărc<v3>", "descărcați", "aleg<v>", "alegeți", "alegi", "decide", "decideți", "decizi", "aprob<v3>", "aprobați", "aprobi", "aprobe", "efectu<v3>", "efectuați", "înlocu<v4>", "înlocuiți", "modific<v3>", "modificați", "schimb<v3>", "schimbați", "schimbi", "activ<v3>", "activați", "reactiva", "reactivați", "corect<v3>", "corectați", "elibera", "eliberați", "eliberezi", "elibereze", "muta", "mutați", "șterge", "ștergeți", "ștergi",
+  "programa", "programați", "programezi", "rezerva", "rezervați", "spune", "spuneți", "spui", "scrie", "scrieți", "scrii", "da", "dați", "dai", "dea", "aduce", "aduceți", "aduci", "aducă", "veni", "veniți", "vii", "vină", "lua", "luați", "iei", "ia", "face", "faceți", "faci", "facă", "cumpăra", "cumpărați", "cumperi", "cumpere", "lămuri", "clarifica", "clarificați", "rezolv<v3>", "rezolvați", "rezolvi", "remedia", "remediați", "remediezi", "regulariza", "regularizați", "preda", "predați", "predai", "predea", "declara", "declarați", "declari", "declare", "contesta", "contestați", "contești", "conteste", "instala", "instalați", "reporni", "reporniți", "migra", "migrați", "accesa", "accesați", "accesezi", "autentifica", "autentificați", "citi", "citiți", "citească", "citești", "solicita", "solicitați", "soliciți", "participa", "participați", "participi", "participe", "înscrie", "înscrieți", "înscrii", "alimenta", "alimentați", "alimentezi", "alimenteze", "lăsa", "lăsați", "ajuta", "ajutați", "ajuți", "ajute", "pregăti", "pregătiți", "pregătești", "vedea", "vedeți", "vezi", "vadă", "uita", "uitați", "uiți", "merge", "mergeți", "mergi", "pleca", "păstra", "respecta", "respectați", "achiziționa", "asigura", "asigurați", "remite", "remiteți", "indica", "indicați", "indici", "numi", "preciza", "precizați", "precizezi", "reveni", "reveniți", "revii", "revină", "vaccina", "opta", "optați", "încheia", "încheiați", "justifica", "justificați", "motiva", "motivați", "evacua", "evacuați", "degaja", "răscumpăra", "stinge", "stingeți", "opri", "opriți", "intra", "intrați", "găsi",
+]
+# The imperative, to a friend, to several and politely.
+do = [
+  "trimite", "trimiteți", "expediați", "transmite", "transmiteți", "comunică", "comunicați", "plătește", "plătiți", "achită", "achitați", "virează", "virați", "depune", "depuneți", "răspunde", "răspundeți", "confirmă", "confirmați", "semnează", "semnați", "completează", "completați", "returnează", "returnați", "restituie", "restituiți", "prezintă", "prezentați", "prezentați vă", "contactează", "contactați", "sună", "sunați", "apelează", "apelați", "anunță", "anunțați", "furnizează", "furnizați",
+  "actualizează", "actualizați", "reînnoiește", "reînnoiți", "prelungește", "prelungiți", "verifică", "verificați", "ridică", "ridicați", "încarcă", "încărcați", "alege", "alegeți", "decide", "decideți", "aprobă", "aprobați", "efectuează", "efectuați", "înlocuiește", "înlocuiți", "modifică", "modificați", "schimbă", "schimbați", "activează", "activați", "corectează", "corectați", "eliberează", "eliberați", "mutați", "mută", "ștergeți", "programează te", "programați vă", "rezervați",
+  "spune mi", "spune ne", "spuneți ne", "spuneți mi", "zi mi", "zi ne", "ziceți mi", "scrie mi", "scrie ne", "scrieți ne", "scrieți mi", "dă mi", "dă ne", "dați mi", "dați ne", "adu", "adu mi", "aduceți", "vino", "veniți", "ia", "luați", "ia mă", "ia o", "ia l", "fă", "fă mi", "faceți", "cumpără", "cumpărați", "lămurește", "clarificați", "rezolvă", "rezolvați", "remediați", "regularizați", "predați", "predă", "declarați", "contestați", "instalează", "instalați", "repornește", "reporniți", "accesează", "accesați", "autentifică te", "autentificați vă", "citește", "citiți", "solicitați", "înscrie te", "înscrieți vă", "alimentează", "alimentați", "lasă mi", "lasă mă", "lăsați", "ajută mă", "ajută ne", "ajutați ne", "pregătește", "pregătiți", "vezi", "vedeți", "uită te", "uitați vă", "du te", "duceți", "respectați", "asigură te", "asigurați vă", "indicați", "precizați", "reveniți", "revino", "evacuați", "opriți", "oprește", "aruncă o privire", "aruncați o privire", "nu uita", "nu uitați", "ține minte", "gândește te", "hotărăște te", "grăbește te", "intră", "intrați",
+]
+form = ["formular<e>", "portal<e>", "platform<a>", "contul de client", "contul de utilizator", "zona clienți", "zona de client", "spațiul privat virtual", "spv", "panoul", "panou de control", "panoul de control", "aplicați<ie>", "aplicația", "aplicație", "site", "site ul", "internet banking", "mobile banking", "dashboard", "myaccount", "ghiseul", "catalogul electronic", "sistemul de tichete"]
+case = ["tichet<e>", "ticket", "ticketul", "ticket ul", "solicita<re>", "sesiza<re>", "reclamați<ie>", "caz<u>", "cerere", "cererea", "problem<a>", "incident<u>", "incidentul", "deranjament<u>", "dosarul", "intervenția"]
+job = ["backup", "backup ul", "copia de siguranță", "copiile de siguranță", "salvarea", "job", "jobul", "job ul", "procesul", "build", "build ul", "deploy", "deploy ul", "sincronizarea", "sincronizare", "importul", "exportul", "actualizarea", "actualizare", "restaurarea", "restaurare", "snapshot", "transferul", "scriptul", "replicarea", "migrarea", "cronul"]
+place = [
+  "magazin<e>", "magazinul", "magazinele", "birou<l>", "birouri", "birourile", "sediul", "sediile", "ghișee", "ghișeele", "bibliotec<a>", "școala", "școlile", "grădiniț<a>", "piscina", "muzeul", "muzee", "restaurant<e>", "restaurantul", "sucursal<a>", "agenți<ie>", "agențiile", "farmaci<ie>", "farmacia", "cabinetul", "secretariatul", "primăria", "parcare<a>", "parcul", "drumul", "drumuri", "drumurile", "strada", "străzile", "șoseaua", "autostrada", "dn", "podul", "tunelul", "liftul", "cinematograful", "teatrul", "sala", "cantina", "call center", "linia verde", "relații clienți", "universitatea", "bazinul", "patinoarul", "piața",
+]
 
 [words]
-suspended = ["{thing} ~ {lock}", "{lock} ~ {thing}"]
-expires = ["(domeniul*|certificatul*|valabilitatea) ~~ (expiră|expira)"]
-overdue = ["(restanț*|restanțier*|neachitat*|penalități)"]
-payment_failed = ["plata ~~ (respinsă|eșuată|nereușită)"]
-legal = ["(în instanță|în judecată|executor* judecătoresc*)"]
+suspended = [
+  "(e|este|a ajuns|l au dus|au dus o|internat<p>|sunt) ~ (la spital|la urgențe|la terapie intensivă|în comă|internat<p>)",
+  "nu (mai)? (veți|vei|va|vor) (mai)? putea", "nu (va|vor) mai (fi|funcționa|merge) ~ (citit<p>|acceptat<p>|recunoscut<p>|valabil<p>|valid<p>|activ<p>)?",
+  "{thing} ~~ {be} ~~ {locked}", "{be} ~~ {locked}", "{thing} ~~ {locked}", "{locked} ~ {thing}", "(am|a|au|ați|ai) ~ {locked} ~ {thing}", "(vom|va|vor|o să|urmează să|ar putea|poate|putem|putea|suntem nevoiți să|vom fi nevoiți să|trebuie să) ~~ {lock}", "{lock} ~ {thing}", "{thing} ~~ {lock}", "(îl|o|le|îi|l) (vom|va|vor)? ~ {lock}", "vă (vom)? ~ {lock}",
+  "{locking} ~ {thing}", "{thing} ~ {locking}", "(evita|evitarea|evitați|preveni|riscul|riscați|riscă|pentru a nu|sub sancțiunea|preaviz de|aviz de|notificare de|înștiințare de|avertisment de|amenințare) ~ {locking}", "(vom proceda|se va proceda|procedăm|vom trece) la ~ {locking}", "{locking} ~~ (va avea loc|programat<p>|planificat<p>|începând|imediată|fără preaviz)",
+  "(pierde|pierdeți|pierzi|veți pierde|vei pierde|ați pierdut|ai pierdut) ~ (accesul|conexiunea|asigurarea|dreptul|numărul|serviciul)", "nu ~ (mai)? ~ (funcționează|merge|merg|răspunde|răspund|funcționa|accesibil<p>|disponibil<p>|poate fi accesat<p>|pot fi accesat<p>|poate fi folosit<p>|poate fi utilizat<p>)", "nu ~ (mai)? ~ (puteți|poți|putem|pot|poate|puteau|reușim|reușesc|reușește|veți putea|vei putea) ~ (accesa|folosi|utiliza|intra|autentifica|trimite|primi|plăti|comanda|conecta|loga|să intr*|să accese*|să mă loghez|să plăt*|să comand*)", "(clienții|utilizatorii|nimeni) ~~ nu ~ (pot|poate|reușesc|mai pot) ~",
+  "(fără|lipsă|lipsa|nu avem|nu este|nu e|n avem) ~ (curent|curentul|lumină|gaz|gaze|apă|apă caldă|căldură|internet|conexiune|semnal|energie electrică|asigurare|acoperire)", "(rămâne|rămâneți|rămâi|rămânem|rămas|rămași|rămân) fără ~ {thing}", "(s a|a) (oprit|întrerupt|căzut|picat|blocat|luat curentul)", "(a|s a) (luat|tăiat|oprit) ~ (curentul|apa|gazul|lumina|căldura|internetul)", "{thing} ~ (căzut|picat|jos|down|offline|nu merge|nu funcționează|nu răspunde|inaccesibil<p>)",
+  "(spațiul|căsuța|discul|memoria|cota|arhiva) ~~ (plin<p>|epuizat<p>|depășit<p>|insuficient<p>|aproape plin<p>)", "(credit*|trafic*|date) ~~ epuizat<p>", "(atins|depășit|depășită) ~ (limita|cota) ~ (spațiu|trafic|stocare)", "{job} ~~ (eșuat<p>|nereușit<p>|nu a reușit|nu s a (finalizat|executat|încheiat)|întrerupt<p>|cu erori|eroare|a picat)", "(eșuat<p>|eroare|eșec) ~ {job}", "eșecul {job}", "(pană|avarie|avaria|întreruperi|întrerupere) (de|la|în) ~ {thing}",
+]
+closed = [
+  "{thing} ~~ {be} ~~ {closed}", "{matter} ~~ {be} ~~ {closed}", "{be} ~~ {closed}", "({thing}|{matter}) ~~ {closed}", "{closed} ~ ({thing}|{matter})", "(am|a|au|ați) ~ {closed} ~ ({thing}|{matter})", "(vom|va|vor|o să|urmează să|putem|poate|putea|suntem nevoiți să|vom fi nevoiți să|trebuie să) ~~ {close}", "{close} ~ ({thing}|{matter})", "({thing}|{matter}) ~~ {close}", "(îl|o|le|îi|l) (vom|va|vor)? ~ {close}",
+  "{closing} ~ ({thing}|{matter})", "({thing}|{matter}) ~ {closing}", "(evita|evitarea|preveni|riscul|riscați|sub sancțiunea|pentru a nu|preaviz de|notificare de|înștiințare de) ~ {closing}", "(vom proceda|se va proceda|procedăm) la ~ {closing}", "(definitiv|ireversibil|permanent) ~ ({closed}|{close})", "({closed}|{close}|{closing}) (definitiv<p>|ireversibil<p>|permanent<p>)",
+  "nu ~ (mai)? ~ (poate|pot|vor putea|va putea) (fi)? ~ (recuperat<p>|recupera|restaurat<p>|restaura)", "(evacuare*|evacuat<p>|concediat<p>|concediere*|desfacerea contractului|preavizul|preaviz)", "(nu)? ~ nu ~ (va fi|vor fi|va mai fi|mai este|a fost|se va|se|vom|mai) ~ (prelungit<p>|reînnoit<p>|prelungi|reînnoi|prelungește|continuat<p>|continua)", "nu (mai)? (prelungim|vom prelungi|reînnoim|continuăm)",
+  "(vom da|dăm|dau|îl dăm|o dăm|oferim|vom oferi|va fi oferit|va fi oferită|alocat<p>|repartizat<p>|vândut<p>|închiriat<p>|vindem|atribuit<p>|trece|trecem|merge) ~ (altcuiva|altei persoane|altui|altor|altă persoană|altcineva|următorul|următorului|următoarei|la următorul)", "(eliberăm|vom elibera|renunțăm la|anulăm) ~ (locul|camera|masa|rezervarea)", "(returnat|returnată|returnăm|va fi returnat|se întoarce|trimis înapoi|retrimis) ~ (expeditorului|la expeditor|expeditor)", "(drept*|locul|beneficiul|{matter}) ~~ (se pierde|se vor pierde|se va pierde|este pierdut)", "(își pierde|își pierd) ~ (dreptul|valabilitatea|locul)",
+  "({matter}|solicitarea|oferta|candidatura) ~~ (respin<s>|neaprobat<p>|nu a fost (aprobat<p>|acceptat<p>|admis<p>)|nu va fi (luat<p>|acceptat<p>|procesat<p>)|inadmisibil<p>)", "nu (a|ați|ai|au) (fost)? (aprobat<p>|acceptat<p>|admis<p>|selectat<p>|admiși)", "domeniul ~~ (eliberat|liber|disponibil pentru înregistrare)", "(insolvenț*|faliment*|lichidat*)", "(renunța|denunțare unilaterală|denunț|reziliez|denunțăm) ~ contract*",
+]
+expires = [
+  "{dated} ~~ (expiră|expira|expirat<p>|expire|expiră|încetează|se încheie|se termină|se sfârșește|ajunge la termen)", "(expiră|expirat<p>|va expira|urmează să expire|se încheie|se termină) ~ {dated}", "(expirarea|expirării|data expirării|data de expirare) ~ {dated}", "(expirarea|data expirării)", "{dated} ~~ (valabil<p>) (doar|numai) ~ până", "{dated} ~~ nu ~ mai ~ (valabil<p>|valid<p>)", "(reînnoirea|reînnoire|prelungirea|prelungire) ~ (necesar<p>|obligatori*|scadent<p>)", "(trebuie|necesită) ~ (reînnoit<p>|prelungit<p>|reînnoire|prelungire|preschimbat<p>|preschimbare)", "{thing} ~~ nu ~ mai ~ (suportat<p>|actualizat<p>)", "sfârșitul (suportului|perioadei)", "{dated} ~ (pe cale să expire|aproape de expirare)",
+]
+abuse = [
+  "(abuz|abuzul|abuzuri|abuse)", "(phishing|malware|spam|virus|botnet|atac*|scanare de porturi|scanări|brute force|ddos) ~~ (de la|de pe|din|dinspre|provenit<p>|proveni*|trimis<p>) ~ ({my}|ip|adresa|server*|domeniul|contul|căsuța)", "(sesizare|sesizări|plângere|plângeri|reclamație|reclamații) ~~ (spam|phishing|abuz|împotriva|cu privire la|referitoare la|zgomot|la adresa)", "(încălcare*|încălcat<p>|încalcă|încălcați|nerespectare*|contravine) ~~ (drept*|termen*|condiți*|regulament*|politic*|contract*|autor|norme*|mărci*)",
+  "{thing} ~~ (compromi<s>|spart<p>|infectat<p>|hack*|virusat<p>)", "{my} ~ (trimite|trimit) ~ spam", "(acces*|tranzacți*|utilizare*|operațiun*) ~ neautorizat<p>", "(conținut*|material*|activit*) ~ (ilegal<p>|ilicit<p>|suspect<p>|abuziv<p>)", "(token*|cheia|cheile|parola|parole*|date|datele|secret*) ~~ (expu<s>|public<p>|divulgat<p>|furat<p>|scur<s>|compromi<s>)", "(scurgere|scurgeri|furt|breșă) de (date|securitate)", "drepturi* de autor",
+]
+legal = [
+  "(ne vom adresa|mă voi adresa|ne adresăm|vom sesiza|vom acționa)",
+  "(în instanță|în judecată|în fața instanței|tribunal*|judecători*|judecător*|curtea de apel|instanța de judecată|instanța|instanței|instanțele|instanțelor|proces verbal de contravenție|procesul verbal de contravenție|proces verbal de constatare|procesul verbal de constatare|procesul verbal seria|proces verbal nr|contravenți*|executor*|executare silită|executării silite|executarea silită|titlu executoriu|titluri executorii|somați*|somăm|popriri*|poprire*|sechestru*|ordonanță de plată|citați*|citat<p> (la|în|să)|martor|audiere|audieri|audierea)",
+  "(recuperare creanțe|recuperarea creanțelor|recuperare de creanțe|recuperarea debitului|cesiune* de creanț*|firmă de recuperare|agenție de recuperare)", "(acțiune|acțiuni|acțiunea|măsuri|căi|căile|cale|demersuri) ~ (legal<p>|judiciar<p>|în instanță|de executare)", "pe cale (judecătorească|legală|judiciară)", "(punere|punerea) în întârziere", "(amend*|amendat<p>|sancțiun*|sancționat<p>|penalizat<p>|contravenți*)", "(inspecți*|control*|verifica*) ~ (fiscal*|anaf|itm|inspectorat*|dsp|gărzii|garda)",
+  "(anaf|poliția|procuratur*|parchet*|direcția generală antifraudă|garda financiară) ~~ (notifica*|soma*|decizi*|citat<p>|cit*|convoc*|impune*)", "(decizi*) ~ (de)? (impunere|sancționare|concediere|recuperare|accesorii)", "(avocat*|cabinet de avocatură|consilier juridic) ~~ (mandat*|împuternicit*|client*|numele|reprezint*|termen)", "(în numele clientului|clientul meu|clienta mea|în calitate de avocat)", "(plângere penală|dosar penal|anchetă|urmărire penală|cercetare disciplinară|abatere disciplinară|sancțiune disciplinară)", "(contestați*|recurs|apel|plângere) ~~ (termen|zile|instanță|judecătorie)",
+]
+overdue = [
+  "(restanț*|restant<p>|restanțier*|neachitat<p>|neplătit<p>|neîncasat<p>|penalități de întârziere|dobânzi penalizatoare|dobânzi de întârziere|majorări de întârziere|penalizări|rău platnic|debitor*)", "{bill} ~~ (restant<p>|neachitat<p>|neplătit<p>|depășit<p>|întârziat<p>|încă deschis<p>|nu (a|au) fost încă (achitat<p>|plătit<p>|încasat<p>)|nu este (achitat<p>|plătit<p>)|nu a fost (achitat<p>|plătit<p>|încasat<p>)|nu au fost (achitat<p>|plătit<p>|încasat<p>))", "{bill} ~ (cu)? scadență depășită", "(scadență|scadența|termenul de plată|termen de plată) ~ (depășit<p>|a trecut|a expirat)", "(scadent<p>) (din|de la|pe) ~ {bill}",
+  "nu ~ (am|a|au|s a|s au|figurează|apare) ~ (primit|încasat|înregistrat|intrat|ajuns|fost primit<p>|fost achitat<p>|fost plătit<p>) ~ ({bill}|{paper}|nimic|niciun|nicio|încă)", "(încă|tot) nu ~ (am|a|ai|ați|au|s a) ~ (primit|ajuns|venit|răspuns|trimis|plătit|achitat|confirmat)", "nu (am|a|ai|ați) (mai)? (primit|încasat|ajuns) ~ (încă|{bill}|{paper})", "(lipsește|lipsesc) ~ încă ~ ({bill}|{paper})", "(neplata|neplată|neachitarea|întârzierea|întârziere|neprezentarea|nedepunerea) ~ ({bill}|{paper}|la plată)", "(aștept|așteptăm|așteaptă) (încă|tot|în continuare)", "tot (aștept|așteptăm)",
+  "(a doua|a treia|a patra|ultima|ultim*|al doilea|al treilea|repetat<p>) (notificare|somație|înștiințare|avertizare|avertisment|reamintire|atenționare|solicitare|aviz)", "(datorie|datoria|datorii|datoriile|debit|debitul|sold|soldul) ~ (de|în valoare|în cuantum|total|restant|neachitat|negativ)", "(datorezi|datorați|îmi datorezi|ne datorați|îmi ești dator|ne sunteți dator*)", "(cu)? (o)? întârziere de", "(în|cu) întârziere ~ (plat*|{bill})", "sold negativ", "contul ~ (pe minus|în minus|descoperit)", "(înștiințare de plată|notificare de plată|reamintire de plată|atenționare de plată)", "în ciuda ~ (notificăr*|reamintir*|solicităr*)",
+]
+payment_failed = [
+  "({bill}|debitare*|debit direct|tranzacți*|card<u>|cardul|transfer*|încasare*) ~~ (respin<s>|eșuat<p>|nereușit<p>|refuzat<p>|returnat<p>|nu a reușit|nu a putut fi (procesat<p>|efectuat<p>|încasat<p>|debitat<p>|finalizat<p>)|nu au putut fi (procesat<p>|efectuat<p>|încasat<p>)|declinat<p>|nu s a (efectuat|procesat|finalizat)|invalid<p>)", "(eșuat<p>|respin<s>|refuzat<p>) ~ ({bill}|tranzacția|cardul)", "nu ~~ (am putut|am reușit|putem|s a putut|reușim) ~~ (debita|încasa|procesa|efectua|retrage|finaliza|să debităm|să încasăm|să procesăm|plata|debitarea)",
+  "(problem*|eroare|erori|dificultăți) ~ (cu|la|în) ~ ({bill}|cardul|debitarea|tranzacția|metoda de plată)", "(fonduri|sold|disponibil|bani) (insuficient<p>|insuficienti)", "(fonduri insuficiente|sold insuficient|lipsă de fonduri|lipsa fondurilor)", "(metoda de plată|cardul|card|iban ul|contul bancar) ~~ (expirat<p>|nu ~ (mai)? ~ (valabil<p>|valid<p>)|greșit<p>|incorect<p>|invalid<p>)",
+]
 demand = [
-  "se depun ~~ până", "trebuie să ~ (depună|depuneți|plătiți|trimiteți|semnați|confirmați|prezentați)",
-  "(dacă|până) ~~ nu ~ (ajunge|primim|plătiți)",
+  "(nu uita|nu uitați|să nu uiți|să nu uitați|nu uitați vă|ai grijă|aveți grijă|asigurați vă|asigură te|amintiți vă|e important|este important) ~ să ~ {act}",
+  "(se achită|se plătesc|se plătește) (până|la|în|cel târziu|obligatoriu)", "(vrea|vreau|vrem) ~ (transfer|răspuns)",
+  "(vrea|vor|cere|cer|cerem|vrem|vreau) ~ (bani|banii|restul|suma|avansul|chiria)",
+  "(trebuie|trebuia|va trebui|ar trebui|vor trebui|ar fi trebuit) ~~ să ~ {act}", "(trebuie|va trebui|ar trebui|vor trebui) ~~ (să fie|fi)? ~ (plătit<p>|achitat<p>|trimis<p>|depu<s>|semnat<p>|completat<p>|returnat<p>|confirmat<p>|prezentat<p>|reînnoit<p>|actualizat<p>|făcut<p>|ridicat<p>|înlocuit<p>|transmis<p>|schimbat<p>|eliberat<p>|predat<p>|efectuat<p>|rezolvat<p>|remediat<p>|programat<p>|adu<s>|virat<p>|dat<p>)", "(trebuie|va trebui|ar trebui) ~ (să)? ~ (știu|știm|primim|primesc|confirm|confirmăm|comand|comandăm|rezerv|rezervăm|dau|dăm|aflu|aflăm|hotărâm|avem|am|anunț|anunțăm|închidem|depunem|depun)",
+  "(aveți|ai|aveți dumneavoastră|are) (de) ~ (plată|plătit|achitat|trimis|depus|semnat|completat|făcut|ridicat|returnat|predat|confirmat|răspuns)", "(aveți|ai|are|au) (obligația|datoria|sarcina) ~", "(sunteți|ești|este|sunt) (obligat<p>|rugat<p>|invitat<p>|chemat<p>|convocat<p>|solicitat<p>|somat<p>|ținut<p>|așteptat<p>)", "(avem|am|vom avea|voi avea|are|au) (urgent)? nevoie (urgentă)? (de|să|ca)", "(ne|îmi|mi|vă|îți|ți|le) (mai)? (trebuie|lipsește|lipsesc|trebuiesc|ar trebui)", "(lipsește|lipsesc|mai lipsește|mai lipsesc|necesităm) ~ {paper}", "{paper} ~~ (lipsește|lipsesc|lipsă|incomplet<p>)", "(mai)? (este|e|sunt|va fi) ~ (necesar<p>|obligatori*|nevoie|imperativ|esențial|urgent<p>|absolut necesar<p>)", "este nevoie (de|să|ca)",
+  "(se impune|se cere|se solicită|se așteaptă|se depun|se depune|se vor depune|se va depune|se vor prezenta|se transmit|se trimit|se predau|se predă|se ridică|se confirmă)", "(solicităm|vă solicităm|îți solicităm|vă cerem|îți cer|îți cerem|cerem|solicit|vă solicit|vă invităm|te invităm|vă convocăm|vă chemăm|vă punem în vedere|vă somăm|pretindem|insistăm|așteptăm să|aștept să|vreau să știu|vrem să știm|vreau un răspuns|aștept până|așteptăm până)", "(altfel|în caz contrar|în lipsa|în absența|în caz de neplată|în caz de nerespectare|în caz de neprezentare|în caz de întârziere|în caz de neconfirmare|după expirarea|după acest termen|după această dată|ulterior acestei date|dacă nu) ~~ ({lock}|{close}|{closed}|{locked}|{locking}|{closing}|vom|va|vor|vei|veți|pierde|pierdeți|riscați|riscă|suntem|sunt|nu|se|îl|o|dau|dăm|zile|termen|{act})",
+  "dacă nu ~~ (plăt*|achit*|răspund*|primim|primesc|trimit*|confirm*|semn*|ridic*|prezent*|reînno*|actualiz*|ajunge|ajung|vine|veniți|vii|anunț*|depun*|complet*|efectu*|contact*|sun*|remedi*|alimentați|alimentezi|face*|faci|verific*)", "până ~~ nu ~ (ajunge|primim|primesc|plăt*|achit*|trimit*|confirm*)", "(fără|până la primirea|în așteptarea) ~ (răspuns*|confirmare*|plat*|semnătur*|acord*|aprobare*) ~ {my}?", "(acțiune|semnătură|confirmare|răspuns|intervenție|plată|aprobare|verificare) (necesar<p>|obligatori*|urgent<p>|solicitat<p>|cerut<p>|așteptat<p>)", "(este|e) (de)? (necesară|necesar|nevoie de) ~ (semnătura|confirmarea|acțiunea|răspunsul|aprobarea|prezența|plata|intervenția)", "necesită ~ (atenția|acțiunea|semnătura|confirmarea|aprobarea|răspunsul|intervenția)", "(în așteptarea|așteaptă) ~ (semnătur*|aprob*|confirm*|răspuns*|plat*|clientului)",
+  "(puteți|poți|se poate|poate) ~~ (contesta|contestație|contestată|plângere|depune plângere|face contestație|formula|ataca|apel|recurs|obiecții)", "(pentru a|ca să|pentru ca) ~ (nu|evita|evitați|păstra|menține|continua|debloca|reactiva|preveni|finaliza|nu pierde|nu rămâne|nu plăti)", "(astfel încât|ca) ~ să nu ~", "(vrea|vor|dorește|dorim|așteaptă) ~ (să știe|să știm|un răspuns|răspunsul|să vorbească|să vă vadă|să te vadă)", "(de plată|de achitat|de semnat|de completat|de returnat|de depus|de trimis|de ridicat|de prezentat|scadent<p>) (până|la|pe|în|cel târziu)", "(depunerea|plata|achitarea|returnarea|înscrierea|înscrierile|transmiterea|ridicarea|predarea|confirmarea) ~ (se face|se fac|până|obligatori*|cel târziu|în termen)", "(rest|sumă) de plată", "de plată ~ până",
+  "(ultima|ultimele|ultimul) (zi|zile|termen|șansă|moment) ~ (de|pentru|în care|când)", "(termen|termenul|data) (limită|limita|maxim|maximă|de plată|de depunere|final|de înscriere|de achitare|scadent<p>|de predare|de grație|de confirmare)", "(mai)? (ai|aveți|avem|au) (timp|la dispoziție|la dispoziție doar|termen|răgaz) ~ (până|zile|ore|doar|un|o|de)", "(mai)? (ai|aveți|avem) (doar|numai|încă|maxim)? ~ (zile|ore|săptămâni) ~ (pentru|să|până|la dispoziție)", "(cine|cei care|toți cei care|persoanele care) ~~ (vrea|dorește|doresc|vor|vine|vin|participă|poate|nu poate|nu vine) ~~ (până|să|anunț*|confirm*|trimit*|scrie|spun*)", "(te|vă|îl|îi) (aștept|așteptăm|așteaptă) (la|pe|până|luni|marți|miercuri|joi|vineri|sâmbătă|mâine|azi|în)", "(poate fi ridicat<p>|se ridică|pot fi ridicat<p>|gata de ridicat|gata pentru ridicare|disponibil pentru ridicare|așteaptă să fie ridicat*|îl poți ridica|îl puteți ridica|o poți ridica|o puteți ridica)", "(nu uita|nu uitați|să nu uiți|să nu uitați) ~", "(e urgent|este urgent|urgență|e mare grabă|e important să)", "obligați* ~ (de a|să) ~ {act}", "(vei|veți) (avea nevoie de|fi nevoit|fi nevoiți|fi obligat)", "(să|a) (fie)? (prezent|prezentă|prezenți|acasă) ~ (cineva|la)", "(cineva|careva) ~ (să fie|trebuie|acasă)", "(vrea|vor|cere|cer) ~ (cheile|cheia|actele|documentele|răspunsul|apartamentul|locul) ~ (înapoi)?", "(înmormântare*|slujb*|parastas*|priveghi*)", "(neapărat|obligatoriu) ~ (să|până|{act})",
 ]
 request = [
-  "(vă rugăm|vă rog|te rog) ~~ (achitați|plătiți|trimiteți|confirmați|comunicați|semnați|completați|prezentați|trimite|confirma|spune)",
-  "zi mi",
+  "(puteți|poți|ați putea|ai putea|ești liber<p>|sunteți liber<p>|e bine|este bine|ar fi bine|merge|convine) (luni|marți|miercuri|joi|vineri|sâmbătă|duminică|mâine|poimâine|pe|la ora)",
+  "(vă rugăm|vă rog|te rog|te rugăm|rog|rugăm|rugăminte|rugămintea|vă rog frumos|te rog frumos|vă rugăm frumos) ~~ ({act}|{do})", "(vă rugăm|vă rog|te rog|te rugăm)", "^ {do}", "(și|apoi|sau|deci|, |acum) {do}", "({do}|{act}) ~~ (te rog|vă rog|vă rugăm|mersi|mulțumesc|dacă poți|dacă puteți)", "(puteți|poți|ați putea|ai putea|poate|putea|ai vrea|ați vrea|vrei|vreți|se poate|reușești|reușiți) ~ (să)? ~ {act}", "(poți|puteți|ai putea|ați putea) ~ să ~", "(nu)? (poți|puteți|vrei|ai putea) să", "să ~ {act} ~ (te rog|vă rog)", "să (mă|ne|îmi|mi|ne|vă|te) ~ (sun*|trimit*|spu*|anunț*|zic*|scri*|da*|aduc*|confirm*|contact*)", "(să) ~ (trimiți|trimiteți|plătești|plătiți|confirmi|confirmați|semnezi|semnați|aduci|aduceți|suni|sunați|anunți|anunțați|vii|veniți|completezi|completați|verifici|verificați)",
+  "(aștept|așteptăm|aștept cu|în așteptarea) ~ (răspuns*|confirmare*|vești|veste|semn*|un mesaj|un telefon|feedback|decizia|părerea|semnalul)", "(dacă nu ați fost|dacă nu ai fost|dacă nu sunteți|dacă nu ești) ~ (dumneavoastră|tu)", "(ce zici|ce ziceți|ce părere|ce crezi|ce credeți|ce spui|ce spuneți)", "(aș vrea|am vrea|aș dori|am dori|voiam|vroiam|vreau|vrem|doream|doresc) ~ (să te rog|să vă rog|să te întreb|să vă întreb|să întreb|să știu|să știm|să aflu|să programez|să ne vedem|să ne întâlnim)", "mă întrebam dacă", "(are|ar putea|poate|știe) (cineva|careva)", "cine (poate|vine|are|vrea|merge|aduce)", "(vă recomandăm|îți recomandăm|recomandăm|vă sfătuim|te sfătuim) ~ (să|ca)", "(click|clic|apasă|apăsați|dă click|dați click|accesați|urmați|urmează) ~ (pe|aici|linkul|butonul|pentru|link|pașii)", "(îmi|ne|mi) ~ (trimiți|trimiteți|spui|spuneți|dai|dați|zici|confirmi|confirmați|aduci|aduceți|împrumuți|scrii|scrieți)", "(mă|ne) ~ (suni|sunați|anunți|anunțați|ajuți|ajutați|contactați|contactezi)", "(aș|am) (fi)? (recunoscător|recunoscătoare|recunoscători) ~", "(dă|dați) (un)? (semn|semnal|telefon|mesaj|de știre)", "(sună|sunați) (mă|ne|mă te rog)", "(anunță|anunțați) (mă|ne)", "(verific<v3>) (dacă|datele|contul)",
+]
+now = ["(urgent<p>|de urgență|în regim de urgență|imediat|imediată|neîntârziat|fără întârziere|cât mai repede|cât mai curând|cât mai rapid|cât de repede|cât de curând posibil|cât mai repede posibil|cât mai curând posibil|în cel mai scurt timp|în cel mai scurt timp posibil|de îndată|numaidecât|chiar acum|pe loc|asap)"]
+# The words of a loss itself, to see whether they are denied.
+core = ["{locked}", "{lock}", "{locking}", "{closed}", "{close}", "{closing}", "expiră", "expirat<p>", "expire", "abuz", "restanț*", "restant<p>", "neachitat<p>", "neplătit<p>", "eșuat<p>", "compromi<s>", "datorii", "datorie", "penalități", "penalizări", "amend*", "întârziere"]
+service = ["{thing}", "{thing} {my}", "{matter}", "(acest|această|aceste|nostru|noastră) {thing}", "(magazinul|biroul|cabinetul) {my}", "fără (preaviz|notificare|altă notificare|alt preaviz)"]
+mine = ["({thing}|{matter}|{bill}) ~ {my}", "{my} ~ ({thing}|{matter}|{bill})", "(ți|vi|v|vă|îți) ~ ({locked}|{lock}|{close}|{closed}) ~ {thing}", "pe numele {my}"]
+# Things whose blocking, closing or ending is no loss to the reader.
+other = [
+  "{place} ~ {be}? ~ (închi<s>|se închide|se închid)", "(închi<s>|închiderea|închidere|închideri) (temporară)? (la|a|al|ale|pentru)? {place}", "(circulația|traficul rutier|trafic rutier|carosabil*)", "atac*", "tentativ<a>", "încercar<ea>", "atacator*", "amenințăr*", "virus*", "oferta", "ofertele", "oferte", "promoți*", "reducer*", "voucher*", "cupon*", "cod de reducere", "codul de reducere", "link", "linkul", "link ul", "sesiunea", "sesiune", "ședința", "întâlnirea", "sondaj*", "concurs*", "comentari*", "eveniment*", "spectacol*", "expoziți*", "liftul", "ușa", "poarta", "fereastra", "votul", "votarea", "concert*", "coșul", "articol*", "produs*", "vulnerabilit*", "issue", "pull request", "joc*", "meci*", "campionat*", "cursuri", "lecți*", "sezon*", "film*", "licitați*", "cookie*", "newsletter*", "discuți*", "conversați*", "firewall", "reclam<a>", "reclame", "colet*", "pachetul", "ticket", "tichetul", "campania", "dosar* de daună", "ședinț<a>",
 ]
 not_needed = [
-  "(nu trebuie|nu este ~ nevoie|nu este necesar*|nu e nevoie) ~",
-  "nu (aveți|ai|există) ~ (restanț*|datorii|penalități)", "(vă rugăm|vă rog|te rugăm|te rog) să nu ~",
+  "(se achită|se plătește|se retrage|se debitează|se încasează) ~ (automat|singur<p>)", "nu mai (este|e|sunt) (necesar<p>|nevoie)",
+  "{do} ~ în ~ (minute|minutele|secunde)", "{thing}? (compromi<s>|eșuat<p>|respin<s>|detectat<p>|blocat<p>|restant<p>|erori|eșecuri|restanțe) (0|zero)",
+  "nu (trebuie|este nevoie|e nevoie|este necesar<p>|e necesar<p>|aveți nevoie|ai nevoie|mai trebuie|va trebui|este obligatori*|aveți de|ai de) ~ (să|{act}|nimic|nicio|niciun|făcut|vreo|vreun)?", "nu (aveți|ai|există|sunt|este|figurați cu|figurezi cu|mai aveți) ~ (restanț*|datorii|datorie|penalități|sume|obligații|probleme|costuri|taxe|urgent<p>|grabă|afectat<p>)", "(vă rugăm|vă rog|te rugăm|te rog|rugăm) (să)? nu ~", "să nu (răspundeți|răspunzi)", "nu (răspundeți|răspunde) (la|acestui)", "(nicio|niciun|nici un|nici o) ~ (acțiune|măsură|întrerupere|problemă|cost|obligație|restanță|penalizare|taxă|amendă|datorie|intervenție|impact|eroare)", "fără (nicio|niciun)? ~ (întrerupere|întreruperi|costuri|cost|obligații|obligație|penalități|penalizare|probleme|grabă|taxe|angajament)",
+  "(a fost|au fost|este|sunt|deja) (deja)? (achitat<p>|plătit<p>|încasat<p>) (integral|cu succes|la timp|în întregime)", "(achitat<p>|plătit<p>|procesat<p>|reînnoit<p>|finalizat<p>) (integral|cu succes|la timp)", "(puteți|poți|veți putea|vei putea) ~ (anula|rezilia|renunța|dezabona|modifica|schimba|suspenda|întrerupe|retrage) ~ (oricând|gratuit|în orice moment|când dorești|când doriți|când vrei|când vreți|fără)", "(oricând|în orice moment|în orice clipă)", "(dacă|în cazul în care) ~ (deja|între timp) ~~", "(ignorați|ignoră|să ignorați|să ignori|considerați nul|nu țineți cont)", "(tentativ*|amenințăr*|atac*|virus*|mesaje|spam) ~ (blocat<p>|detectat<p>|respin<s>|oprit<p>)", "(0|zero) ~ (amenințări|erori|eșecuri|eșuat<p>)", "(prelungit<p>|reînnoit<p>|se prelungește|se reînnoiește) ~ automat", "nu (va|vor|a|au|este|e|sunt) ~ (fi)? ~ (afectat<p>|percep*|aplicat<p>|taxat<p>|perceput<p>)",
+  "(nu e urgent|nu este urgent|nu e grabă|nu e nicio grabă|fără grabă|nu te grăbi|nu vă grăbiți|nu te stresa|când ai timp|când aveți timp|când poți|pe îndelete)", "(reactivat<p>|restabilit<p>|deblocat<p>|repornit<p>|repu<s> în funcțiune)", "(problema|defecțiunea|avaria|incidentul|deranjamentul|eroarea) ~~ (rezolvat<p>|remediat<p>|soluționat<p>)", "(din nou|iar|iarăși) (funcțional<p>|disponibil<p>|activ<p>|accesibil<p>|online)", "(funcționează|funcționa|merge|merg) ~ (normal|din nou|corect|în parametri|perfect)", "(puteți|poți) (păstra|folosi|utiliza|vedea|vizualiza|descărca|consulta|citi|alege|găsi|continua|urmări|profita|beneficia)", "(doar|numai|strict|exclusiv) (cu titlu)? (informativ|pentru informare|de informare)", "(spre|pentru) (știința|informarea) {my}", "(cu titlu informativ|spre știință|fyi)", "(opțional<p>|facultativ<p>)", "(scurte|posibile|eventuale) (întreruperi|întrerupere)", "(dreptul de retragere|retragere în termen de 14|14 zile calendaristice de retur)", "pentru a (anula|dezabona|te dezabona|vă dezabona|modifica) ~~ (accesa*|apăsa*|apasă|click|suna*|sună|scri*|contact*|intră|intrați)",
 ]
-offer = ["(dacă aveți|pentru) ~ (întrebări|nelămuriri)"]
-as_asked = ["la cererea dumneavoastră"]
-disclaimer = ["(din greșeală|nu transmiteți ~ nimănui)"]
-promise = ["(puteți|poți)", "(vom|va) ~ (trimite|returna|contacta|reveni|emisă|anunța)"]
-sale = ["(reducere*|reduceri*|promoție|promoții|promoția)"]
-delivery = ["(livrare*|coletul*)"]
-by = ["(cel târziu)? până (la|pe|în data de)?", "termen limită"]
-ends = ["expiră (pe|la)?"]
-within = ["în termen de", "în (următoarele|următorii)"]
-today = ["astăzi"]
-tomorrow = ["mâine"]
-now = ["de urgență"]
+# A conditional offer of help or a service line: its verb asks for nothing.
+offer = [
+  "în caz de (urgență|urgențe)",
+  "(pentru|în caz de|dacă aveți|dacă ai|dacă există|în cazul în care aveți) ~ (întrebări|întrebare|nelămuriri|informații suplimentare|detalii|alte informații|mai multe informații|asistență|probleme|dificultăți|neclarități|ajutor|orice|suport|sugestii)", "(dacă|în cazul în care) nu (ai|ați|ești|sunteți|dorești|doriți|vrei|vreți|recunoști|recunoașteți|vedeți|vezi|mai) ~ (solicitat|cerut|făcut|efectuat|creat|tu|dumneavoastră|să primiți|să primești|primi|corect|operațiunea|accesul|tranzacția|înregistrat|doriți|dorești)", "(suntem|sunt|stăm|rămânem|vă stăm|îți stăm|vă stau) ~ (la dispoziți*|aici pentru|la dispoziția)", "(cumpără|comandă|profită|descoperă|rezervă|încearcă|abonează te|înscrie te|vezi|economisește|testează) ~ (acum|azi|astăzi|oferta|ofertele|reducerile|gratuit|toate|noua|noile|online|mai multe)", "(cumpărați|comandați|profitați|descoperiți|încercați|abonați vă) ~", "(dezabonare|dezabonează te|dezabonați vă|dezabona|dezabonezi|gestionează|gestionați|modifică preferințele)", "(vezi|vedeți|deschide|citește) ~ (în browser|online|mai mult|mai multe)", "(urmărește ne|urmăriți ne|vizitează ne|vizitați ne|distribuie|recomandă)",
+  "nu (ezita|ezitați|ezita) să", "(contactați ne|contactează ne|scrie ne|scrieți ne|sunați ne|sună ne|ne puteți contacta|ne poți contacta|ne puteți scrie|ne poți scrie|ne puteți suna|ne puteți găsi) ~ (la|pe|oricând|prin|cu încredere|pentru|dacă|aici)", "(serviciul|departamentul) (de)? (relații|suport) (cu)? clienți* ~ (la|tel|telefon)", "(mai multe) (informații|detalii) ~ (pe|la|aici|găsiți|găsești|în)", "(află|aflați|afli) mai (mult|multe)", "(vrei|vreți|dorești|doriți) ~ (să economisești|să economisiți|să afli|să aflați|mai mult|reducere)", "întrebări frecvente", "(evaluați|evaluează|spune ne părerea|lasă un review|lăsați o recenzie|acordă o notă)",
+]
+service_question = ["(ai|aveți) ~ (întrebări|o întrebare|nelămuriri|nevoie de ajutor|nevoie de asistență|probleme)", "(ai|ți ai|v ați) uitat parola", "nu (mai)? (vrei|vreți|dorești|doriți) ~ să (primești|primiți)", "(probleme|dificultăți) ~ (vizualizare|afișare)", "nu (vedeți|vezi|se afișează) ~", "(de ce) (ai primit|ați primit|primesc|primești|primiți)", "(știai că|știați că|știai|știați)", "(cum a fost|cum ți s a părut|cum vi s a părut|ești mulțumit|sunteți mulțumit*|ți a plăcut|v a plăcut)", "nu (ai fost tu|ați fost dumneavoastră|ești tu)"]
+disclaimer = [
+  "(din greșeală|din eroare|în mod eronat) ~~ (primit|mesaj*|e mail|ștergeți|distruge*)", "(primit|recepționat) ~~ (din greșeală|din eroare|în mod eronat)", "nu (transmiteți|comunicați|divulgați|dezvăluiți|dați|transmite|comunica|divulga|spune) ~ (nimănui|nimeni|niciodată|codul|parola|pin*|terților|datele cardului)", "(informații*|mesaj*|conținut*) ~~ (confidențial<p>|destinat<p> exclusiv|privilegiat<p>)", "(confidențialitate|confidențialitatea|confidențialității)", "(gdpr|regulamentul ue|regulamentului ue|regulamentul (ue)|protecția datelor|prelucrarea datelor|prelucrăm datele|date cu caracter personal|datelor cu caracter personal)", "(nu vă vom|nu îți vom|nu te vom|nu vă|nu îți) (cere|cerem|solicita|solicităm|vom cere) ~ niciodată", "(niciodată|nicicând) ~ (parola|pin*|codul|codurile|date*|cere*|solicit*)", "(capital social|registrul comerțului|reg com|nr înreg|cui|cod fiscal|sediul social|cod unic de înregistrare|cif)", "(atenție|feriți vă|ferește te|avertizare) ~ (fraud*|phishing|tentativ* de fraud*|mesaje false|înșelăt*)", "nu ~ (accesați|accesa|deschideți|deschide|dați click|da click) ~ (link*|atașament*|mesaje*)", "înainte de a (imprima|printa|tipări)", "(ați primit|ai primit|primiți|primești) ~ (acest|această) ~ (deoarece|pentru că|întrucât|fiindcă)", "(în limita stocului|ne rezervăm dreptul|drepturile rezervate)", "(mesaj|e mail|email|mesajul) ~ (generat|trimis|transmis) automat", "termeni și condiții", "termenii și condițiile",
+]
+advice = ["^ (cum|de ce|ce|când) (să|poți|puteți|evităm|evita|alegi|alegem|alegeți|funcționează|te protejezi|recunoști|se)", "(sfaturi|trucuri|ghid|ghidul|greșeli|idei|reguli|modalități) (pentru|să|despre|utile|practice)", "(infractorii|escrocii|hackerii|atacatorii) ~~ (trimit|cer|folosesc|încearcă|pretind|amenință|scriu)", "(iată cum|află cum|vezi cum|învață cum|învață să|îți arătăm|vă explicăm)"]
+# "Vă vom contacta" is their promise, not the reader's deadline.
+promise = [
+  "(ar trebui|trebuie) să (ajungă|sosească|intre|vină)",
+  "(se șterg|se șterge|se elimină|sunt șterse|se arhivează|se păstrează) ~ (singur<p>|automat|după|timp de|pentru)",
+  "(vă|te|îți|vi|ți|v|l|o|le|îi) (vom|va|vor|voi) ~ (trimite|returna|contacta|reveni|emite|anunța|informa|răspunde|suna|rambursa|livra|restitui|comunica|confirma|expedia|aduce|da|actualiza|notifica|ajuta|spune|livrat|explica|rezolva|factura|debita)", "(vom|va|vor|voi|o să) ~ (reveni|răspunde|livra|expedia|rambursa|contacta|informa|anunța|trimite|restitui|investiga|analiza|verifica|soluționa|remedia|ajunge|sosi|debita|procesa|publica|redeschide|relua|ne ocupăm|ocupa)", "(revin|revenim|răspundem|trimitem|livrăm|expediem|rambursăm|contactăm|vă contactăm|vă informăm|vă anunțăm|te anunț|te sun|îți trimit|vă trimit|ajung|vin eu|mă ocup|ne ocupăm|rezolv eu|lucrăm|investigăm|verificăm)", "(veți primi|vei primi|primiți|primești|veți găsi|vei găsi|veți putea|vei putea|veți fi|vei fi)", "(livrarea|livrare|rambursarea|expedierea|sosirea|debitarea|încasarea) ~ (estimat<p>|se face|va avea loc|până|în|prevăzut<p>|este|pe data)",
+  "(suma|plata|factura|rata|contravaloarea) ~~ (va fi|vor fi) ~ (debitat<p>|retra<s>|încasat<p>) (automat|din)", "(tehnicianul|echipa|curierul|un coleg|colegul|consultantul|operatorul|medicul|un operator|un consultant) ~ (va|vă va|te va|ajunge|vine|lucrează|vă contactează|te contactează|vă sună|te sună)", "(timpul|durata|termenul) ~ (de răspuns|de livrare|de procesare|de soluționare|estimat|de rezolvare)", "(durează|poate dura|pot dura|va dura) ~", "(am rambursat|am expediat|am trimis|am livrat|am reînnoit|am rezolvat|am restabilit|am reactivat|am preluat)", "(program|programul|orar|orarul|deschis<p>) ~ (de la|între|luni|zilnic|non stop|până)", "(va fi|vor fi|este|sunt) (din nou)? ~ (disponibil<p>|funcțional<p>|restabilit<p>|remediat<p>|reluat<p>|livrat<p>|expediat<p>)", "(în următoarele zile|în zilele următoare|zilele următoare|în curând|în următoarele săptămâni)", "până (în prezent|acum|astăzi nu|la această dată|la data prezentei)",
+]
+# Says where a date without a demand comes from.
+delivery = ["(livrare*|livrat<p>|livrăm|colet*|curier*|expedie*|expediat<p>|ramburs<are>|rambursare*|rambursat<p>|awb|transport<u>|sosire*|tracking|în tranzit)"]
+sale = ["(reducer*|promoți*|promo|voucher*|cupon*|cod de reducere|ofert* speciale|oferta specială|oferte|ofertele|black friday|cyber monday|gratuit<p>|gratis|cadou|cadouri|cadoul|webinar|newsletter|ultima șansă|profită|profitați|cumpără|comandă acum|outlet|lichidare de stoc|soldări|câștigă|câștigi|premii|tombolă|livrare gratuită|preț special|prețuri speciale|colecția nouă|cashback|economisești|economisește|early bird)", "% (la|reducere|din|pentru|off)", "(doar|numai) (azi|astăzi|până|săptămâna aceasta|în weekend|acum)", "în limita stocului"]
+answer_mail = ["(răspundeți|răspunde|răspunzând|răspuns|răspundă|răspunzi) ~ (la|acestui|pe) ~ (acest|acestui|această|mesaj|e mail|email|mail)", "(prin|pe|via) (e mail|mail|email|adresa de e mail)", "(la|pe) adresa ~ <mail>", "(este suficient|e suficient|ajunge) ~ (un răspuns|să răspund*|un mail)", "(cu un)? reply"]
+answer_panel = ["(prin|pe|în|din|la|cu ajutorul|folosind|accesând|via|prin intermediul) ~ {form}", "(completați|completând|completează|folosiți|folosește|utilizați|accesați) ~ {form}", "(adresa|căsuța|mesajele|răspunsurile) ~~ nu ~ (monitorizat<p>|citit<p>|verificat<p>) ~~ {form}"]
+see_file = ["(în|vezi|vedeți|conform|a se vedea) (atașament|atașamentul|anexa|anexă|anexele|fișierul atașat|documentul atașat|pdf ul|pdf)", "(atașat<p>|anexat<p>|atașez|atașăm|anexăm|anexez|alăturat<p>|am atașat|v am atașat|ți am atașat)", "(găsiți|găsești|regăsiți) ~ (atașat<p>|anexat<p>|în atașament|în anexă|documentul)", "(vă transmitem|vă trimitem|vă trimit|îți trimit|vă transmit|vă înaintăm|trimit|transmitem) ~ (în atașament|atașat<p>|alăturat|anexat|scrisoarea|documentul|factura|contractul|oferta|fișierul|schița)"]
+points_elsewhere = [
+  "(un|o|două|mesaj|document|nou|nouă|noi|notificare) ~ (mesaj|document|documente|mesaje|notificare|notificări|comunicare|înștiințare|scrisoare|decizie) ~~ (în|pe|din) ~ (contul|spațiul privat virtual|spv|portal*|aplicați*|platform*|internet banking|cont|site*|catalog*|inbox)", "(document*|mesaj*|decizi*|scrisoare*|rezultat*) ~~ (disponibil<p>|publicat<p>|încărcat<p>|poate fi consultat<p>|poate fi descărcat<p>) ~ (în|pe)", "(autentificați vă|autentifică te|conectați vă|conectează te|intrați|intră|logați vă|loghează te|accesați|accesează) ~~ (pentru a|să|și) ~ (citi|citiți|citește|vedea|vedeți|vizualiza|vizualizați|consulta|consultați|descărca|descărcați|deschide)", "(aveți|ai) ~ (mesaj|mesaje|document|documente|notificări|notificare|comunicare) ~ (necitit<p>|nou|noi|nouă|în așteptare)", "(aveți|ai) ~ (un|o|două|trei|1|2|3) (mesaj|document|notificare|mesaje|documente|notificări|comunicare)",
+]
+ended = ["{case} ~~ (închi<s>|rezolvat<p>|soluționat<p>|finalizat<p>|încheiat<p>)", "(închidem|am închis|închid|considerăm închis<p>|am rezolvat|am soluționat|am finalizat) ~ {case}", "(închi<s>|rezolvat<p>|soluționat<p>) ~ {case}"]
+greeting = ["^ (bună ziua|bună dimineața|bună seara|bună|salut|salutare|salutări|ziua bună|stimat<p> (domn*|doamn*|client*|coleg*)?|stimate|stimată|stimați|dragă|dragul|dragă domnule|drag<p>|dragi|dragilor|dragii|onorat<p>|domnule|doamnă|hei|hey|servus|noroc|ceau|neața|bun găsit|sărut mâna|sărutmâna)"]
+farewell = ["(cu stimă|cu respect|cu considerație|cu deosebit respect|cu deosebită stimă|cu drag|cu prietenie|toate cele bune|numai bine|cele bune|o zi bună|o zi frumoasă|zi frumoasă|zi bună|o seară bună|seară frumoasă|weekend plăcut|un weekend plăcut|salutări|pe curând|pe mâine|la revedere|ne vedem|ne auzim|te pup|vă pup|pupici|te îmbrățișez|vă îmbrățișez|îmbrățișări|mulțumesc|mulțumim|cu mulțumiri|mersi|multă sănătate|sărbători fericite|la mulți ani|pa)", "(al|a) (dumneavoastră|dvs|tău|ta)", "echipa ~"]
+courtesy = [
+  "(mulțumesc|mulțumim|mersi|vă mulțumim|vă mulțumesc|îți mulțumesc|îți mulțumim|mulțumiri) ~ (pentru|mult|frumos|anticipat|de|că)?", "(ne cerem scuze|îmi cer scuze|scuze|scuzați|scuzați ne|ne pare rău|îmi pare rău|regretăm) ~ (pentru|inconvenient*|întârziere*|deranj*|neplăcer*|disconfort*)?", "(vă dorim|îți dorim|îți doresc|vă doresc|să aveți|să ai) ~ (zi|weekend|seară|sărbători|an|călătorie|vacanță|succes|săptămână)", "(la mulți ani|un an nou fericit|crăciun fericit|sărbători fericite|sărbători liniștite|paște fericit|felicitări|succes|baftă|drum bun|însănătoșire grabnică|poftă bună)", "{thing} ~ (reactivat<p>|restabilit<p>|deblocat<p>|din nou (activ<p>|disponibil<p>|funcțional<p>|online))", "(problema|solicitarea|sesizarea|defecțiunea) ~ (rezolvat<p>|soluționat<p>|remediat<p>|finalizat<p>)", "(așa cum|după cum|conform|cum) (am stabilit|ați solicitat|ai solicitat|am discutat|am convenit|ne am înțeles|ați cerut|discuției)", "(sperăm|sper) ~ (că|să)", "(ne bucurăm|mă bucur|cu plăcere|cu drag|n ai pentru ce|pentru puțin|nicio problemă|totul e ok|totul este în regulă|perfect|foarte bine|super|în regulă|e ok|desigur|sigur)", "(referitor la|cu privire la|în legătură cu|cu referire la)",
+]
+# What the user ordered is no loss, and still worth a look.
+as_asked = ["(la cererea|la solicitarea|conform cererii|conform solicitării|potrivit cererii|în urma solicitării|în urma cererii) ({my}|tale|dumneavoastră)?", "(așa cum|după cum) (ați cerut|ați solicitat|ai cerut|ai solicitat)", "(confirmăm|confirm|am primit|am înregistrat|confirmarea|confirmare) ~ (rezilierea|anularea|închiderea|renunțarea|dezabonarea|cererea de (reziliere|anulare|închidere|ștergere|renunțare))", "(rezilierea|anularea|dezabonarea|renunțarea|rezervarea) ~~ (confirmat<p>|înregistrat<p>|procesat<p>|a fost efectuat<p>)", "(ați|ai) (anulat|închis|șters|reziliat|dezactivat|dezabonat)", "({closed}|{locked}) (cu succes|la cerere)", "te ai dezabonat", "v ați dezabonat"]
+renews_itself = ["(se reînnoiește|se prelungește|se va reînnoi|se va prelungi|reînnoit<p>|prelungit<p>|vom reînnoi) ~ automat", "(reînnoire|reînnoirea|prelungire|prelungirea) automată ~ (este activ<p>|activat<p>|activ<p>)?", "(automat) ~ (reînnoit<p>|prelungit<p>|reînnoi|prelungi|se reînnoiește|se prelungește)", "(a fost|au fost|am) (reînnoit<p>|prelungit<p>) (cu succes)?"]
+# The mail says itself that nothing has to be done: its faults stay in sight, but do not alert.
+no_action = ["nu (trebuie|este nevoie|e nevoie|este necesar) să ~ (faceți|faci|întreprindeți) ~ nimic", "nu (este|e) (necesar<p>|nevoie de) (nicio)? (acțiune|intervenție)", "(nicio|nici o) (acțiune|intervenție|măsură) ~ (necesar<p>|este necesară|din partea)?", "nu aveți nimic de făcut", "nu ai nimic de făcut", "nu trebuie să ~ nimic"]
+# Beside one of the user's own servers these words are a loss.
+locked = ["{locked}", "{lock}", "(rămâne|este|e|a|pare) ~ (offline|oprit|blocat|căzut|picat|jos|down|inaccesibil|indisponibil|suspendat)", "nu ~ (răspunde|merge|funcționează)"]
+in_quote = ["(răspunsurile|răspunsul|comentariile|comentarii|observațiile|răspunsuri|note) ~ (mai jos|în text|cu roșu|cu albastru|cu verde|inline|printre rânduri)", "(vezi|vedeți|a se vedea) (mai jos|jos|dedesubt)", "(am răspuns|ți am răspuns|v am răspuns|răspund) ~ (mai jos|în text|cu roșu|pe rând|punctual)"]
+condition = ["dacă", "în cazul în care", "când", "va", "vor", "vom", "veți", "vei", "poate", "pot", "ar", "altfel", "fără", "până", "automat", "trebuie", "în caz", "cu excepția", "înainte de", "odată ce", "urmează", "în lipsa"]
+receipt = ["(am primit|am înregistrat|am recepționat|a fost primit<p>|a fost înregistrat<p>|confirmăm primirea) ~ (solicitarea|cererea|mesajul|e mailul|e mail ul|mailul|sesizarea|candidatura|reclamația|comanda|întrebarea|documentele)", "(solicitarea|cererea|mesajul|sesizarea|candidatura|reclamația|e mailul) ~~ (primit<p>|înregistrat<p>|recepționat<p>|preluat<p>|în lucru)", "({case}) ~ (a fost)? ~ (creat<p>|deschis<p>|înregistrat<p>|alocat<p>)", "(confirmare de primire|confirmarea primirii|confirmare de înregistrare)", "(mulțumim|vă mulțumim|îți mulțumim) ~ (că ne ai contactat|că ne ați contactat|că ne ați scris|pentru mesaj*|pentru solicitar*|pentru interes*|pentru candidatur*)"]
+receipt_promise = ["(răspunde|răspundem|reveni|revenim|contacta|contactăm|analiza|analizăm|soluționa|prelua) ~~ (în cel mai scurt timp|cât mai curând|cât mai repede|în curând|în termen de|în maxim|ore|zile)", "(numărul|nr|număr) (de)? (tichet*|solicit*|sesizări*|sesizare|înregistrare|cererii|caz|dosar*)", "(veți primi|vei primi) ~ (un răspuns|răspuns) ~"]
+automatic_reply = ["(răspuns automat|mesaj automat de absență|autoreply|out of office|mesaj de absență|notificare de absență)"]
+automatic_note = ["(acesta|aceasta) (este|e) (un|o) ~ (răspuns automat|mesaj automat|confirmare automată|notificare automată|mesaj generat automat)", "(mesaj|răspuns|email|e mail) (generat|trimis|transmis) automat"]
+absence = ["(în concediu|în vacanță|în concediu medical|în concediu de maternitate|în concediu de odihnă|în delegație|plecat din birou|nu sunt la birou|nu sunt în birou|absent*|în afara biroului|lipsesc din birou)", "(sunt|voi fi|suntem|vom fi) ~ (plecat<p>|absent<p>|indisponibil<p>|în concediu)", "(revin|mă întorc|mă voi întoarce|voi reveni|disponibil din|revenim) ~ (pe|în|din|la birou|luni)", "(pentru urgențe|în caz de urgență|în lipsa mea|în absența mea) ~ (contact*|adres*|scri*|sun*)", "nu mai (lucrez|activez|fac parte)"]
+case_label = ["(tichet|tichetul|ticket|dosar|dosarul|caz|cazul|referință|referința|ref|solicitarea|solicitare|sesizarea|reclamația|cererea|cerere|înregistrare|protocol|dosar de daună|contract) (nr|numărul|numarul|număr|id)?", "(numărul|nr|număr|numărul de|cod|codul) (de)? (tichet|dosar|caz|referință|înregistrare|solicitare|sesizare|client|cerere)"]
+reply_prefix = ["re", "răsp", ]
+within = [
+  "în termen de", "în termen de (maxim|maximum|cel mult|numai|minim)", "în termenul de", "(în|peste|în decurs de|în interval de|în cel mult|în maxim|în maximum|în maximum de|în max|timp de|în cel târziu|în mai puțin de|în doar|în numai|după|în decursul a|în decurs de maxim)", "în (următoarele|următorii|următorul|următoarea|cele|cei|primele|decursul)", "(ai|aveți|avem|mai ai|mai aveți|mai sunt|mai rămân|au mai rămas|au rămas|a mai rămas|mai este|mai e|rămân) (doar|numai|încă|mai|la dispoziție|timp|termen|un termen de|la dispoziție doar|maxim|un)?", "(termen|termenul|termen de|termenul este de|termen limită|preaviz de|un preaviz de|perioada de|perioadă de|maxim|maximum|cel mult|cel târziu în|cel puțin|nu mai târziu de)", "(pentru|în) (următoarele|următorii)", "înainte cu", "cu (minim|minimum|cel puțin)",
+]
+left = ["(rămase|rămași|rămas|la dispoziție|disponibile)", "(de la|începând cu|începând de la|calculate de la|calculat de la) (data|primirea|primire|comunicare|comunicarea|notificare|notificarea|emitere|emiterea|astăzi|azi|livrare|livrarea|recepție|scadență|publicare|semnare|prezenta|data primirii|data comunicării|înștiințare|data emiterii|confirmare)", "de (azi|acum|astăzi)", "de când (primiți|primești|ați primit|ai primit)", "înainte (de)?"]
+by = [
+  "(două|trei|patru|cinci|șase|șapte|opt|nouă|zece|2|3|4|5|6|7|8|9|10|11|12|18|24|36|câteva|multe|ultimele|primele|de) luni",
+  "până", "până (la|pe|în|în data de|la data de|pe data de|la|la ora|la orele|cel târziu|cel târziu la|cel târziu pe|cel târziu în|cel târziu la data de|cel târziu în data de|cel mai târziu|cel mai târziu pe|în ziua de|cel mult|cel mult la|inclusiv|în seara de|înainte de|la termenul de)?", "cel (mai)? târziu (până)? (la|pe|în|la data de|în data de|pe data de|până la|până pe|până în|până la data de)?", "nu mai târziu de (data de|ziua de|ora)?", "(înainte de|anterior datei de|înaintea datei de|înainte de data de)", "(termen|termen limită|termenul limită|termenul|termenul limită este|termenul este|termen final|termen de plată|termenul de plată|termen de depunere|termenul de depunere|data limită|data limită este|data scadentă|data scadenței|data de scadență|scadență|scadența|scadent|scadentă|scadente|dată limită|deadline|deadline ul|scadența este|termen maxim) (este|la|pe|în|:|de|la data de|în data de|până la|pe data de|e)?", "(termen|termenul|scadența) (de|pentru|al|a) ~ :", "(valabil|valabilă|valabile|valabili) până (la|pe|în)?", "ultima zi (este|e|de|pentru|:)?", "(ultima zi|ultimul termen|ultima dată) ~ (este|e|:)", "(limita|limită) :", "maxim (pe|la|până la|până pe)", "(expiră|expira) (pe|la|la data de|în data de|în|astăzi|pe data de)?",
+]
+ends = ["(expiră|expira|expirat|încetează|se încheie|se termină|se sfârșește|expirarea|încetarea|suspendarea|sistarea|întreruperea|ștergerea|închiderea|debranșarea) (pe|la|la data de|în data de|în|din|începând cu|începând din|cu data de|pe data de)?", "(începând cu|începând din|începând de la|începând cu data de|cu începere din|cu efect din|cu efect de la|din data de|din|de la|de la data de|de la ora|dintre|între|cu data de|cu data|după data de|după|odată cu data de)", "(pe|pe data de|în data de|la data de|în ziua de|la|în|din ziua de|data de|la ora|data)"]
+called_off = ["(din|de|pe|programat<p>|stabilit<p>|prevăzut<p>|la) ~~ (se amână|se anulează|a fost (anulat<p>|amânat<p>|reprogramat<p>|mutat<p>)|s a (anulat|amânat|mutat)|nu mai are loc|nu se mai ține|este (anulat<p>|amânat<p>))", "(anulat<p>|amânat<p>|reprogramat<p>|mutat<p>) ~ (din|de|pe|la|programat<p>)"]
+today = ["(astăzi|azi|diseară|deseară|la noapte|în seara asta|în această seară|în seara aceasta|azi dimineață|în cursul zilei de azi|în cursul zilei de astăzi|chiar azi|chiar astăzi|în această după amiază|după amiaza asta|ziua de azi|ziua de astăzi|în dimineața asta|noaptea asta|la noapte)"]
+tomorrow = ["(mâine|mâine dimineață|mâine seară|mâine după amiază|mâine la prânz|ziua de mâine|chiar mâine)"]
+after_tomorrow = ["poimâine"]
+day_end = ["(sfârșitul zilei|finalul zilei|sfârșitul programului|finalul programului|închiderea programului|miezul nopții|sfârșitul zilei de lucru|sfârșitul zilei lucrătoare|orele de program)"]
+week_end = ["(sfârșitul săptămânii|finalul săptămânii|finele săptămânii|sfârșit de săptămână|săptămâna aceasta|săptămâna asta|weekend|weekendul|sfârșitul acestei săptămâni|săptămâna curentă|weekend ul)"]
+month_end = ["(sfârșitul lunii|finalul lunii|finele lunii|sfârșitul acestei luni|sfârșit de lună|ultima zi a lunii|final de lună|luna aceasta|luna asta|luna curentă|sfârșitul lunii curente)"]
+year_end = ["(sfârșitul anului|finalul anului|finele anului|sfârșitul acestui an|sfârșit de an|final de an|anul acesta|anul curent|sfârșitul anului curent)"]
 
 # Single words from here on.
 [tokens]
-no = ["nu", "fără"]
-helper = ["este", "sunt", "va", "fi", "fost"]
-at = ["ora", "la"]
-hour = ["ore", "oră", "orei"]
-minute = ["minute"]
-day = ["zi", "zile"]
-week = ["săptămân*"]
-month = ["lună", "luni"]
-working = ["lucrătoare"]
-filler = ["de"]
-year = ["anului"]
-this = ["data", "de", "pe"]
-weekdays = ["luni", "marți", "miercuri", "joi", "vineri", "sâmbătă", "duminic*"]
-months = [
-  "ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie",
-  "octombrie", "noiembrie", "decembrie",
+no = ["nu", "n", "fără", "nici", "niciun", "nicio", "niciunul", "niciuna", "nimic", "niciodată", "nicidecum"]
+helper = [
+  "este", "e", "sunt", "sînt", "era", "erau", "va", "vor", "veți", "vei", "fi", "fie", "fost", "a", "au", "am", "s", "se", "mai", "încă", "un", "o", "una", "unei", "unui", "la", "de", "al", "ale", "v", "ți", "îți", "ne", "fiind", "aveți", "ai", "există", "momentan", "deocamdată", "automat", "definitiv", "facturi", "factură", "cu", "în", "niciun", "nicio", "nimic", "vreo", "vreun", "sume", "plăți", "rate", "ar", "putea", "fii",
 ]
-numbers = ["un|o|una", "două|doi", "trei", "patru", "cinci", "șase", "șapte", "opt", "nouă", "zece"]
+small = [
+  "eu", "tu", "el", "ea", "noi", "voi", "ei", "ele", "mă", "te", "îl", "îi", "ne", "vă", "mi", "îmi", "ți", "îți", "și", "sau", "ori", "dar", "iar", "însă", "deci", "că", "să", "care", "ce", "de", "la", "în", "pe", "cu", "din", "pentru", "prin", "despre", "acum", "apoi", "aici", "acest", "această", "acesta", "aceste", "așa", "astfel", "nostru", "noastră", "nostri", "noastre", "dvs", "dumneavoastră", "tău", "ta", "am", "ai", "ați", "au", "a", "al", "ale", "lui", "nr", "numărul", "id", "re", "ora", "deja", "foarte", "doar", "succes", "fost", "este", "sunt", "s", "v",
+]
+purpose = ["ca", "evita", "încât", "asigurați", "asigura"]
+next = ["viitoare", "viitor", "viitorul", "următor*", "următoarea", "viitoarea"]
+this = ["data", "ziua", "de", "pe", "la", "această", "acest", "viitoare", "următoare", "dimineața", "seara", "în", "orele", "ora", "inclusiv"]
+into = ["la", "în", "pe", "din", "de", "spre", "către", "pentru", "al", "ale", "a", "asupra", "împotriva", "cu", "prin", "privind"]
+cause = ["cauza", "datorită", "deoarece", "pentru", "întrucât", "urma", "fiindcă", "cauzat*", "după"]
+ago = ["urmă", "înainte", "trecut<p>"]
+at = ["ora", "orele", "la", "h", "orei", "între"]
+end = ["sfârșitul", "sfârșit", "finalul", "finele", "final"]
+minute = ["minut", "minute", "minutele", "min"]
+hour = ["oră", "ore", "orele", "h"]
+day = ["zi", "zile", "zilele", "zilei", "zilelor", "ziua"]
+week = ["săptămân<a>"]
+month = ["lună", "luni", "lunii", "lunile"]
+working = ["lucrătoare", "lucrătoarea", ]
+filler = ["de", "calendaristice", "calendaristică", "întregi", "întreagă", "consecutive", "următoarele", "următorii", "maxim", "bune", "aproximativ", "circa", "primele", "ultimele"]
+year = ["anului"]
+weekdays = ["luni|lunea|lunii", "marți|marțea", "miercuri|miercurea", "joi|joia", "vineri|vinerea", "sâmbătă|sâmbăta|sîmbătă", "duminică|duminica"]
+months = [
+  "ianuarie|ian", "februarie|feb|febr", "martie", "aprilie|apr", "mai", "iunie|iun", "iulie|iul", "august|aug", "septembrie|sept|sep", "octombrie|oct", "noiembrie|nov", "decembrie|dec",
+]
+numbers = ["un|o|una|unu", "două|doi", "trei", "patru", "cinci", "șase", "șapte", "opt", "nouă", "zece"]
+tens = ["douăzeci", "treizeci", "patruzeci", "cincizeci"]
+# A span after these belongs to its own sentence: "în zece minute".
+loose = ["în", "peste", "pentru", "după", "timp", "timpul", "la", "cel"]
+noon = ["prânz", "amiază"]
+before_noon = ["dimineața", ]
+after_noon = ["seara", "amiaza"]
+ordinal = ["a", "lea", "lui", "lunii"]
+bare_day = ["pe", "data", "ziua"]
+through = ["la", "până", "și"]
+not_by = ["cu", "fiecare"]
+price = ["pe", "la"]
+# "[CRITIC] web-1": in capitals at the start of a line.
+alarm = ["critic", "eroare", "alarmă", "avarie", "problemă", "atenție", "avertizare", "alertă"]
+abbreviations = [
+  "dl", "dlui", "d.l", "d.na", "dna", "dnei", "dra", "dr", "ing", "av", "prof", "ec", "nr", "art", "alin", "lit", "pct", "pag", "tel", "etc", "ex", "str", "bl", "sc", "ap", "et", "bd", "jud", "sect", "loc", "com", "șos", "cf", "cca", "min", "max", "dvs", "dv", "ș.a", "s.r.l", "s.c", "c.i", "c.n.p", "c.u.i", "o.u.g", "h.g", "ref", "reg", "p.s", "n.b", "a.c", "a.m", "p.m", "ian", "feb", "apr", "iun", "iul", "aug", "sept", "oct", "noi", "nov", "dec", "înreg", "ord", "sf", "resp", "adm",
+]
+
+# "Treizeci de zile" in words.
+[tokens.more_numbers]
+"12" = "doisprezece"
+"14" = "paisprezece"
+"15" = "cincisprezece"
+"20" = "douăzeci"
+"30" = "treizeci"
+"45" = "patruzecișicinci"
+"60" = "șaizeci"
+"90" = "nouăzeci"
