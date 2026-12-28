@@ -1,7 +1,10 @@
 use letter_core::Address;
 use serde::{Deserialize, Serialize};
 
-use super::message::{AttachedFile, HtmlBody, InlineImage, Message};
+use super::{
+    answer::{ancestry, answer_subject},
+    message::{AttachedFile, HtmlBody, InlineImage, Message},
+};
 
 /// An outgoing message before it is encoded.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -71,7 +74,8 @@ pub enum DraftFileRole {
 }
 
 impl Draft {
-    /// Addresses everyone in the conversation except the sender.
+    /// Addresses everyone in the conversation except the owner, as the messenger
+    /// does. `Draft::answer` follows the headers instead.
     pub fn reply_to(message: &Message, owner: &str, body: impl Into<String>) -> Self {
         let mut to: Vec<Address> = Vec::new();
         for person in std::iter::once(&message.from).chain(&message.recipients) {
@@ -82,19 +86,12 @@ impl Draft {
         if to.is_empty() {
             to.push(message.from.clone());
         }
-        let subject = if message.subject.to_lowercase().starts_with("re:") {
-            message.subject.clone()
-        } else {
-            format!("Re: {}", message.subject)
-        };
-        let mut references = message.references.clone();
-        references.push(message.rfc_id.clone());
         Self {
             to,
-            subject,
+            subject: answer_subject(&message.subject),
             body: body.into(),
             in_reply_to: Some(message.rfc_id.clone()),
-            references,
+            references: ancestry(message),
             ..Self::default()
         }
     }
