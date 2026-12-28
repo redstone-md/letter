@@ -36,6 +36,7 @@ impl MailStore {
         let (fullest, stage) = self.fullest_copy(id)?;
         message.state.stage = stage;
         let content = self.content(fullest)?;
+        let signatures = self.signatures(fullest)?;
         let role = self
             .folder(message.folder)?
             .map_or(FolderRole::Other, |folder| folder.role);
@@ -51,6 +52,7 @@ impl MailStore {
             content,
             thread,
             raw: None,
+            signatures,
         })
     }
 

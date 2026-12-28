@@ -5,5 +5,6 @@ mod locating;
 mod off_thread;
 pub mod placer;
 pub mod ports;
+pub mod signature_check;
 pub mod sync;
 pub mod synchronizer;

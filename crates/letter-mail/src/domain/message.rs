@@ -2,7 +2,9 @@ use std::sync::Arc;
 
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
-use letter_core::{Address, Arrival, Attachment, Gap, MessageContent, MessageKey, Place};
+use letter_core::{
+    Address, Arrival, Attachment, Gap, MessageContent, MessageKey, Place, SignatureCheck,
+};
 
 use super::folder::{FolderId, FolderRole};
 
@@ -184,6 +186,9 @@ pub struct PendingMessage {
     /// the message has just been read whole and when the store keeps it;
     /// `Downloads::sources` brings it otherwise.
     pub raw: Option<Arc<[u8]>>,
+    /// What the check on this computer found out before; `None` when it never
+    /// looked at this message. `LocalSignatureCheck` reads and renews it.
+    pub signatures: Option<Vec<SignatureCheck>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

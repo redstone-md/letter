@@ -18,6 +18,7 @@ mod places;
 mod queries;
 mod rows;
 mod search;
+mod signatures;
 mod sources;
 
 pub use data_file::{DataFile, is_damage};

@@ -42,6 +42,24 @@ read only the store, so they work offline.
   as not read after two minutes, a refused password at once. A refused password
   is not sent again until the user acts.
 
+## Signatures
+
+Some mail servers do not say whether a sender is genuine. For such an account
+Letter can check DKIM signatures itself (`checks_signatures`, off by default).
+
+- **What leaves the computer.** The DNS servers of the computer are asked for the
+  keys of the domains that signed a message. Nothing is asked while it is off,
+  nor for unsigned mail.
+- **Answers.** Valid, invalid, or unknown. A missing, withdrawn or weak key, an
+  expired signature and silence of DNS are unknown, never invalid. So is a
+  genuine message that carries a second subject, sender, date, reply address or
+  content type.
+- **What is kept.** Keys stay in memory for at least an hour. The answer stays
+  with the message, because senders withdraw old keys. An unknown one is tried
+  again when the message is analysed again and its source is at hand.
+- **Limits.** 16 signatures and five seconds for one message; two seconds while
+  DNS does not answer at all.
+
 ## Attachments
 
 A synchronisation reads the first 512 KB of each message. The rest is

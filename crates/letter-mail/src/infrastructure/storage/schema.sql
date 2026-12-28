@@ -137,7 +137,10 @@ CREATE TABLE contents (
     html     BLOB,
     -- The text of the reader: 0 in body, 1 the same as plain, 2 as html.
     body_in  INTEGER NOT NULL,
-    body     BLOB
+    body     BLOB,
+    -- What the check on this computer found out, as JSON. NULL when it never
+    -- looked at this message.
+    signatures TEXT
 );
 
 CREATE TABLE message_html (

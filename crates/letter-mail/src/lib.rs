@@ -10,6 +10,7 @@ pub use application::{
     intake::{Intake, NoIntake},
     placer::Placer,
     ports::{HealthLog, SyncEvent, SyncObserver},
+    signature_check::LocalSignatureCheck,
     sync::{
         account::{AccountSync, SyncServices},
         schedule::Pace,
@@ -38,6 +39,7 @@ pub use infrastructure::{
     composing::MimeComposer,
     imap::{ImapConnection, Patience},
     parsing::MimeParser,
+    signatures::{DnsServers, SignatureVerifier},
     smtp::SmtpSender,
     storage::{DataFile, MailStore, is_damage, keep_a_log},
 };
