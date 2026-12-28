@@ -96,6 +96,10 @@ impl Listener {
             self.add(&whole.likely, true, &mut readers);
         }
         let opinion = self.detector.hear(unclear);
+        // Nothing is known of these words, so every full pack that may fit has
+        // to look at them.
+        let possible = opinion.possible.iter().copied();
+        readers.extend(possible.filter(|language| self.packs.is_trusted(*language)));
         let is_new = !opinion.likely.iter().any(|likely| readers.contains(likely));
         if is_new && (opinion.hits > 1 || readers.len() == 1) {
             self.add(&opinion.likely, true, &mut readers);
@@ -132,6 +136,9 @@ impl Listener {
         if length < SHORTEST {
             return None;
         }
+        if self.speaks_unknown(paragraphs) {
+            return None;
+        }
         let long = paragraphs
             .iter()
             .filter(|text| letters(std::slice::from_ref(text)) >= PARAGRAPH);
@@ -148,6 +155,27 @@ impl Listener {
                 !opinion.is_strong() || opinion.likely.contains(language) || !opinion.is_plain()
             });
         guess.or_else(|| self.by_words(opinion, &statistics))
+    }
+
+    /// Whether some paragraphs are clearly in languages whose packs may not
+    /// judge. A few lines above a long English notice of confidentiality are
+    /// the whole letter.
+    fn speaks_unknown(&self, paragraphs: &[String]) -> bool {
+        let is_unknown = |opinion: &Opinion| {
+            let mut likely = opinion.likely.iter();
+            opinion.is_strong() && !likely.any(|language| self.packs.is_trusted(*language))
+        };
+        let mut unclear = Vec::new();
+        for paragraph in paragraphs {
+            let opinion = self.detector.hear(split(paragraph));
+            if is_unknown(&opinion) {
+                return true;
+            }
+            if !opinion.is_strong() {
+                unclear.extend(split(paragraph));
+            }
+        }
+        is_unknown(&self.detector.hear(unclear))
     }
 
     /// The language when its words leave no doubt.

@@ -47,6 +47,12 @@ pub struct Head {
     /// "5. Januar": nouns are written with a capital.
     #[serde(default)]
     pub capital_nouns: bool,
+    /// Months and weekdays in every form that stands in a date. They are masked
+    /// when two notices are compared, whatever language wrote them.
+    #[serde(default)]
+    pub months: Vec<String>,
+    #[serde(default)]
+    pub weekdays: Vec<String>,
     /// Every letter of the language outside a to z.
     pub letters: String,
     /// The most frequent words, the most frequent first.

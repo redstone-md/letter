@@ -7,6 +7,9 @@ trust = "partial"
 has_lookalikes = true
 # Every letter outside a to z, small.
 letters = "ąćęłńóśźż"
+# As they stand in a date. Two notices are compared without them.
+months = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia", "styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"]
+weekdays = ["poniedziałek", "wtorek", "środa", "środę", "czwartek", "piątek", "sobota", "sobotę", "niedziela", "niedzielę"]
 # The most frequent words of the language, the most frequent first.
 common = [
   "nie", "się", "jest", "w", "to", "na", "że", "z", "do", "czy", "i", "co", "jak", "o", "mi",

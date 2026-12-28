@@ -14,6 +14,9 @@ use crate::{domain::language::Heard, model::language::Language};
 
 use super::packs::Packs;
 
+/// Where the phrases of a topic begin and end in one reading of a text.
+type Places<'a> = (&'a Pack, &'a Reading, &'a [(u32, u32)]);
+
 /// Mail is often mixed, and recognising the language of a short text is less
 /// sure than its words, so several packs may read a mail together.
 pub struct Lexicon {
@@ -119,7 +122,7 @@ impl Lexicon {
     /// also from different packs, the longest one counts.
     fn each(&self, topic: Topic, text: &Text, mut visit: impl FnMut(Span) -> Next) {
         let mut open = Vec::new();
-        let mut packs: Vec<(&Pack, &Reading, &[(u32, u32)])> = self
+        let mut packs: Vec<Places<'_>> = self
             .packs
             .iter()
             .zip(text.readings(self))

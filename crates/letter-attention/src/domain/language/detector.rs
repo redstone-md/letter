@@ -32,6 +32,8 @@ pub(super) struct Detector {
     /// Which languages have a letter, as one bit each.
     letters: HashMap<char, u64>,
     known: Vec<Language>,
+    /// Languages written with Latin letters, as one bit each.
+    latin: u64,
 }
 
 /// What a text sounds like.
@@ -39,6 +41,8 @@ pub(super) struct Detector {
 pub struct Opinion {
     /// The languages that fit, the best one first.
     pub likely: Vec<Language>,
+    /// Every language whose letters fit, when no word is known.
+    pub possible: Vec<Language>,
     /// Words that at least one language knows.
     pub hits: usize,
     /// How much of the text the best language knows, from 0 to 1.
@@ -51,6 +55,7 @@ impl Detector {
             words: HashMap::new(),
             letters: HashMap::new(),
             known: Vec::new(),
+            latin: 0,
         };
         for (language, head) in packs.heads() {
             detector.add(language, head);
@@ -60,6 +65,10 @@ impl Detector {
 
     fn add(&mut self, language: Language, head: &Head) {
         self.known.push(language);
+        let is_latin = |word: &String| word.starts_with(|sign: char| sign.is_ascii_alphabetic());
+        if head.common.iter().any(is_latin) {
+            self.latin |= 1 << language as u8;
+        }
         for (place, word) in (3u16..).zip(&head.common) {
             self.add_word(language, word, UNKNOWN - f32::from(place).ln());
         }
@@ -79,6 +88,42 @@ impl Detector {
             if !known.iter().any(|(own, _)| *own == language as u8) {
                 known.push((language as u8, points));
             }
+        }
+    }
+
+    /// What the letters say of a text without one frequent word: "Faktura viz
+    /// příloha". `strange` are its letters outside a to z.
+    fn by_letters(&self, strange: &[char], words: usize) -> Opinion {
+        // A subject such as "Invoice 5512" says nothing.
+        if strange.is_empty() && words < 4 {
+            return Opinion::default();
+        }
+        let lacks = |language: Language| {
+            let missing = strange.iter().filter(|sign| {
+                let has = self.letters.get(sign).copied().unwrap_or_default();
+                has & (1 << language as u8) == 0
+            });
+            missing.count()
+        };
+        let is_latin = strange.is_empty() || strange.iter().any(|sign| is_latin(*sign));
+        let has_script = |language: Language| is_latin == (self.latin & (1 << language as u8) != 0);
+        let known = self
+            .known
+            .iter()
+            .copied()
+            .filter(|known| has_script(*known));
+        let known: Vec<(usize, Language)> = known.map(|known| (lacks(known), known)).collect();
+        let least = known.iter().map(|(lacks, _)| *lacks).min();
+        let possible = known.iter().filter(|(lacks, _)| Some(*lacks) == least);
+        let possible: Vec<Language> = possible.map(|(_, language)| *language).collect();
+        Opinion {
+            likely: if possible.len() > MOST || strange.is_empty() {
+                Vec::new()
+            } else {
+                possible.clone()
+            },
+            possible,
+            ..Opinion::default()
         }
     }
 
@@ -114,8 +159,8 @@ impl Detector {
                 }
             }
         }
-        if hits == 0 && strange.is_empty() {
-            return Opinion::default();
+        if hits == 0 {
+            return self.by_letters(&strange, all);
         }
         let mut order = self.known.clone();
         order.sort_by(|one, two| points[*two as usize].total_cmp(&points[*one as usize]));
@@ -124,17 +169,18 @@ impl Detector {
         };
         let least = points[best as usize] - MARGIN;
         order.retain(|language| points[*language as usize] > least);
-        // Letters alone leave too many.
-        if order.len() > MOST && hits == 0 {
-            order.clear();
-        }
         order.truncate(MOST);
         Opinion {
             likely: order,
+            possible: Vec::new(),
             hits,
             coverage: ratio(found[best as usize], all),
         }
     }
+}
+
+fn is_latin(sign: char) -> bool {
+    matches!(sign, '\u{c0}'..='\u{24f}' | '\u{1e00}'..='\u{1eff}')
 }
 
 fn ratio(part: usize, whole: usize) -> f32 {

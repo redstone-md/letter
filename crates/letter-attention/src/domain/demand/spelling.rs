@@ -28,6 +28,9 @@ impl Spelling {
     /// The further plain forms of `word`, which is written as in the pack.
     /// `begins` says whether its first letters are those of a real word.
     pub fn forms(&self, initials: &Initials, word: &str, begins: bool) -> Vec<String> {
+        if self.ways.is_empty() && (initials.0.is_empty() || !begins) {
+            return Vec::new();
+        }
         let word = word.to_lowercase();
         let mut written = vec![word.clone()];
         written.extend(self.ways.values().map(|way| rewrite(&word, way)));

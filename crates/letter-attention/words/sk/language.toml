@@ -7,6 +7,9 @@ trust = "partial"
 relatives = ["cs"]
 # Every letter outside a to z, small.
 letters = "áäčďéíĺľňóôŕšťúýž"
+# As they stand in a date. Two notices are compared without them.
+months = ["január", "januára", "február", "februára", "marec", "marca", "apríl", "apríla", "máj", "mája", "jún", "júna", "júl", "júla", "august", "augusta", "september", "septembra", "október", "októbra", "november", "novembra", "december", "decembra"]
+weekdays = ["pondelok", "utorok", "streda", "stredu", "štvrtok", "piatok", "sobota", "sobotu", "nedeľa", "nedeľu"]
 # The most frequent words of the language, the most frequent first.
 common = [
   "je", "sa", "som", "to", "si", "na", "v", "že", "a", "čo", "ako", "nie", "mi", "sú", "má",

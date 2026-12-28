@@ -30,3 +30,4 @@ letter-mail.workspace = true
 # A stream of mail is played on the real store. The two crates only meet in
 # programs that measure, never in the library.
 letter-work.workspace = true
+tempfile.workspace = true

@@ -13,7 +13,7 @@ use super::{
 
 mod ends;
 
-use ends::{address_end, is_link, word_end};
+use ends::{address_end, is_day_and_month, is_link, word_end};
 
 const LINK: &str = "<link>";
 const MAIL: &str = "<mail>";
@@ -273,6 +273,10 @@ impl Text {
         let is_ordinal = word.len() <= 2 && word.bytes().all(|byte| byte.is_ascii_digit());
         if is_ordinal {
             return follows.is_none_or(char::is_uppercase) && !begins_with_month(after, lexicon);
+        }
+        // "The reminder of 14.12. is settled", with the full stop of the month.
+        if is_day_and_month(word) && follows.is_some_and(char::is_lowercase) {
+            return false;
         }
         // "2027. január 10.": the year stands first in Hungarian.
         let is_year = word.len() == 4 && word.starts_with("20");

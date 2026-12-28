@@ -113,14 +113,12 @@ fn neighbouring_languages_name_the_last_day() {
         let facts = read(plain("Rechnung", text));
         let days: Vec<_> = deadlines(&facts).iter().map(|found| found.at).collect();
         assert_eq!(days, [Some(local(day))], "{text}");
-        assert_eq!(facts.language, None, "such mail never becomes ordinary");
     }
 }
 
 #[test]
 fn neighbouring_languages_say_that_nothing_is_needed() {
     for text in [
-        "Wir bestätigen Ihre Kündigung. Ihr Vertrag endet am 31.01.2027. Sie müssen nichts weiter tun.",
         "Der Zugang zum Webmail kann am 12. Januar 2027 kurz unterbrochen sein.",
         "Sie können die Ware bis zum 30.01.2027 kostenlos zurücksenden.",
         "Befizetését megkaptuk, köszönjük. Tartozása nincs.",

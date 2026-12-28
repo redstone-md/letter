@@ -28,7 +28,19 @@ common = [
   "nemohu", "brzy", "on", "ona", "máte", "toto", "budeš", "mají", "vědět"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "faktura", "faktury", "fakturu", "platba", "platby", "platbu", "platbě", "účet", "účtu",
+  "server", "serveru", "doména", "domény", "doménu", "smlouva", "smlouvy", "smlouvu",
+  "objednávka", "objednávky", "objednávku", "termín", "termínu", "zaplatit", "zaplaťte",
+  "uhraďte", "uhradit", "nedoplatek", "dluh", "částka", "pojištění", "pojistka", "pojistku",
+  "pojistné", "služba", "služby", "službu", "údaje", "data", "karta", "karty", "přístup", "heslo",
+  "zákazník", "zákaznické", "žádost", "oznámení", "upozornění", "připomínka", "splatnost",
+  "prosíme", "pošlete", "zašlete", "potvrďte", "zkontrolujte", "aktualizujte", "prodlužte",
+  "odpovězte", "zpráva", "zprávy", "schůzka", "schůzku", "dokument", "dokumenty", "příloha",
+  "přílohu", "projekt", "projektu", "ledna", "února", "března", "dubna", "května", "června",
+  "července", "srpna", "září", "října", "listopadu", "prosince", "pondělí", "úterý", "středa",
+  "čtvrtek", "pátek", "sobota", "neděle",
+]
 # What people answer in a word or two.
 answers = [
   "ano", "ne", "ok", "jo", "dobře", "dobrý", "den", "díky", "moc", "děkuji", "děkuju", "jasně",

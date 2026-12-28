@@ -5,6 +5,9 @@ name = "Romanian"
 trust = "partial"
 # Every letter outside a to z, small.
 letters = "ăâîșțşţ"
+# As they stand in a date. Two notices are compared without them.
+months = ["ianuarie", "februarie", "martie", "aprilie", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"]
+weekdays = ["marți", "miercuri", "joi", "vineri", "sâmbătă", "duminică"]
 # The most frequent words of the language, the most frequent first.
 common = [
   "să", "a", "de", "nu", "este", "în", "o", "am", "la", "că", "și", "un", "pe", "cu", "mai", "ce",

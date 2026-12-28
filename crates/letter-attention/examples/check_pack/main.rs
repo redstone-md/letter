@@ -2,7 +2,7 @@
 //! mail of a collection is read with them.
 //!
 //! ```sh
-//! check_pack WORDS CODE [COLLECTION.jsonl | EXAMPLES.txt]... [--id ID]... [--all]
+//! check_pack WORDS CODE [COLLECTION.jsonl]... [--id ID]... [--all]
 //! ```
 //!
 //! `WORDS` is the folder `crates/letter-attention/words`, `CODE` that of the
@@ -14,6 +14,7 @@
 mod history;
 #[path = "../../tests/memory/ledger.rs"]
 mod ledger;
+#[allow(dead_code, reason = "the example `measure_corpus` reads the times")]
 #[path = "../../tests/whole_mail/mailbox.rs"]
 mod mailbox;
 #[path = "../../tests/whole_mail/post.rs"]

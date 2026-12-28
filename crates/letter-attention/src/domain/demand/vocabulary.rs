@@ -102,6 +102,7 @@ word_sets! {
     no, helper, small, purpose, next, this, into, cause, ago, end, at, minute, hour, day, week,
     month, working, filler, ordinal, year, loose, tens, noon, before_noon, after_noon, day_mark,
     bare_day, through, not_by, price, leads_to_day, by_endings, abbreviations,
+    alarm,
 }
 
 /// The entries of one list.
@@ -112,10 +113,19 @@ pub struct Entries {
     endings: Vec<Box<str>>,
 }
 
+/// Letters that a word may begin and end with, one bit for several of them:
+/// most words are in no list, and this says so without a search.
+#[derive(Debug, Default, Clone, Copy)]
+struct Edges {
+    first: u64,
+    last: u64,
+}
+
 /// One list in all packs that read a mail.
 #[derive(Debug, Default, Clone)]
 pub struct WordSet {
     parts: Vec<Arc<Entries>>,
+    edges: Edges,
     except: Option<Arc<Entries>>,
 }
 
@@ -128,7 +138,8 @@ pub struct Writing<'a> {
 
 impl WordSet {
     pub fn has(&self, word: &str) -> bool {
-        self.parts.iter().any(|entries| entries.has(word))
+        self.edges.allow(word)
+            && self.parts.iter().any(|entries| entries.has(word))
             && !self.except.as_ref().is_some_and(|except| except.has(word))
     }
 
@@ -145,12 +156,37 @@ impl WordSet {
 
     fn add(&mut self, entries: &Arc<Entries>) {
         if !entries.is_empty() {
+            let edges = entries.edges();
+            self.edges.first |= edges.first;
+            self.edges.last |= edges.last;
             self.parts.push(Arc::clone(entries));
         }
     }
 }
 
+impl Edges {
+    fn bit(letter: Option<char>) -> u64 {
+        letter.map_or(0, |letter| 1 << (u32::from(letter) % 64))
+    }
+
+    fn allow(self, word: &str) -> bool {
+        self.first & Self::bit(word.chars().next()) != 0
+            || self.last & Self::bit(word.chars().next_back()) != 0
+    }
+}
+
 impl Entries {
+    fn edges(&self) -> Edges {
+        let mut edges = Edges::default();
+        for entry in self.whole.iter().chain(&self.beginnings) {
+            edges.first |= Edges::bit(entry.chars().next());
+        }
+        for entry in &self.endings {
+            edges.last |= Edges::bit(entry.chars().next_back());
+        }
+        edges
+    }
+
     pub fn has(&self, word: &str) -> bool {
         self.has_whole(word)
             || self

@@ -1,6 +1,6 @@
 //! The lists of `words/states.toml`, ready for searching.
 
-use std::sync::LazyLock;
+use std::{collections::HashMap, sync::LazyLock};
 
 use serde::Deserialize;
 
@@ -141,6 +141,7 @@ impl StateWords {
             index: &mut index,
             lists: &mut lists,
             stays_in_clause: false,
+            ready: HashMap::new(),
         };
         let mut list = |patterns: &[String]| {
             let compiled = patterns.iter().map(|pattern| compiler.compile(pattern));

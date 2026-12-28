@@ -1,6 +1,9 @@
 //! The words of one language, ready for searching.
 
-use std::{collections::BTreeMap, sync::Arc};
+use std::{
+    collections::{BTreeMap, HashMap},
+    sync::Arc,
+};
 
 use serde::Deserialize;
 use thiserror::Error;
@@ -63,6 +66,7 @@ impl Pack {
             index: &mut index,
             lists: &mut lists,
             stays_in_clause: false,
+            ready: HashMap::new(),
         };
         for (topic, patterns) in &file.words {
             compiler.stays_in_clause = topic.takes_back();

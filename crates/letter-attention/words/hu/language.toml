@@ -7,6 +7,9 @@ trust = "partial"
 date_order = "year_first"
 # Every letter outside a to z, small.
 letters = "áéíóöőúüű"
+# As they stand in a date. Two notices are compared without them.
+months = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"]
+weekdays = ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"]
 # The most frequent words of the language, the most frequent first.
 common = [
   "a", "nem", "az", "hogy", "egy", "van", "ez", "meg", "és", "is", "volt", "én", "már", "még",

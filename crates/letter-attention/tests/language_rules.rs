@@ -237,7 +237,7 @@ fn languages_are_told_apart_and_foreign_ones_are_not_guessed() {
         ),
         (
             "Ihr Server verschickt unerwünschte E-Mails. Bitte antworten Sie innerhalb von 24 Stunden, sonst wird er gesperrt.",
-            None,
+            Some(Language::German),
         ),
         (
             "Twój serwer wysyła niechcianą pocztę. Prosimy o odpowiedź w ciągu 24 godzin, inaczej zostanie zablokowany.",
@@ -248,7 +248,8 @@ fn languages_are_told_apart_and_foreign_ones_are_not_guessed() {
             None,
         ),
         ("OK", Some(Language::English)),
-        ("Danke, passt", None),
+        ("Danke, passt", Some(Language::German)),
+        ("Merci, ça marche", None),
     ] {
         assert_eq!(read(plain("", text)).language, expected, "{text}");
     }

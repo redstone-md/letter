@@ -2,9 +2,12 @@
 
 use std::{collections::HashSet, sync::LazyLock};
 
+use crate::domain::demand::{Head, Packs};
+
 /// Months next to a number are part of a date.
-pub(super) static MONTHS: LazyLock<HashSet<&str>> = LazyLock::new(|| {
-    words(
+pub(super) static MONTHS: LazyLock<HashSet<String>> = LazyLock::new(|| {
+    all(
+        |head| &head.months,
         "jan january feb february mar march apr april may jun june jul july aug august sep sept \
          september oct october nov november dec december \
          leden ledna únor února březen března duben dubna květen května červen června červenec \
@@ -17,8 +20,9 @@ pub(super) static MONTHS: LazyLock<HashSet<&str>> = LazyLock::new(|| {
          грудня",
     )
 });
-pub(super) static WEEKDAYS: LazyLock<HashSet<&str>> = LazyLock::new(|| {
-    words(
+pub(super) static WEEKDAYS: LazyLock<HashSet<String>> = LazyLock::new(|| {
+    all(
+        |head| &head.weekdays,
         "monday tuesday wednesday thursday friday saturday sunday \
          pondělí úterý středa středu čtvrtek pátek sobota sobotu neděle neděli \
          понедельник вторник среда среду четверг пятница пятницу суббота субботу воскресенье \
@@ -65,8 +69,19 @@ pub(super) fn unit(word: &str) -> Option<&'static str> {
 
 /// Such words change with the number they are grown together with.
 pub(super) fn is_of_time_or_size(word: &str) -> bool {
-    let dates = [&*MONTHS, &*WEEKDAYS, &*SHORT_WEEKDAYS, &*AFTER_TIME];
-    dates.iter().any(|known| known.contains(word)) || unit(word).is_some()
+    let dates = [&*MONTHS, &*WEEKDAYS];
+    let short = [&*SHORT_WEEKDAYS, &*AFTER_TIME];
+    dates.iter().any(|known| known.contains(word))
+        || short.iter().any(|known| known.contains(word))
+        || unit(word).is_some()
+}
+
+/// The words of `list` and those that the languages name.
+fn all(of: fn(&Head) -> &Vec<String>, list: &str) -> HashSet<String> {
+    let packs = Packs::shared();
+    let named = packs.heads().flat_map(|(_, head)| of(head));
+    let own = list.split_whitespace().map(str::to_owned);
+    own.chain(named.map(|word| word.to_lowercase())).collect()
 }
 
 fn words(list: &'static str) -> HashSet<&'static str> {

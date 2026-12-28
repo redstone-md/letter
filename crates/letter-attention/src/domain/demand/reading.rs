@@ -4,6 +4,9 @@ use std::{collections::HashSet, sync::Arc};
 
 use letter_core::{MessageContent, SectionKind};
 
+mod machine;
+
+use self::machine::{is_by_machine, machine};
 use super::{
     case_number::case_numbers,
     endings::ending,
@@ -21,11 +24,11 @@ use super::{
 };
 use crate::{
     domain::{
-        automatic::Machine,
         dates,
         dates::Clock,
         language::{Heard, Listener},
-        place::code,
+        mask,
+        place::{code, kind},
         question::questions,
         structure,
     },
@@ -60,6 +63,10 @@ impl WordRules {
     /// Reads mail with other packs than those of the program.
     pub fn with_packs(packs: Arc<Packs>) -> Self {
         code::prepare();
+        kind::prepare();
+        reports::prepare();
+        mask::prepare();
+        structure::prepare();
         let listener = Listener::new(&packs);
         packs.get(Language::English);
         Self { packs, listener }
@@ -121,26 +128,6 @@ impl LanguageRules for WordRules {
             findings,
             automatic,
         }
-    }
-}
-
-fn machine<'a>(
-    lexicon: &'a Lexicon,
-    content: &'a MessageContent,
-    zones: &'a [Zone<'a>],
-) -> Machine<'a> {
-    Machine {
-        content,
-        lexicon,
-        subject: zones
-            .iter()
-            .find(|zone| zone.is_subject() && !lexicon.is_reply(&zone.text))
-            .map(|zone| &zone.text),
-        body: zones
-            .iter()
-            .filter(|zone| zone.is_new_text())
-            .map(|zone| &zone.text)
-            .collect(),
     }
 }
 
@@ -287,26 +274,4 @@ impl Reading<'_> {
             }
         }
     }
-}
-
-/// Nobody typed this mail for one reader.
-fn is_by_machine(content: &MessageContent) -> bool {
-    let sender = content.sender().email.to_lowercase();
-    let name = sender.split('@').next().unwrap_or_default();
-    let is_robot = [
-        "noreply",
-        "no-reply",
-        "donotreply",
-        "do-not-reply",
-        "notification",
-        "newsletter",
-    ]
-    .iter()
-    .any(|robot| name.contains(robot));
-    is_robot
-        || content.is_bulk()
-        || content
-            .auto_submitted
-            .as_deref()
-            .is_some_and(|value| value != "no")
 }

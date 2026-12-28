@@ -138,6 +138,7 @@ impl<'a> Writer<'a> {
         match part {
             Part::Word(word) => self.words(vec![*word]),
             Part::Choice(ways) => self.choice(ways),
+            Part::Set(set) => self.word_part(set, false),
             other => self.write(std::slice::from_ref(other)),
         }
     }
@@ -202,6 +203,7 @@ fn narrow(number: usize) -> u32 {
 fn single_words(way: &[Part], words: &mut Vec<WordId>) -> bool {
     match way {
         [Part::Word(word)] => words.push(*word),
+        [Part::Set(set)] => return single_words(std::slice::from_ref(&**set), words),
         [Part::Choice(ways)] => {
             let known = words.len();
             if !ways.iter().all(|way| single_words(way, words)) {

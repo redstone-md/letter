@@ -68,3 +68,16 @@ pub(super) fn word_end(piece: &str, at: usize) -> usize {
     }
     at + end.max(1)
 }
+
+/// "14.12.", as a date without a year ends.
+pub(super) fn is_day_and_month(word: &str) -> bool {
+    let is_short = |part: &str| (1..=2).contains(&part.len());
+    let is_number = |part: &str| part.bytes().all(|byte| byte.is_ascii_digit());
+    let mut parts = word.split('.');
+    let mut next = || {
+        parts
+            .next()
+            .is_some_and(|part| is_short(part) && is_number(part))
+    };
+    next() && next() && parts.next().is_none()
+}

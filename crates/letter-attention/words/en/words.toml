@@ -1,8 +1,4 @@
-# How to read these lists: see `src/domain/demand/pattern.rs`.
-#   word*   the rest of the word is free        a|b      one of them
-#   ~       up to four words between            ~~       up to nine
-#   x?      may be missing                      {name}   a list from [sets]
-# Capitals, accents, apostrophes and hyphens make no difference.
+# English. The notation is explained in `words/README.md`.
 
 [sets]
 modal = ["will", "may", "might", "can", "could", "shall", "must", "would", "ll", "youll", "well", "going to", "has to", "had to", "have to", "need to", "forced to", "entitled to", "obliged to", "reserve the right to", "ill", "theyll", "itll"]

@@ -11,6 +11,7 @@ mod range;
 mod relative;
 mod spoken;
 mod time;
+mod weekdays;
 
 use chrono::{DateTime, Utc};
 

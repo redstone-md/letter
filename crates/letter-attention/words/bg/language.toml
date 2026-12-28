@@ -6,7 +6,7 @@ trust = "partial"
 # What a short text is easily taken for.
 relatives = ["mk", "ru"]
 # Every letter outside a to z, small.
-letters = "абвгдежзийклмнопрстуфхцчшщъьюя"
+letters = "ѝабвгдежзийклмнопрстуфхцчшщъьюя"
 # The most frequent words of the language, the most frequent first.
 common = [
   "да", "не", "е", "се", "на", "си", "ли", "че", "в", "ми", "за", "ще", "това", "съм", "от", "и",

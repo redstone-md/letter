@@ -46,7 +46,10 @@ fn a_short_thank_you_of_a_friend_is_ordinary() {
         let placement = from_known_person(text);
         assert_eq!(placement.place, Place::Ordinary, "{text}: {placement:#?}");
     }
-    assert_eq!(from_known_person("Ruf sofort an").place, Place::Unclear);
+    assert_eq!(
+        from_known_person("Zadzwoń, jak będziesz mógł").place,
+        Place::Unclear
+    );
 }
 
 #[test]

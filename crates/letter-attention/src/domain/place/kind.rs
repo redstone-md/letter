@@ -178,3 +178,9 @@ fn topic(content: &MessageContent) -> String {
     }
     topic
 }
+
+/// Builds the patterns before the first mail waits for them.
+pub(crate) fn prepare() {
+    LazyLock::force(&LISTS);
+    LazyLock::force(&IP_ADDRESS);
+}

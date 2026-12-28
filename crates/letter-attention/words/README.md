@@ -1,0 +1,221 @@
+# Word packs
+
+One folder for each language, named by its ISO 639-1 code:
+
+- `language.toml` says how the language is recognised and how far its pack is
+  trusted. Letter reads all of these at the start.
+- `words.toml` holds what the rules look for. Letter prepares it when the first
+  mail needs it.
+
+No pack refers to another one, and none needs a change in Rust. German
+(`de/`) is the example to follow; English (`en/`) has the longest lists.
+
+## Check a pack
+
+```sh
+cargo build --release -p letter-attention --example check_pack
+target/release/examples/check_pack crates/letter-attention/words de mails.jsonl
+```
+
+The program reads the files when it starts, so a change needs no new build. It
+prints every mistake, then each mail that was read wrongly with the languages
+heard, the words found and the reasons. `--all` shows every mail, `--id ID` one.
+
+## `language.toml`
+
+| Key | Meaning |
+|---|---|
+| `name` | English name of the language |
+| `trust` | `full`: mail in which the pack finds nothing may be ordinary. `partial`: the pack only raises mail, everything else stays in Unclear |
+| `date_order` | `day_first` (the default), `month_or_day`, `year_first` ("2027. 01. 15.") |
+| `twins` | languages that nothing tells apart (hr, sr, bs); their packs always run together |
+| `relatives` | languages a short text is easily taken for; their packs run too when the text is short |
+| `has_lookalikes` | `true` if a language outside the 39 looks like this one (Afrikaans like Dutch); a second opinion is then asked before mail may be ordinary |
+| `capital_nouns` | `true` if nouns have a capital, as in "5. Januar" |
+| `letters` | every letter outside a to z, small |
+| `months`, `weekdays` | full and short forms as they stand in a date. They are masked when two notices are compared, in mail of every language: leave out a weekday that is also an ordinary word |
+| `common` | about 200 most frequent words, the most frequent first. They recognise the language |
+| `mail` | words that make up the subject or body of short business mail without any common word |
+| `answers` | words of short answers. A mail under 25 letters that consists only of them is understood |
+
+`trust = "full"` needs a phrase list for every topic except `renews_itself`,
+`called_off` and `by_after`. The check names what is missing.
+
+## Notation
+
+| Sign | Meaning |
+|---|---|
+| `word` | this word |
+| `word*` | words that begin so |
+| `*word` | words that end so and are longer: `*konto` finds "Kundenkonto" and not "Konto" |
+| `stem<name>` | the stem with each ending of the list `name` in `[endings]`; `""` is the stem alone |
+| `a b` | two words side by side |
+| `~` | up to four words between |
+| `~~` | up to nine words between |
+| `(a\|b c)` | one of them |
+| `x?` | may be missing; `(a\|b)?` too |
+| `{name}` | one entry of the list `name` in `[sets]` |
+| `^` | the beginning of a sentence |
+
+- A phrase never crosses the end of a sentence. In `not_needed`, `disclaimer`,
+  `advice`, `offer` and `courtesy` a gap also stops at a comma.
+- A phrase cannot begin with a gap. Sets may use other sets, but not in a circle.
+- Hyphens and spaces are the same: write `ip adresse` for "IP-Adresse".
+- Capitals, accents and apostrophes make no difference: "Können", "können" and
+  "konnen" are one word. So are ß and ss, æ and ae, œ and oe, ø and o, ł and l,
+  đ and d, þ and th, ı and i, ς and σ. **Always write the correct accents**, the
+  tables below need them.
+- "l'accès", "dell'account" and "qu'il" are two words, in a pack and in a mail:
+  write `l'accès` or `(l|un) accès`.
+
+### Other ways of writing
+
+```toml
+# "ueberfaellig" for "überfällig". Each table is one way.
+[spelling.without_umlauts]
+"ä" = "ae"
+
+# Serbian: the pack is written in Latin letters, this finds Cyrillic ones too.
+[spelling.cyrillic]
+"lj" = "љ"
+"a" = "а"
+
+# Irish and Welsh: what the first letters may turn into.
+[initials]
+"b" = ["bh", "mb"]
+```
+
+The longest key wins, everywhere in the word. `[initials]` looks only at the
+first letters and never at `*word`.
+
+### Endings
+
+```toml
+[endings]
+case = ["", "n", "a", "ssa", "sta", "lla", "lta", "lle", "ksi"]
+
+[sets]
+thing = ["tili<case>", "palvelu<case>"]
+```
+
+Prefer this to `tili*` when other words begin with the same letters. The article
+at the end (bg, mk, ro, sq, da, sv, nb, is) is an ending as well.
+
+## `[words]`: what each list is for
+
+Losses. Each phrase must name the loss and what is lost.
+
+| List | Finds |
+|---|---|
+| `suspended` | an account, a server, a supply is or will be blocked, cut off, not reachable |
+| `closed` | something is or will be deleted, cancelled, given to somebody else |
+| `expires` | something runs out |
+| `abuse` | complaints about what comes *from* the user: spam, phishing, copyright |
+| `legal` | courts, debt collectors, fines, inspections |
+| `overdue` | a reminder, an unpaid bill, "we still have not received" |
+| `payment_failed` | a card or a debit was refused |
+
+What the reader is asked for.
+
+| List | Finds |
+|---|---|
+| `demand` | "you must", "we need from you", "otherwise", "is required", "I have to know by" |
+| `request` | "please send", imperatives, "could you", also said to a friend |
+| `now` | at once, as soon as possible |
+| `answer_mail`, `answer_panel` | how to answer: by mail, or only in a form |
+| `see_file` | the matter stands in the attachment |
+| `points_elsewhere` | "a new document is in your mailbox" |
+
+Whether it concerns the reader.
+
+| List | Finds |
+|---|---|
+| `core` | the bare words of a loss. With a word of `no` before them they are denied: "was not blocked" |
+| `service` | things whose loss matters: account, server, contract |
+| `mine` | "your account", "your booking" |
+| `other` | things whose blocking or closing is no loss: an attack, a road, a shop, a ticket |
+| `locked` | words that are a loss right beside the name of one of the user's own servers |
+
+What takes a warning back.
+
+| List | Finds |
+|---|---|
+| `not_needed` | "you do not have to", "no action required", "you can cancel any time" |
+| `offer` | help lines and advertising: "if you have questions, write to us", "buy now" |
+| `service_question` | questions nobody answers: "Any questions?", "Forgot your password?" |
+| `disclaimer` | small print. Takes back the whole sentence |
+| `advice` | articles about a danger. Takes back the whole sentence |
+| `promise` | what the *sender* will do: "we reply within 24 hours" |
+| `as_asked` | the user ordered it: "we confirm your cancellation" |
+| `renews_itself` | "renews automatically" |
+| `no_action` | the mail says that nothing has to be done; its faults then do not alert |
+| `delivery`, `sale` | where a date without a demand comes from |
+
+Endings and answers of machines. In a partial pack these lists do nothing.
+
+| List | Finds |
+|---|---|
+| `ended` | "the ticket has been closed" |
+| `condition` | words that make an ending no fact: if, will, unless |
+| `greeting`, `farewell`, `courtesy` | what may stand beside an ending without meaning anything |
+| `receipt`, `receipt_promise` | "we have received your request", "we will reply soon" |
+| `automatic_reply` | the title of an automatic answer |
+| `automatic_note` | "this is an automatic reply" |
+| `absence` | out of office |
+| `case_label` | the word before a number: ticket, case, reference |
+| `reply_prefix` | "Re", "AW", "Odp" without the colon |
+| `in_quote` | "my answers are below in your mail" |
+
+Time. The date itself is found without a list.
+
+| List | Finds |
+|---|---|
+| `within` | before a span: "within", "in the next" |
+| `left` | behind a span: "left", "from receipt" |
+| `by` | before a date: "by", "no later than", "due on" |
+| `by_after` | behind a date: Turkish `kadar`, Hungarian `előtt` |
+| `ends` | before the date of an event: "expires on", "from" |
+| `called_off` | "on 5 May has been cancelled" |
+| `today`, `tomorrow`, `after_tomorrow` | |
+| `day_end`, `week_end`, `month_end`, `year_end` | "end of the month", "close of business" |
+
+A list that must be there and has nothing to say in a language does not exist:
+every topic can be said in every language.
+
+## `[tokens]`: single words
+
+One entry is one word; `word*`, `*word` and `stem<name>` work, gaps and spaces
+do not. `a|b` belongs together in the lists with a fixed length.
+
+| List | Meaning |
+|---|---|
+| `weekdays` | exactly 7, Monday first; all cases and short forms: `"montag*\|mo"` |
+| `months` | exactly 12 |
+| `numbers` | exactly 10, from one to ten, all forms |
+| `more_numbers` | above ten: `{ 24 = "vierundzwanzig" }` |
+| `tens` | words before a number in two words: "twenty four" |
+| `minute`, `hour`, `day`, `week`, `month` | units with all their cases |
+| `year` | the word behind a year: Russian "2027 года" |
+| `working`, `filler` | what may stand between number and unit: working, calendar, full |
+| `no` | words that deny what follows |
+| `helper` | words that may stand between a `no` and what it denies: is, been, the |
+| `small` | words that say nothing by themselves |
+| `purpose` | "so that ... is not blocked" is a warning in spite of the "not" |
+| `cause` | because of, due to |
+| `into` | to, on, from: "access to your account" |
+| `at` | before a time: at, by, until |
+| `this`, `next` | before a weekday |
+| `end` | "end" in "end of January" |
+| `ordinal` | what may stand between day and month: st, th, of, "de" |
+| `day_mark` | behind a bare day, to say it is one: "the 5th" |
+| `bare_day` | before a bare day: "zum 5.", "le 5" |
+| `through` | between two dates or times: to, bis |
+| `ago` | behind a span in the past |
+| `loose` | before a span that starts no deadline by itself: "in ten minutes" |
+| `not_by` | before a span that is an amount: "overdue *by* 30 days" |
+| `price` | before a unit that is a price: "500 Kč *za* hodinu" |
+| `leads_to_day` | "do dne 5. 1." leads to a date and is no span of a day |
+| `by_endings` | an ending glued to a date that means "by": Hungarian "15-ig" |
+| `noon`, `before_noon`, `after_noon` | noon, am, pm |
+| `abbreviations` | words whose full stop ends no sentence, without the last stop |
+| `alarm` | the states of monitors, in capitals at the start of a line: "[KRITISCH]" |

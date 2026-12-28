@@ -51,4 +51,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Alerts for cases that need you, with reminders, quiet hours, digests and one repetition;
   they survive a crash, a restart and a sleeping computer.
 - An icon beside the clock, start with the computer, and mail watched without a window.
+- Mail in German is understood like English, Russian, Ukrainian and Czech. 34 more European
+  languages are recognised; mail in them stays in Unclear until their word packs are complete.
 - Demo with sample mail, `letter --demo`.

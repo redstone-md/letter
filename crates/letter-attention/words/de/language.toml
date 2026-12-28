@@ -5,6 +5,15 @@ name = "German"
 trust = "full"
 # "5. Januar": nouns have a capital.
 capital_nouns = true
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "januar", "jänner", "jan", "februar", "feber", "feb", "märz", "mrz", "april", "apr", "mai", "juni",
+  "jun", "juli", "jul", "august", "aug", "september", "sept", "sep", "oktober", "okt", "november",
+  "nov", "dezember", "dez",
+]
+weekdays = [
+  "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonnabend", "sonntag",
+]
 # Every letter outside a to z, small.
 letters = "äöüß"
 # The most frequent words of the language, the most frequent first.
@@ -29,7 +38,16 @@ common = [
   "seiner", "weg", "gemacht", "meinen", "vom", "vater", "damit", "andere", "ging"
 ]
 # What the subject of a short mail consists of, where no common word stands.
-mail = []
+mail = [
+  "rechnung", "rechnungen", "zahlung", "zahlungen", "konto", "vertrag", "kündigung", "bestellung",
+  "lieferung", "termin", "termine", "betrag", "mahnung", "frist", "anmeldung", "passwort",
+  "kunde", "kunden", "kundennummer", "angebot", "antrag", "unterlagen", "dokument", "dokumente",
+  "anhang", "störung", "wartung", "bestätigung", "erinnerung", "überweisung", "versicherung",
+  "mitteilung", "bewerbung", "sperrung", "zugang", "einladung", "rückfrage", "buchung", "anfrage",
+  "gesperrt", "fällig", "überfällig", "gekündigt", "fehlgeschlagen", "januar", "februar", "märz",
+  "april", "juni", "juli", "oktober", "dezember", "montag", "dienstag", "mittwoch", "donnerstag",
+  "freitag", "samstag", "sonntag",
+]
 # What people answer in a word or two.
 answers = [
   "ok", "okay", "ja", "nein", "danke", "dankeschön", "vielen", "herzlichen", "dank", "bitte",

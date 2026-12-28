@@ -1,7 +1,12 @@
 //! The small notation of the packs, turned into programs for `Matcher`. It is
 //! explained in `words/README.md`.
 
-use std::{collections::BTreeMap, iter::Peekable, str::Chars};
+use std::{
+    collections::{BTreeMap, HashMap},
+    iter::Peekable,
+    rc::Rc,
+    str::Chars,
+};
 
 use thiserror::Error;
 
@@ -38,12 +43,14 @@ pub enum PatternError {
 }
 
 /// A phrase as it is written.
-pub(super) enum Part {
+pub enum Part {
     Word(WordId),
     Gap(usize),
     SentenceStart,
     Choice(Vec<Vec<Part>>),
     Optional(Box<Part>),
+    /// A list of `[sets]`, which stands in many phrases.
+    Set(Rc<Part>),
 }
 
 /// Lists inside lists; more than this is a circle.
@@ -61,6 +68,8 @@ pub struct Compiler<'a> {
     /// A gap stops at a comma. For lists that take a warning back: in "we
     /// have no payment, your debt is" the "no" says nothing about the debt.
     pub stays_in_clause: bool,
+    /// The sets that were read already.
+    pub ready: HashMap<String, Rc<Part>>,
 }
 
 impl Compiler<'_> {
@@ -192,10 +201,17 @@ impl Compiler<'_> {
     }
 
     fn set(&mut self, name: String, depth: usize) -> Result<Part, PatternError> {
+        if let Some(ready) = self.ready.get(&name) {
+            return Ok(Part::Set(Rc::clone(ready)));
+        }
         let sets = self.sets;
-        let entries = sets.get(&name).ok_or(PatternError::UnknownSet(name))?;
+        let entries = sets
+            .get(&name)
+            .ok_or_else(|| PatternError::UnknownSet(name.clone()))?;
         let ways = entries.iter().map(|entry| self.phrase(entry, depth + 1));
-        Ok(Part::Choice(ways.collect::<Result<_, _>>()?))
+        let set = Rc::new(Part::Choice(ways.collect::<Result<_, _>>()?));
+        self.ready.insert(name, Rc::clone(&set));
+        Ok(Part::Set(set))
     }
 }
 
