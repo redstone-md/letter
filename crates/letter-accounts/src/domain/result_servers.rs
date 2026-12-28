@@ -13,6 +13,8 @@ const SAMPLE: u32 = 100;
 /// write nearly every message.
 const SHARE_PERCENT: u32 = 95;
 const MOST_NAMES_PER_MESSAGE: usize = 10;
+/// The longest name a server can have.
+const LONGEST_NAME: usize = 253;
 
 /// What the headers say about the server of a mailbox.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -109,12 +111,16 @@ fn lines_of_own_servers(trace: &[TraceLine]) -> Option<&[TraceLine]> {
 
 /// A line written while the message moved inside the provider.
 fn is_internal(hop: &Hop) -> bool {
-    let is_private = match hop.address {
+    let is_private = match hop.address.map(|address| address.to_canonical()) {
         Some(IpAddr::V4(address)) => {
-            address.is_private() || address.is_loopback() || address.is_link_local()
+            // 100.64.0.0/10 is shared behind the NAT of a provider.
+            let is_shared = matches!(address.octets(), [100, 64..=127, ..]);
+            address.is_private() || address.is_loopback() || address.is_link_local() || is_shared
         }
-        Some(IpAddr::V6(address)) => address.is_loopback() || address.is_unique_local(),
-        None => false,
+        Some(IpAddr::V6(address)) => {
+            address.is_loopback() || address.is_unique_local() || address.is_unicast_link_local()
+        }
+        None => hop.from.as_deref() == Some("localhost"),
     };
     is_private || hop.from.is_none() || hop.from == hop.by
 }
@@ -127,7 +133,7 @@ fn signer(results: &str) -> Option<String> {
         .next()?
         .split_whitespace()
         .next()?
-        .trim_matches('"')
-        .to_lowercase();
-    (!name.is_empty() && !name.contains(['=', '('])).then_some(name)
+        .trim_matches('"');
+    let is_name = !name.is_empty() && name.len() <= LONGEST_NAME && !name.contains(['=', '(']);
+    is_name.then(|| name.to_lowercase())
 }
