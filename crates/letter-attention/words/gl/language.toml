@@ -5,8 +5,16 @@ name = "Galician"
 trust = "partial"
 # What a short text is easily taken for.
 relatives = ["es", "pt"]
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "xaneiro", "xan", "febreiro", "feb", "marzo", "abril", "abr", "maio", "xuño", "xuñ", "xullo",
+  "xul", "agosto", "ago", "setembro", "outubro", "novembro", "nov", "decembro", "dec",
+]
+weekdays = [
+  "luns", "martes", "mércores", "xoves", "venres", "sábado", "domingo",
+]
 # Every letter outside a to z, small.
-letters = "áéíñóúüï"
+letters = "áéíñóúüïºª"
 # The most frequent words of the language, the most frequent first.
 common = [
   "a", "o", "que", "de", "non", "é", "e", "un", "os", "unha", "do", "en", "se", "máis", "as",
@@ -30,7 +38,22 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "conta", "factura", "pagamento", "pedido", "contrato", "entrega", "cita", "bloqueada",
-  "suspendida", "cancelación", "vencemento", "recordatorio", "confirmación", "subscrición",
-  "pechada", "eliminada",
+  "conta", "contas", "factura", "facturas", "pagamento", "pago", "pedido", "pedidos", "contrato",
+  "entrega", "cita", "citas", "recibo", "recibos", "envío", "paquete", "reserva", "importe",
+  "saldo", "débeda", "multa", "sanción", "requirimento", "notificación", "aviso", "prazo", "renda",
+  "alugueiro", "matrícula", "solicitude", "orzamento", "documentación", "documento", "documentos",
+  "adxunto", "adxunta", "contrasinal", "acceso", "servidor", "servizo", "dominio", "póliza",
+  "seguro", "reunión", "consulta", "incidencia", "avaría", "corte", "bloqueada", "bloqueado",
+  "suspendida", "suspendido", "cancelada", "cancelación", "vencemento", "vencida", "caducidade",
+  "rexeitado", "rexeitada", "fallido", "pendente", "recordatorio", "confirmación", "subscrición",
+  "pechada", "eliminada", "urxente", "xaneiro", "febreiro", "abril", "maio", "xuño", "xullo",
+  "agosto", "setembro", "outubro", "novembro", "decembro", "luns", "martes", "mércores", "xoves",
+  "venres", "sábado", "domingo",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "vale", "si", "non", "grazas", "graciñas", "moitas", "mil", "de", "acordo", "perfecto",
+  "xenial", "estupendo", "claro", "listo", "feito", "entendido", "recibido", "ben", "moi", "boas",
+  "ola", "adeus", "ata", "logo", "mañá", "vémonos", "por", "suposto", "fágoo", "un", "saúdo",
+  "aperta", "bico", "bicos", "igualmente", "nada",
 ]
