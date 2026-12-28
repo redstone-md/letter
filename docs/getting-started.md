@@ -54,11 +54,27 @@ Use Cmd instead of Ctrl on macOS.
 | Ctrl+R, F5 | Check for mail |
 | Ctrl+B | Fold or unfold the sidebar |
 | Ctrl+, | Settings |
-| ↑ ↓ | Previous, next message or chat |
-| Enter | Open the selected message |
+| ↑ ↓, J K | Previous, next case, message or chat |
+| Enter | Open it |
+| D | Done: the case is closed, no mail moves |
+| L | Later: until a time, or until they answer |
+| N | Needs me: a mail becomes a case |
+| S | Stay visible: mail like this never asks again |
+| B | Spam, or not spam |
+| W | Why it stands here, and how to change that |
+| R | Reply |
+| O | Open the saved address of their panel |
+| P | Star |
 | E, Delete | Archive, delete |
+| G, then N M P | Now, mail, messenger |
+| G, then U L D A | Unclear, later, drafts, accounts |
+| G, then T | Top of the list |
 | Ctrl+Enter | Send. In chats Enter sends and Shift+Enter breaks the line |
-| Escape | Back: from a message to the list, from a page to mail |
+| Escape | One step back |
+
+Letters act outside of text fields, and on every keyboard layout. When several
+letters come as fast as typing, Letter takes back what they did and offers to
+search for the word.
 
 ## Checks
 

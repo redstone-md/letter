@@ -55,6 +55,7 @@ src/
 │   └── triage/ # rules over both stores: intake, repair, decisions, undo
 ├── session/    # Session, the state every view observes, and its operations
 ├── workspace/  # window layout, folder and account tree, shortcuts, notices
+├── attention/  # Now, Unclear, Later, the reasons and the sheets
 ├── mail/       # message list, reader, composer, module actions
 ├── messenger/  # chat list and chat view
 ├── accounts/   # account form and import
