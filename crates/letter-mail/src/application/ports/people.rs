@@ -14,9 +14,11 @@ pub trait People: Send + Sync {
     fn learn(&self, letter: &Correspondence<'_>) -> Result<(), PortError>;
 
     /// Addresses for what was typed so far, from the first letter on. Each word
-    /// may begin the name or the address; accents do not matter. Those the user
-    /// wrote to last from this account come first, then from any other, then
-    /// those who only wrote to the user.
+    /// may begin the name or the address; accents do not matter, and a name in
+    /// Cyrillic is found by its Latin spelling and the other way round. Domains
+    /// count from the third letter or after an `@`. Those the user wrote to
+    /// last from this account come first, then from any other, then those who
+    /// only wrote to the user.
     fn complete(
         &self,
         typed: &str,
@@ -24,15 +26,22 @@ pub trait People: Send + Sync {
         limit: usize,
     ) -> Result<Vec<Suggestion>, PortError>;
 
+    /// The number of somebody who was merged leads to the whole person.
     fn person(&self, id: PersonId) -> Result<Option<Person>, PortError>;
 
     fn person_of(&self, email: &str) -> Result<Option<Person>, PortError>;
 
     /// The name counts from now on, whatever name later mail brings.
+    /// An empty one gives the choice back to the mail.
     fn rename(&self, id: PersonId, name: &str) -> Result<(), PortError>;
 
     /// Makes two people one, under the first.
     fn merge(&self, into: PersonId, other: PersonId) -> Result<(), PortError>;
+
+    /// Takes back the `merge` with the same two: the other one stands alone
+    /// again, under its old number, with its own name and all its addresses.
+    /// Merges can be taken back in any order.
+    fn undo_merge(&self, into: PersonId, other: PersonId) -> Result<(), PortError>;
 
     /// Makes the address a person of its own again.
     fn separate(&self, email: &str) -> Result<PersonId, PortError>;
