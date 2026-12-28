@@ -6,10 +6,7 @@ use letter_attention::{
     Standing,
 };
 
-use crate::{
-    ledger::{Book, organisation},
-    world::{World, at_gmail, hour, key},
-};
+use crate::world::{World, at_gmail, hour, key, organisation};
 
 fn request(party: &Party, mark: &str) -> AlertRequest {
     AlertRequest {
@@ -38,10 +35,7 @@ fn shown(request: AlertRequest, hour_of_day: i64) -> Alert {
 
 #[test]
 fn a_forged_ticket_does_not_use_up_the_alert_of_the_real_one() {
-    let world = World::with(Book {
-        organisations: vec![organisation(&["host.example"], true)],
-        ..Book::default()
-    });
+    let world = World::new().with_organisation(&organisation(&["host.example"], true));
     let forged = at_gmail("abuse@host.example", "spf=pass smtp.mailfrom=evil.example");
     let real = at_gmail(
         "abuse@host.example",

@@ -3,10 +3,7 @@
 use letter_attention::{Evidence, OrganisationId, Party, Relation, Standing};
 use letter_core::Address;
 
-use crate::{
-    ledger::{Book, organisation},
-    world::{OWN, OWN_MX, World, at_gmail, mail, received},
-};
+use crate::world::{OWN, OWN_MX, World, at_gmail, mail, organisation, received};
 
 const PROVEN: &str = "dkim=pass header.d=host.example";
 
@@ -84,10 +81,7 @@ fn at_a_public_provider_only_the_address_counts() {
 #[test]
 fn joined_domains_are_one_organisation_and_an_important_one_is_known() {
     let domains = ["host.example", "abuse-desk.example"];
-    let world = World::with(Book {
-        organisations: vec![organisation(&domains, true)],
-        ..Book::default()
-    });
+    let world = World::new().with_organisation(&organisation(&domains, true));
     let mut ticket = at_gmail(
         "a@abuse-desk.example",
         "dkim=pass header.d=abuse-desk.example",

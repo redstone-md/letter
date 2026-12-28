@@ -1,18 +1,19 @@
 //! Invented mailboxes, and memory for what the rules ask.
 
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
 use chrono::{DateTime, NaiveTime, TimeDelta, Utc};
 use letter_attention::{
-    Evidence, FoundIn, History, Observation, Party, PortError, Receiver, Recorded, SenderCheck,
-    SenderFacts, SenderHistory, SenderRules, SpamOpinion, TextHistory, TextKey, Thread, last_hop,
+    AnswerWay, Evidence, FoundIn, History, Ledger, Observation, Organisation, OrganisationId,
+    OwnObject, Party, Receiver, SenderCheck, SenderFacts, SenderRules, SpamOpinion, Thread,
+    last_hop,
 };
 use letter_core::{
     AccountId, Address, AddressPattern, Arrival, ArrivalSource, Hop, MessageContent, MessageKey,
     TraceLine,
 };
 
-use crate::ledger::Book;
+use crate::{history::Remembered, ledger::Book};
 
 pub const GMAIL: &str = "imap.gmail.com";
 pub const ICLOUD: &str = "imap.mail.me.com";
@@ -93,8 +94,7 @@ pub fn at_gmail(from: &str, found: &str) -> Evidence {
 /// The user's memory of earlier mail and decisions.
 pub struct World {
     ledger: Arc<Book>,
-    seen: Mutex<Vec<Observation>>,
-    read_back_to: Option<DateTime<Utc>>,
+    history: Remembered,
 }
 
 impl World {
@@ -102,29 +102,34 @@ impl World {
     pub fn new() -> Self {
         Self {
             ledger: Arc::default(),
-            seen: Mutex::default(),
-            read_back_to: Some(day(-300)),
+            history: Remembered::new(Some(day(-300))),
         }
     }
 
     pub fn just_started() -> Self {
         Self {
-            read_back_to: None,
+            history: Remembered::new(None),
             ..Self::new()
         }
     }
 
-    pub fn with(ledger: Book) -> Self {
-        Self {
-            ledger: Arc::new(ledger),
-            ..Self::new()
+    pub fn with_organisation(self, organisation: &Organisation) -> Self {
+        let saved = self.ledger.save_organisation(organisation);
+        saved.expect("no port failed");
+        self
+    }
+
+    pub fn with_objects(self, objects: &[OwnObject]) -> Self {
+        for object in objects {
+            self.ledger.save_own_object(object).expect("no port failed");
         }
+        self
     }
 
     pub fn check(&self, evidence: &Evidence) -> SenderFacts {
         let ledger = Arc::clone(&self.ledger);
         SenderCheck::new(ledger)
-            .check(evidence, self)
+            .check(evidence, &self.history)
             .expect("no port failed")
     }
 
@@ -132,7 +137,7 @@ impl World {
     pub fn receive(&self, evidence: &Evidence, days: &[i64]) {
         for (at, number) in days.iter().zip(0..) {
             let facts = self.check(evidence);
-            self.remember(Observation {
+            self.remember(&Observation {
                 key: key(&format!("{at}-{number}")),
                 at: day(*at),
                 party: facts.party,
@@ -148,7 +153,7 @@ impl World {
 
     /// The user wrote to somebody.
     pub fn wrote_to(&self, party: Party, address: &str, at: i64) {
-        self.remember(Observation {
+        self.remember(&Observation {
             key: key(&format!("sent-{at}")),
             at: day(at),
             party,
@@ -161,76 +166,21 @@ impl World {
         });
     }
 
-    fn remember(&self, observation: Observation) {
-        self.seen.lock().expect("no panic").push(observation);
-    }
-
-    fn sum(&self, before: DateTime<Utc>, concerns: impl Fn(&Observation) -> bool) -> SenderHistory {
-        let seen = self.seen.lock().expect("no panic");
-        let mut sum = SenderHistory::default();
-        for mail in seen
-            .iter()
-            .filter(|mail| mail.at < before && concerns(mail))
-        {
-            if !mail.written_to.is_empty() {
-                sum.written_to += 1;
-                continue;
-            }
-            sum.count += 1;
-            sum.first_seen.get_or_insert(mail.at);
-            sum.last_seen = Some(mail.at);
-            if mail.is_proven {
-                sum.proven += 1;
-                sum.first_proven.get_or_insert(mail.at);
-                sum.last_proven = Some(mail.at);
-            }
-            if let Some(hop) = mail.hop {
-                match sum.networks.iter_mut().find(|(known, ..)| *known == hop) {
-                    Some((_, count, _, last)) => (*count, *last) = (*count + 1, mail.at),
-                    None => sum.networks.push((hop, 1, mail.at, mail.at)),
-                }
-            }
-        }
-        sum
+    fn remember(&self, observation: &Observation) {
+        self.history.record(observation).expect("no port failed");
     }
 }
 
-impl History for World {
-    fn record(&self, observation: &Observation) -> Result<Recorded, PortError> {
-        self.remember(observation.clone());
-        Ok(Recorded::default())
-    }
-
-    fn party(&self, party: &Party, before: DateTime<Utc>) -> Result<SenderHistory, PortError> {
-        Ok(self.sum(before, |mail| mail.party == *party))
-    }
-
-    fn address(&self, address: &str, before: DateTime<Utc>) -> Result<SenderHistory, PortError> {
-        Ok(self.sum(before, |mail| {
-            mail.written_to.iter().any(|to| to == address)
-                || mail.written_to.is_empty() && mail.address == address
-        }))
-    }
-
-    fn text(&self, _: &TextKey, _: DateTime<Utc>) -> Result<Option<TextHistory>, PortError> {
-        Ok(None)
-    }
-
-    fn texts_of(
-        &self,
-        _: &Party,
-        _: DateTime<Utc>,
-        _: usize,
-    ) -> Result<Vec<TextHistory>, PortError> {
-        Ok(Vec::new())
-    }
-
-    fn read_back_to(&self, _: &AccountId) -> Result<Option<DateTime<Utc>>, PortError> {
-        Ok(self.read_back_to)
-    }
-
-    fn set_read_back_to(&self, _: &AccountId, _: DateTime<Utc>) -> Result<(), PortError> {
-        Err(PortError::NotFound("a place to write".into()))
+pub fn organisation(domains: &[&str], is_important: bool) -> Organisation {
+    Organisation {
+        id: OrganisationId::new(domains[0]),
+        name: "Host Nord".into(),
+        domains: domains.iter().map(|domain| (*domain).into()).collect(),
+        is_important,
+        may_wake: false,
+        sends_infrastructure: true,
+        panel: None,
+        answer_way: AnswerWay::Unknown,
     }
 }
 

@@ -197,7 +197,7 @@ pub struct World {
 impl World {
     pub fn new() -> Self {
         let book = Arc::new(Book::default());
-        let history = Arc::new(Remembered::new(hour(-24 * 400)));
+        let history = Arc::new(Remembered::new(Some(hour(-24 * 400))));
         let words = Arc::new(Words::default());
         let senders = Arc::new(Senders::default());
         let world = Self {

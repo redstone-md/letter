@@ -6,18 +6,48 @@ use letter_attention::{
     TextKey,
 };
 
-/// The history of all mail, in memory.
+/// Earlier mail in memory, with the promises of the port.
 pub struct Remembered {
     seen: Mutex<Vec<Observation>>,
     pub read_back_to: Mutex<Option<DateTime<Utc>>>,
 }
 
 impl Remembered {
-    pub fn new(read_back_to: DateTime<Utc>) -> Self {
+    pub fn new(read_back_to: Option<DateTime<Utc>>) -> Self {
         Self {
             seen: Mutex::default(),
-            read_back_to: Mutex::new(Some(read_back_to)),
+            read_back_to: Mutex::new(read_back_to),
         }
+    }
+
+    fn sum(&self, before: DateTime<Utc>, concerns: impl Fn(&Observation) -> bool) -> SenderHistory {
+        let mut seen = self.seen.lock().expect("history").clone();
+        seen.sort_by_key(|mail| mail.at);
+        let mut sum = SenderHistory::default();
+        for mail in seen
+            .iter()
+            .filter(|mail| mail.at < before && concerns(mail))
+        {
+            if !mail.written_to.is_empty() {
+                sum.written_to += 1;
+                continue;
+            }
+            sum.count += 1;
+            sum.first_seen.get_or_insert(mail.at);
+            sum.last_seen = Some(mail.at);
+            if mail.is_proven {
+                sum.proven += 1;
+                sum.first_proven.get_or_insert(mail.at);
+                sum.last_proven = Some(mail.at);
+            }
+            if let Some(hop) = mail.hop {
+                match sum.networks.iter_mut().find(|(known, ..)| *known == hop) {
+                    Some((_, count, _, last)) => (*count, *last) = (*count + 1, mail.at),
+                    None => sum.networks.push((hop, 1, mail.at, mail.at)),
+                }
+            }
+        }
+        sum
     }
 
     fn texts(
@@ -58,19 +88,21 @@ impl History for Remembered {
     }
 
     fn party(&self, party: &Party, before: DateTime<Utc>) -> Result<SenderHistory, PortError> {
-        let seen = self.seen.lock().expect("history");
-        let count = seen
-            .iter()
-            .filter(|it| it.at < before && it.party == *party)
-            .count();
-        Ok(SenderHistory {
-            count: u32::try_from(count).expect("few mails"),
-            ..SenderHistory::default()
-        })
+        Ok(self.sum(before, |mail| {
+            // Whom the user wrote to stands in the addresses.
+            mail.party == *party
+                || mail.written_to.iter().any(|to| match party {
+                    Party::Organisation(id) => to.ends_with(&format!("@{}", id.as_str())),
+                    Party::Person(address) => to == address,
+                })
+        }))
     }
 
-    fn address(&self, _: &str, _: DateTime<Utc>) -> Result<SenderHistory, PortError> {
-        Ok(SenderHistory::default())
+    fn address(&self, address: &str, before: DateTime<Utc>) -> Result<SenderHistory, PortError> {
+        Ok(self.sum(before, |mail| {
+            mail.written_to.iter().any(|to| to == address)
+                || mail.written_to.is_empty() && mail.address == address
+        }))
     }
 
     fn text(&self, key: &TextKey, before: DateTime<Utc>) -> Result<Option<TextHistory>, PortError> {

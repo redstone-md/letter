@@ -1,13 +1,14 @@
 //! Placement through the public interface, with hand-made words and senders and
 //! stores in memory. All mail is invented.
 
-mod buried_ticket;
 mod cases;
 mod closing;
 mod decisions;
+#[path = "../memory/history.rs"]
 mod history;
 mod invitations;
 mod late_mail;
+#[path = "../memory/ledger.rs"]
 mod ledger;
 mod mail;
 mod raise_rules;

@@ -5,9 +5,11 @@
 mod alerts;
 #[path = "sender/forged.rs"]
 mod forged;
+#[path = "memory/history.rs"]
+mod history;
 #[path = "sender/honest.rs"]
 mod honest;
-#[path = "sender/ledger.rs"]
+#[path = "memory/ledger.rs"]
 mod ledger;
 #[path = "sender/own.rs"]
 mod own;

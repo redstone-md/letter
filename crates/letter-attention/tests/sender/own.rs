@@ -3,23 +3,17 @@
 use letter_attention::{Evidence, ObjectKind, OwnObject, Proof, Standing};
 use letter_core::{Address, AddressPattern};
 
-use crate::{
-    ledger::Book,
-    world::{OWN, OWN_MX, World, at_gmail, mail, received},
-};
+use crate::world::{OWN, OWN_MX, World, at_gmail, mail, received};
 
 fn world() -> World {
     let object = |kind, value: &str| OwnObject {
         kind,
         value: value.into(),
     };
-    World::with(Book {
-        objects: vec![
-            object(ObjectKind::Address, "192.0.2.14"),
-            object(ObjectKind::Host, "web-1"),
-        ],
-        ..Book::default()
-    })
+    World::new().with_objects(&[
+        object(ObjectKind::Address, "192.0.2.14"),
+        object(ObjectKind::Host, "web-1"),
+    ])
 }
 
 fn from_web_1(sender: &str) -> Evidence {
