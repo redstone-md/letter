@@ -1,24 +1,23 @@
 use std::ops::Range;
 
 use gpui::{
-    AnyElement, Context, Div, Entity, Focusable, FontWeight, ScrollStrategy,
-    UniformListScrollHandle, Window, div, prelude::*, uniform_list,
+    AnyElement, Context, Div, Entity, Focusable, ScrollStrategy, UniformListScrollHandle, Window,
+    div, prelude::*, uniform_list,
 };
-use letter_mail::{FolderRole, MailScope, MessageId};
+use letter_mail::MessageId;
 use letter_settings::Density;
 use rust_i18n::t;
 
 use super::{
     list_entries::{Entry, by_day, line_of, plain},
+    list_lines::{day_line, older_line},
     message_row::{MessageRow, RowStyle},
 };
 use crate::{
     accounts::{fault_line, last_check, summary},
-    attention::TextLink,
     messenger::ChatRow,
     session::{ListKey, Session},
     shared::{
-        palette::Palette,
         plural::grouped,
         ui::{IconName, SmoothScroll, TextField, TextFieldEvent, TypeScale, dp, empty_state},
     },
@@ -91,6 +90,10 @@ impl ListPane {
             self.entries.push(Entry::Cut);
         }
         self.entries.extend(older_line(session));
+        if session.shows_drafts() {
+            let here = 0..session.writing.drafts.len();
+            self.entries.splice(0..0, here.map(Entry::Draft));
+        }
         if mail.listed != self.shown {
             self.shown = mail.listed.clone();
             self.smooth.stop();
@@ -181,6 +184,10 @@ impl ListPane {
                     };
                     Some(day_line(&text, style, cx).into_any_element())
                 }
+                Entry::Draft(index) => {
+                    let draft = session.writing.drafts.get(*index)?.clone();
+                    Some(self.draft_row(*index, draft, style, cx).into_any_element())
+                }
                 Entry::Older(count) => Some(self.older(*count, style, cx).into_any_element()),
                 Entry::Row(index) if session.is_messenger() => {
                     self.chat_row(*index, is_compact, session)
@@ -205,26 +212,6 @@ impl ListPane {
             .collect()
     }
 
-    fn older(&self, count: u64, style: RowStyle, cx: &Context<Self>) -> Div {
-        let open = cx.listener(|this, _, _, cx| {
-            this.session.update(cx, |session, cx| {
-                session.open_older_unread(session.mail.account_filter.clone(), cx);
-            });
-        });
-        let words = t!("first_look.older_line", count = grouped(count));
-        div()
-            .w_full()
-            .h(dp(style.height()))
-            .pl(dp(24.))
-            .pr(dp(24.))
-            .flex()
-            .items_center()
-            .gap(dp(12.))
-            .text_color(Palette::of(cx).muted)
-            .child(div().truncate().child(words.into_owned()))
-            .child(TextLink::new("open-older", t!("act.open"), open))
-    }
-
     fn chat_row(&self, index: usize, is_compact: bool, session: &Session) -> Option<AnyElement> {
         let chat = session.mail.chats.get(index)?.clone();
         let open = session.mail.open_chat.as_ref();
@@ -237,37 +224,6 @@ impl ListPane {
         };
         Some(row.into_any_element())
     }
-}
-
-/// The end of the inbox leads to unread mail that does not count any more.
-fn older_line(session: &Session) -> Option<Entry> {
-    let mail = &session.mail;
-    let is_inbox = matches!(
-        mail.scope,
-        MailScope::Role {
-            role: FolderRole::Inbox,
-            ..
-        }
-    );
-    let is_here = is_inbox && mail.query.is_empty() && !session.is_messenger();
-    let count = session.older_unread(mail.account_filter.as_ref());
-    (is_here && count > 0).then_some(Entry::Older(count))
-}
-
-fn day_line(day: &str, style: RowStyle, cx: &Context<ListPane>) -> Div {
-    div()
-        .w_full()
-        .h(dp(style.height()))
-        .pl(dp(24.))
-        .pb(dp(4.))
-        .flex()
-        .items_end()
-        .border_b_1()
-        .border_color(Palette::of(cx).border)
-        .type_note()
-        .font_weight(FontWeight::MEDIUM)
-        .text_color(Palette::of(cx).ink)
-        .child(day.to_owned())
 }
 
 impl Render for ListPane {

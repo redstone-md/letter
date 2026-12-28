@@ -2,18 +2,12 @@
 
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, TimeDelta, Utc};
+use chrono::{DateTime, Utc};
 use letter_accounts::{Account, AccountId};
 use letter_attention::PortError;
-use letter_mail::{
-    AccountState, Failure, FailureKind, FolderHealth, FolderRole, HealthLog, SyncEvent,
-};
+use letter_mail::{AccountState, FailureKind, HealthLog, SyncEvent};
 
-/// Without any report for so long a mailbox counts as not read, although
-/// nothing failed.
-const SILENT: TimeDelta = TimeDelta::minutes(15);
-/// Mailboxes are looked at every minute while the computer is awake.
-const ASLEEP: TimeDelta = TimeDelta::minutes(5);
+use super::mailbox::Mailbox;
 
 /// The state of every mailbox. Events change it, and the caretaker's minute
 /// lets time change it; nothing is asked again and again.
@@ -22,21 +16,6 @@ pub struct HealthState {
     /// Accounts that are being read right now.
     pub syncing: HashSet<AccountId>,
     mailboxes: HashMap<AccountId, Mailbox>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Mailbox {
-    pub state: AccountState,
-    /// Every folder with its own last success, error and next try.
-    pub folders: Vec<FolderHealth>,
-    /// Messages read and messages the server has, while old mail is read.
-    pub progress: Option<(u64, u64)>,
-    /// Enough was read for today; old mail goes on then.
-    pub paused_until: Option<DateTime<Utc>>,
-    /// The last sign of life of the work on it: a report, the start, or the
-    /// end of a sleep.
-    heard_at: DateTime<Utc>,
-    refreshed_at: DateTime<Utc>,
 }
 
 /// One line for the state of all mailboxes: "11 of 12 accounts read, oldest
@@ -52,72 +31,6 @@ pub struct HealthSummary {
     pub not_read: Vec<AccountId>,
     /// All of them fail for this one reason, which is one line instead.
     pub common_reason: Option<FailureKind>,
-}
-
-impl Mailbox {
-    fn new(folders: Vec<FolderHealth>, now: DateTime<Utc>) -> Self {
-        Self {
-            state: AccountState::of(&folders, None, now),
-            folders,
-            progress: None,
-            paused_until: None,
-            heard_at: now,
-            refreshed_at: now,
-        }
-    }
-
-    fn folder(&self, role: FolderRole) -> Option<&FolderHealth> {
-        self.folders.iter().find(|folder| folder.role == role)
-    }
-
-    /// The last complete answer of the inbox.
-    pub fn last_read(&self) -> Option<DateTime<Utc>> {
-        self.folder(FolderRole::Inbox)?.last_ok
-    }
-
-    pub fn spam_last_read(&self) -> Option<DateTime<Utc>> {
-        self.folder(FolderRole::Spam)?.last_ok
-    }
-
-    /// Why the inbox is not read.
-    pub fn failure(&self) -> Option<&Failure> {
-        self.folder(FolderRole::Inbox)?.failure.as_ref()
-    }
-
-    /// Folders that the server does not open, by their names there.
-    pub fn refused_folders(&self) -> impl Iterator<Item = &str> {
-        let is_refused = |failure: &Failure| failure.kind == FailureKind::FolderRefused;
-        self.folders
-            .iter()
-            .filter(move |folder| folder.failure.as_ref().is_some_and(is_refused))
-            .map(|folder| folder.remote_name.as_str())
-    }
-
-    /// False when silence from this mailbox means nothing.
-    pub fn is_read(&self) -> bool {
-        !matches!(self.state, AccountState::NotRead { .. })
-    }
-
-    /// True when people would see a difference.
-    fn refresh(&mut self, now: DateTime<Utc>) -> bool {
-        if self.paused_until.is_some_and(|until| until <= now) {
-            self.paused_until = None;
-        }
-        let is_awake = (now - self.refreshed_at).abs() < ASLEEP;
-        if !is_awake || self.heard_at > now {
-            self.heard_at = now;
-        }
-        self.refreshed_at = now;
-        let mut state = AccountState::of(&self.folders, self.progress, now);
-        if matches!(state, AccountState::CatchingUp { .. }) && now - self.heard_at >= SILENT {
-            // Whatever hangs did not even fail, and says nothing about itself.
-            state = AccountState::NotRead {
-                since: self.last_read(),
-                reason: FailureKind::Timeout,
-            };
-        }
-        std::mem::replace(&mut self.state, state) != self.state
-    }
 }
 
 impl HealthState {
@@ -243,6 +156,9 @@ impl HealthState {
 
 #[cfg(test)]
 mod tests {
+    use chrono::TimeDelta;
+    use letter_mail::{Failure, FolderHealth, FolderRole};
+
     use super::*;
 
     fn inbox(account: &AccountId, now: DateTime<Utc>) -> FolderHealth {

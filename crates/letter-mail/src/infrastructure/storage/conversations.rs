@@ -3,7 +3,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use super::{
     MailStore,
-    messages::rfc_hash,
+    derived::rfc_hash,
     queries::{MESSAGE_COLUMNS, message_from_row},
     rows::{SUMMARY_COLUMNS, SUMMARY_TABLES, date_from},
 };

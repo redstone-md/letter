@@ -52,6 +52,14 @@ impl Decisions {
         }
         for case in &before.cases {
             self.work.restore(case)?;
+            // The answer of the user, read just before, had closed it already.
+            // Whoever takes Done back wants to see it all the same.
+            if receipt.command == Command::Done
+                && let Some(case) = self.work.case(case.id())?
+                && case.state == CaseState::Done
+            {
+                self.reopen(&case, Act::Done, now)?;
+            }
         }
         match &before.wait {
             Some(wait) => {

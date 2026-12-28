@@ -17,6 +17,8 @@ why:
   loading: "looking how far it reaches…"
   no_reason: "No reason was noted for this mail."
 reason:
+  answered_today: "you answered today at %{time}"
+  answered: "you answered on %{date} at %{time}"
   loss_by_date: "threatens a loss by a date: %{words}"
   loss: "threatens a loss: %{words}"
   date: "names a date: %{words}"

@@ -13,6 +13,8 @@ pub enum Entry {
     Row(usize),
     /// The list ends here although there is more mail.
     Cut,
+    /// The position of a draft that is on this computer only.
+    Draft(usize),
     /// Unread mail from before the start date, which has a list of its own.
     Older(u64),
 }

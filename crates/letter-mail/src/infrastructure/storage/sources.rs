@@ -3,8 +3,8 @@ use rusqlite::{Connection, OptionalExtension, params};
 use super::{
     MailStore,
     contents::insert_content,
+    derived::{now, preview},
     html::insert_html,
-    messages::{now, preview},
     search::index_message,
 };
 use crate::domain::{

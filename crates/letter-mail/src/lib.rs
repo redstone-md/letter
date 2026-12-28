@@ -20,6 +20,7 @@ pub use application::{
 };
 pub use domain::{
     conversation::{Chat, ConversationKeys},
+    correspondent::{Correspondent, Exchange},
     draft::Draft,
     error::MailError,
     folder::{FolderId, FolderRole, MailFolder},
@@ -27,6 +28,7 @@ pub use domain::{
         AccountState, DailyTraffic, Failure, FailureKind, FolderCoverage, FolderHealth,
         RemoteCounts,
     },
+    kept_draft::{KeptDraft, StoredDraft},
     message::{
         AttachedFile, HtmlBody, IncomingMessage, InlineImage, Message, MessageId, MessageState,
         MessageSummary, PendingMessage, ReadStage, ThreadMember,

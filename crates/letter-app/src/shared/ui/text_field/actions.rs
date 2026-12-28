@@ -35,6 +35,8 @@ actions!(
 );
 
 pub(super) const KEY_CONTEXT: &str = "TextField";
+/// The field has no text: keys that work on text have nothing to do in it.
+pub(super) const EMPTY_CONTEXT: &str = "TextField empty";
 
 pub fn bind_keys(cx: &mut App) {
     let context = Some(KEY_CONTEXT);

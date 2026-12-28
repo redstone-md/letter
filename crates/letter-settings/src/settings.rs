@@ -31,6 +31,15 @@ pub enum Layout {
     Split,
 }
 
+/// How new messages begin.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, rename_all = "kebab-case")]
+pub struct WritingSettings {
+    /// The own address they leave from when nothing better is known. `None`
+    /// stands for the first account.
+    pub main_address: Option<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "kebab-case")]
 pub struct Appearance {
@@ -136,4 +145,5 @@ pub struct Settings {
     pub sign_in: SignInSettings,
     pub notifications: NotificationSettings,
     pub start: StartSettings,
+    pub writing: WritingSettings,
 }

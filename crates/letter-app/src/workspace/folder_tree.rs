@@ -156,7 +156,7 @@ impl Sidebar {
                 account: account.cloned(),
                 role,
             };
-            let drafts = session.mail.drafts();
+            let drafts = session.mail.drafts() + session.writing.drafts.len() as u64;
             let is_counted = role == FolderRole::Drafts && account.is_none() && drafts > 0;
             let line = row(role.as_str().to_owned(), role_icon(role), label, scope).trailing(
                 if is_counted {

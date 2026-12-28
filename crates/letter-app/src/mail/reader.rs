@@ -15,7 +15,7 @@ use super::{
     wire::Wire,
 };
 use crate::{
-    session::{ModuleOutput, Session},
+    session::{AfterSending, ModuleOutput, Session},
     shared::{
         keys::shortcut,
         palette::Palette,
@@ -30,6 +30,8 @@ pub(super) const COLUMN: f32 = 860.;
 pub struct Reader {
     pub(super) session: Entity<Session>,
     reply: Entity<TextField>,
+    /// What the user chose to happen to the case once it is answered.
+    pub(super) after: Option<AfterSending>,
     pub(super) files: Entity<AttachmentTray>,
     /// Thread the reply text belongs to.
     thread_key: Option<String>,
@@ -73,6 +75,7 @@ impl Reader {
             session,
             files,
             reply,
+            after: None,
             thread_key: None,
             unfolded: HashSet::new(),
             unfolded_passages: HashSet::new(),
@@ -101,6 +104,7 @@ impl Reader {
             .map(|message| message.thread_key.clone());
         if key != self.thread_key {
             self.thread_key = key;
+            self.after = None;
             self.unfolded.clear();
             self.unfolded_passages.clear();
             self.card = CaseCard::default();
@@ -130,8 +134,9 @@ impl Reader {
         let body = self.reply.read(cx).text().to_owned();
         let (reply, files) = (self.reply.clone(), self.files.clone());
         let paths = files.read(cx).paths();
+        let after = self.after_sending();
         self.session.update(cx, |session, cx| {
-            session.reply(&body, paths, cx, move |cx| {
+            session.reply(&body, paths, after, cx, move |cx| {
                 files.update(cx, AttachmentTray::clear);
                 reply.update(cx, |reply, cx| reply.set_text("", cx));
             });
@@ -158,6 +163,9 @@ impl Reader {
                     .flex_wrap()
                     .items_end()
                     .gap(dp(8.))
+                    .when(has_files || has_text, |this| {
+                        this.children(self.after_line(cx))
+                    })
                     .when(has_files, |this| {
                         this.child(div().w_full().child(self.files.clone()))
                     })

@@ -1,5 +1,6 @@
 //! The list, the open thread and the composer.
 
+mod after_sending;
 mod attachments;
 mod case_card;
 mod composer;
@@ -10,6 +11,7 @@ mod link_card;
 mod link_row;
 mod list_entries;
 mod list_head;
+mod list_lines;
 mod list_pane;
 mod marked_text;
 mod message_notes;
@@ -21,6 +23,7 @@ mod passage;
 mod quick_actions;
 mod reader;
 mod reading_page;
+mod recipients;
 mod row_slots;
 mod sources;
 mod toolbar;

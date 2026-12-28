@@ -17,6 +17,8 @@ why:
   loading: "смотрю, что это затронет…"
   no_reason: "Причина для этого письма не записана."
 reason:
+  answered_today: "вы ответили сегодня в %{time}"
+  answered: "вы ответили %{date} в %{time}"
   loss_by_date: "грозит потерей к сроку: %{words}"
   loss: "грозит потерей: %{words}"
   date: "называет срок: %{words}"

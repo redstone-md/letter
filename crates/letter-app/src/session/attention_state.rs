@@ -13,9 +13,10 @@ use letter_attention::{CaseId, ReturnItem};
 use tokio::sync::Mutex;
 
 pub use super::board_rows::{
-    AskedRow, Board, CameBack, CameBackWhy, CaseRow, DaySummary, DueTime, LaterRow, People,
-    PersonRow, Unclear, UnclearEntry, UnclearRow, UnreadPile,
+    Board, CameBack, CameBackWhy, CaseRow, DaySummary, DueTime, People, PersonRow, Unclear,
+    UnclearEntry, UnclearRow, UnreadPile,
 };
+pub use super::waiting_rows::{AskedRow, LaterRow};
 use crate::app::triage::{Balance, Receipt};
 
 /// The state behind the attention pages. `Session::attention`.

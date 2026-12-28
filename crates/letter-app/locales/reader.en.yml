@@ -167,3 +167,8 @@ meeting:
     many: "%{count} times"
   until: "until %{date}"
   no_end: "without an end"
+reply:
+  after: "After sending:"
+  close: "close the case"
+  keep: "keep it on Now"
+  wait: "wait for their answer, until %{date} at most"

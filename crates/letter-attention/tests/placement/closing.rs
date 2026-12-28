@@ -1,10 +1,12 @@
 //! When a mail of the other side ends a case (5.4).
 
-use letter_attention::{CaseState, ClosedBy, Place, ReasonValue, Rule, Standing};
+use letter_attention::{
+    Act, CaseState, ClosedBy, Ledger, Place, ReasonValue, Rule, Standing, Target,
+};
 
 use crate::{
     mail::{HOST, Mail, hour},
-    world::{KNOWN, World, says},
+    world::{FRIEND, KNOWN, World, says},
 };
 
 fn open_ticket(world: &World) -> Mail {
@@ -89,4 +91,28 @@ fn a_new_mail_reopens_a_settled_case_and_an_old_one_does_not() {
     assert_eq!(placement.place, Place::NeedsMe);
     assert_eq!(world.case_of(&ticket).state, CaseState::NeedsMe);
     assert_eq!(world.case_of(&ticket).messages.len(), 3);
+}
+
+/// The copy in the Sent folder is read after the user took the end back.
+#[test]
+fn an_end_that_was_taken_back_does_not_come_again_with_the_sent_copy() {
+    let mira = "mira@freemail.example";
+    for is_taken_back in [false, true] {
+        let world = World::new();
+        world.knows(mira, Standing::Proven, FRIEND);
+        let question = Mail::new(mira, hour(0), "Friday", "Does Friday suit you?");
+        world.deliver(&question);
+        let answer = Mail::sent(mira, hour(1), "Re: Friday").in_thread_of(&question);
+        if is_taken_back {
+            let case = Target::Case(world.case_of(&question).id);
+            world.decide(hour(2), Act::Done, case);
+            let line = world.book.journal(1).expect("read").remove(0);
+            world.book.undo(line.id, hour(3)).expect("taken back");
+        }
+
+        world.deliver(&answer);
+
+        let is_open = world.case_of(&question).state == CaseState::NeedsMe;
+        assert_eq!(is_open, is_taken_back);
+    }
 }

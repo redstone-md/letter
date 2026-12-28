@@ -2,7 +2,15 @@ _version: 1
 compose:
   body: Write your message
   from: from %{address}
-  leave: Finish later
+  leave: Keep in Drafts
+  keeps: Kept in Drafts while you write
+  kept: Kept in Drafts
+  delete: Delete draft
+  deleted: Draft deleted
+  only_here: only here
+  no_recipient: No recipient yet
+  files_gone: "These files are not there any more: %{files}"
+  cc: Copy
   subject: Subject
   title: New message
   to: To

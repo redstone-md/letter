@@ -60,7 +60,7 @@ impl Workspace {
             .on_action(cx.listener(Self::reply))
             .on_action(cx.listener(Self::open_current))
             .on_action(cx.listener(|this, _: &Compose, window, cx| {
-                this.update(cx, |session, cx| session.show(Page::Compose, cx));
+                this.update(cx, |session, cx| session.compose(None, cx));
                 this.composer
                     .update(cx, |composer, cx| composer.focus_first(window, cx));
             }))

@@ -8,6 +8,7 @@ use crate::{copies::Copies, error::WorkError};
 const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/001_first.sql"),
     include_str!("../migrations/002_signals.sql"),
+    include_str!("../migrations/003_drafts.sql"),
 ];
 
 /// The layout a program knows and the way to it.

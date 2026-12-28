@@ -7,6 +7,7 @@ mod case_facts;
 mod cases;
 mod columns;
 mod decisions;
+mod drafts;
 mod health;
 mod history;
 mod kept;

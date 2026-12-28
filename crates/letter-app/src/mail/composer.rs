@@ -1,166 +1,268 @@
-use gpui::{Context, Entity, Focusable, Window, div, prelude::*, px};
-use letter_mail::{Address, Draft};
+//! Writes a new message. What is typed is kept as a draft all the time.
+
+mod sender;
+mod sheet;
+
+use std::time::Duration;
+
+use chrono::Utc;
+use gpui::{Context, Entity, Focusable, Task, Window, prelude::*};
+use letter_mail::{Address, Draft, KeptDraft, StoredDraft};
 use rust_i18n::t;
 
-use super::{AttachmentTray, accept_files, attach_button};
+use super::{AttachmentTray, recipients::RecipientField};
 use crate::{
-    session::Session,
-    shared::{
-        keys::shortcut,
-        palette::Palette,
-        ui::{Button, IconName, TextField, TextFieldEvent, TypeScale, dp},
-    },
+    session::{Page, Session, blank},
+    shared::ui::{TextField, TextFieldEvent},
 };
 
-/// Writes a new message.
+/// A pause in typing after which the draft is stored.
+const PAUSE: Duration = Duration::from_secs(2);
+
 pub struct Composer {
     session: Entity<Session>,
-    to: Entity<TextField>,
+    /// The draft in the fields, as it was stored last.
+    kept: StoredDraft,
+    /// The own address the user chose; `None` follows the recipient.
+    from: Option<String>,
+    is_choosing_sender: bool,
+    to: Entity<RecipientField>,
+    cc: Entity<RecipientField>,
+    has_cc: bool,
     subject: Entity<TextField>,
     body: Entity<TextField>,
     files: Entity<AttachmentTray>,
+    is_open: bool,
+    keeping: Task<()>,
 }
 
 impl Composer {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
-        cx.observe(&session, |_, _, cx| cx.notify()).detach();
-        let to = cx.new(|cx| TextField::new(t!("compose.to"), cx));
+        cx.observe(&session, Self::follow_session).detach();
+        let recipients = |label: &str, cx: &mut Context<Self>| {
+            let field =
+                cx.new(|cx| RecipientField::new(session.clone(), t!(label).into_owned(), cx));
+            cx.subscribe(&field, |this, _, _: &TextFieldEvent, cx| this.touch(cx))
+                .detach();
+            field
+        };
+        let to = recipients("compose.to", cx);
+        let cc = recipients("compose.cc", cx);
         let subject = cx.new(|cx| TextField::new(t!("compose.subject"), cx));
         let body = cx.new(|cx| {
             TextField::new(t!("compose.body"), cx)
                 .multiline(false)
                 .frameless()
         });
-        for field in [&to, &subject, &body] {
-            cx.observe(field, |_, _, cx| cx.notify()).detach();
-        }
+        cx.subscribe(&subject, |this, _, _: &TextFieldEvent, cx| this.touch(cx))
+            .detach();
         cx.subscribe(&body, |this, _, event: &TextFieldEvent, cx| {
             if *event == TextFieldEvent::Submitted && this.is_ready(cx) {
-                this.send(cx);
+                return this.send(cx);
             }
+            this.touch(cx);
         })
         .detach();
         let files = cx.new(|_| AttachmentTray::new(session.clone()));
-        cx.observe(&files, |_, _, cx| cx.notify()).detach();
+        cx.observe(&files, |this, _, cx| this.touch(cx)).detach();
         Self {
             session,
-            files,
+            kept: blank(),
+            from: None,
+            is_choosing_sender: false,
             to,
+            cc,
+            has_cc: false,
             subject,
             body,
+            files,
+            is_open: false,
+            keeping: Task::ready(()),
         }
     }
 
     pub fn focus_first(&self, window: &mut Window, cx: &mut Context<Self>) {
-        window.focus(&self.to.focus_handle(cx), cx);
+        let is_begun = !self.to.read(cx).text(cx).is_empty();
+        let field = if is_begun {
+            self.body.focus_handle(cx)
+        } else {
+            self.to.focus_handle(cx)
+        };
+        window.focus(&field, cx);
     }
 
-    fn draft(&self, cx: &Context<Self>) -> Draft {
-        Draft {
-            to: Address::parse_list(self.to.read(cx).text()),
-            subject: self.subject.read(cx).text().trim().to_owned(),
-            body: self.body.read(cx).text().to_owned(),
-            ..Draft::default()
+    /// Leaving the page by any way puts the draft away; another one takes its
+    /// place when it is asked for.
+    fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
+        let is_open = session.read(cx).page == Page::Compose;
+        let next = session.update(cx, |session, _| session.writing.to_open.take());
+        if self.is_open && (!is_open || next.is_some()) {
+            self.keep(true, cx);
+        }
+        self.is_open = is_open;
+        if let Some(next) = next {
+            self.fill(next, cx);
+        }
+        cx.notify();
+    }
+
+    fn fill(&mut self, next: StoredDraft, cx: &mut Context<Self>) {
+        let draft = next.draft.clone();
+        self.kept = next;
+        self.from = Some(draft.from).filter(|from| !from.is_empty());
+        self.is_choosing_sender = false;
+        self.has_cc = !draft.cc.is_empty();
+        self.to
+            .update(cx, |field, cx| field.set_text(&draft.to, cx));
+        self.cc
+            .update(cx, |field, cx| field.set_text(&draft.cc, cx));
+        self.subject
+            .update(cx, |field, cx| field.set_text(&draft.subject, cx));
+        self.body
+            .update(cx, |field, cx| field.set_text(&draft.body, cx));
+        let gone = self
+            .files
+            .update(cx, |files, cx| files.replace(&draft.files, cx));
+        if !gone.is_empty() {
+            let words = t!("compose.files_gone", files = gone.join(", ")).into_owned();
+            self.session
+                .update(cx, |session, _| session.report(anyhow::anyhow!(words)));
         }
     }
 
+    /// What stands in the fields now.
+    fn written(&self, cx: &Context<Self>) -> KeptDraft {
+        KeptDraft {
+            from: self.from.clone().unwrap_or_default(),
+            to: self.to.read(cx).text(cx).to_owned(),
+            cc: self.cc.read(cx).text(cx).to_owned(),
+            subject: self.subject.read(cx).text().to_owned(),
+            body: self.body.read(cx).text().to_owned(),
+            files: self.files.read(cx).paths(),
+        }
+    }
+
+    fn touch(&mut self, cx: &mut Context<Self>) {
+        self.keeping = cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(PAUSE).await;
+            this.update(cx, |this, cx| {
+                // The one that is on its way out goes when it is sent.
+                if this.is_open && this.session.read(cx).sending.is_none() {
+                    this.keep(false, cx);
+                }
+            })
+            .ok();
+        });
+        cx.notify();
+    }
+
+    /// Stores what is written, if it is anything new.
+    fn keep(&mut self, is_leaving: bool, cx: &mut Context<Self>) {
+        self.keeping = Task::ready(());
+        let written = self.written(cx);
+        let known = &self.session.read(cx).writing.drafts;
+        let is_known = known.iter().any(|draft| draft.id == self.kept.id);
+        let is_same = is_known && written == self.kept.draft;
+        if written.is_empty() {
+            if is_known {
+                let id = self.kept.id;
+                self.session
+                    .update(cx, |session, cx| session.drop_draft(id, cx));
+            }
+            return;
+        }
+        if is_same && !is_leaving {
+            return;
+        }
+        self.kept.draft = written;
+        if !is_same {
+            self.kept.changed_at = Utc::now();
+        }
+        let draft = self.kept.clone();
+        self.session.update(cx, |session, cx| {
+            session.keep_draft(draft, is_leaving, cx);
+        });
+    }
+
+    fn first_recipient(&self, cx: &Context<Self>) -> Option<String> {
+        let to = Address::parse_list(self.to.read(cx).text(cx));
+        to.first().map(|address| address.email.clone())
+    }
+
+    /// The own address that it would leave from now.
+    fn sender(&self, cx: &Context<Self>) -> String {
+        let session = self.session.read(cx);
+        let chosen = self.from.clone();
+        chosen
+            .filter(|address| session.account_with(address).is_some())
+            .unwrap_or_else(|| session.sender_for(self.first_recipient(cx).as_deref()))
+    }
+
     fn is_ready(&self, cx: &Context<Self>) -> bool {
-        let draft = self.draft(cx);
-        !draft.to.is_empty()
-            && (!self.files.read(cx).is_empty() || !draft.body.trim().is_empty())
+        let written = self.written(cx);
+        !Address::parse_list(&written.to).is_empty()
+            && !(written.files.is_empty() && written.body.trim().is_empty())
             && self.session.read(cx).sending.is_none()
     }
 
     fn send(&mut self, cx: &mut Context<Self>) {
-        let draft = self.draft(cx);
-        let fields = [self.to.clone(), self.subject.clone(), self.body.clone()];
-        let files = self.files.clone();
-        let paths = files.read(cx).paths();
+        let sender = self.sender(cx);
+        // Until it is out it is a draft like any other.
+        self.keep(false, cx);
+        let written = self.kept.draft.clone();
+        let id = self.kept.id;
+        let session = self.session.read(cx);
+        let Some(account) = session.account_with(&sender) else {
+            return;
+        };
+        let from = session.account(&account).and_then(|known| {
+            let is_main = known.address.eq_ignore_ascii_case(&sender);
+            let own = known.addresses.iter();
+            let mut own = own.filter(|own| own.pattern.matches(&sender));
+            let name = own.next().map(|own| own.name.clone());
+            let name = name.filter(|name| !name.is_empty());
+            let name = name.unwrap_or_else(|| known.name.clone());
+            (!is_main).then(|| Address::new(&name, &sender))
+        });
+        let draft = Draft {
+            from,
+            to: Address::parse_list(&written.to),
+            cc: Address::parse_list(&written.cc),
+            subject: written.subject.trim().to_owned(),
+            body: written.body,
+            ..Draft::default()
+        };
+        let this = cx.weak_entity();
         self.session.update(cx, |session, cx| {
-            session.send_new(draft, paths, cx, move |cx| {
-                files.update(cx, AttachmentTray::clear);
-                for field in fields {
-                    field.update(cx, |field, cx| field.set_text("", cx));
+            session.send_new(&account, draft, written.files, cx, move |session, cx| {
+                session.drop_draft(id, cx);
+                // Another draft may have taken its place meanwhile.
+                let is_shown = this
+                    .read_with(cx, |this, _| this.kept.id == id)
+                    .unwrap_or_default();
+                if !is_shown {
+                    return;
+                }
+                session.writing.to_open = Some(blank());
+                this.update(cx, |this, _| this.is_open = false).ok();
+                if session.page == Page::Compose {
+                    session.page = session.ground;
                 }
             });
         });
     }
-}
 
-impl Render for Composer {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let palette = Palette::of(cx);
-        let has_files = !self.files.read(cx).is_empty();
-        let is_ready = self.is_ready(cx);
-        let sender = self
-            .session
-            .read(cx)
-            .current_account()
-            .map(|account| account.address.clone())
-            .unwrap_or_default();
-        accept_files(div(), &self.files, cx)
-            .size_full()
-            .p(dp(24.))
-            .flex()
-            .flex_col()
-            .gap(dp(12.))
-            .type_body()
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(dp(8.))
-                    .child(
-                        div()
-                            .flex_1()
-                            .type_title()
-                            .child(t!("compose.title").into_owned()),
-                    )
-                    .child(
-                        div()
-                            .type_body()
-                            .text_color(palette.muted)
-                            .child(t!("compose.from", address = sender).into_owned()),
-                    ),
-            )
-            .child(self.to.clone())
-            .child(self.subject.clone())
-            .child(
-                div()
-                    .id("compose-body")
-                    .flex_1()
-                    .min_h_0()
-                    .p(dp(12.))
-                    .overflow_y_scroll()
-                    .rounded(px(7.))
-                    .border_1()
-                    .border_color(palette.bar)
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        window.focus(&this.body.focus_handle(cx), cx);
-                    }))
-                    .child(self.body.clone()),
-            )
-            .when(has_files, |this| this.child(self.files.clone()))
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(dp(8.))
-                    .child(attach_button(&self.files))
-                    .child(div().flex_1())
-                    .child(
-                        Button::new("send", t!("action.send"))
-                            .icon(IconName::Send)
-                            .key(shortcut("↵"))
-                            .primary()
-                            .disabled(!is_ready)
-                            .on_click(cx.listener(|this, _, _, cx| this.send(cx))),
-                    )
-                    .child(Button::new("leave-compose", t!("compose.leave")).on_click(
-                        cx.listener(|this, _, _, cx| {
-                            this.session.update(cx, Session::show_home);
-                        }),
-                    )),
-            )
+    fn delete(&mut self, cx: &mut Context<Self>) {
+        self.keeping = Task::ready(());
+        let mut draft = self.kept.clone();
+        draft.draft = self.written(cx);
+        self.is_open = false;
+        self.session.update(cx, |session, cx| {
+            session.writing.to_open = Some(blank());
+            session.show_home(cx);
+            if !draft.draft.is_empty() {
+                session.delete_draft(draft, cx);
+            }
+        });
     }
 }

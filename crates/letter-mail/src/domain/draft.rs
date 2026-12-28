@@ -5,6 +5,8 @@ use super::message::{AttachedFile, Message};
 /// An outgoing message before it is encoded.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Draft {
+    /// Another own address than the main one of the account.
+    pub from: Option<Address>,
     pub to: Vec<Address>,
     pub cc: Vec<Address>,
     pub subject: String,
@@ -34,6 +36,7 @@ impl Draft {
         let mut references = message.references.clone();
         references.push(message.rfc_id.clone());
         Self {
+            from: None,
             to,
             cc: Vec::new(),
             subject,

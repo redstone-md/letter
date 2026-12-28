@@ -147,6 +147,19 @@ fn came_back_words(back: &CameBack) -> String {
 }
 
 /// What time and the user added to a case. It comes before what the mail said.
+/// "you answered today at 13:42"
+pub fn answered_words(at: chrono::DateTime<chrono::Utc>) -> String {
+    let label = DateLabel::new(at);
+    let today = DateLabel::new(chrono::Utc::now()).date();
+    let time = label.time();
+    if label.date() == today {
+        t!("reason.answered_today", time = time)
+    } else {
+        t!("reason.answered", date = label.day(), time = time)
+    }
+    .into_owned()
+}
+
 pub fn case_notes(case: &CaseRow) -> Vec<String> {
     let back = case.came_back.as_ref();
     let note = back.filter(|back| !back.note.is_empty());
@@ -160,5 +173,6 @@ pub fn case_notes(case: &CaseRow) -> Vec<String> {
     words.extend(back.map(came_back_words));
     words.extend(note.map(|back| quote(&back.note)));
     words.extend(said_closed);
+    words.extend(case.answered_at.map(answered_words));
     words
 }

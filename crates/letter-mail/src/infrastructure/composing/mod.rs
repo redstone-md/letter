@@ -24,11 +24,10 @@ impl MimeComposer {
         if draft.to.is_empty() {
             return Err(MailError::InvalidDraft("there is no recipient".into()));
         }
+        let main = || Address::new(&account.name, &account.address);
+        let sender = draft.from.clone().unwrap_or_else(main);
         let mut builder = Message::builder()
-            .from(Self::mailbox(&Address::new(
-                &account.name,
-                &account.address,
-            ))?)
+            .from(Self::mailbox(&sender)?)
             .subject(&draft.subject)
             .message_id(None);
         for recipient in &draft.to {

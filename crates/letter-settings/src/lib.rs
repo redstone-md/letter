@@ -8,7 +8,7 @@ mod theme;
 pub use notifications::{ClockTime, InvalidClockTime, NotificationSettings, QuietHours};
 pub use settings::{
     Appearance, Density, Layout, MailMode, ModuleSettings, PictureSettings, Settings,
-    SignInSettings, SpamSettings,
+    SignInSettings, SpamSettings, WritingSettings,
 };
 pub use start::StartSettings;
 pub use theme::{HexColor, Theme, ThemeCatalog, ThemeError, ThemeKind};

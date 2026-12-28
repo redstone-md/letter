@@ -5,7 +5,8 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use super::{
     MailStore,
-    messages::{Copy, rfc_hash},
+    derived::rfc_hash,
+    messages::Copy,
     rows::{date_from, key_from, role_code},
 };
 use crate::domain::{error::MailError, folder::FolderRole, message::ThreadMember};

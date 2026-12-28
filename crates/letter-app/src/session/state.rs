@@ -12,6 +12,7 @@ use tokio::sync::oneshot;
 use super::{
     ModuleOutput,
     attention_state::AttentionState,
+    drafts::Writing,
     health_state::HealthState,
     mail_state::MailState,
     notices::{Actions, Notice},
@@ -41,6 +42,12 @@ impl Page {
         matches!(self, Self::Now | Self::Unclear | Self::Later)
     }
 
+    /// Pages with fields for passwords: what is typed there beside a field is
+    /// no command and is never repeated on screen.
+    pub fn is_about_accounts(self) -> bool {
+        matches!(self, Self::Accounts | Self::AddAccount)
+    }
+
     /// Whether other pages lead back to it.
     pub fn is_ground(self) -> bool {
         self.is_attention() || self == Self::Mail
@@ -68,6 +75,7 @@ pub struct Session {
     pub attention: AttentionState,
     pub health: HealthState,
     pub presence: PresenceState,
+    pub writing: Writing,
     pub module_output: Option<ModuleOutput>,
     pub notice: Option<Notice>,
     pub(super) actions: Actions,
@@ -103,6 +111,7 @@ impl Session {
             attention: AttentionState::default(),
             health: HealthState::default(),
             presence: PresenceState::default(),
+            writing: Writing::default(),
             module_output: None,
             notice: None,
             actions: Actions::default(),
@@ -135,6 +144,7 @@ impl Session {
         session.apply_theme(cx);
         session.watch_modules(cx);
         session.load_health();
+        session.load_drafts();
         session.start_caretaker(cx);
         session.start_sync();
         if session.services.is_online {
@@ -188,14 +198,6 @@ impl Session {
 
     pub fn account(&self, id: &AccountId) -> Option<&Account> {
         self.accounts.iter().find(|account| &account.id == id)
-    }
-
-    /// The account new messages are written from.
-    pub fn current_account(&self) -> Option<&Account> {
-        match &self.mail.account_filter {
-            Some(id) => self.account(id),
-            None => self.accounts.first(),
-        }
     }
 
     /// Runs work on the network runtime and hands its result back to the

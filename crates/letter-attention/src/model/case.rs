@@ -29,6 +29,17 @@ pub struct Case {
     pub last_news_at: DateTime<Utc>,
 }
 
+impl CaseDraft {
+    /// Whether a mail to the other side settles it. A stated loss, a date, a
+    /// case number or a panel needs more than a mail.
+    pub fn is_settled_by_mail(&self) -> bool {
+        self.consequence.is_none()
+            && self.case_number.is_none()
+            && (self.due.is_none() || self.invitation.is_some())
+            && self.answer_way != AnswerWay::Panel
+    }
+}
+
 /// What a message says about a case that does not exist yet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CaseDraft {

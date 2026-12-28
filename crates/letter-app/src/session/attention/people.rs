@@ -49,7 +49,7 @@ impl BoardReader {
             }
             let conversation = (message.account.clone(), message.thread_key.clone());
             if !conversations.insert(conversation)
-                || (!is_new && self.store.is_answered(message.id, at)?)
+                || (!is_new && self.store.last_exchange(message.id)?.written > Some(at))
             {
                 continue;
             }

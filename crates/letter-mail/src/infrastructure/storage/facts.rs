@@ -5,7 +5,7 @@ use rusqlite::{OptionalExtension, params};
 
 use super::{
     MailStore,
-    messages::rfc_hash,
+    derived::rfc_hash,
     rows::{date_from, key_from, stamp_of},
 };
 use crate::domain::{

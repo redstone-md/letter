@@ -51,6 +51,15 @@ impl AttachmentTray {
         cx.notify();
     }
 
+    /// Shows the files of a draft. Returns the names of those that are gone.
+    pub fn replace(&mut self, paths: &[PathBuf], cx: &mut Context<Self>) -> Vec<String> {
+        self.files.clear();
+        self.add(paths, cx);
+        let is_here = |path: &PathBuf| self.files.iter().any(|file| file.path == *path);
+        let gone = paths.iter().filter(|path| !is_here(path));
+        gone.map(|path| path.display().to_string()).collect()
+    }
+
     /// Folders and files added before are left out.
     fn add(&mut self, paths: &[PathBuf], cx: &mut Context<Self>) {
         for path in paths {

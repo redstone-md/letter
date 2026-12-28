@@ -1,12 +1,7 @@
-use std::path::PathBuf;
-
 use gpui::Context;
-use letter_mail::{Draft, FolderRole, Message, MessageId};
-use letter_spam::Verdict;
-use rust_i18n::t;
+use letter_mail::{FolderRole, Message, MessageId};
 
-use super::{Page, Sending, Session, attachments::read_files};
-use crate::app::triage::Errand;
+use super::Session;
 
 impl Session {
     /// Messages on screen: the open thread or the open chat.
@@ -105,12 +100,6 @@ impl Session {
         }
     }
 
-    /// Whether an answer to the open thread is on its way.
-    pub fn is_answering(&self) -> bool {
-        let open = self.open_messages().first().map(|open| &open.thread_key);
-        matches!(&self.sending, Some(Sending::Answer(thread)) if Some(thread) == open)
-    }
-
     /// The message a key acts on. Never one that is not on screen: keys work on
     /// every page, and the lists keep their place behind the others.
     pub fn current_message(&self) -> Option<MessageId> {
@@ -160,17 +149,6 @@ impl Session {
         cx.notify();
     }
 
-    /// Answering a message shows that it is wanted. Few people press
-    /// "Not spam", and the filter needs both kinds.
-    fn learn_wanted(&mut self, message: &Message) {
-        if message.outgoing {
-            return;
-        }
-        if let Err(error) = self.services.spam.learn(message, Verdict::Wanted) {
-            self.report(error);
-        }
-    }
-
     /// Moves a message on the server, after the moves of its account that were
     /// asked for before.
     pub(super) fn move_message(
@@ -201,88 +179,6 @@ impl Session {
             session.reload(cx);
             // Mail in the trash stands in no place.
             session.reload_board(cx);
-        });
-    }
-
-    /// Answers the open thread or chat. `sent` runs once the message is out,
-    /// so the text is kept if sending fails.
-    pub fn reply(
-        &mut self,
-        body: &str,
-        files: Vec<PathBuf>,
-        cx: &mut Context<Self>,
-        sent: impl FnOnce(&mut Context<Self>) + 'static,
-    ) {
-        let messages = self.open_messages();
-        // Answer the latest letter from others, or continue one's own.
-        let parent = messages
-            .iter()
-            .rfind(|message| !message.outgoing)
-            .or(messages.last());
-        let (Some(parent), false) = (parent, body.trim().is_empty() && files.is_empty()) else {
-            return;
-        };
-        let draft = Draft::reply_to(parent, parent.account.as_str(), body.trim());
-        let parent = parent.clone();
-        self.learn_wanted(&parent);
-        self.deliver(
-            &parent.account,
-            draft,
-            files,
-            Sending::Answer(parent.thread_key),
-            cx,
-            sent,
-        );
-    }
-
-    pub fn send_new(
-        &mut self,
-        draft: Draft,
-        files: Vec<PathBuf>,
-        cx: &mut Context<Self>,
-        sent: impl FnOnce(&mut Context<Self>) + 'static,
-    ) {
-        if let Some(account) = self.current_account().map(|account| account.id.clone()) {
-            self.deliver(&account, draft, files, Sending::NewMail, cx, sent);
-        }
-    }
-
-    fn deliver(
-        &mut self,
-        account: &letter_accounts::AccountId,
-        mut draft: Draft,
-        files: Vec<PathBuf>,
-        what: Sending,
-        cx: &mut Context<Self>,
-        sent: impl FnOnce(&mut Context<Self>) + 'static,
-    ) {
-        let Some(account) = self.account(account).cloned() else {
-            return;
-        };
-        if self.sending.is_some() {
-            return;
-        }
-        self.sending = Some(what);
-        self.inform(t!("notice.sending"), cx);
-        let gateway = self.services.gateway.clone();
-        let id = account.id.clone();
-        let work = async move {
-            draft.files = tokio::task::spawn_blocking(move || read_files(&files)).await??;
-            Ok(gateway.send(&account, &draft).await?)
-        };
-        self.run(work, cx, move |session, delivered, cx| {
-            session.sending = None;
-            if delivered.is_some() {
-                session.inform(t!("notice.sent"), cx);
-                if session.page == Page::Compose {
-                    session.page = session.ground;
-                }
-                sent(cx);
-                session.reload(cx);
-                session.send_for(Errand::CatchUp);
-                // Some servers file the sent message themselves.
-                session.synchronize_account(&id);
-            }
         });
     }
 }

@@ -9,8 +9,8 @@ use super::{
 use crate::{
     domain::organisation::registrable_or_self,
     model::{
-        case::{CaseState, CaseUpdate, ClosedBy},
-        deadline::AnswerWay,
+        case::{CaseId, CaseState, CaseUpdate, ClosedBy},
+        decision::Target,
         parties::Party,
         reason::{ReasonValue, Rule},
     },
@@ -20,8 +20,10 @@ use crate::{
 /// Recipients that are compared with the other side of the case.
 const MAX_RECIPIENTS: usize = 50;
 
-/// Mail of the user. A reply settles a question; a stated loss, a date or a
-/// panel needs more than a mail.
+/// Decisions that are looked through for one that was taken back.
+const RECENT: usize = 50;
+
+/// Mail of the user. A reply settles a question.
 pub(super) fn place(context: &Context, ledger: &dyn Ledger) -> Result<Decided, PortError> {
     let mut decided = Decided::plain(
         Place::Ordinary,
@@ -35,18 +37,30 @@ pub(super) fn place(context: &Context, ledger: &dyn Ledger) -> Result<Decided, P
     let settles = !joined.is_known_news()
         && case.state == CaseState::NeedsMe
         && context.at >= case.last_news_at
-        && case.content.consequence.is_none()
-        && case.content.case_number.is_none()
-        && (case.content.due.is_none() || case.content.invitation.is_some())
-        && case.content.answer_way != AnswerWay::Panel
+        && case.content.is_settled_by_mail()
         && !is_automatic(context)
-        && goes_to(context, &case.content.party, ledger)?;
+        && goes_to(context, &case.content.party, ledger)?
+        && !was_opened_again(context, case.id, ledger)?;
     if settles {
         update.close = Some(ClosedBy::You);
     }
     decided.case = joined.change(update);
     decided.reasons = vec![fact(Rule::Case, ReasonValue::JoinsCase)];
     Ok(decided)
+}
+
+/// The user took the end of the case back after this mail was written: the copy
+/// in the Sent folder, read a moment later, must not end it once more.
+fn was_opened_again(
+    context: &Context,
+    case: CaseId,
+    ledger: &dyn Ledger,
+) -> Result<bool, PortError> {
+    let decisions = ledger.journal(RECENT)?;
+    Ok(decisions.iter().any(|decision| {
+        decision.content.target == Target::Case(case)
+            && decision.undone_at.is_some_and(|at| at >= context.at)
+    }))
 }
 
 /// An absence note in the name of the user answers nothing.

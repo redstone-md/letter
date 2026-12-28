@@ -4,11 +4,12 @@
 use chrono::{TimeDelta, Utc};
 use gpui::{AnyElement, App, Context, Div, FontWeight, Pixels, div, prelude::*, px};
 use letter_attention::{CaseState, ClosedBy};
+use letter_mail::Message;
 use rust_i18n::t;
 
 use super::{Reader, dossier::CaseFile, link_row::earlier_row, wire::MarkId};
 use crate::{
-    attention::why_here,
+    attention::{answered_words, why_here},
     shared::{
         dates::DateLabel,
         due::span,
@@ -84,6 +85,7 @@ impl Reader {
             .flex()
             .flex_col()
             .child(self.head(file, cx))
+            .children(self.answered(file, cx))
             .child(
                 div()
                     .pl(dp(INSET))
@@ -101,6 +103,27 @@ impl Reader {
             .flex_col()
             .child(frame(cx).child(content))
             .child(self.below(file, cx))
+    }
+
+    /// When the user wrote to them after their last mail.
+    fn answered(&self, file: &CaseFile, cx: &App) -> Option<Div> {
+        let thread = &self.session.read(cx).mail.thread;
+        let last = |is_own: bool| {
+            let mails = thread.iter().filter(move |mail| mail.outgoing == is_own);
+            mails.map(|mail| mail.sent_at).max()
+        };
+        let written = last(true).filter(|at| Some(*at) > last(false))?;
+        let is_of_case = |message: &Message| file.case.messages.contains(&message.key);
+        thread.iter().any(is_of_case).then_some(())?;
+        let line = div()
+            .pl(dp(INSET))
+            .pt(dp(8.))
+            .flex()
+            .items_center()
+            .gap(dp(8.))
+            .child(icon(IconName::Reply, dp(16.), Palette::of(cx).ink))
+            .child(answered_words(written));
+        Some(line)
     }
 
     /// How much time is left, or how the case ended.

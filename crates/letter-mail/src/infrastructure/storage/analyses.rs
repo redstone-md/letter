@@ -7,7 +7,7 @@ use rusqlite::{Connection, Row, params};
 
 use super::{
     MailStore,
-    messages::now,
+    derived::now,
     packing::{pack_long, unpack_long},
 };
 use crate::domain::{

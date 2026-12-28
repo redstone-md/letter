@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use chrono::DateTime;
 use letter_accounts::AccountId;
 use rusqlite::params;
 
@@ -100,17 +100,6 @@ impl MailStore {
         let mut rows = statement.query([id.0])?;
         let row = rows.next()?.ok_or(MailError::MessageNotFound(id.0))?;
         Ok(row.get(0)?)
-    }
-
-    /// Whether the user wrote anything in the thread of a message after a
-    /// moment.
-    pub fn is_answered(&self, id: MessageId, since: DateTime<Utc>) -> Result<bool, MailError> {
-        let connection = self.reader();
-        let mut statement = connection.prepare_cached(
-            "SELECT 1 FROM messages o WHERE o.outgoing = 1 AND o.sent_at > ?2
-             AND o.thread = (SELECT thread FROM messages WHERE id = ?1)",
-        )?;
-        Ok(statement.exists(params![id.0, since.timestamp()])?)
     }
 
     /// The message with this UID, for a reading that continues an earlier one.

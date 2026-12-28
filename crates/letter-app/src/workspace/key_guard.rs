@@ -187,6 +187,12 @@ impl Workspace {
         if is_in_field {
             return guard.borrow_mut().press_in_field(&stroke.key);
         }
+        let is_letter = stroke.key.chars().count() == 1;
+        if is_letter && self.session.read(cx).page.is_about_accounts() {
+            // It may be a password whose field lost the focus.
+            guard.borrow_mut().forget();
+            return true;
+        }
         let actions = self.session.read(cx).actions_so_far();
         let text = stroke.key_char.as_deref();
         let verdict = guard

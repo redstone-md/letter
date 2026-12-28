@@ -14,6 +14,9 @@ use crate::{
 /// Letters act where nothing is being written.
 const LETTERS: &str = "Workspace && !TextField && !Sheet";
 const NO_FIELD: &str = "Workspace && !TextField";
+/// The cursor stays in the field after an answer was sent, and the bar offers
+/// Undo with its key.
+const EMPTY_FIELD: &str = "TextField && empty";
 
 /// Calls `$bind` with every letter key and its action. A layout may need the
 /// same key by another name.
@@ -78,6 +81,7 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new(main_key!("b"), workspace::ToggleSidebar, context),
         KeyBinding::new("enter", workspace::OpenCurrent, letters),
         KeyBinding::new(main_key!("z"), workspace::Undo, no_field),
+        KeyBinding::new(main_key!("z"), workspace::Undo, Some(EMPTY_FIELD)),
         KeyBinding::new("escape", workspace::Dismiss, context),
         KeyBinding::new("g escape", workspace::CancelGo, letters),
         KeyBinding::new("g delete", workspace::NoAction, letters),

@@ -2,7 +2,7 @@ use std::cmp::Ordering;
 
 use chrono::{DateTime, Utc};
 use letter_attention::{Case, CaseState, ClosedBy, Ledger, MessageKey, Party, ReasonValue, Rule};
-use letter_mail::MessageId;
+use letter_mail::{Exchange, MessageId};
 
 use super::{
     super::attention_state::{CaseRow, DueTime},
@@ -47,11 +47,15 @@ impl BoardReader {
         let mut accounts = Vec::new();
         let mut messages = Vec::new();
         let mut is_unread = false;
+        let mut exchange = Exchange::default();
         for key in &case.messages {
             if !accounts.contains(key.account()) {
                 accounts.push(key.account().clone());
             }
-            messages.extend(self.here(key)?);
+            if let Some(id) = self.here(key)? {
+                messages.push(id);
+                exchange = exchange.and(self.store.last_exchange(id)?);
+            }
             is_unread |= self.store.unread_since(key)?.is_some();
         }
         let content = case.content;
@@ -77,6 +81,7 @@ impl BoardReader {
             came_back,
             opened_at: case.opened_at,
             last_news_at: case.last_news_at,
+            answered_at: exchange.answered_at(),
             messages,
             keys: case.messages,
             is_unread,

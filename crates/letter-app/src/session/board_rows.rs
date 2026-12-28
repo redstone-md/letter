@@ -6,11 +6,12 @@ use std::collections::HashMap;
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
 use letter_attention::{
-    AnswerWay, CaseId, ClosedBy, MessageKey, OwnObject, Party, Quote, Reason, ReturnItem, Rule,
-    UnclearGroup,
+    AnswerWay, CaseId, ClosedBy, MessageKey, OwnObject, Party, Quote, Reason, Rule, UnclearGroup,
 };
 use letter_core::Place;
 use letter_mail::{Arrival, MessageId, PlaceCount};
+
+use super::waiting_rows::{AskedRow, LaterRow};
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Board {
@@ -79,6 +80,8 @@ pub struct CaseRow {
     pub came_back: Option<CameBack>,
     pub opened_at: DateTime<Utc>,
     pub last_news_at: DateTime<Utc>,
+    /// When the user wrote to them after that.
+    pub answered_at: Option<DateTime<Utc>>,
     /// Its messages that are here, oldest first.
     pub messages: Vec<MessageId>,
     /// All of them, here or not.
@@ -208,37 +211,6 @@ pub struct PersonRow {
     pub at: DateTime<Utc>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
-pub struct LaterRow {
-    pub item: ReturnItem,
-    pub who: String,
-    pub title: String,
-    pub account: Option<AccountId>,
-    /// The mail that opens with the row, when it is here.
-    pub message: Option<MessageId>,
-    /// Every mail that waits with it, here or not.
-    pub keys: Vec<MessageKey>,
-    pub until: DateTime<Utc>,
-    /// It stands under "Until they answer".
-    pub until_answer: bool,
-    pub is_due_today: bool,
-    /// The address of their panel, as the user saved it.
-    pub panel: Option<String>,
-    pub put_away_at: DateTime<Utc>,
-    pub note: String,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct AskedRow {
-    pub id: MessageId,
-    pub key: MessageKey,
-    pub account: AccountId,
-    /// Whom the question went to.
-    pub to: String,
-    pub subject: String,
-    pub at: DateTime<Utc>,
-}
-
 /// Everything received since the evening before.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DaySummary {
@@ -288,6 +260,7 @@ impl CaseRow {
             came_back: None,
             opened_at: Utc::now(),
             last_news_at: Utc::now(),
+            answered_at: None,
             messages: Vec::new(),
             keys: Vec::new(),
             is_unread: false,

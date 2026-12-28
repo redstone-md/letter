@@ -7,7 +7,7 @@ use rust_i18n::t;
 use super::{bubble::bubble, timeline::BubbleContext};
 use crate::{
     mail::{AttachmentTray, accept_files, attach_button, module_actions, module_panel},
-    session::{ModuleOutput, Session},
+    session::{AfterSending, ModuleOutput, Session},
     shared::{
         dates::DateLabel,
         palette::Palette,
@@ -92,7 +92,7 @@ impl ChatView {
         let (input, files) = (self.input.clone(), self.files.clone());
         let paths = files.read(cx).paths();
         self.session.update(cx, |session, cx| {
-            session.reply(&body, paths, cx, move |cx| {
+            session.reply(&body, paths, AfterSending::Keep, cx, move |cx| {
                 files.update(cx, AttachmentTray::clear);
                 input.update(cx, |input, cx| input.set_text("", cx));
             });

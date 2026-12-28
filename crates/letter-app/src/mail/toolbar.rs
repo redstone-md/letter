@@ -7,10 +7,11 @@ use rust_i18n::t;
 
 use super::{Reader, module_actions};
 use crate::{
+    accounts::account_stamp,
     session::{Page, Session, attention_state::Asking},
     shared::{
         palette::Palette,
-        ui::{Button, IconButton, IconName, Stamp, TypeScale, dp},
+        ui::{Button, IconButton, IconName, TypeScale, dp},
     },
 };
 
@@ -245,7 +246,7 @@ impl Reader {
                 .gap(dp(8.))
                 .type_note()
                 .text_color(Palette::of(cx).muted)
-                .child(Stamp::new(&account.stamp, 16.))
+                .children(account_stamp(session, &message.account, 16.))
                 .when(is_roomy, |this| {
                     let address = account.address.clone();
                     this.child(div().max_w(dp(180.)).truncate().child(address))

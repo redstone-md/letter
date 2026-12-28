@@ -4,7 +4,7 @@ use chrono::TimeDelta;
 use letter_core::Place;
 use rusqlite::{Connection, OptionalExtension, params};
 
-use super::{MailStore, messages::now};
+use super::{MailStore, derived::now};
 use crate::domain::{error::MailError, folder::FolderId, message::MessageId};
 
 /// Settled mail that the server lost disappears here with its kept copy, so
