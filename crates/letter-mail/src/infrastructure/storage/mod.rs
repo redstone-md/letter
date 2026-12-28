@@ -55,6 +55,9 @@ pub struct MailStore {
     /// Lists do not wait for a synchronisation that writes. A database in
     /// memory belongs to one connection, so it has none.
     reader: Option<Mutex<Connection>>,
+    /// A search that finds nothing looks at everything, and lists do not wait
+    /// for it either.
+    searcher: Option<Mutex<Connection>>,
     /// `None` in memory.
     file: Option<DataFile>,
     was_rebuilt: bool,
@@ -98,6 +101,11 @@ impl MailStore {
     /// For methods that change nothing.
     fn reader(&self) -> MutexGuard<'_, Connection> {
         lock(self.reader.as_ref().unwrap_or(&self.writer))
+    }
+
+    /// For methods that find messages.
+    fn searcher(&self) -> MutexGuard<'_, Connection> {
+        lock(self.searcher.as_ref().unwrap_or(&self.writer))
     }
 }
 

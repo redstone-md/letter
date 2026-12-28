@@ -54,7 +54,7 @@ impl MailStore {
             chips: account.cloned().map(Chip::Account).into_iter().collect(),
             started: None,
         };
-        let connection = self.reader();
+        let connection = self.searcher();
         let connection = connection.unchecked_transaction()?;
         let plan = Plan::new(&connection, &query)?;
         if plan.words.is_empty() {
@@ -70,7 +70,7 @@ impl MailStore {
     /// Words are found as in `search`. When nothing has all of them, similar
     /// words are tried in their place and named in `corrected`.
     pub fn find(&self, query: &SearchQuery, limit: usize) -> Result<SearchResults, MailError> {
-        let connection = self.reader();
+        let connection = self.searcher();
         // All parts of the answer come from one state of the mail, whatever a
         // synchronisation writes meanwhile.
         let connection = connection.unchecked_transaction()?;

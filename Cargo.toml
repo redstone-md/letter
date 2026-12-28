@@ -56,10 +56,10 @@ kurbo = "0.13"
 # Its last release is from 2021; tantivy searches with it.
 levenshtein_automata = "0.2"
 lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls", "aws-lc-rs", "webpki-roots"] }
-mimalloc = { version = "3.7", features = ["no_thp"] }
 mail-auth = { version = "0.17", default-features = false, features = ["dns-hickory", "aws-lc-rs"] }
 mail-parser = { version = "1.1", features = ["full_encoding"] }
 mime_guess = "2.0"
+mimalloc = { version = "3.7", features = ["no_thp"] }
 notify = "9.0"
 notify-rust = "4.19"
 oauth2 = { version = "5.0", default-features = false }

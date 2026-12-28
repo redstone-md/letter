@@ -41,27 +41,29 @@ impl MailStore {
         // Whoever has a message in hand finishes with it first.
         let _analysis = self.analysis_turn();
         let mut writer = self.writer();
-        let mut reader = self.reader.as_ref().map(lock);
+        let readers = [&self.reader, &self.searcher].into_iter().flatten();
+        let mut readers: Vec<_> = readers.map(lock).collect();
         let _turn = file.turn().map_err(MailError::Directory)?;
         if !file.is_suspect() {
             return Ok(false);
         }
         // Closed first: some systems do not move a file that is open.
         *writer = Connection::open_in_memory()?;
-        if let Some(reader) = &mut reader {
+        for reader in &mut readers {
             **reader = Connection::open_in_memory()?;
         }
         file.put_aside(DAMAGED).map_err(MailError::Directory)?;
-        let connections = connect(&file.beside("")).inspect_err(|_| {
+        let [new_writer, new_readers @ ..] = connect(&file.beside("")).inspect_err(|_| {
             // Without room for a new file this is tried again later.
             if let Err(error) = file.suspect() {
                 tracing::warn!(%error, "the damage was not noted");
             }
         })?;
-        *writer = connections.0;
-        if let Some(reader) = &mut reader {
-            **reader = connections.1;
+        *writer = new_writer;
+        for (reader, new) in readers.iter_mut().zip(new_readers) {
+            **reader = new;
         }
+        self.forget_held();
         tracing::warn!("the local mail was put aside and is read again");
         Ok(true)
     }

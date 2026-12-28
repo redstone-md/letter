@@ -105,6 +105,11 @@ impl MailStore {
         heard
     }
 
+    /// The numbers of folders begin anew with an empty file.
+    pub(super) fn forget_held(&self) {
+        *self.held() = Held::default();
+    }
+
     /// Whether more changes of the flags of a message are on their way than
     /// these of one step.
     pub(crate) fn is_marked_again(&self, key: &MessageKey, folder: FolderId, own: u32) -> bool {
