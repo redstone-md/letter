@@ -2,7 +2,7 @@ use gpui::{Context, Div, Entity, ScrollHandle, Window, div, prelude::*};
 use letter_settings::Settings;
 use rust_i18n::t;
 
-use super::row::row;
+use super::{notifications::NotificationSection, row::row};
 use crate::{
     session::{Page, Session},
     shared::ui::{
@@ -15,6 +15,7 @@ pub struct SettingsPage {
     pub(super) ai_url: Entity<TextField>,
     pub(super) ai_model: Entity<TextField>,
     pub(super) ai_key: Entity<TextField>,
+    notifications: Entity<NotificationSection>,
     scroll: ScrollHandle,
     smooth: SmoothScroll,
 }
@@ -27,6 +28,7 @@ impl SettingsPage {
         Self {
             smooth: SmoothScroll::new(&scroll),
             scroll,
+            notifications: cx.new(|cx| NotificationSection::new(session.clone(), cx)),
             session,
             ai_url: cx.new(|cx| TextField::new(t!("ai.base_url"), cx).with_text(&options.base_url)),
             ai_model: cx.new(|cx| TextField::new(t!("ai.model"), cx).with_text(&options.model)),
@@ -105,6 +107,7 @@ impl Render for SettingsPage {
                     .gap(dp(32.))
                     .child(self.appearance(cx))
                     .child(self.mail(cx))
+                    .child(self.notifications.clone())
                     .child(self.accounts(cx))
                     .child(self.modules(cx)),
             );

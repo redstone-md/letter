@@ -41,6 +41,7 @@ rust-embed.workspace = true
 rust-i18n.workspace = true
 secrecy.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
 sys-locale.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
@@ -50,8 +51,13 @@ tray-icon.workspace = true
 unicode-segmentation.workspace = true
 url.workspace = true
 
-[target.'cfg(windows)'.dependencies]
+[target.'cfg(target_os = "linux")'.dependencies]
 notify-rust.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+tauri-winrt-notification.workspace = true
+windows-registry.workspace = true
+windows.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true

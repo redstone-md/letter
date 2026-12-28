@@ -6,7 +6,7 @@ pub mod gateway;
 mod keys;
 pub mod launch;
 pub mod mcp;
-mod presence;
+pub mod presence;
 pub mod registrations;
 pub mod services;
 pub mod spam_filter;

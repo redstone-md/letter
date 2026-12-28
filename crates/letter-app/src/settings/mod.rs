@@ -3,7 +3,9 @@
 mod appearance;
 mod modules;
 mod notifications;
+mod organisations;
 mod page;
 mod row;
+mod times;
 
 pub use page::SettingsPage;

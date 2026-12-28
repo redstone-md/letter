@@ -6,6 +6,7 @@ mod go_panel;
 mod key_guard;
 mod nav_row;
 mod pages;
+mod presence;
 mod safety_line;
 mod sidebar;
 mod status_line;

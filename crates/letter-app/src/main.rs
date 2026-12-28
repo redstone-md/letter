@@ -22,6 +22,9 @@ struct Arguments {
     /// Show sample mail. Nothing is read from or written to disk.
     #[arg(long)]
     demo: bool,
+    /// Start without a window, beside the clock only.
+    #[arg(long, conflicts_with = "demo")]
+    background: bool,
     #[command(subcommand)]
     command: Option<Command>,
 }
@@ -45,6 +48,7 @@ fn main() -> anyhow::Result<()> {
     match arguments.command {
         Some(Command::Mcp) => app::mcp::serve(),
         Some(Command::DryRun(options)) => app::dry_run::run(&options),
-        None => app::launch::run(arguments.demo),
+        None if arguments.demo => app::launch::run_demo(),
+        None => app::launch::run(arguments.background),
     }
 }

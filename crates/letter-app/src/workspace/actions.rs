@@ -152,6 +152,9 @@ impl Workspace {
     fn dismiss(&mut self, _: &Dismiss, window: &mut Window, cx: &mut Context<Self>) {
         window.focus(&self.focus, cx);
         self.update(cx, |session, cx| {
+            if session.presence.is_closing {
+                return session.stay_open(cx);
+            }
             session.dismiss_notice(cx);
             let is_at_place = matches!(session.mail.scope, MailScope::Place { place, .. }
                 if place != Place::Ordinary);

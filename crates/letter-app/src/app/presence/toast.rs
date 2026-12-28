@@ -1,0 +1,58 @@
+//! What every desktop gets: a card, and what became of it.
+
+use std::time::Duration;
+
+use futures::future::{Either, select};
+use gpui::AsyncApp;
+use thiserror::Error;
+
+/// Some notification servers never answer.
+const PATIENCE: Duration = Duration::from_secs(10);
+
+/// The buttons of a card. A click on the card itself has no name.
+pub(super) const LATER: &str = "later";
+pub(super) const COPY: &str = "copy";
+
+/// A notification with its words.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct Card {
+    pub tag: String,
+    pub title: String,
+    pub body: String,
+    /// Name and label of the buttons beside "Open".
+    pub buttons: Vec<(&'static str, String)>,
+    pub is_silent: bool,
+}
+
+/// How a notification was shown.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Way {
+    Usual,
+    /// The desktop took it, but this way knows no sound.
+    WithoutSound,
+}
+
+/// Why the desktop shows nothing.
+#[derive(Debug, Clone, PartialEq, Eq, Error)]
+pub enum ToastFault {
+    /// Only Windows tells.
+    #[cfg(windows)]
+    #[error("the desktop shows no notifications of Letter")]
+    SwitchedOff,
+    #[error("the desktop did not answer")]
+    NoAnswer,
+    #[error("the desktop refused: {0}")]
+    Refused(String),
+}
+
+/// Waits for the desktop, but not for ever.
+pub(super) async fn in_time(
+    shown: impl Future<Output = Result<Way, ToastFault>>,
+    cx: &AsyncApp,
+) -> Result<Way, ToastFault> {
+    let limit = cx.background_executor().timer(PATIENCE);
+    match select(Box::pin(shown), limit).await {
+        Either::Left((shown, _)) => shown,
+        Either::Right(_) => Err(ToastFault::NoAnswer),
+    }
+}

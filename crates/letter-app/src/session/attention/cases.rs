@@ -92,7 +92,8 @@ impl BoardReader {
     }
 }
 
-fn due_time(case: &Case, now: DateTime<Utc>) -> DueTime {
+/// Until when a case waits, seen from now.
+pub(crate) fn due_time(case: &Case, now: DateTime<Utc>) -> DueTime {
     let content = &case.content;
     if let Some(due) = &content.due {
         return match due.at {

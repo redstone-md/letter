@@ -33,6 +33,16 @@ impl AppPaths {
         })
     }
 
+    /// Whether this start uses directories of its own, which another start
+    /// would not find.
+    pub fn is_portable() -> bool {
+        std::env::var_os(HOME_VARIABLE).is_some()
+    }
+
+    pub fn data_dir(&self) -> &Path {
+        &self.data
+    }
+
     pub fn rooted(root: &Path) -> Self {
         Self {
             config: root.join("config"),

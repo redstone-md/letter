@@ -15,6 +15,7 @@ use super::{
     health_state::HealthState,
     mail_state::MailState,
     notices::{Actions, Notice},
+    presence::PresenceState,
     sync::SyncTasks,
 };
 use crate::app::services::Services;
@@ -58,6 +59,7 @@ pub struct Session {
     pub mail: MailState,
     pub attention: AttentionState,
     pub health: HealthState,
+    pub presence: PresenceState,
     pub module_output: Option<ModuleOutput>,
     pub notice: Option<Notice>,
     pub(super) actions: Actions,
@@ -92,6 +94,7 @@ impl Session {
             mail: MailState::default(),
             attention: AttentionState::default(),
             health: HealthState::default(),
+            presence: PresenceState::default(),
             module_output: None,
             notice: None,
             actions: Actions::default(),

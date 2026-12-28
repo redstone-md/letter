@@ -37,7 +37,12 @@ pub fn draggable(strip: Div) -> Div {
 }
 
 /// Minimise, maximise and close, where the system does not offer them.
-pub fn window_buttons(window: &Window, cx: &App) -> Option<Div> {
+/// `close` asks before the window goes.
+pub fn window_buttons(
+    window: &Window,
+    close: impl Fn(&mut Window, &mut App) + 'static,
+    cx: &App,
+) -> Option<Div> {
     let is_bare = matches!(window.window_decorations(), Decorations::Client { .. });
     if cfg!(target_os = "macos") || !(cfg!(windows) || is_bare) {
         return None;
@@ -47,21 +52,21 @@ pub fn window_buttons(window: &Window, cx: &App) -> Option<Div> {
             "minimize",
             IconName::Minimize,
             WindowControlArea::Min,
-            |window| window.minimize_window(),
+            |window, _| window.minimize_window(),
             cx,
         ),
         control(
             "maximize",
             IconName::Maximize,
             WindowControlArea::Max,
-            |window| window.zoom_window(),
+            |window, _| window.zoom_window(),
             cx,
         ),
         control(
             "close",
             IconName::Close,
             WindowControlArea::Close,
-            |window| window.remove_window(),
+            close,
             cx,
         ),
     ];
@@ -72,7 +77,7 @@ fn control(
     name: &'static str,
     symbol: IconName,
     area: WindowControlArea,
-    act: impl Fn(&mut Window) + 'static,
+    act: impl Fn(&mut Window, &mut App) + 'static,
     cx: &App,
 ) -> AnyElement {
     let palette = Palette::of(cx);
@@ -89,7 +94,7 @@ fn control(
         .hover(|style| style.bg(palette.desk_hover))
         .window_control_area(area)
         .when(!cfg!(windows), |this| {
-            this.on_click(move |_, window, _| act(window))
+            this.on_click(move |_, window, cx| act(window, cx))
         })
         .child(icon(symbol, dp(14.), palette.desk_muted))
         .into_any_element()

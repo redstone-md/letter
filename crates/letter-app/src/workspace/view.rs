@@ -167,7 +167,10 @@ impl Render for Workspace {
                                     .overflow_hidden()
                                     .rounded(SHEET_RADIUS)
                                     .bg(palette.surface)
-                                    .child(self.page(window, cx))
+                                    .flex()
+                                    .flex_col()
+                                    .child(div().flex_1().min_h_0().child(self.page(window, cx)))
+                                    .children(self.presence_line(cx))
                                     .child(sheet_corners(SHEET_RADIUS, palette.desk_end))
                                     .children(self.go_panel(window, cx)),
                             ),
@@ -175,6 +178,7 @@ impl Render for Workspace {
             )
             .children(self.compose_sheet(window, cx))
             .child(self.sheets.clone())
+            .children(self.closing_question(cx))
             .children(resize_grips(window))
     }
 }

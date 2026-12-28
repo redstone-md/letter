@@ -1,0 +1,193 @@
+//! What the window asks of the part of Letter that works without it.
+
+use gpui::{AppContext as _, Context, Window};
+use letter_attention::{Ledger as _, Place};
+
+use super::{Page, Session};
+use crate::app::{
+    presence::{
+        Target, ToastFault, Way, Wish, Wishes,
+        autostart::{self, Autostart},
+    },
+    triage::Fault,
+};
+
+/// `Session::presence`.
+#[derive(Default)]
+pub struct PresenceState {
+    /// `None` in the demo, which ends with its window and tells nothing.
+    pub wishes: Option<Wishes>,
+    pub autostart: Autostart,
+    /// What became of the last notification, once there was one.
+    pub way_of_alerts: Option<Result<Way, ToastFault>>,
+    /// The question that comes with the first closing is on the screen.
+    pub is_closing: bool,
+    /// A real alert was shown at some time.
+    has_rung: bool,
+}
+
+/// One line at the lower edge of the mail, one at a time.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PresenceLine {
+    AlertsFail(ToastFault),
+    /// "Did you see and hear it?"
+    WasItHeard,
+    /// "Keep watching for mail?", for those who never close the window.
+    KeepWatching,
+}
+
+impl Session {
+    /// Whether Letter goes on when its window is closed.
+    pub fn is_watching_on(&self) -> bool {
+        self.settings.notifications.keep_watching == Some(true)
+    }
+
+    pub fn presence_line(&self) -> Option<PresenceLine> {
+        let settings = &self.settings.notifications;
+        if self.presence.wishes.is_none() || self.accounts.is_empty() || self.presence.is_closing {
+            return None;
+        }
+        if let Some(Err(fault)) = &self.presence.way_of_alerts {
+            return Some(PresenceLine::AlertsFail(fault.clone()));
+        }
+        if self.presence.has_rung && !settings.is_checked {
+            return Some(PresenceLine::WasItHeard);
+        }
+        // The first start asks enough already.
+        let is_second_start = self.attention.closed_since.is_some();
+        (is_second_start && settings.keep_watching.is_none()).then_some(PresenceLine::KeepWatching)
+    }
+
+    /// Whether the window may close now. The first time a question comes
+    /// before it; who closes again without an answer means it.
+    pub fn may_close(&mut self, cx: &mut Context<Self>) -> bool {
+        let is_asked = self.settings.notifications.keep_watching.is_some()
+            || self.presence.wishes.is_none()
+            || self.accounts.is_empty()
+            || self.presence.is_closing;
+        self.presence.is_closing = !is_asked;
+        cx.notify();
+        is_asked
+    }
+
+    /// Closes the window by its own button, which the system knows nothing of.
+    pub fn close_window(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.may_close(cx) {
+            window.remove_window();
+        }
+    }
+
+    pub fn stay_open(&mut self, cx: &mut Context<Self>) {
+        self.presence.is_closing = false;
+        cx.notify();
+    }
+
+    /// One answer sets both switches (section 12).
+    pub fn answer_keep_watching(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.presence.is_closing = false;
+        self.set_keep_watching(on, cx);
+        self.set_autostart(on, cx);
+    }
+
+    pub fn set_keep_watching(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.change_settings(cx, |settings| {
+            settings.notifications.keep_watching = Some(on);
+        });
+    }
+
+    pub fn set_autostart(&mut self, on: bool, cx: &mut Context<Self>) {
+        if self.presence.wishes.is_none() {
+            return;
+        }
+        let setting = cx.background_spawn(async move { autostart::set(on) });
+        cx.spawn(async move |this, cx| {
+            let state = setting.await;
+            this.update(cx, |session, cx| {
+                match state {
+                    Ok(state) => session.presence.autostart = state,
+                    Err(error) => {
+                        session.presence.autostart = Autostart::Failed;
+                        session.report(error);
+                    }
+                }
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    /// The desktop may have changed it since.
+    pub fn read_autostart(&mut self, cx: &mut Context<Self>) {
+        if self.presence.wishes.is_none() {
+            return;
+        }
+        let reading = cx.background_spawn(async { autostart::read() });
+        cx.spawn(async move |this, cx| {
+            let state = reading.await;
+            this.update(cx, |session, cx| {
+                if session.presence.autostart != state {
+                    session.presence.autostart = state;
+                    cx.notify();
+                }
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    pub fn test_alert(&mut self, cx: &mut Context<Self>) {
+        if let Some(wishes) = &self.presence.wishes {
+            let _closed = wishes.unbounded_send(Wish::Test);
+        }
+        cx.notify();
+    }
+
+    pub fn confirm_alerts(&mut self, are_heard: bool, cx: &mut Context<Self>) {
+        self.change_settings(cx, |settings| settings.notifications.is_checked = true);
+        if !are_heard {
+            self.show(Page::Settings, cx);
+        }
+    }
+
+    pub fn note_way_of_alerts(&mut self, way: Result<Way, ToastFault>, cx: &mut Context<Self>) {
+        let way = Some(way);
+        if self.presence.way_of_alerts != way {
+            self.presence.way_of_alerts = way;
+            cx.notify();
+        }
+    }
+
+    pub fn note_first_alert(&mut self, has_rung: bool, cx: &mut Context<Self>) {
+        if self.presence.has_rung != has_rung {
+            self.presence.has_rung = has_rung;
+            cx.notify();
+        }
+    }
+
+    /// Shows what a notification spoke of as it is now: a settled case opens as
+    /// well, and what is gone leads to the open cases.
+    pub fn open_target(&mut self, target: &Target, cx: &mut Context<Self>) {
+        let keys = match target {
+            Target::Accounts => return self.show(Page::Accounts, cx),
+            Target::Now => Vec::new(),
+            Target::Mail(key) => vec![key.clone()],
+            Target::Case(id) => match self.services.work.case(*id) {
+                Ok(case) => case.map(|case| case.messages).unwrap_or_default(),
+                Err(error) => {
+                    self.report(Fault::from(error));
+                    Vec::new()
+                }
+            },
+        };
+        let store = &self.services.store;
+        let newest = keys
+            .iter()
+            .rev()
+            .find_map(|key| store.ids_of(key).ok()?.first().copied());
+        self.open_place(Place::NeedsMe, cx);
+        if let Some(message) = newest {
+            self.open_message(message, cx);
+        }
+    }
+}

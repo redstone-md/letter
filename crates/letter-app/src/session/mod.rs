@@ -17,6 +17,7 @@ mod navigation;
 mod notices;
 mod own_addresses;
 mod preferences;
+pub mod presence;
 mod row_facts;
 mod state;
 mod sync;

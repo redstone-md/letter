@@ -28,6 +28,7 @@ mod time_left;
 mod unclear;
 
 pub(crate) use board::BoardReader;
+pub(crate) use cases::due_time;
 pub use claim::Claim;
 pub use focus::UNCLEAR_ON_NOW;
 pub use later::PATIENCE;

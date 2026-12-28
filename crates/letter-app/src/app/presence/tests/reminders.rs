@@ -1,0 +1,84 @@
+use chrono::{DateTime, TimeDelta, Utc};
+use letter_attention::{CaseDraft, DeadlineBasis};
+
+use super::support::{Computer, at, due, ticket};
+use crate::app::presence::{
+    look::{case_tag, snooze},
+    plan::{Occasion, Said, Signal},
+};
+
+/// Every notification of one case, looked for every minute.
+fn reminders(computer: &mut Computer, from: &str, to: &str) -> Vec<(DateTime<Utc>, Signal)> {
+    let mut now = at(from);
+    let mut told = Vec::new();
+    while now <= at(to) {
+        told.extend(computer.tell(now).into_iter().map(|signal| (now, signal)));
+        now += TimeDelta::minutes(1);
+    }
+    told
+}
+
+fn times(told: &[(DateTime<Utc>, Signal)]) -> Vec<DateTime<Utc>> {
+    told.iter().map(|(at, _)| *at).collect()
+}
+
+fn with_case(draft: CaseDraft) -> Computer {
+    let computer = Computer::new();
+    computer.open_case(1, at("2 09:00"), draft);
+    computer
+}
+
+#[test]
+fn a_case_is_reminded_at_half_and_at_85_percent_of_its_time() {
+    let mut computer = with_case(ticket(due(at("2 19:00"), DeadlineBasis::On)));
+    let told = reminders(&mut computer, "2 09:00", "2 21:00");
+    assert_eq!(times(&told), [at("2 14:00"), at("2 17:30")]);
+}
+
+#[test]
+fn a_reminder_inside_the_night_comes_before_it() {
+    // Half of the time is over at 03:00.
+    let mut computer = with_case(ticket(due(at("3 21:00"), DeadlineBasis::On)));
+    let told = reminders(&mut computer, "2 09:00", "3 08:30");
+    assert_eq!(times(&told), [at("2 21:59")]);
+}
+
+#[test]
+fn a_whole_day_is_reminded_before_the_end_of_work() {
+    let mut computer = with_case(ticket(due(at("2 23:59"), DeadlineBasis::By)));
+    let told = reminders(&mut computer, "2 09:00", "2 21:50");
+    assert_eq!(told.len(), 2);
+    assert!(told[1].0 < at("2 18:00"), "the working day ends at 18:00");
+}
+
+#[test]
+fn a_loss_without_a_date_is_reminded_once_as_letters_own_idea() {
+    let mut computer = with_case(ticket(None));
+    let told = reminders(&mut computer, "2 09:00", "2 21:00");
+    assert_eq!(times(&told), [at("2 13:00")]);
+    let Said::Case { occasion, .. } = &told[0].1.said else {
+        panic!("a case is told");
+    };
+    assert_eq!(*occasion, Occasion::OwnReminder);
+}
+
+#[test]
+fn a_reminder_missed_while_letter_was_closed_comes_once_at_the_start() {
+    let mut computer = with_case(ticket(due(at("2 19:00"), DeadlineBasis::On)));
+    computer.tell(at("2 09:00"));
+    computer.restart(at("2 18:00"));
+    let told = reminders(&mut computer, "2 18:00", "2 21:00");
+    assert_eq!(times(&told), [at("2 18:00")]);
+}
+
+#[test]
+fn in_one_hour_means_in_one_hour_even_after_a_restart() {
+    let mut computer = Computer::new();
+    let case = computer.receive(1, at("2 09:00"), due(at("6 09:00"), DeadlineBasis::On));
+    let note = snooze(&case_tag(case));
+    computer.tell(at("2 09:00"));
+    letter_attention::SignalLog::note(&computer.work, &[(note, at("2 10:05"))]).expect("written");
+    computer.restart(at("2 09:30"));
+    let told = reminders(&mut computer, "2 09:30", "2 12:00");
+    assert_eq!(times(&told), [at("2 10:05")]);
+}

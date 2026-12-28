@@ -1,10 +1,74 @@
-//! Letter without its window: alerts, tray and start with the computer. Package 1.11.
+//! Letter without its window: alerts, tray, start with the computer, and one
+//! program for each data folder.
+//!
+//! Everything from outside goes through two queues. `watch` owns the window and
+//! the tray and answers `Wish`; `herald` looks at the stores and shows what the
+//! planner in `alerts`, `reminders`, `faults` and `digest` decides. Nothing is
+//! written as told before the desktop took it, so a crash repeats an alert and
+//! never loses one.
 
 mod alerts;
-mod autostart;
+pub mod autostart;
+mod clicks;
+mod clock;
 mod digest;
+mod faults;
+mod glance;
+#[cfg(any(windows, target_os = "macos"))]
 mod gpui_toast;
-mod instance;
+mod herald;
+mod icon;
+pub mod instance;
+#[cfg(target_os = "linux")]
+mod linux_toast;
+mod look;
+mod marks;
+mod plan;
 mod reminders;
+mod telling;
+#[cfg(test)]
+mod tests;
+mod toast;
 mod tray;
+mod unheard;
+mod watch;
+#[cfg(windows)]
 mod windows_toast;
+mod words;
+
+use futures::channel::mpsc;
+
+pub use self::{
+    plan::Target,
+    toast::{ToastFault, Way},
+    unheard::tell_unheard,
+    watch::watch,
+};
+
+/// The name under which desktops know Letter.
+pub const APP_ID: &str = "md.redstone.letter";
+pub const APP_NAME: &str = "Letter";
+
+/// What the outside world asks of the program.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Wish {
+    /// Shows the window, and in it what was clicked.
+    Open(Option<Target>),
+    CheckMail,
+    /// Shows a notification, so that the user can see whether it works.
+    Test,
+    Quit,
+    /// The icon beside the clock shall show this.
+    Show(TrayState),
+}
+
+pub type Wishes = mpsc::UnboundedSender<Wish>;
+
+/// What the icon beside the clock tells.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct TrayState {
+    /// Open cases, and alerts without a case that nobody opened.
+    pub open: usize,
+    pub accounts_not_read: usize,
+    pub language: String,
+}
