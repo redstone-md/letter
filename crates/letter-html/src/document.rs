@@ -1,31 +1,31 @@
-use std::sync::{
-    Arc,
-    atomic::{AtomicUsize, Ordering},
-    mpsc::Sender,
+use std::{
+    ops::Range,
+    sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+        mpsc::Sender,
+    },
 };
 
-use blitz_dom::{BaseDocument, DocumentConfig, NodeId, UserAgentStylesheet, local_name};
+use blitz_dom::{BaseDocument, DocumentConfig, NodeId, UserAgentStylesheet};
 use blitz_html::HtmlDocument;
 use blitz_traits::shell::{ColorScheme, Viewport};
-use thiserror::Error;
-use url::Url;
 
 use crate::{
     canvas::Canvas,
     engine::PageEngine,
+    limits::{PageError, check_depth, check_markup},
+    links,
     look::{Look, is_designed},
-    marks::{self, Pens},
-    page::{Area, Mark, Page, PageSource, Tile},
+    marks::{Overlay, Pens, Strong},
+    outline::Outline,
+    page::{Area, Found, Mark, Page, PageSource, Tile},
+    phrase,
     resources::PageResources,
+    shown::Shown,
     worker::Command,
 };
 
-const LARGEST_MARKUP: usize = 8 * 1024 * 1024;
-/// Far beyond real mail, and safe for the stack of a page.
-const DEEPEST: usize = 512;
-/// Parsing time grows with the square of the depth, so hopeless markup is
-/// refused before that. Sloppy but real mail leaves a few tags open.
-const MOST_UNCLOSED: usize = 2000;
 /// Wide messages shrink to fit, but not below this.
 const SMALLEST_ZOOM: f32 = 0.45;
 /// Percentages of the window height would stretch short messages.
@@ -33,21 +33,15 @@ const WINDOW_HEIGHT: u32 = 1;
 /// The canvas counts pixels with 16 bits, also across.
 const WIDEST: f32 = 8192.;
 
-#[derive(Debug, Error)]
-pub(crate) enum PageError {
-    #[error("the markup is too large")]
-    TooLarge,
-    #[error("the markup is nested too deeply")]
-    TooDeep,
-}
-
 /// A parsed message and its layout for one look.
 pub(crate) struct PageDocument {
     document: BaseDocument,
     canvas: Canvas,
     look: Look,
     zoom: f32,
-    marked: Vec<(u64, Vec<Area>)>,
+    /// What the present layout shows, read when somebody asks.
+    shown: Option<Shown>,
+    overlay: Overlay,
     blocked: Arc<AtomicUsize>,
     pub is_designed: bool,
 }
@@ -59,12 +53,7 @@ impl PageDocument {
         engine: &PageEngine,
         commands: Sender<Command>,
     ) -> Result<Self, PageError> {
-        if source.markup.len() > LARGEST_MARKUP {
-            return Err(PageError::TooLarge);
-        }
-        if unclosed(&source.markup) > MOST_UNCLOSED {
-            return Err(PageError::TooDeep);
-        }
+        check_markup(&source.markup)?;
         let blocked = Arc::new(AtomicUsize::new(0));
         let resources = PageResources {
             images: source
@@ -90,15 +79,14 @@ impl PageDocument {
             ..DocumentConfig::default()
         };
         let document = HtmlDocument::from_html(&source.markup, config).into_inner();
-        if depth(&document) > DEEPEST {
-            return Err(PageError::TooDeep);
-        }
+        check_depth(&document)?;
         let mut page = Self {
             document,
             canvas: Canvas::default(),
             look,
             zoom: 1.,
-            marked: Vec::new(),
+            shown: None,
+            overlay: Overlay::default(),
             blocked,
             is_designed,
         };
@@ -122,6 +110,7 @@ impl PageDocument {
     }
 
     pub fn lay_out(&mut self) {
+        self.shown = None;
         self.zoom = 1.;
         self.document.set_viewport(viewport(&self.look, 1.));
         self.document.resolve_at_frame_time();
@@ -153,13 +142,57 @@ impl PageDocument {
         self.blocked.load(Ordering::Relaxed)
     }
 
-    /// Finds the words of the marks in the present layout.
-    pub fn mark(&mut self, marks: &[Mark]) -> Vec<(u64, Vec<Area>)> {
-        self.marked = marks::place(&self.document, marks, self.zoom);
-        self.marked.clone()
+    fn shown(&mut self) -> &Shown {
+        self.shown
+            .get_or_insert_with(|| Shown::read(&self.document, self.zoom))
     }
 
-    pub fn draw(&mut self, index: usize, active: Option<u64>) -> Option<Tile> {
+    /// Finds the words of the marks in the present layout.
+    pub fn mark(&mut self, marks: &[Mark]) -> Vec<(u64, Vec<Area>)> {
+        let ranges: Vec<_> = {
+            let text = &self.shown().text;
+            let range = |mark: &Mark| mark.phrase.find(text).unwrap_or_default();
+            marks.iter().map(range).collect()
+        };
+        let places = self.places(&ranges);
+        self.overlay.marked = marks.iter().map(|mark| mark.id).zip(places).collect();
+        self.overlay.marked.clone()
+    }
+
+    /// Finds words that the reader typed, and draws them marked.
+    pub fn find(&mut self, words: &str) -> Found {
+        let ranges = phrase::everywhere(words, &self.shown().text);
+        let places = self.places(&ranges[..ranges.len().min(Found::MOST)]);
+        self.overlay.found.clone_from(&places);
+        Found {
+            total: ranges.len(),
+            places,
+        }
+    }
+
+    fn places(&mut self, ranges: &[Range<usize>]) -> Vec<Vec<Area>> {
+        self.shown();
+        let shown = self.shown.as_ref();
+        shown.map_or_else(Vec::new, |shown| shown.places(&self.document, ranges))
+    }
+
+    pub fn outline(&mut self) -> Outline {
+        self.shown();
+        let shown = self.shown.as_ref();
+        shown.map_or_else(Outline::default, |shown| {
+            Outline::read(&self.document, shown)
+        })
+    }
+
+    /// Draws a ring around a link, counted as in the outline.
+    pub fn focus_link(&mut self, index: Option<usize>) {
+        self.overlay.ring = index.map_or_else(Vec::new, |index| {
+            let mut links = self.outline().into_links();
+            links.nth(index).map_or_else(Vec::new, |link| link.areas)
+        });
+    }
+
+    pub fn draw(&mut self, index: usize, strong: Strong) -> Option<Tile> {
         let scale = self.look.scale;
         let size = (
             (self.look.width.min(WIDEST) * scale).round() as u32,
@@ -175,37 +208,14 @@ impl PageDocument {
             scale,
         };
         let top = index as f32 * Page::TILE;
-        let (chosen, others): (Vec<_>, Vec<_>) =
-            self.marked.iter().partition(|(id, _)| Some(*id) == active);
-        for (_, areas) in &others {
-            // One pen goes over the same words only once.
-            let is_covered = |area: &Area| chosen.iter().any(|(_, over)| over.contains(area));
-            for area in areas.iter().filter(|area| !is_covered(area)) {
-                marks::draw(&mut tile, top, area, false, pens);
-            }
-        }
-        for area in chosen.iter().flat_map(|(_, areas)| areas) {
-            marks::draw(&mut tile, top, area, true, pens);
-        }
+        self.overlay.draw(&mut tile, top, strong, pens);
         Some(tile)
     }
 
     /// The web or mail address a click at this point would open.
     pub fn link_at(&self, x: f32, y: f32) -> Option<String> {
-        let mut node = self.document.hit(x / self.zoom, y / self.zoom)?.node_id;
-        loop {
-            let current = self.document.get_node(node)?;
-            let target = current
-                .data
-                .is_element_with_tag_name(&local_name!("a"))
-                .then(|| current.attr(local_name!("href")))
-                .flatten();
-            if let Some(target) = target {
-                let url = Url::parse(target.trim()).ok()?;
-                return matches!(url.scheme(), "http" | "https" | "mailto").then(|| url.into());
-            }
-            node = current.parent?;
-        }
+        let node = self.document.hit(x / self.zoom, y / self.zoom)?.node_id;
+        links::around(&self.document, node)
     }
 
     fn text_at(&self, x: f32, y: f32) -> Option<(NodeId, usize)> {
@@ -241,49 +251,4 @@ fn viewport(look: &Look, zoom: f32) -> Viewport {
     let mut viewport = Viewport::new(width, WINDOW_HEIGHT, look.scale, ColorScheme::Light);
     viewport.set_zoom(zoom);
     viewport
-}
-
-/// Layout is recursive, so the depth is measured without recursion.
-fn depth(document: &BaseDocument) -> usize {
-    let mut deepest = 0;
-    let mut open = vec![(document.root_node().id, 1)];
-    while let Some((id, level)) = open.pop() {
-        deepest = deepest.max(level);
-        if let Some(node) = document.get_node(id) {
-            open.extend(node.children.iter().map(|child| (*child, level + 1)));
-        }
-    }
-    deepest
-}
-
-/// The most elements open at once, roughly: tags that need no closing tag are
-/// left out.
-fn unclosed(markup: &str) -> usize {
-    const NEVER_CLOSED: &[&str] = &[
-        "area", "base", "br", "col", "hr", "img", "input", "li", "link", "meta", "option", "p",
-        "td", "th", "tr", "wbr",
-    ];
-    let (mut open, mut most) = (0_usize, 0);
-    for tag in markup.split('<').skip(1) {
-        let is_closing = tag.starts_with('/');
-        let name = tag.trim_start_matches('/');
-        let length = name
-            .find(|letter: char| !letter.is_ascii_alphanumeric())
-            .unwrap_or(name.len());
-        let name = &name[..length];
-        if name.is_empty()
-            || NEVER_CLOSED
-                .iter()
-                .any(|tag| tag.eq_ignore_ascii_case(name))
-        {
-            continue;
-        }
-        open = if is_closing {
-            open.saturating_sub(1)
-        } else {
-            open + 1
-        };
-        most = most.max(open);
-    }
-    most
 }

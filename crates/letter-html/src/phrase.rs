@@ -44,6 +44,20 @@ impl Phrase {
     }
 }
 
+/// Every place where words stand that somebody typed, in the order of the text.
+pub(crate) fn everywhere(words: &str, text: &str) -> Vec<Range<usize>> {
+    let words = Folded::new(words).text;
+    let words = words.trim();
+    if words.is_empty() {
+        return Vec::new();
+    }
+    let folded = Folded::new(text);
+    let found = folded.text.match_indices(words);
+    found
+        .filter_map(|(start, words)| folded.source(start..start + words.len()))
+        .collect()
+}
+
 /// A text in lower case with single spaces, and the way back from it.
 struct Folded {
     text: String,
@@ -86,7 +100,7 @@ impl Folded {
     }
 }
 
-fn is_invisible(letter: char) -> bool {
+pub(crate) fn is_invisible(letter: char) -> bool {
     matches!(
         letter,
         '\u{ad}' | '\u{200b}'..='\u{200f}' | '\u{2060}' | '\u{feff}'
