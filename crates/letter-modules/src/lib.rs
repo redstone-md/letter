@@ -18,4 +18,4 @@ pub use domain::{
     manifest::{ActionResult, ModuleAction, ModuleManifest, Permission, RuntimeSpec},
     module::{Module, ModuleInput},
 };
-pub use server::MailMcpServer;
+pub use server::{MailMcpServer, ProgramAccess, ProgramRights};
