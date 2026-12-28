@@ -17,7 +17,9 @@ const PREFIX: &str = "work-";
 const SUFFIX: &str = ".sqlite3";
 const NOON: NaiveTime = NaiveTime::from_hms_opt(12, 0, 0).expect("a time of day");
 
-/// The folder with the copies.
+/// The folder with the copies: `work-<number>-<day>.sqlite3`. The number grows
+/// with each copy and gives the order. A day cannot: one copy that was taken
+/// while the clock was years ahead would stay the newest one for ever.
 #[derive(Debug, Clone)]
 pub(crate) struct Copies {
     folder: PathBuf,
@@ -30,18 +32,21 @@ impl Copies {
         }
     }
 
-    pub fn has_day(&self, day: NaiveDate) -> bool {
-        self.day_file(day).exists()
+    pub fn has_day(&self, day: NaiveDate) -> io::Result<bool> {
+        Ok(self.numbered()?.iter().any(|copy| copy.day == day))
     }
 
     /// Writes the copy of a day, then deletes the oldest beyond seven. An
     /// older copy is never touched before the new one is complete.
     pub fn write_day(&self, source: &Connection, day: NaiveDate) -> Result<(), WorkError> {
-        self.write(source, &self.day_file(day))?;
-        let mut others = self.days()?;
-        others.retain(|other| *other != day);
+        let others = self.numbered()?;
+        let number = others
+            .last()
+            .map_or(1, |copy| copy.number.saturating_add(1));
+        let name = format!("{PREFIX}{number:06}-{day}{SUFFIX}");
+        self.write(source, &self.folder.join(name))?;
         for old in others.iter().rev().skip(KEPT - 1) {
-            fs::remove_file(self.day_file(*old))?;
+            fs::remove_file(&old.file)?;
         }
         Ok(())
     }
@@ -52,21 +57,22 @@ impl Copies {
         self.write(source, &self.folder.join(name))
     }
 
-    /// The days that have a copy, oldest first.
-    pub fn days(&self) -> io::Result<Vec<NaiveDate>> {
-        let mut days: Vec<_> = self
-            .files()?
-            .iter()
-            .filter_map(|file| day_of(file))
-            .collect();
-        days.sort_unstable();
-        Ok(days)
+    /// The day of the copy that was taken last.
+    pub fn last_day(&self) -> io::Result<Option<NaiveDate>> {
+        Ok(self.numbered()?.last().map(|copy| copy.day))
+    }
+
+    /// The daily copies, oldest first.
+    fn numbered(&self) -> io::Result<Vec<Daily>> {
+        let mut copies: Vec<_> = self.files()?.into_iter().filter_map(Daily::of).collect();
+        copies.sort_unstable();
+        Ok(copies)
     }
 
     /// Every copy that holds something with the time it was taken, newest
-    /// first. The day in the name decides, because the time of a file changes
+    /// first. The number in the name decides, because the time of a file changes
     /// when its folder is synchronised or restored. For that reason the copies
-    /// from before a change of the layout, which name no day, come last.
+    /// from before a change of the layout, which have no number, come last.
     pub fn newest_first(&self) -> io::Result<Vec<(PathBuf, DateTime<Utc>)>> {
         let mut copies = Vec::new();
         for file in self.files()? {
@@ -75,12 +81,14 @@ impl Copies {
                 continue;
             }
             let changed = DateTime::<Utc>::from(about.modified()?);
-            let taken = match day_of(&file).map(|day| day.and_time(NOON).and_utc()) {
+            let daily = Daily::of(file.clone());
+            let day = daily.as_ref().map(|copy| copy.day);
+            let taken = match day.map(|day| day.and_time(NOON).and_utc()) {
                 // The day is a local one.
                 Some(noon) if (changed - noon).abs() > TimeDelta::hours(36) => noon,
                 _ => changed,
             };
-            copies.push((day_of(&file), taken, file));
+            copies.push((daily.map(|copy| copy.number), taken, file));
         }
         copies.sort_unstable();
         let copies = copies.into_iter().rev();
@@ -107,10 +115,6 @@ impl Copies {
         Ok(files)
     }
 
-    fn day_file(&self, day: NaiveDate) -> PathBuf {
-        self.folder.join(format!("{PREFIX}{day}{SUFFIX}"))
-    }
-
     /// `VACUUM INTO` sees one consistent state, also while others write. The
     /// copy gets its name only once it is on the disk.
     fn write(&self, source: &Connection, target: &Path) -> Result<(), WorkError> {
@@ -134,10 +138,23 @@ impl Copies {
     }
 }
 
-fn day_of(file: &Path) -> Option<NaiveDate> {
-    let name = file.file_name()?.to_str()?;
-    name.strip_prefix(PREFIX)?
-        .strip_suffix(SUFFIX)?
-        .parse()
-        .ok()
+/// The name of a daily copy, taken apart.
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct Daily {
+    number: u64,
+    day: NaiveDate,
+    file: PathBuf,
+}
+
+impl Daily {
+    fn of(file: PathBuf) -> Option<Self> {
+        let name = file.file_name()?.to_str()?;
+        let name = name.strip_prefix(PREFIX)?.strip_suffix(SUFFIX)?;
+        let (number, day) = name.split_once('-')?;
+        Some(Self {
+            number: number.parse().ok()?,
+            day: day.parse().ok()?,
+            file,
+        })
+    }
 }

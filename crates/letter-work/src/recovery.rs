@@ -59,6 +59,11 @@ pub(crate) fn suspicion(path: &Path) -> PathBuf {
     beside(path, ".suspect")
 }
 
+/// Whoever holds a lock on this file opens or repairs the data.
+pub(crate) fn turn(path: &Path) -> PathBuf {
+    beside(path, ".turn")
+}
+
 /// Moves the broken file away, opens the newest copy that works with `open`,
 /// and an empty file when there is none.
 pub(crate) fn recover<T>(

@@ -2,7 +2,7 @@
 
 use std::{
     fs,
-    path::{Path, PathBuf},
+    path::Path,
     time::{Duration, SystemTime},
 };
 
@@ -10,12 +10,8 @@ use crate::{
     files::{Folder, add_case, cases, today},
     support::*,
 };
-use chrono::{Days, NaiveDate};
+use chrono::Days;
 use letter_attention::{KeptCopies, KeptCopy, MessageKey};
-
-fn copy_of(folder: &Folder, day: NaiveDate) -> PathBuf {
-    folder.copies().join(format!("work-{day}.sqlite3"))
-}
 
 fn damage_the_second_half(file: &Path) {
     let mut bytes = fs::read(file).expect("read");
@@ -35,9 +31,9 @@ fn the_newest_copy_is_the_one_of_the_last_day() {
     store.copy_daily(today() + Days::new(1)).expect("copy");
     drop(store);
     let old = folder.copies().join("work-before-change-of-1.sqlite3");
-    fs::copy(copy_of(&folder, today()), &old).expect("copy");
+    fs::copy(folder.copy_of(today()), &old).expect("copy");
     let later = SystemTime::now() + Duration::from_secs(3600);
-    for copy in [copy_of(&folder, today()), old] {
+    for copy in [folder.copy_of(today()), old] {
         let file = fs::File::options().write(true).open(copy).expect("open");
         file.set_modified(later).expect("touch");
     }
@@ -51,6 +47,58 @@ fn the_newest_copy_is_the_one_of_the_last_day() {
     assert_eq!(taken, today() + Days::new(1));
 }
 
+/// The clock stood years ahead for one start.
+#[test]
+fn a_copy_dated_in_the_future_does_not_stay_the_newest() {
+    let folder = Folder::new();
+    let store = folder.open();
+    store
+        .copy_daily(today() + Days::new(2_000))
+        .expect("copy too late");
+    add_case(&store, 1);
+    store.copy_daily(today()).expect("copy");
+    assert_eq!(store.last_copy().expect("read"), Some(today()));
+    drop(store);
+    fs::remove_file(folder.file()).expect("lose the file");
+    let store = folder.open();
+    assert_eq!(cases(&store), 1);
+
+    for days in 1..=7 {
+        store.copy_daily(today() + Days::new(days)).expect("copy");
+    }
+    let mut left = fs::read_dir(folder.copies()).expect("list");
+    let is_ahead = |name: String| name.contains("2032");
+    assert!(!left.any(|file| is_ahead(file.expect("file").path().display().to_string())));
+}
+
+#[test]
+fn several_programs_may_create_or_repair_the_file_at_once() {
+    let folder = Folder::new();
+    let open_together = || {
+        std::thread::scope(|scope| {
+            let openers: Vec<_> = (0..8).map(|_| scope.spawn(|| folder.open())).collect();
+            let stores = openers
+                .into_iter()
+                .map(|opener| opener.join().expect("opened"));
+            stores.collect::<Vec<_>>()
+        })
+    };
+    let stores = open_together();
+    add_case(&stores[0], 1);
+    stores[1].copy_daily(today()).expect("copy");
+    drop(stores);
+    damage_the_second_half(&folder.file());
+
+    let stores = open_together();
+
+    for (number, store) in (2..).zip(&stores) {
+        assert_eq!(cases(store), number - 1, "all work on one file");
+        add_case(store, u32::try_from(number).expect("small"));
+    }
+    let recovered = stores.iter().filter(|store| store.recovery().is_some());
+    assert_eq!(recovered.count(), 1);
+}
+
 #[test]
 fn an_empty_copy_is_passed_over() {
     let folder = Folder::new();
@@ -58,7 +106,7 @@ fn an_empty_copy_is_passed_over() {
     add_case(&store, 1);
     store.copy_daily(today()).expect("copy");
     drop(store);
-    fs::write(copy_of(&folder, today() + Days::new(1)), "").expect("write");
+    fs::write(folder.copies().join("work-000009-2026-11-03.sqlite3"), "").expect("write");
     fs::remove_file(folder.file()).expect("lose the file");
 
     assert_eq!(cases(&folder.open()), 1);
@@ -100,7 +148,7 @@ fn a_copy_is_checked_completely_before_it_is_used() {
     let next = today() + Days::new(1);
     store.copy_daily(next).expect("copy");
     drop(store);
-    damage_the_second_half(&copy_of(&folder, next));
+    damage_the_second_half(&folder.copy_of(next));
     fs::remove_file(folder.file()).expect("lose the file");
 
     let store = folder.open();

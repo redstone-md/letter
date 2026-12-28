@@ -27,6 +27,15 @@ impl Folder {
         self.0.path().join("copies")
     }
 
+    /// The daily copy of this day.
+    pub fn copy_of(&self, day: NaiveDate) -> PathBuf {
+        let ending = format!("-{day}.sqlite3");
+        let files = fs::read_dir(self.copies()).expect("list");
+        let mut paths = files.map(|file| file.expect("file").path());
+        let found = paths.find(|path| path.to_string_lossy().ends_with(&ending));
+        found.expect("a copy of the day")
+    }
+
     pub fn open(&self) -> WorkStore {
         WorkStore::open(&self.file(), &self.copies()).expect("open")
     }
@@ -92,8 +101,7 @@ fn seven_daily_copies_are_kept() {
         store.last_copy().expect("read"),
         Some(today() + Days::new(9))
     );
-    let oldest = folder.copies().join("work-2026-11-05.sqlite3");
-    assert!(oldest.exists());
+    assert!(folder.copy_of(today() + Days::new(3)).exists());
 }
 
 #[test]
@@ -106,7 +114,7 @@ fn a_damaged_file_is_replaced_by_the_newest_good_copy() {
     store.copy_daily(today() + Days::new(1)).expect("copy");
     drop(store);
     damage(&folder.file());
-    damage(&folder.copies().join("work-2026-11-03.sqlite3"));
+    damage(&folder.copy_of(today() + Days::new(1)));
 
     let store = folder.open();
 

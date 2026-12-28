@@ -1,13 +1,14 @@
 //! Opens `work.db` and brings it to the current layout.
 
 use std::{
-    fs,
+    fs::{self, File},
     path::{Path, PathBuf},
     sync::{Mutex, MutexGuard, PoisonError},
 };
 
 use chrono::NaiveDate;
 use letter_core::PortError;
+use letter_mail::keep_a_log;
 use rusqlite::{Connection, OpenFlags, Transaction, TransactionBehavior};
 
 use crate::{
@@ -25,6 +26,9 @@ use crate::{
 #[derive(Debug)]
 pub struct WorkStore {
     connection: Mutex<Connection>,
+    /// Reads while somebody writes. `None` in memory and for a file of a newer
+    /// program, which nobody writes.
+    reader: Option<Mutex<Connection>>,
     /// The program that could write, when a newer one made the file.
     needed: Option<String>,
     files: Option<Files>,
@@ -46,6 +50,14 @@ impl WorkStore {
             fs::create_dir_all(folder)?;
         }
         let copies = Copies::new(copies);
+        // The window and the server for other programs start together. Two
+        // that go back to a copy at once would take each other's file away.
+        let turn = File::options()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(recovery::turn(path))?;
+        turn.lock()?;
         let open = || Self::connect(path, &copies);
         let has_data = fs::metadata(path).is_ok_and(|file| file.len() > 0);
         let is_lost = !has_data && !copies.newest_first()?.is_empty();
@@ -63,8 +75,14 @@ impl WorkStore {
                 (opened, Some(recovery))
             }
         };
+        let reader = match &needed {
+            Some(_) => None,
+            None => Some(Mutex::new(Self::reader(path)?)),
+        };
+        turn.unlock()?;
         Ok(Self {
             connection: Mutex::new(connection),
+            reader,
             needed,
             files: Some(Files {
                 path: path.to_path_buf(),
@@ -81,6 +99,7 @@ impl WorkStore {
         connection.pragma_update(None, "foreign_keys", true)?;
         Ok(Self {
             connection: Mutex::new(connection),
+            reader: None,
             needed: None,
             files: None,
             recovery: None,
@@ -105,7 +124,7 @@ impl WorkStore {
         let Some(files) = self.files.as_ref().filter(|_| self.needed.is_none()) else {
             return Ok(());
         };
-        if files.copies.has_day(today) {
+        if files.copies.has_day(today)? {
             return Ok(());
         }
         // Without the right to create: a file that vanished must not replace
@@ -122,7 +141,7 @@ impl WorkStore {
     /// The day of the newest daily copy.
     pub fn last_copy(&self) -> Result<Option<NaiveDate>, WorkError> {
         match &self.files {
-            Some(files) => Ok(files.copies.days()?.last().copied()),
+            Some(files) => Ok(files.copies.last_day()?),
             None => Ok(None),
         }
     }
@@ -144,21 +163,30 @@ impl WorkStore {
             }
         }
         let mut connection = Connection::open(path)?;
-        connection.execute_batch(
-            "PRAGMA busy_timeout = 5000;
-             PRAGMA journal_mode = WAL;
-             PRAGMA synchronous = FULL;",
-        )?;
+        connection.execute_batch("PRAGMA busy_timeout = 5000; PRAGMA synchronous = FULL;")?;
+        keep_a_log(&connection)?;
         Migrations::default().run(&mut connection, Some(copies))?;
         connection.pragma_update(None, "foreign_keys", true)?;
         Ok((connection, None))
     }
 
+    /// Everything the query asks is answered from one moment.
     pub(crate) fn read<T>(
         &self,
         query: impl FnOnce(&Connection) -> Result<T, WorkError>,
     ) -> Result<T, PortError> {
-        Ok(query(&self.connection())?)
+        let connection = locked(self.reader.as_ref().unwrap_or(&self.connection));
+        let moment = connection
+            .unchecked_transaction()
+            .map_err(WorkError::from)?;
+        Ok(query(&moment)?)
+    }
+
+    fn reader(path: &Path) -> Result<Connection, WorkError> {
+        let reader = Connection::open(path)?;
+        reader.pragma_update(None, "busy_timeout", 5000)?;
+        reader.pragma_update(None, "query_only", true)?;
+        Ok(reader)
     }
 
     /// All or nothing: an error or a panic leaves the file as it was.
@@ -169,7 +197,7 @@ impl WorkStore {
         if let Some(needed) = self.needed.clone() {
             return Err(PortError::ReadOnly { needed });
         }
-        let mut connection = self.connection();
+        let mut connection = locked(&self.connection);
         let transaction = connection
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(WorkError::from)?;
@@ -177,11 +205,9 @@ impl WorkStore {
         transaction.commit().map_err(WorkError::from)?;
         Ok(result)
     }
+}
 
-    fn connection(&self) -> MutexGuard<'_, Connection> {
-        // SQLite rolls back an interrupted change, so the data stays valid.
-        self.connection
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-    }
+/// SQLite rolls back an interrupted change, so the data stays valid.
+fn locked(connection: &Mutex<Connection>) -> MutexGuard<'_, Connection> {
+    connection.lock().unwrap_or_else(PoisonError::into_inner)
 }
