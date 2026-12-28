@@ -16,7 +16,10 @@ mod domain;
 mod model;
 mod ports;
 
-pub use application::triage::Triage;
+pub use application::{
+    incident_watch::{BrokenPattern, IncidentWatch},
+    triage::Triage,
+};
 pub use domain::{
     WordRules,
     alert_limit::AlertLimit,

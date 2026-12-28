@@ -3,11 +3,17 @@
 use letter_core::{Attachment, Gap, MessageContent, Protection, SectionKind};
 
 use crate::{
-    domain::WordRules,
+    domain::{
+        WordRules,
+        organisation::{domain_of, registrable_or_self},
+        pairs,
+    },
     model::{
         evidence::{Evidence, Receiver},
         facts::TextFacts,
         finding::What,
+        incident::StateNotice,
+        parties::OwnObject,
     },
 };
 
@@ -33,6 +39,16 @@ pub(super) fn is_addressed_to_me(evidence: &Evidence) -> bool {
         .map(|address| address.email.as_str())
         .any(|email| is_mine(&evidence.receiver, email));
     is_named || !content.is_bulk()
+}
+
+/// What a machine reports about the state of one thing.
+pub(super) fn state(evidence: &Evidence, objects: &[OwnObject]) -> Option<StateNotice> {
+    if evidence.is_outgoing {
+        return None;
+    }
+    let content = &evidence.content;
+    let sender = domain_of(&content.sender().email).map(|domain| registrable_or_self(&domain));
+    pairs::read(content, sender.as_deref(), objects).notice()
 }
 
 /// Everything Letter did not read, and a document that carries the message

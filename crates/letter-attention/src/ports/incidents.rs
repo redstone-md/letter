@@ -3,7 +3,7 @@ use letter_core::{MessageKey, PortError};
 
 use crate::model::{
     case::CaseId,
-    incident::{Incident, Raised, StateEvent, Stream},
+    incident::{Incident, Raised, StateEvent, Stream, Topic},
     parties::Party,
 };
 
@@ -11,7 +11,8 @@ use crate::model::{
 ///
 /// Notices may be noted in any order: an incident is computed from everything
 /// noted so far, so reading history late leads to the same incidents. Joined
-/// domains of an organisation are one party.
+/// domains of an organisation are one party, and every stream that is returned
+/// names the organisation they belong to now.
 pub trait Incidents: Send + Sync {
     /// Notes a notice, once for each message. A further reading of the message
     /// replaces what was noted before.
@@ -34,6 +35,13 @@ pub trait Incidents: Send + Sync {
         since: DateTime<Utc>,
     ) -> Result<Vec<Incident>, PortError>;
 
+    /// Every party that reported a trouble at this moment or later.
+    fn parties_since(&self, since: DateTime<Utc>) -> Result<Vec<Party>, PortError>;
+
+    /// Whether the party ever told a good end of this topic. One that only
+    /// reports failures has no pattern that could break.
+    fn tells_ends(&self, party: &Party, topic: Topic) -> Result<bool, PortError>;
+
     /// "Tell me if open longer than 30 min"; `None` when the user set nothing.
     fn limit(&self, stream: &Stream) -> Result<Option<TimeDelta>, PortError>;
 
@@ -44,6 +52,11 @@ pub trait Incidents: Send + Sync {
     /// told already keeps its first case.
     fn raise(&self, at: DateTime<Utc>, raised: &Raised) -> Result<(), PortError>;
 
-    /// The case that tells of the incident a notice began.
+    /// The case that tells of the incident a notice began. An incident that
+    /// history made older since it was told is still the same one.
     fn told_in(&self, started_by: &MessageKey) -> Result<Option<CaseId>, PortError>;
+
+    /// Everything a case tells of, in the order in which it was told and then
+    /// began, with the first reason. `None` for a case of another kind.
+    fn told_by(&self, case: CaseId) -> Result<Option<Raised>, PortError>;
 }

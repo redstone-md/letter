@@ -19,9 +19,12 @@ mod withdrawn;
 mod zones;
 
 pub use hits::Hits;
+pub use index::WordIndex;
 pub use lexicon::{Lexicon, Topic};
+pub use matcher::Matcher;
+pub use pattern::{Compiler, Sets};
 pub use reading::WordRules;
 pub use rest::Rest;
 pub use tokens::{Span, Text};
 pub use vocabulary::{Vocabulary, WordSet};
-pub use zones::own_length;
+pub use zones::{Zone, own_length};

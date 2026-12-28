@@ -1,6 +1,8 @@
 use std::sync::LazyLock;
 
-use letter_core::{CalendarMethod, CalendarPart, SectionKind, SourceRange, TextPart};
+use letter_core::{
+    CalendarMethod, CalendarPart, MessageContent, SectionKind, SourceRange, TextPart,
+};
 use regex::Regex;
 
 use crate::{
@@ -44,7 +46,7 @@ pub(crate) fn draft(context: &Context, hits: &Hits) -> CaseDraft {
     CaseDraft {
         party: facts.sender.party.clone(),
         who,
-        title: title(context),
+        title: title(&context.evidence.content),
         account: context.evidence.account().clone(),
         has_countdown: due.is_some() && (context.is_sure() || is_confirmed),
         due,
@@ -64,8 +66,7 @@ pub(crate) fn draft(context: &Context, hits: &Hits) -> CaseDraft {
 
 /// The subject without what mail programs added. It is never made up; a mail
 /// without a subject shows its first words.
-fn title(context: &Context) -> String {
-    let content = &context.evidence.content;
+pub(crate) fn title(content: &MessageContent) -> String {
     let subject = one_line(&content.subject);
     let mut title = subject.as_str();
     while let Some(prefix) = PREFIXES.find(title) {
@@ -87,7 +88,10 @@ fn title(context: &Context) -> String {
 /// about a ticket carries its name, and with it the words that opened it.
 pub(crate) fn repeats_title(context: &Context, case: &Case) -> bool {
     !context.evidence.content.subject.trim().is_empty()
-        && case.content.title.contains(&title(context))
+        && case
+            .content
+            .title
+            .contains(&title(&context.evidence.content))
 }
 
 /// The earliest date that lies ahead. An invitation has its start.
