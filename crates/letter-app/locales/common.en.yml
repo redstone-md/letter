@@ -45,6 +45,12 @@ error:
   unencrypted: "%{host} would receive the password without encryption"
   no_mail_access: "Letter was not allowed to read mail. Sign in again and tick access to Gmail."
   sign_in_unreachable: "Cannot reach the sign-in service: %{reason}"
+  not_undoable: "This cannot be taken back any more"
+  only_by_user: "Only you can delete mail for ever"
+  already_posted: "This letter is already going out or was sent. Your new text is not in it."
+  interrupted: "Letter was closing, so this was not finished"
+  no_folder: "This mailbox has no folder “%{name}”"
+  message_gone: "This message is no longer here"
 notice:
   spam_stays: "Letter no longer moves mail to spam by itself. What looks like spam now only stands under Spam in Letter; nothing moves on the server until you say so."
   work_lost: "The file with your cases and decisions was damaged and there was no copy. Letter starts without them; your mail is all here."

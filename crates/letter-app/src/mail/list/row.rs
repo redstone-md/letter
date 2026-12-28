@@ -5,7 +5,7 @@ use rust_i18n::t;
 
 use super::{
     quick_actions::quick_actions,
-    row_slots::{Fact, sender_mark},
+    slots::{Fact, sender_mark},
 };
 use crate::{
     accounts::account_stamp,

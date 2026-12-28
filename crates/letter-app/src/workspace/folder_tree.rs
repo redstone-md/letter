@@ -9,6 +9,7 @@ use super::{
 };
 use crate::{
     accounts::account_stamp,
+    mail::composer::DRAFTS,
     session::{Page, Session},
     shared::{
         palette::Palette,
@@ -142,6 +143,22 @@ impl Sidebar {
         }
     }
 
+    /// Every unfinished letter, also those that no server has.
+    fn drafts_row(&self, label: String, session: &Session) -> NavRow {
+        let page = Page::Area(DRAFTS);
+        let count = session.mail.drafts.len() as u64;
+        let entity = self.session.clone();
+        let icon = role_icon(FolderRole::Drafts);
+        NavRow::new("drafts", RowKind::Folder, icon, label, move |_, _, cx| {
+            entity.update(cx, |session, cx| session.go_to(page, cx));
+        })
+        .current(session.page == page)
+        .trailing(match count {
+            0 => Trailing::Nothing,
+            count => Trailing::Count(count),
+        })
+    }
+
     fn folders(&self, rows: &mut Vec<AnyElement>, account: Option<&AccountId>, cx: &Context<Self>) {
         let session = self.session.read(cx);
         let key = account.map_or("", AccountId::as_str);
@@ -156,15 +173,12 @@ impl Sidebar {
                 account: account.cloned(),
                 role,
             };
-            let drafts = session.mail.drafts();
-            let is_counted = role == FolderRole::Drafts && account.is_none() && drafts > 0;
-            let line = row(role.as_str().to_owned(), role_icon(role), label, scope).trailing(
-                if is_counted {
-                    Trailing::Count(drafts)
-                } else {
-                    Trailing::Nothing
-                },
-            );
+            // Those of one account stand in its folder, as its server has them.
+            let line = if role == FolderRole::Drafts && account.is_none() {
+                self.drafts_row(label, session)
+            } else {
+                row(role.as_str().to_owned(), role_icon(role), label, scope)
+            };
             rows.push(line.into_any_element());
         }
         let own =

@@ -1,0 +1,198 @@
+use gpui::{
+    AnyElement, App, Context, Entity, FontWeight, ScrollStrategy, SharedString,
+    UniformListScrollHandle, Window, div, prelude::*, px, uniform_list,
+};
+use letter_mail::{Address, ListedDraft};
+use rust_i18n::t;
+
+use crate::{
+    accounts::account_stamp,
+    session::Session,
+    shared::{
+        dates::DateLabel,
+        palette::Palette,
+        ui::{
+            IconButton, IconName, SmoothScroll, TypeScale, dp, empty_state, icon, inner_ring,
+            page_head,
+        },
+    },
+};
+
+/// Every unfinished letter of all accounts, the one changed last first.
+pub struct DraftsPage {
+    session: Entity<Session>,
+    scroll: UniformListScrollHandle,
+    smooth: SmoothScroll,
+    cursor: Option<usize>,
+}
+
+impl DraftsPage {
+    pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
+        cx.observe(&session, Self::follow_session).detach();
+        let scroll = UniformListScrollHandle::new();
+        Self {
+            smooth: SmoothScroll::uniform(&scroll),
+            session,
+            scroll,
+            cursor: None,
+        }
+    }
+
+    fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
+        let cursor = session.read(cx).draft_cursor();
+        if let Some(index) = cursor.filter(|_| cursor != self.cursor) {
+            self.scroll.scroll_to_item(index, ScrollStrategy::Nearest);
+        }
+        self.cursor = cursor;
+        cx.notify();
+    }
+}
+
+fn row(session: &Entity<Session>, index: usize, draft: &ListedDraft, cx: &App) -> AnyElement {
+    let palette = Palette::of(cx);
+    let state = session.read(cx);
+    let is_current = state.draft_cursor() == Some(index);
+    let (account, to, subject, preview) = match draft {
+        ListedDraft::Here(draft) => {
+            let names = draft.recipients.iter().map(Address::display_name);
+            let names = names.collect::<Vec<_>>().join(", ");
+            (&draft.account, names, &draft.subject, &draft.preview)
+        }
+        // Its recipients are read when it is opened.
+        ListedDraft::Elsewhere(mail) => {
+            let from = t!("drafts.elsewhere").into_owned();
+            (&mail.account, from, &mail.subject, &mail.preview)
+        }
+    };
+    let to = if to.is_empty() {
+        t!("drafts.nobody").into_owned()
+    } else {
+        to
+    };
+    let subject = if subject.is_empty() {
+        t!("mail.no_subject").into_owned()
+    } else {
+        subject.clone()
+    };
+    let has_files = match draft {
+        ListedDraft::Here(draft) => draft.has_files,
+        ListedDraft::Elsewhere(mail) => mail.has_attachments,
+    };
+    let is_in_outbox = matches!(draft, ListedDraft::Here(draft)
+        if state.writing.is_in_outbox(draft.id));
+    let is_only_here =
+        !is_in_outbox && matches!(draft, ListedDraft::Here(draft) if draft.is_only_here);
+    let discard = match draft {
+        ListedDraft::Here(draft) => {
+            let (id, account, session) = (draft.id, draft.account.clone(), session.clone());
+            Some(
+                IconButton::new(("discard", index), IconName::Trash, t!("drafts.discard"))
+                    .on_click(move |_, _, cx| {
+                        cx.stop_propagation();
+                        session.update(cx, |session, cx| {
+                            session.discard_draft(id, account.clone(), cx);
+                        });
+                    }),
+            )
+        }
+        ListedDraft::Elsewhere(_) => None,
+    };
+    let session = session.clone();
+    div()
+        .id(("draft", index))
+        .role(gpui::Role::Button)
+        .aria_label(SharedString::from(format!("{to}, {subject}")))
+        .aria_selected(is_current)
+        .h(dp(44.))
+        .mx(dp(12.))
+        .px(dp(12.))
+        .flex()
+        .items_center()
+        .gap(dp(12.))
+        .rounded(px(7.))
+        .when(is_current, |this| this.bg(palette.selected))
+        .when(!is_current, |this| {
+            this.hover(|style| style.bg(palette.hover))
+        })
+        .tab_index(0)
+        .focus_visible(|style| style.shadow(inner_ring(palette.accent)))
+        .on_click(move |_, _, cx| {
+            session.update(cx, |session, cx| session.open_draft_at(index, cx));
+        })
+        .child(div().w(dp(200.)).flex_none().truncate().child(to))
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .gap(dp(8.))
+                .child(
+                    div()
+                        .flex_none()
+                        .max_w_full()
+                        .truncate()
+                        .font_weight(FontWeight::MEDIUM)
+                        .child(subject),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .truncate()
+                        .text_color(palette.muted)
+                        .child(preview.clone()),
+                ),
+        )
+        .when(is_in_outbox, |this| {
+            let words = t!("drafts.in_outbox").into_owned();
+            this.child(div().flex_none().type_note().child(words))
+        })
+        .when(is_only_here, |this| {
+            this.child(
+                div()
+                    .flex_none()
+                    .type_note()
+                    .text_color(palette.muted)
+                    .child(t!("drafts.only_here").into_owned()),
+            )
+        })
+        .when(has_files, |this| {
+            this.child(icon(IconName::Paperclip, dp(16.), palette.muted))
+        })
+        .children(account_stamp(state, account, 22.))
+        .child(
+            div()
+                .flex_none()
+                .whitespace_nowrap()
+                .text_color(palette.muted)
+                .child(DateLabel::new(draft.changed_at()).short()),
+        )
+        // Letters of other programs are thrown away there.
+        .child(div().w(dp(32.)).flex_none().children(discard))
+        .into_any_element()
+}
+
+impl Render for DraftsPage {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let drafts = self.session.read(cx).mail.drafts.clone();
+        let rows = if drafts.is_empty() {
+            empty_state(IconName::Draft, t!("drafts.empty").into_owned(), cx).into_any_element()
+        } else {
+            let session = self.session.clone();
+            let lines = uniform_list("drafts", drafts.len(), move |range, _, cx| {
+                range
+                    .map(|index| row(&session, index, &drafts[index], cx))
+                    .collect::<Vec<_>>()
+            });
+            let lines = lines.track_scroll(&self.scroll).size_full();
+            self.smooth.wrap(lines).into_any_element()
+        };
+        div()
+            .size_full()
+            .flex()
+            .flex_col()
+            .type_body()
+            .child(page_head(t!("folder.drafts").into_owned(), cx))
+            .child(div().flex_1().min_h_0().py(dp(8.)).child(rows))
+    }
+}

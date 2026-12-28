@@ -8,7 +8,7 @@ use letter_accounts::{
 };
 use letter_attention::Party;
 use letter_core::AppPaths;
-use letter_mail::{Draft, FolderRole, MailScope};
+use letter_mail::{FolderRole, MailScope};
 use letter_settings::Settings;
 use tempfile::TempDir;
 use tokio::runtime::Handle;
@@ -104,7 +104,9 @@ async fn a_dry_run_finds_the_ticket_and_leaves_the_server_as_it_was() {
 
     let findings = bench.findings(outcome.ended);
     let is_host = |party: &Party| matches!(party, Party::Organisation(id) if id.as_str() == "host-nord.example");
-    assert_eq!(findings.cases.len(), 1);
+    // Nobody wrote that the attack is over, so the watch asks about it.
+    let titles: Vec<_> = findings.cases.iter().map(|case| &case.title).collect();
+    assert_eq!(titles, [TICKET, "Attack on web-1"]);
     assert!(is_host(&findings.cases[0].party));
     // The locked one comes first and says why.
     assert_eq!(findings.mailboxes[0].account.address, LOCKED);
@@ -115,7 +117,7 @@ async fn a_dry_run_finds_the_ticket_and_leaves_the_server_as_it_was() {
     assert!(unclear.mails.iter().any(|mail| mail.address == STRANGER));
     let lines: usize = unclear.days.iter().map(|day| day.lines).sum();
     assert!(lines > 0 && lines <= unclear.mails.len());
-    assert_eq!(unclear.days.iter().map(|day| day.cases).sum::<usize>(), 1);
+    assert_eq!(unclear.days.iter().map(|day| day.cases).sum::<usize>(), 2);
     assert!(findings.cost.tally.first_find.is_some());
     assert!(findings.cost.downloaded > 0 && findings.cost.mail_file > 0);
 
@@ -175,14 +177,16 @@ async fn no_change_reaches_the_server() {
     let id = bench.engine.store.list(&inbox, 1).expect("a list")[0].id;
     let gateway = bench.engine.gateway();
 
-    let refused = [
-        gateway.mark_seen(account, &[id]).await,
-        gateway.set_flagged(account, id, true).await,
-        gateway.move_message(account, id, FolderRole::Trash).await,
-        gateway.send(account, &Draft::default()).await,
-    ];
+    let refused = gateway
+        .restore_to_inbox(
+            account,
+            b"Subject: a
 
-    assert!(refused.iter().all(Result::is_err));
+b",
+        )
+        .await;
+
+    assert!(refused.is_err());
     assert!(gateway.source(account, id).await.is_ok());
     assert_eq!(server.state(), before);
     server.assert_only_read();

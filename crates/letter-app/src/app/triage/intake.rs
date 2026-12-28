@@ -11,12 +11,14 @@ use letter_attention::{
     Ledger, MessageKey, Placement, PortError, SenderCheck, Triage, WordRules, write_records,
 };
 use letter_mail::{
-    AnalysisRecord, Intake, MailStore, MessageId, Origin, PendingMessage, is_disk_full,
+    AnalysisRecord, Correspondence, FolderRole, Intake, MailStore, MessageId, Origin,
+    PendingMessage, People, is_disk_full,
 };
 use letter_work::WorkStore;
 
 use super::{
-    affected::Affected, comeback::Comeback, evidence::EvidenceMaker, kept::Keeper, stalled::Stalled,
+    affected::Affected, comeback::Comeback, evidence::EvidenceMaker, kept::Keeper,
+    stalled::Stalled, troubles::Troubles,
 };
 
 /// The limit of alerts looks back so far.
@@ -35,6 +37,7 @@ pub struct TriageIntake {
     comeback: Arc<Comeback>,
     affected: Arc<Affected>,
     pub stalled: Stalled,
+    troubles: Arc<Troubles>,
     /// From `pending` to `placed`. Messages are placed one after another.
     wish: Mutex<Option<AlertRequest>>,
 }
@@ -46,19 +49,22 @@ impl TriageIntake {
         evidence: Arc<EvidenceMaker>,
         comeback: Arc<Comeback>,
         affected: Arc<Affected>,
+        troubles: Arc<Troubles>,
     ) -> Self {
         let triage = Triage::new(
             Arc::new(WordRules::new()),
             Arc::new(SenderCheck::new(work.clone())),
             work.clone(),
             work.clone(),
-        );
+        )
+        .with_approvals(work.clone());
         Self {
             triage,
             evidence,
             keeper: Arc::new(Keeper::new(store, work.clone())),
             comeback,
             affected,
+            troubles,
             work,
             stalled: Stalled::default(),
             wish: Mutex::default(),
@@ -102,6 +108,27 @@ impl TriageIntake {
         Ok(())
     }
 
+    /// Fills the address book, which completes recipients. It only helps with
+    /// typing, so a mail finds its place without it.
+    fn learn_people(&self, message: &PendingMessage, evidence: &Evidence, now: DateTime<Utc>) {
+        let mut senders = message.content.from.iter();
+        let is_own = senders.any(|sender| {
+            let own = &evidence.receiver.own_addresses;
+            own.iter().any(|address| address.matches(&sender.email))
+        });
+        let is_wanted = message.outgoing || !(is_own || message.role == FolderRole::Spam);
+        let content = &message.content;
+        let letter = Correspondence {
+            account: message.key.account(),
+            content,
+            is_outgoing: message.outgoing,
+            at: message.arrival.at.or(content.written_at).unwrap_or(now),
+        };
+        if is_wanted && let Err(error) = People::learn(self.work.as_ref(), &letter) {
+            tracing::warn!(%error, "the address book did not learn from a mail");
+        }
+    }
+
     /// Mail that is not new asks for attention only when it belongs to an open
     /// case of which nobody has heard yet, and calls at once only while its
     /// date lies ahead.
@@ -141,6 +168,8 @@ impl Intake for TriageIntake {
             .record(&self.triage.observation(&evidence, &facts))?;
         self.affected.add(seen.affected);
         self.change_cases(&evidence, &placement, now)?;
+        self.troubles.heard(&evidence, &facts, now)?;
+        self.learn_people(message, &evidence, now);
         if message.outgoing {
             // An answer changes what the mail before it still asks for.
             self.affected.add(received(message));

@@ -1,0 +1,54 @@
+//! Writing a letter, and the unfinished ones.
+
+mod drafts;
+mod drafts_page;
+mod editor;
+
+use gpui::{AnyView, App, Context, Div, Entity, actions, prelude::*};
+
+pub use editor::Composer;
+
+use self::drafts_page::DraftsPage;
+use crate::{
+    areas::{Area, AreaPage, bind_letters},
+    session::{Page, Session},
+    workspace::Workspace,
+};
+
+pub const DRAFTS: AreaPage = AreaPage("drafts");
+
+actions!(writing, [ShowDrafts]);
+
+pub struct WritingArea;
+
+impl Area for WritingArea {
+    fn bind_keys(&self, cx: &mut App) {
+        bind_letters([("g d", Box::new(ShowDrafts))], cx);
+    }
+
+    fn listen(&self, root: Div, cx: &mut Context<Workspace>) -> Div {
+        Workspace::on::<ShowDrafts>(root, |it, cx| it.go_to(Page::Area(DRAFTS), cx), cx)
+    }
+
+    fn pages(&self) -> &'static [AreaPage] {
+        &[DRAFTS]
+    }
+
+    fn build(&self, _: AreaPage, session: &Entity<Session>, cx: &mut App) -> Option<AnyView> {
+        Some(cx.new(|cx| DraftsPage::new(session.clone(), cx)).into())
+    }
+
+    fn places(&self) -> &'static [(&'static str, &'static str)] {
+        &[("D", "keys.drafts")]
+    }
+
+    fn step(&self, forward: bool, session: &mut Session, cx: &mut Context<Session>) {
+        session.step_drafts(forward, cx);
+    }
+
+    fn open_current(&self, session: &mut Session, cx: &mut Context<Session>) {
+        if let Some(index) = session.draft_cursor() {
+            session.open_draft_at(index, cx);
+        }
+    }
+}

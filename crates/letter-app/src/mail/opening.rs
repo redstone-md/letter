@@ -30,7 +30,7 @@ impl Reading {
             thread: ThreadKey::of(&session.mail.thread),
             selected: session.mail.selected,
             board: session.attention.board.clone(),
-            decided: session.attention.done.len(),
+            decided: session.attention.decided,
             mail: session.mail.readings,
         }
     }

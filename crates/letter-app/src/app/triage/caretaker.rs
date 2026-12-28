@@ -163,6 +163,9 @@ impl Caretaker {
             .blocking(|desk| Ok(desk.work.alive(Utc::now())?))
             .await;
         self.bring_due().await;
+        self.crew
+            .blocking(|desk| desk.troubles.look(Utc::now()))
+            .await;
         self.crew.tell(DeskEvent::Minute);
     }
 
@@ -215,7 +218,10 @@ impl Caretaker {
         let accounts = self.crew.accounts.clone();
         let learnt = self
             .crew
-            .blocking(move |desk| desk.learn(&accounts, &id))
+            .blocking(move |desk| {
+                desk.troubles.was_read(id.clone());
+                desk.learn(&accounts, &id)
+            })
             .await;
         for account in learnt.unwrap_or_default() {
             self.crew.tell(DeskEvent::Learnt(Box::new(account)));

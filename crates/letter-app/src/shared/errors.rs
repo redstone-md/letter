@@ -25,6 +25,8 @@ pub fn describe(error: &anyhow::Error) -> String {
         describe_module(error)
     } else if let Some(error) = error.downcast_ref::<Fault>() {
         describe_fault(error)
+    } else if let Some(error) = error.downcast_ref::<PortError>() {
+        describe_port(error)
     } else {
         None
     };
@@ -46,6 +48,17 @@ fn describe_mail(error: &MailError) -> Option<String> {
         MailError::InvalidDraft(reason) => t!("error.draft", reason = reason),
         MailError::NotOnServer => t!("error.not_on_server"),
         MailError::Credential(error) => return describe_credential(error),
+        MailError::Port(error) => return describe_port(error),
+        MailError::NotUndoable => t!("error.not_undoable"),
+        MailError::OnlyByUser => t!("error.only_by_user"),
+        MailError::AlreadyPosted(_) => t!("error.already_posted"),
+        MailError::Interrupted => t!("error.interrupted"),
+        MailError::MessageNotFound(_) => t!("error.message_gone"),
+        MailError::UnknownFolder(name) => t!("error.no_folder", name = name),
+        MailError::FolderNotFound(role) => {
+            let name = t!(format!("folder.{}", role.as_str()));
+            t!("error.no_folder", name = name)
+        }
         _ => return None,
     };
     Some(text.into_owned())
@@ -98,14 +111,20 @@ fn describe_module(error: &ModuleError) -> Option<String> {
 fn describe_fault(error: &Fault) -> Option<String> {
     match error {
         Fault::Mail(error) => describe_mail(error),
-        Fault::Port(PortError::ReadOnly { needed })
-        | Fault::Work(WorkError::ReadOnly { needed }) => {
+        Fault::Port(error) => describe_port(error),
+        Fault::Work(WorkError::ReadOnly { needed }) => {
             Some(t!("error.newer_program", version = needed).into_owned())
         }
-        Fault::Port(PortError::Unavailable(reason)) => {
-            Some(t!("error.store", reason = reason).into_owned())
-        }
         Fault::Work(reason) => Some(t!("error.store", reason = reason).into_owned()),
-        Fault::Port(PortError::NotFound(_)) | Fault::Storage(_) => None,
+        Fault::Storage(_) => None,
     }
+}
+
+fn describe_port(error: &PortError) -> Option<String> {
+    let text = match error {
+        PortError::ReadOnly { needed } => t!("error.newer_program", version = needed),
+        PortError::Unavailable(reason) => t!("error.store", reason = reason),
+        PortError::NotFound(_) => return None,
+    };
+    Some(text.into_owned())
 }

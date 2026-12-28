@@ -1,22 +1,87 @@
 use std::sync::Arc;
 
 use anyhow::bail;
-use letter_core::{AppPaths, TomlFile};
+use letter_accounts::AccountRepository;
+use letter_core::{AppPaths, PortError, TomlFile};
 use letter_mail::MailStore;
-use letter_modules::MailMcpServer;
+use letter_modules::{MailMcpServer, ProgramAccess, ProgramRights};
 use letter_settings::Settings;
+use letter_work::WorkStore;
 
 /// Runs `letter mcp`. The user must have allowed it in the settings.
 pub fn serve() -> anyhow::Result<()> {
     let paths = AppPaths::discover()?;
-    let settings: Settings = TomlFile::new(paths.settings_file()).load()?;
-    if !settings.mcp_server {
+    let rights = ChosenRights {
+        settings: TomlFile::new(paths.settings_file()),
+        accounts: AccountRepository::new(paths.accounts_file()),
+    };
+    if !rights.settings.load()?.mcp_server {
         bail!("mail access for AI clients is off; turn it on in Letter's settings");
     }
     let store = Arc::new(MailStore::open(&paths.mail_database())?);
+    let work = WorkStore::open(&paths.work_database(), &paths.work_copies_dir())?;
+    let server = MailMcpServer::with_access(store, rights, Arc::new(work));
     tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()?
-        .block_on(MailMcpServer::new(store).serve_stdio())?;
+        .block_on(server.serve_stdio())?;
     Ok(())
+}
+
+/// Reads the files again for every request, because the window changes them
+/// while programs are connected.
+struct ChosenRights {
+    settings: TomlFile<Settings>,
+    accounts: AccountRepository,
+}
+
+impl ProgramRights for ChosenRights {
+    fn current(&self) -> Result<ProgramAccess, PortError> {
+        let settings = self.settings.load().map_err(PortError::unavailable)?;
+        if !settings.mcp_server {
+            return Ok(ProgramAccess::default());
+        }
+        let accounts = self.accounts.list().map_err(PortError::unavailable)?;
+        let chosen = accounts.into_iter();
+        let chosen = chosen.filter(|account| settings.programs.may_read(&account.address));
+        Ok(ProgramAccess {
+            accounts: chosen.map(|account| account.id).collect(),
+            security_mail: settings.programs.security_mail,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use letter_accounts::Account;
+
+    use super::*;
+
+    #[test]
+    fn a_program_that_is_connected_loses_what_is_taken_back() {
+        let folder = tempfile::tempdir().expect("a folder");
+        let rights = ChosenRights {
+            settings: TomlFile::new(folder.path().join("settings.toml")),
+            accounts: AccountRepository::new(folder.path().join("accounts.toml")),
+        };
+        for address in ["me@example.com", "work@example.com"] {
+            let account = Account::from_address("Me", address).expect("an account");
+            rights.accounts.save(account).expect("saved");
+        }
+        let allowed = || rights.current().expect("rights").accounts.len();
+        let mut settings = Settings {
+            mcp_server: true,
+            ..Settings::default()
+        };
+        rights.settings.save(&settings).expect("saved");
+        assert_eq!(allowed(), 0, "nothing is chosen at first");
+
+        settings.programs.let_read("work@example.com", true);
+        rights.settings.save(&settings).expect("saved");
+        assert_eq!(allowed(), 1);
+
+        settings.mcp_server = false;
+        rights.settings.save(&settings).expect("saved");
+        assert_eq!(allowed(), 0);
+    }
 }

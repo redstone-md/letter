@@ -3,7 +3,7 @@
 mod files;
 mod original;
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use gpui::Context;
 use letter_core::AppPaths;
@@ -157,23 +157,6 @@ impl Session {
             }
         });
     }
-}
-
-/// Reads files chosen for sending.
-pub(super) fn read_files(paths: &[PathBuf]) -> anyhow::Result<Vec<AttachedFile>> {
-    paths
-        .iter()
-        .map(|path| {
-            let name = path.file_name().unwrap_or_default().to_string_lossy();
-            let data = std::fs::read(path).map_err(|error| {
-                anyhow::anyhow!(t!("error.file", name = name, reason = error).into_owned())
-            })?;
-            Ok(AttachedFile {
-                name: name.into_owned(),
-                data,
-            })
-        })
-        .collect()
 }
 
 fn attached_file(raw: &[u8], index: usize) -> anyhow::Result<AttachedFile> {

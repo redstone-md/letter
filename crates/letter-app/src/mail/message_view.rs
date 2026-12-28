@@ -4,7 +4,7 @@ use letter_mail::{Message, ReplyText};
 use rust_i18n::t;
 
 use super::{
-    Reader, dossier::Letter, link_card::Destination, received_files, row_slots::sender_symbol,
+    Reader, dossier::Letter, link_card::Destination, list::slots::sender_symbol, received_files,
 };
 use crate::shared::{
     dates::DateLabel,

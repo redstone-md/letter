@@ -1,8 +1,13 @@
-use std::collections::{HashMap, HashSet};
+use std::{
+    collections::{HashMap, HashSet},
+    sync::Arc,
+};
 
 use gpui::Task;
 use letter_accounts::AccountId;
-use letter_mail::{Chat, FolderRole, MailFolder, MailScope, Message, MessageId, MessageSummary};
+use letter_mail::{
+    Chat, FolderRole, ListedDraft, MailFolder, MailScope, Message, MessageId, MessageSummary,
+};
 
 use super::{Holdings, ListKey, RowFacts, moves::Moves};
 
@@ -27,6 +32,8 @@ pub struct MailState {
     /// There is more mail than `messages`.
     pub is_cut: bool,
     pub chats: Vec<Chat>,
+    /// Unfinished letters of all accounts, the one changed last first.
+    pub drafts: Arc<Vec<ListedDraft>>,
     /// The list `messages` or `chats` belong to.
     pub listed: Option<ListKey>,
     /// The highlighted row, which keyboard shortcuts act on.
@@ -52,13 +59,6 @@ pub struct MailState {
     pub(super) reloading: Option<Task<()>>,
 }
 
-impl MailState {
-    /// Drafts of all accounts.
-    pub fn drafts(&self) -> u64 {
-        self.holdings.values().map(|held| held.drafts).sum()
-    }
-}
-
 impl Default for MailState {
     /// The inboxes of all accounts, not read yet.
     fn default() -> Self {
@@ -75,6 +75,7 @@ impl Default for MailState {
             facts: HashMap::new(),
             is_cut: false,
             chats: Vec::new(),
+            drafts: Arc::default(),
             listed: None,
             cursor: None,
             selected: None,

@@ -9,8 +9,8 @@ use letter_settings::Density;
 use rust_i18n::t;
 
 use super::{
-    list_entries::{Entry, by_day, line_of, plain},
-    message_row::{MessageRow, RowStyle},
+    entries::{Entry, by_day, line_of, plain},
+    row::{MessageRow, RowStyle},
 };
 use crate::{
     accounts::{fault_line, last_check, summary},

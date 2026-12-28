@@ -3,6 +3,7 @@
 
 use std::sync::Arc;
 
+use chrono::Utc;
 use letter_mail::{Intake, LocalSignatureCheck, MailStore};
 use letter_work::WorkStore;
 
@@ -27,6 +28,7 @@ mod repair;
 mod stalled;
 #[cfg(test)]
 mod tests;
+mod troubles;
 mod undo;
 mod unproven;
 
@@ -41,7 +43,10 @@ pub use mailbox_notes::MailboxNotes;
 pub use prospect::{Extent, Prospect};
 pub use stalled::Unexamined;
 
-use self::{affected::Affected, comeback::Comeback, intake::TriageIntake, repair::Repair};
+use self::{
+    affected::Affected, comeback::Comeback, intake::TriageIntake, repair::Repair,
+    troubles::Troubles,
+};
 use super::spam_filter::SpamFilter;
 
 /// Turns of `Desk::finish`, each of up to ten thousand messages.
@@ -57,6 +62,7 @@ pub struct Desk {
     affected: Arc<Affected>,
     comeback: Arc<Comeback>,
     repair: Arc<Repair>,
+    troubles: Arc<Troubles>,
     notes: MailboxNotes,
 }
 
@@ -70,12 +76,18 @@ impl Desk {
         let evidence = Arc::new(EvidenceMaker::new(store.clone(), spam.clone(), signatures));
         let affected = Arc::new(Affected::default());
         let comeback = Arc::new(Comeback::new(store.clone(), work.clone(), affected.clone()));
+        let troubles = Arc::new(Troubles::new(
+            work.clone(),
+            comeback.clone(),
+            affected.clone(),
+        ));
         let intake = Arc::new(TriageIntake::new(
             store.clone(),
             work.clone(),
             evidence.clone(),
             comeback.clone(),
             affected.clone(),
+            troubles.clone(),
         ));
         let repair = Arc::new(Repair::new(
             store.clone(),
@@ -99,6 +111,7 @@ impl Desk {
             affected,
             comeback,
             repair,
+            troubles,
         }
     }
 
@@ -111,6 +124,7 @@ impl Desk {
     /// counts. For a dry run, which has an end.
     pub fn finish(&self) -> Result<Balance, Fault> {
         self.repair.catch_up()?;
+        self.troubles.look(Utc::now())?;
         // Mail that keeps changing the places of others must not go on for ever.
         for _ in 0..MOST_TURNS {
             if self.repair.settle()? == 0 {

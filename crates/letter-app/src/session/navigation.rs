@@ -4,7 +4,7 @@ use letter_mail::{Chat, FolderRole, MailScope, MessageId};
 use letter_settings::MailMode;
 
 use super::{OpenChat, Page, Session, listing::load_thread};
-use crate::shared::motion::leaving_time;
+use crate::{areas, shared::motion::leaving_time};
 
 impl Session {
     /// Goes to a page from anywhere; a mail that is open there closes.
@@ -145,6 +145,9 @@ impl Session {
     pub fn step(&mut self, forward: bool, cx: &mut Context<Self>) {
         if self.page.is_attention() {
             return self.step_item(forward, cx);
+        }
+        if let Some(area) = areas::of(self.page) {
+            return area.step(forward, self, cx);
         }
         // Other pages have no list, and opening a message marks it as read.
         if self.page != Page::Mail {

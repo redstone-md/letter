@@ -15,7 +15,9 @@ use tokio::runtime::Runtime;
 
 use super::{
     demo,
+    dispatch::Dispatch,
     gateway::{LocalGateway, MailGateway, OnlineGateway},
+    presence::instance::Owner,
     registrations::registration,
     spam_filter::SpamFilter,
     triage::Desk,
@@ -40,6 +42,8 @@ pub struct Services {
     pub work: Arc<WorkStore>,
     /// Decides where mail stands.
     pub desk: Arc<Desk>,
+    /// Changes, drafts and letters on their way to servers.
+    pub dispatch: Arc<Dispatch>,
     pub gateway: Arc<dyn MailGateway>,
     pub spam: Arc<SpamFilter>,
     pub modules: Arc<ModuleHost>,
@@ -53,7 +57,9 @@ pub struct Services {
 }
 
 impl Services {
-    pub fn online(paths: AppPaths, settings: &Settings) -> anyhow::Result<Self> {
+    /// Only the program that owns the data folder may have them: a second one
+    /// would send the letters of the first.
+    pub fn online(paths: AppPaths, settings: &Settings, _: &Owner) -> anyhow::Result<Self> {
         let secrets: Arc<dyn SecretStore> = Arc::new(SplitSecretStore::new(
             KeyringSecretStore,
             KeyringSecretStore::LONGEST,
@@ -138,6 +144,11 @@ impl Services {
         );
         let spam = Arc::new(spam);
         let desk = Desk::new(store.clone(), work.clone(), spam.clone(), signatures);
+        let dispatch = Dispatch::new(store.clone(), work.clone())?;
+        if let Err(error) = dispatch.resume() {
+            // A file of a newer Letter can only be read, and the user is told.
+            tracing::error!(%error, "changes and letters of the last run wait");
+        }
         let modules = ModuleHost::new(
             paths.modules_dir(),
             vec![ai.clone() as Arc<dyn Module>],
@@ -158,6 +169,7 @@ impl Services {
             store,
             work,
             desk: Arc::new(desk),
+            dispatch: Arc::new(dispatch),
             gateway,
             spam,
             modules: Arc::new(modules),

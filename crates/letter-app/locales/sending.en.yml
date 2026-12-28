@@ -1,0 +1,7 @@
+_version: 1
+sending:
+  title: "Sending"
+  undo: "Time to take a letter back"
+  undo_hint: "So long a letter waits after “Send”. Closing Letter keeps it back, and it asks at the next start."
+  at_once: "None"
+  seconds: "%{count} s"

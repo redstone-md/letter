@@ -144,8 +144,7 @@ impl Session {
 
 impl Session {
     /// Carries out a command. The item leaves the board at once and returns
-    /// with the reason when that fails. The receipt of a finished command is
-    /// the last one in `attention.done`; `undo` takes it back.
+    /// with the reason when that fails. `undo` takes it back.
     pub fn decide(&mut self, item: ReturnItem, command: Command, cx: &mut Context<Self>) {
         self.decide_listed(item, command, None, cx);
     }

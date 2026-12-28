@@ -5,7 +5,7 @@ use letter_mail::MessageId;
 use rust_i18n::t;
 
 use super::{
-    AttachmentTray, attach_button,
+    Answer, AttachmentTray, attach_button,
     case_card::{CaseCard, Line},
     dossier::Dossier,
     letters::Letters,
@@ -15,11 +15,11 @@ use super::{
     wire::Wire,
 };
 use crate::{
-    session::{ModuleOutput, Session},
+    session::Session,
     shared::{
         keys::shortcut,
         palette::Palette,
-        ui::{Button, IconName, SmoothScroll, TextField, TextFieldEvent, dp},
+        ui::{Button, IconName, SmoothScroll, TextField, dp},
     },
 };
 
@@ -31,6 +31,7 @@ pub struct Reader {
     pub(super) session: Entity<Session>,
     reply: Entity<TextField>,
     pub(super) files: Entity<AttachmentTray>,
+    answer: Entity<Answer>,
     /// Thread the reply text belongs to.
     thread_key: Option<String>,
     /// Earlier messages the user asked to see.
@@ -59,20 +60,15 @@ impl Reader {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
         cx.observe(&session, Self::follow_session).detach();
         let reply = cx.new(|cx| TextField::new(t!("mail.reply_placeholder"), cx).multiline(false));
-        cx.subscribe(&reply, |this, _, event: &TextFieldEvent, cx| {
-            if *event == TextFieldEvent::Submitted {
-                this.send(cx);
-            }
-            cx.notify();
-        })
-        .detach();
         let files = cx.new(|_| AttachmentTray::new(session.clone()));
-        cx.observe(&files, |_, _, cx| cx.notify()).detach();
+        let answer = cx.new(|cx| Answer::new(session.clone(), reply.clone(), files.clone(), cx));
+        cx.observe(&answer, |_, _, cx| cx.notify()).detach();
         let scroll = ScrollHandle::new();
         Self {
             session,
             files,
             reply,
+            answer,
             thread_key: None,
             unfolded: HashSet::new(),
             unfolded_passages: HashSet::new(),
@@ -108,15 +104,13 @@ impl Reader {
             self.letters = Letters::default();
             self.smooth.stop();
             self.scroll.set_offset(gpui::Point::default());
-            self.reply.update(cx, |reply, cx| reply.set_text("", cx));
-            self.files.update(cx, AttachmentTray::clear);
         }
-        if !session.read(cx).is_messenger()
-            && let Some(ModuleOutput::Reply(text)) = session.read(cx).module_output.clone()
-        {
-            self.reply.update(cx, |reply, cx| reply.set_text(&text, cx));
-            session.update(cx, Session::close_module_output);
-        }
+        // Under the messenger an answer belongs to the open chat.
+        let state = session.read(cx);
+        let is_here = !state.is_messenger() && state.mail.is_reading;
+        let thread = self.thread_key.clone().filter(|_| is_here);
+        self.answer
+            .update(cx, |answer, cx| answer.follow(thread, cx));
         self.follow_dossier(cx);
         cx.notify();
     }
@@ -126,22 +120,10 @@ impl Reader {
         window.focus(&self.reply.focus_handle(cx), cx);
     }
 
-    fn send(&mut self, cx: &mut Context<Self>) {
-        let body = self.reply.read(cx).text().to_owned();
-        let (reply, files) = (self.reply.clone(), self.files.clone());
-        let paths = files.read(cx).paths();
-        self.session.update(cx, |session, cx| {
-            session.reply(&body, paths, cx, move |cx| {
-                files.update(cx, AttachmentTray::clear);
-                reply.update(cx, |reply, cx| reply.set_text("", cx));
-            });
-        });
-    }
-
     pub(super) fn reply_box(&self, cx: &mut Context<Self>) -> gpui::Div {
         let has_files = !self.files.read(cx).is_empty();
-        let has_text = !self.reply.read(cx).text().trim().is_empty();
-        let is_ready = (has_files || has_text) && self.session.read(cx).sending.is_none();
+        let is_ready = self.answer.read(cx).is_ready(cx);
+        let answer = self.answer.clone();
         div()
             .flex_none()
             .flex()
@@ -177,7 +159,7 @@ impl Reader {
                             .key(shortcut("↵"))
                             .primary()
                             .disabled(!is_ready)
-                            .on_click(cx.listener(|this, _, _, cx| this.send(cx))),
+                            .on_click(move |_, _, cx| answer.update(cx, Answer::send)),
                     ),
             )
     }

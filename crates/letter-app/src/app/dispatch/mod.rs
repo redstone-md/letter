@@ -1,0 +1,129 @@
+//! Everything the user does to mail on servers: marks, moves, drafts, letters.
+//! It is written down here first and brought to the servers afterwards.
+
+mod changes;
+mod couriers;
+mod events;
+mod line;
+mod post_box;
+mod rounds;
+#[cfg(test)]
+mod tests;
+
+use std::{
+    collections::HashSet,
+    sync::{Arc, Mutex, PoisonError},
+};
+
+use chrono::{DateTime, TimeDelta, Utc};
+use letter_accounts::AccountId;
+use letter_mail::{
+    DraftId, DraftStore, Drafts, Job, JobId, JobLog, JobState, Jobs, MailError, MailStore,
+    OutboxLog, Outgoing, PostRoom,
+};
+use letter_work::WorkStore;
+
+pub use changes::{OPENED, Written};
+pub use couriers::{Couriers, Roads};
+pub use events::{DispatchEvent, Refusal};
+pub use line::Line;
+
+/// Sent mail whose draft is still here is looked for so far back. A computer
+/// may stay off for weeks right after a letter went out.
+const SENT_LATELY: TimeDelta = TimeDelta::days(60);
+/// Jobs that are looked through for refusals.
+const LATEST_JOBS: usize = 200;
+
+/// One of each for the whole program: they keep in memory what a full disk did
+/// not take, and which drafts are open. Only the program that holds the data
+/// folder may have it.
+pub struct Dispatch {
+    pub jobs: Jobs,
+    pub drafts: Drafts,
+    pub post: PostRoom,
+    /// Acts of the user, one after another.
+    pub line: Line,
+    work: Arc<WorkStore>,
+    started_at: DateTime<Utc>,
+    /// Jobs whose refusals the user knows.
+    told: Mutex<HashSet<JobId>>,
+}
+
+impl Dispatch {
+    pub fn new(store: Arc<MailStore>, work: Arc<WorkStore>) -> std::io::Result<Self> {
+        Ok(Self {
+            jobs: Jobs::new(store.clone(), work.clone()),
+            drafts: Drafts::new(store.clone(), work.clone()),
+            post: PostRoom::new(store, work.clone()),
+            line: Line::new()?,
+            work,
+            started_at: Utc::now(),
+            told: Mutex::default(),
+        })
+    }
+
+    /// Goes on with what the last run left. Once, before anything goes out and
+    /// before the first synchronisation.
+    pub fn resume(&self) -> Result<(), MailError> {
+        let jobs = self.jobs.after_restart();
+        // Letters must not depend on what became of the jobs.
+        self.post.after_restart()?;
+        self.settle_sent()?;
+        jobs
+    }
+
+    /// Letters that are not out, the oldest first.
+    pub fn unsent(&self) -> Result<Vec<Outgoing>, MailError> {
+        Ok(self.work.unsent()?)
+    }
+
+    /// The letter of a draft that waits in the outbox.
+    pub fn letter_of(&self, draft: DraftId) -> Result<Option<Outgoing>, MailError> {
+        let mut unsent = self.unsent()?.into_iter();
+        Ok(unsent.find(|letter| letter.content.draft == Some(draft)))
+    }
+
+    /// Drops the drafts of letters that are out. The draft is the mark that this
+    /// was not done yet, so it goes last and a crash repeats the rest. Returns
+    /// the accounts of the letters.
+    pub fn settle_sent(&self) -> Result<Vec<AccountId>, MailError> {
+        let open: HashSet<DraftId> = self.work.drafts()?.iter().map(|it| it.id).collect();
+        if open.is_empty() {
+            return Ok(Vec::new());
+        }
+        let now = Utc::now();
+        let mut accounts = Vec::new();
+        for letter in self.work.sent_since(now - SENT_LATELY)? {
+            if let Some(draft) = letter.content.draft.filter(|draft| open.contains(draft)) {
+                self.drafts.discard(draft, now)?;
+                accounts.push(letter.content.account);
+            }
+        }
+        Ok(accounts)
+    }
+
+    /// What servers refused since the start and nobody was told yet.
+    fn refusals(&self) -> Result<Vec<Refusal>, MailError> {
+        let mut refusals = Vec::new();
+        for job in self.work.jobs(self.started_at, LATEST_JOBS)? {
+            let count = job.tally.refused + job.tally.ambiguous;
+            if job.state != JobState::Done || count == 0 || !self.is_news(&job) {
+                continue;
+            }
+            let steps = JobLog::steps(self.work.as_ref(), job.id)?;
+            refusals.push(Refusal {
+                change: job.change,
+                is_undo: job.undo_of.is_some(),
+                count,
+                total: job.tally.total,
+                reason: steps.into_iter().find_map(|step| step.error),
+            });
+        }
+        Ok(refusals)
+    }
+
+    fn is_news(&self, job: &Job) -> bool {
+        let mut told = self.told.lock().unwrap_or_else(PoisonError::into_inner);
+        told.insert(job.id)
+    }
+}

@@ -6,15 +6,12 @@ use rust_i18n::t;
 
 use super::{bubble::bubble, timeline::BubbleContext};
 use crate::{
-    mail::{AttachmentTray, accept_files, attach_button, module_actions, module_panel},
-    session::{ModuleOutput, Session},
+    mail::{Answer, AttachmentTray, accept_files, attach_button, module_actions, module_panel},
+    session::Session,
     shared::{
         dates::DateLabel,
         palette::Palette,
-        ui::{
-            Avatar, IconButton, IconName, SmoothScroll, TextField, TextFieldEvent, TypeScale, dp,
-            empty_state,
-        },
+        ui::{Avatar, IconButton, IconName, SmoothScroll, TextField, TypeScale, dp, empty_state},
     },
 };
 
@@ -26,6 +23,7 @@ pub struct ChatView {
     session: Entity<Session>,
     input: Entity<TextField>,
     files: Entity<AttachmentTray>,
+    answer: Entity<Answer>,
     timeline: ListState,
     /// Account and key of the chat on screen, and its number of messages.
     shown: Option<(String, usize)>,
@@ -40,19 +38,15 @@ impl ChatView {
                 .multiline(true)
                 .frameless()
         });
-        cx.subscribe(&input, |this, _, event: &TextFieldEvent, cx| {
-            if *event == TextFieldEvent::Submitted {
-                this.send(cx);
-            }
-        })
-        .detach();
         let timeline = ListState::new(0, ListAlignment::Bottom, OVERDRAW);
         let files = cx.new(|_| AttachmentTray::new(session.clone()));
-        cx.observe(&files, |_, _, cx| cx.notify()).detach();
+        let answer = cx.new(|cx| Answer::new(session.clone(), input.clone(), files.clone(), cx));
+        cx.observe(&answer, |_, _, cx| cx.notify()).detach();
         Self {
             session,
             files,
             input,
+            answer,
             smooth: SmoothScroll::list(&timeline),
             timeline,
             shown: None,
@@ -65,38 +59,17 @@ impl ChatView {
             let key = format!("{} {}", open.chat.account.as_str(), open.chat.key);
             (key, open.messages.len())
         });
-        let suggestion = match &state.module_output {
-            Some(ModuleOutput::Reply(text)) if state.is_messenger() => Some(text.clone()),
-            _ => None,
-        };
         if shown != self.shown {
-            let chat = |shown: &Option<(String, usize)>| shown.as_ref().map(|(key, _)| key.clone());
-            if chat(&shown) != chat(&self.shown) {
-                self.input.update(cx, |input, cx| input.set_text("", cx));
-                self.files.update(cx, AttachmentTray::clear);
-            }
             self.smooth.stop();
             self.timeline
                 .reset(shown.as_ref().map_or(0, |(_, count)| *count));
             self.shown = shown;
         }
-        if let Some(text) = suggestion {
-            self.input.update(cx, |input, cx| input.set_text(&text, cx));
-            session.update(cx, Session::close_module_output);
-        }
+        let is_here = session.read(cx).is_messenger();
+        let chat = self.shown.as_ref().filter(|_| is_here);
+        let chat = chat.map(|(key, _)| key.clone());
+        self.answer.update(cx, |answer, cx| answer.follow(chat, cx));
         cx.notify();
-    }
-
-    fn send(&mut self, cx: &mut Context<Self>) {
-        let body = self.input.read(cx).text().to_owned();
-        let (input, files) = (self.input.clone(), self.files.clone());
-        let paths = files.read(cx).paths();
-        self.session.update(cx, |session, cx| {
-            session.reply(&body, paths, cx, move |cx| {
-                files.update(cx, AttachmentTray::clear);
-                input.update(cx, |input, cx| input.set_text("", cx));
-            });
-        });
     }
 
     fn entry(&self, index: usize, cx: &Context<Self>) -> AnyElement {
@@ -181,6 +154,7 @@ impl Render for ChatView {
         };
         let (title, key) = (open.chat.title.clone(), open.chat.key.clone());
         let has_files = !self.files.read(cx).is_empty();
+        let answer = self.answer.clone();
         accept_files(div(), &self.files, cx)
             .size_full()
             .flex()
@@ -228,7 +202,7 @@ impl Render for ChatView {
                     )
                     .child(
                         IconButton::new("send-chat", IconName::Send, t!("action.send"))
-                            .on_click(cx.listener(|this, _, _, cx| this.send(cx))),
+                            .on_click(move |_, _, cx| answer.update(cx, Answer::send)),
                     ),
             )
     }

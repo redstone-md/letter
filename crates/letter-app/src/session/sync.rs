@@ -5,7 +5,7 @@ use std::{
 };
 
 use chrono::{DateTime, Utc};
-use futures::{StreamExt, channel::mpsc};
+use futures::{StreamExt, channel::mpsc, stream::select};
 use gpui::Context;
 use letter_accounts::{Account, AccountId};
 use letter_mail::{AccountSync, Pace, SyncEvent, SyncObserver, SyncServices, SyncWake};
@@ -14,7 +14,10 @@ use tokio::{sync::mpsc as errands, task::JoinHandle};
 
 use super::{Session, notices::Notice};
 use crate::{
-    app::triage::{Caretaker, Crew, DeskEvent, Errand, Fault},
+    app::{
+        dispatch::DispatchEvent,
+        triage::{Caretaker, Crew, DeskEvent, Errand, Fault},
+    },
     shared::dates::DateLabel,
 };
 
@@ -58,6 +61,7 @@ impl SyncObserver for Reporter {
 enum Event {
     Sync(SyncEvent),
     Desk(DeskEvent),
+    Dispatch(DispatchEvent),
 }
 
 impl Session {
@@ -75,9 +79,10 @@ impl Session {
         };
         services.runtime.spawn(Caretaker::new(crew, inbox).run());
         self.sync_tasks.line = Some(Line { synced, errands });
-        let mut events =
-            futures::stream::select(sync_events.map(Event::Sync), desk_events.map(Event::Desk))
-                .ready_chunks(1000);
+        let carried_events = self.start_couriers();
+        let of_mail = select(sync_events.map(Event::Sync), desk_events.map(Event::Desk));
+        let of_acts = carried_events.map(Event::Dispatch);
+        let mut events = select(of_mail, of_acts).ready_chunks(1000);
         cx.spawn(async move |this, cx| {
             while let Some(events) = events.next().await {
                 if this
@@ -107,6 +112,9 @@ impl Session {
             observer: Arc::new(Reporter(line.synced.clone())),
         };
         for account in &self.accounts {
+            if let Some(couriers) = &mut self.couriers {
+                couriers.start(account);
+            }
             if self.sync_tasks.accounts.contains_key(&account.id) {
                 continue;
             }
@@ -121,6 +129,9 @@ impl Session {
 
     pub(super) fn stop_sync(&mut self, id: &AccountId) {
         self.sync_tasks.accounts.remove(id);
+        if let Some(couriers) = &mut self.couriers {
+            couriers.stop(id);
+        }
         self.health.syncing.remove(id);
     }
 
@@ -179,12 +190,21 @@ impl Session {
                     has_news |= self.health.hear(&event, now);
                     match event {
                         SyncEvent::Changed { .. } => has_new_mail = true,
-                        SyncEvent::Finished(account) | SyncEvent::Progress { account, .. } => {
+                        SyncEvent::Finished(account) => {
+                            // What waited for the network or a new password.
+                            if let Some(couriers) = &self.couriers {
+                                couriers.call_for_jobs(&account);
+                                couriers.call_for_drafts(&account);
+                            }
+                            read_on.insert(account);
+                        }
+                        SyncEvent::Progress { account, .. } => {
                             read_on.insert(account);
                         }
                         _ => {}
                     }
                 }
+                Event::Dispatch(event) => self.hear_dispatch(event, cx),
                 Event::Desk(event) => match event {
                     DeskEvent::Changed => has_new_mail = true,
                     DeskEvent::Stalled(unexamined) => {

@@ -8,7 +8,10 @@ use letter_mail::{FolderRole, MailScope};
 use letter_settings::MailMode;
 
 use super::Workspace;
-use crate::session::{Page, Session};
+use crate::{
+    areas,
+    session::{Page, Session},
+};
 
 actions!(
     workspace,
@@ -34,7 +37,6 @@ actions!(
         Reply,
         Search,
         ShowAccounts,
-        ShowDrafts,
         ShowLater,
         ShowMail,
         ShowMessenger,
@@ -94,15 +96,18 @@ impl Workspace {
             |session, cx| session.move_current(FolderRole::Archive, cx),
             cx,
         );
-        Self::on::<Delete>(
+        let root = Self::on::<Delete>(
             root,
             |session, cx| session.move_current(FolderRole::Trash, cx),
             cx,
-        )
+        );
+        areas::ALL
+            .iter()
+            .fold(root, |root, area| area.listen(root, cx))
     }
 
     /// An action that only the session has to do with.
-    fn on<A: Action>(root: Div, change: Change, cx: &Context<Self>) -> Div {
+    pub(crate) fn on<A: Action>(root: Div, change: Change, cx: &Context<Self>) -> Div {
         root.on_action(cx.listener(move |this, _: &A, _, cx| this.update(cx, change)))
     }
 
@@ -113,21 +118,9 @@ impl Workspace {
         let root = Self::on::<ShowAccounts>(root, |it, cx| it.show(Page::Accounts, cx), cx);
         let root = Self::on::<ShowSettings>(root, |it, cx| it.show(Page::Settings, cx), cx);
         let root = Self::on::<ShowMail>(root, |it, cx| it.set_mode(MailMode::Mail, cx), cx);
-        let root = Self::on::<ShowMessenger>(
+        Self::on::<ShowMessenger>(
             root,
             |session, cx| session.set_mode(MailMode::Messenger, cx),
-            cx,
-        );
-        Self::on::<ShowDrafts>(
-            root,
-            |session, cx| {
-                session.set_mode(MailMode::Mail, cx);
-                let scope = MailScope::Role {
-                    account: None,
-                    role: FolderRole::Drafts,
-                };
-                session.open_scope(scope, cx);
-            },
             cx,
         )
     }
@@ -164,7 +157,7 @@ impl Workspace {
                 session.close_reader(cx);
             } else if session.page == Page::Mail && !session.mail.query.is_empty() {
                 session.search("", cx);
-            } else if matches!(session.page, Page::Unclear | Page::Later)
+            } else if matches!(session.page, Page::Unclear | Page::Later | Page::Area(_))
                 || session.page == Page::Mail && session.is_at_place() && is_at_place
             {
                 session.show(Page::Now, cx);
@@ -198,6 +191,9 @@ impl Workspace {
                 self.update(cx, |session, cx| session.open_item(item, cx));
             }
             return;
+        }
+        if let Some(area) = areas::of(session.page).filter(|_| !session.mail.is_reading) {
+            return self.update(cx, |session, cx| area.open_current(session, cx));
         }
         let has_list = session.page == Page::Mail && !session.is_messenger();
         match session.mail.cursor {
