@@ -52,8 +52,17 @@ impl Fragment {
             match token {
                 // A sign left alone could join with what follows to a tag.
                 Token::Text(text) => writer.markup.push_str(&text.replace('<', "&lt;")),
-                Token::Raw { name, content } if name == "style" => {
-                    writer.styles.push_str("<style>");
+                Token::Raw {
+                    name,
+                    media,
+                    content,
+                } if name == "style" => {
+                    writer.styles.push_str("<style");
+                    // A style for paper would change the page on the screen.
+                    if let Some(media) = media {
+                        write_attribute(&mut writer.styles, "media", media);
+                    }
+                    writer.styles.push('>');
                     writer.styles.push_str(content);
                     writer.styles.push_str("</style>\n");
                 }
@@ -147,13 +156,7 @@ impl Writer {
         if runs_programs || !is_name(name) {
             return;
         }
-        self.markup.push(' ');
-        self.markup.push_str(name);
-        if !value.is_empty() {
-            self.markup.push_str("=\"");
-            self.markup.push_str(&value.replace('"', "&quot;"));
-            self.markup.push('"');
-        }
+        write_attribute(&mut self.markup, name, value);
     }
 
     fn finish(mut self) -> Fragment {
@@ -175,6 +178,16 @@ impl Writer {
             styles: self.styles,
             markup: self.markup,
         }
+    }
+}
+
+fn write_attribute(page: &mut String, name: &str, value: &str) {
+    page.push(' ');
+    page.push_str(name);
+    if !value.is_empty() {
+        page.push_str("=\"");
+        page.push_str(&value.replace('"', "&quot;"));
+        page.push('"');
     }
 }
 
