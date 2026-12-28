@@ -121,6 +121,8 @@ do:
   the mail. The numbers are counted from the same sheets, so they add up.
 - **Pile** (`stack/`): all unread mail of the first look as one block. Length is
   the number of mails, the yellow sheets are the ones that may need the user.
+  `attention/first_look/pile.rs` joins it with the list and tells it when to sink.
+  With little room it is a flat bar.
 
 Both are views that are drawn with `.cached(...)`: nothing else repaints when they
 move, and they do not repaint when something else does. A figure at rest asks for

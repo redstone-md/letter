@@ -9,6 +9,8 @@ use crate::shared::{due::Urgency, palette::Palette};
 /// More letters do not grow with the urgency, or they would need the next
 /// column.
 const LONG: usize = 8;
+/// And from here on they get smaller, as "прошло 399 дн." does.
+const TOO_LONG: usize = 11;
 
 /// The only yellow object: something waits for the user.
 ///
@@ -86,7 +88,9 @@ impl RenderOnce for Pennant {
             Urgency::Undated => (palette.muted, palette.text),
             _ => (palette.sun, palette.on_sun),
         };
+        let is_too_long = self.words.chars().count() > TOO_LONG;
         let size = match self.urgency {
+            _ if is_too_long && self.height <= 34. => measures.text.min(13.),
             Urgency::Undated => measures.text.min(16.),
             Urgency::Distant | Urgency::Days => measures.text,
             _ if self.words.chars().count() > LONG => measures.text,
