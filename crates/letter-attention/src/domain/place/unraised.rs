@@ -11,7 +11,7 @@ use crate::{
     domain::rules::{self, Hits},
     model::{
         approval::GateAnswer,
-        decision::Act,
+        decision::{Act, Target},
         facts::MailKind,
         finding::What,
         parties::Party,
@@ -26,7 +26,10 @@ pub(super) fn by_decision(context: &Context) -> Option<Decided> {
     let decision = context.decisions.lowering()?;
     let alike = context.seen_before.saturating_add(1);
     let reason = decisions::reason(Rule::Decision, decision, alike);
+    let is_about_text = matches!(decision.content.target, Target::Text(_));
     match decision.content.act {
+        // Whoever only ever sent jokes may need help one day.
+        Act::StayVisible if !is_about_text && !context.facts.is_bulk && context.asks() => None,
         Act::Spam => Some(Decided::plain(Place::Spam, vec![reason])),
         _ if context.has_gap() => None,
         _ => Some(Decided::plain(Place::Ordinary, vec![reason])),
@@ -142,10 +145,8 @@ pub(super) fn ordinary(context: &Context) -> Option<Decided> {
         ReasonValue::Newsletter
     } else if context.is_known()
         && !context.matters()
-        && context.question().is_none()
-        && context.deadlines().next().is_none()
         // No list has the words for every demand, but most of them name a day.
-        && newsletter::notable(context).is_none()
+        && !context.asks()
         && !newsletter::is_one(context)
     {
         ReasonValue::KnownOrganisation

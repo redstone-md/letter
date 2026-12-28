@@ -5,9 +5,15 @@ use std::net::IpAddr;
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_core::PortError;
 
-use super::organisation::Identity;
+use super::{organisation::Identity, sender::last_hop};
 use crate::{
-    model::{evidence::Evidence, history::SenderHistory, parties::Party, sender::Relation},
+    model::{
+        evidence::Evidence,
+        facts::SenderFacts,
+        history::SenderHistory,
+        parties::Party,
+        sender::{Relation, Standing},
+    },
     ports::history::History,
 };
 
@@ -90,6 +96,28 @@ fn came_this_way(party: &SenderHistory, address: IpAddr) -> bool {
         SenderHistory::network(*network) == SenderHistory::network(address)
             && is_grown(*count, Some(*first), Some(*last))
     })
+}
+
+/// Whether an address that nobody ever confirmed wrote on the only way all its
+/// earlier mail took, often and long enough. Servers of the user are such
+/// senders. It proves nothing about who wrote, so it raises no trust; it only
+/// lets a decision of the user count for the mail he meant.
+pub(super) fn came_as_ever(
+    evidence: &Evidence,
+    sender: &SenderFacts,
+    history: &dyn History,
+) -> Result<bool, PortError> {
+    let hop = last_hop(evidence).filter(|_| sender.standing == Standing::NotConfirmed);
+    let Some(hop) = hop else {
+        return Ok(false);
+    };
+    let past = history.address(&sender.address, evidence.seen_from())?;
+    let network = SenderHistory::network(hop);
+    let is_only_way = past
+        .networks
+        .iter()
+        .all(|(known, ..)| SenderHistory::network(*known) == network);
+    Ok(past.proven == 0 && past.has_grown() && is_only_way)
 }
 
 fn is_grown(count: u32, first: Option<DateTime<Utc>>, last: Option<DateTime<Utc>>) -> bool {

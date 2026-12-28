@@ -35,8 +35,6 @@ const ALIKE_PERCENT: usize = 60;
 pub(crate) struct Approved {
     /// The latest decision about a text that this mail is.
     pub decision: Option<Decision>,
-    /// It resembles a decided text and is another one.
-    pub is_changed: bool,
     /// Of `decision`, or of a trial that covers the mail.
     quiet: Option<ApprovalId>,
     trial: Option<(ApprovalId, DateTime<Utc>)>,
@@ -70,7 +68,6 @@ impl Approved {
                     }
                 }
                 Err(failed) => {
-                    found.is_changed |= !is_trial && resembles(&approval.text, facts);
                     if is_quiet {
                         found.failed = found.failed.max(Some(failed));
                     }
@@ -79,6 +76,13 @@ impl Approved {
         }
         found
     }
+}
+
+/// Whether a mail resembles a decided text and is another one.
+pub(crate) fn is_other_version(approval: &Approval, facts: &Facts) -> bool {
+    approval.trial_until.is_none()
+        && check(approval, facts).is_err()
+        && resembles(&approval.text, facts)
 }
 
 /// Runs the gate for a message whose raise rules have spoken. `None` when the

@@ -12,6 +12,7 @@ pub(crate) use reading::own_names;
 use crate::{
     domain::{
         mask::Masker,
+        organisation::host_labels,
         pairs::StateReading,
         place::{self, context::Context, kind::kind_of, marks::marks},
         rules::choose_appointment,
@@ -48,7 +49,7 @@ pub struct Triage {
 impl Triage {
     /// Raised with every change of a rule, a word list or a mask, so that
     /// stored places can be computed again.
-    pub const RULE_VERSION: u32 = 3;
+    pub const RULE_VERSION: u32 = 4;
 
     pub fn new(
         language: Arc<dyn LanguageRules>,
@@ -79,17 +80,21 @@ impl Triage {
         let sender = self.senders.check(evidence, self.history.as_ref())?;
         let text = self.language.read(evidence, &objects);
         let names = own_names(evidence);
-        let masker = Masker::new(
+        let mut masker = Masker::new(
             names
                 .iter()
                 .copied()
-                .chain(objects.iter().map(|object| object.value.as_str())),
+                .chain(objects.iter().map(|object| object.value.as_str()))
+                .chain(host_labels(&sender.address)),
         );
+        if sender.standing != Standing::Proven {
+            masker = masker.keep_stems();
+        }
         let is_answer_known = evidence.thread.answers.is_some();
         let reported = reading::state(evidence, &objects);
         Ok(Facts {
             kind: kind_of(content, &sender, &text),
-            prints: prints(content, &sender.party, &masker),
+            prints: prints(content, &sender, &masker),
             is_addressed_to_me: reading::is_addressed_to_me(evidence),
             recipients: u32::try_from(content.recipients().count()).unwrap_or(u32::MAX),
             is_bulk: content.is_bulk(),

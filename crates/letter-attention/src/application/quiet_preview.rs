@@ -14,6 +14,7 @@ use crate::{
         families::{ENOUGH, Member, families},
         gate,
         mask::Masker,
+        organisation::host_labels,
         place::context::{is_ahead, is_ending},
         sentences,
     },
@@ -158,7 +159,8 @@ fn read<'a>(example: &'a Example, all: &[&Example]) -> Result<Member<'a>, Hindra
         What::Names(object) => Some(object.value.as_str()),
         _ => None,
     });
-    let masker = Masker::new(own_names(&example.evidence).into_iter().chain(servers));
+    let names = own_names(&example.evidence).into_iter().chain(servers);
+    let masker = Masker::new(names.chain(host_labels(&example.facts.sender.address)));
     Member::read(example, &masker).ok_or(Hindrance::NotRead)
 }
 

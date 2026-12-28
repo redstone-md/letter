@@ -1,11 +1,9 @@
 //! Words grown together with what may change: "step-2-failed", "3failed",
 //! "backup.failed".
 
-use std::{collections::HashSet, sync::LazyLock};
+use std::collections::HashSet;
 
-use regex::Regex;
-
-use super::{CHANGING, ZERO, calendar, link_domain};
+use super::{CHANGING, calendar, link_domain};
 use crate::domain::{organisation::registrable_or_self, sentences::tells_outcome};
 
 /// Shorter runs of letters are chance in an id, unless they stand alone.
@@ -26,13 +24,10 @@ const PRIVATE_ENDS: [&str; 7] = [
     "example",
 ];
 
-/// "0", "0.00", "0GB", "0/3", but not the end of "1 000".
-static NOTHING: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^0(?:[.,]0+)?(?:/\d+|\p{L}{1,3})?$").expect("constant pattern"));
-
 /// What stands for a link, an address, a host, or a word with numbers in it.
-/// `names` are the names of the user and of the user's servers.
-pub(super) fn replacement(token: &str, names: &HashSet<String>) -> String {
+/// `sign` is the one for its number, `names` are the names of the user and of
+/// the user's servers.
+pub(super) fn replacement(token: &str, sign: char, names: &HashSet<String>) -> String {
     let is_link = ["http", "www."].iter().any(|start| {
         let beginning = token.get(..start.len());
         beginning.is_some_and(|it| it.eq_ignore_ascii_case(start))
@@ -51,8 +46,6 @@ pub(super) fn replacement(token: &str, names: &HashSet<String>) -> String {
     if is_words_with_dots(token) {
         return in_words(token, names);
     }
-    let is_nothing = NOTHING.is_match(token);
-    let sign = if is_nothing { ZERO } else { CHANGING };
     match words(token) {
         words if words.is_empty() => sign.to_string(),
         words => format!("{sign}-{words}"),
