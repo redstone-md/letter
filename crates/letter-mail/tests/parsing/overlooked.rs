@@ -143,6 +143,11 @@ fn a_letter_that_is_a_picture_was_not_read() {
     let scan = "Content-Type: image/png; name=scan.png\r\nContent-ID: <1@x>\r\n\r\nPNG";
     let content = message("multipart/related; boundary=b", parts(&[page, scan])).content;
     assert_eq!(content.gaps, [Gap::File("scan.png".into())]);
+    // It is no attachment, yet the rules have to know of it.
+    assert!(content.attachments.is_empty());
+    let shown = &content.embedded[0];
+    let described = (shown.name.as_str(), shown.size, shown.media_type.as_str());
+    assert_eq!(described, ("scan.png", 3, "image/png"));
 }
 
 #[test]

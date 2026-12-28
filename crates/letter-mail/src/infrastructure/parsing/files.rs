@@ -12,14 +12,14 @@ use crate::domain::message::{AttachedFile, InlineImage};
 pub(super) struct Files<'m> {
     message: MessageRef<'m>,
     /// Content ids that the page shows.
-    embedded: HashSet<String>,
+    shown: HashSet<String>,
 }
 
 impl<'m> Files<'m> {
     pub fn new(message: MessageRef<'m>, markup: Option<&str>) -> Self {
         Self {
             message,
-            embedded: markup.map(embedded).unwrap_or_default(),
+            shown: markup.map(embedded).unwrap_or_default(),
         }
     }
 
@@ -36,24 +36,13 @@ impl<'m> Files<'m> {
             .collect()
     }
 
-    /// The names of the pictures that the page shows.
-    pub fn picture_names(&self) -> impl Iterator<Item = String> {
-        self.message
-            .parts()
-            .filter(|part| self.is_shown(part))
-            .enumerate()
-            .map(|(index, part)| file_name(&part, index))
+    pub fn list(&self) -> Vec<Attachment> {
+        described(self.attached())
     }
 
-    pub fn list(&self) -> Vec<Attachment> {
-        self.attached()
-            .enumerate()
-            .map(|(index, part)| Attachment {
-                name: file_name(&part, index),
-                size: part.decoded_len() as u64,
-                media_type: media_type(&part),
-            })
-            .collect()
+    /// The pictures that the page shows, described like files.
+    pub fn embedded(&self) -> Vec<Attachment> {
+        described(self.message.parts().filter(|part| self.is_shown(part)))
     }
 
     /// The file at a position in `list`.
@@ -89,8 +78,19 @@ impl<'m> Files<'m> {
             kind.starts_with("image/") || (kind == "application/octet-stream" && by_name())
         };
         part.content_id()
-            .is_some_and(|id| self.embedded.contains(id) && is_picture())
+            .is_some_and(|id| self.shown.contains(id) && is_picture())
     }
+}
+
+fn described<'m>(parts: impl Iterator<Item = MessagePart<'m>>) -> Vec<Attachment> {
+    parts
+        .enumerate()
+        .map(|(index, part)| Attachment {
+            name: file_name(&part, index),
+            size: part.decoded_len() as u64,
+            media_type: media_type(&part),
+        })
+        .collect()
 }
 
 /// Lowercase, or empty when the sender named none.

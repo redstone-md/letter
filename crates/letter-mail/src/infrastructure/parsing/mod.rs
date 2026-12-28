@@ -85,9 +85,10 @@ impl MimeParser {
             let files = Files::new(root, markup.as_deref());
             let displayed = Displayed::read(root, Stance::of(&content), stage, &mut reading);
             content.attachments = files.list();
+            content.embedded = files.embedded();
             content.calendar = calendar_of(root, stage == ReadStage::Complete, &mut reading);
             content.failure = failure_of(root);
-            Self::miss_files(&files, root, &content, displayed.has_text(), &mut reading);
+            Self::miss_files(root, &content, displayed.has_text(), &mut reading);
             content.alternatives = displayed.alternatives;
             body = displayed.body;
             html = markup.map(|markup| HtmlBody {
@@ -157,7 +158,6 @@ impl MimeParser {
     /// A file matters to the rules when it stands in place of the text. Whether
     /// the text points to one is decided there.
     fn miss_files(
-        files: &Files<'_>,
         message: MessageRef<'_>,
         content: &MessageContent,
         has_text: bool,
@@ -176,7 +176,8 @@ impl MimeParser {
             .filter(|file| !file.is_signature())
             .map(|file| file.name.clone());
         // A scanned letter often stands in the page itself.
-        for name in attached.chain(files.picture_names()).take(MAX_NAMED_FILES) {
+        let pictures = content.embedded.iter().map(|file| file.name.clone());
+        for name in attached.chain(pictures).take(MAX_NAMED_FILES) {
             reading.miss(Gap::File(name));
         }
     }
