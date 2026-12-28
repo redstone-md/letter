@@ -9,5 +9,6 @@ pub mod content;
 pub mod fact_record;
 pub mod message_key;
 pub mod place;
+pub mod public_provider;
 pub mod text;
 pub mod trace;

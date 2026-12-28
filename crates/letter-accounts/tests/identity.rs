@@ -66,10 +66,12 @@ fn a_single_address_has_its_own_identity_within_an_own_domain() {
 
 #[test]
 fn a_pattern_that_would_cover_strangers_is_refused() {
-    assert_eq!(
-        OwnAddress::new("*@Gmail.com"),
-        Err(IdentityError::SharedDomain("gmail.com".into()))
-    );
+    for (typed, domain) in [("*@Gmail.com", "gmail.com"), ("*@ukr.net", "ukr.net")] {
+        assert_eq!(
+            OwnAddress::new(typed),
+            Err(IdentityError::SharedDomain(domain.into()))
+        );
+    }
     for wrong in [
         "",
         "*@",

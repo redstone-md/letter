@@ -1,17 +1,14 @@
 //! Who a visible address belongs to: a person at a public mail provider, or
 //! the organisation behind the registrable domain.
 
-mod public_providers;
-
 use std::net::IpAddr;
 
-use letter_core::PortError;
+use letter_core::{PortError, is_public_provider};
 
 use crate::{
     model::parties::{Organisation, OrganisationId, Party},
     ports::ledger::Ledger,
 };
-use public_providers::is_public_provider;
 
 /// The longest name the domain system knows.
 const LONGEST_DOMAIN: usize = 253;

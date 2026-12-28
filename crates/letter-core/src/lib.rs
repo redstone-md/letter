@@ -19,6 +19,7 @@ pub use mail::{
     fact_record::FactRecord,
     message_key::MessageKey,
     place::Place,
+    public_provider::is_public_provider,
     text::{Alternative, AlternativeKind, Link, Section, SectionKind, SourceRange, TextPart},
     trace::{Hop, SignatureCheck, SignatureVerdict, TraceLine},
 };

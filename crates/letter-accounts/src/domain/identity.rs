@@ -1,6 +1,6 @@
 //! *My addresses*: under which addresses a mailbox reaches its owner.
 
-use letter_core::AddressPattern;
+use letter_core::{AddressPattern, is_public_provider};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -44,7 +44,9 @@ impl OwnAddress {
             return Err(IdentityError::InvalidPattern(text.trim().to_owned()));
         }
         match pattern {
-            AddressPattern::Domain(domain) if MailProvider::of_address(&sample).is_some() => {
+            AddressPattern::Domain(domain)
+                if is_public_provider(&domain) || MailProvider::of_address(&sample).is_some() =>
+            {
                 Err(IdentityError::SharedDomain(domain))
             }
             pattern => Ok(Self {

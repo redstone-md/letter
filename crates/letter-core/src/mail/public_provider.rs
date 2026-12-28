@@ -96,8 +96,9 @@ const DOMAINS: &[&str] = &[
     "zoznam.sk",
 ];
 
-/// Takes a registrable domain, lowercase.
-pub(super) fn is_public_provider(domain: &str) -> bool {
+/// Whether a domain belongs to a mail service, and not to whoever writes from
+/// it. Takes a registrable domain, lowercase.
+pub fn is_public_provider(domain: &str) -> bool {
     DOMAINS.contains(&domain)
         || domain
             .split_once('.')
