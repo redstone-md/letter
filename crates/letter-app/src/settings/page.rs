@@ -70,6 +70,12 @@ impl SettingsPage {
             .child(section_title(t!("settings.mail").into_owned(), cx))
             .child(self.start_date.clone())
             .child(self.switch(
+                "always_text",
+                settings.reading.always_text,
+                |settings, on| settings.reading.always_text = on,
+                cx,
+            ))
+            .child(self.switch(
                 "pictures",
                 settings.pictures.show_always,
                 |settings, on| settings.pictures.show_always = on,

@@ -200,3 +200,28 @@ fn hostile_markup_is_read_or_refused() {
         assert!(block_on(page.outline()).is_err(), "nobody waits for ever");
     }
 }
+
+#[test]
+fn headings_and_links_are_found_in_the_text_of_the_mail() {
+    let outline = outline(
+        "<h1>Your <a href='https://shop.example/1'>order</a></h1><p>Ordered today.</p>\
+         <p><a href='https://shop.example/2'>Gone</a> <a href='https://shop.example/3'>order</a></p>",
+    );
+    let text = "YOUR\nORDER\n\nOrdered today, see the order.";
+
+    let places = outline.places_in(text);
+
+    let places: Vec<_> = places
+        .into_iter()
+        .map(|(item, place)| (item.kind.clone(), place))
+        .collect();
+    let link = |number| OutlineKind::Link(format!("https://shop.example/{number}"));
+    assert_eq!(
+        places,
+        [
+            (OutlineKind::Heading(1), 0..10),
+            (link(1), 5..10),
+            (link(3), 35..40),
+        ]
+    );
+}

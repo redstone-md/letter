@@ -76,8 +76,9 @@ pub trait Area: Sync {
 }
 
 /// Later ones float above earlier ones.
-pub const ALL: [&dyn Area; 9] = [
+pub const ALL: [&dyn Area; 10] = [
     &mail::list::ListArea,
+    &mail::ReaderArea,
     &mail::composer::WritingArea,
     &mail::groups::GroupsArea,
     &attention::quiet_preview::QuietArea,

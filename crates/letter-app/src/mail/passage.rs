@@ -7,7 +7,7 @@ use gpui::{Context, Div, SharedString, div, prelude::*, px};
 use letter_core::{Alternative, SectionKind};
 use letter_mail::MessageId;
 
-use super::{Reader, marked_text::Marked};
+use super::{Reader, marked_text::Marked, signs::Signs};
 use crate::shared::{
     palette::Palette,
     plural::plural,
@@ -59,6 +59,7 @@ impl Reader {
         message: MessageId,
         text: &Alternative,
         marks: &[Marked],
+        signs: &Signs,
         cx: &Context<Self>,
     ) -> Div {
         let passages = Passage::all_of(text).into_iter().enumerate();
@@ -90,8 +91,10 @@ impl Reader {
                         this.child(Self::fold(key, passage.kind, words, is_open, cx))
                     })
                     .when(is_open, |this| {
+                        let signs = signs.within(&passage.range);
                         let id = SharedString::from(format!("passage-{}-{index}", message.0));
-                        let words = self.marked_text(id, message, words.to_owned(), inside, cx);
+                        let words =
+                            self.marked_text(id, message, words.to_owned(), inside, signs, cx);
                         this.child(words.when(passage.kind != SectionKind::Newest, |this| {
                             this.text_color(Palette::of(cx).muted)
                         }))

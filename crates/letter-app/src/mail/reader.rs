@@ -1,6 +1,9 @@
 use std::collections::HashSet;
 
-use gpui::{Context, Entity, Focusable, Pixels, ScrollHandle, Task, Window, div, prelude::*, px};
+use gpui::{
+    Context, Entity, FocusHandle, Focusable, Pixels, ScrollHandle, Task, Window, div, prelude::*,
+    px,
+};
 use letter_mail::MessageId;
 use rust_i18n::t;
 
@@ -11,6 +14,7 @@ use super::{
     letters::Letters,
     link_card::LinkCard,
     link_row::KnownLink,
+    message_menu::MessageMenu,
     opening::Reading,
     wire::Wire,
 };
@@ -54,6 +58,9 @@ pub struct Reader {
     pub(super) lines: Vec<Line>,
     pub(super) card: CaseCard,
     pub(super) link_card: Option<LinkCard>,
+    pub(super) menu: Option<MessageMenu>,
+    /// Nothing to see: Tab goes on from here into the text.
+    pub(super) beginning: FocusHandle,
     pub(super) wire: Wire,
     /// Measured in the last frame.
     pub(super) width: Option<Pixels>,
@@ -87,6 +94,8 @@ impl Reader {
             lines: Vec::new(),
             card: CaseCard::default(),
             link_card: None,
+            menu: None,
+            beginning: cx.focus_handle(),
             wire: Wire::default(),
             width: None,
             smooth: SmoothScroll::new(&scroll),
@@ -108,6 +117,7 @@ impl Reader {
             self.unfolded_passages.clear();
             self.card = CaseCard::default();
             self.link_card = None;
+            self.menu = None;
             self.letters = Letters::default();
             self.smooth.stop();
             self.scroll.set_offset(gpui::Point::default());

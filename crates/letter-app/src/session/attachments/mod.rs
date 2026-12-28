@@ -2,11 +2,11 @@
 
 mod files;
 mod original;
+mod place;
 
 use std::path::Path;
 
 use gpui::Context;
-use letter_core::AppPaths;
 use letter_mail::{AttachedFile, MailError, Message, MessageId, MimeParser};
 use rust_i18n::t;
 
@@ -66,27 +66,15 @@ impl Session {
         let Some(attachment) = message.attachments.get(index) else {
             return;
         };
-        let downloads = AppPaths::downloads_dir();
-        let answer = cx.prompt_for_new_path(&downloads, Some(&attachment.name));
+        let asking = Self::ask_for_file(&attachment.name, cx);
         let message = message.clone();
         cx.spawn(async move |this, cx| {
-            let chosen = match answer.await {
-                Ok(Ok(Some(path))) => Some(path),
-                Ok(Ok(None)) | Err(_) => return,
-                Ok(Err(error)) => {
-                    tracing::warn!(%error, "no file dialog, saving to downloads");
-                    None
-                }
+            let Some(place) = asking.await else {
+                return;
             };
             let write = move |raw: Vec<u8>| {
                 let file = attached_file(&raw, index)?;
-                Ok(match chosen {
-                    Some(path) => {
-                        files::write_chosen(&path, &file.data)?;
-                        path
-                    }
-                    None => files::write_new(&downloads, &file.name, &file.data)?,
-                })
+                Ok(place.write(&file.name, &file.data)?)
             };
             this.update(cx, |session, cx| {
                 session.with_source(&message, cx, write, |session, path, cx| {
@@ -98,21 +86,31 @@ impl Session {
         .detach();
     }
 
-    /// Saves every file of a message to the downloads folder.
+    /// Saves every file of a message to one folder.
     pub fn save_all_attachments(&mut self, message: &Message, cx: &mut Context<Self>) {
-        let write = |raw: Vec<u8>| {
-            let folder = AppPaths::downloads_dir();
-            for index in 0.. {
-                let Some(file) = MimeParser.attached_file(&raw, index) else {
-                    break;
-                };
-                files::write_new(&folder, &file.name, &file.data)?;
-            }
-            Ok(folder)
-        };
-        self.with_source(message, cx, write, |session, folder, cx| {
-            session.report_saved(&folder, cx);
-        });
+        let asking = Self::ask_for_folder(cx);
+        let message = message.clone();
+        cx.spawn(async move |this, cx| {
+            let Some(place) = asking.await else {
+                return;
+            };
+            let write = move |raw: Vec<u8>| {
+                for index in 0.. {
+                    let Some(file) = MimeParser.attached_file(&raw, index) else {
+                        break;
+                    };
+                    place.write(&file.name, &file.data)?;
+                }
+                Ok(place)
+            };
+            this.update(cx, |session, cx| {
+                session.with_source(&message, cx, write, |session, place, cx| {
+                    session.report_saved(place.path(), cx);
+                });
+            })
+            .ok();
+        })
+        .detach();
     }
 
     fn report_saved(&mut self, path: &Path, cx: &mut Context<Self>) {

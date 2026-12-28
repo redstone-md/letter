@@ -2,6 +2,7 @@
 
 mod notifications;
 mod programs;
+mod reading;
 mod sending;
 mod settings;
 mod start;
@@ -9,6 +10,7 @@ mod theme;
 
 pub use notifications::{ClockTime, InvalidClockTime, NotificationSettings, QuietHours};
 pub use programs::ProgramSettings;
+pub use reading::ReadingSettings;
 pub use sending::SendingSettings;
 pub use settings::{
     Appearance, Density, Layout, MailMode, ModuleSettings, PictureSettings, Settings,

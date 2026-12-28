@@ -33,7 +33,7 @@ pub const KEY_CONTEXT: &str = "Workspace";
 
 pub struct Workspace {
     pub(super) session: Entity<Session>,
-    pub(super) focus: FocusHandle,
+    pub(crate) focus: FocusHandle,
     pub(super) sidebar: Entity<Sidebar>,
     pub(super) now: Entity<NowPage>,
     pub(super) shelf: Entity<DayShelf>,
@@ -42,7 +42,7 @@ pub struct Workspace {
     pub(super) later: Entity<LaterPage>,
     pub(super) sheets: Entity<Sheets>,
     pub(super) list: Entity<ListPane>,
-    pub(super) reader: Entity<Reader>,
+    pub(crate) reader: Entity<Reader>,
     pub(super) chat: Entity<ChatView>,
     pub(super) composer: Entity<Composer>,
     pub(super) accounts: Entity<AccountForm>,

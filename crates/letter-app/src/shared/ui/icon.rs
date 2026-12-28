@@ -65,6 +65,7 @@ icons! {
     Messages => "messages-square",
     Minimize => "minus",
     Money => "landmark",
+    More => "ellipsis",
     Newspaper => "newspaper",
     NotSpam => "shield-check",
     Paperclip => "paperclip",

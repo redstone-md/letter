@@ -11,6 +11,7 @@ use super::{
     case_card::{Meeting, column_width, lines},
     module_panel,
     reader::COLUMN,
+    signs::Signs,
 };
 use crate::shared::ui::{IconName, TypeScale, dp, empty_state};
 
@@ -119,7 +120,8 @@ impl Reader {
         };
         let marks = self.marks_in(None, TextPart::Subject, &subject);
         let id = SharedString::from("subject");
-        self.marked_text(id, selected.id, subject, marks, cx)
+        let signs = Signs::plain(&subject);
+        self.marked_text(id, selected.id, subject, marks, signs, cx)
             .pb(dp(8.))
             .type_title()
     }
@@ -129,6 +131,7 @@ impl Reader {
         selected: &Message,
         thread: &[Message],
         (above, below): (Option<Div>, Option<Div>),
+        window: &Window,
         cx: &mut Context<Self>,
     ) -> Div {
         let last = thread.len().saturating_sub(1);
@@ -138,7 +141,8 @@ impl Reader {
             .map(|(index, message)| {
                 let is_open = index == last || message.id == selected.id;
                 if is_open || self.unfolded.contains(&message.id) {
-                    self.open_message(index, message, cx).into_any_element()
+                    self.open_message(index, message, window, cx)
+                        .into_any_element()
                 } else {
                     Self::folded_message(index, message, cx)
                 }
@@ -149,6 +153,7 @@ impl Reader {
             .px(dp(24.))
             .pt(dp(24.))
             .pb(dp(16.))
+            .child(div().track_focus(&self.beginning.clone().tab_index(0).tab_stop(false)))
             .child(self.title(selected, cx))
             .children(above.map(|card| card.max_w(dp(TEXT)).pb(dp(20.))))
             .children(messages)
@@ -174,7 +179,7 @@ impl Reader {
             let short = self.short_card(cx).filter(|_| !self.card.is_unfolded);
             (None, short.or(card), doubts)
         };
-        let text = self.letter_column(selected, &thread, (above, below), cx);
+        let text = self.letter_column(selected, &thread, (above, below), window, cx);
         let scrolled = div()
             .id("letter")
             .size_full()

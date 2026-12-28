@@ -36,6 +36,8 @@ struct Notes {
     drawn: Option<(MarkId, Instant)>,
     /// Words to bring into sight once their place is known.
     wanted: Option<MarkId>,
+    /// The same for a place that is known already.
+    asked: Option<Bounds<Pixels>>,
 }
 
 impl Wire {
@@ -58,6 +60,11 @@ impl Wire {
 
     pub fn bring_into_sight(&self, id: MarkId) {
         self.0.borrow_mut().wanted = Some(id);
+    }
+
+    /// Scrolls to a place of the present frame, unless it is in sight.
+    pub fn bring(&self, place: Bounds<Pixels>) {
+        self.0.borrow_mut().asked = Some(place);
     }
 
     /// The layer above text and card. `elbow` is where the line turns, or
@@ -91,12 +98,14 @@ impl Wire {
         cx: &gpui::App,
     ) {
         let mut notes = self.0.borrow_mut();
-        let Some(place) = notes.wanted.and_then(|id| notes.words.get(&id)?.first()) else {
+        let words = notes.wanted.and_then(|id| notes.words.get(&id)?.first());
+        let Some(place) = words.copied().or(notes.asked) else {
             return;
         };
         let is_seen = place.top() >= view.top() && place.bottom() <= view.bottom();
         let distance = place.top() - view.top() - view.size.height / 3.;
         notes.wanted = None;
+        notes.asked = None;
         if !is_seen {
             scroll.glide_by(distance, window.current_view(), window, cx);
         }

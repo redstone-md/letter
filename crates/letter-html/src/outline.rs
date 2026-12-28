@@ -1,9 +1,12 @@
+use std::ops::Range;
+
 use blitz_dom::{BaseDocument, NodeId, local_name};
 use letter_core::is_invisible;
 
 use crate::{
     links,
     page::Area,
+    phrase::in_order,
     shown::{Lines, Piece, Shown},
 };
 
@@ -89,6 +92,21 @@ impl Outline {
         Self {
             items: items.filter(says_something).collect(),
         }
+    }
+
+    /// Where the headings and links stand in the text version of the same mail,
+    /// in reading order.
+    pub fn places_in(&self, text: &str) -> Vec<(&OutlineItem, Range<usize>)> {
+        let is_heading = |item: &OutlineItem| matches!(item.kind, OutlineKind::Heading(_));
+        let is_wanted =
+            |item: &&OutlineItem| is_heading(item) || matches!(item.kind, OutlineKind::Link(_));
+        let wanted = || self.items.iter().filter(is_wanted);
+        // Links in a heading follow it as items of their own.
+        let words = wanted().map(|item| (item.text.as_str(), is_heading(item)));
+        let places = wanted().zip(in_order(words, text));
+        places
+            .filter_map(|(item, place)| Some((item, place?)))
+            .collect()
     }
 
     pub(crate) fn into_links(self) -> impl Iterator<Item = OutlineItem> {

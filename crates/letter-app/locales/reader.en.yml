@@ -13,6 +13,7 @@ field:
   numbers: "Numbered list"
   quote: "Quote"
 pictures:
+  undescribed: "Picture without a description"
   hidden: "Pictures are hidden: loading them would tell the sender that you opened the message."
   show: Show
   trust: Always from this sender
@@ -94,6 +95,12 @@ card:
   save: "Save"
   cancel: "Cancel"
 letter:
+  links_of_design: "Links in the design"
+  page: "The message as its sender designed it"
+  more: "More"
+  save_as: "Save as…"
+  save_files: "Save the files…"
+  show_original: "Show original"
   reply: "Reply"
   position: "%{index} of %{count}"
   confirmed: "The sender is confirmed"

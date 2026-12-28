@@ -1,0 +1,91 @@
+//! Everything else that can be done with one message.
+
+use gpui::{Context, Div, Entity, Window, div, prelude::*};
+use letter_mail::{Message, MessageId};
+use rust_i18n::t;
+
+use super::Reader;
+use crate::{
+    session::Session,
+    shared::{
+        keys::shortcut,
+        ui::{IconButton, IconName, Menu, MenuClosed, MenuEntry},
+    },
+};
+
+/// The open menu of a message.
+pub struct MessageMenu {
+    of: MessageId,
+    menu: Entity<Menu>,
+}
+
+type Act = fn(&mut Session, &Message, &mut Context<Session>);
+
+impl Reader {
+    pub(super) fn menu_button(&self, index: usize, message: &Message, cx: &Context<Self>) -> Div {
+        let open = self.menu.as_ref().filter(|open| open.of == message.id);
+        let button = IconButton::new(("more", index), IconName::More, t!("letter.more"));
+        let message = message.clone();
+        let button =
+            button
+                .active(open.is_some())
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.open_menu(&message, window, cx);
+                }));
+        div()
+            .relative()
+            .child(button)
+            .children(open.map(|open| open.menu.clone()))
+    }
+
+    fn open_menu(&mut self, message: &Message, window: &mut Window, cx: &mut Context<Self>) {
+        let menu = Menu::open(self.menu_entries(message, cx), window, cx);
+        cx.subscribe(&menu, |this, _, _: &MenuClosed, cx| {
+            this.menu = None;
+            cx.notify();
+        })
+        .detach();
+        self.menu = Some(MessageMenu {
+            of: message.id,
+            menu,
+        });
+        cx.notify();
+    }
+
+    fn menu_entries(&self, message: &Message, cx: &Context<Self>) -> Vec<MenuEntry> {
+        let entry = |icon, label: &str, act: Act| {
+            let (reader, id) = (cx.entity().downgrade(), message.id);
+            MenuEntry::new(icon, t!(label).into_owned(), move |_, cx| {
+                reader
+                    .update(cx, |this, cx| this.with_message(id, cx, act))
+                    .ok();
+            })
+        };
+        let files = message.attachments.iter();
+        let has_files = files.filter(|file| !file.is_signature()).count() > 0;
+        let save = entry(IconName::Download, "letter.save_as", Session::save_original);
+        // The key saves the mail that was opened, not an earlier one.
+        let is_current = self.session.read(cx).mail.selected == Some(message.id);
+        let save = if is_current {
+            save.key(shortcut("S"))
+        } else {
+            save
+        };
+        let files = has_files.then(|| {
+            entry(
+                IconName::Paperclip,
+                "letter.save_files",
+                Session::save_all_attachments,
+            )
+        });
+        let original = entry(
+            IconName::FileText,
+            "letter.show_original",
+            Session::show_original,
+        );
+        [Some(save), files, Some(original)]
+            .into_iter()
+            .flatten()
+            .collect()
+    }
+}

@@ -88,6 +88,11 @@ impl Workspace {
                     .update(cx, |list, cx| list.focus_search(window, cx));
             }))
             .on_action(cx.listener(|this, _: &FocusNext, window, cx| {
+                let is_free = this.focus.is_focused(window);
+                let reader = this.reader.clone();
+                if is_free && reader.update(cx, |reader, cx| reader.enter_links(window, cx)) {
+                    return;
+                }
                 this.move_focus(Window::focus_next, window, cx);
             }))
             .on_action(cx.listener(|this, _: &FocusPrevious, window, cx| {

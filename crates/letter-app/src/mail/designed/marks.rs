@@ -29,6 +29,11 @@ impl Marks {
         self.places = Some(places);
     }
 
+    /// Scrolls to a place on screen.
+    pub fn bring(&self, place: Bounds<Pixels>) {
+        self.wire.bring(place);
+    }
+
     /// Notes where the words are on screen, for the line that leads to them.
     pub fn note(&self, page: Bounds<Pixels>) {
         for (id, areas) in self.places.iter().flatten() {

@@ -1,10 +1,11 @@
 //! The message as it came, byte by byte: for mail that Letter cannot show, and
 //! for mail that the server gave away.
 
+use std::path::PathBuf;
+
 use gpui::Context;
 use letter_accounts::Account;
 use letter_attention::KeptCopies;
-use letter_core::AppPaths;
 use letter_mail::Message;
 use rust_i18n::t;
 
@@ -15,17 +16,60 @@ use crate::app::services::Services;
 const LONGEST_NAME: usize = 80;
 
 impl Session {
-    /// Saves the source of a message to the downloads folder.
+    /// Asks where to save the source of a message.
     pub fn save_original(&mut self, message: &Message, cx: &mut Context<Self>) {
-        let name = original_name(&message.subject);
+        let name = original_name(&message.subject, "eml");
+        let asking = Self::ask_for_file(&name, cx);
+        let message = message.clone();
+        cx.spawn(async move |this, cx| {
+            let Some(place) = asking.await else {
+                return;
+            };
+            let write = move |raw: Vec<u8>| Ok(place.write(&name, &raw)?);
+            this.update(cx, |session, cx| {
+                session.write_original(&message, write, cx, |session, path, cx| {
+                    session.report_saved(&path, cx);
+                });
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    /// Saves the mail that keys act on.
+    pub fn save_current(&mut self, cx: &mut Context<Self>) {
+        let Some(id) = self.current_message() else {
+            return;
+        };
+        match self.services.store.message(id) {
+            Ok(message) => self.save_original(&message, cx),
+            Err(error) => self.report(error),
+        }
+    }
+
+    /// Opens the source in the program for plain text. Under the name of a mail
+    /// it would open in a mail program.
+    pub fn show_original(&mut self, message: &Message, cx: &mut Context<Self>) {
+        let name = original_name(&message.subject, "txt");
+        let folder = self.services.paths.opened_files_dir();
+        let write = move |raw: Vec<u8>| Ok(files::write_opened(&folder, &name, &raw)?);
+        self.write_original(message, write, cx, |_, path, cx| cx.open_with_system(&path));
+    }
+
+    fn write_original(
+        &mut self,
+        message: &Message,
+        write: impl FnOnce(Vec<u8>) -> anyhow::Result<PathBuf> + Send + 'static,
+        cx: &mut Context<Self>,
+        finish: impl FnOnce(&mut Self, PathBuf, &mut Context<Self>) + 'static,
+    ) {
         let work = self.original(message, |raw| async move {
-            let write = move || files::write_new(&AppPaths::downloads_dir(), &name, &raw);
-            Ok(tokio::task::spawn_blocking(write).await??)
+            tokio::task::spawn_blocking(move || write(raw)).await?
         });
         if let Some(work) = work {
             self.run(work, cx, |session, path, cx| {
                 if let Some(path) = path {
-                    session.report_saved(&path, cx);
+                    finish(session, path, cx);
                 }
             });
         }
@@ -88,7 +132,7 @@ async fn source(
 }
 
 /// The subject as the name of a file.
-fn original_name(subject: &str) -> String {
+fn original_name(subject: &str, kind: &str) -> String {
     let mut name: String = subject
         .chars()
         .map(|letter| match letter {
@@ -100,7 +144,8 @@ fn original_name(subject: &str) -> String {
         .collect();
     name = name.split_whitespace().collect::<Vec<_>>().join(" ");
     let name = name.trim_matches(|letter: char| letter == '.' || letter.is_whitespace());
-    format!("{}.eml", if name.is_empty() { "message" } else { name })
+    let name = if name.is_empty() { "message" } else { name };
+    format!("{name}.{kind}")
 }
 
 #[cfg(test)]
@@ -109,8 +154,8 @@ mod tests {
 
     #[test]
     fn a_subject_cannot_leave_the_folder() {
-        assert_eq!(original_name("../../etc/passwd"), "etc passwd.eml");
-        assert_eq!(original_name("C:\\a?\n"), "C a.eml");
-        assert_eq!(original_name(" .. "), "message.eml");
+        assert_eq!(original_name("../../etc/passwd", "eml"), "etc passwd.eml");
+        assert_eq!(original_name("C:\\a?\n", "eml"), "C a.eml");
+        assert_eq!(original_name(" .. ", "eml"), "message.eml");
     }
 }

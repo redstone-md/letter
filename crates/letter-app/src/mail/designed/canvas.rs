@@ -10,6 +10,8 @@ use crate::shared::{assets::FONT_FAMILY, palette::Palette};
 
 /// Strips kept ready above and below the visible ones.
 const SPARE_TILES: usize = 1;
+/// Any width will do for a page that is not on screen.
+const READING_WIDTH: f32 = 680.;
 const PAPER_RADIUS: Pixels = px(9.);
 
 impl DesignedLetter {
@@ -19,7 +21,7 @@ impl DesignedLetter {
         let painted = letter.clone();
         canvas(
             move |bounds, window, cx| {
-                let look = look(bounds.size.width, window, cx);
+                let look = look(bounds.size.width.into(), window, cx);
                 let shown = window.content_mask().bounds.intersect(&bounds);
                 let visible = if shown.size.height > px(0.) {
                     let tile = |y: Pixels| (f32::from(y - bounds.top()) / Page::TILE) as usize;
@@ -45,11 +47,19 @@ impl DesignedLetter {
     }
 }
 
-fn look(width: Pixels, window: &Window, cx: &gpui::App) -> Look {
+impl DesignedLetter {
+    /// Lays the page out for its words only. Nothing is drawn.
+    pub fn read_only(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let look = look(READING_WIDTH, window, cx);
+        self.place(look, 0..0, cx);
+    }
+}
+
+fn look(width: f32, window: &Window, cx: &gpui::App) -> Look {
     let palette = Palette::of(cx);
     let hex = |color: Hsla| u32::from(Rgba::from(color)) >> 8;
     Look {
-        width: width.into(),
+        width,
         scale: window.scale_factor(),
         font_family: FONT_FAMILY.into(),
         font_size: window
@@ -75,6 +85,7 @@ fn paint(
 ) {
     let letter = letter.read(cx);
     letter.marks.note(bounds);
+    letter.bring_link(bounds);
     let last = (letter.height / Page::TILE).ceil() as usize;
     let scale = window.scale_factor();
     for (index, tile) in &letter.tiles {
