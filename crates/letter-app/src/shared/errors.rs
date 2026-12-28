@@ -1,6 +1,6 @@
 use letter_accounts::{AccountError, CredentialError, SecretError};
 use letter_attention::PortError;
-use letter_mail::{MailError, is_disk_full};
+use letter_mail::{FailureKind, MailError, is_disk_full};
 use letter_modules::ModuleError;
 use letter_work::WorkError;
 use rust_i18n::t;
@@ -38,7 +38,12 @@ fn describe_mail(error: &MailError) -> Option<String> {
         }
         MailError::InvalidHost(host) => t!("error.host", host = host),
         MailError::Timeout { host } => t!("error.timeout", host = host),
-        MailError::Authentication(reason) => t!("error.login", reason = reason),
+        // What the server says is English and seldom helps; the log keeps it.
+        MailError::Authentication(_) => match FailureKind::of(error) {
+            FailureKind::AppPasswordNeeded => t!("error.login_app_password"),
+            FailureKind::ImapDisabled => t!("error.login_imap"),
+            _ => t!("error.login"),
+        },
         MailError::Busy { reason, .. } => t!("error.busy", reason = reason),
         MailError::Refused(reason) => t!("error.refused", reason = reason),
         MailError::Imap(reason) => t!("error.imap", reason = reason),

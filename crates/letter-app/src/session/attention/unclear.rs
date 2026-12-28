@@ -1,10 +1,16 @@
+use std::collections::HashSet;
+
 use chrono::{DateTime, Utc};
-use letter_attention::{Facts, Place, REASON, Reason, UnclearGroup, What, read_records};
+use letter_accounts::AccountId;
+use letter_attention::{
+    Facts, Place, REASON, Reason, ReasonValue, UnclearGroup, What, read_records,
+};
 use letter_mail::{ListCursor, MailScope, MessageSummary};
 
 use super::{
     super::{
         attention_state::{Unclear, UnclearEntry, UnclearRow},
+        holdings::without_sent,
         start::Start,
     },
     board::BoardReader,
@@ -29,6 +35,7 @@ impl BoardReader {
         if self.start.is_some() && messages.len() == READ {
             messages.extend(self.older_demands(&messages)?);
         }
+        let unsent = without_sent(&self.store)?;
         let mut entries: Vec<UnclearEntry> = Vec::new();
         let (mut kept, mut oldest) = (0, None);
         let ids: Vec<_> = messages.iter().map(|message| message.id).collect();
@@ -47,7 +54,7 @@ impl BoardReader {
             };
             let group = analysis.group.filter(|group| !is_apart(group));
             let due = analysis.facts.as_ref().and_then(first_date);
-            let row = self.unclear_row(message, due, analysis.reasons)?;
+            let row = self.unclear_row(message, due, analysis.reasons, &unsent)?;
             kept += 1;
             oldest = Some(row.at);
             let standing = entries
@@ -111,9 +118,16 @@ impl BoardReader {
         &self,
         message: MessageSummary,
         due: Option<DateTime<Utc>>,
-        reasons: Vec<Reason>,
+        mut reasons: Vec<Reason>,
+        unsent: &HashSet<AccountId>,
     ) -> Result<UnclearRow, Fault> {
+        let is_first = |reason: &Reason| reason.value == ReasonValue::FirstMail;
+        let awaits_sent = unsent.contains(&message.account) && reasons.iter().any(is_first);
+        if awaits_sent {
+            reasons.retain(|reason| !is_first(reason));
+        }
         Ok(UnclearRow {
+            awaits_sent,
             id: message.id,
             at: date(&message),
             is_deleted_elsewhere: self.store.is_lost(message.id)?,

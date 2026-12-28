@@ -64,7 +64,7 @@ impl AccountForm {
     }
 
     /// Says which password works and opens the page that creates it.
-    fn app_password(kind: AppPassword, cx: &Context<Self>) -> Option<Div> {
+    pub(super) fn app_password(kind: AppPassword, cx: &Context<Self>) -> Option<Div> {
         let (text, page) = match kind {
             AppPassword::Never => return None,
             AppPassword::WithTwoSteps(page) => (t!("account.app_password_two_steps"), page),

@@ -1,6 +1,6 @@
 use gpui::Context;
 use letter_core::Place;
-use letter_mail::{Chat, FolderRole, MailScope, MessageId};
+use letter_mail::{Chat, FolderRole, MailScope, Message, MessageId};
 use letter_settings::MailMode;
 
 use super::{OpenChat, Page, Session, listing::load_thread};
@@ -22,6 +22,9 @@ impl Session {
             self.release_rows(cx);
         }
         if page.is_ground() {
+            if page != Page::Mail {
+                self.mail.before_search = None;
+            }
             self.stand_on(page);
         }
         self.page = page;
@@ -97,38 +100,9 @@ impl Session {
         };
         self.mail.scope = scope;
         self.mail.query.clear();
+        self.mail.before_search = None;
         self.show(Page::Mail, cx);
         self.close_conversation();
-        self.reload(cx);
-    }
-
-    /// From another page a search goes through all mail, whatever the lists
-    /// showed before. The field stands above the list while the sidebar has no
-    /// room for it.
-    pub fn prepare_search(&mut self, cx: &mut Context<Self>) {
-        self.widen_search(cx);
-        if self.has_rail() || !self.page.is_ground() {
-            self.show(Page::Mail, cx);
-            self.reload(cx);
-        }
-    }
-
-    fn widen_search(&mut self, cx: &mut Context<Self>) {
-        self.change_settings(cx, |settings| settings.mode = MailMode::Mail);
-        self.mail.account_filter = None;
-        self.mail.scope = MailScope::Role {
-            account: None,
-            role: FolderRole::Inbox,
-        };
-    }
-
-    pub fn search(&mut self, query: &str, cx: &mut Context<Self>) {
-        self.mail.query = query.to_owned();
-        if !query.is_empty() && !self.shows_mail() {
-            // The results stand in the list.
-            self.widen_search(cx);
-            self.show(Page::Mail, cx);
-        }
         self.reload(cx);
     }
 
@@ -139,8 +113,8 @@ impl Session {
         self.mail.cursor = Some(id);
         match load_thread(&self.services.store, id) {
             Ok(thread) => {
+                self.mail.selected = Some(asking_in(&thread, id));
                 self.mail.thread = thread;
-                self.mail.selected = Some(id);
                 self.mail.is_reading = true;
                 self.mark_open_as_seen(cx);
             }
@@ -234,5 +208,19 @@ impl Session {
         self.mail.thread.clear();
         self.mail.open_chat = None;
         self.module_output = None;
+    }
+}
+
+/// The message that the card and the keys speak of. The own answer asks for
+/// nothing; the mail that it answers may still wait for a decision.
+fn asking_in(thread: &[Message], opened: MessageId) -> MessageId {
+    let is_own = |message: &Message| message.id == opened && message.outgoing;
+    let waits = |message: &&Message| {
+        !message.outgoing && matches!(message.place, Place::NeedsMe | Place::Unclear)
+    };
+    let asking = thread.iter().rev().find(waits);
+    match asking.filter(|_| thread.iter().any(is_own)) {
+        Some(message) => message.id,
+        None => opened,
     }
 }

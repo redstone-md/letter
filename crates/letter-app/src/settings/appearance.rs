@@ -11,6 +11,17 @@ use crate::shared::{
 const LANGUAGES: [(&str, &str); 2] = [("en", "English"), ("ru", "Русский")];
 const FONT_SIZES: [f32; 4] = [13., 14., 15., 17.];
 
+/// The own themes of Letter are called in the language of the interface, those
+/// of the user as he called them.
+fn theme_name(theme: &Theme) -> String {
+    match theme.name.as_str() {
+        "Airmail" => t!("theme.airmail").into_owned(),
+        "Night post" => t!("theme.night_post").into_owned(),
+        "Kraft" => t!("theme.kraft").into_owned(),
+        own => own.to_owned(),
+    }
+}
+
 impl SettingsPage {
     pub(super) fn appearance(&self, cx: &Context<Self>) -> Div {
         let session = self.session.read(cx);
@@ -145,7 +156,7 @@ impl SettingsPage {
         div()
             .id(("theme", index))
             .role(gpui::Role::RadioButton)
-            .aria_label(theme.name.clone())
+            .aria_label(theme_name(theme))
             .aria_selected(selected)
             .p(px(4.))
             .rounded(px(10.))
@@ -207,7 +218,7 @@ impl SettingsPage {
                     .pt_1()
                     .type_body()
                     .font_weight(FontWeight::MEDIUM)
-                    .child(theme.name.clone()),
+                    .child(theme_name(theme)),
             )
     }
 }

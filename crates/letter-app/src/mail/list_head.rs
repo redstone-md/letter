@@ -10,9 +10,13 @@ use crate::{
     session::Session,
     shared::{
         palette::Palette,
+        plural::grouped,
         ui::{Chip, IconButton, IconName, TypeScale, dp, icon},
     },
 };
+
+/// Around the search field, wherever it stands.
+pub const SEARCH_CONTEXT: &str = "SearchBox";
 
 /// The places of mail with their icons, in the order of their weight.
 const PLACES: [(Place, &str, IconName); 5] = [
@@ -81,7 +85,7 @@ impl ListPane {
     fn title(&self, session: &Session, cx: &Context<Self>) -> Div {
         let mail = &session.mail;
         let title = if !mail.query.is_empty() {
-            t!("list.found").into_owned()
+            found_words(session)
         } else if session.is_messenger() {
             t!("view.messenger").into_owned()
         } else {
@@ -149,7 +153,7 @@ impl ListPane {
                 ..
             }
         );
-        let count = session.all_unread(session.mail.account_filter.as_ref());
+        let count = session.counted_unread(session.mail.account_filter.as_ref());
         let is_here = (is_inbox && count > 0 || is_only)
             && session.mail.query.is_empty()
             && !session.is_messenger();
@@ -204,6 +208,7 @@ impl ListPane {
     fn search_box(&self, cx: &Context<Self>) -> Div {
         let palette = Palette::of(cx);
         div()
+            .key_context(SEARCH_CONTEXT)
             .h(dp(32.))
             .px(dp(10.))
             .flex()
@@ -229,4 +234,14 @@ impl ListPane {
                 .update(cx, |session, cx| session.set_layout(layout, cx));
         }))
     }
+}
+
+/// "Found 12", "Found more than 1 000", when the list ends before.
+fn found_words(session: &Session) -> String {
+    let count = grouped(session.mail.messages.len() as u64);
+    match session.mail.is_cut {
+        true => t!("list.found_many", count = count),
+        false => t!("list.found", count = count),
+    }
+    .into_owned()
 }

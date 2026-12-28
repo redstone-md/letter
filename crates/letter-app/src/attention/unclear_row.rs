@@ -58,7 +58,10 @@ impl RenderOnce for UnclearLine {
         let (mark, who, what, why) = match group {
             Some((who, words)) => (IconName::Layers, who, words, vec![row.subject.clone()]),
             None => {
-                let words = in_row(Vec::new(), &row.reasons, &row.subject);
+                let mut words = in_row(Vec::new(), &row.reasons, &row.subject);
+                if row.awaits_sent && words.len() < 2 {
+                    words.push(t!("reason.sent_unread").into_owned());
+                }
                 let words = if words.is_empty() || row.is_deleted_elsewhere {
                     let lines = of_unclear(&row).into_iter();
                     lines.map(|line| line.words).take(2).collect()

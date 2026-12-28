@@ -55,6 +55,15 @@ pub struct Receipt {
     pub(super) before: Before,
 }
 
+impl Receipt {
+    /// Everything that may have left the screen because of it.
+    pub fn touched(&self) -> Vec<ReturnItem> {
+        let mails = self.before.messages.iter().chain(&self.reached);
+        let mails = mails.cloned().map(ReturnItem::Mail);
+        mails.chain([self.item.clone()]).collect()
+    }
+}
+
 /// A mail that goes to another folder of its account. It goes by its key,
 /// because the copy in the other folder has another number.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -28,7 +28,7 @@ impl EventEmitter<TextFieldEvent> for RecipientField {}
 
 impl RecipientField {
     pub fn new(session: Entity<Session>, label: String, cx: &mut Context<Self>) -> Self {
-        let field = cx.new(|cx| TextField::new(label, cx));
+        let field = cx.new(|cx| TextField::new(label, cx).labelled());
         cx.subscribe(&field, |this, _, event: &TextFieldEvent, cx| {
             this.look_up(cx);
             cx.emit(*event);

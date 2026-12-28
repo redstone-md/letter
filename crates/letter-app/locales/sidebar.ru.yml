@@ -41,7 +41,7 @@ status:
     many: '%{count} ящиков'
   ago: '%{time} назад'
   just_now: только что
-  oldest: 'самый давний: %{time}'
+  oldest: "старейшая проверка: %{time} назад"
 due:
   none: без срока
   unsure: срок неточный

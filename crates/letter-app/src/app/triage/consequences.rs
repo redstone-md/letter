@@ -3,7 +3,9 @@
 use std::{collections::HashSet, sync::PoisonError};
 
 use chrono::{DateTime, Utc};
-use letter_attention::{Act, CaseState, History, Ledger, MessageKey, Target};
+use letter_attention::{
+    Act, CaseState, DecidedBy, History, Ledger, MessageKey, NewDecision, Target,
+};
 use letter_mail::FolderRole;
 use letter_spam::Verdict;
 
@@ -21,6 +23,44 @@ const PAGE: usize = 200;
 pub(super) const JOURNAL: usize = 10_000;
 
 impl Decisions {
+    /// Lets the mail stand where the decision puts it. The decision itself is
+    /// stored already, so trouble here only delays that.
+    pub fn follow_up(&self, receipt: &Receipt) {
+        if let Err(error) = self.follow(receipt) {
+            tracing::warn!(%error, "a decision stands and its mail waits to be judged again");
+            self.repair.later(receipt.before.messages.clone());
+        }
+    }
+
+    /// Settles every mail of a line in Unclear. One that became part of a case
+    /// meanwhile stays: nobody was shown that case.
+    pub(super) fn settle_group(
+        &self,
+        receipt: &mut Receipt,
+        group: &[MessageKey],
+        now: DateTime<Utc>,
+    ) -> Result<(), Fault> {
+        let mut settled = Vec::with_capacity(group.len());
+        for key in group {
+            if self.work.case_of(key)?.is_none() {
+                settled.push(key.clone());
+            }
+        }
+        let decisions: Vec<_> = settled
+            .iter()
+            .cloned()
+            .map(|key| NewDecision {
+                by: DecidedBy::You,
+                act: Act::Done,
+                target: Target::Mail(key),
+            })
+            .collect();
+        receipt.before.decisions = self.work.decide_together(now, &decisions)?;
+        receipt.alike = settled.len();
+        receipt.before.messages = settled;
+        Ok(())
+    }
+
     /// Judges the mail of the command or its undo again. Everything else that
     /// it reaches follows in the background: the user waits for the bar, and a
     /// decision about a text may reach thousands of mails.

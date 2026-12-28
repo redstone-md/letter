@@ -19,3 +19,7 @@ settings:
   pictures_hint: Pictures loaded from the internet tell senders when you read a message. In spam they stay hidden until you ask.
   title: Settings
   accounts_hint: State of the mailboxes, stamps, your addresses and signatures
+theme:
+  airmail: "Airmail"
+  night_post: "Night post"
+  kraft: "Kraft"

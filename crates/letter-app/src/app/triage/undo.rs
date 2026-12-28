@@ -15,10 +15,15 @@ use super::{
 };
 
 impl Decisions {
-    /// Takes a command back, whatever arrived since.
-    pub fn undo(&self, receipt: &Receipt) -> Result<(), Fault> {
+    /// Stores that a command does not stand any more, whatever arrived since.
+    /// Whoever calls it calls `follow_undone` next.
+    pub fn take_back(&self, receipt: &Receipt) -> Result<(), Fault> {
         let _turn = self.turn.lock().unwrap_or_else(PoisonError::into_inner);
-        self.restore(receipt, Utc::now())?;
+        self.restore(receipt, Utc::now())
+    }
+
+    /// Lets the mail of a command that was taken back stand as it did before.
+    pub fn follow_undone(&self, receipt: &Receipt) -> Result<(), Fault> {
         // A mail that came since has perhaps set a nearer date, which the case
         // as it stood before does not know.
         let mut messages = receipt.before.messages.clone();
@@ -67,9 +72,7 @@ impl Decisions {
             }
             None => self.comeback.end(&receipt.item, now)?,
         }
-        for id in before.decisions.iter().rev() {
-            self.work.undo(*id, now)?;
-        }
+        self.work.undo_together(&before.decisions, now)?;
         if let Some((key, verdict)) = &before.lesson
             && let Some(id) = self.store.ids_of(key)?.first()
         {

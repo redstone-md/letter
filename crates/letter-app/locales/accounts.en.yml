@@ -49,6 +49,8 @@ sign_in:
   waiting: "Waiting for the browser…"
   client_secret: "Client secret"
   with: "Sign in with %{service}"
+  title: "Sign in to the mailbox"
+  other_mailbox: "Connect another mailbox"
 health:
   add: Add a mailbox
   checked: checked
@@ -125,7 +127,7 @@ choice:
     few: 'Its %{count} open cases stay on Now until you settle them.'
     many: 'Its %{count} open cases stay on Now until you settle them.'
 connect:
-  promise: "Reads mail and keeps a copy here. Changes nothing on the server."
+  promise: "Reads mail and keeps a copy here. Reading it in changes nothing on the server."
   other: "Other mailbox"
   other_hint: "Letter finds the servers by the address. You can change them."
   own_domain: "For addresses at your own domain whose mail is kept by Seznam."

@@ -238,3 +238,39 @@ fn a_line_of_new_texts_is_settled_as_a_whole() {
     desk.repair.settle().expect("settled");
     assert_eq!(mails.map(|id| bench.place(id)), [Place::Unclear; 3]);
 }
+
+/// "Read: all 3" asks once and is taken back once. A mail that joined a case
+/// since the line was drawn keeps it.
+#[test]
+fn a_line_of_unclear_mail_is_read_at_once_and_comes_back_at_once() {
+    let bench = Bench::new();
+    let desk = bench.start();
+    let words = ["Shall we meet?", "Which one do you like?", "Are you there?"];
+    let mails = [0, 1, 2].map(|index| {
+        let from = format!("person{index}@example.org");
+        bench.receive(
+            &from,
+            "Hello",
+            words[index],
+            TimeDelta::hours(index as i64 + 1),
+        )
+    });
+    desk.catch_up().expect("caught up");
+    assert_eq!(mails.map(|id| bench.place(id)), [Place::Unclear; 3]);
+    let keys = mails.map(|id| bench.key(id));
+    let item = |index: usize| ReturnItem::Mail(keys[index].clone());
+    let raised = desk.decisions.carry_out(item(2), Command::NeedsMe);
+    raised.expect("carried out");
+
+    let receipt = desk
+        .decisions
+        .carry_out_in_group(item(0), Command::Done, &keys)
+        .expect("carried out");
+
+    assert_eq!(receipt.alike, 2);
+    let now = [Place::Ordinary, Place::Ordinary, Place::NeedsMe];
+    assert_eq!(mails.map(|id| bench.place(id)), now);
+    desk.decisions.undo(&receipt).expect("taken back");
+    let before = [Place::Unclear, Place::Unclear, Place::NeedsMe];
+    assert_eq!(mails.map(|id| bench.place(id)), before);
+}

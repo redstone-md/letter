@@ -4,6 +4,14 @@ first_look:
     one: "%{count} urgent message below: its sender is not confirmed yet."
     few: "%{count} urgent messages below: their senders are not confirmed yet."
     many: "%{count} urgent messages below: their senders are not confirmed yet."
+  urgent:
+    one: "%{count} urgent mail with something unclear is below."
+    few: "%{count} urgent mails with something unclear are below."
+    many: "%{count} urgent mails with something unclear are below."
+  doubtful_some:
+    one: "Urgent mail is below. The sender of %{count} is not confirmed yet."
+    few: "Urgent mail is below. The senders of %{count} are not confirmed yet."
+    many: "Urgent mail is below. The senders of %{count} are not confirmed yet."
   judging: "Nothing open found so far: %{read} of %{total} unread are here, %{waiting} are still being judged."
   title: "First look"
   first_run: "%{day}, first look"
@@ -61,7 +69,7 @@ first_look:
     not_read: "not read"
     waiting: "in the queue"
   setting: "Count unread mail from"
-  setting_hint: "Mail that came earlier stays in Mail and Search but does not count. An empty field counts everything"
+  setting_hint: "Mail that came earlier stays in Mail and Search but does not count. Leave it empty to count everything"
   setting_wrong: "This needs a past date, such as 28.12.2026"
   setting_field: "dd.mm.yyyy"
   reopen: "First look"

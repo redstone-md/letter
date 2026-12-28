@@ -10,7 +10,7 @@ use rust_i18n::t;
 
 use crate::{
     app::registrations::is_built_in,
-    session::Session,
+    session::{Refusal, Session},
     shared::ui::{TextField, TextFieldEvent},
 };
 
@@ -32,7 +32,7 @@ pub(super) struct Candidate {
     pub is_chosen: bool,
     pub is_checking: bool,
     /// Why the last try did not succeed.
-    pub fault: Option<String>,
+    pub fault: Option<Refusal>,
     /// Only for those that take one.
     pub password: Option<Entity<TextField>>,
 }

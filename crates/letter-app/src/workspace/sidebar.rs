@@ -14,6 +14,7 @@ use super::{
     window_frame::{LEADING_SPACE, draggable},
 };
 use crate::{
+    mail::SEARCH_CONTEXT,
     session::{Page, Session},
     shared::{
         keys::shortcut,
@@ -117,6 +118,7 @@ impl Sidebar {
         let is_empty = self.search.read(cx).text().is_empty();
         div()
             .id("search")
+            .key_context(SEARCH_CONTEXT)
             .flex_1()
             .min_w_0()
             .h(dp(32.))

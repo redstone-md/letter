@@ -6,7 +6,13 @@ use letter_attention::MessageKey;
 use letter_mail::{Chat, MailFolder, MailScope, MailStore, Message, MessageId, MessageSummary};
 use letter_settings::MailMode;
 
-use super::{Holdings, RowFacts, Session, holdings::read_holdings, row_facts::read_facts};
+use super::{
+    RowFacts, Session,
+    found_threads::by_conversation,
+    holdings::{Stock, read_holdings},
+    row_facts::read_facts,
+    start::Start,
+};
 
 /// Rows kept in memory for lists. Older mail is reached by searching.
 const LIST_LIMIT: usize = 1000;
@@ -28,11 +34,14 @@ struct Request {
     selected: Option<MessageId>,
     /// Older unread mail that stands on Now is not listed a second time.
     left_out: HashSet<MessageKey>,
+    /// Unread mail from before the start does not count, unless it stands on
+    /// Now.
+    counted: Option<(Start, HashSet<MessageKey>)>,
 }
 
 struct Snapshot {
     folders: Vec<MailFolder>,
-    holdings: HashMap<AccountId, Holdings>,
+    stock: Stock,
     messages: Vec<MessageSummary>,
     is_cut: bool,
     facts: HashMap<MessageId, RowFacts>,
@@ -44,7 +53,8 @@ struct Snapshot {
 impl Request {
     fn read(&self, store: &MailStore) -> anyhow::Result<Snapshot> {
         let account = self.account.as_ref();
-        let (mut messages, mut chats) = (Vec::new(), Vec::new());
+        let (mut messages, mut chats, mut is_cut) = (Vec::new(), Vec::new(), false);
+        let folders = store.folders(None)?;
         // Only the list on screen is read; switching modes reloads.
         if self.key.mode == MailMode::Messenger {
             let query = self.query.to_lowercase();
@@ -54,14 +64,20 @@ impl Request {
             });
         } else if self.key.is_search {
             messages = store.search(account, &self.query, LIST_LIMIT)?;
+            is_cut = messages.len() == LIST_LIMIT;
+            messages = by_conversation(messages, &folders);
         } else {
             messages = store.list(&self.key.scope, LIST_LIMIT)?;
         }
-        let folders = store.folders(None)?;
-        let is_cut = messages.len() == LIST_LIMIT;
+        is_cut |= messages.len() == LIST_LIMIT;
+        if let Some((Start(start), standing)) = &self.counted {
+            let at = |mail: &MessageSummary| mail.arrival.at.unwrap_or(mail.sent_at);
+            is_cut &= messages.last().is_some_and(|last| at(last) >= *start);
+            messages.retain(|mail| at(mail) >= *start || standing.contains(&mail.key));
+        }
         messages.retain(|message| !self.left_out.contains(&message.key));
         Ok(Snapshot {
-            holdings: read_holdings(store, &folders)?,
+            stock: read_holdings(store, &folders)?,
             folders,
             is_cut,
             facts: read_facts(store, &messages)?,
@@ -115,6 +131,10 @@ impl Session {
                 }
                 _ => HashSet::new(),
             },
+            counted: self
+                .counting_start()
+                .filter(|_| self.is_unread_only())
+                .map(|start| (start, self.attention.board.standing_keys())),
         }
     }
 
@@ -132,6 +152,7 @@ impl Session {
             let (request, result) = reading.await;
             this.update(cx, |session, cx| {
                 session.apply(request, result);
+                session.open_awaited(cx);
                 session.complete_selected(cx);
                 cx.notify();
             })
@@ -180,11 +201,13 @@ impl Session {
             .messages
             .retain(|message| !self.mail.moves.hides(message.id));
         self.mail.folders = snapshot.folders;
-        self.mail.holdings = snapshot.holdings;
+        self.mail.holdings = snapshot.stock.accounts;
+        self.mail.missing = snapshot.stock.missing;
         self.mail.messages = snapshot.messages;
         self.mail.facts = snapshot.facts;
         self.mail.chats = snapshot.chats;
         self.mail.listed = Some(request.key);
+        self.mail.found_for = request.query;
         if let (Some(open), Some((account, key))) = (&mut self.mail.open_chat, request.open_chat)
             && open.chat.account == account
             && open.chat.key == key

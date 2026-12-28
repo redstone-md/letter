@@ -27,6 +27,15 @@ impl Address {
         self.email.eq_ignore_ascii_case(email.trim())
     }
 
+    /// Whether a server could take it: a name, one @ and a domain.
+    pub fn is_complete(&self) -> bool {
+        let parts = self.email.split_once('@');
+        let is_whole = |(name, domain): (&str, &str)| {
+            !name.is_empty() && !domain.is_empty() && !domain.contains('@')
+        };
+        parts.is_some_and(is_whole) && !self.email.contains(char::is_whitespace)
+    }
+
     /// Splits what a user typed into a recipient field.
     pub fn parse_list(input: &str) -> Vec<Self> {
         input

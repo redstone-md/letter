@@ -11,6 +11,7 @@ use crate::{
     session::{Page, Session, attention_state::Asking},
     shared::{
         palette::Palette,
+        plural::grouped,
         ui::{Button, IconButton, IconName, TypeScale, dp},
     },
 };
@@ -217,7 +218,8 @@ impl Reader {
             let index = listed.iter().position(|other| other.id == message.id)?;
             (index, listed.len())
         };
-        let words = t!("letter.position", index = index + 1, count = count);
+        let (index, count) = (grouped(index as u64 + 1), grouped(count as u64));
+        let words = t!("letter.position", index = index, count = count);
         let color = Palette::of(cx).muted;
         Some(
             div()

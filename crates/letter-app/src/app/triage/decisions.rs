@@ -53,13 +53,18 @@ impl Decisions {
         }
     }
 
+    /// `write_down` and `follow_up` in one.
     pub fn carry_out(&self, item: ReturnItem, command: Command) -> Result<Receipt, Fault> {
-        self.carry_out_in_group(item, command, &[])
+        let receipt = self.write_down(item, command, &[])?;
+        self.follow_up(&receipt);
+        Ok(receipt)
     }
 
-    /// `carry_out` for a mail that stands in one line with others: "stay
-    /// visible" speaks of every text in that line, as its number does.
-    pub fn carry_out_in_group(
+    /// Stores what the user decided, so that it can be confirmed. Whoever calls
+    /// it calls `follow_up` next. `group` is the line that the mail stands in,
+    /// when the command speaks of the whole line: "stay visible" then reaches
+    /// every text there, and "done" every mail.
+    pub fn write_down(
         &self,
         item: ReturnItem,
         command: Command,
@@ -102,10 +107,6 @@ impl Decisions {
             }
             return Err(fault);
         }
-        if let Err(error) = self.follow(&receipt) {
-            tracing::warn!(%error, "a decision stands and its mail waits to be judged again");
-            self.repair.later(receipt.before.messages.clone());
-        }
         Ok(receipt)
     }
 
@@ -117,6 +118,9 @@ impl Decisions {
         now: DateTime<Utc>,
     ) -> Result<(), Fault> {
         match receipt.command.clone() {
+            Command::Done if case.is_none() && !group.is_empty() => {
+                self.settle_group(receipt, group, now)
+            }
             Command::Done => self.set(receipt, case, CaseState::Done, Act::Done, now),
             Command::NeedsMe => self.set(receipt, case, CaseState::NeedsMe, Act::NeedsMe, now),
             Command::AlwaysForward => {

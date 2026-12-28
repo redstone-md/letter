@@ -12,12 +12,26 @@ list:
   check: unclear
   cut_search: "These are the newest %{count} messages. Search for more words to see the others."
   unread: unread
-  found: Search results
+  found: "Found %{count}"
+  found_many: "Found more than %{count}"
   cut: "These are the newest %{count} messages. Search finds older ones."
   checked: "Checked %{time}."
   split: Show messages beside the list
   wide: Show messages over the list
   empty: No mail here.
+  never_read: "This mail was never read: %{why}."
+  others_missing:
+    one: "%{count} message is not loaded yet"
+    few: "%{count} messages are not loaded yet"
+    many: "%{count} messages are not loaded yet"
+  spam_missing:
+    one: "%{count} message in spam is not loaded yet"
+    few: "%{count} messages in spam are not loaded yet"
+    many: "%{count} messages in spam are not loaded yet"
+  on_its_way:
+    one: "The server has %{count} message, not loaded yet."
+    few: "The server has %{count} messages, not loaded yet."
+    many: "The server has %{count} messages, not loaded yet."
   nothing_found: Nothing found
   search: Search
 mail:
@@ -26,5 +40,5 @@ mail:
   kilobytes: "%{size} KB"
   megabytes: "%{size} MB"
   no_subject: No subject
-  reply_placeholder: Reply. Ctrl or Cmd with Enter sends
+  reply_placeholder: "Write an answer"
   to: to %{names}

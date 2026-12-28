@@ -4,7 +4,9 @@ use std::sync::Arc;
 
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::{Account, AccountId};
-use letter_attention::{AlertBook, Case, CaseState, History, Ledger, MessageKey, Party, Place};
+use letter_attention::{
+    AlertBook, Case, CaseState, History, Ledger, MessageKey, Party, Place, ReturnItem,
+};
 use letter_mail::{
     DnsServers, FolderRole, LocalSignatureCheck, MailStore, MessageId, MessageState, MimeParser,
     ReadStage, SignatureVerifier,
@@ -12,7 +14,7 @@ use letter_mail::{
 use letter_work::WorkStore;
 use tokio::runtime::Runtime;
 
-use super::{Balance, Desk};
+use super::{Balance, Command, Decisions, Desk, Fault, Receipt};
 use crate::app::spam_filter::SpamFilter;
 
 mod commands;
@@ -176,4 +178,22 @@ impl Bench {
 
 fn is_from_host(case: &Case) -> bool {
     matches!(&case.content.party, Party::Organisation(id) if id.as_str() == "host-nord.example")
+}
+
+impl Decisions {
+    pub fn carry_out_in_group(
+        &self,
+        item: ReturnItem,
+        command: Command,
+        group: &[MessageKey],
+    ) -> Result<Receipt, Fault> {
+        let receipt = self.write_down(item, command, group)?;
+        self.follow_up(&receipt);
+        Ok(receipt)
+    }
+
+    pub fn undo(&self, receipt: &Receipt) -> Result<(), Fault> {
+        self.take_back(receipt)?;
+        self.follow_undone(receipt)
+    }
 }

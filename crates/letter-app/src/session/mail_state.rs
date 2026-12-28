@@ -2,9 +2,11 @@ use std::collections::{HashMap, HashSet};
 
 use gpui::Task;
 use letter_accounts::AccountId;
-use letter_mail::{Chat, FolderRole, MailFolder, MailScope, Message, MessageId, MessageSummary};
+use letter_mail::{
+    Chat, FolderId, FolderRole, MailFolder, MailScope, Message, MessageId, MessageSummary,
+};
 
-use super::{Holdings, ListKey, RowFacts, moves::Moves};
+use super::{Holdings, ListKey, RowFacts, moves::Moves, searching::Standpoint};
 
 pub struct OpenChat {
     pub chat: Chat,
@@ -17,10 +19,18 @@ pub struct MailState {
     pub account_filter: Option<AccountId>,
     pub scope: MailScope,
     pub query: String,
+    /// Where the search began, to go back there.
+    /// The words that `messages` were found for.
+    pub(super) found_for: String,
+    /// Enter was pressed before the search had ended.
+    pub(super) opens_first: bool,
+    pub(super) before_search: Option<Standpoint>,
     /// Folders of every account.
     pub folders: Vec<MailFolder>,
     /// What is here of every account.
     pub holdings: HashMap<AccountId, Holdings>,
+    /// Messages that a folder has on its server and that are not here yet.
+    pub missing: HashMap<FolderId, u64>,
     pub messages: Vec<MessageSummary>,
     /// Of the messages that were analysed.
     pub facts: HashMap<MessageId, RowFacts>,
@@ -57,6 +67,12 @@ impl MailState {
     pub fn drafts(&self) -> u64 {
         self.holdings.values().map(|held| held.drafts).sum()
     }
+
+    /// Messages of these folders that are still on their way here.
+    pub fn missing_in(&self, is_meant: impl Fn(&MailFolder) -> bool) -> u64 {
+        let folders = self.folders.iter().filter(|folder| is_meant(folder));
+        folders.filter_map(|it| self.missing.get(&it.id)).sum()
+    }
 }
 
 impl Default for MailState {
@@ -69,8 +85,12 @@ impl Default for MailState {
                 role: FolderRole::Inbox,
             },
             query: String::new(),
+            before_search: None,
+            found_for: String::new(),
+            opens_first: false,
             folders: Vec::new(),
             holdings: HashMap::new(),
+            missing: HashMap::new(),
             messages: Vec::new(),
             facts: HashMap::new(),
             is_cut: false,

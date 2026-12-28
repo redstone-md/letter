@@ -148,9 +148,9 @@ group:
     few: "%{count} bulk mails use urgent words"
     many: "%{count} bulk mails use urgent words"
   bulk:
-    one: "%{count} newsletter asks for something or is in another language"
-    few: "%{count} newsletters ask for something or are in another language"
-    many: "%{count} newsletters ask for something or are in another language"
+    one: "%{count} newsletter: a request or another language"
+    few: "%{count} newsletters: requests or another language"
+    many: "%{count} newsletters: requests or another language"
   people:
     one: "%{count} new person wrote"
     few: "%{count} new people wrote"
@@ -161,6 +161,10 @@ group:
     many: "%{count} new services wrote"
 unclear:
   position: "%{index} of %{total}"
+  finish:
+    one: "Read: %{count}"
+    few: "Read: all %{count}"
+    many: "Read: all %{count}"
   why: "What is not clear"
   answer_by: "The mail says by %{date}"
   was_due: "The date in the mail has passed: %{date}"
@@ -206,6 +210,11 @@ later:
   late_case: "The date of this case is near or has passed. It should not wait."
 bar:
   done_mail: "Clear: only this message"
+  taken_back: "Taken back"
+  done_group:
+    one: "Read: %{count} mail"
+    few: "Read: %{count} mails"
+    many: "Read: %{count} mails"
   done: "Done"
   back: "Back %{date}"
   back_or_answer: "Back %{date}, or when they answer"
@@ -287,8 +296,8 @@ shelf:
     few: "%{count} messages"
     many: "%{count} messages"
   shared:
-    one: "a sheet is %{count} message"
-    few: "a sheet is up to %{count} messages"
-    many: "a sheet is up to %{count} messages"
+    one: "1 bar is %{count} message"
+    few: "1 bar is up to %{count} messages"
+    many: "1 bar is up to %{count} messages"
   show: "Show the shelf"
   fold: "Fold the shelf"

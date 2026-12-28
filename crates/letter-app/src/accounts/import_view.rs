@@ -64,16 +64,20 @@ impl ImportList {
                     .filter(|_| is_open && !known.is_checking)
                     .map(|field| div().w(dp(190.)).flex_none().child(field)),
             );
-        let fault = known.fault.clone().filter(|_| is_open).map(|words| {
+        let fault = known.fault.clone().filter(|_| is_open).map(|fault| {
             let account = known.account.clone();
-            note(cx)
-                .text_color(palette.signal)
-                .child(div().min_w_0().child(words))
-                .child(TextLink::new(
+            // Servers that refused a password are the right ones.
+            let servers = (!fault.is_login).then(|| {
+                TextLink::new(
                     ("by-hand", index),
                     t!("import.by_hand"),
                     cx.listener(move |_, _, _, cx| cx.emit(EditByHand(account.clone()))),
-                ))
+                )
+            });
+            note(cx)
+                .text_color(palette.signal)
+                .child(div().min_w_0().child(fault.words))
+                .children(servers)
         });
         let help = is_open
             .then(|| self.app_password(index, known, cx))
@@ -178,12 +182,13 @@ impl ImportList {
             .into_iter()
             .filter_map(|it| self.browser_part(it, cx));
         let left = self.not_signed_in(cx);
+        let is_all_here = self.is_all_connected(cx);
         let bar = div()
             .pt(dp(8.))
             .flex()
             .items_center()
             .gap(dp(8.))
-            .when(takes_passwords, |bar| {
+            .when(takes_passwords && !is_all_here, |bar| {
                 bar.child(
                     Button::new("connect-all", t!("import.connect"))
                         .primary()
@@ -193,6 +198,7 @@ impl ImportList {
             })
             .child(
                 Button::new("go-on", t!("import.go_on"))
+                    .when(is_all_here, Button::primary)
                     .on_click(cx.listener(|this, _, _, cx| this.finish(cx))),
             )
             .children((left > 0).then(|| {

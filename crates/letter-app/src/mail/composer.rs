@@ -3,6 +3,8 @@
 mod sender;
 mod sheet;
 
+pub use sheet::bind_keys;
+
 use std::time::Duration;
 
 use chrono::Utc;
@@ -48,7 +50,7 @@ impl Composer {
         };
         let to = recipients("compose.to", cx);
         let cc = recipients("compose.cc", cx);
-        let subject = cx.new(|cx| TextField::new(t!("compose.subject"), cx));
+        let subject = cx.new(|cx| TextField::new(t!("compose.subject"), cx).labelled());
         let body = cx.new(|cx| {
             TextField::new(t!("compose.body"), cx)
                 .multiline(false)
@@ -199,10 +201,24 @@ impl Composer {
     }
 
     fn is_ready(&self, cx: &Context<Self>) -> bool {
+        self.trouble(cx).is_none() && self.session.read(cx).sending.is_none()
+    }
+
+    /// Why the mail cannot leave yet.
+    fn trouble(&self, cx: &Context<Self>) -> Option<String> {
         let written = self.written(cx);
-        !Address::parse_list(&written.to).is_empty()
-            && !(written.files.is_empty() && written.body.trim().is_empty())
-            && self.session.read(cx).sending.is_none()
+        let to = Address::parse_list(&written.to);
+        let mut all = to.iter().cloned().chain(Address::parse_list(&written.cc));
+        let broken = all.find(|address| !address.is_complete());
+        if let Some(address) = broken {
+            let words = t!("compose.bad_address", address = address.email);
+            return Some(words.into_owned());
+        }
+        if to.is_empty() {
+            return Some(t!("compose.needs_recipient").into_owned());
+        }
+        let is_blank = written.files.is_empty() && written.body.trim().is_empty();
+        is_blank.then(|| t!("compose.needs_text").into_owned())
     }
 
     fn send(&mut self, cx: &mut Context<Self>) {

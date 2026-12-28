@@ -4,7 +4,7 @@ use gpui::{Context, Div, FontWeight, div, prelude::*};
 use letter_mail::{Address, FolderRole, MailScope, StoredDraft};
 use rust_i18n::t;
 
-use super::{ListPane, list_entries::Entry, message_row::RowStyle};
+use super::{ListPane, list_entries::Entry, row_style::RowStyle};
 use crate::{
     attention::TextLink,
     session::Session,
@@ -146,7 +146,8 @@ pub(super) fn older_line(session: &Session) -> Option<Entry> {
             ..
         }
     );
-    let is_here = is_inbox && mail.query.is_empty() && !session.is_messenger();
+    let is_here =
+        (is_inbox || session.is_unread_only()) && mail.query.is_empty() && !session.is_messenger();
     let count = session.older_unread(mail.account_filter.as_ref());
     (is_here && count > 0).then_some(Entry::Older(count))
 }

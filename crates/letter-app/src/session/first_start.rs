@@ -167,12 +167,21 @@ impl Session {
         self.open_scope(MailScope::Unread { account, before }, cx);
     }
 
-    /// Every unread mail but spam, of one account or of all.
-    pub fn all_unread(&self, account: Option<&AccountId>) -> u64 {
+    /// The start that the user has chosen.
+    pub(super) fn counting_start(&self) -> Option<Start> {
+        self.settings.start.date.map(Start::on)
+    }
+
+    /// Every unread mail that counts, without spam, of one account or of all.
+    pub fn counted_unread(&self, account: Option<&AccountId>) -> u64 {
         let total = &self.attention.board.unread.total;
-        match account {
+        let total = match account {
             Some(account) => total.get(account).copied().unwrap_or_default(),
             None => total.values().sum(),
+        };
+        match self.counting_start() {
+            Some(_) => total.saturating_sub(self.older_unread(account)),
+            None => total,
         }
     }
 

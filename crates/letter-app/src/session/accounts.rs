@@ -3,7 +3,7 @@ use letter_accounts::{
     Account, AccountId, BrowserPages, Credential, CredentialError, MailProvider, ProviderDiscovery,
     Registration, SecretKey, SignIn,
 };
-use letter_mail::{FolderRole, ImapConnection, MailScope};
+use letter_mail::{FailureKind, FolderRole, ImapConnection, MailError, MailScope};
 use rust_i18n::t;
 use secrecy::SecretString;
 use tokio::sync::oneshot;
@@ -13,15 +13,33 @@ use crate::{app::registrations::registration, shared::errors::describe};
 
 /// Whether an account is connected now, or the words that say why not. `false`
 /// when the user stopped it.
-pub type Outcome = Result<bool, String>;
+pub type Outcome = Result<bool, Refusal>;
+
+/// Why an account is not connected.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Refusal {
+    pub words: String,
+    /// The servers were found and did not accept the password.
+    pub is_login: bool,
+}
+
+impl Refusal {
+    fn of(error: &anyhow::Error) -> Self {
+        let mail = error.downcast_ref::<MailError>();
+        Self {
+            words: describe(error),
+            is_login: mail.is_some_and(|it| FailureKind::of(it).needs_user()),
+        }
+    }
+}
 
 /// Hands an error on as words instead of showing it to the user at once.
 async fn told<T>(
     work: impl Future<Output = anyhow::Result<T>>,
-) -> anyhow::Result<Result<T, String>> {
+) -> anyhow::Result<Result<T, Refusal>> {
     Ok(work.await.map_err(|error| {
         tracing::warn!(%error, "an account was not accepted");
-        describe(&error)
+        Refusal::of(&error)
     }))
 }
 
@@ -66,7 +84,7 @@ impl Session {
         match &outcome {
             Ok(false) => {}
             Ok(true) => self.show_new_mail(cx),
-            Err(words) => self.notice = Some(Notice::error(words)),
+            Err(refusal) => self.notice = Some(Notice::error(&refusal.words)),
         }
         outcome == Ok(true)
     }
@@ -79,7 +97,7 @@ impl Session {
 
     fn take_in(
         &mut self,
-        accepted: Option<Result<Option<Account>, String>>,
+        accepted: Option<Result<Option<Account>, Refusal>>,
         cx: &mut Context<Self>,
     ) -> Outcome {
         let Some(account) = accepted.transpose()?.flatten() else {
@@ -94,9 +112,9 @@ impl Session {
     pub fn keep_accounts(&mut self, accounts: Vec<Account>, cx: &mut Context<Self>) {
         for account in accounts {
             if self.account(&account.id).is_none()
-                && let Err(words) = self.store_account(account, cx)
+                && let Err(refusal) = self.store_account(account, cx)
             {
-                self.notice = Some(Notice::error(words));
+                self.notice = Some(Notice::error(&refusal.words));
             }
         }
     }
@@ -136,8 +154,8 @@ impl Session {
         {
             Ok(pending) => pending,
             Err(error) => {
-                let words = describe(&error.into());
-                return finish(self, Err(words), cx);
+                let refusal = Refusal::of(&error.into());
+                return finish(self, Err(refusal), cx);
             }
         };
         cx.open_url(pending.url());
@@ -227,7 +245,7 @@ impl Session {
 
     /// Saves an account and starts to read it. A known one is replaced and keeps
     /// its place and everything chosen for it.
-    fn store_account(&mut self, account: Account, cx: &mut Context<Self>) -> Result<(), String> {
+    fn store_account(&mut self, account: Account, cx: &mut Context<Self>) -> Result<(), Refusal> {
         self.expect_first_look(cx);
         let position = self
             .accounts
@@ -238,7 +256,7 @@ impl Session {
             None => account,
         };
         let saved = self.services.accounts.save(account);
-        let account = saved.map_err(|error| describe(&error.into()))?;
+        let account = saved.map_err(|error| Refusal::of(&error.into()))?;
         self.stop_sync(&account.id);
         match position.and_then(|position| self.accounts.get_mut(position)) {
             Some(known) => *known = account,

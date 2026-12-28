@@ -1,16 +1,37 @@
 //! The decisions of `Ledger`.
 
 use chrono::{DateTime, Utc};
-use letter_attention::{Decision, DecisionId, NewDecision, OrganisationId, Party, Target};
+use letter_attention::{
+    Decision, DecisionId, NewDecision, OrganisationId, Party, PortError, Target,
+};
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
 use super::{
     columns::{Columns, Json, Time, Word},
     names::Names,
 };
-use crate::error::WorkError;
+use crate::{error::WorkError, store::WorkStore};
 
 const SELECT: &str = "SELECT id, at, by, act, target, undone_at FROM decisions";
+
+impl WorkStore {
+    /// `Ledger::decide` for many at once: all of them stand, or none.
+    pub fn decide_together(
+        &self,
+        at: DateTime<Utc>,
+        decisions: &[NewDecision],
+    ) -> Result<Vec<DecisionId>, PortError> {
+        self.write(|work| {
+            let each = decisions.iter().map(|one| Decisions(work).append(at, one));
+            each.collect()
+        })
+    }
+
+    /// `Ledger::undo` for many at once.
+    pub fn undo_together(&self, ids: &[DecisionId], at: DateTime<Utc>) -> Result<(), PortError> {
+        self.write(|work| ids.iter().try_for_each(|id| Decisions(work).undo(*id, at)))
+    }
+}
 
 pub(super) struct Decisions<'a>(pub &'a Connection);
 

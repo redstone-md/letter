@@ -23,6 +23,7 @@ use crate::{
     },
     shared::{
         palette::Palette,
+        plural::{grouped, plural},
         ui::{Button, IconName, SmoothScroll, TypeScale, dp, empty_state},
     },
     workspace::OpenCurrent,
@@ -117,18 +118,27 @@ impl UnclearPage {
     /// Mails of one kind, with a decision for each.
     fn group(&self, entry: &UnclearEntry, cx: &mut Context<Self>) -> AnyElement {
         let (who, words) = group_words(entry).unwrap_or_default();
+        let count = entry.rows.len() as u64;
+        let whole = entry.can_be_finished().then(|| {
+            let session = self.session.clone();
+            Button::new("finish-group", plural("unclear.finish", count))
+                .on_click(move |_, _, cx| session.update(cx, Session::finish_group))
+        });
+        let title = div().type_title().child(words);
+        let names = div()
+            .truncate()
+            .type_body()
+            .text_color(Palette::of(cx).muted)
+            .child(who);
         let head = div()
             .px(dp(24.))
             .pt(dp(20.))
             .pb(dp(12.))
-            .child(div().type_title().child(words))
-            .child(
-                div()
-                    .truncate()
-                    .type_body()
-                    .text_color(Palette::of(cx).muted)
-                    .child(who),
-            );
+            .flex()
+            .items_center()
+            .gap(dp(16.))
+            .child(div().flex_1().min_w_0().child(title).child(names))
+            .children(whole);
         div()
             .size_full()
             .flex()
@@ -190,6 +200,11 @@ impl UnclearPage {
     }
 }
 
+fn position_words(index: usize, total: u64) -> String {
+    let index = grouped(index as u64 + 1);
+    t!("unclear.position", index = index, total = grouped(total)).into_owned()
+}
+
 fn rows(board: &Board) -> impl Iterator<Item = &UnclearRow> {
     board.unclear.entries.iter().flat_map(|entry| &entry.rows)
 }
@@ -203,8 +218,7 @@ impl Render for UnclearPage {
         self.shown.clone_from(&cursor);
         let rows: Vec<_> = rows(&board).cloned().collect();
         let position = self.position(&rows);
-        let count = position
-            .map(|index| t!("unclear.position", index = index + 1, total = total).into_owned());
+        let count = position.map(|index| position_words(index, total));
         let page = div()
             .size_full()
             .flex()

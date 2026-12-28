@@ -155,9 +155,17 @@ impl ImportList {
         self.session.update(cx, Session::show_new_mail);
     }
 
-    /// Chosen mailboxes that would come along without a sign-in.
+    /// Chosen mailboxes that would come along without a sign-in. One whose
+    /// password stands in its field is about to be connected.
     pub(super) fn not_signed_in(&self, cx: &Context<Self>) -> usize {
-        self.open(cx).count()
+        self.open(cx).count() - self.filled(cx).len()
+    }
+
+    /// Whether nothing is left to do here but to go on.
+    pub(super) fn is_all_connected(&self, cx: &Context<Self>) -> bool {
+        self.candidates
+            .iter()
+            .all(|it| !it.is_chosen || self.is_connected(it, cx))
     }
 }
 

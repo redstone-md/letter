@@ -1,8 +1,8 @@
 use std::ops::Range;
 
 use gpui::{
-    AnyElement, Context, Div, Entity, Focusable, ScrollStrategy, UniformListScrollHandle, Window,
-    div, prelude::*, uniform_list,
+    AnyElement, Context, Entity, Focusable, ScrollStrategy, UniformListScrollHandle, Window, div,
+    prelude::*, uniform_list,
 };
 use letter_mail::MessageId;
 use letter_settings::Density;
@@ -11,15 +11,16 @@ use rust_i18n::t;
 use super::{
     list_entries::{Entry, by_day, line_of, plain},
     list_lines::{day_line, older_line},
-    message_row::{MessageRow, RowStyle},
+    message_row::MessageRow,
+    row_style::RowStyle,
 };
 use crate::{
-    accounts::{fault_line, last_check, summary},
+    accounts::fault_line,
     messenger::ChatRow,
     session::{ListKey, Session},
     shared::{
         plural::grouped,
-        ui::{IconName, SmoothScroll, TextField, TextFieldEvent, TypeScale, dp, empty_state},
+        ui::{SmoothScroll, TextField, TextFieldEvent, TypeScale, dp},
     },
 };
 
@@ -38,7 +39,10 @@ impl ListPane {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
         cx.observe(&session, Self::follow_session).detach();
         let search = cx.new(|cx| TextField::new(t!("list.search"), cx).frameless());
-        cx.subscribe(&search, |this, search, _: &TextFieldEvent, cx| {
+        cx.subscribe(&search, |this, search, event: &TextFieldEvent, cx| {
+            if *event != TextFieldEvent::Changed {
+                return;
+            }
             let query = search.read(cx).text().to_owned();
             if query != this.session.read(cx).mail.query {
                 this.session
@@ -107,42 +111,6 @@ impl ListPane {
         }
         self.cursor = mail.cursor;
         cx.notify();
-    }
-
-    /// Says why nothing is here: still reading, nothing found, or really
-    /// empty, with the time of the last look.
-    fn nothing(&self, cx: &Context<Self>) -> Div {
-        let session = self.session.read(cx);
-        let mail = &session.mail;
-        let is_search = !mail.query.is_empty();
-        if !is_search && !session.health.syncing.is_empty() {
-            return empty_state(IconName::Refresh, t!("sidebar.syncing").into_owned(), cx);
-        }
-        let empty = if is_search {
-            t!("list.nothing_found")
-        } else if session.is_messenger() {
-            t!("chat.empty")
-        } else {
-            t!("list.empty")
-        };
-        if mail.account_filter.is_none() && !session.health.is_everything_read() {
-            // The words alone would claim too much.
-            let empty = empty.trim_end_matches('.');
-            return empty_state(
-                IconName::Alert,
-                format!("{empty}. {}.", summary(session)),
-                cx,
-            );
-        }
-        if is_search {
-            return empty_state(IconName::Search, empty.into_owned(), cx);
-        }
-        let checked = last_check(session, mail.account_filter.as_ref());
-        let text = match checked {
-            Some(time) => format!("{empty} {}", t!("list.checked", time = time)),
-            None => empty.into_owned(),
-        };
-        empty_state(IconName::Inbox, text, cx)
     }
 
     fn list(&self, cx: &mut Context<Self>) -> AnyElement {

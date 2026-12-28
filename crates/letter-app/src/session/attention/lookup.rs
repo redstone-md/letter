@@ -9,6 +9,13 @@ use tokio::sync::Mutex;
 use super::super::attention_state::{AttentionState, CaseRow, UnclearRow};
 
 impl AttentionState {
+    /// These may be shown again wherever they stand.
+    pub(super) fn stays(&mut self, items: &[ReturnItem]) {
+        for item in items {
+            self.leaving.remove(item);
+        }
+    }
+
     /// The open case that a mail belongs to.
     pub fn case_of(&self, message: &MessageKey) -> Option<&CaseRow> {
         let mut cases = self.board.needs_me.iter();

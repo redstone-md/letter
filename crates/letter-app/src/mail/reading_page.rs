@@ -198,7 +198,7 @@ impl Reader {
                     .child(self.smooth.wrap(scrolled))
                     .children(self.letters.link_target(cx)),
             )
-            .child(self.reply_box(cx));
+            .child(self.reply_box(window, cx));
         let beside = beside.zip(column).map(|(card, width)| {
             div()
                 .id("card-column")

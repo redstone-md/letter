@@ -9,7 +9,7 @@ use super::{
     provider_choice::ProviderChoice,
 };
 use crate::{
-    session::Session,
+    session::{Page, Session},
     shared::{
         palette::Palette,
         ui::{TextField, TextFieldEvent, TypeScale, dp, page_head},
@@ -38,6 +38,10 @@ pub struct AccountForm {
     pub(super) provider: Option<ProviderChoice>,
     pub(super) is_checking: bool,
     import: Entity<ImportList>,
+    /// A mailbox that only needs its password again.
+    pub(super) renewed: Option<Account>,
+    /// The password is the next thing to type.
+    pub(super) wants_password: bool,
 }
 
 impl AccountForm {
@@ -46,7 +50,9 @@ impl AccountForm {
             if session.read(cx).repairing.is_some()
                 && let Some(account) = session.update(cx, |session, _| session.repairing.take())
             {
-                this.fill(&account, cx);
+                this.renew(account, cx);
+            } else if session.read(cx).page != Page::AddAccount {
+                this.renewed = None;
             }
             cx.notify();
         })
@@ -100,6 +106,8 @@ impl AccountForm {
             provider: None,
             is_checking: false,
             import,
+            renewed: None,
+            wants_password: false,
         }
     }
 
@@ -170,6 +178,7 @@ impl AccountForm {
         self.is_checking = false;
         if saved {
             self.choice = None;
+            self.renewed = None;
             self.hosting = Hosting::default();
             let fields = [
                 &self.name,
@@ -223,7 +232,10 @@ fn divider(cx: &Context<AccountForm>) -> gpui::Div {
 }
 
 impl Render for AccountForm {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if let Some(account) = self.renewed.clone() {
+            return self.renewal_page(&account, window, cx);
+        }
         let session = self.session.read(cx);
         let is_online = session.services.is_online;
         // Whoever has no mailbox yet is best helped with all of them at once.

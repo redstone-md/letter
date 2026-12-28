@@ -37,7 +37,11 @@ pub fn of_unclear(row: &UnclearRow) -> Vec<Statement> {
         symbol: IconName::Trash,
         words: t!("reason.deleted_elsewhere").into_owned(),
     });
-    let not_yet = row.reasons.is_empty().then(|| Statement {
+    let unsent = row.awaits_sent.then(|| Statement {
+        symbol: IconName::UserPlus,
+        words: t!("reason.sent_unread").into_owned(),
+    });
+    let not_yet = (row.reasons.is_empty() && !row.awaits_sent).then(|| Statement {
         symbol: IconName::Hourglass,
         words: t!("reason.not_analysed").into_owned(),
     });
@@ -48,7 +52,8 @@ pub fn of_unclear(row: &UnclearRow) -> Vec<Statement> {
         symbol: IconName::Clock,
         words,
     });
-    let lines = deleted.into_iter().chain(said(&doubts)).chain(due);
+    let doubts = unsent.into_iter().chain(said(&doubts));
+    let lines = deleted.into_iter().chain(doubts).chain(due);
     lines.chain(said(&others)).chain(not_yet).collect()
 }
 

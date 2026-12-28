@@ -41,7 +41,7 @@ status:
     many: '%{count} accounts'
   ago: '%{time} ago'
   just_now: just now
-  oldest: oldest %{time} ago
+  oldest: "oldest check: %{time} ago"
 due:
   none: no date
   unsure: date unsure

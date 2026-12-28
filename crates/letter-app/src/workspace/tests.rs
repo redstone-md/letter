@@ -1,6 +1,6 @@
 //! The keys of the whole window.
 
-use std::{sync::Arc, thread::sleep};
+use std::{collections::HashSet, sync::Arc, thread::sleep};
 
 use gpui::{Entity, TestAppContext, VisualTestContext, prelude::*};
 use letter_settings::Settings;
@@ -44,4 +44,30 @@ fn every_page_is_left_with_the_same_two_keys(cx: &mut TestAppContext) {
             assert_eq!(session.page, Page::Now, "from {page:?}");
         });
     }
+}
+
+/// The keys from a search to a mail and back to where it began.
+#[gpui::test]
+fn a_search_opens_its_first_row_and_leads_back(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    session.update(cx, |session, cx| session.go_to(Page::Later, cx));
+    cx.run_until_parked();
+    sleep(BURST + BURST / 4);
+
+    session.update(cx, |session, cx| {
+        session.prepare_search(cx);
+        session.search("ticket", cx);
+        session.open_first_found(cx);
+    });
+    cx.run_until_parked();
+
+    session.update(cx, |session, cx| {
+        let rows = &session.mail.messages;
+        let threads: HashSet<_> = rows.iter().map(|row| &row.thread_key).collect();
+        assert!(!rows.is_empty() && threads.len() == rows.len());
+        assert_eq!(session.mail.cursor, Some(rows[0].id));
+        assert!(session.mail.is_reading);
+        session.end_search(cx);
+        assert_eq!(session.page, Page::Later);
+    });
 }

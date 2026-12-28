@@ -36,6 +36,7 @@ fn words(receipt: &Receipt, who: Option<&str>) -> String {
         .filter(|target| !matches!(target, Target::Mail(_) | Target::Case(_)));
     match &receipt.command {
         Command::Done => match &receipt.item {
+            ReturnItem::Mail(_) if alike > 0 => plural("bar.done_group", alike),
             ReturnItem::Mail(_) => t!("bar.done_mail").into_owned(),
             ReturnItem::Case(_) => t!("bar.done").into_owned(),
         },

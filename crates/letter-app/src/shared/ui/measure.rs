@@ -24,14 +24,16 @@ pub trait TypeScale: Styled + Sized {
         self.text_size(dp(16.)).line_height(dp(26.))
     }
 
-    /// The heading of a section or a dialog.
+    /// The heading of a section, a dialog or a pane: a list that stands beside
+    /// what it opens. It begins where the rows of the pane begin.
     fn type_heading(self) -> Self {
         self.text_size(dp(16.))
             .line_height(dp(24.))
             .font_weight(FontWeight::SEMIBOLD)
     }
 
-    /// The heading of a page or a mail.
+    /// The heading of a page that has the window for itself, 24 from its edge,
+    /// or of a mail.
     fn type_title(self) -> Self {
         self.text_size(dp(22.))
             .line_height(dp(28.))

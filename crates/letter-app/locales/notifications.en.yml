@@ -90,14 +90,14 @@ notifications:
   title: Notifications
   state: Alerts
   state_untried: Not tried yet since the start.
-  state_works: The desktop takes them. Whether you hear them, only you can say.
+  state_works: "The system shows notifications. Check the sound yourself."
   state_silent: Alerts have no sound on this computer.
   help: If you see nothing, look for Letter in the notification settings of the system and at "do not disturb".
   demo: The demo shows no alerts.
   hide_content: Hide content
   hide_content_hint: An alert says "1 case needs you", without names and subjects.
   digest: Digest
-  digest_hint: What does not ring is told together at these times, separated by commas.
+  digest_hint: "Letter collects the rest in a digest for these times. Separate them with commas."
   digest_none: Without a time there is no digest.
   quiet: Quiet hours
   quiet_hint: Everything waits, except a case whose time ends before the next morning and organisations that may wake you.
@@ -120,4 +120,4 @@ notifications:
   alert: Alert
   digest_only: Digest
   may_wake: May wake me
-  may_wake_hint: '"May wake me": in the quiet hours too, if something is lost at once or no date is given.'
+  may_wake_hint: "“May wake me”: in the quiet hours too, if something is lost at once or the mail names no date."

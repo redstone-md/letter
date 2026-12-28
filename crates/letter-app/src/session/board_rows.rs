@@ -6,7 +6,8 @@ use std::collections::HashMap;
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
 use letter_attention::{
-    AnswerWay, CaseId, ClosedBy, MessageKey, OwnObject, Party, Quote, Reason, Rule, UnclearGroup,
+    AnswerWay, CaseId, ClosedBy, MessageKey, OwnObject, Party, Quote, Reason, ReasonValue, Rule,
+    UnclearGroup,
 };
 use letter_core::Place;
 use letter_mail::{Arrival, MessageId, PlaceCount};
@@ -150,12 +151,29 @@ impl Unclear {
 
     /// Mails that name a loss or a date.
     pub fn pressing(&self) -> u64 {
+        self.count(UnclearRow::is_pressing)
+    }
+
+    /// Those of them whose sender is not confirmed.
+    pub fn unconfirmed(&self) -> u64 {
+        use ReasonValue::{SenderContradicted, SenderNotConfirmed};
+        let is_doubt = |it: &Reason| matches!(it.value, SenderNotConfirmed | SenderContradicted);
+        self.count(|row| row.is_pressing() && row.reasons.iter().any(is_doubt))
+    }
+
+    fn count(&self, is_meant: impl Fn(&UnclearRow) -> bool) -> u64 {
         let rows = self.entries.iter().flat_map(|entry| &entry.rows);
-        rows.filter(|row| row.is_pressing()).count() as u64
+        rows.filter(|row| is_meant(row)).count() as u64
     }
 }
 
 impl UnclearEntry {
+    /// Whether one press may settle all its mails. Never where one of them
+    /// names a loss or a date: each of those is looked at.
+    pub fn can_be_finished(&self) -> bool {
+        self.rows.len() > 1 && !self.is_pressing()
+    }
+
     pub fn is_pressing(&self) -> bool {
         self.rows.iter().any(UnclearRow::is_pressing)
     }
@@ -180,6 +198,8 @@ pub struct UnclearEntry {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct UnclearRow {
+    /// Nobody can say yet whether the user ever wrote to the sender.
+    pub awaits_sent: bool,
     pub id: MessageId,
     pub key: MessageKey,
     pub account: AccountId,

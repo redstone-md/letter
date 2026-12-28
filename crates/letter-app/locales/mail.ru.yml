@@ -12,12 +12,26 @@ list:
   check: непонятное
   cut_search: "Здесь последние %{count} писем. Уточните запрос, чтобы увидеть остальные."
   unread: не прочитано
-  found: Найдено
+  found: "Найдено %{count}"
+  found_many: "Найдено больше %{count}"
   cut: "Здесь последние %{count} писем. Более старые найдёт поиск."
   checked: "Проверено %{time}."
   split: Показывать письма рядом со списком
   wide: Показывать письма поверх списка
   empty: Здесь нет писем.
+  never_read: "Почта ещё не прочитана: %{why}."
+  others_missing:
+    one: "ещё не загружено %{count} письмо"
+    few: "ещё не загружены %{count} письма"
+    many: "ещё не загружены %{count} писем"
+  spam_missing:
+    one: "в спаме ещё не загружено %{count} письмо"
+    few: "в спаме ещё не загружены %{count} письма"
+    many: "в спаме ещё не загружены %{count} писем"
+  on_its_way:
+    one: "На сервере %{count} письмо, ещё не загружено."
+    few: "На сервере %{count} письма, ещё не загружены."
+    many: "На сервере %{count} писем, ещё не загружены."
   nothing_found: Ничего не найдено
   search: Поиск
 mail:
@@ -26,5 +40,5 @@ mail:
   kilobytes: "%{size} КБ"
   megabytes: "%{size} МБ"
   no_subject: Без темы
-  reply_placeholder: Ответить. Ctrl или Cmd с Enter отправляет
+  reply_placeholder: "Напишите ответ"
   to: кому %{names}

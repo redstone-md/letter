@@ -95,7 +95,11 @@ fn nothing(session: &Session) -> String {
     let doubtful = board.unclear.pressing();
     if doubtful > 0 {
         // They stand right below: "nothing found" would be wrong.
-        plural("first_look.doubtful", doubtful)
+        match board.unclear.unconfirmed() {
+            0 => plural("first_look.urgent", doubtful),
+            all if all == doubtful => plural("first_look.doubtful", doubtful),
+            some => plural("first_look.doubtful_some", some),
+        }
     } else if board.waiting > 0 {
         let (read, total) = (grouped(here), grouped(total));
         let waiting = grouped(board.waiting);

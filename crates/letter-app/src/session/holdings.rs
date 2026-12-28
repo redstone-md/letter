@@ -1,10 +1,10 @@
 //! How much of a mailbox is on this computer.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
-use letter_mail::{FolderRole, MailError, MailFolder, MailStore};
+use letter_mail::{FolderId, FolderRole, MailError, MailFolder, MailStore};
 
 /// One mailbox here against the same mailbox on its server.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -16,26 +16,46 @@ pub struct Holdings {
     pub oldest: Option<DateTime<Utc>>,
     /// Drafts that wait to be finished.
     pub drafts: u64,
+    /// Sent mail tells whom the user knows. While some of it is missing here,
+    /// nobody can be called a stranger.
+    pub is_sent_read: bool,
 }
 
-pub(super) fn read_holdings(
-    store: &MailStore,
-    folders: &[MailFolder],
-) -> Result<HashMap<AccountId, Holdings>, MailError> {
-    let mut known: HashMap<_, Holdings> = HashMap::new();
+/// What the servers have, folder by folder.
+#[derive(Debug, Default)]
+pub(super) struct Stock {
+    pub accounts: HashMap<AccountId, Holdings>,
+    /// Messages of a folder that are not here yet.
+    pub missing: HashMap<FolderId, u64>,
+}
+
+pub(super) fn read_holdings(store: &MailStore, folders: &[MailFolder]) -> Result<Stock, MailError> {
+    let mut stock = Stock::default();
     for folder in folders {
-        if known.contains_key(&folder.account) {
+        if stock.accounts.contains_key(&folder.account) {
             continue;
         }
-        let mut held = Holdings::default();
+        let mut held = Holdings {
+            is_sent_read: true,
+            ..Holdings::default()
+        };
         // An archive that holds all mail counts the inbox once more.
         let (mut filed, mut archived) = (0, 0);
         for part in store.coverage(&folder.account)? {
             held.local += part.local;
             held.remote += part.remote.total;
             held.oldest = [held.oldest, part.oldest].into_iter().flatten().min();
+            let missing = part.remote.total.saturating_sub(part.local);
+            // The last few may be mail that the server cannot deliver.
+            let is_missing = missing > 0 && part.remote.compared_at.is_none();
+            if is_missing {
+                stock.missing.insert(part.folder, missing);
+            }
             let role = folders.iter().find(|folder| folder.id == part.folder);
             match role.map(|folder| folder.role) {
+                Some(FolderRole::Sent) => {
+                    held.is_sent_read = part.remote.uid_next > 0 && !is_missing;
+                }
                 Some(FolderRole::Drafts) => held.drafts += part.local,
                 Some(FolderRole::Inbox | FolderRole::Other) => filed += part.remote.unseen,
                 Some(FolderRole::Archive) => archived += part.remote.unseen,
@@ -43,7 +63,14 @@ pub(super) fn read_holdings(
             }
         }
         held.unread = archived.max(filed);
-        known.insert(folder.account.clone(), held);
+        stock.accounts.insert(folder.account.clone(), held);
     }
-    Ok(known)
+    Ok(stock)
+}
+
+/// The accounts whose sent mail is not here yet.
+pub(super) fn without_sent(store: &MailStore) -> Result<HashSet<AccountId>, MailError> {
+    let accounts = read_holdings(store, &store.folders(None)?)?.accounts;
+    let unread = accounts.into_iter().filter(|(_, held)| !held.is_sent_read);
+    Ok(unread.map(|(account, _)| account).collect())
 }
