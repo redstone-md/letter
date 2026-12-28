@@ -52,3 +52,5 @@ jobs:
         run: |
           cargo test -p letter-mail --test servers --locked --no-run
           sudo -E env "PATH=$PATH" cargo test -p letter-mail --test servers --locked -- --ignored
+          cargo test -p letter-app --locked --no-run
+          sudo -E env "PATH=$PATH" cargo test -p letter-app --locked dry_run -- --ignored
