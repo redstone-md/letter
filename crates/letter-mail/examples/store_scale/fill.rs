@@ -3,8 +3,8 @@ use std::{error::Error, time::Instant};
 use chrono::{TimeDelta, Utc};
 use letter_accounts::AccountId;
 use letter_core::{
-    Alternative, AlternativeKind, Arrival, ArrivalSource, FactRecord, MessageContent, Place,
-    SourceRange, TextPart,
+    Alternative, AlternativeKind, Arrival, ArrivalSource, Attachment, FactRecord, MessageContent,
+    Place, SourceRange, TextPart,
 };
 use letter_mail::{
     Address, AnalysisRecord, FolderRole, IncomingMessage, MailStore, MessageState, ReadStage,
@@ -38,6 +38,7 @@ const FOLDERS: [(&str, FolderRole, usize); 8] = [
     ("Work", FolderRole::Other, 3),
     ("Lists", FolderRole::Other, 2),
 ];
+const KINDS: [&str; 4] = ["person", "infrastructure", "newsletter", "money"];
 const YEARS: f64 = 10.0;
 const SENDERS: usize = 20_000;
 
@@ -116,6 +117,16 @@ fn message(
         let designed = format!("{body}\nUnsubscribe");
         alternatives.push(Alternative::whole(AlternativeKind::Html, designed));
     }
+    // Every tenth message brings a file.
+    let attachments = if words.below(10) == 0 {
+        vec![Attachment {
+            name: format!("{}_{}.pdf", words.text(1), words.below(5000)),
+            size: 40_000,
+            media_type: "application/pdf".into(),
+        }]
+    } else {
+        Vec::new()
+    };
     let sent_at = Utc::now() - TimeDelta::seconds(age);
     let subject_length = 3 + words.below(7);
     IncomingMessage {
@@ -133,6 +144,7 @@ fn message(
             from: vec![from],
             to: vec![to],
             subject: words.text(subject_length),
+            attachments,
             written_at: Some(sent_at),
             alternatives,
             ..MessageContent::default()
@@ -151,19 +163,25 @@ fn analysis(words: &mut Words) -> AnalysisRecord {
         55..=96 => Place::Quiet,
         _ => Place::Spam,
     };
-    let fact = |kind: &str, value: &str| FactRecord {
+    let plain = |kind: &str, value: &str| FactRecord {
         kind: kind.into(),
         value: value.into(),
+        source: None,
+    };
+    let fact = |kind: &str, value: &str| FactRecord {
         source: Some(SourceRange {
             part: TextPart::Plain,
             start: 0,
             end: 9,
         }),
+        ..plain(kind, value)
     };
     AnalysisRecord {
         place,
         rule_version: 1,
         records: vec![
+            plain(FactRecord::TYPE, KINDS[words.below(KINDS.len())]),
+            plain(FactRecord::MARK, "amount"),
             fact("sender", r#"{"standing":"proven","relation":"known"}"#),
             fact("reason", r#"{"rule":"R5","value":3}"#),
         ],
