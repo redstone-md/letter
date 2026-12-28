@@ -171,6 +171,9 @@ button in its header switches to text. Chats always show text.
 - **Width.** Messages wider than the window shrink to fit, to 45 % at most.
 - **Quotes.** In a thread, repeated earlier messages are behind a "•••" button.
 
+- **Time.** A page with more than 50,000 elements, with styles that compare
+  thousands of neighbours, or without a layout after ten seconds is shown as text.
+
 A page is drawn in strips of 400 pixels, and only strips near the visible part
 are kept. SVG pictures are not shown.
 
@@ -268,8 +271,8 @@ later attempt sends the same Message-ID.
   can be recalled. A draft has one entry, however often it is sent. A new text
   replaces the old one as long as the server cannot have it; after that `post`
   answers `AlreadyPosted`, so a changed text is never dropped quietly.
-- **One sender.** Taking a message is one atomic change. Of two processes only
-  one gets it.
+- **One sender.** Taking a message is one atomic change, so it is never sent
+  twice. There is one `PostRoom` in one process: two could both file a copy.
 - **After a restart.** Letter asks before it sends mail that was in its undo time
   or is more than two hours late. Other waiting mail goes out by itself.
 - **No connection.** The message waits and is tried again after 30 seconds, then
@@ -282,6 +285,9 @@ later attempt sends the same Message-ID.
   Sent folder on the server is asked: for a day on Gmail and Microsoft, for five
   minutes elsewhere. A message that is found there was sent. Any other one stays
   unclear until the user decides.
+- **Originals.** The styles of a quoted or forwarded message count only inside it.
+  It loads nothing from the internet: such a picture becomes its description, so
+  a tracker does not reach the next reader.
 - **Copies.** The copy in Sent is looked for before it is uploaded, so a crash in
   between makes no second one.
 
