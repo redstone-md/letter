@@ -84,8 +84,15 @@ fn run(
                     at += 1;
                     step += 1;
                 }
+                Step::Except(signs)
+                    if at < sentence.end
+                        && !ids.of(at).iter().any(|id| signs.binary_search(id).is_ok()) =>
+                {
+                    at += 1;
+                    step += 1;
+                }
                 Step::SentenceStart if at == sentence.start => step += 1,
-                Step::Any | Step::SentenceStart => break,
+                Step::Any | Step::Except(_) | Step::SentenceStart => break,
                 Step::Fork(one, other) => {
                     open.push((*other, at));
                     step = *one;
@@ -109,7 +116,7 @@ fn first_words(steps: &[Step]) -> Vec<WordId> {
             Step::SentenceStart => open.push(step + 1),
             Step::Fork(one, other) => open.extend([*one, *other]),
             Step::Jump(target) => open.push(*target),
-            Step::Any | Step::Done => {}
+            Step::Any | Step::Except(_) | Step::Done => {}
         }
     }
     words.sort_unstable();

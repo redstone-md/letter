@@ -37,6 +37,8 @@ pub enum Step {
     /// The word is one of these.
     Words(Vec<WordId>),
     Any,
+    /// Any word but one of these signs.
+    Except(Vec<WordId>),
     SentenceStart,
     /// Tries the first way, then the second.
     Fork(usize, usize),
@@ -57,10 +59,15 @@ enum Part {
 const DEEPEST: usize = 6;
 /// Signs that may stand between two words of a phrase.
 const PAUSES: [&str; 4] = [",", ":", "#", "-"];
+/// Signs that end a clause.
+const ENDS: [&str; 3] = [",", ":", "-"];
 
 pub struct Compiler<'a> {
     pub sets: &'a Sets,
     pub index: &'a mut WordIndex,
+    /// A gap stops at a comma. For lists that take a warning back: in "we
+    /// have no payment, your debt is" the "no" says nothing about the debt.
+    pub stays_in_clause: bool,
 }
 
 impl Compiler<'_> {
@@ -162,10 +169,15 @@ impl Compiler<'_> {
             match part {
                 Part::Gap(most) => {
                     let end = steps.len() + 2 * most;
+                    let ends = sorted(ENDS.map(|sign| self.index.whole(sign)).to_vec());
                     for _ in 0..*most {
                         // The nearest word wins, so going on comes first.
                         steps.push(Step::Fork(end, steps.len() + 1));
-                        steps.push(Step::Any);
+                        steps.push(if self.stays_in_clause {
+                            Step::Except(ends.clone())
+                        } else {
+                            Step::Any
+                        });
                     }
                     may_pause = false;
                 }

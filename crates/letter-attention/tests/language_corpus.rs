@@ -8,6 +8,11 @@
 //! the second round. Read for the first time, the second and third round gave
 //! 87 % and 88 % of the urgent mail, and 4 % and 3 % false alarms. That is what
 //! to expect of new wordings; the limits below only keep what was learned.
+//!
+//! A reviewer added two rounds. `review_en.txt`, written to find gaps, gave
+//! 77 % (94 of 122) and 9 % false alarms (7 of 76) at first reading;
+//! `fifth_en.txt`, written after those corrections, 93 % (71 of 76) and 14 %
+//! (6 of 44, the same notice of a finished backup in each language).
 
 mod language_support;
 
@@ -20,13 +25,15 @@ use language_support::{
 use letter_attention::Language;
 use letter_core::{Address, Alternative, AlternativeKind, MessageContent, SectionKind};
 
-const CORPUS: [(&str, [&str; 3]); 4] = [
+const CORPUS: [(&str, [&str; 5]); 4] = [
     (
         "en",
         [
             include_str!("corpus/en.txt"),
             include_str!("corpus/unseen_en.txt"),
             include_str!("corpus/fresh_en.txt"),
+            include_str!("corpus/review_en.txt"),
+            include_str!("corpus/fifth_en.txt"),
         ],
     ),
     (
@@ -35,6 +42,8 @@ const CORPUS: [(&str, [&str; 3]); 4] = [
             include_str!("corpus/ru.txt"),
             include_str!("corpus/unseen_ru.txt"),
             include_str!("corpus/fresh_ru.txt"),
+            include_str!("corpus/review_ru.txt"),
+            include_str!("corpus/fifth_ru.txt"),
         ],
     ),
     (
@@ -43,6 +52,8 @@ const CORPUS: [(&str, [&str; 3]); 4] = [
             include_str!("corpus/uk.txt"),
             include_str!("corpus/unseen_uk.txt"),
             include_str!("corpus/fresh_uk.txt"),
+            include_str!("corpus/review_uk.txt"),
+            include_str!("corpus/fifth_uk.txt"),
         ],
     ),
     (
@@ -51,6 +62,8 @@ const CORPUS: [(&str, [&str; 3]); 4] = [
             include_str!("corpus/cs.txt"),
             include_str!("corpus/unseen_cs.txt"),
             include_str!("corpus/fresh_cs.txt"),
+            include_str!("corpus/review_cs.txt"),
+            include_str!("corpus/fifth_cs.txt"),
         ],
     ),
 ];

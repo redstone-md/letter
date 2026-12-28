@@ -38,7 +38,7 @@ impl<'a> Zone<'a> {
             subject,
         )];
         for alternative in &content.alternatives {
-            let is_forward = own_length(alternative) < LITTLE_OWN_TEXT;
+            let is_forward = forward_counts(alternative);
             for kind in KINDS {
                 let pieces = examined(alternative.pieces(kind).collect());
                 let counts =
@@ -75,13 +75,22 @@ impl<'a> Zone<'a> {
     }
 }
 
-/// Whether the new text has a middle that the rules do not examine. Such mail
+/// Whether the new text, or a forwarded one that counts as new, has a middle that the rules do not examine. Such mail
 /// is never quiet or ordinary.
 pub fn leaves_a_middle(content: &MessageContent) -> bool {
+    let is_long = |alternative: &Alternative, kind| {
+        let length = alternative.pieces(kind).map(|(_, piece)| piece.len());
+        length.sum::<usize>() > HEAD + TAIL
+    };
     content.alternatives.iter().any(|alternative| {
-        let length = alternative.pieces(SectionKind::Newest);
-        length.map(|(_, piece)| piece.len()).sum::<usize>() > HEAD + TAIL
+        is_long(alternative, SectionKind::Newest)
+            || (forward_counts(alternative) && is_long(alternative, SectionKind::Forwarded))
     })
+}
+
+/// Whether the mail is about the block it forwards.
+fn forward_counts(alternative: &Alternative) -> bool {
+    own_length(alternative) < LITTLE_OWN_TEXT
 }
 
 pub fn own_length(alternative: &Alternative) -> usize {

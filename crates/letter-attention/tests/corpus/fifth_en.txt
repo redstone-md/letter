@@ -1,0 +1,31 @@
+# The second round of the review: other wordings, after the lists were corrected.
+suspended ask at=2026-12-31T10:00 | Ticket 9917: action needed on web-1 :: Hi there,\n\nduring a routine check we saw that web-1 is part of a botnet. Kindly reinstall the machine and confirm this to us in the next 72 hours. In case we see further traffic, port 25 stays blocked for good.
+closed ask ~at=2027-01-27 ~at=2027-01-27T10:00 ~at=2027-03-01T00:00 | We are saying goodbye to Basic :: As of 1 March the Basic plan no longer exists. Pick a new plan or we have to delete your site and its backups.
+suspended overdue | Your hosting has been stopped :: Three reminders went unanswered and the balance is still open, so we stopped the service this morning.
+expires ask at=2027-01-06T00:00 | Your domain is about to lapse :: example.org expires on Wednesday, 6 January. After that anyone can register it. Renew now.
+unpaid ask | Payment problem :: Your last payment bounced. Please use another card.
+legal ask at=2027-01-18 | Letter from the lawyer of your tenant :: My client demands repair of the heating. Should you fail to act by 18 January, we shall go to court.
+abuse ask at=2026-12-29T10:00 | Fwd: phishing :: A bank reports a fake login page under your domain. Take it offline within one day and tell us how it got there.
+ask at=2027-01-04T12:00 | Visa papers :: Dear Ms Novak, the consulate still lacks your bank statement. Hand it in before noon on 4 January.
+suspended ~ask | Card blocked :: For your safety we have blocked card *4417. Call the number on the back of the card.
+overdue ask at=2027-01-11T10:00 | Outstanding rent :: December rent has not arrived. You have two weeks to pay the full amount.
+closed ~ask ~abuse | Your ad account :: We've permanently closed your ad account for repeated breaches of our rules.
+suspended at=2026-12-28T23:59 ~at=2026-12-28T00:00 | Water supply :: Today the water supply in your house will be interrupted.
+expires ask at=2027-01-10T10:00 ~at=2027-01-10 | Trial :: Only 13 days left until your licence runs out. Buy the full version to keep your projects.
+ask at=2026-12-30 | quick one :: hey, need your sign-off on the budget by wednesday, otherwise finance blocks us
+question ~ask | Keys :: Can you leave the keys with the neighbour?
+suspended ask | Limits reached :: Outgoing mail from your mailbox is paused because the daily limit was exceeded. Check it for malware.
+legal overdue ~ask | Enforcement :: The bailiff will visit you because the fine of EUR 200 was not paid.
+closed ~ask ~at=2027-01-07T00:00 | Unclaimed files :: Files in the shared folder get wiped after Thursday, 7 January. Copy what you need until then.
+suspended | Server unreachable :: We had to take your server offline: its disk was filling the whole array.
+ask at=2026-12-29T09:00 | Interview :: Please be there at 9 a.m. tomorrow and bring your passport.
+~ended | Weekly report :: 14 tickets were closed last week, 3 are still open. No escalations.
+- | Traffic report :: 1,204 attacks were blocked by the firewall this week.
+- | Your invoice is paid :: Thank you, invoice 118 has been paid in full. Nothing is due.
+- | Photos :: Here are the photos from Saturday. The one with the dog is great!
+- | Changed hours :: The gym closes at 20:00 on 31 December.
+- | Price change :: From 1 March the Pro plan costs EUR 12 instead of EUR 10. You do not need to do anything.
+~file | Congratulations :: You did it! Your course is complete, the certificate is attached.
+~ask | Sign-in :: New sign-in to your account from Prague. If this was you, you can ignore this message.
+- | Backup report :: Backup of web-1 finished without errors in 14 minutes. 12 old copies were removed.
+- | Black Friday is back :: Up to 70% off. Ends Sunday!

@@ -84,6 +84,19 @@ fn without_an_arrival_no_date_is_invented() {
 }
 
 #[test]
+fn an_absurd_arrival_counts_as_unknown() {
+    for at in [DateTime::<Utc>::MAX_UTC, DateTime::<Utc>::MIN_UTC] {
+        for text in [WITHIN, "Pay by Friday.", "Pay by 5 January.", "Pay today."] {
+            let mut mail = evidence(plain("Notice", text));
+            mail.arrival.at = Some(at);
+            let facts = RULES.read(&mail, &[]);
+            let found = deadlines(&facts);
+            assert_eq!((found[0].at, found[0].is_uncertain), (None, true), "{text}");
+        }
+    }
+}
+
+#[test]
 fn an_uncertain_arrival_is_passed_on() {
     let mut mail = evidence(plain("Notice", WITHIN));
     mail.arrival.is_uncertain = true;
@@ -172,6 +185,30 @@ fn a_time_and_the_missing_year_are_understood() {
     assert_eq!(zoned.at, Some(local("2027-01-05T13:00")));
     let this_year = one("Please pay the invoice by 30 December.");
     assert_eq!(this_year.at, Some(local("2026-12-30T23:59")));
+}
+
+#[test]
+fn short_forms_are_understood() {
+    for (text, expected) in [
+        ("Please reply by 5 p.m. tomorrow.", "2026-12-29T17:00"),
+        ("Please reply by noon on 4 January.", "2027-01-04T12:00"),
+        ("Please reply by Fri.", "2027-01-01T23:59"),
+        ("Please reply by the 5th.", "2027-01-05T23:59"),
+        ("Please reply by end of Friday.", "2027-01-01T23:59"),
+        ("Please reply within 1.5 hours.", "2026-12-28T11:00"),
+        ("Ответьте до 5-го числа.", "2027-01-05T23:59"),
+        ("Ответьте в течение 1,5 часа.", "2026-12-28T11:00"),
+        ("Надайте відповідь до пт.", "2027-01-01T23:59"),
+        // The "z" is a word here and no time zone.
+        ("Odpovězte do 17:00 z důvodu uzávěrky.", "2026-12-28T17:00"),
+        // The range begins at nine.
+        (
+            "Сервер будет отключён 5 января с 9:00 до 14:00.",
+            "2027-01-05T09:00",
+        ),
+    ] {
+        assert_eq!(one(text).at, Some(local(expected)), "{text}");
+    }
 }
 
 #[test]

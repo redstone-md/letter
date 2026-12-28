@@ -2,7 +2,7 @@
 
 use chrono::{Datelike, Days, NaiveDate, Weekday};
 
-use super::absolute::{Day, DayReader, Shape, date, year};
+use super::absolute::{Day, DayReader, Shape, date, small, year};
 use crate::domain::demand::Topic;
 
 impl DayReader<'_> {
@@ -48,7 +48,9 @@ impl DayReader<'_> {
         }
         if self.word(at).is_some_and(|word| self.words.end.has(word)) {
             let named = self.skip(at + 1);
-            let month = self.month(named)?;
+            let Some(month) = self.month(named) else {
+                return self.weekday(named);
+            };
             let year = self.word(named + 1).and_then(year);
             let first = match year {
                 Some(year) => date(year, month, 1),
@@ -61,5 +63,17 @@ impl DayReader<'_> {
         let last = self.marks.starting(Topic::YearEnd, at)?;
         let date = today.and_then(|today| month_end(12, today.year()));
         Some((Day::new(date, Shape::Spoken), last + 1))
+    }
+
+    /// "By the 5th", "до 5-го числа": the next day of that number.
+    pub(super) fn day_of_month(&self, at: usize) -> Option<(Day, usize)> {
+        const MARKS: [&str; 6] = ["st", "nd", "rd", "th", "го", "числа"];
+        let day = small(self.word(at)?, 31)?;
+        let is_mark = |index| self.word(index).is_some_and(|word| MARKS.contains(&word));
+        if !is_mark(at + 1) {
+            return None;
+        }
+        let next = if is_mark(at + 2) { at + 3 } else { at + 2 };
+        Some((Day::new(self.clock.next_day(day), Shape::Weak), next))
     }
 }

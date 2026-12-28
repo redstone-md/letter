@@ -18,8 +18,8 @@ const MAX_SENTENCES: usize = 4_000;
 /// A full stop after these ends no sentence.
 const ABBREVIATIONS: &[&str] = &[
     "mr", "mrs", "ms", "dr", "ing", "prof", "nr", "inc", "ltd", "jan", "feb", "aug", "sept", "oct",
-    "nov", "dec", "approx", "cca", "tj", "tzn", "napr", "resp", "ст", "см", "ул", "им", "руб",
-    "тел", "вул", "ім", "див", "тис", "тыс", "грн", "напр", "дн", "янв", "фев", "авг",
+    "nov", "dec", "approx", "a.m", "p.m", "cca", "tj", "tzn", "napr", "resp", "ст", "см", "ул",
+    "им", "руб", "тел", "вул", "ім", "див", "тис", "тыс", "грн", "напр", "дн", "янв", "фев", "авг",
 ];
 
 /// One word or sign. `start..end` are bytes of the source.

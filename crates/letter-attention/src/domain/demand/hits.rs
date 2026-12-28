@@ -19,6 +19,8 @@ const LOSSES: [(Topic, Loss); 7] = [
 const REACH: usize = 14;
 /// How far before a "not" the words "so that" may stand.
 const PURPOSE: usize = 6;
+/// How far before a thing "because of" may stand.
+const CAUSE: usize = 3;
 
 /// What the words of one text say, before it is known what counts.
 pub struct Hits<'a> {
@@ -74,10 +76,12 @@ impl<'a> Hits<'a> {
         let offers = sentences_with(lexicon, Topic::Offer, text);
         let mut requests = lexicon.find_accepted(Topic::Request, text, |span| {
             let before = span.first.saturating_sub(1);
-            let is_denied = (before..=span.last).any(|index| {
+            let is_no = |index| {
                 text.word(index)
                     .is_some_and(|word| lexicon.vocabulary.no.has(word))
-            });
+            };
+            // "Не могли бы вы" begins with a "not" that asks.
+            let is_denied = !is_no(span.first) && (before..=span.last).any(is_no);
             let is_polite = refusals
                 .not_needed
                 .iter()
@@ -225,13 +229,21 @@ impl Refusals {
                 .find_map(|index| Some((index, self.things[index]?)))
         };
         if let Some((nearest, thing)) = before(clause).or_else(|| before(from)) {
-            let subject = (clause..core.first).find_map(|index| self.things[index]);
+            let subject = (clause..core.first).find_map(|index| Some((index, self.things[index]?)));
+            // "Due to attacks from your server it was locked": the server was.
+            let is_cause = |thing: usize| {
+                (thing.saturating_sub(CAUSE).max(clause)..thing)
+                    .filter_map(|index| text.word(index))
+                    .any(|word| lexicon.vocabulary.cause.has(word))
+            };
+            let is_other =
+                subject.is_some_and(|(index, thing)| thing == Thing::Other && !is_cause(index));
             let points_into = (clause..nearest)
                 .rev()
                 .take(2)
                 .filter_map(|index| text.word(index))
                 .any(|word| lexicon.vocabulary.into.has(word));
-            return thing == Thing::Other || (subject == Some(Thing::Other) && points_into);
+            return thing == Thing::Other || (is_other && points_into);
         }
         let after =
             (core.last + 1..sentence.end.min(core.last + 5)).find_map(|index| self.things[index]);

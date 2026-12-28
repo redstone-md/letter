@@ -21,6 +21,23 @@ const ENGLISH: [&str; 30] = [
 const CZECH: [&str; 9] = [
     "jsme", "jsem", "jste", "jsou", "není", "nebo", "pokud", "díky", "který",
 ];
+/// Small Ukrainian words that are no words in Russian.
+const UKRAINIAN: [&str; 14] = [
+    "як",
+    "що",
+    "щоб",
+    "бо",
+    "чи",
+    "від",
+    "ось",
+    "але",
+    "або",
+    "це",
+    "цей",
+    "якщо",
+    "ще",
+    "добрий",
+];
 /// `whatlang` calls short texts unreliable even when it is right about them.
 const SURE: f64 = 0.35;
 
@@ -81,13 +98,16 @@ fn by_signs(text: &str) -> Option<Language> {
     if has("іїєґ") {
         return (!has("ыэъёў")).then_some(Language::Ukrainian);
     }
-    if has("ыэё") || has_soft_sign() {
-        return Some(Language::Russian);
-    }
     let words: Vec<&str> = text
         .split(|sign: char| !sign.is_alphabetic())
         .filter(|word| !word.is_empty())
         .collect();
+    if !has("ыэёъ") && words.iter().any(|word| UKRAINIAN.contains(word)) {
+        return Some(Language::Ukrainian);
+    }
+    if has("ыэё") || has_soft_sign() {
+        return Some(Language::Russian);
+    }
     if has("ěřů") || words.iter().any(|word| CZECH.contains(word)) {
         return Some(Language::Czech);
     }

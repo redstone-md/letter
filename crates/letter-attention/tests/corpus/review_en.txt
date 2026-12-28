@@ -1,0 +1,56 @@
+# Written by the reviewer before any correction of the lists; see `language_corpus.rs`.
+abuse suspended ask at=2026-12-30T10:00 | Spam reports for 198.51.100.7 :: Hi,\n\nWe have received abuse reports related to your IP address 192.0.2.7. Please clean the machine and send us a short summary within 48 hours. When we do not hear from you, the address is going to be blocked.
+suspended | Account status :: Your domain is no longer paid for and will be suspended on the next billing run.
+suspended ~abuse ~closed | Terms of service :: Sending bulk mail is strictly prohibited on our network, so your server has been suspended.
+suspended overdue ~ask ~at=2027-01-01 ~at=2027-01-01T00:00 | Hosting :: When the invoice is not paid by Friday, the hosting will be blocked.
+suspended ask | Compromised machine :: Take steps to secure your server or it will be disconnected.
+suspended ~abuse | Outgoing attack :: Due to attacks from your server it has been suspended.
+suspended | Your shop :: Your shop has been suspended because of a policy review.
+closed at=2027-01-15T00:00 | Shop closing :: Your shop will be closed on 15 January.
+suspended | Login :: Your login has been disabled after too many failed attempts.
+ask at=2026-12-29T17:00 | Slides :: Hi Tom,\nplease send me the slides by 5 p.m. tomorrow.\nThanks, Eva
+ask at=2027-01-15T17:00 | Offer :: You need to accept the offer by 5:00 p.m. on 15 January.
+ask at=2027-01-01 | Timesheet :: Please submit your timesheet by Fri.
+ask ~question ~at=2026-12-31T00:00 ~at=2026-12-31 | Contract draft :: Could you return the signed contract by Thu, 31 Dec? Our lawyer needs it.
+overdue ~ask | Balance :: There is no record of your payment and the open balance is EUR 88.
+closed | Mailbox quota :: Your mailbox has been inactive for 12 months. It is going to be deleted soon.
+expires ask at=2027-01-04T10:00 | SSL :: Heads-up: the certificate for shop.example.org expires in 7 days. Renew it.
+suspended closed ask at=2027-01-11T10:00 | Failed renewal :: We tried to renew your plan three times. If the card is not updated in the next 14 days, services will be paused and data removed.
+unpaid | Direct debit returned :: Your bank returned the direct debit for December. We will add a fee of EUR 5.
+legal at=2027-01-22T00:00 ~ask | Notice of claim :: A claim against you has been filed with the county court. A hearing takes place on 22 January.
+legal overdue ask at=2027-01-07 ~at=2027-01-07T00:00 | Final demand :: Unless the full amount is settled by 7 January we will instruct a debt collection agency.
+abuse ask ~at=2026-12-29T10:00 | DMCA notice :: A copyright owner complained about files on your account. You have 24 hours to take them offline.
+suspended | IP null-routed :: 192.0.2.44 was null-routed at 03:12 because of an incoming attack.
+closed ~expires at=2027-02-28T00:00 | End of life :: The storage product you use reaches end of life on 28 February and all volumes will be erased.
+suspended ~unpaid ~ask | Card problem :: We were unable to charge your card. Your subscription is now on hold.
+ask at=2026-12-28 | Signature missing :: Your signature is missing on page 3. We need it today.
+ask at=2027-01-08T12:00 | Tax documents :: The accountant needs all receipts no later than 8 January, 12:00.
+suspended ask at=2026-12-28T22:00 ~case=88121 | Re: Ticket 88121 :: Hello,\n\nwe see outgoing scans again. You have 12 hours, then we pull the plug and block the port.
+closed at=2027-01-31T00:00 | Tenancy :: The landlord terminates the lease with effect from 31 January 2027.
+overdue ~closed | Reminder no. 2 :: Invoice 2026-118 is still unpaid.
+suspended ~ask | Access revoked :: Your API access was revoked. Contact support to restore it.
+ask ~suspended ~closed ~now | Verification :: We need to verify your identity. Until then withdrawals are frozen.
+expires at=2027-01-10 | Passport :: Your passport is valid until 10 January and expires then.
+suspended ~closed | Notice :: Despite our warnings nothing has changed. Your virtual server is therefore shut down.
+suspended ~ask ~at=2026-12-29T10:00 | Resource limits :: Your VPS uses too much CPU. Unless this changes within 24 hours, we will limit it.
+question ask | Garage :: Hi, did you see my message about the garage? Let me know.
+- | Lunch :: Are you free on Thursday
+~question | Match :: 3:1, what a game!
+- | Meeting moved :: Hi all, the meeting is moved from Tuesday to Thursday, same room.
+- | Parcel :: Your parcel will be delivered tomorrow between 10:00 and 12:00.
+- | Maintenance finished :: The maintenance has been completed. All services are running, no action is required.
+- | Order shipped :: Good news! Order 5521 has shipped and arrives by 31 December.
+- | Release notes :: Version 2.4 fixes a bug where sessions were closed too early. The old menu was removed.
+- | Attack ended :: The attack on 192.0.2.4 has ended. Your server was not affected and no restrictions were applied.
+- | Weekly digest :: 5 tips to keep your account secure. How to avoid a suspension of your ads.
+- | New Year sale :: 40% off all plans until 3 January. Offer expires soon!
+- | Thanks :: Thanks for the lovely evening, the kids loved the cake.
+- | Payment received :: We have received your payment of EUR 30. Your subscription continues until 28 January 2028.
+- | Road works :: Main Street will be closed from Monday until Friday. Buses use another route.
+- | Login code :: Your code is 553201. It expires in 10 minutes.
+- | Booking confirmed :: Your table for four is booked for Saturday, 2 January at 19:00.
+- | Garden :: The gate was locked, so I left the keys in the box.
+~ask | Newsletter :: You receive this mail because you subscribed. You can cancel your subscription at any time.
+- | Uptime :: web-1 is back online after 4 minutes.
+- | Office hours :: Our office is closed between Christmas and New Year. We are back on 4 January.
+~question ~ask | Feedback :: How was your stay? Rate us.

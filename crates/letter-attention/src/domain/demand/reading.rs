@@ -5,18 +5,14 @@ use letter_core::{MessageContent, SectionKind};
 use super::{
     case_number::case_numbers,
     endings::ending,
-    findings::{Found, short_note},
+    findings::{Found, limit, short_note},
     hits::Hits,
     lexicon::{Lexicon, Topic},
     objects::ObjectIndex,
-    tokens::Text,
     zones::{Zone, leaves_a_middle},
 };
 use crate::{
-    domain::{
-        automatic::automatic_answer, dates, dates::Clock, language::language_of,
-        question::questions,
-    },
+    domain::{automatic::Machine, dates, dates::Clock, language::language_of, question::questions},
     model::{
         deadline::{AnswerWay, Deadline},
         evidence::Evidence,
@@ -74,9 +70,10 @@ impl LanguageRules for WordRules {
         findings.extend(short_note(content, &findings));
         findings.sort_by_key(|found| (found.source.part as u8, found.source.start));
         findings.dedup();
-        findings.truncate(MOST_FINDINGS);
-        let automatic = self.automatic(content, &zones, &findings);
-        if automatic == Some(AutomaticAnswer::Absence) {
+        limit(&mut findings, MOST_FINDINGS);
+        let machine = self.machine(content, &zones);
+        let automatic = machine.answer(&findings);
+        if automatic == Some(AutomaticAnswer::Absence) && machine.is_certain() {
             // "I am away until 5 January, please write to my colleague."
             findings.retain(|found| !asks(&found.what));
         }
@@ -89,22 +86,20 @@ impl LanguageRules for WordRules {
 }
 
 impl WordRules {
-    fn automatic(
-        &self,
-        content: &MessageContent,
-        zones: &[Zone<'_>],
-        findings: &[Finding],
-    ) -> Option<AutomaticAnswer> {
-        let subject = zones.iter().find(|zone| zone.is_subject())?;
-        let body: Vec<&Text> = zones
-            .iter()
-            .filter(|zone| zone.is_new_text())
-            .map(|zone| &zone.text)
-            .collect();
-        let has_loss = findings
-            .iter()
-            .any(|found| found.counts && matches!(found.what, What::Loss(_)));
-        automatic_answer(content, self.lexicon, &subject.text, &body, has_loss)
+    fn machine<'a>(&self, content: &'a MessageContent, zones: &'a [Zone<'a>]) -> Machine<'a> {
+        Machine {
+            content,
+            lexicon: self.lexicon,
+            subject: zones
+                .iter()
+                .find(|zone| zone.is_subject() && !self.lexicon.is_reply(&zone.text))
+                .map(|zone| &zone.text),
+            body: zones
+                .iter()
+                .filter(|zone| zone.is_new_text())
+                .map(|zone| &zone.text)
+                .collect(),
+        }
     }
 }
 
@@ -169,13 +164,7 @@ impl Reading<'_> {
     fn new_text(&self, zone: &Zone<'_>, hits: &Hits<'_>, found: &mut Found<'_>) {
         let text = &zone.text;
         // "Re: Lunch on Friday?" repeats an old question.
-        let is_old = zone.is_subject()
-            && self
-                .lexicon
-                .find(Topic::ReplyPrefix, text)
-                .iter()
-                .any(|words| words.first == 0 && text.word(words.last + 1) == Some(":"));
-        if !is_old {
+        if !(zone.is_subject() && self.lexicon.is_reply(text)) {
             for words in questions(self.lexicon, text, self.by_machine) {
                 found.add(What::Question, words);
             }

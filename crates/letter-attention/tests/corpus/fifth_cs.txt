@@ -1,0 +1,31 @@
+# The second round of the review: other wordings, after the lists were corrected.
+suspended ask at=2026-12-31T10:00 | Tiket 9917: nutný zásah na web-1 :: Dobrý den,\n\npři kontrole jsme zjistili, že web-1 je součástí botnetu. Přeinstalujte systém a potvrďte nám to v následujících 72 hodinách. Port 25 do té doby zůstane blokovaný.
+closed ask ~at=2027-03-01T00:00 | Loučíme se s tarifem Základ :: Od 1. března tarif přestane existovat. Vyberte si nový, jinak musíme web i zálohy smazat.
+suspended overdue | Hosting byl zastaven :: Tři upomínky zůstaly bez odpovědi, faktura není zaplacená, proto jsme ráno službu zastavili.
+expires ask at=2027-01-06T00:00 | Doména se brzy uvolní :: Registrace example.org končí ve středu 6. ledna. Prodlužte doménu.
+unpaid ask | Problém s platbou :: Poslední platba se vrátila. Zadejte jinou kartu.
+legal ask at=2027-01-18 | Dopis od právníka nájemce :: Můj klient žádá opravu topení. Pokud se do 18. ledna nic nezmění, podáme žalobu.
+abuse ask at=2026-12-29T10:00 | Phishing :: Banka hlásí falešnou přihlašovací stránku na vaší doméně. Odstraňte ji do jednoho dne a napište nám, jak se tam dostala.
+ask at=2027-01-04T12:00 | Doklady k vízu :: Vážená paní Nováková, konzulátu chybí váš výpis z banky. Doneste ho do 12:00 4. ledna.
+suspended ~ask | Karta zablokována :: Z bezpečnostních důvodů jsme zablokovali kartu *4417. Zavolejte nám.
+overdue ask at=2027-01-11T10:00 | Nájem :: Peníze za prosinec nedorazily. Na zaplacení celé částky máte dva týdny.
+closed ~abuse ~ask | Reklamní účet :: Trvale jsme zrušili váš reklamní účet za opakované porušení pravidel.
+suspended at=2026-12-28T23:59 ~at=2026-12-28T00:00 | Voda :: Dnes ve vašem domě nepoteče voda, dodávka bude přerušena.
+expires ask at=2027-01-10T10:00 | Zkušební doba :: Licence vyprší za 13 dní. Kupte si plnou verzi, ať o projekty nepřijdete.
+ask at=2026-12-30 | rozpočet :: ahoj, potřebuju tvoje schválení rozpočtu do středy, jinak nás finance zaříznou
+question ~ask | Klíče :: Můžeš nechat klíče u souseda?
+suspended ask | Překročen limit :: Odchozí pošta z vaší schránky je pozastavena, protože byl překročen denní limit. Zkontrolujte ji na viry.
+legal overdue ~ask | Vymáhání :: Přijde k vám exekutor, protože pokuta 2000 Kč nebyla zaplacena.
+closed ask at=2027-01-07 | Sdílená složka :: Soubory ze sdílené složky budou smazány. Zkopírujte si potřebné do čtvrtka 7. ledna.
+suspended | Server nedostupný :: Museli jsme váš server odpojit: plnil celé pole.
+ask at=2026-12-29T09:00 | Pohovor :: Přijďte zítra v 9:00 a vezměte si pas.
+~ended | Týdenní přehled :: Za týden bylo uzavřeno 14 tiketů, otevřené jsou 3.
+- | Provoz :: Firewall za týden zablokoval 1204 útoků.
+- | Faktura uhrazena :: Děkujeme, faktura 118 je plně uhrazena. Žádný dluh nemáte.
+- | Fotky :: Tady jsou fotky ze soboty. Ta se psem je skvělá!
+- | Provozní doba :: Posilovna 31. prosince zavírá ve 20:00.
+- | Nová cena :: Od 1. března stojí tarif Pro 300 Kč místo 250. Nemusíte nic dělat.
+~file | Gratulujeme :: Dokončili jste kurz, certifikát je v příloze.
+- | Přihlášení :: Nové přihlášení k účtu z Prahy. Pokud jste to byli vy, nemusíte nic dělat.
+- | Zálohování :: Zálohování web-1 skončilo bez chyb za 14 minut. 12 starých kopií bylo odstraněno.
+- | Black Friday je zpět :: Slevy až 70 %. Jen do neděle!

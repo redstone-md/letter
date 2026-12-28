@@ -4,9 +4,9 @@ mod language_support;
 
 use std::time::{Duration, Instant};
 
-use language_support::{plain, read};
-use letter_attention::{TextFacts, What, WordRules};
-use letter_core::{Alternative, AlternativeKind, MessageContent};
+use language_support::{deadlines, plain, read, sections};
+use letter_attention::{Loss, TextFacts, What, WordRules};
+use letter_core::{Alternative, AlternativeKind, MessageContent, SectionKind};
 
 fn has_loss(facts: &TextFacts) -> bool {
     facts
@@ -30,6 +30,15 @@ fn the_middle_of_a_long_text_is_left_out_and_reported() {
     assert!(!has_loss(&read(long(250, 250))));
     assert!(WordRules::leaves_a_middle(&long(250, 250)));
     assert!(!WordRules::leaves_a_middle(&long(20, 20)));
+    let forwarded = |own: &str| {
+        let parts = [
+            (SectionKind::Newest, own),
+            (SectionKind::Forwarded, &*filler.repeat(500)),
+        ];
+        WordRules::leaves_a_middle(&sections("Fwd: Report", &parts))
+    };
+    assert!(forwarded("FYI\n"));
+    assert!(!forwarded(&filler.repeat(5)));
 }
 
 /// Mail is written by strangers: nothing in it may stop or slow the program.
@@ -49,6 +58,9 @@ fn hostile_text_neither_panics_nor_takes_long() {
         "\u{200b}\u{ad}\u{301}".repeat(20_000),
         "и\u{306}🦀ß\u{0}\r\n".repeat(10_000),
         "by 99.99.9999 99:99 31.02.0000 4294967296 days ".repeat(2_000),
+        "ticket not closed ".repeat(3_000),
+        "ваш сервер заблокирован, если ".repeat(3_000),
+        "by 9:00-9:00-9:00 noon 1,5 ".repeat(3_000),
         "[](<>)\"'«»".repeat(10_000),
     ];
     for text in texts {
@@ -68,4 +80,29 @@ fn hostile_text_neither_panics_nor_takes_long() {
 fn an_empty_mail_says_nothing() {
     let facts = read(MessageContent::default());
     assert!(facts.findings.is_empty() && facts.automatic.is_none());
+}
+
+/// A digest with hundreds of ticket numbers and one loss at its end, and
+/// another loss that only the HTML text holds.
+#[test]
+fn many_findings_do_not_push_out_the_loss() {
+    let digest = "Ticket #AB-4711 is open?\n\n".repeat(230);
+    let mut content = plain(
+        "Digest",
+        &(digest + "Your server will be suspended within 24 hours."),
+    );
+    let html = Alternative::whole(AlternativeKind::Html, "Your account was closed.");
+    content.alternatives.push(html);
+    let facts = read(content);
+    assert_eq!(facts.findings.len(), 400);
+    for wanted in [Loss::Suspended, Loss::Closed] {
+        assert!(
+            facts
+                .findings
+                .iter()
+                .any(|found| found.what == What::Loss(wanted)),
+            "{wanted:?}"
+        );
+    }
+    assert_eq!(deadlines(&facts).len(), 1);
 }

@@ -17,6 +17,12 @@ const LATE: TimeDelta = TimeDelta::minutes(15);
 const FORGOTTEN: TimeDelta = TimeDelta::days(60);
 const FAR_AHEAD: TimeDelta = TimeDelta::days(300);
 
+/// At the edges of the calendar no day can be added any more, and no mail
+/// arrives there.
+fn is_plausible(arrival: &DateTime<Utc>) -> bool {
+    (1970..2200).contains(&arrival.year())
+}
+
 /// When the mail was written and arrived, in the time zone of the reader.
 pub struct Clock {
     zone: Tz,
@@ -32,7 +38,7 @@ pub struct Clock {
 impl Clock {
     pub fn new(evidence: &Evidence) -> Self {
         let written = evidence.content.written_at;
-        let arrival = evidence.arrival.at;
+        let arrival = evidence.arrival.at.filter(is_plausible);
         let usable = arrival.zip(written).and_then(|(arrival, written)| {
             let delay = arrival.checked_sub_signed(OLDEST_HEADER)?;
             (delay <= written && written <= arrival).then_some(written)
@@ -110,6 +116,15 @@ impl Clock {
             Some(date) => Some(date),
             None => in_year(today.year() + 1),
         }
+    }
+
+    /// The coming day of that number, in this month or a later one.
+    pub fn next_day(&self, day: u32) -> Option<NaiveDate> {
+        let today = self.today()?;
+        let first = today.with_day(1)?;
+        (0..3)
+            .filter_map(|months| first.checked_add_months(Months::new(months))?.with_day(day))
+            .find(|date| *date >= today)
     }
 
     pub fn after(&self, amount: Amount) -> Option<DateTime<Utc>> {

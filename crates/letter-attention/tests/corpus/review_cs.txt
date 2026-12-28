@@ -1,0 +1,49 @@
+# Written by the reviewer before any correction of the lists; see `language_corpus.rs`.
+abuse suspended ask at=2026-12-30T10:00 | Stížnosti na 192.0.2.7 :: Dobrý den,\n\ndocházejí nám stížnosti na spam z vaší adresy. Prosíme o prověření a odpověď do 48 hodin. Bez vaší odpovědi bude adresa zablokována.
+overdue | Připomenutí :: Nemáme vaši platbu, dluh činí 500 Kč.
+overdue suspended | Faktura 118 :: Nedoplatek 1200 Kč za prosinec, odpověď od vás žádná. Služby jsou pozastaveny.
+suspended ask at=2026-12-31T10:00 | Zatížení :: Vaše VPS způsobuje příliš velkou zátěž. Dáváme vám tři dny, potom výkon omezíme.
+suspended ~abuse | Útok :: Kvůli útokům z vašeho serveru byl odpojen.
+suspended | Obchod :: Váš obchod byl zablokován do vyjasnění okolností.
+suspended | Přihlášení :: Vaše přihlášení bylo zablokováno po pěti neúspěšných pokusech.
+closed at=2027-01-15T00:00 | Konec tarifu :: Tarif Start k 15. lednu rušíme a data smažeme.
+ask at=2026-12-29T17:00 | Prezentace :: Ahoj! Pošli mi prosím prezentaci zítra do 17:00.
+ask at=2027-01-01 | Výkazy :: Kolegové, odevzdejte výkazy do pátku.
+ask at=2027-01-15 | Doklady :: Účetní potřebuje všechny účtenky nejpozději 15. 1. 2027.
+expires ask at=2027-01-04T10:00 | Doména example.org :: Za 7 dní vyprší registrace domény. Prodlužte ji.
+expires at=2027-01-10T00:00 | Pojistka :: Vaše pojistka končí 10. ledna.
+unpaid ~suspended | Platba neprošla :: Banka zamítla platbu za předplatné. Přístup vám zatím zůstává.
+unpaid suspended ask at=2027-01-02T10:00 | Karta :: Nepodařilo se strhnout peníze z karty. Aktualizujte údaje do 5 dnů, jinak bude účet zmrazen.
+legal at=2027-01-20T10:00 | Předvolání :: Soudní jednání se koná 20. ledna 2027 v 10:00.
+legal overdue ask at=2027-01-07 | Předžalobní výzva :: Vyzýváme vás k úhradě dluhu do 7. ledna. Jinak se obrátíme na soud.
+abuse ask ~at=2026-12-29T10:00 | Stížnost vlastníka práv :: Na vašem webu jsou fotografie bez svolení autora. Odstraňte je do 24 hodin.
+suspended | Blokace :: IP 192.0.2.44 je zablokována kvůli příchozímu útoku.
+suspended ~closed ~overdue | Poslední varování :: Přes naše upozornění se nic nezměnilo. Server jsme proto vypnuli.
+closed ask | Neaktivní schránka :: Rok jste se nepřihlásili. Pokud se nepřihlásíte, schránku se všemi zprávami smažeme.
+closed at=2027-01-31T00:00 | Nájem :: Pronajímatel vypovídá smlouvu k 31. lednu 2027.
+ask at=2026-12-28 | Podpis :: Na třetí straně chybí váš podpis. Potřebujeme ho dnes.
+suspended ask at=2026-12-28T22:00 ~case=88121 | Re: Požadavek 88121 :: Opět vidíme skenování portů. Máte 12 hodin, potom port vypneme.
+overdue ~ask | Nájemné :: Za váš byt evidujeme nezaplacené nájemné za listopad.
+suspended at=2027-01-05T09:00 | Odstávka elektřiny :: Dne 5. ledna od 9:00 do 14:00 bude ve vašem domě přerušena dodávka elektřiny.
+ask at=2026-12-30 | Smlouva :: Jano, podepiš smlouvu do středy, právník čeká.
+suspended ask | Ověření :: Ověřte svou totožnost. Do té doby jsou výběry omezeny.
+ask at=2027-01-14 | Přiznání :: Připomínáme, že výkaz je nutné podat do 14. ledna.
+suspended ~unpaid ~overdue ask at=2026-12-28T17:00 | Dobití kreditu :: Dobijte kredit do 17:00 z důvodu nízkého zůstatku, jinak službu vypneme.
+question ask | Garáž :: Ahoj, viděl jsi moji zprávu o garáži? Dej vědět.
+question | Oběd :: Máš ve čtvrtek čas?
+question ask | Faktura :: Dobrý den, mohli byste fakturu přepsat na novou firmu?
+- | Schůzka :: Kolegové, schůzka se přesouvá z úterý na čtvrtek, místnost stejná.
+- | Doručení :: Balík dorazí zítra mezi 10:00 a 12:00.
+- | Práce dokončeny :: Práce jsou dokončeny, všechny služby běží. Není potřeba nic dělat.
+- | Útok skončil :: Útok na 192.0.2.4 skončil. Váš server nebyl zasažen a omezení nejsou.
+- | Rady :: Jak nepřijít o přístup k účtu: pět rad.
+- | Výprodej :: Slevy 40 % na všechny tarify do 3. ledna. Nabídka končí!
+- | Děkuji :: Děkuji za večer, dětem moc chutnal dort.
+- | Platba přijata :: Přijali jsme vaši platbu 300 Kč. Předplatné platí do 28. ledna 2028.
+- | Oprava silnice :: Ulice Zahradní bude uzavřena od pondělí do pátku.
+- | Kód :: Váš kód je 553201. Vyprší za 10 minut.
+- | Chata :: Branka byla zamčená, klíče jsem nechal ve schránce.
+- | Monitoring :: web-1 je opět dostupný, výpadek trval 4 minuty.
+- | Provozní doba :: Kancelář je zavřená od 1. do 8. ledna. Hezké svátky!
+~ask ~question | Hodnocení :: Jak jste spokojeni s nákupem? Ohodnoťte nás.
+- | Verze 2.4 :: Opravena chyba, kvůli které se relace zavírala předčasně. Staré menu bylo odstraněno.

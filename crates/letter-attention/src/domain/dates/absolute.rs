@@ -41,6 +41,7 @@ impl DayReader<'_> {
             .or_else(|| self.month_then_day(at))
             .or_else(|| self.weekday(at))
             .or_else(|| self.spoken(at))
+            .or_else(|| self.day_of_month(at))
     }
 
     pub(super) fn word(&self, at: usize) -> Option<&str> {
@@ -177,7 +178,7 @@ impl DayReader<'_> {
         }
     }
 
-    fn weekday(&self, at: usize) -> Option<(Day, usize)> {
+    pub(super) fn weekday(&self, at: usize) -> Option<(Day, usize)> {
         const DAYS: [Weekday; 7] = [
             Weekday::Mon,
             Weekday::Tue,
@@ -238,7 +239,7 @@ pub(super) fn date(year: u32, month: u32, day: u32) -> Option<NaiveDate> {
         .flatten()
 }
 
-fn small(word: &str, most: u32) -> Option<u32> {
+pub(super) fn small(word: &str, most: u32) -> Option<u32> {
     let is_short = word.len() <= 2;
     let number = word.parse().ok().filter(|_| is_short)?;
     (1..=most).contains(&number).then_some(number)

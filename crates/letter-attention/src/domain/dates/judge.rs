@@ -39,7 +39,8 @@ impl Reader<'_> {
                 let is_today = self.clock.today() == day.date;
                 let (basis, at_end) = match lead {
                     Lead::By => (DeadlineBasis::By, true),
-                    _ if ends => (DeadlineBasis::Ends, false),
+                    // A day that began before the mail came is not over yet.
+                    _ if ends && !(is_today && lead == Lead::None) => (DeadlineBasis::Ends, false),
                     _ => (DeadlineBasis::On, is_today),
                 };
                 let moment = |date| {
@@ -49,9 +50,11 @@ impl Reader<'_> {
                         self.clock.start_of(date)
                     }
                 };
+                // "5 January" has a year only through the arrival.
+                let is_exact = day.shape == Shape::Plain && day.date.is_some();
                 let at = day.date.and_then(moment);
                 let other = day.other.and_then(moment);
-                (at, other, basis, is_dated(day.shape == Shape::Plain))
+                (at, other, basis, is_dated(is_exact))
             }
         };
         // "Your complaint of 3 December": a day that is over is no deadline

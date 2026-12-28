@@ -1,5 +1,10 @@
 //! From places in a text to findings with their source.
 
+use std::{
+    collections::{HashMap, HashSet},
+    mem::discriminant,
+};
+
 use letter_core::{MessageContent, SectionKind, SourceRange};
 
 use super::{
@@ -80,6 +85,29 @@ impl<'a> Found<'a> {
             source,
         }
     }
+}
+
+/// Keeps at most `most` findings, in their order.
+///
+/// Every kind in every part gets its share: four hundred case numbers in a
+/// list must not push out the one loss below them or in the HTML text.
+pub fn limit(findings: &mut Vec<Finding>, most: usize) {
+    if findings.len() <= most {
+        return;
+    }
+    let mut known: HashMap<_, usize> = HashMap::new();
+    let mut turns: Vec<(usize, usize)> = Vec::with_capacity(findings.len());
+    for (index, found) in findings.iter().enumerate() {
+        let kind = (discriminant(&found.what), found.counts, found.source.part);
+        let turn = known.entry(kind).or_default();
+        turns.push((*turn, index));
+        *turn += 1;
+    }
+    turns.sort_unstable();
+    turns.truncate(most);
+    let kept: HashSet<usize> = turns.into_iter().map(|(_, index)| index).collect();
+    let mut index = 0..;
+    findings.retain(|_| index.next().is_some_and(|index| kept.contains(&index)));
 }
 
 /// A few words and a document: the content stands in the document.

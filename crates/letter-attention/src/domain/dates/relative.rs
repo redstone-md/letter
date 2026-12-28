@@ -69,7 +69,7 @@ fn number(text: &Text, words: &Vocabulary, at: usize, end: usize) -> Option<(u32
     for index in at..end.min(at + 4) {
         let word = text.word(index)?;
         if let Some(count) = digits(word) {
-            return Some((count, index + 1));
+            return Some((count, fraction(text, index).unwrap_or(index + 1)));
         }
         match number_word(words, word) {
             Some(count) => written = written.or(Some((count, index + 1))),
@@ -80,9 +80,19 @@ fn number(text: &Text, words: &Vocabulary, at: usize, end: usize) -> Option<(u32
     written
 }
 
-/// "24", and the earlier end of "24-48".
+/// The word after "1,5"; the part behind the comma is left out, which is early.
+fn fraction(text: &Text, at: usize) -> Option<usize> {
+    let touches = |index: usize| {
+        let tokens = text.tokens();
+        Some(tokens.get(index)?.end == tokens.get(index + 1)?.start)
+    };
+    let is_digit = text.word(at + 2)?.parse::<u8>().is_ok();
+    (text.word(at + 1)? == "," && is_digit && touches(at)? && touches(at + 1)?).then_some(at + 3)
+}
+
+/// "24", "1.5" as 1, and the earlier end of "24-48".
 fn digits(word: &str) -> Option<u32> {
-    let first = word.split_once('-').map_or(word, |(first, _)| first);
+    let first = word.split_once(['-', '.']).map_or(word, |(first, _)| first);
     (first.len() <= 4).then(|| first.parse().ok()).flatten()
 }
 

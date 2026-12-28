@@ -58,6 +58,7 @@ pub enum Topic {
     Receipt,
     ReceiptPromise,
     AutomaticReply,
+    AutomaticNote,
     Absence,
     CaseLabel,
     ReplyPrefix,
@@ -72,6 +73,16 @@ pub enum Topic {
     WeekEnd,
     MonthEnd,
     YearEnd,
+}
+
+impl Topic {
+    /// Whether a hit makes other hits worthless.
+    fn takes_back(self) -> bool {
+        matches!(
+            self,
+            Self::NotNeeded | Self::Disclaimer | Self::Advice | Self::Offer
+        )
+    }
 }
 
 /// One file.
@@ -106,8 +117,10 @@ impl Lexicon {
             let mut compiler = Compiler {
                 sets: &list.sets,
                 index: &mut index,
+                stays_in_clause: false,
             };
             for (topic, patterns) in &list.words {
+                compiler.stays_in_clause = topic.takes_back();
                 let compiled = patterns.iter().map(|pattern| {
                     compiler
                         .compile(pattern)
@@ -152,6 +165,13 @@ impl Lexicon {
             spans.extend(found);
         }
         spans
+    }
+
+    /// Whether a subject begins with "Re:".
+    pub fn is_reply(&self, subject: &Text) -> bool {
+        self.find(Topic::ReplyPrefix, subject)
+            .iter()
+            .any(|words| words.first == 0 && subject.word(words.last + 1) == Some(":"))
     }
 
     /// Whether one of the phrases stands anywhere.

@@ -1,0 +1,103 @@
+//! Words that take a warning back must not take back the wrong one, and a
+//! person's mail must not pass for a machine's.
+
+mod language_support;
+
+use language_support::{corpus::labels, deadlines, plain, read};
+use letter_attention::{AutomaticAnswer, TextFacts, What};
+
+fn sent(submitted: Option<&str>, subject: &str, text: &str) -> TextFacts {
+    let mut content = plain(subject, text);
+    content.auto_submitted = submitted.map(str::to_owned);
+    read(content)
+}
+
+#[test]
+fn a_no_or_a_tip_beside_a_loss_does_not_hide_it() {
+    for (text, loss) in [
+        (
+            "Your domain is no longer paid for and will be suspended.",
+            "suspended",
+        ),
+        ("We received abuse reports related to your server.", "abuse"),
+        (
+            "Spam is strictly prohibited, your server has been suspended.",
+            "suspended",
+        ),
+        (
+            "When the invoice is not paid, the hosting will be blocked.",
+            "suspended",
+        ),
+        (
+            "Take steps to secure your server or it will be disconnected.",
+            "suspended",
+        ),
+        (
+            "Due to attacks from your server it has been suspended.",
+            "suspended",
+        ),
+        ("Your shop has been suspended.", "suspended"),
+        ("У нас нет оплаты, ваш долг составляет 500 руб.", "overdue"),
+        ("Без оплаты последует блокировка сервера.", "suspended"),
+        ("Без оплати буде блокування сервера.", "suspended"),
+        ("Bez úhrady dojde k přerušení dodávky.", "suspended"),
+        ("Server bude bez dalšího upozornění vypnut.", "suspended"),
+        ("Ваш магазин заблокирован.", "suspended"),
+        ("Ваш вхід заблоковано.", "suspended"),
+    ] {
+        let found = labels(&read(plain("Notice", text)));
+        assert!(found.contains(loss), "{text}: {found:?}");
+    }
+}
+
+#[test]
+fn a_person_who_mentions_an_absence_is_no_machine() {
+    for (subject, text) in [
+        (
+            "Re: Contract",
+            "Sorry for the automatic reply last week. Please sign it by Friday.",
+        ),
+        (
+            "Back from holiday",
+            "Hi, can you send me the contract by Friday?",
+        ),
+        (
+            "Return from Prague",
+            "Please confirm the hotel until tomorrow.",
+        ),
+        (
+            "Re: Out of office",
+            "When you return, please pay invoice 118 by Friday.",
+        ),
+        (
+            "Re: Refund",
+            "I got your message. Please send me the IBAN by Friday so that I can process it.",
+        ),
+        (
+            "Re: Договор",
+            "Спасибо за письмо. Рассмотрим ваше предложение, но пришлите реквизиты до пятницы.",
+        ),
+    ] {
+        let facts = sent(None, subject, text);
+        assert_eq!(facts.automatic, None, "{subject}: {text}");
+        assert!(!deadlines(&facts).is_empty(), "{subject}: {facts:?}");
+    }
+}
+
+/// Tickets and reminders carry "auto-generated" as well.
+#[test]
+fn a_demand_of_a_machine_stays_a_demand() {
+    let text = "We need your statement within 24 hours. The report came back from our upstream.";
+    let facts = sent(Some("auto-generated"), "Statement needed", text);
+    assert_eq!(facts.automatic, Some(AutomaticAnswer::Other));
+    assert!(
+        facts
+            .findings
+            .iter()
+            .any(|found| found.what == What::Demand)
+    );
+    assert_eq!(deadlines(&facts).len(), 1);
+    // A subject alone does not take a person's date away.
+    let person = sent(None, "В отпуске", "Подпиши договор до пятницы.");
+    assert_eq!(deadlines(&person).len(), 1);
+}
