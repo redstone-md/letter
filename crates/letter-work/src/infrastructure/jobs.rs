@@ -182,6 +182,24 @@ impl JobLog for WorkStore {
         })
     }
 
+    fn pause(&self, job: JobId, is_paused: bool) -> Result<(), PortError> {
+        self.write(|work| {
+            work.execute(
+                "UPDATE jobs SET is_paused = ?2 WHERE id = ?1",
+                params![job.0, is_paused],
+            )?;
+            if !is_paused {
+                // One that was never tried waits for the end of its hold.
+                work.execute(
+                    "UPDATE steps SET not_before = 0
+                     WHERE job = ?1 AND state = 'waiting' AND attempts > 0",
+                    [job.0],
+                )?;
+            }
+            Ok(())
+        })
+    }
+
     fn job(&self, id: JobId) -> Result<Option<Job>, PortError> {
         self.read(|work| Ok(jobs(work, &format!("{JOB} WHERE j.id = ?1"), [id.0])?.pop()))
     }

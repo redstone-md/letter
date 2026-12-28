@@ -45,6 +45,13 @@ pub trait JobLog: Send + Sync {
     /// Cancels these steps and says whether that was everything.
     fn cancel(&self, job: JobId) -> Result<bool, PortError>;
 
+    /// Keeps the steps of a job from going out, or lets them go again; those
+    /// that rest after a failure are then due at once. A step that is with the
+    /// server ends there. A newer job that needs a message of a paused one
+    /// still takes the step about it along, because the last change of the user
+    /// has to be the last one on the server.
+    fn pause(&self, job: JobId, is_paused: bool) -> Result<(), PortError>;
+
     fn job(&self, id: JobId) -> Result<Option<Job>, PortError>;
 
     /// The steps with their items, for undo; empty 30 days after the job.

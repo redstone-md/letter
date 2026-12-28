@@ -108,6 +108,12 @@ impl Jobs {
         self.desk.cancel(job)
     }
 
+    /// Stops a job after the steps that are with a server, or lets it go on,
+    /// now also when it rests after a failure. A restart does not change it.
+    pub fn pause(&self, job: JobId, is_paused: bool) -> Result<(), MailError> {
+        self.desk.pause(job, is_paused)
+    }
+
     /// Brings the changes of one account to its server until nothing is due.
     /// Returns when to come again, `None` when nothing is left.
     ///
@@ -118,6 +124,17 @@ impl Jobs {
         &self,
         account: &Account,
         credential: &Credential,
+    ) -> Result<Option<DateTime<Utc>>, MailError> {
+        self.run_watched(account, credential, &|_| {}).await
+    }
+
+    /// `run` that tells of every step the server answered, by its job. The
+    /// numbers of the job are up to date then.
+    pub async fn run_watched(
+        &self,
+        account: &Account,
+        credential: &Credential,
+        on_step: &(dyn Fn(JobId) + Send + Sync),
     ) -> Result<Option<DateTime<Utc>>, MailError> {
         let mut line = None;
         let next = loop {
@@ -150,12 +167,14 @@ impl Jobs {
             };
             match Work::carry_out(&self.desk, connection, &to_do).await {
                 Ok(report) => {
+                    let job = step.job;
                     let settled = self.at_desk(move |desk| {
                         let settled = desk.settle(&step, &report);
                         flight.end(settled.as_ref().copied());
                         settled
                     });
                     settled.await?;
+                    on_step(job);
                 }
                 Err(error) => {
                     let error = off_thread(move || {

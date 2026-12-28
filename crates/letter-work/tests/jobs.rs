@@ -252,6 +252,23 @@ fn a_step_that_a_newer_job_builds_on_is_not_cancelled() {
     assert!(log.cancel(first).expect("an end"));
 }
 
+#[test]
+fn a_paused_job_waits_and_only_what_a_newer_act_needs_goes_along() {
+    let log = WorkStore::in_memory().expect("store");
+    let large = add(&log, 0, &job(vec![step(OPS, 0..2), step(OPS, 2..4)])).expect("a job");
+    log.pause(large, true).expect("a stop");
+    assert_eq!(take(&log), None);
+    assert_eq!(log.next_at(&account(), minute(1)).expect("a look"), None);
+    let later = add(&log, 1, &job(vec![step(OPS, 3..4)])).expect("a job");
+    let along = take(&log).expect("a step");
+    assert_eq!(along.content, step(OPS, 2..4), "what holds up the new one");
+    log.postpone(along.id, minute(9), "lost").expect("a rest");
+    log.pause(large, false).expect("a start");
+    assert_eq!(take(&log).expect("a step").job, large);
+    assert_eq!(take(&log).expect("a step").id, along.id, "it rests no more");
+    assert_eq!(state(&log, later), JobState::Waiting);
+}
+
 /// Whoever goes back to a copy of the morning must not delete once more what
 /// was brought back at noon.
 #[test]

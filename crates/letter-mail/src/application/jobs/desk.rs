@@ -98,6 +98,8 @@ impl Desk {
         if self.take_back(id)? {
             return Ok(id);
         }
+        // What is left of it has to end, or the way back waits for it.
+        self.log.pause(id, false)?;
         let steps = self.log.steps(id)?;
         if steps.is_empty() && job.tally.total > 0 {
             return Err(MailError::NotUndoable);
@@ -126,6 +128,12 @@ impl Desk {
         let _turn = self.turn();
         self.known(id)?;
         self.take_back(id)
+    }
+
+    pub fn pause(&self, id: JobId, is_paused: bool) -> Result<(), MailError> {
+        let _turn = self.turn();
+        self.known(id)?;
+        Ok(self.log.pause(id, is_paused)?)
     }
 
     /// When `run` has to look again.

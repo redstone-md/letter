@@ -21,6 +21,7 @@ mod messages;
 mod news;
 mod numbering;
 mod opening;
+mod outlines;
 mod own_mail;
 mod packing;
 mod pending;

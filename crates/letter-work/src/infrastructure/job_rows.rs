@@ -9,7 +9,7 @@ use rusqlite::{Connection, Params, Row, params};
 use super::columns::{Columns, Json, Time, Word};
 
 pub(super) const JOB: &str =
-    "SELECT j.id, j.at, j.origin, j.change, j.reason, j.undo_of, j.state, j.total,
+    "SELECT j.id, j.at, j.origin, j.change, j.reason, j.undo_of, j.state, j.is_paused, j.total,
         j.done, j.refused, j.elsewhere, j.ambiguous,
         (SELECT u.id FROM jobs u WHERE u.undo_of = j.id AND u.state <> 'cancelled') AS undone_by
     FROM jobs j";
@@ -40,6 +40,7 @@ fn job(row: &Row<'_>) -> rusqlite::Result<Job> {
         undo_of: row.get::<_, Option<i64>>("undo_of")?.map(JobId),
         undone_by: row.get::<_, Option<i64>>("undone_by")?.map(JobId),
         state: row.word("state")?,
+        is_paused: row.get("is_paused")?,
         tally: JobTally {
             total: row.count("total")?,
             done: row.count("done")?,

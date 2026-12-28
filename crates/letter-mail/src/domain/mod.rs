@@ -8,6 +8,7 @@ pub mod health;
 pub mod job;
 pub mod message;
 pub mod outgoing;
+pub mod outline;
 pub mod person;
 pub mod placement;
 pub mod query;

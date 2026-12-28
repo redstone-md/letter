@@ -54,6 +54,12 @@ pub(super) fn kind_code(kind: MailKind) -> i64 {
     }
 }
 
+pub(super) fn kind_from_code(code: i64) -> Option<MailKind> {
+    MailKind::ALL
+        .into_iter()
+        .find(|kind| kind_code(*kind) == code)
+}
+
 pub(super) fn mark_bit(mark: ContentMark) -> i64 {
     match mark {
         ContentMark::Code => 1,

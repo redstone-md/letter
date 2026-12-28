@@ -18,18 +18,23 @@ pub(super) const CANCELLABLE: &str = "(state = 'prepared' OR
         WHERE mine.step = steps.id AND other.outcome = 'waiting'
             AND s.job <> steps.job AND s.state IN ('waiting', 'sent')))";
 
+/// Steps of jobs that the user did not stop.
+const GOES: &str = "job NOT IN (SELECT id FROM jobs WHERE is_paused = 1)";
+
 /// The first step in line that nothing older holds up. When an older step has
 /// a message in common with it, that one goes first: the last change of the
-/// user has to be the last one on the server.
+/// user has to be the last one on the server. That one also goes when its job
+/// is paused.
 pub(super) fn next_step(
     work: &Connection,
     account: &AccountId,
     now: DateTime<Utc>,
 ) -> rusqlite::Result<Option<i64>> {
-    let mut line = work.prepare_cached(
+    let mut line = work.prepare_cached(&format!(
         "SELECT id FROM steps WHERE account = ?1 AND state = 'waiting' AND not_before <= ?2
+             AND {GOES}
          ORDER BY is_urgent DESC, id",
-    )?;
+    ))?;
     let mut older = work.prepare_cached(
         "SELECT s.id, s.state = 'waiting' AND s.not_before <= ?2
          FROM step_items mine
@@ -68,12 +73,13 @@ pub(super) fn next_at(
         return Ok(Some(now));
     }
     let (later, is_held_up): (Option<Time>, bool) = work
-        .prepare_cached(
+        .prepare_cached(&format!(
+            // One of a paused job may be what another step waits for.
             "SELECT MIN(CASE WHEN not_before > ?2 THEN not_before END),
-                 COALESCE(MIN(not_before) <= ?2, 0) AND EXISTS (
+                 COALESCE(MIN(CASE WHEN {GOES} THEN not_before END) <= ?2, 0) AND EXISTS (
                      SELECT 1 FROM steps s WHERE s.state = 'sent' AND s.account = ?1)
              FROM steps WHERE account = ?1 AND state = 'waiting'",
-        )?
+        ))?
         .query_row(params![account.as_str(), Time(now)], |row| {
             Ok((row.get(0)?, row.get(1)?))
         })?;

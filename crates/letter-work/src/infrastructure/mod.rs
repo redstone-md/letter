@@ -1,6 +1,7 @@
 //! The ports on SQLite, one file for each group of tables.
 
 mod access_log;
+mod acquaintances;
 mod affected;
 mod alerts;
 mod approvals;
@@ -15,6 +16,7 @@ pub(crate) mod early_drafts;
 mod health;
 mod history;
 mod incidents;
+pub(crate) mod job_journal;
 mod job_line;
 mod job_rows;
 mod jobs;

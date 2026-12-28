@@ -245,6 +245,8 @@ pub struct Job {
     /// The job that took this one back.
     pub undone_by: Option<JobId>,
     pub state: JobState,
+    /// The user stopped it for now.
+    pub is_paused: bool,
     pub tally: JobTally,
 }
 
