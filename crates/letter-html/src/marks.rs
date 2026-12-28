@@ -1,140 +1,88 @@
-//! A marker under words of a page, as with a pen on paper.
+//! A marker under words of a page, as with a pen on paper, and the ring around
+//! the link that the keyboard is on.
 
 use std::{collections::HashMap, ops::Range};
 
-use blitz_dom::{BaseDocument, NodeId};
-
 use crate::{
     look::PageColors,
-    page::{Area, Mark, Tile},
-    phrase::Phrase,
+    page::{Area, Tile},
 };
 
 /// The part of a line that the pen covers, from its top.
 const STROKE: Range<f32> = 0.68..1.0;
 /// Colours of a design are looked up in every so many pixels.
 const SAMPLE: usize = 3;
+/// Width of the ring and its distance from the words, in logical pixels.
+const RING: f32 = 2.;
 
-/// What the page shows as text, in reading order.
-struct Shown {
-    text: String,
-    /// A block of lines and where its text begins in `text`.
-    blocks: Vec<(NodeId, usize)>,
+/// What is drawn over the page, in its present layout.
+#[derive(Default)]
+pub(crate) struct Overlay {
+    pub marked: Vec<(u64, Vec<Area>)>,
+    pub found: Vec<Vec<Area>>,
+    pub ring: Vec<Area>,
 }
 
-impl Shown {
-    fn read(document: &BaseDocument) -> Self {
-        let mut shown = Self {
-            text: String::new(),
-            blocks: Vec::new(),
-        };
-        let mut open: Vec<_> = document
-            .try_root_element()
-            .map(|root| root.id)
-            .into_iter()
-            .collect();
-        while let Some(id) = open.pop() {
-            let Some(node) = document.get_node(id) else {
-                continue;
-            };
-            if node.flags.is_inline_root()
-                && let Some(lines) = lines_of(document, id)
-            {
-                shown.blocks.push((id, shown.text.len()));
-                shown.text.push_str(&lines.text);
-                shown.text.push('\n');
-            }
-            if let Some(children) = &*node.layout_children.borrow() {
-                open.extend(children.iter().rev());
+/// The marks and the find that are drawn stronger than the others.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct Strong {
+    pub mark: Option<u64>,
+    pub find: Option<usize>,
+}
+
+impl Overlay {
+    pub fn draw(&self, tile: &mut Tile, top: f32, strong: Strong, pens: Pens) {
+        let marked = self.marked.iter();
+        let marked = marked.map(|(id, areas)| (Some(*id) == strong.mark, areas));
+        let found = self.found.iter().enumerate();
+        let found = found.map(|(index, areas)| (Some(index) == strong.find, areas));
+        let (chosen, others): (Vec<_>, Vec<_>) =
+            marked.chain(found).partition(|(is_strong, _)| *is_strong);
+        for (_, areas) in &others {
+            // One pen goes over the same words only once.
+            let is_covered = |area: &Area| chosen.iter().any(|(_, over)| over.contains(area));
+            for area in areas.iter().filter(|area| !is_covered(area)) {
+                draw(tile, top, area, false, pens);
             }
         }
-        shown
-    }
-
-    /// The part of a range that stands in each block.
-    fn parts(&self, range: Range<usize>) -> impl Iterator<Item = (NodeId, Range<usize>)> {
-        let ends = self.blocks.iter().skip(1).map(|(_, start)| *start);
-        self.blocks
-            .iter()
-            .zip(ends.chain([self.text.len()]))
-            .map(move |(&(id, start), end)| {
-                let (first, last) = (range.start.max(start), range.end.min(end));
-                (id, first.saturating_sub(start)..last.saturating_sub(start))
-            })
-            .filter(|(_, part)| !part.is_empty())
+        for area in chosen.iter().flat_map(|(_, areas)| *areas) {
+            draw(tile, top, area, true, pens);
+        }
+        for area in &self.ring {
+            draw_ring(tile, top, area, pens);
+        }
     }
 }
 
-/// Where each mark stands on screen; an empty list for words that the page
-/// does not show.
-pub(crate) fn place(document: &BaseDocument, marks: &[Mark], zoom: f32) -> Vec<(u64, Vec<Area>)> {
-    if marks.is_empty() {
-        return Vec::new();
-    }
-    let shown = Shown::read(document);
-    let areas = |phrase: &Phrase| {
-        let range = phrase.find(&shown.text).unwrap_or_default();
-        let parts = shown.parts(range);
-        parts
-            .flat_map(|(id, part)| lines_at(document, id, &part, zoom))
-            .collect()
+fn draw_ring(tile: &mut Tile, top: f32, area: &Area, look: Pens) {
+    let scale = look.scale;
+    let side = |around: f32, tile: &Tile| {
+        let columns = (area.x - around) * scale..(area.x + area.width + around) * scale;
+        let first = area.y - around - top;
+        let rows = first * scale..(first + area.height + 2. * around) * scale;
+        (pixels(columns, tile.width), pixels(rows, tile.height))
     };
-    marks
-        .iter()
-        .map(|mark| (mark.id, areas(&mark.phrase)))
-        .collect()
-}
-
-fn lines_of(document: &BaseDocument, id: NodeId) -> Option<&blitz_dom::node::TextLayout> {
-    let element = document.get_node(id)?.element_data()?;
-    element.inline_layout_data.as_deref()
-}
-
-/// One area for each line that the range covers.
-fn lines_at(document: &BaseDocument, id: NodeId, range: &Range<usize>, zoom: f32) -> Vec<Area> {
-    let (Some(node), Some(lines)) = (document.get_node(id), lines_of(document, id)) else {
-        return Vec::new();
-    };
-    let spacing = node.final_layout();
-    let origin = node.absolute_position(
-        spacing.padding.left + spacing.border.left + lines.content_box_subpixel_offset.x,
-        spacing.padding.top
-            + spacing.border.top
-            + lines.content_box_subpixel_offset.y
-            + lines.block_offset,
-    );
-    let scale = lines.layout.scale();
-    let mut areas = Vec::new();
-    for line in lines.layout.lines() {
-        let (mut left, mut right) = (f32::MAX, f32::MIN);
-        let clusters = line.runs().flat_map(|run| run.visual_clusters());
-        for cluster in clusters {
-            let text = cluster.text_range();
-            if text.start < range.end
-                && text.end > range.start
-                && let Some(offset) = cluster.visual_offset()
-            {
-                left = left.min(offset);
-                right = right.max(offset + cluster.advance());
+    let (columns, rows) = side(2. * RING, tile);
+    let (inner_columns, inner_rows) = side(RING, tile);
+    if columns.is_empty() || rows.is_empty() {
+        return;
+    }
+    let is_light = is_light(ground(tile, &columns, rows.clone()));
+    let [blue, green, red, _] = look.colors(is_light).link.to_le_bytes();
+    let width = tile.width as usize;
+    for row in rows {
+        for column in columns.clone() {
+            if !(inner_rows.contains(&row) && inner_columns.contains(&column)) {
+                let start = (row * width + column) * 4;
+                tile.pixels[start..start + 3].copy_from_slice(&[blue, green, red]);
             }
         }
-        if left < right {
-            let metrics = line.metrics();
-            areas.push(Area {
-                x: (origin.x + left / scale) * zoom,
-                y: (origin.y + metrics.content_block_min_coord / scale) * zoom,
-                width: (right - left) / scale * zoom,
-                height: (metrics.content_block_max_coord - metrics.content_block_min_coord) / scale
-                    * zoom,
-            });
-        }
     }
-    areas
 }
 
 /// Draws over a strip as if the pen had gone under the letters: on light paper
 /// it darkens, on dark paper it lightens.
-pub(crate) fn draw(tile: &mut Tile, top: f32, area: &Area, is_active: bool, look: Pens) {
+fn draw(tile: &mut Tile, top: f32, area: &Area, is_active: bool, look: Pens) {
     let covered = if is_active { 0.0..1.0 } else { STROKE };
     let scale = look.scale;
     let columns = pixels(area.x * scale..(area.x + area.width) * scale, tile.width);

@@ -4,6 +4,9 @@
 mod canvas;
 mod document;
 mod engine;
+mod limits;
+mod lines;
+mod links;
 mod look;
 mod marks;
 mod outline;
@@ -11,13 +14,15 @@ mod page;
 mod phrase;
 mod remote;
 mod resources;
+mod shown;
+mod surroundings;
 mod threads;
 mod worker;
 
 pub use engine::PageEngine;
 pub use look::{Look, PageColors};
 pub use outline::{Outline, OutlineItem, OutlineKind};
-pub use page::{Area, Mark, Page, PageEvent, PageSource, Pointer, Tile};
+pub use page::{Area, Found, Mark, Page, PageEvent, PageSource, Pointer, Tile};
 pub use phrase::Phrase;
 pub use remote::RemotePictures;
 pub use resources::{PictureHandler, PictureLoader};
