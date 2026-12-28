@@ -23,6 +23,10 @@ pub struct ApprovedText {
     /// How the screens call it: the subject of an example.
     pub label: String,
     pub subject_mask: String,
+    /// The masked names beside the addresses of the examples, sorted. A quiet
+    /// mail has one of them: "Host Nord: your server is locked" is a message
+    /// too. The address may be another one of the same organisation.
+    pub sender_names: Vec<String>,
     /// The exact wordings of the examples.
     pub keys: Vec<TextKey>,
     /// One for each displayed alternative. A mail with another set of them is
@@ -64,6 +68,9 @@ pub struct ApprovedPart {
     pub required: Vec<u64>,
     /// Every sentence that a mail may have, the required ones included, sorted.
     pub known: Vec<u64>,
+    /// How often an example had a sentence at most, for those that came more
+    /// than once; sorted.
+    pub repeated: Vec<(u64, u32)>,
     /// Masked pictures with their number; the same two bounds. A picture that
     /// comes with the mail also stands here by its size.
     pub required_pictures: Vec<(String, u32)>,
@@ -125,11 +132,14 @@ pub enum Proven {
     IsTheSender,
     /// The subject was approved, with the same alternatives.
     IsApproved,
-    /// Every sentence is known from this one text.
+    /// Every sentence is known from this one text and does not come far more
+    /// often than there.
     HasOnlyKnownSentences,
     HasEveryRequiredSentence,
     /// No new type of file, link domain or picture.
     HasOnlyKnownParts,
+    /// The name beside the address of the sender is one of the examples.
+    HasKnownName,
     /// One state of one thing, and a known end for a start.
     HasItsEnd,
     /// It says something itself instead of pointing to a panel.

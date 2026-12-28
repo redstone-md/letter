@@ -38,8 +38,14 @@ pub(crate) fn bounds(family: &[Member]) -> Vec<ApprovedPart> {
             let sentences = Bounds::of(prints.iter().map(|it| it.sentences.clone()));
             let shown = Bounds::of(prints.iter().map(|it| pictures::shown(it)));
             let links = Bounds::of(prints.iter().map(|it| it.link_domains.clone()));
+            let mut repeated = BTreeMap::new();
+            for (sentence, count) in prints.iter().flat_map(|it| &it.repeated) {
+                let most = repeated.entry(*sentence).or_insert(*count);
+                *most = (*most).max(*count);
+            }
             ApprovedPart {
                 part,
+                repeated: repeated.into_iter().collect(),
                 required: sentences.required,
                 known: sentences.known,
                 required_pictures: shown.required,

@@ -5,7 +5,7 @@ use letter_core::Alternative;
 
 use crate::{
     notices::Notice,
-    world::{Mail, Mailbox, assert_quiet, assert_refused, plain},
+    world::{HOST, Mail, Mailbox, assert_quiet, assert_refused, plain},
 };
 
 fn deaf_to(usual: &str) -> Mailbox {
@@ -29,6 +29,15 @@ fn a_word_grown_together_with_a_number_or_a_name_is_still_a_word() {
         ("active-24h", "suspended-24h"),
         ("backup.completed", "backup.failed"),
         ("job-ok.log", "job-failed.log"),
+        ("server.started", "domain.transferred"),
+        ("server.started", "server.wiped"),
+        ("shop-1", "hacked-1"),
+        ("shop-1", "shop-1-stolen"),
+        ("shop-1", "shop-1-closed"),
+        ("диск1-цел", "диск1-разрушен"),
+        ("диск1-цел", "диск1-пуст"),
+        ("25", "-25"),
+        ("25", "\u{2212}25"),
         ("0/3", "2/3"),
         ("0GB", "312GB"),
         ("0,00Kč", "1250,00Kč"),
@@ -56,6 +65,65 @@ fn ordinary_ids_and_hosts_still_change_freely() {
         "30min",
     ] {
         assert_quiet(&mailbox.deliver(&of(1, &text(what))), what);
+    }
+}
+
+#[test]
+fn sizes_and_lengths_of_time_change_with_their_units() {
+    let pairs = [
+        ("980 MB", "1.1 GB"),
+        ("980 МБ", "1,1 ГБ"),
+        ("900 KB/s", "12 MB/s"),
+        ("55 min", "1 h 5 min"),
+        ("55 minutes", "1 hour and 5 minutes"),
+        ("55 минут", "1 час 5 минут"),
+    ];
+    for (usual, other) in pairs {
+        let text = |what: &str| format!("The nightly run took {what} of the whole machine.");
+        let mailbox = deaf_to(&text(usual));
+        assert_quiet(&mailbox.deliver(&of(1, &text(other))), other);
+    }
+    let text = |what: &str| format!("The machine was down for {what} in the whole month.");
+    let mailbox = deaf_to(&text("0 h 0 min"));
+    let placement = mailbox.deliver(&of(1, &text("5 h 3 min")));
+    assert_refused(&placement, Proven::HasOnlyKnownSentences, "a long time");
+}
+
+/// One failure a night is usual, sixty are not.
+#[test]
+fn a_known_line_that_comes_far_more_often_is_news() {
+    let report = |lines: usize| {
+        let lines = (1..=lines).map(|it| format!("The backup of web-{it} did not run tonight."));
+        lines.collect::<Vec<_>>().join("\n\n")
+    };
+    let mailbox = Mailbox::deaf();
+    let examples = [(1, 2), (2, 1), (3, 4)].map(|(day, lines)| of(-24 * day, &report(lines)));
+    mailbox.approve(Act::Quiet, &examples);
+    for lines in [1, 5, 8] {
+        assert_quiet(&mailbox.deliver(&of(1, &report(lines))), "a usual night");
+    }
+    let placement = mailbox.deliver(&of(2, &report(60)));
+    assert_refused(&placement, Proven::HasOnlyKnownSentences, "sixty");
+}
+
+/// The list shows it before anything of the mail.
+#[test]
+fn the_name_of_the_sender_says_nothing_new() {
+    let named = |at, name: &str, address: &str| {
+        let text = "The nightly run has started as usual on every machine today.";
+        let mut mail = Mail::from(address, at, "Nightly report", vec![plain(text)]);
+        mail.content.from[0].name = name.into();
+        mail
+    };
+    let mailbox = Mailbox::deaf();
+    let examples = [1, 2, 3].map(|day| named(-24 * day, "Host Nord 24", HOST));
+    mailbox.approve(Act::Quiet, &examples);
+    let other_desk = "backup@hostnord.example";
+    let usual = mailbox.deliver(&named(1, "Host Nord 25", other_desk));
+    assert_quiet(&usual, "another desk");
+    for name in ["Host Nord: your server is locked", ""] {
+        let placement = mailbox.deliver(&named(2, name, HOST));
+        assert_refused(&placement, Proven::HasKnownName, name);
     }
 }
 

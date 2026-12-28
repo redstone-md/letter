@@ -18,12 +18,14 @@ fn text(key: &str) -> ApprovedText {
     ApprovedText {
         label: "Attack on 192.0.2.1".into(),
         subject_mask: "attack on #".into(),
+        sender_names: vec!["host nord".into()],
         keys: vec![TextKey(key.into())],
         parts: vec![ApprovedPart {
             part: AlternativeKind::Plain,
             required: vec![7],
             // Larger than any whole number of SQLite or JavaScript.
             known: vec![7, u64::MAX],
+            repeated: vec![(7, 4)],
             required_pictures: Vec::new(),
             known_pictures: vec![("host.example/logo.png".into(), 2)],
             link_domains: vec!["host.example".into()],

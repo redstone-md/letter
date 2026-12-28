@@ -4,13 +4,16 @@
 //! date or reference they name. Everything else has to stay different: a mask
 //! that is too wide would hide a new sentence behind an approved one.
 
-use std::{collections::HashSet, sync::LazyLock};
+use std::{
+    collections::{HashMap, HashSet},
+    sync::LazyLock,
+};
 
-use regex::Regex;
+use regex::{Captures, Regex};
 use unicode_segmentation::UnicodeSegmentation;
 
 use self::calendar::{AFTER_TIME, MONTHS, SHORT_WEEKDAYS, WEEKDAYS, unit};
-use super::{organisation::registrable_or_self, sentences::tells_outcome};
+use super::sentences::tells_outcome;
 
 mod calendar;
 mod lines;
@@ -54,15 +57,20 @@ static TOKEN: LazyLock<Regex> = LazyLock::new(|| {
     .expect("constant pattern")
 });
 
-static NEIGHBOURS: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"#(?:[.,]?\s?#)+").expect("constant pattern"));
+/// Numbers side by side, and "1 hour 5 min", which is a longer "55 min".
+static NEIGHBOURS: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?x)
+        [\#\x{e000}]
+        (?:\x20(?:day|hour|min),?(?:\x20(?:and|a|и|і|та))?\x20[\#\x{e000}])+\x20(hour|min|sec)\b
+        |\#(?:[.,]?\s?\#)+
+        ",
+    )
+    .expect("constant pattern")
+});
 
 static PARAGRAPH: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\n\s*\n").expect("constant pattern"));
-
-/// "0", "0.00", "0GB", "0/3", but not the end of "1 000".
-static NOTHING: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^0(?:[.,]0+)?(?:/\d+|\p{L}{1,3})?$").expect("constant pattern"));
 
 /// A line may consist of nothing but a green or a red mark.
 static SYMBOL: LazyLock<Regex> = LazyLock::new(|| {
@@ -93,6 +101,8 @@ pub(crate) struct Sentence {
     pub words: String,
     /// The same with the sentences it belongs to.
     pub in_context: String,
+    /// How often the text has it.
+    pub count: u32,
 }
 
 impl Masker {
@@ -120,7 +130,7 @@ impl Masker {
             list: Vec::new(),
             is_complete: text.len() <= MAX_BYTES,
         };
-        let mut known = HashSet::new();
+        let mut known = HashMap::new();
         let mut before = Before::default();
         let paragraphs: Vec<String> = PARAGRAPH.split(&read).map(one_line).collect();
         for paragraph in &paragraphs {
@@ -138,19 +148,22 @@ impl Masker {
                 let loose = loosened(&sentence);
                 let is_short = is_short(&sentence);
                 let (mask, in_context) = before.join(sentence, words, is_short);
-                if known.contains(&mask) {
+                if let Some(place) = known.get(&mask) {
+                    let again: Option<&mut Sentence> = found.list.get_mut(*place);
+                    again.into_iter().for_each(|sentence| sentence.count += 1);
                     continue;
                 }
                 if known.len() == MAX_SENTENCES {
                     found.is_complete = false;
                     return found;
                 }
-                known.insert(mask.clone());
+                known.insert(mask.clone(), found.list.len());
                 found.list.push(Sentence {
                     mask,
                     loose,
                     words: words.to_owned(),
                     in_context,
+                    count: 1,
                 });
             }
         }
@@ -168,14 +181,16 @@ impl Masker {
                 .all(|sign| !sign.is_numeric() && !is_joint(sign));
             let new = if is_word {
                 self.word(token, &text[end..], &masked.text)
+            } else if is_negative(&text[..start], token) {
+                format!("-{}", telling::replacement(&token[1..], &self.names))
             } else {
-                replacement(token)
+                telling::replacement(token, &self.names)
             };
             masked.replace(&new, end);
         }
         masked.text.push_str(&text[end..]);
         // A date with a time and a list of ports are one changing thing.
-        masked.collapse(&NEIGHBOURS, CHANGING)
+        masked.collapse(&NEIGHBOURS, joined)
     }
 
     fn word(&self, word: &str, rest: &str, masked: &str) -> String {
@@ -219,33 +234,19 @@ fn tokens(line: &str) -> impl Iterator<Item = (usize, &str)> {
     })
 }
 
+/// "-5", but not the end of "web-5".
+fn is_negative(before: &str, token: &str) -> bool {
+    let number = token.strip_prefix('-');
+    number.is_some_and(|number| number.starts_with(|sign: char| sign.is_numeric()))
+        && before
+            .chars()
+            .next_back()
+            .is_none_or(|sign| sign.is_whitespace() || "([=:".contains(sign))
+}
+
 /// Signs that only links, addresses and hosts have.
 fn is_joint(sign: char) -> bool {
     matches!(sign, '.' | ':' | '@' | '/')
-}
-
-fn replacement(token: &str) -> String {
-    let is_link = ["http", "www."].iter().any(|start| {
-        let beginning = token.get(..start.len());
-        beginning.is_some_and(|it| it.eq_ignore_ascii_case(start))
-    });
-    if is_link && token.contains(['/', '.']) {
-        return format!("<{}>", link_domain(token));
-    }
-    if let Some((_, domain)) = token.rsplit_once('@') {
-        return format!("@<{}>", registrable_or_self(domain));
-    }
-    let has_digit = token.contains(char::is_numeric);
-    if !has_digit && token.contains(':') {
-        // "std::vec" is no address.
-        return token.to_owned();
-    }
-    let is_nothing = NOTHING.is_match(token);
-    let sign = if is_nothing { ZERO } else { CHANGING };
-    match telling::words(token) {
-        words if words.is_empty() => sign.to_string(),
-        words => format!("{sign}-{words}"),
-    }
 }
 
 /// The same with every number alike, also none at all.
@@ -254,7 +255,20 @@ pub(crate) fn loosened(mask: &str) -> String {
         return mask.to_owned();
     }
     let alike = mask.replace(ZERO, "#");
-    NEIGHBOURS.replace_all(&alike, "#").into_owned()
+    NEIGHBOURS.replace_all(&alike, joined).into_owned()
+}
+
+/// What stands for numbers side by side.
+fn joined(numbers: &Captures<'_>) -> String {
+    let sign = if numbers[0].contains(CHANGING) {
+        CHANGING
+    } else {
+        ZERO
+    };
+    match numbers.get(1) {
+        Some(unit) => format!("{sign} {}", unit.as_str()),
+        None => sign.to_string(),
+    }
 }
 
 fn is_mark(sign: char) -> bool {
