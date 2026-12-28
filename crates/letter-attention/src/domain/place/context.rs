@@ -157,6 +157,13 @@ impl<'a> Context<'a> {
             .filter(|_| is_for_me)
     }
 
+    /// It asks for something, sets a date or names a day.
+    pub fn asks(&self) -> bool {
+        self.question().is_some()
+            || self.deadlines().next().is_some()
+            || super::newsletter::notable(self).is_some()
+    }
+
     /// A receipt or an absence note. Mail that a system merely marks as
     /// automatic may still be the answer of a person at a help desk. A bounce
     /// is automatic too, and always news.

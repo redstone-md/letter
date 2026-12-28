@@ -7,10 +7,13 @@ use sha2::{Digest, Sha256};
 
 use super::{
     mask::{Masker, Sentence, Sentences, link_domain, loosened, within},
+    names::shared_name,
     pictures,
 };
 use crate::model::{
+    facts::SenderFacts,
     parties::Party,
+    sender::Standing,
     text::{TextKey, TextPrint},
 };
 
@@ -21,7 +24,12 @@ const ALIKE_PERCENT: usize = 60;
 const KEY_BYTES: usize = 16;
 
 /// One print for each displayed alternative.
-pub(crate) fn prints(content: &MessageContent, party: &Party, masker: &Masker) -> Vec<TextPrint> {
+pub(crate) fn prints(
+    content: &MessageContent,
+    sender: &SenderFacts,
+    masker: &Masker,
+) -> Vec<TextPrint> {
+    let is_proven = sender.standing == Standing::Proven;
     let subject = masker.line(&content.subject);
     let sender_name = masker.line(&content.sender().name);
     let mut file_types: Vec<String> = content
@@ -42,13 +50,16 @@ pub(crate) fn prints(content: &MessageContent, party: &Party, masker: &Masker) -
         .iter()
         .map(|part| {
             let sentences = masker.sentences(&part.text);
-            let mut print = print_of(part, party, &sentences);
+            let mut print = print_of(part, &sender.party, &sentences);
             print.subject_mask.clone_from(&subject);
             print.sender_name.clone_from(&sender_name);
             print.file_types.clone_from(&file_types);
             print.picture_sizes.clone_from(&picture_sizes);
             print.is_complete &= was_read;
             print.key = key_of(&print, &sentences);
+            if is_proven {
+                print.frame = frame_of(&print, &content.subject, &part.text, masker);
+            }
             print
         })
         .collect()
@@ -66,6 +77,17 @@ pub(crate) fn wordings(
     let sentences = masker.sentences(&part.text).list;
     let hashes = print.sentences.iter().copied();
     (sentences.len() == print.sentences.len()).then(|| hashes.zip(sentences).collect())
+}
+
+/// The key of the same text with a mask over the name it shares with the subject.
+fn frame_of(print: &TextPrint, subject: &str, text: &str, masker: &Masker) -> Option<TextKey> {
+    let name = shared_name(subject, text)?;
+    let sentences = masker.sentences(&text.replace(name, "#"));
+    let framed = TextPrint {
+        subject_mask: masker.line(&subject.replace(name, "#")),
+        ..print.clone()
+    };
+    Some(key_of(&framed, &sentences))
 }
 
 fn print_of(part: &Alternative, party: &Party, sentences: &Sentences) -> TextPrint {
@@ -102,6 +124,7 @@ fn print_of(part: &Alternative, party: &Party, sentences: &Sentences) -> TextPri
         link_domains,
         file_types: Vec::new(),
         picture_sizes: Vec::new(),
+        frame: None,
         is_complete: part.is_complete
             && sentences.is_complete
             && part.pictures.len() <= MAX_PARTS
@@ -111,23 +134,24 @@ fn print_of(part: &Alternative, party: &Party, sentences: &Sentences) -> TextPri
 
 /// Everything that is compared goes into the key, also pictures, link domains
 /// and files. The name of a text is a little wider than the match of the quiet
-/// gate: "0 errors" and "3 errors" are one wording with one history.
+/// gate: a short line stands without the ones before it. Both keep "0 errors"
+/// and "3 errors" apart, so no decision reaches from one to the other.
 fn key_of(print: &TextPrint, sentences: &Sentences) -> TextKey {
     let party = match &print.party {
         Party::Organisation(id) => format!("o:{}", id.as_str()),
         Party::Person(address) => format!("p:{address}"),
     };
     let mut digest = Fields::new();
-    digest.add("text 2");
+    digest.add("text 3");
     digest.add(match print.part {
         letter_core::AlternativeKind::Plain => "plain",
         letter_core::AlternativeKind::Html => "html",
     });
     digest.add(&party);
-    digest.add(&loosened(&print.subject_mask));
+    digest.add(&print.subject_mask);
     let mut known = HashSet::new();
-    let loose = sentences.list.iter().map(|sentence| &sentence.loose);
-    digest.list(loose.filter(|mask| known.insert(*mask)));
+    let alone = sentences.list.iter().map(|sentence| &sentence.alone);
+    digest.list(alone.filter(|mask| known.insert(*mask)));
     digest.list(pictures::names(&print.pictures));
     digest.list(print.link_domains.iter().cloned());
     digest.list(print.file_types.iter().cloned());

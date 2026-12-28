@@ -1,11 +1,10 @@
 //! What the user decided before that touches this message.
 
-use chrono::{DateTime, Utc};
 use letter_core::PortError;
 
 use super::newsletter;
 use crate::{
-    domain::{gate::Approved, organisation::registrable_or_self, texts::resembles},
+    domain::{gate::Approved, organisation::registrable_or_self},
     model::{
         approval::Approval,
         decision::{Act, Decision, Target},
@@ -14,10 +13,11 @@ use crate::{
         parties::Party,
         reason::{Reason, ReasonValue, Rule},
         sender::Standing,
-        text::TextKey,
     },
     ports::{history::History, ledger::Ledger},
 };
+
+mod texts;
 
 /// Messages of a thread that are looked at, the newest first.
 const MAX_THREAD: usize = 20;
@@ -28,9 +28,9 @@ pub(crate) struct Decisions {
     pub mail: Option<Decision>,
     /// The date of this message was confirmed by a click.
     pub confirms_date: bool,
-    /// About exactly this text from a proven sender.
+    /// About exactly this text from a sender that can be believed.
     pub text: Option<Decision>,
-    /// About a text that this one only resembles.
+    /// About a text that this one only resembles. The user has to look again.
     pub changed: bool,
     /// "Always bring forward" and pinned senders.
     pub forward: Option<Decision>,
@@ -75,53 +75,9 @@ impl Decisions {
             let pin = ledger.decision(&Target::Organisation(id.clone()))?;
             found.marks_organisation = pin.is_some_and(|pin| pin.content.act == Act::Pin);
         }
-        found.read_texts(facts, history, ledger, approvals)?;
+        found.read_texts(evidence, facts, history, ledger, approvals)?;
         found.read_senders(evidence, facts, ledger)?;
         Ok(found)
-    }
-
-    fn read_texts(
-        &mut self,
-        facts: &Facts,
-        history: &dyn History,
-        ledger: &dyn Ledger,
-        approvals: &[Approval],
-    ) -> Result<(), PortError> {
-        let is_proven = facts.sender.standing == Standing::Proven;
-        self.text = self.approved.decision.take();
-        self.changed = self.approved.is_changed;
-        for decision in ledger.text_decisions(&facts.sender.party)? {
-            let Target::Text(keys) = &decision.content.target else {
-                continue;
-            };
-            let act = decision.content.act;
-            // Quiet needs the bounds of the text, and they stand in its approval.
-            let is_approval = approvals.iter().any(|it| it.decision == decision.id);
-            if is_approval || act == Act::Quiet {
-                continue;
-            }
-            let is_same = is_same_text(facts, keys);
-            if matches!(act, Act::AlwaysForward | Act::Pin) {
-                if is_same || is_alike(facts, keys, history)? {
-                    keep_newest(&mut self.forward, decision);
-                }
-            } else if !matches!(act, Act::StayVisible | Act::Spam | Act::NotACase) {
-                continue;
-            } else if is_same && is_proven {
-                keep_newest(&mut self.text, decision);
-            } else if act != Act::NotACase && (is_same || is_alike(facts, keys, history)?) {
-                self.changed = true;
-            }
-        }
-        // The later of two decisions about one text counts.
-        let later = |one: &Option<Decision>, other: &Option<Decision>| match (one, other) {
-            (Some(one), Some(other)) => one.at > other.at,
-            _ => false,
-        };
-        if later(&self.text, &self.forward) {
-            self.forward = None;
-        }
-        Ok(())
     }
 
     fn read_senders(
@@ -240,35 +196,6 @@ pub(crate) fn is_awaited(evidence: &Evidence, ledger: &dyn Ledger) -> Result<boo
     for key in answered.chain(members).filter(|key| **key != evidence.key) {
         let decision = ledger.decision(&Target::Mail(key.clone()))?;
         if decision.is_some_and(|decision| decision.content.act == Act::Later) {
-            return Ok(true);
-        }
-    }
-    Ok(false)
-}
-
-/// Every displayed alternative is one of the decided ones, and none of those is
-/// missing.
-fn is_same_text(facts: &Facts, keys: &[TextKey]) -> bool {
-    !facts.prints.is_empty()
-        && facts.prints.iter().all(|print| print.is_complete)
-        && facts.prints.iter().all(|print| keys.contains(&print.key))
-        && keys
-            .iter()
-            .all(|key| facts.prints.iter().any(|print| print.key == *key))
-}
-
-fn is_alike(facts: &Facts, keys: &[TextKey], history: &dyn History) -> Result<bool, PortError> {
-    for key in keys {
-        // The decided text is looked up as such, not as history: a decision
-        // also counts for mail that arrived before it.
-        let Some(decided) = history.text(key, DateTime::<Utc>::MAX_UTC)? else {
-            continue;
-        };
-        if facts
-            .prints
-            .iter()
-            .any(|print| resembles(print, &decided.print))
-        {
             return Ok(true);
         }
     }

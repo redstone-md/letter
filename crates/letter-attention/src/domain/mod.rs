@@ -12,6 +12,7 @@ pub(crate) mod gate;
 pub(crate) mod incidents;
 mod language;
 pub(crate) mod mask;
+pub(crate) mod names;
 pub(crate) mod organisation;
 pub(crate) mod pairs;
 mod phrase;

@@ -7,8 +7,8 @@ use super::place::{
     newsletter,
 };
 use crate::model::{
-    facts::MailKind,
     finding::What,
+    parties::Party,
     reason::{ReasonValue, Rule},
     sender::Relation,
 };
@@ -32,6 +32,9 @@ pub(crate) fn raise(context: &Context) -> Hits {
     pins(context, &mut hits);
     invitation::raise(context, &mut hits);
     not_read_here(context, &mut hits);
+    if context.lets_loss_pass() {
+        hits.raised.retain(|hit| hit.reason.rule != Rule::Loss);
+    }
     if context.decisions.refuses_case() {
         // "Just an advert" was said about the words, not about whoever may
         // send them next with another number. It stays in sight.
@@ -128,7 +131,9 @@ fn known_person(context: &Context, hits: &mut Hits) {
 
 /// R5. It speaks on every arrival until the user has decided.
 fn new_text(context: &Context, hits: &mut Hits) {
-    let is_person = context.is_known_person() || context.facts.kind == MailKind::Person;
+    // A service that passes on the words of people is no person.
+    let is_person =
+        context.is_known_person() || matches!(context.facts.sender.party, Party::Person(_));
     let is_decided = context
         .decisions
         .is_decided(is_person && !context.is_desk(), context.is_important());

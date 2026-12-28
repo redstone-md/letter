@@ -41,6 +41,11 @@ pub struct TextPrint {
     /// They are not part of the key.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub picture_sizes: Vec<u64>,
+    /// The key this text would have with any other name in the place of the one
+    /// that subject and text share. Only of confirmed mail, so that nobody
+    /// else can teach what a name is.
+    #[serde(default)]
+    pub frame: Option<TextKey>,
     /// Only a complete text may ever match a decision.
     #[serde(default, skip_serializing_if = "Not::not")]
     pub is_complete: bool,

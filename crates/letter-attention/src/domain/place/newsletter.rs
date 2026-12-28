@@ -23,11 +23,14 @@ const MOST_TEXTS: usize = 50;
 const SHARED: usize = 2;
 
 pub(crate) fn is_one(context: &Context) -> bool {
-    let facts = context.facts;
     // Services put the marks of a newsletter on the reports of their machines.
     let is_report = context.losses().any(|(loss, _)| loss == Loss::Fault);
-    !is_report
-        && is_marked(context.evidence)
+    !is_report && goes_to_many(context.evidence, context.facts)
+}
+
+/// It bears the marks of a newsletter and speaks like one.
+pub(super) fn goes_to_many(evidence: &Evidence, facts: &Facts) -> bool {
+    is_marked(evidence)
         && matches!(
             facts.kind,
             MailKind::Newsletter | MailKind::Advert | MailKind::Social
