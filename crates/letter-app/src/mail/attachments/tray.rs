@@ -46,11 +46,6 @@ impl AttachmentTray {
         self.files.iter().map(|file| file.path.clone()).collect()
     }
 
-    pub fn clear(&mut self, cx: &mut Context<Self>) {
-        self.files.clear();
-        cx.notify();
-    }
-
     /// Shows the files of a draft. Returns the names of those that are gone.
     pub fn replace(&mut self, paths: &[PathBuf], cx: &mut Context<Self>) -> Vec<String> {
         self.files.clear();

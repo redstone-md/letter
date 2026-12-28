@@ -43,6 +43,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An icon beside the clock, start with the computer, and mail watched without a window.
 - Drafts that save themselves, a choice of the sender address, Cc, and names that are
   completed while you type.
+- A reply that you began waits at its mail while you look at others, until Letter ends.
 - "After sending" above a reply: close the case, wait for the answer or keep it. An
   answered case that stays open says when you answered.
 - An order of your own for the mailboxes. Their stamps show a second letter where the

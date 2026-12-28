@@ -6,7 +6,7 @@ use rust_i18n::t;
 
 use super::{bubble::bubble, timeline::BubbleContext};
 use crate::{
-    mail::{AttachmentTray, accept_files, attach_button, module_actions, module_panel},
+    mail::{Answers, AttachmentTray, accept_files, attach_button, module_actions, module_panel},
     session::{AfterSending, ModuleOutput, Session},
     shared::{
         dates::DateLabel,
@@ -24,12 +24,15 @@ const OVERDRAW: gpui::Pixels = px(400.);
 /// The open chat with a message field below it.
 pub struct ChatView {
     session: Entity<Session>,
-    input: Entity<TextField>,
-    files: Entity<AttachmentTray>,
+    answers: Answers,
     timeline: ListState,
     /// Account and key of the chat on screen, and its number of messages.
     shown: Option<(String, usize)>,
     smooth: SmoothScroll,
+}
+
+fn key_of(shown: &Option<(String, usize)>) -> Option<&str> {
+    shown.as_ref().map(|(key, _)| key.as_str())
 }
 
 impl ChatView {
@@ -51,8 +54,7 @@ impl ChatView {
         cx.observe(&files, |_, _, cx| cx.notify()).detach();
         Self {
             session,
-            files,
-            input,
+            answers: Answers::new(input, files),
             smooth: SmoothScroll::list(&timeline),
             timeline,
             shown: None,
@@ -70,10 +72,9 @@ impl ChatView {
             _ => None,
         };
         if shown != self.shown {
-            let chat = |shown: &Option<(String, usize)>| shown.as_ref().map(|(key, _)| key.clone());
-            if chat(&shown) != chat(&self.shown) {
-                self.input.update(cx, |input, cx| input.set_text("", cx));
-                self.files.update(cx, AttachmentTray::clear);
+            let (from, to) = (key_of(&self.shown), key_of(&shown));
+            if from != to {
+                self.answers.turn(from, to, &session, cx);
             }
             self.smooth.stop();
             self.timeline
@@ -81,20 +82,25 @@ impl ChatView {
             self.shown = shown;
         }
         if let Some(text) = suggestion {
-            self.input.update(cx, |input, cx| input.set_text(&text, cx));
+            let input = &self.answers.field;
+            input.update(cx, |input, cx| input.set_text(&text, cx));
             session.update(cx, Session::close_module_output);
         }
         cx.notify();
     }
 
     fn send(&mut self, cx: &mut Context<Self>) {
-        let body = self.input.read(cx).text().to_owned();
-        let (input, files) = (self.input.clone(), self.files.clone());
-        let paths = files.read(cx).paths();
+        let body = self.answers.field.read(cx).text().to_owned();
+        let paths = self.answers.files.read(cx).paths();
+        let (view, chat) = (cx.weak_entity(), key_of(&self.shown).map(str::to_owned));
         self.session.update(cx, |session, cx| {
             session.reply(&body, paths, AfterSending::Keep, cx, move |cx| {
-                files.update(cx, AttachmentTray::clear);
-                input.update(cx, |input, cx| input.set_text("", cx));
+                let sent = view.update(cx, |view, cx| {
+                    let open = key_of(&view.shown);
+                    view.answers.sent(chat.as_deref(), open, cx);
+                });
+                // Without a window there is no field to empty.
+                sent.ok();
             });
         });
     }
@@ -180,8 +186,8 @@ impl Render for ChatView {
             return empty_state(IconName::Messages, t!("chat.choose").into_owned(), cx);
         };
         let (title, key) = (open.chat.title.clone(), open.chat.key.clone());
-        let has_files = !self.files.read(cx).is_empty();
-        accept_files(div(), &self.files, cx)
+        let has_files = !self.answers.files.read(cx).is_empty();
+        accept_files(div(), &self.answers.files, cx)
             .size_full()
             .flex()
             .flex_col()
@@ -213,9 +219,9 @@ impl Render for ChatView {
                     .border_1()
                     .border_color(palette.bar)
                     .when(has_files, |this| {
-                        this.child(div().w_full().p_1().child(self.files.clone()))
+                        this.child(div().w_full().p_1().child(self.answers.files.clone()))
                     })
-                    .child(attach_button(&self.files))
+                    .child(attach_button(&self.answers.files))
                     .child(
                         div()
                             .id("chat-field")
@@ -224,7 +230,7 @@ impl Render for ChatView {
                             .py(dp(4.))
                             .max_h(px(180.))
                             .overflow_y_scroll()
-                            .child(self.input.clone()),
+                            .child(self.answers.field.clone()),
                     )
                     .child(
                         IconButton::new("send-chat", IconName::Send, t!("action.send"))

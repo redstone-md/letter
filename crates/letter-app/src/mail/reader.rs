@@ -5,7 +5,7 @@ use letter_mail::MessageId;
 use rust_i18n::t;
 
 use super::{
-    AttachmentTray, attach_button,
+    Answers, AttachmentTray, attach_button,
     case_card::{CaseCard, Line},
     dossier::Dossier,
     letters::Letters,
@@ -29,10 +29,9 @@ pub(super) const COLUMN: f32 = 860.;
 /// The open thread with a reply field below it.
 pub struct Reader {
     pub(super) session: Entity<Session>,
-    reply: Entity<TextField>,
+    pub(super) answers: Answers,
     /// What the user chose to happen to the case once it is answered.
     pub(super) after: Option<AfterSending>,
-    pub(super) files: Entity<AttachmentTray>,
     /// Thread the reply text belongs to.
     thread_key: Option<String>,
     /// Earlier messages the user asked to see.
@@ -73,8 +72,7 @@ impl Reader {
         let scroll = ScrollHandle::new();
         Self {
             session,
-            files,
-            reply,
+            answers: Answers::new(reply, files),
             after: None,
             thread_key: None,
             unfolded: HashSet::new(),
@@ -103,6 +101,8 @@ impl Reader {
             .first()
             .map(|message| message.thread_key.clone());
         if key != self.thread_key {
+            let (from, to) = (self.thread_key.as_deref(), key.as_deref());
+            self.answers.turn(from, to, &session, cx);
             self.thread_key = key;
             self.after = None;
             self.unfolded.clear();
@@ -112,13 +112,12 @@ impl Reader {
             self.letters = Letters::default();
             self.smooth.stop();
             self.scroll.set_offset(gpui::Point::default());
-            self.reply.update(cx, |reply, cx| reply.set_text("", cx));
-            self.files.update(cx, AttachmentTray::clear);
         }
         if !session.read(cx).is_messenger()
             && let Some(ModuleOutput::Reply(text)) = session.read(cx).module_output.clone()
         {
-            self.reply.update(cx, |reply, cx| reply.set_text(&text, cx));
+            let reply = &self.answers.field;
+            reply.update(cx, |reply, cx| reply.set_text(&text, cx));
             session.update(cx, Session::close_module_output);
         }
         self.follow_dossier(cx);
@@ -127,25 +126,29 @@ impl Reader {
 
     /// Lets the user write an answer to the open mail.
     pub fn focus_reply(&self, window: &mut Window, cx: &mut Context<Self>) {
-        window.focus(&self.reply.focus_handle(cx), cx);
+        window.focus(&self.answers.field.focus_handle(cx), cx);
     }
 
     fn send(&mut self, cx: &mut Context<Self>) {
-        let body = self.reply.read(cx).text().to_owned();
-        let (reply, files) = (self.reply.clone(), self.files.clone());
-        let paths = files.read(cx).paths();
+        let body = self.answers.field.read(cx).text().to_owned();
+        let paths = self.answers.files.read(cx).paths();
+        let (reader, thread) = (cx.weak_entity(), self.thread_key.clone());
         let after = self.after_sending();
         self.session.update(cx, |session, cx| {
             session.reply(&body, paths, after, cx, move |cx| {
-                files.update(cx, AttachmentTray::clear);
-                reply.update(cx, |reply, cx| reply.set_text("", cx));
+                let sent = reader.update(cx, |reader, cx| {
+                    let open = reader.thread_key.as_deref();
+                    reader.answers.sent(thread.as_deref(), open, cx);
+                });
+                // Without a window there is no field to empty.
+                sent.ok();
             });
         });
     }
 
     pub(super) fn reply_box(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let has_files = !self.files.read(cx).is_empty();
-        let has_text = !self.reply.read(cx).text().trim().is_empty();
+        let has_files = !self.answers.files.read(cx).is_empty();
+        let has_text = !self.answers.field.read(cx).text().trim().is_empty();
         let is_ready = (has_files || has_text) && self.session.read(cx).sending.is_none();
         div()
             .flex_none()
@@ -167,9 +170,9 @@ impl Reader {
                         this.children(self.after_line(cx))
                     })
                     .when(has_files, |this| {
-                        this.child(div().w_full().child(self.files.clone()))
+                        this.child(div().w_full().child(self.answers.files.clone()))
                     })
-                    .child(attach_button(&self.files))
+                    .child(attach_button(&self.answers.files))
                     .child(
                         div()
                             .id("reply-field")
@@ -177,7 +180,7 @@ impl Reader {
                             .min_w_0()
                             .max_h(px(220.))
                             .overflow_y_scroll()
-                            .child(self.reply.clone()),
+                            .child(self.answers.field.clone()),
                     )
                     .child(
                         Button::new("send-reply", t!("action.send"))

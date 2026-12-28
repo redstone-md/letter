@@ -241,7 +241,7 @@ impl Render for Reader {
             return empty_state(IconName::Mail, t!("mail.choose").into_owned(), cx);
         };
         let page = self.page(&selected, window, cx);
-        accept_files(div(), &self.files, cx)
+        accept_files(div(), &self.answers.files, cx)
             .relative()
             .size_full()
             .flex()

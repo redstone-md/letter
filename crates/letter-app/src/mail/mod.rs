@@ -1,6 +1,7 @@
 //! The list, the open thread and the composer.
 
 mod after_sending;
+mod answers;
 mod attachments;
 mod case_card;
 mod composer;
@@ -29,6 +30,7 @@ mod sources;
 mod toolbar;
 mod wire;
 
+pub use answers::Answers;
 pub use attachments::{AttachmentTray, accept_files, attach_button, received_files};
 pub use composer::Composer;
 pub use list_pane::ListPane;
