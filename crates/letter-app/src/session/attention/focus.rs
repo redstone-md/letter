@@ -2,7 +2,7 @@
 
 use std::time::{Duration, Instant};
 
-use gpui::Context;
+use gpui::{Context, EventEmitter};
 use letter_attention::{MessageKey, ReturnItem};
 use letter_mail::MessageId;
 use rust_i18n::t;
@@ -17,6 +17,16 @@ pub const UNCLEAR_ON_NOW: usize = 5;
 
 /// Nobody aims at a row with a pointer that rests for so long.
 const RESTING: Duration = Duration::from_secs(30);
+
+/// The pointer came to a row of Now, or left it. An event, because a change of
+/// the session paints every page and looks for alerts.
+#[derive(Debug, Clone)]
+pub struct RowPointed {
+    pub item: ReturnItem,
+    pub is_over: bool,
+}
+
+impl EventEmitter<RowPointed> for Session {}
 
 impl AttentionState {
     /// What J and K walk over on a page, in its order.
@@ -248,20 +258,6 @@ impl Session {
 
     pub fn stop_asking(&mut self, cx: &mut Context<Self>) {
         self.attention.asking = None;
-        cx.notify();
-    }
-
-    /// The pointer came to a row of Now, or left it.
-    pub fn point_at(&mut self, item: ReturnItem, is_over: bool, cx: &mut Context<Self>) {
-        let hovered = &mut self.attention.hovered;
-        if is_over {
-            *hovered = Some(item);
-        } else if *hovered == Some(item) {
-            // The row that was entered next may have spoken first.
-            *hovered = None;
-        } else {
-            return;
-        }
         cx.notify();
     }
 

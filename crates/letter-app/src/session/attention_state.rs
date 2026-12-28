@@ -44,8 +44,6 @@ pub struct AttentionState {
     /// When the pointer last moved over the list, whose rows must not move
     /// under it.
     pub(super) pointed_at: Option<Instant>,
-    /// The row of Now under the pointer. The shelf lifts its mail.
-    pub hovered: Option<ReturnItem>,
     /// New since then; they wait behind "2 new".
     pub withheld: HashSet<ReturnItem>,
     /// Items that a command took away before it is written down.
@@ -104,7 +102,6 @@ impl Default for AttentionState {
             returning: None,
             asking: None,
             pointed_at: None,
-            hovered: None,
             is_unreadable: false,
             withheld: HashSet::new(),
             leaving: HashSet::new(),

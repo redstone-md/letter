@@ -1,6 +1,6 @@
 //! The numbers below the shelf. They add up, and each one shows its sheets.
 
-use gpui::{Context, Div, FontWeight, Hsla, Stateful, div, prelude::*, px};
+use gpui::{Context, Div, FontWeight, Hsla, Rems, Stateful, div, prelude::*, px};
 use letter_core::Place;
 use rust_i18n::t;
 
@@ -14,6 +14,15 @@ use crate::{
         ui::{IconButton, IconName, TypeScale, dp, inner_ring},
     },
 };
+
+/// The least that a number needs. No digit is wider.
+fn room_of(number: &str) -> Rems {
+    dp(10. * number.chars().count() as f32)
+}
+
+fn is_always_told(place: Place) -> bool {
+    matches!(place, Place::NeedsMe | Place::Unclear)
+}
 
 /// The name of a place as it stands after a number.
 pub(super) fn word(place: Place, count: u64) -> String {
@@ -35,7 +44,12 @@ impl DayShelf {
         let counts = Place::ALL.map(|place| (place, self.board.day.count(place)));
         counts
             .into_iter()
-            .filter(|(place, count)| *count > 0 || matches!(place, Place::NeedsMe | Place::Unclear))
+            .filter(|(place, count)| *count > 0 || is_always_told(*place))
+    }
+
+    /// Whether the line has a number for this place.
+    pub(super) fn has_term(&self, place: Place) -> bool {
+        !self.mails.is_empty() && (is_always_told(place) || self.board.day.count(place) > 0)
     }
 
     fn total(&self) -> (String, String) {
@@ -82,17 +96,24 @@ impl DayShelf {
         } else {
             line.child(
                 div()
+                    // These words say the least, so they give way first.
+                    .flex_shrink(1000.)
+                    .min_w(room_of(&count))
                     .flex()
-                    .flex_none()
                     .gap(dp(4.))
                     .text_color(palette.desk_text)
-                    .child(div().font_weight(FontWeight::SEMIBOLD).child(count))
-                    .child(words),
+                    .child(
+                        div()
+                            .flex_none()
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(count),
+                    )
+                    .child(div().min_w_0().truncate().child(words)),
             )
             .child(div().flex_none().pl(dp(8.)).pr(dp(4.)).child("="))
             .child(
                 div()
-                    .flex_1()
+                    .flex_auto()
                     .min_w_0()
                     .flex()
                     .items_center()
@@ -121,20 +142,23 @@ impl DayShelf {
     }
 
     /// A number with its place. The pointer shows its sheets, a click keeps
-    /// them until the next one.
+    /// them until the next one. Without room for all, the words get shorter:
+    /// a number that is cut off would make the sum wrong.
     fn term(&self, place: Place, count: u64, cx: &Context<Self>) -> Stateful<Div> {
         let palette = Palette::of(cx);
         let is_pinned = self.pinned == Some(place);
         let words = word(place, count);
+        let number = grouped(count);
         div()
             .id(("term", place.code() as usize))
             .role(gpui::Role::Button)
-            .aria_label(format!("{} {words}", grouped(count)))
+            .aria_label(format!("{number} {words}"))
             .aria_selected(is_pinned)
             .h(dp(28.))
+            // Air and the sheet stand beside it.
+            .min_w(room_of(&number) + dp(28.))
             .px(dp(8.))
             .flex()
-            .flex_none()
             .items_center()
             .gap(dp(6.))
             .rounded(px(6.))
@@ -159,11 +183,12 @@ impl DayShelf {
             .child(glyph(place, &palette))
             .child(
                 div()
+                    .flex_none()
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(palette.desk_text)
-                    .child(grouped(count)),
+                    .child(number),
             )
-            .child(words)
+            .child(div().min_w_0().truncate().child(words))
     }
 }
 

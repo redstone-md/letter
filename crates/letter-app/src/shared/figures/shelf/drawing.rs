@@ -3,7 +3,7 @@
 
 use std::{cell::RefCell, rc::Rc, time::Instant};
 
-use chrono::{DateTime, TimeDelta, Utc};
+use chrono::{DateTime, Utc};
 use gpui::{
     App, Bounds, Hsla, IntoElement, Pixels, Styled, Window, canvas, fill, outline, point, px, size,
 };
@@ -18,7 +18,8 @@ use super::{
     },
     axis,
     motion::ShelfMotion,
-    plan::{ShelfPlan, Span, stands_alone},
+    place::ShelfPlace,
+    plan::{ShelfPlan, stands_alone},
 };
 use crate::shared::palette::Palette;
 
@@ -31,9 +32,6 @@ const SIDES_WITH_LIGHT: usize = 24;
 /// An outline needs so much room; thinner sheets are filled.
 const OUTLINED: f32 = 4.;
 
-/// The right end is now. It may lag so far behind until something is painted.
-const STALE: TimeDelta = TimeDelta::minutes(10);
-
 /// All that a picture of the shelf is made of.
 pub struct Shelf {
     pub mails: Rc<[Arrival]>,
@@ -41,59 +39,6 @@ pub struct Shelf {
     pub motion: Rc<RefCell<ShelfMotion>>,
     pub place: Rc<RefCell<ShelfPlace>>,
     pub level: Level,
-}
-
-/// Where the shelf was painted last, to find the sheet under the pointer.
-#[derive(Default)]
-pub struct ShelfPlace {
-    pub plan: ShelfPlan,
-    pub bounds: Bounds<Pixels>,
-    unit: Pixels,
-    until: DateTime<Utc>,
-    mails: Option<Rc<[Arrival]>>,
-    hours: Vec<(f32, DateTime<Utc>)>,
-}
-
-impl ShelfPlace {
-    /// The sheet at a point of the window.
-    pub fn hit(&self, at: gpui::Point<Pixels>) -> Option<usize> {
-        if self.unit <= px(0.) || !self.bounds.contains(&at) {
-            return None;
-        }
-        self.plan.hit((at.x - self.bounds.left()) / self.unit)
-    }
-
-    /// The middle of a sheet, from the left end of the shelf.
-    pub fn middle(&self, mark: usize) -> Pixels {
-        self.unit * (self.plan.x(mark) + 2.)
-    }
-
-    /// Plans anew only for other mail or another width.
-    fn fit(&mut self, shelf: &Shelf, bounds: Bounds<Pixels>, unit: Pixels) {
-        let now = Utc::now();
-        let is_same = self
-            .mails
-            .as_ref()
-            .is_some_and(|mails| Rc::ptr_eq(mails, &shelf.mails))
-            && self.bounds.size == bounds.size
-            && self.unit == unit
-            && now - self.until < STALE;
-        self.bounds = bounds;
-        if is_same {
-            return;
-        }
-        let width = bounds.size.width / unit;
-        self.unit = unit;
-        self.mails = Some(shelf.mails.clone());
-        self.until = now;
-        let span = Span {
-            since: shelf.since,
-            until: now,
-            width,
-        };
-        self.plan = ShelfPlan::new(&shelf.mails, span);
-        self.hours = axis::hours(&self.plan, &shelf.mails, span);
-    }
 }
 
 /// Measures of one picture, in pixels.
@@ -113,7 +58,10 @@ pub fn shelf_drawing(shelf: Shelf) -> impl IntoElement {
     canvas(
         move |bounds, window, _| {
             let unit = window.rem_size() / 16.;
-            shelf.place.borrow_mut().fit(&shelf, bounds, unit);
+            shelf
+                .place
+                .borrow_mut()
+                .fit(&shelf.mails, shelf.since, bounds, unit);
             shelf
         },
         |bounds, shelf, window, cx| {

@@ -31,7 +31,7 @@ mod unclear;
 pub(crate) use board::BoardReader;
 pub(crate) use cases::due_time;
 pub use claim::Claim;
-pub use focus::UNCLEAR_ON_NOW;
+pub use focus::{RowPointed, UNCLEAR_ON_NOW};
 pub use later::PATIENCE;
 
 /// The clock never waits longer, because a computer that slept wakes late.

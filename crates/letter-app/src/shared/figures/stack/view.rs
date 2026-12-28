@@ -78,6 +78,12 @@ impl Pile {
             self.shape = Rc::new(Shape::of(&facts));
             self.facts = Rc::new(facts);
             self.caption = caption;
+            // Numbers in the old list name other mails in the new one.
+            self.targets.borrow_mut().clear();
+            self.moves.raise(None, self.shape.tabs.len());
+            if self.hovered.take().is_some() {
+                cx.emit(PileEvent::Hovered(None));
+            }
             cx.notify();
         }
     }

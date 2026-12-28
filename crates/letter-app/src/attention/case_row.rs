@@ -17,7 +17,7 @@ use super::{
 };
 use crate::{
     accounts::account_stamp,
-    session::{Session, attention_state::CaseRow},
+    session::{Session, attention::RowPointed, attention_state::CaseRow},
     shared::{
         palette::Palette,
         ui::{Button, Hover, IconName, Pennant, dp, icon},
@@ -199,9 +199,8 @@ impl RenderOnce for CaseLine {
         let hover = Hover::new(&id, window, cx).on_change({
             let (session, item) = (self.session.clone(), item.clone());
             move |is_over, cx| {
-                session.update(cx, |session, cx| {
-                    session.point_at(item.clone(), is_over, cx)
-                });
+                let item = item.clone();
+                session.update(cx, |_, cx| cx.emit(RowPointed { item, is_over }));
             }
         });
         let is_active = is_focused || hover.is_over();

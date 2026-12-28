@@ -249,9 +249,9 @@ shelf:
     few: "заглушённых"
     many: "заглушённых"
   spam:
-    one: "спам"
-    few: "спам"
-    many: "спам"
+    one: "в спаме"
+    few: "в спаме"
+    many: "в спаме"
   mails:
     one: "%{count} письмо"
     few: "%{count} письма"

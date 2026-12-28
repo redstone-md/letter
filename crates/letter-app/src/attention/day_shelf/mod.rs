@@ -7,8 +7,8 @@ mod tip;
 use std::{cell::RefCell, rc::Rc, sync::Arc};
 
 use gpui::{
-    AnyElement, App, ClickEvent, Context, CursorStyle, Entity, FocusHandle, MouseMoveEvent, Pixels,
-    StyleRefinement, Task, Window, div, prelude::*, px,
+    AnyElement, App, ClickEvent, Context, CursorStyle, Entity, FocusHandle, MouseMoveEvent,
+    StyleRefinement, Task, Window, div, prelude::*,
 };
 use letter_attention::ReturnItem;
 use letter_core::Place;
@@ -16,7 +16,7 @@ use letter_mail::{Arrival, MessageId};
 
 use self::tip::Tip;
 use crate::{
-    session::{Page, Session, attention_state::Board},
+    session::{Page, Session, attention::RowPointed, attention_state::Board},
     shared::{
         figures::{Level, Shelf, ShelfMark, ShelfMotion, ShelfPlace, shelf_drawing},
         ui::dp,
@@ -27,8 +27,8 @@ use crate::{
 const OPEN: f32 = 148.;
 const DRAWING: f32 = 104.;
 const LEGEND: f32 = 34.;
-/// A lower window keeps its room for the cases, in pixels.
-const ROOMY: Pixels = px(600.);
+/// A lower window keeps its room for the cases. Large text needs more of it.
+const ROOMY: f32 = 600.;
 
 pub struct DayShelf {
     session: Entity<Session>,
@@ -52,6 +52,10 @@ impl DayShelf {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
         cx.observe(&session, |this, _, cx| this.follow_session(cx))
             .detach();
+        cx.subscribe(&session, |this, _, event: &RowPointed, cx| {
+            this.follow_row(event, cx);
+        })
+        .detach();
         let board = session.read(cx).attention.board.clone();
         Self {
             session,
@@ -73,11 +77,8 @@ impl DayShelf {
     pub fn below_sheet(this: &Entity<Self>, window: &Window, cx: &App) -> Option<AnyElement> {
         let shelf = this.read(cx);
         let session = shelf.session.read(cx);
-        let is_there = session.shows_attention()
-            && session.ground == Page::Now
-            && !session.mail.is_reading
-            && session.attention.is_read
-            && !session.accounts.is_empty();
+        let is_there =
+            shelf.is_on_page(cx) && session.attention.is_read && !session.accounts.is_empty();
         let height = if shelf.is_folded(window, cx) {
             LEGEND
         } else {
@@ -97,8 +98,7 @@ impl DayShelf {
     }
 
     fn follow_session(&mut self, cx: &mut Context<Self>) {
-        let state = &self.session.read(cx).attention;
-        let (board, row) = (state.board.clone(), state.hovered.clone());
+        let board = self.session.read(cx).attention.board.clone();
         if !Arc::ptr_eq(&board, &self.board) {
             if *self.mails != *board.day.mails {
                 let mails: Rc<[_]> = board.day.mails.clone().into();
@@ -107,13 +107,45 @@ impl DayShelf {
                 self.mark = None;
             }
             self.board = board;
-        }
-        if row != self.row {
-            self.row = row;
             self.lift();
         }
+        self.let_go(cx);
         // Language, folding and the state of the mailboxes stand here, too.
         cx.notify();
+    }
+
+    fn follow_row(&mut self, RowPointed { item, is_over }: &RowPointed, cx: &mut Context<Self>) {
+        if *is_over {
+            self.row = Some(item.clone());
+        } else if self.row.as_ref() == Some(item) {
+            // The row that was entered next may have spoken first.
+            self.row = None;
+        } else {
+            return;
+        }
+        self.lift();
+        cx.notify();
+    }
+
+    /// The pointer leaves without a word what is not on screen any more. A
+    /// place without mail has no number that could be clicked to release it.
+    fn let_go(&mut self, cx: &mut Context<Self>) {
+        let is_here = self.is_on_page(cx);
+        if !is_here && (self.mark.take().is_some() | self.row.take().is_some()) {
+            self.lift();
+        }
+        let previewed = self.previewed.filter(|_| is_here);
+        let previewed = previewed.filter(|place| self.has_term(*place));
+        let pinned = self.pinned.filter(|place| self.has_term(*place));
+        if (previewed, pinned) != (self.previewed, self.pinned) {
+            (self.previewed, self.pinned) = (previewed, pinned);
+            self.ask(cx);
+        }
+    }
+
+    fn is_on_page(&self, cx: &App) -> bool {
+        let session = self.session.read(cx);
+        session.shows_attention() && session.ground == Page::Now && !session.mail.is_reading
     }
 
     /// Lifts the sheet under the pointer, or the mails of the row under it.
@@ -186,10 +218,7 @@ impl DayShelf {
                 this.cursor(CursorStyle::PointingHand)
             })
             .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, _, cx| {
-                let place = this.place.borrow();
-                let mark = place.hit(event.position);
-                let mark = mark.and_then(|mark| place.plan.marks.get(mark)).cloned();
-                drop(place);
+                let mark = this.place.borrow().hit(&this.mails, event.position);
                 this.point_at(mark, cx);
             }))
             .on_hover(cx.listener(|this, is_over: &bool, _, cx| {
@@ -209,7 +238,7 @@ impl DayShelf {
 }
 
 fn has_room(window: &Window) -> bool {
-    window.viewport_size().height >= ROOMY
+    window.viewport_size().height >= window.rem_size() * (ROOMY / 16.)
 }
 
 /// Where a mail of the day stands that a row of Now shows.

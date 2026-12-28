@@ -5,8 +5,10 @@
 mod axis;
 mod drawing;
 mod motion;
+mod place;
 mod plan;
 
-pub use drawing::{Shelf, ShelfPlace, shelf_drawing};
+pub use drawing::{Shelf, shelf_drawing};
 pub use motion::ShelfMotion;
+pub use place::ShelfPlace;
 pub use plan::ShelfMark;
