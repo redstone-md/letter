@@ -3,6 +3,7 @@
 mod desk;
 mod labels;
 mod marks;
+mod repeated;
 
 use chrono::Utc;
 use letter_mail::{FolderRole, JobLog, MailChange};

@@ -133,7 +133,8 @@ fn a_step_that_was_out_when_the_program_ended_is_found_again() {
 
     let other = take(&log).expect("the other step");
     assert_eq!(take(&log), None);
-    assert_eq!(log.next_at(&account()).expect("a look"), Some(minute(5)));
+    let next = log.next_at(&account(), minute(1)).expect("a look");
+    assert_eq!(next, Some(minute(5)));
     use ItemOutcome::{Ambiguous, ChangedElsewhere, Done, Refused};
     let first = result(&[Done, Ambiguous]);
     log.finish(other.id, &first).expect("an end");
@@ -150,7 +151,7 @@ fn a_step_that_was_out_when_the_program_ended_is_found_again() {
     let tally = ended.tally;
     assert_eq!((tally.total, tally.done, tally.refused), (4, 1, 1));
     assert_eq!((tally.elsewhere, tally.ambiguous), (1, 1));
-    assert_eq!(log.next_at(&account()).expect("a look"), None);
+    assert_eq!(log.next_at(&account(), minute(6)).expect("a look"), None);
 }
 
 #[test]
@@ -219,4 +220,38 @@ fn a_job_is_undone_once_and_its_numbers_outlive_its_steps() {
 
     log.clean_up(later, later).expect("a cleaning");
     assert_eq!(log.jobs(minute(0), 10).expect("a journal").len(), 1);
+}
+
+/// Asking too early costs a connection and a login each time.
+#[test]
+fn a_step_is_due_when_what_holds_it_up_is() {
+    let log = WorkStore::in_memory().expect("store");
+    let next = |now| log.next_at(&account(), now).expect("a look");
+    log.add(minute(0), &job(vec![step(OPS, 0..2)]))
+        .expect("a job");
+    assert_eq!(next(minute(1)), Some(minute(1)));
+    let first = take(&log).expect("a step");
+    assert_eq!(next(minute(1)), None);
+    log.add(minute(1), &job(vec![step(OPS, 1..2)]))
+        .expect("a job");
+    // Another connection has the older one.
+    assert_eq!(next(minute(1)), Some(minute(1) + Step::MEANWHILE));
+    log.postpone(first.id, minute(30), "busy").expect("a rest");
+    assert_eq!(next(minute(1)), Some(minute(30)));
+    assert_eq!(next(minute(30)), Some(minute(30)));
+}
+
+#[test]
+fn a_step_that_a_newer_job_builds_on_is_not_cancelled() {
+    let log = WorkStore::in_memory().expect("store");
+    let add = |messages| {
+        log.add(minute(0), &job(vec![step(OPS, messages)]))
+            .expect("a job")
+    };
+    let (first, second) = (add(0..2), add(1..3));
+    assert!(!log.cancel(first).expect("a look"));
+    assert_eq!(state(&log, first), JobState::Waiting);
+    assert!(log.cancel(second).expect("an end"));
+    assert_eq!(log.cancellable(first).expect("a look").len(), 1);
+    assert!(log.cancel(first).expect("an end"));
 }
