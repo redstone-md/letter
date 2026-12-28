@@ -2,6 +2,7 @@ mod append;
 mod budget;
 mod connection;
 mod copied;
+mod draft_copies;
 mod excerpt;
 mod folders;
 mod login;
@@ -15,6 +16,7 @@ mod twins;
 mod watching;
 mod wire;
 
+pub(crate) use append::Place;
 pub(crate) use budget::DailyBudget;
 pub use connection::ImapConnection;
 pub(crate) use copied::Copied;

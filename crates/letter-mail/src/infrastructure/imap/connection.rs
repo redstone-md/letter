@@ -259,7 +259,7 @@ impl ImapConnection {
         }
     }
 
-    fn fault(&self, error: std::io::Error) -> MailError {
+    pub(super) fn fault(&self, error: std::io::Error) -> MailError {
         if error.kind() == std::io::ErrorKind::TimedOut {
             return MailError::Timeout {
                 host: self.host.clone(),

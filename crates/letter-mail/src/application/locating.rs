@@ -13,17 +13,8 @@ pub(super) fn new_folder_name(
     account: &AccountId,
     role: FolderRole,
 ) -> Result<String, MailError> {
-    // Some servers accept new folders only below the inbox.
-    let prefix = store
-        .folders(Some(account))?
-        .iter()
-        .find_map(|folder| {
-            ["INBOX.", "INBOX/"]
-                .into_iter()
-                .find(|prefix| folder.remote_name.starts_with(prefix))
-        })
-        .unwrap_or_default();
-    Ok(format!("{prefix}{}", role.default_name()))
+    let folders = store.folders(Some(account))?;
+    Ok(role.new_name(folders.iter().map(|folder| folder.remote_name.as_str())))
 }
 
 /// The UID of a message in its folder, which is open. `None` when the server

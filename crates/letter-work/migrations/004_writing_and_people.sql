@@ -2,8 +2,9 @@ CREATE TABLE drafts(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   account TEXT NOT NULL,
   answers TEXT,                                 -- the message it answers or forwards
-  changed_at INTEGER NOT NULL,
-  discarded_at INTEGER,                         -- its copies are still to be removed
+  changed_at INTEGER NOT NULL,                  -- grows with every change
+  uploaded_at INTEGER,                          -- changed_at of the last upload to this account
+  discarded_at INTEGER,                         -- kept for undo, and until its copies are removed
   sender TEXT,                                  -- addresses are JSON
   to_whom TEXT NOT NULL, cc TEXT NOT NULL, bcc TEXT NOT NULL,
   subject TEXT NOT NULL, body TEXT NOT NULL, html TEXT, signature TEXT,
@@ -23,10 +24,13 @@ CREATE TABLE draft_files(
 
 -- Versions on the server. Without a number, the upload was not confirmed.
 CREATE TABLE draft_copies(
-  rfc_id TEXT PRIMARY KEY,
+  account TEXT NOT NULL,                        -- the draft may be in another one by now
+  rfc_id TEXT NOT NULL,
   draft INTEGER NOT NULL REFERENCES drafts(id) ON DELETE CASCADE,
   folder TEXT NOT NULL, uid_validity INTEGER, uid INTEGER,
-  changed_at INTEGER NOT NULL) WITHOUT ROWID;
+  changed_at INTEGER NOT NULL,
+  digest TEXT NOT NULL,                         -- tells it from versions of other programs
+  PRIMARY KEY(account, rfc_id)) WITHOUT ROWID;
 CREATE INDEX draft_copies_of ON draft_copies(draft, changed_at);
 
 -- The source comes last, so that the other columns are read without it.
