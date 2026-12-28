@@ -5,6 +5,17 @@ name = "Icelandic"
 trust = "partial"
 # Languages that Letter does not have look like this one.
 has_lookalikes = true
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "janúar", "jan", "febrúar", "feb", "mars", "apríl", "apr", "maí", "júní", "jún", "júlí", "júl",
+  "ágúst", "september", "sept", "október", "okt", "nóvember", "nóv", "desember", "des",
+]
+weekdays = [
+  "mánudagur", "mánudag", "mánudaginn", "mánudegi", "þriðjudagur", "þriðjudag", "þriðjudaginn",
+  "miðvikudagur", "miðvikudag", "miðvikudaginn", "fimmtudagur", "fimmtudag", "fimmtudaginn",
+  "föstudagur", "föstudag", "föstudaginn", "laugardagur", "laugardag", "laugardaginn",
+  "sunnudagur", "sunnudag", "sunnudaginn",
+]
 # Every letter outside a to z, small.
 letters = "áæðéíóöþúý"
 # The most frequent words of the language, the most frequent first.
@@ -15,21 +26,45 @@ common = [
   "hef", "eins", "hans", "út", "þegar", "okkar", "ert", "mun", "verður", "hver", "þessi",
   "hverju", "ef", "frá", "hafa", "vel", "hvernig", "segja", "gær", "sér", "svona", "tíma", "of",
   "sé", "aftur", "getur", "mikið", "okkur", "hvar", "vinsamlegast", "allt", "kom", "get", "dag",
-  "verið", "ekkert", "fór", "tala", "upp", "úr", "ráðlagði", "koma", "hversu", "mín", "hennar",
-  "sagði", "þið", "hana", "þinn", "klukkan", "henni", "alltaf", "þarf", "langar", "ættir", "eða",
-  "taka", "mitt", "sá", "bara", "þín", "enn", "enginn", "þess", "fer", "erum", "maður", "hér",
-  "væri", "aldrei", "eitthvað", "læra", "fá", "þitt", "yfir", "geturðu", "mínum", "heldur",
-  "fólk", "sinni", "áður", "tók", "vegna", "sig", "kemur", "hvaða", "hvort", "þar", "einn",
-  "heim", "má", "morgun", "bill", "mína", "þeir", "átt", "bók", "ætti", "voru", "finnst", "nú",
-  "þessa", "oft", "hafði", "veit", "dyrnar", "líkar", "ár", "meira", "sínum", "kann", "þessu",
-  "borða", "lesa", "þá", "hjá", "hugsa", "rétt", "undir", "gert", "viltu", "kaupa", "hérna",
-  "þeim", "verða", "verðum", "hvenær", "hefurðu", "núna", "gerði", "allir", "bækur", "hvert",
-  "þína", "hvers", "pabbi", "vil", "vildi", "margar", "sjá", "saman", "tíu", "lengi", "búinn",
-  "mundi", "elska", "öll", "sama", "held", "drekka", "lengur", "þessum", "gaman", "fékk", "inn",
-  "geta", "satt", "þær", "niður", "gæti", "áfram"
+  "verið", "ekkert", "fór", "tala", "upp", "úr", "koma", "hversu", "mín", "hennar", "sagði",
+  "þið", "hana", "þinn", "klukkan", "henni", "alltaf", "þarf", "langar", "ættir", "eða", "taka",
+  "mitt", "sá", "bara", "þín", "enn", "enginn", "þess", "fer", "erum", "maður", "hér", "væri",
+  "aldrei", "eitthvað", "læra", "fá", "þitt", "yfir", "geturðu", "mínum", "heldur", "fólk",
+  "sinni", "áður", "tók", "vegna", "sig", "kemur", "hvaða", "hvort", "þar", "einn", "heim", "má",
+  "morgun", "mína", "þeir", "átt", "bók", "ætti", "voru", "finnst", "nú", "þessa", "oft", "hafði",
+  "veit", "líkar", "ár", "meira", "sínum", "kann", "þessu", "borða", "lesa", "þá", "hjá", "hugsa",
+  "rétt", "undir", "gert", "viltu", "kaupa", "hérna", "þeim", "verða", "verðum", "hvenær",
+  "hefurðu", "núna", "gerði", "allir", "hvert", "þína", "hvers", "vil", "vildi", "margar", "sjá",
+  "saman", "tíu", "lengi", "búinn", "mundi", "elska", "öll", "sama", "held", "lengur", "þessum",
+  "gaman", "fékk", "inn", "geta", "satt", "þær", "niður", "gæti", "áfram", "kveðja", "kveðju",
+  "góðan", "daginn", "sæl", "sæll", "ykkur", "ykkar", "þínum", "þinni", "þíns", "þinnar", "síðan",
+  "samkvæmt", "varðandi", "samband", "hægt", "innan", "einnig", "nánari", "upplýsingar",
+  "meðfylgjandi", "hafi", "hefst", "verði", "munu", "án", "þarft", "þurfið", "annars", "síðasta",
+  "lagi", "næstu", "næsta", "nýtt", "ný", "annar", "önnur", "sú", "sinn", "þeirra", "hvorki",
+  "nema", "ásamt", "þannig", "einungis", "hafðu", "takk", "frekari",
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "reikningur", "reikningnum", "greiðsla", "pöntun", "samningur", "afhending", "tími", "lokað",
-  "læst", "uppsögn", "gjalddagi", "eindagi", "áminning", "staðfesting", "áskrift", "eytt",
+  "reikningur", "reikningnum", "reikninginn", "reikningi", "reikningurinn", "greiðsla",
+  "greiðslu", "greiðslan", "krafa", "pöntun", "pöntunin", "samningur", "samningi",
+  "leigusamningur", "afhending", "sending", "sendingin", "pakki", "tími", "tímabókun", "bókun",
+  "fundur", "fundarboð", "boð", "tilkynning", "skráning", "umsókn", "umsóknin", "ákvörðun",
+  "trygging", "tryggingin", "lokað", "lokun", "læst", "uppsögn", "gjalddagi", "eindagi",
+  "áminning", "ítrekun", "innheimtuviðvörun", "staðfesting", "staðfestu", "áskrift", "áskriftin",
+  "aðgangur", "aðgangi", "eytt", "rennur", "mistókst", "bilun", "viðhald", "truflun", "lykilorð",
+  "viðskiptavinur", "tilboð", "fyrirspurn", "spurning", "svar", "viðhengi", "skjal", "gögn",
+  "eyðublað", "skil", "kvittun", "leiga", "húsaleiga", "viðvörun", "fréttabréf", "skilaboð",
+  "erindi", "þjónusta", "þjónustu", "ógreiddur", "ógreidd", "greiða", "skila", "janúar",
+  "febrúar", "apríl", "maí", "júní", "júlí", "ágúst", "september", "október", "nóvember",
+  "desember", "mánudag", "mánudaginn", "þriðjudag", "þriðjudaginn", "miðvikudag", "miðvikudaginn",
+  "fimmtudag", "fimmtudaginn", "föstudag", "föstudaginn", "laugardag", "laugardaginn", "sunnudag",
+  "sunnudaginn",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "ókei", "jú", "nei", "takk", "kærar", "þakkir", "þúsund", "kærlega", "fyrir", "flott",
+  "glæsilegt", "frábært", "æði", "snilld", "allt", "gott", "góðu", "lagi", "ekkert", "mál",
+  "sjálfsagt", "samþykkt", "hentar", "skilið", "móttekið", "búið", "geri", "það", "heyrumst",
+  "sjáumst", "bless", "hæ", "halló", "sæl", "sæll", "einmitt", "nákvæmlega", "sömuleiðis",
+  "endilega", "gerum",
 ]
