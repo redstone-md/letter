@@ -60,6 +60,31 @@ fn words_are_found_across_tags_and_hidden_ones_are_not() {
 }
 
 #[test]
+fn hidden_words_do_not_shift_a_mark_to_another_place() {
+    let words = "within 24 hours";
+    let read = format!("{words}\n{words}\n{words}");
+    let (page, mut events) = open(&format!(
+        "<div style='font-size:1px'>{words}</div><p>{words}</p><p>{words}</p>"
+    ));
+    let found = block_on(page.find(words)).expect("an answer").places;
+    let marks = read.match_indices(words).enumerate().map(|(id, (at, _))| {
+        let phrase = Phrase::cut(&read, at..at + words.len()).expect("words");
+        Mark {
+            id: id as u64,
+            phrase,
+        }
+    });
+    page.mark(marks.collect());
+
+    let places = marked(&mut events).into_iter().map(|(_, areas)| areas);
+    // The hidden one is shown where the same words can be seen.
+    assert_eq!(
+        places.collect::<Vec<_>>(),
+        [&found[0], &found[0], &found[1]].map(Clone::clone)
+    );
+}
+
+#[test]
 fn the_pen_keeps_light_letters_on_dark_paper_readable() {
     let (page, mut events) = open(DESIGN);
     page.mark(vec![mark(1, "within 24 hours")]);

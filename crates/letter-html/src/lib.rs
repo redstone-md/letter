@@ -4,6 +4,7 @@
 mod canvas;
 mod document;
 mod engine;
+mod hidden;
 mod limits;
 mod lines;
 mod links;

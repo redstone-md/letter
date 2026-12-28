@@ -1,15 +1,24 @@
 //! What the elements around a node make of it. Each element is looked at once,
 //! so that deep markup costs no more than long markup.
 
-use std::collections::HashMap;
+use std::{collections::HashMap, ops::Range};
 
 use blitz_dom::{BaseDocument, Node, NodeId, local_name};
-use style::computed_values::visibility::T as Visibility;
+use style::{
+    computed_values::{
+        background_clip::single_value::T as BackgroundClip, visibility::T as Visibility,
+    },
+    properties::ComputedValues,
+    values::computed::Overflow,
+};
 
 use crate::{links, page::Area};
 
 /// Below this nothing of a colour is left on the screen.
 const FAINTEST: f32 = 0.02;
+
+/// A side of the page that nothing cuts.
+const ENDLESS: Range<f32> = f32::MIN / 4.0..f32::MAX / 4.0;
 
 /// The part of the page that can be scrolled to.
 const PAGE: Area = Area {
@@ -29,6 +38,8 @@ pub(crate) struct Standing {
     opacity: f32,
     is_visible: bool,
     has_ink: bool,
+    /// The letters are cut out of a background, as in a heading with a gradient.
+    is_cut_out: bool,
 }
 
 impl Standing {
@@ -39,6 +50,7 @@ impl Standing {
         opacity: 1.,
         is_visible: true,
         has_ink: true,
+        is_cut_out: false,
     };
 
     /// Whether the styles leave a box to be seen.
@@ -48,7 +60,7 @@ impl Standing {
 
     /// The same for letters.
     pub fn is_written(self) -> bool {
-        self.is_shown() && self.has_ink
+        self.is_shown() && (self.has_ink || self.is_cut_out)
     }
 
     fn within(self, node: &Node) -> Self {
@@ -56,7 +68,13 @@ impl Standing {
         if let Some(styles) = node.primary_styles() {
             inner.opacity *= styles.get_effects().opacity;
             inner.is_visible = styles.get_inherited_box().visibility == Visibility::Visible;
-            inner.has_ink = styles.get_inherited_text().color.alpha > FAINTEST;
+            inner.has_ink = has_ink(&styles);
+            inner.is_cut_out |= is_cut_out(&styles);
+        }
+        if let Some(transform) = node.transform().as_deref()
+            && transform.determinant().abs() < f64::from(FAINTEST * FAINTEST)
+        {
+            inner.opacity = 0.;
         }
         if let Some(address) = links::address(node) {
             inner.link = address.map(|_| node.id);
@@ -67,6 +85,19 @@ impl Standing {
         inner.is_in_list |= node.data.is_element_with_tag_name(&local_name!("li"));
         inner
     }
+}
+
+fn has_ink(styles: &ComputedValues) -> bool {
+    let text = styles.get_inherited_text();
+    let fill = text
+        ._webkit_text_fill_color
+        .resolve_to_absolute(&text.color);
+    fill.alpha > FAINTEST || !text.text_shadow.0.is_empty()
+}
+
+fn is_cut_out(styles: &ComputedValues) -> bool {
+    let clips = &styles.get_background().background_clip.0;
+    clips.contains(&BackgroundClip::Text)
 }
 
 fn heading_level(node: &Node) -> Option<u8> {
@@ -138,10 +169,24 @@ impl<'a> Surroundings<'a> {
 fn cut(node: &Node) -> Option<Area> {
     let is_page = node.data.is_element_with_tag_name(&local_name!("html"))
         || node.data.is_element_with_tag_name(&local_name!("body"));
-    if is_page || !node.is_scroll_container() {
-        return None;
-    }
-    Some(box_of(node))
+    let styles = node.primary_styles().filter(|_| !is_page)?;
+    let styles = styles.get_box();
+    let is_cut = |overflow| overflow != Overflow::Visible;
+    let (across, down) = (is_cut(styles.overflow_x), is_cut(styles.overflow_y));
+    let own = box_of(node);
+    let side = |is_cut: bool, start: f32, size: f32| {
+        if is_cut { start..start + size } else { ENDLESS }
+    };
+    let (columns, rows) = (
+        side(across, own.x, own.width),
+        side(down, own.y, own.height),
+    );
+    (across || down).then_some(Area {
+        x: columns.start,
+        y: rows.start,
+        width: columns.end - columns.start,
+        height: rows.end - rows.start,
+    })
 }
 
 pub(crate) fn box_of(node: &Node) -> Area {

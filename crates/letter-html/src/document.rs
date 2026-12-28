@@ -14,7 +14,7 @@ use blitz_traits::shell::{ColorScheme, Viewport};
 use crate::{
     canvas::Canvas,
     engine::PageEngine,
-    limits::{PageError, check_depth, check_markup},
+    limits::{PageError, check_markup, check_tree},
     links,
     look::{Look, is_designed},
     marks::{Overlay, Pens, Strong},
@@ -79,7 +79,7 @@ impl PageDocument {
             ..DocumentConfig::default()
         };
         let document = HtmlDocument::from_html(&source.markup, config).into_inner();
-        check_depth(&document)?;
+        check_tree(&document)?;
         let mut page = Self {
             document,
             canvas: Canvas::default(),
@@ -149,11 +149,9 @@ impl PageDocument {
 
     /// Finds the words of the marks in the present layout.
     pub fn mark(&mut self, marks: &[Mark]) -> Vec<(u64, Vec<Area>)> {
-        let ranges: Vec<_> = {
-            let text = &self.shown().text;
-            let range = |mark: &Mark| mark.phrase.find(text).unwrap_or_default();
-            marks.iter().map(range).collect()
-        };
+        let shown = self.shown();
+        let phrases = marks.iter().map(|mark| &mark.phrase);
+        let ranges = shown.hidden.places(&shown.text, phrases);
         let places = self.places(&ranges);
         self.overlay.marked = marks.iter().map(|mark| mark.id).zip(places).collect();
         self.overlay.marked.clone()

@@ -6,6 +6,8 @@ use thiserror::Error;
 const LARGEST_MARKUP: usize = 8 * 1024 * 1024;
 /// Far beyond real mail, and safe for the stack of a page.
 const DEEPEST: usize = 512;
+/// Layout time grows with the square of the number of elements in a line.
+const MOST_NODES: usize = 50_000;
 /// Parsing time grows with the square of the depth, so hopeless markup is
 /// refused before that. Sloppy but real mail leaves a few tags open.
 const MOST_UNCLOSED: usize = 2000;
@@ -16,6 +18,8 @@ pub(crate) enum PageError {
     TooLarge,
     #[error("the markup is nested too deeply")]
     TooDeep,
+    #[error("the markup has too many elements")]
+    Crowded,
 }
 
 /// Refuses markup that would take too long to parse.
@@ -29,25 +33,25 @@ pub(crate) fn check_markup(markup: &str) -> Result<(), PageError> {
     Ok(())
 }
 
-/// Refuses a page that would overflow the stack when it is laid out.
-pub(crate) fn check_depth(document: &BaseDocument) -> Result<(), PageError> {
-    if depth(document) > DEEPEST {
-        return Err(PageError::TooDeep);
-    }
-    Ok(())
-}
-
-/// Layout is recursive, so the depth is measured without recursion.
-fn depth(document: &BaseDocument) -> usize {
-    let mut deepest = 0;
+/// Refuses a page that would overflow the stack or keep a core busy for minutes
+/// when it is laid out.
+pub(crate) fn check_tree(document: &BaseDocument) -> Result<(), PageError> {
+    // Layout is recursive, so the depth is measured without recursion.
+    let mut nodes = 0;
     let mut open = vec![(document.root_node().id, 1)];
     while let Some((id, level)) = open.pop() {
-        deepest = deepest.max(level);
+        nodes += 1;
+        if level > DEEPEST {
+            return Err(PageError::TooDeep);
+        }
+        if nodes > MOST_NODES {
+            return Err(PageError::Crowded);
+        }
         if let Some(node) = document.get_node(id) {
             open.extend(node.children.iter().map(|child| (*child, level + 1)));
         }
     }
-    deepest
+    Ok(())
 }
 
 /// The most elements open at once, roughly: tags that need no closing tag are

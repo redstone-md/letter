@@ -223,7 +223,6 @@ impl<'a> Worker<'a> {
                 Question::Find(words, answer) => {
                     answer.send(page.find(&words)).ok();
                     self.search = words;
-                    self.strong.find = None;
                     self.revision += 1;
                 }
             }

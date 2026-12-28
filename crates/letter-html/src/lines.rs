@@ -10,6 +10,9 @@ use crate::page::Area;
 /// words that only a list of messages should show.
 const SMALLEST_LETTER: f32 = 2.;
 
+/// The sign that a box leaves in the text around it.
+const BOX: &str = "\u{fffc}";
+
 impl Area {
     /// The smallest area around both.
     pub(crate) fn around(self, other: Self) -> Self {
@@ -35,6 +38,13 @@ impl Area {
         })
     }
 
+    /// The part that a person can make out inside of limits.
+    pub(crate) fn seen_in(self, limits: Self) -> Option<Self> {
+        let is_seen = |part: f32, whole: f32| part > 0. && part >= whole.min(SMALLEST_LETTER);
+        self.inside(limits)
+            .filter(|part| is_seen(part.width, self.width) && is_seen(part.height, self.height))
+    }
+
     pub(crate) fn has_room(self) -> bool {
         self.width > 0. && self.height > 0.
     }
@@ -56,6 +66,8 @@ pub(crate) struct Letter {
     /// The element whose style it has.
     pub node: NodeId,
     pub is_tiny: bool,
+    /// Stands for a picture or another box, which is read for itself.
+    pub is_box: bool,
     left: f32,
     right: f32,
 }
@@ -98,8 +110,10 @@ impl Line {
             for cluster in run.visual_clusters() {
                 let left = offset;
                 offset += cluster.advance();
+                let text = cluster.text_range();
                 letters.push(Letter {
-                    text: cluster.text_range(),
+                    is_box: layout.text.get(text.clone()) == Some(BOX),
+                    text,
                     node: cluster.style().brush.id,
                     is_tiny,
                     left,
