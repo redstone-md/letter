@@ -58,6 +58,7 @@ pub(super) fn mark_bit(mark: ContentMark) -> i64 {
     match mark {
         ContentMark::Code => 1,
         ContentMark::Amount => 2,
+        ContentMark::SignIn => 4,
     }
 }
 
@@ -70,7 +71,7 @@ pub(super) fn searched_facts(records: &[FactRecord]) -> (Option<i64>, i64) {
             .map(|record| record.value.as_str())
     };
     let kind = words(FactRecord::TYPE).find_map(MailKind::from_word);
-    let marks = [ContentMark::Code, ContentMark::Amount]
+    let marks = ContentMark::ALL
         .into_iter()
         .filter(|mark| words(FactRecord::MARK).any(|word| word == mark.word()))
         .fold(0, |bits, mark| bits | mark_bit(mark));

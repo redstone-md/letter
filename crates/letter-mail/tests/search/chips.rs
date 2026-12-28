@@ -74,7 +74,12 @@ fn type_place_and_marks_come_from_the_analysis() {
         Place::NeedsMe,
         &[("type", "money"), ("mark", "amount")],
     );
-    let both = [("mark", "code"), ("mark", "amount"), ("type", "security")];
+    let both = [
+        ("mark", "code"),
+        ("mark", "amount"),
+        ("mark", "sign_in"),
+        ("type", "security"),
+    ];
     archive.analyse(code, Place::Quiet, &both);
 
     assert_eq!(archive.subjects("type:money"), ["Bill"]);
@@ -84,6 +89,7 @@ fn type_place_and_marks_come_from_the_analysis() {
     );
     assert_eq!(archive.subjects("has:amount text"), ["Bill", "Code"]);
     assert_eq!(archive.subjects("has:amount has:code"), ["Code"]);
+    assert_eq!(archive.subjects("has:sign-in"), ["Code"]);
     assert_eq!(
         archive.subjects("place:quiet place:unclear"),
         ["Code", "New"]
