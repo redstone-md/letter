@@ -11,6 +11,7 @@ use super::{
 };
 use crate::domain::{
     error::MailError,
+    folder::FolderRole,
     message::{Message, MessageId, MessageSummary},
     scope::{ListCursor, MailScope},
 };
@@ -41,6 +42,19 @@ const IN_PLACE: &str = "SELECT x.id
           WHERE y.account = a.id AND y.place = ?1 AND y.shown = 1 AND y.id < ?2
           ORDER BY y.id DESC LIMIT 1 OFFSET ?3 - 1), -(1 << 62))
     ORDER BY x.id DESC LIMIT ?3";
+
+/// The folder of the server and what Letter set aside, which stays in its own
+/// folder until it is moved: one list, as they carry one name.
+const IN_SPAM: &str = "SELECT id FROM (SELECT x.id
+        FROM folders f CROSS JOIN messages x INDEXED BY messages_by_folder
+        WHERE f.role = ?1 AND (?4 IS NULL OR f.account = (SELECT id FROM accounts WHERE address = ?4))
+          AND x.folder = f.id AND x.id < ?2 ORDER BY x.id DESC LIMIT ?3)
+    UNION SELECT id FROM (SELECT x.id
+        FROM accounts a CROSS JOIN messages x INDEXED BY messages_by_place
+        WHERE (?4 IS NULL OR a.address = ?4)
+          AND x.account = a.id AND x.place = ?5 AND x.shown = 1 AND x.id < ?2
+        ORDER BY x.id DESC LIMIT ?3)
+    ORDER BY id DESC LIMIT ?3";
 
 /// Goes down the ids themselves: whoever comes with a pile of unread mail finds
 /// a page of it soon.
@@ -80,6 +94,19 @@ impl MailStore {
         let mut below = cursor.map_or(i64::MAX, |cursor| cursor.id.0);
         let limit = limit as i64;
         let connection = self.reader();
+        if let MailScope::Role {
+            account,
+            role: FolderRole::Spam,
+        } = scope
+        {
+            let account = account.as_ref().map(AccountId::as_str);
+            let (role, place) = (role_code(FolderRole::Spam), Place::Spam.code());
+            return summaries(
+                &connection,
+                IN_SPAM,
+                params![role, below, limit, account, place],
+            );
+        }
         let (ids, number, account) = match scope {
             MailScope::Folder(id) => {
                 return summaries(&connection, IN_FOLDER, params![id.0, below, limit]);

@@ -7,6 +7,8 @@ folder:
   spam: Spam
   trash: Trash
 list:
+  only_unread: Unread
+  set_aside: spam
   check: unclear
   cut_search: "These are the newest %{count} messages. Search for more words to see the others."
   unread: unread

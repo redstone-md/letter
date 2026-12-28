@@ -27,6 +27,8 @@ pub enum Fact {
     Waits(Due),
     /// Letter is not sure.
     Check,
+    /// It was set aside as spam and still lies in its folder.
+    SetAside,
     /// A journey or a meeting begins.
     Begins(DateLabel),
 }
@@ -43,6 +45,9 @@ impl Fact {
         if counts && message.place == Place::Unclear {
             return Some(Self::Check);
         }
+        if message.place == Place::Spam && !session.shows_spam() {
+            return Some(Self::SetAside);
+        }
         let ahead = facts.begins.filter(|begins| *begins > now);
         ahead.map(|begins| Self::Begins(DateLabel::new(begins)))
     }
@@ -51,6 +56,7 @@ impl Fact {
         match self {
             Self::Waits(due) => due.words(),
             Self::Check => t!("list.check").into_owned(),
+            Self::SetAside => t!("list.set_aside").into_owned(),
             Self::Begins(at) => at.moment(),
         }
     }
@@ -59,7 +65,7 @@ impl Fact {
         match self {
             Self::Waits(_) => Some(Edge::Waits),
             Self::Check => Some(Edge::Unclear),
-            Self::Begins(_) => None,
+            Self::SetAside | Self::Begins(_) => None,
         }
     }
 
@@ -68,7 +74,7 @@ impl Fact {
             Self::Waits(due) => {
                 Pennant::new(due.urgency(), self.words(), PENNANT).into_any_element()
             }
-            Self::Check => div()
+            Self::Check | Self::SetAside => div()
                 .text_color(Palette::of(cx).muted)
                 .child(self.words())
                 .into_any_element(),
@@ -94,8 +100,10 @@ pub fn sender_symbol(kind: MailKind) -> Option<IconName> {
     }
 }
 
-pub fn sender_mark(name: &str, kind: MailKind, cx: &App) -> AnyElement {
-    let Some(symbol) = sender_symbol(kind) else {
+/// The mark of a sender. A doubt about them comes before anything else.
+pub fn sender_mark(name: &str, facts: RowFacts, is_unclear: bool, cx: &App) -> AnyElement {
+    let doubt = facts.doubt.filter(|_| is_unclear);
+    let Some(symbol) = doubt.or_else(|| sender_symbol(facts.sender)) else {
         return Avatar::new(name.to_owned(), AVATAR).into_any_element();
     };
     div()

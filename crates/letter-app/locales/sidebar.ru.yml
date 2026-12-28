@@ -34,13 +34,14 @@ status:
     few: Проверены %{count} ящика
     many: Проверены %{count} ящиков
   some_read: Проверено %{read} из %{total}
+  few_read: Проверено %{read} из %{total}
   of_mailboxes:
     one: '%{count} ящика'
     few: '%{count} ящиков'
     many: '%{count} ящиков'
   ago: '%{time} назад'
   just_now: только что
-  oldest: самый давний %{time} назад
+  oldest: 'самый давний: %{time}'
 due:
   none: без срока
   unsure: срок неточный

@@ -120,7 +120,13 @@ fn answer(file: &CaseFile) -> Line {
     let set = file.organisation.as_ref().map(|known| known.answer_way);
     let is_set = set.is_some_and(|way| way != AnswerWay::Unknown);
     let way = file.answer_way();
-    let mut line = Line::new("card.answer", answer_words(way));
+    let is_both = file.takes_mail_too();
+    let words = if is_both {
+        t!("card.in_panel_or_mail").into_owned()
+    } else {
+        answer_words(way)
+    };
+    let mut line = Line::new("card.answer", words);
     if matches!(file.case.content.party, Party::Organisation(_)) {
         line.correction = Some(Correction::AnswerWay);
     }
@@ -128,6 +134,8 @@ fn answer(file: &CaseFile) -> Line {
         line.notes.push(t!("card.set_by_you").into_owned());
         return line;
     }
+    // Of two ways the one that would be doubted is proved.
+    let way = if is_both { AnswerWay::Mail } else { way };
     if let Some((source, words)) = found(file, |what| *what == What::AnswerWay(way)) {
         line.quote = Some(quoted(&words));
         line.source = Some(source);
@@ -194,6 +202,18 @@ fn sender(file: &CaseFile) -> Line {
         line.notes.push(t!("card.not_confirmed").into_owned());
     }
     line
+}
+
+impl CaseFile {
+    /// The mail names the panel and an answer by mail, and the user has not
+    /// said which one counts.
+    pub(super) fn takes_mail_too(&self) -> bool {
+        let set = self.organisation.as_ref().map(|known| known.answer_way);
+        let names = |way| found(self, |what| *what == What::AnswerWay(way)).is_some();
+        set.is_none_or(|way| way == AnswerWay::Unknown)
+            && names(AnswerWay::Panel)
+            && names(AnswerWay::Mail)
+    }
 }
 
 /// The newest words that say something, with their place.

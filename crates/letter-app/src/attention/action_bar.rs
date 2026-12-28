@@ -14,6 +14,8 @@ use crate::{
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Decision {
     Done,
+    /// Done for a mail that was unclear: read, and it asks for nothing.
+    Clear,
     Later,
     NeedsMe,
     StayVisible,
@@ -24,6 +26,7 @@ impl Decision {
     pub fn label(self) -> SharedString {
         let key = match self {
             Self::Done => "act.done",
+            Self::Clear => "act.clear",
             Self::Later => "act.later",
             Self::NeedsMe => "act.needs_me",
             Self::StayVisible => "act.stay_visible",
@@ -34,7 +37,7 @@ impl Decision {
 
     pub fn key(self) -> &'static str {
         match self {
-            Self::Done => "D",
+            Self::Done | Self::Clear => "D",
             Self::Later => "L",
             Self::NeedsMe => "N",
             Self::StayVisible => "S",
@@ -44,7 +47,7 @@ impl Decision {
 
     fn icon(self) -> IconName {
         match self {
-            Self::Done => IconName::Check,
+            Self::Done | Self::Clear => IconName::Check,
             Self::Later => IconName::Clock,
             Self::NeedsMe => IconName::Bookmark,
             Self::StayVisible => IconName::Eye,
@@ -54,7 +57,7 @@ impl Decision {
 
     pub fn carry_out(self, session: &mut Session, cx: &mut Context<Session>) {
         match self {
-            Self::Done => session.finish_current(cx),
+            Self::Done | Self::Clear => session.finish_current(cx),
             Self::Later => session.ask_about_current(Asking::UntilWhen, cx),
             Self::NeedsMe => session.raise_current(cx),
             Self::StayVisible => session.keep_current_visible(cx),

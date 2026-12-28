@@ -17,6 +17,7 @@ why:
   loading: "looking how far it reaches…"
   no_reason: "No reason was noted for this mail."
 reason:
+  loss_by_date: "threatens a loss by a date: %{words}"
   loss: "threatens a loss: %{words}"
   date: "names a date: %{words}"
   quote: "“%{words}”"
@@ -29,7 +30,7 @@ reason:
     few: "you wrote to them %{count} times"
     many: "you wrote to them %{count} times"
   new_text: "never sent this text before"
-  undecided: "you have not decided about this text, time %{times}"
+  undecided: "%{times} messages like this so far, and you have not decided about them"
   open_usual: "open for %{time}, usually %{usual}"
   open: "open for %{time}, no end reported"
   not_delivered: "your mail did not arrive: %{reason}"

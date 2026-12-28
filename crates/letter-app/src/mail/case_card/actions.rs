@@ -97,14 +97,26 @@ impl Action {
             .focus_visible(|style| style.shadow(focus_ring(palette.accent, palette.surface)))
             .on_click(cx.listener(move |this, _, window, cx| act(this, window, cx)))
             .child(icon(self.icon, dp(16.), text))
-            .child(div().min_w_0().flex_1().child(self.label))
-            .children(self.note.map(|note| {
+            // A note without room beside the label goes below it.
+            .child(
                 div()
-                    .type_note()
-                    .font_weight(FontWeight::NORMAL)
-                    .text_color(muted)
-                    .child(note)
-            }))
+                    .min_w_0()
+                    .flex_1()
+                    .flex()
+                    .flex_wrap()
+                    .items_center()
+                    .gap_x(dp(8.))
+                    .child(div().flex_auto().whitespace_nowrap().child(self.label))
+                    .children(self.note.map(|note| {
+                        div()
+                            .flex_none()
+                            .whitespace_nowrap()
+                            .type_note()
+                            .font_weight(FontWeight::NORMAL)
+                            .text_color(muted)
+                            .child(note)
+                    })),
+            )
             .child(
                 div()
                     .min_w(dp(12.))
@@ -123,7 +135,8 @@ impl Reader {
         let who = who.map_or(&file.case.content.who, |known| &known.name);
         let way = file.answer_way();
         let is_by_mail = way == AnswerWay::Mail;
-        let is_in_panel = way == AnswerWay::Panel;
+        let is_both = file.takes_mail_too();
+        let is_in_panel = way == AnswerWay::Panel && !is_both;
         let has_panel = file.panel().is_some();
         let is_organisation = matches!(file.case.content.party, Party::Organisation(_));
 
@@ -134,7 +147,7 @@ impl Reader {
                 t!("card.open_panel", who = who),
             )
             .key("O")
-            .show(!is_by_mail, cx, |this, _, cx| {
+            .show(!is_by_mail && !is_both, cx, |this, _, cx| {
                 this.act(Session::open_panel, cx)
             })
         });
@@ -164,7 +177,10 @@ impl Reader {
                 this.focus_reply(window, cx)
             });
         let later = self.later_action(file, cx);
-        let actions = if is_in_panel || has_panel && !is_by_mail {
+        let actions = if is_both {
+            // Both ways count the same, so neither one stands out.
+            [panel, Some(reply), Some(done), Some(later), save_panel]
+        } else if is_in_panel || has_panel && !is_by_mail {
             [panel, save_panel, Some(done), Some(reply), Some(later)]
         } else {
             [Some(reply), Some(done), Some(later), panel, save_panel]

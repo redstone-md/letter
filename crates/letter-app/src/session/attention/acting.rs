@@ -19,8 +19,9 @@ use crate::{
 };
 
 impl Session {
-    /// Closes a case, or ends the wait for an answer. Other mail is no case,
-    /// and saying so must not change anything.
+    /// Closes a case, ends the wait for an answer, or says that one unclear
+    /// mail is clear now. Other mail asks for nothing, and saying so must not
+    /// change anything.
     pub fn finish_current(&mut self, cx: &mut Context<Self>) {
         let Some(item) = self.shown_item() else {
             return;
@@ -33,12 +34,13 @@ impl Session {
         self.offer(offer);
     }
 
-    /// Whether it is an open case, or waits for an answer or a date.
+    /// Whether it is an open case, unclear, or waits for an answer or a date.
     pub(super) fn is_unsettled(&self, item: &ReturnItem) -> bool {
         let board = &self.attention.board;
         let is_asked = |key: &MessageKey| board.asked.iter().any(|row| row.key == *key);
         self.open_case(item).is_some()
             || board.later.iter().any(|row| row.item == *item)
+            || self.attention.unclear_entry(item).is_some()
             || matches!(item, ReturnItem::Mail(key) if is_asked(key))
     }
 
@@ -131,16 +133,36 @@ impl Session {
         cases.find(|case| ReturnItem::Case(case.id) == *item)
     }
 
+    /// Whether the list holds nothing but spam.
+    pub fn shows_spam(&self) -> bool {
+        matches!(
+            self.mail.scope,
+            MailScope::Place {
+                place: Place::Spam,
+                ..
+            } | MailScope::Role {
+                role: FolderRole::Spam,
+                ..
+            }
+        ) && self.mail.query.is_empty()
+    }
+
     pub fn is_among_spam(&self) -> bool {
         let Some(id) = self.current_message().filter(|_| self.page == Page::Mail) else {
             return false;
         };
-        if matches!(self.mail.scope, MailScope::Place { place, .. } if place == Place::Spam) {
+        if self.shows_spam() {
             return true;
         }
         let mail = &self.mail;
         let open = mail.thread.iter().find(|message| message.id == id);
         let listed = mail.messages.iter().find(|message| message.id == id);
+        let is_aside = |place: Place| place == Place::Spam;
+        if open.is_some_and(|mail| is_aside(mail.place))
+            || listed.is_some_and(|mail| is_aside(mail.place))
+        {
+            return true;
+        }
         let folder = open
             .map(|message| message.folder)
             .or(listed.map(|message| message.folder));

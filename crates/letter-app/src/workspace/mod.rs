@@ -21,4 +21,5 @@ pub use actions::{
     ShowAccounts, ShowDrafts, ShowLater, ShowMail, ShowMessenger, ShowNow, ShowSettings,
     ShowUnclear, StayVisible, Synchronize, ToggleSidebar, ToggleStar, Undo, Why,
 };
+pub use sidebar::sidebar_width;
 pub use view::{KEY_CONTEXT, Workspace};

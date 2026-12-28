@@ -26,6 +26,7 @@ mod invitation;
 mod meeting;
 mod recurrence;
 mod rows;
+mod short;
 mod stripes;
 mod time_line;
 
@@ -47,6 +48,8 @@ pub struct CaseCard {
     /// The value that was clicked; a second click corrects it.
     pub pinned: Option<MarkId>,
     pub editing: Option<Editing>,
+    /// Shown whole above a text that has no room beside it.
+    pub is_unfolded: bool,
 }
 
 impl CaseCard {
@@ -173,12 +176,11 @@ fn state_head(symbol: IconName, title: &str, note: impl Into<String>, cx: &App) 
         .into_any_element()
 }
 
-fn time_left(file: &CaseFile, cx: &App) -> AnyElement {
-    let palette = Palette::of(cx);
+/// How the time that is left is said, and until when.
+fn time_words(file: &CaseFile) -> (String, String) {
     let now = Utc::now();
     let content = &file.case.content;
     let at = content.due.as_ref().and_then(|due| due.at);
-    let due = file.time_left(now);
     let is_counting = content.has_countdown;
     let (title, note) = match at {
         Some(at) => {
@@ -197,6 +199,15 @@ fn time_left(file: &CaseFile, cx: &App) -> AnyElement {
         ),
         None => (t!("card.no_date"), String::new()),
     };
+    (title.into_owned(), note)
+}
+
+fn time_left(file: &CaseFile, cx: &App) -> AnyElement {
+    let palette = Palette::of(cx);
+    let now = Utc::now();
+    let due = file.time_left(now);
+    let is_counting = file.case.content.has_countdown;
+    let (title, note) = time_words(file);
     let head = div()
         .flex()
         .items_center()
@@ -206,11 +217,7 @@ fn time_left(file: &CaseFile, cx: &App) -> AnyElement {
             div()
                 .flex_1()
                 .min_w_0()
-                .child(
-                    div()
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .child(title.into_owned()),
-                )
+                .child(div().font_weight(FontWeight::SEMIBOLD).child(title))
                 .when(!note.is_empty(), |this| {
                     this.child(div().text_color(palette.muted).child(note))
                 }),

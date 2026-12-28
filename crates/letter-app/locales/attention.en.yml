@@ -23,6 +23,7 @@ thing:
   older_unread: "older unread"
   not_confirmed: "sender not confirmed"
 act:
+  clear: "Read, all clear"
   done: "Done"
   later: "Later"
   needs_me: "Needs me"
@@ -96,7 +97,7 @@ claim:
     one: "%{count} message came and was not examined yet."
     few: "%{count} messages came and were not examined yet."
     many: "%{count} messages came and were not examined yet."
-  unexamined_hint: "Letter tries again by itself. They stand in Unclear."
+  unexamined_hint: "Letter tries again by itself."
   catching_up: "Letter was closed from %{from} to %{to}. Checked %{read} of %{total}."
   not_read:
     one: "Nothing in %{count} mailbox."
@@ -127,9 +128,13 @@ group:
     few: "%{count} mails with this text"
     many: "%{count} mails with this text"
   first_seen:
-    one: "%{count} notice, seen for the first time"
-    few: "%{count} different notices, seen for the first time"
-    many: "%{count} different notices, seen for the first time"
+    one: "%{count} kind of notice, new"
+    few: "%{count} kinds of notices, new"
+    many: "%{count} kinds of notices, new"
+  messages:
+    one: "%{count} message"
+    few: "%{count} messages"
+    many: "%{count} messages"
   unconfirmed:
     one: "%{count} urgent mail, sender not confirmed"
     few: "%{count} urgent mails, sender not confirmed"
@@ -192,6 +197,7 @@ later:
   not_understood: "Write a day, a time or both."
   late_case: "The date of this case is near or has passed. It should not wait."
 bar:
+  done_mail: "Clear: only this message"
   done: "Done"
   back: "Back %{date}"
   back_or_answer: "Back %{date}, or when they answer"

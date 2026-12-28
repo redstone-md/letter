@@ -1,5 +1,6 @@
 use gpui::{
-    AnyElement, App, ClickEvent, ElementId, FontWeight, SharedString, Window, div, prelude::*, px,
+    AnyElement, App, ClickEvent, Div, ElementId, FontWeight, SharedString, Window, div, prelude::*,
+    px,
 };
 
 use crate::shared::{
@@ -141,7 +142,9 @@ impl RenderOnce for NavRow {
         };
         let indent = match kind {
             RowKind::View => 10.,
-            RowKind::Account => 10.,
+            // Room for the arrow, also where there is none: the stamps stay in
+            // their column on every page.
+            RowKind::Account => 26.,
             RowKind::Folder => 48.,
         };
         let is_foldable = self.disclosure.is_some();
@@ -199,20 +202,24 @@ impl RenderOnce for NavRow {
             .on_click(self.on_click)
             .map(|this| {
                 if is_rail {
-                    let dot = matches!(self.trailing, Trailing::Waiting(_)).then(|| {
-                        div()
-                            .absolute()
-                            .top(dp(4.))
-                            .right(dp(6.))
-                            .size(dp(8.))
-                            .rounded(px(2.))
-                            .bg(palette.sun)
-                    });
+                    let badge = match self.trailing {
+                        Trailing::Waiting(count) => Some(
+                            waiting_badge(count, palette)
+                                .absolute()
+                                .top(dp(-1.))
+                                .right(dp(-1.))
+                                .min_w(dp(16.))
+                                .h(dp(16.))
+                                .px(dp(3.))
+                                .type_note(),
+                        ),
+                        _ => None,
+                    };
                     return this
                         .justify_center()
                         .tooltip(Tooltip::of(spoken, self.key))
                         .child(symbol)
-                        .children(dot);
+                        .children(badge);
                 }
                 this.when(!is_foldable, |this| this.pl(dp(indent)))
                     .pr(dp(6.))
@@ -225,22 +232,29 @@ impl RenderOnce for NavRow {
     }
 }
 
+/// How many cases wait, as a yellow stamp.
+fn waiting_badge(count: u64, palette: Palette) -> Div {
+    div()
+        .flex()
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .rounded(px(3.))
+        .bg(palette.sun)
+        .text_color(palette.on_sun)
+        .font_weight(FontWeight::SEMIBOLD)
+        .child(grouped(count))
+}
+
 fn trailing(content: Trailing, palette: Palette) -> Option<AnyElement> {
     let plain = div().flex_none().pr(dp(4.)).font_weight(FontWeight::NORMAL);
     Some(
         match content {
             Trailing::Nothing => return None,
-            Trailing::Waiting(count) => div()
-                .flex_none()
+            Trailing::Waiting(count) => waiting_badge(count, palette)
                 .min_w(dp(22.))
                 .h(dp(20.))
-                .px(dp(6.))
-                .text_center()
-                .rounded(px(3.))
-                .bg(palette.sun)
-                .text_color(palette.on_sun)
-                .font_weight(FontWeight::SEMIBOLD)
-                .child(grouped(count)),
+                .px(dp(6.)),
             Trailing::Count(count) => plain.child(grouped(count)),
             Trailing::Lost(text) => plain
                 .type_note()

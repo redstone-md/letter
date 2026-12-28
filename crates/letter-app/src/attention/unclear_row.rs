@@ -1,14 +1,14 @@
 //! A line of Unclear on Now, with the same columns as a case.
 
 use gpui::{App, Entity, SharedString, Window, div, prelude::*};
-use letter_attention::{Reason, ReasonValue, ReturnItem};
+use letter_attention::{ReasonValue, ReturnItem};
 use rust_i18n::t;
 
 use super::{
     action_bar::Decision,
     group_words::group_words,
     row_frame::{Columns, reasons_beside, row_frame},
-    statements::{in_row, of_unclear},
+    statements::{doubt_symbol, in_row, of_unclear},
 };
 use crate::{
     accounts::account_stamp,
@@ -24,31 +24,31 @@ use crate::{
     },
 };
 
-/// Everything that a row of Unclear offers.
-pub const DECISIONS: [Decision; 4] = [
-    Decision::NeedsMe,
-    Decision::StayVisible,
-    Decision::Spam,
-    Decision::Later,
-];
+/// What can be decided about an unclear mail. "Stay visible" speaks of a text
+/// that comes again and again, so only notices offer it; its key always works.
+pub fn decisions(row: &UnclearRow) -> impl Iterator<Item = Decision> {
+    let is_notice = row.reasons.iter().any(|reason| {
+        matches!(
+            reason.value,
+            ReasonValue::NeverSentBefore | ReasonValue::Undecided { .. }
+        )
+    });
+    [
+        Some(Decision::NeedsMe),
+        Some(Decision::Clear),
+        is_notice.then_some(Decision::StayVisible),
+        Some(Decision::Spam),
+        Some(Decision::Later),
+    ]
+    .into_iter()
+    .flatten()
+}
 
 /// One mail, or a group as one line that says how many it holds.
 #[derive(IntoElement)]
 pub struct UnclearLine {
     pub session: Entity<Session>,
     pub entry: UnclearEntry,
-}
-
-/// What kind of doubt it is, on every list the same.
-pub fn doubt_symbol(reasons: &[Reason]) -> IconName {
-    let has = |value: &ReasonValue| reasons.iter().any(|reason| reason.value == *value);
-    if has(&ReasonValue::SenderNotConfirmed) || has(&ReasonValue::SenderContradicted) {
-        IconName::Spam
-    } else if has(&ReasonValue::FirstMail) {
-        IconName::UserPlus
-    } else {
-        IconName::Question
-    }
 }
 
 impl RenderOnce for UnclearLine {
@@ -75,7 +75,7 @@ impl RenderOnce for UnclearLine {
                     words
                 };
                 (
-                    doubt_symbol(&row.reasons),
+                    doubt_symbol(&row.reasons).unwrap_or(IconName::Question),
                     row.who.clone(),
                     subject(&row),
                     words,
@@ -92,7 +92,8 @@ impl RenderOnce for UnclearLine {
         });
         let is_active = is_focused || hover.is_over();
         let ends = if is_active && !is_group {
-            let buttons = DECISIONS.map(|decision| decision.icon_button(&self.session, &item));
+            let buttons = decisions(&row);
+            let buttons = buttons.map(|decision| decision.icon_button(&self.session, &item));
             div().gap(dp(4.)).children(buttons)
         } else {
             div()

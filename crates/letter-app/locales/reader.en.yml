@@ -13,6 +13,7 @@ pictures:
   show: Show
   trust: Always from this sender
 card:
+  whole: "Whole card"
   until: "Until"
   otherwise: "Otherwise"
   answer: "Answer"
@@ -38,7 +39,8 @@ card:
   set_by_you: "you chose this"
   arrival_unsure: "it is not certain when the mail arrived"
   by_mail: "by mail"
-  in_panel: "in their panel, not by mail"
+  in_panel: "in their panel"
+  in_panel_or_mail: "in their panel or by mail"
   way_unknown: "the mail does not say where"
   quote: "“%{words}”"
   first_mail: "first mail of this case"

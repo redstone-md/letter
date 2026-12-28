@@ -1,7 +1,7 @@
 //! The open thread with its card: beside the text where there is room, above
 //! it elsewhere.
 
-use gpui::{AnyElement, Context, Div, Pixels, SharedString, Window, canvas, div, prelude::*, px};
+use gpui::{AnyElement, Context, Div, Pixels, SharedString, Window, canvas, div, prelude::*};
 use letter_core::TextPart;
 use letter_mail::Message;
 use rust_i18n::t;
@@ -37,21 +37,11 @@ impl Reader {
         })
     }
 
-    /// What stands beside the text: the card of the thread, and for a mail that
-    /// is not clear the reasons.
-    fn side_cards(
-        &mut self,
-        selected: &Message,
-        thread: &[Message],
-        cx: &mut Context<Self>,
-    ) -> Option<Div> {
+    /// Why a mail is not clear, and what settles it.
+    fn doubts(&self, selected: &Message, cx: &Context<Self>) -> Option<Div> {
         let attention = &self.session.read(cx).attention;
-        let row = attention.unclear_row(&selected.key).cloned();
-        let doubts = row.map(|row| Self::doubts_card(&row, cx));
-        let card = self.side_card(thread, cx);
-        let is_any = card.is_some() || doubts.is_some();
-        let column = div().flex().flex_col().gap(dp(16.));
-        is_any.then(|| column.children(card).children(doubts))
+        let row = attention.unclear_row(&selected.key).cloned()?;
+        Some(Self::doubts_card(&row, cx))
     }
 
     /// The card of the thread. An invitation takes the place of its case, unless
@@ -98,11 +88,6 @@ impl Reader {
         self.width.unwrap_or_else(assumed) >= dp(ROOMY).to_pixels(rem)
     }
 
-    pub(super) fn has_wide_toolbar(&self, cx: &gpui::App) -> bool {
-        let width = self.width.unwrap_or_default();
-        !self.session.read(cx).is_cramped && width >= px(ROOMY)
-    }
-
     fn measure(cx: &Context<Self>) -> impl IntoElement + use<> {
         let reader = cx.entity().downgrade();
         canvas(
@@ -143,7 +128,7 @@ impl Reader {
         &mut self,
         selected: &Message,
         thread: &[Message],
-        card_above: Option<Div>,
+        (above, below): (Option<Div>, Option<Div>),
         cx: &mut Context<Self>,
     ) -> Div {
         let last = thread.len().saturating_sub(1);
@@ -164,9 +149,10 @@ impl Reader {
             .px(dp(24.))
             .pt(dp(24.))
             .pb(dp(16.))
-            .children(card_above.map(|card| card.max_w(dp(TEXT)).pb(dp(20.))))
             .child(self.title(selected, cx))
+            .children(above.map(|card| card.max_w(dp(TEXT)).pb(dp(20.))))
             .children(messages)
+            .children(below.map(|card| card.max_w(dp(TEXT)).mt(dp(20.))))
     }
 
     /// A key that opens another mail must act on the next frame, so the page
@@ -174,15 +160,21 @@ impl Reader {
     fn page(&mut self, selected: &Message, window: &Window, cx: &mut Context<Self>) -> Div {
         let thread = self.session.read(cx).mail.thread.clone();
         self.lines.clear();
-        let card = self.side_cards(selected, &thread, cx);
-        let is_beside = card.is_some() && self.is_roomy(window, cx);
+        let card = self.side_card(&thread, cx);
+        let doubts = self.doubts(selected, cx);
+        let is_any = card.is_some() || doubts.is_some();
+        let is_beside = is_any && self.is_roomy(window, cx);
         let column = is_beside.then(|| self.card_width(window));
-        let (beside, above) = if is_beside {
-            (card, None)
+        let (beside, above, below) = if is_beside {
+            let column = div().flex().flex_col().gap(dp(16.));
+            (Some(column.children(card).children(doubts)), None, None)
         } else {
-            (None, card)
+            // What it is about and from whom comes first there, so the card is
+            // one line until it is wanted whole.
+            let short = self.short_card(cx).filter(|_| !self.card.is_unfolded);
+            (None, short.or(card), doubts)
         };
-        let text = self.letter_column(selected, &thread, above, cx);
+        let text = self.letter_column(selected, &thread, (above, below), cx);
         let scrolled = div()
             .id("letter")
             .size_full()
@@ -256,7 +248,7 @@ impl Render for Reader {
             .flex_col()
             .type_body()
             .child(Self::measure(cx))
-            .child(self.toolbar(&selected, cx))
+            .child(self.toolbar(&selected, window, cx))
             .children(module_panel(&self.session, cx))
             .child(page)
             .children(self.show_link_card(window, cx))

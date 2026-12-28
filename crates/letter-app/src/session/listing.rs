@@ -110,7 +110,9 @@ impl Session {
                 .map(|open| (open.chat.account.clone(), open.chat.key.clone())),
             selected: self.mail.selected,
             left_out: match self.mail.scope {
-                MailScope::Unread { .. } => self.attention.board.standing_keys(),
+                MailScope::Unread { .. } if !self.is_unread_only() => {
+                    self.attention.board.standing_keys()
+                }
                 _ => HashSet::new(),
             },
         }
@@ -145,12 +147,34 @@ impl Session {
         self.apply(request, result);
     }
 
+    /// Among unread mail the one that is open stays until the next one is, or
+    /// the list would jump under the pointer.
+    fn keep_open_row(&self, key: &ListKey, snapshot: &mut Snapshot) {
+        let is_same = self.mail.listed.as_ref() == Some(key);
+        let open = self.mail.selected.filter(|_| self.mail.is_reading);
+        let Some(open) = open.filter(|_| is_same && self.is_unread_only()) else {
+            return;
+        };
+        let rows = &mut snapshot.messages;
+        let place = rows.partition_point(|row| row.id > open);
+        let was = self.mail.messages.iter().find(|row| row.id == open);
+        if let Some(was) = was.filter(|_| rows.get(place).is_none_or(|row| row.id != open)) {
+            let mut row = was.clone();
+            row.state.seen = true;
+            snapshot
+                .facts
+                .extend(self.mail.facts.get(&open).map(|facts| (open, *facts)));
+            rows.insert(place, row);
+        }
+    }
+
     fn apply(&mut self, request: Request, result: anyhow::Result<Snapshot>) {
         let mut snapshot = match result {
             Ok(snapshot) => snapshot,
             Err(error) => return self.report(error),
         };
         self.mail.readings += 1;
+        self.keep_open_row(&request.key, &mut snapshot);
         self.mail.is_cut = snapshot.is_cut;
         snapshot
             .messages

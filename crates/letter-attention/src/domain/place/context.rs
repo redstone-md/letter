@@ -5,7 +5,7 @@ use letter_core::{Gap, PortError, SourceRange};
 
 use super::decisions::Decisions;
 use crate::{
-    domain::cases::Joined,
+    domain::{cases::Joined, mask, phrase},
     model::{
         deadline::{Deadline, DeadlineBasis},
         evidence::Evidence,
@@ -208,23 +208,28 @@ impl<'a> Context<'a> {
             .any(|gap| !matches!(gap, Gap::File(_)))
     }
 
-    /// The words of a finding. A range that does not fit loses the words, not
-    /// the finding.
+    /// The words of a finding, as they stand at its place. A range that does
+    /// not fit loses the words, not the finding.
     pub fn quote(&self, source: SourceRange) -> String {
-        let words = self
-            .evidence
-            .content
-            .text_of(source.part)
-            .and_then(|text| text.get(source.start..source.end))
-            .unwrap_or(&self.evidence.content.subject);
-        let words = crate::domain::mask::one_line(words);
-        crate::domain::mask::within(&words, MAX_QUOTE).to_owned()
+        self.words(source, |text| text.get(source.start..source.end))
     }
 
+    fn words(&self, source: SourceRange, cut: impl Fn(&str) -> Option<&str>) -> String {
+        let text = self.evidence.content.text_of(source.part);
+        let words = text.and_then(cut).unwrap_or(&self.evidence.content.subject);
+        let words = mask::one_line(words);
+        mask::within(&words, MAX_QUOTE).to_owned()
+    }
+
+    /// A reason in the words of the mail, which stands alone and therefore is a
+    /// whole phrase.
     pub fn quoted(&self, rule: Rule, source: SourceRange) -> Reason {
+        let phrase = self.words(source, |text| {
+            phrase::around(text, source.start..source.end)
+        });
         Reason {
             rule,
-            value: ReasonValue::Quote(self.quote(source)),
+            value: ReasonValue::Quote(phrase),
             source: Some(source),
         }
     }

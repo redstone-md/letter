@@ -186,7 +186,7 @@ pub fn failure_words(mailbox: &Mailbox) -> Vec<String> {
 
 /// How many mailboxes were read, and how long ago at worst.
 pub fn summary(session: &Session) -> String {
-    let (count, age) = summary_parts(session);
+    let (count, age) = parts(session, "status.some_read");
     [Some(count), age]
         .into_iter()
         .flatten()
@@ -196,6 +196,10 @@ pub fn summary(session: &Session) -> String {
 
 /// The same in two parts, for a place with two short lines.
 pub fn summary_parts(session: &Session) -> (String, Option<String>) {
+    parts(session, "status.few_read")
+}
+
+fn parts(session: &Session, some_read: &str) -> (String, Option<String>) {
     let total = session.accounts.len() as u64;
     if total == 0 {
         return (t!("status.no_accounts").into_owned(), None);
@@ -208,12 +212,12 @@ pub fn summary_parts(session: &Session) -> (String, Option<String>) {
     let count = if read == total {
         plural("status.all_read", total)
     } else {
-        t!(
-            "status.some_read",
-            read = read,
-            total = plural("status.of_mailboxes", total)
-        )
-        .into_owned()
+        let all = if some_read == "status.some_read" {
+            plural("status.of_mailboxes", total)
+        } else {
+            total.to_string()
+        };
+        t!(some_read, read = read, total = all).into_owned()
     };
     let Some(oldest) = health.oldest else {
         return (count, None);

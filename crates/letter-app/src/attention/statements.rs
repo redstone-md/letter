@@ -53,23 +53,34 @@ pub fn said(reasons: &[Reason]) -> Vec<Statement> {
     for reason in doubts {
         add(&mut lines, reason);
     }
+    let quoted = |rule| {
+        let same = others.iter().filter(move |reason| reason.rule == rule);
+        distinct(same.copied(), "")
+    };
+    let losses = quoted(Rule::Loss);
+    let mut dates = quoted(Rule::DateAndRequest);
+    let named = dates.len();
+    dates.retain(|date| {
+        let date = tokens(date);
+        !losses.iter().any(|loss| overlap(&tokens(loss), &date))
+    });
+    let loss_key = if dates.len() < named {
+        "reason.loss_by_date"
+    } else {
+        "reason.loss"
+    };
     let mut told = HashSet::new();
     for reason in &others {
-        let key = match (reason.rule, &reason.value) {
-            (Rule::Loss, ReasonValue::Quote(_)) => "reason.loss",
-            (Rule::DateAndRequest, ReasonValue::Quote(_)) => "reason.date",
+        let (key, quotes) = match (reason.rule, &reason.value) {
+            (Rule::Loss, ReasonValue::Quote(_)) => (loss_key, &losses),
+            (Rule::DateAndRequest, ReasonValue::Quote(_)) => ("reason.date", &dates),
             _ => {
                 add(&mut lines, reason);
                 continue;
             }
         };
-        if told.insert(reason.rule) {
-            let same = others.iter().filter(|other| other.rule == reason.rule);
-            let quotes: Vec<_> = distinct(same.copied(), "")
-                .into_iter()
-                .take(QUOTES)
-                .map(quote)
-                .collect();
+        if told.insert(reason.rule) && !quotes.is_empty() {
+            let quotes: Vec<_> = quotes.iter().take(QUOTES).copied().map(quote).collect();
             lines.push(Statement {
                 symbol: symbol(reason),
                 words: t!(key, words = quotes.join(", ")).into_owned(),
@@ -103,6 +114,16 @@ fn symbol(reason: &Reason) -> IconName {
         (_, Rule::MyThread | Rule::MyMailFailed) => IconName::Reply,
         (_, Rule::Decision | Rule::YourPins) => IconName::Check,
         _ => IconName::Info,
+    }
+}
+
+/// What is doubtful about a sender, on every list the same.
+pub fn doubt_symbol(reasons: &[Reason]) -> Option<IconName> {
+    let has = |value: &ReasonValue| reasons.iter().any(|reason| reason.value == *value);
+    if has(&ReasonValue::SenderNotConfirmed) || has(&ReasonValue::SenderContradicted) {
+        Some(IconName::Spam)
+    } else {
+        has(&ReasonValue::FirstMail).then_some(IconName::UserPlus)
     }
 }
 

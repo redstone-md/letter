@@ -9,6 +9,7 @@ use crate::{
         palette::Palette,
         ui::{dp, float_shadow},
     },
+    workspace::sidebar_width,
 };
 
 pub const WIDTH: f32 = 560.;
@@ -23,6 +24,7 @@ pub fn frame(
     cx: &gpui::App,
 ) -> AnyElement {
     let palette = Palette::of(cx);
+    let state = session.read(cx);
     let session = session.clone();
     let sheet = sheet
         .id("sheet")
@@ -52,6 +54,8 @@ pub fn frame(
         .inset_0()
         .occlude()
         .p(dp(24.))
+        // The middle of the page, not of the window. The page ends 8 before it.
+        .pl(dp(sidebar_width(state) + 16.))
         .flex()
         .items_center()
         .justify_center()

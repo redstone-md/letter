@@ -7,12 +7,14 @@ use gpui::Context;
 use letter_accounts::AccountId;
 use letter_attention::ReturnItem;
 use letter_core::Place;
-use letter_mail::{MailScope, MessageSummary};
+use letter_mail::{FolderRole, MailScope, MessageSummary};
 use letter_settings::{MailMode, StartSettings};
 use rust_i18n::t;
 
 use super::{Page, Session, attention_state::Board, start::Start};
 
+/// "Unread from before then" is all unread mail.
+const EVERY: DateTime<Utc> = DateTime::<Utc>::MAX_UTC;
 /// "Found just now" stands for so long.
 const JUST_NOW: TimeDelta = TimeDelta::minutes(10);
 
@@ -163,6 +165,37 @@ impl Session {
         };
         self.change_settings(cx, |settings| settings.mode = MailMode::Mail);
         self.open_scope(MailScope::Unread { account, before }, cx);
+    }
+
+    /// Every unread mail but spam, of one account or of all.
+    pub fn all_unread(&self, account: Option<&AccountId>) -> u64 {
+        let total = &self.attention.board.unread.total;
+        match account {
+            Some(account) => total.get(account).copied().unwrap_or_default(),
+            None => total.values().sum(),
+        }
+    }
+
+    /// Whether the list shows all unread mail and nothing else.
+    pub fn is_unread_only(&self) -> bool {
+        matches!(self.mail.scope, MailScope::Unread { before, .. } if before == EVERY)
+    }
+
+    /// Narrows the inbox to unread mail, or widens it again.
+    pub fn toggle_unread(&mut self, cx: &mut Context<Self>) {
+        let account = self.mail.account_filter.clone();
+        let scope = if self.is_unread_only() {
+            MailScope::Role {
+                account,
+                role: FolderRole::Inbox,
+            }
+        } else {
+            MailScope::Unread {
+                account,
+                before: EVERY,
+            }
+        };
+        self.open_scope(scope, cx);
     }
 
     /// Notes which cases old mail brought here after the counting began. Not

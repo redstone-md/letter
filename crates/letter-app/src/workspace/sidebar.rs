@@ -37,6 +37,11 @@ pub struct Sidebar {
     folds: HashMap<Option<AccountId>, bool>,
 }
 
+/// How wide the desk stands beside the sheet.
+pub fn sidebar_width(session: &Session) -> f32 {
+    if session.has_rail() { RAIL } else { WIDTH }
+}
+
 impl Sidebar {
     pub fn new(
         session: Entity<Session>,
@@ -234,11 +239,17 @@ impl Render for Sidebar {
             .gap(dp(6.))
             .mt(dp(4.))
             .mb(dp(12.))
-            .when(is_rail, |this| this.justify_center())
+            .when(is_rail, |this| {
+                let search = IconButton::new("search", IconName::Search, t!("action.search"))
+                    .key(shortcut("F"))
+                    .on_desk()
+                    .on_click(|_, window, cx| window.dispatch_action(Box::new(Search), cx));
+                this.flex_col().items_center().child(search)
+            })
             .when(!is_rail, |this| this.child(self.search_field(cx)))
             .child(Self::compose_button(cx));
         div()
-            .w(dp(if is_rail { RAIL } else { WIDTH }))
+            .w(dp(sidebar_width(session)))
             .h_full()
             .px(dp(8.))
             .pb(dp(8.))

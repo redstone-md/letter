@@ -13,7 +13,7 @@ use super::{
     group_words::group_words,
     page_top::page_top,
     unclear_group::GroupRow,
-    unclear_row::DECISIONS,
+    unclear_row::decisions,
     unclear_text::{Excerpt, read_excerpt},
 };
 use crate::{
@@ -143,7 +143,13 @@ impl UnclearPage {
             .into_any_element()
     }
 
-    fn foot(&self, item: &ReturnItem, next: &[UnclearRow], cx: &Context<Self>) -> Div {
+    fn foot(
+        &self,
+        item: &ReturnItem,
+        row: &UnclearRow,
+        next: &[UnclearRow],
+        cx: &Context<Self>,
+    ) -> Div {
         let palette = Palette::of(cx);
         let session = &self.session;
         let why = {
@@ -169,7 +175,7 @@ impl UnclearPage {
             .border_t_1()
             .border_color(palette.border)
             .bg(palette.raised)
-            .children(DECISIONS.map(|decision| decision.button(session, item)))
+            .children(decisions(row).map(|decision| decision.button(session, item)))
             .child(div().w(dp(8.)))
             .child(Button::new("why", t!("act.why")).key("W").on_click(why))
             .child(
@@ -226,8 +232,8 @@ impl Render for UnclearPage {
             Some(entry) => self.group(&entry, cx),
             None => self.single(&rows[index], cx),
         };
-        let next: Vec<_> = rows.into_iter().skip(index + 1).take(AHEAD).collect();
+        let next: Vec<_> = rows.iter().skip(index + 1).take(AHEAD).cloned().collect();
         page.child(div().flex_1().min_h_0().child(body))
-            .child(self.foot(&item, &next, cx))
+            .child(self.foot(&item, &rows[index], &next, cx))
     }
 }

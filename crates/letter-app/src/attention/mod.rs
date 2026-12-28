@@ -39,4 +39,5 @@ pub use now::NowPage;
 pub use reason_list::{doubts, why_here};
 pub use reminders::remind;
 pub use sheet::{Sheets, bind_keys};
+pub use statements::doubt_symbol;
 pub use unclear::UnclearPage;

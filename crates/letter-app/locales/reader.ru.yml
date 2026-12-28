@@ -13,6 +13,7 @@ pictures:
   show: Показать
   trust: Всегда от этого отправителя
 card:
+  whole: "Вся карточка"
   until: "До"
   otherwise: "Иначе"
   answer: "Ответить"
@@ -38,7 +39,8 @@ card:
   set_by_you: "это выбрали вы"
   arrival_unsure: "неизвестно точно, когда письмо пришло"
   by_mail: "письмом"
-  in_panel: "в их панели, не письмом"
+  in_panel: "в их панели"
+  in_panel_or_mail: "в их панели или письмом"
   way_unknown: "в письме не сказано где"
   quote: "«%{words}»"
   first_mail: "первое письмо"

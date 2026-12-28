@@ -35,7 +35,10 @@ fn words(receipt: &Receipt, who: Option<&str>) -> String {
         .last()
         .filter(|target| !matches!(target, Target::Mail(_) | Target::Case(_)));
     match &receipt.command {
-        Command::Done => t!("bar.done").into_owned(),
+        Command::Done => match &receipt.item {
+            ReturnItem::Mail(_) => t!("bar.done_mail").into_owned(),
+            ReturnItem::Case(_) => t!("bar.done").into_owned(),
+        },
         Command::Later(wait) => wait_words(wait),
         Command::NeedsMe => t!("bar.now_a_case").into_owned(),
         Command::AlwaysForward => match widest {

@@ -10,7 +10,8 @@ use super::{
 /// Which messages a list shows.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MailScope {
-    /// The folder with this role, in one account or in all of them.
+    /// The folder with this role, in one account or in all of them. The one for
+    /// spam also holds what Letter set aside and left in its folder.
     Role {
         account: Option<AccountId>,
         role: FolderRole,

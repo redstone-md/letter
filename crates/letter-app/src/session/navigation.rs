@@ -102,10 +102,31 @@ impl Session {
         self.reload(cx);
     }
 
+    /// From another page a search goes through all mail, whatever the lists
+    /// showed before. The field stands above the list while the sidebar has no
+    /// room for it.
+    pub fn prepare_search(&mut self, cx: &mut Context<Self>) {
+        self.widen_search(cx);
+        if self.has_rail() || !self.page.is_ground() {
+            self.show(Page::Mail, cx);
+            self.reload(cx);
+        }
+    }
+
+    fn widen_search(&mut self, cx: &mut Context<Self>) {
+        self.change_settings(cx, |settings| settings.mode = MailMode::Mail);
+        self.mail.account_filter = None;
+        self.mail.scope = MailScope::Role {
+            account: None,
+            role: FolderRole::Inbox,
+        };
+    }
+
     pub fn search(&mut self, query: &str, cx: &mut Context<Self>) {
         self.mail.query = query.to_owned();
         if !query.is_empty() && !self.shows_mail() {
             // The results stand in the list.
+            self.widen_search(cx);
             self.show(Page::Mail, cx);
         }
         self.reload(cx);

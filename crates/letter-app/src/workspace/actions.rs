@@ -69,8 +69,8 @@ impl Workspace {
             .on_action(cx.listener(|this, _: &Search, window, cx| {
                 // The field stands above the list while the sidebar is a rail.
                 this.update(cx, |session, cx| {
-                    if session.has_rail() || !session.page.is_ground() {
-                        session.show(Page::Mail, cx);
+                    if session.page != Page::Mail {
+                        session.prepare_search(cx);
                     }
                 });
                 this.list

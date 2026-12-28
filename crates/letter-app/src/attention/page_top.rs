@@ -36,7 +36,7 @@ pub fn page_top(session: &Entity<Session>, title: String, count: Option<String>,
         .child(icon(IconName::Back, dp(16.), palette.text))
         .child(t!("view.now").into_owned());
     div()
-        .h(dp(52.))
+        .h(dp(62.))
         .px(dp(24.))
         .flex()
         .flex_none()
@@ -46,6 +46,6 @@ pub fn page_top(session: &Entity<Session>, title: String, count: Option<String>,
         .border_color(palette.border)
         .type_body()
         .child(back)
-        .child(div().type_heading().child(title))
+        .child(div().type_title().child(title))
         .children(count.map(|count| div().text_color(palette.muted).child(count)))
 }

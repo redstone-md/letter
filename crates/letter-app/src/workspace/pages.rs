@@ -1,6 +1,6 @@
 use gpui::{AnimationExt, AnyElement, Context, Window, div, prelude::*, px};
 
-use super::{Workspace, view::SHEET_RADIUS};
+use super::{Workspace, sidebar::sidebar_width, view::SHEET_RADIUS};
 use crate::{
     session::{Page, Session},
     shared::{
@@ -113,6 +113,7 @@ impl Workspace {
                 .inset_0()
                 .occlude()
                 .p(dp(24.))
+                .pl(dp(sidebar_width(self.session.read(cx)) + 16.))
                 .flex()
                 .items_center()
                 .justify_center()

@@ -1,6 +1,6 @@
 use gpui::{Context, Div, SharedString, div, prelude::*, px};
 use letter_core::Place;
-use letter_mail::MailScope;
+use letter_mail::{FolderRole, MailScope};
 use letter_settings::Layout;
 use rust_i18n::t;
 
@@ -41,7 +41,9 @@ impl ListPane {
         let line = if is_wide {
             line.map(|this| match places {
                 Some(places) => this.child(places.flex_1()),
-                None => this.child(self.title(session, cx)),
+                None => this
+                    .child(self.title(session, cx))
+                    .children(self.unread_chip(cx)),
             })
             .when(has_search, |this| {
                 this.child(self.search_box(cx).w(dp(240.)).flex_none())
@@ -51,6 +53,7 @@ impl ListPane {
             })
         } else {
             line.child(self.title(session, cx))
+                .children(self.unread_chip(cx))
                 .when(!session.is_messenger() && !session.is_cramped, |this| {
                     this.child(self.layout_switch(cx))
                 })
@@ -93,6 +96,9 @@ impl ListPane {
                     .map(|folder| folder.display_name.clone())
                     .unwrap_or_default(),
                 MailScope::Place { .. } => t!("view.now").into_owned(),
+                MailScope::Unread { .. } if session.is_unread_only() => {
+                    t!("folder.inbox").into_owned()
+                }
                 MailScope::Unread { .. } => t!("first_look.older").into_owned(),
             }
         };
@@ -119,14 +125,46 @@ impl ListPane {
                     })
                     .child(title),
             )
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .text_color(Palette::of(cx).muted)
-                    .child(owner),
+            // Beside a mail the title needs the room, and the sidebar says it.
+            .when(session.is_wide() || account.is_some(), |this| {
+                this.child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .truncate()
+                        .text_color(Palette::of(cx).muted)
+                        .child(owner),
+                )
+            })
+    }
+
+    /// "Unread 12", which leaves only those in the list.
+    fn unread_chip(&self, cx: &Context<Self>) -> Option<Chip> {
+        let session = self.session.read(cx);
+        let is_only = session.is_unread_only();
+        let is_inbox = matches!(
+            session.mail.scope,
+            MailScope::Role {
+                role: FolderRole::Inbox,
+                ..
+            }
+        );
+        let count = session.all_unread(session.mail.account_filter.as_ref());
+        let is_here = (is_inbox && count > 0 || is_only)
+            && session.mail.query.is_empty()
+            && !session.is_messenger();
+        is_here.then(|| {
+            let label = t!("list.only_unread").into_owned();
+            Chip::new(
+                "only-unread",
+                label,
+                is_only,
+                cx.listener(|this, _, _, cx| {
+                    this.session.update(cx, Session::toggle_unread);
+                }),
             )
+            .count(count)
+        })
     }
 
     /// The places of mail as filters, each with its number.

@@ -103,7 +103,12 @@ impl MessageRow {
             .then(|| account_stamp(self.session.read(cx), &message.account, 22.))
             .flatten();
         Parts {
-            mark: sender_mark(&name, self.facts.kind, cx),
+            mark: sender_mark(
+                &name,
+                self.facts,
+                matches!(fact, Some(Fact::Check | Fact::SetAside)),
+                cx,
+            ),
             sender: div().truncate().font_weight(weight).child(name),
             subject: div()
                 .truncate()
