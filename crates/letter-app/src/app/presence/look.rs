@@ -7,7 +7,7 @@ use letter_attention::{
     Alert, AlertBook, AlertCause, AlertSort, Case, CaseId, CaseState, KeptCopies, Ledger,
     MessageKey, OrganisationId, Party, Place, one_time_code,
 };
-use letter_mail::{MailError, MailStore, Message};
+use letter_mail::{MailError, MailStore, MessageId, MessageSummary};
 use letter_settings::NotificationSettings;
 use letter_work::WorkStore;
 
@@ -92,13 +92,12 @@ impl Look {
                 None
             });
             if let Some(message) = message {
-                let is_code = alert.request.cause == AlertCause::Code;
-                let text = || format!("{}\n{}", message.subject, message.body);
                 let letter = Letter {
                     who: message.from.display_name().to_owned(),
-                    code: is_code
-                        .then(text)
-                        .and_then(|text| one_time_code(&text).map(str::to_owned)),
+                    code: match alert.request.cause {
+                        AlertCause::Code => code_of(store, message.id),
+                        _ => None,
+                    },
                     arrived_at: message.arrival.at.filter(|_| !message.arrival.is_uncertain),
                     subject: message.subject,
                     place: message.place,
@@ -211,13 +210,18 @@ impl Look {
 }
 
 /// Of several copies, one that still asks for the user.
-fn open_copy(store: &MailStore, key: &MessageKey) -> Result<Option<Message>, MailError> {
-    let mut copies = Vec::new();
-    for id in store.ids_of(key)? {
-        copies.push(store.message(id)?);
-    }
-    copies.sort_by_key(|copy| !asks(copy.place));
-    Ok(copies.into_iter().next())
+fn open_copy(store: &MailStore, key: &MessageKey) -> Result<Option<MessageSummary>, MailError> {
+    let copies = store.copies_of(key)?.into_iter();
+    Ok(copies.min_by_key(|copy| (!asks(copy.place), copy.id)))
+}
+
+fn code_of(store: &MailStore, id: MessageId) -> Option<String> {
+    let message = store
+        .message(id)
+        .inspect_err(|error| tracing::warn!(%error, "the text of a code cannot be read"))
+        .ok()?;
+    let text = format!("{}\n{}", message.subject, message.body);
+    one_time_code(&text).map(str::to_owned)
 }
 
 fn asks(place: Place) -> bool {

@@ -20,7 +20,7 @@ pub use application::{
 };
 pub use domain::{
     conversation::{Chat, ConversationKeys},
-    correspondent::{Correspondent, Exchange},
+    correspondent::{Correspondent, Exchange, Standing},
     draft::Draft,
     error::MailError,
     folder::{FolderId, FolderRole, MailFolder},
@@ -43,6 +43,8 @@ pub use infrastructure::{
     parsing::MimeParser,
     signatures::{DnsServers, SignatureVerifier},
     smtp::SmtpSender,
-    storage::{CHANGE_MARK, DataFile, MailStore, is_damage, is_disk_full, keep_a_log},
+    storage::{
+        CHANGE_MARK, DataFile, MailStore, is_damage, is_disk_full, keep_a_log, remember_statements,
+    },
 };
 pub use letter_core::{Address, Attachment};

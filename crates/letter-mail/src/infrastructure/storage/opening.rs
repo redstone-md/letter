@@ -6,7 +6,7 @@ use tokio::sync::Notify;
 use super::{
     MailStore,
     data_file::{DataFile, is_damage},
-    log::keep_a_log,
+    log::{keep_a_log, remember_statements},
 };
 use crate::domain::error::MailError;
 
@@ -86,6 +86,7 @@ pub(super) fn connect(path: &Path) -> rusqlite::Result<(Connection, Connection)>
     let writer = prepare(Connection::open(path)?)?;
     let reader = Connection::open(path)?;
     reader.execute_batch(SETTINGS)?;
+    remember_statements(&reader);
     reader.pragma_update(None, "query_only", true)?;
     Ok((writer, reader))
 }
@@ -94,6 +95,7 @@ fn prepare(mut connection: Connection) -> rusqlite::Result<Connection> {
     // It counts only before the first table and is ignored afterwards.
     connection.pragma_update(None, "page_size", 8192)?;
     connection.execute_batch(SETTINGS)?;
+    remember_statements(&connection);
     keep_a_log(&connection)?;
     // Tables of an older layout refer to each other in an unknown order.
     connection.pragma_update(None, "foreign_keys", false)?;

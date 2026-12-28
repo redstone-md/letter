@@ -25,9 +25,10 @@ mod rows;
 mod search;
 mod signatures;
 mod sources;
+mod standing;
 
 pub use data_file::{DataFile, is_damage, is_disk_full};
-pub use log::keep_a_log;
+pub use log::{keep_a_log, remember_statements};
 
 pub(crate) use messages::Novelty;
 

@@ -13,12 +13,6 @@ mod workspace;
 use clap::{Parser, Subcommand};
 use tracing_subscriber::EnvFilter;
 
-/// The one of glibc keeps what the first reading of a mailbox needed for as
-/// long as the program runs, and it runs all day.
-#[cfg(target_os = "linux")]
-#[global_allocator]
-static MEMORY: mimalloc::MiMalloc = mimalloc::MiMalloc;
-
 rust_i18n::i18n!("locales", fallback = "en");
 
 /// A light desktop mail client.
@@ -45,6 +39,7 @@ enum Command {
 }
 
 fn main() -> anyhow::Result<()> {
+    app::memory::prepare();
     // Standard output belongs to the MCP protocol, so logs go to stderr.
     tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::try_from_env("LETTER_LOG").unwrap_or_else(|_| "warn".into()))

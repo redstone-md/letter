@@ -3,12 +3,8 @@
 use letter_accounts::AccountId;
 use rusqlite::OptionalExtension;
 
-use super::{MailStore, rows::date_from};
-use crate::domain::{
-    correspondent::{Correspondent, Exchange},
-    error::MailError,
-    message::MessageId,
-};
+use super::MailStore;
+use crate::domain::{correspondent::Correspondent, error::MailError};
 
 impl MailStore {
     /// People of the chats between two, first those the user wrote to, then by
@@ -50,24 +46,5 @@ impl MailStore {
              GROUP BY name ORDER BY COUNT(*) DESC, MAX(id) DESC LIMIT 1",
         )?;
         Ok(statement.query_row([domain], |row| row.get(0)).optional()?)
-    }
-
-    /// When the last mail of others and the last one of the user came into the
-    /// thread of a message.
-    pub fn last_exchange(&self, id: MessageId) -> Result<Exchange, MailError> {
-        let connection = self.reader();
-        let mut statement = connection.prepare_cached(
-            "SELECT MAX(CASE WHEN outgoing = 0 THEN COALESCE(arrived_at, sent_at) END),
-                    MAX(CASE WHEN outgoing = 1 THEN sent_at END)
-             FROM messages WHERE role NOT IN (2, 4, 5)
-                 AND thread = (SELECT thread FROM messages WHERE id = ?1)",
-        )?;
-        let exchange = statement.query_row([id.0], |row| {
-            Ok(Exchange {
-                received: row.get::<_, Option<i64>>(0)?.map(date_from),
-                written: row.get::<_, Option<i64>>(1)?.map(date_from),
-            })
-        })?;
-        Ok(exchange)
     }
 }

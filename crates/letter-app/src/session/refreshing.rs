@@ -8,11 +8,27 @@ use super::Session;
 
 /// Lists are read again so often at most.
 const REFRESHING: Duration = Duration::from_millis(1500);
+/// Reading what is shown takes no more than one part in so many of the time.
+const SHARE: u32 = 4;
+/// But the screen is never older than that.
+const OLDEST: Duration = Duration::from_secs(10);
 
 #[derive(Default)]
 pub(super) struct Refreshing {
     waiting: Option<Task<()>>,
     last: Option<Instant>,
+    /// How long the last reading of the board took.
+    cost: Duration,
+}
+
+impl Refreshing {
+    pub(super) fn note_cost(&mut self, started: Instant) {
+        self.cost = started.elapsed();
+    }
+
+    fn pause(&self) -> Duration {
+        (self.cost * SHARE).clamp(REFRESHING, OLDEST)
+    }
 }
 
 impl Session {
@@ -23,9 +39,8 @@ impl Session {
             return;
         }
         let last = self.sync_tasks.refreshing.last;
-        let wait = last.map_or(Duration::ZERO, |last| {
-            REFRESHING.saturating_sub(last.elapsed())
-        });
+        let pause = self.sync_tasks.refreshing.pause();
+        let wait = last.map_or(Duration::ZERO, |last| pause.saturating_sub(last.elapsed()));
         self.sync_tasks.refreshing.waiting = Some(cx.spawn(async move |this, cx| {
             cx.background_executor().timer(wait).await;
             this.update(cx, |session, cx| {

@@ -9,7 +9,7 @@ use std::{
 
 use chrono::NaiveDate;
 use letter_core::PortError;
-use letter_mail::{DataFile, keep_a_log};
+use letter_mail::{DataFile, keep_a_log, remember_statements};
 use parking_lot::ReentrantMutex;
 use rusqlite::{Connection, OpenFlags};
 use tokio::sync::Notify;
@@ -201,6 +201,7 @@ impl WorkStore {
         let mut connection = Connection::open(path)?;
         connection.execute_batch(SETTINGS)?;
         keep_a_log(&connection)?;
+        remember_statements(&connection);
         Migrations::default().run(&mut connection, Some(copies))?;
         connection.pragma_update(None, "foreign_keys", true)?;
         Ok((connection, None))
@@ -220,6 +221,7 @@ impl WorkStore {
 
     pub(crate) fn reader(path: &Path) -> Result<Connection, WorkError> {
         let reader = Connection::open(path)?;
+        remember_statements(&reader);
         reader.pragma_update(None, "busy_timeout", 5000)?;
         reader.execute_batch("PRAGMA temp_store = MEMORY; PRAGMA query_only = ON;")?;
         Ok(reader)

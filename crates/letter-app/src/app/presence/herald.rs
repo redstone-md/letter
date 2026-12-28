@@ -1,6 +1,10 @@
 //! Looks at what has to be told and tells it, one look after another.
 
-use std::{collections::HashMap, sync::Arc, time::Duration};
+use std::{
+    collections::HashMap,
+    sync::Arc,
+    time::{Duration, Instant},
+};
 
 use chrono::{DateTime, TimeDelta, Utc};
 use futures::{
@@ -34,6 +38,9 @@ use crate::{
 const PULSE: Duration = Duration::from_secs(30);
 /// What several events change is looked at once.
 const GATHERING: Duration = Duration::from_secs(2);
+const LONGEST_GATHERING: Duration = Duration::from_secs(6);
+/// Looking takes no more than one part in so many of the time.
+const SHARE: u32 = 4;
 /// Between two looks nothing longer happens while the computer is awake.
 const ASLEEP: TimeDelta = TimeDelta::minutes(3);
 /// After the desktop refused.
@@ -111,7 +118,10 @@ impl Herald {
     /// Runs until the program ends.
     pub async fn run(mut self, mut errands: UnboundedReceiver<Errand>, cx: &mut AsyncApp) {
         loop {
+            let started = Instant::now();
             self.look(cx).await;
+            // Many cases take long to read, and mail may stream in for hours.
+            let gathering = (started.elapsed() * SHARE).clamp(GATHERING, LONGEST_GATHERING);
             let pause = match &self.reading {
                 Some(reading) if reading.is_just_open() => SEEN,
                 _ => PULSE,
@@ -129,7 +139,7 @@ impl Herald {
                     Some(errand) => {
                         self.run_errand(errand, cx).await;
                         is_gathering = true;
-                        pause = cx.background_executor().timer(GATHERING).fuse();
+                        pause = cx.background_executor().timer(gathering).fuse();
                     }
                 }
             }

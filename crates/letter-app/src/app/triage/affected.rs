@@ -124,9 +124,14 @@ impl Affected {
         self.waiting().others.extend(keys);
     }
 
+    /// How many can be judged now.
+    pub fn ready(&self) -> usize {
+        self.waiting().ready()
+    }
+
     /// Whether nothing can be judged now.
     pub fn is_idle(&self) -> bool {
-        self.waiting().ready() == 0
+        self.ready() == 0
     }
 
     /// Whether nothing waits at all.

@@ -5,7 +5,10 @@ use std::sync::atomic::Ordering;
 use letter_core::PortError;
 use rusqlite::{Connection, Transaction, TransactionBehavior};
 
-use crate::{error::WorkError, store::WorkStore};
+use crate::{
+    error::WorkError,
+    store::{WorkStore, locked},
+};
 
 impl WorkStore {
     /// All or nothing: an error or a panic leaves the file as it was.
@@ -59,6 +62,16 @@ impl WorkStore {
         let result = commit(&writer.borrow(), |_| Ok(work()));
         self.changes.fetch_add(1, Ordering::Relaxed);
         self.heeded(result)
+    }
+
+    /// Gives the memory of the cache back. The next queries fill it again.
+    pub fn shrink(&self) -> Result<(), PortError> {
+        let shrink =
+            |connection: &Connection| Ok(connection.execute_batch("PRAGMA shrink_memory")?);
+        if let Some(reader) = &self.reader {
+            self.heeded(shrink(&locked(reader)))?;
+        }
+        self.heeded(shrink(&self.writer.lock().borrow()))
     }
 
     /// Differs from an earlier number when something was written since, here

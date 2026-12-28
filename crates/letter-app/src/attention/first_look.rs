@@ -102,7 +102,7 @@ impl FirstLookPage {
     fn head(&self, cx: &Context<Self>) -> Div {
         let palette = Palette::of(cx);
         let session = self.session.read(cx);
-        let found = session.attention.board.needs_me.len() as u64;
+        let found = session.waiting_cases().unwrap_or_default();
         // Without a find the first line of the list says how much was read.
         let among = (found > 0).then(|| plural("first_look.among", rest::unread(session)));
         let back_to = session.attention.board.read_back_to.map(|date| {

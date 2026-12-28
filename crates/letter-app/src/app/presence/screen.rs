@@ -58,7 +58,7 @@ impl Herald {
                 session.note_first_alert(plan.has_rung, cx);
                 session.forget_blindness(cx);
                 TrayState {
-                    open: session.attention.board.needs_me.len() + plan.unanswered,
+                    open: session.waiting_cases().unwrap_or_default() as usize + plan.unanswered,
                     accounts_not_read: accounts_not_read(session).len(),
                     are_accounts_unknown: session.presence.are_accounts_unknown,
                     language: rust_i18n::locale().to_string(),

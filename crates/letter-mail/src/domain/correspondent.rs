@@ -1,6 +1,8 @@
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
 
+use super::message::MessageId;
+
 /// Somebody the user exchanged mail with.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Correspondent {
@@ -32,4 +34,14 @@ impl Exchange {
     pub fn answered_at(self) -> Option<DateTime<Utc>> {
         self.written.filter(|_| self.written > self.received)
     }
+}
+
+/// Where a message stands in the talk it belongs to.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Standing {
+    /// Its copies that are here, the oldest first.
+    pub copies: Vec<MessageId>,
+    /// The copy that stands for it was not opened yet, and it is not spam.
+    pub is_unread: bool,
+    pub exchange: Exchange,
 }

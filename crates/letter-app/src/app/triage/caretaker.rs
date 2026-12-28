@@ -14,10 +14,15 @@ use tokio::{
 };
 
 use super::{Balance, Desk, Fault, Unexamined, crew::Crew};
+use crate::app::memory;
 
 const MINUTE: Duration = Duration::from_secs(60);
 /// The run log is written every minute, and a command may have needed another.
 const UNNOTED: TimeDelta = TimeDelta::minutes(2);
+/// The first look at everything lets the window be filled before.
+const SETTLING: Duration = Duration::from_secs(10);
+/// So many messages take a time that somebody notices.
+const MANY: usize = 100;
 const HOUR: Duration = Duration::from_secs(3600);
 /// What several messages touch is judged once.
 const GATHERING: Duration = Duration::from_millis(300);
@@ -50,6 +55,8 @@ pub enum DeskEvent {
     WorkDamaged(Option<Recovery>),
     /// So many mails were stored and could not be examined for minutes.
     Stalled(Unexamined),
+    /// So many older mails are still judged again.
+    Judging(usize),
     Balanced(Balance),
     Minute,
     Failed(Fault),
@@ -57,7 +64,7 @@ pub enum DeskEvent {
 
 /// Catches up at the start, then keeps places, cases and copies in order.
 pub struct Caretaker {
-    crew: Crew,
+    pub(super) crew: Crew,
     errands: mpsc::UnboundedReceiver<Errand>,
     fetching: Option<JoinHandle<()>>,
     /// More waits to be judged than one step does.
@@ -66,10 +73,12 @@ pub struct Caretaker {
     quiet_at: Option<i64>,
     rested_at: Option<i64>,
     /// The last message whose lost history was learnt again, until all is.
-    relearnt: Option<MessageId>,
+    pub(super) relearnt: Option<MessageId>,
     /// What `DeskEvent::Stalled` said last.
     told_stalled: Unexamined,
-    is_work_broken: bool,
+    pub(super) is_work_broken: bool,
+    /// What `DeskEvent::Judging` said last.
+    told_left: usize,
 }
 
 impl Caretaker {
@@ -84,6 +93,7 @@ impl Caretaker {
             relearnt: None,
             told_stalled: Unexamined::default(),
             is_work_broken: false,
+            told_left: 0,
         }
     }
 
@@ -92,7 +102,7 @@ impl Caretaker {
         self.start().await;
         let mut minutes = interval(MINUTE);
         minutes.set_missed_tick_behavior(MissedTickBehavior::Delay);
-        let mut next_check = Instant::now() + HOUR;
+        let mut next_check = Instant::now() + SETTLING;
         while !self.crew.events.is_closed() {
             let desk = self.crew.desk.clone();
             tokio::select! {
@@ -151,42 +161,6 @@ impl Caretaker {
         if renewed.is_some_and(|count| count > 0) {
             self.crew.tell(DeskEvent::Changed);
         }
-        self.check().await;
-    }
-
-    async fn relearn(&mut self) {
-        let Some(last) = self.relearnt else {
-            return;
-        };
-        let next = self.crew.blocking(move |desk| desk.relearn(last)).await;
-        self.relearnt = next.flatten();
-    }
-
-    /// Goes on with an empty file, which the servers fill again.
-    async fn mend(&self) {
-        if self.crew.blocking(|desk| Ok(desk.store.mend()?)).await == Some(true) {
-            self.crew.tell(DeskEvent::MailLost);
-        }
-    }
-
-    /// Goes back to a copy of the cases, and learns from the mail what the
-    /// copy does not know.
-    async fn mend_work(&mut self) {
-        let mended = self.crew.blocking(|desk| Ok(desk.work.mend())).await;
-        match mended {
-            Some(Ok(Some(recovery))) => {
-                self.is_work_broken = false;
-                self.crew.tell(DeskEvent::WorkDamaged(Some(recovery)));
-                self.relearnt = self.crew.blocking(Desk::begin_relearning).await.flatten();
-                self.check().await;
-            }
-            Some(Err(error)) if !self.is_work_broken => {
-                tracing::error!(%error, "no copy of the cases can be opened");
-                self.is_work_broken = true;
-                self.crew.tell(DeskEvent::WorkDamaged(None));
-            }
-            _ => {}
-        }
     }
 
     async fn catch_up(&self) {
@@ -198,11 +172,25 @@ impl Caretaker {
     async fn settle_some(&mut self) {
         let handled = self.crew.blocking(|desk| desk.repair.settle_some()).await;
         self.is_behind = !self.crew.desk.affected.is_idle();
+        self.tell_left();
         if self.crew.desk.affected.is_empty() {
             self.crew.blocking(Desk::all_credited).await;
         }
         if handled.is_some_and(|count| count > 0) {
             self.crew.tell(DeskEvent::Changed);
+        }
+    }
+
+    /// How much old mail is left to judge again. Few messages are not worth a
+    /// word.
+    fn tell_left(&mut self) {
+        let left = match self.crew.desk.affected.ready() {
+            left if left >= MANY => left,
+            _ => 0,
+        };
+        if left != self.told_left {
+            self.told_left = left;
+            self.crew.tell(DeskEvent::Judging(left));
         }
     }
 
@@ -239,6 +227,8 @@ impl Caretaker {
             let mark = Some(desk.store.change_mark()?);
             if before == mark && rested != mark {
                 desk.store.shrink()?;
+                desk.work.shrink()?;
+                memory::give_back();
             }
             Ok(mark)
         });
@@ -259,7 +249,7 @@ impl Caretaker {
         }
     }
 
-    async fn check(&mut self) {
+    pub(super) async fn check(&mut self) {
         let balance = self
             .crew
             .blocking(|desk| {

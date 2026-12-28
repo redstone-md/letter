@@ -178,7 +178,7 @@ impl Sidebar {
                 1
             }
         });
-        let waiting = session.attention.board.needs_me.len() as u64;
+        let waiting = session.waiting_cases().unwrap_or_default();
         let row = |index: usize, symbol, label: String| {
             NavRow::new(
                 ("view", index),

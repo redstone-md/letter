@@ -31,6 +31,8 @@ pub struct AttentionState {
     pub done: Vec<Done>,
     /// The result of the last comparison of mail and places.
     pub balance: Balance,
+    /// Older mails that are judged again right now.
+    pub judging: usize,
     /// Letter was not running from then until `started_at`.
     pub closed_since: Option<DateTime<Utc>>,
     pub started_at: DateTime<Utc>,
@@ -102,6 +104,7 @@ impl Default for AttentionState {
             is_read: false,
             done: Vec::new(),
             balance: Balance::default(),
+            judging: 0,
             closed_since: None,
             started_at: Utc::now(),
             cursor: None,

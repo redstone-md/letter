@@ -1,8 +1,13 @@
 //! Decisions of the user, their undo, and the board that shows what is left.
 
-use std::{collections::HashSet, sync::Arc, time::Duration};
+use std::{
+    collections::HashSet,
+    sync::Arc,
+    time::{Duration, Instant},
+};
 
 use chrono::Utc;
+use futures::future::OptionFuture;
 use gpui::{AppContext, Context};
 use letter_attention::{DecisionId, ReturnItem};
 use letter_mail::AccountState;
@@ -44,13 +49,41 @@ impl Session {
     /// again and again.
     pub fn reload_board(&mut self, cx: &mut Context<Self>) {
         let reader = self.board_reader();
-        let reading = cx.background_spawn(async move { reader.read(Utc::now()) });
+        let first = (!self.attention.is_read).then(|| self.board_reader());
+        let first =
+            first.map(|reader| cx.background_spawn(async move { reader.read_first(Utc::now()) }));
+        let started = Instant::now();
         // A newer request replaces the task and with it the older answer.
         self.attention.reloading = Some(cx.spawn(async move |this, cx| {
+            if let Some(Ok(board)) = OptionFuture::from(first).await {
+                this.update(cx, |session, cx| session.show_first_cases(board, cx))
+                    .ok();
+            }
+            let reading = cx.background_spawn(async move { reader.read(Utc::now()) });
             let result = reading.await;
+            this.update(cx, |session, _| {
+                session.sync_tasks.refreshing.note_cost(started)
+            })
+            .ok();
             this.update(cx, |session, cx| session.show_board(result, cx))
                 .ok();
         }));
+    }
+
+    /// What is urgent does not wait for everything else that Now says.
+    fn show_first_cases(&mut self, mut board: Board, cx: &mut Context<Self>) {
+        if self.attention.is_read {
+            return;
+        }
+        board.leave_out(&self.attention.leaving);
+        self.attention.board = Arc::new(board);
+        cx.notify();
+    }
+
+    /// Open cases, once all of them were read.
+    pub fn waiting_cases(&self) -> Option<u64> {
+        let cases = &self.attention.board.needs_me;
+        self.attention.is_read.then_some(cases.len() as u64)
     }
 
     /// Fills the first frame of the demo.

@@ -223,10 +223,15 @@ impl Session {
 
     fn follow_undo(&mut self, receipt: Receipt, cx: &mut Context<Self>) {
         let desk = self.services.desk.clone();
+        let (item, cursor) = (receipt.item.clone(), self.attention.cursor.clone());
         let follow = move || desk.decisions.follow_undone(&receipt);
         let work = async move { Ok(spawn_blocking(follow).await??) };
-        self.run(work, cx, |session, _: Option<()>, cx| {
-            session.reload_board(cx)
+        self.run(work, cx, move |session, _: Option<()>, cx| {
+            // It may stand there only now. Whoever moved on meanwhile stays.
+            if session.attention.cursor == cursor {
+                session.attention.returning = Some(item);
+            }
+            session.reload_board(cx);
         });
     }
 

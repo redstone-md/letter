@@ -106,7 +106,7 @@ impl NowPage {
 /// "6 cases need you, nearest in 21 h".
 pub(super) fn title(session: &Session) -> SharedString {
     let cases = &session.attention.board.needs_me;
-    if cases.is_empty() {
+    if cases.is_empty() || session.waiting_cases().is_none() {
         return t!("view.now").into_owned().into();
     }
     let now = Utc::now();

@@ -124,11 +124,11 @@ impl BoardReader {
         if !asks || self.work.case_of(&message.key)?.is_some() || self.is_done(message)? {
             return Ok(false);
         }
-        let thread = self.store.thread(&message.account, &message.thread_key)?;
-        for other in thread {
+        for other in self.store.thread_rows(message.id)? {
+            let is_same = other.key == message.key;
             let is_away = self.work.of(&ReturnItem::Mail(other.key))?.is_some();
             // A later own mail in the thread speaks for itself.
-            if is_away || (other.id != message.id && other.sent_at >= message.sent_at) {
+            if is_away || (!is_same && other.sent_at >= message.sent_at) {
                 return Ok(false);
             }
         }

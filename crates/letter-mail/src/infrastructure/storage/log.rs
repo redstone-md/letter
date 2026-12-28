@@ -26,3 +26,9 @@ pub fn keep_a_log(connection: &Connection) -> rusqlite::Result<()> {
         }
     }
 }
+
+/// Preparing a statement costs more than most of them do, and the library
+/// remembers only sixteen.
+pub fn remember_statements(connection: &Connection) {
+    connection.set_prepared_statement_cache_capacity(96);
+}

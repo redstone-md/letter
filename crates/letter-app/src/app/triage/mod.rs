@@ -21,6 +21,7 @@ mod intake;
 mod kept;
 mod learning;
 mod mailbox_notes;
+mod mending;
 mod new_date;
 mod prospect;
 mod reach;

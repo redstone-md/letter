@@ -56,6 +56,11 @@ pub fn lines(session: &Session) -> Vec<Line> {
     if board.needs_me.is_empty() {
         lines.push(Line::Claim);
     }
+    if !state.is_read {
+        // Nothing is known of the rest, so nothing is said of it.
+        lines.push(Line::Edge);
+        return lines;
+    }
     let closed = board.closed_by_them.iter();
     lines.extend(closed.map(|case| Line::Case(case.id, RowForm::Closed)));
 

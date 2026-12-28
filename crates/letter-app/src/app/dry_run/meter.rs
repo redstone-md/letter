@@ -69,6 +69,14 @@ impl Intake for Meter {
         self.intake.rule_version()
     }
 
+    fn together(&self, analyse: &mut dyn FnMut()) -> Result<(), PortError> {
+        self.intake.together(analyse)
+    }
+
+    fn may_wait(&self, message: &PendingMessage) -> bool {
+        self.intake.may_wait(message)
+    }
+
     fn pending(
         &self,
         message: &PendingMessage,

@@ -6,6 +6,7 @@ pub mod gateway;
 pub mod keys;
 pub mod launch;
 pub mod mcp;
+pub mod memory;
 pub mod presence;
 pub mod registrations;
 pub mod services;

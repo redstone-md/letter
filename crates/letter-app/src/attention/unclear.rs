@@ -121,8 +121,14 @@ impl UnclearPage {
         let count = entry.rows.len() as u64;
         let whole = entry.can_be_finished().then(|| {
             let session = self.session.clone();
-            Button::new("finish-group", plural("unclear.finish", count))
-                .on_click(move |_, _, cx| session.update(cx, Session::finish_group))
+            Button::new("finish-group", plural("unclear.finish", count)).on_click(
+                move |event, _, cx| {
+                    // The next group stands under the second click.
+                    if event.click_count() < 2 {
+                        session.update(cx, Session::finish_group);
+                    }
+                },
+            )
         });
         let title = div().type_title().child(words);
         let names = div()

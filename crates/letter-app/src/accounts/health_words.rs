@@ -208,6 +208,11 @@ fn parts(session: &Session, some_read: &str) -> (String, Option<String>) {
         return (t!("sidebar.syncing").into_owned(), None);
     }
     let health = session.health.summary();
+    let judging = session.attention.judging as u64;
+    if judging > 0 && health.not_read.is_empty() {
+        let left = plural("status.judging_left", judging);
+        return (t!("status.judging").into_owned(), Some(left));
+    }
     let read = health.read as u64;
     let count = if read == total {
         plural("status.all_read", total)

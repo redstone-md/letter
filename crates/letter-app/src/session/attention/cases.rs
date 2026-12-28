@@ -1,5 +1,3 @@
-use std::cmp::Ordering;
-
 use chrono::{DateTime, Utc};
 use letter_attention::{Case, CaseState, ClosedBy, Ledger, MessageKey, Party, ReasonValue, Rule};
 use letter_mail::{Exchange, MessageId};
@@ -10,15 +8,27 @@ use super::{
 };
 use crate::{app::triage::Fault, shared::calendar::start_of};
 
+/// Rows that are read at once.
+const TOGETHER: usize = 50;
+
 impl BoardReader {
-    pub(super) fn open_cases(&self, now: DateTime<Utc>) -> Result<Vec<CaseRow>, Fault> {
-        let cases = self.work.cases(CaseState::NeedsMe, now)?;
-        let mut rows = self.rows_of(cases, now)?;
-        if let Some(start) = self.start {
-            rows.retain(|row| start.keeps(row));
-        }
+    /// In the order of the list, and no more than `limit` when only the start
+    /// of it is wanted.
+    pub(super) fn open_cases(
+        &self,
+        now: DateTime<Utc>,
+        limit: Option<usize>,
+    ) -> Result<Vec<CaseRow>, Fault> {
         let tonight = end_of_today();
-        rows.sort_by(|one, other| compare(one, other, tonight));
+        let mut cases = self.work.cases(CaseState::NeedsMe, now)?;
+        cases.sort_by_cached_key(|case| rank(case, now, tonight));
+        let mut rows = Vec::new();
+        let mut cases = cases.into_iter().peekable();
+        while cases.peek().is_some() && limit.is_none_or(|limit| rows.len() < limit) {
+            let some = cases.by_ref().take(TOGETHER).collect();
+            let found = self.rows_of(some, now)?.into_iter();
+            rows.extend(found.filter(|row| self.start.is_none_or(|start| start.keeps(row))));
+        }
         Ok(rows)
     }
 
@@ -48,15 +58,17 @@ impl BoardReader {
         let mut messages = Vec::new();
         let mut is_unread = false;
         let mut exchange = Exchange::default();
-        for key in &case.messages {
+        for (key, standing) in case
+            .messages
+            .iter()
+            .zip(self.store.standing(&case.messages)?)
+        {
             if !accounts.contains(key.account()) {
                 accounts.push(key.account().clone());
             }
-            if let Some(id) = self.here(key)? {
-                messages.push(id);
-                exchange = exchange.and(self.store.last_exchange(id)?);
-            }
-            is_unread |= self.store.unread_since(key)?.is_some();
+            messages.extend(standing.copies.first());
+            exchange = exchange.and(standing.exchange);
+            is_unread |= standing.is_unread;
         }
         let content = case.content;
         let panel = self.panel(&content.party)?;
@@ -94,8 +106,13 @@ impl BoardReader {
         let Party::Organisation(id) = party else {
             return Ok(None);
         };
+        if let Some(known) = self.panels.borrow().get(id) {
+            return Ok(known.clone());
+        }
         let organisation = self.work.organisation(id.as_str())?;
-        Ok(organisation.and_then(|organisation| organisation.panel))
+        let panel = organisation.and_then(|organisation| organisation.panel);
+        self.panels.borrow_mut().insert(id.clone(), panel.clone());
+        Ok(panel)
     }
 
     /// One copy of a message, if any is here.
@@ -133,8 +150,12 @@ pub(crate) fn due_time(case: &Case, now: DateTime<Utc>) -> DueTime {
 
 /// Passed; the nearest date; a loss without a date as today; an answer that
 /// was waited for; the rest, the oldest question first.
-fn compare(one: &CaseRow, other: &CaseRow, tonight: DateTime<Utc>) -> Ordering {
-    let rank = |row: &CaseRow| match row.due {
+fn rank(
+    case: &Case,
+    now: DateTime<Utc>,
+    tonight: DateTime<Utc>,
+) -> (u8, Option<DateTime<Utc>>, DateTime<Utc>, i64) {
+    let (rank, at) = match due_time(case, now) {
         DueTime::Passed(at) => (0, Some(at)),
         DueTime::At { at, .. } if at <= tonight => (1, Some(at)),
         DueTime::Today | DueTime::NotUnderstood => (2, None),
@@ -142,10 +163,7 @@ fn compare(one: &CaseRow, other: &CaseRow, tonight: DateTime<Utc>) -> Ordering {
         DueTime::Awaited => (4, None),
         DueTime::None => (5, None),
     };
-    rank(one)
-        .cmp(&rank(other))
-        .then_with(|| one.opened_at.cmp(&other.opened_at))
-        .then_with(|| one.id.cmp(&other.id))
+    (rank, at, case.opened_at, case.id.0)
 }
 
 fn end_of_today() -> DateTime<Utc> {

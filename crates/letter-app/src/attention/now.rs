@@ -183,9 +183,8 @@ impl NowPage {
                 .children(catching_up_words(claim))
                 .into_any_element(),
             Line::CasesHead => {
-                let count = board.needs_me.len() as u64;
                 let title = t!("place.needs_me").into_owned();
-                let head = section_line(title, Some(count), cx);
+                let head = section_line(title, state.waiting_cases(), cx);
                 head.into_any_element()
             }
             Line::Withheld(count) => self.withheld(*count, cx).into_any_element(),

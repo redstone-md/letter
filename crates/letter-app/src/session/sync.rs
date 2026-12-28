@@ -205,6 +205,10 @@ impl Session {
                         self.presence.unexamined = unexamined;
                         has_news = true;
                     }
+                    DeskEvent::Judging(left) => {
+                        self.attention.judging = left;
+                        has_news = true;
+                    }
                     DeskEvent::Learnt(account) => self.replace_account(*account),
                     DeskEvent::Minute => {
                         has_news |= self.health.refresh(now);
