@@ -5,18 +5,20 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use super::{
     MailStore,
+    changes::settle_deleted,
     contents::insert_content,
     conversations::{chat_of, thread_of},
     folders::account_number,
     html::insert_html,
     ids::{next_at, position},
-    rows::{source_code, stamp_of},
+    own_mail::is_from_user,
+    rows::{role_code, source_code, stamp_of},
     search::index_message,
 };
 use crate::domain::{
     conversation::ConversationKeys,
     error::MailError,
-    folder::FolderId,
+    folder::{FolderId, FolderRole},
     message::{IncomingMessage, MessageId, MessageState},
     reply_text::ReplyText,
 };
@@ -54,6 +56,9 @@ impl MailStore {
         let mut place = Copy {
             account: account_number(&transaction, account)?,
             folder: folder.0,
+            role: transaction
+                .prepare_cached("SELECT role FROM folders WHERE id = ?1")?
+                .query_row([folder.0], |row| row.get(0))?,
             stamp: stamp_of(&match state.gmail_id {
                 Some(id) => MessageKey::gmail(account.clone(), id),
                 None => MessageKey::of(account.clone(), &message.content),
@@ -67,7 +72,8 @@ impl MailStore {
             transaction.commit()?;
             return Ok(None);
         }
-        let keys = ConversationKeys::resolve(message, account.as_str());
+        let mut keys = ConversationKeys::resolve(message, account.as_str());
+        keys.outgoing = is_from_user(&transaction, &place, keys.outgoing)?;
         let id = place.insert(&transaction, message, &keys)?;
         insert_content(&transaction, id, message)?;
         if let Some(html) = &message.html {
@@ -80,6 +86,9 @@ impl MailStore {
             &message.content.subject,
             message,
         )?;
+        if place.role == role_code(FolderRole::Trash) {
+            settle_deleted(&transaction, place.account, &place.stamp)?;
+        }
         transaction.commit()?;
         Ok(Some(MessageId(id)))
     }
@@ -97,10 +106,11 @@ pub(crate) enum Novelty {
 }
 
 /// What the mailbox knows about a message that comes in.
-struct Copy {
-    account: i64,
+pub(super) struct Copy {
+    pub account: i64,
     folder: i64,
-    stamp: String,
+    pub role: i64,
+    pub stamp: String,
     rfc_hash: i64,
     state: MessageState,
     novelty: Novelty,
@@ -134,15 +144,18 @@ impl Copy {
         if self.state.uid.is_none() {
             return Ok(false);
         }
+        // One that turns up in the trash was deleted elsewhere. What was not
+        // read by then stays where it stands.
         let same: Option<i64> = connection
             .prepare_cached(
                 "SELECT id FROM messages WHERE account = ?1 AND stamp = ?2 AND uid IS NULL
-                     AND (folder = ?3 OR lost_at IS NOT NULL)
+                     AND (folder = ?3 OR (lost_at IS NOT NULL AND ?4 <> 5))
                  ORDER BY folder = ?3 DESC, id LIMIT 1",
             )?
-            .query_row(params![self.account, self.stamp, self.folder], |row| {
-                row.get(0)
-            })
+            .query_row(
+                params![self.account, self.stamp, self.folder, self.role],
+                |row| row.get(0),
+            )
             .optional()?;
         let local = match same {
             Some(id) => Some(id),
@@ -181,9 +194,6 @@ impl Copy {
         keys: &ConversationKeys,
     ) -> rusqlite::Result<i64> {
         let id = next_at(connection, position(message, keys.outgoing))?;
-        let role: i64 = connection
-            .prepare_cached("SELECT role FROM folders WHERE id = ?1")?
-            .query_row([self.folder], |row| row.get(0))?;
         connection
             .prepare_cached(
                 "INSERT INTO messages (id, account, folder, role, uid, stamp, rfc_hash, thread,
@@ -197,12 +207,12 @@ impl Copy {
                 id,
                 self.account,
                 self.folder,
-                role,
+                self.role,
                 self.state.uid,
                 self.stamp,
                 self.rfc_hash,
                 thread_of(connection, self.account, message)?,
-                chat_of(connection, self.account, id, role, keys)?,
+                chat_of(connection, self.account, id, self.role, keys)?,
                 sender_number(connection, message)?,
                 message.content.subject,
                 preview(&message.body),

@@ -2,7 +2,10 @@
 
 use rusqlite::params;
 
-use super::{MailStore, changes::lose};
+use super::{
+    MailStore,
+    changes::{Loss, lose},
+};
 use crate::domain::{error::MailError, folder::FolderId};
 
 /// So many messages are dropped before other writers get their turn.
@@ -69,7 +72,7 @@ impl MailStore {
         let transaction = connection.transaction()?;
         let ids = find_in(&transaction)?;
         for id in &ids {
-            lose(&transaction, *id)?;
+            lose(&transaction, *id, Loss::Renumbered)?;
         }
         transaction.commit()?;
         Ok(ids.len())

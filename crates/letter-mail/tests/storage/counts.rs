@@ -3,6 +3,7 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::mailbox::{Mailbox, mail};
+use chrono::DateTime;
 use letter_core::Place;
 use letter_mail::{FolderId, FolderRole, MailScope, MessageSummary, RemoteCounts};
 
@@ -77,7 +78,10 @@ impl Ledger<'_> {
         }
         // Every message stands in exactly one place.
         assert_eq!(listed.len(), visible.len());
+        assert_eq!(store.received().ok(), Some(visible.len() as u64));
         assert_eq!(listed.into_iter().collect::<HashSet<_>>(), visible);
+        let long_ago = store.place_counts_since(DateTime::UNIX_EPOCH);
+        assert_eq!(long_ago.ok(), store.place_counts(None).ok());
 
         let shown_in_chats = |row: &&MessageSummary| {
             matches!(
@@ -137,6 +141,8 @@ fn totals_match_a_recount_after_any_change() {
         }
         ledger.check();
     }
+    assert_eq!(store.mend_places().ok(), Some(0));
+    ledger.check();
 
     store.remove_account(&mailbox.account).expect("a removal");
     assert!(store.folders(None).expect("folders").is_empty());

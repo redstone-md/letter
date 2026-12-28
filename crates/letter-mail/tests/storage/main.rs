@@ -2,6 +2,7 @@
 
 mod counts;
 mod damage;
+mod elsewhere;
 mod finding;
 mod identity;
 mod kept;

@@ -125,8 +125,30 @@ impl MailStore {
     /// Stores place, facts and reasons in one transaction, for every copy of
     /// the message in the account.
     pub fn save_analysis(&self, id: MessageId, record: &AnalysisRecord) -> Result<(), MailError> {
+        self.save_analysis_of(id, record, ReadStage::Complete)
+            .map(|_| ())
+    }
+
+    /// `save_analysis` for what was read up to `stage`. False when more was
+    /// read meanwhile: the message then waits for its next analysis, and what
+    /// the headers said must not stand for its text.
+    pub(crate) fn save_analysis_of(
+        &self,
+        id: MessageId,
+        record: &AnalysisRecord,
+        stage: ReadStage,
+    ) -> Result<bool, MailError> {
         let mut connection = self.writer();
         let transaction = connection.transaction()?;
+        let was_overtaken = transaction
+            .prepare_cached(
+                "SELECT 1 FROM messages WHERE stage > ?2
+                 AND (account, stamp) = (SELECT account, stamp FROM messages WHERE id = ?1)",
+            )?
+            .exists(params![id.0, stage.code()])?;
+        if was_overtaken {
+            return Ok(false);
+        }
         let changed = transaction
             .prepare_cached(
                 "UPDATE messages SET place = ?2, rule_version = ?3, analysis = ?4,
@@ -168,7 +190,7 @@ impl MailStore {
             }
         }
         transaction.commit()?;
-        Ok(())
+        Ok(true)
     }
 
     /// The stored facts and reasons, in the order they were given. Any copy of

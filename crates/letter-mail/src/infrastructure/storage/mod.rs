@@ -13,6 +13,7 @@ mod messages;
 mod news;
 mod numbering;
 mod opening;
+mod own_mail;
 mod packing;
 mod places;
 mod queries;
@@ -45,11 +46,19 @@ pub struct MailStore {
     /// `None` in memory.
     file: Option<DataFile>,
     was_rebuilt: bool,
+    /// Held while one message goes through the analysis.
+    analysis: Mutex<()>,
 }
 
 impl MailStore {
     fn writer(&self) -> MutexGuard<'_, Connection> {
         lock(&self.writer)
+    }
+
+    /// Messages are analysed one after another. Two readings of one message, or
+    /// two messages of one conversation, would not see what the other found.
+    pub(crate) fn analysis_turn(&self) -> MutexGuard<'_, ()> {
+        self.analysis.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// For methods that change nothing.

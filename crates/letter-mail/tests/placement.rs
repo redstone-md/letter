@@ -190,3 +190,40 @@ fn pages_neither_repeat_nor_skip_messages_of_the_same_second() {
     assert_eq!(seen, all.iter().map(|row| row.id).collect::<Vec<_>>());
     assert_eq!(seen.len(), 5);
 }
+
+/// Reads the text of a message while its headers are analysed.
+struct Overtaken(Arc<MailStore>);
+
+impl Intake for Overtaken {
+    fn rule_version(&self) -> u32 {
+        2
+    }
+
+    fn pending(&self, message: &PendingMessage, _: Origin) -> Result<AnalysisRecord, PortError> {
+        let raw = b"From: abuse@host.example\r\n\r\nWithin 24 hours.";
+        let whole = MimeParser
+            .parse(raw, None, ReadStage::Complete)
+            .expect("a message");
+        self.0
+            .fill_message(message.id, &whole, ReadStage::Complete)
+            .map_err(PortError::unavailable)?;
+        Ok(AnalysisRecord {
+            place: Place::Ordinary,
+            ..AnalysisRecord::default()
+        })
+    }
+}
+
+#[test]
+fn what_the_headers_said_never_replaces_the_text() {
+    let mailbox = Mailbox::new();
+    let store = &mailbox.store;
+    let id = mailbox.receive(mailbox.inbox, 1, "ticket", ReadStage::Headers);
+
+    let placed = Placer::new(store.clone(), Arc::new(Overtaken(store.clone())))
+        .place(id, Origin::New)
+        .expect("a place");
+
+    assert_eq!(placed, Place::Unclear);
+    assert_eq!(store.waiting(10).ok(), Some(vec![id]));
+}

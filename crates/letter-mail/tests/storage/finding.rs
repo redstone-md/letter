@@ -133,6 +133,7 @@ fn a_file_with_another_layout_is_filled_anew_and_then_kept() {
 fn a_very_long_thread_is_named_near_the_message_and_with_the_answers() {
     let mailbox = Mailbox::new();
     let inbox = mailbox.folder(FolderRole::Inbox);
+    let sent = mailbox.folder(FolderRole::Sent);
     let notice = |number: i64| {
         let mut notice = mail(&format!("notice-{number}"), 5000 - number, "Text");
         notice.content.references = vec!["first@host.example".into()];
@@ -140,7 +141,7 @@ fn a_very_long_thread_is_named_near_the_message_and_with_the_answers() {
     };
     let mut answer = notice(0);
     answer.content.from = vec![Address::new("", OWNER)];
-    mailbox.receive(inbox, 9000, &answer);
+    mailbox.receive(sent, 1, &answer);
     for number in 1..=1200 {
         mailbox.receive(inbox, number as u32, &notice(number));
     }

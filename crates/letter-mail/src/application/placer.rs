@@ -84,7 +84,8 @@ impl Placer {
         Ok(places)
     }
 
-    /// Places one message and returns where it stands now. It blocks.
+    /// Places one message and returns where it stands now. It blocks, and an
+    /// `Intake` must not call it.
     ///
     /// A message whose alert did not go out yet is new, whatever `origin` says.
     pub fn place(&self, id: MessageId, origin: Origin) -> Result<Place, MailError> {
@@ -97,6 +98,7 @@ impl Placer {
         origin: Origin,
         raw: Option<Arc<[u8]>>,
     ) -> Result<Place, MailError> {
+        let _turn = self.store.analysis_turn();
         let mut message = self.store.pending(id)?;
         message.raw = match raw {
             None => self.store.kept_source(id)?.map(Arc::from),
@@ -122,7 +124,10 @@ impl Placer {
                 return self.store.place_of(id);
             }
         };
-        self.store.save_analysis(id, &record)?;
+        let stage = message.state.stage;
+        if !self.store.save_analysis_of(id, &record, stage)? {
+            return self.store.place_of(id);
+        }
         match self.intake.placed(&message, &record, origin) {
             // Noted only now: a program that ends before finds the alert due.
             Ok(()) if origin == Origin::New => self.store.mark_announced(id)?,

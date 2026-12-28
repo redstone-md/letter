@@ -107,23 +107,36 @@ fn compare(
             .query_row(params![folder.0, uid], |row| row.get(0))
             .optional()?
         {
-            lose(connection, id)?;
+            lose(connection, id, Loss::Deleted)?;
         }
     }
     Ok(())
 }
 
+/// How the server's copy went away.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Loss {
+    /// Another program or the provider deleted it.
+    Deleted,
+    /// It is there, but no longer goes by its UID.
+    Renumbered,
+}
+
 /// The server no longer has this copy, or no longer calls it by its UID.
-pub(super) fn lose(connection: &Connection, id: i64) -> rusqlite::Result<()> {
+///
+/// A copy in the trash does not count as one: the message was deleted
+/// elsewhere, and the user has to hear of it while it was not read.
+pub(super) fn lose(connection: &Connection, id: i64, loss: Loss) -> rusqlite::Result<()> {
     let (place, stands_alone): (i64, bool) = connection
         .prepare_cached(
             "SELECT place, outgoing = 0 AND role NOT IN (2, 5) AND NOT EXISTS (
                  SELECT 1 FROM messages o WHERE o.account = m.account AND o.stamp = m.stamp
-                 AND o.id <> m.id AND o.uid IS NOT NULL)
+                 AND o.id <> m.id AND o.uid IS NOT NULL AND o.role <> 5)
              FROM messages m WHERE id = ?1",
         )?
         .query_row([id], |row| Ok((row.get(0)?, row.get(1)?)))?;
-    if stands_alone && Place::from_code(place).outlives_server() {
+    let is_settled = loss == Loss::Deleted && was_read_unclear(connection, id)?;
+    if stands_alone && !is_settled && Place::from_code(place).outlives_server() {
         connection
             .prepare_cached(
                 "UPDATE messages SET uid = NULL, lost_at = ?2, is_renumbered = 0 WHERE id = ?1",
@@ -133,6 +146,42 @@ pub(super) fn lose(connection: &Connection, id: i64) -> rusqlite::Result<()> {
         connection
             .prepare_cached("DELETE FROM messages WHERE id = ?1")?
             .execute([id])?;
+    }
+    Ok(())
+}
+
+/// Whoever read an undecided message and then deleted it has decided. Of a
+/// case, that says nothing: it stays open.
+fn was_read_unclear(connection: &Connection, id: i64) -> rusqlite::Result<bool> {
+    connection
+        .prepare_cached(
+            "SELECT m.place = 1 AND (m.seen = 1 OR EXISTS (
+                 SELECT 1 FROM messages o WHERE o.account = m.account AND o.stamp = m.stamp
+                 AND o.role = 5 AND o.seen = 1))
+             FROM messages m WHERE id = ?1",
+        )?
+        .query_row([id], |row| row.get(0))
+}
+
+/// The copy in the trash may tell only later that the message was read.
+pub(super) fn settle_deleted(
+    connection: &Connection,
+    account: i64,
+    stamp: &str,
+) -> rusqlite::Result<()> {
+    let lost: Vec<i64> = connection
+        .prepare_cached(
+            "SELECT id FROM messages WHERE account = ?1 AND stamp = ?2
+                 AND uid IS NULL AND lost_at IS NOT NULL",
+        )?
+        .query_map(params![account, stamp], |row| row.get(0))?
+        .collect::<Result<_, _>>()?;
+    for id in lost {
+        if was_read_unclear(connection, id)? {
+            connection
+                .prepare_cached("DELETE FROM messages WHERE id = ?1")?
+                .execute([id])?;
+        }
     }
     Ok(())
 }

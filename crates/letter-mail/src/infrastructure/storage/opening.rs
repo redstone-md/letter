@@ -57,6 +57,7 @@ impl MailStore {
             reader: Some(Mutex::new(reader)),
             file: Some(file),
             was_rebuilt,
+            analysis: Mutex::default(),
         })
     }
 
@@ -66,6 +67,7 @@ impl MailStore {
             reader: None,
             file: None,
             was_rebuilt: false,
+            analysis: Mutex::default(),
         })
     }
 

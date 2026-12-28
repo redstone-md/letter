@@ -68,8 +68,8 @@ BEGIN
     WHERE id = new.folder;
 END;
 
-CREATE TRIGGER messages_chat_followed AFTER UPDATE OF role, seen ON messages
-WHEN old.role <> new.role OR old.seen <> new.seen
+CREATE TRIGGER messages_chat_followed AFTER UPDATE OF role, seen, outgoing ON messages
+WHEN old.role <> new.role OR old.seen <> new.seen OR old.outgoing <> new.outgoing
 BEGIN
     UPDATE chats SET
         last = CASE WHEN old.role = new.role THEN last ELSE (
@@ -83,8 +83,8 @@ END;
 
 -- Starts from nobody, then lets the oldest remaining copy stand for each of
 -- the two messages.
-CREATE TRIGGER messages_copy_chosen AFTER UPDATE OF role, stamp ON messages
-WHEN old.role <> new.role OR old.stamp <> new.stamp
+CREATE TRIGGER messages_copy_chosen AFTER UPDATE OF role, stamp, outgoing ON messages
+WHEN old.role <> new.role OR old.stamp <> new.stamp OR old.outgoing <> new.outgoing
 BEGIN
     UPDATE messages SET shown = 0 WHERE id = new.id AND shown = 1;
     UPDATE messages SET shown = 1
