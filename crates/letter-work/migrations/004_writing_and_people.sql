@@ -52,16 +52,19 @@ CREATE UNIQUE INDEX outbox_draft ON outbox(draft) WHERE draft IS NOT NULL;
 CREATE INDEX outbox_state ON outbox(state, send_after);
 CREATE INDEX outbox_unfiled ON outbox(id) WHERE state = 'sent' AND filing = 'waiting';
 
--- A merge only sets merged_into, so that undoing it finds everything in place.
+-- A merge only fills merged_into, so that undoing it finds everything in place.
+-- It is found again by the two people it was asked for.
 CREATE TABLE people(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT,                                    -- given by the user, else NULL
-  merged_into INTEGER REFERENCES people(id));
+  name TEXT,                                    -- given by the user, else NULL; '': as in the mail
+  merged_into INTEGER REFERENCES people(id),
+  asked_into INTEGER, asked_other INTEGER);
 CREATE INDEX people_merged ON people(merged_into) WHERE merged_into IS NOT NULL;
 CREATE TABLE person_addresses(
   email TEXT PRIMARY KEY,                       -- lowercase
   person INTEGER NOT NULL REFERENCES people(id),
   name TEXT NOT NULL, name_from INTEGER,        -- name_from: the date of the mail that had it
+  is_own_name INTEGER NOT NULL DEFAULT 0,       -- from mail of this address, not from the user's
   search TEXT NOT NULL,                         -- name and address as `people/search.rs` writes them
   heard_at INTEGER, forgotten_at INTEGER) WITHOUT ROWID;
 CREATE INDEX person_addresses_of ON person_addresses(person);

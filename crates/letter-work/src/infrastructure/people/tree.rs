@@ -5,7 +5,7 @@ use letter_core::AccountId;
 use letter_mail::{Person, PersonAddress, PersonId};
 use rusqlite::{Connection, OptionalExtension, params};
 
-use super::{book::tidy, search::searchable};
+use super::{book::visible, search::searchable};
 use crate::{
     error::WorkError,
     infrastructure::columns::{Columns, Time},
@@ -39,26 +39,52 @@ impl Tree<'_> {
         Ok(self.0.last_insert_rowid())
     }
 
+    /// The topmost entry: the person.
     pub fn root(&self, entry: i64) -> Result<i64, WorkError> {
-        Ok(self.way_up(entry)?.last().copied().unwrap_or(entry))
+        let mut statement = self
+            .0
+            .prepare_cached("SELECT merged_into FROM people WHERE id = ?1")?;
+        let mut top = entry;
+        loop {
+            let above: Option<Option<i64>> =
+                statement.query_row([top], |row| row.get(0)).optional()?;
+            match above {
+                Some(Some(above)) => top = above,
+                Some(None) => return Ok(top),
+                None => return Err(WorkError::NotFound(format!("person {top}"))),
+            }
+        }
     }
 
     /// The name of a person, given its topmost entry; empty when none is known.
     /// What the user said counts first, and whoever stands higher.
     pub fn name(&self, root: i64) -> Result<String, WorkError> {
+        if let Some(given) = self.given_name(root)?.filter(|name| !name.is_empty()) {
+            return Ok(given);
+        }
         let name = self
             .0
             .prepare_cached(&format!(
                 "{MEMBERS}
-                 SELECT COALESCE(people.name, addresses.name)
-                 FROM members JOIN people ON people.id = members.id
-                 LEFT JOIN person_addresses AS addresses ON addresses.person = members.id
-                 WHERE COALESCE(people.name, addresses.name, '') <> ''
-                 ORDER BY people.name IS NULL, depth, name_from DESC, members.id LIMIT 1"
+                 SELECT name FROM members JOIN person_addresses ON person = members.id
+                 WHERE name <> '' ORDER BY depth, name_from DESC, email LIMIT 1"
             ))?
             .query_row([root], |row| row.get(0))
             .optional()?;
         Ok(name.unwrap_or_default())
+    }
+
+    /// Empty when the user left the choice to the mail.
+    fn given_name(&self, root: i64) -> Result<Option<String>, WorkError> {
+        Ok(self
+            .0
+            .prepare_cached(&format!(
+                "{MEMBERS}
+                 SELECT name FROM members JOIN people USING(id)
+                 WHERE name IS NOT NULL ORDER BY depth, name = '', id LIMIT 1"
+            ))?
+            .query_row([root], |row| row.get(0))
+            .optional()?)
     }
 
     /// `None` as well for an entry whose addresses were all separated.
@@ -92,34 +118,49 @@ impl Tree<'_> {
 
     pub fn rename(&self, entry: i64, name: &str) -> Result<(), WorkError> {
         let root = self.root(entry)?;
-        let name = Some(tidy(name)).filter(|name| !name.is_empty());
-        self.0.execute(
-            "UPDATE people SET name = ?2 WHERE id = ?1",
-            params![root, name],
-        )?;
+        let name = visible(name);
+        self.0
+            .prepare_cached("UPDATE people SET name = NULLIF(?2, '') WHERE id = ?1")?
+            .execute(params![root, name])?;
+        if name.is_empty() && self.given_name(root)?.is_some() {
+            // Else the name of somebody merged into this person would come up.
+            self.0
+                .execute("UPDATE people SET name = '' WHERE id = ?1", [root])?;
+        }
         self.index(root)
     }
 
     pub fn merge(&self, into: i64, other: i64) -> Result<(), WorkError> {
-        let (into, other) = (self.root(into)?, self.root(other)?);
-        if into != other {
-            self.put_under(other, Some(into))?;
-            self.index(into)?;
+        let (root, joined) = (self.root(into)?, self.root(other)?);
+        if root != joined {
+            self.0.execute(
+                "UPDATE people SET merged_into = ?2, asked_into = ?3, asked_other = ?4
+                 WHERE id = ?1",
+                [joined, root, into, other],
+            )?;
+            self.index(root)?;
         }
         Ok(())
     }
 
-    /// The two ways up meet where the merge put one person under the other.
+    /// Finds the merge by what was asked for: after others were undone, the
+    /// two may stand somewhere else.
     pub fn undo_merge(&self, into: i64, other: i64) -> Result<(), WorkError> {
-        let kept = self.way_up(into)?;
-        let joined = self.way_up(other)?;
-        let below = joined.iter().take_while(|entry| !kept.contains(entry));
-        let below = below.copied().collect::<Vec<_>>();
-        let was_merged = below.len() < joined.len();
-        if let Some(former) = below.last().copied().filter(|_| was_merged) {
-            self.put_under(former, None)?;
-            self.index(former)?;
-            self.index(self.root(into)?)?;
+        let joined = self
+            .0
+            .query_row(
+                "SELECT id FROM people
+                 WHERE merged_into IS NOT NULL AND asked_into = ?1 AND asked_other = ?2
+                 ORDER BY id = ?2 DESC LIMIT 1",
+                [into, other],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if let Some(joined) = joined {
+            let root = self.root(joined)?;
+            self.take_out(joined)?;
+            self.index(joined)?;
+            self.index(root)?;
         }
         Ok(())
     }
@@ -145,7 +186,7 @@ impl Tree<'_> {
             )?;
             own
         } else {
-            self.put_under(entry, None)?;
+            self.take_out(entry)?;
             entry
         };
         self.index(own)?;
@@ -168,37 +209,14 @@ impl Tree<'_> {
         Ok(())
     }
 
-    pub fn index_person_of(&self, email: &str) -> Result<(), WorkError> {
-        match self.entry_of(email)? {
-            Some(entry) => self.index(self.root(entry)?),
-            None => Ok(()),
-        }
-    }
-
-    /// From an entry to the person: the entry first, the topmost one last.
-    fn way_up(&self, entry: i64) -> Result<Vec<i64>, WorkError> {
-        let mut way = vec![entry];
-        let mut statement = self
-            .0
-            .prepare_cached("SELECT merged_into FROM people WHERE id = ?1")?;
-        let mut above = |entry: i64| {
-            statement
-                .query_row([entry], |row| row.get::<_, Option<i64>>(0))
-                .optional()?
-                .ok_or_else(|| WorkError::NotFound(format!("person {entry}")))
-        };
-        let mut last = entry;
-        while let Some(next) = above(last)? {
-            way.push(next);
-            last = next;
-        }
-        Ok(way)
-    }
-
-    fn put_under(&self, entry: i64, above: Option<i64>) -> Result<(), WorkError> {
+    /// Makes an entry the top of its own again, with those below it.
+    fn take_out(&self, entry: i64) -> Result<(), WorkError> {
         self.0
-            .prepare_cached("UPDATE people SET merged_into = ?2 WHERE id = ?1")?
-            .execute(params![entry, above])?;
+            .prepare_cached(
+                "UPDATE people SET merged_into = NULL, asked_into = NULL, asked_other = NULL
+                 WHERE id = ?1",
+            )?
+            .execute([entry])?;
         Ok(())
     }
 

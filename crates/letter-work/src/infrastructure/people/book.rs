@@ -2,7 +2,7 @@
 
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_core::{AccountId, Address};
-use letter_mail::{Correspondence, PersonId, Suggestion};
+use letter_mail::{Correspondence, PersonId, Suggestion, is_invisible};
 use rusqlite::{Connection, ToSql, params, params_from_iter};
 
 use super::{
@@ -22,7 +22,8 @@ pub(super) struct Book<'a>(pub &'a Connection);
 
 impl Book<'_> {
     /// Keeps the latest moment and the name of that moment, so the order in
-    /// which mail is read does not matter.
+    /// which mail is read does not matter. What people call themselves counts
+    /// before what the user's mail calls them.
     pub fn learn(
         &self,
         letter: &Correspondence<'_>,
@@ -54,20 +55,28 @@ impl Book<'_> {
         if name.is_empty() {
             return Ok(());
         }
-        // Of two names from one moment the greater wins, whichever came first.
-        let is_same: bool = self
+        let tree = Tree(self.0);
+        let (entry, is_same): (i64, bool) = self
             .0
-            .prepare_cached("SELECT name = ?2 FROM person_addresses WHERE email = ?1")?
-            .query_row([&email, &name], |row| row.get(0))?;
+            .prepare_cached("SELECT person, name = ?2 FROM person_addresses WHERE email = ?1")?
+            .query_row([&email, &name], |row| Ok((row.get(0)?, row.get(1)?)))?;
+        let root = tree.root(entry)?;
+        // The completion wrote the name of the whole person there. Kept as the
+        // name of this address, it would outlast the merge or the given name.
+        if letter.is_outgoing && !is_same && tree.name(root)? == name {
+            return Ok(());
+        }
+        // Of two names from one moment the greater wins, whichever came first.
         let changed = self
             .0
             .prepare_cached(
-                "UPDATE person_addresses SET name = ?2, name_from = ?3
-                 WHERE email = ?1 AND (name_from IS NULL OR (name_from, name) < (?3, ?2))",
+                "UPDATE person_addresses SET name = ?2, name_from = ?3, is_own_name = ?4
+                 WHERE email = ?1 AND (name_from IS NULL
+                     OR (is_own_name, name_from, name) < (?4, ?3, ?2))",
             )?
-            .execute(params![email, name, Time(letter.at)])?;
+            .execute(params![email, name, Time(letter.at), !letter.is_outgoing])?;
         if changed > 0 && !is_same {
-            Tree(self.0).index_person_of(&email)?;
+            tree.index(root)?;
         }
         Ok(())
     }
@@ -76,8 +85,11 @@ impl Book<'_> {
     pub fn forget(&self, address: &Address, now: DateTime<Utc>) -> Result<(), WorkError> {
         let email = key(&address.email);
         self.add(&email)?;
+        // Not before the last letter: its clock may have run ahead.
         self.0.execute(
-            "UPDATE person_addresses SET forgotten_at = ?2 WHERE email = ?1",
+            "UPDATE person_addresses SET forgotten_at = MAX(?2, COALESCE(
+                 (SELECT MAX(written_at) FROM address_uses WHERE email = ?1), ?2))
+             WHERE email = ?1",
             params![email, Time(now)],
         )?;
         Ok(())
@@ -151,19 +163,20 @@ impl Book<'_> {
 /// A name from a header, as it may stand beside an address. One that holds an
 /// address itself says nothing, or pretends to be somebody else.
 pub(super) fn tidy(name: &str) -> String {
-    if name.contains('@') {
+    // Also the small and the wide form of the sign.
+    if name.contains(['@', '\u{fe6b}', '\u{ff20}']) {
         return String::new();
     }
+    visible(name)
+}
+
+/// On one line, not endless, and without marks that nobody sees.
+pub(super) fn visible(name: &str) -> String {
     let visible: String = name
         .chars()
         .take(LONGEST_NAME)
-        .filter(|c| c.is_whitespace() || !(c.is_control() || is_direction(*c)))
+        .filter(|c| c.is_whitespace() || !(c.is_control() || is_invisible(*c)))
         .collect();
     let words: Vec<&str> = visible.split_whitespace().collect();
     words.join(" ").trim_matches(['"', '\'', ' ']).to_owned()
-}
-
-/// Invisible marks that turn the text around them.
-fn is_direction(c: char) -> bool {
-    matches!(c, '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
 }

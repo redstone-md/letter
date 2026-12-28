@@ -52,9 +52,57 @@ fn merges_are_undone_in_any_order_with_what_happened_since() {
     assert_eq!((former.id, former.name.as_str()), (old, "Jan z minulosti"));
     assert_eq!(letters.who("honza@home.example").id, jan);
 
-    letters.book.undo_merge(jan, honza).expect("undone");
+    // With the two of the call, although `old` has gone already.
+    letters.book.undo_merge(jan, old).expect("undone");
     assert_eq!(letters.who("honza@home.example").id, honza);
     assert_eq!(letters.who("jan@work.example").name, "Jan Novák");
+    assert_eq!(letters.who("old@past.example"), former);
+}
+
+#[test]
+fn only_a_merge_that_joined_somebody_is_undone() {
+    let (letters, [jan, honza, old]) = three();
+    letters.book.merge(jan, honza).expect("merged");
+    letters.book.merge(jan, old).expect("merged");
+    let all = letters.who("jan@work.example");
+    letters.book.merge(honza, old).expect("one already");
+    letters
+        .book
+        .undo_merge(honza, old)
+        .expect("nothing to undo");
+    assert_eq!(letters.who("jan@work.example"), all);
+}
+
+#[test]
+fn letters_written_under_a_common_or_given_name_leave_the_own_one() {
+    let (letters, [jan, honza, _]) = three();
+    letters.book.merge(jan, honza).expect("merged");
+    // The completion put the name of the person there.
+    letters.to("Jan Novák <honza@home.example>", 10);
+    letters.book.undo_merge(jan, honza).expect("undone");
+    assert_eq!(letters.who("honza@home.example").name, "Honza");
+
+    letters.book.rename(jan, "Účetní").expect("named");
+    letters.to("Účetní <jan@work.example>", 11);
+    letters.book.rename(jan, "").expect("taken back");
+    assert_eq!(letters.who("jan@work.example").name, "Jan Novák");
+
+    // What people call themselves outlasts what is read in the user's mail.
+    letters.from("Honza N. <honza@home.example>", 5);
+    letters.to("Jan Novák <honza@home.example>", 10);
+    assert_eq!(letters.who("honza@home.example").name, "Honza N.");
+}
+
+#[test]
+fn taking_a_name_back_does_not_bring_up_one_from_below() {
+    let (letters, [jan, honza, _]) = three();
+    letters.book.rename(honza, "Honza @ doma").expect("named");
+    letters.book.merge(jan, honza).expect("merged");
+    assert_eq!(letters.who("jan@work.example").name, "Honza @ doma");
+    letters.book.rename(jan, "").expect("taken back");
+    assert_eq!(letters.who("jan@work.example").name, "Jan Novák");
+    letters.book.undo_merge(jan, honza).expect("undone");
+    assert_eq!(letters.who("honza@home.example").name, "Honza @ doma");
 }
 
 #[test]

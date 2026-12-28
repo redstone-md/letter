@@ -31,6 +31,14 @@ impl Letters {
         self.learn(&received(other), "me@firm.example", false, at);
     }
 
+    pub fn received(&self, sender: Address, at: i64) {
+        let content = MessageContent {
+            from: vec![sender],
+            ..MessageContent::default()
+        };
+        self.learn(&content, "me@firm.example", false, at);
+    }
+
     pub fn to(&self, other: &str, at: i64) {
         self.to_by("me@firm.example", other, at);
     }

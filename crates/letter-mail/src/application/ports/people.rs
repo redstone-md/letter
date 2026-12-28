@@ -40,7 +40,8 @@ pub trait People: Send + Sync {
 
     /// Takes back the `merge` with the same two: the other one stands alone
     /// again, under its old number, with its own name and all its addresses.
-    /// Merges can be taken back in any order.
+    /// Merges can be taken back in any order. Does nothing when that `merge`
+    /// joined nobody or is undone already.
     fn undo_merge(&self, into: PersonId, other: PersonId) -> Result<(), PortError>;
 
     /// Makes the address a person of its own again.
