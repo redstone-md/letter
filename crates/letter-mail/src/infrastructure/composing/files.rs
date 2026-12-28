@@ -5,7 +5,7 @@ use lettre::message::{
     header::{ContentTransferEncoding, ContentType},
 };
 
-use super::{body::Text, invalid};
+use super::{body::Text, invalid, original::without_blind_copies};
 use crate::domain::{
     draft::{Draft, Original},
     error::MailError,
@@ -13,6 +13,7 @@ use crate::domain::{
 };
 
 const MESSAGE: &str = "message/rfc822";
+const UNKNOWN: &str = "application/octet-stream";
 const MESSAGE_ENDING: &str = ".eml";
 /// The longest line that a server has to accept, without its end.
 const LONGEST_LINE: usize = 998;
@@ -27,7 +28,7 @@ impl Files {
         let original = match &draft.original {
             Some(Original::Attached(message)) if !message.data.is_empty() => Some(AttachedFile {
                 name: message_name(&message.name),
-                data: message.data.clone(),
+                data: without_blind_copies(&message.data),
             }),
             _ => None,
         };
@@ -64,11 +65,11 @@ impl Files {
             // travel as it is goes as a file of unknown kind; its ending still
             // opens it, and no byte of it changes.
             plain = unpacked(&file.data);
-            kind = if plain.is_some() {
-                MESSAGE
-            } else {
-                "application/octet-stream"
-            };
+            kind = if plain.is_some() { MESSAGE } else { UNKNOWN };
+        } else if kind.starts_with("message/") || kind.starts_with("multipart/") {
+            // Saved web pages (.mht) count as messages, and base64 is not
+            // allowed for them.
+            kind = UNKNOWN;
         }
         let body = match plain {
             Some(encoding) => {
