@@ -1,5 +1,5 @@
-use chrono::{DateTime, Utc};
-use letter_accounts::AccountId;
+use chrono::{DateTime, TimeDelta, Utc};
+use letter_accounts::{Account, AccountId};
 use letter_core::Address;
 use serde::{Deserialize, Serialize};
 
@@ -38,12 +38,20 @@ pub struct NewOutgoing {
     pub follow_up: Option<String>,
 }
 
+impl NewOutgoing {
+    /// The longest undo time. What waits longer was planned for later.
+    pub const LONGEST_UNDO: TimeDelta = TimeDelta::seconds(30);
+    /// A message that is later than this does not go out without a question.
+    pub const LATEST: TimeDelta = TimeDelta::hours(2);
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum OutgoingState {
     /// Goes out at `send_after`.
     Held,
-    /// Letter was closed before it went out. The user is asked first.
+    /// Letter was closed during the undo time, or the message is much too late.
+    /// The user is asked first.
     Asking,
     /// Taken by one process.
     Sending,
@@ -77,6 +85,8 @@ pub enum Refused {
     Sender(String),
     Recipient(String),
     TooLarge,
+    /// The account was removed before the message went out.
+    Account,
     /// The text or something else.
     Message,
 }
@@ -91,13 +101,36 @@ pub enum Filing {
     ByProvider,
 }
 
+/// Who puts sent mail into the Sent folder.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum SentCopies {
+    /// The provider. After an unclear result its folder can be asked.
+    ByProvider,
+    /// The provider, perhaps under another Message-ID: a copy made here could
+    /// not be matched with its own.
+    ByProviderRenamed,
+    /// Letter. An unclear result stays unclear: "This provider keeps no record
+    /// we can check."
+    ByLetter,
+}
+
+impl SentCopies {
+    pub fn of(account: &Account) -> Self {
+        match account.smtp.host.to_lowercase().as_str() {
+            "smtp.gmail.com" | "smtp.googlemail.com" => Self::ByProvider,
+            "smtp-mail.outlook.com" | "smtp.office365.com" => Self::ByProviderRenamed,
+            _ => Self::ByLetter,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Outgoing {
     pub id: OutgoingId,
     pub content: NewOutgoing,
     pub state: OutgoingState,
     pub added_at: DateTime<Utc>,
-    /// When it was handed over, or when that was given up.
+    /// When the server took it, refused it or left it unclear.
     pub ended_at: Option<DateTime<Utc>>,
     pub attempts: u32,
     /// Of the last attempt.

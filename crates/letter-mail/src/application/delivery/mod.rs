@@ -28,7 +28,7 @@ impl Outbox {
 
     /// Creates the folder when the account has none for this role. Servers
     /// often lack an archive, and some lack more.
-    async fn ensure_folder(
+    pub(crate) async fn ensure_folder(
         &self,
         account: &Account,
         credential: &Credential,

@@ -10,6 +10,7 @@ pub use application::{
     drafts::Drafts,
     intake::{Intake, NoIntake},
     jobs::Jobs,
+    outbox::{PostRoom, Posting},
     placer::Placer,
     ports::{
         drafts::DraftStore,
@@ -46,7 +47,8 @@ pub use domain::{
         MessageSummary, PendingMessage, ReadStage, ThreadMember,
     },
     outgoing::{
-        Filing, NewOutgoing, Outgoing, OutgoingId, OutgoingMail, OutgoingState, Refused, SendResult,
+        Filing, NewOutgoing, Outgoing, OutgoingId, OutgoingMail, OutgoingState, Refused,
+        SendResult, SentCopies,
     },
     person::{Correspondence, Person, PersonAddress, PersonId, Suggestion},
     placement::{AnalysisRecord, AnalysisState, Arrival, Origin, PlaceCount},
@@ -66,7 +68,7 @@ pub use infrastructure::{
     imap::{ImapConnection, Patience},
     parsing::MimeParser,
     signatures::{DnsServers, SignatureVerifier},
-    smtp::SmtpSender,
+    smtp::{SmtpPatience, SmtpSender},
     storage::{
         CHANGE_MARK, DataFile, MailStore, is_damage, is_disk_full, keep_a_log, remember_statements,
     },

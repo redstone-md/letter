@@ -4,26 +4,13 @@ use letter_accounts::{Account, Credential};
 
 use super::Outbox;
 use crate::{
-    application::off_thread::with_store,
-    domain::{
-        draft::Draft,
-        error::MailError,
-        folder::FolderRole,
-        message::{MessageState, ReadStage},
-    },
+    application::{off_thread::with_store, outbox::keep_sent},
+    domain::{draft::Draft, error::MailError, folder::FolderRole, outgoing::SentCopies},
     infrastructure::{
         imap::{INBOX, ImapConnection},
-        parsing::MimeParser,
         smtp::SmtpSender,
     },
 };
-
-/// These servers file sent mail themselves; an upload would duplicate it.
-const SELF_FILING_SERVERS: &[&str] = &["smtp.gmail.com"];
-
-/// These file sent mail as well, but may give it another Message-ID. A copy
-/// made here could not be matched with theirs, so theirs is awaited.
-const RENAMING_SERVERS: &[&str] = &["smtp-mail.outlook.com", "smtp.office365.com"];
 
 impl Outbox {
     /// Sends the draft, then files a copy locally and on the server.
@@ -33,7 +20,9 @@ impl Outbox {
         credential: &Credential,
         draft: &Draft,
     ) -> Result<(), MailError> {
-        let raw = SmtpSender.send(account, credential, draft).await?;
+        let raw = SmtpSender::default()
+            .send(account, credential, draft)
+            .await?;
         // From here on the message is out. Filing problems must not look like
         // a failed send, or the user would send it twice.
         if let Err(error) = self.file_sent(account, credential, &raw).await {
@@ -48,7 +37,8 @@ impl Outbox {
         credential: &Credential,
         raw: &[u8],
     ) -> Result<(), MailError> {
-        if RENAMING_SERVERS.contains(&account.smtp.host.as_str()) {
+        let copies = SentCopies::of(account);
+        if copies == SentCopies::ByProviderRenamed {
             return Ok(());
         }
         let sent = self
@@ -56,20 +46,10 @@ impl Outbox {
             .await?;
         let (owner, source) = (account.id.clone(), raw.to_vec());
         with_store(&self.store, move |store| {
-            let Some(message) = MimeParser.parse(&source, None, ReadStage::Complete) else {
-                return Ok(());
-            };
-            let state = MessageState {
-                seen: true,
-                ..MessageState::default()
-            };
-            match store.insert_message(&owner, sent.id, &message, state)? {
-                Some(id) => store.save_source(id, &source),
-                None => Ok(()),
-            }
+            keep_sent(store, &owner, sent.id, &source)
         })
         .await?;
-        if !SELF_FILING_SERVERS.contains(&account.smtp.host.as_str()) {
+        if copies == SentCopies::ByLetter {
             let mut connection = ImapConnection::open(&account.imap, credential).await?;
             connection.append_seen(&sent.remote_name, raw).await?;
             connection.close().await;
