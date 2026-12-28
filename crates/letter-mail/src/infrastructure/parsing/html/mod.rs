@@ -6,7 +6,7 @@ mod lexer;
 mod style;
 mod writer;
 
-use std::collections::HashSet;
+use std::{borrow::Cow, collections::HashSet};
 
 use letter_core::{Link, Section};
 
@@ -82,7 +82,7 @@ impl Reader {
                     let keeps_lines = self.elements.keeps_lines();
                     self.writer.write(&resolve(text, false), keeps_lines);
                 }
-                Token::Raw { name, content } if name == "style" => self.sheet.add(content),
+                Token::Raw { name, content } if name == "style" => self.style(content),
                 Token::Text(_) | Token::Raw { .. } => {}
                 Token::Open(tag) => self.open(&tag),
                 Token::Close(name) => self.close(&name),
@@ -97,6 +97,17 @@ impl Reader {
             links: self.links,
             pictures: self.pictures,
             is_broken: lexer.is_broken,
+        }
+    }
+
+    /// A sheet hides elements, and it can also bring words and pictures.
+    fn style(&mut self, css: &str) {
+        self.sheet.add(css);
+        for words in style::added_words(css) {
+            self.writer.write(&format!(" {words} "), false);
+        }
+        for source in urls(css) {
+            self.picture(source);
         }
     }
 
@@ -128,6 +139,18 @@ impl Reader {
                 }
                 if let Some(words) = tag.attribute("alt").filter(|words| is_description(words)) {
                     // Pictures are blocked at first, so the reader sees this.
+                    self.writer.write(&format!(" {words} "), false);
+                }
+                self.sources(tag);
+            }
+            "source" => self.sources(tag),
+            "video" => {
+                if let Some(source) = tag.attribute("poster") {
+                    self.picture(source.trim());
+                }
+            }
+            "input" => {
+                if let Some(words) = field_words(tag) {
                     self.writer.write(&format!(" {words} "), false);
                 }
             }
@@ -166,6 +189,14 @@ impl Reader {
         });
     }
 
+    /// The other sizes of a picture may be other pictures.
+    fn sources(&mut self, tag: &Tag<'_>) {
+        let list = tag.attribute("srcset").unwrap_or_default();
+        for source in list.split(", ") {
+            self.picture(source.split_whitespace().next().unwrap_or_default());
+        }
+    }
+
     fn picture(&mut self, source: &str) {
         if source.is_empty() {
             return;
@@ -182,6 +213,17 @@ impl Reader {
 fn leads_away(target: &str) -> bool {
     let target = target.trim();
     !target.is_empty() && !target.starts_with('#')
+}
+
+/// The words on a button or in an empty field.
+fn field_words<'t>(tag: &'t Tag<'_>) -> Option<Cow<'t, str>> {
+    let kind = tag.attribute("type").unwrap_or_default();
+    let has_no_words = ["hidden", "checkbox", "radio", "image", "password"];
+    if has_no_words.iter().any(|it| kind.eq_ignore_ascii_case(it)) {
+        return None;
+    }
+    let value = tag.attribute("value").filter(|words| !words.is_empty());
+    value.or_else(|| tag.attribute("placeholder"))
 }
 
 /// Some programs put the name of the file there.

@@ -123,6 +123,17 @@ impl Sheet {
     }
 }
 
+/// The words that a sheet puts before or after an element. Most are only
+/// `content: ""`.
+pub(super) fn added_words(css: &str) -> impl Iterator<Item = &str> {
+    css.split("content:").skip(1).filter_map(|rest| {
+        let value = rest.trim_start();
+        let quote = value.chars().next().filter(|sign| "\"'".contains(*sign))?;
+        let (words, _) = value[1..].split_once(quote)?;
+        words.contains(char::is_alphanumeric).then_some(words)
+    })
+}
+
 /// `.preheader, td.hide` as single selectors; comments are cut out first.
 fn selectors(list: &str) -> impl Iterator<Item = String> {
     let list = list.rsplit_once("*/").map_or(list, |(_, list)| list);
