@@ -147,11 +147,17 @@ impl Reader {
             .dossier
             .as_ref()
             .and_then(|dossier| dossier.case.as_ref());
-        if let Some(file) = case {
-            return (file.case.state != CaseState::Done).then(|| file.item());
+        if let Some(file) = case.filter(|file| file.case.state != CaseState::Done) {
+            return Some(file.item());
         }
         let message = session.selected_message()?;
-        let is_waiting = matches!(message.place, Place::Unclear | Place::NeedsMe);
+        // Mail of a settled case is placed anew in a moment.
+        let is_settled = case.is_some_and(|file| file.case.messages.contains(&message.key));
+        let is_waiting = match message.place {
+            Place::Unclear => true,
+            Place::NeedsMe => !is_settled,
+            _ => false,
+        };
         is_waiting.then(|| ReturnItem::Mail(message.key.clone()))
     }
 

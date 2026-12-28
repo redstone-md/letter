@@ -32,13 +32,21 @@ impl Reader {
             was: dossier.moved_from.clone(),
             file: Meeting::file_among(&message.attachments),
             is_open: self.open_item(cx).is_some(),
+            is_beside_case: false,
+            trust: self.trust(message.id),
         })
     }
 
-    /// The card of the thread. An invitation takes the place of its case.
+    /// The card of the thread. An invitation takes the place of its case, unless
+    /// the case asks for more: a date or a loss must never be hidden.
     fn side_card(&mut self, thread: &[Message], cx: &mut Context<Self>) -> Option<Div> {
-        if let Some(meeting) = self.meeting(thread, cx) {
-            return Some(self.meeting_card(&meeting, cx));
+        let meeting = self.meeting(thread, cx);
+        let says_all = meeting.as_ref().is_some_and(|meeting| {
+            let mut case = self.dossier.iter().filter_map(|known| known.case.as_ref());
+            case.all(|file| meeting.says_all_of(file))
+        });
+        if let Some(meeting) = meeting.as_ref().filter(|_| says_all) {
+            return Some(self.meeting_card(meeting, cx));
         }
         let Some(file) = self.dossier.as_ref().map(|dossier| dossier.case.as_ref()) else {
             // The room is kept, so that nothing jumps when it is read.
@@ -49,7 +57,14 @@ impl Reader {
         let file = file?.clone();
         self.lines = lines(&file);
         let shown = self.lines.clone();
-        Some(self.case_card(&file, &shown, cx))
+        let card = self.case_card(&file, &shown, cx);
+        // Only one of the two cards settles the thread.
+        let meeting = meeting.map(|meeting| Meeting {
+            is_beside_case: true,
+            ..meeting
+        });
+        let meeting = meeting.map(|meeting| self.meeting_card(&meeting, cx).mt(dp(16.)));
+        Some(div().flex().flex_col().child(card).children(meeting))
     }
 
     /// Before the first frame was measured, the usual columns are assumed.

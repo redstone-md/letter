@@ -36,9 +36,15 @@ pub struct MailState {
     pub is_reading: bool,
     /// The thread of the selected message, oldest first.
     pub thread: Vec<Message>,
+    /// Grows whenever the lists were read again, also when they look the same:
+    /// more may be known of the mail in them.
+    pub readings: u64,
     pub open_chat: Option<OpenChat>,
     /// Downloads in progress, by message.
     pub downloading: HashMap<MessageId, usize>,
+    /// Lost messages on their way back into the inbox. A second copy must not
+    /// follow, also not until the first one was read there.
+    pub restored: HashSet<MessageId>,
     /// Large messages whose rest was asked for since the start.
     pub(super) completed: HashSet<MessageId>,
     /// Messages already gone from the lists while the server still moves them.
@@ -74,8 +80,10 @@ impl Default for MailState {
             selected: None,
             is_reading: false,
             thread: Vec::new(),
+            readings: 0,
             open_chat: None,
             downloading: HashMap::new(),
+            restored: HashSet::new(),
             completed: HashSet::new(),
             moves: Moves::default(),
             reloading: None,

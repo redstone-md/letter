@@ -123,7 +123,9 @@ link:
   is_new: "new, never seen from this sender"
 meeting:
   title: "Invitation"
+  event: "Event"
   cancelled: "The meeting was cancelled"
+  said_cancelled: "It says that the meeting was cancelled"
   from: "from %{who}"
   your_time: "your time; sent as %{time}, %{zone}"
   zone_unknown: "time zone unknown, shown as written"

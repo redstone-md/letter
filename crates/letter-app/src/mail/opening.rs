@@ -7,26 +7,40 @@ use letter_mail::MessageId;
 
 use super::{
     Reader,
-    dossier::{Dossier, DossierReader, Letter, ThreadKey, Trust},
+    dossier::{DossierReader, Letter, ThreadKey, Trust},
 };
-use crate::session::Session;
+use crate::session::{Session, attention_state::Board};
 
 /// What a dossier was read from. Another one is read when it changes.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone)]
 pub struct Reading {
     thread: ThreadKey,
-    /// The board is replaced as a whole whenever a case or a place changed.
-    board: usize,
+    selected: Option<MessageId>,
+    /// The board is replaced as a whole whenever a case or a place changed. It
+    /// is held, so that no later one can stand at the same address.
+    board: Arc<Board>,
+    /// A command that is done may leave the board as it was.
     decided: usize,
+    mail: u64,
 }
 
 impl Reading {
     fn of(session: &Session) -> Self {
         Self {
             thread: ThreadKey::of(&session.mail.thread),
-            board: Arc::as_ptr(&session.attention.board).addr(),
+            selected: session.mail.selected,
+            board: session.attention.board.clone(),
             decided: session.attention.done.len(),
+            mail: session.mail.readings,
         }
+    }
+
+    fn is_current(&self, wanted: &Self) -> bool {
+        self.thread == wanted.thread
+            && self.selected == wanted.selected
+            && Arc::ptr_eq(&self.board, &wanted.board)
+            && self.decided == wanted.decided
+            && self.mail == wanted.mail
     }
 }
 
@@ -45,7 +59,8 @@ impl Reader {
             return;
         }
         let wanted = Reading::of(session);
-        if self.dossier_of.as_ref() == Some(&wanted) {
+        let known = self.dossier_of.as_ref();
+        if known.is_some_and(|known| known.is_current(&wanted)) {
             return;
         }
         let known = self.dossier_of.replace(wanted.clone());
@@ -60,17 +75,27 @@ impl Reader {
     /// Reads it again after a change that the session does not know of.
     pub(super) fn read_dossier(&mut self, cx: &mut Context<Self>) {
         let reader = self.dossier_reader(cx);
-        let thread = self.session.read(cx).mail.thread.clone();
-        let reading = cx.background_spawn(async move { reader.read(&thread) });
+        let mail = &self.session.read(cx).mail;
+        let (thread, selected) = (mail.thread.clone(), mail.selected);
+        let reading = cx.background_spawn(async move { reader.read(&thread, selected) });
         // A newer request replaces the task and with it the older answer.
         self.reading = cx.spawn(async move |this, cx| {
-            let dossier = reading.await.unwrap_or_else(|error| {
-                tracing::warn!(%error, "a thread is shown without what is known of it");
-                Dossier::default()
-            });
+            let result = reading.await;
             this.update(cx, |this, cx| {
-                this.dossier = Some(dossier);
-                this.looking_up = this.look_up_links(cx);
+                match result {
+                    Ok(dossier) => {
+                        this.dossier = Some(dossier);
+                        this.looking_up = this.look_up_links(cx);
+                    }
+                    // A missing card would look like a mail without a date.
+                    Err(fault) => {
+                        this.dossier.get_or_insert_default();
+                        this.session.update(cx, |session, cx| {
+                            session.report(fault);
+                            cx.notify();
+                        });
+                    }
+                }
                 cx.notify();
             })
             .ok();

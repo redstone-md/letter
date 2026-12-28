@@ -40,11 +40,17 @@ impl Session {
         let work = self.original(message, |raw| async move {
             Ok(gateway.restore_to_inbox(&account, &raw).await?)
         });
-        if let Some(work) = work {
-            self.run(work, cx, |session, done, cx| {
+        let id = message.id;
+        if let Some(work) = work
+            && self.mail.restored.insert(id)
+        {
+            cx.notify();
+            self.run(work, cx, move |session, done, cx| {
                 if done.is_some() {
                     session.inform(t!("moved.inbox"), cx);
                     session.synchronize(cx);
+                } else {
+                    session.mail.restored.remove(&id);
                 }
             });
         }

@@ -19,13 +19,14 @@ mod correction;
 mod facts;
 mod input;
 mod invitation;
+mod meeting;
 mod recurrence;
 mod rows;
 mod stripes;
 mod time_line;
 
 pub use facts::{Line, lines};
-pub use invitation::Meeting;
+pub use meeting::Meeting;
 
 pub use self::correction::Editing;
 

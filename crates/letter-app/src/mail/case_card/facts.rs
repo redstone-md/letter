@@ -234,7 +234,7 @@ mod tests {
             let key = case.messages.last().expect("a message");
             let id = services.store.ids_of(key).expect("copies")[0];
             let message = services.store.message(id).expect("the message");
-            let dossier = reader.read(&[message]).expect("a dossier");
+            let dossier = reader.read(&[message], None).expect("a dossier");
             let file = dossier.case.expect("its case");
 
             let lines = lines(&file);

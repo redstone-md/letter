@@ -27,8 +27,8 @@ pub enum Editing {
 }
 
 impl Reader {
-    fn case_file(&self) -> Option<&CaseFile> {
-        self.dossier.as_ref()?.case.as_ref()
+    pub(super) fn case_file(&self) -> Option<&CaseFile> {
+        self.dossier.as_ref()?.case.as_deref()
     }
 
     pub(super) fn correct(

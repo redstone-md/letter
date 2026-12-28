@@ -8,7 +8,7 @@ use letter_mail::{MailError, MessageId};
 use rust_i18n::t;
 
 use super::Session;
-use crate::shared::errors::describe;
+use crate::{app::triage::Fault, shared::errors::describe};
 
 const NOTICE_TIME: Duration = Duration::from_secs(6);
 
@@ -68,7 +68,11 @@ pub struct Actions {
 impl Session {
     pub fn report(&mut self, error: impl Into<anyhow::Error>) {
         let error = error.into();
-        if let Some(error) = error.downcast_ref::<MailError>() {
+        let of_mail = match error.downcast_ref::<Fault>() {
+            Some(Fault::Mail(error)) => Some(error),
+            _ => error.downcast_ref::<MailError>(),
+        };
+        if let Some(error) = of_mail {
             self.services.store.heed(error);
         }
         tracing::warn!(%error, "shown to the user");

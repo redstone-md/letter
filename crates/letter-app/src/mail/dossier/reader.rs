@@ -5,7 +5,7 @@ use letter_attention::{
     Case, CaseState, History, Ledger, MessageKey, Party, ReturnItem, Returns, SenderHistory,
     read_records,
 };
-use letter_mail::{MailStore, Message, MessageId};
+use letter_mail::{MailError, MailStore, Message, MessageId};
 use letter_work::WorkStore;
 
 use super::{CaseFile, Dossier, Earlier, Letter};
@@ -23,22 +23,18 @@ impl DossierReader {
         Self { store, work }
     }
 
-    pub fn read(&self, thread: &[Message]) -> Result<Dossier, Fault> {
+    pub fn read(&self, thread: &[Message], selected: Option<MessageId>) -> Result<Dossier, Fault> {
         let mut letters = HashMap::new();
         for message in thread {
-            letters.insert(message.id, self.letter(message.id, message.outgoing)?);
-        }
-        // The newest message that belongs to a case speaks for the thread.
-        let mut case = None;
-        for message in thread.iter().rev() {
-            case = self.work.case_of(&message.key)?;
-            if case.is_some() {
-                break;
+            if let Some(letter) = self.letter(message.id, message.outgoing)? {
+                letters.insert(message.id, letter);
             }
         }
-        let case = case
+        let case = self
+            .case_among(thread, selected)?
             .map(|case| self.case_file(case, &letters))
-            .transpose()?;
+            .transpose()?
+            .map(Arc::new);
         let mut dossier = Dossier {
             letters,
             case,
@@ -51,13 +47,46 @@ impl DossierReader {
         Ok(dossier)
     }
 
-    fn letter(&self, id: MessageId, is_outgoing: bool) -> Result<Letter, Fault> {
-        Ok(Letter {
-            content: self.store.content(id)?,
-            facts: read_records(&self.store.facts(id)?).facts,
-            is_outgoing,
-            is_lost: self.store.is_lost(id)?,
-        })
+    /// The case that the page speaks of. An open one must not be hidden by one
+    /// that is settled; then the opened message counts, then the newest.
+    fn case_among(
+        &self,
+        thread: &[Message],
+        selected: Option<MessageId>,
+    ) -> Result<Option<Case>, Fault> {
+        let mut best = None;
+        for (position, message) in thread.iter().enumerate() {
+            let Some(case) = self.work.case_of(&message.key)? else {
+                continue;
+            };
+            let urgency = match case.state {
+                CaseState::NeedsMe => 2,
+                CaseState::Later => 1,
+                CaseState::Done => 0,
+            };
+            let rank = (urgency, selected == Some(message.id), position);
+            if best.as_ref().is_none_or(|(known, _)| *known < rank) {
+                best = Some((rank, case));
+            }
+        }
+        Ok(best.map(|(_, case)| case))
+    }
+
+    /// `None` when the message went away meanwhile. The others are still known.
+    fn letter(&self, id: MessageId, is_outgoing: bool) -> Result<Option<Letter>, Fault> {
+        let read = || {
+            Ok(Letter {
+                content: self.store.content(id)?,
+                facts: read_records(&self.store.facts(id)?).facts,
+                is_outgoing,
+                is_lost: self.store.is_lost(id)?,
+            })
+        };
+        match read() {
+            Ok(letter) => Ok(Some(letter)),
+            Err(MailError::MessageNotFound(_)) => Ok(None),
+            Err(error) => Err(error.into()),
+        }
     }
 
     fn case_file(
@@ -94,10 +123,14 @@ impl DossierReader {
                 continue;
             };
             let letter = match opened.get(&id) {
-                Some(letter) => letter.clone(),
-                None => self.letter(id, self.store.message(id)?.outgoing)?,
+                Some(letter) => Some(letter.clone()),
+                None => match self.store.message(id) {
+                    Ok(message) => self.letter(id, message.outgoing)?,
+                    Err(MailError::MessageNotFound(_)) => None,
+                    Err(error) => return Err(error.into()),
+                },
             };
-            letters.push((id, letter));
+            letters.extend(letter.map(|letter| (id, letter)));
         }
         Ok(letters)
     }
@@ -135,3 +168,38 @@ impl DossierReader {
 
 /// A case with more mail than this still has its newest words at hand.
 const MOST_LETTERS: usize = 30;
+
+#[cfg(test)]
+mod tests {
+    use letter_attention::ClosedBy;
+    use letter_settings::Settings;
+
+    use super::*;
+    use crate::app::services::Services;
+
+    #[test]
+    fn a_settled_case_does_not_hide_an_open_one() {
+        let services = Services::demo(&Settings::default()).expect("the demo");
+        let (store, work) = (&services.store, &services.work);
+        let now = Utc::now();
+        let cases = work.cases(CaseState::NeedsMe, now).expect("cases");
+        let message = |case: &Case| {
+            let id = store.ids_of(&case.messages[0]).expect("copies")[0];
+            store.message(id).expect("the message")
+        };
+        let (open, settled) = (&cases[0], &cases[1]);
+        let thread = [message(open), message(settled)];
+        let reader = DossierReader::new(store.clone(), work.clone());
+        let shown = |selected: &Message| {
+            let dossier = reader.read(&thread, Some(selected.id)).expect("a dossier");
+            dossier.case.expect("a case").case.id
+        };
+        assert_eq!(shown(&thread[0]), open.id);
+        assert_eq!(shown(&thread[1]), settled.id);
+
+        let done = work.set_state(settled.id, CaseState::Done, ClosedBy::You, now);
+        done.expect("it is settled");
+
+        assert_eq!(shown(&thread[1]), open.id);
+    }
+}

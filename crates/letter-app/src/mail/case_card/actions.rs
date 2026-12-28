@@ -171,11 +171,7 @@ impl Reader {
 
     /// Opens the address that the user saved. Letter takes none from a mail.
     pub fn open_panel(&mut self, cx: &mut Context<Self>) {
-        let file = self
-            .dossier
-            .as_ref()
-            .and_then(|dossier| dossier.case.as_ref());
-        if let Some(panel) = file.and_then(CaseFile::panel) {
+        if let Some(panel) = self.case_file().and_then(CaseFile::panel) {
             cx.open_url(panel);
         }
     }

@@ -1,7 +1,7 @@
 //! What is known about the open thread: read once in the background, so that
 //! the page only has to draw it.
 
-use std::collections::HashMap;
+use std::{collections::HashMap, sync::Arc};
 
 use chrono::TimeDelta;
 use letter_attention::{
@@ -21,7 +21,8 @@ pub use seen::{Seen, registered_domain};
 #[derive(Debug, Default)]
 pub struct Dossier {
     pub letters: HashMap<MessageId, Letter>,
-    pub case: Option<CaseFile>,
+    /// Shared, because the page draws it in every frame.
+    pub case: Option<Arc<CaseFile>>,
     /// When its appointment was before it was changed.
     pub moved_from: Option<CalendarTime>,
 }

@@ -139,6 +139,7 @@ impl Session {
             Ok(snapshot) => snapshot,
             Err(error) => return self.report(error),
         };
+        self.mail.readings += 1;
         self.mail.is_cut = snapshot.messages.len() == LIST_LIMIT;
         snapshot
             .messages

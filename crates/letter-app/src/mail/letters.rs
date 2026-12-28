@@ -3,6 +3,7 @@ use std::collections::{HashMap, HashSet};
 use gpui::{App, Context, Entity, div, prelude::*, px};
 use letter_mail::{FolderRole, Message, MessageId};
 use rust_i18n::t;
+use url::Url;
 
 use super::{
     Reader,
@@ -178,7 +179,7 @@ impl Reader {
             .flat_map(|part| &part.links);
         // Several links may lead there; one that says something else counts.
         let named = links
-            .filter(|link| link.target.trim() == target)
+            .filter(|link| is_same_address(&link.target, target))
             .map(|link| Destination::link(target, Some(&link.label)));
         let plain = Destination::link(target, None);
         let to = named.into_iter().find(|to| *to != plain).unwrap_or(plain);
@@ -225,4 +226,9 @@ impl Reader {
             }
         })))
     }
+}
+
+/// The page gives addresses in their normal form, the mail as it was written.
+fn is_same_address(written: &str, followed: &str) -> bool {
+    Url::parse(written.trim()).is_ok_and(|url| url.as_str() == followed)
 }
