@@ -12,6 +12,7 @@ mod caretaker;
 mod comeback;
 mod command;
 mod consequences;
+mod crediting;
 mod crew;
 mod decisions;
 mod evidence;

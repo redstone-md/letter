@@ -67,3 +67,42 @@ fn a_lost_history_is_learnt_again_from_the_mail() {
     assert!(is_from_host(&bench.cases(CaseState::NeedsMe)[0]));
     bench.assert_balance(&desk);
 }
+
+/// Sixty notices that nobody could check when they came prove who writes, once
+/// the server is known.
+#[test]
+fn notices_from_before_the_server_was_known_vouch_for_the_ticket() {
+    const PROVIDER: &str = "Prychal <support@prychal.example>";
+    let bench = Bench::new();
+    let directory = tempfile::tempdir().expect("a directory");
+    let accounts = AccountRepository::new(directory.path().join("accounts.toml"));
+    let account = Account::from_address("", ME).expect("an account");
+    accounts.save(account).expect("saved");
+    let desk = bench.start();
+    desk.evidence.set_accounts(accounts.list().expect("read"));
+    for half_days in 1..=60 {
+        let text = "We have detected an attack on 192.0.2.14. No action is needed.";
+        let ago = TimeDelta::hours(half_days * 12 + 1);
+        bench.store_as(false, PROVIDER, "Attack detected", text, ago);
+    }
+    let ticket = bench.receive(PROVIDER, "Ticket 417", TICKET, TimeDelta::minutes(5));
+    desk.catch_up().expect("caught up");
+    assert_eq!(bench.place(ticket), Place::Unclear);
+
+    let id = AccountId::from_address(ME);
+    for hours in 1..=100 {
+        let from = format!("Shop <news@shop{hours}.example>");
+        bench.store_as(
+            false,
+            &from,
+            "News",
+            "Hello.",
+            TimeDelta::minutes(hours * 60 + 30),
+        );
+    }
+    assert_eq!(desk.learn(&accounts, &id).expect("looked").len(), 1);
+    desk.repair.settle_some().expect("judged");
+
+    assert_eq!(bench.place(ticket), Place::NeedsMe);
+    bench.assert_balance(&desk);
+}

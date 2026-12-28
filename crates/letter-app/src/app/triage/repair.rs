@@ -5,7 +5,9 @@ use std::{collections::HashSet, sync::Arc};
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::AccountId;
 use letter_attention::{CaseState, Ledger, MessageKey, Place, REASON};
-use letter_mail::{Intake, ListCursor, MailError, MailScope, MailStore, MessageId, Origin, Placer};
+use letter_mail::{
+    Intake, ListCursor, MailError, MailScope, MailStore, MessageId, MessageSummary, Origin, Placer,
+};
 use letter_work::WorkStore;
 
 use super::{Fault, affected::Affected};
@@ -18,8 +20,8 @@ const STEP: usize = 20;
 /// Judging a message may touch others. A chain that does not end by itself
 /// goes on at the next call.
 const MOST_ROUNDS: usize = 50;
-/// Undecided messages of one list that are compared.
-const COMPARED: usize = 5000;
+/// Rows of a list that are read at once.
+const PAGE: usize = 1000;
 /// Messages that are judged again for one decision at most.
 const MOST_AT_ONCE: usize = 100_000;
 
@@ -80,6 +82,7 @@ impl Repair {
 
     /// Judges again what depends on something that changed.
     pub fn settle(&self) -> Result<usize, Fault> {
+        self.affected.release();
         let mut handled = 0;
         for _ in 0..MOST_ROUNDS {
             match self.judge_some(BATCH)? {
@@ -137,19 +140,36 @@ impl Repair {
     /// account. Open cases come first and then what names a loss or a date: a
     /// demand must not wait behind a thousand notices.
     pub fn doubt(&self, account: &AccountId) -> Result<(), Fault> {
-        let words = [r#""rule":"loss""#, r#""rule":"date_and_request""#];
-        let (top, demands) = (ListCursor::TOP, (REASON, words));
-        let demands = self
-            .store
-            .list_saying(Place::Unclear, top, demands, COMPARED)?;
-        let demands = demands.into_iter().map(|row| row.key);
+        self.affected.add_pressing(self.asking(account)?);
         self.affected
-            .add_pressing(self.standing_in(Place::NeedsMe, Some(account))?);
-        self.affected
-            .add_pressing(demands.filter(|key| key.account() == account));
-        self.affected
-            .add(self.standing_in(Place::Unclear, Some(account))?);
+            .hold(self.standing_in(Place::Unclear, Some(account))?);
         Ok(())
+    }
+
+    /// The mail of an account that asks something of the user: open cases, then
+    /// the demands in Unclear.
+    pub fn asking(&self, account: &AccountId) -> Result<Vec<MessageKey>, Fault> {
+        let mut asking = self.standing_in(Place::NeedsMe, Some(account))?;
+        let demands = self.demands()?.into_iter();
+        asking.extend(demands.filter(|key| key.account() == account));
+        Ok(asking)
+    }
+
+    /// Judges the demands next that wait for the end of a first reading.
+    pub fn press_demands(&self) -> Result<(), Fault> {
+        if !self.affected.is_empty() {
+            self.affected.press(self.demands()?);
+            self.affected.remind();
+        }
+        Ok(())
+    }
+
+    fn demands(&self) -> Result<Vec<MessageKey>, Fault> {
+        const WORDS: [&str; 2] = [r#""rule":"loss""#, r#""rule":"date_and_request""#];
+        all(|below, limit| {
+            let kind = (REASON, WORDS);
+            self.store.list_saying(Place::Unclear, below, kind, limit)
+        })
     }
 
     /// Compares Needs me with the open cases, both ways, after judging again
@@ -199,8 +219,7 @@ impl Repair {
             account: account.cloned(),
             place,
         };
-        let rows = self.store.list(&scope, COMPARED)?;
-        Ok(rows.into_iter().map(|row| row.key).collect())
+        all(|below, limit| self.store.list_below(&scope, Some(below), limit))
     }
 
     /// Goes on until nothing new is found. What fails stays in its list and
@@ -223,6 +242,25 @@ impl Repair {
             Ok(origin) => self.place(id, origin),
             Err(MailError::MessageNotFound(_)) => Ok(()),
             Err(error) => Err(error.into()),
+        }
+    }
+}
+
+/// The keys of a whole list. Half a list would make the rest look lost.
+fn all(
+    page: impl Fn(ListCursor, usize) -> Result<Vec<MessageSummary>, MailError>,
+) -> Result<Vec<MessageKey>, Fault> {
+    let mut keys = Vec::new();
+    let mut below = ListCursor::TOP;
+    loop {
+        let rows = page(below, PAGE)?;
+        let is_last = rows.len() < PAGE;
+        if let Some(row) = rows.last() {
+            below = ListCursor::below(row);
+        }
+        keys.extend(rows.into_iter().map(|row| row.key));
+        if is_last {
+            return Ok(keys);
         }
     }
 }

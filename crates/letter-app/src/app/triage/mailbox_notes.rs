@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use chrono::{DateTime, TimeDelta, Utc};
-use letter_accounts::AccountId;
+use letter_accounts::{Account, AccountId};
 use letter_attention::History;
 use letter_mail::{FolderRole, MailStore};
 use letter_work::WorkStore;
@@ -36,6 +36,18 @@ impl MailboxNotes {
         self.work.set_read_back_to(account, date)?;
         let long_ago = now - LONG_HISTORY;
         Ok(date <= long_ago && before.is_none_or(|before| before > long_ago))
+    }
+
+    /// Whether every mailbox that was read at all has a long history.
+    pub fn is_all_read(&self, accounts: &[Account], now: DateTime<Utc>) -> Result<bool, Fault> {
+        let long_ago = now - LONG_HISTORY;
+        for account in accounts {
+            let date = self.work.read_back_to(&account.id)?;
+            if date.is_some_and(|date| date > long_ago) {
+                return Ok(false);
+            }
+        }
+        Ok(true)
     }
 
     /// The date after which nothing is missing. `None` while a folder was

@@ -20,23 +20,26 @@ impl Desk {
         repository: &AccountRepository,
         id: &AccountId,
     ) -> Result<Vec<Account>, Fault> {
+        let known = repository.list()?;
         let has_history = self.notes.note_reach(id, Utc::now())?;
-        if has_history {
+        if has_history && self.notes.is_all_read(&known, Utc::now())? {
             let today = Local::now().date_naive();
             if let Err(error) = self.work.copy_now(today) {
                 tracing::warn!(%error, "the first history has no copy yet");
             }
         }
-        let known = repository.list()?;
         let mut learnt = Vec::new();
-        for (id, results) in self.findings(&known, id)? {
+        let findings = self.findings(&known, id)?;
+        // Noted first: a program that ends in between goes on at its next start.
+        self.note_uncredited(findings.iter().map(|(id, _)| id))?;
+        for (id, results) in findings {
             learnt.extend(repository.update(&id, |account| account.learn_results(results))?);
         }
         if !learnt.is_empty() {
             self.evidence.set_accounts(repository.list()?);
         }
         for account in &learnt {
-            self.repair.doubt(&account.id)?;
+            self.credit(&account.id)?;
         }
         if has_history && learnt.is_empty() {
             self.repair.doubt(id)?;

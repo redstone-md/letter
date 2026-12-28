@@ -32,7 +32,8 @@ impl Desk {
         let ids = self.store.ids_after(after, STEP)?;
         for id in &ids {
             match self.store.pending(*id) {
-                Ok(message) => self.intake.learn(&message)?,
+                // Everything recent is judged again at the end.
+                Ok(message) => drop(self.intake.learn(&message)?),
                 Err(MailError::MessageNotFound(_)) => {}
                 Err(error) => return Err(error.into()),
             }

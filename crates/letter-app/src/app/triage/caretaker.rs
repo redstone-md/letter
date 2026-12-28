@@ -128,6 +128,7 @@ impl Caretaker {
             self.crew.tell(DeskEvent::WasClosed(since));
         }
         self.relearnt = self.crew.blocking(Desk::begin_relearning).await.flatten();
+        self.crew.blocking(Desk::credit_the_rest).await;
         self.bring_due().await;
         self.catch_up().await;
         if let Some(since) = since.flatten() {
@@ -169,7 +170,10 @@ impl Caretaker {
     /// Judges a few of the messages that wait for it.
     async fn settle_some(&mut self) {
         let handled = self.crew.blocking(|desk| desk.repair.settle_some()).await;
-        self.is_behind = !self.crew.desk.affected.is_empty();
+        self.is_behind = !self.crew.desk.affected.is_idle();
+        if self.crew.desk.affected.is_empty() {
+            self.crew.blocking(Desk::all_credited).await;
+        }
         if handled.is_some_and(|count| count > 0) {
             self.crew.tell(DeskEvent::Changed);
         }
@@ -193,6 +197,7 @@ impl Caretaker {
             .blocking(|desk| Ok(desk.work.alive(Utc::now())?))
             .await;
         self.bring_due().await;
+        self.crew.blocking(|desk| desk.repair.press_demands()).await;
         // It may have failed for want of room.
         self.mend().await;
         self.rest().await;

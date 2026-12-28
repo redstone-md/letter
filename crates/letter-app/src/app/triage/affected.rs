@@ -3,6 +3,7 @@
 use std::{
     collections::HashSet,
     sync::{Mutex, MutexGuard, PoisonError},
+    time::{Duration, Instant},
 };
 
 use letter_attention::MessageKey;
@@ -21,11 +22,26 @@ struct Waiting {
     /// Mail that the user waits for, or that may be urgent.
     pressing: HashSet<MessageKey>,
     others: HashSet<MessageKey>,
+    /// What old mail touches while a mailbox is read for the first time. Each
+    /// older message touches them again, so they wait until that is over.
+    held: HashSet<MessageKey>,
+    /// When old mail was read last.
+    read_at: Option<Instant>,
 }
 
+/// Without old mail for so long the first reading is over, or it waits for
+/// the server.
+const CALM: Duration = Duration::from_secs(30);
+
 impl Waiting {
-    fn len(&self) -> usize {
-        self.pressing.len() + self.others.len()
+    /// How many may be judged now.
+    fn ready(&self) -> usize {
+        let held = if self.is_calm() { self.held.len() } else { 0 };
+        self.pressing.len() + self.others.len() + held
+    }
+
+    fn is_calm(&self) -> bool {
+        self.read_at.is_none_or(|at| at.elapsed() >= CALM)
     }
 
     fn take_from(keys: &mut HashSet<MessageKey>, limit: usize) -> Vec<MessageKey> {
@@ -42,9 +58,34 @@ impl Affected {
         self.change(|waiting| {
             for key in keys {
                 if !waiting.pressing.contains(&key) {
+                    waiting.held.remove(&key);
                     waiting.others.insert(key);
                 }
             }
+        });
+    }
+
+    /// Adds what waits until the first reading of a mailbox is over.
+    pub fn hold(&self, keys: impl IntoIterator<Item = MessageKey>) {
+        self.change(|waiting| {
+            for key in keys {
+                if !waiting.pressing.contains(&key) && !waiting.others.contains(&key) {
+                    waiting.held.insert(key);
+                }
+            }
+        });
+    }
+
+    /// Old mail is being read right now.
+    pub fn reads_history(&self) {
+        self.waiting().read_at = Some(Instant::now());
+    }
+
+    /// Judges these next, as far as they are held.
+    pub fn press(&self, keys: impl IntoIterator<Item = MessageKey>) {
+        self.change(|waiting| {
+            let held = keys.into_iter().filter_map(|key| waiting.held.take(&key));
+            waiting.pressing.extend(held);
         });
     }
 
@@ -53,6 +94,7 @@ impl Affected {
         self.change(|waiting| {
             for key in keys {
                 waiting.others.remove(&key);
+                waiting.held.remove(&key);
                 waiting.pressing.insert(key);
             }
         });
@@ -64,7 +106,16 @@ impl Affected {
         let mut taken = Waiting::take_from(&mut waiting.pressing, limit);
         let rest = limit - taken.len();
         taken.extend(Waiting::take_from(&mut waiting.others, rest));
+        if waiting.is_calm() {
+            let rest = limit - taken.len();
+            taken.extend(Waiting::take_from(&mut waiting.held, rest));
+        }
         taken
+    }
+
+    /// Nothing more is read, so nothing is held.
+    pub fn release(&self) {
+        self.waiting().read_at = None;
     }
 
     /// Keeps keys for the next time without asking for it now, because the same
@@ -73,13 +124,20 @@ impl Affected {
         self.waiting().others.extend(keys);
     }
 
+    /// Whether nothing can be judged now.
+    pub fn is_idle(&self) -> bool {
+        self.waiting().ready() == 0
+    }
+
+    /// Whether nothing waits at all.
     pub fn is_empty(&self) -> bool {
-        self.waiting().len() == 0
+        let waiting = self.waiting();
+        waiting.pressing.len() + waiting.others.len() + waiting.held.len() == 0
     }
 
     /// Asks for another round when something is left.
     pub fn remind(&self) {
-        if !self.is_empty() {
+        if !self.is_idle() {
             self.arrived.notify_one();
         }
     }
@@ -91,9 +149,9 @@ impl Affected {
 
     fn change(&self, change: impl FnOnce(&mut Waiting)) {
         let mut waiting = self.waiting();
-        let before = waiting.len();
+        let before = waiting.ready();
         change(&mut waiting);
-        if waiting.len() > before {
+        if waiting.ready() > before {
             self.arrived.notify_one();
         }
     }

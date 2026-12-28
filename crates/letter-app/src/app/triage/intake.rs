@@ -75,12 +75,24 @@ impl TriageIntake {
     }
 
     /// Only remembers what a message says about its sender and its text.
-    pub fn learn(&self, message: &PendingMessage) -> Result<(), PortError> {
+    /// Returns the mail that is judged differently for it.
+    pub fn learn(&self, message: &PendingMessage) -> Result<Vec<MessageKey>, PortError> {
         let evidence = self.evidence.of(message)?;
         let facts = self.triage.read(&evidence)?;
-        self.work
+        let seen = self
+            .work
             .record(&self.triage.observation(&evidence, &facts))?;
-        Ok(())
+        Ok(seen.affected)
+    }
+
+    /// What a message touches is judged at once when it is news, and after the
+    /// first reading when it is old.
+    fn touch(&self, keys: Vec<MessageKey>, origin: Origin) {
+        match origin {
+            Origin::New => self.affected.add_pressing(keys),
+            Origin::History => self.affected.hold(keys),
+            Origin::Again => self.affected.add(keys),
+        }
     }
 
     /// Carries out what the message does to the cases. Other messages of a
@@ -139,7 +151,14 @@ impl Intake for TriageIntake {
         Triage::RULE_VERSION
     }
 
-    fn pending(&self, message: &PendingMessage, _: Origin) -> Result<AnalysisRecord, PortError> {
+    fn pending(
+        &self,
+        message: &PendingMessage,
+        origin: Origin,
+    ) -> Result<AnalysisRecord, PortError> {
+        if origin == Origin::History {
+            self.affected.reads_history();
+        }
         self.wishes().remove(&message.key);
         let now = Utc::now();
         let evidence = self.evidence.of(message)?;
@@ -148,11 +167,11 @@ impl Intake for TriageIntake {
         let seen = self
             .work
             .record(&self.triage.observation(&evidence, &facts))?;
-        self.affected.add(seen.affected);
+        self.touch(seen.affected, origin);
         self.change_cases(&evidence, &placement, now)?;
         if message.outgoing {
             // An answer changes what the mail before it still asks for.
-            self.affected.add(received(message));
+            self.touch(received(message), origin);
         } else {
             self.comeback.answered(&evidence, &placement, now)?;
             self.comeback.heard_from(&evidence, &facts, now)?;
