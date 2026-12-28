@@ -59,6 +59,8 @@ impl<'a> Correspondence<'a> {
             content.recipients().take(Self::MOST_RECIPIENTS).collect()
         } else {
             match content.from.as_slice() {
+                // A monitor or a forger that uses the address of the user.
+                [sender] if sender.is(self.account.as_str()) => Vec::new(),
                 [sender] if !content.flagged_as_spam => vec![sender],
                 // Several senders contradict each other.
                 _ => Vec::new(),
@@ -78,6 +80,13 @@ fn is_by_machine(content: &MessageContent) -> bool {
         .is_some_and(|mark| !mark.trim().starts_with("no"));
     let is_automatic_reply = content.precedence.as_deref().map(str::trim) == Some("auto_reply");
     content.is_bulk() || is_submitted_by_machine || is_automatic_reply || content.failure.is_some()
+}
+
+/// Marks that nobody sees, some of which turn the text around them.
+pub fn is_invisible(c: char) -> bool {
+    matches!(c,
+        '\u{ad}' | '\u{61c}' | '\u{180e}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}'
+        | '\u{2060}'..='\u{206f}' | '\u{feff}' | '\u{e0000}'..='\u{e007f}')
 }
 
 /// Whether somebody may read what is sent there.
@@ -103,7 +112,10 @@ fn takes_answers(email: &str) -> bool {
     let is_broken = name.is_empty()
         || domain.is_empty()
         || email.len() > LONGEST
-        || email.contains(|c: char| c.is_whitespace() || c.is_control());
+        // Taken over into a recipient field, these would read as several
+        // addresses or look like another one.
+        || email.contains(|c: char| c.is_whitespace() || c.is_control() || is_invisible(c))
+        || email.contains([',', ';', '<', '>', '"']);
     if is_broken {
         return false;
     }
