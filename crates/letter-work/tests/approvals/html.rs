@@ -219,3 +219,21 @@ fn words_and_pictures_beside_the_text_are_compared_too() {
         assert_eq!(placement.gate, Some(GateAnswer::Refused(why)), "{to}");
     }
 }
+
+/// Apple Mail puts pictures between the texts, and no page names them.
+#[test]
+fn a_new_picture_beside_the_page_is_a_new_part() {
+    let mailbox = approved();
+    let (raw, at) = mail(5, &COPIES[0], |page| page);
+    let (head, page) = raw
+        .split_once("Content-Type: text/html; charset=utf-8\r\n\r\n")
+        .expect("a page");
+    let raw = format!(
+        "{head}Content-Type: multipart/mixed; boundary=b\r\n\r\n\
+         --b\r\nContent-Type: text/html; charset=utf-8\r\n\r\n{page}\r\n\
+         --b\r\nContent-Type: image/png\r\nContent-Disposition: inline\r\n\r\nPNG\r\n--b--\r\n"
+    );
+    let placement = mailbox.deliver(&(raw, at));
+    let refused = GateAnswer::Refused(Proven::HasOnlyKnownParts);
+    assert_eq!(placement.gate, Some(refused), "{placement:#?}");
+}
