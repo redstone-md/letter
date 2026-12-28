@@ -42,6 +42,14 @@ impl Notices<'_> {
             .optional()?)
     }
 
+    /// The newest first.
+    pub fn since(&self, since: DateTime<Utc>, limit: i64) -> Result<Vec<StateEvent>, WorkError> {
+        self.all(
+            "SELECT * FROM state_notices WHERE at >= ?1 ORDER BY at DESC, message LIMIT ?2",
+            params![Time(since), limit],
+        )
+    }
+
     pub fn parties(&self, since: DateTime<Utc>) -> Result<Vec<Party>, WorkError> {
         let mut statement = self.0.prepare_cached(
             "SELECT DISTINCT party FROM state_notices WHERE at >= ?1 AND state = ?2",

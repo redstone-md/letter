@@ -31,4 +31,5 @@ mod run_log;
 mod senders;
 mod signals;
 pub(crate) mod snapshots;
+pub(crate) mod streams;
 mod unproven;

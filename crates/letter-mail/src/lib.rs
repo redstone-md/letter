@@ -43,8 +43,8 @@ pub use domain::{
         NewJob, NewStep, Step, StepAction, StepId, StepItem, StepResult, StepState,
     },
     message::{
-        AttachedFile, HtmlBody, IncomingMessage, InlineImage, Message, MessageId, MessageState,
-        MessageSummary, PendingMessage, ReadStage, ThreadMember,
+        AttachedFile, BulkSender, HtmlBody, IncomingMessage, InlineImage, Message, MessageId,
+        MessageState, MessageSummary, PendingMessage, ReadStage, ThreadMember,
     },
     outgoing::{
         Filing, NewOutgoing, Outgoing, OutgoingId, OutgoingMail, OutgoingState, Refused,

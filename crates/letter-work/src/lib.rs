@@ -17,6 +17,7 @@ pub use error::WorkError;
 pub use infrastructure::{
     early_drafts::{EarlyDraft, EarlyFields},
     snapshots::CaseSnapshot,
+    streams::Repeated,
 };
 pub use recovery::Recovery;
 pub use store::WorkStore;

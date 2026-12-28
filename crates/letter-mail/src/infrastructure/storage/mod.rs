@@ -1,5 +1,6 @@
 mod ahead;
 mod analyses;
+mod bulk_senders;
 mod case_mail;
 mod changes;
 mod contents;

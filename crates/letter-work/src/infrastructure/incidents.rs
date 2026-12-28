@@ -1,5 +1,7 @@
 //! Notices that report a state, and troubles that were told: `Incidents`.
 
+use std::collections::HashMap;
+
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
     CaseId, Incident, Incidents, MessageKey, OrganisationId, Party, PortError, Raised,
@@ -202,6 +204,26 @@ impl Incidents for WorkStore {
             Ok(told)
         })
     }
+}
+
+/// Notices since a moment under the names their senders have now.
+pub(super) fn owned_notices(
+    work: &Connection,
+    since: DateTime<Utc>,
+    limit: i64,
+) -> Result<Vec<StateEvent>, WorkError> {
+    let mut events = Notices(work).since(since, limit)?;
+    let mut owners: HashMap<Party, Party> = HashMap::new();
+    for event in &mut events {
+        let party = &mut event.stream.party;
+        if !owners.contains_key(party) {
+            owners.insert(party.clone(), owner(work, party)?);
+        }
+        if let Some(owner) = owners.get(party) {
+            *party = owner.clone();
+        }
+    }
+    Ok(events)
 }
 
 /// The organisation that a party belongs to now.
