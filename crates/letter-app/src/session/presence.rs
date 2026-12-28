@@ -22,6 +22,8 @@ pub struct PresenceState {
     pub way_of_alerts: Option<Result<Way, ToastFault>>,
     /// The question that comes with the first closing is on the screen.
     pub is_closing: bool,
+    /// The settings page shows its part about alerts next.
+    pub wants_help: bool,
     /// A real alert was shown at some time.
     has_rung: bool,
 }
@@ -146,6 +148,7 @@ impl Session {
     pub fn confirm_alerts(&mut self, are_heard: bool, cx: &mut Context<Self>) {
         self.change_settings(cx, |settings| settings.notifications.is_checked = true);
         if !are_heard {
+            self.presence.wants_help = true;
             self.show(Page::Settings, cx);
         }
     }

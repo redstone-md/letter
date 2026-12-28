@@ -131,12 +131,18 @@ impl OrganisationList {
                     .flex_1()
                     .min_w_0()
                     .child(div().truncate().child(name))
-                    .child(
-                        div()
-                            .type_note()
-                            .truncate()
-                            .text_color(palette.muted)
-                            .child(organisation.domains.join(", ")),
+                    // One that nobody named yet is called by its domain.
+                    .when(
+                        organisation.domains != [organisation.name.clone()],
+                        |this| {
+                            this.child(
+                                div()
+                                    .type_note()
+                                    .truncate()
+                                    .text_color(palette.muted)
+                                    .child(organisation.domains.join(", ")),
+                            )
+                        },
                     ),
             )
             .child(sort)

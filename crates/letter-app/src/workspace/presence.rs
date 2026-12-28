@@ -141,7 +141,7 @@ fn question(
         .gap(dp(8.))
         .border_t_1()
         .border_color(palette.border)
-        .child(icon(IconName::Bell, dp(16.), palette.ink))
+        .child(icon(IconName::Info, dp(16.), palette.ink))
         .child(div().flex_1().min_w_0().child(text))
         .child(button("answer-yes", yes.into(), true))
         .child(button("answer-no", no.into(), false))

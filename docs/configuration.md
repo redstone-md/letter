@@ -19,6 +19,7 @@ hand while Letter is closed.
 | data: `work.sqlite3` | Your cases, decisions and everything else that no server has |
 | data: `copies` | Daily copies of `work.sqlite3` |
 | data: `opened` | Attachments opened in other programs, kept for a week |
+| data: `letter.lock` | Held by the running Letter, so that each data folder has only one |
 | data: `spam.toml` | What the spam filter has learned |
 
 Passwords, sign-in tokens and API keys are kept in the system keychain only.
@@ -39,6 +40,13 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `spam.threshold` | `0.95` | Score from 0 to 1 that counts as spam. Such mail stands under Spam in Letter; nothing moves on the server |
 | `pictures.show-always` | `false` | Loads pictures from the internet without asking, except in spam |
 | `pictures.trusted-senders` | `[]` | Addresses whose pictures are always loaded, except in spam |
+| `notifications.digest-times` | `["08:30", "13:00", "17:00"]` | When what did not ring is told together; empty for never |
+| `notifications.quiet-hours.enabled`, `.from`, `.to` | `true`, `"22:00"`, `"08:00"` | Only a case that ends before the morning, or a loss from an organisation that may wake you, rings then |
+| `notifications.end-of-work` | `"18:00"` | "By Friday" is reminded before this time |
+| `notifications.hide-content` | `true` | Alerts without names and subjects |
+| `notifications.keep-watching` | not set | Whether Letter goes on without its window; asked when it is first closed |
+| `notifications.digest-only` | `[]` | Domains of organisations whose less urgent mail waits for the digest |
+| `notifications.is-checked` | `false` | You answered whether you saw and heard an alert |
 | `sign-in.microsoft-client-id` | `""` | [Client ID](domains/accounts.md#registering-letter) for Microsoft; empty uses the built-in one |
 | `sign-in.google-client-id`, `sign-in.google-client-secret` | `""` | The same for Google |
 | `modules.enabled` | `[]` | Ids of enabled modules |
@@ -62,11 +70,19 @@ Copy one of
 [the built-in themes](../crates/letter-settings/themes) into `themes/`, change
 it and restart Letter. A broken theme is reported and skipped.
 
+## Command line
+
+| Command | Meaning |
+|---|---|
+| `letter` | Opens the window, or brings the one of the running Letter to the front |
+| `letter --background` | Starts without a window, with an icon beside the clock; used when Letter starts with the computer |
+| `letter --demo` | Sample mail, without alerts and without a second start |
+
 ## Environment variables
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `LETTER_HOME` | not set | Keeps configuration and data under this directory, for portable use |
+| `LETTER_HOME` | not set | Keeps configuration and data under this directory, for portable use. Such a Letter does not start with the computer |
 | `LETTER_LOG` | `warn` | Log filter for stderr, for example `letter=debug` |
 
 While building, `LETTER_MICROSOFT_CLIENT_ID`, `LETTER_GOOGLE_CLIENT_ID` and

@@ -52,6 +52,7 @@ Small crates keep these roles in single files instead of folders.
 ```
 src/
 ├── app/        # composition root: Services, gateway, demo data, launch
+│   ├── presence/ # alerts, tray, one instance, start with the computer
 │   └── triage/ # rules over both stores: intake, repair, decisions, undo
 ├── session/    # Session, the state every view observes, and its operations
 ├── workspace/  # window layout, folder and account tree, shortcuts, notices
@@ -80,6 +81,19 @@ the list is read again if that fails.
 case, the lesson of the spam filter and the move on the server. Plain moves and
 decisions share one list of steps in `session/notices.rs`; `Session::undo` takes
 back the last one that still has something to restore.
+
+## Outside the window
+
+`presence::watch` runs one task that owns the window and the icon beside the
+clock; everything else sends it a `Wish`. The `Herald` looks every half minute,
+and after each change, at both stores: `Look::take` reads them, `Look::plan`
+decides without side effects, and the herald shows the result. An alert is
+marked as told only after the desktop took it. A crash in between shows it
+again, never loses it. What was told, reminded and put off is kept in the tables
+`alerts` and `signals` of `work.db`.
+
+The first Letter of a data folder holds `letter.lock` and listens on a local
+socket. A second one hands over its wish to open the window and ends.
 
 ## Motion
 

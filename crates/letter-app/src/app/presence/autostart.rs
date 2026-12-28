@@ -71,38 +71,16 @@ fn entry() -> anyhow::Result<AutoLaunch> {
         Some(image) => image.into(),
         None => std::env::current_exe()?,
     };
-    let program = program.to_string_lossy();
     let mut builder = AutoLaunchBuilder::new();
-    builder.set_app_name(APP_NAME).set_args(&[BACKGROUND]);
-    if cfg!(target_os = "linux") {
-        builder.set_app_path(&quoted(&program));
-    } else {
-        builder.set_app_path(&program);
-    }
+    builder
+        .set_app_name(APP_NAME)
+        .set_app_path(&program.to_string_lossy())
+        .set_args(&[BACKGROUND]);
     #[cfg(windows)]
     builder.set_windows_enable_mode(auto_launch::WindowsEnableMode::CurrentUser);
     #[cfg(target_os = "macos")]
     builder.set_macos_launch_mode(auto_launch::MacOSLaunchMode::LaunchAgent);
     Ok(builder.build()?)
-}
-
-/// A path as the `Exec` line of a desktop entry takes it, where a space ends a
-/// word and a percent sign begins a field.
-fn quoted(path: &str) -> String {
-    let mut text = String::from("\"");
-    for letter in path.chars() {
-        match letter {
-            '\\' => text.push_str(r"\\\\"),
-            '"' | '`' | '$' => {
-                text.push_str(r"\\");
-                text.push(letter);
-            }
-            '%' => text.push_str("%%"),
-            _ => text.push(letter),
-        }
-    }
-    text.push('"');
-    text
 }
 
 /// Desktops on Linux keep the file and add a line, which the library does not
@@ -121,15 +99,4 @@ fn switched_off() -> bool {
             line == "Hidden=true" || line == "X-GNOME-Autostart-enabled=false"
         })
     })
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_folder_with_spaces_and_signs_starts_too() {
-        assert_eq!(quoted("/opt/My Mail/letter"), "\"/opt/My Mail/letter\"");
-        assert_eq!(quoted("/a$b/100%"), r#""/a\\$b/100%%""#);
-    }
 }

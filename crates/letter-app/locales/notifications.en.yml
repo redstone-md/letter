@@ -66,8 +66,8 @@ alert:
   unheard: Letter is already running but does not answer. End it in the task manager, or restart the computer.
   fault:
     switched_off: This computer does not show Letter's alerts. They are switched off in the settings of the system.
-    no_answer: This computer does not show Letter's alerts. The desktop does not answer.
-    refused: "This computer does not show Letter's alerts: %{reason}"
+    no_answer: This computer does not show Letter's alerts. The desktop does not answer, or it has no program for them.
+    refused: "This computer does not show Letter's alerts: %{reason}."
 presence:
   keep_watching: Keep watching for mail, and start with the computer without a window?
   only_open: Letter only watches while it is open.
@@ -112,4 +112,4 @@ notifications:
   alert: Alert
   digest_only: Digest
   may_wake: May wake me
-  may_wake_hint: In the quiet hours too, if something is lost at once or without a date
+  may_wake_hint: '"May wake me": in the quiet hours too, if something is lost at once or no date is given.'

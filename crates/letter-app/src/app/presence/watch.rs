@@ -37,7 +37,7 @@ pub fn watch(
     // A file of a newer program cannot be written, so every alert would ring
     // again and again.
     if session.read(cx).services.work.needed_program().is_none() {
-        let herald = Herald::new(session.clone(), wishes.clone(), toasts, &cx.to_async());
+        let herald = Herald::new(session.clone(), wishes.clone(), toasts, cx);
         cx.spawn(async move |cx| herald.run(errands_given, cx).await)
             .detach();
     }

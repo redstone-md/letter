@@ -12,7 +12,7 @@ use futures::{
     channel::mpsc::{self, UnboundedReceiver},
     select_biased,
 };
-use gpui::{AppContext as _, AsyncApp, Entity};
+use gpui::{App, AppContext as _, AsyncApp, Entity};
 use letter_attention::{AlertId, MessageKey};
 
 #[cfg(target_os = "macos")]
@@ -88,10 +88,10 @@ pub(super) struct Herald {
 }
 
 impl Herald {
-    pub fn new(session: Entity<Session>, wishes: Wishes, toasts: Toasts, cx: &AsyncApp) -> Self {
+    pub fn new(session: Entity<Session>, wishes: Wishes, toasts: Toasts, cx: &App) -> Self {
         let now = Utc::now();
         Self {
-            services: cx.update(|cx| session.read(cx).services.clone()),
+            services: session.read(cx).services.clone(),
             session,
             wishes,
             toasts,

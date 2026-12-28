@@ -40,9 +40,9 @@ pub(super) fn was_read_since(session: &Session, since: DateTime<Utc>) -> bool {
         session.health.mailbox(&account.id).is_none_or(|mailbox| {
             let is_syncing = session.health.syncing.contains(&account.id);
             let has_answered = mailbox.last_read().is_some_and(|read| read >= since);
-            let has_failed = matches!(mailbox.state, AccountState::NotRead { .. })
-                && mailbox.failure().is_some();
-            !is_syncing && (has_answered || has_failed)
+            let is_unknown = mailbox.last_read().is_none();
+            let has_failed = mailbox.failure().is_some();
+            !is_syncing && (has_answered || has_failed || is_unknown)
         })
     })
 }

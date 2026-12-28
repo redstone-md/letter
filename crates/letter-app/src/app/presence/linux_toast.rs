@@ -83,7 +83,7 @@ async fn stand(
         Ok(handle) => handle,
         Err(error) => {
             // Nobody listens after the time limit.
-            let _late = taken.send(Err(ToastFault::Refused(error.to_string())));
+            let _late = taken.send(Err(fault_of(&error)));
             return;
         }
     };
@@ -116,4 +116,14 @@ fn escaped(text: &str) -> String {
     text.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")
+}
+
+/// The bus says by a name of its own that no program shows notifications.
+fn fault_of(error: &notify_rust::error::Error) -> ToastFault {
+    let reason = error.to_string();
+    if reason.contains("DBus.Error.ServiceUnknown") {
+        ToastFault::NoAnswer
+    } else {
+        ToastFault::Refused(reason)
+    }
 }

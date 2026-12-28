@@ -182,7 +182,9 @@ impl NotificationSection {
 
 impl Render for NotificationSection {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let hides = self.session.read(cx).settings.notifications.hide_content;
+        let session = self.session.read(cx);
+        let hides = session.settings.notifications.hide_content;
+        let is_demo = session.presence.wishes.is_none();
         div()
             .child(section_title(t!("notifications.title").into_owned(), cx))
             .child(self.state(cx))
@@ -197,7 +199,8 @@ impl Render for NotificationSection {
                 cx,
             ))
             .child(self.times(cx))
-            .child(self.background(cx))
+            // The demo ends with its window.
+            .when(!is_demo, |this| this.child(self.background(cx)))
             .child(self.organisations.clone())
     }
 }

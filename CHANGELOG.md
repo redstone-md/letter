@@ -21,4 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Sidebar with every account under each folder, which folds into icons.
 - Animated interface that can be switched off, and smooth wheel scrolling.
 - Three themes and user themes, list density, text size, English and Russian.
+- Alerts for cases that need you, with reminders, quiet hours, digests and one repetition;
+  they survive a crash, a restart and a sleeping computer.
+- An icon beside the clock, start with the computer, and mail watched without a window.
 - Demo with sample mail, `letter --demo`.
