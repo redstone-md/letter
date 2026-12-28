@@ -31,6 +31,8 @@ pub struct Hits<'a> {
     pub promises: Vec<Span>,
     /// Ends that are no loss: "the link expires in 24 hours".
     pub unrelated: Vec<Span>,
+    /// Expiries that take care of themselves: no loss, still worth a look.
+    pub settled: Vec<Span>,
     denied: Vec<Span>,
 }
 
@@ -52,6 +54,12 @@ impl<'a> Hits<'a> {
             if !losses.iter().any(|(_, known)| known.overlaps(span)) {
                 losses.push((Loss::Suspended, span));
             }
+        }
+        let mut settled = Vec::new();
+        let is_paid = !losses.iter().any(|(loss, _)| *loss == Loss::PaymentFailed);
+        if is_paid && renews_itself(lexicon, text) {
+            let is_expiry = |(loss, _): &mut (Loss, Span)| *loss == Loss::Expires;
+            settled.extend(losses.extract_if(.., is_expiry).map(|(_, words)| words));
         }
         let unrelated = refusals.cores.iter().copied();
         let unrelated = unrelated
@@ -107,6 +115,7 @@ impl<'a> Hits<'a> {
             requests,
             promises,
             unrelated,
+            settled,
             denied: refusals.denied,
         }
     }
@@ -124,4 +133,19 @@ impl<'a> Hits<'a> {
             .filter_map(|index| self.text.word(index))
             .any(|word| words.no.has(word))
     }
+}
+
+/// "They expire next month, and auto-renew is on." An expiry is then no loss,
+/// unless a "not" or an "if" stands before the words.
+fn renews_itself(lexicon: &Lexicon, text: &Text) -> bool {
+    lexicon.find(Topic::RenewsItself, text).iter().any(|words| {
+        let start = text.sentence(text.sentence_of(*words)).start;
+        let before = start..words.first;
+        let has_no = before
+            .clone()
+            .filter_map(|index| text.word(index))
+            .any(|word| lexicon.vocabulary.no.has(word));
+        let conditions = lexicon.find(Topic::Condition, text);
+        !has_no && !conditions.iter().any(|word| before.contains(&word.first))
+    })
 }

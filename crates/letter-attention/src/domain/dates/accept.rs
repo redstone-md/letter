@@ -29,6 +29,21 @@ enum Kind {
     Promise,
 }
 
+/// How a date is written, which decides how far it may stand from its demand.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Manner {
+    /// "By Friday", "within 24 hours".
+    Bound,
+    /// "In a day": also how long something takes. In another sentence than the
+    /// demand it counts only for a loss.
+    Loose,
+    /// No word says "by", so only its own sentence counts.
+    Plain,
+    /// "On Friday" next to a mere request is a meeting, not a deadline, unless
+    /// it follows directly: "confirm it on Friday".
+    Spoken,
+}
+
 pub struct Context<'a> {
     hits: &'a Hits<'a>,
     anchors: Vec<Anchor>,
@@ -36,6 +51,8 @@ pub struct Context<'a> {
     /// Sentences about a parcel, a refund, a link that expires, or something
     /// that is shown without being a loss (`as_asked`).
     elsewhere: Vec<usize>,
+    /// "The flight on Friday has been cancelled."
+    called_off: Vec<Span>,
 }
 
 impl<'a> Context<'a> {
@@ -72,15 +89,16 @@ impl<'a> Context<'a> {
             anchors,
             sales: sentences(Topic::Sale),
             elsewhere,
+            called_off: hits.lexicon.find(Topic::CalledOff, hits.text),
         }
     }
 
     /// The demand, request or loss that `date` belongs to.
-    ///
-    /// `is_plain`: no word says "by" or "within", so only its own sentence
-    /// counts. `is_spoken`: "on Friday" next to a mere request is a meeting,
-    /// not a deadline, unless it follows directly: "confirm it on Friday".
-    pub fn anchor(&self, date: Span, is_plain: bool, is_spoken: bool) -> Option<Anchor> {
+    pub fn anchor(&self, date: Span, manner: Manner) -> Option<Anchor> {
+        let is_plain = matches!(manner, Manner::Plain | Manner::Spoken);
+        if is_plain && self.called_off.iter().any(|event| event.overlaps(date)) {
+            return None;
+        }
         let sentence = self.hits.text.sentence_of(date);
         let own = || self.in_sentence(sentence);
         let has_loss = own().any(|anchor| anchor.kind == Kind::Loss);
@@ -99,7 +117,8 @@ impl<'a> Context<'a> {
             let is_enough = match anchor.kind {
                 Kind::Promise => false,
                 Kind::Request => {
-                    !is_spoken || date.first.saturating_sub(anchor.words.last) <= DIRECTLY
+                    manner != Manner::Spoken
+                        || date.first.saturating_sub(anchor.words.last) <= DIRECTLY
                 }
                 Kind::Demand | Kind::Loss => true,
             };
@@ -112,7 +131,10 @@ impl<'a> Context<'a> {
             .flat_map(|step| [sentence.checked_sub(step), sentence.checked_add(step)])
             .flatten()
             .flat_map(|near| self.in_sentence(near))
-            .find(|anchor| anchor.kind != Kind::Promise)
+            .find(|anchor| match manner {
+                Manner::Loose => anchor.kind == Kind::Loss,
+                _ => anchor.kind != Kind::Promise,
+            })
             .map(|anchor| Anchor {
                 is_ending: false,
                 ..*anchor
@@ -138,7 +160,7 @@ impl<'a> Context<'a> {
 
     /// "Immediately" says something only about its own sentence.
     pub fn belongs_to_sentence(&self, words: Span) -> bool {
-        self.anchor(words, true, false).is_some()
+        self.anchor(words, Manner::Plain).is_some()
     }
 
     fn in_sentence(&self, index: usize) -> impl Iterator<Item = &Anchor> {

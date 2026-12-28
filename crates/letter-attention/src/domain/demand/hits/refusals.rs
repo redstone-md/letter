@@ -186,6 +186,11 @@ impl Refusals {
                 .any(|word| lexicon.vocabulary.into.has(word));
             return thing == Thing::Other || (is_other && points_into);
         }
+        // "Your app was rejected": the words of the loss name their own thing.
+        let named = (core.first..=core.last).find_map(|index| self.things[index]);
+        if named == Some(Thing::Service) {
+            return false;
+        }
         let after =
             (core.last + 1..sentence.end.min(core.last + 5)).find_map(|index| self.things[index]);
         let earlier = || {

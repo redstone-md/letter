@@ -23,5 +23,5 @@ pub use lexicon::{Lexicon, Topic};
 pub use reading::WordRules;
 pub use rest::Rest;
 pub use tokens::{Span, Text};
-pub use vocabulary::Vocabulary;
+pub use vocabulary::{Vocabulary, WordSet};
 pub use zones::own_length;

@@ -26,7 +26,7 @@ use crate::{
         deadline::{AnswerWay, Deadline},
         evidence::Evidence,
         facts::TextFacts,
-        finding::{AutomaticAnswer, Finding, Language, What},
+        finding::{AutomaticAnswer, Finding, Language, Loss, What},
         parties::{ObjectKind, OwnObject},
     },
     ports::rules::LanguageRules,
@@ -156,8 +156,17 @@ impl Reading<'_> {
             .collect();
         hits.losses
             .extend(endings.iter().filter_map(|ending| ending.as_loss()));
+        let withdrawn = withdraw(&mut hits, zone, self.by_machine, self.is_over);
+        let (far, deadlines): (Vec<_>, Vec<_>) =
+            dates::deadlines(&hits, &self.clock, self.language)
+                .into_iter()
+                .partition(|deadline| deadline.ends_far_from(&self.clock));
+        hits.losses.retain(|(loss, words)| {
+            let is_same = |end: Span| text.sentence_of(end) == text.sentence_of(*words);
+            *loss != Loss::Expires || !far.iter().any(|end| is_same(end.words))
+        });
         let mut found = Found::new(zone);
-        for words in withdraw(&mut hits, zone, self.by_machine, self.is_over) {
+        for words in withdrawn {
             found.add(What::Withdrawn, words);
         }
         for (loss, words) in &hits.losses {
@@ -170,7 +179,7 @@ impl Reading<'_> {
         for words in &hits.demands {
             found.add(What::Demand, *words);
         }
-        for deadline in dates::deadlines(&hits, &self.clock, self.language) {
+        for deadline in deadlines {
             let what = What::Deadline(Deadline {
                 at: deadline.at,
                 other_reading: deadline.other_reading,
@@ -237,6 +246,7 @@ impl Reading<'_> {
         for words in days
             .into_iter()
             .chain(self.lexicon.find(Topic::AsAsked, text))
+            .chain(hits.settled.iter().copied())
         {
             found.add(What::Notable, words);
         }

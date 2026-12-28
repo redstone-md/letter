@@ -1,9 +1,9 @@
 //! "Tomorrow", "end of the week", "end of January".
 
-use chrono::{Datelike, Days, NaiveDate, Weekday};
+use chrono::{Datelike, Days, Months, NaiveDate, Weekday};
 
 use super::absolute::{Day, DayReader, Shape, date, small, year};
-use crate::domain::demand::Topic;
+use crate::domain::demand::{Topic, WordSet};
 
 impl DayReader<'_> {
     pub(super) fn spoken(&self, at: usize) -> Option<(Day, usize)> {
@@ -41,13 +41,7 @@ impl DayReader<'_> {
             return Some((day, named.unwrap_or(last) + 1));
         }
         if let Some(last) = self.marks.starting(Topic::WeekEnd, at) {
-            // For some the week ends on Friday, for others on Sunday.
-            let friday = self.clock.weekday(Weekday::Fri, false).map(|found| found.0);
-            let sunday = self.clock.weekday(Weekday::Sun, false).map(|found| found.0);
-            let date = friday.min(sunday);
-            let other = sunday.filter(|_| date != sunday);
-            let shape = Shape::Spoken;
-            return Some((Day { date, other, shape }, last + 1));
+            return Some((self.week_end(0), last + 1));
         }
         if let Some(last) = self.marks.starting(Topic::MonthEnd, at) {
             let date = today.and_then(|today| month_end(today.month(), today.year()));
@@ -60,6 +54,20 @@ impl DayReader<'_> {
         }
         if self.word(at).is_some_and(|word| self.words.end.has(word)) {
             let named = self.skip(at + 1);
+            if self
+                .word(named)
+                .is_some_and(|word| self.words.next.has(word))
+            {
+                let is = |set: &WordSet| self.word(named + 1).is_some_and(|word| set.has(word));
+                if is(&self.words.week) {
+                    return Some((self.week_end(7), named + 2));
+                }
+                if is(&self.words.month) {
+                    let next = today?.checked_add_months(Months::new(1))?;
+                    let date = month_end(next.month(), next.year());
+                    return Some((Day::new(date, Shape::Spoken), named + 2));
+                }
+            }
             let Some(month) = self.month(named) else {
                 return self.weekday(named);
             };
@@ -73,6 +81,22 @@ impl DayReader<'_> {
             return Some((Day::new(date, Shape::Plain), end));
         }
         None
+    }
+
+    /// The end of the week that comes `later` days after this one. For some it
+    /// ends on Friday, for others on Sunday.
+    fn week_end(&self, later: u64) -> Day {
+        let end = |weekday| {
+            let (day, _) = self.clock.weekday(weekday, false)?;
+            day.checked_add_days(Days::new(later))
+        };
+        let (friday, sunday) = (end(Weekday::Fri), end(Weekday::Sun));
+        let date = friday.min(sunday);
+        Day {
+            date,
+            other: sunday.filter(|_| date != sunday),
+            shape: Shape::Spoken,
+        }
     }
 
     /// "By the 5th", "до 5-го числа": the next day of that number.

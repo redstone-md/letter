@@ -27,6 +27,10 @@ pub struct TokenList {
     filler: Vec<String>,
     ordinal: Vec<String>,
     year: Vec<String>,
+    /// Only for languages whose word for "within" also says how long
+    /// something takes.
+    #[serde(default)]
+    loose: Vec<String>,
     weekdays: [String; 7],
     months: [String; 12],
     numbers: [String; 10],
@@ -55,6 +59,7 @@ pub struct Vocabulary {
     pub filler: WordSet,
     pub ordinal: WordSet,
     pub year: WordSet,
+    pub loose: WordSet,
     pub weekdays: [WordSet; 7],
     pub months: [WordSet; 12],
     pub numbers: [WordSet; 10],
@@ -117,6 +122,7 @@ impl Vocabulary {
             (&mut self.filler, &list.filler),
             (&mut self.ordinal, &list.ordinal),
             (&mut self.year, &list.year),
+            (&mut self.loose, &list.loose),
         ];
         for (set, entries) in sets {
             set.extend(entries.iter().map(String::as_str));

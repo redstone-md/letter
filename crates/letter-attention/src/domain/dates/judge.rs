@@ -2,8 +2,26 @@
 
 use chrono::{DateTime, Utc};
 
-use super::{Found, Lead, Meaning, Reader, absolute::Shape, accept::Context};
+use super::{
+    Clock, Found, Lead, Meaning, Reader,
+    absolute::Shape,
+    accept::{Context, Manner},
+};
 use crate::{domain::demand::Span, model::deadline::DeadlineBasis};
+
+/// Whoever renews once a year is told within this time.
+const FAR_DAYS: i64 = 366;
+
+impl Found {
+    /// "Expires: 2028-12-30" two years before is a fact about a thing and asks
+    /// nobody for anything yet. The day itself stays notable.
+    pub fn ends_far_from(&self, clock: &Clock) -> bool {
+        let is_far = |(at, from): (DateTime<Utc>, DateTime<Utc>)| {
+            at.signed_duration_since(from).num_days() > FAR_DAYS
+        };
+        self.basis == DeadlineBasis::Ends && self.at.zip(clock.from).is_some_and(is_far)
+    }
+}
 
 impl Reader<'_> {
     pub(super) fn judge(
@@ -18,8 +36,7 @@ impl Reader<'_> {
             return None;
         }
         let is_plain = lead == Lead::None && !matches!(meaning, Meaning::Span(_));
-        let is_spoken = matches!(meaning, Meaning::Day(day) if day.shape == Shape::Spoken);
-        let anchor = context.anchor(words, is_plain, is_plain && is_spoken)?;
+        let anchor = context.anchor(words, self.manner(lead, meaning, words))?;
         let ends = lead == Lead::Ends || (lead == Lead::None && anchor.is_ending);
         let is_today = matches!(meaning, Meaning::Day(day) if self.clock.today() == day.date);
         if is_plain && is_today && anchor.is_event {
@@ -80,6 +97,19 @@ impl Reader<'_> {
             basis,
             is_uncertain,
         })
+    }
+
+    fn manner(&self, lead: Lead, meaning: Meaning, words: Span) -> Manner {
+        let first = self.hits.text.word(words.first);
+        match meaning {
+            _ if lead != Lead::None => Manner::Bound,
+            Meaning::Span(_) if first.is_some_and(|word| self.words.loose.has(word)) => {
+                Manner::Loose
+            }
+            Meaning::Span(_) => Manner::Bound,
+            Meaning::Day(day) if day.shape == Shape::Spoken => Manner::Spoken,
+            Meaning::Day(_) | Meaning::Moment { .. } => Manner::Plain,
+        }
     }
 
     /// "14 January 2027", written before that day.

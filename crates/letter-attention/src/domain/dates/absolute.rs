@@ -67,7 +67,10 @@ impl DayReader<'_> {
         match parts[..] {
             // "000/1204/26" is the number of a case.
             [first, second, _] if first <= 31 && second > 99 => None,
-            [year, month, day] if year > 31 => Some((Day::exact(date(year, month, day)), at + 1)),
+            [year, month, day] if year > 31 => {
+                let date = date(year, month, day);
+                (!self.is_time_stamp(at, date)).then_some((Day::exact(date), at + 1))
+            }
             [first, second, year] => {
                 let year = if year < 100 { year + 2000 } else { year };
                 let by_day = date(year, second, first);
@@ -96,6 +99,19 @@ impl DayReader<'_> {
             }
             _ => None,
         }
+    }
+
+    /// "2026-12-28T02:00:01" of today or earlier: a log says when something
+    /// happened.
+    fn is_time_stamp(&self, at: usize, date: Option<NaiveDate>) -> bool {
+        let is_glued = matches!(self.text.tokens().get(at..at + 2),
+            Some([day, time]) if day.end == time.start);
+        let mut time = self.word(at + 1).unwrap_or_default().chars();
+        let is_time = time.next() == Some('t') && time.next().is_some_and(|it| it.is_ascii_digit());
+        let is_past = date
+            .zip(self.clock.today())
+            .is_some_and(|(date, today)| date <= today);
+        is_glued && is_time && is_past
     }
 
     fn in_spaced_figures(&self, at: usize) -> Option<(Day, usize)> {
@@ -199,6 +215,14 @@ impl DayReader<'_> {
         }
     }
 
+    /// "Tuesday the 5th": the number says which Tuesday, the weekday says that
+    /// it is a day.
+    fn numbered(&self, at: usize) -> Option<(Day, usize)> {
+        let (day, next) = self.day_of_month(at)?;
+        let shape = Shape::Plain;
+        Some((Day { shape, ..day }, next))
+    }
+
     pub(super) fn weekday(&self, at: usize) -> Option<(Day, usize)> {
         const DAYS: [Weekday; 7] = [
             Weekday::Mon,
@@ -223,7 +247,8 @@ impl DayReader<'_> {
         let exact = self
             .in_figures(next)
             .or_else(|| self.day_then_month(next))
-            .or_else(|| self.month_then_day(next));
+            .or_else(|| self.month_then_day(next))
+            .or_else(|| self.numbered(next));
         if exact.is_some() {
             return exact;
         }
