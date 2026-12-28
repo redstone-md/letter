@@ -4,7 +4,7 @@ use chrono::TimeDelta;
 use letter_core::{Place, PortError};
 
 mod alert;
-mod code;
+pub(crate) mod code;
 pub(crate) mod context;
 pub(crate) mod decisions;
 mod in_case;

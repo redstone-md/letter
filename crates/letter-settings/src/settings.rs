@@ -2,6 +2,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
+use crate::notifications::NotificationSettings;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum MailMode {
@@ -129,4 +131,5 @@ pub struct Settings {
     pub pictures: PictureSettings,
     pub modules: ModuleSettings,
     pub sign_in: SignInSettings,
+    pub notifications: NotificationSettings,
 }

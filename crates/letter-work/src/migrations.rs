@@ -5,7 +5,10 @@ use rusqlite::{Connection, TransactionBehavior};
 use crate::{copies::Copies, error::WorkError};
 
 /// File `001` leads to version 1, and so on.
-const MIGRATIONS: &[&str] = &[include_str!("../migrations/001_first.sql")];
+const MIGRATIONS: &[&str] = &[
+    include_str!("../migrations/001_first.sql"),
+    include_str!("../migrations/002_signals.sql"),
+];
 
 /// The layout a program knows and the way to it.
 #[derive(Debug, Clone, Copy)]
@@ -49,12 +52,17 @@ impl Migrations {
         copies: Option<&Copies>,
     ) -> Result<(), WorkError> {
         connection.pragma_update(None, "foreign_keys", false)?;
+        // A file that was just created has nothing to copy.
+        let copies = match Self::version(connection)? {
+            0 => None,
+            _ => copies,
+        };
         loop {
             let version = Self::version(connection)?;
             if version >= self.newest() {
                 return Ok(());
             }
-            if let Some(copies) = copies.filter(|_| version > 0) {
+            if let Some(copies) = copies {
                 copies.write_before(connection, version)?;
             }
             let step = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -81,6 +89,10 @@ impl Migrations {
 mod tests {
     use super::*;
 
+    /// A program of the past.
+    const FIRST: Migrations = Migrations {
+        steps: &[MIGRATIONS[0]],
+    };
     const TWO: &[&str] = &[
         MIGRATIONS[0],
         "ALTER TABLE objects ADD COLUMN note TEXT NOT NULL DEFAULT 'none';",
@@ -104,7 +116,7 @@ mod tests {
         let folder = tempfile::tempdir().expect("folder");
         let mut connection = Connection::open(folder.path().join("work.sqlite3")).expect("file");
         let copies = Copies::new(&folder.path().join("copies"));
-        Migrations::default()
+        FIRST
             .run(&mut connection, Some(&copies))
             .expect("first layout");
         connection
@@ -131,12 +143,7 @@ mod tests {
         let copy = &copies.newest_first().expect("copies")[0].0;
         let old = Connection::open(copy).expect("copy");
         assert_eq!(Migrations::version(&old).expect("version"), 1);
-        assert!(
-            Migrations::default()
-                .needed(&connection)
-                .expect("read")
-                .is_some()
-        );
+        assert!(FIRST.needed(&connection).expect("read").is_some());
     }
 
     #[test]

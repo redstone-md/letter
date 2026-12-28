@@ -1,7 +1,7 @@
 //! No alert is lost and none is doubled.
 
 use crate::support::*;
-use letter_attention::{AlertBook, AlertSort, AlertState, Ledger, TextKey};
+use letter_attention::{AlertBook, AlertSort, AlertState, Ledger, SignalLog, TextKey};
 use letter_work::WorkStore;
 
 fn due(store: &WorkStore) -> usize {
@@ -193,4 +193,30 @@ fn a_reminder_days_later_is_announced_although_the_first_alert_was_ignored() {
     store.request(day(2), &alert(3, "ticket")).expect("request");
 
     assert_eq!(due(&store), 1);
+}
+
+#[test]
+fn a_reminder_is_known_after_a_restart() {
+    let folder = tempfile::tempdir().expect("folder");
+    let open = || {
+        WorkStore::open(
+            &folder.path().join("work.sqlite3"),
+            &folder.path().join("copies"),
+        )
+        .expect("store")
+    };
+    let names = ["case/7/half", "digest"].map(String::from);
+    open()
+        .note(&names.clone().map(|name| (name, hour(1))))
+        .expect("noted");
+    open()
+        .note(&[(names[1].clone(), hour(2))])
+        .expect("noted again");
+    open().forget(&names[..1]).expect("forgotten");
+
+    let left = open().signals().expect("read");
+    assert_eq!(
+        left.into_iter().collect::<Vec<_>>(),
+        [("digest".into(), hour(2))]
+    );
 }

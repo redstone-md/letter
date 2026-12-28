@@ -44,14 +44,19 @@ fn compile(pattern: &str) -> Regex {
 
 /// Whether the text brings a code to sign in or confirm with.
 pub(super) fn stands_in(text: &str) -> bool {
-    [&*NAMED, &*LEADING].into_iter().any(|pattern| {
-        pattern.captures_iter(text).any(|found| {
-            let (Some(whole), Some(number)) = (found.get(0), found.name("number")) else {
-                return false;
-            };
-            !OTHER_CODE.is_match(whole.as_str())
+    one_time_code(text).is_some()
+}
+
+/// The code to sign in or confirm with that a text brings, as it is written
+/// there.
+pub fn one_time_code(text: &str) -> Option<&str> {
+    [&*NAMED, &*LEADING].into_iter().find_map(|pattern| {
+        pattern.captures_iter(text).find_map(|found| {
+            let (whole, number) = (found.get(0)?, found.name("number")?);
+            let is_code = !OTHER_CODE.is_match(whole.as_str())
                 && !COUNTED.is_match(&text[number.end()..])
-                && !(is_year(number.as_str()) && !AUTHORISES.is_match(whole.as_str()))
+                && (!is_year(number.as_str()) || AUTHORISES.is_match(whole.as_str()));
+            is_code.then_some(number.as_str())
         })
     })
 }

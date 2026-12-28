@@ -18,4 +18,5 @@ mod reach;
 mod returns;
 mod run_log;
 mod senders;
+mod signals;
 pub(crate) mod snapshots;
