@@ -14,7 +14,7 @@ mod standing;
 
 use std::{net::IpAddr, sync::Arc};
 
-use letter_core::{Address, PortError};
+use letter_core::{Address, PortError, is_invisible};
 
 use self::{
     checks::Checks,
@@ -164,13 +164,4 @@ fn visible_name(sender: &Address) -> String {
     } else {
         name.to_owned()
     }
-}
-
-/// Marks of writing direction and spaces without width.
-fn is_invisible(letter: char) -> bool {
-    matches!(
-        letter,
-        '\u{200b}' | '\u{200e}' | '\u{200f}' | '\u{202a}'..='\u{202e}'
-            | '\u{2060}'..='\u{2069}' | '\u{feff}'
-    )
 }

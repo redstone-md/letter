@@ -14,13 +14,13 @@ use blitz_traits::shell::{ColorScheme, Viewport};
 use crate::{
     canvas::Canvas,
     engine::PageEngine,
-    limits::{PageError, check_markup, check_tree},
+    limits::{PageError, check_markup, check_siblings, check_tree, sibling_rules_within},
     links,
     look::{Look, is_designed},
     marks::{Overlay, Pens, Strong},
     outline::Outline,
     page::{Area, Found, Mark, Page, PageSource, Tile},
-    phrase,
+    phrase, quotes,
     resources::PageResources,
     shown::Shown,
     worker::Command,
@@ -43,6 +43,9 @@ pub(crate) struct PageDocument {
     shown: Option<Shown>,
     overlay: Overlay,
     blocked: Arc<AtomicUsize>,
+    /// Rules that compare siblings, also in styles that arrived later.
+    sibling_rules: Arc<AtomicUsize>,
+    sibling_cubes: u64,
     pub is_designed: bool,
 }
 
@@ -55,6 +58,7 @@ impl PageDocument {
     ) -> Result<Self, PageError> {
         check_markup(&source.markup)?;
         let blocked = Arc::new(AtomicUsize::new(0));
+        let sibling_rules = Arc::new(AtomicUsize::new(sibling_rules_within(&source.markup)));
         let resources = PageResources {
             images: source
                 .images
@@ -63,6 +67,7 @@ impl PageDocument {
                 .collect(),
             loader: source.loader.clone(),
             blocked: blocked.clone(),
+            sibling_rules: sibling_rules.clone(),
             commands,
         };
         let is_designed = is_designed(&source.markup);
@@ -78,8 +83,11 @@ impl PageDocument {
             subdocument_depth: usize::MAX / 2,
             ..DocumentConfig::default()
         };
-        let document = HtmlDocument::from_html(&source.markup, config).into_inner();
-        check_tree(&document)?;
+        let mut document = HtmlDocument::from_html(&source.markup, config).into_inner();
+        let sibling_cubes = check_tree(&document)?;
+        if source.hides_quotes {
+            quotes::mark(&mut document);
+        }
         let mut page = Self {
             document,
             canvas: Canvas::default(),
@@ -88,9 +96,11 @@ impl PageDocument {
             shown: None,
             overlay: Overlay::default(),
             blocked,
+            sibling_rules,
+            sibling_cubes,
             is_designed,
         };
-        page.lay_out();
+        page.lay_out()?;
         Ok(page)
     }
 
@@ -104,12 +114,14 @@ impl PageDocument {
         same == *look || (self.is_designed && same.font_size == look.font_size)
     }
 
-    pub fn resize(&mut self, look: Look) {
+    pub fn resize(&mut self, look: Look) -> Result<(), PageError> {
         self.look = look;
-        self.lay_out();
+        self.lay_out()
     }
 
-    pub fn lay_out(&mut self) {
+    pub fn lay_out(&mut self) -> Result<(), PageError> {
+        let rules = self.sibling_rules.load(Ordering::Acquire);
+        check_siblings(rules, self.sibling_cubes)?;
         self.shown = None;
         self.zoom = 1.;
         self.document.set_viewport(viewport(&self.look, 1.));
@@ -120,6 +132,7 @@ impl PageDocument {
             self.document.set_viewport(viewport(&self.look, self.zoom));
             self.document.resolve_at_frame_time();
         }
+        Ok(())
     }
 
     /// Width and height of everything in the page, in its own pixels.

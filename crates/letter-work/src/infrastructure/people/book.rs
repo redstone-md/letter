@@ -1,8 +1,8 @@
 //! What mail says about addresses, and their completion.
 
 use chrono::{DateTime, TimeDelta, Utc};
-use letter_core::{AccountId, Address};
-use letter_mail::{Correspondence, PersonId, Suggestion, is_invisible};
+use letter_core::{AccountId, Address, is_invisible};
+use letter_mail::{Correspondence, PersonId, Suggestion};
 use rusqlite::{Connection, ToSql, params, params_from_iter};
 
 use super::{

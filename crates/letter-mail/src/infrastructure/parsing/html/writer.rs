@@ -1,6 +1,6 @@
 use letter_core::{Section, SectionKind};
 
-use super::super::{reading::MAX_TEXT, tidy::is_invisible};
+use super::super::{reading::MAX_TEXT, tidy::is_dropped};
 
 /// What stands between two pieces of text; a larger one covers a smaller one.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
@@ -65,7 +65,7 @@ impl Writer {
                 self.end_line();
             } else if sign.is_whitespace() {
                 self.pause(Break::Space);
-            } else if !is_invisible(sign) && !(sign == '\u{200c}' && self.waiting != Break::None) {
+            } else if !is_dropped(sign) && !(sign == '\u{200c}' && self.waiting != Break::None) {
                 self.push(sign);
             }
             if self.is_full {

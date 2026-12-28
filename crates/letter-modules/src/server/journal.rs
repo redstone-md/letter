@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use chrono::Local;
-use letter_core::{AccessDay, AccessLog, AccessUse, PortError};
+use letter_core::{AccessDay, AccessLog, AccessUse, PortError, is_invisible};
 use rmcp::{RoleServer, service::RequestContext};
 
 /// Characters of a program's name that the journal keeps.
@@ -51,12 +51,4 @@ fn tidy(name: &str) -> String {
         .collect();
     let line: String = words.join(" ").chars().take(NAME).collect();
     line.trim_end().to_owned()
-}
-
-/// Signs that turn the text after them around, or that make two names look
-/// like one.
-fn is_invisible(sign: char) -> bool {
-    matches!(sign,
-        '\u{ad}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}'
-        | '\u{2060}'..='\u{2069}' | '\u{feff}')
 }

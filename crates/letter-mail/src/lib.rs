@@ -50,7 +50,7 @@ pub use domain::{
         Filing, NewOutgoing, Outgoing, OutgoingId, OutgoingMail, OutgoingState, Refused,
         SendResult, SentCopies,
     },
-    person::{Correspondence, Person, PersonAddress, PersonId, Suggestion, is_invisible},
+    person::{Correspondence, Person, PersonAddress, PersonId, Suggestion},
     placement::{AnalysisRecord, AnalysisState, Arrival, Origin, PlaceCount},
     query::{
         Chip, Content, Correction, FoundFile, Obstacle, QueryError, QueryErrorKind, SearchQuery,

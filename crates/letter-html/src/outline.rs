@@ -1,9 +1,9 @@
 use blitz_dom::{BaseDocument, NodeId, local_name};
+use letter_core::is_invisible;
 
 use crate::{
     links,
     page::Area,
-    phrase::is_invisible,
     shown::{Lines, Piece, Shown},
 };
 
@@ -197,5 +197,5 @@ fn turns_direction(letter: char) -> bool {
 
 /// Senders fill the preview line of a message with such signs.
 fn is_unheard(letter: char) -> bool {
-    letter.is_whitespace() || is_invisible(letter) || letter == '\u{34f}'
+    letter.is_whitespace() || is_invisible(letter)
 }

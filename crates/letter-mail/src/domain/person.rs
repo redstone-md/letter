@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
-use letter_core::{Address, MessageContent};
+use letter_core::{Address, MessageContent, is_invisible};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct PersonId(pub i64);
@@ -80,13 +80,6 @@ fn is_by_machine(content: &MessageContent) -> bool {
         .is_some_and(|mark| !mark.trim().starts_with("no"));
     let is_automatic_reply = content.precedence.as_deref().map(str::trim) == Some("auto_reply");
     content.is_bulk() || is_submitted_by_machine || is_automatic_reply || content.failure.is_some()
-}
-
-/// Marks that nobody sees, some of which turn the text around them.
-pub fn is_invisible(c: char) -> bool {
-    matches!(c,
-        '\u{ad}' | '\u{61c}' | '\u{180e}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}'
-        | '\u{2060}'..='\u{206f}' | '\u{feff}' | '\u{e0000}'..='\u{e007f}')
 }
 
 /// Whether somebody may read what is sent there.
