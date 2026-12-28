@@ -7,6 +7,7 @@ mod labels;
 mod paint;
 mod pose;
 mod shape;
+mod stage;
 mod view;
 
 pub use facts::{PileFacts, PileGroup};

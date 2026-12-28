@@ -3,6 +3,7 @@
 
 mod lines;
 mod mailboxes;
+mod pile;
 mod rest;
 
 use chrono::Utc;
@@ -12,7 +13,10 @@ use gpui::{
 use letter_attention::ReturnItem;
 use rust_i18n::t;
 
-use self::lines::{Line, height, lines};
+use self::{
+    lines::{Line, height, lines},
+    pile::Figure,
+};
 use super::{
     case_row::{CaseLine, RowForm},
     links::TextLink,
@@ -38,6 +42,7 @@ pub struct FirstLookPage {
     list: ListState,
     smooth: SmoothScroll,
     cursor: Option<ReturnItem>,
+    figure: Figure,
 }
 
 impl FirstLookPage {
@@ -50,12 +55,14 @@ impl FirstLookPage {
             lines: Vec::new(),
             list,
             cursor: None,
+            figure: Figure::new(session.clone(), cx),
         };
         page.follow_session(session, cx);
         page
     }
 
     fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
+        self.figure.follow(&session, cx);
         let session = session.read(cx);
         if session.first_look().is_none() {
             return;
@@ -151,7 +158,11 @@ impl FirstLookPage {
                     form: RowForm::Found,
                     now: Utc::now(),
                 });
-                div().children(row).into_any_element()
+                let over = Palette::of(cx).hover;
+                div()
+                    .when(self.figure.is_pointed(*id), |this| this.bg(over))
+                    .children(row)
+                    .into_any_element()
             }
             Line::Found(FoundLine::Withheld(count)) => plain()
                 .child(self.link(
@@ -255,7 +266,7 @@ impl FirstLookPage {
 }
 
 impl Render for FirstLookPage {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         div()
             .size_full()
             .flex()
@@ -264,7 +275,7 @@ impl Render for FirstLookPage {
             .text_color(Palette::of(cx).text)
             .child(self.mailboxes(cx))
             .child(self.sheet(cx))
-            .child(self.rest(cx))
+            .child(self.rest(window, cx))
             .child(self.decision(cx))
     }
 }

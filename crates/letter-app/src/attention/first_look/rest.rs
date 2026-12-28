@@ -1,21 +1,17 @@
 //! Everything else that is unread, and what the user decides about it.
 
-use gpui::{Context, Div, div, prelude::*};
+use gpui::{AnyElement, App, Context, Div, Entity, StyleRefinement, Window, div, prelude::*};
 use rust_i18n::t;
 
 use super::{super::links::TextLink, FirstLookPage};
 use crate::{
     session::{FirstLook, Session},
     shared::{
-        figures::{FirstLookStack, StackGroup},
         palette::Palette,
-        plural::{grouped, plural},
+        plural::grouped,
         ui::{Button, TypeScale, dp},
     },
 };
-
-/// Mailboxes with a part of their own in the figure.
-const GROUPS: usize = 5;
 
 /// Unread mail here and, while history is read, still on the servers.
 pub fn unread(session: &Session) -> u64 {
@@ -30,92 +26,67 @@ pub fn unread(session: &Session) -> u64 {
     accounts.map(|id| session.old_mail(id) + recent(id)).sum()
 }
 
-fn rest_by_mailbox(session: &Session) -> Vec<StackGroup> {
-    let mut groups: Vec<_> = session
-        .accounts
-        .iter()
-        .map(|account| StackGroup {
-            label: account.address.clone().into(),
-            count: session.old_mail(&account.id),
-        })
-        .filter(|group| group.count > 0)
-        .collect();
-    groups.sort_by_key(|group| std::cmp::Reverse(group.count));
-    if groups.len() > GROUPS + 1 {
-        let others = groups.split_off(GROUPS);
-        groups.push(StackGroup {
-            label: plural("status.of_mailboxes", others.len() as u64).into(),
-            count: others.iter().map(|group| group.count).sum(),
-        });
-    }
-    groups
-}
-
-impl FirstLookPage {
-    pub(super) fn rest(&self, cx: &Context<Self>) -> Div {
-        let palette = Palette::of(cx);
-        let session = self.session.read(cx);
-        let is_started = session.first_look() == Some(FirstLook::Started);
-        let groups = rest_by_mailbox(session);
-        let rest: u64 = groups.iter().map(|group| group.count).sum();
-        let found = session.attention.board.needs_me.len() as u64;
-        let area = div()
-            .flex_1()
-            .min_h(dp(120.))
-            .px(dp(24.))
-            .pt(dp(8.))
-            .flex()
-            .flex_col()
-            .overflow_hidden();
-        if rest == 0 {
-            let words = t!("first_look.no_rest").into_owned();
-            return area
-                .type_heading()
-                .text_color(palette.desk_text)
-                .child(words);
-        }
-        let (title, words) = if is_started {
-            let title = t!("first_look.before", count = grouped(rest)).into_owned();
-            (title, t!("first_look.before_hint").into_owned())
-        } else {
-            let mut words = plural("first_look.rest", rest);
-            if found > 0 {
-                words = format!("{words}, {}", plural("first_look.marked", found));
-            }
-            (grouped(rest), words)
-        };
-        let session = self.session.clone();
-        let open = is_started.then(|| {
-            div().text_color(palette.desk_text).child(
-                TextLink::new("open-older", t!("act.open"), move |_, _, cx| {
-                    session.update(cx, |session, cx| session.open_older_unread(None, cx));
-                })
-                .on_desk(),
-            )
-        });
-        area.child(
+/// What stands over the pile when the old mail does not count any more.
+pub fn sunk_head(session: &Entity<Session>, cx: &App) -> AnyElement {
+    let palette = Palette::of(cx);
+    let old = {
+        let session = session.read(cx);
+        let accounts = session.accounts.iter().map(|account| &account.id);
+        accounts.map(|id| session.old_mail(id)).sum()
+    };
+    let session = session.clone();
+    let open = TextLink::new("open-older", t!("act.open"), move |_, _, cx| {
+        session.update(cx, |session, cx| session.open_older_unread(None, cx));
+    });
+    div()
+        .flex()
+        .items_center()
+        .gap(dp(10.))
+        .child(
             div()
-                .flex()
                 .flex_none()
-                .items_baseline()
-                .gap(dp(10.))
-                .text_color(palette.desk_muted)
-                .child(
-                    div()
-                        .flex_none()
-                        .type_title()
-                        .text_color(palette.desk_text)
-                        .child(title),
-                )
-                .child(div().min_w_0().truncate().child(words))
-                .children(open),
+                .type_title()
+                .text_color(palette.desk_text)
+                .child(t!("first_look.before", count = grouped(old)).into_owned()),
         )
         .child(
             div()
-                .flex_1()
-                .min_h_0()
-                .child(FirstLookStack::new(groups, found).started(is_started)),
+                .min_w_0()
+                .truncate()
+                .text_color(palette.desk_muted)
+                .child(t!("first_look.before_hint").into_owned()),
         )
+        .child(open.on_desk())
+        .into_any_element()
+}
+
+/// The list goes first in a low window; from a common height on the pile is
+/// high enough to be read as one.
+fn room(window: &Window) -> f32 {
+    let height = window.viewport_size().height / window.rem_size() * 16.;
+    (130. + (height - 760.) * 0.9).clamp(130., 270.)
+}
+
+impl FirstLookPage {
+    pub(super) fn rest(&self, window: &Window, cx: &Context<Self>) -> Div {
+        let session = self.session.read(cx);
+        let mut accounts = session.accounts.iter();
+        let is_empty = accounts.all(|account| session.old_mail(&account.id) == 0);
+        let area = div()
+            .flex_1()
+            .min_h(dp(room(window)))
+            .px(dp(24.))
+            .pt(dp(8.))
+            .overflow_hidden();
+        if is_empty {
+            let words = t!("first_look.no_rest").into_owned();
+            return area
+                .type_heading()
+                .text_color(Palette::of(cx).desk_text)
+                .child(words);
+        }
+        let size = StyleRefinement::default().size_full();
+        area.child(self.figure.pile.clone().cached(size))
     }
 
     pub(super) fn decision(&self, cx: &Context<Self>) -> Div {

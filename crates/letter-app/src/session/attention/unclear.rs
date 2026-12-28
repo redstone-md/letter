@@ -83,9 +83,9 @@ impl BoardReader {
     }
 
     fn unclear_since(&self, start: Start) -> Result<u64, Fault> {
-        let counts = self.store.place_counts_since(start.unclear_from())?;
-        let unclear = counts.iter().find(|count| count.place == Place::Unclear);
-        Ok(unclear.map_or(0, |count| count.total))
+        let recent = self.store.arrivals_since(start.unclear_from())?;
+        let unclear = recent.iter().filter(|mail| mail.place == Place::Unclear);
+        Ok(unclear.count() as u64)
     }
 
     fn unclear_row(

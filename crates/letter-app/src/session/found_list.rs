@@ -29,14 +29,21 @@ pub enum FoundLine {
 impl Session {
     pub fn found_lines(&self) -> Vec<FoundLine> {
         let state = &self.attention;
-        let is_shown = |case: &&CaseRow| !state.withheld.contains(&ReturnItem::Case(case.id));
-        let mut cases: Vec<_> = state.board.needs_me.iter().filter(is_shown).collect();
-        let now = Utc::now();
-        cases.sort_by_key(|case| standing(case.due, now));
+        let cases = self.found_cases();
         let withheld = Some(state.withheld.len()).filter(|count| *count > 0);
         let mut lines: Vec<_> = withheld.map(FoundLine::Withheld).into_iter().collect();
         lines.extend(arranged(&cases, state.shows_all_found));
         lines
+    }
+
+    /// Every case of the list, in its order.
+    pub fn found_cases(&self) -> Vec<&CaseRow> {
+        let state = &self.attention;
+        let is_shown = |case: &&CaseRow| !state.withheld.contains(&ReturnItem::Case(case.id));
+        let mut cases: Vec<_> = state.board.needs_me.iter().filter(is_shown).collect();
+        let now = Utc::now();
+        cases.sort_by_key(|case| standing(case.due, now));
+        cases
     }
 
     /// What J and K walk over on the first look.

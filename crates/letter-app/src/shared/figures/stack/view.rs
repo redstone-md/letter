@@ -3,17 +3,18 @@
 use std::{cell::RefCell, rc::Rc, time::Instant};
 
 use gpui::{
-    App, Bounds, Context, CursorStyle, EventEmitter, MouseMoveEvent, Pixels, SharedString,
-    Subscription, Window, canvas, div, point, prelude::*,
+    AnyElement, App, Context, CursorStyle, EventEmitter, MouseMoveEvent, Pixels, SharedString,
+    Subscription, Window, canvas, div, prelude::*,
 };
 
 use super::{
-    super::{level::Level, space::Camera, tones::Tones},
+    super::{level::Level, tones::Tones},
     facts::PileFacts,
-    labels::{self, Part},
+    labels,
     paint::{Target, bar, pile},
     pose::{Act, Moves},
-    shape::{DEPTH, Shape},
+    shape::Shape,
+    stage::Stage,
 };
 use crate::shared::{
     palette::Palette,
@@ -23,6 +24,8 @@ use crate::shared::{
 
 /// The pointer catches a found sheet from so far.
 const CATCH: Pixels = gpui::px(3.);
+
+type Head = Box<dyn Fn(&App) -> AnyElement>;
 
 /// What the user does with the found sheets, by their number in the list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -39,6 +42,7 @@ pub struct Pile {
     facts: Rc<PileFacts>,
     shape: Rc<Shape>,
     caption: SharedString,
+    sunk_head: Option<Head>,
     moves: Moves,
     hovered: Option<usize>,
     targets: Rc<RefCell<Vec<Target>>>,
@@ -59,6 +63,7 @@ impl Pile {
             shape: Rc::new(Shape::of(&facts)),
             facts: Rc::new(facts),
             caption: caption.into(),
+            sunk_head: None,
             moves: Moves::new(),
             hovered: None,
             targets: Rc::default(),
@@ -66,15 +71,23 @@ impl Pile {
         }
     }
 
+    /// What stands in place of the number once the old mail has sunk.
+    pub fn with_sunk_head(mut self, head: impl Fn(&App) -> AnyElement + 'static) -> Self {
+        self.sunk_head = Some(Box::new(head));
+        self
+    }
+
     /// Other numbers, because more mail was read. They just stand there.
+    /// Tells whether anything changed; no sheet is raised then.
     pub fn show(
         &mut self,
         facts: PileFacts,
         caption: impl Into<SharedString>,
         cx: &mut Context<Self>,
-    ) {
+    ) -> bool {
         let caption = caption.into();
-        if *self.facts != facts || self.caption != caption {
+        let is_new = *self.facts != facts || self.caption != caption;
+        if is_new {
             self.shape = Rc::new(Shape::of(&facts));
             self.facts = Rc::new(facts);
             self.caption = caption;
@@ -86,6 +99,7 @@ impl Pile {
             }
             cx.notify();
         }
+        is_new
     }
 
     /// The block stands up and the found sheets come out of it.
@@ -148,97 +162,14 @@ impl Pile {
         format!("{total} {}: {}", self.caption, groups.join(", "))
     }
 
-    fn drawing(&self, level: Level) -> impl IntoElement + use<> {
-        let (facts, shape) = (self.facts.clone(), self.shape.clone());
-        let targets = self.targets.clone();
-        let pose = self.moves.pose(shape.slabs.len(), shape.tabs.len());
-        let has_labels = !self.moves.is_acting() && !self.moves.is_sunk();
-        canvas(
-            |_, _, _| {},
-            move |bounds, (), window, cx| {
-                let started = Instant::now();
-                let tones = Tones::of(&Palette::of(cx));
-                let unit = window.rem_size() / 16.;
-                let stage = Stage::new(bounds, unit, level);
-                *targets.borrow_mut() = if level.is_flat() {
-                    bar(&shape, &pose, stage.bounds, &tones, window)
-                } else {
-                    pile(&shape, &pose, &stage.camera, &tones, window)
-                };
-                if has_labels {
-                    let parts = stage.parts(&shape);
-                    let ends = (bounds.left(), bounds.right());
-                    labels::paint(&facts, &parts, ends, unit, &tones, window, cx);
-                }
-                Level::note(started.elapsed(), cx);
-            },
-        )
-        .size_full()
-    }
-}
-
-/// The room for the pile, above the labels.
-struct Stage {
-    bounds: Bounds<Pixels>,
-    camera: Camera,
-    is_flat: bool,
-}
-
-impl Stage {
-    fn new(bounds: Bounds<Pixels>, unit: Pixels, level: Level) -> Self {
-        let height = (bounds.size.height - unit * labels::HEIGHT).max(unit);
-        let width = bounds.size.width;
-        // The pile fills the width, unless it would grow out of its room.
-        let scale = f32::min(width / unit / 1192., height / unit / 240.).min(1.35);
-        let center = point(bounds.left() + width * 0.5, bounds.top() + height * 0.7);
-        Self {
-            bounds: Bounds::new(bounds.origin, gpui::size(width, height)),
-            camera: Camera::new(center, scale * unit.as_f32(), DEPTH),
-            is_flat: level.is_flat(),
+    fn head(&self, cx: &App) -> AnyElement {
+        let is_done = self.moves.is_sunk() && !self.moves.is_acting();
+        if let Some(head) = self.sunk_head.as_ref().filter(|_| is_done) {
+            return head(cx);
         }
-    }
-
-    fn parts(&self, shape: &Shape) -> Vec<Part> {
-        let foot = |x: f32| {
-            if self.is_flat {
-                let share = x / super::shape::LENGTH + 0.5;
-                let width = self.bounds.size.width;
-                point(self.bounds.left() + width * share, self.bounds.bottom())
-            } else {
-                self.camera.see([x, 0., 0.])
-            }
-        };
-        let slabs = shape.slabs.iter();
-        slabs
-            .map(|slab| Part {
-                ends: (foot(slab.x).x, foot(slab.x + slab.width).x),
-                middle: foot(slab.x + slab.width / 2.),
-            })
-            .collect()
-    }
-}
-
-/// The front sheet at a point; those painted later stand further in front.
-fn hit(targets: &[Target], at: gpui::Point<Pixels>) -> Option<usize> {
-    let hit = targets.iter().rev();
-    let mut hit = hit.filter(|target| target.bounds.dilate(CATCH).contains(&at));
-    hit.next().map(|target| target.tab)
-}
-
-impl Render for Pile {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let palette = Palette::of(cx);
-        let level = Level::of(window, cx as &App);
-        if level != Level::Full {
-            self.moves.finish();
-        } else if !self.moves.is_resting() {
-            self.moves.advance();
-            window.request_animation_frame();
-        }
-        let head = div()
-            .h(dp(40.))
+        div()
             .flex()
-            .flex_none()
             .items_center()
             .gap(dp(10.))
             .child(
@@ -255,7 +186,62 @@ impl Render for Pile {
                     .type_body()
                     .text_color(palette.desk_muted)
                     .child(self.caption.clone()),
-            );
+            )
+            .into_any_element()
+    }
+
+    fn drawing(&self, level: Level) -> impl IntoElement + use<> {
+        let (facts, shape) = (self.facts.clone(), self.shape.clone());
+        let targets = self.targets.clone();
+        let pose = self.moves.pose(shape.slabs.len(), shape.tabs.len());
+        let has_labels = !self.moves.is_acting() && !self.moves.is_sunk();
+        canvas(
+            |_, _, _| {},
+            move |bounds, (), window, cx| {
+                let started = Instant::now();
+                let tones = Tones::of(&Palette::of(cx));
+                let unit = window.rem_size() / 16.;
+                let stage = Stage::new(bounds, unit, level);
+                *targets.borrow_mut() = if stage.is_flat {
+                    bar(&shape, &pose, stage.bounds, &tones, window)
+                } else {
+                    pile(&shape, &pose, &stage.camera, &tones, window)
+                };
+                if has_labels {
+                    let parts = stage.parts(&shape);
+                    let ends = (bounds.left(), bounds.right());
+                    labels::paint(&facts, &parts, ends, unit, &tones, window, cx);
+                }
+                Level::note(started.elapsed(), cx);
+            },
+        )
+        .size_full()
+    }
+}
+
+/// The front sheet at a point; those painted later stand further in front.
+fn hit(targets: &[Target], at: gpui::Point<Pixels>) -> Option<usize> {
+    let hit = targets.iter().rev();
+    let mut hit = hit.filter(|target| target.bounds.dilate(CATCH).contains(&at));
+    hit.next().map(|target| target.tab)
+}
+
+impl Render for Pile {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let level = Level::of(window, cx as &App);
+        if level != Level::Full {
+            self.moves.finish();
+        } else if !self.moves.is_resting() {
+            self.moves.advance();
+            window.request_animation_frame();
+        }
+        let head = div()
+            .h(dp(40.))
+            .flex_none()
+            .flex()
+            .flex_col()
+            .justify_center()
+            .child(self.head(cx));
         div()
             .id("pile")
             .role(gpui::Role::Image)

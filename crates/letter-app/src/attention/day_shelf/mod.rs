@@ -145,7 +145,10 @@ impl DayShelf {
 
     fn is_on_page(&self, cx: &App) -> bool {
         let session = self.session.read(cx);
-        session.shows_attention() && session.ground == Page::Now && !session.mail.is_reading
+        session.shows_attention()
+            && session.ground == Page::Now
+            && !session.shows_first_look()
+            && !session.mail.is_reading
     }
 
     /// Lifts the sheet under the pointer, or the mails of the row under it.

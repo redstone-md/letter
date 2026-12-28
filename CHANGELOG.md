@@ -16,7 +16,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Spam filter that learns on the computer.
 - Import of all accounts from Thunderbird and Mailspring at once.
 - A first look after the first start: how far each mailbox is, what may still need you
-  among old mail, and "Start from today", which keeps the rest out of the count.
+  among old mail, and "Start from today", which keeps the rest out of the count. The
+  old mail stands there as a pile, with a yellow sheet for each find.
+- Reads faults, debts, dates and denials in English, Russian, Ukrainian and Czech, and
+  what neighbouring languages say in similar words.
 - Modules that load without a restart, and a built-in AI assistant.
 - Read-only MCP server for AI clients, `letter mcp`.
 - One-line message list with messages opening over it, or a split layout.
