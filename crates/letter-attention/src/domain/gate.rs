@@ -89,12 +89,17 @@ pub(crate) fn is_other_version(approval: &Approval, facts: &Facts) -> bool {
 /// user made nothing of this sender quiet.
 pub(crate) fn judge(context: &Context, hits: &Hits) -> Option<GateAnswer> {
     let decisions = &context.decisions;
-    if decisions.mail.is_some() {
-        return None;
-    }
     let approved = &decisions.approved;
     let earlier = first_doubt(context, hits);
     let answer = |quiet| Some(earlier.map_or(quiet, GateAnswer::Refused));
+    if let Some(mail) = &decisions.mail {
+        // It stays where it is, and a later trial still says what would be.
+        let (id, at) = approved.trial?;
+        let is_later = mail.content.act == Act::StayVisible && mail.at < at;
+        return is_later
+            .then(|| answer(GateAnswer::WouldBeQuiet(id)))
+            .flatten();
+    }
     let latest = decisions.text.as_ref();
     if let Some(id) = approved.quiet
         && latest.is_some_and(|decision| decision.content.act == Act::Quiet)

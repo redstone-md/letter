@@ -1,9 +1,9 @@
 //! Quiet from the preview to the mail and back.
 
-use letter_attention::{IncidentWatch, Proven, Target};
+use letter_attention::{IncidentWatch, Proven, ReturnItem, Target};
 
 use super::*;
-use crate::app::triage::{Consent, Rehearsal, Role, Why};
+use crate::app::triage::{Command, Consent, Rehearsal, Role, Why};
 
 const STARTED: &str = "Attack started on 192.0.2.14";
 const STARTED_TEXT: &str = "We detected an attack on 192.0.2.14.\n\n\
@@ -128,6 +128,39 @@ fn a_sentence_the_user_requires_keeps_mail_without_it_in_sight() {
     let refused: Vec<_> = again.iter().filter_map(|mail| mail.why).collect();
     let missing = Why::Proof(Proven::HasEveryRequiredSentence);
     assert_eq!(refused, [missing; 4]);
+}
+
+/// The later word counts, and taking it back leaves the earlier one.
+#[test]
+fn mail_that_was_kept_visible_becomes_quiet_when_the_user_says_so() {
+    let bench = Bench::new();
+    let desk = bench.start();
+    let attacks = bench.attacks(3);
+    desk.catch_up().expect("caught up");
+    let item = ReturnItem::Mail(bench.key(attacks[0]));
+    let kept = desk.decisions.carry_out(item, Command::StayVisible);
+    kept.expect("kept visible");
+    desk.catch_up().expect("caught up");
+    let rehearsal = desk.rehearser.rehearse(attacks[0]).expect("a preview");
+    let rehearsal = rehearsal.expect("the mail is here");
+    let until = Utc::now() + TimeDelta::days(7);
+    let trial = desk.decisions.agree(&consent(&rehearsal), Some(until));
+    let trial = trial.expect("on trial");
+    desk.catch_up().expect("caught up");
+    assert_eq!(bench.place(attacks[0]), Place::Ordinary);
+    let known = desk.decisions.agreement_of(attacks[0]).expect("read");
+    assert_eq!(known.map(|it| it.decision), Some(trial));
+    desk.decisions.undo_decision(trial).expect("undone");
+    let meant = rehearsal.texts.iter().filter(|it| it.is_meant);
+    assert_eq!(meant.map(|text| text.quiet()).sum::<usize>(), 6);
+    let id = desk.decisions.agree(&consent(&rehearsal), None);
+    desk.catch_up().expect("caught up");
+    assert_eq!(bench.place(attacks[0]), Place::Quiet);
+    desk.decisions
+        .undo_decision(id.expect("agreed"))
+        .expect("undone");
+    desk.catch_up().expect("caught up");
+    assert_eq!(bench.place(attacks[0]), Place::Ordinary);
 }
 
 /// Quiet is only safe while somebody watches for the end.

@@ -22,6 +22,24 @@ pub enum Why {
     NotOnlyToRead,
 }
 
+impl Why {
+    /// The gate names some reasons for a text and others for a single mail. To
+    /// the user they are the same.
+    pub fn plain(self) -> Self {
+        let Self::Proof(proven) = self else {
+            return self;
+        };
+        Self::Hindrance(match proven {
+            Proven::IsNotRaised => Hindrance::Raised,
+            Proven::HasItsEnd => Hindrance::UnknownEnd,
+            Proven::IsTheSender => Hindrance::NotProven,
+            Proven::IsComplete => Hindrance::NotRead,
+            Proven::SpeaksForItself => Hindrance::PointsElsewhere,
+            _ => return self,
+        })
+    }
+}
+
 /// What a text says about something that breaks and is well again.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Role {

@@ -81,7 +81,23 @@ impl Decisions {
         }
         found.read_texts(evidence, facts, history, habit, ledger, approvals)?;
         found.read_senders(evidence, facts, ledger)?;
+        if found.is_quiet_since_then() {
+            found.mail = None;
+        }
         Ok(found)
+    }
+
+    /// "Stay visible" was said about this mail, and later the user agreed that
+    /// mail like it is quiet. The consent to all newsletters is less than that.
+    fn is_quiet_since_then(&self) -> bool {
+        let Some(mail) = &self.mail else {
+            return false;
+        };
+        let text = self.text.as_ref();
+        let text = text.filter(|text| text.content.act == Act::Quiet);
+        let bulk = self.bulk.as_ref().filter(|bulk| !bulk.is_general);
+        let agreed = text.or(bulk.map(|bulk| &bulk.decision));
+        mail.content.act == Act::StayVisible && agreed.is_some_and(|agreed| agreed.at > mail.at)
     }
 
     fn read_senders(
