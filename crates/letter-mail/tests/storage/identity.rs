@@ -175,6 +175,23 @@ fn two_programs_write_to_one_file() {
 }
 
 #[test]
+fn two_programs_may_create_the_file_together() {
+    for _ in 0..200 {
+        let directory = tempfile::tempdir().expect("a directory");
+        let path = directory.path().join("mail.sqlite3");
+        let start = std::sync::Barrier::new(2);
+        std::thread::scope(|scope| {
+            for _ in 0..2 {
+                scope.spawn(|| {
+                    start.wait();
+                    MailStore::open(&path).expect("a store");
+                });
+            }
+        });
+    }
+}
+
+#[test]
 fn all_that_a_message_says_comes_back() {
     let mailbox = Mailbox::new();
     let inbox = mailbox.folder(FolderRole::Inbox);
