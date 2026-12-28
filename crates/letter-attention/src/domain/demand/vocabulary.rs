@@ -33,7 +33,7 @@ pub struct TokenList {
 }
 
 /// Single words, asked one at a time.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub struct Vocabulary {
     pub no: WordSet,
     pub helper: WordSet,
@@ -60,7 +60,7 @@ pub struct Vocabulary {
     pub numbers: [WordSet; 10],
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub struct WordSet {
     whole: Vec<String>,
     beginnings: Vec<String>,
@@ -87,6 +87,14 @@ impl WordSet {
 }
 
 impl Vocabulary {
+    /// A word that names an hour in one language and a year in another counts
+    /// as the year.
+    pub fn with_years_before_hours(mut self) -> Self {
+        let year = &self.year;
+        self.hour.whole.retain(|word| !year.has(word));
+        self
+    }
+
     pub fn add(&mut self, list: &TokenList) {
         let sets = [
             (&mut self.no, &list.no),

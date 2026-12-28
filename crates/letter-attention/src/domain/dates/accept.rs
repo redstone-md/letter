@@ -31,7 +31,8 @@ pub struct Context<'a> {
     hits: &'a Hits<'a>,
     anchors: Vec<Anchor>,
     sales: Vec<usize>,
-    /// Sentences about a parcel, a refund or a link that expires.
+    /// Sentences about a parcel, a refund, a link that expires, or something
+    /// that is shown without being a loss (`as_asked`).
     elsewhere: Vec<usize>,
 }
 
@@ -59,6 +60,7 @@ impl<'a> Context<'a> {
             found.map(|words| hits.text.sentence_of(words)).collect()
         };
         let mut elsewhere: Vec<usize> = sentences(Topic::Delivery);
+        elsewhere.extend(sentences(Topic::AsAsked));
         let unrelated = hits.unrelated.iter();
         elsewhere.extend(unrelated.map(|words| hits.text.sentence_of(*words)));
         Self {

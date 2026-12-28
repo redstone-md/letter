@@ -6,6 +6,7 @@ mod ahead;
 mod clock;
 mod judge;
 mod marks;
+mod moments;
 mod relative;
 mod spoken;
 mod time;
@@ -13,17 +14,16 @@ mod time;
 use chrono::{DateTime, Utc};
 
 use self::{
-    absolute::{Day, DayReader, Shape},
+    absolute::{Day, DayReader},
     accept::Context,
     marks::Marks,
     relative::{Amount, Unit},
 };
 use super::demand::{Hits, Span, Topic, Vocabulary};
-use crate::model::deadline::DeadlineBasis;
+use crate::model::{deadline::DeadlineBasis, finding::Language};
 
 pub use ahead::days_ahead;
 pub use clock::Clock;
-use clock::Time;
 
 /// A deadline without its sentence.
 #[derive(Debug, Clone, Copy)]
@@ -56,10 +56,11 @@ enum Lead {
 }
 
 /// Finds the deadlines of one text. Every one of them stands next to a loss,
-/// a demand or a request of `hits`; other dates are left out.
-pub fn deadlines(hits: &Hits<'_>, clock: &Clock, month_may_lead: bool) -> Vec<Found> {
+/// a demand or a request of `hits`; other dates are left out. `language` is
+/// that of the whole mail.
+pub fn deadlines(hits: &Hits<'_>, clock: &Clock, language: Option<Language>) -> Vec<Found> {
     let marks = Marks::find(hits.lexicon, hits.text);
-    Reader::new(hits, clock, month_may_lead, &marks).read_all()
+    Reader::new(hits, clock, language, &marks).read_all()
 }
 
 struct Reader<'a> {
@@ -71,8 +72,13 @@ struct Reader<'a> {
 }
 
 impl<'a> Reader<'a> {
-    fn new(hits: &'a Hits<'a>, clock: &'a Clock, month_may_lead: bool, marks: &'a Marks) -> Self {
-        let words = &hits.lexicon.vocabulary;
+    fn new(
+        hits: &'a Hits<'a>,
+        clock: &'a Clock,
+        language: Option<Language>,
+        marks: &'a Marks,
+    ) -> Self {
+        let words = hits.lexicon.vocabulary_in(language);
         Self {
             hits,
             clock,
@@ -83,7 +89,8 @@ impl<'a> Reader<'a> {
                 words,
                 marks,
                 clock,
-                month_may_lead,
+                // Only English mail writes the month first.
+                month_may_lead: matches!(language, None | Some(Language::English)),
             },
         }
     }
@@ -135,7 +142,7 @@ impl<'a> Reader<'a> {
         };
         let (meaning, next) = self
             .span(at, by)
-            .or_else(|| self.moment(at, by.is_some()))
+            .or_else(|| self.moment(at, by))
             .or_else(|| self.day(at, lead))?;
         let next = next.min(end);
         let words = Span {
@@ -209,80 +216,5 @@ impl<'a> Reader<'a> {
         }
         let end = left.map_or(next, |last| last + 1);
         Some((Meaning::Span(amount), end))
-    }
-
-    /// "by 17:00", "до 12:00 5 января"
-    fn moment(&self, at: usize, is_expected: bool) -> Option<(Meaning, usize)> {
-        let text = self.hits.text;
-        let is_after = at
-            .checked_sub(1)
-            .and_then(|before| text.word(before))
-            .is_some_and(|word| self.words.at.has(word));
-        // "до 15.01" is a day.
-        let is_day = is_expected && self.days.read(at).is_some();
-        let (time, next) =
-            time::time_at(text, self.words, at, (is_expected || is_after) && !is_day)?;
-        let mut day_at = next;
-        while day_at < next + 2
-            && text
-                .word(day_at)
-                .is_some_and(|word| word == "," || self.words.this.has(word))
-        {
-            day_at += 1;
-        }
-        if let Some((day, end)) = self.days.read(day_at) {
-            return Some((self.at_time(day, time), end));
-        }
-        let next_time = Meaning::Moment {
-            at: self.clock.next_time(time),
-            other: None,
-            is_exact: false,
-        };
-        is_expected.then_some((next_time, next))
-    }
-
-    fn at_time(&self, day: Day, time: Time) -> Meaning {
-        let moment = |date: Option<_>| date.and_then(|date| self.clock.at(date, time));
-        let (mut at, mut other) = (moment(day.date), moment(day.other));
-        // On Monday at ten, "Monday, 9:00" is the next one.
-        if day.shape == Shape::Spoken && other.is_some() && at < self.clock.from {
-            at = other.take();
-        }
-        Meaning::Moment {
-            at,
-            other,
-            is_exact: day.shape != Shape::Spoken,
-        }
-    }
-
-    /// A day, with the time that may follow it.
-    fn day(&self, at: usize, lead: Lead) -> Option<(Meaning, usize)> {
-        let text = self.hits.text;
-        let (day, next) = self.days.read(at)?;
-        if day.shape == Shape::Weak && lead == Lead::None {
-            return None;
-        }
-        let mut time_at = next;
-        while time_at < next + 3
-            && text
-                .word(time_at)
-                .is_some_and(|word| word == "," || self.words.at.has(word))
-        {
-            time_at += 1;
-        }
-        let Some((time, end)) = time::time_at(text, self.words, time_at, time_at > next) else {
-            return Some((Meaning::Day(day), next));
-        };
-        Some((self.at_time(day, time), self.after_range(end)))
-    }
-
-    /// Passes the second time of "from 9:00 to 14:00": the first one counts.
-    fn after_range(&self, at: usize) -> usize {
-        let text = self.hits.text;
-        let is_range = text
-            .word(at)
-            .is_some_and(|word| matches!(word, "-" | "to") || self.words.at.has(word));
-        let second = is_range.then(|| time::time_at(text, self.words, at + 1, true));
-        second.flatten().map_or(at, |(_, end)| end)
     }
 }

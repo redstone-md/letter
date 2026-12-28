@@ -11,6 +11,7 @@ use super::{
     tokens::{Span, Text},
     vocabulary::{TokenList, Vocabulary},
 };
+use crate::model::finding::Language;
 
 /// Every list is searched in all languages at once: mail is often mixed, and
 /// recognising the language of a short text is less sure than its words.
@@ -105,6 +106,8 @@ pub struct Lexicon {
     index: WordIndex,
     topics: BTreeMap<Topic, Matcher>,
     pub vocabulary: Vocabulary,
+    /// For Russian text, in which "1 год" is a year and no Ukrainian hour.
+    russian: Vocabulary,
 }
 
 impl Lexicon {
@@ -142,7 +145,16 @@ impl Lexicon {
         Self {
             topics: topics.collect(),
             index,
+            russian: vocabulary.clone().with_years_before_hours(),
             vocabulary,
+        }
+    }
+
+    /// The words about time as the language of the mail means them.
+    pub fn vocabulary_in(&self, language: Option<Language>) -> &Vocabulary {
+        match language {
+            Some(Language::Russian) => &self.russian,
+            _ => &self.vocabulary,
         }
     }
 

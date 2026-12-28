@@ -46,6 +46,11 @@ impl DayReader<'_> {
             let date = today.and_then(|today| month_end(today.month(), today.year()));
             return Some((Day::new(date, Shape::Spoken), last + 1));
         }
+        // Before "end of January": both begin with the same word.
+        if let Some(last) = self.marks.starting(Topic::YearEnd, at) {
+            let date = today.and_then(|today| month_end(12, today.year()));
+            return Some((Day::new(date, Shape::Spoken), last + 1));
+        }
         if self.word(at).is_some_and(|word| self.words.end.has(word)) {
             let named = self.skip(at + 1);
             let Some(month) = self.month(named) else {
@@ -60,9 +65,7 @@ impl DayReader<'_> {
             let end = if year.is_some() { named + 2 } else { named + 1 };
             return Some((Day::new(date, Shape::Plain), end));
         }
-        let last = self.marks.starting(Topic::YearEnd, at)?;
-        let date = today.and_then(|today| month_end(12, today.year()));
-        Some((Day::new(date, Shape::Spoken), last + 1))
+        None
     }
 
     /// "By the 5th", "до 5-го числа": the next day of that number.

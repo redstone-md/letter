@@ -26,23 +26,15 @@ en-life-033: false-case
 en-ops-030: false-case invented-date
 trick-en-005: false-case invented-date
 trick-en-015: false-case
-ru-014: lost
-ru-077: lost wrong-date
-ru-011: only-unclear
-ru-027: only-unclear
 ru-138: only-unclear
-noise-ru-023: only-unclear
 noise-ru-027: only-unclear
-ru-003: wrong-date
+ru-077: wrong-date
 ru-004: false-alert
-ru-044: false-case invented-date
-ru-125: false-case
 noise-uk-027: lost
 uk-015-disk-critical: only-unclear
 uk-054-tax-fop: only-unclear
 uk-076-uni-deadline: only-unclear wrong-date
 uk-154-refund-iban: only-unclear wrong-date
-uk-037-whois-verify: wrong-date
 uk-070-insurance-end: wrong-date
 uk-041-bank-loan-closed: false-case invented-date
 uk-102-dentist-reminder: false-case invented-date

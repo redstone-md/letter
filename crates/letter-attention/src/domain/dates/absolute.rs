@@ -55,6 +55,10 @@ impl DayReader<'_> {
         let Some(sign) = sign else {
             return self.in_spaced_figures(at);
         };
+        // "03:04:40" in a log is a time.
+        if !".-/".contains(sign) {
+            return None;
+        }
         let parts: Vec<u32> = word
             .split(sign)
             .map(|part| part.parse().ok().filter(|_| part.len() <= 4))
@@ -67,7 +71,7 @@ impl DayReader<'_> {
                 let by_month = date(year, first, second);
                 Some((self.either(sign, by_day, by_month, Shape::Plain), at + 1))
             }
-            [first, second] if ".-/".contains(sign) && sign != '-' => {
+            [first, second] if sign != '-' => {
                 let by_day = self.clock.with_year(second, first);
                 let by_month = self.clock.with_year(first, second);
                 let is_day = (1..=12).contains(&second) && (1..=31).contains(&first)

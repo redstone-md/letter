@@ -66,8 +66,7 @@ impl LanguageRules for WordRules {
             lexicon: self.lexicon,
             objects: ObjectIndex::new(objects),
             clock: Clock::new(evidence),
-            // Only English mail writes the month first.
-            month_may_lead: matches!(language, None | Some(Language::English)),
+            language,
             by_machine: is_by_machine(content),
         };
         let mut findings: Vec<Finding> = zones.iter().flat_map(|zone| reading.zone(zone)).collect();
@@ -126,7 +125,7 @@ struct Reading<'a> {
     lexicon: &'a Lexicon,
     objects: ObjectIndex<'a>,
     clock: Clock,
-    month_may_lead: bool,
+    language: Option<Language>,
     by_machine: bool,
 }
 
@@ -159,7 +158,7 @@ impl Reading<'_> {
         for words in &hits.demands {
             found.add(What::Demand, *words);
         }
-        for deadline in dates::deadlines(&hits, &self.clock, self.month_may_lead) {
+        for deadline in dates::deadlines(&hits, &self.clock, self.language) {
             let what = What::Deadline(Deadline {
                 at: deadline.at,
                 other_reading: deadline.other_reading,
@@ -222,7 +221,7 @@ impl Reading<'_> {
         for words in self.lexicon.find(Topic::InQuote, text) {
             found.add(What::SeeQuote, words);
         }
-        let days = dates::days_ahead(hits, &self.clock, self.month_may_lead);
+        let days = dates::days_ahead(hits, &self.clock, self.language);
         for words in days
             .into_iter()
             .chain(self.lexicon.find(Topic::AsAsked, text))
