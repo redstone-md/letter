@@ -28,8 +28,13 @@ pub trait JobLog: Send + Sync {
     /// before the first `take`.
     fn interrupted(&self) -> Result<Vec<Step>, PortError>;
 
-    /// Cancels what did not go out yet and says whether that was everything. A
-    /// step that was tried and put back may have gone out.
+    /// The steps that `cancel` drops now, the oldest first: those that never
+    /// went out. One that was tried and put back may have gone out. One that a
+    /// newer job relies on, because it changes the same message further, has
+    /// to go its way.
+    fn cancellable(&self, job: JobId) -> Result<Vec<StepId>, PortError>;
+
+    /// Cancels these steps and says whether that was everything.
     fn cancel(&self, job: JobId) -> Result<bool, PortError>;
 
     fn job(&self, id: JobId) -> Result<Option<Job>, PortError>;
@@ -43,8 +48,15 @@ pub trait JobLog: Send + Sync {
     /// Jobs that still have something to do, the oldest first.
     fn unfinished(&self) -> Result<Vec<Job>, PortError>;
 
-    /// When the next step of an account may go out.
-    fn next_at(&self, account: &AccountId) -> Result<Option<DateTime<Utc>>, PortError>;
+    /// When `take` will have a step of this account, at the earliest: `now` when
+    /// it has one already, `None` when none is waiting. A step that waits for
+    /// an older one is not due before that one. When another connection has the
+    /// older one, the answer is `Step::MEANWHILE` from now.
+    fn next_at(
+        &self,
+        account: &AccountId,
+        now: DateTime<Utc>,
+    ) -> Result<Option<DateTime<Utc>>, PortError>;
 
     /// Drops the steps of finished jobs from before the first moment, which
     /// ends their undo, and the jobs from before the second.

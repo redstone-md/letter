@@ -1,5 +1,9 @@
 //! Turns the steps of a job around.
 
+use std::collections::HashMap;
+
+use letter_core::MessageKey;
+
 use super::{groups::Groups, plan::is_all_mail};
 use crate::{
     domain::{
@@ -24,8 +28,11 @@ pub(super) fn turned(store: &MailStore, steps: &[Step]) -> Result<Vec<NewStep>, 
             let Some((folder, uid_validity, action)) = way_back(store, step, item)? else {
                 continue;
             };
+            let stays = !matches!(step.content.action, StepAction::Move { .. });
+            let uid = if stays { item.uid } else { item.uid_after };
+            let copies = store.copies(&item.key)?;
             if let StepAction::Mark { .. } = action
-                && let Some(now) = moved_since(store, &folder, item)?
+                && let Some(now) = moved_since(&copies, &folder)
             {
                 let restored = StepItem {
                     uid: now.uid,
@@ -34,19 +41,22 @@ pub(super) fn turned(store: &MailStore, steps: &[Step]) -> Result<Vec<NewStep>, 
                     labels_before: Vec::new(),
                     uid_after: None,
                     outcome: ItemOutcome::Waiting,
-                    key: now.key,
+                    key: now.key.clone(),
                 };
-                groups.put(now.folder_name, now.uid_validity, action, restored);
+                groups.put(now.folder_name.clone(), now.uid_validity, action, restored);
                 continue;
             }
+            let (uid, uid_validity) = match numbered_since(&copies, &folder, uid) {
+                Some(now) => (now.uid, now.uid_validity),
+                None => (uid, uid_validity),
+            };
             let is_lost = match &step.content.action {
                 _ if item.uid.is_some() => false,
-                _ => store.copies(&item.key)?.iter().any(|copy| copy.is_lost),
+                _ => copies.iter().any(|copy| copy.is_lost),
             };
-            let stays = !matches!(step.content.action, StepAction::Move { .. });
             let restored = StepItem {
                 key: item.key.clone(),
-                uid: if stays { item.uid } else { item.uid_after },
+                uid,
                 was_seen: seen_after(step, item),
                 was_flagged: flagged_after(step, item),
                 labels_before: item.labels_before.clone(),
@@ -64,14 +74,70 @@ pub(super) fn turned(store: &MailStore, steps: &[Step]) -> Result<Vec<NewStep>, 
 }
 
 /// The only copy of a message that has left the folder where it was marked.
-fn moved_since(
-    store: &MailStore,
+fn moved_since<'a>(copies: &'a [Standing], folder: &str) -> Option<&'a Standing> {
+    match copies {
+        [only] if only.folder_name != folder && !only.is_lost => Some(only),
+        _ => None,
+    }
+}
+
+/// The only copy in this folder, when it no longer goes by this number: the
+/// message left the folder and came back since, or has not arrived yet.
+fn numbered_since<'a>(
+    copies: &'a [Standing],
     folder: &str,
-    item: &StepItem,
-) -> Result<Option<Standing>, MailError> {
-    let mut copies = store.copies(&item.key)?;
-    let has_moved = copies.len() == 1 && copies[0].folder_name != folder && !copies[0].is_lost;
-    Ok(copies.pop().filter(|_| has_moved))
+    uid: Option<u32>,
+) -> Option<&'a Standing> {
+    let mut there = copies.iter().filter(|copy| copy.folder_name == folder);
+    let (only, other) = (there.next()?, there.next());
+    let is_other = uid.is_some() && only.uid != uid;
+    (other.is_none() && is_other && !only.is_lost).then_some(only)
+}
+
+/// A step of an undo that was written down before the undone job had ended,
+/// with what the server made of that one: the numbers of the messages where
+/// they are now, and which were left alone, so that they are now as well.
+pub(super) fn informed(step: &Step, origin: &[Step]) -> Step {
+    let mut ended = HashMap::<&MessageKey, Vec<(&Step, &StepItem)>>::new();
+    for step in origin {
+        for item in &step.content.items {
+            ended.entry(&item.key).or_default().push((step, item));
+        }
+    }
+    let mut informed = step.clone();
+    let content = &mut informed.content;
+    let mut has_numbers = content.items.iter().any(|item| item.uid.is_some());
+    for item in content.items.iter_mut().filter(|item| item.is_waiting()) {
+        // Copies of one message cannot be told apart here.
+        let Some([(origin, before)]) = ended.get(&item.key).map(Vec::as_slice) else {
+            continue;
+        };
+        match (&origin.content.action, before.outcome) {
+            (StepAction::Mark { .. }, ItemOutcome::ChangedElsewhere) => {
+                item.outcome = ItemOutcome::ChangedElsewhere;
+            }
+            // It never left, so there is nothing to bring back.
+            (StepAction::Move { .. }, ItemOutcome::Refused) => {
+                item.outcome = ItemOutcome::Unchanged;
+            }
+            (StepAction::Move { to }, ItemOutcome::Done)
+                if item.uid.is_none() && *to == content.folder =>
+            {
+                let Some(validity) = origin.uid_validity_after else {
+                    continue;
+                };
+                if !has_numbers {
+                    content.uid_validity = validity;
+                    has_numbers = true;
+                }
+                if content.uid_validity == validity {
+                    item.uid = before.uid_after;
+                }
+            }
+            _ => {}
+        }
+    }
+    informed
 }
 
 /// Of a step that is still on its way, everything counts as changed: the way

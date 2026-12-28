@@ -1,7 +1,7 @@
 //! Moves messages, in one command or by copying and erasing, and finds out
 //! after an interruption how far that got.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use letter_core::MessageKey;
 
@@ -29,28 +29,36 @@ impl Work<'_> {
             .map(|(_, uid)| *uid)
             .filter(|uid| !before.contains_key(uid))
             .collect();
-        let (mut refused, copied) = self.send(to, open).await?;
+        let (refused, copied) = self.send(to, open).await?;
+        // Part of a refused share may have left all the same.
+        let mut left: HashSet<u32> = self.ask_flags(&refused).await?.into_keys().collect();
+        let there = |uid| {
+            let copy = copied.uids.get(&uid).copied();
+            copy.or(before.get(&uid).copied().flatten())
+        };
+        let mut useless = Vec::new();
         if !self.connection.can_move() {
-            let originals: Vec<u32> = here
+            let copied: Vec<u32> = here
                 .iter()
                 .map(|(_, uid)| *uid)
                 .filter(|uid| !refused.contains(uid))
                 .collect();
-            refused.extend(self.in_shares(Command::Erase, originals).await?.0);
+            let stuck = self.erase_here(copied).await?;
+            useless.extend(stuck.iter().filter_map(|uid| there(*uid)));
+            left.extend(stuck);
         }
-        // Part of a refused share may have left all the same.
-        let left = self.ask_flags(&refused).await?;
         self.uid_validity_after = copied.uid_validity;
         for (at, uid) in here {
-            self.outcomes[at] = if left.contains_key(&uid) {
+            self.outcomes[at] = if left.contains(&uid) {
                 (ItemOutcome::Refused, None)
             } else {
-                let there = copied.uids.get(&uid).copied();
-                (
-                    ItemOutcome::Done,
-                    there.or(before.get(&uid).copied().flatten()),
-                )
+                (ItemOutcome::Done, there(uid))
             };
+        }
+        if !useless.is_empty() {
+            // The originals may not leave, so their copies would double them.
+            self.connection.select(to).await?;
+            self.erase_here(useless).await?;
         }
         let missing = self.missing();
         if !missing.is_empty() {
@@ -127,7 +135,14 @@ impl Work<'_> {
             return Ok(HashMap::new());
         }
         let items: Vec<usize> = here.iter().map(|(at, _)| *at).collect();
-        let twins = self.find(&items).await?;
+        let builds = here
+            .iter()
+            .filter_map(|(at, uid)| {
+                let key = self.step.content.items[*at].key.clone();
+                Some((key, *originals.get(uid)?))
+            })
+            .collect();
+        let twins = self.find_built(&items, builds).await?;
         let hits: Vec<u32> = twins.values().flatten().copied().collect();
         let mut copies = HashMap::new();
         for share in hits.chunks(500) {
