@@ -1,9 +1,9 @@
 use std::{
     fs,
-    io::{BufWriter, Read, Write},
+    io::{Read, Write},
     net::{TcpListener, TcpStream},
     os::unix::fs::PermissionsExt,
-    path::{Path, PathBuf},
+    path::Path,
     process::{Child, Command, Stdio},
     sync::atomic::{AtomicU16, Ordering},
     time::Duration,
@@ -72,11 +72,11 @@ pub enum MailLayout {
     Mbox,
 }
 
-const INBOX_FILE: &str = "inbox";
+pub(super) const INBOX_FILE: &str = "inbox";
 
 pub struct Dovecot {
     process: Child,
-    home: TempDir,
+    pub(super) home: TempDir,
     pub port: u16,
 }
 
@@ -185,71 +185,6 @@ namespace inbox {{
         )
     }
 
-    /// Delivers a message the way a mail server would: into the maildir.
-    pub fn deliver(&self, name: &str, raw: &str) {
-        self.deliver_to("", name, raw);
-    }
-
-    /// Delivers into a folder such as `.Junk`.
-    pub fn deliver_to(&self, folder: &str, name: &str, raw: &str) {
-        let file = self.mail().join(folder).join("new").join(name);
-        fs::write(&file, raw.replace('\n', "\r\n")).expect("the message");
-        allow_all(&file);
-    }
-
-    /// Files a message that was read long ago.
-    pub fn file_old(&self, folder: &str, name: &str, raw: &str) {
-        let file = self
-            .mail()
-            .join(folder)
-            .join("cur")
-            .join(format!("{name}:2,S"));
-        fs::write(&file, raw).expect("the message");
-        let past = std::time::SystemTime::now() - Duration::from_secs(200 * 24 * 3600);
-        fs::File::options()
-            .append(true)
-            .open(&file)
-            .and_then(|file| file.set_modified(past))
-            .expect("a date");
-        allow_all(&file);
-    }
-
-    /// Makes a folder that the server lists and cannot open.
-    pub fn add_closed_folder(&self, name: &str) {
-        let folder = self.mail().join(format!(".{name}"));
-        fs::create_dir(&folder).expect("a folder");
-        fs::write(folder.join("maildirfolder"), "").expect("a marker");
-        for part in ["cur", "new", "tmp"] {
-            fs::create_dir(folder.join(part)).expect("a folder");
-            fs::set_permissions(folder.join(part), fs::Permissions::from_mode(0o700))
-                .expect("permissions");
-        }
-        fs::set_permissions(&folder, fs::Permissions::from_mode(0o755)).expect("permissions");
-    }
-
-    /// Writes the whole inbox of a `MailLayout::Mbox` server.
-    pub fn fill_inbox(&self, messages: impl Iterator<Item = String>) {
-        fs::create_dir_all(self.mail()).expect("a mail directory");
-        allow_all(&self.mail());
-        let file = self.mail().join(INBOX_FILE);
-        let mut inbox = BufWriter::new(fs::File::create(&file).expect("the inbox"));
-        for message in messages {
-            inbox.write_all(message.as_bytes()).expect("a message");
-        }
-        inbox.flush().expect("the inbox");
-        allow_all(&file);
-    }
-
-    /// Deletes every message of the inbox, as a provider or another program
-    /// would.
-    pub fn empty_inbox(&self) {
-        for part in ["cur", "new"] {
-            for file in fs::read_dir(self.mail().join(part)).expect("a folder") {
-                fs::remove_file(file.expect("a file").path()).expect("a deletion");
-            }
-        }
-    }
-
     /// Gives the inbox a new UIDVALIDITY. Numbers and counts stay the same,
     /// which makes it the easiest change to overlook.
     pub fn renew_inbox(&self) {
@@ -262,25 +197,6 @@ namespace inbox {{
             .is_ok_and(|status| status.success());
         assert!(is_done, "doveadm failed");
     }
-
-    /// Loses the numbering of the inbox, as after a repair of the server. The
-    /// next message gets the UID of an earlier one.
-    pub fn lose_numbers(&self) {
-        for file in fs::read_dir(self.mail()).expect("a folder").flatten() {
-            if file.file_name().to_string_lossy().starts_with("dovecot") {
-                fs::remove_file(file.path()).expect("a deletion");
-            }
-        }
-    }
-
-    fn mail(&self) -> PathBuf {
-        self.home.path().join("mail").join(USER)
-    }
-}
-
-/// Dovecot runs as another user than the test.
-fn allow_all(path: &Path) {
-    fs::set_permissions(path, fs::Permissions::from_mode(0o777)).expect("permissions");
 }
 
 impl Drop for Dovecot {

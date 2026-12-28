@@ -16,6 +16,8 @@ type Folder = (&'static str, &'static str, Vec<String>);
 
 /// A message with this line gets an answer that no client can read.
 pub const GARBLED: &str = "X-Garbled: yes";
+/// The body of a message with this line gets such an answer.
+pub const GARBLED_BODY: &str = "X-Garbled-Body: yes";
 /// A message with this line gets flags that no client can read.
 pub const STRANGE_FLAGS: &str = "X-Strange: yes";
 
@@ -164,7 +166,9 @@ fn fetched(command: &str, messages: &[String], position: usize) -> String {
     for (number, raw) in (1..).zip(messages).filter(|(number, _)| is_asked(*number)) {
         // The same mail has the same id in every folder.
         let id: usize = raw.bytes().map(usize::from).sum();
-        if raw.contains(GARBLED) {
+        let is_garbled = raw.contains(GARBLED)
+            || (raw.contains(GARBLED_BODY) && command.contains("BODY.PEEK[]"));
+        if is_garbled {
             answer += &format!("* {number} BOGUS\r\n");
             continue;
         }

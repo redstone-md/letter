@@ -5,11 +5,18 @@ use std::{
 
 use letter_core::Place;
 
-use super::intake::Intake;
+use super::{intake::Intake, off_thread::with_store};
 use crate::{
     domain::{error::MailError, message::MessageId, placement::Origin},
     infrastructure::storage::MailStore,
 };
+
+/// A message that was just stored.
+pub(crate) struct Fresh {
+    pub id: MessageId,
+    /// Its complete source, when that was read.
+    pub raw: Option<Arc<[u8]>>,
+}
 
 /// Takes stored messages through the analysis, in the order that `Intake`
 /// describes. Synchronisation, repair and decisions all use it.
@@ -32,26 +39,73 @@ impl Placer {
         ids: Vec<MessageId>,
         origin: Origin,
     ) -> Result<Vec<(MessageId, Place)>, MailError> {
+        let messages = ids.into_iter().map(|id| Fresh { id, raw: None });
+        self.place_fresh(messages.collect(), origin).await
+    }
+
+    /// `place_all` for messages whose source is still at hand.
+    pub(crate) async fn place_fresh(
+        &self,
+        messages: Vec<Fresh>,
+        origin: Origin,
+    ) -> Result<Vec<(MessageId, Place)>, MailError> {
         let placer = self.clone();
-        let work = move || {
-            let mut places = Vec::with_capacity(ids.len());
-            for id in ids {
-                match placer.place(id, origin) {
-                    Ok(place) => places.push((id, place)),
-                    Err(MailError::MessageNotFound(_)) => {}
-                    Err(error) => return Err(error),
-                }
+        with_store(&self.store, move |_| placer.each(messages, |_| Ok(origin))).await
+    }
+
+    /// Goes on where a program that ended left off: messages that were never
+    /// analysed, and alerts that did not go out. Call it at the start and at
+    /// each balance check. What fails again waits for the next call.
+    pub async fn catch_up(&self, limit: usize) -> Result<Vec<(MessageId, Place)>, MailError> {
+        let placer = self.clone();
+        with_store(&self.store, move |store| {
+            let mut ids = store.waiting(limit)?;
+            ids.extend(store.unannounced(limit)?);
+            let messages = ids.into_iter().map(|id| Fresh { id, raw: None });
+            placer.each(messages.collect(), |id| store.origin_of(id))
+        })
+        .await
+    }
+
+    fn each(
+        &self,
+        messages: Vec<Fresh>,
+        origin: impl Fn(MessageId) -> Result<Origin, MailError>,
+    ) -> Result<Vec<(MessageId, Place)>, MailError> {
+        let mut places = Vec::with_capacity(messages.len());
+        for Fresh { id, raw } in messages {
+            let placed = origin(id).and_then(|origin| self.place_with(id, origin, raw));
+            match placed {
+                Ok(place) => places.push((id, place)),
+                Err(MailError::MessageNotFound(_)) => {}
+                Err(error) => return Err(error),
             }
-            Ok(places)
-        };
-        tokio::task::spawn_blocking(work)
-            .await
-            .map_err(|_| MailError::Interrupted)?
+        }
+        Ok(places)
     }
 
     /// Places one message and returns where it stands now. It blocks.
+    ///
+    /// A message whose alert did not go out yet is new, whatever `origin` says.
     pub fn place(&self, id: MessageId, origin: Origin) -> Result<Place, MailError> {
-        let message = self.store.pending(id)?;
+        self.place_with(id, origin, None)
+    }
+
+    fn place_with(
+        &self,
+        id: MessageId,
+        origin: Origin,
+        raw: Option<Arc<[u8]>>,
+    ) -> Result<Place, MailError> {
+        let mut message = self.store.pending(id)?;
+        message.raw = match raw {
+            None => self.store.kept_source(id)?.map(Arc::from),
+            raw => raw,
+        };
+        let origin = match self.store.origin_of(id)? {
+            Origin::New => Origin::New,
+            _ => origin,
+        };
         // A message must not be able to stop the program or the messages
         // behind it. The store is not touched inside, so nothing is left half
         // written there.
@@ -69,8 +123,13 @@ impl Placer {
             }
         };
         self.store.save_analysis(id, &record)?;
-        if let Err(error) = self.intake.placed(&message, &record, origin) {
-            tracing::warn!(%error, id = id.0, "an alert waits for the next check");
+        match self.intake.placed(&message, &record, origin) {
+            // Noted only now: a program that ends before finds the alert due.
+            Ok(()) if origin == Origin::New => self.store.mark_announced(id)?,
+            Ok(()) => {}
+            Err(error) => {
+                tracing::warn!(%error, id = id.0, "an alert waits for the next check");
+            }
         }
         Ok(record.place)
     }

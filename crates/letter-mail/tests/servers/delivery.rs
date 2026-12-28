@@ -99,3 +99,36 @@ async fn a_token_opens_the_mailbox_and_a_refused_one_ends_the_login() {
         "{refused:?}"
     );
 }
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs Dovecot and root"]
+async fn a_message_can_be_moved_again_before_its_new_folder_was_read() {
+    let server = Dovecot::start();
+    let mailbox = Mailbox::new(server.port, 1);
+    mailbox.synchronize().await;
+    server.deliver("1.a.test", &letter("a", "Hasty"));
+    mailbox.synchronize().await;
+    let id = mailbox.list(FolderRole::Inbox)[0].id;
+    let outbox = Outbox::new(mailbox.store.clone());
+    let (account, credential) = (&mailbox.account, &mailbox.credential);
+
+    for role in [FolderRole::Trash, FolderRole::Inbox] {
+        outbox
+            .move_message(account, credential, id, role)
+            .await
+            .expect("a move");
+    }
+    outbox
+        .mark_seen(account, credential, &[id])
+        .await
+        .expect("a flag");
+
+    let other_device = Mailbox::new(server.port, 1);
+    for device in [&mailbox, &other_device] {
+        device.synchronize().await;
+        assert!(device.list(FolderRole::Trash).is_empty());
+        let inbox = device.list(FolderRole::Inbox);
+        assert_eq!(inbox.len(), 1);
+        assert!(inbox[0].state.seen);
+    }
+}

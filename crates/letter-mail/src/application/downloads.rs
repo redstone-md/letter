@@ -2,10 +2,11 @@ use std::sync::Arc;
 
 use letter_accounts::{Account, Credential};
 
+use super::{locating::locate, off_thread::with_store, sync::faults::is_local};
 use crate::{
     domain::{
         error::MailError,
-        message::{Message, MessageId, ReadStage},
+        message::{MessageId, ReadStage},
     },
     infrastructure::{
         imap::{ImapConnection, Patience},
@@ -39,49 +40,86 @@ impl Downloads {
         credential: &Credential,
         id: MessageId,
     ) -> Result<Vec<u8>, MailError> {
-        if let Some(raw) = self.store.source(id)? {
+        if let Some(raw) = with_store(&self.store, move |store| store.source(id)).await? {
             return Ok(raw);
         }
-        let message = self.store.message(id)?;
-        let raw = self.fetch(account, credential, &message).await?;
-        match MimeParser.parse(&raw, message.arrival.at, ReadStage::Complete) {
-            Some(complete) if message.state.is_partial() => {
-                self.store.complete_message(id, &complete, &raw)?;
-            }
-            _ => self.store.save_source(id, &raw)?,
-        }
-        Ok(raw)
+        let mut connection = self.open(account, credential).await?;
+        let raw = self.fetch(&mut connection, id).await;
+        connection.close().await;
+        raw
     }
 
-    async fn fetch(
+    /// The sources of many messages of one account over one connection. `take`
+    /// gets each of them as it comes, or why it did not come. Only an error
+    /// that ended the connection stops the rest.
+    pub async fn sources(
         &self,
         account: &Account,
         credential: &Credential,
-        message: &Message,
+        ids: &[MessageId],
+        mut take: impl FnMut(MessageId, Result<Vec<u8>, MailError>),
+    ) -> Result<(), MailError> {
+        let mut connection = None;
+        for id in ids.iter().copied() {
+            if let Some(raw) = with_store(&self.store, move |store| store.source(id)).await? {
+                take(id, Ok(raw));
+                continue;
+            }
+            let open = match &mut connection {
+                Some(open) => open,
+                none => none.insert(self.open(account, credential).await?),
+            };
+            match self.fetch(open, id).await {
+                Err(error) if !is_local(&error) => return Err(error),
+                fetched => take(id, fetched),
+            }
+        }
+        if let Some(connection) = connection {
+            connection.close().await;
+        }
+        Ok(())
+    }
+
+    async fn open(
+        &self,
+        account: &Account,
+        credential: &Credential,
+    ) -> Result<ImapConnection, MailError> {
+        ImapConnection::open_with(&account.imap, credential, self.patience).await
+    }
+
+    /// Reads a message from the server and keeps it here.
+    async fn fetch(
+        &self,
+        connection: &mut ImapConnection,
+        id: MessageId,
     ) -> Result<Vec<u8>, MailError> {
+        let message = self.store.message(id)?;
         let folder = self
             .store
             .folder(message.folder)?
-            .ok_or(MailError::MessageNotFound(message.id.0))?;
-        let mut connection =
-            ImapConnection::open_with(&account.imap, credential, self.patience).await?;
-        let status = connection.enter(&folder.remote_name).await?;
+            .ok_or(MailError::MessageNotFound(id.0))?;
         // Under a new validity the UID belongs to another message.
-        self.store
-            .renew_uid_validity(folder.id, status.uid_validity)?;
-        if !self.store.still_holds(message)? {
-            return Err(MailError::MessageNotFound(message.id.0));
-        }
-        // A message that has just been moved has no UID here yet.
-        let uid = match message.state.uid {
-            Some(uid) => Some(uid),
-            None => connection.find(&message.rfc_id).await?,
-        };
+        let validity = connection.stay_in(&folder.remote_name).await?;
+        with_store(&self.store, move |store| {
+            store.renew_uid_validity(folder.id, validity)
+        })
+        .await?;
+        let uid = locate(&self.store, connection, &message).await?;
         let raw = match uid {
             Some(uid) => connection.source(uid).await?,
             None => None,
         };
-        connection.close().await;
-        raw.ok_or(MailError::NotOnServer)
+        let raw = raw.ok_or(MailError::NotOnServer)?;
+        with_store(&self.store, move |store| {
+            match MimeParser.parse(&raw, message.arrival.at, ReadStage::Complete) {
+                Some(complete) if message.state.is_partial() => {
+                    store.complete_message(id, &complete, &raw)?;
+                }
+                _ => store.save_source(id, &raw)?,
+            }
+            Ok(raw)
+        })
+        .await
     }
 }

@@ -2,6 +2,7 @@ use std::{collections::BTreeMap, sync::Arc};
 
 use letter_accounts::{Account, Credential};
 
+use super::{locating::locate, off_thread::with_store};
 use crate::{
     domain::{
         draft::Draft,
@@ -62,18 +63,21 @@ impl Outbox {
         let sent = self
             .ensure_folder(account, credential, FolderRole::Sent)
             .await?;
-        if let Some(message) = MimeParser.parse(raw, None, ReadStage::Complete) {
+        let (owner, source) = (account.id.clone(), raw.to_vec());
+        with_store(&self.store, move |store| {
+            let Some(message) = MimeParser.parse(&source, None, ReadStage::Complete) else {
+                return Ok(());
+            };
             let state = MessageState {
                 seen: true,
                 ..MessageState::default()
             };
-            let copy = self
-                .store
-                .insert_message(&account.id, sent.id, &message, state)?;
-            if let Some(id) = copy {
-                self.store.save_source(id, raw)?;
+            match store.insert_message(&owner, sent.id, &message, state)? {
+                Some(id) => store.save_source(id, &source),
+                None => Ok(()),
             }
-        }
+        })
+        .await?;
         if !SELF_FILING_SERVERS.contains(&account.smtp.host.as_str()) {
             let mut connection = ImapConnection::open(&account.imap, credential).await?;
             connection.append_seen(&sent.remote_name, raw).await?;
@@ -95,12 +99,15 @@ impl Outbox {
         if message.folder == target.id {
             return Ok(());
         }
-        if let Some(uid) = message.state.uid {
+        // Mail that the server lost stands here alone. `restore_to_inbox`
+        // brings it back there.
+        if !self.store.is_lost(id)? {
             let mut connection = ImapConnection::open(&account.imap, credential).await?;
             self.open(&mut connection, message.folder).await?;
-            if !self.store.still_holds(&message)? {
-                return Err(MailError::MessageNotFound(id.0));
-            }
+            let uid = locate(&self.store, &mut connection, &message).await?;
+            // A change that only this computer knows would be undone by the
+            // next synchronisation without a word.
+            let uid = uid.ok_or(MailError::NotOnServer)?;
             connection.move_to(uid, &target.remote_name).await?;
             connection.close().await;
         }
@@ -155,25 +162,26 @@ impl Outbox {
         flag: &str,
         enabled: bool,
     ) -> Result<(), MailError> {
-        let mut by_folder = BTreeMap::<i64, Vec<(u32, Message)>>::new();
+        let mut by_folder = BTreeMap::<i64, Vec<Message>>::new();
         for id in ids {
-            let message = self.store.message(*id)?;
-            if let Some(uid) = message.state.uid {
-                let numbers = by_folder.entry(message.folder.0).or_default();
-                numbers.push((uid, message));
+            if !self.store.is_lost(*id)? {
+                let message = self.store.message(*id)?;
+                by_folder.entry(message.folder.0).or_default().push(message);
             }
         }
         if by_folder.is_empty() {
             return Ok(());
         }
         let mut connection = ImapConnection::open(&account.imap, credential).await?;
-        for (folder, numbers) in by_folder {
+        for (folder, messages) in by_folder {
             let folder = FolderId(folder);
             self.open(&mut connection, folder).await?;
-            let mut uids = Vec::with_capacity(numbers.len());
-            for (uid, message) in numbers {
-                if self.store.still_holds(&message)? {
-                    uids.push(uid);
+            let mut uids = Vec::with_capacity(messages.len());
+            for message in messages {
+                match locate(&self.store, &mut connection, &message).await {
+                    Ok(uid) => uids.extend(uid),
+                    Err(MailError::MessageNotFound(_)) => {}
+                    Err(error) => return Err(error),
                 }
             }
             if !uids.is_empty() {
@@ -222,7 +230,10 @@ impl Outbox {
         let folder = self.store.folder(id)?;
         let folder = folder.ok_or(MailError::NotOnServer)?;
         if let Some(uid_validity) = connection.select(&folder.remote_name).await? {
-            self.store.renew_uid_validity(id, uid_validity)?;
+            with_store(&self.store, move |store| {
+                store.renew_uid_validity(id, uid_validity)
+            })
+            .await?;
         }
         Ok(())
     }

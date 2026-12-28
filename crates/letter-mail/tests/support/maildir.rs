@@ -1,0 +1,127 @@
+//! The files behind the server, changed as by a delivery, another program or a
+//! fault.
+
+use std::{
+    fs,
+    io::{BufWriter, Write},
+    os::unix::fs::PermissionsExt,
+    path::{Path, PathBuf},
+    time::Duration,
+};
+
+use super::{Dovecot, USER, dovecot::INBOX_FILE};
+
+impl Dovecot {
+    /// Delivers a message the way a mail server would: into the maildir.
+    pub fn deliver(&self, name: &str, raw: &str) {
+        self.deliver_to("", name, raw);
+    }
+
+    /// Delivers into a folder such as `.Junk`.
+    pub fn deliver_to(&self, folder: &str, name: &str, raw: &str) {
+        let file = self.mail().join(folder).join("new").join(name);
+        fs::write(&file, raw.replace('\n', "\r\n")).expect("the message");
+        allow_all(&file);
+    }
+
+    /// Files a message that was read long ago.
+    pub fn file_old(&self, folder: &str, name: &str, raw: &str) {
+        let file = self
+            .mail()
+            .join(folder)
+            .join("cur")
+            .join(format!("{name}:2,S"));
+        fs::write(&file, raw).expect("the message");
+        let past = std::time::SystemTime::now() - Duration::from_secs(200 * 24 * 3600);
+        fs::File::options()
+            .append(true)
+            .open(&file)
+            .and_then(|file| file.set_modified(past))
+            .expect("a date");
+        allow_all(&file);
+    }
+
+    /// Takes from the server the right to read a message that it lists, or
+    /// gives it back.
+    pub fn set_readable(&self, name: &str, is_readable: bool) {
+        let mode = if is_readable { 0o777 } else { 0 };
+        for file in self.files_of(name) {
+            fs::set_permissions(file, fs::Permissions::from_mode(mode)).expect("permissions");
+        }
+    }
+
+    /// Deletes a message of the inbox.
+    pub fn delete(&self, name: &str) {
+        for file in self.files_of(name) {
+            fs::remove_file(file).expect("a deletion");
+        }
+    }
+
+    /// The server adds to the name when it has seen a message.
+    fn files_of(&self, name: &str) -> Vec<PathBuf> {
+        ["new", "cur"]
+            .into_iter()
+            .flat_map(|part| fs::read_dir(self.mail().join(part)).expect("a folder"))
+            .map(|file| file.expect("a file").path())
+            .filter(|path| {
+                let file = path.file_name().unwrap_or_default();
+                file.to_string_lossy().starts_with(name)
+            })
+            .collect()
+    }
+
+    /// Makes a folder that the server lists and cannot open.
+    pub fn add_closed_folder(&self, name: &str) {
+        let folder = self.mail().join(format!(".{name}"));
+        fs::create_dir(&folder).expect("a folder");
+        fs::write(folder.join("maildirfolder"), "").expect("a marker");
+        for part in ["cur", "new", "tmp"] {
+            fs::create_dir(folder.join(part)).expect("a folder");
+            fs::set_permissions(folder.join(part), fs::Permissions::from_mode(0o700))
+                .expect("permissions");
+        }
+        fs::set_permissions(&folder, fs::Permissions::from_mode(0o755)).expect("permissions");
+    }
+
+    /// Writes the whole inbox of a `MailLayout::Mbox` server.
+    pub fn fill_inbox(&self, messages: impl Iterator<Item = String>) {
+        fs::create_dir_all(self.mail()).expect("a mail directory");
+        allow_all(&self.mail());
+        let file = self.mail().join(INBOX_FILE);
+        let mut inbox = BufWriter::new(fs::File::create(&file).expect("the inbox"));
+        for message in messages {
+            inbox.write_all(message.as_bytes()).expect("a message");
+        }
+        inbox.flush().expect("the inbox");
+        allow_all(&file);
+    }
+
+    /// Deletes every message of the inbox, as a provider or another program
+    /// would.
+    pub fn empty_inbox(&self) {
+        for part in ["cur", "new"] {
+            for file in fs::read_dir(self.mail().join(part)).expect("a folder") {
+                fs::remove_file(file.expect("a file").path()).expect("a deletion");
+            }
+        }
+    }
+
+    /// Loses the numbering of the inbox, as after a repair of the server. The
+    /// next message gets the UID of an earlier one.
+    pub fn lose_numbers(&self) {
+        for file in fs::read_dir(self.mail()).expect("a folder").flatten() {
+            if file.file_name().to_string_lossy().starts_with("dovecot") {
+                fs::remove_file(file.path()).expect("a deletion");
+            }
+        }
+    }
+
+    fn mail(&self) -> PathBuf {
+        self.home.path().join("mail").join(USER)
+    }
+}
+
+/// Dovecot runs as another user than the test.
+fn allow_all(path: &Path) {
+    fs::set_permissions(path, fs::Permissions::from_mode(0o777)).expect("permissions");
+}

@@ -101,7 +101,7 @@ pub(super) fn is_login(error: &MailError) -> bool {
 }
 
 /// Whether the connection can go on after this error.
-pub(super) fn is_local(error: &MailError) -> bool {
+pub(crate) fn is_local(error: &MailError) -> bool {
     matches!(
         error,
         MailError::Refused(_)

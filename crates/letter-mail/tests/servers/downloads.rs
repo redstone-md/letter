@@ -2,7 +2,7 @@ use std::time::{Duration, Instant};
 
 use letter_mail::{Downloads, FolderRole, MailError, MimeParser, Patience};
 
-use crate::support::{Dovecot, Mailbox, Proxy, USER, quick};
+use crate::support::{Dovecot, Mailbox, Proxy, USER, letter, quick};
 
 /// Two attachments; the first alone exceeds what a synchronisation reads.
 fn heavy_letter() -> String {
@@ -79,4 +79,33 @@ async fn a_slow_download_that_moves_is_not_cut_and_a_silent_one_is() {
     let raw = download().await.expect("the whole message");
     assert!(start.elapsed() > 2 * patience.silence);
     assert!(raw.len() > 1024 * 1024);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs Dovecot and root"]
+async fn one_message_without_a_source_does_not_keep_the_others_back() {
+    let server = Dovecot::start();
+    let mailbox = Mailbox::new(server.port, 1);
+    mailbox.synchronize().await;
+    for name in ["a", "b", "c"] {
+        server.deliver(&format!("1.{name}.test"), &letter(name, name));
+    }
+    mailbox.synchronize().await;
+    let ids: Vec<_> = mailbox
+        .list(FolderRole::Inbox)
+        .into_iter()
+        .map(|message| message.id)
+        .collect();
+    server.delete("1.b");
+
+    let mut sources = Vec::new();
+    Downloads::new(mailbox.store.clone())
+        .sources(&mailbox.account, &mailbox.credential, &ids, |id, source| {
+            sources.push((id, source.is_ok()));
+        })
+        .await
+        .expect("a connection");
+
+    assert_eq!(sources.len(), 3);
+    assert_eq!(sources.iter().filter(|(_, is_here)| *is_here).count(), 2);
 }

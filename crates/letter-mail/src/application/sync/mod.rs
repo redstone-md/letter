@@ -2,7 +2,7 @@
 
 pub(crate) mod account;
 mod connections;
-mod faults;
+pub(crate) mod faults;
 pub(crate) mod folder;
 mod health;
 mod history;
