@@ -32,7 +32,12 @@ pub struct Rules {
 
 /// One received mail and what became of it.
 pub struct Entry {
+    /// Its number among all mails of the stream.
+    pub number: usize,
     pub sample: Sample,
+    pub at: DateTime<Utc>,
+    /// When a notification spoke of it.
+    pub told_at: Option<DateTime<Utc>>,
     pub template: String,
     pub may_be_shown: bool,
     pub is_vital: bool,
@@ -163,7 +168,10 @@ impl Player {
         }
         let causes = causes::of(number, &self.desk)?;
         self.course.entries.push(Entry {
+            number,
             sample: mail.letter.sample.clone(),
+            at,
+            told_at: None,
             template: mail.letter.template.clone(),
             may_be_shown: mail.letter.may_be_shown(),
             is_vital: mail.letter.is_vital,
