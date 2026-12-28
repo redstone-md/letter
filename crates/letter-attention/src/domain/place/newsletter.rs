@@ -20,6 +20,15 @@ use crate::{
 /// One equal sentence is "Unsubscribe"; two are the frame of a newsletter.
 const SHARED: usize = 2;
 
+/// How two issues of a newsletter share their frame, the stricter way last.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum Pattern {
+    /// Short sentences count without the ones before them. Too wide for quiet.
+    SameWords,
+    /// As the quiet gate compares them.
+    SameSentences,
+}
+
 pub(crate) fn is_one(context: &Context) -> bool {
     // Services put the marks of a newsletter on the reports of their machines.
     let is_report = context.losses().any(|(loss, _)| loss == Loss::Fault);
@@ -55,12 +64,18 @@ pub(super) fn is_marked(evidence: &Evidence) -> bool {
 /// ones, which always invite to something.
 pub(super) fn needs_no_look(context: &Context) -> bool {
     let is_understood = context.facts.text.language.is_some();
-    (is_one(context) && is_understood && context.repeats_itself()) || asks_for_nothing(context)
+    (is_one(context) && is_understood && context.repeats_itself())
+        || is_plain(context, Pattern::SameWords)
 }
 
 /// The same without the habit of the sender. That may keep a mail in the list
 /// of all mail, and never makes it quiet.
 pub(crate) fn asks_for_nothing(context: &Context) -> bool {
+    is_plain(context, Pattern::SameSentences)
+}
+
+/// `least` is what counts as the frame of earlier issues.
+fn is_plain(context: &Context, least: Pattern) -> bool {
     if !is_one(context) || context.facts.text.language.is_none() {
         return false;
     }
@@ -74,7 +89,8 @@ pub(crate) fn asks_for_nothing(context: &Context) -> bool {
         .as_ref()
         .is_some_and(|organisation| organisation.sends_infrastructure);
     // The frame of a newsletter says nothing about a part nobody has seen.
-    let is_like_earlier = context.has_known_pattern && !is_news(context.facts, context.manner);
+    let is_like_earlier =
+        context.known_pattern >= Some(least) && !is_news(context.facts, context.manner);
     if has(|what| *what == What::Notable) && (is_provider || !is_like_earlier) {
         return false;
     }
@@ -98,18 +114,24 @@ pub(super) fn notable<'a>(context: &Context<'a>) -> Option<&'a Finding> {
         .find(|found| matches!(found.what, What::Notable | What::Withdrawn))
 }
 
-/// Whether earlier mail of the sender shares its frame with this one.
-pub(super) fn has_known_pattern(evidence: &Evidence, facts: &Facts, habit: &Habit) -> bool {
-    let texts = &habit.texts;
-    is_marked(evidence)
-        && facts
-            .prints
-            .iter()
-            .any(|print| texts.iter().any(|known| shares_frame(print, &known.print)))
+/// The best match with the frame of an earlier mail of the sender.
+pub(super) fn known_pattern(evidence: &Evidence, facts: &Facts, habit: &Habit) -> Option<Pattern> {
+    if !is_marked(evidence) {
+        return None;
+    }
+    let known = habit.texts.iter().map(|text| &text.print);
+    let pairs = known.flat_map(|known| facts.prints.iter().map(move |print| (print, known)));
+    pairs
+        .filter_map(|(print, known)| shared_frame(print, known))
+        .max()
 }
 
-fn shares_frame(print: &TextPrint, known: &TextPrint) -> bool {
+fn shared_frame(print: &TextPrint, known: &TextPrint) -> Option<Pattern> {
     let sentences: HashSet<_> = known.sentences.iter().collect();
     let shared = print.sentences.iter().filter(|it| sentences.contains(it));
-    shared.count() >= SHARED
+    if shared.count() >= SHARED {
+        return Some(Pattern::SameSentences);
+    }
+    let shared = print.wording().intersection(&known.wording()).count();
+    (shared >= SHARED).then_some(Pattern::SameWords)
 }

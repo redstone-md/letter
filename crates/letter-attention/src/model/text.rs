@@ -1,3 +1,5 @@
+use std::collections::{HashMap, HashSet};
+
 use letter_core::AlternativeKind;
 use serde::{Deserialize, Serialize};
 
@@ -25,6 +27,10 @@ pub struct TextPrint {
     /// Those that the text has more than once, with their number, in order.
     /// They are not part of the key.
     pub repeated: Vec<(u64, u32)>,
+    /// The hash of a short sentence carries the ones before it. Here stands
+    /// after it the hash of the sentence alone. They are not part of the match.
+    #[serde(default)]
+    pub alone: Vec<(u64, u64)>,
     /// Masked picture addresses with the number of times each is shown.
     pub pictures: Vec<(String, u32)>,
     /// Registrable domains of the links, sorted.
@@ -46,6 +52,19 @@ pub struct TextPrint {
     pub asking: Vec<u32>,
     /// Only a complete text may ever match a decision.
     pub is_complete: bool,
+}
+
+impl TextPrint {
+    /// The sentences as each stands alone, to find what two texts have in
+    /// common. One other line in a table must not make the rest of it foreign.
+    /// Too wide for the quiet gate.
+    pub(crate) fn wording(&self) -> HashSet<u64> {
+        let alone: HashMap<_, _> = self.alone.iter().copied().collect();
+        let sentences = self.sentences.iter();
+        sentences
+            .map(|sentence| *alone.get(sentence).unwrap_or(sentence))
+            .collect()
+    }
 }
 
 /// A label, its value or a sentence: a short digest of the masked words, and

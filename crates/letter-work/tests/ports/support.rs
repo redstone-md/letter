@@ -127,6 +127,7 @@ pub fn print(text: &str) -> TextPrint {
         subject_mask: "Attack on #".into(),
         sender_name: "host nord".into(),
         repeated: vec![(7, 3)],
+        alone: vec![(7, 8)],
         sentences: vec![u64::MAX, 7],
         pictures: vec![("host.example/logo-#.png".into(), 2)],
         link_domains: vec!["host.example".into()],
