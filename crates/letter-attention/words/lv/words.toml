@@ -469,7 +469,7 @@ mine = ["{your} ~ {thing}", "{your} ~ {matter}", "(jums|tev) ~ (pieder|piederoš
 # Things whose blocking, closing or ending is no loss to the reader.
 other = [
   "ticket", "tiket<n>", "atbalsta pieteikum<n>", "pieprasījum<n>", "uzbrukum<n>", "uzbrucēj<n>", "sūtītāj<n>",
-  "attēl<n>", "bild<n>", "spam", "surogātpast<n>", "reklām<n>", "ļaunatūr<n>", "iel<n>", "ceļ<n>", "ceļa posm<n>",
+  "spam", "surogātpast<n>", "reklām<n>", "ļaunatūr<n>", "iel<n>", "ceļ<n>", "ceļa posm<n>",
   "satiksm<n>", "kustīb<n>", "tilt<n>", "komentār<n>", "paziņojumu", "filtr<n>", "ugunsmūr<n>", "veikal<n>", "birojs",
   "biroja", "biroji", "ofis<n>", "filiāl<n>", "nodaļ<n>", "bibliotēk<n>", "restorān<n>", "kafejnīc<n>", "muzej<n>",
   "akcij<n>", "atlaid<n>", "izpārdošan<n>", "kupon<n>", "kod<n>", "saite", "saites", "sesij<n>", "ielūgum<n>",
