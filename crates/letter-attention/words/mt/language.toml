@@ -5,31 +5,47 @@ name = "Maltese"
 trust = "partial"
 # Every letter outside a to z, small.
 letters = "àċġħìòùżèé"
+# As they stand in a date. Two notices are compared without them.
+months = ["jannar", "frar", "marzu", "april", "mejju", "ġunju", "lulju", "awwissu", "settembru", "ottubru", "novembru", "diċembru"]
+weekdays = ["tnejn", "tlieta", "erbgħa", "ħamis", "sibt"]
 # The most frequent words of the language, the most frequent first.
 common = [
-  "jrid", "l", "il", "rima", "jista", "dejjem", "ma", "kien", "tabib", "it", "lil", "hu", "jien",
-  "fuq", "huwa", "pprova", "li", "jara", "fil", "mar", "jorqod", "dan", "waħdu", "enrico", "biex",
-  "tal", "se", "paul", "m", "sab", "snienu", "minn", "jħobb", "hija", "ikun", "qed", "id",
-  "jipprova", "lit", "tiegħu", "ktieb", "joqgħod", "aktar", "dak", "għandi", "d", "xogħol",
-  "għaliex", "dar", "kull", "tajjeb", "jistax", "reġa", "fejn", "xejn", "ta", "mill", "imur",
-  "ix", "jaħsel", "fl", "dinja", "jilgħab", "kollha", "jaqra", "hemm", "ukoll", "ftit", "iniex",
-  "b", "is", "mejda", "qiegħed", "arloġġ", "nies", "wisq", "tiegħek", "jilbes", "tiegħi", "bżonn",
-  "tagħmel", "oħra", "jċempel", "in", "t", "meta", "belt", "titkellem", "din", "kont", "wara",
-  "kollox", "hi", "jinġiebu", "ordna", "dokumenti", "jgħin", "fix", "kamra", "jaf", "kċina",
-  "jew", "jiġi", "bank", "skużani", "jkolli", "qabel", "jimxi", "mhux", "kmieni", "forn",
-  "jinbidel", "pizza", "stefan", "daħal", "jixrob", "naħseb", "għandna", "isptar", "tmur", "f",
-  "jisma", "għandniex", "ħasel", "tnejn", "wieħed", "sena", "differenti", "u", "iżda", "rrid",
-  "kważi", "alġerija", "tifla", "żiemel", "għandha", "millie", "jaħdem", "jgħix", "qtates",
-  "ġurnata", "kbira", "jibqa", "hawn", "taljan", "bit", "jiġġieled", "iktar", "ommu", "biss",
-  "mod", "bil", "malajr", "xi", "qal", "bl", "jitkellem", "kafè", "fih", "jagħmel", "isir",
-  "madwar", "ikel", "kompla", "ivvutajt", "ra", "jiena", "min", "flus", "bħalissa", "kulħadd",
-  "wikipedija", "merħba", "int", "kelb", "couch", "imħuħ", "sabha", "offra", "jsajjar", "ommi",
-  "tnaddaf", "terapista", "bieb", "ħabbat", "televiżjoni", "inbusha", "ipprovajt", "tgħid",
-  "almenu", "tista", "grazzi", "nduna", "jitfi", "wasal", "karozza", "nesa", "dwal", "malli",
-  "miġugħ"
+  "li", "l", "il", "ta", "u", "ma", "fil", "biex", "tal", "minn", "huwa", "mhux", "dan", "hija",
+  "kien", "għal", "fuq", "din", "it", "is", "id", "b", "f", "jekk", "mill", "se", "ukoll", "jew",
+  "dawn", "lil", "kull", "aktar", "kif", "dak", "bħala", "meta", "wara", "hemm", "qed", "xi",
+  "iżda", "għall", "in", "ix", "fi", "kienet", "jista", "kienu", "bil", "biss", "kollha", "issa",
+  "jkun", "ikun", "tiegħek", "tagħna", "tiegħu", "tagħha", "tagħhom", "tagħkom", "tiegħi",
+  "tista", "għandu", "għandha", "għandek", "għandna", "għandi", "għandhom", "ħafna", "bejn",
+  "qabel", "oħra", "ieħor", "dwar", "permezz", "peress", "għaliex", "għax", "fejn", "x", "tat",
+  "tas", "tad", "tar", "tax", "fis", "fit", "fid", "fl", "bl", "ġie", "ġiet", "ġew", "jiġi",
+  "tiġi", "jiġu", "tkun", "jkunu", "kont", "konna", "jien", "inti", "int", "aħna", "huma", "hi",
+  "hu", "min", "dejjem", "qatt", "xejn", "ħadd", "diġà", "għadu", "għadha", "llum", "illum",
+  "għada", "ħin", "żmien", "jum", "jiem", "ġurnata", "sena", "xahar", "ġimgħa", "sa", "sal",
+  "sat", "sas", "nhar", "trid", "irid", "iridu", "nixtieq", "nixtiequ", "jogħġbok", "jogħġobkom",
+  "grazzi", "nitolbok", "nitolbuk", "għażiż", "għażiża", "bonġu", "bonswa", "tislijiet", "hawn",
+  "hemmhekk", "hekk", "bħal", "bla", "mingħajr", "minħabba", "skont", "matul", "lejn", "kontra",
+  "madwar", "waqt", "sakemm", "imma", "mela", "allura", "anke", "lanqas", "iktar", "inqas",
+  "kbir", "kbira", "ġdid", "ġdida", "ġodda", "tajjeb", "tajba", "sew", "ftit", "kollox",
+  "kulħadd", "nies", "dar", "xogħol", "tifel", "tifla", "skola", "tabib", "belt", "malta", "flus",
+  "ħlas", "ħallas", "numru", "isem", "triq", "jaf", "naf", "nista", "nistgħu", "jistgħu",
+  "tistgħu", "tistax", "jistax", "ħa", "jagħmel", "tagħmel", "jrid", "rrid", "ġej", "ġejja",
+  "lura", "żewġ", "tliet", "wieħed", "waħda", "ewwel", "aħħar", "lill", "mal", "mit", "mis",
+  "mid",
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "fattura", "ħlas", "ordni", "kuntratt", "konsenja", "appuntament", "imblukkat", "sospiż",
-  "terminazzjoni", "skadenza", "tfakkira", "konferma", "abbonament", "magħluq", "imħassar",
+  "fattura", "fatturi", "ħlas", "ordni", "kuntratt", "konsenja", "kunsinna", "appuntament", "imblukkat",
+  "sospiż", "sospiża", "terminazzjoni", "skadenza", "jiskadi", "tiskadi", "skadut", "tfakkira", "konferma",
+  "abbonament", "magħluq", "imħassar", "avviż", "twissija", "multa", "ċitazzjoni", "arretrati", "kera",
+  "talba", "prenotazzjoni", "dokument", "dokumenti", "laqgħa", "applikazzjoni", "servizz", "dominju",
+  "polza", "assigurazzjoni", "rata", "bilanċ", "urġenti", "mistoqsija", "risposta", "qtugħ", "dawl", "ilma",
+  "rifjutat", "irrifjutat", "sigurtà", "pakkett", "taxxa", "liċenzja", "tiġdid", "ittra", "paga", "xogħol",
+  "stedina", "falla", "kanċellazzjoni", "offerta",
+]
+# What an answer consists of that says no more than yes, thanks or see you.
+answers = [
+  "ok", "okay", "iva", "le", "tajjeb", "tajba", "sew", "grazzi", "ħafna", "mille", "perfett", "ċert", "naqbel",
+  "wasal", "waslet", "irċevejt", "rċevejt", "nikkonferma", "ikkonfermat", "fhimt", "lest", "kollox", "saħħa",
+  "narak", "narawk", "għada", "ċaw", "ċao", "bonġu", "bonswa", "tislijiet", "ta", "xejn", "bil", "pjaċir",
+  "il", "ġurnata", "t", "weekend", "sabiħ", "u", "lilek", "ukoll", "sa", "prosit",
 ]
