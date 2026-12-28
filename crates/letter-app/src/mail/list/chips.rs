@@ -1,6 +1,7 @@
 //! What narrows the list where it stands.
 
 use gpui::{Context, Div, div, prelude::*};
+use letter_mail::FolderRole;
 use rust_i18n::t;
 
 use super::ListPane;
@@ -39,8 +40,15 @@ impl ListPane {
     pub(super) fn chips(&self, cx: &Context<Self>) -> Div {
         let session = self.session.read(cx);
         // Beside an open mail there is no room for words.
-        let has_icons = session.is_wide() && !session.is_cramped;
-        let chips = ListChip::ALL.into_iter().map(|chip| {
+        let has_icons = session.is_wide();
+        // Of the user's own mail all is read and nothing is a newsletter.
+        let is_own = matches!(
+            session.listed_role(),
+            Some(FolderRole::Sent | FolderRole::Drafts)
+        );
+        let chips = ListChip::ALL.into_iter();
+        let chips = chips.filter(|chip| !is_own || *chip == ListChip::Files);
+        let chips = chips.map(|chip| {
             let (name, symbol) = look_of(chip);
             Chip::new(
                 ("chip", chip as usize),

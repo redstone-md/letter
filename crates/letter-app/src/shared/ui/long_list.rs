@@ -173,7 +173,12 @@ impl LongList {
             place.top *= line_height / place.line_height;
         }
         place.line_height = line_height;
+        let was_at_end = place.view_height > 0. && place.top > 0. && place.top >= place.end();
         place.view_height = f64::from(f32::from(bounds.size.height));
+        if was_at_end {
+            // The last line stays in sight when a bar comes in below.
+            place.top = place.end();
+        }
         place.top = place.top.clamp(0., place.end());
         *place
     }

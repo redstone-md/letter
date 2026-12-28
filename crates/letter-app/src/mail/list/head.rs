@@ -41,12 +41,15 @@ impl ListPane {
             .items_center()
             .gap(dp(8.));
         let places = is_at_place.then(|| self.places(cx));
+        // A narrow window has no room for them beside the search.
+        let has_chips_below = session.has_chips() && (!is_wide || session.is_cramped);
+        let has_chips_beside = session.has_chips() && !has_chips_below;
         let line = if is_wide {
             line.map(|this| match places {
                 Some(places) => this.child(places.flex_1()),
                 None => this
                     .child(self.title(session, cx))
-                    .children(session.has_chips().then(|| self.chips(cx)))
+                    .children(has_chips_beside.then(|| self.chips(cx).py(dp(6.))))
                     .child(div().flex_1()),
             })
             .children(self.switches(session, cx))
@@ -63,16 +66,18 @@ impl ListPane {
                     this.child(self.layout_switch(cx))
                 })
         };
-        let below = (!is_wide).then(|| {
+        let below = (!is_wide || has_chips_below).then(|| {
             div()
                 .flex()
                 .flex_col()
                 .gap(dp(8.))
-                .when(has_search, |this| {
+                .when(has_search && !is_wide, |this| {
                     this.child(self.search_box(cx).mb(dp(8.)))
                 })
-                .when(is_at_place, |this| this.child(self.places(cx).pb(dp(8.))))
-                .when(session.has_chips(), |this| {
+                .when(is_at_place && !is_wide, |this| {
+                    this.child(self.places(cx).pb(dp(8.)))
+                })
+                .when(has_chips_below, |this| {
                     this.child(self.chips(cx).ml(dp(-10.)).pb(dp(8.)))
                 })
         });

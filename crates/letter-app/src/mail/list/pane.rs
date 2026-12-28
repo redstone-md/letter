@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use gpui::{AnyElement, Context, Entity, Focusable, Window, div, prelude::*};
+use gpui::{AnyElement, Context, Entity, FocusHandle, Focusable, Window, div, prelude::*};
 use letter_mail::MessageId;
 use letter_settings::Density;
 use rust_i18n::t;
@@ -30,7 +30,11 @@ pub struct ListPane {
     anchor: Option<Anchor>,
     shown: Option<ListKey>,
     cursor: Option<MessageId>,
-    visit: u64,
+    /// The button that says yes to a question about many messages.
+    pub(super) yes: FocusHandle,
+    pub(super) is_asking: bool,
+    pub(super) has_bar: bool,
+    pub(super) is_bar_moving: bool,
 }
 
 impl ListPane {
@@ -60,7 +64,10 @@ impl ListPane {
             anchor: None,
             shown: None,
             cursor: None,
-            visit: 0,
+            yes: cx.focus_handle(),
+            is_asking: false,
+            has_bar: false,
+            is_bar_moving: false,
         };
         pane.follow_session(session, cx);
         pane
@@ -205,7 +212,8 @@ pub(super) fn has_days(session: &Session) -> bool {
 }
 
 impl Render for ListPane {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let bar = self.bulk_bar(window, cx);
         let filter = self.session.read(cx).mail.account_filter.clone();
         let fault = filter.and_then(|id| fault_line(&self.session, &id, cx));
         div()
@@ -222,6 +230,6 @@ impl Render for ListPane {
                     .overflow_hidden()
                     .child(self.list(cx)),
             )
-            .children(self.bulk_bar(cx))
+            .children(bar)
     }
 }

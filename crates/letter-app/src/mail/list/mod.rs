@@ -33,6 +33,7 @@ pub struct ListArea;
 impl Area for ListArea {
     fn bind_keys(&self, cx: &mut App) {
         keys::bind(cx);
+        move_sheet::bind(cx);
     }
 
     fn listen(&self, root: Div, cx: &mut Context<Workspace>) -> Div {

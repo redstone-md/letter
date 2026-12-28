@@ -1,6 +1,11 @@
 //! The bar below the list: how much is ticked, and what can be done with it.
 
-use gpui::{AnyElement, App, ClickEvent, Context, Div, SharedString, Window, div, prelude::*, px};
+use std::time::Duration;
+
+use gpui::{
+    Animation, AnimationExt, AnyElement, App, ClickEvent, Context, Div, SharedString, Window, div,
+    ease_out_quint, prelude::*, px,
+};
 use letter_mail::{FolderRole, MailChange};
 use rust_i18n::t;
 
@@ -15,6 +20,7 @@ use crate::{
 };
 
 const HEIGHT: f32 = 52.;
+const RISING: Duration = Duration::from_millis(120);
 
 /// What a button of the bar does.
 type Act = fn(&mut Session, &mut Context<Session>);
@@ -36,22 +42,55 @@ const ACTS: [(IconName, &str, &str, Act); 4] = [
 ];
 
 impl ListPane {
-    /// `None` while nothing is ticked and nothing is asked.
-    pub(super) fn bulk_bar(&self, cx: &Context<Self>) -> Option<Div> {
+    /// The bar comes up from below when the pointer ticked a row; after a key
+    /// it just stands there. `None` while there is nothing to say.
+    pub(super) fn bulk_bar(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
+        let is_asking = self.session.read(cx).question().is_some();
+        if is_asking && !self.is_asking {
+            // Enter says yes, wherever the keyboard was. When the button goes,
+            // the page has the focus again.
+            window.focus(&self.yes, cx);
+        }
+        self.is_asking = is_asking;
+        let bar = self.bar(cx);
+        if bar.is_none() || window.last_input_was_keyboard() {
+            self.is_bar_moving = false;
+        } else if !self.has_bar {
+            self.is_bar_moving = true;
+        }
+        self.has_bar = bar.is_some();
+        let bar = bar?;
+        if !self.is_bar_moving {
+            return Some(bar.into_any_element());
+        }
+        let rise = Animation::new(RISING).with_easing(ease_out_quint());
+        let bar = bar.relative().with_animation("rise", rise, |bar, phase| {
+            bar.top(px(12. * (1. - phase))).opacity(phase)
+        });
+        Some(bar.into_any_element())
+    }
+
+    fn bar(&self, cx: &Context<Self>) -> Option<Div> {
         let session = self.session.read(cx);
         if let Some(question) = session.question() {
             return Some(self.asking(question, cx));
         }
         let (count, beyond) = session.ticked_count()?;
         let palette = Palette::of(cx);
-        let is_roomy = session.is_wide() && !session.is_cramped;
+        let has_words = session.is_wide();
+        // Without room the keys and the count of hidden rows go first.
+        let is_roomy = has_words && !session.is_cramped;
         let beyond = (beyond > 0 && is_roomy).then(|| {
             div()
                 .pr(dp(10.))
                 .text_color(palette.bulk_muted)
                 .child(plural("bulk.beyond", beyond as u64))
         });
-        let alike = session.alike().filter(|_| is_roomy).map(|alike| {
+        let alike = session.alike().filter(|_| has_words).map(|alike| {
             let count = grouped(alike.ids.len() as u64);
             let words = t!("bulk.alike", name = alike.name, count = count);
             self.button(
@@ -68,8 +107,9 @@ impl ListPane {
         });
         let acts = ACTS.into_iter().map(|(symbol, name, key, act)| {
             let words = t!(name).into_owned();
-            let label = if is_roomy { words } else { String::new() };
-            self.button(name, Some(symbol), label, Some(key), act, cx)
+            let label = if has_words { words } else { String::new() };
+            let key = is_roomy.then_some(key);
+            self.button(name, Some(symbol), label, key, act, cx)
                 .aria_label(t!(name).into_owned())
         });
         let count = grouped(count as u64);
@@ -117,6 +157,7 @@ impl ListPane {
             .child(div().flex_1())
             .child(
                 self.button("yes", None, question.verb(), Some("Enter"), yes, cx)
+                    .track_focus(&self.yes)
                     .bg(palette.on_bulk.opacity(0.14))
                     .mr(dp(6.)),
             )

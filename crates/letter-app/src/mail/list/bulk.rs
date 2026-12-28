@@ -75,7 +75,12 @@ impl Session {
     pub fn question(&self) -> Option<&Question> {
         let state = self.area::<ListState>()?;
         let is_here = self.page == Page::Mail && state.of == self.mail.listed;
-        state.question.as_ref().filter(|_| is_here)
+        // Taking something back can empty the list below a question.
+        let has_rows = |question: &&Question| {
+            let mut ids = question.ids.iter();
+            ids.any(|id| self.position(*id).is_some())
+        };
+        state.question.as_ref().filter(|_| is_here).filter(has_rows)
     }
 
     /// Does something to the ticked mail. False when none is ticked, so that

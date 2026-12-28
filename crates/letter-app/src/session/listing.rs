@@ -2,7 +2,7 @@ use std::{collections::HashSet, sync::Arc};
 
 use gpui::{AppContext, Context};
 use letter_mail::{FolderRole, ListFilter, MailScope};
-use letter_settings::MailMode;
+use letter_settings::{Layout, MailMode};
 
 use super::{
     ListChip, ListKey, Session,
@@ -34,7 +34,10 @@ impl Session {
             }
         );
         let is_narrowed = key.is_search || !key.chips.is_empty();
-        is_overview && !is_narrowed && !self.settings.appearance.shows_quiet
+        let is_alone = self.settings.appearance.layout == Layout::List;
+        // Beside an open mail the list has no days, and folded mail would be
+        // gone without a word.
+        is_overview && !is_narrowed && is_alone && !self.settings.appearance.shows_quiet
     }
 
     fn request(&self) -> Request {

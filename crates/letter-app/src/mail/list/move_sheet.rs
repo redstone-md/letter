@@ -3,8 +3,8 @@
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, App, Context, Div, Entity, FocusHandle, Focusable, IntoElement, SharedString,
-    Window, div, prelude::*, px,
+    AnyElement, App, Context, Div, Entity, FocusHandle, Focusable, IntoElement, KeyBinding,
+    SharedString, Window, div, prelude::*, px,
 };
 use letter_mail::{MailChange, MessageId};
 use rust_i18n::t;
@@ -15,7 +15,7 @@ use super::{
 };
 use crate::{
     attention::{
-        sheet::{Accept, CONTEXT, ChooseNext, ChoosePrevious},
+        sheet::{Accept, ChooseNext, ChoosePrevious},
         sheet_frame::dialog,
     },
     session::Session,
@@ -30,6 +30,18 @@ use crate::{
 
 /// So many folders are shown at once; a letter or two finds the others.
 const SHOWN: usize = 10;
+
+/// A sheet like the others, but its field always has the keyboard.
+const KEY_CONTEXT: &str = "Sheet FolderSheet";
+
+/// Arrows go through the folders, not through the one line of the field.
+pub(super) fn bind(cx: &mut App) {
+    let field = Some("FolderSheet > TextField");
+    cx.bind_keys([
+        KeyBinding::new("down", ChooseNext, field),
+        KeyBinding::new("up", ChoosePrevious, field),
+    ]);
+}
 
 pub struct MoveSheet {
     session: Entity<Session>,
@@ -283,7 +295,7 @@ impl Render for MoveSheet {
         div()
             .absolute()
             .inset_0()
-            .key_context(CONTEXT)
+            .key_context(KEY_CONTEXT)
             .track_focus(&self.focus)
             .on_action(cx.listener(|this, _: &Accept, _, cx| this.accept(cx)))
             .on_action(cx.listener(|this, _: &ChooseNext, _, cx| this.step(true, cx)))
