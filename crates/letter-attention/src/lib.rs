@@ -16,6 +16,7 @@ mod domain;
 mod model;
 mod ports;
 
+pub use domain::WordRules;
 pub use letter_core::{AccountId, Address, MessageKey, Place, PortError};
 pub use model::{
     alert::{Alert, AlertCause, AlertId, AlertRequest, AlertSort, AlertState},

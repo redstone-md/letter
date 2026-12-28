@@ -1,7 +1,23 @@
-//! Losses, demands, requests, case numbers and own objects. Package 1.5a.
+//! Losses, demands, requests, case numbers and own objects.
 
-// Holds the dependency until this module uses it.
-use toml as _;
+mod case_number;
+mod endings;
+mod findings;
+mod fold;
+mod hits;
+mod index;
+mod lexicon;
+mod matcher;
+mod objects;
+mod pattern;
+mod reading;
+mod tokens;
+mod vocabulary;
+mod zones;
 
-// Holds the dependency until this module uses it.
-use regex as _;
+pub use hits::Hits;
+pub use lexicon::{Lexicon, Topic};
+pub use reading::WordRules;
+pub use tokens::{Span, Text};
+pub use vocabulary::Vocabulary;
+pub use zones::own_length;

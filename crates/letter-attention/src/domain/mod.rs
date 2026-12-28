@@ -15,3 +15,5 @@ mod relation;
 mod rules;
 mod sender;
 mod texts;
+
+pub use demand::WordRules;
