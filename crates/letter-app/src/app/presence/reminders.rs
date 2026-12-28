@@ -1,25 +1,17 @@
 //! Reminders of cases that wait: at half and at 85 % of the time left.
 
-use chrono::{DateTime, TimeDelta, Utc};
-use letter_attention::{Case, DeadlineBasis};
+use chrono::TimeDelta;
+use letter_attention::Case;
 
 use super::{
     alerts::is_loss,
     look::{Look, case_tag},
+    moments::{moments, notes_of, seen_note},
     plan::{Occasion, Pace, Plan, Signal},
 };
 
-/// Letter's own reminder of a loss without a date.
-const UNDATED: TimeDelta = TimeDelta::hours(4);
-const BEFORE_INVITATION: TimeDelta = TimeDelta::minutes(15);
 /// A date that passed longer ago is only seen on Now.
 const LATE: TimeDelta = TimeDelta::hours(24);
-
-/// One moment at which a case is told again.
-struct Moment {
-    note: String,
-    at: DateTime<Utc>,
-}
 
 impl Look {
     pub(super) fn plan_reminders(&self, plan: &mut Plan) {
@@ -32,20 +24,23 @@ impl Look {
             if due.is_none() && !is_loss(case) {
                 continue;
             }
-            let prefix = notes_of(case, due);
+            let prefix = notes_of(case);
             // The time left is counted from the first look at this date, so a
             // corrected date begins anew.
-            let seen = format!("{prefix}/seen");
+            let seen = seen_note(&prefix);
             let Some(seen) = self.signals.get(&seen).copied() else {
                 plan.marks.notes.push((seen, now));
                 continue;
             };
-            let mut ripe = self.moments(case, due, seen, &prefix);
-            ripe.retain(|moment| moment.at <= now && !self.signals.contains_key(&moment.note));
+            let mut ripe = moments(&self.clock(), case, seen);
+            ripe.retain(|moment| {
+                moment.at <= now && !self.signals.contains_key(&moment.note(&prefix))
+            });
             if ripe.is_empty() || self.glance.is_waking {
                 continue;
             }
-            let mut notes: Vec<_> = ripe.into_iter().map(|moment| (moment.note, now)).collect();
+            let notes = ripe.iter().map(|moment| (moment.note(&prefix), now));
+            let mut notes: Vec<_> = notes.collect();
             if let Some(signal) = self.signal_of(case, plan) {
                 signal.marks.notes.append(&mut notes);
                 continue;
@@ -97,62 +92,6 @@ impl Look {
         self.snoozed_until(&case_tag(case.id)).is_some() || self.due.iter().any(is_coming)
     }
 
-    fn moments(
-        &self,
-        case: &Case,
-        due: Option<DateTime<Utc>>,
-        seen: DateTime<Utc>,
-        prefix: &str,
-    ) -> Vec<Moment> {
-        let moment = |name: &str, at, limit| Moment {
-            note: format!("{prefix}/{name}"),
-            at: self.outside_quiet_hours(at, seen, limit),
-        };
-        let Some(due) = due else {
-            return vec![moment("own", seen + UNDATED, None)];
-        };
-        if due <= seen {
-            return Vec::new();
-        }
-        if case.content.invitation.is_some() {
-            return vec![moment("start", due - BEFORE_INVITATION, Some(due))];
-        }
-        let is_whole_day = case
-            .content
-            .due
-            .as_ref()
-            .is_some_and(|due| due.basis == DeadlineBasis::By);
-        let clock = self.clock();
-        let aim = Some(clock.end_of_work(clock.day(due)))
-            .filter(|end| is_whole_day && *end > seen && *end < due)
-            .unwrap_or(due);
-        let left = aim - seen;
-        vec![
-            moment("half", seen + left / 2, Some(due)),
-            moment("late", seen + left / 20 * 17, Some(due)),
-        ]
-    }
-
-    /// Nobody hears a reminder at night, so it comes before the quiet hours,
-    /// or after them when the case was not known yet.
-    fn outside_quiet_hours(
-        &self,
-        at: DateTime<Utc>,
-        seen: DateTime<Utc>,
-        limit: Option<DateTime<Utc>>,
-    ) -> DateTime<Utc> {
-        let Some(night) = self.clock().night_at(at) else {
-            return at;
-        };
-        if night.from > seen {
-            night.from - TimeDelta::minutes(1)
-        } else if limit.is_none_or(|limit| night.to < limit) {
-            night.to
-        } else {
-            at
-        }
-    }
-
     /// Notes of cases that are closed or put away.
     fn forget_settled(&self, plan: &mut Plan) {
         let open: Vec<_> = self
@@ -165,9 +104,4 @@ impl Look {
         });
         plan.marks.forgotten.extend(settled.cloned());
     }
-}
-
-fn notes_of(case: &Case, due: Option<DateTime<Utc>>) -> String {
-    let date = due.map_or_else(|| "undated".to_owned(), |at| at.timestamp().to_string());
-    format!("{}/{date}", case_tag(case.id))
 }

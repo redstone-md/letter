@@ -6,21 +6,27 @@ use letter_attention::{
     read_records,
 };
 use letter_mail::{MailError, MailStore, Message, MessageId};
+use letter_settings::NotificationSettings;
 use letter_work::WorkStore;
 
 use super::{CaseFile, Dossier, Earlier, Letter};
-use crate::app::triage::Fault;
+use crate::app::{presence::reminders_of, services::Services, triage::Fault};
 
 /// Reads dossiers from both stores. Never on the interface thread.
 #[derive(Clone)]
 pub struct DossierReader {
     pub(super) store: Arc<MailStore>,
     pub(super) work: Arc<WorkStore>,
+    notifications: NotificationSettings,
 }
 
 impl DossierReader {
-    pub fn new(store: Arc<MailStore>, work: Arc<WorkStore>) -> Self {
-        Self { store, work }
+    pub fn new(services: &Services, notifications: NotificationSettings) -> Self {
+        Self {
+            store: services.store.clone(),
+            work: services.work.clone(),
+            notifications,
+        }
     }
 
     pub fn read(&self, thread: &[Message], selected: Option<MessageId>) -> Result<Dossier, Fault> {
@@ -104,6 +110,10 @@ impl DossierReader {
             wait: self.work.of(&ReturnItem::Case(case.id))?,
             letters: self.letters_of(&case, opened)?,
             earlier: self.earlier(&case)?,
+            reminders: match case.state {
+                CaseState::NeedsMe => reminders_of(&case, &self.notifications, &self.work)?,
+                CaseState::Later | CaseState::Done => Vec::new(),
+            },
             organisation,
             history,
             case,
@@ -175,7 +185,6 @@ mod tests {
     use letter_settings::Settings;
 
     use super::*;
-    use crate::app::services::Services;
 
     #[test]
     fn a_settled_case_does_not_hide_an_open_one() {
@@ -189,7 +198,7 @@ mod tests {
         };
         let (open, settled) = (&cases[0], &cases[1]);
         let thread = [message(open), message(settled)];
-        let reader = DossierReader::new(store.clone(), work.clone());
+        let reader = DossierReader::new(&services, NotificationSettings::default());
         let shown = |selected: &Message| {
             let dossier = reader.read(&thread, Some(selected.id)).expect("a dossier");
             dossier.case.expect("a case").case.id

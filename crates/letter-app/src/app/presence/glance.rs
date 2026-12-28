@@ -12,10 +12,7 @@ use super::{
     reading::{OnScreen, Reading},
     words::Words,
 };
-use crate::{
-    accounts::failure_words,
-    session::{Page, Session},
-};
+use crate::{accounts::failure_words, session::Session};
 
 /// Mailboxes that do not answer must not hold back an alert any longer.
 const WAKING: TimeDelta = TimeDelta::minutes(2);
@@ -112,9 +109,10 @@ pub(super) fn digest_counts(session: &Session) -> Option<Counts> {
     })
 }
 
-/// The mail the user has before his eyes.
+/// The mail the user opened. The page Unclear shows one by itself, also when
+/// nobody is there, so what stands on it does not count.
 pub(super) fn on_screen(session: &Session) -> Option<OnScreen> {
-    if session.page != Page::Mail {
+    if !session.page.is_ground() {
         return None;
     }
     let messages = session.open_messages();

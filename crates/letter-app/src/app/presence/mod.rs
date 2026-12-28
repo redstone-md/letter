@@ -23,6 +23,7 @@ pub mod instance;
 mod linux_toast;
 mod look;
 mod marks;
+mod moments;
 mod plan;
 mod reading;
 mod reminders;
@@ -40,6 +41,7 @@ mod words;
 use futures::channel::mpsc;
 
 pub use self::{
+    moments::reminders_of,
     plan::Target,
     toast::{ToastFault, Way},
     unheard::tell_unheard,

@@ -3,7 +3,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use chrono::TimeDelta;
+use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
     Case, Facts, Organisation, OrganisationId, Party, Quote, ReturnItem, SenderHistory, Standing,
 };
@@ -57,6 +57,8 @@ pub struct CaseFile {
     pub organisation: Option<Organisation>,
     pub history: SenderHistory,
     pub earlier: Option<Earlier>,
+    /// When Letter tells the case again, in order.
+    pub reminders: Vec<DateTime<Utc>>,
     /// Its messages that are here, the newest first.
     pub letters: Vec<(MessageId, Letter)>,
 }

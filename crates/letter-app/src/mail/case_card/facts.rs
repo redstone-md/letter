@@ -226,7 +226,7 @@ mod tests {
     #[test]
     fn every_quote_of_the_sample_mail_is_found_in_its_text() {
         let services = Services::demo(&Settings::default()).expect("the demo");
-        let reader = DossierReader::new(services.store.clone(), services.work.clone());
+        let reader = DossierReader::new(&services, Settings::default().notifications);
         let now = chrono::Utc::now();
         let cases = services.work.cases(CaseState::NeedsMe, now).expect("cases");
         let mut quotes = 0;

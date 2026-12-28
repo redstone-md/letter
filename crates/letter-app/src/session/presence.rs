@@ -1,7 +1,7 @@
 //! What the window asks of the part of Letter that works without it.
 
 use gpui::{AppContext as _, Context, Window};
-use letter_attention::{Ledger as _, Place};
+use letter_attention::{Ledger as _, ReturnItem};
 
 use super::{Page, Session};
 use crate::app::{
@@ -28,7 +28,7 @@ pub struct PresenceState {
     has_rung: bool,
 }
 
-/// One line at the lower edge of the mail, one at a time.
+/// One line at the lower edge of Now, one at a time.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PresenceLine {
     AlertsFail(ToastFault),
@@ -201,14 +201,19 @@ impl Session {
             .iter()
             .rev()
             .find_map(|key| store.ids_of(key).ok()?.first().copied());
-        // The list beside the mail shall be the one it stands in.
-        let place = match (target, newest) {
-            (Target::Mail(_), Some(id)) => store.message(id).map(|it| it.place).ok(),
-            _ => None,
+        // The page below the mail shall be the one it stands on.
+        let item = match target {
+            Target::Case(id) => Some(ReturnItem::Case(*id)),
+            _ => keys.last().map(|key| match self.attention.case_of(key) {
+                Some(case) => ReturnItem::Case(case.id),
+                None => ReturnItem::Mail(key.clone()),
+            }),
         };
-        let place = place.filter(|place| *place == Place::Unclear);
-        self.open_place(place.unwrap_or(Place::NeedsMe), cx);
+        let unclear = |item: &ReturnItem| self.attention.unclear_entry(item).is_some();
+        let is_unclear = item.as_ref().is_some_and(unclear);
+        self.go_to(if is_unclear { Page::Unclear } else { Page::Now }, cx);
         if let Some(message) = newest {
+            self.attention.cursor = item;
             self.open_message(message, cx);
         }
     }

@@ -13,13 +13,17 @@ use crate::{
 };
 
 impl Workspace {
-    /// One line at the lower edge of the mail.
+    /// One line at the lower edge of Now. That alerts do not work is said in the
+    /// mail as well.
     pub(super) fn presence_line(&self, cx: &Context<Self>) -> Option<AnyElement> {
         let session = self.session.read(cx);
-        if session.page != Page::Mail {
+        let line = session.presence_line()?;
+        let is_fault = matches!(line, PresenceLine::AlertsFail(_));
+        let is_here = session.page == Page::Now || is_fault && session.page == Page::Mail;
+        if !is_here || session.mail.is_reading {
             return None;
         }
-        Some(match session.presence_line()? {
+        Some(match line {
             PresenceLine::AlertsFail(fault) => div()
                 .px(dp(12.))
                 .py(dp(8.))

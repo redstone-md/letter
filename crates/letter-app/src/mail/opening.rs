@@ -46,8 +46,8 @@ impl Reading {
 
 impl Reader {
     pub(super) fn dossier_reader(&self, cx: &App) -> DossierReader {
-        let services = &self.session.read(cx).services;
-        DossierReader::new(services.store.clone(), services.work.clone())
+        let session = self.session.read(cx);
+        DossierReader::new(&session.services, session.settings.notifications.clone())
     }
 
     /// Reads the dossier when the thread or its case changed.

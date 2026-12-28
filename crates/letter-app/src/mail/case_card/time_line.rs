@@ -17,12 +17,16 @@ use crate::shared::{
 const MOST_TICKS: i64 = 48;
 /// The labels of the ends keep this share of the width free of "now".
 const LABEL: f32 = 0.3;
+/// The mark of a reminder.
+const RING: Pixels = px(10.);
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TimeLine {
     from: DateTime<Utc>,
     to: DateTime<Utc>,
     now: DateTime<Utc>,
+    /// Told on the way, past ones too.
+    reminders: Vec<DateTime<Utc>>,
 }
 
 impl CaseFile {
@@ -50,18 +54,25 @@ impl CaseFile {
         };
         let to = due.at?;
         // After the end there is nothing left to divide.
-        (from < now && now < to).then_some(TimeLine { from, to, now })
+        let is_between = |at: &DateTime<Utc>| from < *at && *at < to;
+        let reminders = self.reminders.iter().copied().filter(is_between).collect();
+        (from < now && now < to).then_some(TimeLine {
+            from,
+            to,
+            now,
+            reminders,
+        })
     }
 }
 
 impl TimeLine {
-    fn share(self) -> f32 {
-        let part = (self.now - self.from).num_seconds() as f32;
+    fn share(&self, at: DateTime<Utc>) -> f32 {
+        let part = (at - self.from).num_seconds() as f32;
         part / (self.to - self.from).num_seconds().max(1) as f32
     }
 
     /// Hours, or days when there are too many hours.
-    fn ticks(self) -> Vec<f32> {
+    fn ticks(&self) -> Vec<f32> {
         let whole = self.to - self.from;
         let step = [TimeDelta::hours(1), TimeDelta::days(1), TimeDelta::weeks(1)]
             .into_iter()
@@ -74,9 +85,9 @@ impl TimeLine {
         (0..=count).map(|index| index as f32 * part).collect()
     }
 
-    pub fn show(self, cx: &App) -> Div {
+    pub fn show(&self, cx: &App) -> Div {
         let palette = Palette::of(cx);
-        let share = self.share();
+        let share = self.share(self.now);
         let label = |at| {
             div()
                 .flex_none()
@@ -116,12 +127,26 @@ impl TimeLine {
                     .child(now),
             )
             .child(self.bar(cx));
-        div().child(picture)
+        div().child(picture).children(self.reminder_words(cx))
     }
 
-    fn bar(self, cx: &App) -> Div {
+    /// Only what is still to come.
+    fn reminder_words(&self, cx: &App) -> Option<Div> {
+        let to_come = self.reminders.iter().filter(|at| **at > self.now);
+        let times: Vec<_> = to_come.map(|at| DateLabel::new(*at).moment()).collect();
+        let words = t!("card.reminds", times = times.join(" · "));
+        let line = div()
+            .mt(dp(4.))
+            .type_note()
+            .text_color(Palette::of(cx).muted)
+            .child(words.into_owned());
+        (!times.is_empty()).then_some(line)
+    }
+
+    fn bar(&self, cx: &App) -> Div {
         let palette = Palette::of(cx);
-        let (share, ticks) = (self.share(), self.ticks());
+        let (share, ticks) = (self.share(self.now), self.ticks());
+        let rings: Vec<_> = self.reminders.iter().map(|at| self.share(*at)).collect();
         div().h(dp(22.)).child(
             canvas(
                 |_, _, _| {},
@@ -140,6 +165,16 @@ impl TimeLine {
                     fill(bounds.left(), 10., middle - bounds.left(), 6., palette.ink);
                     fill(middle, 10., bounds.right() - middle, 6., palette.sun);
                     fill(middle - px(1.), 1., px(2.), 19., palette.text);
+                    for ring in &rings {
+                        let corner =
+                            point(at(*ring) - RING / 2., bounds.top() + px(13.) - RING / 2.);
+                        let shape = Bounds::new(corner, size(RING, RING));
+                        let ring = gpui::fill(shape, palette.surface)
+                            .corner_radii(RING / 2.)
+                            .border_widths(px(2.))
+                            .border_color(palette.text);
+                        window.paint_quad(ring);
+                    }
                 },
             )
             .size_full(),
@@ -158,10 +193,12 @@ mod tests {
             from,
             to: from + TimeDelta::hours(hours),
             now: from + TimeDelta::hours(6),
+            reminders: Vec::new(),
         };
 
         assert_eq!(line(24).ticks().len(), 25);
         assert_eq!(line(24 * 14).ticks().len(), 15);
-        assert!((line(24).share() - 0.25).abs() < 0.001);
+        let day = line(24);
+        assert!((day.share(day.now) - 0.25).abs() < 0.001);
     }
 }
