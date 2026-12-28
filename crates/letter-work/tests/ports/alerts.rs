@@ -1,0 +1,124 @@
+//! No alert is lost and none is doubled.
+
+use crate::support::*;
+use letter_attention::{AlertBook, AlertState, Ledger, TextKey};
+use letter_work::WorkStore;
+
+fn due(store: &WorkStore) -> usize {
+    store.due().expect("due").len()
+}
+
+#[test]
+fn a_crash_between_writing_and_showing_shows_it_once() {
+    let store = store();
+    let id = store
+        .request(hour(0), &alert(1, "ticket"))
+        .expect("request");
+    // Killed here; the analysis runs again at the next start.
+    assert_eq!(
+        store
+            .request(hour(1), &alert(1, "ticket"))
+            .expect("request"),
+        id
+    );
+    let waiting = store.due().expect("due");
+    assert_eq!((waiting.len(), waiting[0].count), (1, 1));
+    assert_eq!(waiting[0].request, alert(1, "ticket"));
+
+    store.posted(id, hour(2)).expect("post");
+    store
+        .request(hour(3), &alert(1, "ticket"))
+        .expect("request");
+    assert_eq!(due(&store), 0);
+    let standing = &store.unanswered().expect("read")[0];
+    assert_eq!(
+        (standing.posted_at, standing.repeated_at),
+        (Some(hour(2)), None)
+    );
+
+    store.posted(id, hour(3)).expect("repeat");
+    store.posted(id, hour(4)).expect("repeat");
+    assert_eq!(
+        store.unanswered().expect("read")[0].repeated_at,
+        Some(hour(3))
+    );
+    store.opened(id).expect("open");
+    assert!(store.unanswered().expect("read").is_empty());
+}
+
+/// A forged ticket at 08:00 does not use up the alert of the real one at 17:10.
+#[test]
+fn a_forged_mail_does_not_hide_the_real_one() {
+    let store = store();
+    let mut forged = alert(1, "forged text, evil.example");
+    forged.is_unconfirmed = true;
+    let first = store.request(hour(0), &forged).expect("request");
+    store.posted(first, hour(0)).expect("post");
+    let mut repeated = forged.clone();
+    repeated.message = key(2);
+    store.request(hour(1), &repeated).expect("request");
+    assert_eq!(due(&store), 0, "the standing alert is only counted up");
+
+    let mut real = alert(3, "real text, host.example");
+    real.is_unconfirmed = true;
+    store.request(hour(9), &real).expect("request");
+
+    assert_eq!(due(&store), 1);
+    let today = store.unconfirmed_since(&host(), hour(0)).expect("read");
+    let counts: Vec<_> = today.iter().map(|alert| alert.count).collect();
+    assert_eq!(counts, [2, 1]);
+    let others = store.unconfirmed_since(&organisation("other.example"), hour(0));
+    assert!(others.expect("read").is_empty());
+}
+
+#[test]
+fn an_undecided_notice_alerts_once_a_day_with_its_count() {
+    let store = store();
+    let notice = |number| {
+        let mut request = alert(number, "disk check failed");
+        request.text = Some(TextKey("disk".into()));
+        request
+    };
+    let id = store.request(day(0), &notice(1)).expect("request");
+    store.posted(id, day(0)).expect("post");
+    store.opened(id).expect("open");
+    store.request(hour(3), &notice(2)).expect("request");
+    assert_eq!(due(&store), 0);
+
+    store.request(hour(23), &notice(3)).expect("request");
+    let again = &store.due().expect("due")[0];
+    assert_eq!((again.id, again.count, again.posted_at), (id, 3, None));
+    assert_eq!(again.request.message, key(3));
+}
+
+#[test]
+fn a_new_message_after_a_settled_alert_is_announced() {
+    let store = store();
+    let id = store
+        .request(hour(0), &alert(1, "ticket"))
+        .expect("request");
+    store.dropped(id).expect("drop");
+    assert_eq!(due(&store), 0);
+
+    store
+        .request(hour(1), &alert(2, "ticket"))
+        .expect("request");
+    assert_eq!(due(&store), 1);
+}
+
+#[test]
+fn a_case_that_is_none_is_not_announced() {
+    let store = store();
+    let case = store
+        .apply(&key(1), hour(0), &open(ticket()))
+        .expect("apply");
+    let mut request = alert(1, "ticket");
+    request.case = case;
+    store.request(hour(0), &request).expect("request");
+
+    store.detach(&key(1)).expect("detach");
+
+    assert_eq!(due(&store), 0);
+    let of_case = store.of_case(case.expect("case")).expect("read");
+    assert_eq!(of_case[0].state, AlertState::Dropped);
+}

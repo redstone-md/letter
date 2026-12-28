@@ -1,4 +1,185 @@
-//! Opens `work.db` and brings it to the current layout. Package 1.4.
+//! Opens `work.db` and brings it to the current layout.
 
-// Holds the dependency until this module uses it.
-use rusqlite as _;
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    sync::{Mutex, MutexGuard, PoisonError},
+};
+
+use chrono::NaiveDate;
+use letter_core::PortError;
+use rusqlite::{Connection, OpenFlags, Transaction, TransactionBehavior};
+
+use crate::{
+    copies::Copies,
+    error::WorkError,
+    migrations::Migrations,
+    recovery::{self, Recovery},
+};
+
+/// Everything Letter must not forget, in one SQLite file.
+///
+/// It implements every port of `letter-attention` and the `HealthLog` of
+/// `letter-mail`. Methods block for the time of a query. A write is on the
+/// disk when its method returns.
+#[derive(Debug)]
+pub struct WorkStore {
+    connection: Mutex<Connection>,
+    /// The program that could write, when a newer one made the file.
+    needed: Option<String>,
+    files: Option<Files>,
+    recovery: Option<Recovery>,
+}
+
+#[derive(Debug)]
+struct Files {
+    path: PathBuf,
+    copies: Copies,
+}
+
+impl WorkStore {
+    /// Opens the file, or creates it. A damaged or lost file is replaced by the
+    /// newest usable copy, which `recovery` then reports. A file of a newer
+    /// program is opened for reading only.
+    pub fn open(path: &Path, copies: &Path) -> Result<Self, WorkError> {
+        if let Some(folder) = path.parent() {
+            fs::create_dir_all(folder)?;
+        }
+        let copies = Copies::new(copies);
+        let open = || Self::connect(path, &copies);
+        let has_data = fs::metadata(path).is_ok_and(|file| file.len() > 0);
+        let is_lost = !has_data && !copies.newest_first()?.is_empty();
+        let opened = if is_lost { None } else { Some(open()) };
+        let ((connection, needed), recovery) = match opened {
+            Some(Ok(opened)) => (opened, None),
+            Some(Err(error)) if !error.is_damage() => return Err(error),
+            broken => {
+                let reason = broken.and_then(Result::err).map(|error| error.to_string());
+                tracing::error!(
+                    ?reason,
+                    "the local data is damaged; opening the newest copy"
+                );
+                let (opened, recovery) = recovery::recover(path, &copies, open)?;
+                (opened, Some(recovery))
+            }
+        };
+        Ok(Self {
+            connection: Mutex::new(connection),
+            needed,
+            files: Some(Files {
+                path: path.to_path_buf(),
+                copies,
+            }),
+            recovery,
+        })
+    }
+
+    /// For the demonstration and for tests; nothing is copied.
+    pub fn in_memory() -> Result<Self, WorkError> {
+        let mut connection = Connection::open_in_memory()?;
+        Migrations::default().run(&mut connection, None)?;
+        connection.pragma_update(None, "foreign_keys", true)?;
+        Ok(Self {
+            connection: Mutex::new(connection),
+            needed: None,
+            files: None,
+            recovery: None,
+        })
+    }
+
+    /// Set when this start had to go back to a copy.
+    pub fn recovery(&self) -> Option<&Recovery> {
+        self.recovery.as_ref()
+    }
+
+    /// The version of Letter that is needed to change anything here; `None`
+    /// when this one can.
+    pub fn needed_program(&self) -> Option<&str> {
+        self.needed.as_deref()
+    }
+
+    /// Writes the copy of a day unless it exists, and keeps the last seven.
+    /// Others can go on writing meanwhile. Call it at the start and once an
+    /// hour; a second call on one day costs nothing.
+    pub fn copy_daily(&self, today: NaiveDate) -> Result<(), WorkError> {
+        let Some(files) = self.files.as_ref().filter(|_| self.needed.is_none()) else {
+            return Ok(());
+        };
+        if files.copies.has_day(today) {
+            return Ok(());
+        }
+        let source = Connection::open(&files.path)?;
+        let result = files.copies.write_day(&source, today);
+        if result.as_ref().is_err_and(WorkError::is_damage) {
+            fs::write(recovery::suspicion(&files.path), "")?;
+        }
+        result
+    }
+
+    /// The day of the newest daily copy.
+    pub fn last_copy(&self) -> Result<Option<NaiveDate>, WorkError> {
+        match &self.files {
+            Some(files) => Ok(files.copies.days()?.last().copied()),
+            None => Ok(None),
+        }
+    }
+
+    fn connect(path: &Path, copies: &Copies) -> Result<(Connection, Option<String>), WorkError> {
+        if fs::metadata(path).is_ok_and(|file| file.len() > 0) {
+            // Looked at without the right to write, so that a file of a newer
+            // program is not touched.
+            let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+            let reader = Connection::open_with_flags(path, flags)?;
+            reader.pragma_update(None, "busy_timeout", 5000)?;
+            if let Some(needed) = Migrations::default().needed(&reader)? {
+                return Ok((reader, Some(needed)));
+            }
+            let suspicion = recovery::suspicion(path);
+            recovery::check(&reader, suspicion.exists())?;
+            if suspicion.exists() {
+                fs::remove_file(suspicion)?;
+            }
+        }
+        let mut connection = Connection::open(path)?;
+        connection.execute_batch(
+            "PRAGMA busy_timeout = 5000;
+             PRAGMA journal_mode = WAL;
+             PRAGMA synchronous = FULL;",
+        )?;
+        Migrations::default().run(&mut connection, Some(copies))?;
+        // Only now: a change of the layout may have to rebuild a table.
+        connection.pragma_update(None, "foreign_keys", true)?;
+        Ok((connection, None))
+    }
+
+    pub(crate) fn read<T>(
+        &self,
+        query: impl FnOnce(&Connection) -> Result<T, WorkError>,
+    ) -> Result<T, PortError> {
+        Ok(query(&self.connection())?)
+    }
+
+    /// All or nothing: an error or a panic leaves the file as it was.
+    pub(crate) fn write<T>(
+        &self,
+        change: impl FnOnce(&Transaction<'_>) -> Result<T, WorkError>,
+    ) -> Result<T, PortError> {
+        if let Some(needed) = self.needed.clone() {
+            return Err(PortError::ReadOnly { needed });
+        }
+        let mut connection = self.connection();
+        let transaction = connection
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(WorkError::from)?;
+        let result = change(&transaction)?;
+        transaction.commit().map_err(WorkError::from)?;
+        Ok(result)
+    }
+
+    fn connection(&self) -> MutexGuard<'_, Connection> {
+        // SQLite rolls back an interrupted change, so the data stays valid.
+        self.connection
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+}
