@@ -3,6 +3,23 @@
 name = "Latvian"
 # full: may let mail pass as ordinary. partial: may only raise mail.
 trust = "partial"
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "janvāris", "janvāra", "janvārī", "janvārim", "janv", "februāris", "februāra", "februārī",
+  "februārim", "febr", "marts", "marta", "martā", "martam", "aprīlis", "aprīļa", "aprīlī",
+  "aprīlim", "apr", "maijs", "maija", "maijā", "maijam", "jūnijs", "jūnija", "jūnijā", "jūnijam",
+  "jūlijs", "jūlija", "jūlijā", "jūlijam", "augusts", "augusta", "augustā", "augustam", "aug",
+  "septembris", "septembra", "septembrī", "septembrim", "sept", "oktobris", "oktobra", "oktobrī",
+  "oktobrim", "okt", "novembris", "novembra", "novembrī", "novembrim", "nov", "decembris",
+  "decembra", "decembrī", "decembrim", "dec",
+]
+weekdays = [
+  "pirmdiena", "pirmdien", "pirmdienas", "pirmdienu", "otrdiena", "otrdien", "otrdienas",
+  "otrdienu", "trešdiena", "trešdien", "trešdienas", "trešdienu", "ceturtdiena", "ceturtdien",
+  "ceturtdienas", "ceturtdienu", "piektdiena", "piektdien", "piektdienas", "piektdienu",
+  "sestdiena", "sestdien", "sestdienas", "sestdienu", "svētdiena", "svētdien", "svētdienas",
+  "svētdienu",
+]
 # Every letter outside a to z, small.
 letters = "āčēģīķļņšūž"
 # The most frequent words of the language, the most frequent first.
@@ -29,7 +46,22 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "konts", "rēķins", "maksājums", "pasūtījums", "līgums", "piegāde", "tikšanās", "bloķēts",
-  "apturēts", "izbeigšana", "termiņš", "atgādinājums", "apstiprinājums", "abonements", "slēgts",
-  "dzēsts",
+  "konts", "konta", "kontu", "rēķins", "rēķina", "rēķinu", "maksājums", "maksājuma", "maksājumu",
+  "pasūtījums", "pasūtījuma", "pasūtījumu", "līgums", "līguma", "līgumu", "piegāde", "tikšanās",
+  "bloķēts", "bloķēta", "apturēts", "apturēta", "izbeigšana", "termiņš", "atgādinājums",
+  "brīdinājums", "apstiprinājums", "paziņojums", "abonements", "abonementa", "slēgts", "slēgta",
+  "dzēsts", "parāds", "parādu", "nodoklis", "nodokļa", "sūtījums", "sūtījumu", "pieteikums",
+  "pieteikuma", "iesniegums", "dokumenti", "dokumentu", "pielikumā", "pielikums", "rezervācija",
+  "vizīte", "apdrošināšana", "polise", "domēns", "domēna", "parole", "paroli", "serveris",
+  "servera", "piekļuve", "pakalpojums", "pakalpojuma", "pakalpojumu", "noraidīts", "neizdevās",
+  "apmaksa", "apmaksāt", "samaksāt", "īre", "īres", "sapulce", "labdien", "cieņu", "sūdzība",
+  "lēmums", "tiesa",
+]
+# What people answer in a word or two.
+answers = [
+  "jā", "nē", "labi", "paldies", "liels", "lūdzu", "ok", "okei", "skaidrs", "sapratu", "der",
+  "derēs", "piekrītu", "protams", "super", "lieliski", "perfekti", "forši", "čau", "sveiki",
+  "sveiks", "labdien", "izdarīts", "gatavs", "kārtībā", "viss", "tieši", "tā", "būs", "būšu",
+  "un", "tev", "jums", "arī", "ļoti", "labu", "dienu", "vakaru", "priecājos", "norunāts",
+  "sarunāts", "dari", "apstiprinu", "saņēmu",
 ]
