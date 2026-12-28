@@ -842,7 +842,7 @@ dependencies = [
  "parley_web",
  "percent-encoding",
  "rayon",
- "selectors 0.44.0",
+ "selectors",
  "skrifa 0.50.0",
  "slotmap",
  "smallvec",
@@ -1856,12 +1856,6 @@ name = "dyn-clone"
 version = "1.0.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
-
-[[package]]
-name = "ego-tree"
-version = "0.11.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7bd50d24b1b75aa817bb0339cb9f2e0e664bdfab1e160a69a0fda9145b77fab2"
 
 [[package]]
 name = "either"
@@ -4318,7 +4312,6 @@ dependencies = [
  "mime_guess",
  "rusqlite",
  "sanitize-filename",
- "scraper",
  "secrecy",
  "serde",
  "serde_json",
@@ -7020,19 +7013,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
-name = "scraper"
-version = "0.29.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6844b5f49a5579f12ba4f89d9f7eec6d71889e4aa0bc7181821040ce66f08fff"
-dependencies = [
- "cssparser",
- "ego-tree",
- "html5ever",
- "precomputed-hash",
- "selectors 0.41.0",
-]
-
-[[package]]
 name = "seahash"
 version = "4.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7091,23 +7071,6 @@ dependencies = [
 
 [[package]]
 name = "selectors"
-version = "0.41.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8322aebea94a6cc288ff884e8a49bdbceef60206c400c6c46d22e62fc4fd91a6"
-dependencies = [
- "bitflags 2.13.2",
- "cssparser",
- "derive_more",
- "log",
- "new_debug_unreachable",
- "precomputed-hash",
- "rustc-hash 2.1.5",
- "servo_arc 0.5.0",
- "smallvec",
-]
-
-[[package]]
-name = "selectors"
 version = "0.44.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6845295259c08120cd6e56c8f4e1ac45b121c9ea348ab7d437dda0cd9917a4a"
@@ -7120,7 +7083,7 @@ dependencies = [
  "new_debug_unreachable",
  "precomputed-hash",
  "rustc-hash 2.1.5",
- "servo_arc 0.7.0",
+ "servo_arc",
  "smallvec",
  "to_shmem",
  "to_shmem_derive",
@@ -7275,15 +7238,6 @@ dependencies = [
  "itoa",
  "ryu",
  "serde",
-]
-
-[[package]]
-name = "servo_arc"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b4eceb519ec34d8290aaf6e46f435102f2bfa63f22b05a144fb16ab266d3b198"
-dependencies = [
- "stable_deref_trait",
 ]
 
 [[package]]
@@ -7675,9 +7629,9 @@ dependencies = [
  "rayon",
  "rayon-core",
  "rustc-hash 2.1.5",
- "selectors 0.44.0",
+ "selectors",
  "serde",
- "servo_arc 0.7.0",
+ "servo_arc",
  "siphasher",
  "smallbitvec",
  "smallvec",
@@ -7745,8 +7699,8 @@ dependencies = [
  "euclid",
  "hashbrown 0.17.2",
  "parking_lot",
- "selectors 0.44.0",
- "servo_arc 0.7.0",
+ "selectors",
+ "servo_arc",
  "smallbitvec",
  "smallvec",
  "string_cache",
@@ -7786,9 +7740,9 @@ dependencies = [
  "cssparser",
  "euclid",
  "malloc_size_of_derive",
- "selectors 0.44.0",
+ "selectors",
  "serde",
- "servo_arc 0.7.0",
+ "servo_arc",
  "stylo_atoms",
  "stylo_malloc_size_of",
  "thin-vec",
@@ -8164,7 +8118,7 @@ checksum = "58c8deb57caf806ffb69c10e99d99f594babf96942f6480aca04e625e6d9faef"
 dependencies = [
  "cssparser",
  "hashbrown 0.17.2",
- "servo_arc 0.7.0",
+ "servo_arc",
  "smallbitvec",
  "smallvec",
  "string_cache",
