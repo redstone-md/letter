@@ -46,7 +46,7 @@ impl MailStore {
             }
         };
         let was_rebuilt = opened.is_none();
-        let (writer, reader) = match opened {
+        let [writer, reader, searcher] = match opened {
             Some(connections) => connections,
             None => {
                 file.put_aside(DAMAGED).map_err(MailError::Directory)?;
@@ -56,6 +56,7 @@ impl MailStore {
         Ok(Self {
             writer: Mutex::new(writer),
             reader: Some(Mutex::new(reader)),
+            searcher: Some(Mutex::new(searcher)),
             file: Some(file),
             was_rebuilt,
             analysis: Mutex::default(),
@@ -67,6 +68,7 @@ impl MailStore {
         Ok(Self {
             writer: Mutex::new(prepare(Connection::open_in_memory()?)?),
             reader: None,
+            searcher: None,
             file: None,
             was_rebuilt: false,
             analysis: Mutex::default(),
@@ -95,12 +97,17 @@ impl MailStore {
     }
 }
 
-fn connect(path: &Path) -> rusqlite::Result<(Connection, Connection)> {
+/// One that writes, and two that read: for lists and for searches.
+fn connect(path: &Path) -> rusqlite::Result<[Connection; 3]> {
     let writer = prepare(Connection::open(path)?)?;
-    let reader = Connection::open(path)?;
-    reader.execute_batch(SETTINGS)?;
-    reader.pragma_update(None, "query_only", true)?;
-    Ok((writer, reader))
+    Ok([writer, read_only(path)?, read_only(path)?])
+}
+
+fn read_only(path: &Path) -> rusqlite::Result<Connection> {
+    let connection = Connection::open(path)?;
+    connection.execute_batch(SETTINGS)?;
+    connection.pragma_update(None, "query_only", true)?;
+    Ok(connection)
 }
 
 fn prepare(mut connection: Connection) -> rusqlite::Result<Connection> {
