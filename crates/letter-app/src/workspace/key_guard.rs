@@ -12,9 +12,10 @@ use gpui::{Context, KeystrokeEvent, Window};
 
 use super::Workspace;
 
-/// Keys that change something: one press, one action.
-const ONCE: [&str; 13] = [
-    "d", "l", "n", "s", "e", "q", "b", "u", "m", "p", "v", "x", "delete",
+/// Keys that only move, and may go on while they are down. Of every other one a
+/// press is one action.
+const REPEATING: [&str; 11] = [
+    "j", "k", "up", "down", "left", "right", "pageup", "pagedown", "home", "end", "tab",
 ];
 /// So many letters within `BURST` are words and not commands.
 const LETTERS: usize = 4;
@@ -47,6 +48,8 @@ struct Letter {
 pub struct KeyGuard {
     /// The key that is down. X11 does not mark repeated presses.
     held: Option<String>,
+    /// It went down in a field, where it writes as often as it likes.
+    is_held_in_field: bool,
     letters: VecDeque<Letter>,
     /// The letters are known to be words until a pause.
     is_typing: bool,
@@ -55,7 +58,7 @@ pub struct KeyGuard {
 impl KeyGuard {
     fn press(&mut self, key: &str, text: Option<&str>, at: Instant, actions: usize) -> Verdict {
         if self.held.as_deref() == Some(key) {
-            let is_once = ONCE.contains(&key);
+            let is_once = !REPEATING.contains(&key);
             return if is_once || self.is_typing {
                 Verdict::Stop
             } else {
@@ -63,6 +66,7 @@ impl KeyGuard {
             };
         }
         self.held = Some(key.to_owned());
+        self.is_held_in_field = false;
         let is_near = |letter: &Letter| at.duration_since(letter.at) <= BURST;
         if !self.letters.back().is_some_and(is_near) {
             self.forget_letters();
@@ -91,6 +95,18 @@ impl KeyGuard {
         } else {
             Verdict::Pass
         }
+    }
+
+    /// True when the key is still down from before the field had the focus: R
+    /// opens an answer and does not write in it.
+    fn press_in_field(&mut self, key: &str) -> bool {
+        self.forget_letters();
+        if self.held.as_deref() == Some(key) {
+            return !self.is_held_in_field;
+        }
+        self.held = Some(key.to_owned());
+        self.is_held_in_field = true;
+        false
     }
 
     fn add(&mut self, text: &str, at: Instant, actions: usize) {
@@ -164,9 +180,12 @@ impl Workspace {
         let is_in_field = contexts.any(|context| context.contains("TextField"));
         let modifiers = stroke.modifiers;
         // With Cmd macOS sends no release, so shortcuts are left alone.
-        if is_in_field || modifiers.control || modifiers.platform || modifiers.alt {
+        if modifiers.control || modifiers.platform || modifiers.alt {
             guard.borrow_mut().forget();
             return false;
+        }
+        if is_in_field {
+            return guard.borrow_mut().press_in_field(&stroke.key);
         }
         let actions = self.session.read(cx).actions_so_far();
         let text = stroke.key_char.as_deref();
@@ -221,6 +240,21 @@ mod tests {
         assert_eq!(guard.press("j", Some("j"), now, 1), Verdict::Pass);
         guard.release("j");
         assert_eq!(guard.press("d", Some("d"), now, 1), Verdict::Pass);
+    }
+
+    #[test]
+    fn a_held_key_does_not_go_on_where_the_focus_went() {
+        let mut guard = KeyGuard::default();
+        let now = Instant::now();
+        // R opens an answer.
+        assert_eq!(guard.press("r", Some("r"), now, 0), Verdict::Pass);
+        assert!(guard.press_in_field("r"));
+        guard.release("r");
+        assert!(!guard.press_in_field("r"));
+        assert!(!guard.press_in_field("r"));
+        // Enter in a field closes a sheet, and the page is below it.
+        assert!(!guard.press_in_field("enter"));
+        assert_eq!(guard.press("enter", None, now, 0), Verdict::Stop);
     }
 
     #[test]
