@@ -9,6 +9,7 @@ use super::{
     MailStore,
     derived::now,
     packing::{pack_long, unpack_long},
+    rows::searched_facts,
 };
 use crate::domain::{
     error::MailError,
@@ -118,12 +119,14 @@ fn save(
     if was_overtaken {
         return Ok(false);
     }
+    let (kind, marks) = searched_facts(&record.records);
     if says_the_same(connection, id, record)? {
         return Ok(true);
     }
     let changed = connection
         .prepare_cached(
             "UPDATE messages SET place = ?2, rule_version = ?3, analysis = ?4,
+                 kind = ?6, marks = ?7,
                  lost_at = CASE WHEN place = ?2 OR lost_at IS NULL THEN lost_at ELSE ?5 END
              WHERE (account, stamp) = (SELECT account, stamp FROM messages WHERE id = ?1)",
         )?
@@ -133,6 +136,8 @@ fn save(
             record.rule_version,
             AnalysisState::Done.code(),
             now(),
+            kind,
+            marks,
         ])?;
     if changed == 0 {
         return Err(MailError::MessageNotFound(id.0));

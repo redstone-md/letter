@@ -1,16 +1,33 @@
+//! What a search asks for and what it answers.
+
+mod answer;
+mod layout;
+mod parsing;
+mod values;
+
 use std::ops::Range;
 
-use chrono::NaiveDate;
+use chrono::{DateTime, NaiveDate, Utc};
 use letter_accounts::AccountId;
 use letter_core::{ContentMark, MailKind, Place};
 
-use super::{folder::FolderRole, message::MessageId, message::MessageSummary};
+pub use answer::{Correction, FoundFile, Obstacle, SearchReach, SearchResults};
+pub(crate) use layout::other_layouts;
 
-/// What the user looks for: every word and every chip must fit.
+use super::folder::FolderRole;
+
+/// What the user looks for: every word and every chip must fit. Of several
+/// accounts, types, places or folders one is enough, because no message could
+/// have two.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SearchQuery {
+    /// A word finds longer ones that begin with it. Several words in one entry
+    /// were typed in quotes and must follow one another.
     pub words: Vec<String>,
     pub chips: Vec<Chip>,
+    /// The date the user started from. Unread mail before it is "older
+    /// unread"; without a date no mail is.
+    pub started: Option<DateTime<Utc>>,
 }
 
 /// One limit of a search, typed as `field:value` or clicked.
@@ -19,11 +36,16 @@ pub enum Chip {
     /// Words that begin a name or an address.
     From(String),
     To(String),
+    /// Whoever wrote it or received it.
+    Person(String),
     Account(AccountId),
     Type(MailKind),
     Place(Place),
     Is(Trait),
     Has(Content),
+    /// The number of a ticket, an order or a contract. It counts only as a
+    /// whole: 471 does not find 4711.
+    Case(String),
     /// Mail of an earlier day.
     Before(NaiveDate),
     /// Mail of this day or a later one.
@@ -53,7 +75,7 @@ pub enum Content {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum SearchedFolder {
     Role(FolderRole),
-    /// By the name that is shown, whatever its case.
+    /// By the name that is shown, or its last part, whatever its case.
     Named(String),
 }
 
@@ -72,26 +94,4 @@ pub enum QueryErrorKind {
     UnknownAccount,
     InvalidDate,
     MissingValue,
-}
-
-/// The first page of an answer.
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct SearchResults {
-    /// The newest first.
-    pub messages: Vec<MessageSummary>,
-    /// All that were found, not only this page.
-    pub total: u64,
-    /// Each account that has at least one of them.
-    pub accounts: Vec<AccountId>,
-    /// Files whose names have every word, the newest first.
-    pub files: Vec<FoundFile>,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct FoundFile {
-    pub message: MessageId,
-    /// The position that `MimeParser::attached_file` takes.
-    pub index: usize,
-    pub name: String,
-    pub size: u64,
 }

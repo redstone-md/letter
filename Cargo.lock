@@ -4472,6 +4472,7 @@ dependencies = [
  "letter-accounts",
  "letter-core",
  "lettre",
+ "levenshtein_automata",
  "mail-auth",
  "mail-parser 1.1.2",
  "mime_guess",
@@ -4486,6 +4487,7 @@ dependencies = [
  "tokio",
  "tokio-rustls",
  "tracing",
+ "unicode-normalization",
  "utf7-imap",
  "uuid",
  "webpki-roots",
@@ -4579,6 +4581,12 @@ dependencies = [
  "url",
  "webpki-roots",
 ]
+
+[[package]]
+name = "levenshtein_automata"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0c2cdeb66e45e9f36bfad5bbdb4d2384e70936afbee843c6f6543f0c551ebb25"
 
 [[package]]
 name = "libc"

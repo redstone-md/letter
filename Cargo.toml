@@ -52,8 +52,10 @@ image = { version = "0.25", default-features = false, features = ["bmp", "gif", 
 interprocess = { version = "2.4", features = ["tokio"] }
 keyring = "4.2"
 kurbo = "0.13"
-lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls", "aws-lc-rs", "webpki-roots"] }
-mimalloc = { version = "3.7", features = ["no_thp", "override"] }
+# Its last release is from 2021; tantivy searches with it.
+levenshtein_automata = "0.2"
+lettre = { version = "0.11", default-features = false, features = ["builder", "hostname", "smtp-transport", "tokio1-rustls", "aws-lc-rs", "webpki-roots"] }
+mimalloc = { version = "3.7", features = ["no_thp"] }
 mail-auth = { version = "0.17", default-features = false, features = ["dns-hickory", "aws-lc-rs"] }
 mail-parser = { version = "1.1", features = ["full_encoding"] }
 mime_guess = "2.0"
@@ -89,6 +91,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 # On Linux the tray speaks D-Bus itself, so GTK is not needed.
 tray-icon = { version = "0.29", default-features = false, features = ["ksni"] }
 url = "2.5"
+unicode-normalization = "0.1"
 unicode-segmentation = "1.14"
 utf7-imap = "0.3"
 uuid = { version = "1", features = ["v4"] }
