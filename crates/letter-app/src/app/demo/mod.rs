@@ -19,6 +19,7 @@ mod files;
 mod newsletter;
 mod post;
 mod samples;
+mod servers;
 #[cfg(test)]
 mod tests;
 mod world;
@@ -74,6 +75,7 @@ pub fn fill(services: &Services) -> anyhow::Result<()> {
     services.desk.catch_up()?;
     world.decide(&known)?;
     world.deliver_all(&latest, u32::try_from(mails.len())? + 1)?;
+    world.count_folders(mails.iter().chain(&latest))?;
     services.desk.catch_up()?;
     Ok(())
 }

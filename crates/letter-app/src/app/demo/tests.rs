@@ -46,6 +46,9 @@ fn the_ticket_stands_first_and_the_notices_nowhere() {
     let rows = board.unclear.entries.iter().map(|entry| entry.rows.len());
     assert_eq!(rows.sum::<usize>() as u64, board.unclear.total);
     assert_eq!(board.unclear.total, 4);
+    // The mailboxes with new senders are read to the end, sent mail included.
+    let mut unclear = board.unclear.entries.iter().flat_map(|entry| &entry.rows);
+    assert!(unclear.all(|row| !row.awaits_sent));
     assert_eq!((board.later.len(), board.asked.len()), (1, 1));
     assert_eq!(board.people.new.len(), 1);
     assert_eq!(services.store.received().ok(), {
