@@ -25,6 +25,7 @@ use gpui::{
 
 pub use chips::parse;
 pub use commands::{Command, Group, always};
+pub(crate) use commands::{commands, on_list, on_mail, on_open_mail};
 pub use list_head::search_line;
 
 use self::{layer::Layer, state::Ask};

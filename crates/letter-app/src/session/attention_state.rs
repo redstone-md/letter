@@ -9,6 +9,7 @@ use std::{
 use chrono::{DateTime, NaiveDate, Utc};
 use gpui::Task;
 use letter_attention::{CaseId, ReturnItem};
+use letter_mail::MessageId;
 
 pub use super::board_rows::{
     Board, CameBack, CameBackWhy, CaseRow, DaySummary, DueTime, People, PersonRow, UnreadPile,
@@ -70,6 +71,8 @@ pub struct AttentionState {
 pub enum Asking {
     /// Until when it shall be put away.
     UntilWhen(ReturnItem),
+    /// The same for several ticked mails. There is at least one.
+    UntilWhenAll(Vec<(ReturnItem, Vec<MessageId>)>),
     /// The right date of a case.
     WhichDate(ReturnItem),
     /// Why it stands where it stands.
@@ -80,6 +83,7 @@ impl Asking {
     pub fn item(&self) -> &ReturnItem {
         match self {
             Self::UntilWhen(item) | Self::WhichDate(item) | Self::Why(item) => item,
+            Self::UntilWhenAll(ticked) => &ticked[0].0,
         }
     }
 }

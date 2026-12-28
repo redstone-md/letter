@@ -1,11 +1,11 @@
 //! Keys that decide about the current case or mail.
 
-use gpui::{Context, Div, Window};
+use gpui::{Action, Context, Div, InteractiveElement, Window};
 use letter_attention::ReturnItem;
 
 use super::{
-    super::Workspace, Done, GoToTop, JudgeSpam, Later, NeedsMe, OpenPanel, Reply, StayVisible,
-    ToggleStar, Why,
+    super::Workspace, Change, Done, GoToTop, JudgeSpam, Later, NeedsMe, OpenPanel, Reply,
+    StayVisible, ToggleStar, Why,
 };
 use crate::{
     attention::remind,
@@ -14,19 +14,43 @@ use crate::{
 
 impl Workspace {
     pub(super) fn decisions(root: Div, cx: &Context<Self>) -> Div {
-        let root = Self::on::<Done>(root, Session::finish_current, cx);
-        let root = Self::on::<NeedsMe>(root, Session::raise_current, cx);
-        let root = Self::on::<JudgeSpam>(root, Session::judge_current, cx);
         let root = Self::on::<OpenPanel>(root, Session::open_panel, cx);
         let root = Self::on::<GoToTop>(root, Session::go_to_top, cx);
-        let root = Self::on::<StayVisible>(root, Session::keep_current_visible, cx);
-        let root = Self::on::<Later>(
+        let root = Self::on::<Why>(root, Session::explain_current, cx);
+        let root = Self::judge::<Done>(root, Session::finish_ticked, Session::finish_current, cx);
+        let root = Self::judge::<NeedsMe>(root, Session::raise_ticked, Session::raise_current, cx);
+        let root =
+            Self::judge::<JudgeSpam>(root, Session::judge_ticked, Session::judge_current, cx);
+        let root = Self::judge::<StayVisible>(
             root,
-            |session, cx| session.ask_about_current(Asking::UntilWhen, cx),
+            Session::keep_ticked_visible,
+            Session::keep_current_visible,
             cx,
         );
-        let root = Self::on::<Why>(root, Session::explain_current, cx);
-        Self::on::<ToggleStar>(root, Session::star_current, cx)
+        let root = Self::judge::<ToggleStar>(root, Session::star_ticked, Session::star_current, cx);
+        Self::judge::<Later>(
+            root,
+            Session::put_ticked_away,
+            |session, cx| session.ask_about_current(Asking::UntilWhen, cx),
+            cx,
+        )
+    }
+
+    /// A key that means the ticked mail, or else the current one. `ticked`
+    /// says whether there was any.
+    fn judge<A: Action>(
+        root: Div,
+        ticked: fn(&mut Session, &mut Context<Session>) -> bool,
+        current: Change,
+        cx: &Context<Self>,
+    ) -> Div {
+        root.on_action(cx.listener(move |this, _: &A, _, cx| {
+            this.update(cx, |session, cx| {
+                if session.attention.asking.is_some() || !ticked(session, cx) {
+                    current(session, cx);
+                }
+            });
+        }))
     }
 
     /// Opens the mail if it is not open yet, and lets the user write. Where

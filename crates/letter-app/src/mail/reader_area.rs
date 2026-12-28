@@ -5,6 +5,7 @@ use gpui::{App, Context, Div, KeyBinding, Window, actions, prelude::*, px};
 use super::{Reader, link_walk::LINKS};
 use crate::{
     areas::Area,
+    command::{Command, commands, on_open_mail},
     session::Session,
     shared::{keys::main_key, ui::Menu},
     workspace::Workspace,
@@ -30,6 +31,15 @@ impl Area for ReaderArea {
             KeyBinding::new("pagedown", PageDown, Some(READING)),
             KeyBinding::new("pageup", PageUp, Some(READING)),
         ]);
+    }
+
+    fn commands(&self) -> &'static [Command] {
+        static OF_READER: [Command; 3] = commands! {
+            Decide: "command.do.save", "save", Download, SaveAs, on_open_mail;
+            Lists: "command.do.page_down", "screen", ChevronDown, PageDown, on_open_mail;
+            Lists: "command.do.page_up", "screen", ChevronUp, PageUp, on_open_mail;
+        };
+        &OF_READER
     }
 
     fn listen(&self, root: Div, cx: &mut Context<Workspace>) -> Div {

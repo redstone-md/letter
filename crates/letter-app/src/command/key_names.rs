@@ -2,6 +2,8 @@
 
 use gpui::{KeyBinding, Keystroke, Modifiers};
 
+use rust_i18n::t;
+
 use crate::shared::keys::shortcut;
 
 /// `Ctrl+K`, or `G N` for one key after the other.
@@ -19,6 +21,11 @@ fn stroke_name(stroke: &Keystroke) -> String {
         "tab" => "Tab".to_owned(),
         "up" => "↑".to_owned(),
         "down" => "↓".to_owned(),
+        "home" => "Home".to_owned(),
+        "end" => "End".to_owned(),
+        "pageup" => "Page Up".to_owned(),
+        "pagedown" => "Page Down".to_owned(),
+        "space" => t!("command.space").into_owned(),
         key => key.to_uppercase(),
     };
     let Modifiers {
@@ -53,6 +60,7 @@ mod tests {
         assert_eq!(name("d"), "D");
         assert_eq!(name("f1"), "F1");
         assert_eq!(name("shift-tab"), "Shift+Tab");
+        assert_eq!(name("pagedown"), "Page Down");
         assert_eq!(name(crate::shared::keys::main_key!("k")), shortcut("K"));
     }
 }

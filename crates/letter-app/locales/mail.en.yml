@@ -67,6 +67,14 @@ list:
       one: "%{count} mailbox"
       few: "%{count} mailboxes"
       many: "%{count} mailboxes"
+    at_most: "At most %{count} mails can be decided on at once"
+    decided:
+      done: "Closed: %{count}"
+      later: "Put away: %{count}. Back %{date}"
+      needs_me: "Cases now: %{count}"
+      visible: "Mail like these stays visible: %{count}"
+      spam: "Marked as spam: %{count}"
+      not_spam: "Not spam: %{count}"
     too_late: Some of it was already deleted on the server.
     where: "Where to move %{count}?"
     find_folder: Name of the folder

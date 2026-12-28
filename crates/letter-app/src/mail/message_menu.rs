@@ -78,11 +78,27 @@ impl Reader {
         let save = entry(IconName::Download, "letter.save_as", Session::save_original);
         // The key saves the mail that was opened, not an earlier one.
         let is_current = self.session.read(cx).mail.selected == Some(message.id);
-        let save = if is_current {
-            save.key(shortcut("S"))
-        } else {
-            save
+        let with_key = |entry: MenuEntry, key: &str| {
+            if is_current {
+                entry.key(key.to_owned())
+            } else {
+                entry
+            }
         };
+        let save = with_key(save, &shortcut("S"));
+        let seen = if message.state.seen {
+            "list.many.verb.unseen"
+        } else {
+            "list.many.verb.seen"
+        };
+        let seen = entry(IconName::MailOpen, seen, |session, message, cx| {
+            session.toggle_seen_of(message.id, cx);
+        });
+        let place = entry(
+            IconName::FolderInput,
+            "letter.move_to",
+            |session, message, cx| session.choose_folder_for(vec![message.id], cx),
+        );
         let files = has_files.then(|| {
             entry(
                 IconName::Paperclip,
@@ -95,7 +111,9 @@ impl Reader {
             "letter.show_original",
             Session::show_original,
         );
-        [Some(save), files, Some(original)]
+        let seen = with_key(seen, "M");
+        let place = with_key(place, "V");
+        [Some(seen), Some(place), Some(save), files, Some(original)]
             .into_iter()
             .flatten()
             .collect()

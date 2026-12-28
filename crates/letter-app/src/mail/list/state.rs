@@ -58,7 +58,7 @@ impl Session {
     }
 
     /// An open mail stands over the list, and keys are about that mail.
-    pub(super) fn is_list_covered(&self) -> bool {
+    pub fn is_list_covered(&self) -> bool {
         self.mail.is_reading && self.is_wide()
     }
 
@@ -153,7 +153,7 @@ impl Session {
         had_question || had_selection
     }
 
-    pub(super) fn forget_selection(&mut self) {
+    pub fn forget_selection(&mut self) {
         let moving = self.area_mut::<ListState>().moving.take();
         *self.area_mut() = ListState {
             moving,

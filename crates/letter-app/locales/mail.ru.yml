@@ -67,6 +67,14 @@ list:
       one: "%{count} ящик"
       few: "%{count} ящика"
       many: "%{count} ящиков"
+    at_most: "За один раз можно решить не больше чем о %{count} письмах"
+    decided:
+      done: "Закрыто: %{count}"
+      later: "Отложено: %{count}. Снова %{date}"
+      needs_me: "Теперь дела: %{count}"
+      visible: "Такие письма останутся на виду: %{count}"
+      spam: "В спам: %{count}"
+      not_spam: "Не спам: %{count}"
     too_late: Часть писем уже удалена на сервере.
     where: "Куда переместить %{count}?"
     find_folder: Название папки

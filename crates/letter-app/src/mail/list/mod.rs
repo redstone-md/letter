@@ -28,7 +28,12 @@ pub use state::ListState;
 use gpui::{AnyView, App, Context, Div, Entity, FocusHandle, Window, prelude::*};
 
 use self::move_sheet::MoveSheet;
-use crate::{areas::Area, session::Session, workspace::Workspace};
+use crate::{
+    areas::Area,
+    command::{Command, commands, on_list, on_mail},
+    session::Session,
+    workspace::Workspace,
+};
 
 pub struct ListArea;
 
@@ -40,6 +45,22 @@ impl Area for ListArea {
 
     fn listen(&self, root: Div, cx: &mut Context<Workspace>) -> Div {
         keys::listen(root, cx)
+    }
+
+    fn commands(&self) -> &'static [Command] {
+        static OF_LIST: [Command; 10] = commands! {
+            Decide: "command.do.seen", "seen", MailOpen, keys::ToggleSeen, on_mail;
+            Decide: "command.do.move", "move", FolderInput, keys::ChooseFolder, on_mail;
+            Lists: "command.do.tick", "tick", Check, keys::ToggleSelected, on_list;
+            Lists: "command.do.tick_all", "tick", Check, keys::SelectAll, on_list;
+            Lists: "command.do.tick_next", "tick", ChevronDown, keys::SelectNext, on_list;
+            Lists: "command.do.tick_previous", "tick", ChevronUp, keys::SelectPrevious, on_list;
+            Lists: "command.do.first", "top", Rows, keys::GoToStart, on_list;
+            Lists: "command.do.last", "last", Rows, keys::GoToEnd, on_list;
+            Lists: "command.do.screen_down", "screen", ChevronDown, keys::PageDown, on_list;
+            Lists: "command.do.screen_up", "screen", ChevronUp, keys::PageUp, on_list;
+        };
+        &OF_LIST
     }
 
     fn overlay(

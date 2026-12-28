@@ -25,8 +25,10 @@ const RISING: Duration = Duration::from_millis(120);
 /// What a button of the bar does.
 type Act = fn(&mut Session, &mut Context<Session>);
 
+/// What the bar has room for. The other keys of a row work as well.
+///
 /// Icon, text, key and act of each button.
-const ACTS: [(IconName, &str, &str, Act); 4] = [
+const ACTS: [(IconName, &str, &str, Act); 6] = [
     (IconName::Archive, "action.archive", "E", |session, cx| {
         session.act_on_selection(MailChange::Move(FolderRole::Archive), cx);
     }),
@@ -41,6 +43,12 @@ const ACTS: [(IconName, &str, &str, Act); 4] = [
             session.choose_folder(cx);
         },
     ),
+    (IconName::Clock, "act.later", "L", |session, cx| {
+        session.put_ticked_away(cx);
+    }),
+    (IconName::Spam, "act.spam", "B", |session, cx| {
+        session.judge_ticked(cx);
+    }),
     (IconName::Trash, "action.delete", "Del", |session, cx| {
         session.delete_current(cx);
     }),
@@ -110,9 +118,13 @@ impl ListPane {
             .max_w(dp(280.))
             .mr(dp(6.))
         });
-        let acts = ACTS.into_iter().map(|(symbol, name, key, act)| {
+        // Beside an open mail the count needs the room; the keys still work.
+        let is_shown = |name: &str| has_words || !matches!(name, "act.later" | "act.spam");
+        let acts = ACTS.into_iter().filter(|(_, name, ..)| is_shown(name));
+        let acts = acts.map(|(symbol, name, key, act)| {
             let name = match name {
                 "list.many.seen" if session.is_selection_seen() => "list.many.unseen",
+                "act.spam" if session.is_ticked_spam() => "act.not_spam",
                 name => name,
             };
             let words = t!(name).into_owned();

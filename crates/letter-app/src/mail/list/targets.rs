@@ -2,7 +2,7 @@
 
 use gpui::Context;
 use letter_accounts::AccountId;
-use letter_mail::{FolderRole, MailChange, MailFolder};
+use letter_mail::{FolderRole, MailChange, MailFolder, MessageId};
 use rust_i18n::t;
 
 use super::state::ListState;
@@ -65,9 +65,13 @@ impl Session {
             ids = Vec::from_iter(self.current_message());
         }
         if !ids.is_empty() {
-            self.area_mut::<ListState>().moving = Some(ids.into());
-            cx.notify();
+            self.choose_folder_for(ids, cx);
         }
+    }
+
+    pub fn choose_folder_for(&mut self, ids: Vec<MessageId>, cx: &mut Context<Self>) {
+        self.area_mut::<ListState>().moving = Some(ids.into());
+        cx.notify();
     }
 
     /// Closes the sheet. False when it was not open.

@@ -31,12 +31,8 @@ const NOT_SPAM: (IconName, &str, &str, Act) = (
     "B",
     Session::judge_current,
 );
-const DELETE: (IconName, &str, &str, Act) = (
-    IconName::Trash,
-    "action.delete",
-    "Del",
-    Session::delete_current,
-);
+const DELETE: (IconName, &str, &str, Act) =
+    (IconName::Trash, "action.delete", "Del", Session::delete_one);
 const TO_INBOX: (IconName, &str, &str, Act) =
     (IconName::Inbox, "list.many.to_inbox", "", |session, cx| {
         session.move_current(FolderRole::Inbox, cx);

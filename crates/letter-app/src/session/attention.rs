@@ -32,6 +32,7 @@ mod people;
 mod ranking;
 mod thread;
 mod time_left;
+mod together;
 mod unclear;
 
 pub(crate) use board::BoardReader;
@@ -180,7 +181,7 @@ impl Session {
     /// Carries out a command. The item leaves the board at once and returns
     /// with the reason when that fails. `undo` takes it back.
     pub fn decide(&mut self, item: ReturnItem, command: Command, cx: &mut Context<Self>) {
-        self.decide_listed(item, command, None, cx);
+        self.decide_listed(item, command, Vec::new(), None, cx);
     }
 
     /// Takes back a line of the journal, also one from before the last start.

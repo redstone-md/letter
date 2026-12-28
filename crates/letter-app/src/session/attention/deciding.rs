@@ -3,6 +3,7 @@
 
 use std::{
     collections::HashSet,
+    rc::Rc,
     sync::{Arc, Mutex, PoisonError},
     time::Duration,
 };
@@ -11,7 +12,7 @@ use gpui::Context;
 use letter_attention::{MessageKey, ReturnItem, UnclearGroup};
 use letter_mail::{JobId, MessageId};
 
-use super::super::Session;
+use super::{super::Session, together::Together};
 use crate::app::{
     dispatch::Dispatch,
     triage::{Command, Receipt},
@@ -55,12 +56,14 @@ impl Session {
     }
 
     /// Carries out `decide`, also for a mail that left the list of a folder as
-    /// well: `listed` returns there unless it moves.
+    /// well: `listed` returns there unless it moves. `together` speaks for all
+    /// that are decided at once.
     pub(in crate::session) fn decide_listed(
         &mut self,
         item: ReturnItem,
         command: Command,
-        listed: Option<MessageId>,
+        listed: Vec<MessageId>,
+        together: Option<Rc<Together>>,
         cx: &mut Context<Self>,
     ) {
         let group = match command {
@@ -124,16 +127,24 @@ impl Session {
         self.write_down(work, cx, move |session, done, cx| {
             session.attention.leaving.remove(&item);
             session.attention.decided += 1;
-            if let Some(id) = listed {
+            for id in listed {
                 session.mail.moves.finish(id);
             }
+            let summary = together.as_ref().map(|all| all.finish_one(done.is_none()));
             let Some((receipt, written)) = done else {
                 session.attention.returning = Some(item);
                 return session.carry(None, cx);
             };
             if !given.change(|course| course.is_recalled) {
                 session.keep_out(&receipt.reached, cx);
-                session.announce_command(&receipt, who.as_deref(), cx);
+                match summary {
+                    None => session.announce_command(&receipt, who.as_deref(), cx),
+                    Some(words) => {
+                        if let Some(words) = words {
+                            session.confirm(words, cx);
+                        }
+                    }
+                }
             }
             let written = written.map_err(|error| session.report(error)).ok();
             session.carry(written, cx);

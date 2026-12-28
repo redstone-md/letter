@@ -96,9 +96,7 @@ impl Reader {
             .child(
                 IconButton::new("delete", IconName::Trash, t!("action.delete"))
                     .key("Del")
-                    .on_click(act(|session, cx| {
-                        session.move_current(FolderRole::Trash, cx);
-                    })),
+                    .on_click(act(Session::delete_one)),
             )
             .child(
                 IconButton::new("star", IconName::Star, t!("action.star"))

@@ -135,6 +135,20 @@ impl Session {
         steps.push_back(Box::new(step));
     }
 
+    /// Makes one action of all after the first `count`, so that one key takes
+    /// them back.
+    pub(super) fn join_ways_back(&mut self, count: usize) {
+        let steps = &mut self.actions.steps;
+        let first = steps.len().saturating_sub(self.actions.kept - count);
+        let joined: Vec<Step> = steps.drain(first..).collect();
+        self.actions.kept = count;
+        self.keep_way_back(move |session, cx| {
+            let undone = joined.into_iter().rev().map(|step| step(session, cx));
+            // Every step is taken, whatever came of the others.
+            undone.filter(|is_undone| *is_undone).count() > 0
+        });
+    }
+
     pub fn can_undo(&self) -> bool {
         !self.actions.steps.is_empty()
     }

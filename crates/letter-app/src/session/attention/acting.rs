@@ -78,6 +78,17 @@ impl Session {
         }
     }
 
+    /// What the sheet that is open was told, for all it asked about.
+    pub fn answer_asking(&mut self, command: Command, cx: &mut Context<Self>) {
+        match self.attention.asking.take() {
+            Some(Asking::UntilWhenAll(ticked)) => self.decide_together(ticked, &command, cx),
+            asking => {
+                self.attention.asking = asking;
+                self.decide_current(command, cx);
+            }
+        }
+    }
+
     /// Decides about what is on screen, which then leaves it. A line that
     /// stands for several mails opens instead.
     pub fn decide_about(&mut self, item: ReturnItem, command: Command, cx: &mut Context<Self>) {
@@ -98,7 +109,7 @@ impl Session {
         {
             self.close_reader(cx);
         }
-        self.decide_listed(item, command, listed, cx);
+        self.decide_listed(item, command, Vec::from_iter(listed), None, cx);
     }
 
     /// Asks for a date or a time for what is on screen.
@@ -136,9 +147,11 @@ impl Session {
         let Some(id) = self.current_message().filter(|_| self.page == Page::Mail) else {
             return false;
         };
-        if self.lists_spam() {
-            return true;
-        }
+        self.lists_spam() || self.is_spam(id)
+    }
+
+    /// Whether a mail stands as spam, in whatever list it is shown.
+    pub(super) fn is_spam(&self, id: MessageId) -> bool {
         let mail = &self.mail;
         let open = mail.thread.iter().find(|message| message.id == id);
         let listed = mail.rows.message(id);

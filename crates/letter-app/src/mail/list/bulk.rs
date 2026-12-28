@@ -51,7 +51,12 @@ impl Session {
         };
         // The question stands below the list. From another page only the mail
         // under the cursor is meant, and there it could not be seen.
-        let is_current = matches!(question.ids[..], [id] if self.current_message() == Some(id));
+        let is_open = |id| {
+            let mut open = self.mail.thread.iter().filter(|_| self.mail.is_reading);
+            open.any(|message| message.id == id)
+        };
+        let is_current = matches!(question.ids[..], [id]
+            if self.current_message() == Some(id) || is_open(id));
         let has_to_ask = self.page == Page::Mail && !is_current;
         if question.is_final() || has_to_ask && self.is_out_of_sight(&question.ids) {
             return self.ask_first(question, cx);
@@ -114,14 +119,33 @@ impl Session {
 
     /// Mail in the trash is deleted for ever, after a question.
     pub fn delete_current(&mut self, cx: &mut Context<Self>) {
-        let change = if self.is_in_trash() {
+        if !self.act_on_selection(self.deletion(), cx) {
+            self.delete_one(cx);
+        }
+    }
+
+    fn deletion(&self) -> MailChange {
+        if self.is_in_trash() {
             MailChange::Delete
         } else {
             MailChange::Move(FolderRole::Trash)
-        };
-        if self.act_on_selection(change.clone(), cx) {
-            return;
         }
+    }
+
+    /// The star of the ticked mail goes on, or off where all have it. False
+    /// when none is ticked.
+    pub fn star_ticked(&mut self, cx: &mut Context<Self>) -> bool {
+        let is_starred = |id: &MessageId| {
+            let row = self.mail.rows.message(*id);
+            row.is_some_and(|row| row.state.flagged)
+        };
+        let is_on = self.selected_messages().iter().all(is_starred);
+        self.act_on_selection(MailChange::Flagged(!is_on), cx)
+    }
+
+    /// The open mail or the row under the cursor, whatever is ticked.
+    pub fn delete_one(&mut self, cx: &mut Context<Self>) {
+        let change = self.deletion();
         match self.current_message() {
             Some(id) if change == MailChange::Delete && self.page == Page::Mail => {
                 self.act_on_many(vec![id].into(), change, None, cx);
@@ -165,34 +189,23 @@ impl Session {
     /// Marks the ticked mail, or the row under the cursor, as read, and as
     /// unread when all of it is read.
     pub(super) fn toggle_seen(&mut self, cx: &mut Context<Self>) {
-        let mut ids = self.selected_messages();
-        let is_selection = !ids.is_empty() && !self.is_list_covered();
-        if !is_selection {
-            ids = Vec::from_iter(self.current_message());
-        }
-        if ids.is_empty() {
+        let change = MailChange::Seen(!self.is_selection_seen());
+        if self.act_on_selection(change, cx) {
             return;
         }
-        let is_seen = if is_selection {
-            self.is_selection_seen()
-        } else {
-            self.are_seen(&ids)
-        };
-        let change = MailChange::Seen(!is_seen);
-        if is_selection {
-            self.act_on_many(ids.into(), change, None, cx);
-        } else {
-            let ids = Arc::new(ids);
-            self.carry_out(
-                Question {
-                    change,
-                    ids,
-                    target: None,
-                    accounts: Vec::new(),
-                },
-                cx,
-            );
+        if let Some(id) = self.current_message() {
+            self.toggle_seen_of(id, cx);
         }
+    }
+
+    pub fn toggle_seen_of(&mut self, id: MessageId, cx: &mut Context<Self>) {
+        let question = Question {
+            change: MailChange::Seen(!self.are_seen(&[id])),
+            ids: vec![id].into(),
+            target: None,
+            accounts: Vec::new(),
+        };
+        self.carry_out(question, cx);
     }
 
     fn carry_out(&mut self, question: Question, cx: &mut Context<Self>) {

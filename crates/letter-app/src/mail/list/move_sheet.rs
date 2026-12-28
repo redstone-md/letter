@@ -196,12 +196,9 @@ impl MoveSheet {
             .items_center()
             .gap(dp(10.))
             .rounded(px(7.))
-            .map(|this| {
-                if is_chosen {
-                    this.bg(palette.selected)
-                } else {
-                    this.hover(|style| style.bg(palette.hover))
-                }
+            .when(is_chosen, |this| this.bg(palette.selected))
+            .when(!is_chosen, |this| {
+                this.hover(|style| style.bg(palette.hover))
             })
             .on_click(cx.listener(move |this, _, _, cx| {
                 this.chosen = index;

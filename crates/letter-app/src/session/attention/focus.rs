@@ -212,7 +212,12 @@ impl Session {
         if self.page.is_attention() && !self.mail.is_reading {
             return self.attention.cursor.clone();
         }
-        let key = self.key_of(self.current_message()?)?;
+        self.item_of(self.current_message()?)
+    }
+
+    /// What a decision about a mail is about: its case, or itself.
+    pub(super) fn item_of(&self, id: MessageId) -> Option<ReturnItem> {
+        let key = self.key_of(id)?;
         let known = self.attention.standing_of(&key).map(|(_, item)| item);
         Some(known.unwrap_or(ReturnItem::Mail(key)))
     }

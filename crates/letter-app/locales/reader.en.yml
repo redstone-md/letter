@@ -98,6 +98,7 @@ letter:
   links_of_design: "Links in the design"
   page: "The message as its sender designed it"
   more: "More"
+  move_to: "Move to a folder…"
   save_as: "Save as…"
   save_files: "Save the files…"
   show_original: "Show original"

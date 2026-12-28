@@ -5,7 +5,11 @@ use letter_mail::retyped;
 use rust_i18n::t;
 
 use super::key_names::key_name;
-use crate::{areas, session::Session, shared::ui::IconName};
+use crate::{
+    areas,
+    session::{Page, Session},
+    shared::ui::IconName,
+};
 
 /// One line of the command field and of the list of keys.
 pub struct Command {
@@ -46,17 +50,21 @@ pub fn always(_: &Session) -> Option<&'static str> {
 }
 
 pub fn on_mail(session: &Session) -> Option<&'static str> {
-    let is_missing = session.current_message().is_none();
+    let is_missing = session.current_message().is_none() && !session.has_ticked();
     is_missing.then_some("command.needs.mail")
 }
 
 fn on_item(session: &Session) -> Option<&'static str> {
-    let is_missing = session.current_item().is_none();
+    let is_missing = session.current_item().is_none() && !session.has_ticked();
     is_missing.then_some("command.needs.item")
 }
 
 fn on_case(session: &Session) -> Option<&'static str> {
-    let is_missing = !session.can_finish();
+    let is_missing = if session.has_ticked() {
+        !session.can_finish_ticked()
+    } else {
+        !session.can_finish()
+    };
     is_missing.then_some("command.needs.case")
 }
 
@@ -70,18 +78,33 @@ fn on_action(session: &Session) -> Option<&'static str> {
     (!session.can_undo()).then_some("command.needs.undo")
 }
 
+/// Where rows can be ticked.
+pub fn on_list(session: &Session) -> Option<&'static str> {
+    let is_here = session.page == Page::Mail && !session.is_messenger();
+    let is_missing = !is_here || session.is_list_covered();
+    is_missing.then_some("command.needs.list")
+}
+
+pub fn on_open_mail(session: &Session) -> Option<&'static str> {
+    let is_missing = !session.page.is_ground() || !session.mail.is_reading;
+    is_missing.then_some("command.needs.open_mail")
+}
+
+/// `Group: name, terms, symbol, action, hindrance;` for each command.
 macro_rules! commands {
     ($($group:ident: $name:literal, $terms:literal, $symbol:ident, $action:path, $hindrance:path;)+) => {
-        [$(Command {
+        [$($crate::command::Command {
             name: $name,
             terms: concat!("command.terms.", $terms),
-            symbol: IconName::$symbol,
-            group: Group::$group,
+            symbol: $crate::shared::ui::IconName::$symbol,
+            group: $crate::command::Group::$group,
             action: || Box::new($action),
             hindrance: $hindrance,
         }),+]
     };
 }
+
+pub(crate) use commands;
 
 use crate::workspace;
 
@@ -148,7 +171,10 @@ impl Command {
     pub fn keys_in(&self, focus: &FocusHandle, window: &Window) -> Vec<String> {
         let keys = window.bindings_for_action_in((self.action)().as_ref(), focus);
         let mut names: Vec<_> = keys.iter().map(key_name).collect();
-        names.retain(|name| !name.chars().any(char::is_alphabetic) || name.is_ascii());
+        names.retain(|name| {
+            let mut letters = name.chars().filter(|sign| sign.is_alphabetic());
+            letters.all(|sign| sign.is_ascii())
+        });
         names.dedup();
         names
     }

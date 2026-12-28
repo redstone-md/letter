@@ -152,7 +152,7 @@ Use Cmd instead of Ctrl on macOS.
 | O | Open the saved address of their panel |
 | P | Star |
 | E, Delete | Archive, delete; in the trash Delete is for ever and asks first |
-| X | Tick the mail; E, M, V and Delete then mean all ticked ones |
+| X | Tick the mail; E, M, V, P and Delete then mean all ticked ones, D, L, N, S and B up to ten |
 | Shift+↑, Shift+↓, Ctrl+A | Tick a range, or the whole list |
 | M | Read or unread |
 | V | Move to a folder |
