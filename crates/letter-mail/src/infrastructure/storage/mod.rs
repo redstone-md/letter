@@ -73,6 +73,17 @@ impl MailStore {
         Ok(mark)
     }
 
+    /// Gives the memory of the cache back. The next queries fill it again.
+    pub fn shrink(&self) -> Result<(), crate::MailError> {
+        for connection in [Some(&self.writer), self.reader.as_ref()]
+            .into_iter()
+            .flatten()
+        {
+            lock(connection).execute_batch("PRAGMA shrink_memory")?;
+        }
+        Ok(())
+    }
+
     /// For methods that change nothing.
     fn reader(&self) -> MutexGuard<'_, Connection> {
         lock(self.reader.as_ref().unwrap_or(&self.writer))

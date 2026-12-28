@@ -52,6 +52,7 @@ unicode-segmentation.workspace = true
 url.workspace = true
 
 [target.'cfg(target_os = "linux")'.dependencies]
+mimalloc.workspace = true
 notify-rust.workspace = true
 
 [target.'cfg(windows)'.dependencies]

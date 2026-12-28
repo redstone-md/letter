@@ -1,7 +1,7 @@
 //! What a case knows from its messages: the date, the objects, the reasons.
 
 use chrono::{DateTime, Utc};
-use letter_attention::{CaseId, Deadline, DeadlineBasis, OwnObject, Reason};
+use letter_attention::{CaseId, Deadline, DeadlineBasis, OwnObject, Reason, Rule};
 use rusqlite::{Connection, params};
 
 use super::columns::{Json, Lenient, Time, Word};
@@ -43,7 +43,8 @@ impl CaseFacts<'_> {
     }
 
     /// The reasons of the latest message lead; earlier ones stay behind them,
-    /// so a loss is not forgotten because a question followed.
+    /// so a loss is not forgotten because a question followed. A doubt about
+    /// the sender lasts only until his latest message has none.
     pub fn add_reasons(
         &self,
         id: CaseId,
@@ -53,12 +54,13 @@ impl CaseFacts<'_> {
         if reasons.is_empty() {
             return Ok(());
         }
-        let Lenient::<Reason>(standing) =
+        let Lenient::<Reason>(mut standing) =
             self.0
                 .query_row("SELECT reasons FROM cases WHERE id = ?1", [id.0], |row| {
                     row.get(0)
                 })?;
         let (first, second) = if is_latest {
+            standing.retain(|reason| reason.rule != Rule::Sender);
             (reasons, standing.as_slice())
         } else {
             (standing.as_slice(), reasons)

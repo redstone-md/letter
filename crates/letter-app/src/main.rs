@@ -13,6 +13,11 @@ mod workspace;
 use clap::{Parser, Subcommand};
 use tracing_subscriber::EnvFilter;
 
+/// The one of glibc keeps what the first reading of a mailbox needed for as
+/// long as the program runs, and it runs all day.
+#[global_allocator]
+static MEMORY: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 rust_i18n::i18n!("locales", fallback = "en");
 
 /// A light desktop mail client.

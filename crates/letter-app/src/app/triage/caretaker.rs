@@ -58,6 +58,9 @@ pub struct Caretaker {
     fetching: Option<JoinHandle<()>>,
     /// More waits to be judged than one step does.
     is_behind: bool,
+    /// The state of the mail a minute ago, and when its cache was given back.
+    quiet_at: Option<i64>,
+    rested_at: Option<i64>,
     /// The last message whose lost history was learnt again, until all is.
     relearnt: Option<MessageId>,
     /// What `DeskEvent::Stalled` said last.
@@ -71,6 +74,8 @@ impl Caretaker {
             errands,
             fetching: None,
             is_behind: false,
+            quiet_at: None,
+            rested_at: None,
             relearnt: None,
             told_stalled: Unexamined::default(),
         }
@@ -183,14 +188,31 @@ impl Caretaker {
         }
     }
 
-    async fn minute(&self) {
+    async fn minute(&mut self) {
         self.crew
             .blocking(|desk| Ok(desk.work.alive(Utc::now())?))
             .await;
         self.bring_due().await;
         // It may have failed for want of room.
         self.mend().await;
+        self.rest().await;
         self.crew.tell(DeskEvent::Minute);
+    }
+
+    /// Gives memory back once no more mail comes.
+    async fn rest(&mut self) {
+        let (before, rested) = (self.quiet_at, self.rested_at);
+        let mark = self.crew.blocking(move |desk| {
+            let mark = Some(desk.store.change_mark()?);
+            if before == mark && rested != mark {
+                desk.store.shrink()?;
+            }
+            Ok(mark)
+        });
+        self.quiet_at = mark.await.flatten();
+        if self.quiet_at == before {
+            self.rested_at = before;
+        }
     }
 
     async fn bring_due(&self) {

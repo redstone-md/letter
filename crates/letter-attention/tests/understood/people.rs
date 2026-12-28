@@ -32,6 +32,23 @@ fn a_mail_to_a_desk_makes_no_acquaintance_with_its_language() {
     assert_eq!(from_known_person(text).place, Place::Unclear);
 }
 
+/// A guess is no reason that the user can check.
+#[test]
+fn only_a_certain_language_is_called_foreign() {
+    let is_foreign = |reason: &letter_attention::Reason| reason.value == ReasonValue::OtherLanguage;
+    for text in [
+        "Продам гараж, торг уместен, самовывоз.",
+        "Иван, перезвони мне когда будет время, надо поговорить про дачу.",
+        "SKU 4471, KX-200, Lötstation ZD-99, Bosch GSR",
+    ] {
+        let from = "somebody@new-shop.example";
+        let mail = Letter::new(from, hour(TODAY), "Привет", text);
+        let placement = Mailbox::new(true).deliver(&mail);
+        assert_eq!(placement.place, Place::Unclear, "{text}: {placement:#?}");
+        assert!(!placement.reasons.iter().any(is_foreign), "{placement:#?}");
+    }
+}
+
 #[test]
 fn a_short_thank_you_of_a_friend_is_ordinary() {
     for text in [

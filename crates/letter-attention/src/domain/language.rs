@@ -1,152 +1,41 @@
 //! Which language a text is written in.
 
-use letter_core::{MessageContent, SectionKind};
-use whatlang::{Info, Lang, detect};
+mod words;
 
+use letter_core::{MessageContent, SectionKind};
+use whatlang::{Info, Lang, Script, detect};
+
+use self::words::{CZECH, ENGLISH, PLAIN_CZECH, RUSSIAN, SHORT_ANSWERS, UKRAINIAN};
 use crate::model::finding::Language;
 
 /// Letters without which a guess is worthless.
 const SHORTEST: usize = 25;
-/// What people answer in a word or two. Only a text made of nothing else is
-/// recognised by them.
-const SHORT_ANSWERS: [(Language, &[&str]); 4] = [
-    (
-        Language::English,
-        &[
-            "ok", "okay", "yes", "no", "thanks", "thank", "you", "many", "very", "much", "fine",
-            "great", "agreed", "done", "got", "it", "all", "good", "perfect", "sure", "see", "bye",
-            "hi", "hello", "dear", "cheers", "sounds", "will", "do", "well", "received",
-        ],
-    ),
-    (
-        Language::Russian,
-        &[
-            "да",
-            "нет",
-            "ок",
-            "окей",
-            "хорошо",
-            "спасибо",
-            "большое",
-            "понял",
-            "поняла",
-            "понятно",
-            "ясно",
-            "договорились",
-            "отлично",
-            "супер",
-            "привет",
-            "пока",
-            "готово",
-            "принято",
-            "согласен",
-            "согласна",
-            "вам",
-            "тебе",
-            "получил",
-            "получила",
-        ],
-    ),
-    (
-        Language::Ukrainian,
-        &[
-            "так",
-            "ні",
-            "ок",
-            "добре",
-            "дякую",
-            "дуже",
-            "зрозумів",
-            "зрозуміла",
-            "зрозуміло",
-            "ясно",
-            "домовились",
-            "домовилися",
-            "чудово",
-            "супер",
-            "привіт",
-            "бувай",
-            "готово",
-            "згоден",
-            "згодна",
-            "вам",
-            "тобі",
-            "отримав",
-            "отримала",
-        ],
-    ),
-    (
-        Language::Czech,
-        &[
-            "ano",
-            "ne",
-            "ok",
-            "jo",
-            "dobře",
-            "dobrý",
-            "den",
-            "díky",
-            "moc",
-            "děkuji",
-            "děkuju",
-            "jasně",
-            "rozumím",
-            "domluveno",
-            "platí",
-            "super",
-            "výborně",
-            "skvělé",
-            "ahoj",
-            "hotovo",
-            "souhlasím",
-            "mějte",
-            "se",
-            "mám",
-            "to",
-        ],
-    ),
-];
 /// A paragraph of this many letters in a foreign language is not a name or a
 /// quotation: the rules did not understand the mail.
 const PARAGRAPH: usize = 160;
+/// With fewer letters nothing is certain.
+const SENTENCE: usize = 60;
 const EXAMINED: usize = 6_000;
-/// Small English words that are no words in Czech, Polish, German or Dutch.
-const ENGLISH: [&str; 30] = [
-    "and", "are", "be", "been", "can", "did", "for", "from", "has", "have", "how", "if", "it",
-    "me", "my", "not", "of", "our", "please", "thank", "thanks", "that", "the", "this", "we",
-    "what", "will", "with", "you", "your",
-];
-/// Small Czech words that Slovak and Polish write differently.
-const CZECH: [&str; 9] = [
-    "jsme", "jsem", "jste", "jsou", "není", "nebo", "pokud", "díky", "který",
-];
-/// The same without accents, which statistics take for Slovene or Croatian.
-/// Two of them settle it.
-const PLAIN_CZECH: [&str; 10] = [
-    "jsme", "jsem", "jste", "jsou", "neni", "nebo", "pokud", "ktery", "jeste", "protoze",
-];
-/// Small Ukrainian words that are no words in Russian.
-const UKRAINIAN: [&str; 14] = [
-    "як",
-    "що",
-    "щоб",
-    "бо",
-    "чи",
-    "від",
-    "ось",
-    "але",
-    "або",
-    "це",
-    "цей",
-    "якщо",
-    "ще",
-    "добрий",
-];
 /// `whatlang` calls short texts unreliable even when it is right about them.
 const SURE: f64 = 0.35;
 
-/// `None` when the text is too short or not in one of the four languages.
-pub fn language_of(content: &MessageContent) -> Option<Language> {
+/// What a text is written in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Written {
+    In(Language),
+    /// Certainly another language, or a whole paragraph of it.
+    Foreign,
+    /// Too short, or nothing that anybody could tell.
+    Unsure,
+}
+
+impl Written {
+    fn or_unsure(language: Option<Language>) -> Self {
+        language.map_or(Self::Unsure, Self::In)
+    }
+}
+
+pub fn language_of(content: &MessageContent) -> Written {
     let mut paragraphs = Vec::new();
     for alternative in &content.alternatives {
         let own = alternative.pieces(SectionKind::Newest);
@@ -162,10 +51,10 @@ pub fn language_of(content: &MessageContent) -> Option<Language> {
         paragraphs.push(words(&content.subject));
     }
     if let Some(language) = short_answer(content) {
-        return Some(language);
+        return Written::In(language);
     }
     if letters(&paragraphs) < SHORTEST {
-        return None;
+        return Written::Unsure;
     }
     let mut whole = paragraphs.join(" ");
     whole.truncate(whole.floor_char_boundary(EXAMINED));
@@ -175,7 +64,7 @@ pub fn language_of(content: &MessageContent) -> Option<Language> {
             && !is_plain_czech(text)
     };
     if paragraphs.iter().take(200).any(is_foreign) {
-        return None;
+        return Written::Foreign;
     }
     let guess = detect(&whole);
     if let Some(info) = guess
@@ -184,17 +73,33 @@ pub fn language_of(content: &MessageContent) -> Option<Language> {
         && letters(&paragraphs) >= PARAGRAPH
     {
         let plain = || is_plain_czech(&whole).then_some(Language::Czech);
-        return known(info)
+        let language = known(info)
             .map(|language| by_letters(&whole, language))
-            .or_else(plain);
+            .or_else(plain)
+            .or_else(|| by_signs(&whole));
+        return match language {
+            None if info.is_reliable() => Written::Foreign,
+            language => Written::or_unsure(language),
+        };
     }
     // Statistics take short Russian for Bulgarian and short English for
     // anything, while a single letter or a few small words settle it.
-    by_signs(&whole).or_else(|| {
+    let language = by_signs(&whole).or_else(|| {
         let is_enough =
             |info: &Info| info.is_reliable() || matches!(info.lang(), Lang::Ces | Lang::Rus);
-        known(&guess.filter(is_enough)?)
-    })
+        known(guess.as_ref().filter(|info| is_enough(info))?)
+    });
+    // Statistics know a short text of another script or family well, but not
+    // Russian among its neighbours.
+    let is_foreign = |info: &Info| {
+        info.is_reliable() && known(info).is_none() && info.script() != Script::Cyrillic
+    };
+    match language {
+        None if letters(&paragraphs) >= SENTENCE && guess.as_ref().is_some_and(is_foreign) => {
+            Written::Foreign
+        }
+        language => Written::or_unsure(language),
+    }
 }
 
 /// "Ok, thanks!" is too short for statistics, and every word of it is known.
@@ -240,7 +145,8 @@ fn by_signs(text: &str) -> Option<Language> {
     if !has("ыэёъ") && words.iter().any(|word| UKRAINIAN.contains(word)) {
         return Some(Language::Ukrainian);
     }
-    if has("ыэё") || has_soft_sign() {
+    let says_russian = words.iter().any(|word| RUSSIAN.contains(word));
+    if has("ыэё") || has_soft_sign() || says_russian {
         return Some(Language::Russian);
     }
     if has("ěřů") || words.iter().any(|word| CZECH.contains(word)) {

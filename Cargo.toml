@@ -53,6 +53,7 @@ interprocess = { version = "2.4", features = ["tokio"] }
 keyring = "4.2"
 kurbo = "0.13"
 lettre = { version = "0.11", default-features = false, features = ["builder", "hostname", "smtp-transport", "tokio1-rustls", "aws-lc-rs", "webpki-roots"] }
+mimalloc = "3.7"
 mail-auth = { version = "0.17", default-features = false, features = ["dns-hickory", "aws-lc-rs"] }
 mail-parser = { version = "1.1", features = ["full_encoding"] }
 mime_guess = "2.0"

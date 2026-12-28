@@ -19,7 +19,11 @@ use super::{
 };
 use crate::{
     domain::{
-        automatic::Machine, dates, dates::Clock, language::language_of, question::questions,
+        automatic::Machine,
+        dates,
+        dates::Clock,
+        language::{Written, language_of},
+        question::questions,
         structure,
     },
     model::{
@@ -65,7 +69,11 @@ impl Default for WordRules {
 impl LanguageRules for WordRules {
     fn read(&self, evidence: &Evidence, objects: &[OwnObject]) -> TextFacts {
         let content = &evidence.content;
-        let language = language_of(content);
+        let written = language_of(content);
+        let language = match written {
+            Written::In(language) => Some(language),
+            Written::Foreign | Written::Unsure => None,
+        };
         let zones = Zone::all(content);
         let reading = Reading {
             lexicon: self.lexicon,
@@ -96,6 +104,7 @@ impl LanguageRules for WordRules {
         }
         TextFacts {
             language,
+            is_foreign: written == Written::Foreign,
             findings,
             automatic,
         }

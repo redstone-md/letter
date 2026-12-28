@@ -72,6 +72,9 @@ pub struct TextFacts {
     /// `None` when the text is too short or in another language. Such a text
     /// never becomes known by repetition.
     pub language: Option<Language>,
+    /// It is certainly in a language without rules.
+    #[serde(default)]
+    pub is_foreign: bool,
     /// In the order of the text.
     pub findings: Vec<Finding>,
     pub automatic: Option<AutomaticAnswer>,
