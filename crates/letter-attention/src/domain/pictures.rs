@@ -12,14 +12,16 @@ use super::mask::{link_domain, within};
 use crate::model::text::TextPrint;
 
 const MAX_ADDRESS: usize = 2_000;
-/// Longer than any word in the name of a file.
-const LONGEST_WORD: usize = 20;
+/// Longer than any words that people write together in the name of a file.
+const LONGEST_WORD: usize = 60;
 /// "Strengths" has five consonants in a row, and an id has more.
 const MOST_CONSONANTS: usize = 5;
 /// Between the signs of a mixed id, words shorter than this are chance.
 const SHORTEST_BESIDE_ID: usize = 5;
 /// Letters up to "f" are part of a hexadecimal number in this company.
 const HEXADECIMAL: &str = "abcdef";
+/// "bad" is a word, and the groups of an id are longer.
+const SHORTEST_GROUP: usize = 4;
 
 /// Escaped signs come and go with the content of an id.
 static ESCAPED: LazyLock<Regex> =
@@ -47,10 +49,11 @@ pub(crate) fn mask(address: &str) -> String {
         // The parser puts a digest in the place of the content.
         return within(address, MAX_ADDRESS).to_owned();
     }
-    let path = address
-        .split_once("://")
-        .and_then(|(_, rest)| rest.split_once('/'))
-        .map_or("", |(_, path)| path);
+    // "https://draw.example?text=pay" has words and no slash.
+    let after_scheme = address.split_once("://").map_or("", |(_, rest)| rest);
+    let host_end = after_scheme.find(['/', '?', '#']);
+    let path = host_end.map_or("", |end| &after_scheme[end..]);
+    let path = path.strip_prefix('/').unwrap_or(path);
     let path = ESCAPED.replace_all(within(path, MAX_ADDRESS), "+");
     let mut masked = String::with_capacity(path.len());
     for value in path.split_inclusive(['/', '?', '&', ';', '=']) {
@@ -70,6 +73,8 @@ fn value_mask(value: &str) -> String {
     let masked = WORD.replace_all(value, |word: &regex::Captures<'_>| {
         let word = &word[0];
         let is_part = is_hexadecimal
+            && word.len() >= SHORTEST_GROUP
+            && !word.eq_ignore_ascii_case("dead")
             && word
                 .chars()
                 .all(|sign| HEXADECIMAL.contains(sign.to_ascii_lowercase()));

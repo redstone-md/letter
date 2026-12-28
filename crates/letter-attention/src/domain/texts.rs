@@ -34,7 +34,8 @@ pub(crate) fn prints(content: &MessageContent, party: &Party, masker: &Masker) -
     let mut picture_sizes: Vec<u64> = pictures_of(content).map(|picture| picture.size).collect();
     picture_sizes.sort_unstable();
     picture_sizes.dedup();
-    let was_read = !content.gaps.iter().any(hides_text);
+    let pictures = content.attachments.len() + content.embedded.len();
+    let was_read = !content.gaps.iter().any(hides_text) && pictures <= MAX_PARTS;
     content
         .alternatives
         .iter()

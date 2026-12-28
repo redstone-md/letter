@@ -10,12 +10,15 @@ use regex::Regex;
 use unicode_segmentation::UnicodeSegmentation;
 
 use self::calendar::{AFTER_TIME, MONTHS, SHORT_WEEKDAYS, WEEKDAYS, unit};
-use super::organisation::registrable_or_self;
+use super::{organisation::registrable_or_self, sentences::tells_outcome};
 
 mod calendar;
+mod lines;
 mod links;
 mod offsets;
+mod telling;
 
+use lines::Before;
 pub(crate) use links::link_domain;
 use offsets::Masked;
 
@@ -24,8 +27,6 @@ const CHANGING: char = '#';
 /// Stands for nothing at all: "0 errors" and "3 errors" do not say the same.
 /// The sign has no meaning of its own, so no mail can use it to say something.
 const ZERO: char = '\u{e000}';
-/// Between a short sentence and the one it belongs to.
-const JOINT: char = '\u{1}';
 /// Text and sentences beyond this are not compared; the text then counts as
 /// incomplete.
 const MAX_BYTES: usize = 512 * 1024;
@@ -59,9 +60,9 @@ static NEIGHBOURS: LazyLock<Regex> =
 static PARAGRAPH: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\n\s*\n").expect("constant pattern"));
 
-/// "0", "0.00", but not the end of "1 000".
+/// "0", "0.00", "0GB", "0/3", but not the end of "1 000".
 static NOTHING: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^0(?:[.,]0+)?$").expect("constant pattern"));
+    LazyLock::new(|| Regex::new(r"^0(?:[.,]0+)?(?:/\d+|\p{L}{1,3})?$").expect("constant pattern"));
 
 /// A line may consist of nothing but a green or a red mark.
 static SYMBOL: LazyLock<Regex> = LazyLock::new(|| {
@@ -83,14 +84,14 @@ pub(crate) struct Sentences {
 }
 
 pub(crate) struct Sentence {
-    /// What the quiet gate compares. A short sentence carries the one before
-    /// it: "Action needed: / No" is not "Action needed: / Yes".
+    /// What the quiet gate compares. A short sentence carries the ones before
+    /// it, which it answers.
     pub mask: String,
     /// What names the text: every number is alike, and it stands alone.
     pub loose: String,
     /// As it stands in the mail, on one line.
     pub words: String,
-    /// The same with the sentence it belongs to.
+    /// The same with the sentences it belongs to.
     pub in_context: String,
 }
 
@@ -101,6 +102,8 @@ impl Masker {
             .flat_map(|name| name.split(|sign: char| sign.is_whitespace() || sign == ','))
             .filter(|word| word.chars().count() >= MIN_NAME)
             .map(str::to_lowercase)
+            // The sender writes the name in "To", and must not hide news there.
+            .filter(|word| !tells_outcome(word))
             .collect();
         Self { names }
     }
@@ -118,7 +121,7 @@ impl Masker {
             is_complete: text.len() <= MAX_BYTES,
         };
         let mut known = HashSet::new();
-        let mut before: Option<(String, &str)> = None;
+        let mut before = Before::default();
         let paragraphs: Vec<String> = PARAGRAPH.split(&read).map(one_line).collect();
         for paragraph in &paragraphs {
             // Masked first: "Traffic is down. 192.0.2.1 is ..." must be divided
@@ -132,15 +135,9 @@ impl Masker {
                     continue;
                 }
                 let words = paragraph.get(masked.places(start, end)).unwrap_or_default();
-                let (mask, in_context) = match &before {
-                    Some((earlier, its_words)) if is_short(&sentence) => (
-                        format!("{earlier}{JOINT}{sentence}"),
-                        format!("{its_words} {words}"),
-                    ),
-                    _ => (sentence.clone(), words.to_owned()),
-                };
                 let loose = loosened(&sentence);
-                before = Some((sentence, words));
+                let is_short = is_short(&sentence);
+                let (mask, in_context) = before.join(sentence, words, is_short);
                 if known.contains(&mask) {
                     continue;
                 }
@@ -244,7 +241,11 @@ fn replacement(token: &str) -> String {
         return token.to_owned();
     }
     let is_nothing = NOTHING.is_match(token);
-    if is_nothing { ZERO } else { CHANGING }.to_string()
+    let sign = if is_nothing { ZERO } else { CHANGING };
+    match telling::words(token) {
+        words if words.is_empty() => sign.to_string(),
+        words => format!("{sign}-{words}"),
+    }
 }
 
 /// The same with every number alike, also none at all.

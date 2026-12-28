@@ -47,8 +47,9 @@ impl Approved {
         let mut found = Self::default();
         for approval in approvals {
             let is_quiet = approval.act == Act::Quiet;
-            let is_trial = approval.trial_until.is_some_and(|until| until > at);
-            if is_trial && !is_quiet {
+            let is_trial = approval.trial_until.is_some();
+            let is_over = approval.trial_until.is_some_and(|until| until <= at);
+            if is_over || (is_trial && !is_quiet) {
                 continue;
             }
             match check(approval, facts) {
@@ -108,8 +109,11 @@ pub(crate) fn judge(context: &Context, hits: &Hits) -> Option<GateAnswer> {
             if earlier.is_none() && is_plain {
                 return Some(GateAnswer::QuietBulk);
             }
-        } else if context.is_important() || demands(context) {
+        } else if context.is_important() || demands(context) || !hits.raised.is_empty() {
             return Some(GateAnswer::Refused(Proven::IsNotRaised));
+        } else if is_borrowed(context, &bulk.decision) {
+            let doubt = earlier.map_or(Proven::IsTheSender, |it| it.min(Proven::IsTheSender));
+            return Some(GateAnswer::Refused(doubt));
         } else {
             return answer(GateAnswer::QuietBulk);
         }
@@ -153,6 +157,14 @@ fn is_raised(context: &Context, hits: &Hits) -> bool {
         || context.facts.answers.is_some()
         || context.is_known_person()
         || context.case.is_some()
+}
+
+/// Anybody can write the name of a list into a mail. A sender who never wrote
+/// before the user decided is not the one the decision was about.
+fn is_borrowed(context: &Context, decision: &Decision) -> bool {
+    matches!(decision.content.target, Target::Newsletter(_))
+        && context.is_first_mail
+        && decision.at < context.at
 }
 
 fn demands(context: &Context) -> bool {
