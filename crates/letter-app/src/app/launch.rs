@@ -6,7 +6,7 @@ use gpui::{
     WindowHandle, WindowOptions, point, prelude::*, px, size,
 };
 use letter_core::{AppPaths, TomlFile};
-use letter_settings::Settings;
+use letter_settings::{Settings, ThemeCatalog};
 
 use super::{
     keys::bind_keys,
@@ -16,7 +16,11 @@ use super::{
     },
     services::Services,
 };
-use crate::{session::Session, shared::assets::Assets, workspace::Workspace};
+use crate::{
+    session::Session,
+    shared::{assets::Assets, palette::Palette},
+    workspace::Workspace,
+};
 
 /// Sample mail in one window, which nothing outlives.
 pub fn run_demo() -> anyhow::Result<()> {
@@ -58,7 +62,11 @@ pub fn run(in_background: bool) -> anyhow::Result<()> {
         Claim::Unheard(error) => {
             tracing::error!(%error, "Letter is running but does not answer");
             if !in_background {
-                presence::tell_unheard();
+                let themes = ThemeCatalog::load(&paths.themes_dir());
+                let theme = themes.get(&settings.appearance.theme);
+                if let Some(theme) = theme.or(themes.all().first()) {
+                    presence::tell_unheard(Palette::from(theme));
+                }
             }
             return Ok(());
         }

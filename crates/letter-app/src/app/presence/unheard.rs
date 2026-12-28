@@ -6,21 +6,23 @@ use rust_i18n::t;
 use super::{APP_ID, APP_NAME};
 use crate::shared::{
     assets::{Assets, FONT_FAMILY},
+    palette::Palette,
     ui::Button,
 };
 
 struct Unheard;
 
 impl Render for Unheard {
-    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let palette = Palette::of(cx);
         div()
             .size_full()
             .p(px(24.))
             .flex()
             .flex_col()
             .justify_between()
-            .bg(gpui::white())
-            .text_color(gpui::black())
+            .bg(palette.surface)
+            .text_color(palette.text)
             .font_family(FONT_FAMILY)
             .text_size(px(14.))
             .child(t!("alert.unheard").into_owned())
@@ -34,9 +36,11 @@ impl Render for Unheard {
 }
 
 /// Says so in a small window, instead of ending as if nothing had happened.
-pub fn tell_unheard() {
+pub fn tell_unheard(palette: Palette) {
     let application = gpui_platform::application().with_assets(Assets);
-    application.run(|cx: &mut App| {
+    application.run(move |cx: &mut App| {
+        // At once, as nothing has a colour yet.
+        palette.change_to(cx);
         if let Err(error) = Assets::load_fonts(cx) {
             tracing::warn!(%error, "using the system font");
         }
