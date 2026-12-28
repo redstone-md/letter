@@ -104,3 +104,24 @@ fn nearly_all_and_a_missing_part_are_no_usual_numbers() {
         assert_refused(&placement, Proven::HasOnlyKnownSentences, news);
     }
 }
+
+/// Short lines under a changing title are a known frame for the list of all
+/// mail. For the gate each of them belongs to the title it stands under.
+#[test]
+fn a_frame_known_only_by_its_short_lines_is_not_quiet() {
+    let of = |day: i64, title: &str| {
+        let text = format!("{title}\n\nTell friends\n\nSee you");
+        issue(day * DAY, &text)
+    };
+    let mailbox = Mailbox::new();
+    mailbox.deliver(&of(1, "What do you think of the old maps in the museum?"));
+    let next = "Which bread do the villages by the river bake best?";
+    let before = mailbox.deliver(&of(8, next));
+    assert_eq!(before.place, Place::Ordinary, "{before:#?}");
+
+    let mailbox = Mailbox::new();
+    mailbox.deliver(&of(1, "What do you think of the old maps in the museum?"));
+    mailbox.decide(DAY + 1, Act::Quiet, Target::every_newsletter());
+    let placement = mailbox.deliver(&of(8, next));
+    assert_ne!(placement.place, Place::Quiet, "{placement:#?}");
+}

@@ -114,6 +114,12 @@ fn print_of(part: &Alternative, party: &Party, sentences: &Sentences) -> TextPri
             .iter()
             .map(|sentence| short_hash(&sentence.mask))
             .collect(),
+        alone: sentences
+            .list
+            .iter()
+            .filter(|sentence| sentence.mask != sentence.alone)
+            .map(|sentence| (short_hash(&sentence.mask), short_hash(&sentence.alone)))
+            .collect(),
         pictures: shown.into_iter().collect(),
         link_domains,
         file_types: Vec::new(),
@@ -160,13 +166,9 @@ pub(crate) fn resembles(text: &TextPrint, decided: &TextPrint) -> bool {
     if has_words && loosened(&text.subject_mask) == loosened(&decided.subject_mask) {
         return true;
     }
-    let present: HashSet<_> = text.sentences.iter().collect();
-    let shared = decided
-        .sentences
-        .iter()
-        .filter(|sentence| present.contains(sentence))
-        .count();
-    shared > 0 && shared * 100 >= decided.sentences.len() * ALIKE_PERCENT
+    let decided = decided.wording();
+    let shared = text.wording().intersection(&decided).count();
+    shared > 0 && shared * 100 >= decided.len() * ALIKE_PERCENT
 }
 
 /// Attached pictures and those that stand in the page.

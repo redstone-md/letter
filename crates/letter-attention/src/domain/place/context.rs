@@ -3,7 +3,10 @@ use std::collections::HashSet;
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_core::{Gap, PortError, SourceRange};
 
-use super::decisions::Decisions;
+use super::{
+    decisions::Decisions,
+    newsletter::{self, Pattern},
+};
 use crate::{
     domain::{
         cases::Joined,
@@ -49,7 +52,7 @@ pub(crate) struct Context<'a> {
     pub is_first_mail: bool,
     pub is_history_short: bool,
     /// The newsletter has the look of earlier ones of its sender.
-    pub has_known_pattern: bool,
+    pub known_pattern: Option<Pattern>,
     /// Whether the sender usually writes like this.
     pub manner: Manner,
 }
@@ -90,7 +93,7 @@ impl<'a> Context<'a> {
             seen_before,
             is_first_mail: history.party(&facts.sender.party, at)?.count == 0,
             is_history_short,
-            has_known_pattern: super::newsletter::has_known_pattern(evidence, facts, &habit),
+            known_pattern: newsletter::known_pattern(evidence, facts, &habit),
             manner: habit.manner(facts),
         })
     }
