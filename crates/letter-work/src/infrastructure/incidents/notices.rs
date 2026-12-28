@@ -16,6 +16,8 @@ use crate::{
     },
 };
 
+mod told;
+
 /// Notices of a stream that are read for each ended incident that is wanted.
 const NOTICES_EACH: usize = 4;
 
@@ -60,12 +62,9 @@ impl Notices<'_> {
             if last.normal.is_some_and(|normal| normal > trouble) {
                 continue;
             }
-            let events = self.events(&stream, last.normal)?;
-            open.extend(
-                Incident::all_in(events)
-                    .into_iter()
-                    .filter(|incident| incident.ended_at.is_none()),
-            );
+            // Only the first one matters, and a build may have failed ten
+            // thousand times.
+            open.extend(Incident::all_in(self.first_trouble(&stream, last.normal)?));
         }
         sort(&mut open);
         Ok(open)
@@ -125,50 +124,6 @@ impl Notices<'_> {
         }
         sort(&mut started);
         Ok(started)
-    }
-
-    /// The case of an incident whose first notice was not the one that is now
-    /// known as the first.
-    pub fn told_later(&self, started_by: &MessageKey) -> Result<Option<i64>, WorkError> {
-        let Some(first) = self.find(started_by)? else {
-            return Ok(None);
-        };
-        let names = Names(self.0).all_of(&first.stream.party)?;
-        let topic = Word(first.stream.topic);
-        let end: Option<Time> = self
-            .0
-            .prepare_cached(&format!(
-                "SELECT MIN(at) FROM state_notices WHERE {OF_STREAM} AND at > ?4 AND state = ?5"
-            ))?
-            .query_row(
-                params![
-                    names,
-                    topic,
-                    first.stream.object,
-                    Time(first.at),
-                    Word(ServiceState::Normal)
-                ],
-                |row| row.get(0),
-            )?;
-        Ok(self
-            .0
-            .prepare_cached(&format!(
-                "SELECT case_id FROM state_notices JOIN incidents ON started_by = message
-                 WHERE {OF_STREAM} AND at >= ?4 AND (?5 IS NULL OR at < ?5) AND state = ?6
-                 ORDER BY at LIMIT 1"
-            ))?
-            .query_row(
-                params![
-                    names,
-                    topic,
-                    first.stream.object,
-                    Time(first.at),
-                    end,
-                    Word(ServiceState::Trouble)
-                ],
-                |row| row.get(0),
-            )
-            .optional()?)
     }
 
     fn last(&self) -> Result<HashMap<Stream, Last>, WorkError> {
@@ -243,6 +198,29 @@ impl Notices<'_> {
         let mut events = self.events(stream, Some(last))?;
         events.retain(|event| event.at < at);
         Ok(events)
+    }
+
+    /// The notice that began a trouble which no end followed. One at the moment
+    /// of the last end counts as later.
+    fn first_trouble(
+        &self,
+        stream: &Stream,
+        last_end: Option<DateTime<Utc>>,
+    ) -> Result<Vec<StateEvent>, WorkError> {
+        let names = Names(self.0).all_of(&stream.party)?;
+        let since = last_end.map_or(i64::MIN, |end| end.timestamp_millis());
+        let trouble = Word(ServiceState::Trouble);
+        let mut first = self.all(
+            &format!(
+                "SELECT * FROM state_notices WHERE {OF_STREAM} AND at >= ?4 AND state = ?5
+                 ORDER BY at, message LIMIT 1"
+            ),
+            params![names, Word(stream.topic), stream.object, since, trouble],
+        )?;
+        for event in &mut first {
+            event.stream = stream.clone();
+        }
+        Ok(first)
     }
 
     /// The notices of a stream under all its names, the oldest first.

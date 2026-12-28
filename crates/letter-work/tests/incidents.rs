@@ -5,8 +5,9 @@ use std::sync::Arc;
 
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
-    AlertBook, BrokenPattern, CaseChange, CaseId, Incident, IncidentWatch, Incidents, Ledger,
-    MessageKey, OrganisationId, Party, Raised, ServiceState, StateEvent, Stream, Topic,
+    AlertBook, BrokenPattern, CaseChange, CaseId, CaseState, ClosedBy, Incident, IncidentWatch,
+    Incidents, Ledger, MessageKey, OrganisationId, Party, Raised, ServiceState, StateEvent, Stream,
+    Topic,
 };
 use letter_work::WorkStore;
 
@@ -56,23 +57,48 @@ fn note(work: &WorkStore, events: &[StateEvent]) {
     }
 }
 
-/// Opens the case, asks for the alert and notes both, as the program does.
-fn tell(work: &WorkStore, at: i64, pattern: &BrokenPattern) -> CaseId {
-    let change = CaseChange::Open(Box::new(pattern.content.clone()));
-    let case = work
-        .apply(&pattern.message, minute(at), &change)
-        .expect("applied")
-        .expect("a case");
-    let mut alert = pattern.alert.clone();
-    alert.case = Some(case);
-    work.request(minute(at), &alert).expect("requested");
-    let raised = Raised {
-        why: pattern.why,
-        incidents: pattern.incidents.clone(),
-        case,
-    };
-    work.raise(minute(at), &raised).expect("noted");
-    case
+fn tell(work: &Arc<WorkStore>, at: i64, pattern: &BrokenPattern) -> CaseId {
+    let watch = IncidentWatch::new(work.clone());
+    watch
+        .tell(&**work, &**work, minute(at), pattern)
+        .expect("told")
+}
+
+/// A pattern whose case the user closed comes back into sight when it grows,
+/// with the name it had and without a second alert.
+#[test]
+fn a_growing_event_reopens_its_case() {
+    let work = store();
+    let watch = IncidentWatch::new(work.clone());
+    let servers: Vec<Stream> = (0..8)
+        .map(|number| stream("host.example", &format!("web-{number}")))
+        .collect();
+    for server in &servers[..6] {
+        note(&work, &[trouble(server, 0)]);
+    }
+    let broken = watch.check(minute(1)).expect("checked");
+    let case = tell(&work, 1, &broken[0]);
+    let title = work
+        .case(case)
+        .expect("read")
+        .expect("a case")
+        .content
+        .title;
+    work.set_state(case, CaseState::Done, ClosedBy::You, minute(2))
+        .expect("closed");
+    note(&work, &[trouble(&servers[6], 3)]);
+    let grown = watch.check(minute(4)).expect("checked");
+    assert_eq!(tell(&work, 4, &grown[0]), case);
+
+    let known = work.case(case).expect("read").expect("a case");
+    assert_eq!(known.state, CaseState::NeedsMe);
+    assert_eq!(known.content.title, title);
+    assert_eq!(known.content.objects.len(), 7);
+    assert_eq!(work.due().expect("asked").len(), 1);
+
+    let normal: Vec<StateEvent> = servers[..7].iter().map(|it| normal(it, 9)).collect();
+    note(&work, &normal);
+    assert!(watch.settle(&*work, minute(9), case).expect("settled"));
 }
 
 /// Every question gives what the plain rule computes from all notices, also
