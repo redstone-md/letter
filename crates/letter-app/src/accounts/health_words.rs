@@ -100,7 +100,7 @@ pub(super) fn state_words(mailbox: &Mailbox) -> String {
     match &mailbox.state {
         AccountState::Current => mailbox.last_read().map_or_else(
             || t!("health.checked").into_owned(),
-            |checked| format!("{} {}", t!("health.checked"), ago(checked)),
+            |checked| t!("health.checked_ago", age = ago(checked)).into_owned(),
         ),
         // Nothing is known to be missing; the program was closed or asleep.
         AccountState::CatchingUp { total: 0, .. } => t!("health.checking").into_owned(),

@@ -51,6 +51,7 @@ sign_in:
 health:
   add: Add a mailbox
   checked: checked
+  checked_ago: 'checked %{age}'
   catching_up: reading history
   waiting: next try at %{time}
   checking: being checked

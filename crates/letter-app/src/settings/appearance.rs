@@ -1,4 +1,4 @@
-use gpui::{Context, Div, FontWeight, Hsla, div, prelude::*, px};
+use gpui::{Context, Div, FontWeight, Hsla, SharedString, div, prelude::*, px};
 use letter_settings::{Density, Layout, Theme};
 use rust_i18n::t;
 
@@ -118,11 +118,11 @@ impl SettingsPage {
         let palette = Palette::of(cx);
         let preview = Palette::from(theme);
         let bar = |color: Hsla, width: f32| div().h(px(5.)).w(px(width)).rounded_full().bg(color);
-        let id = theme.id.clone();
+        let (id, name) = (theme.id.clone(), name_of(theme));
         div()
             .id(("theme", index))
             .role(gpui::Role::RadioButton)
-            .aria_label(theme.name.clone())
+            .aria_label(name.clone())
             .aria_selected(selected)
             .p(px(4.))
             .rounded(px(10.))
@@ -184,7 +184,17 @@ impl SettingsPage {
                     .pt_1()
                     .type_body()
                     .font_weight(FontWeight::MEDIUM)
-                    .child(theme.name.clone()),
+                    .child(name),
             )
+    }
+}
+
+/// Our own themes have a name in every language, others the one in their file.
+fn name_of(theme: &Theme) -> SharedString {
+    match theme.id.as_str() {
+        "airmail" => t!("theme.airmail").into_owned().into(),
+        "kraft" => t!("theme.kraft").into_owned().into(),
+        "night-post" => t!("theme.night_post").into_owned().into(),
+        _ => theme.name.clone().into(),
     }
 }

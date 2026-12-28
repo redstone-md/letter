@@ -77,8 +77,9 @@ impl Sidebar {
                     div()
                         .flex_1()
                         .min_w_0()
-                        .child(div().truncate().child(count))
-                        .children(age.map(|age| div().truncate().child(age))),
+                        .whitespace_normal()
+                        .child(div().line_clamp(2).child(count))
+                        .children(age.map(|age| div().line_clamp(2).child(age))),
                 ),
         )
         .child(buttons)

@@ -25,6 +25,7 @@ use self::{
     scratch::Scratch,
 };
 use super::launch::set_language;
+use crate::shared::plural::grouped;
 
 mod engine;
 mod findings;
@@ -189,9 +190,9 @@ impl DryRun {
         if ended.is_none() && total > 0 {
             say(&t!(
                 "dry_run.console.progress",
-                read = findings.mailboxes.iter().map(|it| it.local).sum::<u64>(),
-                total = total,
-                cases = findings.cases.len()
+                read = grouped(findings.mailboxes.iter().map(|it| it.local).sum()),
+                total = grouped(total),
+                cases = grouped(findings.cases.len() as u64)
             ));
         }
         Ok(())

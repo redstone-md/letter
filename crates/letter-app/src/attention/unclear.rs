@@ -23,6 +23,7 @@ use crate::{
     },
     shared::{
         palette::Palette,
+        plural::grouped,
         ui::{Button, IconName, SmoothScroll, TypeScale, dp, empty_state},
     },
     workspace::OpenCurrent,
@@ -209,8 +210,10 @@ impl Render for UnclearPage {
         self.shown.clone_from(&cursor);
         let rows: Vec<_> = rows(&board).cloned().collect();
         let position = self.position(&rows);
-        let count = position
-            .map(|index| t!("unclear.position", index = index + 1, total = total).into_owned());
+        let count = position.map(|index| {
+            let (index, total) = (grouped(index as u64 + 1), grouped(total));
+            t!("unclear.position", index = index, total = total).into_owned()
+        });
         let page = div()
             .size_full()
             .flex()

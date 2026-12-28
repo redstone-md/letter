@@ -52,6 +52,7 @@ sign_in:
 health:
   add: Добавить ящик
   checked: проверен
+  checked_ago: 'проверен %{age}'
   catching_up: загружаю почту
   waiting: следующая попытка в %{time}
   checking: проверяется

@@ -14,7 +14,7 @@ use crate::{
         dates::DateLabel,
         due::span,
         palette::Palette,
-        plural::{plural, plural_with},
+        plural::{grouped, plural, plural_with},
         ui::{Button, TypeScale, dp},
     },
 };
@@ -129,7 +129,7 @@ fn words(claim: Claim, session: &Session) -> Words {
             title: format!(
                 "{} {}",
                 t!("claim.not_certain"),
-                t!("claim.unclear", count = unclear)
+                plural("claim.unclear", unclear)
             ),
             detail: summary(session),
         },
@@ -227,8 +227,8 @@ pub fn catching_up_words(claim: &Claim) -> Option<String> {
         "claim.catching_up",
         from = DateLabel::new(*from).short(),
         to = DateLabel::new(*to).time(),
-        read = read,
-        total = total
+        read = grouped(*read as u64),
+        total = grouped(*total as u64)
     );
     Some(words.into_owned())
 }

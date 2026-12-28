@@ -73,7 +73,7 @@ impl CaseLine {
     }
 
     /// The time left. The wedge says it by its length, the words exactly.
-    fn time(&self, cx: &App) -> AnyElement {
+    fn time(&self, column: f32, cx: &App) -> AnyElement {
         let due = self.case.time_left(self.now);
         match self.form {
             RowForm::Short | RowForm::Closed => div()
@@ -86,7 +86,9 @@ impl CaseLine {
                 .into_any_element(),
             form => {
                 let height = if form == RowForm::Found { 26. } else { 34. };
-                Pennant::new(due.urgency(), due.words(), height).into_any_element()
+                Pennant::new(due.urgency(), due.words(), height)
+                    .at_most(column - 6.)
+                    .into_any_element()
             }
         }
     }
@@ -234,7 +236,7 @@ impl RenderOnce for CaseLine {
                     .w(dp(columns.who))
                     .flex_none()
                     .flex()
-                    .child(self.time(cx)),
+                    .child(self.time(columns.who, cx)),
             )
             .child(
                 div()

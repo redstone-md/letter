@@ -103,7 +103,9 @@ claim:
   history: "%{percent} % of the mail is read."
   history_unknown: "Some mailboxes were not checked yet."
   not_certain: "Nothing certain."
-  unclear: "%{count} unclear."
+  unclear:
+    one: "%{count} unclear."
+    other: "%{count} unclear."
   proved: "Nothing needs an answer or a decision."
   checked:
     one: "%{count} mailbox checked, %{age}."

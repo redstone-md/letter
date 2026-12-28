@@ -116,7 +116,10 @@ claim:
   history: "Прочитано %{percent} % почты."
   history_unknown: "Часть ящиков ещё не проверена."
   not_certain: "Срочного не видно."
-  unclear: "Непонятных: %{count}."
+  unclear:
+    one: "Непонятных: %{count}."
+    few: "Непонятных: %{count}."
+    many: "Непонятных: %{count}."
   proved: "Ничего не требует ответа или решения."
   checked:
     one: "Проверен %{count} ящик, %{age}."
