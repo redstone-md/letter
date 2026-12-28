@@ -5,6 +5,18 @@ name = "Bosnian"
 trust = "partial"
 # No statistics tell these apart, so their packs always run together.
 twins = ["hr", "sr"]
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "januar", "januara", "januaru", "februar", "februara", "februaru", "mart", "marta", "martu",
+  "april", "aprila", "aprilu", "maj", "maja", "maju", "juni", "juna", "junu", "juli", "jula",
+  "julu", "august", "augusta", "augustu", "avgust", "avgusta", "septembar", "septembra",
+  "septembru", "oktobar", "oktobra", "oktobru", "novembar", "novembra", "novembru", "decembar",
+  "decembra", "decembru",
+]
+weekdays = [
+  "ponedjeljak", "ponedjeljka", "utorak", "utorka", "srijeda", "srijede", "srijedu", "četvrtak",
+  "četvrtka", "petak", "petka", "subota", "subote", "subotu", "nedjelja", "nedjelje", "nedjelju",
+]
 # Every letter outside a to z, small.
 letters = "čćđšž"
 # The most frequent words of the language, the most frequent first.
@@ -30,6 +42,23 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "račun", "plaćanje", "narudžba", "ugovor", "dostava", "termin", "blokiran", "obustavljen",
-  "raskid", "otkaz", "dospijeće", "opomena", "potvrda", "pretplata", "zatvoren", "izbrisan",
+  "račun", "računa", "računi", "računu", "plaćanje", "plaćanja", "uplata", "uplate", "uplatu",
+  "dug", "duga", "dugovanje", "dugovanja", "iznos", "ugovor", "ugovora", "termin", "termina",
+  "otkaz", "raskid", "potvrda", "potvrdu", "opomena", "opomenu", "podsjetnik", "obavijest", "rok",
+  "roka", "dostava", "isporuka", "pošiljka", "pošiljku", "paket", "prijava", "prijave", "zahtjev",
+  "zahtjeva", "ponuda", "ponudu", "dokument", "dokumenti", "dokumentacija", "prilog", "prilogu",
+  "lozinka", "lozinku", "nalog", "korisnik", "korisnika", "pretplata", "članarina", "blokiran",
+  "blokirana", "obustavljen", "isključen", "isključenje", "zatvoren", "istekao", "istekla",
+  "ističe", "neuspješno", "neuspješna", "neplaćen", "serveru", "server", "domena", "greška",
+  "poziv", "pozivnica", "molba", "upit", "odgovor", "hitno", "poštovani", "poštovana", "poštovanje",
+  "pozdrav", "narudžba", "narudžbe", "izbrisan", "obrisan", "dospijeće", "kirija", "konkurs",
+  "povrat", "pasoš", "rješenje", "žalba", "saglasnost", "obavještenje",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okej", "da", "ne", "hvala", "puno", "mnogo", "lijepa", "lijepo", "vam", "ti", "može",
+  "važi", "vrijedi", "dogovoreno", "u", "redu", "super", "odlično", "savršeno", "naravno",
+  "svakako", "jasno", "razumijem", "primljeno", "potvrđujem", "slažem", "se", "bok", "zdravo",
+  "ćao", "pozdrav", "pozdravi", "vidimo", "čujemo", "molim", "nema", "na", "čemu", "javim", "javit",
+  "ću", "riješeno", "gotovo", "dobro", "sve",
 ]
