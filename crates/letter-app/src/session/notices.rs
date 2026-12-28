@@ -88,17 +88,12 @@ impl Session {
     }
 
     /// Confirms an action whose way back is known already.
-    pub(super) fn confirm(&mut self, text: impl Into<String>, cx: &mut Context<Self>) {
+    pub fn confirm(&mut self, text: impl Into<String>, cx: &mut Context<Self>) {
         self.announce(text.into(), true, NOTICE_TIME, cx);
     }
 
     /// The same for an action that can be taken back only for some time.
-    pub(super) fn confirm_for(
-        &mut self,
-        time: Duration,
-        text: impl Into<String>,
-        cx: &mut Context<Self>,
-    ) {
+    pub fn confirm_for(&mut self, time: Duration, text: impl Into<String>, cx: &mut Context<Self>) {
         self.announce(text.into(), true, time, cx);
     }
 
@@ -116,7 +111,7 @@ impl Session {
         self.confirm(text, cx);
     }
 
-    pub(super) fn keep_way_back(
+    pub fn keep_way_back(
         &mut self,
         step: impl FnOnce(&mut Self, &mut Context<Self>) -> bool + 'static,
     ) {
@@ -167,7 +162,7 @@ impl Session {
     }
 
     /// Adds a next step to the notice that was just given.
-    pub(super) fn offer(&mut self, offer: Option<Offer>) {
+    pub fn offer(&mut self, offer: Option<Offer>) {
         if let Some(notice) = &mut self.notice {
             notice.offer = offer;
         }

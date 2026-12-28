@@ -32,8 +32,9 @@ pub struct Composer {
 }
 
 impl Composer {
-    pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
-        cx.observe(&session, Self::follow_session).detach();
+    pub fn new(session: Entity<Session>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        cx.observe_in(&session, window, Self::follow_session)
+            .detach();
         let recipients = |label: &str, cx: &mut Context<Self>| {
             let field =
                 cx.new(|cx| RecipientField::new(session.clone(), t!(label).into_owned(), cx));
@@ -99,7 +100,12 @@ impl Composer {
 
     /// Closing the sheet keeps the letter among the drafts, and the next one is
     /// another letter.
-    fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
+    fn follow_session(
+        &mut self,
+        session: Entity<Session>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let is_open = session.read(cx).page == Page::Compose;
         let was_open = std::mem::replace(&mut self.is_open, is_open);
         let wants_other = session.read(cx).writing.to_open.is_some();
@@ -116,6 +122,7 @@ impl Composer {
             self.keeper
                 .update(cx, |keeper, _| keeper.go_on(letter.clone(), slot));
             self.show(Some(letter), cx);
+            self.focus_first(window, cx);
         }
         cx.notify();
     }

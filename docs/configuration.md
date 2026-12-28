@@ -54,6 +54,7 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `start.date` | not set | Unread mail from before this day, such as `"2026-12-28"`, stays in Mail and Search but does not count; not set counts everything |
 | `start.first-look` | not set | The day on which the first look took the place of Now; set with the first mailbox, removed by its buttons |
 | `notifications.is-checked` | `false` | You answered whether you saw and heard an alert |
+| `sending.undo-seconds` | `10` | How long a letter waits after "Send", `0` for not at all |
 | `sign-in.microsoft-client-id` | `""` | [Client ID](domains/accounts.md#registering-letter) for Microsoft; empty uses the built-in one |
 | `sign-in.google-client-id`, `sign-in.google-client-secret` | `""` | The same for Google |
 | `modules.enabled` | `[]` | Ids of enabled modules |

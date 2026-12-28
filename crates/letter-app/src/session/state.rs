@@ -1,6 +1,6 @@
 use std::{future::Future, sync::Arc};
 
-use gpui::{Context, Task};
+use gpui::{Context, FocusHandle, Task};
 use letter_accounts::{Account, AccountId, complete_stamps};
 use letter_mail::MailScope;
 use letter_modules::ModuleWatcher;
@@ -84,6 +84,8 @@ pub struct Session {
     /// list.
     pub is_cramped: bool,
     pub writing: WritingState,
+    /// The focus of an open overlay of an area, which Tab does not leave.
+    pub held_focus: Option<FocusHandle>,
     /// See `Session::area`.
     pub(crate) areas: AreaStates,
     /// Dropping it cancels the sign-in that waits for the browser.
@@ -122,6 +124,7 @@ impl Session {
             repairing: None,
             is_cramped: false,
             writing: WritingState::default(),
+            held_focus: None,
             areas: AreaStates::default(),
             couriers: None,
             has_dispatch_failed: false,
@@ -215,7 +218,7 @@ impl Session {
 
     /// Runs work on the network runtime and hands its result back to the
     /// session. Errors are shown to the user.
-    pub(super) fn run<T: Send + 'static>(
+    pub fn run<T: Send + 'static>(
         &self,
         work: impl Future<Output = anyhow::Result<T>> + Send + 'static,
         cx: &mut Context<Self>,

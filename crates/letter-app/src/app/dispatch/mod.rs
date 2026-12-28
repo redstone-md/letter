@@ -82,6 +82,17 @@ impl Dispatch {
         Ok(unsent.find(|letter| letter.content.draft == Some(draft)))
     }
 
+    /// Stops the letter of a draft that is opened again or thrown away. Returns
+    /// the letters that are left.
+    pub fn hold_back(&self, draft: DraftId) -> Result<Vec<Outgoing>, MailError> {
+        if let Some(letter) = self.letter_of(draft)?
+            && self.post.recall(letter.id)?.is_none()
+        {
+            return Err(MailError::AlreadyPosted(letter.id));
+        }
+        self.unsent()
+    }
+
     /// Drops the drafts of letters that are out. The draft is the mark that this
     /// was not done yet, so it goes last and a crash repeats the rest. Returns
     /// the letters: what they shall bring about is up to the caller. After a

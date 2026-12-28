@@ -67,7 +67,7 @@ impl Session {
     }
 
     /// The next message takes the place of one that leaves.
-    pub(super) fn take_off_list(&mut self, id: MessageId, cx: &mut Context<Self>) {
+    pub fn take_off_list(&mut self, id: MessageId, cx: &mut Context<Self>) {
         let position = self.position(id);
         self.mail.moves.start(id);
         self.mail.messages.retain(|other| other.id != id);

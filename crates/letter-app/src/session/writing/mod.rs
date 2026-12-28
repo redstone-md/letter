@@ -36,22 +36,26 @@ pub struct WritingState {
 }
 
 impl WritingState {
-    /// Its letter was handed over and did not go out yet.
-    pub fn is_in_outbox(&self, draft: DraftId) -> bool {
-        let mut drafts = self.unsent.iter().map(|letter| letter.content.draft);
-        drafts.any(|posted| posted == Some(draft))
+    /// The letter of a draft while it was handed over and is not out.
+    pub fn letter_of(&self, draft: DraftId) -> Option<&Outgoing> {
+        let mut unsent = self.unsent.iter();
+        unsent.find(|letter| letter.content.draft == Some(draft))
     }
 
-    /// Keeps those on their way that still go out by themselves.
-    fn forget_recalled(&mut self) {
+    /// Only letters that still go out by themselves stay on their way.
+    fn note(&mut self, unsent: Vec<Outgoing>) {
+        self.unsent = unsent;
         let unsent = &self.unsent;
         self.on_the_way.retain(|(id, _)| {
             let letter = unsent.iter().find(|letter| letter.id == *id);
-            letter.is_some_and(|letter| {
-                matches!(letter.state, OutgoingState::Held | OutgoingState::Sending)
-            })
+            letter.is_some_and(goes_by_itself)
         });
     }
+}
+
+/// Nobody has to decide about this letter.
+pub fn goes_by_itself(letter: &Outgoing) -> bool {
+    matches!(letter.state, OutgoingState::Held | OutgoingState::Sending)
 }
 
 /// Mail on its way to the server.

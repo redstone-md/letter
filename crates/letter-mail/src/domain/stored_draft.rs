@@ -194,6 +194,8 @@ pub enum DraftNews {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct DraftReport {
     pub news: Vec<DraftNews>,
+    /// Drafts were brought to the server, so lists look different.
+    pub has_uploaded: bool,
     /// When there is something to do again without a further change.
     pub next: Option<DateTime<Utc>>,
 }

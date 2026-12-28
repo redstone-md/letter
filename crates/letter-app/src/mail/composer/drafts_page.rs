@@ -7,7 +7,7 @@ use rust_i18n::t;
 
 use crate::{
     accounts::account_stamp,
-    session::Session,
+    session::{Session, writing::goes_by_itself},
     shared::{
         dates::DateLabel,
         palette::Palette,
@@ -78,10 +78,14 @@ fn row(session: &Entity<Session>, index: usize, draft: &ListedDraft, cx: &App) -
         ListedDraft::Here(draft) => draft.has_files,
         ListedDraft::Elsewhere(mail) => mail.has_attachments,
     };
-    let is_in_outbox = matches!(draft, ListedDraft::Here(draft)
-        if state.writing.is_in_outbox(draft.id));
-    let is_only_here =
-        !is_in_outbox && matches!(draft, ListedDraft::Here(draft) if draft.is_only_here);
+    let state_words = match draft {
+        ListedDraft::Here(draft) => match state.writing.letter_of(draft.id) {
+            Some(letter) if goes_by_itself(letter) => Some(t!("drafts.in_outbox")),
+            Some(_) => Some(t!("drafts.not_sent")),
+            None => draft.is_only_here.then(|| t!("drafts.only_here")),
+        },
+        ListedDraft::Elsewhere(_) => None,
+    };
     let discard = match draft {
         ListedDraft::Here(draft) => {
             let (id, account, session) = (draft.id, draft.account.clone(), session.clone());
@@ -103,8 +107,8 @@ fn row(session: &Entity<Session>, index: usize, draft: &ListedDraft, cx: &App) -
         .role(gpui::Role::Button)
         .aria_label(SharedString::from(format!("{to}, {subject}")))
         .aria_selected(is_current)
+        .w_full()
         .h(dp(44.))
-        .mx(dp(12.))
         .px(dp(12.))
         .flex()
         .items_center()
@@ -143,19 +147,13 @@ fn row(session: &Entity<Session>, index: usize, draft: &ListedDraft, cx: &App) -
                         .child(preview.clone()),
                 ),
         )
-        .when(is_in_outbox, |this| {
-            let words = t!("drafts.in_outbox").into_owned();
-            this.child(div().flex_none().type_note().child(words))
-        })
-        .when(is_only_here, |this| {
-            this.child(
-                div()
-                    .flex_none()
-                    .type_note()
-                    .text_color(palette.muted)
-                    .child(t!("drafts.only_here").into_owned()),
-            )
-        })
+        .children(state_words.map(|words| {
+            div()
+                .flex_none()
+                .type_note()
+                .text_color(palette.muted)
+                .child(words.into_owned())
+        }))
         .when(has_files, |this| {
             this.child(icon(IconName::Paperclip, dp(16.), palette.muted))
         })
@@ -193,6 +191,6 @@ impl Render for DraftsPage {
             .flex_col()
             .type_body()
             .child(page_head(t!("folder.drafts").into_owned(), cx))
-            .child(div().flex_1().min_h_0().py(dp(8.)).child(rows))
+            .child(div().flex_1().min_h_0().p(dp(12.)).child(rows))
     }
 }
