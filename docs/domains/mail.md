@@ -220,8 +220,9 @@ steps of up to 500 messages.
 - **At once.** Lists show the change before the server has it. Until then a
   synchronisation does not take it back.
 - **Undo.** Only messages that the job changed return to what they were, each to
-  its own earlier state. What never went out is cancelled without a trace. Undo
-  works for 30 days; deletion for ever cannot be undone, and only the user can
+  its own earlier state. What never went out is cancelled without a trace, unless
+  a newer job builds on it. Several jobs are taken back newest first. Undo works
+  for 30 days; deletion for ever cannot be undone, and only the user can
   start it.
 - **Interruptions.** A step that broke off is compared with the mailbox before it
   is repeated, after a lost line as after a restart.
@@ -233,5 +234,7 @@ steps of up to 500 messages.
 - **Refusals.** When the server refuses a step, smaller shares find the messages
   it means. Those return to their place, the others go on. What another device
   changed meanwhile is counted and stays.
+- **Servers without `MOVE`.** A message is copied and then erased. When the server
+  keeps the original, the copy is removed again, so nothing is there twice.
 - **Gmail.** Archiving takes the inbox label off. A message that returns from the
   trash gets its labels back.
