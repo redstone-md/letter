@@ -60,8 +60,8 @@ pub use domain::{
     reply_text::ReplyText,
     scope::{ListCursor, ListFilter, MailScope},
     stored_draft::{
-        DraftCopies, DraftId, DraftNews, DraftReport, DraftSummary, ListedDraft, ServerCopy,
-        StoredDraft, WaitingDraft,
+        DraftCopies, DraftId, DraftNews, DraftReport, DraftSummary, LARGEST_UPLOAD, ListedDraft,
+        ServerCopy, StoredDraft, WaitingDraft,
     },
 };
 pub use infrastructure::{

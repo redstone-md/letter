@@ -2,6 +2,7 @@
 
 mod body;
 mod draft_copy;
+mod embedding;
 mod files;
 mod html;
 mod look;

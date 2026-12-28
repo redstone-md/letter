@@ -34,13 +34,28 @@ pub enum Layout {
     Split,
 }
 
-/// How new messages begin.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+/// How new messages begin, and what happens after them.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, rename_all = "kebab-case")]
 pub struct WritingSettings {
     /// The own address they leave from when nothing better is known. `None`
     /// stands for the first account.
     pub main_address: Option<String>,
+    /// Answers carry the signature too.
+    pub signs_answers: bool,
+    /// A question to one person comes back when nobody answers it, unless the
+    /// user says otherwise.
+    pub awaits_answers: bool,
+}
+
+impl Default for WritingSettings {
+    fn default() -> Self {
+        Self {
+            main_address: None,
+            signs_answers: true,
+            awaits_answers: true,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

@@ -11,7 +11,7 @@ use super::{
 pub struct DraftId(pub i64);
 
 /// All files of a draft together that travel to the server before it is sent.
-const LARGEST_UPLOAD: usize = 1024 * 1024;
+pub const LARGEST_UPLOAD: usize = 1024 * 1024;
 
 /// A draft that is written down, with its copies on the server.
 #[derive(Debug, Clone, PartialEq, Eq)]
