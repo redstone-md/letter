@@ -100,6 +100,11 @@ impl Session {
     /// Starts a worker for every account that has none yet.
     pub(super) fn start_sync(&mut self) {
         self.tell_desk_of_accounts();
+        if let Some(couriers) = &mut self.couriers {
+            for account in &self.accounts {
+                couriers.start(account);
+            }
+        }
         let services = &self.services;
         let Some(line) = self.sync_tasks.line.as_ref().filter(|_| services.is_online) else {
             return;
@@ -112,9 +117,6 @@ impl Session {
             observer: Arc::new(Reporter(line.synced.clone())),
         };
         for account in &self.accounts {
-            if let Some(couriers) = &mut self.couriers {
-                couriers.start(account);
-            }
             if self.sync_tasks.accounts.contains_key(&account.id) {
                 continue;
             }

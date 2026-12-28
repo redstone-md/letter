@@ -187,11 +187,6 @@ impl Workspace {
         if !self.focus.is_focused(window) {
             return cx.propagate();
         }
-        if session.question().is_some() {
-            return self.update(cx, |session, cx| {
-                session.answer_question(cx);
-            });
-        }
         if session.page.is_attention() && !session.mail.is_reading {
             if let Some(item) = session.attention.cursor.clone() {
                 self.update(cx, |session, cx| session.open_item(item, cx));

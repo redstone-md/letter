@@ -8,13 +8,13 @@ use letter_mail::MessageId;
 use rust_i18n::t;
 
 use super::super::{Page, Session, attention_state::Asking};
-use crate::{
-    app::triage::Command,
-    shared::{dates::DateLabel, plural::plural},
-};
+use crate::{app::triage::Command, bulk::BulkAct};
 
 /// More need a plan that shows what each of them would do (section 13).
-pub const TOGETHER: usize = 10;
+const TOGETHER: usize = 10;
+/// Every one is a decision of its own in the journal, so there is an end also
+/// to what a plan may hold.
+const PLANNED: usize = 200;
 
 /// An item with those of its mails that were ticked.
 type Ticked = (ReturnItem, Vec<MessageId>);
@@ -131,10 +131,16 @@ impl Session {
     /// `None` when nothing is ticked, or too much of it.
     fn ticked_items(&mut self, cx: &mut Context<Self>) -> Option<Vec<Ticked>> {
         let ids = self.ticked();
-        if ids.len() > TOGETHER {
-            self.inform(t!("list.many.at_most", count = TOGETHER), cx);
+        if ids.len() > PLANNED {
+            self.inform(t!("list.many.at_most", count = PLANNED), cx);
             return None;
         }
+        let ticked = self.items_of(ids);
+        (!ticked.is_empty()).then_some(ticked)
+    }
+
+    /// Mails of one case are one item.
+    fn items_of(&self, ids: Vec<MessageId>) -> Vec<Ticked> {
         let mut ticked: Vec<Ticked> = Vec::new();
         for id in ids {
             let Some(item) = self.item_of(id) else {
@@ -145,10 +151,10 @@ impl Session {
                 None => ticked.push((item, vec![id])),
             }
         }
-        (!ticked.is_empty()).then_some(ticked)
+        ticked
     }
 
-    /// Carries out one command for each of them. One Undo takes all back.
+    /// Decides about a few at once, and about more after a plan.
     pub fn decide_together(
         &mut self,
         ticked: Vec<Ticked>,
@@ -156,11 +162,27 @@ impl Session {
         cx: &mut Context<Self>,
     ) {
         self.attention.asking = None;
+        let mut ids: Vec<_> = ticked.iter().flat_map(|(_, ids)| ids).copied().collect();
+        if ids.len() > TOGETHER {
+            ids.sort_unstable_by(|one, other| other.cmp(one));
+            return self.ask_about(BulkAct::Decide(command.clone()), ids.into(), cx);
+        }
+        self.decide_each(ticked, command, cx);
+    }
+
+    /// What the plan was accepted for.
+    pub fn decide_planned(&mut self, ids: &[MessageId], command: &Command, cx: &mut Context<Self>) {
+        let ticked = self.items_of(ids.to_vec());
+        self.decide_each(ticked, command, cx);
+    }
+
+    /// Carries out one command for each of them. One Undo takes all back.
+    fn decide_each(&mut self, ticked: Vec<Ticked>, command: &Command, cx: &mut Context<Self>) {
         let count = ticked.iter().map(|(_, ids)| ids.len()).sum::<usize>();
         let together = Rc::new(Together {
             left: Cell::new(ticked.len()),
             has_failed: Cell::new(false),
-            words: words(command, count as u64),
+            words: BulkAct::Decide(command.clone()).done(count as u64),
         });
         let leaves = matches!(command, Command::Spam | Command::NotSpam) && self.page == Page::Mail;
         if leaves {
@@ -179,23 +201,6 @@ impl Session {
         self.join_ways_back(before);
         cx.notify();
     }
-}
-
-/// "Closed: 3 mails"
-fn words(command: &Command, count: u64) -> String {
-    let count = plural("list.of_mail", count);
-    let key = match command {
-        Command::Later(wait) => {
-            let date = DateLabel::new(wait.until).return_words();
-            return t!("list.many.decided.later", count = count, date = date).into_owned();
-        }
-        Command::Done | Command::NotACase => "done",
-        Command::NeedsMe | Command::AlwaysForward | Command::ChangeDate(_) => "needs_me",
-        Command::StayVisible => "visible",
-        Command::Spam => "spam",
-        Command::NotSpam => "not_spam",
-    };
-    t!(format!("list.many.decided.{key}"), count = count).into_owned()
 }
 
 #[cfg(test)]

@@ -4,7 +4,7 @@ use std::{collections::HashSet, sync::Arc, time::Duration};
 
 use chrono::Utc;
 use letter_accounts::AccountId;
-use letter_mail::{JobId, JobLog, JobOrigin, Jobs, MailChange, MailError, MailStore, MessageId};
+use letter_mail::{JobId, JobOrigin, Jobs, MailChange, MailError, MailStore, MessageId};
 
 use super::Dispatch;
 use crate::app::triage::Move;
@@ -70,8 +70,7 @@ impl Dispatch {
     fn written(&self, jobs: Vec<JobId>) -> Result<Written, MailError> {
         let mut accounts = HashSet::new();
         for job in &jobs {
-            let steps = JobLog::steps(self.work.as_ref(), *job)?;
-            accounts.extend(steps.into_iter().map(|step| step.content.account));
+            accounts.extend(self.work.accounts_left(*job)?);
         }
         Ok(Written { jobs, accounts })
     }

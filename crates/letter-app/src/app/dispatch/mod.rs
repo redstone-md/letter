@@ -6,8 +6,10 @@ mod couriers;
 mod early_drafts;
 mod events;
 mod line;
+mod local_carrier;
 mod post_box;
 mod rounds;
+mod running;
 #[cfg(test)]
 mod tests;
 
@@ -25,8 +27,9 @@ use letter_work::WorkStore;
 
 pub use changes::{DELETE_HOLD, OPENED, Written};
 pub use couriers::{Couriers, Roads};
-pub use events::{DispatchEvent, Refusal, SentLetter};
+pub use events::{DispatchEvent, Halt, Refusal, SentLetter};
 pub use line::Line;
+pub use running::RunningJob;
 
 /// Sent mail whose draft is still here is looked for so far back. A computer
 /// may stay off for weeks right after a letter went out.

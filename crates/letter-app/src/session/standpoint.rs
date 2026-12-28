@@ -55,6 +55,7 @@ impl Session {
     pub(super) fn return_to(&mut self, point: &Standpoint, cx: &mut Context<Self>) {
         self.stop_asking(cx);
         self.stop_choosing_folder(cx);
+        self.withdraw_plan(cx);
         if self.settings.mode != point.mode {
             let mode = point.mode;
             self.change_settings(cx, |settings| settings.mode = mode);

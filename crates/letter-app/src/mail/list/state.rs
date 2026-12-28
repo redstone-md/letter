@@ -24,8 +24,6 @@ pub struct ListState {
     /// The list that the selection belongs to. Another one has none.
     pub(super) of: Option<ListKey>,
     alike: Option<Alike>,
-    /// What waits for a yes.
-    pub(super) question: Option<super::question::Question>,
     /// Mail for which a folder is being chosen.
     pub(super) moving: Option<Arc<Vec<MessageId>>>,
 }
@@ -72,7 +70,6 @@ impl Session {
             state.of = listed;
             state.selection = Selection::default();
         }
-        state.question = None;
         change(&mut state.selection);
         self.look_for_alike(cx);
         cx.notify();
@@ -137,20 +134,16 @@ impl Session {
         }
     }
 
-    /// Takes the ticks or the question away. False when there was nothing.
+    /// Takes the ticks away. False when there were none.
     pub fn clear_selection(&mut self, cx: &mut Context<Self>) -> bool {
-        let had_question = self.question().is_some();
         let had_selection = self.selection().is_some();
-        if had_question || had_selection {
+        if had_selection {
             let state = self.area_mut::<ListState>();
-            state.question = None;
-            if !had_question {
-                state.selection = Selection::default();
-                state.alike = None;
-            }
+            state.selection = Selection::default();
+            state.alike = None;
             cx.notify();
         }
-        had_question || had_selection
+        had_selection
     }
 
     pub fn forget_selection(&mut self) {

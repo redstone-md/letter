@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use gpui::{AnyElement, Context, Entity, FocusHandle, Window, div, prelude::*};
+use gpui::{AnyElement, Context, Entity, Window, div, prelude::*};
 use letter_mail::MessageId;
 use letter_settings::Density;
 
@@ -29,8 +29,6 @@ pub struct ListPane {
     shown: Option<ListKey>,
     cursor: Option<MessageId>,
     /// The button that says yes to a question about many messages.
-    pub(super) yes: FocusHandle,
-    pub(super) is_asking: bool,
     pub(super) has_bar: bool,
     pub(super) is_bar_moving: bool,
 }
@@ -49,8 +47,6 @@ impl ListPane {
             anchor: None,
             shown: None,
             cursor: None,
-            yes: cx.focus_handle(),
-            is_asking: false,
             has_bar: false,
             is_bar_moving: false,
         };

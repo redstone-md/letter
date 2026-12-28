@@ -17,7 +17,8 @@ use tokio::{
 };
 
 use super::{
-    Dispatch, DispatchEvent,
+    Dispatch, DispatchEvent, Halt,
+    local_carrier::LocalCarrier,
     post_box::{LocalPost, PostBox, ServerPost},
     rounds::{go_round, retry_at, until},
 };
@@ -42,18 +43,24 @@ pub enum Roads {
 /// are called or the moment comes that their last round named.
 pub struct Couriers {
     dispatch: Arc<Dispatch>,
-    /// `None` when there are no servers.
-    credentials: Option<Arc<Credentials>>,
+    carriers: Carriers,
     events: UnboundedSender<DispatchEvent>,
     runtime: Handle,
     accounts: HashMap<AccountId, Courier>,
     letters: mpsc::UnboundedSender<DateTime<Utc>>,
 }
 
+/// Who takes changes to the servers.
+enum Carriers {
+    Servers(Arc<Credentials>),
+    /// There are none, and every change is accepted.
+    Local(Arc<WorkStore>),
+}
+
 struct Courier {
     jobs: Arc<Notify>,
     drafts: Arc<Notify>,
-    tasks: [JoinHandle<()>; 2],
+    tasks: Vec<JoinHandle<()>>,
 }
 
 impl Drop for Courier {
@@ -73,7 +80,7 @@ impl Couriers {
         events: UnboundedSender<DispatchEvent>,
         runtime: Handle,
     ) -> Self {
-        let (post_box, credentials): (Arc<dyn PostBox>, _) = match roads {
+        let (post_box, carriers): (Arc<dyn PostBox>, _) = match roads {
             Roads::Servers {
                 accounts,
                 credentials,
@@ -83,9 +90,12 @@ impl Couriers {
                     accounts,
                     credentials: credentials.clone(),
                 };
-                (Arc::new(post), Some(credentials))
+                (Arc::new(post), Carriers::Servers(credentials))
             }
-            Roads::Nowhere { store, work } => (Arc::new(LocalPost { store, work }), None),
+            Roads::Nowhere { store, work } => {
+                let carriers = Carriers::Local(work.clone());
+                (Arc::new(LocalPost { store, work }), carriers)
+            }
         };
         let (letters, calls) = mpsc::unbounded_channel();
         runtime.spawn(carry_letters(
@@ -96,7 +106,7 @@ impl Couriers {
         ));
         Self {
             dispatch,
-            credentials,
+            carriers,
             events,
             runtime,
             accounts: HashMap::new(),
@@ -106,23 +116,32 @@ impl Couriers {
 
     /// Serves an account that has no courier yet.
     pub fn start(&mut self, account: &Account) {
-        let Some(credentials) = &self.credentials else {
-            return;
-        };
         if self.accounts.contains_key(&account.id) {
             return;
         }
-        let worker = Worker {
-            account: account.clone(),
-            dispatch: self.dispatch.clone(),
-            credentials: credentials.clone(),
-            events: self.events.clone(),
-        };
         let (jobs, drafts) = (Arc::new(Notify::new()), Arc::new(Notify::new()));
-        let tasks = [
-            self.runtime.spawn(worker.clone().carry_jobs(jobs.clone())),
-            self.runtime.spawn(worker.carry_drafts(drafts.clone())),
-        ];
+        let tasks = match &self.carriers {
+            Carriers::Servers(credentials) => {
+                let worker = Worker {
+                    account: account.clone(),
+                    dispatch: self.dispatch.clone(),
+                    credentials: credentials.clone(),
+                    events: self.events.clone(),
+                };
+                vec![
+                    self.runtime.spawn(worker.clone().carry_jobs(jobs.clone())),
+                    self.runtime.spawn(worker.carry_drafts(drafts.clone())),
+                ]
+            }
+            Carriers::Local(work) => {
+                let carrier = LocalCarrier {
+                    account: account.id.clone(),
+                    work: work.clone(),
+                    events: self.events.clone(),
+                };
+                vec![self.runtime.spawn(carrier.carry_jobs(jobs.clone()))]
+            }
+        };
         let courier = Courier {
             jobs,
             drafts,
@@ -168,6 +187,23 @@ impl Worker {
     async fn carry_jobs(self, call: Arc<Notify>) {
         go_round(&call, || async {
             let next = self.change_mail().await;
+            let halt = match &next {
+                // What rests after a failure is still held up by it.
+                Ok(Some(_)) => None,
+                Ok(None) => Some(None),
+                Err(error) => {
+                    let is_final = retry_at(error, 0, Utc::now()).is_none();
+                    Some(Some(if is_final {
+                        Halt::SignIn
+                    } else {
+                        Halt::NoAnswer
+                    }))
+                }
+            };
+            if let Some(halt) = halt {
+                let account = self.account.id.clone();
+                tell(&self.events, DispatchEvent::Halted(account, halt));
+            }
             let dispatch = self.dispatch.clone();
             let refusals = blocking(move || dispatch.refusals()).await;
             tell_of(&self.events, refusals.map(DispatchEvent::Carried));
@@ -178,7 +214,12 @@ impl Worker {
 
     async fn change_mail(&self) -> Result<Option<DateTime<Utc>>, MailError> {
         let credential = self.credentials.of(&self.account).await?;
-        self.dispatch.jobs.run(&self.account, &credential).await
+        let on_step = |_| {
+            let account = self.account.id.clone();
+            tell(&self.events, DispatchEvent::Stepped(account));
+        };
+        let jobs = &self.dispatch.jobs;
+        jobs.run_watched(&self.account, &credential, &on_step).await
     }
 
     async fn carry_drafts(self, call: Arc<Notify>) {
@@ -267,7 +308,7 @@ fn tell_of(events: &UnboundedSender<DispatchEvent>, event: Result<DispatchEvent,
     tell(events, event.unwrap_or_else(DispatchEvent::Failed));
 }
 
-fn tell(events: &UnboundedSender<DispatchEvent>, event: DispatchEvent) {
+pub(super) fn tell(events: &UnboundedSender<DispatchEvent>, event: DispatchEvent) {
     // The interface may be closing; then nobody has to know.
     let _closed = events.unbounded_send(event);
 }

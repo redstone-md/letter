@@ -149,10 +149,11 @@ impl Session {
 
     /// Sends the couriers off and shows what is written down.
     pub fn carry(&mut self, written: Option<Written>, cx: &mut Context<Self>) {
-        if let (Some(couriers), Some(written)) = (&self.couriers, written) {
+        if let Some(written) = written {
             for account in &written.accounts {
-                couriers.call_for_jobs(account);
+                self.call_for_jobs(account);
             }
+            self.look_at_running(cx);
         }
         self.reload(cx);
         // Mail in the trash stands in no place, and reading empties "From

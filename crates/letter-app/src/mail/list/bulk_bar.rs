@@ -9,7 +9,7 @@ use gpui::{
 use letter_mail::{FolderRole, MailChange};
 use rust_i18n::t;
 
-use super::{ListPane, question::Question};
+use super::ListPane;
 use crate::{
     session::Session,
     shared::{
@@ -62,13 +62,6 @@ impl ListPane {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
-        let is_asking = self.session.read(cx).question().is_some();
-        if is_asking && !self.is_asking {
-            // Enter says yes, wherever the keyboard was. When the button goes,
-            // the page has the focus again.
-            window.focus(&self.yes, cx);
-        }
-        self.is_asking = is_asking;
         let bar = self.bar(cx);
         if bar.is_none() || window.last_input_was_keyboard() {
             self.is_bar_moving = false;
@@ -89,9 +82,6 @@ impl ListPane {
 
     fn bar(&self, cx: &Context<Self>) -> Option<Div> {
         let session = self.session.read(cx);
-        if let Some(question) = session.question() {
-            return Some(self.asking(question, cx));
-        }
         let (count, beyond) = session.ticked_count()?;
         let palette = Palette::of(cx);
         let has_words = session.is_wide();
@@ -149,54 +139,6 @@ impl ListPane {
                 .child(div().flex_1())
                 .child(self.close_button(cx)),
         )
-    }
-
-    fn asking(&self, question: &Question, cx: &Context<Self>) -> Div {
-        let palette = Palette::of(cx);
-        let yes: Act = |session, cx| {
-            session.answer_question(cx);
-        };
-        let note = question
-            .whose()
-            .map(|whose| div().text_color(palette.bulk_muted).child(whose));
-        let text = div()
-            .min_w_0()
-            .flex_1()
-            .px(dp(12.))
-            .flex()
-            .flex_wrap()
-            .gap_x(dp(10.))
-            .whitespace_normal()
-            .child(
-                div()
-                    .font_weight(gpui::FontWeight::SEMIBOLD)
-                    .child(question.asks()),
-            )
-            .children(note);
-        let answers = div()
-            .flex()
-            .flex_none()
-            .items_center()
-            .child(
-                self.button("yes", None, question.verb(), Some("Enter"), yes, cx)
-                    .track_focus(&self.yes)
-                    .bg(palette.on_bulk.opacity(0.14))
-                    .mr(dp(6.)),
-            )
-            .child(self.close_button(cx));
-        let bar = bar(palette);
-        if self.session.read(cx).is_wide() {
-            bar.child(text).child(answers)
-        } else {
-            // The words need the whole width beside an open mail.
-            bar.h_auto()
-                .py(dp(8.))
-                .flex_col()
-                .items_stretch()
-                .gap(dp(6.))
-                .child(text.flex_none())
-                .child(answers.justify_end())
-        }
     }
 
     fn close_button(&self, cx: &Context<Self>) -> AnyElement {

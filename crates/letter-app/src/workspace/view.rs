@@ -12,6 +12,7 @@ use super::{
 use crate::{
     accounts::{AccountForm, HealthPage},
     attention::{DayShelf, FirstLookPage, LaterPage, NowPage, Sheets, UnclearPage},
+    bulk::progress_line,
     mail::{Composer, ListPane, Reader},
     messenger::ChatView,
     session::{Page, Session},
@@ -184,6 +185,7 @@ impl Render for Workspace {
                                     .flex()
                                     .flex_col()
                                     .child(div().flex_1().min_h_0().child(self.page(window, cx)))
+                                    .children(progress_line(&self.session, cx))
                                     .children(self.outbox_line(cx))
                                     .children(self.presence_line(cx))
                                     .children(

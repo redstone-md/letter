@@ -62,19 +62,7 @@ list:
     unseen: Unread
     move: Move
     to_inbox: To the inbox
-    for_ever: "%{account}. On the server too; it can be taken back for 10 seconds only."
-    several:
-      one: "%{count} mailbox"
-      few: "%{count} mailboxes"
-      many: "%{count} mailboxes"
     at_most: "At most %{count} mails can be decided on at once"
-    decided:
-      done: "Closed: %{count}"
-      later: "Put away: %{count}. Back %{date}"
-      needs_me: "Cases now: %{count}"
-      visible: "Mail like these stays visible: %{count}"
-      spam: "Marked as spam: %{count}"
-      not_spam: "Not spam: %{count}"
     too_late: Some of it was already deleted on the server.
     where: "Where to move %{count}?"
     find_folder: Name of the folder
@@ -83,30 +71,6 @@ list:
       one: "%{count} more folder"
       few: "%{count} more folders"
       many: "%{count} more folders"
-    ask:
-      archive: "Archive %{count}?"
-      trash: "Move %{count} to the trash?"
-      move: "Move %{count} to %{folder}?"
-      seen: "Mark %{count} as read?"
-      unseen: "Mark %{count} as unread?"
-      starred: "Change the star of %{count}?"
-      erase: "Delete %{count} for ever?"
-    verb:
-      archive: Archive
-      trash: Move to trash
-      move: Move
-      seen: Mark as read
-      unseen: Mark as unread
-      starred: Change
-      erase: Delete for ever
-    done:
-      archive: "Archived: %{count}"
-      trash: "Moved to the trash: %{count}"
-      move: "Moved to %{folder}: %{count}"
-      seen: "Marked as read: %{count}"
-      unseen: "Marked as unread: %{count}"
-      starred: "Star changed: %{count}"
-      erase: "Deleted: %{count}"
   chips:
     unread: Unread
     files: With files

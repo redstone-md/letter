@@ -1,11 +1,25 @@
 use letter_accounts::AccountId;
 use letter_mail::{DraftNews, MailChange, MailError, Outgoing};
 
+/// Why the changes of an account do not go out now. They go on by themselves
+/// when the cause is gone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Halt {
+    /// The network, or the server.
+    NoAnswer,
+    /// The password or the sign-in has to be given again.
+    SignIn,
+}
+
 /// What came of it, for the interface.
 #[derive(Debug)]
 pub enum DispatchEvent {
     /// A round of changes ended; lists may differ from what was wished.
     Carried(Vec<Refusal>),
+    /// A server answered one step of a job.
+    Stepped(AccountId),
+    /// `None` when nothing holds the account up any more.
+    Halted(AccountId, Option<Halt>),
     /// A round of the outbox ended.
     Posted {
         unsent: Vec<Outgoing>,

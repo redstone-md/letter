@@ -1,5 +1,5 @@
 //! Sample mail for `letter --demo`: twelve accounts, one of which cannot sign
-//! in, and a ticket among sixty notices of the same sender.
+//! in, a ticket among sixty notices of the same sender, and newsletters.
 
 use std::collections::HashMap;
 
@@ -23,6 +23,7 @@ mod samples;
 mod servers;
 #[cfg(test)]
 mod tests;
+mod weekly;
 mod world;
 
 pub use newsletter::Pictures;
@@ -69,6 +70,7 @@ pub fn fill(services: &Services) -> anyhow::Result<()> {
     }
     let notices = world::notices().chain(repeated::repeated());
     mails.extend(notices.map(|(name, letter)| world.letter(&name, &letter)));
+    mails.extend(weekly::mails(world.now));
     // Oldest first, so replies find the thread they belong to.
     mails.sort_by_key(|mail| mail.at);
     // What came last meets the decisions about earlier mail.

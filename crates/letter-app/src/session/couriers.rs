@@ -2,6 +2,7 @@
 
 use futures::channel::mpsc::{UnboundedReceiver, unbounded};
 use gpui::Context;
+use letter_accounts::AccountId;
 
 use super::{
     Session,
@@ -37,8 +38,17 @@ impl Session {
 
     pub(super) fn hear_dispatch(&mut self, event: DispatchEvent, cx: &mut Context<Self>) {
         match event {
+            DispatchEvent::Stepped(account) => {
+                self.note_halt(account, None);
+                self.look_at_running(cx);
+            }
+            DispatchEvent::Halted(account, halt) => {
+                self.note_halt(account, halt);
+                self.look_at_running(cx);
+            }
             DispatchEvent::Carried(refusals) => {
                 self.has_dispatch_failed = false;
+                self.look_at_running(cx);
                 if refusals.is_empty() {
                     return;
                 }
@@ -75,6 +85,13 @@ impl Session {
                     cx.notify();
                 }
             }
+        }
+    }
+
+    /// Marks and moves of this account are waiting.
+    pub fn call_for_jobs(&self, account: &AccountId) {
+        if let Some(couriers) = &self.couriers {
+            couriers.call_for_jobs(account);
         }
     }
 }

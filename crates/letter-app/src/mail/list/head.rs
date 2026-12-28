@@ -95,24 +95,7 @@ impl ListPane {
         let title = if session.is_messenger() {
             t!("view.messenger").into_owned()
         } else {
-            match &mail.scope {
-                MailScope::Role {
-                    account: None,
-                    role: FolderRole::Inbox,
-                } => t!("tree.all").into_owned(),
-                MailScope::Role { role, .. } => {
-                    t!(format!("folder.{}", role.as_str())).into_owned()
-                }
-                MailScope::Folder(id) => mail
-                    .folders
-                    .iter()
-                    .find(|folder| folder.id == *id)
-                    .map(|folder| folder.display_name.clone())
-                    .unwrap_or_default(),
-                MailScope::Place { .. } => t!("view.now").into_owned(),
-                MailScope::Spam { .. } => t!("folder.spam").into_owned(),
-                MailScope::Unread { .. } => t!("first_look.older").into_owned(),
-            }
+            session.scope_title()
         };
         let account = mail.account_filter.as_ref();
         let is_overview = matches!(
