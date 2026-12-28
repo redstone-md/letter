@@ -4,11 +4,13 @@
 //! `mail` exists so that `letter-mail` and `letter-attention` can speak about
 //! the same message without knowing each other. Only plain values belong there.
 
+mod folding;
 mod mail;
 mod paths;
 mod port_error;
 mod toml_file;
 
+pub use folding::fold;
 pub use mail::{
     account_id::AccountId,
     address::Address,
