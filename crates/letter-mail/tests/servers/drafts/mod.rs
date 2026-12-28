@@ -142,7 +142,11 @@ async fn the_server_holds_one_copy_without_the_large_file() {
 
     desk.save(id, 4, "Second");
     desk.drafts.close(id);
-    assert_eq!(desk.run(4).await.expect("a round"), DraftReport::default());
+    let uploaded = DraftReport {
+        has_uploaded: true,
+        ..DraftReport::default()
+    };
+    assert_eq!(desk.run(4).await.expect("a round"), uploaded);
     assert_eq!(on_server(&server).await, ["Second"]);
     assert_eq!(desk.listed().await, [(true, "Second".into())]);
 
