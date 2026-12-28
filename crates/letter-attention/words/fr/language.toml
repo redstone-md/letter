@@ -5,6 +5,12 @@ name = "French"
 trust = "partial"
 # Languages that Letter does not have look like this one.
 has_lookalikes = true
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "janvier", "janv", "février", "févr", "fév", "mars", "avril", "avr", "mai", "juin", "juillet", "juil", "août", "septembre", "sept", "octobre",
+  "oct", "novembre", "nov", "décembre", "déc",
+]
+weekdays = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 # Every letter outside a to z, small.
 letters = "àâæçéèêëîïôœùûüÿ"
 # The most frequent words of the language, the most frequent first.
@@ -29,7 +35,18 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "compte", "facture", "paiement", "commande", "contrat", "livraison", "rendez-vous", "bloqué",
-  "suspendu", "résilié", "résiliation", "échéance", "relance", "confirmation", "abonnement",
-  "impayé", "impayée", "fermé", "supprimé",
+  "compte", "facture", "factures", "paiement", "règlement", "commande", "contrat", "livraison", "rendez-vous", "bloqué", "suspendu", "suspension",
+  "résilié", "résiliation", "échéance", "relance", "rappel", "confirmation", "abonnement", "impayé", "impayée", "fermé", "supprimé", "expiré",
+  "expiration", "renouvellement", "coupure", "convocation", "réunion", "dossier", "demande", "réponse", "attestation", "justificatif",
+  "justificatifs", "signature", "devis", "réservation", "inscription", "annulation", "annulé", "refusé", "rejeté", "prélèvement", "virement",
+  "remboursement", "loyer", "assurance", "mutuelle", "impôts", "urgent", "veuillez", "merci", "bonjour", "cordialement", "madame", "monsieur",
+  "service", "client", "votre", "vos", "notre", "avis", "mise", "demeure", "pièce", "pièces", "jointe", "jointes", "ci", "joint", "hui",
+  "sauvegarde", "échec", "erreur", "panne", "alerte", "mot", "passe", "janvier", "février", "avril", "juillet", "août", "septembre", "octobre",
+  "novembre", "décembre", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "oui", "non", "merci", "beaucoup", "bien", "parfait", "super", "top", "génial", "entendu", "compris", "reçu", "noté", "accord",
+  "ça", "marche", "va", "convient", "me", "pas", "de", "souci", "problème", "avec", "plaisir", "bonjour", "bonsoir", "salut", "à", "bientôt", "demain",
+  "plus", "tard", "toi", "vous", "bises", "bisous", "cordialement", "bon", "très", "volontiers", "je", "confirme", "validé", "et",
 ]
