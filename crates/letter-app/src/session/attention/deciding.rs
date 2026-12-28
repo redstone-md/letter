@@ -1,13 +1,18 @@
 //! Commands on their way: the item leaves the screen at once, the files and the
 //! server follow.
 
+use std::{collections::HashSet, time::Duration};
+
 use gpui::Context;
-use letter_attention::ReturnItem;
+use letter_attention::{MessageKey, ReturnItem, UnclearGroup};
 use letter_mail::MessageId;
 use tokio::task::spawn_blocking;
 
 use super::super::{Session, attention_state::Done};
 use crate::app::triage::{Command, Move};
+
+/// The mail that a decision reaches is judged again within this time.
+const JUDGING: Duration = Duration::from_secs(8);
 
 impl Session {
     /// Carries out `decide`, also for a mail that left the list of a folder as
@@ -36,6 +41,10 @@ impl Session {
             self.attention.board = board.into();
             cx.notify();
         }
+        let group = match command {
+            Command::StayVisible => self.group_of(&item),
+            _ => Vec::new(),
+        };
         self.attention.started += 1;
         let number = self.attention.started;
         let returning = item.clone();
@@ -43,7 +52,7 @@ impl Session {
         self.keep_command(number, listed, returning);
         let desk = self.services.desk.clone();
         let decided = item.clone();
-        let carry_out = move || desk.decisions.carry_out(decided, command);
+        let carry_out = move || desk.decisions.carry_out_in_group(decided, command, &group);
         let work = async move { Ok(spawn_blocking(carry_out).await??) };
         self.run(work, cx, move |session, receipt, cx| {
             session.attention.leaving.remove(&item);
@@ -54,13 +63,59 @@ impl Session {
             match receipt {
                 Some(receipt) if is_recalled => session.take_back(Done { number, receipt }, cx),
                 Some(receipt) => {
-                    session.announce_command(&receipt, who.as_deref(), cx);
+                    session.keep_out(&receipt.reached, cx);
+                    // The bar speaks of the last key, whatever ends last.
+                    if number == session.attention.started {
+                        session.announce_command(&receipt, who.as_deref(), cx);
+                    }
                     session.attention.done.push(Done { number, receipt });
                 }
                 None => session.attention.returning = Some(item),
             }
             session.reload_board(cx);
         });
+    }
+
+    /// The mails that share a line with this one because each of their texts
+    /// is new or the same.
+    fn group_of(&self, item: &ReturnItem) -> Vec<MessageKey> {
+        let entry = self.attention.unclear_entry(item);
+        let entry = entry.filter(|entry| {
+            matches!(
+                entry.group,
+                Some(UnclearGroup::Text(_) | UnclearGroup::FirstSeen(_))
+            )
+        });
+        entry.map_or_else(Vec::new, |entry| {
+            entry.rows.iter().map(|row| row.key.clone()).collect()
+        })
+    }
+
+    /// Takes what a decision reached off the screen while it is judged again.
+    /// Whatever still asks for the user afterwards is back after a moment.
+    fn keep_out(&mut self, reached: &[MessageKey], cx: &mut Context<Self>) {
+        let entries = self.attention.board.unclear.entries.iter();
+        let shown: HashSet<_> = entries
+            .flat_map(|entry| &entry.rows)
+            .map(|row| &row.key)
+            .collect();
+        let hidden = reached.iter().filter(|key| shown.contains(key));
+        let items: Vec<_> = hidden.cloned().map(ReturnItem::Mail).collect();
+        if items.is_empty() {
+            return;
+        }
+        self.attention.leaving.extend(items.iter().cloned());
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(JUDGING).await;
+            this.update(cx, |session, cx| {
+                for item in &items {
+                    session.attention.leaving.remove(item);
+                }
+                session.reload_board(cx);
+            })
+            .ok();
+        })
+        .detach();
     }
 
     fn keep_command(&mut self, number: u64, listed: Option<MessageId>, item: ReturnItem) {
@@ -90,6 +145,10 @@ impl Session {
     }
 
     fn take_back(&mut self, done: Done, cx: &mut Context<Self>) {
+        for key in &done.receipt.reached {
+            let item = ReturnItem::Mail(key.clone());
+            self.attention.leaving.remove(&item);
+        }
         let desk = self.services.desk.clone();
         let taken = done.receipt.clone();
         let undo = move || desk.decisions.undo(&taken);

@@ -4,14 +4,17 @@ use std::{collections::HashSet, sync::Arc};
 
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::AccountId;
-use letter_attention::{CaseState, Ledger, MessageKey, Place};
-use letter_mail::{Intake, MailError, MailScope, MailStore, MessageId, Origin, Placer};
+use letter_attention::{CaseState, Ledger, MessageKey, Place, REASON};
+use letter_mail::{Intake, ListCursor, MailError, MailScope, MailStore, MessageId, Origin, Placer};
 use letter_work::WorkStore;
 
 use super::{Fault, affected::Affected};
 
 /// Messages that are handled before others get a turn.
 const BATCH: usize = 200;
+/// Messages that are judged between two looks at what else is wanted. The user
+/// must not notice it when he decides meanwhile.
+const STEP: usize = 20;
 /// Judging a message may touch others. A chain that does not end by itself
 /// goes on at the next call.
 const MOST_ROUNDS: usize = 50;
@@ -72,18 +75,30 @@ impl Repair {
     pub fn settle(&self) -> Result<usize, Fault> {
         let mut handled = 0;
         for _ in 0..MOST_ROUNDS {
-            let keys = self.affected.take(BATCH);
-            if keys.is_empty() {
-                return Ok(handled);
-            }
-            handled += keys.len();
-            if let Err(fault) = self.place_again(&keys) {
-                self.affected.put_back(keys);
-                return Err(fault);
+            match self.judge_some(BATCH)? {
+                0 => return Ok(handled),
+                judged => handled += judged,
             }
         }
         self.affected.remind();
         Ok(handled)
+    }
+
+    /// `settle` for a few messages, so that whoever waits gets a turn. Asks for
+    /// another round when more is left.
+    pub fn settle_some(&self) -> Result<usize, Fault> {
+        let judged = self.judge_some(STEP)?;
+        self.affected.remind();
+        Ok(judged)
+    }
+
+    fn judge_some(&self, limit: usize) -> Result<usize, Fault> {
+        let keys = self.affected.take(limit);
+        if let Err(fault) = self.place_again(&keys) {
+            self.affected.put_back(keys);
+            return Err(fault);
+        }
+        Ok(keys.len())
     }
 
     pub fn place_again(&self, keys: &[MessageKey]) -> Result<(), Fault> {
@@ -97,6 +112,11 @@ impl Repair {
         self.affected.add(keys);
     }
 
+    /// `later` for what a decision of the user reaches: he looks at it.
+    pub fn soon(&self, keys: Vec<MessageKey>) {
+        self.affected.add_pressing(keys);
+    }
+
     /// Synchronisation may drop a message that was found a moment ago. One that
     /// is gone needs no place.
     fn place(&self, id: MessageId, origin: Origin) -> Result<(), Fault> {
@@ -106,10 +126,22 @@ impl Repair {
         }
     }
 
-    /// Lets every message in Unclear be judged again, for one account.
+    /// Lets every message that asks for the user be judged again, for one
+    /// account. Open cases come first and then what names a loss or a date: a
+    /// demand must not wait behind a thousand notices.
     pub fn doubt(&self, account: &AccountId) -> Result<(), Fault> {
-        let keys = self.standing_in(Place::Unclear, Some(account))?;
-        self.affected.add(keys);
+        let words = [r#""rule":"loss""#, r#""rule":"date_and_request""#];
+        let (top, demands) = (ListCursor::TOP, (REASON, words));
+        let demands = self
+            .store
+            .list_saying(Place::Unclear, top, demands, COMPARED)?;
+        let demands = demands.into_iter().map(|row| row.key);
+        self.affected
+            .add_pressing(self.standing_in(Place::NeedsMe, Some(account))?);
+        self.affected
+            .add_pressing(demands.filter(|key| key.account() == account));
+        self.affected
+            .add(self.standing_in(Place::Unclear, Some(account))?);
         Ok(())
     }
 
@@ -174,11 +206,16 @@ impl Repair {
             if fresh.is_empty() {
                 return Ok(handled.len());
             }
-            each(fresh, |id| match self.store.origin_of(id) {
-                Ok(origin) => self.place(id, origin),
-                Err(MailError::MessageNotFound(_)) => Ok(()),
-                Err(error) => Err(error.into()),
-            })?;
+            each(fresh, |id| self.examine(id))?;
+        }
+    }
+
+    /// Takes a message where it was left off, as a new one when it was new.
+    pub fn examine(&self, id: MessageId) -> Result<(), Fault> {
+        match self.store.origin_of(id) {
+            Ok(origin) => self.place(id, origin),
+            Err(MailError::MessageNotFound(_)) => Ok(()),
+            Err(error) => Err(error.into()),
         }
     }
 }

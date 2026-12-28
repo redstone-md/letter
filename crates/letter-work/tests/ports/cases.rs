@@ -62,6 +62,26 @@ fn the_same_notice_in_two_accounts_is_one_case() {
 }
 
 #[test]
+fn the_same_mail_of_another_account_is_found_in_a_case_until_it_is_long_closed() {
+    let store = store();
+    let id = opened(&store);
+    let twin = key_in("billing@example.net", 1);
+    let found = |since| {
+        let case = store.case_of_copy(&twin, since).expect("read");
+        case.map(|case| case.id)
+    };
+    assert_eq!(found(hour(0)), Some(id));
+    let other = key_in("billing@example.net", 2);
+    assert_eq!(store.case_of_copy(&other, hour(0)).expect("read"), None);
+
+    store
+        .set_state(id, CaseState::Done, ClosedBy::You, hour(6))
+        .expect("close");
+    assert_eq!(found(hour(5)), Some(id));
+    assert_eq!(found(hour(7)), None);
+}
+
+#[test]
 fn a_repeated_analysis_never_reopens_what_the_user_closed() {
     let store = store();
     let id = opened(&store);

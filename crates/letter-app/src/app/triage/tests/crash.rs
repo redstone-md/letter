@@ -150,6 +150,7 @@ fn a_decision_that_was_only_written_down_is_followed_at_the_next_start() {
     let desk = bench.start();
     let since = before - TimeDelta::minutes(1);
     desk.decisions.follow_since(since).expect("followed");
+    desk.repair.settle().expect("settled");
 
     assert_eq!(bench.place(hello), Place::Spam);
 }

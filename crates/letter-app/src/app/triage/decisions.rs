@@ -54,6 +54,17 @@ impl Decisions {
     }
 
     pub fn carry_out(&self, item: ReturnItem, command: Command) -> Result<Receipt, Fault> {
+        self.carry_out_in_group(item, command, &[])
+    }
+
+    /// `carry_out` for a mail that stands in one line with others: "stay
+    /// visible" speaks of every text in that line, as its number does.
+    pub fn carry_out_in_group(
+        &self,
+        item: ReturnItem,
+        command: Command,
+        group: &[MessageKey],
+    ) -> Result<Receipt, Fault> {
         let _turn = self.turn.lock().unwrap_or_else(PoisonError::into_inner);
         let now = Utc::now();
         let case = self.case_of(&item)?;
@@ -70,6 +81,7 @@ impl Decisions {
             message: messages.last().cloned(),
             reach: Vec::new(),
             alike: 0,
+            reached: Vec::new(),
             moves: Vec::new(),
             before: Before {
                 cases: match &case {
@@ -83,7 +95,7 @@ impl Decisions {
             command,
             item,
         };
-        if let Err(fault) = self.write(&mut receipt, case.as_ref(), now) {
+        if let Err(fault) = self.write(&mut receipt, case.as_ref(), group, now) {
             // The item comes back on the screen, so it must not be half settled.
             if let Err(error) = self.restore(&receipt, now) {
                 tracing::error!(%error, "a command was carried out in part");
@@ -101,6 +113,7 @@ impl Decisions {
         &self,
         receipt: &mut Receipt,
         case: Option<&Case>,
+        group: &[MessageKey],
         now: DateTime<Utc>,
     ) -> Result<(), Fault> {
         match receipt.command.clone() {
@@ -129,9 +142,15 @@ impl Decisions {
                 self.decide_all(receipt, Act::NotACase, text, now)
             }
             Command::StayVisible => {
-                let widest = self.reach(receipt)?.map(|reach| reach.visible());
+                let mut wide = self.texts_of(group)?;
+                if wide.is_empty() {
+                    let reach = self.reach(receipt)?;
+                    wide.extend(reach.and_then(|reach| reach.visible()));
+                }
                 self.decide_mails(receipt, Act::StayVisible, now)?;
-                self.decide_all(receipt, Act::StayVisible, widest.flatten(), now)?;
+                for target in wide {
+                    self.decide_all(receipt, Act::StayVisible, Some(target), now)?;
+                }
                 self.teach(receipt, Verdict::Wanted)
             }
             Command::Spam => {

@@ -15,6 +15,15 @@ pub trait Ledger: Send + Sync {
 
     fn case_of(&self, message: &MessageKey) -> Result<Option<Case>, PortError>;
 
+    /// The case of the same mail in any account, an open one first. A closed
+    /// one counts when that happened since the given date. It is asked for
+    /// every mail that would open a case, so it must not read all of them.
+    fn case_of_copy(
+        &self,
+        message: &MessageKey,
+        closed_since: DateTime<Utc>,
+    ) -> Result<Option<Case>, PortError>;
+
     /// The newest case of the party with this number, in any state.
     fn case_numbered(&self, party: &Party, number: &str) -> Result<Option<Case>, PortError>;
 

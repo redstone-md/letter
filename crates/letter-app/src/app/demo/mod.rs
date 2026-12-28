@@ -283,6 +283,8 @@ impl World<'_> {
                 self.services.desk.decisions.carry_out(item, command)?;
             }
         }
+        // What the decisions reach is done before the window opens.
+        self.services.desk.catch_up()?;
         Ok(())
     }
 }

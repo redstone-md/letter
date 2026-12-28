@@ -1,7 +1,7 @@
 use letter_core::{Place, PortError};
 
 use crate::domain::{
-    message::PendingMessage,
+    message::{MessageId, PendingMessage},
     placement::{AnalysisRecord, Origin},
 };
 
@@ -22,8 +22,8 @@ pub trait Intake: Send + Sync {
     /// so that only newer rules try it again.
     fn rule_version(&self) -> u32;
 
-    /// Decides the place. An error leaves the message waiting in Unclear; it
-    /// is tried again at the next start or balance check.
+    /// Decides the place. An error leaves the message waiting in Unclear, and
+    /// `stalled` hears of it.
     fn pending(
         &self,
         message: &PendingMessage,
@@ -39,6 +39,11 @@ pub trait Intake: Send + Sync {
     ) -> Result<(), PortError> {
         Ok(())
     }
+
+    /// The message, its record or its alert could not be stored. It is tried
+    /// again at the next start or balance check at the latest; whoever can do
+    /// it sooner notes the message here. The default does nothing.
+    fn stalled(&self, _id: MessageId) {}
 }
 
 /// Leaves every message where unanalysed mail stands: visible, in Unclear.

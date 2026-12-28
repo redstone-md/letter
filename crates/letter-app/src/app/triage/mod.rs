@@ -18,11 +18,13 @@ mod evidence;
 mod fault;
 mod intake;
 mod kept;
+mod learning;
 mod mailbox_notes;
 mod new_date;
 mod prospect;
 mod reach;
 mod repair;
+mod stalled;
 #[cfg(test)]
 mod tests;
 mod undo;
@@ -115,6 +117,22 @@ impl Desk {
             }
         }
         Balance::check(&self.store, &self.repair)
+    }
+
+    /// Examines what failed before and is due. True when some of it stands in
+    /// its place now.
+    fn try_again(&self) -> Result<bool, Fault> {
+        let stalled = &self.intake.stalled;
+        for id in stalled.due() {
+            if let Err(error) = self.repair.examine(id) {
+                // It noted itself again.
+                tracing::debug!(%error, "a message still waits");
+            }
+        }
+        let was_examined = stalled.tried();
+        // Judgements that failed with it wait for a sign.
+        self.affected.remind();
+        Ok(was_examined)
     }
 
     /// Analyses everything that waits, at once. For the demo and for tests.

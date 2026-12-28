@@ -73,15 +73,17 @@ impl Placer {
         origin: impl Fn(MessageId) -> Result<Origin, MailError>,
     ) -> Result<Vec<(MessageId, Place)>, MailError> {
         let mut places = Vec::with_capacity(messages.len());
+        let mut trouble = None;
         for Fresh { id, raw } in messages {
-            let placed = origin(id).and_then(|origin| self.place_with(id, origin, raw));
-            match placed {
+            match self.place_with(id, || origin(id), raw) {
                 Ok(place) => places.push((id, place)),
                 Err(MailError::MessageNotFound(_)) => {}
-                Err(error) => return Err(error),
+                // The rest is tried all the same: each of them that fails is
+                // noted, and none may be forgotten because of another.
+                Err(error) => trouble = trouble.or(Some(error)),
             }
         }
-        Ok(places)
+        trouble.map_or(Ok(places), Err)
     }
 
     /// Places one message and returns where it stands now. It blocks, and an
@@ -89,10 +91,23 @@ impl Placer {
     ///
     /// A message whose alert did not go out yet is new, whatever `origin` says.
     pub fn place(&self, id: MessageId, origin: Origin) -> Result<Place, MailError> {
-        self.place_with(id, origin, None)
+        self.place_with(id, || Ok(origin), None)
     }
 
     fn place_with(
+        &self,
+        id: MessageId,
+        origin: impl FnOnce() -> Result<Origin, MailError>,
+        raw: Option<Arc<[u8]>>,
+    ) -> Result<Place, MailError> {
+        let placed = origin().and_then(|origin| self.go_through(id, origin, raw));
+        if !matches!(placed, Ok(_) | Err(MailError::MessageNotFound(_))) {
+            self.intake.stalled(id);
+        }
+        placed
+    }
+
+    fn go_through(
         &self,
         id: MessageId,
         origin: Origin,
@@ -116,6 +131,7 @@ impl Placer {
             Ok(Ok(record)) => record,
             Ok(Err(error)) => {
                 tracing::warn!(%error, id = id.0, "a message waits for its analysis");
+                self.intake.stalled(id);
                 return self.store.place_of(id);
             }
             Err(_) => {
@@ -133,7 +149,8 @@ impl Placer {
             Ok(()) if origin == Origin::New => self.store.mark_announced(id)?,
             Ok(()) => {}
             Err(error) => {
-                tracing::warn!(%error, id = id.0, "an alert waits for the next check");
+                tracing::warn!(%error, id = id.0, "an alert waits");
+                self.intake.stalled(id);
             }
         }
         Ok(record.place)

@@ -11,6 +11,7 @@ use super::{
     Fault,
     command::{Command, Move, Receipt},
     decisions::Decisions,
+    reach::Reach,
     repair::Repair,
 };
 
@@ -20,12 +21,13 @@ const PAGE: usize = 200;
 pub(super) const JOURNAL: usize = 10_000;
 
 impl Decisions {
-    /// Judges again everything the command or its undo reaches.
+    /// Judges the mail of the command or its undo again. Everything else that
+    /// it reaches follows in the background: the user waits for the bar, and a
+    /// decision about a text may reach thousands of mails.
     pub(super) fn follow(&self, receipt: &Receipt) -> Result<(), Fault> {
         self.repair.place_again(&receipt.before.messages)?;
         if receipt.command == Command::AlwaysForward {
             // It speaks of mail to come. Old copies would all open cases.
-            self.repair.settle()?;
             return Ok(());
         }
         for target in &receipt.reach {
@@ -33,13 +35,15 @@ impl Decisions {
                 self.judge_again(target, Utc::now())?;
             }
         }
-        self.repair.settle()?;
         Ok(())
     }
 
     pub(super) fn judge_again(&self, target: &Target, now: DateTime<Utc>) -> Result<(), Fault> {
         match self.reached(target)? {
-            Some(keys) => self.repair.place_again(&keys),
+            Some(keys) => {
+                self.repair.soon(keys);
+                Ok(())
+            }
             // Nothing leads to these messages, so every one is looked at.
             None => self.repair.judge_since(now - Repair::RULES_REACH),
         }
@@ -62,7 +66,6 @@ impl Decisions {
                 self.judge_again(&line.content.target, Utc::now())?;
             }
         }
-        self.repair.settle()?;
         Ok(())
     }
 
@@ -81,6 +84,19 @@ impl Decisions {
         }
     }
 
+    /// The text of each of these mails, every one once.
+    pub(super) fn texts_of(&self, keys: &[MessageKey]) -> Result<Vec<Target>, Fault> {
+        let mut texts = Vec::new();
+        for key in keys {
+            let Some(id) = self.store.ids_of(key)?.first().copied() else {
+                continue;
+            };
+            let text = Reach::of(&self.store, id)?.and_then(|reach| reach.text());
+            texts.extend(text.filter(|text| !texts.contains(text)));
+        }
+        Ok(texts)
+    }
+
     /// Many copies of one text may each have opened a case. What the user says
     /// about the text settles those that hold nothing else, or sixty notices
     /// would have to be settled one by one. A case with a date or a stated loss
@@ -90,8 +106,11 @@ impl Decisions {
             return Ok(());
         };
         let reached = self.reached(target)?.unwrap_or_default();
-        receipt.alike = reached.len();
         let alike: HashSet<_> = reached.iter().collect();
+        let known: HashSet<_> = receipt.reached.iter().cloned().collect();
+        let further = reached.iter().filter(|key| !known.contains(*key));
+        receipt.reached.extend(further.cloned());
+        receipt.alike = receipt.reached.len();
         for key in &reached {
             let Some(case) = self.work.case_of(key)? else {
                 continue;

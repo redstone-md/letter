@@ -36,6 +36,11 @@ pub struct ListCursor {
 }
 
 impl ListCursor {
+    /// Above the first row.
+    pub const TOP: Self = Self {
+        id: MessageId(i64::MAX),
+    };
+
     pub fn below(row: &MessageSummary) -> Self {
         // Ids follow the date, so the id alone is the position.
         Self { id: row.id }

@@ -21,6 +21,14 @@ impl Ledger for WorkStore {
         self.read(|work| Cases(work).of(message))
     }
 
+    fn case_of_copy(
+        &self,
+        message: &MessageKey,
+        closed_since: DateTime<Utc>,
+    ) -> Result<Option<Case>, PortError> {
+        self.read(|work| Cases(work).of_copy(message, closed_since))
+    }
+
     fn case_numbered(&self, party: &Party, number: &str) -> Result<Option<Case>, PortError> {
         self.read(|work| Cases(work).numbered(party, number))
     }

@@ -148,16 +148,8 @@ fn a_line_of_the_journal_is_taken_back() {
     assert_eq!(bench.cases(CaseState::NeedsMe).len(), 1);
 }
 
-/// The provider matters, so every undecided notice about an own server is a
-/// case at first.
-#[test]
-fn one_decision_settles_all_copies_of_a_notice_and_never_the_ticket() {
-    let bench = Bench::new();
-    let server = OwnObject {
-        kind: ObjectKind::Host,
-        value: "web-1".into(),
-    };
-    bench.work.save_own_object(&server).expect("saved");
+/// The user said that this provider runs his servers.
+fn host_matters(bench: &Bench) {
     let host = Organisation {
         id: OrganisationId::new("host-nord.example"),
         name: "Host Nord".into(),
@@ -169,6 +161,19 @@ fn one_decision_settles_all_copies_of_a_notice_and_never_the_ticket() {
         answer_way: AnswerWay::Unknown,
     };
     bench.work.save_organisation(&host).expect("saved");
+}
+
+/// The provider matters, so every undecided notice about an own server is a
+/// case at first.
+#[test]
+fn one_decision_settles_all_copies_of_a_notice_and_never_the_ticket() {
+    let bench = Bench::new();
+    let server = OwnObject {
+        kind: ObjectKind::Host,
+        value: "web-1".into(),
+    };
+    bench.work.save_own_object(&server).expect("saved");
+    host_matters(&bench);
     let desk = bench.start();
     let notices: Vec<_> = (1..=12)
         .map(|hours| bench.receive(HOST, "web-1", NOTICE, TimeDelta::hours(hours)))
@@ -181,11 +186,55 @@ fn one_decision_settles_all_copies_of_a_notice_and_never_the_ticket() {
     let receipt = desk.decisions.carry_out(item, Command::StayVisible);
     let receipt = receipt.expect("carried out");
     assert_eq!(receipt.alike, 12);
+    // The decision and its own mail are done; whoever pressed the key does not
+    // wait for the others.
+    assert_eq!(bench.place(notices[3]), Place::Ordinary);
+    let waits = |id: &MessageId| bench.place(*id) != Place::Ordinary;
+    assert!(notices.iter().any(waits));
+    desk.repair.settle().expect("settled");
     assert!(notices.iter().all(|id| bench.place(*id) == Place::Ordinary));
     assert_eq!(bench.place(ticket), Place::NeedsMe);
     bench.assert_balance(&desk);
 
     desk.decisions.undo(&receipt).expect("taken back");
+    desk.repair.settle().expect("settled");
     assert_eq!(bench.cases(CaseState::NeedsMe).len(), 13);
     bench.assert_balance(&desk);
+}
+
+/// While the history is short every text of a party is new, and all of them are
+/// one line. Its number and the number in the bar are the same.
+#[test]
+fn a_line_of_new_texts_is_settled_as_a_whole() {
+    let bench = Bench::new();
+    let short = Utc::now() - TimeDelta::days(5);
+    let id = AccountId::from_address(ME);
+    bench.work.set_read_back_to(&id, short).expect("noted");
+    host_matters(&bench);
+    let desk = bench.start();
+    let texts = [
+        "A new address was added to the zone by itself.",
+        "A certificate was renewed by itself.",
+        "The backup of tonight is complete.",
+    ];
+    let mails = [1, 2, 3].map(|hour| {
+        let text = texts[hour - 1];
+        bench.receive(HOST, "Notice", text, TimeDelta::hours(hour as i64))
+    });
+    desk.catch_up().expect("caught up");
+    assert_eq!(mails.map(|id| bench.place(id)), [Place::Unclear; 3]);
+    let keys = mails.map(|id| bench.key(id));
+
+    let item = ReturnItem::Mail(keys[0].clone());
+    let receipt = desk
+        .decisions
+        .carry_out_in_group(item, Command::StayVisible, &keys)
+        .expect("carried out");
+
+    assert_eq!(receipt.alike, 3);
+    desk.repair.settle().expect("settled");
+    assert_eq!(mails.map(|id| bench.place(id)), [Place::Ordinary; 3]);
+    desk.decisions.undo(&receipt).expect("taken back");
+    desk.repair.settle().expect("settled");
+    assert_eq!(mails.map(|id| bench.place(id)), [Place::Unclear; 3]);
 }

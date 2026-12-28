@@ -37,6 +37,32 @@ impl Ledger for Book {
         Ok(self.find(|case| case.messages.contains(message)))
     }
 
+    fn case_of_copy(
+        &self,
+        message: &MessageKey,
+        since: DateTime<Utc>,
+    ) -> Result<Option<Case>, PortError> {
+        let stamp = |key: &MessageKey| {
+            let text = key.to_string();
+            let stamp = text.split_once('|').map(|(stamp, _)| stamp.to_owned());
+            stamp.filter(|stamp| !stamp.starts_with("gm:"))
+        };
+        let Some(wanted) = stamp(message) else {
+            return Ok(None);
+        };
+        for state in [CaseState::NeedsMe, CaseState::Later, CaseState::Done] {
+            let cases = self.cases(state, since)?;
+            let has_copy = |case: &Case| {
+                let mut members = case.messages.iter();
+                members.any(|member| stamp(member).as_ref() == Some(&wanted))
+            };
+            if let Some(case) = cases.into_iter().find(has_copy) {
+                return Ok(Some(case));
+            }
+        }
+        Ok(None)
+    }
+
     fn case_numbered(&self, party: &Party, number: &str) -> Result<Option<Case>, PortError> {
         Ok(self.find(|case| {
             case.content.party == *party && case.content.case_number.as_deref() == Some(number)

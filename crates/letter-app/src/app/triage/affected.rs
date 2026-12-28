@@ -12,39 +12,74 @@ use tokio::sync::Notify;
 /// touched is judged once.
 #[derive(Default)]
 pub struct Affected {
-    keys: Mutex<HashSet<MessageKey>>,
+    waiting: Mutex<Waiting>,
     arrived: Notify,
+}
+
+#[derive(Default)]
+struct Waiting {
+    /// Mail that the user waits for, or that may be urgent.
+    pressing: HashSet<MessageKey>,
+    others: HashSet<MessageKey>,
+}
+
+impl Waiting {
+    fn len(&self) -> usize {
+        self.pressing.len() + self.others.len()
+    }
+
+    fn take_from(keys: &mut HashSet<MessageKey>, limit: usize) -> Vec<MessageKey> {
+        let taken: Vec<_> = keys.iter().take(limit).cloned().collect();
+        for key in &taken {
+            keys.remove(key);
+        }
+        taken
+    }
 }
 
 impl Affected {
     pub fn add(&self, keys: impl IntoIterator<Item = MessageKey>) {
-        let mut standing = self.keys();
-        let before = standing.len();
-        standing.extend(keys);
-        if standing.len() > before {
-            self.arrived.notify_one();
-        }
+        self.change(|waiting| {
+            for key in keys {
+                if !waiting.pressing.contains(&key) {
+                    waiting.others.insert(key);
+                }
+            }
+        });
     }
 
-    /// Takes at most so many.
+    /// Adds what is judged before everything else that waits.
+    pub fn add_pressing(&self, keys: impl IntoIterator<Item = MessageKey>) {
+        self.change(|waiting| {
+            for key in keys {
+                waiting.others.remove(&key);
+                waiting.pressing.insert(key);
+            }
+        });
+    }
+
+    /// Takes at most so many, the pressing ones first.
     pub fn take(&self, limit: usize) -> Vec<MessageKey> {
-        let mut standing = self.keys();
-        let taken: Vec<_> = standing.iter().take(limit).cloned().collect();
-        for key in &taken {
-            standing.remove(key);
-        }
+        let mut waiting = self.waiting();
+        let mut taken = Waiting::take_from(&mut waiting.pressing, limit);
+        let rest = limit - taken.len();
+        taken.extend(Waiting::take_from(&mut waiting.others, rest));
         taken
     }
 
     /// Keeps keys for the next time without asking for it now, because the same
     /// trouble would meet them at once.
     pub fn put_back(&self, keys: Vec<MessageKey>) {
-        self.keys().extend(keys);
+        self.waiting().others.extend(keys);
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.waiting().len() == 0
     }
 
     /// Asks for another round when something is left.
     pub fn remind(&self) {
-        if !self.keys().is_empty() {
+        if !self.is_empty() {
             self.arrived.notify_one();
         }
     }
@@ -54,7 +89,16 @@ impl Affected {
         self.arrived.notified().await;
     }
 
-    fn keys(&self) -> MutexGuard<'_, HashSet<MessageKey>> {
-        self.keys.lock().unwrap_or_else(PoisonError::into_inner)
+    fn change(&self, change: impl FnOnce(&mut Waiting)) {
+        let mut waiting = self.waiting();
+        let before = waiting.len();
+        change(&mut waiting);
+        if waiting.len() > before {
+            self.arrived.notify_one();
+        }
+    }
+
+    fn waiting(&self) -> MutexGuard<'_, Waiting> {
+        self.waiting.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }

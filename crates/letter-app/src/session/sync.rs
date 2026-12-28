@@ -187,6 +187,10 @@ impl Session {
                 }
                 Event::Desk(event) => match event {
                     DeskEvent::Changed => has_new_mail = true,
+                    DeskEvent::Stalled(count) => {
+                        self.presence.stalled = count;
+                        has_news = true;
+                    }
                     DeskEvent::Learnt(account) => self.replace_account(*account),
                     DeskEvent::Minute => {
                         self.health.refresh(now);

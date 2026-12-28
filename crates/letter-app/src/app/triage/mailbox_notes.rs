@@ -1,20 +1,17 @@
-//! What a mailbox has taught so far: how far back it was read, and how its
-//! server signs what it checked.
+//! What a mailbox has taught so far: how far back it was read.
 
 use std::sync::Arc;
 
 use chrono::{DateTime, TimeDelta, Utc};
-use letter_accounts::{AccountId, LearntResults, ResultServerSurvey};
+use letter_accounts::AccountId;
 use letter_attention::History;
-use letter_mail::{FolderRole, MailScope, MailStore};
+use letter_mail::{FolderRole, MailStore};
 use letter_work::WorkStore;
 
 use super::Fault;
 
 /// With this much history a new text is worth a row of its own (5.5).
 const LONG_HISTORY: TimeDelta = TimeDelta::days(90);
-/// Messages that are asked how their server signs.
-const ASKED: usize = 300;
 
 pub struct MailboxNotes {
     store: Arc<MailStore>,
@@ -69,24 +66,5 @@ impl MailboxNotes {
             }
         }
         Ok(has_any.then_some(newest))
-    }
-
-    /// How the server of a mailbox signs its checks, once enough mail is here.
-    pub fn survey(&self, account: &AccountId) -> Result<Option<LearntResults>, Fault> {
-        let scope = MailScope::Role {
-            account: Some(account.clone()),
-            role: FolderRole::Inbox,
-        };
-        let mut survey = ResultServerSurvey::default();
-        for row in self.store.list(&scope, ASKED)? {
-            if row.outgoing {
-                continue;
-            }
-            survey.observe(&self.store.content(row.id)?.trace);
-            if let Some(learnt) = survey.outcome() {
-                return Ok(Some(learnt));
-            }
-        }
-        Ok(None)
     }
 }

@@ -98,21 +98,11 @@ impl Joined {
         since: DateTime<Utc>,
         ledger: &dyn Ledger,
     ) -> Result<Option<Self>, PortError> {
-        for state in [CaseState::NeedsMe, CaseState::Later, CaseState::Done] {
-            let cases = ledger.cases(state, since)?;
-            let copied = cases.into_iter().find(|case| {
-                case.messages
-                    .iter()
-                    .any(|member| is_copy(member, &evidence.key))
-            });
-            if let Some(case) = copied {
-                return Ok(Some(Self {
-                    case,
-                    tie: Tie::Copy,
-                }));
-            }
-        }
-        Ok(None)
+        let case = ledger.case_of_copy(&evidence.key, since)?;
+        Ok(case.map(|case| Self {
+            case,
+            tie: Tie::Copy,
+        }))
     }
 
     fn other(case: Case, key: &MessageKey, tie: Tie) -> Self {

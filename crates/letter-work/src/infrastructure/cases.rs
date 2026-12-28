@@ -41,6 +41,25 @@ impl Cases<'_> {
         }
     }
 
+    pub fn of_copy(
+        &self,
+        message: &MessageKey,
+        closed_since: DateTime<Utc>,
+    ) -> Result<Option<Case>, WorkError> {
+        let text = message.to_string();
+        let Some(stamp) = stamp_of(&text) else {
+            return Ok(None);
+        };
+        let [open, later, done] = [CaseState::NeedsMe, CaseState::Later, CaseState::Done].map(Word);
+        self.one(
+            "id IN (SELECT case_id FROM case_messages
+                    WHERE message >= ?1 || '|' AND message < ?1 || '}')
+                 AND (state IN (?2, ?3) OR (state = ?4 AND closed_at >= ?5))
+             ORDER BY state = ?2 DESC, state = ?3 DESC, opened_at, id LIMIT 1",
+            params![stamp, open, later, done, Time(closed_since)],
+        )
+    }
+
     pub fn numbered(&self, party: &Party, number: &str) -> Result<Option<Case>, WorkError> {
         self.one(
             "case_number = ?1 AND party IN (SELECT value FROM json_each(?2))
@@ -170,6 +189,13 @@ impl Cases<'_> {
         case.content.objects = objects.collect::<Result<Vec<OwnObject>, _>>()?;
         Ok(case)
     }
+}
+
+/// The part of a key that is equal in every account. `None` for a number of
+/// Gmail, which says nothing about another one.
+pub(super) fn stamp_of(key: &str) -> Option<&str> {
+    let (stamp, _) = key.split_once('|')?;
+    (!key.starts_with("gm:")).then_some(stamp)
 }
 
 pub(super) fn missing(id: CaseId) -> WorkError {

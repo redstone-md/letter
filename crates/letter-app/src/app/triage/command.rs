@@ -48,6 +48,8 @@ pub struct Receipt {
     pub reach: Vec<Target>,
     /// How many mails the widest target reaches so far.
     pub alike: usize,
+    /// Those mails. They are judged again in the background.
+    pub reached: Vec<MessageKey>,
     /// Moves that the server still has to make.
     pub moves: Vec<Move>,
     pub(super) before: Before,

@@ -14,7 +14,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use super::{
     case_facts::CaseFacts,
-    cases::{Cases, missing},
+    cases::{Cases, missing, stamp_of},
     columns::{Json, PartyName, Time, Word},
 };
 use crate::error::WorkError;
@@ -245,8 +245,7 @@ impl CaseChanges<'_> {
     /// The case of the same mail in another account: one case, two stamps.
     fn case_of_twin(&self, message: &MessageKey) -> Result<Option<CaseId>, WorkError> {
         let text = message.to_string();
-        // Gmail's numbers say nothing about another account.
-        let Some((stamp, _)) = text.split_once('|').filter(|_| !text.starts_with("gm:")) else {
+        let Some(stamp) = stamp_of(&text) else {
             return Ok(None);
         };
         Ok(self

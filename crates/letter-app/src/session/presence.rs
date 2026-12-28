@@ -26,6 +26,8 @@ pub struct PresenceState {
     pub wants_help: bool,
     /// A real alert was shown at some time.
     has_rung: bool,
+    /// Mails that were stored and could not be examined for minutes.
+    pub stalled: usize,
 }
 
 /// One line at the lower edge of Now, one at a time.

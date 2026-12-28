@@ -42,6 +42,8 @@ pub enum DeskEvent {
     Changed,
     /// Something was learnt about the server of an account.
     Learnt(Box<Account>),
+    /// So many mails were stored and could not be examined for minutes.
+    Stalled(usize),
     Balanced(Balance),
     Minute,
     Failed(Fault),
@@ -52,6 +54,10 @@ pub struct Caretaker {
     crew: Crew,
     errands: mpsc::UnboundedReceiver<Errand>,
     fetching: Option<JoinHandle<()>>,
+    /// More waits to be judged than one step does.
+    is_behind: bool,
+    /// What `DeskEvent::Stalled` said last.
+    told_stalled: usize,
 }
 
 impl Caretaker {
@@ -60,6 +66,8 @@ impl Caretaker {
             crew,
             errands,
             fetching: None,
+            is_behind: false,
+            told_stalled: 0,
         }
     }
 
@@ -72,20 +80,26 @@ impl Caretaker {
         while !self.crew.events.is_closed() {
             let desk = self.crew.desk.clone();
             tokio::select! {
-                () = desk.affected.wait() => {
-                    sleep(GATHERING).await;
-                    self.settle().await;
-                }
+                // Judging again comes last and in small steps: what is learnt
+                // about a server or read from it may spare it.
+                biased;
                 errand = self.errands.recv() => match errand {
                     Some(Errand::Synced(account)) => self.look_at(account).await,
                     Some(Errand::Changed(account)) => self.judge_anew(account).await,
                     Some(Errand::CatchUp) => self.catch_up().await,
                     None => return,
                 },
+                () = desk.intake.stalled.wait() => self.try_again().await,
                 _ = minutes.tick() => self.minute().await,
                 () = tokio::time::sleep_until(next_check) => {
                     self.check().await;
                     next_check = Instant::now() + HOUR;
+                }
+                () = desk.affected.wait() => {
+                    if !self.is_behind {
+                        sleep(GATHERING).await;
+                    }
+                    self.settle_some().await;
                 }
             }
         }
@@ -122,10 +136,25 @@ impl Caretaker {
         self.crew.tell(DeskEvent::Changed);
     }
 
-    async fn settle(&self) {
-        let handled = self.crew.blocking(|desk| desk.repair.settle()).await;
+    /// Judges a few of the messages that wait for it.
+    async fn settle_some(&mut self) {
+        let handled = self.crew.blocking(|desk| desk.repair.settle_some()).await;
+        self.is_behind = !self.crew.desk.affected.is_empty();
         if handled.is_some_and(|count| count > 0) {
             self.crew.tell(DeskEvent::Changed);
+        }
+    }
+
+    /// Examines what failed before.
+    async fn try_again(&mut self) {
+        let was_examined = self.crew.blocking(|desk| desk.try_again()).await;
+        if was_examined == Some(true) {
+            self.crew.tell(DeskEvent::Changed);
+        }
+        let stalled = self.crew.desk.intake.stalled.overdue();
+        if stalled != self.told_stalled {
+            self.told_stalled = stalled;
+            self.crew.tell(DeskEvent::Stalled(stalled));
         }
     }
 
@@ -143,7 +172,7 @@ impl Caretaker {
             .blocking(|desk| Ok(desk.comeback.bring_due(Utc::now())?))
             .await;
         if items.is_some_and(|items| !items.is_empty()) {
-            self.settle().await;
+            // What came back is judged by the next step.
             self.crew.tell(DeskEvent::Changed);
         }
     }
@@ -186,28 +215,9 @@ impl Caretaker {
         let accounts = self.crew.accounts.clone();
         let learnt = self
             .crew
-            .blocking(move |desk| {
-                let has_history = desk.notes.note_reach(&id, Utc::now())?;
-                let account = accounts.list()?.into_iter().find(|known| known.id == id);
-                let is_unknown = account.is_some_and(|account| {
-                    account.result_servers.is_empty() && !account.writes_no_results
-                });
-                let learnt = match is_unknown.then(|| desk.notes.survey(&id)).transpose()? {
-                    Some(Some(learnt)) => {
-                        accounts.update(&id, |account| account.learn_results(learnt))?
-                    }
-                    _ => None,
-                };
-                if learnt.is_some() {
-                    desk.evidence.set_accounts(accounts.list()?);
-                }
-                if has_history || learnt.is_some() {
-                    desk.repair.doubt(&id)?;
-                }
-                Ok(learnt)
-            })
+            .blocking(move |desk| desk.learn(&accounts, &id))
             .await;
-        if let Some(account) = learnt.flatten() {
+        for account in learnt.unwrap_or_default() {
             self.crew.tell(DeskEvent::Learnt(Box::new(account)));
         }
     }

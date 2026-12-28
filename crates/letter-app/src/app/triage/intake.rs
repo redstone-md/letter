@@ -7,10 +7,12 @@ use letter_attention::{
     AlertBook, AlertLimit, AlertRequest, AlertSort, Case, CaseChange, CaseState, Evidence, History,
     Ledger, MessageKey, Placement, PortError, SenderCheck, Triage, WordRules, write_records,
 };
-use letter_mail::{AnalysisRecord, Intake, MailStore, Origin, PendingMessage};
+use letter_mail::{AnalysisRecord, Intake, MailStore, MessageId, Origin, PendingMessage};
 use letter_work::WorkStore;
 
-use super::{affected::Affected, comeback::Comeback, evidence::EvidenceMaker, kept::Keeper};
+use super::{
+    affected::Affected, comeback::Comeback, evidence::EvidenceMaker, kept::Keeper, stalled::Stalled,
+};
 
 /// The limit of alerts looks back so far.
 const A_DAY: TimeDelta = TimeDelta::days(1);
@@ -27,6 +29,7 @@ pub struct TriageIntake {
     keeper: Arc<Keeper>,
     comeback: Arc<Comeback>,
     affected: Arc<Affected>,
+    pub stalled: Stalled,
     /// From `pending` to `placed`. Messages are placed one after another.
     wish: Mutex<Option<AlertRequest>>,
 }
@@ -52,6 +55,7 @@ impl TriageIntake {
             comeback,
             affected,
             work,
+            stalled: Stalled::default(),
             wish: Mutex::default(),
         }
     }
@@ -175,6 +179,10 @@ impl Intake for TriageIntake {
             request = AlertLimit::fit(request, &today);
         }
         self.work.request(now, &request).map(|_| ())
+    }
+
+    fn stalled(&self, id: MessageId) {
+        self.stalled.add(id);
     }
 }
 
