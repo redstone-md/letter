@@ -114,4 +114,4 @@ examples/modules/     # a module to copy
 ## License
 
 No licence has been chosen yet, so all rights are reserved. The bundled Onest
-font is under the SIL Open Font License, and the Lucide icons are under ISC.
+font, with Greek letters from Inter, is under the SIL Open Font License, and the Lucide icons are under ISC.
