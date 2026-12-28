@@ -7,6 +7,9 @@ trust = "partial"
 relatives = ["es"]
 # Languages that Letter does not have look like this one.
 has_lookalikes = true
+# As they stand in a date; masked when two notices are compared.
+months = ["gener", "gen", "febrer", "febr", "març", "abril", "abr", "maig", "juny", "juliol", "jul", "agost", "setembre", "set", "octubre", "oct", "novembre", "nov", "desembre"]
+weekdays = ["dilluns", "dimarts", "dimecres", "dijous", "divendres", "dissabte", "diumenge"]
 # Every letter outside a to z, small.
 letters = "àçèéíïòóúü"
 # The most frequent words of the language, the most frequent first.
@@ -31,7 +34,17 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "compte", "factura", "pagament", "comanda", "contracte", "lliurament", "cita", "blocat",
-  "bloquejat", "suspès", "cancel·lació", "venciment", "recordatori", "confirmació",
-  "subscripció", "tancat", "eliminat",
+  "compte", "factura", "factures", "pagament", "comanda", "contracte", "lliurament", "cita", "blocat", "bloquejat", "bloquejada", "suspès", "suspesa",
+  "suspensió", "cancel·lació", "cancel·lat", "cancel·lada", "anul·lació", "anul·lat", "venciment", "recordatori", "avís", "confirmació", "subscripció",
+  "tancat", "eliminat", "rebut", "impagat", "pendent", "deute", "lloguer", "assegurança", "caducat", "caduca", "renovació", "tall", "convocatòria", "reunió",
+  "expedient", "sol·licitud", "resposta", "certificat", "justificant", "signatura", "pressupost", "reserva", "inscripció", "matrícula", "requeriment",
+  "notificació", "transferència", "devolució", "sanció", "multa", "urgent", "gràcies", "bon", "bona", "salutacions", "senyor", "senyora", "client",
+  "servei", "vostre", "vostra", "nostre", "adjunt", "adjunta", "avui", "termini", "error", "avaria", "contrasenya", "gener", "febrer", "març", "maig",
+  "juny", "juliol", "agost", "setembre", "octubre", "novembre", "desembre", "dilluns", "dimarts", "dimecres", "dijous", "divendres", "dissabte", "diumenge",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "sí", "no", "gràcies", "moltes", "mercès", "bé", "molt", "perfecte", "genial", "entesos", "acord", "rebut", "fet", "vist", "confirmat", "confirmo",
+  "em", "va", "de", "res", "cap", "problema", "bon", "bona", "dia", "tarda", "nit", "hola", "adéu", "fins", "aviat", "demà", "després", "petons", "petó",
+  "abraçada", "una", "a", "tu", "vosaltres", "igualment", "ja", "està", "això", "és", "correcte", "i", "tant", "salutacions", "merci", "vale",
 ]
