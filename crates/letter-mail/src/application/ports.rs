@@ -1,6 +1,6 @@
 //! What synchronisation needs from outside `letter-mail`.
 
-use chrono::NaiveDate;
+use chrono::{DateTime, NaiveDate, Utc};
 use letter_accounts::AccountId;
 use letter_core::PortError;
 
@@ -53,5 +53,10 @@ pub enum SyncEvent {
         account: AccountId,
         read: u64,
         total: u64,
+    },
+    /// Enough was read for today. New mail still comes; history goes on then.
+    HistoryPaused {
+        account: AccountId,
+        until: DateTime<Utc>,
     },
 }

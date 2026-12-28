@@ -1,26 +1,24 @@
-use std::{collections::HashSet, sync::Arc};
+use std::sync::Arc;
 
 use letter_accounts::{Account, Credential};
 use letter_core::Place;
 
-use super::{intake::Intake, placer::Placer};
-use crate::{
-    domain::{
-        error::MailError,
-        folder::{FolderId, FolderRole},
-        message::MessageId,
-        placement::Origin,
+use super::{
+    intake::Intake,
+    placer::Placer,
+    ports::{SyncEvent, SyncObserver},
+    sync::{
+        folder::{BODIES, FolderPass},
+        ingest::Ingest,
     },
+};
+use crate::{
+    domain::{error::MailError, folder::FolderRole, message::MessageId, placement::Origin},
     infrastructure::{
-        imap::{ImapConnection, RemoteFolder, RemoteMessage},
-        parsing::MimeParser,
+        imap::{Depth, ImapConnection, RemoteFolder},
         storage::MailStore,
     },
 };
-
-/// How far back the first synchronisation of a folder reaches.
-const INITIAL_MESSAGES: u32 = 500;
-const FETCH_BATCH: usize = 25;
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct SyncReport {
@@ -30,17 +28,27 @@ pub struct SyncReport {
     pub suspected_spam: Vec<MessageId>,
 }
 
-/// Brings the local store in line with an account's IMAP server.
+/// The report says what happened.
+struct Unobserved;
+
+impl SyncObserver for Unobserved {
+    fn observe(&self, _: SyncEvent) {}
+}
+
+/// Brings the local store in line with an account's IMAP server once. Old mail
+/// is read as far as one look at the newest messages of a folder shows it;
+/// `AccountSync` reads all of it.
 pub struct MailSynchronizer {
-    store: Arc<MailStore>,
-    placer: Placer,
+    ingest: Ingest,
+    pass: FolderPass,
 }
 
 impl MailSynchronizer {
     pub fn new(store: Arc<MailStore>, intake: Arc<dyn Intake>) -> Self {
+        let ingest = Ingest::new(store.clone(), Placer::new(store.clone(), intake));
         Self {
-            placer: Placer::new(store.clone(), intake),
-            store,
+            pass: FolderPass::new(store, ingest.clone(), Arc::new(Unobserved)),
+            ingest,
         }
     }
 
@@ -55,8 +63,16 @@ impl MailSynchronizer {
         folders.sort_by_key(|folder| folder.role != FolderRole::Inbox);
         let mut report = SyncReport::default();
         for folder in &folders {
-            self.synchronize_folder(account, &mut connection, folder, &mut report)
-                .await?;
+            let done = self
+                .synchronize_folder(account, &mut connection, folder, &mut report)
+                .await;
+            match done {
+                // One folder that the server refuses must not hide the others.
+                Err(MailError::Refused(reason)) if folder.role != FolderRole::Inbox => {
+                    tracing::warn!(folder = folder.display_name, reason, "a folder was refused");
+                }
+                done => done?,
+            }
         }
         connection.close().await;
         Ok(report)
@@ -69,70 +85,24 @@ impl MailSynchronizer {
         remote: &RemoteFolder,
         report: &mut SyncReport,
     ) -> Result<(), MailError> {
-        let folder = self.store.save_folder(
-            &account.id,
-            &remote.remote_name,
-            &remote.display_name,
-            remote.role,
-        )?;
-        let selection = connection.select(&remote.remote_name).await?;
-        self.store
-            .renew_uid_validity(folder, selection.uid_validity)?;
-
-        let known = self.store.known_uids(folder)?;
-        let mut new = connection
-            .newest_uids(selection.message_count, INITIAL_MESSAGES)
-            .await?;
-        if let Some(last) = known.last() {
-            new.extend(connection.uids_after(*last).await?);
-        }
-        new.sort_unstable();
-        new.dedup();
-        // Newest mail is fetched first, so an interrupted run leaves a gap
-        // below the last known UID. Comparing with the store closes it.
-        new.retain(|uid| known.binary_search(uid).is_err());
-        if !known.is_empty() {
-            let remote_flags = connection.flags(&known).await?;
-            self.store.reconcile_flags(folder, &known, &remote_flags)?;
-        }
-        for batch in new.rchunks(FETCH_BATCH) {
-            let messages = connection.fetch(batch).await?;
-            self.ingest(account, folder, remote.role, &messages, report)
+        let pass = self.pass.run(connection, &account.id, remote).await?;
+        for batch in pass.older.rchunks(BODIES) {
+            self.ingest
+                .read(
+                    connection,
+                    &pass.folder,
+                    batch,
+                    Depth::Body,
+                    Origin::History,
+                )
                 .await?;
         }
-        Ok(())
-    }
-
-    /// Stores a batch, then places it.
-    async fn ingest(
-        &self,
-        account: &Account,
-        folder: FolderId,
-        role: FolderRole,
-        batch: &[RemoteMessage],
-        report: &mut SyncReport,
-    ) -> Result<(), MailError> {
-        let mut stored = Vec::new();
-        let mut unread = HashSet::new();
-        for remote in batch {
-            let parsed = MimeParser.parse(&remote.raw, remote.internal_date, remote.stage);
-            let Some(message) = parsed else {
-                tracing::warn!(uid = remote.uid, "skipped a message without headers");
-                continue;
-            };
-            let id = self
-                .store
-                .insert_message(&account.id, folder, &message, remote.state())?;
-            stored.extend(id);
-            unread.extend(id.filter(|_| role == FolderRole::Inbox && !remote.seen));
-        }
-        for (id, place) in self.placer.place_all(stored, Origin::New).await? {
-            if !unread.contains(&id) {
-                continue;
-            }
-            match place {
-                Place::Spam => report.suspected_spam.push(id),
-                _ => report.received.push(id),
+        if remote.role == FolderRole::Inbox {
+            for message in pass.received.iter().filter(|message| message.is_unread) {
+                match message.place {
+                    Place::Spam => report.suspected_spam.push(message.id),
+                    _ => report.received.push(message.id),
+                }
             }
         }
         Ok(())

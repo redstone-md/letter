@@ -1,4 +1,4 @@
-use std::{sync::Arc, time::Duration};
+use std::sync::Arc;
 
 use letter_accounts::{Account, Credential};
 
@@ -7,20 +7,28 @@ use crate::{
         error::MailError,
         message::{Message, MessageId, ReadStage},
     },
-    infrastructure::{imap::ImapConnection, parsing::MimeParser, storage::MailStore},
+    infrastructure::{
+        imap::{ImapConnection, Patience},
+        parsing::MimeParser,
+        storage::MailStore,
+    },
 };
-
-/// Enough for a large message on a slow line.
-const TIME_LIMIT: Duration = Duration::from_secs(10 * 60);
 
 /// Brings complete messages from the server when somebody needs them.
 pub struct Downloads {
     store: Arc<MailStore>,
+    patience: Patience,
 }
 
 impl Downloads {
     pub fn new(store: Arc<MailStore>) -> Self {
-        Self { store }
+        Self::with_patience(store, Patience::default())
+    }
+
+    /// There is no limit for a whole download: a large message on a slow line
+    /// may take long, as long as it moves.
+    pub fn with_patience(store: Arc<MailStore>, patience: Patience) -> Self {
+        Self { store, patience }
     }
 
     /// The complete source of a message, from the store or from the server. A
@@ -35,11 +43,7 @@ impl Downloads {
             return Ok(raw);
         }
         let message = self.store.message(id)?;
-        let raw = tokio::time::timeout(TIME_LIMIT, self.fetch(account, credential, &message))
-            .await
-            .map_err(|_| MailError::Timeout {
-                host: account.imap.host.clone(),
-            })??;
+        let raw = self.fetch(account, credential, &message).await?;
         match MimeParser.parse(&raw, message.arrival.at, ReadStage::Complete) {
             Some(complete) if message.state.is_partial() => {
                 self.store.complete_message(id, &complete, &raw)?;
@@ -59,8 +63,9 @@ impl Downloads {
             .store
             .folder(message.folder)?
             .ok_or(MailError::MessageNotFound(message.id.0))?;
-        let mut connection = ImapConnection::open(&account.imap, credential).await?;
-        connection.select(&folder.remote_name).await?;
+        let mut connection =
+            ImapConnection::open_with(&account.imap, credential, self.patience).await?;
+        connection.enter(&folder.remote_name).await?;
         // A message that has just been moved has no UID here yet.
         let uid = match message.state.uid {
             Some(uid) => Some(uid),

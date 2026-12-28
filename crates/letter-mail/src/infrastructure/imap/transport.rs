@@ -1,4 +1,4 @@
-use std::{fmt::Debug, sync::Arc, time::Duration};
+use std::{fmt::Debug, sync::Arc};
 
 use async_imap::Client;
 use letter_accounts::{Endpoint, Security};
@@ -12,9 +12,11 @@ use tokio_rustls::{
     rustls::{ClientConfig, RootCertStore, crypto::aws_lc_rs, pki_types::ServerName},
 };
 
+use super::{
+    patience::{Line, Patience, PatientStream},
+    wire::farewell,
+};
 use crate::domain::error::MailError;
-
-const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
 
 /// Any byte stream an IMAP session can run over: TLS or, on loopback, TCP.
 pub trait MailStream: AsyncRead + AsyncWrite + Unpin + Send + Debug {}
@@ -23,18 +25,27 @@ impl<T: AsyncRead + AsyncWrite + Unpin + Send + Debug> MailStream for T {}
 pub type BoxedStream = Box<dyn MailStream>;
 
 /// Opens the connection and leaves the client ready for a login.
-pub async fn connect(endpoint: &Endpoint) -> Result<Client<BoxedStream>, MailError> {
-    timeout(CONNECT_TIMEOUT, open(endpoint))
+pub(super) async fn connect(
+    endpoint: &Endpoint,
+    patience: &Patience,
+    line: &Line,
+) -> Result<Client<BoxedStream>, MailError> {
+    timeout(patience.connect, open(endpoint, patience, line))
         .await
         .map_err(|_| MailError::Timeout {
             host: endpoint.host.clone(),
         })?
 }
 
-async fn open(endpoint: &Endpoint) -> Result<Client<BoxedStream>, MailError> {
+async fn open(
+    endpoint: &Endpoint,
+    patience: &Patience,
+    line: &Line,
+) -> Result<Client<BoxedStream>, MailError> {
     let tcp = TcpStream::connect((endpoint.host.as_str(), endpoint.port))
         .await
         .map_err(|source| connection_error(endpoint, source))?;
+    let tcp = PatientStream::new(tcp, line.clone(), patience.silence);
     match endpoint.security {
         Security::Tls => greeted(Box::new(secure(endpoint, tcp).await?)).await,
         Security::Plain => greeted(Box::new(tcp)).await,
@@ -58,18 +69,19 @@ async fn read_greeting<T>(client: &mut Client<T>) -> Result<(), MailError>
 where
     T: AsyncRead + AsyncWrite + Unpin + Send + Debug,
 {
-    client
+    let greeting = client
         .read_response()
         .await
         .map_err(async_imap::error::Error::from)?
         .ok_or(async_imap::error::Error::ConnectionLost)?;
-    Ok(())
+    // A full server says goodbye instead of hello.
+    farewell(greeting.parsed()).map_or(Ok(()), Err)
 }
 
 async fn secure(
     endpoint: &Endpoint,
-    tcp: TcpStream,
-) -> Result<tokio_rustls::client::TlsStream<TcpStream>, MailError> {
+    tcp: PatientStream<TcpStream>,
+) -> Result<tokio_rustls::client::TlsStream<PatientStream<TcpStream>>, MailError> {
     let mut roots = RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
     let config = ClientConfig::builder_with_provider(Arc::new(aws_lc_rs::default_provider()))

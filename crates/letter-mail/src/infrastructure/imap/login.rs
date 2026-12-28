@@ -2,7 +2,7 @@ use async_imap::{Authenticator, Client, Session, error::Error};
 use letter_accounts::{Credential, Endpoint};
 use secrecy::{ExposeSecret, SecretString};
 
-use super::{transport::BoxedStream, wire::server_message};
+use super::{transport::BoxedStream, wire::Refusal};
 use crate::domain::error::MailError;
 
 /// Logs in with a password, or with a token through XOAUTH2.
@@ -23,9 +23,7 @@ pub(super) async fn login(
         }
     };
     session.map_err(|(error, _)| match error {
-        Error::No(reason) | Error::Bad(reason) => {
-            MailError::Authentication(server_message(&reason))
-        }
+        Error::No(reason) | Error::Bad(reason) => Refusal::from_library(&reason).of_login(),
         other => MailError::Imap(other),
     })
 }

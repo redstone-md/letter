@@ -10,7 +10,10 @@ use crate::{
         message::{Message, MessageId, MessageState, ReadStage},
     },
     infrastructure::{
-        imap::ImapConnection, parsing::MimeParser, smtp::SmtpSender, storage::MailStore,
+        imap::{INBOX, ImapConnection},
+        parsing::MimeParser,
+        smtp::SmtpSender,
+        storage::MailStore,
     },
 };
 
@@ -99,6 +102,20 @@ impl Outbox {
             connection.close().await;
         }
         self.store.move_message(id, target.id)
+    }
+
+    /// Puts a kept message back into the inbox of the server, unread, after the
+    /// provider deleted it. The next synchronisation brings it here.
+    pub async fn restore_to_inbox(
+        &self,
+        account: &Account,
+        credential: &Credential,
+        raw: &[u8],
+    ) -> Result<(), MailError> {
+        let mut connection = ImapConnection::open(&account.imap, credential).await?;
+        connection.append_unread(INBOX, raw).await?;
+        connection.close().await;
+        Ok(())
     }
 
     /// Marks messages of one account as read, with one connection for all.

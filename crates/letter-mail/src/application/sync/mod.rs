@@ -1,7 +1,16 @@
 //! Keeps an account in step with its server: new mail, history, health.
-//! Package 1.1 moves `synchronizer` here.
 
-mod folder;
+pub(crate) mod account;
+mod connections;
+mod faults;
+pub(crate) mod folder;
 mod health;
 mod history;
-mod schedule;
+pub(crate) mod ingest;
+mod plan;
+mod progress;
+pub(crate) mod schedule;
+mod selection;
+pub(crate) mod signals;
+mod watcher;
+mod worker;

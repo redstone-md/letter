@@ -1,0 +1,82 @@
+use std::time::{Duration, Instant};
+
+use letter_mail::{Downloads, FolderRole, MailError, MimeParser, Patience};
+
+use crate::support::{Dovecot, Mailbox, Proxy, USER, quick};
+
+/// Two attachments; the first alone exceeds what a synchronisation reads.
+fn heavy_letter() -> String {
+    let megabyte = format!("{}\n", "QUJD".repeat(19)).repeat(18_000);
+    let file = |name: &str, data: &str| {
+        format!(
+            "--b\nContent-Type: application/pdf; name={name}\n\
+             Content-Disposition: attachment\nContent-Transfer-Encoding: base64\n\n{data}\n"
+        )
+    };
+    format!(
+        "From: Tomas <tomas@letter.test>\nTo: {USER}\nMessage-ID: <heavy@letter.test>\n\
+         Date: Sat, 26 Dec 2026 11:00:00 +0000\nSubject: Heavy\nMIME-Version: 1.0\n\
+         Content-Type: multipart/mixed; boundary=b\n\n{}{}--b--\n",
+        file("big.pdf", &megabyte),
+        file("small.pdf", "UERG"),
+    )
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs Dovecot and root"]
+async fn a_large_message_is_completed_when_it_is_needed() {
+    let server = Dovecot::start();
+    let mailbox = Mailbox::new(server.port, 1);
+    mailbox.synchronize().await;
+    server.deliver("1.h.test", &heavy_letter());
+    mailbox.synchronize().await;
+    let id = mailbox.list(FolderRole::Inbox)[0].id;
+    let before = mailbox.store.message(id).expect("a message");
+    assert!(before.state.is_partial());
+
+    let raw = Downloads::new(mailbox.store.clone())
+        .source(&mailbox.account, &mailbox.credential, id)
+        .await
+        .expect("the whole message");
+
+    let after = mailbox.store.message(id).expect("a message");
+    assert!(!after.state.is_partial());
+    assert_eq!(after.attachments.len(), 2);
+    let small = MimeParser.attached_file(&raw, 1).expect("a file");
+    assert_eq!(
+        (small.name.as_str(), small.data),
+        ("small.pdf", b"PDF".to_vec())
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs Dovecot and root"]
+async fn a_slow_download_that_moves_is_not_cut_and_a_silent_one_is() {
+    let server = Dovecot::start();
+    let line = Proxy::before(server.port).await;
+    let mailbox = Mailbox::new(line.port, 1);
+    mailbox.synchronize().await;
+    server.deliver("1.h.test", &heavy_letter());
+    mailbox.synchronize().await;
+    let id = mailbox.list(FolderRole::Inbox)[0].id;
+    let patience: Patience = quick().patience;
+    let downloads = Downloads::with_patience(mailbox.store.clone(), patience);
+    let download = || downloads.source(&mailbox.account, &mailbox.credential, id);
+
+    let falls_silent = async {
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        line.fall_silent();
+    };
+    line.slow_down(32 * 1024);
+    let (broken, ()) = tokio::join!(download(), falls_silent);
+    assert!(
+        matches!(broken, Err(MailError::Timeout { .. })),
+        "{broken:?}"
+    );
+
+    line.slow_down(32 * 1024);
+    let start = Instant::now();
+    let raw = download().await.expect("the whole message");
+    assert!(start.elapsed() > 2 * patience.silence);
+    assert!(raw.len() > 1024 * 1024);
+}

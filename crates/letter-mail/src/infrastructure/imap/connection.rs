@@ -1,249 +1,281 @@
-use std::{collections::HashMap, time::Duration};
+use std::time::Duration;
 
-use async_imap::{Session, types::Fetch};
-use chrono::Utc;
+use async_imap::{
+    Session,
+    error::Error,
+    imap_proto::{MailboxDatum, Response},
+    types::{Capabilities, UnsolicitedResponse},
+};
 use futures::TryStreamExt;
 use letter_accounts::{Credential, Endpoint};
 
 use super::{
     folders::RemoteFolder,
     login::login,
-    remote_message::RemoteMessage,
+    patience::{Line, Patience},
     transport::{BoxedStream, connect},
-    wire::{flags_of, uid_set},
+    wire::{Refusal, end_of},
 };
-use crate::domain::{error::MailError, message::ReadStage};
+use crate::domain::error::MailError;
 
-/// Bodies are read up to this size. The rest stays on the server
-/// until somebody opens the message.
-const MAX_BODY_BYTES: u32 = 512 * 1024;
-
-/// Servers drop idle clients after 30 minutes (RFC 2177).
-const IDLE_LIMIT: Duration = Duration::from_secs(25 * 60);
-
-/// The state of a folder right after it was selected.
-#[derive(Debug, Clone, Copy)]
-pub(crate) struct Selection {
+/// The state of a folder at one moment.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct FolderStatus {
     pub uid_validity: u32,
     pub message_count: u32,
+    /// Every later message gets this UID or a higher one.
+    pub uid_next: Option<u32>,
+    /// `None` on servers without `CONDSTORE`.
+    pub modseq: Option<u64>,
+    /// Known only when the folder was asked about, not when it was opened.
+    pub unseen: Option<u32>,
+}
+
+/// What the server can do beyond the basic protocol.
+#[derive(Debug, Clone, Copy, Default)]
+pub(super) struct Abilities {
+    pub idle: bool,
+    pub condstore: bool,
+    pub gmail: bool,
+    pub moves: bool,
+    pub uidplus: bool,
+}
+
+impl Abilities {
+    fn of(capabilities: &Capabilities) -> Self {
+        let has = |name| capabilities.has_str(name);
+        Self {
+            idle: has("IDLE"),
+            condstore: has("CONDSTORE") || has("QRESYNC"),
+            gmail: has("X-GM-EXT-1"),
+            moves: has("MOVE"),
+            uidplus: has("UIDPLUS"),
+        }
+    }
 }
 
 /// An authenticated IMAP session.
+///
+/// Its methods are grouped by concern in the sibling modules: `reading`,
+/// `changes` and `watching`.
 #[derive(Debug)]
 pub struct ImapConnection {
-    session: Session<BoxedStream>,
+    pub(super) session: Session<BoxedStream>,
+    pub(super) line: Line,
+    pub(super) patience: Patience,
+    pub(super) abilities: Abilities,
+    pub(super) host: String,
+    /// The folder that is open for reading, with its UIDVALIDITY.
+    pub(super) entered: Option<(String, u32)>,
+    /// The server mentioned a change of that folder in passing.
+    pub(super) has_news: bool,
 }
 
 impl ImapConnection {
     pub async fn open(endpoint: &Endpoint, credential: &Credential) -> Result<Self, MailError> {
-        let client = connect(endpoint).await?;
-        let session = login(client, endpoint, credential).await?;
-        Ok(Self { session })
+        Self::open_with(endpoint, credential, Patience::default()).await
+    }
+
+    /// Opens a connection with other time limits than the usual ones.
+    pub async fn open_with(
+        endpoint: &Endpoint,
+        credential: &Credential,
+        patience: Patience,
+    ) -> Result<Self, MailError> {
+        let host = endpoint.host.clone();
+        let line = Line::default();
+        let client = connect(endpoint, &patience, &line).await?;
+        let session = async {
+            let mut session = login(client, endpoint, credential).await?;
+            let abilities = Abilities::of(&session.capabilities().await?);
+            Ok((session, abilities))
+        };
+        let (session, abilities) = within(patience.command, &host, session).await?;
+        Ok(Self {
+            session,
+            line,
+            patience,
+            abilities,
+            host,
+            entered: None,
+            has_news: false,
+        })
     }
 
     pub(crate) async fn folders(&mut self) -> Result<Vec<RemoteFolder>, MailError> {
-        let names = self
+        let names: Vec<_> = self
             .session
             .list(Some(""), Some("*"))
             .await?
-            .try_collect::<Vec<_>>()
+            .try_collect()
             .await?;
+        // Every account has an inbox, so an empty list is a lost connection.
+        if names.is_empty() {
+            return Err(Error::ConnectionLost.into());
+        }
         Ok(names
             .iter()
             .filter_map(RemoteFolder::from_listing)
             .collect())
     }
 
-    pub(crate) async fn select(&mut self, folder: &str) -> Result<Selection, MailError> {
-        let mailbox = self.session.select(folder).await?;
-        Ok(Selection {
-            uid_validity: mailbox.uid_validity.unwrap_or_default(),
+    /// Asks about a folder without opening it. `None` when the answer cannot
+    /// be used; the folder has to be opened then.
+    pub(crate) async fn status(&mut self, folder: &str) -> Result<Option<FolderStatus>, MailError> {
+        let items = if self.abilities.condstore {
+            "(MESSAGES UIDNEXT UIDVALIDITY UNSEEN HIGHESTMODSEQ)"
+        } else {
+            "(MESSAGES UIDNEXT UIDVALIDITY UNSEEN)"
+        };
+        let asked = self.session.status(folder, items).await;
+        let mailbox = asked.map_err(|error| self.refused(error))?;
+        // The library returns zeros when it does not recognise the name.
+        Ok(mailbox.uid_validity.map(|uid_validity| FolderStatus {
+            uid_validity,
             message_count: mailbox.exists,
+            uid_next: mailbox.uid_next,
+            modseq: mailbox.highest_modseq,
+            unseen: mailbox.unseen,
+        }))
+    }
+
+    /// Opens a folder for reading. Nothing on the server changes by it.
+    pub(crate) async fn enter(&mut self, folder: &str) -> Result<FolderStatus, MailError> {
+        self.entered = None;
+        let host = self.host.clone();
+        let opening = async { Ok(self.session.examine(folder).await) };
+        let opened = within(self.patience.command, &host, opening).await?;
+        let mailbox = opened.map_err(|error| self.refused(error))?;
+        // UIDs mean nothing without their validity, and the library returns an
+        // empty folder when the connection ends in the middle.
+        let uid_validity = mailbox.uid_validity.ok_or(Error::ConnectionLost)?;
+        self.take_news();
+        self.entered = Some((folder.to_owned(), uid_validity));
+        Ok(FolderStatus {
+            uid_validity,
+            message_count: mailbox.exists,
+            uid_next: mailbox.uid_next,
+            modseq: mailbox.highest_modseq,
+            unseen: None,
         })
     }
 
-    /// UIDs of the newest `limit` messages in the selected folder.
-    pub(crate) async fn newest_uids(
-        &mut self,
-        message_count: u32,
-        limit: u32,
-    ) -> Result<Vec<u32>, MailError> {
-        if message_count == 0 {
-            return Ok(Vec::new());
+    /// Opens a folder for reading, unless it is open already. Returns its
+    /// UIDVALIDITY.
+    pub(crate) async fn stay_in(&mut self, folder: &str) -> Result<u32, MailError> {
+        match &self.entered {
+            Some((name, uid_validity)) if name == folder => Ok(*uid_validity),
+            _ => Ok(self.enter(folder).await?.uid_validity),
         }
-        let first = message_count.saturating_sub(limit) + 1;
-        let fetched: Vec<Fetch> = self
-            .session
-            .fetch(format!("{first}:*"), "(UID)")
-            .await?
-            .try_collect()
-            .await?;
-        Ok(fetched.iter().filter_map(|message| message.uid).collect())
     }
 
-    pub(crate) async fn uids_after(&mut self, uid: u32) -> Result<Vec<u32>, MailError> {
-        let found = self
-            .session
-            .uid_search(format!("UID {}:*", uid.saturating_add(1)))
-            .await?;
-        // "N:*" always matches the last message, even when its UID is below N.
-        let mut uids: Vec<u32> = found.into_iter().filter(|found| *found > uid).collect();
-        uids.sort_unstable();
-        Ok(uids)
+    pub(crate) fn is_in(&self, folder: &str) -> bool {
+        matches!(&self.entered, Some((name, _)) if name == folder)
     }
 
-    pub(crate) async fn fetch(&mut self, uids: &[u32]) -> Result<Vec<RemoteMessage>, MailError> {
-        let query = format!("(UID FLAGS INTERNALDATE BODY.PEEK[]<0.{MAX_BODY_BYTES}>)");
-        let fetched: Vec<Fetch> = self
-            .session
-            .uid_fetch(uid_set(uids), query)
-            .await?
-            .try_collect()
-            .await?;
-        Ok(fetched
-            .iter()
-            .filter_map(|message| {
-                let (seen, flagged) = flags_of(message);
-                let raw = message.body()?.to_vec();
-                let is_cut = raw.len() >= MAX_BODY_BYTES as usize;
-                Some(RemoteMessage {
-                    uid: message.uid?,
-                    gmail_id: message.gmail_msg_id().copied(),
-                    seen,
-                    flagged,
-                    internal_date: message.internal_date().map(|date| date.with_timezone(&Utc)),
-                    stage: if is_cut {
-                        ReadStage::Cut
-                    } else {
-                        ReadStage::Complete
-                    },
-                    raw,
-                })
-            })
-            .collect())
-    }
-
-    /// The whole source of a message in the selected folder.
-    pub(crate) async fn source(&mut self, uid: u32) -> Result<Option<Vec<u8>>, MailError> {
-        let fetched: Vec<Fetch> = self
-            .session
-            .uid_fetch(uid.to_string(), "(UID BODY.PEEK[])")
-            .await?
-            .try_collect()
-            .await?;
-        Ok(fetched
-            .iter()
-            .find(|message| message.uid == Some(uid))
-            .and_then(|message| Some(message.body()?.to_vec())))
-    }
-
-    /// Finds a message by its Message-ID in the selected folder.
-    pub(crate) async fn find(&mut self, rfc_id: &str) -> Result<Option<u32>, MailError> {
-        // The id comes from the sender and must not become a command.
-        if rfc_id.contains(|letter: char| letter.is_control() || "\"\\".contains(letter)) {
-            return Ok(None);
+    /// Whether the open folder changed since the last call. Servers report new
+    /// mail along with the answer to any command, and only once.
+    pub(super) fn take_news(&mut self) -> bool {
+        while let Ok(response) = self.session.unsolicited_responses.try_recv() {
+            self.has_news |= is_news(&response);
         }
-        let found = self
-            .session
-            .uid_search(format!("HEADER Message-ID \"{rfc_id}\""))
-            .await?;
-        Ok(found.into_iter().max())
+        std::mem::take(&mut self.has_news)
     }
 
-    /// Seen and flagged state by UID. UIDs that no longer exist are absent.
-    pub(crate) async fn flags(
-        &mut self,
-        uids: &[u32],
-    ) -> Result<HashMap<u32, (bool, bool)>, MailError> {
-        let fetched: Vec<Fetch> = self
-            .session
-            .uid_fetch(uid_set(uids), "(UID FLAGS)")
-            .await?
-            .try_collect()
-            .await?;
-        Ok(fetched
-            .iter()
-            .filter_map(|message| Some((message.uid?, flags_of(message))))
-            .collect())
-    }
-
-    pub(crate) async fn set_flag(
-        &mut self,
-        uids: &[u32],
-        flag: &str,
-        enabled: bool,
-    ) -> Result<(), MailError> {
-        let sign = if enabled { '+' } else { '-' };
-        self.session
-            .uid_store(uid_set(uids), format!("{sign}FLAGS.SILENT ({flag})"))
-            .await?
-            .try_collect::<Vec<_>>()
-            .await?;
+    /// Opens a folder for changes.
+    pub(crate) async fn select(&mut self, folder: &str) -> Result<(), MailError> {
+        self.entered = None;
+        let host = self.host.clone();
+        let opening = async { Ok(self.session.select(folder).await) };
+        let opened = within(self.patience.command, &host, opening).await?;
+        opened.map_err(|error| self.refused(error))?;
         Ok(())
     }
 
-    pub(crate) async fn create_folder(&mut self, name: &str) -> Result<(), MailError> {
-        self.session.create(name).await?;
-        Ok(self.session.subscribe(name).await?)
+    /// Whether the server still answers.
+    pub(crate) async fn check(&mut self) -> Result<(), MailError> {
+        let limit = self.patience.command;
+        let host = self.host.clone();
+        within(limit, &host, self.exchange("NOOP", |_| {})).await
     }
 
-    /// Moves a message out of the selected folder.
-    pub(crate) async fn move_to(&mut self, uid: u32, target: &str) -> Result<(), MailError> {
-        let capabilities = self.session.capabilities().await?;
-        if capabilities.has_str("MOVE") {
-            self.session.uid_mv(uid.to_string(), target).await?;
-            return Ok(());
-        }
-        self.session.uid_copy(uid.to_string(), target).await?;
-        self.set_flag(&[uid], "\\Deleted", true).await?;
-        // A plain EXPUNGE would also erase messages other clients marked.
-        if capabilities.has_str("UIDPLUS") {
-            self.session
-                .uid_expunge(uid.to_string())
-                .await?
-                .try_collect::<Vec<_>>()
-                .await?;
-        }
-        Ok(())
-    }
-
-    pub(crate) async fn append_seen(&mut self, folder: &str, raw: &[u8]) -> Result<(), MailError> {
-        Ok(self
-            .session
-            .append(folder, Some("(\\Seen)"), None, raw)
-            .await?)
-    }
-
-    /// Opens a connection that watches the inbox. Open it before a
-    /// synchronisation: the server then reports whatever arrives meanwhile.
-    pub async fn watch_inbox(
-        endpoint: &Endpoint,
-        credential: &Credential,
-    ) -> Result<Self, MailError> {
-        let mut connection = Self::open(endpoint, credential).await?;
-        connection.session.select("INBOX").await?;
-        Ok(connection)
-    }
-
-    /// Waits until the watched inbox changes or the idle limit passes, then
-    /// closes the connection.
-    pub async fn wait_for_mail(self) -> Result<(), MailError> {
-        let mut idle = self.session.idle();
-        idle.init().await?;
-        let (response, _stop) = idle.wait_with_timeout(IDLE_LIMIT);
-        response.await?;
-        Self {
-            session: idle.done().await?,
-        }
-        .close()
-        .await;
-        Ok(())
+    /// Bytes received since the last call.
+    pub(crate) fn take_traffic(&self) -> u64 {
+        self.line.take_received()
     }
 
     pub async fn close(mut self) {
         // The work is already done; a failed goodbye changes nothing.
-        if let Err(error) = self.session.logout().await {
-            tracing::debug!(%error, "logout failed");
+        let goodbye = tokio::time::timeout(self.patience.command, self.session.logout());
+        match goodbye.await {
+            Ok(Ok(())) => {}
+            Ok(Err(error)) => tracing::debug!(%error, "logout failed"),
+            Err(_) => tracing::debug!("logout was not answered"),
         }
     }
+
+    /// Runs a command, hands every answer to `take`, and returns its result.
+    ///
+    /// The library's own methods for reading and marking messages ignore a
+    /// refusal and a connection that ends in the middle. Mail would be missing
+    /// without an error.
+    pub(super) async fn exchange(
+        &mut self,
+        command: &str,
+        mut take: impl FnMut(&Response<'_>),
+    ) -> Result<(), MailError> {
+        let tag = self.session.run_command(command).await?;
+        loop {
+            let response = self
+                .session
+                .read_response()
+                .await
+                .map_err(|error| self.fault(error))?
+                .ok_or(Error::ConnectionLost)?;
+            self.has_news |= matches!(
+                response.parsed(),
+                Response::MailboxData(MailboxDatum::Exists(_)) | Response::Expunge(_)
+            );
+            if let Some(result) = end_of(response.parsed(), &tag) {
+                return result;
+            }
+            take(response.parsed());
+        }
+    }
+
+    fn refused(&self, error: Error) -> MailError {
+        match error {
+            Error::No(reason) | Error::Bad(reason) => Refusal::from_library(&reason).of_command(),
+            Error::Io(error) => self.fault(error),
+            other => other.into(),
+        }
+    }
+
+    fn fault(&self, error: std::io::Error) -> MailError {
+        if error.kind() == std::io::ErrorKind::TimedOut {
+            return MailError::Timeout {
+                host: self.host.clone(),
+            };
+        }
+        Error::Io(error).into()
+    }
+}
+
+/// Whether an answer that nobody asked for says that a folder changed.
+pub(super) fn is_news(response: &UnsolicitedResponse) -> bool {
+    use UnsolicitedResponse::{Exists, Expunge};
+    matches!(response, Exists(_) | Expunge(_))
+}
+
+/// Ends work that takes longer than `limit`, although bytes may still come.
+async fn within<T>(
+    limit: Duration,
+    host: &str,
+    work: impl Future<Output = Result<T, MailError>>,
+) -> Result<T, MailError> {
+    tokio::time::timeout(limit, work).await.unwrap_or_else(|_| {
+        Err(MailError::Timeout {
+            host: host.to_owned(),
+        })
+    })
 }

@@ -5,11 +5,30 @@
 Messages live in SQLite with a full-text index (FTS5). Lists, chats and search
 read only the store, so they work offline.
 
-- The first synchronisation takes the newest 500 messages of each folder.
 - The HTML of a message and the pictures inside it are kept compressed, apart
   from its text. Search, the spam filter, chats and AI use the text.
 - After an update that changes the store, mail is downloaded again.
 - Gmail's virtual folders, such as All Mail, are skipped: they repeat others.
+
+## Synchronisation
+
+`AccountSync` runs for each account and never ends by itself.
+
+- **Connections.** One watches the inbox (IDLE), one reads folders when they are
+  due, one reads history and closes afterwards. After "too many connections" a
+  single one does all of it in turn.
+- **History.** Everything on the server is read, newest first: recent and unread
+  mail with its text, the rest by headers and then in excerpts. There is no saved
+  position. Each step compares the server with the store, so an interruption
+  costs one batch. History stops at 1,500 MB a day; new mail does not.
+- **Alerts.** Only mail that arrives after the first pass over a folder counts as
+  new. A folder that the server renumbered is history again.
+- **Limits of time.** There is none for a whole answer, only for silence. A slow
+  line that moves is not cut.
+- **Health.** Each folder records its last success and its failure.
+  `AccountState::of` turns that into what people see. An inbox that fails counts
+  as not read after two minutes, a refused password at once. A refused password
+  is not sent again until the user acts.
 
 ## Attachments
 

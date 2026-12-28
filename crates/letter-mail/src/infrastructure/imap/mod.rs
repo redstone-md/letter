@@ -1,13 +1,22 @@
 mod budget;
+mod changes;
 mod connection;
+mod excerpt;
 mod folders;
 mod login;
 mod patience;
 mod ranges;
+mod reading;
 mod remote_message;
 mod transport;
+mod watching;
 mod wire;
 
+pub(crate) use budget::DailyBudget;
 pub use connection::ImapConnection;
-pub(crate) use folders::RemoteFolder;
+pub(crate) use folders::{INBOX, RemoteFolder};
+pub use patience::Patience;
+pub(crate) use ranges::{Comparison, FlagsByUid, windows};
+pub(crate) use reading::Depth;
 pub(crate) use remote_message::RemoteMessage;
+pub(crate) use watching::Sight;

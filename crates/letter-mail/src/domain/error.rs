@@ -1,6 +1,8 @@
 use letter_accounts::CredentialError;
 use thiserror::Error;
 
+use super::health::FailureKind;
+
 #[derive(Debug, Error)]
 pub enum MailError {
     #[error("the local mail database failed: {0}")]
@@ -18,6 +20,12 @@ pub enum MailError {
     Timeout { host: String },
     #[error("the server rejected the login: {0}")]
     Authentication(String),
+    /// The server is there but asks to come back later or with less.
+    #[error("the mail server does not serve now: {reason}")]
+    Busy { kind: FailureKind, reason: String },
+    /// One command was refused; the connection goes on.
+    #[error("the mail server refused: {0}")]
+    Refused(String),
     #[error("the mail server reported an error: {0}")]
     Imap(#[from] async_imap::error::Error),
     #[error("the message was not sent: {0}")]

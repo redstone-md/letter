@@ -10,6 +10,11 @@ pub use application::{
     intake::{Intake, NoIntake},
     placer::Placer,
     ports::{HealthLog, SyncEvent, SyncObserver},
+    sync::{
+        account::{AccountSync, SyncServices},
+        schedule::Pace,
+        signals::SyncWake,
+    },
     synchronizer::{MailSynchronizer, SyncReport},
 };
 pub use domain::{
@@ -30,7 +35,10 @@ pub use domain::{
     scope::{ListCursor, MailScope},
 };
 pub use infrastructure::{
-    composing::MimeComposer, imap::ImapConnection, parsing::MimeParser, smtp::SmtpSender,
+    composing::MimeComposer,
+    imap::{ImapConnection, Patience},
+    parsing::MimeParser,
+    smtp::SmtpSender,
     storage::MailStore,
 };
 pub use letter_core::{Address, Attachment};

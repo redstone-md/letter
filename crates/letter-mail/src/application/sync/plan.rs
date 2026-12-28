@@ -1,0 +1,122 @@
+//! In which order old mail is read: what may still need an answer first.
+
+use std::collections::VecDeque;
+
+use chrono::{DateTime, TimeDelta, Utc};
+
+use super::ingest::LocalFolder;
+use crate::{
+    domain::{folder::FolderRole, health::FolderCoverage},
+    infrastructure::imap::Depth,
+};
+
+/// The first look at an inbox.
+pub(super) const FIRST_LOOK: usize = 200;
+/// Read mail of these days may still be open.
+const RECENT_DAYS: i64 = 90;
+/// Wrongly sorted mail in the spam folder is looked for in these days.
+const SPAM_DAYS: i64 = 30;
+
+const COMPARED_DAILY: TimeDelta = TimeDelta::days(1);
+const MISMATCH_CHECKED: TimeDelta = TimeDelta::hours(1);
+
+/// What a step reads of its folder.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Reading {
+    /// The newest messages with their text.
+    FirstLook,
+    /// Headers of everything, before the rest of the account.
+    EarlyHeaders,
+    /// Headers of unread and starred mail and of recent read mail.
+    Pile,
+    /// The text of that mail.
+    PileText,
+    /// Whole messages of the last weeks.
+    Recent,
+    /// Everything is compared with the server, and what is missing is read.
+    Rest,
+}
+
+impl Reading {
+    pub fn depth(self) -> Depth {
+        match self {
+            Self::FirstLook | Self::PileText => Depth::Text,
+            Self::EarlyHeaders | Self::Pile | Self::Rest => Depth::Headers,
+            Self::Recent => Depth::Body,
+        }
+    }
+}
+
+/// How many days back mail counts as recent in a folder.
+pub(super) fn recent_days(role: FolderRole) -> i64 {
+    match role {
+        FolderRole::Spam => SPAM_DAYS,
+        _ => RECENT_DAYS,
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct Step {
+    pub folder: LocalFolder,
+    pub remote_name: String,
+    pub reading: Reading,
+}
+
+/// Why history opens a folder.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Need {
+    /// The folder was never read to its end.
+    Everything,
+    /// Only a comparison: once a day, or because the numbers differ.
+    Comparison,
+}
+
+impl Need {
+    pub fn of(coverage: &FolderCoverage, now: DateTime<Utc>) -> Option<Self> {
+        // The first pass over a folder tells news from history.
+        if coverage.remote.uid_next == 0 {
+            return None;
+        }
+        let Some(compared) = coverage.remote.compared_at else {
+            return Some(Self::Everything);
+        };
+        let age = now - compared;
+        let differs = coverage.local != coverage.remote.total;
+        (age >= COMPARED_DAILY || differs && age >= MISMATCH_CHECKED).then_some(Self::Comparison)
+    }
+}
+
+type Filter = fn(FolderRole) -> bool;
+
+/// Lays out the steps for folders that need them.
+pub(super) fn steps(folders: &[(LocalFolder, String, Need)]) -> VecDeque<Step> {
+    use FolderRole::{Drafts, Inbox, Sent, Spam, Trash};
+    let order: [(Reading, Filter); 6] = [
+        (Reading::FirstLook, |role| role == Inbox),
+        // Sent mail proves what was answered and who is known.
+        (Reading::EarlyHeaders, |role| role == Sent),
+        (Reading::Pile, |role| !matches!(role, Sent | Drafts | Trash)),
+        (Reading::PileText, |role| {
+            !matches!(role, Sent | Drafts | Trash)
+        }),
+        (Reading::Recent, |role| !matches!(role, Spam | Trash)),
+        (Reading::Rest, |_| true),
+    ];
+    // The inbox leads in every round.
+    let mut folders: Vec<_> = folders.iter().collect();
+    folders.sort_by_key(|(folder, ..)| folder.role != Inbox);
+    let mut steps = VecDeque::new();
+    for (reading, is_for) in order {
+        for (folder, remote_name, need) in &folders {
+            let is_needed = *need == Need::Everything || reading == Reading::Rest;
+            if is_needed && is_for(folder.role) {
+                steps.push_back(Step {
+                    folder: folder.clone(),
+                    remote_name: remote_name.clone(),
+                    reading,
+                });
+            }
+        }
+    }
+    steps
+}
