@@ -95,6 +95,7 @@ fn text_that_browsers_show_is_read() {
         "<p>Hello<p style='display:none;display:block'>Server locked",
         "<p>Hello<!-- x --!><p>Server locked<!-- y -->",
         "<p>Hello<div style='visibility:hidden'>No<p style='visibility:visible'>Server locked</div>",
+        "<style media=print>.a{display:none}</style><p>Hello<p class=a>Server locked",
     ] {
         assert_eq!(html(page).text, "Hello\n\nServer locked", "{page}");
     }

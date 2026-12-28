@@ -85,7 +85,11 @@ impl Reader {
                     let keeps_lines = self.elements.keeps_lines();
                     self.writer.write(&resolve(text, false), keeps_lines);
                 }
-                Token::Raw { name, content } if name == "style" => self.style(content),
+                Token::Raw {
+                    name,
+                    media,
+                    content,
+                } if name == "style" => self.style(media, content),
                 Token::Text(_) | Token::Raw { .. } => {}
                 Token::Open(tag) => self.open(&tag),
                 Token::Close(name) => self.close(&name),
@@ -104,8 +108,8 @@ impl Reader {
     }
 
     /// A sheet hides elements, and it can also bring words and pictures.
-    fn style(&mut self, css: &str) {
-        self.sheet.add(css);
+    fn style(&mut self, media: Option<&str>, css: &str) {
+        self.sheet.add(media, css);
         for words in style::added_words(css) {
             self.writer.write(&format!(" {words} "), false);
         }

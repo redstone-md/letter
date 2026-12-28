@@ -23,7 +23,12 @@ pub(crate) enum Token<'p> {
     Text(&'p str),
     Open(Tag<'p>),
     Close(String),
-    Raw { name: String, content: &'p str },
+    Raw {
+        name: String,
+        /// Where a style applies, as it stands in the page.
+        media: Option<&'p str>,
+        content: &'p str,
+    },
 }
 
 pub(crate) struct Tag<'p> {
@@ -138,7 +143,15 @@ impl<'p> Lexer<'p> {
         }
         if RAW_ELEMENTS.contains(&name.as_str()) {
             let content = self.raw_content(&name);
-            return Some(Token::Raw { name, content });
+            let media = attributes
+                .iter()
+                .find(|(given, _)| given.eq_ignore_ascii_case("media"))
+                .map(|(_, value)| *value);
+            return Some(Token::Raw {
+                name,
+                media,
+                content,
+            });
         }
         Some(Token::Open(Tag { name, attributes }))
     }

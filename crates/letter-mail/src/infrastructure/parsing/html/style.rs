@@ -75,14 +75,21 @@ pub(super) struct Sheet {
 }
 
 impl Sheet {
-    pub fn add(&mut self, css: &str) {
+    /// A style only for paper or for small screens (`media`) hides nothing, like
+    /// the same rule inside `@media`.
+    pub fn add(&mut self, media: Option<&str>, css: &str) {
+        let media = media.unwrap_or_default().trim();
+        let is_general = ["", "all", "screen"]
+            .iter()
+            .any(|known| media.eq_ignore_ascii_case(known));
+        let around = usize::from(!is_general);
         let mut rest = css;
-        let mut depth = 0;
+        let mut depth = around;
         while let Some(at) = rest.find(['{', '}']) {
             let (selector, after) = rest.split_at(at);
             rest = &after[1..];
             if after.starts_with('}') {
-                depth -= 1.min(depth);
+                depth = depth.saturating_sub(1).max(around);
                 continue;
             }
             let selector = selector.rsplit(';').next().unwrap_or_default();
