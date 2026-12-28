@@ -29,6 +29,16 @@ impl MailStore {
             .optional()?)
     }
 
+    /// `source` for work that is no use by the user: it does not decide which
+    /// sources stay.
+    pub(crate) fn kept_source(&self, id: MessageId) -> Result<Option<Vec<u8>>, MailError> {
+        Ok(self
+            .reader()
+            .prepare_cached("SELECT raw FROM sources WHERE message = ?1")?
+            .query_row([id.0], |row| row.get(0))
+            .optional()?)
+    }
+
     /// Keeps the complete source of a message.
     pub fn save_source(&self, id: MessageId, raw: &[u8]) -> Result<(), MailError> {
         let mut connection = self.writer();

@@ -67,7 +67,7 @@ impl MailStore {
         )
     }
 
-    fn ids(
+    pub(super) fn ids(
         &self,
         sql: &str,
         parameters: impl rusqlite::Params,

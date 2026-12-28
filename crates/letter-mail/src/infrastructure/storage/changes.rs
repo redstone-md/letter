@@ -125,7 +125,9 @@ pub(super) fn lose(connection: &Connection, id: i64) -> rusqlite::Result<()> {
         .query_row([id], |row| Ok((row.get(0)?, row.get(1)?)))?;
     if stands_alone && Place::from_code(place).outlives_server() {
         connection
-            .prepare_cached("UPDATE messages SET uid = NULL, lost_at = ?2 WHERE id = ?1")?
+            .prepare_cached(
+                "UPDATE messages SET uid = NULL, lost_at = ?2, is_renumbered = 0 WHERE id = ?1",
+            )?
             .execute(params![id, now()])?;
     } else {
         connection

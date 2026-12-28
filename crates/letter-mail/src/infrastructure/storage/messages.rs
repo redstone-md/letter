@@ -37,9 +37,21 @@ impl MailStore {
         message: &IncomingMessage,
         state: MessageState,
     ) -> Result<Option<MessageId>, MailError> {
+        self.insert_as(account, folder, message, state, Novelty::Known)
+    }
+
+    /// `insert_message` that also notes how the message came here.
+    pub(crate) fn insert_as(
+        &self,
+        account: &AccountId,
+        folder: FolderId,
+        message: &IncomingMessage,
+        state: MessageState,
+        novelty: Novelty,
+    ) -> Result<Option<MessageId>, MailError> {
         let mut connection = self.writer();
         let transaction = connection.transaction()?;
-        let place = Copy {
+        let mut place = Copy {
             account: account_number(&transaction, account)?,
             folder: folder.0,
             stamp: stamp_of(&match state.gmail_id {
@@ -48,7 +60,9 @@ impl MailStore {
             }),
             rfc_hash: rfc_hash(&message.rfc_id),
             state,
+            novelty,
         };
+        place.replace_stand_in(&transaction)?;
         if place.is_known(&transaction)? || place.is_adopted(&transaction)? {
             transaction.commit()?;
             return Ok(None);
@@ -71,6 +85,17 @@ impl MailStore {
     }
 }
 
+/// How a message came here.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Novelty {
+    /// It was on the server before, or the user wrote it here.
+    Known,
+    /// It arrived while its folder was read, so an alert may be due.
+    News,
+    /// News that cannot be read; this row stands for it.
+    StandIn,
+}
+
 /// What the mailbox knows about a message that comes in.
 struct Copy {
     account: i64,
@@ -78,9 +103,27 @@ struct Copy {
     stamp: String,
     rfc_hash: i64,
     state: MessageState,
+    novelty: Novelty,
 }
 
 impl Copy {
+    /// The message itself takes the place of the row that stood for it, and
+    /// is as new as that one was.
+    fn replace_stand_in(&mut self, connection: &Connection) -> rusqlite::Result<()> {
+        if self.novelty == Novelty::StandIn {
+            return Ok(());
+        }
+        let stood = connection
+            .prepare_cached(
+                "DELETE FROM messages WHERE folder = ?1 AND uid = ?2 AND is_stand_in = 1",
+            )?
+            .execute(params![self.folder, self.state.uid])?;
+        if stood > 0 {
+            self.novelty = Novelty::News;
+        }
+        Ok(())
+    }
+
     fn is_known(&self, connection: &Connection) -> rusqlite::Result<bool> {
         connection
             .prepare_cached("SELECT 1 FROM messages WHERE folder = ?1 AND uid = ?2")?
@@ -124,7 +167,8 @@ impl Copy {
         connection
             .prepare_cached(
                 "UPDATE messages SET folder = ?2, role = (SELECT role FROM folders WHERE id = ?2),
-                     uid = ?3, stamp = ?4, lost_at = NULL WHERE id = ?1",
+                     uid = ?3, stamp = ?4, lost_at = NULL, is_renumbered = 0
+                 WHERE id = ?1",
             )?
             .execute(params![id, self.folder, self.state.uid, self.stamp])?;
         Ok(true)
@@ -144,9 +188,10 @@ impl Copy {
             .prepare_cached(
                 "INSERT INTO messages (id, account, folder, role, uid, stamp, rfc_hash, thread,
                      chat, sender, subject, preview, sent_at, arrived_at, arrival_source,
-                     arrival_uncertain, seen, flagged, outgoing, has_files, stage)
+                     arrival_uncertain, seen, flagged, outgoing, has_files, stage, is_news,
+                     is_stand_in)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16,
-                     ?17, ?18, ?19, ?20, ?21)",
+                     ?17, ?18, ?19, ?20, ?21, ?22, ?23)",
             )?
             .execute(params![
                 id,
@@ -170,6 +215,8 @@ impl Copy {
                 keys.outgoing,
                 !message.content.attachments.is_empty(),
                 self.state.stage.code(),
+                self.novelty != Novelty::Known,
+                self.novelty == Novelty::StandIn,
             ])?;
         Ok(id)
     }

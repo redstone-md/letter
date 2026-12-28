@@ -2,12 +2,16 @@ use std::{fs, path::Path, sync::Mutex};
 
 use rusqlite::{Connection, TransactionBehavior};
 
-use super::{MailStore, log::keep_a_log};
+use super::{
+    MailStore,
+    data_file::{DataFile, is_damage},
+    log::keep_a_log,
+};
 use crate::domain::error::MailError;
 
 const SCHEMA: &str = include_str!("schema.sql");
 const TRIGGERS: &str = include_str!("triggers.sql");
-const SCHEMA_VERSION: i64 = 5;
+const SCHEMA_VERSION: i64 = 6;
 /// The cache is the largest part of the memory that a store holds.
 const SETTINGS: &str = "
     PRAGMA synchronous = NORMAL;
@@ -16,18 +20,43 @@ const SETTINGS: &str = "
     PRAGMA cache_size = -16000;
     PRAGMA journal_size_limit = 67108864;";
 
+/// A damaged file is kept under this ending, the last one only.
+const DAMAGED: &str = ".damaged";
+
 impl MailStore {
+    /// Opens the file, or creates it. Everything in it can be read again from
+    /// the servers, so a damaged one is put aside and an empty one takes its
+    /// place; `was_rebuilt` reports that.
     pub fn open(path: &Path) -> Result<Self, MailError> {
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent).map_err(MailError::Directory)?;
         }
-        let writer = prepare(Connection::open(path)?)?;
-        let reader = Connection::open(path)?;
-        reader.execute_batch(SETTINGS)?;
-        reader.pragma_update(None, "query_only", true)?;
+        let file = DataFile::new(path);
+        let _turn = file.turn().map_err(MailError::Directory)?;
+        let opened = if file.is_suspect() {
+            None
+        } else {
+            match connect(path) {
+                Err(error) if is_damage(&error) => {
+                    tracing::error!(%error, "the local mail is damaged");
+                    None
+                }
+                opened => Some(opened?),
+            }
+        };
+        let was_rebuilt = opened.is_none();
+        let (writer, reader) = match opened {
+            Some(connections) => connections,
+            None => {
+                file.put_aside(DAMAGED).map_err(MailError::Directory)?;
+                connect(path)?
+            }
+        };
         Ok(Self {
             writer: Mutex::new(writer),
             reader: Some(Mutex::new(reader)),
+            file: Some(file),
+            was_rebuilt,
         })
     }
 
@@ -35,8 +64,38 @@ impl MailStore {
         Ok(Self {
             writer: Mutex::new(prepare(Connection::open_in_memory()?)?),
             reader: None,
+            file: None,
+            was_rebuilt: false,
         })
     }
+
+    /// Whether this start found the file damaged. All mail is read from the
+    /// servers again then, and the user should know why.
+    pub fn was_rebuilt(&self) -> bool {
+        self.was_rebuilt
+    }
+
+    /// Looks at an error of this store. After damage, the next start puts the
+    /// file aside.
+    pub fn heed(&self, error: &MailError) {
+        let MailError::Storage(error) = error else {
+            return;
+        };
+        if let Some(file) = self.file.as_ref().filter(|_| is_damage(error)) {
+            tracing::error!(%error, "the local mail is damaged");
+            if let Err(error) = file.suspect() {
+                tracing::warn!(%error, "the damage was not noted");
+            }
+        }
+    }
+}
+
+fn connect(path: &Path) -> rusqlite::Result<(Connection, Connection)> {
+    let writer = prepare(Connection::open(path)?)?;
+    let reader = Connection::open(path)?;
+    reader.execute_batch(SETTINGS)?;
+    reader.pragma_update(None, "query_only", true)?;
+    Ok((writer, reader))
 }
 
 fn prepare(mut connection: Connection) -> rusqlite::Result<Connection> {

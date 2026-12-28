@@ -91,6 +91,17 @@ impl MailStore {
         }
     }
 
+    /// Whether the server no longer has this message, which stays here because
+    /// it may still be needed.
+    pub fn is_lost(&self, id: MessageId) -> Result<bool, MailError> {
+        let connection = self.reader();
+        let mut statement =
+            connection.prepare_cached("SELECT lost_at IS NOT NULL FROM messages WHERE id = ?1")?;
+        let mut rows = statement.query([id.0])?;
+        let row = rows.next()?.ok_or(MailError::MessageNotFound(id.0))?;
+        Ok(row.get(0)?)
+    }
+
     /// The message with this UID, for a reading that continues an earlier one.
     pub fn id_of_uid(&self, folder: FolderId, uid: u32) -> Result<Option<MessageId>, MailError> {
         let connection = self.reader();

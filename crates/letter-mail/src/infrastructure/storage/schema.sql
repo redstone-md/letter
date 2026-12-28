@@ -85,7 +85,16 @@ CREATE TABLE messages (
     analysis     INTEGER NOT NULL DEFAULT 0,
     rule_version INTEGER NOT NULL DEFAULT 0,
     -- This copy stands for the message in places. Kept by the triggers.
-    shown        INTEGER NOT NULL DEFAULT 0
+    shown        INTEGER NOT NULL DEFAULT 0,
+    -- It arrived while the folder was read, so it may raise an alert. That is
+    -- done when announced is set as well, for all copies together.
+    is_news      INTEGER NOT NULL DEFAULT 0,
+    is_announced INTEGER NOT NULL DEFAULT 0,
+    -- Stands for a message that the server lists and cannot deliver.
+    is_stand_in  INTEGER NOT NULL DEFAULT 0,
+    -- Its UID was withdrawn with the numbering of the folder. It goes, or
+    -- stays without the server, as soon as somebody gets to it.
+    is_renumbered INTEGER NOT NULL DEFAULT 0
 );
 
 -- The number of messages ever stored, for the lower bits of their ids.
@@ -100,6 +109,10 @@ CREATE INDEX messages_by_thread ON messages (thread);
 CREATE INDEX messages_own_by_thread ON messages (thread) WHERE outgoing = 1;
 CREATE INDEX messages_by_chat ON messages (chat, id) WHERE role NOT IN (2, 4, 5);
 CREATE INDEX messages_waiting ON messages (id) WHERE analysis = 0;
+CREATE INDEX messages_unannounced ON messages (id)
+    WHERE is_news = 1 AND is_announced = 0;
+CREATE INDEX messages_stand_ins ON messages (folder) WHERE is_stand_in = 1;
+CREATE INDEX messages_renumbered ON messages (folder) WHERE is_renumbered = 1;
 CREATE INDEX messages_without_uid ON messages (folder, rfc_hash) WHERE uid IS NULL;
 CREATE INDEX messages_without_text ON messages (folder, id)
     WHERE stage = 0 AND uid IS NOT NULL;

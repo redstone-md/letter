@@ -50,6 +50,7 @@ impl MailStore {
             arrival: message.arrival,
             content,
             thread,
+            raw: None,
         })
     }
 

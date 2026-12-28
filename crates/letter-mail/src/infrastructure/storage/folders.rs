@@ -3,7 +3,6 @@ use rusqlite::{Connection, OptionalExtension, Row, params};
 
 use super::{
     MailStore,
-    changes::lose,
     rows::{role_code, role_from_code},
 };
 use crate::domain::{
@@ -80,40 +79,6 @@ impl MailStore {
             .into_iter()
             .find(|folder| folder.role == role)
             .ok_or(MailError::FolderNotFound(role))
-    }
-
-    /// Records the folder's UIDVALIDITY. When it changed, every stored UID is
-    /// meaningless (RFC 3501, 2.3.1.1) and the folder is emptied for a resync.
-    ///
-    /// Messages whose place outlives the server stay until they are read again,
-    /// so that nothing disappears from the user's view meanwhile.
-    ///
-    /// What was noted about it goes in the same transaction, or a program that
-    /// ends here would take the empty folder for a complete one.
-    pub fn renew_uid_validity(&self, folder: FolderId, validity: u32) -> Result<(), MailError> {
-        let mut connection = self.writer();
-        let transaction = connection.transaction()?;
-        let known: u32 = transaction.query_row(
-            "SELECT uid_validity FROM folders WHERE id = ?1",
-            [folder.0],
-            |row| row.get(0),
-        )?;
-        if known != validity {
-            let ids: Vec<i64> = transaction
-                .prepare("SELECT id FROM messages WHERE folder = ?1 AND uid IS NOT NULL")?
-                .query_map([folder.0], |row| row.get(0))?
-                .collect::<Result<_, _>>()?;
-            for id in ids {
-                lose(&transaction, id)?;
-            }
-            transaction.execute(
-                "UPDATE folders SET uid_validity = ?2, remote_total = 0, remote_unseen = 0,
-                     uid_next = 0, modseq = 0, compared_at = NULL WHERE id = ?1",
-                params![folder.0, validity],
-            )?;
-        }
-        transaction.commit()?;
-        Ok(())
     }
 
     pub fn remove_account(&self, account: &AccountId) -> Result<(), MailError> {

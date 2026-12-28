@@ -1,6 +1,8 @@
+use std::sync::Arc;
+
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
-use letter_core::{Address, Arrival, Attachment, MessageContent, MessageKey, Place};
+use letter_core::{Address, Arrival, Attachment, Gap, MessageContent, MessageKey, Place};
 
 use super::folder::{FolderId, FolderRole};
 
@@ -81,6 +83,26 @@ pub struct IncomingMessage {
     pub content: MessageContent,
 }
 
+impl IncomingMessage {
+    /// Stands for a message that a folder lists and the server cannot deliver,
+    /// so that the user learns of it. `name` tells it from every other one.
+    pub(crate) fn unreadable(name: &str) -> Self {
+        let digest = MessageKey::digest(name.as_bytes());
+        Self {
+            rfc_id: format!("{digest}.unreadable"),
+            sent_at: Utc::now(),
+            arrival: Arrival::default(),
+            body: String::new(),
+            html: None,
+            content: MessageContent {
+                header_digest: digest,
+                gaps: vec![Gap::Unreadable],
+                ..MessageContent::default()
+            },
+        }
+    }
+}
+
 /// What the server knows beyond the message itself.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct MessageState {
@@ -158,6 +180,10 @@ pub struct PendingMessage {
     pub content: MessageContent,
     /// Other messages of the same thread in this account, oldest first.
     pub thread: Vec<ThreadMember>,
+    /// The complete source, for checks that need every byte. It is here when
+    /// the message has just been read whole and when the store keeps it;
+    /// `Downloads::sources` brings it otherwise.
+    pub raw: Option<Arc<[u8]>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

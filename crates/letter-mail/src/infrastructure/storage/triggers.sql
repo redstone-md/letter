@@ -51,8 +51,10 @@ CREATE TRIGGER messages_deleted AFTER DELETE ON messages BEGIN
 END;
 
 CREATE TRIGGER messages_folder_counted AFTER UPDATE OF folder, uid, stage, seen ON messages
-WHEN old.folder <> new.folder OR old.uid IS NOT new.uid
-    OR old.stage <> new.stage OR old.seen <> new.seen
+-- Whoever withdraws all numbers of a folder counts it anew at once.
+WHEN new.is_renumbered <= old.is_renumbered
+    AND (old.folder <> new.folder OR old.uid IS NOT new.uid
+        OR old.stage <> new.stage OR old.seen <> new.seen)
 BEGIN
     UPDATE folders SET
         unread = unread - (old.seen = 0),
