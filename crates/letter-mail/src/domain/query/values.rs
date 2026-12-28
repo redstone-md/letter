@@ -89,10 +89,9 @@ fn content(value: &str) -> Option<Content> {
         "picture" => Content::Picture,
         "invitation" => Content::Invitation,
         _ => {
-            let marks = [ContentMark::Code, ContentMark::Amount];
-            return marks
+            return ContentMark::ALL
                 .into_iter()
-                .find(|mark| mark.word() == value)
+                .find(|mark| word(mark.word()) == value)
                 .map(Content::Mark);
         }
     })

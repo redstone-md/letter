@@ -14,6 +14,8 @@ pub enum ContentMark {
 }
 
 impl ContentMark {
+    pub const ALL: [Self; 3] = [Self::Code, Self::SignIn, Self::Amount];
+
     /// The stored word, which is also what `has:` takes in a search.
     pub fn word(self) -> &'static str {
         match self {

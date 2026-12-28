@@ -85,7 +85,7 @@ CREATE TABLE messages (
     analysis     INTEGER NOT NULL DEFAULT 0,
     rule_version INTEGER NOT NULL DEFAULT 0,
     -- For searches: the type that the analysis found, NULL before it, and a bit
-    -- for each mark (1 code, 2 amount).
+    -- for each mark (1 code, 2 amount, 4 sign-in).
     kind         INTEGER,
     marks        INTEGER NOT NULL DEFAULT 0,
     -- This copy stands for the message in places. Kept by the triggers.
