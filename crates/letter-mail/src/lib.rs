@@ -38,8 +38,8 @@ pub use domain::{
         RemoteCounts,
     },
     job::{
-        Flag, ItemOutcome, Job, JobId, JobOrigin, JobState, JobTally, MailChange, NewJob, NewStep,
-        Step, StepAction, StepId, StepItem, StepResult, StepState,
+        Build, Departure, Flag, ItemOutcome, Job, JobId, JobOrigin, JobState, JobTally, MailChange,
+        NewJob, NewStep, Step, StepAction, StepId, StepItem, StepResult, StepState,
     },
     message::{
         AttachedFile, HtmlBody, IncomingMessage, InlineImage, Message, MessageId, MessageState,

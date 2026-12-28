@@ -9,13 +9,14 @@ use super::columns::Time;
 
 /// Whether a step never left the computer, and no newer job builds on it. That
 /// one would look for the message where this step was to bring it.
-pub(super) const CANCELLABLE: &str = "attempts = 0 AND state IN ('waiting', 'done')
-    AND NOT EXISTS (
+/// A prepared step never goes out, whatever stands behind it.
+pub(super) const CANCELLABLE: &str = "(state = 'prepared' OR
+    attempts = 0 AND state IN ('waiting', 'done') AND NOT EXISTS (
         SELECT 1 FROM step_items mine
         CROSS JOIN step_items other ON other.message = mine.message AND other.step > mine.step
         CROSS JOIN steps s ON s.id = other.step
         WHERE mine.step = steps.id AND other.outcome = 'waiting'
-            AND s.job <> steps.job AND s.state IN ('waiting', 'sent'))";
+            AND s.job <> steps.job AND s.state IN ('waiting', 'sent')))";
 
 /// The first step in line that nothing older holds up. When an older step has
 /// a message in common with it, that one goes first: the last change of the

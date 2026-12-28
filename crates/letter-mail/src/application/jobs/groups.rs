@@ -39,6 +39,7 @@ impl Groups {
             labels_before: labels,
             uid_after: None,
             outcome,
+            build: None,
             key: from.key,
         };
         self.put(from.folder_name, from.uid_validity, action, item);

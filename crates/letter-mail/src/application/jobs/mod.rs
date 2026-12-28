@@ -3,11 +3,15 @@
 
 mod alter;
 mod bring;
+mod debts;
 mod desk;
 mod effect;
+mod flight;
 mod groups;
 mod local;
 mod plan;
+mod restart;
+mod settling;
 mod undo;
 mod work;
 
@@ -18,13 +22,14 @@ use letter_accounts::{Account, Credential};
 
 use self::{
     desk::{Desk, Taken},
+    flight::Flight,
     work::Work,
 };
 use super::{off_thread::off_thread, ports::jobs::JobLog};
 use crate::{
     domain::{
         error::MailError,
-        job::{JobId, JobOrigin, MailChange, Step, StepId},
+        job::{JobId, JobOrigin, MailChange, Step},
         message::MessageId,
     },
     infrastructure::{
@@ -32,9 +37,6 @@ use crate::{
         storage::MailStore,
     },
 };
-
-/// How long a step rests after each failure, in seconds; the last one repeats.
-const RESTS: [i64; 5] = [2, 15, 60, 300, 1800];
 
 /// Changes of mail on the servers that survive a lost connection and a
 /// restart, and that can be taken back exactly.
@@ -121,7 +123,7 @@ impl Jobs {
         let next = loop {
             let id = account.id.clone();
             let next = self
-                .at_desk(move |desk| Ok(desk.log.next_at(&id, Utc::now())?))
+                .at_desk(move |desk| desk.next_at(&id, Utc::now()))
                 .await?;
             if next.is_none_or(|next| next > Utc::now()) {
                 break next;
@@ -143,21 +145,24 @@ impl Jobs {
                     (taken, flight)
                 }))
             });
-            let Some((Taken { step, to_do }, mut flight)) = taken.await?? else {
+            let Some((Taken { step, to_do }, flight)) = taken.await?? else {
                 break Some(Utc::now() + Step::MEANWHILE);
             };
-            match Work::carry_out(&self.desk.local.store, connection, &to_do).await {
+            match Work::carry_out(&self.desk, connection, &to_do).await {
                 Ok(report) => {
                     let settled = self.at_desk(move |desk| {
                         let settled = desk.settle(&step, &report);
-                        flight.land(&settled);
+                        flight.end(settled.as_ref().copied());
                         settled
                     });
                     settled.await?;
                 }
                 Err(error) => {
-                    flight.broke_off(&error);
-                    return Err(error);
+                    let error = off_thread(move || {
+                        flight.end(Err(&error));
+                        error
+                    });
+                    return Err(error.await?);
                 }
             }
         };
@@ -173,55 +178,5 @@ impl Jobs {
     ) -> Result<T, MailError> {
         let desk = self.desk.clone();
         off_thread(move || work(&desk)).await?
-    }
-}
-
-/// A step that is with the server. It goes back to the log when the work ends
-/// without a result, also when the task is dropped in the middle.
-struct Flight {
-    desk: Arc<Desk>,
-    step: StepId,
-    attempts: u32,
-    rest: TimeDelta,
-    reason: String,
-    has_landed: bool,
-}
-
-impl Flight {
-    fn of(desk: &Arc<Desk>, step: &Step) -> Self {
-        Self {
-            desk: desk.clone(),
-            step: step.id,
-            attempts: step.attempts,
-            rest: TimeDelta::zero(),
-            reason: "the work was interrupted".into(),
-            has_landed: false,
-        }
-    }
-
-    fn land(&mut self, settled: &Result<(), MailError>) {
-        match settled {
-            Ok(()) => self.has_landed = true,
-            Err(error) => self.broke_off(error),
-        }
-    }
-
-    fn broke_off(&mut self, error: &MailError) {
-        let before = self.attempts.saturating_sub(1) as usize;
-        self.rest = TimeDelta::seconds(RESTS[before.min(RESTS.len() - 1)]);
-        self.reason = error.to_string();
-    }
-}
-
-impl Drop for Flight {
-    fn drop(&mut self) {
-        if self.has_landed {
-            return;
-        }
-        let until = Utc::now() + self.rest;
-        if let Err(error) = self.desk.log.postpone(self.step, until, &self.reason) {
-            // The next start of the program finds it.
-            tracing::warn!(%error, "an interrupted step was not put back");
-        }
     }
 }

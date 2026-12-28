@@ -133,6 +133,26 @@ pub struct StepItem {
     /// Its number in the target folder, as `COPYUID` gave it.
     pub uid_after: Option<u32>,
     pub outcome: ItemOutcome,
+    /// Noted before a move of a message that has no Message-ID to be found by.
+    pub build: Option<Build>,
+}
+
+/// What stays the same when a message is moved or copied.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Build {
+    pub size: u32,
+    pub internal_date: Option<DateTime<Utc>>,
+}
+
+/// What is written down right before the first command of a step that changes
+/// something goes out. A later try reads from it how far this one can have got.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Departure {
+    /// Every message that the step brings to its target gets this number there
+    /// or a higher one.
+    pub target_next: Option<u32>,
+    /// For items without a Message-ID, by their position in the step.
+    pub builds: Vec<(usize, Build)>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -155,6 +175,9 @@ pub enum ItemOutcome {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum StepState {
+    /// Written down, but not to go out: the change was not made here yet, or
+    /// the log is an old copy and nobody knows what happened since.
+    Prepared,
     Waiting,
     /// The command may have reached the server. After a crash the mailbox is
     /// looked at before anything is sent again.
@@ -172,6 +195,10 @@ pub struct Step {
     pub state: StepState,
     /// How often it was tried.
     pub attempts: u32,
+    /// Whether a command of an earlier try may have changed something.
+    pub went_out: bool,
+    /// See `Departure::target_next`.
+    pub target_next: Option<u32>,
     /// The numbering of the target folder that `uid_after` belongs to.
     pub uid_validity_after: Option<u32>,
     pub error: Option<String>,

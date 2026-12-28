@@ -2,13 +2,13 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use chrono::{DateTime, TimeDelta, Utc};
+use chrono::TimeDelta;
 use letter_accounts::AccountId;
 use letter_core::MessageKey;
 
 use super::{connection::ImapConnection, ranges::uid_set, reading::Depth, wire::Fetched};
 use crate::{
-    domain::{error::MailError, message::ReadStage},
+    domain::{error::MailError, job::Build, message::ReadStage},
     infrastructure::parsing::MimeParser,
 };
 
@@ -25,13 +25,6 @@ pub(crate) struct Sought {
     pub rfc_id: String,
     /// What to ask for when the Message-ID is no use.
     pub build: Option<Build>,
-}
-
-/// What `COPY` leaves as it was.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct Build {
-    pub size: u32,
-    pub internal_date: Option<DateTime<Utc>>,
 }
 
 impl ImapConnection {

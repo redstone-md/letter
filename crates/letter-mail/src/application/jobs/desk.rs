@@ -11,6 +11,7 @@ use letter_accounts::AccountId;
 use letter_core::PortError;
 
 use super::{
+    debts::{Debt, Debts},
     local::{Local, changed_here},
     plan::Planner,
     undo::{informed, turned},
@@ -20,7 +21,7 @@ use crate::{
     application::ports::jobs::JobLog,
     domain::{
         error::MailError,
-        job::{Job, JobId, JobOrigin, MailChange, NewJob, Step, StepState},
+        job::{Job, JobId, JobOrigin, JobState, MailChange, NewJob, Step, StepState},
         message::MessageId,
     },
     infrastructure::storage::MailStore,
@@ -29,12 +30,13 @@ use crate::{
 /// Up to so many messages, a change of the user is a small act that goes
 /// before large ones. Above that, the interface shows a plan.
 const SMALL: usize = 50;
-const UNDONE_WITHIN: TimeDelta = TimeDelta::days(30);
-const REMEMBERED: TimeDelta = TimeDelta::days(365);
+/// Until something is tried again that could not be written down.
+const DEBTS_WAIT: TimeDelta = TimeDelta::seconds(15);
 
 pub(super) struct Desk {
     pub log: Arc<dyn JobLog>,
     pub local: Local,
+    pub debts: Debts,
     /// Held while a job and the store change together. Otherwise an undo could
     /// see a step that has ended in the log and not yet here.
     turn: Mutex<()>,
@@ -56,32 +58,10 @@ impl Desk {
         Self {
             log,
             local: Local::new(store),
+            debts: Debts::default(),
             turn: Mutex::default(),
             early: Mutex::default(),
         }
-    }
-
-    pub fn after_restart(&self, now: DateTime<Utc>) -> Result<(), MailError> {
-        let _turn = self.turn();
-        for step in self.log.interrupted()? {
-            self.log
-                .postpone(step.id, now, "the program ended meanwhile")?;
-        }
-        // The program may have ended between the log and the store, and
-        // `mail.db` may be a new one.
-        for job in self.log.unfinished()? {
-            if let Some(origin) = job.undo_of {
-                self.early().insert(job.id, origin);
-            }
-            for step in self.log.steps(job.id)? {
-                if step.state == StepState::Waiting {
-                    self.local.hold(&step.content)?;
-                    self.local.apply(&step.content)?;
-                }
-            }
-        }
-        self.log.clean_up(now - UNDONE_WITHIN, now - REMEMBERED)?;
-        Ok(())
     }
 
     pub fn begin(
@@ -148,6 +128,22 @@ impl Desk {
         self.take_back(id)
     }
 
+    /// When `run` has to look again.
+    pub fn next_at(
+        &self,
+        account: &AccountId,
+        now: DateTime<Utc>,
+    ) -> Result<Option<DateTime<Utc>>, MailError> {
+        self.settle_debts();
+        let owed = self.debts.has_any().then(|| now + DEBTS_WAIT);
+        let next = self.log.next_at(account, now)?;
+        Ok(next.into_iter().chain(owed).min())
+    }
+
+    pub fn settle_debts(&self) {
+        drop(self.turn());
+    }
+
     /// The next step for the server.
     pub fn take(
         &self,
@@ -159,7 +155,12 @@ impl Desk {
             return Ok(None);
         };
         let origin = self.early().get(&step.job).copied();
-        let to_do = match origin.map(|origin| self.log.steps(origin)) {
+        let about = origin.map(|origin| {
+            let items = step.content.items.iter();
+            let keys: Vec<_> = items.map(|item| item.key.clone()).collect();
+            self.log.steps_about(origin, &keys)
+        });
+        let to_do = match about {
             Some(Ok(steps)) => informed(&step, &steps),
             Some(Err(error)) => {
                 self.log.postpone(step.id, now, &error.to_string())?;
@@ -175,29 +176,36 @@ impl Desk {
         let _turn = self.turn();
         self.local.settle(&step.content, report)?;
         self.log.finish(step.id, &report.result)?;
-        self.local.release(&step.content).map(drop)
+        self.local.let_go(&step.content, report)?;
+        if self.early().contains_key(&step.job) && self.known(step.job)?.state == JobState::Done {
+            self.early().remove(&step.job);
+        }
+        Ok(())
     }
 
     fn start(&self, job: &NewJob) -> Result<JobId, MailError> {
         let id = self.log.add(Utc::now(), job)?;
-        let held = job.steps.iter().try_for_each(|step| self.local.hold(step));
-        let changed = held.and_then(|()| {
-            let mut steps = job.steps.iter();
-            steps.try_for_each(|step| self.local.apply(step))
-        });
-        if let Err(error) = changed {
-            // What cannot be shown here must not happen behind the user's back.
-            self.log.cancel(id)?;
-            for step in job.steps.iter().rev() {
-                // The step that failed changed nothing here, and may fail so
-                // again.
-                if let Err(error) = self.local.revert(step, changed_here(step)) {
-                    tracing::warn!(%error, "a step was not restored");
-                }
+        let mut changed = 0;
+        let begun = (|| {
+            for step in &job.steps {
+                self.local.hold(step)?;
             }
             for step in &job.steps {
-                self.local.give_way(step)?;
+                self.local.apply(step)?;
+                changed += 1;
             }
+            Ok(self.log.start(id)?)
+        })();
+        if let Err(error) = begun {
+            // What cannot be shown here must not happen behind the user's
+            // back. The steps are only prepared, so nothing takes them, also
+            // when the disk is too full to cancel them.
+            self.debts.add(Debt::Abandon {
+                job: id,
+                steps: job.steps.clone(),
+                changed,
+            });
+            self.pay_debts();
             return Err(error);
         }
         Ok(id)
@@ -239,11 +247,15 @@ impl Desk {
         Ok(self.log.job(id)?.ok_or_else(missing)?)
     }
 
-    fn turn(&self) -> MutexGuard<'_, ()> {
-        self.turn.lock().unwrap_or_else(PoisonError::into_inner)
+    /// What could not be written down before comes first: the next change may
+    /// be about the same messages.
+    pub(super) fn turn(&self) -> MutexGuard<'_, ()> {
+        let turn = self.turn.lock().unwrap_or_else(PoisonError::into_inner);
+        self.pay_debts();
+        turn
     }
 
-    fn early(&self) -> MutexGuard<'_, HashMap<JobId, JobId>> {
+    pub(super) fn early(&self) -> MutexGuard<'_, HashMap<JobId, JobId>> {
         self.early.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }

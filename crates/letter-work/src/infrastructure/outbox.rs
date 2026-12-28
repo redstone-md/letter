@@ -15,7 +15,6 @@ use crate::{error::WorkError, store::WorkStore};
 const COLUMNS: &str = "id, account, rfc_id, subject, sender, recipients, blind_copies, draft,
     follow_up, state, send_after, added_at, ended_at, attempts, result, filing";
 const INTERRUPTED: &str = "Letter was closed while it was sending";
-const FROM_COPY: &str = "Letter had to go back to an older copy of its data";
 
 impl OutboxLog for WorkStore {
     fn add(&self, at: DateTime<Utc>, mail: &NewOutgoing) -> Result<OutgoingId, PortError> {
@@ -176,24 +175,8 @@ impl OutboxLog for WorkStore {
     }
 }
 
-/// In a copy of the file, nobody knows what went out after it was taken. If the
-/// copy is ever opened, nothing in it may be sent again by itself.
-pub(crate) fn distrust(copy: &Connection, now: DateTime<Utc>) -> Result<(), WorkError> {
-    let has_outbox = copy
-        .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'outbox'")?
-        .exists([])?;
-    if has_outbox {
-        doubt(
-            copy,
-            now,
-            FROM_COPY,
-            "state IN ('held', 'asking', 'sending')",
-        )?;
-    }
-    Ok(())
-}
-
-fn doubt(
+/// Nobody knows any more what became of these messages.
+pub(super) fn doubt(
     work: &Connection,
     now: DateTime<Utc>,
     reason: &str,

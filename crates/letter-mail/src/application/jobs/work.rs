@@ -7,15 +7,19 @@ use std::{
 
 use letter_core::MessageKey;
 
+use super::desk::Desk;
 use crate::{
-    application::off_thread::with_store,
+    application::{
+        off_thread::{off_thread, with_store},
+        ports::jobs::JobLog,
+    },
     domain::{
         error::MailError,
         health::FailureKind,
-        job::{ItemOutcome, Step, StepAction, StepResult, StepState},
+        job::{Build, Departure, ItemOutcome, Step, StepAction, StepResult, StepState},
     },
     infrastructure::{
-        imap::{Build, Command, Copied, FlagsByUid, ImapConnection, Sought},
+        imap::{Command, Copied, FlagsByUid, ImapConnection, Sought},
         storage::MailStore,
     },
 };
@@ -30,11 +34,14 @@ pub(super) struct Report {
     /// Seen and flagged as they are on the server now, for each item; `None`
     /// when nobody asked or the message was not found.
     pub flags: Vec<Option<(bool, bool)>>,
+    /// Which items had their outcome before the step went out.
+    pub known_before: Vec<bool>,
 }
 
 /// A step with what is known about its messages so far.
 pub(super) struct Work<'a> {
     pub store: &'a Arc<MailStore>,
+    log: &'a Arc<dyn JobLog>,
     pub connection: &'a mut ImapConnection,
     pub step: &'a Step,
     /// Where the message is in the folder of the step, for each item.
@@ -50,13 +57,14 @@ impl<'a> Work<'a> {
     /// Fails only when the step has to be tried again. Whatever the server
     /// refuses for good is told in the report.
     pub async fn carry_out(
-        store: &'a Arc<MailStore>,
+        desk: &'a Desk,
         connection: &'a mut ImapConnection,
         step: &'a Step,
     ) -> Result<Report, MailError> {
         let items = &step.content.items;
         let mut work = Self {
-            store,
+            store: &desk.local.store,
+            log: &desk.log,
             connection,
             step,
             uids: vec![None; items.len()],
@@ -137,6 +145,17 @@ impl<'a> Work<'a> {
         self.find_built(items, HashMap::new()).await
     }
 
+    /// Has to be called before the first command that changes something, so
+    /// that a later try knows what this one may have done.
+    pub async fn depart(&mut self, departure: Departure) -> Result<(), MailError> {
+        if self.step.went_out {
+            return Ok(());
+        }
+        let (log, step) = (self.log.clone(), self.step.id);
+        off_thread(move || log.depart(step, &departure)).await??;
+        Ok(())
+    }
+
     /// `find` that knows size and arrival of these messages, for those that
     /// have no Message-ID.
     pub async fn find_built(
@@ -144,15 +163,19 @@ impl<'a> Work<'a> {
         items: &[usize],
         builds: HashMap<MessageKey, Build>,
     ) -> Result<HashMap<MessageKey, Vec<u32>>, MailError> {
-        let keys: HashSet<MessageKey> = items
+        let content = &self.step.content;
+        let keys: HashMap<MessageKey, Option<Build>> = items
             .iter()
-            .map(|at| self.step.content.items[*at].key.clone())
+            .map(|at| {
+                let item = &content.items[*at];
+                let build = builds.get(&item.key).copied().or(item.build);
+                (item.key.clone(), build)
+            })
             .collect();
         let sought = with_store(self.store, move |store| {
             let mut sought = Vec::with_capacity(keys.len());
-            for key in keys {
+            for (key, build) in keys {
                 let rfc_id = store.rfc_id(&key)?.unwrap_or_default();
-                let build = builds.get(&key).copied();
                 sought.push(Sought { key, rfc_id, build });
             }
             Ok(sought)
@@ -229,15 +252,10 @@ impl<'a> Work<'a> {
         }
     }
 
-    /// Whether an earlier try may have reached the server.
-    pub fn is_retry(&self) -> bool {
-        self.step.attempts > 1
-    }
-
     /// The outcome for a message that is already as it should be: an earlier
     /// try did it, or somebody else.
     pub fn done_before(&self) -> ItemOutcome {
-        if self.is_retry() {
+        if self.step.went_out {
             ItemOutcome::Done
         } else {
             ItemOutcome::ChangedElsewhere
@@ -248,7 +266,9 @@ impl<'a> Work<'a> {
         let has = |sought: ItemOutcome| self.outcomes.iter().any(|(outcome, _)| *outcome == sought);
         let is_failed = has(ItemOutcome::Refused) && !has(ItemOutcome::Done);
         let flag = |uid: &Option<u32>| uid.and_then(|uid| self.flags.get(&uid).copied());
+        let items = self.step.content.items.iter();
         Report {
+            known_before: items.map(|item| !item.is_waiting()).collect(),
             flags: self.uids.iter().map(flag).collect(),
             result: StepResult {
                 state: if is_failed {

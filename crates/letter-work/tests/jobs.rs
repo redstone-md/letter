@@ -1,7 +1,7 @@
 //! The log of jobs, through its port.
 
 use chrono::{DateTime, TimeDelta, Utc};
-use letter_core::{AccountId, MessageKey};
+use letter_core::{AccountId, MessageKey, PortError};
 use letter_mail::{
     Flag, ItemOutcome, JobId, JobLog, JobOrigin, JobState, MailChange, NewJob, NewStep, Step,
     StepAction, StepItem, StepResult, StepState,
@@ -37,6 +37,7 @@ fn step(account: &str, messages: std::ops::Range<u32>) -> NewStep {
                 labels_before: vec!["Bills".into()],
                 uid_after: None,
                 outcome: ItemOutcome::Waiting,
+                build: None,
             })
             .collect(),
     }
@@ -66,6 +67,12 @@ fn result(outcomes: &[ItemOutcome]) -> StepResult {
     }
 }
 
+fn add(log: &WorkStore, minutes: i64, job: &NewJob) -> Result<JobId, PortError> {
+    let id = log.add(minute(minutes), job)?;
+    log.start(id)?;
+    Ok(id)
+}
+
 fn take(log: &WorkStore) -> Option<Step> {
     log.take(&account(), minute(1)).expect("a look")
 }
@@ -82,14 +89,14 @@ fn a_small_act_goes_before_a_large_one_unless_they_share_a_message() {
         step(OPS, 3..6),
         step("b@example.com", 0..3),
     ]);
-    let large = log.add(minute(0), &large).expect("a job");
+    let large = add(&log, 0, &large).expect("a job");
     let urgent = |messages| NewJob {
         is_urgent: true,
         ..job(vec![step(OPS, messages)])
     };
-    let apart = log.add(minute(0), &urgent(9..10)).expect("a job");
+    let apart = add(&log, 0, &urgent(9..10)).expect("a job");
     // The later change of message 4 has to be the last one on the server.
-    let after = log.add(minute(0), &urgent(4..5)).expect("a job");
+    let after = add(&log, 0, &urgent(4..5)).expect("a job");
 
     let first = take(&log).expect("a step");
     assert_eq!((first.job, first.attempts), (apart, 1));
@@ -118,9 +125,7 @@ fn a_step_that_was_out_when_the_program_ended_is_found_again() {
         WorkStore::open(&folder.path().join("work.db"), &copies).expect("a store")
     };
     let log = open();
-    let id = log
-        .add(minute(0), &job(vec![step(OPS, 0..2), step(OPS, 2..4)]))
-        .expect("a job");
+    let id = add(&log, 0, &job(vec![step(OPS, 0..2), step(OPS, 2..4)])).expect("a job");
     let sent = take(&log).expect("a step");
     drop(log);
 
@@ -161,14 +166,12 @@ fn only_what_never_went_out_is_cancelled() {
         hold_until: Some(minute(2)),
         ..job(vec![step(OPS, 0..2)])
     };
-    let held = log.add(minute(0), &held).expect("a job");
+    let held = add(&log, 0, &held).expect("a job");
     assert_eq!(take(&log), None, "it is held");
     assert!(log.cancel(held).expect("an end"));
     assert_eq!(state(&log, held), JobState::Cancelled);
 
-    let id = log
-        .add(minute(0), &job(vec![step(OPS, 0..2), step(OPS, 2..4)]))
-        .expect("a job");
+    let id = add(&log, 0, &job(vec![step(OPS, 0..2), step(OPS, 2..4)])).expect("a job");
     let tried = take(&log).expect("a step");
     // It may have reached the server before the line broke.
     log.postpone(tried.id, minute(1), "lost").expect("a rest");
@@ -189,9 +192,7 @@ fn only_what_never_went_out_is_cancelled() {
 #[test]
 fn a_job_is_undone_once_and_its_numbers_outlive_its_steps() {
     let log = WorkStore::in_memory().expect("store");
-    let id = log
-        .add(minute(0), &job(vec![step(OPS, 0..2)]))
-        .expect("a job");
+    let id = add(&log, 0, &job(vec![step(OPS, 0..2)])).expect("a job");
     let sent = take(&log).expect("a step");
     log.finish(sent.id, &result(&[ItemOutcome::Done; 2]))
         .expect("an end");
@@ -199,10 +200,10 @@ fn a_job_is_undone_once_and_its_numbers_outlive_its_steps() {
         undo_of: Some(id),
         ..job(vec![step(OPS, 0..2)])
     };
-    let first = log.add(minute(1), &undo).expect("an undo");
-    log.add(minute(1), &undo).expect_err("a second undo");
+    let first = add(&log, 1, &undo).expect("an undo");
+    add(&log, 1, &undo).expect_err("a second undo");
     log.cancel(first).expect("an end");
-    let second = log.add(minute(1), &undo).expect("an undo after all");
+    let second = add(&log, 1, &undo).expect("an undo after all");
     let undone = log.job(id).expect("a look").expect("a job");
     assert_eq!(undone.undone_by, Some(second));
 
@@ -227,13 +228,11 @@ fn a_job_is_undone_once_and_its_numbers_outlive_its_steps() {
 fn a_step_is_due_when_what_holds_it_up_is() {
     let log = WorkStore::in_memory().expect("store");
     let next = |now| log.next_at(&account(), now).expect("a look");
-    log.add(minute(0), &job(vec![step(OPS, 0..2)]))
-        .expect("a job");
+    add(&log, 0, &job(vec![step(OPS, 0..2)])).expect("a job");
     assert_eq!(next(minute(1)), Some(minute(1)));
     let first = take(&log).expect("a step");
     assert_eq!(next(minute(1)), None);
-    log.add(minute(1), &job(vec![step(OPS, 1..2)]))
-        .expect("a job");
+    add(&log, 1, &job(vec![step(OPS, 1..2)])).expect("a job");
     // Another connection has the older one.
     assert_eq!(next(minute(1)), Some(minute(1) + Step::MEANWHILE));
     log.postpone(first.id, minute(30), "busy").expect("a rest");
@@ -244,14 +243,33 @@ fn a_step_is_due_when_what_holds_it_up_is() {
 #[test]
 fn a_step_that_a_newer_job_builds_on_is_not_cancelled() {
     let log = WorkStore::in_memory().expect("store");
-    let add = |messages| {
-        log.add(minute(0), &job(vec![step(OPS, messages)]))
-            .expect("a job")
-    };
+    let add = |messages| add(&log, 0, &job(vec![step(OPS, messages)])).expect("a job");
     let (first, second) = (add(0..2), add(1..3));
     assert!(!log.cancel(first).expect("a look"));
     assert_eq!(state(&log, first), JobState::Waiting);
     assert!(log.cancel(second).expect("an end"));
     assert_eq!(log.cancellable(first).expect("a look").len(), 1);
     assert!(log.cancel(first).expect("an end"));
+}
+
+/// Whoever goes back to a copy of the morning must not delete once more what
+/// was brought back at noon.
+#[test]
+fn an_older_copy_of_the_data_does_not_repeat_yesterdays_jobs() {
+    let folder = tempfile::tempdir().expect("folder");
+    let file = folder.path().join("work.sqlite3");
+    let open = || WorkStore::open(&file, &folder.path().join("copies")).expect("open");
+    let log = open();
+    let id = add(&log, 0, &job(vec![step(OPS, 0..3)])).expect("a job");
+    log.copy_daily(minute(0).date_naive()).expect("copy");
+    assert!(log.cancel(id).expect("cancel"));
+    drop(log);
+    std::fs::remove_file(&file).expect("lose the file");
+
+    let log = open();
+
+    assert!(log.recovery().is_some());
+    assert_eq!(log.take(&account(), minute(1)).expect("take"), None);
+    let steps = log.steps(id).expect("steps");
+    assert_eq!(steps[0].state, StepState::Prepared);
 }

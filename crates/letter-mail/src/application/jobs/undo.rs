@@ -41,6 +41,7 @@ pub(super) fn turned(store: &MailStore, steps: &[Step]) -> Result<Vec<NewStep>, 
                     labels_before: Vec::new(),
                     uid_after: None,
                     outcome: ItemOutcome::Waiting,
+                    build: item.build,
                     key: now.key.clone(),
                 };
                 groups.put(now.folder_name.clone(), now.uid_validity, action, restored);
@@ -61,6 +62,7 @@ pub(super) fn turned(store: &MailStore, steps: &[Step]) -> Result<Vec<NewStep>, 
                 was_flagged: flagged_after(step, item),
                 labels_before: item.labels_before.clone(),
                 uid_after: None,
+                build: item.build,
                 outcome: if is_lost {
                     ItemOutcome::Done
                 } else {
@@ -112,8 +114,9 @@ pub(super) fn informed(step: &Step, origin: &[Step]) -> Step {
         let Some([(origin, before)]) = ended.get(&item.key).map(Vec::as_slice) else {
             continue;
         };
+        item.build = item.build.or(before.build);
         match (&origin.content.action, before.outcome) {
-            (StepAction::Mark { .. }, ItemOutcome::ChangedElsewhere) => {
+            (StepAction::Mark { .. } | StepAction::Move { .. }, ItemOutcome::ChangedElsewhere) => {
                 item.outcome = ItemOutcome::ChangedElsewhere;
             }
             // It never left, so there is nothing to bring back.
@@ -148,7 +151,7 @@ fn has_changed(step: &Step, item: &StepItem) -> bool {
         StepState::Sent | StepState::Waiting => {
             matches!(item.outcome, ItemOutcome::Done | ItemOutcome::Waiting)
         }
-        StepState::Cancelled => false,
+        StepState::Prepared | StepState::Cancelled => false,
     }
 }
 

@@ -8,11 +8,7 @@ use std::{
 
 use letter_core::MessageKey;
 
-use super::{
-    effect::{Effect, Numbers},
-    plan::takes_labels_off,
-    work::Report,
-};
+use super::effect::{Effect, Numbers};
 use crate::{
     domain::{
         error::MailError,
@@ -64,6 +60,23 @@ impl Local {
         for Heard { key, folder, flags } in self.release(step)? {
             self.store
                 .mark(folder, &[(key, Spot::Any, Marks::both(flags))])?;
+        }
+        match Effect::of(&self.store, step)? {
+            Effect::Remove(folder) => self.store.look_for_missing(folder),
+            _ => Ok(()),
+        }
+    }
+
+    /// Has the folders of a step compared with the server, flags included.
+    pub fn doubt(&self, step: &NewStep) -> Result<(), MailError> {
+        let folders = match Effect::of(&self.store, step)? {
+            Effect::Mark(folder, ..) | Effect::Remove(folder) => vec![folder],
+            Effect::Travel { from, to, .. } => vec![from, to],
+            Effect::None => Vec::new(),
+        };
+        for folder in folders {
+            self.store.look_for_missing(folder)?;
+            self.store.doubt_flags(folder)?;
         }
         Ok(())
     }
@@ -135,7 +148,7 @@ impl Local {
     }
 
     /// Takes the change of these messages back. Those that were deleted here
-    /// come back with the next synchronisation.
+    /// come back with the next synchronisation, which looks for them at once.
     pub fn revert<'a>(
         &self,
         step: &NewStep,
@@ -170,78 +183,8 @@ impl Local {
                 };
                 self.store.relocate(to, from, &travels)
             }
-            Effect::Remove(_) | Effect::None => Ok(()),
-        }
-    }
-
-    /// Brings the store in line with what the server said.
-    pub fn settle(&self, step: &NewStep, report: &Report) -> Result<(), MailError> {
-        let items = || {
-            step.items
-                .iter()
-                .zip(&report.result.items)
-                .filter(|(item, _)| item.is_waiting())
-        };
-        match Effect::of(&self.store, step)? {
-            Effect::Mark(folder, flag, _) => {
-                let mut own = HashMap::<&MessageKey, u32>::new();
-                for (item, _) in items() {
-                    *own.entry(&item.key).or_default() += 1;
-                }
-                let is_newer_here = |item: &StepItem, flags: &Option<(bool, bool)>| {
-                    let own = own.get(&item.key).copied().unwrap_or_default();
-                    let is_newer = self.store.is_marked_again(&item.key, folder, own);
-                    if let Some(flags) = flags.filter(|_| is_newer) {
-                        self.store.hear(&item.key, folder, flags);
-                    }
-                    is_newer
-                };
-                let seen_there = step.items.iter().zip(&report.flags);
-                let changes: Vec<_> = seen_there
-                    .zip(&report.result.items)
-                    .filter(|((item, flags), _)| {
-                        // A newer step has the last word.
-                        item.is_waiting() && !is_newer_here(item, flags)
-                    })
-                    .filter_map(|((item, flags), (outcome, _))| {
-                        let marks = match (flags, outcome) {
-                            (Some(flags), _) => Marks::both(*flags),
-                            // The next synchronisation notices that it is gone.
-                            (None, ItemOutcome::Gone) => return None,
-                            (None, _) => marks(flag, item.was(flag)),
-                        };
-                        Some((item.key.clone(), spot(item), marks))
-                    })
-                    .collect();
-                self.store.mark(folder, &changes)
-            }
-            Effect::Travel {
-                to,
-                to_role,
-                numbers,
-                ..
-            } => {
-                let back = items().filter(|(_, (outcome, _))| !has_arrived(*outcome));
-                self.revert(step, back.map(|(item, _)| item))?;
-                let arrived = || items().filter(|(_, (outcome, _))| has_arrived(*outcome));
-                if let Some(uid_validity) = report.result.uid_validity_after
-                    && numbers != Numbers::From
-                {
-                    let known: Vec<_> = arrived()
-                        .filter_map(|(item, (_, uid))| Some((item.key.clone(), (*uid)?)))
-                        .collect();
-                    self.store.number(to, uid_validity, &known)?;
-                }
-                if takes_labels_off(to_role) {
-                    let keys: Vec<_> = arrived()
-                        .filter(|(item, _)| item.key.gmail_id().is_some())
-                        .map(|(item, _)| item.key.clone())
-                        .collect();
-                    self.store.keep_only_in(to, &keys)?;
-                }
-                Ok(())
-            }
-            Effect::Remove(_) | Effect::None => Ok(()),
+            Effect::Remove(folder) => self.store.look_for_missing(folder),
+            Effect::None => Ok(()),
         }
     }
 
@@ -257,17 +200,11 @@ pub(super) fn changed_here(step: &NewStep) -> impl Iterator<Item = &StepItem> {
     step.items.iter().filter(is_changed)
 }
 
-/// Whether the message is where the step wanted it, whoever brought it there.
-fn has_arrived(outcome: ItemOutcome) -> bool {
-    use ItemOutcome::{ChangedElsewhere, Done, Unchanged};
-    matches!(outcome, Done | Unchanged | ChangedElsewhere)
-}
-
-fn spot(item: &StepItem) -> Spot {
+pub(super) fn spot(item: &StepItem) -> Spot {
     item.uid.map_or(Spot::Any, Spot::Numbered)
 }
 
-fn marks(flag: Flag, on: bool) -> Marks {
+pub(super) fn marks(flag: Flag, on: bool) -> Marks {
     match flag {
         Flag::Seen => Marks {
             seen: Some(on),

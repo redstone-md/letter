@@ -1,16 +1,17 @@
 //! `JobLog`.
 
 use chrono::{DateTime, Utc};
-use letter_core::{AccountId, PortError};
+use letter_core::{AccountId, MessageKey, PortError};
 use letter_mail::{
-    ItemOutcome, Job, JobId, JobLog, JobTally, NewJob, NewStep, Step, StepId, StepItem, StepResult,
+    Departure, ItemOutcome, Job, JobId, JobLog, JobTally, NewJob, Step, StepId, StepItem,
+    StepResult,
 };
-use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use rusqlite::{Connection, OptionalExtension, params};
 
 use super::{
     columns::{Json, Time, Word},
     job_line::{CANCELLABLE, next_at, next_step},
-    job_rows::{JOB, STEP, jobs, steps},
+    job_rows::{JOB, STEP, add_step, jobs, steps, steps_about},
 };
 use crate::{error::WorkError, store::WorkStore};
 
@@ -44,6 +45,16 @@ impl JobLog for WorkStore {
         })
     }
 
+    fn start(&self, job: JobId) -> Result<(), PortError> {
+        self.write(|work| {
+            work.execute(
+                "UPDATE steps SET state = 'waiting' WHERE job = ?1 AND state = 'prepared'",
+                [job.0],
+            )?;
+            Ok(())
+        })
+    }
+
     fn take(&self, account: &AccountId, now: DateTime<Utc>) -> Result<Option<Step>, PortError> {
         self.write(|work| {
             let Some(id) = next_step(work, account, now)? else {
@@ -58,6 +69,29 @@ impl JobLog for WorkStore {
             )?
             .execute([id])?;
             Ok(steps(work, &format!("{STEP} WHERE id = ?1"), [id])?.pop())
+        })
+    }
+
+    fn depart(&self, step: StepId, departure: &Departure) -> Result<(), PortError> {
+        self.write(|work| {
+            let is_first = work
+                .prepare_cached(
+                    "UPDATE steps SET went_out = 1, target_next = ?2
+                     WHERE id = ?1 AND went_out = 0",
+                )?
+                .execute(params![step.0, departure.target_next])?
+                > 0;
+            if !is_first {
+                return Ok(());
+            }
+            let mut note = work.prepare_cached(
+                "UPDATE step_items SET size = ?3, arrived_at = ?4 WHERE step = ?1 AND position = ?2",
+            )?;
+            for (position, build) in &departure.builds {
+                let arrived = build.internal_date.map(Time);
+                note.execute(params![step.0, *position as i64, build.size, arrived])?;
+            }
+            Ok(())
         })
     }
 
@@ -159,6 +193,10 @@ impl JobLog for WorkStore {
         })
     }
 
+    fn steps_about(&self, job: JobId, messages: &[MessageKey]) -> Result<Vec<Step>, PortError> {
+        self.read(|work| Ok(steps_about(work, job, messages)?))
+    }
+
     fn jobs(&self, since: DateTime<Utc>, limit: usize) -> Result<Vec<Job>, PortError> {
         self.read(|work| {
             let newest = format!("{JOB} WHERE j.at >= ?1 ORDER BY j.at DESC, j.id DESC LIMIT ?2");
@@ -197,48 +235,6 @@ impl JobLog for WorkStore {
     }
 }
 
-fn add_step(work: &Transaction<'_>, id: i64, job: &NewJob, step: &NewStep) -> rusqlite::Result<()> {
-    let is_open = step.items.iter().any(StepItem::is_waiting);
-    let number: i64 = work
-        .prepare_cached(
-            "INSERT INTO steps(job, account, folder, uid_validity, action, state, is_urgent,
-                 not_before)
-             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) RETURNING id",
-        )?
-        .query_row(
-            params![
-                id,
-                step.account.as_str(),
-                step.folder,
-                step.uid_validity,
-                Json(&step.action),
-                if is_open { "waiting" } else { "done" },
-                job.is_urgent,
-                job.hold_until.map_or(0, |until| until.timestamp_millis()),
-            ],
-            |row| row.get(0),
-        )?;
-    let mut insert = work.prepare_cached(
-        "INSERT INTO step_items(step, position, message, uid, was_seen, was_flagged,
-             labels_before, uid_after, outcome)
-         VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
-    )?;
-    for (position, item) in step.items.iter().enumerate() {
-        insert.execute(params![
-            number,
-            position as i64,
-            item.key.to_string(),
-            item.uid,
-            item.was_seen,
-            item.was_flagged,
-            Json(&item.labels_before),
-            item.uid_after,
-            Word(item.outcome),
-        ])?;
-    }
-    Ok(())
-}
-
 /// Adds outcomes to the numbers of a job.
 fn count(
     work: &Connection,
@@ -273,7 +269,7 @@ fn count(
 fn close(work: &Connection, job: i64) -> Result<(), WorkError> {
     work.prepare_cached(
         "UPDATE jobs SET state = 'done' WHERE id = ?1 AND state <> 'cancelled' AND NOT EXISTS (
-             SELECT 1 FROM steps WHERE job = ?1 AND state IN ('waiting', 'sent'))",
+             SELECT 1 FROM steps WHERE job = ?1 AND state IN ('prepared', 'waiting', 'sent'))",
     )?
     .execute([job])?;
     Ok(())

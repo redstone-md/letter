@@ -1,20 +1,28 @@
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
-use letter_core::PortError;
+use letter_core::{MessageKey, PortError};
 
-use crate::domain::job::{Job, JobId, NewJob, Step, StepId, StepResult};
+use crate::domain::job::{Departure, Job, JobId, NewJob, Step, StepId, StepResult};
 
 /// The jobs and their steps, on `work.db`.
 pub trait JobLog: Send + Sync {
     /// Writes a job with all its steps, in one transaction. Items may come with
-    /// an outcome; a step without a waiting one is done at once.
+    /// an outcome; a step without a waiting one is done at once. The others are
+    /// `Prepared`, and nothing takes them before `start`.
     fn add(&self, at: DateTime<Utc>, job: &NewJob) -> Result<JobId, PortError>;
+
+    /// Lets the prepared steps of a job go out.
+    fn start(&self, job: JobId) -> Result<(), PortError>;
 
     /// The next step of an account that may go out now: urgent jobs first, then
     /// the oldest. It is `Sent` from here on, by one atomic change, so that two
     /// connections never take the same one. A step waits for older ones that
     /// have a message in common with it.
     fn take(&self, account: &AccountId, now: DateTime<Utc>) -> Result<Option<Step>, PortError>;
+
+    /// Notes that a command of a step that was taken is about to change
+    /// something. Only the first call for a step counts.
+    fn depart(&self, step: StepId, departure: &Departure) -> Result<(), PortError>;
 
     /// Writes down what became of a step, and brings state and numbers of its
     /// job up to date, in one transaction.
@@ -29,9 +37,9 @@ pub trait JobLog: Send + Sync {
     fn interrupted(&self) -> Result<Vec<Step>, PortError>;
 
     /// The steps that `cancel` drops now, the oldest first: those that never
-    /// went out. One that was tried and put back may have gone out. One that a
-    /// newer job relies on, because it changes the same message further, has
-    /// to go its way.
+    /// went out, prepared ones included. One that was tried and put back may
+    /// have gone out. One that a newer job relies on, because it changes the
+    /// same message further, has to go its way.
     fn cancellable(&self, job: JobId) -> Result<Vec<StepId>, PortError>;
 
     /// Cancels these steps and says whether that was everything.
@@ -41,6 +49,9 @@ pub trait JobLog: Send + Sync {
 
     /// The steps with their items, for undo; empty 30 days after the job.
     fn steps(&self, job: JobId) -> Result<Vec<Step>, PortError>;
+
+    /// The steps of a job that have one of these messages, with no other items.
+    fn steps_about(&self, job: JobId, messages: &[MessageKey]) -> Result<Vec<Step>, PortError>;
 
     /// The newest jobs that began at this moment or later.
     fn jobs(&self, since: DateTime<Utc>, limit: usize) -> Result<Vec<Job>, PortError>;

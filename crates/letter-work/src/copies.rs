@@ -10,7 +10,7 @@ use std::{
 use chrono::{DateTime, NaiveDate, NaiveTime, TimeDelta, Utc};
 use rusqlite::Connection;
 
-use crate::{error::WorkError, infrastructure::outbox::distrust};
+use crate::{error::WorkError, infrastructure::distrust::distrust};
 
 const KEPT: usize = 7;
 const PREFIX: &str = "work-";

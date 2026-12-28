@@ -1,9 +1,12 @@
 //! Jobs with a server, over lines that break.
 
+mod cuts;
 mod desk;
 mod labels;
 mod marks;
+mod refused;
 mod repeated;
+mod twins;
 
 use chrono::Utc;
 use letter_mail::{FolderRole, JobLog, MailChange};
@@ -86,7 +89,7 @@ async fn without_copyuid_mail_that_cannot_be_told_apart_is_reported_and_left() {
     assert_eq!(ids.len(), 1000);
 
     let job = desk.begin(MailChange::Move(FolderRole::Archive), &ids);
-    line.break_after(30_000);
+    line.break_after(50_000);
     desk.run_to_the_end().await;
     assert!(line.has_broken());
     assert_eq!(desk.tally(job), done(1000, 1000));
@@ -132,7 +135,7 @@ async fn a_half_move_is_finished_and_not_repeated() {
         &["Archive", "mailbox", "INBOX", "NOT", "UID", "1:20"],
     );
     let step = step.expect("a step").id;
-    desk.log.postpone(step, Utc::now(), "lost").expect("a rest");
+    desk.break_off(step, 1);
 
     desk.run_to_the_end().await;
     assert_eq!(desk.tally(job), done(60, 60));

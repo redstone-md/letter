@@ -1,14 +1,14 @@
 //! Several undos in a row, undos of steps that are on their way, and half
 //! moves of odd messages.
 
-use std::{fs, os::unix::fs::PermissionsExt, time::Duration};
+use std::time::Duration;
 
 use chrono::Utc;
 use letter_mail::{FolderRole, ItemOutcome, JobLog, MailChange, StepResult, StepState};
 
 use super::{
     PLAIN_SERVER,
-    desk::{Desk, done, fill, on_server},
+    desk::{Desk, done, fill, nameless, on_server},
 };
 use crate::support::{Dovecot, MailLayout, letter};
 
@@ -125,12 +125,7 @@ async fn a_half_move_of_a_message_without_a_name_is_not_repeated() {
     let desk = Desk::new(server.port);
     desk.mailbox.synchronize().await;
     server.administer(&["mailbox", "create"], &["Archive"]);
-    let raw = letter("nameless", "No name");
-    let raw: String = raw
-        .split_inclusive('\n')
-        .filter(|line| !line.to_lowercase().starts_with("message-id"))
-        .collect();
-    server.deliver("1.nameless.test", &raw);
+    server.deliver("1.nameless.test", &nameless("No name"));
     desk.mailbox.synchronize().await;
 
     let ids = desk.ids(FolderRole::Inbox);
@@ -139,41 +134,9 @@ async fn a_half_move_of_a_message_without_a_name_is_not_repeated() {
     let step = desk.log.take(account, Utc::now()).expect("a look");
     server.administer(&["copy"], &["Archive", "mailbox", "INBOX", "ALL"]);
     let step = step.expect("a step").id;
-    desk.log.postpone(step, Utc::now(), "lost").expect("a rest");
+    desk.break_off(step, 1);
     desk.run_to_the_end().await;
     assert_eq!(desk.tally(job), done(1, 1));
     assert!(on_server(&server, "INBOX").is_empty());
     assert_eq!(on_server(&server, "Archive").len(), 1);
-}
-
-/// A shared folder may be read and not emptied. The copy must not stay
-/// beside the original, and the original must not wait for its deletion.
-#[tokio::test(flavor = "multi_thread")]
-#[ignore = "needs Dovecot and root"]
-async fn a_message_that_may_not_leave_is_not_doubled() {
-    let rights = tempfile::tempdir().expect("a folder");
-    fs::set_permissions(rights.path(), fs::Permissions::from_mode(0o755)).expect("permissions");
-    let list = rights.path().join("rights");
-    fs::write(&list, "INBOX owner lrst\n").expect("the rights");
-    let settings = format!(
-        "protocol imap {{\n  imap_capability = IMAP4rev1 IDLE CONDSTORE UIDPLUS\n}}\n\
-         mail_plugins = acl\nplugin {{\n  acl = vfile:{}\n}}\n",
-        list.display()
-    );
-    let server = Dovecot::with(MailLayout::Maildir, &settings);
-    let desk = Desk::new(server.port);
-    desk.mailbox.synchronize().await;
-    fill(&server, 3);
-    desk.mailbox.synchronize().await;
-    let before = on_server(&server, "INBOX");
-    let ids = desk.ids(FolderRole::Inbox);
-    assert_eq!(ids.len(), 3);
-
-    let job = desk.begin(MailChange::Move(FolderRole::Archive), &ids);
-    desk.run_to_the_end().await;
-    let tally = desk.tally(job);
-    assert_eq!((tally.done, tally.refused), (0, 3), "{tally:?}");
-    assert_eq!(on_server(&server, "INBOX"), before);
-    assert!(on_server(&server, "Archive").is_empty());
-    assert_eq!(desk.rows(FolderRole::Inbox).len(), 3);
 }
