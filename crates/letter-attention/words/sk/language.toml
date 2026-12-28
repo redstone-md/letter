@@ -40,7 +40,8 @@ mail = [
   "server", "služba", "služby", "heslo", "prihlásenie", "karta", "poistenie", "poistka", "pokuta",
   "žiadosť", "oznámenie", "upozornenie", "pripomienka", "výzva", "správa", "stretnutie",
   "schôdza", "dokument", "príloha", "ponuka", "odstávka", "výpadok", "zaplaťte", "uhraďte",
-  "pošlite", "potvrďte", "prosíme",
+  "pošlite", "potvrďte", "prosíme", "porucha", "odstránená", "opäť", "znova", "beží", "tiket",
+  "uzavreli", "vyriešené", "uhradená", "doručený", "nájomná", "členské", "dodatok",
 ]
 # What people answer in a word or two.
 answers = [
