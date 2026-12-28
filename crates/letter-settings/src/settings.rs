@@ -2,7 +2,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use crate::{notifications::NotificationSettings, start::StartSettings};
+use crate::{
+    notifications::NotificationSettings, programs::ProgramSettings, start::StartSettings,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -138,6 +140,8 @@ pub struct Settings {
     pub mode: MailMode,
     /// Lets `letter mcp` serve mail to AI clients on this computer.
     pub mcp_server: bool,
+    /// What it serves, once it is switched on.
+    pub programs: ProgramSettings,
     pub appearance: Appearance,
     pub spam: SpamSettings,
     pub pictures: PictureSettings,
