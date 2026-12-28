@@ -3,7 +3,7 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-use super::{credential::SignIn, endpoint::Endpoint, preset::ProviderPreset};
+use super::{credential::SignIn, endpoint::Endpoint, provider::MailProvider};
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum AccountError {
@@ -74,8 +74,12 @@ impl Account {
     /// Fills in both servers from the address alone.
     pub fn from_address(name: &str, address: &str) -> Result<Self, AccountError> {
         Self::validate_address(address.trim())?;
-        let preset = ProviderPreset::for_address(address.trim());
-        Self::new(name, address, preset.imap, preset.smtp)
+        let address = address.trim();
+        let (imap, smtp) = MailProvider::of_address(address).map_or_else(
+            || MailProvider::guess(address),
+            |provider| provider.endpoints(address),
+        );
+        Self::new(name, address, imap, smtp)
     }
 
     pub fn validate(&self) -> Result<(), AccountError> {

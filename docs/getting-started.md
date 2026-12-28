@@ -29,11 +29,13 @@ cargo run --release
 
 ## Connecting a mailbox
 
-Letter signs in with a password over IMAP and SMTP.
+Enter the address: Letter recognises the [service](domains/accounts.md#mail-services),
+also behind a company domain, and shows how it signs in.
 
-- Gmail, iCloud, Yahoo: create an app password on the account's security page.
-- Outlook.com and Microsoft 365 accept only OAuth, which Letter does not
-  support yet.
+- Gmail, iCloud, Yahoo and some others want an app password. The form opens the page
+  that creates it.
+- Outlook.com and Microsoft 365: press **Sign in with Microsoft**. This needs a
+  [client ID](domains/accounts.md#registering-letter).
 - Other providers: servers are guessed as `imap.<domain>` and
   `smtp.<domain>`. Press **Servers** to enter `host` or `host:port`. Ports 143
   and 587 use STARTTLS, others TLS. A server on `localhost` is used without

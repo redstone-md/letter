@@ -110,6 +110,9 @@ pub struct SignInSettings {
     /// The id under which Letter is registered with Microsoft. Empty means the
     /// one Letter was built with.
     pub microsoft_client_id: String,
+    /// The same for Google, which adds a secret that it does not treat as one.
+    pub google_client_id: String,
+    pub google_client_secret: String,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]

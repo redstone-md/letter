@@ -13,8 +13,8 @@ and grows with plug-and-play modules, including AI.
 </div>
 
 > [!NOTE]
-> Early development. Signing in to Outlook needs an [application
-> ID from Microsoft](docs/domains/accounts.md#registering-letter).
+> Early development. Signing in to Outlook needs a [client ID
+> from Microsoft](docs/domains/accounts.md#registering-letter).
 
 ![Messenger view in the dark theme](docs/assets/messenger.png)
 
@@ -65,7 +65,8 @@ cargo run --release
 ```
 
 Letter asks for an address and a password, or finds accounts in Thunderbird
-and Mailspring. Gmail, iCloud and Yahoo need an app password. See
+and Mailspring. Gmail, iCloud, Outlook, Seznam and other services
+are set up from the address alone. See
 [connecting a mailbox](docs/getting-started.md#connecting-a-mailbox),
 [shortcuts](docs/getting-started.md#shortcuts) and
 [modules](docs/domains/modules.md).

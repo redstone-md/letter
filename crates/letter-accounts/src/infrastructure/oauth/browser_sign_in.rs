@@ -1,9 +1,9 @@
 use std::{sync::RwLock, time::Duration};
 
 use oauth2::{
-    AuthUrl, AuthorizationCode, Client, ClientId, CsrfToken, EndpointNotSet, EndpointSet,
-    HttpRequest, HttpResponse, PkceCodeChallenge, PkceCodeVerifier, RedirectUrl, RefreshToken,
-    RequestTokenError, Scope, StandardRevocableToken, TokenUrl,
+    AuthType, AuthUrl, AuthorizationCode, Client, ClientId, ClientSecret, CsrfToken,
+    EndpointNotSet, EndpointSet, HttpRequest, HttpResponse, PkceCodeChallenge, PkceCodeVerifier,
+    RedirectUrl, RefreshToken, RequestTokenError, Scope, StandardRevocableToken, TokenUrl,
     basic::{
         BasicErrorResponse, BasicErrorResponseType, BasicRevocationErrorResponse,
         BasicTokenIntrospectionResponse,
@@ -15,19 +15,14 @@ use secrecy::{ExposeSecret, SecretString};
 
 use super::{
     callback::{BrowserPages, CallbackListener},
-    tokens::{Renewed, SignedIn, Tokens, access_token, refresh_token},
+    provider::{OAuthProvider, Registration},
+    tokens::{Renewed, SignedIn, Tokens, access_token, lacks_scope, refresh_token},
 };
-use crate::domain::credential::CredentialError;
+use crate::domain::credential::{CredentialError, SignIn};
 
-const SCOPES: &[&str] = &[
-    "https://outlook.office.com/IMAP.AccessAsUser.All",
-    "https://outlook.office.com/SMTP.Send",
-    "offline_access",
-    "openid",
-    "profile",
-];
 const SIGN_IN_LIMIT: Duration = Duration::from_secs(10 * 60);
 const REQUEST_LIMIT: Duration = Duration::from_secs(30);
+
 type OAuthClient = Client<
     BasicErrorResponse,
     Tokens,
@@ -41,33 +36,18 @@ type OAuthClient = Client<
     EndpointSet,
 >;
 
-/// Where users sign in.
-#[derive(Debug, Clone)]
-pub struct Provider {
-    pub authorize: String,
-    pub token: String,
-}
-
-impl Default for Provider {
-    fn default() -> Self {
-        // `common` accepts personal, work and school accounts.
-        let page = |name| format!("https://login.microsoftonline.com/common/oauth2/v2.0/{name}");
-        Self {
-            authorize: page("authorize"),
-            token: page("token"),
-        }
-    }
-}
-
-/// Signs users in with Microsoft. Letter never sees their password.
-pub struct MicrosoftSignIn {
-    provider: Provider,
-    client_id: RwLock<String>,
+/// Signs users in on the page of their provider. Letter never sees their password.
+pub struct BrowserSignIn {
+    provider: OAuthProvider,
+    registration: RwLock<Registration>,
     http: reqwest::Client,
 }
 
-impl MicrosoftSignIn {
-    pub fn new(provider: Provider, client_id: &str) -> Result<Self, CredentialError> {
+impl BrowserSignIn {
+    pub fn new(
+        provider: OAuthProvider,
+        registration: Registration,
+    ) -> Result<Self, CredentialError> {
         let http = reqwest::Client::builder()
             // Following redirects would send the code wherever they point.
             .redirect(Policy::none())
@@ -76,16 +56,18 @@ impl MicrosoftSignIn {
             .map_err(|error| CredentialError::Unreachable(error.to_string()))?;
         Ok(Self {
             provider,
-            client_id: RwLock::new(client_id.trim().to_owned()),
+            registration: RwLock::new(registration),
             http,
         })
     }
 
-    /// The id Letter has at Microsoft. It is public and identifies the program,
-    /// not the user.
-    pub fn set_client_id(&self, id: &str) {
-        if let Ok(mut current) = self.client_id.write() {
-            id.trim().clone_into(&mut current);
+    pub fn service(&self) -> SignIn {
+        self.provider.service
+    }
+
+    pub fn register(&self, registration: Registration) {
+        if let Ok(mut current) = self.registration.write() {
+            *current = registration;
         }
     }
 
@@ -97,15 +79,18 @@ impl MicrosoftSignIn {
         let (challenge, verifier) = PkceCodeChallenge::new_random_sha256();
         let mut request = client
             .authorize_url(CsrfToken::new_random)
-            .add_scopes(scopes())
+            .add_scopes(self.scopes())
             .set_pkce_challenge(challenge);
+        for (name, value) in self.provider.parameters {
+            request = request.add_extra_param(*name, *value);
+        }
         let address = address.trim();
-        request = if address.is_empty() {
+        if !address.is_empty() {
+            request = request.add_extra_param("login_hint", address);
+        } else if self.provider.parameters.is_empty() {
             // Without this a browser with one signed-in user skips the choice.
-            request.add_extra_param("prompt", "select_account")
-        } else {
-            request.add_extra_param("login_hint", address)
-        };
+            request = request.add_extra_param("prompt", "select_account");
+        }
         let (url, state) = request.url();
         Ok(PendingSignIn {
             url: url.into(),
@@ -114,6 +99,8 @@ impl MicrosoftSignIn {
             listener,
             client,
             http: self.http.clone(),
+            service: self.provider.service,
+            mail_scope: self.provider.scopes[0],
         })
     }
 
@@ -122,7 +109,7 @@ impl MicrosoftSignIn {
         let tokens = self
             .client()?
             .exchange_refresh_token(&RefreshToken::new(refresh.expose_secret().to_owned()))
-            .add_scopes(scopes())
+            .add_scopes(self.scopes())
             .request_async(&|request| send(http.clone(), request))
             .await
             .map_err(renewal_error)?;
@@ -133,19 +120,33 @@ impl MicrosoftSignIn {
     }
 
     fn client(&self) -> Result<OAuthClient, CredentialError> {
-        let id = self
-            .client_id
+        let Registration {
+            client_id,
+            client_secret,
+        } = self
+            .registration
             .read()
-            .map(|id| id.clone())
+            .map(|registration| registration.clone())
             .unwrap_or_default();
-        if id.is_empty() {
+        if client_id.is_empty() {
             return Err(CredentialError::NotRegistered);
         }
         let authorize = AuthUrl::new(self.provider.authorize.clone()).map_err(misconfigured)?;
         let token = TokenUrl::new(self.provider.token.clone()).map_err(misconfigured)?;
-        Ok(Client::new(ClientId::new(id))
+        let client = Client::new(ClientId::new(client_id))
+            .set_auth_type(AuthType::RequestBody)
             .set_auth_uri(authorize)
-            .set_token_uri(token))
+            .set_token_uri(token);
+        Ok(if client_secret.is_empty() {
+            client
+        } else {
+            client.set_client_secret(ClientSecret::new(client_secret))
+        })
+    }
+
+    fn scopes(&self) -> impl Iterator<Item = Scope> {
+        let scopes = self.provider.scopes.iter();
+        scopes.map(|scope| Scope::new((*scope).to_owned()))
     }
 }
 
@@ -157,6 +158,8 @@ pub struct PendingSignIn {
     listener: CallbackListener,
     client: OAuthClient,
     http: reqwest::Client,
+    service: SignIn,
+    mail_scope: &'static str,
 }
 
 impl PendingSignIn {
@@ -180,21 +183,22 @@ impl PendingSignIn {
             .request_async(&|request| send(http.clone(), request))
             .await
             .map_err(token_error)?;
+        // On Google's page the user can untick the access to mail.
+        if self.service == SignIn::Google && lacks_scope(&tokens, self.mail_scope) {
+            return Err(CredentialError::NoMailAccess);
+        }
         let refresh = refresh_token(&tokens)
             .ok_or_else(|| CredentialError::Refused("no lasting access was granted".into()))?;
         let claims = tokens.extra_fields().claims().unwrap_or_default();
         Ok(SignedIn {
             access: access_token(&tokens),
             refresh,
-            is_personal: claims.is_personal(),
+            service: self.service,
+            provider: claims.mail_provider(self.service),
+            username: claims.username(),
             name: claims.name,
-            username: claims.preferred_username,
         })
     }
-}
-
-fn scopes() -> impl Iterator<Item = Scope> {
-    SCOPES.iter().map(|scope| Scope::new((*scope).to_owned()))
 }
 
 async fn send(http: reqwest::Client, request: HttpRequest) -> reqwest::Result<HttpResponse> {

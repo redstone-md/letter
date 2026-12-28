@@ -1,5 +1,4 @@
 use gpui::{Context, Div, Entity, FontWeight, ScrollHandle, Window, div, prelude::*, px};
-use letter_accounts::SignIn;
 use letter_settings::Settings;
 use rust_i18n::t;
 
@@ -85,7 +84,8 @@ impl SettingsPage {
                     this.session
                         .update(cx, |session, cx| session.remove_account(&id, cx));
                 }));
-            let sign_in = (account.sign_in == SignIn::Microsoft).then(|| {
+            let sign_in = (!account.sign_in.is_password()).then(|| {
+                let service = account.sign_in;
                 let (name, address) = (account.name.clone(), account.address.clone());
                 // A closed browser gives no sign, so the wait can be ended here.
                 let label = if session.is_signing_in() {
@@ -101,7 +101,7 @@ impl SettingsPage {
                             if session.is_signing_in() {
                                 session.cancel_sign_in(cx);
                             } else {
-                                session.sign_in_with_microsoft(name, address, cx, |_, _| {});
+                                session.sign_in_with(service, name, address, cx, |_, _| {});
                             }
                         });
                     }))

@@ -11,7 +11,7 @@ use crate::{
         credential::{Credential, CredentialError, SignIn},
         secret_store::{SecretError, SecretKey, SecretStore},
     },
-    infrastructure::oauth::{AccessToken, MicrosoftSignIn, SignedIn},
+    infrastructure::oauth::{AccessToken, BrowserSignIn, SignedIn},
 };
 
 type CachedToken = Arc<AsyncMutex<Option<AccessToken>>>;
@@ -19,21 +19,25 @@ type CachedToken = Arc<AsyncMutex<Option<AccessToken>>>;
 /// Supplies what each account needs to log in, and renews it in time.
 pub struct Credentials {
     secrets: Arc<dyn SecretStore>,
-    microsoft: MicrosoftSignIn,
+    sign_ins: Vec<BrowserSignIn>,
     tokens: Mutex<HashMap<AccountId, CachedToken>>,
 }
 
 impl Credentials {
-    pub fn new(secrets: Arc<dyn SecretStore>, microsoft: MicrosoftSignIn) -> Self {
+    pub fn new(secrets: Arc<dyn SecretStore>, sign_ins: Vec<BrowserSignIn>) -> Self {
         Self {
             secrets,
-            microsoft,
+            sign_ins,
             tokens: Mutex::default(),
         }
     }
 
-    pub fn microsoft(&self) -> &MicrosoftSignIn {
-        &self.microsoft
+    /// The sign-in page of a service.
+    pub fn page(&self, service: SignIn) -> Result<&BrowserSignIn, CredentialError> {
+        let mut pages = self.sign_ins.iter();
+        pages
+            .find(|page| page.service() == service)
+            .ok_or(CredentialError::NotRegistered)
     }
 
     pub async fn of(&self, account: &Account) -> Result<Credential, CredentialError> {
@@ -52,7 +56,7 @@ impl Credentials {
             Err(SecretError::Missing(_)) => return Err(CredentialError::SignInAgain),
             read => read?,
         };
-        let renewed = self.microsoft.renew(&refresh).await?;
+        let renewed = self.page(account.sign_in)?.renew(&refresh).await?;
         if let Some(refresh) = renewed.refresh {
             self.secrets.set(&key, refresh)?;
         }

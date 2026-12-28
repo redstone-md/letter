@@ -9,11 +9,15 @@ pub use domain::{
     account::{Account, AccountError, AccountId},
     credential::{Credential, CredentialError, SignIn},
     endpoint::{Endpoint, Security},
-    preset::ProviderPreset,
+    provider::{AppPassword, MailProvider},
     secret_store::{SecretError, SecretKey, SecretStore},
 };
 pub use infrastructure::{
     account_repository::AccountRepository,
-    oauth::{AccessToken, BrowserPages, MicrosoftSignIn, PendingSignIn, Provider, SignedIn},
+    discovery::ProviderDiscovery,
+    oauth::{
+        AccessToken, BrowserPages, BrowserSignIn, OAuthProvider, PendingSignIn, Registration,
+        SignedIn,
+    },
     secrets::{keyring::KeyringSecretStore, memory::MemorySecretStore, split::SplitSecretStore},
 };

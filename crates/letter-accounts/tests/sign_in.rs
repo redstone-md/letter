@@ -1,10 +1,10 @@
-//! The whole sign-in, with a small stand-in for Microsoft's servers.
+//! The whole sign-in, with a small stand-in for the provider's servers.
 
 use std::{collections::HashMap, sync::Arc};
 
 use letter_accounts::{
-    BrowserPages, Credential, CredentialError, Credentials, MemorySecretStore, MicrosoftSignIn,
-    PendingSignIn, Provider, SecretKey, SecretStore, SignIn,
+    BrowserPages, BrowserSignIn, Credential, CredentialError, Credentials, MemorySecretStore,
+    OAuthProvider, PendingSignIn, Registration, SecretKey, SecretStore, SignIn,
 };
 use oauth2::{PkceCodeChallenge, PkceCodeVerifier};
 use reqwest::StatusCode;
@@ -31,8 +31,9 @@ fn tokens(access: &str, refresh: &str, seconds: u32) -> (u16, String) {
 
 /// Gives the prepared answers in order and returns what it was sent.
 async fn token_server(
+    mut provider: OAuthProvider,
     answers: Vec<(u16, String)>,
-) -> (MicrosoftSignIn, tokio::task::JoinHandle<Vec<Fields>>) {
+) -> (BrowserSignIn, tokio::task::JoinHandle<Vec<Fields>>) {
     let listener = TcpListener::bind("127.0.0.1:0").await.expect("a listener");
     let port = listener.local_addr().expect("an address").port();
     let requests = tokio::spawn(async move {
@@ -70,11 +71,12 @@ async fn token_server(
         }
         requests
     });
-    let provider = Provider {
-        authorize: "https://login.example/authorize".into(),
-        token: format!("http://127.0.0.1:{port}/token"),
+    provider.token = format!("http://127.0.0.1:{port}/token");
+    let registration = Registration {
+        client_id: "letter-id".into(),
+        client_secret: "letter-secret".into(),
     };
-    let sign_in = MicrosoftSignIn::new(provider, "letter-id").expect("a client");
+    let sign_in = BrowserSignIn::new(provider, registration).expect("a client");
     (sign_in, requests)
 }
 
@@ -99,11 +101,14 @@ async fn visit(redirect: &str, query: &str) -> (StatusCode, String) {
 
 #[tokio::test]
 async fn a_sign_in_yields_an_account_that_renews_its_own_access() {
-    let (sign_in, requests) = token_server(vec![
-        tokens("first", "refresh-1", 0),
-        tokens("second", "refresh-2", 3600),
-        (400, r#"{"error":"invalid_grant"}"#.into()),
-    ])
+    let (sign_in, requests) = token_server(
+        OAuthProvider::microsoft(),
+        vec![
+            tokens("first", "refresh-1", 0),
+            tokens("second", "refresh-2", 3600),
+            (400, r#"{"error":"invalid_grant"}"#.into()),
+        ],
+    )
     .await;
     let pending = sign_in.begin("").expect("a sign-in");
     let asked = query(&pending);
@@ -127,7 +132,7 @@ async fn a_sign_in_yields_an_account_that_renews_its_own_access() {
     assert_eq!(account.smtp.host, "smtp.office365.com");
 
     let secrets = Arc::new(MemorySecretStore::default());
-    let credentials = Credentials::new(secrets.clone(), sign_in);
+    let credentials = Credentials::new(secrets.clone(), vec![sign_in]);
     credentials
         .accept(&account.id, signed)
         .await
@@ -160,7 +165,7 @@ async fn a_sign_in_yields_an_account_that_renews_its_own_access() {
 
 #[tokio::test]
 async fn a_refusal_in_the_browser_is_reported() {
-    let (sign_in, _) = token_server(Vec::new()).await;
+    let (sign_in, _) = token_server(OAuthProvider::microsoft(), Vec::new()).await;
     let pending = sign_in.begin("ann@outlook.com").expect("a sign-in");
     let asked = query(&pending);
     assert_eq!(asked["login_hint"], "ann@outlook.com");
@@ -175,4 +180,33 @@ async fn a_refusal_in_the_browser_is_reported() {
 
     assert!(matches!(refused, Err(CredentialError::Refused(reason)) if reason == "No thanks"));
     assert!(browser.await.expect("a browser").1.contains("Refused"));
+}
+
+#[tokio::test]
+async fn google_must_grant_access_to_mail() {
+    for (scope, is_granted) in [("openid https://mail.google.com/", true), ("openid", false)] {
+        // `{"email":"ann@gmail.com","name":"Ann"}`
+        let body = format!(
+            r#"{{"token_type":"Bearer","access_token":"a","refresh_token":"r","scope":"{scope}",
+                "id_token":"x.eyJlbWFpbCI6ImFubkBnbWFpbC5jb20iLCJuYW1lIjoiQW5uIn0.x"}}"#
+        );
+        let (sign_in, requests) = token_server(OAuthProvider::google(), vec![(200, body)]).await;
+        let pending = sign_in.begin("").expect("a sign-in");
+        let asked = query(&pending);
+        let (redirect, state) = (asked["redirect_uri"].clone(), asked["state"].clone());
+        tokio::spawn(async move { visit(&redirect, &format!("code=real&state={state}")).await });
+
+        let signed = pending.finish(pages()).await;
+
+        let sent = requests.await.expect("the requests");
+        assert_eq!(sent[0]["client_secret"], "letter-secret");
+        if is_granted {
+            let account = signed.expect("a user").account("", "").expect("an account");
+            assert_eq!(account.address, "ann@gmail.com");
+            assert_eq!(account.sign_in, SignIn::Google);
+            assert_eq!(account.imap.host, "imap.gmail.com");
+        } else {
+            assert!(matches!(signed, Err(CredentialError::NoMailAccess)));
+        }
+    }
 }

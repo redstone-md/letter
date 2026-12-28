@@ -23,10 +23,14 @@ account:
   imap: Incoming server (IMAP)
   name: Your name
   password: Password
-  password_hint: Gmail, iCloud and Yahoo need an app password from your account's security page. The password is kept in the system keychain.
+  password_hint: "The password is kept in the system keychain."
   servers: Servers
   smtp: Outgoing server (SMTP)
   title: Connect a mailbox
+  found: "Service: %{service}"
+  app_password_always: "This service accepts only an app password, not the usual one."
+  app_password_two_steps: "If two-step sign-in is on, use an app password."
+  app_password_open: "Create an app password"
 ai:
   base_url: Address of an OpenAI-compatible API
   description: Summaries and reply drafts. Uses a local Ollama server unless you set another one.
@@ -72,14 +76,16 @@ error:
   no_host: Enter a server name
   no_secret: No password is saved. Connect the mailbox again to enter it.
   not_on_server: The server does not have this message. Check for mail and try again.
-  other_user: "You signed in as %{user}, but this account belongs to someone else. Choose the right account on Microsoft’s page."
-  not_registered: "Letter is not registered with Microsoft yet. Enter an application ID on the account page."
-  sign_in_again: "Microsoft asks to sign in again: Settings, then “Sign in again”"
-  sign_in_refused: "Microsoft refused the sign-in: %{reason}"
+  other_user: "You signed in as %{user}, but this account belongs to someone else. Choose the right account in the browser."
+  not_registered: "Letter is not registered with this service yet. Enter a client ID on the account page."
+  sign_in_again: "The service asks to sign in again: Settings, then “Sign in again”"
+  sign_in_refused: "The service refused the sign-in: %{reason}"
   sign_in_timeout: "Nobody signed in within ten minutes. Try again."
   smtp: "The message was not sent: %{reason}"
   timeout: "%{host} did not answer in time"
   unencrypted: "%{host} would receive the password without encryption"
+  no_mail_access: "Letter was not allowed to read mail. Sign in again and tick access to Gmail."
+  sign_in_unreachable: "Cannot reach the sign-in service: %{reason}"
 folder:
   archive: Archive
   drafts: Drafts
@@ -237,15 +243,15 @@ demo:
     body: |-
       Congratulations! Your address was selected. Send your card details to receive the prize.
 sign_in:
-  accepted: "Letter has the answer from Microsoft. Close this page and return to Letter."
+  accepted: "Letter has the answer. Close this page and return to Letter."
   refused: "The sign-in did not succeed. Close this page and return to Letter."
   again: "Sign in again"
   cancel: "Cancel"
-  client_id: "Application ID"
-  client_id_hint: "Letter must be registered with Microsoft once. The guide shows how to get the ID; it is not a secret."
+  client_id: "Client ID"
+  client_id_hint: "Letter must be registered with %{service} once. The guide shows how to get these values."
   guide: "Open the guide"
-  hint: "Microsoft asks for the password on its own page in your browser. Letter never sees it."
-  microsoft: "Sign in with Microsoft"
+  hint: "%{service} asks for the password on its own page in your browser. Letter never sees it."
   password: "Use a password"
   waiting: "Waiting for the browser…"
-  work: "Microsoft 365"
+  client_secret: "Client secret"
+  with: "Sign in with %{service}"

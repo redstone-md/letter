@@ -14,7 +14,7 @@ Letter — нативный почтовый клиент для macOS, Linux и
 
 > [!NOTE]
 > Ранняя разработка. Для входа в Outlook нужен [идентификатор
-> приложения Microsoft](docs/domains/accounts.md#registering-letter).
+> клиента Microsoft](docs/domains/accounts.md#registering-letter).
 
 ![Режим мессенджера в тёмной теме](docs/assets/messenger.png)
 
@@ -65,7 +65,8 @@ cargo run --release
 ```
 
 Letter спросит адрес и пароль или найдёт аккаунты в Thunderbird и Mailspring.
-Для Gmail, iCloud и Yahoo нужен пароль приложения. Подробнее:
+Gmail, iCloud, Outlook, Seznam и другие сервисы
+настраиваются по одному адресу. Подробнее:
 [подключение ящика](docs/getting-started.md#connecting-a-mailbox),
 [клавиши](docs/getting-started.md#shortcuts) и
 [модули](docs/domains/modules.md).

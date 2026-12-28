@@ -45,11 +45,12 @@ fn describe_credential(error: &CredentialError) -> Option<String> {
         CredentialError::Secret(error) => return Some(describe_secret(error)),
         CredentialError::NotRegistered => t!("error.not_registered"),
         CredentialError::SignInAgain => t!("error.sign_in_again"),
+        CredentialError::NoMailAccess => t!("error.no_mail_access"),
         CredentialError::OtherUser(user) => t!("error.other_user", user = user),
         CredentialError::SignInTimeout => t!("error.sign_in_timeout"),
         CredentialError::Refused(reason) => t!("error.sign_in_refused", reason = reason),
         CredentialError::Unreachable(reason) => {
-            t!("error.connection", host = "Microsoft", reason = reason)
+            t!("error.sign_in_unreachable", reason = reason)
         }
         CredentialError::Listener(_) => return None,
     };

@@ -4,7 +4,7 @@ use letter_import::{ImportError, ImportedAccounts};
 use rust_i18n::t;
 use secrecy::SecretString;
 
-use super::import_list::import_list;
+use super::{hosting::Hosting, import_list::import_list};
 use crate::{
     session::Session,
     shared::{
@@ -16,15 +16,18 @@ use crate::{
 /// Connects a mailbox. Servers are guessed from the address and can be edited.
 pub struct AccountForm {
     pub(super) session: Entity<Session>,
-    name: Entity<TextField>,
+    pub(super) name: Entity<TextField>,
     pub(super) address: Entity<TextField>,
     pub(super) password: Entity<TextField>,
     pub(super) imap: Entity<TextField>,
     pub(super) smtp: Entity<TextField>,
     pub(super) client_id: Entity<TextField>,
+    pub(super) client_secret: Entity<TextField>,
     pub(super) shows_servers: bool,
-    /// The user has a work address that Microsoft hosts.
-    pub(super) chose_microsoft: bool,
+    /// Who hosts the entered address, once that is known.
+    pub(super) hosting: Hosting,
+    /// How the user wants to sign in, when that differs from the usual way.
+    pub(super) choice: Option<SignIn>,
     pub(super) is_checking: bool,
     pub(super) found: Vec<Result<ImportedAccounts, ImportError>>,
     pub(super) has_scanned: bool,
@@ -37,19 +40,21 @@ impl AccountForm {
         let (name, address) = (field("account.name"), field("account.address"));
         let (imap, smtp) = (field("account.imap"), field("account.smtp"));
         let client_id = field("sign_in.client_id");
-        let known_id = session
-            .read(cx)
-            .settings
-            .sign_in
-            .microsoft_client_id
-            .clone();
-        client_id.update(cx, |field, cx| field.set_text(&known_id, cx));
+        let client_secret = field("sign_in.client_secret");
         let password = cx.new(|cx| {
             TextField::new(t!("account.password"), cx)
                 .masked()
                 .labelled()
         });
-        for input in [&name, &address, &password, &imap, &smtp, &client_id] {
+        for input in [
+            &name,
+            &address,
+            &password,
+            &imap,
+            &smtp,
+            &client_id,
+            &client_secret,
+        ] {
             cx.subscribe(input, |this, _, event: &TextFieldEvent, cx| {
                 if *event == TextFieldEvent::Submitted {
                     this.connect(cx);
@@ -58,6 +63,8 @@ impl AccountForm {
             })
             .detach();
         }
+        cx.subscribe(&address, |this, _, _: &TextFieldEvent, cx| this.look_up(cx))
+            .detach();
         Self {
             session,
             name,
@@ -66,8 +73,10 @@ impl AccountForm {
             imap,
             smtp,
             client_id,
+            client_secret,
             shows_servers: false,
-            chose_microsoft: false,
+            hosting: Hosting::default(),
+            choice: None,
             is_checking: false,
             found: Vec::new(),
             has_scanned: false,
@@ -75,20 +84,17 @@ impl AccountForm {
     }
 
     /// The account as entered. Empty server fields keep the guessed servers.
-    fn account(&self, cx: &Context<Self>) -> anyhow::Result<Account> {
+    pub(super) fn account(&self, cx: &Context<Self>) -> anyhow::Result<Account> {
         let text = |field: &Entity<TextField>| field.read(cx).text().trim().to_owned();
-        let mut account = Account::from_address(&text(&self.name), &text(&self.address))?;
-        for (field, endpoint) in [
-            (&self.imap, &mut account.imap),
-            (&self.smtp, &mut account.smtp),
-        ] {
+        let (name, address) = (text(&self.name), text(&self.address));
+        let (mut imap, mut smtp) = self.hosting.endpoints(&address);
+        for (field, endpoint) in [(&self.imap, &mut imap), (&self.smtp, &mut smtp)] {
             let entered = text(field);
             if !entered.is_empty() {
                 *endpoint = Self::parse_server(&entered, endpoint)?;
             }
         }
-        account.validate()?;
-        Ok(account)
+        Ok(Account::new(&name, &address, imap, smtp)?)
     }
 
     /// Reads `host` or `host:port`. Ports 143 and 587 mean STARTTLS.
@@ -115,8 +121,9 @@ impl AccountForm {
         if self.is_checking {
             return;
         }
-        if self.uses_microsoft(cx) {
-            return self.sign_in(cx);
+        let service = self.service(cx);
+        if !service.is_password() {
+            return self.sign_in(service, cx);
         }
         let account = match self.account(cx) {
             Ok(account) => account,
@@ -139,35 +146,11 @@ impl AccountForm {
         cx.notify();
     }
 
-    /// Microsoft's servers refuse passwords.
-    pub(super) fn uses_microsoft(&self, cx: &Context<Self>) -> bool {
-        self.chose_microsoft
-            || self
-                .account(cx)
-                .is_ok_and(|account| account.sign_in == SignIn::Microsoft)
-    }
-
-    fn sign_in(&mut self, cx: &mut Context<Self>) {
-        let text = |field: &Entity<TextField>| field.read(cx).text().trim().to_owned();
-        let (name, address, client_id) =
-            (text(&self.name), text(&self.address), text(&self.client_id));
-        self.is_checking = true;
-        let form = cx.entity();
-        self.session.update(cx, |session, cx| {
-            if !client_id.is_empty() {
-                session.set_microsoft_id(&client_id, cx);
-            }
-            session.sign_in_with_microsoft(name, address, cx, move |saved, cx| {
-                form.update(cx, |form, cx| form.finish(saved, cx));
-            });
-        });
-        cx.notify();
-    }
-
-    fn finish(&mut self, saved: bool, cx: &mut Context<Self>) {
+    pub(super) fn finish(&mut self, saved: bool, cx: &mut Context<Self>) {
         self.is_checking = false;
         if saved {
-            self.chose_microsoft = false;
+            self.choice = None;
+            self.hosting = Hosting::default();
             let fields = [
                 &self.name,
                 &self.address,
@@ -194,7 +177,7 @@ impl AccountForm {
             field.update(cx, |field, cx| field.set_text(&text, cx));
         }
         self.shows_servers = true;
-        self.chose_microsoft = false;
+        self.choice = None;
         cx.notify();
     }
 
@@ -219,7 +202,7 @@ impl Render for AccountForm {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let palette = Palette::of(cx);
         let is_online = self.session.read(cx).services.is_online;
-        let uses_microsoft = self.uses_microsoft(cx);
+        let service = self.service(cx);
         let form = div()
             .w(px(420.))
             .py_8()
@@ -235,11 +218,16 @@ impl Render for AccountForm {
             )
             .child(Self::labelled("account.name", &self.name, cx))
             .child(Self::labelled("account.address", &self.address, cx))
+            .children(
+                self.hosting
+                    .name(self.address.read(cx).text())
+                    .map(|name| Self::label(t!("account.found", service = name).into_owned(), cx)),
+            )
             .map(|this| {
-                if uses_microsoft {
-                    this.child(self.microsoft_part(self.is_checking, cx))
-                } else {
+                if service.is_password() {
                     self.password_part(this, cx)
+                } else {
+                    this.child(self.browser_part(service, cx))
                 }
             })
             .when(!is_online, |this| {

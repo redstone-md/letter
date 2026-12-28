@@ -6,15 +6,17 @@ use secrecy::SecretString;
 use super::claims::IdentityFields;
 use crate::domain::{
     account::{Account, AccountError},
-    endpoint::{Endpoint, Security},
+    credential::SignIn,
+    provider::MailProvider,
 };
 
 /// A token is renewed this long before it expires.
 const MARGIN: Duration = Duration::from_secs(5 * 60);
-/// What Microsoft promises when an answer does not say.
+/// What providers promise when an answer does not say.
 const USUAL_LIFETIME: Duration = Duration::from_secs(60 * 60);
 
 pub(super) type Tokens = StandardTokenResponse<IdentityFields, BasicTokenType>;
+
 #[derive(Debug, Clone)]
 pub struct AccessToken {
     pub(crate) secret: SecretString,
@@ -36,10 +38,11 @@ impl AccessToken {
 pub struct SignedIn {
     pub access: AccessToken,
     pub refresh: SecretString,
-    /// The name and the address Microsoft knows the user by.
+    /// The name and the address the provider knows the user by.
     pub name: String,
     pub username: String,
-    pub(super) is_personal: bool,
+    pub(super) service: SignIn,
+    pub(super) provider: &'static MailProvider,
 }
 
 impl SignedIn {
@@ -49,25 +52,18 @@ impl SignedIn {
             let given = given.trim();
             if given.is_empty() { known } else { given }.to_owned()
         };
-        let smtp = if self.is_personal {
-            "smtp-mail.outlook.com"
-        } else {
-            "smtp.office365.com"
-        };
         let address = or(address, &self.username);
         let username = or(&self.username, &address);
-        Account::new(
-            &or(name, &self.name),
-            &address,
-            Endpoint::new("outlook.office365.com", 993, Security::Tls, &username),
-            Endpoint::new(smtp, 587, Security::StartTls, &username),
-        )
+        let (imap, smtp) = self.provider.endpoints(&username);
+        let mut account = Account::new(&or(name, &self.name), &address, imap, smtp)?;
+        account.sign_in = self.service;
+        Ok(account)
     }
 }
 
 pub(crate) struct Renewed {
     pub access: AccessToken,
-    /// Microsoft replaces the refresh token with every use.
+    /// Microsoft replaces the refresh token with every use, Google does not.
     pub refresh: Option<SecretString>,
 }
 
@@ -83,4 +79,11 @@ pub(super) fn refresh_token(tokens: &Tokens) -> Option<SecretString> {
     tokens
         .refresh_token()
         .map(|token| token.secret().clone().into())
+}
+
+/// Whether the user granted less than was asked. No list means all of it.
+pub(super) fn lacks_scope(tokens: &Tokens, wanted: &str) -> bool {
+    tokens
+        .scopes()
+        .is_some_and(|granted| granted.iter().all(|scope| scope.as_str() != wanted))
 }

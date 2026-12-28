@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use letter_accounts::{
-    AccountRepository, Credentials, KeyringSecretStore, MemorySecretStore, MicrosoftSignIn,
-    Provider, SecretStore, SplitSecretStore,
+    AccountRepository, BrowserSignIn, Credentials, KeyringSecretStore, MemorySecretStore,
+    OAuthProvider, SecretStore, SplitSecretStore,
 };
 use letter_core::{AppPaths, TomlFile};
 use letter_html::{PageEngine, PictureLoader, RemotePictures};
@@ -15,31 +15,13 @@ use tokio::runtime::Runtime;
 use super::{
     demo,
     gateway::{LocalGateway, MailGateway, OnlineGateway},
+    registrations::registration,
     spam_filter::SpamFilter,
 };
 use crate::shared::assets::Assets;
 
 /// Id of the built-in AI module in the settings.
 pub const AI_MODULE: &str = "ai";
-
-/// The id under which Letter is registered with Microsoft. It is not a secret:
-/// every sign-in shows it in the address of the page.
-const MICROSOFT_CLIENT_ID: Option<&str> = option_env!("LETTER_MICROSOFT_CLIENT_ID");
-
-/// Whether users can sign in without a registration of their own.
-pub fn has_microsoft_id() -> bool {
-    MICROSOFT_CLIENT_ID.is_some_and(|id| !id.trim().is_empty())
-}
-
-/// The user's own registration, or else the one of this build.
-pub fn microsoft_id(settings: &Settings) -> &str {
-    let own = settings.sign_in.microsoft_client_id.trim();
-    if own.is_empty() {
-        MICROSOFT_CLIENT_ID.unwrap_or_default()
-    } else {
-        own
-    }
-}
 
 /// Everything below the user interface.
 pub struct Services {
@@ -107,9 +89,14 @@ impl Services {
         secrets: &Arc<dyn SecretStore>,
         settings: &Settings,
     ) -> anyhow::Result<Arc<Credentials>> {
-        let id = microsoft_id(settings);
-        let microsoft = MicrosoftSignIn::new(Provider::default(), id)?;
-        Ok(Arc::new(Credentials::new(secrets.clone(), microsoft)))
+        let sign_ins = [OAuthProvider::microsoft(), OAuthProvider::google()]
+            .into_iter()
+            .map(|provider| {
+                let registration = registration(provider.service, settings);
+                BrowserSignIn::new(provider, registration)
+            })
+            .collect::<Result<_, _>>()?;
+        Ok(Arc::new(Credentials::new(secrets.clone(), sign_ins)))
     }
 
     fn assemble(

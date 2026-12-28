@@ -12,27 +12,51 @@ address in lowercase, so adding the same address again replaces it.
 - Removing an account deletes its local mail and password. Mail on the server
   stays.
 
-## Microsoft
+## Mail services
 
-Outlook.com, Hotmail and Microsoft 365 refuse passwords. Letter opens Microsoft's
-page in the browser instead (OAuth 2.0 with PKCE) and never sees the password. The
-browser returns to a port on this computer that is open only during the sign-in.
+Letter fills in the servers for these services. A company domain is recognised by its
+MX record, for which Letter asks the DNS server of the computer.
 
-- For known addresses, such as `@outlook.com`, the form offers this on its own. For a
-  work address, press "Microsoft 365".
-- Letter asks for IMAP and SMTP access to mail, and for the name and address.
-- The lasting token is kept in the system keychain and changes with every use. The
-  short one, valid for about an hour, stays in memory.
-- After a password change Microsoft may ask to sign in again: the button is next to
-  the account in the settings.
-- IMAP must be on. In Outlook.com it is under Settings, Mail, Forwarding and IMAP. In a
-  work account the administrator decides, and may also have to approve Letter.
-- The servers file sent mail themselves, so it appears after the next synchronisation.
+| Service | Sign-in | Company domains |
+|---|---|---|
+| Gmail, Google Workspace | App password or Google's page | yes |
+| Outlook.com, Microsoft 365 | Microsoft's page | yes |
+| iCloud | App password | yes |
+| Seznam Email, Email Profi, `@sreality.cz` | Password; app password with two-step sign-in | yes |
+| Yandex, Mail.ru, Fastmail | App password | yes |
+| Yahoo, AOL | App password | no |
+| Centrum.cz, Atlas.cz, Volny.cz, GMX, WEB.DE, T-Online, o2.pl, Onet, Posteo, Libero | Password | no |
 
-### Registering Letter
+- For other domains Letter tries `imap.` and `smtp.` before the domain. Both can be changed
+  under "Servers".
+- When a service wants an app password, the form says so and opens the page that creates it.
+- Seznam offers OAuth for mail only to selected partners, and Apple offers none, so these
+  use passwords.
+- Sreality itself has no mailboxes for its users: they sign in there with another address.
 
-Microsoft gives every program an application ID. It is public and identifies the
-program, not the user. One registration serves all users of a build.
+The list is in `crates/letter-accounts/src/domain/provider/known.rs`.
+
+## Sign-in in the browser
+
+Google and Microsoft ask for the password on their own page (OAuth 2.0 with PKCE), so
+Letter never sees it. The browser returns to a port on this computer that is open only
+during the sign-in.
+
+- Letter asks for access to mail, and for the name and address.
+- The lasting token is kept in the system keychain. The short one, valid for about an
+  hour, stays in memory.
+- After a password change the service may ask to sign in again: the button is next to the
+  account in the settings.
+- Outlook.com: IMAP must be on under Settings, Mail, Forwarding and IMAP. In a work account
+  the administrator decides, and may also have to approve Letter.
+- Microsoft files sent mail itself, so it appears after the next synchronisation.
+
+## Registering Letter
+
+Both services give every program a client ID. It identifies the program, not the user, and
+one registration serves all users of a build.
+
+### Microsoft
 
 1. Open <https://entra.microsoft.com>, then Entra ID, App registrations, New
    registration. Microsoft may require an Azure account for this.
@@ -41,10 +65,23 @@ program, not the user. One registration serves all users of a build.
    enter `http://localhost`. Letter needs no client secret.
 4. Copy the "Application (client) ID".
 
-Enter the ID on the account page, or build it in for everyone:
+### Google
+
+1. Create a project at <https://console.cloud.google.com> and enable the Gmail API.
+2. Set up the consent screen for external users and add the scope
+   `https://mail.google.com/`.
+3. Under Clients create one of the type "Desktop app". Copy its ID and secret. Google does
+   not treat the secret of a desktop program as confidential.
+
+While the project is in the "Testing" status, a sign-in lasts seven days. A public release
+needs Google's verification for this scope. An app password has neither limit.
+
+### Using the IDs
+
+Enter them on the account page, or build them in for everyone:
 
 ```bash
-LETTER_MICROSOFT_CLIENT_ID=<id> cargo build --release
+LETTER_MICROSOFT_CLIENT_ID=<id> LETTER_GOOGLE_CLIENT_ID=<id> LETTER_GOOGLE_CLIENT_SECRET=<secret> cargo build --release
 ```
 
 ## Import

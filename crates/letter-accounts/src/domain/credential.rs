@@ -12,10 +12,12 @@ pub enum SignIn {
     Password,
     /// The user signs in on Microsoft's page. Its servers refuse passwords.
     Microsoft,
+    /// The user signs in on Google's page. App passwords work as well.
+    Google,
 }
 
 impl SignIn {
-    /// What the server of an account expects.
+    /// What the server of an account expects at least.
     pub fn for_server(host: &str) -> Self {
         let host = host.to_lowercase();
         let is_microsoft = ["outlook.com", "office365.com"]
@@ -45,16 +47,18 @@ pub enum Credential {
 pub enum CredentialError {
     #[error(transparent)]
     Secret(#[from] SecretError),
-    #[error("Letter is not registered with Microsoft: no application id is set")]
+    #[error("Letter is not registered with the provider: no client id is set")]
     NotRegistered,
-    #[error("Microsoft asks to sign in again")]
+    #[error("the provider asks to sign in again")]
     SignInAgain,
     #[error("{0} signed in instead of the owner of the account")]
     OtherUser(String),
     #[error("nobody signed in within the time allowed")]
     SignInTimeout,
-    #[error("Microsoft refused the sign-in: {0}")]
+    #[error("the provider refused the sign-in: {0}")]
     Refused(String),
+    #[error("the user did not grant access to mail")]
+    NoMailAccess,
     #[error("cannot reach the sign-in service: {0}")]
     Unreachable(String),
     #[error("cannot receive the browser's answer: {0}")]

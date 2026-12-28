@@ -1,5 +1,5 @@
 pub mod account;
 pub mod credential;
 pub mod endpoint;
-pub mod preset;
+pub mod provider;
 pub mod secret_store;

@@ -1,6 +1,7 @@
 use gpui::Context;
 use letter_accounts::{
-    Account, AccountId, BrowserPages, Credential, CredentialError, SecretKey, SignIn,
+    Account, AccountId, BrowserPages, Credential, CredentialError, MailProvider, ProviderDiscovery,
+    Registration, SecretKey, SignIn,
 };
 use letter_mail::{FolderRole, ImapConnection, MailScope};
 use rust_i18n::t;
@@ -8,7 +9,7 @@ use secrecy::SecretString;
 use tokio::sync::oneshot;
 
 use super::{Page, Session};
-use crate::app::services::microsoft_id;
+use crate::app::registrations::registration;
 
 impl Session {
     /// Saves the account only after its server accepted the password.
@@ -32,10 +33,11 @@ impl Session {
         });
     }
 
-    /// Opens Microsoft's page in the browser and waits for the user to sign in.
-    /// An empty name or address is taken from the Microsoft account.
-    pub fn sign_in_with_microsoft(
+    /// Opens the page of `service` in the browser and waits for the user to sign in.
+    /// An empty name or address is taken from the user who signed in.
+    pub fn sign_in_with(
         &mut self,
+        service: SignIn,
         name: String,
         address: String,
         cx: &mut Context<Self>,
@@ -44,12 +46,12 @@ impl Session {
         self.cancel_sign_in(cx);
         let owner = self
             .account(&AccountId::from_address(&address))
-            .filter(|known| known.sign_in == SignIn::Microsoft)
+            .filter(|known| known.sign_in == service)
             .map(|known| known.imap.username.clone());
         let credentials = self.services.credentials.clone();
         let pending = match credentials
-            .microsoft()
-            .begin(owner.as_ref().unwrap_or(&address))
+            .page(service)
+            .and_then(|page| page.begin(owner.as_ref().unwrap_or(&address)))
         {
             Ok(pending) => pending,
             Err(error) => {
@@ -105,13 +107,36 @@ impl Session {
         cx.notify();
     }
 
-    pub fn set_microsoft_id(&mut self, id: &str, cx: &mut Context<Self>) {
+    /// Keeps the registration that the user made for Letter.
+    pub fn register(&mut self, service: SignIn, own: Registration, cx: &mut Context<Self>) {
         self.change_settings(cx, |settings| {
-            id.trim()
-                .clone_into(&mut settings.sign_in.microsoft_client_id);
+            let sign_in = &mut settings.sign_in;
+            match service {
+                SignIn::Microsoft => sign_in.microsoft_client_id = own.client_id,
+                SignIn::Google => {
+                    sign_in.google_client_id = own.client_id;
+                    sign_in.google_client_secret = own.client_secret;
+                }
+                SignIn::Password => {}
+            }
         });
-        let microsoft = self.services.credentials.microsoft();
-        microsoft.set_client_id(microsoft_id(&self.settings));
+        if let Ok(page) = self.services.credentials.page(service) {
+            page.register(registration(service, &self.settings));
+        }
+    }
+
+    /// Finds out who hosts the mail of an address. Asks nobody in the demo.
+    pub fn discover(
+        &mut self,
+        address: String,
+        cx: &mut Context<Self>,
+        finish: impl FnOnce(Option<&'static MailProvider>, &mut Context<Self>) + 'static,
+    ) {
+        if !self.services.is_online {
+            return finish(MailProvider::of_address(&address), cx);
+        }
+        let work = async move { Ok(ProviderDiscovery.find(&address).await) };
+        self.run(work, cx, |_, found, cx| finish(found.flatten(), cx));
     }
 
     async fn check(account: &Account, credential: &Credential) -> anyhow::Result<()> {
