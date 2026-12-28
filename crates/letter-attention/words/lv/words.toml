@@ -271,6 +271,14 @@ closed = [
   "(izlikšan<n>|izliks no|izlikt no|izlikts no|izlikta no)",
   "(atlaišan<n>|atlaist<p>|darba tiesisk* attiecīb* izbeigšan*|štata samazināšan<n>|darba uzteikum*)",
   "(maksātnespēj<n>|bankrot<n>|likvidācijas proces<n>)",
+  "(nebūs|nav|vairs nav) spēkā", "(sakām|sakam|teicām|atbilde ir) nē", "pārsniedz ~ (iespējas|limitu)",
+  "(dzēsīsim|izdzēsīsim|dzēsīs|izdzēsīs) ~ (jūsu|tavus|tavas|visus|visas) ~ (attēl<n>|fot<n>|fail<n>|dat<n>|ziņ<n>|vēstul<n>)",
+  "(kāds|kads) ~ (mēģina|mēģināja|mēģinājis) ~ (pieteikties|pieslēgties|ielogoties|piekļūt)", "(esmu|esam|ir|nokļuva) slimnīcā",
+  "(turpināsim|turpinām|virzāmies|virzīsimies) ~ ar (cit<n>|citiem|citu)", "vairs (nestrādāsim|nesadarbosimies|neapkalposim|nestrādājam)",
+  "(neesam|neesmu|neredzam|neredzu) ~ (redzējuši|redzējis|redzējusi|saņēmuši|saņēmis|saņēmusi) ~ (naud<n>|avans<n>|maksājum<n>)", "(avans<n>|naud<n>|maksājum<n>) ~ (neesam|neesmu|neredzam|neredzu)",
+  "(darbus|darbu|remontu) (nesāksim|nesākšu|neturpināsim|pārtraucam)", "(nepareiz<p>|svešu|cita|citu) (kontu|kontā|konta)",
+  "(domēn<n>|adres<n>|numur<n>) ~ (paņemt|reģistrēt|iegādāties|nopirkt) ~ (jebkurš|cits|citi)",
+  "(meit<n>|dēl<n>|bērn<n>|mazul<n>) ~ (temperatūra|drudzis|slims|slima|saslimis|saslimusi|savainojās|nokrita)",
   "(izvēlējāmies|izvēlējušies|izraudzījāmies|priekšroku) ~ (cit<n>|citam) (kandidāt<n>|pretendent<n>|piedāvājum<n>)?",
   "(kandidatūr<n>|pieteikum<n>|piedāvājum<n>|projekt<n>) ~~ (netika|nav|neesam) ~ (izvēlēt<p>|izvēlējušies|atbalstīt<p>|izraudzīt<p>)",
   "(pabalst<n>|atļauj<n>|kredīt<n>|vīz<n>|stipendij<n>|naud<n>) ~ (nepiešķirs|nepiešķirsim|neizsniegs|neizmaksās|neizmaksāsim|neapstiprinās)",
@@ -386,6 +394,8 @@ payment_failed = [
 ]
 demand = [
   "(būtu|būs|būšu) ~ (labi|jauki|lieliski|superīgi|super|forši|ideāli|brīnišķīgi|vēlams|vēlami|priecīg<p>|pateicīg<p>) ~ (ja|lai) ~",
+  "bet (piezvani|piezvaniet|atzvani|atraksti|atbildi)",
+  "(atbrauciet|atbrauc|atnāciet|atnāc|brauciet|jāatbrauc|jāizņem) ~ (pakaļ|pretī)",
   "ja ~~ (nesaņemsim|nesaņemšu|nedzirdēsim|neatbildēsiet) ~~ (uzskat*|pieņemsim)", "bez (jums|tevis) ~~ (netiks|nevar*|netiek|nenotiks)",
   "(jums|tev|mums|man) (ir)? (jāizlemj|jāsaprot|jāvienojas)", "bez (jūsu|tava|tavas|viņa|viņas) (parakst<n>|atbild<n>|piekrišan<n>|apstiprinājum<n>|ziņas)",
   "(gribētu|gribētos|vēlētos|vēlētu|vajadzētu|gribam|vēlamies) ~~ (pārrunāt|aprunāties|parunāt|apspriest|satikties|tikties)",
