@@ -1,10 +1,7 @@
-use gpui::{
-    AnimationExt, App, Div, ElementId, Entity, Hsla, Pixels, Stateful, Window, div, prelude::*, px,
-};
+use gpui::{App, Div, ElementId, Entity, Stateful, Window, prelude::*};
 
-use crate::shared::motion::snappy;
-
-/// Remembers whether the pointer is over an element, so its look can fade.
+/// Remembers whether the pointer is over an element, for elements that then
+/// show something else. A mere change of colour needs only `hover`.
 #[derive(Clone)]
 pub struct Hover {
     state: Entity<bool>,
@@ -32,28 +29,4 @@ impl Hover {
             });
         })
     }
-
-    /// A background that fades in under the pointer. Goes behind the content.
-    pub fn fill(&self, color: Hsla, radius: Pixels) -> impl IntoElement + use<> {
-        fill("hover-fill", self.is_over, color, radius)
-    }
-}
-
-/// A background layer that fades with `shown`.
-pub fn fill(
-    id: &'static str,
-    shown: bool,
-    color: Hsla,
-    radius: Pixels,
-) -> impl IntoElement + use<> {
-    div()
-        .absolute()
-        .top(px(0.))
-        .left(px(0.))
-        .size_full()
-        .rounded(radius)
-        .bg(color)
-        .with_spring(id, snappy(shown), |layer, phase| {
-            layer.opacity(phase.interpolate_clamped(0., 1.))
-        })
 }

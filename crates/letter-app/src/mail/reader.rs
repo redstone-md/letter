@@ -1,6 +1,6 @@
-use std::{collections::HashSet, time::Duration};
+use std::collections::HashSet;
 
-use gpui::{Context, Entity, FontWeight, ScrollHandle, SharedString, Window, div, prelude::*, px};
+use gpui::{Context, Entity, ScrollHandle, SharedString, Window, div, prelude::*, px};
 use letter_mail::MessageId;
 use rust_i18n::t;
 
@@ -8,13 +8,15 @@ use super::{AttachmentTray, accept_files, attach_button, letters::Letters, modul
 use crate::{
     session::{ModuleOutput, Session},
     shared::{
-        motion::enter,
+        keys::shortcut,
         palette::Palette,
-        ui::{Button, IconName, SmoothScroll, TextField, TextFieldEvent, empty_state},
+        ui::{
+            Button, IconName, SmoothScroll, TextField, TextFieldEvent, TypeScale, dp, empty_state,
+        },
     },
 };
 
-/// Longer lines are tiring to read.
+/// Longer lines are tiring to read. In units of the text size, see `dp`.
 const COLUMN: f32 = 860.;
 
 /// The open thread with a reply field below it.
@@ -107,13 +109,13 @@ impl Reader {
             .child(
                 div()
                     .w_full()
-                    .max_w(px(COLUMN))
-                    .px_6()
-                    .py_3()
+                    .max_w(dp(COLUMN))
+                    .px(dp(24.))
+                    .py(dp(12.))
                     .flex()
                     .flex_wrap()
                     .items_end()
-                    .gap_2()
+                    .gap(dp(8.))
                     .when(has_files, |this| {
                         this.child(div().w_full().child(self.files.clone()))
                     })
@@ -130,6 +132,7 @@ impl Reader {
                     .child(
                         Button::new("send-reply", t!("action.send"))
                             .icon(IconName::Send)
+                            .key(shortcut("↵"))
                             .primary()
                             .disabled(!is_ready)
                             .on_click(cx.listener(|this, _, _, cx| this.send(cx))),
@@ -139,7 +142,7 @@ impl Reader {
 }
 
 impl Render for Reader {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let session = self.session.read(cx);
         let Some(selected) = session.selected_message().cloned() else {
             return empty_state(IconName::Mail, t!("mail.choose").into_owned(), cx);
@@ -156,31 +159,20 @@ impl Render for Reader {
             .enumerate()
             .map(|(index, message)| {
                 let is_open = index == last || message.id == selected.id;
-                if self.unfolded.contains(&message.id) {
-                    let unfolded = div().child(self.open_message(index, message, cx));
-                    let id = ("unfolded", message.id.0 as u64);
-                    enter(unfolded, id, Duration::ZERO, 10.).into_any_element()
-                } else if is_open {
+                if is_open || self.unfolded.contains(&message.id) {
                     self.open_message(index, message, cx).into_any_element()
                 } else {
-                    Self::folded_message(index, message, window, cx)
+                    Self::folded_message(index, message, cx)
                 }
             })
             .collect();
         let letter = div()
             .w_full()
-            .max_w(px(COLUMN))
-            .px_6()
-            .pt_6()
-            .pb_4()
-            .child(
-                div()
-                    .pb_2()
-                    .text_size(px(24.))
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .line_height(gpui::relative(1.25))
-                    .child(subject),
-            )
+            .max_w(dp(COLUMN))
+            .px(dp(24.))
+            .pt(dp(24.))
+            .pb(dp(16.))
+            .child(div().pb(dp(8.)).type_title().child(subject))
             .children(messages);
         let content = div()
             .id("letter")
@@ -190,16 +182,12 @@ impl Render for Reader {
             .flex()
             .items_start()
             .justify_center()
-            .child(enter(
-                letter,
-                ("letter", selected.id.0 as u64),
-                Duration::ZERO,
-                14.,
-            ));
+            .child(letter);
         accept_files(div(), &self.files, cx)
             .size_full()
             .flex()
             .flex_col()
+            .type_body()
             .child(self.toolbar(&selected, cx))
             .children(module_panel(&self.session, cx))
             .child(

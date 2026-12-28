@@ -1,27 +1,44 @@
-use gpui::{Context, Div, FontWeight, SharedString, div, prelude::*, px};
+use gpui::{Context, Div, FontWeight, SharedString, div, prelude::*};
 use letter_import::ImportService;
 use rust_i18n::t;
 
 use super::AccountForm;
 use crate::shared::{
     palette::Palette,
-    ui::{Button, IconName, section_title},
+    ui::{Button, IconName, TypeScale, dp, section_title},
 };
+
+impl AccountForm {
+    /// Other clients keep their accounts in files, some of them large.
+    fn scan(&self, cx: &mut Context<Self>) {
+        let scanning = cx.background_spawn(async { ImportService::default().scan() });
+        cx.spawn(async move |form, cx| {
+            let found = scanning.await;
+            form.update(cx, |form, cx| {
+                form.found = found;
+                form.has_scanned = true;
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+    }
+}
 
 /// Accounts found in other mail clients. Choosing one fills the form.
 pub(super) fn import_list(form: &AccountForm, cx: &Context<AccountForm>) -> Div {
     let palette = Palette::of(cx);
     let mut section = div()
-        .pt_4()
+        .pt(dp(16.))
         .flex()
         .flex_col()
-        .gap_2()
+        .gap(dp(8.))
         .border_t_1()
         .border_color(palette.border)
         .child(section_title(t!("import.title").into_owned(), cx))
         .child(
             div()
-                .text_size(px(13.))
+                .type_note()
                 .text_color(palette.muted)
                 .child(t!("import.hint").into_owned()),
         );
@@ -30,11 +47,7 @@ pub(super) fn import_list(form: &AccountForm, cx: &Context<AccountForm>) -> Div 
             div().flex().child(
                 Button::new("scan", t!("import.scan"))
                     .icon(IconName::Import)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.found = ImportService::default().scan();
-                        this.has_scanned = true;
-                        cx.notify();
-                    })),
+                    .on_click(cx.listener(|this, _, _, cx| this.scan(cx))),
             ),
         );
     }
@@ -55,7 +68,7 @@ pub(super) fn import_list(form: &AccountForm, cx: &Context<AccountForm>) -> Div 
                             div()
                                 .flex()
                                 .items_center()
-                                .gap_2()
+                                .gap(dp(8.))
                                 .child(
                                     div()
                                         .flex_1()
@@ -68,7 +81,7 @@ pub(super) fn import_list(form: &AccountForm, cx: &Context<AccountForm>) -> Div 
                                         )
                                         .child(
                                             div()
-                                                .text_size(px(12.5))
+                                                .type_note()
                                                 .text_color(palette.muted)
                                                 .child(imported.source),
                                         ),
@@ -86,7 +99,7 @@ pub(super) fn import_list(form: &AccountForm, cx: &Context<AccountForm>) -> Div 
                 )
                 .children(imported.skipped.iter().map(|skipped| {
                     div()
-                        .text_size(px(12.5))
+                        .type_note()
                         .text_color(palette.muted)
                         .child(t!("import.skipped", account = skipped).into_owned())
                 })),

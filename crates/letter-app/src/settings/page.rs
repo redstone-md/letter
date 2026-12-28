@@ -1,11 +1,13 @@
-use gpui::{Context, Div, Entity, FontWeight, ScrollHandle, Window, div, prelude::*, px};
+use gpui::{Context, Div, Entity, ScrollHandle, Window, div, prelude::*};
 use letter_settings::Settings;
 use rust_i18n::t;
 
 use super::row::row;
 use crate::{
-    session::Session,
-    shared::ui::{Button, SmoothScroll, Stamp, TextField, Toggle, section_title},
+    session::{Page, Session},
+    shared::ui::{
+        Button, SmoothScroll, TextField, Toggle, TypeScale, dp, page_head, section_title,
+    },
 };
 
 pub struct SettingsPage {
@@ -68,60 +70,18 @@ impl SettingsPage {
             ))
     }
 
+    /// The mailboxes have a page of their own, which a narrow sidebar shows no
+    /// way to.
     fn accounts(&self, cx: &Context<Self>) -> Div {
-        let session = self.session.read(cx);
-        let accounts = session.accounts.iter().enumerate().map(|(index, account)| {
-            let id = account.id.clone();
-            let remove = Button::new(("remove-account", index), t!("settings.remove"))
-                .disabled(!session.services.is_online)
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.session
-                        .update(cx, |session, cx| session.remove_account(&id, cx));
-                }));
-            let sign_in = (!account.sign_in.is_password()).then(|| {
-                let service = account.sign_in;
-                let (name, address) = (account.name.clone(), account.address.clone());
-                // A closed browser gives no sign, so the wait can be ended here.
-                let label = if session.is_signing_in() {
-                    t!("sign_in.cancel")
-                } else {
-                    t!("sign_in.again")
-                };
-                Button::new(("sign-in-again", index), label)
-                    .disabled(!session.services.is_online)
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        let (name, address) = (name.clone(), address.clone());
-                        this.session.update(cx, |session, cx| {
-                            if session.is_signing_in() {
-                                session.cancel_sign_in(cx);
-                            } else {
-                                session.sign_in_with(service, name, address, cx, |_, _| {});
-                            }
-                        });
-                    }))
-            });
-            row(
-                account.address.clone(),
-                Some(account.imap.host.clone().into()),
-                div()
-                    .flex()
-                    .items_center()
-                    .gap_3()
-                    .child(Stamp::new(account.address.clone(), px(34.)))
-                    .children(sign_in)
-                    .child(remove),
-                cx,
-            )
-        });
+        let open =
+            Button::new("open-accounts", t!("act.open")).on_click(cx.listener(|this, _, _, cx| {
+                this.session
+                    .update(cx, |session, cx| session.show(Page::Accounts, cx));
+            }));
+        let hint = t!("settings.accounts_hint").into_owned();
         div()
-            .child(section_title(t!("settings.accounts").into_owned(), cx))
-            .children(accounts)
-            .child(
-                div()
-                    .pt_2()
-                    .text_size(px(12.5))
-                    .child(t!("settings.remove_hint").into_owned()),
-            )
+            .child(section_title(t!("view.accounts").into_owned(), cx))
+            .child(row(hint, None, open, cx))
     }
 }
 
@@ -137,22 +97,23 @@ impl Render for SettingsPage {
             .justify_center()
             .child(
                 div()
-                    .w(px(640.))
-                    .py_8()
+                    .w(dp(680.))
+                    .max_w_full()
+                    .p(dp(24.))
                     .flex()
                     .flex_col()
-                    .gap_8()
-                    .child(
-                        div()
-                            .text_size(px(24.))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child(t!("settings.title").into_owned()),
-                    )
+                    .gap(dp(32.))
                     .child(self.appearance(cx))
                     .child(self.mail(cx))
-                    .child(self.modules(cx))
-                    .child(self.accounts(cx)),
+                    .child(self.accounts(cx))
+                    .child(self.modules(cx)),
             );
-        self.smooth.wrap(page)
+        div()
+            .size_full()
+            .flex()
+            .flex_col()
+            .type_body()
+            .child(page_head(t!("settings.title").into_owned(), cx))
+            .child(div().flex_1().min_h_0().child(self.smooth.wrap(page)))
     }
 }

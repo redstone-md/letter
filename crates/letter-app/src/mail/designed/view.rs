@@ -1,13 +1,10 @@
-use std::time::Duration;
-
 use gpui::{Context, Div, Window, div, prelude::*, px};
 use rust_i18n::t;
 
-use super::{DesignedLetter, KEY_CONTEXT, LetterEvent, letter::State};
+use super::{DesignedLetter, KEY_CONTEXT, LetterEvent};
 use crate::shared::{
-    motion::enter,
     palette::Palette,
-    ui::{Button, IconName, icon},
+    ui::{Button, IconName, TypeScale, dp, icon},
 };
 
 impl DesignedLetter {
@@ -22,15 +19,14 @@ impl DesignedLetter {
             .flex_wrap()
             .items_center()
             .gap_2()
-            .rounded(px(9.))
+            .rounded(px(7.))
             .bg(palette.raised)
-            .child(icon(IconName::Image, px(16.), palette.muted))
+            .child(icon(IconName::Image, dp(16.), palette.ink))
             .child(
                 div()
                     .flex_1()
                     .min_w(px(200.))
-                    .text_size(px(12.5))
-                    .text_color(palette.muted)
+                    .type_body()
                     .child(t!("pictures.hidden").into_owned()),
             )
             .child(
@@ -57,7 +53,7 @@ impl Render for DesignedLetter {
             .w_full()
             .h(px(self.height))
             .child(self.canvas(cx));
-        let content = div()
+        div()
             .w_full()
             .when(self.blocked > 0, |this| {
                 this.child(self.pictures_notice(cx))
@@ -71,14 +67,6 @@ impl Render for DesignedLetter {
                     ),
                 )
             })
-            .text_color(palette.text);
-        // Replayed once, when the first strip is there.
-        let is_ready = self.state == State::Ready;
-        enter(
-            content,
-            ("page", usize::from(is_ready)),
-            Duration::ZERO,
-            if is_ready { 8. } else { 0. },
-        )
+            .text_color(palette.text)
     }
 }

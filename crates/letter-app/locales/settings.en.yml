@@ -5,7 +5,6 @@ settings:
   layout: Open messages
   layout_list: Over the list
   layout_split: Beside the list
-  accounts: Accounts
   appearance: Appearance
   comfortable: Comfortable
   compact: Compact
@@ -18,6 +17,5 @@ settings:
   mcp_hint: Lets “letter mcp” serve your local mail, read-only, to Claude Desktop and other MCP clients.
   pictures: Always show pictures in messages
   pictures_hint: Pictures loaded from the internet tell senders when you read a message. In spam they stay hidden until you ask.
-  remove: Remove
-  remove_hint: Removing an account deletes its local copy and password. Mail on the server stays.
   title: Settings
+  accounts_hint: State of the mailboxes, stamps, your addresses and signatures

@@ -1,0 +1,211 @@
+//! How the state of a mailbox is said in words.
+
+use chrono::{DateTime, TimeDelta, Utc};
+use gpui::{App, Entity};
+use letter_accounts::{Account, AccountId};
+use letter_mail::{AccountState, FailureKind};
+use rust_i18n::t;
+
+use crate::{
+    session::{Mailbox, Session},
+    shared::{
+        dates::DateLabel,
+        due::span,
+        plural::{grouped, plural},
+        ui::{Button, FaultLine},
+    },
+};
+
+/// What is lost when an account is not read, why, and what helps.
+pub fn fault_line(session: &Entity<Session>, id: &AccountId, cx: &App) -> Option<FaultLine> {
+    let state = session.read(cx);
+    if state.health.is_read(id) {
+        return None;
+    }
+    let (account, mailbox) = (state.account(id)?.clone(), state.health.mailbox(id)?);
+    let mut text = format!("{} {}", account.address, state_words(mailbox));
+    let causes = failure_words(mailbox);
+    if !causes.is_empty() {
+        text = format!("{text}: {}", causes.join(", "));
+    }
+    let remedy = remedy(session, &account, &mailbox.state);
+    Some(FaultLine::new(text).action(remedy))
+}
+
+/// The one thing that helps a mailbox that is not read: a new sign-in, where
+/// also the servers can be corrected, or only another try.
+pub(super) fn remedy(session: &Entity<Session>, account: &Account, state: &AccountState) -> Button {
+    let needs_form = matches!(
+        state,
+        AccountState::NotRead { reason, .. }
+            if reason.needs_user() || *reason == FailureKind::ServerNotFound
+    );
+    let label = if needs_form {
+        t!("sign_in.again")
+    } else {
+        t!("health.try_again")
+    };
+    let id = gpui::SharedString::from(format!("repair {}", account.address));
+    let (session, account) = (session.clone(), account.clone());
+    Button::new(id, label).small().on_click(move |_, _, cx| {
+        // The row below would open the choices of the mailbox.
+        cx.stop_propagation();
+        session.update(cx, |session, cx| {
+            if needs_form {
+                session.repair_account(&account, cx);
+            } else {
+                session.synchronize_account(&account.id);
+            }
+        });
+    })
+}
+
+const NEVER_ASKED: AccountState = AccountState::NotRead {
+    since: None,
+    reason: FailureKind::Other,
+};
+
+/// How long ago the server answered. Of several accounts, the one that waits
+/// longest counts.
+pub fn last_check(session: &Session, id: Option<&AccountId>) -> Option<String> {
+    session
+        .accounts
+        .iter()
+        .filter(|account| id.is_none_or(|id| &account.id == id))
+        .filter_map(|account| session.health.mailbox(&account.id)?.last_read())
+        .min()
+        .map(ago)
+}
+
+fn ago(date: DateTime<Utc>) -> String {
+    let age = Utc::now() - date;
+    if age < TimeDelta::minutes(1) {
+        t!("status.just_now").into_owned()
+    } else {
+        t!("status.ago", time = span(age)).into_owned()
+    }
+}
+
+pub(super) fn state_words(mailbox: &Mailbox) -> String {
+    match &mailbox.state {
+        AccountState::Current => mailbox.last_read().map_or_else(
+            || t!("health.checked").into_owned(),
+            |checked| format!("{} {}", t!("health.checked"), ago(checked)),
+        ),
+        // Nothing is known to be missing; the program was closed or asleep.
+        AccountState::CatchingUp { total: 0, .. } => t!("health.checking").into_owned(),
+        AccountState::CatchingUp { .. } => t!("health.catching_up").into_owned(),
+        AccountState::Waiting { until, .. } => {
+            let time = DateLabel::new(*until).time();
+            t!("health.waiting", time = time).into_owned()
+        }
+        AccountState::NotRead {
+            since: Some(since), ..
+        } => t!("health.not_read", since = DateLabel::new(*since).since()).into_owned(),
+        // "Not yet" would sound as if it went on by itself.
+        AccountState::NotRead { .. } if mailbox.failure().is_some() => {
+            t!("health.not_read_at_all").into_owned()
+        }
+        AccountState::NotRead { .. } => t!("health.never_read").into_owned(),
+    }
+}
+
+/// Short facts, the most important one first.
+pub(super) fn detail_words(session: &Session, id: &AccountId) -> String {
+    let Some(mailbox) = session.health.mailbox(id) else {
+        return String::new();
+    };
+    let held = session.mail.holdings.get(id).copied().unwrap_or_default();
+    let mut facts = failure_words(mailbox);
+    if matches!(mailbox.state, AccountState::CatchingUp { total: 1.., .. }) {
+        facts.push(t!("health.new_first").into_owned());
+    }
+    let missing = held.remote.saturating_sub(held.local);
+    facts.push(if missing > 0 {
+        t!(
+            "health.part",
+            here = grouped(held.local),
+            total = grouped(held.remote)
+        )
+        .into_owned()
+    } else {
+        plural("health.messages", held.local)
+    });
+    if let Some(oldest) = held.oldest {
+        let year = DateLabel::new(oldest).year();
+        facts.push(t!("health.back_to", year = year).into_owned());
+    }
+    let account = session.account(id);
+    if account.is_some_and(|it| it.writes_no_results && !it.checks_signatures) {
+        facts.push(t!("health.no_sender_checks").into_owned());
+    }
+    if let Some(checked) = mailbox.spam_last_read() {
+        facts.push(t!("health.spam_checked", time = ago(checked)).into_owned());
+    }
+    if let Some(until) = mailbox.paused_until {
+        let time = DateLabel::new(until).moment();
+        facts.push(t!("health.paused", time = time).into_owned());
+    }
+    for refused in mailbox.refused_folders() {
+        let mut folders = session.mail.folders.iter();
+        let folder = folders
+            .find(|folder| &folder.account == id && folder.remote_name == refused)
+            .map_or(refused, |folder| &folder.display_name);
+        facts.push(t!("health.folder_refused", folder = folder).into_owned());
+    }
+    facts.join(" · ")
+}
+
+/// Empty when the server was not asked yet.
+pub fn failure_words(mailbox: &Mailbox) -> Vec<String> {
+    if mailbox.failure().is_none() && mailbox.state == NEVER_ASKED {
+        return Vec::new();
+    }
+    let (AccountState::NotRead { reason, .. } | AccountState::Waiting { reason, .. }) =
+        &mailbox.state
+    else {
+        return Vec::new();
+    };
+    let cause = t!(format!("failure.{}", reason.as_str())).into_owned();
+    // Known causes have their own words. The rest is for bug reports.
+    let detail = mailbox
+        .failure()
+        .filter(|_| *reason == FailureKind::Other)
+        .map(|failure| failure.detail.clone());
+    [cause].into_iter().chain(detail).collect()
+}
+
+/// How many mailboxes were read, and how long ago at worst.
+pub fn summary(session: &Session) -> String {
+    let total = session.accounts.len() as u64;
+    if total == 0 {
+        return t!("status.no_accounts").into_owned();
+    }
+    if !session.health.syncing.is_empty() {
+        return t!("sidebar.syncing").into_owned();
+    }
+    let health = session.health.summary();
+    let read = health.read as u64;
+    let count = if read == total {
+        plural("status.all_read", total)
+    } else {
+        t!(
+            "status.some_read",
+            read = read,
+            total = plural("status.of_mailboxes", total)
+        )
+        .into_owned()
+    };
+    let Some(oldest) = health.oldest else {
+        return count;
+    };
+    let age = Utc::now() - oldest;
+    let age = if age < TimeDelta::minutes(1) {
+        t!("status.just_now").into_owned()
+    } else if read == 1 {
+        t!("status.ago", time = span(age)).into_owned()
+    } else {
+        t!("status.oldest", time = span(age)).into_owned()
+    };
+    format!("{count}, {age}")
+}

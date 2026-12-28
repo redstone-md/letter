@@ -33,7 +33,7 @@ error:
   other_user: "You signed in as %{user}, but this account belongs to someone else. Choose the right account in the browser."
   not_registered: "Letter is not registered with this service yet. Enter a client ID on the account page."
   refused: "The mail server refused: %{reason}"
-  sign_in_again: "The service asks to sign in again: Settings, then “Sign in again”"
+  sign_in_again: "The service asks to sign in again: Accounts, then “Sign in again”"
   sign_in_refused: "The service refused the sign-in: %{reason}"
   sign_in_timeout: "Nobody signed in within ten minutes. Try again."
   store: "The local data could not be read or written: %{reason}"

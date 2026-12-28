@@ -5,11 +5,8 @@ use gpui::{
     SharedString, Window, div, prelude::*, px,
 };
 
-use super::hover::fill;
-use crate::shared::{
-    motion::{lively, snappy},
-    palette::Palette,
-};
+use super::measure::{TypeScale, dp, focus_ring, inner_ring};
+use crate::shared::{motion::quick, palette::Palette};
 
 type ChangeHandler<T> = Box<dyn Fn(T, &mut Window, &mut App) + 'static>;
 type SharedChangeHandler<T> = Rc<dyn Fn(T, &mut Window, &mut App) + 'static>;
@@ -40,7 +37,7 @@ impl Toggle {
 }
 
 impl RenderOnce for Toggle {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let palette = Palette::of(cx);
         let (on, on_change) = (self.on, self.on_change);
         div()
@@ -48,26 +45,23 @@ impl RenderOnce for Toggle {
             .role(gpui::Role::Switch)
             .aria_label(self.label)
             .aria_toggled(on.into())
-            .w(px(38.))
-            .h(px(22.))
+            .w(px(36.))
+            .h(px(20.))
             .relative()
             .flex_none()
             .rounded_full()
-            .cursor_pointer()
             .tab_index(0)
-            .bg(palette.border)
-            .focus_visible(|style| style.border_2().border_color(palette.text))
+            .bg(if on { palette.accent } else { palette.bar })
+            .focus_visible(|style| style.shadow(focus_ring(palette.accent, palette.surface)))
             .on_click(move |_, window, cx| on_change(!on, window, cx))
-            .child(fill("on", on, palette.accent, px(11.)))
             .child(
                 div()
                     .absolute()
                     .top(px(3.))
-                    .size(px(16.))
+                    .size(px(14.))
                     .rounded_full()
                     .bg(palette.surface)
-                    .shadow_sm()
-                    .with_spring("knob", lively(on), |knob, phase| {
+                    .with_spring("knob", quick(on, window), |knob, phase| {
                         knob.left(phase.interpolate(px(3.), px(19.)))
                     }),
             )
@@ -132,21 +126,20 @@ impl RenderOnce for Segmented {
                     .role(gpui::Role::RadioButton)
                     .aria_label(label.clone())
                     .aria_selected(selected)
-                    .h(px(26.))
-                    .px_3()
+                    .h(dp(26.))
+                    .px(dp(12.))
                     .flex()
                     .items_center()
-                    .rounded(px(6.))
-                    .cursor_pointer()
+                    .rounded(px(5.))
                     .tab_index(0)
-                    .text_size(px(12.5))
+                    .type_body()
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(if selected {
                         palette.text
                     } else {
                         palette.muted
                     })
-                    .focus_visible(|style| style.border_2().border_color(palette.accent))
+                    .focus_visible(|style| style.shadow(inner_ring(palette.accent)))
                     .on_click(move |_, window, cx| on_change(index, window, cx))
                     .child(label)
             }));
@@ -156,17 +149,18 @@ impl RenderOnce for Segmented {
             .flex()
             .flex_none()
             .p(px(3.))
-            .rounded(px(8.))
-            .bg(palette.canvas)
+            .rounded(px(7.))
+            .bg(palette.raised)
+            .border_1()
+            .border_color(palette.border)
             .children(place.map(|(left, width)| {
                 div()
                     .absolute()
                     .top(px(3.))
-                    .h(px(26.))
-                    .rounded(px(6.))
-                    .bg(palette.surface)
-                    .shadow_sm()
-                    .with_spring("left", snappy(left + px(3.)), |thumb, left| {
+                    .h(dp(26.))
+                    .rounded(px(5.))
+                    .bg(palette.selected)
+                    .with_spring("left", quick(left + px(3.), window), |thumb, left| {
                         thumb.left(left)
                     })
                     .map_element(move |thumb| thumb.w(width))

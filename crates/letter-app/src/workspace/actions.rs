@@ -1,6 +1,7 @@
 //! What keys, menus and buttons ask the window to do.
 
 use gpui::{Context, Div, Window, actions, div, prelude::*};
+use letter_core::Place;
 use letter_mail::FolderRole;
 use letter_settings::MailMode;
 
@@ -22,9 +23,11 @@ actions!(
         Search,
         ShowMail,
         ShowMessenger,
+        ShowNow,
         ShowSettings,
         Synchronize,
         ToggleSidebar,
+        Undo,
     ]
 );
 
@@ -44,6 +47,9 @@ impl Workspace {
             .on_action(cx.listener(|this, _: &Synchronize, _, cx| {
                 this.update(cx, Session::synchronize);
             }))
+            .on_action(cx.listener(|this, _: &ShowNow, _, cx| {
+                this.update(cx, |session, cx| session.open_place(Place::NeedsMe, cx));
+            }))
             .on_action(cx.listener(|this, _: &ShowMail, _, cx| {
                 this.update(cx, |session, cx| session.set_mode(MailMode::Mail, cx));
             }))
@@ -53,13 +59,10 @@ impl Workspace {
             .on_action(cx.listener(|this, _: &ToggleSidebar, _, cx| {
                 this.update(cx, Session::toggle_sidebar);
             }))
+            .on_action(cx.listener(|this, _: &Undo, _, cx| this.update(cx, Session::undo)))
             .on_action(cx.listener(Self::open_current))
-            .on_action(cx.listener(|this, _: &Next, _, cx| {
-                this.update(cx, |session, cx| session.step(true, cx));
-            }))
-            .on_action(cx.listener(|this, _: &Previous, _, cx| {
-                this.update(cx, |session, cx| session.step(false, cx));
-            }))
+            .on_action(cx.listener(|this, _: &Next, window, cx| this.step(true, window, cx)))
+            .on_action(cx.listener(|this, _: &Previous, window, cx| this.step(false, window, cx)))
             .on_action(cx.listener(|this, _: &Archive, _, cx| {
                 this.update(cx, |session, cx| {
                     session.move_current(FolderRole::Archive, cx);
@@ -86,17 +89,29 @@ impl Workspace {
             session.dismiss_notice(cx);
             if session.page == Page::Mail && session.is_wide() && session.mail.is_reading {
                 session.close_reader(cx);
+            } else if session.page == Page::Mail && !session.mail.query.is_empty() {
+                session.search("", cx);
             } else {
                 session.show_home(cx);
             }
         });
     }
 
+    /// The list takes the keyboard back from the sidebar, or Enter would press
+    /// the button there and not open the message.
+    fn step(&mut self, forward: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if self.session.read(cx).page == Page::Mail {
+            window.focus(&self.focus, cx);
+        }
+        self.update(cx, |session, cx| session.step(forward, cx));
+    }
+
     /// Enter opens the highlighted message, unless something else has focus.
     fn open_current(&mut self, _: &OpenCurrent, window: &mut Window, cx: &mut Context<Self>) {
         let session = self.session.read(cx);
+        let has_list = session.page == Page::Mail && !session.is_messenger();
         match session.mail.cursor {
-            Some(id) if self.focus.is_focused(window) && session.page == Page::Mail => {
+            Some(id) if has_list && self.focus.is_focused(window) => {
                 self.update(cx, |session, cx| session.open_message(id, cx));
             }
             _ => cx.propagate(),

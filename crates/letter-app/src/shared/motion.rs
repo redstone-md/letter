@@ -1,54 +1,56 @@
 //! Springs and entrances shared by the whole interface.
 //!
-//! Everything here follows `App::reduce_motion`: GPUI then draws the final
-//! state at once.
+//! Three rules hold everywhere. A key acts in the next frame, so nothing moves
+//! after a key press. Every move ends; there is no loop. `App::reduce_motion`
+//! is followed: GPUI then draws the final state at once.
 
 use std::time::Duration;
 
 use gpui::{
-    AnimationElement, AnimationExt, App, Context, Div, ElementId, SpringAnimation, SpringConfig,
-    SpringTarget, ease_out_quint, prelude::*, px,
+    Animation, AnimationExt, AnyElement, App, Context, Div, SpringAnimation, SpringConfig,
+    SpringPlayback, SpringTarget, Window, ease_out_quint, prelude::*,
 };
 
-/// Quick and without overshoot: hover, selection, layout.
-const SNAPPY: SpringConfig = SpringConfig::new(560., 46., 1.);
-/// Overshoots a little: switches and icons that react to a click.
-const LIVELY: SpringConfig = SpringConfig::new(520., 27., 1.);
-/// Calm: large surfaces.
-const SOFT: SpringConfig = SpringConfig::new(300., 32., 1.);
+/// Critically damped, at rest after about 120 ms.
+const QUICK: SpringConfig = SpringConfig::new(3000., 110., 1.);
 
-const ENTRANCE: Duration = Duration::from_millis(320);
+const ENTRANCE: Duration = Duration::from_millis(120);
 /// Time a closing surface stays mounted, so that it can be seen leaving.
-const LEAVING: Duration = Duration::from_millis(260);
+const LEAVING: Duration = Duration::from_millis(140);
 
-pub fn snappy<T: SpringTarget>(target: T) -> SpringAnimation<T> {
-    SpringAnimation::new(SNAPPY).to(target)
+/// Moves a value to its target, or puts it there at once after a key press.
+pub fn quick<T: SpringTarget>(target: T, window: &Window) -> SpringAnimation<T> {
+    let playback = if window.last_input_was_keyboard() {
+        SpringPlayback::Completed
+    } else {
+        SpringPlayback::Running
+    };
+    SpringAnimation::new(QUICK).to(target).playback(playback)
 }
 
-pub fn lively<T: SpringTarget>(target: T) -> SpringAnimation<T> {
-    SpringAnimation::new(LIVELY).to(target)
+/// Fades new content in, if the pointer asked for it.
+#[derive(Debug, Default)]
+pub struct Entrance {
+    shown: Option<usize>,
+    moves: bool,
 }
 
-pub fn soft<T: SpringTarget>(target: T) -> SpringAnimation<T> {
-    SpringAnimation::new(SOFT).to(target)
-}
-
-/// Fades an element in while it rises to its place. A new `id` replays it.
-pub fn enter(
-    element: Div,
-    id: impl Into<ElementId>,
-    delay: Duration,
-    rise: f32,
-) -> AnimationElement<Div> {
-    let total = delay + ENTRANCE;
-    let waiting = delay.as_secs_f32() / total.as_secs_f32();
-    let ease = ease_out_quint();
-    element
-        .relative()
-        .with_animation(id, gpui::Animation::new(total), move |element, progress| {
-            let shown = ease(((progress - waiting) / (1. - waiting)).clamp(0., 1.));
-            element.opacity(shown).top(px((1. - shown) * rise))
-        })
+impl Entrance {
+    /// `content` tells one content from the next. The first one just stands
+    /// there.
+    pub fn show(&mut self, element: Div, content: usize, window: &Window) -> AnyElement {
+        if self.shown != Some(content) {
+            self.moves = self.shown.is_some() && !window.last_input_was_keyboard();
+            self.shown = Some(content);
+        }
+        if !self.moves {
+            return element.into_any_element();
+        }
+        let fade = Animation::new(ENTRANCE).with_easing(ease_out_quint());
+        element
+            .with_animation(("entrance", content), fade, Styled::opacity)
+            .into_any_element()
+    }
 }
 
 /// Keeps a closed surface mounted until its exit has played.

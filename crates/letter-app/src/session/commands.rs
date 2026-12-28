@@ -84,9 +84,21 @@ impl Session {
 
     /// Moves the open message, or the highlighted one when none is open.
     pub fn move_current(&mut self, role: FolderRole, cx: &mut Context<Self>) {
-        if let Some(id) = self.mail.selected.or(self.mail.cursor) {
+        if let Some(id) = self.current_message() {
             self.move_by_id(id, role, cx);
         }
+    }
+
+    /// The message a key acts on. Never one that is not on screen: keys work on
+    /// every page, and the lists keep their place behind the others.
+    fn current_message(&self) -> Option<MessageId> {
+        if self.page != Page::Mail || self.is_messenger() {
+            return None;
+        }
+        if self.mail.is_reading {
+            return self.mail.selected;
+        }
+        self.mail.cursor.filter(|id| self.position(*id).is_some())
     }
 
     /// The message leaves the list at once and returns if the server refuses.
@@ -96,13 +108,14 @@ impl Session {
             Err(error) => return self.report(error),
         };
         self.take_off_list(id, cx);
+        self.offer_return(&message, role, cx);
         self.move_message(&message, role, cx);
     }
 
     /// The next message takes the place of one that leaves.
     fn take_off_list(&mut self, id: MessageId, cx: &mut Context<Self>) {
         let position = self.position(id);
-        self.mail.leaving.insert(id);
+        self.mail.moves.start(id);
         self.mail.messages.retain(|other| other.id != id);
         if self.mail.cursor == Some(id) {
             self.mail.cursor = position
@@ -136,28 +149,42 @@ impl Session {
             return;
         };
         let (id, item) = (message.id, ReturnItem::Mail(message.key.clone()));
-        let command = match verdict {
-            Verdict::Spam => Command::Spam,
-            Verdict::Wanted => Command::NotSpam,
+        let (command, answer) = match verdict {
+            Verdict::Spam => (Command::Spam, t!("moved.spam")),
+            Verdict::Wanted => (Command::NotSpam, t!("moved.inbox")),
         };
         self.take_off_list(id, cx);
         self.decide_listed(item, command, Some(id), cx);
+        self.confirm(answer, cx);
     }
 
-    fn move_message(&self, message: &Message, role: FolderRole, cx: &mut Context<Self>) {
+    /// Moves a message on the server, after the moves of its account that were
+    /// asked for before.
+    pub(super) fn move_message(
+        &mut self,
+        message: &Message,
+        role: FolderRole,
+        cx: &mut Context<Self>,
+    ) {
         let Some(account) = self.account(&message.account).cloned() else {
             return;
         };
+        let turn = self.attention.move_turn(&account.id);
         let gateway = self.services.gateway.clone();
         let desk = self.services.desk.clone();
         let (id, key) = (message.id, message.key.clone());
+        let moved_key = key.clone();
         let work = async move {
+            let _turn = turn.lock().await;
             gateway.move_message(&account, id, role).await?;
-            desk.decisions.moved(vec![key]);
+            desk.decisions.moved(vec![moved_key]);
             Ok(())
         };
-        self.run(work, cx, move |session, _, cx| {
-            session.mail.leaving.remove(&id);
+        self.run(work, cx, move |session, moved, cx| {
+            let recalled_to = session.mail.moves.finish(id);
+            if let (Some(()), Some(origin)) = (moved, recalled_to) {
+                session.bring_back(id, &key, role, origin, cx);
+            }
             session.reload(cx);
             // Mail in the trash stands in no place.
             session.reload_board(cx);

@@ -8,7 +8,7 @@ use crate::{
     session::Session,
     shared::{
         palette::Palette,
-        ui::{IconButton, IconName},
+        ui::{IconButton, IconName, dp},
     },
 };
 
@@ -36,31 +36,36 @@ impl Reader {
                 .on_click(act(|session, cx| session.judge_open(Verdict::Spam, cx)))
         };
         div()
-            .h(px(52.))
-            .px_3()
+            .h(dp(48.))
+            .px(dp(16.))
             .flex()
             .flex_none()
             .items_center()
-            .gap_1()
+            .gap(dp(4.))
             .border_b_1()
             .border_color(Palette::of(cx).border)
             .when(self.session.read(cx).is_wide(), |this| {
                 this.child(
                     IconButton::new("back", IconName::Back, t!("action.back"))
+                        .key("Esc")
                         .on_click(act(Session::close_reader)),
                 )
                 .child(separator(cx))
             })
             .child(
-                IconButton::new("archive", IconName::Archive, t!("action.archive")).on_click(act(
-                    |session, cx| session.move_current(FolderRole::Archive, cx),
-                )),
+                IconButton::new("archive", IconName::Archive, t!("action.archive"))
+                    .key("E")
+                    .on_click(act(|session, cx| {
+                        session.move_current(FolderRole::Archive, cx);
+                    })),
             )
             .child(spam)
             .child(
-                IconButton::new("delete", IconName::Trash, t!("action.delete")).on_click(act(
-                    |session, cx| session.move_current(FolderRole::Trash, cx),
-                )),
+                IconButton::new("delete", IconName::Trash, t!("action.delete"))
+                    .key("Del")
+                    .on_click(act(|session, cx| {
+                        session.move_current(FolderRole::Trash, cx);
+                    })),
             )
             .child(
                 IconButton::new("star", IconName::Star, t!("action.star"))
@@ -75,15 +80,21 @@ impl Reader {
             .child(separator(cx))
             .child(
                 IconButton::new("newer", IconName::ChevronUp, t!("action.previous"))
+                    .key("↑")
                     .on_click(act(|session, cx| session.step(false, cx))),
             )
             .child(
                 IconButton::new("older", IconName::ChevronDown, t!("action.next"))
+                    .key("↓")
                     .on_click(act(|session, cx| session.step(true, cx))),
             )
     }
 }
 
 fn separator(cx: &gpui::App) -> Div {
-    div().w(px(1.)).h(px(20.)).mx_1().bg(Palette::of(cx).border)
+    div()
+        .w(px(1.))
+        .h(dp(20.))
+        .mx(dp(4.))
+        .bg(Palette::of(cx).border)
 }

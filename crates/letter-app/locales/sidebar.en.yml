@@ -1,9 +1,58 @@
 _version: 1
 rail:
-  add: Add an account
+  add: Add a mailbox
   settings: Settings
   sync: Check for mail
 sidebar:
-  chats: Chats
   fold: Fold the sidebar
   syncing: Checking mail…
+window:
+  minimize: Minimise
+  maximize: Maximise
+  close: Close
+tree:
+  all: All accounts
+  no_sign_in: no sign-in
+  not_read: not read
+safety:
+  more_cases:
+    one: and %{count} more case
+    few: and %{count} more cases
+    many: and %{count} more cases
+  not_read_since: '%{account} not read since %{since}'
+  never_read: '%{account} not read yet'
+  never_read_because: '%{account} not read: %{reason}'
+  none_read: 'No account is read: %{reason}'
+  mailboxes_not_read:
+    one: '%{count} account is not read'
+    few: '%{count} accounts are not read'
+    many: '%{count} accounts are not read'
+status:
+  no_accounts: No accounts yet
+  all_read:
+    one: '%{count} account read'
+    few: '%{count} accounts read'
+    many: '%{count} accounts read'
+  some_read: '%{read} of %{total} read'
+  of_mailboxes:
+    one: '%{count} account'
+    few: '%{count} accounts'
+    many: '%{count} accounts'
+  ago: '%{time} ago'
+  just_now: just now
+  oldest: oldest %{time} ago
+due:
+  none: no date
+  unsure: date unsure
+  this_day: today
+  passed: passed %{time}
+  minutes: '%{count} min'
+  hours: '%{count} h'
+  days: '%{count} d'
+  today: Today, %{date}
+  yesterday: Yesterday, %{date}
+moved:
+  inbox: Moved to the inbox
+  archive: Archived
+  spam: Moved to spam
+  trash: Moved to trash

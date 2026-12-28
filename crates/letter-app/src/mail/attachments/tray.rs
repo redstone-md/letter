@@ -11,7 +11,7 @@ use crate::{
     session::Session,
     shared::{
         palette::Palette,
-        ui::{IconButton, IconName, icon},
+        ui::{IconButton, IconName, TypeScale, dp, icon},
     },
 };
 
@@ -98,16 +98,18 @@ impl AttachmentTray {
     fn chip(index: usize, file: &ChosenFile, cx: &Context<Self>) -> Div {
         let palette = Palette::of(cx);
         div()
-            .h(px(34.))
-            .pl_2()
-            .pr_1()
+            .h(dp(32.))
+            .pl(dp(8.))
+            .pr(dp(2.))
             .flex()
             .items_center()
             .gap_2()
-            .rounded(px(9.))
+            .rounded(px(7.))
             .bg(palette.raised)
-            .text_size(px(13.))
-            .child(icon(icon_for(&file.name), px(16.), palette.accent))
+            .border_1()
+            .border_color(palette.border)
+            .type_body()
+            .child(icon(icon_for(&file.name), dp(16.), palette.ink))
             .child(
                 div()
                     .max_w(px(220.))
@@ -117,7 +119,7 @@ impl AttachmentTray {
             )
             .child(
                 div()
-                    .text_size(px(12.))
+                    .type_note()
                     .text_color(palette.muted)
                     .child(size_label(file.size)),
             )
@@ -127,7 +129,6 @@ impl AttachmentTray {
                     IconName::Close,
                     t!("attachment.remove"),
                 )
-                .small()
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.files.remove(index);
                     cx.notify();
@@ -181,7 +182,7 @@ impl Render for AttachmentTray {
             .when(total > LARGEST_TOTAL, |this| {
                 this.child(
                     div()
-                        .text_size(px(12.5))
+                        .type_note()
                         .text_color(palette.signal)
                         .child(t!("attachment.too_large", size = size_label(total)).into_owned()),
                 )

@@ -1,0 +1,151 @@
+//! How much time is left, in a shape and in words.
+
+use chrono::{DateTime, Local, TimeDelta, Utc};
+use rust_i18n::t;
+
+use super::dates::DateLabel;
+
+/// The five steps of a pennant, and none. Its length changes only here, so
+/// nothing ticks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Urgency {
+    Undated,
+    /// More than three days.
+    Distant,
+    Days,
+    /// Within 24 hours.
+    Day,
+    /// Within four hours.
+    Hours,
+    Passed,
+}
+
+const TODAY: &str = "due.this_day";
+
+/// A date by which something is expected, seen from now.
+#[derive(Debug, Clone, Copy)]
+pub struct Due {
+    at: Option<DateTime<Utc>>,
+    now: DateTime<Utc>,
+    /// Said in place of the time left when there is no date to count to.
+    otherwise: &'static str,
+    /// The date is only told, because its sender is not known well enough for
+    /// hours that run out.
+    is_stated: bool,
+}
+
+impl Due {
+    pub fn new(at: Option<DateTime<Utc>>, now: DateTime<Utc>) -> Self {
+        Self {
+            at,
+            now,
+            otherwise: "due.none",
+            is_stated: false,
+        }
+    }
+
+    /// A date as the mail tells it, without a countdown (section 5.6).
+    pub fn stated(at: DateTime<Utc>, now: DateTime<Utc>) -> Self {
+        Self {
+            is_stated: true,
+            ..Self::new(Some(at), now)
+        }
+    }
+
+    /// The mail names a date, but Letter cannot vouch for it. Saying "no date"
+    /// would be false.
+    pub fn unsure(now: DateTime<Utc>) -> Self {
+        Self {
+            otherwise: "due.unsure",
+            ..Self::new(None, now)
+        }
+    }
+
+    /// It waits, and its date was not read yet.
+    pub fn unread(now: DateTime<Utc>) -> Self {
+        Self {
+            otherwise: "place.needs_me_short",
+            ..Self::new(None, now)
+        }
+    }
+
+    /// No date is named, but a loss: it does not wait until tomorrow.
+    pub fn today(now: DateTime<Utc>) -> Self {
+        Self {
+            otherwise: TODAY,
+            ..Self::new(None, now)
+        }
+    }
+
+    fn left(self) -> Option<TimeDelta> {
+        self.at.map(|at| at - self.now)
+    }
+
+    pub fn urgency(self) -> Urgency {
+        match self.left().filter(|_| !self.is_stated) {
+            None if self.otherwise == TODAY => Urgency::Day,
+            None => Urgency::Undated,
+            Some(left) if left <= TimeDelta::zero() => Urgency::Passed,
+            Some(left) if left <= TimeDelta::hours(4) => Urgency::Hours,
+            Some(left) if left <= TimeDelta::hours(24) => Urgency::Day,
+            Some(left) if left <= TimeDelta::days(3) => Urgency::Days,
+            Some(_) => Urgency::Distant,
+        }
+    }
+
+    /// `21 h`, `Thu`, `15 Jan`, `passed 2 h`, `today` or `no date`.
+    pub fn words(self) -> String {
+        let (Some(at), Some(left)) = (self.at, self.left()) else {
+            return t!(self.otherwise).into_owned();
+        };
+        if self.is_stated && left <= TimeDelta::hours(24) {
+            return DateLabel::new(at).short();
+        }
+        if left <= TimeDelta::zero() {
+            return t!("due.passed", time = span(-left)).into_owned();
+        }
+        if left <= TimeDelta::hours(24) {
+            return span(left);
+        }
+        // A weekday would be ambiguous a week ahead.
+        let days = (at.with_timezone(&Local).date_naive()
+            - self.now.with_timezone(&Local).date_naive())
+        .num_days();
+        if days < 7 {
+            DateLabel::new(at).weekday()
+        } else {
+            DateLabel::new(at).short()
+        }
+    }
+}
+
+/// A length of time in its largest whole unit: `40 min`, `21 h`, `3 days`.
+pub fn span(time: TimeDelta) -> String {
+    if time < TimeDelta::hours(1) {
+        t!("due.minutes", count = time.num_minutes().max(1)).into_owned()
+    } else if time <= TimeDelta::hours(24) {
+        t!("due.hours", count = time.num_hours()).into_owned()
+    } else {
+        t!("due.days", count = time.num_days()).into_owned()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_steps_change_at_72_24_and_4_hours() {
+        let now = Utc::now();
+        let step = |minutes| Due::new(Some(now + TimeDelta::minutes(minutes)), now).urgency();
+
+        assert_eq!(step(72 * 60 + 1), Urgency::Distant);
+        assert_eq!(step(72 * 60), Urgency::Days);
+        assert_eq!(step(24 * 60), Urgency::Day);
+        assert_eq!(step(4 * 60), Urgency::Hours);
+        assert_eq!(step(0), Urgency::Passed);
+        assert_eq!(Due::new(None, now).urgency(), Urgency::Undated);
+        let late = now - TimeDelta::hours(1);
+        assert_eq!(Due::stated(late, now).urgency(), Urgency::Undated);
+    }
+}

@@ -1,23 +1,35 @@
 //! Letter's own interface components, built on GPUI primitives.
 
 mod button;
+mod chip;
+mod edge;
+mod fault_line;
 mod hover;
 mod icon;
+mod icon_button;
 mod identity;
 mod layout;
 mod linked_text;
-mod list_motion;
+mod measure;
+mod pennant;
 mod smooth_scroll;
 pub mod text_field;
 mod toggle;
+mod tooltip;
 
-pub use button::{Button, IconButton};
-pub use hover::{Hover, fill};
+pub use button::Button;
+pub use chip::Chip;
+pub use edge::Edge;
+pub use fault_line::FaultLine;
+pub use hover::Hover;
 pub use icon::{IconName, icon};
+pub use icon_button::IconButton;
 pub use identity::{Avatar, Stamp};
-pub use layout::{compact_count, count_badge, empty_state, section_title};
+pub use layout::{empty_state, page_head, section_title};
 pub use linked_text::linked_text;
-pub use list_motion::ListMotion;
+pub use measure::{TypeScale, dp, float_shadow, focus_ring, inner_ring};
+pub use pennant::Pennant;
 pub use smooth_scroll::SmoothScroll;
 pub use text_field::{TextField, TextFieldEvent};
 pub use toggle::{Segmented, Toggle};
+pub use tooltip::Tooltip;

@@ -46,7 +46,7 @@ during the sign-in.
 - The lasting token is kept in the system keychain. The short one, valid for about an
   hour, stays in memory.
 - After a password change the service may ask to sign in again: the button is next to the
-  account in the settings.
+  account on the Accounts page.
 - Outlook.com: IMAP must be on under Settings, Mail, Forwarding and IMAP. In a work account
   the administrator decides, and may also have to approve Letter.
 - Microsoft files sent mail itself, so it appears after the next synchronisation.

@@ -4,7 +4,7 @@ use gpui::Task;
 use letter_accounts::AccountId;
 use letter_mail::{Chat, FolderRole, MailFolder, MailScope, Message, MessageId, MessageSummary};
 
-use super::ListKey;
+use super::{Holdings, ListKey, RowFacts, moves::Moves};
 
 pub struct OpenChat {
     pub chat: Chat,
@@ -19,7 +19,13 @@ pub struct MailState {
     pub query: String,
     /// Folders of every account.
     pub folders: Vec<MailFolder>,
+    /// What is here of every account.
+    pub holdings: HashMap<AccountId, Holdings>,
     pub messages: Vec<MessageSummary>,
+    /// Of the messages that were analysed.
+    pub facts: HashMap<MessageId, RowFacts>,
+    /// There is more mail than `messages`.
+    pub is_cut: bool,
     pub chats: Vec<Chat>,
     /// The list `messages` or `chats` belong to.
     pub listed: Option<ListKey>,
@@ -36,8 +42,15 @@ pub struct MailState {
     /// Large messages whose rest was asked for since the start.
     pub(super) completed: HashSet<MessageId>,
     /// Messages already gone from the lists while the server still moves them.
-    pub(super) leaving: HashSet<MessageId>,
+    pub(super) moves: Moves,
     pub(super) reloading: Option<Task<()>>,
+}
+
+impl MailState {
+    /// Drafts of all accounts.
+    pub fn drafts(&self) -> u64 {
+        self.holdings.values().map(|held| held.drafts).sum()
+    }
 }
 
 impl Default for MailState {
@@ -51,7 +64,10 @@ impl Default for MailState {
             },
             query: String::new(),
             folders: Vec::new(),
+            holdings: HashMap::new(),
             messages: Vec::new(),
+            facts: HashMap::new(),
+            is_cut: false,
             chats: Vec::new(),
             listed: None,
             cursor: None,
@@ -61,7 +77,7 @@ impl Default for MailState {
             open_chat: None,
             downloading: HashMap::new(),
             completed: HashSet::new(),
-            leaving: HashSet::new(),
+            moves: Moves::default(),
             reloading: None,
         }
     }

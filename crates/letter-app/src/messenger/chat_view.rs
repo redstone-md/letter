@@ -1,8 +1,6 @@
-use std::time::{Duration, Instant};
-
 use gpui::{
-    AnyElement, Context, Entity, FontWeight, ListAlignment, ListState, SharedString, Window, div,
-    list, prelude::*, px,
+    AnyElement, Context, Entity, FontWeight, ListAlignment, ListState, Window, div, list,
+    prelude::*, px,
 };
 use rust_i18n::t;
 
@@ -12,17 +10,16 @@ use crate::{
     session::{ModuleOutput, Session},
     shared::{
         dates::DateLabel,
-        motion::enter,
         palette::Palette,
-        ui::{Avatar, IconButton, IconName, SmoothScroll, TextField, TextFieldEvent, empty_state},
+        ui::{
+            Avatar, IconButton, IconName, SmoothScroll, TextField, TextFieldEvent, TypeScale, dp,
+            empty_state,
+        },
     },
 };
 
 /// Distance beyond the visible area in which bubbles are laid out in advance.
 const OVERDRAW: gpui::Pixels = px(400.);
-
-/// Bubbles scrolled into view later must not replay their arrival.
-const ARRIVAL: Duration = Duration::from_millis(500);
 
 /// The open chat with a message field below it.
 pub struct ChatView {
@@ -33,8 +30,6 @@ pub struct ChatView {
     /// Account and key of the chat on screen, and its number of messages.
     shown: Option<(String, usize)>,
     smooth: SmoothScroll,
-    /// The first bubble that has just appeared, and when.
-    arrived: Option<(usize, Instant)>,
 }
 
 impl ChatView {
@@ -61,7 +56,6 @@ impl ChatView {
             smooth: SmoothScroll::list(&timeline),
             timeline,
             shown: None,
-            arrived: None,
         }
     }
 
@@ -80,9 +74,6 @@ impl ChatView {
             if chat(&shown) != chat(&self.shown) {
                 self.input.update(cx, |input, cx| input.set_text("", cx));
                 self.files.update(cx, AttachmentTray::clear);
-                self.arrived = None;
-            } else if let Some((_, count)) = &self.shown {
-                self.arrived = Some((*count, Instant::now()));
             }
             self.smooth.stop();
             self.timeline
@@ -116,23 +107,20 @@ impl ChatView {
         let previous = index.checked_sub(1).and_then(|index| messages.get(index));
         let context = BubbleContext::new(previous, message);
         let palette = Palette::of(cx);
-        let entry = div()
+        div()
             .w_full()
-            .px_5()
-            .py(px(3.))
+            .px(dp(24.))
+            .py(dp(3.))
             .flex()
             .flex_col()
             .when(context.starts_day, |this| {
                 this.child(
                     div().py_2().flex().justify_center().child(
                         div()
-                            .px_3()
-                            .py(px(3.))
-                            .rounded_full()
-                            .bg(palette.surface)
-                            .text_size(px(12.))
+                            .type_note()
+                            .font_weight(FontWeight::MEDIUM)
                             .text_color(palette.muted)
-                            .child(DateLabel::new(message.sent_at).day()),
+                            .child(DateLabel::new(message.sent_at).day_heading()),
                     ),
                 )
             })
@@ -147,28 +135,22 @@ impl ChatView {
                         &self.session,
                         cx,
                     )),
-            );
-        match self.arrived {
-            Some((first, at)) if index >= first && at.elapsed() < ARRIVAL => {
-                enter(entry, ("arrival", index), Duration::ZERO, 26.).into_any_element()
-            }
-            _ => entry.into_any_element(),
-        }
+            )
+            .into_any_element()
     }
 
     fn header(&self, title: String, key: String, cx: &Context<Self>) -> gpui::Div {
         let palette = Palette::of(cx);
         div()
-            .h(px(58.))
-            .px_4()
+            .h(dp(52.))
+            .px(dp(24.))
             .flex()
             .flex_none()
             .items_center()
-            .gap_3()
-            .bg(palette.surface)
+            .gap(dp(12.))
             .border_b_1()
             .border_color(palette.border)
-            .child(Avatar::new(title.clone(), key.clone(), px(36.)))
+            .child(Avatar::new(title.clone(), 32.))
             .child(
                 div()
                     .flex_1()
@@ -182,7 +164,7 @@ impl ChatView {
                     .child(
                         div()
                             .truncate()
-                            .text_size(px(12.5))
+                            .type_note()
                             .text_color(palette.muted)
                             .child(key),
                     ),
@@ -198,17 +180,16 @@ impl Render for ChatView {
             return empty_state(IconName::Messages, t!("chat.choose").into_owned(), cx);
         };
         let (title, key) = (open.chat.title.clone(), open.chat.key.clone());
-        let chat = SharedString::from(format!("{} {key}", open.chat.account.as_str()));
         let has_files = !self.files.read(cx).is_empty();
         accept_files(div(), &self.files, cx)
             .size_full()
             .flex()
             .flex_col()
-            .bg(palette.canvas)
+            .type_body()
             .child(self.header(title, key, cx))
             .children(module_panel(&self.session, cx))
             .child(
-                div().flex_1().min_h_0().py_2().child(enter(
+                div().flex_1().min_h_0().py(dp(8.)).child(
                     self.smooth.wrap(
                         list(
                             self.timeline.clone(),
@@ -216,26 +197,21 @@ impl Render for ChatView {
                         )
                         .size_full(),
                     ),
-                    chat,
-                    Duration::ZERO,
-                    16.,
-                )),
+                ),
             )
             .child(
                 div()
                     .flex_none()
-                    .mx_4()
-                    .mb_4()
-                    .px_1()
-                    .py_1()
+                    .mx(dp(24.))
+                    .mb(dp(16.))
+                    .p(dp(4.))
                     .flex()
                     .flex_wrap()
                     .items_end()
-                    .gap_2()
-                    .rounded(px(14.))
-                    .bg(palette.surface)
+                    .gap(dp(8.))
+                    .rounded(px(10.))
                     .border_1()
-                    .border_color(palette.border)
+                    .border_color(palette.bar)
                     .when(has_files, |this| {
                         this.child(div().w_full().p_1().child(self.files.clone()))
                     })
@@ -245,7 +221,7 @@ impl Render for ChatView {
                             .id("chat-field")
                             .flex_1()
                             .min_w_0()
-                            .py(px(7.))
+                            .py(dp(4.))
                             .max_h(px(180.))
                             .overflow_y_scroll()
                             .child(self.input.clone()),

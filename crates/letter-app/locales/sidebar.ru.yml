@@ -1,9 +1,58 @@
 _version: 1
 rail:
-  add: Добавить аккаунт
+  add: Добавить ящик
   settings: Настройки
   sync: Проверить почту
 sidebar:
-  chats: Чаты
   fold: Свернуть панель
   syncing: Проверяю почту…
+window:
+  minimize: Свернуть
+  maximize: Развернуть
+  close: Закрыть
+tree:
+  all: Все ящики
+  no_sign_in: нет входа
+  not_read: не проверяется
+safety:
+  more_cases:
+    one: и ещё %{count} дело
+    few: и ещё %{count} дела
+    many: и ещё %{count} дел
+  not_read_since: '%{account} не проверяется с %{since}'
+  never_read: '%{account} ещё не проверен'
+  never_read_because: '%{account} не проверяется: %{reason}'
+  none_read: 'Ни один ящик не проверяется: %{reason}'
+  mailboxes_not_read:
+    one: '%{count} ящик не проверяется'
+    few: '%{count} ящика не проверяются'
+    many: '%{count} ящиков не проверяются'
+status:
+  no_accounts: Ящиков пока нет
+  all_read:
+    one: Проверен %{count} ящик
+    few: Проверены %{count} ящика
+    many: Проверены %{count} ящиков
+  some_read: Проверено %{read} из %{total}
+  of_mailboxes:
+    one: '%{count} ящика'
+    few: '%{count} ящиков'
+    many: '%{count} ящиков'
+  ago: '%{time} назад'
+  just_now: только что
+  oldest: самый давний %{time} назад
+due:
+  none: без срока
+  unsure: срок неточный
+  this_day: сегодня
+  passed: прошло %{time}
+  minutes: '%{count} мин'
+  hours: '%{count} ч'
+  days: '%{count} дн.'
+  today: Сегодня, %{date}
+  yesterday: Вчера, %{date}
+moved:
+  inbox: Во входящих
+  archive: В архиве
+  spam: В спаме
+  trash: В корзине

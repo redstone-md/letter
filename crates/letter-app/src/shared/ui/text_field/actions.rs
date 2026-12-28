@@ -105,6 +105,11 @@ movements! {
 }
 
 impl TextField {
+    /// `offset` counts bytes and lies between two characters.
+    pub fn place_cursor(&mut self, offset: usize) {
+        self.buffer.move_to(offset, false);
+    }
+
     pub(super) fn select_all(
         &mut self,
         _: &SelectAll,

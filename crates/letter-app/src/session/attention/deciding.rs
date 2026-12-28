@@ -6,11 +6,8 @@ use letter_attention::ReturnItem;
 use letter_mail::MessageId;
 use tokio::task::spawn_blocking;
 
-use super::super::Session;
-use crate::app::triage::{Command, Move, Receipt};
-
-/// Commands that can be taken back one after another (section 11).
-const UNDO_STEPS: usize = 100;
+use super::super::{Session, attention_state::Done};
+use crate::app::triage::{Command, Move};
 
 impl Session {
     /// Carries out `decide`, also for a mail that left the list of a folder as
@@ -32,49 +29,68 @@ impl Session {
         }
         self.attention.started += 1;
         let number = self.attention.started;
-        self.attention.running.push(number);
+        self.attention.running.insert(number);
+        self.keep_command(number, listed);
         let desk = self.services.desk.clone();
         let decided = item.clone();
         let carry_out = move || desk.decisions.carry_out(decided, command);
         let work = async move { Ok(spawn_blocking(carry_out).await??) };
         self.run(work, cx, move |session, receipt, cx| {
             session.attention.leaving.remove(&item);
-            session.attention.running.retain(|other| *other != number);
+            session.attention.running.remove(&number);
             let is_recalled = session.attention.recalled.remove(&number);
             let moves = receipt.as_ref().map(|receipt| receipt.moves.clone());
             session.move_all(moves.unwrap_or_default(), listed, cx);
             match receipt {
-                Some(receipt) if is_recalled => session.take_back(receipt, cx),
-                Some(receipt) => session.remember(receipt),
+                Some(receipt) if is_recalled => session.take_back(Done { number, receipt }, cx),
+                Some(receipt) => session.attention.done.push(Done { number, receipt }),
                 None => {}
             }
             session.reload_board(cx);
         });
     }
 
-    pub(super) fn take_back(&mut self, receipt: Receipt, cx: &mut Context<Self>) {
+    fn keep_command(&mut self, number: u64, listed: Option<MessageId>) {
+        self.keep_way_back(move |session, cx| session.recall(number, listed, cx));
+    }
+
+    /// Takes a command back, or notes it when the command still runs. False
+    /// when it failed, so that nothing of it is left.
+    fn recall(&mut self, number: u64, listed: Option<MessageId>, cx: &mut Context<Self>) -> bool {
+        if let Some(id) = listed {
+            self.mail.moves.show(id);
+            self.reload(cx);
+        }
+        let done = &mut self.attention.done;
+        if self.attention.running.contains(&number) {
+            self.attention.recalled.insert(number);
+        } else if let Some(index) = done.iter().position(|done| done.number == number) {
+            let done = done.remove(index);
+            self.take_back(done, cx);
+        } else {
+            return false;
+        }
+        true
+    }
+
+    fn take_back(&mut self, done: Done, cx: &mut Context<Self>) {
         let desk = self.services.desk.clone();
-        let taken = receipt.clone();
+        let taken = done.receipt.clone();
         let undo = move || desk.decisions.undo(&taken);
         let work = async move { Ok(spawn_blocking(undo).await??) };
-        self.run(work, cx, move |session, done, cx| {
-            match done {
+        self.run(work, cx, move |session, undone, cx| {
+            match undone {
                 Some(()) => {
-                    let back = receipt.moves.into_iter().map(Move::back).collect();
-                    session.move_all(back, None, cx);
+                    let moves = done.receipt.moves.into_iter();
+                    session.move_all(moves.map(Move::back).collect(), None, cx);
                 }
-                None => session.remember(receipt),
+                None => {
+                    session.keep_command(done.number, None);
+                    session.attention.done.push(done);
+                }
             }
             session.reload_board(cx);
         });
-    }
-
-    fn remember(&mut self, receipt: Receipt) {
-        let done = &mut self.attention.done;
-        if done.len() >= UNDO_STEPS {
-            done.remove(0);
-        }
-        done.push(receipt);
     }
 
     /// Moves mail on the server, for each account in the order in which it was
@@ -84,8 +100,7 @@ impl Session {
         let mut steps = Vec::new();
         for step in moves {
             if let Some(account) = self.account(step.key.account()).cloned() {
-                let turns = &mut self.attention.move_turns;
-                let turn = turns.entry(account.id.clone()).or_default().clone();
+                let turn = self.attention.move_turn(&account.id);
                 steps.push((account, turn, step));
             }
         }
@@ -107,7 +122,7 @@ impl Session {
         };
         self.run(work, cx, move |session, _: Option<()>, cx| {
             if let Some(id) = listed {
-                session.mail.leaving.remove(&id);
+                session.mail.moves.show(id);
             }
             session.reload(cx);
             session.reload_board(cx);

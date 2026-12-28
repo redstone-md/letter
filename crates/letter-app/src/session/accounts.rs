@@ -191,10 +191,7 @@ impl Session {
         }
         self.accounts.retain(|account| &account.id != id);
         self.health.remove(id);
-        self.services
-            .desk
-            .evidence
-            .set_accounts(self.accounts.clone());
+        self.tell_desk_of_accounts();
         self.reload_board(cx);
         self.open_scope(
             MailScope::Role {
@@ -203,6 +200,6 @@ impl Session {
             },
             cx,
         );
-        self.show(Page::Settings, cx);
+        self.show(Page::Accounts, cx);
     }
 }

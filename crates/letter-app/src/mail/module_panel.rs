@@ -5,7 +5,7 @@ use crate::{
     session::{ModuleOutput, Session},
     shared::{
         palette::Palette,
-        ui::{Button, IconButton, IconName, icon},
+        ui::{Button, IconButton, IconName, TypeScale, dp, icon},
     },
 };
 
@@ -50,13 +50,14 @@ pub fn module_panel(session: &Entity<Session>, cx: &App) -> Option<gpui::Div> {
     Some(
         div()
             .flex_none()
-            .mx_5()
-            .mt_4()
-            .p_3()
+            .mx(dp(24.))
+            .mt(dp(16.))
+            .p(dp(12.))
             .flex()
             .flex_col()
-            .gap_1()
-            .rounded(px(9.))
+            .gap(dp(4.))
+            .type_body()
+            .rounded(px(7.))
             .bg(palette.raised)
             .border_1()
             .border_color(palette.border)
@@ -64,12 +65,11 @@ pub fn module_panel(session: &Entity<Session>, cx: &App) -> Option<gpui::Div> {
                 div()
                     .flex()
                     .items_center()
-                    .gap_2()
-                    .child(icon(IconName::Sparkles, px(15.), palette.accent))
+                    .gap(dp(8.))
+                    .child(icon(IconName::Sparkles, dp(16.), palette.ink))
                     .child(
                         div()
                             .flex_1()
-                            .text_size(px(13.))
                             .font_weight(FontWeight::SEMIBOLD)
                             .child(title),
                     )

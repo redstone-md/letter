@@ -1,47 +1,41 @@
-use gpui::{App, Div, FontWeight, SharedString, div, prelude::*, px};
+use gpui::{App, Div, SharedString, div, prelude::*, px};
 
-use super::icon::{IconName, icon};
+use super::{
+    icon::{IconName, icon},
+    measure::{TypeScale, dp},
+};
 use crate::shared::palette::Palette;
 
-/// The number of unread messages; nothing when there are none.
-pub fn count_badge(count: u32, cx: &App) -> Option<Div> {
-    let palette = Palette::of(cx);
-    (count > 0).then(|| {
-        div()
-            .min_w(px(18.))
-            .h(px(18.))
-            .px(px(5.))
-            .flex()
-            .flex_none()
-            .items_center()
-            .justify_center()
-            .rounded_full()
-            .bg(palette.accent)
-            .text_color(palette.on_accent)
-            .text_size(px(11.))
-            .font_weight(FontWeight::SEMIBOLD)
-            .child(compact_count(count))
-    })
-}
-
-/// Up to four digits as they are, then thousands: 7418, 67.3k, 120k.
-pub fn compact_count(count: u32) -> String {
-    match count {
-        0..10_000 => count.to_string(),
-        10_000..100_000 => format!("{:.1}k", f64::from(count) / 1000.),
-        _ => format!("{}k", count / 1000),
-    }
+/// The head of a page: what it shows, and room for its switches.
+pub fn page_head(title: impl Into<SharedString>, cx: &App) -> Div {
+    div()
+        .h(dp(52.))
+        .px(dp(24.))
+        .flex()
+        .flex_none()
+        .items_center()
+        .gap(dp(12.))
+        .border_b_1()
+        .border_color(Palette::of(cx).border)
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .truncate()
+                .type_title()
+                .child(title.into()),
+        )
 }
 
 pub fn section_title(title: impl Into<SharedString>, cx: &App) -> Div {
     div()
-        .text_size(px(15.))
-        .font_weight(FontWeight::SEMIBOLD)
+        .type_heading()
         .text_color(Palette::of(cx).text)
         .child(title.into())
 }
 
-/// Fills an empty pane with what to do next.
+/// Fills an empty pane with what is known about it. Not only that it is empty:
+/// silence needs a reason.
 pub fn empty_state(name: IconName, title: impl Into<SharedString>, cx: &App) -> Div {
     let palette = Palette::of(cx);
     div()
@@ -50,9 +44,10 @@ pub fn empty_state(name: IconName, title: impl Into<SharedString>, cx: &App) -> 
         .flex_col()
         .items_center()
         .justify_center()
-        .gap_3()
-        .p_6()
+        .gap(dp(12.))
+        .p(dp(24.))
+        .type_body()
         .text_color(palette.muted)
-        .child(icon(name, px(32.), palette.border))
-        .child(div().max_w(px(320.)).text_center().child(title.into()))
+        .child(icon(name, dp(24.), palette.bar))
+        .child(div().max_w(px(360.)).text_center().child(title.into()))
 }

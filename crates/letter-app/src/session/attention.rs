@@ -7,21 +7,22 @@ use gpui::{AppContext, Context};
 use letter_attention::{DecisionId, ReturnItem};
 use letter_mail::AccountState;
 
-use super::{
-    Session,
-    attention_state::{Board, Claim},
-};
+use super::{Session, attention_state::Board};
 use crate::app::triage::{Command, Fault};
 
 mod board;
 mod cases;
+mod claim;
 mod comeback;
 mod deciding;
 mod later;
+mod lookup;
 mod people;
+mod time_left;
 mod unclear;
 
 pub(crate) use board::BoardReader;
+pub use claim::Claim;
 
 /// The clock never waits longer, because a computer that slept wakes late.
 const LONGEST_WAIT: Duration = Duration::from_secs(15 * 60);
@@ -91,19 +92,9 @@ impl Session {
 impl Session {
     /// Carries out a command. The item leaves the board at once and returns
     /// with the reason when that fails. The receipt of a finished command is
-    /// the last one in `attention.done`.
+    /// the last one in `attention.done`; `undo` takes it back.
     pub fn decide(&mut self, item: ReturnItem, command: Command, cx: &mut Context<Self>) {
         self.decide_listed(item, command, None, cx);
-    }
-
-    /// Takes back the last command that was not taken back yet. One that is
-    /// still being carried out is taken back as soon as it is done.
-    pub fn undo(&mut self, cx: &mut Context<Self>) {
-        if let Some(running) = self.attention.running.pop() {
-            self.attention.recalled.insert(running);
-        } else if let Some(receipt) = self.attention.done.pop() {
-            self.take_back(receipt, cx);
-        }
     }
 
     /// Takes back a line of the journal, also one from before the last start.

@@ -6,7 +6,7 @@ use super::AccountForm;
 use crate::{
     app::registrations::{is_built_in, registration},
     session::Session,
-    shared::ui::{Button, IconName, TextField},
+    shared::ui::{Button, IconName, TextField, dp},
 };
 
 /// Explains how to register Letter.
@@ -103,7 +103,7 @@ impl AccountForm {
         div()
             .flex()
             .flex_col()
-            .gap_4()
+            .gap(dp(16.))
             .child(Self::label(
                 t!("sign_in.hint", service = name).into_owned(),
                 cx,
@@ -131,7 +131,7 @@ impl AccountForm {
             .child(
                 div()
                     .flex()
-                    .gap_2()
+                    .gap(dp(8.))
                     .child(
                         Button::new("sign-in", label)
                             .icon(IconName::ExternalLink)

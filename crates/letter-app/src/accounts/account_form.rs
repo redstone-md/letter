@@ -1,15 +1,15 @@
-use gpui::{Context, Entity, FontWeight, SharedString, Window, div, prelude::*, px};
+use gpui::{Context, Entity, SharedString, Window, div, prelude::*};
 use letter_accounts::{Account, Endpoint, Security, SignIn};
 use letter_import::{ImportError, ImportedAccounts};
 use rust_i18n::t;
 use secrecy::SecretString;
 
-use super::{hosting::Hosting, import_list::import_list};
+use super::{hosting::Hosting, import_list::import_list, provider_choice::ProviderChoice};
 use crate::{
     session::Session,
     shared::{
         palette::Palette,
-        ui::{IconName, TextField, TextFieldEvent, icon},
+        ui::{TextField, TextFieldEvent, TypeScale, dp, page_head},
     },
 };
 
@@ -28,6 +28,8 @@ pub struct AccountForm {
     pub(super) hosting: Hosting,
     /// How the user wants to sign in, when that differs from the usual way.
     pub(super) choice: Option<SignIn>,
+    /// The service chosen by name.
+    pub(super) provider: Option<ProviderChoice>,
     pub(super) is_checking: bool,
     pub(super) found: Vec<Result<ImportedAccounts, ImportError>>,
     pub(super) has_scanned: bool,
@@ -35,7 +37,15 @@ pub struct AccountForm {
 
 impl AccountForm {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
-        cx.observe(&session, |_, _, cx| cx.notify()).detach();
+        cx.observe(&session, |this, session, cx| {
+            if session.read(cx).repairing.is_some()
+                && let Some(account) = session.update(cx, |session, _| session.repairing.take())
+            {
+                this.fill(&account, cx);
+            }
+            cx.notify();
+        })
+        .detach();
         let mut field = |key: &str| cx.new(|cx| TextField::new(t!(key), cx).labelled());
         let (name, address) = (field("account.name"), field("account.address"));
         let (imap, smtp) = (field("account.imap"), field("account.smtp"));
@@ -77,6 +87,7 @@ impl AccountForm {
             shows_servers: false,
             hosting: Hosting::default(),
             choice: None,
+            provider: None,
             is_checking: false,
             found: Vec::new(),
             has_scanned: false,
@@ -183,7 +194,7 @@ impl AccountForm {
 
     pub(super) fn label(text: impl Into<SharedString>, cx: &Context<Self>) -> gpui::Div {
         div()
-            .text_size(px(12.5))
+            .type_note()
             .text_color(Palette::of(cx).muted)
             .child(text.into())
     }
@@ -192,7 +203,7 @@ impl AccountForm {
         div()
             .flex()
             .flex_col()
-            .gap_1()
+            .gap(dp(4.))
             .child(Self::label(t!(key).into_owned(), cx))
             .child(field.clone())
     }
@@ -200,22 +211,16 @@ impl AccountForm {
 
 impl Render for AccountForm {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let palette = Palette::of(cx);
         let is_online = self.session.read(cx).services.is_online;
         let service = self.service(cx);
         let form = div()
-            .w(px(420.))
-            .py_8()
+            .w(dp(460.))
+            .max_w_full()
+            .py(dp(24.))
             .flex()
             .flex_col()
-            .gap_4()
-            .child(icon(IconName::Mail, px(34.), palette.accent))
-            .child(
-                div()
-                    .text_size(px(24.))
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(t!("account.title").into_owned()),
-            )
+            .gap(dp(16.))
+            .child(self.provider_part(cx))
             .child(Self::labelled("account.name", &self.name, cx))
             .child(Self::labelled("account.address", &self.address, cx))
             .children(
@@ -235,12 +240,18 @@ impl Render for AccountForm {
             })
             .child(import_list(self, cx));
         div()
-            .id("account-page")
             .size_full()
-            .overflow_y_scroll()
             .flex()
-            .items_start()
-            .justify_center()
-            .child(form)
+            .flex_col()
+            .child(page_head(t!("account.title").into_owned(), cx))
+            .child(
+                div()
+                    .id("account-page")
+                    .flex_1()
+                    .min_h_0()
+                    .overflow_y_scroll()
+                    .px(dp(24.))
+                    .child(form),
+            )
     }
 }

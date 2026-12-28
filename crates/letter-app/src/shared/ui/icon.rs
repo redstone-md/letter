@@ -1,4 +1,4 @@
-use gpui::{Hsla, Pixels, Styled, Svg, Transformation, size, svg};
+use gpui::{Hsla, Length, Styled, Svg, svg};
 
 macro_rules! icons {
     ($($variant:ident => $file:literal),+ $(,)?) => {
@@ -15,13 +15,16 @@ macro_rules! icons {
 }
 
 icons! {
+    Addresses => "at-sign",
     Back => "arrow-left",
     Alert => "circle-alert",
     Archive => "archive",
+    Bell => "bell-off",
     Check => "check",
     ChevronDown => "chevron-down",
     ChevronRight => "chevron-right",
     ChevronUp => "chevron-up",
+    Clock => "clock",
     Close => "x",
     Columns => "columns-2",
     Compose => "pen-line",
@@ -36,10 +39,21 @@ icons! {
     FileText => "file-text",
     Folder => "folder",
     Image => "image",
+    Infrastructure => "server",
+    Info => "info",
     Import => "import",
     Inbox => "inbox",
+    Key => "key",
+    LogoCorner => "logo-corner",
+    LogoFlap => "logo-flap",
+    LogoPaper => "logo-paper",
     Mail => "mail",
+    Maximize => "square",
+    Megaphone => "megaphone",
     Messages => "messages-square",
+    Minimize => "minus",
+    Money => "landmark",
+    Newspaper => "newspaper",
     NotSpam => "shield-check",
     Paperclip => "paperclip",
     Plus => "plus",
@@ -52,20 +66,19 @@ icons! {
     Spam => "shield-alert",
     Sparkles => "sparkles",
     Stamp => "stamp",
+    StampStruck => "stamp-struck",
     Star => "star",
     Text => "text-align-start",
+    Train => "train-front",
     Trash => "trash-2",
+    Users => "users",
 }
 
-pub fn icon(name: IconName, size: Pixels, color: Hsla) -> Svg {
+pub fn icon(name: IconName, size: impl Into<Length>, color: Hsla) -> Svg {
+    let size: Length = size.into();
     svg()
         .path(name.path())
         .size(size)
         .flex_none()
         .text_color(color)
-}
-
-/// Grows or shrinks an icon around its centre.
-pub fn scaled(icon: Svg, factor: f32) -> Svg {
-    icon.with_transformation(Transformation::scale(size(factor, factor)))
 }

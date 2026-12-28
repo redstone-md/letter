@@ -25,7 +25,7 @@ pub struct AttentionState {
     pub board: Arc<Board>,
     pub is_read: bool,
     /// The last command, which the bar names. Undo goes back through all.
-    pub done: Vec<Receipt>,
+    pub done: Vec<Done>,
     /// The result of the last comparison of mail and places.
     pub balance: Balance,
     /// Letter was not running from then until `started_at`.
@@ -33,8 +33,8 @@ pub struct AttentionState {
     pub started_at: DateTime<Utc>,
     /// Items that a command took away before it is written down.
     pub(super) leaving: HashSet<ReturnItem>,
-    /// Numbers of the commands that are being carried out, the last one last.
-    pub(super) running: Vec<u64>,
+    /// Numbers of the commands that are being carried out.
+    pub(super) running: HashSet<u64>,
     /// Those of them that are taken back as soon as they are done.
     pub(super) recalled: HashSet<u64>,
     /// How many commands were given so far.
@@ -44,6 +44,14 @@ pub struct AttentionState {
     pub(super) reloading: Option<Task<()>>,
     /// Waits for the next moment at which time alone changes the board.
     pub(super) clock: Option<Task<()>>,
+}
+
+/// A command that was carried out.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Done {
+    /// Its number among all commands since the start.
+    pub(super) number: u64,
+    pub receipt: Receipt,
 }
 
 impl Default for AttentionState {
@@ -56,7 +64,7 @@ impl Default for AttentionState {
             closed_since: None,
             started_at: Utc::now(),
             leaving: HashSet::new(),
-            running: Vec::new(),
+            running: HashSet::new(),
             recalled: HashSet::new(),
             started: 0,
             move_turns: HashMap::new(),
@@ -259,35 +267,4 @@ impl Default for DaySummary {
             places: Vec::new(),
         }
     }
-}
-
-/// What may be said when nothing needs me (section 7.1). The first one that
-/// applies, in this order.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Claim {
-    /// "2 messages have no place."
-    BalanceOff { count: u64 },
-    /// "Nothing in 11 mailboxes. uni was last checked on 3 May."
-    NotRead {
-        accounts: Vec<AccountId>,
-        others: usize,
-    },
-    /// "Letter was closed from 23:10 to 08:40. Catching up, 3 of 12."
-    WasClosed {
-        from: DateTime<Utc>,
-        to: DateTime<Utc>,
-        read: usize,
-        total: usize,
-    },
-    /// "Nothing found so far. History read back to March 2024, 41 %."
-    HistoryIncomplete { read: u64, total: u64 },
-    /// "Nothing certain. 4 unclear."
-    NothingCertain { unclear: u64 },
-    /// "Nothing needs an answer or a decision. All 12 mailboxes checked."
-    Proved {
-        mailboxes: usize,
-        oldest: Option<DateTime<Utc>>,
-        /// "Next: Thursday, certificate."
-        next: Option<(DateTime<Utc>, String)>,
-    },
 }

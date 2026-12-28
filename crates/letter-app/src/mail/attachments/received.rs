@@ -7,7 +7,7 @@ use crate::{
     session::{Session, is_program},
     shared::{
         palette::Palette,
-        ui::{Button, IconButton, IconName, icon},
+        ui::{Button, IconButton, IconName, TypeScale, dp, icon, inner_ring},
     },
 };
 
@@ -50,7 +50,7 @@ pub fn received_files(message: &Message, session: &Entity<Session>, cx: &App) ->
             .when(is_downloading, |this| {
                 this.child(
                     div()
-                        .text_size(px(12.5))
+                        .type_note()
                         .text_color(palette.muted)
                         .child(t!("attachment.downloading").into_owned()),
                 )
@@ -73,19 +73,18 @@ fn file(message: &Message, index: usize, session: &Entity<Session>, cx: &App) ->
     let (name, color) = if is_program(&attachment.name) {
         (IconName::Alert, palette.signal)
     } else {
-        (icon_for(&attachment.name), palette.accent)
+        (icon_for(&attachment.name), palette.ink)
     };
     div()
         .max_w_full()
-        .h(px(38.))
-        .pr_1()
+        .h(dp(36.))
+        .pr(dp(2.))
         .flex()
         .items_center()
-        .rounded(px(9.))
+        .rounded(px(7.))
         .border_1()
-        .border_color(palette.border)
-        .bg(palette.surface)
-        .text_size(px(13.))
+        .border_color(palette.border_strong)
+        .type_body()
         .child(
             div()
                 .id(id("open"))
@@ -97,13 +96,12 @@ fn file(message: &Message, index: usize, session: &Entity<Session>, cx: &App) ->
                 .flex()
                 .items_center()
                 .gap_2()
-                .rounded(px(8.))
-                .cursor_pointer()
+                .rounded(px(6.))
                 .tab_index(0)
                 .hover(|style| style.bg(palette.hover))
-                .focus_visible(|style| style.border_2().border_color(palette.accent))
+                .focus_visible(|style| style.shadow(inner_ring(palette.accent)))
                 .on_click(act(Session::open_attachment))
-                .child(icon(name, px(17.), color))
+                .child(icon(name, dp(16.), color))
                 .child(
                     div()
                         .min_w_0()
@@ -115,14 +113,13 @@ fn file(message: &Message, index: usize, session: &Entity<Session>, cx: &App) ->
                 .children(size.map(|size| {
                     div()
                         .flex_none()
-                        .text_size(px(12.))
+                        .type_note()
                         .text_color(palette.muted)
                         .child(size)
                 })),
         )
         .child(
             IconButton::new(id("save"), IconName::Download, t!("attachment.save"))
-                .small()
                 .on_click(act(Session::save_attachment)),
         )
 }

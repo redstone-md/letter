@@ -3,7 +3,7 @@ use letter_accounts::{AppPassword, SignIn};
 use rust_i18n::t;
 
 use super::AccountForm;
-use crate::shared::ui::{Button, IconName};
+use crate::shared::ui::{Button, IconName, dp};
 
 impl AccountForm {
     /// The password with its buttons.
@@ -21,7 +21,7 @@ impl AccountForm {
         let services: &[SignIn] = match provider {
             Some(provider) if provider.offers_google() => &[SignIn::Google],
             Some(_) => &[],
-            None => &[SignIn::Google, SignIn::Microsoft],
+            None => &[SignIn::Google],
         };
         let choices = services.iter().map(|&service| {
             Button::new(("service", service as usize), Self::service_label(service))
@@ -42,7 +42,7 @@ impl AccountForm {
             .child(
                 div()
                     .flex()
-                    .gap_2()
+                    .gap(dp(8.))
                     .child(
                         Button::new("connect", connect_label)
                             .primary()
@@ -59,7 +59,7 @@ impl AccountForm {
                     ),
             )
             .when(!services.is_empty(), |this| {
-                this.child(div().flex().gap_2().children(choices))
+                this.child(div().flex().gap(dp(8.)).children(choices))
             })
     }
 
@@ -77,7 +77,7 @@ impl AccountForm {
             div()
                 .flex()
                 .flex_col()
-                .gap_2()
+                .gap(dp(8.))
                 .child(Self::label(text.into_owned(), cx))
                 .child(div().flex().child(button)),
         )

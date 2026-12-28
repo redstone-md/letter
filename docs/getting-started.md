@@ -49,7 +49,8 @@ Use Cmd instead of Ctrl on macOS.
 |---|---|
 | Ctrl+N | New message |
 | Ctrl+F | Search |
-| Ctrl+1, Ctrl+2 | Mail, messenger |
+| Ctrl+1, Ctrl+2, Ctrl+3 | Now, mail, messenger |
+| Ctrl+Z | Undo the last action |
 | Ctrl+R, F5 | Check for mail |
 | Ctrl+B | Fold or unfold the sidebar |
 | Ctrl+, | Settings |

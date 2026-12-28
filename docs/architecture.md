@@ -75,8 +75,10 @@ the list is read again if that fails.
 
 `Session::decide` hands a `Command` to `Decisions`. It appends to the journal in
 `work.db`, judges the mail again that the decision reaches, and returns a
-`Receipt`. `Session::undo` takes the last receipt back: the journal entry, the
-state of the case, the lesson of the spam filter and the move on the server.
+`Receipt`. Taking a receipt back restores the journal entry, the state of the
+case, the lesson of the spam filter and the move on the server. Plain moves and
+decisions share one list of steps in `session/notices.rs`; `Session::undo` takes
+back the last one that still has something to restore.
 
 ## Motion
 
@@ -99,8 +101,9 @@ do not cause jumps. `ListMotion` moves the rows left after a message is gone,
    places that differ. It runs at the start and every hour, when `Balance`
    counts whether each received message has a place.
 4. `Caretaker` does this work, one thing after another, and brings put-away
-   items back. Copies are fetched beside it, because a server may be slow. What synchronisation and the caretaker report changes `Session`,
-   which reloads the visible lists and `attention.board`. Nothing polls.
+   items back. Copies are fetched beside it, because a server may be slow. What
+   synchronisation and the caretaker report changes `Session`, which reloads the
+   visible lists and `attention.board`. Nothing polls.
 5. The worker waits on the watching connection (IMAP IDLE) until the server
    reports a change. After an error it retries with growing delays, from
    15 seconds to 15 minutes.

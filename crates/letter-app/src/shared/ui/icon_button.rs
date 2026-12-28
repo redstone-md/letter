@@ -1,0 +1,128 @@
+use gpui::{
+    App, ClickEvent, ElementId, IntoElement, RenderOnce, SharedString, Window, div, prelude::*, px,
+};
+
+use super::{
+    button::ClickHandler,
+    icon::{IconName, icon},
+    measure::{dp, inner_ring},
+    tooltip::{TOOLTIP_DELAY, Tooltip},
+};
+use crate::shared::palette::Palette;
+
+/// A button with only an icon. The label serves tooltips and screen readers.
+#[derive(IntoElement)]
+pub struct IconButton {
+    id: ElementId,
+    icon: IconName,
+    label: SharedString,
+    key: Option<SharedString>,
+    is_active: bool,
+    is_outlined: bool,
+    is_on_desk: bool,
+    on_click: Option<ClickHandler>,
+}
+
+impl IconButton {
+    pub fn new(id: impl Into<ElementId>, icon: IconName, label: impl Into<SharedString>) -> Self {
+        Self {
+            id: id.into(),
+            icon,
+            label: label.into(),
+            key: None,
+            is_active: false,
+            is_outlined: false,
+            is_on_desk: false,
+            on_click: None,
+        }
+    }
+
+    /// The key that does the same, shown in the tooltip.
+    pub fn key(mut self, key: impl Into<SharedString>) -> Self {
+        self.key = Some(key.into());
+        self
+    }
+
+    /// Uses the colours of the desk.
+    pub fn on_desk(mut self) -> Self {
+        self.is_on_desk = true;
+        self
+    }
+
+    /// For buttons that appear over a row.
+    pub fn outlined(mut self) -> Self {
+        self.is_outlined = true;
+        self
+    }
+
+    pub fn active(mut self, active: bool) -> Self {
+        self.is_active = active;
+        self
+    }
+
+    pub fn on_click(
+        mut self,
+        handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_click = Some(Box::new(handler));
+        self
+    }
+}
+
+impl RenderOnce for IconButton {
+    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let palette = Palette::of(cx);
+        let (color, active_fill, over, ring) = if self.is_on_desk {
+            let color = if self.is_active {
+                palette.desk_text
+            } else {
+                palette.desk_muted
+            };
+            (
+                color,
+                palette.desk_selected,
+                palette.desk_hover,
+                palette.desk_focus,
+            )
+        } else {
+            let color = if self.is_active {
+                palette.accent
+            } else if self.is_outlined {
+                palette.text
+            } else {
+                palette.muted
+            };
+            let over = if self.is_outlined {
+                palette.selected
+            } else {
+                palette.hover
+            };
+            (color, palette.selected, over, palette.accent)
+        };
+        div()
+            .id(self.id)
+            .role(gpui::Role::Button)
+            .aria_label(self.label.clone())
+            .w(dp(30.))
+            .h(dp(28.))
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_center()
+            .rounded(px(7.))
+            .when(self.is_outlined, |this| {
+                this.border_1()
+                    .border_color(palette.border_strong)
+                    .bg(palette.surface)
+            })
+            .when(self.is_active, |this| this.bg(active_fill))
+            .hover(|style| style.bg(over))
+            .active(|style| style.bg(active_fill))
+            .tab_index(0)
+            .focus_visible(|style| style.shadow(inner_ring(ring)))
+            .tooltip_show_delay(TOOLTIP_DELAY)
+            .tooltip(Tooltip::of(self.label, self.key))
+            .child(icon(self.icon, dp(16.), color))
+            .when_some(self.on_click, |this, handler| this.on_click(handler))
+    }
+}

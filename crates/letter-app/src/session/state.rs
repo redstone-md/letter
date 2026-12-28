@@ -1,8 +1,8 @@
-use std::{future::Future, sync::Arc, time::Duration};
+use std::{future::Future, sync::Arc};
 
 use gpui::{Context, Task};
-use letter_accounts::{Account, AccountId};
-use letter_mail::{FolderRole, MailError};
+use letter_accounts::{Account, AccountId, complete_stamps};
+use letter_mail::MailScope;
 use letter_modules::ModuleWatcher;
 use letter_settings::{Layout, MailMode, Settings, ThemeCatalog};
 
@@ -10,26 +10,29 @@ use rust_i18n::t;
 use tokio::sync::oneshot;
 
 use super::{
-    ModuleOutput, attention_state::AttentionState, health_state::HealthState,
-    mail_state::MailState, sync::SyncTasks,
+    ModuleOutput,
+    attention_state::AttentionState,
+    health_state::HealthState,
+    mail_state::MailState,
+    notices::{Actions, Notice},
+    sync::SyncTasks,
 };
-use crate::{app::services::Services, shared::errors::describe};
-
-const NOTICE_TIME: Duration = Duration::from_secs(3);
+use crate::app::services::Services;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
     Mail,
     Compose,
+    Accounts,
     AddAccount,
     Settings,
 }
 
-/// A short message above the page.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Notice {
-    pub text: String,
-    pub is_error: bool,
+impl Page {
+    /// Whether the lists are on screen; the composer floats above them.
+    pub fn shows_mail(self) -> bool {
+        matches!(self, Self::Mail | Self::Compose)
+    }
 }
 
 pub struct Session {
@@ -43,6 +46,12 @@ pub struct Session {
     pub health: HealthState,
     pub module_output: Option<ModuleOutput>,
     pub notice: Option<Notice>,
+    pub(super) actions: Actions,
+    /// The account whose password the form shall ask for again.
+    pub repairing: Option<Account>,
+    /// The window is too narrow for a full sidebar and for a mail beside its
+    /// list.
+    pub is_cramped: bool,
     /// A second click must not send the message twice.
     pub is_sending: bool,
     /// Dropping it cancels the sign-in that waits for the browser.
@@ -70,6 +79,9 @@ impl Session {
             health: HealthState::default(),
             module_output: None,
             notice: None,
+            actions: Actions::default(),
+            repairing: None,
+            is_cramped: false,
             is_sending: false,
             sign_in: None,
             recolouring: None,
@@ -78,20 +90,17 @@ impl Session {
             services,
         };
         match accounts {
-            Ok(accounts) => session.accounts = accounts,
+            Ok(mut accounts) => {
+                complete_stamps(&mut accounts);
+                session.accounts = accounts;
+            }
             Err(error) => session.report(error),
         }
         if let Some(problem) = session.themes.problems.first() {
-            session.notice = Some(Notice {
-                text: problem.clone(),
-                is_error: true,
-            });
+            session.notice = Some(Notice::error(problem));
         }
         if session.services.store.was_rebuilt() {
-            session.notice = Some(Notice {
-                text: t!("notice.mail_rebuilt").into_owned(),
-                is_error: true,
-            });
+            session.notice = Some(Notice::error(t!("notice.mail_rebuilt")));
         }
         if session.accounts.is_empty() {
             session.page = Page::AddAccount;
@@ -113,9 +122,19 @@ impl Session {
         self.settings.mode == MailMode::Messenger
     }
 
+    /// Whether the list shows a place instead of a folder.
+    pub fn is_at_place(&self) -> bool {
+        !self.is_messenger() && matches!(self.mail.scope, MailScope::Place { .. })
+    }
+
     /// True when messages open over a list as wide as the window.
     pub fn is_wide(&self) -> bool {
-        !self.is_messenger() && self.settings.appearance.layout == Layout::List
+        !self.is_messenger() && (self.is_cramped || self.settings.appearance.layout == Layout::List)
+    }
+
+    /// Whether the sidebar has room only for icons.
+    pub fn has_rail(&self) -> bool {
+        self.is_cramped || self.settings.appearance.narrow_sidebar
     }
 
     pub fn account(&self, id: &AccountId) -> Option<&Account> {
@@ -128,52 +147,6 @@ impl Session {
             Some(id) => self.account(id),
             None => self.accounts.first(),
         }
-    }
-
-    pub fn unread(&self, account: &AccountId, role: FolderRole) -> u32 {
-        self.mail
-            .folders
-            .iter()
-            .filter(|folder| &folder.account == account && folder.role == role)
-            .map(|folder| folder.unread)
-            .sum()
-    }
-
-    pub fn report(&mut self, error: impl Into<anyhow::Error>) {
-        let error = error.into();
-        if let Some(error) = error.downcast_ref::<MailError>() {
-            self.services.store.heed(error);
-        }
-        tracing::warn!(%error, "shown to the user");
-        self.notice = Some(Notice {
-            text: describe(&error),
-            is_error: true,
-        });
-    }
-
-    /// Shows good news for a moment. Errors stay until they are dismissed.
-    pub fn inform(&mut self, text: impl Into<String>, cx: &mut Context<Self>) {
-        let notice = Notice {
-            text: text.into(),
-            is_error: false,
-        };
-        self.notice = Some(notice.clone());
-        cx.notify();
-        cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(NOTICE_TIME).await;
-            this.update(cx, |session, cx| {
-                if session.notice.as_ref() == Some(&notice) {
-                    session.dismiss_notice(cx);
-                }
-            })
-            .ok();
-        })
-        .detach();
-    }
-
-    pub fn dismiss_notice(&mut self, cx: &mut Context<Self>) {
-        self.notice = None;
-        cx.notify();
     }
 
     /// Runs work on the network runtime and hands its result back to the

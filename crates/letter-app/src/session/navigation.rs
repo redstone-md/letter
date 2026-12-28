@@ -1,5 +1,6 @@
 use gpui::Context;
-use letter_mail::{Chat, MailScope, MessageId};
+use letter_core::Place;
+use letter_mail::{Chat, FolderRole, MailScope, MessageId};
 use letter_settings::MailMode;
 
 use super::{OpenChat, Page, Session, listing::load_thread};
@@ -22,9 +23,34 @@ impl Session {
     }
 
     pub fn set_mode(&mut self, mode: MailMode, cx: &mut Context<Self>) {
+        // The messenger keeps the place that was open before it.
+        let leaves_place =
+            mode == MailMode::Mail && matches!(self.mail.scope, MailScope::Place { .. });
         self.change_settings(cx, |settings| settings.mode = mode);
+        if leaves_place {
+            let role = FolderRole::Inbox;
+            self.open_scope(
+                MailScope::Role {
+                    account: None,
+                    role,
+                },
+                cx,
+            );
+        }
         self.reload(cx);
         self.show_home(cx);
+    }
+
+    /// Shows the received mail of one place from every account.
+    pub fn open_place(&mut self, place: Place, cx: &mut Context<Self>) {
+        self.change_settings(cx, |settings| settings.mode = MailMode::Mail);
+        self.open_scope(
+            MailScope::Place {
+                account: None,
+                place,
+            },
+            cx,
+        );
     }
 
     pub fn open_scope(&mut self, scope: MailScope, cx: &mut Context<Self>) {
@@ -80,6 +106,10 @@ impl Session {
 
     /// Opens the neighbour of the current message or chat.
     pub fn step(&mut self, forward: bool, cx: &mut Context<Self>) {
+        // Other pages have no list, and opening a message marks it as read.
+        if self.page != Page::Mail {
+            return;
+        }
         let neighbour = |current: Option<usize>, length: usize| match (current, forward) {
             (None, _) => (length > 0).then_some(0),
             (Some(index), true) => (index + 1 < length).then_some(index + 1),

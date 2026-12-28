@@ -7,11 +7,17 @@ folder:
   spam: Spam
   trash: Trash
 list:
+  check: unclear
+  cut_search: "These are the newest %{count} messages. Search for more words to see the others."
+  unread: unread
+  found: Search results
+  cut: "These are the newest %{count} messages. Search finds older ones."
+  checked: "Checked %{time}."
   split: Show messages beside the list
   wide: Show messages over the list
-  empty: No messages here
+  empty: No mail here.
   nothing_found: Nothing found
-  search: Search mail
+  search: Search
 mail:
   expand: Show the whole message
   choose: Choose a message to read it

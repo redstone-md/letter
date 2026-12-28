@@ -1,9 +1,11 @@
+use std::collections::HashMap;
+
 use gpui::{AppContext, Context};
 use letter_accounts::AccountId;
 use letter_mail::{Chat, MailFolder, MailScope, MailStore, Message, MessageId, MessageSummary};
 use letter_settings::MailMode;
 
-use super::Session;
+use super::{Holdings, RowFacts, Session, holdings::read_holdings, row_facts::read_facts};
 
 /// Rows kept in memory for lists. Older mail is reached by searching.
 const LIST_LIMIT: usize = 1000;
@@ -27,7 +29,9 @@ struct Request {
 
 struct Snapshot {
     folders: Vec<MailFolder>,
+    holdings: HashMap<AccountId, Holdings>,
     messages: Vec<MessageSummary>,
+    facts: HashMap<MessageId, RowFacts>,
     chats: Vec<Chat>,
     chat_messages: Vec<Message>,
     thread: Vec<Message>,
@@ -49,8 +53,11 @@ impl Request {
         } else {
             messages = store.list(&self.key.scope, LIST_LIMIT)?;
         }
+        let folders = store.folders(None)?;
         Ok(Snapshot {
-            folders: store.folders(None)?,
+            holdings: read_holdings(store, &folders)?,
+            folders,
+            facts: read_facts(store, &messages)?,
             messages,
             chats,
             chat_messages: match &self.open_chat {
@@ -132,11 +139,14 @@ impl Session {
             Ok(snapshot) => snapshot,
             Err(error) => return self.report(error),
         };
+        self.mail.is_cut = snapshot.messages.len() == LIST_LIMIT;
         snapshot
             .messages
-            .retain(|message| !self.mail.leaving.contains(&message.id));
+            .retain(|message| !self.mail.moves.hides(message.id));
         self.mail.folders = snapshot.folders;
+        self.mail.holdings = snapshot.holdings;
         self.mail.messages = snapshot.messages;
+        self.mail.facts = snapshot.facts;
         self.mail.chats = snapshot.chats;
         self.mail.listed = Some(request.key);
         if let (Some(open), Some((account, key))) = (&mut self.mail.open_chat, request.open_chat)

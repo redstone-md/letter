@@ -7,7 +7,10 @@ use gpui::{
 };
 
 use super::{actions::KEY_CONTEXT, buffer::EditBuffer, element::TextFieldElement};
-use crate::shared::palette::Palette;
+use crate::shared::{
+    palette::Palette,
+    ui::measure::{TypeScale, dp},
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TextFieldEvent {
@@ -33,6 +36,7 @@ pub struct TextField {
     pub(super) submit_on_enter: bool,
     pub(super) masked: bool,
     pub(super) shows_placeholder: bool,
+    pub(super) is_on_desk: bool,
     framed: bool,
     selecting: bool,
 }
@@ -51,6 +55,7 @@ impl TextField {
             submit_on_enter: true,
             masked: false,
             shows_placeholder: true,
+            is_on_desk: false,
             framed: true,
             selecting: false,
         }
@@ -79,6 +84,11 @@ impl TextField {
     pub fn frameless(mut self) -> Self {
         self.framed = false;
         self
+    }
+
+    /// Uses the colours of the desk while the field lies on it.
+    pub fn set_on_desk(&mut self, is_on_desk: bool) {
+        self.is_on_desk = is_on_desk;
     }
 
     pub fn with_text(mut self, text: &str) -> Self {
@@ -260,7 +270,7 @@ impl Render for TextField {
         let border = if self.focus.is_focused(window) {
             palette.accent
         } else {
-            palette.border
+            palette.bar
         };
         self.register_actions(div(), cx)
             .id("text-field")
@@ -274,11 +284,11 @@ impl Render for TextField {
             .on_mouse_up(MouseButton::Left, cx.listener(Self::mouse_up))
             .on_mouse_up_out(MouseButton::Left, cx.listener(Self::mouse_up))
             .on_mouse_move(cx.listener(Self::mouse_move))
-            .text_color(palette.text)
-            .line_height(px(20.))
+            .type_body()
             .when(self.framed, |this| {
-                this.px(px(10.))
-                    .py(px(6.))
+                this.px(dp(10.))
+                    .py(px(5.))
+                    .min_h(dp(32.))
                     .rounded(px(7.))
                     .border_1()
                     .border_color(border)

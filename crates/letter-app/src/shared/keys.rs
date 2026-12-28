@@ -23,3 +23,12 @@ macro_rules! word_key {
 }
 
 pub(crate) use {main_key, word_key};
+
+/// How people read a shortcut with the main key: `Ctrl+N`, on macOS `⌘N`.
+pub fn shortcut(key: &str) -> String {
+    if cfg!(target_os = "macos") {
+        format!("⌘{key}")
+    } else {
+        format!("Ctrl+{key}")
+    }
+}

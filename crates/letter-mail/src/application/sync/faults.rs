@@ -87,7 +87,7 @@ impl FailureKind {
     }
 
     /// Whether only the user can help. Trying again could lock the account.
-    pub(super) fn needs_user(self) -> bool {
+    pub fn needs_user(self) -> bool {
         matches!(
             self,
             Self::PasswordRefused | Self::AppPasswordNeeded | Self::ImapDisabled

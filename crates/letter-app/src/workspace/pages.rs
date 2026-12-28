@@ -1,40 +1,35 @@
-use std::time::Duration;
+use gpui::{AnimationExt, AnyElement, Context, Window, div, prelude::*, px};
 
-use gpui::{AnimationExt, AnyElement, Context, div, prelude::*, px};
-
-use super::Workspace;
+use super::{Workspace, view::SHEET_RADIUS};
 use crate::{
     session::{Page, Session},
     shared::{
-        motion::{enter, snappy, soft},
+        motion::quick,
         palette::Palette,
+        ui::{dp, float_shadow},
     },
 };
 
 impl Workspace {
-    pub(super) fn page(&self, cx: &Context<Self>) -> AnyElement {
+    pub(super) fn page(&mut self, window: &Window, cx: &Context<Self>) -> AnyElement {
         let session = self.session.read(cx);
         let (index, content): (usize, _) = match session.page {
             Page::AddAccount => (0, self.accounts.clone().into_any_element()),
             Page::Settings => (1, self.settings.clone().into_any_element()),
+            Page::Accounts => (2, self.mailboxes.clone().into_any_element()),
             // The composer floats above the mail.
-            Page::Mail | Page::Compose if session.is_messenger() => (2, self.messenger(cx)),
-            Page::Mail | Page::Compose => (3, self.mail(cx)),
+            Page::Mail | Page::Compose if session.is_messenger() => (3, self.messenger(cx)),
+            Page::Mail | Page::Compose => (4, self.mail(window, cx)),
         };
-        enter(
-            div().size_full().child(content),
-            ("page", index),
-            Duration::ZERO,
-            10.,
-        )
-        .into_any_element()
+        self.entrance
+            .show(div().size_full().child(content), index, window)
     }
 
     fn messenger(&self, cx: &Context<Self>) -> AnyElement {
         self.beside_list(self.chat.clone().into_any_element(), cx)
     }
 
-    fn mail(&self, cx: &Context<Self>) -> AnyElement {
+    fn mail(&self, window: &Window, cx: &Context<Self>) -> AnyElement {
         let session = self.session.read(cx);
         if !session.is_wide() {
             return self.beside_list(self.reader.clone().into_any_element(), cx);
@@ -46,30 +41,32 @@ impl Workspace {
                 .top_0()
                 .size_full()
                 .occlude()
+                // The sheet does not clip its corners.
+                .rounded(SHEET_RADIUS)
                 .bg(Palette::of(cx).surface)
                 .child(self.reader.clone())
-                .with_spring("reader", snappy(is_reading).from(false), |reader, phase| {
-                    reader
-                        .opacity(phase.interpolate_clamped(0., 1.))
-                        .left(phase.interpolate(px(56.), px(0.)))
-                })
+                .with_spring(
+                    "reader",
+                    quick(is_reading, window).from(false),
+                    |reader, phase| reader.opacity(phase.interpolate_clamped(0., 1.)),
+                )
         });
         div()
             .relative()
             .size_full()
-            .overflow_hidden()
             .child(self.list.clone())
             .children(reader)
             .into_any_element()
     }
 
     fn beside_list(&self, conversation: AnyElement, cx: &Context<Self>) -> AnyElement {
+        let is_cramped = self.session.read(cx).is_cramped;
         div()
             .size_full()
             .flex()
             .child(
                 div()
-                    .w(px(350.))
+                    .w(dp(if is_cramped { 300. } else { 360. }))
                     .h_full()
                     .flex_none()
                     .border_r_1()
@@ -81,7 +78,11 @@ impl Workspace {
     }
 
     /// The composer on a sheet, with the mail dimmed behind it.
-    pub(super) fn compose_sheet(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub(super) fn compose_sheet(
+        &self,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
         let palette = Palette::of(cx);
         let is_open = self.composing.is_open();
         self.composing.is_mounted().then(|| {
@@ -90,11 +91,11 @@ impl Workspace {
                 .absolute()
                 .inset_0()
                 .occlude()
-                .p_6()
+                .p(dp(24.))
                 .flex()
                 .items_center()
                 .justify_center()
-                .bg(gpui::black().opacity(0.38))
+                .bg(palette.scrim)
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.update(cx, Session::show_home);
                 }))
@@ -102,21 +103,24 @@ impl Workspace {
                     div()
                         .id("compose-sheet")
                         .relative()
-                        .w(px(720.))
+                        .w(px(760.))
                         .h(px(600.))
                         .max_w_full()
                         .max_h_full()
                         .occlude()
-                        .rounded(px(16.))
+                        .overflow_hidden()
+                        .rounded(px(12.))
                         .bg(palette.surface)
-                        .shadow_xl()
+                        .shadow(float_shadow(palette))
                         .on_click(|_, _, cx| cx.stop_propagation())
                         .child(self.composer.clone())
-                        .with_spring("rise", soft(is_open).from(false), |sheet, phase| {
-                            sheet.top(phase.interpolate(px(48.), px(0.)))
-                        }),
+                        .with_spring(
+                            "rise",
+                            quick(is_open, window).from(false),
+                            |sheet, phase| sheet.top(phase.interpolate(px(12.), px(0.))),
+                        ),
                 )
-                .with_spring("dim", snappy(is_open).from(false), |scrim, phase| {
+                .with_spring("dim", quick(is_open, window).from(false), |scrim, phase| {
                     scrim.opacity(phase.interpolate_clamped(0., 1.))
                 })
                 .into_any_element()

@@ -1,4 +1,4 @@
-use gpui::{Context, Entity, Focusable, FontWeight, Window, div, prelude::*, px};
+use gpui::{Context, Entity, Focusable, Window, div, prelude::*, px};
 use letter_mail::{Address, Draft};
 use rust_i18n::t;
 
@@ -6,8 +6,9 @@ use super::{AttachmentTray, accept_files, attach_button};
 use crate::{
     session::Session,
     shared::{
+        keys::shortcut,
         palette::Palette,
-        ui::{Button, IconName, TextField},
+        ui::{Button, IconName, TextField, TextFieldEvent, TypeScale, dp},
     },
 };
 
@@ -33,6 +34,12 @@ impl Composer {
         for field in [&to, &subject, &body] {
             cx.observe(field, |_, _, cx| cx.notify()).detach();
         }
+        cx.subscribe(&body, |this, _, event: &TextFieldEvent, cx| {
+            if *event == TextFieldEvent::Submitted && this.is_ready(cx) {
+                this.send(cx);
+            }
+        })
+        .detach();
         let files = cx.new(|_| AttachmentTray::new(session.clone()));
         cx.observe(&files, |_, _, cx| cx.notify()).detach();
         Self {
@@ -57,6 +64,13 @@ impl Composer {
         }
     }
 
+    fn is_ready(&self, cx: &Context<Self>) -> bool {
+        let draft = self.draft(cx);
+        !draft.to.is_empty()
+            && (!self.files.read(cx).is_empty() || !draft.body.trim().is_empty())
+            && !self.session.read(cx).is_sending
+    }
+
     fn send(&mut self, cx: &mut Context<Self>) {
         let draft = self.draft(cx);
         let fields = [self.to.clone(), self.subject.clone(), self.body.clone()];
@@ -76,11 +90,8 @@ impl Composer {
 impl Render for Composer {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let palette = Palette::of(cx);
-        let draft = self.draft(cx);
         let has_files = !self.files.read(cx).is_empty();
-        let ready = !draft.to.is_empty()
-            && (has_files || !draft.body.trim().is_empty())
-            && !self.session.read(cx).is_sending;
+        let is_ready = self.is_ready(cx);
         let sender = self
             .session
             .read(cx)
@@ -89,25 +100,25 @@ impl Render for Composer {
             .unwrap_or_default();
         accept_files(div(), &self.files, cx)
             .size_full()
-            .p_6()
+            .p(dp(24.))
             .flex()
             .flex_col()
-            .gap_3()
+            .gap(dp(12.))
+            .type_body()
             .child(
                 div()
                     .flex()
                     .items_center()
-                    .gap_2()
+                    .gap(dp(8.))
                     .child(
                         div()
                             .flex_1()
-                            .text_size(px(21.))
-                            .font_weight(FontWeight::SEMIBOLD)
+                            .type_title()
                             .child(t!("compose.title").into_owned()),
                     )
                     .child(
                         div()
-                            .text_size(px(13.))
+                            .type_body()
                             .text_color(palette.muted)
                             .child(t!("compose.from", address = sender).into_owned()),
                     ),
@@ -119,11 +130,11 @@ impl Render for Composer {
                     .id("compose-body")
                     .flex_1()
                     .min_h_0()
-                    .p_3()
+                    .p(dp(12.))
                     .overflow_y_scroll()
                     .rounded(px(7.))
                     .border_1()
-                    .border_color(palette.border)
+                    .border_color(palette.bar)
                     .on_click(cx.listener(|this, _, window, cx| {
                         window.focus(&this.body.focus_handle(cx), cx);
                     }))
@@ -134,14 +145,15 @@ impl Render for Composer {
                 div()
                     .flex()
                     .items_center()
-                    .gap_2()
+                    .gap(dp(8.))
                     .child(attach_button(&self.files))
                     .child(div().flex_1())
                     .child(
                         Button::new("send", t!("action.send"))
                             .icon(IconName::Send)
+                            .key(shortcut("↵"))
                             .primary()
-                            .disabled(!ready)
+                            .disabled(!is_ready)
                             .on_click(cx.listener(|this, _, _, cx| this.send(cx))),
                     )
                     .child(Button::new("leave-compose", t!("compose.leave")).on_click(

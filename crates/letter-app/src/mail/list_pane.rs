@@ -1,33 +1,35 @@
 use std::ops::Range;
 
 use gpui::{
-    AnyElement, Context, Entity, Focusable, ScrollStrategy, SharedString, UniformListScrollHandle,
-    Window, div, prelude::*, px, uniform_list,
+    AnyElement, Context, Div, Entity, Focusable, FontWeight, ScrollStrategy,
+    UniformListScrollHandle, Window, div, prelude::*, uniform_list,
 };
 use letter_mail::MessageId;
-use letter_settings::{Density, Layout, MailMode};
+use letter_settings::Density;
 use rust_i18n::t;
 
-use super::message_row::{MessageRow, RowStyle};
+use super::{
+    list_entries::{Entry, by_day, line_of, plain},
+    message_row::{MessageRow, RowStyle},
+};
 use crate::{
+    accounts::{fault_line, last_check, summary},
     messenger::ChatRow,
     session::{ListKey, Session},
     shared::{
         palette::Palette,
-        ui::{
-            IconButton, IconName, ListMotion, Segmented, SmoothScroll, TextField, TextFieldEvent,
-            empty_state, icon,
-        },
+        plural::grouped,
+        ui::{IconName, SmoothScroll, TextField, TextFieldEvent, TypeScale, dp, empty_state},
     },
 };
 
-/// Search, the view switch, and messages or chats.
+/// Messages or chats, under a head that says which.
 pub struct ListPane {
-    session: Entity<Session>,
-    search: Entity<TextField>,
+    pub(super) session: Entity<Session>,
+    pub(super) search: Entity<TextField>,
     scroll: UniformListScrollHandle,
     smooth: SmoothScroll,
-    motion: ListMotion,
+    entries: Vec<Entry>,
     shown: Option<ListKey>,
     cursor: Option<MessageId>,
 }
@@ -50,12 +52,17 @@ impl ListPane {
             session: session.clone(),
             search,
             scroll,
-            motion: ListMotion::default(),
+            entries: Vec::new(),
             shown: None,
             cursor: None,
         };
         pane.follow_session(session, cx);
         pane
+    }
+
+    /// The sidebar shows the field while it has room for it.
+    pub fn search_field(&self) -> Entity<TextField> {
+        self.search.clone()
     }
 
     pub fn focus_search(&self, window: &mut Window, cx: &mut Context<Self>) {
@@ -67,182 +74,175 @@ impl ListPane {
         if session.read(cx).mail.query.is_empty() && !self.search.read(cx).text().is_empty() {
             self.search.update(cx, |search, cx| search.set_text("", cx));
         }
+        let is_on_desk = !session.read(cx).has_rail();
+        self.search
+            .update(cx, |search, _| search.set_on_desk(is_on_desk));
         let session = session.read(cx);
-        let is_new_list = session.mail.listed != self.shown;
-        if session.is_messenger() {
-            let keys = session
-                .mail
-                .chats
-                .iter()
-                .map(|chat| ListMotion::key((&chat.account, &chat.key)));
-            self.motion.follow(keys, is_new_list);
+        let mail = &session.mail;
+        self.entries = if session.is_messenger() {
+            plain(mail.chats.len())
+        } else if session.is_wide() && mail.query.is_empty() {
+            by_day(&mail.messages)
         } else {
-            let keys = session
-                .mail
-                .messages
-                .iter()
-                .map(|message| message.id.0 as u64);
-            self.motion.follow(keys, is_new_list);
+            plain(mail.messages.len())
+        };
+        if mail.is_cut && !session.is_messenger() {
+            self.entries.push(Entry::Cut);
         }
-        if is_new_list {
-            self.shown = session.mail.listed.clone();
+        if mail.listed != self.shown {
+            self.shown = mail.listed.clone();
             self.smooth.stop();
             self.scroll.scroll_to_item_strict(0, ScrollStrategy::Top);
-        } else if session.mail.cursor != self.cursor
-            && let Some(index) = session.mail.cursor.and_then(|id| session.position(id))
+        } else if mail.cursor != self.cursor
+            && let Some(line) = mail
+                .cursor
+                .and_then(|id| line_of(id, &mail.messages, &self.entries))
         {
-            self.scroll.scroll_to_item(index, ScrollStrategy::Nearest);
+            self.scroll.scroll_to_item(line, ScrollStrategy::Nearest);
         }
-        self.cursor = session.mail.cursor;
+        self.cursor = mail.cursor;
         cx.notify();
     }
 
-    fn mode_switch(&self, cx: &Context<Self>) -> Segmented {
-        let session = self.session.clone();
-        let labels: Vec<SharedString> = ["mode.mail", "mode.messenger"]
-            .map(|key| t!(key).into_owned().into())
-            .to_vec();
-        let selected = usize::from(self.session.read(cx).is_messenger());
-        Segmented::new("mode", labels, selected, move |index, _, cx| {
-            let mode = if index == 0 {
-                MailMode::Mail
-            } else {
-                MailMode::Messenger
-            };
-            session.update(cx, |session, cx| session.set_mode(mode, cx));
-        })
-    }
-
-    fn layout_switch(&self, cx: &Context<Self>) -> IconButton {
-        let (icon, label, layout) = if self.session.read(cx).is_wide() {
-            (IconName::Columns, t!("list.split"), Layout::Split)
-        } else {
-            (IconName::Rows, t!("list.wide"), Layout::List)
-        };
-        IconButton::new("layout", icon, label).on_click(cx.listener(move |this, _, _, cx| {
-            this.session
-                .update(cx, |session, cx| session.set_layout(layout, cx));
-        }))
-    }
-
-    fn header(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let palette = Palette::of(cx);
+    /// Says why nothing is here: still reading, nothing found, or really
+    /// empty, with the time of the last look.
+    fn nothing(&self, cx: &Context<Self>) -> Div {
         let session = self.session.read(cx);
-        let (is_wide, is_messenger) = (session.is_wide(), session.is_messenger());
-        let search = div()
-            .h(px(34.))
-            .px_2()
-            .flex()
-            .items_center()
-            .gap_2()
-            .rounded(px(8.))
-            .bg(palette.raised)
-            .text_size(px(13.5))
-            .child(icon(IconName::Search, px(15.), palette.muted))
-            .child(self.search.clone());
-        let switches = div()
-            .flex()
-            .flex_none()
-            .items_center()
-            .justify_between()
-            .gap_2()
-            .child(self.mode_switch(cx))
-            .when(!is_messenger, |this| this.child(self.layout_switch(cx)));
-        div()
-            .flex_none()
-            .p_3()
-            .flex()
-            .gap_2()
-            .border_b_1()
-            .border_color(palette.border)
-            .map(|this| {
-                if is_wide {
-                    this.items_center()
-                        .child(search.flex_1().min_w_0())
-                        .child(switches)
-                } else {
-                    this.flex_col().child(switches).child(search)
-                }
-            })
+        let mail = &session.mail;
+        let is_search = !mail.query.is_empty();
+        if !is_search && !session.health.syncing.is_empty() {
+            return empty_state(IconName::Refresh, t!("sidebar.syncing").into_owned(), cx);
+        }
+        let empty = if is_search {
+            t!("list.nothing_found")
+        } else if session.is_messenger() {
+            t!("chat.empty")
+        } else {
+            t!("list.empty")
+        };
+        if mail.account_filter.is_none() && !session.health.is_everything_read() {
+            // The words alone would claim too much.
+            let empty = empty.trim_end_matches('.');
+            return empty_state(
+                IconName::Alert,
+                format!("{empty}. {}.", summary(session)),
+                cx,
+            );
+        }
+        if is_search {
+            return empty_state(IconName::Search, empty.into_owned(), cx);
+        }
+        let checked = last_check(session, mail.account_filter.as_ref());
+        let text = match checked {
+            Some(time) => format!("{empty} {}", t!("list.checked", time = time)),
+            None => empty.into_owned(),
+        };
+        empty_state(IconName::Inbox, text, cx)
     }
 
     fn list(&self, cx: &mut Context<Self>) -> AnyElement {
-        let session = self.session.read(cx);
-        let count = if session.is_messenger() {
-            session.mail.chats.len()
-        } else {
-            session.mail.messages.len()
-        };
-        if count == 0 {
-            let text = if session.mail.query.is_empty() {
-                t!("list.empty")
-            } else {
-                t!("list.nothing_found")
-            };
-            return empty_state(IconName::Inbox, text.into_owned(), cx).into_any_element();
+        if self.entries.is_empty() {
+            return self.nothing(cx).into_any_element();
         }
         let list = uniform_list(
             "rows",
-            count,
-            cx.processor(|this, range: Range<usize>, _, cx| this.rows(range, cx)),
+            self.entries.len(),
+            cx.processor(|this, range: Range<usize>, _, cx| this.lines(range, cx)),
         )
         .track_scroll(&self.scroll)
         .size_full();
         self.smooth.wrap(list).into_any_element()
     }
 
-    fn rows(&self, range: Range<usize>, cx: &Context<Self>) -> Vec<AnyElement> {
+    fn lines(&self, range: Range<usize>, cx: &Context<Self>) -> Vec<AnyElement> {
         let session = self.session.read(cx);
         let is_compact = session.settings.appearance.density == Density::Compact;
         let style = RowStyle {
             is_wide: session.is_wide(),
             is_compact,
             shows_account: session.mail.account_filter.is_none() && session.accounts.len() > 1,
+            is_under_day: session.is_wide() && session.mail.query.is_empty(),
+            is_cramped: session.is_cramped,
         };
-        let first = range.start;
-        range
-            .filter_map(|index| {
-                let (row, key, height) = if session.is_messenger() {
-                    let chat = session.mail.chats.get(index)?.clone();
-                    let key = ListMotion::key((&chat.account, &chat.key));
-                    let row = ChatRow {
-                        session: self.session.clone(),
-                        is_open: session.mail.open_chat.as_ref().is_some_and(|open| {
-                            open.chat.key == chat.key && open.chat.account == chat.account
-                        }),
-                        chat,
-                        key,
-                        is_compact,
+        self.entries
+            .get(range)
+            .unwrap_or_default()
+            .iter()
+            .filter_map(|entry| match entry {
+                Entry::Day(day) => Some(day_line(day, style, cx).into_any_element()),
+                Entry::Cut => {
+                    let count = grouped(session.mail.messages.len() as u64);
+                    let text = if session.mail.query.is_empty() {
+                        t!("list.cut", count = count)
+                    } else {
+                        t!("list.cut_search", count = count)
                     };
-                    let height = row.height();
-                    (row.into_any_element(), key, height)
-                } else {
-                    let message = session.mail.messages.get(index)?.clone();
-                    let key = message.id.0 as u64;
+                    Some(day_line(&text, style, cx).into_any_element())
+                }
+                Entry::Row(index) if session.is_messenger() => {
+                    self.chat_row(*index, is_compact, session)
+                }
+                Entry::Row(index) => {
+                    let message = session.mail.messages.get(*index)?.clone();
                     let row = MessageRow {
                         session: self.session.clone(),
                         is_current: session.mail.cursor == Some(message.id),
+                        facts: session
+                            .mail
+                            .facts
+                            .get(&message.id)
+                            .copied()
+                            .unwrap_or_default(),
                         message,
                         style,
                     };
-                    (row.into_any_element(), key, style.height())
-                };
-                Some(
-                    self.motion
-                        .apply(row, key, index.saturating_sub(first), height),
-                )
+                    Some(row.into_any_element())
+                }
             })
             .collect()
     }
+
+    fn chat_row(&self, index: usize, is_compact: bool, session: &Session) -> Option<AnyElement> {
+        let chat = session.mail.chats.get(index)?.clone();
+        let open = session.mail.open_chat.as_ref();
+        let row = ChatRow {
+            session: self.session.clone(),
+            is_open: open
+                .is_some_and(|open| open.chat.key == chat.key && open.chat.account == chat.account),
+            chat,
+            is_compact,
+        };
+        Some(row.into_any_element())
+    }
+}
+
+fn day_line(day: &str, style: RowStyle, cx: &Context<ListPane>) -> Div {
+    div()
+        .w_full()
+        .h(dp(style.height()))
+        .pl(dp(24.))
+        .pb(dp(4.))
+        .flex()
+        .items_end()
+        .border_b_1()
+        .border_color(Palette::of(cx).border)
+        .type_note()
+        .font_weight(FontWeight::MEDIUM)
+        .text_color(Palette::of(cx).ink)
+        .child(day.to_owned())
 }
 
 impl Render for ListPane {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let filter = self.session.read(cx).mail.account_filter.clone();
+        let fault = filter.and_then(|id| fault_line(&self.session, &id, cx));
         div()
             .size_full()
             .flex()
             .flex_col()
-            .child(self.header(cx))
+            .type_body()
+            .child(self.head(cx))
+            .children(fault.map(|fault| div().flex_none().p(dp(8.)).child(fault)))
             .child(
                 div()
                     .flex_1()

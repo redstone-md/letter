@@ -1,11 +1,11 @@
-use gpui::{Context, Div, FontWeight, Hsla, div, prelude::*, px, rgb};
+use gpui::{Context, Div, FontWeight, Hsla, div, prelude::*, px};
 use letter_settings::{Density, Layout, Theme};
 use rust_i18n::t;
 
 use super::{SettingsPage, row::row};
 use crate::shared::{
     palette::Palette,
-    ui::{Segmented, Toggle, section_title},
+    ui::{Segmented, Toggle, TypeScale, section_title},
 };
 
 const LANGUAGES: [(&str, &str); 2] = [("en", "English"), ("ru", "Русский")];
@@ -148,14 +148,13 @@ impl SettingsPage {
             .aria_label(theme.name.clone())
             .aria_selected(selected)
             .p(px(4.))
-            .rounded(px(11.))
+            .rounded(px(10.))
             .border_2()
             .border_color(if selected {
                 palette.accent
             } else {
                 palette.border
             })
-            .cursor_pointer()
             .tab_index(0)
             .focus_visible(|style| style.border_color(palette.text))
             .on_click(cx.listener(move |this, _, _, cx| {
@@ -168,9 +167,15 @@ impl SettingsPage {
                     .h(px(84.))
                     .flex()
                     .overflow_hidden()
-                    .rounded(px(7.))
-                    .bg(rgb(theme.surface.0))
-                    .child(div().w(px(22.)).h_full().bg(preview.sidebar))
+                    .rounded(px(6.))
+                    .bg(preview.surface)
+                    .child(
+                        div()
+                            .w(px(30.))
+                            .h_full()
+                            .rounded_l(px(6.))
+                            .bg(preview.desk_fill()),
+                    )
                     .child(
                         div()
                             .flex_1()
@@ -185,13 +190,13 @@ impl SettingsPage {
                                     .flex()
                                     .gap(px(5.))
                                     .child(bar(preview.accent, 34.))
-                                    .child(bar(preview.signal, 16.)),
+                                    .child(bar(preview.sun, 16.)),
                             )
                             .child(
                                 div()
                                     .h(px(18.))
                                     .w(px(72.))
-                                    .rounded(px(6.))
+                                    .rounded(px(4.))
                                     .bg(preview.own_bubble),
                             ),
                     ),
@@ -200,7 +205,7 @@ impl SettingsPage {
                 div()
                     .px_1()
                     .pt_1()
-                    .text_size(px(13.))
+                    .type_body()
                     .font_weight(FontWeight::MEDIUM)
                     .child(theme.name.clone()),
             )

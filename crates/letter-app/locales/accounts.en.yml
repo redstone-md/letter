@@ -36,3 +36,78 @@ sign_in:
   waiting: "Waiting for the browser…"
   client_secret: "Client secret"
   with: "Sign in with %{service}"
+health:
+  add: Add a mailbox
+  checked: checked
+  catching_up: reading history
+  waiting: next try at %{time}
+  checking: being checked
+  paused: 'older mail goes on %{time}'
+  no_sender_checks: this server does not check senders
+  not_read: not read since %{since}
+  never_read: not read yet
+  not_read_at_all: not read
+  try_again: Check again
+  new_first: new mail comes first
+  part: '%{here} of %{total} messages'
+  messages:
+    one: '%{count} message'
+    few: '%{count} messages'
+    many: '%{count} messages'
+  back_to: back to %{year}
+  spam_checked: spam checked %{time}
+  folder_refused: folder “%{folder}” refused by the server
+failure:
+  password_refused: password refused
+  app_password_needed: an app password is needed
+  imap_disabled: IMAP is switched off at the provider
+  server_not_found: server not found
+  certificate_refused: the certificate of the server cannot be trusted
+  offline: no connection to the server
+  timeout: the server does not answer
+  too_many_connections: too many connections to the server
+  slowed_down: the server asks to wait
+  folder_refused: the server does not open the folder
+  mailbox_full: the mailbox is full, new mail is refused
+  other: the server reported an error
+choice:
+  stamp: Stamp
+  stamp_hint: A short name of 2 to 6 letters or digits, and a colour. It shows which mailbox a message came to.
+  short_name: Short name
+  color: Colour %{number}
+  name_taken: Another account already has the short name “%{name}”
+  save: Save
+  saved: Saved
+  signature: Signature
+  signature_hint: The text below your messages
+  addresses: My addresses
+  addresses_hint: People write to you at these addresses, and you can answer from them. *@domain means every address of a domain.
+  main_address: main
+  address_hint: Address or *@domain
+  name_hint: Sender name
+  add: Add
+  remove_address: Remove the address
+  proposed: These are probably yours too
+  mine: Mine
+  not_mine: Not mine
+  seen_in:
+    one: in %{count} message
+    few: in %{count} messages
+    many: in %{count} messages
+  senders: Checks and removal
+  check_senders: Check signatures of mail on this computer
+  check_senders_hint: Needed if the server does not check senders itself.
+  remove: Remove from Letter
+  remove_for_good: Really remove
+  keep: Keep it
+  remove_hint: This deletes the copy on this computer and the password. Mail on the server stays.
+  remove_cases:
+    one: 'Its %{count} open case stays on Now until you settle it.'
+    few: 'Its %{count} open cases stay on Now until you settle them.'
+    many: 'Its %{count} open cases stay on Now until you settle them.'
+connect:
+  promise: "Reads mail and keeps a copy here. Changes nothing on the server."
+  other: "Other mailbox"
+  other_hint: "Letter finds the servers by the address. You can change them."
+  own_domain: "For addresses at your own domain whose mail is kept by Seznam."
+  sreality: "For addresses ending in @sreality.cz. A normal Sreality login has no mailbox of its own."

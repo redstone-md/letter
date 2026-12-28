@@ -8,7 +8,7 @@ use letter_mail::{AccountSync, Pace, SyncEvent, SyncObserver, SyncServices, Sync
 use rust_i18n::t;
 use tokio::{sync::mpsc as errands, task::JoinHandle};
 
-use super::{Notice, Session};
+use super::{Session, notices::Notice};
 use crate::{
     app::triage::{Caretaker, Crew, DeskEvent, Errand, Fault},
     shared::dates::DateLabel,
@@ -90,8 +90,8 @@ impl Session {
 
     /// Starts a worker for every account that has none yet.
     pub(super) fn start_sync(&mut self) {
+        self.tell_desk_of_accounts();
         let services = &self.services;
-        services.desk.evidence.set_accounts(self.accounts.clone());
         let Some(line) = self.sync_tasks.line.as_ref().filter(|_| services.is_online) else {
             return;
         };
@@ -129,7 +129,7 @@ impl Session {
     }
 
     /// Asks the worker of one account to synchronise now.
-    pub(super) fn synchronize_account(&self, id: &AccountId) {
+    pub fn synchronize_account(&self, id: &AccountId) {
         if let Some(task) = self.sync_tasks.accounts.get(id) {
             task.wake.wake();
         }
@@ -179,7 +179,11 @@ impl Session {
                 Event::Desk(event) => match event {
                     DeskEvent::Changed => has_new_mail = true,
                     DeskEvent::Learnt(account) => self.replace_account(*account),
-                    DeskEvent::Minute => has_news |= self.health.refresh(now),
+                    DeskEvent::Minute => {
+                        self.health.refresh(now);
+                        // Every age and every time left on screen moves on.
+                        has_news = true;
+                    }
                     DeskEvent::WasClosed(since) => {
                         self.attention.closed_since = Some(since);
                         has_news = true;
@@ -231,9 +235,10 @@ impl Session {
         } else {
             return;
         };
-        self.notice = Some(Notice {
-            text: text.into_owned(),
-            is_error,
-        });
+        if is_error {
+            self.notice = Some(Notice::error(text));
+        } else {
+            self.inform(text, cx);
+        }
     }
 }

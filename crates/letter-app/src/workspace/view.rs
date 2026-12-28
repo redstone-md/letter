@@ -1,14 +1,30 @@
-use gpui::{Context, Entity, FocusHandle, Window, div, prelude::*, px};
+use std::sync::Arc;
 
-use super::{sidebar::Sidebar, toast::Toast};
+use gpui::{Context, Entity, FocusHandle, FontFeatures, Pixels, Window, div, prelude::*, px};
+
+use super::{
+    sidebar::Sidebar,
+    toast::Toast,
+    window_frame::{resize_grips, sheet_corners},
+};
 use crate::{
-    accounts::AccountForm,
+    accounts::{AccountForm, HealthPage},
     mail::{Composer, ListPane, Reader},
     messenger::ChatView,
     session::{Page, Session},
     settings::SettingsPage,
-    shared::{assets::FONT_FAMILY, motion::Presence, palette::Palette},
+    shared::{
+        assets::FONT_FAMILY,
+        motion::{Entrance, Presence},
+        palette::Palette,
+        ui::{TypeScale, dp},
+    },
 };
+
+/// From this width on a mail can stand beside its list.
+const ROOMY: Pixels = px(1100.);
+
+pub(super) const SHEET_RADIUS: Pixels = px(10.);
 
 pub const KEY_CONTEXT: &str = "Workspace";
 
@@ -21,9 +37,11 @@ pub struct Workspace {
     pub(super) chat: Entity<ChatView>,
     pub(super) composer: Entity<Composer>,
     pub(super) accounts: Entity<AccountForm>,
+    pub(super) mailboxes: Entity<HealthPage>,
     pub(super) settings: Entity<SettingsPage>,
-    toast: Entity<Toast>,
+    pub(super) toast: Entity<Toast>,
     pub(super) composing: Presence,
+    pub(super) entrance: Entrance,
 }
 
 impl Workspace {
@@ -40,18 +58,38 @@ impl Workspace {
         // Shortcuts need a focused element, and pages come and go.
         cx.on_focus_lost(window, |this, window, cx| window.focus(&this.focus, cx))
             .detach();
+        Self::measure(&session, window, cx);
+        cx.observe_window_bounds(window, |this, window, cx| {
+            Self::measure(&this.session, window, cx);
+        })
+        .detach();
+        let list = cx.new(|cx| ListPane::new(session.clone(), cx));
+        let search = list.read(cx).search_field();
         Self {
-            sidebar: cx.new(|cx| Sidebar::new(session.clone(), cx)),
-            list: cx.new(|cx| ListPane::new(session.clone(), cx)),
+            sidebar: cx.new(|cx| Sidebar::new(session.clone(), search, cx)),
+            list,
             reader: cx.new(|cx| Reader::new(session.clone(), cx)),
             chat: cx.new(|cx| ChatView::new(session.clone(), cx)),
             composer: cx.new(|cx| Composer::new(session.clone(), cx)),
             accounts: cx.new(|cx| AccountForm::new(session.clone(), cx)),
+            mailboxes: cx.new(|cx| HealthPage::new(session.clone(), cx)),
             settings: cx.new(|cx| SettingsPage::new(session.clone(), cx)),
             toast: cx.new(|cx| Toast::new(session.clone(), cx)),
             composing: Presence::default(),
+            entrance: Entrance::default(),
             session,
             focus,
+        }
+    }
+
+    /// Notes whether the window has room for two things side by side.
+    fn measure(session: &Entity<Session>, window: &Window, cx: &mut Context<Self>) {
+        let is_cramped = window.viewport_size().width < ROOMY;
+        if session.read(cx).is_cramped != is_cramped {
+            session.update(cx, |session, cx| {
+                session.is_cramped = is_cramped;
+                cx.notify();
+            });
         }
     }
 
@@ -65,37 +103,46 @@ impl Workspace {
 }
 
 impl Render for Workspace {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let palette = Palette::of(cx);
         let font_size = self.session.read(cx).settings.appearance.font_size;
+        // Everything measured in `dp` follows the text size.
+        window.set_rem_size(px(font_size / 14. * 16.));
         self.actions(cx)
             .key_context(KEY_CONTEXT)
             .track_focus(&self.focus)
             .relative()
             .size_full()
             .flex()
-            .bg(palette.surface)
+            .bg(palette.desk_fill())
             .text_color(palette.text)
             .font_family(FONT_FAMILY)
-            .text_size(px(font_size))
-            .line_height(gpui::relative(1.4))
+            // Digits of one width, so that numbers stand below each other.
+            .font_features(FontFeatures(Arc::new(vec![("tnum".into(), 1)])))
+            .type_body()
             .child(self.sidebar.clone())
             .child(
                 div()
-                    .relative()
                     .flex_1()
                     .h_full()
                     .min_w_0()
-                    .child(self.page(cx))
+                    .flex()
+                    .flex_col()
+                    .child(self.title_bar(window, cx))
                     .child(
-                        // Clear of the toolbar above and of the reply field below.
-                        div()
-                            .absolute()
-                            .top(px(68.))
-                            .right_4()
-                            .child(self.toast.clone()),
+                        div().flex_1().min_h_0().pr(dp(8.)).pb(dp(8.)).child(
+                            div()
+                                .relative()
+                                .size_full()
+                                .overflow_hidden()
+                                .rounded(SHEET_RADIUS)
+                                .bg(palette.surface)
+                                .child(self.page(window, cx))
+                                .child(sheet_corners(SHEET_RADIUS, palette.desk_end)),
+                        ),
                     ),
             )
-            .children(self.compose_sheet(cx))
+            .children(self.compose_sheet(window, cx))
+            .children(resize_grips(window))
     }
 }

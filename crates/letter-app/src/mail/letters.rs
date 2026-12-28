@@ -10,7 +10,7 @@ use super::{
 };
 use crate::shared::{
     palette::Palette,
-    ui::{IconButton, IconName},
+    ui::{IconButton, IconName, TypeScale},
 };
 
 /// Designed messages of the open thread, and how the user wants to see them.
@@ -44,7 +44,7 @@ impl Letters {
                 .bg(palette.raised)
                 .border_1()
                 .border_color(palette.border)
-                .text_size(px(12.))
+                .type_note()
                 .text_color(palette.muted)
                 .truncate()
                 .child(link),

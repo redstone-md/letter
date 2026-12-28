@@ -5,7 +5,9 @@ use std::collections::{HashMap, HashSet};
 use chrono::{DateTime, Utc};
 use letter_accounts::{Account, AccountId};
 use letter_attention::PortError;
-use letter_mail::{AccountState, FailureKind, FolderHealth, FolderRole, HealthLog, SyncEvent};
+use letter_mail::{
+    AccountState, Failure, FailureKind, FolderHealth, FolderRole, HealthLog, SyncEvent,
+};
 
 /// The state of every mailbox. Events change it, and the caretaker's minute
 /// lets time change it; nothing is asked again and again.
@@ -52,12 +54,36 @@ impl Mailbox {
         }
     }
 
+    fn folder(&self, role: FolderRole) -> Option<&FolderHealth> {
+        self.folders.iter().find(|folder| folder.role == role)
+    }
+
     /// The last complete answer of the inbox.
     pub fn last_read(&self) -> Option<DateTime<Utc>> {
+        self.folder(FolderRole::Inbox)?.last_ok
+    }
+
+    pub fn spam_last_read(&self) -> Option<DateTime<Utc>> {
+        self.folder(FolderRole::Spam)?.last_ok
+    }
+
+    /// Why the inbox is not read.
+    pub fn failure(&self) -> Option<&Failure> {
+        self.folder(FolderRole::Inbox)?.failure.as_ref()
+    }
+
+    /// Folders that the server does not open, by their names there.
+    pub fn refused_folders(&self) -> impl Iterator<Item = &str> {
+        let is_refused = |failure: &Failure| failure.kind == FailureKind::FolderRefused;
         self.folders
             .iter()
-            .find(|folder| folder.role == FolderRole::Inbox)
-            .and_then(|inbox| inbox.last_ok)
+            .filter(move |folder| folder.failure.as_ref().is_some_and(is_refused))
+            .map(|folder| folder.remote_name.as_str())
+    }
+
+    /// False when silence from this mailbox means nothing.
+    pub fn is_read(&self) -> bool {
+        !matches!(self.state, AccountState::NotRead { .. })
     }
 
     /// True when people would see a difference.
@@ -93,6 +119,17 @@ impl HealthState {
 
     pub fn mailbox(&self, account: &AccountId) -> Option<&Mailbox> {
         self.mailboxes.get(account)
+    }
+
+    pub fn is_read(&self, account: &AccountId) -> bool {
+        self.mailbox(account).is_none_or(Mailbox::is_read)
+    }
+
+    /// Whether an empty list means that nothing came.
+    pub fn is_everything_read(&self) -> bool {
+        self.mailboxes
+            .values()
+            .all(|mailbox| mailbox.is_read() && mailbox.last_read().is_some())
     }
 
     pub fn summary(&self) -> HealthSummary {
@@ -182,7 +219,6 @@ impl HealthState {
 #[cfg(test)]
 mod tests {
     use chrono::TimeDelta;
-    use letter_mail::Failure;
 
     use super::*;
 

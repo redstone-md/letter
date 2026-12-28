@@ -1,190 +1,265 @@
-use std::collections::HashSet;
+use std::collections::HashMap;
 
-use gpui::{AnimationExt, Context, Entity, FontWeight, SharedString, Window, div, prelude::*, px};
-use letter_mail::FolderRole;
+use gpui::{
+    AnimationExt, Context, Div, Entity, SharedString, Stateful, Window, div, prelude::*, px, white,
+};
+use letter_accounts::AccountId;
+use letter_core::Place;
+use letter_settings::MailMode;
 use rust_i18n::t;
 
-use super::{Compose, ToggleSidebar, nav_row::ROW_HEIGHT, ribbon::ribbon};
+use super::{
+    Compose, Search, ToggleSidebar,
+    nav_row::{NavRow, RowKind, Trailing},
+    title_bar::TITLE_BAR,
+    window_frame::{LEADING_SPACE, draggable},
+};
 use crate::{
-    session::{Page, Session},
+    session::Session,
     shared::{
-        motion::snappy,
+        keys::shortcut,
+        motion::quick,
         palette::Palette,
-        ui::{Hover, IconButton, IconName, icon},
+        ui::{IconButton, IconName, TextField, Tooltip, TypeScale, dp, focus_ring, icon},
     },
 };
 
-const WIDTH: f32 = 252.;
-/// Leaves exactly the icons visible.
-const NARROW_WIDTH: f32 = 60.;
-pub(super) const GAP: f32 = 2.;
+const WIDTH: f32 = 240.;
+/// Icons and stamps only.
+const RAIL: f32 = 56.;
 
-/// Folders of all accounts by role, each with the accounts below it.
+/// The desk at the left: search, the three views, the accounts, and how far
+/// they can be trusted.
 pub struct Sidebar {
     pub(super) session: Entity<Session>,
-    pub(super) unfolded: HashSet<FolderRole>,
+    /// The same field as in the list, which shows it when this is a rail.
+    search: Entity<TextField>,
+    /// Groups the user opened or closed; `None` is all accounts together.
+    folds: HashMap<Option<AccountId>, bool>,
 }
 
 impl Sidebar {
-    pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        session: Entity<Session>,
+        search: Entity<TextField>,
+        cx: &mut Context<Self>,
+    ) -> Self {
         cx.observe(&session, |_, _, cx| cx.notify()).detach();
+        cx.observe(&search, |_, _, cx| cx.notify()).detach();
         Self {
             session,
-            unfolded: HashSet::from([FolderRole::Inbox]),
+            search,
+            folds: HashMap::new(),
         }
     }
 
-    fn compose_button(window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    /// All accounts are open from the start, or the only one there is.
+    pub(super) fn is_unfolded(&self, account: Option<&AccountId>, session: &Session) -> bool {
+        self.folds
+            .get(&account.cloned())
+            .copied()
+            .unwrap_or(account.is_none() || session.accounts.len() == 1)
+    }
+
+    pub(super) fn fold(
+        &mut self,
+        account: Option<AccountId>,
+        is_open: bool,
+        cx: &mut Context<Self>,
+    ) {
+        self.folds.insert(account, is_open);
+        cx.notify();
+    }
+
+    fn brand(is_rail: bool, cx: &Context<Self>) -> Div {
         let palette = Palette::of(cx);
-        let id = SharedString::from("compose").into();
-        let hover = Hover::new(&id, window, cx);
-        hover
-            .track(div().id(id))
+        let logo = div().relative().w(dp(20.)).h(dp(16.)).flex_none().children(
+            [
+                (IconName::LogoPaper, white().opacity(0.96)),
+                (IconName::LogoCorner, palette.sun),
+                (IconName::LogoFlap, palette.desk),
+            ]
+            .map(|(layer, color)| icon(layer, dp(20.), color).absolute().inset_0().size_full()),
+        );
+        let fold = IconButton::new("fold-sidebar", IconName::Panel, t!("sidebar.fold"))
+            .key(shortcut("B"))
+            .on_desk()
+            .on_click(|_, window, cx| window.dispatch_action(Box::new(ToggleSidebar), cx));
+        let row = draggable(div())
+            .h(dp(TITLE_BAR))
+            .flex()
+            .flex_none()
+            .items_center();
+        if is_rail {
+            return row.justify_center().child(logo);
+        }
+        row.gap(dp(10.))
+            .pl(px(LEADING_SPACE))
+            .pr(dp(4.))
+            .child(logo)
+            .child(
+                div()
+                    .flex_1()
+                    .type_body()
+                    .font_weight(gpui::FontWeight::SEMIBOLD)
+                    .child("Letter"),
+            )
+            // The strip below moves the window.
+            .child(div().occlude().child(fold))
+    }
+
+    fn search_field(&self, cx: &Context<Self>) -> Stateful<Div> {
+        let palette = Palette::of(cx);
+        let is_empty = self.search.read(cx).text().is_empty();
+        div()
+            .id("search")
+            .flex_1()
+            .min_w_0()
+            .h(dp(32.))
+            .px(dp(10.))
+            .flex()
+            .items_center()
+            .gap(dp(8.))
+            .rounded(px(7.))
+            .bg(palette.desk_text.opacity(0.08))
+            .hover(|style| style.bg(palette.desk_text.opacity(0.125)))
+            .on_click(|_, window, cx| window.dispatch_action(Box::new(Search), cx))
+            .child(icon(IconName::Search, dp(16.), palette.desk_muted))
+            .child(div().flex_1().min_w_0().child(self.search.clone()))
+            .when(is_empty, |this| {
+                this.child(
+                    div()
+                        .flex_none()
+                        .type_note()
+                        .text_color(palette.desk_muted)
+                        .child(shortcut("F")),
+                )
+            })
+    }
+
+    fn compose_button(cx: &Context<Self>) -> Stateful<Div> {
+        let palette = Palette::of(cx);
+        let label = SharedString::from(t!("action.compose").into_owned());
+        div()
+            .id("compose")
             .role(gpui::Role::Button)
-            .aria_label(t!("action.compose").into_owned())
-            .relative()
-            .h(px(36.))
-            .w_full()
-            .pl(px(10.))
+            .aria_label(label.clone())
+            .w(dp(36.))
+            .h(dp(32.))
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(10.))
-            .overflow_hidden()
-            .rounded(px(10.))
-            .bg(palette.accent)
-            .text_color(palette.on_accent)
-            .text_size(px(13.5))
-            .font_weight(FontWeight::SEMIBOLD)
-            .cursor_pointer()
+            .justify_center()
+            .rounded(px(7.))
+            .bg(palette.compose)
+            .hover(|style| style.bg(palette.compose_hover))
             .tab_index(0)
-            .active(|style| style.opacity(0.8))
-            .focus_visible(|style| style.border_2().border_color(palette.sidebar_text))
+            .focus_visible(|style| style.shadow(focus_ring(palette.desk_focus, palette.desk)))
+            .tooltip(Tooltip::of(label, Some(shortcut("N").into())))
             .on_click(|_, window, cx| window.dispatch_action(Box::new(Compose), cx))
-            .child(hover.fill(palette.on_accent.opacity(0.14), px(10.)))
-            .child(icon(IconName::Compose, px(16.), palette.on_accent))
-            .child(
-                div()
-                    .relative()
-                    .whitespace_nowrap()
-                    .child(t!("action.compose").into_owned()),
-            )
+            .child(icon(IconName::Compose, dp(16.), white()))
     }
 
-    /// One line of buttons, which wraps into a column in the narrow sidebar.
-    fn footer(&self, cx: &Context<Self>) -> gpui::Div {
+    /// The three views, with a mark that glides to the current one.
+    fn views(&self, is_rail: bool, window: &Window, cx: &Context<Self>) -> Div {
         let session = self.session.read(cx);
-        let page = session.page;
-        let sync = if session.health.syncing.is_empty() {
-            t!("rail.sync")
-        } else {
-            t!("sidebar.syncing")
+        let current = session.page.shows_mail().then(|| {
+            if session.is_at_place() {
+                0
+            } else if session.is_messenger() {
+                2
+            } else {
+                1
+            }
+        });
+        let waiting = session.attention.board.needs_me.len() as u64;
+        let row = |index: usize, symbol, label: String| {
+            NavRow::new(
+                ("view", index),
+                RowKind::View,
+                symbol,
+                label,
+                cx.listener(move |this, _, _, cx| {
+                    this.session.update(cx, |session, cx| match index {
+                        0 => session.open_place(Place::NeedsMe, cx),
+                        1 => session.set_mode(MailMode::Mail, cx),
+                        _ => session.set_mode(MailMode::Messenger, cx),
+                    });
+                }),
+            )
+            .key(shortcut(&(index + 1).to_string()))
+            .current(current == Some(index))
+            .rail(is_rail)
         };
+        let now = row(0, IconName::Inbox, t!("view.now").into_owned()).trailing(if waiting > 0 {
+            Trailing::Waiting(waiting)
+        } else {
+            Trailing::Nothing
+        });
+        let mark = current.map(|index| {
+            let height = f32::from(dp(RowKind::View.height()).to_pixels(window.rem_size()));
+            div()
+                .absolute()
+                .left_0()
+                .w_full()
+                .h(px(height))
+                .rounded(px(7.))
+                .bg(Palette::of(cx).desk_selected)
+                .with_spring(
+                    "mark",
+                    quick(px(index as f32 * height), window),
+                    |mark, top| mark.top(top),
+                )
+        });
         div()
-            .flex()
+            .relative()
             .flex_none()
-            .flex_wrap()
-            .justify_between()
-            .gap(px(GAP))
-            .child(
-                IconButton::new("synchronize", IconName::Refresh, sync)
-                    .on_sidebar()
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.session.update(cx, Session::synchronize);
-                    })),
-            )
-            .child(
-                IconButton::new("add-account", IconName::Plus, t!("rail.add"))
-                    .on_sidebar()
-                    .active(page == Page::AddAccount)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.session
-                            .update(cx, |session, cx| session.show(Page::AddAccount, cx));
-                    })),
-            )
-            .child(
-                IconButton::new("settings", IconName::Settings, t!("rail.settings"))
-                    .on_sidebar()
-                    .active(page == Page::Settings)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.session.update(cx, |session, cx| {
-                            if session.page == Page::Settings {
-                                session.show_home(cx);
-                            } else {
-                                session.show(Page::Settings, cx);
-                            }
-                        });
-                    })),
-            )
-            .child(
-                IconButton::new("fold-sidebar", IconName::Panel, t!("sidebar.fold"))
-                    .on_sidebar()
-                    .on_click(|_, window, cx| {
-                        window.dispatch_action(Box::new(ToggleSidebar), cx);
-                    }),
-            )
+            .children(mark)
+            .child(now)
+            .child(row(1, IconName::Mail, t!("view.mail").into_owned()))
+            .child(row(
+                2,
+                IconName::Messages,
+                t!("view.messenger").into_owned(),
+            ))
     }
 }
 
 impl Render for Sidebar {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let palette = Palette::of(cx);
         let session = self.session.read(cx);
-        let is_syncing = !session.health.syncing.is_empty();
-        let is_narrow = session.settings.appearance.narrow_sidebar;
-        let rows = self.rows(cx);
-        let marker = rows.current.map(|top| {
-            div()
-                .absolute()
-                .left_0()
-                .w_full()
-                .h(px(ROW_HEIGHT))
-                .rounded(px(8.))
-                .bg(palette.sidebar_selected)
-                .with_spring("marker", snappy(px(top)), |marker, top| marker.top(top))
-        });
+        let is_rail = session.has_rail();
+        let finder = div()
+            .flex()
+            .flex_none()
+            .gap(dp(6.))
+            .mt(dp(4.))
+            .mb(dp(12.))
+            .when(is_rail, |this| this.justify_center())
+            .when(!is_rail, |this| this.child(self.search_field(cx)))
+            .child(Self::compose_button(cx));
         div()
+            .w(dp(if is_rail { RAIL } else { WIDTH }))
             .h_full()
+            .px(dp(8.))
+            .pb(dp(8.))
             .flex()
             .flex_none()
             .flex_col()
-            .overflow_hidden()
-            .bg(palette.sidebar)
-            .child(ribbon(is_syncing, cx))
+            .text_color(Palette::of(cx).desk_text)
+            .child(Self::brand(is_rail, cx).mx(dp(-4.)))
+            .child(finder)
+            .child(self.views(is_rail, window, cx))
+            .child(self.accounts_head(is_rail, cx))
             .child(
                 div()
+                    .id("folders")
                     .flex_1()
                     .min_h_0()
-                    .w_full()
-                    .px_3()
-                    .pt(px(9.))
-                    .pb_3()
-                    .flex()
-                    .flex_col()
-                    .gap_3()
-                    .child(Self::compose_button(window, cx))
-                    .child(
-                        div()
-                            .id("folders")
-                            .flex_1()
-                            .min_h_0()
-                            .overflow_y_scroll()
-                            .child(
-                                div()
-                                    .relative()
-                                    .flex()
-                                    .flex_col()
-                                    .gap(px(GAP))
-                                    .children(marker)
-                                    .children(rows.elements),
-                            ),
-                    )
-                    .child(self.footer(cx)),
+                    .pb(dp(8.))
+                    .overflow_y_scroll()
+                    .children(self.tree(is_rail, cx)),
             )
-            .with_spring(
-                "width",
-                snappy(px(if is_narrow { NARROW_WIDTH } else { WIDTH })),
-                |sidebar, width| sidebar.w(width),
-            )
+            .child(self.status_line(is_rail, cx))
     }
 }

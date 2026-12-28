@@ -50,23 +50,22 @@ impl AccountForm {
             return;
         }
         let expected = domain.clone();
+        let session = self.session.clone();
         let waiting = cx.spawn(async move |form, cx| {
             cx.background_executor().timer(PAUSE).await;
-            form.update(cx, |form, cx| {
-                let this = cx.entity();
-                form.session.update(cx, |session, cx| {
-                    session.discover(address, cx, move |found, cx| {
-                        this.update(cx, |form, cx| {
-                            // An answer may come after the address has changed.
-                            if form.hosting.domain == expected {
-                                form.hosting.provider = found;
-                                cx.notify();
-                            }
-                        });
-                    });
+            // The demo answers at once, so the form must not be busy here.
+            session.update(cx, |session, cx| {
+                session.discover(address, cx, move |found, cx| {
+                    form.update(cx, |form, cx| {
+                        // An answer may come after the address has changed.
+                        if form.hosting.domain == expected {
+                            form.hosting.provider = found;
+                            cx.notify();
+                        }
+                    })
+                    .ok();
                 });
-            })
-            .ok();
+            });
         });
         self.hosting = Hosting {
             domain,

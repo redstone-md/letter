@@ -1,4 +1,4 @@
-use gpui::{Context, Div, SharedString, div, prelude::*, px};
+use gpui::{Context, Div, SharedString, div, prelude::*};
 use letter_accounts::SecretKey;
 use letter_modules::Permission;
 use rust_i18n::t;
@@ -9,7 +9,7 @@ use crate::{
     app::services::AI_MODULE,
     shared::{
         palette::Palette,
-        ui::{Button, Toggle, section_title},
+        ui::{Button, Toggle, TypeScale, section_title},
     },
 };
 
@@ -51,7 +51,7 @@ impl SettingsPage {
             .child(
                 div()
                     .pt_1()
-                    .text_size(px(13.))
+                    .type_body()
                     .text_color(palette.muted)
                     .child(t!("modules.hint").into_owned()),
             )
@@ -59,7 +59,7 @@ impl SettingsPage {
             .children(host.problems().into_iter().map(|problem| {
                 div()
                     .py_2()
-                    .text_size(px(13.))
+                    .type_body()
                     .text_color(palette.signal)
                     .child(problem)
             }))

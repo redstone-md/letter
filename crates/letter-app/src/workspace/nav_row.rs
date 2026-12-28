@@ -1,68 +1,102 @@
 use gpui::{
-    AnimationExt, AnyElement, App, ClickEvent, ElementId, FontWeight, SharedString, Window, div,
-    prelude::*, px,
+    AnyElement, App, ClickEvent, ElementId, FontWeight, SharedString, Window, div, prelude::*, px,
 };
 
 use crate::shared::{
-    motion::snappy,
     palette::Palette,
-    ui::{Hover, IconName, compact_count, icon},
+    plural::grouped,
+    ui::{IconName, Tooltip, TypeScale, dp, icon, inner_ring},
 };
-
-pub const ROW_HEIGHT: f32 = 32.;
 
 type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>;
 
-/// A line of the sidebar. Its icon stays visible when the sidebar is narrow.
+/// Which kind of line of the sidebar it is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RowKind {
+    View,
+    Account,
+    Folder,
+}
+
+impl RowKind {
+    pub fn height(self) -> f32 {
+        match self {
+            Self::View => 32.,
+            Self::Account => 28.,
+            Self::Folder => 26.,
+        }
+    }
+}
+
+/// What stands at the end of a line. Unread mail is never counted there.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Trailing {
+    Nothing,
+    /// Cases that wait for the user, on yellow.
+    Waiting(u64),
+    Count(u64),
+    /// What is wrong with a mailbox.
+    Lost(SharedString),
+}
+
+/// A line of the sidebar. In the rail only its symbol is left, and the label
+/// moves into the tooltip.
 #[derive(IntoElement)]
 pub struct NavRow {
     id: ElementId,
+    kind: RowKind,
     label: SharedString,
-    mark: Option<AnyElement>,
-    icon: Option<IconName>,
-    count: u32,
-    is_nested: bool,
+    symbol: Symbol,
+    trailing: Trailing,
+    key: Option<SharedString>,
     is_current: bool,
-    is_hidden: bool,
-    /// Whether the row's children are shown, and what toggles them.
+    is_rail: bool,
+    /// Whether the folders below are shown, and what toggles them.
     disclosure: Option<(bool, ClickHandler)>,
-    on_click: Option<ClickHandler>,
+    on_click: ClickHandler,
+}
+
+enum Symbol {
+    Icon(IconName),
+    Mark(AnyElement),
 }
 
 impl NavRow {
-    pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
+    pub fn new(
+        id: impl Into<ElementId>,
+        kind: RowKind,
+        symbol: IconName,
+        label: impl Into<SharedString>,
+        on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
         Self {
             id: id.into(),
+            kind,
             label: label.into(),
-            mark: None,
-            icon: None,
-            count: 0,
-            is_nested: false,
+            symbol: Symbol::Icon(symbol),
+            trailing: Trailing::Nothing,
+            key: None,
             is_current: false,
-            is_hidden: false,
+            is_rail: false,
             disclosure: None,
-            on_click: None,
+            on_click: Box::new(on_click),
         }
     }
 
-    pub fn icon(mut self, icon: IconName) -> Self {
-        self.icon = Some(icon);
-        self
-    }
-
-    /// Drawn in place of an icon.
+    /// Drawn in place of the icon.
     pub fn mark(mut self, mark: impl IntoElement) -> Self {
-        self.mark = Some(mark.into_any_element());
+        self.symbol = Symbol::Mark(mark.into_any_element());
         self
     }
 
-    pub fn count(mut self, count: u32) -> Self {
-        self.count = count;
+    pub fn trailing(mut self, trailing: Trailing) -> Self {
+        self.trailing = trailing;
         self
     }
 
-    pub fn nested(mut self) -> Self {
-        self.is_nested = true;
+    /// The key that does the same, shown in the tooltip of the rail.
+    pub fn key(mut self, key: impl Into<SharedString>) -> Self {
+        self.key = Some(key.into());
         self
     }
 
@@ -71,9 +105,8 @@ impl NavRow {
         self
     }
 
-    /// Keeps rows of a folded section out of reach of the Tab key.
-    pub fn hidden(mut self, is_hidden: bool) -> Self {
-        self.is_hidden = is_hidden;
+    pub fn rail(mut self, is_rail: bool) -> Self {
+        self.is_rail = is_rail;
         self
     }
 
@@ -85,73 +118,46 @@ impl NavRow {
         self.disclosure = Some((is_open, Box::new(toggle)));
         self
     }
-
-    pub fn on_click(
-        mut self,
-        handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-    ) -> Self {
-        self.on_click = Some(Box::new(handler));
-        self
-    }
 }
 
 impl RenderOnce for NavRow {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let palette = Palette::of(cx);
-        let hover = Hover::new(&self.id, window, cx);
+        let (kind, is_rail) = (self.kind, self.is_rail);
         let color = if self.is_current {
-            palette.sidebar_text
+            palette.desk_text
+        } else if kind == RowKind::Account && !matches!(self.trailing, Trailing::Lost(_)) {
+            palette.desk_text.opacity(0.85)
         } else {
-            palette.sidebar_muted
+            palette.desk_muted
         };
-        hover
-            .track(div().id(self.id))
-            .role(gpui::Role::Button)
-            .aria_label(self.label.clone())
-            .aria_selected(self.is_current)
-            .relative()
-            .h(px(ROW_HEIGHT))
-            .w_full()
-            .flex()
-            .flex_none()
-            .items_center()
-            .gap(px(10.))
-            .pl(px(if self.is_nested { 14. } else { 10. }))
-            .pr_2()
-            .rounded(px(8.))
-            .cursor_pointer()
-            .overflow_hidden()
-            .when(!self.is_hidden, |this| this.tab_index(0))
-            .text_size(px(if self.is_nested { 13. } else { 13.5 }))
-            .text_color(color)
-            .when(self.is_current, |this| this.font_weight(FontWeight::MEDIUM))
-            .active(|style| style.opacity(0.7))
-            .focus_visible(|style| style.border_2().border_color(palette.sidebar_text))
-            .child(hover.fill(palette.sidebar_text.opacity(0.07), px(8.)))
-            .children(self.icon.map(|name| icon(name, px(16.), color)))
-            .children(self.mark)
-            .child(
-                div()
-                    .relative()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .child(self.label),
-            )
-            .when(self.count > 0, |this| {
-                this.child(
-                    div()
-                        .relative()
-                        .flex_none()
-                        .text_size(px(12.))
-                        .child(compact_count(self.count)),
-                )
-            })
-            .children(self.disclosure.map(|(is_open, toggle)| {
+        // The rail has no room for what stands at the end of the line.
+        let spoken: SharedString = match &self.trailing {
+            Trailing::Nothing => self.label.clone(),
+            Trailing::Waiting(count) | Trailing::Count(count) => {
+                format!("{}: {}", self.label, grouped(*count)).into()
+            }
+            Trailing::Lost(text) => format!("{}: {text}", self.label).into(),
+        };
+        let indent = match kind {
+            RowKind::View => 10.,
+            RowKind::Account => 10.,
+            RowKind::Folder => 48.,
+        };
+        let is_foldable = self.disclosure.is_some();
+        let disclosure = self
+            .disclosure
+            .filter(|_| !is_rail)
+            .map(|(is_open, toggle)| {
+                let chevron = if is_open {
+                    IconName::ChevronDown
+                } else {
+                    IconName::ChevronRight
+                };
                 div()
                     .id("disclosure")
-                    .relative()
-                    .size(px(20.))
+                    .w(dp(20.))
+                    .h_full()
                     .flex()
                     .flex_none()
                     .items_center()
@@ -160,17 +166,87 @@ impl RenderOnce for NavRow {
                         cx.stop_propagation();
                         toggle(event, window, cx);
                     })
-                    .child(icon(IconName::ChevronRight, px(14.), color).with_spring(
-                        "chevron",
-                        snappy(is_open),
-                        |chevron, phase| {
-                            let turn = phase.interpolate(0., std::f32::consts::FRAC_PI_2);
-                            chevron.with_transformation(gpui::Transformation::rotate(
-                                gpui::radians(turn),
-                            ))
-                        },
-                    ))
-            }))
-            .when_some(self.on_click, |this, handler| this.on_click(handler))
+                    .child(icon(chevron, dp(12.), palette.desk_muted))
+            });
+        let symbol = match self.symbol {
+            Symbol::Icon(name) => icon(name, dp(16.), color).into_any_element(),
+            Symbol::Mark(mark) => mark,
+        };
+        div()
+            .id(self.id)
+            .role(gpui::Role::Button)
+            .aria_label(spoken.clone())
+            .aria_selected(self.is_current)
+            .relative()
+            .h(dp(kind.height()))
+            .w_full()
+            .flex()
+            .flex_none()
+            .items_center()
+            .rounded(px(if kind == RowKind::View { 7. } else { 6. }))
+            .type_body()
+            .text_color(color)
+            // The mark of the views glides, so it is drawn behind them.
+            .when(self.is_current && kind != RowKind::View, |this| {
+                this.bg(palette.desk_selected)
+            })
+            .when(self.is_current, |this| this.font_weight(FontWeight::MEDIUM))
+            .when(!self.is_current, |this| {
+                this.hover(|style| style.bg(palette.desk_hover))
+            })
+            .tab_index(0)
+            .focus_visible(|style| style.shadow(inner_ring(palette.desk_focus)))
+            .on_click(self.on_click)
+            .map(|this| {
+                if is_rail {
+                    let dot = matches!(self.trailing, Trailing::Waiting(_)).then(|| {
+                        div()
+                            .absolute()
+                            .top(dp(4.))
+                            .right(dp(6.))
+                            .size(dp(8.))
+                            .rounded(px(2.))
+                            .bg(palette.sun)
+                    });
+                    return this
+                        .justify_center()
+                        .tooltip(Tooltip::of(spoken, self.key))
+                        .child(symbol)
+                        .children(dot);
+                }
+                this.when(!is_foldable, |this| this.pl(dp(indent)))
+                    .pr(dp(6.))
+                    .gap(dp(if kind == RowKind::View { 10. } else { 6. }))
+                    .children(disclosure)
+                    .child(symbol)
+                    .child(div().flex_1().min_w_0().truncate().child(self.label))
+                    .children(trailing(self.trailing, palette))
+            })
     }
+}
+
+fn trailing(content: Trailing, palette: Palette) -> Option<AnyElement> {
+    let plain = div().flex_none().pr(dp(4.)).font_weight(FontWeight::NORMAL);
+    Some(
+        match content {
+            Trailing::Nothing => return None,
+            Trailing::Waiting(count) => div()
+                .flex_none()
+                .min_w(dp(22.))
+                .h(dp(20.))
+                .px(dp(6.))
+                .text_center()
+                .rounded(px(3.))
+                .bg(palette.sun)
+                .text_color(palette.on_sun)
+                .font_weight(FontWeight::SEMIBOLD)
+                .child(grouped(count)),
+            Trailing::Count(count) => plain.child(grouped(count)),
+            Trailing::Lost(text) => plain
+                .type_note()
+                .text_color(palette.desk_signal)
+                .child(text),
+        }
+        .into_any_element(),
+    )
 }

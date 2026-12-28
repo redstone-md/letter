@@ -1,6 +1,9 @@
 use std::sync::Arc;
 
-use gpui::{Bounds, TitlebarOptions, WindowBounds, WindowOptions, prelude::*, px, size};
+use gpui::{
+    Bounds, TitlebarOptions, WindowBounds, WindowDecorations, WindowOptions, point, prelude::*, px,
+    size,
+};
 use letter_core::{AppPaths, TomlFile};
 use letter_settings::Settings;
 
@@ -46,8 +49,11 @@ pub fn run(demo: bool) -> anyhow::Result<()> {
                 window_min_size: Some(size(px(860.), px(520.))),
                 titlebar: Some(TitlebarOptions {
                     title: Some("Letter".into()),
-                    ..TitlebarOptions::default()
+                    // The desk reaches to the top edge of the window.
+                    appears_transparent: true,
+                    traffic_light_position: Some(point(px(12.), px(13.))),
                 }),
+                window_decorations: Some(WindowDecorations::Client),
                 app_id: Some(APP_ID.into()),
                 ..WindowOptions::default()
             };
