@@ -1,5 +1,6 @@
 use std::{
-    fs, io,
+    fs,
+    io::{self, Write},
     marker::PhantomData,
     path::{Path, PathBuf},
 };
@@ -63,8 +64,9 @@ impl<T: Serialize + DeserializeOwned + Default> TomlFile<T> {
             fs::create_dir_all(parent).map_err(|source| self.io_error(source))?;
         }
         let staged = self.path.with_extension("toml.new");
-        fs::write(&staged, text).map_err(|source| self.io_error(source))?;
-        fs::rename(&staged, &self.path).map_err(|source| self.io_error(source))
+        write_through(&staged, &text)
+            .and_then(|()| fs::rename(&staged, &self.path))
+            .map_err(|source| self.io_error(source))
     }
 
     fn io_error(&self, source: io::Error) -> StorageError {
@@ -73,4 +75,12 @@ impl<T: Serialize + DeserializeOwned + Default> TomlFile<T> {
             source,
         }
     }
+}
+
+/// The new name can reach the disk before the text does. After a power cut the
+/// file would then be empty, and read as the default value.
+fn write_through(path: &Path, text: &str) -> io::Result<()> {
+    let mut file = fs::File::create(path)?;
+    file.write_all(text.as_bytes())?;
+    file.sync_all()
 }
