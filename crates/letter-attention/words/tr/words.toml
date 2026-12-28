@@ -1,2 +1,746 @@
-# Turkish: Letter recognises the language and has no words for it yet, so such
-# mail stays in sight. The notation is explained in `words/README.md`.
+# Turkish. The notation is explained in `words/README.md`.
+#
+# The verb stands at the end and carries the "not" itself: "engellendi" was
+# blocked, "engellenmedi" was not. So the endings below hold no denied form.
+
+[endings]
+# Of a passive verb, with both kinds of vowels: "engellendi", "kapatılacaktır".
+pas = [
+  "di", "du", "miş", "miştir", "muş", "muştur", "ecek", "ecektir", "acak", "acaktır", "ecekler", "acaklar", "iyor",
+  "uyor", "mekte", "mektedir", "makta", "maktadır", "ir", "ur", "ebilir", "abilir", "ebilecek", "ebilecektir",
+  "abilecek", "abilecektir", "mesi", "mesine", "mesini", "mesinin", "mesiyle", "mesinden", "ması", "masına", "masını",
+  "masının", "masıyla", "masından", "meden", "madan", "miş durumda", "en", "an", "ince", "unca", "irse", "ursa",
+  "diği", "duğu", "diğini", "duğunu", "diğinden", "duğundan", "diler", "dular", "ecekti", "acaktı", "iyordu",
+  "ecektir ", "eceğini", "acağını", "eceğinden", "acağından", "mek", "mak",
+]
+# "So that it is not blocked" is a warning.
+lest = ["memesi", "maması", "memesini", "mamasını"]
+# "We will", "we have": "kapatacağız", "kapattık".
+we = [
+  "eceğiz", "acağız", "yeceğiz", "yacağız", "ecağız", "eceğim", "acağım", "yeceğim", "yacağım", "dik", "duk", "tik",
+  "tuk", "dim", "dum", "tim", "tum", "iyoruz", "uyoruz", "iyorum", "uyorum", "mekteyiz", "maktayız", "ebiliriz",
+  "abiliriz", "yebiliriz", "yabiliriz", "eriz", "arız", "iriz", "uruz", "mek zorunda", "mak zorunda", "mek durumunda",
+  "mak durumunda", "miş bulunuyoruz", "miş bulunmaktayız",
+]
+# "Your", with the cases: "hesabınız", "hesabınıza".
+s = [
+  "", "i", "u", "e", "a", "in", "un", "de", "da", "den", "dan", "ler", "lar", "leri", "ları", "lerin", "ların",
+  "lere", "lara", "iniz", "unuz", "inizi", "unuzu", "inizin", "unuzun", "inize", "unuza", "inizde", "unuzda",
+  "inizden", "unuzdan", "leriniz", "larınız", "lerinizi", "larınızı", "lerinizin", "larınızın", "lerinize",
+  "larınıza", "im", "um", "imi", "umu", "imiz", "umuz", "imizi", "umuzu", "imizin", "umuzun", "ini", "unu", "ine",
+  "una", "inin", "unun", "si", "su", "sini", "sunu", "sine", "suna", "sinin", "sunun", "niz", "nuz", "nizi", "nuzu",
+  "nizin", "nuzun", "nize", "nuza", "n", "ne", "na", "yi", "yu", "ye", "ya", "m", "miz", "muz", "nde", "nda",
+]
+# What is asked of the reader: "göndermeniz", "göndermelisiniz".
+ger = [
+  "meniz", "manız", "menizi", "manızı", "menize", "manıza", "men", "man", "meni", "manı", "mesi", "ması", "mesini",
+  "masını", "memiz", "mamız", "melisiniz", "malısınız", "melisin", "malısın", "meli", "malı", "mek", "mak", "meyi",
+  "mayı", "ir", "er", "ar", "ur", "r", "ebilir", "abilir", "yebilir", "yabilir", "diler", "erseniz", "arsanız",
+  "irseniz", "ursanız", "rseniz", "rsanız", "ersen", "arsan", "irsen", "ursan", "rsen", "rsan",
+]
+
+[sets]
+locked = [
+  "engellen<pas>", "bloke edil<pas>", "blokelen<pas>", "bloke", "blokeli", "askıya alın<pas>", "durdurul<pas>",
+  "kilitlen<pas>", "kilitli", "kısıtlan<pas>", "sınırlandırıl<pas>", "sınırlan<pas>", "dondurul<pas>",
+  "devre dışı bırakıl<pas>", "devre dışı", "devre dışı kal<pas>", "kesil<pas>", "kesik", "kesintiye uğra<pas>",
+  "pasif hale getiril<pas>", "pasife alın<pas>", "pasifleştiril<pas>", "deaktive edil<pas>", "kullanıma kapatıl<pas>",
+  "erişime kapatıl<pas>", "erişime kapan<pas>", "hizmet dışı", "kapalı", "çevrimdışı", "çevrim dışı", "erişilemiyor",
+  "erişilemez", "erişilemeyecek*", "ulaşılamıyor", "ulaşılamaz", "ulaşılamayacak*", "kullanılamıyor", "kullanılamaz",
+  "kullanılamayacak*", "çalışmıyor", "çalışmayacak*", "çalışmamaktadır", "yanıt vermiyor", "cevap vermiyor",
+  "açılmıyor", "yüklenmiyor", "çöktü", "çökmüş", "göçtü", "el konul<pas>", "haczedil<pas>", "geri çekil<pas>",
+]
+locking_we = [
+  "engelle<we>", "engelliyoruz", "bloke ed<we>", "bloke et<we>", "askıya al<we>", "durdur<we>", "kilitle<we>",
+  "kısıtla<we>", "kısıtlıyoruz", "sınırlandır<we>", "dondur<we>", "devre dışı bırak<we>", "kes<we>", "pasife al<we>",
+  "kapat<we>", "devre dışı bırakacağız",
+]
+locking = [
+  "kesinti*", "kesintisi", "engelleme", "engellenme*", "askıya alma", "askıya alınma*", "durdurma", "kısıtlama*",
+  "bloke", "blokaj", "dondurma işlemi", "erişim engeli", "kesme işlemi", "kapatma işlemi", "enerji kesme", "arıza*",
+  "kesim*",
+]
+closed = [
+  "silin<pas>", "kapatıl<pas>", "kapan<pas>", "iptal edil<pas>", "iptal ol<pas>", "iptal", "feshedil<pas>",
+  "fesih edil<pas>", "sonlandırıl<pas>", "sona erdiril<pas>", "kaldırıl<pas>", "imha edil<pas>", "yok edil<pas>",
+  "düşürül<pas>", "çıkarıl<pas>", "geçersiz sayıl<pas>", "geçersiz kılın<pas>", "kaybol<pas>", "yan<pas>",
+  "reddedil<pas>", "geri alın<pas>", "tahliye edil<pas>", "hükümsüz kal<pas>",
+]
+closing_we = [
+  "sil<we>", "iptal ed<we>", "iptal et<we>", "feshed<we>", "feshet<we>", "fesih ed<we>", "sonlandır<we>",
+  "sona erdir<we>", "kaldır<we>", "imha ed<we>", "geri al<we>", "çıkar<we>",
+]
+closing = [
+  "iptal", "iptali", "iptaline", "fesih", "feshi", "feshine", "fesih bildirimi", "fesih ihbarı", "kapatma",
+  "kapatılma*", "kapanma*", "silme", "silinme*", "sonlandırma", "tahliye*", "imha*",
+]
+thing = [
+  "hesab*", "hesap", "hesaplar*", "üyelik hesab*", "sunucu*", "server*", "vps*", "sanal sunucu*", "hizmet*",
+  "servisiniz*", "servis", "hosting*", "barındırma*", "alan ad*", "domain*", "web site*", "internet site*",
+  "siteniz*", "sitemiz*", "sitesi", "site", "internet sayfa*", "e posta*", "eposta*", "posta kutu*", "mail<s>",
+  "erişim*", "ip*", "ip adres*", "adresiniz*", "abonelik*", "aboneliğ*", "sözleşme*", "kontrat*", "tarife*",
+  "paketiniz*", "paketi", "plan<s>", "proje*", "veri*", "veriler*", "dosya*", "yedek*", "veritaban*", "veri taban*",
+  "lisans*", "sertifika*", "ssl", "kart<s>", "kredi kart*", "banka kart*", "üyelik*", "üyeliğ*", "elektrik*",
+  "elektriğ*", "enerji*", "doğalgaz*", "doğal gaz*", "gaz<s>", "suyunuz*", "suyu", "suyun", "su", "sular*",
+  "sıcak su", "ısınma*", "kalorifer*", "internet*", "telefon*", "hattınız*", "hattı", "hat", "numaranız*", "sigorta*",
+  "poliçe*", "teminat*", "profil*", "uygulama*", "anahtar*", "kira sözleşme*", "daireniz*", "ödenek*",
+  "yardım ödemesi", "bursunuz*", "burs", "izniniz*", "ruhsat*", "kaydınız*", "kayd*", "kaydı", "kredi*", "limitiniz*",
+  "disk<s>", "depolama alan*", "sistem*", "ağınız*", "ağ", "şifre*", "parola*", "internet bankacılı*",
+  "mobil bankacılı*", "ilanınız*", "mağazanız*", "ödemeler*", "yetki*", "sayfanız*", "port*", "makine*",
+  "sağlık sigortası", "maaş*", "bağlantı*",
+]
+dated = [
+  "alan ad*", "domain*", "sertifika*", "ssl", "abonelik*", "aboneliğ*", "lisans*", "tarife*", "taahhü*", "sözleşme*",
+  "kontrat*", "hosting*", "şifre*", "parola*", "kart<s>", "kredi kart*", "üyelik*", "üyeliğ*", "sigorta*", "poliçe*",
+  "kasko*", "pasaport*", "kimlik*", "kimliğ*", "ehliyet*", "sürücü belge*", "vize*", "garanti*", "sunucu*",
+  "anahtar*", "token*", "puan<s>", "kontör*", "bakiye*", "rezervasyon*", "izin", "izniniz*", "ikamet izni*",
+  "oturma izni*", "çalışma izni*", "hesab*", "süre*", "erişim*", "muayene*", "araç muayene*", "deneme süre*",
+  "deneme sürüm*", "vekalet*", "hizmet*", "e imza*", "imza*", "reçete*", "sevk<s>", "kaydınız*", "kayd*",
+  "geçerlilik*", "paket*", "ruhsat*", "bilet<s>", "başvuru süre*", "teklif*", "destek*",
+]
+bill = [
+  "fatura*", "ödeme*", "tutar*", "borc*", "bakiye*", "kira", "kirası", "kiranız*", "kiranın", "kirayı", "kira bedel*",
+  "aidat*", "taksit*", "taksid*", "ücret*", "ceza*", "vergi*", "vergisi*", "prim<s>", "paranız*", "para", "parayı",
+  "paranın", "depozito*", "kapora*", "havale*", "eft", "bedel*", "ekstre*", "harç", "harc*", "kredi*", "katkı pay*",
+  "kart borc*", "nafaka*", "meblağ*", "avans*", "alacak*", "alacağ*",
+]
+# "Lütfen gönderin": to several, or to one person in the polite form.
+imp = [
+  "gönderin", "gönderiniz", "iletin", "iletiniz", "yollayın", "yollayınız", "ulaştırın", "ulaştırınız", "yanıtlayın",
+  "yanıtlayınız", "cevaplayın", "cevaplayınız", "cevap verin", "cevap veriniz", "yanıt verin", "yanıt veriniz",
+  "ödeyin", "ödeyiniz", "yatırın", "yatırınız", "havale edin", "havale ediniz", "ödeme yapın", "ödeme yapınız",
+  "işlem yapın", "işlem yapınız", "yapın", "yapınız", "onaylayın", "onaylayınız", "teyit edin", "teyit ediniz",
+  "onay verin", "onay veriniz", "doldurun", "doldurunuz", "imzalayın", "imzalayınız", "bildirin", "bildiriniz",
+  "haber verin", "haber veriniz", "bilgi verin", "bilgi veriniz", "bilgilendirin", "bilgilendiriniz", "arayın",
+  "arayınız", "geri arayın", "geri arayınız", "telefon edin", "telefon ediniz", "gelin", "geliniz", "uğrayın",
+  "uğrayınız", "ulaşın", "ulaşınız", "geri dönün", "geri dönünüz", "dönüş yapın", "dönüş yapınız", "iletişime geçin",
+  "iletişime geçiniz", "irtibata geçin", "irtibata geçiniz", "başvurun", "başvurunuz", "başvuru yapın",
+  "başvuru yapınız", "güncelleyin", "güncelleyiniz", "yenileyin", "yenileyiniz", "uzatın", "uzatınız", "kontrol edin",
+  "kontrol ediniz", "gözden geçirin", "gözden geçiriniz", "inceleyin", "inceleyiniz", "teslim edin", "teslim ediniz",
+  "teslim alın", "teslim alınız", "getirin", "getiriniz", "götürün", "götürünüz", "alın", "alınız", "verin",
+  "veriniz", "seçin", "seçiniz", "belirtin", "belirtiniz", "belirleyin", "belirleyiniz", "paylaşın", "paylaşınız",
+  "yükleyin", "yükleyiniz", "indirin", "indiriniz", "giriş yapın", "giriş yapınız", "oturum açın", "oturum açınız",
+  "kaydolun", "kaydolunuz", "kayıt yaptırın", "kayıt yaptırınız", "kayıt olun", "kayıt olunuz", "katılın",
+  "katılınız", "söyleyin", "söyleyiniz", "yazın", "yazınız", "tamamlayın", "tamamlayınız", "düzeltin", "düzeltiniz",
+  "değiştirin", "değiştiriniz", "kaldırın", "kaldırınız", "silin", "siliniz", "iptal edin", "iptal ediniz",
+  "erteleyin", "erteleyiniz", "rezervasyon yapın", "rezervasyon yapınız", "randevu alın", "randevu alınız", "ayırtın",
+  "ayırtınız", "okuyun", "okuyunuz", "bakın", "bakınız", "göz atın", "göz atınız", "hazırlayın", "hazırlayınız",
+  "sağlayın", "sağlayınız", "temin edin", "temin ediniz", "ibraz edin", "ibraz ediniz", "sunun", "sununuz", "giderin",
+  "gideriniz", "çözün", "çözünüz", "bırakın", "bırakınız", "hatırlatın", "hatırlatınız", "dikkat edin",
+  "dikkat ediniz", "karar verin", "karar veriniz", "kapatın", "kapatınız", "açın", "açınız", "boşaltın", "boşaltınız",
+  "tahliye edin", "tahliye ediniz", "ekleyin", "ekleyiniz", "kurun", "kurunuz", "doğrulayın", "doğrulayınız",
+  "test edin", "test ediniz", "deneyin", "deneyiniz", "kullanın", "kullanınız", "izleyin", "izleyiniz", "takip edin",
+  "takip ediniz", "harekete geçin", "harekete geçiniz", "önlem alın", "önlem alınız", "beyan edin", "beyan ediniz",
+  "bekleyin", "bekleyiniz", "hazır bulunun", "hazır bulununuz", "hazır olun", "hazır olunuz", "açıklayın",
+  "açıklayınız", "yardım edin", "yardım ediniz", "düşünün", "düşününüz", "anlatın", "anlatınız", "bulun", "bulunuz",
+  "girin", "giriniz", "çıkın", "çıkınız", "çağırın", "çağırınız", "davet edin", "davet ediniz", "planlayın",
+  "planlayınız", "ayarlayın", "ayarlayınız", "satın alın", "satın alınız", "sipariş verin", "sipariş veriniz",
+  "besleyin", "besleyiniz", "temizleyin", "temizleyiniz", "toparlayın", "toparlayınız", "sıfırlayın", "sıfırlayınız",
+  "yedekleyin", "yedekleyiniz", "aktarın", "aktarınız", "taşıyın", "taşıyınız", "bağlanın", "bağlanınız", "imha edin",
+  "imha ediniz", "danışın", "danışınız", "itiraz edin", "itiraz ediniz", "yerine getirin", "yerine getiriniz",
+  "işaretleyin", "işaretleyiniz", "tekrarlayın", "tekrarlayınız",
+]
+fam = [
+  "gönder", "ilet", "yolla", "ulaştır", "yanıtla", "cevapla", "cevap ver", "yanıt ver", "öde", "yatır", "havale et",
+  "ödeme yap", "işlem yap", "yap", "onayla", "teyit et", "onay ver", "doldur", "imzala", "bildir", "haber ver",
+  "bilgi ver", "bilgilendir", "ara", "geri ara", "telefon et", "gel", "uğra", "ulaş", "geri dön", "dönüş yap",
+  "iletişime geç", "irtibata geç", "başvur", "başvuru yap", "güncelle", "yenile", "uzat", "kontrol et",
+  "gözden geçir", "incele", "teslim et", "teslim al", "getir", "götür", "al", "ver", "seç", "belirt", "belirle",
+  "paylaş", "yükle", "indir", "giriş yap", "oturum aç", "kaydol", "kayıt yaptır", "kayıt ol", "katıl", "söyle", "yaz",
+  "tamamla", "düzelt", "değiştir", "kaldır", "sil", "iptal et", "ertele", "rezervasyon yap", "randevu al", "ayırt",
+  "oku", "bak", "göz at", "hazırla", "sağla", "temin et", "ibraz et", "sun", "gider", "çöz", "bırak", "hatırlat",
+  "dikkat et", "karar ver", "kapat", "aç", "boşalt", "tahliye et", "ekle", "kur", "doğrula", "test et", "dene",
+  "kullan", "izle", "takip et", "harekete geç", "önlem al", "beyan et", "bekle", "hazır bulun", "hazır ol", "açıkla",
+  "yardım et", "düşün", "anlat", "bul", "gir", "çık", "çağır", "davet et", "planla", "ayarla", "satın al",
+  "sipariş ver", "besle", "temizle", "toparla", "sıfırla", "yedekle", "aktar", "taşı", "bağlan", "imha et", "danış",
+  "itiraz et", "yerine getir", "işaretle", "tekrarla",
+]
+ger = [
+  "gönder<ger>", "ilet<ger>", "yolla<ger>", "ulaştır<ger>", "yanıtla<ger>", "cevapla<ger>", "cevap ver<ger>",
+  "yanıt ver<ger>", "öde<ger>", "yatır<ger>", "havale et<ger>", "ödeme yap<ger>", "işlem yap<ger>", "yap<ger>",
+  "onayla<ger>", "teyit et<ger>", "onay ver<ger>", "doldur<ger>", "imzala<ger>", "bildir<ger>", "haber ver<ger>",
+  "bilgi ver<ger>", "bilgilendir<ger>", "ara<ger>", "geri ara<ger>", "telefon et<ger>", "gel<ger>", "uğra<ger>",
+  "ulaş<ger>", "geri dön<ger>", "dönüş yap<ger>", "iletişime geç<ger>", "irtibata geç<ger>", "başvur<ger>",
+  "başvuru yap<ger>", "güncelle<ger>", "yenile<ger>", "uzat<ger>", "kontrol et<ger>", "gözden geçir<ger>",
+  "incele<ger>", "teslim et<ger>", "teslim al<ger>", "getir<ger>", "götür<ger>", "al<ger>", "ver<ger>", "seç<ger>",
+  "belirt<ger>", "belirle<ger>", "paylaş<ger>", "yükle<ger>", "indir<ger>", "giriş yap<ger>", "oturum aç<ger>",
+  "kaydol<ger>", "kayıt yaptır<ger>", "kayıt ol<ger>", "katıl<ger>", "söyle<ger>", "yaz<ger>", "tamamla<ger>",
+  "düzelt<ger>", "değiştir<ger>", "kaldır<ger>", "sil<ger>", "iptal et<ger>", "ertele<ger>", "rezervasyon yap<ger>",
+  "randevu al<ger>", "ayırt<ger>", "oku<ger>", "bak<ger>", "göz at<ger>", "hazırla<ger>", "sağla<ger>",
+  "temin et<ger>", "ibraz et<ger>", "sun<ger>", "gider<ger>", "çöz<ger>", "bırak<ger>", "hatırlat<ger>",
+  "dikkat et<ger>", "karar ver<ger>", "kapat<ger>", "aç<ger>", "boşalt<ger>", "tahliye et<ger>", "ekle<ger>",
+  "kur<ger>", "doğrula<ger>", "test et<ger>", "dene<ger>", "kullan<ger>", "izle<ger>", "takip et<ger>",
+  "harekete geç<ger>", "önlem al<ger>", "beyan et<ger>", "bekle<ger>", "hazır bulun<ger>", "hazır ol<ger>",
+  "açıkla<ger>", "yardım et<ger>", "düşün<ger>", "anlat<ger>", "bul<ger>", "gir<ger>", "çık<ger>", "çağır<ger>",
+  "davet et<ger>", "planla<ger>", "ayarla<ger>", "satın al<ger>", "sipariş ver<ger>", "besle<ger>", "temizle<ger>",
+  "toparla<ger>", "sıfırla<ger>", "yedekle<ger>", "aktar<ger>", "taşı<ger>", "bağlan<ger>", "imha et<ger>",
+  "danış<ger>", "itiraz et<ger>", "yerine getir<ger>", "işaretle<ger>", "tekrarla<ger>",
+]
+paper = [
+  "belge*", "evrak*", "form", "formu*", "başvuru form*", "dekont*", "makbuz*", "imza*", "vekalet*", "vekaletname*",
+  "bilgi*", "kopya*", "fotokopi*", "nüsha*", "dilekçe*", "beyan*", "beyanname*", "onay*", "muvafakat*", "yanıt*",
+  "cevab*", "cevap", "açıklama*", "savunma*", "karar*", "kimlik*", "kimliğ*", "iban*", "hesap numara*", "adres*",
+  "sözleşme*", "sayaç*", "endeks*", "şifre*", "fotoğraf*", "rapor*", "sağlık rapor*", "fatura*", "fiş*", "teklif*",
+  "liste*", "tutanak*", "tutanağ*", "ikametgah*", "diploma*", "cv*", "özgeçmiş*", "poliçe*", "numara*",
+  "geri bildirim*", "talimat*", "izin belge*", "dosya*",
+]
+case = [
+  "talep", "taleb*", "talebiniz*", "destek taleb*", "bilet*", "ticket*", "kayıt", "kaydınız*", "başvuru*", "şikayet*",
+  "bildirim*", "sorun*", "olay*", "vaka*", "arıza kayd*", "soru*", "destek kayd*",
+]
+form = [
+  "form*", "portal*", "müşteri panel*", "panel*", "kontrol panel*", "müşteri alan*", "e devlet*", "edevlet*",
+  "uygulama*", "mobil uygulama*", "internet şube*", "e nabız*", "e okul*", "eokul*", "uyap*",
+  "interaktif vergi daire*", "sistem*", "hesabınız*", "web site*", "bağlantı*",
+]
+job = [
+  "yedek", "yedekle*", "yedeği", "backup*", "görev*", "iş", "build", "deploy*", "dağıtım*", "derleme*", "içe aktarma",
+  "dışa aktarma", "senkronizasyon*", "eşitleme*", "güncelleme*", "geri yükleme*", "anlık görüntü*", "işlem*",
+  "servis*", "kopyalama*", "replikasyon*", "aktarım*", "kontrol*", "denetim*",
+]
+matter = [
+  "başvuru*", "randevu*", "rezervasyon*", "ziyaret*", "uçuş*", "uçuşunuz*", "sefer*", "seyahat*", "sipariş*",
+  "ödeme*", "yeriniz*", "yerin", "yer", "oda<s>", "odanız*", "daire*", "ev", "eviniz*", "üyelik*", "üyeliğ*",
+  "gönderi*", "kargo*", "paket*", "koli*", "toplantı*", "görüşme*", "bilet*", "biletiniz*", "teklif*", "kayd*",
+  "kayıt", "kontenjan*", "hak", "hakkınız*", "talebiniz*", "ders*", "muayene*", "ameliyat*",
+]
+unless = [
+  "aksi takdirde", "aksi halde", "aksi durumda", "yoksa", "olmazsa", "*mezse", "*mazsa", "*mezseniz", "*mazsanız",
+  "*mezsen", "*mazsan", "*mediği takdirde", "*madığı takdirde", "*mediğiniz takdirde", "*madığınız takdirde",
+  "*memesi halinde", "*maması halinde", "*memesi durumunda", "*maması durumunda", "*memeniz halinde",
+  "*mamanız halinde", "*memeniz durumunda", "*mamanız durumunda", "*mediği sürece", "*madığı sürece",
+  "*mediğiniz sürece", "*madığınız sürece",
+]
+your = ["sizin", "senin", "size ait", "sana ait", "adınıza", "adına"]
+cannot = [
+  "*emiyor", "*amıyor", "*emiyoruz", "*amıyoruz", "*emiyorum", "*amıyorum", "*emiyorlar", "*amıyorlar",
+  "*emiyorsunuz", "*amıyorsunuz", "*emedik", "*amadık", "*emedim", "*amadım", "*emedi", "*amadı", "*emeyeceksiniz",
+  "*amayacaksınız", "*emeyeceğiz", "*amayacağız", "*emeyecek", "*amayacak", "*emeyecektir", "*amayacaktır",
+  "*emezsiniz", "*amazsınız", "*emeyiz", "*amayız", "*emeyebilir", "*amayabilir", "*emeyeceksin", "*amayacaksın",
+  "*emeyecekler", "*amayacaklar", "*emeyeceğinizi", "*amayacağınızı", "mümkün olmayacak*", "mümkün değil",
+  "mümkün olmadı",
+]
+
+[words]
+suspended = [
+  "{thing} ~~ (başkasının eline geç*|başkalarının eline geç*|ele geçir*)",
+  "(su|evi su|evimi su|daireyi su) (bastı|basıyor|sızıyor|akıtıyor|damlıyor)",
+  "(su*|boru*|tavan*) ~ (sızıyor|sızıntı*|patladı|akıyor|akıtıyor)",
+  "(asansör|kombi|kalorifer|buzdolabı|araba|araç|makine) ~ (bozuldu|bozuk|çalışmıyor|arızalı|arızalandı)",
+  "mahsur kal*", "{thing} ~~ {locked}", "{locked} ~ {thing}", "{unless} ~~ {locked}", "{thing} ~~ {locking_we}",
+  "{unless} ~~ {locking_we}", "{thing} {locking}", "{thing} ~ {locking}",
+  "{locking} ~ (uygulan*|yapıl*|yaşan*|gerçekleş*|olacak*|başla*|planlan*|sür*)",
+  "(engellen<lest>|kesil<lest>|kapatıl<lest>|kapan<lest>|durdurul<lest>|askıya alın<lest>|kilitlen<lest>|kısıtlan<lest>|bloke edil<lest>|dondurul<lest>) ~ (için|adına|istiyorsanız)",
+  "(yaşama<lest>|yaşamamak|yaşamamanız|uğrama<lest>|uğramamak) ~ için",
+  "(kesinti|mağduriyet|sorun|aksaklık) yaşa* ~ (için|istemiyorsanız)",
+  "(erişiminizi|erişimini|hakkınızı|hakkını|teminatınızı) ~~ (kaybed*|yitir*)",
+  "(elektrik|su|doğalgaz|doğal gaz|gaz|internet|sıcak su|kalorifer|ısıtma) ~ (verilemeyecek*|olmayacak*|yok|kesik|kesilecek*|kesintisi|veremeyeceğiz|verilmeyecek*|gelmeyecek|gelmiyor)",
+  "(elektriksiz|susuz|internetsiz|sigortasız|teminatsız|teminat dışı|güvencesiz) ~", "{thing} ~~ {cannot}",
+  "(müşteri*|kullanıcı*|kimse|ziyaretçi*|biz) ~~ {cannot}",
+  "(giriş yapamı*|bağlanamı*|ödeme yapamı*|sipariş veremi*|ulaşamı*|erişemi*|kullanamı*|açamı*|giremi*|yapamayacak*|erişemeyecek*|kullanamayacak*|giriş yapamayacak*|işlem yapamayacak*) ~",
+  "{job} ~~ (başarısız*|hata*|tamamlanamadı|yapılamadı|alınamadı|çalışmadı|gerçekleştirilemedi|oluşturulamadı|yarıda kaldı|kesildi|çöktü|başlatılamadı|durdu)",
+  "(başarısız*|tamamlanamayan) ~ {job}",
+  "(disk*|depolama*|alan<s>|kota*|kutu*|bellek|hafıza|limit*) ~~ (dol<pas>|dolu|doldu|dolmak üzere|aşıl<pas>|yetersiz|tüken<pas>|kalmadı|tamamen dolu)",
+  "yetersiz (alan|disk|bellek|depolama)", "(yer|alan|bellek) (kalmadı|yok|yetersiz)",
+  "(kota|kotanız|disk|limit) ~ (dolu|doldu|aşımı|aşıldı)",
+  "% (100|99|98|97|96|95|90|91|92|93|94) ~ (dolu|doldu|kullanımda)",
+  "{thing} ~ (gitti|kesildi|kesilmiş|down|offline|çöktü|patladı|bozuldu|bozuk|arızalı|arızalandı|arıza yaptı)",
+  "(mağaza|sepet|form|ödeme sayfası|sayfa|site|menü|sistem) ~ (çalışmıyor|açılmıyor|hata veriyor|çöktü|bozuk|bozuldu|yüklenmiyor)",
+  "^ (erişilemiyor|ulaşılamıyor|çalışmıyor|kapalı|çöktü|kritik|hata|arıza|kesinti) :",
+  "(bağlantı|bağlantısı) ~ (zaman aşım*|kesildi|kurulamadı|koptu|reddedildi)",
+  "(hizmet|destek|enerji|ödeme|teslimat|sevkiyat|sipariş|yayın) ~~ (verilmeyecek*|veremeyeceğiz|yapılmayacak*|yapamayacağız|sağlanmayacak*|sağlayamayacağız|gönderilmeyecek*|alınmayacak*|kabul edilmeyecek*|işleme alınmayacak*|işleme alınamayacak*|desteklenmeyecek*|yapılamayacak*|sağlanamayacak*)",
+  "(sipariş|müşteri|para|satış) kaybed*",
+  "(hata|hatası|hata mesajı|beyaz ekran|boş sayfa) (veriyor|alıyor*|görüyor*|çıkıyor|alıyoruz)",
+  "(500|502|503|504|404) hatası", "hata (500|502|503|504|404)",
+  "(üretim|işler|iş|her şey) ~ (durdu|durma noktasında|aksıyor)",
+  "{thing} ~~ (aktif olmayacak*|aktif değil|geçerli olmayacak*|kullanıma kapalı|ele geçiril<pas>|hacklen<pas>|saldırıya uğra<pas>)",
+]
+closed = [
+  "{thing} ~~ {closed}", "{closed} ~ {thing}", "{matter} ~~ {closed}", "{closed} ~ {matter}", "{unless} ~~ {closed}",
+  "{thing} ~~ {closing_we}", "{matter} ~~ {closing_we}", "{unless} ~~ {closing_we}", "{thing} {closing}",
+  "{thing} ~ {closing}", "{matter} {closing}",
+  "(silin<lest>|iptal edil<lest>|feshedil<lest>|sonlandırıl<lest>|düş<lest>|kaybol<lest>|yan<lest>) ~ (için|adına)",
+  "(kalıcı olarak|geri dönülemez|geri alınamaz|tamamen|kesin olarak) ~ ({closed}|sil*|kaybed*|imha*)",
+  "(yerinizi|yerini|hakkınızı|hakkını|verilerinizi|depozitonuzu|kaporanızı|rezervasyonunuzu|alan adınızı|kaydınızı|bursunuzu|indiriminizi|yeriniz|hakkınız|sıranızı) ~~ (kaybed*|yan<pas>|yitir*|kaybol<pas>|düş*)",
+  "(başkasına|başka birine|başka bir (müşteriye|adaya|kiracıya|aileye|hastaya|öğrenciye|alıcıya)|sıradaki (adaya|kişiye|öğrenciye|hastaya|müşteriye)|bir sonraki ~|yedek listedeki*|yedek adaya|diğer adaya) ~ (ver*|sat*|kirala*|devred*|devret*|geç*|sun*|tahsis*|aktar*)",
+  "(başka) ~ (kiracı|alıcı|tedarikçi|firma|aday|birini|birine) ~ (ara*|bul*|bak*|geç*|çalış*|yönel*)",
+  "(sözleşme*|kontrat*|kira*|abonelik*|aboneliğ*) ~~ (yenilenmeyecek*|uzatılmayacak*|yenilemeyeceğiz|uzatmayacağız|yenilemeyeceğim|uzatmayacağım)",
+  "(kargo*|gönderi*|paket*|koli*|sipariş*|ürün*) ~~ (iade edil<pas>|geri gönderil<pas>|göndericiye|gönderene|iade et<we>|iade ed<we>)",
+  "göndericiye ~ iade", "(daire*|ev*|taşınmaz*|konut*|kiralanan*|işyeri*) ~ (tahliye*|boşalt*)",
+  "tahliye (taahhü*|dava*|taleb*|ihbar*|etmeniz|ediniz|edilmesi)",
+  "(iş akdi*|iş sözleşme*|iş akit*) ~~ (feshed*|fesih*|fesh*|son*)",
+  "(işten çıkar*|işinize son|görevinize son|işten çıkış*)", "(iflas*|konkordato*|tasfiye*)",
+  "(başvuru*|taleb*|talep|itiraz*|belge*|ürün*|dosya*|ilan*|uygulama*|vize*|kredi*) ~~ (reddedil<pas>|red|reddine|reddi|onaylanmadı|onaylanmamıştır|kabul edilmedi|kabul edilmemiştir|uygun bulunmadı|uygun görülmedi|uygun bulunmamıştır|olumsuz)",
+  "(olumsuz sonuçlan*|olumsuz değerlendir*)", "(uçuş*|sefer*|randevu*|rezervasyon*|ders*|sınav*) ~~ iptal",
+  "(kaydınız*|kaydı*|ilişiğiniz*) ~ (silin<pas>|kesil<pas>|düşürül<pas>)",
+]
+expires = [
+  "{dated} ~~ (sona er*|son bul*|bitiyor|bitecek*|bitti|bitmiştir|bitmek üzere|bitmektedir|biter|doluyor|dolacak*|doldu|dolmuştur|dolmak üzere|dolmaktadır|dolmuş|geçersiz ol*|geçersiz hale*|geçerliliğini yitir*|geçerliliğini kaybe*|bitiş*|yenilenmesi gerek*|yenilemeniz gerek*|geçersiz)",
+  "(sona eriyor|sona erecek*|bitiyor|süresi doluyor|süresi doldu|süresi dolan) ~ {dated}",
+  "süre* ~ (doluyor|dolacak*|doldu|dolmuştur|dolmak üzere|bitiyor|bitecek*|bitti|sona er*|dolmadan|bitmeden|dolmaktadır)",
+  "(son kullanma|geçerlilik|bitiş) (tarih*|süre*)",
+  "(geçerliliği|geçerliliğini) ~ (yitir*|kaybe*|sona er*|bit*|dol*)",
+  "artık ~ (desteklenmeyecek*|geçerli olmayacak*|geçerli değil|kullanılamayacak*)",
+  "(yenileme|yenilenme) (zamanı|tarihi|vakti|gerekli*)", "*yılına kadar geçerli",
+]
+abuse = [
+  "(kötüye kullan*|suistimal*|suiistimal*|abuse|dmca)",
+  "(oltalama*|phishing|spam|istenmeyen e posta*|istenmeyen mail*|zararlı yazılım*|kötü amaçlı*|malware|virüs*|botnet|saldırı*|port tara*|tarama*|brute force|kaba kuvvet*|ddos) ~~ (ip*|sunucunuzdan|sunucunuz*|hesabınızdan|sizin|adresinizden|ağınızdan|sitenizden|sitenizde|sunucunuzda|kaynaklan*)",
+  "(ip*|sunucunuz*|hesabınız*|siteniz*|ağınız*|alan adınız*) ~~ (oltalama*|phishing|spam|istenmeyen*|zararlı*|kötü amaçlı*|saldırı*|port tara*|tarama yap*|şikayet*|kaynaklanan*)",
+  "(telif hak*|telif*|marka hak*|fikri mülkiyet*|kişilik hak*) ~ (ihlal*|sahib*|şikayet*|bildirim*|talep*)",
+  "(ihlal*|aykırı*|aykırılık*) ~~ (tespit*|bildirim*|şikayet*|nedeniyle|etti*|ettiği*|ediyor*|gerekçe*|bulun*|edildi*|davran*|kullanım*)",
+  "(kural*|sözleşme*|kullanım koşul*|şart*|politika*|yasa*|kanun*|mevzuat*|yönetmeliğ*|yönetim plan*) ~ (ihlal*|aykırı*)",
+  "(yasa dışı*|yasadışı*|hukuka aykırı*|izinsiz*|yetkisiz*|usulsüz*) ~ (içeriğ*|içerik*|kullanım*|faaliyet*|yayın*|erişim*|işlem*|giriş*|paylaş*)",
+  "(hakkınızda|hakkında|ip*|sitenizle ilgili|sizinle ilgili|aleyhinize) ~ (şikayet*|ihbar*)",
+  "şikayet ~ (aldık|alındı|ulaştı|var|geldi|iletildi)",
+  "(şüpheli*|olağan dışı*|olağandışı*|alışılmadık*) ~ (işlem*|etkinlik*|etkinliğ*|hareket*|giriş*|trafik*|trafiğ*|kullanım*|erişim*|oturum*)",
+  "(gürültü*) ~ (şikayet*|uyarı*)",
+]
+legal = [
+  "(mahkeme*|duruşma*|dava*|davalı*|davacı*|celp*|celb*|tebligat*|savcılı*|icra*|haciz*|hacz*|ihtarname*|ihtar*|ödeme emri*|arabulucu*|bilirkişi*|kovuşturma*|soruşturma*|iddianame*|ifade vermeniz|ifadenize|ifadeniz)",
+  "(yasal|hukuki|adli|cezai|kanuni) (takib*|takip*|işlem*|süreç*|sürec*|yol*|yaptırım*|başvuru*|sorumlulu*|adım*|hak*|faiz*)",
+  "(idari para ceza*|para ceza*|trafik ceza*|trafik idari*|usulsüzlük ceza*|vergi ceza*|vergi ziya*|gecikme zamm*|gecikme faiz*|cezai şart*|ceza kesil*|ceza yaz*|ceza uygulan*|idari yaptırım*)",
+  "(ceza*) ~ (tebliğ*|düzenlen*|kesil*|uygulan*|yazıl*|ödemeniz|ödenmesi)",
+  "(avukat*|hukuk büro*|hukuk müşavir*|noter*|vekili*) ~~ (müvekkil*|vekaleten|ihtar*|dava*|bildir*|devred*|aktar*|başvur*|talep*|yazı*|görevlendir*|teslim*|iletil*)",
+  "müvekkil*", "(tahsilat|icra|hukuk) (birim*|servis*|şirket*|büro*|daire*|müdürlüğ*|takib*|departman*) ~",
+  "(vergi incelemesi*|vergi denetimi*|vergi müfettiş*|sgk denetim*|iş müfettiş*|denetim* yapılacak*)",
+  "(polis*|emniyet*|jandarma*|karakol*|savcılı*) ~~ (ifade*|çağr*|başvur*|davet*|gel*|şikayet*|suç duyuru*)",
+  "suç duyuru*", "(tüketici hakem*|hakem heyet*)",
+  "(itiraz*|temyiz*|istinaf*) ~~ (edebilir*|hakkınız*|süre*|gün|içinde|başvur*)",
+  "(borçlu*|alacaklı*) ~ (dosya*|sıfat*|vekil*|takip*)", "(tazminat*) ~ (talep*|dava*|öde*)",
+  "(sanık|şüpheli|tanık|müşteki) ~ (olarak|sıfatıyla|sıfatı)", "tebliğ (edil*|olun*|tarihi*)",
+]
+overdue = [
+  "(gecikmiş|geciken|gecikmede|ödenmemiş|ödenmeyen|vadesi geçmiş|vadesi geçen|vadesi dolmuş|birikmiş|kalan borç*) ~ ({bill}|borç)",
+  "{bill} ~~ (gecik*|ödenmedi|ödenmemiş*|ödenmemekte*|ödenmediğ*|ödemediniz|ödemedin|ödemediğiniz*|yapılmadı|yapılmamış*|yapmadınız|ulaşmadı|ulaşmamış*|alınmadı|alınmamış*|gelmedi|gelmemiş*|görünmüyor|geçmedi|yatmadı|yatırılmadı|yatırılmamış*|yatırmadınız|yatmamış|tahsil edilmemiş*|bulunmaktadır|bulunuyor|beklemede|vadesi geç*|hala açık|almadık|eksik)",
+  "(vade*|son ödeme tarih*) ~ (geçti|geçmiş*|geçen|doldu|geçmesine|geçtiği*|dolmuş*)",
+  "(borcunuz*|borçlu*|borcun*|borcu) ~",
+  "(ödeme*|fatura*|borç*|kira*|aidat*|taksit*) ~ (hatırlatma*|hatırlat*|uyarı*|ihtar*)",
+  "(hatırlatma*|hatırlat*|uyarı*) ~ (ödeme*|fatura*|borç*|borc*|kira*|aidat*|taksit*)",
+  "(son|ikinci|üçüncü|2|3|tekrar) (uyarı*|ihtar*|hatırlatma*|ikaz*|bildirim*|çağrı*)",
+  "(hâlâ|hala|henüz|halen|maalesef|şu ana kadar|bugüne kadar) ~~ (almadık|almadım|alamadık|alamadım|ulaşmadı|gelmedi|yapılmadı|yapmadınız|göndermediniz|göndermedin|gönderilmedi|ödenmedi|ödemediniz|ödemedin|dönmediniz|dönmedin|yanıtlamadınız|cevap vermediniz|cevap vermedin|görmedik|görmedim|imzalanmadı|imzalamadınız|tamamlamadınız|tamamlanmadı|teslim edilmedi|teslim etmediniz|iletmediniz|bekliyoruz|bekliyorum|ulaşmamıştır|yapılmamıştır|ödenmemiştir|alınmamıştır)",
+  "{paper} ~~ (ulaşmadı|gelmedi|almadık|alamadık|teslim edilmedi|göndermediniz|göndermedin|eksik|imzalanmadı|imzalamadınız|doldurmadınız|ulaşmamıştır|alınmamıştır|verilmedi|vermediniz|yüklenmedi|yüklemediniz|sunulmadı|sunmadınız|verilmemiştir)",
+  "(yanıt|cevap|dönüş|haber|geri dönüş) (alamadık|alamadım|vermediniz|vermedin|yapmadınız|gelmedi|almadık|çıkmadı)",
+  "(üçüncü|ikinci|dördüncü|kaçıncı|2|3|4) (kez|kere|defa|defadır|kezdir) ~", "ödeme günü ~ geç*",
+  "(eksi|negatif) bakiye*", "gecikmiştir", "borç bilgi*",
+]
+payment_failed = [
+  "({bill}|kart<s>|kredi kart*|otomatik ödeme*|tahsilat*|işlem*|çekim*|provizyon*|eft|havale*) ~~ (başarısız*|reddedil<pas>|gerçekleştirilemedi|gerçekleşmedi|alınamadı|alınamamıştır|gerçekleştirilememiştir|tahsil edilemedi|tahsil edilememiştir|çekilemedi|çekilememiştir|yapılamadı|yapılamamıştır|onaylanmadı|iade edildi|geri döndü|işlenemedi|tamamlanamadı|tamamlanamamıştır)",
+  "(tahsil edemedik|çekemedik|alamadık|tahsil edemiyoruz|çekemiyoruz|gerçekleştiremedik|işleyemedik|ödeyemiyoruz|aktaramadık)",
+  "(yetersiz bakiye*|bakiye yetersiz*|bakiyeniz yetersiz*|yeterli bakiye ~ (yok*|olmadığı*|bulunma*)|bakiye* ~ (yetersiz*|yeterli değil))",
+  "(başarısız|reddedilen) (ödeme*|işlem*|çekim*|tahsilat*)",
+  "(ödeme*|kart<s>|tahsilat*|kredi kart*) ~ (sorun*|hata*|problem*)",
+  "(kart<s>|kredi kart*|iban*|hesap numara*|kart bilgi*) ~~ (geçersiz*|hatalı*|yanlış*|geçerli değil|süresi dol*|süresi geç*)",
+  "(ters ibraz*|chargeback|harcama itiraz*)",
+]
+demand = [
+  "(kadar|önce|içinde|içerisinde) ~~ (teslim alabilirsiniz|teslim alabilirsin|alabilirsiniz|itiraz edebilirsiniz|başvurabilirsiniz)",
+  "(genel kurul*|veli toplantı*|duruşma*|kat malikleri*) ~~ (yapılacaktır|yapılacak|toplanacaktır|görülecektir|gerçekleştirilecektir)",
+  "(ödemezseniz|ödemezsen|ödenmezse|onaylamazsanız|onaylamazsan|göndermezseniz|göndermezsen|yenilemezseniz|yenilenmezse) ~",
+  "(*meniz|*manız|*mesi|*ması|*memiz|*mamız|*menizin|*manızın|*mek|*mak) ~ (gerek*|zorunlu*|şart*|lazım|mecburi*|beklen*|gerekli*|önemle|icap ed*)",
+  "(*melisiniz|*malısınız|*melisin|*malısın) ~",
+  "(*mek|*mak) (zorundasınız|zorundasın|zorundayız|zorundayım|durumundasınız|mecburiyetindesiniz)",
+  "{ger} ~ (gerek*|lazım|zorunlu*|şart|rica*|bekle*|önem*)",
+  "(*menizi|*manızı|*mesini|*masını|*meni|*manı) ~ (rica*|bekli*|istiyor*|talep ed*|önemle|beklemekte*|arz ed*|istirham*|ihtar ed*|bildiri*)",
+  "(rica ederiz|rica ederim|rica olunur|rica ediyoruz|rica ediyorum|önemle duyurulur|gereğini rica*|gereğini arz*)",
+  "{paper} ~ (gerek*|lazım|ihtiyac*|eksik*|bekli*|gerekiyor|şart|zorunlu*|bekleniyor*|talep ed*|isteni*)",
+  "(ihtiyacımız var|ihtiyacım var|bekliyoruz|bekliyorum|bekliyor olacağız|beklemekteyiz|istiyoruz|istiyorum|talep ediyoruz|talep ederiz|talep etmekteyiz|lazım|gerekiyor|gerekmektedir|gerekli|gerekir|şarttır|zorunludur|zorunlu|mecburi)",
+  "{unless} ~~ (*ecek|*acak|*ecektir|*acaktır|*eceğiz|*acağız|*eceğim|*acağım|*emeyiz|*amayız|*emeyeceğiz|*amayacağız|*ecaksiniz|*eceksiniz|*acaksınız|*eceğini|*acağını|olur|olmaz|kalır|*iriz|*arız)",
+  "(eksik) ~ {paper}", "{paper} ~ (eksik*|tamamla*)",
+  "(son gün|son tarih|son başvuru*|son teslim*|son ödeme*|son kayıt*|son katılım*|son itiraz*|termin tarih*|teslim tarihi*)",
+  "(son|en geç) ~ (gün*|tarih*)", "(vade tarih*|ödeme tarih*|son ödeme gün*)",
+  "(itiraz*|savunma*|cevap*|görüş*|beyan*) ~ (edebilirsiniz|hakkınız*|bildirebilirsiniz|sunabilirsiniz|verebilirsiniz|sunmanız|vermeniz) ~",
+  "(biri*|birinin|birisi*|yetişkin*) ~ (evde|orada|dairede|hazır) ~ (olma*|bulun*)",
+  "(evde|adreste|dairenizde) ~ (olmanız*|bulunmanız*|olun|bulunun|ol|olur musunuz)",
+  "(*maya|*meye) ~ (davet*|çağr*|bekli*|mecbur*)", "(davet edil*|davetlisiniz|çağrıl*) ~",
+  "(bilmem|sipariş vermem|haber vermem|karar vermem|planlamam|onaylamam|ayırmam|cevap vermem) (lazım|gerek*|şart)",
+  "(acil*|acilen|derhal|ivedi*|ivedilikle) ~ ({imp}|{fam}|gerek*|lazım|{ger}|bekli*|dön*)",
+  "(onayınız*|onayın|cevabınız*|cevabın|yanıtınız*|imzanız*|imzan|dönüşünüz*|dönüşün|kararınız*|kararın|ödemeniz*|geri dönüşünüz*|teyidiniz*) ~ (gerek*|bekli*|lazım|ihtiyac*|şart|bekleni*|rica*|beklemekte*)",
+  "(onay*|imza*|ödeme*|belge*|yanıt*|cevap*) ~ (olmadan|alınmadan|gelmeden|yapılmadan|almadan) ~~ (*emeyiz|*amayız|*emeyeceğiz|*amayacağız|*emiyoruz|*amıyoruz|*emez|*amaz|*eceği|*acağı|*meyecek|*mayacak|başlaya*)",
+  "(kaldı|kalmıştır|süreniz var|vaktiniz var|vaktin var|süreniz bulunmaktadır)",
+  "(vakit daralıyor|süre daralıyor|geç olmadan|geciktirmeyin|geciktirmeyiniz|ihmal etmeyin|ihmal etmeyiniz|unutmayın|unutmayınız|unutma|atlamayın)",
+  "(biri|birisi|kim) ~ (*ebilir|*abilir|*ir|*ar) (mi|mı)", "zorunda* ~",
+]
+request = [
+  "lütfen", "(lütfen|lutfen|lütfn|ltf) ~~ ({imp}|{fam}|{ger})", "({imp}|{fam}) ~~ lütfen",
+  "(*ebilir|*abilir|*er|*ar|*ir|*ur|*ür|*ır) (misin|mısın|musun|müsün|misiniz|mısınız|musunuz|müsünüz)",
+  "(bana|bize|beni|bizi|bunu|şunu|onu|hemen|bir|mutlaka|kesinlikle|hemen|en geç) ~ ({imp}|{fam})",
+  "(kadar|içinde|içerisinde|önce|bugün|yarın|adresine|adresinden|numaradan|numaralı|üzerinden|aracılığıyla|tıklayarak|bölümünden) ~ ({imp}|{fam})",
+  "{paper} ~ ({imp}|{fam})", "{bill} ~ ({imp}|{fam})",
+  "(haber ver|haber verin|bilgi ver|bilgi verin|haber edin|haber et|haberdar et|haberdar edin) ~",
+  "(rica etsem|rica edeceğim|rica edecektim|ricam|zahmet olmazsa|mümkünse|mümkün mü|mümkün müdür|müsaitsen|müsaitseniz|uygunsan|uygunsanız)",
+  "(ne düşünüyorsun|ne düşünüyorsunuz|ne dersin|ne dersiniz|fikrin ne|fikriniz nedir|uygun mu|uygun musun|uygun musunuz|müsait misin|müsait misiniz|olur mu|sana uyar mı|size uyar mı|size uygun mu|sana uygun mu)",
+  "(sormak|öğrenmek|rica etmek|danışmak|konuşmak|görüşmek) ~ (istiyorum|istiyoruz|istemiştim|istedim|isterim|isteriz|istemiştik|istiyordum)",
+  "(sevinirim|seviniriz|memnun oluruz|memnun olurum|minnettar kalırım|makbule geçer|mutlu olurum|mutlu oluruz)",
+  "(öneririz|öneriyoruz|tavsiye ederiz|tavsiye ediyoruz|tavsiye ederim) ~", "*menizi ~ (öner*|tavsiye*)",
+  "(bekliyorum|bekliyoruz|bekleriz|beklerim|bekleyeceğim)", "(sen|siz) değilseniz ~ {imp}", "siz miydiniz",
+]
+now = [
+  "(derhal|acilen|acil|ivedi|ivedilikle|hemen şimdi|vakit kaybetmeden|vakit kaybetmeksizin|gecikmeksizin|gecikmeden|bir an önce|bir an evvel|anında)",
+  "(en kısa|mümkün olan en kısa|en yakın) (sürede|zamanda)", "mümkün olduğunca (çabuk|erken|hızlı)", "ilk fırsatta",
+]
+# The words of a loss itself, to see whether they are denied.
+core = [
+  "{locked}", "{locking_we}", "{locking}", "{closed}", "{closing_we}", "{closing}", "sona er*", "doluyor", "dolacak*",
+  "doldu", "bitiyor", "bitecek*", "bitti", "çözül*", "ihlal*", "gecik*", "borç*", "etkilen*", "başarısız*",
+  "ulaşılamıyor", "{cannot}",
+]
+service = [
+  "(uyarı*|bildirim*) ~ (yapılmaksızın|yapılmadan|olmaksızın|olmadan)",
+  "(sizin|senin|bizim|bu|benim|mevcut) ~ {thing}", "{thing}",
+  "(mağazanız*|ofisiniz*|işiniz*|işin|çocuğunuz*|dükkanınız*|yeriniz*)",
+]
+mine = [
+  "{your} ~ {thing}", "{your} ~ {matter}",
+  "(hesabınız*|hesabın|aboneliğiniz*|aboneliğin|sunucunuz*|sunucun|hizmetiniz*|hizmetleriniz*|siteniz*|web siteniz*|alan adınız*|alan adın|sözleşmeniz*|poliçeniz*|kartınız*|kartın|kredi kartınız*|üyeliğiniz*|üyeliğin|elektriğiniz*|doğalgazınız*|doğal gazınız*|suyunuz*|internetiniz*|hattınız*|paketiniz*|lisansınız*|sertifikanız*|e postanız*|posta kutunuz*|verileriniz*|dosyalarınız*|projeniz*|erişiminiz*|kaydınız*|numaranız*|profiliniz*|şifreniz*|şifren|parolanız*|daireniz*|izniniz*|krediniz*|bursunuz*|mağazanız*|ilanınız*|ip adresiniz*|sigortanız*|tarifeniz*|veritabanınız*|yedekleriniz*|diskiniz*)",
+  "(randevunuz*|randevun|rezervasyonunuz*|rezervasyonun|başvurunuz*|başvurun|uçuşunuz*|siparişiniz*|siparişin|gönderiniz*|gönderin|kargonuz*|kargon|biletiniz*|talebiniz*|yeriniz*|odanız*|teklifiniz*|aracınız*|muayeneniz*)",
+]
+# Things whose blocking, closing or ending is no loss to the reader.
+other = [
+  "saldırı*", "saldırgan*", "gönderen*", "gönderici*", "resim*", "görsel*", "görüntü*", "spam", "reklam*",
+  "zararlı yazılım*", "cadde*", "sokak*", "sokağ*", "yol", "yolu", "yollar*", "trafiğe", "trafik", "köprü*", "yorum*",
+  "bildirimler*", "filtre*", "güvenlik duvar*", "mağaza", "mağazalar*", "mağazamız*", "dükkan*", "ofis", "ofisimiz*",
+  "ofisler*", "şube*", "şubemiz*", "kütüphane*", "restoran*", "kafe*", "müze*", "kampanya*", "indirim*", "kupon*",
+  "kod", "kodu", "kodunuz*", "bağlantının", "link*", "oturum*", "davet*", "anket*", "oylama*", "çerez*", "kapı*",
+  "hata", "görev*", "tartışma*", "konu", "konusu", "ticket*", "destek taleb*", "destek kayd*", "olay*", "alarm*",
+  "uyarı*", "etkinlik", "etkinlikler*", "konser*", "havuz*", "spor salon*", "mutfak*", "yemekhane*", "kantin*",
+  "kreş*", "anaokul*", "okul", "okullar*", "okulumuz*", "poliklinik*", "klinik*", "muayenehane*", "pozisyon*",
+  "kadro*", "sepet*", "ürünler*", "açık", "güvenlik açığ*", "garaj*", "otopark*", "asansör*", "sauna*", "oyun park*",
+  "sinema*", "tiyatro*", "bakım", "bakımı", "bakım çalışma*", "çalışmalar*", "tadilat*", "sezon*", "tatil*",
+  "çekiliş*", "yarışma*", "grup", "grubu", "eski", "otobüs*", "metro*", "vapur*", "pazar yeri", "kurs", "fuar*",
+  "zoom", "giriş denemesi*", "deneme*",
+]
+not_needed = [
+  "({case}|dosya*) ~~ (çözüldü|çözülmüştür|çözümlen*|sonuçlan*|tamamlan*) ~~ {closed}",
+  "(destek taleb*|talebiniz*|taleb*|ticket*|dosyanız*|kaydınız*|arıza kayd*|bilet*) ~~ (kapatıldı|kapatılmıştır|kapandı|kapanmıştır|kapatılacaktır|kapatıyoruz|kapattık)",
+  "(ödenmemiş|gecikmiş|bekleyen|ihlalli) ~~ (bulunmamaktadır|bulunmuyor|yoktur|yok|kalmamıştır|kalmadı)",
+  "(tazminat*|iade*|ödeme*|tutar*|bedel*) ~~ (ödenmiştir|ödendi|yatırılmıştır|yatırıldı|aktarılmıştır|aktarıldı)",
+  "(ihlal*|ceza*|borç*|borc*) ~ (bulunmamaktadır|bulunmuyor|yoktur)",
+  "(*menize|*manıza|*meye|*maya|*menize|*mesine|*masına|işlem yapmanıza|bir şey yapmanıza|herhangi bir işlem*) ~ (gerek yok*|gerek kalma*|gerek bulunma*|ihtiyaç yok*|lüzum yok*)",
+  "(gerek yok*|gerekmez|gerekmiyor|gerekmemektedir|gerekmeyecek*|zorunlu değil*|zorunda değilsiniz|zorunda değilsin|şart değil|gerekli değil*|gerek kalmadan)",
+  "(herhangi bir|hiçbir|ek bir|başka bir) ~ (işlem*|şey*|aksiyon*|ücret*|ödeme*|borc*|borç*) ~ (yok*|gerek*|bulunma*|alınma*|yapmanıza|değil*|talep edilme*)",
+  "(borcunuz*|borcun|gecikmiş borc*|borç) ~ (yok*|bulunmamak*|bulunmamış*|kalma*|bulunmuyor|kapandı|kapanmış*|sıfır*|ödenmiş*|ödendi)",
+  "(dilediğiniz|istediğiniz|dilediğin|istediğin) (zaman|an|vakit) ~~",
+  "(istediğiniz zaman|her zaman|ücretsiz olarak|ücretsiz) ~ (iptal ed*|değiştir*|vazgeç*|ayrıl*|iptal hakkı*|iade ed*)",
+  "ücretsiz iptal",
+  "(dikkate almayın*|dikkate almayınız|göz ardı ed*|yok say*|merak etme*|endişelen*|endişe etme*|telaş*|kusura bakma*|özür dile*|kaygılan*)",
+  "(faturanız*|ödemeniz*|borcunuz*|ödeme|fatura|ödemen|taksitiniz*|aidatınız*) ~ (alındı|alınmıştır|ödendi|ödenmiştir|başarıyla*|başarılı*|tahsil edildi|tahsil edilmiştir|ulaştı|ulaşmıştır|gerçekleşti|gerçekleşmiştir|tamamlandı|onaylandı|geçti|otomatik*)",
+  "(ödeme* yaptıysanız|ödediyseniz|ödeme* yapmışsanız|ödeme* gerçekleştirdiyseniz|zaten ödediyseniz|ödendiyse|yapıldıysa|yaptıysanız|ödemişseniz|ödeme yapıldı ise)",
+  "(ödemeniz|ödemen) için teşekkür*",
+  "(engellenmedi*|engellenmemiştir|askıya alınmadı*|silinmedi*|silinmeyecek*|kesilmeyecek*|kapatılmayacak*|kapanmayacak*|etkilenmedi*|etkilenmemiştir|etkilenmeyecek*|etkilenmez|iptal edilmedi*|iptal edilmeyecek*|durdurulmayacak*|kaybolmayacak*|kaybetmeyeceksiniz|kaybetmezsiniz)",
+  "(kısa süreli|kısa süreliğine|geçici olarak kısa|birkaç dakika*|kısa bir) ~ (kesinti*|erişilem*|aksa*|kesil*|ulaşılam*|duraklama*)",
+  "{locking} ~ (olmayacak*|yaşanmayacak*|söz konusu değil*|beklenmiyor|beklenmemektedir|yok*|sona erdi|giderildi|çözüldü|giderilmiştir)",
+  "kesintisiz",
+  "(normal şekilde|sorunsuz*|yeniden|tekrar) ~ (çalışıyor*|çalışmaktadır|erişilebilir*|aktif*|kullanılabilir*|açıl*|hizmet*)",
+  "(0|sıfır|hiç|hiçbir) ~ (hata*|başarısız*)",
+  "(bilgi amaçlı*|bilgilendirme amaçlı*|bilginize|bilgilerinize|bilgin olsun|sadece bilgi)",
+  "(acelesi yok|acele etme*|acil değil*|vaktin olunca|vaktiniz olunca|müsait olunca|müsait olduğunda|müsait olduğunuzda|ne zaman istersen|ne zaman isterseniz)",
+  "lütfen (dikkate almayın*|yanıtlamayın*|cevaplamayın*|unutmayın|not edin|bekleyin|cevap vermeyin*|yanıt vermeyin*|paylaşmayın*|aramayın*)",
+  "(bu e postayı|bu mesajı|bu maili|bu iletiyi) ~ (yanıtlamayın*|cevaplamayın*)",
+  "(*mek|*mak) ~ (isterseniz|istersen|istiyorsanız|istiyorsan) ~",
+  "(arzu ederseniz|arzu ettiğiniz|dilerseniz|dilersen|isterseniz|istersen|tercihinize göre) ~",
+  "(değişmeyecek*|değişiklik olmayacak*|değişmiyor)", "(eski) ~ (yedek*|dosya*|kayıt*|log*|kopya*) ~ {closed}",
+  "(iade*|değişim*) ~~ (gün içinde|hakkınız*|koşul*|edebilirsiniz) ~",
+  "(gaz kokusu*|arıza*|acil durum*|kaçak*|yangın*) ~ (halinde|durumunda|için|ihbar*|aldığınızda|fark ettiğinizde) ~~ (ara*|bildir*|187|112|186)",
+  "(bildirimler*|e posta*|bülten*) ~ (kapat*|devre dışı bırak*|iptal et*)",
+]
+# A conditional offer of help or a service line: its verb asks for nothing.
+offer = [
+  "(şüpheli*|sahte*) ~~ (karşılaşırsanız|fark ederseniz|alırsanız|aldıysanız|görürseniz|karşılaştığınızda) ~~",
+  "(bilginiz dışında*|bilgim dışında*|size ait değilse) ~~",
+  "(sorularınız*|sorunuz*|sorun olursa|soruların|her türlü soru*|sorun yaşa*|yardıma ihtiyac*|desteğe ihtiyac*|detaylı bilgi*|daha fazla bilgi*|ayrıntılı bilgi*|bilgi almak|destek almak|görüş ve öneri*|soru ve öneri*|öneri ve şikayet*) ~~",
+  "(bu işlemi|bu isteği|bu talebi|bunu|bu değişikliği|bu kaydı) ~ (siz yapmadıysanız|sen yapmadıysan|yapmadıysanız|talep etmediyseniz|istemediyseniz|başlatmadıysanız|gerçekleştirmediyseniz|siz değilseniz|sen yapmadıysan)",
+  "(siz talep etmediyseniz|kayıt olmadıysanız|üye olmadıysanız|size ait değilse)",
+  "(abonelikten çık*|aboneliği iptal et|listeden çık*|listeden ayrıl*|bülten* ~ (çık*|ayrıl*|iptal)|bildirim (ayarlar*|tercih*)|e posta tercih*)",
+  "(tarayıcıda|web tarayıcı*|çevrimiçi) ~ (görüntüle*|aç*|oku*)", "(çekinmeyin*|çekinmeden|çekinme|tereddüt etme*)",
+  "(devamını oku*|daha fazlası*|daha fazla bilgi*|detaylar için|detaylı incele*|hemen incele*|keşfet*|detayları gör*)",
+  "(hemen|şimdi|bugün|fırsatı|fırsatları) ~ (al|satın al|alışverişe başla*|sipariş ver*|rezervasyon yap*|incele*|keşfet*|kaçırma*|yakala*|başla*|dene*|kazan*|katıl*|indir*|üye ol*|değerlendir*)",
+  "(bizi|sosyal medyada|instagram*|facebook*) ~ (takip ed*|takip et|izle*|beğen*|değerlendir*)",
+  "(alışverişiniz*|siparişiniz*|deneyiminiz*|ürünü|hizmetimizi|bizi|konaklamanız*) ~ (değerlendir*|puanla*|yorumla*|oyla*)",
+  "(mağazamız*|web sitemiz*|sitemiz*) ~ ziyaret*",
+  "(müşteri hizmet*|çağrı merkez*|destek ekib*|canlı destek*|destek hatt*|iletişim merkez*|bize) ~ (ulaşabilirsiniz|arayabilirsiniz|yazabilirsiniz|başvurabilirsiniz|bağlanabilirsiniz|iletişime geçebilirsiniz|ulaşabilirsin|yazabilirsin)",
+  "(bize|bizimle|bizi) ~ (ulaşabilirsiniz|arayabilirsiniz|yazabilirsiniz|iletişime geçebilirsiniz|7 24|her zaman|ulaşabilirsin|yazabilirsin)",
+  "(yardımcı olmaktan|yardımcı olmaya|memnuniyetle|seve seve) ~ (mutluluk*|hazır*|memnun*|yanıtla*|yardımcı*)",
+  "(tekrar|yeniden) ~ (yaşanırsa|ederse|olursa|karşılaşırsanız|ortaya çıkarsa)",
+  "(almak istemiyorsanız|almak istemiyorsan)",
+]
+service_question = [
+  "(sorunuz|soruların|sorunuz mu|sorun mu|sorularınız) ~ (var mı|mı var)",
+  "(yardıma|desteğe|bilgiye) ~ (ihtiyacınız|ihtiyacın) ~ (var mı|mı var)",
+  "(şifrenizi|şifreni|parolanızı|parolanı) ~ (mi|mı|mu) unuttu*", "(şifrenizi|şifreni|parolanızı) unuttu*",
+  "(görüntüleyemiyor|göremiyor|okuyamıyor|açılmıyor) (musunuz|musun|mu)",
+  "(neden|niçin) ~ (bu e postayı|bu maili|bu iletiyi|bu mesajı) ~",
+  "(biliyor muydunuz|biliyor muydun|biliyor musunuz|biliyor musun)",
+  "(yardımcı oldu mu|faydalı oldu mu|memnun kaldınız mı|memnun musunuz|nasıl buldunuz)",
+  "(siz değil misiniz|sen değil misin|siz değil miydiniz|bu siz değil miydiniz)", "(almak istemiyor) (musunuz|musun)",
+]
+disclaimer = [
+  "(istemeyiz|istemiyoruz|istemez|istememektedir|göndermeyiz|sormayız|talep etmeyiz|talep etmez|talep etmemektedir)",
+  "(sahte|şüpheli) ~ (mesaj*|ileti*|arama*|e posta*) ~~", "gerekmedikçe ~ (yazdır*|çıktı*)",
+  "(asla|hiçbir zaman|hiçbir şekilde|kesinlikle) ~~ (şifre*|parola*|kart bilgi*|pin|sms*|kod*|talep etme*|isteme*|sorma*|istemez*|paylaşma*)",
+  "(yanlışlıkla|sehven|hataen|yanlış) ~~ (aldıysanız|ulaştıysa|ulaşmışsa|size ulaş*|gönderil*|almışsanız)",
+  "(gizli*|gizlilik*|kişiye özel) ~ (bilgi*|içer*|nitelik*)",
+  "(yalnızca|sadece) ~ (alıcısı*|gönderildiği kişi*|muhatab*|alıcıya)",
+  "(izinsiz|yetkisiz) ~ (kopyala*|çoğalt*|dağıt*|ifşa*|kullanıl*|yayınla*|yayımla*)",
+  "(kopyalan*|çoğaltıl*|dağıtıl*|açıklan*) ~ (yasak*|suç*)",
+  "(ticaret sicil*|mersis*|vergi dairesi ve no|vergi no|sicil no|kep adres*)",
+  "(cayma hakk*|tüketici hakları|tüketici mahkeme* (yetkili*|ve)|uyuşmazlık*|yetkili mahkeme*)",
+  "(sahte|dolandırıcı*) ~ (dikkat*|karşı|itibar etme*)",
+  "(kvkk*|kişisel veri* (koruma*|korunma*|işlen*)|aydınlatma metni*|gdpr)",
+  "(bu e posta*|bu ileti*|bu mesaj*|bu mail*) ~ (gönderilmiştir|gönderildi|almaktasınız|alıyorsunuz|adresine|ekleri|içeri*|gizli*|nedeniyle)",
+  "(tüm hakları|her hakkı) saklı*", "(fiyatlar* ~ değişebilir|stoklarla sınırlı*|değişiklik yapma hakkı*)", "ek 18*",
+  "(zamanında|süresinde|vadesinde) ~ (ödenmeyen|ödenmemesi halinde|yatırılmayan) ~ (gecikme*|faiz*|uygulan*)",
+]
+advice = [
+  "^ (nasıl|neden|niçin|ne zaman) ~",
+  "(ipuç*|öneri|püf nokta*|yöntem*|yolları|yolu|hata|adım*|neden) ~ (için|nasıl|konusunda)",
+  "(dolandırıcı*|siber suçlu*|saldırgan*|suçlular) ~~ (kendi*|gönder*|ara*|kullan*|dene*|çalış*|tehdit*|iddia*|yaz*|süsü*|taklit*|gibi)",
+  "*nın (10|5|7|3|8|6|9|12) yolu", "(nasıl) ~ (korunur*|anlaşılır|tespit edilir|yapılır|önlenir|seçilir)",
+  "(yazımızda|makalede|rehber*|uzman*) ~ (anlat*|açıkla*|öğren*)",
+]
+# What the sender will do is not the reader's deadline.
+promise = [
+  "(döneceğiz|dönüş yapacağız|dönüş yapılacaktır|dönüş sağlanacaktır|dönüş yapacağım|ileteceğiz|göndereceğiz|göndereceğim|arayacağız|arayacağım|bilgilendireceğiz|yanıtlayacağız|cevaplayacağız|inceleyeceğiz|değerlendireceğiz|teslim edeceğiz|iade edeceğiz|düzelteceğiz|çözeceğiz|halledeceğiz|hallederim|hatırlatacağız|yapacağım|geleceğim|geleceğiz|yanıt vereceğiz|cevap vereceğiz|haber vereceğiz|haber vereceğim|yenileyeceğiz|tamamlayacağız|sizinle iletişime geçeceğiz|iletişime geçilecektir|bilgi verilecektir|bilgilendirileceksiniz|aranacaksınız)",
+  "(alacaksınız|alacaksın|kullanabilirsiniz|kullanabilirsin|faydalanabilirsiniz|görebilirsiniz|görebilirsin|ulaşabilirsiniz|izleyebilirsiniz|takip edebilirsiniz) ~",
+  "(ekibimiz|biz|temsilcimiz|uzmanımız|teknisyen*|kurye*|arkadaşımız|meslektaşımız|servis ekib*) ~~ (*ecek|*acak|*ecektir|*acaktır|*eceğiz|*acağız|*ir|*ar)",
+  "(iade*|teslimat*|kargo*|gönderi*|inceleme*|yanıt*|işlem*|siparişiniz*|paranız*) ~ (teslim edilecek*|yapılacak*|sürer|sürebilir|sürmektedir|alabilir|içinde|gerçekleştirilecek*|hesabınıza|yansı*|yatır*|tahmini*|ulaşacak*)",
+  "(otomatik olarak|her zamanki gibi) ~ (tahsil edilecek*|çekilecek*|yenilenecek*|yenilenir|uzatılacak*|alınacak*|ödenecek*|yenileniyor*)",
+  "(çözüldü|çözülmüştür|giderildi|giderilmiştir|teslim edildi|teslim edilmiştir|kargoya verildi|kargoya verilmiştir|yola çıktı|yayına alındı|tamamlandı|tamamlanmıştır|onaylandı|onaylanmıştır|yeniden açıldı|hesabınıza yatırıldı)",
+  "(yanıt süresi|inceleme süresi|teslimat süresi|işlem süresi)",
+  "(açığız|hizmet vermekteyiz|hizmet veriyoruz|geçerlidir|geçerli|açıktır)", "(sürer|sürecek*|sürmesi beklen*)",
+]
+# Says where a date without a demand comes from.
+delivery = ["(kargo*|teslimat*|gönderi*|paket*|kurye*|sipariş*|teslim edil*|iade*|yola çıktı)"]
+sale = [
+  "(indirim*|kampanya*|fırsat*|kupon*|hediye*|promosyon*|ücretsiz kargo|bedava|çekiliş*|ödül*|kazan*|webinar*|bülten*|black friday|efsane cuma|muhteşem cuma|süper fiyat*|özel fiyat*|şok fiyat*|taksit fırsat*|sepette|outlet|tasarruf*|yeni sezon|yılbaşı fırsat*|avantaj*)",
+  "%", "(sadece|yalnızca) ~ (bugün|bugüne|bu hafta)",
+  "(stoklarla sınırlı|stoklar tükenmeden|tükenmeden|kaçırma|kaçırmayın)",
+  "(hemen|şimdi) ~ (satın al|sipariş ver|alışveriş*|incele|keşfet)",
+]
+answer_mail = [
+  "(bu e postayı|bu maili|bu mesajı|bu iletiyi|bu e postaya|bu maile|bu mesaja) ~ (yanıtla|yanıtlayın|yanıtlayınız|yanıtlayarak|cevapla|cevaplayın|cevaplayınız|cevaplayarak|cevap ver*|yanıt ver*|dönebilir*|dön*)",
+  "(e posta|mail|eposta) (ile|yoluyla|yolu ile|üzerinden|olarak|adresine|atın|atabilir*|at)",
+  "(doğrudan|direkt) ~ (yanıtla*|cevapla*)",
+]
+answer_panel = [
+  "(form*|portal*|panel*|e devlet|uygulama*|sistem*|internet şube*|müşteri panel*|hesabınız*|e nabız|e okul|uyap) (üzerinden|aracılığıyla|ile|içinden|yoluyla|kanalıyla|üstünden)",
+  "(formu|başvuru formunu|formunu) ~ (doldur*|kullan*)", "{form} ~~ ({imp}|yükle*|bildir*|onayla*|yanıtla*)",
+  "(kontrol edilme*|izlenme*|takip edilme*|okunma*) ~~ {form}",
+]
+see_file = [
+  "(ekte|ekteki|ektedir|ekli|ekinde|eklerde|ekler|ek 1|ek :|ekleri|ilişikte|ilişikteki|ekliyorum|ekledim)",
+  "(eki|ekini|ekteki dosyayı|eklentiyi) ~ (incele*|açın*|bakın*|kontrol*|gör*)",
+  "(ek olarak|ekte|ekli) ~ (gönder*|sun*|ilet*|bul*|paylaş*|yolla*)",
+]
+points_elsewhere = [
+  "(yeni|okunmamış|bekleyen) ~ (mesaj*|belge*|bildirim*|tebligat*|evrak*|doküman*|ekstre*) ~ (var|bulunmaktadır|bulunuyor|yüklendi|yüklenmiştir|geldi|mevcut*|iletildi|eklendi|gönderildi)",
+  "(e devlet*|internet şube*|portal*|panel*|uygulama*|hesabınız*|kutunuz*|uets*|e tebligat*|kep*|sistem*|posta kutunuz*) ~~ (mesaj*|belge*|bildirim*|tebligat*|evrak*|yazı*|karar*) ~~ (görüntüle*|bulun*|bekle*|yüklen*|iletil*|ulaş*|gönderil*|var)",
+  "(giriş yap*|oturum aç*) ~~ (oku*|görüntüle*|görebilir*|incele*|indir*|ulaşabilir*)",
+  "(mesaj*|belge*|tebligat*|evrak*|ekstre*|sonuç*|karar*) ~~ (görüntüleyebilirsiniz|görüntülemek için|okumak için|sizi bekliyor|erişime açıl*|sisteme yüklen*|okuyabilirsiniz)",
+]
+ended = [
+  "{case} ~~ (kapatıl<pas>|kapandı|kapanmıştır|çözüldü|çözülmüştür|çözümlendi|çözümlenmiştir|sonuçlandı|sonuçlandırıl<pas>|sonlandırıl<pas>|tamamlandı|tamamlanmıştır)",
+  "(kapatılan|kapanan|çözülen) ~ {case}", "{case} ~~ (kapatıyoruz|kapattık|kapatacağız)",
+]
+greeting = [
+  "^ (merhaba|merhabalar|selam|selamlar|sayın|değerli|sevgili|günaydın|iyi günler|iyi akşamlar|tünaydın|hey|selamünaleyküm|kıymetli|canım|hocam|abi|abla|sn)",
+]
+farewell = [
+  "(saygılar*|saygılarımla|saygılarımızla|sevgiler*|sevgilerimle|selamlar|kolay gelsin|iyi çalışmalar|iyi günler*|iyi akşamlar*|hoşça kal*|hoşçakal*|görüşmek üzere|görüşürüz|öpüyorum|öptüm|esen kalın|sağlıcakla kalın|en iyi dileklerimle)",
+  "(bilgilerinize sunarız|bilgilerinize arz*)", "(ekibi|ekibiniz|ailesi)",
+]
+courtesy = [
+  "(çok)? (teşekkürler|teşekkür ederim|teşekkür ederiz|teşekkür ediyoruz|teşekkür eder|sağ ol|sağol|sağ olun|sağolun|tşk|minnettarız)",
+  "(anlayışınız|sabrınız|ilginiz|iş birliğiniz|işbirliğiniz|desteğiniz|güveniniz|mesajınız|yanıtınız|cevabınız|yardımınız|bilgi|geri bildiriminiz|bizi tercih ettiğiniz) için ~ (teşekkür*|sağ ol*)?",
+  "(iyi|güzel|mutlu|keyifli|hayırlı|sağlıklı|huzurlu) ~ (günler|akşamlar|haftalar|hafta sonları|hafta sonu|tatiller|bayramlar|yıllar|seneler|yolculuklar|çalışmalar|geceler|işler|cumalar) ~ (dileriz|dilerim|dileriz|diler*)?",
+  "(kolay gelsin|geçmiş olsun|hayırlı olsun|başarılar|afiyet olsun|rica ederim|ne demek|önemli değil)",
+  "(memnuniyet duyarız|memnun olduk|sevindik|sevindim|yardımcı olabildiysek|umarız ~|umuyoruz ~|umarım ~)",
+  "(sorun*|talebiniz*|konu*|her şey) ~ (çözüldü|çözülmüştür|giderildi|halloldu|tamam)",
+  "(yanıtlarsanız|yanıtlayarak|cevap verirseniz|yanıtlamanız halinde) ~~ (yeniden aç*|tekrar aç*)",
+  "{thing} ~ (yeniden aktif*|tekrar aktif*|yeniden açıldı|tekrar açıldı|aktif edildi|engeli kaldırıldı|aktifleştirildi|yeniden erişilebilir*)",
+  "(hakkında|ile ilgili|konulu) ~ {case}",
+  "(destek|müşteri hizmetleri|teknik destek) (ekibi|ekibimiz|birimi|temsilcisi)",
+  "(talebiniz üzerine|isteğiniz üzerine|talebiniz doğrultusunda)",
+  "(konuştuğumuz gibi|anlaştığımız gibi|görüştüğümüz üzere|kararlaştırdığımız gibi|her zamanki gibi|söz verdiğim gibi|bildiğiniz gibi|bildiğiniz üzere)",
+  "(bu|bu e posta|bu mesaj|bu ileti) ~ otomatik*",
+  "(özür dileriz|özür dilerim|kusura bakmayın|kusura bakma|maalesef|üzgünüz|üzgünüm)",
+  "(başarıyla|bugün|iyi haber|güzel haber|tamam|tamamdır|her şey yolunda|elbette|tabii)",
+]
+# What the user ordered is no loss, and still worth a look.
+as_asked = [
+  "(iptal*|fesih*|silme*|kapatma*) (taleb*|isteğ*|başvuru*|dilekçe*) ~~ (aldık|alındı|alınmıştır|ulaştı|onaylandı|onaylıyoruz|işleme alın*|tamamlandı|tamamlanmıştır)",
+  "(talebiniz üzerine|isteğiniz üzerine|talebiniz doğrultusunda|isteğiniz doğrultusunda|talebinize istinaden) ~~ ({closed}|{locked}|{closing_we}|{locking_we})",
+  "(istediğiniz|talep ettiğiniz|istediğin|anlaştığımız|konuştuğumuz) (gibi|üzere) ~~ ({closed}|{locked}|{closing_we}|{locking_we})",
+  "({closed}|{locked}) ~ (talebiniz üzerine|isteğiniz üzerine)",
+  "(iptal ettiniz|sildiniz|kapattınız|sonlandırdınız|iptal ettin|sildin|kapattın)",
+]
+renews_itself = [
+  "otomatik (olarak)? ~ (yenilen*|uzatıl*|uzar|yenileyeceğiz)", "(yenilen*|uzatıl*) ~ otomatik*",
+  "otomatik yenileme* ~ (açık*|aktif*|etkin*)?", "(başarıyla) ~ (yenilendi|uzatıldı|yenilenmiştir|uzatılmıştır)",
+]
+no_action = [
+  "(herhangi bir|hiçbir|başka) ~ (işlem*|şey) ~ (yapmanıza|yapmana|yapmanız) ~ (gerek yok*|gerekmez|gerekmiyor|gerekmemektedir|gerek bulunma*)",
+  "(yapmanız gereken|yapman gereken) ~ (bir şey|herhangi bir işlem|işlem) ~ (yok*|bulunma*)",
+  "(bir şey|işlem) yapmanıza gerek yok*", "sizden ~ (beklenen|istenen) ~ (yok*)",
+]
+# Beside one of the user's own servers these words are a loss.
+locked = ["{locked}", "{locking_we}", "{closed}", "(hala|hâlâ) (kapalı|erişilemiyor|ulaşılamıyor)"]
+in_quote = [
+  "(cevaplar*|yanıtlar*|yorumlar*|notlar*) ~ (aşağıda*|satır aralarında|kırmızı*|mavi*|metin içinde*|altında|altına|altta*)",
+  "(aşağıda|aşağıya) ~ (cevapla*|yanıtla*|yazdım|ekledim|bak*)", "(aşağıya|aşağıdaki maile|alttaki maile) bak*",
+  "^ (aşağıda|bkz aşağıda)",
+]
+condition = [
+  "eğer", "takdirde", "halinde", "durumunda", "olursa", "kadar", "yoksa", "aksi", "*ecek", "*acak", "*ecektir",
+  "*acaktır", "*ebilir", "*abilir", "*mezseniz", "*mazsanız", "gerek*", "*irse", "*ırsa", "önce", "otomatik",
+]
+receipt = [
+  "(talebiniz*|mesajınız*|e postanız*|başvurunuz*|şikayetiniz*|bildiriminiz*|sorunuz*|dilekçeniz*|evrakınız*|belgeniz*|özgeçmişiniz*|destek talebiniz*) ~~ (aldık|alındı|alınmıştır|ulaştı|ulaşmıştır|kaydedildi|kaydedilmiştir|oluşturuldu|oluşturulmuştur|kayda alın*|işleme alın*|iletildi|iletilmiştir)",
+  "(bizimle iletişime geçtiğiniz|bize ulaştığınız|bize yazdığınız|mesajınız|ilginiz|başvurunuz) için teşekkür*",
+  "(kayıt|talep) numaranız ~",
+]
+receipt_promise = [
+  "(dönüş yapacağız|döneceğiz|yanıtlayacağız|yanıt vereceğiz|cevaplayacağız|iletişime geçeceğiz|iletişime geçilecektir|dönüş yapılacaktır|dönüş sağlanacaktır|incelenecektir|değerlendirilecektir|yanıtlanacaktır)",
+  "(en kısa sürede|en kısa zamanda|iş günü içinde|saat içinde) ~ (dön*|yanıt*|cevap*|iletişim*|değerlendir*|incele*)",
+  "otomatik ~ (yanıt*|cevap*|mesaj*|e posta*|bildirim*|ileti*|oluşturul*|gönderil*)",
+  "(talep|kayıt|başvuru|bilet|referans) (numara*|no)",
+]
+automatic_reply = [
+  "otomatik (yanıt|cevap|yanıtlama|mesaj|ileti)", "(ofis dışında|ofis dışı|izinde|tatilde) (yanıt*|mesaj*|bildirim*)",
+  "(autoreply|otoyanıt)",
+]
+automatic_note = [
+  "(bu) ~ otomatik ~ (yanıt*|cevap*|mesaj*|ileti*|e posta*|bildirim*)",
+  "(bu) ~ (yanıt|cevap|mesaj|ileti|e posta) ~ otomatik ~ (gönderil<pas>|oluşturul<pas>)",
+  "otomatik olarak ~ (gönderil<pas>|oluşturul<pas>|üretil<pas>)",
+]
+absence = [
+  "(ofis dışında*|ofiste değilim|ofiste olmayacağım|izindeyim|izinliyim|izinde olacağım|izinde olduğum*|yıllık izindeyim|yıllık izinde*|tatildeyim|doğum izninde*|raporluyum|seyahatteyim|şehir dışındayım|yurt dışındayım)",
+  "(döneceğim|dönmüş olacağım|ofise dönüş*|geri döneceğim|işe dönüş*|tekrar ofiste*)",
+  "(e postalarıma|maillerime) ~ (sınırlı|kısıtlı) ~", "(artık) ~ (çalışmıyorum|çalışmamaktadır|çalışmıyor)",
+  "(sınırlı|kısıtlı) erişim* ~ (olacak*|var)", "(tarihleri arasında|süresince) ~ (izin*|ofis*|tatil*)",
+]
+case_label = [
+  "(talep|destek talebi|bilet|ticket|dosya|kayıt|başvuru|sipariş|şikayet|vaka|olay|referans|takip|arıza kayıt|sayı|evrak|esas|işlem|poliçe|hasar|müşteri) (no|numarası|numaranız|nosu|id|nr)?",
+  "(dosya no|esas no|sayı|ref|referans no|abuse id|takip no|hasar dosya no|konu no)",
+]
+reply_prefix = ["re", "ynt", "yan", "cvp", "ilt", "yanıt"]
+within = [
+  "(önümüzdeki|gelecek|sonraki|ilk|takip eden|izleyen)", "(en geç|en fazla|azami|en çok|maksimum) (önümüzdeki)?",
+  "(son|yalnızca|sadece|sadece son) ~ (kalan)?",
+  "(kalan süre|kalan süreniz|süreniz|kalan gün|süre) (:|yalnızca|sadece)?", "(tebliğ*|teslim*) ~ itibaren (en geç)?",
+  "(bitmesine|dolmasına|bitimine|sona ermesine) (sadece|yalnızca|son)?",
+]
+left = [
+  "(içinde|içerisinde|zarfında|içerisine|sonra|sonunda|sonrasında)", "(kaldı|kalmıştır|kaldı*|kala|kalıyor)",
+  "(süreniz|süre|süreyle|süresi|süreniz var|süresi içinde|süre içinde|süreniz bulunmaktadır|vaktiniz var)",
+  "(geçmeden|dolmadan)",
+]
+by = [
+  "en geç",
+  "(son ödeme|son başvuru|son teslim|son kayıt|son katılım|son itiraz|son kullanma|son teslimat|son yenileme|son iptal|son yanıt|teslim|ödeme|vade) (tarihi|tarihimiz|tarihiniz|günü|tarih|gün) ~",
+  "(son ödeme|son başvuru|son teslim|son kayıt|son katılım|son itiraz|son yanıt|son kullanma|ödeme|vade|teslim) (tarihi|tarihiniz|tarih|günü|gün) (:)?",
+  "(son gün|son tarih|son günü|son tarihi|son tarihimiz|vade|vadesi|vadeniz|termin) (:)?", "(en son|en geç) (:)?",
+]
+by_after = [
+  "(kadar|dek|değin)", "(a|e|ya|ye|ı|na|ne) (kadar|dek|değin)",
+  "(tarihine|tarihi|günü|gününe|akşamına|akşamı|sabahına|sabahı|saatine|ayına|yılına|günü saatine) (kadar|dek|değin)",
+  "(günü|tarihi|tarihinde|gününün|tarihli) (mesai|mesai saati|gün) (bitimine|sonuna) (kadar|dek)",
+  "mesai (bitimine|sonuna|saati bitimine|saatleri sonuna) (kadar|dek)",
+  "(günü|tarihi) (sonuna|akşamına|mesai bitimine) (kadar|dek)", "(tan|ten|dan|den|ndan|nden) (önce|evvel)",
+  "(tarihinden|gününden|ayından|saatinden) (önce|evvel)", "önce", "öncesinde",
+  "(pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar) (gününe|günü|akşamına)? ~? (kadar|dek)",
+  "(son gün|son tarih|son gündür)", "(akşam|sabah|öğlen|öğle|akşama|sabaha|öğlene) kadar",
+  "(tarihinin|gününün|nın|nin|nun) sonuna kadar", "e kadar en geç",
+]
+ends = [
+  "(bitiş tarihi|sona erme tarihi|geçerlilik tarihi|fesih tarihi|kesinti tarihi|kesim tarihi|geçerlilik süresi) (:)?",
+  "(tarih|başlangıç) :", "(sona eriyor|sona erecek|bitiyor|doluyor) :",
+]
+called_off = [
+  "(planlanan|yapılacak|olan|yapılması planlanan|tarihindeki|tarihli|günkü|düzenlenecek) ~~ (iptal*|ertelen*|yapılmayacak*|ileri bir tarihe*)",
+  "(toplantı*|etkinlik*|konser*|ders*|görüşme*) ~~ (ertelen*|yapılmayacak*|iptal edil<pas>)",
+]
+today = [
+  "(bugün|bugüne|bugünün|bu akşam|bu gece|bu akşama|bu sabah)", "bugün (akşam|öğleden sonra|içinde|akşama|mesai)",
+]
+tomorrow = ["(yarın|yarına|yarınki)", "yarın (sabah|akşam|öğlen|öğleden sonra|sabaha|akşama)"]
+after_tomorrow = ["(öbür gün|öbür güne|ertesi gün|yarından sonraki gün)"]
+day_end = [
+  "(gün|günün|mesai|mesainin|iş günü|mesai saati) (sonu|sonuna|bitimi|bitimine)",
+  "(mesai|bugünün) (sonunda|bitiminde)", "gece yarısı*", "(bugün|aynı) gün içinde", "gün içerisinde",
+  "(akşama|akşam) kadar",
+]
+week_end = [
+  "(hafta|haftanın|bu hafta|bu haftanın) (sonu|sonuna|sonunda)", "bu hafta (içinde|içerisinde)", "haftasonu*",
+]
+month_end = ["(ay|ayın|bu ay|bu ayın) (sonu|sonuna|sonunda)", "bu ay (içinde|içerisinde)"]
+year_end = ["(yıl|yılın|sene|bu yılın) (sonu|sonuna|sonunda)", "yılsonu*", "yılbaşına"]
+
+# Single words from here on.
+[tokens]
+no = ["hiçbir", "asla", "hiç", "kesinlikle", "olmaksızın", "yok"]
+helper = ["bir", "zaman", "herhangi", "şekilde", "biri", "da", "de"]
+small = [
+  "biz", "ben", "siz", "sen", "size", "sana", "bize", "bana", "bizi", "beni", "sizi", "seni", "sizin", "bizim",
+  "benim", "ve", "veya", "ya", "da", "de", "ki", "ile", "için", "bu", "şu", "o", "şimdi", "burada", "artık", "olarak",
+  "gibi", "daha", "çok", "en", "bir", "mi", "no", "nr", "id", "re", "ama", "fakat", "ancak", "sonra", "tarafından",
+  "başarıyla", "ilgili", "hakkında", "göre", "ne", "her", "saat", "tarihinde", "günü",
+]
+purpose = ["için", "adına"]
+next = ["önümüzdeki", "gelecek", "haftaya"]
+this = ["bu", "önümüzdeki", "gelecek", "günü", "en", "geç", "tarihi", "tarihinde", "haftaya", "saat"]
+into = ["için", "ile", "hakkında", "karşı", "üzerinden", "yönelik"]
+cause = ["nedeniyle", "dolayı", "sebebiyle", "yüzünden", "çünkü", "sonucunda", "ötürü"]
+ago = ["önce", "evvel", "öncesinde", "önceki", "önceden"]
+at = ["saat", "saati", "saatleri", "günü", "akşamı", "sabahı", "arası", "arasında", "ile", "tarihinde"]
+end = ["sonu", "sonuna"]
+minute = ["dakika*", "dk"]
+hour = ["saat", "saatlik", "saatte", "saatiniz", "sa"]
+day = ["gün", "günü", "günde", "günlük", "gündür", "gününüz", "günün"]
+week = ["hafta", "haftada", "haftalık", "haftanın"]
+month = ["ay", "ayda", "aylık", "ayın"]
+year = ["yılı", "yılının", "yılında", "senesi"]
+working = ["iş", "işgünü", "mesai"]
+filler = ["takvim", "tam", "tane", "çalışma", "adet", "kısa", "art", "arda"]
+weekdays = [
+  "pazartesi|pazartesiye|pazartesiden|pazartesinin|pazartesileri|pzt", "salı|salıya|salıdan|salının|salıları|sal",
+  "çarşamba|çarşambaya|çarşambadan|çarşambanın|çarşambaları|çar",
+  "perşembe|perşembeye|perşembeden|perşembenin|perşembeleri|per", "cuma|cumaya|cumadan|cumanın|cumaları|cum",
+  "cumartesi|cumartesiye|cumartesiden|cumartesinin|cumartesileri|cmt", "pazar|pazara|pazardan|pazarın|pazarları|paz",
+]
+months = [
+  "ocak|ocak'a|ocak'ta|ocak'tan|ocak'ın|ocak'ı|ocağa|ocağın|oca",
+  "şubat|şubat'a|şubat'ta|şubat'tan|şubat'ın|şubat'ı|şub", "mart|mart'a|mart'ta|mart'tan|mart'ın|mart'ı|mrt",
+  "nisan|nisan'a|nisan'da|nisan'dan|nisan'ın|nisan'ı|nis", "mayıs|mayıs'a|mayıs'ta|mayıs'tan|mayıs'ın|mayıs'ı|may",
+  "haziran|haziran'a|haziran'da|haziran'dan|haziran'ın|haziran'ı|haz",
+  "temmuz|temmuz'a|temmuz'da|temmuz'dan|temmuz'un|temmuz'u|tem",
+  "ağustos|ağustos'a|ağustos'ta|ağustos'tan|ağustos'un|ağustos'u|ağu",
+  "eylül|eylül'e|eylül'de|eylül'den|eylül'ün|eylül'ü|eyl", "ekim|ekim'e|ekim'de|ekim'den|ekim'in|ekim'i|eki",
+  "kasım|kasım'a|kasım'da|kasım'dan|kasım'ın|kasım'ı|kas",
+  "aralık|aralık'a|aralık'ta|aralık'tan|aralık'ın|aralık'ı|aralığa|aralığın|ara",
+]
+ordinal = ["ayının"]
+numbers = ["bir|tek", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "on"]
+tens = ["kırk"]
+# A span after these belongs to its own sentence: "yaklaşık on dakika".
+loose = ["yaklaşık", "ortalama", "ilk", "en", "son"]
+noon = ["öğlen", "öğle", "öğlene", "öğleye"]
+before_noon = ["öö"]
+after_noon = ["ös"]
+day_mark = ["ine", "sine", "üne", "una"]
+through = ["ile", "ila", "den", "dan"]
+price = ["başına", "tl"]
+alarm = ["kritik", "hata", "arıza", "kesinti", "alarm", "sorun", "uyarı", "erişilemiyor", "ulaşılamıyor", "çöktü"]
+abbreviations = [
+  "no", "nr", "sn", "dr", "prof", "doç", "av", "cad", "sok", "sk", "mah", "apt", "blv", "bul", "kat", "tel", "gsm",
+  "dk", "vb", "vs", "vd", "bkz", "örn", "yy", "a.ş", "ltd", "şti", "san", "tic", "t.c", "m.ö", "ykl", "maks", "min",
+  "öğr", "gör", "müd", "bşk", "yrd", "oca", "şub", "mar", "nis", "may", "haz", "tem", "ağu", "eyl", "eki", "kas",
+  "ara", "s.g.k", "k.v.k.k", "d", "std", "ecz", "uzm", "op", "mh", "cd", "mük", "md", "ör", "ing", "alm", "hz", "hst",
+  "say", "yön", "işl",
+]
+
+[tokens.more_numbers]
+"15" = "onbeş"
+"20" = "yirmi"
+"30" = "otuz"

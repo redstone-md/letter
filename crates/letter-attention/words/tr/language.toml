@@ -5,6 +5,14 @@ name = "Turkish"
 trust = "partial"
 # Languages that Letter does not have look like this one.
 has_lookalikes = true
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim",
+  "kasım", "aralık",
+]
+weekdays = [
+  "pazartesi", "salı", "çarşamba", "perşembe", "cuma", "cumartesi", "pazar",
+]
 # Every letter outside a to z, small.
 letters = "âçğıîöşüû"
 # The most frequent words of the language, the most frequent first.
@@ -31,7 +39,24 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "hesabınız", "hesap", "fatura", "faturanız", "ödeme", "sipariş", "siparişiniz", "sözleşme",
-  "teslimat", "randevu", "engellenecek", "askıya", "iptal", "vade", "hatırlatma", "onay",
-  "abonelik", "kapatılacak", "silinecek",
+  "hesap", "hesabınız", "hesabınıza", "hesabınızın", "fatura", "faturanız", "faturası", "ödeme",
+  "ödemeniz", "tutar", "tutarı", "tarihi", "tarihinde", "sipariş", "siparişiniz", "sözleşme",
+  "sözleşmeniz", "teslimat", "kargo", "kargonuz", "randevu", "randevunuz", "engellendi", "askıya",
+  "durduruldu", "kapatıldı", "silindi", "iptal", "son", "uyarı", "hatırlatma", "onay", "onayı",
+  "bilgilendirme", "bildirim", "duyuru", "abonelik", "aboneliğiniz", "borç", "borcu", "borcunuz",
+  "ücret", "aidat", "gönderi", "talep", "talebiniz", "başvuru", "başvurunuz", "belge", "belgeler",
+  "ekte", "rezervasyon", "kayıt", "kaydı", "sigorta", "poliçe", "poliçeniz", "alan", "adı",
+  "şifre", "parola", "sunucu", "sunucunuz", "erişim", "hizmet", "yedek", "yedekleme", "alınamadı",
+  "başarısız", "hata", "reddedildi", "yatırılması", "ödenmemiş", "gecikmiş", "kira", "toplantı",
+  "saygılarımızla", "saygılarımla", "sayın", "merhaba", "selam", "şikayet", "karar", "mahkeme",
+  "icra", "tebligat", "tl", "müşteri", "destek", "dosya", "dosyanız",
+]
+# What people answer in a word or two.
+answers = [
+  "evet", "hayır", "tamam", "olur", "olmaz", "peki", "tabii", "tabi", "teşekkürler", "teşekkür",
+  "ederim", "sağol", "sağ", "ol", "eyvallah", "lütfen", "ok", "okey", "anladım", "anlaştık",
+  "uygun", "uygundur", "onaylıyorum", "kabul", "süper", "harika", "güzel", "iyi", "günler",
+  "merhaba", "selam", "selamlar", "görüşürüz", "yaptım", "yapıldı", "gönderdim", "hallettim",
+  "geliyorum", "gelirim", "gelemem", "size", "de", "sana", "aynen", "yok", "var", "öptüm", "rica",
+  "kolay", "gelsin",
 ]
