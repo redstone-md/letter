@@ -14,10 +14,13 @@ pub struct Output(PathBuf);
 
 impl Output {
     pub fn new(chosen: Option<PathBuf>) -> Self {
-        Self(chosen.unwrap_or_else(|| {
-            let name = Local::now().format("letter-dry-run-%Y-%m-%d-%H%M.html");
-            AppPaths::downloads_dir().join(name.to_string())
-        }))
+        let folder = match chosen {
+            Some(file) if !file.is_dir() => return Self(file),
+            Some(folder) => folder,
+            None => AppPaths::downloads_dir(),
+        };
+        let name = Local::now().format("letter-dry-run-%Y-%m-%d-%H%M.html");
+        Self(folder.join(name.to_string()))
     }
 
     pub fn path(&self) -> &Path {
@@ -29,7 +32,9 @@ impl Output {
         if let Some(folder) = self.0.parent() {
             fs::create_dir_all(folder)?;
         }
-        let next = self.0.with_extension("part");
+        let mut next = self.0.clone().into_os_string();
+        // Added, so that it is no file of the user with another ending.
+        next.push(".part");
         fs::write(&next, page)?;
         fs::rename(&next, &self.0)
     }
@@ -43,7 +48,11 @@ impl Output {
         } else {
             "xdg-open"
         };
-        let opened = Command::new(opener)
+        let mut command = Command::new(opener);
+        // A browser that starts here must outlive Ctrl+C in the terminal.
+        #[cfg(unix)]
+        std::os::unix::process::CommandExt::process_group(&mut command, 0);
+        let opened = command
             .arg(&self.0)
             .stdin(Stdio::null())
             .stdout(Stdio::null())

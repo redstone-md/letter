@@ -66,7 +66,7 @@ fn row(finding: &MailboxFinding) -> String {
     let oldest = finding.oldest.map(|date| DateLabel::new(date).short());
     format!(
         "<tr><th scope=\"row\">{address}</th><td>{read}</td>{cases}{unclear}\
-         <td>{oldest}</td><td>{servers}</td></tr>",
+         <td class=\"when\">{oldest}</td><td>{servers}</td></tr>",
         address = foreign(&finding.account.address),
         read = escape(&read_words(finding)),
         cases = count(finding.needs_me),

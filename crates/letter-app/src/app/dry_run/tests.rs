@@ -76,10 +76,8 @@ impl Bench {
 
     async fn read(&self) -> Outcome {
         let limit = Duration::from_secs(60);
-        let outcome = self
-            .engine
-            .read(&self.mailboxes, limit, std::future::pending(), || {});
-        outcome.await.expect("a run")
+        let never = std::future::pending();
+        self.engine.read(&self.mailboxes, limit, never, || {}).await
     }
 
     fn findings(&self, ended: Ended) -> Findings {
@@ -118,6 +116,7 @@ async fn a_dry_run_finds_the_ticket_and_leaves_the_server_as_it_was() {
     let lines: usize = unclear.days.iter().map(|day| day.lines).sum();
     assert!(lines > 0 && lines <= unclear.mails.len());
     assert_eq!(unclear.days.iter().map(|day| day.cases).sum::<usize>(), 1);
+    assert!(findings.cost.tally.first_find.is_some());
     assert!(findings.cost.downloaded > 0 && findings.cost.mail_file > 0);
 
     // Nothing of the mail stays in Letter, whose own files are as before.
@@ -138,13 +137,19 @@ async fn the_report_repeats_mail_only_when_asked() {
     deliver_all(&server);
     let bench = Bench::new(&server);
     let outcome = bench.read().await;
-    let findings = bench.findings(outcome.ended);
+    let mut findings = bench.findings(outcome.ended);
 
     let names = page(&findings, &Problems::default(), Detail::Names);
-    let text = page(&findings, &Problems::default(), Detail::Text);
+    findings.ended = Some(Ended::Failed);
+    let problems = Problems {
+        missing: 2,
+        faults: vec!["the disk is full".into()],
+    };
+    let text = page(&findings, &problems, Detail::Text);
 
     assert!(names.contains("Host Nord") && names.contains(LOCKED));
     assert!(!names.contains(TICKET) && !names.contains("may be locked"));
+    assert!(!names.contains("What went wrong") && text.contains("the disk is full"));
     assert!(text.contains(TICKET) && text.contains("may be locked"));
     for page in [&names, &text] {
         // A stranger calls himself `<img src=…>`.
@@ -198,7 +203,7 @@ async fn a_run_that_is_stopped_still_tells_what_it_found() {
     let limit = Duration::from_secs(60);
 
     let outcome = bench.engine.read(&bench.mailboxes, limit, has_mail, || {});
-    let outcome = outcome.await.expect("a run");
+    let outcome = outcome.await;
 
     assert_eq!(outcome.ended, Ended::Stopped);
     let findings = bench.findings(outcome.ended);

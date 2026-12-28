@@ -12,6 +12,7 @@ dry_run:
     partly: "Everything that can be read now was read. Some mail is missing, see the mailboxes."
     time_is_up: "The time was up before everything was read. Older mail is missing."
     stopped: "You stopped before everything was read. Older mail is missing."
+    failed: "Letter could not go on, see what went wrong below. Mail may be missing."
   tile:
     cases:
       one: "open case"

@@ -20,6 +20,7 @@ pub fn head(findings: &Findings, detail: Detail) -> String {
         Some(Ended::Complete) => t!("dry_run.state.partly"),
         Some(Ended::TimeIsUp) => t!("dry_run.state.time_is_up"),
         Some(Ended::Stopped) => t!("dry_run.state.stopped"),
+        Some(Ended::Failed) => t!("dry_run.state.failed"),
     };
     let holds = match detail {
         Detail::Names => t!("dry_run.holds_names"),
@@ -57,7 +58,8 @@ pub fn tiles(findings: &Findings) -> String {
         Some(time) => t!("dry_run.tile.first_find", time = cost::length(time)),
         None => t!("dry_run.tile.no_find"),
     };
-    let is_too_much = unclear.daily() > MOST_LINES as f64;
+    // One such day is enough: the average hides it.
+    let is_too_much = worst > MOST_LINES;
     let mailboxes_note = if read < total {
         t!("dry_run.tile.not_all")
     } else {

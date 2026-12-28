@@ -6,7 +6,9 @@ use std::{
 };
 
 use letter_attention::{Place, PortError};
-use letter_mail::{AnalysisRecord, Intake, Origin, PendingMessage};
+use letter_mail::{
+    AnalysisRecord, Intake, MailError, MailStore, Origin, PendingMessage, PlaceCount,
+};
 
 /// What the analyses of fresh mail cost. A message is seen up to three times:
 /// its headers, an excerpt, and all of it.
@@ -40,6 +42,19 @@ impl Meter {
         *self.locked()
     }
 
+    /// Notes the first mail that needs the user. The stores tell it, because
+    /// mail is judged again once the name of its server is learnt.
+    pub fn look(&self, store: &MailStore) -> Result<(), MailError> {
+        if self.locked().first_find.is_some() {
+            return Ok(());
+        }
+        let is_found = |count: &PlaceCount| count.place == Place::NeedsMe && count.total > 0;
+        if store.place_counts(None)?.iter().any(is_found) {
+            self.locked().first_find = Some(self.elapsed());
+        }
+        Ok(())
+    }
+
     pub fn elapsed(&self) -> Duration {
         self.started.elapsed()
     }
@@ -66,9 +81,6 @@ impl Intake for Meter {
         tally.time += start.elapsed();
         let bytes: usize = record.records.iter().map(|fact| fact.value.len()).sum();
         tally.fact_bytes += bytes as u64;
-        if record.place == Place::NeedsMe && !message.outgoing && tally.first_find.is_none() {
-            tally.first_find = Some(self.started.elapsed());
-        }
         Ok(record)
     }
 

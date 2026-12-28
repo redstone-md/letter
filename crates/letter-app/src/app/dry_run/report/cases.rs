@@ -75,7 +75,7 @@ fn row(case: &CaseRow, now: DateTime<Utc>, detail: Detail) -> String {
     format!(
         "<tr><td><span class=\"due {shape}\">{due}</span></td>\
          <td>{who}<br><small>{party}</small></td><td>{why}{text}</td>\
-         <td>{mailbox}</td><td>{since}</td><td class=\"number\">{mails}</td></tr>",
+         <td>{mailbox}</td><td class=\"when\">{since}</td><td class=\"number\">{mails}</td></tr>",
         due = escape(&due.words()),
         who = foreign(&case.who),
         party = foreign(party),

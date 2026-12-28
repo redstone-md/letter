@@ -8,7 +8,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use anyhow::bail;
+use anyhow::{Context, bail};
 use clap::Args;
 use letter_accounts::{Account, AccountRepository, KeyringSecretStore, SplitSecretStore};
 use letter_core::{AppPaths, TomlFile};
@@ -33,6 +33,7 @@ mod meter;
 mod output;
 mod report;
 mod scratch;
+mod stop;
 #[cfg(all(test, target_os = "linux"))]
 mod tests;
 mod watch;
@@ -50,7 +51,8 @@ pub struct Options {
     #[arg(long, value_name = "ADDRESS")]
     mailbox: Vec<String>,
     /// Stop reading after so many minutes and report what is known by then.
-    #[arg(long, value_name = "MINUTES", default_value_t = 120)]
+    #[arg(long, value_name = "MINUTES", default_value_t = 120,
+        value_parser = clap::value_parser!(u64).range(1..=1440))]
     minutes: u64,
     /// The language of the report. Without it, that of Letter.
     #[arg(long, value_parser = ["en", "ru"])]
@@ -92,7 +94,7 @@ pub fn run(options: &Options) -> anyhow::Result<()> {
         output: Output::new(options.report.clone()),
         detail,
     };
-    let limit = Duration::from_secs(options.minutes.saturating_mul(60));
+    let limit = Duration::from_secs(options.minutes * 60);
     runtime.block_on(run.finish(limit, !options.no_open))
 }
 
@@ -126,6 +128,7 @@ struct DryRun {
 
 impl DryRun {
     async fn finish(self, limit: Duration, is_shown: bool) -> anyhow::Result<()> {
+        let stop = stop::asked();
         self.report(None)?;
         say(&t!(
             "dry_run.console.start",
@@ -149,10 +152,7 @@ impl DryRun {
                 }
             }));
         };
-        let outcome = self
-            .engine
-            .read(&self.mailboxes, limit, interrupted(), tick);
-        let outcome = outcome.await?;
+        let outcome = self.engine.read(&self.mailboxes, limit, stop, tick).await;
         if let Some(writing) = writing {
             // An older version must not replace the last one.
             writing.await?;
@@ -174,7 +174,8 @@ impl DryRun {
             faults: outcome.faults,
         });
         self.output
-            .write(&report::page(&findings, &problems, self.detail))?;
+            .write(&report::page(&findings, &problems, self.detail))
+            .with_context(|| self.output.path().display().to_string())?;
         let total: u64 = findings.mailboxes.iter().map(|it| it.remote).sum();
         if ended.is_none() && total > 0 {
             say(&t!(
@@ -186,21 +187,6 @@ impl DryRun {
         }
         Ok(())
     }
-}
-
-/// Ends with Ctrl+C. The report is still written then.
-async fn interrupted() {
-    if tokio::signal::ctrl_c().await.is_err() {
-        // Without a console there is nobody to press it.
-        std::future::pending::<()>().await;
-    }
-    say(&t!("dry_run.console.stopping"));
-    // Whoever presses it again does not want to wait. The next run cleans up.
-    tokio::spawn(async {
-        if tokio::signal::ctrl_c().await.is_ok() {
-            std::process::exit(130);
-        }
-    });
 }
 
 /// Nobody has to read along, so a closed output is no error.

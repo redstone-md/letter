@@ -6,7 +6,8 @@ use futures::{StreamExt, channel::mpsc};
 use letter_accounts::{Account, AccountRepository, Credentials, SecretStore};
 use letter_core::{AppPaths, TomlFile};
 use letter_mail::{
-    AccountSync, DnsServers, LocalSignatureCheck, MailStore, Pace, SignatureVerifier, SyncServices,
+    AccountSync, DnsServers, LocalSignatureCheck, MailError, MailStore, Pace, SignatureVerifier,
+    SyncServices,
 };
 use letter_settings::Settings;
 use letter_work::WorkStore;
@@ -26,7 +27,7 @@ use crate::app::{
     gateway::OnlineGateway,
     services::Services,
     spam_filter::SpamFilter,
-    triage::{Balance, Caretaker, Crew, Desk, DeskEvent, Errand, Fault},
+    triage::{Balance, Caretaker, Crew, Desk, DeskEvent, Errand},
 };
 use crate::shared::errors::describe;
 
@@ -42,6 +43,8 @@ pub enum Ended {
     Complete,
     TimeIsUp,
     Stopped,
+    /// The program itself could not go on.
+    Failed,
 }
 
 /// Everything below the report.
@@ -107,7 +110,7 @@ impl Engine {
         limit: Duration,
         stop: impl Future<Output = ()>,
         mut tick: impl FnMut(),
-    ) -> Result<Outcome, Fault> {
+    ) -> Outcome {
         let (errands, inbox) = unbounded_channel();
         let (told, mut events) = mpsc::unbounded();
         let caretaker = tokio::spawn(self.caretaker(inbox, told).run());
@@ -117,14 +120,16 @@ impl Engine {
         looks.set_missed_tick_behavior(MissedTickBehavior::Delay);
         let end = sleep_until(Instant::now() + limit);
         tokio::pin!(stop, end);
-        let ended = loop {
+        let mut ended = loop {
             tokio::select! {
-                _ = looks.tick() => {
-                    if self.watch.is_over(&self.store)? {
-                        break Ended::Complete;
+                _ = looks.tick() => match self.look() {
+                    Ok(true) => break Ended::Complete,
+                    Ok(false) => tick(),
+                    Err(error) => {
+                        note(&mut faults, DeskEvent::Failed(error.into()));
+                        break Ended::Failed;
                     }
-                    tick();
-                }
+                },
                 Some(event) = events.next() => note(&mut faults, event),
                 () = &mut end => break Ended::TimeIsUp,
                 () = &mut stop => break Ended::Stopped,
@@ -141,16 +146,34 @@ impl Engine {
             tracing::error!(%error, "the caretaker broke off");
         }
         let desk = self.desk.clone();
-        let balance = spawn_blocking(move || desk.finish()).await;
-        let balance = balance.map_err(|_| letter_mail::MailError::Interrupted)??;
+        let (meter, store) = (self.meter.clone(), self.store.clone());
+        let finish = move || {
+            let balance = desk.finish()?;
+            meter.look(&store)?;
+            Ok(balance)
+        };
+        let balance = spawn_blocking(finish).await;
+        let balance = balance.unwrap_or_else(|_| Err(MailError::Interrupted.into()));
+        // What was found by then is told all the same.
+        let balance = balance.unwrap_or_else(|fault| {
+            ended = Ended::Failed;
+            note(&mut faults, DeskEvent::Failed(fault));
+            Balance::default()
+        });
         while let Ok(event) = events.try_recv() {
             note(&mut faults, event);
         }
-        Ok(Outcome {
+        Outcome {
             ended,
             balance,
             faults,
-        })
+        }
+    }
+
+    /// Whether nothing is left to read.
+    fn look(&self) -> Result<bool, MailError> {
+        self.meter.look(&self.store)?;
+        self.watch.is_over(&self.store)
     }
 
     /// The servers as the background work gets them.
