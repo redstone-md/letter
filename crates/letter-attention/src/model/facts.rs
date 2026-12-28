@@ -1,3 +1,5 @@
+use std::ops::Not;
+
 use letter_core::{CalendarPart, DeliveryFailure, Gap};
 use serde::{Deserialize, Serialize};
 
@@ -16,19 +18,26 @@ pub struct Facts {
     pub sender: SenderFacts,
     pub text: TextFacts,
     /// One for each displayed alternative.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub prints: Vec<TextPrint>,
     /// To, Cc or the delivery headers name one of the user's addresses, or the
     /// message arrived with none of them (Bcc, list alias).
+    #[serde(default, skip_serializing_if = "Not::not")]
     pub is_addressed_to_me: bool,
     pub recipients: u32,
+    #[serde(default, skip_serializing_if = "Not::not")]
     pub is_bulk: bool,
     /// The date of the user's own message that this one answers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub answers: Option<chrono::DateTime<chrono::Utc>>,
     /// The part that counts, if there are several.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub appointment: Option<CalendarPart>,
     /// A bounce, and whether it names a message the user sent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub failure: Option<(DeliveryFailure, bool)>,
     /// Not empty means: never Quiet and never ordinary.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub gaps: Vec<Gap>,
 }
 
@@ -61,8 +70,10 @@ pub struct SenderFacts {
     pub proof: Proof,
     pub relation: Relation,
     /// Came through an address the user marked as an own forwarder.
+    #[serde(default, skip_serializing_if = "Not::not")]
     pub is_forwarded_by_me: bool,
     /// Reply-To leads to another organisation than From.
+    #[serde(default, skip_serializing_if = "Not::not")]
     pub answers_go_elsewhere: bool,
 }
 
@@ -71,11 +82,14 @@ pub struct SenderFacts {
 pub struct TextFacts {
     /// `None` when the text is too short or in another language. Such a text
     /// never becomes known by repetition.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub language: Option<Language>,
     /// It is certainly in a language without rules.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Not::not")]
     pub is_foreign: bool,
     /// In the order of the text.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub findings: Vec<Finding>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub automatic: Option<AutomaticAnswer>,
 }

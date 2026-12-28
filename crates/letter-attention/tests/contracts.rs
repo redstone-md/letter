@@ -2,10 +2,10 @@
 
 use letter_attention::{
     CaseChange, Facts, Finding, Loss, MailKind, OrganisationId, Party, Place, Placement, Proof,
-    Reason, ReasonValue, Relation, Rule, SenderFacts, Standing, TextFacts, UnclearGroup, What,
-    read_records, write_records,
+    Reason, ReasonValue, Relation, Rule, SenderFacts, Standing, TextFacts, TextKey, TextPrint,
+    UnclearGroup, What, read_records, write_records,
 };
-use letter_core::{FactRecord, SectionKind, SourceRange, TextPart};
+use letter_core::{AlternativeKind, FactRecord, SectionKind, SourceRange, TextPart};
 
 const SOURCE: SourceRange = SourceRange {
     part: TextPart::Plain,
@@ -36,7 +36,18 @@ fn analysis() -> (Facts, Placement) {
             }],
             ..TextFacts::default()
         },
-        prints: Vec::new(),
+        prints: vec![TextPrint {
+            part: AlternativeKind::Plain,
+            key: TextKey("a".into()),
+            party: party.clone(),
+            subject_mask: "Notice".into(),
+            sentences: vec![1, u64::MAX],
+            pictures: Vec::new(),
+            link_domains: Vec::new(),
+            file_types: Vec::new(),
+            picture_sizes: Vec::new(),
+            is_complete: true,
+        }],
         is_addressed_to_me: true,
         recipients: 1,
         is_bulk: false,
@@ -94,4 +105,20 @@ fn an_unknown_line_does_not_hide_the_others() {
     );
 
     assert_eq!(read_records(&records).reasons, placement.reasons);
+}
+
+#[test]
+fn an_analysis_of_an_earlier_version_is_understood() {
+    let (facts, placement) = analysis();
+    let mut records = write_records(&facts, &placement).expect("records");
+    let facts_line = records.iter_mut().find(|line| line.kind == "facts");
+    let line = facts_line.expect("facts");
+    let mut value: serde_json::Value = serde_json::from_str(&line.value).expect("json");
+    let print = &mut value["prints"][0];
+    assert!(print.get("pictures").is_none(), "empty lists take no room");
+    print["sentences"] = serde_json::json!([1, u64::MAX]);
+    print["pictures"] = serde_json::json!([]);
+    line.value = value.to_string();
+
+    assert_eq!(read_records(&records).facts, Some(facts));
 }

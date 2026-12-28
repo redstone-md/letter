@@ -1,7 +1,9 @@
+use std::ops::Not;
+
 use letter_core::AlternativeKind;
 use serde::{Deserialize, Serialize};
 
-use super::parties::Party;
+use super::{packed, parties::Party};
 
 /// The name of one wording of one sender: a digest of party and masked subject
 /// and sentences. It is stored; the way it is computed belongs to the rule
@@ -18,17 +20,22 @@ pub struct TextPrint {
     pub party: Party,
     pub subject_mask: String,
     /// Hashes of the masked sentences, in order, each once.
+    #[serde(default, skip_serializing_if = "Vec::is_empty", with = "packed")]
     pub sentences: Vec<u64>,
     /// Masked picture addresses with the number of times each is shown.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pictures: Vec<(String, u32)>,
     /// Registrable domains of the links, sorted.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub link_domains: Vec<String>,
     /// Media types of the attachments, sorted, without signature files.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub file_types: Vec<String>,
     /// Sizes of attached and embedded pictures, sorted, to know a logo again.
     /// They are not part of the key.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub picture_sizes: Vec<u64>,
     /// Only a complete text may ever match a decision.
+    #[serde(default, skip_serializing_if = "Not::not")]
     pub is_complete: bool,
 }
