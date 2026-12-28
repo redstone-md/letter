@@ -8,6 +8,7 @@ pub use application::{
     delivery::Outbox,
     downloads::Downloads,
     intake::{Intake, NoIntake},
+    jobs::Jobs,
     placer::Placer,
     ports::{
         drafts::DraftStore,

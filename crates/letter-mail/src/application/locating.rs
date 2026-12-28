@@ -1,7 +1,30 @@
+//! Where a message and a folder are on the server.
+
+use letter_accounts::AccountId;
+
 use crate::{
-    domain::{error::MailError, message::Message},
+    domain::{error::MailError, folder::FolderRole, message::Message},
     infrastructure::{imap::ImapConnection, storage::MailStore},
 };
+
+/// The name for a folder that the account does not have yet.
+pub(super) fn new_folder_name(
+    store: &MailStore,
+    account: &AccountId,
+    role: FolderRole,
+) -> Result<String, MailError> {
+    // Some servers accept new folders only below the inbox.
+    let prefix = store
+        .folders(Some(account))?
+        .iter()
+        .find_map(|folder| {
+            ["INBOX.", "INBOX/"]
+                .into_iter()
+                .find(|prefix| folder.remote_name.starts_with(prefix))
+        })
+        .unwrap_or_default();
+    Ok(format!("{prefix}{}", role.default_name()))
+}
 
 /// The UID of a message in its folder, which is open. `None` when the server
 /// does not have it.

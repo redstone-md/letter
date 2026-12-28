@@ -1,6 +1,7 @@
 mod append;
 mod budget;
 mod connection;
+mod copied;
 mod excerpt;
 mod folders;
 mod login;
@@ -10,14 +11,18 @@ mod ranges;
 mod reading;
 mod remote_message;
 mod transport;
+mod twins;
 mod watching;
 mod wire;
 
 pub(crate) use budget::DailyBudget;
 pub use connection::ImapConnection;
+pub(crate) use copied::Copied;
 pub(crate) use folders::{INBOX, RemoteFolder};
+pub(crate) use moves::Command;
 pub use patience::Patience;
 pub(crate) use ranges::{Comparison, FlagsByUid, windows};
 pub(crate) use reading::Depth;
 pub(crate) use remote_message::RemoteMessage;
+pub(crate) use twins::Sought;
 pub(crate) use watching::Sight;

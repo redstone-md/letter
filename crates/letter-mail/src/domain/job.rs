@@ -57,6 +57,24 @@ pub enum MailChange {
     Delete,
 }
 
+impl StepAction {
+    /// Gmail's name for the label of the inbox.
+    pub(crate) const INBOX_LABEL: &'static str = "\\Inbox";
+}
+
+impl StepItem {
+    pub fn is_waiting(&self) -> bool {
+        self.outcome == ItemOutcome::Waiting
+    }
+
+    pub(crate) fn was(&self, flag: Flag) -> bool {
+        match flag {
+            Flag::Seen => self.was_seen,
+            Flag::Flagged => self.was_flagged,
+        }
+    }
+}
+
 /// One command for the server: an account, a folder and at most
 /// `NewStep::LARGEST` messages.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -74,7 +92,7 @@ impl NewStep {
     pub const LARGEST: usize = 500;
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum StepAction {
     Mark {
@@ -109,7 +127,8 @@ pub struct StepItem {
     pub uid: Option<u32>,
     pub was_seen: bool,
     pub was_flagged: bool,
-    /// Gmail only.
+    /// Gmail only, where the trash and spam take all labels off: those that
+    /// the message has outside of them, so that they come back with it.
     pub labels_before: Vec<String>,
     /// Its number in the target folder, as `COPYUID` gave it.
     pub uid_after: Option<u32>,
