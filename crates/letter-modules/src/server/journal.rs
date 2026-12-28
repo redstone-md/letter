@@ -41,13 +41,22 @@ impl Journal {
     }
 }
 
-/// One short line without control characters, whatever the program sent. Empty
+/// One short line without control and invisible characters, whatever the program sent. Empty
 /// when it has no name.
 fn tidy(name: &str) -> String {
-    let words: Vec<&str> = name
+    let visible: String = name.chars().filter(|sign| !is_invisible(*sign)).collect();
+    let words: Vec<&str> = visible
         .split(|letter: char| letter.is_whitespace() || letter.is_control())
         .filter(|word| !word.is_empty())
         .collect();
     let line: String = words.join(" ").chars().take(NAME).collect();
     line.trim_end().to_owned()
+}
+
+/// Signs that turn the text after them around, or that make two names look
+/// like one.
+fn is_invisible(sign: char) -> bool {
+    matches!(sign,
+        '\u{ad}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}'
+        | '\u{2060}'..='\u{2069}' | '\u{feff}')
 }
