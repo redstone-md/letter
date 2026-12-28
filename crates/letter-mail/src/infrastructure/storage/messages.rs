@@ -53,6 +53,17 @@ impl MailStore {
         self.insert_as(account, folder, message, state, Novelty::News)
     }
 
+    /// `insert_message` for several at once, which writes far less.
+    pub fn insert_messages(
+        &self,
+        account: &AccountId,
+        folder: FolderId,
+        messages: &[(IncomingMessage, MessageState)],
+    ) -> Result<Vec<Option<MessageId>>, MailError> {
+        let messages = messages.iter().map(|(message, state)| (message, *state));
+        self.insert_all(account, folder, messages, Novelty::Known)
+    }
+
     /// `insert_message` that also notes how the message came here.
     pub(crate) fn insert_as(
         &self,
@@ -64,45 +75,76 @@ impl MailStore {
     ) -> Result<Option<MessageId>, MailError> {
         let mut connection = self.writer();
         let transaction = connection.transaction()?;
-        let mut place = Copy {
-            account: account_number(&transaction, account)?,
-            folder: folder.0,
-            role: transaction
-                .prepare_cached("SELECT role FROM folders WHERE id = ?1")?
-                .query_row([folder.0], |row| row.get(0))?,
-            stamp: stamp_of(&match state.gmail_id {
-                Some(id) => MessageKey::gmail(account.clone(), id),
-                None => MessageKey::of(account.clone(), &message.content),
-            }),
-            rfc_hash: rfc_hash(&message.rfc_id),
-            state,
-            novelty,
-        };
-        place.replace_stand_in(&transaction)?;
-        if place.is_known(&transaction)? || place.is_adopted(&transaction)? {
-            transaction.commit()?;
-            return Ok(None);
-        }
-        let mut keys = ConversationKeys::resolve(message, account.as_str());
-        keys.outgoing = is_from_user(&transaction, &place, keys.outgoing)?;
-        let id = place.insert(&transaction, message, &keys)?;
-        insert_content(&transaction, id, message)?;
-        if let Some(html) = &message.html {
-            insert_html(&transaction, id, html)?;
-        }
-        index_message(
-            &transaction,
-            id,
-            place.account,
-            &message.content.subject,
-            message,
-        )?;
-        if place.role == role_code(FolderRole::Trash) {
-            settle_deleted(&transaction, place.account, &place.stamp)?;
-        }
+        let id = insert_in(&transaction, account, folder, message, state, novelty)?;
         transaction.commit()?;
-        Ok(Some(MessageId(id)))
+        Ok(id)
     }
+
+    /// `insert_as` for several messages at once, which writes far less.
+    pub(crate) fn insert_all<'a>(
+        &self,
+        account: &AccountId,
+        folder: FolderId,
+        messages: impl IntoIterator<Item = (&'a IncomingMessage, MessageState)>,
+        novelty: Novelty,
+    ) -> Result<Vec<Option<MessageId>>, MailError> {
+        let mut connection = self.writer();
+        let transaction = connection.transaction()?;
+        let ids = messages
+            .into_iter()
+            .map(|(message, state)| {
+                insert_in(&transaction, account, folder, message, state, novelty)
+            })
+            .collect::<Result<_, _>>()?;
+        transaction.commit()?;
+        Ok(ids)
+    }
+}
+
+fn insert_in(
+    transaction: &Connection,
+    account: &AccountId,
+    folder: FolderId,
+    message: &IncomingMessage,
+    state: MessageState,
+    novelty: Novelty,
+) -> Result<Option<MessageId>, MailError> {
+    let mut place = Copy {
+        account: account_number(transaction, account)?,
+        folder: folder.0,
+        role: transaction
+            .prepare_cached("SELECT role FROM folders WHERE id = ?1")?
+            .query_row([folder.0], |row| row.get(0))?,
+        stamp: stamp_of(&match state.gmail_id {
+            Some(id) => MessageKey::gmail(account.clone(), id),
+            None => MessageKey::of(account.clone(), &message.content),
+        }),
+        rfc_hash: rfc_hash(&message.rfc_id),
+        state,
+        novelty,
+    };
+    place.replace_stand_in(transaction)?;
+    if place.is_known(transaction)? || place.is_adopted(transaction)? {
+        return Ok(None);
+    }
+    let mut keys = ConversationKeys::resolve(message, account.as_str());
+    keys.outgoing = is_from_user(transaction, &place, keys.outgoing)?;
+    let id = place.insert(transaction, message, &keys)?;
+    insert_content(transaction, id, message)?;
+    if let Some(html) = &message.html {
+        insert_html(transaction, id, html)?;
+    }
+    index_message(
+        transaction,
+        id,
+        place.account,
+        &message.content.subject,
+        message,
+    )?;
+    if place.role == role_code(FolderRole::Trash) {
+        settle_deleted(transaction, place.account, &place.stamp)?;
+    }
+    Ok(Some(MessageId(id)))
 }
 
 /// How a message came here.

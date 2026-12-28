@@ -177,15 +177,19 @@ fn store_all(
     novelty: Novelty,
 ) -> Result<Stored, MailError> {
     let mut stored = Stored::default();
+    let mut parsed = Vec::with_capacity(messages.len());
     for remote in messages {
-        let parsed = MimeParser.parse(&remote.raw, remote.internal_date, remote.stage);
-        let Some(message) = parsed else {
-            tracing::warn!(uid = remote.uid, "skipped a message without headers");
-            continue;
-        };
+        match MimeParser.parse(&remote.raw, remote.internal_date, remote.stage) {
+            Some(message) => parsed.push((remote, message)),
+            None => tracing::warn!(uid = remote.uid, "skipped a message without headers"),
+        }
+    }
+    let incoming = parsed
+        .iter()
+        .map(|(remote, message)| (message, remote.state()));
+    let added = store.insert_all(&folder.account, folder.id, incoming, novelty)?;
+    for ((remote, message), added) in parsed.into_iter().zip(added) {
         stored.found.insert(remote.uid);
-        let (account, state) = (&folder.account, remote.state());
-        let added = store.insert_as(account, folder.id, &message, state, novelty)?;
         let id = match added {
             Some(id) => id,
             None => {

@@ -17,6 +17,9 @@ use crate::domain::{
 /// 3. `mail.db` stores the returned record in one transaction.
 /// 4. `placed` sends what became due.
 ///
+/// Several messages may go through a step together, and their records be stored
+/// at once, before the next step begins.
+///
 /// Both methods may run again for the same message after a crash, so both must
 /// lead to the same result when repeated. They run on a blocking worker.
 pub trait Intake: Send + Sync {

@@ -169,7 +169,6 @@ impl WorkStore {
         Ok((connection, None))
     }
 
-    /// Everything the query asks is answered from one moment.
     /// Differs from an earlier number when something was written since.
     pub fn change_mark(&self) -> Result<i64, PortError> {
         // Outside of a transaction, which would go on seeing the old state.
@@ -178,6 +177,7 @@ impl WorkStore {
         Ok(mark.map_err(WorkError::from)?)
     }
 
+    /// Everything the query asks is answered from one moment.
     pub(crate) fn read<T>(
         &self,
         query: impl FnOnce(&Connection) -> Result<T, WorkError>,
@@ -204,14 +204,38 @@ impl WorkStore {
         if let Some(needed) = self.needed.clone() {
             return Err(PortError::ReadOnly { needed });
         }
-        let mut connection = locked(&self.connection);
-        let transaction = connection
-            .transaction_with_behavior(TransactionBehavior::Immediate)
-            .map_err(WorkError::from)?;
-        let result = change(&transaction)?;
-        transaction.commit().map_err(WorkError::from)?;
-        Ok(result)
+        Ok(commit(&mut locked(&self.connection), change)?)
     }
+
+    /// `write` for what the mail teaches again. It does not wait for the disk,
+    /// so a power cut may undo the last ones; the next `write` settles them.
+    pub(crate) fn write_repeatable<T>(
+        &self,
+        change: impl FnOnce(&Transaction<'_>) -> Result<T, WorkError>,
+    ) -> Result<T, PortError> {
+        if let Some(needed) = self.needed.clone() {
+            return Err(PortError::ReadOnly { needed });
+        }
+        let mut connection = locked(&self.connection);
+        synchronous(&connection, "NORMAL")?;
+        let result = commit(&mut connection, change);
+        synchronous(&connection, "FULL")?;
+        Ok(result?)
+    }
+}
+
+fn synchronous(connection: &Connection, level: &str) -> Result<(), WorkError> {
+    Ok(connection.pragma_update(None, "synchronous", level)?)
+}
+
+fn commit<T>(
+    connection: &mut Connection,
+    change: impl FnOnce(&Transaction<'_>) -> Result<T, WorkError>,
+) -> Result<T, WorkError> {
+    let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    let result = change(&transaction)?;
+    transaction.commit()?;
+    Ok(result)
 }
 
 /// SQLite rolls back an interrupted change, so the data stays valid.

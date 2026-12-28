@@ -1,8 +1,9 @@
 //! Takes a message through the rules, in the order that survives a crash.
 
 use std::{
+    collections::HashMap,
     error::Error,
-    sync::{Arc, Mutex, PoisonError},
+    sync::{Arc, Mutex, MutexGuard, PoisonError},
 };
 
 use chrono::{DateTime, TimeDelta, Utc};
@@ -35,8 +36,8 @@ pub struct TriageIntake {
     comeback: Arc<Comeback>,
     affected: Arc<Affected>,
     pub stalled: Stalled,
-    /// From `pending` to `placed`. Messages are placed one after another.
-    wish: Mutex<Option<AlertRequest>>,
+    /// The alerts of messages between `pending` and `placed`.
+    wishes: Mutex<HashMap<MessageKey, AlertRequest>>,
 }
 
 impl TriageIntake {
@@ -61,7 +62,7 @@ impl TriageIntake {
             affected,
             work,
             stalled: Stalled::default(),
-            wish: Mutex::default(),
+            wishes: Mutex::default(),
         }
     }
 
@@ -69,9 +70,8 @@ impl TriageIntake {
         &self.keeper
     }
 
-    fn set_wish(&self, wish: Option<AlertRequest>) -> Option<AlertRequest> {
-        let mut standing = self.wish.lock().unwrap_or_else(PoisonError::into_inner);
-        std::mem::replace(&mut *standing, wish)
+    fn wishes(&self) -> MutexGuard<'_, HashMap<MessageKey, AlertRequest>> {
+        self.wishes.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Only remembers what a message says about its sender and its text.
@@ -140,7 +140,7 @@ impl Intake for TriageIntake {
     }
 
     fn pending(&self, message: &PendingMessage, _: Origin) -> Result<AnalysisRecord, PortError> {
-        self.set_wish(None);
+        self.wishes().remove(&message.key);
         let now = Utc::now();
         let evidence = self.evidence.of(message)?;
         let facts = self.triage.read(&evidence)?;
@@ -159,7 +159,9 @@ impl Intake for TriageIntake {
         }
         self.keeper.follow(message, placement.place, now)?;
         let records = write_records(&facts, &placement).map_err(PortError::unavailable)?;
-        self.set_wish(placement.alert);
+        if let Some(wish) = placement.alert {
+            self.wishes().insert(message.key.clone(), wish);
+        }
         Ok(AnalysisRecord {
             place: placement.place,
             rule_version: placement.rule_version,
@@ -173,7 +175,7 @@ impl Intake for TriageIntake {
         _: &AnalysisRecord,
         origin: Origin,
     ) -> Result<(), PortError> {
-        let Some(mut request) = self.set_wish(None) else {
+        let Some(mut request) = self.wishes().remove(&message.key) else {
             return Ok(());
         };
         let now = Utc::now();

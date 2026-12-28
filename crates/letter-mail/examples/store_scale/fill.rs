@@ -7,7 +7,8 @@ use letter_core::{
     SourceRange, TextPart,
 };
 use letter_mail::{
-    Address, AnalysisRecord, FolderRole, IncomingMessage, MailStore, MessageState, ReadStage,
+    Address, AnalysisRecord, FolderId, FolderRole, IncomingMessage, MailError, MailStore,
+    MessageState, ReadStage,
 };
 
 use crate::words::Words;
@@ -39,6 +40,8 @@ const FOLDERS: [(&str, FolderRole, usize); 8] = [
     ("Lists", FolderRole::Other, 2),
 ];
 const YEARS: f64 = 10.0;
+/// Messages that the program handles at once.
+const BATCH: usize = 25;
 const SENDERS: usize = 20_000;
 
 pub fn fill(store: &MailStore, messages: usize, with_text: bool) -> Result<(), Box<dyn Error>> {
@@ -57,6 +60,7 @@ pub fn fill(store: &MailStore, messages: usize, with_text: bool) -> Result<(), B
                 0
             };
             let mut parent = None;
+            let mut batch = Vec::with_capacity(BATCH);
             for index in 0..count {
                 let age = (count - index) as f64 / count as f64 * YEARS * 365.0 * 86_400.0;
                 let mut message = message(&mut words, &address, role, age as i64, &mut parent);
@@ -74,15 +78,39 @@ pub fn fill(store: &MailStore, messages: usize, with_text: bool) -> Result<(), B
                     },
                     ..MessageState::default()
                 };
-                if let Some(id) = store.insert_message(&account, folder, &message, state)? {
-                    store.save_analysis(id, &analysis(&mut words))?;
-                    stored += 1;
+                batch.push((message, state));
+                if batch.len() == BATCH || index + 1 == count {
+                    stored += keep(store, &account, folder, &batch, &mut words)?;
+                    batch.clear();
                 }
             }
             println!("{stored} messages after {:.0?}", start.elapsed());
         }
     }
     Ok(())
+}
+
+/// The way of the synchronisation: messages first, and then what the analysis
+/// says about them.
+fn keep(
+    store: &MailStore,
+    account: &AccountId,
+    folder: FolderId,
+    batch: &[(IncomingMessage, MessageState)],
+    words: &mut Words,
+) -> Result<usize, MailError> {
+    let ids = store.insert_messages(account, folder, batch)?;
+    let records: Vec<_> = ids
+        .into_iter()
+        .flatten()
+        .map(|id| (id, analysis(words)))
+        .collect();
+    let analyses: Vec<_> = records
+        .iter()
+        .map(|(id, record)| (*id, record, ReadStage::Complete))
+        .collect();
+    store.save_analyses(&analyses)?;
+    Ok(records.len())
 }
 
 /// Three of ten messages answer the one before them.
@@ -166,6 +194,39 @@ fn analysis(words: &mut Words) -> AnalysisRecord {
         records: vec![
             fact("sender", r#"{"standing":"proven","relation":"known"}"#),
             fact("reason", r#"{"rule":"R5","value":3}"#),
+            fact("facts", &facts(words)),
         ],
     }
+}
+
+/// About as long as what the rules write: mostly the prints of the sentences.
+fn facts(words: &mut Words) -> String {
+    let count = 5 + words.below(30);
+    let prints: Vec<String> = (0..count)
+        .map(|_| ((words.share() * u64::MAX as f64) as u64).to_string())
+        .collect();
+    let names: Vec<String> = [
+        "party",
+        "standing",
+        "relation",
+        "findings",
+        "language",
+        "objects",
+        "links",
+        "dates",
+        "pictures",
+        "subject_mask",
+        "link_domains",
+        "file_types",
+        "is_complete",
+        "part",
+    ]
+    .iter()
+    .map(|name| format!("\"{name}\":{{\"value\":null,\"is_certain\":false}}"))
+    .collect();
+    format!(
+        "{{{},\"sentences\":[{}]}}",
+        names.join(","),
+        prints.join(",")
+    )
 }

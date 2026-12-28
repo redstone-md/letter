@@ -19,7 +19,7 @@ use crate::store::WorkStore;
 
 impl History for WorkStore {
     fn record(&self, observation: &Observation) -> Result<Recorded, PortError> {
-        self.write(|work| Observations(work).record(observation))
+        self.write_repeatable(|work| Observations(work).record(observation))
     }
 
     fn party(&self, party: &Party, before: DateTime<Utc>) -> Result<SenderHistory, PortError> {

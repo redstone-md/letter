@@ -155,18 +155,20 @@ CREATE TABLE inline_images (
     PRIMARY KEY (message, content_id)
 ) WITHOUT ROWID;
 
--- What the analysis found. The range names the words it was read from.
+-- What the analysis found. The range names the words it was read from. A long
+-- value is compressed: it is then a blob. Such rows are too wide for a table
+-- WITHOUT ROWID, whose pages they would split.
 CREATE TABLE facts (
     message     INTEGER NOT NULL REFERENCES messages (id) ON DELETE CASCADE,
     position    INTEGER NOT NULL,
     kind        TEXT NOT NULL,
-    value       TEXT NOT NULL,
+    value       NOT NULL,
     -- 0 subject, 1 plain, 2 html
     part        INTEGER,
     range_start INTEGER,
     range_end   INTEGER,
-    PRIMARY KEY (message, position)
-) WITHOUT ROWID;
+    UNIQUE (message, position)
+);
 
 -- Complete messages kept for their attachments, up to a total size.
 CREATE TABLE sources (
