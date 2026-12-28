@@ -12,6 +12,7 @@ mod late_mail;
 mod ledger;
 mod mail;
 mod raise_rules;
+mod secrets;
 mod sender_table;
 mod settling;
 mod texts;
