@@ -13,6 +13,8 @@ mod drafts;
 mod health;
 mod history;
 mod incidents;
+mod job_line;
+mod job_rows;
 mod jobs;
 mod kept;
 mod ledger;

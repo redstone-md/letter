@@ -1,0 +1,47 @@
+//! Which step is next.
+
+use chrono::{DateTime, Utc};
+use letter_core::AccountId;
+use rusqlite::{Connection, OptionalExtension, params};
+
+use super::columns::Time;
+
+/// The first step in line that nothing older holds up. When an older step has
+/// a message in common with it, that one goes first: the last change of the
+/// user has to be the last one on the server.
+pub(super) fn next_step(
+    work: &Connection,
+    account: &AccountId,
+    now: DateTime<Utc>,
+) -> rusqlite::Result<Option<i64>> {
+    let mut line = work.prepare_cached(
+        "SELECT id FROM steps WHERE account = ?1 AND state = 'waiting' AND not_before <= ?2
+         ORDER BY is_urgent DESC, id",
+    )?;
+    let mut older = work.prepare_cached(
+        "SELECT s.id, s.state = 'waiting' AND s.not_before <= ?2
+         FROM step_items mine
+         CROSS JOIN step_items other ON other.message = mine.message AND other.step < mine.step
+         CROSS JOIN steps s ON s.id = other.step
+         WHERE mine.step = ?1 AND mine.outcome = 'waiting' AND other.outcome = 'waiting'
+             AND s.state IN ('waiting', 'sent')
+         ORDER BY s.id LIMIT 1",
+    )?;
+    let mut candidates = line.query(params![account.as_str(), Time(now)])?;
+    while let Some(row) = candidates.next()? {
+        let mut step: i64 = row.get(0)?;
+        loop {
+            let found: Option<(i64, bool)> = older
+                .query_row(params![step, Time(now)], |row| {
+                    Ok((row.get(0)?, row.get(1)?))
+                })
+                .optional()?;
+            match found {
+                None => return Ok(Some(step)),
+                Some((first, true)) => step = first,
+                Some((_, false)) => break,
+            }
+        }
+    }
+    Ok(None)
+}
