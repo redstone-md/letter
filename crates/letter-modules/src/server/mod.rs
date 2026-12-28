@@ -1,3 +1,5 @@
+mod access;
+
 use std::sync::Arc;
 
 use letter_mail::{FolderRole, MailScope, MailStore, MessageId, MessageSummary};

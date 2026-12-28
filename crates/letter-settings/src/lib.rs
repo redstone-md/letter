@@ -1,11 +1,13 @@
 //! User preferences and themes, both plain TOML the user can edit.
 
 mod notifications;
+mod programs;
 mod settings;
 mod start;
 mod theme;
 
 pub use notifications::{ClockTime, InvalidClockTime, NotificationSettings, QuietHours};
+pub use programs::ProgramSettings;
 pub use settings::{
     Appearance, Density, Layout, MailMode, ModuleSettings, PictureSettings, Settings,
     SignInSettings, SpamSettings,
