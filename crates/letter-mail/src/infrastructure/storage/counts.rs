@@ -1,7 +1,9 @@
+use std::collections::HashMap;
+
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
 use letter_core::Place;
-use rusqlite::{Connection, Params};
+use rusqlite::{Connection, Params, params};
 
 use super::{
     MailStore,
@@ -47,6 +49,32 @@ impl MailStore {
             })
         })?;
         Ok(arrivals.collect::<Result<_, _>>()?)
+    }
+
+    /// How many messages `MailScope::Unread` finds in each account; accounts
+    /// without any are left out. Only what came later is counted one by one.
+    pub fn unread_before(
+        &self,
+        moment: DateTime<Utc>,
+    ) -> Result<HashMap<AccountId, u64>, MailError> {
+        let connection = self.reader();
+        let mut statement = connection.prepare_cached(
+            "SELECT a.address, SUM(c.unread) - (
+                 SELECT COUNT(*) FROM messages x
+                 WHERE x.id >= ?1 AND x.shown = 1 AND x.seen = 0 AND x.place <> ?2
+                   AND x.account = a.id) AS older
+             FROM accounts a JOIN place_counts c ON c.account = a.id
+             WHERE c.place <> ?2 GROUP BY a.id HAVING older > 0",
+        )?;
+        let values = params![first_at(moment), Place::Spam.code()];
+        let rows = statement.query_map(values, |row| {
+            let address: String = row.get(0)?;
+            Ok((
+                AccountId::from_address(&address),
+                row.get::<_, i64>(1)?.cast_unsigned(),
+            ))
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
     }
 
     /// How many messages were received, counted without looking at places. The

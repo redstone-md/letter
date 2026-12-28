@@ -1,14 +1,29 @@
+use chrono::Utc;
 use gpui::{App, Context, Div, Window, div, prelude::*, relative};
+use rust_i18n::t;
 
 use super::{
     Workspace,
     window_frame::{draggable, window_buttons},
 };
-use crate::shared::ui::dp;
+use crate::shared::{dates::DateLabel, palette::Palette, ui::dp};
 
 pub const TITLE_BAR: f32 = 40.;
 
 impl Workspace {
+    /// "Monday, 28 December, first look", in place of the head of Now.
+    fn first_look_title(&self, cx: &Context<Self>) -> Option<Div> {
+        let session = self.session.read(cx);
+        let is_shown = session.shows_first_look() && !session.mail.is_reading;
+        is_shown.then(|| {
+            let day = DateLabel::new(Utc::now()).long_day();
+            div()
+                .truncate()
+                .text_color(Palette::of(cx).desk_muted)
+                .child(t!("first_look.first_run", day = day).into_owned())
+        })
+    }
+
     /// The strip above the sheet: what must not be missed, the answer to the
     /// last action, and the window's own buttons.
     pub(super) fn title_bar(&self, window: &Window, cx: &mut Context<Self>) -> Div {
@@ -28,6 +43,7 @@ impl Workspace {
                     // A long answer must not push out what is urgent.
                     .min_w(relative(0.4))
                     .overflow_hidden()
+                    .children(self.first_look_title(cx))
                     .children(self.safety_line(cx)),
             )
             .child(div().min_w_0().child(self.toast.clone()))

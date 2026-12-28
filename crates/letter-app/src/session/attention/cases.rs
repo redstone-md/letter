@@ -14,6 +14,9 @@ impl BoardReader {
     pub(super) fn open_cases(&self, now: DateTime<Utc>) -> Result<Vec<CaseRow>, Fault> {
         let cases = self.work.cases(CaseState::NeedsMe, now)?;
         let mut rows = self.rows_of(cases, now)?;
+        if let Some(start) = self.start {
+            rows.retain(|row| start.keeps(row));
+        }
         let tonight = end_of_today();
         rows.sort_by(|one, other| compare(one, other, tonight));
         Ok(rows)
@@ -43,11 +46,13 @@ impl BoardReader {
         let came_back = self.came_back(&case)?;
         let mut accounts = Vec::new();
         let mut messages = Vec::new();
+        let mut is_unread = false;
         for key in &case.messages {
             if !accounts.contains(key.account()) {
                 accounts.push(key.account().clone());
             }
             messages.extend(self.here(key)?);
+            is_unread |= self.store.unread_since(key)?.is_some();
         }
         let content = case.content;
         let panel = self.panel(&content.party)?;
@@ -74,6 +79,8 @@ impl BoardReader {
             last_news_at: case.last_news_at,
             messages,
             keys: case.messages,
+            is_unread,
+            is_just_found: false,
         })
     }
 

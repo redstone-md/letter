@@ -192,7 +192,9 @@ fn lost(session: &Session, account: &AccountId) -> Trailing {
     match state {
         Some(AccountState::NotRead { reason, .. }) => {
             let text = match reason {
-                FailureKind::PasswordRefused | FailureKind::AppPasswordNeeded => {
+                FailureKind::PasswordRefused
+                | FailureKind::NotSignedIn
+                | FailureKind::AppPasswordNeeded => {
                     t!("tree.no_sign_in")
                 }
                 _ => t!("tree.not_read"),

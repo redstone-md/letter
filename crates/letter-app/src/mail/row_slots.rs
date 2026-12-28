@@ -34,12 +34,13 @@ pub enum Fact {
 impl Fact {
     pub fn of(message: &MessageSummary, facts: RowFacts, session: &Session) -> Option<Self> {
         let now = Utc::now();
-        if message.place == Place::NeedsMe {
+        let counts = !session.is_left_behind(message);
+        if counts && message.place == Place::NeedsMe {
             let case = session.attention.case_of(&message.key);
             let due = case.map_or_else(|| Due::unread(now), |case| case.time_left(now));
             return Some(Self::Waits(due));
         }
-        if message.place == Place::Unclear {
+        if counts && message.place == Place::Unclear {
             return Some(Self::Check);
         }
         let ahead = facts.begins.filter(|begins| *begins > now);

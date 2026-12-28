@@ -2,7 +2,11 @@ use chrono::{DateTime, Utc};
 use letter_core::{MessageKey, Place};
 use rusqlite::{OptionalExtension, params};
 
-use super::{MailStore, ids::first_at, rows::stamp_of};
+use super::{
+    MailStore,
+    ids::{date_of, first_at},
+    rows::stamp_of,
+};
 use crate::domain::{error::MailError, message::MessageId, placement::AnalysisState};
 
 impl MailStore {
@@ -22,6 +26,18 @@ impl MailStore {
              WHERE a.address = ?1 AND m.stamp = ?2 ORDER BY m.id",
             params![key.account().as_str(), stamp_of(key)],
         )
+    }
+
+    /// When a message arrived that counts as unread: the copy that stands for it
+    /// was not opened yet, and it is not spam. `None` for any other.
+    pub fn unread_since(&self, key: &MessageKey) -> Result<Option<DateTime<Utc>>, MailError> {
+        let ids = self.ids(
+            "SELECT m.id FROM accounts a CROSS JOIN messages m ON m.account = a.id
+             WHERE a.address = ?1 AND m.stamp = ?2 AND m.shown = 1 AND m.seen = 0
+               AND m.place <> ?3",
+            params![key.account().as_str(), stamp_of(key), Place::Spam.code()],
+        )?;
+        Ok(ids.first().and_then(|id| date_of(id.0)))
     }
 
     /// Marks a message whose analysis broke off. It stays where it stands and

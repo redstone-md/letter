@@ -1,6 +1,8 @@
 //! What Now, Unclear and Later show (section 7): typed, without a word of the
 //! interface in it.
 
+use std::collections::HashMap;
+
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
 use letter_attention::{
@@ -25,6 +27,19 @@ pub struct Board {
     pub day: DaySummary,
     /// Every received message by place, in the order of `Place::ALL`.
     pub places: Vec<PlaceCount>,
+    pub unread: UnreadPile,
+    /// Nothing is missing after this date in any mailbox. `None` while that is
+    /// not known, or when everything was read.
+    pub read_back_to: Option<DateTime<Utc>>,
+}
+
+/// Unread mail as a whole by account, without spam.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct UnreadPile {
+    pub total: HashMap<AccountId, u64>,
+    /// Of it, what came before the start date and stands on no line
+    /// of the board. Empty while no start date counts.
+    pub older: HashMap<AccountId, u64>,
 }
 
 /// One open or lately closed case.
@@ -66,6 +81,10 @@ pub struct CaseRow {
     pub messages: Vec<MessageId>,
     /// All of them, here or not.
     pub keys: Vec<MessageKey>,
+    /// One of them was not opened yet.
+    pub is_unread: bool,
+    /// Old mail that was read only now brought it here.
+    pub is_just_found: bool,
 }
 
 /// "You asked for it today", or "No answer since Tue" (section 7.10).
@@ -214,6 +233,39 @@ impl Default for DaySummary {
         Self {
             since: DateTime::UNIX_EPOCH,
             mails: Vec::new(),
+        }
+    }
+}
+
+#[cfg(test)]
+impl CaseRow {
+    /// A case of Host Nord with nothing in it, as a start for tests.
+    pub fn sample(id: i64) -> Self {
+        Self {
+            id: CaseId(id),
+            party: Party::Organisation(letter_attention::OrganisationId::new("host.example")),
+            who: String::new(),
+            title: String::new(),
+            account: AccountId::from_address("ops@example.com"),
+            accounts: Vec::new(),
+            due: DueTime::None,
+            has_countdown: false,
+            consequence: None,
+            due_quote: None,
+            answer_way: AnswerWay::Mail,
+            panel: None,
+            case_number: None,
+            objects: Vec::new(),
+            reasons: Vec::new(),
+            is_said_closed: false,
+            closed: None,
+            came_back: None,
+            opened_at: Utc::now(),
+            last_news_at: Utc::now(),
+            messages: Vec::new(),
+            keys: Vec::new(),
+            is_unread: false,
+            is_just_found: false,
         }
     }
 }

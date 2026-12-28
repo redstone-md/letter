@@ -1,109 +1,188 @@
-use gpui::{Context, Div, FontWeight, SharedString, div, prelude::*};
-use letter_import::ImportService;
+//! Mailboxes of other mail programs, brought over all at once.
+
+use std::collections::{HashSet, VecDeque};
+
+use gpui::{Context, Entity, EventEmitter, prelude::*};
+use letter_accounts::{Account, AccountId, MailProvider, SignIn};
+use letter_import::{ImportError, ImportService, ImportedAccounts};
 use rust_i18n::t;
 
-use super::AccountForm;
-use crate::shared::{
-    palette::Palette,
-    ui::{Button, IconName, TypeScale, dp, section_title},
+use crate::{
+    app::registrations::is_built_in,
+    session::Session,
+    shared::ui::{TextField, TextFieldEvent},
 };
 
-impl AccountForm {
-    /// Other clients keep their accounts in files, some of them large.
-    fn scan(&self, cx: &mut Context<Self>) {
+/// The user wants to look at the servers of an account before connecting it.
+pub struct EditByHand(pub Account);
+
+/// How far the search in the other programs is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Search {
+    NotAsked,
+    Running,
+    Done,
+}
+
+/// A mailbox of another program.
+pub(super) struct Candidate {
+    pub account: Account,
+    pub service: SignIn,
+    pub is_chosen: bool,
+    pub is_checking: bool,
+    /// Why the last try did not succeed.
+    pub fault: Option<String>,
+    /// Only for those that take one.
+    pub password: Option<Entity<TextField>>,
+}
+
+pub struct ImportList {
+    pub(super) session: Entity<Session>,
+    pub(super) search: Search,
+    is_first_run: bool,
+    /// Programs with accounts that can be used.
+    pub(super) sources: Vec<&'static str>,
+    pub(super) candidates: Vec<Candidate>,
+    /// Programs and accounts that could not be read, in words.
+    pub(super) unusable: Vec<String>,
+    /// Browser sign-ins that come after the one that runs.
+    pub(super) waiting: VecDeque<AccountId>,
+}
+
+impl EventEmitter<EditByHand> for ImportList {}
+
+impl ImportList {
+    /// Looks by itself when Letter is empty: somebody who comes from another
+    /// program does not know yet that it can be asked.
+    pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
+        cx.observe(&session, |_, _, cx| cx.notify()).detach();
+        let known = session.read(cx);
+        let is_first_run = known.accounts.is_empty() && known.services.is_online;
+        let mut list = Self {
+            session,
+            search: Search::NotAsked,
+            is_first_run,
+            sources: Vec::new(),
+            candidates: Vec::new(),
+            unusable: Vec::new(),
+            waiting: VecDeque::new(),
+        };
+        if is_first_run {
+            list.search(cx);
+        }
+        list
+    }
+
+    /// Other programs keep their accounts in files, some of them large.
+    pub(super) fn search(&mut self, cx: &mut Context<Self>) {
+        self.search = Search::Running;
         let scanning = cx.background_spawn(async { ImportService::default().scan() });
-        cx.spawn(async move |form, cx| {
+        cx.spawn(async move |list, cx| {
             let found = scanning.await;
-            form.update(cx, |form, cx| {
-                form.found = found;
-                form.has_scanned = true;
-                cx.notify();
-            })
-            .ok();
+            list.update(cx, |list, cx| list.take_in(found, cx)).ok();
         })
         .detach();
+        cx.notify();
+    }
+
+    fn take_in(
+        &mut self,
+        found: Vec<Result<ImportedAccounts, ImportError>>,
+        cx: &mut Context<Self>,
+    ) {
+        self.search = Search::Done;
+        let mut accounts = Vec::new();
+        for program in found {
+            match program {
+                Ok(program) => {
+                    if !program.accounts.is_empty() {
+                        self.sources.push(program.source);
+                    }
+                    accounts.extend(program.accounts);
+                    let skipped = program.skipped.iter();
+                    let words = skipped.map(|it| t!("import.skipped", account = it).into_owned());
+                    self.unusable.extend(words);
+                }
+                Err(error) => self.unusable.push(error.to_string()),
+            }
+        }
+        for account in once_each(accounts) {
+            let candidate = self.candidate(account, cx);
+            self.candidates.push(candidate);
+        }
+        cx.notify();
+    }
+
+    fn candidate(&self, account: Account, cx: &mut Context<Self>) -> Candidate {
+        let service = usual_service(&account);
+        let password = service.is_password().then(|| {
+            let field = cx.new(|cx| TextField::new(t!("account.password"), cx).masked());
+            cx.subscribe(&field, |this, _, event, cx| {
+                if *event == TextFieldEvent::Submitted {
+                    this.connect(cx);
+                }
+                cx.notify();
+            })
+            .detach();
+            field
+        });
+        Candidate {
+            is_chosen: true,
+            is_checking: false,
+            fault: None,
+            password,
+            service,
+            account,
+        }
+    }
+
+    /// Whether there is something to bring over that the user did not ask for.
+    pub fn stands_first(&self) -> bool {
+        self.is_first_run && !self.candidates.is_empty()
+    }
+
+    pub(super) fn is_connected(&self, candidate: &Candidate, cx: &Context<Self>) -> bool {
+        self.session
+            .read(cx)
+            .account(&candidate.account.id)
+            .is_some()
     }
 }
 
-/// Accounts found in other mail clients. Choosing one fills the form.
-pub(super) fn import_list(form: &AccountForm, cx: &Context<AccountForm>) -> Div {
-    let palette = Palette::of(cx);
-    let mut section = div()
-        .pt(dp(16.))
-        .flex()
-        .flex_col()
-        .gap(dp(8.))
-        .border_t_1()
-        .border_color(palette.border)
-        .child(section_title(t!("import.title").into_owned(), cx))
-        .child(
-            div()
-                .type_note()
-                .text_color(palette.muted)
-                .child(t!("import.hint").into_owned()),
-        );
-    if !form.has_scanned {
-        return section.child(
-            div().flex().child(
-                Button::new("scan", t!("import.scan"))
-                    .icon(IconName::Import)
-                    .on_click(cx.listener(|this, _, _, cx| this.scan(cx))),
-            ),
-        );
+/// The way that most owners of such an address sign in.
+pub(super) fn usual_service(account: &Account) -> SignIn {
+    let provider = MailProvider::of_address(&account.address);
+    if is_built_in(SignIn::Google) && provider.is_some_and(MailProvider::offers_google) {
+        return SignIn::Google;
     }
-    if form.found.is_empty() {
-        return section.child(t!("import.nothing").into_owned());
-    }
-    for (client, found) in form.found.iter().enumerate() {
-        section = match found {
-            Err(error) => section.child(div().text_color(palette.signal).child(error.to_string())),
-            Ok(imported) => section
-                .children(
-                    imported
-                        .accounts
-                        .iter()
-                        .enumerate()
-                        .map(|(index, account)| {
-                            let filled = account.clone();
-                            div()
-                                .flex()
-                                .items_center()
-                                .gap(dp(8.))
-                                .child(
-                                    div()
-                                        .flex_1()
-                                        .min_w_0()
-                                        .child(
-                                            div()
-                                                .truncate()
-                                                .font_weight(FontWeight::MEDIUM)
-                                                .child(account.address.clone()),
-                                        )
-                                        .child(
-                                            div()
-                                                .type_note()
-                                                .text_color(palette.muted)
-                                                .child(imported.source),
-                                        ),
-                                )
-                                .child(
-                                    Button::new(
-                                        SharedString::from(format!("use-{client}-{index}")),
-                                        t!("import.use"),
-                                    )
-                                    .on_click(
-                                        cx.listener(move |this, _, _, cx| this.fill(&filled, cx)),
-                                    ),
-                                )
-                        }),
-                )
-                .children(imported.skipped.iter().map(|skipped| {
-                    div()
-                        .type_note()
-                        .text_color(palette.muted)
-                        .child(t!("import.skipped", account = skipped).into_owned())
-                })),
+    account.sign_in
+}
+
+/// Two programs often know the same mailbox. The first one is right.
+fn once_each(accounts: Vec<Account>) -> Vec<Account> {
+    let mut seen = HashSet::new();
+    let mut accounts = accounts;
+    accounts.retain(|account| seen.insert(account.id.clone()));
+    accounts
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_mailbox_of_two_programs_comes_once() {
+        let account = |address: &str| {
+            let (imap, smtp) = MailProvider::guess(address);
+            Account::new("Mira", address, imap, smtp).expect("an account")
         };
+        let found = vec![
+            account("ops@host.example"),
+            account("mira@host.example"),
+            account("Ops@host.example"),
+        ];
+        let kept = once_each(found);
+        assert_eq!(kept.len(), 2);
+        assert_eq!(kept[0].address, "ops@host.example");
     }
-    section
 }

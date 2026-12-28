@@ -1,10 +1,11 @@
 //! The whole way from bytes to the board, with the mail of the demo.
 
-use letter_mail::AccountState;
+use letter_mail::{AccountState, MailScope};
 use letter_settings::Settings;
 
 use super::*;
 use crate::session::{
+    Start,
     attention::BoardReader,
     attention_state::{Board, CaseRow, DueTime},
 };
@@ -68,4 +69,28 @@ fn one_of_twelve_mailboxes_cannot_sign_in() {
         .map(|account| account.address.as_str())
         .collect();
     assert_eq!(refused, [UNIVERSITY]);
+}
+
+/// What the line "older unread" says is what its list shows.
+#[test]
+fn a_start_date_loses_no_unread_mail() {
+    let services = Services::demo(&Settings::default()).expect("the demo");
+    let today = chrono::Local::now().date_naive();
+    let reader = BoardReader::new(services.store.clone(), services.work.clone());
+    let started = reader.starting(Some(Start::on(today)));
+    let started = started.read(Utc::now()).expect("a board");
+
+    let standing = started.standing_keys();
+    let scope = MailScope::Unread {
+        account: None,
+        before: crate::shared::calendar::start_of(today),
+    };
+    let listed = services.store.list(&scope, 1000).expect("a list");
+    let listed = listed.iter().filter(|mail| !standing.contains(&mail.key));
+    let older: u64 = started.unread.older.values().sum();
+    assert!(older > 0);
+    assert_eq!(listed.count() as u64, older);
+    let everything = board(&services);
+    assert_eq!(titles(&started.needs_me), titles(&everything.needs_me));
+    assert_eq!(started.unread.total, everything.unread.total);
 }

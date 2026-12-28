@@ -5,7 +5,10 @@ use gpui::{
     SharedString, Window, div, prelude::*, px,
 };
 
-use super::measure::{TypeScale, dp, focus_ring, inner_ring};
+use super::{
+    icon::{IconName, icon},
+    measure::{TypeScale, dp, focus_ring, inner_ring},
+};
 use crate::shared::{motion::quick, palette::Palette};
 
 type ChangeHandler<T> = Box<dyn Fn(T, &mut Window, &mut App) + 'static>;
@@ -166,5 +169,57 @@ impl RenderOnce for Segmented {
                     .map_element(move |thumb| thumb.w(width))
             }))
             .child(options)
+    }
+}
+
+/// Whether one thing of a list takes part.
+#[derive(IntoElement)]
+pub struct Tick {
+    id: ElementId,
+    label: SharedString,
+    on: bool,
+    on_change: SharedChangeHandler<bool>,
+}
+
+impl Tick {
+    pub fn new(
+        id: impl Into<ElementId>,
+        label: impl Into<SharedString>,
+        on: bool,
+        on_change: impl Fn(&bool, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        Self {
+            id: id.into(),
+            label: label.into(),
+            on,
+            on_change: Rc::new(move |on, window, cx| on_change(&on, window, cx)),
+        }
+    }
+}
+
+impl RenderOnce for Tick {
+    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let palette = Palette::of(cx);
+        let (on, on_change) = (self.on, self.on_change);
+        div()
+            .id(self.id)
+            .role(gpui::Role::CheckBox)
+            .aria_label(self.label)
+            .aria_toggled(on.into())
+            .size(dp(16.))
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_center()
+            .rounded(px(4.))
+            .border_1()
+            .border_color(if on { palette.accent } else { palette.muted })
+            .when(on, |this| {
+                this.bg(palette.accent)
+                    .child(icon(IconName::Check, dp(12.), palette.on_accent))
+            })
+            .tab_index(0)
+            .focus_visible(|style| style.shadow(focus_ring(palette.accent, palette.surface)))
+            .on_click(move |_, window, cx| on_change(!on, window, cx))
     }
 }

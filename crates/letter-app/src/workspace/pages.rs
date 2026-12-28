@@ -22,6 +22,9 @@ impl Workspace {
             Page::AddAccount => (0, self.accounts.clone().into_any_element()),
             Page::Settings => (1, self.settings.clone().into_any_element()),
             Page::Accounts => (2, self.mailboxes.clone().into_any_element()),
+            Page::Now if session.first_look().is_some() => {
+                (8, self.below_reader(self.first_look.clone(), window, cx))
+            }
             Page::Now => (5, self.below_reader(self.now.clone(), window, cx)),
             Page::Unclear => (6, self.below_reader(self.unclear.clone(), window, cx)),
             Page::Later => (7, self.below_reader(self.later.clone(), window, cx)),

@@ -13,6 +13,8 @@ pub enum Entry {
     Row(usize),
     /// The list ends here although there is more mail.
     Cut,
+    /// Unread mail from before the start date, which has a list of its own.
+    Older(u64),
 }
 
 /// One line for each of `count` rows.

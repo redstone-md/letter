@@ -85,7 +85,9 @@ impl Session {
 
     pub fn open_scope(&mut self, scope: MailScope, cx: &mut Context<Self>) {
         self.mail.account_filter = match &scope {
-            MailScope::Role { account, .. } | MailScope::Place { account, .. } => account.clone(),
+            MailScope::Role { account, .. }
+            | MailScope::Place { account, .. }
+            | MailScope::Unread { account, .. } => account.clone(),
             MailScope::Folder(id) => self
                 .mail
                 .folders

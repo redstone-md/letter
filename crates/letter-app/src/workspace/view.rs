@@ -10,7 +10,7 @@ use super::{
 };
 use crate::{
     accounts::{AccountForm, HealthPage},
-    attention::{DayShelf, LaterPage, NowPage, Sheets, UnclearPage},
+    attention::{DayShelf, FirstLookPage, LaterPage, NowPage, Sheets, UnclearPage},
     mail::{Composer, ListPane, Reader},
     messenger::ChatView,
     session::{Page, Session},
@@ -36,6 +36,7 @@ pub struct Workspace {
     pub(super) sidebar: Entity<Sidebar>,
     pub(super) now: Entity<NowPage>,
     pub(super) shelf: Entity<DayShelf>,
+    pub(super) first_look: Entity<FirstLookPage>,
     pub(super) unclear: Entity<UnclearPage>,
     pub(super) later: Entity<LaterPage>,
     pub(super) sheets: Entity<Sheets>,
@@ -80,6 +81,7 @@ impl Workspace {
             sidebar: cx.new(|cx| Sidebar::new(session.clone(), search, cx)),
             now: cx.new(|cx| NowPage::new(session.clone(), cx)),
             shelf: cx.new(|cx| DayShelf::new(session.clone(), cx)),
+            first_look: cx.new(|cx| FirstLookPage::new(session.clone(), cx)),
             unclear: cx.new(|cx| UnclearPage::new(session.clone(), cx)),
             later: cx.new(|cx| LaterPage::new(session.clone(), cx)),
             sheets: cx.new(|cx| Sheets::new(session.clone(), focus.clone(), window, cx)),
@@ -127,6 +129,9 @@ impl Render for Workspace {
         window.set_rem_size(px(font_size / 14. * 16.));
         let shelf = DayShelf::below_sheet(&self.shelf, window, cx);
         let guard = self.guard.clone();
+        let session = self.session.read(cx);
+        // The first look lays its own sheet on the desk.
+        let is_on_desk = session.shows_first_look() && !session.mail.is_reading;
         self.actions(cx)
             .capture_key_up(move |event, _, _| {
                 guard.borrow_mut().release(&event.keystroke.key);
@@ -169,12 +174,15 @@ impl Render for Workspace {
                                     .w_full()
                                     .overflow_hidden()
                                     .rounded(SHEET_RADIUS)
-                                    .bg(palette.surface)
+                                    .when(!is_on_desk, |sheet| sheet.bg(palette.surface))
                                     .flex()
                                     .flex_col()
                                     .child(div().flex_1().min_h_0().child(self.page(window, cx)))
                                     .children(self.presence_line(cx))
-                                    .child(sheet_corners(SHEET_RADIUS, palette.desk_end))
+                                    .children(
+                                        (!is_on_desk)
+                                            .then(|| sheet_corners(SHEET_RADIUS, palette.desk_end)),
+                                    )
                                     .children(self.go_panel(window, cx)),
                             )
                             .children(shelf),

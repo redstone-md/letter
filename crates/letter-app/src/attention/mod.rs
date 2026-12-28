@@ -31,7 +31,9 @@ mod why;
 mod why_reach;
 
 pub use day_shelf::DayShelf;
+pub use first_look::FirstLookPage;
 pub use later::LaterPage;
+pub use links::TextLink;
 pub use now::NowPage;
 pub use reason_list::{doubts, why_here};
 pub use reminders::remind;

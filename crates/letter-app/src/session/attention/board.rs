@@ -7,7 +7,10 @@ use letter_attention::{Place, ReturnItem};
 use letter_mail::MailStore;
 use letter_work::WorkStore;
 
-use super::super::attention_state::{Board, DaySummary, DueTime};
+use super::super::{
+    attention_state::{Board, DaySummary, DueTime},
+    start::Start,
+};
 use crate::{
     app::triage::Fault,
     shared::calendar::{local, start_of},
@@ -19,11 +22,21 @@ const EVENING: NaiveTime = NaiveTime::from_hms_opt(18, 0, 0).expect("a time of t
 pub(crate) struct BoardReader {
     pub store: Arc<MailStore>,
     pub work: Arc<WorkStore>,
+    /// Older mail stands here only if it may still need the user.
+    pub start: Option<Start>,
 }
 
 impl BoardReader {
     pub fn new(store: Arc<MailStore>, work: Arc<WorkStore>) -> Self {
-        Self { store, work }
+        Self {
+            store,
+            work,
+            start: None,
+        }
+    }
+
+    pub fn starting(self, start: Option<Start>) -> Self {
+        Self { start, ..self }
     }
 
     pub fn read(&self, now: DateTime<Utc>) -> Result<Board, Fault> {
@@ -34,8 +47,11 @@ impl BoardReader {
         let unclear = self.unclear(unclear.map_or(0, |count| count.total))?;
         let yesterday = today.checked_sub_days(Days::new(1)).unwrap_or(today);
         let since = local(yesterday, EVENING);
+        let needs_me = self.open_cases(now)?;
         Ok(Board {
-            needs_me: self.open_cases(now)?,
+            unread: self.unread(&needs_me, &unclear)?,
+            read_back_to: self.read_back_to()?,
+            needs_me,
             closed_by_them: self.closed_by_them(now, midnight)?,
             unclear,
             people: self.people(now, start_of(yesterday), midnight)?,

@@ -8,11 +8,26 @@ use rust_i18n::t;
 use secrecy::SecretString;
 use tokio::sync::oneshot;
 
-use super::{Page, Session};
-use crate::app::registrations::registration;
+use super::{Page, Session, notices::Notice};
+use crate::{app::registrations::registration, shared::errors::describe};
+
+/// Whether an account is connected now, or the words that say why not. `false`
+/// when the user stopped it.
+pub type Outcome = Result<bool, String>;
+
+/// Hands an error on as words instead of showing it to the user at once.
+async fn told<T>(
+    work: impl Future<Output = anyhow::Result<T>>,
+) -> anyhow::Result<Result<T, String>> {
+    Ok(work.await.map_err(|error| {
+        tracing::warn!(%error, "an account was not accepted");
+        describe(&error)
+    }))
+}
 
 impl Session {
-    /// Saves the account only after its server accepted the password.
+    /// Saves the account only after its server accepted the password, and goes
+    /// to its mail.
     pub fn add_account(
         &mut self,
         account: Account,
@@ -20,17 +35,70 @@ impl Session {
         cx: &mut Context<Self>,
         finish: impl FnOnce(bool, &mut Context<Self>) + 'static,
     ) {
+        self.try_password(account, password, cx, move |session, outcome, cx| {
+            finish(session.arrive(outcome, cx), cx);
+        });
+    }
+
+    /// The same without leaving the page. `finish` gets what went wrong.
+    pub fn try_password(
+        &mut self,
+        account: Account,
+        password: SecretString,
+        cx: &mut Context<Self>,
+        finish: impl FnOnce(&mut Self, Outcome, &mut Context<Self>) + 'static,
+    ) {
         let secrets = self.services.secrets.clone();
         let work = async move {
             let credential = Credential::Password(password.clone());
             Self::check(&account, &credential).await?;
             secrets.set(&SecretKey::account(&account.id), password)?;
-            Ok(account)
+            Ok(Some(account))
         };
-        self.run(work, cx, move |session, accepted, cx| {
-            let saved = accepted.is_some_and(|account| session.store_account(account, cx));
-            finish(saved, cx);
+        self.run(told(work), cx, move |session, accepted, cx| {
+            let outcome = session.take_in(accepted, cx);
+            finish(session, outcome, cx);
         });
+    }
+
+    /// Says what went wrong, or goes to the new mail. True when it is there.
+    fn arrive(&mut self, outcome: Outcome, cx: &mut Context<Self>) -> bool {
+        match &outcome {
+            Ok(false) => {}
+            Ok(true) => self.show_new_mail(cx),
+            Err(words) => self.notice = Some(Notice::error(words)),
+        }
+        outcome == Ok(true)
+    }
+
+    /// Where somebody goes who just connected a mailbox.
+    pub fn show_new_mail(&mut self, cx: &mut Context<Self>) {
+        let is_first = self.first_look().is_some();
+        self.go_to(if is_first { Page::Now } else { Page::Mail }, cx);
+    }
+
+    fn take_in(
+        &mut self,
+        accepted: Option<Result<Option<Account>, String>>,
+        cx: &mut Context<Self>,
+    ) -> Outcome {
+        let Some(account) = accepted.transpose()?.flatten() else {
+            return Ok(false);
+        };
+        self.store_account(account, cx)?;
+        Ok(true)
+    }
+
+    /// Accounts from another program that nobody signed in to yet. They stand
+    /// in the list and count as not read.
+    pub fn keep_accounts(&mut self, accounts: Vec<Account>, cx: &mut Context<Self>) {
+        for account in accounts {
+            if self.account(&account.id).is_none()
+                && let Err(words) = self.store_account(account, cx)
+            {
+                self.notice = Some(Notice::error(words));
+            }
+        }
     }
 
     /// Opens the page of `service` in the browser and waits for the user to sign in.
@@ -42,6 +110,19 @@ impl Session {
         address: String,
         cx: &mut Context<Self>,
         finish: impl FnOnce(bool, &mut Context<Self>) + 'static,
+    ) {
+        self.try_browser(service, (name, address), cx, move |session, outcome, cx| {
+            finish(session.arrive(outcome, cx), cx);
+        });
+    }
+
+    /// The same without leaving the page. `finish` gets what went wrong.
+    pub fn try_browser(
+        &mut self,
+        service: SignIn,
+        (name, address): (String, String),
+        cx: &mut Context<Self>,
+        finish: impl FnOnce(&mut Self, Outcome, &mut Context<Self>) + 'static,
     ) {
         self.cancel_sign_in(cx);
         let owner = self
@@ -55,8 +136,8 @@ impl Session {
         {
             Ok(pending) => pending,
             Err(error) => {
-                self.report(error);
-                return finish(false, cx);
+                let words = describe(&error.into());
+                return finish(self, Err(words), cx);
             }
         };
         cx.open_url(pending.url());
@@ -82,7 +163,7 @@ impl Session {
             credentials.accept(&account.id, signed).await?;
             Ok(Some(account))
         };
-        self.run(work, cx, move |session, accepted, cx| {
+        self.run(told(work), cx, move |session, accepted, cx| {
             // After a cancellation the field may belong to the next sign-in.
             if session
                 .sign_in
@@ -91,9 +172,8 @@ impl Session {
             {
                 session.sign_in = None;
             }
-            let account = accepted.flatten();
-            let saved = account.is_some_and(|account| session.store_account(account, cx));
-            finish(saved, cx);
+            let outcome = session.take_in(accepted, cx);
+            finish(session, outcome, cx);
         });
         cx.notify();
     }
@@ -145,9 +225,10 @@ impl Session {
         Ok(())
     }
 
-    /// Saves a checked account and shows its mail. A known one is replaced and
-    /// keeps its place and everything chosen for it.
-    fn store_account(&mut self, account: Account, cx: &mut Context<Self>) -> bool {
+    /// Saves an account and starts to read it. A known one is replaced and keeps
+    /// its place and everything chosen for it.
+    fn store_account(&mut self, account: Account, cx: &mut Context<Self>) -> Result<(), String> {
+        self.expect_first_look(cx);
         let position = self
             .accounts
             .iter()
@@ -156,13 +237,8 @@ impl Session {
             Some(known) => account.with_choices_of(known),
             None => account,
         };
-        let account = match self.services.accounts.save(account) {
-            Ok(stored) => stored,
-            Err(error) => {
-                self.report(error);
-                return false;
-            }
-        };
+        let saved = self.services.accounts.save(account);
+        let account = saved.map_err(|error| describe(&error.into()))?;
         self.stop_sync(&account.id);
         match position.and_then(|position| self.accounts.get_mut(position)) {
             Some(known) => *known = account,
@@ -171,8 +247,7 @@ impl Session {
         self.dismiss_notice(cx);
         self.load_health();
         self.start_sync();
-        self.show(Page::Mail, cx);
-        true
+        Ok(())
     }
 
     /// Removes the local copy and the password. Mail on the server stays.

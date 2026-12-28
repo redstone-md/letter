@@ -19,7 +19,8 @@ pub struct Button {
     icon: Option<IconName>,
     key: Option<SharedString>,
     is_primary: bool,
-    is_small: bool,
+    height: f32,
+    is_on_desk: bool,
     is_quiet: bool,
     is_disabled: bool,
     on_click: Option<ClickHandler>,
@@ -33,7 +34,8 @@ impl Button {
             icon: None,
             key: None,
             is_primary: false,
-            is_small: false,
+            height: 32.,
+            is_on_desk: false,
             is_quiet: false,
             is_disabled: false,
             on_click: None,
@@ -58,7 +60,19 @@ impl Button {
 
     /// For rows and lines of text.
     pub fn small(mut self) -> Self {
-        self.is_small = true;
+        self.height = 28.;
+        self
+    }
+
+    /// For the one decision of a page.
+    pub fn large(mut self) -> Self {
+        self.height = 40.;
+        self
+    }
+
+    /// Beside the sheet instead of on it.
+    pub fn on_desk(mut self) -> Self {
+        self.is_on_desk = true;
         self
     }
 
@@ -87,24 +101,34 @@ impl RenderOnce for Button {
         let palette = Palette::of(cx);
         let (fill, text, note) = if self.is_primary {
             (palette.accent, palette.on_accent, palette.on_accent)
+        } else if self.is_on_desk {
+            let clear = gpui::transparent_black();
+            (clear, palette.desk_text, palette.desk_muted)
         } else {
             (palette.surface, palette.text, palette.muted)
         };
         let (over, pressed) = if self.is_primary {
             (palette.accent_hover, palette.accent_hover)
+        } else if self.is_on_desk {
+            (palette.desk_hover, palette.desk_selected)
         } else {
             (palette.hover, palette.selected)
         };
-        let (height, padding) = if self.is_small {
-            (28., 10.)
+        let padding = match self.height {
+            ..30. => 10.,
+            ..36. => 12.,
+            _ => 18.,
+        };
+        let (ring, ground) = if self.is_on_desk {
+            (palette.desk_focus, palette.desk)
         } else {
-            (32., 12.)
+            (palette.accent, palette.surface)
         };
         div()
             .id(self.id)
             .role(gpui::Role::Button)
             .aria_label(self.label.clone())
-            .h(dp(height))
+            .h(dp(self.height))
             .px(dp(padding))
             .flex()
             .flex_none()
@@ -114,6 +138,7 @@ impl RenderOnce for Button {
             .border_1()
             .border_color(match (self.is_primary, self.is_quiet) {
                 (true, _) => palette.accent,
+                (_, false) if self.is_on_desk => palette.desk_muted,
                 (_, true) => gpui::transparent_black(),
                 _ => palette.border_strong,
             })
@@ -136,9 +161,7 @@ impl RenderOnce for Button {
                     .tab_index(0)
                     .hover(|style| style.bg(over))
                     .active(|style| style.bg(pressed))
-                    .focus_visible(|style| {
-                        style.shadow(focus_ring(palette.accent, palette.surface))
-                    })
+                    .focus_visible(|style| style.shadow(focus_ring(ring, ground)))
                     .on_click(handler),
                 _ => this.opacity(0.5),
             })

@@ -1,3 +1,4 @@
+use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
 use letter_core::Place;
 
@@ -20,6 +21,11 @@ pub enum MailScope {
     Place {
         account: Option<AccountId>,
         place: Place,
+    },
+    /// Unread received messages from before a moment, without those in Spam.
+    Unread {
+        account: Option<AccountId>,
+        before: DateTime<Utc>,
     },
 }
 

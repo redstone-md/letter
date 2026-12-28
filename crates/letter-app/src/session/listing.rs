@@ -1,7 +1,8 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use gpui::{AppContext, Context};
 use letter_accounts::AccountId;
+use letter_attention::MessageKey;
 use letter_mail::{Chat, MailFolder, MailScope, MailStore, Message, MessageId, MessageSummary};
 use letter_settings::MailMode;
 
@@ -25,12 +26,15 @@ struct Request {
     query: String,
     open_chat: Option<(AccountId, String)>,
     selected: Option<MessageId>,
+    /// Older unread mail that stands on Now is not listed a second time.
+    left_out: HashSet<MessageKey>,
 }
 
 struct Snapshot {
     folders: Vec<MailFolder>,
     holdings: HashMap<AccountId, Holdings>,
     messages: Vec<MessageSummary>,
+    is_cut: bool,
     facts: HashMap<MessageId, RowFacts>,
     chats: Vec<Chat>,
     chat_messages: Vec<Message>,
@@ -54,9 +58,12 @@ impl Request {
             messages = store.list(&self.key.scope, LIST_LIMIT)?;
         }
         let folders = store.folders(None)?;
+        let is_cut = messages.len() == LIST_LIMIT;
+        messages.retain(|message| !self.left_out.contains(&message.key));
         Ok(Snapshot {
             holdings: read_holdings(store, &folders)?,
             folders,
+            is_cut,
             facts: read_facts(store, &messages)?,
             messages,
             chats,
@@ -102,6 +109,10 @@ impl Session {
                 .as_ref()
                 .map(|open| (open.chat.account.clone(), open.chat.key.clone())),
             selected: self.mail.selected,
+            left_out: match self.mail.scope {
+                MailScope::Unread { .. } => self.attention.board.standing_keys(),
+                _ => HashSet::new(),
+            },
         }
     }
 
@@ -140,7 +151,7 @@ impl Session {
             Err(error) => return self.report(error),
         };
         self.mail.readings += 1;
-        self.mail.is_cut = snapshot.messages.len() == LIST_LIMIT;
+        self.mail.is_cut = snapshot.is_cut;
         snapshot
             .messages
             .retain(|message| !self.mail.moves.hides(message.id));

@@ -30,6 +30,8 @@ use crate::{
 pub enum RowForm {
     Line,
     TwoLines,
+    /// On the first look.
+    Found,
     /// For the 13th case and later.
     Short,
     /// Closed by the other side: dimmed, nothing left to do.
@@ -50,6 +52,7 @@ impl RowForm {
         match self {
             Self::Line | Self::Closed => 40.,
             Self::TwoLines => 56.,
+            Self::Found => 30.,
             Self::Short => 28.,
         }
     }
@@ -80,7 +83,10 @@ impl CaseLine {
                     _ => due.words(),
                 })
                 .into_any_element(),
-            _ => Pennant::new(due.urgency(), due.words(), 34.).into_any_element(),
+            form => {
+                let height = if form == RowForm::Found { 26. } else { 34. };
+                Pennant::new(due.urgency(), due.words(), height).into_any_element()
+            }
         }
     }
 
@@ -205,10 +211,9 @@ impl RenderOnce for CaseLine {
         });
         let is_active = is_focused || hover.is_over();
         let reasons = in_row(&case_words(&self.case));
-        let weight = if self.form == RowForm::Line || self.form == RowForm::TwoLines {
-            FontWeight::SEMIBOLD
-        } else {
-            FontWeight::NORMAL
+        let weight = match self.form {
+            RowForm::Short | RowForm::Closed => FontWeight::NORMAL,
+            _ => FontWeight::SEMIBOLD,
         };
         let row = hover
             .track(row_frame(id, self.form.height(), is_focused, window, cx))

@@ -1,0 +1,135 @@
+//! Connecting the chosen mailboxes of other programs.
+
+use gpui::Context;
+use letter_accounts::{Account, AccountId, SignIn};
+use secrecy::SecretString;
+
+use super::import_list::{Candidate, ImportList, usual_service};
+use crate::{
+    app::registrations::{is_built_in, registration},
+    session::{Outcome, Session},
+};
+
+impl ImportList {
+    /// Chosen mailboxes that are not in Letter yet.
+    fn open<'a>(&'a self, cx: &'a Context<Self>) -> impl Iterator<Item = &'a Candidate> {
+        self.candidates
+            .iter()
+            .filter(|it| it.is_chosen && !it.is_checking && !self.is_connected(it, cx))
+    }
+
+    /// Mailboxes whose password stands in its field.
+    fn filled(&self, cx: &Context<Self>) -> Vec<(AccountId, SecretString)> {
+        let fields = self.open(cx).filter_map(|it| {
+            let text = it.password.as_ref()?.read(cx).text();
+            let id = it.account.id.clone();
+            (!text.is_empty()).then(|| (id, SecretString::from(text.to_owned())))
+        });
+        fields.collect()
+    }
+
+    pub(super) fn can_connect(&self, cx: &Context<Self>) -> bool {
+        self.session.read(cx).services.is_online && !self.filled(cx).is_empty()
+    }
+
+    /// Whether this build or the user is registered with the service.
+    pub(super) fn is_registered(&self, service: SignIn, cx: &Context<Self>) -> bool {
+        let settings = &self.session.read(cx).settings;
+        is_built_in(service) || !registration(service, settings).client_id.is_empty()
+    }
+
+    /// Tries every filled password at once. One that is refused does not keep
+    /// the others.
+    pub(super) fn connect(&mut self, cx: &mut Context<Self>) {
+        if !self.can_connect(cx) {
+            return;
+        }
+        for (id, password) in self.filled(cx) {
+            let Some(account) = self.begin(&id) else {
+                continue;
+            };
+            let list = cx.weak_entity();
+            self.session.update(cx, |session, cx| {
+                session.try_password(account, password, cx, move |_, outcome, cx| {
+                    list.update(cx, |list, cx| list.settle(&id, outcome, cx))
+                        .ok();
+                });
+            });
+        }
+        cx.notify();
+    }
+
+    /// Signs in to every chosen mailbox of a service, one page after another.
+    pub(super) fn sign_in(&mut self, service: SignIn, cx: &mut Context<Self>) {
+        let open = self.open(cx).filter(|it| it.service == service);
+        self.waiting = open.map(|it| it.account.id.clone()).collect();
+        self.sign_in_next(cx);
+    }
+
+    pub(super) fn stop_sign_in(&mut self, cx: &mut Context<Self>) {
+        self.waiting.clear();
+        self.session.update(cx, Session::cancel_sign_in);
+    }
+
+    fn sign_in_next(&mut self, cx: &mut Context<Self>) {
+        let Some(id) = self.waiting.pop_front() else {
+            return;
+        };
+        let Some(account) = self.begin(&id) else {
+            return;
+        };
+        let service = usual_service(&account);
+        let list = cx.weak_entity();
+        self.session.update(cx, |session, cx| {
+            let who = (account.name, account.address);
+            session.try_browser(service, who, cx, move |_, outcome, cx| {
+                let list = list.clone();
+                // A failure may come at once, while the list is still busy.
+                cx.defer(move |cx| {
+                    list.update(cx, |list, cx| {
+                        let goes_on = outcome != Ok(false);
+                        list.settle(&id, outcome, cx);
+                        if goes_on {
+                            list.sign_in_next(cx);
+                        }
+                    })
+                    .ok();
+                });
+            });
+        });
+        cx.notify();
+    }
+
+    fn begin(&mut self, id: &AccountId) -> Option<Account> {
+        let known = self.candidates.iter_mut().find(|it| it.account.id == *id)?;
+        known.is_checking = true;
+        known.fault = None;
+        Some(known.account.clone())
+    }
+
+    fn settle(&mut self, id: &AccountId, outcome: Outcome, cx: &mut Context<Self>) {
+        if let Some(known) = self.candidates.iter_mut().find(|it| it.account.id == *id) {
+            known.is_checking = false;
+            if let Some(field) = known.password.as_ref().filter(|_| outcome == Ok(true)) {
+                field.update(cx, |field, cx| field.set_text("", cx));
+            }
+            known.fault = outcome.err();
+        }
+        cx.notify();
+    }
+
+    /// Goes to the mail. Chosen mailboxes without a sign-in come along and say
+    /// that they are not read.
+    pub(super) fn finish(&mut self, cx: &mut Context<Self>) {
+        let left: Vec<_> = self.open(cx).map(|it| it.account.clone()).collect();
+        self.session.update(cx, |session, cx| {
+            session.keep_accounts(left, cx);
+            session.show_new_mail(cx);
+        });
+    }
+
+    /// Chosen mailboxes that would come along without a sign-in.
+    pub(super) fn not_signed_in(&self, cx: &Context<Self>) -> usize {
+        self.open(cx).count()
+    }
+}

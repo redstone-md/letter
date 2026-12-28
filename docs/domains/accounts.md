@@ -91,6 +91,11 @@ LETTER_MICROSOFT_CLIENT_ID=<id> LETTER_GOOGLE_CLIENT_ID=<id> LETTER_GOOGLE_CLIEN
 | Thunderbird | `prefs.js` of the profile in use | Name, address, IMAP and SMTP servers |
 | Mailspring | `config.json` | Name, address, IMAP and SMTP servers |
 
+An empty Letter looks for them by itself. Every ticked mailbox is connected at once; one
+whose sign-in fails does not keep the others, and one without a sign-in comes along and is
+shown as not read. The first look follows, see `start` in
+[configuration](../configuration.md).
+
 Passwords are not imported: both clients encrypt them for themselves.
 Accounts of other kinds, such as POP3, are listed as skipped.
 

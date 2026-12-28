@@ -129,6 +129,16 @@ impl DateLabel {
         }
     }
 
+    /// How far back something goes: `March 2024`, or `10 December` when that is
+    /// less than two months ago.
+    pub fn reach(&self) -> String {
+        if Utc::now() - self.0.to_utc() < TimeDelta::days(60) {
+            self.day()
+        } else {
+            self.format("%B %Y")
+        }
+    }
+
     pub fn day(&self) -> String {
         self.format("%-d %B")
     }

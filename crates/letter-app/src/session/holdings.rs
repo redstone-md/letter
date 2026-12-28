@@ -11,6 +11,8 @@ use letter_mail::{FolderRole, MailError, MailFolder, MailStore};
 pub struct Holdings {
     pub local: u64,
     pub remote: u64,
+    /// Unread messages on the server, without spam and trash.
+    pub unread: u64,
     pub oldest: Option<DateTime<Utc>>,
     /// Drafts that wait to be finished.
     pub drafts: u64,
@@ -26,17 +28,21 @@ pub(super) fn read_holdings(
             continue;
         }
         let mut held = Holdings::default();
+        // An archive that holds all mail counts the inbox once more.
+        let (mut filed, mut archived) = (0, 0);
         for part in store.coverage(&folder.account)? {
             held.local += part.local;
             held.remote += part.remote.total;
             held.oldest = [held.oldest, part.oldest].into_iter().flatten().min();
-            let is_drafts = |folder: &&MailFolder| {
-                folder.id == part.folder && folder.role == FolderRole::Drafts
-            };
-            if folders.iter().any(|folder| is_drafts(&folder)) {
-                held.drafts += part.local;
+            let role = folders.iter().find(|folder| folder.id == part.folder);
+            match role.map(|folder| folder.role) {
+                Some(FolderRole::Drafts) => held.drafts += part.local,
+                Some(FolderRole::Inbox | FolderRole::Other) => filed += part.remote.unseen,
+                Some(FolderRole::Archive) => archived += part.remote.unseen,
+                _ => {}
             }
         }
+        held.unread = archived.max(filed);
         known.insert(folder.account.clone(), held);
     }
     Ok(known)

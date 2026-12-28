@@ -35,8 +35,7 @@ impl AttentionState {
         match page {
             Page::Now => {
                 let cases = board.needs_me.iter().map(|case| ReturnItem::Case(case.id));
-                let entries = board.unclear.entries.iter().take(UNCLEAR_ON_NOW);
-                let unclear = entries.filter_map(UnclearEntry::first_item);
+                let unclear = self.unclear_lines();
                 let shown = |item: &ReturnItem| !self.withheld.contains(item);
                 cases.chain(unclear).filter(shown).collect()
             }
@@ -58,6 +57,12 @@ impl AttentionState {
         }
     }
 
+    /// The rows of Unclear on Now, each by its newest mail.
+    pub(in crate::session) fn unclear_lines(&self) -> impl Iterator<Item = ReturnItem> {
+        let entries = self.board.unclear.entries.iter().take(UNCLEAR_ON_NOW);
+        entries.filter_map(UnclearEntry::first_item)
+    }
+
     /// The line of Unclear that holds a mail.
     pub fn unclear_entry(&self, item: &ReturnItem) -> Option<&UnclearEntry> {
         let ReturnItem::Mail(key) = item else {
@@ -77,6 +82,9 @@ impl UnclearEntry {
 
 impl Session {
     pub fn attention_items(&self) -> Vec<ReturnItem> {
+        if self.ground == Page::Now && self.first_look().is_some() {
+            return self.items_of_first_look();
+        }
         self.attention.items(self.ground)
     }
 

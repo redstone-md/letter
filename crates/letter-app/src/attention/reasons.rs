@@ -157,7 +157,11 @@ pub fn case_words(case: &CaseRow) -> Vec<String> {
     let said_closed = case
         .is_said_closed
         .then(|| t!("reason.says_closed").into_owned());
-    let mut words: Vec<_> = back.map(came_back_words).into_iter().collect();
+    let just_found = case
+        .is_just_found
+        .then(|| t!("first_look.just_found").into_owned());
+    let mut words: Vec<_> = just_found.into_iter().collect();
+    words.extend(back.map(came_back_words));
     words.extend(note.map(|back| quote(&back.note)));
     words.extend(said_closed);
     add_all(&mut words, &case.reasons);

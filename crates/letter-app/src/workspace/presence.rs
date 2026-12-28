@@ -19,7 +19,8 @@ impl Workspace {
         let session = self.session.read(cx);
         let line = session.presence_line()?;
         let is_fault = matches!(line, PresenceLine::AlertsFail(_));
-        let is_here = session.page == Page::Now || is_fault && session.page == Page::Mail;
+        let is_here = session.page == Page::Now && session.first_look().is_none()
+            || is_fault && session.page == Page::Mail;
         if !is_here || session.mail.is_reading {
             return None;
         }

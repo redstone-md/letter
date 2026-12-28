@@ -35,12 +35,10 @@ pub use crew::Crew;
 pub use decisions::Decisions;
 pub use evidence::{EvidenceMaker, local_zone};
 pub use fault::Fault;
+pub use mailbox_notes::MailboxNotes;
 pub use prospect::{Extent, Prospect};
 
-use self::{
-    affected::Affected, comeback::Comeback, intake::TriageIntake, mailbox_notes::MailboxNotes,
-    repair::Repair,
-};
+use self::{affected::Affected, comeback::Comeback, intake::TriageIntake, repair::Repair};
 use super::spam_filter::SpamFilter;
 
 /// Turns of `Desk::finish`, each of up to ten thousand messages.

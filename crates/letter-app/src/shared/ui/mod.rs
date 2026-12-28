@@ -31,5 +31,5 @@ pub use measure::{TypeScale, dp, float_shadow, focus_ring, inner_ring};
 pub use pennant::Pennant;
 pub use smooth_scroll::SmoothScroll;
 pub use text_field::{TextField, TextFieldEvent};
-pub use toggle::{Segmented, Toggle};
+pub use toggle::{Segmented, Tick, Toggle};
 pub use tooltip::Tooltip;

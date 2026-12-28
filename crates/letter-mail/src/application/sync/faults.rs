@@ -1,6 +1,6 @@
 //! From an error to the next step of the user or of the program.
 
-use letter_accounts::CredentialError;
+use letter_accounts::{CredentialError, SecretError};
 
 use crate::domain::{
     error::MailError,
@@ -38,8 +38,10 @@ impl FailureKind {
             },
             MailError::Credential(error) => match error {
                 CredentialError::Unreachable(_) => Self::Offline,
+                CredentialError::Secret(SecretError::Missing(_)) | CredentialError::SignInAgain => {
+                    Self::NotSignedIn
+                }
                 CredentialError::Secret(_)
-                | CredentialError::SignInAgain
                 | CredentialError::OtherUser(_)
                 | CredentialError::Refused(_)
                 | CredentialError::NoMailAccess => Self::PasswordRefused,
@@ -90,7 +92,10 @@ impl FailureKind {
     pub fn needs_user(self) -> bool {
         matches!(
             self,
-            Self::PasswordRefused | Self::AppPasswordNeeded | Self::ImapDisabled
+            Self::PasswordRefused
+                | Self::NotSignedIn
+                | Self::AppPasswordNeeded
+                | Self::ImapDisabled
         )
     }
 }

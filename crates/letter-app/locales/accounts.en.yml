@@ -17,12 +17,24 @@ account:
   app_password_two_steps: "If two-step sign-in is on, use an app password."
   app_password_open: "Create an app password"
 import:
-  hint: Letter can read addresses and servers from Thunderbird and Mailspring. Passwords are not copied.
-  nothing: No accounts found in Thunderbird or Mailspring.
+  hint: "Letter takes addresses and servers. Passwords and signatures cannot be taken over: those programs keep them for themselves."
+  nothing: "No mailboxes of other programs found on this computer. Add mailboxes by hand."
+  searching: "Looking for mailboxes of Thunderbird and Mailspring…"
+  found: "Found in %{source}: %{mailboxes}"
+  app_password: "This one needs an app password."
+  by_hand: "Check the servers"
+  connect: "Connect"
+  connected: "in Letter"
+  go_on: "Continue"
+  set_up: "Set up sign-in"
+  one_by_one: "The sign-in page opens for one mailbox after another"
+  left:
+    one: "%{count} mailbox comes along without a sign-in and is not read"
+    few: "%{count} mailboxes come along without a sign-in and are not read"
+    many: "%{count} mailboxes come along without a sign-in and are not read"
   scan: Look for accounts
   skipped: "%{account}: this kind of account is not supported"
   title: Import from another client
-  use: Use
 sign_in:
   accepted: "Letter has the answer. Close this page and return to Letter."
   refused: "The sign-in did not succeed. Close this page and return to Letter."
@@ -59,6 +71,7 @@ health:
   folder_refused: folder “%{folder}” refused by the server
 failure:
   password_refused: password refused
+  not_signed_in: nobody signed in yet
   app_password_needed: an app password is needed
   imap_disabled: IMAP is switched off at the provider
   server_not_found: server not found

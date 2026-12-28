@@ -1,10 +1,11 @@
 use letter_accounts::AccountId;
-use letter_core::MessageContent;
+use letter_core::{MessageContent, Place};
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
 use super::{
     MailStore,
     contents::body_from,
+    ids::first_at,
     packing::unpack_json,
     rows::{SUMMARY_COLUMNS, SUMMARY_TABLES, role_code, summary_from_row},
 };
@@ -41,6 +42,13 @@ const IN_PLACE: &str = "SELECT x.id
           ORDER BY y.id DESC LIMIT 1 OFFSET ?3 - 1), -(1 << 62))
     ORDER BY x.id DESC LIMIT ?3";
 
+/// Goes down the ids themselves: whoever comes with a pile of unread mail finds
+/// a page of it soon.
+const UNREAD: &str = "SELECT x.id FROM messages x
+    WHERE x.shown = 1 AND x.seen = 0 AND x.place <> ?1 AND x.id < ?2
+      AND (?4 IS NULL OR x.account = (SELECT id FROM accounts WHERE address = ?4))
+    ORDER BY x.id DESC LIMIT ?3";
+
 /// What `message_from_row` needs beyond a list row.
 pub(super) const MESSAGE_COLUMNS: &str =
     "(SELECT c.key FROM chats c WHERE c.id = m.chat) AS chat_key,
@@ -61,7 +69,7 @@ impl MailStore {
         cursor: Option<ListCursor>,
         limit: usize,
     ) -> Result<Vec<MessageSummary>, MailError> {
-        let below = cursor.map_or(i64::MAX, |cursor| cursor.id.0);
+        let mut below = cursor.map_or(i64::MAX, |cursor| cursor.id.0);
         let limit = limit as i64;
         let connection = self.reader();
         let (ids, number, account) = match scope {
@@ -70,6 +78,10 @@ impl MailStore {
             }
             MailScope::Role { account, role } => (IN_ROLE, role_code(*role), account),
             MailScope::Place { account, place } => (IN_PLACE, place.code(), account),
+            MailScope::Unread { account, before } => {
+                below = below.min(first_at(*before));
+                (UNREAD, Place::Spam.code(), account)
+            }
         };
         let account = account.as_ref().map(AccountId::as_str);
         summaries(&connection, ids, params![number, below, limit, account])

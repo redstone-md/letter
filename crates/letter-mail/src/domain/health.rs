@@ -32,6 +32,8 @@ pub struct Failure {
 pub enum FailureKind {
     /// Not tried again before the user signs in, to avoid a lockout.
     PasswordRefused,
+    /// Nobody signed in to this account on this computer yet.
+    NotSignedIn,
     AppPasswordNeeded,
     ImapDisabled,
     ServerNotFound,
@@ -49,8 +51,9 @@ pub enum FailureKind {
 }
 
 impl FailureKind {
-    const NAMES: [(Self, &'static str); 12] = [
+    const NAMES: [(Self, &'static str); 13] = [
         (Self::PasswordRefused, "password_refused"),
+        (Self::NotSignedIn, "not_signed_in"),
         (Self::AppPasswordNeeded, "app_password_needed"),
         (Self::ImapDisabled, "imap_disabled"),
         (Self::ServerNotFound, "server_not_found"),

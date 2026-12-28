@@ -1,10 +1,13 @@
 use gpui::{Context, Entity, SharedString, Window, div, prelude::*};
 use letter_accounts::{Account, Endpoint, Security, SignIn};
-use letter_import::{ImportError, ImportedAccounts};
 use rust_i18n::t;
 use secrecy::SecretString;
 
-use super::{hosting::Hosting, import_list::import_list, provider_choice::ProviderChoice};
+use super::{
+    hosting::Hosting,
+    import_list::{EditByHand, ImportList},
+    provider_choice::ProviderChoice,
+};
 use crate::{
     session::Session,
     shared::{
@@ -31,8 +34,7 @@ pub struct AccountForm {
     /// The service chosen by name.
     pub(super) provider: Option<ProviderChoice>,
     pub(super) is_checking: bool,
-    pub(super) found: Vec<Result<ImportedAccounts, ImportError>>,
-    pub(super) has_scanned: bool,
+    import: Entity<ImportList>,
 }
 
 impl AccountForm {
@@ -75,6 +77,11 @@ impl AccountForm {
         }
         cx.subscribe(&address, |this, _, _: &TextFieldEvent, cx| this.look_up(cx))
             .detach();
+        let import = cx.new(|cx| ImportList::new(session.clone(), cx));
+        cx.subscribe(&import, |this, _, EditByHand(account), cx| {
+            this.fill(account, cx)
+        })
+        .detach();
         Self {
             session,
             name,
@@ -89,8 +96,7 @@ impl AccountForm {
             choice: None,
             provider: None,
             is_checking: false,
-            found: Vec::new(),
-            has_scanned: false,
+            import,
         }
     }
 
@@ -209,9 +215,17 @@ impl AccountForm {
     }
 }
 
+fn divider(cx: &Context<AccountForm>) -> gpui::Div {
+    div().h(gpui::px(1.)).flex_none().bg(Palette::of(cx).border)
+}
+
 impl Render for AccountForm {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let is_online = self.session.read(cx).services.is_online;
+        let session = self.session.read(cx);
+        let is_online = session.services.is_online;
+        // Whoever has no mailbox yet is best helped with all of them at once.
+        let imports_first = self.import.read(cx).stands_first();
+        let import = || self.import.clone();
         let service = self.service(cx);
         let form = div()
             .w(dp(460.))
@@ -220,6 +234,9 @@ impl Render for AccountForm {
             .flex()
             .flex_col()
             .gap(dp(16.))
+            .when(imports_first, |this| {
+                this.child(import()).child(divider(cx))
+            })
             .child(self.provider_part(cx))
             .child(Self::labelled("account.name", &self.name, cx))
             .child(Self::labelled("account.address", &self.address, cx))
@@ -238,7 +255,9 @@ impl Render for AccountForm {
             .when(!is_online, |this| {
                 this.child(Self::label(t!("account.demo").into_owned(), cx))
             })
-            .child(import_list(self, cx));
+            .when(!imports_first, |this| {
+                this.child(divider(cx)).child(import())
+            });
         div()
             .size_full()
             .flex()

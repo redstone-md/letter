@@ -2,7 +2,7 @@ use gpui::{Context, Div, Entity, ScrollAnchor, ScrollHandle, Window, div, prelud
 use letter_settings::Settings;
 use rust_i18n::t;
 
-use super::{notifications::NotificationSection, row::row};
+use super::{notifications::NotificationSection, row::row, start_date::StartDateRow};
 use crate::{
     session::{Page, Session},
     shared::ui::{
@@ -16,6 +16,7 @@ pub struct SettingsPage {
     pub(super) ai_model: Entity<TextField>,
     pub(super) ai_key: Entity<TextField>,
     notifications: Entity<NotificationSection>,
+    start_date: Entity<StartDateRow>,
     /// Where somebody without alerts is led to.
     help: ScrollAnchor,
     scroll: ScrollHandle,
@@ -31,6 +32,7 @@ impl SettingsPage {
             smooth: SmoothScroll::new(&scroll),
             help: ScrollAnchor::for_handle(scroll.clone()),
             scroll,
+            start_date: cx.new(|cx| StartDateRow::new(session.clone(), cx)),
             notifications: cx.new(|cx| NotificationSection::new(session.clone(), cx)),
             session,
             ai_url: cx.new(|cx| TextField::new(t!("ai.base_url"), cx).with_text(&options.base_url)),
@@ -61,6 +63,7 @@ impl SettingsPage {
         let settings = &self.session.read(cx).settings;
         div()
             .child(section_title(t!("settings.mail").into_owned(), cx))
+            .child(self.start_date.clone())
             .child(self.switch(
                 "pictures",
                 settings.pictures.show_always,

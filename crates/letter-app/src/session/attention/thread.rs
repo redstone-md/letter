@@ -51,10 +51,10 @@ mod tests {
     use std::sync::Arc;
 
     use chrono::Utc;
-    use letter_attention::{AccountId, AnswerWay, CaseId, OrganisationId, Party};
+    use letter_attention::CaseId;
 
     use super::*;
-    use crate::session::attention_state::{Board, CaseRow, DueTime, LaterRow};
+    use crate::session::attention_state::{Board, CaseRow, LaterRow};
 
     fn key(number: u32) -> MessageKey {
         MessageKey::parse(&format!("id:{number:032x}|ops@example.com")).expect("a key")
@@ -62,28 +62,8 @@ mod tests {
 
     fn open(id: i64, keys: Vec<MessageKey>) -> CaseRow {
         CaseRow {
-            id: CaseId(id),
-            party: Party::Organisation(OrganisationId::new("host.example")),
-            who: String::new(),
-            title: String::new(),
-            account: AccountId::from_address("ops@example.com"),
-            accounts: Vec::new(),
-            due: DueTime::None,
-            has_countdown: false,
-            consequence: None,
-            due_quote: None,
-            answer_way: AnswerWay::Mail,
-            panel: None,
-            case_number: None,
-            objects: Vec::new(),
-            reasons: Vec::new(),
-            is_said_closed: false,
-            closed: None,
-            came_back: None,
-            opened_at: Utc::now(),
-            last_news_at: Utc::now(),
-            messages: Vec::new(),
             keys,
+            ..CaseRow::sample(id)
         }
     }
 

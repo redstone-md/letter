@@ -93,6 +93,7 @@ impl ListPane {
                     .map(|folder| folder.display_name.clone())
                     .unwrap_or_default(),
                 MailScope::Place { .. } => t!("view.now").into_owned(),
+                MailScope::Unread { .. } => t!("first_look.older").into_owned(),
             }
         };
         let account = mail.account_filter.as_ref();

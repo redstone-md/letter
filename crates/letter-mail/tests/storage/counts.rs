@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::mailbox::{Mailbox, mail};
+use crate::mailbox::{Mailbox, mail, minutes_ago};
 use chrono::DateTime;
 use letter_core::Place;
 use letter_mail::{FolderId, FolderRole, MailScope, MessageSummary, RemoteCounts};
@@ -87,6 +87,25 @@ impl Ledger<'_> {
             let here = arrivals.iter().filter(|mail| mail.place == count.place);
             assert_eq!(here.count() as u64, count.total);
         }
+
+        let moment = minutes_ago(20);
+        let scope = MailScope::Unread {
+            account: Some(self.mailbox.account.clone()),
+            before: moment,
+        };
+        let older = store.list(&scope, 1000).expect("a list");
+        let at = |row: &MessageSummary| row.arrival.at.unwrap_or(row.sent_at);
+        assert!(older.iter().all(|row| {
+            !row.state.seen
+                && row.place != Place::Spam
+                && at(row) < moment
+                && store
+                    .unread_since(&row.key)
+                    .is_ok_and(|at| at < Some(moment))
+        }));
+        let counts = store.unread_before(moment).expect("counts");
+        let count = counts.get(&self.mailbox.account).copied();
+        assert_eq!(count.unwrap_or_default(), older.len() as u64);
 
         let shown_in_chats = |row: &&MessageSummary| {
             matches!(

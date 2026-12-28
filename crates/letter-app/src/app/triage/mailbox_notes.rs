@@ -43,7 +43,7 @@ impl MailboxNotes {
 
     /// The date after which nothing is missing. `None` while a folder was
     /// never opened or has nothing here yet.
-    fn read_back_to(&self, account: &AccountId) -> Result<Option<DateTime<Utc>>, Fault> {
+    pub fn read_back_to(&self, account: &AccountId) -> Result<Option<DateTime<Utc>>, Fault> {
         let folders = self.store.folders(Some(account))?;
         let coverage = self.store.coverage(account)?;
         let mut newest = DateTime::UNIX_EPOCH;

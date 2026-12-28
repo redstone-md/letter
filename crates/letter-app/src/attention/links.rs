@@ -18,6 +18,7 @@ pub struct TextLink {
     id: ElementId,
     label: SharedString,
     keys: Option<SharedString>,
+    is_on_desk: bool,
     on_click: ClickHandler,
 }
 
@@ -31,6 +32,7 @@ impl TextLink {
             id: id.into(),
             label: label.into(),
             keys: None,
+            is_on_desk: false,
             on_click: Box::new(on_click),
         }
     }
@@ -39,11 +41,26 @@ impl TextLink {
         self.keys = Some(keys.into());
         self
     }
+
+    /// Beside the sheet, where blue is hard to read.
+    pub fn on_desk(mut self) -> Self {
+        self.is_on_desk = true;
+        self
+    }
 }
 
 impl RenderOnce for TextLink {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let palette = Palette::of(cx);
+        let (text, over, pressed) = if self.is_on_desk {
+            (
+                palette.desk_focus,
+                palette.desk_hover,
+                palette.desk_selected,
+            )
+        } else {
+            (palette.accent, palette.hover, palette.selected)
+        };
         let keys = self.keys.map(|keys| {
             div()
                 .type_note()
@@ -66,11 +83,11 @@ impl RenderOnce for TextLink {
             .type_body()
             .font_weight(FontWeight::MEDIUM)
             .whitespace_nowrap()
-            .text_color(palette.accent)
-            .hover(|style| style.bg(palette.hover))
-            .active(|style| style.bg(palette.selected))
+            .text_color(text)
+            .hover(|style| style.bg(over))
+            .active(|style| style.bg(pressed))
             .tab_index(0)
-            .focus_visible(|style| style.shadow(inner_ring(palette.accent)))
+            .focus_visible(|style| style.shadow(inner_ring(text)))
             .on_click(self.on_click)
             .child(self.label)
             .children(keys)

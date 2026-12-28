@@ -6,15 +6,15 @@ use std::{
     time::Instant,
 };
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
 use gpui::Task;
 use letter_accounts::AccountId;
-use letter_attention::ReturnItem;
+use letter_attention::{CaseId, ReturnItem};
 use tokio::sync::Mutex;
 
 pub use super::board_rows::{
     AskedRow, Board, CameBack, CameBackWhy, CaseRow, DaySummary, DueTime, LaterRow, People,
-    PersonRow, Unclear, UnclearEntry, UnclearRow,
+    PersonRow, Unclear, UnclearEntry, UnclearRow, UnreadPile,
 };
 use crate::app::triage::{Balance, Receipt};
 
@@ -54,6 +54,12 @@ pub struct AttentionState {
     pub(super) recalled: HashSet<u64>,
     /// How many commands were given so far.
     pub(super) started: u64,
+    /// The first look shows every case, not only the first ones.
+    pub shows_all_found: bool,
+    /// Cases that old mail brought here, and when that was.
+    pub(super) found: HashMap<CaseId, DateTime<Utc>>,
+    /// The start date of the board that is shown.
+    pub(super) counted_from: Option<NaiveDate>,
     /// One move on a server after another.
     pub(super) move_turns: HashMap<AccountId, Arc<Mutex<()>>>,
     pub(super) reloading: Option<Task<()>>,
@@ -108,6 +114,9 @@ impl Default for AttentionState {
             running: HashSet::new(),
             recalled: HashSet::new(),
             started: 0,
+            shows_all_found: false,
+            found: HashMap::new(),
+            counted_from: None,
             move_turns: HashMap::new(),
             reloading: None,
             clock: None,

@@ -61,6 +61,7 @@ impl Session {
 
     fn board_reader(&self) -> BoardReader {
         BoardReader::new(self.services.store.clone(), self.services.work.clone())
+            .starting(self.start())
     }
 
     fn show_board(&mut self, result: Result<Board, Fault>, cx: &mut Context<Self>) {
@@ -79,6 +80,7 @@ impl Session {
             cx.notify();
         }
         board.leave_out(&self.attention.leaving);
+        self.mark_found(&mut board);
         self.wait_for_change(&board, cx);
         if !self.attention.is_read || *self.attention.board != board {
             let before = self.attention_items();

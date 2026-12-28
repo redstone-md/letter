@@ -122,8 +122,8 @@ pub fn since_yesterday(session: &Session, place: Place) -> u64 {
 
 /// The lines that two states share at both ends: only what is between them is
 /// measured again, and the rest keeps its place on the screen.
-pub fn changed(old: &[Line], new: &[Line]) -> (std::ops::Range<usize>, usize) {
-    let same = |pair: &(&Line, &Line)| pair.0 == pair.1;
+pub fn changed<L: PartialEq>(old: &[L], new: &[L]) -> (std::ops::Range<usize>, usize) {
+    let same = |pair: &(&L, &L)| pair.0 == pair.1;
     let start = old.iter().zip(new).take_while(same).count();
     let (old_rest, new_rest) = (&old[start..], &new[start..]);
     let end = old_rest
