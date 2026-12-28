@@ -56,6 +56,8 @@ pub struct MailStore {
     /// Lists do not wait for a synchronisation that writes. A database in
     /// memory belongs to one connection, so it has none.
     reader: Option<Mutex<Connection>>,
+    /// The rows of a list on the screen do not wait for a long count either.
+    lister: Option<Mutex<Connection>>,
     /// A search that finds nothing looks at everything, and lists do not wait
     /// for it either.
     searcher: Option<Mutex<Connection>>,
@@ -102,6 +104,11 @@ impl MailStore {
     /// For methods that change nothing.
     fn reader(&self) -> MutexGuard<'_, Connection> {
         lock(self.reader.as_ref().unwrap_or(&self.writer))
+    }
+
+    /// For the lists on the screen. Every query here has to be short.
+    fn lister(&self) -> MutexGuard<'_, Connection> {
+        lock(self.lister.as_ref().unwrap_or(&self.writer))
     }
 
     /// For methods that find messages.

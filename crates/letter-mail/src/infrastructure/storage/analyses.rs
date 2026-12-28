@@ -77,7 +77,7 @@ impl MailStore {
         &self,
         ids: &[MessageId],
     ) -> Result<HashMap<MessageId, Vec<FactRecord>>, MailError> {
-        let connection = self.reader();
+        let connection = self.lister();
         let mut statement = connection.prepare_cached(
             "SELECT f.kind, f.value, f.part, f.range_start, f.range_end, m.id
              FROM json_each(?1) wanted CROSS JOIN messages m ON m.id = wanted.value

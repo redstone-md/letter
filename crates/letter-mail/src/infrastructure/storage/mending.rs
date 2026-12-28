@@ -41,7 +41,9 @@ impl MailStore {
         // Whoever has a message in hand finishes with it first.
         let _analysis = self.analysis_turn();
         let mut writer = self.writer();
-        let readers = [&self.reader, &self.searcher].into_iter().flatten();
+        let readers = [&self.reader, &self.lister, &self.searcher]
+            .into_iter()
+            .flatten();
         let mut readers: Vec<_> = readers.map(lock).collect();
         let _turn = file.turn().map_err(MailError::Directory)?;
         if !file.is_suspect() {

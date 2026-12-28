@@ -77,7 +77,7 @@ impl MailStore {
         let before = before.map_or(i64::MAX, first_at);
         let values = params![number, account, before, filter.sender];
         if limit.is_some() {
-            return ids_of(&self.reader(), &sql, values);
+            return ids_of(&self.lister(), &sql, values);
         }
         // Pages of rows do not wait for the whole list.
         let mut ids = ids_of(&self.searcher(), &sql, values)?;
@@ -89,7 +89,7 @@ impl MailStore {
     /// left out.
     pub fn rows_of(&self, ids: &[MessageId]) -> Result<Vec<MessageSummary>, MailError> {
         let ids: Vec<i64> = ids.iter().map(|id| id.0).collect();
-        rows_by_id(&self.reader(), &ids)
+        rows_by_id(&self.lister(), &ids)
     }
 
     /// The accounts that have at least one of these messages.
@@ -113,7 +113,7 @@ impl MailStore {
         &self,
         ids: &[MessageId],
     ) -> Result<HashMap<MessageId, Vec<Address>>, MailError> {
-        let connection = self.reader();
+        let connection = self.lister();
         let mut statement =
             connection.prepare_cached("SELECT envelope FROM contents WHERE message = ?1")?;
         let mut known = HashMap::with_capacity(ids.len());

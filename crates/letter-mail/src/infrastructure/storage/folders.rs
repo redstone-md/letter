@@ -52,7 +52,7 @@ impl MailStore {
     }
 
     pub fn folders(&self, account: Option<&AccountId>) -> Result<Vec<MailFolder>, MailError> {
-        let connection = self.reader();
+        let connection = self.lister();
         let mut statement = connection.prepare_cached(&format!(
             "{FOLDERS} WHERE ?1 IS NULL OR a.address = ?1 ORDER BY f.display_name, f.id"
         ))?;
