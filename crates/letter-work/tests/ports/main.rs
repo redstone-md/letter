@@ -6,5 +6,6 @@ mod decisions;
 mod files;
 mod history;
 mod mailbox;
+mod reach;
 mod recovery;
 mod support;

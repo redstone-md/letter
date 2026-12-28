@@ -12,6 +12,7 @@ pub(crate) mod organisation;
 pub(crate) mod place;
 mod question;
 mod relation;
+pub(crate) mod role;
 pub(crate) mod rules;
 pub mod sender;
 pub(crate) mod texts;

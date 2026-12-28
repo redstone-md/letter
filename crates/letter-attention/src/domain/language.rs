@@ -7,6 +7,105 @@ use crate::model::finding::Language;
 
 /// Letters without which a guess is worthless.
 const SHORTEST: usize = 25;
+/// What people answer in a word or two. Only a text made of nothing else is
+/// recognised by them.
+const SHORT_ANSWERS: [(Language, &[&str]); 4] = [
+    (
+        Language::English,
+        &[
+            "ok", "okay", "yes", "no", "thanks", "thank", "you", "many", "very", "much", "fine",
+            "great", "agreed", "done", "got", "it", "all", "good", "perfect", "sure", "see", "bye",
+            "hi", "hello", "dear", "cheers", "sounds", "will", "do", "well", "received",
+        ],
+    ),
+    (
+        Language::Russian,
+        &[
+            "да",
+            "нет",
+            "ок",
+            "окей",
+            "хорошо",
+            "спасибо",
+            "большое",
+            "понял",
+            "поняла",
+            "понятно",
+            "ясно",
+            "договорились",
+            "отлично",
+            "супер",
+            "привет",
+            "пока",
+            "готово",
+            "принято",
+            "согласен",
+            "согласна",
+            "вам",
+            "тебе",
+            "получил",
+            "получила",
+        ],
+    ),
+    (
+        Language::Ukrainian,
+        &[
+            "так",
+            "ні",
+            "ок",
+            "добре",
+            "дякую",
+            "дуже",
+            "зрозумів",
+            "зрозуміла",
+            "зрозуміло",
+            "ясно",
+            "домовились",
+            "домовилися",
+            "чудово",
+            "супер",
+            "привіт",
+            "бувай",
+            "готово",
+            "згоден",
+            "згодна",
+            "вам",
+            "тобі",
+            "отримав",
+            "отримала",
+        ],
+    ),
+    (
+        Language::Czech,
+        &[
+            "ano",
+            "ne",
+            "ok",
+            "jo",
+            "dobře",
+            "dobrý",
+            "den",
+            "díky",
+            "moc",
+            "děkuji",
+            "děkuju",
+            "jasně",
+            "rozumím",
+            "domluveno",
+            "platí",
+            "super",
+            "výborně",
+            "skvělé",
+            "ahoj",
+            "hotovo",
+            "souhlasím",
+            "mějte",
+            "se",
+            "mám",
+            "to",
+        ],
+    ),
+];
 /// A paragraph of this many letters in a foreign language is not a name or a
 /// quotation: the rules did not understand the mail.
 const PARAGRAPH: usize = 160;
@@ -57,6 +156,9 @@ pub fn language_of(content: &MessageContent) -> Option<Language> {
     if letters(&paragraphs) < PARAGRAPH {
         paragraphs.push(words(&content.subject));
     }
+    if let Some(language) = short_answer(content) {
+        return Some(language);
+    }
     if letters(&paragraphs) < SHORTEST {
         return None;
     }
@@ -84,6 +186,30 @@ pub fn language_of(content: &MessageContent) -> Option<Language> {
             |info: &Info| info.is_reliable() || matches!(info.lang(), Lang::Ces | Lang::Rus);
         known(&guess.filter(is_enough)?)
     })
+}
+
+/// "Ok, thanks!" is too short for statistics, and every word of it is known.
+fn short_answer(content: &MessageContent) -> Option<Language> {
+    let own: Vec<String> = content
+        .alternatives
+        .iter()
+        .flat_map(|alternative| alternative.pieces(SectionKind::Newest))
+        .map(|(_, piece)| piece.to_lowercase())
+        .collect();
+    if letters(&own) >= SHORTEST {
+        return None;
+    }
+    let words: Vec<&str> = own
+        .iter()
+        .flat_map(|text| text.split(|sign: char| !sign.is_alphanumeric()))
+        .filter(|word| !word.is_empty())
+        .collect();
+    let known = SHORT_ANSWERS
+        .iter()
+        .find(|(_, answers)| words.iter().all(|word| answers.contains(word)));
+    known
+        .filter(|_| !words.is_empty())
+        .map(|(language, _)| *language)
 }
 
 /// Judges by letters and words that the neighbouring languages do not have.

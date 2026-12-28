@@ -6,6 +6,10 @@ use super::{
 };
 use crate::model::finding::Loss;
 
+mod refusals;
+
+use refusals::{Refusals, Thing, sentences_with};
+
 const LOSSES: [(Topic, Loss); 7] = [
     (Topic::Suspended, Loss::Suspended),
     (Topic::Closed, Loss::Closed),
@@ -15,12 +19,6 @@ const LOSSES: [(Topic, Loss); 7] = [
     (Topic::Overdue, Loss::Overdue),
     (Topic::PaymentFailed, Loss::PaymentFailed),
 ];
-/// How many words around a loss are asked what it is about.
-const REACH: usize = 14;
-/// How far before a "not" the words "so that" may stand.
-const PURPOSE: usize = 6;
-/// How far before a thing "because of" may stand.
-const CAUSE: usize = 3;
 
 /// What the words of one text say, before it is known what counts.
 pub struct Hits<'a> {
@@ -36,34 +34,24 @@ pub struct Hits<'a> {
     denied: Vec<Span>,
 }
 
-/// What must not be taken for a loss or a demand.
-struct Refusals {
-    not_needed: Vec<Span>,
-    /// Losses that are denied: "will not be suspended".
-    denied: Vec<Span>,
-    cores: Vec<Span>,
-    /// For each word: a thing the reader has, something else, or neither.
-    things: Vec<Option<Thing>>,
-    disclaimers: Vec<bool>,
-    /// "How to avoid a suspension: ten tips".
-    advice: Vec<bool>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Thing {
-    Service,
-    Other,
-}
-
 impl<'a> Hits<'a> {
-    pub fn find(lexicon: &'a Lexicon, text: &'a Text) -> Self {
-        let refusals = Refusals::find(lexicon, text);
+    /// `mine` are the names of the user's own servers and addresses.
+    pub fn find(lexicon: &'a Lexicon, text: &'a Text, mine: &[Span]) -> Self {
+        let mut refusals = Refusals::find(lexicon, text);
+        for object in mine {
+            refusals.things[object.first..=object.last].fill(Some(Thing::Service));
+        }
         let mut losses = Vec::new();
         for (topic, loss) in LOSSES {
             let found = lexicon.find_accepted(topic, text, |span| {
                 refusals.allows_loss(lexicon, text, loss, span)
             });
             losses.extend(found.into_iter().map(|span| (loss, span)));
+        }
+        for span in refusals.locked(lexicon, text, mine) {
+            if !losses.iter().any(|(_, known)| known.overlaps(span)) {
+                losses.push((Loss::Suspended, span));
+            }
         }
         let unrelated = refusals.cores.iter().copied();
         let unrelated = unrelated
@@ -136,135 +124,4 @@ impl<'a> Hits<'a> {
             .filter_map(|index| self.text.word(index))
             .any(|word| words.no.has(word))
     }
-}
-
-impl Refusals {
-    fn find(lexicon: &Lexicon, text: &Text) -> Self {
-        let mut things = vec![None; text.tokens().len()];
-        for (topic, thing) in [
-            (Topic::Other, Thing::Other),
-            (Topic::Service, Thing::Service),
-        ] {
-            for span in lexicon.find(topic, text) {
-                things[span.first..=span.last].fill(Some(thing));
-            }
-        }
-        let (cores, denied) = Self::denials(lexicon, text);
-        Self {
-            not_needed: lexicon.find(Topic::NotNeeded, text),
-            denied,
-            cores,
-            things,
-            disclaimers: sentences_with(lexicon, Topic::Disclaimer, text),
-            advice: sentences_with(lexicon, Topic::Advice, text),
-        }
-    }
-
-    /// The words of a loss, and those of them with a "not" before them.
-    fn denials(lexicon: &Lexicon, text: &Text) -> (Vec<Span>, Vec<Span>) {
-        let cores = lexicon.find(Topic::Core, text);
-        let words = &lexicon.vocabulary;
-        let is_denied = |core: &Span| {
-            let start = text.sentence(text.sentence_of(*core)).start;
-            let no = (start..core.first)
-                .rev()
-                .map_while(|index| Some((index, text.word(index)?)))
-                .find_map(
-                    |(index, word)| match (words.no.has(word), words.helper.has(word)) {
-                        (true, _) => Some(Some(index)),
-                        (false, true) => None,
-                        (false, false) => Some(None),
-                    },
-                )
-                .flatten();
-            // "So that your services are not switched off" is a warning.
-            let is_warning = |no: usize| {
-                (no.saturating_sub(PURPOSE).max(start)..no)
-                    .filter_map(|index| text.word(index))
-                    .any(|word| words.purpose.has(word))
-            };
-            no.is_some_and(|no| !is_warning(no))
-        };
-        let denied = cores.iter().copied().filter(is_denied).collect();
-        (cores, denied)
-    }
-
-    fn is_disclaimer(&self, text: &Text, span: Span) -> bool {
-        self.disclaimers
-            .get(text.sentence_of(span))
-            .copied()
-            .unwrap_or(false)
-    }
-
-    fn allows_loss(&self, lexicon: &Lexicon, text: &Text, loss: Loss, span: Span) -> bool {
-        if self.is_disclaimer(text, span) || self.not_needed.iter().any(|no| no.overlaps(span)) {
-            return false;
-        }
-        let core = self.cores.iter().rfind(|core| core.overlaps(span));
-        if core.is_some_and(|core| self.denied.contains(core)) {
-            return false;
-        }
-        match loss {
-            Loss::Suspended | Loss::Closed | Loss::Expires => {
-                let core = core.copied().unwrap_or(span);
-                let is_advice = self.advice.get(text.sentence_of(span)) == Some(&true);
-                !is_advice && !self.is_about_other(lexicon, text, loss, core)
-            }
-            Loss::Abuse | Loss::Legal | Loss::Overdue | Loss::PaymentFailed => true,
-        }
-    }
-
-    /// "A sign-in attempt was blocked", "the offer expires".
-    fn is_about_other(&self, lexicon: &Lexicon, text: &Text, loss: Loss, core: Span) -> bool {
-        let index = text.sentence_of(core);
-        let sentence = text.sentence(index);
-        let from = core.first.saturating_sub(REACH).max(sentence.start);
-        let clause = (from..core.first)
-            .rev()
-            .find(|index| matches!(text.word(*index), Some("," | ":")))
-            .map_or(from, |comma| comma + 1);
-        let before = |from: usize| {
-            (from..core.first)
-                .rev()
-                .find_map(|index| Some((index, self.things[index]?)))
-        };
-        if let Some((nearest, thing)) = before(clause).or_else(|| before(from)) {
-            let subject = (clause..core.first).find_map(|index| Some((index, self.things[index]?)));
-            // "Due to attacks from your server it was locked": the server was.
-            let is_cause = |thing: usize| {
-                (thing.saturating_sub(CAUSE).max(clause)..thing)
-                    .filter_map(|index| text.word(index))
-                    .any(|word| lexicon.vocabulary.cause.has(word))
-            };
-            let is_other =
-                subject.is_some_and(|(index, thing)| thing == Thing::Other && !is_cause(index));
-            let points_into = (clause..nearest)
-                .rev()
-                .take(2)
-                .filter_map(|index| text.word(index))
-                .any(|word| lexicon.vocabulary.into.has(word));
-            return thing == Thing::Other || (is_other && points_into);
-        }
-        let after =
-            (core.last + 1..sentence.end.min(core.last + 5)).find_map(|index| self.things[index]);
-        let earlier = || {
-            let previous = text.sentence(index.checked_sub(1)?);
-            previous.rev().find_map(|index| self.things[index])
-        };
-        match after {
-            Some(thing) => thing == Thing::Other,
-            None => loss == Loss::Expires && earlier() == Some(Thing::Other),
-        }
-    }
-}
-
-/// For each sentence, whether the topic occurs in it.
-fn sentences_with(lexicon: &Lexicon, topic: Topic, text: &Text) -> Vec<bool> {
-    let mut found = vec![false; text.sentences()];
-    for span in lexicon.find(topic, text) {
-        if let Some(entry) = found.get_mut(text.sentence_of(span)) {
-            *entry = true;
-        }
-    }
-    found
 }

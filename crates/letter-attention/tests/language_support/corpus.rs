@@ -96,6 +96,11 @@ fn label(what: &What) -> Vec<String> {
         What::Ended { is_fact: false } => one("ending"),
         What::SeeFile => one("file"),
         What::PointsElsewhere => one("elsewhere"),
-        What::AnswerWay(AnswerWay::Unknown) | What::Names(_) | What::ExistingService => Vec::new(),
+        What::AnswerWay(AnswerWay::Unknown)
+        | What::Names(_)
+        | What::ExistingService
+        | What::SaysMore
+        | What::SeeQuote
+        | What::Notable => Vec::new(),
     }
 }

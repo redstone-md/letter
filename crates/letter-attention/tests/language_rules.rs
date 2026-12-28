@@ -247,7 +247,8 @@ fn languages_are_told_apart_and_foreign_ones_are_not_guessed() {
             "Az Ön szervere kéretlen leveleket küld. Kérjük, válaszoljon 24 órán belül, különben letiltjuk.",
             None,
         ),
-        ("OK", None),
+        ("OK", Some(Language::English)),
+        ("Danke, passt", None),
     ] {
         assert_eq!(read(plain("", text)).language, expected, "{text}");
     }

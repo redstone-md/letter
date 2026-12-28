@@ -5,9 +5,9 @@ use std::sync::Arc;
 use chrono::{DateTime, NaiveTime, TimeDelta, Utc};
 use letter_attention::{
     Act, AnswerWay, Case, CaseState, ClosedBy, DecidedBy, Evidence, FoundIn, History,
-    LanguageRules, Ledger, NewDecision, ObjectKind, Organisation, OwnObject, Party, Placement,
-    Receiver, SenderCheck, SentMail, SpamOpinion, Target, TextFacts, TextKey, Thread, Triage,
-    WordRules,
+    LanguageRules, Ledger, NewDecision, ObjectKind, Observation, Organisation, OwnObject, Party,
+    Placement, Receiver, SenderCheck, SentMail, SpamOpinion, Target, TextFacts, TextKey, Thread,
+    Triage, WordRules,
 };
 use letter_core::{AccountId, Address, AddressPattern, Arrival, ArrivalSource, MessageKey};
 
@@ -68,7 +68,10 @@ impl Mailbox {
         let placement = self.triage.place(&evidence, &facts).expect("a place");
         let seen = self.triage.observation(&evidence, &facts);
         self.history.record(&seen).expect("recorded");
-        if let (true, Party::Organisation(id)) = (seen.is_infrastructure, &seen.party) {
+        if let Party::Organisation(id) = &seen.party
+            && (seen.is_infrastructure && seen.names_mine
+                || self.history.infrastructure(&seen.party) >= Observation::MARKING)
+        {
             self.remember_provider(id.as_str());
         }
         self.book
@@ -77,7 +80,7 @@ impl Mailbox {
         placement
     }
 
-    /// The first infrastructure mail makes an organisation one that matters;
+    /// Infrastructure mail makes an organisation one that matters;
     /// the real store does the same.
     fn remember_provider(&self, domain: &str) {
         if self.book.organisation(domain).expect("asked").is_none() {
@@ -108,15 +111,16 @@ impl Mailbox {
         letter
     }
 
+    pub fn decide(&self, at: DateTime<Utc>, act: Act, target: Target) {
+        let by = DecidedBy::You;
+        let decision = NewDecision { by, act, target };
+        self.book.decide(at, &decision).expect("decided");
+    }
+
     pub fn decide_text(&self, letter: &Letter, act: Act) {
         let facts = self.triage.read(&evidence(letter)).expect("facts");
         let keys = facts.prints.into_iter().map(|print| print.key).collect();
-        let decision = NewDecision {
-            by: DecidedBy::You,
-            act,
-            target: Target::Text(keys),
-        };
-        self.book.decide(letter.at, &decision).expect("decided");
+        self.decide(letter.at, act, Target::Text(keys));
     }
 
     pub fn case_of(&self, letter: &Letter) -> Case {
@@ -154,6 +158,8 @@ fn evidence(letter: &Letter) -> Evidence {
         },
         found_in: if letter.is_outgoing {
             FoundIn::Sent
+        } else if letter.is_in_spam_folder {
+            FoundIn::Spam
         } else {
             FoundIn::Inbox
         },

@@ -172,6 +172,7 @@ fn joined_domains_are_counted_together_until_they_are_parted() {
     let mut other = seen(2, day(1));
     other.party = organisation("abuse-desk.example");
     other.is_infrastructure = true;
+    other.names_mine = true;
     store.record(&other).expect("record");
     let count = |domain| {
         store

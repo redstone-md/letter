@@ -1,25 +1,29 @@
-//! How many alerts unconfirmed mail may raise.
+//! How many alerts mail from outside may raise.
 
 use crate::model::alert::{Alert, AlertRequest, AlertSort, AlertState};
 
 /// Alerts about unconfirmed mail for one organisation and day.
 const MOST_A_DAY: usize = 5;
+/// Alerts of one cause a day about everybody the user does not know. A domain
+/// with valid signatures costs less than a stamp.
+const MOST_OF_STRANGERS: usize = 5;
 
-/// Keeps a flood of forged mail from ringing all day, without letting one
-/// forged mail use up the alert of the real one.
+/// Keeps a flood of forged or worthless mail from ringing all day, without
+/// letting one forged mail use up the alert of the real one. Known senders are
+/// not touched by what strangers do.
 pub struct AlertLimit;
 
 impl AlertLimit {
     /// Whether this request may become an alert of its own. `today` are the
-    /// alerts of `AlertBook::unconfirmed_since` for the same party.
+    /// alerts of `AlertBook::unconfirmed_since` for the same party, which
+    /// include those of all strangers.
     ///
     /// A mark that is known is always allowed: `AlertBook::request` only
     /// raises the count of its alert.
     pub fn allows(request: &AlertRequest, today: &[Alert]) -> bool {
-        !request.is_unconfirmed
-            || request.sort == AlertSort::Digest
+        request.sort == AlertSort::Digest
             || today.iter().any(|alert| alert.request.mark == request.mark)
-            || Self::shown(request, today).count() < MOST_A_DAY
+            || Self::exceeded(request, today).is_none()
     }
 
     /// The request as it should be written. Above the limit it takes the mark
@@ -30,7 +34,8 @@ impl AlertLimit {
         if Self::allows(&request, today) {
             return request;
         }
-        let standing = Self::shown(&request, today).max_by_key(|alert| {
+        let shown = Self::exceeded(&request, today).unwrap_or_default();
+        let standing = shown.into_iter().max_by_key(|alert| {
             let urgency = match alert.state {
                 AlertState::Due => 2,
                 AlertState::Posted => 1,
@@ -47,13 +52,23 @@ impl AlertLimit {
         }
     }
 
-    /// Alerts that reached or will reach the user as such.
-    fn shown<'a>(request: &'a AlertRequest, today: &'a [Alert]) -> impl Iterator<Item = &'a Alert> {
-        today.iter().filter(|alert| {
-            alert.request.is_unconfirmed
-                && alert.request.party == request.party
-                && alert.request.sort != AlertSort::Digest
-                && alert.state != AlertState::Dropped
-        })
+    /// The alerts that used up a limit, the narrower limit first.
+    fn exceeded<'a>(request: &AlertRequest, today: &'a [Alert]) -> Option<Vec<&'a Alert>> {
+        let of_party = |alert: &AlertRequest| {
+            request.is_unconfirmed && alert.is_unconfirmed && alert.party == request.party
+        };
+        let of_strangers = |alert: &AlertRequest| {
+            request.is_from_stranger && alert.is_from_stranger && alert.cause == request.cause
+        };
+        let full = |limit: usize, counts: &dyn Fn(&AlertRequest) -> bool| {
+            let shown = today.iter().filter(|alert| {
+                alert.request.sort != AlertSort::Digest
+                    && alert.state != AlertState::Dropped
+                    && counts(&alert.request)
+            });
+            let shown: Vec<_> = shown.collect();
+            (shown.len() >= limit).then_some(shown)
+        };
+        full(MOST_A_DAY, &of_party).or_else(|| full(MOST_OF_STRANGERS, &of_strangers))
     }
 }

@@ -13,7 +13,7 @@ use super::{
 use crate::{error::WorkError, store::WorkStore};
 
 const SELECT: &str = "SELECT id, mark, sort, cause, message, case_id, party, text, is_unconfirmed,
-    state, requested_at, posted_at, repeated_at,
+    is_from_stranger, state, requested_at, posted_at, repeated_at,
     (SELECT COUNT(*) FROM alert_messages WHERE alert = id) AS count FROM alerts";
 
 /// "Once a day". A little less, so that a daily notice that comes some minutes
@@ -42,13 +42,15 @@ impl AlertBook for WorkStore {
             // confirmed sender is enough.
             work.execute(
                 "UPDATE alerts SET case_id = COALESCE(?2, case_id), sort = ?3,
-                     is_unconfirmed = is_unconfirmed AND ?4
+                     is_unconfirmed = is_unconfirmed AND ?4,
+                     is_from_stranger = is_from_stranger AND ?5
                  WHERE id = ?1",
                 params![
                     standing.id.0,
                     request.case.map(|case| case.0),
                     Word(request.sort.min(standing.request.sort)),
                     request.is_unconfirmed,
+                    request.is_from_stranger,
                 ],
             )?;
             if is_due_again(&standing, request, at) {
@@ -86,8 +88,8 @@ impl AlertBook for WorkStore {
         self.read(|work| {
             alerts(
                 work,
-                "is_unconfirmed = 1 AND requested_at >= ?1 AND state <> ?2
-                 AND party IN (SELECT value FROM json_each(?3))",
+                "requested_at >= ?1 AND state <> ?2 AND (is_from_stranger = 1
+                     OR is_unconfirmed = 1 AND party IN (SELECT value FROM json_each(?3)))",
                 params![
                     Time(since),
                     Word(AlertState::Dropped),
@@ -166,8 +168,8 @@ fn insert(
 ) -> Result<AlertId, WorkError> {
     work.execute(
         "INSERT INTO alerts(mark, sort, cause, message, case_id, party, text, is_unconfirmed,
-             state, requested_at)
-         VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+             is_from_stranger, state, requested_at)
+         VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
         params![
             request.mark,
             Word(request.sort),
@@ -177,6 +179,7 @@ fn insert(
             PartyName::text(&request.party),
             request.text.as_ref().map(|text| &text.0),
             request.is_unconfirmed,
+            request.is_from_stranger,
             Word(AlertState::Due),
             Time(at),
         ],
@@ -219,6 +222,7 @@ fn read(row: &Row<'_>) -> rusqlite::Result<Alert> {
             mark: row.get("mark")?,
             text: row.get::<_, Option<String>>("text")?.map(TextKey),
             is_unconfirmed: row.get("is_unconfirmed")?,
+            is_from_stranger: row.get("is_from_stranger")?,
         },
         state: row.word("state")?,
         count: row.count("count")?,

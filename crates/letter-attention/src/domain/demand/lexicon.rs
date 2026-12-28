@@ -54,6 +54,12 @@ pub enum Topic {
     SeeFile,
     PointsElsewhere,
     Ended,
+    Greeting,
+    Farewell,
+    Courtesy,
+    Locked,
+    InQuote,
+    AsAsked,
     Condition,
     Receipt,
     ReceiptPromise,
@@ -80,7 +86,7 @@ impl Topic {
     fn takes_back(self) -> bool {
         matches!(
             self,
-            Self::NotNeeded | Self::Disclaimer | Self::Advice | Self::Offer
+            Self::NotNeeded | Self::Disclaimer | Self::Advice | Self::Offer | Self::Courtesy
         )
     }
 }

@@ -11,9 +11,6 @@ use crate::{
     ports::history::History,
 };
 
-/// Fewer mails, or mails of fewer days, can be prepared by a stranger.
-const ENOUGH_MAILS: u32 = 3;
-const ENOUGH_TIME: TimeDelta = TimeDelta::days(14);
 /// Less read mail than this cannot show a relation of 14 days reliably.
 const SHORT_HISTORY: TimeDelta = TimeDelta::days(90);
 
@@ -90,25 +87,12 @@ pub(super) fn relation(
 /// Where the server checks nothing, the same way as before has to do.
 fn came_this_way(party: &SenderHistory, address: IpAddr) -> bool {
     party.networks.iter().any(|(network, count, first, last)| {
-        network_of(*network) == network_of(address) && is_grown(*count, Some(*first), Some(*last))
+        SenderHistory::network(*network) == SenderHistory::network(address)
+            && is_grown(*count, Some(*first), Some(*last))
     })
 }
 
 fn is_grown(count: u32, first: Option<DateTime<Utc>>, last: Option<DateTime<Utc>>) -> bool {
-    count >= ENOUGH_MAILS
-        && matches!((first, last), (Some(first), Some(last)) if last - first >= ENOUGH_TIME)
-}
-
-/// The /24 or /48 an address belongs to.
-fn network_of(address: IpAddr) -> IpAddr {
-    match address.to_canonical() {
-        IpAddr::V4(address) => {
-            let [one, two, three, _] = address.octets();
-            IpAddr::from([one, two, three, 0])
-        }
-        IpAddr::V6(address) => {
-            let [one, two, three, ..] = address.segments();
-            IpAddr::from([one, two, three, 0, 0, 0, 0, 0])
-        }
-    }
+    count >= SenderHistory::ENOUGH_MAILS
+        && matches!((first, last), (Some(first), Some(last)) if last - first         >= SenderHistory::ENOUGH_TIME)
 }

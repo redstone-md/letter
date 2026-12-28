@@ -1,6 +1,6 @@
 use std::net::IpAddr;
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, TimeDelta, Utc};
 use letter_core::MessageKey;
 
 use super::{parties::Party, text::TextPrint};
@@ -17,10 +17,21 @@ pub struct Observation {
     pub is_proven: bool,
     /// The address of the last hop, as the user's server saw it.
     pub hop: Option<IpAddr>,
+    /// Proven mail about servers, domains or network. Three such mails, or one
+    /// that names an own object, make the organisation one whose texts are
+    /// watched; see `Observation::MARKING`.
     pub is_infrastructure: bool,
+    /// It names a server, address or domain of the user.
+    pub names_mine: bool,
     pub prints: Vec<TextPrint>,
     /// Lowercase addresses the user wrote to; empty for received mail.
     pub written_to: Vec<String>,
+}
+
+impl Observation {
+    /// So many infrastructure mails of an organisation mark it. One alone may
+    /// be a sign-in notice in unusual words.
+    pub const MARKING: u32 = 3;
 }
 
 /// The result of recording a message.
@@ -48,6 +59,27 @@ pub struct SenderHistory {
     /// Networks of the last hop (/24 or /48) with the number of mails and the
     /// first and last date.
     pub networks: Vec<(IpAddr, u32, DateTime<Utc>, DateTime<Utc>)>,
+}
+
+impl SenderHistory {
+    /// Fewer mails, or mails of fewer days, can be prepared by a stranger.
+    pub const ENOUGH_MAILS: u32 = 3;
+    /// The time between the first and the last of them.
+    pub const ENOUGH_TIME: TimeDelta = TimeDelta::days(14);
+
+    /// The /24 or /48 an address belongs to, as `networks` names it.
+    pub fn network(address: IpAddr) -> IpAddr {
+        match address.to_canonical() {
+            IpAddr::V4(address) => {
+                let [one, two, three, _] = address.octets();
+                IpAddr::from([one, two, three, 0])
+            }
+            IpAddr::V6(address) => {
+                let [one, two, three, ..] = address.segments();
+                IpAddr::from([one, two, three, 0, 0, 0, 0, 0])
+            }
+        }
+    }
 }
 
 /// Mail with one text that arrived before a given moment.

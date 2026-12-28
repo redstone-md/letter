@@ -3,16 +3,18 @@
 use std::{ops::Range, sync::OnceLock};
 
 use super::{
-    fold::{fold, is_dropped},
+    fold::fold,
     index::{WordIds, WordIndex},
 };
+
+mod ends;
+
+use ends::{address_end, is_link, word_end};
 
 const LINK: &str = "<link>";
 const MAIL: &str = "<mail>";
 /// A line shorter than this was ended by its writer, not by wrapping.
 const WRAPPED: usize = 45;
-/// How far a word is followed to see whether it is an address.
-const MAX_ADDRESS: usize = 320;
 /// Specification 5.2.
 const MAX_SENTENCES: usize = 4_000;
 /// A full stop after these ends no sentence.
@@ -89,6 +91,18 @@ impl Text {
                 ids.push(index.ids(word.unwrap_or_default()));
             }
             ids
+        })
+    }
+
+    /// The words that stand on these bytes of the source.
+    pub fn span_of(&self, bytes: &Range<usize>) -> Option<Span> {
+        let first = self
+            .tokens
+            .partition_point(|token| token.end <= bytes.start);
+        let end = self.tokens.partition_point(|token| token.start < bytes.end);
+        (first < end).then(|| Span {
+            first,
+            last: end - 1,
         })
     }
 
@@ -233,66 +247,4 @@ impl Text {
 fn joins(before: Option<char>, after: Option<char>) -> bool {
     let is_word = |sign: Option<char>| sign.is_some_and(char::is_alphanumeric);
     is_word(before) && is_word(after)
-}
-
-fn is_link(text: &str) -> bool {
-    ["http://", "https://", "www.", "ftp://", "mailto:"]
-        .iter()
-        .any(|start| {
-            text.get(..start.len())
-                .is_some_and(|found| found.eq_ignore_ascii_case(start))
-        })
-}
-
-/// The end of the link or mail address that begins at `at`.
-fn address_end(piece: &str, at: usize) -> Option<usize> {
-    let rest = &piece[at..];
-    let is_end = |sign: char| sign.is_whitespace() || "<>\"«»".contains(sign);
-    let trim = |found: &str| {
-        found
-            .trim_end_matches(['.', ',', ';', ':', '!', '?', ')', ']', '\''])
-            .len()
-    };
-    if is_link(rest) {
-        let length = rest.find(is_end).unwrap_or(rest.len());
-        return Some(at + trim(&rest[..length]).max(1));
-    }
-    if !rest.starts_with(char::is_alphanumeric) {
-        return None;
-    }
-    let length = rest
-        .char_indices()
-        .take(MAX_ADDRESS)
-        .find(|(_, sign)| is_end(*sign) || "(),;:".contains(*sign))
-        .map_or_else(|| rest.len().min(MAX_ADDRESS), |(index, _)| index);
-    let found = rest.get(..length)?;
-    let (name, host) = found.split_once('@')?;
-    let is_mail = !name.is_empty() && host.starts_with(char::is_alphanumeric);
-    is_mail.then(|| at + trim(found))
-}
-
-/// Numbers keep the signs inside them ("15.1.2027", "10:30"); a number and
-/// the letters after it are two words ("24h").
-fn word_end(piece: &str, at: usize) -> usize {
-    let rest = &piece[at..];
-    let is_number = rest.starts_with(|sign: char| sign.is_ascii_digit());
-    let mut signs = rest.char_indices().peekable();
-    let mut end = 0;
-    while let Some((index, sign)) = signs.next() {
-        let next = signs.peek().map(|(_, sign)| *sign);
-        let belongs = if is_number {
-            sign.is_ascii_digit()
-                || ".:/-".contains(sign) && next.is_some_and(|next| next.is_ascii_digit())
-        } else {
-            sign.is_alphanumeric()
-                || is_dropped(sign)
-                || "'’ʼ`".contains(sign) && next.is_some_and(char::is_alphabetic)
-                || sign == '.' && next.is_some_and(|next| next.is_lowercase() || next.is_numeric())
-        };
-        if !belongs {
-            break;
-        }
-        end = index + sign.len_utf8();
-    }
-    at + end.max(1)
 }

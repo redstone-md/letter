@@ -113,6 +113,16 @@ impl<'a> Context<'a> {
             })
     }
 
+    /// A date of a sale, a parcel or a promise.
+    pub fn is_harmless(&self, date: Span) -> bool {
+        let sentence = self.hits.text.sentence_of(date);
+        self.sales.contains(&sentence)
+            || self.elsewhere.contains(&sentence)
+            || self
+                .in_sentence(sentence)
+                .any(|anchor| anchor.kind == Kind::Promise)
+    }
+
     /// "Immediately" says something only about its own sentence.
     pub fn belongs_to_sentence(&self, words: Span) -> bool {
         self.anchor(words, true, false).is_some()

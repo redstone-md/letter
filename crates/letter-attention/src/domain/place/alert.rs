@@ -23,6 +23,8 @@ use crate::{
 enum Same {
     /// This very mail, also when it reached two accounts.
     Mail,
+    /// The mail of the user that came back, however many reports name it.
+    Returned,
     /// The text, once a day.
     TextOfDay,
     /// Text, case number and link domains, once a day, so that a forged mail
@@ -55,14 +57,22 @@ pub(super) fn for_case(context: &Context, hits: &Hits, is_answer: bool) -> Alert
     } else {
         (AlertSort::Digest, AlertCause::Other)
     };
-    request(context, sort, cause, Same::Mail)
+    let same = if cause == AlertCause::SendingFailed {
+        Same::Returned
+    } else {
+        Same::Mail
+    };
+    request(context, sort, cause, same)
 }
 
 pub(super) fn for_unclear(context: &Context, hits: &Hits) -> Option<AlertRequest> {
     let is_urgent = hits.is_urgent();
     // Without results of the server a relation by route is all there can be.
-    let is_known_by_route = context.evidence.receiver.has_no_results && context.is_known();
-    let request = if is_urgent && !context.own_objects().is_empty() {
+    let is_known_by_route =
+        context.evidence.receiver.has_no_results && context.is_known() && !context.is_set_aside();
+    let names_mine =
+        (is_urgent && !context.own_objects().is_empty()) || context.names_hidden_object();
+    let request = if names_mine {
         request(
             context,
             AlertSort::Collected,
@@ -145,6 +155,10 @@ fn request(context: &Context, sort: AlertSort, cause: AlertCause, same: Same) ->
         mark: mark(context, sort, &same),
         text: (cause == AlertCause::NewText).then_some(text).flatten(),
         is_unconfirmed: !context.is_proven(),
+        is_from_stranger: !context.is_known()
+            && facts.answers.is_none()
+            && !context.is_awaited
+            && !matches!(facts.failure, Some((_, true))),
     }
 }
 
@@ -162,8 +176,16 @@ fn mark(context: &Context, sort: AlertSort, same: &Same) -> String {
         Party::Organisation(id) => id.as_str(),
         Party::Person(address) => address,
     });
+    if let (Same::Returned, Some((failure, true))) = (same, &facts.failure)
+        && let Some(id) = &failure.message_id
+    {
+        let mut mark = Fields::new();
+        mark.add("returned");
+        mark.add(id);
+        return mark.finish();
+    }
     let is_text_known = !facts.prints.is_empty() && facts.prints.iter().all(|it| it.is_complete);
-    if matches!(same, Same::Mail) || !is_text_known {
+    if matches!(same, Same::Mail | Same::Returned) || !is_text_known {
         // With its text a mail may turn out to be more than its subject said.
         let is_only_headers = facts.gaps.contains(&Gap::TextMissing);
         mark.add(if is_only_headers { "headers" } else { "mail" });

@@ -74,6 +74,23 @@ impl Reader<'_> {
         })
     }
 
+    /// "14 January 2027", written before that day.
+    pub(super) fn is_ahead(&self, meaning: Meaning) -> bool {
+        match meaning {
+            Meaning::Span(_) => false,
+            Meaning::Day(day) => {
+                day.shape != Shape::Spoken
+                    && day
+                        .date
+                        .zip(self.clock.today())
+                        .is_some_and(|(day, today)| day > today)
+            }
+            Meaning::Moment { at, is_exact, .. } => {
+                is_exact && at.zip(self.clock.from).is_some_and(|(at, from)| at > from)
+            }
+        }
+    }
+
     /// Without a known arrival nothing can be counted: the deadline then has
     /// no moment, and is still shown with its sentence.
     fn within(&self, at: Option<DateTime<Utc>>) -> DeadlineBasis {

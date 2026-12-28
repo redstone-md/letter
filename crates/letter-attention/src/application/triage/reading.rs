@@ -12,7 +12,7 @@ use crate::{
 };
 
 /// With less own text than this, a document is the message.
-const SHORT_TEXT: usize = 200;
+pub(super) const SHORT_TEXT: usize = 200;
 
 /// The names under which others address the user.
 pub(super) fn own_names(evidence: &Evidence) -> Vec<&str> {
@@ -79,7 +79,7 @@ fn is_mine(receiver: &Receiver, email: &str) -> bool {
 }
 
 /// Characters the sender wrote now, in the longest version of the text.
-fn own_text(content: &MessageContent) -> usize {
+pub(super) fn own_text(content: &MessageContent) -> usize {
     content
         .alternatives
         .iter()

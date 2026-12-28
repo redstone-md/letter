@@ -3,17 +3,19 @@
 
 use chrono::{DateTime, Utc};
 use letter_attention::{
-    AccountId, History, Observation, Party, PortError, Recorded, SenderHistory, TextHistory,
-    TextKey, TextPrint,
+    AccountId, History, MessageKey, Observation, Party, PortError, Recorded, SenderHistory, Target,
+    TextHistory, TextKey, TextPrint,
 };
-use rusqlite::{Connection, OptionalExtension, Row, params, types::FromSqlError};
+use rusqlite::{OptionalExtension, Row, params};
 
 use super::{
     columns::{Columns, Json, PartyName, Time},
     names::Names,
     observations::Observations,
+    reach::Reach,
+    senders::{self, Role},
 };
-use crate::{error::WorkError, store::WorkStore};
+use crate::store::WorkStore;
 
 impl History for WorkStore {
     fn record(&self, observation: &Observation) -> Result<Recorded, PortError> {
@@ -24,7 +26,7 @@ impl History for WorkStore {
         self.read(|work| {
             let names = Names(work);
             let id = names.find(&names.owner(party)?)?;
-            sender(work, "party", id, &names.all_of(party)?, before)
+            senders::history(work, Role::Party, id, &names.all_of(party)?, before)
         })
     }
 
@@ -32,7 +34,7 @@ impl History for WorkStore {
         self.read(|work| {
             let name = PartyName::address(address);
             let id = Names(work).find(&name)?;
-            sender(work, "address", id, &Json(vec![name]), before)
+            senders::history(work, Role::Address, id, &Json(vec![name]), before)
         })
     }
 
@@ -73,6 +75,15 @@ impl History for WorkStore {
         })
     }
 
+    fn messages_of(
+        &self,
+        target: &Target,
+        after: Option<&MessageKey>,
+        limit: usize,
+    ) -> Result<Option<Vec<MessageKey>>, PortError> {
+        self.read(|work| Reach(work).messages(target, after, limit))
+    }
+
     fn read_back_to(&self, account: &AccountId) -> Result<Option<DateTime<Utc>>, PortError> {
         self.read(|work| {
             Ok(work
@@ -92,65 +103,6 @@ impl History for WorkStore {
             Ok(())
         })
     }
-}
-
-/// `column` is the one of `observations` that holds `id`; `recipients` are the
-/// names under which the user may have written to the sender.
-fn sender(
-    work: &Connection,
-    column: &str,
-    id: Option<i64>,
-    recipients: &Json<Vec<String>>,
-    before: DateTime<Utc>,
-) -> Result<SenderHistory, WorkError> {
-    let mut history = SenderHistory {
-        written_to: work
-            .prepare_cached(
-                "SELECT COUNT(DISTINCT observation) AS count FROM written
-                 WHERE recipient IN (SELECT id FROM names
-                     WHERE name IN (SELECT value FROM json_each(?1))) AND at < ?2",
-            )?
-            .query_row(params![recipients, Time(before)], |row| row.count("count"))?,
-        ..SenderHistory::default()
-    };
-    let Some(id) = id else {
-        return Ok(history);
-    };
-    let mut statement = work.prepare_cached(&format!(
-        "SELECT is_proven, COUNT(*) AS count, MIN(at) AS first, MAX(at) AS last
-         FROM observations WHERE {column} = ?1 AND is_proven IN (0, 1) AND at < ?2
-         GROUP BY is_proven"
-    ))?;
-    let mut rows = statement.query(params![id, Time(before)])?;
-    while let Some(row) = rows.next()? {
-        let (count, first, last) = (row.count("count")?, row.time("first")?, row.time("last")?);
-        if row.get("is_proven")? {
-            history.proven = count;
-            history.first_proven = Some(first);
-            history.last_proven = Some(last);
-        }
-        history.count = history.count.saturating_add(count);
-        history.first_seen = Some(history.first_seen.map_or(first, |other| other.min(first)));
-        history.last_seen = Some(history.last_seen.map_or(last, |other| other.max(last)));
-    }
-    let mut statement = work.prepare_cached(&format!(
-        "SELECT hop, COUNT(*) AS count, MIN(at) AS first, MAX(at) AS last
-         FROM observations WHERE {column} = ?1 AND hop IS NOT NULL AND is_proven IN (0, 1)
-             AND at < ?2
-         GROUP BY hop ORDER BY count DESC, hop"
-    ))?;
-    let networks = statement.query_map(params![id, Time(before)], |row| {
-        let hop: String = row.get("hop")?;
-        let hop = hop.parse().map_err(FromSqlError::other)?;
-        Ok((
-            hop,
-            row.count("count")?,
-            row.time("first")?,
-            row.time("last")?,
-        ))
-    })?;
-    history.networks = networks.collect::<Result<_, _>>()?;
-    Ok(history)
 }
 
 fn read_text(row: &Row<'_>) -> rusqlite::Result<TextHistory> {

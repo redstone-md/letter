@@ -26,6 +26,9 @@ pub struct AlertRequest {
     pub text: Option<TextKey>,
     /// Counts against the limit for senders that are not confirmed.
     pub is_unconfirmed: bool,
+    /// Nobody here knows the sender, confirmed or not. All such senders share
+    /// one limit, because names and domains cost nothing.
+    pub is_from_stranger: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]

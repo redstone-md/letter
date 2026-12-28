@@ -9,6 +9,7 @@ use super::fold::fold;
 pub struct TokenList {
     no: Vec<String>,
     helper: Vec<String>,
+    small: Vec<String>,
     purpose: Vec<String>,
     next: Vec<String>,
     this: Vec<String>,
@@ -36,6 +37,7 @@ pub struct TokenList {
 pub struct Vocabulary {
     pub no: WordSet,
     pub helper: WordSet,
+    pub small: WordSet,
     pub purpose: WordSet,
     pub next: WordSet,
     pub this: WordSet,
@@ -89,6 +91,7 @@ impl Vocabulary {
         let sets = [
             (&mut self.no, &list.no),
             (&mut self.helper, &list.helper),
+            (&mut self.small, &list.small),
             (&mut self.purpose, &list.purpose),
             (&mut self.next, &list.next),
             (&mut self.this, &list.this),

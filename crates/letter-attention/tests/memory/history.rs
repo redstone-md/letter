@@ -2,8 +2,8 @@ use std::sync::Mutex;
 
 use chrono::{DateTime, Utc};
 use letter_attention::{
-    AccountId, History, Observation, Party, PortError, Recorded, SenderHistory, TextHistory,
-    TextKey,
+    AccountId, History, MessageKey, Observation, Party, PortError, Recorded, SenderHistory, Target,
+    TextHistory, TextKey,
 };
 
 /// Earlier mail in memory, with the promises of the port.
@@ -18,6 +18,17 @@ impl Remembered {
             seen: Mutex::default(),
             read_back_to: Mutex::new(read_back_to),
         }
+    }
+
+    /// Infrastructure mail of a party so far.
+    #[allow(dead_code, reason = "not every test program asks")]
+    pub fn infrastructure(&self, party: &Party) -> u32 {
+        let seen = self.seen.lock().expect("history");
+        let count = seen
+            .iter()
+            .filter(|mail| mail.is_infrastructure && mail.party == *party)
+            .count();
+        u32::try_from(count).expect("few")
     }
 
     fn sum(&self, before: DateTime<Utc>, concerns: impl Fn(&Observation) -> bool) -> SenderHistory {
@@ -119,6 +130,15 @@ impl History for Remembered {
         let mut texts = self.texts(before, |it| it.party == *party);
         texts.truncate(limit);
         Ok(texts)
+    }
+
+    fn messages_of(
+        &self,
+        _: &Target,
+        _: Option<&MessageKey>,
+        _: usize,
+    ) -> Result<Option<Vec<MessageKey>>, PortError> {
+        Ok(None)
     }
 
     fn read_back_to(&self, _: &AccountId) -> Result<Option<DateTime<Utc>>, PortError> {

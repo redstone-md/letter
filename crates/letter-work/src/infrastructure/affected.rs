@@ -8,16 +8,11 @@
 //! whole mailbox is read backwards each message is named a few times, not once
 //! for every older one.
 
-use letter_attention::{MessageKey, Party};
+use letter_attention::{MessageKey, Observation, Party, SenderHistory};
 use rusqlite::{Connection, OptionalExtension, ToSql, params};
 
 use super::columns::{Columns, Json};
 use crate::error::WorkError;
-
-/// A relation needs this many mails (specification 5.6).
-const MAILS: i64 = 3;
-/// And this much time between the first and the last of them.
-const DAYS_14: i64 = 14 * 86_400_000;
 
 /// Something the rules ask about, by the numbers of `names` and `texts`.
 #[derive(Debug, Clone)]
@@ -30,7 +25,8 @@ pub(super) enum Watch {
         party: i64,
         hop: String,
     },
-    FirstInfrastructure(i64),
+    /// The mail that makes the organisation a provider.
+    MarksProvider(i64),
     FirstOfText(i64),
     FirstWrittenToAddress(i64),
     FirstWrittenToParty {
@@ -58,12 +54,7 @@ impl Watch {
             Self::FirstProven(id) => {
                 first(work, "observations", "party = ?1 AND is_proven = 1", [id])
             }
-            Self::FirstInfrastructure(id) => first(
-                work,
-                "observations",
-                "party = ?1 AND is_infrastructure = 1",
-                [id],
-            ),
+            Self::MarksProvider(id) => provider(work, *id),
             Self::FirstOfText(id) => first(work, "observed_texts", "text = ?1", [id]),
             Self::FirstWrittenToAddress(id) => first(work, "written", "recipient = ?1", [id]),
             Self::FirstWrittenToParty { names, .. } => first(
@@ -100,7 +91,7 @@ impl Watch {
             Self::FirstOfParty(party)
             | Self::FirstProven(party)
             | Self::ProvenRelation(party)
-            | Self::FirstInfrastructure(party)
+            | Self::MarksProvider(party)
             | Self::RouteRelation { party, .. }
             | Self::FirstWrittenToParty { party, .. } => {
                 ("party = ?1 AND is_proven IN (0, 1) AND", party)
@@ -177,7 +168,7 @@ pub(super) fn of_sender(
         });
     }
     if is_infrastructure && matches!(party, Party::Organisation(_)) {
-        watches.push(Watch::FirstInfrastructure(party_id));
+        watches.push(Watch::MarksProvider(party_id));
     }
     watches
 }
@@ -202,13 +193,34 @@ fn relation(
         .prepare_cached(&format!(
             "SELECT at FROM observations WHERE {condition} ORDER BY at LIMIT 1 OFFSET ?3"
         ))?
-        .query_row(params![one, other, MAILS - 1], |row| row.get(0))
+        .query_row(
+            params![one, other, SenderHistory::ENOUGH_MAILS - 1],
+            |row| row.get(0),
+        )
         .optional()?;
     let long: Option<i64> = work
         .prepare_cached(&format!(
             "SELECT MIN(at) FROM observations WHERE {condition} AND at >= ?3 +
                  (SELECT MIN(at) FROM observations WHERE {condition})"
         ))?
-        .query_row(params![one, other, DAYS_14], |row| row.get(0))?;
+        .query_row(
+            params![one, other, SenderHistory::ENOUGH_TIME.num_milliseconds()],
+            |row| row.get(0),
+        )?;
     Ok(enough.zip(long).map(|(enough, long)| enough.max(long)))
+}
+
+/// The first mail that names an own object, or the third of any.
+fn provider(work: &Connection, party: i64) -> Result<Option<i64>, WorkError> {
+    let query = |condition: &str, before: u32| {
+        work.prepare_cached(&format!(
+            "SELECT at FROM observations WHERE party = ?1 AND is_infrastructure = 1 {condition}
+             ORDER BY at LIMIT 1 OFFSET ?2"
+        ))?
+        .query_row(params![party, before], |row| row.get::<_, i64>(0))
+        .optional()
+    };
+    let names = query("AND names_mine = 1", 0)?;
+    let several = query("", Observation::MARKING - 1)?;
+    Ok(names.into_iter().chain(several).min())
 }

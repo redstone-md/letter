@@ -144,6 +144,28 @@ pub fn short_note(content: &MessageContent, findings: &[Finding]) -> Option<Find
     })
 }
 
+/// A reply without a word of its own above or below the quotation: the answers
+/// stand inside it.
+pub fn answers_in_quote(content: &MessageContent) -> Option<Finding> {
+    let has_own = content.alternatives.iter().any(|text| own_length(text) > 0);
+    let quoted = content.alternatives.iter().find_map(|alternative| {
+        let (offset, piece) = alternative
+            .pieces(SectionKind::Quoted)
+            .find(|(_, piece)| !piece.trim().is_empty())?;
+        Some(SourceRange {
+            part: alternative.kind.into(),
+            start: offset,
+            end: offset + piece.len(),
+        })
+    });
+    quoted.filter(|_| !has_own).map(|source| Finding {
+        what: What::SeeQuote,
+        source,
+        section: SectionKind::Quoted,
+        counts: true,
+    })
+}
+
 fn is_document(file: &letter_core::Attachment) -> bool {
     const ENDINGS: [&str; 14] = [
         "pdf", "doc", "docx", "odt", "rtf", "xls", "xlsx", "ods", "csv", "ppt", "pptx", "txt",

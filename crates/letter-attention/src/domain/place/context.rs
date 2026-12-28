@@ -8,15 +8,16 @@ use crate::{
     domain::cases::Joined,
     model::{
         deadline::{Deadline, DeadlineBasis},
-        evidence::{Evidence, FoundIn},
-        facts::{Facts, MailKind},
+        evidence::Evidence,
+        facts::Facts,
         finding::{AutomaticAnswer, Finding, Loss, What},
         parties::{Organisation, OwnObject, Party},
         reason::{Reason, ReasonValue, Rule},
-        sender::{Relation, Standing},
     },
     ports::{history::History, ledger::Ledger},
 };
+
+mod sender;
 
 /// Under this many days read back, new texts are folded into one line.
 const LONG_HISTORY_DAYS: i64 = 90;
@@ -42,6 +43,8 @@ pub(crate) struct Context<'a> {
     /// Nothing came from this sender before.
     pub is_first_mail: bool,
     pub is_history_short: bool,
+    /// The newsletter has the look of earlier ones of its sender.
+    pub has_known_pattern: bool,
 }
 
 impl<'a> Context<'a> {
@@ -78,53 +81,8 @@ impl<'a> Context<'a> {
             seen_before,
             is_first_mail: history.party(&facts.sender.party, at)?.count == 0,
             is_history_short,
+            has_known_pattern: super::newsletter::has_known_pattern(evidence, facts, history)?,
         })
-    }
-
-    pub fn is_proven(&self) -> bool {
-        self.facts.sender.standing == Standing::Proven
-    }
-
-    pub fn is_contradicted(&self) -> bool {
-        self.facts.sender.standing == Standing::Contradicted
-    }
-
-    pub fn is_known(&self) -> bool {
-        // Marking an organisation as important is a relation (5.6).
-        self.facts.sender.relation.is_known() || self.is_important()
-    }
-
-    /// Proven and known: only such a sender opens a case by itself.
-    pub fn is_sure(&self) -> bool {
-        self.is_proven() && self.is_known()
-    }
-
-    pub fn is_known_person(&self) -> bool {
-        matches!(self.facts.sender.relation, Relation::KnownPerson { .. })
-    }
-
-    pub fn is_important(&self) -> bool {
-        self.organisation
-            .as_ref()
-            .is_some_and(|organisation| organisation.is_important)
-            || self.decisions.marks_organisation
-    }
-
-    /// An organisation whose new texts must not pass unseen.
-    pub fn matters(&self) -> bool {
-        self.is_important()
-            || self
-                .organisation
-                .as_ref()
-                .is_some_and(|organisation| organisation.sends_infrastructure)
-            || (self.facts.kind == MailKind::Infrastructure
-                && matches!(self.facts.sender.party, Party::Organisation(_))
-                // Offers of cheap servers fill the spam folder of the provider.
-                && (!self.is_in_spam_folder() || self.is_known()))
-    }
-
-    pub fn is_in_spam_folder(&self) -> bool {
-        self.evidence.found_in == FoundIn::Spam
     }
 
     /// What the sender wrote now. The rest is only good for R10.
@@ -221,12 +179,10 @@ impl<'a> Context<'a> {
         }
     }
 
-    /// A receipt in the words of one, in answer to a mail of the user. The mark
-    /// of a machine alone proves nothing about its text.
-    pub fn is_worded_receipt_for_me(&self) -> bool {
-        self.facts.answers.is_some()
-            && self.is_mere_receipt()
-            && self.facts.text.automatic != Some(AutomaticAnswer::Other)
+    /// A receipt in the words of one. The mark of a machine alone proves
+    /// nothing about its text.
+    pub fn is_worded_receipt(&self) -> bool {
+        self.is_mere_receipt() && self.facts.text.automatic != Some(AutomaticAnswer::Other)
     }
 
     /// The user's own servers, addresses and domains the new text names.

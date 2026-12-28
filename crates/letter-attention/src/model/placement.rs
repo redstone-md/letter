@@ -36,6 +36,9 @@ pub enum UnclearGroup {
     UnconfirmedUrgent,
     /// "4 bulk mails use urgent words".
     UrgentBulk,
+    /// "5 newsletters ask for something or are in another language", one line
+    /// that disturbs nobody.
+    BulkMail,
     NewPeople,
     NewServices,
 }

@@ -112,6 +112,8 @@ pub struct Letter {
     /// The mails of its thread, the user's own ones marked.
     pub thread: Vec<Letter>,
     pub is_spam: bool,
+    /// The provider put it there.
+    pub is_in_spam_folder: bool,
 }
 
 impl Letter {
@@ -143,6 +145,7 @@ impl Letter {
             is_outgoing: false,
             thread: Vec::new(),
             is_spam: false,
+            is_in_spam_folder: false,
         }
     }
 

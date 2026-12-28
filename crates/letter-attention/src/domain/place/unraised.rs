@@ -5,7 +5,7 @@ use letter_core::{Gap, Place};
 use super::{
     Decided, alert,
     context::{Context, fact},
-    decisions, kind,
+    decisions, kind, newsletter,
 };
 use crate::{
     domain::rules::{self, Hits},
@@ -76,6 +76,8 @@ pub(super) fn ordinary(context: &Context) -> Option<Decided> {
         return None;
     }
     let facts = context.facts;
+    // The rules that found nothing do not know the words of other languages.
+    let is_understood = facts.text.language.is_some();
     if rules::is_cancelled(context) {
         let reason = fact(Rule::Invitation, ReasonValue::InvitationCancelled);
         return Some(Decided {
@@ -86,34 +88,39 @@ pub(super) fn ordinary(context: &Context) -> Option<Decided> {
     if let Some(sent_at) = facts.answers {
         // R1: an answer that asks for nothing is ordinary mail.
         let mut reasons = vec![fact(Rule::Ordinary, ReasonValue::AnswerTo(sent_at))];
-        if context.is_mere_receipt() {
+        if context.is_worded_receipt() {
             let receipt = fact(Rule::Ordinary, ReasonValue::AutomaticAnswer);
             reasons.insert(0, receipt);
             return Some(Decided::plain(Place::Ordinary, reasons));
+        }
+        if !is_understood {
+            return None;
         }
         return Some(Decided {
             alert: Some(alert::for_digest(context)),
             ..Decided::plain(Place::Ordinary, reasons)
         });
     }
-    if !context.is_proven() {
+    if !is_understood || !context.is_proven() {
         return None;
     }
     let asks_nothing = fact(Rule::Ordinary, ReasonValue::AsksNothing);
-    let is_newsletter = facts.is_bulk
-        && matches!(
-            facts.kind,
-            MailKind::Newsletter | MailKind::Advert | MailKind::Social
-        );
-    let first = if let Relation::KnownPerson { times_written } = facts.sender.relation {
-        ReasonValue::TimesWritten(times_written)
-    } else if is_newsletter {
+    // One mail to "billing@" is no acquaintance with whoever writes from there.
+    let written = match facts.sender.relation {
+        Relation::KnownPerson { times_written } if !context.is_desk() => Some(times_written),
+        _ => None,
+    };
+    let first = if let Some(times) = written {
+        ReasonValue::TimesWritten(times)
+    } else if newsletter::needs_no_look(context) {
         ReasonValue::Newsletter
     } else if context.is_known()
         && !context.matters()
-        && facts.text.language.is_some()
         && context.question().is_none()
         && context.deadlines().next().is_none()
+        // No list has the words for every demand, but most of them name a day.
+        && newsletter::notable(context).is_none()
+        && !newsletter::is_one(context)
     {
         ReasonValue::KnownOrganisation
     } else {
@@ -197,6 +204,9 @@ fn not_understood(context: &Context) -> Vec<Reason> {
         asks.source = Some(question.source);
         reasons.push(asks);
     }
+    if let Some(notable) = newsletter::notable(context) {
+        reasons.push(context.quoted(Rule::NotUnderstood, notable.source));
+    }
     let was_read = !context.facts.gaps.contains(&Gap::TextMissing);
     if context.facts.text.language.is_none() && was_read {
         reasons.push(fact(Rule::NotUnderstood, ReasonValue::OtherLanguage));
@@ -226,6 +236,9 @@ fn group(context: &Context, hits: &Hits) -> Option<UnclearGroup> {
     }
     if hits.has_urgent_bulk {
         return Some(UnclearGroup::UrgentBulk);
+    }
+    if newsletter::is_one(context) {
+        return Some(UnclearGroup::BulkMail);
     }
     if is_known {
         return same_text(context);

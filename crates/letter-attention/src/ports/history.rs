@@ -1,7 +1,8 @@
 use chrono::{DateTime, Utc};
-use letter_core::{AccountId, PortError};
+use letter_core::{AccountId, MessageKey, PortError};
 
 use crate::model::{
+    decision::Target,
     history::{Observation, Recorded, SenderHistory, TextHistory},
     parties::Party,
     text::TextKey,
@@ -31,6 +32,21 @@ pub trait History: Send + Sync {
         before: DateTime<Utc>,
         limit: usize,
     ) -> Result<Vec<TextHistory>, PortError>;
+
+    /// Messages a target reaches, the newest first, for judging them again after
+    /// a decision, its undo, a joined domain or a change of an organisation.
+    /// `after` is the last key of the page before; a page that is shorter than
+    /// `limit` is the last one.
+    ///
+    /// `None` when nothing leads from the target to its messages: a newsletter
+    /// and an own object stand only inside the mail. For these the caller judges
+    /// everything of the last 90 days again.
+    fn messages_of(
+        &self,
+        target: &Target,
+        after: Option<&MessageKey>,
+        limit: usize,
+    ) -> Result<Option<Vec<MessageKey>>, PortError>;
 
     /// The date back to which an account was read without a gap. Under 90 days
     /// new texts are grouped, and one proven mail is enough for a relation.

@@ -18,6 +18,7 @@ fn request(party: &Party, mark: &str) -> AlertRequest {
         mark: mark.into(),
         text: None,
         is_unconfirmed: true,
+        is_from_stranger: false,
     }
 }
 
@@ -97,4 +98,33 @@ fn from_the_sixth_on_the_standing_alert_counts() {
 
     today[0].state = AlertState::Dropped;
     assert!(AlertLimit::allows(&sixth, &today), "one was never shown");
+}
+
+/// Fifty domains with valid signatures cost a few euros.
+#[test]
+fn all_strangers_together_share_one_limit() {
+    let from = |number: i64, cause| {
+        let party = Party::Person(format!("a@shop{number}.example"));
+        AlertRequest {
+            cause,
+            is_unconfirmed: false,
+            is_from_stranger: true,
+            ..request(&party, &format!("stranger {number}"))
+        }
+    };
+    let today: Vec<_> = (1..=5)
+        .map(|number| shown(from(number, AlertCause::MyObject), number))
+        .collect();
+
+    let sixth = from(6, AlertCause::MyObject);
+    assert_eq!(AlertLimit::fit(sixth.clone(), &today).mark, "stranger 5");
+    assert!(AlertLimit::allows(&from(6, AlertCause::Case), &today));
+    let known = AlertRequest {
+        is_from_stranger: false,
+        ..sixth
+    };
+    assert!(
+        AlertLimit::allows(&known, &today),
+        "known senders keep theirs"
+    );
 }

@@ -46,6 +46,8 @@ pub struct MessageContent {
     /// Pictures shown in the text are left out. The position is the index
     /// that `MimeParser::attached_file` takes.
     pub attachments: Vec<Attachment>,
+    /// Pictures that the page shows itself.
+    pub embedded: Vec<Attachment>,
     pub calendar: Vec<CalendarPart>,
     pub protection: Protection,
     /// What was not read. Not empty means: never Quiet, never ordinary.

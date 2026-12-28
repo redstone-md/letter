@@ -244,7 +244,7 @@ fn is_answer(context: &Context, joined: &Joined) -> bool {
 /// complaint, the server will be suspended" and "we received your request,
 /// please send us a statement by Friday" look like receipts and are none. Help
 /// desks mark whole answers as automatic, so without the words of a receipt a
-/// new text counts, and so does everything after the case was done.
+/// new text counts, and so does everything while the user waits or is done.
 fn is_silent_receipt(context: &Context, hits: &Hits, case: &Case) -> bool {
     let repeats_title = cases::repeats_title(context, case);
     let is_harmless = context.is_mere_receipt()
@@ -258,7 +258,7 @@ fn is_silent_receipt(context: &Context, hits: &Hits, case: &Case) -> bool {
                 context.deadlines().next().is_none() && !context.counted().any(demands)
             }
             Some(AutomaticAnswer::Other) => {
-                case.state != CaseState::Done
+                case.state == CaseState::NeedsMe
                     && !hits.has(Rule::NewText)
                     && !hits.has(Rule::YourPins)
             }

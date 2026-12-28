@@ -1,14 +1,18 @@
 //! All readers together: from the evidence to `TextFacts`.
 
+use std::collections::HashSet;
+
 use letter_core::{MessageContent, SectionKind};
 
 use super::{
     case_number::case_numbers,
     endings::ending,
-    findings::{Found, limit, short_note},
+    findings::{Found, answers_in_quote, limit, short_note},
     hits::Hits,
     lexicon::{Lexicon, Topic},
     objects::ObjectIndex,
+    rest::Rest,
+    tokens::Span,
     zones::{Zone, leaves_a_middle},
 };
 use crate::{
@@ -18,7 +22,7 @@ use crate::{
         evidence::Evidence,
         facts::TextFacts,
         finding::{AutomaticAnswer, Finding, Language, What},
-        parties::OwnObject,
+        parties::{ObjectKind, OwnObject},
     },
     ports::rules::LanguageRules,
 };
@@ -68,6 +72,13 @@ impl LanguageRules for WordRules {
         };
         let mut findings: Vec<Finding> = zones.iter().flat_map(|zone| reading.zone(zone)).collect();
         findings.extend(short_note(content, &findings));
+        findings.extend(answers_in_quote(content));
+        if !findings
+            .iter()
+            .any(|found| found.counts && is_ending(&found.what))
+        {
+            findings.retain(|found| found.what != What::SaysMore);
+        }
         findings.sort_by_key(|found| (found.source.part as u8, found.source.start));
         findings.dedup();
         limit(&mut findings, MOST_FINDINGS);
@@ -103,6 +114,10 @@ impl WordRules {
     }
 }
 
+fn is_ending(what: &What) -> bool {
+    *what == What::Ended { is_fact: true }
+}
+
 fn asks(what: &What) -> bool {
     matches!(what, What::Request | What::Demand | What::Deadline(_))
 }
@@ -118,7 +133,13 @@ struct Reading<'a> {
 impl Reading<'_> {
     fn zone(&self, zone: &Zone<'_>) -> Vec<Finding> {
         let text = &zone.text;
-        let mut hits = Hits::find(self.lexicon, text);
+        let mut objects = self.objects.find(&zone.pieces);
+        let mine: Vec<Span> = objects
+            .iter()
+            .filter(|(object, _)| object.kind != ObjectKind::Domain)
+            .filter_map(|(_, bytes)| text.span_of(bytes))
+            .collect();
+        let mut hits = Hits::find(self.lexicon, text, &mine);
         let endings: Vec<_> = self
             .lexicon
             .find(Topic::Ended, text)
@@ -151,11 +172,23 @@ impl Reading<'_> {
         for (number, bytes) in case_numbers(self.lexicon, text, &zone.pieces, zone.is_subject()) {
             found.add_bytes(What::CaseNumber(number), bytes);
         }
-        for (object, bytes) in self.objects.find(&zone.pieces) {
+        // Each object once, at its first place.
+        let mut known = HashSet::new();
+        objects.retain(|(object, _)| known.insert(*object));
+        for (object, bytes) in objects {
             found.add_bytes(What::Names(object.clone()), bytes);
         }
         if matches!(zone.kind, SectionKind::Newest | SectionKind::Forwarded) {
             self.new_text(zone, &hits, &mut found);
+        }
+        if zone.is_new_text() {
+            let facts = endings.iter().filter(|ending| ending.is_fact);
+            let facts: Vec<Span> = facts.map(|ending| ending.words).collect();
+            let asked = questions(self.lexicon, text, self.by_machine);
+            let more = Rest::of(self.lexicon, text).beside(&hits, &facts, &asked);
+            if let Some(words) = more {
+                found.add(What::SaysMore, words);
+            }
         }
         found.findings
     }
@@ -186,6 +219,16 @@ impl Reading<'_> {
         for words in self.lexicon.find(Topic::SeeFile, text) {
             found.add(What::SeeFile, words);
         }
+        for words in self.lexicon.find(Topic::InQuote, text) {
+            found.add(What::SeeQuote, words);
+        }
+        let days = dates::days_ahead(hits, &self.clock, self.month_may_lead);
+        for words in days
+            .into_iter()
+            .chain(self.lexicon.find(Topic::AsAsked, text))
+        {
+            found.add(What::Notable, words);
+        }
         for words in self.lexicon.find(Topic::PointsElsewhere, text) {
             found.add(What::PointsElsewhere, words);
         }
@@ -194,7 +237,7 @@ impl Reading<'_> {
             let is_near = hits
                 .losses
                 .iter()
-                .any(|(_, loss)| text.sentence_of(*loss).abs_diff(sentence) <= 1);
+                .any(|(_, loss)| text.sentence_of(*loss) == sentence);
             if is_near {
                 found.add(What::ExistingService, words);
             }

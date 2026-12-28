@@ -8,7 +8,7 @@ use regex::Regex;
 use serde::Deserialize;
 
 use crate::{
-    domain::mask::within,
+    domain::{mask::within, role::is_role},
     model::{
         facts::{MailKind, SenderFacts, TextFacts},
         finding::What,
@@ -19,8 +19,6 @@ use crate::{
 
 /// The subject and this much of the text show the topic.
 const MAX_BYTES: usize = 8 * 1024;
-/// A code stands near the word that announces it.
-const CODE_DISTANCE: usize = 80;
 
 #[derive(Deserialize)]
 struct Lists {
@@ -30,7 +28,6 @@ struct Lists {
     security: Words,
     social: Words,
     advert: Words,
-    code: Words,
 }
 
 #[derive(Deserialize)]
@@ -54,16 +51,8 @@ static LISTS: LazyLock<Lists> = LazyLock::new(|| {
     toml::from_str(include_str!("kinds.toml")).expect("the word lists are part of the program")
 });
 
-static ROLE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^(?:no-?reply|do-?not-?reply|abuse|support|alert|monitor|noc|admin|root|postmaster|mailer|daemon|notif|system|robot|cron|service|info|billing|security|helpdesk|ticket|status)")
-        .expect("constant pattern")
-});
-
 static IP_ADDRESS: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\b(?:\d{1,3}\.){3}\d{1,3}\b").expect("constant pattern"));
-
-static CODE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\b(?:\d{4,8}|\d{3}[ -]\d{3})\b").expect("constant pattern"));
 
 pub(crate) fn kind_of(
     content: &MessageContent,
@@ -87,21 +76,38 @@ pub(crate) fn kind_of(
             .iter()
             .any(|finding| finding.what == What::ExistingService);
     let lists = &*LISTS;
+    let is_security = is_machine && speaks_of(&lists.security, &text);
+    // "New sign-in from 192.0.2.77" is about the reader, not about a server,
+    // unless one of the reader's own is named or about to be lost.
+    let is_about_service = words
+        .findings
+        .iter()
+        .any(|finding| matches!(finding.what, What::Names(_) | What::ExistingService));
+    if is_security && !is_about_service {
+        return MailKind::Security;
+    }
     if may_be_infrastructure
         && (is_machine || !is_person(sender))
         && speaks_of(&lists.infrastructure, &text)
     {
         return MailKind::Infrastructure;
     }
-    if speaks_of(&lists.security, &text) && is_machine {
+    if is_security {
         return MailKind::Security;
     }
     if speaks_of(&lists.social, &text) && is_machine {
         return MailKind::Social;
     }
     if is_bulk {
+        // Every newsletter has words about payment somewhere below. A bill
+        // says it in the subject.
+        let is_about = |words| speaks_of(words, &content.subject);
         return if speaks_of(&lists.advert, &text) {
             MailKind::Advert
+        } else if is_about(&lists.money) {
+            MailKind::Money
+        } else if is_about(&lists.travel) {
+            MailKind::Travel
         } else {
             MailKind::Newsletter
         };
@@ -124,15 +130,7 @@ pub(crate) fn has_one_time_code(content: &MessageContent) -> bool {
     if content.is_bulk() {
         return false;
     }
-    let text = topic(content);
-    LISTS.code.strong.find_iter(&text).any(|word| {
-        let mut start = word.start().saturating_sub(CODE_DISTANCE);
-        while !text.is_char_boundary(start) {
-            start -= 1;
-        }
-        let near = within(&text[start..], word.end() - start + CODE_DISTANCE);
-        CODE.is_match(near)
-    })
+    super::code::stands_in(&topic(content))
 }
 
 fn is_person(sender: &SenderFacts) -> bool {
@@ -147,7 +145,7 @@ fn is_machine(content: &MessageContent, sender: &SenderFacts, words: &TextFacts)
             .auto_submitted
             .as_deref()
             .is_some_and(|mark| mark != "no")
-        || ROLE.is_match(&sender.address)
+        || is_role(&sender.address)
 }
 
 fn speaks_of(words: &Words, text: &str) -> bool {

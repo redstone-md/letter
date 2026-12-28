@@ -1,0 +1,68 @@
+//! Where a word, a number, a link or an address ends.
+
+use crate::domain::demand::fold::is_dropped;
+
+/// How far a word is followed to see whether it is an address.
+const MAX_ADDRESS: usize = 320;
+
+pub(super) fn is_link(text: &str) -> bool {
+    ["http://", "https://", "www.", "ftp://", "mailto:"]
+        .iter()
+        .any(|start| {
+            text.get(..start.len())
+                .is_some_and(|found| found.eq_ignore_ascii_case(start))
+        })
+}
+
+/// The end of the link or mail address that begins at `at`.
+pub(super) fn address_end(piece: &str, at: usize) -> Option<usize> {
+    let rest = &piece[at..];
+    let is_end = |sign: char| sign.is_whitespace() || "<>\"«»".contains(sign);
+    let trim = |found: &str| {
+        found
+            .trim_end_matches(['.', ',', ';', ':', '!', '?', ')', ']', '\''])
+            .len()
+    };
+    if is_link(rest) {
+        let length = rest.find(is_end).unwrap_or(rest.len());
+        return Some(at + trim(&rest[..length]).max(1));
+    }
+    if !rest.starts_with(char::is_alphanumeric) {
+        return None;
+    }
+    let length = rest
+        .char_indices()
+        .take(MAX_ADDRESS)
+        .find(|(_, sign)| is_end(*sign) || "(),;:".contains(*sign))
+        .map_or_else(|| rest.len().min(MAX_ADDRESS), |(index, _)| index);
+    let found = rest.get(..length)?;
+    let (name, host) = found.split_once('@')?;
+    let is_mail = !name.is_empty() && host.starts_with(char::is_alphanumeric);
+    is_mail.then(|| at + trim(found))
+}
+
+/// Numbers keep the signs inside them ("15.1.2027", "10:30"); a number and
+/// the letters after it are two words ("24h").
+pub(super) fn word_end(piece: &str, at: usize) -> usize {
+    let rest = &piece[at..];
+    let is_number = rest.starts_with(|sign: char| sign.is_ascii_digit());
+    let mut signs = rest.char_indices().peekable();
+    let mut end = 0;
+    while let Some((index, sign)) = signs.next() {
+        let next = signs.peek().map(|(_, sign)| *sign);
+        let belongs = if is_number {
+            sign.is_ascii_digit()
+                || ".:/-".contains(sign) && next.is_some_and(|next| next.is_ascii_digit())
+        } else {
+            sign.is_alphanumeric()
+                || is_dropped(sign)
+                || "'’ʼ`".contains(sign) && next.is_some_and(char::is_alphabetic)
+                || sign == '.' && next.is_some_and(|next| next.is_lowercase() || next.is_numeric())
+        };
+        if !belongs {
+            break;
+        }
+        end = index + sign.len_utf8();
+    }
+    at + end.max(1)
+}

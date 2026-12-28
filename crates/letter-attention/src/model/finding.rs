@@ -43,10 +43,18 @@ pub enum What {
     Ended {
         is_fact: bool,
     },
+    /// Beside such an ending the mail says something else: the first words that
+    /// are neither courtesy nor the ending itself.
+    SaysMore,
     /// The content stands in an attachment.
     SeeFile,
     /// The mail only points to a panel or a page.
     PointsElsewhere,
+    /// The answers stand between the lines of the quotation.
+    SeeQuote,
+    /// A day that lies ahead, or a cancellation the user asked for: too little
+    /// to raise a mail, too much to call it ordinary.
+    Notable,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]

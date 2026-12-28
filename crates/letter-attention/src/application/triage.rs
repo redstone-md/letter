@@ -2,8 +2,9 @@
 
 use std::sync::Arc;
 
-use letter_core::PortError;
+use letter_core::{Gap, PortError};
 
+mod pictures;
 mod reading;
 
 use crate::{
@@ -16,10 +17,12 @@ use crate::{
     },
     model::{
         evidence::{Evidence, FoundIn},
-        facts::{Facts, MailKind},
+        facts::{Facts, MailKind, SenderFacts, TextFacts},
+        finding::What,
         history::Observation,
+        parties::Party,
         placement::Placement,
-        sender::Standing,
+        sender::{Relation, Standing},
     },
     ports::{
         history::History,
@@ -40,7 +43,7 @@ pub struct Triage {
 impl Triage {
     /// Raised with every change of a rule, a word list or a mask, so that
     /// stored places can be computed again.
-    pub const RULE_VERSION: u32 = 1;
+    pub const RULE_VERSION: u32 = 2;
 
     pub fn new(
         language: Arc<dyn LanguageRules>,
@@ -82,10 +85,31 @@ impl Triage {
                 .failure
                 .clone()
                 .map(|failure| (failure, is_answer_known)),
-            gaps: reading::gaps(evidence, &text),
+            gaps: self.gaps(evidence, &sender, &text)?,
             sender,
             text,
         })
+    }
+
+    fn gaps(
+        &self,
+        evidence: &Evidence,
+        sender: &SenderFacts,
+        text: &TextFacts,
+    ) -> Result<Vec<Gap>, PortError> {
+        let mut gaps = reading::gaps(evidence, text);
+        let is_important = match &sender.party {
+            Party::Organisation(id) => self
+                .ledger
+                .organisation(id.as_str())?
+                .is_some_and(|organisation| organisation.is_important),
+            Party::Person(_) => false,
+        };
+        if is_important || matches!(sender.relation, Relation::KnownPerson { .. }) {
+            let earlier = pictures::seen_before(evidence, &sender.party, self.history.as_ref())?;
+            gaps.extend(pictures::gaps(&evidence.content, &earlier));
+        }
+        Ok(gaps)
     }
 
     /// Decides where the message stands. It reads cases, decisions and history
@@ -123,10 +147,18 @@ impl Triage {
                 && facts.sender.standing == Standing::Proven
                 && evidence.found_in != FoundIn::Spam,
             hop: is_received.then(|| last_hop(evidence)).flatten(),
-            // Nor may it make its sender a provider whose texts are watched.
+            // Nor may it, or a forgery, make its sender a provider whose texts
+            // are watched.
             is_infrastructure: is_received
                 && facts.kind == MailKind::Infrastructure
-                && evidence.found_in != FoundIn::Spam,
+                && evidence.found_in != FoundIn::Spam
+                && is_believable(evidence, facts),
+            names_mine: is_received
+                && facts
+                    .text
+                    .findings
+                    .iter()
+                    .any(|finding| finding.counts && matches!(finding.what, What::Names(_))),
             prints: if is_received {
                 facts.prints.clone()
             } else {
@@ -139,4 +171,13 @@ impl Triage {
             },
         }
     }
+}
+
+/// Proven, or known by its route where the server checks nobody.
+fn is_believable(evidence: &Evidence, facts: &Facts) -> bool {
+    let sender = &facts.sender;
+    sender.standing == Standing::Proven
+        || (sender.standing == Standing::NotConfirmed
+            && evidence.receiver.has_no_results
+            && sender.relation.is_known())
 }

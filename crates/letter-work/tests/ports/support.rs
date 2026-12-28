@@ -113,6 +113,7 @@ pub fn seen(number: u32, at: DateTime<Utc>) -> Observation {
         is_proven: true,
         hop: Some("192.0.2.14".parse().expect("address")),
         is_infrastructure: false,
+        names_mine: false,
         prints: Vec::new(),
         written_to: Vec::new(),
     }
@@ -128,6 +129,7 @@ pub fn print(text: &str) -> TextPrint {
         pictures: vec![("host.example/logo-#.png".into(), 2)],
         link_domains: vec!["host.example".into()],
         file_types: Vec::new(),
+        picture_sizes: Vec::new(),
         is_complete: true,
     }
 }
@@ -142,5 +144,6 @@ pub fn alert(number: u32, mark: &str) -> AlertRequest {
         mark: mark.into(),
         text: None,
         is_unconfirmed: false,
+        is_from_stranger: false,
     }
 }

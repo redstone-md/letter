@@ -145,6 +145,7 @@ impl World {
                 is_proven: facts.standing == letter_attention::Standing::Proven,
                 hop: last_hop(evidence),
                 is_infrastructure: false,
+                names_mine: false,
                 prints: Vec::new(),
                 written_to: Vec::new(),
             });
@@ -161,6 +162,7 @@ impl World {
             is_proven: false,
             hop: None,
             is_infrastructure: false,
+            names_mine: false,
             prints: Vec::new(),
             written_to: vec![address.into()],
         });

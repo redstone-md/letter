@@ -5,11 +5,13 @@
 [infrastructure]
 # One of these is enough.
 strong = [
-  "ddos", "dns", "nameserver", "smartd", "s\\.m\\.a\\.r\\.t", "raid", "mdadm", "vps", "vds",
-  "data ?cent(?:er|re)", "datov\\w+ cent", "rechenzentrum", "дата-?центр", "ssl", "tls",
+  "ddos", "dns", "nameserver", "smartd", "s\\.m\\.a\\.r\\.t", "mdadm",
+  # The controller, not the attack in a game.
+  "(?-i:RAID)\\b", "raid[- ]?(?:\\d|array|controller|volume|level|set)", "(?:degraded|software|hardware) raid", "vps", "vds",
+  "data ?cent(?:er|re)", "datov\\w+ cent", "rechenzentrum", "дата-?центр",
   "traceroute", "uptime", "null-?rout", "blackhol", "cronjob", "abuse", "port ?scan",
   "colocation", "firewall", "hypervisor", "dedicated server", "virtual server",
-  "ip[- ]?(?:address|adres|адрес)", "reverse dns", "registrar", "регистратор домен",
+  "reverse dns", "registrar", "регистратор домен",
 ]
 # Two different ones are needed.
 weak = [
@@ -17,7 +19,7 @@ weak = [
   "zálo[hž]", "резервн", "disk", "диск", "network", "síť", "síťov", "сет(?:ь|и|ев)", "мереж",
   "outage", "výpad", "сбой", "збій", "maintenance", "údržb", "обслуживани", "обслуговуванн",
   "certificate", "certifik", "сертификат", "сертифікат", "attack", "útok", "атак", "traffic",
-  "трафик", "трафік", "monitoring", "мониторинг", "моніторинг", "node", "cluster",
+  "трафик", "трафік", "ip[- ]?(?:address|adres|адрес)", "ssl", "tls", "monitoring", "мониторинг", "моніторинг", "node", "cluster",
 ]
 
 [money]
@@ -52,11 +54,4 @@ strong = [
 strong = [
   "% off", "discount", "special offer", "coupon", "black friday", "slev[auy]", "akční nabídk",
   "скидк", "промокод", "акци[яию]\\b", "распродаж", "знижк", "розпродаж",
-]
-
-[code]
-# Words beside a one-time code.
-strong = [
-  "one-time", "verification", "security code", "login code", "sign-?in code", "your code",
-  "code is", "passcode", "\\botp\\b", "jednorázov", "ověřovací", "kód", "код",
 ]

@@ -71,6 +71,23 @@ fn a_forged_mail_does_not_hide_the_real_one() {
     assert!(others.expect("read").is_empty());
 }
 
+/// Their limit counts over all of them.
+#[test]
+fn alerts_of_strangers_are_found_whoever_asks() {
+    let store = store();
+    let mut stranger = alert(1, "a stranger");
+    stranger.is_from_stranger = true;
+    store.request(hour(0), &stranger).expect("request");
+    let asked = |party| store.unconfirmed_since(&party, hour(0)).expect("read");
+    assert_eq!(asked(organisation("other.example")).len(), 1);
+
+    // Known now, so it no longer uses up the limit.
+    let mut known = alert(2, "a stranger");
+    known.is_from_stranger = false;
+    store.request(hour(1), &known).expect("request");
+    assert!(asked(organisation("other.example")).is_empty());
+}
+
 #[test]
 fn an_undecided_notice_alerts_once_a_day_with_its_count() {
     let store = store();

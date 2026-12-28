@@ -20,9 +20,9 @@ impl<'a> ObjectIndex<'a> {
         }
     }
 
-    /// Each object once, at its first place.
+    /// Every place where one of the objects is named.
     pub fn find(&self, pieces: &[(usize, &str)]) -> Vec<(&'a OwnObject, Range<usize>)> {
-        let mut found: Vec<(&OwnObject, Range<usize>)> = Vec::new();
+        let mut found = Vec::new();
         if self.by_name.is_empty() {
             return found;
         }
@@ -31,10 +31,8 @@ impl<'a> ObjectIndex<'a> {
                 let Some(object) = self.look_up(word, is_mail) else {
                     continue;
                 };
-                if !found.iter().any(|(known, _)| *known == object) {
-                    let start = offset + start;
-                    found.push((object, start..start + word.len()));
-                }
+                let start = offset + start;
+                found.push((object, start..start + word.len()));
             }
         }
         found

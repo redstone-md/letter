@@ -1,8 +1,6 @@
 //! What each message teaches: the writing half of `History`.
 
-use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
-
-use letter_attention::{Observation, Party, Recorded, TextPrint};
+use letter_attention::{Observation, Party, Recorded, SenderHistory, TextPrint};
 use rusqlite::{Connection, OptionalExtension, params};
 
 use super::{
@@ -75,7 +73,10 @@ impl Observations<'_> {
             (seen.is_infrastructure, is_outgoing, &seen.party)
         {
             let owner = Names(self.0).owner(&seen.party)?;
-            Organisations(self.0).sends_infrastructure(owner.trim_start_matches("o:"))?;
+            let party = Names(self.0).find_or_add(&owner)?;
+            if Watch::MarksProvider(party).moment(self.0)?.is_some() {
+                Organisations(self.0).sends_infrastructure(owner.trim_start_matches("o:"))?;
+            }
         }
         Ok(Recorded {
             is_new: known.is_none(),
@@ -121,13 +122,14 @@ impl Observations<'_> {
             .0
             .prepare_cached(
                 "INSERT INTO observations(message, at, origin, party, address, is_proven, hop,
-                     is_infrastructure)
-                 VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+                     is_infrastructure, names_mine)
+                 VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
                  ON CONFLICT(message) DO UPDATE SET at = excluded.at, origin = excluded.origin,
                      party = excluded.party, address = excluded.address,
                      is_proven = MAX(is_proven, excluded.is_proven),
                      hop = COALESCE(excluded.hop, hop),
-                     is_infrastructure = MAX(is_infrastructure, excluded.is_infrastructure)
+                     is_infrastructure = MAX(is_infrastructure, excluded.is_infrastructure),
+                     names_mine = MAX(names_mine, excluded.names_mine)
                  RETURNING id",
             )?
             .query_row(
@@ -138,8 +140,11 @@ impl Observations<'_> {
                     sender.map(|sender| sender.1),
                     sender.map(|sender| sender.2),
                     seen.is_proven,
-                    seen.hop.map(network).map(|hop| hop.to_string()),
+                    seen.hop
+                        .map(SenderHistory::network)
+                        .map(|hop| hop.to_string()),
                     seen.is_infrastructure,
+                    seen.names_mine,
                 ],
                 |row| row.get(0),
             )?)
@@ -161,7 +166,10 @@ impl Observations<'_> {
         let names = Names(self.0);
         let party = names.find_or_add(&names.owner(&seen.party)?)?;
         let address = names.find_or_add(&PartyName::address(&seen.address))?;
-        let hop = seen.hop.map(network).map(|hop| hop.to_string());
+        let hop = seen
+            .hop
+            .map(SenderHistory::network)
+            .map(|hop| hop.to_string());
         Ok(affected::of_sender(
             &seen.party,
             party,
@@ -252,18 +260,4 @@ fn domains_above(domain: &str) -> impl Iterator<Item = &str> {
         .map(|(dot, _)| &domain[dot + 1..])
         .chain(domain.contains('.').then_some(domain))
         .take(PARENTS)
-}
-
-/// The /24 or /48 network of an address.
-fn network(address: IpAddr) -> IpAddr {
-    match address.to_canonical() {
-        IpAddr::V4(address) => {
-            let [a, b, c, _] = address.octets();
-            Ipv4Addr::new(a, b, c, 0).into()
-        }
-        IpAddr::V6(address) => {
-            let [a, b, c, ..] = address.segments();
-            Ipv6Addr::new(a, b, c, 0, 0, 0, 0, 0).into()
-        }
-    }
 }

@@ -25,8 +25,9 @@ pub trait AlertBook: Send + Sync {
     /// Shown and not opened yet, for the repetition and the tray icon.
     fn unanswered(&self) -> Result<Vec<Alert>, PortError>;
 
-    /// Alerts of unconfirmed senders that claim to be this party, for the
-    /// limit of 5 a day.
+    /// Alerts of unconfirmed senders that claim to be this party, and those of
+    /// every sender nobody knows, confirmed or not, for the two limits of 5 a
+    /// day in `AlertLimit`.
     fn unconfirmed_since(
         &self,
         party: &Party,

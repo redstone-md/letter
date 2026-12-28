@@ -36,6 +36,9 @@ pub(crate) fn prints(content: &MessageContent, party: &Party, masker: &Masker) -
         .collect();
     file_types.sort();
     file_types.dedup();
+    let mut picture_sizes: Vec<u64> = pictures_of(content).map(|picture| picture.size).collect();
+    picture_sizes.sort_unstable();
+    picture_sizes.dedup();
     let was_read = !content.gaps.iter().any(hides_text);
     content
         .alternatives
@@ -44,6 +47,7 @@ pub(crate) fn prints(content: &MessageContent, party: &Party, masker: &Masker) -
             let mut print = print_of(part, party, masker);
             print.subject_mask.clone_from(&subject);
             print.file_types.clone_from(&file_types);
+            print.picture_sizes.clone_from(&picture_sizes);
             print.is_complete &= was_read;
             print.key = key_of(&print);
             print
@@ -78,6 +82,7 @@ fn print_of(part: &Alternative, party: &Party, masker: &Masker) -> TextPrint {
         pictures: pictures.into_iter().collect(),
         link_domains,
         file_types: Vec::new(),
+        picture_sizes: Vec::new(),
         is_complete: part.is_complete
             && sentences.is_complete
             && part.pictures.len() <= MAX_PARTS
@@ -122,6 +127,15 @@ pub(crate) fn resembles(text: &TextPrint, decided: &TextPrint) -> bool {
         .filter(|sentence| present.contains(sentence))
         .count();
     shared > 0 && shared * 100 >= decided.sentences.len() * ALIKE_PERCENT
+}
+
+/// Attached pictures and those that stand in the page.
+pub(crate) fn pictures_of(content: &MessageContent) -> impl Iterator<Item = &Attachment> {
+    let attached = content.attachments.iter();
+    attached
+        .filter(|file| file.media_type.starts_with("image/"))
+        .chain(&content.embedded)
+        .take(MAX_PARTS)
 }
 
 /// Whether a part is missing whose words the rules would have needed.

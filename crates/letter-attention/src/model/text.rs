@@ -25,6 +25,10 @@ pub struct TextPrint {
     pub link_domains: Vec<String>,
     /// Media types of the attachments, sorted, without signature files.
     pub file_types: Vec<String>,
+    /// Sizes of attached and embedded pictures, sorted, to know a logo again.
+    /// They are not part of the key.
+    #[serde(default)]
+    pub picture_sizes: Vec<u64>,
     /// Only a complete text may ever match a decision.
     pub is_complete: bool,
 }

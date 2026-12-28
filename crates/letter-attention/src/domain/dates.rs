@@ -2,6 +2,7 @@
 
 mod absolute;
 mod accept;
+mod ahead;
 mod clock;
 mod judge;
 mod marks;
@@ -20,6 +21,7 @@ use self::{
 use super::demand::{Hits, Span, Topic, Vocabulary};
 use crate::model::deadline::DeadlineBasis;
 
+pub use ahead::days_ahead;
 pub use clock::Clock;
 use clock::Time;
 
@@ -57,20 +59,7 @@ enum Lead {
 /// a demand or a request of `hits`; other dates are left out.
 pub fn deadlines(hits: &Hits<'_>, clock: &Clock, month_may_lead: bool) -> Vec<Found> {
     let marks = Marks::find(hits.lexicon, hits.text);
-    let reader = Reader {
-        hits,
-        clock,
-        words: &hits.lexicon.vocabulary,
-        marks: &marks,
-        days: DayReader {
-            text: hits.text,
-            words: &hits.lexicon.vocabulary,
-            marks: &marks,
-            clock,
-            month_may_lead,
-        },
-    };
-    reader.read_all()
+    Reader::new(hits, clock, month_may_lead, &marks).read_all()
 }
 
 struct Reader<'a> {
@@ -81,10 +70,26 @@ struct Reader<'a> {
     days: DayReader<'a>,
 }
 
-impl Reader<'_> {
-    fn read_all(&self) -> Vec<Found> {
-        let context = Context::new(self.hits);
-        let mut found = Vec::new();
+impl<'a> Reader<'a> {
+    fn new(hits: &'a Hits<'a>, clock: &'a Clock, month_may_lead: bool, marks: &'a Marks) -> Self {
+        let words = &hits.lexicon.vocabulary;
+        Self {
+            hits,
+            clock,
+            words,
+            marks,
+            days: DayReader {
+                text: hits.text,
+                words,
+                marks,
+                clock,
+                month_may_lead,
+            },
+        }
+    }
+
+    /// Every word about time, from left to right.
+    fn each(&self, mut visit: impl FnMut(Lead, Meaning, Span)) {
         for index in 0..self.hits.text.sentences() {
             let sentence = self.hits.text.sentence(index);
             let mut at = sentence.start;
@@ -94,9 +99,17 @@ impl Reader<'_> {
                     continue;
                 };
                 at = words.last + 1;
-                found.extend(self.judge(&context, lead, meaning, words));
+                visit(lead, meaning, words);
             }
         }
+    }
+
+    fn read_all(&self) -> Vec<Found> {
+        let context = Context::new(self.hits);
+        let mut found = Vec::new();
+        self.each(|lead, meaning, words| {
+            found.extend(self.judge(&context, lead, meaning, words));
+        });
         let now = self.hits.lexicon.find(Topic::Now, self.hits.text);
         found.extend(
             now.into_iter()

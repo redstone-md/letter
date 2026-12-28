@@ -81,11 +81,47 @@ CREATE TABLE observations(
   address INTEGER REFERENCES names(id),
   is_proven INTEGER NOT NULL,
   hop TEXT,                                     -- the /24 or /48 network
-  is_infrastructure INTEGER NOT NULL);
+  is_infrastructure INTEGER NOT NULL,
+  names_mine INTEGER NOT NULL);                 -- a server, address or domain of the user
 CREATE INDEX observations_party ON observations(party, is_proven, at, hop);
 CREATE INDEX observations_hop ON observations(party, hop, at);
 CREATE INDEX observations_address ON observations(address, is_proven, at, hop);
-CREATE INDEX observations_infrastructure ON observations(party, at) WHERE is_infrastructure = 1;
+CREATE INDEX observations_address_hop ON observations(address, hop, at);
+CREATE INDEX observations_infrastructure ON observations(party, at, names_mine)
+  WHERE is_infrastructure = 1;
+
+-- Mails of a party (role 0) and an address (role 1), counted for spans of
+-- 2^28 milliseconds, about three days. A sender with 100,000 mails is asked
+-- about at every one of them, and only the last span is counted row by row.
+-- Observations are never deleted.
+CREATE TABLE mail_counts(
+  role INTEGER NOT NULL, name INTEGER NOT NULL, span INTEGER NOT NULL,
+  is_proven INTEGER NOT NULL, hop TEXT NOT NULL,          -- '' when unknown
+  count INTEGER NOT NULL,
+  PRIMARY KEY(role, name, span, is_proven, hop)) WITHOUT ROWID;
+CREATE TRIGGER observations_count AFTER INSERT ON observations WHEN NEW.party IS NOT NULL
+BEGIN
+  INSERT INTO mail_counts VALUES
+    (0, NEW.party, NEW.at >> 28, NEW.is_proven, COALESCE(NEW.hop, ''), 1),
+    (1, NEW.address, NEW.at >> 28, NEW.is_proven, COALESCE(NEW.hop, ''), 1)
+    ON CONFLICT DO UPDATE SET count = count + 1;
+END;
+CREATE TRIGGER observations_recount AFTER UPDATE OF at, party, address, is_proven, hop
+  ON observations
+  WHEN (OLD.at, OLD.party, OLD.address, OLD.is_proven, OLD.hop)
+    IS NOT (NEW.at, NEW.party, NEW.address, NEW.is_proven, NEW.hop)
+BEGIN
+  UPDATE mail_counts SET count = count - 1
+    WHERE (role, name, span, is_proven, hop) IN (VALUES
+      (0, OLD.party, OLD.at >> 28, OLD.is_proven, COALESCE(OLD.hop, '')),
+      (1, OLD.address, OLD.at >> 28, OLD.is_proven, COALESCE(OLD.hop, '')));
+  INSERT INTO mail_counts
+    SELECT * FROM (VALUES
+      (0, NEW.party, NEW.at >> 28, NEW.is_proven, COALESCE(NEW.hop, ''), 1),
+      (1, NEW.address, NEW.at >> 28, NEW.is_proven, COALESCE(NEW.hop, ''), 1))
+    WHERE NEW.party IS NOT NULL
+    ON CONFLICT DO UPDATE SET count = count + 1;
+END;
 
 CREATE TABLE texts(
   id INTEGER PRIMARY KEY, key TEXT NOT NULL UNIQUE,
@@ -123,6 +159,7 @@ CREATE TABLE alerts(
   mark TEXT NOT NULL UNIQUE,
   sort TEXT NOT NULL, cause TEXT NOT NULL, message TEXT NOT NULL,
   case_id INTEGER, party TEXT NOT NULL, text TEXT, is_unconfirmed INTEGER NOT NULL,
+  is_from_stranger INTEGER NOT NULL,
   state TEXT NOT NULL, requested_at INTEGER NOT NULL,
   posted_at INTEGER, repeated_at INTEGER);
 CREATE INDEX alerts_state ON alerts(state, requested_at);

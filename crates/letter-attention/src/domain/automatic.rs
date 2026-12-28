@@ -2,12 +2,23 @@
 
 use letter_core::{MessageContent, TextPart};
 
-use super::demand::{Lexicon, Text, Topic};
+use super::demand::{Lexicon, Rest, Text, Topic};
 use crate::model::finding::{AutomaticAnswer, Finding, What};
 
 /// A receipt without any mark in its headers is short; a longer text may
 /// already hold the answer.
 const LONGEST_RECEIPT: usize = 1_200;
+/// Words in sentences that belong to no receipt. Beyond this, somebody or some
+/// program answered, whatever the first sentence says.
+const MOST_OTHER_WORDS: usize = 10;
+/// What a receipt says beside "we have received your request".
+const OF_A_RECEIPT: [Topic; 5] = [
+    Topic::ReceiptPromise,
+    Topic::Promise,
+    Topic::Advice,
+    Topic::ServiceQuestion,
+    Topic::AnswerPanel,
+];
 
 /// The signs that a machine sent a mail in answer to something.
 ///
@@ -42,18 +53,18 @@ impl Machine<'_> {
             return Some(AutomaticAnswer::Absence);
         }
         let confirms = self.subject_says(Topic::Receipt) || self.body_says(Topic::Receipt);
-        if confirms && is_marked {
-            return Some(AutomaticAnswer::Receipt);
-        }
         let asks = says(|what| {
             matches!(
                 what,
                 What::Question | What::Request | What::Demand | What::Deadline(_)
             )
         });
+        // Help desks send whole answers with the mark of a machine: "we received
+        // your request and looked at it. Which disk may we replace?"
+        let is_pure = confirms && !has_loss && !asks && self.is_short();
         let promises =
             self.subject_says(Topic::ReceiptPromise) || self.body_says(Topic::ReceiptPromise);
-        if confirms && promises && !has_loss && !asks && self.is_short() {
+        if is_pure && (promises || is_marked) && self.says_little_else() {
             return Some(AutomaticAnswer::Receipt);
         }
         is_marked.then_some(AutomaticAnswer::Other)
@@ -100,6 +111,13 @@ impl Machine<'_> {
 
     fn body_says(&self, topic: Topic) -> bool {
         self.body.iter().any(|text| self.lexicon.has(topic, text))
+    }
+
+    fn says_little_else(&self) -> bool {
+        self.body.iter().all(|text| {
+            let rest = Rest::of(self.lexicon, text).without(&OF_A_RECEIPT);
+            rest.in_other_sentences() <= MOST_OTHER_WORDS
+        })
     }
 
     fn is_short(&self) -> bool {
