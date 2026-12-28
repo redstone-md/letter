@@ -106,11 +106,15 @@ impl ListPane {
         cx.notify();
     }
 
-    /// The first row takes its heading along.
+    /// The first row takes its heading along, the last one what stands below it.
     fn line_of_cursor(&self, session: &Session) -> Option<usize> {
         let row = session.position(session.mail.cursor?)?;
         let line = self.lines.line_of(row)?;
-        Some(if row == 0 { 0 } else { line })
+        Some(match row {
+            0 => 0,
+            _ if row + 1 == session.mail.rows.len() => self.lines.len() - 1,
+            _ => line,
+        })
     }
 
     /// Lays the lines out anew when the order of the messages changed. What is
