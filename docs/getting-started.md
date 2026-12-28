@@ -135,6 +135,7 @@ Use Cmd instead of Ctrl on macOS.
 | Ctrl+1, Ctrl+2, Ctrl+3 | Now, mail, messenger |
 | Ctrl+Z | Undo the last action |
 | Ctrl+R, F5 | Check for mail |
+| Ctrl+S | Save the chosen file, or else the message |
 | Ctrl+B | Fold or unfold the sidebar |
 | Ctrl+, | Settings |
 | ↑ ↓, J K | Previous, next case, message or chat |
@@ -157,8 +158,18 @@ Use Cmd instead of Ctrl on macOS.
 | G, then N M P | Now, mail, messenger |
 | G, then U L D A | Unclear, later, drafts, accounts |
 | G, then T | Top of the list |
+| Space, Page Down | Turn an open message by a page; with Shift+Space or Page Up back |
+| Tab, Enter | Next link of an open message, follow it |
 | Ctrl+Enter | Send. In chats Enter sends and Shift+Enter breaks the line |
 | Escape | One step back |
+
+While you write:
+
+| Keys | Action |
+|---|---|
+| Ctrl+Z, Ctrl+Shift+Z | Undo and redo, word by word |
+| Ctrl+Shift+L, Ctrl+Shift+O | Bullet list, numbered list |
+| Ctrl+Shift+Q | Quote |
 
 Letters act outside of text fields, and on every keyboard layout. When several
 letters come as fast as typing, Letter takes back what they did, returns to where

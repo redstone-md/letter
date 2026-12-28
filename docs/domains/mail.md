@@ -131,8 +131,10 @@ downloaded when a larger message is opened, or on request in a chat.
 - **Open.** A click opens a file in the program the system uses for it. The copy
   is written to `opened` in the data directory and removed after a week, at the
   next start.
-- **Save.** The arrow asks for a place. "Save all" writes to the downloads folder
-  and never replaces a file.
+- **Save.** The arrow asks for a place, and "Save all" for a folder, where no file
+  is replaced. Where the desktop has no such dialog, files go to the downloads
+  folder. The menu "…" saves the message itself as an `.eml` file, or shows its
+  source.
 - **Programs.** A file that would run when opened (`exe`, `js`, `desktop` and
   others) carries a warning sign, and a click saves it instead. On Windows every
   file is marked as downloaded, so the system warns before running it.
@@ -155,7 +157,8 @@ where it changes. Spam, trash and drafts are left out of both.
 ## HTML messages
 
 `letter-html` draws a message in the mail view as its sender designed it. A
-button in its header switches to text. Chats always show text.
+button in its header switches to text, and `reading.always-text` starts with it.
+Chats always show text.
 
 - **No tracking.** Pictures from the internet are blocked until the user asks
   for them, for one message or for all from a sender. Then the styles and
@@ -166,13 +169,18 @@ button in its header switches to text. Chats always show text.
   proxy, names are resolved by the proxy and only literal addresses are checked.
 - **Honest links.** Only web and mail links open. Their real address is shown
   while the pointer is over them.
+- **Text.** The text view takes its headings and links from the outline of the
+  page. A link that the text does not contain stands below it, so nothing is lost
+  by reading text. The outline also describes the drawn page to screen readers.
+- **Keyboard.** Tab goes through the links, in the page and in the text, and shows
+  where each one leads.
 - **Colours.** A message that brings colours is shown on white paper. One
   without takes the theme, the font and the text size.
 - **Width.** Messages wider than the window shrink to fit, to 45 % at most.
 - **Quotes.** In a thread, repeated earlier messages are behind a "•••" button.
 
 - **Time.** A page with more than 50,000 elements, with styles that compare
-  thousands of neighbours, or without a layout after ten seconds is shown as text.
+  thousands of neighbours, or without a layout after ten seconds is shown as text, and a line above says so.
 
 A page is drawn in strips of 400 pixels, and only strips near the visible part
 are kept. SVG pictures are not shown.

@@ -73,9 +73,10 @@ tools, so the worst result is a wrong text.
 
 ## Letter as an MCP server
 
-`letter mcp` gives AI clients read-only access to local mail through
-`search_mail`, `recent_mail` and `read_message`. Turn on **Mail access for AI
-clients** in the settings first, then register the command:
+`letter mcp` gives other programs read-only access to local mail through
+`search_mail`, `recent_mail` and `read_message`. Under **Connected programs** in
+the settings, turn on **Let programs read mail**, tick the accounts, and register
+the command:
 
 ```json
 {
@@ -85,4 +86,13 @@ clients** in the settings first, then register the command:
 }
 ```
 
-The client's model will see the messages it asks for.
+- **Accounts.** Nothing is served until an account is ticked. A change counts from
+  the next request on.
+- **Codes and security mail.** One-time codes, sign-ins, passwords and mail that
+  Letter has not examined yet are left out, unless their own tick is set. A
+  program is not told that something was left out.
+- **What programs read.** One line for each program and day says how much it
+  searched and read, and from which accounts. The lines stay for a year. A
+  program chooses its own name.
+
+The model behind the program will see the messages it asks for.

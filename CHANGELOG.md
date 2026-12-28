@@ -24,7 +24,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Reads faults, debts, dates and denials in English, Russian, Ukrainian and Czech, and
   what neighbouring languages say in similar words.
 - Modules that load without a restart, and a built-in AI assistant.
-- Read-only MCP server for AI clients, `letter mcp`.
+- Read-only MCP server for other programs, `letter mcp`. You tick each account that
+  programs may read; codes and security mail stay out, and a page shows what was read.
+- Undo and redo while writing, word by word, and keys for lists and quotes.
+- Messages can be read with the keyboard: Tab goes through the links, Space turns the
+  page. The text view keeps headings and links. "Save as…" stores a message as a file.
 - One-line message list with messages opening over it, or a split layout.
 - Sidebar with every account under each folder, which folds into icons.
 - Animated interface that can be switched off, and smooth wheel scrolling.

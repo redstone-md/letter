@@ -32,7 +32,9 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | Key | Default | Meaning |
 |---|---|---|
 | `mode` | `"mail"` | `"mail"` or `"messenger"` |
-| `mcp-server` | `false` | Allows `letter mcp` to serve mail |
+| `mcp-server` | `false` | Allows `letter mcp` to serve mail of the accounts below |
+| `programs.accounts` | `[]` | Ids of accounts that connected programs may read; empty for none |
+| `programs.security-mail` | `false` | Serves them one-time codes and mail about sign-ins too |
 | `appearance.theme` | `"airmail"` | Theme id: its file name without `.toml` |
 | `appearance.density` | `"compact"` | Or `"comfortable"`, with higher rows |
 | `appearance.layout` | `"list"` | `"list"` opens a message over the list, `"split"` beside it |
@@ -43,6 +45,7 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `appearance.font-size` | `14.0` | Base text size in pixels |
 | `appearance.language` | the system's | `"en"` or `"ru"` |
 | `spam.threshold` | `0.95` | Score from 0 to 1 that counts as spam. Such mail stands under Spam in Letter; nothing moves on the server |
+| `reading.always-text` | `false` | Opens HTML messages as text |
 | `pictures.show-always` | `false` | Loads pictures from the internet without asking, except in spam |
 | `pictures.trusted-senders` | `[]` | Addresses whose pictures are always loaded, except in spam |
 | `notifications.digest-times` | `["08:30", "13:00", "17:00"]` | When what did not ring is told together; empty for never |
