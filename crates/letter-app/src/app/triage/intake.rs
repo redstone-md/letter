@@ -151,6 +151,14 @@ impl Intake for TriageIntake {
         Triage::RULE_VERSION
     }
 
+    fn together(&self, analyse: &mut dyn FnMut()) -> Result<(), PortError> {
+        self.work.together(analyse)
+    }
+
+    fn may_wait(&self, message: &PendingMessage) -> bool {
+        self.evidence.may_wait(message)
+    }
+
     fn pending(
         &self,
         message: &PendingMessage,

@@ -76,8 +76,17 @@ impl EvidenceMaker {
 
     /// Asks the DNS about the sender, but only for a mailbox whose owner agreed.
     fn signatures(&self, message: &PendingMessage) -> Option<Vec<SignatureCheck>> {
-        let is_wanted = !message.outgoing && self.is_checking(message.key.account());
+        let is_wanted = self.is_wanted(message);
         is_wanted.then(|| self.signatures.of(message)).flatten()
+    }
+
+    fn is_wanted(&self, message: &PendingMessage) -> bool {
+        !message.outgoing && self.is_checking(message.key.account())
+    }
+
+    /// Whether `of` asks the DNS for this message.
+    pub fn may_wait(&self, message: &PendingMessage) -> bool {
+        self.is_wanted(message) && LocalSignatureCheck::asks(message)
     }
 
     /// Whether signatures of this mailbox are checked on this computer.

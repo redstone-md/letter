@@ -7,7 +7,10 @@ use letter_mail::{
     AnalysisRecord, AnalysisState, FolderId, FolderRole, Intake, ListCursor, MailScope, MailStore,
     MessageId, MessageState, MimeParser, Origin, PendingMessage, Placer, ReadStage,
 };
-use std::sync::Arc;
+use std::{
+    error::Error,
+    sync::{Arc, Mutex},
+};
 
 struct Mailbox {
     account: AccountId,
@@ -226,4 +229,49 @@ fn what_the_headers_said_never_replaces_the_text() {
 
     assert_eq!(placed, Place::Unclear);
     assert_eq!(store.waiting(10).ok(), Some(vec![id]));
+}
+
+/// Writes for several messages at once, and the disk refuses it at the end.
+#[derive(Default)]
+struct FullDisk(Mutex<Vec<MessageId>>);
+
+impl Intake for FullDisk {
+    fn rule_version(&self) -> u32 {
+        2
+    }
+
+    fn together(&self, analyse: &mut dyn FnMut()) -> Result<(), PortError> {
+        analyse();
+        Err(PortError::NotFound("room".into()))
+    }
+
+    fn pending(
+        &self,
+        message: &PendingMessage,
+        origin: Origin,
+    ) -> Result<AnalysisRecord, PortError> {
+        Rules.pending(message, origin)
+    }
+
+    fn stalled(&self, id: MessageId, _: &(dyn Error + 'static)) {
+        self.0.lock().expect("a list").push(id);
+    }
+}
+
+#[test]
+fn nothing_is_marked_when_the_writes_of_a_batch_were_refused() {
+    let mailbox = Mailbox::new();
+    let store = &mailbox.store;
+    let ids: Vec<_> = (1..=3)
+        .map(|uid| mailbox.receive(mailbox.inbox, uid, &uid.to_string(), ReadStage::Complete))
+        .collect();
+    let intake = Arc::new(FullDisk::default());
+
+    Placer::new(store.clone(), intake.clone())
+        .place_many(ids.clone(), |_| Ok(Origin::History))
+        .expect("each of them is noted");
+
+    assert_eq!(*intake.0.lock().expect("a list"), ids);
+    assert_eq!(store.waiting(10).expect("a list").len(), 3);
+    assert_eq!(mailbox.list(Place::Unclear).len(), 3);
 }

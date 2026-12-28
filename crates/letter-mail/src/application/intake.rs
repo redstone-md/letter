@@ -27,6 +27,20 @@ pub trait Intake: Send + Sync {
     /// so that only newer rules try it again.
     fn rule_version(&self) -> u32;
 
+    /// Runs `analyse`, which calls `pending` for several messages that are not
+    /// new, and stores what they write at once. An error means that nothing of
+    /// it was stored. The default only runs it.
+    fn together(&self, analyse: &mut dyn FnMut()) -> Result<(), PortError> {
+        analyse();
+        Ok(())
+    }
+
+    /// Whether `pending` may wait for the network for this message. It is then
+    /// not called inside of `together`, where others wait for the stores.
+    fn may_wait(&self, _message: &PendingMessage) -> bool {
+        false
+    }
+
     /// Decides the place. An error leaves the message waiting in Unclear, and
     /// `stalled` hears of it.
     fn pending(

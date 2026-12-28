@@ -16,7 +16,7 @@ use super::{Fault, affected::Affected};
 const BATCH: usize = 200;
 /// Messages that are judged between two looks at what else is wanted. The user
 /// must not notice it when he decides meanwhile.
-const STEP: usize = 20;
+const STEP: usize = 25;
 /// Judging a message may touch others. A chain that does not end by itself
 /// goes on at the next call.
 const MOST_ROUNDS: usize = 50;
@@ -112,9 +112,13 @@ impl Repair {
     }
 
     pub fn place_again(&self, keys: &[MessageKey]) -> Result<(), Fault> {
-        each(keys, |key| {
-            each(self.store.ids_of(key)?, |id| self.place(id, Origin::Again))
-        })
+        let mut ids = Vec::with_capacity(keys.len());
+        let found = each(keys, |key| {
+            ids.extend(self.store.ids_of(key)?);
+            Ok(())
+        });
+        self.placer.place_many(ids, |_| Ok(Origin::Again))?;
+        found
     }
 
     /// Judges these again as soon as somebody has time.
@@ -232,7 +236,8 @@ impl Repair {
             if fresh.is_empty() {
                 return Ok(handled.len());
             }
-            each(fresh, |id| self.examine(id))?;
+            self.placer
+                .place_many(fresh, |id| self.store.origin_of(id))?;
         }
     }
 

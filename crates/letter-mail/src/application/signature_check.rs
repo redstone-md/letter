@@ -38,6 +38,16 @@ impl LocalSignatureCheck {
         }
     }
 
+    /// Whether `of` asks the DNS for this message.
+    pub fn asks(message: &PendingMessage) -> bool {
+        let is_settled = message.signatures.as_ref().is_some_and(|checks| {
+            checks
+                .iter()
+                .all(|check| check.verdict == SignatureVerdict::Valid)
+        });
+        message.raw.is_some() && !is_settled
+    }
+
     /// The value for `Evidence::signatures`. `None` when the message was never
     /// checked and its source is not at hand; an empty list when it carries no
     /// signature.
@@ -46,13 +56,8 @@ impl LocalSignatureCheck {
     /// where `Intake` runs. A thread that drives the runtime panics.
     pub fn of(&self, message: &PendingMessage) -> Option<Vec<SignatureCheck>> {
         let known = message.signatures.as_deref();
-        let is_settled = known.is_some_and(|checks| {
-            checks
-                .iter()
-                .all(|check| check.verdict == SignatureVerdict::Valid)
-        });
         let raw = match &message.raw {
-            Some(raw) if !is_settled => raw,
+            Some(raw) if Self::asks(message) => raw,
             _ => return message.signatures.clone(),
         };
         let mut checks = self.runtime.block_on(self.verifier.check(raw));
