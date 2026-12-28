@@ -95,7 +95,9 @@ impl<'a> Context<'a> {
     }
 
     /// Stated losses, without the words that say a ticket has been closed. What
-    /// may happen stands before the accusation that most subjects begin with.
+    /// may happen stands before its reason: before the unpaid bill in "if it is
+    /// not paid, the server will be suspended", and before the accusation that
+    /// most subjects begin with.
     pub fn losses(&self) -> impl Iterator<Item = (Loss, &'a Finding)> {
         let mut losses: Vec<_> = self
             .counted()
@@ -106,7 +108,11 @@ impl<'a> Context<'a> {
                 _ => None,
             })
             .collect();
-        losses.sort_by_key(|(loss, _)| *loss == Loss::Abuse);
+        losses.sort_by_key(|(loss, _)| match loss {
+            Loss::Overdue | Loss::PaymentFailed => 1,
+            Loss::Abuse => 2,
+            _ => 0,
+        });
         losses.into_iter()
     }
 
