@@ -55,12 +55,6 @@ impl SettingsPage {
         div()
             .child(section_title(t!("settings.mail").into_owned(), cx))
             .child(self.switch(
-                "spam",
-                settings.spam.move_automatically,
-                |settings, on| settings.spam.move_automatically = on,
-                cx,
-            ))
-            .child(self.switch(
                 "pictures",
                 settings.pictures.show_always,
                 |settings, on| settings.pictures.show_always = on,

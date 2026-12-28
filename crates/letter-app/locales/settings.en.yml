@@ -20,6 +20,4 @@ settings:
   pictures_hint: Pictures loaded from the internet tell senders when you read a message. In spam they stay hidden until you ask.
   remove: Remove
   remove_hint: Removing an account deletes its local copy and password. Mail on the server stays.
-  spam: Move suspected spam automatically
-  spam_hint: The filter learns on this computer from what you mark as spam, and from mail you answer, star or archive.
   title: Settings

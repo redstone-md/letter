@@ -34,8 +34,7 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `appearance.animations` | `true` | Moving and fading interface parts |
 | `appearance.font-size` | `14.0` | Base text size in pixels |
 | `appearance.language` | the system's | `"en"` or `"ru"` |
-| `spam.move-automatically` | `true` | Moves suspected spam to the spam folder |
-| `spam.threshold` | `0.95` | Score from 0 to 1 that counts as spam |
+| `spam.threshold` | `0.95` | Score from 0 to 1 that counts as spam. Such mail stands under Spam in Letter; nothing moves on the server |
 | `pictures.show-always` | `false` | Loads pictures from the internet without asking, except in spam |
 | `pictures.trusted-senders` | `[]` | Addresses whose pictures are always loaded, except in spam |
 | `sign-in.microsoft-client-id` | `""` | [Client ID](domains/accounts.md#registering-letter) for Microsoft; empty uses the built-in one |

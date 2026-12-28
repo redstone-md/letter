@@ -59,16 +59,35 @@ impl SpamClassifier {
     }
 
     pub fn learn(&mut self, evidence: &SpamEvidence<'_>, verdict: Verdict) {
-        match verdict {
-            Verdict::Spam => self.model.spam_messages += 1,
-            Verdict::Wanted => self.model.wanted_messages += 1,
-        }
+        self.count(evidence, verdict, |count| count.saturating_add(1));
+    }
+
+    /// Takes back what one `learn` with the same evidence added.
+    pub fn forget(&mut self, evidence: &SpamEvidence<'_>, verdict: Verdict) {
+        self.count(evidence, verdict, |count| count.saturating_sub(1));
+        self.model
+            .tokens
+            .retain(|_, count| count.spam + count.wanted > 0);
+    }
+
+    fn count(
+        &mut self,
+        evidence: &SpamEvidence<'_>,
+        verdict: Verdict,
+        change: impl Fn(u32) -> u32,
+    ) {
+        let messages = match verdict {
+            Verdict::Spam => &mut self.model.spam_messages,
+            Verdict::Wanted => &mut self.model.wanted_messages,
+        };
+        *messages = change(*messages);
         for token in tokenize(evidence) {
             let count = self.model.tokens.entry(token).or_default();
-            match verdict {
-                Verdict::Spam => count.spam += 1,
-                Verdict::Wanted => count.wanted += 1,
-            }
+            let share = match verdict {
+                Verdict::Spam => &mut count.spam,
+                Verdict::Wanted => &mut count.wanted,
+            };
+            *share = change(*share);
         }
     }
 
@@ -192,6 +211,18 @@ mod tests {
             ..evidence("a@b.test", "приз")
         };
         assert!(SpamClassifier::default().judge(&flagged).words.is_empty());
+    }
+
+    #[test]
+    fn a_lesson_that_is_taken_back_leaves_nothing() {
+        let mut classifier = trained();
+        let model = classifier.model().clone();
+        let mail = evidence("new@other.test", "Приз и новое слово");
+
+        classifier.learn(&mail, Verdict::Spam);
+        classifier.forget(&mail, Verdict::Spam);
+
+        assert_eq!(classifier.model(), &model);
     }
 
     #[test]

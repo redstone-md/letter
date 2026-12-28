@@ -61,15 +61,18 @@ impl Default for Appearance {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "kebab-case")]
 pub struct SpamSettings {
-    /// Moves suspected spam out of the inbox. Off means it is only marked.
+    /// Earlier versions moved suspected spam by themselves. Nothing does so any
+    /// more; it is read once, to tell those who had it, and never written.
+    #[serde(skip_serializing)]
     pub move_automatically: bool,
+    /// From this score on, mail counts as spam for the rules.
     pub threshold: f32,
 }
 
 impl Default for SpamSettings {
     fn default() -> Self {
         Self {
-            move_automatically: true,
+            move_automatically: false,
             threshold: 0.95,
         }
     }
