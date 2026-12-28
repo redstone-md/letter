@@ -99,12 +99,10 @@ const OTHER_LABELS: &[&str] = &[
     "date",
     "to",
     "cc",
-    "subject",
     "отправлено",
     "дата",
     "кому",
     "копия",
-    "тема",
     "надіслано",
     "відправлено",
     "копія",
@@ -112,36 +110,29 @@ const OTHER_LABELS: &[&str] = &[
     "datum",
     "komu",
     "kopie",
-    "předmět",
     "odoslané",
     "dátum",
-    "predmet",
     "gesendet",
     "an",
-    "betreff",
     "wysłano",
     "wysłane",
     "data",
     "do",
     "dw",
-    "temat",
     "elküldve",
     "küldve",
     "címzett",
-    "tárgy",
 ];
 
-const FORWARD_PREFIXES: &[&str] = &[
-    "fwd:",
-    "fw:",
-    "wg:",
-    "пересл:",
-    "переслано:",
-    "переслано :",
-    "přep:",
-    "přeposláno:",
-    "pd:",
-    "továbbítás:",
+/// Every program writes this line, also when the subject is empty.
+const SUBJECT_LABELS: &[&str] = &[
+    "subject",
+    "тема",
+    "předmět",
+    "predmet",
+    "betreff",
+    "temat",
+    "tárgy",
 ];
 
 const START_WORDS: &[&str] = &["start", "begin", "начало", "початок", "začátek", "anfang"];
@@ -210,6 +201,7 @@ pub(super) fn title(line: &str) -> Option<Title> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Label {
     From,
+    Subject,
     Other,
 }
 
@@ -222,6 +214,8 @@ pub(super) fn label(line: &str) -> Option<Label> {
     let name = name.trim_matches(['*', ' ', '\u{a0}']).to_lowercase();
     if FROM_LABELS.contains(&name.as_str()) {
         Some(Label::From)
+    } else if SUBJECT_LABELS.contains(&name.as_str()) {
+        Some(Label::Subject)
     } else {
         OTHER_LABELS
             .contains(&name.as_str())
@@ -239,7 +233,22 @@ pub(super) fn ends_attribution(line: &str) -> bool {
     }
     ATTRIBUTION_ENDINGS.contains(&last.to_lowercase().as_str())
         // "28.12.2026, 10:00, "Ann" <ann@example.com>:"
-        || (line.len() <= 2 * MAX_TITLE && line.contains('@') && has_date(line))
+        || (line.len() <= 2 * MAX_TITLE && line.ends_with(">:") && has_date(line))
+}
+
+/// Whether a sentence ends here. "2026 г." is a date, not an end.
+pub(super) fn ends_sentence(line: &str) -> bool {
+    let last = line.split_whitespace().next_back().unwrap_or_default();
+    last.ends_with(['.', '!', '?']) && last.chars().count() > 3
+}
+
+/// Whether a line speaks to the reader, which names and addresses do not.
+pub(super) fn is_prose(line: &str) -> bool {
+    const WORDS: usize = 4;
+    const LONG: usize = 60;
+    line.ends_with([',', '!', '?'])
+        || (line.split_whitespace().nth(WORDS - 1).is_some()
+            && (ends_sentence(line) || line.chars().count() >= LONG))
 }
 
 /// Whether a line holds numbers that are not part of an address.
@@ -281,13 +290,4 @@ pub(super) fn fence(line: &str) -> Option<Fence> {
     } else {
         END_WORDS.contains(&first).then_some(Fence::End)
     }
-}
-
-/// Whether the subject says that the message was passed on.
-pub(crate) fn is_forward(subject: &str) -> bool {
-    let start: String = subject.trim_start().chars().take(16).collect();
-    let start = start.to_lowercase();
-    FORWARD_PREFIXES
-        .iter()
-        .any(|prefix| start.starts_with(prefix))
 }

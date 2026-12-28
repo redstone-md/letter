@@ -93,5 +93,6 @@ fn a_bounce_names_the_message_that_did_not_arrive() {
     assert_eq!(failure.recipient.as_deref(), Some("bob@example.net"));
     assert_eq!(failure.status, "5.1.1");
     assert_eq!(failure.explanation, "550 5.1.1 No such user");
+    assert!(bounce("failed (after 5 days)").is_some());
     assert_eq!(bounce("delayed"), None);
 }

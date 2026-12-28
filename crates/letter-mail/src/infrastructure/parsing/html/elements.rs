@@ -22,9 +22,10 @@ const QUOTES: &[&str] = &[
     "moz-cite-prefix",
     "protonmail_quote",
     "tutanota_quote",
-    "divrplyfwdmsg",
     "mail-editor-reference-message-container",
 ];
+/// Outlook marks only the head of the earlier message; its text follows.
+const QUOTES_TO_THE_END: &[&str] = &["divrplyfwdmsg"];
 const FORWARDS: &[&str] = &["moz-forward-container"];
 const SIGNATURES: &[&str] = &[
     "gmail_signature",
@@ -41,7 +42,12 @@ struct Element {
     name: String,
     is_gone: bool,
     is_sizeless: bool,
+    is_unseen: bool,
+    /// A quote by its markup, also inside another one.
+    is_quote: bool,
     keeps_lines: bool,
+    /// Its section ends with the page.
+    goes_on: bool,
     /// The section that this element forms, and where it begins.
     mark: Option<(SectionKind, usize)>,
 }
@@ -54,13 +60,15 @@ pub(super) struct Elements {
     counts: HashMap<String, usize>,
     /// An open element is marked, so nothing inside is marked again.
     has_mark: bool,
+    /// Where a quote begins that goes on to the end of the page.
+    last_quote: Option<usize>,
 }
 
 impl Elements {
     pub fn are_visible(&self) -> bool {
         self.open
             .last()
-            .is_none_or(|last| !last.is_gone && !last.is_sizeless)
+            .is_none_or(|last| !last.is_gone && !last.is_sizeless && !last.is_unseen)
     }
 
     pub fn keeps_lines(&self) -> bool {
@@ -84,17 +92,17 @@ impl Elements {
         let is_sizeless = look
             .is_sizeless
             .unwrap_or(parent.is_some_and(|parent| parent.is_sizeless));
+        let is_unseen = look
+            .is_unseen
+            .unwrap_or(parent.is_some_and(|parent| parent.is_unseen));
         let keeps_lines = tag.name == "pre"
             || look.keeps_lines
             || parent.is_some_and(|parent| parent.keeps_lines);
         if VOID_ELEMENTS.contains(&tag.name.as_str()) {
-            return !is_gone;
+            return !is_gone && !is_unseen;
         }
-        let mark = if self.has_mark {
-            None
-        } else {
-            kind_of(tag, look)
-        };
+        let kind = kind_of(tag, look);
+        let mark = kind.filter(|_| !self.has_mark);
         if mark.is_some() {
             self.has_mark = true;
             writer.pause(Break::Line);
@@ -104,11 +112,14 @@ impl Elements {
             name: tag.name.clone(),
             is_gone,
             is_sizeless,
+            is_unseen,
+            is_quote: tag.name == "blockquote" && kind == Some(SectionKind::Quoted),
             keeps_lines,
+            goes_on: mark.is_some() && calls_itself(tag, QUOTES_TO_THE_END),
             mark: mark.map(|kind| (kind, writer.text.len())),
         });
         // Pictures have a size of their own.
-        !is_gone
+        !is_gone && !is_unseen
     }
 
     /// Closes the innermost element of this name with everything inside.
@@ -121,6 +132,9 @@ impl Elements {
 
     pub fn close_all(&mut self, writer: &mut Writer) {
         while self.pop(writer).is_some() {}
+        if let Some(start) = self.last_quote.take() {
+            writer.mark(SectionKind::Quoted, start);
+        }
     }
 
     /// `<p>`, `<li>`, `<td>` and `<tr>` often have no closing tag. A hidden one
@@ -152,7 +166,20 @@ impl Elements {
         if let Some(count) = self.counts.get_mut(&element.name) {
             *count -= 1;
         }
-        if let Some((kind, start)) = element.mark {
+        if element.goes_on {
+            self.last_quote = element.mark.map(|(_, start)| start);
+            writer.pause(Break::Line);
+            return Some(element.name);
+        }
+        // Gmail puts an answer between two quotes into the frame of both.
+        let ended = element.mark.or_else(|| {
+            let frame = self.open.last_mut().filter(|_| element.is_quote)?;
+            let is_open = !frame.is_quote && !frame.goes_on;
+            frame
+                .mark
+                .take_if(|(kind, _)| is_open && *kind == SectionKind::Quoted)
+        });
+        if let Some((kind, start)) = ended {
             self.has_mark = false;
             writer.mark(kind, start);
             writer.pause(Break::Line);
@@ -161,23 +188,22 @@ impl Elements {
     }
 }
 
+fn calls_itself(tag: &Tag<'_>, names: &[&str]) -> bool {
+    let is_one = |name: &str| names.iter().any(|known| known.eq_ignore_ascii_case(name));
+    let classes = tag.attribute("class").unwrap_or_default();
+    let id = tag.attribute("id").unwrap_or_default();
+    classes.split_whitespace().chain([&*id]).any(is_one)
+}
+
 /// The section that an element forms by what it calls itself.
 fn kind_of(tag: &Tag<'_>, look: Look) -> Option<SectionKind> {
-    let classes = tag.attribute("class").unwrap_or_default().to_lowercase();
-    let id = tag.attribute("id").unwrap_or_default().to_lowercase();
-    let is_one_of = |names: &[&str]| {
-        classes
-            .split_whitespace()
-            .chain([id.as_str()])
-            .any(|name| names.contains(&name))
-    };
-    if is_one_of(FORWARDS) {
+    if calls_itself(tag, FORWARDS) {
         return Some(SectionKind::Forwarded);
     }
-    if is_one_of(QUOTES) {
+    if calls_itself(tag, QUOTES) || calls_itself(tag, QUOTES_TO_THE_END) {
         return Some(SectionKind::Quoted);
     }
-    if is_one_of(SIGNATURES) {
+    if calls_itself(tag, SIGNATURES) {
         return Some(SectionKind::Signature);
     }
     if tag.name != "blockquote" {

@@ -13,7 +13,7 @@ mod received;
 mod tidy;
 
 use chrono::{DateTime, TimeDelta, Utc};
-use letter_core::{Arrival, Gap, MessageContent, Protection};
+use letter_core::{Arrival, ArrivalSource, Gap, MessageContent, Protection};
 use mail_parser::{Message, MessageParser, MessageRef, PartFlags};
 
 use self::{
@@ -26,7 +26,10 @@ use self::{
     reading::Reading,
     received::arrival_in,
 };
-use crate::domain::message::{AttachedFile, HtmlBody, IncomingMessage, ReadStage};
+use crate::domain::{
+    message::{AttachedFile, HtmlBody, IncomingMessage, ReadStage},
+    reply_text::Stance,
+};
 
 /// Levels of parts inside parts (specification 5.2). Deeper ones are files.
 const MAX_DEPTH: usize = 20;
@@ -34,6 +37,9 @@ const MAX_DEPTH: usize = 20;
 const MAX_PARTS: usize = 2000;
 /// Files named as not read when the message says nothing itself.
 const MAX_NAMED_FILES: usize = 5;
+/// A `Date` this much older than the arrival comes from a clock that was not
+/// set, as in many servers and routers that report their own failure.
+const MAX_AGE: TimeDelta = TimeDelta::days(30);
 
 /// Turns RFC 5322 bytes into a message, whatever is wrong with them. The work
 /// grows with the length of the message only.
@@ -76,11 +82,11 @@ impl MimeParser {
         } else {
             let markup = markup_of(root);
             let files = Files::new(root, markup.as_deref());
-            let displayed = Displayed::read(root, &content.subject, stage, &mut reading);
+            let displayed = Displayed::read(root, Stance::of(&content), stage, &mut reading);
             content.attachments = files.list();
             content.calendar = calendar_of(root, stage == ReadStage::Complete, &mut reading);
             content.failure = failure_of(root);
-            Self::miss_files(root, &content, displayed.has_text(), &mut reading);
+            Self::miss_files(&files, root, &content, displayed.has_text(), &mut reading);
             content.alternatives = displayed.alternatives;
             body = displayed.body;
             html = markup.map(|markup| HtmlBody {
@@ -134,18 +140,23 @@ impl MimeParser {
             .any(|part| limits.iter().any(|limit| part.flags().intersects(*limit)))
     }
 
-    /// A date from the future would pin the message to the top forever.
+    /// A date from the future would pin the message to the top forever, one
+    /// from 1970 would hide a new message at the bottom.
     fn list_date(content: &MessageContent, arrival: Arrival) -> DateTime<Utc> {
         let latest = arrival.at.unwrap_or_else(Utc::now);
+        // Imported mail has only the day of the import, which says nothing.
+        let arrived_now = arrival.source == ArrivalSource::Received && !arrival.is_uncertain;
         content
             .written_at
             .filter(|date| *date <= latest + TimeDelta::days(1))
+            .filter(|date| !arrived_now || *date >= latest - MAX_AGE)
             .unwrap_or(latest)
     }
 
     /// A file matters to the rules when it stands in place of the text. Whether
     /// the text points to one is decided there.
     fn miss_files(
+        files: &Files<'_>,
         message: MessageRef<'_>,
         content: &MessageContent,
         has_text: bool,
@@ -158,12 +169,14 @@ impl MimeParser {
         if content.calendar.len() >= invitations.max(1) {
             return;
         }
-        let files = content.attachments.iter();
-        for file in files
+        let attached = content
+            .attachments
+            .iter()
             .filter(|file| !file.is_signature())
-            .take(MAX_NAMED_FILES)
-        {
-            reading.miss(Gap::File(file.name.clone()));
+            .map(|file| file.name.clone());
+        // A scanned letter often stands in the page itself.
+        for name in attached.chain(files.picture_names()).take(MAX_NAMED_FILES) {
+            reading.miss(Gap::File(name));
         }
     }
 }

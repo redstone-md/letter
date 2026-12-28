@@ -10,6 +10,8 @@ pub(super) struct Look {
     pub is_shown: bool,
     /// Text without height, until an element inside sets its own size.
     pub is_sizeless: Option<bool>,
+    /// `visibility`, which an element inside may set back.
+    pub is_unseen: Option<bool>,
     pub keeps_lines: bool,
     pub has_left_line: bool,
 }
@@ -17,6 +19,8 @@ pub(super) struct Look {
 impl Look {
     pub fn read(style: &str) -> Self {
         let mut look = Self::default();
+        let mut is_removed = false;
+        let mut is_clear = false;
         let mut has_no_height = false;
         let mut cuts_overflow = false;
         for (name, value) in declarations(style) {
@@ -26,10 +30,13 @@ impl Look {
                 number.parse::<f32>().is_ok_and(|number| number == 0.0)
             };
             match name.as_str() {
-                "display" if value == "none" => look.is_gone = true,
-                "display" => look.is_shown = true,
-                "visibility" if value == "hidden" => look.is_gone = true,
-                "opacity" if is_zero() => look.is_gone = true,
+                // The last of two counts.
+                "display" => {
+                    is_removed = value == "none";
+                    look.is_shown = !is_removed;
+                }
+                "visibility" => look.is_unseen = Some(value == "hidden"),
+                "opacity" => is_clear = is_zero(),
                 "max-height" | "height" if is_zero() => has_no_height = true,
                 "overflow" if value == "hidden" => cuts_overflow = true,
                 "font-size" if is_zero() => look.is_sizeless = Some(true),
@@ -39,7 +46,7 @@ impl Look {
                 _ => {}
             }
         }
-        look.is_gone |= has_no_height && cuts_overflow;
+        look.is_gone = is_removed || is_clear || (has_no_height && cuts_overflow);
         look
     }
 }
@@ -86,7 +93,7 @@ impl Sheet {
             let (block, after) = rest.split_once('}').unwrap_or((rest, ""));
             rest = after;
             let look = Look::read(block);
-            if look.is_gone && depth == 0 {
+            if (look.is_gone || look.is_unseen == Some(true)) && depth == 0 {
                 self.hidden.extend(selectors(selector));
             } else if look.is_shown {
                 self.shown.extend(selectors(selector));

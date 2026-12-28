@@ -70,11 +70,22 @@ impl Invitation<'_> {
         if !text.to_ascii_uppercase().contains("END:VCALENDAR") {
             return None;
         }
-        let Entry::ICalendar(calendar) = Parser::new(text.trim_start()).entry() else {
-            return None;
-        };
+        let mut parser = Parser::new(text.trim_start());
+        let mut events = Vec::new();
+        while events.len() <= MAX_EVENTS {
+            match parser.entry() {
+                Entry::ICalendar(calendar) => events.extend(Self::events(&calendar, part)?),
+                Entry::Eof => break,
+                _ if events.is_empty() => return None,
+                _ => break,
+            }
+        }
+        Some(events)
+    }
+
+    fn events(calendar: &ICalendar, part: &MessagePart<'_>) -> Option<Vec<CalendarPart>> {
         let invitation = Invitation {
-            method: method_of(&calendar, part),
+            method: method_of(calendar, part),
             zones: calendar.build_tz_resolver(),
         };
         let events = || {

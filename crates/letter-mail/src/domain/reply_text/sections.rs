@@ -1,6 +1,9 @@
 use letter_core::{Section, SectionKind};
 
-use super::markers::{self, Fence, Label, Title};
+use super::{
+    markers::{self, Fence, Label, Title},
+    stance::Stance,
+};
 
 /// Programs wrap a long "On … wrote:" line over at most this many lines.
 const MAX_ATTRIBUTION_LINES: usize = 3;
@@ -12,6 +15,8 @@ const HEAD_LABELS: usize = 2;
 /// A longer text below "--" is no signature: a demand must not hide in it.
 const MAX_SIGNATURE_LINES: usize = 12;
 const MAX_SIGNATURE_BYTES: usize = 1000;
+/// The same for one that the markup names, which may hold a disclaimer.
+const MAX_MARKED_SIGNATURE: usize = 2000;
 /// With less text of its own, a message is its evidence.
 const MIN_OWN_TEXT: usize = 40;
 
@@ -20,10 +25,10 @@ const MIN_OWN_TEXT: usize = 40;
 ///
 /// `known` holds what the markup already said, in order and not overlapping.
 /// Doubtful lines count as new, because new text weighs more.
-pub(crate) fn sections(text: &str, known: &[Section], is_forward: bool) -> Vec<Section> {
+pub(crate) fn sections(text: &str, known: &[Section], stance: Stance) -> Vec<Section> {
     let mut outline = Outline::read(text, known);
     outline.find_evidence();
-    outline.find_forwarded(is_forward);
+    outline.find_forwarded(stance);
     outline.find_quotes();
     outline.find_signature();
     outline.settle();
@@ -43,7 +48,10 @@ struct Outline<'t> {
 
 impl<'t> Outline<'t> {
     fn read(text: &'t str, known: &[Section]) -> Self {
-        let mut known = known.iter().peekable();
+        let is_believed = |mark: &&Section| {
+            mark.kind != SectionKind::Signature || mark.end - mark.start <= MAX_MARKED_SIGNATURE
+        };
+        let mut known = known.iter().filter(is_believed).peekable();
         let mut start = 0;
         let lines = text
             .split_inclusive('\n')
@@ -90,7 +98,7 @@ impl<'t> Outline<'t> {
         }
     }
 
-    fn find_forwarded(&mut self, is_forward: bool) {
+    fn find_forwarded(&mut self, stance: Stance) {
         let mut previous = SectionKind::Newest;
         for index in 0..self.lines.len() {
             let line = &self.lines[index];
@@ -105,7 +113,9 @@ impl<'t> Outline<'t> {
             let kind = match markers::title(line.text) {
                 Some(Title::Forward) => SectionKind::Forwarded,
                 None if !self.is_copied_head(index) => continue,
-                _ if is_forward => SectionKind::Forwarded,
+                // A provider pastes a complaint and writes on below it.
+                None if stance == Stance::New && !opens_quote => continue,
+                _ if stance == Stance::Forward => SectionKind::Forwarded,
                 _ => SectionKind::Quoted,
             };
             if opens_quote {
@@ -123,14 +133,20 @@ impl<'t> Outline<'t> {
 
     /// "From: … Sent: … To: … Subject: …", as Outlook writes it.
     fn is_copied_head(&self, index: usize) -> bool {
-        markers::label(self.lines[index].text) == Some(Label::From)
-            && self.lines[index + 1..]
-                .iter()
-                .filter(|line| !line.text.is_empty())
-                .take(HEAD_LINES)
-                .filter(|line| markers::label(line.text) == Some(Label::Other))
-                .count()
-                >= HEAD_LABELS
+        if markers::label(self.lines[index].text) != Some(Label::From) {
+            return false;
+        }
+        let labels: Vec<Label> = self.lines[index + 1..]
+            .iter()
+            .filter(|line| !line.text.is_empty())
+            .take(HEAD_LINES)
+            .filter_map(|line| markers::label(line.text))
+            .filter(|label| *label != Label::From)
+            .collect();
+        // "From: 02:00, To: 04:00, Date: …" is a notice about work.
+        let is_head = labels.contains(&Label::Subject)
+            || (index > 0 && markers::is_rule(self.lines[index - 1].text));
+        is_head && labels.len() >= HEAD_LABELS
     }
 
     fn find_quotes(&mut self) {
@@ -168,7 +184,12 @@ impl<'t> Outline<'t> {
         let first = (0..=end)
             .rev()
             .take(MAX_ATTRIBUTION_LINES)
-            .take_while(|index| self.is_new(*index) && !self.lines[*index].text.is_empty())
+            .take_while(|index| {
+                let line = &self.lines[*index];
+                self.is_new(*index)
+                    && !line.text.is_empty()
+                    && (*index == end || !markers::ends_sentence(line.text))
+            })
             .find(|index| markers::has_date(self.lines[*index].text));
         Some(first.unwrap_or(end))
     }
@@ -187,7 +208,12 @@ impl<'t> Outline<'t> {
                         count += 1;
                         bytes += self.lines[line].text.len();
                     }
-                    if count <= MAX_SIGNATURE_LINES && bytes <= MAX_SIGNATURE_BYTES {
+                    let speaks = run()
+                        .skip(1)
+                        .map(|line| self.lines[line].text)
+                        .find(|text| !text.is_empty())
+                        .is_some_and(markers::is_prose);
+                    if !speaks && count <= MAX_SIGNATURE_LINES && bytes <= MAX_SIGNATURE_BYTES {
                         let end = run().last().unwrap_or(index);
                         self.mark(index..=end, SectionKind::Signature);
                     }

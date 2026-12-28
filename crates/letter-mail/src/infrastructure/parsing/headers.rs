@@ -139,7 +139,7 @@ fn texts<'m>(headers: Headers<'m>, name: &str) -> impl Iterator<Item = String> +
 fn keyword(headers: Headers<'_>, name: &str) -> Option<String> {
     let value = text(headers, name)?.to_lowercase();
     let word = value.split([';', '(', ' ']).next()?;
-    Some(word.to_owned())
+    (!word.is_empty()).then(|| word.to_owned())
 }
 
 /// Joins a folded value into one line with single spaces. A longer line than

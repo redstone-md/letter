@@ -36,6 +36,15 @@ impl<'m> Files<'m> {
             .collect()
     }
 
+    /// The names of the pictures that the page shows.
+    pub fn picture_names(&self) -> impl Iterator<Item = String> {
+        self.message
+            .parts()
+            .filter(|part| self.is_shown(part))
+            .enumerate()
+            .map(|(index, part)| file_name(&part, index))
+    }
+
     pub fn list(&self) -> Vec<Attachment> {
         self.attached()
             .enumerate()

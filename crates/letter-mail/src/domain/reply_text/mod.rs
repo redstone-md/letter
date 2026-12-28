@@ -1,9 +1,10 @@
 mod markers;
 mod sections;
+mod stance;
 
 use letter_core::SectionKind;
 
-pub(crate) use self::{markers::is_forward, sections::sections};
+pub(crate) use self::{sections::sections, stance::Stance};
 
 /// A reply split into what its author wrote and what they quoted.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -16,7 +17,7 @@ impl ReplyText {
     /// Cuts off the quote at the end. Quotes with answers below them and
     /// forwarded messages stay where they are.
     pub fn split(body: &str) -> Self {
-        let cut = sections(body, &[], false)
+        let cut = sections(body, &[], Stance::Reply)
             .last()
             .filter(|last| last.kind == SectionKind::Quoted)
             .map_or(body.len(), |last| last.start);

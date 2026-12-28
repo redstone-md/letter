@@ -172,6 +172,9 @@ fn no_damage_causes_a_panic() {
             "Content-Type: text/calendar\r\n\r\nBEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\n\
              UID:1\r\nDTSTART;TZID=Europe/Prague:20270107T100000\r\nDURATION:P1DT1H\r\nSEQUENCE:1\r\n\
              RRULE:FREQ=WEEKLY;BYDAY=2MO;UNTIL=20270101T000000Z\r\nEND:VEVENT\r\nEND:VCALENDAR",
+            "Content-Type: text/plain\r\nContent-Transfer-Encoding: base64\r\n\r\n0JTQsC4K\r\n\r\n__\r\nЯ b",
+            "Content-Type: text/html\r\n\r\nЯ<!--x--!><div class=gmail_quote>1<blockquote type=cite>я\
+             </blockquote>Да</div><div id=divRplyFwdMsg>From: a<br>To: b<br>Subject: c</div>я",
             "Content-Type: message/rfc822\r\nContent-Transfer-Encoding: base64\r\n\r\nRnJvbTogYQ0KDQpi",
         ]),
     ]

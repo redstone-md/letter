@@ -1,6 +1,6 @@
 use std::borrow::Cow;
 
-use mail_parser::{Charset, MessagePart};
+use mail_parser::{Charset, DecodeProblems, Encoding, MessagePart};
 
 /// Where a page names its own character set.
 const HEAD: usize = 4096;
@@ -21,15 +21,62 @@ pub(super) struct Decoded {
 
 /// The text of a part, also when its character set is missing or wrong.
 pub(super) fn text_of(part: &MessagePart<'_>) -> Decoded {
-    let bytes = part.decoded();
+    let (bytes, is_garbled) = bytes_of(part);
     let declared = declared_in(part).or_else(|| {
         let is_page = part.is_content_type("text", "html");
         is_page.then(|| named_in_page(&bytes)).flatten()
     });
     let text = decode(&bytes, declared).into_owned();
-    let is_damaged =
-        has_damage(&text) || (!part.has_known_transfer_encoding() && is_still_encoded(&text));
+    let is_damaged = is_garbled
+        || has_damage(&text)
+        || (!part.has_known_transfer_encoding() && is_still_encoded(&text));
     Decoded { text, is_damaged }
+}
+
+/// The bytes of a text part, and whether some of them could not be decoded.
+fn bytes_of<'m>(part: &MessagePart<'m>) -> (Cow<'m, [u8]>, bool) {
+    let (bytes, problems) = part.decoded_checked();
+    let is_garbled = problems.contains(DecodeProblems::MALFORMED_TRANSFER_ENCODING);
+    if part.encoding() != Encoding::Base64 {
+        return (bytes, false);
+    }
+    // Spaces are allowed in it, so words may pass for data.
+    if !is_garbled && is_words(&bytes) {
+        return (bytes, false);
+    }
+    // Lists add their footer to it as plain text, and some senders name an
+    // encoding that they did not use. Decoded, those words are noise.
+    let raw = part.raw_body();
+    let mut start = 0;
+    let plain = raw.split_inclusive(|byte| *byte == b'\n').find_map(|line| {
+        let here = start;
+        start += line.len();
+        is_plain(line.trim_ascii()).then_some(here)
+    });
+    let Some(plain) = plain else {
+        return (bytes, is_garbled);
+    };
+    let (encoded, plain) = raw.split_at(plain);
+    let (decoded, is_garbled) = Encoding::Base64.decode_checked(encoded);
+    let signs = encoded.iter().filter(|byte| !byte.is_ascii_whitespace());
+    if is_garbled || signs.count() % 4 != 0 {
+        return (Cow::Borrowed(raw), true);
+    }
+    ([&decoded, plain].join(&b'\n').into(), false)
+}
+
+fn is_words(bytes: &[u8]) -> bool {
+    std::str::from_utf8(bytes).is_ok_and(|text| {
+        !text
+            .chars()
+            .any(|sign| sign.is_control() && !sign.is_whitespace())
+    })
+}
+
+/// Whether a line inside an encoded body was never encoded.
+fn is_plain(line: &[u8]) -> bool {
+    line.iter().any(|byte| *byte == b' ' || !byte.is_ascii())
+        || (!line.is_empty() && line.iter().all(|byte| b"-_*".contains(byte)))
 }
 
 pub(super) fn declared_in(part: &MessagePart<'_>) -> Option<Charset> {

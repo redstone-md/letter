@@ -1,7 +1,7 @@
 //! Every version of the text that a mail program may show.
 
 use letter_core::{Alternative, AlternativeKind, Gap, Section};
-use mail_parser::{MessagePart, MessageRef, text_to_html};
+use mail_parser::{MessagePart, MessageRef, PartFlags, text_to_html};
 
 use super::{
     charset::{decode, text_of},
@@ -12,7 +12,7 @@ use super::{
 };
 use crate::domain::{
     message::ReadStage,
-    reply_text::{is_forward, sections},
+    reply_text::{Stance, sections},
 };
 
 /// Parts of one message that are examined.
@@ -27,7 +27,7 @@ pub(super) struct Displayed {
 impl Displayed {
     pub fn read(
         message: MessageRef<'_>,
-        subject: &str,
+        stance: Stance,
         stage: ReadStage,
         reading: &mut Reading,
     ) -> Self {
@@ -58,7 +58,7 @@ impl Displayed {
             if body.is_empty() {
                 body.clone_from(&version.text);
             }
-            alternatives.push(version.finish(is_forward(subject), stage, reading));
+            alternatives.push(version.finish(stance, stage, reading));
         }
         Self { alternatives, body }
     }
@@ -99,12 +99,30 @@ fn is_page(part: &MessagePart<'_>) -> bool {
 }
 
 /// A multipart in which no part was found, because its boundary is missing or
-/// wrong, or because it lies too deep.
+/// wrong, or because it lies too deep; or text that was taken for headers.
 pub(super) fn is_broken(part: &MessagePart<'_>) -> bool {
     let is_multipart = part
         .content_type()
         .is_some_and(|kind| kind.ctype().eq_ignore_ascii_case("multipart"));
-    is_multipart && part.children().next().is_none() && !part.raw_body().trim_ascii().is_empty()
+    lacks_blank_line(part)
+        || is_multipart
+            && part.children().next().is_none()
+            && !part.raw_body().trim_ascii().is_empty()
+}
+
+/// Whether the headers go on to the end and hold a line that is none. That line
+/// is the text, after which nothing is left to show.
+fn lacks_blank_line(part: &MessagePart<'_>) -> bool {
+    part.flags().intersects(PartFlags::NO_BLANK_LINE)
+        && part
+            .raw_headers()
+            .split(|byte| matches!(byte, b'\r' | b'\n'))
+            .any(|line| {
+                !line.is_empty()
+                    && !line.starts_with(b" ")
+                    && !line.starts_with(b"\t")
+                    && !line.contains(&b':')
+            })
 }
 
 struct Version {
@@ -152,8 +170,13 @@ impl Version {
     /// are and never count as read.
     fn rescue(&mut self, parts: &[MessagePart<'_>]) {
         for part in parts {
+            let bytes = if lacks_blank_line(part) {
+                part.raw()
+            } else {
+                part.raw_body()
+            };
             self.add(VisiblePage {
-                text: tidy(&decode(part.raw_body(), None)),
+                text: tidy(&decode(bytes, None)),
                 is_broken: true,
                 ..VisiblePage::default()
             });
@@ -184,7 +207,7 @@ impl Version {
         self.text.is_empty() && self.pictures.is_empty()
     }
 
-    fn finish(mut self, is_forward: bool, stage: ReadStage, reading: &mut Reading) -> Alternative {
+    fn finish(mut self, stance: Stance, stage: ReadStage, reading: &mut Reading) -> Alternative {
         if self.text.len() > MAX_TEXT {
             let end = self.text.floor_char_boundary(MAX_TEXT);
             // Half a line could say something else than the whole one.
@@ -205,7 +228,7 @@ impl Version {
         }
         Alternative {
             kind: self.kind,
-            sections: sections(&self.text, &self.marks, is_forward),
+            sections: sections(&self.text, &self.marks, stance),
             text: self.text,
             links: self.links,
             pictures: self.pictures,

@@ -94,7 +94,11 @@ impl Block {
 
     fn is_refusal(&self) -> bool {
         match self.value("action") {
-            Some(action) => action.eq_ignore_ascii_case("failed"),
+            // A comment may follow, as after the status.
+            Some(action) => action
+                .split([' ', '(', ';'])
+                .next()
+                .is_some_and(|action| action.eq_ignore_ascii_case("failed")),
             None => self.status().starts_with('5'),
         }
     }

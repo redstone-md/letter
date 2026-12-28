@@ -75,7 +75,17 @@ impl<'p> Lexer<'p> {
                 return;
             }
         }
-        self.skip_past("-->");
+        // Browsers end it at both; what follows can be seen.
+        let ends = ["-->", "--!>"];
+        let found = (0..self.rest.len()).find_map(|at| {
+            let rest = self.rest.as_bytes().get(at..)?;
+            let end = ends.iter().find(|end| rest.starts_with(end.as_bytes()))?;
+            Some(at + end.len())
+        });
+        match found {
+            Some(end) => self.rest = &self.rest[end..],
+            None => self.give_up(),
+        }
     }
 
     fn text(&mut self) -> Token<'p> {
