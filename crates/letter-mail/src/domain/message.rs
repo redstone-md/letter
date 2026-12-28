@@ -69,7 +69,8 @@ pub struct IncomingMessage {
     /// The Message-ID, or a made-up one, so that threads always have a name.
     pub rfc_id: String,
     /// The date shown beside the message: its `Date`, else its arrival, else
-    /// the moment it was read. Lists follow the arrival, when it is known.
+    /// the moment it was read. A `Date` that is far older than a trustworthy
+    /// arrival comes from a clock that was never set and gives way to it. Lists follow the arrival, when it is known.
     /// Rules use `arrival` and `content.written_at`.
     pub sent_at: DateTime<Utc>,
     pub arrival: Arrival,

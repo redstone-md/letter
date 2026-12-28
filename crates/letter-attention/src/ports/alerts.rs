@@ -13,6 +13,10 @@ pub trait AlertBook: Send + Sync {
     /// Writes an alert as due. A request with a known mark raises the count of
     /// the standing alert instead when it comes from another message, and does
     /// nothing when it comes from the same one.
+    ///
+    /// The standing alert becomes due once more when the new message is
+    /// confirmed and the earlier ones were not, when its sort is more urgent,
+    /// or when 20 hours have passed.
     fn request(&self, at: DateTime<Utc>, request: &AlertRequest) -> Result<AlertId, PortError>;
 
     /// Everything not shown yet, the oldest first.
