@@ -23,10 +23,12 @@ locked = [
   "eingeschränkt<adj>", "unterbrochen<adj>", "gestoppt", "eingestellt", "eingefroren", "vom netz genommen",
   "offline genommen", "ausgesetzt", "abgeklemmt", "abgestellt", "angehalten", "gedrosselt", "entzogen",
   "ausgeschaltet",
+  "gespert<adj>", "abgeschalten", "ausgeschalten", "lahmgelegt", "abgedreht", "dichtgemacht",
 ]
 lock = [
   "sperren", "blockieren", "abschalten", "deaktivieren", "stilllegen", "einschränken", "unterbrechen", "stoppen",
   "einstellen", "einfrieren", "vom netz nehmen", "abklemmen", "abstellen", "anhalten", "drosseln", "aussetzen",
+  "abdrehen", "kappen", "dichtmachen",
 ]
 locking = [
   "sperrung*", "sperre", "abschaltung*", "deaktivierung*", "stilllegung*", "unterbrechung*", "kontosperrung*",
@@ -58,6 +60,8 @@ thing = [
   "bürgergeld", "wohngeld", "arbeitslosengeld", "rente", "bafög", "stipendium", "kredit", "darlehen", "sim karte", "esim", "router", "fernwärme",
   "gasanschluss", "telefonnummer", "benutzerkonto", "cloud", "nextcloud", "shopsystem", "kassensystem", "zulassung", "arbeitsvertrag", "arbeitsplatz",
   "betreuungsplatz", "kitaplatz", "studienplatz", "garten", "kundennummer",
+  "*vertrags", "*vertrages", "*kontos", "mietverhältnis", "*mietverhältnis", "arbeitsverhältnis", "ausbildungsverhältnis",
+  "versand", "mailversand", "leasing", "leasingvertrag",
 ]
 # What runs out on a day.
 dated = [
@@ -69,6 +73,7 @@ dated = [
   "personalausweis", "führerschein", "aufenthaltserlaubnis", "bahncard", "probezeit", "probeabo",
   "probemitgliedschaft", "impfung", "impfschutz", "bescheinigung", "freistellungsauftrag", "zulassung", "rezept", "überweisung", "kredit*",
   "zinsbindung", "förderung", "wohngeld", "elterngeld", "esim", "lohnsteuerbescheinigung",
+  "leasing", "leasingvertrag", "leasingfahrzeug",
 ]
 bill = [
   "rechnung*", "*rechnung", "betrag", "beträge", "*betrag", "zahlung*", "*zahlung", "gebühr*", "*gebühr", "miete",
@@ -140,6 +145,15 @@ suspended = [
   "(auszahlung*|leistung*|zahlung*) ~~ (zurückgehalten|einbehalten|ausgesetzt|eingestellt|gestoppt)", "auf eis gelegt",
   "(internet|strom|wasser|heizung|telefon) ist ~ (weg|ausgefallen|abgestellt)",
   "(seit|heute|gestern) ~ (kein|keinen|keine) (strom|wasser|warmwasser|heizung|internet|empfang)",
+  "{thing} ~~ nicht ~ (erreichbar|verfügbar|abrufbar)", "(antwortet|reagiert) ~~ nicht (mehr)? ~ (ping|anfragen|http)",
+  "(war|ist) (seit|heute|gestern) ~~ nicht (mehr)? ~ erreichbar", "(produktion|fertigung|baustelle|betrieb|kasse) ~~ (steht still|liegt lahm|stillsteht|ruht|steht)",
+  "(steht|liegt) ~~ (produktion|fertigung|baustelle) ~ (still|lahm)?", "(schalten|stellen|drehen|klemmen) ~~ {thing} ~ ab", "(funktioniert|geht) ~ {thing} ~ nicht",
+  "{thing} ~~ vorerst ~ {locked}",
+  "(festplatte|datenträger|laufwerk|ssd|raid|server) ~~ (meldet|hat|zeigt) ~ (fehler|defekt)",
+  "(festplatte|datenträger|laufwerk|ssd|raid) ~~ (ausfallen|ausgefallen|defekt|kaputt)",
+  "(lassen|lässt) (wir|man) ~~ nicht mehr ~", "(mails|nachrichten|e mails) ~~ (im|in den|als) spam ~", "(mails|nachrichten) ~~ (kommen|kamen|gehen) ~~ nicht ~ an",
+  "(nur noch|lediglich) ~ (notfälle|notbetrieb|grundversorgung)",
+  "(prozess|dienst|shop|seite|website) (ist|war) ~ weg", "(prozess|dienst) ~~ (abgestürzt|abgeschossen|unerwartet beendet)",
 ]
 closed = [
   "{modal} ~~ {closed} ~ (werden|sein)", "{be} ~~ {closed}", "{thing} ~~ {closed}", "{modal} ~~ {thing} ~~ {close}", "{close} wir ~~ {thing}",
@@ -157,6 +171,24 @@ closed = [
   "(arbeitsverhältnis|mietverhältnis|vertragsverhältnis|ausbildungsverhältnis) ~~ (endet|beendet|gekündigt|kündigen|auflösen)",
   "{thing} ~~ zurückgegeben werden", "(platz|zimmer|wohnung|termin|stelle) ~~ (geht|gehen|fällt) an ~ (andere*|nächste*)",
   "(nehmen|suchen) ~ uns ~ (jemand|einen) ander*",
+  "(arbeitsverhältnis|zusammenarbeit|mietverhältnis|vertrag|arbeitsvertrag|ausbildung|probezeit|geschäftsbeziehung) ~~ nicht ~ (fortsetzen|fortgesetzt|fortführen|weiterführen|weitergeführt|verlängern|übernehmen|übernommen)",
+  "(zusammenarbeit|geschäftsbeziehung|arbeitsverhältnis) ~~ (beenden|beendet|auflösen|einstellen)", "(trennen|verabschieden) ~~ von (ihnen|dir|euch)",
+  "(uns|mich) ~ von (ihnen|dir) ~ (trennen|verabschieden)", "(dateien|daten|fotos|bilder|mails) ~~ (unwiederbringlich|für immer|endgültig) ~ (weg|verloren|futsch)",
+  "unwiederbringlich ~ (weg|verloren|gelöscht)", "(geben|gibt|geht|gehen) ~~ (platz|plätze|zimmer|termin|reservierung) ~ (wieder)? (ab|frei|weiter)",
+  "(rückt|rücken) ~~ (nächste*|andere*) ~~ nach",
+  "(termin|flug|reise|fahrt|buchung|besuch|operation|zug|lieferung|kurs) ~~ (entfällt|entfallen|fällt aus|fällt leider aus|ausfallen|abgesagt|gestrichen|findet nicht statt|findet leider nicht statt)",
+  "(müssen|muss) ~~ (termin|operation|reise|flug|buchung|stelle) ~~ (absagen|streichen)", "müssen wir ~ (ihnen|dir) ~~ absagen",
+  "(stelle|platz|wohnung) ~~ anderweitig ~ (besetzt|vergeben)", "(für|gegen) ~ (andere*|anderen) (bewerber*|kandidat*|interessent*) entschieden",
+  "(kreditantrag|*antrag|bewerbung) ~~ (abgelehnt|nicht ~ (genehmigt|bewilligt|berücksichtigen|berücksichtigt))", "(ihrer|deiner) bewerbung ~~ nicht ~ entsprechen",
+  "(antrag|widerspruch|anfrage|anspruch) ~~ (müssen|muss|können) ~~ (ablehnen|zurückweisen)", "(müssen|muss) ~~ (ablehnen|zurückweisen)",
+  "(kurs|reise|flug|termin|zug|fahrt|operation) ~~ fällt ~~ aus", "(bestellung|auftrag) ~~ nicht ~ (liefern|ausführen)", "{dated} ~~ nicht ~ (erneuert|verlängert) ~",
+  "(stoppen|stellen) wir ~ arbeiten ~ (ein)?", "{thing} ~~ (gekappt|abgeschnitten)", "(sie|du) (sind|bist) ~ (entlassen|gekündigt|raus)",
+  "(stelle|arbeitsplatz|position|abteilung|filiale) ~~ (fällt|fallen|entfällt|entfallen) ~~ weg",
+  "(stelle|arbeitsplatz|position|abteilung) ~~ (entfällt|gestrichen|wegfallen|abgebaut)", "(springt|springen|steigt|steigen) ~ (ab|aus) ~",
+  "{thing} ~~ (jemand|jemandem|andere*) ~ (registriert|übernommen|gekauft)", "(auftrag|zuschlag) ~~ (andere*|anderen) ~ (vergeben|gegangen|erteilt)",
+  "(garantie|anspruch|gewährleistung|förderung) ~~ (erlischt|verfällt)",
+  "(wir|ich) (haben|habe) ~~ {matter} ~~ (andere*|nächste*) ~ (gegeben|vergeben|überlassen)", "(paket*|sendung|lieferung|brief) ~~ (verloren|vermisst|beschädigt|vernichtet)",
+  "(exmatrikul*|zwangsexmatrikulation)", "(partner|lieferant|kunde|firma|vermieter|vertragspartner) ~~ (pleite|insolvent|zahlungsunfähig)", "(wege trennen|trennen sich ~ wege)",
 ]
 expires = [
   "{dated} ~~ (endet|enden|abgelaufen|abläuft|ablaufen|ungültig|erlischt|verfällt|verfallen|ausläuft)", "{dated} ~~ (läuft|laufen) ~~ (ab|aus)", "(läuft|laufen) ~ {dated} ~~ (ab|aus)",
@@ -164,6 +196,8 @@ expires = [
   "nur noch ~ gültig", "(verlängerung|erneuerung) ~ (fällig|erforderlich|nötig|notwendig)",
   "{dated} ~~ (läuft|laufen) am ~~ aus", "{dated} ~~ (nur|noch) ~ gültig bis", "(gültig|gültigkeit) ~ (endet|erlischt|läuft ab)",
   "(vor|seit) ~ abgelaufen", "{dated} ~~ (muss|müssen|sollte) ~~ (verlängert|erneuert) werden",
+  "{thing} ~~ nur noch ~ (bis|gültig|wenige|kurze)", "(ist|dann ist|ende ~ ist) ~ schluss mit ~ {thing}", "{thing} ~~ (gehört|gehören) ~ nur noch ~", "{dated} ~~ ist ~ zu ende",
+  "{dated} ~~ (gilt|gelten) ~ (nur|noch) ~ bis", "{thing} ~~ läuft nur noch",
 ]
 abuse = [
   "(missbrauch|missbrauchsmeldung*|missbrauchsbeschwerde*|missbrauchsfall|abuse)", "(phishing|malware|schadsoftware|spam|botnet|angriff*|attacke*|portscan*|brute force) ~~ (von|über|durch) ~ (ihr*|deine*|der ip)", "ihr* {thing} ~~ (kompromittiert|gehackt|infiziert|spam|angriff*)",
@@ -171,6 +205,9 @@ abuse = [
   "(rechtswidrige*|illegale*|unzulässige*|unerwünschte*) ~ (inhalt*|aktivität*|nutzung|e mails|mails|werbung)", "(beschwerde*|meldung) ~~ (über|gegen|wegen) ~ (ihr*|dein*|die ip)", "unerlaubte* ~ (nutzung|verwendung|veröffentlichung)",
   "(ihre|deine|ihr|dein) ~ ({paper}|passwort|daten|kundendaten|zugangsdaten) ~~ (gestohlen|entwendet|abgeflossen|veröffentlicht|betroffen|ausgelesen|in falsche hände)",
   "(datenleck|datenpanne|datenschutzvorfall|datendiebstahl) ~~ (ihr*|dein*|sie|betroffen)",
+  "(für|auf) betrug ~", "(unbefugt*|unberechtigt*|fremder|fremde) ~ (zugriff|zugriffe|person*|zugang|nutzung)",
+  "(jemand|unbekannte*|fremde) ~~ (versucht|versuchte|versuchen) ~~ (ihr*|dein*|konto|rufnummer|anzumelden|einzuloggen)",
+  "beschwerde* ~ (ihrer|deiner|der|eines|von) ~ (nachbar*|kunde*|gast|gäste|mieter*|eltern)",
 ]
 legal = [
   "(gericht|gerichts*|gerichtlich*|amtsgericht|landgericht|verwaltungsgericht|rechtsstreit|mahnbescheid*|vollstreckungsbescheid*|zwangsvollstreckung*|vollstreckung*|gerichtsvollzieher*)",
@@ -181,6 +218,11 @@ legal = [
   "(zurückfordern|rückforderung|erstattungsanspruch)", "(haftbar|schadenersatz|schadensersatz) ~",
   "(polizei|staatsanwaltschaft|kriminalpolizei|zoll) ~~ (vernehmung|anhörung|ermittelt|vorladung|beschuldigt*|zeuge*)",
   "(verwarnung|knöllchen|strafzettel|fahrverbot|anhörungsbogen|zeugenfragebogen)",
+  "(mein|meinem|meinen|meiner|meine|unserem|unseren|einen|zum|zu einem) (anwalt|anwälten|anwältin|rechtsanwalt|rechtsanwältin|rechtsbeistand) ~",
+  "(übernimmt|kümmert sich|übergebe|übergeben) ~~ (anwalt|anwältin|anwaltskanzlei|inkasso*)", "(schriftsatz|klägerin|kläger|beklagte*) ~",
+  "(besteuerungsgrundlagen|umsätze|steuer) ~~ schätzen",
+  "(geschwindigkeit|rotlicht|parkverbot|höchstgeschwindigkeit) ~~ (überschritten|missachtet|km h)", "(bürgschaft|haftung) ~~ (anspruch|in anspruch)",
+  "(gewerbeschein|genehmigung|erlaubnis) ~~ nicht ~ vor",
 ]
 overdue = [
   "(mahnung|mahnungen|mahnkosten|mahngebühr*|zahlungserinnerung*|säumnisgebühr*|zahlungsrückstand*|rückstand|rückstände|zahlungsverzug|überfällig<adj>|beitragsrückstand|mietrückstand|schulden|mahnstufe)",
@@ -192,6 +234,10 @@ overdue = [
   "(geld|euro) ~~ (immer)? noch nicht ~ (da|überwiesen|bekommen|zurück)",
   "(noch)? (nicht|nichts) ~ (gezahlt|überwiesen|bezahlt|beglichen|zurückgezahlt|abgegeben|zurückgebracht|eingereicht|unterschrieben)",
   "(im minus|überzogen|kontoüberziehung|dispo ausgeschöpft|genug geld auf dem konto)",
+  "(warte|warten) ~ (seit|schon|vergeblich|immer noch) ~", "{bill} ~~ (steht|stehen) ~ (noch)? aus", "{bill} ~~ (fehlt|fehlen) ~",
+  "(sind|ist|gingen|ging|kam|kamen) ~~ (keine|kein|nichts) ~ ({bill}|geld) ~ (eingegangen|gekommen|ein|an)",
+  "(keine|kein|nichts) ~~ mehr ~ (eingegangen|gekommen|bezahlt|überwiesen)", "(nie|niemals) ~ {bill} ~ (erhalten|bekommen|eingegangen)", "{bill} ~~ ist offen",
+  "(voranmeldung|umsatzsteuervoranmeldung|steuererklärung|erklärung|unterlagen|meldung) ~~ nicht ~ (erhalten|eingegangen|abgegeben)",
 ]
 payment_failed = [
   "({bill}|lastschrift*|abbuchung*|überweisung*|kreditkart*|karte|einzug|transaktion) ~~ (zurückgegeben|fehlgeschlagen|abgelehnt|gescheitert|zurückgewiesen|zurückgebucht|geplatzt)",
@@ -200,6 +246,11 @@ payment_failed = [
   "(fehlgeschlagene|abgelehnte|gescheiterte) (zahlung|abbuchung|transaktion|lastschrift)", "(problem*|schwierigkeiten) ~ (zahlung|abbuchung|kreditkarte|lastschrift)", "(kreditkarte|karte|iban|bankverbindung) ~~ (ungültig|abgelaufen|falsch|nicht gültig)",
   "(konto|karte) ~~ (nicht gedeckt|ohne deckung|keine ausreichende deckung)", "(sepa|lastschrift*) ~~ (widerrufen|widersprochen|zurückgegangen)",
   "{bill} ~~ (nicht geklappt|geht nicht durch|ging nicht durch|nicht durchgegangen)",
+  "({bill}|abbuchung*|lastschrift*|einzug) ~~ (ging|geht|kam|kommt|ist) ~~ (zurück|retour|zurückgekommen)", "(konto|karte) ~~ nicht ~ gedeckt",
+  "(ausreichend|ausreichende|genügend) ~ (guthaben|deckung) ~",
+  "(bank|zahlung|kasse) ~~ (verweigert|verweigern)", "(zu viel|überzahlt|überzahlung) ~~ (gehalt|geld|leistung|überwiesen|gezahlt)",
+  "(ziehen|behalten) ~~ (vom|im|von) ~~ (ab|ein)",
+  "(versehentlich|irrtümlich|zu unrecht) ~~ (erstattung|zahlung|gutschrift|geld|betrag|überwiesen|ausgezahlt|doppelt*) ~",
 ]
 demand = [
   "(brauchen|benötigen|brauche|benötige|bräuchte|bräuchten|erwarten|erwarte) (wir|ich) ~", "(wir|ich) ~ (brauchen|benötigen|brauche|benötige|bräuchte|bräuchten|erwarten|erwarte|brauch) ~", "damit ~~ (wir|ich) ~~ (können|kann) ~~ (benötigen|brauchen) wir", "{paper} ~~ (bräuchte|bräuchten|brauche|benötige) ich",
@@ -221,7 +272,7 @@ demand = [
   "(anwesenheit|teilnahme|erscheinen|abgabe) ~ (pflicht|verpflichtend|erforderlich|zwingend)",
   "(anmeldung|abgabe|abholung|rückgabe|bewerbung|zahlung|teilnahme) (nur)? ~ (bis|spätestens)",
   "(verbindlich|verbindliche) ~ (zusage|anmeldung|anmelden|zusagen)",
-  "(spätestens|bis) ~~ (wissen|bescheid|zusage|antwort|rückmeldung|eingereicht|bezahlt|überwiesen|abgegeben|abgeholt|unterschrieben)",
+  "(spätestens|bis) ~~ (wissen|bescheid|zusage|eingereicht|bezahlt|überwiesen|abgegeben|abgeholt|unterschrieben)",
   "(einspringen|vertreten|aushelfen|übernehmen) ~ (könnte*|kann*|kannst)", "(könnte*|kann*|kannst) ~~ (einspringen|vertreten|aushelfen)",
   "(papa|mama|vater|mutter|oma|opa|mann|frau|sohn|tochter|kind|bruder|schwester|er|sie|ich) ~~ (krankenhaus|klinik|notaufnahme|intensivstation|notarzt|rettungswagen|operiert|gestürzt|unfall|schlaganfall|herzinfarkt|zusammengebrochen|bewusstlos)",
   "(gestorben|verstorben|eingeschlafen für immer|liegt im sterben|tot aufgefunden)",
@@ -242,6 +293,34 @@ demand = [
   "(verwaschen|undeutlich|wirr) ~ (gesprochen|spricht|geredet|redet|sprechen)",
   "(keine luft|atemnot|brustschmerzen|bewusstlosigkeit|hohes fieber|starke blutung*)",
   "(ist|findet|zur|zum) ~ (verhandlung|gerichtsverhandlung|verhandlungstermin|anhörung) ~ (am|statt)?", "erscheinen sie ~ nicht",
+  "(brauch|bräucht) ich ~", "bitte nicht vergessen ~", "bitte ~ (nicht|unbedingt) ~ vergessen ~",
+  "(wenn|falls) ~~ (nichts|nicht|keine|kein) ~~ (höre|erhalte|bekomme|melden|kommt|kriege)", "(höre|hören|erhalten|erhalte|bekommen|bekomme) (ich|wir) ~ (nichts|keine|kein|bis) ~",
+  "kommt ~~ (kein|keine|nichts) ~~ (geld|zahlung|antwort|rückmeldung) ~", "(halten|reservieren) (wir|ich)? ~~ (frei|bis|reserviert)",
+  "wir (halten|reservieren) ~~ (bis|frei|zurück)", "(muss|müssen) ~~ (am|bis|spätestens|vor) ~~ (stehen|sein|liegen|vorliegen|ankommen|zurück|werden)",
+  "wer ~~ (meldet|melde|sagt|gibt) ~ (sich|bescheid|uns|mir) ~ bis", "melden sie ~~ bis", "{act} sie ~~ bis",
+  "(liegt|liegt noch|lagert) ~ (bis|nur bis) ~~ (filiale|paketshop|abholstation|abholung|poststelle|post)",
+  "(ist|sind|war|waren|kam|kamen) ~~ (unbrauchbar|beschädigt|mangelhaft|verzogen|zerbrochen|durchgefault)", "(reklamieren|mängelrüge|ersatzlieferung|ersatz liefern)",
+  "(befund|blutwerte*|laborwerte*|ergebnis|röntgenbild) ~~ (auffällig*|aufgefallen|besprechen|besprochen)",
+  "leider ~~ (nicht|kein*|müssen|muss|können|nichts)", "(müssen|muss) ~~ leider ~", "(bedauern|bedaure|bedauere) ~~ (mitteilen|mitzuteilen|nicht|kein*)",
+  "(schlechte|traurige|unerfreuliche) (nachricht*|neuigkeit*)", "(wir|ich) (können|kann) ~~ nicht ~ (freigeben|annehmen|zusagen|erfüllen|ausführen|anbieten|genehmigen)",
+  "(können|kann|konnten|konnte) wir ~~ nicht ~ (liefern|freigeben|ausführen|erfüllen|berücksichtigen|bearbeiten|anbieten|zahlen)",
+  "(sollten|sollte|wenn|falls) ~~ (geld|zahlung|antwort|unterlagen) ~~ (nicht|kein*) ~", "(fehlt|fehlen) ~ (aber|noch|uns|leider|die|der|das|ihre*) ~", "(nur|erst) noch über ~",
+  "(gilt|gelten) nur (noch)? bis", "(prüfung|klausur|probezeit|test) ~~ nicht bestanden",
+  "(mutter|vater|mama|papa|oma|opa|mann|frau|bruder|schwester|sohn|tochter|freund|freundin|tante|onkel) ~~ (gestorben|verstorben|tot)", "(tropft|läuft) ~~ (decke|wand|keller) ~",
+  "durch die (decke|wand)", "(betrug|betrügerisch*|unbefugt*|fremder zugriff|manipuliert) ~", "(stimmt|passt) ~ etwas nicht",
+  "(enttäuscht|verärgert|sauer|unzumutbar|so geht (es|das) nicht)",
+  "(müssen|muss|sollten) ~~ (reden|sprechen|besprechen|telefonieren)", "(möchte|möchten|will|wollen|würde|würden) ~~ (sprechen|besprechen|reden)",
+  "(will|wollen|möchte|fordert|verlangt) ~~ (geld|zahlung|anzahlung|betrag) ~ zurück", "(stinksauer|wütend|aufgebracht|beschwert sich|droht) ~",
+  "(schaffe|schaff|halte|pack|packe) ~ (das|es) ~ nicht (mehr|aus)", "(steht|stand|tropft|läuft) ~ (das|ein|wasser) ~ wasser", "im keller ~ wasser",
+  "(vermissen|vermisse) ~ (noch|ihre*|deine*|ihren|den|die)", "(mängel|schäden|verstöße) ~ (festgestellt|gefunden|entdeckt|vor)",
+  "(behebung|beseitigung|nachbesserung) ~ (bis|erforderlich)", "(vorgezogen|vorverlegt|auf ~ verlegt|früher als geplant)",
+  "(kind|sohn|tochter|hund|katze) ~~ (weggelaufen|entlaufen|verschwunden|vermisst|abholen|holen|läuse|verletzt|krank|erbricht|geweint)",
+  "(nicht|noch nicht) ~ (bestätigt|geantwortet|reagiert|zurückgemeldet)",
+  "(jugendamt|sozialamt|ordnungsamt|bauamt|veterinäramt|gesundheitsamt|ausländerbehörde|arbeitsagentur|jobcenter) ~~ (möchte|bittet|lädt|verlangt|kommt|prüft|fordert)",
+  "(prüfer|gutachter|kontrolleur*) ~ (kommt|kommen)", "(niedriger|geringer|weniger|gekürzt) ~ (aus|ausfallen|ausbezahlt|als bisher)",
+  "(wird|werden) ~~ (gekürzt|zurückgestuft|herabgesetzt)",
+  "(kann|können) ~~ ohne ~~ nicht ~", "(nur|erst) ~ (wenn|sobald|nachdem) (sie|du|ihr) ~", "(geklaut|gestohlen|bestohlen|ausgeraubt|verprügelt|abgeschleppt)",
+  "(sollen|dürfen|soll|darf) (wir|ich)", "(falsch|fehler*) ~ (berechnet|geliefert|ausgestellt|verbucht)", "(passwort|kennwort|pin) ~~ (zurückgesetzt|geändert)",
 ]
 request = [
   "bitte ~~ {act}", "^ {act} sie ~", "(oder|dann|daher|deshalb|,) {act} sie ~", "{act} sie (uns|mir|bitte|sich) ~", "und {act} sie (uns|mir|das|den|die|es|bitte|ihren|ihre|ihr) ~", "{act} ~~ bitte", "(können|könnten|würden|möchten) sie ~~ {act}", "(kannst|könntest|würdest|magst|willst) du ~", "(könnt|könntet|würdet|mögt|wollt) ihr ~", "(kann|könnte|mag|möchte) ~ (jemand|wer|einer) ~", "bitte ~ {do}", "{do} (mir|uns|bitte|mal|doch|einfach) ~", "^ {do}",
@@ -256,6 +335,7 @@ request = [
   "(über|um) (eine|ihre|deine) ~ (antwort|rückmeldung|nachricht|zusage) ~", "(ihre|deine) (meinung|einschätzung|entscheidung|freigabe|zustimmung) ~",
   "kurze (rückmeldung|antwort|info) ~", "(gebe|geben|gebt) ~ (kurz)? bescheid",
   "(kannst|könntest|würdest|magst|willst) du ~~ {act}", "(könnt|könntet|würdet|mögt|wollt) ihr ~~ {act}",
+  "(falls|wenn) sie ~ nicht waren ~~ {act}", "rufen sie ~~ an", "melden sie sich ~", "{act} sie ~ (umgehend|sofort|direkt|bitte|gleich)",
 ]
 now = [
   "(unverzüglich|umgehend|sofort|sofortig<adj>|schnellstmöglich*|schnellstens|dringend*)", "so (schnell|bald) wie möglich", "ohne (weitere)? verzögerung", "ab sofort",
@@ -276,22 +356,27 @@ other = [
   "zentrale", "*sitzung", "parkvorgang", "parkschein", "fahrt", "ausleihe", "spiel*", "turnier", "strecke", "brücke", "autobahn", "ausfahrt",
   "bahnhof", "gleis", "linie", "haltestelle", "wertstoffhof", "recyclinghof", "kundenzentrum", "schalter", "dienststelle", "sprechstunde", "kurs*",
   "vorstellung*", "messe", "markt", "gondel", "piste", "friseur", "postfiliale", "shoppingcenter", "apotheke", "bäckerei", "rutsche", "fahrstuhl",
+  "witwe", "mörder", "krimi", "film", "serie", "roman", "episode", "tatort",
 ]
 not_needed = [
   "(kann|können|könnte*|wird|werden) ~~ (kurz|kurzzeitig) ~ (unterbrochen|gestört|eingeschränkt|nicht erreichbar) ~",
   "(0|null|kein*) (fehlgeschlagen*|abgebrochen*|fehler)",
-  "bitte ~ (beachten|nicht) ~", "bitte (entschuldigen|verzeihen|haben sie verständnis|ignorieren|betrachten)", "(können|kannst|könnt|dürfen|darf*) (sie|du|ihr|es) ~~ (jederzeit|kostenlos|kostenfrei|auch|natürlich|gerne|gern|einfach|ganz|selbst|online)", "(sie|du|ihr|es) ~ (können|kannst|könnt|darfst|dürfen) ~~ (jederzeit|kostenlos|kostenfrei|gerne|gern|einfach|widersprechen|kündigen|widerrufen|behalten|nutzen|ausdrucken|vorzeigen|weiter)",
-  "(müssen|brauchen|musst|brauchst|müsst|braucht|brauche|brauch) ~~ (nichts|nicht|kein*) ~", "nichts ~ (tun|unternehmen|veranlassen|machen|weiter)", "(kein|keine|keinen|keinerlei) ~ (mahn*|handlungsbedarf|sperrung|eile|aktion|antwort|rückmeldung|gefahr|maßnahmen|gebühr*|kosten|mängel|änderung*) ~", "({thing}|{closing}|{locking}) ~~ (findet|erfolgt) nicht", "{locking} ~~ findet nicht", "(mahnung|{thing}|rechnung) ~~ hat sich (erledigt|geklärt)", "nicht (nötig|notwendig|erforderlich|betroffen|angefallen|statt|verloren)", "(ohne|kein*) ~ (unterbrechung|einschränkung*|angabe von gründen|vorankündigung nicht)",
-  "(zur|zu ihrer) (information|kenntnisnahme|info)", "nur zur info", "(findet|finden) ~ nicht statt", "(mahnung|forderung|erinnerung|schreiben) ~~ (erledigt|gegenstandslos|hinfällig)", "(ausgeglichen|vollständig bezahlt|bereits bezahlt|schon bezahlt)", "(haben sie|hast du|sollten sie) ~~ (bereits|schon|zwischenzeitlich|inzwischen) ~~ (bezahlt|überwiesen|gezahlt|beglichen|geleistet)", "(kannst|können|könnt) ~~ (dir|ihnen|euch|sich) ~ (zeit lassen|aussuchen)", "falls ~~ nicht mehr ~ {act}",
-  "nicht {locked}", "(war|waren|ist|sind|bleibt|bleiben) ~~ (durchgehend|weiterhin|jederzeit|wieder|gewohnt|normal) ~ (erreichbar|verfügbar|nutzbar)", "(war|waren) ~~ erreichbar", "(wurde|wurden|es) ~ kein* ~~ ({locked}|{closed})", "(jederzeit|monatlich) ~ (kündbar|kündigen|widerrufen|abbestellen)", "{modal} ~~ (ausgedruckt|mitgenommen) werden", "wer ~~ (will|möchte|mag)", "bitte (nicht vergessen|erinnern) (wir|ich)", "bitte ~ keine ~",
-  "(bleibt|bleiben) ~ geschlossen", "(bereits|schon|automatisch) (behoben|gelöst|erledigt)", "(dateien|datensätze) (gesichert|gespeichert|kopiert)",
+  "bitte ~ beachten ~", "bitte nicht ~ (antworten|erschrecken|wundern)", "bitte (entschuldigen|verzeihen|haben sie verständnis|ignorieren|betrachten)", "(können|kannst|könnt|dürfen|darf*) (sie|du|ihr|es) ~~ (jederzeit|kostenlos|kostenfrei|natürlich|gerne|gern|einfach)", "(sie|du|ihr|es) ~ (können|kannst|könnt|darfst|dürfen) ~~ (jederzeit|kostenlos|kostenfrei|gerne|gern|einfach|widersprechen|kündigen|widerrufen|behalten|nutzen|ausdrucken|vorzeigen|weiter)",
+  "(müssen|brauchen|musst|brauchst|müsst|braucht|brauche|brauch) ~~ (nichts|nicht|kein*) ~", "nichts ~ (tun|unternehmen|veranlassen|machen|weiter)", "(kein|keine|keinen|keinerlei) ~ (mahn*|handlungsbedarf|sperrung|eile|gefahr|gebühr*|kosten|mängel|änderung*) ~", "(kein|keine|keinerlei) ~ (aktion|antwort|rückmeldung|maßnahmen) ~ (nötig|notwendig|erforderlich)", "({closing}|{locking}) ~~ (findet|erfolgt) nicht", "{locking} ~~ findet nicht", "(mahnung|{thing}|rechnung) ~~ hat sich (erledigt|geklärt)", "nicht (nötig|notwendig|erforderlich|betroffen|angefallen|verloren)", "(ohne|kein*) ~ (unterbrechung|einschränkung*|angabe von gründen|vorankündigung nicht)",
+  "(zur|zu ihrer) (information|kenntnisnahme|info)", "nur zur info", "({locking}|{closing}) ~~ (findet|finden) ~ nicht statt", "(mahnung|forderung|erinnerung|schreiben) ~~ (erledigt|gegenstandslos|hinfällig)", "((ist|wurde|ist vollständig) ausgeglichen|vollständig bezahlt|bereits bezahlt|schon bezahlt)", "(haben sie|hast du|sollten sie) ~~ (bereits|schon|zwischenzeitlich|inzwischen) ~~ (bezahlt|überwiesen|gezahlt|beglichen|geleistet)", "(kannst|können|könnt) ~~ (dir|ihnen|euch|sich) ~ (zeit lassen|aussuchen)", "falls ~~ nicht mehr ~ {act}",
+  "nicht {locked}", "(war|waren|ist|sind|bleibt|bleiben) ~~ (durchgehend|weiterhin|jederzeit|wieder|gewohnt|normal) (erreichbar|verfügbar|nutzbar)", "(wurde|wurden|es) ~ kein* ~~ ({locked}|{closed})", "(jederzeit|monatlich) ~ (kündbar|kündigen|widerrufen|abbestellen)", "{modal} ~~ (ausgedruckt|mitgenommen) werden", "bitte (nicht vergessen|erinnern) (wir|ich)", "bitte ~ keine ~",
+  "(bereits|schon|automatisch) (behoben|gelöst|erledigt)", "(dateien|datensätze) (gesichert|gespeichert|kopiert)",
   "(verträge|abos|abonnements) ~~ können ~~ {closed}",
   "die (*straße|straße|brücke|*brücke|autobahn|strecke|ortsdurchfahrt) (ist|wird|bleibt|war) ~~ gesperrt",
   "(sperrung|vollsperrung|umleitung) ~ (*straße|straße|autobahn|*brücke|ortsdurchfahrt)",
+  "wer (will|möchte|mag)", "(praxis|schule|büro|geschäft|laden|filiale|rathaus|bibliothek|restaurant|kantine|praxisräume) ~~ (bleibt|bleiben) ~ geschlossen",
+  "(zahlung|betrag|überweisung|geld) ~~ (mahnung|zahlungserinnerung|rechnung) ~~ (ist|wurde) (eingegangen|angekommen|verbucht|gutgeschrieben)",
+  "(danke|dank) ~~ (zahlung|überweisung|begleichung) ~~ (mahnung|zahlungserinnerung|rechnung)",
+  "leider ~~ nicht (angetroffen|antreffen|zu hause angetroffen)",
 ]
 # A conditional offer of help or a service line: its verb asks for nothing.
 offer = [
-  "(bei|falls|wenn|sollten|für|haben sie) ~~ (fragen|rückfragen|problemen|probleme|schwierigkeiten|anregungen|unklarheiten|zahlungsschwierigkeiten)", "(stehen|stehe|steht) ~~ (zur verfügung|bereit)", "(falls|wenn|sofern|sollten) (sie|du) ~~ (nicht|kein*|haben|möchten|wünschen) ~~ (angefordert|registriert|angemeldet|veranlasst|getätigt|erhalten|wünschen|waren|bestellt)",
+  "(bei|falls|wenn|sollten|für|haben sie) ~~ (fragen|rückfragen|problemen|probleme|schwierigkeiten|anregungen|unklarheiten|zahlungsschwierigkeiten)", "(stehen|stehe|steht) ~~ (zur verfügung|bereit)", "(falls|wenn|sofern|sollten) (sie|du) ~~ (nicht|kein*|haben|möchten|wünschen) ~~ (angefordert|registriert|angemeldet|erhalten|wünschen|bestellt)",
   "(abbestellen|abmelden|austragen|abmeldung|newsletter abbestellen|benachrichtigungen verwalten)", "(im browser|online) (lesen|ansehen|öffnen|anzeigen)", "zögern sie nicht", "(jetzt|gleich|hier) ~ (bestellen|kaufen|buchen|sichern|shoppen|entdecken|zugreifen|anmelden|registrieren|lesen|ansehen|sparen|stöbern)", "(mehr|weiter) (erfahren|lesen|infos|informationen)", "(besuchen|folgen|bewerten|empfehlen) sie (uns|unsere*)", "(folge|folgt|bewerte|besuche) uns", "(bewerten|bewerte) (sie)? ~ (einkauf|bestellung|aufenthalt|produkt|artikel)", "(wie|was) ~ (zufrieden|hat ihnen ~ gefallen|war ihr)",
   "(rufen|schreiben|kontaktieren|melden|erreichen|wenden) sie (uns|sich|sie|mich) ~ (gerne|gern|jederzeit|einfach|unter)", "sie erreichen (uns|mich|die) ~", "(ruf|schreib|melde) ~ (gerne|gern|jederzeit)", "(nicht zu hause|nicht da) ~", "(haben|möchten|wünschen) sie ~~ (keine|kein) ~~ (mehr|erhalten)", "(möchten|wollen) sie ~~ (nicht mehr|keine*) ~", "nicht mehr (beobachten|erhalten)", "(probieren|testen|entdecken|erleben|genießen) sie ~", "wir finden eine lösung", "(erneut|wieder) ~~ (auftritt|auftreten|auftauch*)",
   "(oder|alternativ) ~ (sofort|jetzt|gleich) online",
@@ -301,14 +386,15 @@ offer = [
 ]
 service_question = ["(noch|haben sie|hast du|weitere|offene)? ~ fragen", "(brauchen|benötigen|suchen) sie ~ (hilfe|unterstützung|mehr|weitere|informationen)", "(probleme|schwierigkeiten) ~ (anzeige|darstellung|ansicht|anmelden)", "(keine|nicht) ~ mehr ~ (erhalten|bekommen|von uns)", "(warum|wieso) ~ (erhalte*|bekomme*) (ich|sie) ~", "(passwort|kennwort) vergessen", "(nicht zu hause|nicht da|schon gewusst|wussten sie schon|wussten sie)", "(waren|warst) (sie|du) das nicht", "sie sind in zahlungsschwierigkeiten", "waren sie zufrieden", "sie möchten ~"]
 disclaimer = [
-  "(niemals|nie) ~~ (passwort|pin|tan|zahlungen|kontodaten|weiter|link*)", "(irrtümlich|versehentlich) ~~ (erhalten|nachricht|e mail)", "nicht der richtige adressat", "(widerrufsrecht|widerrufsbelehrung|widerrufsfrist|widerrufen|widerruf|schlichtungsstelle|schlichtungsverfahren|streitbeilegung*)", "vor gefälschten", "(vertrauliche*|vertraulich) ~ (information*|inhalt*|nachricht|e mail)", "(unbefugte*|unerlaubte*) ~ (weitergabe|kopieren|weiterleitung|verbreitung)",
-  "(handelsregister|registergericht|genossenschaftsregister|amtsgericht|vereinsregister) ~ (hrb|hra|gnr|vr|nr|nummer|münchen|berlin)", "gerichtsstand", "(änderungen und irrtümer|irrtümer) ~ vorbehalten", "(eigentum bleibt|bleibt ~ eigentum)", "sie erhalten diese ~ (nachricht|e mail|mail) ~", "(diese|dieser) (e mail|nachricht|verteiler) ~ (dient|enthält|kann)", "wir ~ (fragen|bitten) ~ (niemals|nie) ~", "gemäß ~ (dsgvo|datenschutz*)",
-  "(bei|nach) (verlust|diebstahl) (ihrer|der|ihres) (karte|girocard|kreditkarte) ~", "neuen schaden ~",
+  "(niemals|nie) ~~ (passwort|pin|tan|kontodaten)", "(passwort|pin|tan|zugangsdaten) ~ (niemals|nie) ~ (weiter|preis|an)", "(diese|die) (e mail|mail|nachricht) ~ (irrtümlich|versehentlich) ~ (erhalten|bekommen)", "(irrtümlich|versehentlich) ~ (diese|die) (e mail|mail|nachricht) ~", "nicht der richtige adressat", "(widerrufsrecht|widerrufsbelehrung|streitbeilegung*)", "(einwilligung|newsletter) ~~ widerrufen", "(teilnahme|teilzunehmen|nehmen|bereit) ~~ (schlichtungsverfahren|schlichtungsstelle)", "vor gefälschten", "(vertrauliche*|vertraulich) ~ (information*|inhalt*|nachricht|e mail)", "(unbefugte*|unerlaubte*) ~ (weitergabe|kopieren|weiterleitung|verbreitung)",
+  "(handelsregister|registergericht|genossenschaftsregister|amtsgericht|vereinsregister) ~ (hrb|hra|gnr|vr)", "(registergericht|handelsregister) (münchen|berlin|hamburg|köln|amtsgericht)", "gerichtsstand", "(änderungen und irrtümer|irrtümer) ~ vorbehalten", "(eigentum bleibt|bleibt ~ eigentum)", "sie erhalten diese ~ (nachricht|e mail|mail) ~~ (angemeldet|registriert|abonniert|abonnent*|newsletter|verteiler|eingewilligt)", "(diese|dieser) (e mail|nachricht|verteiler) ~ (dient|enthält|kann) ~ (vertraulich*|information|rechtlich*)", "wir ~ (fragen|bitten) ~ (niemals|nie) ~",
+  "(bei|nach) (verlust|diebstahl) (ihrer|der|ihres) (karte|girocard|kreditkarte) ~",
   "(verdächtige*|gefälschte*) ~ (nachricht*|mail*|e mail*) ~ (weiterleiten|löschen|melden)",
   "(geben sie|teilen sie|verraten sie) ~ (zugangsdaten|passwort|pin|tan) ~ (niemals|nie|nicht)",
   "^ (ihr|ihre|konto|handy) ~~ was (nun|tun)",
+  "einen neuen schaden (melden|online)", "melden sie einen neuen schaden ~", "(informationen|hinweise) ~ (gemäß|nach) ~ (dsgvo|datenschutz*)",
 ]
-advice = ["^ (wie|warum|was|wann) (sie|du|man|wir) ~", "(tipps|tricks|ratgeber|fehler|wege|ideen|handgriffe) ~ (zum|zur|für|gegen|um|wie|fürs)", "(betrüger|kriminelle|angreifer) ~~ (nutzen|versuchen|geben sich|fordern|drohen|schreiben|senden|verschicken)", "so (erkennen|schützen|gelingt|sparen|funktioniert|vermeiden) ~", "gründe (für|warum)", "(erklärt|zeigt|zeigen|lesen sie) ~ wie ~"]
+advice = ["^ (warum|wann) (sie|du|man) ~", "^ (wie|was) (sie|du|man) ~~ (können|kannst|kann|sollten|solltest|vermeiden|verhindern|schützen|erkennen|sparen|richtig|tun)", "(tipps|tricks|ratgeber|häufige fehler|typische fehler|größten fehler|ideen|handgriffe) ~ (zum|zur|für|gegen|um|wie|fürs)", "(betrüger|kriminelle) ~~ (nutzen|versuchen|geben sich|fordern|drohen|schreiben|senden|verschicken)", "so (erkennen|schützen|gelingt|sparen|funktioniert|vermeiden) ~", "(gute|häufige|drei|fünf|sieben|zehn|3|5|7|10) gründe (für|warum)", "(erklärt|zeigt|zeigen|lesen sie) ~ wie ~"]
 # "Wir melden uns" is their promise, not the reader's deadline.
 promise = [
   "(sie|du|ihr) ~ (erhalten|erhältst|bekommen|bekommst|erhaltet|bekommt) ~", "(buchen|senden|schicken|erstatten|überweisen|melden|informieren|liefern|legen|antworten|bearbeiten|prüfen|kümmern|rufen|verlängern|übernehmen|investieren) wir ~", "(wir|ich|team|mitarbeiter*|kolleg*|techniker*|bank) ~ (buchen|buche|senden|sende|schicke|erstatten|erstattet|melde|melden|meldet|informieren|informiere|liefern|legen|antworten|antworte|bearbeiten|prüfen|prüft|kümmern|kümmere|rufen|rufe|zurückrufen|kommen|kommt|erledige|erledigen)",
@@ -337,9 +423,13 @@ courtesy = [
 ]
 # What the user ordered is no loss, and still worth a look.
 as_asked = [
-  "(kündigung|gekündigt|abmeldung|stornierung) ~~ (bestätigen|bestätigt|bestätigung|erhalten|eingegangen)", "(bestätigen|erhalten|bestätigung) ~~ (kündigung|stornierung|abmeldung)", "auf ihren wunsch", "wie (von ihnen)? (gewünscht|beauftragt|angefordert|vereinbart|besprochen) ~~ ({closed}|{locked})", "({closed}|{locked}) ~ wie (gewünscht|beauftragt|vereinbart|besprochen)", "(mitgliedschaft|vertrag|abo) ~~ endet fristgerecht", "sie haben ~~ (erfolgreich)? ~ {closed}",
+  "auf ihren wunsch", "wie (von ihnen)? (gewünscht|beauftragt|angefordert|vereinbart|besprochen) ~~ ({closed}|{locked})", "({closed}|{locked}) ~ wie (gewünscht|beauftragt|vereinbart|besprochen)",
   "(endet|enden|läuft ~ aus) ~ wie (gewünscht|beantragt|vereinbart|von ihnen gewünscht|besprochen)",
   "(wunschgemäß|antragsgemäß|wie gewünscht) ~~ (beendet|gekündigt|gelöscht|storniert|gesperrt|deaktiviert|endet)",
+  "(ihre|deine) (kündigung|abmeldung|stornierung) ~~ (bestätigt|eingegangen|haben wir erhalten|bearbeitet)",
+  "(bestätigen|bestätigung) ~ (ihrer|deiner|ihre|deine) (kündigung|stornierung|abmeldung)", "wir haben (ihre|deine) (kündigung|stornierung|abmeldung) ~ erhalten",
+  "(kündigungsbestätigung|stornierungsbestätigung|stornobestätigung)", "sie haben (soeben|gerade|selbst|erfolgreich) ~ {closed}", "sie haben ihr* {thing} (erfolgreich)? {closed}",
+  "(mitgliedschaft|abo|abonnement) ~~ endet fristgerecht",
 ]
 renews_itself = ["(verlängert|erneuert) sich (automatisch|jeweils|um)", "(automatisch|automatische) ~~ (verlängert|erneuert|verlängern|erneuern|verlängerung|erneuerung) ~ (ist aktiv|aktiviert|eingeschaltet)?", "(wurde|wurden|haben wir) ~~ (erfolgreich|automatisch) ~~ (verlängert|erneuert)", "(verlängern|erneuern) wir ~~ (automatisch|für sie)"]
 # The mail says itself that nothing has to be done: its faults stay in sight, but do not alert.
@@ -375,10 +465,11 @@ called_off = [
 today = [
   "heute", "heute (abend|nachmittag|nacht|vormittag|noch)", "noch heute",
   "(heut|heute früh|heute mittag|heut abend|heute im laufe des tages)",
+  "(heut|heute) (morgen|mittag|nacht|vormittag|nachmittag|früh)",
 ]
 tomorrow = [
   "morgen", "morgen (früh|vormittag|mittag|nachmittag|abend)",
-  
+
 ]
 after_tomorrow = ["übermorgen"]
 day_end = ["(ende|ablauf) (des|diese*) (tages|arbeitstages|werktages)", "(dienstschluss|geschäftsschluss|büroschluss|feierabend|tagesende|mitternacht)"]
@@ -388,7 +479,10 @@ year_end = ["(ende|ablauf) (des|diese*) jahres", "(jahresende|silvester|sylveste
 
 # Single words from here on.
 [tokens]
-no = ["nicht", "kein*", "nie", "niemals", "nichts", "ohne", "weder", "statt", "keinesfalls"]
+no = [
+  "nicht", "kein*", "nie", "niemals", "nichts", "ohne", "weder", "statt", "keinesfalls",
+  "nich", "nix", "ned",
+]
 helper = [
   "wird", "werden", "wurde", "wurden", "ist", "sind", "war", "waren", "sein", "worden", "bleibt", "noch", "bisher", "automatisch", "derzeit", "aktuell", "ein", "eine", "einen", "einer", "der", "die", "das", "den", "dem", "des", "ihr", "ihre", "ihren", "ihrem", "ihrer", "zu", "bitte", "mehr", "es", "sie", "davon", "von", "uns", "direkt", "auch", "sonst", "hat", "haben",
 ]
