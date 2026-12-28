@@ -18,6 +18,8 @@ pub struct Pace {
     pub others: Duration,
     /// Waits after failures, one after another; the last one repeats.
     pub retries: Vec<Duration>,
+    /// The same after a refused login.
+    pub logins: Vec<Duration>,
     /// History waits for the next day after this many bytes.
     pub daily_bytes: u64,
     /// Rest between two batches of the oldest mail.
@@ -35,6 +37,7 @@ impl Default for Pace {
             spam_and_sent: Duration::from_secs(5 * 60),
             others: Duration::from_secs(15 * 60),
             retries: [10, 30, 60, 120, 240, 300].map(Duration::from_secs).into(),
+            logins: [15 * 60, 60 * 60].map(Duration::from_secs).into(),
             daily_bytes: 1_500 * 1024 * 1024,
             breather: Duration::from_millis(200),
             renewal: Duration::from_secs(60 * 60),
@@ -54,9 +57,17 @@ impl Pace {
     }
 
     pub(super) fn retry(&self, attempt: u32) -> Duration {
-        let index = attempt as usize;
-        let last = self.retries.last().copied().unwrap_or(self.inbox);
-        self.retries.get(index).copied().unwrap_or(last)
+        self.nth(&self.retries, attempt)
+    }
+
+    /// The wait after a refused login, so that no server locks the account.
+    pub(super) fn login(&self, attempt: u32) -> Duration {
+        self.nth(&self.logins, attempt)
+    }
+
+    fn nth(&self, waits: &[Duration], attempt: u32) -> Duration {
+        let last = waits.last().copied().unwrap_or(self.inbox);
+        waits.get(attempt as usize).copied().unwrap_or(last)
     }
 }
 

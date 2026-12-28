@@ -41,8 +41,10 @@ impl FailureKind {
                 CredentialError::Secret(SecretError::Missing(_)) | CredentialError::SignInAgain => {
                     Self::NotSignedIn
                 }
-                CredentialError::Secret(_)
-                | CredentialError::OtherUser(_)
+                CredentialError::Secret(SecretError::Locked | SecretError::Unavailable(_)) => {
+                    Self::KeyStore
+                }
+                CredentialError::OtherUser(_)
                 | CredentialError::Refused(_)
                 | CredentialError::NoMailAccess => Self::PasswordRefused,
                 _ => Self::Other,
@@ -88,7 +90,8 @@ impl FailureKind {
         }
     }
 
-    /// Whether only the user can help. Trying again could lock the account.
+    /// Whether only the user can help. Trying again soon could lock the
+    /// account.
     pub fn needs_user(self) -> bool {
         matches!(
             self,

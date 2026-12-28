@@ -71,6 +71,7 @@ fn describe_credential(error: &CredentialError) -> Option<String> {
 fn describe_secret(error: &SecretError) -> String {
     match error {
         SecretError::Missing(_) => t!("error.no_secret"),
+        SecretError::Locked => t!("error.keychain_locked"),
         SecretError::Unavailable(reason) => t!("error.keychain", reason = reason),
     }
     .into_owned()

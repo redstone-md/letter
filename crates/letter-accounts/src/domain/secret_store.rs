@@ -3,12 +3,15 @@ use thiserror::Error;
 
 use super::account::AccountId;
 
-#[derive(Debug, Error)]
+#[derive(Debug, Clone, Error)]
 pub enum SecretError {
     #[error("no secret is saved for {0}")]
     Missing(String),
     #[error("the system keychain is unavailable: {0}")]
     Unavailable(String),
+    /// It waits for its user, or does not answer at all.
+    #[error("the system keychain is locked")]
+    Locked,
 }
 
 /// Names one secret in the store.

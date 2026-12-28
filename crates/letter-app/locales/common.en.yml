@@ -23,6 +23,7 @@ error:
   file: "Cannot read “%{name}”: %{reason}"
   host: "%{host} is not a valid server name"
   imap: "The mail server reported an error: %{reason}"
+  keychain_locked: "The key store of this computer is locked. Unlock it, and Letter goes on by itself."
   keychain: "The system keychain is unavailable: %{reason}"
   login: "The server rejected the login: %{reason}"
   module_failed: "The module failed: %{reason}"

@@ -11,8 +11,8 @@ pub(super) struct Shift {
     pub schedule: Schedule,
     /// The account as a whole is not asked before this moment.
     pub not_before: Option<DateTime<Utc>>,
-    /// Only the user can help; nothing is tried until then.
-    pub is_parked: bool,
+    /// Logins that were refused one after another.
+    pub refusals: u32,
     /// When the times above were last known to be right.
     clock: ClockMark,
 }
@@ -25,7 +25,7 @@ impl Shift {
             folders: Vec::new(),
             schedule: Schedule::default(),
             not_before: None,
-            is_parked: false,
+            refusals: 0,
             clock: ClockMark::now(),
         }
     }
@@ -43,7 +43,6 @@ impl Shift {
 
     /// Everything is due now, whatever failed before.
     pub fn start_over(&mut self) {
-        self.is_parked = false;
         self.not_before = None;
         self.schedule.call_all();
     }

@@ -30,12 +30,15 @@ pub struct Failure {
 /// program.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum FailureKind {
-    /// Not tried again before the user signs in, to avoid a lockout.
+    /// Tried again only now and then, to avoid a lockout. Some servers refuse a
+    /// good password while they have trouble of their own.
     PasswordRefused,
     /// Nobody signed in to this account on this computer yet.
     NotSignedIn,
     AppPasswordNeeded,
     ImapDisabled,
+    /// The passwords on this computer cannot be read now.
+    KeyStore,
     ServerNotFound,
     CertificateRefused,
     Offline,
@@ -51,11 +54,12 @@ pub enum FailureKind {
 }
 
 impl FailureKind {
-    const NAMES: [(Self, &'static str); 13] = [
+    const NAMES: [(Self, &'static str); 14] = [
         (Self::PasswordRefused, "password_refused"),
         (Self::NotSignedIn, "not_signed_in"),
         (Self::AppPasswordNeeded, "app_password_needed"),
         (Self::ImapDisabled, "imap_disabled"),
+        (Self::KeyStore, "key_store"),
         (Self::ServerNotFound, "server_not_found"),
         (Self::CertificateRefused, "certificate_refused"),
         (Self::Offline, "offline"),

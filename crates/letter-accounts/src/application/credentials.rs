@@ -5,6 +5,7 @@ use std::{
 
 use tokio::sync::Mutex as AsyncMutex;
 
+use super::secret_reader::SecretReader;
 use crate::{
     domain::{
         account::{Account, AccountId},
@@ -19,6 +20,7 @@ type CachedToken = Arc<AsyncMutex<Option<AccessToken>>>;
 /// Supplies what each account needs to log in, and renews it in time.
 pub struct Credentials {
     secrets: Arc<dyn SecretStore>,
+    reader: SecretReader,
     sign_ins: Vec<BrowserSignIn>,
     tokens: Mutex<HashMap<AccountId, CachedToken>>,
 }
@@ -26,6 +28,7 @@ pub struct Credentials {
 impl Credentials {
     pub fn new(secrets: Arc<dyn SecretStore>, sign_ins: Vec<BrowserSignIn>) -> Self {
         Self {
+            reader: SecretReader::new(secrets.clone()),
             secrets,
             sign_ins,
             tokens: Mutex::default(),
@@ -43,7 +46,7 @@ impl Credentials {
     pub async fn of(&self, account: &Account) -> Result<Credential, CredentialError> {
         let key = SecretKey::account(&account.id);
         if account.sign_in == SignIn::Password {
-            return Ok(Credential::Password(self.secrets.get(&key)?));
+            return Ok(Credential::Password(self.reader.get(&key).await?));
         }
         let cached = self.cached(&account.id);
         // The lock is held during the renewal, so that parallel work on one
@@ -52,7 +55,7 @@ impl Credentials {
         if let Some(token) = token.as_ref().filter(|token| token.is_fresh()) {
             return Ok(Credential::AccessToken(token.secret.clone()));
         }
-        let refresh = match self.secrets.get(&key) {
+        let refresh = match self.reader.get(&key).await {
             Err(SecretError::Missing(_)) => return Err(CredentialError::SignInAgain),
             read => read?,
         };

@@ -2,12 +2,18 @@
 
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::{Account, AccountId};
 use letter_attention::PortError;
 use letter_mail::{
     AccountState, Failure, FailureKind, FolderHealth, FolderRole, HealthLog, SyncEvent,
 };
+
+/// Without any report for so long a mailbox counts as not read, although
+/// nothing failed.
+const SILENT: TimeDelta = TimeDelta::minutes(15);
+/// Mailboxes are looked at every minute while the computer is awake.
+const ASLEEP: TimeDelta = TimeDelta::minutes(5);
 
 /// The state of every mailbox. Events change it, and the caretaker's minute
 /// lets time change it; nothing is asked again and again.
@@ -27,6 +33,10 @@ pub struct Mailbox {
     pub progress: Option<(u64, u64)>,
     /// Enough was read for today; old mail goes on then.
     pub paused_until: Option<DateTime<Utc>>,
+    /// The last sign of life of the work on it: a report, the start, or the
+    /// end of a sleep.
+    heard_at: DateTime<Utc>,
+    refreshed_at: DateTime<Utc>,
 }
 
 /// One line for the state of all mailboxes: "11 of 12 accounts read, oldest
@@ -51,6 +61,8 @@ impl Mailbox {
             folders,
             progress: None,
             paused_until: None,
+            heard_at: now,
+            refreshed_at: now,
         }
     }
 
@@ -91,7 +103,19 @@ impl Mailbox {
         if self.paused_until.is_some_and(|until| until <= now) {
             self.paused_until = None;
         }
-        let state = AccountState::of(&self.folders, self.progress, now);
+        let is_awake = (now - self.refreshed_at).abs() < ASLEEP;
+        if !is_awake || self.heard_at > now {
+            self.heard_at = now;
+        }
+        self.refreshed_at = now;
+        let mut state = AccountState::of(&self.folders, self.progress, now);
+        if matches!(state, AccountState::CatchingUp { .. }) && now - self.heard_at >= SILENT {
+            // Whatever hangs did not even fail, and says nothing about itself.
+            state = AccountState::NotRead {
+                since: self.last_read(),
+                reason: FailureKind::Timeout,
+            };
+        }
         std::mem::replace(&mut self.state, state) != self.state
     }
 }
@@ -209,6 +233,7 @@ impl HealthState {
         let Some(mailbox) = self.mailboxes.get_mut(account) else {
             return false;
         };
+        mailbox.heard_at = now;
         let before = (mailbox.progress, mailbox.paused_until);
         change(mailbox);
         let has_changed = mailbox.refresh(now);
@@ -218,8 +243,6 @@ impl HealthState {
 
 #[cfg(test)]
 mod tests {
-    use chrono::TimeDelta;
-
     use super::*;
 
     fn inbox(account: &AccountId, now: DateTime<Utc>) -> FolderHealth {
@@ -264,5 +287,22 @@ mod tests {
         // The computer slept.
         assert!(health.refresh(now + TimeDelta::hours(3)));
         assert_eq!(health.summary().read, 0);
+    }
+
+    /// A question that nobody answers is no failure and must not look like
+    /// work that goes on.
+    #[test]
+    fn a_mailbox_that_hangs_without_a_word_is_not_read_after_a_while() {
+        let start = Utc::now();
+        let id = AccountId::from_address("ops@example.com");
+        let mut health = HealthState::default();
+        let mailbox = Mailbox::new(vec![inbox(&id, start - TimeDelta::hours(9))], start);
+        health.mailboxes.insert(id.clone(), mailbox);
+        for minute in 1..15 {
+            health.refresh(start + TimeDelta::minutes(minute));
+        }
+        assert!(health.is_read(&id));
+        assert!(health.refresh(start + TimeDelta::minutes(15)));
+        assert!(!health.is_read(&id));
     }
 }

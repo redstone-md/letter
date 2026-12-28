@@ -75,6 +75,7 @@ failure:
   not_signed_in: вход ещё не выполнен
   app_password_needed: нужен пароль приложения
   imap_disabled: доступ по IMAP выключен у почтовой службы
+  key_store: хранилище ключей компьютера заблокировано или не отвечает
   server_not_found: сервер не найден
   certificate_refused: сертификату сервера нельзя доверять
   offline: нет связи с сервером

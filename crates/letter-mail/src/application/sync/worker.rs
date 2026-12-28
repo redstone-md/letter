@@ -57,7 +57,7 @@ impl Worker {
 
     async fn round(&self, shift: &mut Shift) {
         let now = Utc::now();
-        if shift.is_parked || shift.not_before.is_some_and(|moment| moment > now) {
+        if shift.not_before.is_some_and(|moment| moment > now) {
             return;
         }
         shift.not_before = None;
@@ -78,7 +78,7 @@ impl Worker {
         self.observer.observe(SyncEvent::Started(account.clone()));
         self.read_due(shift, due).await;
         self.observer.observe(SyncEvent::Finished(account.clone()));
-        if shift.not_before.is_none() && !shift.is_parked {
+        if shift.not_before.is_none() {
             self.signals.online.notify_one();
             self.signals.history.notify_one();
         }
@@ -189,6 +189,7 @@ impl Worker {
         // proves that a missing folder is gone.
         connection.check().await?;
         self.forget_missing(&folders).await?;
+        shift.refusals = 0;
         shift.folders = folders;
         shift.connection = Some(connection);
         shift.connected_at = Utc::now();
@@ -218,12 +219,16 @@ impl Worker {
         if failure.kind == FailureKind::TooManyConnections {
             self.signals.go_single();
         }
-        let next = shift.schedule.failed(INBOX, &self.pace, Utc::now());
-        shift.is_parked = is_login(error);
+        let mut next = shift.schedule.failed(INBOX, &self.pace, Utc::now());
+        if is_login(error) {
+            next = after(Utc::now(), self.pace.login(shift.refusals));
+            shift.refusals = shift.refusals.saturating_add(1);
+        } else {
+            shift.refusals = 0;
+        }
         shift.not_before = Some(next);
-        let next_try = (!shift.is_parked).then_some(next);
         self.book
-            .failed(INBOX, FolderRole::Inbox, failure, next_try)
+            .failed(INBOX, FolderRole::Inbox, failure, Some(next))
             .await;
     }
 }

@@ -18,10 +18,6 @@ impl Worker {
         let names = shift.folders.iter().map(|f| f.remote_name.as_str());
         let next = shift.schedule.next(names, Utc::now());
         let next = shift.not_before.map_or(next, |moment| moment.max(next));
-        if shift.is_parked {
-            self.signals.wake.woken().await;
-            return shift.start_over();
-        }
         if self.signals.is_single()
             && shift.not_before.is_none()
             && self.take_turns(shift, next).await

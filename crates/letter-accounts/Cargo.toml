@@ -26,3 +26,6 @@ letter-core.workspace = true
 secrecy.workspace = true
 serde.workspace = true
 thiserror.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

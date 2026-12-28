@@ -89,7 +89,7 @@ async fn a_silent_server_is_not_read_after_two_minutes_and_comes_back_by_itself(
 
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs Dovecot and root"]
-async fn a_refused_password_is_not_tried_again_before_the_user_acts() {
+async fn a_refused_password_is_tried_again_only_after_a_long_time() {
     let server = Dovecot::start();
     let mailbox = Mailbox::new(server.port, 1);
     let running = mailbox.start("wrong", quick());
@@ -100,7 +100,8 @@ async fn a_refused_password_is_not_tried_again_before_the_user_acts() {
     .await;
 
     let refused = inbox();
-    assert_eq!(refused.next_try, None);
+    let next = refused.next_try.expect("another try");
+    assert!(next > Utc::now() + TimeDelta::minutes(10));
     assert!(matches!(
         AccountState::of(&mailbox.health.all(), None, Utc::now()),
         AccountState::NotRead {

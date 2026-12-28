@@ -75,6 +75,7 @@ failure:
   not_signed_in: nobody signed in yet
   app_password_needed: an app password is needed
   imap_disabled: IMAP is switched off at the provider
+  key_store: the key store of this computer is locked or does not answer
   server_not_found: server not found
   certificate_refused: the certificate of the server cannot be trusted
   offline: no connection to the server
