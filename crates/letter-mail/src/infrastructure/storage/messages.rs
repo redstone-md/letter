@@ -91,22 +91,31 @@ impl Copy {
         if self.state.uid.is_none() {
             return Ok(false);
         }
-        let waiting: Option<i64> = connection
+        let same: Option<i64> = connection
             .prepare_cached(
-                "SELECT id FROM messages WHERE folder = ?1 AND rfc_hash = ?2 AND uid IS NULL
-                 ORDER BY id LIMIT 1",
+                "SELECT id FROM messages WHERE account = ?1 AND stamp = ?2 AND uid IS NULL
+                     AND (folder = ?3 OR lost_at IS NOT NULL)
+                 ORDER BY folder = ?3 DESC, id LIMIT 1",
             )?
-            .query_row(params![self.folder, self.rfc_hash], |row| row.get(0))
+            .query_row(params![self.account, self.stamp, self.folder], |row| {
+                row.get(0)
+            })
             .optional()?;
-        let local = match waiting {
+        let local = match same {
             Some(id) => Some(id),
+            // The server may have stamped its copy anew: of sent mail (1), or
+            // by Gmail's number instead of a digest. Two stamps of one kind are
+            // two messages that share a Message-ID, and both must be seen.
             None => connection
                 .prepare_cached(
                     "SELECT id FROM messages
-                     WHERE account = ?1 AND stamp = ?2 AND lost_at IS NOT NULL
+                     WHERE folder = ?1 AND rfc_hash = ?2 AND uid IS NULL AND lost_at IS NULL
+                         AND (role = 1 OR substr(stamp, 1, 3) <> substr(?3, 1, 3))
                      ORDER BY id LIMIT 1",
                 )?
-                .query_row(params![self.account, self.stamp], |row| row.get(0))
+                .query_row(params![self.folder, self.rfc_hash, self.stamp], |row| {
+                    row.get(0)
+                })
                 .optional()?,
         };
         let Some(id) = local else {

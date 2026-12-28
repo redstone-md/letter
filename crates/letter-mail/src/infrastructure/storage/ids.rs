@@ -2,11 +2,11 @@
 //! index that ends with the id is sorted by date without a column for it.
 
 use chrono::{DateTime, TimeDelta, Utc};
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::Connection;
 
 use crate::domain::message::IncomingMessage;
 
-/// Room for a million messages of the same second.
+/// So many messages come in before the sequence starts again.
 const SEQUENCE_BITS: u32 = 20;
 /// Far beyond every date in use, and small enough to be shifted.
 const LAST_SECOND: i64 = 1 << 41;
@@ -36,22 +36,16 @@ pub(super) fn date_of(id: i64) -> Option<DateTime<Utc>> {
     DateTime::from_timestamp(id >> SEQUENCE_BITS, 0)
 }
 
-/// The next free id of a moment.
+/// A new id of a moment. The sequence never goes back, so an id that a window
+/// still holds after its message was deleted does not name another one.
 pub(super) fn next_at(connection: &Connection, date: DateTime<Utc>) -> rusqlite::Result<i64> {
-    let mut statement = connection.prepare_cached(
-        "SELECT id FROM messages WHERE id >= ?1 AND id < ?2 ORDER BY id DESC LIMIT 1",
-    )?;
-    let mut first = first_at(date);
-    loop {
-        let end = first + (1 << SEQUENCE_BITS);
-        let last: Option<i64> = statement
-            .query_row(params![first, end], |row| row.get(0))
-            .optional()?;
-        match last {
-            None => return Ok(first),
-            Some(last) if last + 1 < end => return Ok(last + 1),
-            // The second is full; the next one takes the message.
-            Some(_) => first = end,
-        }
+    let sequence: i64 = connection
+        .prepare_cached("UPDATE sequence SET last = last + 1 RETURNING last")?
+        .query_row([], |row| row.get(0))?;
+    let mut is_taken = connection.prepare_cached("SELECT 1 FROM messages WHERE id = ?1")?;
+    let mut id = first_at(date) + sequence % (1 << SEQUENCE_BITS);
+    while is_taken.exists([id])? {
+        id += 1;
     }
+    Ok(id)
 }

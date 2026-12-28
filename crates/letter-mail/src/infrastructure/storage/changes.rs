@@ -7,7 +7,8 @@ use rusqlite::{Connection, OptionalExtension, params};
 use super::{MailStore, messages::now};
 use crate::domain::{error::MailError, folder::FolderId, message::MessageId};
 
-/// Settled mail that the server lost disappears here with its kept copy.
+/// Settled mail that the server lost disappears here with its kept copy, so
+/// many days after both happened.
 const SETTLED_STAYS: TimeDelta = TimeDelta::days(30);
 
 /// So many messages are compared before other writers get their turn.

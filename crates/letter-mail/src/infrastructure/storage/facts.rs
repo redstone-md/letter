@@ -1,19 +1,24 @@
 use std::collections::HashSet;
 
 use letter_core::{FactRecord, MessageContent, SourceRange, TextPart};
-use rusqlite::{Row, params};
+use rusqlite::{OptionalExtension, Row, params};
 
 use super::{
     MailStore,
-    messages::rfc_hash,
+    messages::{now, rfc_hash},
     rows::{date_from, key_from, stamp_of},
 };
 use crate::domain::{
     error::MailError,
     folder::FolderRole,
-    message::{Message, MessageId, PendingMessage, ThreadMember},
+    message::{Message, MessageId, PendingMessage, ReadStage, ThreadMember},
     placement::{AnalysisRecord, AnalysisState},
 };
+
+/// Monitors answer their first notice for years, and every message of such a
+/// thread is analysed. So many on each side, and as many of the user's own,
+/// show whether something was answered.
+const NEAREST_MEMBERS: i64 = 500;
 
 const PARTS: [(TextPart, i64); 3] = [
     (TextPart::Subject, 0),
@@ -22,10 +27,15 @@ const PARTS: [(TextPart, i64); 3] = [
 ];
 
 impl MailStore {
-    /// Everything the analysis needs to know about a stored message.
+    /// Everything the analysis needs to know about a stored message. The result
+    /// counts for every copy, so the content comes from the one that was read
+    /// furthest. Of a very long thread, only the messages near this one and the
+    /// nearest that the user wrote are named.
     pub fn pending(&self, id: MessageId) -> Result<PendingMessage, MailError> {
-        let message = self.message(id)?;
-        let content = self.content(id)?;
+        let mut message = self.message(id)?;
+        let (fullest, stage) = self.fullest_copy(id)?;
+        message.state.stage = stage;
+        let content = self.content(fullest)?;
         let role = self
             .folder(message.folder)?
             .map_or(FolderRole::Other, |folder| folder.role);
@@ -43,6 +53,20 @@ impl MailStore {
         })
     }
 
+    fn fullest_copy(&self, id: MessageId) -> Result<(MessageId, ReadStage), MailError> {
+        self.reader()
+            .prepare_cached(
+                "SELECT id, stage FROM messages
+                 WHERE (account, stamp) = (SELECT account, stamp FROM messages WHERE id = ?1)
+                 ORDER BY stage DESC, id = ?1 DESC LIMIT 1",
+            )?
+            .query_row([id.0], |row| {
+                Ok((MessageId(row.get(0)?), ReadStage::from_code(row.get(1)?)))
+            })
+            .optional()?
+            .ok_or(MailError::MessageNotFound(id.0))
+    }
+
     fn thread_members(
         &self,
         message: &Message,
@@ -57,18 +81,30 @@ impl MailStore {
         let key = &message.key;
         let connection = self.reader();
         // The plus sign keeps SQLite from walking the whole account by stamp.
-        let mut statement = connection.prepare_cached(
-            "SELECT m.stamp, m.outgoing, m.sent_at, m.rfc_hash, MIN(m.id) FROM messages m
-             WHERE m.thread = ?1 AND m.stamp <> ?3
-               AND +m.account = (SELECT id FROM accounts WHERE address = ?2)
-             GROUP BY +m.stamp ORDER BY m.sent_at, m.id",
-        )?;
+        let near = ["", "AND x.outgoing = 1"]
+            .map(|whose| {
+                format!(
+                    "SELECT * FROM (SELECT x.id FROM messages x WHERE x.thread = ?1 {whose}
+                         AND x.id < ?4 AND +x.account = a.id ORDER BY x.id DESC LIMIT ?5)
+                     UNION SELECT * FROM (SELECT x.id FROM messages x WHERE x.thread = ?1 {whose}
+                         AND x.id > ?4 AND +x.account = a.id ORDER BY x.id LIMIT ?5)"
+                )
+            })
+            .join(" UNION ");
+        let mut statement = connection.prepare_cached(&format!(
+            "SELECT m.stamp, m.outgoing, m.sent_at, m.rfc_hash, MIN(m.id)
+             FROM accounts a CROSS JOIN messages m ON m.id IN ({near})
+             WHERE a.address = ?2 AND m.stamp <> ?3
+             GROUP BY +m.stamp ORDER BY m.sent_at, m.id"
+        ))?;
         let members = statement
             .query_map(
                 params![
                     message.thread_key.parse::<i64>().ok(),
                     key.account().as_str(),
-                    stamp_of(key)
+                    stamp_of(key),
+                    message.id.0,
+                    NEAREST_MEMBERS,
                 ],
                 |row| {
                     Ok(ThreadMember {
@@ -90,7 +126,8 @@ impl MailStore {
         let transaction = connection.transaction()?;
         let changed = transaction
             .prepare_cached(
-                "UPDATE messages SET place = ?2, rule_version = ?3, analysis = ?4
+                "UPDATE messages SET place = ?2, rule_version = ?3, analysis = ?4,
+                     lost_at = CASE WHEN place = ?2 OR lost_at IS NULL THEN lost_at ELSE ?5 END
                  WHERE (account, stamp) = (SELECT account, stamp FROM messages WHERE id = ?1)",
             )?
             .execute(params![
@@ -98,6 +135,7 @@ impl MailStore {
                 record.place.code(),
                 record.rule_version,
                 AnalysisState::Done.code(),
+                now(),
             ])?;
         if changed == 0 {
             return Err(MailError::MessageNotFound(id.0));

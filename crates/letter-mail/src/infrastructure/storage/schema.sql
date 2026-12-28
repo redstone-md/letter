@@ -58,8 +58,9 @@ CREATE TABLE messages (
     -- Of the folder, repeated for the partial indexes.
     role        INTEGER NOT NULL,
     uid         INTEGER,
-    -- When the server lost a message that stays here. NULL together with an
-    -- empty uid means that the server's copy is still to be read.
+    -- When the server lost a message that stays here, or when it was settled
+    -- after that. NULL together with an empty uid means that the server's copy
+    -- is still to be read.
     lost_at     INTEGER,
     -- MessageKey without its account. Copies in other folders share it.
     stamp       TEXT NOT NULL,
@@ -87,11 +88,16 @@ CREATE TABLE messages (
     shown        INTEGER NOT NULL DEFAULT 0
 );
 
+-- The number of messages ever stored, for the lower bits of their ids.
+CREATE TABLE sequence (last INTEGER NOT NULL);
+INSERT INTO sequence VALUES (0);
+
 CREATE UNIQUE INDEX messages_uid ON messages (folder, uid) WHERE uid IS NOT NULL;
 CREATE INDEX messages_by_folder ON messages (folder, id);
 CREATE INDEX messages_by_place ON messages (account, place, id) WHERE shown = 1;
 CREATE INDEX messages_by_stamp ON messages (account, stamp);
 CREATE INDEX messages_by_thread ON messages (thread);
+CREATE INDEX messages_own_by_thread ON messages (thread) WHERE outgoing = 1;
 CREATE INDEX messages_by_chat ON messages (chat, id) WHERE role NOT IN (2, 4, 5);
 CREATE INDEX messages_waiting ON messages (id) WHERE analysis = 0;
 CREATE INDEX messages_without_uid ON messages (folder, rfc_hash) WHERE uid IS NULL;

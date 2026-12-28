@@ -2,5 +2,6 @@
 
 mod counts;
 mod finding;
+mod identity;
 mod kept;
 mod mailbox;

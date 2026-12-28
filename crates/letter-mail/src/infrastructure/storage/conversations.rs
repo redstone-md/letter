@@ -25,7 +25,7 @@ impl MailStore {
         self.conversation(
             "SELECT MIN(x.id) FROM messages x
              WHERE x.thread = ?2 AND x.role NOT IN (2, 4, 5)
-               AND x.account = (SELECT id FROM accounts WHERE address = ?1) GROUP BY x.rfc_hash",
+               AND x.account = (SELECT id FROM accounts WHERE address = ?1) GROUP BY x.stamp",
             params![account.as_str(), thread],
         )
     }
@@ -36,7 +36,7 @@ impl MailStore {
             "SELECT MIN(x.id) FROM messages x
              WHERE x.role NOT IN (2, 4, 5) AND x.chat = (
                  SELECT c.id FROM chats c JOIN accounts o ON o.id = c.account
-                 WHERE o.address = ?1 AND c.key = ?2) GROUP BY x.rfc_hash",
+                 WHERE o.address = ?1 AND c.key = ?2) GROUP BY x.stamp",
             params![account.as_str(), key],
         )
     }

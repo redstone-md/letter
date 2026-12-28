@@ -59,6 +59,9 @@ fn prepare(mut connection: Connection) -> rusqlite::Result<Connection> {
     }
     transaction.commit()?;
     connection.pragma_update(None, "foreign_keys", true)?;
+    // One that starts by reading fails at once when the other program wrote
+    // meanwhile; one that starts by writing waits for it.
+    connection.set_transaction_behavior(TransactionBehavior::Immediate);
     Ok(connection)
 }
 
