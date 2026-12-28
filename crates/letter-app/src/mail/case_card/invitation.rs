@@ -12,9 +12,12 @@ use super::{
     frame,
     meeting::Meeting,
 };
-use crate::shared::{
-    palette::Palette,
-    ui::{IconName, TypeScale, dp, icon},
+use crate::{
+    session::Session,
+    shared::{
+        palette::Palette,
+        ui::{IconName, TypeScale, dp, icon},
+    },
 };
 
 impl Reader {
@@ -110,7 +113,9 @@ impl Reader {
         let done = (meeting.is_open && !meeting.is_beside_case).then(|| {
             Action::new("done-meeting", IconName::Check, t!("act.done"))
                 .key("D")
-                .show(false, cx, |this, _, cx| this.finish(cx))
+                .show(false, cx, |this, _, cx| {
+                    this.act(Session::finish_current, cx)
+                })
         });
         div()
             .flex()

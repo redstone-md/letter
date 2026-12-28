@@ -13,6 +13,7 @@ mod links;
 mod now;
 mod now_lines;
 mod page_top;
+mod reason_list;
 mod reasons;
 mod reminders;
 mod row_frame;
@@ -30,6 +31,7 @@ mod why_reach;
 
 pub use later::LaterPage;
 pub use now::NowPage;
+pub use reason_list::{doubts, why_here};
 pub use reminders::remind;
 pub use sheet::{Sheets, bind_keys};
 pub use unclear::UnclearPage;

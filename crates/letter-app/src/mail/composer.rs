@@ -68,7 +68,7 @@ impl Composer {
         let draft = self.draft(cx);
         !draft.to.is_empty()
             && (!self.files.read(cx).is_empty() || !draft.body.trim().is_empty())
-            && !self.session.read(cx).is_sending
+            && self.session.read(cx).sending.is_none()
     }
 
     fn send(&mut self, cx: &mut Context<Self>) {

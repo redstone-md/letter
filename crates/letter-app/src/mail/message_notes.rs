@@ -46,7 +46,9 @@ impl Reader {
     fn lost(&self, message: &Message, cx: &Context<Self>) -> AnyElement {
         let line = FaultLine::new(t!("letter.lost").into_owned());
         // A settled mail needs no copy on the server any more.
-        if self.open_item(cx).is_none() {
+        let session = self.session.read(cx);
+        let is_unclear = session.attention.unclear_row(&message.key).is_some();
+        if !is_unclear && !session.can_finish() {
             return line.into_any_element();
         }
         let id = SharedString::from(format!("restore-{}", message.id.0));

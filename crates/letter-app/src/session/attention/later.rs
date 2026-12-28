@@ -31,7 +31,7 @@ impl BoardReader {
     fn later_row(&self, away: Return, today: NaiveDate) -> Result<Option<LaterRow>, Fault> {
         let content = away.content;
         let mut panel = None;
-        let (who, title, account, message) = match &content.item {
+        let (who, title, account, message, keys) = match &content.item {
             ReturnItem::Case(id) => {
                 let Some(case) = self.work.case(*id)? else {
                     return Ok(None);
@@ -42,24 +42,23 @@ impl BoardReader {
                 }
                 let content = case.content;
                 panel = self.panel(&content.party)?;
-                (content.who, content.title, Some(content.account), message)
+                let account = Some(content.account);
+                (content.who, content.title, account, message, case.messages)
             }
-            ReturnItem::Mail(key) => match self.here(key)? {
-                Some(id) => {
+            ReturnItem::Mail(key) => {
+                let id = self.here(key)?;
+                // Not read yet after `mail.db` was built anew; it still waits.
+                let (mut who, mut title) = (String::new(), String::new());
+                if let Some(id) = id {
                     let message = self.store.message(id)?;
                     let own = message.outgoing.then(|| message.recipients.first());
                     let party = own.flatten().unwrap_or(&message.from);
-                    let who = party.display_name().to_owned();
-                    (who, message.subject, Some(message.account), Some(id))
+                    who = party.display_name().to_owned();
+                    title = message.subject;
                 }
-                // Not read yet after `mail.db` was built anew; it still waits.
-                None => (
-                    String::new(),
-                    String::new(),
-                    Some(key.account().clone()),
-                    None,
-                ),
-            },
+                let account = Some(key.account().clone());
+                (who, title, account, id, vec![key.clone()])
+            }
         };
         Ok(Some(LaterRow {
             item: content.item,
@@ -67,6 +66,7 @@ impl BoardReader {
             title,
             account,
             message,
+            keys,
             until: content.due,
             until_answer: content.until_answer,
             is_due_today: content.due.with_timezone(&Local).date_naive() <= today,

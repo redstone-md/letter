@@ -1,5 +1,6 @@
 _version: 1
 why:
+  here: "Почему здесь"
   stands_in: "Раздел: %{place}"
   server: "На сервере ничего не изменено"
   change: "Изменить"

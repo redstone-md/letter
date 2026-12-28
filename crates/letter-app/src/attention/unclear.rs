@@ -149,9 +149,7 @@ impl UnclearPage {
         let why = {
             let session = session.clone();
             move |_: &gpui::ClickEvent, _: &mut Window, cx: &mut gpui::App| {
-                session.update(cx, |session, cx| {
-                    session.ask_about_current(crate::session::attention_state::Asking::Why, cx);
-                });
+                session.update(cx, Session::explain_current);
             }
         };
         let next = if next.is_empty() {

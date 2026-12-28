@@ -31,10 +31,27 @@ impl Reader {
             part: part.clone(),
             was: dossier.moved_from.clone(),
             file: Meeting::file_among(&message.attachments),
-            is_open: self.open_item(cx).is_some(),
+            is_open: self.session.read(cx).can_finish(),
             is_beside_case: false,
             trust: self.trust(message.id),
         })
+    }
+
+    /// What stands beside the text: the card of the thread, and for a mail that
+    /// is not clear the reasons.
+    fn side_cards(
+        &mut self,
+        selected: &Message,
+        thread: &[Message],
+        cx: &mut Context<Self>,
+    ) -> Option<Div> {
+        let attention = &self.session.read(cx).attention;
+        let row = attention.unclear_row(&selected.key).cloned();
+        let doubts = row.map(|row| Self::doubts_card(&row, cx));
+        let card = self.side_card(thread, cx);
+        let is_any = card.is_some() || doubts.is_some();
+        let column = div().flex().flex_col().gap(dp(16.));
+        is_any.then(|| column.children(card).children(doubts))
     }
 
     /// The card of the thread. An invitation takes the place of its case, unless
@@ -157,7 +174,7 @@ impl Reader {
     fn page(&mut self, selected: &Message, window: &Window, cx: &mut Context<Self>) -> Div {
         let thread = self.session.read(cx).mail.thread.clone();
         self.lines.clear();
-        let card = self.side_card(&thread, cx);
+        let card = self.side_cards(selected, &thread, cx);
         let is_beside = card.is_some() && self.is_roomy(window, cx);
         let column = is_beside.then(|| self.card_width(window));
         let (beside, above) = if is_beside {

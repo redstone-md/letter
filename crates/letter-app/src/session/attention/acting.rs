@@ -1,7 +1,7 @@
 //! What a single key does to the current item, on every page.
 
 use gpui::Context;
-use letter_attention::ReturnItem;
+use letter_attention::{MessageKey, ReturnItem};
 use letter_core::Place;
 use letter_mail::{FolderRole, MailScope, MessageId};
 use rust_i18n::t;
@@ -22,21 +22,24 @@ impl Session {
     /// Closes a case, or ends the wait for an answer. Other mail is no case,
     /// and saying so must not change anything.
     pub fn finish_current(&mut self, cx: &mut Context<Self>) {
-        let Some(item) = self.current_item() else {
+        let Some(item) = self.shown_item() else {
             return;
         };
-        let board = &self.attention.board;
-        let is_waiting = board.later.iter().any(|row| row.item == item)
-            || board
-                .asked
-                .iter()
-                .any(|row| ReturnItem::Mail(row.key.clone()) == item);
-        if self.open_case(&item).is_some() || is_waiting {
-            return self.decide_current(Command::Done, cx);
+        if self.is_unsettled(&item) {
+            return self.decide_about(item, Command::Done, cx);
         }
         let offer = self.current_message().map(Offer::Archive);
         self.inform(t!("bar.not_a_case"), cx);
         self.offer(offer);
+    }
+
+    /// Whether it is an open case, or waits for an answer or a date.
+    pub(super) fn is_unsettled(&self, item: &ReturnItem) -> bool {
+        let board = &self.attention.board;
+        let is_asked = |key: &MessageKey| board.asked.iter().any(|row| row.key == *key);
+        self.open_case(item).is_some()
+            || board.later.iter().any(|row| row.item == *item)
+            || matches!(item, ReturnItem::Mail(key) if is_asked(key))
     }
 
     /// Raises the current mail. A case that is open already stays one.
@@ -69,13 +72,18 @@ impl Session {
     }
 
     pub fn decide_current(&mut self, command: Command, cx: &mut Context<Self>) {
+        if let Some(item) = self.current_item() {
+            self.decide_about(item, command, cx);
+        }
+    }
+
+    /// Decides about what is on screen, which then leaves it. A line that
+    /// stands for several mails opens instead.
+    pub fn decide_about(&mut self, item: ReturnItem, command: Command, cx: &mut Context<Self>) {
         self.release_rows(cx);
         if self.open_group(cx) {
             return;
         }
-        let Some(item) = self.current_item() else {
-            return;
-        };
         self.attention.asking = None;
         let is_move = matches!(command, Command::Spam | Command::NotSpam);
         let listed = self
@@ -92,7 +100,7 @@ impl Session {
         self.decide_listed(item, command, listed, cx);
     }
 
-    /// Asks something about the current item.
+    /// Asks for a date or a time for what is on screen.
     pub fn ask_about_current(
         &mut self,
         question: fn(ReturnItem) -> Asking,
@@ -102,8 +110,19 @@ impl Session {
         if self.open_group(cx) {
             return;
         }
-        if let Some(item) = self.current_item() {
+        if let Some(item) = self.shown_item() {
             self.ask(question(item), cx);
+        }
+    }
+
+    /// Explains where the current mail stands.
+    pub fn explain_current(&mut self, cx: &mut Context<Self>) {
+        self.release_rows(cx);
+        if self.open_group(cx) {
+            return;
+        }
+        if let Some(item) = self.current_item() {
+            self.ask(Asking::Why(item), cx);
         }
     }
 
@@ -112,7 +131,7 @@ impl Session {
         cases.find(|case| ReturnItem::Case(case.id) == *item)
     }
 
-    fn is_among_spam(&self) -> bool {
+    pub fn is_among_spam(&self) -> bool {
         let Some(id) = self.current_message().filter(|_| self.page == Page::Mail) else {
             return false;
         };
@@ -133,7 +152,7 @@ impl Session {
     /// Opens the address that the user saved for the other side. Letter never
     /// takes it from a mail.
     pub fn open_panel(&mut self, cx: &mut Context<Self>) {
-        let item = self.current_item();
+        let item = self.shown_item();
         let panel = item.and_then(|item| self.panel_of(&item));
         match panel {
             Some(address) => cx.open_url(&address),

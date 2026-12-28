@@ -7,7 +7,7 @@ use gpui::{
 use rust_i18n::t;
 
 use super::{
-    super::{reasons::unclear_words, unclear_row::subject},
+    super::{reason_list::doubts, unclear_row::subject},
     UnclearPage,
 };
 use crate::{
@@ -44,7 +44,7 @@ impl UnclearPage {
                     .child(div().type_title().child(subject(row)))
                     .child(self.sender(row, cx))
                     .child(line())
-                    .child(doubts(row, cx))
+                    .child(doubts(row, cx).type_body())
                     .child(line())
                     .child(self.text(row, cx)),
             );
@@ -139,31 +139,4 @@ impl UnclearPage {
                 )
             })
     }
-}
-
-/// Every reason why it is not clear.
-fn doubts(row: &UnclearRow, cx: &Context<UnclearPage>) -> Div {
-    let palette = Palette::of(cx);
-    let words = unclear_words(row).into_iter().map(|words| {
-        div()
-            .flex()
-            .gap(dp(10.))
-            .child(
-                div()
-                    .pt(dp(2.))
-                    .child(icon(IconName::Question, dp(16.), palette.ink)),
-            )
-            .child(div().flex_1().min_w_0().child(words))
-    });
-    div()
-        .flex()
-        .flex_col()
-        .gap(dp(6.))
-        .type_body()
-        .child(
-            div()
-                .font_weight(FontWeight::SEMIBOLD)
-                .child(t!("unclear.why").into_owned()),
-        )
-        .children(words)
 }

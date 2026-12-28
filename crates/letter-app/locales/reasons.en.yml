@@ -1,5 +1,6 @@
 _version: 1
 why:
+  here: "Why here"
   stands_in: "Stands in: %{place}"
   server: "On the server nothing was changed"
   change: "Change it"

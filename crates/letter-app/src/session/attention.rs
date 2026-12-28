@@ -24,6 +24,7 @@ mod focus;
 mod later;
 mod lookup;
 mod people;
+mod thread;
 mod time_left;
 mod unclear;
 

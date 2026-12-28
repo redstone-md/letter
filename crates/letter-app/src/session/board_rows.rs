@@ -170,6 +170,8 @@ pub struct LaterRow {
     pub account: Option<AccountId>,
     /// The mail that opens with the row, when it is here.
     pub message: Option<MessageId>,
+    /// Every mail that waits with it, here or not.
+    pub keys: Vec<MessageKey>,
     pub until: DateTime<Utc>,
     /// It stands under "Until they answer".
     pub until_answer: bool,

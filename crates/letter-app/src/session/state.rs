@@ -47,6 +47,14 @@ impl Page {
     }
 }
 
+/// Mail on its way to the server, one at a time.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Sending {
+    NewMail,
+    /// The answer to a thread, by its key.
+    Answer(String),
+}
+
 pub struct Session {
     pub services: Arc<Services>,
     pub settings: Settings,
@@ -69,7 +77,7 @@ pub struct Session {
     /// list.
     pub is_cramped: bool,
     /// A second click must not send the message twice.
-    pub is_sending: bool,
+    pub sending: Option<Sending>,
     /// Dropping it cancels the sign-in that waits for the browser.
     pub(super) sign_in: Option<oneshot::Sender<()>>,
     pub(super) recolouring: Option<Task<()>>,
@@ -100,7 +108,7 @@ impl Session {
             actions: Actions::default(),
             repairing: None,
             is_cramped: false,
-            is_sending: false,
+            sending: None,
             sign_in: None,
             recolouring: None,
             sync_tasks: SyncTasks::default(),

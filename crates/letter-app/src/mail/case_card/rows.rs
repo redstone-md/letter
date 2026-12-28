@@ -102,7 +102,7 @@ impl Reader {
                 self.card.pinned = Some(id);
                 self.show_source(id, &source, cx);
             }
-            (_, Some(correction)) if self.open_item(cx).is_some() => {
+            (_, Some(correction)) if self.session.read(cx).can_finish() => {
                 self.card.pinned = Some(id);
                 self.correct(correction, window, cx);
             }

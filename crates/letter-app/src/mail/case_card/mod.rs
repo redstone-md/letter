@@ -7,15 +7,19 @@ use letter_attention::{CaseState, ClosedBy};
 use rust_i18n::t;
 
 use super::{Reader, dossier::CaseFile, link_row::earlier_row, wire::MarkId};
-use crate::shared::{
-    dates::DateLabel,
-    due::span,
-    palette::Palette,
-    ui::{IconName, Pennant, TypeScale, dp, icon},
+use crate::{
+    attention::why_here,
+    shared::{
+        dates::DateLabel,
+        due::span,
+        palette::Palette,
+        ui::{IconName, Pennant, TypeScale, dp, icon},
+    },
 };
 
 mod actions;
 mod correction;
+mod doubts;
 mod facts;
 mod input;
 mod invitation;
@@ -100,7 +104,7 @@ impl Reader {
     fn head(&self, file: &CaseFile, cx: &App) -> AnyElement {
         let case = &file.case;
         let day = |at| DateLabel::new(at).moment();
-        if self.session.read(cx).is_sending {
+        if self.session.read(cx).is_answering() {
             return state_head(IconName::Send, "card.sending", t!("card.sending_note"), cx);
         }
         match (case.state, &file.wait) {
@@ -130,14 +134,17 @@ impl Reader {
     fn below(&self, file: &CaseFile, cx: &Context<Self>) -> Div {
         let palette = Palette::of(cx);
         let is_open = file.case.state == CaseState::NeedsMe;
+        let mut open = self.session.read(cx).attention.board.needs_me.iter();
+        let row = open.find(|row| row.id == file.case.id);
         div()
             .pt(dp(14.))
             .pl(dp(24.))
             .flex()
             .flex_col()
-            .gap(dp(6.))
+            .gap(dp(10.))
             .type_body()
             .text_color(palette.muted)
+            .children(row.map(|row| why_here(row, cx)))
             .children(earlier_row(file, cx))
             .when(is_open, |this| this.child(self.not_right(file, cx)))
     }

@@ -6,13 +6,30 @@ use letter_accounts::AccountId;
 use letter_attention::{MessageKey, Place, ReturnItem};
 use tokio::sync::Mutex;
 
-use super::super::attention_state::{AttentionState, CaseRow};
+use super::super::attention_state::{AttentionState, CaseRow, UnclearRow};
 
 impl AttentionState {
     /// The open case that a mail belongs to.
     pub fn case_of(&self, message: &MessageKey) -> Option<&CaseRow> {
         let mut cases = self.board.needs_me.iter();
         cases.find(|case| case.keys.contains(message))
+    }
+
+    /// What waits for the user or was put away and holds this mail, and whether
+    /// it waits now.
+    pub(super) fn standing_of(&self, message: &MessageKey) -> Option<(bool, ReturnItem)> {
+        if let Some(case) = self.case_of(message) {
+            return Some((true, ReturnItem::Case(case.id)));
+        }
+        let mut later = self.board.later.iter();
+        let row = later.find(|row| row.keys.contains(message))?;
+        Some((false, row.item.clone()))
+    }
+
+    /// The line of Unclear that is this mail.
+    pub fn unclear_row(&self, message: &MessageKey) -> Option<&UnclearRow> {
+        let mut rows = self.board.unclear.entries.iter().flat_map(|it| &it.rows);
+        rows.find(|row| row.key == *message)
     }
 
     /// How the row of an item calls the other side.

@@ -1,8 +1,6 @@
 use std::collections::HashSet;
 
 use gpui::{Context, Entity, Focusable, Pixels, ScrollHandle, Task, Window, div, prelude::*, px};
-use letter_attention::{CaseState, ReturnItem};
-use letter_core::Place;
 use letter_mail::MessageId;
 use rust_i18n::t;
 
@@ -140,31 +138,10 @@ impl Reader {
         });
     }
 
-    /// What "Done" settles here: the case, or a mail that is not sorted out.
-    pub(super) fn open_item(&self, cx: &gpui::App) -> Option<ReturnItem> {
-        let session = self.session.read(cx);
-        let case = self
-            .dossier
-            .as_ref()
-            .and_then(|dossier| dossier.case.as_ref());
-        if let Some(file) = case.filter(|file| file.case.state != CaseState::Done) {
-            return Some(file.item());
-        }
-        let message = session.selected_message()?;
-        // Mail of a settled case is placed anew in a moment.
-        let is_settled = case.is_some_and(|file| file.case.messages.contains(&message.key));
-        let is_waiting = match message.place {
-            Place::Unclear => true,
-            Place::NeedsMe => !is_settled,
-            _ => false,
-        };
-        is_waiting.then(|| ReturnItem::Mail(message.key.clone()))
-    }
-
     pub(super) fn reply_box(&self, cx: &mut Context<Self>) -> gpui::Div {
         let has_files = !self.files.read(cx).is_empty();
         let has_text = !self.reply.read(cx).text().trim().is_empty();
-        let is_ready = (has_files || has_text) && !self.session.read(cx).is_sending;
+        let is_ready = (has_files || has_text) && self.session.read(cx).sending.is_none();
         div()
             .flex_none()
             .flex()

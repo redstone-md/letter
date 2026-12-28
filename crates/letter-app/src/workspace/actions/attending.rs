@@ -25,11 +25,7 @@ impl Workspace {
             |session, cx| session.ask_about_current(Asking::UntilWhen, cx),
             cx,
         );
-        let root = Self::on::<Why>(
-            root,
-            |session, cx| session.ask_about_current(Asking::Why, cx),
-            cx,
-        );
+        let root = Self::on::<Why>(root, Session::explain_current, cx);
         Self::on::<ToggleStar>(root, Session::star_current, cx)
     }
 

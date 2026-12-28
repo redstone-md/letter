@@ -1,13 +1,12 @@
 use std::path::PathBuf;
 
 use gpui::Context;
-use letter_attention::ReturnItem;
 use letter_mail::{Draft, FolderRole, Message, MessageId};
 use letter_spam::Verdict;
 use rust_i18n::t;
 
-use super::{Page, Session, attachments::read_files};
-use crate::app::triage::{Command, Errand};
+use super::{Page, Sending, Session, attachments::read_files};
+use crate::app::triage::Errand;
 
 impl Session {
     /// Messages on screen: the open thread or the open chat.
@@ -106,6 +105,12 @@ impl Session {
         }
     }
 
+    /// Whether an answer to the open thread is on its way.
+    pub fn is_answering(&self) -> bool {
+        let open = self.open_messages().first().map(|open| &open.thread_key);
+        matches!(&self.sending, Some(Sending::Answer(thread)) if Some(thread) == open)
+    }
+
     /// The message a key acts on. Never one that is not on screen: keys work on
     /// every page, and the lists keep their place behind the others.
     pub fn current_message(&self) -> Option<MessageId> {
@@ -166,20 +171,6 @@ impl Session {
         }
     }
 
-    /// Decides about the open message, which teaches the filter and moves it.
-    pub fn judge_open(&mut self, verdict: Verdict, cx: &mut Context<Self>) {
-        let Some(message) = self.selected_message() else {
-            return;
-        };
-        let (id, item) = (message.id, ReturnItem::Mail(message.key.clone()));
-        let command = match verdict {
-            Verdict::Spam => Command::Spam,
-            Verdict::Wanted => Command::NotSpam,
-        };
-        self.take_off_list(id, cx);
-        self.decide_listed(item, command, Some(id), cx);
-    }
-
     /// Moves a message on the server, after the moves of its account that were
     /// asked for before.
     pub(super) fn move_message(
@@ -232,9 +223,16 @@ impl Session {
             return;
         };
         let draft = Draft::reply_to(parent, parent.account.as_str(), body.trim());
-        let (account, parent) = (parent.account.clone(), parent.clone());
+        let parent = parent.clone();
         self.learn_wanted(&parent);
-        self.deliver(&account, draft, files, cx, sent);
+        self.deliver(
+            &parent.account,
+            draft,
+            files,
+            Sending::Answer(parent.thread_key),
+            cx,
+            sent,
+        );
     }
 
     pub fn send_new(
@@ -245,7 +243,7 @@ impl Session {
         sent: impl FnOnce(&mut Context<Self>) + 'static,
     ) {
         if let Some(account) = self.current_account().map(|account| account.id.clone()) {
-            self.deliver(&account, draft, files, cx, sent);
+            self.deliver(&account, draft, files, Sending::NewMail, cx, sent);
         }
     }
 
@@ -254,15 +252,17 @@ impl Session {
         account: &letter_accounts::AccountId,
         mut draft: Draft,
         files: Vec<PathBuf>,
+        what: Sending,
         cx: &mut Context<Self>,
         sent: impl FnOnce(&mut Context<Self>) + 'static,
     ) {
         let Some(account) = self.account(account).cloned() else {
             return;
         };
-        if std::mem::replace(&mut self.is_sending, true) {
+        if self.sending.is_some() {
             return;
         }
+        self.sending = Some(what);
         self.inform(t!("notice.sending"), cx);
         let gateway = self.services.gateway.clone();
         let id = account.id.clone();
@@ -271,7 +271,7 @@ impl Session {
             Ok(gateway.send(&account, &draft).await?)
         };
         self.run(work, cx, move |session, delivered, cx| {
-            session.is_sending = false;
+            session.sending = None;
             if delivered.is_some() {
                 session.inform(t!("notice.sent"), cx);
                 if session.page == Page::Compose {

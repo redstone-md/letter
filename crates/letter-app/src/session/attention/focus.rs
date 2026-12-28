@@ -194,16 +194,9 @@ impl Session {
         if self.page.is_attention() && !self.mail.is_reading {
             return self.attention.cursor.clone();
         }
-        let id = self.current_message()?;
-        let board = &self.attention.board;
-        if let Some(row) = board.later.iter().find(|row| row.message == Some(id)) {
-            return Some(row.item.clone());
-        }
-        let key = self.key_of(id)?;
-        Some(match self.attention.case_of(&key) {
-            Some(case) => ReturnItem::Case(case.id),
-            None => ReturnItem::Mail(key),
-        })
+        let key = self.key_of(self.current_message()?)?;
+        let known = self.attention.standing_of(&key).map(|(_, item)| item);
+        Some(known.unwrap_or(ReturnItem::Mail(key)))
     }
 
     fn key_of(&self, id: MessageId) -> Option<MessageKey> {

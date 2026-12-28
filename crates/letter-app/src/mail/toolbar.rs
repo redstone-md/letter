@@ -1,11 +1,10 @@
-use gpui::{AnyElement, Context, Div, div, prelude::*, px};
+use gpui::{AnyElement, Context, Div, SharedString, div, prelude::*, px};
 use letter_mail::{FolderRole, Message};
-use letter_spam::Verdict;
 use rust_i18n::t;
 
 use super::{Reader, module_actions};
 use crate::{
-    session::Session,
+    session::{Page, Session, attention_state::Asking},
     shared::{
         palette::Palette,
         ui::{Button, IconButton, IconName, Stamp, TypeScale, dp},
@@ -15,15 +14,11 @@ use crate::{
 impl Reader {
     /// Actions on the open message, followed by those of modules.
     pub(super) fn toolbar(&self, message: &Message, cx: &mut Context<Self>) -> Div {
-        let id = message.id;
-        let is_spam = self
-            .session
-            .read(cx)
-            .mail
-            .folders
-            .iter()
-            .any(|folder| folder.id == message.folder && folder.role == FolderRole::Spam);
-        let is_open = self.open_item(cx).is_some();
+        let session = self.session.read(cx);
+        let is_spam = session.is_among_spam();
+        let is_open = session.can_finish();
+        let is_unclear = session.attention.unclear_row(&message.key).is_some();
+        let back = self.back_label(cx);
         let act = |change: fn(&mut Session, &mut Context<Session>)| {
             cx.listener(move |this: &mut Self, _: &gpui::ClickEvent, _, cx| {
                 this.session.update(cx, change);
@@ -31,10 +26,8 @@ impl Reader {
         };
         let spam = if is_spam {
             IconButton::new("not-spam", IconName::NotSpam, t!("action.not_spam"))
-                .on_click(act(|session, cx| session.judge_open(Verdict::Wanted, cx)))
         } else {
             IconButton::new("spam", IconName::Spam, t!("action.spam"))
-                .on_click(act(|session, cx| session.judge_open(Verdict::Spam, cx)))
         };
         div()
             .h(dp(48.))
@@ -47,7 +40,7 @@ impl Reader {
             .border_color(Palette::of(cx).border)
             .when(self.session.read(cx).is_wide(), |this| {
                 this.child(
-                    IconButton::new("back", IconName::Back, t!("action.back"))
+                    IconButton::new("back", IconName::Back, back)
                         .key("Esc")
                         .on_click(act(Session::close_reader)),
                 )
@@ -73,10 +66,30 @@ impl Reader {
             .when(is_open, |this| {
                 this.child(
                     self.tool("toolbar-done", IconName::Check, &t!("act.done"), "D", cx)
-                        .on_click(cx.listener(|this, _, _, cx| this.finish(cx))),
+                        .on_click(act(Session::finish_current)),
                 )
             })
-            .child(spam)
+            .when(is_unclear, |this| {
+                this.child(
+                    self.tool("needs-me", IconName::Bookmark, &t!("act.needs_me"), "N", cx)
+                        .on_click(act(Session::raise_current)),
+                )
+                .child(
+                    self.tool("visible", IconName::Eye, &t!("act.stay_visible"), "S", cx)
+                        .on_click(act(Session::keep_current_visible)),
+                )
+            })
+            .child(
+                self.tool("later", IconName::Clock, &t!("act.later"), "L", cx)
+                    .on_click(act(|session, cx| {
+                        session.ask_about_current(Asking::UntilWhen, cx);
+                    })),
+            )
+            .child(
+                self.tool("why", IconName::Info, &t!("act.why"), "W", cx)
+                    .on_click(act(Session::explain_current)),
+            )
+            .child(spam.key("B").on_click(act(Session::judge_current)))
             .child(
                 IconButton::new("delete", IconName::Trash, t!("action.delete"))
                     .key("Del")
@@ -86,11 +99,9 @@ impl Reader {
             )
             .child(
                 IconButton::new("star", IconName::Star, t!("action.star"))
+                    .key("P")
                     .active(message.state.flagged)
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.session
-                            .update(cx, |session, cx| session.toggle_flag(id, cx));
-                    })),
+                    .on_click(act(Session::star_current)),
             )
             .child(div().flex_1())
             .children(module_actions(&self.session, cx))
@@ -125,11 +136,31 @@ impl Reader {
         }
     }
 
+    /// The page that an open mail lies on.
+    fn back_label(&self, cx: &Context<Self>) -> SharedString {
+        let key = match self.session.read(cx).ground {
+            Page::Now => "view.now",
+            Page::Unclear => "place.unclear",
+            Page::Later => "place.later",
+            _ => "action.back",
+        };
+        t!(key).into_owned().into()
+    }
+
     /// `1 of 4`, counted in the list that the message was opened from.
     fn position(&self, message: &Message, cx: &Context<Self>) -> Option<Div> {
-        let listed = &self.session.read(cx).mail.messages;
-        let index = listed.iter().position(|other| other.id == message.id)?;
-        let words = t!("letter.position", index = index + 1, count = listed.len());
+        let session = self.session.read(cx);
+        let (index, count) = if session.shows_attention() {
+            let cursor = session.attention.cursor.as_ref()?;
+            let items = session.attention_items();
+            let index = items.iter().position(|item| item == cursor)?;
+            (index, items.len())
+        } else {
+            let listed = &session.mail.messages;
+            let index = listed.iter().position(|other| other.id == message.id)?;
+            (index, listed.len())
+        };
+        let words = t!("letter.position", index = index + 1, count = count);
         let color = Palette::of(cx).muted;
         Some(
             div()

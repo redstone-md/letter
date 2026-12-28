@@ -30,4 +30,4 @@ pub use mail_state::OpenChat;
 pub use modules::ModuleOutput;
 pub use notices::Offer;
 pub use row_facts::RowFacts;
-pub use state::{Page, Session};
+pub use state::{Page, Sending, Session};

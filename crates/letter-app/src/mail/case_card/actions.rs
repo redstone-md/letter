@@ -1,5 +1,6 @@
 //! What to do with the case, the most fitting first.
 
+use chrono::Utc;
 use gpui::{AnyElement, Context, Div, FontWeight, SharedString, div, prelude::*, px};
 use letter_attention::{AnswerWay, Party};
 use rust_i18n::t;
@@ -12,7 +13,9 @@ use super::{
 };
 use crate::{
     app::triage::Command,
+    session::{Session, attention_state::Asking},
     shared::{
+        dates::DateLabel,
         palette::Palette,
         ui::{IconName, TypeScale, dp, focus_ring, icon},
     },
@@ -131,7 +134,9 @@ impl Reader {
                 t!("card.open_panel", who = who),
             )
             .key("O")
-            .show(!is_by_mail, cx, |this, _, cx| this.open_panel(cx))
+            .show(!is_by_mail, cx, |this, _, cx| {
+                this.act(Session::open_panel, cx)
+            })
         });
         let save_panel = (is_organisation && !has_panel && !is_by_mail).then(|| {
             Action::new("save-panel", IconName::ExternalLink, t!("card.save_panel")).show(
@@ -148,7 +153,9 @@ impl Reader {
         let done =
             Action::new("done", IconName::Check, label)
                 .key("D")
-                .show(false, cx, |this, _, cx| this.finish(cx));
+                .show(false, cx, |this, _, cx| {
+                    this.act(Session::finish_current, cx)
+                });
         let note = is_in_panel.then(|| t!("card.may_not_count").into_owned());
         let reply = Action::new("reply", IconName::Reply, t!("card.reply"))
             .note(note)
@@ -156,10 +163,11 @@ impl Reader {
             .show(is_by_mail, cx, |this, window, cx| {
                 this.focus_reply(window, cx)
             });
+        let later = self.later_action(file, cx);
         let actions = if is_in_panel || has_panel && !is_by_mail {
-            [panel, save_panel, Some(done), Some(reply)]
+            [panel, save_panel, Some(done), Some(reply), Some(later)]
         } else {
-            [Some(reply), Some(done), panel, save_panel]
+            [Some(reply), Some(done), Some(later), panel, save_panel]
         };
         div()
             .pt(dp(12.))
@@ -169,19 +177,29 @@ impl Reader {
             .children(actions.into_iter().flatten())
     }
 
-    /// Opens the address that the user saved. Letter takes none from a mail.
-    pub fn open_panel(&mut self, cx: &mut Context<Self>) {
-        if let Some(panel) = self.case_file().and_then(CaseFile::panel) {
-            cx.open_url(panel);
-        }
+    /// Putting off a case never goes beyond its date.
+    fn later_action(&self, file: &CaseFile, cx: &Context<Self>) -> AnyElement {
+        let due = file.case.content.due.as_ref().and_then(|due| due.at);
+        let due = due.filter(|at| *at > Utc::now());
+        let note = due.map(|at| t!("card.later_limit", date = DateLabel::new(at).moment()));
+        Action::new("later-case", IconName::Clock, t!("act.later"))
+            .note(note.map(std::borrow::Cow::into_owned))
+            .key("L")
+            .show(false, cx, |this, _, cx| {
+                this.act(
+                    |session, cx| session.ask_about_current(Asking::UntilWhen, cx),
+                    cx,
+                );
+            })
     }
 
-    /// Closes the case, or settles a mail that has none.
-    pub(in crate::mail) fn finish(&mut self, cx: &mut Context<Self>) {
-        if let Some(item) = self.open_item(cx) {
-            self.session
-                .update(cx, |session, cx| session.decide(item, Command::Done, cx));
-        }
+    /// The buttons do what the keys do.
+    pub(in crate::mail) fn act(
+        &self,
+        change: fn(&mut Session, &mut Context<Session>),
+        cx: &mut Context<Self>,
+    ) {
+        self.session.update(cx, change);
     }
 
     /// The two ways out of a card that is wrong.
@@ -211,7 +229,7 @@ impl Reader {
                     move |this, _, _, cx| {
                         let item = item.clone();
                         this.session.update(cx, |session, cx| {
-                            session.decide(item, Command::NotACase, cx);
+                            session.decide_about(item, Command::NotACase, cx);
                         });
                     },
                 )),
