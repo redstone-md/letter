@@ -16,8 +16,7 @@ dry_run:
   tile:
     cases:
       one: "open case"
-      few: "open cases"
-      many: "open cases"
+      other: "open cases"
     first_find: "the first one after %{time}"
     no_find: "none found yet"
     unclear: "lines a day in Unclear"
@@ -31,8 +30,7 @@ dry_run:
   problems: "What went wrong"
   missing:
     one: "%{count} mail has no place"
-    few: "%{count} mails have no place"
-    many: "%{count} mails have no place"
+    other: "%{count} mails have no place"
   not_read:
     title: "Not read"
     hint: "Nothing of these mailboxes is in this report. Silence about them means nothing."
@@ -43,12 +41,10 @@ dry_run:
     none: "None so far."
     older:
       one: "%{count} older case without news for 60 days"
-      few: "%{count} older cases without news for 60 days"
-      many: "%{count} older cases without news for 60 days"
+      other: "%{count} older cases without news for 60 days"
     closed:
       one: "%{count} more case was closed by a later mail of the other side."
-      few: "%{count} more cases were closed by later mail of the other side."
-      many: "%{count} more cases were closed by later mail of the other side."
+      other: "%{count} more cases were closed by later mail of the other side."
     due: "Until"
     who: "From"
     why: "Why"
@@ -67,18 +63,15 @@ dry_run:
     time: "Time"
     more:
       one: "and %{count} more mail"
-      few: "and %{count} more mails"
-      many: "and %{count} more mails"
+      other: "and %{count} more mails"
     older:
       one: "%{count} more Unclear mail is older."
-      few: "%{count} more Unclear mails are older."
-      many: "%{count} more Unclear mails are older."
+      other: "%{count} more Unclear mails are older."
   sorts:
     title: "Unclear by group"
     texts:
       one: "In the same days. %{count} repeated text waits for one decision of yours; after it, mail like it no longer stands here."
-      few: "In the same days. %{count} repeated texts wait for one decision of yours each; after it, mail like that no longer stands here."
-      many: "In the same days. %{count} repeated texts wait for one decision of yours each; after it, mail like that no longer stands here."
+      other: "In the same days. %{count} repeated texts wait for one decision of yours each; after it, mail like that no longer stands here."
     group: "Group"
     mails: "Mails"
     lines: "Lines"

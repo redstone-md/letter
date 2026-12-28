@@ -6,12 +6,10 @@ tray:
   nothing: no open cases
   waiting:
     one: '%{count} case waits for you'
-    few: '%{count} cases wait for you'
-    many: '%{count} cases wait for you'
+    other: '%{count} cases wait for you'
   not_read:
     one: '%{count} account is not read'
-    few: '%{count} accounts are not read'
-    many: '%{count} accounts are not read'
+    other: '%{count} accounts are not read'
 alert:
   open: Open
   later: In 1 hour
@@ -25,48 +23,39 @@ alert:
   code: One-time code
   copies:
     one: '%{count} mail'
-    few: '%{count} mails'
-    many: '%{count} mails'
+    other: '%{count} mails'
   more: 'and %{count} more'
   came_at: 'since %{time}'
   came_on: 'since %{day}, %{time}'
   cases:
     one: '%{count} case needs you'
-    few: '%{count} cases need you'
-    many: '%{count} cases need you'
+    other: '%{count} cases need you'
   hidden_reminder: 'Reminder: 1 case needs you'
   several:
     one: '%{count} thing needs you'
-    few: '%{count} things need you'
-    many: '%{count} things need you'
+    other: '%{count} things need you'
   not_read_since: 'since %{since}'
   digest:
     needs_me:
       one: '%{count} needs you'
-      few: '%{count} need you'
-      many: '%{count} need you'
+      other: '%{count} need you'
     unclear:
       one: '%{count} unclear'
-      few: '%{count} unclear'
-      many: '%{count} unclear'
+      other: '%{count} unclear'
     later:
       one: '%{count} from Later is due today'
-      few: '%{count} from Later are due today'
-      many: '%{count} from Later are due today'
+      other: '%{count} from Later are due today'
     not_answered:
       one: '%{count} read, not answered'
-      few: '%{count} read, not answered'
-      many: '%{count} read, not answered'
+      other: '%{count} read, not answered'
     vanishing:
       one: '%{count} mail will soon be deleted on its server'
-      few: '%{count} mails will soon be deleted on their server'
-      many: '%{count} mails will soon be deleted on their server'
+      other: '%{count} mails will soon be deleted on their server'
   test_title: This is how an alert looks
   test_body: Did you hear it as well?
   unexamined:
     one: '%{count} mail could not be examined'
-    few: '%{count} mails could not be examined'
-    many: '%{count} mails could not be examined'
+    other: '%{count} mails could not be examined'
   unexamined_body: It is in Unclear. Letter tries again by itself.
   disk_full: The disk is full
   disk_full_body: Letter cannot examine new mail until there is room.

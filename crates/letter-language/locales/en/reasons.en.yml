@@ -11,8 +11,7 @@ why:
   this_case: "this case only"
   alike:
     one: "mail like this, %{count} so far"
-    few: "mail like this, %{count} so far"
-    many: "mail like this, %{count} so far"
+    other: "mail like this, %{count} so far"
   sender: "everything from %{who}"
   loading: "looking how far it reaches…"
   no_reason: "No reason was noted for this mail."
@@ -29,8 +28,7 @@ reason:
   asks: "asks you a question"
   times_written:
     one: "you wrote to them once"
-    few: "you wrote to them %{count} times"
-    many: "you wrote to them %{count} times"
+    other: "you wrote to them %{count} times"
   new_text: "never sent this text before"
   undecided: "%{times} messages like this so far, and you have not decided about them"
   open_usual: "open for %{time}, usually %{usual}"
@@ -66,8 +64,7 @@ reason:
   back_no_answer: "no answer since %{date}"
   alike:
     one: "%{count} like this"
-    few: "%{count} like this"
-    many: "%{count} like this"
+    other: "%{count} like this"
   gap_file: "Letter did not read %{name}"
   gap_text: "the text is not here yet"
   gap_middle: "the middle of the text is missing"

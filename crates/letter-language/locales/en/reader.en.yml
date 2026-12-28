@@ -46,8 +46,7 @@ card:
   first_mail: "first mail of this case"
   mails:
     one: "%{count} mail"
-    few: "%{count} mails"
-    many: "%{count} mails"
+    other: "%{count} mails"
   writes_since: "writes since %{since}, %{mails}"
   first_from: "first mail from this sender"
   not_confirmed: "not confirmed for this mail"
@@ -70,8 +69,7 @@ card:
   may_not_count: "may not count"
   cases:
     one: "%{count} case"
-    few: "%{count} cases"
-    many: "%{count} cases"
+    other: "%{count} cases"
   earlier: "Earlier for %{about}: %{cases}, the last one closed in %{time}"
   not_right: "Not right?"
   no_case: "This is no case"
@@ -106,12 +104,10 @@ letter:
 fold:
   quoted:
     one: "Quoted text, %{count} line"
-    few: "Quoted text, %{count} lines"
-    many: "Quoted text, %{count} lines"
+    other: "Quoted text, %{count} lines"
   evidence:
     one: "Text of the complaint, %{count} line. No date is taken from it"
-    few: "Text of the complaint, %{count} lines. No date is taken from it"
-    many: "Text of the complaint, %{count} lines. No date is taken from it"
+    other: "Text of the complaint, %{count} lines. No date is taken from it"
 link:
   title: "Before you open it"
   claims: "The mail writes “%{words}” here, but it leads to another address"
@@ -138,33 +134,27 @@ meeting:
   broken: "The invitation is damaged. Its file is below"
   people:
     one: "%{count} person"
-    few: "%{count} people"
-    many: "%{count} people"
+    other: "%{count} people"
   daily: "every day"
   daily_step:
     one: "every %{count} day"
-    few: "every %{count} days"
-    many: "every %{count} days"
+    other: "every %{count} days"
   weekly: "every week"
   weekly_step:
     one: "every %{count} week"
-    few: "every %{count} weeks"
-    many: "every %{count} weeks"
+    other: "every %{count} weeks"
   monthly: "every month"
   monthly_step:
     one: "every %{count} month"
-    few: "every %{count} months"
-    many: "every %{count} months"
+    other: "every %{count} months"
   yearly: "every year"
   yearly_step:
     one: "every %{count} year"
-    few: "every %{count} years"
-    many: "every %{count} years"
+    other: "every %{count} years"
   repeats: "repeats"
   times:
     one: "%{count} time"
-    few: "%{count} times"
-    many: "%{count} times"
+    other: "%{count} times"
   until: "until %{date}"
   no_end: "without an end"
 reply:

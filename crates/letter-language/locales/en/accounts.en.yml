@@ -30,8 +30,7 @@ import:
   one_by_one: "The sign-in page opens for one mailbox after another"
   left:
     one: "%{count} mailbox comes along without a sign-in and is not read"
-    few: "%{count} mailboxes come along without a sign-in and are not read"
-    many: "%{count} mailboxes come along without a sign-in and are not read"
+    other: "%{count} mailboxes come along without a sign-in and are not read"
   scan: Look for accounts
   skipped: "%{account}: this kind of account is not supported"
   title: Import from another client
@@ -65,8 +64,7 @@ health:
   part: '%{here} of %{total} messages'
   messages:
     one: '%{count} message'
-    few: '%{count} messages'
-    many: '%{count} messages'
+    other: '%{count} messages'
   back_to: back to %{year}
   spam_checked: spam checked %{time}
   folder_refused: folder “%{folder}” refused by the server
@@ -111,8 +109,7 @@ choice:
   not_mine: Not mine
   seen_in:
     one: in %{count} message
-    few: in %{count} messages
-    many: in %{count} messages
+    other: in %{count} messages
   senders: Checks and removal
   check_senders: Check signatures of mail on this computer
   check_senders_hint: Needed if the server does not check senders itself.
@@ -122,8 +119,7 @@ choice:
   remove_hint: This deletes the copy on this computer and the password. Mail on the server stays.
   remove_cases:
     one: 'Its %{count} open case stays on Now until you settle it.'
-    few: 'Its %{count} open cases stay on Now until you settle them.'
-    many: 'Its %{count} open cases stay on Now until you settle them.'
+    other: 'Its %{count} open cases stay on Now until you settle them.'
 connect:
   promise: "Reads mail and keeps a copy here. Changes nothing on the server."
   other: "Other mailbox"
