@@ -5,8 +5,14 @@ name = "Dutch"
 trust = "partial"
 # Languages that Letter does not have look like this one.
 has_lookalikes = true
+months = [
+  "januari", "jan", "februari", "feb", "maart", "mrt", "april", "apr", "mei", "juni", "jun", "juli",
+  "jul", "augustus", "aug", "september", "sept", "sep", "oktober", "okt", "november", "nov",
+  "december", "dec",
+]
+weekdays = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"]
 # Every letter outside a to z, small.
-letters = "éëïóöüè"
+letters = "éëïóöüèêàçâî"
 # The most frequent words of the language, the most frequent first.
 common = [
   "ik", "de", "is", "het", "een", "je", "niet", "dat", "zijn", "in", "van", "te", "hij", "heb",
@@ -30,7 +36,21 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "rekening", "factuur", "betaling", "bestelling", "contract", "levering", "afspraak",
-  "geblokkeerd", "opgeschort", "opgezegd", "opzegging", "vervaldatum", "herinnering",
-  "bevestiging", "abonnement", "gesloten", "verwijderd", "verlopen",
+  "rekening", "factuur", "facturen", "betaling", "betalingen", "bestelling", "contract", "levering",
+  "afspraak", "afspraken", "geblokkeerd", "opgeschort", "opgezegd", "opzegging", "vervaldatum",
+  "herinnering", "aanmaning", "bevestiging", "abonnement", "gesloten", "verwijderd", "verlopen",
+  "bedrag", "termijn", "aanmelding", "wachtwoord", "klant", "klanten", "klantnummer",
+  "factuurnummer", "offerte", "aanvraag", "documenten", "bijlage", "storing", "onderhoud",
+  "overboeking", "overschrijving", "domiciliëring", "verzekering", "mededeling", "sollicitatie",
+  "toegang", "uitnodiging", "boeking", "reservering", "mislukt", "geweigerd", "geannuleerd",
+  "verzonden", "bezorgd", "pakket", "besluit", "bezwaar", "polis", "salaris", "loonstrook",
+  "januari", "februari", "maart", "mei", "augustus", "oktober", "maandag", "dinsdag", "woensdag",
+  "donderdag", "vrijdag", "zaterdag", "zondag",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "oké", "okay", "ja", "nee", "dank", "dankjewel", "dankuwel", "bedankt", "wel", "je", "u",
+  "graag", "gedaan", "goed", "prima", "top", "super", "fijn", "akkoord", "begrepen", "helder",
+  "duidelijk", "klopt", "is", "doe", "ik", "doen", "tot", "dan", "morgen", "hoi", "hallo", "dag",
+  "groetjes", "groeten", "alles", "perfect", "mooi", "zeker", "komt", "in", "orde", "merci",
 ]
