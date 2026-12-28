@@ -34,7 +34,17 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "fiók", "fiókja", "számla", "fizetés", "rendelés", "szerződés", "szállítás", "időpont",
-  "zárolva", "zároljuk", "felfüggesztjük", "felmondás", "határidő", "emlékeztető",
-  "megerősítés", "előfizetés", "lejárt", "megszűnik", "törlésre",
+  "fiók", "fiókja", "számla", "számlája", "számlák", "fizetés", "befizetés", "rendelés",
+  "szerződés", "szállítás", "csomag", "időpont", "zárolva", "zároljuk", "felfüggesztjük",
+  "felmondás", "felszólítás", "határidő", "tartozás", "emlékeztető", "megerősítés", "előfizetés",
+  "lejárt", "megszűnik", "törlésre", "domain", "szerver", "tárhely", "szolgáltatás", "jelszó",
+  "bejelentkezés", "bankkártya", "biztosítás", "bírság", "kérelem", "értesítés", "értesítő",
+  "figyelmeztetés", "visszaigazolás", "üzenet", "találkozó", "dokumentum", "melléklet", "ajánlat",
+  "karbantartás", "üzemszünet", "hibajegy", "fizesse", "küldje", "kérjük", "tisztelt",
+]
+# What people answer in a word or two.
+answers = [
+  "igen", "nem", "ok", "oké", "jó", "rendben", "köszönöm", "köszönjük", "köszi", "kösz", "szépen",
+  "kérem", "értem", "világos", "egyetértek", "megbeszéltük", "szuper", "remek", "tökéletes",
+  "kész", "megvan", "megcsináltam", "szia", "sziasztok", "helló", "szívesen", "üdv", "jól", "van",
 ]
