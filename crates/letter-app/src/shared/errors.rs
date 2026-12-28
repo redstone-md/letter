@@ -30,6 +30,8 @@ fn describe_mail(error: &MailError) -> Option<String> {
         MailError::InvalidHost(host) => t!("error.host", host = host),
         MailError::Timeout { host } => t!("error.timeout", host = host),
         MailError::Authentication(reason) => t!("error.login", reason = reason),
+        MailError::Busy { reason, .. } => t!("error.busy", reason = reason),
+        MailError::Refused(reason) => t!("error.refused", reason = reason),
         MailError::Imap(reason) => t!("error.imap", reason = reason),
         MailError::Smtp(reason) => t!("error.smtp", reason = reason),
         MailError::InvalidDraft(reason) => t!("error.draft", reason = reason),
