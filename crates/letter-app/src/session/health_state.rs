@@ -27,10 +27,21 @@ pub struct HealthSummary {
     pub total: usize,
     /// The least recent success among them.
     pub oldest: Option<DateTime<Utc>>,
-    /// Every account that is not read, with a line of its own on Now.
+    /// Every account that is not read.
     pub not_read: Vec<AccountId>,
-    /// All of them fail for this one reason, which is one line instead.
-    pub common_reason: Option<FailureKind>,
+    /// The same accounts, those together that fail for one reason: a locked key
+    /// store is one line on Now and not five. Unknown errors stay alone.
+    pub faults: Vec<(FailureKind, Vec<AccountId>)>,
+}
+
+impl HealthSummary {
+    /// The one reason why no mailbox at all is read.
+    pub fn common_reason(&self) -> Option<FailureKind> {
+        match self.faults.as_slice() {
+            [(reason, accounts)] if self.total > 1 && accounts.len() == self.total => Some(*reason),
+            _ => None,
+        }
+    }
 }
 
 impl HealthState {
@@ -74,11 +85,9 @@ impl HealthState {
             total: self.mailboxes.len(),
             ..HealthSummary::default()
         };
-        let mut reasons = HashSet::new();
         for (account, mailbox) in &self.mailboxes {
-            if let AccountState::NotRead { reason, .. } = mailbox.state {
+            if let AccountState::NotRead { .. } = mailbox.state {
                 summary.not_read.push(account.clone());
-                reasons.insert(reason);
                 continue;
             }
             if matches!(mailbox.state, AccountState::Current) {
@@ -90,8 +99,18 @@ impl HealthState {
                 .min();
         }
         summary.not_read.sort();
-        if summary.total > 1 && summary.not_read.len() == summary.total && reasons.len() == 1 {
-            summary.common_reason = reasons.into_iter().next();
+        for account in &summary.not_read {
+            let Some(reason) = self.mailbox(account).and_then(Mailbox::reason) else {
+                continue;
+            };
+            let same = summary
+                .faults
+                .iter_mut()
+                .find(|(known, _)| *known == reason && reason != FailureKind::Other);
+            match same {
+                Some((_, accounts)) => accounts.push(account.clone()),
+                None => summary.faults.push((reason, vec![account.clone()])),
+            }
         }
         summary
     }
@@ -199,7 +218,9 @@ mod tests {
         let summary = health.summary();
         assert_eq!((summary.read, summary.total), (1, 2));
         assert_eq!(summary.not_read, ids[1..]);
-        assert_eq!(summary.common_reason, None);
+        let refused = (FailureKind::PasswordRefused, vec![ids[1].clone()]);
+        assert_eq!(summary.faults, [refused]);
+        assert_eq!(summary.common_reason(), None);
         // The computer slept.
         assert!(health.refresh(now + TimeDelta::hours(3)));
         assert_eq!(health.summary().read, 0);

@@ -10,7 +10,7 @@ compose:
   only_here: only here
   no_recipient: No recipient yet
   files_gone: "These files are not there any more: %{files}"
-  cc: Copy
+  cc: "Cc"
   subject: Subject
   title: New message
   to: To

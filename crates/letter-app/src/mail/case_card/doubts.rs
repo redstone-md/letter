@@ -11,35 +11,44 @@ use crate::{
 };
 
 impl Reader {
-    pub(in crate::mail) fn doubts_card(row: &UnclearRow, cx: &Context<Self>) -> Div {
+    pub(in crate::mail) fn doubts_card(&self, row: &UnclearRow, cx: &Context<Self>) -> Div {
+        let answered = self.answered(std::slice::from_ref(&row.key), cx);
+        let is_answered = answered.is_some();
         let raise = Action::new("raise", IconName::Bookmark, t!("act.needs_me"))
             .key("N")
             .show(false, cx, |this, _, cx| {
                 this.act(Session::raise_current, cx);
             });
-        let clear = Action::new("clear", IconName::Check, t!("act.clear"))
-            .key("D")
-            .show(false, cx, |this, _, cx| {
+        let label = if is_answered {
+            t!("act.done")
+        } else {
+            t!("act.clear")
+        };
+        let clear = Action::new("clear", IconName::Check, label).key("D").show(
+            is_answered,
+            cx,
+            |this, _, cx| {
                 this.act(Session::finish_current, cx);
-            });
-        let keep = Action::new("keep", IconName::Eye, t!("act.stay_visible"))
-            .key("S")
-            .show(false, cx, |this, _, cx| {
-                this.act(Session::keep_current_visible, cx);
-            });
+            },
+        );
         let buttons = div()
             .flex()
             .flex_col()
             .gap(dp(6.))
+            .when(is_answered, |this| this.flex_col_reverse())
             .child(raise)
-            .child(clear)
-            .child(keep);
+            .child(clear);
         let content = div()
             .p(dp(14.))
             .pl(dp(INSET))
             .flex()
             .flex_col()
             .gap(dp(12.));
-        frame(cx).child(content.child(doubts(row, cx)).child(buttons))
+        frame(cx).child(
+            content
+                .child(doubts(row, cx))
+                .children(answered)
+                .child(buttons),
+        )
     }
 }

@@ -35,7 +35,7 @@ impl UnclearPage {
             .child(
                 div()
                     .max_w(dp(COLUMN))
-                    .px(dp(32.))
+                    .px(dp(24.))
                     .pt(dp(20.))
                     .pb(dp(24.))
                     .flex()

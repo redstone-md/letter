@@ -9,7 +9,7 @@ use letter_attention::ReturnItem;
 
 use super::{
     row_frame::{Columns, row_frame},
-    unclear_row::{decisions, subject},
+    unclear_row::{DECISIONS, subject},
 };
 use crate::{
     accounts::account_stamp,
@@ -57,8 +57,7 @@ impl RenderOnce for GroupRow {
         let id = SharedString::from(format!("in group {}", row.id.0)).into();
         let hover = Hover::new(&id, window, cx);
         let ends = if is_focused || hover.is_over() {
-            let buttons = decisions(&row);
-            let buttons = buttons.map(|decision| decision.icon_button(&self.session, &item));
+            let buttons = DECISIONS.map(|decision| decision.icon_button(&self.session, &item));
             div().gap(dp(4.)).children(buttons)
         } else {
             div()

@@ -74,7 +74,7 @@ fn unread_mailboxes(session: &Session, cx: &Context<Workspace>) -> Option<AnyEle
     });
     let (address, since, mailbox) = unread.next()?;
     let others = unread.count() as u64;
-    let common = session.health.summary().common_reason;
+    let common = session.health.summary().common_reason();
     let text = if let Some(reason) = common {
         let reason = t!(format!("failure.{}", reason.as_str()));
         t!("safety.none_read", reason = reason).into_owned()

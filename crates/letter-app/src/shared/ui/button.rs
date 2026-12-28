@@ -99,7 +99,11 @@ impl Button {
 impl RenderOnce for Button {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let palette = Palette::of(cx);
-        let (fill, text, note) = if self.is_primary {
+        let is_dead = self.is_disabled || self.on_click.is_none();
+        let (fill, text, note) = if is_dead && !self.is_on_desk {
+            // Half of a colour has no contrast that could be relied on.
+            (palette.raised, palette.muted, palette.muted)
+        } else if self.is_primary {
             (palette.accent, palette.on_accent, palette.on_accent)
         } else if self.is_on_desk {
             let clear = gpui::transparent_black();
@@ -137,7 +141,7 @@ impl RenderOnce for Button {
             .rounded(px(7.))
             .border_1()
             .border_color(match (self.is_primary, self.is_quiet) {
-                (true, _) => palette.accent,
+                (true, _) if !is_dead => palette.accent,
                 (_, false) if self.is_on_desk => palette.desk_muted,
                 (_, true) => gpui::transparent_black(),
                 _ => palette.border_strong,
@@ -163,7 +167,8 @@ impl RenderOnce for Button {
                     .active(|style| style.bg(pressed))
                     .focus_visible(|style| style.shadow(focus_ring(ring, ground)))
                     .on_click(handler),
-                _ => this.opacity(0.5),
+                _ if self.is_on_desk => this.opacity(0.5),
+                _ => this,
             })
     }
 }

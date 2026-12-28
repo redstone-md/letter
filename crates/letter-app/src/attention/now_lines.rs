@@ -3,6 +3,7 @@
 use letter_accounts::AccountId;
 use letter_attention::{CaseId, MessageKey, ReturnItem};
 use letter_core::Place;
+use letter_mail::FailureKind;
 
 use super::case_row::RowForm;
 use crate::session::{Session, attention::Claim};
@@ -14,8 +15,8 @@ pub enum Line {
     Unreadable,
     /// A mailbox that is not read.
     Fault(AccountId),
-    /// All of them fail for one reason.
-    CommonFault(AccountId),
+    /// Several that fail for one reason.
+    CommonFault(FailureKind, Vec<AccountId>),
     /// Mail that got lost between the places.
     NoPlace(u64),
     CatchingUp(Claim),
@@ -88,11 +89,11 @@ pub fn faults(session: &Session) -> Vec<Line> {
     if session.attention.is_unreadable {
         lines.push(Line::Unreadable);
     }
-    match (&health.common_reason, health.not_read.first()) {
-        (Some(_), Some(first)) if health.not_read.len() > 1 => {
-            lines.push(Line::CommonFault(first.clone()));
-        }
-        _ => lines.extend(health.not_read.into_iter().map(Line::Fault)),
+    for (reason, accounts) in health.faults {
+        lines.push(match accounts.as_slice() {
+            [alone] => Line::Fault(alone.clone()),
+            _ => Line::CommonFault(reason, accounts),
+        });
     }
     let missing = session.attention.balance.missing();
     // Without cases the claim says both of these.

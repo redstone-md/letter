@@ -60,6 +60,9 @@ struct Parts {
     subject: Div,
     preview: Div,
     fact: Option<gpui::AnyElement>,
+    /// The fact is the time that is left, which stays in sight under the
+    /// pointer.
+    is_waiting: bool,
     /// Paperclip, star and stamp.
     marks: Div,
     time: Div,
@@ -90,8 +93,7 @@ impl MessageRow {
         let is_unread = !message.state.seen;
         // Bold is for what a person wrote or what waits, not for every notice.
         let is_waiting = matches!(fact, Some(Fact::Waits(_)));
-        let is_strong = is_unread
-            && (matches!(self.facts.kind, MailKind::Person | MailKind::Unknown) || is_waiting);
+        let is_strong = is_unread && (self.facts.kind == MailKind::Person || is_waiting);
         let weight = if is_strong {
             FontWeight::SEMIBOLD
         } else {
@@ -123,6 +125,7 @@ impl MessageRow {
                 .text_color(palette.muted)
                 .child(message.preview.clone()),
             fact: fact.map(|fact| fact.show(cx)),
+            is_waiting,
             marks: div()
                 .flex()
                 .flex_none()
@@ -146,9 +149,14 @@ impl MessageRow {
 
     /// Sender, subject and preview, fact, marks, time.
     fn wide(&self, parts: Parts, is_over: bool, cx: &App) -> Div {
+        let is_waiting = parts.is_waiting;
         let ends = if is_over {
             div()
+                .flex()
                 .flex_none()
+                .items_center()
+                .gap(dp(12.))
+                .children(parts.fact.filter(|_| is_waiting))
                 .child(quick_actions(&self.session, &self.message, cx))
         } else {
             div()
@@ -189,10 +197,12 @@ impl MessageRow {
 
     /// Two lines beside an open mail, or three with a preview.
     fn narrow(&self, parts: Parts, is_over: bool, cx: &App) -> Div {
+        let is_waiting = parts.is_waiting;
         let line = || div().flex().items_center().gap(dp(8.));
         let end = if is_over {
-            div()
+            line()
                 .flex_none()
+                .children(parts.fact.filter(|_| is_waiting))
                 .child(quick_actions(&self.session, &self.message, cx))
         } else {
             line().flex_none().children(parts.fact).child(parts.marks)

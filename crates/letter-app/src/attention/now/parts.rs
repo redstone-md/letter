@@ -2,6 +2,8 @@
 
 use chrono::Utc;
 use gpui::{Context, Div, SharedString, div, prelude::*};
+use letter_accounts::AccountId;
+use letter_mail::FailureKind;
 use rust_i18n::t;
 
 use super::{
@@ -16,29 +18,44 @@ use crate::{
     session::{Page, Session},
     shared::{
         due::{Urgency, span},
-        palette::Palette,
-        plural::plural,
-        ui::{Button, FaultLine, TypeScale, dp},
+        plural::{capitalized, plural},
+        ui::{Button, FaultLine, dp},
     },
 };
 
 impl NowPage {
-    /// Every mailbox fails for the same reason, which is one line.
-    pub(super) fn common_fault(&self, cx: &Context<Self>) -> FaultLine {
-        let session = self.session.read(cx);
-        let reason = session.health.summary().common_reason;
-        let reason = reason.map_or_else(String::new, |reason| {
-            t!(format!("failure.{}", reason.as_str())).into_owned()
+    /// Several mailboxes fail for the same reason, which is one line.
+    pub(super) fn common_fault(
+        &self,
+        reason: FailureKind,
+        accounts: &[AccountId],
+        cx: &Context<Self>,
+    ) -> FaultLine {
+        let cause = t!(format!("failure.{}", reason.as_str())).into_owned();
+        let count = plural("claim.mailboxes", accounts.len() as u64);
+        let needs_form = reason.needs_user() || reason == FailureKind::ServerNotFound;
+        let label = if needs_form {
+            t!("claim.open_accounts")
+        } else {
+            t!("health.try_again")
+        };
+        let accounts = accounts.to_vec();
+        let act = cx.listener(move |this, _, _, cx| {
+            this.session.update(cx, |session, cx| {
+                if needs_form {
+                    return session.show(Page::Accounts, cx);
+                }
+                for account in &accounts {
+                    session.synchronize_account(account);
+                }
+            });
         });
-        let open = cx.listener(|this, _, _, cx| {
-            this.session
-                .update(cx, |session, cx| session.show(Page::Accounts, cx));
-        });
-        FaultLine::new(t!("safety.none_read", reason = reason)).action(
-            Button::new("open-accounts", t!("act.open"))
-                .small()
-                .on_click(open),
-        )
+        let words = t!(
+            "now.common_fault",
+            cause = capitalized(&cause),
+            count = count
+        );
+        FaultLine::new(words).action(Button::new("common-fault", label).small().on_click(act))
     }
 
     pub(super) fn withheld(&self, count: usize, cx: &Context<Self>) -> Div {
@@ -73,14 +90,16 @@ impl NowPage {
         let oldest = session.attention.board.unclear.oldest;
         let age = oldest.map_or_else(String::new, |at| span(Utc::now() - at));
         let words = plural("now.more_unclear", more_unclear(session)).replace("%{time}", &age);
+        let open = cx.listener(|this, _, _, cx| {
+            this.session
+                .update(cx, |session, cx| session.show(Page::Unclear, cx));
+        });
         div()
             .h(dp(32.))
             .px(dp(24.))
             .flex()
             .items_center()
-            .type_body()
-            .text_color(Palette::of(cx).muted)
-            .child(words)
+            .child(TextLink::new("more-unclear", words, open))
     }
 }
 

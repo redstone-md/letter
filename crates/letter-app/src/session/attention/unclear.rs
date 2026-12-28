@@ -1,4 +1,5 @@
-use letter_attention::{Place, REASON, Reason, UnclearGroup, read_records};
+use chrono::{DateTime, Utc};
+use letter_attention::{Facts, Place, REASON, Reason, UnclearGroup, What, read_records};
 use letter_mail::{ListCursor, MailScope, MessageSummary};
 
 use super::{
@@ -45,7 +46,8 @@ impl BoardReader {
                 self.is_first_look && *group == UnclearGroup::UnconfirmedUrgent
             };
             let group = analysis.group.filter(|group| !is_apart(group));
-            let row = self.unclear_row(message, analysis.reasons)?;
+            let due = analysis.facts.as_ref().and_then(first_date);
+            let row = self.unclear_row(message, due, analysis.reasons)?;
             kept += 1;
             oldest = Some(row.at);
             let standing = entries
@@ -65,10 +67,10 @@ impl BoardReader {
                 entry.group = None;
             }
         }
+        // Among each other the newest stay first.
+        entries.sort_by_key(|entry| !entry.is_pressing());
         let mut shown = ON_NOW;
         if self.is_first_look {
-            // The newest first among each other.
-            entries.sort_by_key(|entry| !entry.is_pressing());
             let pressing = entries.iter().take_while(|entry| entry.is_pressing());
             shown = pressing.count().clamp(ON_NOW, AT_FIRST);
         }
@@ -108,6 +110,7 @@ impl BoardReader {
     fn unclear_row(
         &self,
         message: MessageSummary,
+        due: Option<DateTime<Utc>>,
         reasons: Vec<Reason>,
     ) -> Result<UnclearRow, Fault> {
         Ok(UnclearRow {
@@ -121,11 +124,21 @@ impl BoardReader {
             subject: message.subject,
             preview: message.preview,
             is_read: message.state.seen,
+            due,
             reasons,
         })
     }
 }
 
-pub(super) fn date(message: &MessageSummary) -> chrono::DateTime<chrono::Utc> {
+fn first_date(facts: &Facts) -> Option<DateTime<Utc>> {
+    let counted = facts.text.findings.iter().filter(|finding| finding.counts);
+    let dates = counted.filter_map(|finding| match &finding.what {
+        What::Deadline(deadline) => deadline.at,
+        _ => None,
+    });
+    dates.min()
+}
+
+pub(super) fn date(message: &MessageSummary) -> DateTime<Utc> {
     message.arrival.at.unwrap_or(message.sent_at)
 }

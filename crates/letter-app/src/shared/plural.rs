@@ -33,6 +33,13 @@ pub fn grouped(number: u64) -> String {
     text
 }
 
+/// Words that begin a sentence.
+pub fn capitalized(words: &str) -> String {
+    let mut signs = words.chars();
+    let first = signs.next().into_iter().flat_map(char::to_uppercase);
+    first.chain(signs).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -58,6 +58,7 @@ now:
     few: "%{count} письма никуда не попали"
     many: "%{count} писем никуда не попали"
   closed: "закрыто"
+  common_fault: "%{cause}: %{count}"
   more_unclear:
     one: "ещё %{count}, самое давнее: %{time}"
     few: "ещё %{count}, самое давнее: %{time}"
@@ -110,6 +111,10 @@ claim:
   history: "Прочитано %{percent} % почты."
   history_unknown: "Часть ящиков ещё не проверена."
   not_certain: "Срочного не видно."
+  pressing:
+    one: "Точно ничего, но %{count} срочное письмо неясно."
+    few: "Точно ничего, но %{count} срочных письма неясны."
+    many: "Точно ничего, но %{count} срочных писем неясны."
   unclear: "Непонятных: %{count}."
   proved: "Ничего не требует ответа или решения."
   checked:
@@ -158,6 +163,8 @@ group:
 unclear:
   position: "%{index} из %{total}"
   why: "Что неясно"
+  answer_by: "Ответить до %{date}, осталось %{left}"
+  was_due: "Срок из письма прошёл: %{date}"
   to: "для %{account}"
   next: "Дальше: %{names}"
   last: "Это последнее"
@@ -181,6 +188,8 @@ waiting:
 later:
   title: "До какого времени?"
   date_title: "Какая дата верная?"
+  stated: "Срок из письма: %{date}"
+  after_date: "после срока"
   today: "Позже сегодня"
   tomorrow: "Завтра"
   monday: "В понедельник"

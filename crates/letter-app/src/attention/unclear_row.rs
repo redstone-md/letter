@@ -1,7 +1,7 @@
 //! A line of Unclear on Now, with the same columns as a case.
 
 use gpui::{App, Entity, SharedString, Window, div, prelude::*};
-use letter_attention::{ReasonValue, ReturnItem};
+use letter_attention::ReturnItem;
 use rust_i18n::t;
 
 use super::{
@@ -24,25 +24,14 @@ use crate::{
     },
 };
 
-/// What can be decided about an unclear mail. "Stay visible" speaks of a text
-/// that comes again and again, so only notices offer it; its key always works.
-pub fn decisions(row: &UnclearRow) -> impl Iterator<Item = Decision> {
-    let is_notice = row.reasons.iter().any(|reason| {
-        matches!(
-            reason.value,
-            ReasonValue::NeverSentBefore | ReasonValue::Undecided { .. }
-        )
-    });
-    [
-        Some(Decision::NeedsMe),
-        Some(Decision::Clear),
-        is_notice.then_some(Decision::StayVisible),
-        Some(Decision::Spam),
-        Some(Decision::Later),
-    ]
-    .into_iter()
-    .flatten()
-}
+/// What can be decided about an unclear mail. "Stay visible" is not offered
+/// while nothing can be muted; its key works, and "Why" names it.
+pub const DECISIONS: [Decision; 4] = [
+    Decision::NeedsMe,
+    Decision::Clear,
+    Decision::Spam,
+    Decision::Later,
+];
 
 /// One mail, or a group as one line that says how many it holds.
 #[derive(IntoElement)]
@@ -92,8 +81,7 @@ impl RenderOnce for UnclearLine {
         });
         let is_active = is_focused || hover.is_over();
         let ends = if is_active && !is_group {
-            let buttons = decisions(&row);
-            let buttons = buttons.map(|decision| decision.icon_button(&self.session, &item));
+            let buttons = DECISIONS.map(|decision| decision.icon_button(&self.session, &item));
             div().gap(dp(4.)).children(buttons)
         } else {
             div()

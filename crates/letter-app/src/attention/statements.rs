@@ -3,13 +3,14 @@
 
 use std::collections::HashSet;
 
+use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{Reason, ReasonValue, Rule};
 use rust_i18n::t;
 
 use super::reasons::{case_notes, quote, reason_words};
 use crate::{
     session::attention_state::{CaseRow, UnclearRow},
-    shared::ui::IconName,
+    shared::{dates::DateLabel, due::span, ui::IconName},
 };
 
 /// Quotes that stand on one line. More would say the same again.
@@ -40,8 +41,26 @@ pub fn of_unclear(row: &UnclearRow) -> Vec<Statement> {
         symbol: IconName::Hourglass,
         words: t!("reason.not_analysed").into_owned(),
     });
-    let said = said(&row.reasons);
-    deleted.into_iter().chain(said).chain(not_yet).collect()
+    // What is doubtful comes first, then the time there is, then the rest.
+    let is_doubt = |reason: &Reason| reason.rule == Rule::Sender;
+    let (doubts, others): (Vec<_>, Vec<_>) = row.reasons.iter().cloned().partition(is_doubt);
+    let due = row.due.map(due_words).map(|words| Statement {
+        symbol: IconName::Clock,
+        words,
+    });
+    let lines = deleted.into_iter().chain(said(&doubts)).chain(due);
+    lines.chain(said(&others)).chain(not_yet).collect()
+}
+
+/// "Answer by Tue, 14:36, 21 h left".
+fn due_words(at: DateTime<Utc>) -> String {
+    let date = DateLabel::new(at).moment();
+    let left = at - Utc::now();
+    if left > TimeDelta::zero() {
+        t!("unclear.answer_by", date = date, left = span(left)).into_owned()
+    } else {
+        t!("unclear.was_due", date = date).into_owned()
+    }
 }
 
 /// The lines about a mail itself.
@@ -70,8 +89,23 @@ pub fn said(reasons: &[Reason]) -> Vec<Statement> {
         "reason.loss"
     };
     let mut told = HashSet::new();
+    let mut names = others.iter().filter_map(|reason| match &reason.value {
+        ReasonValue::Names(object) => Some(object.value.as_str()),
+        _ => None,
+    });
+    let named = names.by_ref().fold(Vec::new(), |mut known, name| {
+        if !known.contains(&name) {
+            known.push(name);
+        }
+        known
+    });
     for reason in &others {
         let (key, quotes) = match (reason.rule, &reason.value) {
+            (_, ReasonValue::Names(_)) => {
+                let words = t!("reason.names", object = named.join(", ")).into_owned();
+                add_words(&mut lines, reason, words);
+                continue;
+            }
             (Rule::Loss, ReasonValue::Quote(_)) => (loss_key, &losses),
             (Rule::DateAndRequest, ReasonValue::Quote(_)) => ("reason.date", &dates),
             _ => {
@@ -91,7 +125,10 @@ pub fn said(reasons: &[Reason]) -> Vec<Statement> {
 }
 
 fn add(lines: &mut Vec<Statement>, reason: &Reason) {
-    let words = reason_words(reason);
+    add_words(lines, reason, reason_words(reason));
+}
+
+fn add_words(lines: &mut Vec<Statement>, reason: &Reason, words: String) {
     if !lines.iter().any(|line| line.words == words) {
         lines.push(Statement {
             symbol: symbol(reason),

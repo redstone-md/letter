@@ -74,6 +74,7 @@ fn way_out(session: &Entity<Session>, claim: Option<&Claim>) -> Option<Button> {
     let (page, label) = match claim? {
         Claim::NoMailbox => (Page::AddAccount, t!("claim.add_mailbox")),
         Claim::NotRead { .. } => (Page::Accounts, t!("claim.open_accounts")),
+        Claim::NothingCertain { .. } => (Page::Unclear, t!("act.sort_out")),
         _ => return None,
     };
     let session = session.clone();
@@ -124,13 +125,23 @@ fn words(claim: Claim, session: &Session) -> Words {
             title: t!("claim.not_found_yet").into_owned(),
             detail: history(read, total),
         },
-        Claim::NothingCertain { unclear } => Words {
-            title: format!(
-                "{} {}",
-                t!("claim.not_certain"),
-                t!("claim.unclear", count = unclear)
-            ),
-            detail: summary(session),
+        Claim::NothingCertain {
+            unclear,
+            pressing,
+            doubt,
+        } => Words {
+            title: if pressing > 0 {
+                plural("claim.pressing", pressing)
+            } else {
+                let count = t!("claim.unclear", count = unclear);
+                format!("{} {count}", t!("claim.not_certain"))
+            },
+            detail: match doubt.map(|doubt| *doubt) {
+                Some(Claim::NotRead { accounts, .. }) => not_read(&accounts, session),
+                Some(Claim::HistoryIncomplete { read, total }) => history(read, total),
+                Some(doubt) => words(doubt, session).title,
+                None => summary(session),
+            },
         },
         Claim::Proved {
             mailboxes,

@@ -3,7 +3,7 @@
 
 use chrono::{TimeDelta, Utc};
 use gpui::{AnyElement, App, Context, Div, FontWeight, Pixels, div, prelude::*, px};
-use letter_attention::{CaseState, ClosedBy};
+use letter_attention::{CaseState, ClosedBy, MessageKey};
 use letter_mail::Message;
 use rust_i18n::t;
 
@@ -85,7 +85,10 @@ impl Reader {
             .flex()
             .flex_col()
             .child(self.head(file, cx))
-            .children(self.answered(file, cx))
+            .children(
+                self.answered(&file.case.messages, cx)
+                    .map(|line| line.pl(dp(INSET)).pt(dp(8.))),
+            )
             .child(
                 div()
                     .pl(dp(INSET))
@@ -106,18 +109,16 @@ impl Reader {
     }
 
     /// When the user wrote to them after their last mail.
-    fn answered(&self, file: &CaseFile, cx: &App) -> Option<Div> {
+    fn answered(&self, about: &[MessageKey], cx: &App) -> Option<Div> {
         let thread = &self.session.read(cx).mail.thread;
         let last = |is_own: bool| {
             let mails = thread.iter().filter(move |mail| mail.outgoing == is_own);
             mails.map(|mail| mail.sent_at).max()
         };
         let written = last(true).filter(|at| Some(*at) > last(false))?;
-        let is_of_case = |message: &Message| file.case.messages.contains(&message.key);
+        let is_of_case = |message: &Message| about.contains(&message.key);
         thread.iter().any(is_of_case).then_some(())?;
         let line = div()
-            .pl(dp(INSET))
-            .pt(dp(8.))
             .flex()
             .items_center()
             .gap(dp(8.))

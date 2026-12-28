@@ -32,7 +32,14 @@ impl LaterSheet {
             Choice::BeforeDate(_) => t!("later.before"),
             Choice::Other => t!("later.other"),
         };
-        let when = choice.at().map(|at| DateLabel::new(at).moment());
+        let when = choice.at().map(|at| {
+            let time = DateLabel::new(at).moment();
+            if self.stated.is_some_and(|stated| at >= stated) {
+                format!("{time}, {}", t!("later.after_date"))
+            } else {
+                time
+            }
+        });
         div()
             .id(("choice", index))
             .role(gpui::Role::RadioButton)
@@ -153,6 +160,10 @@ impl Render for LaterSheet {
             .pb(dp(16.))
             .flex()
             .flex_col()
+            .children(self.stated.filter(|_| !self.is_date).map(|at| {
+                let date = DateLabel::new(at).moment();
+                note(t!("later.stated", date = date).into_owned()).text_color(palette.muted)
+            }))
             .when(is_late, |body| {
                 body.child(note(t!("later.late_case").into_owned()))
             })

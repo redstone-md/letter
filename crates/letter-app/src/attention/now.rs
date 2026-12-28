@@ -169,7 +169,9 @@ impl NowPage {
                 div().children(fault.map(padded)).into_any_element()
             }
             Line::Unreadable => padded(FaultLine::new(t!("now.unreadable"))).into_any_element(),
-            Line::CommonFault(_) => padded(self.common_fault(cx)).into_any_element(),
+            Line::CommonFault(reason, accounts) => {
+                padded(self.common_fault(*reason, accounts, cx)).into_any_element()
+            }
             Line::NoPlace(count) => {
                 padded(FaultLine::new(plural("now.no_place", *count))).into_any_element()
             }

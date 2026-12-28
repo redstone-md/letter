@@ -92,7 +92,7 @@ fn nothing(session: &Session) -> String {
             mailbox.is_some_and(|it| matches!(it.state, AccountState::CatchingUp { .. }))
         });
     let board = &session.attention.board;
-    let doubtful = board.unclear.pressing() as u64;
+    let doubtful = board.unclear.pressing();
     if doubtful > 0 {
         // They stand right below: "nothing found" would be wrong.
         plural("first_look.doubtful", doubtful)

@@ -1,13 +1,16 @@
-use gpui::{AnyElement, Context, Window, canvas, div, prelude::*, px};
+use gpui::{AnyElement, Context, Div, Window, canvas, div, prelude::*, px};
 use rust_i18n::t;
 
 use super::{
     super::{Reader, dossier::Source, wire::MarkId},
     facts::{Correction, Line},
 };
-use crate::shared::{
-    palette::Palette,
-    ui::{Button, TypeScale, dp, inner_ring},
+use crate::{
+    attention::TextLink,
+    shared::{
+        palette::Palette,
+        ui::{Button, TypeScale, dp, inner_ring},
+    },
 };
 
 /// Room for the names of the values.
@@ -40,7 +43,8 @@ impl Reader {
             .min_w_0()
             .child(line.value.clone())
             .children(line.quote.clone().map(note))
-            .children(line.notes.iter().cloned().map(note));
+            .children(line.notes.iter().cloned().map(note))
+            .children(self.doubt_about(line, id, cx));
         let row = div()
             .id(("fact", id))
             .relative()
@@ -84,6 +88,42 @@ impl Reader {
             row.into_any_element()
         };
         div().child(row).children(unseen).into_any_element()
+    }
+
+    /// What may be a wrong date is confirmed or changed right here.
+    fn doubt_about(&self, line: &Line, id: MarkId, cx: &Context<Self>) -> Option<Div> {
+        if !line.is_doubtful || self.card.editing.is_some() {
+            return None;
+        }
+        let at = self.case_file()?.case.content.due.as_ref()?.at?;
+        let is_pinned = self.card.pinned == Some(id);
+        let words = if is_pinned {
+            t!("card.confirm_date")
+        } else {
+            t!("card.doubtful_date")
+        };
+        let reader = cx.weak_entity();
+        let confirm = TextLink::new("date-is-right", t!("card.date_right"), {
+            let reader = reader.clone();
+            move |_, _, cx| {
+                cx.stop_propagation();
+                reader.update(cx, |this, cx| this.set_date(at, cx)).ok();
+            }
+        });
+        let change = TextLink::new("date-is-wrong", t!("card.date_other"), {
+            move |_, window, cx| {
+                cx.stop_propagation();
+                reader
+                    .update(cx, |this, cx| this.correct(Correction::Date, window, cx))
+                    .ok();
+            }
+        });
+        let words = div()
+            .type_note()
+            .text_color(Palette::of(cx).muted)
+            .child(words.into_owned());
+        let links = div().flex().gap(dp(16.)).child(confirm).child(change);
+        Some(div().child(words).child(links))
     }
 
     /// The first click shows where a value comes from, the second corrects it.

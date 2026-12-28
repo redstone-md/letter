@@ -63,6 +63,14 @@ impl Mailbox {
             .map(|folder| folder.remote_name.as_str())
     }
 
+    /// Why the mailbox is not read; `None` while it is.
+    pub fn reason(&self) -> Option<FailureKind> {
+        match self.state {
+            AccountState::NotRead { reason, .. } => Some(reason),
+            _ => None,
+        }
+    }
+
     /// False when silence from this mailbox means nothing.
     pub fn is_read(&self) -> bool {
         !matches!(self.state, AccountState::NotRead { .. })

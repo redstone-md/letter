@@ -134,7 +134,8 @@ pub enum DueTime {
 pub struct Unclear {
     /// How many mails stand there; always exact.
     pub total: u64,
-    /// Rows and folded groups, the newest first.
+    /// Rows and folded groups: those that name a loss or a date, then the
+    /// others, the newest first.
     pub entries: Vec<UnclearEntry>,
     /// The date of the oldest one that was looked at.
     pub oldest: Option<DateTime<Utc>>,
@@ -147,20 +148,24 @@ impl Unclear {
         self.entries.iter().take(self.shown)
     }
 
-    /// Lines that name a loss or a date.
-    pub fn pressing(&self) -> usize {
-        let entries = self.entries.iter();
-        entries.filter(|entry| entry.is_pressing()).count()
+    /// Mails that name a loss or a date.
+    pub fn pressing(&self) -> u64 {
+        let rows = self.entries.iter().flat_map(|entry| &entry.rows);
+        rows.filter(|row| row.is_pressing()).count() as u64
     }
 }
 
 impl UnclearEntry {
+    pub fn is_pressing(&self) -> bool {
+        self.rows.iter().any(UnclearRow::is_pressing)
+    }
+}
+
+impl UnclearRow {
     /// It names a loss or a date, and only its sender or a detail is doubtful.
     pub fn is_pressing(&self) -> bool {
-        let reasons = self.rows.iter().flat_map(|row| &row.reasons);
-        reasons
-            .into_iter()
-            .any(|reason| matches!(reason.rule, Rule::Loss | Rule::DateAndRequest))
+        let mut reasons = self.reasons.iter();
+        reasons.any(|reason| matches!(reason.rule, Rule::Loss | Rule::DateAndRequest))
     }
 }
 
@@ -185,6 +190,8 @@ pub struct UnclearRow {
     pub preview: String,
     pub at: DateTime<Utc>,
     pub is_read: bool,
+    /// The first date it names that may be meant for the user.
+    pub due: Option<DateTime<Utc>>,
     /// Why it is not clear. Empty while it waits for its analysis.
     pub reasons: Vec<Reason>,
     /// Another program deleted it unread. Letter still has it.

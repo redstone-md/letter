@@ -1,6 +1,7 @@
 //! Corrections of what Letter read: the date, the way of answering, and the
 //! address of a panel, which only the user can give.
 
+use chrono::{DateTime, Utc};
 use gpui::{Context, Div, Entity, Focusable, Window, div, prelude::*};
 use letter_attention::{AnswerWay, Ledger, Organisation};
 use rust_i18n::t;
@@ -126,9 +127,13 @@ impl Reader {
         let Some(Editing::Date(field)) = &self.card.editing else {
             return;
         };
-        let date = read_date(field.read(cx).text());
-        let item = self.case_file().map(CaseFile::item);
-        let (Some(date), Some(item)) = (date, item) else {
+        if let Some(date) = read_date(field.read(cx).text()) {
+            self.set_date(date, cx);
+        }
+    }
+
+    pub(super) fn set_date(&mut self, date: DateTime<Utc>, cx: &mut Context<Self>) {
+        let Some(item) = self.case_file().map(CaseFile::item) else {
             return;
         };
         self.session.update(cx, |session, cx| {

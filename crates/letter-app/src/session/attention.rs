@@ -186,16 +186,22 @@ impl Session {
         if self.accounts.is_empty() {
             return Some(Claim::NoMailbox);
         }
+        let unclear = &state.board.unclear;
+        let claim = self.claim_without_unclear();
+        Some(claim.with_unclear(unclear.total, unclear.pressing()))
+    }
+
+    fn claim_without_unclear(&self) -> Claim {
         let health = self.health.summary();
         // Without a mailbox nothing is read, and nothing is proved.
         if !health.not_read.is_empty() || health.total == 0 {
-            return Some(Claim::NotRead {
+            return Claim::NotRead {
                 others: health.total - health.not_read.len(),
                 accounts: health.not_read,
-            });
+            };
         }
         if let Some(claim) = self.catching_up() {
-            return Some(claim);
+            return claim;
         }
         if health.read < health.total {
             let progress = self
@@ -203,19 +209,14 @@ impl Session {
                 .filter(|mailbox| mailbox.state != AccountState::Current)
                 .filter_map(|mailbox| mailbox.progress);
             let (read, total) = progress.fold((0, 0), |sum, part| (sum.0 + part.0, sum.1 + part.1));
-            return Some(Claim::HistoryIncomplete { read, total });
+            return Claim::HistoryIncomplete { read, total };
         }
-        if state.board.unclear.total > 0 {
-            return Some(Claim::NothingCertain {
-                unclear: state.board.unclear.total,
-            });
-        }
-        let next = state.board.later.first();
-        Some(Claim::Proved {
+        let next = self.attention.board.later.first();
+        Claim::Proved {
             mailboxes: health.total,
             oldest: health.oldest,
             next: next.map(|row| (row.until, row.title.clone())),
-        })
+        }
     }
 
     /// Letter was closed, and not every mailbox was read since.

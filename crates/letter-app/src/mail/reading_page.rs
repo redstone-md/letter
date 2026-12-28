@@ -41,7 +41,7 @@ impl Reader {
     fn doubts(&self, selected: &Message, cx: &Context<Self>) -> Option<Div> {
         let attention = &self.session.read(cx).attention;
         let row = attention.unclear_row(&selected.key).cloned()?;
-        Some(Self::doubts_card(&row, cx))
+        Some(self.doubts_card(&row, cx))
     }
 
     /// The card of the thread. An invitation takes the place of its case, unless
@@ -207,7 +207,7 @@ impl Reader {
                 .flex_none()
                 .overflow_y_scroll()
                 .pt(dp(16.))
-                .pb(dp(16.))
+                .pb(dp(24.))
                 .pl(dp(8.))
                 .pr(dp(24.))
                 .child(card)

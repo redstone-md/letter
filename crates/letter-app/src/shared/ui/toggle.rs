@@ -54,16 +54,19 @@ impl RenderOnce for Toggle {
             .flex_none()
             .rounded_full()
             .tab_index(0)
-            .bg(if on { palette.accent } else { palette.bar })
+            // Off is an empty outline, so it cannot be taken for on in the dark.
+            .border_1()
+            .border_color(if on { palette.accent } else { palette.muted })
+            .when(on, |this| this.bg(palette.accent))
             .focus_visible(|style| style.shadow(focus_ring(palette.accent, palette.surface)))
             .on_click(move |_, window, cx| on_change(!on, window, cx))
             .child(
                 div()
                     .absolute()
                     .top(px(3.))
-                    .size(px(14.))
+                    .size(px(12.))
                     .rounded_full()
-                    .bg(palette.surface)
+                    .bg(if on { palette.on_accent } else { palette.muted })
                     .with_spring("knob", quick(on, window), |knob, phase| {
                         knob.left(phase.interpolate(px(3.), px(19.)))
                     }),

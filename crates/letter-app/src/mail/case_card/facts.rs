@@ -17,6 +17,8 @@ pub struct Line {
     /// The place that is marked in the text.
     pub source: Option<Source>,
     pub correction: Option<Correction>,
+    /// Read from words that may mean something else.
+    pub is_doubtful: bool,
 }
 
 /// What a second click on a value changes.
@@ -35,6 +37,7 @@ impl Line {
             notes: Vec::new(),
             source: None,
             correction: None,
+            is_doubtful: false,
         }
     }
 }
@@ -70,9 +73,15 @@ fn until(file: &CaseFile) -> Option<Line> {
     line.notes = notes_on(due);
     if due.basis != DeadlineBasis::SetByUser {
         line.source = file.source_of(&due.quote);
-        line.quote = line.source.is_some().then(|| quoted(&due.quote.text));
-        if due.at.is_some() && !content.has_countdown {
-            line.notes.push(t!("card.confirm_date").into_owned());
+        line.is_doubtful = due.at.is_some() && !content.has_countdown;
+        if line.source.is_some() {
+            let words = quoted(&due.quote.text);
+            if due.at.is_some() {
+                // The head of the card names the date already.
+                line.value = words;
+            } else {
+                line.quote = Some(words);
+            }
         }
     }
     Some(line)
@@ -264,7 +273,7 @@ mod tests {
                 lines.iter().any(|line| line.label == t!("card.otherwise")),
                 case.content.consequence.is_some(),
             );
-            quotes += lines.iter().filter(|line| line.quote.is_some()).count();
+            quotes += lines.iter().filter(|line| line.source.is_some()).count();
             assert!(
                 lines
                     .iter()

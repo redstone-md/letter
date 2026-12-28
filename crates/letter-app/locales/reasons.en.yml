@@ -45,7 +45,7 @@ reason:
   in_quote: "a date or demand stands in the quoted part"
   in_forwarded: "a date or demand stands in the forwarded part"
   in_evidence: "a date or demand stands in the attached complaint"
-  not_confirmed: "sender not confirmed"
+  not_confirmed: "sender not confirmed yet"
   contradicted: "earlier mail was confirmed, this one is not"
   first_mail: "first mail from this sender"
   forwarded: "you forwarded it to yourself"

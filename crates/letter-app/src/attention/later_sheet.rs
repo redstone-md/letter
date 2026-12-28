@@ -30,6 +30,9 @@ pub struct LaterSheet {
     /// Asks which date of the case is right, and not when it comes back.
     is_date: bool,
     due: Option<DateTime<Utc>>,
+    /// The date that the case or the mail names. Of a mail it is no limit,
+    /// because nobody confirmed it.
+    stated: Option<DateTime<Utc>>,
     choices: Vec<Choice>,
     chosen: usize,
     until_answer: bool,
@@ -47,6 +50,11 @@ impl LaterSheet {
         let state = session.read(cx);
         let case = state.open_case(item);
         let due = case.and_then(|case| case.due.at());
+        let unclear = match item {
+            ReturnItem::Mail(key) => state.attention.unclear_row(key),
+            ReturnItem::Case(_) => None,
+        };
+        let stated = due.or_else(|| unclear.and_then(|row| row.due));
         let title = title_of(state, item);
         let choices = if is_date {
             vec![Choice::Other]
@@ -77,6 +85,7 @@ impl LaterSheet {
             title,
             is_date,
             due,
+            stated,
             choices,
             chosen: 0,
             until_answer: false,

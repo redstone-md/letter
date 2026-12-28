@@ -58,6 +58,7 @@ now:
     few: "%{count} messages have no place"
     many: "%{count} messages have no place"
   closed: "closed"
+  common_fault: "%{cause}: %{count}"
   more_unclear:
     one: "%{count} more, oldest %{time}"
     few: "%{count} more, oldest %{time}"
@@ -110,6 +111,9 @@ claim:
   history: "%{percent} % of the mail is read."
   history_unknown: "Some mailboxes were not checked yet."
   not_certain: "Nothing certain."
+  pressing:
+    one: "Nothing certain, but %{count} urgent mail is unclear."
+    other: "Nothing certain, but %{count} urgent mails are unclear."
   unclear: "%{count} unclear."
   proved: "Nothing needs an answer or a decision."
   checked:
@@ -158,6 +162,8 @@ group:
 unclear:
   position: "%{index} of %{total}"
   why: "What is not clear"
+  answer_by: "Answer by %{date}, %{left} left"
+  was_due: "The date in the mail has passed: %{date}"
   to: "to %{account}"
   next: "Next: %{names}"
   last: "This is the last one"
@@ -181,6 +187,8 @@ waiting:
 later:
   title: "Until when?"
   date_title: "Which date is right?"
+  stated: "The mail says: %{date}"
+  after_date: "after the date"
   today: "Later today"
   tomorrow: "Tomorrow"
   monday: "Monday"
