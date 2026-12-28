@@ -5,7 +5,7 @@ use std::cmp::Reverse;
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
 use letter_attention::Target;
-use letter_mail::{FolderRole, ListFilter, MailScope, MessageId};
+use letter_mail::{FolderRole, ListFilter, MailScope, MessageId, MessageSummary};
 
 use super::{ENOUGH, GroupReader, Standing};
 use crate::app::triage::{Fault, READING, WINDOW};
@@ -17,7 +17,8 @@ const A_MONTH: u32 = 30;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Newsletter {
     pub who: String,
-    pub address: String,
+    /// Everybody who writes to this list, the most frequent first.
+    pub addresses: Vec<String>,
     pub account: AccountId,
     /// What a decision about it is written for.
     pub target: Target,
@@ -59,6 +60,7 @@ impl GroupReader {
             if let Some(known) = found.iter_mut().find(|known| known.target == target) {
                 known.mails += sender.mails;
                 known.opened += sender.opened;
+                known.addresses.push(sender.address);
                 if known.newest < sender.newest {
                     known.newest = sender.newest;
                     known.last_at = row.sent_at;
@@ -67,7 +69,7 @@ impl GroupReader {
             }
             found.push(Newsletter {
                 who: row.from.display_name().to_owned(),
-                address: sender.address,
+                addresses: vec![sender.address],
                 account: row.account,
                 target,
                 mails: sender.mails,
@@ -90,8 +92,22 @@ impl GroupReader {
     }
 
     /// The issues of one newsletter, the newest first.
-    pub fn issues(&self, address: &str, since: DateTime<Utc>) -> Result<Vec<MessageId>, Fault> {
+    pub fn issues(
+        &self,
+        group: &Newsletter,
+        since: DateTime<Utc>,
+    ) -> Result<Vec<MessageSummary>, Fault> {
         let mut ids = Vec::new();
+        for address in &group.addresses {
+            self.issues_of(address, &mut ids)?;
+        }
+        ids.retain(|id| *id >= MessageId::first_of(since));
+        ids.sort_unstable_by(|one, other| other.cmp(one));
+        ids.dedup();
+        Ok(self.store.rows_of(&ids)?)
+    }
+
+    fn issues_of(&self, address: &str, ids: &mut Vec<MessageId>) -> Result<(), Fault> {
         for role in [FolderRole::Inbox, FolderRole::Archive, FolderRole::Other] {
             let scope = MailScope::Role {
                 account: None,
@@ -104,9 +120,7 @@ impl GroupReader {
             };
             ids.extend(self.store.list_ids(&scope, &filter, None)?);
         }
-        ids.retain(|id| *id >= MessageId::first_of(since));
-        ids.sort_unstable_by(|one, other| other.cmp(one));
-        Ok(ids)
+        Ok(())
     }
 }
 

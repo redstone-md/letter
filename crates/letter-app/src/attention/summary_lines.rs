@@ -176,6 +176,16 @@ pub fn aside_line(session: &Entity<Session>, place: Place, cx: &App) -> Div {
                 .text_color(Palette::of(cx).muted)
                 .child(t!("now.since", count = count, time = since).into_owned()),
         )
+        .children((place == Place::Quiet).then(|| {
+            let open = |session: &mut Session, cx: &mut Context<Session>| {
+                session.show_groups(None, cx);
+            };
+            let session = session.clone();
+            TextLink::new("open-groups", t!("groups.link"), move |_, _, cx| {
+                session.update(cx, open);
+            })
+            .keys("G Q")
+        }))
         .child(go(session, id, None, move |session, cx| {
             session.open_place(place, cx);
         }))

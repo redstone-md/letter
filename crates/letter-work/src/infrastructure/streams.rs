@@ -13,8 +13,8 @@ use crate::store::WorkStore;
 /// More notices than this say nothing new about a group.
 const MOST: i64 = 50_000;
 
-/// A notice of a machine that reports no state, with what its subject has in
-/// common with others.
+/// A mail of an organisation that reports no state, with what its subject has
+/// in common with others.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Repeated {
     pub message: MessageKey,
@@ -30,7 +30,7 @@ impl WorkStore {
         self.read(|work| owned_notices(work, since, MOST))
     }
 
-    /// Every other notice of a machine since a moment, the newest first.
+    /// Every other mail of an organisation since a moment, the newest first.
     pub fn repeated_since(&self, since: DateTime<Utc>) -> Result<Vec<Repeated>, PortError> {
         self.read(|work| {
             let mut statement = work.prepare_cached(
@@ -39,7 +39,7 @@ impl WorkStore {
                      FROM observed_texts s JOIN texts t ON t.id = s.text
                      WHERE s.observation = o.id LIMIT 1) AS mask
                  FROM observations o JOIN names n ON n.id = o.party
-                 WHERE o.is_infrastructure = 1 AND o.at >= ?1
+                 WHERE n.name LIKE 'o:%' AND o.at >= ?1
                    AND NOT EXISTS (SELECT 1 FROM state_notices s WHERE s.message = o.message)
                  ORDER BY o.at DESC, o.id DESC LIMIT ?2",
             )?;

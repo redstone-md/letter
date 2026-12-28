@@ -6,6 +6,8 @@ use rust_i18n::t;
 
 use super::ListPane;
 use crate::{
+    attention::TextLink,
+    mail::groups::Tab,
     session::{ListChip, Session},
     shared::ui::{Chip, IconName, dp},
 };
@@ -61,11 +63,27 @@ impl ListPane {
             )
             .when(has_icons, |this| this.icon(symbol))
         });
+        let as_groups = [
+            (ListChip::Notices, Tab::Notices),
+            (ListChip::Newsletters, Tab::Newsletters),
+        ];
+        let as_groups = as_groups
+            .into_iter()
+            .find(|(chip, _)| session.mail.chips.has(*chip))
+            .map(|(_, tab)| {
+                let open = cx.listener(move |this, _, _, cx| {
+                    this.session
+                        .update(cx, |session, cx| session.show_groups(Some(tab), cx));
+                });
+                TextLink::new("as-groups", t!("groups.link"), open)
+            });
         div()
             .min_w_0()
             .flex()
             .flex_wrap()
+            .items_center()
             .gap(dp(4.))
             .children(chips)
+            .children(as_groups.map(|link| div().ml(dp(12.)).child(link)))
     }
 }

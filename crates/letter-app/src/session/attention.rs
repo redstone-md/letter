@@ -16,7 +16,10 @@ use super::{
     Mailbox, Page, Session,
     attention_state::{Board, CaseRow},
 };
-use crate::app::triage::{Command, Fault};
+use crate::{
+    app::triage::{Command, Fault},
+    areas,
+};
 
 mod acting;
 mod bar;
@@ -50,6 +53,9 @@ impl Session {
     /// Reads the board again in the background. Events call it; nothing asks
     /// again and again.
     pub fn reload_board(&mut self, cx: &mut Context<Self>) {
+        for area in areas::ALL {
+            area.mail_changed(self, cx);
+        }
         let reader = self.board_reader();
         let first = (!self.attention.is_read).then(|| self.board_reader());
         let first =
@@ -186,7 +192,6 @@ impl Session {
 
     /// Takes back a line of the journal, also one from before the last start.
     /// It does not move mail between folders of the server.
-    #[expect(dead_code, reason = "the journal of a later package calls it")]
     pub fn undo_decision(&mut self, id: DecisionId, cx: &mut Context<Self>) {
         let desk = self.services.desk.clone();
         let work = async move {

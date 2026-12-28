@@ -26,14 +26,27 @@ use crate::{
     },
 };
 
-/// What can be decided about an unclear mail. "Stay visible" is not offered
-/// while nothing can be muted; its key works, and "Why" names it.
-pub const DECISIONS: [Decision; 4] = [
-    Decision::NeedsMe,
-    Decision::Clear,
-    Decision::Spam,
-    Decision::Later,
-];
+/// What can be decided about an unclear mail. "Stay visible" and
+/// "Quiet" speak of a text that comes again and again, so only notices offer
+/// them; their keys always work.
+pub fn decisions(row: &UnclearRow) -> impl Iterator<Item = Decision> {
+    let is_notice = row.reasons.iter().any(|reason| {
+        matches!(
+            reason.value,
+            ReasonValue::NeverSentBefore | ReasonValue::Undecided { .. }
+        )
+    });
+    [
+        Some(Decision::NeedsMe),
+        Some(Decision::Clear),
+        is_notice.then_some(Decision::StayVisible),
+        is_notice.then_some(Decision::Quiet),
+        Some(Decision::Spam),
+        Some(Decision::Later),
+    ]
+    .into_iter()
+    .flatten()
+}
 
 /// One mail, or a group as one line that says how many it holds.
 #[derive(IntoElement)]
@@ -86,7 +99,8 @@ impl RenderOnce for UnclearLine {
         });
         let is_active = is_focused || hover.is_over();
         let ends = if is_active && !is_group {
-            let buttons = DECISIONS.map(|decision| decision.icon_button(&self.session, &item));
+            let buttons = decisions(&row);
+            let buttons = buttons.map(|decision| decision.icon_button(&self.session, &item));
             div().gap(dp(4.)).children(buttons)
         } else {
             let due = row.due.filter(|_| !is_group).map(|at| {

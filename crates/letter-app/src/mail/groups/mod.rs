@@ -1,7 +1,78 @@
-//! Notices and newsletters, by sender.
+//! Repeated mail put together: what machines report about each thing, and
+//! newsletters. Here the user sees what is quiet, and ends it (section 7.6).
 
-use crate::areas::Area;
+mod bars;
+mod detail;
+mod page;
+mod row;
+mod state;
+mod words;
+
+use gpui::{AnyView, App, Context, Div, Entity, actions, prelude::*};
+use letter_mail::MessageId;
+
+use self::page::GroupsPage;
+pub use self::state::Tab;
+use crate::{
+    areas::{Area, AreaPage, bind_letters},
+    command::{Command, always, commands},
+    session::Session,
+    workspace::Workspace,
+};
+
+pub const GROUPS: AreaPage = AreaPage("groups");
+
+actions!(groups, [ShowGroups]);
 
 pub struct GroupsArea;
 
-impl Area for GroupsArea {}
+impl Area for GroupsArea {
+    fn bind_keys(&self, cx: &mut App) {
+        bind_letters([("g q", Box::new(ShowGroups))], cx);
+    }
+
+    fn listen(&self, root: Div, cx: &mut Context<Workspace>) -> Div {
+        Workspace::on::<ShowGroups>(root, |it, cx| it.show_groups(None, cx), cx)
+    }
+
+    fn pages(&self) -> &'static [AreaPage] {
+        &[GROUPS]
+    }
+
+    fn build(&self, _: AreaPage, session: &Entity<Session>, cx: &mut App) -> Option<AnyView> {
+        Some(cx.new(|cx| GroupsPage::new(session.clone(), cx)).into())
+    }
+
+    fn commands(&self) -> &'static [Command] {
+        static GO: [Command; 1] = commands! {
+            Go: "groups.place", "groups", Layers, ShowGroups, always;
+        };
+        &GO
+    }
+
+    fn places(&self) -> &'static [(&'static str, &'static str)] {
+        &[("Q", "groups.place")]
+    }
+
+    fn step(&self, forward: bool, session: &mut Session, cx: &mut Context<Session>) {
+        session.step_group(forward, cx);
+    }
+
+    fn open_current(&self, session: &mut Session, cx: &mut Context<Session>) {
+        if let Some(newest) = self.current_group(session) {
+            session.open_message(newest, cx);
+        }
+    }
+
+    fn current_group(&self, session: &Session) -> Option<MessageId> {
+        if session.mail.is_reading {
+            return None;
+        }
+        let state = session.area::<state::GroupsState>()?;
+        Some(state.current()?.newest())
+    }
+
+    fn mail_changed(&self, session: &mut Session, cx: &mut Context<Session>) {
+        session.renew_groups(cx);
+    }
+}

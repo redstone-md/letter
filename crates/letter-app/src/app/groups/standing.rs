@@ -34,6 +34,9 @@ impl Standing {
     fn with(self, other: Self) -> Self {
         match (self, other) {
             (one, other) if one == other => one,
+            // What nobody decided about is in sight as well.
+            (kept @ Self::StaysVisible { .. }, Self::Undecided | Self::StaysVisible { .. })
+            | (Self::Undecided, kept @ Self::StaysVisible { .. }) => kept,
             (one, other) => match one.agreement().or(other.agreement()) {
                 Some(agreement) => Self::Partly(agreement.clone()),
                 None => Self::Undecided,

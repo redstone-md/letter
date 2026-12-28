@@ -5,11 +5,13 @@
 mod faces;
 mod glide;
 mod level;
+mod parting;
 mod shelf;
 mod space;
 mod stack;
 mod tones;
 
 pub use level::Level;
+pub use parting::parting;
 pub use shelf::{Shelf, ShelfMark, ShelfMotion, ShelfPlace, shelf_drawing};
 pub use stack::{Pile, PileEvent, PileFacts, PileGroup};

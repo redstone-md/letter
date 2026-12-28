@@ -5,8 +5,9 @@ use std::{cmp::Reverse, collections::HashMap};
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::AccountId;
 use letter_attention::{
-    Incident, Incidents as _, MessageKey, Party, ServiceState, StateEvent, Stream,
+    Incident, Incidents as _, MessageKey, Party, ServiceState, StateEvent, Stream, read_records,
 };
+use letter_core::MailKind;
 use letter_mail::MessageId;
 
 use super::{ENOUGH, GroupReader, Standing, WEEK};
@@ -15,6 +16,8 @@ use crate::app::triage::Fault;
 /// Fewer troubles that ended say nothing about the next one.
 const FEW: usize = 3;
 const DAYS: usize = 7;
+/// Organisations write like this as well, and none of it is a notice.
+const NO_NOTICE: [MailKind; 3] = [MailKind::Person, MailKind::Newsletter, MailKind::Advert];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StreamState {
@@ -144,6 +147,10 @@ impl GroupReader {
         let Some(row) = self.row(newest)? else {
             return Ok(None);
         };
+        let facts = read_records(&self.store.facts(newest)?).facts;
+        if facts.is_none_or(|facts| NO_NOTICE.contains(&facts.kind)) {
+            return Ok(None);
+        }
         let mut days = [0; DAYS];
         for (_, at, _) in &mails {
             let ago = now - *at;

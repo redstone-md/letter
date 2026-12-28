@@ -30,6 +30,19 @@ pub fn frame(
 
 /// The same for a sheet that closes in its own way.
 pub fn dialog(
+    named: (String, Div),
+    is_open: bool,
+    session: &Entity<Session>,
+    close: impl Fn(&mut Window, &mut App) + 'static,
+    window: &Window,
+    cx: &App,
+) -> AnyElement {
+    dialog_of(WIDTH, named, is_open, session, close, window, cx)
+}
+
+/// The same for a sheet of another width.
+pub fn dialog_of(
+    width: f32,
     (label, sheet): (String, Div),
     is_open: bool,
     session: &Entity<Session>,
@@ -43,7 +56,7 @@ pub fn dialog(
         .role(gpui::Role::Dialog)
         .aria_label(label)
         .relative()
-        .w(dp(WIDTH))
+        .w(dp(width))
         .max_w_full()
         .max_h_full()
         .occlude()

@@ -25,6 +25,8 @@ const DONE: (IconName, &str, &str, Act) =
     (IconName::Check, "act.done", "D", Session::finish_current);
 const WHY: (IconName, &str, &str, Act) =
     (IconName::Question, "act.why", "W", Session::explain_current);
+const QUIET: (IconName, &str, &str, Act) =
+    (IconName::Bell, "act.quiet", "Q", Session::ask_quiet_current);
 const NOT_SPAM: (IconName, &str, &str, Act) = (
     IconName::NotSpam,
     "act.not_spam",
@@ -48,7 +50,7 @@ pub(super) fn quick_actions(session: &Entity<Session>, message: &MessageSummary,
         Some(FolderRole::Drafts) => vec![DELETE],
         _ if state.lists_spam() => vec![NOT_SPAM, WHY],
         _ if is_case => vec![ARCHIVE, LATER, DONE],
-        _ => vec![ARCHIVE, LATER, WHY],
+        _ => vec![ARCHIVE, LATER, QUIET, WHY],
     };
     let id = message.id;
     let buttons = acts.into_iter().map(|(icon, name, key, act)| {

@@ -52,9 +52,14 @@ impl GroupReader {
         })
     }
 
-    /// The rows of some mails, the newest first.
-    pub fn rows(&self, ids: &[MessageId]) -> Result<Vec<MessageSummary>, Fault> {
-        Ok(self.store.rows_of(ids)?)
+    /// The mails of a group of notices, the newest first. One that is gone from
+    /// every folder is left out.
+    pub fn mails(&self, group: &NoticeGroup) -> Result<Vec<MessageSummary>, Fault> {
+        let mut ids = Vec::with_capacity(group.mails.len());
+        for key in &group.mails {
+            ids.extend(self.store.ids_of(key)?.first().copied());
+        }
+        Ok(self.store.rows_of(&ids)?)
     }
 
     fn row(&self, id: MessageId) -> Result<Option<MessageSummary>, Fault> {

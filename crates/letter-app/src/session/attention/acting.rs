@@ -14,6 +14,7 @@ use super::{
 };
 use crate::{
     app::triage::{Command, Wait},
+    areas,
     shared::calendar::in_working_days,
 };
 
@@ -55,11 +56,15 @@ impl Session {
     /// Nothing asks about mail like the current one any more. An open case is
     /// in sight anyway, and this key must not take it away: only Done ends it.
     pub fn keep_current_visible(&mut self, cx: &mut Context<Self>) {
-        let item = self.current_item();
-        if item.is_some_and(|item| self.open_case(&item).is_some()) {
+        let group = areas::of(self.page).and_then(|area| area.current_group(self));
+        let item = group.and_then(|newest| self.item_of(newest));
+        let Some(item) = item.or_else(|| self.current_item()) else {
+            return;
+        };
+        if self.open_case(&item).is_some() {
             return self.inform(t!("bar.case_visible"), cx);
         }
-        self.decide_current(Command::StayVisible, cx);
+        self.decide_about(item, Command::StayVisible, cx);
     }
 
     /// Spam, or not spam where the mail stands as spam.

@@ -106,6 +106,10 @@ impl ListPane {
                 cx.notify();
             });
         });
+        let groups = cx.listener(|this, _, _, cx| {
+            this.session
+                .update(cx, |session, cx| session.show_groups(None, cx));
+        });
         let id = gpui::SharedString::from(format!("quiet {day}"));
         side_line(style, cx)
             .border_b_1()
@@ -123,6 +127,7 @@ impl ListPane {
                     .truncate()
                     .child(plural("list.quiet", count as u64)),
             )
+            .child(TextLink::new("quiet-groups", t!("groups.link"), groups))
             .child(TextLink::new(id, label, toggle))
             .into_any_element()
     }

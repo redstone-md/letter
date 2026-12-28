@@ -80,6 +80,15 @@ pub trait Area: Sync {
     fn current_message(&self, _session: &Session) -> Option<MessageId> {
         None
     }
+
+    /// On one of `pages`: the newest mail of a line that stands for many. Only
+    /// decisions about all mail like it may use it.
+    fn current_group(&self, _session: &Session) -> Option<MessageId> {
+        None
+    }
+
+    /// Mail came or was decided about, whatever page is shown.
+    fn mail_changed(&self, _session: &mut Session, _cx: &mut Context<Session>) {}
 }
 
 /// Later ones float above earlier ones.

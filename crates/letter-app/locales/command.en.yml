@@ -164,6 +164,8 @@ command:
     done: "finish close complete"
     later: "snooze remind postpone"
     needs_me: "case todo raise"
+    quiet: "mute hide silence preview"
+    groups: "notices newsletters quiet series"
     stay_visible: "keep quiet"
     spam: "junk"
     why: "reason explain"

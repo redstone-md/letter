@@ -19,6 +19,8 @@ pub enum Decision {
     Later,
     NeedsMe,
     StayVisible,
+    /// Asks first what would become quiet.
+    Quiet,
     Spam,
 }
 
@@ -30,6 +32,7 @@ impl Decision {
             Self::Later => "act.later",
             Self::NeedsMe => "act.needs_me",
             Self::StayVisible => "act.stay_visible",
+            Self::Quiet => "act.quiet",
             Self::Spam => "act.spam",
         };
         t!(key).into_owned().into()
@@ -41,6 +44,7 @@ impl Decision {
             Self::Later => "L",
             Self::NeedsMe => "N",
             Self::StayVisible => "S",
+            Self::Quiet => "Q",
             Self::Spam => "B",
         }
     }
@@ -51,6 +55,7 @@ impl Decision {
             Self::Later => IconName::Clock,
             Self::NeedsMe => IconName::Bookmark,
             Self::StayVisible => IconName::Eye,
+            Self::Quiet => IconName::Bell,
             Self::Spam => IconName::Spam,
         }
     }
@@ -61,6 +66,7 @@ impl Decision {
             Self::Later => session.ask_about_current(Asking::UntilWhen, cx),
             Self::NeedsMe => session.raise_current(cx),
             Self::StayVisible => session.keep_current_visible(cx),
+            Self::Quiet => session.ask_quiet_current(cx),
             Self::Spam => session.judge_current(cx),
         }
     }
