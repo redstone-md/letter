@@ -25,8 +25,10 @@ async fn undecided_mail_that_the_provider_deleted_stays_and_can_be_put_back() {
     let opened = mailbox.store.message(before.id).expect("the message");
     assert!(opened.body.contains("Body of Undecided"), "{}", opened.body);
 
+    // Mail to oneself may be a copy of sent mail, which names its blind copies.
+    let own_copy = [b"Bcc: hidden@example.net\r\n", kept.as_slice()].concat();
     Outbox::new(mailbox.store.clone())
-        .restore_to_inbox(account, credential, &kept)
+        .restore_to_inbox(account, credential, &own_copy)
         .await
         .expect("a restored message");
     mailbox.synchronize().await;
@@ -37,4 +39,7 @@ async fn undecided_mail_that_the_provider_deleted_stays_and_can_be_put_back() {
     assert_eq!((after[0].id, &after[0].key), (before.id, &before.key));
     assert!(after[0].state.uid.is_some() && after[0].state.uid != before.state.uid);
     assert!(!after[0].state.seen);
+    let restored = server.sources("");
+    assert_eq!(restored.len(), 1);
+    assert!(!restored[0].contains("hidden@example.net"));
 }

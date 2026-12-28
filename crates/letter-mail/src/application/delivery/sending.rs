@@ -7,6 +7,7 @@ use crate::{
     application::{off_thread::with_store, outbox::keep_sent},
     domain::{draft::Draft, error::MailError, folder::FolderRole, outgoing::SentCopies},
     infrastructure::{
+        composing::without_blind_copies,
         imap::{INBOX, ImapConnection},
         smtp::SmtpSender,
     },
@@ -58,7 +59,8 @@ impl Outbox {
     }
 
     /// Puts a kept message back into the inbox of the server, unread, after the
-    /// provider deleted it. The next synchronisation brings it here.
+    /// provider deleted it. The next synchronisation brings it here. The blind
+    /// copies of a message sent from here stay on this computer.
     pub async fn restore_to_inbox(
         &self,
         account: &Account,
@@ -66,7 +68,9 @@ impl Outbox {
         raw: &[u8],
     ) -> Result<(), MailError> {
         let mut connection = ImapConnection::open(&account.imap, credential).await?;
-        connection.append_unread(INBOX, raw).await?;
+        connection
+            .append_unread(INBOX, &without_blind_copies(raw))
+            .await?;
         connection.close().await;
         Ok(())
     }

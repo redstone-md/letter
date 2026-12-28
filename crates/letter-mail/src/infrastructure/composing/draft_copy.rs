@@ -1,22 +1,14 @@
 //! A draft as a message for the Drafts folder, readable by other programs.
 
 use letter_accounts::Account;
-use letter_core::{Address, MessageKey};
-use lettre::message::{
-    Mailbox, Message,
-    header::{Bcc, Cc, To},
-};
+use letter_core::MessageKey;
 
-use super::MimeComposer;
+use super::{DraftCopy, MimeComposer, mailbox};
 use crate::domain::{
     draft::{Draft, Original},
     error::MailError,
     stored_draft::for_server,
 };
-
-/// The encoder wants a recipient, which a draft may not have yet. It never
-/// reaches the server.
-const NOBODY: &str = "nobody@letter.invalid";
 
 /// Headers that somebody writes in a draft, and the moment it was saved.
 /// Servers add others.
@@ -35,57 +27,21 @@ impl DraftVersion {
     /// would be lost for whoever goes on writing on another device.
     pub fn of(account: &Account, draft: Draft) -> Result<Self, MailError> {
         let mut draft = for_server(draft);
-        let [to, cc, bcc] = [&mut draft.to, &mut draft.cc, &mut draft.bcc].map(mailboxes);
-        draft.to = vec![Address::new("", NOBODY)];
-        draft.cc = Vec::new();
-        draft.bcc = Vec::new();
-        let mut message = match MimeComposer::encode(account, &draft) {
-            Ok(message) => message,
+        for people in [&mut draft.to, &mut draft.cc, &mut draft.bcc] {
+            people.retain(|person| mailbox(person).is_ok());
+        }
+        let DraftCopy { rfc_id, raw } = match MimeComposer.draft_copy(account, &draft) {
+            Ok(copy) => copy,
             Err(error) => {
                 tracing::debug!(%error, "a draft is uploaded as plain text");
-                MimeComposer::encode(account, &plain(draft))?
+                MimeComposer.draft_copy(account, &plain(draft))?
             }
         };
-        set_people(&mut message, to, cc, bcc);
-        let rfc_id = message
-            .headers()
-            .get_raw("Message-ID")
-            .map(|id| id.trim_matches(['<', '>', ' ']).to_owned())
-            .ok_or_else(|| MailError::InvalidDraft("it has no Message-ID".into()))?;
-        let raw = message.formatted();
         Ok(Self {
             rfc_id,
             digest: version_digest(&raw),
             raw,
         })
-    }
-}
-
-fn mailboxes(people: &mut Vec<Address>) -> Vec<Mailbox> {
-    let people = std::mem::take(people);
-    people
-        .iter()
-        .filter_map(|person| MimeComposer::mailbox(person).ok())
-        .collect()
-}
-
-fn set_people(message: &mut Message, to: Vec<Mailbox>, cc: Vec<Mailbox>, bcc: Vec<Mailbox>) {
-    let headers = message.headers_mut();
-    headers.remove::<To>();
-    if !to.is_empty() {
-        headers.set(To::from(
-            to.into_iter().collect::<lettre::message::Mailboxes>(),
-        ));
-    }
-    if !cc.is_empty() {
-        headers.set(Cc::from(
-            cc.into_iter().collect::<lettre::message::Mailboxes>(),
-        ));
-    }
-    if !bcc.is_empty() {
-        headers.set(Bcc::from(
-            bcc.into_iter().collect::<lettre::message::Mailboxes>(),
-        ));
     }
 }
 
@@ -139,6 +95,7 @@ pub(crate) fn version_digest(raw: &[u8]) -> String {
 #[cfg(test)]
 mod tests {
     use letter_accounts::{Endpoint, Security};
+    use letter_core::Address;
 
     use super::*;
     use crate::domain::{draft::OriginalText, message::AttachedFile};
@@ -179,6 +136,6 @@ mod tests {
         ] {
             assert!(raw.contains(word), "{word}: {raw}");
         }
-        assert!(!raw.contains("scan.pdf") && !raw.contains(NOBODY) && !raw.contains("\nTo:"));
+        assert!(!raw.contains("scan.pdf") && !raw.contains("\nTo:"));
     }
 }
