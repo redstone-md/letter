@@ -13,9 +13,10 @@ use futures::channel::{
 
 use crate::{
     engine::PageEngine,
-    look::{Look, has_quotes},
+    look::Look,
     outline::Outline,
     phrase::Phrase,
+    quotes::has_quotes,
     resources::PictureLoader,
     worker::{Command, Question, Worker},
 };
@@ -94,7 +95,8 @@ pub enum PageEvent {
     /// Where the marks stand, one area for each line. Words that the page does
     /// not show have none.
     Marked(Vec<(u64, Vec<Area>)>),
-    /// The page cannot be drawn; its text version still can.
+    /// The page cannot be drawn or takes too long; its text version can still
+    /// be shown. Nothing that was asked of the page is answered after it.
     Failed,
 }
 
@@ -118,10 +120,13 @@ impl Page {
     /// Height of a tile in logical pixels.
     pub const TILE: f32 = 400.;
 
+    /// Fails without a thread to spare, and while pages that take too long keep
+    /// the computer busy. The text version can still be shown.
     pub fn open(
         source: PageSource,
         engine: &Arc<PageEngine>,
     ) -> std::io::Result<(Self, UnboundedReceiver<PageEvent>)> {
+        engine.patience.check()?;
         let (commands, received) = mpsc::channel();
         let (events, updates) = unbounded();
         let sender = commands.clone();

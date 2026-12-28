@@ -196,6 +196,8 @@ fn a_name_cannot_pose_as_an_address_or_turn_the_line() {
         "x@evil.example"
     );
     assert_eq!(shown("Host\u{202e} Nord <x@evil.example>"), "Host Nord");
+    let hidden = "Ho\u{61c}st\u{ad} \u{e0041}No\u{180e}rd\u{206a} <x@evil.example>";
+    assert_eq!(shown(hidden), "Host Nord");
 }
 
 #[test]

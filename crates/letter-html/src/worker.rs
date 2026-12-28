@@ -1,3 +1,5 @@
+mod pointing;
+
 use std::{
     collections::HashMap,
     ops::Range,
@@ -115,7 +117,12 @@ impl<'a> Worker<'a> {
     }
 
     fn work(&mut self, received: &Receiver<Command>) -> Result<(), PageError> {
+        let mut first = None;
         loop {
+            let effort = self.engine.patience.begin(self.events);
+            if let Some(command) = first.take() {
+                self.take(command);
+            }
             // Everything that waits is taken first, so that a burst of
             // resizes or pointer moves costs one drawing.
             loop {
@@ -127,12 +134,17 @@ impl<'a> Worker<'a> {
             }
             self.lay_out()?;
             self.answer();
-            if self.draw_next() {
+            let has_drawn = self.draw_next();
+            if effort.was_given_up() {
+                return Ok(());
+            }
+            drop(effort);
+            if has_drawn {
                 continue;
             }
             match received.recv() {
                 Ok(Command::Close) | Err(_) => return Ok(()),
-                Ok(command) => self.take(command),
+                Ok(command) => first = Some(command),
             }
         }
     }
@@ -179,13 +191,13 @@ impl<'a> Worker<'a> {
     fn lay_out(&mut self) -> Result<(), PageError> {
         let refresh = std::mem::take(&mut self.needs_layout);
         match (self.next_look.take(), &mut self.page) {
-            (Some(look), Some(page)) if page.can_resize_to(&look) => page.resize(look),
+            (Some(look), Some(page)) if page.can_resize_to(&look) => page.resize(look)?,
             (Some(look), _) => {
                 let commands = self.commands.clone();
                 let page = PageDocument::parse(&self.source, look, self.engine, commands)?;
                 self.page = Some(page);
             }
-            (None, Some(page)) if refresh => page.lay_out(),
+            (None, Some(page)) if refresh => page.lay_out()?,
             _ => return Ok(()),
         }
         self.revision += 1;
@@ -254,46 +266,5 @@ impl<'a> Worker<'a> {
             self.emit(PageEvent::Tile(tile));
         }
         true
-    }
-
-    fn point(&mut self, pointer: Pointer) {
-        let Some(page) = &mut self.page else {
-            return;
-        };
-        match pointer {
-            Pointer::Move(x, y) => {
-                let link = page.link_at(x, y);
-                self.hover(link);
-            }
-            Pointer::Leave => self.hover(None),
-            Pointer::Down(x, y) => {
-                self.pressed = page.link_at(x, y);
-                if page.select_from(x, y) {
-                    self.revision += 1;
-                }
-            }
-            Pointer::Drag(x, y) => {
-                if page.select_to(x, y) {
-                    self.revision += 1;
-                }
-            }
-            Pointer::Up(x, y) => {
-                let link = page.link_at(x, y);
-                let pressed = self.pressed.take();
-                if let Some(link) = link
-                    && pressed.as_ref() == Some(&link)
-                    && page.selected_text().is_none()
-                {
-                    self.emit(PageEvent::Open(link));
-                }
-            }
-        }
-    }
-
-    fn hover(&mut self, link: Option<String>) {
-        if self.hovered != link {
-            self.hovered.clone_from(&link);
-            self.emit(PageEvent::Hover(link));
-        }
     }
 }

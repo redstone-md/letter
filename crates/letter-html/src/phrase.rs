@@ -2,6 +2,8 @@
 
 use std::ops::Range;
 
+use letter_core::is_invisible;
+
 /// Words of a text, kept in a form in which they are found again in another
 /// rendering of it: letter case, line breaks and invisible characters differ
 /// between what the rules read and what a page shows.
@@ -98,13 +100,6 @@ impl Folded {
             .get(at(range.end.checked_sub(1)?).checked_sub(1)?)?;
         Some(first.1.start..last.1.end)
     }
-}
-
-pub(crate) fn is_invisible(letter: char) -> bool {
-    matches!(
-        letter,
-        '\u{ad}' | '\u{200b}'..='\u{200f}' | '\u{2060}' | '\u{feff}'
-    )
 }
 
 #[cfg(test)]

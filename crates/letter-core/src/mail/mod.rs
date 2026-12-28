@@ -12,5 +12,6 @@ pub mod mail_kind;
 pub mod message_key;
 pub mod place;
 pub mod public_provider;
+pub mod signs;
 pub mod text;
 pub mod trace;

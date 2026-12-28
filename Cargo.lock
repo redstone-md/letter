@@ -4265,6 +4265,7 @@ dependencies = [
  "futures",
  "image",
  "kurbo",
+ "letter-core",
  "peniko",
  "reqwest",
  "stylo",

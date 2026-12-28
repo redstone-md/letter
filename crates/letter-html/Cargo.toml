@@ -19,6 +19,7 @@ data-url.workspace = true
 futures.workspace = true
 image.workspace = true
 kurbo.workspace = true
+letter-core.workspace = true
 peniko.workspace = true
 reqwest.workspace = true
 stylo.workspace = true

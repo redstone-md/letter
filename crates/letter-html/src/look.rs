@@ -1,3 +1,5 @@
+use crate::quotes;
+
 /// Colours as `0xRRGGBB`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PageColors {
@@ -58,14 +60,6 @@ const BASE: &str = "
     blockquote { margin: 8px 0; padding-left: 12px; border-left: 2px solid #b9c2d3; }
 ";
 
-/// Earlier messages that mail clients repeat below an answer.
-const QUOTES: &str = "
-    .gmail_quote, .gmail_quote_container, .yahoo_quoted, .moz-cite-prefix,
-    blockquote[type=cite], #appendonsend ~ *, #divRplyFwdMsg, #divRplyFwdMsg ~ *,
-    #mail-editor-reference-message-container
-        { display: none !important; }
-";
-
 /// Whether the sender chose colours. Such a message is shown on white paper:
 /// recolouring half of a design makes text unreadable.
 pub(crate) fn is_designed(markup: &str) -> bool {
@@ -73,20 +67,6 @@ pub(crate) fn is_designed(markup: &str) -> bool {
     ["background", "bgcolor", "color:", "color=", "color :"]
         .iter()
         .any(|sign| markup.contains(sign))
-}
-
-pub(crate) fn has_quotes(markup: &str) -> bool {
-    [
-        "gmail_quote",
-        "yahoo_quoted",
-        "moz-cite-prefix",
-        "type=\"cite\"",
-        "appendonsend",
-        "divRplyFwdMsg",
-        "mail-editor-reference-message-container",
-    ]
-    .iter()
-    .any(|sign| markup.contains(sign))
 }
 
 impl Look {
@@ -111,7 +91,7 @@ impl Look {
             body {{ margin: {margin}; color: #{text:06x}; line-height: {line_height};
                 font-family: '{family}', sans-serif; font-size: {size}px; }}
             a:any-link {{ color: #{link:06x}; }}",
-            quotes = if hides_quotes { QUOTES } else { "" },
+            quotes = if hides_quotes { quotes::HIDDEN } else { "" },
             family = self.font_family,
             size = self.font_size,
         )
