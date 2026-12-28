@@ -22,7 +22,7 @@ impl Failure {
 }
 
 impl FailureKind {
-    fn of(error: &MailError) -> Self {
+    pub fn of(error: &MailError) -> Self {
         match error {
             MailError::Busy { kind, .. } => *kind,
             MailError::Authentication(words) => Self::of_login(words),

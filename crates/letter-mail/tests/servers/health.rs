@@ -44,6 +44,31 @@ async fn a_folder_that_cannot_be_opened_does_not_stop_the_others() {
 
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs Dovecot and root"]
+async fn mail_that_a_rule_moves_to_a_new_folder_is_found_there() {
+    let server = Dovecot::start();
+    let mailbox = Mailbox::new(server.port, 1);
+    mailbox.synchronize().await;
+    server.deliver("1.a.test", &letter("a", "The invoice"));
+    let mut pace = quick();
+    // Nothing but the mail that left asks for the folders again.
+    pace.others = Duration::from_secs(3600);
+    let _running = mailbox.start(PASSWORD, pace);
+    soon("the mail is in the inbox", LIMIT, || {
+        mailbox.list(FolderRole::Inbox).len() == 1
+    })
+    .await;
+
+    server.move_to_new_folder("1.a.test", "Hosting");
+
+    soon("the mail is in the new folder", LIMIT, || {
+        let moved = mailbox.list(FolderRole::Other);
+        moved.iter().any(|mail| mail.state.uid.is_some())
+    })
+    .await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs Dovecot and root"]
 async fn a_silent_server_is_not_read_after_two_minutes_and_comes_back_by_itself() {
     let server = Dovecot::start();
     let line = Proxy::before(server.port).await;

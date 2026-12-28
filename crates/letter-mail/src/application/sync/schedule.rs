@@ -15,6 +15,7 @@ pub struct Pace {
     pub inbox: Duration,
     /// Lost mail is looked for in spam, answers in sent mail.
     pub spam_and_sent: Duration,
+    /// Also the list of folders.
     pub others: Duration,
     /// Waits after failures, one after another; the last one repeats.
     pub retries: Vec<Duration>,
@@ -24,8 +25,7 @@ pub struct Pace {
     pub daily_bytes: u64,
     /// Rest between two batches of the oldest mail.
     pub breather: Duration,
-    /// The working connection is replaced after this time. Each new one lists
-    /// the folders again.
+    /// The working connection is replaced after this time.
     pub renewal: Duration,
 }
 

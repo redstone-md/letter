@@ -1,7 +1,7 @@
 //! The connection that works: it reads folders when they are due, and does
 //! the rest in turn when the server allows no other.
 
-use std::sync::Arc;
+use std::{collections::VecDeque, sync::Arc};
 
 use chrono::Utc;
 use tokio::sync::Mutex;
@@ -91,9 +91,11 @@ impl Worker {
         if due.is_empty() {
             due = shift.folders.clone();
         }
+        due.extend(shift.unread_folders(&due));
         // The inbox comes first: it is what the user is waiting for.
         due.sort_by_key(|folder| folder.role != FolderRole::Inbox);
-        for folder in due {
+        let mut due = VecDeque::from(due);
+        while let Some(folder) = due.pop_front() {
             let (name, role) = (&folder.remote_name, folder.role);
             let inbox_due = shift.schedule.due(INBOX);
             let is_inbox_waiting = || {
@@ -129,13 +131,21 @@ impl Worker {
             };
             match read {
                 Ok(pass) if pass.is_broken_off => return,
-                Ok(_) => {
+                Ok(pass) => {
                     let wait = self.pace.interval(role, self.signals.is_watched());
                     shift.schedule.succeeded(name, after(Utc::now(), wait));
                     self.book.succeeded(name, role).await;
                     if role == FolderRole::Inbox {
                         // Its history is what the first look shows.
                         self.signals.history.notify_one();
+                    }
+                    if pass.has_lost && role == FolderRole::Inbox {
+                        // Perhaps a rule moved it to a folder nobody knows yet.
+                        if let Err(error) = self.look_for_folders(shift).await {
+                            return self.account_failed(shift, &error).await;
+                        }
+                        let waiting: Vec<_> = due.iter().cloned().collect();
+                        due.extend(shift.unread_folders(&waiting));
                     }
                 }
                 Err(error) => {
@@ -178,21 +188,35 @@ impl Worker {
             match rested.check().await {
                 Ok(()) => {
                     shift.connection = Some(rested);
-                    return Ok(());
+                    if Utc::now() < after(shift.listed_at, self.pace.others) {
+                        return Ok(());
+                    }
+                    return self.look_for_folders(shift).await;
                 }
                 Err(error) => tracing::debug!(%error, "a resting connection has ended"),
             }
         }
-        let mut connection = self.connections.open().await?;
+        shift.connection = Some(self.connections.open().await?);
+        shift.connected_at = Utc::now();
+        self.look_for_folders(shift).await?;
+        shift.refusals = 0;
+        Ok(())
+    }
+
+    /// Asks which folders there are now. One that is new is due at once.
+    async fn look_for_folders(&self, shift: &mut Shift) -> Result<(), MailError> {
+        // Dropped when an error follows: it may have come from the line.
+        let Some(mut connection) = shift.connection.take() else {
+            return Ok(());
+        };
         let folders = connection.folders().await?;
         // The listing may have been cut short; only a living connection
         // proves that a missing folder is gone.
         connection.check().await?;
         self.forget_missing(&folders).await?;
-        shift.refusals = 0;
         shift.folders = folders;
         shift.connection = Some(connection);
-        shift.connected_at = Utc::now();
+        shift.listed_at = Utc::now();
         Ok(())
     }
 

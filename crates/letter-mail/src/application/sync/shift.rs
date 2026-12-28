@@ -8,6 +8,8 @@ pub(super) struct Shift {
     pub connection: Option<ImapConnection>,
     pub connected_at: DateTime<Utc>,
     pub folders: Vec<RemoteFolder>,
+    /// When the server was last asked for its folders.
+    pub listed_at: DateTime<Utc>,
     pub schedule: Schedule,
     /// The account as a whole is not asked before this moment.
     pub not_before: Option<DateTime<Utc>>,
@@ -23,6 +25,7 @@ impl Shift {
             connection: None,
             connected_at: DateTime::default(),
             folders: Vec::new(),
+            listed_at: DateTime::default(),
             schedule: Schedule::default(),
             not_before: None,
             refusals: 0,
@@ -41,8 +44,19 @@ impl Shift {
         self.clock = ClockMark::now();
     }
 
-    /// Everything is due now, whatever failed before.
+    /// Folders that were never read and are not among `known`.
+    pub fn unread_folders(&self, known: &[RemoteFolder]) -> Vec<RemoteFolder> {
+        let folders = self.folders.iter().filter(|folder| {
+            let name = &folder.remote_name;
+            self.schedule.due(name).is_none() && !known.iter().any(|it| it.remote_name == *name)
+        });
+        folders.cloned().collect()
+    }
+
+    /// Everything is due now, whatever failed before, and folders that came
+    /// since are looked for.
     pub fn start_over(&mut self) {
+        self.listed_at = DateTime::default();
         self.not_before = None;
         self.schedule.call_all();
     }

@@ -96,17 +96,23 @@ impl Need {
 
 type Filter = fn(FolderRole) -> bool;
 
+fn is_pile(role: FolderRole) -> bool {
+    use FolderRole::{Drafts, Sent, Spam, Trash};
+    !matches!(role, Sent | Drafts | Trash | Spam)
+}
+
 /// Lays out the steps for folders that need them.
 pub(super) fn steps(folders: &[(LocalFolder, String, Need)]) -> VecDeque<Step> {
-    use FolderRole::{Drafts, Inbox, Sent, Spam, Trash};
-    let order: [(Reading, Filter); 6] = [
+    use FolderRole::{Inbox, Sent, Spam, Trash};
+    let order: [(Reading, Filter); 8] = [
         (Reading::FirstLook, |role| role == Inbox),
         // Sent mail proves what was answered and who is known.
         (Reading::EarlyHeaders, |role| role == Sent),
-        (Reading::Pile, |role| !matches!(role, Sent | Drafts | Trash)),
-        (Reading::PileText, |role| {
-            !matches!(role, Sent | Drafts | Trash)
-        }),
+        // Little, and somebody may miss a mail that lies there.
+        (Reading::Pile, |role| role == Spam),
+        (Reading::PileText, |role| role == Spam),
+        (Reading::Pile, is_pile),
+        (Reading::PileText, is_pile),
         (Reading::Recent, |role| !matches!(role, Spam | Trash)),
         (Reading::Rest, |_| true),
     ];
@@ -139,7 +145,6 @@ mod tests {
         let now = Utc::now();
         let need = |compared_at| {
             let coverage = FolderCoverage {
-                folder: FolderId(1),
                 remote: RemoteCounts {
                     total: 9,
                     uid_next: 10,
@@ -147,13 +152,37 @@ mod tests {
                     ..RemoteCounts::default()
                 },
                 local: 8,
-                without_text: 0,
-                oldest: None,
+                ..FolderCoverage::nothing_of(FolderId(1))
             };
             Need::of(&coverage, now)
         };
 
         assert_eq!(need(now), None);
         assert_eq!(need(now + TimeDelta::days(30)), Some(Need::Everything));
+    }
+
+    #[test]
+    fn sent_mail_and_spam_come_before_the_pile_of_the_inbox() {
+        let of = |id, role| {
+            let folder = LocalFolder {
+                account: letter_accounts::AccountId::from_address("mira@host.example"),
+                id: FolderId(id),
+                role,
+            };
+            (folder, String::new(), Need::Everything)
+        };
+        let folders = [
+            of(1, FolderRole::Inbox),
+            of(2, FolderRole::Spam),
+            of(3, FolderRole::Sent),
+        ];
+        let steps = steps(&folders);
+        let first = |role, reading| {
+            let found = |step: &Step| step.folder.role == role && step.reading == reading;
+            steps.iter().position(found).expect("a step")
+        };
+        let pile = first(FolderRole::Inbox, Reading::Pile);
+        assert!(first(FolderRole::Sent, Reading::EarlyHeaders) < pile);
+        assert!(first(FolderRole::Spam, Reading::PileText) < pile);
     }
 }

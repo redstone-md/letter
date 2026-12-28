@@ -70,6 +70,21 @@ impl Dovecot {
             .collect()
     }
 
+    /// Moves a message of the inbox to a folder that was not there before, as a
+    /// rule on the server would.
+    pub fn move_to_new_folder(&self, name: &str, folder: &str) {
+        let folder = self.mail().join(format!(".{folder}"));
+        fs::create_dir(&folder).expect("a folder");
+        allow_all(&folder);
+        for part in ["cur", "new", "tmp"] {
+            fs::create_dir(folder.join(part)).expect("a folder");
+            allow_all(&folder.join(part));
+        }
+        for file in self.files_of(name) {
+            fs::rename(file, folder.join("new").join(name)).expect("a move");
+        }
+    }
+
     /// Makes a folder that the server lists and cannot open.
     pub fn add_closed_folder(&self, name: &str) {
         let folder = self.mail().join(format!(".{name}"));

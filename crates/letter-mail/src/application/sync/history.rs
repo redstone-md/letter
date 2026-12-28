@@ -135,6 +135,11 @@ impl History {
             if self.is_paused().await {
                 return Ok(Advance::Paused);
             }
+            if self.pass.take_urgent() {
+                // What was read of the old plan is here and is not read again.
+                self.state.steps.clear();
+                self.state.task = None;
+            }
             if self.state.task.is_none() {
                 let Some(step) = self.state.steps.pop_front() else {
                     if self.is_over()? {

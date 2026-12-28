@@ -131,6 +131,19 @@ pub struct FolderCoverage {
     pub oldest: Option<DateTime<Utc>>,
 }
 
+impl FolderCoverage {
+    /// Of a folder that was never looked at.
+    pub fn nothing_of(folder: FolderId) -> Self {
+        Self {
+            folder,
+            remote: RemoteCounts::default(),
+            local: 0,
+            without_text: 0,
+            oldest: None,
+        }
+    }
+}
+
 /// What the server said about a folder.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct RemoteCounts {

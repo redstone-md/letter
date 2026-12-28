@@ -1,6 +1,12 @@
 //! One pass over one folder: what is new, what changed, what is gone.
 
-use std::{collections::HashMap, sync::Arc};
+use std::{
+    collections::HashMap,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
+};
 
 use chrono::Utc;
 use letter_accounts::AccountId;
@@ -17,7 +23,7 @@ use crate::{
     },
     domain::{
         error::MailError,
-        folder::FolderId,
+        folder::{FolderId, FolderRole},
         health::{FolderCoverage, RemoteCounts},
         placement::Origin,
     },
@@ -41,6 +47,8 @@ pub(crate) struct Pass {
     pub older: Vec<u32>,
     /// It gave way before the end. The next pass finds the rest new again.
     pub is_broken_off: bool,
+    /// Messages that were here have left the folder.
+    pub has_lost: bool,
 }
 
 pub(crate) struct FolderPass {
@@ -48,6 +56,9 @@ pub(crate) struct FolderPass {
     careful: CarefulReader,
     stand_ins: StandIns,
     observer: Arc<dyn SyncObserver>,
+    /// Sent mail or spam was looked at for the first time. Its history comes
+    /// before most of what is planned.
+    has_urgent: AtomicBool,
 }
 
 impl FolderPass {
@@ -57,7 +68,12 @@ impl FolderPass {
             stand_ins: StandIns::new(store.clone(), ingest),
             store,
             observer,
+            has_urgent: AtomicBool::new(false),
         }
+    }
+
+    pub fn take_urgent(&self) -> bool {
+        self.has_urgent.swap(false, Ordering::Relaxed)
     }
 
     /// Whether the last error came from the search for a message that cannot
@@ -95,6 +111,7 @@ impl FolderPass {
             },
             older: Vec::new(),
             is_broken_off: false,
+            has_lost: false,
         };
         let last = self.coverage(account, id)?;
         let unseen = asked.and_then(|status| status.unseen).map(u64::from);
@@ -138,6 +155,7 @@ impl FolderPass {
             }
         }
         let comparison = Comparison::of(&listed, &known, is_whole);
+        pass.has_lost = comparison.known.iter().any(|uid| !listed.contains_key(uid));
         self.reconcile(id, comparison.known, &listed).await?;
         // Flags of older messages. Only some servers can tell which changed.
         if !is_first && !is_whole && before.modseq > 0 && status.modseq > Some(before.modseq) {
@@ -212,6 +230,9 @@ impl FolderPass {
             store.save_remote_counts(id, &counts)
         })
         .await?;
+        if is_first && matches!(remote.role, FolderRole::Sent | FolderRole::Spam) {
+            self.has_urgent.store(true, Ordering::Relaxed);
+        }
         pass.older = older;
         Ok(pass)
     }
@@ -248,13 +269,7 @@ impl FolderPass {
         Ok(covered
             .into_iter()
             .find(|coverage| coverage.folder == id)
-            .unwrap_or(FolderCoverage {
-                folder: id,
-                remote: RemoteCounts::default(),
-                local: 0,
-                without_text: 0,
-                oldest: None,
-            }))
+            .unwrap_or_else(|| FolderCoverage::nothing_of(id)))
     }
 
     /// Applies the flags of `listed` and drops those of `known` that are not
