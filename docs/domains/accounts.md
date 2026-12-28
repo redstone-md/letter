@@ -99,5 +99,8 @@ shown as not read. The first look follows, see `start` in
 Passwords are not imported: both clients encrypt them for themselves.
 Accounts of other kinds, such as POP3, are listed as skipped.
 
+The mailboxes stand in the order of the other program, whichever server answers first.
+Accounts can be moved up and down on their page.
+
 To support another client, implement `MailClientImporter` in `letter-import`
 and add it to `ImportService`.

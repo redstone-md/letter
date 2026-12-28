@@ -117,6 +117,19 @@ button in its header switches to text. Chats always show text.
 A page is drawn in strips of 400 pixels, and only strips near the visible part
 are kept. SVG pictures are not shown.
 
+## Writing
+
+- **Drafts.** A new message is saved two seconds after the last key and when its sheet
+  closes. Drafts live in `work.db` on this computer only, stand first in Drafts with
+  "only here", and are not copied to the server. A reply that is not sent is not kept.
+- **Sender.** A new message leaves from the address chosen for new mail in Accounts, or
+  from the first mailbox. The sheet offers every address of the user; a pattern such as
+  `*@example.com` is not offered. A reply leaves from the mailbox that got the mail.
+- **People.** Suggestions come from stored mail, those the user wrote to first.
+- **After sending.** The line above a reply says what becomes of its case. A case that
+  asks for more than a mail, such as a form in a panel, stays open. When the end is taken
+  back, the copy in Sent does not close the case again.
+
 ## Changes
 
 `Outbox` changes the server first and the store second when moving, because a

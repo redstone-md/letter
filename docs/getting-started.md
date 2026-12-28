@@ -76,6 +76,12 @@ Letters act outside of text fields, and on every keyboard layout. When several
 letters come as fast as typing, Letter takes back what they did and offers to
 search for the word.
 
+## Known limits
+
+On Linux with X11 the window library wakes 63 times a second to look for events, also
+while nothing happens. That costs about 0 % of a processor and draws no frame. It is
+part of GPUI and cannot be switched off from here.
+
 ## Checks
 
 ```bash
