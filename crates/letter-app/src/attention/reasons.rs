@@ -18,6 +18,8 @@ pub fn reason_words(reason: &Reason) -> String {
         ReasonValue::TimesWritten(times) => plural("reason.times_written", u64::from(*times)),
         ReasonValue::Undecided { times } => t!("reason.undecided", times = times).into_owned(),
         ReasonValue::OpenFor { minutes, usual } => open_words(*minutes, *usual),
+        ReasonValue::Flapping { starts } => plural("reason.flapping", u64::from(*starts)),
+        ReasonValue::ManyAtOnce { objects } => plural("reason.many_at_once", u64::from(*objects)),
         ReasonValue::NotDelivered(answer) => {
             let answer = first_line(answer);
             t!("reason.not_delivered", reason = answer).into_owned()
