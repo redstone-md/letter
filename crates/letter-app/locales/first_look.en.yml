@@ -64,7 +64,7 @@ first_look:
     reading_part: "reading, %{percent} %"
     paused: "paused"
     retry: "next try at %{time}"
-    sign_in: "sign-in missing"
+    sign_in: "no sign-in"
     refused: "sign-in refused"
     not_read: "not read"
     waiting: "in the queue"

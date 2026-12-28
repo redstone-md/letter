@@ -69,6 +69,9 @@ Tokio runtime and applies the result on the interface thread. `MailGateway`
 separates changes that must reach a server (`OnlineGateway`) from the demo
 (`LocalGateway`).
 
+`BoardReader` reads the first cases alone at the start, so that they do not wait for
+the rest. While mail streams in, the board is read again at most a quarter of the time.
+
 Lists are read from SQLite off the interface thread. Moving, starring and
 deleting change the visible list at once; the server is told afterwards, and
 the list is read again if that fails.
@@ -139,7 +142,8 @@ no frame.
 3. Every one of these writes may be repeated. `Repair` finishes what a crash
    interrupted: messages without a place, alerts that did not go out, cases and
    places that differ. It runs at the start and every hour, when `Balance`
-   counts whether each received message has a place.
+   counts whether each received message has a place. What it judges again is stored in
+   batches: `work.db` first, then the marks in `mail.db`.
 4. `Caretaker` does this work, one thing after another, and brings put-away
    items back. Copies are fetched beside it, because a server may be slow. What
    synchronisation and the caretaker report changes `Session`, which reloads the

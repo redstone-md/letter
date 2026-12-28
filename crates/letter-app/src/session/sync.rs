@@ -12,7 +12,7 @@ use letter_mail::{AccountSync, Pace, SyncEvent, SyncObserver, SyncServices, Sync
 use rust_i18n::t;
 use tokio::{sync::mpsc as errands, task::JoinHandle};
 
-use super::{Session, notices::Notice, refreshing::Refreshing};
+use super::{Session, refreshing::Refreshing};
 use crate::app::{
     presence::FileTrouble,
     triage::{Caretaker, Crew, DeskEvent, Errand, Fault},
@@ -255,7 +255,7 @@ impl Session {
         let work = self.services.work.clone();
         if let Some(version) = work.needed_program() {
             let text = t!("notice.work_read_only", version = version);
-            self.notice = Some(Notice::error(text));
+            self.warn_of_file(text);
         } else if let Some(recovery) = work.recovery() {
             self.tell_trouble(recovery.into());
         } else if self.settings.spam.move_automatically {

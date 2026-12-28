@@ -13,11 +13,13 @@ hand while Letter is closed.
 |---|---|
 | `settings.toml` | Preferences, below |
 | `accounts.toml` | Accounts and servers, without passwords |
+| `*.last.toml` | What the two files above held when Letter could read them last. It is used, and Letter names the line, when a file has a mistake |
+| `*.broken.toml` | A file with a mistake, put aside before Letter wrote a new one |
 | `themes/*.toml` | Your themes |
 | `modules/*/` | [Modules](domains/modules.md) |
-| data: `mail.sqlite3` | Local copy of mail, not encrypted |
+| data: `mail.sqlite3` | Local copy of mail, not encrypted. A damaged one is read again from the servers |
 | data: `work.sqlite3` | Your cases, decisions and everything else that no server has |
-| data: `copies` | Daily copies of `work.sqlite3` |
+| data: `copies` | Daily copies of `work.sqlite3`, of the last seven days with Letter |
 | data: `opened` | Attachments opened in other programs, kept for a week |
 | data: `letter.lock` | Held by the running Letter, so that each data folder has only one |
 | data: `spam.toml` | What the spam filter has learned |

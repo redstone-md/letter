@@ -137,11 +137,11 @@ impl Session {
                 session.tell_trouble(FileTrouble::unreadable(&error, false));
             }
         }
-        if let Some(problem) = session.themes.problems.first() {
-            session.notice = Some(Notice::error(problem));
+        if let Some(problem) = session.themes.problems.first().cloned() {
+            session.warn_of_file(problem);
         }
         if session.services.store.was_rebuilt() {
-            session.notice = Some(Notice::error(t!("notice.mail_rebuilt")));
+            session.warn_of_file(t!("notice.mail_rebuilt"));
         }
         if session.accounts.is_empty() {
             session.page = Page::AddAccount;

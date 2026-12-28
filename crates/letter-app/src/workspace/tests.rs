@@ -7,7 +7,7 @@ use letter_settings::Settings;
 
 use super::{Workspace, key_guard::BURST};
 use crate::{
-    app::{keys::bind_keys, services::Services},
+    app::{keys::bind_keys, presence::FileTrouble, services::Services},
     session::{Page, Session},
 };
 
@@ -69,5 +69,22 @@ fn a_search_opens_its_first_row_and_leads_back(cx: &mut TestAppContext) {
         assert!(session.mail.is_reading);
         session.end_search(cx);
         assert_eq!(session.page, Page::Later);
+    });
+}
+
+#[gpui::test]
+fn each_fault_of_a_file_stands_until_it_was_closed(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    session.update(cx, |session, cx| {
+        session.tell_trouble(FileTrouble::MailLost);
+        session.tell_trouble(FileTrouble::WorkBroken);
+        session.inform("Archived", cx);
+        for trouble in [FileTrouble::MailLost, FileTrouble::WorkBroken] {
+            session.dismiss_notice(cx);
+            let shown = session.notice.as_ref().map(|notice| notice.text.clone());
+            assert_eq!(shown, Some(trouble.words()));
+        }
+        session.dismiss_notice(cx);
+        assert_eq!(session.notice, None);
     });
 }

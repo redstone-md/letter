@@ -79,8 +79,9 @@ search for the word.
 ## Known limits
 
 On Linux with X11 the window library wakes 63 times a second to look for events, also
-while nothing happens. That costs about 0 % of a processor and draws no frame. It is
-part of GPUI and cannot be switched off from here.
+while nothing happens. That costs about 0 % of a processor and draws no frame, but it
+keeps a laptop from sleeping deeply. It is part of GPUI and cannot be switched off from
+here.
 
 ## Checks
 

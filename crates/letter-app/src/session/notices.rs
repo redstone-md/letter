@@ -63,6 +63,8 @@ pub struct Actions {
     number: usize,
     /// How many ways back were kept, without those that typing took back.
     kept: usize,
+    /// Faults of files that the user did not close yet, the first one first.
+    of_files: VecDeque<String>,
 }
 
 impl Session {
@@ -162,8 +164,22 @@ impl Session {
     }
 
     pub fn dismiss_notice(&mut self, cx: &mut Context<Self>) {
-        self.notice = None;
+        let unread = &mut self.actions.of_files;
+        let shown = self.notice.take().map(|notice| notice.text);
+        if shown.is_some() && shown.as_ref() == unread.front() {
+            unread.pop_front();
+        }
+        self.notice = unread.front().map(Notice::error);
         cx.notify();
+    }
+
+    /// Something is wrong with a file. It stands until the user closed it, and
+    /// comes back after the notices of other things.
+    pub(super) fn warn_of_file(&mut self, text: impl Into<String>) {
+        self.actions.of_files.push_back(text.into());
+        if self.notice.is_none() {
+            self.notice = self.actions.of_files.front().map(Notice::error);
+        }
     }
 
     fn announce(&mut self, text: String, can_undo: bool, cx: &mut Context<Self>) {

@@ -3,7 +3,7 @@
 use gpui::{AppContext as _, Context, Window};
 use letter_attention::{Ledger as _, ReturnItem};
 
-use super::{Page, Session, notices::Notice};
+use super::{Page, Session};
 use crate::app::{
     presence::{
         FileTrouble, Target, ToastFault, Way, Wish, Wishes,
@@ -60,7 +60,7 @@ impl Session {
 
     /// Says it in the window now, and on the desktop at the next look.
     pub(crate) fn tell_trouble(&mut self, trouble: FileTrouble) {
-        self.notice = Some(Notice::error(trouble.words()));
+        self.warn_of_file(trouble.words());
         self.presence.untold.push(trouble);
     }
 
