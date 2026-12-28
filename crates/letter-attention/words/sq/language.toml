@@ -8,7 +8,7 @@ letters = "çë"
 # As they stand in a date; masked when two notices are compared.
 months = [
   "janar", "jan", "shkurt", "shk", "mars", "prill", "maj", "qershor", "qer", "korrik", "korr",
-  "gugus", "shtator", "tetor", "nëntor", "dhjetor", "dhj",
+  "gusht", "gus", "shtator", "tetor", "nëntor", "dhjetor", "dhj",
 ]
 weekdays = [
   "hënë", "mërkurë", "enjte", "premte", "shtunë", "diel",
@@ -42,7 +42,7 @@ mail = [
   "pezulluar", "anulimi", "afati", "kujtesë", "konfirmimi", "abonimi", "mbyllur", "fshirë",
   "faturë", "pagesë", "urdhër", "porosi", "kontratë", "dorëzim", "takim", "termin", "vonesë",
   "paralajmërim", "njoftim", "konfirmim", "anulim", "rinovim", "abonim", "skadon", "skaduar",
-  "papaguar", "vërejtje", "afat", "qira", "qiraja", "kredi", "kësti", "kësit", "kartë", "karta",
+  "papaguar", "vërejtje", "afat", "qira", "qiraja", "kredi", "kësti", "këstit", "kartë", "karta",
   "banka", "gjykata", "thirrje", "vendim", "kërkesë", "ankesë", "aplikim", "ofertë", "ofertën",
   "dokument", "dokumentet", "deklaratë", "bashkëngjitur", "përmbledhje", "fjalëkalimi", "hyrje",
   "shkolla", "prindër", "rezervimi", "biletë", "dështoi", "refuzuar", "tatim", "sigurimi",
