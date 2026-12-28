@@ -7,6 +7,15 @@ trust = "partial"
 relatives = ["nb"]
 # Languages that Letter does not have look like this one.
 has_lookalikes = true
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "januar", "jan", "februar", "feb", "marts", "april", "apr", "maj", "juni", "jun", "juli", "jul",
+  "august", "aug", "september", "sept", "sep", "oktober", "okt", "november", "nov", "december",
+  "dec",
+]
+weekdays = [
+  "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag",
+]
 # Every letter outside a to z, small.
 letters = "æøåé"
 # The most frequent words of the language, the most frequent first.
@@ -32,7 +41,19 @@ common = [
 ]
 # What the subject of a short mail consists of, where no common word stands.
 mail = [
-  "konto", "faktura", "betaling", "ordre", "aftale", "levering", "spærres", "spærret", "lukkes",
-  "lukket", "opsigelse", "forfaldsdato", "påmindelse", "rykker", "bekræftelse", "abonnement",
-  "ophører", "slettes",
+  "konto", "kontoen", "faktura", "fakturaen", "fakturaer", "betaling", "betalingen", "betal",
+  "ordre", "bestilling", "aftale", "aftalen", "levering", "leveringen", "spærres", "spærret",
+  "lukkes", "lukket", "opsigelse", "opsagt", "forfaldsdato", "forfalden", "forfalder", "påmindelse",
+  "rykker", "rykkerbrev", "bekræftelse", "abonnement", "abonnementet", "ophører", "udløber",
+  "slettes", "adgangskode", "kunde", "kundenummer", "sag", "sagen", "ansøgning", "indkaldelse",
+  "møde", "mødet", "invitation", "tid", "driftsforstyrrelse", "vedligeholdelse", "afbrydelse",
+  "forsikring", "husleje", "skole", "tilmelding", "frist", "fristen", "januar", "februar", "marts",
+  "maj", "december", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okay", "ja", "nej", "tak", "mange", "tusind", "selvfølgelig", "gerne", "fint", "godt",
+  "super", "perfekt", "fedt", "modtaget", "forstået", "klart", "ordnet", "hej", "farvel", "vi",
+  "ses", "tales", "ved", "det", "gør", "jeg", "er", "i", "orden", "lyder", "dig", "jer", "selv",
+  "præcis", "enig",
 ]
