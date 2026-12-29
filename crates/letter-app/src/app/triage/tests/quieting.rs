@@ -27,7 +27,7 @@ impl Bench {
 }
 
 /// Agrees to what the preview has ticked and meant.
-fn consent(rehearsal: &Rehearsal) -> Consent {
+pub(super) fn consent(rehearsal: &Rehearsal) -> Consent {
     let Consent::Texts(party, _) = &rehearsal.consent else {
         return rehearsal.consent.clone();
     };
