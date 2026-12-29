@@ -99,6 +99,7 @@ examples/modules/     # модуль, который можно скопиров
 
 - [Начало работы](docs/getting-started.md)
 - [Архитектура](docs/architecture.md)
+- [Что требует вашего внимания](docs/attention.ru.md)
 - [Конфигурация](docs/configuration.md)
 - [Модули, ИИ и MCP](docs/domains/modules.md)
 - [Решения (ADR)](docs/adr/)
@@ -114,4 +115,5 @@ examples/modules/     # модуль, который можно скопиров
 ## Лицензия
 
 Лицензия ещё не выбрана, поэтому все права защищены. Встроенный шрифт Onest
-распространяется по SIL Open Font License, иконки Lucide — по ISC.
+распространяется по SIL Open Font License, иконки Lucide — по ISC. Числа слов для
+второго мнения взяты из моделей под [лицензией MIT](crates/letter-attention/tools/second_opinion/LICENSES.md).

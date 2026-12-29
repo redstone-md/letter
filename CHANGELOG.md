@@ -23,6 +23,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   old mail stands there as a pile, with a yellow sheet for each find.
 - Reads faults, debts, dates and denials in English, Russian, Ukrainian and Czech, and
   what neighbouring languages say in similar words.
+- A second opinion for mail that no word list understands, in 39 languages. It works on
+  the computer, is part of the program and only asks you to look.
+- Notices with an unusual number, such as a backup of 0.1 GB after many of 212 GB, stand
+  in Unclear, also when you made their text quiet.
 - Modules that load without a restart, and a built-in AI assistant.
 - Read-only MCP server for AI clients, `letter mcp`.
 - One-line message list with messages opening over it, or a split layout.
