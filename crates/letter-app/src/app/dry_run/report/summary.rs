@@ -110,6 +110,9 @@ pub fn problems(problems: &Problems) -> String {
     if problems.missing > 0 {
         lines.insert(0, plural("dry_run.missing", problems.missing));
     }
+    if problems.left > 0 {
+        lines.push(plural("dry_run.left", problems.left));
+    }
     if lines.is_empty() {
         return String::new();
     }

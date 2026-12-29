@@ -85,6 +85,9 @@ impl Repair {
         self.affected.release();
         let mut handled = 0;
         for _ in 0..MOST_ROUNDS {
+            if self.affected.is_hurried() {
+                return Ok(handled);
+            }
             match self.judge_some(BATCH)? {
                 0 => return Ok(handled),
                 judged => handled += judged,
@@ -179,13 +182,13 @@ impl Repair {
     /// Compares Needs me with the open cases, both ways, after judging again
     /// whatever did not fit. Returns the messages that still do not.
     pub fn compare_cases(&self) -> Result<Vec<MessageKey>, Fault> {
-        let astray = self.astray()?;
-        if astray.is_empty() {
-            return Ok(astray);
         let empty = self.work.drop_empty_cases()?;
         if empty > 0 {
             tracing::warn!(empty, "cases without any mail");
         }
+        let astray = self.astray()?;
+        if astray.is_empty() {
+            return Ok(astray);
         }
         tracing::warn!(count = astray.len(), "cases and places differ");
         self.place_again(&astray)?;
@@ -237,7 +240,7 @@ impl Repair {
         loop {
             let ids = next()?;
             let fresh: Vec<_> = ids.into_iter().filter(|id| handled.insert(*id)).collect();
-            if fresh.is_empty() {
+            if fresh.is_empty() || self.affected.is_hurried() {
                 return Ok(handled.len());
             }
             self.placer

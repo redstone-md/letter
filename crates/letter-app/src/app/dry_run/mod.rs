@@ -17,13 +17,13 @@ use rust_i18n::t;
 use tokio::{runtime::Builder, task::JoinHandle};
 
 use self::{
-    engine::{Engine, Outcome},
+    engine::{Engine, Outcome, Step},
     findings::Findings,
     output::Output,
     report::{Detail, Problems},
     scratch::Scratch,
 };
-use super::launch::set_language;
+use super::{launch::set_language, services::BLOCKING_THREADS};
 
 mod engine;
 mod findings;
@@ -37,6 +37,9 @@ mod stop;
 #[cfg(all(test, target_os = "linux"))]
 mod tests;
 mod watch;
+
+/// How often the run says that it goes on after reading.
+const SIGN_OF_LIFE: Duration = Duration::from_secs(10);
 
 /// Close Letter meanwhile: some servers allow few connections at a time.
 #[derive(Debug, Args)]
@@ -72,6 +75,7 @@ pub fn run(options: &Options) -> anyhow::Result<()> {
     let scratch = Scratch::take(&own)?;
     let runtime = Builder::new_multi_thread()
         .worker_threads(2)
+        .max_blocking_threads(BLOCKING_THREADS)
         .enable_all()
         .build()?;
     let accounts = AccountRepository::new(scratch.paths.accounts_file()).list()?;
@@ -139,7 +143,15 @@ impl DryRun {
         }
         let mut writing: Option<JoinHandle<()>> = None;
         let mut written = Instant::now();
-        let tick = || {
+        let mut told = Instant::now();
+        let tick = |step| {
+            if let Step::Finishing(left) = step {
+                if told.elapsed() >= SIGN_OF_LIFE {
+                    told = Instant::now();
+                    say_finishing(left);
+                }
+                return;
+            }
             let is_busy = writing.as_ref().is_some_and(|it| !it.is_finished());
             if is_busy || written.elapsed() < Duration::from_secs(report::RENEWED) {
                 return;
@@ -171,6 +183,7 @@ impl DryRun {
         let findings = Findings::gather(&self.engine, &self.mailboxes, ended)?;
         let problems = outcome.map_or_else(Problems::default, |outcome| Problems {
             missing: outcome.balance.missing(),
+            left: outcome.left as u64,
             faults: outcome.faults,
         });
         self.output
@@ -182,10 +195,20 @@ impl DryRun {
                 "dry_run.console.progress",
                 read = findings.mailboxes.iter().map(|it| it.local).sum::<u64>(),
                 total = total,
+                texts = findings.without_text,
                 cases = findings.cases.len()
             ));
         }
         Ok(())
+    }
+}
+
+/// The end may take a while, and silence looks like a program that hangs.
+fn say_finishing(left: usize) {
+    if left == 0 {
+        say(&t!("dry_run.console.comparing"));
+    } else {
+        say(&t!("dry_run.console.finishing", count = left));
     }
 }
 

@@ -43,6 +43,9 @@ impl Desk {
     pub(super) fn credit(&self, account: &AccountId) -> Result<(), Fault> {
         let asking = self.repair.asking(account)?;
         for key in self.work.unproven_beside(account, &asking)? {
+            if self.affected.is_hurried() {
+                return Ok(());
+            }
             self.learn_again(&key)?;
         }
         self.repair.doubt(account)?;

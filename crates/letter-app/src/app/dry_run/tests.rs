@@ -77,7 +77,9 @@ impl Bench {
     async fn read(&self) -> Outcome {
         let limit = Duration::from_secs(60);
         let never = std::future::pending();
-        self.engine.read(&self.mailboxes, limit, never, || {}).await
+        self.engine
+            .read(&self.mailboxes, limit, never, |_| {})
+            .await
     }
 
     fn findings(&self, ended: Ended) -> Findings {
@@ -143,6 +145,7 @@ async fn the_report_repeats_mail_only_when_asked() {
     findings.ended = Some(Ended::Failed);
     let problems = Problems {
         missing: 2,
+        left: 12,
         faults: vec!["the disk is full".into()],
     };
     let text = page(&findings, &problems, Detail::Text);
@@ -150,6 +153,7 @@ async fn the_report_repeats_mail_only_when_asked() {
     assert!(names.contains("Host Nord") && names.contains(LOCKED));
     assert!(!names.contains(TICKET) && !names.contains("may be locked"));
     assert!(!names.contains("What went wrong") && text.contains("the disk is full"));
+    assert!(text.contains("12 mails were not judged a second time"));
     assert!(text.contains(TICKET) && text.contains("may be locked"));
     for page in [&names, &text] {
         // A stranger calls himself `<img src=…>`.
@@ -202,7 +206,7 @@ async fn a_run_that_is_stopped_still_tells_what_it_found() {
     };
     let limit = Duration::from_secs(60);
 
-    let outcome = bench.engine.read(&bench.mailboxes, limit, has_mail, || {});
+    let outcome = bench.engine.read(&bench.mailboxes, limit, has_mail, |_| {});
     let outcome = outcome.await;
 
     assert_eq!(outcome.ended, Ended::Stopped);

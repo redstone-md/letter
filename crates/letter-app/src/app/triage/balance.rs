@@ -35,7 +35,8 @@ impl Balance {
         self.received.abs_diff(self.placed).saturating_add(astray)
     }
 
-    fn count(store: &MailStore) -> Result<Self, Fault> {
+    /// Counts only.
+    pub(super) fn count(store: &MailStore) -> Result<Self, Fault> {
         let places = store.place_counts(None)?;
         Ok(Self {
             received: store.received()?,

@@ -15,7 +15,7 @@ use tokio::{
     runtime::Handle,
     sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel},
     task::{JoinSet, spawn_blocking},
-    time::{Instant, MissedTickBehavior, interval, sleep_until},
+    time::{Instant, MissedTickBehavior, interval, sleep, sleep_until},
 };
 
 use super::{
@@ -27,12 +27,14 @@ use crate::app::{
     gateway::OnlineGateway,
     services::Services,
     spam_filter::SpamFilter,
-    triage::{Balance, Caretaker, Crew, Desk, DeskEvent, Errand},
+    triage::{Balance, Caretaker, Crew, Desk, DeskEvent, Errand, Fault, Finished},
 };
 use crate::shared::errors::describe;
 
 /// How often the end is looked for.
 const LOOK: Duration = Duration::from_millis(500);
+/// Whoever stopped the run waits so long for the last judgements at most.
+const FINISHING: Duration = Duration::from_secs(45);
 /// Different faults that are kept for the report.
 const FAULTS: usize = 20;
 
@@ -45,6 +47,14 @@ pub enum Ended {
     Stopped,
     /// The program itself could not go on.
     Failed,
+}
+
+/// What the run is doing, for whoever watches.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Step {
+    Reading,
+    /// Reading is over, and so many mails are judged a second time.
+    Finishing(usize),
 }
 
 /// Everything below the report.
@@ -62,6 +72,8 @@ pub struct Engine {
 /// What a finished run knows beside the stores.
 pub struct Outcome {
     pub ended: Ended,
+    /// Mails that were not judged a second time because somebody waited.
+    pub left: usize,
     pub balance: Balance,
     /// In the words of the user's language, each once.
     pub faults: Vec<String>,
@@ -103,13 +115,13 @@ impl Engine {
     }
 
     /// Reads until everything is here, the time is up or `stop` ends. `tick`
-    /// is called again and again meanwhile and must return at once.
+    /// is called again and again until the end and must return at once.
     pub async fn read(
         &self,
         mailboxes: &[Account],
         limit: Duration,
         stop: impl Future<Output = ()>,
-        mut tick: impl FnMut(),
+        mut tick: impl FnMut(Step),
     ) -> Outcome {
         let (errands, inbox) = unbounded_channel();
         let (told, mut events) = mpsc::unbounded();
@@ -124,7 +136,7 @@ impl Engine {
             tokio::select! {
                 _ = looks.tick() => match self.look() {
                     Ok(true) => break Ended::Complete,
-                    Ok(false) => tick(),
+                    Ok(false) => tick(Step::Reading),
                     Err(error) => {
                         note(&mut faults, DeskEvent::Failed(error.into()));
                         break Ended::Failed;
@@ -135,39 +147,64 @@ impl Engine {
                 () = &mut stop => break Ended::Stopped,
             }
         };
-        reading.shutdown().await;
-        for mailbox in mailboxes {
-            // How far back a mailbox was read may let its mail be judged again.
-            let _closed = errands.send(Errand::Synced(mailbox.id.clone()));
-        }
-        // The caretaker does what it was asked for and ends after that.
-        drop(errands);
-        if let Err(error) = caretaker.await {
-            tracing::error!(%error, "the caretaker broke off");
-        }
-        let desk = self.desk.clone();
-        let (meter, store) = (self.meter.clone(), self.store.clone());
-        let finish = move || {
-            let balance = desk.finish()?;
-            meter.look(&store)?;
-            Ok(balance)
+        let finishing = async {
+            reading.shutdown().await;
+            for mailbox in mailboxes {
+                // How far back a mailbox was read may let its mail be judged again.
+                let _closed = errands.send(Errand::Synced(mailbox.id.clone()));
+            }
+            // The caretaker does what it was asked for and ends after that.
+            drop(errands);
+            if let Err(error) = caretaker.await {
+                tracing::error!(%error, "the caretaker broke off");
+            }
+            self.finish().await
         };
-        let balance = spawn_blocking(finish).await;
-        let balance = balance.unwrap_or_else(|_| Err(MailError::Interrupted.into()));
+        let patience = sleep(FINISHING);
+        tokio::pin!(finishing, patience);
+        let mut is_stopped = ended == Ended::Stopped;
+        let mut is_waited_for = ended != Ended::Complete;
+        let finished = loop {
+            tokio::select! {
+                finished = &mut finishing => break finished,
+                () = &mut stop, if !is_stopped => {
+                    is_stopped = true;
+                    self.desk.hurry();
+                }
+                () = &mut patience, if is_waited_for => {
+                    is_waited_for = false;
+                    self.desk.hurry();
+                }
+                _ = looks.tick() => tick(Step::Finishing(self.desk.left_to_judge())),
+            }
+        };
         // What was found by then is told all the same.
-        let balance = balance.unwrap_or_else(|fault| {
+        let finished = finished.unwrap_or_else(|fault| {
             ended = Ended::Failed;
             note(&mut faults, DeskEvent::Failed(fault));
-            Balance::default()
+            Finished::default()
         });
         while let Ok(event) = events.try_recv() {
             note(&mut faults, event);
         }
         Outcome {
             ended,
-            balance,
+            left: finished.left,
+            balance: finished.balance,
             faults,
         }
+    }
+
+    async fn finish(&self) -> Result<Finished, Fault> {
+        let desk = self.desk.clone();
+        let (meter, store) = (self.meter.clone(), self.store.clone());
+        let finished = spawn_blocking(move || {
+            let finished = desk.finish()?;
+            meter.look(&store)?;
+            Ok(finished)
+        });
+        let finished = finished.await;
+        finished.unwrap_or_else(|_| Err(MailError::Interrupted.into()))
     }
 
     /// Whether nothing is left to read.
@@ -192,6 +229,8 @@ impl Engine {
             accounts: self.accounts.clone(),
             gateway: Arc::new(self.gateway()),
             events,
+            // They would be deleted at the end.
+            copies: 0,
         };
         Caretaker::new(crew, errands)
     }
@@ -225,5 +264,3 @@ fn note(faults: &mut Vec<String>, event: DeskEvent) {
         faults.push(words);
     }
 }
-            // They would be deleted at the end.
-            copies: 0,

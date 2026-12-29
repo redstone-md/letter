@@ -27,6 +27,7 @@ pub struct MailboxFinding {
     pub mailbox: Option<Mailbox>,
     pub local: u64,
     pub remote: u64,
+    pub without_text: u64,
     pub oldest: Option<DateTime<Utc>>,
     pub needs_me: u64,
     pub unclear: u64,
@@ -62,10 +63,11 @@ pub(super) fn read(engine: &Engine, mailboxes: &[Account]) -> Result<Vec<Mailbox
 }
 
 fn find(engine: &Engine, account: &Account) -> Result<MailboxFinding, Fault> {
-    let (mut local, mut remote, mut oldest) = (0, 0, None);
+    let (mut local, mut remote, mut without_text, mut oldest) = (0, 0, 0, None);
     for folder in engine.store.coverage(&account.id)? {
         local += folder.local.min(folder.remote.total);
         remote += folder.remote.total;
+        without_text += folder.without_text;
         oldest = [oldest, folder.oldest].into_iter().flatten().min();
     }
     let places = engine.store.place_counts(Some(&account.id))?;
@@ -91,6 +93,7 @@ fn find(engine: &Engine, account: &Account) -> Result<MailboxFinding, Fault> {
         reach,
         local,
         remote,
+        without_text,
         oldest,
         needs_me: count(Place::NeedsMe),
         unclear: count(Place::Unclear),

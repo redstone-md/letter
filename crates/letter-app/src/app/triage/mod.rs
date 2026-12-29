@@ -17,6 +17,7 @@ mod crew;
 mod decisions;
 mod evidence;
 mod fault;
+mod finishing;
 mod intake;
 mod kept;
 mod learning;
@@ -41,15 +42,13 @@ pub use crew::{COPIES, Crew};
 pub use decisions::Decisions;
 pub use evidence::{EvidenceMaker, local_zone};
 pub use fault::Fault;
+pub use finishing::Finished;
 pub use mailbox_notes::MailboxNotes;
 pub use prospect::{Extent, Prospect};
 pub use stalled::Unexamined;
 
 use self::{affected::Affected, comeback::Comeback, intake::TriageIntake, repair::Repair};
 use super::spam_filter::SpamFilter;
-
-/// Turns of `Desk::finish`, each of up to ten thousand messages.
-const MOST_TURNS: usize = 200;
 
 /// Everything that decides where mail stands, put together once.
 pub struct Desk {
@@ -109,19 +108,6 @@ impl Desk {
     /// What synchronisation hands new messages to.
     pub fn intake(&self) -> Arc<dyn Intake> {
         self.intake.clone()
-    }
-
-    /// Goes on until nothing waits or depends on something that changed, and
-    /// counts. For a dry run, which has an end.
-    pub fn finish(&self) -> Result<Balance, Fault> {
-        self.repair.catch_up()?;
-        // Mail that keeps changing the places of others must not go on for ever.
-        for _ in 0..MOST_TURNS {
-            if self.repair.settle()? == 0 {
-                break;
-            }
-        }
-        Balance::check(&self.store, &self.repair)
     }
 
     /// Examines what failed before and is due. True when some of it stands in

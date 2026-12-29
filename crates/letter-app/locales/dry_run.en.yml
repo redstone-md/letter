@@ -2,7 +2,7 @@ _version: 1
 dry_run:
   title: "Letter: dry run"
   promise: "Letter only read. Nothing on the servers was marked, moved or sent, and Letter's own cases, settings and mail are as they were."
-  holds_names: "This page holds names of senders and dates, no subjects and no text of any mail."
+  holds_names: "This page holds names and addresses of senders, the addresses of your own mailboxes, and dates. It holds no subjects and no text of any mail."
   holds_text: "This page holds subjects and sentences of your mail, as you asked. Think before you pass it on."
   fresh: "The run starts from nothing. Decisions that you made in Letter before do not count here."
   asks_dns: "For mailboxes whose signatures you let Letter check, it asked the DNS for the keys of the senders."
@@ -33,6 +33,10 @@ dry_run:
     one: "%{count} mail has no place"
     few: "%{count} mails have no place"
     many: "%{count} mails have no place"
+  left:
+    one: "%{count} mail was not judged a second time because the run was ended early. It may stand in Unclear although Letter would know its sender by now."
+    few: "%{count} mails were not judged a second time because the run was ended early. They may stand in Unclear although Letter would know their senders by now."
+    many: "%{count} mails were not judged a second time because the run was ended early. They may stand in Unclear although Letter would know their senders by now."
   not_read:
     title: "Not read"
     hint: "Nothing of these mailboxes is in this report. Silence about them means nothing."
@@ -173,8 +177,10 @@ dry_run:
     point: "."
   console:
     start: "Reading your mailboxes. Nothing on the servers changes. The report grows in %{path}. Press Ctrl+C to stop early."
-    progress: "Mails: %{read} of %{total}. Open cases: %{cases}."
-    stopping: "Stopping and writing the report."
+    progress: "Mails: %{read} of %{total}, without their text so far: %{texts}. Open cases: %{cases}."
+    stopping: "Stopping and writing the report, which takes about a minute. Press Ctrl+C again to end at once; the report then stays unfinished."
+    finishing: "Reading is over. Mails to judge again: %{count}."
+    comparing: "Reading is over. Comparing the cases with the mail."
     end: "Done. The report is %{path}"
     no_mailboxes: "Letter has no mailboxes yet. Add one in Letter first."
     busy: "Another dry run is going on."

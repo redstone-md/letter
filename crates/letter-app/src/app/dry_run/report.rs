@@ -33,6 +33,8 @@ pub enum Detail {
 pub struct Problems {
     /// Messages without a place.
     pub missing: u64,
+    /// Messages that were not judged a second time because the run was stopped.
+    pub left: u64,
     pub faults: Vec<String>,
 }
 

@@ -2,7 +2,10 @@
 
 use std::{
     collections::HashSet,
-    sync::{Mutex, MutexGuard, PoisonError},
+    sync::{
+        Mutex, MutexGuard, PoisonError,
+        atomic::{AtomicBool, Ordering},
+    },
     time::{Duration, Instant},
 };
 
@@ -15,6 +18,8 @@ use tokio::sync::Notify;
 pub struct Affected {
     waiting: Mutex<Waiting>,
     arrived: Notify,
+    /// Somebody waits for the end, so nothing more is judged again.
+    is_hurried: AtomicBool,
 }
 
 #[derive(Default)]
@@ -116,6 +121,16 @@ impl Affected {
     /// Nothing more is read, so nothing is held.
     pub fn release(&self) {
         self.waiting().read_at = None;
+    }
+
+    /// Lets work that takes long end where it is. For a dry run that shall
+    /// stop; nothing takes it back.
+    pub fn hurry(&self) {
+        self.is_hurried.store(true, Ordering::Relaxed);
+    }
+
+    pub fn is_hurried(&self) -> bool {
+        self.is_hurried.load(Ordering::Relaxed)
     }
 
     /// Keeps keys for the next time without asking for it now, because the same

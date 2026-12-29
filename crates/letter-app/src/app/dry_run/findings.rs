@@ -39,6 +39,8 @@ pub struct Findings {
     pub closed_by_them: usize,
     pub unclear: Undecided,
     pub cost: Cost,
+    /// Mails that are here with their headers only.
+    pub without_text: u64,
 }
 
 /// Time and size.
@@ -73,6 +75,7 @@ impl Findings {
             ended,
             unclear: Undecided::read(&engine.store, opened, oldest, at)?,
             places: board.places,
+            without_text: mailboxes.iter().map(|it| it.without_text).sum(),
             cases: board.needs_me,
             closed_by_them: closed
                 .iter()
