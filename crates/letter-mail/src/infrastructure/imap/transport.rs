@@ -1,4 +1,4 @@
-use std::{fmt::Debug, sync::Arc};
+use std::fmt::Debug;
 
 use async_imap::Client;
 use letter_accounts::{Endpoint, Security};
@@ -7,16 +7,13 @@ use tokio::{
     net::TcpStream,
     time::timeout,
 };
-use tokio_rustls::{
-    TlsConnector,
-    rustls::{ClientConfig, RootCertStore, crypto::aws_lc_rs, pki_types::ServerName},
-};
+use tokio_rustls::{TlsConnector, rustls::pki_types::ServerName};
 
 use super::{
     patience::{Line, Patience, PatientStream},
     wire::farewell,
 };
-use crate::domain::error::MailError;
+use crate::{domain::error::MailError, infrastructure::trust};
 
 /// Any byte stream an IMAP session can run over: TLS or, on loopback, TCP.
 pub trait MailStream: AsyncRead + AsyncWrite + Unpin + Send + Debug {}
@@ -82,16 +79,11 @@ async fn secure(
     endpoint: &Endpoint,
     tcp: PatientStream<TcpStream>,
 ) -> Result<tokio_rustls::client::TlsStream<PatientStream<TcpStream>>, MailError> {
-    let mut roots = RootCertStore::empty();
-    roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-    let config = ClientConfig::builder_with_provider(Arc::new(aws_lc_rs::default_provider()))
-        .with_safe_default_protocol_versions()
-        .map_err(|error| connection_error(endpoint, std::io::Error::other(error)))?
-        .with_root_certificates(roots)
-        .with_no_client_auth();
+    let config = trust::config()
+        .map_err(|error| connection_error(endpoint, std::io::Error::other(error)))?;
     let name = ServerName::try_from(endpoint.host.clone())
         .map_err(|_| MailError::InvalidHost(endpoint.host.clone()))?;
-    TlsConnector::from(Arc::new(config))
+    TlsConnector::from(config)
         .connect(name, tcp)
         .await
         .map_err(|source| connection_error(endpoint, source))

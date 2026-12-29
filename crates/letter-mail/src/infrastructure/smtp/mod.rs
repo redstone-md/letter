@@ -1,11 +1,14 @@
 use letter_accounts::{Account, Credential, Security};
 use lettre::{
     AsyncSmtpTransport, AsyncTransport, Tokio1Executor,
-    transport::smtp::authentication::{Credentials, Mechanism},
+    transport::smtp::{
+        authentication::{Credentials, Mechanism},
+        client::Tls,
+    },
 };
 use secrecy::ExposeSecret;
 
-use super::composing::MimeComposer;
+use super::{composing::MimeComposer, trust};
 use crate::domain::{draft::Draft, error::MailError};
 
 /// Hands messages to the account's SMTP server.
@@ -23,21 +26,18 @@ impl SmtpSender {
         let message = MimeComposer::encode(account, draft)?;
         let raw = message.formatted();
         let server = &account.smtp;
-        let builder = match server.security {
-            Security::Tls => AsyncSmtpTransport::<Tokio1Executor>::relay(&server.host)?,
-            Security::StartTls => {
-                AsyncSmtpTransport::<Tokio1Executor>::starttls_relay(&server.host)?
-            }
-            Security::Plain => {
-                AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(&server.host)
-            }
+        let tls = match server.security {
+            Security::Tls => Tls::Wrapper(trust::for_smtp(server)?),
+            Security::StartTls => Tls::Required(trust::for_smtp(server)?),
+            Security::Plain => Tls::None,
         };
         let (secret, mechanisms) = match credential {
             Credential::Password(password) => (password, vec![Mechanism::Plain, Mechanism::Login]),
             Credential::AccessToken(token) => (token, vec![Mechanism::Xoauth2]),
         };
-        builder
+        AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(&server.host)
             .port(server.port)
+            .tls(tls)
             .credentials(Credentials::new(
                 server.username.clone(),
                 secret.expose_secret().to_owned(),

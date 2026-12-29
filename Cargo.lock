@@ -4476,6 +4476,7 @@ dependencies = [
  "async-imap",
  "calcard",
  "chrono",
+ "rustls-native-certs",
  "chrono-tz",
  "flate2",
  "futures",

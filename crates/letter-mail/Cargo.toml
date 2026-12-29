@@ -23,6 +23,7 @@ mail-auth.workspace = true
 mail-parser.workspace = true
 mime_guess.workspace = true
 rusqlite.workspace = true
+rustls-native-certs.workspace = true
 sanitize-filename.workspace = true
 secrecy.workspace = true
 serde.workspace = true
