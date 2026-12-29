@@ -15,9 +15,6 @@ use crate::{
     },
 };
 
-/// Around the search field, wherever it stands.
-pub const SEARCH_CONTEXT: &str = "SearchBox";
-
 /// The places of mail with their icons, in the order of their weight.
 const PLACES: [(Place, &str, IconName); 5] = [
     (Place::NeedsMe, "place.needs_me_short", IconName::Inbox),
@@ -243,14 +240,4 @@ impl ListPane {
                 .update(cx, |session, cx| session.set_layout(layout, cx));
         }))
     }
-}
-
-/// "Found 12", "Found more than 1 000", when the list ends before.
-fn found_words(session: &Session) -> String {
-    let count = grouped(session.mail.messages.len() as u64);
-    match session.mail.is_cut {
-        true => t!("list.found_many", count = count),
-        false => t!("list.found", count = count),
-    }
-    .into_owned()
 }

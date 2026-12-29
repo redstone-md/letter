@@ -65,6 +65,9 @@ pub(super) struct Parts {
     pub subject: Div,
     pub preview: Div,
     pub fact: Option<AnyElement>,
+    /// The fact is the time that is left, which stays in sight under the
+    /// pointer.
+    pub is_waiting: bool,
     /// Paperclip, star and stamp.
     pub marks: Div,
     pub time: Div,
@@ -95,8 +98,7 @@ impl MessageRow {
         let is_unread = !message.state.seen;
         // Bold is for what a person wrote or what waits, not for every notice.
         let is_waiting = matches!(fact, Some(Fact::Waits(_)));
-        let is_strong = is_unread
-            && (matches!(self.facts.kind, MailKind::Person | MailKind::Unknown) || is_waiting);
+        let is_strong = is_unread && (self.facts.kind == MailKind::Person || is_waiting);
         let weight = if is_strong {
             FontWeight::SEMIBOLD
         } else {
@@ -130,6 +132,7 @@ impl MessageRow {
                 .text_color(palette.muted)
                 .child(message.preview.clone()),
             fact: fact.map(|fact| fact.show(cx)),
+            is_waiting,
             marks: div()
                 .flex()
                 .flex_none()

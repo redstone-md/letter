@@ -93,6 +93,7 @@ impl Session {
 
     /// Shows everything that is found in the list of Mail.
     pub fn show_results(&mut self, text: &str, cx: &mut Context<Self>) {
+        self.begin_search();
         self.change_settings(cx, |settings| settings.mode = MailMode::Mail);
         self.show(Page::Mail, cx);
         self.close_conversation();

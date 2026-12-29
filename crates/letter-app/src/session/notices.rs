@@ -69,6 +69,8 @@ pub struct Actions {
     number: usize,
     /// How many ways back were kept, without those that typing took back.
     kept: usize,
+    /// Faults of files that the user did not close yet, the first one first.
+    of_files: VecDeque<String>,
     /// Mails that a key opened lately, which marked them as read. Nobody takes
     /// that back with Undo, but typing does.
     opened: VecDeque<Opening>,
@@ -225,6 +227,15 @@ impl Session {
         }
         self.notice = unread.front().map(Notice::error);
         cx.notify();
+    }
+
+    /// Something is wrong with a file. It stands until the user closed it, and
+    /// comes back after the notices of other things.
+    pub(super) fn warn_of_file(&mut self, text: impl Into<String>) {
+        self.actions.of_files.push_back(text.into());
+        if self.notice.is_none() {
+            self.notice = self.actions.of_files.front().map(Notice::error);
+        }
     }
 
     fn announce(&mut self, text: String, can_undo: bool, time: Duration, cx: &mut Context<Self>) {

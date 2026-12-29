@@ -4,7 +4,7 @@ compose:
   from: from %{address}
   leave: Keep in Drafts
   keeps: Kept in Drafts while you write
-  cc: Copy
+  cc: "Cc"
   subject: Subject
   title: New message
   to: To

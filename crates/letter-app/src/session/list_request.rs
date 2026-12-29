@@ -1,6 +1,6 @@
 //! What a list needs from the store, read away from the interface.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
 use chrono::NaiveDate;
 use letter_accounts::AccountId;
@@ -13,7 +13,9 @@ use letter_mail::{
 use letter_settings::MailMode;
 
 use super::{
-    Holdings, ListChips, MailRow, Order, Session, holdings::read_holdings, row_facts::read_rows,
+    ListChips, MailRow, Order, Session,
+    holdings::{Stock, read_holdings},
+    row_facts::read_rows,
 };
 
 /// Results of a search that are listed. More words find the others.
@@ -62,7 +64,7 @@ pub(super) struct Listed {
 pub(super) struct Snapshot {
     pub listed: Listed,
     pub folders: Vec<MailFolder>,
-    pub holdings: HashMap<AccountId, Holdings>,
+    pub stock: Stock,
     pub chats: Vec<Chat>,
     pub drafts: Vec<ListedDraft>,
     pub chat_messages: Vec<Message>,
@@ -138,7 +140,7 @@ impl Request {
         let folders = store.folders(None)?;
         Ok(Snapshot {
             listed,
-            holdings: read_holdings(store, &folders)?,
+            stock: read_holdings(store, &folders)?,
             folders,
             chats,
             // Without them the mail is still readable.

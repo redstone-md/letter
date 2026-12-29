@@ -170,6 +170,11 @@ impl Session {
         self.open_scope(MailScope::Unread { account, before }, cx);
     }
 
+    /// The start that the user has chosen.
+    pub(super) fn counting_start(&self) -> Option<Start> {
+        self.settings.start.date.map(Start::on)
+    }
+
     /// Notes which cases old mail brought here after the counting began. Not
     /// those that a moved start date uncovers.
     pub(super) fn mark_found(&mut self, board: &mut Board) {

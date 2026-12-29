@@ -6,7 +6,7 @@ use letter_mail::{
     DraftId, Filing, NewOutgoing, OutboxLog, Outgoing, OutgoingId, OutgoingMail, OutgoingState,
     SendResult,
 };
-use rusqlite::{Connection, OptionalExtension, Row, ToSql, Transaction, params};
+use rusqlite::{Connection, OptionalExtension, Row, ToSql, params};
 
 use super::columns::{Columns, Json, Time, Word};
 use crate::{error::WorkError, store::WorkStore};
@@ -201,7 +201,7 @@ fn is_certainly_here(state: OutgoingState) -> bool {
 }
 
 fn insert(
-    work: &Transaction<'_>,
+    work: &Connection,
     id: Option<i64>,
     at: DateTime<Utc>,
     entry: &NewOutgoing,

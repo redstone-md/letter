@@ -59,6 +59,7 @@ icons! {
     LogoFlap => "logo-flap",
     LogoPaper => "logo-paper",
     Mail => "mail",
+    Mailboxes => "mails",
     MailOpen => "mail-open",
     Maximize => "square",
     Megaphone => "megaphone",

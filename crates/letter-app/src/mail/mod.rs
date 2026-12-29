@@ -18,7 +18,6 @@ mod message_menu;
 mod message_notes;
 mod message_view;
 mod module_panel;
-mod nothing;
 mod opening;
 mod passage;
 mod reader;

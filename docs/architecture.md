@@ -55,9 +55,12 @@ Small crates keep these roles in single files instead of folders.
 ```
 src/
 ├── app/        # composition root: Services, gateway, demo data, launch
+│   ├── demo/   # sample mail for --demo
+│   ├── dry_run/ # the read-only run over real mail and its report
 │   ├── dispatch/ # changes, drafts and letters on their way to servers
 │   ├── presence/ # alerts, tray, one instance, start with the computer
 │   └── triage/ # rules over both stores: intake, repair, decisions, undo
+├── entrance.rs # the command line of letter and letter-cli
 ├── areas/      # what an area may bring: page, keys, settings, state
 ├── session/    # Session, the state every view observes, and its operations
 ├── workspace/  # window layout, folder and account tree, shortcuts, notices

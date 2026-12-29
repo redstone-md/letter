@@ -1,5 +1,5 @@
-//! Where the user stands, to come back there when letters turned out to be
-//! words.
+//! Where the user stands, to come back there after a search, or when letters
+//! turned out to be words.
 
 use gpui::Context;
 use letter_mail::{MailScope, MessageId};
@@ -32,6 +32,23 @@ impl Session {
             is_reading: self.mail.is_reading,
             list: self.area::<ListState>().cloned(),
         }
+    }
+
+    /// Remembers where a search begins.
+    pub fn begin_search(&mut self) {
+        if self.mail.before_search.is_none() {
+            self.mail.before_search = Some(self.standpoint());
+        }
+    }
+
+    /// Goes back to the page and the list where the search began.
+    pub fn end_search(&mut self, cx: &mut Context<Self>) {
+        let before = self.mail.before_search.take();
+        self.mail.query.clear();
+        if let Some(before) = before {
+            self.return_to(&before, cx);
+        }
+        self.reload(cx);
     }
 
     /// What was opened, ticked or asked since then is as it was.

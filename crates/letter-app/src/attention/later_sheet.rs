@@ -56,6 +56,11 @@ impl LaterSheet {
         };
         let cases = items.into_iter().filter_map(|item| state.open_case(item));
         let due = cases.filter_map(|case| case.due.at()).min();
+        let unclear = match item {
+            ReturnItem::Mail(key) => state.attention.unclear_row(key),
+            ReturnItem::Case(_) => None,
+        };
+        let stated = due.or_else(|| unclear.and_then(|row| row.due));
         let title = match asking {
             Asking::UntilWhenAll(ticked) => {
                 let count = ticked.iter().map(|(_, ids)| ids.len()).sum::<usize>();

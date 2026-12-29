@@ -12,13 +12,11 @@ use letter_mail::{AccountSync, Pace, SyncEvent, SyncObserver, SyncServices, Sync
 use rust_i18n::t;
 use tokio::{sync::mpsc as errands, task::JoinHandle};
 
-use super::{Session, notices::Notice, refreshing::Refreshing};
-use crate::{
-    app::{
-        dispatch::DispatchEvent,
-        triage::{Caretaker, Crew, DeskEvent, Errand, Fault},
-    },
-    shared::dates::DateLabel,
+use super::{Session, refreshing::Refreshing};
+use crate::app::{
+    dispatch::DispatchEvent,
+    presence::FileTrouble,
+    triage::{Caretaker, Crew, DeskEvent, Errand, Fault},
 };
 
 /// Events that come within this time are shown together.

@@ -30,9 +30,6 @@ use crate::{
 /// Longer lines are tiring to read. In units of the text size, see `dp`.
 pub(super) const COLUMN: f32 = 860.;
 
-/// Below this width a written button would take the room of the answer.
-const NARROW: f32 = 640.;
-
 /// The open thread with a reply field below it.
 pub struct Reader {
     pub(super) session: Entity<Session>,
@@ -184,7 +181,6 @@ impl Reader {
                     .child(
                         Button::new("send-reply", t!("action.send"))
                             .icon(IconName::Send)
-                            .when(is_narrow, Button::icon_only)
                             .key(shortcut("↵"))
                             .primary()
                             .disabled(!is_ready)

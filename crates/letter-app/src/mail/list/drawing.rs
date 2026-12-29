@@ -1,9 +1,8 @@
-//! What stands on each line of the list, and what stands there instead of it.
+//! What stands on each line of the list.
 
 use std::ops::Range;
 
-use gpui::{AnyElement, Context, Div, div, prelude::*};
-use rust_i18n::t;
+use gpui::{AnyElement, Context, div, prelude::*};
 
 use super::{
     ListPane,
@@ -12,50 +11,9 @@ use super::{
     row::MessageRow,
     row_parts::{RowStyle, blank_row},
 };
-use crate::{
-    accounts::{last_check, summary},
-    messenger::ChatRow,
-    session::Session,
-    shared::ui::{IconName, empty_state},
-};
+use crate::{messenger::ChatRow, session::Session};
 
 impl ListPane {
-    /// Says why nothing is here: still reading, nothing found, or really
-    /// empty, with the time of the last look.
-    pub(super) fn nothing(&self, cx: &Context<Self>) -> Div {
-        let session = self.session.read(cx);
-        let mail = &session.mail;
-        let is_search = !mail.query.is_empty();
-        if !is_search && !session.health.syncing.is_empty() {
-            return empty_state(IconName::Refresh, t!("sidebar.syncing").into_owned(), cx);
-        }
-        let empty = if is_search || !mail.chips.is_empty() {
-            t!("list.nothing_found")
-        } else if session.is_messenger() {
-            t!("chat.empty")
-        } else {
-            t!("list.empty")
-        };
-        if (is_search || mail.account_filter.is_none()) && !session.health.is_everything_read() {
-            // The words alone would claim too much.
-            let empty = empty.trim_end_matches('.');
-            return empty_state(
-                IconName::Alert,
-                format!("{empty}. {}.", summary(session)),
-                cx,
-            );
-        }
-        if is_search || !mail.chips.is_empty() {
-            return empty_state(IconName::Search, empty.into_owned(), cx);
-        }
-        let checked = last_check(session, mail.account_filter.as_ref());
-        let text = match checked {
-            Some(time) => format!("{empty} {}", t!("list.checked", time = time)),
-            None => empty.into_owned(),
-        };
-        empty_state(IconName::Inbox, text, cx)
-    }
-
     pub(super) fn draw(
         &self,
         range: Range<usize>,

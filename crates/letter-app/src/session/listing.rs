@@ -22,7 +22,9 @@ impl Session {
     }
 
     pub fn list_filter(&self) -> ListFilter {
-        self.mail.chips.filter(self.start().map(|start| start.0))
+        self.mail
+            .chips
+            .filter(self.counting_start().map(|start| start.0))
     }
 
     /// Quiet mail folds only where all mailboxes stand in one list. A folder
@@ -103,7 +105,6 @@ impl Session {
             let (request, result) = reading.await;
             this.update(cx, |session, cx| {
                 session.apply(request, result);
-                session.open_awaited(cx);
                 session.complete_selected(cx);
                 session.read_missing(cx);
                 cx.notify();
@@ -172,7 +173,8 @@ impl Session {
         self.show_listed(request.key, snapshot.listed);
         self.mail.rows.trim(&self.mail.view, self.mail.cursor);
         self.mail.folders = snapshot.folders;
-        self.mail.holdings = snapshot.holdings;
+        self.mail.holdings = snapshot.stock.accounts;
+        self.mail.missing = snapshot.stock.missing;
         self.mail.chats = snapshot.chats;
         self.mail.drafts = Arc::new(snapshot.drafts);
         if let (Some(open), Some((account, key))) = (&mut self.mail.open_chat, request.open_chat)

@@ -6,7 +6,10 @@ use std::{
     time::{Duration, Instant},
 };
 
-use super::letters::{LETTERS, Letter, different, is_word, letter, sign};
+use super::{
+    letters::{LETTERS, Letter, different, is_word, letter, sign},
+    stray_keys::StrayKeys,
+};
 use crate::session::Standpoint;
 
 /// Keys that only move, and may go on while they are down. Of every other one a
@@ -16,7 +19,7 @@ const REPEATING: [&str; 11] = [
 ];
 /// Tapping J four times is no word.
 const DIFFERENT: usize = 3;
-const BURST: Duration = Duration::from_millis(400);
+pub(super) const BURST: Duration = Duration::from_millis(400);
 /// People who type slowly. Nobody decides about four mails so fast in four
 /// different ways.
 const PACE: Duration = Duration::from_millis(250);
@@ -65,6 +68,7 @@ pub struct KeyGuard<S = Rc<Standpoint>> {
     pub is_late: bool,
     /// The program itself presses keys.
     pub is_correcting: bool,
+    pub stray: StrayKeys,
 }
 
 impl<S> Default for KeyGuard<S> {
@@ -77,6 +81,7 @@ impl<S> Default for KeyGuard<S> {
             typed: None,
             is_late: false,
             is_correcting: false,
+            stray: StrayKeys::default(),
         }
     }
 }
@@ -257,6 +262,29 @@ impl<S: Clone> KeyGuard<S> {
     fn forget_letters(&mut self) {
         self.letters.clear();
         self.is_typing = false;
+    }
+
+    /// A letter that may belong to a password must not act, and is held until
+    /// it comes up. True when it is one.
+    pub fn is_stray(
+        &mut self,
+        key: &str,
+        is_on_accounts: bool,
+        is_after_go: bool,
+        at: Instant,
+    ) -> bool {
+        let is_stopped = if is_on_accounts {
+            self.typed = None;
+            self.forget_letters();
+            self.stray.stops(key, is_after_go, at)
+        } else {
+            self.stray.goes_on(at)
+        };
+        if is_stopped {
+            self.held = Some(key.to_owned());
+            self.is_held_in_field = false;
+        }
+        is_stopped
     }
 
     /// Only its own release counts: fast typing presses the next key first.

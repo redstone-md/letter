@@ -19,6 +19,7 @@ use super::{
     sync::SyncTasks,
     writing::WritingState,
 };
+use crate::app::presence::FileTrouble;
 use crate::{
     app::{dispatch::Couriers, services::Services},
     areas::{AreaPage, AreaStates},

@@ -78,7 +78,7 @@ pub fn search_line(session: &Entity<Session>, cx: &App) -> Div {
             IconButton::new("end-search", IconName::Close, t!("command.clear"))
                 .key("Esc")
                 .on_click(move |_, _, cx| {
-                    ending.update(cx, |session, cx| session.search("", cx));
+                    ending.update(cx, Session::end_search);
                 }),
         )
 }

@@ -1,4 +1,4 @@
-use gpui::{App, Context, Div, Focusable, KeyBinding, Window, actions, div, prelude::*, px};
+use gpui::{Context, Div, Focusable, Window, div, prelude::*, px};
 use rust_i18n::t;
 
 use super::Composer;
@@ -14,22 +14,7 @@ use crate::{
     },
 };
 
-actions!(composer, [AddCopy]);
-
-const COMPOSER: &str = "Composer";
-
-pub fn bind_keys(cx: &mut App) {
-    let keys = main_key!("shift-c");
-    cx.bind_keys([KeyBinding::new(keys, AddCopy, Some(COMPOSER))]);
-}
-
 impl Composer {
-    fn add_copy(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.has_cc = true;
-        window.focus(&self.cc.focus_handle(cx), cx);
-        cx.notify();
-    }
-
     fn head(&self, cx: &Context<Self>) -> Div {
         div()
             .flex()
@@ -50,10 +35,12 @@ impl Composer {
             TextLink::new(
                 "add-copy",
                 t!("compose.cc"),
-                cx.listener(|this, _, window, cx| this.add_copy(window, cx)),
+                cx.listener(|this, _, window, cx| {
+                    this.has_cc = true;
+                    window.focus(&this.cc.focus_handle(cx), cx);
+                    cx.notify();
+                }),
             )
-            .keys(shortcut("⇧C"))
-            .off_the_way()
         });
         div()
             .flex()
@@ -64,12 +51,10 @@ impl Composer {
                     .flex()
                     .items_center()
                     .gap(dp(12.))
-                    .child(labelled("compose.to", self.to.clone(), cx).flex_1())
+                    .child(div().flex_1().min_w_0().child(self.to.clone()))
                     .children(more),
             )
-            .when(self.has_cc, |this| {
-                this.child(labelled("compose.cc", self.cc.clone(), cx))
-            })
+            .when(self.has_cc, |this| this.child(self.cc.clone()))
     }
 
     fn body_field(&self, cx: &Context<Self>) -> impl IntoElement + use<> {
@@ -134,8 +119,6 @@ impl Render for Composer {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let has_files = !self.files.read(cx).is_empty();
         accept_files(div(), &self.files, cx)
-            .key_context(COMPOSER)
-            .on_action(cx.listener(|this, _: &AddCopy, window, cx| this.add_copy(window, cx)))
             .size_full()
             .p(dp(24.))
             .flex()
@@ -144,27 +127,9 @@ impl Render for Composer {
             .type_body()
             .child(self.head(cx))
             .child(self.recipients(cx))
-            .child(labelled("compose.subject", self.subject.clone(), cx))
+            .child(self.subject.clone())
             .child(self.body_field(cx))
             .when(has_files, |this| this.child(self.files.clone()))
             .child(self.foot(cx))
     }
-}
-
-/// The word stays when the field is filled, or a name in the wrong line would
-/// look right.
-fn labelled(key: &str, field: impl IntoElement, cx: &App) -> Div {
-    div()
-        .min_w_0()
-        .flex()
-        .items_center()
-        .gap(dp(12.))
-        .child(
-            div()
-                .w(dp(64.))
-                .flex_none()
-                .text_color(Palette::of(cx).muted)
-                .child(t!(key).into_owned()),
-        )
-        .child(div().flex_1().min_w_0().child(field))
 }

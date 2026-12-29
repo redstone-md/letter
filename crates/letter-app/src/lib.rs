@@ -3,9 +3,12 @@
 
 mod accounts;
 mod app;
+mod areas;
 mod attention;
+mod bulk;
+mod command;
 mod entrance;
-mod logging;
+mod journal;
 mod mail;
 mod messenger;
 mod session;

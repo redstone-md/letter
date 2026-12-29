@@ -6,9 +6,11 @@ use std::{
 
 use gpui::Task;
 use letter_accounts::AccountId;
-use letter_mail::{Chat, FolderRole, ListedDraft, MailFolder, MailScope, Message, MessageId};
+use letter_mail::{
+    Chat, FolderId, FolderRole, ListedDraft, MailFolder, MailScope, Message, MessageId,
+};
 
-use super::{Holdings, ListChips, ListKey, MailRows, moves::Moves};
+use super::{Holdings, ListChips, ListKey, MailRows, moves::Moves, standpoint::Standpoint};
 
 pub struct OpenChat {
     pub chat: Chat,
@@ -22,15 +24,13 @@ pub struct MailState {
     pub scope: MailScope,
     pub query: String,
     /// Where the search began, to go back there.
-    /// The words that `messages` were found for.
-    pub(super) found_for: String,
-    /// Enter was pressed before the search had ended.
-    pub(super) opens_first: bool,
     pub(super) before_search: Option<Standpoint>,
     /// Folders of every account.
     pub folders: Vec<MailFolder>,
     /// What is here of every account.
     pub holdings: HashMap<AccountId, Holdings>,
+    /// Messages that a folder has on its server and that are not here yet.
+    pub missing: HashMap<FolderId, u64>,
     /// The messages of the list on screen.
     pub rows: MailRows,
     /// The rows on the screen, by position.
@@ -67,6 +67,14 @@ pub struct MailState {
     pub(super) paging: Option<Task<()>>,
 }
 
+impl MailState {
+    /// Messages of these folders that are still on their way here.
+    pub fn missing_in(&self, is_meant: impl Fn(&MailFolder) -> bool) -> u64 {
+        let folders = self.folders.iter().filter(|folder| is_meant(folder));
+        folders.filter_map(|it| self.missing.get(&it.id)).sum()
+    }
+}
+
 impl Default for MailState {
     /// The inboxes of all accounts, not read yet.
     fn default() -> Self {
@@ -78,10 +86,9 @@ impl Default for MailState {
             },
             query: String::new(),
             before_search: None,
-            found_for: String::new(),
-            opens_first: false,
             folders: Vec::new(),
             holdings: HashMap::new(),
+            missing: HashMap::new(),
             rows: MailRows::default(),
             view: 0..0,
             chips: ListChips::default(),

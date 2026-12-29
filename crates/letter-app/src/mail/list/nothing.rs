@@ -29,7 +29,7 @@ impl ListPane {
         if !is_search && !session.health.syncing.is_empty() {
             return empty_state(IconName::Refresh, t!("sidebar.syncing").into_owned(), cx);
         }
-        let empty = if is_search {
+        let empty = if is_search || !mail.chips.is_empty() {
             t!("list.nothing_found")
         } else if session.is_messenger() {
             t!("chat.empty")
@@ -42,11 +42,11 @@ impl ListPane {
         if let Some(gaps) = gaps {
             return empty_state(IconName::Alert, format!("{plain}. {gaps}."), cx);
         }
-        if mail.account_filter.is_none() && !session.health.is_everything_read() {
+        if (is_search || mail.account_filter.is_none()) && !session.health.is_everything_read() {
             let words = format!("{plain}. {}.", summary(session));
             return empty_state(IconName::Alert, words, cx);
         }
-        if is_search {
+        if is_search || !mail.chips.is_empty() {
             return empty_state(IconName::Search, empty.into_owned(), cx);
         }
         let text = match last_check(session, mail.account_filter.as_ref()) {
@@ -80,6 +80,10 @@ fn on_its_way(session: &Session) -> Option<String> {
             folder.role == *role && account.as_ref().is_none_or(|it| *it == folder.account)
         }),
         MailScope::Folder(id) => mail.missing_in(|folder| folder.id == *id),
+        MailScope::Spam { account } => mail.missing_in(|folder| {
+            folder.role == FolderRole::Spam
+                && account.as_ref().is_none_or(|it| *it == folder.account)
+        }),
         MailScope::Place { .. } | MailScope::Unread { .. } => 0,
     };
     (missing > 0).then(|| plural("list.on_its_way", missing))

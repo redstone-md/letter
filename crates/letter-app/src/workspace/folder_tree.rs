@@ -8,7 +8,7 @@ use super::{
     sidebar::Sidebar,
 };
 use crate::{
-    accounts::account_stamp,
+    accounts::{account_stamp, short_address},
     mail::composer::DRAFTS,
     session::{Page, Session},
     shared::{

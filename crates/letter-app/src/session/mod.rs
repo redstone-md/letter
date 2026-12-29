@@ -11,7 +11,6 @@ mod commands;
 mod couriers;
 mod first_start;
 mod found_list;
-mod found_threads;
 pub mod health_state;
 mod holdings;
 mod list_request;

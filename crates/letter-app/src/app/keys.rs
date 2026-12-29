@@ -20,9 +20,6 @@ const NO_FIELD: &str = "Workspace && !TextField";
 /// Undo with its key.
 const EMPTY_FIELD: &str = "TextField && empty";
 
-/// From the search field the arrow and Enter lead into what was found.
-const SEARCH_FIELD: &str = "SearchBox > TextField";
-
 /// Calls `$bind` with every letter key and its action. A layout may need the
 /// same key by another name.
 macro_rules! letters {
@@ -65,7 +62,6 @@ use letters;
 pub fn bind_keys(cx: &mut App) {
     text_field::bind_keys(cx);
     designed::bind_keys(cx);
-    composer::bind_keys(cx);
     attention::bind_keys(cx);
     for area in areas::ALL {
         area.bind_keys(cx);
@@ -95,8 +91,6 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("g delete", workspace::NoAction, letters),
         KeyBinding::new("down", workspace::Next, letters),
         KeyBinding::new("up", workspace::Previous, letters),
-        KeyBinding::new("down", workspace::Next, Some(SEARCH_FIELD)),
-        KeyBinding::new("enter", workspace::OpenFound, Some(SEARCH_FIELD)),
         KeyBinding::new("delete", workspace::Delete, letters),
         KeyBinding::new("pagedown", workspace::PageDown, context),
         KeyBinding::new("pageup", workspace::PageUp, context),

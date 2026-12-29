@@ -14,11 +14,10 @@ use super::{
     Reader,
     link_card::Destination,
     link_walk::{FollowLink, LINKS, LinkWalk, NextLink, PreviousLink},
-    marked_text::lines_of,
     signs::Signs,
     wire::Wire,
 };
-use crate::shared::palette::Palette;
+use crate::shared::{palette::Palette, ui::lines_of};
 
 /// Takes the words of a link and where it leads.
 type Open = Rc<dyn Fn(&str, &str, &mut App)>;

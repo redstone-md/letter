@@ -168,7 +168,11 @@ impl Reader {
             (session.position(message.id)?, session.mail.rows.len())
         };
         let [index, count] = [index + 1, count].map(|number| grouped(number as u64));
-        let words = t!("letter.position", index = index, count = count);
+        Some(t!("letter.position", index = index, count = count).into_owned())
+    }
+
+    fn position(&self, message: &Message, cx: &Context<Self>) -> Option<Div> {
+        let words = self.position_words(message, cx)?;
         let color = Palette::of(cx).muted;
         Some(
             div()

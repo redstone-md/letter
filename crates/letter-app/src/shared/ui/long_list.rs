@@ -191,6 +191,11 @@ impl Scrollable for LongList {
         place.top = (before + f64::from(f32::from(distance))).clamp(0., place.end());
         place.top != before
     }
+
+    fn below(&self) -> Pixels {
+        let place = self.0.borrow();
+        px((place.end() - place.top) as f32)
+    }
 }
 
 #[cfg(test)]

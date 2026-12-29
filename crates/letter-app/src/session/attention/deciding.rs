@@ -11,6 +11,8 @@ use std::{
 use gpui::Context;
 use letter_attention::{MessageKey, ReturnItem, UnclearGroup};
 use letter_mail::{JobId, MessageId};
+use rust_i18n::t;
+use tokio::task::spawn_blocking;
 
 use super::{super::Session, together::Together};
 use crate::app::{
@@ -52,7 +54,8 @@ impl Session {
             return;
         };
         self.release_rows(cx);
-        self.carry_out(ReturnItem::Mail(first), Command::Done, None, group, cx);
+        let item = ReturnItem::Mail(first);
+        self.give(item, Command::Done, Vec::new(), None, group, cx);
     }
 
     /// Carries out `decide`, also for a mail that left the list of a folder as
@@ -70,14 +73,15 @@ impl Session {
             Command::StayVisible => self.group_of(&item),
             _ => Vec::new(),
         };
-        self.carry_out(item, command, listed, group, cx);
+        self.give(item, command, listed, together, group, cx);
     }
 
-    fn carry_out(
+    fn give(
         &mut self,
         item: ReturnItem,
         command: Command,
-        listed: Option<MessageId>,
+        listed: Vec<MessageId>,
+        together: Option<Rc<Together>>,
         group: Vec<MessageKey>,
         cx: &mut Context<Self>,
     ) {
@@ -103,17 +107,13 @@ impl Session {
             self.attention.board = board.into();
             cx.notify();
         }
-        let group = match command {
-            Command::StayVisible => self.group_of(&item),
-            _ => Vec::new(),
-        };
         let given = Given::default();
         self.keep_command(given.clone(), item.clone());
         let services = self.services.clone();
         let (course, decided) = (given.clone(), item.clone());
         let work = move |dispatch: &Dispatch| {
             let decisions = &services.desk.decisions;
-            let carried_out = decisions.carry_out_in_group(decided, command, &group);
+            let carried_out = decisions.write_down(decided, command, &group);
             let receipt =
                 carried_out.inspect_err(|_| course.change(|course| course.has_failed = true))?;
             // The decision stands, also when its mail cannot move.
@@ -125,17 +125,21 @@ impl Session {
             Ok((receipt, written))
         };
         self.write_down(work, cx, move |session, done, cx| {
-            session.attention.leaving.remove(&item);
+            let mut items = others;
+            items.push(item.clone());
             session.attention.decided += 1;
             for id in listed {
                 session.mail.moves.finish(id);
             }
             let summary = together.as_ref().map(|all| all.finish_one(done.is_none()));
             let Some((receipt, written)) = done else {
+                session.attention.stays(&items);
                 session.attention.returning = Some(item);
                 return session.carry(None, cx);
             };
-            if !given.change(|course| course.is_recalled) {
+            if given.change(|course| course.is_recalled) {
+                session.attention.stays(&items);
+            } else {
                 session.keep_out(&receipt.reached, cx);
                 match summary {
                     None => session.announce_command(&receipt, who.as_deref(), cx),
@@ -145,11 +149,23 @@ impl Session {
                         }
                     }
                 }
+                session.follow_command(receipt, items, cx);
             }
             let written = written.map_err(|error| session.report(error)).ok();
             session.carry(written, cx);
         });
-        self.reload_board(cx);
+    }
+
+    /// The command stands. What it changes is judged now, and until then the
+    /// board would still show it.
+    fn follow_command(&mut self, receipt: Receipt, items: Vec<ReturnItem>, cx: &mut Context<Self>) {
+        let desk = self.services.desk.clone();
+        let follow = move || desk.decisions.follow_up(&receipt);
+        let work = async move { Ok(spawn_blocking(follow).await?) };
+        self.run(work, cx, move |session, _: Option<()>, cx| {
+            session.attention.stays(&items);
+            session.reload_board(cx);
+        });
     }
 
     /// The mails that share a line with this one because each of their texts
@@ -197,16 +213,14 @@ impl Session {
     /// Undo finds nothing of a command that failed.
     fn keep_command(&mut self, given: Given, item: ReturnItem) {
         self.keep_way_back(move |session, cx| {
-            let (is_void, reached) = given.change(|course| {
+            let (is_void, touched) = given.change(|course| {
                 course.is_recalled = true;
                 let done = course.done.as_ref();
-                let reached = done.map(|(receipt, _)| receipt.reached.clone());
-                (course.has_failed, reached.unwrap_or_default())
+                let touched = done.map(|(receipt, _)| receipt.touched());
+                (course.has_failed, touched.unwrap_or_default())
             });
             if !is_void {
-                for key in reached {
-                    session.attention.leaving.remove(&ReturnItem::Mail(key));
-                }
+                session.attention.stays(&touched);
                 session.attention.returning = Some(item.clone());
                 session.take_back(given, item, cx);
             }
@@ -221,22 +235,41 @@ impl Session {
             let Some((receipt, jobs)) = course.change(|course| course.done.take()) else {
                 return Ok(None);
             };
-            if let Err(fault) = desk.decisions.undo(&receipt) {
+            if let Err(fault) = desk.decisions.take_back(&receipt) {
                 // It stands as before, so it can be tried again.
                 course.change(|course| course.done = Some((receipt, jobs)));
                 return Err(fault.into());
             }
             let written = dispatch.undo(&jobs)?;
-            let moved = receipt.moves.into_iter().map(|step| step.key);
+            let moved = receipt.moves.iter().map(|step| step.key.clone());
             desk.decisions.moved(moved.collect());
-            Ok(Some(written))
+            Ok(Some((receipt, written)))
         };
         self.write_down(work, cx, move |session, undone, cx| {
             session.attention.decided += 1;
             if given.change(|course| course.done.is_some()) {
                 session.keep_command(given, item);
             }
-            session.carry(undone.flatten(), cx);
+            let (receipt, written) = undone.flatten().unzip();
+            if let Some(receipt) = receipt {
+                session.inform(t!("bar.taken_back"), cx);
+                session.follow_undo(receipt, cx);
+            }
+            session.carry(written, cx);
+        });
+    }
+
+    fn follow_undo(&mut self, receipt: Receipt, cx: &mut Context<Self>) {
+        let desk = self.services.desk.clone();
+        let (item, cursor) = (receipt.item.clone(), self.attention.cursor.clone());
+        let follow = move || desk.decisions.follow_undone(&receipt);
+        let work = async move { Ok(spawn_blocking(follow).await??) };
+        self.run(work, cx, move |session, _: Option<()>, cx| {
+            // It may stand there only now. Whoever moved on meanwhile stays.
+            if session.attention.cursor == cursor {
+                session.attention.returning = Some(item);
+            }
+            session.reload_board(cx);
         });
     }
 }

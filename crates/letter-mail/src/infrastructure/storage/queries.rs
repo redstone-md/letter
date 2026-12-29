@@ -171,7 +171,7 @@ pub(super) fn numbered(scope: &MailScope) -> (i64, Option<&str>) {
 }
 
 /// The list rows of the ids that a query finds, newest first.
-fn summaries(
+pub(super) fn summaries(
     connection: &Connection,
     ids: &str,
     parameters: impl rusqlite::Params,

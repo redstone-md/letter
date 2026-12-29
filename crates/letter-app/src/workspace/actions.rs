@@ -32,7 +32,6 @@ actions!(
         /// After G, where a letter would otherwise decide something.
         NoAction,
         OpenCurrent,
-        OpenFound,
         OpenPanel,
         PageDown,
         PageUp,
@@ -64,10 +63,6 @@ impl Workspace {
             .on_action(cx.listener(Self::dismiss))
             .on_action(cx.listener(Self::reply))
             .on_action(cx.listener(Self::open_current))
-            .on_action(cx.listener(|this, _: &OpenFound, window, cx| {
-                window.focus(&this.focus, cx);
-                this.update(cx, Session::open_first_found);
-            }))
             .on_action(cx.listener(|this, _: &Compose, window, cx| {
                 this.update(cx, |session, cx| session.compose(cx));
                 this.composer
@@ -162,7 +157,7 @@ impl Workspace {
                 session.close_reader(cx);
             } else if session.clear_selection(cx) {
             } else if session.page == Page::Mail && !session.mail.query.is_empty() {
-                session.search("", cx);
+                session.end_search(cx);
             } else if matches!(session.page, Page::Unclear | Page::Later | Page::Area(_))
                 || session.page == Page::Mail && session.is_at_place() && is_at_place
             {

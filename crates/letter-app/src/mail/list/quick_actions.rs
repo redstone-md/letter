@@ -71,15 +71,3 @@ pub(super) fn quick_actions(session: &Entity<Session>, message: &MessageSummary,
         .text_color(Palette::of(cx).text)
         .children(buttons)
 }
-
-fn act(
-    session: &Entity<Session>,
-    change: impl Fn(&mut Session, &mut Context<Session>) + 'static,
-) -> impl Fn(&ClickEvent, &mut Window, &mut App) + 'static {
-    let session = session.clone();
-    move |_, _, cx| {
-        // The row below would open the message.
-        cx.stop_propagation();
-        session.update(cx, |session, cx| change(session, cx));
-    }
-}

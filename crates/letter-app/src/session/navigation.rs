@@ -109,6 +109,7 @@ impl Session {
         self.visits += 1;
         self.mail.scope = scope;
         self.mail.query.clear();
+        self.mail.before_search = None;
         self.mail.chips.clear();
         self.show(Page::Mail, cx);
         self.close_conversation();
@@ -127,6 +128,9 @@ impl Session {
     }
 
     pub fn search(&mut self, query: &str, cx: &mut Context<Self>) {
+        if !query.is_empty() {
+            self.begin_search();
+        }
         self.mail.query = query.to_owned();
         if !query.is_empty() && !self.shows_mail() {
             // The results stand in the list.

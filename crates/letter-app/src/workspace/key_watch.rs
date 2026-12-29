@@ -65,10 +65,14 @@ impl Workspace {
             return false;
         }
         let is_letter = stroke.key.chars().count() == 1;
-        if !is_in_field && is_letter && self.session.read(cx).page.is_about_accounts() {
-            // It may be a password whose field lost the focus.
-            guard.borrow_mut().forget();
-            return true;
+        if !is_in_field && is_letter {
+            // It may belong to a password whose field lost the focus.
+            let is_on_accounts = self.session.read(cx).page.is_about_accounts();
+            let is_after_go = window.has_pending_keystrokes();
+            let mut guard = guard.borrow_mut();
+            if guard.is_stray(&stroke.key, is_on_accounts, is_after_go, now) {
+                return true;
+            }
         }
         let text = stroke.key_char.as_deref();
         let verdict = if is_in_field {
