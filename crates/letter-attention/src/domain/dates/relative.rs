@@ -52,7 +52,7 @@ pub fn amount(text: &Text, words: &Vocabulary, at: usize) -> Option<(Amount, usi
         }
         // "3-х дней", "14-ti dnů", "24 (twenty-four) hours"
         let is_ending = word.chars().count() <= 2 && count.is_some();
-        let is_number = number_word(words, word).is_some() && count.is_some();
+        let is_number = count.is_some() && number_word(text, words, next).is_some();
         let is_filler = words.working.has(word) || words.filler.has(word);
         if !(is_ending || is_number || is_filler || words.tens.has(word)) {
             return None;
@@ -69,7 +69,7 @@ fn number(text: &Text, words: &Vocabulary, at: usize, end: usize) -> Option<(u32
         if let Some(count) = digits(word) {
             return Some((count, fraction(text, index).unwrap_or(index + 1)));
         }
-        match number_word(words, word) {
+        match number_word(text, words, index) {
             Some(count) => written = written.or(Some((count, index + 1))),
             None if words.tens.has(word) => {}
             None => break,
@@ -94,7 +94,11 @@ fn digits(word: &str) -> Option<u32> {
     (first.len() <= 4).then(|| first.parse().ok()).flatten()
 }
 
-fn number_word(words: &Vocabulary, word: &str) -> Option<u32> {
+fn number_word(text: &Text, words: &Vocabulary, at: usize) -> Option<u32> {
+    text.number(at, |word| named_number(words, word))
+}
+
+fn named_number(words: &Vocabulary, word: &str) -> Option<u32> {
     let mut larger = words.more_numbers.iter();
     if let Some((count, _)) = larger.find(|(_, entries)| entries.has(word)) {
         return Some(*count);

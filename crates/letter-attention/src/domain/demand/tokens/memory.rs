@@ -1,8 +1,11 @@
 //! What is looked up once for a text, and how much work it was.
 
-use std::sync::{
-    OnceLock,
-    atomic::{AtomicUsize, Ordering},
+use std::{
+    collections::HashMap,
+    sync::{
+        OnceLock,
+        atomic::{AtomicUsize, Ordering},
+    },
 };
 
 use super::{Span, Text};
@@ -26,6 +29,7 @@ pub(super) struct Memory {
     /// By topic: the places of its phrases, which many rules ask for.
     found: FoundTopics,
     repeats: OnceLock<Vec<bool>>,
+    numbers: OnceLock<Vec<Option<u32>>>,
     steps: AtomicUsize,
 }
 
@@ -60,6 +64,19 @@ impl Text {
     /// The places of a topic, looked up once like `readings`.
     pub fn found(&self, topic: Topic, find: impl FnOnce() -> Vec<Span>) -> &[Span] {
         self.memory.found.0[topic as usize].get_or_init(find)
+    }
+
+    /// The number that a word names, looked up once for each different word: the
+    /// lists of numbers are long, and the search for dates asks at every place.
+    pub fn number(&self, at: usize, read: impl Fn(&str) -> Option<u32>) -> Option<u32> {
+        let numbers = self.memory.numbers.get_or_init(|| {
+            let mut known = HashMap::new();
+            let words = self.words();
+            words
+                .map(|word| *known.entry(word).or_insert_with(|| read(word)))
+                .collect()
+        });
+        numbers.get(at).copied().flatten()
     }
 
     /// Whether everything a phrase sees from this word on stood here before.
