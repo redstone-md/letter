@@ -83,7 +83,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   disk is full.
 - The status line says how much old mail is still judged again.
 - `letter dry-run` tries the rules on your real mail, read-only, and writes a report. It says
-  what it is doing, and Ctrl+C finishes the report within about a minute.
+  what it is doing, and Ctrl+C finishes the report within about a minute. A mailbox that
+  lacks only mails nobody can read is "read, except 2 damaged mails".
 - Now begins with the dates of the next days. Repeated alerts and cases whose time is long
   over are one line each.
 - A chat marks only mail as read that stood on the screen.

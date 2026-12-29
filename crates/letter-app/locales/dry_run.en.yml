@@ -9,10 +9,18 @@ dry_run:
   state:
     reading: "Still reading. This page renews itself every half minute."
     complete: "All mailboxes were read to the end."
+    but_damaged:
+      one: "All mailboxes were read, except %{count} damaged mail that its server cannot deliver or that is empty."
+      few: "All mailboxes were read, except %{count} damaged mails that their servers cannot deliver or that are empty."
+      many: "All mailboxes were read, except %{count} damaged mails that their servers cannot deliver or that are empty."
     partly: "Everything that can be read now was read. Some mail is missing, see the mailboxes."
     time_is_up: "The time was up before everything was read. Older mail is missing."
     stopped: "You stopped before everything was read. Older mail is missing."
     failed: "Letter could not go on, see what went wrong below. Mail may be missing."
+  but_damaged:
+    one: "read, except %{count} damaged mail"
+    few: "read, except %{count} damaged mails"
+    many: "read, except %{count} damaged mails"
   tile:
     cases:
       one: "open case"

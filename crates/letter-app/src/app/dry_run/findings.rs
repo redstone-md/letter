@@ -86,6 +86,11 @@ impl Findings {
         })
     }
 
+    /// Mails of all mailboxes that nobody can read.
+    pub fn damaged(&self) -> u64 {
+        self.mailboxes.iter().map(MailboxFinding::damaged).sum()
+    }
+
     /// Mailboxes that were read to the end.
     pub fn read_mailboxes(&self) -> usize {
         let mailboxes = self.mailboxes.iter();

@@ -68,6 +68,8 @@ read, time, memory and disk.
   at the end. When it is killed, the next run deletes it.
 - Ctrl+C stops reading. The report is then finished within about a minute and says how many
   mails were not judged a second time. A second Ctrl+C ends at once and leaves it unfinished.
+- "Read, except 2 damaged mails" means that everything else is here. The server could not hand
+  over these two, or they are empty.
 - The report holds names and addresses of senders, the addresses of your own mailboxes, and
   dates. Subjects and sentences are in it only with
   `--with-text`. Read it before you give it to somebody.

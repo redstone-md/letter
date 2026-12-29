@@ -102,6 +102,9 @@ fn read_words(finding: &MailboxFinding) -> String {
     } else {
         plural("health.messages", finding.local)
     }];
+    if finding.damaged() > 0 {
+        words.push(plural("dry_run.but_damaged", finding.damaged()));
+    }
     let Some(mailbox) = &finding.mailbox else {
         return words.concat();
     };
