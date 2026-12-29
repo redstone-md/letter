@@ -18,7 +18,7 @@ const MORE_LINES: u32 = 3;
 
 /// The same for a mail that is to be quiet: the name of the sender is read
 /// first and can say anything. Spam changes it with every mail.
-pub(crate) fn is_quiet_text(text: &ApprovedText, facts: &Facts) -> Result<(), Proven> {
+pub(super) fn is_quiet_text(text: &ApprovedText, facts: &Facts) -> Result<(), Proven> {
     is_text(text, facts)?;
     let mut names = facts.prints.iter().map(|print| &print.sender_name);
     let is_known = names.all(|name| text.sender_names.contains(name));

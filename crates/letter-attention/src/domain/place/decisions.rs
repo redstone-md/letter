@@ -1,5 +1,6 @@
 //! What the user decided before that touches this message.
 
+use chrono::{DateTime, Utc};
 use letter_core::PortError;
 
 use super::newsletter;
@@ -81,23 +82,32 @@ impl Decisions {
         }
         found.read_texts(evidence, facts, history, habit, ledger, approvals)?;
         found.read_senders(evidence, facts, ledger)?;
-        if found.is_quiet_since_then() {
-            found.mail = None;
-        }
+        found.follow_later_agreement();
         Ok(found)
     }
 
-    /// "Stay visible" was said about this mail, and later the user agreed that
-    /// mail like it is quiet. The consent to all newsletters is less than that.
-    fn is_quiet_since_then(&self) -> bool {
-        let Some(mail) = &self.mail else {
-            return false;
+    /// "Stay visible" was said about this mail or its text, and later the user
+    /// agreed that mail like it is quiet. The consent to all newsletters is less
+    /// than that.
+    fn follow_later_agreement(&mut self) {
+        let bulk = self.bulk.as_ref().filter(|bulk| !bulk.is_general);
+        let newsletter = bulk.map(|bulk| bulk.decision.at);
+        let is_over = |kept: &Decision, agreed: Option<DateTime<Utc>>| {
+            kept.content.act == Act::StayVisible && agreed.is_some_and(|at| at > kept.at)
         };
+        if self
+            .text
+            .as_ref()
+            .is_some_and(|text| is_over(text, newsletter))
+        {
+            self.text = None;
+        }
         let text = self.text.as_ref();
         let text = text.filter(|text| text.content.act == Act::Quiet);
-        let bulk = self.bulk.as_ref().filter(|bulk| !bulk.is_general);
-        let agreed = text.or(bulk.map(|bulk| &bulk.decision));
-        mail.content.act == Act::StayVisible && agreed.is_some_and(|agreed| agreed.at > mail.at)
+        let agreed = text.map(|text| text.at).or(newsletter);
+        if self.mail.as_ref().is_some_and(|mail| is_over(mail, agreed)) {
+            self.mail = None;
+        }
     }
 
     fn read_senders(
@@ -115,14 +125,15 @@ impl Decisions {
             if let Some((_, domain)) = address.rsplit_once('@') {
                 targets.push(Target::Domain(registrable_or_self(domain)));
             }
-            if let Some(list) = &evidence.content.bulk.list_id {
-                targets.push(Target::Newsletter(list.clone()));
-            }
+            // One without a name goes by its address.
+            let list = evidence.content.bulk.list_id.as_ref();
+            targets.push(Target::Newsletter(list.unwrap_or(address).clone()));
         }
         // The last word about this sender or newsletter.
         let mut latest = None;
         for target in targets {
             let is_organisation = matches!(target, Target::Organisation(_));
+            let is_newsletter = matches!(target, Target::Newsletter(_));
             let Some(decision) = ledger.decision(&target)? else {
                 continue;
             };
@@ -135,6 +146,9 @@ impl Decisions {
                 Act::AlwaysForward | Act::Pin => keep_newest(&mut self.forward, decision),
                 // A forged address must not profit from the trust in it.
                 Act::StayVisible if facts.sender.standing != Standing::Proven => {}
+                // It keeps the issues out of the quiet and takes nothing away
+                // from the rules.
+                Act::StayVisible if is_newsletter => {}
                 Act::StayVisible | Act::Spam => keep_newest(&mut self.sender, decision),
                 _ => {}
             }

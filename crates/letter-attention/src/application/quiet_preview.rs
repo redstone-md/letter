@@ -164,12 +164,13 @@ fn read<'a>(example: &'a Example, all: &[&Example]) -> Result<Member<'a>, Hindra
     Member::read(example, &masker).ok_or(Hindrance::NotRead)
 }
 
+/// The latest word about a text counts: one that was made visible again may be
+/// asked about again.
 fn is_quiet(example: &Example, approvals: &[Approval]) -> bool {
-    approvals.iter().any(|approval| {
-        approval.act == Act::Quiet
-            && approval.trial_until.is_none()
-            && gate::is_quiet_text(&approval.text, &example.facts).is_ok()
-    })
+    let at = example.evidence.seen_from();
+    let approved = gate::Approved::find(approvals, &example.facts, at);
+    let decision = approved.decision;
+    decision.is_some_and(|decision| decision.content.act == Act::Quiet)
 }
 
 fn ends(examples: &[&Example]) -> Ends {

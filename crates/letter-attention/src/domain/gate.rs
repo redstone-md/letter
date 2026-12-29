@@ -10,8 +10,7 @@ use std::collections::HashSet;
 
 use chrono::{DateTime, Utc};
 
-pub(crate) use self::bounds::is_quiet_text;
-use self::bounds::is_text;
+use self::bounds::{is_quiet_text, is_text};
 use super::{
     mask::loosened,
     place::{context::Context, newsletter},
@@ -40,6 +39,14 @@ pub(crate) struct Approved {
     trial: Option<(ApprovalId, DateTime<Utc>)>,
     /// The first proof that fails for the quiet text that comes closest.
     failed: Option<Proven>,
+}
+
+impl ApprovedText {
+    /// Whether a mail is this text. What else keeps it in sight only the rules
+    /// know.
+    pub fn covers(&self, facts: &Facts) -> bool {
+        is_quiet_text(self, facts).is_ok()
+    }
 }
 
 impl Approved {
