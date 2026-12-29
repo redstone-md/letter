@@ -104,6 +104,8 @@ impl Session {
         if let Some(plan) = asked.and_then(|asked| asked.plan) {
             let chosen = Arc::new(plan.chosen());
             self.carry_out(plan.act, chosen, cx);
+            // Marks change no row that would draw the window anew.
+            cx.notify();
         }
     }
 

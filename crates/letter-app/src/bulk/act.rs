@@ -32,11 +32,19 @@ impl BulkAct {
     /// Whether it can put something out of the user's sight that still waits
     /// for them. A star, "unread" and the way back to the inbox cannot.
     pub(super) fn hides(&self) -> bool {
-        match self.change() {
-            Some(MailChange::Seen(on)) => *on,
-            Some(MailChange::Move(role)) => *role != FolderRole::Inbox,
-            Some(MailChange::MoveTo(_) | MailChange::Delete) => true,
-            Some(MailChange::Flagged(_)) | None => false,
+        match self {
+            Self::Change { change, .. } => match change {
+                MailChange::Seen(on) => *on,
+                MailChange::Move(role) => *role != FolderRole::Inbox,
+                MailChange::MoveTo(_) | MailChange::Delete => true,
+                MailChange::Flagged(_) => false,
+            },
+            Self::Decide(command) => *command == Command::Spam,
         }
+    }
+
+    /// Whether it answers open cases. Among other mail nobody may notice them.
+    pub(super) fn settles(&self) -> bool {
+        matches!(self, Self::Decide(Command::Done | Command::Later(_)))
     }
 }

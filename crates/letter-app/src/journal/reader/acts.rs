@@ -80,7 +80,8 @@ impl JournalReader {
                 Inside::Nothing
             },
             fate,
-            has_trouble: is_over && tally.done < tally.total,
+            // An undo on the way calls the rest off, which is no trouble.
+            has_trouble: tally.refused + tally.elsewhere + tally.ambiguous > 0,
             mails: tally.total.into(),
         })
     }

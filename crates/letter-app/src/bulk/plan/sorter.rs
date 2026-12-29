@@ -104,6 +104,8 @@ impl Sorter<'_> {
 
     /// The lines, and how many mails need nothing.
     pub fn sort(&self, known: &Known) -> (u64, Vec<PlanLine>) {
+        let is_open = |mail: &MailOutline| mail.place == Place::NeedsMe;
+        let keeps_cases = self.act.settles() && !self.outlines.messages.iter().all(is_open);
         let mut already = 0;
         let mut lines = BTreeMap::<Sort, (PlanLine, HashMap<usize, u64>)>::new();
         for mail in &self.outlines.messages {
@@ -111,7 +113,12 @@ impl Sorter<'_> {
                 already += 1;
                 continue;
             }
-            let sort = match self.guard(mail, known) {
+            let guard = if keeps_cases && is_open(mail) {
+                Some(Guard::Case)
+            } else {
+                self.guard(mail, known)
+            };
+            let sort = match guard {
                 Some(guard) => Sort::Leaves(guard),
                 None => Sort::Takes(group(mail)),
             };

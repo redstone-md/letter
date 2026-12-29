@@ -93,11 +93,11 @@ impl PlanSheet {
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .child(words.into_owned()),
                         )
-                        .child(
+                        .children((kept > 0).then(|| {
                             div()
                                 .text_color(palette.muted)
-                                .child(t!("bulk.kept_note").into_owned()),
-                        ),
+                                .child(t!("bulk.kept_note").into_owned())
+                        })),
                 )
                 .children(leaves)
                 .child(Edge::Waits)

@@ -4,8 +4,8 @@ use letter_accounts::AccountId;
 use letter_core::{Address, MailKind, Place};
 use letter_mail::{FolderRole, MailChange, MailOutline, MailOutlines, MessageId};
 
-use super::{Group, Guard, Plan, Sort, Sorter, sorter::Known};
-use crate::bulk::act::BulkAct;
+use super::{Group, Guard, Plan, PlanLine, Sort, Sorter, sorter::Known};
+use crate::{app::triage::Command, bulk::act::BulkAct};
 
 fn mail(number: i64, sender: usize, kind: MailKind, place: Place) -> MailOutline {
     MailOutline {
@@ -137,4 +137,25 @@ fn what_hides_nothing_needs_no_guard_and_the_trash_keeps_only_stars() {
     let kept: Vec<_> = lines.iter().filter(|line| line.is_guarded()).collect();
     assert_eq!(kept.len(), 1);
     assert_eq!(kept[0].ids, [MessageId(8)]);
+}
+
+#[test]
+fn a_case_among_other_mail_is_settled_only_when_it_is_taken_in() {
+    let act = BulkAct::Decide(Command::Done);
+    let counts = |outlines: &MailOutlines| {
+        let sorter = Sorter {
+            act: &act,
+            outlines,
+        };
+        let (_, lines) = sorter.sort(&Known::default());
+        let (kept, taken): (Vec<_>, Vec<_>) = lines.iter().partition(|line| line.is_guarded());
+        let sum = |lines: Vec<&PlanLine>| lines.iter().map(|line| line.count()).sum::<u64>();
+        (sum(kept), sum(taken))
+    };
+    let mut outlines = outlines();
+    assert_eq!(counts(&outlines), (1, 8));
+    outlines
+        .messages
+        .retain(|mail| mail.place == Place::NeedsMe);
+    assert_eq!(counts(&outlines), (0, 1), "nothing else was picked");
 }
