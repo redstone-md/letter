@@ -145,10 +145,13 @@ impl BoardReader {
         if awaits_sent {
             reasons.retain(|reason| !is_first(reason));
         }
+        let at = date(&message);
+        let written = self.store.last_exchange(message.id)?.written;
         Ok(UnclearRow {
             awaits_sent,
             id: message.id,
-            at: date(&message),
+            at,
+            answered_at: written.filter(|written| *written > at),
             is_deleted_elsewhere: self.store.is_lost(message.id)?,
             key: message.key,
             account: message.account,

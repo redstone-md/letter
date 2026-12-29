@@ -7,7 +7,7 @@ use chrono::{DateTime, Utc};
 use letter_attention::{Reason, ReasonValue, Rule};
 use rust_i18n::t;
 
-use super::reasons::{case_notes, quote, reason_words};
+use super::reasons::{answered_words, case_notes, quote, reason_words};
 use crate::{
     session::attention_state::{CaseRow, UnclearRow},
     shared::{dates::DateLabel, ui::IconName},
@@ -33,6 +33,10 @@ pub fn of_case(case: &CaseRow) -> Vec<Statement> {
 }
 
 pub fn of_unclear(row: &UnclearRow) -> Vec<Statement> {
+    let answered = row.answered_at.map(|at| Statement {
+        symbol: IconName::Reply,
+        words: answered_words(at),
+    });
     let deleted = row.is_deleted_elsewhere.then(|| Statement {
         symbol: IconName::Trash,
         words: t!("reason.deleted_elsewhere").into_owned(),
@@ -53,7 +57,8 @@ pub fn of_unclear(row: &UnclearRow) -> Vec<Statement> {
         words,
     });
     let doubts = unsent.into_iter().chain(said(&doubts));
-    let lines = deleted.into_iter().chain(doubts).chain(due);
+    let told = answered.into_iter().chain(deleted);
+    let lines = told.chain(doubts).chain(due);
     lines.chain(said(&others)).chain(not_yet).collect()
 }
 

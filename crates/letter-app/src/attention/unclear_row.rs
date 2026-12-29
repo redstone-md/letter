@@ -8,6 +8,7 @@ use rust_i18n::t;
 use super::{
     action_bar::Decision,
     group_words::group_words,
+    reasons::answered_words,
     row_frame::{Columns, reasons_beside, row_frame},
     statements::{doubt_symbol, in_row, of_unclear},
 };
@@ -71,7 +72,8 @@ impl RenderOnce for UnclearLine {
         let (mark, who, what, why) = match group {
             Some((who, words)) => (IconName::Layers, who, words, vec![row.subject.clone()]),
             None => {
-                let mut words = in_row(Vec::new(), &row.reasons, &row.subject);
+                let answered = Vec::from_iter(row.answered_at.map(answered_words));
+                let mut words = in_row(answered, &row.reasons, &row.subject);
                 if row.awaits_sent && words.len() < 2 {
                     words.push(t!("reason.sent_unread").into_owned());
                 }
