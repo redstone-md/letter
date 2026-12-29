@@ -7,13 +7,13 @@ mod opening;
 mod original;
 mod sheet;
 
-use gpui::{AnyView, App, Context, Div, Entity, KeyBinding, Pixels, actions, prelude::*, px};
+use gpui::{App, Context, Div, Entity, KeyBinding, Pixels, actions, prelude::*, px};
 
 pub use editor::Composer;
 
 use self::drafts_page::DraftsPage;
 use crate::{
-    areas::{Area, AreaPage, bind_letters},
+    areas::{Area, AreaPage, AreaView, bind_letters},
     command::{Command, Group, always},
     mail::answer,
     session::{Page, Session},
@@ -53,8 +53,9 @@ impl Area for WritingArea {
         &[DRAFTS]
     }
 
-    fn build(&self, _: AreaPage, session: &Entity<Session>, cx: &mut App) -> Option<AnyView> {
-        Some(cx.new(|cx| DraftsPage::new(session.clone(), cx)).into())
+    fn build(&self, _: AreaPage, session: &Entity<Session>, cx: &mut App) -> Option<AreaView> {
+        let page = cx.new(|cx| DraftsPage::new(session.clone(), cx));
+        Some(AreaView::new(page))
     }
 
     fn commands(&self) -> &'static [Command] {

@@ -55,6 +55,15 @@ impl Workspace {
             return;
         }
         let is_reading = session.page.is_ground() && session.mail.is_reading;
+        if let Page::Area(page) = session.page
+            && !is_reading
+        {
+            if let Some(shown) = self.areas.shown(page) {
+                let view = shown.view.entity_id();
+                shown.scrolled(cx).turn_page(forward, view, window, cx);
+            }
+            return;
+        }
         let (smooth, view) = match session.page {
             Page::Mail if session.is_messenger() => {
                 (&self.chat.read(cx).smooth, self.chat.entity_id())
@@ -69,7 +78,7 @@ impl Workspace {
             Page::Later => (&self.later.read(cx).smooth, self.later.entity_id()),
             Page::Mail => (&self.list.read(cx).smooth, self.list.entity_id()),
             Page::Settings => (&self.settings.read(cx).smooth, self.settings.entity_id()),
-            Page::Accounts | Page::AddAccount | Page::Compose => return,
+            Page::Accounts | Page::AddAccount | Page::Compose | Page::Area(_) => return,
         };
         smooth.turn_page(forward, view, window, cx);
     }

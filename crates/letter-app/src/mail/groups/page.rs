@@ -19,6 +19,7 @@ use crate::{
         groups::{Groups, Standing},
         triage::{Fault, WINDOW},
     },
+    areas::Scrolled,
     attention::{TextLink, quiet_preview::About},
     session::{Page, Session},
     shared::{
@@ -252,6 +253,15 @@ fn capitalised(words: &str) -> String {
     let mut letters = words.chars();
     let first = letters.next().into_iter().flat_map(char::to_uppercase);
     first.chain(letters).collect()
+}
+
+impl Scrolled for GroupsPage {
+    fn scrolled(&self) -> &SmoothScroll {
+        match self.group {
+            Some(_) => &self.mails_smooth,
+            None => &self.smooth,
+        }
+    }
 }
 
 impl Render for GroupsPage {

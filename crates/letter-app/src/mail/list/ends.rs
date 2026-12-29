@@ -53,7 +53,7 @@ impl Session {
         let accounts = self.accounts.iter();
         let accounts = accounts.filter(|account| filter.is_none_or(|id| *id == account.id));
         let progress = accounts.filter_map(|it| self.health.mailbox(&it.id)?.progress);
-        let (here, all) = progress.fold((0, 0), |sum, (here, all)| (sum.0 + here, sum.1 + all));
+        let (here, all) = progress.fold((0, 0), |(here, all), it| (here + it.read, all + it.total));
         (here < all).then_some(Note::Reading { here, all })
     }
 }

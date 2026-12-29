@@ -5,7 +5,10 @@ use letter_accounts::AccountId;
 
 use crate::{
     application::ports::sync::{SyncEvent, SyncObserver},
-    domain::{error::MailError, health::FolderCoverage},
+    domain::{
+        error::MailError,
+        health::{FolderCoverage, Progress},
+    },
     infrastructure::storage::MailStore,
 };
 

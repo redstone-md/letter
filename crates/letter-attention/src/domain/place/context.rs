@@ -180,11 +180,15 @@ impl<'a> Context<'a> {
         self.manner == Manner::Usual { asks_anew: false }
     }
 
+    /// The sender wrote such a text often before. What it asks for may be new.
+    pub fn is_usual_text(&self) -> bool {
+        matches!(self.manner, Manner::Usual { .. })
+    }
+
     /// Whether it asks for something that neither the user nor repetition has
     /// settled. No list has the words for every demand, but most of them name
     /// a day, so a day counts too, unless it is the usual one of a notice.
     pub fn asks_for_a_look(&self) -> bool {
-        let is_usual = matches!(self.manner, Manner::Usual { .. });
         let mut counted = self.counted();
         let demands = counted.any(|found| found.what == What::Demand);
         let asks = self.question().is_some() && (demands || !self.repeats_itself());
@@ -192,7 +196,7 @@ impl<'a> Context<'a> {
         !is_settled
             && (asks
                 || self.deadlines().next().is_some()
-                || (!is_usual && super::newsletter::notable(self).is_some()))
+                || (!self.is_usual_text() && super::newsletter::notable(self).is_some()))
     }
 
     /// A receipt or an absence note. Mail that a system merely marks as

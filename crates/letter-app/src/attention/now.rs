@@ -18,7 +18,7 @@ use super::{
     case_row::CaseLine,
     claim::{catching_up_words, claim_block},
     links::TextLink,
-    now_lines::{Line, changed, faults, lines},
+    now_lines::{Line, Visit, faults, lines, renew},
     summary_lines::{aside_line, below, later_line, people_line, section_line},
     unclear_row::UnclearLine,
 };

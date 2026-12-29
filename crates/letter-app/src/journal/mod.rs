@@ -14,7 +14,7 @@ use gpui::{AnyView, App, Context, Div, Entity, actions, prelude::*};
 
 use self::{page::JournalPage, section::JournalSection};
 use crate::{
-    areas::{Area, AreaPage, bind_letters},
+    areas::{Area, AreaPage, AreaView, bind_letters},
     command::{Command, Group, always},
     session::{Page, Session},
     shared::ui::IconName,
@@ -40,9 +40,9 @@ impl Area for JournalArea {
         &[JOURNAL]
     }
 
-    fn build(&self, _: AreaPage, session: &Entity<Session>, cx: &mut App) -> Option<AnyView> {
+    fn build(&self, _: AreaPage, session: &Entity<Session>, cx: &mut App) -> Option<AreaView> {
         let page = cx.new(|cx| JournalPage::new(session.clone(), cx));
-        Some(page.into())
+        Some(AreaView::new(page))
     }
 
     fn settings(&self, session: &Entity<Session>, cx: &mut App) -> Option<AnyView> {

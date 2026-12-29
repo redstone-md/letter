@@ -31,7 +31,7 @@ pub struct ChatView {
     /// Letters to this chat that are not out, below its messages.
     pending: Vec<Pending>,
     reading: Task<()>,
-    smooth: SmoothScroll,
+    pub smooth: SmoothScroll,
     /// The part of the chat that is looked at, and what waits until that was
     /// long enough to count as read.
     looked_at: Option<(LookedAt, Task<()>)>,
@@ -110,8 +110,15 @@ impl ChatView {
     /// Mail that stands on the screen for a moment is read. A window in the
     /// background shows it to nobody.
     fn watch_reader(&mut self, window: &Window, cx: &Context<Self>) {
-        let place = (self.shown.clone(), self.timeline.logical_scroll_top());
-        let is_seen = self.session.read(cx).page == Page::Mail && window.is_window_active();
+        let session = self.session.read(cx);
+        let messages = session.open_messages().iter();
+        let texts = messages.filter(|it| it.has_text_here()).count();
+        let place = (
+            self.shown.clone(),
+            texts,
+            self.timeline.logical_scroll_top(),
+        );
+        let is_seen = session.page == Page::Mail && window.is_window_active();
         if !is_seen {
             self.looked_at = None;
         } else if self.looked_at.as_ref().is_none_or(|(at, _)| *at != place) {
@@ -123,11 +130,14 @@ impl ChatView {
         }
     }
 
+    /// A mail whose text is still on the server shows nothing to read.
     fn note_read(&mut self, cx: &mut Context<Self>) {
         let screen = self.timeline.viewport_bounds();
         let places = self.places.borrow();
-        let shown = places.iter().filter(|(_, at)| at.intersects(&screen));
-        let shown: Vec<_> = shown.map(|(id, _)| *id).collect();
+        let is_shown = |id| places.get(id).is_some_and(|at| at.intersects(&screen));
+        let messages = self.session.read(cx).open_messages().iter();
+        let shown = messages.filter(|it| it.has_text_here() && is_shown(&it.id));
+        let shown: Vec<_> = shown.map(|it| it.id).collect();
         drop(places);
         self.session
             .update(cx, |session, cx| session.mark_seen(&shown, cx));

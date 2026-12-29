@@ -25,9 +25,9 @@ mod window_frame;
 
 pub use actions::{
     Archive, CancelGo, Compose, Delete, Dismiss, Done, FocusNext, FocusPrevious, GoToTop,
-    JudgeSpam, Later, NeedsMe, Next, NoAction, OpenCurrent, OpenPanel, Previous, Reply, Search,
-    ShowAccounts, ShowLater, ShowMail, ShowMessenger, ShowNow, ShowSettings, ShowUnclear,
-    StayVisible, Synchronize, ToggleSidebar, ToggleStar, Undo, Why,
+    JudgeSpam, Later, NeedsMe, Next, NoAction, OpenCurrent, OpenPanel, PageDown, PageUp, Previous,
+    Reply, Search, ShowAccounts, ShowLater, ShowMail, ShowMessenger, ShowNow, ShowSettings,
+    ShowUnclear, StayVisible, Synchronize, ToggleSidebar, ToggleStar, Undo, Why,
 };
 pub use key_guard::Words;
 pub use sidebar::sidebar_width;

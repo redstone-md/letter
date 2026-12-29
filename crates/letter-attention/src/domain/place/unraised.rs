@@ -5,20 +5,20 @@ use letter_core::{Gap, Place};
 use super::{
     Decided, alert,
     context::{Context, fact},
-    decisions, kind, newsletter,
+    decisions,
+    grouping::group,
+    kind, newsletter,
 };
 use crate::{
     domain::{
+        closing,
         habit::Manner,
         rules::{self, Hits},
     },
     model::{
         approval::GateAnswer,
         decision::{Act, Target},
-        facts::MailKind,
         finding::What,
-        parties::Party,
-        placement::UnclearGroup,
         reason::{Reason, ReasonValue, Rule},
         sender::{Relation, Standing},
     },
@@ -89,7 +89,7 @@ pub(super) fn spam(context: &Context) -> Option<Decided> {
 /// Proven, not bulk, and it asks, names a date or is addressed to the user
 /// personally. The folder of the provider is stricter: only a question counts
 /// there (5.9).
-fn is_worth_reading(context: &Context) -> bool {
+pub(super) fn is_worth_reading(context: &Context) -> bool {
     let facts = context.facts;
     context.is_proven()
         && !facts.is_bulk
@@ -150,7 +150,10 @@ pub(super) fn ordinary(context: &Context) -> Option<Decided> {
     } else if context.is_known()
         // What a service writes for the first time may be the warning that no
         // list has the words for.
-        && (context.seen_before > 0 || context.is_mere_receipt() || closing::is_said(facts))
+        && (context.seen_before > 0
+            || context.is_usual_text()
+            || context.is_mere_receipt()
+            || closing::is_said(facts))
         && !context.matters()
         && context.manner != Manner::Surprising
         && !context.asks_for_a_look()
@@ -246,62 +249,6 @@ fn not_understood(context: &Context) -> Vec<Reason> {
         reasons.push(fact(Rule::NotUnderstood, ReasonValue::OtherLanguage));
     }
     reasons
-}
-
-/// Rows that belong on one line. Whatever may be urgent and touches the user
-/// stands alone.
-fn group(context: &Context, hits: &Hits) -> Option<UnclearGroup> {
-    let facts = context.facts;
-    let is_known = context.is_known();
-    if hits.is_urgent() {
-        // Bulk mail got this far only by speaking of the user's own service.
-        let is_stranger =
-            !is_known && !context.is_proven() && !facts.is_bulk && context.own_objects().is_empty();
-        return is_stranger.then_some(UnclearGroup::UnconfirmedUrgent);
-    }
-    if hits.only(Rule::NewText) {
-        if context.is_history_short {
-            return Some(UnclearGroup::FirstSeen(facts.sender.party.clone()));
-        }
-        return same_text(context);
-    }
-    if !hits.raised.is_empty() {
-        return None;
-    }
-    if hits.has_urgent_bulk {
-        return Some(UnclearGroup::UrgentBulk);
-    }
-    if newsletter::is_one(context) {
-        return Some(UnclearGroup::BulkMail);
-    }
-    if is_known {
-        let is_plain = context.seen_before == 0
-            && !context.has_gap()
-            && context.question().is_none()
-            && context.deadlines().next().is_none()
-            && newsletter::notable(context).is_none();
-        return if is_plain {
-            Some(UnclearGroup::FirstSeen(facts.sender.party.clone()))
-        } else {
-            same_text(context)
-        };
-    }
-    let is_person = matches!(facts.kind, MailKind::Person)
-        || (matches!(facts.sender.party, Party::Person(_)) && !facts.is_bulk);
-    if !is_person {
-        return Some(UnclearGroup::NewServices);
-    }
-    let is_personal = facts.answers.is_some() || is_worth_reading(context);
-    (!is_personal || context.is_in_spam_folder()).then_some(UnclearGroup::NewPeople)
-}
-
-fn same_text(context: &Context) -> Option<UnclearGroup> {
-    context
-        .facts
-        .prints
-        .iter()
-        .find(|print| print.is_complete)
-        .map(|print| UnclearGroup::Text(print.key.clone()))
 }
 
 /// Whether a one-time code stands in it.

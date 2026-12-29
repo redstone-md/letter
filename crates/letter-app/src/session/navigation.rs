@@ -62,6 +62,7 @@ impl Session {
     }
 
     pub fn set_mode(&mut self, mode: MailMode, cx: &mut Context<Self>) {
+        self.visits += 1;
         self.change_settings(cx, |settings| settings.mode = mode);
         if mode == MailMode::Mail {
             // "Mail" is the inbox of all accounts. A list that was narrowed

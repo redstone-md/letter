@@ -14,7 +14,10 @@ use crate::{
         job::{Flag, ItemOutcome, MailChange, NewStep, StepAction},
         message::MessageId,
     },
-    infrastructure::storage::{MailStore, Standing},
+    infrastructure::{
+        imap::INBOX,
+        storage::{MailStore, Standing},
+    },
 };
 
 /// The steps of a job, and what they do not say themselves.
@@ -111,6 +114,11 @@ impl<'a> Planner<'a> {
             .store
             .folder_named(message.key.account(), &to)?
             .is_some_and(|(_, role)| takes_labels_off(role));
+        // Nothing is taken out of All Mail, because that may delete it.
+        let is_labelled = message.key.gmail_id().is_some()
+            && is_all_mail(&message.folder_name, message.role)
+            && !goes_out_of_sight
+            && outcome == ItemOutcome::Waiting;
         let labels = if goes_out_of_sight && message.key.gmail_id().is_some() {
             self.labels_beside(&message)?
         } else {
@@ -118,7 +126,17 @@ impl<'a> Planner<'a> {
         };
         Ok(Move {
             from: message,
-            action: StepAction::Move { to },
+            action: if is_labelled {
+                let is_inbox = to == INBOX;
+                let name = if is_inbox {
+                    StepAction::INBOX_LABEL.into()
+                } else {
+                    to
+                };
+                StepAction::Label { name, on: true }
+            } else {
+                StepAction::Move { to }
+            },
             outcome,
             labels,
         })
@@ -203,7 +221,7 @@ impl<'a> Planner<'a> {
 /// Gmail names its own folders below one that nobody else can use. Those with
 /// another meaning have another role, or are not read at all.
 pub(super) fn is_all_mail(name: &str, role: FolderRole) -> bool {
-    role == FolderRole::Other
+    matches!(role, FolderRole::Other | FolderRole::Archive)
         && ["[Gmail]/", "[Google Mail]/"]
             .iter()
             .any(|folder| name.starts_with(folder))

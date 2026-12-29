@@ -36,15 +36,6 @@ pub fn describe(error: &anyhow::Error) -> String {
     known.unwrap_or_else(|| t!("error.technical", reason = error).into_owned())
 }
 
-fn describe_move(error: &MailError) -> Option<String> {
-    match error {
-        MailError::Busy { reason, .. } | MailError::Refused(reason) => {
-            Some(t!("error.not_moved", reason = reason).into_owned())
-        }
-        _ => describe_mail(error),
-    }
-}
-
 fn describe_mail(error: &MailError) -> Option<String> {
     let text = match error {
         MailError::Connection { host, source } => {
@@ -119,7 +110,6 @@ fn describe_account(error: &AccountError) -> String {
 fn describe_module(error: &ModuleError) -> Option<String> {
     let text = match error {
         ModuleError::Launch(reason) => t!("error.module_launch", reason = reason),
-        ModuleError::Watch(reason) => t!("error.modules_watch", reason = reason),
         ModuleError::Timeout => t!("error.module_timeout"),
         ModuleError::Watch(_) => t!("error.module_watch"),
         ModuleError::Failed(reason) => t!("error.module_failed", reason = reason),

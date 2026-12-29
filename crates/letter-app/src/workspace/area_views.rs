@@ -1,14 +1,14 @@
 use gpui::{AnyView, App, Entity, FocusHandle, Window};
 
 use crate::{
-    areas::{self, AreaPage},
+    areas::{self, AreaPage, AreaView},
     session::{Page, Session},
 };
 
 /// What the areas show in this window.
 pub struct AreaViews {
     /// In the order of their first showing.
-    pages: Vec<(AreaPage, AnyView)>,
+    pages: Vec<(AreaPage, AreaView)>,
     pub overlays: Vec<AnyView>,
 }
 
@@ -42,7 +42,13 @@ impl AreaViews {
         {
             self.pages.push((page, view));
         }
-        let view = self.pages.get(index).map(|(_, view)| view.clone());
+        let view = self.pages.get(index).map(|(_, page)| page.view.clone());
         (index, view)
+    }
+
+    /// A page that was shown before.
+    pub fn shown(&self, page: AreaPage) -> Option<&AreaView> {
+        let mut pages = self.pages.iter();
+        Some(&pages.find(|(shown, _)| *shown == page)?.1)
     }
 }

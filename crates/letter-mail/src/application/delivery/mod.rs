@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use letter_accounts::{Account, Credential};
 
-use super::{locating::new_folder_name, off_thread::with_store};
+use super::off_thread::with_store;
 use crate::{
     domain::{
         error::MailError,
@@ -38,12 +38,21 @@ impl Outbox {
             Err(MailError::FolderNotFound(_)) => {}
             found => return found,
         }
-        let name = new_folder_name(&self.store, &account.id, role)?;
         let mut connection = ImapConnection::open(&account.imap, credential).await?;
-        connection.create_folder(&name).await?;
+        let listed = connection.folders().await?;
+        // It may be there and not read yet.
+        let known = listed.iter().find(|folder| folder.role == role);
+        let (name, display_name) = match known {
+            Some(folder) => (folder.remote_name.clone(), folder.display_name.clone()),
+            None => {
+                let name = role.new_name(listed.iter().map(|it| it.remote_name.as_str()));
+                connection.create_folder(&name).await?;
+                (name, role.default_name().to_owned())
+            }
+        };
         connection.close().await;
         self.store
-            .save_folder(&account.id, &name, role.default_name(), role)?;
+            .save_folder(&account.id, &name, &display_name, role)?;
         self.store.folder_with_role(&account.id, role)
     }
 

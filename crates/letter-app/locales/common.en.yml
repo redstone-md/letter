@@ -23,7 +23,6 @@ error:
   draft: "The message cannot be built: %{reason}"
   file: "Cannot read “%{name}”: %{reason}"
   host: "%{host} is not a valid server name"
-  not_moved: "The mail stayed where it was. The mail server answered: %{reason}"
   imap: "The mail server reported an error: %{reason}"
   keychain_locked: "The key store of this computer is locked. Unlock it, and Letter goes on by itself."
   keychain: "The system keychain is unavailable: %{reason}"
@@ -31,7 +30,6 @@ error:
   login_app_password: "The usual password does not work here: an app password is needed."
   login_imap: "IMAP is switched off. Turn it on in the mail settings on the website of the provider."
   module_failed: "The module failed: %{reason}"
-  modules_watch: "Letter will not notice new modules until it starts again: %{reason}"
   technical: "Internal error of Letter: %{reason}"
   module_launch: "Cannot start the module: %{reason}"
   module_timeout: The module did not answer in time

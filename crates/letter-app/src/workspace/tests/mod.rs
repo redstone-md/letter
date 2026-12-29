@@ -27,7 +27,7 @@ pub(crate) fn open(cx: &mut TestAppContext) -> (Entity<Session>, &mut VisualTest
 
 /// Acts are written down by a thread of their own, and their news come back
 /// through the runtime.
-fn settle(session: &Entity<Session>, cx: &mut VisualTestContext) {
+pub(crate) fn settle(session: &Entity<Session>, cx: &mut VisualTestContext) {
     for _ in 0..5 {
         let line = session.read_with(cx, |session, _| session.services.dispatch.line.add(|| ()));
         futures::executor::block_on(line).expect("the line goes on");
@@ -105,16 +105,17 @@ fn a_page_begins_at_its_top_and_keeps_its_place_under_a_mail(cx: &mut TestAppCon
     let before = visits(cx);
 
     session.update(cx, |session, cx| {
-        let id = session.mail.messages[1].id;
+        let id = session.mail.rows.id_at(1).expect("a mail");
         session.open_message(id, cx);
         session.close_reader(cx);
     });
     assert_eq!(visits(cx), before);
 
-    cx.executor().advance_clock(LOOKED_AT * 2);
-    cx.run_until_parked();
-    settle(&session, cx);
-
-    let left = unread(cx);
-    assert!((30..60).contains(&left), "{left} of 60 are unread");
+    sleep(BURST + BURST / 4);
+    cx.simulate_keystrokes("g n");
+    assert!(visits(cx) > before);
+    session.read_with(cx, |session, _| {
+        let first = session.attention_items().into_iter().next();
+        assert_eq!(session.attention.cursor, first);
+    });
 }

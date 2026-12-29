@@ -11,6 +11,7 @@ use rust_i18n::t;
 use super::ACCESS_LOG;
 use crate::{
     accounts::account_stamp,
+    areas::Scrolled,
     session::{Page, Session},
     shared::{
         dates::DateLabel,
@@ -181,6 +182,12 @@ fn line(session: &Session, index: usize, entry: &AccessDay, cx: &App) -> AnyElem
                 }),
         )
         .into_any_element()
+}
+
+impl Scrolled for AccessPage {
+    fn scrolled(&self) -> &SmoothScroll {
+        &self.smooth
+    }
 }
 
 impl Render for AccessPage {

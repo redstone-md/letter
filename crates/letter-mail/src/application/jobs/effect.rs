@@ -52,24 +52,27 @@ impl Effect {
                 },
                 None => Effect::None,
             },
-            StepAction::Label { name, on } if name == StepAction::INBOX_LABEL => {
-                match (named(INBOX)?, on) {
-                    (Some((inbox, _)), false) => Effect::Travel {
-                        from: inbox,
+            StepAction::Label { name, on } => {
+                let label = match name.as_str() {
+                    StepAction::INBOX_LABEL => INBOX,
+                    label => label,
+                };
+                match (named(label)?, on) {
+                    (Some((labelled, _)), false) => Effect::Travel {
+                        from: labelled,
                         to: folder,
                         to_role: role,
                         numbers: Numbers::To,
                     },
-                    (Some((inbox, to_role)), true) => Effect::Travel {
+                    (Some((labelled, to_role)), true) => Effect::Travel {
                         from: folder,
-                        to: inbox,
+                        to: labelled,
                         to_role,
                         numbers: Numbers::From,
                     },
                     (None, _) => Effect::None,
                 }
             }
-            StepAction::Label { .. } => Effect::None,
         })
     }
 }

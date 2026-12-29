@@ -15,6 +15,7 @@ use rust_i18n::t;
 use self::head::FilterMenu;
 use super::entry::{Journal, Line};
 use crate::{
+    areas::Scrolled,
     attention::way_back,
     session::Session,
     shared::{
@@ -120,6 +121,12 @@ impl JournalPage {
         self.smooth
             .wrap_faded(list, Palette::of(cx).surface)
             .into_any_element()
+    }
+}
+
+impl Scrolled for JournalPage {
+    fn scrolled(&self) -> &SmoothScroll {
+        &self.smooth
     }
 }
 

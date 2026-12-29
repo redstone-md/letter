@@ -196,6 +196,10 @@ impl Scrollable for LongList {
         let place = self.0.borrow();
         px((place.end() - place.top) as f32)
     }
+
+    fn height(&self) -> Pixels {
+        px(self.0.borrow().view_height as f32)
+    }
 }
 
 #[cfg(test)]

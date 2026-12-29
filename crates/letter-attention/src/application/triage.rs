@@ -49,7 +49,7 @@ pub struct Triage {
 impl Triage {
     /// Raised with every change of a rule, a word list or a mask, so that
     /// stored places can be computed again.
-    pub const RULE_VERSION: u32 = 5;
+    pub const RULE_VERSION: u32 = 6;
 
     pub fn new(
         language: Arc<dyn LanguageRules>,

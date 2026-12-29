@@ -119,10 +119,10 @@ fn save(
     if was_overtaken {
         return Ok(false);
     }
-    let (kind, marks) = searched_facts(&record.records);
     if says_the_same(connection, id, record)? {
         return Ok(true);
     }
+    let (kind, marks) = searched_facts(&record.records);
     let changed = connection
         .prepare_cached(
             "UPDATE messages SET place = ?2, rule_version = ?3, analysis = ?4,

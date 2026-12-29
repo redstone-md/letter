@@ -6,7 +6,7 @@ mod section;
 use gpui::{AnyView, App, Entity, prelude::*};
 
 use crate::{
-    areas::{Area, AreaPage},
+    areas::{Area, AreaPage, AreaView},
     session::Session,
 };
 use access_page::AccessPage;
@@ -27,8 +27,8 @@ impl Area for ProgramsArea {
         &[ACCESS_LOG]
     }
 
-    fn build(&self, _: AreaPage, session: &Entity<Session>, cx: &mut App) -> Option<AnyView> {
+    fn build(&self, _: AreaPage, session: &Entity<Session>, cx: &mut App) -> Option<AreaView> {
         let page = cx.new(|cx| AccessPage::new(session.clone(), cx));
-        Some(page.into())
+        Some(AreaView::new(page))
     }
 }

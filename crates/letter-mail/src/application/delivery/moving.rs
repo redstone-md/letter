@@ -12,7 +12,7 @@ use crate::{
         folder::{FolderId, FolderRole},
         message::{Message, MessageId},
     },
-    infrastructure::imap::ImapConnection,
+    infrastructure::{imap::ImapConnection, storage::MailStore},
 };
 
 impl Outbox {
@@ -38,7 +38,11 @@ impl Outbox {
             // A change that only this computer knows would be undone by the
             // next synchronisation without a word.
             let uid = uid.ok_or(MailError::NotOnServer)?;
-            connection.move_to(uid, &target.remote_name).await?;
+            if is_only_labelled(&connection, &self.store, message.folder, role)? {
+                connection.copy_to(uid, &target.remote_name).await?;
+            } else {
+                connection.move_to(uid, &target.remote_name).await?;
+            }
             connection.close().await;
         }
         self.store.move_message(id, target.id)
@@ -107,4 +111,19 @@ impl Outbox {
         connection.close().await;
         Ok(())
     }
+}
+
+/// Gmail keeps all mail in one folder, and every other one is a label. To take
+/// a mail back from there is to give it the label; taking it out of there would
+/// delete it.
+fn is_only_labelled(
+    connection: &ImapConnection,
+    store: &MailStore,
+    from: FolderId,
+    to: FolderRole,
+) -> Result<bool, MailError> {
+    let is_kept = !matches!(to, FolderRole::Trash | FolderRole::Spam);
+    let from = store.folder(from)?;
+    let is_archive = from.is_some_and(|folder| folder.role == FolderRole::Archive);
+    Ok(connection.has_labels() && is_archive && is_kept)
 }

@@ -3,12 +3,14 @@
 
 mod keys;
 mod state;
+mod view;
 
 use gpui::{AnyView, App, Context, Div, Entity, FocusHandle, Window};
 use letter_mail::MessageId;
 
 pub use keys::bind_letters;
 pub use state::AreaStates;
+pub use view::{AreaView, Scrolled};
 
 use crate::{
     attention, bulk,
@@ -39,7 +41,12 @@ pub trait Area: Sync {
     }
 
     /// Builds one of `pages`, when it is shown for the first time.
-    fn build(&self, _page: AreaPage, _session: &Entity<Session>, _cx: &mut App) -> Option<AnyView> {
+    fn build(
+        &self,
+        _page: AreaPage,
+        _session: &Entity<Session>,
+        _cx: &mut App,
+    ) -> Option<AreaView> {
         None
     }
 

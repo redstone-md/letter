@@ -13,7 +13,9 @@ read only the store, so they work offline.
   Cases and decisions are in another file ([why](../adr/0004-two-databases.md)).
 - Gmail's All Mail is read as well: mail that a filter kept out of the inbox is
   only there. Starred and Important repeat others and are skipped. Copies of a
-  message share its place, which the copy that was read furthest decides.
+  message share its place, which the copy that was read furthest decides. Mail
+  that goes from there to the inbox or to another folder gets a label and stays,
+  because taking it out of All Mail may delete it.
 - An analysis that says the same as before is not written again, and old mail is
   stored in groups. The first reading of 64,000 invented mails (255 MB) still writes
   about 7 GB to the disk for 415 MB of files: each mail is stored in steps and judged

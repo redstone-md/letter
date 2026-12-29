@@ -70,6 +70,8 @@ impl Workspace {
             }))
             .on_action(cx.listener(|this, _: &Next, window, cx| this.step(true, window, cx)))
             .on_action(cx.listener(|this, _: &Previous, window, cx| this.step(false, window, cx)))
+            .on_action(cx.listener(|this, _: &PageDown, window, cx| this.turn(true, window, cx)))
+            .on_action(cx.listener(|this, _: &PageUp, window, cx| this.turn(false, window, cx)))
             .on_action(cx.listener(|this, _: &FocusNext, window, cx| {
                 let is_free = this.focus.is_focused(window);
                 let reader = this.reader.clone();

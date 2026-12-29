@@ -157,7 +157,8 @@ Use Cmd instead of Ctrl on macOS.
 | Shift+↑, Shift+↓, Ctrl+A | Tick a range, or the whole list |
 | M | Read or unread |
 | V | Move to a folder |
-| Home, End, Page Up, Page Down | Go through the list |
+| Home, End | First and last mail of the list |
+| Page Up, Page Down | Go through the list, a page or a chat |
 | C | Copy the code, amount or case number of a mail |
 | G, then N M P | Now, mail, messenger |
 | G, then U L D A J | Unclear, later, drafts, accounts, journal |

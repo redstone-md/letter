@@ -7,6 +7,7 @@ mod alert;
 pub(crate) mod code;
 pub(crate) mod context;
 pub(crate) mod decisions;
+mod grouping;
 mod in_case;
 pub(crate) mod kind;
 pub(crate) mod marks;

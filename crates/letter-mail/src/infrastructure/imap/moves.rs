@@ -99,8 +99,13 @@ impl ImapConnection {
             self.change(Command::Move { to: target }, &[uid]).await?;
             return Ok(());
         }
-        self.change(Command::Copy { to: target }, &[uid]).await?;
+        self.copy_to(uid, target).await?;
         self.erase(&[uid]).await
+    }
+
+    pub(crate) async fn copy_to(&mut self, uid: u32, target: &str) -> Result<(), MailError> {
+        let copy = Command::Copy { to: target };
+        self.change(copy, &[uid]).await.map(drop)
     }
 
     async fn erase(&mut self, uids: &[u32]) -> Result<(), MailError> {

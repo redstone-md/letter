@@ -10,13 +10,13 @@ mod row;
 mod state;
 mod words;
 
-use gpui::{AnyView, App, Context, Div, Entity, actions, prelude::*};
+use gpui::{App, Context, Div, Entity, actions, prelude::*};
 use letter_mail::MessageId;
 
 use self::page::GroupsPage;
 pub use self::state::Tab;
 use crate::{
-    areas::{Area, AreaPage, bind_letters},
+    areas::{Area, AreaPage, AreaView, bind_letters},
     command::{Command, always, commands},
     session::Session,
     workspace::Workspace,
@@ -41,8 +41,9 @@ impl Area for GroupsArea {
         &[GROUPS]
     }
 
-    fn build(&self, _: AreaPage, session: &Entity<Session>, cx: &mut App) -> Option<AnyView> {
-        Some(cx.new(|cx| GroupsPage::new(session.clone(), cx)).into())
+    fn build(&self, _: AreaPage, session: &Entity<Session>, cx: &mut App) -> Option<AreaView> {
+        let page = cx.new(|cx| GroupsPage::new(session.clone(), cx));
+        Some(AreaView::new(page))
     }
 
     fn commands(&self) -> &'static [Command] {

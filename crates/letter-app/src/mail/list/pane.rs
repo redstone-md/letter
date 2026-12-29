@@ -20,7 +20,7 @@ pub struct ListPane {
     pub(super) session: Entity<Session>,
     pub(super) place: LongList,
     pub(super) grip: Grip,
-    smooth: SmoothScroll,
+    pub smooth: SmoothScroll,
     pub(super) lines: Lines,
     /// The order of the rows that `lines` was made from.
     arranged: Option<(u64, bool)>,
@@ -28,6 +28,7 @@ pub struct ListPane {
     anchor: Option<Anchor>,
     shown: Option<ListKey>,
     cursor: Option<MessageId>,
+    visit: u64,
     /// The button that says yes to a question about many messages.
     pub(super) has_bar: bool,
     pub(super) is_bar_moving: bool,
@@ -47,6 +48,7 @@ impl ListPane {
             anchor: None,
             shown: None,
             cursor: None,
+            visit: 0,
             has_bar: false,
             is_bar_moving: false,
         };
@@ -57,7 +59,9 @@ impl ListPane {
     fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
         self.arrange(session.read(cx));
         let mail = &session.read(cx).mail;
-        if mail.listed != self.shown {
+        let visits = session.read(cx).visits;
+        if mail.listed != self.shown || visits != self.visit {
+            self.visit = visits;
             self.shown = mail.listed.clone();
             self.smooth.stop();
             self.place.go_to_start();

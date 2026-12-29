@@ -88,7 +88,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   words of senders that nobody confirmed. A first text of a known service is shown once,
   and leaked keys and passwords are recognised.
 - Archives, spam and trash are found under their Czech, Slovak, Ukrainian and German names,
-  and Gmail archives into All Mail without a label.
+  and Gmail archives into All Mail without a label. Nothing is ever taken out of All Mail
+  but into spam or the trash.
 - A server that allows one connection is read over that one. A mailbox counts as read when
   its mail is here, not when its list is.
 - The first reading writes half as much to the disk: a judgement that says the same again is

@@ -159,6 +159,36 @@ fn gmail_archives_by_taking_the_label_of_the_inbox_off() {
     assert_eq!(desk.rows(FolderRole::Inbox), before);
 }
 
+/// Taken out of All Mail, a message may be gone for ever.
+#[test]
+fn gmail_mail_leaves_all_mail_only_by_a_label() {
+    let desk = Desk::in_memory();
+    let all = "[Gmail]/All Mail";
+    let [all_mail, work] = [(all, FolderRole::Archive), ("Work", FolderRole::Other)]
+        .map(|(name, role)| desk.store.save_folder(&desk.account, name, name, role))
+        .map(|saved| saved.expect("a folder"));
+    let ids = [1, 2].map(|uid| {
+        let id = desk.put(all_mail, uid, Some(70 + u64::from(uid)));
+        id.expect("a new message")
+    });
+
+    let to_work = desk.begin(MailChange::MoveTo("Work".into()), &ids[..1]);
+    let to_inbox = desk.begin(MailChange::Move(FolderRole::Inbox), &ids[1..]);
+
+    for (job, label) in [(to_work, "Work"), (to_inbox, "\\Inbox")] {
+        let steps = desk.log.steps(job).expect("a look");
+        let on = StepAction::Label {
+            name: label.into(),
+            on: true,
+        };
+        assert_eq!((steps.len(), &steps[0].content.action), (1, &on));
+        assert_eq!(steps[0].content.folder, all);
+    }
+    let shown = desk.store.message(ids[0]).expect("a message");
+    assert_eq!(shown.folder, work, "the list says so at once");
+    assert_eq!(desk.rows(FolderRole::Inbox).len(), 1);
+}
+
 /// Specification, 10: the lists change at once.
 #[test]
 #[ignore = "takes a minute or more to fill the store"]

@@ -7,6 +7,7 @@ use rust_i18n::t;
 
 use crate::{
     accounts::account_stamp,
+    areas::Scrolled,
     session::{Session, writing::goes_by_itself},
     shared::{
         dates::DateLabel,
@@ -168,6 +169,12 @@ fn row(session: &Entity<Session>, index: usize, draft: &ListedDraft, cx: &App) -
         // Letters of other programs are thrown away there.
         .child(div().w(dp(32.)).flex_none().children(discard))
         .into_any_element()
+}
+
+impl Scrolled for DraftsPage {
+    fn scrolled(&self) -> &SmoothScroll {
+        &self.smooth
+    }
 }
 
 impl Render for DraftsPage {

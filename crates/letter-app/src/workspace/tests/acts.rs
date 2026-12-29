@@ -3,7 +3,7 @@
 use std::sync::mpsc;
 
 use letter_attention::Ledger;
-use letter_mail::{Address, Draft, MailChange, MailScope, MessageId, OutboxLog};
+use letter_mail::{Address, Draft, FolderRole, MailChange, MailScope, MessageId, OutboxLog};
 
 use super::*;
 use crate::{
