@@ -3,7 +3,7 @@
 use chrono::{DateTime, Utc};
 use letter_attention::{
     AccountId, AlertState, Case, CaseDraft, CaseId, CaseState, ClosedBy, MessageKey, OwnObject,
-    Party, ReturnItem,
+    Party, PortError, ReturnItem,
 };
 use rusqlite::{Connection, OptionalExtension, Params, Row, params};
 
@@ -13,7 +13,7 @@ use super::{
     organisations::read_object,
     returns::item_name,
 };
-use crate::error::WorkError;
+use crate::{error::WorkError, store::WorkStore};
 
 const SELECT: &str = "SELECT id, party, who, title, account, due, has_countdown, consequence,
     answer_way, case_number, invitation, reasons, state, opened_at, closed_at, closed_by,
@@ -127,6 +127,20 @@ impl Cases<'_> {
             "DELETE FROM case_messages WHERE message = ?1",
             [message.to_string()],
         )?;
+        self.drop_empty(id)
+    }
+
+    /// Open cases that hold no mail. Nobody could open one.
+    fn empty(&self) -> Result<Vec<CaseId>, WorkError> {
+        let mut statement = self.0.prepare_cached(
+            "SELECT id FROM cases WHERE state = ?1
+             AND NOT EXISTS (SELECT 1 FROM case_messages WHERE case_id = cases.id)",
+        )?;
+        let ids = statement.query_map([Word(CaseState::NeedsMe)], |row| row.get(0).map(CaseId))?;
+        Ok(ids.collect::<Result<_, _>>()?)
+    }
+
+    fn drop_empty(&self, id: CaseId) -> Result<(), WorkError> {
         let gone = self.0.execute(
             "DELETE FROM cases WHERE id = ?1
              AND NOT EXISTS (SELECT 1 FROM case_messages WHERE case_id = ?1)",
@@ -188,6 +202,18 @@ impl Cases<'_> {
         let objects = statement.query_map([case.id.0], read_object)?;
         case.content.objects = objects.collect::<Result<Vec<OwnObject>, _>>()?;
         Ok(case)
+    }
+}
+
+impl WorkStore {
+    /// Removes open cases without any mail and returns how many there were.
+    pub fn drop_empty_cases(&self) -> Result<usize, PortError> {
+        self.write(|work| {
+            let cases = Cases(work);
+            let empty = cases.empty()?;
+            empty.iter().try_for_each(|id| cases.drop_empty(*id))?;
+            Ok(empty.len())
+        })
     }
 }
 

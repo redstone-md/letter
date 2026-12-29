@@ -1,8 +1,9 @@
 //! A case as it stood before the user changed it, for undo.
 
-use letter_attention::{CaseId, PortError};
+use letter_attention::{CaseId, MessageKey, PortError};
 use rusqlite::{Connection, params_from_iter, types::Value};
 
+use super::cases::Cases;
 use crate::{error::WorkError, store::WorkStore};
 
 /// The tables of a case, each with the column that names it and what happens
@@ -38,6 +39,19 @@ impl CaseSnapshot {
     pub fn id(&self) -> CaseId {
         self.id
     }
+
+    fn messages(&self) -> impl Iterator<Item = MessageKey> {
+        let rows = TABLES.iter().zip(&self.tables);
+        let rows = rows.filter(|((table, ..), _)| *table == "case_messages");
+        rows.flat_map(|(_, rows)| {
+            let column = rows.columns.iter().position(|name| name == "message");
+            let cells = rows.values.iter().filter_map(move |row| row.get(column?));
+            cells.filter_map(|cell| match cell {
+                Value::Text(key) => key.clone().try_into().ok(),
+                _ => None,
+            })
+        })
+    }
 }
 
 impl WorkStore {
@@ -54,9 +68,17 @@ impl WorkStore {
     }
 
     /// Puts a case back as it stood, under its old number, also when it was
-    /// deleted meanwhile. Messages that joined it since stay in it.
+    /// deleted meanwhile. Messages that joined it since stay in it. Its own
+    /// mail comes back from a case that took it since, which goes when nothing
+    /// else is in it: the same mail must not stand on Now twice.
     pub fn restore(&self, snapshot: &CaseSnapshot) -> Result<(), PortError> {
         self.write(|work| {
+            let cases = Cases(work);
+            for message in snapshot.messages() {
+                if cases.id_of(&message)?.is_some_and(|id| id != snapshot.id) {
+                    cases.detach(&message)?;
+                }
+            }
             for ((table, name, again), rows) in TABLES.iter().zip(&snapshot.tables) {
                 put_back(work, table, name, *again, rows)?;
             }

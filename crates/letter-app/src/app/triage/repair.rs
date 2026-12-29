@@ -182,6 +182,10 @@ impl Repair {
         let astray = self.astray()?;
         if astray.is_empty() {
             return Ok(astray);
+        let empty = self.work.drop_empty_cases()?;
+        if empty > 0 {
+            tracing::warn!(empty, "cases without any mail");
+        }
         }
         tracing::warn!(count = astray.len(), "cases and places differ");
         self.place_again(&astray)?;

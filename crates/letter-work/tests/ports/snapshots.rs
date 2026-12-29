@@ -48,3 +48,22 @@ fn a_case_that_was_none_comes_back_under_its_number() {
 
     assert_eq!(work.case(id).expect("read"), before);
 }
+
+/// Judging again between the decision and its undo opens a case anew.
+#[test]
+fn mail_comes_back_from_the_case_that_took_it_since() {
+    let work = store();
+    let opened = |at| work.apply(&key(1), hour(at), &open(ticket()));
+    let id = opened(0).expect("applied").expect("a case");
+    let snapshot = work.snapshot(id).expect("read").expect("a snapshot");
+    work.detach(&key(1)).expect("detached");
+    let newer = opened(1).expect("applied").expect("a case");
+    assert_ne!(newer, id);
+
+    work.restore(&snapshot).expect("restored");
+
+    let cases = work.cases(CaseState::NeedsMe, hour(0)).expect("read");
+    let found: Vec<_> = cases.iter().map(|case| (case.id, &case.messages)).collect();
+    assert_eq!(found, [(id, &vec![key(1)])]);
+    assert_eq!(work.drop_empty_cases().expect("tidied"), 0);
+}

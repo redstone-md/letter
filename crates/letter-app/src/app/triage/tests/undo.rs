@@ -83,3 +83,37 @@ fn every_mail_of_a_case_goes_to_spam() {
     let keys: Vec<_> = moves.into_iter().map(|step| step.key).collect();
     assert_eq!(keys, case.messages);
 }
+
+/// Mail of one text in many cases: undo comes after it was judged again.
+#[test]
+fn undo_of_spam_leaves_no_case_without_mail() {
+    let bench = Bench::new();
+    let desk = bench.start();
+    for hours in 1..6 {
+        let subject = format!("Complaint [Ticket#{}]", 400 + hours);
+        bench.receive(HOST, &subject, TICKET, TimeDelta::hours(hours));
+    }
+    desk.catch_up().expect("caught up");
+    let before = bench.cases(CaseState::NeedsMe);
+    let mail = before[0].messages[0].clone();
+    let receipt = desk
+        .decisions
+        .carry_out(ReturnItem::Mail(mail), Command::Spam)
+        .expect("carried out");
+    assert!(!receipt.before.cases.is_empty());
+    // Another decision or a new rule may open the same cases again meanwhile.
+    desk.decisions.take_back(&receipt).expect("taken back");
+    let keys: Vec<_> = before.iter().flat_map(|it| it.messages.clone()).collect();
+    for key in &keys {
+        desk.work.detach(key).expect("detached");
+    }
+    desk.repair.place_again(&keys).expect("judged again");
+
+    desk.decisions.undo(&receipt).expect("taken back");
+
+    let after = bench.cases(CaseState::NeedsMe);
+    assert!(after.iter().all(|case| !case.messages.is_empty()));
+    let count = |cases: &[Case]| cases.iter().map(|it| it.messages.len()).sum::<usize>();
+    assert_eq!((after.len(), count(&after)), (before.len(), keys.len()));
+    bench.assert_balance(&desk);
+}
