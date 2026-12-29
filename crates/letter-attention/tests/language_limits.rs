@@ -15,6 +15,12 @@ fn has_loss(facts: &TextFacts) -> bool {
         .any(|found| matches!(found.what, What::Loss(_)))
 }
 
+fn losses(text: &str) -> Vec<What> {
+    let found = read(plain("Info", text)).findings.into_iter();
+    let found = found.map(|found| found.what);
+    found.filter(|what| matches!(what, What::Loss(_))).collect()
+}
+
 #[test]
 fn the_middle_of_a_long_text_is_left_out_and_reported() {
     let filler = "Nothing to see here, just words that fill the page.\n\n";
@@ -74,6 +80,29 @@ fn hostile_text_neither_panics_nor_takes_long() {
         assert!(taken < Duration::from_secs(5), "{start:?} took {taken:?}");
         assert!(facts.findings.len() <= 400, "{start:?}");
     }
+}
+
+#[test]
+fn signs_that_nobody_sees_hide_no_word() {
+    let text = "Your account will be suspended because the invoice is overdue.";
+    let expected = losses(text);
+    assert_eq!(expected.len(), 2);
+    for sign in [
+        '\u{ad}', '\u{200f}', '\u{202e}', '\u{2066}', '\u{61c}', '\u{fe0f}',
+    ] {
+        let signs = text.chars().flat_map(|letter| {
+            let more = letter.is_alphabetic().then_some(sign);
+            std::iter::once(letter).chain(more)
+        });
+        assert_eq!(losses(&signs.collect::<String>()), expected, "{sign:?}");
+    }
+}
+
+/// Single letters are words in Welsh, and no Welsh pack understands these.
+#[test]
+fn a_mail_spelled_out_in_single_letters_is_not_understood() {
+    let text = "I h r  K o n t o  w i r d  a m  F r e i t a g  g e s p e r r t .";
+    assert_eq!(read(plain("Info", text)).language, None);
 }
 
 #[test]

@@ -1,12 +1,12 @@
 //! One spelling for capitals, accents and the many apostrophes.
 
+use letter_core::is_invisible;
 use unicode_normalization::char::decompose_canonical;
 
-/// Signs inside a word that nobody sees: soft hyphens, joiners and accents
-/// written as characters of their own.
+/// Signs inside a word that nobody sees, and accents written as characters of
+/// their own.
 pub fn is_dropped(sign: char) -> bool {
-    matches!(sign,
-        '\u{ad}' | '\u{200b}'..='\u{200f}' | '\u{2060}' | '\u{feff}' | '\u{300}'..='\u{36f}')
+    is_invisible(sign) || matches!(sign, '\u{300}'..='\u{36f}' | '\u{fe00}'..='\u{fe0f}')
 }
 
 pub fn is_apostrophe(sign: char) -> bool {

@@ -6,7 +6,7 @@ use super::{
     Listener, PARAGRAPH,
     detector::Opinion,
     parts::{self, letters, split},
-    signs::{by_letters, by_signs, is_plain_czech},
+    signs::{by_letters, by_signs, is_plain_czech, is_spelled_out},
     statistics::{Guess, Statistics, is_counted},
 };
 use crate::{domain::demand::Head, model::language::Language};
@@ -33,7 +33,7 @@ impl Listener {
         if length < SHORTEST {
             return None;
         }
-        if self.speaks_unknown(paragraphs) {
+        if is_spelled_out(split(whole)) || self.speaks_unknown(paragraphs) {
             return None;
         }
         let long = paragraphs

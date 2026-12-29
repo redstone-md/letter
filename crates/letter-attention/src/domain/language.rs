@@ -75,17 +75,20 @@ impl Listener {
                 by_signs(&whole) == Some(*language)
                     || is_plain_czech(&whole)
                     || !self.fits_a_neighbour(*language, &tally, 0)
-            })
-            // A pack with a mistake in it may have missed something.
-            .filter(|language| self.packs.get(*language).is_some_and(|pack| pack.is_whole));
+            });
+        let readers = Readers::new(&self.detector, &self.packs);
+        let packs = readers.choose(language, &opinion, &passages);
+        // A pack with a mistake in it may have missed something, also that of a
+        // single sentence and the English one, which reads every mail.
+        let is_whole = |own: &Language| self.packs.get(*own).is_some_and(|pack| pack.is_whole);
+        let language = language.filter(|_| packs.iter().all(is_whole));
         let likely = match language {
             Some(language) => vec![language],
             None => opinion.likely.clone(),
         };
-        let readers = Readers::new(&self.detector, &self.packs);
         Heard {
             language,
-            packs: readers.choose(language, &opinion, &passages),
+            packs,
             elsewhere: self.elsewhere(&likely, &passages),
             likely,
         }

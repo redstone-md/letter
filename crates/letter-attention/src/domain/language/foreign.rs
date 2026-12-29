@@ -3,7 +3,12 @@
 
 use letter_core::SectionKind;
 
-use super::{Listener, passages::Passage, signs::is_plain_czech, tally::Tally};
+use super::{
+    Listener,
+    passages::Passage,
+    signs::{is_plain_czech, is_spaceless},
+    tally::Tally,
+};
 use crate::{domain::demand::plain, model::language::Language};
 
 /// A sentence of this many words has a frequent one in it.
@@ -21,7 +26,13 @@ impl Listener {
     /// English mail.
     pub(super) fn is_foreign(&self, language: Language, passage: &Passage<'_>) -> bool {
         let tally = &passage.tally;
-        if passage.kind != SectionKind::Newest || tally.words < 2 {
+        if passage.kind != SectionKind::Newest {
+            return false;
+        }
+        if is_spaceless(&passage.words) {
+            return true;
+        }
+        if tally.words < 2 {
             return false;
         }
         let opinion = self.detector.judge(tally);

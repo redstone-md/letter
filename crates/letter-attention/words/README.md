@@ -21,6 +21,9 @@ The program reads the files when it starts, so a change needs no new build. It
 prints every mistake, then each mail that was read wrongly with the languages
 heard, the words found and the reasons. `--all` shows every mail, `--id ID` one.
 
+A mistake costs more than its phrase: no mail that this pack reads can be ordinary, and
+with an unreadable `language.toml` no mail at all.
+
 ## `language.toml`
 
 | Key | Meaning |

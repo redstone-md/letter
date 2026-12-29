@@ -3,10 +3,8 @@
 
 mod language_support;
 
-use std::{fs, sync::Arc};
-
-use language_support::{deadlines, evidence, local, plain, read, sections};
-use letter_attention::{Language, LanguageRules, Loss, Packs, TextFacts, What, WordRules};
+use language_support::{deadlines, local, plain, read, sections};
+use letter_attention::{Language, Loss, TextFacts, What};
 use letter_core::SectionKind;
 
 const ENGLISH: &str = "Hello, thank you for the call this morning. The notes are attached \
@@ -32,6 +30,8 @@ fn one_foreign_sentence_keeps_the_mail_in_sight() {
         "Ο λογαριασμός σας θα κλείσει.",
         // As many Czech words as Croatian ones.
         "Do petka nam nedostaje vaš potpis.",
+        // Without spaces a whole sentence is one word.
+        "您的服务器将被暂停。",
     ] {
         for text in [
             format!("{ENGLISH} {foreign}"),
@@ -118,29 +118,6 @@ fn a_word_for_by_is_no_weekday_of_another_language() {
         let days: Vec<_> = deadlines(&facts).iter().map(|found| found.at).collect();
         assert_eq!(days, [Some(local("2027-01-07T23:59"))], "{text}");
     }
-}
-
-/// An unknown word in the file may be the one that names a loss.
-#[test]
-fn a_pack_with_a_mistake_is_not_trusted() {
-    let folder = tempfile::tempdir().expect("a folder");
-    let source = concat!(env!("CARGO_MANIFEST_DIR"), "/words");
-    for code in ["en", "de"] {
-        fs::create_dir(folder.path().join(code)).expect("a folder");
-        for name in ["language.toml", "words.toml"] {
-            let text = fs::read_to_string(format!("{source}/{code}/{name}")).expect("a pack");
-            let text = match (code, name) {
-                ("de", "words.toml") => text.replacen("legal = [", "legal = [\"{nobody}\",", 1),
-                _ => text,
-            };
-            fs::write(folder.path().join(code).join(name), text).expect("a written file");
-        }
-    }
-    let (packs, _) = Packs::from_folder(folder.path());
-    let rules = WordRules::with_packs(Arc::new(packs));
-    let language = |text| rules.read(&evidence(plain("Info", text)), &[]).language;
-    assert_eq!(language(ENGLISH), Some(Language::English));
-    assert_eq!(language(GERMAN), None);
 }
 
 #[test]

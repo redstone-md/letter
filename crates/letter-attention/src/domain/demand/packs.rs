@@ -60,6 +60,9 @@ pub enum PacksError {
 #[derive(Debug)]
 pub struct Packs {
     languages: Vec<Entry>,
+    /// Every language can be heard. Without one of them nobody can say that a
+    /// mail has no sentence in it.
+    is_complete: bool,
 }
 
 #[derive(Debug)]
@@ -139,7 +142,11 @@ impl Packs {
                 pack: OnceLock::new(),
             });
         }
-        (Self { languages }, mistakes)
+        let packs = Self {
+            languages,
+            is_complete: mistakes.is_empty(),
+        };
+        (packs, mistakes)
     }
 
     pub fn head(&self, language: Language) -> Option<&Arc<Head>> {
@@ -154,8 +161,8 @@ impl Packs {
 
     /// Whether mail in this language may pass as ordinary.
     pub fn is_trusted(&self, language: Language) -> bool {
-        self.head(language)
-            .is_some_and(|head| head.trust == Trust::Full)
+        let head = self.head(language);
+        self.is_complete && head.is_some_and(|head| head.trust == Trust::Full)
     }
 
     /// The pack of a language, made ready at the first call.

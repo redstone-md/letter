@@ -34,6 +34,36 @@ const UKRAINIAN: [&str; 14] = [
     "ще",
     "добрий",
 ];
+/// Signs that stand for a syllable or a word, in writing that parts no words.
+const SPACELESS: [std::ops::RangeInclusive<char>; 6] = [
+    '\u{e00}'..='\u{eff}',
+    '\u{1000}'..='\u{109f}',
+    '\u{1780}'..='\u{17ff}',
+    '\u{3040}'..='\u{30ff}',
+    '\u{3400}'..='\u{9fff}',
+    '\u{20000}'..='\u{3ffff}',
+];
+/// So many of them are more than the name of a person.
+const SPACELESS_SENTENCE: usize = 5;
+
+/// Whether words hold a sentence without spaces: "您的服务器将被暂停".
+pub(super) fn is_spaceless(words: &[&str]) -> bool {
+    let signs = words.iter().flat_map(|word| word.chars());
+    let spaceless = signs.filter(|sign| SPACELESS.iter().any(|row| row.contains(sign)));
+    spaceless.take(SPACELESS_SENTENCE).count() == SPACELESS_SENTENCE
+}
+
+/// Whether most words are single letters: "I h r  K o n t o". Such letters are
+/// words in some languages, but nobody writes with them alone.
+pub(super) fn is_spelled_out<'a>(words: impl Iterator<Item = &'a str>) -> bool {
+    let (mut single, mut all) = (0, 0);
+    for word in words {
+        all += 1;
+        single += usize::from(word.chars().nth(1).is_none());
+    }
+    single * 2 > all
+}
+
 /// Judges by letters and words that the neighbouring languages do not have.
 pub(super) fn by_signs(text: &str) -> Option<Language> {
     let text = text.to_lowercase();
