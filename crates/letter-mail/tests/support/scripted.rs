@@ -35,6 +35,7 @@ struct State {
     /// Searches as they came, and the only charset that they may have.
     searches: Mutex<Vec<Vec<u8>>>,
     charset: Mutex<Option<&'static str>>,
+    quota: Mutex<&'static str>,
 }
 
 pub struct ScriptedServer {
@@ -72,6 +73,18 @@ impl ScriptedServer {
     /// Searches in any other charset are refused from now on.
     pub fn read_only_charset(&self, charset: &'static str) {
         *self.state.charset.lock().expect("the charset") = Some(charset);
+    }
+
+    /// The lines before the end of the answer about the fill level.
+    pub fn answer_quota(&self, lines: &'static str) {
+        *self.state.quota.lock().expect("the lines") = lines;
+    }
+
+    /// How many commands began like this.
+    pub fn count_of(&self, beginning: &str) -> usize {
+        let commands = self.state.commands.lock().expect("the commands");
+        let is_meant = |command: &&String| command.starts_with(beginning);
+        commands.iter().filter(is_meant).count()
     }
 
     pub fn searches(&self) -> Vec<Vec<u8>> {
@@ -202,7 +215,8 @@ fn answer(command: &str, open: &str, state: &State) -> String {
     };
     let word = command.split(' ').next().unwrap_or_default();
     match word {
-        "CAPABILITY" => "* CAPABILITY IMAP4rev1 IDLE X-GM-EXT-1\r\n".to_owned(),
+        "CAPABILITY" => "* CAPABILITY IMAP4rev1 IDLE QUOTA X-GM-EXT-1\r\n".to_owned(),
+        "GETQUOTAROOT" => (*state.quota.lock().expect("the lines")).to_owned(),
         "LIST" => folders
             .iter()
             .map(|(attribute, name, _)| format!("* LIST ({attribute}) \"/\" \"{name}\"\r\n"))

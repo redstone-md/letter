@@ -11,6 +11,15 @@ pub struct MailboxSpace {
 }
 
 impl MailboxSpace {
+    /// The server names no limit, or says it in a way that cannot be read.
+    pub(crate) fn unknown(measured_at: DateTime<Utc>) -> Self {
+        Self {
+            measured_at,
+            bytes: None,
+            messages: None,
+        }
+    }
+
     /// By whichever limit is nearer.
     pub fn level(&self) -> SpaceLevel {
         let usages = [self.bytes, self.messages].into_iter().flatten();

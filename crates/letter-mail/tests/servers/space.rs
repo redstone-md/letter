@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use letter_mail::{HealthLog, MailboxSpace, SpaceLevel};
 
-use crate::support::{Dovecot, MailLayout, Mailbox, PASSWORD, letter, quick, soon};
+use crate::support::{Dovecot, MailLayout, Mailbox, PASSWORD, ScriptedServer, letter, quick, soon};
 
 const LIMIT: Duration = Duration::from_secs(30);
 
@@ -50,4 +50,28 @@ async fn a_server_without_limits_leaves_the_level_unknown() {
     let space = measured(&Dovecot::start()).await;
 
     assert_eq!(space.level(), SpaceLevel::Unknown);
+}
+
+#[tokio::test]
+async fn an_answer_that_nobody_can_read_leaves_the_level_unknown() {
+    let server = ScriptedServer::start(vec![("", "INBOX", Vec::new())]).await;
+    server.answer_quota("* QUOTA \"\" (STORAGE 10 -1)\r\n");
+    let mailbox = Mailbox::new(server.port, 1);
+    let _running = mailbox.start(PASSWORD, quick());
+    let space = || {
+        mailbox
+            .health
+            .space(&mailbox.account.id)
+            .expect("the space")
+    };
+    soon("the space is measured", LIMIT, || space().is_some()).await;
+    assert_eq!(
+        space().map(|space| space.level()),
+        Some(SpaceLevel::Unknown)
+    );
+
+    let passes = || server.count_of("EXAMINE");
+    let before = passes();
+    soon("three more passes", LIMIT, || passes() > before + 3).await;
+    assert_eq!(server.count_of("GETQUOTAROOT"), 1);
 }

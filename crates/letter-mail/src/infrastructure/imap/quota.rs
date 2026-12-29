@@ -19,11 +19,7 @@ impl ImapConnection {
     /// The limits that new mail in the inbox meets. A server without quotas
     /// names none.
     pub(crate) async fn space(&mut self) -> Result<MailboxSpace, MailError> {
-        let mut space = MailboxSpace {
-            measured_at: Utc::now(),
-            bytes: None,
-            messages: None,
-        };
+        let mut space = MailboxSpace::unknown(Utc::now());
         if !self.abilities.quota {
             return Ok(space);
         }
