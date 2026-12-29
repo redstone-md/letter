@@ -1,0 +1,75 @@
+# Export, import and copies
+
+`letter-work::Transfer` writes everything the user would miss into one file and adds
+such a file to another computer. Settings also name a folder that gets this file once a
+day. All of it is in `crates/letter-work/src/transfer`.
+
+## The file
+
+A zip archive with the ending `.letter`, read from front to back:
+
+| Entry | Contents |
+|---|---|
+| `manifest.json` | Kind, format, layout of `work.sqlite3`, version of Letter, time, and each other entry with its size |
+| `settings.toml` | Preferences |
+| `accounts.toml` | Accounts, servers and signatures |
+| `spam.toml` | What the spam filter learned; missing when it learned nothing |
+| `themes/<id>.toml` | The user's themes |
+| `work.sqlite3` | Cases, decisions, approvals, drafts, sent mail, address book, history |
+
+No password, sign-in token or API key is in it: they stay in the key store of the system.
+It is not encrypted, and it holds letters. It gets its name only once it is complete and on
+the disk, and on Linux and macOS only its owner can read it.
+
+The format grows when an older Letter could not read the file or would lose something. A
+Letter that is too old for the format or the layout changes nothing and names the version it
+needs. Files of every earlier layout can be imported.
+
+## Reading a file
+
+Nothing here changes before the whole file was read and checked:
+
+- Only the names in the table are accepted, and each entry has exactly the size that the
+  manifest names. Sizes, the number of entries and the growth while unpacking are limited.
+- The database is opened for reading, without its triggers and views. Its rows are copied
+  one by one, with their types checked, into a database that Letter made itself. Then every
+  value is read once with the type that the program uses for it.
+- An account has to be one that could be typed in. A sign-in on the page of Microsoft or
+  Google is only kept for servers of that service.
+
+`Import::preview` adds everything and takes it back, so its numbers are those of
+`Import::apply`.
+
+## Adding
+
+An import only adds. The same file adds nothing a second time.
+
+- **Cases** are the same when they have a message in common. The later change of the state
+  counts, but a case with newer mail here stays open. All numbers are given anew, and
+  whatever names a case or a decision follows.
+- **Decisions** keep their moment. An older one that was replaced here meanwhile stands in
+  the journal as taken back at that later moment.
+- **Queued mail** arrives as drafts, so two computers never send the same letter. The preview
+  says which of them may be out already. Files that a draft of the first composer only named
+  by a path are listed as lost.
+- **Marks and moves** that were on their way are cancelled. The computer that wrote the file
+  still carries them out.
+- **Alerts** that were not shown over there are not shown here.
+- **Accounts** that are here keep servers and sign-in. New ones need a sign-in.
+- **Settings** are taken over if the user wants that. What lets others read mail, such as the
+  server for AI programs and modules, comes only with a consent of its own.
+- **Health, traffic and reminders already told** belong to one computer and stay there.
+
+Everything is written inside one transaction of `work.db`. If a step fails, files that were
+written beside it are taken back. After a power cut the same file completes what is missing.
+
+## The daily copy into a folder
+
+`Transfer::copy_to_folder` writes `letter-<computer>-<day>.letter` into `data.copy-folder`
+once a day and keeps the last seven of this computer. `<computer>` is made up once and says
+nothing about it, so several computers may share a folder and none removes the copies of
+another. A missing folder is never created. `FolderState` holds the last copy and since when
+it fails; after three days `is_overdue` says that the user should hear of it.
+
+The copies in `copies` beside the data are made in any case, see
+[two databases](../adr/0004-two-databases.md).

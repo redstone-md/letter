@@ -10,6 +10,9 @@ flowchart TD
     app --> work[letter-work]
     work --> attention
     work --> mail
+    work --> accounts
+    work --> settings
+    work --> spam
     attention --> core
     app --> html[letter-html]
     app --> modules[letter-modules]
@@ -31,7 +34,7 @@ flowchart TD
 | `letter-accounts` | Accounts, server presets, secret storage | [accounts](domains/accounts.md) |
 | `letter-mail` | Messages, SQLite store, IMAP, SMTP, synchronisation | [mail](domains/mail.md) |
 | `letter-attention` | Which mail needs the user, and why: the rules and the ports they need | [attention](domains/attention.md) |
-| `letter-work` | `work.db`, which implements those ports: cases, decisions, history, alerts, health, drafts | [two databases](adr/0004-two-databases.md) |
+| `letter-work` | `work.db`, which implements those ports: cases, decisions, history, alerts, health, drafts. Exports and imports all of it | [two databases](adr/0004-two-databases.md), [transfer](domains/transfer.md) |
 | `letter-html` | Draws HTML messages into pictures, loads remote pictures | [mail](domains/mail.md#html-messages) |
 | `letter-spam` | The local learning filter | [spam](domains/spam.md) |
 | `letter-settings` | Preferences and themes | [configuration](configuration.md) |

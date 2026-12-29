@@ -81,6 +81,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `settings.toml` and `accounts.toml` when a file has a mistake, and says so when the
   disk is full.
 - The status line says how much old mail is still on its way.
+- Export and import of everything in one file: cases, dates, decisions, approvals, drafts,
+  address book, settings, themes and accounts without their passwords. A preview shows what
+  is added and which accounts need a sign-in. Queued letters arrive as drafts, so two
+  computers never both send one. A folder of your choice can get such a file every day.
 - `letter dry-run` tries the rules on your real mail, read-only, and writes a report. It says
   what it is doing, and Ctrl+C finishes the report within about a minute.
 - Now begins with the dates of the next days. Repeated alerts and cases whose time is long

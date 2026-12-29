@@ -20,6 +20,7 @@ hand while Letter is closed.
 | data: `mail.sqlite3` | Local copy of mail, not encrypted. A damaged one is read again from the servers |
 | data: `work.sqlite3` | Your cases, decisions and everything else that no server has |
 | data: `copies` | Daily copies of `work.sqlite3`, of the last seven days with Letter |
+| data: `transfer-*` | What is being exported or imported, only while it lasts |
 | data: `opened` | Attachments opened in other programs, kept for a week |
 | data: `dry-run` | Mail of a [dry run](getting-started.md#dry-run), only while it lasts |
 | data: `letter.lock` | Held by the running Letter, so that each data folder has only one |
@@ -63,6 +64,7 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `sending.undo-seconds` | `10` | How long a letter waits after "Send", `0` for not at all |
 | `sign-in.microsoft-client-id` | `""` | [Client ID](domains/accounts.md#registering-letter) for Microsoft; empty uses the built-in one |
 | `sign-in.google-client-id`, `sign-in.google-client-secret` | `""` | The same for Google |
+| `data.copy-folder` | not set | Folder that gets [a copy of everything](domains/transfer.md#the-daily-copy-into-a-folder) once a day |
 | `modules.enabled` | `[]` | Ids of enabled modules |
 | `modules.options.ai.base-url` | `"http://localhost:11434/v1"` | OpenAI-compatible API |
 | `modules.options.ai.model` | `"llama3.2"` | Model name |
