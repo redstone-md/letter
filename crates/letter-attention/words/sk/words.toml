@@ -319,6 +319,8 @@ service_question = [
   "(máte|nejaké|ďalšie)? ~ otázky", "(potrebujete|chcete) ~ (pomoc|pomôcť|poradiť|vedieť viac) ~", "(nechcete|neželáte si) ~", "zabudli ~ heslo", "prečo ~ (dostávate|dostávam) ~", "nezobrazuje sa ~", "neboli ste to vy", "viete že ~", "vedeli ste ~", "(ste|boli ste) spokojn*",
 ]
 disclaimer = [
+  # If it is not for you: delete it.
+  "^ ak (správa|e mail)? nie (je|sú) ~ (určen*|pre vás|vám)",
   "(nie ste|nie je) ~ (príjemc*|adresát*)", "(obdržali|dostali|doručen*) ~~ omylom", "(správa|informácie|mail|email) ~~ dôvern*", "(kopírovani*|rozširovani*|šíreni*|zverejňovani*|neoprávnen* (použiti*|nakladani*|kopírovani*)) ~~ (stíhan*|postihovan*|trestné|zakázan* zákonom|zakázané)", "spotrebiteľ* ~~ (súd*|inšpekci*|riešeni* sporov)", "(všetky|prípadné) spory ~~ súd*", "zapísan* ~~ (súd*|registr*)", "register ~~ súd*", "(obchodn* register|obchodnom registri|oddiel (sro|sa)|vložka (č|číslo))", "(nie je|nepovažuje|nepredstavuje|neslúži) ~~ (uzavreti*|uzatvoreni*) ~ zmluv*",
 ]
 advice = [

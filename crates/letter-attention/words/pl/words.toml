@@ -305,6 +305,8 @@ service_question = [
   "(masz|macie|mają państwo|ma pan|ma pani|jakieś|dodatkowe|inne)? ~ (pytania|wątpliwości|pytanie)", "(potrzebujesz|potrzebują państwo|potrzebna) ~ (pomoc*|porad*|wsparci*|czegoś)", "nie (chcesz|chce pan|chce pani|chcą państwo) ~ (otrzymywać|dostawać) ~", "(nie pamiętasz|zapomniał*) ~ (hasła|hasło)", "(nie)? (widzisz|widać|wyświetla) ~", "(dlaczego|czemu) ~ (otrzymujesz|dostajesz|otrzymuje pan|otrzymują państwo|to dostaj*) ~", "(wiesz|wiecie|wiedział*|czy wiesz) ~ że ~", "(szukasz|marzysz|planujesz|chcesz) ~", "(zadowolon*|jak oceniasz|jak się podobał*) ~",
 ]
 disclaimer = [
+  # If it is not for you: delete it.
+  "^ (jeśli|jeżeli) (wiadomość|ona|ta wiadomość)? nie jest ~ (dla (państwa|ciebie|pana|pani)|do (państwa|ciebie|pana|pani))",
   "dni na (odstąpienie|zwrot|rezygnację)",
   "(jeśli|jeżeli|gdy|gdyby) ~ (otrzymasz|dostaniesz|otrzymają państwo|otrzyma pan|otrzyma pani) ~ (wiadomość|sms|smsa|telefon|e mail|maila) ~~ (że|z prośbą|z informacją)",
   "(jeśli|jeżeli) ~~ (nie jest ~ (adresatem|odbiorcą)|omyłk*|pomyłk*|przez pomyłkę)", "nie (jesteś|jest pan|jest pani|są państwo) ~ (adresatem|odbiorcą|adresatami)", "(poufn*|zastrzeżon*) ~ (informacj*|treś*|wiadomoś*|wyłącznie|dla)", "(wiadomość|informacje|treść|e mail) ~~ (poufn*|przeznaczon* ~ (wyłącznie|dla))", "(rozpowszechniani*|kopiowani*|ujawniani*) ~~ (zabronion*|zakazan*|niedozwolon*|bezprawn*)", "(nigdy) ~ nie ~ (prosimy|pytamy|wysyłamy|poprosimy|poprosi|zapyta|żądamy)", "nie ~ (wysyłamy|prosimy|pytamy|poprosi*) ~~ (haseł|hasła|hasło|linków|kodów|pin|kod|danych logowania|dane karty)",

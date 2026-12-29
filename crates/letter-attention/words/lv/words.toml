@@ -555,6 +555,8 @@ service_question = [
   "(vairs)? (nevēlaties|nevēlies) ~ saņemt",
 ]
 disclaimer = [
+  # If it is not for you: delete it.
+  "^ ja (vēstule|tā|tas)? ~ nav ~ (jums|tev)", "^ ja ~ saņēm* ~ (kļūdas dēļ|kļūdaini|nejauši)", "^ ja (jūs)? neesat ~ (adresāt*|saņēmēj*)",
   "savlaicīgi (neapmaksājot|nesamaksājot|neapmaksātiem) ~",
   "(neapmaksājot|nesamaksājot) ~ laikā ~~ (aprēķināt<p>|piemērot<p>)",
   "ja (rēķins|maksājums) netiek (apmaksāts|samaksāts|veikts) (laikā|termiņā|savlaicīgi)",

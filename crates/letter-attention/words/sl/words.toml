@@ -208,6 +208,8 @@ offer = [
 ]
 service_question = ["(imate|še kakšno|kakšno)? ~ (vprašanja|vprašanje)", "(potrebujete|želite) ~ (pomoč|nasvet|izvedeti več) ~", "(ne želite) ~", "(ste|si) ~ (pozabili|pozabil*) ~ geslo", "zakaj ~ (prejemate|prejemam) ~", "(se ne prikaže|se ne prikazuje) ~", "(ali)? (veste|ste vedeli) ~", "ste zadovoljni ~"]
 disclaimer = [
+  # If it is not for you: delete it.
+  "^ (če|ako) ~ ni ~ (vam|za vas)",
   "(niste|ni) ~ (prejemnik*|naslovnik*)", "(prejeli|dostavljen*) ~~ pomotoma", "pomotoma ~~ (prejeli|dostavljen*)", "(sporočilo|informacije|pošta) ~~ zaupn*", "(razkrivanj*|kopiranj*|razširjanj*|nepooblaščen*) ~~ (prepovedan*|kazniv*)", "potrošni* ~~ (sodišč*|spor|spori|spora|spore|sporov|sporih)", "(vse|morebitne) spore ~~ sodišč*", "(vpisan*|registriran*) ~~ (sodišč*|sodni register|sodnem registru|sodnega registra)", "(srg|okrožno sodišče v ~ vložna|osnovni kapital|matična številka)", "(za spore|v primeru spora|spor|spori|spora|spore|sporov|sporih) ~~ pristojn*",
   "(nikoli|nikdar) ~~ (gesl*|pin|povezav*|podatk*)", "banka ~ nikoli ~",
 ]

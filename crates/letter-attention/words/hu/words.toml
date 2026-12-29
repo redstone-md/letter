@@ -182,6 +182,8 @@ offer = [
 ]
 service_question = ["(van|lenne)? ~ kérdése", "(segítségre|segítség) ~ (van szüksége|kell|szüksége)", "nem (kíván|szeretne) ~ (több|kapni)", "elfelejtette ~ jelszavát", "miért (kapta|kapja|kaptam) ~", "nem jelenik meg ~", "nem ön volt az", "(tudta|tudtad) hogy ~", "(elégedett volt|mennyire elégedett|hogy tetszett) ~"]
 disclaimer = [
+  # If it is not for you: delete it.
+  "^ ha (a levél|az üzenet|ez)? nem (önnek|neked|önöknek) ~", "^ ha nem (ön|te|önök) ~ címzett*",
   "nem (ön|te) (a|volt a) címzett*", "(tévedésből|tévesen) ~ (kapta|kapták|érkezett)", "(bizalmas*) ~ (információ*|tartalm*|tartalmaz*)", "(jogosulatlan*|engedély nélküli*) ~ (másolás*|terjesztés*|felhasználás*|továbbítás*) ~~ tilos", "soha ~~ (jelszó*|jelszavát|pin|kártyaadat*)", "(cégjegyzékszám*|adószám|székhely*) :", "(cg|nyilvántartó bíróság|nyilvántartó cégbíróság) ~", "(jogvita*|jogviták*|vitás ügy*|békéltető testület*|fogyasztóvédel*) ~", "(adatvédelmi|adatkezelési) (tájékoztató*|nyilatkozat*|szabályzat*)", "elállási jog*",
   "(csaló*|adathalász*) ~~ (nevében|üzenet*|számla*|kattint*)", "(ha|amennyiben) ~ nem (ön|te) ~ címzett*", "^ (kérjük) ~ haladéktalanul ~ értesíts* ~ (feladó*|küldő*)", "nem ~ címzett* ~~ (értesíts*|töröl*)",
   "(ön|te) nem (a|volt a) címzett*",

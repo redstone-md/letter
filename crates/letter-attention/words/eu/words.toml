@@ -153,6 +153,8 @@ offer = [
 ]
 service_question = ["(zalantzarik|galderarik|arazorik|kontsultarik) ~ (duzu|duzue|baduzu|bai|al)?", "(laguntza|laguntzarik|informazio gehiago) (behar|nahi) (duzu|duzue|al duzu)", "pasahitza ahaztu ~", "ez (duzu|baduzu) ~ (jaso nahi|ikusten ondo|ondo ikusten)", "(bazenekien|ba al zenekien) ~", "zergatik ~ (jaso duzu|jasotzen duzu) ~", "ez (zara|zinen) zu izan", "gustura ~ (zaude|geratu) ~"]
 disclaimer = [
+  # If it is not for you: delete it.
+  "^ (mezua)? (zuretzat|zuri) ~ ez ~", "(okerrez|akatsez|nahi gabe) ~ jaso ~", "^ (hartzailea|hartzaile) ez ~",
   "ez (dizu|dizugu|dizute|dizkizugu|dizuegu|dizkizu) (inoiz|sekula) ~", "(kontuz|adi) ~ (iruzurr*|phishing*|engainu*) ~", "(bankuak|guk) ez ~ (inoiz|sekula) ~",
   "(oker|errorez|nahi gabe|akatsez) jaso baduzu", "mezu hau ~ (oker|errorez|nahi gabe|akatsez) ~", "(oker|errorez|nahi gabe|akatsez) ~ mezu hau", "(hartzailea ez bazara|ez bazara hartzailea|benetako hartzaile*)", "(mezu*|informazio*|eduki*|eranskin*) ~~ (isilpeko*|konfidentzial*)", "(debekatuta|debekatua) ~ (zabal*|kopia*|erreprodu*|bana*)", "(zabaltze*|kopiatze*|erreproduzitze*|banatze*) ~~ (debekatuta|debekatua)", "(dbeo|dblo|datuen babeserako|pribatutasun politika*|datuen tratamendu*) ~", "datu pertsonal* ~~ (tratatu*|tratatuko|fitxategi*|helburu*|gordeko|lagako)", "(merkataritza erregistroan inskribatu*|kapital soziala) ~", "(atzera egiteko eskubide*|kontsumo arbitraje*|kontsumitzaileen auzi*) ~", "(inoiz|sekula) ez ~ (eskatuko|eskatzen) ~", "ez (dizugu|dizkizugu) inoiz ~ eskatuko", "ez ~ (partekatu|eman) ~ (inorekin|inori) ~", "(inprimatu aurretik|inprimatu baino lehen) ~", "inprimatu ~~ ingurumen*", "(agortu arte|izakinak agortu arte)", "mezu hau jaso duzu ~ (delako|zarelako|duzulako) ~",
 ]

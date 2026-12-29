@@ -17,7 +17,7 @@ impl Reader<'_> {
         let is_loose = match meaning {
             Meaning::Span(_) => false,
             Meaning::Moment { is_exact, .. } => !is_exact,
-            Meaning::Day(day) => day.shape == Shape::Spoken,
+            Meaning::Day(day) => day.shape == Shape::Spoken || self.is_bare_hour(words),
         };
         is_loose
             && match lead {
@@ -25,6 +25,15 @@ impl Reader<'_> {
                 Lead::Ends => self.leads_to_an_end(words),
                 Lead::None => false,
             }
+    }
+
+    /// The "9" of "from 7 to 9.", which a language with "9." for "ninth" would
+    /// take for the ninth of the month. "From 7. to 9." are days.
+    fn is_bare_hour(&self, words: Span) -> bool {
+        let last = self.hits.text.word(words.last);
+        words.first + 1 == words.last
+            && last.is_some_and(|word| small(word, 24).is_some())
+            && self.is_first_hour(words.first)
     }
 
     /// "8:00" or "Monday" directly before "to".

@@ -210,6 +210,8 @@ offer = [
 ]
 service_question = ["(unrhyw|oes gennych|oes gennych chi|oes gen ti|mwy o|oes) (cwestiwn|cwestiynau)", "^ (angen|eisiau) (help|cymorth|cefnogaeth|mwy o wybodaeth|rhagor)", "(trafferth|problem|methu) ~ (gweld|darllen|mewngofnodi)", "(ddim|dim) ~ eisiau ~ (derbyn|e byst|negeseuon)", "(wedi)? ~ anghofio ~ cyfrinair", "(pam|sut) ~ (cael|derbyn|ges|cefais) ~", "nid chi", "(wyddoch chi|wyddost ti|oeddech chi'n gwybod)", "(a oedd hyn|oedd hyn) ~ (help|ddefnyddiol)", "beth oedd eich barn"]
 disclaimer = [
+  # If it is not for you: delete it.
+  "^ os nad (yw|ydy) ~ i (chi|ti)", "^ os nad (chi|ti) ~ (derbynnydd|derbyniwr)",
   "(cyfrinachol|gyfrinachol) ~~ (derbynnydd|derbynwyr|bwriadwyd|fwriadwyd|neges|e bost)", "(at|ar gyfer) (sylw|ddefnydd) ~ (yn unig|derbynnydd)", "(derbyn|derbynioch|wedi derbyn|cael|cyrraedd|gawsoch|cawsoch) ~~ (trwy|drwy|mewn) (gamgymeriad|gamsyniad)", "(datgelu|copïo|dosbarthu) ~~ (gwaharddedig|waharddir|gwaharddir)", "(cofrestrwyd|cofrestredig|wedi'i gofrestru|gofrestrwyd) ~ (yng nghymru|yn lloegr|yng nghymru a lloegr|rhif)", "(rhif elusen|elusen gofrestredig|rhif cwmni|swyddfa gofrestredig|rhif cofrestru|rhif taw)", "(awdurdodir|rheoleiddir|awdurdodwyd|rheoleiddio) ~ (gan|awdurdod)", "(telerau ac amodau|telerau) ~ (yn berthnasol|berthnasol)", "(awdurdodaeth|cyfraith cymru|cyfraith lloegr)", "(hysbysiad|polisi|datganiad) (preifatrwydd|cwcis)",
   "(ni fyddwn|ni fydd|fyddwn ni) ~ byth ~~ (cyfrinair|pin|manylion banc)", "(croesawn|croesewir|rydym yn croesawu) ~ (gohebiaeth|galwadau) ~~ (cymraeg|saesneg)", "ni fydd ~ (gohebu|gohebiaeth) ~ (cymraeg|oedi)",
 ]

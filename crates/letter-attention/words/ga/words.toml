@@ -235,6 +235,8 @@ service_question = [
   "(aon|an bhfuil aon|bhfuil|an bhfuil|tuilleadh) (ceist|ceisteanna) (agat|agaibh|eile|fós)?", "an (bhfuil|dteastaíonn) (cabhair|cúnamh|tacaíocht|tuilleadh eolais) (uait|uaibh|ag teastáil|ag teastáil uait|de dhíth|de dhíth ort)", "(fadhb|deacracht) ~ (féachaint|léamh|logáil)", "(cén fáth|cad chuige|cad ina thaobh) ~ (bhfuair|fuair|bhfuil) ~ (mé|tú) ~", "(dearmad|rinne dearmad) ~ (pasfhocal|focal faire)", "(nach tusa|níorbh tú|nach tú)", "an raibh a fhios (agat|agaibh)", "ar thaitin ~", "conas a (rinneamar|bhí)",
 ]
 disclaimer = [
+  # If it is not for you: delete it.
+  "^ (mura|murar) (duitse|duit|leatsa|daoibhse) ~", "^ (mura|murar) (tusa|tú|tú féin) ~ faighteoir ~", "^ má fuair (tú|sibh) ~ (dhearmad|earráid) ~",
   "(rúnda|faoi rún|príobháideach) ~~ (seolaí|faighteoir|ríomhphost|teachtaireacht|beartaithe)", "(don|ag an) (seolaí|té|duine|bhfaighteoir) ~ (amháin|beartaithe|a bhfuil)", "(bhfuair|fuair|tháinig|má fuair) ~~ (trí|de) (earráid|dhearmad|bhotún|thimpiste)", "(nochtadh|cóipeáil|dáileadh) ~~ (cosc|toirmiscthe)", "(cláraithe|clárú) (in éirinn|mar chuideachta|mar charthanas) ~", "(uimhir chláraithe|uimhir chuideachta|uimhir charthanais|oifig chláraithe)", "(faoi rialáil|rialaithe|rialáilte) ~ (banc ceannais|an bhainc ceannais|ag)", "(téarmaí agus coinníollacha|t agus c) ~ i bhfeidhm", "(dlínse|faoi dhlí na héireann|dlí na héireann)", "(beartas|fógra|ráiteas) (príobháideachais|príobháideachta|fianán)",
   "ní (iarrfaimid|iarrfaidh) ~~ (pasfhocal|pin|sonraí bainc)", "nach (tusa|tú) an (seolaí|faighteoir)",
 ]

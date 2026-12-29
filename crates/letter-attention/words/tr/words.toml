@@ -522,6 +522,8 @@ service_question = [
   "(siz değil misiniz|sen değil misin|siz değil miydiniz|bu siz değil miydiniz)", "(almak istemiyor) (musunuz|musun)",
 ]
 disclaimer = [
+  # If it is not for you: delete it.
+  "alıcısı değil* ~", "^ (mesaj|bu mesaj)? size (ait|yönelik) değilse",
   "(şifre*|parola*|pin|kart bilgi*|bilgilerinizi|bilgi*|kod*|link*|bağlantı*) ~~ (istemeyiz|istemiyoruz|istemez|istememektedir|göndermeyiz|sormayız|talep etmeyiz|talep etmez|talep etmemektedir)",
   "(hasarlı|hasar) ~ (gönderi*|ürün*|paket*) ~~ başvurabilirsiniz",
   "(şüpheli*|sahte*) ~ (ileti*|mesaj*|e posta*|arama*|link*|bağlantı*) ~ (karşılaşırsanız|alırsanız|aldıysanız|alırsan|aldığınızda|görürseniz) ~",

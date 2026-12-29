@@ -257,6 +257,8 @@ offer = [
 ]
 service_question = ["(on|kas on|tekkis|jäi) ~ küsimusi", "(kas)? (vajad|vajate|soovid|soovite) ~ (abi|nõu|lisainfot|rohkem|vähem|loobuda|uudiskir*)", "(unustasid|unustasite|kas unustasid) ~ (parooli|salasõna)", "(ei olnud|polnud) (sina|teie|see sina)", "(miks) ~ (sain|saan|saate|saad) ~", "(kas)? (jäid|jäite|olid|olite) ~ (rahule|rahul)", "kas teadsid*", "kuidas (me)? ~ (hakkama saime|meeldis|läks)"]
 disclaimer = [
+  # If it is not for you: delete it.
+  "^ kui (see|kiri)? ~ (pole|ei ole) ~ teile ~",
   "(me)? (ei) ~ (kunagi|iial) ~~ (küsi|palu|nõua)", "(pank|politsei|me) ~ (ei küsi|ei palu) ~ (kunagi|paroole|pin*)?", "(kiri|e kiri|teade|sõnum|manused) ~ (konfidentsiaal*|võib sisaldada|sisaldab konfidentsiaal*|on mõeldud)", "(kui) ~~ (saite|said|saanud|saadetud|saabus|jõudis) ~ (ekslikult|kogemata|eksituse|eksikombel)", "(kui) ~~ (ekslikult|kogemata|eksituse|eksikombel) ~ (saite|said|saanud|saadetud|saabus|jõudis|jõudnud)", "(kui) ~~ (ei ole ~ adressaat|pole ~ adressaat)", "(loata|volitamata) ~ (kasutami*|kopeerimi*|levitami*|avaldami*) ~ keelatud", "(tarbijavaidluste komisjon*|vaidlused lahendatakse|kohaldatakse eesti*)", "(taganemisõigus*|tagastusõigus*)", "(privaatsuspoliitika*|andmekaitsetingimus*)",
   "(saite|said|saate|saad) (selle|käesoleva) ~ (kirja|uudiskirja) ~ (sest|kuna) ~ (tellinud|liitunud|klient|liige|registreerunud|nõusoleku)", "(jätame endale|jätab endale) ~ õiguse ~",
 ]

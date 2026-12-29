@@ -330,7 +330,9 @@ overdue = [
   "{bill} ~~ (nėra|nebuvo|vis dar|dar|iki šiol|negavome|negavau|nesame|nematome) ~ (apmokėt<p>|sumokėt<p>|gaut<p>|gavę|padengt<p>|atlikt<p>|įskaityt<p>|pasiek<n>|pasiekė|užskaityt<p>|neapmokėt<p>)",
   "(neapmokėt<p>|nesumokėt<p>|nepadengt<p>|negrąžint<p>|atidaryt<p>|likus<p>) ~ {bill}",
   "{bill} ~~ (neapmokėt<p>|nesumokėt<p>|nepadengt<p>|nesumokėjote|neapmokėjote|nesumokėjai|neapmokėjai|nepasiekė|neįplaukė|negavome|negavau|nesulaukėme)",
-  "(skol<n>|skolinink<n>|įsiskolinim<n>|įsiskolin*|įsipareigojimų nevykdym<n>)",
+  # "Skola" alone is a school in Maltese, Latvian, Swedish and Icelandic.
+  "^ skola $", "(jūsų|tavo|turite|turi|sumokėti|sumokėkite|padengti|padengkite|apmokėti|apmokėkite|susidarė|susidariusi|pradelsta|likusi|bendra|visa|esama|mokesčio|nuomos|kredito|paskolos|sąskaitos|vartotojo) ~ skola", "skola ~ (eur|už|sudaro|yra|nepadengta|neapmokėta|nesumokėta|bus|perduota|perduodama|siekia|pagal|išieškoma|nebuvo|auga|liko)",
+  "(skolos|skolų|skolai|skoloms|skolomis|skoloje|skolose|skolinink<n>|įsiskolinim<n>|įsiskolin*|įsipareigojimų nevykdym<n>)",
   "(esate|esi|likote|likai|lieki|liekate) ~ (skolingas|skolinga|skolingi|skoling<p>)",
   "(negavome|negavau|nesulaukėme|nesulaukiau|nematome|nematau) ~~ {bill}",
   "(priminimas|primename|primenu|primintume) ~~ (sąskait<n>|mokėjim<n>|skol<n>|apmokėjim<n>|įmok<n>|mokest<n>|mokesč<n>|nuom<n>|sumokėti|apmokėti)",
@@ -528,6 +530,8 @@ service_question = [
   "(nenorite|nebenorite|nebenori) ~ gauti",
 ]
 disclaimer = [
+  # If it is not for you: delete it.
+  "^ jei (laiškas|jis|ji|pranešimas)? ~ (ne jums|neskirtas jums|skirtas ne jums)", "^ jei (gavote|gavot) ~ per klaidą", "^ jei (jūs)? nesate ~ (gavėj*|adresat*)",
   "laiku (nesumokėjus|neapmokėjus|nesumokėjote|neapmokėjus) ~~ (skaičiuojam<p>|taikom<p>|delspinig<n>)",
   "(uždarbis|kaina) ~ gali keistis",
   "(niekada|niekuomet|jokiu būdu) ~~ (slaptažod<n>|slaptažodž<n>|pin|kod<n>|kortel<n> duomen<n>|smart id|prašo|prašome|neprašo|neprašome|neprašysime|klausiame|neklaus*|nuorod<n>)",

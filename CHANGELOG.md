@@ -62,5 +62,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - News for you in the usual frame of a newsletter reaches Unclear sooner.
 - The notice that a fault is over is ordinary mail and no longer asks for a decision.
 - "You need not be home on 5 January" is no date to keep, in all languages. A legal footer
-  neither raises an alert nor hides a loss beside it.
+  neither raises an alert, asks for anything, nor hides a loss beside it. "Open from 7 to 9."
+  is no date either.
 - Demo with sample mail, `letter --demo`.
