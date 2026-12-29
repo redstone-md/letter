@@ -98,14 +98,17 @@ async fn one_message_without_a_source_does_not_keep_the_others_back() {
         .collect();
     server.delete("1.b");
 
-    let mut sources = Vec::new();
+    let mut failed = 0;
     Downloads::new(mailbox.store.clone())
-        .sources(&mailbox.account, &mailbox.credential, &ids, |id, source| {
-            sources.push((id, source.is_ok()));
+        .keep_sources(&mailbox.account, &mailbox.credential, &ids, |_, _| {
+            failed += 1;
         })
         .await
         .expect("a connection");
 
-    assert_eq!(sources.len(), 3);
-    assert_eq!(sources.iter().filter(|(_, is_here)| *is_here).count(), 2);
+    let here = ids.iter().filter(|id| {
+        let source = mailbox.store.source(**id);
+        source.expect("read").is_some()
+    });
+    assert_eq!((here.count(), failed), (2, 1));
 }

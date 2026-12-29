@@ -188,23 +188,24 @@ fn store_all(
         .iter()
         .map(|(remote, message)| (message, remote.state()));
     let added = store.insert_all(&folder.account, folder.id, incoming, novelty)?;
+    let mut here = Vec::with_capacity(parsed.len());
     for ((remote, message), added) in parsed.into_iter().zip(added) {
         stored.found.insert(remote.uid);
-        let id = match added {
-            Some(id) => id,
-            None => {
-                let Some(id) = store.id_of_uid(folder.id, remote.uid)? else {
-                    continue;
-                };
-                if remote.stage > ReadStage::Headers {
-                    store.fill_message(id, &message, remote.stage)?;
-                }
-                if store.analysis_state(id)? != AnalysisState::Waiting {
-                    continue;
-                }
-                id
-            }
+        let known = match added {
+            Some(id) => Some(id),
+            None => store.id_of_uid(folder.id, remote.uid)?,
         };
+        here.extend(known.map(|id| (id, remote, message, added.is_none())));
+    }
+    // One write for all of them: each would write the search index anew.
+    store.fill_all(here.iter().filter_map(|(id, remote, message, was_here)| {
+        let is_further = *was_here && remote.stage > ReadStage::Headers;
+        is_further.then_some((*id, message, remote.stage))
+    }))?;
+    for (id, remote, _, was_here) in here {
+        if was_here && store.analysis_state(id)? != AnalysisState::Waiting {
+            continue;
+        }
         stored.waiting.push(Waiting {
             id,
             fullest: fullest_copy(store, id)?,

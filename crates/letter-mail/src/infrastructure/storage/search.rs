@@ -87,7 +87,7 @@ fn account_mark(number: i64) -> String {
     format!("\u{e000}{number}")
 }
 
-/// Makes a message findable; an earlier version of its text is forgotten.
+/// Makes a new message findable.
 pub(super) fn index_message(
     connection: &Connection,
     id: i64,
@@ -95,6 +95,33 @@ pub(super) fn index_message(
     subject: &str,
     message: &IncomingMessage,
 ) -> rusqlite::Result<()> {
+    connection
+        .prepare_cached(
+            "INSERT OR REPLACE INTO search_headers (rowid, subject, people) VALUES (?1, ?2, ?3)",
+        )?
+        .execute(params![id, subject, people(account, message)])?;
+    index_text(connection, id, account, subject, message)
+}
+
+/// Makes the text of a message findable; an earlier version of it is forgotten.
+/// Its headers were complete from the beginning.
+pub(super) fn index_text(
+    connection: &Connection,
+    id: i64,
+    account: i64,
+    subject: &str,
+    message: &IncomingMessage,
+) -> rusqlite::Result<()> {
+    connection
+        .prepare_cached(
+            "INSERT OR REPLACE INTO search_texts (rowid, subject, people, body)
+             VALUES (?1, ?2, ?3, ?4)",
+        )?
+        .execute(params![id, subject, people(account, message), message.body])?;
+    Ok(())
+}
+
+fn people(account: i64, message: &IncomingMessage) -> String {
     let mut people = account_mark(account);
     let mut add = |person: &Address| {
         for part in [&person.name, &person.email] {
@@ -104,19 +131,5 @@ pub(super) fn index_message(
     };
     add(&message.content.sender());
     message.content.recipients().for_each(add);
-
-    for table in ["search_headers", "search_texts"] {
-        connection
-            .prepare_cached(&format!("DELETE FROM {table} WHERE rowid = ?1"))?
-            .execute([id])?;
-    }
-    connection
-        .prepare_cached("INSERT INTO search_headers (rowid, subject, people) VALUES (?1, ?2, ?3)")?
-        .execute(params![id, subject, people])?;
-    connection
-        .prepare_cached(
-            "INSERT INTO search_texts (rowid, subject, people, body) VALUES (?1, ?2, ?3, ?4)",
-        )?
-        .execute(params![id, subject, people, message.body])?;
-    Ok(())
+    people
 }

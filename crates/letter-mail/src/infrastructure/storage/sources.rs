@@ -5,7 +5,7 @@ use super::{
     contents::insert_content,
     derived::{now, preview},
     html::insert_html,
-    search::index_message,
+    search::index_text,
 };
 use crate::domain::{
     error::MailError,
@@ -41,24 +41,38 @@ impl MailStore {
 
     /// Keeps the complete source of a message.
     pub fn save_source(&self, id: MessageId, raw: &[u8]) -> Result<(), MailError> {
-        let mut connection = self.writer();
-        let transaction = connection.transaction()?;
-        insert_source(&transaction, id, raw)?;
-        transaction.commit()?;
-        Ok(())
+        self.complete_all(&[Whole {
+            id,
+            message: None,
+            raw,
+        }])
     }
 
     /// Replaces what was read of a message with all of it, and keeps the source.
     pub fn complete_message(
         &self,
         id: MessageId,
-        message: &IncomingMessage,
+        message: IncomingMessage,
         raw: &[u8],
     ) -> Result<(), MailError> {
+        let message = Some(message);
+        self.complete_all(&[Whole { id, message, raw }])
+    }
+
+    /// Replaces what was read of messages with all of it, and keeps their
+    /// sources. Together that writes far less than one by one.
+    pub(crate) fn complete_all(&self, messages: &[Whole<'_>]) -> Result<(), MailError> {
         let mut connection = self.writer();
         let transaction = connection.transaction()?;
-        fill(&transaction, id, message, ReadStage::Complete)?;
-        insert_source(&transaction, id, raw)?;
+        for whole in messages {
+            if let Some(message) = &whole.message {
+                fill(&transaction, whole.id, message, ReadStage::Complete)?;
+            }
+            insert_source(&transaction, whole.id, whole.raw)?;
+        }
+        if let Some(last) = messages.last() {
+            drop_oldest_sources(&transaction, last.id)?;
+        }
         transaction.commit()?;
         Ok(())
     }
@@ -72,12 +86,30 @@ impl MailStore {
         message: &IncomingMessage,
         stage: ReadStage,
     ) -> Result<(), MailError> {
+        self.fill_all([(id, message, stage)])
+    }
+
+    /// `fill_message` for several messages at once, which writes far less.
+    pub(crate) fn fill_all<'a>(
+        &self,
+        messages: impl IntoIterator<Item = (MessageId, &'a IncomingMessage, ReadStage)>,
+    ) -> Result<(), MailError> {
         let mut connection = self.writer();
         let transaction = connection.transaction()?;
-        fill(&transaction, id, message, stage)?;
+        for (id, message, stage) in messages {
+            fill(&transaction, id, message, stage)?;
+        }
         transaction.commit()?;
         Ok(())
     }
+}
+
+/// A message that came completely.
+pub(crate) struct Whole<'a> {
+    pub id: MessageId,
+    /// `None` when all of it is here already, except for the source.
+    pub message: Option<IncomingMessage>,
+    pub raw: &'a [u8],
 }
 
 fn fill(
@@ -108,7 +140,7 @@ fn fill(
         insert_html(connection, id.0, html)?;
     }
     insert_content(connection, id.0, message)?;
-    index_message(connection, id.0, account, &subject, message)
+    index_text(connection, id.0, account, &subject, message)
 }
 
 fn insert_source(connection: &Connection, id: MessageId, raw: &[u8]) -> rusqlite::Result<()> {
@@ -116,6 +148,10 @@ fn insert_source(connection: &Connection, id: MessageId, raw: &[u8]) -> rusqlite
         "INSERT OR REPLACE INTO sources (message, raw, used_at) VALUES (?1, ?2, ?3)",
         params![id.0, raw, now()],
     )?;
+    Ok(())
+}
+
+fn drop_oldest_sources(connection: &Connection, id: MessageId) -> rusqlite::Result<()> {
     // The newest one stays even when it is larger than the limit.
     connection.execute(
         "DELETE FROM sources WHERE message <> ?1 AND message IN (

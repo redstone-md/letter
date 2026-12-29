@@ -64,13 +64,11 @@ impl MailGateway for OnlineGateway {
 
     async fn keep_sources(&self, account: &Account, ids: &[MessageId]) -> Result<(), MailError> {
         let credential = self.credentials.of(account).await?;
-        let taken = |id: MessageId, source: Result<Vec<u8>, MailError>| {
-            if let Err(error) = source {
-                tracing::debug!(%error, id = id.0, "a source did not come");
-            }
+        let failed = |id: MessageId, error: MailError| {
+            tracing::debug!(%error, id = id.0, "a source did not come");
         };
         self.downloads
-            .sources(account, &credential, ids, taken)
+            .keep_sources(account, &credential, ids, failed)
             .await
     }
 

@@ -113,7 +113,7 @@ fn completing_a_large_message_replaces_its_cut_off_part() {
         .expect("a message");
     complete.body = "Lighthouse".into();
     store
-        .complete_message(id, &complete, &raw)
+        .complete_message(id, complete.clone(), &raw)
         .expect("a change");
 
     let message = store.message(id).expect("a message");

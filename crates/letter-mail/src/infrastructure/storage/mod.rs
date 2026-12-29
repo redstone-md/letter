@@ -31,6 +31,7 @@ pub use data_file::{DataFile, is_damage, is_disk_full};
 pub use log::{keep_a_log, remember_statements};
 
 pub(crate) use messages::Novelty;
+pub(crate) use sources::Whole;
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
