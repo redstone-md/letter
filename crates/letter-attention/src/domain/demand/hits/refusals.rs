@@ -68,8 +68,10 @@ impl Refusals {
         not_needed.extend(lexicon.find(Topic::AsAsked, text));
         // "We have not lifted the suspension" takes nothing back.
         let is_no = |at: usize| lexicon.denies(text, at);
-        not_needed
-            .retain(|words| is_no(words.first) || !words.first.checked_sub(1).is_some_and(is_no));
+        not_needed.retain(|words| {
+            let is_denied = !is_no(words.first) && words.first.checked_sub(1).is_some_and(is_no);
+            !is_denied && !Self::is_of_two(lexicon, text, *words)
+        });
         Self {
             not_needed,
             denied,
@@ -78,6 +80,17 @@ impl Refusals {
             disclaimers: lexicon.find(Topic::Disclaimer, text),
             advice: sentences_with(lexicon, Topic::Advice, text),
         }
+    }
+
+    /// "We need somebody by Monday and I can not come": the "not" belongs to the
+    /// next clause.
+    fn is_of_two(lexicon: &Lexicon, text: &Text, words: Span) -> bool {
+        let Some(no) = (words.first + 1..=words.last).find(|at| lexicon.denies(text, *at)) else {
+            return false;
+        };
+        let before = Span { last: no, ..words };
+        let joins = |at| lexicon.is_own(text, at, |words| &words.joining);
+        text.has_break(before) || (words.first + 1..no).any(joins)
     }
 
     /// The words of a loss, and those of them with a "not" before them.

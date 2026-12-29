@@ -9,8 +9,8 @@ mod memory;
 
 pub use ends::FullStops;
 use ends::{
-    address_end, begins_with_month, is_day_and_month, is_greek, is_link, joins, line_ended,
-    word_end,
+    address_end, begins_with_month, is_day_and_month, is_greek, is_link, is_short_line, joins,
+    line_ended, word_end,
 };
 use memory::Memory;
 
@@ -27,6 +27,9 @@ pub struct Token {
     folded: usize,
     folded_end: usize,
     pub sentence: usize,
+    /// It begins a line that the writer broke himself, or a bracket. That ends
+    /// no sentence, because dates and addresses are written so as well.
+    pub is_apart: bool,
 }
 
 /// Words `first..=last` of a `Text`, inside one sentence.
@@ -49,6 +52,7 @@ pub struct Text {
     tokens: Vec<Token>,
     sentences: Vec<Range<usize>>,
     open: usize,
+    is_apart: bool,
     memory: Memory,
     order: DateOrder,
 }
@@ -114,6 +118,12 @@ impl Text {
         }
     }
 
+    /// Whether a line or a bracket begins behind the first of these words.
+    pub fn has_break(&self, span: Span) -> bool {
+        let words = self.tokens.get(span.first + 1..=span.last);
+        words.is_some_and(|words| words.iter().any(|token| token.is_apart))
+    }
+
     /// The bytes of the source on which a sentence stands.
     pub fn source_of(&self, sentence: usize) -> Range<usize> {
         let words = self.sentence(sentence);
@@ -171,6 +181,7 @@ impl Text {
             folded: at,
             folded_end: self.folded.len(),
             sentence: self.sentences.len(),
+            is_apart: std::mem::take(&mut self.is_apart),
         });
     }
 
@@ -191,6 +202,8 @@ impl Text {
         let next = &rest[length..];
         if breaks > 1 || (breaks == 1 && line_ended(piece, at, next)) {
             self.end_sentence();
+        } else if breaks == 1 && is_short_line(piece, at) {
+            self.is_apart = true;
         }
         at + length
     }
@@ -216,7 +229,10 @@ impl Text {
             '%' => "%",
             '#' | '№' => "#",
             '-' | '–' | '—' | '•' | '·' if !joins(before, after) => "-",
-            _ => return end,
+            _ => {
+                self.is_apart |= sign == '(';
+                return end;
+            }
         };
         self.add(folded, offset + at..offset + end);
         let closes = matches!(folded, "." | "?" | "!");

@@ -103,14 +103,23 @@ pub(super) fn joins(before: Option<char>, after: Option<char>) -> bool {
     is_word(before) && is_word(after)
 }
 
+fn line_before(piece: &str, at: usize) -> &str {
+    let start = piece[..at].rfind('\n').map_or(0, |found| found + 1);
+    piece[start..at].trim()
+}
+
+/// Whether no wrapping ended the line before the break at `at`.
+pub(super) fn is_short_line(piece: &str, at: usize) -> bool {
+    line_before(piece, at).chars().count() < WRAPPED
+}
+
 /// Whether the writer ended the line before the break at `at`.
 pub(super) fn line_ended(piece: &str, at: usize, next: &str) -> bool {
-    let start = piece[..at].rfind('\n').map_or(0, |found| found + 1);
-    let line = piece[start..at].trim();
+    let line = line_before(piece, at);
     let Some(first) = next.chars().next() else {
         return true;
     };
-    let is_short = line.chars().count() < WRAPPED && !first.is_lowercase();
+    let is_short = is_short_line(piece, at) && !first.is_lowercase();
     is_short || line.ends_with(':') || !first.is_alphanumeric() && !"([\"'«„“*".contains(first)
 }
 

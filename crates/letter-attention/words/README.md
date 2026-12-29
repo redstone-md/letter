@@ -228,6 +228,7 @@ do not. `a|b` belongs together in the lists with a fixed length.
 | `working`, `filler` | what may stand between number and unit: working, calendar, full |
 | `no` | words that deny what follows |
 | `helper` | words that may stand between a `no` and what it denies: is, been, the |
+| `joining` | "and", where the `no` stands late: in "wir brauchen Ersatz und ich komme nicht" it does not deny the need. Only languages whose `not_needed` has a gap before the `no` want it |
 | `small` | words that say nothing by themselves |
 | `counted` | what a program clears away by the dozen: files, lines, messages. "412 files deleted" is no loss, "your 412 files" is one, and so is any in a mail that asks for something or names a day. Applications are missing, because they may be the user's own |
 | `subject` | words after which a verb tells and does not ask, where both look alike: French "il envoie". It may be missing |

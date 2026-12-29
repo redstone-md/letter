@@ -152,7 +152,8 @@ fn tells_of_somebody(lexicon: &Lexicon, text: &Text, request: Span) -> bool {
 }
 
 /// "Not obligatory", "is not necessary": a "not" right before the demand, with
-/// at most an "is" between them. "If not, it must be Monday" denies nothing.
+/// at most an "is" between them. "If not, it must be Monday" denies nothing, and
+/// neither does "I can not" on the line before "we need somebody".
 fn is_denied(lexicon: &Lexicon, text: &Text, demand: Span) -> bool {
     let start = text.sentence(text.sentence_of(demand)).start;
     let is_helper = |at: usize| {
@@ -163,7 +164,13 @@ fn is_denied(lexicon: &Lexicon, text: &Text, demand: Span) -> bool {
     let nearest = before.next();
     let beside = nearest.filter(|at| is_helper(*at)).and(before.next());
     let mut places = nearest.into_iter().chain(beside);
-    places.any(|at| lexicon.denies(text, at) && !follows_an_if(lexicon, text, at))
+    places.any(|at| {
+        let words = Span {
+            first: at,
+            last: demand.first,
+        };
+        lexicon.denies(text, at) && !text.has_break(words) && !follows_an_if(lexicon, text, at)
+    })
 }
 
 fn follows_an_if(lexicon: &Lexicon, text: &Text, at: usize) -> bool {
