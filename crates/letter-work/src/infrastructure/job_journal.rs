@@ -1,11 +1,12 @@
 //! What the journal and the line of running jobs ask, without reading every
 //! message of a large job.
 
+use letter_attention::{Decision, DecisionId};
 use letter_core::{AccountId, MessageKey, PortError};
 use letter_mail::{ItemOutcome, JobId};
 use rusqlite::params;
 
-use super::columns::Columns;
+use super::{columns::Columns, decisions::Decisions};
 use crate::store::WorkStore;
 
 /// A message that a server did not change as wished.
@@ -18,6 +19,11 @@ pub struct JobTrouble {
 }
 
 impl WorkStore {
+    /// One line of the journal of decisions.
+    pub fn decision_by_id(&self, id: DecisionId) -> Result<Option<Decision>, PortError> {
+        self.read(|work| Decisions(work).by_id(id))
+    }
+
     /// The mailboxes of a job and how many of its messages each has. Empty when
     /// its steps were dropped with age.
     pub fn job_accounts(&self, job: JobId) -> Result<Vec<(AccountId, u64)>, PortError> {

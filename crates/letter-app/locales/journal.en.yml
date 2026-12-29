@@ -15,7 +15,7 @@ journal:
     month: "30 days"
     year: "Year"
   by:
-    all: "By all"
+    all: "Everyone"
     you: "You"
     letter: "Letter"
     programs: "Programs"

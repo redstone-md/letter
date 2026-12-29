@@ -117,7 +117,7 @@ impl Session {
             let receipt =
                 carried_out.inspect_err(|_| course.change(|course| course.has_failed = true))?;
             // The decision stands, also when its mail cannot move.
-            let written = dispatch.follow(&services.store, &receipt.moves);
+            let written = dispatch.follow(&services.store, &receipt.moves, receipt.decisions());
             let keys = receipt.moves.iter().map(|step| step.key.clone());
             decisions.moved(keys.collect());
             let jobs = written.as_ref().map_or(Vec::new(), |it| it.jobs.clone());
@@ -132,10 +132,16 @@ impl Session {
                 session.mail.moves.finish(id);
             }
             let summary = together.as_ref().map(|all| all.finish_one(done.is_none()));
+            // Lists that are read anew for each of many decisions hold up the
+            // decisions themselves.
+            let is_over = together.as_ref().is_none_or(|all| all.is_over());
             let Some((receipt, written)) = done else {
                 session.attention.stays(&items);
                 session.attention.returning = Some(item);
-                return session.carry(None, cx);
+                if is_over {
+                    session.carry(None, cx);
+                }
+                return;
             };
             if given.change(|course| course.is_recalled) {
                 session.attention.stays(&items);
@@ -152,7 +158,11 @@ impl Session {
                 session.follow_command(receipt, items, cx);
             }
             let written = written.map_err(|error| session.report(error)).ok();
-            session.carry(written, cx);
+            if is_over {
+                session.carry(written, cx);
+            } else if let Some(written) = written {
+                session.send_off(&written);
+            }
         });
     }
 

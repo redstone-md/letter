@@ -74,13 +74,16 @@ pub enum Inside {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WayBack {
     Job(JobId),
+    /// A deletion that is not over: what a server did not erase yet.
+    Deletion(JobId),
     Decisions(Vec<DecisionId>),
 }
 
 /// Whether something can be taken back, and until when.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Fate {
-    Open(WayBack, DateTime<Utc>),
+    /// Until then, or as long as it is not over.
+    Open(WayBack, Option<DateTime<Utc>>),
     TakenBack,
     /// Letter was asked for it, or it is an undo itself.
     Settled,
@@ -94,7 +97,7 @@ impl Fate {
     pub fn of(way_back: WayBack, at: DateTime<Utc>, now: DateTime<Utc>) -> Self {
         let until = at + UNDO;
         if now < until {
-            Self::Open(way_back, until)
+            Self::Open(way_back, Some(until))
         } else {
             Self::Expired
         }

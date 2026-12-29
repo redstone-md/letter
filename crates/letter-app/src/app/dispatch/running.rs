@@ -35,12 +35,26 @@ impl Dispatch {
                 matches!(job.change, MailChange::Move(_) | MailChange::MoveTo(_))
             });
             if is_move {
-                let steps = JobLog::steps(self.work.as_ref(), *id)?.into_iter();
-                let items = steps.flat_map(|step| step.content.items);
-                moved.extend(items.map(|item| item.key));
+                moved.extend(self.messages_of(*id)?);
             }
         }
         Ok(moved)
+    }
+
+    pub(super) fn messages_of(&self, job: JobId) -> Result<Vec<MessageKey>, MailError> {
+        let steps = JobLog::steps(self.work.as_ref(), job)?.into_iter();
+        let items = steps.flat_map(|step| step.content.items);
+        Ok(items.map(|item| item.key).collect())
+    }
+
+    /// Takes back what of these deletions did not go out. False when a server
+    /// has erased some of the mail already.
+    pub fn call_off(&self, jobs: &[JobId]) -> Result<bool, MailError> {
+        let mut is_all = true;
+        for job in jobs {
+            is_all &= self.jobs.cancel(*job)?;
+        }
+        Ok(is_all)
     }
 
     /// Stops a job, or lets it go on. Returns who has to be called for it.

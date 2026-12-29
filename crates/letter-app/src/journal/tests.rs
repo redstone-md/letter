@@ -1,7 +1,7 @@
 //! The journal over the mail of the demo.
 
 use chrono::{DateTime, Local, TimeDelta, Utc};
-use letter_attention::{Act, DecidedBy, Ledger, NewDecision, Target};
+use letter_attention::{Act, DecidedBy, Ledger, NewDecision, ReturnItem, Target};
 use letter_core::Place;
 use letter_mail::{FolderRole, MailChange, MailScope, MessageId};
 use letter_settings::Settings;
@@ -11,7 +11,7 @@ use super::{
     insides,
     reader::{Extent, JournalReader},
 };
-use crate::app::services::Services;
+use crate::app::{services::Services, triage::Command};
 
 fn read(services: &Services, now: DateTime<Utc>, period: Period) -> Journal {
     let reader = JournalReader {
@@ -104,4 +104,106 @@ fn a_job_is_text_after_thirty_days_and_its_undo_has_a_line_of_its_own() {
     services.dispatch.undo(&[job]).expect("an undo");
     let journal = read(&services, Utc::now(), Period::Today);
     assert_eq!(of(&journal, &Name::Job(job)).fate, Fate::TakenBack);
+}
+
+/// The server heard of it as well, so both have one line and one way back.
+#[test]
+fn spam_of_the_user_has_one_line_that_brings_the_mail_back() {
+    let services = Services::demo(&Settings::default()).expect("the demo");
+    let inbox = MailScope::Role {
+        account: None,
+        role: FolderRole::Inbox,
+    };
+    let mail = services.store.list(&inbox, 1).expect("a list").remove(0);
+    let stands_in_inbox = || {
+        let mails = services.store.list(&inbox, 5).expect("a list");
+        mails.iter().any(|it| it.key == mail.key)
+    };
+    let folder_of = || {
+        let id = services.store.ids_of(&mail.key).expect("read")[0];
+        services.store.message(id).expect("the mail").folder
+    };
+    let folder = folder_of();
+    let decisions = &services.desk.decisions;
+    let item = ReturnItem::Mail(mail.key.clone());
+    let receipt = decisions.carry_out(item, Command::Spam);
+    let receipt = receipt.expect("carried out");
+    let lines = receipt.decisions().to_vec();
+    let followed = services
+        .dispatch
+        .follow(&services.store, &receipt.moves, &lines);
+    assert_eq!(followed.expect("written down").jobs.len(), 1);
+    assert!(!stands_in_inbox());
+    let journal = read(&services, Utc::now(), Period::Today);
+    let is_job = |entry: &Entry| matches!(entry.name, Name::Job(_));
+    assert!(!journal.entries.iter().any(is_job));
+    // The rule for its text is not one more mail.
+    let entry = of(&journal, &Name::Decisions(lines[lines.len() - 1]));
+    assert_eq!(entry.detail, mail.subject);
+
+    let (last, others) = lines.split_last().expect("decisions");
+    for line in others {
+        decisions.undo_decision(*line).expect("taken back");
+    }
+    // The sender still counts as spam.
+    let moves = services.dispatch.moves_of(others).expect("read");
+    assert!(moves.is_empty() && !others.is_empty());
+    decisions.undo_decision(*last).expect("taken back");
+    let moves = services.dispatch.moves_of(&[*last]).expect("read");
+    services.dispatch.undo(&moves).expect("moved back");
+    assert!(stands_in_inbox());
+    assert_eq!(folder_of(), folder);
+}
+
+#[test]
+fn a_deletion_can_be_called_off_until_the_server_did_it() {
+    let services = Services::demo(&Settings::default()).expect("the demo");
+    let scope = MailScope::Role {
+        account: None,
+        role: FolderRole::Inbox,
+    };
+    let mail = services.store.list(&scope, 1).expect("a list").remove(0);
+    let written = services
+        .dispatch
+        .change(MailChange::Delete, &[mail.id], "test");
+    let job = written.expect("an act").jobs[0];
+    let fate = || {
+        let journal = read(&services, Utc::now(), Period::Today);
+        of(&journal, &Name::Job(job)).fate.clone()
+    };
+    services.dispatch.pause(job, true).expect("a stop");
+    assert_eq!(fate(), Fate::Open(WayBack::Deletion(job), None));
+    assert!(services.dispatch.call_off(&[job]).expect("called off"));
+    assert_eq!(fate(), Fate::TakenBack);
+}
+
+/// The last word of the user is that the mail comes out of the trash.
+#[test]
+fn mail_taken_out_of_the_trash_is_not_erased_by_a_deletion_that_waits() {
+    let services = Services::demo(&Settings::default()).expect("the demo");
+    let in_role = |role| {
+        let scope = MailScope::Role {
+            account: None,
+            role,
+        };
+        services.store.list(&scope, 100).expect("a list")
+    };
+    let mut inbox = in_role(FolderRole::Inbox);
+    let (mail, other) = (inbox.remove(0), inbox.remove(0));
+    let dispatch = &services.dispatch;
+    let change = |change, id| {
+        let written = dispatch.change(change, &[id], "");
+        written.expect("an act").jobs[0]
+    };
+    let thrown = change(MailChange::Move(FolderRole::Trash), mail.id);
+    let mut trash = in_role(FolderRole::Trash).into_iter();
+    let copy = trash.find(|it| it.key == mail.key).expect("in the trash");
+    let erased = change(MailChange::Delete, copy.id);
+    let kept = change(MailChange::Delete, other.id);
+
+    assert!(dispatch.undo(&[thrown]).expect("an undo").brings_back);
+    let journal = read(&services, Utc::now(), Period::Today);
+    let fate = |job| of(&journal, &Name::Job(job)).fate.clone();
+    assert_eq!(fate(erased), Fate::TakenBack);
+    assert_eq!(fate(kept), Fate::Open(WayBack::Deletion(kept), None));
 }

@@ -233,8 +233,9 @@ steps of up to 500 messages.
 - **Undo.** Only messages that the job changed return to what they were, each to
   its own earlier state. What never went out is cancelled without a trace, unless
   a newer job builds on it. Several jobs are taken back newest first. Undo works
-  for 30 days; deletion for ever cannot be undone, and only the user can
-  start it.
+  for 30 days. A deletion for ever starts after ten seconds, and only the user can
+  start it. It can be called off as long as it is not over, for what no server has
+  erased yet; the undo of an earlier act on the same mail calls it off as well.
 - **Interruptions.** A step that broke off is compared with the mailbox before it
   is repeated, after a lost line as after a restart.
 - **Order.** Up to 50 messages of the user go before large jobs. Steps that share
@@ -263,7 +264,8 @@ store knows, so it needs no connection.
   no part of it, and mail that is as wanted already is not counted.
 - **Left out.** Mail of an open case, unclear mail, mail put away, stars, people
   the user wrote to, and news of important organisations that nobody decided about.
-  One tick takes such a line in. "Done" and "Later" leave out only open cases, and
+  One tick takes such a line in. In the trash and the spam folder open cases, unclear
+  mail and mail put away are left out as well. "Done" and "Later" leave out only open cases, and
   only when other mail was picked with them.
 - **Limit.** One decision covers at most 200 mails.
 
@@ -275,7 +277,10 @@ of the mail; nothing is written twice.
 - **Results.** "4 391 of 4 394, 3 changed elsewhere" counts what the servers took,
   refused or no longer had. An opened line names those mails first, with the reason.
 - **Way back.** Acts can be taken back for 30 days, and stand for a year. The undo is an
-  entry of its own. A decision that is taken back moves no mail on the server.
+  entry of its own. A decision taken back also returns the mail that it moved on the
+  server, once no other decision about that mail counts, and the spam filter forgets it.
+- **One line.** A job that only carries out a decision is told by the decision, unless
+  a server refused something. A job on its way says how much of it is on the server.
 - **Sum.** Every mail that came in the period stands in one place. When the places do
   not add up to the number that came, the line says how many are missing.
 

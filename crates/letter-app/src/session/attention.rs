@@ -17,7 +17,10 @@ use super::{
     attention_state::{Board, CaseRow},
 };
 use crate::{
-    app::triage::{Command, Fault},
+    app::{
+        dispatch::Dispatch,
+        triage::{Command, Fault},
+    },
     areas,
 };
 
@@ -190,21 +193,31 @@ impl Session {
         self.decide_listed(item, command, Vec::new(), None, cx);
     }
 
-    /// Takes back lines of the journal, the newest first, also from before the last start.
-    /// It does not move mail between folders of the server.
+    /// Takes back lines of the journal, also from before the last start, and
+    /// the moves on the servers that followed from them.
     pub fn undo_decisions(&mut self, ids: Vec<DecisionId>, cx: &mut Context<Self>) {
         let desk = self.services.desk.clone();
-        let work = async move {
-            let undo = move || {
-                let mut ids = ids.into_iter();
-                ids.try_for_each(|id| desk.decisions.undo_decision(id).map(drop))
-            };
-            Ok(tokio::task::spawn_blocking(undo).await??)
+        let work = move |dispatch: &Dispatch| {
+            // Every one is tried, whatever came of the others.
+            let undone = ids.iter().map(|id| desk.decisions.undo_decision(*id));
+            let undone: Vec<_> = undone.collect();
+            let undone: Result<(), Fault> = undone.into_iter().collect();
+            let jobs = dispatch.moves_of(&ids)?;
+            let moved = dispatch.moved_by(&jobs)?;
+            let written = dispatch.undo(&jobs)?;
+            desk.decisions.moved(moved);
+            Ok((undone, written))
         };
-        self.run(work, cx, |session, _, cx| {
+        self.write_down(work, cx, |session, done, cx| {
+            session.attention.decided += 1;
+            let written = done.map(|(undone, written)| {
+                if let Err(fault) = undone {
+                    session.report(fault);
+                }
+                written
+            });
             session.note_in_journal(cx);
-            session.reload(cx);
-            session.reload_board(cx);
+            session.carry(written, cx);
         });
     }
 

@@ -131,27 +131,40 @@ impl Session {
         }
         let trace = way_back.clone();
         let work = move |dispatch: &Dispatch| {
-            let mut is_all = true;
-            for job in trace.change(|trace| std::mem::take(&mut trace.jobs)) {
-                is_all &= dispatch.jobs.cancel(job)?;
-            }
-            Ok(is_all)
+            let jobs = trace.change(|trace| std::mem::take(&mut trace.jobs));
+            Ok(dispatch.call_off(&jobs)?)
         };
+        self.call_off(work, cx);
+        true
+    }
+
+    /// Stops a deletion that a server has not carried out yet, whenever it was
+    /// asked for.
+    pub fn stop_deletion(&mut self, job: JobId, cx: &mut Context<Self>) {
+        self.call_off(move |dispatch| Ok(dispatch.call_off(&[job])?), cx);
+    }
+
+    fn call_off(
+        &self,
+        work: impl FnOnce(&Dispatch) -> anyhow::Result<bool> + Send + 'static,
+        cx: &mut Context<Self>,
+    ) {
         self.write_down(work, cx, |session, is_all, cx| {
             if is_all == Some(false) {
                 session.inform(t!("list.many.too_late"), cx);
             }
             session.synchronize(cx);
+            session.look_at_running(cx);
             session.carry(None, cx);
         });
-        true
     }
 
     /// Sends the couriers off and shows what is written down.
     pub fn carry(&mut self, written: Option<Written>, cx: &mut Context<Self>) {
         if let Some(written) = written {
-            for account in &written.accounts {
-                self.call_for_jobs(account);
+            self.send_off(&written);
+            if written.brings_back {
+                self.synchronize(cx);
             }
             self.look_at_running(cx);
         }
@@ -159,6 +172,12 @@ impl Session {
         // Mail in the trash stands in no place, and reading empties "From
         // people".
         self.reload_board(cx);
+    }
+
+    pub(super) fn send_off(&self, written: &Written) {
+        for account in &written.accounts {
+            self.call_for_jobs(account);
+        }
     }
 
     pub(super) fn mark_open_as_seen(&mut self, cx: &mut Context<Self>) {

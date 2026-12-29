@@ -3,11 +3,12 @@
 
 use gpui::{AnyElement, App, Div, Entity, div, prelude::*, relative};
 use letter_accounts::AccountId;
+use letter_mail::MailChange;
 use rust_i18n::t;
 
 use super::{
     running::{Running, can_take_back, share},
-    words::{answered, change_name},
+    words::{change_name, progress_words},
 };
 use crate::{
     app::dispatch::{Halt, RunningJob},
@@ -15,7 +16,7 @@ use crate::{
     session::{Page, Session},
     shared::{
         palette::Palette,
-        plural::{grouped, plural},
+        plural::plural,
         ui::{Button, IconName, TypeScale, dp, icon},
     },
 };
@@ -94,9 +95,7 @@ fn of_job(
     } else {
         change_name(&job.change, &state.mail.folders)
     };
-    let done = grouped(answered(&job.tally).into());
-    let all = grouped(job.tally.total.into());
-    let progress = t!("bulk.on_server", done = done, all = all).into_owned();
+    let progress = progress_words(&job.tally);
     let note = if job.is_paused {
         Some(t!("bulk.paused").into_owned())
     } else {
@@ -122,12 +121,19 @@ fn of_job(
                 session.update(cx, |session, cx| session.pause_job(id, false, cx));
             })
     });
+    let is_deletion = job.change == MailChange::Delete;
     let undo = can_take_back(running).then(|| {
         let session = session.clone();
         Button::new(("take-back", index), t!("act.undo"))
             .small()
             .on_click(move |_, _, cx| {
-                session.update(cx, |session, cx| session.take_back_jobs(vec![id], cx));
+                session.update(cx, |session, cx| {
+                    if is_deletion {
+                        session.stop_deletion(id, cx);
+                    } else {
+                        session.take_back_jobs(vec![id], cx);
+                    }
+                });
             })
     });
     let symbol = if is_paused || halt.is_some() {

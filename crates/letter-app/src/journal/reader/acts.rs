@@ -4,12 +4,12 @@ use std::collections::BTreeSet;
 
 use letter_attention::{DecidedBy, Decision, History, Ledger, Target};
 use letter_core::MessageKey;
-use letter_mail::{Job, JobLog, JobOrigin, JobState, MailChange};
+use letter_mail::{Job, JobLog, JobOrigin, JobState, JobTally, MailChange};
 
 use super::{ACTS, Extent, JournalReader};
 use crate::{
-    app::dispatch::OPENED,
-    bulk::{change_name, tally_words},
+    app::dispatch::{OPENED, is_decided},
+    bulk::{change_name, progress_words, tally_words},
     journal::{
         entry::{By, Entry, Fate, Inside, Name, Row, UNDO, WayBack},
         words::{act_name, decision_note, names, undo_name, unnamed_target},
@@ -20,6 +20,10 @@ use crate::{
 /// Decisions with less than this between them were one act on several mails.
 const TOGETHER: chrono::TimeDelta = chrono::TimeDelta::seconds(3);
 
+fn has_trouble(tally: &JobTally) -> bool {
+    tally.refused + tally.elsewhere + tally.ambiguous > 0
+}
+
 impl JournalReader {
     /// Also whether there were more than fit.
     pub(super) fn jobs(&self, extent: &Extent) -> anyhow::Result<(Vec<Entry>, bool)> {
@@ -27,12 +31,23 @@ impl JournalReader {
         let is_cut = jobs.len() == ACTS;
         let mut entries = Vec::new();
         for job in jobs.into_iter().filter(|job| job.reason != OPENED) {
-            entries.push(self.job(job)?);
+            let is_told = self.follows_decision(&job)?;
+            // The decision stands in the journal, with the way back of both.
+            if !is_told || has_trouble(&job.tally) {
+                entries.push(self.job(job, is_told)?);
+            }
         }
         Ok((Self::held(extent, entries), is_cut))
     }
 
-    fn job(&self, job: Job) -> anyhow::Result<Entry> {
+    /// Whether a job, or the one it takes back, only carries out a decision.
+    fn follows_decision(&self, job: &Job) -> anyhow::Result<bool> {
+        let first = job.undo_of.map(|id| self.work.job(id)).transpose()?;
+        let first = first.flatten();
+        Ok(is_decided(&first.as_ref().unwrap_or(job).reason))
+    }
+
+    fn job(&self, job: Job, follows_decision: bool) -> anyhow::Result<Entry> {
         let accounts = self.work.job_accounts(job.id)?;
         let mut detail = String::new();
         if job.tally.total == 1 {
@@ -48,11 +63,14 @@ impl JournalReader {
             (_, JobState::Cancelled) => Fate::TakenBack,
             _ if job.undone_by.is_some() => Fate::TakenBack,
             _ if job.undo_of.is_some() => Fate::Settled,
+            _ if follows_decision => Fate::Settled,
+            (MailChange::Delete, JobState::Waiting | JobState::Running) => {
+                Fate::Open(WayBack::Deletion(job.id), None)
+            }
             (MailChange::Delete, _) => Fate::Final,
             _ => Fate::of(WayBack::Job(job.id), job.at, self.now),
         };
         let tally = job.tally;
-        let is_over = matches!(job.state, JobState::Done);
         Ok(Entry {
             name: Name::Job(job.id),
             by: match job.origin {
@@ -67,10 +85,10 @@ impl JournalReader {
             } else {
                 title
             },
-            count: if is_over {
-                tally_words(&tally)
-            } else {
-                plural("list.of_mail", tally.total.into())
+            count: match job.state {
+                JobState::Done => tally_words(&tally),
+                JobState::Waiting | JobState::Running => progress_words(&tally),
+                JobState::Cancelled => plural("list.of_mail", tally.total.into()),
             },
             detail,
             accounts: accounts.into_iter().map(|(account, _)| account).collect(),
@@ -81,17 +99,19 @@ impl JournalReader {
             },
             fate,
             // An undo on the way calls the rest off, which is no trouble.
-            has_trouble: tally.refused + tally.elsewhere + tally.ambiguous > 0,
+            has_trouble: has_trouble(&tally),
             mails: tally.total.into(),
         })
     }
 
-    pub(super) fn decisions(&self, extent: &Extent) -> anyhow::Result<Vec<Entry>> {
+    /// Also whether there were more than fit.
+    pub(super) fn decisions(&self, extent: &Extent) -> anyhow::Result<(Vec<Entry>, bool)> {
         let since = extent.since();
         let decisions = self.work.journal(ACTS)?.into_iter();
         let decisions: Vec<_> = decisions
             .take_while(|decision| decision.at >= since)
             .collect();
+        let is_cut = decisions.len() == ACTS;
         let together = decisions.chunk_by(|newer, older| {
             newer.content.act == older.content.act
                 && newer.content.by == older.content.by
@@ -100,10 +120,8 @@ impl JournalReader {
         });
         let entries = together.map(|group| self.decided(group));
         let entries = entries.collect::<anyhow::Result<Vec<_>>>()?;
-        Ok(Self::held(
-            extent,
-            entries.into_iter().flatten().collect::<Vec<_>>(),
-        ))
+        let entries = entries.into_iter().flatten().collect();
+        Ok((Self::held(extent, entries), is_cut))
     }
 
     /// One entry for what was decided at once, the newest first.
@@ -127,9 +145,18 @@ impl JournalReader {
             None if is_yours => Fate::of(WayBack::Decisions(ids), first.at, self.now),
             None => Fate::Settled,
         };
-        let detail = match rows.as_slice() {
-            [row] => row.subject.clone(),
-            _ => {
+        // Spam also teaches a rule for the text, which is not one more mail.
+        let is_mail = |decision: &Decision| matches!(decision.content.target, Target::Mail(_));
+        let decided = group.iter().zip(&rows);
+        let decided: Vec<_> = decided.filter(|(it, _)| is_mail(it)).collect();
+        let single = match (rows.as_slice(), decided.as_slice()) {
+            ([row], _) => Some(row),
+            (_, [(_, row)]) => Some(*row),
+            _ => None,
+        };
+        let detail = match single {
+            Some(row) => row.subject.clone(),
+            None => {
                 let who: BTreeSet<_> = rows.iter().map(|row| row.who.as_str()).collect();
                 names(who.into_iter().filter(|who| !who.is_empty()))
             }
@@ -141,10 +168,10 @@ impl JournalReader {
             at: first.at,
             is_day: false,
             title: act_name(first.content.act),
-            count: if rows.len() == 1 {
-                rows[0].who.clone()
-            } else {
-                plural("journal.decisions", rows.len() as u64)
+            count: match single {
+                Some(row) => row.who.clone(),
+                None if decided.is_empty() => plural("journal.decisions", rows.len() as u64),
+                None => plural("list.of_mail", decided.len() as u64),
             },
             detail,
             accounts,

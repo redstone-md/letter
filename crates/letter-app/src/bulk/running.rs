@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use gpui::Context;
 use letter_accounts::AccountId;
-use letter_mail::{JobId, MailChange};
+use letter_mail::JobId;
 
 use super::words::answered;
 use crate::{
@@ -120,7 +120,7 @@ impl Session {
 /// Whether the line of a job can offer to take it back.
 pub(super) fn can_take_back(running: &RunningJob) -> bool {
     let job = &running.job;
-    job.undo_of.is_none() && job.undone_by.is_none() && job.change != MailChange::Delete
+    job.undo_of.is_none() && job.undone_by.is_none()
 }
 
 /// Between nothing and everything, for a bar.

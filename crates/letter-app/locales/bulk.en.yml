@@ -88,7 +88,7 @@ bulk:
     one: "%{count} example"
     few: "%{count} examples"
     many: "%{count} examples"
-  look: "Look"
+  look: "Open"
   hide: "Hide"
   more_senders:
     one: "and %{count} more"
@@ -111,7 +111,7 @@ bulk:
     trash: "Moved to the trash"
     move: "Moved to “%{folder}”"
     erase: "Deleted for ever"
-    undo: "Undo of “%{name}”"
+    undo: "Undo: %{name}"
   tally:
     of: "%{done} of %{total}"
     refused:

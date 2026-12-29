@@ -46,6 +46,9 @@ pub struct JournalState {
     read_at: Option<Moment>,
     /// Tells the answer that is waited for from older ones.
     reading: usize,
+    /// Servers answer faster than a year can be read. What they changed
+    /// meanwhile is read when this one is on the screen.
+    is_reading: bool,
 }
 
 impl JournalState {
@@ -134,10 +137,10 @@ impl Session {
 
     /// Reads the journal while it is on the screen, if it is out of date.
     pub(super) fn follow_journal(&mut self, cx: &mut Context<Self>) {
-        let is_current = self
-            .journal()
-            .is_some_and(|state| state.read_at.as_ref() == Some(&self.journal_moment()));
-        if self.page == Page::Area(JOURNAL) && !is_current {
+        let is_followed = self.journal().is_some_and(|state| {
+            state.is_reading || state.read_at.as_ref() == Some(&self.journal_moment())
+        });
+        if self.page == Page::Area(JOURNAL) && !is_followed {
             self.read_journal(cx);
         }
     }
@@ -152,6 +155,7 @@ impl Session {
         };
         let state = self.area_mut::<JournalState>();
         state.reading += 1;
+        state.is_reading = true;
         let extent = Extent {
             period: state.period,
             today: moment.today,
@@ -167,6 +171,7 @@ impl Session {
                 if state.reading != number {
                     return;
                 }
+                state.is_reading = false;
                 state.has_failed = journal.is_err();
                 match journal {
                     Ok(journal) => state.journal = Some(Arc::new(journal)),
@@ -271,6 +276,7 @@ impl Session {
         };
         match way_back {
             WayBack::Job(job) => self.take_back_jobs(vec![job], cx),
+            WayBack::Deletion(job) => self.stop_deletion(job, cx),
             WayBack::Decisions(decisions) => self.undo_decisions(decisions, cx),
         }
     }

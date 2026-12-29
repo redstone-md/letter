@@ -15,7 +15,7 @@ journal:
     month: "30 дней"
     year: "Год"
   by:
-    all: "Кто угодно"
+    all: "Все"
     you: "Вы"
     letter: "Letter"
     programs: "Программы"
@@ -80,7 +80,7 @@ journal:
   act:
     done: "Закрыто"
     later: "Отложено"
-    needs_me: "Сделано делом"
+    needs_me: "Стало делом"
     forward: "Всегда показывать"
     visible: "Не глушить"
     quiet: "Заглушено"

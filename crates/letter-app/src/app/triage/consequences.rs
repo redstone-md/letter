@@ -21,7 +21,7 @@ use super::{
 /// Messages that are asked for at once.
 const PAGE: usize = 200;
 /// Lines of the journal that are looked through.
-pub(super) const JOURNAL: usize = 10_000;
+const JOURNAL: usize = 10_000;
 
 impl Decisions {
     /// Lets the mail stand where the decision puts it. The decision itself is

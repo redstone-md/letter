@@ -26,7 +26,7 @@ use letter_mail::{
 };
 use letter_work::WorkStore;
 
-pub use changes::{DELETE_HOLD, OPENED, Written};
+pub use changes::{DELETE_HOLD, OPENED, Written, is_decided};
 pub use couriers::{Couriers, Roads};
 pub use events::{DispatchEvent, Halt, Refusal, SentLetter};
 pub use line::Line;

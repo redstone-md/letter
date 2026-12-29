@@ -136,6 +136,12 @@ pub fn tally_words(tally: &JobTally) -> String {
     words.join(", ")
 }
 
+/// How far the servers are: `12 000 of 37 000 on the server`.
+pub fn progress_words(tally: &JobTally) -> String {
+    let (done, all) = (answered(tally).into(), tally.total.into());
+    t!("bulk.on_server", done = grouped(done), all = grouped(all)).into_owned()
+}
+
 /// How many messages of a job the servers have answered about.
 pub(super) fn answered(tally: &JobTally) -> u32 {
     tally.done + tally.refused + tally.elsewhere + tally.ambiguous

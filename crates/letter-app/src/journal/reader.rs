@@ -53,8 +53,9 @@ impl Extent {
 
 impl JournalReader {
     pub fn read(&self, extent: &Extent) -> anyhow::Result<Journal> {
-        let (mut entries, is_cut) = self.jobs(extent)?;
-        entries.extend(self.decisions(extent)?);
+        let (mut entries, has_more_jobs) = self.jobs(extent)?;
+        let (decided, has_more_decisions) = self.decisions(extent)?;
+        entries.extend(decided);
         entries.extend(self.letters(extent)?);
         entries.extend(self.programs(extent)?);
         let (sum, arrived) = self.arrivals(extent)?;
@@ -63,7 +64,7 @@ impl JournalReader {
         Ok(Journal {
             sum,
             entries,
-            is_cut,
+            is_cut: has_more_jobs || has_more_decisions,
         })
     }
 

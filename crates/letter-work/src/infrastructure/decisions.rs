@@ -92,6 +92,11 @@ impl Decisions<'_> {
         Ok(())
     }
 
+    pub fn by_id(&self, id: DecisionId) -> Result<Option<Decision>, WorkError> {
+        let mut statement = self.0.prepare_cached(&format!("{SELECT} WHERE id = ?1"))?;
+        Ok(statement.query_row([id.0], read).optional()?)
+    }
+
     pub fn latest(&self, target: &Target) -> Result<Option<Decision>, WorkError> {
         // What was decided about an organisation before it was joined with
         // another one still counts.

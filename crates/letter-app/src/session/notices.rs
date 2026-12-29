@@ -10,13 +10,10 @@ use letter_attention::{CaseId, ReturnItem};
 use letter_mail::{MailError, MessageId};
 use rust_i18n::t;
 
-use super::{Session, acts::WayBack};
+use super::{Session, acts::WayBack, trail::Trail};
 use crate::{app::triage::Fault, shared::errors::describe, workspace::Words};
 
 const NOTICE_TIME: Duration = Duration::from_secs(6);
-
-/// Actions that can be taken back one after another (section 11).
-const UNDO_STEPS: usize = 100;
 
 /// More mails than one word can open.
 const OPENINGS: usize = 20;
@@ -64,11 +61,9 @@ impl Notice {
 /// notices.
 #[derive(Default)]
 pub struct Actions {
-    steps: VecDeque<Step>,
+    steps: Trail<Step>,
     /// Tells a notice from a later one with the same words.
     number: usize,
-    /// How many ways back were kept, without those that typing took back.
-    kept: usize,
     /// Faults of files that the user did not close yet, the first one first.
     of_files: VecDeque<String>,
     /// Mails that a key opened lately, which marked them as read. Nobody takes
@@ -129,21 +124,19 @@ impl Session {
         &mut self,
         step: impl FnOnce(&mut Self, &mut Context<Self>) -> bool + 'static,
     ) {
-        self.actions.kept += 1;
-        let steps = &mut self.actions.steps;
-        if steps.len() == UNDO_STEPS {
-            steps.pop_front();
-        }
-        steps.push_back(Box::new(step));
+        self.actions.steps.keep(Box::new(step));
     }
 
-    /// Makes one action of all after the first `count`, so that one key takes
-    /// them back.
-    pub(super) fn join_ways_back(&mut self, count: usize) {
-        let steps = &mut self.actions.steps;
-        let first = steps.len().saturating_sub(self.actions.kept - count);
-        let joined: Vec<Step> = steps.drain(first..).collect();
-        self.actions.kept = count;
+    /// Makes one action of everything that `acts` does, so that one key takes
+    /// all of it back, however much it is.
+    pub(super) fn act_as_one(
+        &mut self,
+        cx: &mut Context<Self>,
+        acts: impl FnOnce(&mut Self, &mut Context<Self>),
+    ) {
+        self.actions.steps.begin();
+        acts(self, cx);
+        let joined = self.actions.steps.end();
         self.keep_way_back(move |session, cx| {
             let undone = joined.into_iter().rev().map(|step| step(session, cx));
             // Every step is taken, whatever came of the others.
@@ -157,7 +150,7 @@ impl Session {
 
     /// Counts the actions so far, for `undo_since`.
     pub fn actions_so_far(&self) -> usize {
-        self.actions.kept
+        self.actions.steps.kept()
     }
 
     /// Notes that a mail was opened and marked as read.
@@ -180,14 +173,9 @@ impl Session {
 
     /// Takes back everything after the first `count` actions.
     fn undo_since(&mut self, count: usize, cx: &mut Context<Self>) {
-        for _ in count..self.actions.kept {
-            // Never further back, also when nothing is left of a step.
-            if let Some(step) = self.actions.steps.pop_back() {
-                step(self, cx);
-            }
+        for step in self.actions.steps.drop_since(count) {
+            step(self, cx);
         }
-        // The next letter of the same words finds nothing more to take back.
-        self.actions.kept = count;
     }
 
     /// Letters without a field were words: what they did is taken back, and the
@@ -204,7 +192,7 @@ impl Session {
     /// mail or decided about it. It may be called at any time: what a server
     /// still works on is taken back as soon as that is done.
     pub fn undo(&mut self, cx: &mut Context<Self>) {
-        while let Some(step) = self.actions.steps.pop_back() {
+        while let Some(step) = self.actions.steps.pop() {
             self.dismiss_notice(cx);
             if step(self, cx) {
                 return;

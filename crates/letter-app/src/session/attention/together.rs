@@ -33,7 +33,12 @@ impl Together {
     pub(super) fn finish_one(&self, has_failed: bool) -> Option<&str> {
         self.left.set(self.left.get().saturating_sub(1));
         self.has_failed.set(self.has_failed.get() || has_failed);
-        (self.left.get() == 0 && !self.has_failed.get()).then_some(&self.words)
+        (self.is_over() && !self.has_failed.get()).then_some(&self.words)
+    }
+
+    /// Whether nothing of it is left to be written down.
+    pub(super) fn is_over(&self) -> bool {
+        self.left.get() == 0
     }
 }
 
@@ -193,12 +198,12 @@ impl Session {
             }
         }
         self.forget_selection();
-        let before = self.actions_so_far();
-        for (item, ids) in ticked {
-            let listed = if leaves { ids } else { Vec::new() };
-            self.decide_listed(item, command.clone(), listed, Some(together.clone()), cx);
-        }
-        self.join_ways_back(before);
+        self.act_as_one(cx, |session, cx| {
+            for (item, ids) in ticked {
+                let listed = if leaves { ids } else { Vec::new() };
+                session.decide_listed(item, command.clone(), listed, Some(together.clone()), cx);
+            }
+        });
         cx.notify();
     }
 }

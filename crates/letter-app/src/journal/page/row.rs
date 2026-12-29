@@ -147,7 +147,7 @@ fn entry(session: &Entity<Session>, index: usize, entry: &Entry, cx: &App) -> An
         .child(
             div()
                 .flex_none()
-                .max_w(dp(260.))
+                .max_w(dp(440.))
                 .truncate()
                 .when(entry.has_trouble, |this| this.text_color(palette.signal))
                 .child(entry.count.clone()),
@@ -185,13 +185,15 @@ fn fate(session: &Entity<Session>, index: usize, entry: &Entry, cx: &App) -> Opt
     let words = match &entry.fate {
         Fate::Open(_, until) => {
             let (session, name) = (session.clone(), entry.name.clone());
-            let until = DateLabel::new(*until).day();
-            let tip = t!("journal.until", date = until).into_owned();
+            let tip = until.map(|until| {
+                let until = DateLabel::new(until).day();
+                Tooltip::of(t!("journal.until", date = until).into_owned(), None)
+            });
             return Some(
                 div()
                     .id("undo")
                     .flex_none()
-                    .tooltip(Tooltip::of(tip, None))
+                    .when_some(tip, |this, tip| this.tooltip(tip))
                     .child(
                         Button::new(("undo", index), t!("act.undo"))
                             .small()

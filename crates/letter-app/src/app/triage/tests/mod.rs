@@ -23,6 +23,7 @@ mod forward;
 mod groups;
 mod large;
 mod learning;
+mod lines;
 mod quiet_reach;
 mod quieting;
 mod signatures;

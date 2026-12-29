@@ -62,6 +62,11 @@ impl Receipt {
         let mails = mails.cloned().map(ReturnItem::Mail);
         mails.chain([self.item.clone()]).collect()
     }
+
+    /// The lines of the journal that it wrote.
+    pub fn decisions(&self) -> &[DecisionId] {
+        &self.before.decisions
+    }
 }
 
 /// A mail that goes to another folder of its account. It goes by its key,
