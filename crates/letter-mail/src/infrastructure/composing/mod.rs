@@ -92,7 +92,7 @@ impl MimeComposer {
             .envelope(envelope)
             .from(from)
             .subject(&draft.subject)
-            .message_id(Some(Self::new_id(&sender)));
+            .message_id(None);
         for recipient in &draft.to {
             builder = builder.to(mailbox(recipient)?);
         }

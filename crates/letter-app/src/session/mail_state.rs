@@ -65,6 +65,8 @@ pub struct MailState {
     pub(super) reloading: Option<Task<()>>,
     /// Reads more rows of the list.
     pub(super) paging: Option<Task<()>>,
+    /// Waits until the open mail counts as read.
+    pub(super) looking: Option<Task<()>>,
 }
 
 impl MailState {
@@ -107,6 +109,7 @@ impl Default for MailState {
             moves: Moves::default(),
             reloading: None,
             paging: None,
+            looking: None,
         }
     }
 }

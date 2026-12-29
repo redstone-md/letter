@@ -9,7 +9,7 @@ use letter_mail::{FolderRole, JobId, MailChange, MailError, MailStore, Message, 
 use rust_i18n::t;
 
 use super::{Offer, Session};
-use crate::app::dispatch::{Dispatch, OPENED, Written};
+use crate::app::dispatch::{Dispatch, Written};
 
 /// The way back of one act. It exists from the key press on, when the act is
 /// not written down yet.
@@ -178,31 +178,6 @@ impl Session {
         for account in &written.accounts {
             self.call_for_jobs(account);
         }
-    }
-
-    pub(super) fn mark_open_as_seen(&mut self, cx: &mut Context<Self>) {
-        let open = self.open_messages().iter();
-        let unseen: Vec<MessageId> = open
-            .filter(|message| !message.state.seen)
-            .map(|message| message.id)
-            .collect();
-        if unseen.is_empty() {
-            return;
-        }
-        // The screen shows it now; the store follows.
-        let chat = self.mail.open_chat.iter_mut();
-        let in_chat = chat.flat_map(|open| &mut open.messages);
-        for message in self.mail.thread.iter_mut().chain(in_chat) {
-            message.state.seen |= unseen.contains(&message.id);
-        }
-        for id in &unseen {
-            if let Some(row) = self.mail.rows.message_mut(*id) {
-                row.state.seen = true;
-            }
-        }
-        let change = MailChange::Seen(true);
-        let way_back = self.change_mail(change, unseen, OPENED, cx, |_, _, _| {});
-        self.keep_opening(way_back);
     }
 
     pub fn toggle_flag(&mut self, id: MessageId, cx: &mut Context<Self>) {

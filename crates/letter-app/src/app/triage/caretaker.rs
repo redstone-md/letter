@@ -275,28 +275,4 @@ impl Caretaker {
             self.fetching = Some(tokio::spawn(async move { crew.fetch_copies().await }));
         }
     }
-
-    /// Undecided mail may be clear now.
-    async fn judge_anew(&self, id: AccountId) {
-        let account = id.clone();
-        self.crew
-            .blocking(move |desk| desk.repair.doubt(&account))
-            .await;
-        let crew = self.crew.clone();
-        tokio::spawn(async move { crew.prove_one(&id).await });
-    }
-
-    async fn look_at(&self, id: AccountId) {
-        let accounts = self.crew.accounts.clone();
-        let learnt = self
-            .crew
-            .blocking(move |desk| {
-                desk.troubles.was_read(id.clone());
-                desk.learn(&accounts, &id)
-            })
-            .await;
-        for account in learnt.unwrap_or_default() {
-            self.crew.tell(DeskEvent::Learnt(Box::new(account)));
-        }
-    }
 }

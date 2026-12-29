@@ -140,7 +140,7 @@ impl Session {
         self.reload(cx);
     }
 
-    /// Opens a mail over the page the user is on.
+    /// Opens a mail over the page the user is on. It is read now.
     pub fn open_message(&mut self, id: MessageId, cx: &mut Context<Self>) {
         if self.show_message(id, cx) {
             self.mark_open_as_seen(cx);

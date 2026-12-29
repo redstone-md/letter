@@ -39,6 +39,7 @@ pub use log::{keep_a_log, remember_statements};
 pub(crate) use ahead::{Marks, Spot, Travel};
 pub(crate) use messages::Novelty;
 pub(crate) use pending::{Heard, Hold};
+pub(crate) use sources::Whole;
 pub(crate) use standing::Standing;
 
 use std::sync::{Mutex, MutexGuard, PoisonError};

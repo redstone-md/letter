@@ -4496,7 +4496,6 @@ dependencies = [
  "unicode-normalization",
  "url",
  "utf7-imap",
- "uuid",
  "webpki-roots",
 ]
 

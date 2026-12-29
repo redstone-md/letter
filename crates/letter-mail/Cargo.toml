@@ -37,7 +37,6 @@ tracing.workspace = true
 unicode-normalization.workspace = true
 url.workspace = true
 utf7-imap.workspace = true
-uuid.workspace = true
 webpki-roots.workspace = true
 
 [dev-dependencies]

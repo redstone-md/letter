@@ -17,7 +17,7 @@ use lettre::{
     Address,
     transport::smtp::{
         Error,
-        client::{AsyncSmtpConnection, TlsParameters},
+        client::AsyncSmtpConnection,
         commands::{Data, Mail, Rcpt},
         extension::{Extension, MailBodyParameter, MailParameter},
         response::{Response, Severity},
@@ -25,7 +25,7 @@ use lettre::{
 };
 use tokio::time::timeout;
 
-use super::{SmtpSender, answers::Fault, greeting, login};
+use super::{super::trust, SmtpSender, answers::Fault, greeting, login};
 use crate::domain::outgoing::{OutgoingMail, Refused, SendResult};
 
 /// How much of the text goes out at once. Each part proves that the line moves.
@@ -90,9 +90,7 @@ impl SmtpSender {
         let work = async {
             let encryption = match server.security {
                 Security::Plain => None,
-                Security::Tls | Security::StartTls => {
-                    Some(TlsParameters::new(server.host.clone())?)
-                }
+                Security::Tls | Security::StartTls => Some(trust::for_smtp(server)?),
             };
             let (at_once, later) = match server.security {
                 Security::StartTls => (None, encryption),

@@ -38,8 +38,24 @@ pub(super) static OTHER_CODE: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
+/// Every thread that judges mail keeps the states of each pattern, and these
+/// have many. Beyond this size they are found anew.
+const STATES: usize = 256 * 1024;
+
 pub(super) fn compile(pattern: &str) -> Regex {
-    Regex::new(&format!("(?i){pattern}")).expect("constant pattern")
+    let pattern = format!("(?i){pattern}");
+    let mut builder = RegexBuilder::new(&pattern);
+    builder.dfa_size_limit(STATES);
+    builder.build().expect("constant pattern")
+}
+
+/// Most mail holds no such number and needs no closer look.
+fn has_number(text: &str) -> bool {
+    let mut digits = 0;
+    text.chars().any(|letter| {
+        digits = if letter.is_numeric() { digits + 1 } else { 0 };
+        digits == 3
+    })
 }
 
 /// Whether the text brings a code to sign in or confirm with.

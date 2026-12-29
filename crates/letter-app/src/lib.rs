@@ -9,6 +9,7 @@ mod bulk;
 mod command;
 mod entrance;
 mod journal;
+mod logging;
 mod mail;
 mod messenger;
 mod session;

@@ -16,7 +16,7 @@ use super::{Session, refreshing::Refreshing};
 use crate::app::{
     dispatch::DispatchEvent,
     presence::FileTrouble,
-    triage::{Caretaker, Crew, DeskEvent, Errand, Fault},
+    triage::{COPIES, Caretaker, Crew, DeskEvent, Errand, Fault},
 };
 
 /// Events that come within this time are shown together.

@@ -21,6 +21,7 @@ mod commands;
 mod crash;
 mod forward;
 mod groups;
+mod in_order;
 mod large;
 mod learning;
 mod lines;

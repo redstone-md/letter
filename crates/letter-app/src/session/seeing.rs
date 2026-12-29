@@ -4,9 +4,10 @@
 use std::time::Duration;
 
 use gpui::Context;
-use letter_mail::MessageId;
+use letter_mail::{MailChange, MessageId};
 
 use super::Session;
+use crate::app::dispatch::OPENED;
 
 /// Whoever only passes by has not read it.
 pub const LOOKED_AT: Duration = Duration::from_millis(1500);
@@ -40,25 +41,22 @@ impl Session {
             .filter(|message| !message.state.seen && shown.contains(&message.id))
             .map(|message| message.id)
             .collect();
-        let account = self
-            .open_messages()
-            .first()
-            .map(|open| open.account.clone());
-        let account = account.and_then(|id| self.account(&id).cloned());
-        let (Some(account), false) = (account, unseen.is_empty()) else {
+        if unseen.is_empty() {
             return;
-        };
+        }
+        // The screen shows it now; the store follows.
+        let chat = self.mail.open_chat.iter_mut();
+        let in_chat = chat.flat_map(|open| &mut open.messages);
+        for message in self.mail.thread.iter_mut().chain(in_chat) {
+            message.state.seen |= unseen.contains(&message.id);
+        }
         for id in &unseen {
-            // The list shows the change now; the server learns in background.
-            if let Err(error) = self.services.store.set_seen(*id, true) {
-                self.report(error);
+            if let Some(row) = self.mail.rows.message_mut(*id) {
+                row.state.seen = true;
             }
         }
-        self.reload(cx);
-        // Reading empties "From people".
-        self.reload_board(cx);
-        let gateway = self.services.gateway.clone();
-        let work = async move { Ok(gateway.mark_seen(&account, &unseen).await?) };
-        self.run(work, cx, |_, _, _| {});
+        let change = MailChange::Seen(true);
+        let way_back = self.change_mail(change, unseen, OPENED, cx, |_, _, _| {});
+        self.keep_opening(way_back);
     }
 }

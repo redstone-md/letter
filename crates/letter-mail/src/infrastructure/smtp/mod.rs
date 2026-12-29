@@ -8,6 +8,7 @@ use lettre::{
     AsyncSmtpTransport, AsyncTransport, Tokio1Executor,
     transport::smtp::{
         authentication::{Credentials, Mechanism},
+        client::Tls,
         extension::ClientId,
     },
 };
@@ -15,7 +16,7 @@ use secrecy::ExposeSecret;
 
 pub use transmission::SmtpPatience;
 
-use super::composing::MimeComposer;
+use super::{composing::MimeComposer, trust};
 use crate::domain::{draft::Draft, error::MailError};
 
 /// Hands messages to the account's SMTP server.
@@ -41,8 +42,9 @@ impl SmtpSender {
             Security::Plain => Tls::None,
         };
         let (credentials, mechanisms) = login(account, credential);
-        builder
+        AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(&server.host)
             .port(server.port)
+            .tls(tls)
             .hello_name(greeting())
             .credentials(credentials)
             .authentication(mechanisms)

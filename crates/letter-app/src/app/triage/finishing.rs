@@ -1,5 +1,7 @@
 //! The end of a dry run. Letter itself never ends its work.
 
+use chrono::Utc;
+
 use super::{Balance, Desk, Fault};
 
 /// Turns of `Desk::finish`, each of up to ten thousand messages.
@@ -18,6 +20,7 @@ impl Desk {
     /// until `hurry`, and counts.
     pub fn finish(&self) -> Result<Finished, Fault> {
         self.repair.catch_up()?;
+        self.troubles.look(Utc::now())?;
         // Mail that keeps changing the places of others must not go on for ever.
         for _ in 0..MOST_TURNS {
             if self.repair.settle()? == 0 {

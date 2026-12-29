@@ -3,10 +3,10 @@
 
 use std::sync::Arc;
 
-use chrono::Utc;
 use letter_mail::{Intake, LocalSignatureCheck, MailStore};
 use letter_work::WorkStore;
 
+mod accounts;
 mod affected;
 mod balance;
 mod caretaker;
@@ -128,20 +128,6 @@ impl Desk {
     /// What synchronisation hands new messages to.
     pub fn intake(&self) -> Arc<dyn Intake> {
         self.intake.clone()
-    }
-
-    /// Goes on until nothing waits or depends on something that changed, and
-    /// counts. For a dry run, which has an end.
-    pub fn finish(&self) -> Result<Balance, Fault> {
-        self.repair.catch_up()?;
-        self.troubles.look(Utc::now())?;
-        // Mail that keeps changing the places of others must not go on for ever.
-        for _ in 0..MOST_TURNS {
-            if self.repair.settle()? == 0 {
-                break;
-            }
-        }
-        Balance::check(&self.store, &self.repair)
     }
 
     /// Examines what failed before and is due. True when some of it stands in

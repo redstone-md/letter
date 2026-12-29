@@ -117,6 +117,8 @@ pub struct UnclearRow {
     pub due: Option<DateTime<Utc>>,
     /// Why it is not clear. Empty while it waits for its analysis.
     pub reasons: Vec<Reason>,
+    /// When the user wrote to them after it.
+    pub answered_at: Option<DateTime<Utc>>,
     /// Another program deleted it unread. Letter still has it.
     pub is_deleted_elsewhere: bool,
 }

@@ -1,8 +1,8 @@
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
 
 use gpui::{
-    AnyElement, Context, Entity, FontWeight, ListAlignment, ListState, Task, Window, div, list,
-    prelude::*, px,
+    AnyElement, App, Bounds, Context, Entity, FontWeight, ListAlignment, ListOffset, ListState,
+    Pixels, Task, Window, canvas, div, list, prelude::*, px,
 };
 use letter_mail::MessageId;
 use rust_i18n::t;
@@ -10,7 +10,7 @@ use rust_i18n::t;
 use super::{bubble::bubble, pending::pending_bubble, timeline::BubbleContext};
 use crate::{
     mail::{Answer, Place, accept_files, module_actions, module_panel},
-    session::{Session, writing::Pending},
+    session::{Page, Session, seeing::LOOKED_AT, writing::Pending},
     shared::{
         dates::DateLabel,
         palette::Palette,
@@ -58,6 +58,8 @@ impl ChatView {
             shown: None,
             pending: Vec::new(),
             reading: Task::ready(()),
+            looked_at: None,
+            places: Places::default(),
         }
     }
 
@@ -103,6 +105,32 @@ impl ChatView {
             })
             .ok();
         });
+    }
+
+    /// Mail that stands on the screen for a moment is read. A window in the
+    /// background shows it to nobody.
+    fn watch_reader(&mut self, window: &Window, cx: &Context<Self>) {
+        let place = (self.shown.clone(), self.timeline.logical_scroll_top());
+        let is_seen = self.session.read(cx).page == Page::Mail && window.is_window_active();
+        if !is_seen {
+            self.looked_at = None;
+        } else if self.looked_at.as_ref().is_none_or(|(at, _)| *at != place) {
+            let waiting = cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(LOOKED_AT).await;
+                this.update(cx, Self::note_read).ok();
+            });
+            self.looked_at = Some((place, waiting));
+        }
+    }
+
+    fn note_read(&mut self, cx: &mut Context<Self>) {
+        let screen = self.timeline.viewport_bounds();
+        let places = self.places.borrow();
+        let shown = places.iter().filter(|(_, at)| at.intersects(&screen));
+        let shown: Vec<_> = shown.map(|(id, _)| *id).collect();
+        drop(places);
+        self.session
+            .update(cx, |session, cx| session.mark_seen(&shown, cx));
     }
 
     /// Below the last message: what is not out.
