@@ -34,6 +34,20 @@ const LONGEST_LINK: usize = 3;
 static NOTHING: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^0(?:[.,]0+)?(?:/\d+|\p{L}{1,3})?$").expect("constant pattern"));
 
+/// The masked words for a reader. The own signs of this module have no picture.
+pub(super) fn readable(masked: &str) -> String {
+    let mut words = String::with_capacity(masked.len());
+    for sign in masked.chars() {
+        match sign {
+            ZERO => words.push('0'),
+            NEARLY_ALL => words.push_str("90+"),
+            WHOLE => words.push(CHANGING),
+            sign => words.push(sign),
+        }
+    }
+    words
+}
+
 /// The sign for a word with numbers, by the word and what follows it. "0 of 0"
 /// is nothing and not the whole.
 pub(super) fn sign_of(token: &str, rest: &str) -> char {

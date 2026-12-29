@@ -38,7 +38,7 @@ pub struct ProposedText {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProposedSentence {
     pub hash: u64,
-    /// As it stood in the newest example that has it.
+    /// With "#" wherever another number, name or date may stand.
     pub words: String,
     pub is_required: bool,
     /// "was missing in 12 of 148"

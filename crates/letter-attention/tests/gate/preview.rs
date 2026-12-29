@@ -93,11 +93,11 @@ fn the_user_sees_and_changes_what_must_be_there() {
     };
     let detected = of("We have just");
     assert_eq!(
-        detected.words,
-        "We have just detected an attack on IP address 192.0.2.1 (web-1.example.net)."
+        detected.words, "We have just detected an attack on IP address # (#).",
+        "what may differ is not shown as if it were asked for"
     );
     assert!(detected.is_required);
-    let reference = of("Reference AB12345, 28 Dec.");
+    let reference = of("Reference");
     assert_eq!((reference.is_required, reference.missing_in), (false, 4));
 
     text.text.require(reference.hash, true);

@@ -28,7 +28,7 @@ const MOST_ROUNDS: usize = 20;
 /// An example whose sentences are known in words.
 pub(crate) struct Member<'a> {
     pub example: &'a Example,
-    words: HashMap<u64, String>,
+    shapes: HashMap<u64, String>,
     /// The sentences that say how something ended.
     outcomes: BTreeSet<u64>,
     units: BTreeSet<Unit>,
@@ -58,7 +58,7 @@ impl<'a> Member<'a> {
     /// rules have changed since. Nobody can approve what cannot be shown.
     pub fn read(example: &'a Example, masker: &Masker) -> Option<Self> {
         let prints = &example.facts.prints;
-        let mut words = HashMap::new();
+        let mut shapes = HashMap::new();
         let mut outcomes = BTreeSet::new();
         for print in prints {
             let part = example.evidence.content.alternative(print.part)?;
@@ -66,7 +66,7 @@ impl<'a> Member<'a> {
                 if tells_outcome(&sentence.words) {
                     outcomes.insert(hash);
                 }
-                words.insert(hash, sentence.in_context);
+                shapes.insert(hash, sentence.shape);
             }
         }
         let mut units = BTreeSet::new();
@@ -81,7 +81,7 @@ impl<'a> Member<'a> {
         }
         Some(Self {
             example,
-            words,
+            shapes,
             outcomes,
             units,
         })
@@ -91,9 +91,9 @@ impl<'a> Member<'a> {
         &self.example.facts.prints
     }
 
-    /// The sentence as it stands in this example.
-    pub fn words(&self, sentence: u64) -> &str {
-        self.words.get(&sentence).map_or("", String::as_str)
+    /// The sentence as it reads with signs for what may change.
+    pub fn shape(&self, sentence: u64) -> &str {
+        self.shapes.get(&sentence).map_or("", String::as_str)
     }
 
     fn frame(&self) -> Frame {

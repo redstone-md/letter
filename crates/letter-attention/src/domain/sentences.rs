@@ -92,7 +92,7 @@ pub(crate) fn proposed(family: &[Member], parts: &[ApprovedPart]) -> Vec<Propose
             let place = *places.entry(*hash).or_insert_with(|| {
                 sentences.push(ProposedSentence {
                     hash: *hash,
-                    words: member.words(*hash).to_owned(),
+                    words: member.shape(*hash).to_owned(),
                     is_required: parts
                         .iter()
                         .any(|part| part.required.binary_search(hash).is_ok()),

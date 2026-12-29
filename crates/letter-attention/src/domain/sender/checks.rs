@@ -52,7 +52,7 @@ impl Checks {
                     .filter(|check| {
                         !found
                             .iter()
-                            .any(|(by, first)| *by == server && first.rules_out(check))
+                            .any(|(by, first)| *by == server && first.rules_out(check, provider))
                     })
                     .take(MOST_CHECKS - found.len())
                     .map(|check| (server.clone(), check))
@@ -128,18 +128,23 @@ impl Checks {
 }
 
 impl Check {
-    /// Whether a later DKIM pass cannot be from the server that wrote this:
-    /// it found no signature, or a broken one of the same domain.
-    fn rules_out(&self, later: &Self) -> bool {
-        let is_final = match self.outcome {
-            Outcome::Fail => self.domain == later.domain,
-            Outcome::Nothing => self.domain.is_none(),
-            Outcome::Pass | Outcome::Undecided => false,
+    /// Whether a DKIM pass in a later header cannot be from the server that
+    /// wrote this. A server names all signatures in one header, and it does not
+    /// find one that its DMARC check knew nothing of. A provider that writes a
+    /// header for each signature corrects only what it said about the same one.
+    fn rules_out(&self, later: &Self, provider: Provider) -> bool {
+        let is_final = match (self.method, provider) {
+            (Method::Dkim, Provider::ICloud) => match self.outcome {
+                Outcome::Fail => self.domain == later.domain,
+                Outcome::Nothing => self.domain.is_none(),
+                Outcome::Pass | Outcome::Undecided => false,
+            },
+            (Method::Dkim, _) => true,
+            // OpenDMARC writes its own header above the one of OpenDKIM.
+            (Method::Dmarc, _) => self.outcome != Outcome::Pass,
+            (Method::Spf, _) => false,
         };
-        self.method == Method::Dkim
-            && later.method == Method::Dkim
-            && later.outcome == Outcome::Pass
-            && is_final
+        later.method == Method::Dkim && later.outcome == Outcome::Pass && is_final
     }
 
     fn is_about(&self, domain: &str) -> bool {

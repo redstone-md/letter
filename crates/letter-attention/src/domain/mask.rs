@@ -82,8 +82,9 @@ pub(crate) struct Sentence {
     pub alone: String,
     /// As it stands in the mail, on one line.
     pub words: String,
-    /// The same with the sentences it belongs to.
-    pub in_context: String,
+    /// The same with a sign for whatever may change, and behind the question or
+    /// the label it answers.
+    pub shape: String,
     /// How often the text has it.
     pub count: u32,
 }
@@ -144,10 +145,11 @@ impl Masker {
                     continue;
                 }
                 found.units.extend(units::units(&sentence));
+                let shape = figures::readable(masked.text.get(start..end).unwrap_or_default());
                 let words = paragraph.get(masked.places(start, end)).unwrap_or_default();
                 let alone = sentence.clone();
                 let is_short = is_short(&sentence);
-                let (mask, in_context) = before.join(sentence, words, is_short);
+                let (mask, shape) = before.join(sentence, shape, is_short);
                 if let Some(place) = known.get(&mask) {
                     let again: Option<&mut Sentence> = found.list.get_mut(*place);
                     again.into_iter().for_each(|sentence| sentence.count += 1);
@@ -162,7 +164,7 @@ impl Masker {
                     mask,
                     alone,
                     words: words.to_owned(),
-                    in_context,
+                    shape,
                     count: 1,
                 });
             }

@@ -131,9 +131,11 @@ fn start_of(context: &Context, part: &CalendarPart) -> Option<Deadline> {
 
 pub(super) fn consequence(context: &Context) -> Option<Quote> {
     let (_, finding) = context.losses().next()?;
+    // The card shows it alone and marks the same words in the mail.
+    let source = context.phrase(finding.source);
     Some(Quote {
-        text: context.quote(finding.source),
-        source: finding.source,
+        text: context.quote(source),
+        source,
     })
 }
 

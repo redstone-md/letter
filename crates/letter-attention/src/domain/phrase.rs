@@ -10,7 +10,7 @@ const REMNANT: usize = 2;
 
 /// The phrase around `found`. Without a clean end nearby the finding stays as
 /// it is on that side.
-pub(crate) fn around(text: &str, found: Range<usize>) -> Option<&str> {
+pub(crate) fn around(text: &str, found: Range<usize>) -> Option<Range<usize>> {
     let words = text.get(found.clone())?;
     let before = &text[..found.start];
     let after = &text[found.end..];
@@ -31,7 +31,9 @@ pub(crate) fn around(text: &str, found: Range<usize>) -> Option<&str> {
         head.split_whitespace().count() <= REMNANT && rest.split_whitespace().count() > REMNANT
     });
     let start = first.map_or(start, |end| found.start + end);
-    text.get(start..end).map(str::trim)
+    let phrase = text.get(start..end)?;
+    let start = end - phrase.trim_start().len();
+    Some(start..start + phrase.trim().len())
 }
 
 /// Where a phrase ended, after its sign.
@@ -77,7 +79,7 @@ mod tests {
                     on Friday. Thank you.";
         let of = |words: &str| {
             let start = text.find(words).expect("in the text");
-            around(text, start..start + words.len())
+            around(text, start..start + words.len()).map(|phrase| &text[phrase])
         };
         let whole = Some("the domain host.example will be locked on Friday");
         assert_eq!(of("will be locked"), whole);
@@ -91,7 +93,7 @@ mod tests {
         let text = format!("{} will be locked {}", "я".repeat(200), "ж ".repeat(200));
         let start = text.find("will").expect("in the text");
         let quote = around(&text, start..start + 14);
-        assert_eq!(quote, Some("will be locked"));
+        assert_eq!(quote, Some(start..start + 14));
         assert_eq!(around("ab", 1..9), None);
     }
 }

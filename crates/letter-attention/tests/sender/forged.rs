@@ -145,7 +145,14 @@ fn an_unknown_border_server_does_not_hand_over_to_a_forged_one() {
 /// Not every server removes forged results under its own name.
 #[test]
 fn a_later_header_cannot_correct_the_first_one() {
-    for genuine in ["dkim=none", "dkim=fail header.d=host.example"] {
+    let genuine = [
+        "dkim=none",
+        "dkim=fail header.d=host.example",
+        "dkim=pass header.d=evil.example",
+        "dkim=temperror",
+        "dmarc=none header.from=host.example",
+    ];
+    for genuine in genuine {
         let mut evidence = mail(
             HOST,
             OWN,
