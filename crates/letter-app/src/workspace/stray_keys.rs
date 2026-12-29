@@ -5,9 +5,7 @@
 use std::time::Instant;
 
 use super::key_guard::BURST;
-
-/// G by its Latin name, and as a Cyrillic layout may name the same key.
-const GO: [&str; 2] = ["g", "п"];
+use crate::app::keys::may_be_key;
 
 #[derive(Default)]
 pub struct StrayKeys {
@@ -22,7 +20,7 @@ impl StrayKeys {
         if self.goes_on(at) {
             return true;
         }
-        let is_go = !is_after_go && GO.contains(&key);
+        let is_go = !is_after_go && may_be_key(key, "g");
         if !is_go {
             self.last = Some(at);
         }

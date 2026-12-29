@@ -108,6 +108,18 @@ fn rows(cx: &App) -> &'static [&'static str] {
     }
 }
 
+/// Whether a key is this one on a Latin, Russian, Ukrainian or Greek keyboard.
+pub fn is_key(key: &str, latin: &str) -> bool {
+    let rows = [RUSSIAN, UKRAINIAN, GREEK];
+    key == latin || rows.iter().any(|row| twin(latin, row) == key)
+}
+
+/// The same on a Bulgarian one as well, where the letter of a key is the one of
+/// another key in Russia. Only for what does no harm on either.
+pub fn may_be_key(key: &str, latin: &str) -> bool {
+    is_key(key, latin) || twin(latin, BULGARIAN) == key
+}
+
 /// The same keys as another keyboard names them: "к" for "r". Never capitals,
 /// which Caps Lock alone would hit.
 fn twin(keys: &str, row: &str) -> String {
@@ -133,6 +145,15 @@ mod tests {
         assert_eq!(twin("g m", GREEK), "γ μ");
         assert_eq!(twin("r", BULGARIAN), "и");
         assert_eq!(twin("g m", BULGARIAN), "ж п");
+    }
+
+    #[test]
+    fn a_key_is_known_by_the_name_of_every_keyboard() {
+        for name in ["g", "п", "γ"] {
+            assert!(is_key(name, "g"), "{name}");
+        }
+        assert!(may_be_key("ж", "g") && !is_key("ж", "g"));
+        assert!(!may_be_key("k", "g"));
     }
 
     #[test]

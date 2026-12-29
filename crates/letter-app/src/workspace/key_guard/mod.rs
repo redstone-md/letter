@@ -10,14 +10,14 @@ use super::{
     letters::{LETTERS, Letter, different, is_word, letter, sign},
     stray_keys::StrayKeys,
 };
-use crate::session::Standpoint;
+use crate::{app::keys::is_key, session::Standpoint};
 
 mod stray;
 
-/// Keys that only move, and may go on while they are down. Of every other one a
+/// Keys that only move, with J and K, and may go on while they are down. Of every other one a
 /// press is one action.
-const REPEATING: [&str; 11] = [
-    "j", "k", "up", "down", "left", "right", "pageup", "pagedown", "home", "end", "tab",
+const REPEATING: [&str; 9] = [
+    "up", "down", "left", "right", "pageup", "pagedown", "home", "end", "tab",
 ];
 /// Tapping J four times is no word.
 const DIFFERENT: usize = 3;
@@ -91,7 +91,8 @@ impl<S> Default for KeyGuard<S> {
 impl<S: Clone> KeyGuard<S> {
     pub fn press(&mut self, key: &str, text: Option<&str>, at: Instant, before: S) -> Verdict<S> {
         if self.held.as_deref() == Some(key) {
-            let is_once = !REPEATING.contains(&key);
+            let is_moving = ["j", "k"].iter().any(|latin| is_key(key, latin));
+            let is_once = !is_moving && !REPEATING.contains(&key);
             return if is_once || self.is_typing {
                 Verdict::Stop
             } else {

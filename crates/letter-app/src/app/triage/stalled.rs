@@ -15,6 +15,10 @@ const DELAYS: [Duration; 3] = [
     Duration::from_secs(30),
     Duration::from_secs(60),
 ];
+/// What failed so often is hardly helped by the next try. A full disk is: there
+/// the user makes room, and expects his mail soon afterwards.
+const MANY: usize = 6;
+const SELDOM: Duration = Duration::from_secs(30 * 60);
 /// After this time the user hears of mail that nobody could examine.
 const PATIENCE: Duration = Duration::from_secs(120);
 
@@ -42,6 +46,15 @@ struct Trouble {
     is_disk_full: bool,
 }
 
+impl Trouble {
+    fn delay(&self) -> Duration {
+        if self.failures >= MANY && !self.is_disk_full {
+            return SELDOM;
+        }
+        DELAYS[self.failures.min(DELAYS.len() - 1)]
+    }
+}
+
 impl Stalled {
     pub fn add(&self, id: MessageId, is_disk_full: bool) {
         let now = Instant::now();
@@ -56,7 +69,7 @@ impl Stalled {
         trouble.is_disk_full = is_disk_full;
         if trouble.is_tried {
             trouble.is_tried = false;
-            trouble.next_try = now + DELAYS[trouble.failures.min(DELAYS.len() - 1)];
+            trouble.next_try = now + trouble.delay();
             trouble.failures += 1;
             self.arrived.notify_one();
         }
@@ -120,6 +133,19 @@ impl Stalled {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Thousands of mails that nobody can judge must not keep a processor busy.
+    #[tokio::test(start_paused = true)]
+    async fn what_never_works_is_tried_seldom() {
+        let stalled = Stalled::default();
+        let start = Instant::now();
+        for _ in 0..20 {
+            stalled.add(MessageId(7), false);
+            stalled.wait().await;
+            stalled.due();
+        }
+        assert!(Instant::now() - start > SELDOM * 13);
+    }
 
     #[tokio::test(start_paused = true)]
     async fn failed_mail_is_tried_soon_and_told_after_two_minutes() {
