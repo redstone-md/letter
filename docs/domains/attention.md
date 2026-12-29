@@ -156,7 +156,7 @@ line and judges the mail again.
 |---|---|
 | At once | A case with a loss, or a date within the day; your mail came back; a one-time code |
 | Within 10 minutes, together | An answer you waited for, mail you always bring forward, a new text of a provider, urgent mail that is not confirmed but comes by a known way |
-| In the digest | Everything else in Needs me and Unclear |
+| In the digest | Everything else in Needs me and Unclear. It names the first three lines of Unclear, unless names are hidden |
 
 - An alert at once that nobody opened is repeated one time, after ten minutes. More than five
   within an hour are told together.

@@ -184,6 +184,7 @@ impl Render for NotificationSection {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let session = self.session.read(cx);
         let hides = session.settings.notifications.hide_content;
+        let guesses = session.settings.notifications.tells_guesses;
         let is_demo = session.presence.wishes.is_none();
         div()
             .child(section_title(t!("notifications.title").into_owned(), cx))
@@ -194,6 +195,16 @@ impl Render for NotificationSection {
                 |session, on, cx| {
                     session.change_settings(cx, |settings| {
                         settings.notifications.hide_content = on;
+                    });
+                },
+                cx,
+            ))
+            .child(self.toggle(
+                "guesses",
+                guesses,
+                |session, on, cx| {
+                    session.change_settings(cx, |settings| {
+                        settings.notifications.tells_guesses = on;
                     });
                 },
                 cx,

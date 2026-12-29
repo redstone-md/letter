@@ -24,6 +24,10 @@ alert:
   own_reminder: Letter's own reminder
   mail: A mail needs a look
   guess: '%{who} writes: “%{words}”'
+  mails:
+    one: '%{count} mail needs a look'
+    few: '%{count} mails need a look'
+    many: '%{count} mails need a look'
   code: One-time code
   copies:
     one: '%{count} mail'
@@ -100,6 +104,8 @@ notifications:
   demo: The demo shows no alerts.
   hide_content: Hide content
   hide_content_hint: An alert says "1 case needs you", without names and subjects.
+  guesses: "Notify of guesses"
+  guesses_hint: "When only the small reader noticed a mail of somebody you write to, you hear of it within minutes, at most twice a day. Otherwise it waits for the digest."
   digest: Digest
   digest_hint: "Letter collects the rest in a digest for these times. Separate them with commas."
   digest_none: Without a time there is no digest.
