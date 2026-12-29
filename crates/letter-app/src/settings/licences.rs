@@ -56,7 +56,44 @@ fn wrapped(line: &str) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
+    use std::{collections::HashSet, process::Command};
+
     use super::*;
+
+    /// The libraries that end up in the program for one kind of computer.
+    fn libraries(target: &str) -> Vec<String> {
+        let tree = Command::new(env!("CARGO"))
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .args(["tree", "--locked", "--edges", "normal", "--prefix", "none"])
+            .args(["--format", "{p}", "--target", target])
+            .output()
+            .expect("cargo runs");
+        let problem = String::from_utf8_lossy(&tree.stderr);
+        assert!(tree.status.success(), "{problem}");
+        let tree = String::from_utf8(tree.stdout).expect("names are text");
+        let names = tree.lines().filter_map(|line| {
+            let (name, rest) = line.split_once(" v")?;
+            let version = rest.split(' ').next()?;
+            (!name.starts_with("letter-")).then(|| format!("- {name} {version}"))
+        });
+        names.collect()
+    }
+
+    /// After a change of `Cargo.lock`: `packaging/licences/build.sh`.
+    #[test]
+    fn every_library_of_the_program_has_its_notice() {
+        let (_, notices) = WORKS[3];
+        let known: HashSet<_> = notices.lines().collect();
+        for target in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-gnu"] {
+            let libraries = libraries(target);
+            assert!(libraries.len() > 100, "{target}: {}", libraries.len());
+            let missing: Vec<_> = libraries
+                .iter()
+                .filter(|library| !known.contains(library.as_str()))
+                .collect();
+            assert!(missing.is_empty(), "{target}: {missing:?}");
+        }
+    }
 
     #[test]
     fn whoever_made_a_part_of_the_program_is_named() {
