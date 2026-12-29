@@ -34,9 +34,9 @@ flowchart TD
 |---|---|---|
 | `letter-core` | Data directories, atomic TOML files, the types every crate uses to talk about a message | [configuration](configuration.md) |
 | `letter-accounts` | Accounts, server presets, secret storage | [accounts](domains/accounts.md) |
-| `letter-mail` | Messages, SQLite store, IMAP, SMTP, synchronisation | [mail](domains/mail.md) |
+| `letter-mail` | Messages, SQLite store, IMAP, SMTP, synchronisation, and the helper process that reads PDF files | [mail](domains/mail.md) |
 | `letter-attention` | Which mail needs the user, and why: the rules and the ports they need | [attention](domains/attention.md) |
-| `letter-work` | `work.db`, which implements those ports: cases, decisions, history, alerts, health, drafts. Exports and imports all of it | [two databases](adr/0004-two-databases.md), [transfer](domains/transfer.md) |
+| `letter-work` | `work.db`, which implements those ports: cases, decisions, history, alerts, health, drafts, people, saved searches. Exports and imports all of it | [two databases](adr/0004-two-databases.md), [transfer](domains/transfer.md) |
 | `letter-html` | Draws HTML messages into pictures, loads remote pictures | [mail](domains/mail.md#html-messages) |
 | `letter-spam` | The local learning filter | [spam](domains/spam.md) |
 | `letter-settings` | Preferences, themes and saved replies | [configuration](configuration.md) |

@@ -129,3 +129,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Leave a newsletter with one click. The request goes only to a sender who signed for it;
   otherwise Letter writes to the list or shows its page. If it still writes after ten days,
   Letter says so.
+- For the next interface, not visible yet: answers to invitations with their changes and
+  cancellations, people from vCard files, the text of PDF files for search and rules, search
+  on the server, the fill level of a mailbox, and saved searches.

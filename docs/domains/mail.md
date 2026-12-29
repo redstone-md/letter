@@ -7,7 +7,8 @@ read only the store, so they work offline.
 
 - The HTML of a message and the pictures inside it are kept compressed, apart
   from its text. Search, the spam filter, chats and AI use the text.
-- After an update that changes the store, mail is downloaded again.
+- After an update that changes the store, mail is downloaded again. An update that only
+  adds tables keeps it, as version 12 does.
 - A damaged file is kept beside the new one as `mail.sqlite3.damaged`. Letter
   says so and reads the mail again, also when the damage shows while it runs.
   Cases and decisions are in another file ([why](../adr/0004-two-databases.md)).
@@ -58,10 +59,65 @@ read only the store, so they work offline.
 - **What was not searched** comes with every answer for each account: mail that is
   only on the server, folders that were never compared with it, mail without its
   text or with a part of it, and mail without an analysis. A folder that could not
-  even be listed is known to `FolderHealth` only. Contents of attached files are
-  never searched.
+  even be listed is known to `FolderHealth` only. Of attached files only the text of
+  PDF is searched, once it was read ([below](#text-of-pdf-files)).
 - **Removed accounts** leave no words behind. Those of single deleted messages stay
   in the list of known words until then.
+
+### On the server
+
+`ServerSearch::ask` asks the server of one account when mail is not complete here. What it
+finds is stored and placed like old mail, without an alert.
+
+- **Read only.** Folders are opened with `EXAMINE` and mail is read with `BODY.PEEK`, so
+  nothing on the server changes. The user has to ask for it.
+- **Words** go out in UTF-8. A server that refuses it names its charsets, and the question is
+  put again in one that has all the letters. Gmail gets its own search (`X-GM-RAW`) in All
+  Mail, spam and trash.
+- **Limits** that a server cannot check, such as places and types, are checked here
+  afterwards. A search with nothing else is refused as `NothingToAsk`.
+- **Bounds.** At most `limit` mails are read, the newest of each folder, for up to a minute.
+  The answer names the folders that were left out.
+
+### Saved searches
+
+`WorkStore::views` keeps searches with a name and an order in `work.db`. A chip that a
+newer program wrote makes the view unreadable (`query` is `None`), and it stays stored.
+
+## Text of PDF files
+
+`Documents::read_waiting` reads the text of attached PDF files in the background. The text is
+found by the search and comes to the analysis as `MessageContent::file_texts`.
+
+- **A process of its own.** Each file is read by `letter-document-reader`, or by the program
+  itself when it was started to call `read_document`. It gets the file on its standard input
+  and no environment. After 15 seconds or 512 MB of memory it is stopped. Files over 25 MB are not
+  opened, and 256 KB of text are kept.
+- **What cannot be read** (broken, protected by a password, stopped, too large) is a
+  `Gap::File`, like any file that Letter did not read. The rules then leave the mail in
+  Unclear when its sender is known or important. A file is tried once.
+- **Scans** hold no text. There is no recognition of letters in pictures.
+- The memory is measured every 10 ms, so a file can take more for that moment. The process is
+  not kept from the network or the disk by the system.
+
+## Invitations
+
+- **Versions.** `MailStore::meeting` compares all mail of an account about one meeting: changed,
+  replaced, cancelled, the last answer of the user and those of guests. Only mail from the
+  organiser, or from whoever sent the invitation, changes a meeting. Single dates of a series
+  are listed apart. The sender is what the mail says; whether it is confirmed is shown by the
+  mail itself.
+- **Answers.** `Invitations::answer` writes accepted, tentative or declined (RFC 5546 and 6047)
+  from the address that was invited to the organiser alone, and `PostRoom::post_mail` sends it
+  with the usual time for undo. An old, cancelled or own invitation is refused.
+- **Bounds.** 1 MB and 5 calendars of a mail are read, 20 events and 500 guests.
+
+## Fill level
+
+The worker asks for the quota of the inbox once an hour (`GETQUOTAROOT`, RFC 9208) and keeps it
+in `work.db`. `MailboxSpace::level` warns from 90 percent and is nearly full from 97. Seznam
+takes 120,000 mails and does not say so; there they are counted. Where a server names no limit
+the level is unknown.
 
 ## Synchronisation
 
@@ -227,6 +283,7 @@ What changes on the server:
 | Star | The star (`\Flagged`) is set or taken away |
 | Archive, delete, spam, "not spam" | The mail moves to that folder. It is found by the mark of the server, or by its name in English, Russian, Ukrainian, Czech, Slovak or German; one that does not exist is created. Gmail archives into All Mail without a new label |
 | Undo of these | The mail moves back |
+| Search on the server | Nothing |
 | Send | A copy is filed in Sent, except on Gmail |
 
 `Outbox` changes the server first and the store second when moving, because a

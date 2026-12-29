@@ -197,7 +197,8 @@ Times are in [`settings.toml`](../configuration.md#settingstoml).
 
 ## What can still be missed
 
-- A demand that stands only in a picture or a file, from a sender you do not know.
+- A demand that stands only in a picture or a file, from a sender you do not know. The text of
+  PDF files reaches the rules as `file_texts`; no rule reads it yet.
 - Unconfirmed mail of an unknown person in the spam folder of the server.
 - A loss without a date at night, from an organisation that may not wake you: it rings in the
   morning.

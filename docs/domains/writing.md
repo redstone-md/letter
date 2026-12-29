@@ -118,3 +118,16 @@ later attempt sends the same Message-ID.
 
 A daily copy of `work.db` marks its waiting mail as unclear, because after a
 return to that copy nobody knows what went out since.
+
+## People from vCard files
+
+`WorkStore::import_people` reads the cards of a `.vcf` file, of versions 2.1 to 4.0 and in old
+charsets.
+
+- A card names its addresses and joins them into one person. A name that the user gave
+  stays.
+- An address that stands on cards with different names, such as that of a family, joins
+  nobody and is counted as shared.
+- Addresses that somebody has taken apart stay apart.
+- **Bounds.** 64 MB, 50,000 cards and 50 addresses of a card. The report says when a file was
+  cut, and how many cards had no address.
