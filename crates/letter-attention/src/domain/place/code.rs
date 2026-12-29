@@ -2,7 +2,7 @@
 
 use std::sync::LazyLock;
 
-use regex::Regex;
+use regex::{Regex, RegexBuilder};
 
 /// "Your sign-in code is 482913", "Код подтверждения: 4829": the number stands
 /// directly behind the words that name it.
@@ -38,8 +38,24 @@ static OTHER_CODE: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
+/// Every thread that judges mail keeps the states of each pattern, and these
+/// have many. Beyond this size they are found anew.
+const STATES: usize = 256 * 1024;
+
 fn compile(pattern: &str) -> Regex {
-    Regex::new(&format!("(?i){pattern}")).expect("constant pattern")
+    let pattern = format!("(?i){pattern}");
+    let mut builder = RegexBuilder::new(&pattern);
+    builder.dfa_size_limit(STATES);
+    builder.build().expect("constant pattern")
+}
+
+/// Most mail holds no such number and needs no closer look.
+fn has_number(text: &str) -> bool {
+    let mut digits = 0;
+    text.chars().any(|letter| {
+        digits = if letter.is_numeric() { digits + 1 } else { 0 };
+        digits == 3
+    })
 }
 
 /// Whether the text brings a code to sign in or confirm with.
@@ -50,6 +66,9 @@ pub(super) fn stands_in(text: &str) -> bool {
 /// The code to sign in or confirm with that a text brings, as it is written
 /// there.
 pub fn one_time_code(text: &str) -> Option<&str> {
+    if !has_number(text) {
+        return None;
+    }
     [&*NAMED, &*LEADING].into_iter().find_map(|pattern| {
         pattern.captures_iter(text).find_map(|found| {
             let (whole, number) = (found.get(0)?, found.name("number")?);
