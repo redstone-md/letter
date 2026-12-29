@@ -2,7 +2,7 @@
 # beside this file. The notation is explained in `words/README.md`.
 name = "Welsh"
 # full: may let mail pass as ordinary. partial: may only raise mail.
-trust = "partial"
+trust = "full"
 # Every letter outside a to z, small.
 letters = "âêîôûŵŷáéíóúàèìòùäëïöü"
 # The most frequent words of the language, the most frequent first.

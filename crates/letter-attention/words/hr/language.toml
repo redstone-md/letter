@@ -2,7 +2,7 @@
 # beside this file. The notation is explained in `words/README.md`.
 name = "Croatian"
 # full: may let mail pass as ordinary. partial: may only raise mail.
-trust = "partial"
+trust = "full"
 # No statistics tell these apart, so their packs always run together.
 twins = ["sr", "bs"]
 # What a short text is easily taken for.

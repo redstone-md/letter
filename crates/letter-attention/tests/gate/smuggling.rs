@@ -212,9 +212,9 @@ fn the_words_in_the_address_of_a_picture_are_read_to_the_end() {
 fn a_stranger_does_not_borrow_the_name_of_a_quiet_newsletter() {
     let of = |from: &str, at| {
         let text: Vec<Alternative> = vec![plain(
-            "Kedves olvasó!\n\nMegjelent az új szám, benne sok kép és három új írás.",
+            "Gentile lettore!\n\nÈ uscito il nuovo numero, con molte immagini e tre nuovi articoli.",
         )];
-        Mail::from(from, at, "Heti levél", text).newsletter()
+        Mail::from(from, at, "Lettera settimanale", text).newsletter()
     };
     let editor = "editor@weekly.example";
     let mailbox = Mailbox::new();

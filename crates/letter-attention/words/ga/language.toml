@@ -2,7 +2,7 @@
 # beside this file. The notation is explained in `words/README.md`.
 name = "Irish"
 # full: may let mail pass as ordinary. partial: may only raise mail.
-trust = "partial"
+trust = "full"
 # Languages that Letter does not have look like this one.
 has_lookalikes = true
 # Every letter outside a to z, small.

@@ -241,15 +241,16 @@ fn languages_are_told_apart_and_foreign_ones_are_not_guessed() {
         ),
         (
             "Twój serwer wysyła niechcianą pocztę. Prosimy o odpowiedź w ciągu 24 godzin, inaczej zostanie zablokowany.",
-            None,
+            Some(Language::Polish),
         ),
         (
             "Az Ön szervere kéretlen leveleket küld. Kérjük, válaszoljon 24 órán belül, különben letiltjuk.",
-            None,
+            Some(Language::Hungarian),
         ),
         ("OK", Some(Language::English)),
         ("Danke, passt", Some(Language::German)),
-        ("Merci, ça marche", None),
+        ("Merci, ça marche", Some(Language::French)),
+        ("Grazie, va bene", None),
     ] {
         assert_eq!(read(plain("", text)).language, expected, "{text}");
     }

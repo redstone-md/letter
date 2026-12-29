@@ -26,12 +26,12 @@ fn one_foreign_sentence_keeps_the_mail_in_sight() {
         Some(Language::English)
     );
     for foreign in [
-        "Votre compte sera bloqué demain.",
-        "Uw account wordt geblokkeerd.",
-        "Twoje konto zostanie zablokowane.",
+        "Il suo account sarà bloccato domani.",
+        "Äre Kont gëtt gespaart.",
+        "Il-kont tiegħek se jingħalaq.",
         "Ο λογαριασμός σας θα κλείσει.",
-        // As many Czech words as Croatian ones.
-        "Do petka nam nedostaje vaš potpis.",
+        // Close to Bulgarian, whose pack may judge.
+        "До петок ни недостига вашиот потпис.",
     ] {
         for text in [
             format!("{ENGLISH} {foreign}"),
@@ -44,14 +44,33 @@ fn one_foreign_sentence_keeps_the_mail_in_sight() {
 }
 
 #[test]
+fn a_foreign_sentence_of_a_full_pack_is_read() {
+    for foreign in [
+        "Votre compte sera bloqué demain.",
+        "Uw account wordt geblokkeerd.",
+        "Twoje konto zostanie zablokowane.",
+    ] {
+        for text in [
+            format!("{ENGLISH}\n\n{foreign}"),
+            format!("{GERMAN} {foreign} Mit freundlichen Grüßen"),
+        ] {
+            assert!(has_loss(&read(plain("Info", &text))), "{text}");
+        }
+    }
+}
+
+#[test]
 fn a_foreign_subject_counts_over_a_short_answer() {
-    assert_eq!(read(plain("Votre compte sera bloqué", "Ok")).language, None);
+    assert_eq!(
+        read(plain("Il suo account sarà bloccato", "Ok")).language,
+        None
+    );
 }
 
 #[test]
 fn a_foreign_passage_is_found_behind_many_paragraphs() {
     let text = format!(
-        "{}Twoje konto zostanie zablokowane.",
+        "{}Il suo account sarà bloccato.",
         "All is well here.\n\n".repeat(250)
     );
     assert_eq!(read(plain("Info", &text)).language, None);

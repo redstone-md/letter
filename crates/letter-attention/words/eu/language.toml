@@ -2,7 +2,7 @@
 # beside this file. The notation is explained in `words/README.md`.
 name = "Basque"
 # full: may let mail pass as ordinary. partial: may only raise mail.
-trust = "partial"
+trust = "full"
 # "2027ko urtarrilaren 15a", "2027/01/15"
 date_order = "year_first"
 # As they stand in a date; masked when two notices are compared.

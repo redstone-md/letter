@@ -2,7 +2,7 @@
 # beside this file. The notation is explained in `words/README.md`.
 name = "Swedish"
 # full: may let mail pass as ordinary. partial: may only raise mail.
-trust = "partial"
+trust = "full"
 # What a short text is easily taken for.
 relatives = ["nb", "da"]
 # As they stand in a date; masked when two notices are compared.

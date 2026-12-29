@@ -51,7 +51,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Alerts for cases that need you, with reminders, quiet hours, digests and one repetition;
   they survive a crash, a restart and a sleeping computer.
 - An icon beside the clock, start with the computer, and mail watched without a window.
-- Mail in German is understood like English, Russian, Ukrainian and Czech. 34 more European
-  languages are recognised; mail in them stays in Unclear until their word packs are complete.
-  So does mail in a known language with a sentence in one of them.
+- Mail is read in 39 European languages. In 26 of them ordinary mail leaves Unclear; 21 were
+  added after a blind proof that lost no important mail. In the other 13 (Albanian, Estonian,
+  Galician, Greek, Italian, Lithuanian, Luxembourgish, Macedonian, Maltese, Portuguese, Slovak,
+  Slovenian and Spanish) cases and dates are found, and the rest stays in Unclear.
 - Demo with sample mail, `letter --demo`.

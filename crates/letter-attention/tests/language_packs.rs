@@ -41,18 +41,18 @@ fn only_complete_packs_may_call_mail_ordinary() {
         ),
         (
             "Bonjour, nous avons bien reçu votre paiement et nous vous remercions de votre confiance.",
+            Some(Language::French),
+        ),
+        (
+            "Gentile cliente, abbiamo ricevuto il suo pagamento e la ringraziamo per la fiducia.",
             None,
         ),
         (
-            "Dzień dobry, otrzymaliśmy Państwa płatność i dziękujemy za zaufanie, jakim nas Państwo darzą.",
+            "Vážený zákazník, prijali sme vašu platbu a ďakujeme vám za prejavenú dôveru.",
             None,
         ),
         (
-            "Kære kunde, vi har modtaget din betaling og siger mange tak for din tillid til os.",
-            None,
-        ),
-        (
-            "Hyvä asiakas, olemme vastaanottaneet maksunne ja kiitämme teitä luottamuksesta.",
+            "Αγαπητέ πελάτη, λάβαμε την πληρωμή σας και σας ευχαριστούμε για την εμπιστοσύνη.",
             None,
         ),
     ] {
