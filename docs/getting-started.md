@@ -152,14 +152,14 @@ Use Cmd instead of Ctrl on macOS.
 | O | Open the saved address of their panel |
 | P | Star |
 | E, Delete | Archive, delete; in the trash Delete is for ever and asks first |
-| X | Tick the mail; E, M, V, P and Delete then mean all ticked ones, D, L, N, S and B up to ten |
+| X | Tick the mail; E, M, V, P and Delete then mean all ticked ones, D, L, N, S and B up to 200. Above ten, or out of sight, a plan comes first |
 | Shift+↑, Shift+↓, Ctrl+A | Tick a range, or the whole list |
 | M | Read or unread |
 | V | Move to a folder |
 | Home, End, Page Up, Page Down | Go through the list |
 | C | Copy the code, amount or case number of a mail |
 | G, then N M P | Now, mail, messenger |
-| G, then U L D A | Unclear, later, drafts, accounts |
+| G, then U L D A J | Unclear, later, drafts, accounts, journal |
 | G, then T | Top of the list |
 | Space, Page Down | Turn an open message by a page; with Shift+Space or Page Up back |
 | Tab, Enter | Next link of an open message, follow it |

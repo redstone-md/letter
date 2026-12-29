@@ -52,6 +52,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   One that did not go out stays in sight with the words of the server and a way on.
 - Archive, delete, star and read marks work without a connection and are brought to the
   server later. Undo takes them back there too.
+- A plan before an act changes many mails: how many, whose, in which mailboxes, and what
+  is left out because it may still need you. A line shows how far the servers are and
+  why they wait, with Pause and Undo.
+- A journal of a year, G then J: what you did, what Letter did with your mail and what
+  programs did, each with its mails and its result. You can take acts back for 30 days,
+  and the mail that came is counted against the places where it went.
 - Alerts for cases that need you, with reminders, quiet hours, digests and one repetition;
   they survive a crash, a restart and a sleeping computer.
 - An icon beside the clock, start with the computer, and mail watched without a window.

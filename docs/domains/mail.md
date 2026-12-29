@@ -250,6 +250,35 @@ steps of up to 500 messages.
 - **Gmail.** Archiving takes the inbox label off. A message that returns from the
   trash gets its labels back.
 
+- **Pause.** A paused job waits, also after a restart, until the user lets it go on.
+  The part that is on its way to the server is finished first.
+
+## The plan
+
+An act on more than 50 mails, on mail out of sight, a deletion for ever, and a
+decision about more than ten mails first show a plan (`bulk/`). It is made of what the
+store knows, so it needs no connection.
+
+- **Fixed.** The mails stand fixed when the plan opens. What arrives meanwhile is
+  no part of it, and mail that is as wanted already is not counted.
+- **Left out.** Mail of an open case, unclear mail, mail put away, stars, people
+  the user wrote to, and news of important organisations that nobody decided about.
+  One tick takes such a line in. "Done" and "Later" leave out only open cases, and
+  only when other mail was picked with them.
+- **Limit.** One decision covers at most 200 mails.
+
+## The journal
+
+The journal (`journal/`) is read from `jobs`, `decisions`, the outbox and the places
+of the mail; nothing is written twice.
+
+- **Results.** "4 391 of 4 394, 3 changed elsewhere" counts what the servers took,
+  refused or no longer had. An opened line names those mails first, with the reason.
+- **Way back.** Acts can be taken back for 30 days, and stand for a year. The undo is an
+  entry of its own. A decision that is taken back moves no mail on the server.
+- **Sum.** Every mail that came in the period stands in one place. When the places do
+  not add up to the number that came, the line says how many are missing.
+
 ## Drafts
 
 `Drafts` saves every change in `work.db` and copies the text to the Drafts folder
