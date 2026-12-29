@@ -34,6 +34,9 @@ A notice that a fault is over, from a monitor you know and in one of the four la
 a full pack, is other mail and no news to decide on. A loss, a date or a request beside it
 still counts.
 
+"If this mail is not for you, delete it" asks nothing of you, in all languages. "Open from
+7 to 9." is an opening hour and not the ninth of the month.
+
 ## Unusual numbers
 
 "Stored: 0.1 GB" after two hundred nights of 212 GB says "OK" like the others.
@@ -124,14 +127,14 @@ corrections; these move them by a few mails.
 | What may leave Unclear | Ordinary mail in Unclear | Important mail lost |
 |---|---|---|
 | Nothing, as before | 1,028 (91 %) | 0 |
-| **What Letter does** | **849 (75 %)** | **0** |
+| **What Letter does** | **851 (76 %)** | **0** |
 | Also services, reader at -2 | 832 (74 %) | 1 |
 | Also services, reader at -1 | 798 (71 %) | 2 |
 | Also services, reader at 0 | 741 (66 %) | 8 |
 | All that the reader does not raise | 686 (61 %) | 16 |
 | The same in the ten weak languages too | 571 (51 %) | 29 |
 
-The bars were chosen on this mail. With five decisions a day 845 instead of 878 stand in
+The bars were chosen on this mail. With five decisions a day 850 instead of 878 stand in
 Unclear, and 2 important mails are lost before and after.
 
 ## How good it is

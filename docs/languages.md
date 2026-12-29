@@ -248,6 +248,26 @@ office belong to the half that is only counted and were not looked at. As many i
 are out of sight as before, two of 508, both in the office. Six ordinary mails of quiet and 21 of
 ops became cases that were none before.
 
+## What may leave Unclear now, measured
+
+The same four users before (`f2c0574`) and with [what may leave
+Unclear](attention.md#languages-with-a-partial-word-list), the bounds for guesses and the
+repaired words. Ordinary mails that stand in Unclear:
+
+| Stream | Nobody decides | Five rows are decided a day |
+|---|---|---|
+| all four, 14164 ordinary mails | 5318 -> 4472 | 2881 -> 2578 |
+
+| New rows a day | family | office | ops | quiet |
+|---|---|---|---|---|
+| Nobody decides | 2.9 -> 2.7 | 7.2 -> 5.7 | 17.1 -> 15.6 | 8.8 -> 7.9 |
+| Five rows are decided a day | 2.1 -> 2.0 | 4.3 -> 4.3 | 9.1 -> 8.7 | 7.1 -> 6.5 |
+
+Two of 508 important mails are out of sight, as before. In a stream written against the
+reader, with 77 important mails, the usual text lets more pass when nobody decides: 4 are
+lost instead of 1. The one of them that was read repeats an ordinary mail word for word.
+With five decisions a day it is 6 before and after.
+
 ## Choice of the detector
 
 Measured on sentences of Tatoeba that were not used for the word lists, in all 39
