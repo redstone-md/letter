@@ -16,17 +16,19 @@ impl ImapConnection {
     }
 
     pub(crate) async fn create_folder(&mut self, name: &str) -> Result<(), MailError> {
-        self.session.create(name).await?;
-        Ok(self.session.subscribe(name).await?)
+        let created = self.session.create(name).await;
+        created.map_err(|error| self.refused(error))?;
+        let subscribed = self.session.subscribe(name).await;
+        subscribed.map_err(|error| self.refused(error))
     }
 
     /// Moves a message out of the selected folder.
     pub(crate) async fn move_to(&mut self, uid: u32, target: &str) -> Result<(), MailError> {
         if self.abilities.moves {
-            self.session.uid_mv(uid.to_string(), target).await?;
-            return Ok(());
+            let moved = self.session.uid_mv(uid.to_string(), target).await;
+            return moved.map_err(|error| self.refused(error));
         }
-        self.session.uid_copy(uid.to_string(), target).await?;
+        self.copy_to(uid, target).await?;
         self.set_flag(&[uid], "\\Deleted", true).await?;
         // A plain EXPUNGE would also erase messages other clients marked.
         if self.abilities.uidplus {
@@ -35,9 +37,13 @@ impl ImapConnection {
         Ok(())
     }
 
+    pub(crate) async fn copy_to(&mut self, uid: u32, target: &str) -> Result<(), MailError> {
+        let copied = self.session.uid_copy(uid.to_string(), target).await;
+        copied.map_err(|error| self.refused(error))
+    }
+
     pub(crate) async fn append_seen(&mut self, folder: &str, raw: &[u8]) -> Result<(), MailError> {
-        let flags = Some("(\\Seen)");
-        Ok(self.session.append(folder, flags, None, raw).await?)
+        self.append(folder, Some("(\\Seen)"), raw).await
     }
 
     /// Puts a message into a folder as if it had just arrived there.
@@ -46,6 +52,16 @@ impl ImapConnection {
         folder: &str,
         raw: &[u8],
     ) -> Result<(), MailError> {
-        Ok(self.session.append(folder, None, None, raw).await?)
+        self.append(folder, None, raw).await
+    }
+
+    async fn append(
+        &mut self,
+        folder: &str,
+        flags: Option<&str>,
+        raw: &[u8],
+    ) -> Result<(), MailError> {
+        let appended = self.session.append(folder, flags, None, raw).await;
+        appended.map_err(|error| self.refused(error))
     }
 }

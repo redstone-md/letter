@@ -11,7 +11,10 @@ use tokio::task::spawn_blocking;
 use super::super::{Session, attention_state::Done};
 use rust_i18n::t;
 
-use crate::app::triage::{Command, Move, Receipt};
+use crate::{
+    app::triage::{Command, Move, Receipt},
+    shared::errors::NotMoved,
+};
 
 /// The mail that a decision reaches is judged again within this time.
 const JUDGING: Duration = Duration::from_secs(8);
@@ -260,7 +263,7 @@ impl Session {
                 first = first.and(moved);
                 desk.decisions.moved(vec![step.key]);
             }
-            Ok(first?)
+            Ok(first.map_err(NotMoved)?)
         };
         self.run(work, cx, move |session, _: Option<()>, cx| {
             if let Some(id) = listed {

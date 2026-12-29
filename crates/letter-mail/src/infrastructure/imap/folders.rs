@@ -33,7 +33,8 @@ impl RemoteFolder {
         let mut role = None;
         for attribute in name.attributes() {
             match attribute {
-                NameAttribute::All if needs_all => role = Some(FolderRole::Other),
+                // Mail that leaves the inbox stays there: it is Gmail's archive.
+                NameAttribute::All if needs_all => role = Some(FolderRole::Archive),
                 NameAttribute::NoSelect | NameAttribute::All | NameAttribute::Flagged => {
                     return None;
                 }
@@ -57,6 +58,8 @@ impl RemoteFolder {
         Some(Self {
             role: match role.unwrap_or_else(|| FolderRole::guess_from_name(&display_name)) {
                 _ if is_inbox => FolderRole::Inbox,
+                // A label of that name is one like any other there.
+                FolderRole::Archive if needs_all && role.is_none() => FolderRole::Other,
                 FolderRole::Inbox => FolderRole::Other,
                 role => role,
             },

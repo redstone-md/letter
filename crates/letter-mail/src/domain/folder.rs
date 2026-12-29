@@ -63,20 +63,107 @@ impl FolderRole {
             .rsplit(['/', '.'])
             .next()
             .unwrap_or(name)
-            .to_lowercase();
-        match leaf.as_str() {
-            "inbox" => Self::Inbox,
-            "sent" | "sent items" | "sent messages" | "отправленные" => Self::Sent,
-            "drafts" | "черновики" => Self::Drafts,
-            "archive" | "archives" | "архив" => Self::Archive,
-            "spam" | "junk" | "junk e-mail" | "спам" => Self::Spam,
-            "trash" | "deleted items" | "deleted messages" | "корзина" | "удаленные" => {
-                Self::Trash
-            }
-            _ => Self::Other,
-        }
+            .trim()
+            .to_lowercase()
+            .replace('ё', "е")
+            .replace('’', "'");
+        NAMES
+            .iter()
+            .find(|(_, names)| names.contains(&leaf.as_str()))
+            .map_or(Self::Other, |(role, _)| *role)
     }
 }
+
+/// What mail programs and services call their folders in English, Russian,
+/// Ukrainian, Czech, Slovak and German.
+const NAMES: [(FolderRole, &[&str]); 6] = [
+    (FolderRole::Inbox, &["inbox"]),
+    (
+        FolderRole::Sent,
+        &[
+            "sent",
+            "sent items",
+            "sent mail",
+            "sent messages",
+            "отправленные",
+            "надіслані",
+            "відправлені",
+            "odeslaná pošta",
+            "odeslané",
+            "odeslaná",
+            "odeslané položky",
+            "odoslaná pošta",
+            "odoslané",
+            "odoslané položky",
+            "gesendet",
+            "gesendete objekte",
+            "gesendete elemente",
+        ],
+    ),
+    (
+        FolderRole::Drafts,
+        &[
+            "draft",
+            "drafts",
+            "черновики",
+            "чернетки",
+            "koncepty",
+            "rozepsané",
+            "rozepsaná pošta",
+            "rozpísané",
+            "entwürfe",
+        ],
+    ),
+    (
+        FolderRole::Archive,
+        &["archive", "archives", "архив", "архів", "archiv", "archív"],
+    ),
+    (
+        FolderRole::Spam,
+        &[
+            "spam",
+            "junk",
+            "junk e-mail",
+            "junk email",
+            "junk mail",
+            "bulk mail",
+            "спам",
+            "нежелательная почта",
+            "небажана пошта",
+            "nevyžádaná pošta",
+            "nevyžádané",
+            "nevyžiadaná pošta",
+            "spamverdacht",
+            "junk-e-mail",
+        ],
+    ),
+    (
+        FolderRole::Trash,
+        &[
+            "trash",
+            "bin",
+            "deleted",
+            "deleted items",
+            "deleted messages",
+            "корзина",
+            "удаленные",
+            "кошик",
+            "видалені",
+            "koš",
+            "odpadkový koš",
+            "odstraněná pošta",
+            "odstraněné",
+            "smazané",
+            "kôš",
+            "odstránené",
+            "odstránená pošta",
+            "papierkorb",
+            "gelöscht",
+            "gelöschte objekte",
+            "gelöschte elemente",
+        ],
+    ),
+];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MailFolder {
@@ -87,4 +174,31 @@ pub struct MailFolder {
     pub display_name: String,
     pub role: FolderRole,
     pub unread: u32,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn czech_slovak_and_ukrainian_names_tell_what_a_folder_is_for() {
+        use FolderRole::{Archive, Drafts, Other, Sent, Spam, Trash};
+        for (name, role) in [
+            ("INBOX.Koš", Trash),
+            ("INBOX.Nevyžádaná pošta", Spam),
+            ("INBOX.Odeslaná pošta", Sent),
+            ("INBOX.Rozepsané", Drafts),
+            ("Archiv", Archive),
+            ("Kôš", Trash),
+            ("Nevyžiadaná pošta", Spam),
+            ("Кошик", Trash),
+            ("Небажана пошта", Spam),
+            ("Удалённые", Trash),
+            // Folders of the user keep their own name and meaning.
+            ("Košice", Other),
+            ("Práce", Other),
+        ] {
+            assert_eq!(FolderRole::guess_from_name(name), role, "{name}");
+        }
+    }
 }

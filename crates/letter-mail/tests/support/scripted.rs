@@ -26,6 +26,9 @@ struct State {
     folders: Mutex<Vec<Folder>>,
     breaks_next_opening: AtomicBool,
     closed_folder: Mutex<String>,
+    /// The beginning of commands that are refused for want of room.
+    refused: Mutex<Option<&'static str>>,
+    commands: Mutex<Vec<String>>,
 }
 
 pub struct ScriptedServer {
@@ -56,6 +59,26 @@ impl ScriptedServer {
         found.expect("a folder").2.push(raw);
     }
 
+    pub fn refuse(&self, command: &'static str) {
+        *self.state.refused.lock().expect("the command") = Some(command);
+    }
+
+    /// Commands that change something, in order, without their tags.
+    pub fn changes(&self) -> Vec<String> {
+        let commands = self.state.commands.lock().expect("the commands");
+        let words = [
+            "CREATE",
+            "APPEND",
+            "EXPUNGE",
+            "UID COPY",
+            "UID MOVE",
+            "UID STORE",
+        ];
+        let words = words.into_iter().chain(["UID EXPUNGE"]);
+        let is_change = |it: &&String| words.clone().any(|word| it.starts_with(word));
+        commands.iter().filter(is_change).cloned().collect()
+    }
+
     /// The connection ends while the next folder is being opened, after its
     /// UIDVALIDITY and before the number of its messages.
     pub fn break_next_opening(&self) {
@@ -80,6 +103,14 @@ async fn converse(stream: TcpStream, state: Arc<State>) -> std::io::Result<()> {
         if command == "IDLE" {
             writer.write_all(b"+ idling\r\n").await?;
             lines.next_line().await?;
+        }
+        let commands = &state.commands;
+        commands.lock().expect("the commands").push(command.into());
+        let refused = *state.refused.lock().expect("the command");
+        if refused.is_some_and(|refused| command.starts_with(refused)) {
+            let answer = format!("{tag} NO [OVERQUOTA] mailbox is full\r\n");
+            writer.write_all(answer.as_bytes()).await?;
+            continue;
         }
         let is_closed = command.starts_with("EXAMINE")
             && quoted(command) == *state.closed_folder.lock().expect("the name");

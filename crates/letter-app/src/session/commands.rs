@@ -2,6 +2,7 @@ use gpui::Context;
 use letter_mail::{FolderRole, Message, MessageId};
 
 use super::Session;
+use crate::shared::errors::NotMoved;
 
 impl Session {
     /// Messages on screen: the open thread or the open chat.
@@ -140,7 +141,8 @@ impl Session {
         let moved_key = key.clone();
         let work = async move {
             let _turn = turn.lock().await;
-            gateway.move_message(&account, id, role).await?;
+            let moved = gateway.move_message(&account, id, role).await;
+            moved.map_err(NotMoved)?;
             desk.decisions.moved(vec![moved_key]);
             Ok(())
         };

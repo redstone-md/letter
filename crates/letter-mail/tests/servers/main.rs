@@ -2,6 +2,7 @@
 //! `cargo test -p letter-mail --test servers -- --ignored` as root.
 #![cfg(target_os = "linux")]
 
+mod closing;
 mod delivery;
 mod downloads;
 mod faults;
@@ -9,6 +10,7 @@ mod gmail;
 mod health;
 mod history;
 mod kept;
+mod moves;
 mod renewal;
 mod restart;
 #[path = "../support/mod.rs"]

@@ -177,6 +177,11 @@ impl ImapConnection {
         }
     }
 
+    /// Whether one folder holds all mail and the others are only labels on it.
+    pub(crate) fn has_labels(&self) -> bool {
+        self.abilities.gmail
+    }
+
     pub(crate) fn is_in(&self, folder: &str) -> bool {
         matches!(&self.entered, Some((name, _)) if name == folder)
     }
@@ -250,7 +255,7 @@ impl ImapConnection {
         }
     }
 
-    fn refused(&self, error: Error) -> MailError {
+    pub(super) fn refused(&self, error: Error) -> MailError {
         match error {
             Error::No(reason) | Error::Bad(reason) => Refusal::from_library(&reason).of_command(),
             Error::Io(error) => self.fault(error),

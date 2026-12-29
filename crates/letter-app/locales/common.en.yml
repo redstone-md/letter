@@ -22,6 +22,7 @@ error:
   draft: "The message cannot be built: %{reason}"
   file: "Cannot read “%{name}”: %{reason}"
   host: "%{host} is not a valid server name"
+  not_moved: "The mail stayed where it was. The mail server answered: %{reason}"
   imap: "The mail server reported an error: %{reason}"
   keychain_locked: "The key store of this computer is locked. Unlock it, and Letter goes on by itself."
   keychain: "The system keychain is unavailable: %{reason}"

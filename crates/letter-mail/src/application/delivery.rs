@@ -11,7 +11,7 @@ use crate::{
         message::{Message, MessageId, MessageState, ReadStage},
     },
     infrastructure::{
-        imap::{INBOX, ImapConnection},
+        imap::{INBOX, ImapConnection, RemoteFolder},
         parsing::MimeParser,
         smtp::SmtpSender,
         storage::MailStore,
@@ -108,7 +108,11 @@ impl Outbox {
             // A change that only this computer knows would be undone by the
             // next synchronisation without a word.
             let uid = uid.ok_or(MailError::NotOnServer)?;
-            connection.move_to(uid, &target.remote_name).await?;
+            if is_only_labelled(&connection, &self.store, message.folder, role)? {
+                connection.copy_to(uid, &target.remote_name).await?;
+            } else {
+                connection.move_to(uid, &target.remote_name).await?;
+            }
             connection.close().await;
         }
         self.store.move_message(id, target.id)
@@ -204,23 +208,21 @@ impl Outbox {
             Err(MailError::FolderNotFound(_)) => {}
             found => return found,
         }
-        // Some servers accept new folders only below the inbox.
-        let prefix = self
-            .store
-            .folders(Some(&account.id))?
-            .iter()
-            .find_map(|folder| {
-                ["INBOX.", "INBOX/"]
-                    .into_iter()
-                    .find(|prefix| folder.remote_name.starts_with(prefix))
-            })
-            .unwrap_or_default();
-        let name = format!("{prefix}{}", role.default_name());
         let mut connection = ImapConnection::open(&account.imap, credential).await?;
-        connection.create_folder(&name).await?;
+        let listed = connection.folders().await?;
+        // It may be there and not read yet.
+        let known = listed.iter().find(|folder| folder.role == role);
+        let (name, display_name) = match known {
+            Some(folder) => (folder.remote_name.clone(), folder.display_name.clone()),
+            None => {
+                let name = format!("{}{}", prefix_of(&listed), role.default_name());
+                connection.create_folder(&name).await?;
+                (name, role.default_name().to_owned())
+            }
+        };
         connection.close().await;
         self.store
-            .save_folder(&account.id, &name, role.default_name(), role)?;
+            .save_folder(&account.id, &name, &display_name, role)?;
         self.store.folder_with_role(&account.id, role)
     }
 
@@ -237,4 +239,29 @@ impl Outbox {
         }
         Ok(())
     }
+}
+
+/// Some servers accept new folders only below the inbox.
+fn prefix_of(folders: &[RemoteFolder]) -> &'static str {
+    let is_below = |prefix: &&str| {
+        let mut names = folders.iter().map(|folder| &folder.remote_name);
+        names.any(|name| name.starts_with(*prefix))
+    };
+    let mut prefixes = ["INBOX.", "INBOX/"].into_iter();
+    prefixes.find(is_below).unwrap_or_default()
+}
+
+/// Gmail keeps all mail in one folder, and every other one is a label. To take
+/// a mail back from there is to give it the label; taking it out of there would
+/// delete it.
+fn is_only_labelled(
+    connection: &ImapConnection,
+    store: &MailStore,
+    from: FolderId,
+    to: FolderRole,
+) -> Result<bool, MailError> {
+    let is_kept = !matches!(to, FolderRole::Trash | FolderRole::Spam);
+    let from = store.folder(from)?;
+    let is_archive = from.is_some_and(|folder| folder.role == FolderRole::Archive);
+    Ok(connection.has_labels() && is_archive && is_kept)
 }
