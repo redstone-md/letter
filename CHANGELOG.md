@@ -18,12 +18,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   search. Mail is downloaded again once after the update.
 - One field for everything, Ctrl+K: mail, files, people, places and commands while you
   type, on any keyboard layout. F1 shows the keys that work, C copies a code, an amount
-  or a case number. A word typed outside a field changes no mail.
+  or a case number. A word typed outside a field changes no mail. A mail opened from the
+  results keeps them: the arrows go through them and Esc leads back.
 - Spam filter that learns on the computer.
 - Import of all accounts from Thunderbird and Mailspring at once.
 - A first look after the first start: how far each mailbox is, what may still need you
   among old mail, and "Start from today", which keeps the rest out of the count. The
-  old mail stands there as a pile, with a yellow sheet for each find.
+  old mail stands there as a pile, with a yellow sheet for each find. Ctrl+K opens it
+  again.
 - Reads faults, debts, dates and denials in English, Russian, Ukrainian and Czech, and
   what neighbouring languages say in similar words.
 - Modules that load without a restart, and a built-in AI assistant.
@@ -46,24 +48,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   clear, and what you put away, each with its reasons, one-key decisions and undo.
 - Quiet mail. Q shows which mails of the last 90 days would have been quiet and which
   stay visible, and why, before you agree. An outage that does not end in time comes
-  forward out of the quiet. "Repeated mail" lists notices and newsletters by group, with
+  forward out of the quiet. How much mail is meant shows at once, however large the
+  mailbox. Reports of passed builds and receipts of paid bills can be quiet. "Repeated mail" lists notices and newsletters by group, with
   your decision about each, and takes an agreement back.
 - A shelf below Now: every mail since yesterday evening is one sheet, high when it needs
   you. Its numbers add up, a click opens the mail, and it folds into one line.
 - A card beside a case with its date, the words it was read from, its reminders and its
   actions.
 - Drafts are saved while you write, also answers below a mail, and stand together under
-  Drafts with those of other programs. Servers that can replace drafts keep a copy.
+  Drafts with those of other programs, which show whom they are for. Servers that can
+  replace drafts keep a copy. Closing Letter with an unfinished letter asks first.
 - A letter waits 10 seconds after "Send", or as long as you choose, and can be taken back.
   One that did not go out stays in sight with the words of the server and a way on.
 - Archive, delete, star and read marks work without a connection and are brought to the
   server later. Undo takes them back there too.
 - A plan before an act changes many mails: how many, whose, in which mailboxes, and what
-  is left out because it may still need you. A line shows how far the servers are and
+  is left out because it may still need you. Mail that got such a reason while the plan
+  was open stays too. A line shows how far the servers are and
   why they wait, with Pause and Undo.
 - A journal of a year, G then J: what you did, what Letter did with your mail and what
   programs did, each with its mails and its result. You can take acts back for 30 days,
-  and the mail that came is counted against the places where it went.
+  and the mail that came is counted against the places where it went. Letters you sent
+  stand there as well, and newsletters have their names.
 - Alerts for cases that need you, with reminders, quiet hours, digests and one repetition;
   they survive a crash, a restart and a sleeping computer.
 - An icon beside the clock, start with the computer, and mail watched without a window.
@@ -74,7 +80,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Letter repairs damaged files while it runs, goes on with the last good copy of
   `settings.toml` and `accounts.toml` when a file has a mistake, and says so when the
   disk is full.
-- The status line says how much old mail is still judged again.
+- The status line says how much old mail is still on its way.
 - `letter dry-run` tries the rules on your real mail, read-only, and writes a report. It says
   what it is doing, and Ctrl+C finishes the report within about a minute.
 - Now begins with the dates of the next days. Repeated alerts and cases whose time is long

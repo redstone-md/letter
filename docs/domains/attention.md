@@ -73,6 +73,10 @@ update, 90 days back.
 - Unclear lists first what a confirmed sender calls urgent, and warnings that a known service
   or a machine of yours sends for the first time. Dates of senders that nobody confirmed come
   after them. The same notice sent again is one line.
+- A build that passed and a bill that is paid ask for nothing, so their texts can be quiet. A
+  failed one of either stays visible.
+- Mail whose text is still on its way waits in Unclear apart from the rest, and no question is
+  asked about it before the text is here.
 - Every reason is a sentence of the mail or a fact that can be counted. **W** shows all of them.
 
 ## Who sent it
@@ -139,6 +143,14 @@ The bar at the bottom names the reach of each decision and takes it back.
 resembles a decided one is Unclear again. The journal of decisions is append-only; undo marks a
 line and judges the mail again.
 
+A plan for many mails is made again when you say yes. A mail that got a reason to stay in the
+meantime stays, and Letter says how many did.
+
+An agreement about a repeated text can be tried for seven days. Letter can ask then because it
+kept the texts. A newsletter gets no such trial: no issue has the text of the one before, so there
+would be nothing to compare. It is one decision for each sender, and one key under "Repeated mail"
+ends it.
+
 ## Alerts
 
 | When | What |
@@ -176,7 +188,8 @@ Times are in [`settings.toml`](../configuration.md#settingstoml).
 - **Spam folders** are read as well. A demand in one is placed like any other, with the note
   that it was found in spam.
 - **Read, not answered.** Yesterday's mail of people you know that was read and not answered
-  stands on Now for one day.
+  stands on Now for one day. A person is named once, with the number of their mails; a mail that
+  belongs to an open case stands with the case.
 
 ## What can still be missed
 

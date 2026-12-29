@@ -56,6 +56,8 @@ of the server when the editor closes or after two minutes without a change.
   upload. After a broken connection the next round looks for it.
 - **Large files.** Files go along up to 1 MB together. The others stay on this
   computer until the message is sent.
+- **At the start.** Drafts folders are read before old mail. Until all of them are
+  here the page says so instead of "nothing unfinished".
 - **Other programs.** A version saved elsewhere is never overwritten: both stay in
   the list. Opening such a draft makes it one of Letter's, and the next upload
   replaces it, unless a part of it could not be taken over: an unread part, a
