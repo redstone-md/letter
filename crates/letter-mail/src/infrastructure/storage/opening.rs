@@ -13,9 +13,9 @@ use crate::domain::error::MailError;
 
 const SCHEMA: &str = include_str!("schema.sql");
 const TRIGGERS: &str = include_str!("triggers.sql");
-/// Tables that came with version 12.
+/// Tables that came with version 13.
 const LATER_PARTS: &str = include_str!("later_parts.sql");
-const SCHEMA_VERSION: i64 = 12;
+const SCHEMA_VERSION: i64 = 13;
 /// This layout only lacks `LATER_PARTS`, so its mail can stay.
 const WITHOUT_LATER_PARTS: i64 = 11;
 /// The cache is the largest part of the memory that a store holds. The log grows

@@ -8,7 +8,7 @@ read only the store, so they work offline.
 - The HTML of a message and the pictures inside it are kept compressed, apart
   from its text. Search, the spam filter, chats and AI use the text.
 - After an update that changes the store, mail is downloaded again. An update that only
-  adds tables keeps it, as version 12 does.
+  adds tables keeps it, as version 13 does.
 - A damaged file is kept beside the new one as `mail.sqlite3.damaged`. Letter
   says so and reads the mail again, also when the damage shows while it runs.
   Cases and decisions are in another file ([why](../adr/0004-two-databases.md)).

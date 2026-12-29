@@ -1,4 +1,4 @@
--- What version 12 adds. A store of version 11 gets it beside its mail.
+-- What version 13 adds. A store of version 11 gets it beside its mail.
 
 -- The text of attached documents. It is read later than the message, by a
 -- process of its own, so it is no part of the contents.
