@@ -1,5 +1,5 @@
 use letter_accounts::AccountId;
-use letter_attention::MessageKey;
+use letter_attention::{MessageKey, UnclearGroup};
 use letter_mail::MessageId;
 
 use super::*;
@@ -34,7 +34,12 @@ fn a_text_that_came_once_is_not_in_the_line_of_a_repeated_one() {
         group: Some(UnclearGroup::NewServices),
         rows: rows.map(|(text, id)| row(id, text)).collect(),
     };
-    let lines = by_text(entry);
+    let report = UnclearGroup::Text(TextKey("report".into()));
+    let first = UnclearEntry {
+        group: Some(report.clone()),
+        rows: vec![row(0, "report")],
+    };
+    let lines = lines::lines(vec![entry, first]);
     let lines = lines.iter().map(|line| {
         let texts = line.rows.iter().filter_map(|row| row.text.as_ref());
         (
@@ -43,12 +48,11 @@ fn a_text_that_came_once_is_not_in_the_line_of_a_repeated_one() {
         )
     });
     let lines: Vec<(_, Vec<_>)> = lines.collect();
-    let report = UnclearGroup::Text(TextKey("report".into()));
     assert_eq!(
         lines,
         [
             (Some(UnclearGroup::NewServices), vec!["warning", "invoice"]),
-            (Some(report), vec!["report"; 3]),
+            (Some(report), vec!["report"; 4]),
         ]
     );
 }

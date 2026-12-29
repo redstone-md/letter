@@ -77,9 +77,13 @@ update, 90 days back.
 - Capitals, red banners and "importance" headers have no weight.
 - A newsletter with urgent words opens no case by them alone. It stands in Unclear on one line
   with others like it.
-- Unclear lists first what a confirmed sender calls urgent, and warnings that a known service
-  or a machine of yours sends for the first time. Dates of senders that nobody confirmed come
-  after them, then unusual numbers and new addresses, then what the small reader noticed. The same notice sent again is one line.
+- Unclear lists first what a confirmed sender, or one that matters to you, writes of a date
+  ahead or a loss. Then come unusual numbers and new addresses in the mail of these senders,
+  and what the small reader noticed there. After them stand dates of other senders, first texts
+  of confirmed ones, losses and guesses in mail of others, and the rest. A folded line stands
+  where its best mail would stand.
+- A notice that its sender repeats three times within two weeks is one line, unless a mail of
+  it names a loss, a date with a demand, an unusual number or a new address.
 - Every reason is a sentence of the mail or a fact that can be counted. **W** shows all of them.
 
 ## Who sent it

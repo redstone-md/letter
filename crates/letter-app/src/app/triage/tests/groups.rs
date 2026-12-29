@@ -98,3 +98,23 @@ fn a_newsletter_becomes_quiet_as_a_group_and_visible_again() {
         Standing::Undecided
     );
 }
+
+/// The first mail of a new sender stands among all that is new. The ones that
+/// follow are no news, and that first one is no line of its own.
+#[test]
+fn a_repeated_notice_is_one_line_of_unclear_with_its_first_mail() {
+    let bench = Bench::new();
+    let desk = bench.start();
+    let from = "Camera Yard <camera@yard.example>";
+    for number in 1..=5 {
+        let text = format!("The camera has seen movement by the gate. Picture {number} is stored.");
+        let ago = TimeDelta::hours(60 - 9 * number);
+        bench.receive(from, "Camera report", &text, ago);
+        desk.catch_up().expect("caught up");
+    }
+    let unclear = bench.board(None).unclear;
+    let lines = unclear.entries.iter();
+    let lines = lines.filter(|line| line.rows[0].address == "camera@yard.example");
+    let lines: Vec<_> = lines.map(|line| line.rows.len()).collect();
+    assert_eq!(lines, [5]);
+}
