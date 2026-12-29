@@ -68,6 +68,8 @@ pub struct Compiler<'a> {
     pub lists: &'a mut WordLists,
     /// The sets that were read already.
     pub ready: HashMap<String, Rc<Part>>,
+    /// The words that were read already, with all their ways of writing.
+    pub known: HashMap<(Extent, String), Vec<WordId>>,
 }
 
 impl Compiler<'_> {
@@ -175,6 +177,20 @@ impl Compiler<'_> {
 
     /// A word, or two when it is written like the French "l'accès".
     fn word(&mut self, extent: Extent, word: &str) -> Result<Part, PatternError> {
+        let key = (extent, word.to_owned());
+        let words = match self.known.get(&key) {
+            Some(words) => words.clone(),
+            None => {
+                let words = self.new_word(extent, word)?;
+                self.known.insert(key, words.clone());
+                words
+            }
+        };
+        let words = words.into_iter().map(Part::Word).collect();
+        Ok(Part::Choice(vec![words]))
+    }
+
+    fn new_word(&mut self, extent: Extent, word: &str) -> Result<Vec<WordId>, PatternError> {
         let mut words = Vec::new();
         for (index, part) in parts(word).enumerate() {
             let is_last = index + 1 == parts(word).count();
@@ -192,12 +208,12 @@ impl Compiler<'_> {
             for form in self.spelling.forms(self.initials, part, begins) {
                 self.index.also(extent, &form, number);
             }
-            words.push(Part::Word(number));
+            words.push(number);
         }
         if words.is_empty() {
             return Err(PatternError::NoWord(word.to_owned()));
         }
-        Ok(Part::Choice(vec![words]))
+        Ok(words)
     }
 
     /// `lasku<case>`: the word with each of its endings.

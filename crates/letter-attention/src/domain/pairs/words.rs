@@ -143,6 +143,7 @@ impl StateWords {
             index: &mut index,
             lists: &mut lists,
             ready: HashMap::new(),
+            known: HashMap::new(),
         };
         let mut list = |patterns: &[String]| {
             let compiled = patterns

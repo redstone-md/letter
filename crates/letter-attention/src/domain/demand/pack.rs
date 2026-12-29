@@ -71,6 +71,7 @@ impl Pack {
             index: &mut index,
             lists: &mut lists,
             ready: HashMap::new(),
+            known: HashMap::new(),
         };
         let no = compiler.words(&file.tokens.no);
         for (topic, patterns) in &file.words {

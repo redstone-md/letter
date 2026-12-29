@@ -17,7 +17,7 @@ pub struct WordIndex {
 }
 
 /// How much of a word an entry names.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Extent {
     Whole,
     Beginning,
