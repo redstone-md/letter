@@ -13,9 +13,10 @@ A zip archive with the ending `.letter`, read from front to back:
 | `manifest.json` | Kind, format, layout of `work.sqlite3`, version of Letter, time, and each other entry with its size |
 | `settings.toml` | Preferences |
 | `accounts.toml` | Accounts, servers and signatures |
+| `replies.toml` | Saved replies; missing when there are none |
 | `spam.toml` | What the spam filter learned; missing when it learned nothing |
 | `themes/<id>.toml` | The user's themes |
-| `work.sqlite3` | Cases, decisions, approvals, drafts, sent mail, address book, history |
+| `work.sqlite3` | Cases, decisions, approvals, drafts, sent mail, address book, history, saved searches, newsletters that were left |
 
 No password, sign-in token or API key is in it: they stay in the key store of the system.
 It is not encrypted, and it holds letters. It gets its name only once it is complete and on
@@ -51,14 +52,22 @@ An import only adds. The same file adds nothing a second time.
   the journal as taken back at that later moment.
 - **Queued mail** arrives as drafts, so two computers never send the same letter. The preview
   says which of them may be out already. Files that a draft of the first composer only named
-  by a path are listed as lost.
+  by a path are listed as lost. A letter for later loses its time; the preview names it.
+- **Newsletters** that were left stay left. A wish that was not carried out yet goes on only
+  after another word of the user, for the other computer still carries it out. A letter to a
+  list that was not out is therefore no draft.
+- **Saved searches** stand behind those that are here. One with the same name and limits is
+  not added again.
+- **Saved replies** come without their files, whose names are listed as lost: a path from
+  elsewhere is never opened. Under a name that is taken, the reply here stays.
 - **Marks and moves** that were on their way are cancelled. The computer that wrote the file
   still carries them out.
 - **Alerts** that were not shown over there are not shown here.
 - **Accounts** that are here keep servers and sign-in. New ones need a sign-in.
 - **Settings** are taken over if the user wants that. What lets others read mail, such as the
-  server for AI programs and modules, comes only with a consent of its own.
-- **Health, traffic and reminders already told** belong to one computer and stay there.
+  server for AI programs and modules, comes only with a consent of its own. The folder for
+  copies and the [address for updates](updates.md) with its consent belong to one computer.
+- **Health, traffic, fill levels and reminders already told** belong to one computer and stay there.
 
 Everything is written inside one transaction of `work.db`. If a step fails, files that were
 written beside it are taken back. After a power cut the same file completes what is missing.
