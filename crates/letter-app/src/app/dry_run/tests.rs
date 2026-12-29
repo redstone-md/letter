@@ -164,6 +164,25 @@ async fn the_report_repeats_mail_only_when_asked() {
     }
 }
 
+/// Reported by a user: one empty mail, and the whole mailbox counted as "not
+/// read to the end".
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs Dovecot and root"]
+async fn a_mailbox_with_an_empty_mail_is_read_except_for_that_one() {
+    let server = Recorded::start();
+    deliver_all(&server);
+    server.deliver("INBOX", chrono::Utc::now(), "");
+    let bench = Bench::new(&server);
+    let outcome = bench.read().await;
+    let findings = bench.findings(outcome.ended);
+
+    assert_eq!(findings.mailboxes[1].reach, Reach::ButDamaged);
+    assert_eq!((findings.damaged(), findings.read_mailboxes()), (1, 1));
+    let page = page(&findings, &Problems::default(), Detail::Names);
+    assert!(page.contains("read, except 1 damaged mail"), "{page}");
+    assert!(!page.contains("Not read to the end"));
+}
+
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs Dovecot and root"]
 async fn no_change_reaches_the_server() {

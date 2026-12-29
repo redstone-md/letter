@@ -12,8 +12,7 @@ pub struct Unclear {
     /// Those of them whose text is not here yet. Nobody can decide about a
     /// subject alone, so they are no entries but a number.
     pub loading: u64,
-    /// Rows and folded groups: those that name a loss or a date, then the
-    /// others, the newest first.
+    /// Rows and folded groups, the weightiest first.
     pub entries: Vec<UnclearEntry>,
     /// The date of the oldest one that was looked at.
     pub oldest: Option<DateTime<Utc>>,
@@ -62,8 +61,7 @@ impl UnclearEntry {
 impl UnclearRow {
     /// It names a loss or a date, and only its sender or a detail is doubtful.
     pub fn is_pressing(&self) -> bool {
-        let mut reasons = self.reasons.iter();
-        reasons.any(|reason| matches!(reason.rule, Rule::Loss | Rule::DateAndRequest))
+        self.has_rule(&[Rule::Loss, Rule::DateAndRequest])
     }
 
     /// What a sender that matters writes for the first time, such as a warning
@@ -87,16 +85,47 @@ impl UnclearRow {
         self.reasons.iter().any(is_doubt)
     }
 
-    /// How far down a guess stands among others: what is unlike all earlier mail
-    /// of this sender can be checked, the small reader is often wrong.
-    pub(super) fn guess(&self) -> Option<u8> {
-        let of = |reason: &Reason| match reason.rule {
-            Rule::OddFigure | Rule::NewAddress => Some(0),
-            Rule::SecondOpinion => Some(1),
-            _ => None,
-        };
-        let guesses = self.reasons.iter().filter_map(of);
-        guesses.min().filter(|_| self.is_confirmed())
+    /// It touches something of the user: a loss, a date with a demand, a letter
+    /// that did not arrive, or a thing the user pinned.
+    pub(super) fn is_weighty(&self) -> bool {
+        self.has_rule(&[
+            Rule::Loss,
+            Rule::DateAndRequest,
+            Rule::MyMailFailed,
+            Rule::YourPins,
+        ])
+    }
+
+    /// Something in it is unlike all earlier mail of this sender.
+    pub(super) fn is_unusual(&self) -> bool {
+        self.has_rule(&[Rule::OddFigure, Rule::NewAddress])
+    }
+
+    /// Only the small reader noticed it, or it did so too.
+    pub(super) fn is_noticed(&self) -> bool {
+        self.has_rule(&[Rule::SecondOpinion])
+    }
+
+    /// Nothing in it asks to be looked at by itself.
+    pub(super) fn is_routine(&self) -> bool {
+        self.reasons.iter().all(|reason| {
+            matches!(
+                reason.rule,
+                Rule::NewText
+                    | Rule::YourPins
+                    | Rule::NotReadHere
+                    | Rule::Sender
+                    | Rule::Decision
+                    | Rule::Ordinary
+                    | Rule::NotUnderstood
+                    | Rule::UsualText
+                    | Rule::SecondOpinion
+            )
+        })
+    }
+
+    fn has_rule(&self, rules: &[Rule]) -> bool {
+        self.reasons.iter().any(|it| rules.contains(&it.rule))
     }
 
     /// It asks, quotes something worth a look or is the first of its kind from
@@ -115,7 +144,7 @@ impl UnclearRow {
 pub struct UnclearEntry {
     /// `None` for a row that stands alone.
     pub group: Option<UnclearGroup>,
-    /// Never empty, the newest first.
+    /// Never empty, the weightiest first and then the newest.
     pub rows: Vec<UnclearRow>,
 }
 

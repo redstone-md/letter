@@ -8,14 +8,20 @@ use letter_mail::{AccountState, FailureKind};
 use super::{
     herald::Herald,
     look::Glance,
-    plan::{Counts, NotRead},
+    plan::{Counts, Line, NotRead},
     reading::{OnScreen, Reading},
     words::Words,
 };
-use crate::{accounts::failure_words, session::Session};
+use crate::{
+    accounts::failure_words,
+    attention::group_words,
+    session::{Session, attention_state::UnclearEntry},
+};
 
 /// Mailboxes that do not answer must not hold back an alert any longer.
 const WAKING: TimeDelta = TimeDelta::minutes(2);
+/// Lines of Unclear that a digest names.
+const NAMED: usize = 3;
 
 impl Herald {
     /// What the window knows at this moment, and how things are called.
@@ -99,6 +105,8 @@ pub(super) fn digest_counts(session: &Session) -> Option<Counts> {
                 )
             )
         });
+        let named = board.unclear.entries.iter().take(NAMED);
+        let shown = count(named.clone().map(|entry| entry.rows.len()).sum());
         Counts {
             needs_me: count(attention.fresh_cases().count()),
             unclear: board.unclear.total,
@@ -106,8 +114,27 @@ pub(super) fn digest_counts(session: &Session) -> Option<Counts> {
             later: count(board.later.iter().filter(|row| row.is_due_today).count()),
             not_answered: board.people.not_answered.iter().map(|row| row.mails).sum(),
             vanishing: 0,
+            named: named.map(line).collect(),
+            unnamed: board.unclear.total.saturating_sub(shown),
         }
     })
+}
+
+/// A number alone tells nobody whether it can wait.
+fn line(entry: &UnclearEntry) -> Line {
+    let (who, title) = group_words(entry).unwrap_or_else(|| {
+        let row = entry.rows.first();
+        row.map_or_else(Default::default, |row| {
+            (row.who.clone(), row.subject.clone())
+        })
+    });
+    Line {
+        who,
+        title,
+        sentence: None,
+        account: None,
+        case: None,
+    }
 }
 
 /// The mail the user opened. The page Unclear shows one by itself, also when

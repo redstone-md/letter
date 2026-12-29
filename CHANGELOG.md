@@ -89,7 +89,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   disk is full.
 - The status line says how much old mail is still on its way.
 - `letter dry-run` tries the rules on your real mail, read-only, and writes a report. It says
-  what it is doing, and Ctrl+C finishes the report within about a minute.
+  what it is doing, and Ctrl+C finishes the report within about a minute. A mailbox that
+  lacks only mails nobody can read is "read, except 2 damaged mails".
 - Now begins with the dates of the next days. Repeated alerts and cases whose time is long
   over are one line each.
 - A chat marks only mail as read that stood on the screen.
@@ -97,8 +98,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Letters name no computer, neither to the server nor in the Message-ID.
 - A program for Windows that needs no installation: `letter.exe`, and `letter-cli.exe`, which
   shows the progress of a dry run in PowerShell and hears Ctrl+C.
-- Unclear lists what a confirmed sender dates or writes for the first time above urgent
-  words of senders that nobody confirmed. A first text of a known service is shown once,
+- Unclear lists what a sender you know dates or may cost you first, then unusual numbers and
+  new addresses, then what the second opinion noticed, then the rest. What a sender repeats
+  is one line. A digest names the first three lines of Unclear.
+- Dates and first texts of confirmed senders stand above urgent words of senders that nobody
+  confirmed. A first text of a known service is shown once,
   and leaked keys and passwords are recognised.
 - Archives, spam and trash are found under their Czech, Slovak, Ukrainian and German names,
   and Gmail archives into All Mail without a label. Nothing is ever taken out of All Mail
@@ -117,8 +121,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - "412 old files were deleted" is no loss any more, a delivery to expect is no request, and
   the code of a parcel locker no longer rings like one for signing in.
 - When a person you know writes something that only the second opinion finds important, and
-  it is very sure, you hear of it within ten minutes, at most twice a day. Settings can
-  leave such guesses to the digest, and name the models that the second opinion is made from.
+  it is very sure, you hear of it within ten minutes, at most twice a day. The settings of
+  the alerts can leave such guesses to the digest.
+- "How Letter decides", in the settings and behind a button of the sheet that W opens.
+- "About Letter" in the settings shows the licences of the font, the icons, the second opinion
+  and all libraries. The package for Windows has them in the folder `licences`.
 - A train at 05:52 instead of 08:52, a freezer that thaws and "2100 GB" count as unusual
   numbers.
 - News for you in the usual frame of a newsletter reaches Unclear sooner.

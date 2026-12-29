@@ -17,8 +17,12 @@ use crate::shared::{
 
 pub fn head(findings: &Findings, detail: Detail) -> String {
     let is_whole = findings.mailboxes.iter().all(|it| it.is_whole());
+    let damaged = findings.damaged();
     let state = match findings.ended {
         None => t!("dry_run.state.reading"),
+        Some(Ended::Complete) if is_whole && damaged > 0 => {
+            plural("dry_run.state.but_damaged", damaged).into()
+        }
         Some(Ended::Complete) if is_whole => t!("dry_run.state.complete"),
         Some(Ended::Complete) => t!("dry_run.state.partly"),
         Some(Ended::TimeIsUp) => t!("dry_run.state.time_is_up"),
@@ -66,6 +70,8 @@ pub fn tiles(findings: &Findings) -> String {
     let is_too_much = worst > MOST_LINES;
     let mailboxes_note = if read < total {
         t!("dry_run.tile.not_all")
+    } else if findings.damaged() > 0 {
+        plural("dry_run.but_damaged", findings.damaged()).into()
     } else {
         t!("dry_run.tile.all")
     };

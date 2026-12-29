@@ -17,6 +17,7 @@ use super::{
 use crate::{
     app::triage::{Fault, Prospect},
     session::Session,
+    settings::how_letter_decides,
     shared::{
         palette::Palette,
         ui::{Button, TypeScale, dp},
@@ -46,6 +47,7 @@ pub struct WhySheet {
     /// `None` until they are known.
     reasons: Option<Vec<Statement>>,
     prospect: Option<Prospect>,
+    tells_rules: bool,
 }
 
 /// What only the store knows of a mail outside of Now and Unclear.
@@ -84,6 +86,7 @@ impl WhySheet {
             is_case: case.is_some(),
             reasons,
             prospect: None,
+            tells_rules: false,
             session: session.clone(),
         };
         let id = state.message_of(&item).or(state.current_message());
@@ -225,9 +228,17 @@ impl WhySheet {
             .px(dp(24.))
             .py(dp(14.))
             .flex()
-            .justify_end()
+            .justify_between()
             .border_t_1()
             .border_color(Palette::of(cx).border)
+            .child(div().debug_selector(|| "rules".into()).child(
+                Button::new("rules", t!("deciding.title")).on_click(cx.listener(
+                    |sheet, _, _, cx| {
+                        sheet.tells_rules = !sheet.tells_rules;
+                        cx.notify();
+                    },
+                )),
+            ))
             .child(
                 Button::new("close", t!("action.close"))
                     .key("Esc")
@@ -249,7 +260,13 @@ impl Render for WhySheet {
             .type_body()
             .child(self.head(cx))
             .child(self.explanation(cx))
-            .child(self.changes(cx))
+            // Both at once would not fit into a low window.
+            .child(if self.tells_rules {
+                let rules = how_letter_decides(cx).px(dp(24.)).py(dp(16.));
+                rules.border_t_1().border_color(Palette::of(cx).border)
+            } else {
+                self.changes(cx)
+            })
             .child(self.foot(cx));
         let is_open = self.session.read(cx).attention.asking.is_some();
         let label = t!("act.why").into_owned();

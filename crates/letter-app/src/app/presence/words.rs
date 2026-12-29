@@ -136,19 +136,11 @@ impl Words {
             }
             Said::Code { who } => (t!("alert.code").into_owned(), who.clone()),
             Said::Several { lines, since } => {
-                let mut rows: Vec<_> = lines
-                    .iter()
-                    .take(LINES)
-                    .map(|line| self.row(line))
-                    .collect();
-                if lines.len() > LINES {
-                    let more = grouped((lines.len() - LINES) as u64);
-                    rows.push(t!("alert.more", count = more).into_owned());
-                }
-                (several(lines.len(), *since), rows.join("\n"))
+                let left = lines.len().saturating_sub(LINES) as u64;
+                (several(lines, *since), self.rows(lines, left))
             }
             Said::NotRead(accounts) => not_read(accounts),
-            Said::Digest(counts) => (digest(counts), String::new()),
+            Said::Digest(counts) => (digest(counts), self.rows(&counts.named, counts.unnamed)),
         }
     }
 
@@ -160,7 +152,7 @@ impl Words {
             Said::Case { .. } => plural("alert.cases", 1),
             Said::Mail { .. } => t!("alert.mail").into_owned(),
             Said::Code { .. } => t!("alert.code").into_owned(),
-            Said::Several { lines, .. } => several(lines.len(), None),
+            Said::Several { lines, .. } => several(lines, None),
             Said::NotRead(accounts) => plural("tray.not_read", accounts.len() as u64),
             Said::Digest(counts) => digest(counts),
         };
@@ -171,6 +163,13 @@ impl Words {
             _ => None,
         };
         (title, age(since).unwrap_or_default())
+    }
+
+    /// Some lines by name, and the number of those that are `left`.
+    fn rows(&self, lines: &[Line], left: u64) -> String {
+        let rows = lines.iter().take(LINES).map(|line| self.row(line));
+        let more = (left > 0).then(|| t!("alert.more", count = grouped(left)).into_owned());
+        rows.chain(more).collect::<Vec<_>>().join("\n")
     }
 
     fn row(&self, line: &Line) -> String {
@@ -214,8 +213,15 @@ fn with_time(title: &str, time: Option<String>) -> String {
     }
 }
 
-fn several(count: usize, since: Option<DateTime<Utc>>) -> String {
-    let title = plural("alert.several", count as u64);
+/// Without a case it is not certain that any of them needs the user.
+fn several(lines: &[Line], since: Option<DateTime<Utc>>) -> String {
+    let is_certain = lines.iter().any(|line| line.case.is_some());
+    let key = if is_certain {
+        "alert.several"
+    } else {
+        "alert.mails"
+    };
+    let title = plural(key, lines.len() as u64);
     match age(since) {
         Some(age) => format!("{title}, {age}"),
         None => title,

@@ -210,8 +210,13 @@ pub fn in_row(notes: Vec<String>, reasons: &[Reason], subject: &str) -> Vec<Stri
         .filter(|reason| !matches!(reason.value, ReasonValue::Quote(_)));
     let facts = doubts_in_words(&facts.collect::<Vec<_>>());
     let facts = facts.into_iter().map(|(_, words)| words);
+    // A guess is worth the room only where no rule found words.
+    let guess = reasons.iter().find(|reason| reason.rule.is_guess());
+    let guess = guess.filter(|_| words.is_none());
+    let guess = guess.filter(|reason| !distinct(std::iter::once(*reason), subject).is_empty());
+    let guess = guess.map(reason_words);
     let mut shown: Vec<String> = Vec::new();
-    for fact in notes.into_iter().chain(words).chain(facts) {
+    for fact in notes.into_iter().chain(words).chain(guess).chain(facts) {
         if !shown.contains(&fact) {
             shown.push(fact);
         }
