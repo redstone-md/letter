@@ -15,6 +15,7 @@ use self::drafts_page::DraftsPage;
 use crate::{
     areas::{Area, AreaPage, bind_letters},
     command::{Command, Group, always},
+    mail::answer,
     session::{Page, Session},
     shared::{
         keys::main_key,
@@ -36,7 +37,10 @@ impl Area for WritingArea {
     fn bind_keys(&self, cx: &mut App) {
         bind_letters([("g d", Box::new(ShowDrafts))], cx);
         // Also from a button or a chip.
-        cx.bind_keys([KeyBinding::new(main_key!("enter"), Submit, Some(CONTEXT))]);
+        cx.bind_keys(
+            [CONTEXT, answer::CONTEXT]
+                .map(|context| KeyBinding::new(main_key!("enter"), Submit, Some(context))),
+        );
     }
 
     fn listen(&self, root: Div, cx: &mut Context<Workspace>) -> Div {

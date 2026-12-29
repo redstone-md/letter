@@ -26,6 +26,9 @@ use crate::{
     shared::ui::{TextField, TextFieldEvent},
 };
 
+/// Of the box below a conversation.
+pub const CONTEXT: &str = "Answer";
+
 /// Where an answer is written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Place {

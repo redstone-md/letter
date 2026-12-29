@@ -2,14 +2,16 @@ use gpui::{Context, Div, SharedString, Stateful, Window, div, prelude::*, px};
 use letter_mail::AnswerTo;
 use rust_i18n::t;
 
-use super::{Answer, Place};
+use super::{Answer, CONTEXT, Place};
 use crate::{
     mail::{accept_files, attach_button, attachments::paste_files},
     shared::{
         keys::shortcut,
         palette::Palette,
         plural::plural,
-        ui::{Button, Chip, IconButton, IconName, TypeScale, dp, writing_tools},
+        ui::{
+            Button, Chip, IconButton, IconName, TypeScale, dp, text_field::Submit, writing_tools,
+        },
     },
 };
 
@@ -107,7 +109,16 @@ impl Render for Answer {
         let shows_head = is_chat || is_writing;
         let has_lines = self.review.read(cx).has_lines() && has_letter;
         let surface = accept_files(div(), &self.files, cx);
+        // Also from a button or a chip.
+        let send = cx.listener(|this, _: &Submit, window: &mut Window, cx| {
+            if window.modifiers().secondary(cx) {
+                cx.stop_propagation();
+                this.send(cx);
+            }
+        });
         paste_files(surface, &self.files)
+            .key_context(CONTEXT)
+            .capture_action(send)
             .w_full()
             .flex()
             .flex_wrap()
