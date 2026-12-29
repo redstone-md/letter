@@ -1,17 +1,22 @@
 //! Text keys, and whether two texts are the same.
 
-use std::{
-    collections::{BTreeMap, HashSet},
-    sync::LazyLock,
-};
+use std::collections::{BTreeMap, HashSet};
 
 use letter_core::{Alternative, Attachment, Gap, MessageContent};
-use regex::Regex;
 use sha2::{Digest, Sha256};
 
-use super::mask::{Masker, link_domain, within};
+mod pieces;
+
+use self::pieces::Pieces;
+use super::{
+    mask::{Masker, Sentence, Sentences, link_domain, loosened, within},
+    pictures,
+};
 use crate::model::{
+    facts::SenderFacts,
+    finding::Finding,
     parties::Party,
+    sender::Standing,
     text::{TextKey, TextPrint},
 };
 
@@ -21,13 +26,16 @@ const MAX_PARTS: usize = 500;
 const ALIKE_PERCENT: usize = 60;
 const KEY_BYTES: usize = 16;
 
-/// Ids in the address of a picture: with a digit, or too long for a word.
-static PICTURE_ID: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"[\w-]*\d[\w-]*|[\w-]{20,}").expect("constant pattern"));
-
 /// One print for each displayed alternative.
-pub(crate) fn prints(content: &MessageContent, party: &Party, masker: &Masker) -> Vec<TextPrint> {
+pub(crate) fn prints(
+    content: &MessageContent,
+    sender: &SenderFacts,
+    findings: &[Finding],
+    masker: &Masker,
+) -> Vec<TextPrint> {
+    let is_proven = sender.standing == Standing::Proven;
     let subject = masker.line(&content.subject);
+    let sender_name = masker.line(&content.sender().name);
     let mut file_types: Vec<String> = content
         .attachments
         .iter()
@@ -39,27 +47,47 @@ pub(crate) fn prints(content: &MessageContent, party: &Party, masker: &Masker) -
     let mut picture_sizes: Vec<u64> = pictures_of(content).map(|picture| picture.size).collect();
     picture_sizes.sort_unstable();
     picture_sizes.dedup();
-    let was_read = !content.gaps.iter().any(hides_text);
+    let pictures = content.attachments.len() + content.embedded.len();
+    let was_read = !content.gaps.iter().any(hides_text) && pictures <= MAX_PARTS;
     content
         .alternatives
         .iter()
         .map(|part| {
-            let mut print = print_of(part, party, masker);
+            let sentences = masker.sentences(&part.text);
+            let mut print = print_of(part, &sender.party, &sentences);
             print.subject_mask.clone_from(&subject);
+            print.sender_name.clone_from(&sender_name);
             print.file_types.clone_from(&file_types);
             print.picture_sizes.clone_from(&picture_sizes);
             print.is_complete &= was_read;
-            print.key = key_of(&print);
+            print.key = key_of(&print, &sentences);
+            if is_proven {
+                let pieces = Pieces::new(masker.units(&content.subject), sentences.units);
+                pieces.write(&mut print, content, part, findings, masker);
+            }
             print
         })
         .collect()
 }
 
-fn print_of(part: &Alternative, party: &Party, masker: &Masker) -> TextPrint {
-    let sentences = masker.sentences(&part.text);
-    let mut pictures = BTreeMap::new();
+/// The sentences of a part in the words of its sender, with the hash and in the
+/// order that a print has them. `None` when they are divided in another way
+/// now. The names that `masker` knows may be fewer than when the print was
+/// made, so the hash need not come out of it again.
+pub(crate) fn wordings(
+    part: &Alternative,
+    print: &TextPrint,
+    masker: &Masker,
+) -> Option<Vec<(u64, Sentence)>> {
+    let sentences = masker.sentences(&part.text).list;
+    let hashes = print.sentences.iter().copied();
+    (sentences.len() == print.sentences.len()).then(|| hashes.zip(sentences).collect())
+}
+
+fn print_of(part: &Alternative, party: &Party, sentences: &Sentences) -> TextPrint {
+    let mut shown = BTreeMap::new();
     for picture in part.pictures.iter().take(MAX_PARTS) {
-        *pictures.entry(picture_mask(picture)).or_insert(0) += 1;
+        *shown.entry(pictures::mask(picture)).or_insert(0) += 1;
     }
     let mut link_domains: Vec<String> = part
         .links
@@ -74,15 +102,30 @@ fn print_of(part: &Alternative, party: &Party, masker: &Masker) -> TextPrint {
         key: TextKey(String::new()),
         party: party.clone(),
         subject_mask: String::new(),
-        sentences: sentences
-            .masks
+        sender_name: String::new(),
+        repeated: sentences
+            .list
             .iter()
-            .map(|mask| short_hash(mask))
+            .filter(|sentence| sentence.count > 1)
+            .map(|sentence| (short_hash(&sentence.mask), sentence.count))
             .collect(),
-        pictures: pictures.into_iter().collect(),
+        sentences: sentences
+            .list
+            .iter()
+            .map(|sentence| short_hash(&sentence.mask))
+            .collect(),
+        alone: sentences
+            .list
+            .iter()
+            .filter(|sentence| sentence.mask != sentence.alone)
+            .map(|sentence| (short_hash(&sentence.mask), short_hash(&sentence.alone)))
+            .collect(),
+        pictures: shown.into_iter().collect(),
         link_domains,
         file_types: Vec::new(),
         picture_sizes: Vec::new(),
+        units: Vec::new(),
+        asking: Vec::new(),
         is_complete: part.is_complete
             && sentences.is_complete
             && part.pictures.len() <= MAX_PARTS
@@ -91,23 +134,26 @@ fn print_of(part: &Alternative, party: &Party, masker: &Masker) -> TextPrint {
 }
 
 /// Everything that is compared goes into the key, also pictures, link domains
-/// and files. So an equal key is the whole match of specification 5.5, and a
-/// decision needs no second look at a stored example.
-fn key_of(print: &TextPrint) -> TextKey {
+/// and files. The name of a text is a little wider than the match of the quiet
+/// gate: a short line stands without the ones before it. Both keep "0 errors"
+/// and "3 errors" apart, so no decision reaches from one to the other.
+fn key_of(print: &TextPrint, sentences: &Sentences) -> TextKey {
     let party = match &print.party {
         Party::Organisation(id) => format!("o:{}", id.as_str()),
         Party::Person(address) => format!("p:{address}"),
     };
     let mut digest = Fields::new();
-    digest.add("text 1");
+    digest.add("text 3");
     digest.add(match print.part {
         letter_core::AlternativeKind::Plain => "plain",
         letter_core::AlternativeKind::Html => "html",
     });
     digest.add(&party);
     digest.add(&print.subject_mask);
-    digest.list(print.sentences.iter().map(u64::to_string));
-    digest.list(print.pictures.iter().map(|(mask, n)| format!("{n} {mask}")));
+    let mut known = HashSet::new();
+    let alone = sentences.list.iter().map(|sentence| &sentence.alone);
+    digest.list(alone.filter(|mask| known.insert(*mask)));
+    digest.list(pictures::names(&print.pictures));
     digest.list(print.link_domains.iter().cloned());
     digest.list(print.file_types.iter().cloned());
     TextKey(digest.finish())
@@ -117,16 +163,12 @@ fn key_of(print: &TextPrint) -> TextKey {
 /// to be called a changed version of it. Never enough to lower a mail.
 pub(crate) fn resembles(text: &TextPrint, decided: &TextPrint) -> bool {
     let has_words = decided.subject_mask.chars().any(char::is_alphabetic);
-    if has_words && text.subject_mask == decided.subject_mask {
+    if has_words && loosened(&text.subject_mask) == loosened(&decided.subject_mask) {
         return true;
     }
-    let present: HashSet<_> = text.sentences.iter().collect();
-    let shared = decided
-        .sentences
-        .iter()
-        .filter(|sentence| present.contains(sentence))
-        .count();
-    shared > 0 && shared * 100 >= decided.sentences.len() * ALIKE_PERCENT
+    let decided = decided.wording();
+    let shared = text.wording().intersection(&decided).count();
+    shared > 0 && shared * 100 >= decided.len() * ALIKE_PERCENT
 }
 
 /// Attached pictures and those that stand in the page.
@@ -188,20 +230,6 @@ fn short_hash(sentence: &str) -> u64 {
     hash.iter()
         .take(8)
         .fold(0, |sum, byte| (sum << 8) | u64::from(*byte))
-}
-
-fn picture_mask(address: &str) -> String {
-    let address = address.trim();
-    if address.starts_with("cid:") || address.starts_with("data:") {
-        // Embedded pictures get a new name in every mail; their number stays.
-        return address.split(':').next().unwrap_or_default().to_owned();
-    }
-    let path = address
-        .split_once("://")
-        .and_then(|(_, rest)| rest.split_once('/'))
-        .map_or("", |(_, path)| path);
-    let path = PICTURE_ID.replace_all(within(path, 500), "#");
-    format!("{}/{path}", link_domain(address))
 }
 
 fn file_type(file: &Attachment) -> String {

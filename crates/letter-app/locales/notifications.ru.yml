@@ -43,9 +43,9 @@ alert:
   not_read_since: 'с %{since}'
   digest:
     needs_me:
-      one: '%{count} за вами'
-      few: '%{count} за вами'
-      many: '%{count} за вами'
+      one: '%{count} за мной'
+      few: '%{count} за мной'
+      many: '%{count} за мной'
     unclear:
       one: '%{count} непонятное'
       few: '%{count} непонятных'

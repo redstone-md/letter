@@ -58,6 +58,10 @@ pub struct Palette {
     pub compose_hover: Hsla,
     /// Notes and tooltips that float for a moment.
     pub note: Hsla,
+    /// The bar below a list about its ticked rows, and what is written on it.
+    pub bulk: Hsla,
+    pub on_bulk: Hsla,
+    pub bulk_muted: Hsla,
 
     /// Dims the page behind a dialog.
     pub scrim: Hsla,
@@ -105,6 +109,9 @@ macro_rules! each_color {
             compose,
             compose_hover,
             note,
+            bulk,
+            on_bulk,
+            bulk_muted,
             scrim,
             shadow
         )
@@ -178,6 +185,13 @@ impl From<&Theme> for Palette {
         let desk_text = hex(theme.sidebar_text.unwrap_or(theme.text));
         // A theme without desk colours may have a pale one.
         let desk_is_pale = desk.l > 0.5;
+        let compose = or(theme.compose, under_white(accent));
+        let bulk = or(theme.selection_bar, under_white(desk));
+        let on_bulk = if desk_is_pale {
+            gpui::white()
+        } else {
+            desk_text
+        };
         Self {
             surface,
             raised: hex(theme.raised),
@@ -220,9 +234,12 @@ impl From<&Theme> for Palette {
             } else {
                 color(0x9d_b8_ff)
             },
-            compose: color(0x35_63_ea),
-            compose_hover: color(0x46_72_f0),
-            note: color(0x2b_3f_86),
+            compose,
+            compose_hover: mix(compose, gpui::white(), 0.08),
+            note: or(theme.note, under_white(accent)),
+            bulk,
+            on_bulk,
+            bulk_muted: mix(on_bulk, bulk, 0.3),
             scrim: if is_dark {
                 color(0x04_07_14).opacity(0.6)
             } else {
@@ -234,6 +251,14 @@ impl From<&Theme> for Palette {
                 color(0x0b_12_30)
             },
         }
+    }
+}
+
+/// The same hue, dark enough for white words on it.
+fn under_white(color: Hsla) -> Hsla {
+    Hsla {
+        l: color.l.min(0.32),
+        ..color
     }
 }
 

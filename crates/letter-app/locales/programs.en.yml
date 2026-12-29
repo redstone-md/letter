@@ -1,0 +1,33 @@
+_version: 1
+programs:
+  title: "Connected programs"
+  serve: "Let programs read mail"
+  serve_hint: "The program you connect can read this mail and may send it to its own provider. It cannot change, send or decide anything."
+  accounts: "Accounts that programs may read"
+  none: "No account is ticked, so programs get no mail."
+  others: "Programs read only the ticked accounts."
+  security: "Codes and security mail too"
+  security_hint: "One-time codes, sign-ins and passwords. Without the tick Letter leaves them out, and mail it has not looked at yet."
+  connect: "Connect a program"
+  connect_hint: "Give the program this command. It works with every program that speaks MCP."
+  copy: "Copy the command"
+  copied: "Command copied"
+  log: "What programs read"
+  log_hint: "One line for each program and day, kept for a year."
+  log_note: "The name is the one that the program gives itself."
+  log_empty: "No program has read mail yet"
+  log_reading: "Reading the list"
+  log_failed: "The list could not be read"
+  again: "Read again"
+  searches:
+    one: "%{count} search"
+    few: "%{count} searches"
+    many: "%{count} searches"
+  mails:
+    one: "%{count} message read"
+    few: "%{count} messages read"
+    many: "%{count} messages read"
+  gone:
+    one: "%{count} removed account"
+    few: "%{count} removed accounts"
+    many: "%{count} removed accounts"

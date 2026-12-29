@@ -2,7 +2,11 @@
 
 use letter_core::SectionKind;
 
-use super::{findings::Found, lexicon::Lexicon, zones::Zone};
+use super::{
+    findings::Found,
+    lexicon::{Lexicon, Topic},
+    zones::Zone,
+};
 use crate::{
     domain::structure::fault,
     model::finding::{Finding, Loss, What},
@@ -31,4 +35,20 @@ pub fn faults(lexicon: &Lexicon, zones: &[Zone<'_>], is_over: bool) -> Vec<Findi
         found.findings
     })
     .collect()
+}
+
+/// "We have told the customer. You don't have to do anything." With an "if" in
+/// the sentence it is no promise.
+pub fn needs_nothing(lexicon: &Lexicon, zones: &[Zone<'_>]) -> bool {
+    let mut new = zones.iter().filter(|zone| zone.is_new_text());
+    new.any(|zone| {
+        let text = &zone.text;
+        let conditions = lexicon.find(Topic::Condition, text);
+        lexicon.find(Topic::NoAction, text).iter().any(|words| {
+            let sentence = text.sentence_of(*words);
+            !conditions
+                .iter()
+                .any(|condition| text.sentence_of(*condition) == sentence)
+        })
+    })
 }

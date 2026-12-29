@@ -8,19 +8,21 @@ use letter_settings::MailMode;
 use rust_i18n::t;
 
 use super::{
-    Compose, Search, ToggleSidebar,
+    Compose, ToggleSidebar,
     nav_row::{NavRow, RowKind, Trailing},
     title_bar::TITLE_BAR,
     window_frame::{LEADING_SPACE, draggable},
 };
 use crate::{
-    mail::SEARCH_CONTEXT,
+    command::OpenCommand,
+    journal::JOURNAL,
+    mail::groups::GROUPS,
     session::{Page, Session},
     shared::{
         keys::shortcut,
         motion::quick,
         palette::Palette,
-        ui::{IconButton, IconName, TextField, Tooltip, TypeScale, dp, focus_ring, icon},
+        ui::{IconButton, IconName, Tooltip, TypeScale, dp, focus_ring, icon, inner_ring},
     },
 };
 
@@ -32,8 +34,6 @@ const RAIL: f32 = 56.;
 /// they can be trusted.
 pub struct Sidebar {
     pub(super) session: Entity<Session>,
-    /// The same field as in the list, which shows it when this is a rail.
-    search: Entity<TextField>,
     /// Groups the user opened or closed; `None` is all accounts together.
     folds: HashMap<Option<AccountId>, bool>,
 }
@@ -44,16 +44,10 @@ pub fn sidebar_width(session: &Session) -> f32 {
 }
 
 impl Sidebar {
-    pub fn new(
-        session: Entity<Session>,
-        search: Entity<TextField>,
-        cx: &mut Context<Self>,
-    ) -> Self {
+    pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
         cx.observe(&session, |_, _, cx| cx.notify()).detach();
-        cx.observe(&search, |_, _, cx| cx.notify()).detach();
         Self {
             session,
-            search,
             folds: HashMap::new(),
         }
     }
@@ -113,12 +107,14 @@ impl Sidebar {
             .child(div().occlude().child(fold))
     }
 
-    fn search_field(&self, cx: &Context<Self>) -> Stateful<Div> {
+    /// Opens the command field.
+    fn search_button(cx: &Context<Self>) -> Stateful<Div> {
         let palette = Palette::of(cx);
-        let is_empty = self.search.read(cx).text().is_empty();
+        let label = SharedString::from(t!("command.field").into_owned());
         div()
             .id("search")
-            .key_context(SEARCH_CONTEXT)
+            .role(gpui::Role::Button)
+            .aria_label(label)
             .flex_1()
             .min_w_0()
             .h(dp(32.))
@@ -129,18 +125,19 @@ impl Sidebar {
             .rounded(px(7.))
             .bg(palette.desk_text.opacity(0.08))
             .hover(|style| style.bg(palette.desk_text.opacity(0.125)))
-            .on_click(|_, window, cx| window.dispatch_action(Box::new(Search), cx))
+            .tab_index(0)
+            .focus_visible(|style| style.shadow(inner_ring(palette.desk_focus)))
+            .on_click(|_, window, cx| window.dispatch_action(Box::new(OpenCommand), cx))
             .child(icon(IconName::Search, dp(16.), palette.desk_muted))
-            .child(div().flex_1().min_w_0().child(self.search.clone()))
-            .when(is_empty, |this| {
-                this.child(
-                    div()
-                        .flex_none()
-                        .type_note()
-                        .text_color(palette.desk_muted)
-                        .child(shortcut("F")),
-                )
-            })
+            .text_color(palette.desk_muted)
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .truncate()
+                    .child(t!("command.search").into_owned()),
+            )
+            .child(div().flex_none().type_note().child(shortcut("K")))
     }
 
     fn compose_button(cx: &Context<Self>) -> Stateful<Div> {
@@ -169,15 +166,22 @@ impl Sidebar {
     /// The three views, with a mark that glides to the current one.
     fn views(&self, is_rail: bool, window: &Window, cx: &Context<Self>) -> Div {
         let session = self.session.read(cx);
-        let current = (session.shows_mail() || session.shows_attention()).then(|| {
-            if session.shows_attention() || session.is_at_place() {
-                0
-            } else if session.is_messenger() {
-                2
-            } else {
-                1
-            }
-        });
+        // It is opened from Now and leads back there.
+        let is_below_now = matches!(session.page, Page::Area(JOURNAL));
+        // Repeated mail is Mail put together.
+        let is_grouped = session.page == Page::Area(GROUPS);
+        let current =
+            (session.shows_mail() || session.shows_attention() || is_below_now || is_grouped).then(
+                || {
+                    if session.shows_attention() || session.is_at_place() || is_below_now {
+                        0
+                    } else if session.is_messenger() && !is_grouped {
+                        2
+                    } else {
+                        1
+                    }
+                },
+            );
         let waiting = session.waiting_cases().unwrap_or_default();
         let row = |index: usize, symbol, label: String| {
             NavRow::new(
@@ -242,13 +246,13 @@ impl Render for Sidebar {
             .mt(dp(4.))
             .mb(dp(12.))
             .when(is_rail, |this| {
-                let search = IconButton::new("search", IconName::Search, t!("action.search"))
-                    .key(shortcut("F"))
+                let open = IconButton::new("search", IconName::Search, t!("command.field"))
+                    .key(shortcut("K"))
                     .on_desk()
-                    .on_click(|_, window, cx| window.dispatch_action(Box::new(Search), cx));
-                this.flex_col().items_center().child(search)
+                    .on_click(|_, window, cx| window.dispatch_action(Box::new(OpenCommand), cx));
+                this.flex_col().items_center().child(open)
             })
-            .when(!is_rail, |this| this.child(self.search_field(cx)))
+            .when(!is_rail, |this| this.child(Self::search_button(cx)))
             .child(Self::compose_button(cx));
         div()
             .w(dp(sidebar_width(session)))

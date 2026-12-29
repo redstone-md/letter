@@ -7,12 +7,13 @@ use super::{
     MailStore,
     data_file::{DataFile, is_damage},
     log::{keep_a_log, remember_statements},
+    pending::Pending,
 };
 use crate::domain::error::MailError;
 
 const SCHEMA: &str = include_str!("schema.sql");
 const TRIGGERS: &str = include_str!("triggers.sql");
-const SCHEMA_VERSION: i64 = 9;
+const SCHEMA_VERSION: i64 = 11;
 /// The cache is the largest part of the memory that a store holds. The log grows
 /// to 32 MB before it is written into the file, so that a page which changes
 /// again and again is written there once.
@@ -50,7 +51,7 @@ impl MailStore {
             }
         };
         let was_rebuilt = opened.is_none();
-        let (writer, reader) = match opened {
+        let [writer, reader, lister, searcher] = match opened {
             Some(connections) => connections,
             None => {
                 file.put_aside(DAMAGED).map_err(MailError::Directory)?;
@@ -60,10 +61,13 @@ impl MailStore {
         Ok(Self {
             writer: Mutex::new(writer),
             reader: Some(Mutex::new(reader)),
+            lister: Some(Mutex::new(lister)),
+            searcher: Some(Mutex::new(searcher)),
             file: Some(file),
             was_rebuilt,
             damage: Notify::new(),
             analysis: Mutex::default(),
+            pending: Pending::default(),
         })
     }
 
@@ -71,10 +75,13 @@ impl MailStore {
         Ok(Self {
             writer: Mutex::new(prepare(Connection::open_in_memory()?)?),
             reader: None,
+            lister: None,
+            searcher: None,
             file: None,
             was_rebuilt: false,
             damage: Notify::new(),
             analysis: Mutex::default(),
+            pending: Pending::default(),
         })
     }
 
@@ -85,13 +92,18 @@ impl MailStore {
     }
 }
 
-pub(super) fn connect(path: &Path) -> rusqlite::Result<(Connection, Connection)> {
+/// One that writes, and three that read: for all work, for lists and for searches.
+pub(super) fn connect(path: &Path) -> rusqlite::Result<[Connection; 4]> {
     let writer = prepare(Connection::open(path)?)?;
-    let reader = Connection::open(path)?;
-    reader.execute_batch(SETTINGS)?;
-    remember_statements(&reader);
-    reader.pragma_update(None, "query_only", true)?;
-    Ok((writer, reader))
+    Ok([writer, read_only(path)?, read_only(path)?, read_only(path)?])
+}
+
+fn read_only(path: &Path) -> rusqlite::Result<Connection> {
+    let connection = Connection::open(path)?;
+    connection.execute_batch(SETTINGS)?;
+    remember_statements(&connection);
+    connection.pragma_update(None, "query_only", true)?;
+    Ok(connection)
 }
 
 fn prepare(mut connection: Connection) -> rusqlite::Result<Connection> {

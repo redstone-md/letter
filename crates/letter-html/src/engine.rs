@@ -2,11 +2,12 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use blitz_dom::FontContext;
 
-use crate::threads::Threads;
+use crate::{patience::Patience, threads::Threads};
 
 /// What all pages share: threads, system fonts and the bundled ones.
 pub struct PageEngine {
     pub(crate) threads: Threads,
+    pub(crate) patience: Patience,
     bundled: Vec<Vec<u8>>,
     /// Finding system fonts takes a moment, so it waits for the first page.
     context: Mutex<Option<FontContext>>,
@@ -16,6 +17,7 @@ impl PageEngine {
     pub fn new(bundled: Vec<Vec<u8>>) -> Arc<Self> {
         Arc::new(Self {
             threads: Threads::new(),
+            patience: Patience::default(),
             bundled,
             context: Mutex::new(None),
         })

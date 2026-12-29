@@ -28,10 +28,11 @@ pub const OF_CASE: [Change; 4] = [
 ];
 
 /// For any other mail.
-pub const OF_MAIL: [Change; 4] = [
+pub const OF_MAIL: [Change; 5] = [
     Change::Decision(Decision::NeedsMe),
     Change::AlwaysForward,
     Change::Decision(Decision::StayVisible),
+    Change::Decision(Decision::Quiet),
     Change::Decision(Decision::Spam),
 ];
 
@@ -59,6 +60,7 @@ impl Change {
             Self::Decision(Decision::StayVisible) => &prospect.visible,
             Self::Decision(Decision::Spam) => &prospect.spam,
             Self::AlwaysForward | Self::NotACase => &prospect.text,
+            Self::Decision(Decision::Quiet) => return t!("why.preview").into_owned(),
             Self::OtherDate => return t!("why.this_case").into_owned(),
             Self::Decision(_) => &None,
         };

@@ -25,14 +25,14 @@ const CODE: &str = r"\b(?:code|kód|kod|код)";
 const NUMBER: &str = r"\b(?P<number>\d{4,8}|\d{3}[ -]\d{3})\b";
 
 /// The number is a price, an amount or something else that is counted.
-static COUNTED: LazyLock<Regex> = LazyLock::new(|| {
+pub(super) static COUNTED: LazyLock<Regex> = LazyLock::new(|| {
     compile(
         r"^(?:[.,]\d|\s*(?:%|€|\$|£|₽|₴|kč|czk|eur|usd|gbp|руб|rub|грн|uah|zł|pln|bod|бал|point))",
     )
 });
 
 /// Codes that belong to a parcel, an article or a place.
-static OTHER_CODE: LazyLock<Regex> = LazyLock::new(|| {
+pub(super) static OTHER_CODE: LazyLock<Regex> = LazyLock::new(|| {
     compile(
         r"\b(?:postal|post|zip|order|product|item|article|promo\w*|discount|voucher|coupon|area|country|error|bank|sort|vat|tax|zboží|výrobk\w*|objednávk\w*|slevov\w*|psč|poštovn\w*|chyb\w*|товар\w*|заказ\w*|замовленн\w*|промо\w*|скидк\w*|знижк\w*|почтов\w*|поштов\w*|ошибк\w*|помилк\w*|кодекс\w*|налогов\w*|податков\w*)\b",
     )
@@ -42,7 +42,7 @@ static OTHER_CODE: LazyLock<Regex> = LazyLock::new(|| {
 /// have many. Beyond this size they are found anew.
 const STATES: usize = 256 * 1024;
 
-fn compile(pattern: &str) -> Regex {
+pub(super) fn compile(pattern: &str) -> Regex {
     let pattern = format!("(?i){pattern}");
     let mut builder = RegexBuilder::new(&pattern);
     builder.dfa_size_limit(STATES);
@@ -82,6 +82,13 @@ pub fn one_time_code(text: &str) -> Option<&str> {
 
 static AUTHORISES: LazyLock<Regex> = LazyLock::new(|| compile(AUTH));
 
-fn is_year(number: &str) -> bool {
+pub(super) fn is_year(number: &str) -> bool {
     number.len() == 4 && (number.starts_with("19") || number.starts_with("20"))
+}
+
+/// Builds the patterns, which takes longer than reading a mail.
+pub(crate) fn prepare() {
+    for pattern in [&NAMED, &LEADING, &COUNTED, &OTHER_CODE, &AUTHORISES] {
+        LazyLock::force(pattern);
+    }
 }

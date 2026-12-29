@@ -1,12 +1,16 @@
 //! What the background work needs: the files, the servers and a way to tell.
 
-use std::sync::Arc;
+use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
 use futures::channel::mpsc::UnboundedSender;
 use letter_accounts::{Account, AccountId, AccountRepository};
+use letter_attention::RunLog;
 use letter_mail::MessageId;
-use tokio::task::spawn_blocking;
+use tokio::{
+    task::spawn_blocking,
+    time::{MissedTickBehavior, interval},
+};
 
 use super::{Desk, DeskEvent, Fault};
 use crate::app::gateway::MailGateway;
@@ -92,6 +96,16 @@ impl Crew {
             Ok(())
         })
         .await;
+    }
+
+    /// Notes every minute that Letter is running, until it is dropped.
+    pub async fn beat(self, minute: Duration) {
+        let mut minutes = interval(minute);
+        minutes.set_missed_tick_behavior(MissedTickBehavior::Delay);
+        loop {
+            minutes.tick().await;
+            self.blocking(|desk| Ok(desk.work.alive(Utc::now())?)).await;
+        }
     }
 
     /// Runs work on the files. An error is told and does not end the rest.

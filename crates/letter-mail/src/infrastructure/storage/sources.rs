@@ -5,7 +5,7 @@ use super::{
     contents::insert_content,
     derived::{now, preview},
     html::insert_html,
-    search::index_text,
+    search::index_message,
 };
 use crate::domain::{
     error::MailError,
@@ -140,7 +140,7 @@ fn fill(
         insert_html(connection, id.0, html)?;
     }
     insert_content(connection, id.0, message)?;
-    index_text(connection, id.0, account, &subject, message)
+    index_message(connection, id.0, account, &subject, message)
 }
 
 fn insert_source(connection: &Connection, id: MessageId, raw: &[u8]) -> rusqlite::Result<()> {

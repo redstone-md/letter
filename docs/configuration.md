@@ -32,16 +32,20 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | Key | Default | Meaning |
 |---|---|---|
 | `mode` | `"mail"` | `"mail"` or `"messenger"` |
-| `mcp-server` | `false` | Allows `letter mcp` to serve mail |
+| `mcp-server` | `false` | Allows `letter mcp` to serve mail of the accounts below |
+| `programs.accounts` | `[]` | Main addresses of the accounts that connected programs may read; empty for none |
+| `programs.security-mail` | `false` | Serves them one-time codes and mail about sign-ins too |
 | `appearance.theme` | `"airmail"` | Theme id: its file name without `.toml` |
 | `appearance.density` | `"compact"` | Or `"comfortable"`, with higher rows |
 | `appearance.layout` | `"list"` | `"list"` opens a message over the list, `"split"` beside it |
+| `appearance.shows-quiet` | `false` | Shows quiet mail one by one in the list of all mailboxes, not as a line for each day |
 | `appearance.narrow-sidebar` | `false` | Shows the sidebar as a column of icons |
 | `appearance.folded-shelf` | `false` | Leaves only the numbers of the shelf below Now |
 | `appearance.animations` | `true` | Moving and fading interface parts |
 | `appearance.font-size` | `14.0` | Base text size in pixels |
 | `appearance.language` | the system's | `"en"` or `"ru"` |
 | `spam.threshold` | `0.95` | Score from 0 to 1 that counts as spam. Such mail stands under Spam in Letter; nothing moves on the server |
+| `reading.always-text` | `false` | Opens HTML messages as text |
 | `pictures.show-always` | `false` | Loads pictures from the internet without asking, except in spam |
 | `pictures.trusted-senders` | `[]` | Addresses whose pictures are always loaded, except in spam |
 | `notifications.digest-times` | `["08:30", "13:00", "17:00"]` | When what did not ring is told together; empty for never |
@@ -51,9 +55,12 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `notifications.keep-watching` | not set | Whether Letter goes on without its window; asked when it is first closed |
 | `notifications.digest-only` | `[]` | Domains of organisations whose less urgent mail waits for the digest |
 | `writing.main-address` | not set | Address that new mail leaves from; not set uses the first mailbox |
+| `writing.signs-answers` | `true` | Replies carry the signature of their address |
+| `writing.awaits-answers` | `true` | A letter with a question comes back if nobody answers; changed for each letter above "Send" |
 | `start.date` | not set | Unread mail from before this day, such as `"2026-12-28"`, stays in Mail and Search but does not count; not set counts everything |
 | `start.first-look` | not set | The day on which the first look took the place of Now; set with the first mailbox, removed by its buttons |
 | `notifications.is-checked` | `false` | You answered whether you saw and heard an alert |
+| `sending.undo-seconds` | `10` | How long a letter waits after "Send", `0` for not at all |
 | `sign-in.microsoft-client-id` | `""` | [Client ID](domains/accounts.md#registering-letter) for Microsoft; empty uses the built-in one |
 | `sign-in.google-client-id`, `sign-in.google-client-secret` | `""` | The same for Google |
 | `modules.enabled` | `[]` | Ids of enabled modules |
@@ -75,7 +82,7 @@ The Accounts page writes one `[[accounts]]` for each mailbox. These keys may be 
 
 ## Themes
 
-A theme is a TOML file with a name, a kind and 13 colours. Eleven more are
+A theme is a TOML file with a name, a kind and 13 colours. Fourteen more are
 optional; Letter derives them when they are missing:
 
 - `sidebar`, `sidebar-end`, `sidebar-text`, `sidebar-muted` and
@@ -85,6 +92,10 @@ optional; Letter derives them when they are missing:
   and `quiet` the least important marks.
 - `accent-hover` is the accent colour under the pointer, and
   `signal-background` lies behind a fault.
+- `compose` fills the button that begins a letter, `note` the short notes that
+  offer to undo, and `selection-bar` the bar about the ticked rows. Their words
+  are pale, so they need a dark colour. Without them Letter takes the accent
+  and the colour of the desk.
 
 Copy one of
 [the built-in themes](../crates/letter-settings/themes) into `themes/`, change
@@ -98,7 +109,7 @@ it and restart Letter. A broken theme is reported and skipped.
 | `letter --background` | Starts without a window, with an icon beside the clock; used when Letter starts with the computer |
 | `letter --demo` | Sample mail, without alerts and without a second start |
 | `letter dry-run` | Tries the rules on your real mail and writes a report, see [its options](getting-started.md#dry-run) |
-| `letter mcp` | Serves local mail to an AI client, read-only, see [modules](domains/modules.md#letter-as-an-mcp-server). `mcp-server` must be on |
+| `letter mcp` | Serves mail of the ticked accounts to a connected program, read-only, see [modules](domains/modules.md#letter-as-an-mcp-server). "Let programs read mail" (`mcp-server`) must be on |
 
 ## Environment variables
 

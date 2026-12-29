@@ -2,7 +2,10 @@
 
 use letter_attention::ReturnItem;
 
-use super::{super::Command, *};
+use super::{
+    super::{Command, Move},
+    *,
+};
 
 const CASE: &str = "Complaint [Ticket#417]";
 
@@ -52,7 +55,11 @@ fn undo_finds_a_mail_that_was_stored_anew_in_another_folder() {
     desk.decisions.undo(&receipt).expect("taken back");
 
     assert_eq!(there.standing(&bench.store).expect("read"), None);
-    let back = there.clone().back();
+    let back = Move {
+        from: there.to,
+        to: there.from,
+        key: key.clone(),
+    };
     assert_eq!(back.standing(&bench.store).expect("read"), Some(copy));
 
     let account = AccountId::from_address(ME);

@@ -1,12 +1,17 @@
 //! The main window: the sidebar, lists, the open conversation and what floats above.
 
 mod actions;
+mod area_views;
 mod folder_tree;
 mod go_panel;
 mod key_guard;
+mod key_watch;
+mod letters;
 mod nav_row;
+mod outbox_line;
 mod pages;
 mod presence;
+mod pulse;
 mod safety_line;
 mod sidebar;
 mod status_line;
@@ -20,9 +25,10 @@ mod window_frame;
 
 pub use actions::{
     Archive, CancelGo, Compose, Delete, Dismiss, Done, FocusNext, FocusPrevious, GoToTop,
-    JudgeSpam, Later, NeedsMe, Next, NoAction, OpenCurrent, OpenFound, OpenPanel, PageDown, PageUp,
-    Previous, Reply, Search, ShowAccounts, ShowDrafts, ShowLater, ShowMail, ShowMessenger, ShowNow,
+    JudgeSpam, Later, NeedsMe, Next, NoAction, OpenCurrent, OpenPanel, PageDown, PageUp, Previous,
+    Reply, Search, ShowAccounts, ShowFirstLook, ShowLater, ShowMail, ShowMessenger, ShowNow,
     ShowSettings, ShowUnclear, StayVisible, Synchronize, ToggleSidebar, ToggleStar, Undo, Why,
 };
+pub use key_guard::Words;
 pub use sidebar::sidebar_width;
 pub use view::{KEY_CONTEXT, Workspace};

@@ -70,7 +70,8 @@ impl Reader {
 
     /// Whether the message is shown as a page that does not have these words.
     pub(super) fn hides_words(&self, message: MessageId, id: MarkId, cx: &App) -> bool {
-        let letter = self.letters.page_of(message);
+        let letter = self.letters.open_page(message);
+        let letter = letter.filter(|_| !self.shows_text(message, cx));
         letter.is_some_and(|letter| letter.read(cx).lacks(id))
     }
 

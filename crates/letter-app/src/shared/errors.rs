@@ -5,23 +5,19 @@ use letter_modules::ModuleError;
 use letter_work::WorkError;
 use rust_i18n::t;
 
-use crate::app::triage::Fault;
+use crate::app::{dispatch::ActLost, triage::Fault};
 
-/// A move that failed. When the server refused it, the mail is where it was.
-#[derive(Debug, thiserror::Error)]
-#[error(transparent)]
-pub struct NotMoved(#[from] pub MailError);
-
-/// Explains an error in the user's language. Rare technical errors keep their
-/// English text, which is also what a bug report needs.
+/// Explains an error in the user's language. Behind a frame in that
+/// language rare technical errors keep their English text, which is also what a
+/// bug report needs.
 pub fn describe(error: &anyhow::Error) -> String {
     if is_disk_full(error.as_ref()) {
         return t!("error.disk_full").into_owned();
     }
     let known = if let Some(error) = error.downcast_ref::<MailError>() {
         describe_mail(error)
-    } else if let Some(NotMoved(error)) = error.downcast_ref::<NotMoved>() {
-        describe_move(error)
+    } else if error.is::<ActLost>() {
+        Some(t!("error.act_lost").into_owned())
     } else if let Some(error) = error.downcast_ref::<CredentialError>() {
         describe_credential(error)
     } else if let Some(error) = error.downcast_ref::<SecretError>() {
@@ -32,19 +28,12 @@ pub fn describe(error: &anyhow::Error) -> String {
         describe_module(error)
     } else if let Some(error) = error.downcast_ref::<Fault>() {
         describe_fault(error)
+    } else if let Some(error) = error.downcast_ref::<PortError>() {
+        describe_port(error)
     } else {
         None
     };
-    known.unwrap_or_else(|| error.to_string())
-}
-
-fn describe_move(error: &MailError) -> Option<String> {
-    match error {
-        MailError::Busy { reason, .. } | MailError::Refused(reason) => {
-            Some(t!("error.not_moved", reason = reason).into_owned())
-        }
-        _ => describe_mail(error),
-    }
+    known.unwrap_or_else(|| t!("error.technical", reason = error).into_owned())
 }
 
 fn describe_mail(error: &MailError) -> Option<String> {
@@ -67,6 +56,17 @@ fn describe_mail(error: &MailError) -> Option<String> {
         MailError::InvalidDraft(reason) => t!("error.draft", reason = reason),
         MailError::NotOnServer => t!("error.not_on_server"),
         MailError::Credential(error) => return describe_credential(error),
+        MailError::Port(error) => return describe_port(error),
+        MailError::NotUndoable => t!("error.not_undoable"),
+        MailError::OnlyByUser => t!("error.only_by_user"),
+        MailError::AlreadyPosted(_) => t!("error.already_posted"),
+        MailError::Interrupted => t!("error.interrupted"),
+        MailError::MessageNotFound(_) => t!("error.message_gone"),
+        MailError::UnknownFolder(name) => t!("error.no_folder", name = name),
+        MailError::FolderNotFound(role) => {
+            let name = t!(format!("folder.{}", role.as_str()));
+            t!("error.no_folder", name = name)
+        }
         _ => return None,
     };
     Some(text.into_owned())
@@ -121,32 +121,20 @@ fn describe_module(error: &ModuleError) -> Option<String> {
 fn describe_fault(error: &Fault) -> Option<String> {
     match error {
         Fault::Mail(error) => describe_mail(error),
-        Fault::Port(PortError::ReadOnly { needed })
-        | Fault::Work(WorkError::ReadOnly { needed }) => {
+        Fault::Port(error) => describe_port(error),
+        Fault::Work(WorkError::ReadOnly { needed }) => {
             Some(t!("error.newer_program", version = needed).into_owned())
         }
-        Fault::Port(PortError::Unavailable(reason)) => {
-            Some(t!("error.store", reason = reason).into_owned())
-        }
         Fault::Work(reason) => Some(t!("error.store", reason = reason).into_owned()),
-        Fault::Port(PortError::NotFound(_)) | Fault::Storage(_) => None,
+        Fault::Storage(_) => None,
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_refused_move_says_where_the_mail_is_in_the_words_of_the_server() {
-        let full = MailError::Busy {
-            kind: FailureKind::MailboxFull,
-            reason: "mailbox is full".into(),
-        };
-        let text = describe(&NotMoved(full).into());
-        assert_eq!(
-            text,
-            "The mail stayed where it was. The mail server answered: mailbox is full"
-        );
-    }
+fn describe_port(error: &PortError) -> Option<String> {
+    let text = match error {
+        PortError::ReadOnly { needed } => t!("error.newer_program", version = needed),
+        PortError::Unavailable(reason) => t!("error.store", reason = reason),
+        PortError::NotFound(_) => return None,
+    };
+    Some(text.into_owned())
 }

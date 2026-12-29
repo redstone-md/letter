@@ -1,24 +1,38 @@
 //! The ports on SQLite, one file for each group of tables.
 
+mod access_log;
+mod acquaintances;
 mod affected;
+mod afterwards;
 mod alerts;
+mod approvals;
 mod case_changes;
 mod case_facts;
 mod cases;
 mod columns;
 mod decisions;
+pub(crate) mod distrust;
 mod drafts;
+pub(crate) mod early_drafts;
 mod health;
 mod history;
+mod incidents;
+pub(crate) mod job_journal;
+mod job_line;
+mod job_rows;
+mod jobs;
 mod kept;
 mod ledger;
 mod names;
 mod observations;
 mod organisations;
+mod outbox;
+mod people;
 mod reach;
 mod returns;
 mod run_log;
 mod senders;
 mod signals;
 pub(crate) mod snapshots;
+pub(crate) mod streams;
 mod unproven;

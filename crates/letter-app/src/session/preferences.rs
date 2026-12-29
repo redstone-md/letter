@@ -22,6 +22,8 @@ impl Session {
 
     pub fn set_layout(&mut self, layout: Layout, cx: &mut Context<Self>) {
         self.change_settings(cx, |settings| settings.appearance.layout = layout);
+        // Quiet mail folds in one of them only.
+        self.reload(cx);
     }
 
     pub fn toggle_sidebar(&mut self, cx: &mut Context<Self>) {

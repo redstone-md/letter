@@ -3,7 +3,7 @@
 use chrono::{DateTime, Datelike, Days, Local, NaiveTime, TimeDelta, Timelike, Utc, Weekday};
 
 use crate::{
-    session::attention::PATIENCE,
+    app::dispatch::PATIENCE,
     shared::calendar::{MORNING, local, working_days_after},
 };
 

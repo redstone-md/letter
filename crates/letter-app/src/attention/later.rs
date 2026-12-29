@@ -161,7 +161,7 @@ impl Render for LaterPage {
                 .role(gpui::Role::List)
                 .flex_1()
                 .min_h_0()
-                .child(self.smooth.wrap(rows)),
+                .child(self.smooth.wrap_faded(rows, Palette::of(cx).surface)),
         )
     }
 }

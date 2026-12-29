@@ -4,13 +4,14 @@ use std::sync::PoisonError;
 
 use chrono::{DateTime, Utc};
 use letter_attention::{
-    Act, Case, CaseState, ClosedBy, DecisionId, Ledger, PortError, ReturnItem, Returns, Target,
+    Act, Case, CaseState, ClosedBy, Decision, DecisionId, Ledger, MessageKey, PortError,
+    ReturnItem, Returns, Target,
 };
+use letter_spam::Verdict;
 
 use super::{
     Fault,
     command::{Command, Receipt},
-    consequences::JOURNAL,
     decisions::Decisions,
 };
 
@@ -72,8 +73,13 @@ impl Decisions {
             }
             None => self.comeback.end(&receipt.item, now)?,
         }
+        // The journal may have taken it back already, lesson and all.
+        let is_forgotten = match before.decisions.last() {
+            Some(id) => self.is_undone(*id)?,
+            None => false,
+        };
         self.work.undo_together(&before.decisions, now)?;
-        if let Some((key, verdict)) = &before.lesson
+        if let Some((key, verdict)) = before.lesson.as_ref().filter(|_| !is_forgotten)
             && let Some(id) = self.store.ids_of(key)?.first()
         {
             self.spam.forget(&self.store.message(*id)?, *verdict)?;
@@ -82,30 +88,87 @@ impl Decisions {
     }
 
     /// Takes back one line of the journal, also after a restart. A case that
-    /// was closed or put away with it needs me again.
+    /// was closed or put away with it needs me again. What went to a server
+    /// with it is for `Dispatch::moves_of`.
     pub fn undo_decision(&self, id: DecisionId) -> Result<(), Fault> {
         let _turn = self.turn.lock().unwrap_or_else(PoisonError::into_inner);
         let now = Utc::now();
-        let lines = self.work.journal(JOURNAL)?;
-        let line = lines.into_iter().find(|line| line.id == id);
+        let line = self.work.decision_by_id(id)?;
         let line = line.ok_or_else(|| PortError::NotFound(format!("decision {}", id.0)))?;
+        if line.undone_at.is_some() {
+            return Ok(());
+        }
+        let agreement = self.agreement_in(&line)?;
         self.work.undo(id, now)?;
-        let target = line.content.target;
-        let item = match &target {
+        if let Some(agreement) = agreement {
+            return self.follow_withdrawal(&agreement, now);
+        }
+        let act = line.content.act;
+        let item = match &line.content.target {
             Target::Case(case) => {
                 if let Some(case) = self.work.case(*case)? {
-                    self.reopen(&case, line.content.act, now)?;
+                    self.reopen(&case, act, now)?;
                     self.repair.place_again(&case.messages)?;
                 }
                 Some(ReturnItem::Case(*case))
             }
-            Target::Mail(key) => Some(ReturnItem::Mail(key.clone())),
+            Target::Mail(key) => {
+                if act == Act::NeedsMe {
+                    self.end_made_case(key)?;
+                }
+                self.unlearn(&line, key)?;
+                Some(ReturnItem::Mail(key.clone()))
+            }
             _ => None,
         };
-        if let Some(item) = item.filter(|_| line.content.act == Act::Later) {
+        if let Some(item) = item.filter(|_| act == Act::Later) {
             self.comeback.end(&item, now)?;
         }
-        self.judge_again(&target, now)
+        self.judge_again(&line.content.target, now)
+    }
+
+    fn is_undone(&self, id: DecisionId) -> Result<bool, Fault> {
+        let line = self.work.decision_by_id(id)?;
+        Ok(line.is_some_and(|line| line.undone_at.is_some()))
+    }
+
+    /// The case that the user made of a mail goes with the decision, unless
+    /// other mail joined it. The rules open it again when they see one.
+    fn end_made_case(&self, key: &MessageKey) -> Result<(), Fault> {
+        let case = self.work.case_of(key)?;
+        let is_made = |case: &Case| {
+            case.state == CaseState::NeedsMe && case.messages.iter().all(|other| other == key)
+        };
+        if case.as_ref().is_some_and(is_made) {
+            self.work.detach(key)?;
+        }
+        Ok(())
+    }
+
+    /// The filter forgets what it learned with this decision. It learned only
+    /// from the last mail of those that were decided about at once.
+    fn unlearn(&self, line: &Decision, key: &MessageKey) -> Result<(), Fault> {
+        let verdict = match line.content.act {
+            Act::Spam => Verdict::Spam,
+            Act::NotSpam | Act::StayVisible => Verdict::Wanted,
+            _ => return Ok(()),
+        };
+        let next = self.work.decision_by_id(DecisionId(line.id.0 + 1))?;
+        let has_later = next.is_some_and(|next| {
+            next.at == line.at
+                && next.content.act == line.content.act
+                && matches!(next.content.target, Target::Mail(_))
+        });
+        if has_later {
+            return Ok(());
+        }
+        if let Some(id) = self.store.ids_of(key)?.first() {
+            let message = self.store.message(*id)?;
+            if !message.outgoing {
+                self.spam.forget(&message, verdict)?;
+            }
+        }
+        Ok(())
     }
 
     fn reopen(&self, case: &Case, act: Act, now: DateTime<Utc>) -> Result<(), Fault> {

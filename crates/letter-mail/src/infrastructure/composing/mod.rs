@@ -1,41 +1,105 @@
-use letter_accounts::Account;
+//! Turns drafts into messages that mail servers and other programs understand.
+
+mod body;
+mod draft_copy;
+mod embedding;
+mod files;
+mod html;
+mod look;
+mod original;
+mod own_copy;
+mod pictures;
+mod sameness;
+
+use letter_accounts::{Account, Identity};
 use letter_core::Address;
 use lettre::{
     Message,
-    message::{
-        Attachment, Body, Mailbox, MultiPart, SinglePart,
-        header::{ContentTransferEncoding, ContentType},
-    },
+    address::Envelope,
+    message::{Mailbox, header::MessageId},
 };
-use uuid::Uuid;
+use url::Host;
 
-use crate::domain::{draft::Draft, error::MailError, message::AttachedFile};
+pub use self::own_copy::DraftCopy;
+use self::{body::Text, files::Files};
+pub(crate) use self::{
+    draft_copy::{DraftVersion, version_digest},
+    original::without_blind_copies,
+    sameness::says_the_same,
+};
+use crate::domain::{
+    draft::{Draft, Original},
+    error::MailError,
+    outgoing::OutgoingMail,
+};
 
-/// Turns drafts into messages that mail servers understand.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct MimeComposer;
 
 impl MimeComposer {
-    /// The source of the message, as it would be sent.
+    /// The source of the message, as it would be sent. It names no blind copy.
     pub fn compose(self, account: &Account, draft: &Draft) -> Result<Vec<u8>, MailError> {
         Ok(Self::encode(account, draft)?.formatted())
     }
 
+    /// Encodes the message for good, for the outbox.
+    pub fn prepare(self, account: &Account, draft: &Draft) -> Result<OutgoingMail, MailError> {
+        let message = Self::encode(account, draft)?;
+        let envelope = message.envelope();
+        Ok(OutgoingMail {
+            rfc_id: rfc_id(&message)?,
+            subject: draft.subject.clone(),
+            sender: envelope.from().map(ToString::to_string).unwrap_or_default(),
+            recipients: envelope.to().iter().map(ToString::to_string).collect(),
+            blind_copies: draft.bcc.clone(),
+            raw: message.formatted(),
+        })
+    }
+
     pub(crate) fn encode(account: &Account, draft: &Draft) -> Result<Message, MailError> {
-        if draft.to.is_empty() {
+        if let Some(Original::Attached(message)) = &draft.original
+            && message.data.is_empty()
+        {
+            return Err(MailError::InvalidDraft(format!(
+                "\"{}\" has not been read yet",
+                message.name
+            )));
+        }
+        let mut recipients: Vec<lettre::Address> = Vec::new();
+        for recipient in draft.recipients() {
+            let recipient = mailbox(recipient)?.email;
+            // In To and in Bcc: one copy is enough.
+            if !recipients.contains(&recipient) {
+                recipients.push(recipient);
+            }
+        }
+        if recipients.is_empty() {
             return Err(MailError::InvalidDraft("there is no recipient".into()));
         }
-        let main = || Address::new(&account.name, &account.address);
-        let sender = draft.from.clone().unwrap_or_else(main);
+        Self::build(account, draft, Some(recipients))
+    }
+
+    /// `recipients` is the envelope. Without it the message is not for sending.
+    fn build(
+        account: &Account,
+        draft: &Draft,
+        recipients: Option<Vec<lettre::Address>>,
+    ) -> Result<Message, MailError> {
+        let sender = sender(account, draft)?;
+        let from = mailbox(&Address::new(&sender.name, &sender.email))?;
+        let recipients = recipients.unwrap_or_else(|| vec![from.email.clone()]);
+        let envelope = Envelope::new(Some(from.email.clone()), recipients).map_err(invalid)?;
+        let domain = from.email.domain().to_owned();
         let mut builder = Message::builder()
-            .from(Self::mailbox(&sender)?)
+            .envelope(envelope)
+            .from(from)
             .subject(&draft.subject)
-            .message_id(Some(Self::new_id(&sender)));
+            .message_id(None);
         for recipient in &draft.to {
-            builder = builder.to(Self::mailbox(recipient)?);
+            builder = builder.to(mailbox(recipient)?);
         }
         for recipient in &draft.cc {
-            builder = builder.cc(Self::mailbox(recipient)?);
+            builder = builder.cc(mailbox(recipient)?);
         }
         if let Some(parent) = &draft.in_reply_to {
             builder = builder.in_reply_to(format!("<{parent}>"));
@@ -48,49 +112,71 @@ impl MimeComposer {
                 .collect();
             builder = builder.references(references.join(" "));
         }
-        let text = SinglePart::plain(Self::body(account, draft));
-        let message = if draft.files.is_empty() {
-            builder.singlepart(text)
-        } else {
-            let parts = MultiPart::mixed().singlepart(text);
-            let parts = draft.files.iter().try_fold(parts, |parts, file| {
-                Ok::<_, MailError>(parts.singlepart(Self::attachment(file)?))
-            })?;
-            builder.multipart(parts)
+        let signature = draft.signature.as_ref().unwrap_or(&sender.signature);
+        let text = Text::of(draft, signature);
+        let message = match Files::of(draft)? {
+            Some(files) => builder.multipart(files.below(text)),
+            None => match text {
+                Text::Plain(text) => builder.singlepart(text),
+                Text::Designed(text) => builder.multipart(text),
+            },
         };
-        message.map_err(|error| MailError::InvalidDraft(error.to_string()))
+        let mut message = message.map_err(invalid)?;
+        name_after(&mut message, &domain)?;
+        Ok(message)
     }
+}
 
-    /// Every recipient sees it, so it names the domain of the sender and not
-    /// this computer.
-    fn new_id(sender: &Address) -> String {
-        let domain = sender.email.rsplit_once('@').map_or("localhost", |it| it.1);
-        format!("<{}@{domain}>", Uuid::new_v4().simple())
-    }
+/// The generated id does not end with the domain of the sender, which spam
+/// filters distrust. The header takes only the ASCII spelling of a domain.
+fn name_after(message: &mut Message, domain: &str) -> Result<(), MailError> {
+    let domain = Host::parse(domain).map_err(invalid)?;
+    let generated = rfc_id(message)?;
+    let unique = generated.split('@').next().unwrap_or_default();
+    let id = MessageId::from(format!("<{unique}@{domain}>"));
+    message.headers_mut().set(id);
+    Ok(())
+}
 
-    fn attachment(file: &AttachedFile) -> Result<SinglePart, MailError> {
-        let kind = mime_guess::from_path(&file.name).first_or_octet_stream();
-        let kind = ContentType::parse(kind.essence_str())
-            .map_err(|error| MailError::InvalidDraft(error.to_string()))?;
-        // Bytes always travel as base64, so text files arrive unchanged.
-        let body = Body::new_with_encoding(file.data.clone(), ContentTransferEncoding::Base64)
-            .map_err(|_| MailError::InvalidDraft(format!("\"{}\" cannot be encoded", file.name)))?;
-        Ok(Attachment::new(file.name.clone()).body(body, kind))
-    }
+/// Without angle brackets.
+fn rfc_id(message: &Message) -> Result<String, MailError> {
+    message
+        .headers()
+        .get_raw("Message-ID")
+        .map(|id| id.trim_matches(['<', '>', ' ']).to_owned())
+        .ok_or_else(|| MailError::InvalidDraft("it has no Message-ID".into()))
+}
 
-    fn body(account: &Account, draft: &Draft) -> String {
-        if account.signature.is_empty() {
-            draft.body.clone()
+/// Only the user's own addresses can send, whatever a draft says.
+fn sender(account: &Account, draft: &Draft) -> Result<Identity, MailError> {
+    let Some(from) = &draft.from else {
+        return Ok(account.main_identity());
+    };
+    let known = account.identity_of(&from.email).ok_or_else(|| {
+        MailError::InvalidDraft(format!(
+            "\"{}\" is not an address of this account",
+            from.email
+        ))
+    })?;
+    Ok(Identity {
+        name: if from.name.is_empty() {
+            known.name
         } else {
-            format!("{}\n\n-- \n{}", draft.body, account.signature)
-        }
-    }
+            from.name.clone()
+        },
+        ..known
+    })
+}
 
-    fn mailbox(address: &Address) -> Result<Mailbox, MailError> {
-        let email = address.email.parse().map_err(|_| {
-            MailError::InvalidDraft(format!("\"{}\" is not an address", address.email))
-        })?;
-        let name = (!address.name.is_empty()).then(|| address.name.clone());
-        Ok(Mailbox::new(name, email))
-    }
+fn mailbox(address: &Address) -> Result<Mailbox, MailError> {
+    let email = address
+        .email
+        .parse()
+        .map_err(|_| MailError::InvalidDraft(format!("\"{}\" is not an address", address.email)))?;
+    let name = (!address.name.is_empty()).then(|| address.name.clone());
+    Ok(Mailbox::new(name, email))
+}
+
+fn invalid(error: impl std::fmt::Display) -> MailError {
+    MailError::InvalidDraft(error.to_string())
 }

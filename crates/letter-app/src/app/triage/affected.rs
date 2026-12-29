@@ -1,9 +1,9 @@
 //! Messages whose place depends on something that has just changed.
 
 use std::{
-    collections::HashSet,
+    collections::{HashSet, VecDeque},
     sync::{
-        Mutex, MutexGuard, PoisonError,
+        Condvar, Mutex, MutexGuard, PoisonError,
         atomic::{AtomicBool, Ordering},
     },
     time::{Duration, Instant},
@@ -20,12 +20,28 @@ pub struct Affected {
     arrived: Notify,
     /// Somebody waits for the end, so nothing more is judged again.
     is_hurried: AtomicBool,
+    /// Previews that the user waits for right now.
+    previews: Mutex<usize>,
+    ended: Condvar,
+}
+
+/// Judging mail again waits until this is dropped.
+pub struct Way<'a>(&'a Affected);
+
+impl Drop for Way<'_> {
+    fn drop(&mut self) {
+        *self.0.previews() -= 1;
+        self.0.ended.notify_all();
+    }
 }
 
 #[derive(Default)]
 struct Waiting {
     /// Mail that the user waits for, or that may be urgent.
     pressing: HashSet<MessageKey>,
+    /// What a decision of the user reaches, in the order in which it is judged:
+    /// he looks at the newest. Each of them is in `pressing` as well.
+    decided: VecDeque<MessageKey>,
     others: HashSet<MessageKey>,
     /// What old mail touches while a mailbox is read for the first time. Each
     /// older message touches them again, so they wait until that is over.
@@ -43,6 +59,9 @@ const CALM: Duration = Duration::from_secs(30);
 const STEP: usize = 25;
 /// The same while nothing is wanted soon. Larger steps spare the disk.
 const LONG_STEP: usize = 100;
+/// The longest that judging waits for a preview. New mail must not wait behind
+/// one that hangs.
+const PATIENCE: Duration = Duration::from_secs(3);
 
 impl Waiting {
     /// How many may be judged now.
@@ -53,6 +72,25 @@ impl Waiting {
 
     fn is_calm(&self) -> bool {
         self.read_at.is_none_or(|at| at.elapsed() >= CALM)
+    }
+
+    fn put_in_front(&mut self, keys: &[MessageKey]) {
+        for key in keys.iter().rev() {
+            self.decided.push_front(key.clone());
+        }
+    }
+
+    fn take_decided(&mut self, limit: usize) -> Vec<MessageKey> {
+        let mut taken = Vec::new();
+        while taken.len() < limit
+            && let Some(key) = self.decided.pop_front()
+        {
+            // It may stand there twice, or was judged meanwhile.
+            if self.pressing.remove(&key) {
+                taken.push(key);
+            }
+        }
+        taken
     }
 
     fn take_from(keys: &mut HashSet<MessageKey>, limit: usize) -> Vec<MessageKey> {
@@ -111,10 +149,25 @@ impl Affected {
         });
     }
 
+    /// `add_pressing` for what the user has just decided about, the first one
+    /// next.
+    pub fn add_decided(&self, keys: Vec<MessageKey>) {
+        self.waiting().put_in_front(&keys);
+        self.add_pressing(keys);
+    }
+
+    /// Whether a message is judged again soon, so that its place may change.
+    pub fn has(&self, key: &MessageKey) -> bool {
+        let waiting = self.waiting();
+        waiting.pressing.contains(key) || waiting.others.contains(key)
+    }
+
     /// Takes at most so many, the pressing ones first.
     pub fn take(&self, limit: usize) -> Vec<MessageKey> {
         let mut waiting = self.waiting();
-        let mut taken = Waiting::take_from(&mut waiting.pressing, limit);
+        let mut taken = waiting.take_decided(limit);
+        let rest = limit - taken.len();
+        taken.extend(Waiting::take_from(&mut waiting.pressing, rest));
         let rest = limit - taken.len();
         taken.extend(Waiting::take_from(&mut waiting.others, rest));
         if waiting.is_calm() {
@@ -137,6 +190,25 @@ impl Affected {
 
     pub fn is_hurried(&self) -> bool {
         self.is_hurried.load(Ordering::Relaxed)
+    }
+
+    /// The user waits for something that reads the same mail.
+    pub fn make_way(&self) -> Way<'_> {
+        *self.previews() += 1;
+        Way(self)
+    }
+
+    /// Blocks while somebody asked to `make_way`, for a moment at most.
+    pub fn give_way(&self) {
+        let waits = |previews: &mut usize| *previews > 0;
+        drop(
+            self.ended
+                .wait_timeout_while(self.previews(), PATIENCE, waits),
+        );
+    }
+
+    fn previews(&self) -> MutexGuard<'_, usize> {
+        self.previews.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Keeps keys for the next time without asking for it now, because the same

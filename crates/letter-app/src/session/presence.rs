@@ -59,8 +59,8 @@ impl Session {
     }
 
     /// Says it in the window now, and on the desktop at the next look.
-    pub(crate) fn tell_trouble(&mut self, trouble: FileTrouble) {
-        self.warn_of_file(trouble.words());
+    pub(crate) fn tell_trouble(&mut self, trouble: FileTrouble, cx: &mut Context<Self>) {
+        self.tell(trouble.words(), cx);
         self.presence.untold.push(trouble);
     }
 
@@ -89,7 +89,16 @@ impl Session {
             || self.presence.is_closing;
         self.presence.is_closing = !is_asked;
         cx.notify();
-        is_asked
+        if !is_asked || self.is_watching_on() || self.presence.wishes.is_none() {
+            return is_asked;
+        }
+        // The window is the end of Letter. Where a letter would go with it, the
+        // window stays until the letter is saved or given up.
+        let may_end = self.has_all_saved(cx);
+        if !may_end {
+            self.ask_to_quit();
+        }
+        may_end
     }
 
     /// Closes the window by its own button, which the system knows nothing of.

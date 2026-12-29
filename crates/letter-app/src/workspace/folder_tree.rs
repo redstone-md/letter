@@ -9,6 +9,7 @@ use super::{
 };
 use crate::{
     accounts::{account_stamp, short_address},
+    mail::composer::DRAFTS,
     session::{Page, Session},
     shared::{
         palette::Palette,
@@ -144,29 +145,47 @@ impl Sidebar {
         }
     }
 
+    /// Every unfinished letter, also those that no server has.
+    fn drafts_row(&self, label: String, session: &Session) -> NavRow {
+        let page = Page::Area(DRAFTS);
+        let count = session.unfinished_letters() as u64;
+        let entity = self.session.clone();
+        let icon = role_icon(FolderRole::Drafts);
+        NavRow::new("drafts", RowKind::Folder, icon, label, move |_, _, cx| {
+            entity.update(cx, |session, cx| session.go_to(page, cx));
+        })
+        .current(session.page == page)
+        .trailing(match count {
+            0 => Trailing::Nothing,
+            count => Trailing::Count(count),
+        })
+    }
+
     fn folders(&self, rows: &mut Vec<AnyElement>, account: Option<&AccountId>, cx: &Context<Self>) {
         let session = self.session.read(cx);
         let key = account.map_or("", AccountId::as_str);
         let row = |name: String, symbol, label: String, scope: MailScope| {
-            let is_current = session.shows_mail() && session.mail.scope == scope;
+            let is_current =
+                session.shows_mail() && !session.is_search() && session.mail.scope == scope;
             let id = gpui::SharedString::from(format!("folder {key} {name}"));
             NavRow::new(id, RowKind::Folder, symbol, label, self.open(scope)).current(is_current)
         };
         for role in FolderRole::STANDARD {
             let label = t!(format!("folder.{}", role.as_str())).into_owned();
-            let scope = MailScope::Role {
-                account: account.cloned(),
-                role,
+            let account = account.cloned();
+            let scope = match role {
+                // Spam of the server and of this program is one list.
+                FolderRole::Spam => MailScope::Spam { account },
+                role => MailScope::Role { account, role },
             };
-            let drafts = session.mail.drafts() + session.writing.drafts.len() as u64;
-            let is_counted = role == FolderRole::Drafts && account.is_none() && drafts > 0;
-            let line = row(role.as_str().to_owned(), role_icon(role), label, scope).trailing(
-                if is_counted {
-                    Trailing::Count(drafts)
-                } else {
-                    Trailing::Nothing
-                },
-            );
+            // Beside others an account shows what its server has. A single one has
+            // no list of all accounts above it that would hold the rest.
+            let is_all = key.is_empty() || session.accounts.len() == 1;
+            let line = if role == FolderRole::Drafts && is_all {
+                self.drafts_row(label, session)
+            } else {
+                row(role.as_str().to_owned(), role_icon(role), label, scope)
+            };
             rows.push(line.into_any_element());
         }
         let own =

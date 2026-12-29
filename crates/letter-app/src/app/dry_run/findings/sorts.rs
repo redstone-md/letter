@@ -58,6 +58,7 @@ pub fn reason_key(reason: &Reason) -> &'static str {
         ReasonValue::NeverSentBefore => "never_sent_before",
         ReasonValue::Undecided { .. } => "undecided",
         ReasonValue::OpenFor { .. } => "open_too_long",
+        ReasonValue::Flapping { .. } | ReasonValue::ManyAtOnce { .. } => "broken_pattern",
         ReasonValue::NotDelivered(_) => "not_delivered",
         ReasonValue::Names(_) => "names_yours",
         ReasonValue::Invitation(_) => "invitation",

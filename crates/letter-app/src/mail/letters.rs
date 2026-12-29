@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use gpui::{App, Context, Entity, div, prelude::*, px};
+use gpui::{App, Context, Entity, Window, div, prelude::*, px};
 use letter_mail::{FolderRole, Message, MessageId};
 use rust_i18n::t;
 use url::Url;
@@ -10,6 +10,7 @@ use super::{
     designed::{DesignedLetter, LetterEvent, LetterOptions},
     dossier::Trust,
     link_card::Destination,
+    text_links::KnownSigns,
 };
 use crate::shared::{
     palette::Palette,
@@ -23,24 +24,33 @@ pub struct Letters {
     /// Open letters of which only the beginning was here.
     partial: HashSet<MessageId>,
     /// Open letters that may load their pictures.
-    loading: HashSet<MessageId>,
-    as_text: HashSet<MessageId>,
+    pub(super) loading: HashSet<MessageId>,
+    /// Shown the other way than the settings say: as text, or as a page.
+    switched: HashSet<MessageId>,
     with_pictures: HashSet<MessageId>,
     with_quotes: HashSet<MessageId>,
+    pub(super) signs: HashMap<MessageId, KnownSigns>,
+    /// The address of a link in a text, under the pointer or the keyboard.
+    pub(super) pointed: Option<String>,
 }
 
 impl Letters {
-    pub(super) fn page_of(&self, message: MessageId) -> Option<&Entity<DesignedLetter>> {
+    /// The page of a message, also when only its words are shown.
+    pub(super) fn open_page(&self, message: MessageId) -> Option<&Entity<DesignedLetter>> {
         self.open.get(&message)
     }
+}
 
-    /// The address under the pointer. A link often claims to lead elsewhere.
+impl Reader {
+    /// Where the link leads that the pointer or the keyboard is on. It often
+    /// claims to lead elsewhere.
     pub(super) fn link_target(&self, cx: &App) -> Option<gpui::Div> {
         let palette = Palette::of(cx);
-        let link = self
-            .open
-            .values()
-            .find_map(|letter| letter.read(cx).hovered.clone())?;
+        let pages = self.letters.open.iter();
+        // A page behind its text still knows the last link it was on.
+        let mut pages = pages.filter(|(id, _)| !self.shows_text(**id, cx));
+        let on_page = pages.find_map(|(_, letter)| letter.read(cx).target().map(str::to_owned));
+        let link = on_page.or_else(|| self.letters.pointed.clone())?;
         Some(
             div()
                 .absolute()
@@ -59,20 +69,20 @@ impl Letters {
                 .child(link),
         )
     }
-}
 
-impl Reader {
     /// The message as its sender designed it, if there is such a version and
     /// the user has not chosen plain text.
     pub(super) fn letter(
         &mut self,
         message: &Message,
         hides_quotes: bool,
+        window: &Window,
         cx: &mut Context<Self>,
     ) -> Option<Entity<DesignedLetter>> {
-        if !message.has_html || self.letters.as_text.contains(&message.id) {
+        if !message.has_html {
             return None;
         }
+        let is_text = self.shows_text(message.id, cx);
         let letter = match self.letters.open.get(&message.id) {
             Some(letter) => {
                 let letter = letter.clone();
@@ -91,6 +101,11 @@ impl Reader {
             }
             None => self.open_letter(message, hides_quotes, cx),
         };
+        if is_text {
+            // The page knows the headings and links of the text.
+            letter.update(cx, |letter, cx| letter.read_only(window, cx));
+            return None;
+        }
         let marks = self.page_marks(message.id);
         let (active, wire) = (self.card.active(), self.wire.clone());
         letter.update(cx, |letter, cx| letter.mark(marks, active, &wire, cx));
@@ -131,6 +146,9 @@ impl Reader {
             }
             let options = this.letter_options(&message, hides_quotes, cx);
             this.open_again(&letter, options, cx);
+            let loaded = &this.letters.loading;
+            this.answer
+                .update(cx, |answer, cx| answer.show_pictures_of(loaded, cx));
         })
         .detach();
         letter
@@ -159,12 +177,13 @@ impl Reader {
         // Neither would a stranger behind a known name learn that it was opened.
         let is_guarded = is_spam || self.trust(message.id) != Trust::Confirmed;
         let is_trusted = !is_guarded && session.settings.pictures.allows(&message.from.email);
+        let is_drawn = !self.shows_text(message.id, cx);
         let shows_pictures = is_trusted || self.letters.with_pictures.contains(&message.id);
         LetterOptions {
             message: message.id,
             store: session.services.store.clone(),
             engine: session.services.pages.clone(),
-            loader: shows_pictures.then(|| session.services.pictures.clone()),
+            loader: (is_drawn && shows_pictures).then(|| session.services.pictures.clone()),
             can_trust: !is_guarded,
             hides_quotes: hides_quotes && !self.letters.with_quotes.contains(&message.id),
         }
@@ -179,7 +198,7 @@ impl Reader {
             .flat_map(|part| &part.links);
         // Several links may lead there; one that says something else counts.
         let named = links
-            .filter(|link| is_same_address(&link.target, target))
+            .filter(|link| normal_address(&link.target) == target)
             .map(|link| Destination::link(target, Some(&link.label)));
         let plain = Destination::link(target, None);
         let to = named.into_iter().find(|to| *to != plain).unwrap_or(plain);
@@ -194,8 +213,21 @@ impl Reader {
 
     /// Shows the text version, in which every word can be marked.
     pub(super) fn show_as_text(&mut self, id: MessageId, cx: &mut Context<Self>) {
-        self.letters.as_text.insert(id);
-        self.letters.open.remove(&id);
+        if !self.shows_text(id, cx) {
+            self.switch_version(id, cx);
+        }
+    }
+
+    pub(super) fn shows_text(&self, id: MessageId, cx: &App) -> bool {
+        let is_usual = self.session.read(cx).settings.reading.always_text;
+        is_usual != self.letters.switched.contains(&id)
+    }
+
+    fn switch_version(&mut self, id: MessageId, cx: &mut Context<Self>) {
+        if !self.letters.switched.remove(&id) {
+            self.letters.switched.insert(id);
+        }
+        self.letters.pointed = None;
         cx.notify();
     }
 
@@ -211,7 +243,7 @@ impl Reader {
             return None;
         }
         // Separate ids, so that the tooltip changes with the button.
-        let button = if self.letters.as_text.contains(&id) {
+        let button = if self.shows_text(id, cx) {
             let label = t!("action.show_design");
             IconButton::new(("show-design", index), IconName::Design, label)
         } else {
@@ -219,16 +251,12 @@ impl Reader {
             IconButton::new(("show-text", index), IconName::Text, label)
         };
         Some(button.on_click(cx.listener(move |this, _, _, cx| {
-            if this.letters.as_text.remove(&id) {
-                cx.notify();
-            } else {
-                this.show_as_text(id, cx);
-            }
+            this.switch_version(id, cx);
         })))
     }
 }
 
-/// The page gives addresses in their normal form, the mail as it was written.
-fn is_same_address(written: &str, followed: &str) -> bool {
-    Url::parse(written.trim()).is_ok_and(|url| url.as_str() == followed)
+/// The page gives addresses in this form, the mail as they were written.
+pub(super) fn normal_address(written: &str) -> String {
+    Url::parse(written.trim()).map_or_else(|_| written.to_owned(), Into::into)
 }

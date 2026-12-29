@@ -47,7 +47,7 @@ pub fn lines(file: &CaseFile) -> Vec<Line> {
     let lines = [
         until(file),
         otherwise(file),
-        Some(answer(file)),
+        file.has_answer_way().then(|| answer(file)),
         about(file),
         number(file),
         Some(sender(file)),
@@ -213,20 +213,8 @@ fn sender(file: &CaseFile) -> Line {
     line
 }
 
-impl CaseFile {
-    /// The mail names the panel and an answer by mail, and the user has not
-    /// said which one counts.
-    pub(super) fn takes_mail_too(&self) -> bool {
-        let set = self.organisation.as_ref().map(|known| known.answer_way);
-        let names = |way| found(self, |what| *what == What::AnswerWay(way)).is_some();
-        set.is_none_or(|way| way == AnswerWay::Unknown)
-            && names(AnswerWay::Panel)
-            && names(AnswerWay::Mail)
-    }
-}
-
 /// The newest words that say something, with their place.
-fn found(file: &CaseFile, is_it: impl Fn(&What) -> bool) -> Option<(Source, String)> {
+pub(super) fn found(file: &CaseFile, is_it: impl Fn(&What) -> bool) -> Option<(Source, String)> {
     file.letters.iter().find_map(|(id, letter)| {
         let findings = &letter.facts.as_ref()?.text.findings;
         let finding = findings.iter().find(|finding| is_it(&finding.what))?;

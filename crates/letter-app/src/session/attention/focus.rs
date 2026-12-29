@@ -1,8 +1,6 @@
 //! The item that keys act on, and how it moves.
 
-use std::time::{Duration, Instant};
-
-use gpui::{Context, EventEmitter};
+use gpui::Context;
 use letter_attention::{MessageKey, ReturnItem};
 use letter_mail::MessageId;
 use rust_i18n::t;
@@ -11,19 +9,6 @@ use super::super::{
     NowCase, Page, Session,
     attention_state::{Asking, AttentionState, UnclearEntry},
 };
-
-/// Nobody aims at a row with a pointer that rests for so long.
-const RESTING: Duration = Duration::from_secs(30);
-
-/// The pointer came to a row of Now, or left it. An event, because a change of
-/// the session paints every page and looks for alerts.
-#[derive(Debug, Clone)]
-pub struct RowPointed {
-    pub item: ReturnItem,
-    pub is_over: bool,
-}
-
-impl EventEmitter<RowPointed> for Session {}
 
 impl AttentionState {
     /// What J and K walk over on a page, in its order.
@@ -88,6 +73,7 @@ impl Session {
     }
 
     pub fn focus_item(&mut self, item: ReturnItem, cx: &mut Context<Self>) {
+        self.attention.returning = None;
         self.attention.cursor = Some(item);
         cx.notify();
     }
@@ -113,9 +99,9 @@ impl Session {
     /// one that moved into its place.
     pub(super) fn follow_board(&mut self, before: &[ReturnItem], cx: &mut Context<Self>) {
         let items = self.attention_items();
-        if let Some(item) = self.attention.returning.take()
-            && items.contains(&item)
-        {
+        // It is waited for until it is there: judging it takes a moment.
+        let returning = &mut self.attention.returning;
+        if let Some(item) = returning.take_if(|item| items.contains(item)) {
             self.attention.cursor = Some(item);
             return;
         }
@@ -136,8 +122,23 @@ impl Session {
             // This page always shows one, and says that it is another.
             let index = self.attention.lost_at.min(items.len() - 1);
             self.attention.cursor = items.get(index).cloned();
-            self.inform(t!("bar.gone"), cx);
+            if !self.attention.reached.contains(&cursor) {
+                self.inform(t!("bar.gone"), cx);
+            }
         }
+    }
+
+    /// Lets the cursor stand on what stays when these leave with one decision.
+    pub(super) fn move_cursor_off(&mut self, leaving: &[ReturnItem]) {
+        let items = self.attention_items();
+        let cursor = self.attention.cursor.as_ref();
+        let cursor = cursor.filter(|cursor| leaving.contains(cursor));
+        let Some(at) = cursor.and_then(|cursor| items.iter().position(|it| it == cursor)) else {
+            return;
+        };
+        let (before, behind) = items.split_at(at);
+        let mut others = behind.iter().chain(before.iter().rev());
+        self.attention.cursor = others.find(|item| !leaving.contains(item)).cloned();
     }
 
     /// What stands under the cursor once `item` is gone.
@@ -177,7 +178,7 @@ impl Session {
         if self.page.is_attention() {
             self.attention.cursor = self.attention_items().into_iter().next();
         } else if self.page == Page::Mail && !self.is_messenger() {
-            self.mail.cursor = self.mail.messages.first().map(|message| message.id);
+            self.mail.cursor = self.mail.rows.id_at(0);
         }
         cx.notify();
     }
@@ -212,17 +213,31 @@ impl Session {
         if self.page.is_attention() && !self.mail.is_reading {
             return self.attention.cursor.clone();
         }
-        let key = self.key_of(self.current_message()?)?;
+        self.item_of(self.current_message()?)
+    }
+
+    /// What a decision about a mail is about: its case, or itself.
+    pub(super) fn item_of(&self, id: MessageId) -> Option<ReturnItem> {
+        let key = self.key_of(id)?;
         let known = self.attention.standing_of(&key).map(|(_, item)| item);
         Some(known.unwrap_or(ReturnItem::Mail(key)))
     }
 
-    fn key_of(&self, id: MessageId) -> Option<MessageKey> {
+    pub(in crate::session) fn key_of(&self, id: MessageId) -> Option<MessageKey> {
         let mail = &self.mail;
         let open = mail.thread.iter().find(|message| message.id == id);
-        let listed = || mail.messages.iter().find(|message| message.id == id);
+        let board = &self.attention.board;
+        let unclear = || {
+            let mut rows = board.unclear.entries.iter().flat_map(|entry| &entry.rows);
+            Some(rows.find(|row| row.id == id)?.key.clone())
+        };
+        // A key may be pressed before the row under the cursor was read. One
+        // row by its number costs less than a lost key.
+        let stored = || Some(self.services.store.message(id).ok()?.key);
         open.map(|message| message.key.clone())
-            .or_else(|| listed().map(|message| message.key.clone()))
+            .or_else(|| Some(mail.rows.message(id)?.key.clone()))
+            .or_else(unclear)
+            .or_else(stored)
     }
 
     /// A line of Now that stands for several mails. No key decides about them
@@ -267,27 +282,5 @@ impl Session {
     pub fn stop_asking(&mut self, cx: &mut Context<Self>) {
         self.attention.asking = None;
         cx.notify();
-    }
-
-    /// Rows must not move under the pointer. What comes meanwhile waits.
-    pub fn hold_rows(&mut self) {
-        self.attention.pointed_at = Some(Instant::now());
-    }
-
-    /// A pointer that was left on the list does not keep new cases back.
-    pub fn release_idle_rows(&mut self, cx: &mut Context<Self>) {
-        let pointed_at = self.attention.pointed_at;
-        if pointed_at.is_some_and(|at| at.elapsed() >= RESTING) {
-            self.release_rows(cx);
-        }
-    }
-
-    /// Shows what was held back.
-    pub fn release_rows(&mut self, cx: &mut Context<Self>) {
-        self.attention.pointed_at = None;
-        if !self.attention.withheld.is_empty() {
-            self.attention.withheld.clear();
-            cx.notify();
-        }
     }
 }

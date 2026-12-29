@@ -133,7 +133,12 @@ pub(crate) fn has_one_time_code(content: &MessageContent) -> bool {
     super::code::stands_in(&topic(content))
 }
 
-fn is_person(sender: &SenderFacts) -> bool {
+/// Whether a text is about signing in or the safety of an account.
+pub(super) fn speaks_of_security(text: &str) -> bool {
+    speaks_of(&LISTS.security, within(text, MAX_BYTES))
+}
+
+pub(super) fn is_person(sender: &SenderFacts) -> bool {
     matches!(sender.relation, Relation::KnownPerson { .. })
         || matches!(sender.party, Party::Person(_))
 }

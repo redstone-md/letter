@@ -9,6 +9,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/001_first.sql"),
     include_str!("../migrations/002_signals.sql"),
     include_str!("../migrations/003_drafts.sql"),
+    include_str!("../migrations/004_jobs_and_quiet.sql"),
+    include_str!("../migrations/005_writing_and_people.sql"),
 ];
 
 /// The layout a program knows and the way to it.
@@ -145,6 +147,27 @@ mod tests {
         let old = Connection::open(copy).expect("copy");
         assert_eq!(Migrations::version(&old).expect("version"), 1);
         assert!(FIRST.needed(&connection).expect("read").is_some());
+    }
+
+    #[test]
+    fn a_letter_of_the_first_composer_waits_for_its_new_place() {
+        let (_folder, mut connection, copies) = file();
+        let third = Migrations {
+            steps: &MIGRATIONS[..3],
+        };
+        third.run(&mut connection, Some(&copies)).expect("drafts");
+        let content = r#"{"to":"ops@example.com","body":"Dear"}"#;
+        connection
+            .execute("INSERT INTO drafts VALUES(1, 0, ?1)", [content])
+            .expect("a draft");
+
+        let now = Migrations::default();
+        now.run(&mut connection, Some(&copies)).expect("change");
+
+        let kept: String = connection
+            .query_row("SELECT content FROM early_drafts", [], |row| row.get(0))
+            .expect("the draft");
+        assert_eq!(kept, content);
     }
 
     #[test]

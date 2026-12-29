@@ -2,13 +2,16 @@
 
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
-use letter_attention::{MessageKey, Reason, ReasonValue, Rule, UnclearGroup};
+use letter_attention::{MessageKey, Reason, ReasonValue, Rule, TextKey, UnclearGroup};
 use letter_mail::MessageId;
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Unclear {
     /// How many mails stand there; always exact.
     pub total: u64,
+    /// Those of them whose text is not here yet. Nobody can decide about a
+    /// subject alone, so they are no entries but a number.
+    pub loading: u64,
     /// Rows and folded groups: those that name a loss or a date, then the
     /// others, the newest first.
     pub entries: Vec<UnclearEntry>,
@@ -19,6 +22,11 @@ pub struct Unclear {
 }
 
 impl Unclear {
+    /// Mails that can be decided about.
+    pub fn ready(&self) -> u64 {
+        self.total.saturating_sub(self.loading)
+    }
+
     pub fn on_now(&self) -> impl Iterator<Item = &UnclearEntry> {
         self.entries.iter().take(self.shown)
     }
@@ -117,6 +125,11 @@ pub struct UnclearRow {
     pub due: Option<DateTime<Utc>>,
     /// Why it is not clear. Empty while it waits for its analysis.
     pub reasons: Vec<Reason>,
+    /// When the user wrote to them after it.
+    pub answered_at: Option<DateTime<Utc>>,
+    /// The same for every mail that says the same; `None` when not all of it
+    /// was read.
+    pub text: Option<TextKey>,
     /// Another program deleted it unread. Letter still has it.
     pub is_deleted_elsewhere: bool,
 }

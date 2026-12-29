@@ -11,7 +11,7 @@ use super::{
     hits::Hits,
     lexicon::{Lexicon, Topic},
     objects::ObjectIndex,
-    reports::faults,
+    reports,
     rest::Rest,
     tokens::Span,
     withdrawn::withdraw,
@@ -20,9 +20,9 @@ use super::{
 use crate::{
     domain::{
         automatic::Machine,
-        dates,
-        dates::Clock,
+        dates::{self, Clock},
         language::{Written, language_of},
+        place::code,
         question::questions,
         structure,
     },
@@ -48,6 +48,7 @@ impl WordRules {
     /// Prepares the word lists. The first call takes a moment, so make it
     /// before mail is waiting.
     pub fn new() -> Self {
+        code::prepare();
         Self {
             lexicon: Lexicon::shared(),
         }
@@ -81,16 +82,15 @@ impl LanguageRules for WordRules {
             clock: Clock::new(evidence),
             language,
             by_machine: is_by_machine(content),
-            is_over: structure::is_marked_over(&content.subject),
+            is_over: structure::is_marked_over(&content.subject)
+                || reports::needs_nothing(self.lexicon, &zones),
         };
         let mut findings: Vec<Finding> = zones.iter().flat_map(|zone| reading.zone(zone)).collect();
-        findings.extend(faults(self.lexicon, &zones, reading.is_over));
+        findings.extend(reports::faults(self.lexicon, &zones, reading.is_over));
         findings.extend(short_note(content, &findings));
         findings.extend(answers_in_quote(content));
-        if !findings
-            .iter()
-            .any(|found| found.counts && is_ending(&found.what))
-        {
+        let ends = |found: &Finding| found.counts && is_ending(&found.what);
+        if !findings.iter().any(ends) {
             findings.retain(|found| found.what != What::SaysMore);
         }
         findings.sort_by_key(|found| (found.source.part as u8, found.source.start));
@@ -143,7 +143,8 @@ struct Reading<'a> {
     clock: Clock,
     language: Option<Language>,
     by_machine: bool,
-    /// The subject says that the reported fault is over.
+    /// The subject says that the reported fault is over, or the text that the
+    /// reader has nothing to do about it.
     is_over: bool,
 }
 

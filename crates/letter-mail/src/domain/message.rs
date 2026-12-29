@@ -144,6 +144,16 @@ pub struct MessageSummary {
     pub has_attachments: bool,
 }
 
+/// An address that sends newsletters or the like, with what became of its mail.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BulkSender {
+    pub address: String,
+    pub mails: u32,
+    /// Of these, how many the user has read.
+    pub opened: u32,
+    pub newest: MessageId,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Message {
     pub id: MessageId,

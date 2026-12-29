@@ -18,7 +18,7 @@ use super::{
 };
 use crate::{
     accounts::account_stamp,
-    session::{Session, attention::RowPointed, attention_state::CaseRow},
+    session::{Session, attention::RowPointed, attention_state::CaseRow, writing::Leaving},
     shared::{
         palette::Palette,
         ui::{Button, Hover, IconButton, IconName, Pennant, dp, icon},
@@ -195,6 +195,16 @@ impl CaseLine {
     }
 }
 
+/// An answer that is written and not out.
+fn leaving_words(leaving: Leaving) -> String {
+    match leaving {
+        Leaving::Soon => t!("case.answer_leaving"),
+        Leaving::Stuck => t!("case.answer_stuck"),
+        Leaving::Unclear => t!("case.answer_unclear"),
+    }
+    .into_owned()
+}
+
 type Act = fn(&mut Window, &mut App);
 
 impl RenderOnce for CaseLine {
@@ -207,6 +217,7 @@ impl RenderOnce for CaseLine {
         let columns = Columns::of(session);
         let stamp = account_stamp(session, &self.case.account, 22.);
         let id = SharedString::from(format!("case {}", self.case.id.0)).into();
+        let answer = session.answer_to(self.case.id).map(leaving_words);
         let hover = Hover::new(&id, window, cx).on_change({
             let (session, item) = (self.session.clone(), item.clone());
             move |is_over, cx| {
@@ -215,7 +226,12 @@ impl RenderOnce for CaseLine {
             }
         });
         let is_active = is_focused || hover.is_over();
-        let reasons = in_row(case_notes(&self.case), &self.case.reasons, &self.case.title);
+        let mut reasons = in_row(case_notes(&self.case), &self.case.reasons, &self.case.title);
+        if let Some(answer) = answer {
+            // What the user did last comes before what they knew.
+            reasons.insert(0, answer);
+            reasons.truncate(2);
+        }
         let weight = match self.form {
             RowForm::Short | RowForm::Closed => FontWeight::NORMAL,
             _ => FontWeight::SEMIBOLD,

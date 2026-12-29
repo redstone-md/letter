@@ -1,6 +1,6 @@
 use std::{future::Future, sync::Arc};
 
-use gpui::{Context, Task};
+use gpui::{Context, FocusHandle, Task};
 use letter_accounts::{Account, AccountId, complete_stamps};
 use letter_mail::MailScope;
 use letter_modules::ModuleWatcher;
@@ -12,14 +12,18 @@ use tokio::sync::oneshot;
 use super::{
     ModuleOutput,
     attention_state::AttentionState,
-    drafts::Writing,
     health_state::HealthState,
     mail_state::MailState,
     notices::{Actions, Notice},
     presence::PresenceState,
     sync::SyncTasks,
+    writing::WritingState,
 };
-use crate::app::{presence::FileTrouble, services::Services};
+use crate::app::presence::FileTrouble;
+use crate::{
+    app::{dispatch::Couriers, services::Services},
+    areas::{AreaPage, AreaStates},
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
@@ -34,6 +38,8 @@ pub enum Page {
     Accounts,
     AddAccount,
     Settings,
+    /// One that an area brings. It is a ground like Now.
+    Area(AreaPage),
 }
 
 impl Page {
@@ -50,16 +56,8 @@ impl Page {
 
     /// Whether other pages lead back to it.
     pub fn is_ground(self) -> bool {
-        self.is_attention() || self == Self::Mail
+        self.is_attention() || matches!(self, Self::Mail | Self::Area(_))
     }
-}
-
-/// Mail on its way to the server, one at a time.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Sending {
-    NewMail,
-    /// The answer to a thread, by its key.
-    Answer(String),
 }
 
 pub struct Session {
@@ -78,7 +76,6 @@ pub struct Session {
     pub attention: AttentionState,
     pub health: HealthState,
     pub presence: PresenceState,
-    pub writing: Writing,
     pub module_output: Option<ModuleOutput>,
     pub notice: Option<Notice>,
     pub(super) actions: Actions,
@@ -87,12 +84,19 @@ pub struct Session {
     /// The window is too narrow for a full sidebar and for a mail beside its
     /// list.
     pub is_cramped: bool,
-    /// A second click must not send the message twice.
-    pub sending: Option<Sending>,
+    pub writing: WritingState,
+    /// The focus of an open overlay of an area, which Tab does not leave.
+    pub held_focus: Option<FocusHandle>,
+    /// See `Session::area`.
+    pub(crate) areas: AreaStates,
     /// Dropping it cancels the sign-in that waits for the browser.
     pub(super) sign_in: Option<oneshot::Sender<()>>,
     pub(super) recolouring: Option<Task<()>>,
     pub(super) sync_tasks: SyncTasks,
+    /// They bring to the servers what the user did.
+    pub(super) couriers: Option<Couriers>,
+    /// What they reported last was a fault of this computer.
+    pub(super) has_dispatch_failed: bool,
     pub(super) module_watcher: Option<ModuleWatcher>,
 }
 
@@ -115,13 +119,16 @@ impl Session {
             attention: AttentionState::default(),
             health: HealthState::default(),
             presence: PresenceState::default(),
-            writing: Writing::default(),
             module_output: None,
             notice: None,
             actions: Actions::default(),
             repairing: None,
             is_cramped: false,
-            sending: None,
+            writing: WritingState::default(),
+            held_focus: None,
+            areas: AreaStates::default(),
+            couriers: None,
+            has_dispatch_failed: false,
             sign_in: None,
             recolouring: None,
             sync_tasks: SyncTasks::default(),
@@ -133,19 +140,19 @@ impl Session {
                 complete_stamps(&mut accounts);
                 session.accounts = accounts;
                 if let Some(fault) = fault {
-                    session.tell_trouble(FileTrouble::unreadable(&fault, true));
+                    session.tell_trouble(FileTrouble::unreadable(&fault, true), cx);
                 }
             }
             Err(error) => {
                 session.presence.are_accounts_unknown = true;
-                session.tell_trouble(FileTrouble::unreadable(&error, false));
+                session.tell_trouble(FileTrouble::unreadable(&error, false), cx);
             }
         }
         if let Some(problem) = session.themes.problems.first().cloned() {
-            session.warn_of_file(problem);
+            session.tell(problem, cx);
         }
         if session.services.store.was_rebuilt() {
-            session.warn_of_file(t!("notice.mail_rebuilt"));
+            session.tell(t!("notice.mail_rebuilt"), cx);
         }
         if session.accounts.is_empty() {
             session.page = Page::AddAccount;
@@ -154,7 +161,6 @@ impl Session {
         session.apply_theme(cx);
         session.watch_modules(cx);
         session.load_health();
-        session.load_drafts();
         session.start_caretaker(cx);
         session.start_sync();
         if session.services.is_online {
@@ -163,6 +169,8 @@ impl Session {
         } else {
             session.load_now();
             session.load_board_now(cx);
+            // The first page was enough for the first frame.
+            session.reload(cx);
         }
         session.tell_of_changes(cx);
         session.tidy_opened_files();
@@ -194,9 +202,15 @@ impl Session {
             && matches!(self.mail.scope, MailScope::Place { .. })
     }
 
+    /// Whether the list of mails answers a search.
+    pub fn is_search(&self) -> bool {
+        !self.mail.query.trim().is_empty() && !self.is_messenger()
+    }
+
     /// True when messages open over a page or a list as wide as the window.
     pub fn is_wide(&self) -> bool {
         self.ground.is_attention()
+            || matches!(self.ground, Page::Area(_))
             || !self.is_messenger()
                 && (self.is_cramped || self.settings.appearance.layout == Layout::List)
     }
@@ -212,7 +226,7 @@ impl Session {
 
     /// Runs work on the network runtime and hands its result back to the
     /// session. Errors are shown to the user.
-    pub(super) fn run<T: Send + 'static>(
+    pub fn run<T: Send + 'static>(
         &self,
         work: impl Future<Output = anyhow::Result<T>> + Send + 'static,
         cx: &mut Context<Self>,

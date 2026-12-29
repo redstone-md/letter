@@ -1,7 +1,7 @@
 //! The open thread with its card: beside the text where there is room, above
 //! it elsewhere.
 
-use gpui::{AnyElement, Context, Div, Pixels, SharedString, Window, canvas, div, prelude::*};
+use gpui::{AnyElement, Context, Div, Pixels, SharedString, Window, div, prelude::*};
 use letter_core::TextPart;
 use letter_mail::Message;
 use rust_i18n::t;
@@ -11,8 +11,12 @@ use super::{
     case_card::{Meeting, column_width, lines},
     module_panel,
     reader::COLUMN,
+    signs::Signs,
 };
-use crate::shared::ui::{IconName, TypeScale, dp, empty_state};
+use crate::shared::{
+    palette::Palette,
+    ui::{IconName, TypeScale, dp, empty_state, watch_width},
+};
 
 /// From this width on the card stands beside the text.
 const ROOMY: f32 = 820.;
@@ -88,29 +92,6 @@ impl Reader {
         self.width.unwrap_or_else(assumed) >= dp(ROOMY).to_pixels(rem)
     }
 
-    fn measure(cx: &Context<Self>) -> impl IntoElement + use<> {
-        let reader = cx.entity().downgrade();
-        canvas(
-            move |bounds, window, cx| {
-                let width = bounds.size.width;
-                let is_new = reader.read_with(cx, |this, _| this.width != Some(width));
-                if is_new.unwrap_or_default() {
-                    window.on_next_frame(move |_, cx| {
-                        let note = |this: &mut Self, cx: &mut Context<Self>| {
-                            this.width = Some(width);
-                            cx.notify();
-                        };
-                        reader.update(cx, note).ok();
-                    });
-                }
-            },
-            |_, (), _, _| {},
-        )
-        .absolute()
-        .inset_0()
-        .size_full()
-    }
-
     fn title(&self, selected: &Message, cx: &Context<Self>) -> Div {
         let subject = if selected.subject.is_empty() {
             t!("mail.no_subject").into_owned()
@@ -119,7 +100,8 @@ impl Reader {
         };
         let marks = self.marks_in(None, TextPart::Subject, &subject);
         let id = SharedString::from("subject");
-        self.marked_text(id, selected.id, subject, marks, cx)
+        let signs = Signs::plain(&subject);
+        self.marked_text(id, selected.id, subject, marks, signs, cx)
             .pb(dp(8.))
             .type_title()
     }
@@ -129,6 +111,7 @@ impl Reader {
         selected: &Message,
         thread: &[Message],
         (above, below): (Option<Div>, Option<Div>),
+        window: &Window,
         cx: &mut Context<Self>,
     ) -> Div {
         let last = thread.len().saturating_sub(1);
@@ -138,7 +121,8 @@ impl Reader {
             .map(|(index, message)| {
                 let is_open = index == last || message.id == selected.id;
                 if is_open || self.unfolded.contains(&message.id) {
-                    self.open_message(index, message, cx).into_any_element()
+                    self.open_message(index, message, window, cx)
+                        .into_any_element()
                 } else {
                     Self::folded_message(index, message, cx)
                 }
@@ -149,6 +133,7 @@ impl Reader {
             .px(dp(24.))
             .pt(dp(24.))
             .pb(dp(16.))
+            .child(div().track_focus(&self.beginning.clone().tab_index(0).tab_stop(false)))
             .child(self.title(selected, cx))
             .children(above.map(|card| card.max_w(dp(TEXT)).pb(dp(20.))))
             .children(messages)
@@ -174,7 +159,7 @@ impl Reader {
             let short = self.short_card(cx).filter(|_| !self.card.is_unfolded);
             (None, short.or(card), doubts)
         };
-        let text = self.letter_column(selected, &thread, (above, below), cx);
+        let text = self.letter_column(selected, &thread, (above, below), window, cx);
         let scrolled = div()
             .id("letter")
             .size_full()
@@ -196,21 +181,23 @@ impl Reader {
                     .flex_1()
                     .min_h_0()
                     .child(self.smooth.wrap(scrolled))
-                    .children(self.letters.link_target(cx)),
+                    .children(self.link_target(cx)),
             )
-            .child(self.reply_box(window, cx));
+            .child(self.reply_box(cx));
         let beside = beside.zip(column).map(|(card, width)| {
-            div()
+            let (scroll, smooth) = &self.beside;
+            let column = div()
                 .id("card-column")
-                .w(width)
-                .h_full()
-                .flex_none()
+                .size_full()
                 .overflow_y_scroll()
+                .track_scroll(scroll)
                 .pt(dp(16.))
                 .pb(dp(24.))
                 .pl(dp(8.))
                 .pr(dp(24.))
-                .child(card)
+                .child(card);
+            let faded = smooth.wrap_faded(column, Palette::of(cx).surface);
+            div().w(width).h_full().flex_none().child(faded)
         });
         let scroll = (self.scroll.clone(), self.smooth.clone());
         let line = self.wire.layer(self.card.active(), column, scroll);
@@ -241,13 +228,13 @@ impl Render for Reader {
             return empty_state(IconName::Mail, t!("mail.choose").into_owned(), cx);
         };
         let page = self.page(&selected, window, cx);
-        accept_files(div(), &self.files, cx)
+        accept_files(div(), self.answer.read(cx).tray(), cx)
             .relative()
             .size_full()
             .flex()
             .flex_col()
             .type_body()
-            .child(Self::measure(cx))
+            .child(watch_width(&cx.entity(), |this| &mut this.width))
             .child(self.toolbar(&selected, window, cx))
             .children(module_panel(&self.session, cx))
             .child(page)

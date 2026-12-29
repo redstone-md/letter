@@ -14,7 +14,7 @@ const PAGE: f32 = 0.85;
 const FADE: Pixels = px(28.);
 
 /// Something that can be moved by a distance. Positive moves towards the end.
-trait Scrollable {
+pub(super) trait Scrollable {
     /// Returns false at the edge, when nothing moved.
     fn scroll_by(&self, distance: Pixels) -> bool;
 
@@ -111,7 +111,7 @@ impl SmoothScroll {
         Self::over(state.clone())
     }
 
-    fn over(target: impl Scrollable + 'static) -> Self {
+    pub(super) fn over(target: impl Scrollable + 'static) -> Self {
         Self {
             target: Rc::new(target),
             glide: Rc::default(),

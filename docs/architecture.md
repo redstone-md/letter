@@ -57,9 +57,11 @@ src/
 ├── app/        # composition root: Services, gateway, demo data, launch
 │   ├── demo/   # sample mail for --demo
 │   ├── dry_run/ # the read-only run over real mail and its report
+│   ├── dispatch/ # changes, drafts and letters on their way to servers
 │   ├── presence/ # alerts, tray, one instance, start with the computer
 │   └── triage/ # rules over both stores: intake, repair, decisions, undo
 ├── entrance.rs # the command line of letter and letter-cli
+├── areas/      # what an area may bring: page, keys, settings, state
 ├── session/    # Session, the state every view observes, and its operations
 ├── workspace/  # window layout, folder and account tree, shortcuts, notices
 ├── attention/  # Now, Unclear, Later, the reasons and the sheets
@@ -67,20 +69,41 @@ src/
 ├── messenger/  # chat list and chat view
 ├── accounts/   # account form and import
 ├── settings/   # settings page
+├── command/    # command field, table of commands, help on the keys
+├── bulk/, journal/ # areas of their own
 └── shared/     # palette, motion, figures, dates, error texts, own UI components
 ```
 
 Views never call the network. They call `Session`, which starts work on a
-Tokio runtime and applies the result on the interface thread. `MailGateway`
-separates changes that must reach a server (`OnlineGateway`) from the demo
-(`LocalGateway`).
+Tokio runtime and applies the result on the interface thread.
+
+Everything the user does to mail goes through `Dispatch`. An act is written to
+`work.db` on one line of work, in the order of the keys, and only then the screen
+says that it is done. `Couriers` bring it to the servers: one worker of marks and
+moves and one of drafts for each account, and one for the outbox. They sleep
+until the next moment they were given or until they are called. `Dispatch` is
+made by the program that holds `letter.lock`, so no letter goes out twice. The
+demo has a `LocalPost`, which files letters without a server.
+
+`MailGateway` fetches the source of a mail and puts a lost one back.
 
 `BoardReader` reads the first cases alone at the start, so that they do not wait for
 the rest. While mail streams in, the board is read again at most a quarter of the time.
 
 Lists are read from SQLite off the interface thread. Moving, starring and
-deleting change the visible list at once; the server is told afterwards, and
-the list is read again if that fails.
+deleting change the visible list at once; the server is told afterwards. What it
+refuses comes back into the list and is named in the title bar. Search has a
+reading connection of its own, so a list never waits for it.
+
+A list holds the order of all its messages and few of the messages themselves. The
+number of a message holds the time of its arrival, so its order, its day and its
+time are known before it is read. `MailStore::list_ids` reads the first page and then
+the whole order, `session/paging.rs` the rows around the screen, and
+`shared/ui/long_list.rs` draws the lines in sight. What is done to many messages
+goes through `mail/list/bulk.rs`, which asks when the eye cannot check it.
+
+An `Area` brings a page, letters, a part of the settings or something that floats
+above the window. It stands in one module, and `areas::ALL` names it once.
 
 ## Decisions of the user
 
@@ -90,6 +113,22 @@ the list is read again if that fails.
 case, the lesson of the spam filter and the move on the server. Plain moves and
 decisions share one list of steps in `session/notices.rs`; `Session::undo` takes
 back the last one that still has something to restore.
+
+## Quiet mail
+
+Nothing becomes quiet without an agreement, and `Decisions::agree` is the only way
+to write one. Before it, `Rehearser` tries the agreement on the mail of the last 90
+days with the rules that judge new mail; `Supposed` stands in for the stores and
+writes nothing. So the preview names the mails that go and stay, and cannot
+promise anything else. A trial is an agreement with an end that quiets nothing.
+`undo_decision` takes either back and judges the mail of the sender again. "Stay
+visible" ends an agreement too: for a text in every wording that the agreement
+covered, for a newsletter with all its issues. A later agreement counts again.
+
+`IncidentWatch` belongs to it: an outage whose end does not come in time leaves the
+quiet and needs the user. `app/groups` puts repeated notices and newsletters
+together from what both stores know; a group shows the place its newest mail
+really has.
 
 ## Outside the window
 
@@ -115,9 +154,8 @@ is replaced every half minute while the run lasts.
 
 `shared/motion.rs` holds the springs and durations; views do not define their
 own. Springs keep their speed when the target changes midway, so quick clicks
-do not cause jumps. `ListMotion` moves the rows left after a message is gone,
-`SmoothScroll` turns wheel steps into a glide and leaves touchpads alone. With
-`appearance.animations` off, GPUI jumps to the final state.
+do not cause jumps. `SmoothScroll` turns wheel steps into a glide and leaves
+touchpads alone. With `appearance.animations` off, GPUI jumps to the final state.
 
 ### Figures
 

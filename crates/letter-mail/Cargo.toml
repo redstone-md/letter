@@ -13,11 +13,13 @@ async-imap.workspace = true
 calcard.workspace = true
 chrono-tz.workspace = true
 chrono.workspace = true
+cssparser.workspace = true
 flate2.workspace = true
 futures.workspace = true
 hickory-resolver.workspace = true
 letter-accounts.workspace = true
 letter-core.workspace = true
+levenshtein_automata.workspace = true
 lettre.workspace = true
 mail-auth.workspace = true
 mail-parser.workspace = true
@@ -32,10 +34,12 @@ thiserror.workspace = true
 tokio-rustls.workspace = true
 tokio.workspace = true
 tracing.workspace = true
+unicode-normalization.workspace = true
+url.workspace = true
 utf7-imap.workspace = true
-uuid.workspace = true
 webpki-roots.workspace = true
 
 [dev-dependencies]
+letter-work.workspace = true
 tempfile.workspace = true
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

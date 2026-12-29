@@ -4,7 +4,10 @@ use gpui::{
     TextStyle, UnderlineStyle, Window, WrappedLine, fill, point, px, relative, size,
 };
 
-use super::field::{FieldLayout, TextField};
+use super::{
+    field::{FieldLayout, TextField},
+    formatting::{Look, looks},
+};
 use crate::shared::palette::Palette;
 
 const CURSOR_WIDTH: Pixels = px(1.5);
@@ -27,12 +30,12 @@ impl TextFieldElement {
 
     fn shape(
         field: &TextField,
-        colors: (Hsla, Hsla),
+        colors: (Hsla, Hsla, Hsla),
         wrap_width: Option<Pixels>,
         style: &TextStyle,
         window: &Window,
     ) -> Vec<WrappedLine> {
-        let (text_color, placeholder_color) = colors;
+        let (text_color, placeholder_color, link_color) = colors;
         let displayed = field.displayed();
         let is_empty = displayed.is_empty();
         let (text, color): (SharedString, Hsla) = if is_empty {
@@ -45,10 +48,16 @@ impl TextFieldElement {
         } else {
             (displayed, text_color)
         };
-        let run = |len: usize, underlined: bool| TextRun {
+        let run = |len: usize, underlined: bool, look: Option<Look>| TextRun {
             len,
-            font: style.font(),
-            color,
+            font: match look {
+                Some(Look::Bold) => style.font().bold(),
+                Some(Look::Link(_)) | None => style.font(),
+            },
+            color: match look {
+                Some(Look::Link(color)) => color,
+                Some(Look::Bold) | None => color,
+            },
             background_color: None,
             underline: underlined.then_some(UnderlineStyle {
                 color: Some(color),
@@ -62,12 +71,15 @@ impl TextFieldElement {
                 let start = field.to_displayed(marked.start);
                 let end = field.to_displayed(marked.end);
                 vec![
-                    run(start, false),
-                    run(end - start, true),
-                    run(text.len() - end, false),
+                    run(start, false, None),
+                    run(end - start, true, None),
+                    run(text.len() - end, false, None),
                 ]
             }
-            None => vec![run(text.len(), false)],
+            None if field.formatted && !is_empty => looks(&text, link_color)
+                .map(|(len, look)| run(len, matches!(look, Some(Look::Link(_))), look))
+                .collect(),
+            None => vec![run(text.len(), false, None)],
         };
         let font_size = style.font_size.to_pixels(window.rem_size());
         window
@@ -142,7 +154,13 @@ impl Element for TextFieldElement {
                 _ => None,
             });
             let color = text_style.color;
-            let lines = Self::shape(field.read(cx), (color, color), width, &text_style, window);
+            let lines = Self::shape(
+                field.read(cx),
+                (color, color, color),
+                width,
+                &text_style,
+                window,
+            );
             let height = lines.iter().fold(px(0.), |height, line| {
                 height + line.size(line_height).height
             });
@@ -163,11 +181,7 @@ impl Element for TextFieldElement {
         let palette = Palette::of(cx);
         let field = self.field.read(cx);
         let line_height = window.line_height();
-        let (colors, accent) = if field.is_on_desk {
-            ((palette.desk_text, palette.desk_muted), palette.desk_focus)
-        } else {
-            ((palette.text, palette.muted), palette.accent)
-        };
+        let colors = (palette.text, palette.muted, palette.ink);
         let mut layout = FieldLayout {
             lines: Self::shape(
                 field,
@@ -189,11 +203,14 @@ impl Element for TextFieldElement {
         if !field.multiline && overflow > px(0.) {
             layout.bounds.origin.x -= overflow;
         }
-        let selection = Self::selection_quads(field, &layout, accent.opacity(0.25));
+        let selection = Self::selection_quads(field, &layout, palette.accent.opacity(0.25));
         let visible = field.focus.is_focused(window) && field.buffer.selection().is_empty();
         let cursor = visible.then(|| {
             let origin = layout.bounds.origin + cursor;
-            fill(Bounds::new(origin, size(CURSOR_WIDTH, line_height)), accent)
+            fill(
+                Bounds::new(origin, size(CURSOR_WIDTH, line_height)),
+                palette.accent,
+            )
         });
         PreparedField {
             layout,

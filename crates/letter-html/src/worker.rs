@@ -1,3 +1,5 @@
+mod pointing;
+
 use std::{
     collections::HashMap,
     ops::Range,
@@ -5,13 +7,16 @@ use std::{
     sync::mpsc::{Receiver, Sender, TryRecvError},
 };
 
-use futures::channel::mpsc::UnboundedSender;
+use futures::channel::{mpsc::UnboundedSender, oneshot};
 
 use crate::{
-    document::{PageDocument, PageError},
+    document::PageDocument,
     engine::PageEngine,
+    limits::PageError,
     look::Look,
-    page::{Mark, PageEvent, PageSource, Pointer},
+    marks::Strong,
+    outline::Outline,
+    page::{Found, Mark, PageEvent, PageSource, Pointer},
     threads::Outcome,
 };
 
@@ -22,9 +27,18 @@ pub(crate) enum Command {
     Copy,
     Mark(Vec<Mark>),
     Activate(Option<u64>),
+    Choose(Option<usize>),
+    Focus(Option<usize>),
+    Ask(Question),
     /// A picture or a stylesheet arrived.
     Refresh,
     Close,
+}
+
+/// Asked of the layout that is due, so it waits for that.
+pub(crate) enum Question {
+    Outline(oneshot::Sender<Outline>),
+    Find(String, oneshot::Sender<Found>),
 }
 
 /// Owns the document of one page and draws what is visible.
@@ -37,7 +51,12 @@ pub(crate) struct Worker<'a> {
     next_look: Option<Look>,
     needs_layout: bool,
     marks: Vec<Mark>,
-    active: Option<u64>,
+    strong: Strong,
+    /// Words that the reader looks for; empty when there are none.
+    search: String,
+    /// The link that the keyboard is on.
+    focused: Option<usize>,
+    questions: Vec<Question>,
     visible: Range<usize>,
     /// Grows with every change. A tile drawn before it is out of date.
     revision: u64,
@@ -66,7 +85,10 @@ impl<'a> Worker<'a> {
             next_look: None,
             needs_layout: false,
             marks: Vec::new(),
-            active: None,
+            strong: Strong::default(),
+            search: String::new(),
+            focused: None,
+            questions: Vec::new(),
             visible: 0..0,
             revision: 0,
             drawn: HashMap::new(),
@@ -95,7 +117,12 @@ impl<'a> Worker<'a> {
     }
 
     fn work(&mut self, received: &Receiver<Command>) -> Result<(), PageError> {
+        let mut first = None;
         loop {
+            let effort = self.engine.patience.begin(self.events);
+            if let Some(command) = first.take() {
+                self.take(command);
+            }
             // Everything that waits is taken first, so that a burst of
             // resizes or pointer moves costs one drawing.
             loop {
@@ -106,12 +133,18 @@ impl<'a> Worker<'a> {
                 }
             }
             self.lay_out()?;
-            if self.draw_next() {
+            self.answer();
+            let has_drawn = self.draw_next();
+            if effort.was_given_up() {
+                return Ok(());
+            }
+            drop(effort);
+            if has_drawn {
                 continue;
             }
             match received.recv() {
                 Ok(Command::Close) | Err(_) => return Ok(()),
-                Ok(command) => self.take(command),
+                Ok(command) => first = Some(command),
             }
         }
     }
@@ -136,9 +169,21 @@ impl<'a> Worker<'a> {
                 self.place_marks();
             }
             Command::Activate(mark) => {
-                self.active = mark;
+                self.strong.mark = mark;
                 self.revision += 1;
             }
+            Command::Choose(place) => {
+                self.strong.find = place;
+                self.revision += 1;
+            }
+            Command::Focus(link) => {
+                self.focused = link;
+                if let Some(page) = &mut self.page {
+                    page.focus_link(link);
+                    self.revision += 1;
+                }
+            }
+            Command::Ask(question) => self.questions.push(question),
             Command::Close => {}
         }
     }
@@ -146,16 +191,24 @@ impl<'a> Worker<'a> {
     fn lay_out(&mut self) -> Result<(), PageError> {
         let refresh = std::mem::take(&mut self.needs_layout);
         match (self.next_look.take(), &mut self.page) {
-            (Some(look), Some(page)) if page.can_resize_to(&look) => page.resize(look),
+            (Some(look), Some(page)) if page.can_resize_to(&look) => page.resize(look)?,
             (Some(look), _) => {
                 let commands = self.commands.clone();
                 let page = PageDocument::parse(&self.source, look, self.engine, commands)?;
                 self.page = Some(page);
             }
-            (None, Some(page)) if refresh => page.lay_out(),
+            (None, Some(page)) if refresh => page.lay_out()?,
             _ => return Ok(()),
         }
         self.revision += 1;
+        if let Some(page) = &mut self.page {
+            if !self.search.is_empty() {
+                page.find(&self.search);
+            }
+            if self.focused.is_some() {
+                page.focus_link(self.focused);
+            }
+        }
         if let Some(page) = &self.page {
             self.emit(PageEvent::Layout {
                 height: page.height(),
@@ -167,6 +220,25 @@ impl<'a> Worker<'a> {
             self.place_marks();
         }
         Ok(())
+    }
+
+    /// Answers what was asked, once there is a page. Whoever asked may be gone.
+    fn answer(&mut self) {
+        let Some(page) = &mut self.page else {
+            return;
+        };
+        for question in self.questions.drain(..) {
+            match question {
+                Question::Outline(answer) => {
+                    answer.send(page.outline()).ok();
+                }
+                Question::Find(words, answer) => {
+                    answer.send(page.find(&words)).ok();
+                    self.search = words;
+                    self.revision += 1;
+                }
+            }
+        }
     }
 
     fn place_marks(&mut self) {
@@ -190,50 +262,9 @@ impl<'a> Worker<'a> {
             return false;
         };
         self.drawn.insert(index, self.revision);
-        if let Some(tile) = page.draw(index, self.active) {
+        if let Some(tile) = page.draw(index, self.strong) {
             self.emit(PageEvent::Tile(tile));
         }
         true
-    }
-
-    fn point(&mut self, pointer: Pointer) {
-        let Some(page) = &mut self.page else {
-            return;
-        };
-        match pointer {
-            Pointer::Move(x, y) => {
-                let link = page.link_at(x, y);
-                self.hover(link);
-            }
-            Pointer::Leave => self.hover(None),
-            Pointer::Down(x, y) => {
-                self.pressed = page.link_at(x, y);
-                if page.select_from(x, y) {
-                    self.revision += 1;
-                }
-            }
-            Pointer::Drag(x, y) => {
-                if page.select_to(x, y) {
-                    self.revision += 1;
-                }
-            }
-            Pointer::Up(x, y) => {
-                let link = page.link_at(x, y);
-                let pressed = self.pressed.take();
-                if let Some(link) = link
-                    && pressed.as_ref() == Some(&link)
-                    && page.selected_text().is_none()
-                {
-                    self.emit(PageEvent::Open(link));
-                }
-            }
-        }
-    }
-
-    fn hover(&mut self, link: Option<String>) {
-        if self.hovered != link {
-            self.hovered.clone_from(&link);
-            self.emit(PageEvent::Hover(link));
-        }
     }
 }

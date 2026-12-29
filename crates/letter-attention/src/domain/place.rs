@@ -7,8 +7,10 @@ mod alert;
 pub(crate) mod code;
 pub(crate) mod context;
 pub(crate) mod decisions;
+mod grouping;
 mod in_case;
 pub(crate) mod kind;
+pub(crate) mod marks;
 pub(crate) mod newsletter;
 mod outgoing;
 mod unraised;
@@ -16,11 +18,13 @@ mod unraised;
 use self::context::{Context, fact};
 use super::{
     cases::{self, Joined},
+    gate,
     rules::{self, Hits},
 };
 use crate::{
     model::{
         alert::AlertRequest,
+        approval::GateAnswer,
         case::CaseChange,
         decision::Act,
         placement::UnclearGroup,
@@ -39,6 +43,7 @@ pub(crate) struct Decided {
     pub case: CaseChange,
     pub alert: Option<AlertRequest>,
     pub group: Option<UnclearGroup>,
+    pub gate: Option<GateAnswer>,
 }
 
 impl Decided {
@@ -49,17 +54,18 @@ impl Decided {
             case: CaseChange::None,
             alert: None,
             group: None,
+            gate: None,
         }
     }
 }
 
-/// Steps 1 to 7 of specification 5.2, without the quiet gate, which comes with
-/// the notices.
+/// Steps 1 to 7 of specification 5.2.
 pub(crate) fn decide(context: &Context, ledger: &dyn Ledger) -> Result<Decided, PortError> {
     if context.evidence.is_outgoing {
         return outgoing::place(context, ledger);
     }
     let hits = rules::raise(context);
+    let gate = gate::judge(context, &hits);
     let mut decided = if let Some(chosen) = about_this_mail(context, &hits) {
         chosen
     } else if let Some(joined) = &context.case {
@@ -67,8 +73,9 @@ pub(crate) fn decide(context: &Context, ledger: &dyn Ledger) -> Result<Decided, 
     } else if hits.needs_me() {
         open_case(context, &hits, ledger)?
     } else {
-        without_case(context, &hits)
+        without_case(context, &hits, gate.as_ref())
     };
+    decided.gate = gate;
     if decided.alert.as_ref().is_none_or(alert::is_quiet)
         && let Some(code) = alert::for_code(context, decided.place)
     {
@@ -129,9 +136,12 @@ fn open_case(context: &Context, hits: &Hits, ledger: &dyn Ledger) -> Result<Deci
     })
 }
 
-fn without_case(context: &Context, hits: &Hits) -> Decided {
+fn without_case(context: &Context, hits: &Hits, gate: Option<&GateAnswer>) -> Decided {
     if !hits.raised.is_empty() {
         return unraised::unclear(context, hits);
+    }
+    if let Some(quiet) = unraised::quiet(context, gate) {
+        return quiet;
     }
     unraised::by_decision(context)
         .or_else(|| (!hits.has_urgent_bulk).then(|| unraised::spam(context))?)

@@ -1,15 +1,16 @@
-use std::ops::Range;
+use std::{ops::Range, time::Instant};
 
 use gpui::{
-    App, Bounds, Context, CursorStyle, EventEmitter, FocusHandle, Focusable, MouseButton,
-    MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, SharedString, Window, WrappedLine, div,
-    prelude::*, px,
+    App, Bounds, Context, CursorStyle, EventEmitter, FocusHandle, Focusable, MouseButton, Pixels,
+    Role, SharedString, Window, WrappedLine, div, prelude::*, px,
 };
 
 use super::{
     actions::{EMPTY_CONTEXT, KEY_CONTEXT},
     buffer::EditBuffer,
     element::TextFieldElement,
+    history::{History, Origin},
+    lines::Change,
 };
 use crate::shared::{
     palette::Palette,
@@ -32,6 +33,8 @@ pub(super) struct FieldLayout {
 pub struct TextField {
     pub(super) focus: FocusHandle,
     pub(super) buffer: EditBuffer,
+    pub(super) history: History,
+    opened_at: Instant,
     pub(super) placeholder: SharedString,
     /// Text the input method is still composing.
     pub(super) marked: Option<Range<usize>>,
@@ -40,9 +43,10 @@ pub struct TextField {
     pub(super) submit_on_enter: bool,
     pub(super) masked: bool,
     pub(super) shows_placeholder: bool,
-    pub(super) is_on_desk: bool,
     framed: bool,
-    selecting: bool,
+    /// Bold words and links look like it, see `marks`.
+    pub(super) formatted: bool,
+    pub(super) selecting: bool,
 }
 
 impl EventEmitter<TextFieldEvent> for TextField {}
@@ -52,6 +56,8 @@ impl TextField {
         Self {
             focus: cx.focus_handle().tab_stop(true),
             buffer: EditBuffer::default(),
+            history: History::default(),
+            opened_at: Instant::now(),
             placeholder: placeholder.into(),
             marked: None,
             layout: None,
@@ -59,8 +65,8 @@ impl TextField {
             submit_on_enter: true,
             masked: false,
             shows_placeholder: true,
-            is_on_desk: false,
             framed: true,
+            formatted: false,
             selecting: false,
         }
     }
@@ -91,14 +97,15 @@ impl TextField {
         self
     }
 
-    pub fn frameless(mut self) -> Self {
-        self.framed = false;
+    /// The text may be formatted with signs.
+    pub fn formatted(mut self) -> Self {
+        self.formatted = true;
         self
     }
 
-    /// Uses the colours of the desk while the field lies on it.
-    pub fn set_on_desk(&mut self, is_on_desk: bool) {
-        self.is_on_desk = is_on_desk;
+    pub fn frameless(mut self) -> Self {
+        self.framed = false;
+        self
     }
 
     pub fn with_text(mut self, text: &str) -> Self {
@@ -110,26 +117,56 @@ impl TextField {
         self.buffer.text()
     }
 
+    /// Another text takes the place of this one, which cannot be brought back
+    /// by undo.
     pub fn set_text(&mut self, text: &str, cx: &mut Context<Self>) {
+        self.history.clear();
         let all = 0..self.buffer.text().len();
         self.buffer.replace(all, text);
+        self.changed(cx);
+    }
+
+    /// Writes a text in the place of this one, as if the user had pasted it.
+    pub fn rewrite(&mut self, text: &str, cx: &mut Context<Self>) {
+        let all = 0..self.buffer.text().len();
+        self.put(all, text, Origin::Whole);
+        self.changed(cx);
+    }
+
+    fn changed(&mut self, cx: &mut Context<Self>) {
         self.marked = None;
         cx.emit(TextFieldEvent::Changed);
         cx.notify();
     }
 
-    pub(super) fn insert(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+    fn put(&mut self, range: Range<usize>, text: &str, origin: Origin) {
+        // An erased password must not come back.
+        if !self.masked {
+            let now = self.opened_at.elapsed();
+            self.history.note(&self.buffer, &range, text, origin, now);
+        }
+        self.buffer.replace(range, text);
+    }
+
+    pub(super) fn insert(
+        &mut self,
+        text: &str,
+        origin: Origin,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let range = self
             .marked
             .take()
             .unwrap_or_else(|| self.buffer.selection());
-        self.replace(range, text, window, cx);
+        self.replace(range, text, origin, window, cx);
     }
 
     pub(super) fn replace(
         &mut self,
         range: Range<usize>,
         text: &str,
+        origin: Origin,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -139,10 +176,36 @@ impl TextField {
         } else {
             text.replace('\n', " ")
         };
-        self.buffer.replace(range, &text);
+        self.put(range, &text, origin);
         window.notify_text_input_changed(&self.focus);
         cx.emit(TextFieldEvent::Changed);
         cx.notify();
+    }
+
+    pub(super) fn apply(&mut self, change: &Change, window: &mut Window, cx: &mut Context<Self>) {
+        self.marked = None;
+        self.replace(
+            change.range.clone(),
+            &change.text,
+            Origin::Whole,
+            window,
+            cx,
+        );
+        self.move_cursor(change.cursor, false, window, cx);
+    }
+
+    /// Takes back what was written, or writes it again. Unfinished signs of an
+    /// input method belong to it.
+    pub(super) fn step_through(
+        &mut self,
+        step: fn(&mut History, &mut EditBuffer) -> bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.marked.is_none() && step(&mut self.history, &mut self.buffer) {
+            window.notify_text_input_changed(&self.focus);
+            self.changed(cx);
+        }
     }
 
     pub(super) fn move_cursor(
@@ -152,32 +215,10 @@ impl TextField {
         window: &Window,
         cx: &mut Context<Self>,
     ) {
+        self.history.pause();
         self.buffer.move_to(offset, extend);
         window.notify_text_selection_changed(&self.focus);
         cx.notify();
-    }
-
-    fn mouse_down(&mut self, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
-        self.selecting = true;
-        window.focus(&self.focus, cx);
-        let offset = self.offset_at_mouse(event.position);
-        if event.click_count == 2 {
-            let start = self.buffer.previous_word(self.buffer.next_word(offset));
-            self.move_cursor(start, false, window, cx);
-            self.move_cursor(self.buffer.next_word(start), true, window, cx);
-        } else {
-            self.move_cursor(offset, event.modifiers.shift, window, cx);
-        }
-    }
-
-    fn mouse_up(&mut self, _: &MouseUpEvent, _: &mut Window, _: &mut Context<Self>) {
-        self.selecting = false;
-    }
-
-    fn mouse_move(&mut self, event: &MouseMoveEvent, window: &mut Window, cx: &mut Context<Self>) {
-        if self.selecting {
-            self.move_cursor(self.offset_at_mouse(event.position), true, window, cx);
-        }
     }
 }
 
@@ -197,13 +238,17 @@ impl Render for TextField {
         };
         self.register_actions(div(), cx)
             .id("text-field")
-            .key_context(if self.text().is_empty() {
+            .key_context(if self.text().is_empty() && self.history.is_empty() {
                 EMPTY_CONTEXT
             } else {
                 KEY_CONTEXT
             })
             .track_focus(&self.focus)
-            .role(gpui::Role::TextInput)
+            .role(if self.masked {
+                Role::PasswordInput
+            } else {
+                Role::TextInput
+            })
             .aria_label(self.placeholder.clone())
             .w_full()
             .cursor(CursorStyle::IBeam)

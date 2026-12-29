@@ -65,6 +65,17 @@ pub(crate) fn registrable_domain(name: &str) -> Option<String> {
     psl::domain_str(&name).map(str::to_owned)
 }
 
+/// The names of a host in front of the registered domain: `attic` of
+/// `root@attic.home.example`. The address says already which host writes, so
+/// its name in the text is no news.
+pub(crate) fn host_labels(email: &str) -> impl Iterator<Item = &str> {
+    let domain = email.rsplit_once('@').map_or("", |(_, domain)| domain);
+    let registered = registrable_domain(domain).map_or(domain.len(), |it| it.len());
+    let host = domain.get(..domain.len().saturating_sub(registered));
+    let labels = host.unwrap_or_default().split('.');
+    labels.filter(|label| !label.is_empty())
+}
+
 /// The same for a comparison that needs some name in every case: an address
 /// made of numbers and a single name stand for themselves.
 pub fn registrable_or_self(host: &str) -> String {

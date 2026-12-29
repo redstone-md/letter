@@ -1,6 +1,6 @@
 use letter_core::{Section, SectionKind};
 
-use super::super::{reading::MAX_TEXT, tidy::is_invisible};
+use super::super::{reading::MAX_TEXT, tidy::is_dropped};
 
 /// What stands between two pieces of text; a larger one covers a smaller one.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
@@ -22,12 +22,17 @@ impl Break {
             "div" | "table" | "tr" | "li" | "dt" | "dd" | "hr" | "br" | "center" | "address"
             | "article" | "aside" | "section" | "header" | "footer" | "main" | "nav" | "form"
             | "fieldset" | "figure" | "figcaption" | "caption" | "body" | "html" | "thead"
-            | "tbody" | "tfoot" | "option" | "details" | "summary" => Self::Line,
+            | "tbody" | "tfoot" | "option" | "details" | "summary" | "textarea" | "xmp"
+            | "text" | "foreignobject" => Self::Line,
             "td" | "th" => Self::Space,
             _ => Self::None,
         }
     }
 }
+
+/// Stands at both ends of words that are crossed out. They say the opposite of
+/// what they said, which the words alone do not show.
+const STRUCK: &str = "~~";
 
 /// Writes text the way it is stored: single spaces, no white space at the ends
 /// of lines, at most one empty line in a row.
@@ -60,7 +65,7 @@ impl Writer {
                 self.end_line();
             } else if sign.is_whitespace() {
                 self.pause(Break::Space);
-            } else if !is_invisible(sign) && !(sign == '\u{200c}' && self.waiting != Break::None) {
+            } else if !is_dropped(sign) && !(sign == '\u{200c}' && self.waiting != Break::None) {
                 self.push(sign);
             }
             if self.is_full {
@@ -84,6 +89,23 @@ impl Writer {
             });
         }
         self.text.push(sign);
+    }
+
+    /// Begins crossed out words and returns where they begin.
+    pub fn strike(&mut self) -> usize {
+        self.write(STRUCK, false);
+        self.text.len()
+    }
+
+    /// Ends them at the last word, not behind the space after it.
+    pub fn end_strike(&mut self, start: usize) {
+        let waiting = std::mem::take(&mut self.waiting);
+        if self.text.len() == start && self.text.ends_with(STRUCK) {
+            self.text.truncate(start - STRUCK.len());
+        } else {
+            self.write(STRUCK, false);
+        }
+        self.waiting = waiting;
     }
 
     /// Marks everything written since `start`, unless a mark around it says

@@ -48,7 +48,7 @@ impl MailStore {
         ids: &str,
         parameters: impl rusqlite::Params,
     ) -> Result<Vec<Message>, MailError> {
-        let connection = self.reader();
+        let connection = self.lister();
         let mut statement = connection.prepare_cached(&format!(
             "SELECT {SUMMARY_COLUMNS}, {MESSAGE_COLUMNS} FROM {SUMMARY_TABLES}
              CROSS JOIN contents t ON t.message = m.id WHERE m.id IN ({ids}) ORDER BY m.id"

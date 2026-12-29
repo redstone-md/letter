@@ -7,12 +7,16 @@
 
 #[path = "buried_ticket/afterwards.rs"]
 mod afterwards;
+#[path = "buried_ticket/calm.rs"]
+mod calm;
 #[path = "memory/history.rs"]
 mod history;
 #[path = "memory/ledger.rs"]
 mod ledger;
 #[path = "buried_ticket/letters.rs"]
 mod letters;
+#[path = "buried_ticket/own_servers.rs"]
+mod own_servers;
 #[path = "buried_ticket/strangers.rs"]
 mod strangers;
 #[path = "buried_ticket/world.rs"]

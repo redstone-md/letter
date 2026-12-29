@@ -2,6 +2,8 @@
 
 use std::ops::Range;
 
+use letter_core::is_invisible;
+
 /// Words of a text, kept in a form in which they are found again in another
 /// rendering of it: letter case, line breaks and invisible characters differ
 /// between what the rules read and what a page shows.
@@ -44,6 +46,57 @@ impl Phrase {
     }
 }
 
+/// Every place where words stand that somebody typed, in the order of the text.
+pub(crate) fn everywhere(words: &str, text: &str) -> Vec<Range<usize>> {
+    let words = Folded::new(words).text;
+    let words = words.trim();
+    if words.is_empty() {
+        return Vec::new();
+    }
+    let folded = Folded::new(text);
+    let found = folded.text.match_indices(words);
+    found
+        .filter_map(|(start, words)| folded.source(start..start + words.len()))
+        .collect()
+}
+
+/// Bytes that `in_order` looks through at most. Thousands of links that a long
+/// text does not have would hold up the window.
+const MOST_LOOKED_AT: usize = 64 * 1024 * 1024;
+
+/// Where each of the words stands, one after the other, in a text that says the
+/// same in another way. Words that are not there are passed over, and so are all
+/// once the text was looked through too often. With `true`
+/// the next words may stand within these.
+pub(crate) fn in_order<'a>(
+    words: impl Iterator<Item = (&'a str, bool)>,
+    text: &str,
+) -> Vec<Option<Range<usize>>> {
+    let folded = Folded::new(text);
+    let (mut from, mut looked_at) = (0, 0);
+    words
+        .map(|(words, may_hold_next)| {
+            let words = Folded::new(words).text;
+            let words = words.trim();
+            if words.is_empty() || looked_at > MOST_LOOKED_AT {
+                return None;
+            }
+            let found = folded.text[from..].match_indices(words);
+            let mut found = found.map(|(start, _)| from + start..from + start + words.len());
+            let place = found.find(|place| folded.is_whole(place));
+            let end = place.as_ref().map_or(folded.text.len(), |place| place.end);
+            looked_at += end - from;
+            let place = place?;
+            from = if may_hold_next {
+                place.start
+            } else {
+                place.end
+            };
+            folded.source(place)
+        })
+        .collect()
+}
+
 /// A text in lower case with single spaces, and the way back from it.
 struct Folded {
     text: String,
@@ -76,6 +129,14 @@ impl Folded {
         folded
     }
 
+    /// Whether no word goes on before or after the place.
+    fn is_whole(&self, place: &Range<usize>) -> bool {
+        let before = self.text[..place.start].chars().next_back();
+        let after = self.text[place.end..].chars().next();
+        let goes_on = |letter: Option<char>| letter.is_some_and(char::is_alphanumeric);
+        !goes_on(before) && !goes_on(after)
+    }
+
     fn source(&self, range: Range<usize>) -> Option<Range<usize>> {
         let at = |place: usize| self.places.partition_point(|(start, _)| *start <= place);
         let first = self.places.get(at(range.start).checked_sub(1)?)?;
@@ -84,13 +145,6 @@ impl Folded {
             .get(at(range.end.checked_sub(1)?).checked_sub(1)?)?;
         Some(first.1.start..last.1.end)
     }
-}
-
-fn is_invisible(letter: char) -> bool {
-    matches!(
-        letter,
-        '\u{ad}' | '\u{200b}'..='\u{200f}' | '\u{2060}' | '\u{feff}'
-    )
 }
 
 #[cfg(test)]

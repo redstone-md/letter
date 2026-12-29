@@ -4,11 +4,13 @@
 //! `mail` exists so that `letter-mail` and `letter-attention` can speak about
 //! the same message without knowing each other. Only plain values belong there.
 
+mod access;
 mod mail;
 mod paths;
 mod port_error;
 mod toml_file;
 
+pub use access::{AccessDay, AccessLog, AccessUse};
 pub use mail::{
     account_id::AccountId,
     address::Address,
@@ -16,10 +18,13 @@ pub use mail::{
     arrival::{Arrival, ArrivalSource},
     calendar::{CalendarMethod, CalendarPart, CalendarTime},
     content::{Attachment, BulkMarks, DeliveryFailure, Gap, MessageContent, Protection},
+    content_mark::ContentMark,
     fact_record::FactRecord,
+    mail_kind::MailKind,
     message_key::MessageKey,
     place::Place,
     public_provider::is_public_provider,
+    signs::{is_invisible, shapes_letters},
     text::{Alternative, AlternativeKind, Link, Section, SectionKind, SourceRange, TextPart},
     trace::{Hop, SignatureCheck, SignatureVerdict, TraceLine},
 };

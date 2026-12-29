@@ -61,12 +61,9 @@ impl AccountForm {
         let (name, address) = (field("account.name"), field("account.address"));
         let (imap, smtp) = (field("account.imap"), field("account.smtp"));
         let client_id = field("sign_in.client_id");
-        let client_secret = field("sign_in.client_secret");
-        let password = cx.new(|cx| {
-            TextField::new(t!("account.password"), cx)
-                .masked()
-                .labelled()
-        });
+        let mut secret = |key: &str| cx.new(|cx| TextField::new(t!(key), cx).masked().labelled());
+        let client_secret = secret("sign_in.client_secret");
+        let password = secret("account.password");
         for input in [
             &name,
             &address,

@@ -2,6 +2,7 @@ use gpui::{AnimationExt, AnyElement, App, Context, Window, div, prelude::*, px};
 
 use super::{Workspace, sidebar::sidebar_width, view::SHEET_RADIUS};
 use crate::{
+    mail::composer,
     session::{Page, Session},
     shared::{
         motion::quick,
@@ -10,14 +11,24 @@ use crate::{
     },
 };
 
+/// Pages of areas are numbered from here.
+const AREAS: usize = 100;
+
 impl Workspace {
-    pub(super) fn page(&mut self, window: &Window, cx: &Context<Self>) -> AnyElement {
+    pub(super) fn page(&mut self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let session = self.session.read(cx);
         // The composer floats above the page it was opened from.
         let page = match session.page {
             Page::Compose => session.ground,
             page => page,
         };
+        if let Page::Area(page) = page {
+            let (index, view) = self.areas.page(page, &self.session, cx);
+            let content = self.below_reader(div().size_full().children(view), window, cx);
+            let content = div().size_full().child(content);
+            return self.entrance.show(content, AREAS + index, window);
+        }
+        let session = self.session.read(cx);
         let (index, content): (usize, _) = match page {
             Page::AddAccount => (0, self.accounts.clone().into_any_element()),
             Page::Settings => (1, self.settings.clone().into_any_element()),
@@ -28,8 +39,10 @@ impl Workspace {
             Page::Now => (5, self.below_reader(self.now.clone(), window, cx)),
             Page::Unclear => (6, self.below_reader(self.unclear.clone(), window, cx)),
             Page::Later => (7, self.below_reader(self.later.clone(), window, cx)),
-            Page::Mail | Page::Compose if session.is_messenger() => (3, self.messenger(cx)),
-            Page::Mail | Page::Compose => (4, self.mail(window, cx)),
+            Page::Mail | Page::Compose | Page::Area(_) if session.is_messenger() => {
+                (3, self.messenger(cx))
+            }
+            Page::Mail | Page::Compose | Page::Area(_) => (4, self.mail(window, cx)),
         };
         self.entrance
             .show(div().size_full().child(content), index, window)
@@ -42,6 +55,15 @@ impl Workspace {
             return;
         }
         let is_reading = session.page.is_ground() && session.mail.is_reading;
+        if let Page::Area(page) = session.page
+            && !is_reading
+        {
+            if let Some(shown) = self.areas.shown(page) {
+                let view = shown.view.entity_id();
+                shown.scrolled(cx).turn_page(forward, view, window, cx);
+            }
+            return;
+        }
         let (smooth, view) = match session.page {
             Page::Mail if session.is_messenger() => {
                 (&self.chat.read(cx).smooth, self.chat.entity_id())
@@ -56,7 +78,7 @@ impl Workspace {
             Page::Later => (&self.later.read(cx).smooth, self.later.entity_id()),
             Page::Mail => (&self.list.read(cx).smooth, self.list.entity_id()),
             Page::Settings => (&self.settings.read(cx).smooth, self.settings.entity_id()),
-            Page::Accounts | Page::AddAccount | Page::Compose => return,
+            Page::Accounts | Page::AddAccount | Page::Compose | Page::Area(_) => return,
         };
         smooth.turn_page(forward, view, window, cx);
     }
@@ -151,13 +173,13 @@ impl Workspace {
                     div()
                         .id("compose-sheet")
                         .relative()
-                        .w(px(760.))
-                        .h(px(600.))
+                        .w(px(840.))
+                        .h(px(680.))
                         .max_w_full()
                         .max_h_full()
                         .occlude()
                         .overflow_hidden()
-                        .rounded(px(12.))
+                        .rounded(composer::RADIUS)
                         .bg(palette.surface)
                         .shadow(float_shadow(palette))
                         .on_click(|_, _, cx| cx.stop_propagation())

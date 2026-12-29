@@ -1,21 +1,29 @@
 //! The rules themselves. One file for each concern of specification 5.
 
 pub mod alert_limit;
+pub(crate) mod amount;
 mod automatic;
-mod cases;
+pub(crate) mod cases;
 mod closing;
 mod dates;
 mod demand;
+pub(crate) mod families;
+pub(crate) mod gate;
+pub(crate) mod habit;
+pub(crate) mod incidents;
 mod language;
 pub(crate) mod mask;
 pub(crate) mod organisation;
+pub(crate) mod pairs;
 mod phrase;
+mod pictures;
 pub(crate) mod place;
 mod question;
 mod relation;
 pub(crate) mod role;
 pub(crate) mod rules;
 pub mod sender;
+pub(crate) mod sentences;
 mod structure;
 pub(crate) mod texts;
 

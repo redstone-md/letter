@@ -1,10 +1,6 @@
 //! Questions that other pages ask the board.
 
-use std::sync::Arc;
-
-use letter_accounts::AccountId;
 use letter_attention::{MessageKey, Place, ReturnItem};
-use tokio::sync::Mutex;
 
 use super::super::attention_state::{AttentionState, CaseRow, UnclearRow};
 
@@ -13,6 +9,15 @@ impl AttentionState {
     pub(super) fn stays(&mut self, items: &[ReturnItem]) {
         for item in items {
             self.leaving.remove(item);
+        }
+    }
+
+    /// The same once a command is taken back: whatever becomes of these items
+    /// next, that command did not do it.
+    pub(super) fn comes_back(&mut self, items: &[ReturnItem]) {
+        self.stays(items);
+        for item in items {
+            self.reached.remove(item);
         }
     }
 
@@ -98,11 +103,5 @@ impl AttentionState {
         places
             .find(|count| count.place == place)
             .map_or(0, |count| count.total)
-    }
-
-    /// Moves of one account go one after another: the way back must not
-    /// overtake a slow way there.
-    pub(in crate::session) fn move_turn(&mut self, account: &AccountId) -> Arc<Mutex<()>> {
-        self.move_turns.entry(account.clone()).or_default().clone()
     }
 }

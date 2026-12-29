@@ -18,6 +18,7 @@ pub struct Chip {
     icon: Option<IconName>,
     count: Option<u64>,
     is_selected: bool,
+    is_outlined: bool,
     on_click: ClickHandler,
 }
 
@@ -34,12 +35,19 @@ impl Chip {
             icon: None,
             count: None,
             is_selected,
+            is_outlined: false,
             on_click: Box::new(on_click),
         }
     }
 
     pub fn icon(mut self, icon: IconName) -> Self {
         self.icon = Some(icon);
+        self
+    }
+
+    /// Where nothing around it shows that it can be pressed.
+    pub fn outlined(mut self) -> Self {
+        self.is_outlined = true;
         self
     }
 
@@ -78,6 +86,9 @@ impl RenderOnce for Chip {
                 } else {
                     this.hover(|style| style.bg(palette.hover))
                 }
+            })
+            .when(self.is_outlined, |this| {
+                this.border_1().border_color(palette.border_strong)
             })
             .tab_index(0)
             .focus_visible(|style| style.shadow(inner_ring(palette.accent)))

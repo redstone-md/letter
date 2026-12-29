@@ -96,6 +96,14 @@ pub enum ReasonValue {
         minutes: u32,
         usual: Option<u32>,
     },
+    /// "started 14 times in an hour"
+    Flapping {
+        starts: u32,
+    },
+    /// Things of one organisation that are in trouble at the same time.
+    ManyAtOnce {
+        objects: u32,
+    },
     /// The answer of the refusing server.
     NotDelivered(String),
     Names(OwnObject),

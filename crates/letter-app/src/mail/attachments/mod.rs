@@ -4,7 +4,7 @@ mod received;
 mod tray;
 
 pub use received::received_files;
-pub use tray::{AttachmentTray, accept_files, attach_button};
+pub use tray::{AttachmentTray, accept_files, attach_button, paste_files};
 
 use rust_i18n::t;
 

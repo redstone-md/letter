@@ -1,12 +1,14 @@
-use gpui::{Context, Div, Entity, ScrollAnchor, ScrollHandle, Window, div, prelude::*};
+use gpui::{AnyView, Context, Div, Entity, ScrollAnchor, ScrollHandle, Window, div, prelude::*};
 use letter_settings::Settings;
 use rust_i18n::t;
 
 use super::{notifications::NotificationSection, row::row, start_date::StartDateRow};
 use crate::{
+    areas,
     session::{Page, Session},
-    shared::ui::{
-        Button, SmoothScroll, TextField, Toggle, TypeScale, dp, page_head, section_title,
+    shared::{
+        palette::Palette,
+        ui::{Button, SmoothScroll, TextField, Toggle, TypeScale, dp, page_head, section_title},
     },
 };
 
@@ -17,6 +19,7 @@ pub struct SettingsPage {
     pub(super) ai_key: Entity<TextField>,
     notifications: Entity<NotificationSection>,
     start_date: Entity<StartDateRow>,
+    of_areas: Vec<AnyView>,
     /// Where somebody without alerts is led to.
     help: ScrollAnchor,
     scroll: ScrollHandle,
@@ -28,10 +31,13 @@ impl SettingsPage {
         cx.observe(&session, |_, _, cx| cx.notify()).detach();
         let options = session.read(cx).ai_options();
         let scroll = ScrollHandle::new();
+        let of_areas = areas::ALL.iter();
+        let of_areas = of_areas.filter_map(|area| area.settings(&session, cx));
         Self {
             smooth: SmoothScroll::new(&scroll),
             help: ScrollAnchor::for_handle(scroll.clone()),
             scroll,
+            of_areas: of_areas.collect(),
             start_date: cx.new(|cx| StartDateRow::new(session.clone(), cx)),
             notifications: cx.new(|cx| NotificationSection::new(session.clone(), cx)),
             session,
@@ -65,15 +71,15 @@ impl SettingsPage {
             .child(section_title(t!("settings.mail").into_owned(), cx))
             .child(self.start_date.clone())
             .child(self.switch(
-                "pictures",
-                settings.pictures.show_always,
-                |settings, on| settings.pictures.show_always = on,
+                "always_text",
+                settings.reading.always_text,
+                |settings, on| settings.reading.always_text = on,
                 cx,
             ))
             .child(self.switch(
-                "mcp",
-                settings.mcp_server,
-                |settings, on| settings.mcp_server = on,
+                "pictures",
+                settings.pictures.show_always,
+                |settings, on| settings.pictures.show_always = on,
                 cx,
             ))
     }
@@ -119,6 +125,7 @@ impl Render for SettingsPage {
                     .gap(dp(32.))
                     .child(self.appearance(cx))
                     .child(self.mail(cx))
+                    .children(self.of_areas.clone())
                     .child(
                         div()
                             .id("notifications")
@@ -134,6 +141,11 @@ impl Render for SettingsPage {
             .flex_col()
             .type_body()
             .child(page_head(t!("settings.title").into_owned(), cx))
-            .child(div().flex_1().min_h_0().child(self.smooth.wrap(page)))
+            .child(
+                div()
+                    .flex_1()
+                    .min_h_0()
+                    .child(self.smooth.wrap_faded(page, Palette::of(cx).surface)),
+            )
     }
 }

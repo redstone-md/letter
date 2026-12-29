@@ -4,6 +4,7 @@ use rust_i18n::t;
 
 use super::{icon_for, size_label};
 use crate::{
+    mail::reader_area::SaveAs,
     session::{Session, is_program},
     shared::{
         palette::Palette,
@@ -82,7 +83,15 @@ fn file(
     let attachment = &message.attachments[index];
     let id = |action| SharedString::from(format!("{action}-{}-{index}", message.id.0));
     let name_of_file = attachment.name.clone();
-    let (saving, saved) = (session.clone(), message.clone());
+    let save = {
+        let (session, message) = (session.clone(), message.clone());
+        move |cx: &mut App| {
+            session.update(cx, |session, cx| {
+                session.save_attachment(&message, index, cx)
+            });
+        }
+    };
+    let save_by_key = save.clone();
     // Of a message known in part, the size is not known either.
     let size = (!message.state.is_partial()).then(|| size_label(attachment.size));
     let (name, color) = if is_program(&attachment.name) {
@@ -91,6 +100,8 @@ fn file(
         (icon_for(&attachment.name), palette.ink)
     };
     div()
+        // Nearer than the one of the whole mail.
+        .on_action(move |_: &SaveAs, _, cx| save_by_key(cx))
         .max_w_full()
         .h(dp(36.))
         .pr(dp(2.))
@@ -134,10 +145,7 @@ fn file(
                 })),
         )
         .child(
-            IconButton::new(id("save"), IconName::Download, t!("attachment.save")).on_click(
-                move |_, _, cx| {
-                    saving.update(cx, |session, cx| session.save_attachment(&saved, index, cx));
-                },
-            ),
+            IconButton::new(id("save"), IconName::Download, t!("attachment.save"))
+                .on_click(move |_, _, cx| save(cx)),
         )
 }

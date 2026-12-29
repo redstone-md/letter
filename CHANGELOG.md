@@ -13,30 +13,66 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   blocked until allowed.
 - Attachments: open, save, send, and drop files on a message.
 - Full-text search in local mail.
+- Search with fields for people, account, case number, type, place, state, content, dates
+  and folder. It repairs typing mistakes, finds file names and says what it could not
+  search. Mail is downloaded again once after the update.
+- One field for everything, Ctrl+K: mail, files, people, places and commands while you
+  type, on any keyboard layout. F1 shows the keys that work, C copies a code, an amount
+  or a case number. A word typed outside a field changes no mail. A mail opened from the
+  results keeps them: the arrows go through them and Esc leads back.
 - Spam filter that learns on the computer.
 - Import of all accounts from Thunderbird and Mailspring at once.
 - A first look after the first start: how far each mailbox is, what may still need you
   among old mail, and "Start from today", which keeps the rest out of the count. The
-  old mail stands there as a pile, with a yellow sheet for each find.
+  old mail stands there as a pile, with a yellow sheet for each find. Ctrl+K opens it
+  again.
 - Reads faults, debts, dates and denials in English, Russian, Ukrainian and Czech, and
   what neighbouring languages say in similar words.
 - Modules that load without a restart, and a built-in AI assistant.
-- Read-only MCP server for AI clients, `letter mcp`.
+- Read-only MCP server for other programs, `letter mcp`. You tick each account that
+  programs may read; codes and security mail stay out, and a page shows what was read.
+- Every undo says what it took back, also after a restart and for many mails at once.
+- When no program opens a file, Letter says so and offers to save it.
+- The plan of an act names mail whose text was not read yet, and the quiet preview keeps
+  a text that came once on a line of its own.
+- The journal has a way back to Now, and a link there leads to it. User themes can set the
+  colours of the "New message" button, notices and the bar of picked mail.
+- Undo and redo while writing, word by word, and keys for lists and quotes.
+- Messages can be read with the keyboard: Tab goes through the links, Space turns the
+  page. The text view keeps headings and links. "Save as…" stores a message as a file.
 - One-line message list with messages opening over it, or a split layout.
 - Sidebar with every account under each folder, which folds into icons.
 - Animated interface that can be switched off, and smooth wheel scrolling.
 - Three themes and user themes, list density, text size, English and Russian.
 - Now, Unclear and Later: the cases that need you with the time left, mail that is not
   clear, and what you put away, each with its reasons, one-key decisions and undo.
+- Quiet mail. Q shows which mails of the last 90 days would have been quiet and which
+  stay visible, and why, before you agree. An outage that does not end in time comes
+  forward out of the quiet. How much mail is meant shows at once, however large the
+  mailbox. Reports of passed builds and receipts of paid bills can be quiet. "Repeated mail" lists notices and newsletters by group, with
+  your decision about each, and takes an agreement back.
 - A shelf below Now: every mail since yesterday evening is one sheet, high when it needs
   you. Its numbers add up, a click opens the mail, and it folds into one line.
 - A card beside a case with its date, the words it was read from, its reminders and its
   actions.
+- Drafts are saved while you write, also answers below a mail, and stand together under
+  Drafts with those of other programs, which show whom they are for. Servers that can
+  replace drafts keep a copy. Closing Letter with an unfinished letter asks first.
+- A letter waits 10 seconds after "Send", or as long as you choose, and can be taken back.
+  One that did not go out stays in sight with the words of the server and a way on.
+- Archive, delete, star and read marks work without a connection and are brought to the
+  server later. Undo takes them back there too.
+- A plan before an act changes many mails: how many, whose, in which mailboxes, and what
+  is left out because it may still need you. Mail that got such a reason while the plan
+  was open stays too. A line shows how far the servers are and
+  why they wait, with Pause and Undo.
+- A journal of a year, G then J: what you did, what Letter did with your mail and what
+  programs did, each with its mails and its result. You can take acts back for 30 days,
+  and the mail that came is counted against the places where it went. Letters you sent
+  stand there as well, and newsletters have their names.
 - Alerts for cases that need you, with reminders, quiet hours, digests and one repetition;
   they survive a crash, a restart and a sleeping computer.
 - An icon beside the clock, start with the computer, and mail watched without a window.
-- Drafts that save themselves, a choice of the sender address, Cc, and names that are
-  completed while you type.
 - "After sending" above a reply: close the case, wait for the answer or keep it. An
   answered case that stays open says when you answered.
 - An order of your own for the mailboxes. Their stamps show a second letter where the
@@ -44,7 +80,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Letter repairs damaged files while it runs, goes on with the last good copy of
   `settings.toml` and `accounts.toml` when a file has a mistake, and says so when the
   disk is full.
-- The status line says how much old mail is still judged again.
+- The status line says how much old mail is still on its way.
 - `letter dry-run` tries the rules on your real mail, read-only, and writes a report. It says
   what it is doing, and Ctrl+C finishes the report within about a minute.
 - Now begins with the dates of the next days. Repeated alerts and cases whose time is long
@@ -58,7 +94,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   words of senders that nobody confirmed. A first text of a known service is shown once,
   and leaked keys and passwords are recognised.
 - Archives, spam and trash are found under their Czech, Slovak, Ukrainian and German names,
-  and Gmail archives into All Mail without a label.
+  and Gmail archives into All Mail without a label. Nothing is ever taken out of All Mail
+  but into spam or the trash.
 - A server that allows one connection is read over that one. A mailbox counts as read when
   its mail is here, not when its list is.
 - The first reading writes half as much to the disk: a judgement that says the same again is
@@ -66,3 +103,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Page Down and Page Up move every page, chats too. A page opens at its top and keeps its
   place while a mail is open.
 - Demo with sample mail, `letter --demo`.
+- The mail list shows all mail of a mailbox, also half a million messages, with months
+  and years beside it. Quiet mail of a day folds into one line, and chips narrow the
+  list to unread mail, files, people, notices, newsletters or money.
+- One way to write everywhere: new mail, replies, chats and forwarded mail (F) have the
+  same sender with a reason, Cc, Bcc, bold, links, files and "After sending". Shift+R
+  answers all, each address can have its own signature, and people can be renamed or
+  joined. Before sending, Letter names a missing file, an empty subject or a stranger
+  among the recipients. Cases and chats say whether your answer is leaving or not sent.
+- Many mails at once: tick them with X, Shift, Ctrl or the mouse, all of a list or of a
+  sender, then archive, mark, move or delete, or decide about them in one step.
+  More than 50, or any out of sight, ask first.
+- Spam of all mailboxes is one list that says who set it aside. Mail in the trash can be
+  deleted for ever, and taken back for 10 seconds.

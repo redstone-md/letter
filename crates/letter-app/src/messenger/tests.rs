@@ -12,7 +12,7 @@ use crate::{
     app::services::Services,
     session::{Page, Session, seeing::LOOKED_AT},
     shared::ui::SmoothScroll,
-    workspace::tests::open,
+    workspace::tests::{open, settle},
 };
 
 const KEY: &str = "monitor@alerts.example";
@@ -66,10 +66,11 @@ fn unread(account: &AccountId, session: &Entity<Session>, cx: &VisualTestContext
     })
 }
 
-fn look(cx: &mut VisualTestContext) {
+fn look(session: &Entity<Session>, cx: &mut VisualTestContext) {
     cx.run_until_parked();
     cx.executor().advance_clock(LOOKED_AT * 2);
     cx.run_until_parked();
+    settle(session, cx);
 }
 
 #[gpui::test]
@@ -78,7 +79,7 @@ fn only_mail_that_stood_on_the_screen_counts_as_read(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(unread(&account, &session, cx), 60, "a glance is not enough");
 
-    look(cx);
+    look(&session, cx);
 
     let left = unread(&account, &session, cx);
     assert!((30..60).contains(&left), "{left} of 60 are unread");
@@ -88,7 +89,7 @@ fn only_mail_that_stood_on_the_screen_counts_as_read(cx: &mut TestAppContext) {
 fn mail_without_its_text_does_not_count_as_read(cx: &mut TestAppContext) {
     let (account, session, cx) = open_chat(60, cx);
 
-    look(cx);
+    look(&session, cx);
 
     assert_eq!(unread(&account, &session, cx), 60);
 }
@@ -148,12 +149,12 @@ fn the_wheel_leaves_the_end_of_a_chat(cx: &mut TestAppContext) {
 #[gpui::test]
 fn page_up_shows_earlier_mail_of_a_chat(cx: &mut TestAppContext) {
     let (account, session, cx) = open_chat(0, cx);
-    look(cx);
+    look(&session, cx);
     let before = unread(&account, &session, cx);
 
     cx.simulate_keystrokes("pageup");
     glide(cx);
-    look(cx);
+    look(&session, cx);
 
     let after = unread(&account, &session, cx);
     assert!(after < before, "{after} of {before} are unread");

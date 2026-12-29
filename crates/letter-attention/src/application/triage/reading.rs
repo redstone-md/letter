@@ -3,11 +3,16 @@
 use letter_core::{Attachment, Gap, MessageContent, Protection, SectionKind};
 
 use crate::{
-    domain::WordRules,
+    domain::{
+        WordRules,
+        organisation::{domain_of, registrable_or_self},
+        pairs::{self, StateReading},
+    },
     model::{
         evidence::{Evidence, Receiver},
         facts::TextFacts,
         finding::What,
+        parties::OwnObject,
     },
 };
 
@@ -15,7 +20,7 @@ use crate::{
 pub(super) const SHORT_TEXT: usize = 200;
 
 /// The names under which others address the user.
-pub(super) fn own_names(evidence: &Evidence) -> Vec<&str> {
+pub(crate) fn own_names(evidence: &Evidence) -> Vec<&str> {
     evidence
         .content
         .recipients()
@@ -33,6 +38,16 @@ pub(super) fn is_addressed_to_me(evidence: &Evidence) -> bool {
         .map(|address| address.email.as_str())
         .any(|email| is_mine(&evidence.receiver, email));
     is_named || !content.is_bulk()
+}
+
+/// What a machine reports about the state of one thing.
+pub(super) fn state(evidence: &Evidence, objects: &[OwnObject]) -> StateReading {
+    if evidence.is_outgoing {
+        return StateReading::None;
+    }
+    let content = &evidence.content;
+    let sender = domain_of(&content.sender().email).map(|domain| registrable_or_self(&domain));
+    pairs::read(content, sender.as_deref(), objects)
 }
 
 /// Everything Letter did not read, and a document that carries the message

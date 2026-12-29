@@ -13,7 +13,7 @@ use data_url::DataUrl;
 use image::ImageReader;
 use url::Url;
 
-use crate::worker::Command;
+use crate::{limits, worker::Command};
 
 /// A small file can unpack into gigabytes.
 const LARGEST_PICTURE: u64 = 25_000_000;
@@ -32,6 +32,8 @@ pub(crate) struct PageResources {
     pub images: HashMap<String, Bytes>,
     pub loader: Option<Arc<dyn PictureLoader>>,
     pub blocked: Arc<AtomicUsize>,
+    /// Grows with every style that is read.
+    pub sibling_rules: Arc<AtomicUsize>,
     pub commands: Sender<Command>,
 }
 
@@ -59,9 +61,10 @@ impl NetProvider for PageResources {
         match &self.loader {
             Some(loader) if is_remote => {
                 let commands = self.commands.clone();
+                let rules = self.sibling_rules.clone();
                 let address = url.to_string();
                 let done = move |bytes| {
-                    finish(handler, address, bytes);
+                    finish(handler, address, bytes, &rules);
                     // The page may be closed by now.
                     commands.send(Command::Refresh).ok();
                 };
@@ -72,25 +75,37 @@ impl NetProvider for PageResources {
                     self.blocked.fetch_add(1, Ordering::Relaxed);
                 }
                 let part = self.own_part(&url);
-                finish(handler, url.to_string(), part);
+                finish(handler, url.to_string(), part, &self.sibling_rules);
             }
         }
     }
 }
 
-fn finish(handler: Box<dyn NetHandler>, url: String, bytes: Option<Bytes>) {
-    match bytes.filter(is_reasonable) {
-        Some(bytes) => handler.bytes(url, bytes),
-        // Without an answer the page would wait for its stylesheets forever.
-        None => handler.error(url, "not available".into()),
+fn finish(
+    handler: Box<dyn NetHandler>,
+    url: String,
+    bytes: Option<Bytes>,
+    sibling_rules: &AtomicUsize,
+) {
+    // Without an answer the page would wait for its stylesheets forever.
+    let Some(bytes) = bytes else {
+        return handler.error(url, "not available".into());
+    };
+    match picture_size(&bytes) {
+        Some(size) if size > LARGEST_PICTURE => handler.error(url, "too large".into()),
+        Some(_) => handler.bytes(url, bytes),
+        // Anything else is a stylesheet or a font.
+        None => {
+            if let Ok(style) = std::str::from_utf8(&bytes) {
+                sibling_rules.fetch_add(limits::sibling_rules(style), Ordering::AcqRel);
+            }
+            handler.bytes(url, bytes);
+        }
     }
 }
 
-fn is_reasonable(bytes: &Bytes) -> bool {
-    let size = ImageReader::new(Cursor::new(bytes))
-        .with_guessed_format()
-        .ok()
-        .and_then(|reader| reader.into_dimensions().ok());
-    // Anything else is a stylesheet or a font.
-    size.is_none_or(|(width, height)| u64::from(width) * u64::from(height) <= LARGEST_PICTURE)
+fn picture_size(bytes: &Bytes) -> Option<u64> {
+    let reader = ImageReader::new(Cursor::new(bytes));
+    let (width, height) = reader.with_guessed_format().ok()?.into_dimensions().ok()?;
+    Some(u64::from(width) * u64::from(height))
 }

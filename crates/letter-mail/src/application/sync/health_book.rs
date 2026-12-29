@@ -12,7 +12,7 @@ use letter_core::PortError;
 use crate::{
     application::{
         off_thread::off_thread,
-        ports::{HealthLog, SyncEvent, SyncObserver},
+        ports::sync::{HealthLog, SyncEvent, SyncObserver},
     },
     domain::{
         error::MailError,

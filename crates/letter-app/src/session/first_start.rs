@@ -7,14 +7,12 @@ use gpui::Context;
 use letter_accounts::AccountId;
 use letter_attention::ReturnItem;
 use letter_core::Place;
-use letter_mail::{FolderRole, MailScope, MessageSummary};
+use letter_mail::{MailScope, MessageSummary};
 use letter_settings::{MailMode, StartSettings};
 use rust_i18n::t;
 
 use super::{Page, Session, attention_state::Board, start::Start};
 
-/// "Unread from before then" is all unread mail.
-const EVERY: DateTime<Utc> = DateTime::<Utc>::MAX_UTC;
 /// "Found just now" stands for so long.
 const JUST_NOW: TimeDelta = TimeDelta::minutes(10);
 
@@ -47,6 +45,11 @@ impl Session {
     pub(super) fn start(&self) -> Option<Start> {
         let start = &self.settings.start;
         start.date.or(start.first_look).map(Start::on)
+    }
+
+    /// The moment from which mail counts.
+    pub fn started_at(&self) -> Option<DateTime<Utc>> {
+        self.start().map(|Start(at)| at)
     }
 
     /// The first account is about to fill an empty Letter.
@@ -104,6 +107,7 @@ impl Session {
                 return false;
             }
             session.change_start(cx, |start| *start = before);
+            session.inform(t!("first_look.start_back"), cx);
             true
         });
     }
@@ -170,41 +174,6 @@ impl Session {
     /// The start that the user has chosen.
     pub(super) fn counting_start(&self) -> Option<Start> {
         self.settings.start.date.map(Start::on)
-    }
-
-    /// Every unread mail that counts, without spam, of one account or of all.
-    pub fn counted_unread(&self, account: Option<&AccountId>) -> u64 {
-        let total = &self.attention.board.unread.total;
-        let total = match account {
-            Some(account) => total.get(account).copied().unwrap_or_default(),
-            None => total.values().sum(),
-        };
-        match self.counting_start() {
-            Some(_) => total.saturating_sub(self.older_unread(account)),
-            None => total,
-        }
-    }
-
-    /// Whether the list shows all unread mail and nothing else.
-    pub fn is_unread_only(&self) -> bool {
-        matches!(self.mail.scope, MailScope::Unread { before, .. } if before == EVERY)
-    }
-
-    /// Narrows the inbox to unread mail, or widens it again.
-    pub fn toggle_unread(&mut self, cx: &mut Context<Self>) {
-        let account = self.mail.account_filter.clone();
-        let scope = if self.is_unread_only() {
-            MailScope::Role {
-                account,
-                role: FolderRole::Inbox,
-            }
-        } else {
-            MailScope::Unread {
-                account,
-                before: EVERY,
-            }
-        };
-        self.open_scope(scope, cx);
     }
 
     /// Notes which cases old mail brought here after the counting began. Not

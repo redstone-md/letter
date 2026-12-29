@@ -1,0 +1,206 @@
+# Which state a notice reports. The notation is the one of the other lists, see
+# `src/domain/demand/pattern.rs`; all languages stand together here.
+#
+# A missing word leaves a notice in sight. A wrong one under `normal` could end
+# a trouble that goes on, so those lists hold only plain statements.
+
+[sets]
+seen = ["detected", "identified", "registered", "observed", "recognised", "recognized", "discovered", "noticed", "reported"]
+started = ["started", "starts", "starting", "began", "begun", "begins", "ongoing", "underway", "under way", "in progress", "continues", "continuing", "active"]
+over = ["ended", "over", "stopped", "finished", "ceased", "subsided", "concluded", "is no longer active"]
+nearly = ["partially", "partly", "almost", "nearly", "mostly", "largely", "temporarily", "частично", "почти", "временно", "частково", "майже", "тимчасово", "částečně", "téměř", "skoro", "dočasně"]
+seen_ru = ["обнаружен*", "обнаружил*", "зафиксирован*", "зафиксировал*", "выявлен*", "замечен*", "зарегистрирован*", "детектирован*"]
+started_ru = ["началась", "начался", "началось", "продолжается", "идет", "ведется"]
+over_ru = ["закончил*", "прекратил*", "завершил*", "завершен*", "прекращен*", "окончен*", "закончен*"]
+seen_uk = ["виявлен*", "виявил*", "зафіксован*", "зафіксувал*", "помічен*", "зареєстрован*"]
+started_uk = ["почалася", "почалась", "почався", "розпочалася", "розпочалась", "триває", "ведеться"]
+over_uk = ["закінчил*", "припинил*", "завершил*", "завершен*", "припинен*", "закінчен*"]
+seen_cs = ["zjištěn*", "zjistil*", "detekován*", "detekoval*", "zaznamenán*", "zaznamenal*", "odhalen*"]
+started_cs = ["začal*", "zahájen*", "probíhá", "pokračuje", "trvá"]
+over_cs = ["skončil*", "ukončen*", "ustal*", "přestal*", "pominul*"]
+be = ["is", "are", "was", "were", "has been", "have been"]
+is = ["is", "are", "now", "again", "currently", "still"]
+place = ["host", "server", "site", "website", "service", "monitor", "node", "system", "machine", "status", "state"]
+job_ru = ["сборка", "сборки", "проверка", "проверки", "копия", "копии", "копирование", "бэкап", "бекап", "задача", "задание", "тест*"]
+job_uk = ["збірка", "збірки", "перевірка", "перевірки", "копія", "копії", "копіювання", "бекап", "завдання", "тест*"]
+job_cs = ["sestavení", "kontrola", "kontroly", "zálohování", "záloha", "zálohy", "úloha", "test*"]
+
+[attack]
+trouble = [
+  "attack ~ {seen}", "{seen} ~ attack", "attack ~ {started}", "{started} ~ attack",
+  "(start|beginning) of ~ attack", "new (ddos)? attack", "under ~ attack",
+  "атака ~ ({seen_ru}|{started_ru})", "({seen_ru}|{started_ru}) ~ (атака|атаку)", "начало ~ атаки", "под атакой",
+  "(атака|атаку) ~ ({seen_uk}|{started_uk})", "({seen_uk}|{started_uk}) ~ (атака|атаку)", "початок ~ атаки", "під атакою",
+  "útok ~ ({seen_cs}|{started_cs})", "({seen_cs}|{started_cs}) ~ útok", "začátek ~ útoku", "pod útokem",
+]
+normal = [
+  "attack ~~ {over}", "end of ~ attack", "no longer under ~ attack", "attack {over}",
+  "атака ~~ {over_ru}", "{over_ru} ~ атака", "(конец|окончание|завершение|прекращение) ~ атаки",
+  "(атака|атаку) ~~ {over_uk}", "{over_uk} ~ атака", "(кінець|закінчення|завершення|припинення) ~ атаки",
+  "útok ~~ {over_cs}", "{over_cs} ~ útok", "(konec|ukončení) ~ útoku",
+]
+about = ["attack*", "ddos", "атак*", "útok*"]
+
+[outage]
+trouble = [
+  "{is} down", "(went|gone|goes) down", "{be} down", "{place} down", "down alert", ": down",
+  "(unreachable|unresponsive|offline)", "{is} (unavailable|inaccessible)",
+  "not (reachable|responding|accessible|available|answering)", "(stopped|stops) responding",
+  "(doesnt|does not) (respond|answer)", "no (response|answer|connection) from",
+  "lost (connection|contact|connectivity)", "(connection|contact) ~ lost",
+  "(connection|request|ping) (timed out|timeout|refused)", "outage ~ ({seen}|{started})", "({seen}|{started}) ~ outage",
+  "недоступ*", "не (отвечает|отвечают|доступ*|работает|работают|открывается)", "(упал|упала|упало|лежит)",
+  "(потерян*|пропала) ~ (связь|соединение)", "(сбой|авария) ~ ({seen_ru}|{started_ru})", "{seen_ru} (сбой|авария)",
+  "не (відповідає|відповідають|працює|працюють|відкривається)",
+  "(втрачен*|зникло|зник) ~ (звязок|зєднання)", "(збій|аварія|аварію) ~ ({seen_uk}|{started_uk})", "{seen_uk} (збій|аварію)",
+  "nedostupn*", "(neodpovídá|neodpovídají|nereaguje|nefunguje|nefungují)", "mimo provoz",
+  "(výpadek|porucha) ~ ({seen_cs}|{started_cs})", "({seen_cs}|{started_cs}) ~ (výpadek|poruchu|porucha)", "ztrát* spojení",
+]
+normal = [
+  "{is} (back)? (up|online|reachable|operational|accessible|responding)", "back online", "back in (service|operation)",
+  "{place} (up|online)", ": (up|online)", "up again", "(available|reachable|online|responding|working|accessible) again",
+  "(again|back) available", "outage ~ {over}",
+  "(service|services|access|connection|connectivity) ~ (restored|recovered)",
+  "(снова|опять|вновь) (доступ*|отвечает|отвечают|работает|работают|в сети|онлайн)", "(доступ*|отвечает|работает) (снова|опять)",
+  "(сервер|сайт|узел|хост|сервис) (доступен|в сети)", "(связь|доступ|работа|соединение|сервис|сервер) ~ восстановлен*",
+  "(сбой|авария) ~ {over_ru}",
+  "(знову|знов) (доступ*|відповідає|відповідають|працює|працюють|в мережі|онлайн)", "(доступ*|відповідає|працює) знову",
+  "(сервер|сайт|вузол|хост|сервіс) (доступний|в мережі)", "(звязок|доступ|роботу|зєднання|сервіс|сервер) ~ відновлен*",
+  "(збій|аварія|аварію) ~ {over_uk}",
+  "(opět|znovu|zase|již) (dostupn*|funguje|fungují|odpovídá|online|v provozu)", "(dostupn*|funguje|odpovídá|online|v provozu) (opět|znovu)",
+  "(spojení|provoz|přístup|služba|server) ~ obnoven*", "(výpadek|porucha) ~ {over_cs}",
+]
+about = [
+  "{place}", "servers", "hosts", "outage", "uptime", "connection", "network",
+  "сервер*", "сайт*", "узел", "узла", "хост*", "связь", "связи", "сеть", "сбой", "авария",
+  "вузол", "звязок", "мережа", "збій", "аварія", "аварію", "сервіс*", "сервис*",
+  "web*", "služb*", "síť", "výpadek", "porucha", "spojení",
+]
+
+[check]
+trouble = [
+  "failed", "failure", "failures", "fails", "failing", "unsuccessful", "completed with errors", "finished with errors",
+  "(is|are|state|status|:) (now)? (critical|warning|unknown|broken|red)",
+  "{job_ru} ~ (не удал*|упал*|провал*|не пройден*|не выполнен*|не создан*|прерван*)",
+  "ошибк* ~ (сборк*|проверк*|копировани*|копии|копий|бэкапа|задани*|задач*|выполнени*)",
+  "завершил* ~ (ошибк*|неудач*|сбоем)", "завершен* с ошибк*", "не удал* (выполнить|создать|собрать|запустить|завершить)",
+  "{job_uk} ~ (не вдал*|впал*|провал*|не пройден*|не виконан*|не створен*|перерван*)",
+  "помилк* ~ (збірк*|перевірк*|копіюванн*|копії|копій|бекапу|завданн*|виконанн*)",
+  "завершил* ~ (помилк*|невдач*|збоєм)", "завершен* з помилк*", "не вдал* (виконати|створити|зібрати|запустити|завершити)",
+  "selhal*", "selhán*", "(neúspěšn*|neúspěch)", "(skončil*|dokončen*) s chyb*", "se nezdařil*", "nepodařil* se", "neprošl*",
+]
+normal = [
+  "passed", "succeeded", "(completed|finished|done|ran) (successfully|without errors)", "{be} (a)? (successful|success)",
+  "(successful|succeeding) (build|run|backup|job|check)", "(build|run|backup|job|check|pipeline|deployment) (successful|success|ok|fixed)",
+  "(is|are|state|status|:) (now|again)? (ok|green)",
+  "успешно (завершен*|выполнен*|пройден*|создан*|собран*|завершил*|прошл*|прошел)",
+  "(завершен*|выполнен*|пройден*|создан*|собран*|завершил*|прошл*|прошел) успешно", "(проверка|сборка|тесты) пройден*",
+  "успішно (завершен*|виконан*|пройден*|створен*|зібран*|завершил*|пройшл*)",
+  "(завершен*|виконан*|пройден*|створен*|зібран*|завершил*|пройшл*) успішно", "(перевірку|тести) пройден*",
+  "úspěšně (dokončen*|proveden*|proběhl*|vytvořen*|prošl*|skončil*)",
+  "(dokončen*|proveden*|proběhl*|vytvořen*|prošl*|skončil*) úspěšně", "{job_cs} ~ prošl*",
+  "(stav|status|je|:) (opět)? (ok|v pořádku)",
+]
+about = [
+  "build*", "backup*", "check*", "job*", "pipeline*", "test*", "deploy*", "run", "workflow*", "cron*",
+  "{job_ru}", "сборк*", "проверк*", "{job_uk}", "збірк*", "перевірк*", "{job_cs}", "záloh*", "kontrol*",
+]
+
+# Ends of any trouble. What the mail is about tells which one.
+[common]
+normal = [
+  "back to normal", "(returned|returns) to normal", "normal again", "(situation|traffic|everything) (is|has)? (now)? (normal|normalised|normalized)",
+  "(problem|issue|incident|alert|alarm) ~ (resolved|solved|fixed|cleared)", "(has|have|been|is|are|was|now) (now|been)? (resolved|recovered|solved)",
+  "recovered", "all clear",
+  "(ситуация|трафик|работа) ~ (нормализовал*|в норме)", "(вернул*|вернулся) (к норме|в норму|в нормальн*)", "все в норме",
+  "(проблема|инцидент|сбой|авария|неполадк*) ~ (решен*|устранен*|разрешен*)",
+  "(ситуація|трафік|робота) ~ (нормалізувал*|в нормі)", "повернул* (до норми|в норму|до нормальн*)", "все в нормі",
+  "(проблема|проблему|інцидент|збій|аварію) ~ (вирішен*|усунен*|усунут*|розвязан*)",
+  "(situace|provoz|vše) ~ (normální|v normálu|v pořádku|normalizoval*)", "(vrátil*|zpět) (se)? (do normálu|v normálu|k normálu)",
+  "(problém|incident|výpadek|porucha) ~ (vyřešen*|odstraněn*|opraven*)",
+]
+
+# Only at the beginning of a subject, where monitors put the state. It says
+# more than the words behind it: "Resolved: web-1 is down".
+[label]
+# Only when the title says nothing else.
+attack_trouble = ["^ (ddos)? attack (on|against)", "^ (ddos)? атака на", "^ (ddos)? útok na"]
+outage_trouble = ["^ down"]
+trouble = ["^ (firing|alerting|triggered|critical|warning|problem|failed|failure|broken)"]
+normal = [
+  "^ (resolved|solved|recovered)",
+  "^ (решено|восстановлен*|устранен*|вирішено|відновлен*|усунен*|vyřešen*|obnoven*)",
+]
+# Only with a sign beside it: "[UP] web-1", but not "Up to 3 checks failed".
+normal_apart = ["^ (recovery|cleared|ok|fixed|up|back up|online)"]
+
+[notes]
+# After one of these nothing in the sentence has happened yet.
+condition = [
+  "if", "unless", "when", "whenever", "until", "till", "as soon as", "will", "ll", "may", "might", "should", "would", "in case", "next time", "expected to", "scheduled",
+  "если", "когда", "как только", "пока", "до тех пор", "будет", "будут", "может", "могут", "в случае", "чтобы",
+  "якщо", "коли", "щойно", "як тільки", "поки", "буде", "будуть", "може", "можуть", "у разі", "в разі", "щоб",
+  "pokud", "když", "jakmile", "až", "dokud", "bude", "budou", "může", "mohou", "kdyby", "v případě", "aby",
+]
+# These say so of an end only: "down after three tries" is a trouble.
+earlier = ["once", "after", "can", "could", "to be", "после", "після", "poté co"]
+denial = [
+  "not", "isnt", "arent", "hasnt", "havent", "wasnt", "werent", "didnt", "never", "cannot", "cant", "without", "nor", "neither",
+  "не", "нет", "ни", "без", "немає", "ні", "жодн*", "není", "nejsou", "ne", "nebyl*", "nikdy", "žádn*", "bez", "ještě",
+]
+# Denies only what follows it: "no attack", but "no longer under attack".
+absence = ["no", "zero", "none"]
+# They look like an end and are none.
+no_end = [
+  "over (a|an|the|one|two|three|ten|several|many|half)", "stopped (working|responding)",
+  "end of ~ attack ~~ (not|nowhere)", "(конец|окончание|завершение) ~ атаки ~~ не",
+  "(кінець|закінчення|завершення) ~ атаки ~~ не", "(konec|ukončení) ~ útoku ~~ (není|nevid*)",
+]
+# After one of these, wherever it stands, the end is past already.
+relapse = [
+  "(began|begun|started|starts|resumed|returned) (once)? (again|anew|over again)", "(has|have|attack) (resumed|restarted)",
+  "(снова|опять|вновь) ({started_ru}|возобновил*)", "({started_ru}) (снова|опять|вновь)", "атака ~ возобновил*",
+  "(знову|знов) {started_uk}", "{started_uk} (знову|знов)", "(opět|znovu) (začal*|pokračuje|probíhá)", "(začal*|pokračuje|probíhá) (opět|znovu)",
+]
+nearly = ["{nearly}"]
+# With one of these a sentence that names both states says two things.
+turn = ["but", "however", "although", "though", "again", "still", "yet", "except", "но", "однако", "хотя", "снова", "але", "однак", "проте", "хоча", "знову", "ale", "však", "avšak", "ačkoli", "opět", "znovu"]
+# A trouble that is told looking back, or words of another matter.
+aside = [
+  "(was|were) (down|offline|unreachable|unavailable|unresponsive|not (reachable|responding|available|accessible))", "had been down", "downtime",
+  "(был|была|было|были) ~ (недоступ*|не отвечал*|не работал*)", "(був|була|було|були) ~ (недоступ*|не відповіда*|не працюва*)",
+  "(byl|byla|bylo|byly) ~ (nedostupn*|mimo provoz)",
+  "failed (login|logins|log in|sign in|sign ins|password|payment|payments|delivery|attempt|attempts)", "(login|sign in|payment|delivery|password) ~ failed",
+  "(slow|shut|scroll|calm|cool) down",
+]
+# Where an attack comes from is not what it is aimed at.
+source = ["from", "source", "sources", "by", "от", "из", "с", "источник*", "від", "із", "з", "джерел*", "z", "ze", "od", "zdroj*"]
+target = ["to", "on", "against", "target", "на", "ціль", "цель", "na", "cíl"]
+# What is checked on one machine: two of them are two streams.
+part = [
+  "http", "https", "ssh", "ping", "smtp", "imap", "pop3", "dns", "ftp", "ssl", "tls", "mysql", "mariadb", "postgres*", "redis", "nginx", "apache",
+  "disk*", "cpu", "memory", "ram", "swap", "load", "raid", "database", "port", "ports", "api", "cron",
+  "диск*", "память", "памяти", "нагрузк*", "порт", "порта", "памят*", "навантажен*", "paměť", "paměti", "zátěž*",
+]
+# Words of a subject that do not name anything.
+filler = [
+  "a", "an", "the", "of", "on", "in", "for", "at", "to", "by", "with", "from", "and", "your", "our", "you", "we", "re", "is", "are", "was", "were", "be", "been",
+  "has", "have", "had", "it", "its", "this", "that", "now", "again", "back", "still", "up", "down", "no", "not", "all", "at", "new",
+  "alert", "alerts", "alarm", "notification", "notice", "message", "report", "problem", "recovery", "recovered", "resolved", "fixed", "firing", "alerting", "triggered", "incident",
+  "host", "server", "monitor", "monitoring", "service", "status", "state", "website", "site", "system", "node", "attack", "ddos",
+  "build", "builds", "backup", "backups", "check", "checks", "job", "run", "pipeline", "test", "tests", "workflow", "deployment", "jenkins",
+  "failed", "failure", "failing", "fails", "passed", "succeeded", "successful", "successfully", "unsuccessful", "success", "completed", "finished", "done", "ran",
+  "critical", "warning", "unknown", "ok", "green", "red", "broken", "normal", "error", "errors", "without", "online", "offline", "unreachable", "reachable", "available", "unavailable",
+  "since", "after", "minute*", "min", "mins", "hour", "hours", "second", "seconds", "sec", "downtime", "duration", "just", "currently",
+  "today", "yesterday", "utc", "gmt", "cet", "cest", "am", "pm",
+  "в", "на", "для", "из", "от", "с", "и", "к", "по", "о", "об", "не", "ваш*", "наш*", "снова", "опять", "оповещение", "уведомление", "отчет", "проблема", "ошибк*",
+  "сервер*", "сайт*", "хост*", "узел", "сервис*", "статус", "состояние", "сборк*", "проверк*", "резервн*", "копи*", "бэкап*", "бекап*", "задач*", "задани*", "тест*", "атак*",
+  "успешно", "успешн*", "завершен*", "завершил*", "выполнен*", "пройден*", "создан*", "собран*", "прошл*", "прошел", "удал*", "упал*", "провал*", "прерван*",
+  "после", "через", "мин", "минут*", "час", "часа", "часов", "секунд*", "доступен", "доступна", "недоступ*", "отвечает", "работает", "восстановлен*", "решен*", "норме", "норма",
+  "у", "із", "від", "з", "та", "і", "й", "до", "про", "знову", "сповіщення", "повідомлення", "звіт", "помилк*", "вузол", "сервіс*", "стан",
+  "збірк*", "перевірк*", "завдан*", "успішно", "успішн*", "виконан*", "створен*", "зібран*", "пройшл*", "вдал*", "впал*", "перерван*",
+  "після", "хв", "хвилин*", "годин*", "доступний", "відповідає", "працює", "відновлен*", "вирішен*", "нормі",
+  "po", "již", "zase", "minut*", "hodin*", "sekund*", "v", "ve", "z", "ze", "k", "ke", "o", "a", "do", "pro", "se", "je", "byl*", "váš", "vaše", "opět", "znovu", "upozornění", "oznámení", "zpráva", "problém", "chyb*",
+  "web", "služb*", "stav", "sestavení", "kontrol*", "záloh*", "úloh*", "útok*", "úspěšně", "úspěšn*", "neúspěšn*", "dokončen*", "proveden*", "proběhl*", "vytvořen*",
+  "prošl*", "neprošl*", "skončil*", "selhal*", "selhání", "nezdařil*", "nepodařil*", "dostupn*", "nedostupn*", "odpovídá", "neodpovídá", "funguje", "nefunguje", "obnoven*", "vyřešen*", "pořádku",
+]

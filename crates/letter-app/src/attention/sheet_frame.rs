@@ -1,6 +1,6 @@
 //! A question above the page: a dimmed window and a sheet in its middle.
 
-use gpui::{AnimationExt, AnyElement, Div, Entity, Pixels, Window, div, prelude::*, px};
+use gpui::{AnimationExt, AnyElement, App, Div, Entity, Pixels, Window, div, prelude::*, px};
 
 use crate::{
     session::Session,
@@ -21,17 +21,42 @@ pub fn frame(
     sheet: Div,
     is_open: bool,
     window: &Window,
-    cx: &gpui::App,
+    cx: &App,
+) -> AnyElement {
+    let asking = session.clone();
+    let close = move |_: &mut Window, cx: &mut App| asking.update(cx, Session::stop_asking);
+    dialog((label, sheet), is_open, session, close, window, cx)
+}
+
+/// The same for a sheet that closes in its own way.
+pub fn dialog(
+    named: (String, Div),
+    is_open: bool,
+    session: &Entity<Session>,
+    close: impl Fn(&mut Window, &mut App) + 'static,
+    window: &Window,
+    cx: &App,
+) -> AnyElement {
+    dialog_of(WIDTH, named, is_open, session, close, window, cx)
+}
+
+/// The same for a sheet of another width.
+pub fn dialog_of(
+    width: f32,
+    (label, sheet): (String, Div),
+    is_open: bool,
+    session: &Entity<Session>,
+    close: impl Fn(&mut Window, &mut App) + 'static,
+    window: &Window,
+    cx: &App,
 ) -> AnyElement {
     let palette = Palette::of(cx);
-    let state = session.read(cx);
-    let session = session.clone();
     let sheet = sheet
         .id("sheet")
         .role(gpui::Role::Dialog)
         .aria_label(label)
         .relative()
-        .w(dp(WIDTH))
+        .w(dp(width))
         .max_w_full()
         .max_h_full()
         .occlude()
@@ -55,12 +80,12 @@ pub fn frame(
         .occlude()
         .p(dp(24.))
         // The middle of the page, not of the window. The page ends 8 before it.
-        .pl(dp(sidebar_width(state) + 16.))
+        .pl(dp(sidebar_width(session.read(cx)) + 16.))
         .flex()
         .items_center()
         .justify_center()
         .bg(palette.scrim)
-        .on_click(move |_, _, cx| session.update(cx, Session::stop_asking))
+        .on_click(move |_, window, cx| close(window, cx))
         .child(sheet)
         .with_spring("dim", quick(is_open, window).from(false), |scrim, phase| {
             scrim.opacity(phase.interpolate_clamped(0., 1.))

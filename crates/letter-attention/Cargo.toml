@@ -27,3 +27,6 @@ whatlang.workspace = true
 [dev-dependencies]
 # The measured mails go through the real reading of MIME and HTML.
 letter-mail.workspace = true
+# A stream of mail is played on the real store. The two crates only meet in
+# programs that measure, never in the library.
+letter-work.workspace = true

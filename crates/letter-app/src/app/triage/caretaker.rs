@@ -5,15 +5,20 @@ use std::{collections::VecDeque, time::Duration};
 use chrono::{DateTime, Local, TimeDelta, Utc};
 use letter_accounts::{Account, AccountId};
 use letter_attention::RunLog;
-use letter_mail::{Intake, MessageId};
+use letter_mail::MessageId;
 use letter_work::Recovery;
 use tokio::{
     sync::mpsc,
-    task::JoinHandle,
+    task::{JoinHandle, JoinSet},
     time::{Instant, MissedTickBehavior, interval, sleep},
 };
 
-use super::{Balance, Desk, Fault, Unexamined, crew::Crew, resting::Rest};
+use super::{
+    Balance, Desk, Fault, Unexamined,
+    crew::Crew,
+    resting::Rest,
+    walks::{Walk, Walks},
+};
 
 const MINUTE: Duration = Duration::from_secs(60);
 /// The run log is written every minute, and a command may have needed another.
@@ -70,6 +75,8 @@ pub struct Caretaker {
     /// `MINUTE`, except in tests.
     pub(super) minute: Duration,
     fetching: Option<JoinHandle<()>>,
+    /// The long work that is done between everything else.
+    pub(super) walks: Walks,
     /// More waits to be judged than one step does.
     is_behind: bool,
     pub(super) rest: Rest,
@@ -90,6 +97,7 @@ impl Caretaker {
             waiting: VecDeque::new(),
             minute: MINUTE,
             fetching: None,
+            walks: Walks::default(),
             is_behind: false,
             rest: Rest::default(),
             relearnt: None,
@@ -101,7 +109,11 @@ impl Caretaker {
 
     /// Runs until the interface is gone.
     pub async fn run(mut self) {
+        // Whatever takes long here, the run log must not say that Letter was
+        // closed meanwhile. The task ends with the caretaker.
+        let mut pulse = JoinSet::new();
         self.start().await;
+        pulse.spawn(self.crew.clone().beat(self.minute));
         let mut minutes = interval(self.minute);
         minutes.set_missed_tick_behavior(MissedTickBehavior::Delay);
         let mut next_check = Instant::now() + SETTLING;
@@ -111,13 +123,14 @@ impl Caretaker {
                 // Judging again comes last and in small steps: what is learnt
                 // about a server or read from it may spare it.
                 biased;
-                // While history is read, errands come without a pause. What was
-                // put away until a time comes back at that time all the same.
+                // Nothing here may take longer than a step: whatever was put
+                // away comes back at its time, also during the first reading.
+                // While history is read, errands come without a pause.
                 _ = minutes.tick() => self.minute().await,
                 errand = self.next_errand() => match errand {
                     Some(Errand::Synced(account)) => self.look_at(account).await,
                     Some(Errand::Changed(account)) => self.judge_anew(account).await,
-                    Some(Errand::CatchUp) => self.catch_up().await,
+                    Some(Errand::CatchUp) => self.walks.begin([Walk::Waiting]),
                     None => return,
                 },
                 () = desk.store.damaged() => self.mend().await,
@@ -126,6 +139,9 @@ impl Caretaker {
                 () = tokio::time::sleep_until(next_check) => {
                     self.check().await;
                     next_check = Instant::now() + HOUR;
+                }
+                () = std::future::ready(()), if !self.walks.is_empty() => {
+                    self.walk_on().await;
                 }
                 () = desk.affected.wait() => {
                     if !self.is_behind {
@@ -165,29 +181,17 @@ impl Caretaker {
         self.relearnt = self.crew.blocking(Desk::begin_relearning).await.flatten();
         self.crew.blocking(Desk::credit_the_rest).await;
         self.bring_due().await;
-        self.catch_up().await;
         if let Some(since) = since.flatten() {
             let since = since - UNNOTED;
             self.crew
                 .blocking(move |desk| desk.decisions.follow_since(since))
                 .await;
         }
-        let renewed = self
-            .crew
-            .blocking(|desk| desk.repair.renew(desk.intake.rule_version(), Utc::now()))
-            .await;
-        if renewed.is_some_and(|count| count > 0) {
-            self.crew.tell(DeskEvent::Changed);
-        }
-    }
-
-    async fn catch_up(&self) {
-        self.crew.blocking(|desk| desk.catch_up()).await;
-        self.crew.tell(DeskEvent::Changed);
+        self.walks.begin([Walk::Waiting, Walk::Outdated]);
     }
 
     /// Judges a few of the messages that wait for it.
-    async fn settle_some(&mut self) {
+    pub(super) async fn settle_some(&mut self) {
         let handled = self.crew.blocking(|desk| desk.repair.settle_some()).await;
         self.is_behind = !self.crew.desk.affected.is_idle();
         self.tell_left();
@@ -226,15 +230,15 @@ impl Caretaker {
     }
 
     async fn minute(&mut self) {
-        self.crew
-            .blocking(|desk| Ok(desk.work.alive(Utc::now())?))
-            .await;
         self.bring_due().await;
         self.crew.blocking(|desk| desk.repair.press_demands()).await;
         // It may have failed for want of room.
         self.mend().await;
         self.mend_work().await;
         self.rest().await;
+        self.crew
+            .blocking(|desk| desk.troubles.look(Utc::now()))
+            .await;
         self.crew.tell(DeskEvent::Minute);
     }
 
@@ -250,16 +254,7 @@ impl Caretaker {
     }
 
     pub(super) async fn check(&mut self) {
-        let balance = self
-            .crew
-            .blocking(|desk| {
-                desk.repair.catch_up()?;
-                Balance::check(&desk.store, &desk.repair)
-            })
-            .await;
-        if let Some(balance) = balance {
-            self.crew.tell(DeskEvent::Balanced(balance));
-        }
+        self.walks.begin([Walk::Waiting, Walk::Balance]);
         self.crew
             .blocking(|desk| {
                 desk.work.copy_daily(Local::now().date_naive())?;
@@ -270,27 +265,6 @@ impl Caretaker {
         if self.fetching.as_ref().is_none_or(JoinHandle::is_finished) {
             let crew = self.crew.clone();
             self.fetching = Some(tokio::spawn(async move { crew.fetch_copies().await }));
-        }
-    }
-
-    /// Undecided mail may be clear now.
-    async fn judge_anew(&self, id: AccountId) {
-        let account = id.clone();
-        self.crew
-            .blocking(move |desk| desk.repair.doubt(&account))
-            .await;
-        let crew = self.crew.clone();
-        tokio::spawn(async move { crew.prove_one(&id).await });
-    }
-
-    async fn look_at(&self, id: AccountId) {
-        let accounts = self.crew.accounts.clone();
-        let learnt = self
-            .crew
-            .blocking(move |desk| desk.learn(&accounts, &id))
-            .await;
-        for account in learnt.unwrap_or_default() {
-            self.crew.tell(DeskEvent::Learnt(Box::new(account)));
         }
     }
 }

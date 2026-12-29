@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Sending"
+  undo: "Time to take a letter back"
+  undo_hint: "So long a letter waits after “Send”. Closing Letter keeps it back, and it asks at the next start."
+  at_once: "None"
+  seconds: "%{count} s"
+  awaits: "Wait for an answer to a question"
+  awaits_hint: "When a letter asks something, Letter proposes to bring it back if nobody answers. You can change it for every letter."
+  signs: "Signature under answers"
+  signs_hint: "A new letter always has the signature of its address."

@@ -84,6 +84,10 @@ CREATE TABLE messages (
     place        INTEGER NOT NULL DEFAULT 1,
     analysis     INTEGER NOT NULL DEFAULT 0,
     rule_version INTEGER NOT NULL DEFAULT 0,
+    -- For searches: the type that the analysis found, NULL before it, and a bit
+    -- for each mark (1 code, 2 amount, 4 sign-in).
+    kind         INTEGER,
+    marks        INTEGER NOT NULL DEFAULT 0,
     -- This copy stands for the message in places. Kept by the triggers.
     shown        INTEGER NOT NULL DEFAULT 0,
     -- It arrived while the folder was read, so it may raise an alert. That is
@@ -106,14 +110,20 @@ CREATE INDEX messages_by_folder ON messages (folder, id);
 CREATE INDEX messages_by_place ON messages (account, place, id) WHERE shown = 1;
 CREATE INDEX messages_by_stamp ON messages (account, stamp);
 CREATE INDEX messages_by_thread ON messages (thread);
-CREATE INDEX messages_own_by_thread ON messages (thread) WHERE outgoing = 1;
+CREATE INDEX messages_own_by_thread ON messages (thread, id, role) WHERE outgoing = 1;
 CREATE INDEX messages_by_chat ON messages (chat, id) WHERE role NOT IN (2, 4, 5);
 CREATE INDEX messages_waiting ON messages (id) WHERE analysis = 0;
+CREATE INDEX messages_without_kind ON messages (account) WHERE analysis = 2 AND kind IS NULL;
 CREATE INDEX messages_unannounced ON messages (id)
     WHERE is_news = 1 AND is_announced = 0;
 CREATE INDEX messages_stand_ins ON messages (folder) WHERE is_stand_in = 1;
 CREATE INDEX messages_renumbered ON messages (folder) WHERE is_renumbered = 1;
 CREATE INDEX messages_without_uid ON messages (folder, rfc_hash) WHERE uid IS NULL;
+CREATE INDEX messages_cut ON messages (account) WHERE stage IN (1, 2);
+-- Every column that can limit a search or a list. It is a tenth of the table, so
+-- all of it can be read between two keys.
+CREATE INDEX messages_searched ON messages (id, account, shown, folder, role, place, kind, marks,
+    seen, flagged, outgoing, thread, has_files, sender);
 CREATE INDEX messages_without_text ON messages (folder, id)
     WHERE stage = 0 AND uid IS NOT NULL;
 CREATE INDEX chats_by_date ON chats (account, last) WHERE last IS NOT NULL;
@@ -186,12 +196,23 @@ CREATE TABLE place_counts (
 ) WITHOUT ROWID;
 
 -- Two indexes, because a prefix index over all texts would triple the size.
--- Their rows are written by search.rs: the texts are no columns of a table.
+-- Their rows are written by the search: the texts are no columns of a table.
+-- marks holds words that no text says: the account, and whether there are
+-- files, pictures or an invitation.
 CREATE VIRTUAL TABLE search_headers USING fts5 (
-    subject, people, content = '', contentless_delete = 1, prefix = '2 3',
+    marks, subject, sender, recipients, files,
+    content = '', contentless_delete = 1, prefix = '2 3',
     tokenize = 'unicode61 remove_diacritics 2'
 );
 CREATE VIRTUAL TABLE search_texts USING fts5 (
-    subject, people, body, content = '', contentless_delete = 1,
+    marks, subject, sender, recipients, files, body,
+    content = '', contentless_delete = 1,
     tokenize = 'unicode61 remove_diacritics 2'
 );
+
+-- Every word that ever stood in a message, to find similar ones. Words of
+-- deleted mail stay until an account is removed, so whoever suggests one asks
+-- the index whether it still stands somewhere.
+CREATE TABLE vocabulary (word TEXT PRIMARY KEY) WITHOUT ROWID;
+-- The words that stand in a message now. It is slow to begin at a certain one.
+CREATE VIRTUAL TABLE present_words USING fts5vocab (search_texts, row);

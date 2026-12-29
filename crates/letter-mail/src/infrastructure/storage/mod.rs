@@ -1,4 +1,7 @@
+mod ahead;
 mod analyses;
+mod bulk_senders;
+mod case_mail;
 mod changes;
 mod contents;
 mod conversations;
@@ -11,14 +14,17 @@ mod facts;
 mod folders;
 mod html;
 mod ids;
+mod listing;
 mod log;
 mod mending;
 mod messages;
 mod news;
 mod numbering;
 mod opening;
+mod outlines;
 mod own_mail;
 mod packing;
+mod pending;
 mod places;
 mod queries;
 mod rows;
@@ -30,8 +36,11 @@ mod standing;
 pub use data_file::{DataFile, is_damage, is_disk_full};
 pub use log::{keep_a_log, remember_statements};
 
+pub(crate) use ahead::{Marks, Spot, Travel};
 pub(crate) use messages::Novelty;
+pub(crate) use pending::{Heard, Hold};
 pub(crate) use sources::Whole;
+pub(crate) use standing::Standing;
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -50,6 +59,12 @@ pub struct MailStore {
     /// Lists do not wait for a synchronisation that writes. A database in
     /// memory belongs to one connection, so it has none.
     reader: Option<Mutex<Connection>>,
+    /// The rows of a list and the mail that is opened do not wait for a long
+    /// count either.
+    lister: Option<Mutex<Connection>>,
+    /// A search that finds nothing looks at everything, and lists do not wait
+    /// for it either.
+    searcher: Option<Mutex<Connection>>,
     /// `None` in memory.
     file: Option<DataFile>,
     was_rebuilt: bool,
@@ -57,6 +72,8 @@ pub struct MailStore {
     damage: Notify,
     /// Held while one message goes through the analysis.
     analysis: Mutex<()>,
+    /// Changes that are made here and not yet on the server.
+    pending: pending::Pending,
 }
 
 impl MailStore {
@@ -79,10 +96,9 @@ impl MailStore {
 
     /// Gives the memory of the cache back. The next queries fill it again.
     pub fn shrink(&self) -> Result<(), crate::MailError> {
-        for connection in [Some(&self.writer), self.reader.as_ref()]
-            .into_iter()
-            .flatten()
-        {
+        let readers = [&self.reader, &self.lister, &self.searcher];
+        let readers = readers.into_iter().filter_map(Option::as_ref);
+        for connection in readers.chain([&self.writer]) {
             lock(connection).execute_batch("PRAGMA shrink_memory")?;
         }
         Ok(())
@@ -91,6 +107,16 @@ impl MailStore {
     /// For methods that change nothing.
     fn reader(&self) -> MutexGuard<'_, Connection> {
         lock(self.reader.as_ref().unwrap_or(&self.writer))
+    }
+
+    /// For what the screen waits for. Every query here has to be short.
+    fn lister(&self) -> MutexGuard<'_, Connection> {
+        lock(self.lister.as_ref().unwrap_or(&self.writer))
+    }
+
+    /// For methods that find messages.
+    fn searcher(&self) -> MutexGuard<'_, Connection> {
+        lock(self.searcher.as_ref().unwrap_or(&self.writer))
     }
 }
 

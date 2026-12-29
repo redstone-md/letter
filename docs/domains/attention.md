@@ -18,11 +18,14 @@ the message stays in its folder on the server
 | **Needs me** | An open case | You press Done or Later, answer, or the other side closes it |
 | **Unclear** | Letter cannot prove that it is harmless, did not read all of it, or cannot confirm its sender | You decide, or read it on another device before it was deleted there. Never by age |
 | **Later** | Put away until a moment or an answer | One of the two comes |
+| **Quiet** | A text or a newsletter that you agreed to silence in its preview | A mail differs from what you agreed to, an outage lasts too long, or you take the agreement back |
 | Other mail | Ordinary mail without a demand, found in Mail only | |
 | **Spam** | The spam folder of the server, and what Letter set aside here | You decide |
 
-The code knows a sixth place, `Quiet`, for texts that you agreed to silence. No message gets
-there yet.
+Mail becomes quiet only by your approval. The preview (Q) lists the mails of the last 90 days
+that would have been quiet and those that stay visible. A text that came once stands on a line
+of its own and is not ticked. Sentences that every such mail must hold are shown with `#` where
+numbers, names and dates may differ.
 
 ## Order of decision
 
@@ -70,6 +73,10 @@ update, 90 days back.
 - Unclear lists first what a confirmed sender calls urgent, and warnings that a known service
   or a machine of yours sends for the first time. Dates of senders that nobody confirmed come
   after them. The same notice sent again is one line.
+- A build that passed and a bill that is paid ask for nothing, so their texts can be quiet. A
+  failed one of either stays visible.
+- Mail whose text is still on its way waits in Unclear apart from the rest, and no question is
+  asked about it before the text is here.
 - Every reason is a sentence of the mail or a fact that can be counted. **W** shows all of them.
 
 ## Who sent it
@@ -79,13 +86,14 @@ Letter knows how Gmail signs them and learns the names of other servers from the
 
 | | Means |
 |---|---|
-| Confirmed | DKIM or SPF passed for the domain that you see in From. A bare `dmarc=pass` is not enough |
+| Confirmed | DKIM or SPF passed for the domain that you see in From. A bare `dmarc=pass` is not enough. When a server name stands above several result headers, a pass in a lower one counts only if the upper ones do not speak of it |
 | Not confirmed | There is no result. It never says "failed" |
 | Contradicted | There is more than one sender, or the results disagree with it |
 
 An organisation is **known** when you wrote to it, or when three confirmed mails came over at
 least 14 days. While less than 90 days of a mailbox were read, one confirmed mail is enough.
-A person is known when you wrote to that address.
+A person is known when you wrote to that address. A first mail from a sender is not compared with
+earlier ones, because there are none.
 
 A countdown needs both, a confirmed sender and a known one. In other mail the date stands as
 text until you click it. Links and files of such mail do not open at once: a card shows the real
@@ -135,6 +143,14 @@ The bar at the bottom names the reach of each decision and takes it back.
 resembles a decided one is Unclear again. The journal of decisions is append-only; undo marks a
 line and judges the mail again.
 
+A plan for many mails is made again when you say yes. A mail that got a reason to stay in the
+meantime stays, and Letter says how many did.
+
+An agreement about a repeated text can be tried for seven days. Letter can ask then because it
+kept the texts. A newsletter gets no such trial: no issue has the text of the one before, so there
+would be nothing to compare. It is one decision for each sender, and one key under "Repeated mail"
+ends it.
+
 ## Alerts
 
 | When | What |
@@ -172,7 +188,8 @@ Times are in [`settings.toml`](../configuration.md#settingstoml).
 - **Spam folders** are read as well. A demand in one is placed like any other, with the note
   that it was found in spam.
 - **Read, not answered.** Yesterday's mail of people you know that was read and not answered
-  stands on Now for one day.
+  stands on Now for one day. A person is named once, with the number of their mails; a mail that
+  belongs to an open case stands with the case.
 
 ## What can still be missed
 

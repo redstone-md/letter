@@ -1,5 +1,6 @@
 _version: 1
 attachment:
+  pasted: "Picture"
   attach: "Attach files"
   downloading: "Downloading…"
   load_rest: "Load the whole message"
@@ -8,7 +9,14 @@ attachment:
   save: "Save as…"
   save_all: "Save all"
   too_large: "%{size} together: many servers refuse this much"
+field:
+  bold: "Bold"
+  link: "Link"
+  bullets: "List"
+  numbers: "Numbered list"
+  quote: "Quote"
 pictures:
+  undescribed: "Picture without a description"
   hidden: "Pictures are hidden: loading them would tell the sender that you opened the message."
   show: Show
   trust: Always from this sender
@@ -90,6 +98,18 @@ card:
   save: "Save"
   cancel: "Cancel"
 letter:
+  reply_all: "Reply to all"
+  mark_seen: "Mark as read"
+  mark_unseen: "Mark as unread"
+  forward: "Forward"
+  forward_file: "Forward as a file"
+  links_of_design: "Links in the design"
+  page: "The message as its sender designed it"
+  more: "More"
+  move_to: "Move to a folder…"
+  save_as: "Save as…"
+  save_files: "Save the files…"
+  show_original: "Show original"
   reply: "Reply"
   position: "%{index} of %{count}"
   confirmed: "The sender is confirmed"
@@ -174,4 +194,8 @@ reply:
   after: "After sending:"
   close: "close the case"
   keep: "keep it on Now"
-  wait: "wait for their answer, until %{date} at most"
+  settle: "take it out of Unclear"
+  keep_unclear: "leave it in Unclear"
+  wait: "remind me if no answer by %{date}"
+  wait_offer: "remind me if no answer?"
+  other_date: "Another date"

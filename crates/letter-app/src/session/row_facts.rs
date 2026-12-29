@@ -4,61 +4,86 @@ use std::collections::HashMap;
 
 use chrono::{DateTime, Utc};
 use letter_attention::{MailKind, OrganisationId, Party, read_records};
-use letter_mail::{MailStore, MessageId, MessageSummary};
+use letter_core::FactRecord;
+use letter_mail::{Address, MailStore, MessageId};
 
+use super::MailRow;
 use crate::{attention::doubt_symbol, shared::ui::IconName};
 
 /// The part of an analysis that a row shows.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RowFacts {
     pub kind: MailKind,
+    pub organisation: Option<OrganisationId>,
     /// What its sender mostly sends: a sender has one mark in the whole list.
     pub sender: MailKind,
+    /// A program sent it, whatever it is about.
+    pub is_from_machine: bool,
     /// When a journey or a meeting begins.
     pub begins: Option<DateTime<Utc>>,
     /// What is doubtful about the sender, as Unclear shows it.
     pub doubt: Option<IconName>,
+    /// The recipients of an own message.
+    pub to: Option<String>,
 }
 
-pub(super) fn read_facts(
-    store: &MailStore,
-    rows: &[MessageSummary],
-) -> anyhow::Result<HashMap<MessageId, RowFacts>> {
-    let mut known = HashMap::new();
-    let mut senders: HashMap<OrganisationId, Vec<(MessageId, MailKind)>> = HashMap::new();
-    let ids: Vec<MessageId> = rows.iter().map(|row| row.id).collect();
-    for (id, records) in store.facts_of(&ids)? {
-        let known_so_far = read_records(&records);
-        let Some(facts) = known_so_far.facts else {
-            continue;
+/// The rows of these messages. Those that are gone are left out.
+pub(super) fn read_rows(store: &MailStore, ids: &[MessageId]) -> anyhow::Result<Vec<MailRow>> {
+    let messages = store.rows_of(ids)?;
+    let own = messages.iter().filter(|message| message.outgoing);
+    let own: Vec<_> = own.map(|message| message.id).collect();
+    let mut recipients = store.recipients_of(&own)?;
+    let mut records = store.facts_of(ids)?;
+    let rows = messages.into_iter().map(|message| {
+        let facts = RowFacts {
+            to: recipients.remove(&message.id).map(names),
+            ..read_facts(&records.remove(&message.id).unwrap_or_default())
         };
-        let party = match facts.sender.party {
+        Ok(MailRow { message, facts })
+    });
+    rows.collect()
+}
+
+fn read_facts(records: &[FactRecord]) -> RowFacts {
+    let known = read_records(records);
+    let Some(facts) = known.facts else {
+        return RowFacts::default();
+    };
+    let begins = facts.appointment.and_then(|event| event.starts);
+    RowFacts {
+        kind: facts.kind,
+        organisation: match facts.sender.party {
             Party::Organisation(id) => Some(id),
             Party::Person(_) => None,
-        };
-        let begins = facts.appointment.and_then(|event| event.starts);
-        let facts = RowFacts {
-            kind: facts.kind,
-            sender: facts.kind,
-            begins: begins.and_then(|time| time.at),
-            doubt: doubt_symbol(&known_so_far.reasons),
-        };
-        if let Some(party) = party {
-            senders.entry(party).or_default().push((id, facts.kind));
+        },
+        sender: facts.kind,
+        is_from_machine: facts.kind == MailKind::Unknown,
+        begins: begins.and_then(|time| time.at),
+        doubt: doubt_symbol(&known.reasons),
+        to: None,
+    }
+}
+
+fn names(recipients: Vec<Address>) -> String {
+    let names: Vec<_> = recipients.iter().map(Address::display_name).collect();
+    names.join(", ")
+}
+
+/// Gives all mails of an organisation the mark of what it mostly sends.
+pub(super) fn unify_senders<'a>(rows: impl Iterator<Item = &'a mut RowFacts>) {
+    let mut senders: HashMap<OrganisationId, Vec<&mut RowFacts>> = HashMap::new();
+    for facts in rows {
+        if let Some(id) = &facts.organisation {
+            senders.entry(id.clone()).or_default().push(facts);
         }
-        known.insert(id, facts);
     }
     for mails in senders.into_values() {
-        let Some(usual) = usual_kind(mails.iter().map(|(_, kind)| *kind)) else {
-            continue;
-        };
-        for (id, _) in mails {
-            if let Some(facts) = known.get_mut(&id) {
+        if let Some(usual) = usual_kind(mails.iter().map(|facts| facts.kind)) {
+            for facts in mails {
                 facts.sender = usual;
             }
         }
     }
-    Ok(known)
 }
 
 /// The kind that most mails of an organisation are of, when it is known.

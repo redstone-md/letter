@@ -66,6 +66,7 @@ pub enum Topic {
     AsAsked,
     Exposed,
     RenewsItself,
+    NoAction,
     Condition,
     Receipt,
     ReceiptPromise,

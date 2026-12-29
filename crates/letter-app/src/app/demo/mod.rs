@@ -1,27 +1,24 @@
 //! Sample mail for `letter --demo`: twelve accounts, one of which cannot sign
-//! in, and a ticket among sixty notices of the same sender.
+//! in, a ticket among sixty notices of the same sender, and newsletters.
 
 use std::collections::HashMap;
 
 use chrono::{DateTime, NaiveTime, TimeDelta, Utc};
 use letter_accounts::{Account, AccountId, complete_stamps};
-use letter_attention::{
-    AnswerWay, History, Ledger, MessageKey, ObjectKind, Organisation, OrganisationId, OwnObject,
-    ReturnItem,
-};
-use letter_mail::{
-    Address, Failure, FailureKind, FolderHealth, FolderRole, HealthLog, MessageState, MimeParser,
-    ReadStage,
-};
+use letter_attention::{MessageKey, ReturnItem};
+use letter_mail::{Address, FolderRole, MessageState, MimeParser, ReadStage};
 use rust_i18n::t;
 
 mod files;
+mod mailboxes;
 mod newsletter;
 mod post;
+mod repeated;
 mod samples;
 mod servers;
 #[cfg(test)]
 mod tests;
+mod weekly;
 mod world;
 
 pub use newsletter::Pictures;
@@ -29,7 +26,7 @@ pub use newsletter::Pictures;
 use self::{
     post::{Envelope, SERVER},
     samples::{SAMPLES, Sample},
-    world::{ADDRESSES, IMPORTANT, Letter, OWNER, UNIVERSITY},
+    world::{ADDRESSES, Letter, OWNER},
 };
 use super::{
     services::Services,
@@ -66,7 +63,9 @@ pub fn fill(services: &Services) -> anyhow::Result<()> {
     for letter in world::letters() {
         mails.push(world.letter(letter.name, &letter));
     }
-    mails.extend(world::notices().map(|(name, letter)| world.letter(&name, &letter)));
+    let notices = world::notices().chain(repeated::repeated());
+    mails.extend(notices.map(|(name, letter)| world.letter(&name, &letter)));
+    mails.extend(weekly::mails(world.now));
     // Oldest first, so replies find the thread they belong to.
     mails.sort_by_key(|mail| mail.at);
     // What came last meets the decisions about earlier mail.
@@ -101,59 +100,6 @@ struct World<'a> {
 }
 
 impl World<'_> {
-    fn open_mailboxes(&self) -> anyhow::Result<()> {
-        let work = &self.services.work;
-        for account in &self.accounts {
-            let is_refused = account.address == UNIVERSITY;
-            for role in FolderRole::STANDARD {
-                let name = role.as_str();
-                self.services
-                    .store
-                    .save_folder(&account.id, name, name, role)?;
-                let last_ok = if is_refused {
-                    self.now - TimeDelta::days(239)
-                } else {
-                    self.now - TimeDelta::minutes(3)
-                };
-                work.save(&FolderHealth {
-                    account: account.id.clone(),
-                    remote_name: name.to_owned(),
-                    role,
-                    last_ok: Some(last_ok),
-                    failing_since: is_refused.then_some(last_ok),
-                    failure: is_refused.then(|| Failure {
-                        kind: FailureKind::PasswordRefused,
-                        detail: "Invalid credentials".to_owned(),
-                    }),
-                    next_try: None,
-                })?;
-            }
-            work.set_read_back_to(&account.id, DateTime::UNIX_EPOCH)?;
-        }
-        for (kind, value) in [
-            (ObjectKind::Host, "web-1"),
-            (ObjectKind::Host, "db-2"),
-            (ObjectKind::Address, "192.0.2.14"),
-            (ObjectKind::Domain, "atelier-sol.example"),
-        ] {
-            let value = value.to_owned();
-            work.save_own_object(&OwnObject { kind, value })?;
-        }
-        for (name, domain) in IMPORTANT {
-            work.save_organisation(&Organisation {
-                id: OrganisationId::new(domain),
-                name: name.to_owned(),
-                domains: vec![domain.to_owned()],
-                is_important: true,
-                may_wake: false,
-                sends_infrastructure: true,
-                panel: (name == "Host Nord").then(|| format!("https://panel.{domain}")),
-                answer_way: AnswerWay::Unknown,
-            })?;
-        }
-        Ok(())
-    }
-
     /// A conversation in the language of the interface.
     fn sample(&self, sample: &Sample) -> anyhow::Result<Mail> {
         let at = self.now - TimeDelta::minutes(sample.minutes_ago);
@@ -207,7 +153,7 @@ impl World<'_> {
             at,
             answers: letter.answers,
             is_proven: (!is_sent).then_some(letter.is_proven),
-            is_newsletter: false,
+            is_newsletter: letter.is_newsletter,
         }
         .plain(body.trim());
         Mail {
@@ -265,6 +211,8 @@ impl World<'_> {
             ("attack-over-0", Command::StayVisible),
             ("disk_earlier", Command::StayVisible),
             ("backup", Command::StayVisible),
+            ("down-0", Command::StayVisible),
+            ("up-0", Command::StayVisible),
             ("news", Command::StayVisible),
             ("tent-1", Command::Done),
             ("palette-1", Command::Done),

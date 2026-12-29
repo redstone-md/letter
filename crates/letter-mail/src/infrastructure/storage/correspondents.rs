@@ -1,4 +1,4 @@
-//! Whom the user writes with, and who wrote last.
+//! Whom the user writes with.
 
 use letter_accounts::AccountId;
 use rusqlite::OptionalExtension;

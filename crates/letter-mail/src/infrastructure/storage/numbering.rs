@@ -28,11 +28,16 @@ impl MailStore {
         Ok(())
     }
 
-    fn withdraw_numbers(&self, folder: FolderId, validity: u32) -> Result<(), MailError> {
-        let known: u32 = self
+    /// The folder's UIDVALIDITY when it was read last; 0 before that.
+    pub(crate) fn uid_validity(&self, folder: FolderId) -> Result<u32, MailError> {
+        Ok(self
             .reader()
             .prepare_cached("SELECT uid_validity FROM folders WHERE id = ?1")?
-            .query_row([folder.0], |row| row.get(0))?;
+            .query_row([folder.0], |row| row.get(0))?)
+    }
+
+    fn withdraw_numbers(&self, folder: FolderId, validity: u32) -> Result<(), MailError> {
+        let known = self.uid_validity(folder)?;
         if known == validity {
             return Ok(());
         }

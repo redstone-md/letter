@@ -1,18 +1,21 @@
 //! Opening and saving the files of messages.
 
 mod files;
+#[cfg(target_os = "linux")]
+mod opener;
 mod original;
+mod place;
 
 use std::path::{Path, PathBuf};
 
-use gpui::Context;
-use letter_core::AppPaths;
+use gpui::{AppContext as _, Context};
 use letter_mail::{AttachedFile, MailError, Message, MessageId, MimeParser};
 use rust_i18n::t;
 
 pub use files::is_program;
+pub(super) use original::{original_name, source};
 
-use super::Session;
+use super::{Session, notices::Offer};
 use crate::app::triage::Errand;
 
 impl Session {
@@ -58,7 +61,64 @@ impl Session {
             let file = attached_file(&raw, index)?;
             Ok(files::write_opened(&folder, &file.name, &file.data)?)
         };
-        self.with_source(message, cx, write, |_, path, cx| cx.open_with_system(&path));
+        let file = Offer::SaveFile(message.id, index);
+        self.with_source(message, cx, write, |session, path, cx| {
+            session.open_file(path, file, cx);
+        });
+    }
+
+    /// Without a program for it the file is offered for saving: nothing else
+    /// would tell that the key did anything.
+    #[cfg(target_os = "linux")]
+    fn open_file(&mut self, path: PathBuf, instead: Offer, cx: &mut Context<Self>) {
+        let opening = async move {
+            let opening = tokio::task::spawn_blocking(move || opener::open(&path));
+            anyhow::Ok(opening.await?)
+        };
+        self.run(opening, cx, |session, opened, cx| {
+            if let Some(Err(error)) = opened {
+                tracing::warn!(%error, "a file was not opened");
+                session.inform(t!("notice.not_opened"), cx);
+                session.offer(Some(instead));
+            }
+        });
+    }
+
+    /// The system asks for a program itself.
+    #[cfg(not(target_os = "linux"))]
+    #[allow(clippy::unused_self, reason = "the other system needs it")]
+    fn open_file(&mut self, path: PathBuf, _: Offer, cx: &mut Context<Self>) {
+        cx.open_with_system(&path);
+    }
+
+    /// Asks where to save a file of a mail.
+    pub fn save_file_of(&mut self, id: MessageId, index: usize, cx: &mut Context<Self>) {
+        self.with_message(id, cx, move |session, message, cx| {
+            session.save_attachment(message, index, cx);
+        });
+    }
+
+    /// Reads a mail that may not be on the screen, and goes on with it.
+    pub fn with_message(
+        &self,
+        id: MessageId,
+        cx: &mut Context<Self>,
+        go_on: impl FnOnce(&mut Self, &Message, &mut Context<Self>) + 'static,
+    ) {
+        let store = self.services.store.clone();
+        let reading = cx.background_spawn(async move { store.message(id) });
+        cx.spawn(async move |this, cx| {
+            let read = reading.await;
+            this.update(cx, |session, cx| match read {
+                Ok(message) => go_on(session, &message, cx),
+                Err(error) => {
+                    session.report(error);
+                    cx.notify();
+                }
+            })
+            .ok();
+        })
+        .detach();
     }
 
     /// Asks where to save a file.
@@ -66,27 +126,15 @@ impl Session {
         let Some(attachment) = message.attachments.get(index) else {
             return;
         };
-        let downloads = AppPaths::downloads_dir();
-        let answer = cx.prompt_for_new_path(&downloads, Some(&attachment.name));
+        let asking = Self::ask_for_file(&attachment.name, cx);
         let message = message.clone();
         cx.spawn(async move |this, cx| {
-            let chosen = match answer.await {
-                Ok(Ok(Some(path))) => Some(path),
-                Ok(Ok(None)) | Err(_) => return,
-                Ok(Err(error)) => {
-                    tracing::warn!(%error, "no file dialog, saving to downloads");
-                    None
-                }
+            let Some(place) = asking.await else {
+                return;
             };
             let write = move |raw: Vec<u8>| {
                 let file = attached_file(&raw, index)?;
-                Ok(match chosen {
-                    Some(path) => {
-                        files::write_chosen(&path, &file.data)?;
-                        path
-                    }
-                    None => files::write_new(&downloads, &file.name, &file.data)?,
-                })
+                Ok(place.write(&file.name, &file.data)?)
             };
             this.update(cx, |session, cx| {
                 session.with_source(&message, cx, write, |session, path, cx| {
@@ -98,21 +146,31 @@ impl Session {
         .detach();
     }
 
-    /// Saves every file of a message to the downloads folder.
+    /// Saves every file of a message to one folder.
     pub fn save_all_attachments(&mut self, message: &Message, cx: &mut Context<Self>) {
-        let write = |raw: Vec<u8>| {
-            let folder = AppPaths::downloads_dir();
-            for index in 0.. {
-                let Some(file) = MimeParser.attached_file(&raw, index) else {
-                    break;
-                };
-                files::write_new(&folder, &file.name, &file.data)?;
-            }
-            Ok(folder)
-        };
-        self.with_source(message, cx, write, |session, folder, cx| {
-            session.report_saved(&folder, cx);
-        });
+        let asking = Self::ask_for_folder(cx);
+        let message = message.clone();
+        cx.spawn(async move |this, cx| {
+            let Some(place) = asking.await else {
+                return;
+            };
+            let write = move |raw: Vec<u8>| {
+                for index in 0.. {
+                    let Some(file) = MimeParser.attached_file(&raw, index) else {
+                        break;
+                    };
+                    place.write(&file.name, &file.data)?;
+                }
+                Ok(place)
+            };
+            this.update(cx, |session, cx| {
+                session.with_source(&message, cx, write, |session, place, cx| {
+                    session.report_saved(place.path(), cx);
+                });
+            })
+            .ok();
+        })
+        .detach();
     }
 
     fn report_saved(&mut self, path: &Path, cx: &mut Context<Self>) {
@@ -157,23 +215,6 @@ impl Session {
             }
         });
     }
-}
-
-/// Reads files chosen for sending.
-pub(super) fn read_files(paths: &[PathBuf]) -> anyhow::Result<Vec<AttachedFile>> {
-    paths
-        .iter()
-        .map(|path| {
-            let name = path.file_name().unwrap_or_default().to_string_lossy();
-            let data = std::fs::read(path).map_err(|error| {
-                anyhow::anyhow!(t!("error.file", name = name, reason = error).into_owned())
-            })?;
-            Ok(AttachedFile {
-                name: name.into_owned(),
-                data,
-            })
-        })
-        .collect()
 }
 
 fn attached_file(raw: &[u8], index: usize) -> anyhow::Result<AttachedFile> {

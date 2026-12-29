@@ -115,6 +115,7 @@ dry_run:
     never_sent_before: "a text that this sender never sent before"
     undecided: "you have not decided about this text"
     open_too_long: "an incident is open longer than usual"
+    broken_pattern: "incidents begin again and again, or many at once"
     not_delivered: "your mail did not arrive"
     names_yours: "names one of your servers or domains"
     invitation: "invitation"

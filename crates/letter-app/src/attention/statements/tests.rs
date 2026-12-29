@@ -1,0 +1,64 @@
+use super::*;
+
+fn says(rule: Rule, words: &str) -> Reason {
+    Reason {
+        rule,
+        value: ReasonValue::Quote(words.into()),
+        source: None,
+    }
+}
+
+#[test]
+fn a_row_leads_with_the_consequence_and_says_nothing_twice() {
+    let new = Reason {
+        rule: Rule::NewText,
+        value: ReasonValue::NeverSentBefore,
+        source: None,
+    };
+    let reasons = [
+        says(Rule::Loss, "copyright complaint"),
+        says(Rule::Loss, "be locked"),
+        says(Rule::Loss, "IP address may be locked"),
+        says(Rule::DateAndRequest, "within 24 hours"),
+        new,
+    ];
+    let row = in_row(Vec::new(), &reasons, "Copyright complaint, web-1");
+    assert_eq!(row.len(), 2);
+    assert!(row[0].contains("IP address may be locked"), "{row:?}");
+    assert!(!row[1].contains("24 hours"), "{row:?}");
+}
+
+#[test]
+fn a_first_mail_is_not_compared_with_earlier_ones() {
+    let doubt = |value| Reason {
+        rule: Rule::Sender,
+        value,
+        source: None,
+    };
+    let doubts = [
+        doubt(ReasonValue::SenderContradicted),
+        doubt(ReasonValue::FirstMail),
+    ];
+    assert_eq!(said(&doubts).len(), 1);
+    assert_eq!(said(&doubts[..1]).len(), 1);
+    assert_ne!(said(&doubts)[0].words, said(&doubts[..1])[0].words);
+}
+
+#[test]
+fn a_list_begins_with_the_sender_and_joins_what_means_the_same() {
+    let reasons = [
+        says(Rule::Loss, "account will be closed"),
+        says(Rule::DateAndRequest, "in 14 days"),
+        says(Rule::Loss, "all data is deleted"),
+        Reason {
+            rule: Rule::Sender,
+            value: ReasonValue::SenderNotConfirmed,
+            source: None,
+        },
+    ];
+    let lines = said(&reasons);
+    let symbols: Vec<_> = lines.iter().map(|line| line.symbol).collect();
+    let expected = [IconName::Spam, IconName::Warning, IconName::Calendar];
+    assert_eq!(symbols, expected);
+    assert!(lines[1].words.contains("all data is deleted"));
+}

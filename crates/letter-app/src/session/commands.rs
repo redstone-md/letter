@@ -2,7 +2,7 @@ use gpui::Context;
 use letter_mail::{FolderRole, Message, MessageId};
 
 use super::Session;
-use crate::shared::errors::NotMoved;
+use crate::areas;
 
 impl Session {
     /// Messages on screen: the open thread or the open chat.
@@ -25,29 +25,6 @@ impl Session {
             .or(self.mail.thread.last())
     }
 
-    /// The star changes at once and returns if the server refuses.
-    pub fn toggle_flag(&mut self, id: MessageId, cx: &mut Context<Self>) {
-        let store = self.services.store.clone();
-        let Ok(message) = store.message(id) else {
-            return;
-        };
-        let Some(account) = self.account(&message.account).cloned() else {
-            return;
-        };
-        let gateway = self.services.gateway.clone();
-        let flagged = !message.state.flagged;
-        if let Err(error) = store.set_flagged(id, flagged) {
-            self.report(error);
-        }
-        self.reload(cx);
-        let work = async move { Ok(gateway.set_flagged(&account, id, flagged).await?) };
-        self.run(work, cx, move |session, done, cx| {
-            if done.is_none() && store.set_flagged(id, !flagged).is_ok() {
-                session.reload(cx);
-            }
-        });
-    }
-
     /// Moves the open message, or the highlighted one when none is open.
     pub fn move_current(&mut self, role: FolderRole, cx: &mut Context<Self>) {
         if self.open_group(cx) {
@@ -58,17 +35,13 @@ impl Session {
         }
     }
 
-    /// The key for the star. Pressed again or taken back, it is as before.
+    /// The key for the star.
     pub fn star_current(&mut self, cx: &mut Context<Self>) {
         if self.open_group(cx) {
             return;
         }
         if let Some(id) = self.current_message() {
             self.toggle_flag(id, cx);
-            self.keep_way_back(move |session, cx| {
-                session.toggle_flag(id, cx);
-                true
-            });
         }
     }
 
@@ -84,34 +57,18 @@ impl Session {
         if self.is_on_group() {
             return None;
         }
+        if let Some(area) = areas::of(self.page) {
+            return area.current_message(self);
+        }
         if self.page.is_attention() {
             return self.message_of(self.attention.cursor.as_ref()?);
         }
         self.mail.cursor.filter(|id| self.position(*id).is_some())
     }
 
-    /// The message leaves the list at once and returns if the server refuses.
-    pub fn move_by_id(&mut self, id: MessageId, role: FolderRole, cx: &mut Context<Self>) {
-        let message = match self.services.store.message(id) {
-            Ok(message) => message,
-            Err(error) => return self.report(error),
-        };
-        self.take_off_list(id, cx);
-        self.offer_return(&message, role, cx);
-        self.move_message(&message, role, cx);
-    }
-
     /// The next message takes the place of one that leaves.
-    pub(super) fn take_off_list(&mut self, id: MessageId, cx: &mut Context<Self>) {
-        let position = self.position(id);
-        self.mail.moves.start(id);
-        self.mail.messages.retain(|other| other.id != id);
-        if self.mail.cursor == Some(id) {
-            self.mail.cursor = position
-                .map(|index| index.min(self.mail.messages.len().saturating_sub(1)))
-                .and_then(|index| self.mail.messages.get(index))
-                .map(|next| next.id);
-        }
+    pub fn take_off_list(&mut self, id: MessageId, cx: &mut Context<Self>) {
+        self.take_rows_off(&[id], cx);
         if self.mail.selected == Some(id) {
             match self.mail.cursor {
                 Some(next) if !self.is_wide() => {
@@ -123,37 +80,23 @@ impl Session {
         cx.notify();
     }
 
-    /// Moves a message on the server, after the moves of its account that were
-    /// asked for before.
-    pub(super) fn move_message(
-        &mut self,
-        message: &Message,
-        role: FolderRole,
-        cx: &mut Context<Self>,
-    ) {
-        let Some(account) = self.account(&message.account).cloned() else {
-            return;
-        };
-        let turn = self.attention.move_turn(&account.id);
-        let gateway = self.services.gateway.clone();
-        let desk = self.services.desk.clone();
-        let (id, key) = (message.id, message.key.clone());
-        let moved_key = key.clone();
-        let work = async move {
-            let _turn = turn.lock().await;
-            let moved = gateway.move_message(&account, id, role).await;
-            moved.map_err(NotMoved)?;
-            desk.decisions.moved(vec![moved_key]);
-            Ok(())
-        };
-        self.run(work, cx, move |session, moved, cx| {
-            let recalled_to = session.mail.moves.finish(id);
-            if let (Some(()), Some(origin)) = (moved, recalled_to) {
-                session.bring_back(id, &key, role, origin, cx);
-            }
-            session.reload(cx);
-            // Mail in the trash stands in no place.
-            session.reload_board(cx);
-        });
+    /// The same for many. The cursor goes to the row that comes up in its
+    /// place.
+    pub fn take_rows_off(&mut self, ids: &[MessageId], cx: &mut Context<Self>) {
+        let cursor = self.mail.cursor;
+        let position = cursor.and_then(|id| self.position(id));
+        for id in ids {
+            self.mail.moves.start(*id);
+        }
+        let moves = &self.mail.moves;
+        self.mail.rows.leave_out(|id| moves.hides(id));
+        if let Some(position) = position
+            && cursor.is_some_and(|id| self.position(id).is_none())
+        {
+            let rows = &self.mail.rows;
+            let last = rows.len().saturating_sub(1);
+            self.mail.cursor = rows.id_at(position.min(last));
+        }
+        cx.notify();
     }
 }

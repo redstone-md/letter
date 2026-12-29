@@ -6,7 +6,7 @@ use letter_core::Place;
 use super::{
     intake::Intake,
     placer::Placer,
-    ports::{SyncEvent, SyncObserver},
+    ports::sync::{SyncEvent, SyncObserver},
     sync::{
         careful::CarefulReader,
         faults::Trouble,

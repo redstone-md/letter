@@ -5,7 +5,9 @@
 //! threads, and give the same result when the same write is repeated.
 
 pub mod alerts;
+pub mod approvals;
 pub mod history;
+pub mod incidents;
 pub mod kept;
 pub mod ledger;
 pub mod returns;

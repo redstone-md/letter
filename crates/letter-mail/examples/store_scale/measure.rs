@@ -8,16 +8,18 @@ use std::{
 
 use chrono::{TimeDelta, Utc};
 use letter_accounts::AccountId;
-use letter_core::Place;
-use letter_mail::{FolderRole, ListCursor, MailError, MailScope, MailStore};
+use letter_core::{MailKind, Place};
+use letter_mail::{FolderRole, ListCursor, ListFilter, MailError, MailScope, MailStore};
 
-const PAGE: usize = 100;
+use crate::searches;
+
+pub const PAGE: usize = 100;
 /// What the program reads for one list today.
 const LIST: usize = 1000;
 const REPEATS: usize = 9;
 
 /// Prints the first time, which reads from the disk, and the middle one.
-fn time<T: Display>(
+pub fn time<T: Display>(
     name: &str,
     mut work: impl FnMut() -> Result<T, MailError>,
 ) -> Result<(), MailError> {
@@ -85,6 +87,8 @@ pub fn measure(store: &MailStore) -> Result<(), Box<dyn Error>> {
         store.list_below(&all, cursor, PAGE).map(|rows| rows.len())
     })?;
 
+    whole_lists(store, &all)?;
+
     time("folders with unread counts", || {
         let folders = store.folders(None)?;
         Ok(folders.iter().map(|folder| folder.unread).sum::<u32>())
@@ -100,21 +104,7 @@ pub fn measure(store: &MailStore) -> Result<(), Box<dyn Error>> {
         store.chats(None, LIST).map(|chats| chats.len())
     })?;
 
-    let find = |account, query| store.search(account, query, PAGE).map(|rows| rows.len());
-    for query in [
-        "k",
-        "ka",
-        "ser",
-        "karo",
-        "karo ver",
-        "ka karoser",
-        "s17@host17.example",
-    ] {
-        time(&format!("search {query:?}"), || find(None, query))?;
-    }
-    time("search \"ser\" in the smallest account", || {
-        find(Some(&small), "ser")
-    })?;
+    searches::measure(store, &small)?;
 
     let row = store.list(&one, 1)?.remove(0);
     time("one message with its text", || {
@@ -131,6 +121,54 @@ pub fn measure(store: &MailStore) -> Result<(), Box<dyn Error>> {
         store.outdated(1, since, LIST).map(|ids| ids.len())
     })?;
     writes(store, &account, &all)
+}
+
+/// What a window reads when a list opens: a page, then the order of the whole
+/// list, then the rows around the place where somebody scrolls to.
+fn whole_lists(store: &MailStore, all: &MailScope) -> Result<(), MailError> {
+    let everything = ListFilter::default();
+    let since = Utc::now() - TimeDelta::days(3650);
+    let chips = [
+        ("everything", everything.clone()),
+        (
+            "with files",
+            ListFilter {
+                with_files: true,
+                ..everything.clone()
+            },
+        ),
+        (
+            "unread newsletters",
+            ListFilter {
+                unread_since: Some(since),
+                kinds: vec![MailKind::Newsletter, MailKind::Advert],
+                ..everything.clone()
+            },
+        ),
+    ];
+    for (name, filter) in &chips {
+        time(&format!("{name}: first page with its rows"), || {
+            let ids = store.list_ids(all, filter, Some(PAGE))?;
+            store.rows_of(&ids).map(|rows| rows.len())
+        })?;
+        time(&format!("{name}: order of the whole list"), || {
+            store.list_ids(all, filter, None).map(|ids| ids.len())
+        })?;
+    }
+    let ids = store.list_ids(all, &everything, None)?;
+    let mut slowest = Duration::ZERO;
+    for page in ids.chunks(PAGE).step_by(97) {
+        let start = Instant::now();
+        store.rows_of(page)?;
+        slowest = slowest.max(start.elapsed());
+    }
+    println!("slowest page of 100 anywhere in the list: {slowest:.2?}");
+    time("spam of all mailboxes, whole", || {
+        let spam = MailScope::Spam { account: None };
+        store
+            .list_ids(&spam, &everything, None)
+            .map(|ids| ids.len())
+    })
 }
 
 fn writes(store: &MailStore, account: &AccountId, all: &MailScope) -> Result<(), Box<dyn Error>> {

@@ -1,10 +1,11 @@
-use gpui::{AnyElement, ClipboardItem, Context, Div, FontWeight, div, prelude::*};
+use gpui::{AnyElement, ClipboardItem, Context, Div, FontWeight, Window, div, prelude::*};
+use letter_attention::MailKind;
 use letter_core::{Alternative, AlternativeKind, TextPart};
 use letter_mail::{Message, ReplyText};
 use rust_i18n::t;
 
 use super::{
-    Reader, dossier::Letter, link_card::Destination, received_files, row_slots::sender_symbol,
+    Reader, dossier::Letter, link_card::Destination, list::slots::sender_symbol, received_files,
 };
 use crate::shared::{
     dates::DateLabel,
@@ -82,12 +83,13 @@ impl Reader {
         &mut self,
         index: usize,
         message: &Message,
+        window: &Window,
         cx: &mut Context<Self>,
     ) -> gpui::Div {
         let palette = Palette::of(cx);
         let body = match self.unshown(message, cx) {
             Some(words) => Some(words.mt(dp(12.))),
-            None => self.message_body(index, message, cx),
+            None => self.message_body(index, message, window, cx),
         };
         // The parts of a sealed letter say nothing; its original can be saved.
         let is_sealed = self.letter_of(message.id).is_some_and(Letter::is_encrypted);
@@ -134,16 +136,25 @@ impl Reader {
         &mut self,
         index: usize,
         message: &Message,
+        window: &Window,
         cx: &mut Context<Self>,
     ) -> Option<Div> {
         // Earlier messages of the thread are above, so quotes only repeat them.
-        if let Some(letter) = self.letter(message, index > 0, cx) {
+        if let Some(letter) = self.letter(message, index > 0, window, cx) {
             return Some(div().pt(dp(12.)).child(letter));
         }
         let text = div().pt(dp(16.)).max_w(dp(TEXT));
         if let Some(shown) = self.letter_of(message.id).and_then(shown_text).cloned() {
             let marks = self.marks_in(Some(message.id), TextPart::from(shown.kind), &shown.text);
-            return Some(text.child(self.passages(message.id, &shown, &marks, cx)));
+            let signs = self.signs_of(message.id, &shown, cx);
+            let missing = signs.missing(&t!("letter.links_of_design"));
+            let missing = missing.map(|(words, signs)| {
+                let id = format!("missing-{}", message.id.0).into();
+                let words = self.marked_text(id, message.id, words, Vec::new(), signs, cx);
+                words.pt(dp(14.)).type_letter()
+            });
+            let passages = self.passages(message.id, &shown, &marks, &signs, cx);
+            return Some(text.child(passages).children(missing));
         }
         // Letters with files often have no text.
         let words = ReplyText::split(&message.body).fresh;
@@ -220,7 +231,8 @@ impl Reader {
                             .on_click(move |_, _, cx| {
                                 cx.write_to_clipboard(ClipboardItem::new_string(body.clone()));
                             }),
-                    ),
+                    )
+                    .child(self.menu_button(index, message, cx)),
             )
     }
 
@@ -229,7 +241,10 @@ impl Reader {
         let facts = self
             .letter_of(message.id)
             .and_then(|letter| letter.facts.as_ref());
-        let symbol = facts.and_then(|facts| sender_symbol(facts.kind));
+        let symbol = facts.and_then(|facts| {
+            let machine = (facts.kind == MailKind::Unknown).then_some(IconName::Mail);
+            sender_symbol(facts.kind).or(machine)
+        });
         let Some(symbol) = symbol else {
             let name = message.from.display_name().to_owned();
             return Avatar::new(name, AVATAR).into_any_element();

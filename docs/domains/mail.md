@@ -13,7 +13,9 @@ read only the store, so they work offline.
   Cases and decisions are in another file ([why](../adr/0004-two-databases.md)).
 - Gmail's All Mail is read as well: mail that a filter kept out of the inbox is
   only there. Starred and Important repeat others and are skipped. Copies of a
-  message share its place, which the copy that was read furthest decides.
+  message share its place, which the copy that was read furthest decides. Mail
+  that goes from there to the inbox or to another folder gets a label and stays,
+  because taking it out of All Mail may delete it.
 - An analysis that says the same as before is not written again, and old mail is
   stored in groups. The first reading of 64,000 invented mails (255 MB) still writes
   about 7 GB to the disk for 415 MB of files: each mail is stored in steps and judged
@@ -21,6 +23,45 @@ read only the store, so they work offline.
 - That reading takes ten minutes on four busy cores, and judging again another ten. Letter
   needs up to 390 MB of memory meanwhile, about 300 MB afterwards and about 245 MB after its
   next start, all without a graphics card. Then 85 MB of it draw the window.
+
+## Search
+
+`SearchQuery::parse` reads what was typed, `MailStore::find` answers it.
+
+| Typed | Finds |
+|---|---|
+| `invoice nord` | mail with both words, also as the beginning of a longer one, in subject, people, file names or text |
+| `"host nord"` | the words one after the other, as they stand |
+| `from:` `to:` `person:` | words that begin a name or an address |
+| `account:` | short name, name or address of an account, or an unmistakable beginning |
+| `case:HN-4711` | a number as a whole, also written `HN4711` |
+| `type:` | `person`, `infrastructure`, `money`, `travel`, `security`, `social`, `newsletter`, `advert`, `unknown` |
+| `place:` | `needs-me`, `unclear`, `later`, `quiet`, `spam` |
+| `is:` | `unread`, `older-unread`, `starred`, `answered`, `draft` |
+| `has:` | `file`, `picture`, `code`, `amount`, `sign-in`, `invitation` |
+| `before:` `after:` | `2025`, `2025-11`, `2025-11-03`, `3.11.2025`; `after` includes the day |
+| `in:` | `inbox`, `sent`, `drafts`, `archive`, `spam`, `trash` or the name of a folder |
+
+- Every chip limits the result. Of several accounts, types, places or folders one
+  is enough. A part that is no query is an error with its position and limits
+  nothing.
+- Accents, ё, ґ and the apostrophe of Ukrainian make no difference. Up to three
+  letters are completed only in subject, people and file names.
+- An address that somebody has is found as it stands. Longer ones that begin with it
+  are left out then.
+- **Mistakes.** When nothing has all the words, similar ones are tried: one
+  mistake in 4 to 7 letters, two in longer words. The answer names them. Numbers
+  and words in quotes are never changed. Only words that stand in a message now are
+  suggested. Words of another keyboard layout are offered and not taken.
+- **Answered** needs mail of the user that is no draft and not in spam or trash.
+- **Counting** ends at 5,000 messages. Copies in several folders count once.
+- **What was not searched** comes with every answer for each account: mail that is
+  only on the server, folders that were never compared with it, mail without its
+  text or with a part of it, and mail without an analysis. A folder that could not
+  even be listed is known to `FolderHealth` only. Contents of attached files are
+  never searched.
+- **Removed accounts** leave no words behind. Those of single deleted messages stay
+  in the list of known words until then.
 
 ## Synchronisation
 
@@ -89,11 +130,14 @@ Message-ID ends with the domain of the sender.
 A synchronisation reads the first 512 KB of each message. The rest is
 downloaded when a larger message is opened, or on request in a chat.
 
-- **Open.** A click opens a file in the program the system uses for it. The copy
+- **Open.** A click opens a file in the program the system uses for it. When no
+  program opens it, Letter says so and offers to save it. The copy
   is written to `opened` in the data directory and removed after a week, at the
   next start.
-- **Save.** The arrow asks for a place. "Save all" writes to the downloads folder
-  and never replaces a file.
+- **Save.** The arrow asks for a place, and "Save all" for a folder, where no file
+  is replaced. Where the desktop has no such dialog, files go to the downloads
+  folder. The menu "…" saves the message itself as an `.eml` file, or shows its
+  source.
 - **Programs.** A file that would run when opened (`exe`, `js`, `desktop` and
   others) carries a warning sign, and a click saves it instead. On Windows every
   file is marked as downloaded, so the system warns before running it.
@@ -116,7 +160,8 @@ where it changes. Spam, trash and drafts are left out of both.
 ## HTML messages
 
 `letter-html` draws a message in the mail view as its sender designed it. A
-button in its header switches to text. Chats always show text.
+button in its header switches to text, and `reading.always-text` starts with it.
+Chats always show text.
 
 - **No tracking.** Pictures from the internet are blocked until the user asks
   for them, for one message or for all from a sender. Then the styles and
@@ -127,26 +172,21 @@ button in its header switches to text. Chats always show text.
   proxy, names are resolved by the proxy and only literal addresses are checked.
 - **Honest links.** Only web and mail links open. Their real address is shown
   while the pointer is over them.
+- **Text.** The text view takes its headings and links from the outline of the
+  page. A link that the text does not contain stands below it, so nothing is lost
+  by reading text. The outline also describes the drawn page to screen readers.
+- **Keyboard.** Tab goes through the links, in the page and in the text, and shows
+  where each one leads.
 - **Colours.** A message that brings colours is shown on white paper. One
   without takes the theme, the font and the text size.
 - **Width.** Messages wider than the window shrink to fit, to 45 % at most.
 - **Quotes.** In a thread, repeated earlier messages are behind a "•••" button.
 
+- **Time.** A page with more than 50,000 elements, with styles that compare
+  thousands of neighbours, or without a layout after ten seconds is shown as text, and a line above says so.
+
 A page is drawn in strips of 400 pixels, and only strips near the visible part
 are kept. SVG pictures are not shown.
-
-## Writing
-
-- **Drafts.** A new message is saved two seconds after the last key and when its sheet
-  closes. Drafts live in `work.db` on this computer only, stand first in Drafts with
-  "only here", and are not copied to the server. A reply that is not sent is not kept.
-- **Sender.** A new message leaves from the address chosen for new mail in Accounts, or
-  from the first mailbox. The sheet offers every address of the user; a pattern such as
-  `*@example.com` is not offered. A reply leaves from the mailbox that got the mail.
-- **People.** Suggestions come from stored mail, those the user wrote to first.
-- **After sending.** The line above a reply says what becomes of its case. A case that
-  asks for more than a mail, such as a form in a panel, stays open. When the end is taken
-  back, the copy in Sent does not close the case again.
 
 ## Changes
 
@@ -171,3 +211,67 @@ except on Gmail, which files its own.
 
 Once SMTP accepted a message, problems with filing the copy are only logged:
 reporting them as a failure would make the user send the message twice.
+
+## Jobs
+
+`Jobs` changes any number of messages and can take it back. A job is written
+into `work.db` first, then the store changes, then the server hears of it, in
+steps of up to 500 messages.
+
+- **At once.** Lists show the change before the server has it. Until then a
+  synchronisation does not take it back.
+- **Undo.** Only messages that the job changed return to what they were, each to
+  its own earlier state. What never went out is cancelled without a trace, unless
+  a newer job builds on it. Several jobs are taken back newest first. Undo works
+  for 30 days. A deletion for ever starts after ten seconds, and only the user can
+  start it. It can be called off as long as it is not over, for what no server has
+  erased yet; the undo of an earlier act on the same mail calls it off as well.
+- **Interruptions.** A step that broke off is compared with the mailbox before it
+  is repeated, after a lost line as after a restart.
+- **Order.** Up to 50 messages of the user go before large jobs. Steps that share
+  a message keep their order.
+- **New numbers.** `COPYUID` tells the UID of a moved message. Without it the
+  message is found by its Message-ID, sender and date. When several fit, none is
+  touched and the job reports it.
+- **Refusals.** When the server refuses a step, smaller shares find the messages
+  it means. Those return to their place, the others go on. What another device
+  changed meanwhile is counted and stays.
+- **Servers without `MOVE`.** A message is copied and then erased. When the server
+  keeps the original, the copy is removed again, so nothing is there twice.
+- **Gmail.** Archiving takes the inbox label off. A message that returns from the
+  trash gets its labels back.
+
+- **Pause.** A paused job waits, also after a restart, until the user lets it go on.
+  The part that is on its way to the server is finished first.
+
+## The plan
+
+An act on more than 50 mails, on mail out of sight, a deletion for ever, and a
+decision about more than ten mails first show a plan (`bulk/`). It is made of what the
+store knows, so it needs no connection.
+
+- **Fixed.** The mails stand fixed when the plan opens. What arrives meanwhile is
+  no part of it, and mail that is as wanted already is not counted.
+- **Left out.** Mail of an open case, unclear mail, mail put away, mail whose text was not read yet, stars, people
+  the user wrote to, and news of important organisations that nobody decided about.
+  One tick takes such a line in. In the trash and the spam folder open cases, unclear
+  mail and mail put away are left out as well. "Done" and "Later" leave out only open cases, and
+  only when other mail was picked with them.
+- **Not read yet.** Mail whose text is missing stands on lines of its own. They can be
+  ticked, or the act is repeated once the mail was read.
+- **Limit.** One decision covers at most 200 mails.
+
+## The journal
+
+The journal (`journal/`) is read from `jobs`, `decisions`, the outbox and the places
+of the mail; nothing is written twice.
+
+- **Results.** "4 391 of 4 394, 3 changed elsewhere" counts what the servers took,
+  refused or no longer had. An opened line names those mails first, with the reason.
+- **Way back.** Acts can be taken back for 30 days, and stand for a year. The undo is an
+  entry of its own. A decision taken back also returns the mail that it moved on the
+  server, once no other decision about that mail counts, and the spam filter forgets it.
+- **One line.** A job that only carries out a decision is told by the decision, unless
+  a server refused something. A job on its way says how much of it is on the server.
+- **Sum.** Every mail that came in the period stands in one place. When the places do
+  not add up to the number that came, the line says how many are missing.

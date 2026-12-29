@@ -7,10 +7,14 @@ use letter_core::{Gap, PortError};
 mod pictures;
 mod reading;
 
+pub(crate) use reading::own_names;
+
 use crate::{
     domain::{
-        mask::Masker,
-        place::{self, context::Context, kind::kind_of},
+        mask::{CHANGING, Masker},
+        organisation::host_labels,
+        pairs::StateReading,
+        place::{self, context::Context, kind::kind_of, marks::marks},
         rules::choose_appointment,
         sender::last_hop,
         texts::prints,
@@ -23,8 +27,10 @@ use crate::{
         parties::Party,
         placement::Placement,
         sender::{Relation, Standing},
+        text::TextPrint,
     },
     ports::{
+        approvals::Approvals,
         history::History,
         ledger::Ledger,
         rules::{LanguageRules, SenderRules},
@@ -38,12 +44,18 @@ pub struct Triage {
     senders: Arc<dyn SenderRules>,
     history: Arc<dyn History>,
     ledger: Arc<dyn Ledger>,
+    approvals: Option<Arc<dyn Approvals>>,
 }
+
+/// Earlier mails with one text that show a program.
+const REPEATED: u32 = 2;
+/// The most frequent texts of a sender that are looked at.
+const MOST_REPEATED: usize = 10;
 
 impl Triage {
     /// Raised with every change of a rule, a word list or a mask, so that
     /// stored places can be computed again.
-    pub const RULE_VERSION: u32 = 4;
+    pub const RULE_VERSION: u32 = 7;
 
     pub fn new(
         language: Arc<dyn LanguageRules>,
@@ -56,7 +68,15 @@ impl Triage {
             senders,
             history,
             ledger,
+            approvals: None,
         }
+    }
+
+    /// Lets approved texts and newsletters become quiet. Without it nothing
+    /// ever does.
+    pub fn with_approvals(mut self, approvals: Arc<dyn Approvals>) -> Self {
+        self.approvals = Some(approvals);
+        self
     }
 
     /// Finds out what the message says and who sent it.
@@ -65,17 +85,27 @@ impl Triage {
         let objects = self.ledger.own_objects()?;
         let sender = self.senders.check(evidence, self.history.as_ref())?;
         let text = self.language.read(evidence, &objects);
-        let names = reading::own_names(evidence);
-        let masker = Masker::new(
+        let names = own_names(evidence);
+        let mut masker = Masker::new(
             names
                 .iter()
                 .copied()
-                .chain(objects.iter().map(|object| object.value.as_str())),
+                .chain(objects.iter().map(|object| object.value.as_str()))
+                .chain(host_labels(&sender.address)),
         );
+        if sender.standing != Standing::Proven {
+            masker = masker.keep_stems();
+        }
         let is_answer_known = evidence.thread.answers.is_some();
+        let reported = reading::state(evidence, &objects);
+        let prints = prints(content, &sender, &text.findings, &masker);
+        let mut kind = kind_of(content, &sender, &text);
+        if kind == MailKind::Person && self.repeats_itself(evidence, &sender, &prints)? {
+            kind = MailKind::Unknown;
+        }
         Ok(Facts {
-            kind: kind_of(content, &sender, &text),
-            prints: prints(content, &sender.party, &masker),
+            kind,
+            prints,
             is_addressed_to_me: reading::is_addressed_to_me(evidence),
             recipients: u32::try_from(content.recipients().count()).unwrap_or(u32::MAX),
             is_bulk: content.is_bulk(),
@@ -86,9 +116,37 @@ impl Triage {
                 .clone()
                 .map(|failure| (failure, is_answer_known)),
             gaps: self.gaps(evidence, &sender, &text)?,
+            has_unclear_state: reported == StateReading::Unclear,
+            state: reported.notice(),
+            marks: marks(evidence, &sender),
             sender,
             text,
         })
+    }
+
+    /// "Build 2000 passed", "Build 2001 passed": whoever sends one text again
+    /// and again with another number is a program, whatever the address. People
+    /// share a domain with such programs, so the name has to be the same.
+    fn repeats_itself(
+        &self,
+        evidence: &Evidence,
+        sender: &SenderFacts,
+        prints: &[TextPrint],
+    ) -> Result<bool, PortError> {
+        let is_somebody = matches!(sender.party, Party::Person(_))
+            || matches!(sender.relation, Relation::KnownPerson { .. })
+            || evidence.thread.answers.is_some();
+        let Some(print) = prints.first().filter(|_| !is_somebody) else {
+            return Ok(false);
+        };
+        let known = self
+            .history
+            .texts_of(&sender.party, evidence.seen_from(), MOST_REPEATED)?;
+        Ok(known.iter().any(|text| {
+            text.count >= REPEATED
+                && text.print.sender_name == print.sender_name
+                && text.print.subject_mask.contains(CHANGING)
+        }))
     }
 
     fn gaps(
@@ -115,8 +173,20 @@ impl Triage {
     /// Decides where the message stands. It reads cases, decisions and history
     /// as of the arrival and writes nothing, so it may run again at any time.
     pub fn place(&self, evidence: &Evidence, facts: &Facts) -> Result<Placement, PortError> {
-        let context =
-            Context::gather(evidence, facts, self.history.as_ref(), self.ledger.as_ref())?;
+        let approvals = match &self.approvals {
+            Some(approvals) => approvals.approvals_of(&facts.sender.party, evidence.seen_from())?,
+            None => Vec::new(),
+        };
+        let mut context = Context::gather(
+            evidence,
+            facts,
+            self.history.as_ref(),
+            self.ledger.as_ref(),
+            &approvals,
+        )?;
+        if self.approvals.is_none() {
+            context.decisions.bulk = None;
+        }
         let decided = place::decide(&context, self.ledger.as_ref())?;
         tracing::debug!(
             key = %evidence.key,
@@ -131,6 +201,7 @@ impl Triage {
             case: decided.case,
             alert: decided.alert,
             group: decided.group,
+            gate: decided.gate,
         })
     }
 

@@ -19,6 +19,7 @@ use crate::{
 };
 
 mod actions;
+mod answering;
 mod correction;
 mod doubts;
 mod facts;
@@ -33,9 +34,12 @@ mod time_line;
 
 pub use facts::{Line, lines};
 pub use meeting::Meeting;
+pub use stripes::air_mail;
 
 pub use self::correction::Editing;
 
+/// Of the corners of a card, its outline included.
+const RADIUS: Pixels = px(10.);
 /// Height of the pennant on the card.
 const PENNANT: f32 = 44.;
 /// The words beside values begin here.
@@ -66,13 +70,13 @@ pub(super) fn frame(cx: &App) -> Div {
     div()
         .relative()
         .pl(dp(8.))
-        .rounded(px(10.))
+        .rounded(RADIUS)
         .border_1()
         .border_color(palette.border_strong)
         .bg(palette.surface)
         .overflow_hidden()
         .type_body()
-        .child(stripes::air_mail(cx))
+        .child(air_mail(RADIUS - px(1.), cx))
 }
 
 impl Reader {

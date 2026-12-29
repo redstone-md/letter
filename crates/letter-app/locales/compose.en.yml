@@ -1,19 +1,65 @@
 _version: 1
 compose:
+  title: New message
+  answer_title: Answer
+  forward_title: "Forward: %{subject}"
+  sender: From
+  to: To
+  cc: "Cc"
+  bcc: Blind copy
+  add_copies: Cc, blind copy
+  subject: Subject
   body: Write your message
+  signature: Signature
+  signed: "Signature: %{signature}"
+  unsigned: No signature
   from: from %{address}
+  why:
+    written_to: "they wrote to this address"
+    unknown: "none of your addresses is in their mail"
+    used: "last used with them"
   leave: Keep in Drafts
   keeps: Kept in Drafts while you write
-  needs_text: "Write a text or attach a file"
-  needs_recipient: "Say who it is for"
-  bad_address: "The address “%{address}” is not complete"
-  kept: Kept in Drafts
-  delete: Delete draft
-  deleted: Draft deleted
-  only_here: only here
-  no_recipient: No recipient yet
-  files_gone: "These files are not there any more: %{files}"
-  cc: "Cc"
-  subject: Subject
-  title: New message
-  to: To
+  send_anyway: Send anyway
+  enlarge: Open in a larger sheet
+  to_names: "to %{names}"
+  to_all:
+    one: "Reply to all, %{count} person"
+    few: "Reply to all, %{count} people"
+    many: "Reply to all, %{count} people"
+  they_wrote: "%{when}, %{who} wrote:"
+  quoted:
+    one: "Quoted text, %{count} line"
+    few: "Quoted text, %{count} lines"
+    many: "Quoted text, %{count} lines"
+  forwarded:
+    one: "Forwarded mail, %{count} line"
+    few: "Forwarded mail, %{count} lines"
+    many: "Forwarded mail, %{count} lines"
+  attached: "The whole mail as a file: %{name}"
+  with_design: with its design
+  remove_original: Remove
+  reading_original: "Reading the mail to forward it"
+  head:
+    title: "Forwarded message"
+    from: From
+    to: To
+    cc: "Cc"
+    date: Date
+    subject: Subject
+  check:
+    fine: That is fine
+    hide: Make them blind copies
+    take: "Take %{address}"
+    write_as: "Write as %{address}"
+    broken: "“%{address}” is not an address"
+    not_read: "This file could not be read and does not go along: %{files}"
+    may_have_arrived: "This letter may have arrived already: the server did not confirm. Unchanged it stays one letter there, changed it becomes two"
+    no_file: "You write “%{word}”, there is no file"
+    no_subject: "The subject is empty"
+    like_known: "You never wrote to %{address}, but to %{known}"
+    outside: "%{address} was not in this conversation"
+    other_sender: "They wrote to %{usual}, this leaves from %{address}"
+    other_account: "The account number %{number} is not in their mails"
+    other_domain: "The domain %{domain} is not in their mails, %{known} is"
+    many_seen: "%{count} people will see the addresses of each other"

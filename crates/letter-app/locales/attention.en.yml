@@ -18,7 +18,6 @@ thing:
   mail_like_this: "mail like this"
   notices: "notices"
   newsletters: "newsletters"
-  my_objects: "my servers and domains"
   important_organisations: "important organisations"
   older_unread: "older unread"
   not_confirmed: "sender not confirmed"
@@ -99,21 +98,20 @@ now:
   later_next: "next one %{date}:"
   since: "%{count} since yesterday %{time}"
 case:
+  answer_leaving: "your answer is going out"
+  answer_stuck: "your answer was not sent"
+  answer_unclear: "your answer may not have arrived"
   open_panel: "Open panel"
   reply: "Reply"
 group:
   text:
-    one: "%{count} mail with this text"
-    few: "%{count} mails with this text"
-    many: "%{count} mails with this text"
+    one: "%{count} mail with this text, not decided yet"
+    few: "%{count} mails with one text, not decided yet"
+    many: "%{count} mails with one text, not decided yet"
   first_seen:
-    one: "%{count} kind of notice, new"
-    few: "%{count} kinds of notices, new"
-    many: "%{count} kinds of notices, new"
-  messages:
-    one: "%{count} message"
-    few: "%{count} messages"
-    many: "%{count} messages"
+    one: "%{count} new text, not decided yet"
+    few: "%{count} different texts, not decided yet"
+    many: "%{count} different texts, not decided yet"
   unconfirmed:
     one: "%{count} urgent mail, sender not confirmed"
     few: "%{count} urgent mails, sender not confirmed"
@@ -149,6 +147,7 @@ unclear:
   whole: "Whole mail"
   links: "Links go to %{domains}"
   no_text: "There is no text here. Open the whole mail."
+  loading: "Still loading: %{count}"
   nothing: "Nothing unclear."
   cut: "The whole text is in the mail itself."
 waiting:
@@ -185,7 +184,16 @@ later:
   late_case: "The date of this case is near or has passed. It should not wait."
 bar:
   done_mail: "Clear: only this message"
-  taken_back: "Taken back"
+  undone:
+    decision: "The decision is taken back"
+    mail: "Waits for your look again"
+    case: "Up to you again"
+    later: "No longer put away"
+    needs_me: "No case again"
+    visible: "No longer always visible"
+    spam: "No longer spam"
+    not_spam: "Spam again"
+    date: "The earlier date is back"
   done_group:
     one: "Read: %{count} mail"
     few: "Read: %{count} mails"
@@ -227,6 +235,7 @@ bar:
   gone: "The mail before this one was settled elsewhere"
   typed: "This looks like typing, nothing was changed"
 offer:
+  save: "Save"
   remind: "Remind me if they do not confirm"
   always: "Yes"
   close: "Done too"

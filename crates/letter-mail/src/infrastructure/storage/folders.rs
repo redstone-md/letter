@@ -52,7 +52,7 @@ impl MailStore {
     }
 
     pub fn folders(&self, account: Option<&AccountId>) -> Result<Vec<MailFolder>, MailError> {
-        let connection = self.reader();
+        let connection = self.lister();
         let mut statement = connection.prepare_cached(&format!(
             "{FOLDERS} WHERE ?1 IS NULL OR a.address = ?1 ORDER BY f.display_name, f.id"
         ))?;
@@ -107,6 +107,10 @@ impl MailStore {
         )?;
         transaction.execute(
             "DELETE FROM senders WHERE id NOT IN (SELECT sender FROM messages)",
+            [],
+        )?;
+        transaction.execute(
+            "DELETE FROM vocabulary WHERE word NOT IN (SELECT term FROM present_words)",
             [],
         )?;
         transaction.commit()?;

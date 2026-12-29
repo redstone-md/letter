@@ -3,6 +3,7 @@ use std::{cell::RefCell, rc::Rc, sync::Arc};
 use gpui::{Context, Entity, FocusHandle, FontFeatures, Pixels, Window, div, prelude::*, px};
 
 use super::{
+    area_views::AreaViews,
     key_guard::KeyGuard,
     sidebar::Sidebar,
     toast::Toast,
@@ -11,6 +12,7 @@ use super::{
 use crate::{
     accounts::{AccountForm, HealthPage},
     attention::{DayShelf, FirstLookPage, LaterPage, NowPage, Sheets, UnclearPage},
+    bulk::progress_line,
     mail::{Composer, ListPane, Reader},
     messenger::ChatView,
     session::{Page, Session},
@@ -32,7 +34,7 @@ pub const KEY_CONTEXT: &str = "Workspace";
 
 pub struct Workspace {
     pub(super) session: Entity<Session>,
-    pub(super) focus: FocusHandle,
+    pub(crate) focus: FocusHandle,
     pub(super) sidebar: Entity<Sidebar>,
     pub(super) now: Entity<NowPage>,
     pub(super) shelf: Entity<DayShelf>,
@@ -41,7 +43,7 @@ pub struct Workspace {
     pub(super) later: Entity<LaterPage>,
     pub(super) sheets: Entity<Sheets>,
     pub(super) list: Entity<ListPane>,
-    pub(super) reader: Entity<Reader>,
+    pub(crate) reader: Entity<Reader>,
     pub(super) chat: Entity<ChatView>,
     pub(super) composer: Entity<Composer>,
     pub(super) accounts: Entity<AccountForm>,
@@ -50,7 +52,10 @@ pub struct Workspace {
     pub(super) toast: Entity<Toast>,
     pub(super) composing: Presence,
     pub(super) entrance: Entrance,
+    pub(super) areas: AreaViews,
     guard: Rc<RefCell<KeyGuard>>,
+    /// Every letter that did not go out has its line, not only the first ones.
+    pub(super) shows_all_stopped: bool,
 }
 
 impl Workspace {
@@ -76,9 +81,8 @@ impl Workspace {
         cx.observe_pending_input(window, |_, _, cx| cx.notify())
             .detach();
         let list = cx.new(|cx| ListPane::new(session.clone(), cx));
-        let search = list.read(cx).search_field();
         Self {
-            sidebar: cx.new(|cx| Sidebar::new(session.clone(), search, cx)),
+            sidebar: cx.new(|cx| Sidebar::new(session.clone(), cx)),
             now: cx.new(|cx| NowPage::new(session.clone(), cx)),
             shelf: cx.new(|cx| DayShelf::new(session.clone(), cx)),
             first_look: cx.new(|cx| FirstLookPage::new(session.clone(), cx)),
@@ -88,14 +92,16 @@ impl Workspace {
             list,
             reader: cx.new(|cx| Reader::new(session.clone(), cx)),
             chat: cx.new(|cx| ChatView::new(session.clone(), cx)),
-            composer: cx.new(|cx| Composer::new(session.clone(), cx)),
+            composer: cx.new(|cx| Composer::new(session.clone(), window, cx)),
             accounts: cx.new(|cx| AccountForm::new(session.clone(), cx)),
             mailboxes: cx.new(|cx| HealthPage::new(session.clone(), cx)),
             settings: cx.new(|cx| SettingsPage::new(session.clone(), cx)),
             toast: cx.new(|cx| Toast::new(session.clone(), cx)),
             composing: Presence::default(),
             entrance: Entrance::default(),
+            areas: AreaViews::new(&session, &focus, window, cx),
             guard: Self::guard_keys(window, cx),
+            shows_all_stopped: false,
             session,
             focus,
         }
@@ -110,6 +116,10 @@ impl Workspace {
                 cx.notify();
             });
         }
+    }
+
+    pub(crate) fn session(&self) -> &Entity<Session> {
+        &self.session
     }
 
     pub(super) fn update(
@@ -178,6 +188,8 @@ impl Render for Workspace {
                                     .flex()
                                     .flex_col()
                                     .child(div().flex_1().min_h_0().child(self.page(window, cx)))
+                                    .children(progress_line(&self.session, cx))
+                                    .children(self.outbox_line(cx))
                                     .children(self.presence_line(cx))
                                     .children(
                                         (!is_on_desk)
@@ -190,7 +202,9 @@ impl Render for Workspace {
             )
             .children(self.compose_sheet(window, cx))
             .child(self.sheets.clone())
+            .children(self.areas.overlays.clone())
             .children(self.closing_question(cx))
+            .children(self.losing_question(cx))
             .children(resize_grips(window))
     }
 }

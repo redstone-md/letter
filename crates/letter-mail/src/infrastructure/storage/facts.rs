@@ -76,7 +76,8 @@ impl MailStore {
             .collect();
         let key = &message.key;
         let connection = self.reader();
-        // The plus sign keeps SQLite from walking the whole account by stamp.
+        // A draft is no part of what was said. The plus sign keeps SQLite from
+        // walking the whole account by stamp.
         let near = ["", "AND x.outgoing = 1"]
             .map(|whose| {
                 format!(
@@ -90,7 +91,7 @@ impl MailStore {
         let mut statement = connection.prepare_cached(&format!(
             "SELECT m.stamp, m.outgoing, m.sent_at, m.rfc_hash, MIN(m.id)
              FROM accounts a CROSS JOIN messages m ON m.id IN ({near})
-             WHERE a.address = ?2 AND m.stamp <> ?3
+             WHERE a.address = ?2 AND m.stamp <> ?3 AND m.role <> 2
              GROUP BY +m.stamp ORDER BY m.sent_at, m.id"
         ))?;
         let members = statement

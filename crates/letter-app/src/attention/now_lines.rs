@@ -77,7 +77,7 @@ pub fn lines(session: &Session) -> Vec<Line> {
         let entries = board.unclear.on_now();
         let first = entries.filter_map(|entry| entry.rows.first());
         lines.extend(first.map(|row| Line::Unclear(row.key.clone())));
-        if more_unclear(session) > 0 {
+        if more_unclear(session) > 0 || board.unclear.loading > 0 {
             lines.push(Line::MoreUnclear);
         }
     }
@@ -125,7 +125,7 @@ pub fn more_unclear(session: &Session) -> u64 {
     let unclear = &session.attention.board.unclear;
     let shown = unclear.on_now();
     let shown: usize = shown.map(|entry| entry.rows.len()).sum();
-    unclear.total.saturating_sub(shown as u64)
+    unclear.ready().saturating_sub(shown as u64)
 }
 
 /// How many of them name a loss or a date.

@@ -1,10 +1,10 @@
-use gpui::Context;
+use gpui::{AppContext as _, Context};
 use letter_core::Place;
 use letter_mail::{Chat, FolderRole, MailScope, Message, MessageId};
 use letter_settings::MailMode;
 
-use super::{OpenChat, Page, Session, listing::load_thread};
-use crate::shared::motion::leaving_time;
+use super::{OpenChat, Page, Session, list_request::load_thread};
+use crate::{areas, shared::motion::leaving_time};
 
 impl Session {
     /// Goes to a page from anywhere; a mail that is open there closes.
@@ -62,12 +62,11 @@ impl Session {
     }
 
     pub fn set_mode(&mut self, mode: MailMode, cx: &mut Context<Self>) {
-        // The messenger keeps the place that was open before it.
-        let leaves_place =
-            mode == MailMode::Mail && matches!(self.mail.scope, MailScope::Place { .. });
         self.visits += 1;
         self.change_settings(cx, |settings| settings.mode = mode);
-        if leaves_place {
+        if mode == MailMode::Mail {
+            // "Mail" is the inbox of all accounts. A list that was narrowed
+            // before would look as if the rest were gone.
             let role = FolderRole::Inbox;
             self.open_scope(
                 MailScope::Role {
@@ -82,21 +81,22 @@ impl Session {
     }
 
     /// Shows the received mail of one place from every account.
+    /// Spam is one list with the spam folders.
     pub fn open_place(&mut self, place: Place, cx: &mut Context<Self>) {
         self.change_settings(cx, |settings| settings.mode = MailMode::Mail);
-        self.open_scope(
-            MailScope::Place {
-                account: None,
-                place,
-            },
-            cx,
-        );
+        let account = None;
+        let scope = match place {
+            Place::Spam => MailScope::Spam { account },
+            place => MailScope::Place { account, place },
+        };
+        self.open_scope(scope, cx);
     }
 
     pub fn open_scope(&mut self, scope: MailScope, cx: &mut Context<Self>) {
         self.mail.account_filter = match &scope {
             MailScope::Role { account, .. }
             | MailScope::Place { account, .. }
+            | MailScope::Spam { account }
             | MailScope::Unread { account, .. } => account.clone(),
             MailScope::Folder(id) => self
                 .mail
@@ -109,8 +109,33 @@ impl Session {
         self.mail.scope = scope;
         self.mail.query.clear();
         self.mail.before_search = None;
+        self.mail.chips.clear();
         self.show(Page::Mail, cx);
         self.close_conversation();
+        self.reload(cx);
+    }
+
+    /// From another page a search goes through all mail, whatever the lists
+    /// showed before.
+    fn widen_search(&mut self, cx: &mut Context<Self>) {
+        self.change_settings(cx, |settings| settings.mode = MailMode::Mail);
+        self.mail.account_filter = None;
+        self.mail.scope = MailScope::Role {
+            account: None,
+            role: FolderRole::Inbox,
+        };
+    }
+
+    pub fn search(&mut self, query: &str, cx: &mut Context<Self>) {
+        if !query.is_empty() {
+            self.begin_search();
+        }
+        self.mail.query = query.to_owned();
+        if !query.is_empty() && !self.shows_mail() {
+            // The results stand in the list.
+            self.widen_search(cx);
+            self.show(Page::Mail, cx);
+        }
         self.reload(cx);
     }
 
@@ -148,10 +173,25 @@ impl Session {
     pub fn open_chat(&mut self, chat: Chat, cx: &mut Context<Self>) {
         self.show(Page::Mail, cx);
         self.module_output = None;
-        match self.services.store.chat(&chat.account, &chat.key) {
-            Ok(messages) => self.mail.open_chat = Some(OpenChat { chat, messages }),
-            Err(error) => self.report(error),
-        }
+        let (store, wanted) = (self.services.store.clone(), chat.clone());
+        let reading = cx.background_spawn(async move { store.chat(&wanted.account, &wanted.key) });
+        // The next chat that is asked for drops this one.
+        let opening = cx.spawn(async move |this, cx| {
+            let read = reading.await;
+            this.update(cx, |session, cx| {
+                let opened = session.mail.opening.take().map(|(chat, _)| chat);
+                match (read, opened) {
+                    (Ok(messages), Some(chat)) => {
+                        session.mail.open_chat = Some(OpenChat { chat, messages });
+                    }
+                    (Ok(_), None) => {}
+                    (Err(error), _) => session.report(error),
+                }
+                cx.notify();
+            })
+            .ok();
+        });
+        self.mail.opening = Some((chat, opening));
         cx.notify();
     }
 
@@ -159,6 +199,9 @@ impl Session {
     pub fn step(&mut self, forward: bool, cx: &mut Context<Self>) {
         if self.page.is_attention() {
             return self.step_item(forward, cx);
+        }
+        if let Some(area) = areas::of(self.page) {
+            return area.step(forward, self, cx);
         }
         // Other pages have no list, and opening a message marks it as read.
         if self.page != Page::Mail {
@@ -170,19 +213,20 @@ impl Session {
             (Some(index), false) => index.checked_sub(1),
         };
         if self.is_messenger() {
-            let current = self.mail.open_chat.as_ref().and_then(|open| {
-                self.mail
-                    .chats
-                    .iter()
-                    .position(|chat| chat.key == open.chat.key && chat.account == open.chat.account)
+            let opening = self.mail.opening.as_ref().map(|(chat, _)| chat);
+            let open = opening.or(self.mail.open_chat.as_ref().map(|open| &open.chat));
+            let current = open.and_then(|open| {
+                let mut chats = self.mail.chats.iter();
+                chats.position(|chat| chat.key == open.key && chat.account == open.account)
             });
             if let Some(index) = neighbour(current, self.mail.chats.len()) {
                 self.open_chat(self.mail.chats[index].clone(), cx);
             }
         } else {
             let current = self.mail.cursor.and_then(|id| self.position(id));
-            if let Some(index) = neighbour(current, self.mail.messages.len()) {
-                let id = self.mail.messages[index].id;
+            if let Some(index) = neighbour(current, self.mail.rows.len())
+                && let Some(id) = self.mail.rows.id_at(index)
+            {
                 if self.is_wide() && !self.mail.is_reading {
                     self.mail.cursor = Some(id);
                     cx.notify();
@@ -191,13 +235,6 @@ impl Session {
                 }
             }
         }
-    }
-
-    pub fn position(&self, id: MessageId) -> Option<usize> {
-        self.mail
-            .messages
-            .iter()
-            .position(|message| message.id == id)
     }
 
     /// Returns to the list. The message stays loaded while it slides away.
@@ -220,12 +257,13 @@ impl Session {
         .detach();
     }
 
-    pub(super) fn close_conversation(&mut self) {
+    pub fn close_conversation(&mut self) {
         self.mail.is_reading = false;
         self.mail.cursor = None;
         self.mail.selected = None;
         self.mail.thread.clear();
         self.mail.open_chat = None;
+        self.mail.opening = None;
         self.module_output = None;
     }
 }

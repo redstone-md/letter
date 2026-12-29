@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use chrono::{DateTime, TimeDelta, Utc};
-use letter_accounts::{Account, AccountId};
+use letter_accounts::{Account, AccountId, OwnAddress};
 use letter_attention::{
     AlertBook, Case, CaseState, History, Ledger, MessageKey, Party, Place, ReturnItem,
 };
@@ -20,9 +20,14 @@ use crate::app::spam_filter::SpamFilter;
 mod commands;
 mod crash;
 mod forward;
+mod groups;
 mod in_order;
 mod large;
 mod learning;
+mod lines;
+mod people;
+mod quiet_reach;
+mod quieting;
 mod signatures;
 mod stalled;
 mod start_date;
@@ -84,6 +89,8 @@ impl Bench {
         let desk = Desk::new(self.store.clone(), self.work.clone(), spam, signatures);
         let mut account = Account::from_address("Ops", ME).expect("an account");
         account.result_servers = vec!["mx.me.example".into()];
+        let alias = OwnAddress::new("sales@me.example");
+        account.addresses = vec![alias.expect("an address")];
         desk.evidence.set_accounts(vec![account]);
         desk
     }
@@ -133,6 +140,28 @@ impl Bench {
         let id = stored.expect("stored").expect("a new mail");
         self.store.save_source(id, raw.as_bytes()).expect("kept");
         id
+    }
+
+    /// Mail whose headers alone were read so far.
+    fn receive_early(&self, from: &str, subject: &str, ago: TimeDelta) -> MessageId {
+        let raw = format!(
+            "From: {from}\r\nTo: {ME}\r\nMessage-ID: <{}@early.example>\r\n\
+             Subject: {subject}\r\n\r\n",
+            ago.num_seconds()
+        );
+        let at = Some(Utc::now() - ago);
+        let message = MimeParser.parse(raw.as_bytes(), at, ReadStage::Headers);
+        let account = AccountId::from_address(ME);
+        let inbox = self.store.folder_with_role(&account, FolderRole::Inbox);
+        let inbox = inbox.expect("an inbox").id;
+        let state = MessageState {
+            uid: Some(5),
+            stage: ReadStage::Headers,
+            ..MessageState::default()
+        };
+        let message = message.expect("a mail");
+        let stored = self.store.insert_message(&account, inbox, &message, state);
+        stored.expect("stored").expect("a new mail")
     }
 
     /// The server has the mail in another folder now, and that was read first.

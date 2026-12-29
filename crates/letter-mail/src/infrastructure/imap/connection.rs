@@ -201,7 +201,11 @@ impl ImapConnection {
         let host = self.host.clone();
         let opening = async { Ok(self.session.select(folder).await) };
         let opened = within(self.patience.command, &host, opening).await?;
-        Ok(opened.map_err(|error| self.refused(error))?.uid_validity)
+        let uid_validity = opened.map_err(|error| self.refused(error))?.uid_validity;
+        // The library takes a connection that ends in the middle for an answer.
+        // Whoever changes mail would take all of it for gone.
+        self.check().await?;
+        Ok(uid_validity)
     }
 
     /// Whether the server still answers.
@@ -226,7 +230,8 @@ impl ImapConnection {
         }
     }
 
-    /// Runs a command, hands every answer to `take`, and returns its result.
+    /// Runs a command, hands every answer to `take`, the last one included, and
+    /// returns its result.
     ///
     /// The library's own methods for reading and marking messages ignore a
     /// refusal and a connection that ends in the middle. Mail would be missing
@@ -248,10 +253,10 @@ impl ImapConnection {
                 response.parsed(),
                 Response::MailboxData(MailboxDatum::Exists(_)) | Response::Expunge(_)
             );
+            take(response.parsed());
             if let Some(result) = end_of(response.parsed(), &tag) {
                 return result;
             }
-            take(response.parsed());
         }
     }
 
@@ -263,7 +268,7 @@ impl ImapConnection {
         }
     }
 
-    fn fault(&self, error: std::io::Error) -> MailError {
+    pub(super) fn fault(&self, error: std::io::Error) -> MailError {
         if error.kind() == std::io::ErrorKind::TimedOut {
             return MailError::Timeout {
                 host: self.host.clone(),

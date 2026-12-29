@@ -2,24 +2,24 @@
 
 mod layouts;
 
+pub use layouts::with_twins;
+
 use gpui::{App, KeyBinding};
 
 use crate::{
-    attention,
-    mail::{composer, designed},
+    areas, attention,
+    mail::designed,
     shared::{keys::main_key, ui::text_field},
     workspace::{self, KEY_CONTEXT},
 };
 
 /// Letters act where nothing is being written.
 const LETTERS: &str = "Workspace && !TextField && !Sheet";
-const NO_FIELD: &str = "Workspace && !TextField";
+/// An open sheet keeps Ctrl+Z to itself: what stands behind it is another matter.
+const NO_FIELD: &str = LETTERS;
 /// The cursor stays in the field after an answer was sent, and the bar offers
 /// Undo with its key.
-const EMPTY_FIELD: &str = "TextField && empty";
-
-/// From the search field the arrow and Enter lead into what was found.
-const SEARCH_FIELD: &str = "SearchBox > TextField";
+const EMPTY_FIELD: &str = "TextField && empty && !Sheet";
 
 /// Calls `$bind` with every letter key and its action. A layout may need the
 /// same key by another name.
@@ -45,7 +45,6 @@ macro_rules! letters {
             bind("g p", Box::new(ShowMessenger)),
             bind("g u", Box::new(ShowUnclear)),
             bind("g l", Box::new(ShowLater)),
-            bind("g d", Box::new(ShowDrafts)),
             bind("g a", Box::new(ShowAccounts)),
             bind("g t", Box::new(GoToTop)),
             // These lead nowhere, and must not decide anything instead.
@@ -64,8 +63,10 @@ use letters;
 pub fn bind_keys(cx: &mut App) {
     text_field::bind_keys(cx);
     designed::bind_keys(cx);
-    composer::bind_keys(cx);
     attention::bind_keys(cx);
+    for area in areas::ALL {
+        area.bind_keys(cx);
+    }
     // Menus and tooltips name the key that was bound last.
     layouts::bind_keys(cx);
     let plain = letters!(|keys: &str, action| layouts::binding(keys, action, cx));
@@ -91,8 +92,6 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("g delete", workspace::NoAction, letters),
         KeyBinding::new("down", workspace::Next, letters),
         KeyBinding::new("up", workspace::Previous, letters),
-        KeyBinding::new("down", workspace::Next, Some(SEARCH_FIELD)),
-        KeyBinding::new("enter", workspace::OpenFound, Some(SEARCH_FIELD)),
         KeyBinding::new("delete", workspace::Delete, letters),
         KeyBinding::new("pagedown", workspace::PageDown, context),
         KeyBinding::new("pageup", workspace::PageUp, context),

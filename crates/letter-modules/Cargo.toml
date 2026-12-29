@@ -10,7 +10,9 @@ workspace = true
 
 [dependencies]
 async-trait.workspace = true
+chrono.workspace = true
 letter-accounts.workspace = true
+letter-core.workspace = true
 letter-mail.workspace = true
 notify.workspace = true
 reqwest.workspace = true
@@ -25,6 +27,4 @@ toml.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]
-chrono.workspace = true
-letter-core.workspace = true
 tempfile.workspace = true

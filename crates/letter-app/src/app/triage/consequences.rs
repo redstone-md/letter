@@ -4,7 +4,8 @@ use std::{collections::HashSet, sync::PoisonError};
 
 use chrono::{DateTime, Utc};
 use letter_attention::{
-    Act, CaseState, DecidedBy, History, Ledger, MessageKey, NewDecision, Target,
+    Act, CaseState, DecidedBy, Decision, History, Ledger, MessageKey, NewDecision, Target,
+    read_records,
 };
 use letter_mail::FolderRole;
 use letter_spam::Verdict;
@@ -20,7 +21,7 @@ use super::{
 /// Messages that are asked for at once.
 const PAGE: usize = 200;
 /// Lines of the journal that are looked through.
-pub(super) const JOURNAL: usize = 10_000;
+const JOURNAL: usize = 10_000;
 
 impl Decisions {
     /// Lets the mail stand where the decision puts it. The decision itself is
@@ -75,7 +76,7 @@ impl Decisions {
                 self.judge_again(target, Utc::now())?;
             }
         }
-        Ok(())
+        self.follow_wordings(receipt, Utc::now())
     }
 
     pub(super) fn judge_again(&self, target: &Target, now: DateTime<Utc>) -> Result<(), Fault> {
@@ -104,6 +105,27 @@ impl Decisions {
         for line in lines {
             if is_late(line.at) || line.undone_at.is_some_and(is_late) {
                 self.judge_again(&line.content.target, Utc::now())?;
+                self.judge_neighbours(&line, Utc::now())?;
+            }
+        }
+        Ok(())
+    }
+
+    /// An approved text covers mail with wordings that the examples did not
+    /// have. The texts do not lead there; the sender does.
+    fn judge_neighbours(&self, line: &Decision, now: DateTime<Utc>) -> Result<(), Fault> {
+        let is_about_text = matches!(line.content.target, Target::Text(_));
+        if !is_about_text || !matches!(line.content.act, Act::Quiet | Act::StayVisible) {
+            return Ok(());
+        }
+        let page = self.work.messages_of(&line.content.target, None, 1)?;
+        for key in page.unwrap_or_default() {
+            for id in self.store.ids_of(&key)?.into_iter().take(1) {
+                let facts = read_records(&self.store.facts(id)?).facts;
+                if let Some(facts) = facts {
+                    let since = line.at.min(now) - Repair::RULES_REACH;
+                    self.judge_party_since(&facts.sender.party, since)?;
+                }
             }
         }
         Ok(())

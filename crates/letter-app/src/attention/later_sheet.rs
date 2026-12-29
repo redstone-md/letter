@@ -18,6 +18,7 @@ use crate::{
     session::{Session, attention_state::Asking},
     shared::{
         dates::DateLabel,
+        plural::plural,
         ui::{TextField, TextFieldEvent},
     },
 };
@@ -48,14 +49,25 @@ impl LaterSheet {
         let is_date = matches!(asking, Asking::WhichDate(_));
         let item = asking.item();
         let state = session.read(cx);
-        let case = state.open_case(item);
-        let due = case.and_then(|case| case.due.at());
+        // Several come back at once, so before the first of their dates.
+        let items = match asking {
+            Asking::UntilWhenAll(ticked) => ticked.iter().map(|(item, _)| item).collect(),
+            _ => vec![item],
+        };
+        let cases = items.into_iter().filter_map(|item| state.open_case(item));
+        let due = cases.filter_map(|case| case.due.at()).min();
         let unclear = match item {
             ReturnItem::Mail(key) => state.attention.unclear_row(key),
             ReturnItem::Case(_) => None,
         };
         let stated = due.or_else(|| unclear.and_then(|row| row.due));
-        let title = title_of(state, item);
+        let title = match asking {
+            Asking::UntilWhenAll(ticked) => {
+                let count = ticked.iter().map(|(_, ids)| ids.len()).sum::<usize>();
+                plural("list.of_mail", count as u64)
+            }
+            _ => title_of(state, item),
+        };
         let choices = if is_date {
             vec![Choice::Other]
         } else {
@@ -190,7 +202,7 @@ impl LaterSheet {
             })
         };
         self.session
-            .update(cx, |session, cx| session.decide_current(command, cx));
+            .update(cx, |session, cx| session.answer_asking(command, cx));
     }
 }
 

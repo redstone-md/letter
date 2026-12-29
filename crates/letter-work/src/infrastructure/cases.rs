@@ -1,6 +1,6 @@
 //! The cases of `Ledger`: reading them, and what the user does to them.
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
     AccountId, AlertState, Case, CaseDraft, CaseId, CaseState, ClosedBy, MessageKey, OwnObject,
     Party, PortError, ReturnItem,
@@ -18,6 +18,9 @@ use crate::{error::WorkError, store::WorkStore};
 const SELECT: &str = "SELECT id, party, who, title, account, due, has_countdown, consequence,
     answer_way, case_number, invitation, reasons, state, opened_at, closed_at, closed_by,
     is_said_closed FROM cases";
+
+/// Clocks of servers differ by less.
+const SAME_MOMENT: TimeDelta = TimeDelta::minutes(5);
 
 pub(super) struct Cases<'a>(pub &'a Connection);
 
@@ -39,6 +42,28 @@ impl Cases<'_> {
             Some(id) => self.get(id),
             None => Ok(None),
         }
+    }
+
+    /// See `Ledger::is_answered_here`. A copy with a new name has the date at
+    /// which the letter was written or went out.
+    pub fn is_answered_here(
+        &self,
+        case: CaseId,
+        message_id: Option<&str>,
+        at: DateTime<Utc>,
+    ) -> Result<bool, WorkError> {
+        Ok(self
+            .0
+            .prepare_cached(
+                "SELECT 1 FROM outbox WHERE answers_case = ?1 AND (rfc_id = ?2
+                     OR ABS(added_at - ?3) <= ?4 OR ABS(ended_at - ?3) <= ?4)",
+            )?
+            .exists(params![
+                case.0,
+                message_id,
+                Time(at),
+                SAME_MOMENT.num_milliseconds()
+            ])?)
     }
 
     pub fn of_copy(

@@ -9,14 +9,17 @@ use std::{
 use chrono::Utc;
 use futures::future::OptionFuture;
 use gpui::{AppContext, Context};
-use letter_attention::{DecisionId, ReturnItem};
+use letter_attention::ReturnItem;
 use letter_mail::AccountState;
 
 use super::{
     Mailbox, Page, Session,
     attention_state::{Board, CaseRow},
 };
-use crate::app::triage::{Command, Fault};
+use crate::{
+    app::triage::{Command, Fault},
+    areas,
+};
 
 mod acting;
 mod bar;
@@ -29,16 +32,20 @@ mod focus;
 mod later;
 mod lookup;
 mod people;
+mod pointing;
 mod ranking;
+mod taking_back;
 mod thread;
 mod time_left;
+mod together;
 mod unclear;
+mod unclear_order;
 
 pub(crate) use board::BoardReader;
 pub(crate) use cases::due_time;
 pub use claim::Claim;
-pub use focus::RowPointed;
-pub use later::PATIENCE;
+pub use pointing::RowPointed;
+pub(in crate::session) use taking_back::Given;
 
 /// The clock never waits longer, because a computer that slept wakes late.
 const LONGEST_WAIT: Duration = Duration::from_secs(15 * 60);
@@ -49,6 +56,9 @@ impl Session {
     /// Reads the board again in the background. Events call it; nothing asks
     /// again and again.
     pub fn reload_board(&mut self, cx: &mut Context<Self>) {
+        for area in areas::ALL {
+            area.mail_changed(self, cx);
+        }
         let reader = self.board_reader();
         let first = (!self.attention.is_read).then(|| self.board_reader());
         let first =
@@ -116,12 +126,14 @@ impl Session {
         board.leave_out(&self.attention.leaving);
         self.mark_found(&mut board);
         self.wait_for_change(&board, cx);
-        if !self.attention.is_read || *self.attention.board != board {
+        let is_awaited = self.attention.returning.is_some();
+        if !self.attention.is_read || is_awaited || *self.attention.board != board {
             let before = self.attention_items();
             self.withhold(&board);
             self.attention.board = Arc::new(board);
             self.attention.is_read = true;
             self.follow_board(&before, cx);
+            self.follow_up_early(cx);
             cx.notify();
         }
     }
@@ -178,25 +190,9 @@ impl Session {
 
 impl Session {
     /// Carries out a command. The item leaves the board at once and returns
-    /// with the reason when that fails. The receipt of a finished command is
-    /// the last one in `attention.done`; `undo` takes it back.
+    /// with the reason when that fails. `undo` takes it back.
     pub fn decide(&mut self, item: ReturnItem, command: Command, cx: &mut Context<Self>) {
-        self.decide_listed(item, command, None, cx);
-    }
-
-    /// Takes back a line of the journal, also one from before the last start.
-    /// It does not move mail between folders of the server.
-    #[expect(dead_code, reason = "the journal of a later package calls it")]
-    pub fn undo_decision(&mut self, id: DecisionId, cx: &mut Context<Self>) {
-        let desk = self.services.desk.clone();
-        let work = async move {
-            let undo = move || desk.decisions.undo_decision(id);
-            Ok(tokio::task::spawn_blocking(undo).await??)
-        };
-        self.run(work, cx, |session, _, cx| {
-            session.reload(cx);
-            session.reload_board(cx);
-        });
+        self.decide_listed(item, command, Vec::new(), None, cx);
     }
 
     /// What may honestly be said when no case is open. `None` while the board

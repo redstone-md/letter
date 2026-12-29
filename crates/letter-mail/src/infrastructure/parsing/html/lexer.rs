@@ -8,7 +8,7 @@ use std::borrow::Cow;
 
 use mail_parser::add_html_token;
 
-/// Elements whose content is not markup and not shown.
+/// Elements whose content is not markup.
 const RAW_ELEMENTS: &[&str] = &[
     "style", "script", "title", "textarea", "xmp", "iframe", "noembed", "noframes",
 ];
@@ -19,14 +19,18 @@ const MAX_ATTRIBUTES: usize = 64;
 /// More than this behind a tag or comment without an end was meant to be read.
 const TOLERATED: usize = 200;
 
-pub(super) enum Token<'p> {
+pub(crate) enum Token<'p> {
     Text(&'p str),
     Open(Tag<'p>),
     Close(String),
-    Raw { name: String, content: &'p str },
+    /// An element whose content is no markup.
+    Raw {
+        tag: Tag<'p>,
+        content: &'p str,
+    },
 }
 
-pub(super) struct Tag<'p> {
+pub(crate) struct Tag<'p> {
     pub name: String,
     attributes: Vec<(&'p str, &'p str)>,
 }
@@ -34,14 +38,23 @@ pub(super) struct Tag<'p> {
 impl<'p> Tag<'p> {
     /// The value with its references resolved. The first of two counts.
     pub fn attribute(&self, name: &str) -> Option<Cow<'p, str>> {
-        self.attributes
-            .iter()
-            .find(|(given, _)| given.eq_ignore_ascii_case(name))
-            .map(|(_, value)| resolve(value, true))
+        self.written(name).map(|value| resolve(value, true))
+    }
+
+    /// The value as it stands in the page.
+    pub fn written(&self, name: &str) -> Option<&'p str> {
+        let mut attributes = self.attributes.iter();
+        let found = attributes.find(|(given, _)| given.eq_ignore_ascii_case(name));
+        found.map(|(_, value)| *value)
+    }
+
+    /// Names and values as they stand in the page.
+    pub fn attributes(&self) -> impl Iterator<Item = (&'p str, &'p str)> {
+        self.attributes.iter().copied()
     }
 }
 
-pub(super) struct Lexer<'p> {
+pub(crate) struct Lexer<'p> {
     rest: &'p str,
     /// A tag, comment or style without an end swallowed part of the page.
     pub is_broken: bool,
@@ -133,7 +146,8 @@ impl<'p> Lexer<'p> {
         }
         if RAW_ELEMENTS.contains(&name.as_str()) {
             let content = self.raw_content(&name);
-            return Some(Token::Raw { name, content });
+            let tag = Tag { name, attributes };
+            return Some(Token::Raw { tag, content });
         }
         Some(Token::Open(Tag { name, attributes }))
     }
@@ -213,7 +227,7 @@ impl<'p> Iterator for Lexer<'p> {
 }
 
 /// Resolves references such as `&amp;` and `&#1072;`.
-pub(super) fn resolve(text: &str, is_attribute: bool) -> Cow<'_, str> {
+pub(crate) fn resolve(text: &str, is_attribute: bool) -> Cow<'_, str> {
     let Some(first) = text.find('&') else {
         return Cow::Borrowed(text);
     };

@@ -14,7 +14,7 @@ use super::{
 use crate::{
     application::{
         off_thread::with_store,
-        ports::{SyncEvent, SyncObserver},
+        ports::sync::{SyncEvent, SyncObserver},
     },
     domain::{
         error::MailError,

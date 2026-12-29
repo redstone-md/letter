@@ -9,7 +9,7 @@ use image::{Frame, RgbaImage};
 use letter_html::{Look, Page, PageEngine, PageEvent, PageSource, PictureLoader, Pointer, Tile};
 use letter_mail::{MailStore, MessageId};
 
-use super::{CopySelection, marks::Marks};
+use super::{CopySelection, marks::Marks, reading::Reading};
 
 /// Space kept for a page until its height is known.
 const EXPECTED_HEIGHT: f32 = 160.;
@@ -45,6 +45,7 @@ pub struct DesignedLetter {
     pub(super) state: State,
     pub(super) page: Option<Page>,
     pub(super) marks: Marks,
+    pub(super) reading: Reading,
     pub(super) height: f32,
     pub(super) is_designed: bool,
     pub(super) blocked: usize,
@@ -54,7 +55,7 @@ pub struct DesignedLetter {
     visible: Range<usize>,
     look: Option<Look>,
     /// Address under the pointer.
-    pub hovered: Option<String>,
+    pub(super) hovered: Option<String>,
     pub(super) is_dragging: bool,
     pub(super) focus: FocusHandle,
     /// Receives what the page reports, until the page is replaced.
@@ -81,6 +82,7 @@ impl DesignedLetter {
             state: State::Opening,
             page: None,
             marks: Marks::default(),
+            reading: Reading::default(),
             height: EXPECTED_HEIGHT,
             is_designed: false,
             blocked: 0,
@@ -130,6 +132,13 @@ impl DesignedLetter {
                     return;
                 }
             }
+            // The page ended by itself, before anything was drawn.
+            this.update(cx, |this, cx| {
+                if this.state == State::Opening {
+                    this.fail(cx);
+                }
+            })
+            .ok();
         });
     }
 
@@ -155,6 +164,7 @@ impl DesignedLetter {
                 self.blocked = blocked;
                 let count = (height / Page::TILE).ceil() as usize;
                 self.drop_tiles(|index| index >= count, cx);
+                self.read_outline(cx);
             }
             PageEvent::Tile(tile) => {
                 self.state = State::Ready;

@@ -82,6 +82,12 @@ pub struct Theme {
     pub sidebar_text: Option<HexColor>,
     pub sidebar_muted: Option<HexColor>,
     pub sidebar_selected: Option<HexColor>,
+    /// The button that begins a letter. White stands on it.
+    pub compose: Option<HexColor>,
+    /// Short notes, like the one that offers to undo. White stands on it.
+    pub note: Option<HexColor>,
+    /// The bar about the ticked rows of a list.
+    pub selection_bar: Option<HexColor>,
 }
 
 impl Theme {

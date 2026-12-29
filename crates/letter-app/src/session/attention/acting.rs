@@ -1,20 +1,20 @@
 //! What a single key does to the current item, on every page.
 
 use gpui::Context;
-use letter_attention::{MessageKey, ReturnItem};
-use letter_core::Place;
-use letter_mail::{FolderRole, MailScope, MessageId};
+use letter_attention::{MessageKey, Place, ReturnItem};
+use letter_mail::{FolderRole, MessageId};
 use rust_i18n::t;
 
-use super::{
-    super::{
-        ModuleOutput, Offer, Page, Session,
-        attention_state::{Asking, CaseRow},
-    },
-    PATIENCE,
+use super::super::{
+    ModuleOutput, Offer, Page, Session,
+    attention_state::{Asking, CaseRow},
 };
 use crate::{
-    app::triage::{Command, Wait},
+    app::{
+        dispatch::PATIENCE,
+        triage::{Command, Wait},
+    },
+    areas,
     shared::calendar::in_working_days,
 };
 
@@ -53,14 +53,24 @@ impl Session {
         self.decide_current(Command::NeedsMe, cx);
     }
 
+    /// The newest mail of each text of the group that a page has under its
+    /// cursor.
+    pub(super) fn group_on_page(&self) -> Vec<MessageId> {
+        areas::of(self.page).map_or_else(Vec::new, |area| area.current_group(self))
+    }
+
     /// Nothing asks about mail like the current one any more. An open case is
     /// in sight anyway, and this key must not take it away: only Done ends it.
     pub fn keep_current_visible(&mut self, cx: &mut Context<Self>) {
-        let item = self.current_item();
-        if item.is_some_and(|item| self.open_case(&item).is_some()) {
+        let newest = self.group_on_page().first().copied();
+        let item = newest.and_then(|newest| self.item_of(newest));
+        let Some(item) = item.or_else(|| self.current_item()) else {
+            return;
+        };
+        if self.open_case(&item).is_some() {
             return self.inform(t!("bar.case_visible"), cx);
         }
-        self.decide_current(Command::StayVisible, cx);
+        self.decide_about(item, Command::StayVisible, cx);
     }
 
     /// Spam, or not spam where the mail stands as spam.
@@ -76,6 +86,17 @@ impl Session {
     pub fn decide_current(&mut self, command: Command, cx: &mut Context<Self>) {
         if let Some(item) = self.current_item() {
             self.decide_about(item, command, cx);
+        }
+    }
+
+    /// What the sheet that is open was told, for all it asked about.
+    pub fn answer_asking(&mut self, command: Command, cx: &mut Context<Self>) {
+        match self.attention.asking.take() {
+            Some(Asking::UntilWhenAll(ticked)) => self.decide_together(ticked, &command, cx),
+            asking => {
+                self.attention.asking = asking;
+                self.decide_current(command, cx);
+            }
         }
     }
 
@@ -99,7 +120,7 @@ impl Session {
         {
             self.close_reader(cx);
         }
-        self.decide_listed(item, command, listed, cx);
+        self.decide_listed(item, command, Vec::from_iter(listed), None, cx);
     }
 
     /// Asks for a date or a time for what is on screen.
@@ -133,30 +154,18 @@ impl Session {
         cases.find(|case| ReturnItem::Case(case.id) == *item)
     }
 
-    /// Whether the list holds nothing but spam.
-    pub fn shows_spam(&self) -> bool {
-        matches!(
-            self.mail.scope,
-            MailScope::Place {
-                place: Place::Spam,
-                ..
-            } | MailScope::Role {
-                role: FolderRole::Spam,
-                ..
-            }
-        ) && self.mail.query.is_empty()
-    }
-
     pub fn is_among_spam(&self) -> bool {
         let Some(id) = self.current_message().filter(|_| self.page == Page::Mail) else {
             return false;
         };
-        if self.shows_spam() {
-            return true;
-        }
+        self.lists_spam() || self.is_spam(id)
+    }
+
+    /// Whether a mail stands as spam, in whatever list it is shown.
+    pub(super) fn is_spam(&self, id: MessageId) -> bool {
         let mail = &self.mail;
         let open = mail.thread.iter().find(|message| message.id == id);
-        let listed = mail.messages.iter().find(|message| message.id == id);
+        let listed = mail.rows.message(id);
         let is_aside = |place: Place| place == Place::Spam;
         if open.is_some_and(|mail| is_aside(mail.place))
             || listed.is_some_and(|mail| is_aside(mail.place))
@@ -214,7 +223,8 @@ impl Session {
                 self.decide(ReturnItem::Case(case), Command::Later(wait), cx);
             }
             Offer::Archive(id) => self.move_by_id(id, FolderRole::Archive, cx),
-            Offer::Search(text) => self.search(&text, cx),
+            Offer::SaveFile(id, index) => self.save_file_of(id, index, cx),
+            Offer::Search(text) => self.open_command(&text, cx),
         }
     }
 }

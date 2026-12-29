@@ -14,6 +14,9 @@ use gpui::{
 /// Critically damped, at rest after about 120 ms.
 const QUICK: SpringConfig = SpringConfig::new(3000., 110., 1.);
 
+/// The odd sheets part from the pack.
+pub const PARTING: Duration = Duration::from_millis(620);
+
 const ENTRANCE: Duration = Duration::from_millis(120);
 /// Time a closing surface stays mounted, so that it can be seen leaving.
 const LEAVING: Duration = Duration::from_millis(140);

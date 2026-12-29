@@ -95,6 +95,7 @@ fn text_that_browsers_show_is_read() {
         "<p>Hello<p style='display:none;display:block'>Server locked",
         "<p>Hello<!-- x --!><p>Server locked<!-- y -->",
         "<p>Hello<div style='visibility:hidden'>No<p style='visibility:visible'>Server locked</div>",
+        "<style media=print>.a{display:none}</style><p>Hello<p class=a>Server locked",
     ] {
         assert_eq!(html(page).text, "Hello\n\nServer locked", "{page}");
     }
@@ -148,6 +149,41 @@ fn a_letter_that_is_a_picture_was_not_read() {
     let shown = &content.embedded[0];
     let described = (shown.name.as_str(), shown.size, shown.media_type.as_str());
     assert_eq!(described, ("scan.png", 3, "image/png"));
+}
+
+/// Apple Mail puts pictures and sounds between the texts, without a name in the
+/// page. Those that nobody shows are files.
+#[test]
+fn media_between_the_texts_that_no_page_shows_are_files() {
+    let picture =
+        "Content-Type: image/png; name=scan.png\r\nContent-Disposition: inline\r\n\r\nPNG";
+    let unnamed = "Content-Type: image/jpeg\r\n\r\nJPG";
+    let sound = "Content-Type: audio/mpeg; name=call.mp3\r\nContent-Disposition: inline\r\n\r\nMP3";
+    let shown =
+        "Content-Type: image/png\r\nContent-ID: <1@x>\r\nContent-Disposition: inline\r\n\r\nGIF";
+    for text in [
+        "Content-Type: text/plain\r\n\r\nHello",
+        "Content-Type: text/html\r\n\r\n<p>Hello<img src='cid:1@x'>",
+    ] {
+        let is_page = text.contains("html");
+        let body = parts(&[text, picture, unnamed, shown, sound]);
+        let raw = format!(
+            "From: ann@example.com\r\nContent-Type: multipart/mixed; boundary=b\r\n\r\n{body}"
+        );
+        let files = parse(&raw).content.attachments;
+        let kinds: Vec<_> = files.iter().map(|file| file.media_type.as_str()).collect();
+        let mut expected = vec!["image/png", "image/jpeg", "image/png", "audio/mpeg"];
+        if is_page {
+            expected.remove(2);
+        }
+        assert_eq!(kinds, expected);
+        for (index, file) in files.iter().enumerate() {
+            let saved = MimeParser.attached_file(raw.as_bytes(), index);
+            let saved = saved.expect("the file");
+            assert_eq!((&saved.name, saved.data.len()), (&file.name, 3));
+        }
+        assert_eq!(files.last().expect("a file").name, "call.mp3");
+    }
 }
 
 #[test]

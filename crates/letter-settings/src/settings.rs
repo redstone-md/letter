@@ -2,7 +2,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use crate::{notifications::NotificationSettings, start::StartSettings};
+use crate::{
+    notifications::NotificationSettings, programs::ProgramSettings, reading::ReadingSettings,
+    sending::SendingSettings, start::StartSettings,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -31,13 +34,28 @@ pub enum Layout {
     Split,
 }
 
-/// How new messages begin.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+/// How new messages begin, and what happens after them.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, rename_all = "kebab-case")]
 pub struct WritingSettings {
     /// The own address they leave from when nothing better is known. `None`
     /// stands for the first account.
     pub main_address: Option<String>,
+    /// Answers carry the signature too.
+    pub signs_answers: bool,
+    /// A question to one person comes back when nobody answers it, unless the
+    /// user says otherwise.
+    pub awaits_answers: bool,
+}
+
+impl Default for WritingSettings {
+    fn default() -> Self {
+        Self {
+            main_address: None,
+            signs_answers: true,
+            awaits_answers: true,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -51,6 +69,9 @@ pub struct Appearance {
     pub narrow_sidebar: bool,
     /// Leaves only the numbers of the shelf below Now.
     pub folded_shelf: bool,
+    /// The list of all accounts shows quiet mail one by one instead of as one
+    /// line for each day.
+    pub shows_quiet: bool,
     pub animations: bool,
     pub font_size: f32,
     /// `None` follows the operating system.
@@ -65,6 +86,7 @@ impl Default for Appearance {
             layout: Layout::default(),
             narrow_sidebar: false,
             folded_shelf: false,
+            shows_quiet: false,
             animations: true,
             font_size: 14.0,
             language: None,
@@ -138,12 +160,16 @@ pub struct Settings {
     pub mode: MailMode,
     /// Lets `letter mcp` serve mail to AI clients on this computer.
     pub mcp_server: bool,
+    /// What it serves, once it is switched on.
+    pub programs: ProgramSettings,
     pub appearance: Appearance,
     pub spam: SpamSettings,
+    pub reading: ReadingSettings,
     pub pictures: PictureSettings,
     pub modules: ModuleSettings,
     pub sign_in: SignInSettings,
     pub notifications: NotificationSettings,
     pub start: StartSettings,
     pub writing: WritingSettings,
+    pub sending: SendingSettings,
 }

@@ -1,7 +1,8 @@
 //! How far a decision goes (section 3): one text, an address or a domain.
 
 use letter_attention::{
-    Facts, Ledger, MailKind, Party, PortError, Relation, Target, read_records, registrable_or_self,
+    Facts, Ledger, MailKind, Party, PortError, Relation, Standing, Target, read_records,
+    registrable_or_self,
 };
 use letter_mail::{MailStore, MessageId};
 use letter_work::WorkStore;
@@ -29,9 +30,9 @@ impl Reach {
         (!keys.is_empty()).then_some(Target::Text(keys))
     }
 
-    /// For a person the address, for anybody else mail like this.
+    /// For a confirmed person the address, for anybody else mail like this.
     pub fn visible(&self) -> Option<Target> {
-        if is_from_person(&self.0) {
+        if is_confirmed_person(&self.0) {
             self.address()
         } else {
             self.text()
@@ -71,16 +72,102 @@ impl Reach {
             .collect()
     }
 
-    fn address(&self) -> Option<Target> {
+    pub fn party(&self) -> &Party {
+        &self.0.sender.party
+    }
+
+    pub fn is_bulk(&self) -> bool {
+        self.0.is_bulk
+    }
+
+    pub fn address(&self) -> Option<Target> {
         let address = &self.0.sender.address;
         (!address.is_empty()).then(|| Target::Sender(address.clone()))
     }
 }
 
+/// Whether a decision may reach everything from this address. A service that
+/// passes on the words of people is no person.
+fn is_confirmed_person(facts: &Facts) -> bool {
+    let sender = &facts.sender;
+    !facts.is_bulk
+        && sender.standing == Standing::Proven
+        && (matches!(sender.party, Party::Person(_))
+            || matches!(sender.relation, Relation::KnownPerson { .. }))
+}
+
+/// Mail that a person wrote, also through a service. Good for bringing mail
+/// back, too wide for letting everything from an address pass.
 pub(super) fn is_from_person(facts: &Facts) -> bool {
     let sender = &facts.sender;
     !facts.is_bulk
         && (matches!(sender.party, Party::Person(_))
             || matches!(sender.relation, Relation::KnownPerson { .. })
             || facts.kind == MailKind::Person)
+}
+
+#[cfg(test)]
+mod tests {
+    use letter_attention::{OrganisationId, Proof, SenderFacts, TextFacts, TextKey, TextPrint};
+    use letter_core::AlternativeKind;
+
+    use super::*;
+
+    const ADDRESS: &str = "help@desk.example";
+
+    fn mail(party: Party, standing: Standing) -> Reach {
+        Reach(Facts {
+            kind: MailKind::Person,
+            sender: SenderFacts {
+                party: party.clone(),
+                name: String::new(),
+                address: ADDRESS.into(),
+                standing,
+                proof: Proof::ServerResults,
+                relation: Relation::New,
+                is_forwarded_by_me: false,
+                answers_go_elsewhere: false,
+            },
+            text: TextFacts::default(),
+            prints: vec![TextPrint {
+                part: AlternativeKind::Plain,
+                key: TextKey("text".into()),
+                party,
+                subject_mask: String::new(),
+                sender_name: String::new(),
+                sentences: Vec::new(),
+                repeated: Vec::new(),
+                alone: Vec::new(),
+                pictures: Vec::new(),
+                link_domains: Vec::new(),
+                file_types: Vec::new(),
+                picture_sizes: Vec::new(),
+                units: Vec::new(),
+                asking: Vec::new(),
+                is_complete: true,
+            }],
+            is_addressed_to_me: true,
+            recipients: 1,
+            is_bulk: false,
+            answers: None,
+            appointment: None,
+            failure: None,
+            gaps: Vec::new(),
+            state: None,
+            has_unclear_state: false,
+            marks: Vec::new(),
+        })
+    }
+
+    #[test]
+    fn stay_visible_reaches_everything_only_from_a_confirmed_person() {
+        let person = || Party::Person(ADDRESS.into());
+        let desk = Party::Organisation(OrganisationId::new("desk.example"));
+        let text = Some(Target::Text(vec![TextKey("text".into())]));
+
+        assert_eq!(mail(desk, Standing::Proven).visible(), text);
+        assert_eq!(mail(person(), Standing::NotConfirmed).visible(), text);
+        let everything = Some(Target::Sender(ADDRESS.into()));
+        assert_eq!(mail(person(), Standing::Proven).visible(), everything);
+    }
 }

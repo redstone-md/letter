@@ -7,9 +7,18 @@ mod infrastructure;
 pub use application::{
     delivery::Outbox,
     downloads::Downloads,
+    drafts::Drafts,
     intake::{Intake, NoIntake},
+    jobs::Jobs,
+    outbox::{PostRoom, Posting},
     placer::Placer,
-    ports::{HealthLog, SyncEvent, SyncObserver},
+    ports::{
+        drafts::DraftStore,
+        jobs::JobLog,
+        outbox::OutboxLog,
+        people::People,
+        sync::{HealthLog, SyncEvent, SyncObserver},
+    },
     signature_check::LocalSignatureCheck,
     sync::{
         account::{AccountSync, SyncServices},
@@ -19,30 +28,48 @@ pub use application::{
     synchronizer::{MailSynchronizer, SyncReport},
 };
 pub use domain::{
+    answer::AnswerTo,
     conversation::{Chat, ConversationKeys},
     correspondent::{Correspondent, Exchange, Standing},
-    draft::Draft,
+    draft::{Draft, DraftFile, DraftFileRole, Original, OriginalText},
     error::MailError,
     folder::{FolderId, FolderRole, MailFolder},
     health::{
         AccountState, DailyTraffic, Failure, FailureKind, FolderCoverage, FolderHealth, Progress,
         RemoteCounts,
     },
-    kept_draft::{KeptDraft, StoredDraft},
-    message::{
-        AttachedFile, HtmlBody, IncomingMessage, InlineImage, Message, MessageId, MessageState,
-        MessageSummary, PendingMessage, ReadStage, ThreadMember,
+    job::{
+        Build, Departure, Flag, ItemOutcome, Job, JobId, JobOrigin, JobState, JobTally, MailChange,
+        NewJob, NewStep, Step, StepAction, StepId, StepItem, StepResult, StepState,
     },
+    message::{
+        AttachedFile, BulkSender, HtmlBody, IncomingMessage, InlineImage, Message, MessageId,
+        MessageState, MessageSummary, PendingMessage, ReadStage, ThreadMember,
+    },
+    outgoing::{
+        Filing, NewOutgoing, Outgoing, OutgoingId, OutgoingMail, OutgoingState, Refused,
+        SendResult, SentCopies,
+    },
+    outline::{MailOutline, MailOutlines},
+    person::{Correspondence, Person, PersonAddress, PersonId, Suggestion},
     placement::{AnalysisRecord, AnalysisState, Arrival, Origin, PlaceCount},
+    query::{
+        Chip, Content, Correction, FoundFile, Obstacle, QueryError, QueryErrorKind, SearchQuery,
+        SearchReach, SearchResults, SearchedFolder, Trait, retyped,
+    },
     reply_text::ReplyText,
-    scope::{ListCursor, MailScope},
+    scope::{ListCursor, ListFilter, MailScope},
+    stored_draft::{
+        DraftCopies, DraftId, DraftNews, DraftReport, DraftSummary, LARGEST_UPLOAD, ListedDraft,
+        ServerCopy, StoredDraft, WaitingDraft,
+    },
 };
 pub use infrastructure::{
-    composing::MimeComposer,
+    composing::{DraftCopy, MimeComposer},
     imap::{ImapConnection, Patience},
     parsing::MimeParser,
     signatures::{DnsServers, SignatureVerifier},
-    smtp::SmtpSender,
+    smtp::{SmtpPatience, SmtpSender},
     storage::{
         CHANGE_MARK, DataFile, MailStore, is_damage, is_disk_full, keep_a_log, remember_statements,
     },

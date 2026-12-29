@@ -17,12 +17,14 @@ use self::parts::title;
 use super::{
     case_row::CaseLine,
     claim::{catching_up_words, claim_block},
+    links::TextLink,
     now_lines::{Line, Visit, faults, lines, renew},
     summary_lines::{aside_line, below, later_line, people_line, section_line},
     unclear_row::UnclearLine,
 };
 use crate::{
     accounts::{fault_line, summary},
+    journal::ShowJournal,
     session::Session,
     shared::{
         dates::DateLabel,
@@ -223,10 +225,19 @@ impl NowPage {
             Line::Edge => div().h(dp(16.)).into_any_element(),
             Line::Trust => div()
                 .px(dp(24.))
-                .py(dp(12.))
+                .py(dp(4.))
+                .flex()
+                .items_center()
+                .gap(dp(12.))
                 .type_note()
                 .text_color(Palette::of(cx).muted)
-                .child(summary(state))
+                .child(div().flex_1().min_w_0().child(summary(state)))
+                .child(
+                    TextLink::new("open-journal", t!("journal.title"), |_, window, cx| {
+                        window.dispatch_action(Box::new(ShowJournal), cx);
+                    })
+                    .keys("G J"),
+                )
                 .into_any_element(),
         }
     }

@@ -8,6 +8,7 @@ use crate::{
     session::{Page, Session, presence::PresenceLine},
     shared::{
         palette::Palette,
+        plural::plural,
         ui::{Button, FaultLine, IconName, TypeScale, dp, float_shadow, icon},
     },
 };
@@ -59,7 +60,6 @@ impl Workspace {
         if !self.session.read(cx).presence.is_closing {
             return None;
         }
-        let palette = Palette::of(cx);
         let answer = |on: bool| {
             cx.listener(move |this: &mut Self, _, window: &mut Window, cx| {
                 this.session.update(cx, |session, cx| {
@@ -68,58 +68,128 @@ impl Workspace {
                 });
             })
         };
-        let sheet = div()
-            .id("closing-sheet")
-            .role(gpui::Role::Dialog)
-            .aria_label(t!("presence.closing_title").into_owned())
-            .occlude()
-            .w(dp(460.))
-            .max_w_full()
-            .p(dp(24.))
-            .flex()
-            .flex_col()
-            .gap(dp(12.))
-            .rounded(px(12.))
-            .bg(palette.surface)
-            .shadow(float_shadow(palette))
-            .on_click(|_, _, cx| cx.stop_propagation())
-            .child(
-                div()
-                    .type_heading()
-                    .child(t!("presence.keep_watching").into_owned()),
-            )
-            .child(
-                div()
-                    .text_color(palette.muted)
-                    .child(t!("presence.closing_hint").into_owned()),
-            )
-            .child(
-                div()
-                    .pt(dp(8.))
-                    .flex()
-                    .justify_end()
-                    .gap(dp(8.))
-                    .child(Button::new("stop-watching", t!("presence.no")).on_click(answer(false)))
-                    .child(
-                        Button::new("keep-watching", t!("presence.yes"))
-                            .primary()
-                            .on_click(answer(true)),
-                    ),
-            );
-        let question = div()
-            .id("closing-scrim")
-            .absolute()
-            .inset_0()
-            .occlude()
-            .p(dp(24.))
-            .flex()
-            .items_center()
-            .justify_center()
-            .bg(palette.scrim)
-            .on_click(cx.listener(|this, _, _, cx| this.update(cx, Session::stay_open)))
-            .child(sheet);
-        Some(question.into_any_element())
+        let buttons = [
+            Button::new("stop-watching", t!("presence.no")).on_click(answer(false)),
+            Button::new("keep-watching", t!("presence.yes"))
+                .primary()
+                .on_click(answer(true)),
+        ];
+        Some(closing_sheet(
+            Closing {
+                name: t!("presence.closing_title").into_owned(),
+                title: t!("presence.keep_watching").into_owned(),
+                body: vec![t!("presence.closing_hint").into_owned()],
+            },
+            buttons,
+            Session::stay_open,
+            cx,
+        ))
     }
+
+    /// Letters that no disk took would end with Letter.
+    pub(super) fn losing_question(&self, cx: &Context<Self>) -> Option<AnyElement> {
+        let ending = &self.session.read(cx).writing.ending;
+        if ending.asks_about.is_empty() || ending.is_let_go {
+            return None;
+        }
+        let act = |act: fn(&mut Session, &mut Context<Session>)| {
+            cx.listener(move |this: &mut Self, _, _: &mut Window, cx| this.update(cx, act))
+        };
+        let buttons = [
+            Button::new("lose-letters", t!("outbox.ending.lose"))
+                .on_click(act(Session::end_without_letters)),
+            Button::new("copy-letters", t!("outbox.ending.copy"))
+                .on_click(act(Session::copy_unsaved)),
+            Button::new("keep-letters", t!("outbox.ending.stay"))
+                .primary()
+                .on_click(act(Session::stay_with_letters)),
+        ];
+        let subjects = ending.subjects().take(NAMED_LETTERS);
+        let mut body: Vec<_> = subjects.map(|subject| format!("“{subject}”")).collect();
+        let hidden = ending.asks_about.len().saturating_sub(NAMED_LETTERS);
+        if hidden > 0 {
+            body.push(plural("bulk.more_mails", hidden as u64));
+        }
+        body.push(t!("outbox.ending.hint").into_owned());
+        let title = plural("outbox.ending.title", ending.asks_about.len() as u64);
+        let closing = Closing {
+            name: title.clone(),
+            title,
+            body,
+        };
+        Some(closing_sheet(
+            closing,
+            buttons,
+            Session::stay_with_letters,
+            cx,
+        ))
+    }
+}
+
+/// So many letters are named before the others are counted.
+const NAMED_LETTERS: usize = 4;
+
+/// What stands on a sheet that comes before the end.
+struct Closing {
+    /// For screen readers.
+    name: String,
+    title: String,
+    body: Vec<String>,
+}
+
+/// A click beside it means `stay`.
+fn closing_sheet<const BUTTONS: usize>(
+    closing: Closing,
+    buttons: [Button; BUTTONS],
+    stay: fn(&mut Session, &mut Context<Session>),
+    cx: &Context<Workspace>,
+) -> AnyElement {
+    let palette = Palette::of(cx);
+    let line = |text: String| div().text_color(palette.muted).truncate().child(text);
+    let (hint, lines) = closing.body.split_last().map_or_else(
+        || (String::new(), Vec::new()),
+        |(hint, lines)| (hint.clone(), lines.to_vec()),
+    );
+    let sheet = div()
+        .id("closing-sheet")
+        .role(gpui::Role::Dialog)
+        .aria_label(closing.name)
+        .occlude()
+        .w(dp(460.))
+        .max_w_full()
+        .p(dp(24.))
+        .flex()
+        .flex_col()
+        .gap(dp(12.))
+        .rounded(px(12.))
+        .bg(palette.surface)
+        .shadow(float_shadow(palette))
+        .on_click(|_, _, cx| cx.stop_propagation())
+        .child(div().type_heading().child(closing.title))
+        .children(lines.into_iter().map(line))
+        .child(div().text_color(palette.muted).child(hint))
+        .child(
+            div()
+                .pt(dp(8.))
+                .flex()
+                .flex_wrap()
+                .justify_end()
+                .gap(dp(8.))
+                .children(buttons),
+        );
+    div()
+        .id("closing-scrim")
+        .absolute()
+        .inset_0()
+        .occlude()
+        .p(dp(24.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .bg(palette.scrim)
+        .on_click(cx.listener(move |this, _, _, cx| this.update(cx, stay)))
+        .child(sheet)
+        .into_any_element()
 }
 
 fn question(

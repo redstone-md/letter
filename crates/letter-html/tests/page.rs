@@ -94,6 +94,18 @@ fn a_loader_is_asked_for_pictures_and_styles_only() {
 }
 
 #[test]
+fn a_page_as_high_as_its_window_is_not_cut_off() {
+    let (_page, mut events) = open(
+        "<html style='height:100%'><body style='margin:0;height:100%;overflow:hidden'>
+         <div style='height:100%;overflow:auto'>
+         <p style='margin:0;height:40px;background:#ff0000'>Server locked</p></div>",
+        None,
+    );
+
+    assert_eq!(pixel(&first_tile(&mut events), 300, 30), [0, 0, 0xff, 0xff]);
+}
+
+#[test]
 fn plain_letters_take_the_theme_and_designs_get_paper() {
     let (_plain, mut plain_events) = open("<p>Hello</p>", None);
     let (_design, mut design_events) = open(
@@ -173,4 +185,45 @@ fn deep_but_real_nesting_is_drawn() {
     let (_page, mut events) = open(&markup, None);
 
     first_tile(&mut events);
+}
+
+/// `<p>a</p>` eight thousand times is 64 KB of mail and once took a minute.
+#[test]
+fn many_siblings_do_not_keep_a_core_busy() {
+    let begun = std::time::Instant::now();
+    let long = "<p>a</p>".repeat(8000);
+    let (_page, mut events) = open(&long, None);
+    first_tile(&mut events);
+
+    for selector in [
+        "i ~ p",
+        "p:nth-child(2n)",
+        "p:last-of-type",
+        "p:\\6eth-child(2n)",
+    ] {
+        let markup = format!("<style>{selector}{{color:red}}</style>{long}");
+        let (_page, mut events) = open(&markup, None);
+        let answer = block_on(events.next());
+        assert!(matches!(answer, Some(PageEvent::Failed)), "{selector}");
+    }
+
+    let rows = "<tr class=\"a b\"><td>1".repeat(1000);
+    let table = format!("<style>tr:nth-child(2n), a[rel~=b]{{color:red}}</style><table>{rows}");
+    let (_page, mut events) = open(&table, None);
+    first_tile(&mut events);
+    assert!(begun.elapsed().as_secs() < 10, "{:?}", begun.elapsed());
+}
+
+#[test]
+fn what_follows_the_start_of_a_quote_is_hidden() {
+    let (_page, mut events) = open(
+        "<body style='margin:0'><div id=appendonsend></div>Old<hr><div><div id=divRplyFwdMsg>
+         From</div><p style='background:#ff0000;height:40px'>Old</p></div>
+         <p style='background:#ff0000;height:40px'>Old</p>",
+        None,
+    );
+    let Some(PageEvent::Layout { height, .. }) = block_on(events.next()) else {
+        panic!("no layout");
+    };
+    assert!(height < 40., "{height}");
 }

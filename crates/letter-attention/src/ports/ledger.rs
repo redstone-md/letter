@@ -30,6 +30,17 @@ pub trait Ledger: Send + Sync {
     /// The case of an invitation, in any state.
     fn case_of_invitation(&self, uid: &str) -> Result<Option<Case>, PortError>;
 
+    /// Whether a mail of the user was written in Letter as an answer to this
+    /// case. The user said there what becomes of the case, so the copy among the
+    /// sent mail has no say in it, however often it is judged. A provider may
+    /// give the copy another Message-ID; then the moment tells it.
+    fn is_answered_here(
+        &self,
+        case: CaseId,
+        message_id: Option<&str>,
+        at: DateTime<Utc>,
+    ) -> Result<bool, PortError>;
+
     /// Every case in this state. `Done` is limited to those closed since the
     /// given date.
     fn cases(&self, state: CaseState, closed_since: DateTime<Utc>) -> Result<Vec<Case>, PortError>;

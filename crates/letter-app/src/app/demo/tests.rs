@@ -1,9 +1,9 @@
 //! The whole way from bytes to the board, with the mail of the demo.
 
-use letter_mail::{AccountState, MailScope};
+use letter_mail::{AccountState, HealthLog, MailScope};
 use letter_settings::Settings;
 
-use super::*;
+use super::{world::UNIVERSITY, *};
 use crate::session::{
     Start,
     attention::BoardReader,

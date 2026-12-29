@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Remove %{name}"
+  broken: "This is not an address"
+  more_later: "More people appear while old mail is read."
+  name: "Name"
+  rename: "Save the name"
+  renamed: "%{address} is now called %{name}"
+  as_before: "The address book is as it was"
+  same_as: "The same person as…"
+  merged: "%{name} and %{other} are one person"
+  separate: "Separate"
+  separated: "%{address} is a person of its own again"
+  forget: "Do not offer again"
+  forgotten: "%{address} is not offered any more"
+  take_out: "Remove from the letter"
+  new: "You never wrote to this address"

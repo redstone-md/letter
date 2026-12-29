@@ -1,5 +1,27 @@
-use chrono::{DateTime, Datelike, Local, Locale, NaiveDate, NaiveTime, TimeDelta, Utc};
+use chrono::{
+    DateTime, Datelike, Local, Locale, NaiveDate, NaiveDateTime, NaiveTime, TimeDelta, Utc,
+};
+use letter_mail::MessageId;
 use rust_i18n::t;
+
+/// The day here on which a list shows a message.
+pub fn day_of(id: MessageId) -> NaiveDate {
+    let moment = id.listed_at().unwrap_or(DateTime::UNIX_EPOCH);
+    moment.with_timezone(&Local).date_naive()
+}
+
+/// The lowest id that a message of this day can have.
+pub fn first_id_of(day: NaiveDate) -> MessageId {
+    MessageId::first_of(midnight(day))
+}
+
+/// The first moment of a day here. Some days begin at one o'clock.
+fn midnight(day: NaiveDate) -> DateTime<Utc> {
+    let start = day.and_time(NaiveTime::MIN);
+    let here = |time: NaiveDateTime| time.and_local_timezone(Local).earliest();
+    let begins = here(start).or_else(|| here(start + TimeDelta::hours(1)));
+    begins.map_or_else(|| start.and_utc(), |at| at.to_utc())
+}
 
 /// Formats dates the way mail lists do: the closer, the more precise.
 #[derive(Debug, Clone, Copy)]
@@ -8,6 +30,17 @@ pub struct DateLabel(DateTime<Local>);
 impl DateLabel {
     pub fn new(date: DateTime<Utc>) -> Self {
         Self(date.with_timezone(&Local))
+    }
+
+    /// The beginning of a day here.
+    pub fn of_day(day: NaiveDate) -> Self {
+        Self::new(midnight(day))
+    }
+
+    /// `dec`, for a scale.
+    pub fn month(&self) -> String {
+        let name = self.format("%b").to_string();
+        name.trim_end_matches('.').chars().take(3).collect()
     }
 
     /// `Wed 3 Mar 2027`, for a day that is the same in every time zone.
@@ -99,6 +132,12 @@ impl DateLabel {
         format!("{} {day}, {}", self.weekday(), self.time())
     }
 
+    /// `28 December 2026, 09:14`, for mail that is read elsewhere and later,
+    /// by people who read `language`.
+    pub fn in_full_in(&self, language: &str) -> String {
+        self.format_in("%-d %B %Y, %H:%M", language == "ru")
+    }
+
     /// `29.12.2026 06:10`, for a field in which it is corrected.
     pub fn numeric(&self) -> String {
         self.format("%d.%m.%Y %H:%M")
@@ -120,12 +159,12 @@ impl DateLabel {
         self.0.year()
     }
 
-    /// `2021`, or `3 March` within this year.
+    /// Behind "from": `2021`, or `3 March` within this year.
     pub fn beginning(&self) -> String {
         if self.0.year() == Local::now().year() {
             self.format("%-d %B")
         } else {
-            self.format("%Y")
+            t!("due.year", year = self.0.year()).into_owned()
         }
     }
 
@@ -148,7 +187,11 @@ impl DateLabel {
     }
 
     fn format(&self, pattern: &str) -> String {
-        let locale = if is_russian() {
+        self.format_in(pattern, is_russian())
+    }
+
+    fn format_in(&self, pattern: &str, is_russian: bool) -> String {
+        let locale = if is_russian {
             Locale::ru_RU
         } else {
             Locale::en_GB

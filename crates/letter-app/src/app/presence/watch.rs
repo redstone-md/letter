@@ -101,7 +101,17 @@ impl Desk {
                         tray.show(self.state.clone());
                     }
                 }
-                Wish::Quit => break,
+                Wish::Quit => {
+                    let saving = cx.update(|cx| {
+                        self.session
+                            .update(cx, |session, cx| session.save_before_end(cx))
+                    });
+                    if saving.await {
+                        break;
+                    }
+                    // It asks about the letters that would be lost.
+                    self.open(None, cx).await;
+                }
             }
         }
         // A second start gets no answer from here on, waits, and becomes the

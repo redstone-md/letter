@@ -1,9 +1,11 @@
 use letter_accounts::AccountId;
+use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct FolderId(pub i64);
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum FolderRole {
     Inbox,
     Sent,
@@ -35,6 +37,19 @@ impl FolderRole {
             Self::Trash => "trash",
             Self::Other => "other",
         }
+    }
+
+    /// The remote name for a new folder with this role beside the existing ones.
+    pub(crate) fn new_name<'a>(self, mut existing: impl Iterator<Item = &'a str>) -> String {
+        // Some servers accept new folders only below the inbox.
+        let prefix = existing
+            .find_map(|name| {
+                ["INBOX.", "INBOX/"]
+                    .into_iter()
+                    .find(|prefix| name.starts_with(prefix))
+            })
+            .unwrap_or_default();
+        format!("{prefix}{}", self.default_name())
     }
 
     /// The name for a folder that the server does not have yet.

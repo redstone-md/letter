@@ -2,10 +2,11 @@ mod alphabet;
 mod alternatives;
 mod calendar;
 mod charset;
+mod draft;
 mod failure;
 mod files;
 mod headers;
-mod html;
+pub(crate) mod html;
 mod links;
 mod names;
 mod protected;
@@ -17,6 +18,7 @@ use chrono::{DateTime, TimeDelta, Utc};
 use letter_core::{Arrival, ArrivalSource, Gap, MessageContent, Protection};
 use mail_parser::{Message, MessageParser, MessageRef, PartFlags};
 
+pub(crate) use self::draft::FoundDraft;
 use self::{
     alternatives::{Displayed, markup_of},
     calendar::{calendar_of, is_calendar},

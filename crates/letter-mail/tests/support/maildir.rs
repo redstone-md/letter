@@ -24,21 +24,29 @@ impl Dovecot {
         allow_all(&file);
     }
 
+    /// Files a message with flags in the letters of a maildir: `S` for seen,
+    /// `F` for a star, `T` for one that a program has marked as deleted.
+    pub fn file(&self, name: &str, flags: &str, raw: &str) -> PathBuf {
+        self.file_in("", name, flags, raw)
+    }
+
+    fn file_in(&self, folder: &str, name: &str, flags: &str, raw: &str) -> PathBuf {
+        let folder = self.mail().join(folder).join("cur");
+        let file = folder.join(format!("{name}:2,{flags}"));
+        fs::write(&file, raw).expect("the message");
+        allow_all(&file);
+        file
+    }
+
     /// Files a message that was read long ago.
     pub fn file_old(&self, folder: &str, name: &str, raw: &str) {
-        let file = self
-            .mail()
-            .join(folder)
-            .join("cur")
-            .join(format!("{name}:2,S"));
-        fs::write(&file, raw).expect("the message");
+        let file = self.file_in(folder, name, "S", raw);
         let past = std::time::SystemTime::now() - Duration::from_secs(200 * 24 * 3600);
         fs::File::options()
             .append(true)
             .open(&file)
             .and_then(|file| file.set_modified(past))
             .expect("a date");
-        allow_all(&file);
     }
 
     /// Takes from the server the right to read a message that it lists, or
@@ -114,11 +122,38 @@ impl Dovecot {
     /// Deletes every message of the inbox, as a provider or another program
     /// would.
     pub fn empty_inbox(&self) {
+        self.empty_folder("");
+    }
+
+    /// The same for a folder such as `.Drafts`.
+    pub fn empty_folder(&self, folder: &str) {
         for part in ["cur", "new"] {
-            for file in fs::read_dir(self.mail().join(part)).expect("a folder") {
+            for file in fs::read_dir(self.mail().join(folder).join(part)).expect("a folder") {
                 fs::remove_file(file.expect("a file").path()).expect("a deletion");
             }
         }
+    }
+
+    /// Takes every message out of a folder and puts it back, which gives it a new
+    /// number.
+    pub fn deliver_again(&self, folder: &str) {
+        let folder = self.mail().join(folder);
+        for file in fs::read_dir(folder.join("cur")).expect("a folder") {
+            let old = file.expect("a file");
+            let name = old.file_name().to_string_lossy().into_owned();
+            let name = name.split([',', ':']).next().unwrap_or_default();
+            let new = folder.join("new").join(format!("9{name}"));
+            fs::rename(old.path(), new).expect("a move");
+        }
+    }
+
+    /// The sources in a folder such as `.Sent`; an empty name is the inbox.
+    pub fn sources(&self, folder: &str) -> Vec<String> {
+        ["new", "cur"]
+            .into_iter()
+            .flat_map(|part| fs::read_dir(self.mail().join(folder).join(part)).expect("a folder"))
+            .map(|file| fs::read_to_string(file.expect("a file").path()).expect("text"))
+            .collect()
     }
 
     /// Loses the numbering of the inbox, as after a repair of the server. The

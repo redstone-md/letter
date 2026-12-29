@@ -7,6 +7,7 @@ use crate::{
         decision::Act,
         evidence::FoundIn,
         facts::MailKind,
+        finding::{Loss, What},
         parties::{ObjectKind, Party},
         sender::{Relation, Standing},
     },
@@ -75,6 +76,25 @@ impl Context<'_> {
                 && matches!(self.facts.sender.party, Party::Organisation(_))
                 // Offers of cheap servers fill the spam folder of the provider.
                 && (!self.is_in_spam_folder() || self.is_known()))
+    }
+
+    /// "Banned 192.0.2.7 from attic": a server of the user writes this every
+    /// day, and he let exactly this text pass. Nothing that is his, no day and
+    /// no graver loss may stand in it.
+    pub fn lets_loss_pass(&self) -> bool {
+        let is_let_pass = self
+            .decisions
+            .text
+            .as_ref()
+            .is_some_and(|decision| decision.content.act == Act::StayVisible);
+        is_let_pass
+            && !self.is_proven()
+            && self.deadlines().next().is_none()
+            && self.own_objects().is_empty()
+            && !self
+                .counted()
+                .any(|finding| finding.what == What::ExistingService)
+            && self.losses().all(|(loss, _)| loss == Loss::Suspended)
     }
 
     pub fn is_in_spam_folder(&self) -> bool {

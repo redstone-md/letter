@@ -8,13 +8,13 @@ use gpui::{
 use super::{later_sheet::LaterSheet, why::WhySheet};
 use crate::{
     session::{Session, attention_state::Asking},
-    shared::motion::Presence,
+    shared::{keys::main_key, motion::Presence},
 };
 
 /// Inside of it letters belong to the sheet and decide about nothing.
 pub const CONTEXT: &str = "Sheet";
 
-gpui::actions!(sheet, [Accept, ChooseNext, ChoosePrevious, Tick]);
+gpui::actions!(sheet, [Accept, ChooseNext, ChoosePrevious, Tick, TickBack]);
 
 pub fn bind_keys(cx: &mut App) {
     let list = Some("Sheet && !TextField");
@@ -23,6 +23,7 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("down", ChooseNext, Some(CONTEXT)),
         KeyBinding::new("up", ChoosePrevious, Some(CONTEXT)),
         KeyBinding::new("space", Tick, list),
+        KeyBinding::new(main_key!("z"), TickBack, list),
     ]);
 }
 

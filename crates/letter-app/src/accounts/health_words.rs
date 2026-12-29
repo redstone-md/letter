@@ -197,6 +197,12 @@ pub fn summary(session: &Session) -> String {
         .join(", ")
 }
 
+/// `Checking 12 accounts`, while one is being checked.
+pub fn checking(session: &Session) -> Option<String> {
+    let count = session.health.syncing.len() as u64;
+    (count > 0).then(|| plural("sidebar.syncing", count))
+}
+
 /// The same in two parts, for a place with two short lines.
 pub fn summary_parts(session: &Session) -> (String, Option<String>) {
     parts(session, "status.few_read")
@@ -207,21 +213,19 @@ fn parts(session: &Session, some_read: &str) -> (String, Option<String>) {
     if total == 0 {
         return (t!("status.no_accounts").into_owned(), None);
     }
-    if !session.health.syncing.is_empty() {
-        return (t!("sidebar.syncing").into_owned(), None);
+    if let Some(words) = checking(session) {
+        return (words, None);
     }
     let health = session.health.summary();
-    let judging = session.attention.judging as u64;
-    // Mail whose text is on its way will be judged as well.
     let missing = session.health.missing();
-    if judging + missing > 0 && health.not_read.is_empty() {
-        let left = plural("status.judging_left", judging + missing);
-        let work = if missing > 0 {
-            t!("status.reading_old")
-        } else {
-            t!("status.judging")
-        };
-        return (work.into_owned(), Some(left));
+    if missing > 0 && health.not_read.is_empty() {
+        let left = plural("status.missing", missing);
+        return (t!("status.reading_old").into_owned(), Some(left));
+    }
+    // A decision of the user has mail judged again as well, which is no mail
+    // that anybody still waits for.
+    if session.attention.judging > 0 && health.not_read.is_empty() {
+        return (t!("status.judging").into_owned(), None);
     }
     let read = health.read as u64;
     let count = if read == total {

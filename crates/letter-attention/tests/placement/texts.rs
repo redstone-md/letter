@@ -1,6 +1,7 @@
 //! When two texts are one text (5.5), with the cases of the prototype.
 
 use letter_attention::{Act, Place, ReasonValue, Rule, Target};
+use letter_core::ContentMark;
 
 use crate::{
     mail::{HOST, Mail, hour},
@@ -119,4 +120,17 @@ fn hostile_text_is_bounded_and_never_equal_to_a_decided_one() {
     world.decide(hour(0), Act::StayVisible, world.text(&mail));
     assert_eq!(world.deliver(&mail).place, Place::Unclear);
     assert!(matches!(world.text(&mail), Target::Text(keys) if keys.len() == 2));
+}
+
+#[test]
+fn an_amount_in_a_text_is_marked_for_the_search() {
+    let world = World::new();
+    let marks = |text| {
+        world
+            .facts(&Mail::new(HOST, hour(0), "Hosting", text))
+            .marks
+    };
+
+    assert_eq!(marks("Za server účtujeme 1 250 Kč."), [ContentMark::Amount]);
+    assert!(marks("The server moves on 31 March.").is_empty());
 }

@@ -1,12 +1,16 @@
-use std::collections::{HashMap, HashSet};
+use std::{
+    collections::{HashMap, HashSet},
+    ops::Range,
+    sync::Arc,
+};
 
 use gpui::Task;
 use letter_accounts::AccountId;
 use letter_mail::{
-    Chat, FolderId, FolderRole, MailFolder, MailScope, Message, MessageId, MessageSummary,
+    Chat, FolderId, FolderRole, ListedDraft, MailFolder, MailScope, Message, MessageId,
 };
 
-use super::{Holdings, ListKey, RowFacts, moves::Moves, searching::Standpoint};
+use super::{Holdings, ListChips, ListKey, MailRows, moves::Moves, standpoint::Standpoint};
 
 pub struct OpenChat {
     pub chat: Chat,
@@ -20,10 +24,6 @@ pub struct MailState {
     pub scope: MailScope,
     pub query: String,
     /// Where the search began, to go back there.
-    /// The words that `messages` were found for.
-    pub(super) found_for: String,
-    /// Enter was pressed before the search had ended.
-    pub(super) opens_first: bool,
     pub(super) before_search: Option<Standpoint>,
     /// Folders of every account.
     pub folders: Vec<MailFolder>,
@@ -31,13 +31,16 @@ pub struct MailState {
     pub holdings: HashMap<AccountId, Holdings>,
     /// Messages that a folder has on its server and that are not here yet.
     pub missing: HashMap<FolderId, u64>,
-    pub messages: Vec<MessageSummary>,
-    /// Of the messages that were analysed.
-    pub facts: HashMap<MessageId, RowFacts>,
-    /// There is more mail than `messages`.
-    pub is_cut: bool,
+    /// The messages of the list on screen.
+    pub rows: MailRows,
+    /// The rows on the screen, by position.
+    pub view: Range<usize>,
+    /// What narrows the list.
+    pub chips: ListChips,
     pub chats: Vec<Chat>,
-    /// The list `messages` or `chats` belong to.
+    /// Unfinished letters of all accounts, the one changed last first.
+    pub drafts: Arc<Vec<ListedDraft>>,
+    /// The list `rows` or `chats` belong to.
     pub listed: Option<ListKey>,
     /// The highlighted row, which keyboard shortcuts act on.
     pub cursor: Option<MessageId>,
@@ -50,6 +53,8 @@ pub struct MailState {
     /// more may be known of the mail in them.
     pub readings: u64,
     pub open_chat: Option<OpenChat>,
+    /// The chat that is read to be opened.
+    pub(super) opening: Option<(Chat, Task<()>)>,
     /// Downloads in progress, by message.
     pub downloading: HashMap<MessageId, usize>,
     /// Lost messages on their way back into the inbox. A second copy must not
@@ -58,18 +63,15 @@ pub struct MailState {
     /// Large messages whose rest was asked for since the start.
     pub(super) completed: HashSet<MessageId>,
     /// Messages already gone from the lists while the server still moves them.
-    pub(super) moves: Moves,
+    pub moves: Moves,
     pub(super) reloading: Option<Task<()>>,
+    /// Reads more rows of the list.
+    pub(super) paging: Option<Task<()>>,
     /// Waits until the open mail counts as read.
     pub(super) looking: Option<Task<()>>,
 }
 
 impl MailState {
-    /// Drafts of all accounts.
-    pub fn drafts(&self) -> u64 {
-        self.holdings.values().map(|held| held.drafts).sum()
-    }
-
     /// Messages of these folders that are still on their way here.
     pub fn missing_in(&self, is_meant: impl Fn(&MailFolder) -> bool) -> u64 {
         let folders = self.folders.iter().filter(|folder| is_meant(folder));
@@ -88,15 +90,14 @@ impl Default for MailState {
             },
             query: String::new(),
             before_search: None,
-            found_for: String::new(),
-            opens_first: false,
             folders: Vec::new(),
             holdings: HashMap::new(),
             missing: HashMap::new(),
-            messages: Vec::new(),
-            facts: HashMap::new(),
-            is_cut: false,
+            rows: MailRows::default(),
+            view: 0..0,
+            chips: ListChips::default(),
             chats: Vec::new(),
+            drafts: Arc::default(),
             listed: None,
             cursor: None,
             selected: None,
@@ -104,11 +105,13 @@ impl Default for MailState {
             thread: Vec::new(),
             readings: 0,
             open_chat: None,
+            opening: None,
             downloading: HashMap::new(),
             restored: HashSet::new(),
             completed: HashSet::new(),
             moves: Moves::default(),
             reloading: None,
+            paging: None,
             looking: None,
         }
     }

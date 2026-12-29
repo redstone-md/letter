@@ -4,7 +4,7 @@ use gpui::{
     Bounds, Context, EntityInputHandler, Pixels, Point, UTF16Selection, Window, point, size,
 };
 
-use super::field::TextField;
+use super::{field::TextField, history::Origin};
 
 /// Connects the field to the platform's keyboard and input methods.
 impl EntityInputHandler for TextField {
@@ -17,7 +17,7 @@ impl EntityInputHandler for TextField {
     ) -> Option<String> {
         let range = self.buffer.range_of_utf16(&range);
         actual.replace(self.buffer.to_utf16(&range));
-        Some(self.buffer.text()[range].to_owned())
+        Some(self.readable(range))
     }
 
     fn selected_text_range(
@@ -39,7 +39,8 @@ impl EntityInputHandler for TextField {
         cx: &mut Context<Self>,
     ) {
         let range = self.buffer.range_of_utf16(&range);
-        self.buffer.select(range);
+        self.history.pause();
+        self.buffer.select(range.start, range.end);
         window.notify_text_selection_changed(&self.focus);
         cx.notify();
     }
@@ -70,9 +71,9 @@ impl EntityInputHandler for TextField {
             Some(range) => {
                 self.marked = None;
                 let range = self.buffer.range_of_utf16(&range);
-                self.replace(range, text, window, cx);
+                self.replace(range, text, Origin::Typed, window, cx);
             }
-            None => self.insert(text, window, cx),
+            None => self.insert(text, Origin::Typed, window, cx),
         }
     }
 
@@ -89,7 +90,7 @@ impl EntityInputHandler for TextField {
             .or_else(|| self.marked.take())
             .unwrap_or_else(|| self.buffer.selection());
         let start = range.start;
-        self.replace(range, text, window, cx);
+        self.replace(range, text, Origin::Typed, window, cx);
         let end = self.buffer.cursor();
         self.marked = (end > start).then_some(start..end);
         if let Some(selection) = selection {
@@ -97,7 +98,7 @@ impl EntityInputHandler for TextField {
             let range = self
                 .buffer
                 .range_of_utf16(&(base + selection.start..base + selection.end));
-            self.buffer.select(range);
+            self.buffer.select(range.start, range.end);
         }
     }
 

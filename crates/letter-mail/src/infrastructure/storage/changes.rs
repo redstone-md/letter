@@ -55,20 +55,30 @@ impl MailStore {
         Ok(())
     }
 
-    /// UIDs known in a folder, in ascending order.
+    /// UIDs known in a folder, in ascending order. Those of messages that were
+    /// moved away here count until the server has heard of it, or they would
+    /// be read once more.
     pub fn known_uids(&self, folder: FolderId) -> Result<Vec<u32>, MailError> {
         let connection = self.reader();
         let mut statement = connection.prepare_cached(
             "SELECT uid FROM messages WHERE folder = ?1 AND uid IS NOT NULL ORDER BY uid",
         )?;
-        let uids = statement
+        let mut uids: Vec<u32> = statement
             .query_map([folder.0], |row| row.get(0))?
             .collect::<Result<_, _>>()?;
+        let leaving = self.leaving(folder);
+        if !leaving.is_empty() {
+            uids.extend(leaving);
+            uids.sort_unstable();
+            uids.dedup();
+        }
         Ok(uids)
     }
 
     /// Applies the server's flags and drops messages the server no longer has.
     /// `known` limits the change to the UIDs that were asked about.
+    ///
+    /// Flags that were changed here and did not reach the server yet stay.
     ///
     /// A received message whose place outlives the server stays without a UID,
     /// unless another folder still holds a copy.
@@ -81,7 +91,8 @@ impl MailStore {
         for uids in known.chunks(COMPARED_AT_ONCE) {
             let mut connection = self.writer();
             let transaction = connection.transaction()?;
-            compare(&transaction, folder, uids, remote)?;
+            let newer = self.marked_here(&transaction, folder, uids, remote)?;
+            compare(&transaction, folder, uids, remote, &newer)?;
             transaction.commit()?;
         }
         Ok(forget_settled(&self.writer(), folder)?)
@@ -93,6 +104,7 @@ fn compare(
     folder: FolderId,
     known: &[u32],
     remote: &HashMap<u32, (bool, bool)>,
+    newer_here: &[u32],
 ) -> rusqlite::Result<()> {
     let mut update = connection.prepare_cached(
         "UPDATE messages SET seen = ?3, flagged = ?4
@@ -102,7 +114,9 @@ fn compare(
         connection.prepare_cached("SELECT id FROM messages WHERE folder = ?1 AND uid = ?2")?;
     for uid in known {
         if let Some((seen, flagged)) = remote.get(uid) {
-            update.execute(params![folder.0, uid, seen, flagged])?;
+            if !newer_here.contains(uid) {
+                update.execute(params![folder.0, uid, seen, flagged])?;
+            }
         } else if let Some(id) = find
             .query_row(params![folder.0, uid], |row| row.get(0))
             .optional()?
