@@ -143,7 +143,7 @@ Invented mailboxes with 60 mails a day, the last two of four weeks, lines a day 
 |---|---|---|---|
 | 35 languages with a partial list, mean | 20.6 | 9.4 | 9.2 |
 | Fewest and most of them | 15.5 to 26.3 | 6.1 to 12.1 | 6.1 to 11.6 |
-| English, Russian, Ukrainian, Czech | 15.1 to 17.1 | 16.1 to 18.1 | 14.9 to 17.9 |
+| English, Russian, Ukrainian, Czech | 15.1 to 17.1 | 15.6 to 18.1 | 13.9 to 17.9 |
 
 Ten of the 35 still have more than 10 lines. The price: an important mail that neither the
 words nor the reader notice stands in the shared line, among ordinary ones.
