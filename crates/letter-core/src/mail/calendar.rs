@@ -40,3 +40,45 @@ pub struct CalendarTime {
     pub zone: String,
     pub is_whole_day: bool,
 }
+
+/// What tells the versions of a meeting apart, and who said what about it. A
+/// `CalendarPart` is one such version as it is shown.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MeetingNote {
+    pub method: CalendarMethod,
+    pub uid: String,
+    /// The `RECURRENCE-ID` as written: it is about one date of a series only.
+    pub occurrence: Option<String>,
+    pub sequence: u32,
+    /// `DTSTAMP`: of two notes with one number the later one counts.
+    pub written_at: Option<DateTime<Utc>>,
+    /// Lowercase; empty when nobody is named.
+    pub organiser: String,
+    /// In a `Reply`: who answers, and how.
+    pub answers: Vec<(Address, Attendance)>,
+}
+
+/// Mail of older programs has only this much of a note.
+impl From<&CalendarPart> for MeetingNote {
+    fn from(part: &CalendarPart) -> Self {
+        let organiser = part.organiser.as_ref();
+        Self {
+            method: part.method,
+            uid: part.uid.clone(),
+            occurrence: None,
+            sequence: part.sequence,
+            written_at: None,
+            organiser: organiser.map_or_else(String::new, |person| person.email.to_lowercase()),
+            answers: Vec::new(),
+        }
+    }
+}
+
+/// The answer to an invitation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Attendance {
+    Accepted,
+    Tentative,
+    Declined,
+}

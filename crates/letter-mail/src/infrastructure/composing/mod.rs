@@ -1,6 +1,7 @@
 //! Turns drafts into messages that mail servers and other programs understand.
 
 mod body;
+mod calendar;
 mod date;
 mod draft_copy;
 mod embedding;
@@ -17,13 +18,14 @@ use letter_core::Address;
 use lettre::{
     Message,
     address::Envelope,
-    message::{Mailbox, header::MessageId},
+    message::{Mailbox, MessageBuilder, MultiPart, header::MessageId},
 };
 use url::Host;
 
 pub use self::own_copy::DraftCopy;
 use self::{body::Text, files::Files};
 pub(crate) use self::{
+    calendar::{Reply, invited},
     date::redated,
     draft_copy::{DraftVersion, version_digest},
     original::without_blind_copies,
@@ -46,7 +48,24 @@ impl MimeComposer {
 
     /// Encodes the message for good, for the outbox.
     pub fn prepare(self, account: &Account, draft: &Draft) -> Result<OutgoingMail, MailError> {
-        let message = Self::encode(account, draft)?;
+        Self::outgoing(draft, Self::encode(account, draft)?)
+    }
+
+    /// `prepare` with a text of its own in place of the one of the draft.
+    pub(crate) fn prepare_with(
+        self,
+        account: &Account,
+        draft: &Draft,
+        text: MultiPart,
+    ) -> Result<OutgoingMail, MailError> {
+        let recipients = Self::recipients(draft)?;
+        let message = Self::finish(account, draft, Some(recipients), |builder, _| {
+            Ok(builder.multipart(text))
+        })?;
+        Self::outgoing(draft, message)
+    }
+
+    fn outgoing(draft: &Draft, message: Message) -> Result<OutgoingMail, MailError> {
         let envelope = message.envelope();
         Ok(OutgoingMail {
             rfc_id: rfc_id(&message)?,
@@ -67,6 +86,10 @@ impl MimeComposer {
                 message.name
             )));
         }
+        Self::build(account, draft, Some(Self::recipients(draft)?))
+    }
+
+    fn recipients(draft: &Draft) -> Result<Vec<lettre::Address>, MailError> {
         let mut recipients: Vec<lettre::Address> = Vec::new();
         for recipient in draft.recipients() {
             let recipient = mailbox(recipient)?.email;
@@ -78,7 +101,7 @@ impl MimeComposer {
         if recipients.is_empty() {
             return Err(MailError::InvalidDraft("there is no recipient".into()));
         }
-        Self::build(account, draft, Some(recipients))
+        Ok(recipients)
     }
 
     /// `recipients` is the envelope. Without it the message is not for sending.
@@ -86,6 +109,29 @@ impl MimeComposer {
         account: &Account,
         draft: &Draft,
         recipients: Option<Vec<lettre::Address>>,
+    ) -> Result<Message, MailError> {
+        Self::finish(account, draft, recipients, |builder, signature| {
+            let text = Text::of(draft, draft.signature.as_deref().unwrap_or(signature));
+            Ok(match Files::of(draft)? {
+                Some(files) => builder.multipart(files.below(text)),
+                None => match text {
+                    Text::Plain(text) => builder.singlepart(text),
+                    Text::Designed(text) => builder.multipart(text),
+                },
+            })
+        })
+    }
+
+    /// Writes the headers. `fill` adds everything below them; it gets the
+    /// signature of the sender.
+    fn finish(
+        account: &Account,
+        draft: &Draft,
+        recipients: Option<Vec<lettre::Address>>,
+        fill: impl FnOnce(
+            MessageBuilder,
+            &str,
+        ) -> Result<Result<Message, lettre::error::Error>, MailError>,
     ) -> Result<Message, MailError> {
         let sender = sender(account, draft)?;
         let from = mailbox(&Address::new(&sender.name, &sender.email))?;
@@ -114,16 +160,7 @@ impl MimeComposer {
                 .collect();
             builder = builder.references(references.join(" "));
         }
-        let signature = draft.signature.as_ref().unwrap_or(&sender.signature);
-        let text = Text::of(draft, signature);
-        let message = match Files::of(draft)? {
-            Some(files) => builder.multipart(files.below(text)),
-            None => match text {
-                Text::Plain(text) => builder.singlepart(text),
-                Text::Designed(text) => builder.multipart(text),
-            },
-        };
-        let mut message = message.map_err(invalid)?;
+        let mut message = fill(builder, &sender.signature)?.map_err(invalid)?;
         name_after(&mut message, &domain)?;
         Ok(message)
     }

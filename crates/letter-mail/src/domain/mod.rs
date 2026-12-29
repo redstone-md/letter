@@ -1,11 +1,13 @@
 pub mod answer;
 pub mod conversation;
 pub mod correspondent;
+pub mod document;
 pub mod draft;
 pub mod error;
 pub mod folder;
 pub mod health;
 pub mod job;
+pub mod meeting;
 pub mod message;
 pub mod outgoing;
 pub mod outline;

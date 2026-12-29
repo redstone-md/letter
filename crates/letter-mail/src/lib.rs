@@ -6,9 +6,11 @@ mod infrastructure;
 
 pub use application::{
     delivery::Outbox,
+    documents::Documents,
     downloads::Downloads,
     drafts::Drafts,
     intake::{Intake, NoIntake},
+    invitations::Invitations,
     jobs::Jobs,
     outbox::{PostRoom, Posting},
     placer::Placer,
@@ -34,6 +36,7 @@ pub use domain::{
     answer::AnswerTo,
     conversation::{Chat, ConversationKeys},
     correspondent::{Correspondent, Exchange, Standing},
+    document::{DocumentError, DocumentState, DocumentText},
     draft::{Draft, DraftFile, DraftFileRole, Original, OriginalText},
     error::MailError,
     folder::{FolderId, FolderRole, MailFolder},
@@ -45,6 +48,7 @@ pub use domain::{
         Build, Departure, Flag, ItemOutcome, Job, JobId, JobOrigin, JobState, JobTally, MailChange,
         NewJob, NewStep, Step, StepAction, StepId, StepItem, StepResult, StepState,
     },
+    meeting::{AnswerError, Meeting, MeetingAnswer, MeetingState},
     message::{
         AttachedFile, BulkSender, HtmlBody, IncomingMessage, InlineImage, Message, MessageId,
         MessageState, MessageSummary, PendingMessage, ReadStage, ThreadMember,
@@ -77,6 +81,7 @@ pub use domain::{
 };
 pub use infrastructure::{
     composing::{DraftCopy, MimeComposer},
+    documents::{DocumentLimits, DocumentReader, read_document},
     imap::{ImapConnection, Patience},
     one_click::HttpsOneClick,
     parsing::MimeParser,

@@ -22,7 +22,7 @@ use crate::{
     domain::{
         draft::Draft,
         error::MailError,
-        outgoing::{NewOutgoing, Outgoing, OutgoingId, OutgoingState, SendResult},
+        outgoing::{NewOutgoing, Outgoing, OutgoingId, OutgoingMail, OutgoingState, SendResult},
         send_plan::SendPlan,
         stored_draft::DraftId,
     },
@@ -92,10 +92,21 @@ impl PostRoom {
         draft: &Draft,
         posting: Posting,
     ) -> Result<OutgoingId, MailError> {
-        self.hand_in(account, draft, posting, None)
+        self.post_mail(account, MimeComposer.prepare(account, draft)?, posting)
     }
 
-    /// The same for a message that goes out at a chosen moment, "Send later".
+    /// `post` for a mail that is encoded already, such as the answer to an
+    /// invitation. Without a draft in `posting` every call sends a message.
+    pub fn post_mail(
+        &self,
+        account: &Account,
+        mail: OutgoingMail,
+        posting: Posting,
+    ) -> Result<OutgoingId, MailError> {
+        self.hand_in(account, mail, posting, None)
+    }
+
+    /// `post` for a message that goes out at a chosen moment, "Send later".
     /// The plan takes the place of `Posting::send_after`, and the message bears
     /// its date.
     ///
@@ -110,20 +121,18 @@ impl PostRoom {
         posting: Posting,
         plan: SendPlan,
     ) -> Result<OutgoingId, MailError> {
-        self.hand_in(account, draft, posting, Some(plan))
+        let mut mail = MimeComposer.prepare(account, draft)?;
+        mail.raw = redated(&mail.raw, plan.at);
+        self.hand_in(account, mail, posting, Some(plan))
     }
 
     fn hand_in(
         &self,
         account: &Account,
-        draft: &Draft,
+        mail: OutgoingMail,
         posting: Posting,
         plan: Option<SendPlan>,
     ) -> Result<OutgoingId, MailError> {
-        let mut mail = MimeComposer.prepare(account, draft)?;
-        if let Some(plan) = plan {
-            mail.raw = redated(&mail.raw, plan.at);
-        }
         let entry = NewOutgoing {
             account: account.id.clone(),
             mail,

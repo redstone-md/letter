@@ -69,6 +69,8 @@ notify = "9.0"
 notify-rust = "4.19"
 oauth2 = { version = "5.0", default-features = false }
 parking_lot = "0.12"
+# Runs only in the child process that reads one file (`letter-document-reader`).
+pdf-extract = "0.12"
 peniko = "0.6"
 percent-encoding = "2.3"
 psl = "2.1"
@@ -92,6 +94,7 @@ strsim = "0.11.1"
 # The style types of blitz-dom, in its version.
 stylo = "0.26"
 sys-locale = "0.3"
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 tauri-winrt-notification = "0.8"
 tempfile = "3.27"
 thiserror = "2.0"

@@ -5,7 +5,8 @@ use super::{
     contents::insert_content,
     derived::{now, preview},
     html::insert_html,
-    search::index_message,
+    later_parts::note_parts,
+    search::{Indexed, index_message},
 };
 use crate::domain::{
     error::MailError,
@@ -77,6 +78,25 @@ impl MailStore {
         Ok(())
     }
 
+    /// Keeps the sources of those of these messages that have a document to
+    /// read. It would be downloaded again otherwise.
+    pub(crate) fn keep_for_documents<'a>(
+        &self,
+        messages: impl IntoIterator<Item = (MessageId, &'a [u8])>,
+    ) -> Result<(), MailError> {
+        let mut waiting = Vec::new();
+        for (id, raw) in messages {
+            if self.has_waiting_document(id)? && self.kept_source(id)?.is_none() {
+                let message = None;
+                waiting.push(Whole { id, message, raw });
+            }
+        }
+        if waiting.is_empty() {
+            return Ok(());
+        }
+        self.complete_all(&waiting)
+    }
+
     /// Replaces what is here of a message with a reading that got further. One
     /// that did not is ignored. The message waits for its analysis again and
     /// keeps its place until then.
@@ -140,7 +160,14 @@ fn fill(
         insert_html(connection, id.0, html)?;
     }
     insert_content(connection, id.0, message)?;
-    index_message(connection, id.0, account, &subject, message)
+    note_parts(connection, id.0, &message.content, stage)?;
+    let indexed = Indexed {
+        account,
+        subject: &subject,
+        content: &message.content,
+        body: &message.body,
+    };
+    index_message(connection, id.0, &indexed)
 }
 
 fn insert_source(connection: &Connection, id: MessageId, raw: &[u8]) -> rusqlite::Result<()> {

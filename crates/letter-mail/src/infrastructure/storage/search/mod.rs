@@ -14,7 +14,7 @@ mod walk;
 use letter_accounts::AccountId;
 use rusqlite::Connection;
 
-pub(super) use self::index::index_message;
+pub(super) use self::index::{Indexed, index_message};
 use self::{
     expression::Columns,
     files::WantedFiles,
