@@ -112,7 +112,7 @@ fn what_may_wait_for_the_user_is_left_out_until_they_take_it_in() {
 }
 
 #[test]
-fn what_hides_nothing_needs_no_guard_and_the_trash_keeps_only_stars() {
+fn what_hides_nothing_needs_no_guard_and_the_trash_keeps_what_is_open() {
     let unread = plan(MailChange::Seen(false));
     assert_eq!((unread.count(), unread.already), (1, 8));
     let starred = plan(MailChange::Flagged(true));
@@ -134,9 +134,16 @@ fn what_hides_nothing_needs_no_guard_and_the_trash_keeps_only_stars() {
         outlines: &thrown,
     };
     let (_, lines) = sorter.sort(&Known::default());
-    let kept: Vec<_> = lines.iter().filter(|line| line.is_guarded()).collect();
-    assert_eq!(kept.len(), 1);
-    assert_eq!(kept[0].ids, [MessageId(8)]);
+    let kept = lines.iter().filter(|line| line.is_guarded());
+    let kept: Vec<_> = kept.map(|line| (line.sort, line.ids[0].0)).collect();
+    assert_eq!(
+        kept,
+        [
+            (Sort::Leaves(Guard::Case), 7),
+            (Sort::Leaves(Guard::Unclear), 2),
+            (Sort::Leaves(Guard::Starred), 8),
+        ]
+    );
 }
 
 #[test]

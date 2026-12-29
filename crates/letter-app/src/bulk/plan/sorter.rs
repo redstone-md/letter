@@ -174,18 +174,22 @@ impl Sorter<'_> {
         if !self.act.hides() {
             return None;
         }
-        // Mail that was thrown away or stands as spam asks for nothing more.
+        // Wherever it lies: a mail of an open case can stand in the trash or
+        // among the spam of the provider, and there it is erased for ever.
+        match mail.place {
+            Place::NeedsMe => return Some(Guard::Case),
+            Place::Unclear => return Some(Guard::Unclear),
+            Place::Later => return Some(Guard::Later),
+            _ if mail.flagged => return Some(Guard::Starred),
+            _ => {}
+        }
         let is_out = matches!(mail.role, FolderRole::Trash | FolderRole::Spam);
         if mail.is_outgoing || is_out || mail.place == Place::Spam {
-            return mail.flagged.then_some(Guard::Starred);
+            return None;
         }
         let sender = self.outlines.senders.get(mail.sender);
         let email = sender.map_or("", |sender| sender.email.as_str());
         match mail.place {
-            Place::NeedsMe => Some(Guard::Case),
-            Place::Unclear => Some(Guard::Unclear),
-            Place::Later => Some(Guard::Later),
-            _ if mail.flagged => Some(Guard::Starred),
             _ if known.written_to.contains(email) => Some(Guard::Known),
             Place::Ordinary
                 if !is_bulk(mail)
