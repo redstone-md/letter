@@ -17,7 +17,10 @@ use super::{
     herald::{Errand, Errands, Herald},
     tray::Tray,
 };
-use crate::{app::launch::open_window, session::Session};
+use crate::{
+    app::launch::{self, open_window},
+    session::Session,
+};
 
 /// Answers wishes until the user quits. Without a window at first when Letter
 /// started together with the computer.
@@ -75,6 +78,12 @@ impl Desk {
             .ok();
         if !in_background {
             self.open(None, cx).await;
+            if cx.update(|cx| cx.windows().is_empty()) {
+                // Somebody waits for this window. A process that nobody sees
+                // would only keep the next start from trying again.
+                launch::fail();
+                return cx.update(|cx| cx.quit());
+            }
         }
         while let Some(wish) = wished.next().await {
             match wish {

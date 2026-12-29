@@ -1,5 +1,9 @@
-use std::sync::Arc;
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+};
 
+use anyhow::bail;
 use futures::channel::mpsc;
 use gpui::{
     App, Bounds, Entity, QuitMode, Task, TitlebarOptions, WindowBounds, WindowDecorations,
@@ -39,13 +43,13 @@ pub fn run_demo() -> anyhow::Result<()> {
         cx.spawn(async move |cx| {
             if let Err(error) = opened.await {
                 tracing::error!(%error, "cannot open a window");
+                fail();
                 cx.update(|cx| cx.quit());
             }
         })
         .detach();
         cx.activate(true);
-    });
-    Ok(())
+    })
 }
 
 /// The real program, once for each data folder. In the background it shows only
@@ -90,8 +94,7 @@ pub fn run(in_background: bool) -> anyhow::Result<()> {
         })
         .detach();
         presence::watch(session, (wishes, wished), in_background, cx);
-    });
-    Ok(())
+    })
 }
 
 /// A mistake in the file must not end the watch, so Letter goes on with what
@@ -107,8 +110,16 @@ fn settings_of(paths: &AppPaths) -> (Settings, Option<FileTrouble>) {
     (settings, Some(FileTrouble::unreadable(&error, has_copy)))
 }
 
+/// Set when the interface could not start.
+static HAS_FAILED: AtomicBool = AtomicBool::new(false);
+
+/// Notes that the window did not open, which the exit code then tells.
+pub fn fail() {
+    HAS_FAILED.store(true, Ordering::Relaxed);
+}
+
 /// Runs the interface until something quits it.
-fn start(open: impl FnOnce(&mut App) + 'static) {
+fn start(open: impl FnOnce(&mut App) + 'static) -> anyhow::Result<()> {
     let application = gpui_platform::application()
         .with_assets(Assets)
         .with_quit_mode(QuitMode::Explicit);
@@ -120,6 +131,10 @@ fn start(open: impl FnOnce(&mut App) + 'static) {
         bind_keys(cx);
         open(cx);
     });
+    if HAS_FAILED.load(Ordering::Relaxed) {
+        bail!("the window did not open");
+    }
+    Ok(())
 }
 
 /// Opens the main window. The session goes on when it is closed.

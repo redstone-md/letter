@@ -105,7 +105,7 @@ it and restart Letter. A broken theme is reported and skipped.
 | Variable | Default | Meaning |
 |---|---|---|
 | `LETTER_HOME` | not set | Keeps configuration and data under this directory, for portable use. Such a Letter does not start with the computer |
-| `LETTER_LOG` | `warn` | Log filter for stderr, for example `letter=debug` |
+| `LETTER_LOG` | `warn` | Log filter, for example `letter_app=debug`. Logs go to stderr; `letter.exe` writes them to `letter.log` in the data folder. What is sent to servers is never logged, because passwords are in it |
 
 While building, `LETTER_MICROSOFT_CLIENT_ID`, `LETTER_GOOGLE_CLIENT_ID` and
 `LETTER_GOOGLE_CLIENT_SECRET` set the built-in ones.

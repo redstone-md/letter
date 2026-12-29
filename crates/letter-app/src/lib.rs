@@ -5,6 +5,7 @@ mod accounts;
 mod app;
 mod attention;
 mod entrance;
+mod logging;
 mod mail;
 mod messenger;
 mod session;

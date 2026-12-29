@@ -10,9 +10,8 @@ use std::{
 
 use clap::{Parser, Subcommand};
 use rust_i18n::t;
-use tracing_subscriber::EnvFilter;
 
-use crate::app;
+use crate::{app, logging};
 
 /// Set for a console that opened only for this command and closes with it.
 const OWN_CONSOLE: &str = "LETTER_OWN_CONSOLE";
@@ -55,7 +54,7 @@ impl Command {
 /// The program `letter`.
 pub fn window() -> ExitCode {
     app::memory::prepare();
-    log_to_stderr();
+    logging::start(if IS_MUTE { logging::file() } else { None });
     let arguments = Arguments::try_parse();
     // Help, mistakes and a dry run are for reading. MCP talks through pipes,
     // which a program without a console has as well.
@@ -72,17 +71,22 @@ pub fn window() -> ExitCode {
         }
     }
     let arguments = arguments.unwrap_or_else(|error| error.exit());
-    told(match arguments.command {
+    let result = match arguments.command {
         Some(command) => command.run(),
         None if arguments.demo => app::launch::run_demo(),
         None => app::launch::run(arguments.background),
-    })
+    };
+    told(result.inspect_err(|error| {
+        if IS_MUTE {
+            tracing::error!("Letter ends: {error:?}");
+        }
+    }))
 }
 
 /// The program `letter-cli`.
 pub fn console() -> ExitCode {
     app::memory::prepare();
-    log_to_stderr();
+    logging::start(None);
     let code = match Arguments::try_parse() {
         Ok(Arguments {
             command: Some(command),
@@ -110,15 +114,6 @@ fn neighbour(name: &str) -> std::io::Result<process::Command> {
     let mut command = process::Command::new(program);
     command.args(env::args_os().skip(1));
     Ok(command)
-}
-
-/// Standard output belongs to the MCP protocol, so logs go to stderr.
-fn log_to_stderr() {
-    let filter = EnvFilter::try_from_env("LETTER_LOG").unwrap_or_else(|_| "warn".into());
-    tracing_subscriber::fmt()
-        .with_env_filter(filter)
-        .with_writer(std::io::stderr)
-        .init();
 }
 
 fn told<E: Into<anyhow::Error>>(result: Result<(), E>) -> ExitCode {
