@@ -1,4 +1,4 @@
-use letter_core::Attendance;
+use letter_core::{Attendance, Standing};
 use letter_mail::MeetingState;
 
 use super::office::{INVITED, Notice, Office};
@@ -45,6 +45,46 @@ fn a_stranger_cannot_cancel_a_meeting() {
     office.receive(&notice.raw());
 
     assert_eq!(office.meeting(first).state, MeetingState::Current);
+}
+
+#[test]
+fn a_change_is_proven_as_well_as_what_it_changes() {
+    let office = Office::new();
+    let first = office.receive(&Notice::new("REQUEST", 0, 10).raw());
+    office.judge(first, Standing::Proven);
+    let mut claims = Vec::new();
+    for (method, sequence, standing) in [
+        ("CANCEL", 9, Standing::Contradicted),
+        ("REQUEST", 4_000_000_000, Standing::NotConfirmed),
+    ] {
+        let forged = office.receive(&Notice::new(method, sequence, 11).raw());
+        office.judge(forged, standing);
+        claims.insert(0, forged);
+    }
+
+    let meeting = office.meeting(first);
+    assert_eq!(meeting.state, MeetingState::Current);
+    claims.sort_by_key(|id| std::cmp::Reverse(id.0));
+    assert_eq!(meeting.claims, claims);
+    assert!(office.answer(first, Attendance::Accepted).is_ok());
+    // The forged message itself does not claim to have changed anything.
+    let forged = office.meeting(claims[0]);
+    assert_eq!(forged.standing, Standing::NotConfirmed);
+
+    let genuine = office.receive(&Notice::new("REQUEST", 1, 12).raw());
+    office.judge(genuine, Standing::Proven);
+    let by = MeetingState::Replaced { by: genuine };
+    assert_eq!(office.meeting(first).state, by);
+}
+
+#[test]
+fn without_any_proof_only_a_contradicted_change_is_left_out() {
+    let office = Office::new();
+    let first = office.receive(&Notice::new("REQUEST", 0, 10).raw());
+    let forged = office.receive(&Notice::new("CANCEL", 9, 11).raw());
+    office.judge(forged, Standing::Contradicted);
+    assert_eq!(office.meeting(first).state, MeetingState::Current);
+    assert_eq!(office.meeting(first).claims, [forged]);
 }
 
 #[test]

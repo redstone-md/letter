@@ -1,6 +1,8 @@
 use std::collections::HashSet;
 
-use letter_core::{Address, Attendance, CalendarMethod, MeetingNote, MessageContent};
+use letter_core::{
+    Address, Attendance, CalendarMethod, FactRecord, MeetingNote, MessageContent, Standing,
+};
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
 use super::{MailStore, contents::content_of, rows::role_code};
@@ -14,8 +16,10 @@ use crate::domain::{
 /// So many messages about one meeting are looked at, the newest first.
 const MAX_VERSIONS: i64 = 500;
 
+/// `?1` is the kind of the line with the standing.
 const COLUMNS: &str = "n.message, n.method, n.occurrence, n.sequence,
-    COALESCE(n.stamp, m.sent_at) AS stamp, n.organiser, n.sender, m.outgoing";
+    COALESCE(n.stamp, m.sent_at) AS stamp, n.organiser, n.sender, m.outgoing,
+    (SELECT value FROM facts WHERE message = n.message AND kind = ?1 LIMIT 1) AS standing";
 
 impl MailStore {
     /// What the mail of the account says about the meeting that a message
@@ -28,9 +32,9 @@ impl MailStore {
             .prepare_cached(&format!(
                 "SELECT {COLUMNS}, n.uid, m.account FROM meetings n
                  JOIN messages m ON m.id = n.message
-                 WHERE n.message = ?1 AND n.method <> 1 ORDER BY n.position LIMIT 1"
+                 WHERE n.message = ?2 AND n.method <> 1 ORDER BY n.position LIMIT 1"
             ))?
-            .query_row([id.0], |row| {
+            .query_row(params![FactRecord::STANDING, id.0], |row| {
                 let uid: String = row.get("uid")?;
                 Ok((version(row)?, uid, row.get::<_, i64>("account")?))
             })
@@ -41,11 +45,12 @@ impl MailStore {
         let versions: Vec<MeetingVersion> = connection
             .prepare_cached(&format!(
                 "SELECT {COLUMNS} FROM meetings n JOIN messages m ON m.id = n.message
-                 WHERE n.uid = ?1 AND m.account = ?2 AND n.message <> ?3 AND m.role <> ?4
-                 ORDER BY m.sent_at DESC, n.message DESC LIMIT ?5"
+                 WHERE n.uid = ?2 AND m.account = ?3 AND n.message <> ?4 AND m.role <> ?5
+                 ORDER BY m.sent_at DESC, n.message DESC LIMIT ?6"
             ))?
             .query_map(
                 params![
+                    FactRecord::STANDING,
                     uid,
                     account,
                     id.0,
@@ -61,8 +66,7 @@ impl MailStore {
         let (own_answer, guests) = answers_in(&connection, &uid, &asked, &answers)?;
         let mut single_dates: Vec<MessageId> = Vec::new();
         for other in &invitations {
-            let is_single = asked.occurrence.is_none() && other.occurrence.is_some();
-            if is_single && !single_dates.contains(&other.message) {
+            if asked.has_date(other) && !single_dates.contains(&other.message) {
                 single_dates.push(other.message);
             }
         }
@@ -71,6 +75,11 @@ impl MailStore {
             own_answer,
             guests,
             single_dates,
+            standing: asked.standing,
+            claims: asked
+                .claims(&invitations)
+                .map(|other| other.message)
+                .collect(),
         }))
     }
 }
@@ -123,6 +132,11 @@ fn version(row: &Row<'_>) -> rusqlite::Result<MeetingVersion> {
         organiser: row.get("organiser")?,
         sender: row.get("sender")?,
         is_own: row.get("outgoing")?,
+        // A message that was not analysed yet proves nothing.
+        standing: row
+            .get::<_, Option<String>>("standing")?
+            .and_then(|word| Standing::from_word(&word))
+            .unwrap_or(Standing::NotConfirmed),
     })
 }
 

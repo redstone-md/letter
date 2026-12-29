@@ -55,7 +55,7 @@ const MOST_REPEATED: usize = 10;
 impl Triage {
     /// Raised with every change of a rule, a word list or a mask, so that
     /// stored places can be computed again.
-    pub const RULE_VERSION: u32 = 7;
+    pub const RULE_VERSION: u32 = 13;
 
     pub fn new(
         language: Arc<dyn LanguageRules>,

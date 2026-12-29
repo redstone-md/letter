@@ -3,10 +3,10 @@
 use std::{cell::Cell, sync::Arc};
 
 use letter_accounts::{Account, Endpoint, OwnAddress, Security};
-use letter_core::Attendance;
+use letter_core::{Attendance, FactRecord, Standing};
 use letter_mail::{
-    AnswerError, FolderRole, Invitations, MailStore, Meeting, MeetingAnswer, MessageId,
-    MessageState, MimeParser, OutgoingMail, ReadStage,
+    AnalysisRecord, AnswerError, FolderRole, Invitations, MailStore, Meeting, MeetingAnswer,
+    MessageId, MessageState, MimeParser, OutgoingMail, ReadStage,
 };
 
 pub const ORGANISER: &str = "md@example.com";
@@ -59,6 +59,20 @@ impl Office {
             .expect("a new message");
         self.store.save_source(id, raw).expect("a stored source");
         id
+    }
+
+    /// Stores what the analysis found out about the sender.
+    pub fn judge(&self, id: MessageId, standing: Standing) {
+        let record = FactRecord {
+            kind: FactRecord::STANDING.into(),
+            value: standing.word().into(),
+            source: None,
+        };
+        let analysis = AnalysisRecord {
+            records: vec![record],
+            ..AnalysisRecord::default()
+        };
+        self.store.save_analysis(id, &analysis).expect("a store");
     }
 
     pub fn meeting(&self, id: MessageId) -> Meeting {

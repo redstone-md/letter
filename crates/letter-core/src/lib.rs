@@ -26,6 +26,7 @@ pub use mail::{
     place::Place,
     public_provider::is_public_provider,
     signs::{is_invisible, shapes_letters},
+    standing::Standing,
     text::{Alternative, AlternativeKind, Link, Section, SectionKind, SourceRange, TextPart},
     trace::{Hop, SignatureCheck, SignatureVerdict, TraceLine},
 };

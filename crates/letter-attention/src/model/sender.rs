@@ -1,18 +1,5 @@
+pub use letter_core::Standing;
 use serde::{Deserialize, Serialize};
-
-/// Whether the visible sender is the real one. Never shown as danger or as
-/// praise.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Standing {
-    /// DKIM or SPF passed and belongs to the visible domain.
-    Proven,
-    /// There is no usable result. This is not "failed".
-    NotConfirmed,
-    /// More than one From, results that disagree with it, or a sender who was
-    /// proven before and is not now.
-    Contradicted,
-}
 
 /// What a standing rests on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
