@@ -56,7 +56,11 @@ impl Composer {
             .flex_col()
             .flex_none()
             .gap(dp(8.))
-            .child(Self::row(&t!("compose.sender"), self.sender.clone(), cx))
+            .child(Self::row(
+                &t!("compose.sender"),
+                self.tools.sender.clone(),
+                cx,
+            ))
             .child(to.children(more))
             .when(self.has_copies, |this| {
                 this.child(Self::row(&t!("compose.cc"), self.cc.clone(), cx))
@@ -101,8 +105,8 @@ impl Composer {
     }
 
     fn note(&self, cx: &Context<Self>) -> Div {
-        let stays_here = self.files.read(cx).total() > LARGEST_UPLOAD as u64;
-        let keeper = self.keeper.read(cx);
+        let stays_here = self.tools.files.read(cx).total() > LARGEST_UPLOAD as u64;
+        let keeper = self.tools.keeper.read(cx);
         let (saved_at, has_failed) = (keeper.saved_at, keeper.has_failed);
         let saved = saved_at.map_or_else(
             || t!("compose.keeps"),
@@ -130,7 +134,7 @@ impl Composer {
 
     fn foot(&self, cx: &Context<Self>) -> Div {
         let is_blank = self.letter(cx).is_none_or(|letter| letter.is_blank());
-        let is_held = self.review.read(cx).has_lines();
+        let is_held = self.tools.review.read(cx).has_lines();
         let label = if is_held {
             t!("compose.send_anyway")
         } else {
@@ -155,7 +159,7 @@ impl Composer {
             .flex_none()
             .items_center()
             .gap(dp(8.))
-            .child(attach_button(&self.files))
+            .child(attach_button(&self.tools.files))
             .child(writing_tools(&self.body, cx))
             .when(!is_blank, |this| this.child(delete))
             .child(div().flex_1())
@@ -203,10 +207,10 @@ impl Composer {
 
 impl Render for Composer {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let has_files = !self.files.read(cx).is_empty();
-        let has_lines = self.review.read(cx).has_lines();
+        let has_files = !self.tools.files.read(cx).is_empty();
+        let has_lines = self.tools.review.read(cx).has_lines();
         let part = |part: AnyElement| div().flex_none().child(part);
-        let surface = accept_files(div(), &self.files, cx);
+        let surface = accept_files(div(), &self.tools.files, cx);
         // From every field, also from those that take Enter for themselves.
         let send = cx.listener(|this, _: &Submit, window: &mut Window, cx| {
             if window.modifiers().secondary(cx) {
@@ -214,7 +218,7 @@ impl Render for Composer {
                 this.send(cx);
             }
         });
-        paste_files(surface, &self.files)
+        paste_files(surface, &self.tools.files)
             .key_context(CONTEXT)
             .capture_action(send)
             .on_action(cx.listener(Self::skip_link))
@@ -241,12 +245,12 @@ impl Render for Composer {
             .child(self.head(cx))
             .child(self.page(cx))
             .when(has_files, |this| {
-                this.child(part(self.files.clone().into_any_element()))
+                this.child(part(self.tools.files.clone().into_any_element()))
             })
             .when(has_lines, |this| {
-                this.child(part(self.review.clone().into_any_element()))
+                this.child(part(self.tools.review.clone().into_any_element()))
             })
-            .child(part(self.after.clone().into_any_element()))
+            .child(part(self.tools.after.clone().into_any_element()))
             .child(self.foot(cx))
     }
 }

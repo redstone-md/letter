@@ -6,8 +6,7 @@ use rust_i18n::t;
 
 use super::{Answer, Place};
 use crate::{
-    mail::writing::{FoldedOriginal, OriginalAct},
-    session::writing::LetterFile,
+    mail::writing::{Editor, FoldedOriginal},
     shared::{
         palette::Palette,
         ui::{IconName, TypeScale, dp, icon, inner_ring},
@@ -18,7 +17,7 @@ impl Answer {
     /// The signature follows the address that the answer leaves from.
     pub(super) fn follow_sender(&mut self, cx: &mut Context<Self>) {
         if self.place == Place::Reader {
-            let sender = self.sender.read(cx).address(cx);
+            let sender = self.tools.sender.read(cx).address(cx);
             let usual = self.session.read(cx).signature_of(&sender);
             self.signature.follow(usual, cx);
         }
@@ -44,7 +43,7 @@ impl Answer {
         let original = original.and_then(|base| base.draft.original.as_ref());
         let original = original.map(|original| {
             let this = cx.entity().downgrade();
-            FoldedOriginal::new(original, self.shows_original, move |act, _, cx| {
+            FoldedOriginal::new(original, self.tools.shows_original, move |act, _, cx| {
                 this.update(cx, |this, cx| this.change_original(act, cx))
                     .ok();
             })
@@ -101,19 +100,5 @@ impl Answer {
             .shows_signature
             .then(|| div().pl(dp(22.)).child(self.signature.field().clone()));
         div().flex().flex_col().child(fold).children(field)
-    }
-
-    fn change_original(&mut self, act: OriginalAct, cx: &mut Context<Self>) {
-        if act == OriginalAct::Fold {
-            self.shows_original = !self.shows_original;
-            return cx.notify();
-        }
-        let base = self.base.as_mut();
-        if base.is_some_and(|base| act.change(&mut base.draft.original)) {
-            let mut files = self.files.read(cx).files();
-            files.retain(LetterFile::is_attached);
-            self.files.update(cx, |tray, cx| tray.fill(files, cx));
-            self.keep(cx);
-        }
     }
 }

@@ -49,7 +49,7 @@ impl Answer {
                 div()
                     .flex_none()
                     .max_w(gpui::relative(0.62))
-                    .child(self.sender.clone()),
+                    .child(self.tools.sender.clone()),
             )
             .child(
                 div()
@@ -78,7 +78,7 @@ impl Answer {
     }
 
     fn send_button(&self, is_ready: bool, cx: &Context<Self>) -> gpui::AnyElement {
-        let is_held = self.review.read(cx).has_lines() && is_ready;
+        let is_held = self.tools.review.read(cx).has_lines() && is_ready;
         if self.place == Place::Chat && !is_held {
             return IconButton::new("send-chat", IconName::Send, t!("action.send"))
                 .on_click(cx.listener(|this, _, _, cx| this.send(cx)))
@@ -101,14 +101,14 @@ impl Answer {
 
 impl Render for Answer {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let has_files = !self.files.read(cx).is_empty();
+        let has_files = !self.tools.files.read(cx).is_empty();
         let has_letter = !self.is_empty(cx);
         let is_ready = self.is_ready(cx);
         let is_chat = self.place == Place::Chat;
         let is_writing = has_letter || gpui::Focusable::focus_handle(self, cx).is_focused(window);
         let shows_head = is_chat || is_writing;
-        let has_lines = self.review.read(cx).has_lines() && has_letter;
-        let surface = accept_files(div(), &self.files, cx);
+        let has_lines = self.tools.review.read(cx).has_lines() && has_letter;
+        let surface = accept_files(div(), &self.tools.files, cx);
         // Also from a button or a chip.
         let send = cx.listener(|this, _: &Submit, window: &mut Window, cx| {
             if window.modifiers().secondary(cx) {
@@ -116,7 +116,7 @@ impl Render for Answer {
                 this.send(cx);
             }
         });
-        paste_files(surface, &self.files)
+        paste_files(surface, &self.tools.files)
             .key_context(CONTEXT)
             .capture_action(send)
             .w_full()
@@ -125,17 +125,17 @@ impl Render for Answer {
             .items_end()
             .gap(dp(8.))
             .when(shows_head, |this| this.child(self.head(cx)))
-            .when(has_lines, |this| this.child(self.review.clone()))
+            .when(has_lines, |this| this.child(self.tools.review.clone()))
             .when(has_letter, |this| {
-                this.child(div().w_full().child(self.after.clone()))
+                this.child(div().w_full().child(self.tools.after.clone()))
             })
             .when(is_writing, |this| this.children(self.below(cx)))
             .when(has_files, |this| {
-                this.child(div().w_full().child(self.files.clone()))
+                this.child(div().w_full().child(self.tools.files.clone()))
             })
             .map(|this| {
                 let tools = div().flex().items_center().gap(dp(2.));
-                let tools = tools.child(attach_button(&self.files));
+                let tools = tools.child(attach_button(&self.tools.files));
                 if !is_writing || is_chat {
                     let send = self.send_button(is_ready, cx);
                     return this.child(tools).child(self.field()).child(send);

@@ -8,7 +8,7 @@ use letter_mail::{AnswerTo, MessageId};
 
 use super::{Answer, Place};
 use crate::{
-    mail::writing::Reason,
+    mail::writing::{Editor, Reason},
     session::{
         ModuleOutput, Session,
         writing::{FollowUp, Letter, Prepared, Slot, Waiting},
@@ -23,7 +23,9 @@ impl Answer {
             self.take_suggestion(cx);
             return self.catch_up(cx);
         }
-        self.keeper.update(cx, |keeper, cx| keeper.leave(None, cx));
+        self.tools
+            .keeper
+            .update(cx, |keeper, cx| keeper.leave(None, cx));
         self.conversation.clone_from(&conversation);
         // The text stays while its mail fades away.
         if conversation.is_none() {
@@ -37,7 +39,9 @@ impl Answer {
     fn begin_anew(&mut self, cx: &mut Context<Self>) {
         self.base = None;
         self.prepared = None;
-        self.sender.update(cx, |sender, cx| sender.reset(None, cx));
+        self.tools
+            .sender
+            .update(cx, |sender, cx| sender.reset(None, cx));
         self.begin_next(cx);
     }
 
@@ -45,13 +49,17 @@ impl Answer {
     /// one went to, and from which address, stands until that mail is read
     /// again.
     pub(super) fn begin_next(&mut self, cx: &mut Context<Self>) {
-        self.turn += 1;
-        (self.shows_signature, self.shows_original) = (false, false);
+        self.tools.turn += 1;
+        (self.shows_signature, self.tools.shows_original) = (false, false);
         self.to = self.usual();
         self.fill("", Vec::new(), cx);
-        self.keeper.update(cx, |keeper, _| drop(keeper.take()));
-        self.after.update(cx, |after, cx| after.reset(None, cx));
-        self.review.update(cx, |review, cx| review.reset(cx));
+        self.tools
+            .keeper
+            .update(cx, |keeper, _| drop(keeper.take()));
+        self.tools
+            .after
+            .update(cx, |after, cx| after.reset(None, cx));
+        self.tools.review.update(cx, |review, cx| review.reset(cx));
         self.prepare(cx);
     }
 
@@ -155,14 +163,17 @@ impl Answer {
 
     fn take_prepared(&mut self, prepared: Prepared, cx: &mut Context<Self>) {
         let reason = Reason::of_answer(prepared.around.written_to.clone());
-        self.sender
+        self.tools
+            .sender
             .update(cx, |sender, cx| sender.explain(reason, cx));
         let (case, answers) = (prepared.case, prepared.answers.clone());
-        self.after.update(cx, |after, cx| {
+        self.tools.after.update(cx, |after, cx| {
             after.concern(case, Some(Waiting::Mail(answers)), cx);
         });
         let around = prepared.around.clone();
-        self.review.update(cx, |review, _| review.around = around);
+        self.tools
+            .review
+            .update(cx, |review, _| review.around = around);
         if self.base.is_none() || self.is_empty(cx) {
             self.base = Some(self.begun_with(&prepared, cx));
             self.show_signature(cx);
@@ -184,7 +195,8 @@ impl Answer {
             draft.signature = Some(String::new());
         }
         let pictures = quote.map(|quote| quote.pictures.clone());
-        self.files
+        self.tools
+            .files
             .update(cx, |tray, _| tray.pass_on(pictures.unwrap_or_default()));
         Letter {
             account: prepared.account.clone(),
@@ -203,7 +215,9 @@ impl Answer {
             let account = self.session.read(cx).account(&letter.account)?;
             Some(account.address.clone())
         });
-        self.sender.update(cx, |sender, cx| sender.reset(from, cx));
+        self.tools
+            .sender
+            .update(cx, |sender, cx| sender.reset(from, cx));
         let is_to_many = letter.draft.recipients().count() > 1;
         self.to = if is_to_many {
             AnswerTo::All
@@ -213,7 +227,8 @@ impl Answer {
         self.base = Some(letter.clone());
         self.show_signature(cx);
         self.fill(&text, files, cx);
-        self.keeper
+        self.tools
+            .keeper
             .update(cx, |keeper, _| keeper.go_on(letter, slot));
     }
 
@@ -222,12 +237,11 @@ impl Answer {
         let Some(mut letter) = self.letter(cx) else {
             return;
         };
-        let wish = self.after.read(cx).chosen_wish(cx);
+        let wish = self.tools.after.read(cx).chosen_wish(cx);
         letter.follow_up = wish.as_ref().map(FollowUp::written);
-        let known = self.keeper.update(cx, |keeper, _| keeper.take());
-        let slot = known.map_or_else(Slot::default, |(_, slot)| slot);
+        let slot = self.take_slot(cx);
         let (kept, this) = ((letter.clone(), slot.clone()), cx.entity().downgrade());
-        let turn = self.turn;
+        let turn = self.tools.turn;
         self.session.update(cx, |session, cx| {
             session.open_letter(slot, letter, cx, move |is_open, cx| {
                 this.update(cx, |this, cx| {

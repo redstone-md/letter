@@ -6,7 +6,7 @@ use rust_i18n::t;
 
 use super::Composer;
 use crate::{
-    mail::writing::{Reason, Review},
+    mail::writing::{Editor, Reason, Review},
     session::{
         Page, Session,
         writing::{FollowUp, Letter, Prepared, Slot, Waiting},
@@ -45,11 +45,12 @@ impl Composer {
             let is_begun = session.update(cx, |session, _| session.writing.begun.take());
             self.go_on(letter.clone(), slot.clone(), window, cx);
             if is_begun == Some(id) {
-                self.keeper
+                self.tools
+                    .keeper
                     .update(cx, |keeper, _| keeper.begin(letter, slot));
             }
             if session.read(cx).writing.may_have_arrived(id) {
-                self.review.update(cx, Review::doubt);
+                self.tools.review.update(cx, Review::doubt);
             }
         } else if let Some((letter, slot)) =
             session.update(cx, |session, _| session.writing.to_go_on.take())
@@ -64,7 +65,8 @@ impl Composer {
     }
 
     fn go_on(&mut self, letter: Letter, slot: Slot, window: &mut Window, cx: &mut Context<Self>) {
-        self.keeper
+        self.tools
+            .keeper
             .update(cx, |keeper, _| keeper.go_on(letter.clone(), slot));
         self.show(Some(letter), cx);
         self.focus_first(window, cx);
@@ -72,7 +74,8 @@ impl Composer {
 
     fn leave(&mut self, cx: &mut Context<Self>) {
         let words = t!("drafts.kept").into_owned();
-        self.keeper
+        self.tools
+            .keeper
             .update(cx, |keeper, cx| keeper.leave(Some(words), cx));
         self.session.update(cx, |session, cx| {
             session.writing.in_composer = None;
@@ -82,7 +85,7 @@ impl Composer {
     }
 
     pub(super) fn show(&mut self, letter: Option<Letter>, cx: &mut Context<Self>) {
-        self.turn += 1;
+        self.tools.turn += 1;
         let draft = letter.as_ref().map(|letter| letter.draft.clone());
         let draft = draft.unwrap_or_default();
         let files = letter.as_ref().map(|letter| letter.files.clone());
@@ -93,10 +96,14 @@ impl Composer {
             .as_ref()
             .and_then(|letter| letter.follow_up.as_deref());
         let wish = wish.and_then(FollowUp::read);
-        self.sender.update(cx, |sender, cx| sender.reset(from, cx));
-        self.after.update(cx, |after, cx| after.reset(wish, cx));
-        self.review.update(cx, |review, cx| review.reset(cx));
-        self.shows_original = false;
+        self.tools
+            .sender
+            .update(cx, |sender, cx| sender.reset(from, cx));
+        self.tools
+            .after
+            .update(cx, |after, cx| after.reset(wish, cx));
+        self.tools.review.update(cx, |review, cx| review.reset(cx));
+        self.tools.shows_original = false;
         self.has_copies = false;
         self.signature.clear(cx);
         let (subject, body) = (draft.subject.clone(), draft.body.clone());
@@ -113,7 +120,8 @@ impl Composer {
             field.place_cursor(0);
         });
         self.body.update(cx, |field, cx| field.set_text(&body, cx));
-        self.files
+        self.tools
+            .files
             .update(cx, |tray, cx| tray.fill(files.unwrap_or_default(), cx));
         if let Some(key) = answers {
             let this = cx.entity().downgrade();
@@ -136,12 +144,14 @@ impl Composer {
             return;
         }
         let reason = Reason::of_answer(prepared.around.written_to.clone());
-        self.sender
+        self.tools
+            .sender
             .update(cx, |sender, cx| sender.explain(reason, cx));
-        self.after.update(cx, |after, cx| {
+        self.tools.after.update(cx, |after, cx| {
             after.concern(prepared.case, Some(Waiting::Mail(prepared.answers)), cx);
         });
-        self.review
+        self.tools
+            .review
             .update(cx, |review, _| review.around = prepared.around);
         self.keep(cx);
     }
@@ -163,9 +173,10 @@ impl Composer {
     pub(super) fn follow_sender(&mut self, cx: &mut Context<Self>) {
         let first = self.to.read(cx).people(cx);
         let first = first.first().map(|person| person.email.clone());
-        self.sender
+        self.tools
+            .sender
             .update(cx, |sender, cx| sender.follow_recipient(first, cx));
-        let sender = self.sender.read(cx).address(cx);
+        let sender = self.tools.sender.read(cx).address(cx);
         let session = self.session.read(cx);
         let signature = session.signature_of(&sender);
         let account = session.account_with(&sender);
@@ -182,7 +193,8 @@ impl Composer {
             .is_none_or(|letter| letter.answers.is_none());
         if is_new {
             let waiting = (copies == Some(SentCopies::ByLetter)).then_some(Waiting::Letter);
-            self.after
+            self.tools
+                .after
                 .update(cx, |after, cx| after.concern(None, waiting, cx));
         }
         self.signature.follow(signature, cx);
