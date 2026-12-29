@@ -1,7 +1,8 @@
 //! Memory that the program does not need any more goes back to the system.
 
 /// The allocator of glibc keeps what the first reading of a mailbox needed for
-/// as long as the program runs, and it runs all day.
+/// as long as the program runs, and it runs all day. The feature `override` of
+/// the crate takes it away from SQLite and other C libraries as well.
 #[cfg(target_os = "linux")]
 #[global_allocator]
 static MEMORY: mimalloc::MiMalloc = mimalloc::MiMalloc;
