@@ -28,6 +28,9 @@ const VERY_FAR: i64 = 8;
 /// "2 errors" and then none is no exception, "340 paid out" and then nothing
 /// is one, in thousandths.
 const WORTH_MISSING: i64 = 10_000;
+/// "0 receipts cancelled" and then 214 is an exception after a single mail, in
+/// thousandths. A counter that begins comes to a dozen.
+const FROM_NOTHING: i64 = 100_000;
 /// So many times above or below everything usual is far away.
 const FAR: i64 = 4;
 /// From here on the least and the greatest value may be exceptions.
@@ -121,6 +124,9 @@ fn is_far_from_few(value: i64, sorted: &[i64]) -> bool {
     let (Some(&least), Some(&most)) = (sorted.first(), sorted.last()) else {
         return false;
     };
+    if least == 0 && most <= ONE && value >= FROM_NOTHING {
+        return true;
+    }
     if sorted.len() < FEW || least < 0 || most > least.saturating_mul(ALIKE) {
         return false;
     }

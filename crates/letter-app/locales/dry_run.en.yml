@@ -98,6 +98,7 @@ dry_run:
     first_seen: "Notices seen for the first time"
     new_people: "New people"
     new_services: "New services"
+    unnoticed: "Known senders, nothing stood out"
     bulk_mail: "Newsletters that ask for something"
     alone: "On a line of its own"
   reasons:

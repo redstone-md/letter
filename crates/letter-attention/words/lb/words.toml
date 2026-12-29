@@ -332,6 +332,7 @@ counted = [
 numbering = ["nr", "nummer", "id"]
 half_to = ["hallef"]
 no = ["net", "keen", "kee", "keng", "kengen", "kengem", "kenger", "ni", "nimools", "näischt", "ouni", "weder", "statt", "nit"]
+joining = ["an", "a"]
 helper = [
   "gëtt", "ginn", "gi", "gouf", "goufen", "goufe", "ass", "sinn", "si", "war", "waren", "bleift", "nach", "bis", "elo", "automatesch", "aktuell", "en", "e", "eng", "engen", "den", "de", "dat", "d", "der", "dem", "är", "ären", "äre", "ze", "méi", "et", "dovun", "vun", "vum", "eis", "direkt", "och", "huet", "hunn", "hu", "ëmmer", "wannechgelift", "keng", "laanger",
 ]

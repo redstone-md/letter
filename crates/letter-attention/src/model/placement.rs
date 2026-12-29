@@ -47,4 +47,8 @@ pub enum UnclearGroup {
     BulkMail,
     NewPeople,
     NewServices,
+    /// "6 mails of senders you know, nothing stands out": in a language whose
+    /// words may not judge alone, when neither they nor the numbers, the habit
+    /// of the sender or the second reader point to anything.
+    Unnoticed,
 }

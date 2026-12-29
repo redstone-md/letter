@@ -132,6 +132,10 @@ group:
     one: "%{count} new service wrote"
     few: "%{count} new services wrote"
     many: "%{count} new services wrote"
+  unnoticed:
+    one: "%{count} mail from a sender you know, nothing stood out"
+    few: "%{count} mails from senders you know, nothing stood out"
+    many: "%{count} mails from senders you know, nothing stood out"
 unclear:
   position: "%{index} of %{total}"
   finish:

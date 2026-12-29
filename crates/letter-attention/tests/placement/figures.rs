@@ -55,6 +55,18 @@ fn few_values_show_only_the_clearest_exception() {
     assert!(!is_odd(&unlike.deliver(&report(7, "900.0"))));
 }
 
+/// "Failed logins: 0", twice, and then 214.
+#[test]
+fn hundreds_after_nothing_are_odd_from_the_second_mail_on() {
+    for nothing in 1..=3 {
+        let after = world_after(&["0"; 3][..nothing]);
+        assert!(is_odd(&after.deliver(&report(7, "214"))));
+    }
+    for (earlier, now) in [("0", "12"), ("3", "214")] {
+        assert!(!is_odd(&world_after(&[earlier]).deliver(&report(7, now))));
+    }
+}
+
 #[test]
 fn values_that_jump_show_nothing() {
     let jumping = ["1.0", "90.0", "12.0", "300.0", "4.0", "55.0"];

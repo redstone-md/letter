@@ -1,6 +1,8 @@
 //! Mail in a language whose words may not judge alone, and what lets it pass.
 
-use letter_attention::{Act, Look, Place, Placement, Rule, SecondOpinion, Standing, Target};
+use letter_attention::{
+    Act, Look, Place, Placement, Rule, SecondOpinion, Standing, Target, UnclearGroup,
+};
 use letter_core::{MessageContent, SourceRange, TextPart};
 
 use crate::{
@@ -146,4 +148,13 @@ fn neither_people_nor_unknown_languages_pass() {
     let deaf = world(-9.0);
     *deaf.words.is_deaf.lock().expect("words") = true;
     assert_eq!(last(&deaf, &[USUAL; 6]).place, Place::Unclear);
+}
+
+/// Rows for every ordinary notice would bury the one that matters.
+#[test]
+fn only_what_somebody_noticed_has_a_line_of_its_own() {
+    let texts = [USUAL, USUAL, "Ihr Heft liegt bereit."];
+    let group = |weight: f32| last(&world(weight), &texts).group;
+    assert_eq!(group(-1.0), Some(UnclearGroup::Unnoticed));
+    assert!(matches!(group(3.0), Some(UnclearGroup::Text(_))));
 }

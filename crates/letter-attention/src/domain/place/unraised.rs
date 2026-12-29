@@ -33,6 +33,9 @@ pub(super) fn by_decision(context: &Context) -> Option<Decided> {
     match decision.content.act {
         // Whoever only ever sent jokes may need help one day.
         Act::StayVisible if !is_about_text && !context.facts.is_bulk && context.asks() => None,
+        // Nobody can say that the new words of another language ask for nothing.
+        Act::StayVisible if context.decisions.is_outgrown() && !context.is_understood => None,
+        Act::StayVisible if context.decisions.is_outgrown() && newsletter::warns(context) => None,
         Act::Spam => Some(Decided::plain(Place::Spam, vec![reason])),
         // It was said about mail with the usual numbers and addresses.
         Act::StayVisible if context.unusual.is_some() => None,

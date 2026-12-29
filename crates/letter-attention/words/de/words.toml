@@ -253,6 +253,8 @@ payment_failed = [
   "(versehentlich|irrtümlich|zu unrecht) ~~ (erstattung|zahlung|gutschrift|geld|betrag|überwiesen|ausgezahlt|doppelt*) ~",
 ]
 demand = [
+  # Short notes leave out who needs it.
+  "^ (brauche|brauchen|bräuchte|bräuchten|benötige|benötigen) ~", "(muss|müssen) ~ (her|einspringen)",
   "(brauchen|benötigen|brauche|benötige|bräuchte|bräuchten|erwarten|erwarte) (wir|ich) ~", "(wir|ich) ~ (brauchen|benötigen|brauche|benötige|bräuchte|bräuchten|erwarten|erwarte|brauch) ~", "damit ~~ (wir|ich) ~~ (können|kann) ~~ (benötigen|brauchen) wir", "{paper} ~~ (bräuchte|bräuchten|brauche|benötige) ich",
   "(beides|das|es|alles) (bräuchte|bräuchten|brauche|brauchen|benötigen) ~", "(fehlt|fehlen) (uns|mir|noch|bislang|bisher) ~", "(fehlt|fehlen) ~ {paper}", "(sie|du|ihr) (müssen|musst|müsst) ~", "(müssen|musst|müsst) (sie|du|ihr) ~", "(vergiss|vergesst|vergessen sie) ~ nicht ~", "sie (sind|werden) ~ (verpflichtet|aufgefordert|gebeten)", "(werden|wird) ~~ (aufgefordert|gebeten)",
   "ich ~ bitte sie ~", "ich bitte ~ (um|sie|dich|euch) ~", "(wir|ich) ~ (bitten|bitte|ersuchen|ersuche|fordern|fordere) ~ (um|sie|dich|euch) ~", "(ersuchen|bitten) wir ~ (um|sie) ~", "mit der bitte um ~", "(um|wird um) ~~ wird gebeten", "bittet ~ (sie|dich|euch|um) ~",
@@ -494,6 +496,7 @@ no = [
   "nicht", "kein*", "nie", "niemals", "nichts", "ohne", "weder", "statt", "keinesfalls",
   "nich", "nix", "ned",
 ]
+joining = ["und"]
 helper = [
   "wird", "werden", "wurde", "wurden", "ist", "sind", "war", "waren", "sein", "worden", "bleibt", "noch", "bisher", "automatisch", "derzeit", "aktuell", "ein", "eine", "einen", "einer", "der", "die", "das", "den", "dem", "des", "ihr", "ihre", "ihren", "ihrem", "ihrer", "zu", "bitte", "mehr", "es", "sie", "davon", "von", "uns", "direkt", "auch", "sonst", "hat", "haben",
 ]

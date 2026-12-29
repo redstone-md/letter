@@ -103,6 +103,24 @@ fn a_demand_of_a_machine_stays_a_demand() {
 }
 
 /// A set phrase speaks for itself, not for the threat before the comma.
+/// "I cannot come" stands on its own line and denies nothing in the next one.
+#[test]
+fn somebody_who_is_ill_still_needs_a_replacement() {
+    for text in [
+        "Hallo,\nich bin krank und schaffe es nicht\nwir brauchen bis Montag Ersatz\nLena",
+        "Hallo, ich bin krank, wir brauchen bis Montag Ersatz und ich komme nicht. Lena",
+        "Dobrý den,\njsem nemocná a nepřijdu\npotřebujeme do pondělí náhradu\nLena",
+    ] {
+        let facts = read(plain("Krank", text));
+        assert_eq!(deadlines(&facts).len(), 1, "{text}");
+        assert!(
+            labels(&facts).contains("ask"),
+            "{text}: {:?}",
+            labels(&facts)
+        );
+    }
+}
+
 #[test]
 fn a_set_phrase_hides_only_what_belongs_to_it() {
     let labels = |text: &str| labels(&read(plain("Your account", text)));
