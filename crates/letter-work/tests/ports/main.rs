@@ -11,3 +11,4 @@ mod reach;
 mod recovery;
 mod snapshots;
 mod support;
+mod upgrades;
