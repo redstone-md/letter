@@ -34,3 +34,25 @@ fn a_case_names_what_happens_and_not_the_condition() {
     let words = case.content.consequence.expect("a consequence").text;
     assert!(words.contains("вимкнено"), "{words}");
 }
+
+/// The server may delete any of them, however many are newer.
+#[test]
+fn the_oldest_undecided_mail_is_not_forgotten_when_copies_are_fetched() {
+    let bench = Bench::new();
+    let desk = bench.start();
+    let number = 1100;
+    for minutes in 1..=number {
+        let subject = format!("Ticket {}", 1000 + minutes);
+        bench.store_as(false, HOST, &subject, TICKET, TimeDelta::minutes(minutes));
+    }
+    let account = AccountId::from_address(ME);
+    let undecided = desk.intake.keeper().missing(&account, 2000);
+    let undecided = undecided.expect("read");
+    assert_eq!(
+        (undecided.first.len(), undecided.count),
+        (number as usize, number as usize)
+    );
+
+    let few = desk.intake.keeper().missing(&account, 10).expect("read");
+    assert_eq!((few.first.len(), few.count), (10, number as usize));
+}

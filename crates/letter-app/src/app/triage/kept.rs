@@ -5,7 +5,9 @@ use std::sync::Arc;
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::AccountId;
 use letter_attention::{KeptCopies, KeptCopy, Place, PortError};
-use letter_mail::{FolderRole, MailScope, MailStore, MessageId, PendingMessage, ReadStage};
+use letter_mail::{
+    FolderRole, ListCursor, MailScope, MailStore, MessageId, PendingMessage, ReadStage,
+};
 use letter_work::WorkStore;
 
 /// Above this size only the beginning is kept, which has the text.
@@ -15,8 +17,8 @@ const BEGINNING: usize = 1024 * 1024;
 const SETTLED_STAYS: TimeDelta = TimeDelta::days(30);
 /// Providers empty spam and trash after this time.
 const PROVIDER_EMPTIES: TimeDelta = TimeDelta::days(30);
-/// Undecided messages of one account and place that are looked at.
-const LOOKED_AT: usize = 1000;
+/// Rows of a list that are read at once.
+const PAGE: usize = 1000;
 
 pub struct Keeper {
     store: Arc<MailStore>,
@@ -71,25 +73,31 @@ impl Keeper {
         Ok(())
     }
 
-    /// Undecided messages of an account that have no copy yet, the newest
-    /// first. The server still has them.
-    pub fn missing(&self, account: &AccountId, limit: usize) -> Result<Vec<MessageId>, PortError> {
-        let mut missing = Vec::new();
-        for place in [Place::NeedsMe, Place::Unclear, Place::Later] {
+    /// Undecided messages of an account that have no copy yet, while the server
+    /// still has them: open cases first, then the newest of each place. All of
+    /// them are looked at, however old they are.
+    pub fn missing(&self, account: &AccountId, limit: usize) -> Result<Missing, PortError> {
+        let mut missing = Missing::default();
+        for place in [Place::NeedsMe, Place::Later, Place::Unclear] {
             let scope = MailScope::Place {
                 account: Some(account.clone()),
                 place,
             };
-            let rows = self
-                .store
-                .list(&scope, LOOKED_AT)
-                .map_err(PortError::unavailable)?;
-            for row in rows.iter().filter(|row| row.state.uid.is_some()) {
-                if missing.len() >= limit {
-                    return Ok(missing);
+            let mut below = None;
+            loop {
+                let rows = self.store.list_below(&scope, below, PAGE);
+                let rows = rows.map_err(PortError::unavailable)?;
+                for row in rows.iter().filter(|row| row.state.uid.is_some()) {
+                    if !self.work.has(&row.key)? {
+                        missing.count += 1;
+                        if missing.first.len() < limit {
+                            missing.first.push(row.id);
+                        }
+                    }
                 }
-                if !self.work.has(&row.key)? {
-                    missing.push(row.id);
+                below = rows.last().map(ListCursor::below);
+                if rows.len() < PAGE {
+                    break;
                 }
             }
         }
@@ -99,6 +107,13 @@ impl Keeper {
     pub fn clean_up(&self, now: DateTime<Utc>) -> Result<usize, PortError> {
         self.work.clean_up(now)
     }
+}
+
+/// Undecided mail without a copy.
+#[derive(Debug, Default)]
+pub struct Missing {
+    pub first: Vec<MessageId>,
+    pub count: usize,
 }
 
 fn server_deletes_at(message: &PendingMessage) -> Option<DateTime<Utc>> {

@@ -12,7 +12,7 @@ use super::{Desk, DeskEvent, Fault};
 use crate::app::gateway::MailGateway;
 
 /// Copies that are fetched for one account at one check.
-const FETCHED: usize = 50;
+pub const COPIES: usize = 300;
 
 #[derive(Clone)]
 pub struct Crew {
@@ -20,6 +20,8 @@ pub struct Crew {
     pub accounts: Arc<AccountRepository>,
     pub gateway: Arc<dyn MailGateway>,
     pub events: UnboundedSender<DeskEvent>,
+    /// How many copies are fetched for one account at one check.
+    pub copies: usize,
 }
 
 impl Crew {
@@ -32,11 +34,16 @@ impl Crew {
         };
         for account in accounts {
             let id = account.id.clone();
+            let limit = self.copies;
             let missing = self
-                .blocking(move |desk| Ok(desk.intake.keeper().missing(&id, FETCHED)?))
+                .blocking(move |desk| Ok(desk.intake.keeper().missing(&id, limit)?))
                 .await;
-            self.bring_sources(&account, missing.unwrap_or_default())
-                .await;
+            let missing = missing.unwrap_or_default();
+            if missing.count > 0 {
+                let account = &account.address;
+                tracing::info!(%account, count = missing.count, "undecided mail without a copy");
+            }
+            self.bring_sources(&account, missing.first).await;
             self.prove(&account).await;
         }
     }

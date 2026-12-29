@@ -37,7 +37,7 @@ mod unproven;
 pub use balance::Balance;
 pub use caretaker::{Caretaker, DeskEvent, Errand};
 pub use command::{Command, Move, Receipt, Wait};
-pub use crew::Crew;
+pub use crew::{COPIES, Crew};
 pub use decisions::Decisions;
 pub use evidence::{EvidenceMaker, local_zone};
 pub use fault::Fault;

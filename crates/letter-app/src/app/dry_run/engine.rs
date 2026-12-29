@@ -225,3 +225,5 @@ fn note(faults: &mut Vec<String>, event: DeskEvent) {
         faults.push(words);
     }
 }
+            // They would be deleted at the end.
+            copies: 0,

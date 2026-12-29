@@ -1,6 +1,6 @@
 //! The background work on places and cases, one thing after another.
 
-use std::time::Duration;
+use std::{collections::VecDeque, time::Duration};
 
 use chrono::{DateTime, Local, TimeDelta, Utc};
 use letter_accounts::{Account, AccountId};
@@ -65,6 +65,10 @@ pub enum DeskEvent {
 pub struct Caretaker {
     pub(super) crew: Crew,
     errands: mpsc::UnboundedReceiver<Errand>,
+    /// Errands that came and wait for their turn, each once.
+    waiting: VecDeque<Errand>,
+    /// `MINUTE`, except in tests.
+    pub(super) minute: Duration,
     fetching: Option<JoinHandle<()>>,
     /// More waits to be judged than one step does.
     is_behind: bool,
@@ -83,6 +87,8 @@ impl Caretaker {
         Self {
             crew,
             errands,
+            waiting: VecDeque::new(),
+            minute: MINUTE,
             fetching: None,
             is_behind: false,
             rest: Rest::default(),
@@ -96,7 +102,7 @@ impl Caretaker {
     /// Runs until the interface is gone.
     pub async fn run(mut self) {
         self.start().await;
-        let mut minutes = interval(MINUTE);
+        let mut minutes = interval(self.minute);
         minutes.set_missed_tick_behavior(MissedTickBehavior::Delay);
         let mut next_check = Instant::now() + SETTLING;
         while !self.crew.events.is_closed() {
@@ -105,7 +111,10 @@ impl Caretaker {
                 // Judging again comes last and in small steps: what is learnt
                 // about a server or read from it may spare it.
                 biased;
-                errand = self.errands.recv() => match errand {
+                // While history is read, errands come without a pause. What was
+                // put away until a time comes back at that time all the same.
+                _ = minutes.tick() => self.minute().await,
+                errand = self.next_errand() => match errand {
                     Some(Errand::Synced(account)) => self.look_at(account).await,
                     Some(Errand::Changed(account)) => self.judge_anew(account).await,
                     Some(Errand::CatchUp) => self.catch_up().await,
@@ -114,7 +123,6 @@ impl Caretaker {
                 () = desk.store.damaged() => self.mend().await,
                 () = desk.work.damaged() => self.mend_work().await,
                 () = desk.intake.stalled.wait() => self.try_again().await,
-                _ = minutes.tick() => self.minute().await,
                 () = tokio::time::sleep_until(next_check) => {
                     self.check().await;
                     next_check = Instant::now() + HOUR;
@@ -130,6 +138,20 @@ impl Caretaker {
                 }
             }
         }
+    }
+
+    /// An account that was read ten times meanwhile is looked at once.
+    async fn next_errand(&mut self) -> Option<Errand> {
+        if self.waiting.is_empty() {
+            let first = self.errands.recv().await?;
+            self.waiting.push_back(first);
+        }
+        while let Ok(further) = self.errands.try_recv() {
+            if !self.waiting.contains(&further) {
+                self.waiting.push_back(further);
+            }
+        }
+        self.waiting.pop_front()
     }
 
     async fn start(&mut self) {

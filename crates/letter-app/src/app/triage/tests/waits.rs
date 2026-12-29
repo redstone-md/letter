@@ -1,14 +1,23 @@
 //! What was put away returns with its reason and its note (7.10).
 
+use std::{
+    thread::sleep,
+    time::{Duration, Instant},
+};
+
+use letter_accounts::AccountRepository;
 use letter_attention::{ReturnItem, Returns};
 
 use super::{
-    super::{Command, Wait},
+    super::{Caretaker, Command, Crew, Errand, Wait},
     *,
 };
-use crate::session::{
-    attention::BoardReader,
-    attention_state::{CameBackWhy, CaseRow},
+use crate::{
+    app::gateway::LocalGateway,
+    session::{
+        attention::BoardReader,
+        attention_state::{CameBackWhy, CaseRow},
+    },
 };
 
 const EVA: &str = "Eva Novak <eva@new-person.example>";
@@ -85,4 +94,40 @@ fn a_date_that_came_says_so_and_undo_says_nothing() {
         .expect("taken back");
     let rows = bench.open_rows();
     assert!(rows[0].came_back.as_ref().is_none_or(|it| *it == back));
+}
+
+/// While twelve mailboxes are read for the first time, there is always an
+/// errand. What was put away must come back at its time all the same.
+#[test]
+fn a_date_that_came_does_not_wait_for_the_first_reading() {
+    let bench = Bench::new();
+    let desk = bench.start();
+    bench.put_away(&desk, TimeDelta::milliseconds(1500));
+    let home = tempfile::tempdir().expect("a directory");
+    let (errands, inbox) = tokio::sync::mpsc::unbounded_channel();
+    let (events, _told) = futures::channel::mpsc::unbounded();
+    let crew = Crew {
+        desk: Arc::new(desk),
+        accounts: Arc::new(AccountRepository::new(home.path().join("accounts.toml"))),
+        gateway: Arc::new(LocalGateway::new(bench.store.clone())),
+        events,
+        copies: 0,
+    };
+    let mut caretaker = Caretaker::new(crew, inbox);
+    caretaker.minute = Duration::from_millis(100);
+    let running = bench.runtime.spawn(caretaker.run());
+
+    let begin = Instant::now();
+    while !bench.work.waiting().expect("read").is_empty()
+        && begin.elapsed() < Duration::from_secs(20)
+    {
+        for number in 0..12 {
+            let account = AccountId::from_address(&format!("{number}@me.example"));
+            errands.send(Errand::Synced(account)).expect("sent");
+        }
+        sleep(Duration::from_millis(1));
+    }
+
+    assert!(bench.work.waiting().expect("read").is_empty());
+    running.abort();
 }

@@ -15,7 +15,7 @@ use tokio::{sync::mpsc as errands, task::JoinHandle};
 use super::{Session, refreshing::Refreshing};
 use crate::app::{
     presence::FileTrouble,
-    triage::{Caretaker, Crew, DeskEvent, Errand, Fault},
+    triage::{COPIES, Caretaker, Crew, DeskEvent, Errand, Fault},
 };
 
 /// Events that come within this time are shown together.
@@ -73,6 +73,7 @@ impl Session {
             accounts: services.accounts.clone(),
             gateway: services.gateway.clone(),
             events: told,
+            copies: COPIES,
         };
         services.runtime.spawn(Caretaker::new(crew, inbox).run());
         self.sync_tasks.line = Some(Line { synced, errands });
