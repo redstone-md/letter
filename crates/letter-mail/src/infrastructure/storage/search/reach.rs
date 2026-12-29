@@ -1,15 +1,16 @@
 use std::collections::HashMap;
 
-use chrono::DateTime;
+use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
-use rusqlite::{Connection, Row};
+use rusqlite::{Connection, OptionalExtension, Row};
 
 use crate::{
     domain::{
         error::MailError,
+        folder::FolderRole,
         query::{Chip, Content, SearchQuery, SearchReach},
     },
-    infrastructure::storage::ids::date_of,
+    infrastructure::storage::{ids::date_of, rows::role_from_code},
 };
 
 /// Each count takes its rows from an index that holds nothing else.
@@ -18,16 +19,27 @@ const REACH: &str = "SELECT a.id, a.address,
     (SELECT SUM(MAX(f.remote_total - f.synced, 0)) FROM folders f WHERE f.account = a.id),
     (SELECT MIN((SELECT m.id FROM messages m WHERE m.folder = f.id ORDER BY m.id LIMIT 1))
         FROM folders f WHERE f.account = a.id),
-    (SELECT SUM(f.without_text) FROM folders f WHERE f.account = a.id),
-    (SELECT MAX((SELECT m.id FROM messages m
-            WHERE m.folder = f.id AND m.stage = 0 AND m.uid IS NOT NULL
-            ORDER BY m.id DESC LIMIT 1))
-        FROM folders f WHERE f.account = a.id),
     (SELECT COUNT(*) FROM messages m WHERE m.account = a.id AND m.stage IN (1, 2)),
     (SELECT COUNT(*) FROM messages m JOIN folders f ON f.id = m.folder
         WHERE m.is_stand_in = 1 AND f.account = a.id),
     (SELECT COUNT(*) FROM folders f WHERE f.account = a.id AND f.compared_at IS NULL)
     FROM accounts a ORDER BY a.id";
+
+const WITHOUT_TEXT: &str = "SELECT role, SUM(without_text) FROM folders
+    WHERE account = ?1 AND without_text > 0 GROUP BY role ORDER BY 2 DESC, role";
+
+/// The newest message without a text, if no older one has any: then as many are
+/// not newer as lack their text.
+const TEXTS_SINCE: &str = "WITH newest AS (
+        SELECT MAX((SELECT m.id FROM messages m
+            WHERE m.folder = f.id AND m.stage = 0 AND m.uid IS NOT NULL
+            ORDER BY m.id DESC LIMIT 1)) AS id
+        FROM folders f WHERE f.account = ?1 AND f.without_text > 0)
+    SELECT newest.id FROM newest
+    WHERE (SELECT SUM(f.without_text) FROM folders f WHERE f.account = ?1)
+        = (SELECT SUM((SELECT COUNT(*) FROM messages m
+                WHERE m.folder = f.id AND m.id <= newest.id))
+            FROM folders f WHERE f.account = ?1)";
 
 /// What is here of the accounts that the query looks at.
 pub(super) fn reach(
@@ -52,13 +64,41 @@ pub(super) fn reach(
         .query_map([], reach_from_row)?
         .collect::<Result<Vec<_>, _>>()?;
     accounts.retain(|(_, reach)| wanted.is_empty() || wanted.contains(&&reach.account));
-    Ok(accounts
-        .into_iter()
-        .map(|(number, reach)| SearchReach {
+    let complete = |(number, reach)| {
+        let only_headers = only_headers(connection, number)?;
+        let texts_since = if only_headers.is_empty() {
+            None
+        } else {
+            texts_since(connection, number)?
+        };
+        Ok(SearchReach {
             not_analysed: waiting.get(&number).copied().unwrap_or_default(),
+            only_headers,
+            texts_since,
             ..reach
         })
-        .collect())
+    };
+    accounts.into_iter().map(complete).collect()
+}
+
+fn only_headers(
+    connection: &Connection,
+    account: i64,
+) -> Result<Vec<(FolderRole, u64)>, MailError> {
+    let mut statement = connection.prepare_cached(WITHOUT_TEXT)?;
+    let folders = statement.query_map([account], |row| {
+        let role = role_from_code(row.get(0)?);
+        Ok((role, row.get::<_, i64>(1)?.cast_unsigned()))
+    })?;
+    Ok(folders.collect::<Result<_, _>>()?)
+}
+
+fn texts_since(connection: &Connection, account: i64) -> Result<Option<DateTime<Utc>>, MailError> {
+    let newest: Option<i64> = connection
+        .prepare_cached(TEXTS_SINCE)?
+        .query_row([account], |row| row.get(0))
+        .optional()?;
+    Ok(newest.and_then(date_of))
 }
 
 fn reach_from_row(row: &Row<'_>) -> rusqlite::Result<(i64, SearchReach)> {
@@ -76,11 +116,11 @@ fn reach_from_row(row: &Row<'_>) -> rusqlite::Result<(i64, SearchReach)> {
         compared_at: compared_at.and_then(|seconds| DateTime::from_timestamp(seconds, 0)),
         missing: count(3)?,
         oldest: date(4)?,
-        only_headers: count(5)?,
-        texts_since: date(6)?,
-        cut: count(7)?,
-        unreadable: count(8)?,
-        folders_not_compared: count(9)?,
+        only_headers: Vec::new(),
+        texts_since: None,
+        cut: count(5)?,
+        unreadable: count(6)?,
+        folders_not_compared: count(7)?,
         not_analysed: 0,
     };
     Ok((row.get(0)?, reach))

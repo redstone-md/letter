@@ -98,6 +98,8 @@ command:
     never: "%{account} was never read."
     more: "%{count} more are behind."
     texts: "Texts since %{date}, older mail by subject and people."
+    only_headers: "Without their text, by subject and people only: %{folders}."
+    other_folders: "other folders"
     missing:
       one: "%{count} mail is not here yet."
       other: "%{count} mails are not here yet."

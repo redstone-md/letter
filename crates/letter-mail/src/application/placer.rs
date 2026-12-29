@@ -42,16 +42,6 @@ impl Placer {
     /// Places messages one after another on a blocking worker. One that cannot
     /// be analysed stays in Unclear and does not stop the rest. Messages that
     /// disappeared meanwhile are left out of the result.
-    pub async fn place_all(
-        &self,
-        ids: Vec<MessageId>,
-        origin: Origin,
-    ) -> Result<Vec<(MessageId, Place)>, MailError> {
-        let messages = ids.into_iter().map(|id| Fresh { id, raw: None });
-        self.place_fresh(messages.collect(), origin).await
-    }
-
-    /// `place_all` for messages whose source is still at hand.
     pub(crate) async fn place_fresh(
         &self,
         messages: Vec<Fresh>,

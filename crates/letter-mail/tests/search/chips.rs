@@ -157,6 +157,7 @@ fn folders_go_by_the_last_part_of_their_name() {
 
     assert_eq!(archive.subjects("in:škola"), ["Work/Škola"]);
     assert_eq!(archive.subjects("in:work/škola"), ["Work/Škola"]);
+    assert_eq!(archive.subjects("in:skola"), ["Work/Škola"]);
     assert!(archive.find("in:nowhere").messages.is_empty());
 }
 

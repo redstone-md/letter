@@ -2,7 +2,10 @@ use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
 
 use super::Chip;
-use crate::domain::message::{MessageId, MessageSummary};
+use crate::domain::{
+    folder::FolderRole,
+    message::{MessageId, MessageSummary},
+};
 
 /// The first page of an answer, and what it leaves open.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -76,9 +79,11 @@ pub struct SearchReach {
     pub folders_not_compared: u64,
     /// The oldest message that is here.
     pub oldest: Option<DateTime<Utc>>,
-    /// Messages of which only subject, people and date are here.
-    pub only_headers: u64,
-    /// Every later message has its text here; `None` when all of them do.
+    /// So many messages in folders of this kind have only subject, people and
+    /// date here, most first.
+    pub only_headers: Vec<(FolderRole, u64)>,
+    /// Every later message has its text here and no earlier one does. `None`
+    /// when no date parts them.
     pub texts_since: Option<DateTime<Utc>>,
     /// Messages of which only a part of the text is here.
     pub cut: u64,
@@ -90,13 +95,18 @@ pub struct SearchReach {
 }
 
 impl SearchReach {
+    /// All messages of which only subject, people and date are here.
+    pub fn without_text(&self) -> u64 {
+        self.only_headers.iter().map(|(_, count)| count).sum()
+    }
+
     /// Whether everything that was on the server at `compared_at` was searched.
     pub fn is_complete(&self) -> bool {
         self.compared_at.is_some()
             && [
                 self.missing,
                 self.folders_not_compared,
-                self.only_headers,
+                self.without_text(),
                 self.cut,
                 self.unreadable,
                 self.not_analysed,
