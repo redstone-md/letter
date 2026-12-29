@@ -12,6 +12,8 @@ use crate::{domain::demand::Packs, model::language::Language};
 
 /// A word that more languages than this have in common points to none of them.
 const DISTINCT: usize = 2;
+/// More languages than this that know a sentence equally well are no sign.
+const NEIGHBOURS: usize = 4;
 /// Letters of an average word.
 const WORD: usize = 5;
 
@@ -73,6 +75,7 @@ impl<'a> Readers<'a> {
         if self.chosen.iter().any(|own| tally.found(*own) > 0) && tally.hits < 2 {
             return;
         }
+        self.add_better(tally);
         let opinion = self.detector.judge(tally);
         if self.has_one_of(&opinion.likely) && self.knows_one_word(tally) {
             return;
@@ -96,6 +99,25 @@ impl<'a> Readers<'a> {
             fits.retain(|own| self.packs.is_trusted(*own));
         }
         self.add(&fits, false);
+    }
+
+    /// "До петок ни недостига вашиот потпис" shares words with Russian, and
+    /// Macedonian knows more of them. Neighbours may know as many.
+    fn add_better(&mut self, tally: &Tally) {
+        let known = |own: &Language| tally.found(*own);
+        let is_read = |own: &&Language| self.detector.lacks(**own, tally) == 0;
+        let mine = self.chosen.iter().filter(is_read).map(known).max();
+        let others: Vec<Language> = tally
+            .known()
+            .filter(|own| self.detector.lacks(*own, tally) == 0)
+            .filter(|own| mine.is_none_or(|mine| known(own) > mine))
+            .collect();
+        let most = others.iter().map(known).max();
+        let best = others.into_iter().filter(|own| Some(known(own)) == most);
+        let best: Vec<Language> = best.collect();
+        if best.len() <= NEIGHBOURS {
+            self.add(&best, false);
+        }
     }
 
     fn knows_one_word(&self, tally: &Tally) -> bool {
