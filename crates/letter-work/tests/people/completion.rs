@@ -103,6 +103,12 @@ fn a_forgotten_address_returns_when_the_user_writes_again() {
     letters.from("Petr <petr@one.example>", (now - day(0)).num_days());
     assert!(letters.offered("petr").is_empty());
 
+    // Taken back by the user.
+    letters.book.remember(&petr).expect("remembered");
+    assert_eq!(letters.offered("petr"), ["petr@one.example"]);
+    letters.book.forget(&petr).expect("forgotten again");
+    assert!(letters.offered("petr").is_empty());
+
     let tomorrow = (now - day(0)).num_days() + 1;
     letters.to("Petr <petr@one.example>", tomorrow);
     assert_eq!(letters.offered("petr"), ["petr@one.example"]);

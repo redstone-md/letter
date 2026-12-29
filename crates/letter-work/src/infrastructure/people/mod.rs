@@ -70,4 +70,8 @@ impl People for WorkStore {
     fn forget(&self, address: &Address) -> Result<(), PortError> {
         self.write(|work| Book(work).forget(address, Utc::now()))
     }
+
+    fn remember(&self, address: &Address) -> Result<(), PortError> {
+        self.write(|work| Book(work).remember(address))
+    }
 }

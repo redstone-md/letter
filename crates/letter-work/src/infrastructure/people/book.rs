@@ -95,6 +95,14 @@ impl Book<'_> {
         Ok(())
     }
 
+    pub fn remember(&self, address: &Address) -> Result<(), WorkError> {
+        self.0.execute(
+            "UPDATE person_addresses SET forgotten_at = NULL WHERE email = ?1",
+            [key(&address.email)],
+        )?;
+        Ok(())
+    }
+
     pub fn complete(
         &self,
         wanted: &Wanted,

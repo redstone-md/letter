@@ -50,4 +50,7 @@ pub trait People: Send + Sync {
     /// Leaves an address out of the completion until the user writes to it
     /// again. Reading old mail once more does not bring it back.
     fn forget(&self, address: &Address) -> Result<(), PortError>;
+
+    /// Takes `forget` back.
+    fn remember(&self, address: &Address) -> Result<(), PortError>;
 }

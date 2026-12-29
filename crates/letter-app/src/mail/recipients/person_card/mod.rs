@@ -192,19 +192,14 @@ impl PersonCard {
     }
 
     fn forget(&self, cx: &mut Context<Self>) {
-        let (work, address) = (self.work(cx), self.address.clone());
-        self.session.update(cx, |session, cx| {
-            let words = t!("recipients.forgotten", address = address.email).into_owned();
-            session.write_down(
-                move |_| Ok(work.forget(&address)?),
-                cx,
-                move |session, done, cx| {
-                    if done.is_some() {
-                        session.inform(words, cx);
-                    }
-                },
-            );
-        });
+        let (gone, back) = (self.address.clone(), self.address.clone());
+        let words = t!("recipients.forgotten", address = gone.email);
+        self.change(
+            words.into_owned(),
+            move |work| work.forget(&gone),
+            move |work, ()| work.remember(&back),
+            cx,
+        );
         cx.emit(CardEvent::Closed);
     }
 }
