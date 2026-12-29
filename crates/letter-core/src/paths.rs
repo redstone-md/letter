@@ -58,6 +58,11 @@ impl AppPaths {
         self.config.join("accounts.toml")
     }
 
+    /// Texts the user writes again and again.
+    pub fn replies_file(&self) -> PathBuf {
+        self.config.join("replies.toml")
+    }
+
     pub fn themes_dir(&self) -> PathBuf {
         self.config.join("themes")
     }

@@ -6,6 +6,7 @@
 
 mod access;
 mod mail;
+mod network;
 mod paths;
 mod port_error;
 mod toml_file;
@@ -28,6 +29,7 @@ pub use mail::{
     text::{Alternative, AlternativeKind, Link, Section, SectionKind, SourceRange, TextPart},
     trace::{Hop, SignatureCheck, SignatureVerdict, TraceLine},
 };
+pub use network::is_public_address;
 pub use paths::{AppPaths, PathsError};
 pub use port_error::PortError;
 pub use toml_file::{Loaded, StorageError, TomlFile};
