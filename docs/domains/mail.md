@@ -67,6 +67,13 @@ Letter can check DKIM signatures itself (`checks_signatures`, off by default).
 - **Limits.** 16 signatures and five seconds for one message; two seconds while
   DNS does not answer at all.
 
+## Encryption
+
+Letter trusts the certificate authorities it carries and those of the system, so
+a mail server of a company works once its authority is installed there. A letter
+names no computer: the greeting to the server is `[127.0.0.1]`, and the
+Message-ID ends with the domain of the sender.
+
 ## Attachments
 
 A synchronisation reads the first 512 KB of each message. The rest is
@@ -102,7 +109,8 @@ where it changes. Spam, trash and drafts are left out of both.
 button in its header switches to text. Chats always show text.
 
 - **No tracking.** Pictures from the internet are blocked until the user asks
-  for them, for one message or for all from a sender. In spam they are never
+  for them, for one message or for all from a sender. Then the styles and
+  fonts it links to are loaded as well. In spam they are never
   loaded on their own. Requests carry no cookies and no referrer.
 - **No reach into the computer.** Scripts, frames and forms do not exist, local
   files are refused, and so are addresses in the local network. Behind an HTTP
@@ -131,6 +139,19 @@ are kept. SVG pictures are not shown.
   back, the copy in Sent does not close the case again.
 
 ## Changes
+
+What changes on the server:
+
+| What you do | On the server |
+|---|---|
+| Read, sort, search, import accounts, look at Now, run a dry run | Nothing |
+| Put mail or a case elsewhere in Letter: Done, Later, a decision about a sender | Nothing |
+| Open a mail | It and the unread mail of its conversation are marked as read (`\Seen`). A mail that is passed with the keys in the split layout only after 1.5 s |
+| Open a chat | Only mail that stood on the screen for 1.5 s is marked as read |
+| Star | The star (`\Flagged`) is set or taken away |
+| Archive, delete, spam, "not spam" | The mail moves to that folder. A folder that does not exist is created |
+| Undo of these | The mail moves back |
+| Send | A copy is filed in Sent, except on Gmail |
 
 `Outbox` changes the server first and the store second when moving, because a
 local move alone would be undone by the next synchronisation. A message whose

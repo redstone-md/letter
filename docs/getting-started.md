@@ -49,6 +49,12 @@ unread mail in Mail and Search but out of every count; **Keep it all as it is** 
 everything. Both can be taken back, and the date can be changed in Settings. Nothing changes on
 the servers.
 
+Now shows dates of the next seven days first, then what was missed lately. Alerts of one kind
+and cases whose time is long over are folded into one line each.
+
+Reading does change the server, as in other mail programs: a mail that you open is marked as
+read there. [What changes on the server](domains/mail.md#changes) lists all of it.
+
 ## Dry run
 
 `letter dry-run`, or `cargo run -- dry-run` in the source, tries the rules on your real mail
@@ -60,7 +66,10 @@ read, time, memory and disk.
   settings and mail stay as they are.
 - It downloads the mail once more into the folder `dry-run` beside Letter's data and deletes it
   at the end. When it is killed, the next run deletes it.
-- The report holds names of senders and dates. Subjects and sentences are in it only with
+- Ctrl+C stops reading. The report is then finished within about a minute and says how many
+  mails were not judged a second time. A second Ctrl+C ends at once and leaves it unfinished.
+- The report holds names and addresses of senders, the addresses of your own mailboxes, and
+  dates. Subjects and sentences are in it only with
   `--with-text`. Read it before you give it to somebody.
 
 | Option | Meaning |
@@ -99,7 +108,8 @@ read, time, memory and disk.
    ```
 
    The report opens in the browser and renews itself every half minute until the run is over.
-6. Then read all of them. Ctrl+C stops early and still finishes the report:
+6. Then read all of them. Ctrl+C stops early and still finishes the report
+   within about a minute:
 
    ```powershell
    .\letter-cli dry-run

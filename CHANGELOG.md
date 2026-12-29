@@ -45,7 +45,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `settings.toml` and `accounts.toml` when a file has a mistake, and says so when the
   disk is full.
 - The status line says how much old mail is still judged again.
-- `letter dry-run` tries the rules on your real mail, read-only, and writes a report.
+- `letter dry-run` tries the rules on your real mail, read-only, and writes a report. It says
+  what it is doing, and Ctrl+C finishes the report within about a minute.
+- Now begins with the dates of the next days. Repeated alerts and cases whose time is long
+  over are one line each.
+- A chat marks only mail as read that stood on the screen.
+- Certificate authorities of the system are trusted, for mail servers of companies.
+- Letters name no computer, neither to the server nor in the Message-ID.
 - A program for Windows that needs no installation: `letter.exe`, and `letter-cli.exe`, which
   shows the progress of a dry run in PowerShell and hears Ctrl+C.
 - Demo with sample mail, `letter --demo`.
