@@ -5,7 +5,7 @@ use letter_attention::{Act, Ledger as _, Place, ReasonValue, Target, read_record
 use letter_mail::{MailError, MessageId};
 
 use super::GroupReader;
-use crate::app::triage::{Agreement, Fault, kept_target};
+use crate::app::triage::{Agreement, Consent, Fault, kept_target};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub enum Standing {
@@ -17,6 +17,8 @@ pub enum Standing {
     Quiet(Agreement),
     /// Nothing is quiet yet; the user looks at what would be.
     Trial(Agreement),
+    /// Agreed a moment ago; its newest mails are judged again right now.
+    Applying(Agreement),
     /// Only one of the two texts of a pair is quiet, or the newest mail was not.
     Partly(Agreement),
 }
@@ -24,9 +26,10 @@ pub enum Standing {
 impl Standing {
     pub fn agreement(&self) -> Option<&Agreement> {
         match self {
-            Self::Quiet(agreement) | Self::Trial(agreement) | Self::Partly(agreement) => {
-                Some(agreement)
-            }
+            Self::Quiet(agreement)
+            | Self::Trial(agreement)
+            | Self::Applying(agreement)
+            | Self::Partly(agreement) => Some(agreement),
             Self::Undecided | Self::StaysVisible { .. } => None,
         }
     }
@@ -34,6 +37,9 @@ impl Standing {
     fn with(self, other: Self) -> Self {
         match (self, other) {
             (one, other) if one == other => one,
+            // One of its texts was judged already.
+            (Self::Quiet(_), applying @ Self::Applying(_))
+            | (applying @ Self::Applying(_), Self::Quiet(_)) => applying,
             // What nobody decided about is in sight as well.
             (kept @ Self::StaysVisible { .. }, Self::Undecided | Self::StaysVisible { .. })
             | (Self::Undecided, kept @ Self::StaysVisible { .. }) => kept,
@@ -65,14 +71,27 @@ impl GroupReader {
     }
 
     fn standing_of(&self, id: MessageId) -> Result<Standing, Fault> {
-        if let Some(agreement) = self.desk.decisions.agreement_of(id)? {
-            return Ok(if agreement.trial_until.is_some() {
-                Standing::Trial(agreement)
-            } else if self.store.place_of(id)? == Place::Quiet {
-                Standing::Quiet(agreement)
-            } else {
-                Standing::Partly(agreement)
-            });
+        let decisions = &self.desk.decisions;
+        let judged = decisions.agreement_of(id)?;
+        let is_judged = judged.is_some();
+        let agreement = match judged {
+            None => decisions.agreement_for(id)?,
+            known => known,
+        };
+        if let Some(agreement) = agreement {
+            if agreement.trial_until.is_some() {
+                return Ok(Standing::Trial(agreement));
+            }
+            if is_judged && self.store.place_of(id)? == Place::Quiet {
+                return Ok(Standing::Quiet(agreement));
+            }
+            if self.desk.is_judged_soon(id)? {
+                return Ok(Standing::Applying(agreement));
+            }
+            let is_general = agreement.consent == Consent::Newsletter(Target::every_newsletter());
+            if is_judged || !is_general {
+                return Ok(Standing::Partly(agreement));
+            }
         }
         let reasons = read_records(&self.store.facts(id)?).reasons;
         let since = reasons.iter().find_map(|reason| match reason.value {

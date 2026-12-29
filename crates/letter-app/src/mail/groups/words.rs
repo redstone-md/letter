@@ -35,6 +35,7 @@ pub fn standing_words(standing: &Standing) -> (Option<IconName>, String) {
         Standing::Undecided => (None, t!("groups.undecided")),
         Standing::StaysVisible { .. } => (Some(IconName::Eye), t!("groups.visible")),
         Standing::Quiet(_) => (Some(IconName::Bell), t!("groups.quiet")),
+        Standing::Applying(_) => (Some(IconName::Bell), t!("groups.applying")),
         Standing::Partly(_) => (Some(IconName::Bell), t!("groups.partly")),
         Standing::Trial(_) => (Some(IconName::Hourglass), t!("groups.trial")),
     };
@@ -51,6 +52,9 @@ pub fn standing_sentence(standing: &Standing) -> String {
             t!("groups.long.with_all", date = date(agreement.at))
         }
         Standing::Quiet(agreement) => t!("groups.long.quiet", date = date(agreement.at)),
+        Standing::Applying(agreement) => {
+            t!("groups.long.applying", date = date(agreement.at))
+        }
         Standing::Partly(agreement) => t!("groups.long.partly", date = date(agreement.at)),
         Standing::Trial(agreement) => {
             let until = agreement.trial_until.unwrap_or(agreement.at);

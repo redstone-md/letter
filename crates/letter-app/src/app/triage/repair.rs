@@ -112,7 +112,7 @@ impl Repair {
 
     /// `later` for what a decision of the user reaches: he looks at it.
     pub fn soon(&self, keys: Vec<MessageKey>) {
-        self.affected.add_pressing(keys);
+        self.affected.add_decided(keys);
     }
 
     /// Synchronisation may drop a message that was found a moment ago. One that

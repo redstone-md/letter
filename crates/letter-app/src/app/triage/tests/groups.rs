@@ -82,6 +82,9 @@ fn a_newsletter_becomes_quiet_as_a_group_and_visible_again() {
     assert_eq!(quiet, 5);
     let id = desk.decisions.agree(&preview.consent, None);
     let id = id.expect("agreed");
+    // It is said at once, not after every mail was judged again.
+    let standing = &read(&bench, &desk).newsletters[0].standing;
+    assert!(matches!(standing, Standing::Applying(_)), "{standing:?}");
     desk.catch_up().expect("caught up");
     assert!(issues.iter().all(|id| bench.place(*id) == Place::Quiet));
     let standing = &read(&bench, &desk).newsletters[0].standing;

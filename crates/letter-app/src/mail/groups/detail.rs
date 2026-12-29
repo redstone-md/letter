@@ -158,10 +158,12 @@ impl GroupsPage {
             Standing::StaysVisible { .. } => row.child(quiet),
             // What ends the agreement about all newsletters stands above; here
             // only this one comes back.
-            Standing::Quiet(agreement) if is_every_newsletter(&agreement.consent) => {
+            Standing::Quiet(agreement) | Standing::Applying(agreement)
+                if is_every_newsletter(&agreement.consent) =>
+            {
                 row.child(visible)
             }
-            Standing::Quiet(_) => row.children(stop),
+            Standing::Quiet(_) | Standing::Applying(_) => row.children(stop),
             Standing::Trial(_) | Standing::Partly(_) => row.children(stop).child(quiet),
         }
     }

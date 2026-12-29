@@ -30,6 +30,7 @@ groups:
   undecided: "not decided"
   visible: "stays visible"
   quiet: "quiet"
+  applying: "silenced, applying…"
   partly: "partly quiet"
   trial: "on trial"
   long:
@@ -37,6 +38,7 @@ groups:
     visible: "Stays visible, you decided on %{date}"
     quiet: "Quiet, you agreed on %{date}"
     with_all: "Quiet with all newsletters since %{date}"
+    applying: "Silenced, applying it to the mails of the group…"
     partly: "Partly quiet, you agreed on %{date}. The rest stays visible"
     trial: "On trial until %{date}, nothing is quiet yet"
   all_quiet: "All newsletters are quiet, you agreed on %{date}."

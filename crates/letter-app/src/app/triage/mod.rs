@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use letter_mail::{Intake, LocalSignatureCheck, MailStore};
+use letter_mail::{Intake, LocalSignatureCheck, MailStore, MessageId};
 use letter_work::WorkStore;
 
 mod accounts;
@@ -145,6 +145,12 @@ impl Desk {
         // Judgements that failed with it wait for a sign.
         self.affected.remind();
         Ok(was_examined)
+    }
+
+    /// Whether something changed for this mail and it waits to be judged again.
+    pub fn is_judged_soon(&self, id: MessageId) -> Result<bool, Fault> {
+        let rows = self.store.rows_of(&[id])?;
+        Ok(rows.first().is_some_and(|row| self.affected.has(&row.key)))
     }
 
     /// Analyses everything that waits, at once. For the demo and for tests.

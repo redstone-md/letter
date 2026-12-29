@@ -10,7 +10,7 @@ use letter_attention::{
 use letter_mail::MessageId;
 
 use super::{Consent, examples::target_of};
-use crate::app::triage::{Decisions, Fault, repair::Repair};
+use crate::app::triage::{Decisions, Fault, kept_target, reach::Reach, repair::Repair};
 
 /// Keys that are asked for at once.
 const PAGE: usize = 500;
@@ -67,9 +67,11 @@ impl Decisions {
     fn judge_consent_again(&self, consent: &Consent, since: DateTime<Utc>) -> Result<(), Fault> {
         match consent {
             Consent::Texts(party, texts) => {
+                self.judge_party_since(party, since)?;
+                // What comes last is judged first, so the mails that the user
+                // has just agreed about do not wait behind their sender.
                 let keys = texts.iter().flat_map(|text| text.keys.clone());
-                self.judge_again(&Target::Text(keys.collect()), Utc::now())?;
-                self.judge_party_since(party, since)
+                self.judge_again(&Target::Text(keys.collect()), Utc::now())
             }
             Consent::Newsletter(target) => match self.reached(target)? {
                 Some(keys) => {
@@ -87,20 +89,18 @@ impl Decisions {
         since: DateTime<Utc>,
     ) -> Result<(), Fault> {
         let target = target_of(party);
-        let mut last: Option<MessageKey> = None;
+        let mut keys: Vec<MessageKey> = Vec::new();
         loop {
-            let page = self.work.messages_of(&target, last.as_ref(), PAGE)?;
+            let page = self.work.messages_of(&target, keys.last(), PAGE)?;
             let page = page.unwrap_or_default();
-            let Some(oldest) = page.last().cloned() else {
-                return Ok(());
-            };
             let is_last = page.len() < PAGE;
-            let oldest_id = self.store.ids_of(&oldest)?.first().copied();
-            self.repair.soon(page);
-            if is_last || oldest_id.is_some_and(|id| id < MessageId::first_of(since)) {
+            let oldest = page.last().map(|key| self.store.ids_of(key)).transpose()?;
+            let oldest = oldest.and_then(|ids| ids.first().copied());
+            keys.extend(page);
+            if is_last || oldest.is_some_and(|id| id < MessageId::first_of(since)) {
+                self.repair.soon(keys);
                 return Ok(());
             }
-            last = Some(oldest);
         }
     }
 
@@ -176,6 +176,47 @@ impl Decisions {
                 Ok(None)
             }
             Some(GateAnswer::Refused(_)) | None => Ok(None),
+        }
+    }
+
+    /// The agreement that speaks of this mail, whatever the mail was judged to
+    /// be, while no later word of the user keeps it in sight.
+    pub fn agreement_for(&self, id: MessageId) -> Result<Option<Agreement>, Fault> {
+        let Some(reach) = Reach::of(&self.store, id)? else {
+            return Ok(None);
+        };
+        let mut targets = reach.every();
+        targets.extend(self.store.content(id)?.bulk.list_id.map(Target::Newsletter));
+        targets.extend(reach.address().map(|address| kept_target(&address)));
+        let mut last: Option<(DateTime<Utc>, Option<Agreement>)> = None;
+        let mut hear = |at, agreement| {
+            if last.as_ref().is_none_or(|(before, _)| *before < at) {
+                last = Some((at, agreement));
+            }
+        };
+        for target in targets {
+            let Some(decision) = self.work.decision(&target)? else {
+                continue;
+            };
+            match decision.content.act {
+                Act::Quiet => hear(decision.at, self.agreement_about(target)?),
+                Act::StayVisible => hear(decision.at, None),
+                _ => {}
+            }
+        }
+        if let Some(Target::Text(keys)) = reach.text() {
+            for approval in self.work.approvals_of(reach.party(), Utc::now())? {
+                if approval.text.keys.iter().any(|key| keys.contains(key)) {
+                    let is_quiet = approval.act == Act::Quiet;
+                    let agreement = is_quiet.then(|| self.agreement_to_texts(approval.decision));
+                    hear(approval.at, agreement.transpose()?.flatten());
+                }
+            }
+        }
+        match last {
+            Some((_, agreement)) => Ok(agreement),
+            None if reach.is_bulk() => self.agreement_about(Target::every_newsletter()),
+            None => Ok(None),
         }
     }
 

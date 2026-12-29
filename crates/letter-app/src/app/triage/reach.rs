@@ -72,7 +72,15 @@ impl Reach {
             .collect()
     }
 
-    fn address(&self) -> Option<Target> {
+    pub fn party(&self) -> &Party {
+        &self.0.sender.party
+    }
+
+    pub fn is_bulk(&self) -> bool {
+        self.0.is_bulk
+    }
+
+    pub fn address(&self) -> Option<Target> {
         let address = &self.0.sender.address;
         (!address.is_empty()).then(|| Target::Sender(address.clone()))
     }
