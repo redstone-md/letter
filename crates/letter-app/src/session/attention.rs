@@ -32,6 +32,7 @@ mod focus;
 mod later;
 mod lookup;
 mod people;
+mod pointing;
 mod ranking;
 mod taking_back;
 mod thread;
@@ -43,7 +44,7 @@ mod unclear_order;
 pub(crate) use board::BoardReader;
 pub(crate) use cases::due_time;
 pub use claim::Claim;
-pub use focus::RowPointed;
+pub use pointing::RowPointed;
 pub(in crate::session) use taking_back::Given;
 
 /// The clock never waits longer, because a computer that slept wakes late.

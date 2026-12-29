@@ -37,6 +37,7 @@ mod state;
 mod sync;
 mod trail;
 mod unclear_rows;
+mod undoing;
 mod unread_pile;
 mod waiting_rows;
 mod way_back;

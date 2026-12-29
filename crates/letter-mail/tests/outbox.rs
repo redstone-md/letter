@@ -291,9 +291,7 @@ async fn a_server_that_falls_silent_is_given_up_with_the_right_result() {
         let account = Office::new(server.port).account;
         let mail = MimeComposer.prepare(&account, &draft()).expect("a mail");
 
-        let result = sender.transmit(&account, &credential, &mail).await;
-
-        match result {
+        match sender.transmit(&account, &credential, &mail).await {
             SendResult::Unclear { .. } => assert!(is_unclear, "{step}"),
             SendResult::NotNow { .. } => assert!(!is_unclear, "{step}"),
             other => panic!("{step}: {other:?}"),

@@ -3,6 +3,7 @@
 
 mod below;
 mod opening;
+mod preparing;
 mod view;
 
 use std::collections::HashSet;
