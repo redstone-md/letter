@@ -203,7 +203,7 @@ same parts, so all of them have the same sender, checks and "After sending".
 - **Recipients.** Reply-To is honoured, and "Reply to all" names the number of people.
   Suggestions start with the first letter, those the user wrote to first, always with the
   full address. A click on a person renames them, joins two entries, parts them again, or
-  stops the suggestion. The server and the recipients never see who is in Bcc.
+  stops the suggestion. Undo brings it back. The server and the recipients never see who is in Bcc.
 - **Text.** Bold, links, lists and quotes. The recipient gets HTML when the text needs it,
   always with a plain version.
 - **Earlier mail.** The quote is folded and can be removed. It keeps its design and its
@@ -217,8 +217,10 @@ same parts, so all of them have the same sender, checks and "After sending".
 - **After sending.** The line says what becomes of the case, or of a mail in Unclear, and
   offers to bring the letter back if nobody answers. A question sets that by itself unless
   `writing.awaits-answers` is off. A case that asks for more than a mail, such as a form
-  in a panel, stays open. The wish is stored with the letter and carried out once a server
-  took it. When the end is taken back, the copy in Sent does not close the case again.
+  in a panel, stays open, also after a question, and nothing is put away beyond its due
+  date. The wish is stored with the letter and carried out once a server took it, after a
+  restart as well. When the end is taken back, the copy in Sent does not close the case
+  again. A saved draft answers nothing, and a mail passed on to somebody else is no answer.
 - **On its way.** Case, chat and Drafts say "leaving", "not sent" or "not confirmed". When
   the connection broke after the text went out, Letter looks for the mail in Sent. If it
   cannot tell, it asks before sending again, because the letter may arrive twice. What was

@@ -1,10 +1,14 @@
 //! What lists of cases and alerts ask about many messages, without their texts.
 
-use letter_core::{MessageKey, Place};
-use rusqlite::{CachedStatement, params};
+use std::collections::HashSet;
+
+use chrono::{DateTime, Utc};
+use letter_core::{Address, MessageContent, MessageKey, Place};
+use rusqlite::{Connection, params, types::ValueRef};
 
 use super::{
     MailStore,
+    packing::unpack_json,
     queries::summaries,
     rows::{date_from, stamp_of},
 };
@@ -16,12 +20,16 @@ use crate::domain::{
 
 const COPIES: &str = "SELECT m.id FROM accounts a CROSS JOIN messages m ON m.account = a.id
     WHERE a.address = ?1 AND m.stamp = ?2";
-/// When the last mail of others and the last one of the user came.
+/// When the last mail of others came, and whether the user wrote at all.
 const EXCHANGE: &str = "SELECT
-        MAX(CASE WHEN outgoing = 0 THEN COALESCE(arrived_at, sent_at) END),
-        MAX(CASE WHEN outgoing = 1 THEN sent_at END)
+        MAX(CASE WHEN outgoing = 0 THEN COALESCE(arrived_at, sent_at) END), MAX(outgoing) = 1
     FROM messages WHERE role NOT IN (2, 4, 5)
         AND thread = (SELECT thread FROM messages WHERE id = ?1)";
+/// The mail of others first: whom it is from says what is an answer to them.
+const LETTERS: &str = "SELECT m.outgoing, m.sent_at, c.envelope
+    FROM messages m LEFT JOIN contents c ON c.message = m.id
+    WHERE m.role NOT IN (2, 4, 5) AND m.thread = (SELECT thread FROM messages WHERE id = ?1)
+    ORDER BY m.outgoing";
 
 impl MailStore {
     /// One answer for each key, in the same order.
@@ -32,7 +40,6 @@ impl MailStore {
              FROM accounts a CROSS JOIN messages m ON m.account = a.id
              WHERE a.address = ?1 AND m.stamp = ?2 ORDER BY m.id",
         )?;
-        let mut exchange = connection.prepare_cached(EXCHANGE)?;
         keys.iter()
             .map(|key| {
                 let values = params![key.account().as_str(), stamp_of(key), Place::Spam.code()];
@@ -45,7 +52,7 @@ impl MailStore {
                     is_unread: found.iter().any(|(_, is_unread)| *is_unread),
                     copies: found.into_iter().map(|(id, _)| id).collect(),
                     exchange: match first {
-                        Some(id) => exchange_of(&mut exchange, id)?,
+                        Some(id) => exchange_of(&connection, id)?,
                         None => Exchange::default(),
                     },
                 })
@@ -53,10 +60,11 @@ impl MailStore {
             .collect()
     }
 
-    /// When the last mail of others and the last one of the user came into the
-    /// thread of a message.
+    /// When the last mail of others and the last one the user wrote to them came
+    /// into the thread of a message. A mail that was only passed on to somebody
+    /// else is no answer.
     pub fn last_exchange(&self, id: MessageId) -> Result<Exchange, MailError> {
-        exchange_of(&mut self.reader().prepare_cached(EXCHANGE)?, id)
+        exchange_of(&self.reader(), id)
     }
 
     /// The list rows of the copies of a message; empty when it is not here.
@@ -77,11 +85,49 @@ impl MailStore {
     }
 }
 
-fn exchange_of(statement: &mut CachedStatement<'_>, id: MessageId) -> Result<Exchange, MailError> {
-    Ok(statement.query_row([id.0], |row| {
-        Ok(Exchange {
-            received: row.get::<_, Option<i64>>(0)?.map(date_from),
-            written: row.get::<_, Option<i64>>(1)?.map(date_from),
-        })
-    })?)
+fn exchange_of(connection: &Connection, id: MessageId) -> Result<Exchange, MailError> {
+    let mut statement = connection.prepare_cached(EXCHANGE)?;
+    let (received, has_written) = statement.query_row([id.0], |row| {
+        let received = row.get::<_, Option<i64>>(0)?.map(date_from);
+        Ok((received, row.get::<_, Option<bool>>(1)?.unwrap_or(false)))
+    })?;
+    // Thousands of notices in one thread have no answer to look for.
+    let written = if has_written {
+        last_answer(connection, id)?
+    } else {
+        None
+    };
+    Ok(Exchange { received, written })
+}
+
+fn last_answer(
+    connection: &Connection,
+    id: MessageId,
+) -> Result<Option<DateTime<Utc>>, MailError> {
+    let mut statement = connection.prepare_cached(LETTERS)?;
+    let mut rows = statement.query([id.0])?;
+    let mut others = HashSet::new();
+    let mut written = None;
+    while let Some(row) = rows.next()? {
+        let content: Option<MessageContent> = match row.get_ref(2)? {
+            ValueRef::Null => None,
+            _ => Some(unpack_json(row, "envelope")?),
+        };
+        let address = |person: &Address| person.email.to_lowercase();
+        if row.get(0)? {
+            let is_to_them = content.is_none_or(|content| {
+                let mut to = content.recipients().map(address);
+                others.is_empty() || to.any(|to| others.contains(&to))
+            });
+            if is_to_them {
+                written = written.max(Some(date_from(row.get(1)?)));
+            }
+        } else {
+            let from = content
+                .iter()
+                .flat_map(|it| it.from.iter().chain(&it.reply_to));
+            others.extend(from.map(address));
+        }
+    }
+    Ok(written)
 }

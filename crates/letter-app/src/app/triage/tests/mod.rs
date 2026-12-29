@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use chrono::{DateTime, TimeDelta, Utc};
-use letter_accounts::{Account, AccountId};
+use letter_accounts::{Account, AccountId, OwnAddress};
 use letter_attention::{
     AlertBook, Case, CaseState, History, Ledger, MessageKey, Party, Place, ReturnItem,
 };
@@ -87,6 +87,8 @@ impl Bench {
         let desk = Desk::new(self.store.clone(), self.work.clone(), spam, signatures);
         let mut account = Account::from_address("Ops", ME).expect("an account");
         account.result_servers = vec!["mx.me.example".into()];
+        let alias = OwnAddress::new("sales@me.example");
+        account.addresses = vec![alias.expect("an address")];
         desk.evidence.set_accounts(vec![account]);
         desk
     }

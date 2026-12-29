@@ -22,6 +22,13 @@ fn people_the_user_wrote_to_come_first_with_the_address_that_was_used() {
     };
     assert_eq!(answered(), None);
 
+    let mut passed_on = mail("passed-on", 20, "Can you tell him?");
+    passed_on.content.from = vec![Address::new("Ops", OWNER)];
+    passed_on.content.to = vec![Address::new("", "eva@example.org")];
+    passed_on.content.references = vec!["question@host.example".into()];
+    mailbox.receive(sent, 2, &passed_on);
+    assert_eq!(answered(), None);
+
     let mut answer = mail("answer", 10, "Tomorrow");
     answer.content.from = vec![Address::new("Ops", OWNER)];
     answer.content.to = vec![Address::new("", "petr@example.org")];
@@ -38,8 +45,8 @@ fn people_the_user_wrote_to_come_first_with_the_address_that_was_used() {
     );
     let from = (mailbox.account.clone(), OWNER.to_owned());
     assert_eq!(first.written_from, Some(from));
-    assert_eq!(people[1].email, "abuse@host.example");
-    assert_eq!(people[1].written_from, None);
+    assert_eq!(people[2].email, "abuse@host.example");
+    assert_eq!(people[2].written_from, None);
     assert_eq!(answered(), Some(answer.sent_at.timestamp()));
 }
 

@@ -39,6 +39,32 @@ impl Bench {
         hello
     }
 
+    /// The draft of an answer, as it comes back from the server.
+    fn draft_for(&self, from: &str, answered: MessageId) {
+        let account = AccountId::from_address(ME);
+        let drafts = self.store.folder_with_role(&account, FolderRole::Drafts);
+        let drafts = drafts.expect("a folder").id;
+        let message = self.store.message(answered).expect("a message");
+        let now = Utc::now() + TimeDelta::seconds(120);
+        let raw = format!(
+            "From: {from}\r\nTo: {}\r\nDate: {}\r\nMessage-ID: <d{}@me.example>\r\n\
+             In-Reply-To: <{}>\r\nSubject: Re\r\n\r\nWill Friday do?\r\n",
+            message.from.email,
+            now.to_rfc2822(),
+            answered.0,
+            message.rfc_id,
+        );
+        let draft = MimeParser.parse(raw.as_bytes(), Some(now), ReadStage::Complete);
+        let state = MessageState {
+            uid: u32::try_from(answered.0 % 100_000).ok(),
+            ..MessageState::default()
+        };
+        self.store
+            .insert_news(&account, drafts, &draft.expect("a mail"), state)
+            .expect("stored")
+            .expect("a new mail");
+    }
+
     fn open_rows(&self) -> Vec<CaseRow> {
         let reader = BoardReader::new(self.store.clone(), self.work.clone());
         reader.read(Utc::now()).expect("a board").needs_me
@@ -67,6 +93,34 @@ fn an_answer_in_a_new_thread_ends_the_wait_and_other_mail_does_not() {
     let back = rows[0].came_back.as_ref().expect("a reason");
     assert_eq!(back.why, CameBackWhy::Answer);
     assert_eq!(back.note, "ask Mira first");
+}
+
+/// Letter keeps a copy of every draft on the server and reads it there.
+#[test]
+fn a_saved_draft_neither_ends_a_wait_nor_answers_a_case() {
+    let bench = Bench::new();
+    let desk = bench.start();
+    let hello = bench.put_away(&desk, TimeDelta::days(3));
+    let text = "The move is planned.";
+    let asked = bench.receive(HOST, "Move", text, TimeDelta::seconds(-10));
+    desk.catch_up().expect("caught up");
+    desk.decisions
+        .carry_out(ReturnItem::Mail(bench.key(asked)), Command::NeedsMe)
+        .expect("carried out");
+    let before = bench.place(asked);
+    let cases = bench.cases(CaseState::NeedsMe);
+    let ends = cases.iter().map(|case| case.content.is_settled_by_mail());
+    assert_eq!(ends.collect::<Vec<_>>(), [true]);
+
+    // One from another address of the user, as an alias has it.
+    bench.draft_for("Sales <sales@me.example>", hello);
+    bench.draft_for(ME, asked);
+    desk.catch_up().expect("caught up");
+
+    assert_eq!(bench.place(hello), Place::Later);
+    assert_eq!(bench.work.waiting().expect("read").len(), 1);
+    assert_eq!(bench.place(asked), before);
+    assert_eq!(bench.cases(CaseState::NeedsMe), cases);
 }
 
 #[test]

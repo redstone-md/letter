@@ -9,7 +9,7 @@ use std::{
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
     AlertBook, AlertLimit, AlertRequest, AlertSort, Case, CaseChange, CaseState, Evidence, History,
-    Ledger, MessageKey, Placement, PortError, SenderCheck, Triage, WordRules, write_records,
+    Ledger, MessageKey, Place, Placement, PortError, SenderCheck, Triage, WordRules, write_records,
 };
 use letter_mail::{
     AnalysisRecord, Correspondence, FolderRole, Intake, MailStore, MessageId, Origin,
@@ -84,6 +84,9 @@ impl TriageIntake {
     /// Returns the mail that is judged differently for it.
     pub fn learn(&self, message: &PendingMessage) -> Result<Vec<MessageKey>, PortError> {
         let evidence = self.evidence.of(message)?;
+        if is_own_draft(message, &evidence) {
+            return Ok(());
+        }
         let facts = self.triage.read(&evidence)?;
         let seen = self
             .work
@@ -132,11 +135,7 @@ impl TriageIntake {
     /// Fills the address book, which completes recipients. It only helps with
     /// typing, so a mail finds its place without it.
     fn learn_people(&self, message: &PendingMessage, evidence: &Evidence, now: DateTime<Utc>) {
-        let mut senders = message.content.from.iter();
-        let is_own = senders.any(|sender| {
-            let own = &evidence.receiver.own_addresses;
-            own.iter().any(|address| address.matches(&sender.email))
-        });
+        let is_own = names_user(message, evidence);
         let is_wanted = message.outgoing || !(is_own || message.role == FolderRole::Spam);
         let content = &message.content;
         let letter = Correspondence {
@@ -198,7 +197,16 @@ impl Intake for TriageIntake {
         let now = Utc::now();
         let evidence = self.evidence.of(message)?;
         let facts = self.triage.read(&evidence)?;
-        let placement = self.triage.place(&evidence, &facts)?;
+        let mut placement = self.triage.place(&evidence, &facts)?;
+        if is_own_draft(message, &evidence) {
+            // Nobody has got it: it answers nothing and ends no case.
+            (placement.place, placement.case) = (Place::Ordinary, CaseChange::None);
+            return Ok(AnalysisRecord {
+                place: placement.place,
+                rule_version: placement.rule_version,
+                records: write_records(&facts, &placement).map_err(PortError::unavailable)?,
+            });
+        }
         let seen = self
             .work
             .record(&self.triage.observation(&evidence, &facts))?;
@@ -256,6 +264,18 @@ impl Intake for TriageIntake {
     fn stalled(&self, id: MessageId, reason: &(dyn Error + 'static)) {
         self.stalled.add(id, is_disk_full(reason));
     }
+}
+
+/// From one of the user's addresses, which are more than that of the account.
+fn names_user(message: &PendingMessage, evidence: &Evidence) -> bool {
+    let own = &evidence.receiver.own_addresses;
+    let mut senders = message.content.from.iter();
+    senders.any(|sender| own.iter().any(|address| address.matches(&sender.email)))
+}
+
+/// Received mail that somebody put into Drafts is none.
+fn is_own_draft(message: &PendingMessage, evidence: &Evidence) -> bool {
+    message.role == FolderRole::Drafts && (message.outgoing || names_user(message, evidence))
 }
 
 fn received(message: &PendingMessage) -> Vec<MessageKey> {
