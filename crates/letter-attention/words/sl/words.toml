@@ -194,6 +194,8 @@ other = [
   "poskus*", "napad*", "pošiljatelj*", "slik*", "oglas*", "spam*", "obvestil*", "opozoril*", "komentar*", "zaščit*", "filter", "filtr*", "grožnj*", "virus*", "cest*", "ulic*", "avtocest*", "trgovin*", "poslovaln*", "pisarn*", "knjižnic*", "muzej*", "restavracij*", "akcij*", "popust*", "ponudb*", "kupon*", "kod*", "povezav*", "razprodaj*", "bonus*", "točk*", "sej*", "vabil*", "anket*", "glasovanj*", "zahtevk*", "zahtevek", "tiket*", "ticket*", "sestan*", "klic*", "okn*", "prijav*", "bot", "boti", "košaric*", "izdel*", "nalog*", "vprašanj*", "incident*", "alarm*", "bazen*", "šol*", "kuhinj*", "napak*", "pritožb*", "primer*", "delovni čas", "ranljivost*", "ograj*", "garaž*", "dogod*", "menz*", "jedilnic*", "bife*", "kavarn*", "bistro", "telovadnic*", "fitnes*", "savn*", "igrišč*", "kino*", "gledališč*", "parkirišč*", "recepcij*", "učilnic*", "nagradn*", "urad*", "ambulant*", "ordinacij*", "dvigal*", "zapor*", "vrtec", "vrtca", "star*", "sezon*", "pošta", "pošte", "tekmovanj*", "nesreč*",
 ]
 not_needed = [
+  # To expect something is nothing to do.
+  "(pričakujte|pričakuj|počakajte|počakaj) ~",
   # Croatian and Bosnian mail is read with this pack too.
   "nije (je|više)? potrebno",
   "(servis|popravilo|delo|projekt|izpit|tečaj) (je|so) (bil*)? (že|uspešno)? (končan*|zaključen*|opravljen*)",
@@ -276,6 +278,9 @@ year_end = ["(konca|koncem|konec) (tega|tekočega)? leta"]
 
 # Single words from here on.
 [tokens]
+counted = [
+  "datotek*", "vrstic*", "sporočil*", "zapis*", "posnet*",
+]
 numbering = ["št", "številka", "id"]
 half_to = ["pol"]
 hours = [

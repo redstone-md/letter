@@ -83,6 +83,7 @@ day = ["päev", "päeva"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
+pickup = ["pakiautomaa*", "väljastuspunkt*"]
 code = ["kood", "koodi"]
 sign_in = ["ühekordne", "ühekordse", "kinnitus*", "turva*", "sisselogimis*", "kontroll*"]
 whole = ["kinnituskood*", "turvakood*", "pin-kood*"]

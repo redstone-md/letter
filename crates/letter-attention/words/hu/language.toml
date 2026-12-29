@@ -60,6 +60,7 @@ day = ["nap"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
+pickup = ["csomagpont*", "csomagautomat*", "átvétel*", "átvehet*", "átvevő*"]
 code = ["kód", "kódja", "kódod"]
 sign_in = [
   "egyszer*", "megerősít*", "biztonsági", "belépési", "bejelentkezési", "hitelesít*", "ellenőrző",

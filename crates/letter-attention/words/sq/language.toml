@@ -68,6 +68,7 @@ day = ["ditë"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
+pickup = ["pikë tërheqje*", "pikën e tërheqjes"]
 code = ["kodi", "kod"]
 sign_in = ["verifikim*", "siguri*", "hyrje*", "konfirmim*", "njëpërdorim*", "aksesi*", "vërtetim*"]
 password = ["fjalëkalim*"]

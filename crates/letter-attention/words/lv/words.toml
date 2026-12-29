@@ -770,6 +770,9 @@ year_end = ["gada (beigām|beigas|beigās)"]
 
 # Single words from here on.
 [tokens]
+counted = [
+  "fail*", "datn*", "rind*", "ziņ*", "vēstul*", "ierakst*", "momentuzņēmum*",
+]
 numbering = ["nr", "numurs", "id"]
 half_to = ["pus"]
 hours = [

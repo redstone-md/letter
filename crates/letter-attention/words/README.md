@@ -33,7 +33,7 @@ with an unreadable `language.toml` no mail at all.
 | Key | Meaning |
 |---|---|
 | `name` | English name of the language |
-| `trust` | `full`: mail in which the pack finds nothing may be ordinary. `partial`: the pack only raises mail; the rest stays in Unclear unless the habit of the sender or the second reader speaks for it |
+| `trust` | `full`: mail in which the pack finds nothing may be ordinary. `partial`: the pack only raises mail; the rest stays in Unclear unless its sender writes it all the time |
 | `date_order` | `day_first` (the default), `month_or_day`, `year_first` ("2027. 01. 15.") |
 | `twins` | languages that nothing tells apart (hr, sr, bs); their packs always run together |
 | `relatives` | languages a short text is easily taken for; their packs run too when the text is short |
@@ -52,7 +52,10 @@ with an unreadable `language.toml` no mail at all.
 digest an hour later. `code`, `your` and `is` are these words; `sign_in` makes it
 a code for signing in ("one-time", "security"); `whole` holds both in one word
 ("passcode"); `password` is the word for a secret; `other` names what codes of
-another kind belong to: a parcel, a prize, a door. `*` is any ending.
+another kind belong to: a parcel, a prize, a door. `pickup` names the place where a parcel
+waits, "locker" or "pick-up": it may stand up to 160 letters before the number, and then only a
+word of `sign_in` beside the number makes it ring. Words for a branch or for taking a thing are
+too common for it. `*` is any ending.
 
 These tables serve mail in every language, because a notice or a code may come
 in one that nobody expected. Keep words out that mean something else elsewhere.
@@ -224,6 +227,8 @@ do not. `a|b` belongs together in the lists with a fixed length.
 | `no` | words that deny what follows |
 | `helper` | words that may stand between a `no` and what it denies: is, been, the |
 | `small` | words that say nothing by themselves |
+| `counted` | what a program clears away by the dozen: files, lines, messages. "412 files deleted" is no loss, "your 412 files" is one, and so is any in a mail that asks for something or names a day. Applications are missing, because they may be the user's own |
+| `subject` | words after which a verb tells and does not ask, where both look alike: French "il envoie". It may be missing |
 | `purpose` | "so that ... is not blocked" is a warning in spite of the "not" |
 | `cause` | because of, due to |
 | `into` | to, on, from: "access to your account" |

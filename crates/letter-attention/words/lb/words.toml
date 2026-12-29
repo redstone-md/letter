@@ -326,6 +326,9 @@ year_end = ["(enn|um enn) (vum|vun dësem|dëses) joer", "(joresenn|silvester|sy
 
 # Single words from here on.
 [tokens]
+counted = [
+  "datei*", "fichier*", "zeil", "zeilen", "noriicht*", "message", "messagen", "mail", "mailen",
+]
 numbering = ["nr", "nummer", "id"]
 half_to = ["hallef"]
 no = ["net", "keen", "kee", "keng", "kengen", "kengem", "kenger", "ni", "nimools", "näischt", "ouni", "weder", "statt", "nit"]

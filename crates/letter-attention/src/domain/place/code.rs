@@ -48,6 +48,14 @@ pub(super) static COUNTED: LazyLock<Regex> = LazyLock::new(|| {
 pub(super) static OTHER_CODE: LazyLock<Regex> =
     LazyLock::new(|| compile(&format!(r"\b{}\b", any(|words| &words.other))));
 
+/// The parcel waits in a locker, and so does its code for some days.
+static PICKUP: LazyLock<Regex> =
+    LazyLock::new(|| compile(&format!(r"\b{}\b", any(|words| &words.pickup))));
+
+/// So far before a code the place may be named: "It waits in locker 12 until
+/// Friday. Code: 482913".
+const BEFORE: usize = 160;
+
 /// What makes a code one for signing in or confirming.
 fn sign_in() -> String {
     format!(r"\b{}", any(|words| &words.sign_in))
@@ -93,17 +101,24 @@ pub fn one_time_code(text: &str) -> Option<&str> {
     [&*NAMED, &*LEADING].into_iter().find_map(|pattern| {
         pattern.captures_iter(text).find_map(|found| {
             let (whole, number) = (found.get(0)?, found.name("number")?);
+            let is_authorised = AUTHORISES.is_match(whole.as_str());
             let is_code = !OTHER_CODE.is_match(whole.as_str())
                 && !COUNTED.is_match(&text[number.end()..])
-                && (!is_year(number.as_str()) || AUTHORISES.is_match(whole.as_str()));
+                && (is_authorised
+                    || !(is_year(number.as_str()) || waits_at_a_place(text, number.start())));
             is_code.then_some(number.as_str())
         })
     })
 }
 
+fn waits_at_a_place(text: &str, code: usize) -> bool {
+    let from = text.floor_char_boundary(code.saturating_sub(BEFORE));
+    PICKUP.is_match(&text[from..code])
+}
+
 static AUTHORISES: LazyLock<Regex> = LazyLock::new(|| compile(&sign_in()));
 
-pub(super) fn is_year(number: &str) -> bool {
+pub(crate) fn is_year(number: &str) -> bool {
     number.len() == 4 && (number.starts_with("19") || number.starts_with("20"))
 }
 
@@ -116,6 +131,7 @@ pub(crate) fn prepare() {
         &ANY_NAME,
         &COUNTED,
         &OTHER_CODE,
+        &PICKUP,
         &AUTHORISES,
     ] {
         LazyLock::force(pattern);

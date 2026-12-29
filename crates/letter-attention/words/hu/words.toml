@@ -246,6 +246,10 @@ year_end = ["(év|az idei év|tárgyév) (vég*|utolsó napj*)", "(évvégéig|�
 
 # Single words from here on.
 [tokens]
+counted = [
+  "fájl*", "sor", "sort", "sorok", "sorokat", "üzenet*", "levél", "levele*", "bejegyzés*",
+  "pillanatkép*",
+]
 numbering = ["sz", "szám", "száma", "id"]
 half_to = ["fél"]
 hours = [

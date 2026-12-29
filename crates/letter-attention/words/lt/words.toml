@@ -737,6 +737,9 @@ year_end = ["metų (pabaigos|pabaigoje|pabaiga|galo|gale)"]
 
 # Single words from here on.
 [tokens]
+counted = [
+  "fail*", "eilut*", "praneši*", "laišk*", "įraš*", "moment*",
+]
 numbering = ["nr", "numeris", "id"]
 half_to = ["pusė"]
 hours = [

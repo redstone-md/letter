@@ -731,6 +731,9 @@ year_end = ["(yıl|yılın|sene|bu yılın) (sonu|sonuna|sonunda)", "yılsonu*",
 
 # Single words from here on.
 [tokens]
+counted = [
+  "dosya*", "satır*", "mesaj*", "ileti*",
+]
 numbering = ["no", "numarası", "numaralı", "id"]
 half_behind = ["buçuk", "buçuğa", "buçukta"]
 no = ["hiçbir", "asla", "hiç", "kesinlikle", "olmaksızın", "yok"]

@@ -69,6 +69,7 @@ day = ["den", "dny", "dní", "schránk*", "dveř*", "domofon*"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
+pickup = ["výdejn*", "zásilkovn*", "vyzvednut*", "vyzvednout", "balíkomat*"]
 code = ["kód", "kod"]
 sign_in = ["jednorázov*", "ověřovací*", "přihlašovací*", "bezpečnostní*", "potvrzovací*"]
 password = ["hesl*"]

@@ -484,6 +484,10 @@ year_end = ["(ende|ablauf) (des|diese*) jahres", "(jahresende|silvester|sylveste
 
 # Single words from here on.
 [tokens]
+counted = [
+  "datei", "dateien", "zeile", "zeilen", "nachricht", "nachrichten", "*nachrichten", "mail",
+  "mails", "*mails", "protokolle", "eintrag", "einträge*", "snapshot*", "archiv", "archive",
+]
 numbering = ["nr", "nummer", "id"]
 half_to = ["halb"]
 no = [

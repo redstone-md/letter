@@ -285,6 +285,8 @@ other = [
   "issue*", "pull request*", "gałąź", "gałęzi", "stare kopie", "starsze", "stary", "sezon*", "gra", "gry", "mecz*", "koncert*", "kasa", "kasy", "punkt*", "lada", "lady", "plik* tymczasow*", "webinar*", "newsletter*", "lodowisk*",
 ]
 not_needed = [
+  # To expect something is nothing to do.
+  "(oczekuj|oczekujcie|spodziewaj|spodziewajcie|czekaj|czekajcie) ~",
   "(zaległoś*|zadłużeni*|dług*|sald*) (już|w całości)? (został*|jest|są|był*) (już|w całości|całkowicie|w pełni)? (uregulowan*|spłacon*)", "(przesunęliśmy|przesunęłam|przesunięt*) ~ termin* zwrotu",
   "nie (musisz|musicie|musi|muszą|muszę|musimy|trzeba|należy|potrzeba|potrzebujesz|potrzebują|potrzebujecie|wymaga|wymagają|wymagamy|wymagan*|jest (wymagan*|konieczn*|potrzebn*|niezbędn*)|są (wymagan*|konieczn*|potrzebn*)|ma (potrzeby|konieczności|pośpiechu)) ~", "nic ~ (nie)? ~ (musisz|musicie|musi|trzeba|muszą|robić)", "(żadn*|dodatkow*) ~ (działa*|czynnoś*|opłat*) ~ nie ~ (wymagan*|potrzeb*|konieczn*|trzeba|są)", "nie ~ (podejmować|robić) ~ (żadnych|nic|działań)",
   "(proszę|prosimy) (nie (odpowiadać|odpisywać|podawać|martwić|przejmować|niepokoić|klikać|dzwonić|udostępniać|wpłacać|regulować|reagować)|zignorować|ignorować|pominąć|o zignorowanie|o niepodawanie|o nieodpowiadanie) ~", "(brak|nie ma|nie masz|nie posiada*|nie mają|bez) ~ (zaległoś*|zadłuże*|zastrzeż*|blokad*|przerw|utrudnie*|ograniczeń|opłat|limitu|limitów|zobowiązań|kary)", "(zaległoś*|zadłużeni*|dług*|sald*) ~ (wynosi)? (0|0 , 00|0 zł|zerowe)", "(wezwani*|przypomnieni*|wiadomość|monit*|pismo) ~~ (bezprzedmiotow*|nieaktualn*|za niebył*)",
@@ -413,6 +415,10 @@ year_end = ["(końca|koniec|końcem) (tego|bieżącego|obecnego)? roku"]
 
 # Single words from here on.
 [tokens]
+counted = [
+  "plik", "pliki", "pliku", "plików", "plikach", "wiersz*", "linii", "linie", "wiadomoś*",
+  "mail*", "wpis*", "log*", "migawk*", "archiwum", "archiwów", "archiwa",
+]
 numbering = ["nr", "numer", "id"]
 half_to = ["wpół"]
 hours = [

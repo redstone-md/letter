@@ -1,7 +1,8 @@
 # Words that speak to the reader, for news in the frame of a newsletter: "your
 # garden plot goes to another family" concerns him, "the baker was fined" does
 # not. They are looked up in every mail, whatever its language, so a word that
-# means something else in another language is missing: "du" is French "of the".
+# means something else in another language is missing: "du" is French "of the",
+# and the Hungarian "önt" looks like the French "ont".
 # Capitals and accents make no difference.
 en = ["you", "your", "yours", "yourself"]
 ru = ["ваш", "ваша", "ваше", "ваши", "вашего", "вашей", "вашему", "вашу", "вашим", "вашими", "ваших", "вашем", "вы", "вас", "вам", "вами", "твой", "твоя", "твое", "твои", "твоего", "твоей", "твою"]
@@ -31,7 +32,7 @@ ro = ["dumneavoastră", "dvs", "voastră", "vostru", "tău", "voastre"]
 sq = ["juaj", "juaja", "tuaj", "tuaja", "suaj"]
 el = ["σας", "εσάς", "σου"]
 tr = ["sizin", "senin", "size", "sizi"]
-hu = ["önök", "önnek", "önöknek", "önt", "önöket", "tiéd"]
+hu = ["önök", "önnek", "önöknek", "önöket", "tiéd"]
 fi = ["teidän", "teille", "teitä", "sinun", "sinulle", "sinua"]
 et = ["teie", "teile", "teid", "sinu", "sulle"]
 lv = ["jūsu", "jums", "jūs", "tavs", "tava", "tavu"]

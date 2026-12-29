@@ -93,6 +93,7 @@ day = ["dan", "dana", "дан", "дана", "vrat*", "sef*"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
+pickup = ["paketomat*", "пакетомат*"]
 code = ["kod", "код"]
 sign_in = [
   "jednokratn*", "potvrd*", "bezbednosn*", "prijav*", "proveru", "proveren*", "pristup*",

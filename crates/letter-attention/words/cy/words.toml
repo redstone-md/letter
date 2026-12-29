@@ -281,6 +281,9 @@ year_end = ["diwedd (y|eleni|y calendr)? (flwyddyn|blwyddyn)", "diwedd y flwyddy
 
 # Single words from here on.
 [tokens]
+counted = [
+  "ffeil*", "llinell*", "neges", "negeseuon", "cofnod*",
+]
 numbering = ["rhif", "id"]
 half_past = ["hanner"]
 # "Ni" is missing: it is also "we".

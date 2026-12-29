@@ -250,6 +250,10 @@ year_end = ["(final|finais|fin|remate) (de|do|deste) ano"]
 
 # Single words from here on.
 [tokens]
+counted = [
+  "ficheiro*", "arquivo*", "liña", "liñas", "mensaxe*", "correo", "correos", "rexistro*",
+  "instantánea*",
+]
 numbering = ["n", "núm", "número", "id"]
 half_behind = ["media"]
 no = ["non", "sen", "nunca", "xamais", "ningún", "ningunha", "ningunhas", "nada", "tampouco", "nin"]

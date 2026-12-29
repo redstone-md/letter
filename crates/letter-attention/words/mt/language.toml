@@ -61,6 +61,7 @@ day = ["jum", "jiem", "ġurnata", "ijiem"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
+pickup = ["post tal-ġbir", "ġbir", "tiġbor", "locker*"]
 code = ["kodiċi", "kodici"]
 sign_in = ["verifika", "sigurtà", "aċċess", "konferma", "darba", "awtentikazzjoni", "dħul"]
 password = ["password"]

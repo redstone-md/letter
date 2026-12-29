@@ -254,6 +254,10 @@ year_end = ["(slutten|utgangen) av (året|i år|inneværende år|dette året)", 
 
 # Single words from here on.
 [tokens]
+counted = [
+  "fil", "filer", "filene", "linje", "linjer", "linjene", "melding*", "logg*", "oppføring*",
+  "øyeblikksbilde*",
+]
 numbering = ["nr", "nummer", "id"]
 half_to = ["halv"]
 no = ["ikke", "ikkje", "ei", "aldri", "ingen", "intet", "ingenting", "uten", "utan", "verken", "neppe"]

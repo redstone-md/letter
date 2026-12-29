@@ -306,6 +306,10 @@ year_end = ["deireadh na bliana", "deireadh na bliana seo", "deireadh bliana"]
 
 # Single words from here on.
 [tokens]
+counted = [
+  "comhad", "comhaid", "chomhad", "chomhaid", "gcomhad", "líne", "línte", "teachtaireacht*",
+  "dteachtaireacht*",
+]
 numbering = ["uimh", "uimhir", "id"]
 half_past = ["leathuair", "leath"]
 # "Ná" is missing: without its accent it is the article "na".

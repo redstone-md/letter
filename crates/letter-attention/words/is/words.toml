@@ -321,6 +321,10 @@ year_end = ["(lok|lokum|loka) (árs|ársins|þessa árs)", "(áramót|áramótin
 
 # Single words from here on.
 [tokens]
+counted = [
+  "skrá", "skrár", "skrám", "lína", "línur", "línum", "skilaboð*", "skeyti*", "færsl*",
+  "skyndimynd*",
+]
 numbering = ["nr", "númer", "id"]
 half_to = ["hálf"]
 no = ["ekki", "aldrei", "engin", "enginn", "ekkert", "engar", "engir", "engan", "engum", "án", "hvorki", "hvergi", "eigi"]

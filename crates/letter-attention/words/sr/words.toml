@@ -288,6 +288,8 @@ other = [
   "ordinacij*", "lekarn*", "apotek*", "pošta", "pošte", "pošti", "poštu", "blagajn*", "opštin*", "gradsk* uprav*", "matičn* ured*", "sudionik*", "pull request", "issue*", "grupa", "grupe", "diskusij*", "greška", "grešku", "pogreška", "pogrešku", "ture", "tura", "plaž*", "izložb*", "faza", "faze", "fazu", "sezon*", "staro", "stari", "stare", "radovi", "radove", "održavanje", "nagradn* igr*", "test", "testovi", "knjiga", "knjige", "knjigu", "knjigama", "sastanci",
 ]
 not_needed = [
+  # To expect something is nothing to do.
+  "(očekujte|očekuj|čekajte|čekaj) ~",
   "(ne morate|ne moraš|ne trebate|ne trebaš|ne treba|ne moramo) ~", "nema (potrebe|razloga|žurbe|nikakvih dugovanja|dugovanja|duga|otvorenih|kašnjenja|promena|naknade)", "(ništa|nikakv*) ~ (ne morate|ne trebate|nije potrebno|ne moraš|ne trebaš|poduzim*|činiti|raditi)", "ne (duguj*|naplaćuj*)", "bez (prekida|ograničenja|smetnji|dugovanja|naknade|obaveze|obaveza|grešaka|pogrešaka|ugovorne obaveze)", "(bezbrižno|besplatno|besplatna) ~ (otkaz*|otkaž*|storn*|raskid*)",
   "(otkaz*|otkaž*|storn*|raskin*|odjavi*) ~ (besplatno|bez naknade|bilo kada|u svakom trenutku|u bilo kojem trenutku|u bilo kom trenutku|kad god|kada god|kad želite)", "(možete|možeš|moguće je|može se) ~~ (besplatno|bilo kada|u svakom trenutku|u bilo kojem trenutku|u bilo kom trenutku|kad god|kada god)", "(molimo|molim) ~ (ne odgovara*|nemojte odgovarati|zanemari*|ignorir*|ignoriš*|oprostite|imajte|uzmite u obzir|primite na znanje|primetite)", "(ne odgovarajte|nemojte odgovarati|imajte na umu|imajte u vidu|uzmite u obzir)",
   "(primite|prihvatite) ~ (ispriku|isprike|izvinjenj*|čestitk*|sućut*|saučešć*|izraz*|pozdrav*)", "(nemate|nemaš) ~ (dug*|dugovanj*|neplaćen*|obavez*|nepodmiren*|neizmiren*)", "(0|nula|nema) ~ (neuspeš*|neuspel*|grešk*|grešaka|pogrešaka|errors)", "(ako|ukoliko) ~ (već|ste|si) ~ (platili|platio|platila|uplatili|podmirili|izmirili|uplatio|uplatila|dostavili|odgovorili|poslali)", "(ne ističe|nikad* ne ističe|ne zastareva)", "(uživajte|odmorite|opustite)",
@@ -426,6 +428,9 @@ year_end = ["(kraja|kraju|krajem) (ove|tekuće|kalendarske)? godine"]
 
 # Single words from here on.
 [tokens]
+counted = [
+  "datotek*", "fajl*", "redov*", "linij*", "poruk*", "zapis*", "snimak*", "snimk*",
+]
 numbering = ["br", "broj", "id"]
 half_to = ["pola"]
 half_behind = ["pol"]

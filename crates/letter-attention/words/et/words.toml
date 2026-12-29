@@ -329,6 +329,10 @@ year_end = ["(aasta|selle aasta|käesoleva aasta) (lõpuks|lõpuni|lõpus|lõpul
 
 # Single words from here on.
 [tokens]
+counted = [
+  "fail", "faili", "failid", "rida", "rea", "read", "sõnum*", "kiri", "kirja", "kirjad",
+  "kirje*", "hetktõmmis*",
+]
 numbering = ["nr", "number", "id"]
 half_to = ["pool", "poole"]
 hours = [

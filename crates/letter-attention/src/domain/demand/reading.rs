@@ -17,6 +17,7 @@ use super::{
     packs::Packs,
     reports,
     rest::Rest,
+    tidying::tidied,
     tokens::Span,
     topic::Topic,
     withdrawn::{ordered, withdraw},
@@ -107,6 +108,7 @@ impl LanguageRules for WordRules {
         };
         let mut findings: Vec<Finding> = zones.iter().flat_map(|zone| reading.zone(zone)).collect();
         ordered(lexicon, &zones, &mut findings);
+        tidied(lexicon, &zones, &mut findings);
         findings.extend(reports::faults(lexicon, &zones, reading.is_over));
         findings.extend(short_note(content, &findings));
         findings.extend(answers_in_quote(content));

@@ -379,6 +379,9 @@ year_end = ["(fine di quest'anno|anno in corso|fine anno|fine dell'anno|fine d'a
 
 # Single words from here on.
 [tokens]
+counted = [
+  "file", "riga", "righe", "messaggi*", "mail", "email", "registr*", "istantane*", "archivi*",
+]
 numbering = ["n", "nr", "num", "numero", "id"]
 half_behind = ["mezza", "mezzo"]
 no = ["non", "mai", "nessun*", "senza", "niente", "nulla", "neanche", "nemmeno", "neppure"]

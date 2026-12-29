@@ -62,6 +62,7 @@ day = ["j", "jour", "jours", "schlüssel*", "tür*", "wlan-*"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
+pickup = ["point relais", "relais colis", "consigne automatique"]
 code = ["code", "codes"]
 sign_in = [
   "vérification", "sécurité", "connexion", "confirmation", "authentification", "accès",

@@ -419,6 +419,10 @@ year_end = ["(einde|eind) (van)? (het|dit) jaar", "(jaareinde|oudjaar|oudjaarsda
 
 # Single words from here on.
 [tokens]
+counted = [
+  "bestand", "bestanden", "regel", "regels", "bericht", "berichten", "mail", "mails",
+  "logboek*", "momentopname*",
+]
 numbering = ["nr", "nummer", "id"]
 half_to = ["half"]
 no = ["niet", "geen", "nooit", "niets", "niks", "zonder", "noch", "nimmer", "geenszins"]

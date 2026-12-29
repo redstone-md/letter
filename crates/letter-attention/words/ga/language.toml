@@ -68,6 +68,7 @@ day = ["lá", "laethanta"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
+pickup = ["pointe bailiúcháin", "bailiúchá*"]
 code = ["cód", "chód"]
 sign_in = ["fíoraithe", "slándála", "logála", "deimhnithe", "aonuaire", "rochtana"]
 password = ["focal faire", "pasfhocal*"]

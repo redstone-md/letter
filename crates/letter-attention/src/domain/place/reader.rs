@@ -30,7 +30,12 @@ pub(super) fn is_told_in_newsletter(context: &Context, look: Look) -> bool {
 
 fn speaks_to(sentence: &str) -> bool {
     let mut words = sentence.split(|sign: char| !sign.is_alphanumeric());
-    words.any(|word| WORDS.contains(&plain(word)))
+    words.any(|word| is_you(&plain(word)))
+}
+
+/// Whether a word without capitals and accents means whoever reads it.
+pub(crate) fn is_you(plain: &str) -> bool {
+    WORDS.contains(plain)
 }
 
 /// Builds the list before the first mail waits for it.

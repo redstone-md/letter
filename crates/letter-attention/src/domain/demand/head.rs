@@ -10,8 +10,7 @@ use crate::model::language::Language;
 #[serde(rename_all = "snake_case")]
 pub enum Trust {
     /// The pack may only raise mail; everything else stays in sight, unless the
-    /// habit of the sender or the second reader speaks for it, see
-    /// `place::release`.
+    /// sender writes it all the time, see `place::release`.
     Partial,
     /// Mail in which the pack finds nothing may pass as ordinary.
     Full,
@@ -56,6 +55,9 @@ pub struct CodeWords {
     pub is: Vec<String>,
     /// What a code of another kind belongs to: a parcel, an article, a prize.
     pub other: Vec<String>,
+    /// Where a parcel waits to be collected, and collecting it: "locker",
+    /// "pick-up". Its code is good for days.
+    pub pickup: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]

@@ -244,6 +244,10 @@ year_end = ["(final|finales|fin|cierre|término) (de|del|de este) año"]
 
 # Single words from here on.
 [tokens]
+counted = [
+  "archivo", "archivos", "fichero", "ficheros", "línea", "líneas", "mensaje*", "correo",
+  "correos", "registro*", "instantánea*",
+]
 numbering = ["n", "núm", "número", "id"]
 half_behind = ["media"]
 no = ["no", "sin", "nunca", "jamás", "ningún", "ningun<o>", "nada", "tampoco", "ni"]

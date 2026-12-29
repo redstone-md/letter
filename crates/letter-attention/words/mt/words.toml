@@ -234,6 +234,9 @@ year_end = ["(l aħħar ta' din is sena|l aħħar tas sena|tmiem din is sena|aħ
 
 # Single words from here on.
 [tokens]
+counted = [
+  "fajl", "fajls", "linja", "linji", "messaġġ*", "rekord*",
+]
 numbering = ["nru", "numru", "id"]
 half_behind = ["nofs"]
 no = ["ma", "mhux", "mhix", "mhijiex", "mhuwiex", "mhumiex", "mhi", "mhu", "mhuma", "mingħajr", "bla", "ebda", "xejn", "qatt", "lanqas", "ħadd", "hemmx", "għandekx", "għandkomx"]

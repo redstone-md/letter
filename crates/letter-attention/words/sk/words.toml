@@ -305,6 +305,8 @@ other = [
   "tiket*", "ticket*", "požiadavk*", "stretnuti*", "hovor*", "dvere", "okn*", "prihláseni*", "bot", "boti", "košík*", "tovar*", "úloh*", "otázk*", "incident*", "alarm*", "bazén*", "škol*", "kuchyň*", "chyb*", "hláseni*", "prihlasovani*", "sťažnos*", "prípad*", "otvárac*", "zraniteľnos*", "brán*", "garáž*", "udalos*", "menz*", "jedál*", "bufet*", "kaviar*", "bistro", "telocvič*", "posilňov*", "saun*", "ihrisk*", "kin*", "divadl*", "parkovisk*", "recepci*", "učebn*", "súťaž*", "úrad*", "ambulanci*", "ordináci*", "výťah*", "stran*", "starý", "staré", "staršie", "sezón*",
 ]
 not_needed = [
+  # To expect something is nothing to do. A short Czech text is read here too.
+  "(očekávejte|čekejte|očakávajte|očakávaj|čakajte|čakaj|počítajte s|počítaj s) ~",
   "ak ~ (nevyhovuje|nesedí) , (zvoľte|vyberte|zvoľ|vyber)", "(prípadn*) ~ (reklamáci*|sťažnos*|otázk*|pripomienk*) ~~ (podať|uplatniť|zaslať|nahlásiť)", "reklamáci* ~ (môžete|možno|je možné) ~ (podať|uplatniť|zaslať|nahlásiť)", "(oddychujte|oddýchnite|oddýchni)", "(nedoplat*|dlh) (je|bol|už|neevidujeme) (už)? (vyrovnan*|uhraden*|zaplaten*)", "(nedoplat*|dlh) neevidujeme", "(nie je|nie sú) (už|vôbec|teraz|od vás|zatiaľ)? (potrebné|potrebná|potrebný|nutné|nutná|treba|vyžadovan*|nevyhnutné) ~", "(nemusíte|nemusíš|netreba) ~",
   "(žiadn*|nulov*) (nov*|ďalš*|otvoren*)? (nedoplat*|dlh|dlhy|obmedzeni*|výpadk*|prerušeni*|akci*|penále|pokut*)", "(nemáte|nemáme voči vám|neevidujeme) (u nás|voči nám)? (žiadn*)? (nedoplat*|dlh|dlhy|pokut*|penále|obmedzeni*)", "bez (akýchkoľvek|akéhokoľvek|ďalších)? (nedoplat*|dlhu|dlhov|obmedzeni*|výpadk*|prerušenia|penále|pokut*)", "(neodpovedajte|neodpisujte)", "(platb*|faktúr*|úhrad*) (č ~)? (je|sú|bola|boli|sme|už|máte) (už|dnes|úspešne|v plnej výške)? (uhraden*|zaplaten*|prijali|prijat*|v poriadku)", "ďakuj* ~ za (odpoveď|správu|platbu|úhradu|rýchlu)", "(nikomu|nikdy) ~ (neoznamujte|neposielajte|nehovorte)", "autorské práva vyhradené", "vezmite ~ na vedomie", "prijmite ~ (blahoželan*|ospravedlneni*|poďakovani*|pozvani*|sústras*)",
   "bez zmeny", "vitajte", "star* (kópi*|záloh*|súbor*) (bol*)? {closed}", "(uvádzajte|uveďte|zachovajte|ponechajte|nemeňte) ~ (číslo tiketu|číslo ticketu|číslo požiadavky|číslo prípadu|predmet správy|predmet)", "(možno|môžete|je možné|môžeš) ~ (zrušiť|stornovať|vypovedať) ~ (zadarmo|zdarma|bezplatne|kedykoľvek)", "(bezplatn*) (storno|zrušeni*)", "storno zdarma", "majte sa", "(užite|užívajte|opatrujte) (si|sa)", "(uschovajte|uchovajte) (si)?", "prosím ~ neodpovedajte", "neodpovedajte ~ prosím", "(otázk*|pripomienk*|podnet*) ~ (smerujte|zasielajte|posielajte|adresujte|riešime|vybavujeme)", "(uvádzajte|uveďte) ~ číslo",
@@ -403,6 +405,9 @@ year_end = ["(konca|koncom|konci) (tohto|tohoto)? roka", "(konca|koncom) roku"]
 
 # Single words from here on.
 [tokens]
+counted = [
+  "súbor*", "riadok", "riadk*", "správ", "správy", "mail*", "záznam*", "log*", "snímk*",
+]
 numbering = ["č", "číslo", "id"]
 half_to = ["pol"]
 hours = [

@@ -89,6 +89,7 @@ impl<'a> Hits<'a> {
                 span.first == span.last && refusals.things[span.first] == Some(Thing::Service);
             !(is_denied
                 || is_thing
+                || tells_of_somebody(lexicon, text, span)
                 || is_polite
                 || refusals.is_disclaimer(text, span)
                 || offers.get(text.sentence_of(span)) == Some(&true))
@@ -133,6 +134,15 @@ impl<'a> Hits<'a> {
         (span.first.saturating_sub(2).max(sentence.start)..span.first)
             .any(|index| self.lexicon.denies(self.text, index))
     }
+}
+
+/// "Il pense à toi": whoever does it stands before the verb, so nobody is asked.
+fn tells_of_somebody(lexicon: &Lexicon, text: &Text, request: Span) -> bool {
+    let start = text.sentence(text.sentence_of(request)).start;
+    let before = (start..request.first).next_back();
+    before
+        .and_then(|at| text.word(at))
+        .is_some_and(|word| lexicon.vocabulary.subject.has(word))
 }
 
 /// "Not obligatory", "is not necessary": a "not" right before the demand, with

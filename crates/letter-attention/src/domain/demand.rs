@@ -21,6 +21,7 @@ mod reading;
 mod reports;
 mod rest;
 mod spelling;
+mod tidying;
 mod tokens;
 mod topic;
 mod vocabulary;

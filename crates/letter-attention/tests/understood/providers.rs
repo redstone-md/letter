@@ -81,6 +81,7 @@ fn only_a_number_that_a_code_phrase_names_is_a_one_time_code() {
         "Ваш код підтвердження: 482913",
         "Váš ověřovací kód je 482913.",
         "Jednorázový kód: 4829",
+        "To open the locker app, use the verification code 482913.",
     ] {
         assert!(rings_for_code(text), "{text}");
     }
@@ -97,6 +98,9 @@ fn only_a_number_that_a_code_phrase_names_is_a_one_time_code() {
         "Claim your one-time bonus of 5000 EUR.",
         "A one-time payment of 1200 CZK was made.",
         "Our dress code since 2024 is casual.",
+        "The parcel is in locker 7 until Friday. Your code is 482913.",
+        "Ihre Sendung liegt in der Packstation bereit. Der Code lautet 482913.",
+        "Посылка ждёт в постамате. Ваш код: 482913",
     ] {
         assert!(!rings_for_code(text), "{text}");
     }

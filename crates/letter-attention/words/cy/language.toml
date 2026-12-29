@@ -66,6 +66,7 @@ day = ["diwrnod", "niwrnod", "ddiwrnod"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
+pickup = ["man casglu", "casglu", "locer"]
 code = ["cod", "god"]
 sign_in = ["dilysu", "diogelwch", "mewngofnodi", "cadarnhau", "untro", "gwirio", "mynediad"]
 password = ["cyfrinair", "chyfrinair"]

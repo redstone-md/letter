@@ -248,6 +248,10 @@ year_end = ["(slutet|utgången) av (året|detta år|i år)", "(årets slut|årss
 
 # Single words from here on.
 [tokens]
+counted = [
+  "fil", "filer", "filerna", "rad", "rader", "raderna", "meddeland*", "mejl*", "logg*", "post",
+  "poster", "ögonblicksbild*",
+]
 numbering = ["nr", "nummer", "id"]
 half_to = ["halv"]
 no = ["inte", "ej", "icke", "aldrig", "ingen", "inget", "inga", "ingenting", "utan", "varken", "ingalunda", "inte:"]

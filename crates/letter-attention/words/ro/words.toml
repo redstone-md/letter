@@ -258,6 +258,9 @@ year_end = ["(sfârșitul acestui an|sfârșit de an|final de an|sfârșitul anu
 
 # Single words from here on.
 [tokens]
+counted = [
+  "fișier*", "linie", "linii", "linia", "mesaj*", "înregistr*", "jurnal*", "instantane*",
+]
 numbering = ["nr", "numărul", "număr", "id"]
 half_behind = ["jumătate"]
 no = ["nu", "n", "fără", "nici", "niciun", "nicio", "niciunul", "niciuna", "nimic", "niciodată", "nicidecum"]

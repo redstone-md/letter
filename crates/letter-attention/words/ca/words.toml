@@ -297,6 +297,9 @@ year_end = ["(final d'any|finals d'any|fi d'any|final de l'any|cap d'any|finals 
 
 # Single words from here on.
 [tokens]
+counted = [
+  "fitxer*", "arxiu*", "línia", "línies", "missatge*", "correu*", "registre*", "instantàni*",
+]
 numbering = ["núm", "número", "n", "id"]
 half_behind = ["mitja"]
 no = ["no", "ni", "cap", "mai", "sense", "res", "tampoc", "ningú"]

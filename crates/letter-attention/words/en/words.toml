@@ -101,6 +101,10 @@ year_end = ["end of (the|this)? year"]
 
 # Single words from here on.
 [tokens]
+counted = [
+  "file", "files", "line", "lines", "message", "messages", "mail", "mails", "email", "emails",
+  "log", "logs", "record", "records", "snapshot", "snapshots", "archive", "archives",
+]
 numbering = ["id", "no", "nr", "n", "number"]
 half_past = ["half"]
 no = ["not", "never", "no", "without", "wont", "isnt", "arent", "wasnt", "werent", "hasnt", "havent", "hadnt", "cannot", "cant", "dont", "doesnt", "didnt", "nor", "neither", "nothing", "none", "stop"]

@@ -59,6 +59,7 @@ day = ["day", "days"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
+pickup = ["pick-up", "pickup", "pick up", "locker*", "parcel shop", "collection point", "to collect"]
 code = ["code"]
 sign_in = [
   "one-time", "verification", "security", "login", "log-in", "sign-in", "signin",

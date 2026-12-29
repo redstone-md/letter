@@ -77,6 +77,7 @@ day = ["diena", "dieną", "dienos", "dienas", "dienų", "ovi*", "avain*"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
+pickup = ["paštomat*", "atsiėmimo viet*"]
 code = ["kodas", "kodą"]
 sign_in = ["vienkartin*", "patvirtinimo", "saugos", "prisijungimo", "tapatybės", "prieigos"]
 password = ["slaptažod*"]

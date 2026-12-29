@@ -361,6 +361,12 @@ year_end = ["(fin d'année|fin de l'année|la fin de l'année|fin de cette anné
 
 # Single words from here on.
 [tokens]
+# "J'ai payé" and "il pense à toi" look like "paye !" and "pense !".
+subject = ["je", "j", "il", "elle", "on", "ils", "elles", "ai", "a", "avons", "ont", "te", "t", "se", "s"]
+counted = [
+  "fichier*", "ligne", "lignes", "message", "messages", "mail", "mails", "courriel*",
+  "journal", "journaux", "enregistrement*", "instantané*", "archive", "archives",
+]
 # "Dans Mon compte" is no Monday.
 no_weekday = ["mon"]
 numbering = ["n", "no", "num", "numéro", "id"]

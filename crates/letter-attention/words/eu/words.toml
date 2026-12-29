@@ -227,6 +227,9 @@ year_end = ["(urtearen amaiera*|urte amaiera*|urte bukaera*|urtearen bukaera*|au
 
 # Single words from here on.
 [tokens]
+counted = [
+  "fitxategi*", "lerro*", "mezu*", "erregistro*", "argazki*",
+]
 numbering = ["zk", "zenbakia", "id"]
 half_behind = ["erdi", "erdiak", "erdietan"]
 no = ["ez", "ezin", "inoiz", "sekula", "inor", "inork", "ezer", "ezta"]

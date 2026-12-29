@@ -235,6 +235,9 @@ year_end = ["fund* (i|të|e) (vitit|këtij viti|sivjet)", "fundvit*"]
 
 # Single words from here on.
 [tokens]
+counted = [
+  "skeda*", "skedar*", "rresht*", "mesazh*", "regjistrim*",
+]
 numbering = ["nr", "numri", "id"]
 half_behind = ["gjysmë", "gjysëm"]
 no = ["nuk", "s", "mos", "pa", "as", "asnjë", "asgjë", "kurrë", "asnjëherë", "jo", "askush"]

@@ -447,6 +447,10 @@ year_end = ["(vuoden|tämän vuoden|kuluvan vuoden) (loppuun|lopussa|vaihteeseen
 
 # Single words from here on.
 [tokens]
+counted = [
+  "tiedosto*", "rivi", "rivit", "riviä", "viesti", "viestit", "viestiä", "viestejä", "loki*",
+  "merkin*", "tilannekuv*",
+]
 numbering = ["nro", "numero", "id"]
 half_to = ["puoli"]
 hours = [
