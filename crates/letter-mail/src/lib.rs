@@ -20,6 +20,7 @@ pub use application::{
         sync::{HealthLog, SyncEvent, SyncObserver},
         unsubscribing::{OneClick, UnsubscribeLog},
     },
+    server_search::ServerSearch,
     signature_check::LocalSignatureCheck,
     sync::{
         account::{AccountSync, SyncServices},
@@ -53,15 +54,17 @@ pub use domain::{
         SendResult, SentCopies,
     },
     outline::{MailOutline, MailOutlines},
-    person::{Correspondence, Person, PersonAddress, PersonId, Suggestion},
+    person::{Correspondence, Person, PersonAddress, PersonId, Suggestion, is_usable_address},
     placement::{AnalysisRecord, AnalysisState, Arrival, Origin, PlaceCount},
     query::{
-        Chip, Content, Correction, FoundFile, Obstacle, QueryError, QueryErrorKind, SearchQuery,
-        SearchReach, SearchResults, SearchedFolder, Trait, retyped,
+        Chip, Content, Correction, FoundFile, Obstacle, QueryError, QueryErrorKind, SavedView,
+        SearchQuery, SearchReach, SearchResults, SearchedFolder, ServerAnswer, ServerSearchError,
+        Trait, ViewId, retyped,
     },
     reply_text::ReplyText,
     scope::{ListCursor, ListFilter, MailScope},
     send_plan::SendPlan,
+    space::{MailboxSpace, SpaceLevel, Usage},
     stored_draft::{
         DraftCopies, DraftId, DraftNews, DraftReport, DraftSummary, LARGEST_UPLOAD, ListedDraft,
         ServerCopy, StoredDraft, WaitingDraft,

@@ -16,6 +16,8 @@ mod moves;
 mod outbox;
 mod renewal;
 mod restart;
+mod searching;
+mod space;
 #[path = "../support/mod.rs"]
 mod support;
 mod unreadable;

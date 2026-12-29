@@ -244,7 +244,6 @@ fn state_limit(state: Trait, query: &SearchQuery) -> String {
 
 /// The numbers of the folders that are shown under this name.
 fn folders_named(connection: &Connection, name: &str) -> rusqlite::Result<Vec<String>> {
-    let name = name.to_lowercase();
     let mut statement = connection.prepare_cached("SELECT id, display_name FROM folders")?;
     let folders = statement
         .query_map([], |row| {
@@ -253,13 +252,7 @@ fn folders_named(connection: &Connection, name: &str) -> rusqlite::Result<Vec<St
         .collect::<Result<Vec<_>, _>>()?;
     Ok(folders
         .into_iter()
-        .filter(|(_, shown)| {
-            let shown = shown.to_lowercase();
-            shown == name
-                || shown
-                    .strip_suffix(&name)
-                    .is_some_and(|before| before.ends_with(['/', '.']))
-        })
+        .filter(|(_, shown)| SearchedFolder::is_name(name, shown))
         .map(|(id, _)| id.to_string())
         .collect())
 }

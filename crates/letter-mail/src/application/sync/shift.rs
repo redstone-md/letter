@@ -15,6 +15,8 @@ pub(super) struct Shift {
     pub not_before: Option<DateTime<Utc>>,
     /// Logins that were refused one after another.
     pub refusals: u32,
+    /// When the server last said how full the mailbox is.
+    pub measured_at: Option<DateTime<Utc>>,
     /// When the times above were last known to be right.
     clock: ClockMark,
 }
@@ -29,6 +31,7 @@ impl Shift {
             schedule: Schedule::default(),
             not_before: None,
             refusals: 0,
+            measured_at: None,
             clock: ClockMark::now(),
         }
     }
@@ -39,6 +42,7 @@ impl Shift {
         if self.clock.has_jumped() {
             self.connection = None;
             self.not_before = None;
+            self.measured_at = None;
             self.schedule.call_all();
         }
         self.clock = ClockMark::now();

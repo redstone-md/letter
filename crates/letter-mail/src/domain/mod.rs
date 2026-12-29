@@ -15,5 +15,6 @@ pub mod query;
 pub mod reply_text;
 pub mod scope;
 pub mod send_plan;
+pub mod space;
 pub mod stored_draft;
 pub mod unsubscribe;

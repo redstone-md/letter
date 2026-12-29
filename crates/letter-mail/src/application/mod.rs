@@ -8,6 +8,7 @@ mod off_thread;
 pub mod outbox;
 pub mod placer;
 pub mod ports;
+pub mod server_search;
 mod settling;
 pub mod signature_check;
 pub mod sync;

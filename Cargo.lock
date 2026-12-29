@@ -4548,6 +4548,7 @@ dependencies = [
  "chrono",
  "chrono-tz",
  "cssparser",
+ "encoding_rs",
  "flate2",
  "futures",
  "hickory-resolver",

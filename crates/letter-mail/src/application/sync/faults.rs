@@ -11,7 +11,7 @@ use crate::{
 };
 
 impl Failure {
-    pub(super) fn of(error: &MailError) -> Self {
+    pub(crate) fn of(error: &MailError) -> Self {
         let detail = match error {
             MailError::Authentication(words) | MailError::Refused(words) => words.clone(),
             MailError::Busy { reason, .. } => reason.clone(),

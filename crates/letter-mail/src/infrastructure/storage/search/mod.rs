@@ -3,6 +3,7 @@
 mod expression;
 mod fallback;
 mod files;
+mod fitting;
 mod index;
 mod letters;
 mod plan;
