@@ -3,8 +3,8 @@
 
 use super::connection::ImapConnection;
 use crate::{
-    domain::{error::MailError, stored_draft::ServerCopy},
-    infrastructure::composing::version_digest,
+    domain::{error::MailError, message::ReadStage, stored_draft::ServerCopy},
+    infrastructure::{composing::version_digest, parsing::MimeParser},
 };
 
 impl ImapConnection {
@@ -34,6 +34,25 @@ impl ImapConnection {
         let source = self.source(uid).await?;
         let is_same = source.is_some_and(|raw| version_digest(&raw) == copy.digest);
         Ok(is_same.then_some(uid))
+    }
+
+    /// Whether the message under this number is this version. The place alone
+    /// may come from a list that somebody else wrote.
+    ///
+    /// Some servers write a message anew when they take it, so its bytes need
+    /// not be those of the upload. The Message-ID, which is made for each version,
+    /// is enough where the bytes differ.
+    pub(crate) async fn is_version(
+        &mut self,
+        copy: &ServerCopy,
+        uid: u32,
+    ) -> Result<bool, MailError> {
+        let Some(raw) = self.source(uid).await? else {
+            return Ok(false);
+        };
+        let message = MimeParser.parse(&raw, None, ReadStage::Complete);
+        Ok(version_digest(&raw) == copy.digest
+            || message.is_some_and(|message| message.rfc_id == copy.rfc_id))
     }
 
     /// Takes one version off the server, and nothing else.

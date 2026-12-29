@@ -77,8 +77,13 @@ impl DraftsFolder {
     }
 
     /// Where this version stands now; `None` when the server no longer has it.
+    ///
+    /// Only in the folder for drafts: a version was never put anywhere else, and
+    /// what is found may be removed.
     pub async fn find(&mut self, copy: &ServerCopy) -> Result<Option<Place>, MailError> {
-        let is_listed = |folder: &RemoteFolder| folder.remote_name == copy.folder;
+        let is_listed = |folder: &RemoteFolder| {
+            folder.role == FolderRole::Drafts && folder.remote_name == copy.folder
+        };
         if !self.folders.iter().any(is_listed) {
             return Ok(None);
         }
@@ -93,6 +98,9 @@ impl DraftsFolder {
         let Some((validity, uid)) = self.find(copy).await? else {
             return Ok(false);
         };
+        if !self.connection.is_version(copy, uid).await? {
+            return Ok(false);
+        }
         let trash = self.with_role(FolderRole::Trash);
         self.connection
             .remove_version(uid, trash.as_deref())
