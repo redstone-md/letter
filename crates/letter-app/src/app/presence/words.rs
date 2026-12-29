@@ -200,7 +200,7 @@ impl Words {
                 t!("alert.until", date = DateLabel::new(at).moment()).into_owned()
             }
             DueTime::NotUnderstood => t!("due.unsure").into_owned(),
-            DueTime::Today => t!("alert.undated").into_owned(),
+            DueTime::Today | DueTime::Said(_) => t!("alert.undated").into_owned(),
             DueTime::Awaited | DueTime::None => return None,
         })
     }

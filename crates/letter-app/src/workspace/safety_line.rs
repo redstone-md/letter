@@ -44,7 +44,7 @@ impl Workspace {
 
 fn urgent_case(session: &Session, cx: &Context<Workspace>) -> Option<AnyElement> {
     let now = Utc::now();
-    let mut urgent = session.attention.board.needs_me.iter().filter_map(|case| {
+    let mut urgent = session.attention.fresh_cases().filter_map(|case| {
         let due = case.time_left(now);
         matches!(due.urgency(), Urgency::Hours | Urgency::Passed).then_some((case, due))
     });

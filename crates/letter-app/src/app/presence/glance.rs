@@ -100,7 +100,7 @@ pub(super) fn digest_counts(session: &Session) -> Option<Counts> {
             )
         });
         Counts {
-            needs_me: count(board.needs_me.len()),
+            needs_me: count(attention.fresh_cases().count()),
             unclear: board.unclear.total,
             newcomers: count(newcomers.map(|entry| entry.rows.len()).sum()),
             later: count(board.later.iter().filter(|row| row.is_due_today).count()),

@@ -13,9 +13,10 @@ use letter_attention::{CaseId, ReturnItem};
 use tokio::sync::Mutex;
 
 pub use super::board_rows::{
-    Board, CameBack, CameBackWhy, CaseRow, DaySummary, DueTime, People, PersonRow, Unclear,
-    UnclearEntry, UnclearRow, UnreadPile,
+    Board, CameBack, CameBackWhy, CaseRow, DaySummary, DueTime, People, PersonRow, UnreadPile,
 };
+use super::now_list::Kind;
+pub use super::unclear_rows::{Unclear, UnclearEntry, UnclearRow};
 pub use super::waiting_rows::{AskedRow, LaterRow};
 use crate::app::triage::{Balance, Receipt};
 
@@ -59,6 +60,10 @@ pub struct AttentionState {
     pub(super) started: u64,
     /// The first look shows every case, not only the first ones.
     pub shows_all_found: bool,
+    /// Kinds of repeated alerts that Now shows one by one.
+    pub(super) unfolded: Vec<Kind>,
+    /// Now shows the old remains as well.
+    pub shows_old_cases: bool,
     /// Cases that old mail brought here, and when that was.
     pub(super) found: HashMap<CaseId, DateTime<Utc>>,
     /// The start date of the board that is shown.
@@ -119,6 +124,8 @@ impl Default for AttentionState {
             recalled: HashSet::new(),
             started: 0,
             shows_all_found: false,
+            unfolded: Vec::new(),
+            shows_old_cases: false,
             found: HashMap::new(),
             counted_from: None,
             move_turns: HashMap::new(),

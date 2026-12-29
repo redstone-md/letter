@@ -53,6 +53,7 @@ due:
   unsure: date unsure
   this_day: today
   passed: passed %{time}
+  said: '%{time} ago'
   minutes: '%{count} min'
   hours: '%{count} h'
   days: '%{count} d'

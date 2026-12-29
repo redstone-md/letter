@@ -29,6 +29,7 @@ mod focus;
 mod later;
 mod lookup;
 mod people;
+mod ranking;
 mod thread;
 mod time_left;
 mod unclear;
@@ -80,10 +81,10 @@ impl Session {
         cx.notify();
     }
 
-    /// Open cases, once all of them were read.
+    /// Open cases without old remains, once all of them were read.
     pub fn waiting_cases(&self) -> Option<u64> {
-        let cases = &self.attention.board.needs_me;
-        self.attention.is_read.then_some(cases.len() as u64)
+        let state = &self.attention;
+        state.is_read.then(|| state.fresh_cases().count() as u64)
     }
 
     /// Fills the first frame of the demo.

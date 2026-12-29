@@ -53,6 +53,7 @@ due:
   unsure: срок неточный
   this_day: сегодня
   passed: прошло %{time}
+  said: '%{time} назад'
   minutes: '%{count} мин'
   hours: '%{count} ч'
   days: '%{count} дн.'

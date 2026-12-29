@@ -8,7 +8,7 @@ use letter_mail::MessageId;
 use rust_i18n::t;
 
 use super::super::{
-    Page, Session,
+    NowCase, Page, Session,
     attention_state::{Asking, AttentionState, UnclearEntry},
 };
 
@@ -31,10 +31,12 @@ impl AttentionState {
         let board = &self.board;
         match page {
             Page::Now => {
-                let cases = board.needs_me.iter().map(|case| ReturnItem::Case(case.id));
+                let cases = self.now_cases().into_iter().filter_map(|line| match line {
+                    NowCase::Row(id) => Some(ReturnItem::Case(id)),
+                    _ => None,
+                });
                 let unclear = self.unclear_lines();
-                let shown = |item: &ReturnItem| !self.withheld.contains(item);
-                cases.chain(unclear).filter(shown).collect()
+                cases.chain(unclear).collect()
             }
             Page::Unclear => {
                 let rows = board.unclear.entries.iter().flat_map(|entry| &entry.rows);
@@ -163,8 +165,9 @@ impl Session {
         self.focus_item(item.clone(), cx);
         if self.mail.is_reading
             && let Some(id) = self.message_of(&item)
+            && self.show_message(id, cx)
         {
-            self.open_message(id, cx);
+            self.mark_open_as_seen_soon(cx);
         }
     }
 

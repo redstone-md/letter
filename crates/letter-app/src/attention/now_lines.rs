@@ -1,12 +1,12 @@
 //! Which lines Now consists of, from top to bottom.
 
 use letter_accounts::AccountId;
-use letter_attention::{CaseId, MessageKey, ReturnItem};
+use letter_attention::{CaseId, MessageKey};
 use letter_core::Place;
 use letter_mail::FailureKind;
 
 use super::case_row::RowForm;
-use crate::session::{Session, attention::Claim};
+use crate::session::{NowCase, Session, attention::Claim};
 
 /// One line, told from the others by what it shows and how high it is.
 #[derive(Debug, Clone, PartialEq)]
@@ -24,6 +24,10 @@ pub enum Line {
     /// Cases that wait until the pointer leaves the list.
     Withheld(usize),
     Case(CaseId, RowForm),
+    /// So many more alerts of the kind of this one.
+    Alike(CaseId, usize),
+    /// Old remains, and whether they follow.
+    OldCases(usize, bool),
     /// What may be said while there is none.
     Claim,
     UnclearHead,
@@ -47,12 +51,12 @@ pub fn lines(session: &Session) -> Vec<Line> {
     if !state.withheld.is_empty() {
         lines.push(Line::Withheld(state.withheld.len()));
     }
-    let shown = board
-        .needs_me
-        .iter()
-        .filter(|case| !state.withheld.contains(&ReturnItem::Case(case.id)));
-    let cases = shown.enumerate();
-    lines.extend(cases.map(|(index, case)| Line::Case(case.id, RowForm::open(index, density))));
+    let cases = state.now_cases().into_iter().enumerate();
+    lines.extend(cases.map(|(index, line)| match line {
+        NowCase::Row(id) => Line::Case(id, RowForm::open(index, density)),
+        NowCase::Alike(id, count) => Line::Alike(id, count),
+        NowCase::Old(count) => Line::OldCases(count, state.shows_old_cases),
+    }));
     if board.needs_me.is_empty() {
         lines.push(Line::Claim);
     }
@@ -118,6 +122,14 @@ pub fn more_unclear(session: &Session) -> u64 {
     let shown = unclear.on_now();
     let shown: usize = shown.map(|entry| entry.rows.len()).sum();
     unclear.total.saturating_sub(shown as u64)
+}
+
+/// How many of them name a loss or a date.
+pub fn more_pressing(session: &Session) -> u64 {
+    let unclear = &session.attention.board.unclear;
+    let shown = unclear.on_now().flat_map(|entry| &entry.rows);
+    let shown = shown.filter(|row| row.is_pressing()).count();
+    unclear.pressing().saturating_sub(shown as u64)
 }
 
 pub fn since_yesterday(session: &Session, place: Place) -> u64 {

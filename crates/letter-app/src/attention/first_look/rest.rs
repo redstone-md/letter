@@ -83,6 +83,10 @@ impl FirstLookPage {
             .px(dp(24.))
             .pt(dp(8.))
             .overflow_hidden();
+        if !session.attention.is_read {
+            // Nothing is known of old mail yet.
+            return area;
+        }
         if is_empty {
             let words = t!("first_look.no_rest").into_owned();
             return area

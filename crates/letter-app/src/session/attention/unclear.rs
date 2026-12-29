@@ -1,6 +1,6 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::AccountId;
 use letter_attention::{
     Facts, Place, REASON, Reason, ReasonValue, UnclearGroup, What, read_records,
@@ -11,6 +11,7 @@ use super::{
     super::{
         attention_state::{Unclear, UnclearEntry, UnclearRow},
         holdings::without_sent,
+        now_list::first_words,
         start::Start,
     },
     board::BoardReader,
@@ -21,11 +22,17 @@ use crate::app::triage::Fault;
 const ON_NOW: usize = 5;
 /// Urgent ones that the first look shows.
 const AT_FIRST: usize = 12;
+/// Urgent ones that Now shows. More of them are a number.
+const MOST: usize = 30;
+/// Urgent mail without a date ahead stands on Now for so long.
+const RECENT: TimeDelta = TimeDelta::days(14);
+/// Reports that a machine repeats so often stand on one line.
+const REPEATED: usize = 3;
 /// Rows whose reasons are read. The number of all of them is exact anyway.
 const READ: usize = 1000;
 
 impl BoardReader {
-    pub(super) fn unclear(&self, total: u64) -> Result<Unclear, Fault> {
+    pub(super) fn unclear(&self, total: u64, now: DateTime<Utc>) -> Result<Unclear, Fault> {
         let scope = MailScope::Place {
             account: None,
             place: Place::Unclear,
@@ -34,6 +41,10 @@ impl BoardReader {
         let listed = messages.len() as u64;
         if self.start.is_some() && messages.len() == READ {
             messages.extend(self.older_demands(&messages)?);
+        }
+        let mut alike = HashMap::<_, usize>::new();
+        for message in messages.iter().filter(|it| now - date(it) <= RECENT) {
+            *alike.entry(kind(message)).or_default() += 1;
         }
         let unsent = without_sent(&self.store)?;
         let mut entries: Vec<UnclearEntry> = Vec::new();
@@ -49,8 +60,11 @@ impl BoardReader {
             {
                 continue;
             }
+            // Each of these may be the one mail that matters today.
+            let is_due = self.is_first_look || now - date(&message) <= RECENT;
+            let is_repeated = alike.get(&kind(&message)).is_some_and(|it| *it >= REPEATED);
             let is_apart = |group: &UnclearGroup| {
-                self.is_first_look && *group == UnclearGroup::UnconfirmedUrgent
+                *group == UnclearGroup::UnconfirmedUrgent && is_due && !is_repeated
             };
             let group = analysis.group.filter(|group| !is_apart(group));
             let due = analysis.facts.as_ref().and_then(first_date);
@@ -74,13 +88,10 @@ impl BoardReader {
                 entry.group = None;
             }
         }
-        // Among each other the newest stay first.
-        entries.sort_by_key(|entry| !entry.is_pressing());
-        let mut shown = ON_NOW;
-        if self.is_first_look {
-            let pressing = entries.iter().take_while(|entry| entry.is_pressing());
-            shown = pressing.count().clamp(ON_NOW, AT_FIRST);
-        }
+        entries.sort_by_key(|entry| rank(entry, now));
+        let urgent = entries.iter().take_while(|entry| rank(entry, now).0 < 2);
+        let most = if self.is_first_look { AT_FIRST } else { MOST };
+        let shown = urgent.count().clamp(ON_NOW, most);
         let total = match self.start {
             None => total,
             // Recent mail beyond what was looked at counts as well.
@@ -142,6 +153,26 @@ impl BoardReader {
             reasons,
         })
     }
+}
+
+/// Urgent mail with a date ahead, the nearest first; other urgent mail of these
+/// days; what was urgent before; the rest. Among each other the newest stay
+/// first.
+fn rank(entry: &UnclearEntry, now: DateTime<Utc>) -> (u8, Option<DateTime<Utc>>) {
+    if !entry.is_pressing() {
+        return (3, None);
+    }
+    let dates = entry.rows.iter().filter_map(|row| row.due);
+    if let Some(next) = dates.filter(|due| *due > now).min() {
+        return (0, Some(next));
+    }
+    let is_recent = entry.rows.iter().any(|row| now - row.at <= RECENT);
+    (if is_recent { 1 } else { 2 }, None)
+}
+
+/// Mail of one sender whose subjects begin alike.
+fn kind(message: &MessageSummary) -> (String, Vec<String>) {
+    (message.from.email.clone(), first_words(&message.subject))
 }
 
 fn first_date(facts: &Facts) -> Option<DateTime<Utc>> {

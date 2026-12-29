@@ -11,9 +11,12 @@ use letter_attention::{OrganisationId, Place, ReturnItem};
 use letter_mail::MailStore;
 use letter_work::WorkStore;
 
-use super::super::{
-    attention_state::{Board, DaySummary, DueTime},
-    start::Start,
+use super::{
+    super::{
+        attention_state::{Board, DaySummary, DueTime},
+        start::Start,
+    },
+    ranking::TODAY,
 };
 use crate::{
     app::triage::Fault,
@@ -70,7 +73,7 @@ impl BoardReader {
         let midnight = start_of(today);
         let places = self.store.place_counts(None)?;
         let unclear = places.iter().find(|count| count.place == Place::Unclear);
-        let unclear = self.unclear(unclear.map_or(0, |count| count.total))?;
+        let unclear = self.unclear(unclear.map_or(0, |count| count.total), now)?;
         let yesterday = today.checked_sub_days(Days::new(1)).unwrap_or(today);
         let since = local(yesterday, EVENING);
         let needs_me = self.open_cases(now, None)?;
@@ -126,9 +129,11 @@ impl Board {
         let today = now.with_timezone(&Local).date_naive();
         let tomorrow = today.checked_add_days(Days::new(1)).unwrap_or(today);
         let dates = self.needs_me.iter().filter_map(|row| match row.due {
-            DueTime::At { at, .. } if at > now => Some(at),
+            DueTime::At { at, .. } => Some(at),
+            DueTime::Today => Some(row.last_news_at + TODAY),
             _ => None,
         });
+        let dates = dates.filter(|at| *at > now);
         dates.fold(start_of(tomorrow), DateTime::min)
     }
 }

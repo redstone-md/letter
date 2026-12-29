@@ -18,6 +18,7 @@ impl CaseRow {
             } => Due::stated(at, now),
             DueTime::At { .. } | DueTime::NotUnderstood => Due::unsure(now),
             DueTime::Today => Due::today(now),
+            DueTime::Said(at) => Due::said(at, now),
             DueTime::Awaited | DueTime::None => Due::new(None, now),
         }
     }

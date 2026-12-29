@@ -199,6 +199,10 @@ impl NowPage {
                 });
                 div().children(row).into_any_element()
             }
+            Line::Alike(id, count) => self.alike(*id, *count, cx).into_any_element(),
+            Line::OldCases(count, is_open) => {
+                self.old_cases(*count, *is_open, cx).into_any_element()
+            }
             Line::Claim => claim_block(&self.session, cx).into_any_element(),
             Line::UnclearHead => self.unclear_head(cx).into_any_element(),
             Line::Unclear(key) => {

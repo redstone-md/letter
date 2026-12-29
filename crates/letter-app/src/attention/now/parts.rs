@@ -3,13 +3,14 @@
 use chrono::Utc;
 use gpui::{Context, Div, SharedString, div, prelude::*};
 use letter_accounts::AccountId;
+use letter_attention::CaseId;
 use letter_mail::FailureKind;
 use rust_i18n::t;
 
 use super::{
     super::{
         links::TextLink,
-        now_lines::more_unclear,
+        now_lines::{more_pressing, more_unclear},
         summary_lines::{below, section_line},
     },
     NowPage,
@@ -64,12 +65,30 @@ impl NowPage {
                 .update(cx, |session, cx| session.release_rows(cx));
         });
         let words = plural("now.new", count as u64);
-        div()
-            .h(dp(36.))
-            .px(dp(24.))
-            .flex()
-            .items_center()
-            .child(TextLink::new("withheld", words, show))
+        folded_line(TextLink::new("withheld", words, show))
+    }
+
+    /// Stands below the newest alerts of one kind.
+    pub(super) fn alike(&self, id: CaseId, count: usize, cx: &Context<Self>) -> Div {
+        let show = cx.listener(move |this, _, _, cx| {
+            this.session
+                .update(cx, |session, cx| session.unfold_alike(id, cx));
+        });
+        let mut cases = self.session.read(cx).attention.board.needs_me.iter();
+        let who = cases.find(|case| case.id == id).map(|case| &case.who);
+        let words = plural("now.alike", count as u64);
+        let words = words.replace("%{who}", who.map_or("", String::as_str));
+        let id = SharedString::from(format!("alike {}", id.0));
+        folded_line(TextLink::new(id, words, show))
+    }
+
+    pub(super) fn old_cases(&self, count: usize, is_open: bool, cx: &Context<Self>) -> Div {
+        let toggle = cx.listener(|this, _, _, cx| {
+            this.session.update(cx, Session::toggle_old_cases);
+        });
+        let form = if is_open { "now.old_open" } else { "now.old" };
+        let words = plural(form, count as u64);
+        below(folded_line(TextLink::new("old-cases", words, toggle)))
     }
 
     pub(super) fn unclear_head(&self, cx: &Context<Self>) -> Div {
@@ -90,6 +109,10 @@ impl NowPage {
         let oldest = session.attention.board.unclear.oldest;
         let age = oldest.map_or_else(String::new, |at| span(Utc::now() - at));
         let words = plural("now.more_unclear", more_unclear(session)).replace("%{time}", &age);
+        let pressing = Some(more_pressing(session)).filter(|count| *count > 0);
+        let pressing = pressing.map(|count| plural("now.more_pressing", count));
+        let words = [Some(words), pressing].into_iter().flatten();
+        let words = words.collect::<Vec<_>>().join(" · ");
         let open = cx.listener(|this, _, _, cx| {
             this.session
                 .update(cx, |session, cx| session.show(Page::Unclear, cx));
@@ -103,15 +126,25 @@ impl NowPage {
     }
 }
 
+fn folded_line(link: TextLink) -> Div {
+    div()
+        .h(dp(36.))
+        .px(dp(24.))
+        .flex()
+        .items_center()
+        .child(link)
+}
+
 /// "6 cases need you, nearest in 21 h".
 pub(super) fn title(session: &Session) -> SharedString {
-    let cases = &session.attention.board.needs_me;
-    if cases.is_empty() || session.waiting_cases().is_none() {
+    let count = session.waiting_cases().unwrap_or_default();
+    if count == 0 {
         return t!("view.now").into_owned().into();
     }
+    let cases = session.attention.fresh_cases();
     let now = Utc::now();
-    let title = plural("now.title", cases.len() as u64);
-    let dues: Vec<_> = cases.iter().map(|case| case.time_left(now)).collect();
+    let title = plural("now.title", count);
+    let dues: Vec<_> = cases.map(|case| case.time_left(now)).collect();
     let late = dues.iter().filter(|due| due.urgency() == Urgency::Passed);
     let late = late.count() as u64;
     let next = dues

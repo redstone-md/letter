@@ -63,6 +63,22 @@ now:
     one: "%{count} more, oldest %{time}"
     few: "%{count} more, oldest %{time}"
     many: "%{count} more, oldest %{time}"
+  alike:
+    one: "%{who}: %{count} more like this"
+    few: "%{who}: %{count} more like this"
+    many: "%{who}: %{count} more like this"
+  old:
+    one: "Show %{count} older case without news"
+    few: "Show %{count} older cases without news"
+    many: "Show %{count} older cases without news"
+  old_open:
+    one: "Hide %{count} older case without news"
+    few: "Hide %{count} older cases without news"
+    many: "Hide %{count} older cases without news"
+  more_pressing:
+    one: "%{count} names a loss or a date"
+    few: "%{count} name a loss or a date"
+    many: "%{count} name a loss or a date"
   people: "From people"
   people_new:
     one: "%{count} new:"

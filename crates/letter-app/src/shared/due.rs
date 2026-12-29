@@ -32,6 +32,8 @@ pub struct Due {
     /// The date is only told, because its sender is not known well enough for
     /// hours that run out.
     is_stated: bool,
+    /// When a loss without a date was stated.
+    said_at: Option<DateTime<Utc>>,
 }
 
 impl Due {
@@ -41,6 +43,7 @@ impl Due {
             now,
             otherwise: "due.none",
             is_stated: false,
+            said_at: None,
         }
     }
 
@@ -77,6 +80,14 @@ impl Due {
         }
     }
 
+    /// No date is named, but a loss, and that was some days ago.
+    pub fn said(at: DateTime<Utc>, now: DateTime<Utc>) -> Self {
+        Self {
+            said_at: Some(at),
+            ..Self::new(None, now)
+        }
+    }
+
     /// False where only words like "today" are known.
     pub fn has_date(self) -> bool {
         self.at.is_some()
@@ -100,6 +111,9 @@ impl Due {
 
     /// `21 h`, `Thu`, `15 Jan`, `passed 2 h`, `today` or `no date`.
     pub fn words(self) -> String {
+        if let Some(at) = self.said_at {
+            return t!("due.said", time = span(self.now - at)).into_owned();
+        }
         let (Some(at), Some(left)) = (self.at, self.left()) else {
             return t!(self.otherwise).into_owned();
         };

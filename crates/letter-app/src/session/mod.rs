@@ -19,17 +19,19 @@ mod modules;
 mod moves;
 mod navigation;
 mod notices;
+mod now_list;
 mod own_addresses;
 mod preferences;
 pub mod presence;
 mod refreshing;
 mod row_facts;
 mod searching;
-mod sending;
 pub mod seeing;
+mod sending;
 mod start;
 mod state;
 mod sync;
+mod unclear_rows;
 mod unread_pile;
 mod waiting_rows;
 
@@ -44,6 +46,7 @@ pub use mail_state::OpenChat;
 pub use mailbox::Mailbox;
 pub use modules::ModuleOutput;
 pub use notices::Offer;
+pub use now_list::NowCase;
 pub use row_facts::RowFacts;
 pub use sending::AfterSending;
 #[cfg(test)]

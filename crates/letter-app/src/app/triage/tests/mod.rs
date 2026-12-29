@@ -20,6 +20,7 @@ use crate::app::spam_filter::SpamFilter;
 mod commands;
 mod crash;
 mod forward;
+mod in_order;
 mod large;
 mod learning;
 mod signatures;

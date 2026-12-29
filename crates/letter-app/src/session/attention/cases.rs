@@ -5,23 +5,23 @@ use letter_mail::{Exchange, MessageId};
 use super::{
     super::attention_state::{CaseRow, DueTime},
     board::BoardReader,
+    ranking::{TODAY, rank},
 };
-use crate::{app::triage::Fault, shared::calendar::start_of};
+use crate::app::triage::Fault;
 
 /// Rows that are read at once.
 const TOGETHER: usize = 50;
 
 impl BoardReader {
-    /// In the order of the list, and no more than `limit` when only the start
-    /// of it is wanted.
+    /// In the order of the list, old remains at its end, and no more than
+    /// `limit` when only the start of it is wanted.
     pub(super) fn open_cases(
         &self,
         now: DateTime<Utc>,
         limit: Option<usize>,
     ) -> Result<Vec<CaseRow>, Fault> {
-        let tonight = end_of_today();
         let mut cases = self.work.cases(CaseState::NeedsMe, now)?;
-        cases.sort_by_cached_key(|case| rank(case, now, tonight));
+        cases.sort_by_cached_key(|case| rank(case, now));
         let mut rows = Vec::new();
         let mut cases = cases.into_iter().peekable();
         while cases.peek().is_some() && limit.is_none_or(|limit| rows.len() < limit) {
@@ -29,6 +29,11 @@ impl BoardReader {
             let found = self.rows_of(some, now)?.into_iter();
             rows.extend(found.filter(|row| self.start.is_none_or(|start| start.keeps(row))));
         }
+        for row in &mut rows {
+            row.is_old = row.is_past(now);
+        }
+        // The user put some of them there himself.
+        rows.sort_by_key(|row| row.is_old);
         Ok(rows)
     }
 
@@ -98,6 +103,7 @@ impl BoardReader {
             keys: case.messages,
             is_unread,
             is_just_found: false,
+            is_old: false,
         })
     }
 
@@ -140,33 +146,14 @@ pub(crate) fn due_time(case: &Case, now: DateTime<Utc>) -> DueTime {
         .iter()
         .any(|reason| reason.value == ReasonValue::AwaitedAnswer);
     if content.consequence.is_some() || has(Rule::Loss) {
-        DueTime::Today
+        if now - case.last_news_at <= TODAY {
+            DueTime::Today
+        } else {
+            DueTime::Said(case.last_news_at)
+        }
     } else if is_awaited {
         DueTime::Awaited
     } else {
         DueTime::None
     }
-}
-
-/// Passed; the nearest date; a loss without a date as today; an answer that
-/// was waited for; the rest, the oldest question first.
-fn rank(
-    case: &Case,
-    now: DateTime<Utc>,
-    tonight: DateTime<Utc>,
-) -> (u8, Option<DateTime<Utc>>, DateTime<Utc>, i64) {
-    let (rank, at) = match due_time(case, now) {
-        DueTime::Passed(at) => (0, Some(at)),
-        DueTime::At { at, .. } if at <= tonight => (1, Some(at)),
-        DueTime::Today | DueTime::NotUnderstood => (2, None),
-        DueTime::At { at, .. } => (3, Some(at)),
-        DueTime::Awaited => (4, None),
-        DueTime::None => (5, None),
-    };
-    (rank, at, case.opened_at, case.id.0)
-}
-
-fn end_of_today() -> DateTime<Utc> {
-    let today = chrono::Local::now().date_naive();
-    start_of(today.succ_opt().unwrap_or(today))
 }
