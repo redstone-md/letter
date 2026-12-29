@@ -1,34 +1,33 @@
 //! Mail in a language whose words may not judge alone.
 //!
 //! The lists of most languages are too short to prove that nothing is asked, so
-//! such mail stays in sight. It leaves only when the lists found nothing and one
-//! more witness says the same: the habit of the sender, who wrote just this
-//! before, or for people the second reader. Neither helps a first mail, a sender
-//! who is not confirmed or a number that is out of line.
+//! such mail stays in sight. It leaves only when the lists found nothing and it
+//! is a notice that its sender sends all the time: the same lines, with numbers
+//! as they always were, and never one the user had to act on. The second reader
+//! may object and never speaks for a mail: one sad sentence in a friendly letter
+//! is what it misses most.
 
 use letter_core::{Place, PortError};
 
 use super::{
     Decided,
     context::{Context, fact},
-    decide, second_look,
+    decide,
 };
 use crate::{
-    domain::role,
+    domain::figures,
     model::{
-        facts::MailKind,
-        look::Look,
-        reason::{Reason, ReasonValue, Rule},
+        decision::{Act, Target},
+        reason::{ReasonValue, Rule},
+        text::TextKey,
     },
     ports::{history::History, ledger::Ledger, second_opinion::SecondOpinion},
 };
 
-/// The reader clears the mail of people below this, in the measure of
-/// `Look::weight`; tuned on invented mail. Above it important mail begins.
-const CLEAR: f32 = -0.5;
-/// Even a text that came before stays in sight above this: a reminder that
-/// repeats itself is no less urgent.
-const ALARMING: f32 = 1.5;
+/// From this weight on the reader takes a sentence for news.
+const NEWS: f32 = 0.0;
+/// Earlier mails with the same text that are asked what became of them.
+const MOST_ALIKE: usize = 50;
 
 /// Lets a mail pass that is in Unclear for its language alone.
 pub(crate) fn release(
@@ -38,62 +37,81 @@ pub(crate) fn release(
     reader: &dyn SecondOpinion,
     history: &dyn History,
 ) -> Result<Decided, PortError> {
-    if decided.place != Place::Unclear || context.is_understood || !may_leave(context) {
+    if decided.place != Place::Unclear || !may_leave(context) {
+        return Ok(decided);
+    }
+    let Some(witnesses) = context.habit.routine(context.facts, context.at) else {
+        return Ok(decided);
+    };
+    if !has_usual_figures(context, history)?
+        || is_news(context, reader)
+        || mattered_before(context, witnesses, ledger, history)?
+    {
         return Ok(decided);
     }
     context.is_understood = true;
-    let mut judged = decide(context, ledger)?;
+    let judged = decide(context, ledger);
     context.is_understood = false;
+    let mut judged = judged?;
     if judged.place != Place::Ordinary {
         return Ok(decided);
     }
-    if is_usual(context, reader) {
-        let reason = fact(Rule::UsualText, ReasonValue::KnownOrganisation);
-        judged.reasons = vec![reason];
-    } else if is_cleared(context, reader, history)? {
-        judged.reasons.retain(is_about_the_sender);
-        let reason = fact(Rule::NothingSeen, ReasonValue::AsksNothing);
-        judged.reasons.push(reason);
-    } else {
-        return Ok(decided);
-    }
+    judged.reasons = vec![fact(Rule::UsualText, ReasonValue::KnownOrganisation)];
     judged.gate = decided.gate;
     Ok(judged)
 }
 
+/// In a language that Letter does not know at all, nothing would notice what is
+/// wrong with the text.
 fn may_leave(context: &Context) -> bool {
-    context.is_sure() && !context.is_first_mail && !context.has_gap()
+    let facts = context.facts;
+    !context.is_understood
+        && facts.text.nearly.is_some()
+        && context.is_sure()
+        && !context.is_first_mail
+        && !context.has_gap()
 }
 
-fn is_about_the_sender(reason: &Reason) -> bool {
-    reason.value != ReasonValue::AsksNothing
+fn has_usual_figures(context: &Context, history: &dyn History) -> Result<bool, PortError> {
+    let found = &context.facts.figures;
+    let Some(part) = context.evidence.content.alternatives.first() else {
+        return Ok(false);
+    };
+    if found.is_empty() {
+        return Ok(true);
+    }
+    let earlier = context.earlier_figures(history)?;
+    Ok(figures::are_usual(found, &earlier, &part.text))
 }
 
-/// The sender wrote this before, and the user did not have to act on it at once.
-fn is_usual(context: &Context, reader: &dyn SecondOpinion) -> bool {
-    let is_alarming = |look: Look| look.weight >= ALARMING;
-    context.habit.knows_text(context.facts)
-        && !reader
-            .look(&context.evidence.content, &[])
-            .is_some_and(is_alarming)
+fn is_news(context: &Context, reader: &dyn SecondOpinion) -> bool {
+    let look = reader.look(&context.evidence.content, &[]);
+    look.is_some_and(|look| look.weight >= NEWS)
 }
 
-/// Services hide their bad news in the form of the good ones, and there the
-/// reader is wrong too often. In what people write it is not.
-fn is_cleared(
+/// Whether the user ever had to act on a mail with such a text. The sensor in
+/// the cellar says the same words the second time.
+fn mattered_before(
     context: &Context,
-    reader: &dyn SecondOpinion,
+    texts: Vec<TextKey>,
+    ledger: &dyn Ledger,
     history: &dyn History,
 ) -> Result<bool, PortError> {
-    let facts = context.facts;
-    let may_clear = facts.text.nearly.is_some_and(|own| reader.may_clear(own));
-    let is_written_by_hand = facts.kind == MailKind::Person
-        && !facts.is_bulk
-        && facts.text.automatic.is_none()
-        && !role::is_role(&facts.sender.address);
-    if !may_clear || !is_written_by_hand {
-        return Ok(false);
+    let Some(alike) = history.messages_of(&Target::Text(texts), None, MOST_ALIKE)? else {
+        return Ok(true);
+    };
+    for key in alike {
+        if key == context.evidence.key {
+            continue;
+        }
+        if ledger.case_of(&key)?.is_some() {
+            return Ok(true);
+        }
+        let said = ledger.decision(&Target::Mail(key))?;
+        let is_raised = |act| matches!(act, Act::NeedsMe | Act::AlwaysForward | Act::Later);
+        if said.is_some_and(|decision| is_raised(decision.content.act)) {
+            return Ok(true);
+        }
     }
-    let look = second_look::look(context, reader, history)?;
-    Ok(look.is_some_and(|look| look.weight < CLEAR))
+    Ok(false)
 }

@@ -31,6 +31,12 @@ fn a_mail_to_a_desk_makes_no_acquaintance_with_its_language() {
     let is_foreign = |reason: &letter_attention::Reason| reason.value == ReasonValue::OtherLanguage;
     assert!(first.reasons.iter().any(is_foreign), "{first:#?}");
     assert_eq!(from_known_person(text).place, Place::Unclear);
+
+    // German has a pack, only not one that may clear a mail.
+    let german = "Guten Tag, die Notizen zu unserem Treffen liegen wie immer im Büro bereit.";
+    let second = mailbox.deliver(&Letter::new(from, hour(TODAY + 1), "Notizen", german));
+    assert_eq!(second.place, Place::Unclear, "{second:#?}");
+    assert!(!second.reasons.iter().any(is_foreign), "{second:#?}");
 }
 
 #[test]

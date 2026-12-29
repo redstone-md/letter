@@ -39,7 +39,8 @@ def main() -> None:
     torch.set_num_threads(1)
     words = Words(vectors.pieces())
     table = torch.from_numpy(np.load(HERE / "vectors.npy"))
-    mails = read_mails()
+    lines = lzma.decompress((HERE / "mails.jsonl.xz").read_bytes()).decode().splitlines()
+    mails = [json.loads(line) for line in lines]
     known = [mail for mail in mails if mail["set"] != chosen.without]
     bar = find_bar(words, table, known)
     net = fit(words, table, known, seed=0)
@@ -47,11 +48,6 @@ def main() -> None:
     unseen = [mail for mail in mails if mail["set"] == chosen.without]
     if unseen:
         report(f"without {chosen.without}", unseen, weigh(net, words, unseen))
-
-
-def read_mails() -> list[dict]:
-    lines = lzma.decompress((HERE / "mails.jsonl.xz").read_bytes()).decode().splitlines()
-    return [json.loads(line) for line in lines]
 
 
 def find_bar(words: Words, table: torch.Tensor, mails: list[dict]) -> float:

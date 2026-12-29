@@ -61,6 +61,20 @@ fn values_that_jump_show_nothing() {
     assert!(!is_odd(&world_after(&jumping).deliver(&report(7, "700.0"))));
 }
 
+/// 2027 begins for the invented year three days before its first hour.
+#[test]
+fn a_counter_that_begins_anew_in_january_has_not_fallen() {
+    let world = world_after(&[]);
+    let new_year = 362;
+    for back in (1..7).rev() {
+        world.deliver(&report(new_year - back, &(366 - back).to_string()));
+    }
+    assert!(!is_odd(&world.deliver(&report(new_year, "1"))));
+
+    let steady = world_after(&USUAL);
+    assert!(is_odd(&steady.deliver(&report(new_year, "1"))));
+}
+
 /// The user looked at mail with the usual numbers, not at this one.
 #[test]
 fn a_wish_to_see_a_sender_does_not_settle_an_odd_number() {

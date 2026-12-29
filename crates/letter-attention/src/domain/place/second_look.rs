@@ -93,7 +93,7 @@ fn is_worth_telling(context: &Context, look: Look) -> bool {
 }
 
 /// What is new in the mail counts fully, the rest a little less.
-pub(super) fn look(
+fn look(
     context: &Context,
     reader: &dyn SecondOpinion,
     history: &dyn History,
@@ -166,7 +166,6 @@ fn is_guess(context: &Context, decided: &Decided) -> bool {
         && !context.decisions.is_usual
         && reasons.all(|reason| match reason.rule {
             Rule::Ordinary => !is_settled(&reason.value),
-            Rule::NothingSeen => true,
             Rule::Decision => is_about_the_sender(context),
             _ => false,
         })
@@ -188,7 +187,7 @@ fn is_about_the_sender(context: &Context) -> bool {
 /// How sure the reader has to be. Mail that goes to many, and notices of a
 /// sender who always writes the same, are seldom news although they speak of
 /// trouble. A notice that breaks with the habit of its sender often is.
-pub(super) fn bar(context: &Context) -> f32 {
+fn bar(context: &Context) -> f32 {
     let mut bar = 0.0;
     if context.facts.is_bulk {
         bar += FOR_MANY;

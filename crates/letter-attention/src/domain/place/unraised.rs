@@ -249,7 +249,8 @@ fn not_understood(context: &Context) -> Vec<Reason> {
         reasons.push(context.quoted(Rule::NotUnderstood, notable.source));
     }
     let was_read = !context.facts.gaps.contains(&Gap::TextMissing);
-    if context.facts.text.language.is_none() && was_read {
+    let text = &context.facts.text;
+    if text.language.is_none() && text.nearly.is_none() && was_read {
         reasons.push(fact(Rule::NotUnderstood, ReasonValue::OtherLanguage));
     }
     reasons

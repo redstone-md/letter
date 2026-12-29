@@ -5,9 +5,13 @@
 //! compared with himself, so this holds in every language.
 
 mod reading;
+mod steady;
 mod units;
 
 pub(crate) use reading::{figures, words_of};
+pub(crate) use steady::are_usual;
+
+use chrono::{DateTime, Utc};
 
 use self::reading::TIMES;
 use crate::model::figure::{Figure, FoundFigure};
@@ -40,18 +44,19 @@ const ONE: i64 = 1_000;
 const HOUR: i64 = 60;
 const DAY: i64 = 24 * HOUR;
 
-/// The first figure that is far from the values its place had in earlier mail.
+/// The first figure that is far from the values its place had in earlier mail,
+/// the newest first, for a mail that came at this moment.
 pub(crate) fn odd_one<'f>(
     found: &'f [FoundFigure],
     earlier: &[Vec<Figure>],
+    at: DateTime<Utc>,
 ) -> Option<&'f FoundFigure> {
     found.iter().find(|found| {
         let places = earlier.iter().flatten();
         let alike = places.filter(|figure| figure.place == found.figure.place);
-        is_far(
-            found.figure.value,
-            alike.map(|figure| figure.value).collect(),
-        )
+        let values: Vec<i64> = alike.map(|figure| figure.value).collect();
+        let value = found.figure.value;
+        !steady::begins_anew(value, &values, at) && is_far(value, values)
     })
 }
 

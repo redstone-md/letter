@@ -147,11 +147,17 @@ impl History for Remembered {
 
     fn messages_of(
         &self,
-        _: &Target,
+        target: &Target,
         _: Option<&MessageKey>,
-        _: usize,
+        limit: usize,
     ) -> Result<Option<Vec<MessageKey>>, PortError> {
-        Ok(None)
+        let Target::Text(texts) = target else {
+            return Ok(None);
+        };
+        let seen = self.seen.lock().expect("history");
+        let has_text = |mail: &&Observation| mail.prints.iter().any(|it| texts.contains(&it.key));
+        let found = seen.iter().rev().filter(has_text).take(limit);
+        Ok(Some(found.map(|mail| mail.key.clone()).collect()))
     }
 
     fn read_back_to(&self, _: &AccountId) -> Result<Option<DateTime<Utc>>, PortError> {

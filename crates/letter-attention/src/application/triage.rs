@@ -78,9 +78,8 @@ impl Triage {
         self
     }
 
-    /// Lets another reader look at mail the rules have nothing against. It brings
-    /// mail into sight, and where the words of a language may not judge alone it
-    /// lets some pass. Without it such mail always stays in sight.
+    /// Lets another reader look at mail the rules have nothing against. It only
+    /// brings mail into sight and never lets any pass.
     pub fn with_second_opinion(mut self, reader: Arc<dyn SecondOpinion>) -> Self {
         self.second_opinion = Some(reader);
         self

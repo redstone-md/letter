@@ -3,6 +3,7 @@
 use chrono::{DateTime, Utc};
 use letter_core::{PortError, SourceRange};
 
+use super::Context;
 use crate::{
     domain::{
         addresses::{addresses, new_one},
@@ -12,6 +13,7 @@ use crate::{
     model::{
         evidence::Evidence,
         facts::{Facts, MailKind},
+        figure::Figure,
         parties::Party,
         reason::Rule,
         sender::{Relation, Standing},
@@ -68,6 +70,21 @@ fn odd_figure(
     if facts.figures.is_empty() {
         return Ok(None);
     }
-    let earlier = history.figures_of(&facts.sender.party, at, COMPARED_MAILS)?;
-    Ok(odd_one(&facts.figures, &earlier).map(|found| found.source))
+    let earlier = earlier_figures(facts, history, at)?;
+    Ok(odd_one(&facts.figures, &earlier, at).map(|found| found.source))
+}
+
+impl Context<'_> {
+    pub fn earlier_figures(&self, history: &dyn History) -> Result<Vec<Vec<Figure>>, PortError> {
+        earlier_figures(self.facts, history, self.at)
+    }
+}
+
+/// The newest mail first.
+fn earlier_figures(
+    facts: &Facts,
+    history: &dyn History,
+    at: DateTime<Utc>,
+) -> Result<Vec<Vec<Figure>>, PortError> {
+    history.figures_of(&facts.sender.party, at, COMPARED_MAILS)
 }

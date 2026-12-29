@@ -1,6 +1,6 @@
 //! Mail in a language whose words may not judge alone, and what lets it pass.
 
-use letter_attention::{Language, Look, Place, Placement, Rule, SecondOpinion, Standing};
+use letter_attention::{Act, Look, Place, Placement, Rule, SecondOpinion, Standing, Target};
 use letter_core::{MessageContent, SourceRange, TextPart};
 
 use crate::{
@@ -10,13 +10,10 @@ use crate::{
 
 const MIRA: &str = "mira@freemail.example";
 const BANK: &str = "noreply@bank.example";
-const LETTER: &str = "Ihr Apfelbaum blüht, und wir backen am Sonntag einen Kuchen.";
+const USUAL: &str = "Ihr Auszug ist da.\nDie Belege liegen im Archiv.";
 
 /// Finds the same in every mail.
-struct Reader {
-    weight: f32,
-    may_clear: bool,
-}
+struct Reader(f32);
 
 impl SecondOpinion for Reader {
     fn look(&self, _: &MessageContent, _: &[String]) -> Option<Look> {
@@ -26,100 +23,127 @@ impl SecondOpinion for Reader {
             end: 1,
         };
         Some(Look {
-            weight: self.weight,
+            weight: self.0,
             source,
         })
     }
-
-    fn may_clear(&self, _: Language) -> bool {
-        self.may_clear
-    }
 }
 
-fn world(weight: f32, may_clear: bool) -> World {
-    let world = World::new().with_reader(Reader { weight, may_clear });
+fn world(weight: f32) -> World {
+    let world = World::new().with_reader(Reader(weight));
     world.knows(MIRA, Standing::Proven, FRIEND);
     world.knows(BANK, Standing::Proven, KNOWN);
     world
 }
 
-/// The last of these mails, one a day.
-fn last(world: &World, from: &str, texts: &[&str]) -> Placement {
-    let days = (1..).map(|day| hour(day * 24)).zip(texts);
-    let placed = days.map(|(at, text)| world.deliver(&Mail::new(from, at, "Nachricht", text)));
-    placed.last().expect("there are texts")
+/// Mails of the bank, so many hours apart.
+fn mails(texts: &[&str], apart: i64) -> Vec<Mail> {
+    let times = (1..).map(|at| hour(at * apart));
+    let mails = times.zip(texts);
+    mails
+        .map(|(at, text)| Mail::new(BANK, at, "Nachricht", text))
+        .collect()
 }
 
-#[test]
-fn people_pass_when_the_reader_is_sure_and_good_enough() {
-    let earlier = "Ihr habt uns gefehlt.";
-    let calm = last(&world(-2.0, true), MIRA, &[earlier, LETTER]);
-    assert_eq!(calm.place, Place::Ordinary);
-    assert!(raises(&calm, Rule::NothingSeen));
-
-    for (weight, may_clear) in [(0.0, true), (-2.0, false)] {
-        let doubted = last(&world(weight, may_clear), MIRA, &[earlier, LETTER]);
-        assert_eq!(doubted.place, Place::Unclear);
+/// Where the last of these mails stands; one came each week.
+fn last(world: &World, texts: &[&str]) -> Placement {
+    let mails = mails(texts, 24 * 7);
+    let (last, others) = mails.split_last().expect("there are texts");
+    for mail in others {
+        world.deliver(mail);
     }
-    let first = last(&world(-2.0, true), MIRA, &[LETTER]);
-    assert_eq!(first.place, Place::Unclear, "nobody knows this sender yet");
+    world.deliver(last)
+}
 
-    let unproven = world(-2.0, true);
-    unproven.knows(MIRA, Standing::NotConfirmed, FRIEND);
-    let placement = last(&unproven, MIRA, &[earlier, LETTER]);
-    assert_eq!(placement.place, Place::Unclear);
+fn place(texts: &[&str]) -> Place {
+    last(&world(-1.0), texts).place
 }
 
 #[test]
-fn a_notice_passes_when_its_sender_wrote_the_same_before() {
-    let usual = "Ihr Auszug ist da.\nStand: 120,50 EUR";
-    let again = "Ihr Auszug ist da.\nStand: 131,20 EUR";
-    let calm = last(&world(0.0, false), BANK, &[usual, again]);
+fn a_notice_passes_when_its_sender_wrote_the_same_three_times_before() {
+    let calm = last(&world(-1.0), &[USUAL; 4]);
     assert_eq!(calm.place, Place::Ordinary);
     assert!(raises(&calm, Rule::UsualText));
 
-    let alarming = last(&world(3.0, true), BANK, &[usual, again]);
-    assert_eq!(
-        alarming.place,
-        Place::Unclear,
-        "a reminder may repeat itself"
-    );
+    assert_eq!(place(&[USUAL; 3]), Place::Unclear, "twice is chance");
+    let doubted = last(&world(0.5), &[USUAL; 4]);
+    assert_eq!(doubted.place, Place::Unclear, "the reader objects");
+
+    let storm = world(-1.0);
+    for mail in mails(&[USUAL; 8], 1) {
+        let placed = storm.deliver(&mail).place;
+        assert_eq!(placed, Place::Unclear, "an alarm rings all day");
+    }
 }
 
-/// The reader is wrong too often about what programs write.
+/// The sensor in the cellar says the same words the second time.
 #[test]
-fn a_new_notice_stays_in_sight_whatever_the_reader_says() {
-    let texts = ["Ihr Auszug ist da.", "Ihr Konto wechselt den Besitzer."];
-    let placement = last(&world(-9.0, true), BANK, &texts);
-    assert_eq!(placement.place, Place::Unclear);
+fn a_notice_the_user_acted_on_never_becomes_usual() {
+    let world = world(-1.0);
+    let mails = mails(&[USUAL; 6], 24 * 7);
+    let (first, others) = mails.split_first().expect("mails");
+    world.deliver(first);
+    world.decide(first.at, Act::NeedsMe, Target::Mail(first.key()));
+    for mail in others {
+        assert_eq!(world.deliver(mail).place, Place::Unclear);
+    }
 }
 
-/// Another shop stands where each mail had another shop. The state was always
-/// the same, so another state is news.
 #[test]
-fn a_new_name_in_the_frame_is_usual_and_a_new_state_is_not() {
-    let notice = |shop: &str, state: &str| {
-        format!(
-            "Ihr Einkauf mit der Karte.\nLaden: {shop}\nZustand: {state}\n\
-             Danke für das Vertrauen.\nDie Belege liegen im Archiv.\nDas Archiv ist immer offen."
-        )
-    };
-    let texts = [
-        notice("Rosenhof", "gebucht"),
-        notice("Lindenapotheke", "gebucht"),
-        notice("Bäckerei Mohn", "gebucht"),
-    ];
-    let earlier: Vec<_> = texts.iter().map(String::as_str).collect();
-    let place = |shop: &str, state: &str| {
-        let next = notice(shop, state);
-        let texts = [&earlier[..], &[next.as_str()]].concat();
-        last(&world(0.0, false), BANK, &texts).place
-    };
-    assert_eq!(place("Fahrrad Kern", "gebucht"), Place::Ordinary);
-    assert_eq!(place("Rosenhof", "gesperrt"), Place::Unclear);
+fn whatever_is_new_in_a_notice_is_news() {
+    let with = |line: &str| format!("{USUAL}\n{line}");
+    let names = [
+        "Tim Kern",
+        "Lea Voss",
+        "Jan Adler",
+        "Eva Brandt",
+        "Mia Berg",
+    ]
+    .map(with);
+    assert_eq!(place(&names.each_ref().map(String::as_str)), Place::Unclear);
 
-    let shorter = notice("Rosenhof", "gebucht").replace("Zustand: gebucht\n", "");
-    let texts = [&earlier[..], &[shorter.as_str()]].concat();
-    let placement = last(&world(0.0, false), BANK, &texts);
-    assert_eq!(placement.place, Place::Unclear, "a line is missing");
+    let shorter = "Ihr Auszug ist da.";
+    let texts = [USUAL, USUAL, USUAL, USUAL, shorter];
+    assert_eq!(place(&texts), Place::Unclear, "a line is missing");
+
+    let (cold, warm) = (with("Truhe ist kalt"), with("Truhe ist warm"));
+    let mut texts = [cold.as_str(); 20];
+    for at in [3, 7, 12, 19] {
+        texts[at] = warm.as_str();
+    }
+    assert_eq!(place(&texts), Place::Unclear, "it is seldom warm");
+}
+
+#[test]
+fn a_number_is_usual_only_where_it_was_before() {
+    let place = |unit: &str, values: &[&str]| {
+        let texts = values
+            .iter()
+            .map(|value| format!("{USUAL}\nWert: {value} {unit}"));
+        let texts: Vec<String> = texts.collect();
+        place(&texts.iter().map(String::as_str).collect::<Vec<_>>())
+    };
+    let sugar = ["5.1", "6.9", "7.4", "5.8", "6.2"];
+    let next = |value| [&sugar[..], &[value]].concat();
+    assert_eq!(place("mmol", &next("6.0")), Place::Ordinary);
+    assert_eq!(place("mmol", &next("2.7")), Place::Unclear);
+    assert_eq!(place("EUR", &next("9.3")), Place::Ordinary);
+    let few = ["1", "1", "1", "2"];
+    assert_eq!(place("Stufe", &few), Place::Unclear);
+    let orders = ["10", "11", "13", "14", "17", "18"];
+    assert_eq!(place("Stück", &orders), Place::Ordinary, "it counts on");
+}
+
+/// The reader overlooks one bad sentence among kind ones, and in a language that
+/// Letter does not know nobody else would notice.
+#[test]
+fn neither_people_nor_unknown_languages_pass() {
+    let friendly = world(-9.0);
+    for week in 1..6 {
+        let mail = Mail::new(MIRA, hour(week * 24 * 7), "Hallo", "Ihr habt uns gefehlt.");
+        assert_eq!(friendly.deliver(&mail).place, Place::Unclear);
+    }
+    let deaf = world(-9.0);
+    *deaf.words.is_deaf.lock().expect("words") = true;
+    assert_eq!(last(&deaf, &[USUAL; 6]).place, Place::Unclear);
 }

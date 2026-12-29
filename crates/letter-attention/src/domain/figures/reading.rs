@@ -4,7 +4,7 @@
 use letter_core::{Alternative, SectionKind, SourceRange};
 use sha2::{Digest, Sha256};
 
-use super::units::{is_money, is_unit};
+use super::units::{is_currency, is_day_and_month, is_money, is_unit};
 use crate::model::figure::{Figure, FoundFigure};
 
 /// Of a long text only the beginning is searched.
@@ -62,6 +62,13 @@ fn of_line(line: &str) -> Vec<(Figure, usize, usize)> {
         if !word.contains(|sign: char| sign.is_ascii_digit()) {
             continue;
         }
+        if words
+            .get(at)
+            .is_some_and(|(_, next)| is_day_and_month(word, next))
+        {
+            at += 1;
+            continue;
+        }
         let mut number = (*word).to_owned();
         while is_open_group(&number) && words.get(at).is_some_and(|(_, next)| is_group(next)) {
             number.push(BETWEEN_GROUPS);
@@ -113,6 +120,11 @@ pub(crate) fn words_of(line: &str) -> Vec<Word<'_>> {
         (start, word)
     });
     words.collect()
+}
+
+/// Whether the words of a figure say that it is money.
+pub(super) fn is_amount(quote: &str) -> bool {
+    quote.contains(is_money) || quote.split_whitespace().any(is_currency)
 }
 
 /// The letters of a word, for "GB)" and "GB," are one unit.
@@ -263,6 +275,7 @@ mod tests {
             ("Departure 08:52", vec![TIMES + 532]),
             ("From 11.12.2026, 192.0.2.7", vec![]),
             ("Since 1950 we have baked bread", vec![]),
+            ("Ke dni 1. 12. 2026: 140 kWh", vec![140_000]),
             ("© 2026 EUR Ltd", vec![]),
             ("Ticket #826 of 2026-11-12, BX-7215", vec![]),
             ("© 2026 Tide Ltd", vec![]),

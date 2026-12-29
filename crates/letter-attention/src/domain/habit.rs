@@ -10,7 +10,7 @@
 //! The habit is learnt from confirmed mail alone, see `TextPrint::units`.
 
 mod filling;
-mod frame;
+mod routine;
 
 use std::{
     collections::{HashMap, HashSet},
