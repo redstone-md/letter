@@ -12,6 +12,7 @@ none of this: the table is part of the program, and nothing is loaded or sent.
 | `pieces.xz` | the 168,519 word pieces of the table |
 | `vectors.py` | loads the public word vectors and writes `vectors.npy` (170 MB, not in the repository) |
 | `train.py` | trains the net and writes `trained.bin`; `lines.py`, `net.py`, `export.py` and `words.py` belong to it |
+| `languages.py` | measures the net in languages it was not trained on; the ten weakest stand in `WEAK_IN` of `src/domain/second_opinion.rs` |
 | `compare.py` | computes the weights from the file once more, to check the program |
 
 ```sh
@@ -28,7 +29,8 @@ byte. After a change of the file:
 
 1. put the weights that `compare.py` prints into `tests/second_opinion.rs`;
 2. raise `Triage::RULE_VERSION`;
-3. play the streams with `LETTER_READER=own` in the example `measure_corpus`.
+3. compare `WEAK_IN` with the last lines of `python languages.py`;
+4. play the streams with `LETTER_READER=own` in the example `measure_corpus`.
 
 `python train.py --without recall --out /tmp/other.bin` leaves one collection
 out. `LETTER_READER=/tmp/other.bin` then measures the rules on mail the table has
