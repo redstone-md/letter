@@ -35,9 +35,13 @@ chats, and plug-and-play modules, including AI, add more.
 - **Now:** a mail from a sender you know that names a loss, a date or a question becomes a case, with the time left. A case ends when it is settled, not when it is read.
 - **Unclear instead of hidden:** mail that Letter does not understand, or whose sender is not confirmed, stays in sight until you decide.
 - **A reason for everything:** each case quotes the words it was read from, and every decision can be undone.
-- **Alerts that can be trusted:** reminders before a date, quiet hours, a digest for the rest, and a clear word when a mailbox is not read.
+- **39 European languages:** Letter finds cases and dates in mail of all of them. Only in English, Russian, Ukrainian and Czech may ordinary mail leave Unclear; in the others it shares a few lines there. A small reader inside Letter points at what no word list knows, and nothing leaves the computer.
+- **Quiet mail:** see which mails of the last 90 days would have been quiet before you agree. An outage that does not end in time comes forward again.
+- **Alerts that can be trusted:** reminders before a date, quiet hours, a digest that names its first mails, and a clear word when a mailbox is not read.
 - **A dry run:** `letter dry-run` tries the rules on your real mail and writes a report. It only reads.
 - **Two views of one mailbox:** folders and threads, or a chat per person.
+- **Many mails at once:** a plan shows how many, whose and what stays because it may need you. A journal of a year takes acts back for 30 days.
+- **One field for everything:** Ctrl+K finds mail, files, people and commands, on any keyboard layout and despite typing mistakes.
 - **All accounts together:** one inbox for every mailbox, or one at a time.
 - **HTML mail as designed:** drawn without a browser, scripts or tracking.
 - **Attachments:** open, save and send files, or drop them on a letter or a chat.
@@ -101,6 +105,7 @@ crates/
 ├── letter-modules/   # modules, AI assistant, MCP
 ├── letter-import/    # Thunderbird and Mailspring
 ├── letter-settings/  # preferences and themes
+├── letter-language/  # languages of the interface
 └── letter-core/      # paths and files
 examples/modules/     # a module to copy
 ```
@@ -110,6 +115,7 @@ examples/modules/     # a module to copy
 - [Getting started](docs/getting-started.md)
 - [Architecture](docs/architecture.md)
 - [What needs you](docs/attention.md)
+- Languages [of mail](docs/languages.md) and [of the interface](docs/interface-languages.md)
 - [Configuration](docs/configuration.md)
 - [How Letter decides what needs you](docs/domains/attention.md)
 - [Mail](docs/domains/mail.md), [writing](docs/domains/writing.md), [accounts](docs/domains/accounts.md) and [spam filter](docs/domains/spam.md)

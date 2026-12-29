@@ -64,8 +64,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Quiet mail. Q shows which mails of the last 90 days would have been quiet and which
   stay visible, and why, before you agree. An outage that does not end in time comes
   forward out of the quiet. How much mail is meant shows at once, however large the
-  mailbox. Reports of passed builds and receipts of paid bills can be quiet. "Repeated mail" lists notices and newsletters by group, with
-  your decision about each, and takes an agreement back.
+  mailbox. Reports of passed builds and receipts of paid bills can be quiet. "Repeated
+  mail" lists notices and newsletters by group, with your decision about each, and takes
+  an agreement back.
 - A shelf below Now: every mail since yesterday evening is one sheet, high when it needs
   you. Its numbers add up, a click opens the mail, and it folds into one line.
 - A card beside a case with its date, the words it was read from, its reminders and its
@@ -79,8 +80,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   server later. Undo takes them back there too.
 - A plan before an act changes many mails: how many, whose, in which mailboxes, and what
   is left out because it may still need you. Mail that got such a reason while the plan
-  was open stays too. A line shows how far the servers are and
-  why they wait, with Pause and Undo.
+  was open stays too. A line shows how far the servers are and why they wait, with Pause
+  and Undo.
 - A journal of a year, G then J: what you did, what Letter did with your mail and what
   programs did, each with its mails and its result. You can take acts back for 30 days,
   and the mail that came is counted against the places where it went. Letters you sent
@@ -110,8 +111,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   new addresses, then what the second opinion noticed, then the rest. What a sender repeats
   is one line. A digest names the first three lines of Unclear.
 - Dates and first texts of confirmed senders stand above urgent words of senders that nobody
-  confirmed. A first text of a known service is shown once,
-  and leaked keys and passwords are recognised.
+  confirmed. A first text of a known service is shown once, and leaked keys and passwords are recognised.
 - Archives, spam and trash are found under their Czech, Slovak, Ukrainian and German names,
   and Gmail archives into All Mail without a label. Nothing is ever taken out of All Mail
   but into spam or the trash.
@@ -143,7 +143,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   stands in Unclear also when its words are friendly.
 - In the 35 languages with short word lists, mail of known senders in which nothing stands out
   shares one line a day in Unclear.
-- "Need a replacement by Monday" below "I cannot come" is a request with a date.
+- "Need a replacement by Monday" below "I cannot come" is a request with a date. So is the
+  Russian "you have to" with any verb.
 - Hundreds after nothing but zeros count as an unusual number from the second mail on.
 - The notice that a fault is over is ordinary mail and no longer asks for a decision.
 - "You need not be home on 5 January" is no date to keep, in all languages. A legal footer
