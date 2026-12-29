@@ -59,6 +59,7 @@ pub use domain::{
     },
     reply_text::ReplyText,
     scope::{ListCursor, ListFilter, MailScope},
+    send_plan::SendPlan,
     stored_draft::{
         DraftCopies, DraftId, DraftNews, DraftReport, DraftSummary, LARGEST_UPLOAD, ListedDraft,
         ServerCopy, StoredDraft, WaitingDraft,

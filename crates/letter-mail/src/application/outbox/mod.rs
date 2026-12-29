@@ -22,11 +22,12 @@ use crate::{
     domain::{
         draft::Draft,
         error::MailError,
-        outgoing::{NewOutgoing, Outgoing, OutgoingId},
+        outgoing::{NewOutgoing, Outgoing, OutgoingId, OutgoingState, SendResult},
+        send_plan::SendPlan,
         stored_draft::DraftId,
     },
     infrastructure::{
-        composing::{MimeComposer, says_the_same},
+        composing::{MimeComposer, redated, says_the_same},
         smtp::SmtpSender,
         storage::MailStore,
     },
@@ -91,11 +92,44 @@ impl PostRoom {
         draft: &Draft,
         posting: Posting,
     ) -> Result<OutgoingId, MailError> {
+        self.hand_in(account, draft, posting, None)
+    }
+
+    /// The same for a message that goes out at a chosen moment, "Send later".
+    /// The plan takes the place of `Posting::send_after`, and the message bears
+    /// its date.
+    ///
+    /// It survives a restart, sleep and another time zone, and can be recalled
+    /// until it goes out. If the program or the network comes back up to
+    /// `NewOutgoing::LATEST` after the moment, the message goes out by itself;
+    /// after that it is `Asking`.
+    pub fn post_later(
+        &self,
+        account: &Account,
+        draft: &Draft,
+        posting: Posting,
+        plan: SendPlan,
+    ) -> Result<OutgoingId, MailError> {
+        self.hand_in(account, draft, posting, Some(plan))
+    }
+
+    fn hand_in(
+        &self,
+        account: &Account,
+        draft: &Draft,
+        posting: Posting,
+        plan: Option<SendPlan>,
+    ) -> Result<OutgoingId, MailError> {
+        let mut mail = MimeComposer.prepare(account, draft)?;
+        if let Some(plan) = plan {
+            mail.raw = redated(&mail.raw, plan.at);
+        }
         let entry = NewOutgoing {
             account: account.id.clone(),
-            mail: MimeComposer.prepare(account, draft)?,
+            mail,
             draft: posting.draft,
-            send_after: posting.send_after,
+            send_after: plan.map_or(posting.send_after, |plan| plan.at),
+            plan,
             follow_up: posting.follow_up,
             answers_case: posting.answers_case,
             replaces_unclear: posting.replaces_unclear,
@@ -141,10 +175,32 @@ impl PostRoom {
 
     /// The user wants the message to go out from this moment on: "Send now",
     /// "Try again", and "Send again, it may arrive twice". It keeps its
-    /// Message-ID.
+    /// Message-ID. A plan for later is dropped.
     pub fn release(&self, id: OutgoingId, send_after: DateTime<Utc>) -> Result<(), MailError> {
+        self.reschedule(id, send_after, None)
+    }
+
+    /// Gives a message that has not gone out another moment, also one that was
+    /// too late and waits for a word of the user.
+    pub fn plan(&self, id: OutgoingId, plan: SendPlan) -> Result<(), MailError> {
+        self.reschedule(id, plan.at, Some(plan))
+    }
+
+    fn reschedule(
+        &self,
+        id: OutgoingId,
+        send_after: DateTime<Utc>,
+        plan: Option<SendPlan>,
+    ) -> Result<(), MailError> {
         self.endings.write(self.log.as_ref(), None)?;
-        Ok(self.log.release(id, send_after)?)
+        // Its date is the one at which it goes out. A message that may have
+        // arrived stays the same to the last byte.
+        let raw = self.log.outgoing(id)?.and_then(|kept| {
+            let is_doubted = kept.state == OutgoingState::Unclear
+                || matches!(kept.result, Some(SendResult::Unclear { .. }));
+            (!is_doubted).then(|| redated(&kept.content.mail.raw, send_after))
+        });
+        Ok(self.log.reschedule(id, send_after, plan, raw.as_deref())?)
     }
 
     /// Call it once at the start, before the first `run`. Returns the messages

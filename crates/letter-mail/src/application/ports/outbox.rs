@@ -1,7 +1,10 @@
 use chrono::{DateTime, Utc};
 use letter_core::PortError;
 
-use crate::domain::outgoing::{Filing, NewOutgoing, Outgoing, OutgoingId, SendResult};
+use crate::domain::{
+    outgoing::{Filing, NewOutgoing, Outgoing, OutgoingId, SendResult},
+    send_plan::SendPlan,
+};
 
 /// Mail on its way out, on `work.db`. Everything stands here before its first
 /// byte leaves the computer.
@@ -22,7 +25,8 @@ pub trait OutboxLog: Send + Sync {
     /// Takes the oldest message whose time has come and makes it `Sending`, by
     /// one atomic change: of two processes only one gets it. Messages later than
     /// `NewOutgoing::LATEST`, after a long sleep of the computer, become
-    /// `Asking` instead.
+    /// `Asking` instead. A planned one counts from its plan, also when it was
+    /// tried in vain meanwhile.
     fn take(&self, now: DateTime<Utc>) -> Result<Option<Outgoing>, PortError>;
 
     /// Notes that a message that was taken is about to go to its server. Before
@@ -52,7 +56,20 @@ pub trait OutboxLog: Send + Sync {
     /// Lets a message go out from this moment on, which the user confirmed or
     /// wants to be tried again: `Asking`, `Failed` and `Unclear` become `Held`.
     /// A `Held` one gets the new moment. What is being sent or was sent stays.
-    fn release(&self, id: OutgoingId, send_after: DateTime<Utc>) -> Result<(), PortError>;
+    /// A plan for later is dropped.
+    fn release(&self, id: OutgoingId, send_after: DateTime<Utc>) -> Result<(), PortError> {
+        self.reschedule(id, send_after, None, None)
+    }
+
+    /// The same with a plan, and with a source that bears another date. `raw` is
+    /// only for a message that cannot have arrived.
+    fn reschedule(
+        &self,
+        id: OutgoingId,
+        send_after: DateTime<Utc>,
+        plan: Option<SendPlan>,
+        raw: Option<&[u8]>,
+    ) -> Result<(), PortError>;
 
     /// Called once at the start, by the process that owns the outbox. `Sending`
     /// becomes `Unclear`, and `Held` when it did not `depart`. `Held` becomes `Asking` when Letter was closed during

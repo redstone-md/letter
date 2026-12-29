@@ -11,6 +11,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/003_drafts.sql"),
     include_str!("../migrations/004_jobs_and_quiet.sql"),
     include_str!("../migrations/005_writing_and_people.sql"),
+    include_str!("../migrations/006_figures.sql"),
+    include_str!("../migrations/007_planned_and_unsubscribed.sql"),
 ];
 
 /// The layout a program knows and the way to it.
@@ -174,6 +176,29 @@ mod tests {
             .query_row("SELECT content FROM early_drafts", [], |row| row.get(0))
             .expect("the draft");
         assert_eq!(kept, content);
+    }
+
+    #[test]
+    fn a_file_of_every_earlier_layout_opens() {
+        for version in 0..=MIGRATIONS.len() {
+            let folder = tempfile::tempdir().expect("folder");
+            let copies = Copies::new(&folder.path().join("copies"));
+            let mut connection = Connection::open_in_memory().expect("a file");
+            let earlier = Migrations {
+                steps: &MIGRATIONS[..version],
+            };
+            earlier.run(&mut connection, Some(&copies)).expect("a file");
+            let now = Migrations::default();
+            now.run(&mut connection, Some(&copies)).expect("change");
+            assert_eq!(
+                Migrations::version(&connection).expect("read"),
+                now.newest()
+            );
+            // The youngest columns and tables are there.
+            connection
+                .execute_batch("SELECT planned_at FROM outbox; SELECT id FROM unsubscribed;")
+                .expect("the layout of today");
+        }
     }
 
     #[test]

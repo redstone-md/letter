@@ -65,6 +65,19 @@ of the server when the editor closes or after two minutes without a change.
 - **Undo.** A draft that was sent or thrown away leaves the server after a minute
   and can be restored for a day.
 
+## Saved replies
+
+`ReplyBook` keeps texts with a name in `replies.toml`, which can be edited by hand.
+A reply may have a language, a subject and files. Names are unique, whatever the case.
+
+- **Blanks.** `{name}` becomes the name of the recipient. With several recipients, or
+  when only the address is known, it stays. `{ask: which day?}` always stays until the
+  user answers. Other text in braces is text.
+- **Before sending.** `blanks_in` names what is still open in a text or subject. The
+  editor does not send a letter with a blank, and Tab goes from one to the next.
+- **Names of others.** A name comes from the mail of a stranger, so braces and
+  invisible signs are taken out of it.
+
 ## Outbox
 
 `PostRoom` sends mail in the background. A message is encoded once and written
@@ -75,6 +88,14 @@ later attempt sends the same Message-ID.
   can be recalled. A draft has one entry, however often it is sent. A new text
   replaces the old one as long as the server cannot have it; after that `post`
   answers `AlreadyPosted`, so a changed text is never dropped quietly.
+- **Send later.** `post_later` takes a `SendPlan`: one moment in UTC, and the time
+  zone in which it was chosen, only for showing it. A restart, sleep and a journey
+  change nothing about it. A time that clocks leave out in spring becomes the next
+  one that exists; of a double hour in autumn the first counts. The message bears the
+  date at which it goes out. `plan` gives it another moment, `release` sends it at
+  once, `recall` takes it back. It leaves from this computer, so Letter has to run.
+- **Too late.** Up to two hours after its time a planned message goes out by itself,
+  after that it asks. Hours without a network count as well.
 - **One sender.** Taking a message is one atomic change, so it is never sent
   twice. There is one `PostRoom` in one process: two could both file a copy.
 - **After a restart.** Letter asks before it sends mail that was in its undo time

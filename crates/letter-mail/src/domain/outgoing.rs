@@ -3,7 +3,7 @@ use letter_accounts::{Account, AccountId};
 use letter_core::Address;
 use serde::{Deserialize, Serialize};
 
-use super::stored_draft::DraftId;
+use super::{send_plan::SendPlan, stored_draft::DraftId};
 
 /// A message as it goes out: exactly these bytes to exactly these people. It is
 /// encoded once, so a second attempt sends the same Message-ID.
@@ -32,7 +32,10 @@ pub struct NewOutgoing {
     /// undo and a refusal bring it back.
     pub draft: Option<DraftId>,
     /// The end of the time in which sending can be undone.
+    /// For a planned message, the moment of the plan or of the next attempt.
     pub send_after: DateTime<Utc>,
+    /// The user wants it to go out at this moment and not at once.
+    pub plan: Option<SendPlan>,
     /// What the program has to do once it is out, such as closing a case. JSON
     /// that only the program reads.
     pub follow_up: Option<String>,

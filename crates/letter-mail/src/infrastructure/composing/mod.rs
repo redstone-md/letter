@@ -1,6 +1,7 @@
 //! Turns drafts into messages that mail servers and other programs understand.
 
 mod body;
+mod date;
 mod draft_copy;
 mod embedding;
 mod files;
@@ -23,6 +24,7 @@ use url::Host;
 pub use self::own_copy::DraftCopy;
 use self::{body::Text, files::Files};
 pub(crate) use self::{
+    date::redated,
     draft_copy::{DraftVersion, version_digest},
     original::without_blind_copies,
     sameness::says_the_same,
