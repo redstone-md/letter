@@ -1,6 +1,7 @@
 //! The settings page: appearance, mail, modules and accounts.
 
 mod appearance;
+mod deciding;
 mod modules;
 mod notifications;
 mod organisations;

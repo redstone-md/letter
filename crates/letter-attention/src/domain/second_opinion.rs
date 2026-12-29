@@ -40,6 +40,10 @@ pub struct SmallReader {
 }
 
 impl SmallReader {
+    /// The notices of the models that the numbers come from. Their authors ask
+    /// that every copy shows them.
+    pub const LICENCES: &str = include_str!("../../tools/second_opinion/LICENSES.md");
+
     /// With the numbers that are part of the program. They stay in its file
     /// until they are asked for.
     pub fn new() -> Self {

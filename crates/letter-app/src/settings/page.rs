@@ -2,7 +2,10 @@ use gpui::{AnyView, Context, Div, Entity, ScrollAnchor, ScrollHandle, Window, di
 use letter_settings::Settings;
 use rust_i18n::t;
 
-use super::{notifications::NotificationSection, row::row, start_date::StartDateRow};
+use super::{
+    deciding::DecidingSection, notifications::NotificationSection, row::row,
+    start_date::StartDateRow,
+};
 use crate::{
     areas,
     session::{Page, Session},
@@ -17,6 +20,7 @@ pub struct SettingsPage {
     pub(super) ai_url: Entity<TextField>,
     pub(super) ai_model: Entity<TextField>,
     pub(super) ai_key: Entity<TextField>,
+    deciding: Entity<DecidingSection>,
     notifications: Entity<NotificationSection>,
     start_date: Entity<StartDateRow>,
     of_areas: Vec<AnyView>,
@@ -39,6 +43,7 @@ impl SettingsPage {
             scroll,
             of_areas: of_areas.collect(),
             start_date: cx.new(|cx| StartDateRow::new(session.clone(), cx)),
+            deciding: cx.new(|cx| DecidingSection::new(session.clone(), cx)),
             notifications: cx.new(|cx| NotificationSection::new(session.clone(), cx)),
             session,
             ai_url: cx.new(|cx| TextField::new(t!("ai.base_url"), cx).with_text(&options.base_url)),
@@ -125,6 +130,7 @@ impl Render for SettingsPage {
                     .gap(dp(32.))
                     .child(self.appearance(cx))
                     .child(self.mail(cx))
+                    .child(self.deciding.clone())
                     .children(self.of_areas.clone())
                     .child(
                         div()

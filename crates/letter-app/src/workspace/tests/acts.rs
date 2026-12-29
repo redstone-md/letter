@@ -154,3 +154,16 @@ fn a_plan_leaves_open_cases_alone(cx: &mut TestAppContext) {
         assert!(cases.iter().all(|case| left.contains(case)));
     });
 }
+
+/// Whoever made the numbers of the small reader has to be named in Letter.
+#[gpui::test]
+fn the_notices_of_the_models_are_shown_in_the_settings(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    session.update(cx, |session, cx| session.go_to(Page::Settings, cx));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("licence-text").is_none());
+    let button = cx.debug_bounds("licences").expect("a button");
+    cx.simulate_click(button.center(), gpui::Modifiers::default());
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("licence-text").is_some());
+}

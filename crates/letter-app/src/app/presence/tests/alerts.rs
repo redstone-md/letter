@@ -1,7 +1,12 @@
+use std::collections::HashMap;
+
 use letter_attention::{AlertSort, CaseState, ClosedBy, DeadlineBasis, Ledger as _};
 
 use super::support::{Computer, at, due, key};
-use crate::app::presence::plan::{Counts, Pace, Said, Target};
+use crate::app::presence::{
+    plan::{Counts, Pace, Said, Signal, Target},
+    words::Words,
+};
 
 #[test]
 fn an_alert_survives_a_crash_before_it_was_shown_and_comes_once() {
@@ -23,6 +28,36 @@ fn an_alert_survives_a_crash_before_it_was_shown_and_comes_once() {
 
     computer.restart(at("2 11:05"));
     assert!(computer.tell(at("2 11:06")).is_empty(), "it was shown");
+}
+
+fn is_mail(signal: &Signal) -> bool {
+    matches!(signal.said, Said::Mail { .. })
+}
+
+/// The user judges by the sentence, so the notification has it and nothing
+/// that calls it important.
+#[test]
+fn a_guess_is_told_in_the_words_of_the_mail() {
+    let mut computer = Computer::new();
+    computer.deliver(1, at("2 09:00"));
+    let letter = computer.letters.get_mut(&key(1)).expect("a letter");
+    letter.sentence = Some("The cellar is full of water.".into());
+    computer.guess(1, at("2 09:00"));
+    computer.glance.settings.tells_guesses = false;
+    let is_told = computer.plan(at("2 09:15")).signals.iter().any(is_mail);
+    assert!(!is_told, "the user does not want to hear of guesses");
+    computer.glance.settings.tells_guesses = true;
+    let told = computer.tell(at("2 09:15"));
+    let words = |hides_content| Words {
+        now: at("2 09:15"),
+        accounts: HashMap::new(),
+        hides_content,
+    };
+    let card = words(false).card(&told[0]);
+    assert!(card.body.contains("Host Nord"), "{}", card.body);
+    assert!(card.body.contains("The cellar is full of water."));
+    let hidden = words(true).card(&told[0]);
+    assert!(!format!("{} {}", hidden.title, hidden.body).contains("cellar"));
 }
 
 #[test]

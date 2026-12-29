@@ -201,8 +201,10 @@ impl Look {
     /// The user may move what Letter collects to the digest; what is lost
     /// within the day still rings.
     pub fn sort_of(&self, alert: &Alert) -> AlertSort {
-        let is_lowered = matches!(&alert.request.party, Party::Organisation(id)
-            if self.glance.settings.digest_only.contains(id.as_str()));
+        let settings = &self.glance.settings;
+        let is_lowered = (alert.request.cause == AlertCause::Guess && !settings.tells_guesses)
+            || matches!(&alert.request.party, Party::Organisation(id)
+                if settings.digest_only.contains(id.as_str()));
         match alert.request.sort {
             AlertSort::Collected if is_lowered => AlertSort::Digest,
             sort => sort,

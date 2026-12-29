@@ -19,6 +19,12 @@ settings:
   pictures_hint: Pictures loaded from the internet tell senders when you read a message. In spam they stay hidden until you ask.
   title: Settings
   accounts_hint: State of the mailboxes, stamps, your addresses and signatures
+  deciding: "How Letter decides"
+  small_reader: "A second look"
+  small_reader_hint: "A small reader inside Letter looks at mail that no rule understands. It works on this computer, sends nothing and only asks you to look."
+  licences: "Licences"
+  guesses: "Notify of guesses"
+  guesses_hint: "When only the small reader noticed a mail of somebody you write to, you hear of it at once, at most twice a day. Otherwise it waits for the digest."
 theme:
   airmail: "Airmail"
   night_post: "Night post"
