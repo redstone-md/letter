@@ -4,35 +4,43 @@ pub mod offers;
 
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_core::{AccountId, BulkMarks, MessageContent, MessageKey, PortError};
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, de::Error as _};
 use thiserror::Error;
 use url::Url;
 
-use super::{error::MailError, outgoing::OutgoingId};
+use self::offers::{UnsubscribeLetter, UnsubscribeOffers, is_page};
+use super::{error::MailError, outgoing::OutgoingId, registered::registered};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct UnsubscribeId(pub i64);
 
-/// One newsletter in one mailbox: its `List-Id`, or its address when it names
-/// none.
+/// One newsletter in one mailbox: its `List-Id` with the domain of its sender,
+/// or its address when it names none.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Newsletter {
     pub account: AccountId,
-    /// `list:<news.shop.example>` or `from:news@shop.example`, lowercase.
+    /// `list:<news.shop.example>@shop.example` or `from:news@shop.example`,
+    /// lowercase.
     pub name: String,
 }
 
 impl Newsletter {
     /// `None` for a message without a sender.
+    ///
+    /// Anybody can write the `List-Id` of somebody else. With the domain a
+    /// stranger only ever names a list of his own.
     pub fn of(account: &AccountId, content: &MessageContent) -> Option<Self> {
+        let sender = content.from.first()?.email.to_lowercase();
         let list = content.bulk.list_id.as_deref();
         let name = match list.map(str::trim).filter(|list| !list.is_empty()) {
             // A name in front of the brackets changes from issue to issue.
             Some(list) => {
                 let start = list.rfind('<').unwrap_or_default();
-                format!("list:{}", list[start..].to_lowercase())
+                let domain = sender.rsplit('@').next().unwrap_or_default();
+                let owner = registered(domain).unwrap_or_else(|| domain.to_owned());
+                format!("list:{}@{owner}", list[start..].to_lowercase())
             }
-            None => format!("from:{}", content.from.first()?.email.to_lowercase()),
+            None => format!("from:{sender}"),
         };
         Some(Self {
             account: account.clone(),
@@ -76,7 +84,8 @@ pub enum UnsubscribeResult {
     /// A letter to the list is in the outbox under this number.
     Written(i64),
     /// Only the user can finish it, on this page. Letter does not open it.
-    Page(Url),
+    /// Always `http` or `https`, also when it was read from a file.
+    Page(#[serde(deserialize_with = "page")] Url),
     /// The headers name no way that Letter takes.
     NoWay,
     /// Nothing went out yet; a later attempt may work.
@@ -85,6 +94,14 @@ pub enum UnsubscribeResult {
     Refused { reason: String },
     /// The request may have arrived. There is no second one.
     Unclear { reason: String },
+}
+
+/// A browser would also open files and programs.
+fn page<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Url, D::Error> {
+    let url = Url::deserialize(deserializer)?;
+    is_page(&url)
+        .then_some(url)
+        .ok_or_else(|| D::Error::custom("not the address of a page"))
 }
 
 impl UnsubscribeResult {
@@ -115,6 +132,12 @@ impl Unsubscribe {
     pub const GRACE: TimeDelta = TimeDelta::days(10);
     /// After that nobody looks any more whether it still writes.
     pub const WATCHED: TimeDelta = TimeDelta::days(100);
+
+    /// The letter that this wish may send in the name of the user when no
+    /// request is possible. Show its address before the undo time is over.
+    pub fn possible_letter(&self) -> Option<UnsubscribeLetter> {
+        UnsubscribeOffers::of(&self.content.marks).letter
+    }
 
     /// "Still writes. It stays quiet here."
     pub fn still_writes(&self) -> bool {

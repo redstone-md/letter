@@ -85,7 +85,7 @@ pub use infrastructure::{
     imap::{ImapConnection, Patience},
     one_click::HttpsOneClick,
     parsing::MimeParser,
-    signatures::{DnsServers, SignatureVerifier, Voucher},
+    signatures::{DnsServers, SignatureVerifier, Voucher, Vouchers},
     smtp::{SmtpPatience, SmtpSender},
     storage::{
         CHANGE_MARK, DataFile, MailStore, is_damage, is_disk_full, keep_a_log, remember_statements,

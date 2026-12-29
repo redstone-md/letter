@@ -27,12 +27,11 @@ use crate::{
 /// So often the DNS is asked again before the wish takes another way.
 const DNS_ASKED: u32 = 3;
 
-/// What is known about the request of a wish.
-enum Request {
-    Vouched(Url),
-    /// None is offered, or nobody vouches for it.
-    None,
-    NotNow(String),
+/// The ways that Letter may take for a wish.
+#[derive(Default)]
+struct Ways {
+    request: Option<Url>,
+    letter: Option<UnsubscribeLetter>,
 }
 
 impl Unsubscriber {
@@ -45,17 +44,26 @@ impl Unsubscriber {
         let key = wish.content.message.clone();
         let copy = with_store(&self.store, move |store| Ok(store.ids_of(&key)?.pop())).await?;
         let offers = UnsubscribeOffers::of(&wish.content.marks);
-        let request = match (offers.one_click, copy) {
-            (Some(_), Some(copy)) => self.request_of(wish, account, credentials, copy).await,
-            // The mail is gone and its signature with it.
-            _ => Request::None,
+        let (own, strange) = match offers.letter.clone() {
+            Some(letter) if letter.stays_with(&wish.content.sender) => (Some(letter), false),
+            letter => (None, letter.is_some()),
         };
-        match request {
-            Request::Vouched(url) => return self.click(wish, url).await,
-            Request::NotNow(reason) => return self.put_off(wish, reason).await,
-            Request::None => {}
+        let signed = match copy {
+            Some(copy) if offers.one_click.is_some() || strange => {
+                self.signed_ways(wish, account, credentials, copy, own.is_none())
+                    .await
+            }
+            // The mail is gone and its signature with it.
+            _ => Ok(Ways::default()),
+        };
+        let signed = match signed {
+            Ok(ways) => ways,
+            Err(reason) => return self.put_off(wish, reason).await,
+        };
+        if let Some(url) = signed.request {
+            return self.click(wish, url).await;
         }
-        let letter = match offers.letter {
+        let letter = match own.or(signed.letter) {
             Some(letter) => self.letter(letter, account, copy).await?,
             None => None,
         };
@@ -71,15 +79,17 @@ impl Unsubscriber {
         self.end(wish, result).await
     }
 
-    /// The address comes from the very bytes that the signature covers, not
-    /// from what was noted about the mail.
-    async fn request_of(
+    /// The addresses come from the very bytes that the signature covers, not
+    /// from what was noted about the mail. The error says why nobody knows yet
+    /// what is signed.
+    async fn signed_ways(
         &self,
         wish: &Unsubscribe,
         account: &Account,
         credentials: &Arc<Credentials>,
         copy: MessageId,
-    ) -> Request {
+        needs_letter: bool,
+    ) -> Result<Ways, String> {
         let raw = match self.source(account, credentials, copy).await {
             Ok(raw) => raw,
             Err(
@@ -89,24 +99,26 @@ impl Unsubscriber {
                 | MailError::Refused(_)),
             ) => {
                 tracing::debug!(%error, "a newsletter is left without its source");
-                return Request::None;
+                return Ok(Ways::default());
             }
-            Err(error) => return Request::NotNow(error.to_string()),
+            Err(error) => return Err(error.to_string()),
         };
-        match self.verifier.vouch(&raw).await {
-            Voucher::Signed => {
-                let mail = MimeParser.parse(&raw, None, ReadStage::Complete);
-                let offers = mail.map(|mail| UnsubscribeOffers::of(&mail.content.bulk));
-                match offers.and_then(|offers| offers.one_click) {
-                    Some(url) => Request::Vouched(url),
-                    None => Request::None,
-                }
-            }
-            Voucher::NoAnswer if wish.attempts < DNS_ASKED => {
-                Request::NotNow("the DNS did not answer".into())
-            }
-            Voucher::NoAnswer | Voucher::Missing => Request::None,
+        let vouchers = self.verifier.vouch(&raw).await;
+        let mail = MimeParser.parse(&raw, None, ReadStage::Complete);
+        let offers = mail.map(|mail| UnsubscribeOffers::of(&mail.content.bulk));
+        let offers = offers.unwrap_or_default();
+        let ways = Ways {
+            request: offers
+                .one_click
+                .filter(|_| vouchers.request == Voucher::Signed),
+            letter: offers.letter.filter(|_| vouchers.letter == Voucher::Signed),
+        };
+        let is_silent = vouchers.request == Voucher::NoAnswer
+            || needs_letter && vouchers.letter == Voucher::NoAnswer;
+        if ways.request.is_none() && is_silent && wish.attempts < DNS_ASKED {
+            return Err("the DNS did not answer".into());
         }
+        Ok(ways)
     }
 
     async fn source(
@@ -162,7 +174,7 @@ impl Unsubscriber {
             from,
             to: vec![letter.to],
             subject: letter.subject,
-            body: letter.body,
+            body: UnsubscribeLetter::BODY.to_owned(),
             // A machine reads it, and the signature tells more than it needs.
             signature: Some(String::new()),
             ..Draft::default()

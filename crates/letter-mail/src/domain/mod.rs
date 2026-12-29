@@ -14,6 +14,7 @@ pub mod outline;
 pub mod person;
 pub mod placement;
 pub mod query;
+pub(crate) mod registered;
 pub mod reply_text;
 pub mod scope;
 pub mod send_plan;

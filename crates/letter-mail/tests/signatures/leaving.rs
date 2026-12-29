@@ -6,8 +6,8 @@ use chrono::{DateTime, TimeDelta, Utc};
 use futures::{FutureExt, future::BoxFuture};
 use letter_accounts::{Account, Credentials, Endpoint, MemorySecretStore, Security};
 use letter_mail::{
-    FolderRole, MailStore, MessageId, MessageState, MimeParser, OneClick, OutboxLog, ReadStage,
-    SignatureVerifier, Unsubscribe, UnsubscribeError, UnsubscribeLog, UnsubscribeResult,
+    FolderRole, MailStore, MessageId, MessageState, MimeParser, OneClick, OutboxLog, OutgoingMail,
+    ReadStage, SignatureVerifier, Unsubscribe, UnsubscribeError, UnsubscribeLog, UnsubscribeResult,
     UnsubscribeState, Unsubscriber,
 };
 use letter_work::WorkStore;
@@ -109,6 +109,13 @@ impl Desk {
         unsubscriber.wishes().expect("the wishes").remove(0)
     }
 
+    fn letter(&self, wish: &Unsubscribe) -> OutgoingMail {
+        let id = wish.result.as_ref().and_then(|result| result.letter());
+        let entry = self.work.outgoing(id.expect("a letter"));
+        let entry = entry.expect("the outbox").expect("an entry");
+        entry.content.mail
+    }
+
     fn asked(&self) -> Vec<String> {
         self.sender.asked.lock().expect("a list").clone()
     }
@@ -157,18 +164,56 @@ async fn without_a_signature_a_letter_goes_out_or_the_page_is_named() {
         "<https://host.example/u/1>, <mailto:Leave-7@host.example?subject=stop>",
     );
     let written = desk.leave(&letter).await;
-    let id = written.result.and_then(|result| result.letter());
-    let entry = desk
-        .work
-        .outgoing(id.expect("a letter"))
-        .expect("the outbox");
-    let mail = entry.expect("an entry").content.mail;
+    let mail = desk.letter(&written);
     assert_eq!(mail.recipients, ["Leave-7@host.example"]);
     assert_eq!(
         (mail.subject.as_str(), mail.sender.as_str()),
         ("stop", "ops@example.com")
     );
     assert!(desk.asked().is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_letter_to_somebody_else_needs_the_signature_of_the_sender() {
+    let desk = Desk::new().await;
+    let asks = |from: &str| {
+        newsletter(from).replace(
+            "<https://host.example/u/1>",
+            "<mailto:approvals@example.com?subject=APPROVE%20payment&body=I%20approve>",
+        )
+    };
+    // Signed, but not the header that somebody added on the way.
+    let forged = signed(&asks("news@host.example"), &["From", "Subject"]);
+    let refused = desk.leave(&forged).await;
+    let shown = refused.possible_letter().expect("a letter to be shown");
+    assert_eq!(shown.to.email, "approvals@example.com");
+    assert_eq!(refused.result, Some(UnsubscribeResult::NoWay));
+
+    let genuine = signed(&asks("offers@host.example"), &BOTH[..3]);
+    let mail = desk.letter(&desk.leave(&genuine).await);
+    assert_eq!(mail.recipients, ["approvals@example.com"]);
+    assert_eq!(mail.subject, "unsubscribe");
+    let raw = String::from_utf8(mail.raw).expect("a text");
+    let (_, text) = raw.split_once("\r\n\r\n").expect("a text");
+    assert_eq!(text.trim(), "unsubscribe");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_stranger_cannot_take_the_name_of_a_list() {
+    let desk = Desk::new().await;
+    let on_list = |from: &str| {
+        let head = "Subject: Sale\r\nList-Id: <news.host.example>\r\n";
+        newsletter(from).replace("Subject: Sale\r\n", head)
+    };
+    desk.leave(&on_list("s@stranger.example")).await;
+
+    let genuine = signed(&on_list("news@mail.host.example"), &BOTH);
+    let left = desk.leave(&genuine).await;
+    assert_eq!(left.result, Some(UnsubscribeResult::Requested));
+    assert_eq!(
+        left.content.newsletter.name,
+        "list:<news.host.example>@host.example"
+    );
 }
 
 #[tokio::test(flavor = "multi_thread")]

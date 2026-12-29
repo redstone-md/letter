@@ -39,7 +39,7 @@ async fn only_a_signature_of_the_sender_over_both_headers_vouches() {
     let dns = Dns::start().await;
     dns.publish(KEY_NAME, &record(PUBLIC));
     let verifier = SignatureVerifier::new(dns.servers());
-    let vouch = async |raw: &str| verifier.vouch(raw.as_bytes()).await;
+    let vouch = async |raw: &str| verifier.vouch(raw.as_bytes()).await.request;
     let own = newsletter("news@host.example");
     let genuine = signed(&own, &BOTH);
 
@@ -78,13 +78,13 @@ async fn a_key_that_is_away_wrong_or_on_trial_does_not_vouch() {
             dns.publish(KEY_NAME, key);
         }
         let verifier = SignatureVerifier::new(dns.servers());
-        let vouched = verifier.vouch(raw.as_bytes()).await;
+        let vouched = verifier.vouch(raw.as_bytes()).await.request;
         assert_eq!(vouched, Voucher::Missing, "{key:?}");
     }
 
     let silent = UdpSocket::bind("127.0.0.1:0").await.expect("a socket");
     let address = silent.local_addr().expect("an address");
     let verifier = SignatureVerifier::new(DnsServers::At(address));
-    let vouched = verifier.vouch(raw.as_bytes()).await;
+    let vouched = verifier.vouch(raw.as_bytes()).await.request;
     assert_eq!(vouched, Voucher::NoAnswer);
 }

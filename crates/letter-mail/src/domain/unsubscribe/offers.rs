@@ -2,16 +2,36 @@
 
 use std::borrow::Cow;
 
-use letter_core::{Address, BulkMarks, is_invisible};
+use letter_core::{Address, BulkMarks, is_public_provider};
 use percent_encoding::percent_decode_str;
 use url::{Host, Url};
+
+use crate::domain::registered::registered_of;
 
 /// Senders give two ways; a longer list is not looked through.
 const MAX_WAYS: usize = 10;
 const MAX_LENGTH: usize = 4096;
-const MAX_SUBJECT: usize = 300;
-const MAX_BODY: usize = 2000;
-const USUAL_SUBJECT: &str = "unsubscribe";
+const MAX_KEY: usize = 120;
+/// How the subject of a letter that leaves a list begins, in the languages
+/// that lists use for it.
+const LEAVING: [&str; 16] = [
+    "unsubscribe",
+    "unsub",
+    "leave",
+    "remove",
+    "stop",
+    "signoff",
+    "optout",
+    "opt-out",
+    "cancel",
+    "abmelden",
+    "abmeldung",
+    "austragen",
+    "desabonner",
+    "baja",
+    "odhlasit",
+    "otpiska",
+];
 
 /// The first way of each kind that Letter would take. Nothing is proven by it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -23,12 +43,31 @@ pub struct UnsubscribeOffers {
     pub page: Option<Url>,
 }
 
-/// The letter that a `mailto:` address asks for.
+/// The letter that a `mailto:` address asks for. It leaves in the name of the
+/// user, so the header may choose neither what it says nor, unless the sender
+/// signed it, a receiver elsewhere.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UnsubscribeLetter {
     pub to: Address,
+    /// One word for leaving and at most one key of the list.
     pub subject: String,
-    pub body: String,
+}
+
+impl UnsubscribeLetter {
+    /// The text of every such letter.
+    pub const BODY: &str = "unsubscribe";
+
+    /// Whether the letter goes to those who own the domain of `sender`. Then
+    /// it needs no signature: a stranger could only write them to themselves.
+    pub(crate) fn stays_with(&self, sender: &str) -> bool {
+        if self.to.email.eq_ignore_ascii_case(sender) {
+            return true;
+        }
+        // The mailboxes of a public provider belong to many.
+        registered_of(sender).is_some_and(|owner| {
+            !is_public_provider(&owner) && registered_of(&self.to.email) == Some(owner)
+        })
+    }
 }
 
 impl UnsubscribeOffers {
@@ -44,7 +83,7 @@ impl UnsubscribeOffers {
             };
             match url.scheme() {
                 "mailto" => offers.letter = offers.letter.or_else(|| letter(&url)),
-                "https" | "http" if is_page(&url) => {
+                _ if is_page(&url) => {
                     if marks.is_one_click && is_request_target(&url) {
                         offers.one_click.get_or_insert_with(|| url.clone());
                     }
@@ -77,13 +116,14 @@ pub(crate) fn is_request_target(url: &Url) -> bool {
 
 /// A browser may show it to the user. A name in front of the host only makes it
 /// look like another one.
-fn is_page(url: &Url) -> bool {
+pub(super) fn is_page(url: &Url) -> bool {
+    let is_web = matches!(url.scheme(), "https" | "http");
     let has_name = matches!(url.host(), Some(Host::Domain(name)) if name.contains('.'));
-    has_name && url.username().is_empty() && url.password().is_none()
+    is_web && has_name && url.username().is_empty() && url.password().is_none()
 }
 
 /// One letter to one address. Whatever else the address wants, such as copies
-/// to others, stays out: the letter leaves in the name of the user.
+/// to others or a text, stays out.
 fn letter(url: &Url) -> Option<UnsubscribeLetter> {
     let to = decoded(url.path())?;
     let is_plain = |sign: char| {
@@ -97,36 +137,45 @@ fn letter(url: &Url) -> Option<UnsubscribeLetter> {
     if !to.is_complete() || !to.email.chars().all(is_plain) {
         return None;
     }
-    let mut letter = UnsubscribeLetter {
-        to,
-        subject: String::new(),
-        body: String::new(),
-    };
     // Here `+` is a plus, other than in a form.
-    let fields = url.query().unwrap_or_default().split('&');
-    for (name, value) in fields.filter_map(|field| field.split_once('=')) {
-        let Some(value) = decoded(value) else {
-            continue;
-        };
-        if name.eq_ignore_ascii_case("subject") {
-            letter.subject = clean(&value, MAX_SUBJECT, |_| false);
-        } else if name.eq_ignore_ascii_case("body") {
-            letter.body = clean(&value, MAX_BODY, |sign| sign == '\n');
-        }
+    let mut fields = url.query().unwrap_or_default().split('&');
+    let subject = fields.find_map(|field| {
+        let (name, value) = field.split_once('=')?;
+        name.eq_ignore_ascii_case("subject").then_some(value)
+    });
+    let subject = subject.and_then(decoded).unwrap_or_default();
+    Some(UnsubscribeLetter {
+        to,
+        subject: leaving_words(&subject),
+    })
+}
+
+/// What of a subject may stand over a letter in the name of the user: the word
+/// for leaving, with or without a key, and one key behind it.
+fn leaving_words(subject: &str) -> String {
+    let words: Vec<&str> = subject.split_whitespace().collect();
+    let is_key = |word: &&str| {
+        let is_sign = |sign: char| sign.is_ascii_alphanumeric() || "-_=.:+@/#".contains(sign);
+        word.len() <= MAX_KEY && word.chars().all(is_sign)
+    };
+    let leaves = |word: &&str| {
+        let word = word.to_ascii_lowercase();
+        LEAVING.iter().any(|known| {
+            let key = word.strip_prefix(known);
+            key.is_some_and(|key| !key.starts_with(|sign: char| sign.is_ascii_alphabetic()))
+        })
+    };
+    let Some(first) = words.first().filter(|word| is_key(word) && leaves(word)) else {
+        return UnsubscribeLetter::BODY.to_owned();
+    };
+    match words[1..] {
+        [key] if is_key(&key) => format!("{first} {key}"),
+        _ => (*first).to_owned(),
     }
-    if letter.subject.trim().is_empty() {
-        letter.subject = USUAL_SUBJECT.into();
-    }
-    Some(letter)
 }
 
 fn decoded(text: &str) -> Option<Cow<'_, str>> {
     percent_decode_str(text).decode_utf8().ok()
-}
-
-fn clean(text: &str, longest: usize, is_kept: impl Fn(char) -> bool) -> String {
-    let is_seen = |sign: &char| is_kept(*sign) || !(sign.is_control() || is_invisible(*sign));
-    text.chars().filter(is_seen).take(longest).collect()
 }
 
 #[cfg(test)]
@@ -143,17 +192,32 @@ mod tests {
 
     #[test]
     fn both_ways_are_found_and_folding_does_not_harm() {
-        let header = "<mailto:Leave-Ab1%2Bme=example.com@news.example?subject=stop%20it&cc=x@y.example\
-             &body=Please%0D%0Athanks+1>,\r\n (or) <https://news.example/\r\n u?k=1>";
+        let header = "<mailto:Leave-Ab1%2Bme=example.com@news.example?subject=stop%20k-1&cc=x@y.example\
+             &body=I%20approve>,\r\n (or) <https://news.example/\r\n u?k=1>";
         let found = offers(header, true);
 
         let letter = found.letter.expect("a letter");
         assert_eq!(letter.to.email, "Leave-Ab1+me=example.com@news.example");
-        assert_eq!(letter.subject, "stop it");
-        assert_eq!(letter.body, "Please\nthanks+1");
+        assert_eq!(letter.subject, "stop k-1");
         let page = Url::parse("https://news.example/u?k=1").ok();
         assert_eq!((&found.one_click, &found.page), (&page, &page));
         assert_eq!(offers("<https://news.example/u>", false).one_click, None);
+    }
+
+    #[test]
+    fn a_header_puts_no_words_into_the_mouth_of_the_user() {
+        for (asked, written) in [
+            ("APPROVE%20payment%204711", "unsubscribe"),
+            ("Stop%20the%20launch%20today", "Stop"),
+            ("unsubscribe%0D%0ABcc:%20x@y.example", "unsubscribe"),
+            ("leaveMeAlone", "unsubscribe"),
+            ("Unsubscribe:a7%2Fb", "Unsubscribe:a7/b"),
+            ("%FF", "unsubscribe"),
+        ] {
+            let found = offers(&format!("<mailto:a@b.example?subject={asked}>"), false);
+            let letter = found.letter.expect("a letter");
+            assert_eq!(letter.subject, written, "{asked}");
+        }
     }
 
     #[test]

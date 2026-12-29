@@ -6,7 +6,10 @@ mod resolver;
 mod verdict;
 mod voucher;
 
-pub use self::{resolver::DnsServers, voucher::Voucher};
+pub use self::{
+    resolver::DnsServers,
+    voucher::{Voucher, Vouchers},
+};
 
 use letter_core::SignatureCheck;
 use mail_auth::{
@@ -14,7 +17,7 @@ use mail_auth::{
     Parameters, dkim::VerifySignature, dns::ToFqdn,
 };
 
-use self::{keys::Keys, resolver::KeyDirectory, verdict::judge, voucher::vouch};
+use self::{keys::Keys, resolver::KeyDirectory, verdict::judge};
 
 /// Checks the signatures of complete messages. Making one asks nothing: the
 /// DNS resolver learns of a sender only when a message is checked, so whoever
@@ -46,14 +49,13 @@ impl SignatureVerifier {
         judged.await.unwrap_or_default()
     }
 
-    /// Whether the sender signed the headers for leaving the list, as RFC 8058
-    /// wants it before a one-click request. `raw` is the whole message.
+    /// Whether the sender signed the headers for leaving the list. `raw` is the
+    /// whole message.
     ///
     /// It asks the DNS about the sender, so only an act of the user may call it.
-    pub async fn vouch(&self, raw: &[u8]) -> Voucher {
+    pub async fn vouch(&self, raw: &[u8]) -> Vouchers {
         let vouched = self.judged(raw, |message, outputs, keys| {
-            let vouchers = outputs.iter().map(|output| vouch(output, message, keys));
-            vouchers.max().unwrap_or_default()
+            Vouchers::of(outputs, message, keys)
         });
         vouched.await.unwrap_or_default()
     }

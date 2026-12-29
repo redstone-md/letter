@@ -10,33 +10,65 @@ use super::{
     needs_key,
     verdict::{is_testing, judge, present, signed},
 };
+use crate::domain::registered::registered;
 
 /// The headers that the request is made of.
-const LEAVING: [&str; 2] = ["List-Unsubscribe", "List-Unsubscribe-Post"];
+const REQUEST: &[&str] = &["List-Unsubscribe", "List-Unsubscribe-Post"];
+/// The one that names an address for a letter.
+const LETTER: &[&str] = &["List-Unsubscribe"];
 
-/// What stands behind the headers for leaving a list. The best one counts.
+/// What stands behind the two ways that Letter can take by itself.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Vouchers {
+    /// For the one-click request, as RFC 8058 wants it.
+    pub request: Voucher,
+    /// For the address of a letter.
+    pub letter: Voucher,
+}
+
+impl Vouchers {
+    pub(super) fn of(
+        outputs: &[DkimOutput<'_>],
+        message: &AuthenticatedMessage<'_>,
+        keys: &Keys,
+    ) -> Self {
+        let best = |headers: &[&str]| {
+            let vouchers = outputs
+                .iter()
+                .map(|output| vouch(output, message, keys, headers));
+            vouchers.max().unwrap_or_default()
+        };
+        Self {
+            request: best(REQUEST),
+            letter: best(LETTER),
+        }
+    }
+}
+
+/// What stands behind some headers. The best signature counts.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Voucher {
-    /// No signature of the visible sender covers both headers.
+    /// No signature of the visible sender covers the headers.
     #[default]
     Missing,
     /// There may be one, but the DNS did not answer.
     NoAnswer,
-    /// The visible sender signed both.
+    /// The visible sender signed them.
     Signed,
 }
 
-pub(super) fn vouch(
+fn vouch(
     output: &DkimOutput<'_>,
     message: &AuthenticatedMessage<'_>,
     keys: &Keys,
+    headers: &[&str],
 ) -> Voucher {
     let Some(signature) = output.signature() else {
         return Voucher::Missing;
     };
     // A second header of the name would not be the one that was signed.
     let covers = |header: &&str| present(message, header) == 1 && signed(signature, header) > 0;
-    if !LEAVING.iter().all(covers) || !is_aligned(message, signature) || output.is_atps() {
+    if !headers.iter().all(covers) || !is_aligned(message, signature) || output.is_atps() {
         return Voucher::Missing;
     }
     if needs_key(output) && keys.key(&signature.domain_key().to_fqdn()).is_none() {
@@ -60,13 +92,8 @@ fn is_aligned(message: &AuthenticatedMessage<'_>, signature: &Signature) -> bool
     };
     let from = from.rsplit_once('@').map_or("", |(_, domain)| domain);
     present(message, "From") == 1
-        && match (owner(from), owner(signature.domain())) {
+        && match (registered(from), registered(signature.domain())) {
             (Some(from), Some(signer)) => from == signer,
             _ => false,
         }
-}
-
-/// The part of a domain that somebody registered.
-fn owner(domain: &str) -> Option<String> {
-    psl::domain_str(&domain.trim_end_matches('.').to_lowercase()).map(str::to_owned)
 }
