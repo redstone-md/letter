@@ -1,10 +1,10 @@
 //! Notices that report a state: a beginning is only quiet with a known end.
 
-use letter_attention::{Act, Example, Hindrance, Proven};
+use letter_attention::{Act, Example, Hindrance, MailKind, Place, Proven};
 
 use crate::{
     notices::{Notice, end},
-    world::{Mail, Mailbox, assert_quiet, assert_refused},
+    world::{Mail, Mailbox, assert_quiet, assert_refused, plain},
 };
 
 fn examples(mailbox: &Mailbox, mail: impl Fn(i64) -> Mail) -> Vec<Example> {
@@ -90,4 +90,41 @@ fn different_outcomes_are_different_texts() {
     };
     assert_eq!(result(0), ("The result is: passed.".into(), true));
     assert_eq!(result(1), ("The result is: failed.".into(), true));
+}
+
+/// "Build 2000 passed" names nothing, and nothing has to end after it. The one
+/// that failed goes on being seen.
+#[test]
+fn a_build_that_passed_can_be_quiet_and_one_that_failed_cannot() {
+    let mailbox = Mailbox::new();
+    let bot = "build@works.example";
+    let build = |at: i64, state: &str, text: &str| {
+        let subject = format!("Build {} {state}", 2000 + at);
+        Mail::from(bot, at, &subject, vec![plain(text)])
+    };
+    let passed = |at: i64| {
+        let text = format!(
+            "All {} tests passed in {} minutes.",
+            412 + at,
+            4 + at.abs() % 3
+        );
+        build(at, "passed", &text)
+    };
+    for day in 1..4 {
+        mailbox.deliver(&passed(-24 * (5 - day)));
+    }
+    let mut mails = examples(&mailbox, passed);
+    assert_eq!(
+        mails[0].facts.kind,
+        MailKind::Unknown,
+        "a program, and nobody's name"
+    );
+    let failed = |at| build(at, "failed", "3 tests failed.");
+    mails.push(mailbox.example(&failed(-30)));
+    let proposal = mailbox.propose(&mails);
+    let found: Vec<_> = proposal.texts.iter().map(|it| it.hindrance).collect();
+    assert_eq!(found, [None]);
+    mailbox.accept(Act::Quiet, proposal, None);
+    assert_quiet(&mailbox.deliver(&passed(1)), "passed");
+    assert_ne!(mailbox.deliver(&failed(2)).place, Place::Quiet);
 }

@@ -129,3 +129,17 @@ fn a_duration_an_event_or_a_far_end_is_no_deadline() {
         1
     );
 }
+
+/// "Paid by card" was read as "paid by Friday".
+#[test]
+fn how_a_bill_was_paid_is_no_demand() {
+    let demands = |text: &str| {
+        let facts = read(plain("Invoice 2041", text));
+        let findings = facts.findings.iter();
+        findings.filter(|it| it.what == What::Demand).count()
+    };
+    assert_eq!(demands("Total: 12.00 EUR. Paid by card."), 0);
+    assert_eq!(demands("Your order was paid with PayPal."), 0);
+    assert_eq!(demands("It must be paid by card within 5 days."), 1);
+    assert_eq!(demands("Paid by Friday, please."), 1);
+}

@@ -87,22 +87,29 @@ pub(crate) fn read(
             let saying = said_in(&subject, &body, state);
             let is_label = is_only_label(&saying);
             let topic = topic_of(&saying, is_label, &zones, words)?;
-            let object = Things {
+            let things = Things {
                 content,
                 zones: &zones,
                 sender,
                 objects,
                 words,
-            }
-            .object(topic, !subject.said.is_empty(), is_label, &saying)?;
-            Some(StateNotice {
+            };
+            let object = things.object(topic, !subject.said.is_empty(), is_label, &saying);
+            let Some(object) = object else {
+                // "Build 2000 passed" ends nothing that anybody could wait for.
+                let is_good_news = topic == Topic::Check
+                    && state == ServiceState::Normal
+                    && things.are_none(topic);
+                return is_good_news.then_some(StateReading::None);
+            };
+            Some(StateReading::Notice(StateNotice {
                 topic,
                 state,
                 object,
                 source: saying.first()?.source,
-            })
+            }))
         });
-    notice.map_or(StateReading::Unclear, StateReading::Notice)
+    notice.unwrap_or(StateReading::Unclear)
 }
 
 /// The one state that subject and text agree on.

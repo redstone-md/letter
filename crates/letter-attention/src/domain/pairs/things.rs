@@ -82,8 +82,12 @@ impl Things<'_> {
             .collect()
     }
 
-    /// The address or host beside the state, else the only one in the text.
-    fn named(&self, near: &Names, topic: Topic) -> Option<String> {
+    /// Whether the whole mail names nothing at all.
+    pub fn are_none(&self, topic: Topic) -> bool {
+        self.title().is_empty() && self.in_text(topic).is_empty()
+    }
+
+    fn in_text(&self, topic: Topic) -> Names<'_> {
         let mut far = Names::new(self, topic);
         for (_, piece) in self
             .zones
@@ -93,6 +97,12 @@ impl Things<'_> {
         {
             far.read(piece);
         }
+        far
+    }
+
+    /// The address or host beside the state, else the only one in the text.
+    fn named(&self, near: &Names, topic: Topic) -> Option<String> {
+        let far = self.in_text(topic);
         if near.is_empty() {
             return far.one();
         }

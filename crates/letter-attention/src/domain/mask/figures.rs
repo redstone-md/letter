@@ -8,7 +8,7 @@
 //! Their signs have no meaning of their own, so no mail can use them to say
 //! something.
 
-use std::sync::LazyLock;
+use std::{borrow::Cow, sync::LazyLock};
 
 use regex::Regex;
 
@@ -30,9 +30,15 @@ const LONGEST_SIGN: usize = 8;
 /// Letters of the longest word between the two numbers of "4 of 4".
 const LONGEST_LINK: usize = 3;
 
-/// "0", "0.00", "0GB", "0/3", but not the end of "1 000".
-static NOTHING: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^0(?:[.,]0+)?(?:/\d+|\p{L}{1,3})?$").expect("constant pattern"));
+/// "0", "000", "0.00", "0x0", "0GB", "0/3".
+static NOTHING: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^(?:0+(?:[.,]0+)?(?:/\d+|\p{L}{1,3})?|0[xX]0+)$").expect("constant pattern")
+});
+/// The end of "1 000", whose beginning stands in a word of its own.
+static THOUSANDS: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^(?:000(?:[.,]\d+)?)$").expect("constant pattern"));
+static DIGIT: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^\p{Nd}$").expect("constant pattern"));
 
 /// The masked words for a reader. The own signs of this module have no picture.
 pub(super) fn readable(masked: &str) -> String {
@@ -48,10 +54,39 @@ pub(super) fn readable(masked: &str) -> String {
     words
 }
 
-/// The sign for a word with numbers, by the word and what follows it. "0 of 0"
-/// is nothing and not the whole.
-pub(super) fn sign_of(token: &str, rest: &str) -> char {
-    if NOTHING.is_match(token) {
+/// The digits of every script as ASCII ones: a full-width or a Devanagari zero
+/// is nothing as well.
+fn in_ascii(token: &str) -> Cow<'_, str> {
+    if token.is_ascii() {
+        return token.into();
+    }
+    token
+        .chars()
+        .map(|sign| ascii(sign).unwrap_or(sign))
+        .collect()
+}
+
+/// Unicode keeps the ten digits of a script together, from its zero on, and
+/// some of them stand right behind each other.
+fn ascii(sign: char) -> Option<char> {
+    let is_digit = |sign: char| DIGIT.is_match(sign.encode_utf8(&mut [0; 4]));
+    if sign.is_ascii() || !sign.is_numeric() || !is_digit(sign) {
+        return None;
+    }
+    let before = (0..u32::from(sign)).rev().map_while(char::from_u32);
+    let value = before.take_while(|sign| is_digit(*sign)).count() % 10;
+    char::from_digit(u32::try_from(value).ok()?, 10)
+}
+
+/// The sign for a word with numbers, by the word and what stands around it. "0
+/// of 0" is nothing and not the whole.
+pub(super) fn sign_of(before: &str, token: &str, rest: &str) -> char {
+    let token = &*in_ascii(token);
+    let number = before.trim_end();
+    let is_group = THOUSANDS.is_match(token)
+        && number.len() < before.len()
+        && number.ends_with(char::is_numeric);
+    if NOTHING.is_match(token) && !is_group {
         ZERO
     } else if is_whole(token, rest) {
         WHOLE
