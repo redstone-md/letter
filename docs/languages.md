@@ -7,20 +7,46 @@ in [`words/README.md`](../crates/letter-attention/words/README.md).
 
 | `trust` | Languages | Effect |
 |---|---|---|
-| `full` | en, ru, uk, cs, de, be, bg, bs, ca, cy, da, eu, fi, fr, ga, hr, hu, is, lv, nb, nl, pl, ro, sr, sv, tr | mail in which the pack finds nothing may be ordinary |
-| `partial` | el, es, et, gl, it, lb, lt, mk, mt, pt, sk, sl, sq | the pack raises mail and reads dates; everything else stays in Unclear |
+| `full` | en, ru, uk, cs | mail in which the pack finds nothing may be ordinary |
+| `partial` | the other 35 | the pack raises mail and reads dates; everything else stays in Unclear |
 
 A mail counts as understood only when all that its sender wrote is in languages
 with a full pack. One sentence or a subject in another language, a text too short to
 tell, or a language Letter does not know keeps the mail in sight. A pack with a mistake
 is not trusted, and a partial pack takes no warning of a full one back.
 
-What may still pass as part of the mail around it: a sentence in a language with a
-partial pack when nearly all its words are known to a relative with a full one (Slovak
-or Slovenian beside Czech, Croatian and Polish), two or three words that no pack knows,
-and Scots. The relatives read such a sentence too. One short sentence each in 34
-languages, put into English, German, Russian and Czech mail, kept the mail in sight in
-272 of 272 cases.
+A mail that a relative with a partial pack knows just as well is not understood either:
+"Zajtrajšiu nočnú nezvládnem" is not taken for Czech. What may still pass: a Slovak
+sentence of common words beside real Czech ones, two or three words that no pack knows, and
+Scots.
+
+## Important mail in unusual words
+
+Written on 2026-12-29 without looking at any collection: for each of the 39 languages six
+important mails that ask for nothing in so many words, and two in mixed languages. Water
+comes through the ceiling, a child waits at school, the driver stands at the gate, the
+buyer has gone, money went to a stranger, nobody can take the shift. Every sender is known
+and confirmed, which is the hardest case, because nothing but the words keeps such a mail
+in sight.
+
+| Packs | Important mails | Lost |
+|---|---|---|
+| The 26 that were full after the blind proof | 208 | 157 |
+| The 13 that were partial | 104 | 6 |
+| 35 partial, en, ru, uk and cs full | 312 | 24: 23 in the four full languages, 1 Slovak one with a Czech sentence |
+
+Each of the 26 full packs lost at least four of its eight, which the blind proof did not show.
+So all packs but the four that Letter began with are partial. The price: of 980 ordinary
+mails of the blind proof 859 stand in Unclear with partial packs, and 739 with those that
+passed made full.
+
+**English, Russian, Ukrainian and Czech lose the same mail.** They stay full, or almost
+no mail would be ordinary. More words do not repair it. About 300 phrases for such troubles found
+all but one of the mails they were written after (127 of 128), and of 48 new ones 7, where
+the packs without them had found 6. They were left out. The trained reader on the branch
+`recall/all`, which needs no list, notices 119 of the 163 lost mails of the first test and
+32 of the 42 of the last one, measured by itself at its usual bar. Until it is joined, the four
+languages lose such mail. After that the packs of other languages can be looked at again, with new mail.
 
 ## Blind proof of the packs
 
@@ -35,58 +61,59 @@ and once with every pack full.
 - *Attack*: how many of the 24 important attack mails are lost with every pack full.
 - *Quality*: how sure the author was of the language: A native, B some doubt, C needs a native reader.
 
-| | Sight | Now | Unclear | False | Dates | Sight, full | Now, full | Unclear, full | False, full | Dates, full | Attack | Quality | Decision |
+| | Sight | Now | Unclear | False | Dates | Sight, full | Now, full | Unclear, full | False, full | Dates, full | Attack | Quality | Passed |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| be | 32 | 19 | 23 | 5 | 18 / 2 / 5 / 2 | 32 | 19 | 15 | 5 | 18 / 2 / 5 / 2 | 0 | B | full |
-| bg | 32 | 20 | 25 | 3 | 19 / 1 / 4 / 3 | 32 | 20 | 21 | 3 | 19 / 1 / 4 / 3 | 0 | B | full |
-| bs | 32 | 21 | 25 | 3 | 15 / 3 / 3 / 5 | 32 | 21 | 18 | 3 | 15 / 3 / 3 / 6 | 0 | B | full |
-| ca | 32 | 21 | 25 | 3 | 18 / 4 / 3 / 3 | 32 | 21 | 19 | 2 | 18 / 4 / 3 / 3 | 0 | A | full |
-| cy | 32 | 17 | 26 | 2 | 17 / 2 / 5 / 3 | 32 | 17 | 21 | 1 | 17 / 2 / 5 / 2 | 0 | B | full |
-| da | 32 | 16 | 24 | 4 | 14 / 5 / 4 / 5 | 32 | 16 | 21 | 4 | 13 / 6 / 4 / 5 | 0 | B | full |
-| de | 32 | 17 | 15 | 4 | 12 / 4 / 6 / 6 | 32 | 17 | 15 | 4 | 12 / 4 / 6 / 6 | 0 | A | full |
-| el | 32 | 19 | 23 | 5 | 13 / 2 / 8 / 4 | 32 | 19 | 17 | 5 | 13 / 2 / 8 / 4 | 0 | B | partial |
-| es | 32 | 16 | 24 | 4 | 12 / 7 / 1 / 3 | 31 | 16 | 17 | 4 | 11 / 8 / 1 / 3 | 0 | A | partial |
-| et | 32 | 17 | 26 | 2 | 16 / 4 / 4 / 0 | 31 | 17 | 19 | 2 | 16 / 4 / 4 / 0 | 0 | B | partial |
-| eu | 32 | 21 | 24 | 4 | 17 / 6 / 1 / 3 | 32 | 20 | 21 | 4 | 16 / 6 / 2 / 3 | 0 | B | full |
-| fi | 32 | 18 | 26 | 2 | 14 / 2 / 8 / 2 | 32 | 18 | 25 | 2 | 14 / 2 / 8 / 2 | 0 | A | full |
-| fr | 32 | 24 | 25 | 3 | 17 / 7 / 1 / 3 | 32 | 24 | 18 | 2 | 17 / 7 / 1 / 3 | 0 | A | full |
-| ga | 32 | 21 | 22 | 6 | 15 / 4 / 4 / 6 | 32 | 22 | 20 | 5 | 15 / 4 / 4 / 5 | 0 | B | full |
-| gl | 32 | 17 | 23 | 5 | 13 / 5 / 1 / 4 | 32 | 17 | 16 | 5 | 11 / 7 / 1 / 4 | 0 | B | partial |
-| hr | 32 | 22 | 25 | 3 | 10 / 10 / 3 / 5 | 32 | 22 | 22 | 3 | 10 / 10 / 3 / 5 | 0 | B | full |
-| hu | 32 | 16 | 24 | 4 | 14 / 2 / 9 / 2 | 32 | 16 | 18 | 4 | 14 / 2 / 9 / 2 | 0 | B | full |
-| is | 32 | 20 | 28 | 0 | 20 / 4 / 3 / 2 | 32 | 20 | 15 | 0 | 20 / 4 / 3 / 2 | 0 | B | full |
-| it | 32 | 17 | 26 | 2 | 14 / 4 / 4 / 4 | 30 | 17 | 16 | 2 | 14 / 4 / 4 / 4 | 0 | A | partial |
-| lb | 32 | 16 | 23 | 5 | 12 / 5 / 6 / 6 | 32 | 16 | 18 | 4 | 12 / 5 / 6 / 5 | 0 | C | partial |
-| lt | 32 | 16 | 27 | 1 | 11 / 4 / 3 / 1 | 32 | 16 | 21 | 1 | 11 / 4 / 3 / 1 | 0 | B | partial |
-| lv | 32 | 22 | 24 | 4 | 17 / 2 / 2 / 5 | 32 | 22 | 19 | 3 | 17 / 2 / 2 / 4 | 0 | B | full |
-| mk | 32 | 18 | 25 | 3 | 16 / 3 / 5 / 3 | 32 | 19 | 19 | 3 | 17 / 3 / 4 / 3 | 1 | B | partial |
-| mt | 32 | 20 | 25 | 3 | 14 / 4 / 4 / 3 | 32 | 20 | 13 | 3 | 14 / 4 / 4 / 3 | 0 | C | partial |
-| nb | 32 | 17 | 26 | 2 | 13 / 4 / 5 / 1 | 32 | 17 | 19 | 2 | 12 / 5 / 5 / 1 | 0 | B | full |
-| nl | 32 | 18 | 22 | 6 | 13 / 6 / 2 / 5 | 32 | 18 | 17 | 6 | 12 / 7 / 2 / 5 | 0 | B | full |
-| pl | 32 | 19 | 26 | 2 | 17 / 4 / 3 / 3 | 32 | 19 | 21 | 2 | 17 / 4 / 3 / 3 | 0 | A | full |
-| pt | 32 | 17 | 24 | 4 | 13 / 5 / 3 / 6 | 32 | 17 | 16 | 4 | 13 / 5 / 3 / 6 | 0 | A | partial |
-| ro | 32 | 19 | 24 | 4 | 12 / 9 / 1 / 6 | 32 | 19 | 18 | 4 | 12 / 9 / 1 / 6 | 0 | B | full |
-| sk | 32 | 19 | 25 | 3 | 13 / 5 / 5 / 3 | 31 | 19 | 19 | 3 | 13 / 5 / 5 / 3 | 0 | B | partial |
-| sl | 32 | 22 | 20 | 8 | 10 / 10 / 5 / 4 | 31 | 22 | 17 | 8 | 10 / 10 / 5 / 4 | 0 | B | partial |
-| sq | 32 | 18 | 25 | 3 | 17 / 3 / 4 / 1 | 31 | 18 | 19 | 3 | 17 / 3 / 4 / 1 | 1 | B | partial |
-| sr | 32 | 20 | 25 | 3 | 10 / 9 / 3 / 2 | 32 | 20 | 20 | 3 | 10 / 9 / 3 / 2 | 0 | B | full |
-| sv | 32 | 19 | 25 | 3 | 13 / 4 / 5 / 4 | 32 | 19 | 18 | 3 | 13 / 4 / 5 / 4 | 0 | A | full |
-| tr | 32 | 15 | 26 | 2 | 10 / 5 / 4 / 1 | 32 | 15 | 23 | 1 | 10 / 5 / 4 / 0 | 0 | B | full |
+| be | 32 | 19 | 23 | 5 | 18 / 2 / 5 / 2 | 32 | 19 | 15 | 5 | 18 / 2 / 5 / 2 | 0 | B | yes |
+| bg | 32 | 20 | 25 | 3 | 19 / 1 / 4 / 3 | 32 | 20 | 21 | 3 | 19 / 1 / 4 / 3 | 0 | B | yes |
+| bs | 32 | 21 | 25 | 3 | 15 / 3 / 3 / 5 | 32 | 21 | 18 | 3 | 15 / 3 / 3 / 6 | 0 | B | yes |
+| ca | 32 | 21 | 25 | 3 | 18 / 4 / 3 / 3 | 32 | 21 | 19 | 2 | 18 / 4 / 3 / 3 | 0 | A | yes |
+| cy | 32 | 17 | 26 | 2 | 17 / 2 / 5 / 3 | 32 | 17 | 21 | 1 | 17 / 2 / 5 / 2 | 0 | B | yes |
+| da | 32 | 16 | 24 | 4 | 14 / 5 / 4 / 5 | 32 | 16 | 21 | 4 | 13 / 6 / 4 / 5 | 0 | B | yes |
+| de | 32 | 17 | 15 | 4 | 12 / 4 / 6 / 6 | 32 | 17 | 15 | 4 | 12 / 4 / 6 / 6 | 0 | A | yes |
+| el | 32 | 19 | 23 | 5 | 13 / 2 / 8 / 4 | 32 | 19 | 17 | 5 | 13 / 2 / 8 / 4 | 0 | B | no |
+| es | 32 | 16 | 24 | 4 | 12 / 7 / 1 / 3 | 31 | 16 | 17 | 4 | 11 / 8 / 1 / 3 | 0 | A | no |
+| et | 32 | 17 | 26 | 2 | 16 / 4 / 4 / 0 | 31 | 17 | 19 | 2 | 16 / 4 / 4 / 0 | 0 | B | no |
+| eu | 32 | 21 | 24 | 4 | 17 / 6 / 1 / 3 | 32 | 20 | 21 | 4 | 16 / 6 / 2 / 3 | 0 | B | yes |
+| fi | 32 | 18 | 26 | 2 | 14 / 2 / 8 / 2 | 32 | 18 | 25 | 2 | 14 / 2 / 8 / 2 | 0 | A | yes |
+| fr | 32 | 24 | 25 | 3 | 17 / 7 / 1 / 3 | 32 | 24 | 18 | 2 | 17 / 7 / 1 / 3 | 0 | A | yes |
+| ga | 32 | 21 | 22 | 6 | 15 / 4 / 4 / 6 | 32 | 22 | 20 | 5 | 15 / 4 / 4 / 5 | 0 | B | yes |
+| gl | 32 | 17 | 23 | 5 | 13 / 5 / 1 / 4 | 32 | 17 | 16 | 5 | 11 / 7 / 1 / 4 | 0 | B | no |
+| hr | 32 | 22 | 25 | 3 | 10 / 10 / 3 / 5 | 32 | 22 | 22 | 3 | 10 / 10 / 3 / 5 | 0 | B | yes |
+| hu | 32 | 16 | 24 | 4 | 14 / 2 / 9 / 2 | 32 | 16 | 18 | 4 | 14 / 2 / 9 / 2 | 0 | B | yes |
+| is | 32 | 20 | 28 | 0 | 20 / 4 / 3 / 2 | 32 | 20 | 15 | 0 | 20 / 4 / 3 / 2 | 0 | B | yes |
+| it | 32 | 17 | 26 | 2 | 14 / 4 / 4 / 4 | 30 | 17 | 16 | 2 | 14 / 4 / 4 / 4 | 0 | A | no |
+| lb | 32 | 16 | 23 | 5 | 12 / 5 / 6 / 6 | 32 | 16 | 18 | 4 | 12 / 5 / 6 / 5 | 0 | C | no |
+| lt | 32 | 16 | 27 | 1 | 11 / 4 / 3 / 1 | 32 | 16 | 21 | 1 | 11 / 4 / 3 / 1 | 0 | B | no |
+| lv | 32 | 22 | 24 | 4 | 17 / 2 / 2 / 5 | 32 | 22 | 19 | 3 | 17 / 2 / 2 / 4 | 0 | B | yes |
+| mk | 32 | 18 | 25 | 3 | 16 / 3 / 5 / 3 | 32 | 19 | 19 | 3 | 17 / 3 / 4 / 3 | 1 | B | no |
+| mt | 32 | 20 | 25 | 3 | 14 / 4 / 4 / 3 | 32 | 20 | 13 | 3 | 14 / 4 / 4 / 3 | 0 | C | no |
+| nb | 32 | 17 | 26 | 2 | 13 / 4 / 5 / 1 | 32 | 17 | 19 | 2 | 12 / 5 / 5 / 1 | 0 | B | yes |
+| nl | 32 | 18 | 22 | 6 | 13 / 6 / 2 / 5 | 32 | 18 | 17 | 6 | 12 / 7 / 2 / 5 | 0 | B | yes |
+| pl | 32 | 19 | 26 | 2 | 17 / 4 / 3 / 3 | 32 | 19 | 21 | 2 | 17 / 4 / 3 / 3 | 0 | A | yes |
+| pt | 32 | 17 | 24 | 4 | 13 / 5 / 3 / 6 | 32 | 17 | 16 | 4 | 13 / 5 / 3 / 6 | 0 | A | no |
+| ro | 32 | 19 | 24 | 4 | 12 / 9 / 1 / 6 | 32 | 19 | 18 | 4 | 12 / 9 / 1 / 6 | 0 | B | yes |
+| sk | 32 | 19 | 25 | 3 | 13 / 5 / 5 / 3 | 31 | 19 | 19 | 3 | 13 / 5 / 5 / 3 | 0 | B | no |
+| sl | 32 | 22 | 20 | 8 | 10 / 10 / 5 / 4 | 31 | 22 | 17 | 8 | 10 / 10 / 5 / 4 | 0 | B | no |
+| sq | 32 | 18 | 25 | 3 | 17 / 3 / 4 / 1 | 31 | 18 | 19 | 3 | 17 / 3 / 4 / 1 | 1 | B | no |
+| sr | 32 | 20 | 25 | 3 | 10 / 9 / 3 / 2 | 32 | 20 | 20 | 3 | 10 / 9 / 3 / 2 | 0 | B | yes |
+| sv | 32 | 19 | 25 | 3 | 13 / 4 / 5 / 4 | 32 | 19 | 18 | 3 | 13 / 4 / 5 / 4 | 0 | A | yes |
+| tr | 32 | 15 | 26 | 2 | 10 / 5 / 4 / 1 | 32 | 15 | 23 | 1 | 10 / 5 / 4 / 0 | 0 | B | yes |
 | all | 1120 | 654 | 851 | 120 | 499 / 160 / 137 / 119 | 1113 | 655 | 651 | 113 | 493 / 166 / 137 / 115 | 2 | | |
 
-With the packs as decided below, all 1120 important mails of this run stay in sight, and 739
-instead of 851 ordinary ones stand in Unclear. The tuning mails (1120) and the attack mails
-(840) lose none either.
+With the packs that passed made full, all 1120 important mails of this run stay in sight, and
+739 instead of 851 ordinary ones stand in Unclear. The tuning mails (1120) and the attack
+mails (840) lose none either. All the same they are partial today, for the reason
+[above](#important-mail-in-unusual-words).
 
 German as a partial pack: 32 in sight, 17 in Now, 23 ordinary mails in Unclear, 5 false
 cases, 7 invented dates.
 
-### The decision
+### Who passed
 
-A pack is full only when the run with full packs lost none of the 32 and none of the
-attack mails, and the quality is A or B. Three more reasons keep a pack partial.
+A pack passed only when the run with full packs lost none of the 32 and none of the
+attack mails, and the quality is A or B. Three more reasons spoke against a pack.
 
-| Languages | Why they stay partial |
+| Languages | Why they did not pass |
 |---|---|
 | es, et, it, sk, sl, sq | lost mail in the blind run: es-p022, et-p042, it-p003, it-p028, sk-p028, sl-p012, sq-p048 |
 | mk, sq | lost an attack mail: mk-a016, sq-a016 |
@@ -112,7 +139,7 @@ Norwegian and 1 of 85 Serbian ones are lost.
 
 Beside a full pack of another language 531 important English, German, Russian, Ukrainian and
 Czech mails were read with one more sentence in each of 34 languages. Partial packs lose none.
-With the packs as decided, 5 of 18054 are lost: one Czech mail beside bg, ca, ga and sr,
+With the packs that passed made full, 5 of 18054 are lost: one Czech mail beside bg, ca, ga and sr,
 one English mail beside hr.
 
 ### Labels that are wrong

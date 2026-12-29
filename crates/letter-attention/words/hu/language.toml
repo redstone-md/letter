@@ -2,7 +2,7 @@
 # beside this file. The notation is explained in `words/README.md`.
 name = "Hungarian"
 # full: may let mail pass as ordinary. partial: may only raise mail.
-trust = "full"
+trust = "partial"
 # "2027. 01. 15.", and "01. 15." without the year.
 date_order = "year_first"
 # Every letter outside a to z, small.

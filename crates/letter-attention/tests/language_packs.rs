@@ -36,23 +36,34 @@ fn no_pack_has_a_mistake() {
 fn only_complete_packs_may_call_mail_ordinary() {
     for (text, language) in [
         (
+            "Hello, we have received your payment and thank you for your trust.",
+            Some(Language::English),
+        ),
+        // Nobody asks and no list has the words, so a pack that may not judge
+        // has to leave it in sight.
+        (
+            "Hallo Jana, bei uns tropft es seit einer Stunde durch die Küchendecke, das kommt \
+             aus deiner Wohnung.",
+            None,
+        ),
+        (
             "Guten Tag, wir haben Ihre Zahlung erhalten und danken Ihnen für das Vertrauen.",
-            Some(Language::German),
+            None,
         ),
         (
             "Bonjour, nous avons bien reçu votre paiement et nous vous remercions de votre confiance.",
-            Some(Language::French),
-        ),
-        (
-            "Gentile cliente, abbiamo ricevuto il suo pagamento e la ringraziamo per la fiducia.",
             None,
         ),
         (
-            "Vážený zákazník, prijali sme vašu platbu a ďakujeme vám za prejavenú dôveru.",
+            "Dzień dobry, otrzymaliśmy Państwa płatność i dziękujemy za zaufanie, jakim nas Państwo darzą.",
             None,
         ),
         (
-            "Αγαπητέ πελάτη, λάβαμε την πληρωμή σας και σας ευχαριστούμε για την εμπιστοσύνη.",
+            "Kære kunde, vi har modtaget din betaling og siger mange tak for din tillid til os.",
+            None,
+        ),
+        (
+            "Hyvä asiakas, olemme vastaanottaneet maksunne ja kiitämme teitä luottamuksesta.",
             None,
         ),
     ] {

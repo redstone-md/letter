@@ -26,12 +26,12 @@ fn one_foreign_sentence_keeps_the_mail_in_sight() {
         Some(Language::English)
     );
     for foreign in [
-        "Il suo account sarà bloccato domani.",
-        "Äre Kont gëtt gespaart.",
-        "Il-kont tiegħek se jingħalaq.",
+        "Votre compte sera bloqué demain.",
+        "Uw account wordt geblokkeerd.",
+        "Twoje konto zostanie zablokowane.",
         "Ο λογαριασμός σας θα κλείσει.",
-        // Close to Bulgarian, whose pack may judge.
-        "До петок ни недостига вашиот потпис.",
+        // As many Czech words as Croatian ones.
+        "Do petka nam nedostaje vaš potpis.",
     ] {
         for text in [
             format!("{ENGLISH} {foreign}"),
@@ -44,33 +44,42 @@ fn one_foreign_sentence_keeps_the_mail_in_sight() {
 }
 
 #[test]
-fn a_foreign_sentence_of_a_full_pack_is_read() {
+fn one_shared_word_does_not_hide_a_foreign_sentence() {
+    // "in", "i", "a" and "him" are words of the language around it as well.
     for foreign in [
-        "Votre compte sera bloqué demain.",
-        "Uw account wordt geblokkeerd.",
-        "Twoje konto zostanie zablokowane.",
+        "Nekdo je prerezal ključavnico na našem zabojniku in polovice diskov ni.",
+        "Neko je presjekao katanac na našem kontejneru i pola diskova nema.",
+        "De Chauffer steet virun ärer Paart a kee mécht him op.",
+        "Vodič stojí pred vašou bránou a nikto mu neotvára.",
     ] {
-        for text in [
-            format!("{ENGLISH}\n\n{foreign}"),
-            format!("{GERMAN} {foreign} Mit freundlichen Grüßen"),
-        ] {
-            assert!(has_loss(&read(plain("Info", &text))), "{text}");
-        }
+        let text = format!("{ENGLISH}\n{foreign}\nCheers, Ben");
+        assert_eq!(read(plain("Info", &text)).language, None, "{text}");
     }
 }
 
 #[test]
+fn slovak_made_of_czech_words_is_not_taken_for_czech() {
+    for text in [
+        "Ahoj Janka, už hodinu nám kvapká voda cez strop v kuchyni, ide to z tvojho bytu. \
+         Vedro je skoro plné.",
+        "Ahoj, ležím s horúčkou a zajtrajšiu nočnú nezvládnem. Náhradu som nezohnal.",
+    ] {
+        assert_eq!(read(plain("Strop", text)).language, None, "{text}");
+    }
+    let czech = "Ahoj Jano, z tvého bytu nám už hodinu kape voda stropem do kuchyně, kýbl je \
+        skoro plný.";
+    assert_eq!(read(plain("Voda", czech)).language, Some(Language::Czech));
+}
+
+#[test]
 fn a_foreign_subject_counts_over_a_short_answer() {
-    assert_eq!(
-        read(plain("Il suo account sarà bloccato", "Ok")).language,
-        None
-    );
+    assert_eq!(read(plain("Votre compte sera bloqué", "Ok")).language, None);
 }
 
 #[test]
 fn a_foreign_passage_is_found_behind_many_paragraphs() {
     let text = format!(
-        "{}Il suo account sarà bloccato.",
+        "{}Twoje konto zostanie zablokowane.",
         "All is well here.\n\n".repeat(250)
     );
     assert_eq!(read(plain("Info", &text)).language, None);
@@ -81,7 +90,7 @@ fn accents_typed_as_signs_of_their_own_are_read() {
     let text =
         "Ihre Rechnung vom 1. Dezember ist u\u{308}berfa\u{308}llig. Bitte zah\u{ad}len Sie.";
     let facts = read(plain("Rechnung", text));
-    assert_eq!(facts.language, Some(Language::German));
+    assert_eq!(facts.language, None);
     assert!(has_loss(&facts));
 }
 

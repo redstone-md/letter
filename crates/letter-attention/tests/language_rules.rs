@@ -237,20 +237,19 @@ fn languages_are_told_apart_and_foreign_ones_are_not_guessed() {
         ),
         (
             "Ihr Server verschickt unerwünschte E-Mails. Bitte antworten Sie innerhalb von 24 Stunden, sonst wird er gesperrt.",
-            Some(Language::German),
+            None,
         ),
         (
             "Twój serwer wysyła niechcianą pocztę. Prosimy o odpowiedź w ciągu 24 godzin, inaczej zostanie zablokowany.",
-            Some(Language::Polish),
+            None,
         ),
         (
             "Az Ön szervere kéretlen leveleket küld. Kérjük, válaszoljon 24 órán belül, különben letiltjuk.",
-            Some(Language::Hungarian),
+            None,
         ),
         ("OK", Some(Language::English)),
-        ("Danke, passt", Some(Language::German)),
-        ("Merci, ça marche", Some(Language::French)),
-        ("Grazie, va bene", None),
+        ("Danke, passt", None),
+        ("Merci, ça marche", None),
     ] {
         assert_eq!(read(plain("", text)).language, expected, "{text}");
     }

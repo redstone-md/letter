@@ -2,7 +2,7 @@
 # beside this file. The notation is explained in `words/README.md`.
 name = "Latvian"
 # full: may let mail pass as ordinary. partial: may only raise mail.
-trust = "full"
+trust = "partial"
 # As they stand in a date; masked when two notices are compared.
 months = [
   "janvāris", "janvāra", "janvārī", "janvārim", "janv", "februāris", "februāra", "februārī",

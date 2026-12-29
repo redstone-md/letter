@@ -2,7 +2,7 @@
 # beside this file. The notation is explained in `words/README.md`.
 name = "Romanian"
 # full: may let mail pass as ordinary. partial: may only raise mail.
-trust = "full"
+trust = "partial"
 # Every letter outside a to z, small.
 letters = "ăâîșțşţ"
 # As they stand in a date. Two notices are compared without them.

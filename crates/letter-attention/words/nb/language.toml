@@ -2,7 +2,7 @@
 # beside this file. The notation is explained in `words/README.md`.
 name = "Norwegian"
 # full: may let mail pass as ordinary. partial: may only raise mail.
-trust = "full"
+trust = "partial"
 # What a short text is easily taken for.
 relatives = ["da", "sv"]
 # Languages that Letter does not have look like this one.

@@ -2,7 +2,7 @@
 # beside this file. The notation is explained in `words/README.md`.
 name = "German"
 # full: may let mail pass as ordinary. partial: may only raise mail.
-trust = "full"
+trust = "partial"
 # "5. Januar": nouns have a capital.
 capital_nouns = true
 # As they stand in a date; masked when two notices are compared.
