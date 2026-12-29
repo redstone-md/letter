@@ -1,0 +1,29 @@
+Invoice 4471
+Order no. 4471 has been sent
+Order number ending 4471
+Parcel ending in 4471
+Ticket #4471 is closed
+Invoice no. 0042 from account of the shop
+Your account was charged for order 4471
+Paid from the card, receipt 4471
+Rechnung Nr. 4471
+Kontoauszug 0012
+Ihre Bestellung mit der Endnummer 4471
+Fahrkarte 4471
+Счёт-фактура № 4471
+Заказ №4471 оплачен картой
+Račun št. 2031 EUR
+Faktura č. 4471
+Zásilka končící 4471
+On your account 4417 EUR arrived
+Оплачено картой: 1234 ₽
+Platba kartou 2031 Kč
+Balance of the account: 4 417,00 EUR
+The account closes on 2026-12-31
+Card valid until 12/2031
+The sale ends 2031
+**4417** files, and 38 more
+**Stored:** 4417
+* 4417 files
+Sending report: 1950 delivered
+The season is ending 2031

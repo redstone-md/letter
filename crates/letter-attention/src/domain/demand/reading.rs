@@ -26,6 +26,7 @@ use super::{
 use crate::{
     domain::{
         dates::{self, Clock},
+        figures,
         language::{Heard, Listener},
         mask,
         place::{code, kind, reader},
@@ -65,6 +66,7 @@ impl WordRules {
         code::prepare();
         kind::prepare();
         reader::prepare();
+        figures::prepare();
         reports::prepare();
         mask::prepare();
         structure::prepare();

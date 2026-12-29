@@ -2,9 +2,10 @@
 
 use std::ops::Range;
 
-use sha2::{Digest, Sha256};
-
 use super::{
+    account_words::Noun,
+    accounts::{account, name_of_line},
+    digest,
     forms::{is_bare_year, is_date, is_reference, pair},
     reading::{BETWEEN_GROUPS, is_group, is_open_group, name, time, value},
     units::{is_day_and_month, is_money, is_unit},
@@ -21,6 +22,8 @@ pub(super) struct Lines {
     /// The last word of the lines above and how many numbers stood below it.
     /// Many reports have the name in one line and its value in the next.
     above: (String, usize),
+    /// Whether that word names an account.
+    above_is: Option<Noun>,
     /// A number was neither a value nor of a form that is none.
     pub has_unread: bool,
 }
@@ -42,6 +45,14 @@ impl Lines {
             at += 1;
             if !has_digit(word) {
                 continue;
+            }
+            if let Some(account) = account(&words, first, self.above_is) {
+                let (last, end) = words[account.next - 1];
+                found.push((account.figure, words[account.first].0, last + end.len()));
+                if account.is_sure {
+                    at = account.next;
+                    continue;
+                }
             }
             let next = words.get(at).map(|(_, next)| *next);
             if next.is_some_and(|next| is_day_and_month(word, next)) {
@@ -156,6 +167,7 @@ impl Lines {
         if let Some(last) = names.find_map(|(_, word)| Some(name(word)).filter(|it| !it.is_empty()))
         {
             self.above = (last, 0);
+            self.above_is = name_of_line(words);
         }
     }
 }
@@ -169,12 +181,6 @@ fn numbered(name: String, passed: usize) -> String {
         0 => name,
         passed => format!("{name} {passed}"),
     }
-}
-
-fn digest(text: &str) -> u32 {
-    let hash = Sha256::digest(text.as_bytes());
-    let four = hash.first_chunk().copied().unwrap_or_default();
-    u32::from_le_bytes(four)
 }
 
 fn is_labelled(words: &[Word<'_>], at: usize) -> bool {

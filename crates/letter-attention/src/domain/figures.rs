@@ -2,20 +2,27 @@
 //!
 //! A backup of 0.1 GB after two hundred of 212 GB, or a payment ten times as
 //! large as any before, needs no word that a list could have. Every sender is
-//! compared with himself, so this holds in every language.
+//! compared with himself, so this holds in every language. The number of an
+//! account is no amount: there any other one is unlike the earlier ones.
 
+mod account_words;
+mod accounts;
 mod forms;
+mod known;
 mod lines;
 mod reading;
+mod shown;
 mod steady;
 mod units;
 mod words;
 
+pub(crate) use account_words::prepare;
 pub(crate) use reading::{figures, has_unread};
 pub(crate) use steady::{are_usual, first_beyond};
 pub(crate) use words::words_of;
 
 use chrono::{DateTime, Utc};
+use sha2::{Digest, Sha256};
 
 use self::reading::TIMES;
 use crate::model::figure::{Figure, FoundFigure};
@@ -65,12 +72,22 @@ pub(crate) fn odd_one<'f>(
     at: DateTime<Utc>,
 ) -> Option<&'f FoundFigure> {
     found.iter().find(|found| {
+        if known::is_account(found.figure.value) {
+            return known::is_new(found.figure, earlier);
+        }
         let places = earlier.iter().flatten();
         let alike = places.filter(|figure| figure.place == found.figure.place);
         let values: Vec<i64> = alike.map(|figure| figure.value).collect();
         let value = found.figure.value;
         !steady::begins_anew(value, &values, at) && is_far(value, values)
     })
+}
+
+/// The short name of a place or an account.
+fn digest(text: &str) -> u32 {
+    let hash = Sha256::digest(text.as_bytes());
+    let four = hash.first_chunk().copied().unwrap_or_default();
+    u32::from_le_bytes(four)
 }
 
 fn is_far(value: i64, mut values: Vec<i64>) -> bool {

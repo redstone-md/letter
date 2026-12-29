@@ -7,9 +7,10 @@ One folder for each language, named by its ISO 639-1 code:
 - `words.toml` holds what the rules look for. Letter prepares it when the first
   mail needs it.
 
-Two files belong to no pack. `states.toml` tells the start of a fault from its end, in
+Three files belong to no pack. `states.toml` tells the start of a fault from its end, in
 English, Russian, Ukrainian and Czech. `reader.toml` holds the words that address the
-reader ("your", "du") in all 39 languages, for news in a newsletter.
+reader ("your", "du") in all 39 languages, for news in a newsletter. `accounts.toml` tells the
+number of an account or a card from other numbers, in all 39 languages too.
 
 No pack refers to another one, and none needs a change in Rust. German
 (`de/`) is the example to follow; English (`en/`) has the longest lists.

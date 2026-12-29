@@ -6,7 +6,7 @@
 
 use chrono::{DateTime, Datelike, Utc};
 
-use super::{ENOUGH, ONE, reading::is_amount};
+use super::{ENOUGH, ONE, known, reading::is_amount};
 use crate::model::figure::{Figure, FoundFigure};
 
 /// A counter that began anew has come this far at most, in thousandths.
@@ -18,10 +18,12 @@ const FIRST_DAYS: u32 = 7;
 /// from. What a payment amounts to is another number each time, and `odd_one`
 /// has judged it.
 pub(crate) fn are_usual(found: &[FoundFigure], earlier: &[Vec<Figure>], text: &str) -> bool {
-    first_unlike(found, earlier, text, |value, values| {
-        !is_usual(value, values)
-    })
-    .is_none()
+    let mut accounts = found.iter().map(|found| found.figure);
+    accounts.all(|it| !known::is_account(it.value) || known::is_usual(it, earlier))
+        && first_unlike(found, earlier, text, |value, values| {
+            !is_usual(value, values)
+        })
+        .is_none()
 }
 
 /// The first number that is further from the earlier ones of its place than
@@ -42,7 +44,10 @@ fn first_unlike<'f>(
     text: &str,
     is_unlike: impl Fn(i64, &[i64]) -> bool,
 ) -> Option<&'f FoundFigure> {
-    found.iter().find(|found| {
+    let values = found
+        .iter()
+        .filter(|found| !known::is_account(found.figure.value));
+    values.into_iter().find(|found| {
         let place = found.figure.place;
         let values: Vec<i64> = earlier
             .iter()
