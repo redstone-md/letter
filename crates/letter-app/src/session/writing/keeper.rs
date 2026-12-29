@@ -27,6 +27,8 @@ pub struct DraftKeeper {
 
 impl DraftKeeper {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
+        let own = cx.weak_entity();
+        session.update(cx, |session, _| session.watch_keeper(own));
         cx.on_release(|this, cx| {
             if let Some(letter) = this.letter.take() {
                 let slot = std::mem::take(&mut this.slot);
@@ -55,6 +57,14 @@ impl DraftKeeper {
             saved_at: None,
             has_failed: false,
         }
+    }
+
+    /// The letter as long as its last words are not on the disk.
+    pub(super) fn unsaved(&self) -> Option<(Slot, Letter)> {
+        let letter = self.letter.as_ref()?;
+        let is_waiting = self.saving.is_some() || self.has_failed;
+        let is_empty = letter.is_blank() && self.slot.id().is_none();
+        (is_waiting && !is_empty).then(|| (self.slot.clone(), letter.clone()))
     }
 
     /// The editor holds this letter now.

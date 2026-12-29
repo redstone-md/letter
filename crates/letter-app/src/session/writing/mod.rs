@@ -3,6 +3,7 @@
 
 mod answering;
 pub mod checks;
+mod ending;
 mod follow_up;
 mod formatting;
 mod forwarding;
@@ -19,6 +20,7 @@ mod unsaved;
 
 use std::collections::HashSet;
 
+use gpui::WeakEntity;
 use letter_attention::MessageKey;
 use letter_mail::{
     Correspondent, DraftId, MessageId, Outgoing, OutgoingId, OutgoingState, StoredDraft,
@@ -61,6 +63,9 @@ pub struct WritingState {
     following: HashSet<OutgoingId>,
     /// Letters whose editor is gone and that could not be written down.
     pub(super) unsaved: Vec<Unsaved>,
+    /// Those of the open editors.
+    keepers: Vec<WeakEntity<DraftKeeper>>,
+    pub ending: ending::Ending,
     /// A draft that the composer shows next. Whoever takes it closes it.
     pub to_open: Option<StoredDraft>,
     /// A letter that is not stored and that the composer shows next.

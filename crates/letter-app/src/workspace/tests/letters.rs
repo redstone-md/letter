@@ -5,8 +5,11 @@ use letter_mail::{Address, Draft, DraftStore as _, FolderRole, MailScope};
 
 use super::*;
 use crate::{
-    app::dispatch::{DispatchEvent, FollowUp, SentLetter},
-    session::writing::{Letter, Sending, Slot},
+    app::{
+        dispatch::{DispatchEvent, FollowUp, SentLetter},
+        presence::Wish,
+    },
+    session::writing::{Letter, LetterFile, Sending, Slot},
 };
 use gpui::Modifiers;
 
@@ -134,4 +137,49 @@ fn an_answer_closes_its_case_only_while_nothing_new_joined_it(cx: &mut TestAppCo
         let shown = session.notice.as_ref().map(|notice| notice.text.as_str());
         assert_eq!(shown, Some(words.as_ref()), "the user learns why");
     });
+}
+
+/// The disk was full, the editor was closed, and then the window: nothing said
+/// that the letter ended with it.
+#[gpui::test]
+fn the_window_stays_while_a_letter_would_be_lost(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    settle(&session, cx);
+    let folder = tempfile::tempdir().expect("a folder");
+    let file = folder.path().join("offer.pdf");
+    let (wishes, mut wished) = futures::channel::mpsc::unbounded();
+    session.update(cx, |session, cx| {
+        session.presence.wishes = Some(wishes);
+        session.settings.notifications.keep_watching = Some(false);
+        assert!(session.may_close(cx), "nothing is written yet");
+        let letter = Letter {
+            account: session.accounts[0].id.clone(),
+            answers: None,
+            draft: Draft {
+                subject: "The offer".into(),
+                body: "It is attached.".into(),
+                ..Draft::default()
+            },
+            // It cannot be read, so the letter cannot be saved.
+            files: vec![LetterFile::OnDisk(file.clone())],
+            follow_up: None,
+        };
+        session.leave_letter(Slot::default(), letter, None, cx);
+    });
+    settle(&session, cx);
+    let may_end = |cx: &mut VisualTestContext| {
+        let saving = session.update(cx, |session, cx| session.save_before_end(cx));
+        settle(&session, cx);
+        cx.foreground_executor().block_test(saving)
+    };
+    session.update(cx, |session, cx| assert!(!session.may_close(cx)));
+    assert!(matches!(wished.try_recv(), Ok(Wish::Quit)));
+    assert!(!may_end(cx));
+    session.read_with(cx, |session, _| {
+        let asked: Vec<_> = session.writing.ending.subjects().collect();
+        assert_eq!(asked, ["The offer"]);
+    });
+
+    std::fs::write(&file, "an offer").expect("a file");
+    assert!(may_end(cx), "it is saved now");
 }

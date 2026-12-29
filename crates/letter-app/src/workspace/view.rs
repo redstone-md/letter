@@ -201,6 +201,7 @@ impl Render for Workspace {
             .child(self.sheets.clone())
             .children(self.areas.overlays.clone())
             .children(self.closing_question(cx))
+            .children(self.losing_question(cx))
             .children(resize_grips(window))
     }
 }

@@ -4,9 +4,8 @@
 use std::time::Duration;
 
 use gpui::Context;
-use rust_i18n::t;
 
-use super::{Letter, Slot, WritingState};
+use super::{Letter, Slot, WritingState, ending::subject_of};
 use crate::{app::dispatch::Dispatch, session::Session};
 
 /// A letter that could not be saved is tried again so soon.
@@ -18,20 +17,22 @@ pub struct Unsaved {
     letter: Letter,
 }
 
+impl Unsaved {
+    pub(super) fn as_parts(&self) -> (Slot, Letter) {
+        (self.slot.clone(), self.letter.clone())
+    }
+}
+
 impl WritingState {
     pub fn unsaved_subjects(&self) -> Vec<String> {
-        let drafts = self.unsaved.iter().map(|unsaved| &unsaved.letter.draft);
-        let subjects = drafts.map(|draft| match draft.subject.trim() {
-            "" => t!("mail.no_subject").into_owned(),
-            subject => subject.to_owned(),
-        });
-        subjects.collect()
+        let letters = self.unsaved.iter().map(|unsaved| &unsaved.letter);
+        letters.map(subject_of).collect()
     }
 }
 
 impl Session {
     /// Keeps a letter whose editor closes, and says `words` once it is saved.
-    pub(super) fn leave_letter(
+    pub(crate) fn leave_letter(
         &mut self,
         slot: Slot,
         letter: Letter,
