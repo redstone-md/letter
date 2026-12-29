@@ -122,10 +122,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Page Down and Page Up move every page, chats too. A page opens at its top and keeps its
   place while a mail is open.
 - Mail is read in 39 European languages. In all of them cases and dates are found. Only in
-  English, Russian and Ukrainian may ordinary mail leave Unclear; in the other 36 it
+  English, Russian, Ukrainian and Czech may ordinary mail leave Unclear; in the other 35 it
   stays there, because their word lists miss important mail in unusual words, unless a known
   sender writes the same again and again and it never mattered. In the last blind proof 6 of
-  652 important mails were lost when nobody decided, 8 before; one of the 6 is new.
+  652 important mails were lost when nobody decided, 8 before. The one that was new among
+  them, a payout to another account, is noticed since.
+- Another account, card or IBAN ending than a sender wrote before stands in Unclear, however
+  alike the numbers are, in all 39 languages. Numbers of invoices, orders, parcels and
+  tickets may change.
 - "412 old files were deleted" is no loss any more, a delivery to expect is no request, and
   the code of a parcel locker no longer rings like one for signing in.
 - When a person you know writes something that only the second opinion finds important, and
@@ -141,7 +145,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   comes back to Unclear.
 - A newsletter that tells you something about yourself, such as the end of your garden plot,
   stands in Unclear also when its words are friendly.
-- In the 36 languages with short word lists, mail of known senders in which nothing stands out
+- In the 35 languages with short word lists, mail of known senders in which nothing stands out
   shares one line a day in Unclear.
 - "Need a replacement by Monday" below "I cannot come" is a request with a date. So is the
   Russian "you have to" with any verb.

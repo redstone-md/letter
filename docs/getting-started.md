@@ -88,6 +88,10 @@ read, time, memory and disk.
 `letter-windows-x64.zip` holds the program, so nothing has to be installed. It needs Windows 10
 (1903) or 11, 64 bit. How it is made stands under [The program for Windows](#the-program-for-windows).
 
+Data of an earlier Letter: copy `%APPDATA%\Redstone\Letter` and `%LOCALAPPDATA%\Redstone\Letter`
+before the first start, because the earlier program can only read the file of cases once
+this one has opened it. A dry run leaves both as they are, so begin with it and skip step 3.
+
 1. Open the properties of the zip, tick **Unblock** if it is there, and extract all of it to a
    folder such as `C:\Letter`. The program is not signed: when Windows shows "Windows protected
    your PC", choose **More info** and **Run anyway**. Smart App Control in Windows 11, where it is

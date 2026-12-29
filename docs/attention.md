@@ -21,7 +21,7 @@ Only the first two may open a case. Numbers, addresses and the second opinion ca
 mail to Unclear and into the next digest. They never touch Needs me, Quiet, Spam or a
 case.
 
-In 36 languages the lists are too short to clear a mail, see
+In 35 languages the lists are too short to clear a mail, see
 [below](#languages-with-a-partial-word-list).
 
 There is one exception. When a person you have written to sends a mail in which only the second
@@ -30,7 +30,7 @@ for the digest: within ten minutes you see its sentence. It is still a guess, so
 happens at most twice a day, never for mail to many, and not on a day that already
 had five notices.
 
-A notice that a fault is over, from a monitor you know and in one of the three languages with
+A notice that a fault is over, from a monitor you know and in one of the four languages with
 a full pack, is other mail and no news to decide on. A loss, a date or a request beside it
 still counts.
 
@@ -68,6 +68,27 @@ values, and offers are not compared, since prices differ each time. The row says
 around it. "Stay visible" for the sender or the text does not hide such a mail,
 because you said it about the usual ones. Neither does a text you made quiet; only a
 quiet newsletter stays quiet, because its numbers are its content.
+
+## Account numbers
+
+"Paid to: account ending 0913" after "ending 5520" says that the money goes elsewhere. So the number of
+an account, a card or an IBAN is compared for being the same, not by size: 4913 and 5521 count as much
+as 0913.
+
+- **What shows it.** A word beside the number in any of the 39 languages ("ending", "končící",
+  "Konto Nr."), signs that hide the rest ("•••• 5520", "SK•• 5520"), or a line above it that ends with
+  "Account number". The words stand in
+  [`accounts.toml`](../crates/letter-attention/words/accounts.toml).
+- **What it is compared with.** The accounts that this sender wrote beside the same word in his last 60
+  mails with numbers or, if there are none, all he wrote. One earlier mail is enough.
+- **What does not count.** The number of an invoice, an order, a parcel or a ticket, amounts and years.
+  A sender who names another card in more than one of five mails, such as a terminal, shows nothing
+  after five different ones.
+- **Words with two meanings.** "Счёт", "račun" and "számla" are accounts and invoices. A plain number after
+  them counts only where it was the same in at least five mails, as does a number further away from
+  the word: "Account: Lipa, 5520".
+
+Such a mail goes to Unclear and into the next digest, also after "Stay visible" for its sender.
 
 ## New addresses
 
@@ -108,8 +129,8 @@ wrong and is meant to be: it shows one mail too many rather than one too few.
 
 ## Languages with a partial word list
 
-In all [languages](languages.md#what-a-pack-may-decide) but English, Russian and
-Ukrainian the words alone never make a mail ordinary. It leaves Unclear only when they
+In all [languages](languages.md#what-a-pack-may-decide) but English, Russian, Ukrainian
+and Czech the words alone never make a mail ordinary. It leaves Unclear only when they
 found nothing, the sender is confirmed and known, no number or address is out of line, and
 the mail is part of his routine. That takes all of this:
 
@@ -131,7 +152,7 @@ stays in Unclear. Only a decision about this one newsletter makes that quiet too
 
 **What a decision covers.** "Stay visible" for an address, a group or a text speaks of the mail
 you had seen by then. A mail with a line this sender had not written then goes back to Unclear.
-In the three full languages that takes a sign as well: a loss in the words, or the second reader.
+In the four full languages that takes a sign as well: a loss in the words, or the second reader.
 The usual mail of the sender stays decided.
 
 **Lines in Unclear.** A mail has a line of its own when the words, a number, a new address, a
@@ -147,9 +168,7 @@ Invented mailboxes with 60 mails a day, the last two of four weeks, lines a day 
 |---|---|---|---|
 | 35 languages with a partial list, mean | 20.6 | 10.4 | 10.1 |
 | Fewest and most of them | 15.5 to 26.3 | 7.0 to 13.0 | 6.9 to 12.6 |
-| English, Russian, Ukrainian and Czech, all full then | 15.1 to 17.1 | 15.6 to 18.1 | 14.0 to 17.9 |
-
-Czech is partial since then: 16.4 lines a day became 8.6, and 14.0 became 8.1 with decisions.
+| English, Russian, Ukrainian, Czech | 15.1 to 17.1 | 15.6 to 18.1 | 14.0 to 17.9 |
 
 Twenty-one of the 35 have more than 10 lines, since the mail of people has a line of its own. The
 price: an important mail that neither the words nor the reader notice stands in a shared line,
@@ -169,7 +188,7 @@ In this mail few senders write often enough for a routine, so two more mails lea
 nothing; the first row is lower because seven more were cases by mistake then. The second row
 is what Letter did for a while. None lost of 488 said little about it: only mail written
 against it showed the price. The 45 are in English, Russian, Ukrainian and Czech, where the
-words alone could clear a mail then.
+words alone may clear a mail.
 
 Where a user has a month of old mail from many machines, the routine helps a little. The daily
 mail of four users, ordinary mail in Unclear when nobody decides:
@@ -188,8 +207,6 @@ because 197 notices such as "56 lines removed" and "412 files deleted" are no lo
 A [blind proof](languages.md#blind-proof-of-what-may-leave-unclear) in all 39 languages lost no more
 important mail than before, 0 of 614 in these 35 when nobody decides and 4 with five decisions a
 day. It says little about the routine: only one of its mails left Unclear by it.
-The [last blind proof](languages.md#blind-proof-of-the-joined-rules) lost 6 of 180 in the four full
-languages of that time and 1 of 472 in the 35. Czech lost 3 of the 6 and is partial since.
 
 ## How good it is
 
@@ -222,11 +239,11 @@ little more.
 - News inside a newsletter, when it is one sentence among many and does not say "you".
 - A number that moves slowly, or whose usual values already jump. After "Stay visible"
   a number is shown again when it leaves the usual range by more than that range is
-  wide; in English, Russian and Ukrainian only when it is far away.
+  wide; in English, Russian, Ukrainian and Czech only when it is far away.
+- Another account in a frame that names it with no word Letter knows, only in the subject, or
+  from a sender nobody confirmed or who sends an offer. It is then a number like any other.
 - A number in a sender's mail that has fewer than five earlier values, unless it is very far
   from them.
-- A changed account number: numbers are compared by size. "Ending 0913" for "ending 5520" is
-  not noticed at all, because a number with a zero in front counts as a reference.
 - Text in a picture or in a file that Letter does not read.
 - Mail that still has the text you made quiet, when only a word or a number that
   is not unusual tells it apart.

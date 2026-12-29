@@ -70,7 +70,7 @@ update, 90 days back.
 | Not read here | a demand stands in a quoted or forwarded part, in a file Letter did not read, or the mail is encrypted | never, it is Unclear |
 
 - Words and dates are read in [39 languages](../languages.md). `words/<code>/` in
-  `letter-attention` holds them. Only in English, Russian and Ukrainian may the words
+  `letter-attention` holds them. Only in English, Russian, Ukrainian and Czech may the words
   alone say that a mail is ordinary; elsewhere it takes the
   [routine of its sender](../attention.md#languages-with-a-partial-word-list). Mail in any
   other language is Unclear and never becomes ordinary because it came often.

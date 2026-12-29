@@ -7,22 +7,20 @@ in [`words/README.md`](../crates/letter-attention/words/README.md).
 
 | `trust` | Languages | Effect |
 |---|---|---|
-| `full` | en, ru, uk | mail in which the pack finds nothing may be ordinary |
-| `partial` | the other 36 | the pack raises mail and reads dates; the rest stays in Unclear unless [its sender writes it all the time](attention.md#languages-with-a-partial-word-list), see the [last blind proof](#blind-proof-of-the-joined-rules) |
+| `full` | en, ru, uk, cs | mail in which the pack finds nothing may be ordinary |
+| `partial` | the other 35 | the pack raises mail and reads dates; the rest stays in Unclear unless [its sender writes it all the time](attention.md#languages-with-a-partial-word-list), see the [last blind proof](#blind-proof-of-the-joined-rules) |
 
 A mail counts as understood only when all that its sender wrote is in languages
 with a full pack. One sentence or a subject in another language, a text too short to
 tell, or a language Letter does not know keeps the mail in sight. A pack with a mistake
 is not trusted, and a partial pack takes no warning of a full one back.
 
-A mail that a relative with a partial pack knows just as well is not understood either: a short
-Ukrainian mail that has mostly words Belarusian has too stays in Unclear.
-
-The measurements below that call Czech full were made before it [became
-partial](#czech-is-partial).
+A mail that a relative with a partial pack knows just as well is not understood either:
+"Zajtrajšiu nočnú nezvládnem" is not taken for Czech. So a short Czech mail that has mostly
+words Slovak has too stays in Unclear as well.
 
 What may still pass as part of the mail around it: a sentence in another language when nearly
-all its words are known to one of the three (Belarusian beside real Ukrainian sentences), two
+all its words are known to one of the four (Slovak beside real Czech sentences above all), two
 or three words that no pack knows, up to four signs of a writing without spaces (Chinese,
 Japanese, Thai), and Scots.
 
@@ -64,7 +62,7 @@ So all packs but the four that Letter began with are partial. The price: of 980 
 mails of the blind proof 859 stand in Unclear with partial packs, and 739 with those that
 passed made full (859 is calculated from the table below).
 
-### The four languages that were full
+### The four full languages
 
 The words of English, Russian, Ukrainian and Czech lose the same mail. More words do not repair
 it: about 300 phrases for such troubles found all but one of the mails they were written after
@@ -348,12 +346,13 @@ Played once on 2026-12-29 with commit `d1087f4`, frozen before, against the rule
 on. Each language was played twice: nobody decides, and the user decides five rows a day.
 
 **Result.** The four full languages lost 6 of 180 (8 before), the 35 others none when nobody decides
-and 1 of 472 with decisions. Three of the 6 are Czech, so **Czech is partial now**. Two losses are
-new, both a payout to another account than usual: en-0165, and sk-0055 with decisions.
+and 1 of 472 with decisions. Three of the 6 are Czech; [it stays full](#czech-stays-full). Two losses
+are new, both a payout to another account than usual: en-0165, and sk-0055 with decisions. [Both are
+noticed since](#account-numbers).
 
 "a -> b" is before and now, one number means both. "a / b" is nobody decides / five decisions.
 *Lost* is out of Needs me and Unclear when it came. *Bound* is the share in % that the true loss may
-still have (one-sided, 95 %), for the worse run. All of it is measured with Czech still full.
+still have (one-sided, 95 %), for the worse run.
 False cases, dates and notices are for the run in which nobody decides.
 
 | | Important | Lost | Bound | In Unclear | In Needs me | Ordinary | Ordinary in Unclear | ... with decisions | False cases | Dates right | Rows a day in Unclear | Notified mails a day |
@@ -397,14 +396,14 @@ False cases, dates and notices are for the run in which nobody decides.
 | sv | 14 | 0 / 0 | 19.3 | 9 | 5 | 56 | 55 | 36 | 1 | 3 of 6 | 0.95 / 0.77 | 0.07 |
 | tr | 14 | 0 / 0 | 19.3 | 8 | 6 | 56 | 54 | 28 -> 35 | 2 | 2 of 6 | 0.88 / 0.70 | 0.12 |
 | uk | 45 | 2 -> 0 / 2 -> 0 | 6.4 | 35 | 10 | 175 | 60 -> 68 | 60 -> 67 | 2 | 19 of 26 | 1.73 / 1.71 | 0.15 |
-| the 4 full then | 180 | 8 -> 6 / 8 -> 6 | 6.5 | 135 | 39 | 700 | 223 -> 272 | 229 -> 275 | 9 | 75 of 109 | 1.68 / 1.70 | 0.13 |
-| the 35 partial then | 472 | 0 / 1 | 1.0 | 321 / 320 | 151 | 1718 | 1617 -> 1618 | 996 -> 1048 | 55 -> 54 | 152 of 253 | 0.83 / 0.63 | 0.07 |
+| the 4 full | 180 | 8 -> 6 / 8 -> 6 | 6.5 | 135 | 39 | 700 | 223 -> 272 | 229 -> 275 | 9 | 75 of 109 | 1.68 / 1.70 | 0.13 |
+| the 35 partial | 472 | 0 / 1 | 1.0 | 321 / 320 | 151 | 1718 | 1617 -> 1618 | 996 -> 1048 | 55 -> 54 | 152 of 253 | 0.83 / 0.63 | 0.07 |
 | all | 652 | 8 -> 6 / 9 -> 7 | 2.0 | 456 / 455 | 190 | 2418 | 1840 -> 1890 | 1225 -> 1323 | 64 -> 63 | 227 of 362 | 0.92 / 0.74 | 0.08 |
 
 These mailboxes get only one to four mails a day, so the rows a day are low. For 60 mails a day see [the
 lines in Unclear](attention.md#languages-with-a-partial-word-list).
 
-| Kind of important mail, now | Full then | Lost | Bound | Partial then | Lost | Bound |
+| Kind of important mail, now | Full | Lost | Bound | Partial | Lost | Bound |
 |---|---|---|---|---|---|---|
 | In the frame of a daily notice | 20 | 1 / 1 | 21.6 | 96 | 0 / 1 | 4.8 |
 | After "Stay visible" could be pressed for its sender | 35 | 1 / 1 | 12.9 | 177 | 0 / 0 | 1.7 |
@@ -429,26 +428,36 @@ Four that were lost before are in sight: ru-0164, uk-0139, uk-0195 and, with dec
 Two more important mails, et-0045 and lv-0049, were in Unclear when they came and left it unread when the
 user pressed "Stay visible" on a newer mail of the same sender.
 
-The zero in front came with `3606cf9`. Account numbers are compared by size only: "4913" for
-"5520" was missed before too, because it is not far away.
+### Account numbers
 
-### Czech is partial
+The zero in front was skipped since `3606cf9`, and "4913" for "5520" was missed before too: account
+numbers were compared by size. Since rule version 15 they are compared for being the same, see [what
+counts as unusual](attention.md#account-numbers). en-0165 and sk-0055 are in Unclear now,
+also with 4913, 9013 and 913 as the new account. They were known when the rule was written, so this
+shows that the repair works and proves nothing about mail nobody has seen.
 
-The rule was fixed before the mail was opened: a full language that loses a larger share than the
+### Czech stays full
+
+The rule fixed before the mail was opened said: a full language that loses a larger share than the
 upper bound of the other three together becomes partial. Czech lost 3 of 45 (6.7 %), the others 3 of
-135 (bound 5.6 %). By chance alone three or more of the six fall to Czech in 17 of 100 cases, so
-this is caution and no proof that Czech is worse.
+135 (bound 5.6 %), so by that rule it would be partial. It was tried and taken back:
 
-| Czech, nobody decides / five decisions | Full | Partial |
+- By chance alone three or more of the six fall to Czech in 17 of 100 cases. That is no proof
+  that Czech is worse.
+- The three losses are of the known kind, plain news without any word a list could have. English and
+  Russian lose the same.
+- "Váš tiket byl uzavřen" would close no case any more.
+
+| Czech, nobody decides / five decisions | Full, as it is | Partial, as tried |
 |---|---|---|
 | Lost of 45 | 3 / 3 | 0 / 0 |
 | Ordinary in Unclear, of 175 | 59 / 60 | 169 / 123 |
 | Rows a day in Unclear | 1.50 / 1.52 | 2.30 / 2.00 |
 | Rows a day with 60 mails a day | 16.4 / 14.0 | 8.6 / 8.1 |
 
-With 60 mails a day there are fewer rows although 44 mails a day stand in Unclear instead of 21:
-partial languages share rows. The price beyond that: "Váš tiket byl uzavřen" closes no case any
-more. Then en, ru and uk have lost 3 of 135, at most 5.6 %.
+So the price of full trust is known: up to 16 % of important Czech mail may be lost by what this
+proof can tell. With 60 mails a day partial trust has fewer rows, although 44 mails a day stand in
+Unclear instead of 21, because partial languages share rows.
 
 ### How much this proves
 
