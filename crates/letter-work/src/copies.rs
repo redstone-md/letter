@@ -129,12 +129,7 @@ impl Copies {
         if partial.exists() {
             fs::remove_file(&partial)?;
         }
-        let name = partial
-            .to_str()
-            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "folder is not UTF-8"))?;
-        let written = source
-            .execute("VACUUM INTO ?1", [name])
-            .map_err(WorkError::from)
+        let written = write_moment(source, &partial)
             .and_then(|_| distrust(&Connection::open(&partial)?, Utc::now()));
         if let Err(error) = written {
             // Half a copy must not stay on a disk that is full. The first
@@ -146,6 +141,15 @@ impl Copies {
         fs::rename(&partial, target)?;
         Ok(())
     }
+}
+
+/// Writes the state of one moment into a file that does not exist yet.
+pub(crate) fn write_moment(source: &Connection, target: &Path) -> Result<(), WorkError> {
+    let name = target
+        .to_str()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "folder is not UTF-8"))?;
+    source.execute("VACUUM INTO ?1", [name])?;
+    Ok(())
 }
 
 /// The name of a daily copy, taken apart.

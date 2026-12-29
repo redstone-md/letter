@@ -3,7 +3,7 @@
 mod book;
 mod search;
 mod spelling;
-mod tree;
+pub(super) mod tree;
 
 use chrono::Utc;
 use letter_core::{AccountId, Address, PortError};

@@ -16,7 +16,7 @@ const MEMBERS: &str = "WITH RECURSIVE members(id, depth) AS (
     SELECT ?1, 0 UNION ALL
     SELECT people.id, depth + 1 FROM people JOIN members ON merged_into = members.id)";
 
-pub(super) struct Tree<'a>(pub &'a Connection);
+pub(in crate::infrastructure) struct Tree<'a>(pub &'a Connection);
 
 /// The form in which an address is stored.
 pub(super) fn key(email: &str) -> String {

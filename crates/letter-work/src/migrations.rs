@@ -83,7 +83,13 @@ impl Migrations {
         }
     }
 
-    fn newest(self) -> i64 {
+    /// The way to an earlier layout, `None` when it never existed.
+    pub fn up_to(version: i64) -> Option<Self> {
+        let steps = MIGRATIONS.get(..usize::try_from(version).ok()?)?;
+        (!steps.is_empty()).then_some(Self { steps })
+    }
+
+    pub fn newest(self) -> i64 {
         i64::try_from(self.steps.len()).unwrap_or(i64::MAX)
     }
 }
