@@ -52,7 +52,10 @@ mod tests {
     fn a_language_without_a_text_shows_the_english_one() {
         let german = Language::from_tag("de").expect("German");
         assert!(german.has_texts() && !german.is_ready());
-        assert_eq!(t!("rail.sync", locale = "de"), t!("rail.sync", locale = "en"));
+        assert_eq!(
+            t!("rail.sync", locale = "de"),
+            t!("rail.sync", locale = "en")
+        );
         assert_eq!(form(german, "list.of_mail", 2), None);
     }
 }

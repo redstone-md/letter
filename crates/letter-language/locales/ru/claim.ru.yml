@@ -1,5 +1,9 @@
 _version: 1
 claim:
+  mailboxes:
+    one: "%{count} ящик"
+    few: "%{count} ящика"
+    many: "%{count} ящиков"
   some_never_checked:
     one: "Не читается %{count} ящик, часть почты ещё ни разу не прочитана."
     few: "Не читаются %{count} ящика, часть ещё ни разу не прочитана."

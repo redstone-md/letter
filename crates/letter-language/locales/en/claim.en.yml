@@ -1,5 +1,8 @@
 _version: 1
 claim:
+  mailboxes:
+    one: "%{count} mailbox"
+    other: "%{count} mailboxes"
   some_never_checked:
     one: "%{count} mailbox is not read and never was."
     other: "%{count} mailboxes are not read, some of them never were."

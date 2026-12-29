@@ -29,7 +29,8 @@ fn keys<'a>(source: &'a str, call: &str) -> impl Iterator<Item = &'a str> {
     let calls = source.split(call).skip(1);
     let quoted = calls.filter_map(|rest| rest.trim_start().strip_prefix('"'));
     let keys = quoted.filter_map(|rest| rest.split_once('"').map(|(key, _)| key));
-    keys.filter(|key| key.contains('.') && !key.contains(['{', ' ']))
+    let is_whole = |key: &str| !key.ends_with('.') && !key.contains(['{', ' ']);
+    keys.filter(move |key| key.contains('.') && is_whole(key))
 }
 
 #[test]

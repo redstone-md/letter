@@ -3,6 +3,7 @@ command:
   search: "Search"
   field: "Search or command"
   hint: "Mail, people, places, commands"
+  account: "Inbox of %{account}"
   keys_title: "Keys that work here"
   keys_in_field: "You are writing, so letters stay letters."
   keys_all: "All commands"

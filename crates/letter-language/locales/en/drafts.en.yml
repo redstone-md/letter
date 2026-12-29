@@ -2,6 +2,7 @@ _version: 1
 drafts:
   kept: "Kept in Drafts"
   saved_at: "Saved %{time}"
+  files_here: "the files are too large for the server and stay on this computer"
   gone: "This draft was sent or thrown away"
   discarded: "The draft was thrown away"
   discard: "Throw away"
