@@ -126,7 +126,7 @@ pub fn print(text: &str) -> TextPrint {
         key: TextKey(text.into()),
         party: host(),
         subject_mask: "Attack on #".into(),
-        sender_name: "host nord".into(),
+        sender_name: Some("host nord".into()),
         repeated: vec![(7, 3)],
         alone: vec![(7, 8)],
         sentences: vec![u64::MAX, 7],

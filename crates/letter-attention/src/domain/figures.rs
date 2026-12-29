@@ -4,12 +4,16 @@
 //! large as any before, needs no word that a list could have. Every sender is
 //! compared with himself, so this holds in every language.
 
+mod forms;
+mod lines;
 mod reading;
 mod steady;
 mod units;
+mod words;
 
-pub(crate) use reading::{figures, words_of};
-pub(crate) use steady::are_usual;
+pub(crate) use reading::{figures, has_unread};
+pub(crate) use steady::{are_usual, first_beyond};
+pub(crate) use words::words_of;
 
 use chrono::{DateTime, Utc};
 
@@ -42,6 +46,12 @@ const STEPS: i64 = 3;
 const PART: i64 = 4;
 /// "3 errors" after "1 error" is within the usual, in thousandths.
 const SMALL: i64 = 2_000;
+/// So many values prove that a place hardly changes: 36.4 to 36.8 degrees for
+/// weeks, but not a backup that only grows. There a jump of `WIDE` times all it
+/// ever changed is news, even if it is only `SLIGHT` part of the value.
+const LONG: usize = 20;
+const WIDE: i64 = 4;
+const SLIGHT: i64 = 25;
 const ONE: i64 = 1_000;
 /// A time is far from the usual one only beyond this many minutes.
 const HOUR: i64 = 60;
@@ -64,6 +74,7 @@ pub(crate) fn odd_one<'f>(
 }
 
 fn is_far(value: i64, mut values: Vec<i64>) -> bool {
+    let only_grows = values.is_sorted() || values.is_sorted_by(|one, next| one >= next);
     values.sort_unstable();
     if value >= TIMES {
         return is_far_time(value, &values);
@@ -94,6 +105,10 @@ fn is_far(value: i64, mut values: Vec<i64>) -> bool {
     } else {
         (least - value, least)
     };
+    let is_steady = values.len() >= LONG && changes > 0 && !only_grows;
+    if is_steady && jump > changes.saturating_mul(WIDE) && jump >= from / SLIGHT {
+        return true;
+    }
     if jump <= SMALL {
         return false;
     }
@@ -170,6 +185,10 @@ mod tests {
         let degrees = [22, 23, 26, 24, 25, 22, 23, 24, 25, 26].map(|it| it * 1_000);
         assert!(is_far(44_000, degrees.to_vec()));
         assert!(!is_far(29_000, degrees.to_vec()));
+        let healthy: Vec<i64> = (0..30).map(|day| 36_400 + day % 5 * 100).collect();
+        assert!(is_far(39_700, healthy.clone()), "a fever");
+        assert!(!is_far(39_700, healthy[..10].to_vec()), "too few to tell");
+        assert!(!is_far(37_300, healthy));
         let nodes = vec![14_000; 10];
         assert!(is_far(9_000, nodes.clone()));
         assert!(!is_far(13_000, nodes));

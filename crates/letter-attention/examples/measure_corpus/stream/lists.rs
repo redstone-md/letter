@@ -87,6 +87,7 @@ pub fn row_name(entry: &Entry) -> &'static str {
             UnclearGroup::NewPeople => "new people",
             UnclearGroup::NewServices => "new services",
             UnclearGroup::Unnoticed => "known senders, nothing noticed",
+            UnclearGroup::Doubted => "known senders, weakly doubted",
         },
         None => "none",
     }

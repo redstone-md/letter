@@ -21,7 +21,10 @@ const MORE_LINES: u32 = 3;
 pub(super) fn is_quiet_text(text: &ApprovedText, facts: &Facts) -> Result<(), Proven> {
     is_text(text, facts)?;
     let mut names = facts.prints.iter().map(|print| &print.sender_name);
-    let is_known = names.all(|name| text.sender_names.contains(name));
+    let is_known = names.all(|name| {
+        name.as_ref()
+            .is_some_and(|name| text.sender_names.contains(name))
+    });
     is_known.then_some(()).ok_or(Proven::HasKnownName)
 }
 

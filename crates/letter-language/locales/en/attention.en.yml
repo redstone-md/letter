@@ -3,24 +3,17 @@ view:
   now: "Now"
   mail: "Mail"
   messenger: "Messenger"
-  journal: "Journal"
   accounts: "Accounts"
 place:
   needs_me: "Needs me"
   needs_me_short: "Needs me"
   unclear: "Unclear"
   later: "Later"
-  ordinary: "other mail"
   quiet: "Quiet"
   spam: "Spam"
 thing:
-  case: "case"
-  mail_like_this: "mail like this"
   notices: "notices"
   newsletters: "newsletters"
-  important_organisations: "important organisations"
-  older_unread: "older unread"
-  not_confirmed: "sender not confirmed"
 act:
   clear: "Read, all clear"
   done: "Done"
@@ -28,7 +21,6 @@ act:
   needs_me: "Needs me"
   stay_visible: "Stay visible"
   quiet: "Quiet"
-  unsubscribe: "Unsubscribe"
   spam: "Spam"
   not_spam: "Not spam"
   archive: "Archive"
@@ -116,6 +108,9 @@ group:
   unnoticed:
     one: "%{count} mail from a sender you know, nothing stood out"
     other: "%{count} mails from senders you know, nothing stood out"
+  doubted:
+    one: "%{count} mail from a sender you know, something in it may be important"
+    other: "%{count} mails from senders you know, something in them may be important"
 unclear:
   position: "%{index} of %{total}"
   why: "What is not clear"

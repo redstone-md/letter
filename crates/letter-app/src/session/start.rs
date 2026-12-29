@@ -90,7 +90,8 @@ impl Start {
             Some(
                 UnclearGroup::FirstSeen(Party::Organisation(_))
                 | UnclearGroup::Text(_)
-                | UnclearGroup::Unnoticed,
+                | UnclearGroup::Unnoticed
+                | UnclearGroup::Doubted,
             ) => true,
             Some(UnclearGroup::UrgentBulk | UnclearGroup::BulkMail) => return false,
             _ => false,

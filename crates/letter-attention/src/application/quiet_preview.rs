@@ -104,7 +104,7 @@ fn proposed(family: &[Member], ends: &Ends) -> ProposedText {
     let parts = sentences::bounds(family);
     let prints = || family.iter().flat_map(|member| member.prints());
     let files = prints().flat_map(|print| print.file_types.iter().cloned());
-    let names = prints().map(|print| print.sender_name.clone());
+    let names = prints().filter_map(|print| print.sender_name.clone());
     let keys = prints().map(|print| print.key.clone());
     let text = ApprovedText {
         label: newest.map_or_else(String::new, |it| it.evidence.content.subject.clone()),

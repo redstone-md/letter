@@ -51,4 +51,7 @@ pub enum UnclearGroup {
     /// words may not judge alone, when neither they nor the numbers, the habit
     /// of the sender or the second reader point to anything.
     Unnoticed,
+    /// Such mail of people, and mail in which the second reader found
+    /// something without being sure enough for a row of its own.
+    Doubted,
 }

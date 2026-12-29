@@ -1,8 +1,9 @@
 //! Way 2: newsletters are quiet by consent, not by their text.
 
-use letter_attention::{Act, GateAnswer, Place, ReasonValue, Target};
+use letter_attention::{Act, GateAnswer, Look, Place, Proven, ReasonValue, SecondOpinion, Target};
+use letter_core::{MessageContent, SourceRange, TextPart};
 
-use crate::world::{Mail, Mailbox, assert_quiet, plain};
+use crate::world::{Mail, Mailbox, assert_quiet, assert_refused, plain};
 
 const EDITOR: &str = "editor@weekly.example";
 
@@ -66,6 +67,40 @@ fn a_word_about_one_newsletter_outweighs_the_general_one() {
             ..
         }
     ));
+}
+
+/// Notices whatever speaks of a fire.
+struct Watchful;
+
+impl SecondOpinion for Watchful {
+    fn look(&self, content: &MessageContent, _: &[String]) -> Option<Look> {
+        let start = content.alternatives.first()?.text.find("fire")?;
+        let source = SourceRange {
+            part: TextPart::Plain,
+            start,
+            end: start + 4,
+        };
+        Some(Look {
+            weight: 3.0,
+            source,
+        })
+    }
+}
+
+/// "Newsletters are quiet" was said about none in particular, and one that would
+/// come into sight without it does so.
+#[test]
+fn the_general_consent_hides_nothing_that_was_noticed() {
+    let mailbox = Mailbox::new().with_reader(Watchful);
+    let fire = TEXT.replace("the grid", "the grid that a fire destroyed in our house");
+    mailbox.decide(1, Act::Quiet, Target::every_newsletter());
+    assert_quiet(&mailbox.deliver(&issue(2, TEXT)), "nothing was noticed");
+    let noticed = mailbox.deliver(&issue(3, &fire));
+    assert_eq!(noticed.place, Place::Unclear);
+    assert_refused(&noticed, Proven::IsNotRaised, "the reader objects");
+
+    mailbox.decide(4, Act::Quiet, this_one());
+    assert_quiet(&mailbox.deliver(&issue(5, &fire)), "said about this one");
 }
 
 /// The journal names each new sender that was never in sight.

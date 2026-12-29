@@ -21,7 +21,7 @@ pub(super) fn group(context: &Context, hits: &Hits) -> Option<UnclearGroup> {
     }
     if hits.only(Rule::NewText) {
         if context.seen_before > 0 && is_unnoticed(context) {
-            return Some(UnclearGroup::Unnoticed);
+            return Some(unnoticed(context));
         }
         if context.is_history_short {
             return Some(UnclearGroup::FirstSeen(facts.sender.party.clone()));
@@ -39,7 +39,7 @@ pub(super) fn group(context: &Context, hits: &Hits) -> Option<UnclearGroup> {
     }
     if is_known {
         if is_unnoticed(context) {
-            return Some(UnclearGroup::Unnoticed);
+            return Some(unnoticed(context));
         }
         let is_plain = context.seen_before == 0
             && !context.is_usual_text()
@@ -82,6 +82,15 @@ fn is_unnoticed(context: &Context) -> bool {
         && context.unusual.is_none()
         && context.manner != Manner::Surprising
         && !found.any(|found| matches!(found.what, What::Loss(_) | What::Withdrawn))
+}
+
+/// "Nothing stood out" is no way to announce what somebody's mother writes.
+fn unnoticed(context: &Context) -> UnclearGroup {
+    if context.is_known_person() || is_from_person(context) {
+        UnclearGroup::Doubted
+    } else {
+        UnclearGroup::Unnoticed
+    }
 }
 
 fn is_from_person(context: &Context) -> bool {

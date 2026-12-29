@@ -48,9 +48,16 @@ impl Unclear {
 
 impl UnclearEntry {
     /// Whether one press may settle all its mails. Never where one of them
-    /// names a loss or a date: each of those is looked at.
+    /// names a loss or a date, nor where different mails were noticed: each of
+    /// those is looked at.
     pub fn can_be_finished(&self) -> bool {
-        self.rows.len() > 1 && !self.is_pressing()
+        let stands_out = |row: &UnclearRow| row.is_noticed() || row.is_unusual();
+        let may_differ = match self.group {
+            Some(UnclearGroup::Text(_)) => false,
+            Some(UnclearGroup::Doubted) => true,
+            _ => self.rows.iter().any(stands_out),
+        };
+        self.rows.len() > 1 && !self.is_pressing() && !may_differ
     }
 
     pub fn is_pressing(&self) -> bool {

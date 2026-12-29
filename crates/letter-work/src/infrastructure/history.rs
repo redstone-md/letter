@@ -48,7 +48,8 @@ impl History for WorkStore {
                      WHERE key = ?1 AND at < ?2 GROUP BY id",
                 )?
                 .query_row(params![key.0, Time(before)], read_text)
-                .optional()?)
+                .optional()?
+                .flatten())
         })
     }
 
@@ -72,7 +73,8 @@ impl History for WorkStore {
             )?;
             let texts = statement
                 .query_map(params![names.owner(party)?, Time(before), limit], read_text)?;
-            Ok(texts.collect::<Result<_, _>>()?)
+            let texts = texts.collect::<Result<Vec<_>, _>>()?;
+            Ok(texts.into_iter().flatten().collect())
         })
     }
 
@@ -128,8 +130,14 @@ impl History for WorkStore {
     }
 }
 
-fn read_text(row: &Row<'_>) -> rusqlite::Result<TextHistory> {
-    let Json(mut print): Json<TextPrint> = row.get("print")?;
+/// Nothing for a print that this program cannot read: a sender with one known
+/// text less is better than mail of his that nobody can judge.
+fn read_text(row: &Row<'_>) -> rusqlite::Result<Option<TextHistory>> {
+    let print = row.get("print");
+    let Json(mut print): Json<TextPrint> = match print {
+        Err(rusqlite::Error::FromSqlConversionFailure(..)) => return Ok(None),
+        print => print?,
+    };
     let sentences: Vec<u8> = row.get("sentences")?;
     print.sentences = sentences
         .as_chunks()
@@ -137,10 +145,10 @@ fn read_text(row: &Row<'_>) -> rusqlite::Result<TextHistory> {
         .iter()
         .map(|bytes| u64::from_le_bytes(*bytes))
         .collect();
-    Ok(TextHistory {
+    Ok(Some(TextHistory {
         print,
         count: row.count("count")?,
         first_seen: row.time("first")?,
         last_seen: row.time("last")?,
-    })
+    }))
 }

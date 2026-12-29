@@ -134,7 +134,7 @@ mod tests {
                 key: TextKey("text".into()),
                 party,
                 subject_mask: String::new(),
-                sender_name: String::new(),
+                sender_name: None,
                 sentences: Vec::new(),
                 repeated: Vec::new(),
                 alone: Vec::new(),

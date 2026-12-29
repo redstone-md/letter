@@ -136,6 +136,47 @@ fn a_number_is_usual_only_where_it_was_before() {
     assert_eq!(place("Stück", &orders), Place::Ordinary, "it counts on");
 }
 
+/// Whoever writes "Puls : 72" or puts the value below its name must not hide it.
+#[test]
+fn a_number_counts_however_it_is_written() {
+    for form in [
+        "Puls : {}",
+        "Puls={}",
+        "| Puls | {} |",
+        "Puls\n{}",
+        "Druck {}/80",
+    ] {
+        let mail = |value: &str| format!("{USUAL}\n{}", form.replace("{}", value));
+        let last_of = |value| {
+            let texts = ["112", "114", "113", "112", "114", value].map(mail);
+            place(&texts.each_ref().map(String::as_str))
+        };
+        assert_eq!(last_of("113"), Place::Ordinary, "{form}");
+        assert_eq!(last_of("190"), Place::Unclear, "{form}");
+    }
+}
+
+/// "Stay visible" was said about 72 beats, not about 90, and in another
+/// language nobody else can tell that they are too many.
+#[test]
+fn a_decision_reaches_no_further_than_the_usual_numbers() {
+    let world = world(-1.0);
+    let mail = |week: i64, value: &str| {
+        let text = format!("{USUAL}\nPuls: {value}");
+        Mail::new(BANK, hour(week * 24 * 7), "Nachricht", &text)
+    };
+    for (week, value) in (0..).zip(["70", "74", "71", "73", "72"]) {
+        world.deliver(&mail(week, value));
+    }
+    world.decide(
+        hour(5 * 24 * 7),
+        Act::StayVisible,
+        Target::Sender(BANK.into()),
+    );
+    assert_eq!(world.deliver(&mail(6, "72")).place, Place::Ordinary);
+    assert_eq!(world.deliver(&mail(7, "90")).place, Place::Unclear);
+}
+
 /// The reader overlooks one bad sentence among kind ones, and in a language that
 /// Letter does not know nobody else would notice.
 #[test]
@@ -156,5 +197,14 @@ fn only_what_somebody_noticed_has_a_line_of_its_own() {
     let texts = [USUAL, USUAL, "Ihr Heft liegt bereit."];
     let group = |weight: f32| last(&world(weight), &texts).group;
     assert_eq!(group(-1.0), Some(UnclearGroup::Unnoticed));
+    // "Nothing stood out" would hide that the reader was in doubt.
+    assert_eq!(group(0.1), Some(UnclearGroup::Doubted));
     assert!(matches!(group(3.0), Some(UnclearGroup::Text(_))));
+
+    // Nor is that said of what a friend writes.
+    let world = world(-1.0);
+    let letter = |week: i64, text| Mail::new(MIRA, hour(week * 24 * 7), "Hallo", text);
+    world.deliver(&letter(1, "Ihr habt uns gefehlt."));
+    let group = world.deliver(&letter(2, "Ihr Vater ist krank.")).group;
+    assert_ne!(group, Some(UnclearGroup::Unnoticed));
 }

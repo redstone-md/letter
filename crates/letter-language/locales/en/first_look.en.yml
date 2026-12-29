@@ -4,7 +4,6 @@ first_look:
     one: "%{count} urgent message below: its sender is not confirmed yet."
     other: "%{count} urgent messages below: their senders are not confirmed yet."
   judging: "Nothing open found so far: %{read} of %{total} unread are here, %{waiting} are still being judged."
-  title: "First look"
   first_run: "%{day}, first look"
   found: "These may still need you"
   among:

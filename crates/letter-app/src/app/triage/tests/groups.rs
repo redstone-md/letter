@@ -7,6 +7,7 @@ use crate::app::{
     groups::{GroupReader, Groups, Standing, StreamState},
     triage::Consent,
 };
+use crate::session::attention_state::UnclearEntry;
 
 const SHOP: &str = "Lamp Shop <news@lamp-shop.example>";
 
@@ -117,4 +118,29 @@ fn a_repeated_notice_is_one_line_of_unclear_with_its_first_mail() {
     let lines = lines.filter(|line| line.rows[0].address == "camera@yard.example");
     let lines: Vec<_> = lines.map(|line| line.rows.len()).collect();
     assert_eq!(lines, [5]);
+}
+
+/// Below "6 different texts" nobody would see the one that matters.
+#[test]
+fn a_noticed_mail_leaves_the_line_of_those_that_begin_alike() {
+    const FALL: &str = "Grandmother fell on the stairs and an ambulance took her to hospital.";
+    let bench = Bench::new();
+    let desk = bench.start();
+    let news = [
+        "The lamp in hall 4 was replaced by a new one.",
+        "The door of the garage was painted green.",
+        "The carpet in the lobby was cleaned.",
+        FALL,
+        "The plants on the roof have been watered.",
+        "The clock in the hall shows the right time.",
+    ];
+    for (number, text) in (0..).zip(news) {
+        let ago = TimeDelta::hours(30 - number);
+        bench.receive(HOST, &format!("House news {number}"), text, ago);
+    }
+    desk.catch_up().expect("caught up");
+    let unclear = bench.board(None).unclear;
+    let has_fall = |line: &&UnclearEntry| line.rows.iter().any(|row| row.preview == FALL);
+    let line = unclear.entries.iter().find(has_fall).expect("in sight");
+    assert_eq!(line.rows.len(), 1, "{line:#?}");
 }

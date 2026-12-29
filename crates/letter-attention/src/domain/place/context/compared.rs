@@ -7,7 +7,7 @@ use super::Context;
 use crate::{
     domain::{
         addresses::{addresses, new_one},
-        figures::odd_one,
+        figures::{first_beyond, odd_one},
         habit::Habit,
     },
     model::{
@@ -25,19 +25,25 @@ use crate::{
 const COMPARED_MAILS: usize = 60;
 
 /// Offers have another price each time and speak of other people, so only
-/// notices and people are asked.
+/// notices and people are asked. `is_settled` tells that the user keeps such
+/// mail in the list of all mail.
 pub(super) fn unusual(
     evidence: &Evidence,
     facts: &Facts,
     history: &dyn History,
     habit: &Habit,
-    at: DateTime<Utc>,
+    is_settled: bool,
 ) -> Result<Option<(Rule, SourceRange)>, PortError> {
     let is_offer = matches!(facts.kind, MailKind::Advert | MailKind::Social);
     if is_offer || facts.sender.standing != Standing::Proven {
         return Ok(None);
     }
-    if let Some(source) = odd_figure(facts, history, at)? {
+    let at = evidence.seen_from();
+    let mut odd = odd_figure(facts, history, at)?;
+    if odd.is_none() && is_settled && facts.text.language.is_none() {
+        odd = figure_beyond(evidence, facts, history, at)?;
+    }
+    if let Some(source) = odd {
         return Ok(Some((Rule::OddFigure, source)));
     }
     let source = new_address(evidence, facts, habit);
@@ -72,6 +78,21 @@ fn odd_figure(
     }
     let earlier = earlier_figures(facts, history, at)?;
     Ok(odd_one(&facts.figures, &earlier, at).map(|found| found.source))
+}
+
+/// Nobody can say of the numbers in another language that a fever is one. So a
+/// decision about its mail reaches no further than the numbers of the others.
+fn figure_beyond(
+    evidence: &Evidence,
+    facts: &Facts,
+    history: &dyn History,
+    at: DateTime<Utc>,
+) -> Result<Option<SourceRange>, PortError> {
+    let Some(part) = evidence.content.alternatives.first() else {
+        return Ok(None);
+    };
+    let earlier = earlier_figures(facts, history, at)?;
+    Ok(first_beyond(&facts.figures, &earlier, &part.text).map(|found| found.source))
 }
 
 impl Context<'_> {

@@ -1,6 +1,6 @@
 //! Which mails of Unclear share a line.
 
-use letter_attention::{Facts, MailKind, Party, Relation, TextKey, UnclearGroup};
+use letter_attention::{Facts, MailKind, Party, Relation, SenderFacts, TextKey, UnclearGroup};
 use letter_mail::MessageSummary;
 
 use crate::session::{
@@ -28,6 +28,15 @@ impl Seen {
             // Below "12 different texts" nobody would see the odd number.
             return None;
         }
+        if matches!(group, None | Some(UnclearGroup::Text(_))) {
+            if facts.is_some_and(is_from_known_person) {
+                return group;
+            }
+            if row.is_noticed() {
+                // Nor the one text among them that looked important.
+                return row.text.clone().map(UnclearGroup::Text).or(group);
+            }
+        }
         match (&group, facts) {
             // Each of these may be the one mail that matters today.
             (Some(UnclearGroup::UnconfirmedUrgent), _) if self.is_due && !self.is_repeated => None,
@@ -53,11 +62,19 @@ fn shared_line(row: &UnclearRow, facts: &Facts) -> Option<UnclearGroup> {
     let is_person = facts.kind == MailKind::Person || matches!(sender.party, Party::Person(_));
     if facts.is_bulk || !is_person {
         Some(UnclearGroup::FirstSeen(sender.party.clone()))
-    } else if matches!(sender.relation, Relation::KnownPerson { .. }) {
+    } else if is_known_person(sender) {
         None
     } else {
         row.text.clone().map(UnclearGroup::Text)
     }
+}
+
+fn is_from_known_person(facts: &Facts) -> bool {
+    !facts.is_bulk && is_known_person(&facts.sender)
+}
+
+fn is_known_person(sender: &SenderFacts) -> bool {
+    matches!(sender.relation, Relation::KnownPerson { .. })
 }
 
 /// Mail of one sender whose subjects begin alike.

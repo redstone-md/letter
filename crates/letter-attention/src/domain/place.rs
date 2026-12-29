@@ -27,13 +27,13 @@ use super::{
 use crate::{
     model::{
         alert::AlertRequest,
-        approval::GateAnswer,
+        approval::{GateAnswer, Proven},
         case::CaseChange,
         decision::Act,
         placement::UnclearGroup,
         reason::{Reason, ReasonValue, Rule},
     },
-    ports::ledger::Ledger,
+    ports::{history::History, ledger::Ledger, second_opinion::SecondOpinion},
 };
 
 /// The same message in a second account opens no second case for this long.
@@ -47,6 +47,15 @@ pub(crate) struct Decided {
     pub alert: Option<AlertRequest>,
     pub group: Option<UnclearGroup>,
     pub gate: Option<GateAnswer>,
+}
+
+impl Context<'_> {
+    fn is_quiet_by_general_consent(&self, decided: &Decided) -> bool {
+        let bulk = self.decisions.bulk.as_ref();
+        decided.place == Place::Quiet
+            && decided.gate == Some(GateAnswer::QuietBulk)
+            && bulk.is_some_and(|bulk| bulk.is_general)
+    }
 }
 
 impl Decided {
@@ -91,8 +100,32 @@ pub(crate) fn decide(context: &Context, ledger: &dyn Ledger) -> Result<Decided, 
     Ok(decided)
 }
 
-pub(crate) use release::release;
-pub(crate) use second_look::second_look;
+/// What the second reader makes of a mail the rules have placed.
+pub(crate) fn read_again(
+    context: &mut Context,
+    decided: Decided,
+    ledger: &dyn Ledger,
+    reader: &dyn SecondOpinion,
+    history: &dyn History,
+) -> Result<Decided, PortError> {
+    if !context.is_quiet_by_general_consent(&decided) {
+        let mut decided = release::release(context, decided, ledger, reader, history)?;
+        second_look::second_look(context, &mut decided, reader, history)?;
+        return Ok(decided);
+    }
+    // "All newsletters are quiet" was said about none in particular. One that
+    // would come into sight without it does so.
+    let consent = context.decisions.bulk.take();
+    let mut seen = decide(context, ledger)?;
+    second_look::second_look(context, &mut seen, reader, history)?;
+    context.decisions.bulk = consent;
+    let is_noticed = |reason: &Reason| reason.rule == Rule::SecondOpinion;
+    if seen.place != Place::Unclear || !seen.reasons.iter().any(is_noticed) {
+        return Ok(decided);
+    }
+    seen.gate = Some(GateAnswer::Refused(Proven::IsNotRaised));
+    Ok(seen)
+}
 
 /// What the user said about exactly this message. Once it stands in a case, the
 /// case says where it is, unless the user took it out.

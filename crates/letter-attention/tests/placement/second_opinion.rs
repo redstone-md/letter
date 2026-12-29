@@ -203,3 +203,44 @@ fn news_for_the_reader_in_the_frame_of_a_newsletter_needs_less() {
     let mine = "Your garden goes to another family in February.";
     assert_eq!(place_of(mine), Place::Unclear);
 }
+
+/// Whoever let an issue of a newsletter pass knows nothing of what the next one
+/// says to him between two of its usual stories.
+#[test]
+fn a_newsletter_that_stays_visible_may_still_have_news_for_the_reader() {
+    const CLUB: &str = "letter@allotment.example";
+    const HEDGEHOG: &str = "The hedgehog has moved into the compost behind plot 7.";
+    const SWAP: &str = "Seed swap is every first Saturday, coffee is on the house.";
+    const PAINT: &str = "We painted the water butt green at last.";
+    const FRUIT: &str = "The blackcurrants by the shed are for everybody.";
+    const ROBIN: &str = "The robin nested in the old kettle again.";
+    const PUMPKIN: &str = "Tom's pumpkin weighed as much as his dog.";
+    const PLOT: &str = "Your plot goes to the Miller family from spring.";
+    const NAME: &str = "Your name is no longer on our list of members.";
+    let world = World::new().with_reader(Alarmed(-1.0));
+    world.knows(CLUB, Standing::Proven, KNOWN);
+    let issues: [&[&str]; 11] = [
+        &[HEDGEHOG, SWAP, PAINT],
+        &[SWAP, FRUIT, ROBIN],
+        &[PUMPKIN, ROBIN, HEDGEHOG],
+        &[FRUIT, SWAP],
+        &[PAINT, FRUIT, PUMPKIN],
+        &[ROBIN, FRUIT],
+        &[HEDGEHOG, PUMPKIN, PAINT],
+        &[SWAP, PAINT, ROBIN],
+        &[PUMPKIN, PLOT, HEDGEHOG],
+        &[FRUIT, PUMPKIN, SWAP],
+        &[PAINT, NAME, PUMPKIN],
+    ];
+    let mut place = Place::Ordinary;
+    for (number, stories) in (0..).zip(issues) {
+        let text = format!(
+            "Hello gardeners,\n\n{}\n\nSee you at the gate,\nthe committee.",
+            stories.join("\n\n")
+        );
+        let mail = Mail::new(CLUB, hour(number * 108), "Allotment news", &text).bulk();
+        place = world.deliver(&mail).place;
+        world.decide(mail.at, Act::StayVisible, world.text(&mail));
+    }
+    assert_eq!(place, Place::Unclear);
+}

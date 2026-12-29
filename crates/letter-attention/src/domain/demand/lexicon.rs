@@ -162,7 +162,9 @@ impl Lexicon {
     /// other words a little is enough, and English terms stand everywhere.
     fn is_own_sentence(pack: &Pack, topic: Topic, known: usize, most: usize) -> bool {
         let is_partial = pack.head.trust == Trust::Partial;
-        if topic.lowers() || topic == Topic::Request && is_partial {
+        // "Send it today": Maltese has "it" before a day on which something ends.
+        let moves_dates = matches!(topic, Topic::Ends | Topic::CalledOff);
+        if topic.lowers() || moves_dates || topic == Topic::Request && is_partial {
             known >= most
         } else if topic == Topic::Request {
             // Full packs have been measured with the requests they find.

@@ -77,6 +77,10 @@ fn has_usual_figures(context: &Context, history: &dyn History) -> Result<bool, P
     let Some(part) = context.evidence.content.alternatives.first() else {
         return Ok(false);
     };
+    // That no figure is unusual means nothing where one was not understood.
+    if figures::has_unread(part) {
+        return Ok(false);
+    }
     if found.is_empty() {
         return Ok(true);
     }

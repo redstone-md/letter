@@ -18,7 +18,31 @@ const FIRST_DAYS: u32 = 7;
 /// from. What a payment amounts to is another number each time, and `odd_one`
 /// has judged it.
 pub(crate) fn are_usual(found: &[FoundFigure], earlier: &[Vec<Figure>], text: &str) -> bool {
-    found.iter().all(|found| {
+    first_unlike(found, earlier, text, |value, values| {
+        !is_usual(value, values)
+    })
+    .is_none()
+}
+
+/// The first number that is further from the earlier ones of its place than
+/// those are from each other. Where a place has few, nothing can be said.
+pub(crate) fn first_beyond<'f>(
+    found: &'f [FoundFigure],
+    earlier: &[Vec<Figure>],
+    text: &str,
+) -> Option<&'f FoundFigure> {
+    first_unlike(found, earlier, text, |value, values| {
+        values.len() >= ENOUGH && !counts_on(value, values) && is_beyond(value, values)
+    })
+}
+
+fn first_unlike<'f>(
+    found: &'f [FoundFigure],
+    earlier: &[Vec<Figure>],
+    text: &str,
+    is_unlike: impl Fn(i64, &[i64]) -> bool,
+) -> Option<&'f FoundFigure> {
+    found.iter().find(|found| {
         let place = found.figure.place;
         let values: Vec<i64> = earlier
             .iter()
@@ -26,9 +50,17 @@ pub(crate) fn are_usual(found: &[FoundFigure], earlier: &[Vec<Figure>], text: &s
             .map(|figure| figure.value)
             .collect();
         let quote = text.get(found.source.start..found.source.end);
-        !values.is_empty()
-            && (quote.is_some_and(is_amount) || is_usual(found.figure.value, &values))
+        is_unlike(found.figure.value, &values) && !quote.is_some_and(is_amount)
     })
+}
+
+/// 150 beats after 70 to 74, but not 76.
+fn is_beyond(value: i64, values: &[i64]) -> bool {
+    let (Some(least), Some(most)) = (values.iter().min(), values.iter().max()) else {
+        return false;
+    };
+    let changes = most - least;
+    value > most + changes || value < least - changes
 }
 
 fn is_usual(value: i64, newest_first: &[i64]) -> bool {

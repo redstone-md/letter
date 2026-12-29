@@ -90,6 +90,7 @@ dry_run:
     bulk_mail: "Newsletters that ask for something"
     alone: "On a line of its own"
     unnoticed: "Known senders, nothing stood out"
+    doubted: "Known senders, something may be important"
   reasons:
     title: "Why mail is Unclear"
     hint: "The strongest reason of each mail in the same days. A reason that stands out shows which rule is too strict."

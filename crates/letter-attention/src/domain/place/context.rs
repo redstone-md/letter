@@ -15,6 +15,7 @@ use crate::{
     model::{
         approval::Approval,
         deadline::{Deadline, DeadlineBasis},
+        decision::Act,
         evidence::Evidence,
         facts::Facts,
         finding::{AutomaticAnswer, Finding, Loss, What},
@@ -92,13 +93,15 @@ impl<'a> Context<'a> {
             _ => true,
         };
         let habit = Habit::of(evidence, facts, history)?;
+        let decisions = Decisions::gather(evidence, facts, history, &habit, ledger, approvals)?;
+        let kept = decisions.lowering();
+        let kept = kept.filter(|decision| decision.content.act == Act::StayVisible);
         Ok(Self {
             evidence,
             facts,
             at,
             is_understood: facts.text.language.is_some(),
             organisation,
-            decisions: Decisions::gather(evidence, facts, history, &habit, ledger, approvals)?,
             case: Joined::find(evidence, facts, ledger)?,
             is_awaited: super::decisions::is_awaited(evidence, ledger)?,
             seen_before,
@@ -106,7 +109,8 @@ impl<'a> Context<'a> {
             is_history_short,
             known_pattern: newsletter::known_pattern(evidence, facts, &habit),
             manner: habit.manner(facts),
-            unusual: compared::unusual(evidence, facts, history, &habit, at)?,
+            unusual: compared::unusual(evidence, facts, history, &habit, kept.is_some())?,
+            decisions,
             habit,
         })
     }

@@ -214,7 +214,9 @@ impl Observations<'_> {
     }
 
     /// The text ids with their completeness. The sentences stand apart from
-    /// the rest of a print, because as JSON they are three times as large.
+    /// the rest of a print, because as JSON they are three times as large. A
+    /// print of an earlier program lacks the name of the sender and what was
+    /// added since, so the same text of today takes its place.
     fn save_texts(&self, prints: &[TextPrint]) -> Result<Vec<(i64, bool)>, WorkError> {
         let names = Names(self.0);
         let mut texts = Vec::new();
@@ -234,8 +236,9 @@ impl Observations<'_> {
                      VALUES(?1, ?2, ?3, ?4, ?5)
                      ON CONFLICT(key) DO UPDATE SET
                          print = excluded.print, sentences = excluded.sentences
-                     WHERE json_extract(excluded.print, '$.is_complete')
-                         > json_extract(print, '$.is_complete')",
+                     WHERE COALESCE(json_extract(excluded.print, '$.is_complete'), 0)
+                         + (json_extract(print, '$.sender_name') IS NULL)
+                         > COALESCE(json_extract(print, '$.is_complete'), 0)",
                 )?
                 .execute(params![
                     print.key.0,

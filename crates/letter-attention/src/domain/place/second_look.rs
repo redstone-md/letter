@@ -34,7 +34,8 @@ const PART_IS_NEW: f32 = 0.5;
 /// weak stands on the line of the newsletters.
 const TOLD_TO_READER: f32 = -2.0;
 /// In a language whose words may not judge alone all mail stands in Unclear. The
-/// reader has to be so much surer before one of them gets a row of its own.
+/// reader has to be so much surer before one of them gets a row of its own; the
+/// others share the line of what it doubts.
 const OWN_ROW: f32 = 1.0;
 /// So many earlier mails with a sentence make it one of these.
 const OFTEN: u32 = 2;
@@ -68,8 +69,10 @@ pub(crate) fn second_look(
     let sentences = Sentences::of(context, history)?;
     let told = look_at_reader(context, opinion, &sentences);
     let told = told.filter(|look| look.weight >= TOLD_TO_READER);
-    let seen = look(context, opinion, &sentences);
-    let seen = seen.filter(|look| look.weight >= bar(context));
+    // The user let such issues pass, and what they tell of others with them.
+    let is_settled = decided.place == Place::Ordinary && context.decisions.is_usual;
+    let seen = (!is_settled).then(|| look(context, opinion, &sentences));
+    let seen = seen.flatten().filter(|look| look.weight >= bar(context));
     let is_news = seen.is_some();
     let Some(look) = seen.or(told) else {
         return Ok(());
@@ -82,11 +85,14 @@ pub(crate) fn second_look(
     }
     if decided.place == Place::Unclear {
         let is_sure = look.weight >= bar(context) + OWN_ROW;
-        if context.is_understood || is_sure || is_told {
+        if context.is_understood || is_news || is_told {
             decided.reasons.push(seems);
         }
         if (context.is_understood && is_news) || is_sure || is_told {
             decided.group = grouping::apart(context, decided.group.take());
+        } else if is_news && decided.group == Some(UnclearGroup::Unnoticed) {
+            // "Nothing stood out" would not be true.
+            decided.group = Some(UnclearGroup::Doubted);
         }
         return Ok(());
     }
@@ -198,7 +204,7 @@ fn is_guess(context: &Context, decided: &Decided) -> bool {
     };
     let mut reasons = decided.reasons.iter();
     context.case.is_none()
-        && !context.decisions.is_usual
+        && (!context.decisions.is_usual || is_known_newsletter(context))
         && reasons.all(|reason| match reason.rule {
             Rule::Ordinary => !is_settled(&reason.value),
             Rule::Decision => is_about_the_sender(context),

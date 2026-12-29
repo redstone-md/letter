@@ -131,6 +131,7 @@ fn what_the_reader_has_to_do_is_a_demand_with_any_verb() {
     for text in [
         "Вы должны найти замену до понедельника.",
         "Вы должны прийти в понедельник.",
+        "Вы должны были оплатить счёт в понедельник.",
     ] {
         let facts = read(plain("Смена", text));
         assert!(has(&facts, &What::Demand), "{text}: {facts:?}");
@@ -140,6 +141,9 @@ fn what_the_reader_has_to_do_is_a_demand_with_any_verb() {
         "Вы не должны ничего делать.",
         "Мы должны найти замену сами.",
         "Вам не нужно приходить в понедельник.",
+        "Вам нужно было видеть этот закат!",
+        "Вы должны были получить открытку.",
+        "Вам нужно только отдыхать.",
     ] {
         let facts = read(plain("Смена", text));
         assert!(!has(&facts, &What::Demand), "{text}: {facts:?}");

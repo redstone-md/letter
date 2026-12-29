@@ -59,7 +59,7 @@ const MOST_REPEATED: usize = 10;
 impl Triage {
     /// Raised with every change of a rule, a word list or a mask, so that
     /// stored places can be computed again.
-    pub const RULE_VERSION: u32 = 12;
+    pub const RULE_VERSION: u32 = 14;
 
     pub fn new(
         language: Arc<dyn LanguageRules>,
@@ -209,16 +209,10 @@ impl Triage {
         }
         let mut decided = place::decide(&context, self.ledger.as_ref())?;
         if let Some(reader) = &self.second_opinion {
-            decided = place::release(
+            decided = place::read_again(
                 &mut context,
                 decided,
                 self.ledger.as_ref(),
-                reader.as_ref(),
-                self.history.as_ref(),
-            )?;
-            place::second_look(
-                &context,
-                &mut decided,
                 reader.as_ref(),
                 self.history.as_ref(),
             )?;
