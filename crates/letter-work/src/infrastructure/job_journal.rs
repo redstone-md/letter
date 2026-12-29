@@ -14,7 +14,8 @@ use super::{
 use crate::store::WorkStore;
 
 /// As in the index `jobs_untold`.
-const UNTOLD: &str = "j.is_told = 0 AND j.state = 'done' AND j.refused + j.ambiguous > 0";
+const UNTOLD: &str = "j.is_told = 0 AND j.state = 'done' AND \
+     (j.refused + j.ambiguous > 0 OR j.undo_of IS NOT NULL AND j.elsewhere > 0)";
 
 /// A message that a server did not change as wished.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,7 +28,8 @@ pub struct JobTrouble {
 
 impl WorkStore {
     /// Jobs that ended and that a server did not carry out for every message,
-    /// as long as nobody was told of it. The oldest first.
+    /// as long as nobody was told of it. The oldest first. An undo is among
+    /// them also when mail had left its place meanwhile.
     pub fn untold_refusals(&self) -> Result<Vec<Job>, PortError> {
         self.read(|work| {
             let untold = format!("{JOB} WHERE {UNTOLD} ORDER BY j.id");

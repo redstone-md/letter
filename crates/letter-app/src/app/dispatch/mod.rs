@@ -2,6 +2,7 @@
 //! It is written down here first and brought to the servers afterwards.
 
 mod changes;
+mod come_back;
 mod couriers;
 mod early_drafts;
 mod events;
@@ -25,6 +26,7 @@ use letter_mail::{Drafts, Job, JobId, JobLog, Jobs, MailError, MailStore, PostRo
 use letter_work::WorkStore;
 
 pub use changes::{DELETE_HOLD, OPENED, Written, is_decided};
+pub use come_back::Returned;
 pub use couriers::{Couriers, Roads};
 pub use events::{DispatchEvent, Halt, Refusal, SentLetter};
 pub use follow_up::{FollowUp, PATIENCE, Seen, Waiting};
@@ -77,12 +79,20 @@ impl Dispatch {
             if !self.is_news(&job) {
                 continue;
             }
+            let is_undo = job.undo_of.is_some();
+            let missed = if is_undo { self.missed(job.id)? } else { 0 };
+            let count = job.tally.refused + job.tally.ambiguous;
+            if count + missed == 0 {
+                self.told_of(&[job.id])?;
+                continue;
+            }
             let steps = JobLog::steps(self.work.as_ref(), job.id)?;
             refusals.push(Refusal {
                 job: job.id,
                 change: job.change,
-                is_undo: job.undo_of.is_some(),
-                count: job.tally.refused + job.tally.ambiguous,
+                is_undo,
+                count,
+                missed,
                 total: job.tally.total,
                 reason: steps.into_iter().find_map(|step| step.error),
             });

@@ -42,7 +42,7 @@ const DELETE_WRITING: Duration = Duration::from_millis(1);
 /// As long as the journal offers it.
 const TAKEN_BACK_WITHIN: TimeDelta = TimeDelta::days(30);
 /// Far more than anybody does in that time.
-const JOBS: usize = 100_000;
+pub(super) const JOBS: usize = 100_000;
 
 /// Jobs that belong to one act of the user, and who has to carry them out.
 #[derive(Debug, Clone, Default)]

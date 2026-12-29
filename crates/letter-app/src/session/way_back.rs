@@ -8,7 +8,7 @@ use letter_mail::JobId;
 use rust_i18n::t;
 
 use super::Session;
-use crate::app::dispatch::Dispatch;
+use crate::{app::dispatch::Dispatch, bulk::BulkAct};
 
 /// The way back of one act. It exists from the key press on, when the act is
 /// not written down yet.
@@ -35,17 +35,17 @@ impl WayBack {
 }
 
 impl Session {
-    /// Undo takes this act back, and `words` name what came back then.
-    pub fn keep_change(&mut self, way_back: WayBack, words: String) {
-        self.keep_way_back(move |session, cx| session.take_back_change(&way_back, Some(words), cx));
+    /// Undo takes this act back, and says what of it came back.
+    pub fn keep_change(&mut self, way_back: WayBack, act: BulkAct) {
+        self.keep_way_back(move |session, cx| session.take_back_change(&way_back, Some(act), cx));
     }
 
     /// Takes an act back. False when nothing of it is left. One that cannot be
-    /// taken back now can be tried again.
+    /// taken back now can be tried again. Without `told_as` nothing is said.
     pub fn take_back_change(
         &mut self,
         way_back: &WayBack,
-        words: Option<String>,
+        told_as: Option<BulkAct>,
         cx: &mut Context<Self>,
     ) -> bool {
         // Set at once: the notice of an act that is still being written down
@@ -64,14 +64,16 @@ impl Session {
             });
             let written = written?;
             desk.decisions.moved(moved);
-            Ok((written, !jobs.is_empty()))
+            // What cannot be counted is taken back all the same.
+            let returned = dispatch.returned(&written.jobs).unwrap_or_default();
+            Ok((written, (!jobs.is_empty()).then_some(returned)))
         };
         let way_back = way_back.clone();
         self.write_down(work, cx, move |session, written, cx| {
-            let (written, has_changed) = written.unzip();
-            match words {
-                Some(words) if has_changed == Some(true) => session.inform(words, cx),
-                Some(words) if !way_back.is_void() => session.keep_change(way_back, words),
+            let (written, returned) = written.unzip();
+            match (told_as, returned.flatten()) {
+                (Some(act), Some(returned)) => session.inform(act.returned(returned), cx),
+                (Some(act), None) if !way_back.is_void() => session.keep_change(way_back, act),
                 _ => {}
             }
             session.carry(written, cx);

@@ -7,6 +7,20 @@ use letter_mail::{
 use super::*;
 
 impl Bench {
+    /// The server answers the next command with this for every message.
+    fn answer(&self, outcome: ItemOutcome) {
+        let later = Utc::now() + chrono::TimeDelta::hours(1);
+        let step = JobLog::take(self.work.as_ref(), &account().id, later);
+        let step = step.expect("the jobs").expect("a step");
+        let result = StepResult {
+            state: StepState::Done,
+            uid_validity_after: None,
+            error: None,
+            items: step.content.items.iter().map(|_| (outcome, None)).collect(),
+        };
+        JobLog::finish(self.work.as_ref(), step.id, &result).expect("noted");
+    }
+
     /// The program starts again on the same files.
     fn restart(&mut self) {
         let (store, work) = (self.store.clone(), self.work.clone());
@@ -130,4 +144,30 @@ fn a_refusal_is_told_after_a_restart_and_once() {
     bench.dispatch.told_of(&written.jobs).expect("noted");
     bench.restart();
     assert!(told(&bench).is_empty());
+}
+
+#[test]
+fn undo_does_not_promise_what_was_deleted_for_ever() {
+    let bench = Bench::new();
+    let ids = [
+        bench.receive(),
+        bench.receive_as("2@host-nord.example"),
+        bench.receive_as("3@host-nord.example"),
+    ];
+    let trash = MailChange::Move(FolderRole::Trash);
+    let moved = bench.dispatch.change(trash, &ids, "").expect("moved");
+    bench.answer(ItemOutcome::Done);
+    let deleted = bench.dispatch.change(MailChange::Delete, &ids[..1], "");
+    deleted.expect("deleted");
+    bench.answer(ItemOutcome::Done);
+
+    let undone = bench.dispatch.undo(&moved.jobs).expect("undone");
+    let returned = bench.dispatch.returned(&undone.jobs).expect("counted");
+    assert_eq!(returned, Returned { back: 2, erased: 1 });
+
+    // The others left the trash without Letter, which only the server knows.
+    bench.answer(ItemOutcome::Gone);
+    let told = bench.dispatch.refusals().expect("the refusals");
+    let told: Vec<_> = told.iter().map(|it| (it.count, it.missed)).collect();
+    assert_eq!(told, [(0, 2)]);
 }

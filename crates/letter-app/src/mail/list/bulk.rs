@@ -142,9 +142,9 @@ impl Session {
     pub fn carry_out(&mut self, act: BulkAct, ids: Arc<Vec<MessageId>>, cx: &mut Context<Self>) {
         let count = ids.len() as u64;
         let (words, undone) = (act.done(count), act.undone(count));
-        let change = match act {
-            BulkAct::Change { change, .. } => change,
-            BulkAct::Decide(command) => return self.decide_planned(&ids, &command, cx),
+        let change = match &act {
+            BulkAct::Change { change, .. } => change.clone(),
+            BulkAct::Decide(command) => return self.decide_planned(&ids, command, cx),
         };
         let leaves = !matches!(change, MailChange::Seen(_) | MailChange::Flagged(_));
         let is_final = change == MailChange::Delete;
@@ -181,7 +181,7 @@ impl Session {
             }
         });
         if !is_final {
-            return self.keep_change(way_back, undone);
+            return self.keep_change(way_back, act);
         }
         self.keep_way_back(move |session, cx| {
             // What the server erased does not come back.

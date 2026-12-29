@@ -108,9 +108,9 @@ impl Session {
             return;
         };
         let change = MailChange::Flagged(flagged);
-        let words = BulkAct::from(change.clone()).undone(1);
+        let act = BulkAct::from(change.clone());
         let way_back = self.change_mail(change, vec![id], "", cx, |_, _, _| {});
-        self.keep_change(way_back, words);
+        self.keep_change(way_back, act);
         cx.notify();
     }
 
@@ -149,7 +149,7 @@ impl Session {
         let (words, offer) = self.words_of_move(words, &message, role);
         self.take_off_list(id, cx);
         let change = MailChange::Move(role);
-        let undone = BulkAct::from(change.clone()).undone(1);
+        let act = BulkAct::from(change.clone());
         let way_back = self.change_mail(change, vec![id], "", cx, move |session, done, cx| {
             session.mail.moves.finish(id);
             if !done.is_void() {
@@ -157,7 +157,7 @@ impl Session {
                 session.offer(offer);
             }
         });
-        self.keep_change(way_back, undone);
+        self.keep_change(way_back, act);
     }
 
     /// A moved mail does not settle what it asks for.

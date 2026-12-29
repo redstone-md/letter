@@ -60,6 +60,8 @@ pub struct Refusal {
     /// It should have taken an earlier job back.
     pub is_undo: bool,
     pub count: u32,
+    /// Messages that this undo did not find any more.
+    pub missed: u32,
     pub total: u32,
     /// The words of the server.
     pub reason: Option<String>,

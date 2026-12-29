@@ -41,8 +41,14 @@ impl Bench {
     }
 
     fn receive(&self) -> MessageId {
-        let raw = "From: Host <support@host-nord.example>\r\nTo: ops@me.example\r\n\
-             Message-ID: <1@host-nord.example>\r\nSubject: Maintenance\r\n\r\nTonight.\r\n";
+        self.receive_as("1@host-nord.example")
+    }
+
+    fn receive_as(&self, rfc_id: &str) -> MessageId {
+        let raw = format!(
+            "From: Host <support@host-nord.example>\r\nTo: ops@me.example\r\n\
+             Message-ID: <{rfc_id}>\r\nSubject: Maintenance\r\n\r\nTonight.\r\n"
+        );
         let inbox = self
             .store
             .folder_with_role(&account().id, FolderRole::Inbox)

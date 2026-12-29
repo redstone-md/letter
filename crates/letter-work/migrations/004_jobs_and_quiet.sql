@@ -17,7 +17,8 @@ CREATE INDEX jobs_at ON jobs(at);
 CREATE INDEX jobs_unfinished ON jobs(id) WHERE state IN ('waiting', 'running');
 CREATE INDEX jobs_paused ON jobs(id) WHERE is_paused = 1;
 CREATE INDEX jobs_untold ON jobs(id)
-  WHERE is_told = 0 AND state = 'done' AND refused + ambiguous > 0;
+  WHERE is_told = 0 AND state = 'done'
+    AND (refused + ambiguous > 0 OR undo_of IS NOT NULL AND elsewhere > 0);
 -- A job is undone once, unless that was cancelled.
 CREATE UNIQUE INDEX jobs_undo ON jobs(undo_of)
   WHERE undo_of IS NOT NULL AND state <> 'cancelled';

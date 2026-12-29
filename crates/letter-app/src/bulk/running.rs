@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use gpui::Context;
 use letter_accounts::AccountId;
-use letter_mail::{Job, JobId};
+use letter_mail::JobId;
 
 use super::{act::BulkAct, words::answered};
 use crate::{
@@ -105,11 +105,13 @@ impl Session {
     pub fn take_back_jobs(&mut self, jobs: Vec<JobId>, cx: &mut Context<Self>) {
         let desk = self.services.desk.clone();
         let work = move |dispatch: &Dispatch| {
-            let words = undone(&dispatch.known(&jobs)?);
+            let known = dispatch.known(&jobs)?;
             let moved = dispatch.moved_by(&jobs)?;
             let written = dispatch.undo(&jobs)?;
             desk.decisions.moved(moved);
-            Ok((written, words))
+            let returned = dispatch.returned(&written.jobs)?;
+            let act = known.first().map(|job| BulkAct::from(job.change.clone()));
+            Ok((written, act.map(|act| act.returned(returned))))
         };
         self.write_down(work, cx, |session, done, cx| {
             let written = done.map(|(written, words)| {
@@ -122,13 +124,6 @@ impl Session {
             session.look_at_running(cx);
         });
     }
-}
-
-/// What a bar says about jobs that are taken back together.
-fn undone(jobs: &[Job]) -> Option<String> {
-    let first = jobs.first()?;
-    let count = jobs.iter().map(|job| u64::from(job.tally.total)).sum();
-    Some(BulkAct::from(first.change.clone()).undone(count))
 }
 
 /// Whether the line of a job can offer to take it back.

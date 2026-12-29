@@ -6,7 +6,7 @@ use letter_mail::{OutgoingId, OutgoingState, Refused, SendResult, SentCopies};
 use rust_i18n::t;
 
 use super::sending::PATIENCE;
-use crate::{app::dispatch::Refusal, session::Session};
+use crate::{app::dispatch::Refusal, session::Session, shared::plural::plural};
 
 /// One letter of the outbox that somebody has to know of.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -116,10 +116,17 @@ fn refused(what: &Refused, reason: &str) -> String {
 pub fn words_of_refusal(refusal: &Refusal) -> String {
     let reason = refusal.reason.as_deref().unwrap_or_default();
     let count = refusal.count;
-    if refusal.is_undo {
-        t!("outbox.undo_refused", count = count, reason = reason)
-    } else {
-        t!("outbox.change_refused", count = count, reason = reason)
-    }
-    .into_owned()
+    let refused = (count > 0).then(|| {
+        if refusal.is_undo {
+            t!("outbox.undo_refused", count = count, reason = reason).into_owned()
+        } else {
+            t!("outbox.change_refused", count = count, reason = reason).into_owned()
+        }
+    });
+    let missed = (refusal.missed > 0).then(|| plural("outbox.undo_missed", refusal.missed.into()));
+    refused
+        .into_iter()
+        .chain(missed)
+        .collect::<Vec<_>>()
+        .join(" ")
 }

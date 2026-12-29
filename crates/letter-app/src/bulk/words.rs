@@ -5,10 +5,10 @@ use rust_i18n::t;
 
 use super::act::BulkAct;
 use crate::{
-    app::triage::Command,
+    app::{dispatch::Returned, triage::Command},
     shared::{
         dates::DateLabel,
-        plural::{grouped, plural},
+        plural::{capitalized, grouped, plural},
     },
 };
 
@@ -82,6 +82,19 @@ impl BulkAct {
     pub fn undone(&self, count: u64) -> String {
         let count = plural("list.of_mail", count);
         t!(format!("bulk.undone.{}", self.topic()), count = count).into_owned()
+    }
+
+    /// The same for what its undo really found. Mail that was deleted for ever
+    /// meanwhile is not said to be back.
+    pub fn returned(&self, returned: Returned) -> String {
+        let back = (returned.back > 0).then(|| self.undone(returned.back));
+        let erased = (returned.erased > 0)
+            .then(|| capitalized(&plural("bulk.erased_since", returned.erased)));
+        let words: Vec<_> = back.into_iter().chain(erased).collect();
+        if words.is_empty() {
+            return t!("bulk.nothing_back").into_owned();
+        }
+        words.join(". ")
     }
 
     /// What the servers do, and what they do not.

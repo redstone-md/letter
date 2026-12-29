@@ -48,6 +48,11 @@ bulk:
     visible: "No longer always visible: %{count}"
     spam: "No longer spam: %{count}"
     not_spam: "Spam again: %{count}"
+  erased_since:
+    one: "%{count} mail was deleted for ever since then and does not come back"
+    few: "%{count} mails were deleted for ever since then and do not come back"
+    many: "%{count} mails were deleted for ever since then and do not come back"
+  nothing_back: "There is nothing left to take back"
   effect:
     seen: "On the server the mails become read. Nothing is moved or deleted."
     unseen: "On the server the mails become unread. Nothing is moved or deleted."
