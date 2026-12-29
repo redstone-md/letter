@@ -1,5 +1,6 @@
 //! The rules themselves. One file for each concern of specification 5.
 
+pub(crate) mod addresses;
 pub mod alert_limit;
 pub(crate) mod amount;
 mod automatic;

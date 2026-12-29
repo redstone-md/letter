@@ -50,6 +50,10 @@ pub struct TextPrint {
     /// was not found again counts as `u32::MAX`.
     #[serde(default)]
     pub asking: Vec<u32>,
+    /// Digests of the mail addresses and bank accounts in it that belong to
+    /// somebody else. Only of confirmed mail.
+    #[serde(default)]
+    pub addresses: Vec<u32>,
     /// Only a complete text may ever match a decision.
     pub is_complete: bool,
 }

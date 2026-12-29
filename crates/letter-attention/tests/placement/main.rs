@@ -1,6 +1,7 @@
 //! Placement through the public interface, with hand-made words and senders and
 //! stores in memory. All mail is invented.
 
+mod addresses;
 mod cases;
 mod closing;
 mod decisions;

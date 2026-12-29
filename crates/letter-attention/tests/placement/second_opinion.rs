@@ -7,7 +7,7 @@ use letter_core::{MessageContent, SourceRange, TextPart};
 
 use crate::{
     mail::{HOST, Mail, hour},
-    world::{FRIEND, World, raises, says},
+    world::{FRIEND, KNOWN, World, raises, says},
 };
 
 const MIRA: &str = "mira@freemail.example";
@@ -98,6 +98,30 @@ fn what_a_sender_writes_each_time_soon_weighs_less() {
     });
     let places: Vec<_> = places.collect();
     assert_eq!(places, [Place::Unclear, Place::Unclear, Place::Ordinary]);
+}
+
+/// Five different notices show that a sixth comes, not that it does not matter.
+/// One notice that is always the same says nothing new.
+#[test]
+fn a_sender_with_a_new_text_each_time_is_read_like_one_without_a_habit() {
+    const SCHOOL: &str = "office@school.example";
+    let notices = [
+        "The pupils of the third class visit the museum of glass.",
+        "Our choir sings in the yard before the holidays begin.",
+        "The library got forty new books from a kind family.",
+        "Warm socks found under the bench wait at the door.",
+        "Our football team came home with the silver cup.",
+        "Parents painted the fence around the garden in green.",
+    ];
+    let last_place = |texts: &[&str]| {
+        let world = World::new().with_reader(Alarmed);
+        world.knows(SCHOOL, Standing::Proven, KNOWN);
+        let days = (1..).map(|day| hour(day * 24)).zip(texts);
+        let placed = days.map(|(at, text)| world.deliver(&Mail::new(SCHOOL, at, "News", text)));
+        placed.last().expect("there are texts").place
+    };
+    assert_eq!(last_place(&notices), Place::Unclear);
+    assert_eq!(last_place(&[notices[0]; 6]), Place::Ordinary);
 }
 
 /// Mail that needs the user keeps its alert, and a closed case stays closed.

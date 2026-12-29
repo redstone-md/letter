@@ -28,6 +28,7 @@ reason:
     many: "you wrote to them %{count} times"
   new_text: "never sent this text before"
   odd_figure: "unusual number: “%{words}”"
+  new_address: "address or account new from them: “%{words}”"
   looks_important: "looks important: “%{words}”"
   undecided: "you have not decided about this text, time %{times}"
   flapping:

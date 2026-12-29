@@ -95,9 +95,10 @@ pub(crate) fn judge(context: &Context, hits: &Hits) -> Option<GateAnswer> {
     let approved = &decisions.approved;
     let earlier = first_doubt(context, hits);
     let answer = |quiet| Some(earlier.map_or(quiet, GateAnswer::Refused));
-    // The mask hides the numbers of an approved text, not one that is unlike all
-    // the user has seen there. Those of a newsletter are its content.
-    let odd = context.odd_figure.map(|_| Proven::IsNotRaised);
+    // The mask hides the numbers and addresses of an approved text, not one that
+    // is unlike all the user has seen there. Those of a newsletter are its
+    // content.
+    let odd = context.unusual.map(|_| Proven::IsNotRaised);
     let about_text = |quiet| Some(earlier.or(odd).map_or(quiet, GateAnswer::Refused));
     let latest = decisions.text.as_ref();
     if let Some(id) = approved.quiet

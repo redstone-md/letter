@@ -10,6 +10,57 @@ const MORE_WORDS: u32 = 2;
 /// "... paid you": one word in common may be chance.
 const WORDS_OF_A_FORM: u32 = 2;
 
+/// Fewer words are a name, a title or an amount.
+const WORDS_OF_A_SENTENCE: u32 = 4;
+
+/// What stands in a place that is filled anew each time.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Filling {
+    /// A name, a value, or what earlier fillings said in the same words.
+    Known,
+    /// Something nobody could expect. The place says only that this sender
+    /// writes something new each time, not that it does not matter.
+    Sentence,
+}
+
+impl Filling {
+    pub fn of(filling: &[Unit]) -> Self {
+        let has_sentence = filling
+            .iter()
+            .any(|unit| unit.1.count_ones() >= WORDS_OF_A_SENTENCE);
+        if has_sentence {
+            Self::Sentence
+        } else {
+            Self::Known
+        }
+    }
+}
+
+/// Everything between two known units, or an end of the mail.
+pub(super) struct Place {
+    pub before: Option<Unit>,
+    pub after: Option<Unit>,
+}
+
+impl Place {
+    /// What stands in this place of an earlier mail.
+    pub fn filling_of<'u>(&self, units: &'u [Unit]) -> Option<&'u [Unit]> {
+        let starts = 0..=units.len();
+        let starts = starts.filter(|start| match self.before {
+            None => *start == 0,
+            Some(before) => start.checked_sub(1).is_some_and(|at| units[at] == before),
+        });
+        starts.into_iter().find_map(|start| {
+            let rest = &units[start..];
+            let end = match self.after {
+                None => rest.len(),
+                Some(after) => rest.iter().position(|unit| *unit == after)?,
+            };
+            (end > 0).then_some(&rest[..end])
+        })
+    }
+}
+
 /// Whether enough different fillings are known, and the next one has what all
 /// of them have in common.
 pub(super) fn fits(known: &[&[Unit]], filling: &[Unit]) -> bool {

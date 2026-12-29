@@ -16,6 +16,7 @@ pub fn reason_words(reason: &Reason) -> String {
     match &reason.value {
         ReasonValue::Quote(words) => match reason.rule {
             Rule::OddFigure => t!("reason.odd_figure", words = first_line(words)).into_owned(),
+            Rule::NewAddress => t!("reason.new_address", words = first_line(words)).into_owned(),
             Rule::SecondOpinion => {
                 t!("reason.looks_important", words = first_line(words)).into_owned()
             }

@@ -31,8 +31,8 @@ pub(super) fn by_decision(context: &Context) -> Option<Decided> {
         // Whoever only ever sent jokes may need help one day.
         Act::StayVisible if !is_about_text && !context.facts.is_bulk && context.asks() => None,
         Act::Spam => Some(Decided::plain(Place::Spam, vec![reason])),
-        // It was said about mail with the usual numbers.
-        Act::StayVisible if context.odd_figure.is_some() => None,
+        // It was said about mail with the usual numbers and addresses.
+        Act::StayVisible if context.unusual.is_some() => None,
         _ if context.has_gap() => None,
         _ => Some(Decided::plain(Place::Ordinary, vec![reason])),
     }
@@ -117,7 +117,7 @@ pub(super) fn ordinary(context: &Context) -> Option<Decided> {
             ..Decided::plain(Place::Ordinary, vec![reason])
         });
     }
-    if context.odd_figure.is_some() {
+    if context.unusual.is_some() {
         return None;
     }
     if let Some(sent_at) = facts.answers {
@@ -188,8 +188,8 @@ pub(super) fn unclear(context: &Context, hits: &Hits) -> Decided {
     if hits.raised.is_empty() {
         reasons.extend(not_understood(context));
     }
-    if let Some(source) = context.odd_figure {
-        reasons.push(context.quoted(Rule::OddFigure, source));
+    if let Some((rule, source)) = context.unusual {
+        reasons.push(context.quoted(rule, source));
     }
     if reasons.is_empty() {
         let value = match context.seen_before {

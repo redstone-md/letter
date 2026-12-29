@@ -20,7 +20,7 @@ const BETWEEN_GROUPS: char = '\u{a0}';
 const YEARS: std::ops::RangeInclusive<&str> = "1900"..="2100";
 
 /// A word of a line and where it starts.
-type Word<'t> = (usize, &'t str);
+pub(crate) type Word<'t> = (usize, &'t str);
 
 /// The values of the new text of a mail.
 pub(crate) fn figures(part: &Alternative) -> Vec<FoundFigure> {
@@ -83,7 +83,7 @@ fn of_line(line: &str) -> Vec<(Figure, usize, usize)> {
     found
 }
 
-fn words_of(line: &str) -> Vec<Word<'_>> {
+pub(crate) fn words_of(line: &str) -> Vec<Word<'_>> {
     let mut at = 0;
     let words = line.split_whitespace().map(|word| {
         let start = at + line[at..].find(word).unwrap_or_default();

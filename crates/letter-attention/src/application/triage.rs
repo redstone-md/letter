@@ -11,6 +11,7 @@ pub(crate) use reading::own_names;
 
 use crate::{
     domain::{
+        addresses::addresses,
         figures::figures,
         mask::Masker,
         organisation::host_labels,
@@ -52,7 +53,7 @@ pub struct Triage {
 impl Triage {
     /// Raised with every change of a rule, a word list or a mask, so that
     /// stored places can be computed again.
-    pub const RULE_VERSION: u32 = 6;
+    pub const RULE_VERSION: u32 = 7;
 
     pub fn new(
         language: Arc<dyn LanguageRules>,
@@ -101,11 +102,19 @@ impl Triage {
         if sender.standing != Standing::Proven {
             masker = masker.keep_stems();
         }
+        let mut prints = prints(content, &sender, &text.findings, &masker);
+        if sender.standing == Standing::Proven {
+            for (print, part) in prints.iter_mut().zip(&content.alternatives) {
+                let is_mine = |email: &str| evidence.receiver.is_mine(email);
+                let found = addresses(part, &sender.address, is_mine);
+                print.addresses = found.into_iter().map(|(address, _)| address).collect();
+            }
+        }
         let is_answer_known = evidence.thread.answers.is_some();
         let reported = reading::state(evidence, &objects);
         Ok(Facts {
             kind: kind_of(content, &sender, &text),
-            prints: prints(content, &sender, &text.findings, &masker),
+            prints,
             is_addressed_to_me: reading::is_addressed_to_me(evidence),
             recipients: u32::try_from(content.recipients().count()).unwrap_or(u32::MAX),
             is_bulk: content.is_bulk(),

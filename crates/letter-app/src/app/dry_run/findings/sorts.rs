@@ -50,6 +50,7 @@ pub fn reason_key(reason: &Reason) -> &'static str {
     match &reason.value {
         ReasonValue::Quote(_) if reason.rule == Rule::Loss => "loss",
         ReasonValue::Quote(_) if reason.rule == Rule::OddFigure => "odd_figure",
+        ReasonValue::Quote(_) if reason.rule == Rule::NewAddress => "new_address",
         ReasonValue::Quote(_) if reason.rule == Rule::SecondOpinion => "second_opinion",
         ReasonValue::Quote(_) => "date",
         ReasonValue::AnswerTo(_) => "answer",

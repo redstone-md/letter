@@ -18,7 +18,7 @@ use std::{
 
 use letter_core::{AlternativeKind, PortError};
 
-use self::filling::{fits, has_form_of, hashes};
+use self::filling::{Filling, Place, fits, has_form_of, hashes};
 
 use crate::{
     model::{
@@ -49,8 +49,10 @@ pub(crate) enum Manner {
     /// Too little mail, or a sender who writes something new each time.
     Unknown,
     /// Nothing in it is new but what always is. `asks_anew` tells whether a
-    /// question, a date or a loss stands in the changing part.
-    Usual { asks_anew: bool },
+    /// question, a date or a loss stands in the changing part, and
+    /// `says_anew` whether that part asks for something or is a sentence of its
+    /// own, not a name or an amount in a sentence that stays.
+    Usual { asks_anew: bool, says_anew: bool },
     /// The sender repeats himself, and this he never wrote.
     Surprising,
 }
@@ -82,20 +84,30 @@ impl Habit {
 
     /// The same when the user said of these texts that they may pass.
     pub fn manner_beside(&self, facts: &Facts, settled: &[TextPrint]) -> Manner {
-        let mut asks_anew = false;
+        let (mut asks_anew, mut says_anew) = (false, false);
         let mut is_known = !facts.prints.is_empty();
         for print in &facts.prints {
             let form = Form::new(&self.texts, settled, print.part);
             match form.manner(print) {
                 Manner::Surprising => return Manner::Surprising,
                 Manner::Unknown => is_known = false,
-                Manner::Usual { asks_anew: asks } => asks_anew |= asks,
+                Manner::Usual {
+                    asks_anew: asks,
+                    says_anew: says,
+                } => {
+                    asks_anew |= asks;
+                    says_anew |= says;
+                }
             }
         }
+        says_anew |= asks_anew;
         // Two people may ask the same, and both wait for an answer.
         asks_anew |= facts.kind == MailKind::Person;
         if is_known {
-            Manner::Usual { asks_anew }
+            Manner::Usual {
+                asks_anew,
+                says_anew,
+            }
         } else {
             Manner::Unknown
         }
@@ -107,12 +119,6 @@ struct Form<'a> {
     texts: Vec<(&'a TextPrint, u32)>,
     /// In how many mails each unit stood.
     seen: HashMap<u32, u32>,
-}
-
-/// Everything between two known units, or an end of the mail.
-struct Place {
-    before: Option<Unit>,
-    after: Option<Unit>,
 }
 
 impl<'a> Form<'a> {
@@ -139,13 +145,19 @@ impl<'a> Form<'a> {
         if mails < ENOUGH_MAILS || print.units.is_empty() || !print.is_complete {
             return Manner::Unknown;
         }
-        if self.explains(&print.units) && !self.has_new_parts(print) {
+        let filled = self.explain(&print.units);
+        if let Some(says_anew) = filled
+            && !self.has_new_parts(print)
+        {
             let is_new = |at: &u32| {
                 let unit = usize::try_from(*at).ok().and_then(|at| print.units.get(at));
                 unit.is_none_or(|unit| !self.knows(*unit))
             };
             let asks_anew = print.asking.iter().any(is_new);
-            return Manner::Usual { asks_anew };
+            return Manner::Usual {
+                asks_anew,
+                says_anew,
+            };
         }
         if self.is_steady(print) {
             Manner::Surprising
@@ -183,7 +195,7 @@ impl<'a> Form<'a> {
         };
         let usual = compared.iter().copied();
         let usual: Vec<_> = usual
-            .filter(|(text, _)| self.explains(&text.units))
+            .filter(|(text, _)| self.explain(&text.units).is_some())
             .collect();
         mails(&usual) * USUAL.1 >= mails(&compared) * USUAL.0
     }
@@ -193,8 +205,10 @@ impl<'a> Form<'a> {
         count >= SenderHistory::ENOUGH_MAILS
     }
 
-    /// Whether every unit is known or fills a place that always changes.
-    fn explains(&self, units: &[Unit]) -> bool {
+    /// Whether every unit is known or fills a place that always changes, and if
+    /// so, whether one of these fillings is a sentence like none before.
+    fn explain(&self, units: &[Unit]) -> Option<bool> {
+        let mut says_anew = false;
         let mut at = 0;
         while at < units.len() {
             if self.knows(units[at]) {
@@ -203,18 +217,17 @@ impl<'a> Form<'a> {
             }
             let rest = units[at..].iter();
             let end = at + rest.take_while(|unit| !self.knows(**unit)).count();
-            if !self.is_filled_anew(units, at..end) {
-                return false;
-            }
+            says_anew |= self.fill(units, at..end)? == Filling::Sentence;
             at = end;
         }
-        true
+        Some(says_anew)
     }
 
     /// The nearest known units enclose the place. Where one of them is itself a
     /// filling that came back, such as the name of a regular customer, too few
     /// mails have it to tell anything, and the next ones enclose the place.
-    fn is_filled_anew(&self, units: &[Unit], run: Range<usize>) -> bool {
+    /// Nothing if the place never held anything of this kind.
+    fn fill(&self, units: &[Unit], run: Range<usize>) -> Option<Filling> {
         for wider in 0..=MOST_WIDER {
             for left in 0..=wider {
                 let Some(start) = run.start.checked_sub(left) else {
@@ -228,18 +241,21 @@ impl<'a> Form<'a> {
                     before: start.checked_sub(1).map(|at| units[at]),
                     after: units.get(end).copied(),
                 };
-                if let Some(is_new_each_time) = self.judge(&place, &units[start..end]) {
-                    return is_new_each_time;
+                if let Some(filling) = self.judge(&place, &units[start..end]) {
+                    return filling;
                 }
             }
         }
-        false
+        None
     }
 
-    /// Nothing if too few mails have this place.
-    fn judge(&self, place: &Place, filling: &[Unit]) -> Option<bool> {
+    /// Nothing if too few mails have this place, and nothing inside if they had
+    /// something else in it.
+    fn judge(&self, place: &Place, filling: &[Unit]) -> Option<Option<Filling>> {
         let fillings = self.texts.iter().filter_map(|(print, count)| {
-            Self::filling_of(place, &print.units).map(|filling| (filling, *count))
+            place
+                .filling_of(&print.units)
+                .map(|filling| (filling, *count))
         });
         let fillings: Vec<_> = fillings.collect();
         let mails: u32 = fillings.iter().map(|(_, count)| count).sum();
@@ -248,7 +264,7 @@ impl<'a> Form<'a> {
             // "passed" and "queued" come again and again.
             let kinds = u32::try_from(kinds.len()).unwrap_or(u32::MAX);
             let are_states = mails >= kinds.saturating_mul(ENOUGH_MAILS);
-            return (mails > 0 && are_states).then_some(false);
+            return (mails > 0 && are_states).then_some(None);
         }
         // Where most mails bring something else, everything is a filling. Else
         // what consists of known units alone is another notice, except for the
@@ -264,23 +280,9 @@ impl<'a> Form<'a> {
         // A payer who pays every month becomes known. "Ivo Hrubý paid you" is
         // a filling all the same, because the others have the same form.
         let form: Vec<_> = known.filter(|known| has_form_of(known, filling)).collect();
-        Some(fits(&free, filling) || fits(&form, filling))
-    }
-
-    /// What stands in this place of an earlier mail.
-    fn filling_of<'u>(place: &Place, units: &'u [Unit]) -> Option<&'u [Unit]> {
-        let starts = 0..=units.len();
-        let starts = starts.filter(|start| match place.before {
-            None => *start == 0,
-            Some(before) => start.checked_sub(1).is_some_and(|at| units[at] == before),
-        });
-        starts.into_iter().find_map(|start| {
-            let rest = &units[start..];
-            let end = match place.after {
-                None => rest.len(),
-                Some(after) => rest.iter().position(|unit| *unit == after)?,
-            };
-            (end > 0).then_some(&rest[..end])
-        })
+        if fits(&form, filling) {
+            return Some(Some(Filling::Known));
+        }
+        Some(fits(&free, filling).then(|| Filling::of(filling)))
     }
 }

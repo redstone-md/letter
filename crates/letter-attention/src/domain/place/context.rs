@@ -19,19 +19,21 @@ use crate::{
         facts::Facts,
         finding::{AutomaticAnswer, Finding, Loss, What},
         parties::{Organisation, OwnObject, Party},
-        reason::{Reason, ReasonValue, Rule},
+        reason::Rule,
     },
     ports::{history::History, ledger::Ledger},
 };
 
 mod compared;
 mod sender;
+mod words;
+
+pub(crate) use words::fact;
 
 /// Under this many days read back, new texts are folded into one line.
 const LONG_HISTORY_DAYS: i64 = 90;
 /// "I am one of at most 3 recipients."
 const FEW_RECIPIENTS: u32 = 3;
-const MAX_QUOTE: usize = 300;
 /// A `Date` header that is older than this says nothing about the delay.
 const LONGEST_DELAY_DAYS: i64 = 3;
 
@@ -56,8 +58,9 @@ pub(crate) struct Context<'a> {
     /// Whether the sender usually writes like this.
     pub manner: Manner,
     pub habit: Habit,
-    /// The words around a number that is unlike all earlier ones in its place.
-    pub odd_figure: Option<SourceRange>,
+    /// A value unlike all that the sender wrote in its place before, with the
+    /// rule that found it.
+    pub unusual: Option<(Rule, SourceRange)>,
 }
 
 impl<'a> Context<'a> {
@@ -98,7 +101,7 @@ impl<'a> Context<'a> {
             is_history_short,
             known_pattern: newsletter::known_pattern(evidence, facts, &habit),
             manner: habit.manner(facts),
-            odd_figure: compared::odd_figure(facts, history, at)?,
+            unusual: compared::unusual(evidence, facts, history, &habit, at)?,
             habit,
         })
     }
@@ -177,7 +180,13 @@ impl<'a> Context<'a> {
     /// The sender wrote all of this often before, but for names and values, and
     /// what it asks for stands in the part that never changes.
     pub fn repeats_itself(&self) -> bool {
-        self.manner == Manner::Usual { asks_anew: false }
+        matches!(
+            self.manner,
+            Manner::Usual {
+                asks_anew: false,
+                ..
+            }
+        )
     }
 
     /// Whether it asks for something that neither the user nor repetition has
@@ -242,27 +251,6 @@ impl<'a> Context<'a> {
             .iter()
             .any(|gap| !matches!(gap, Gap::File(_)))
     }
-
-    /// The words of a finding. A range that does not fit loses the words, not
-    /// the finding.
-    pub fn quote(&self, source: SourceRange) -> String {
-        let words = self
-            .evidence
-            .content
-            .text_of(source.part)
-            .and_then(|text| text.get(source.start..source.end))
-            .unwrap_or(&self.evidence.content.subject);
-        let words = crate::domain::mask::one_line(words);
-        crate::domain::mask::within(&words, MAX_QUOTE).to_owned()
-    }
-
-    pub fn quoted(&self, rule: Rule, source: SourceRange) -> Reason {
-        Reason {
-            rule,
-            value: ReasonValue::Quote(self.quote(source)),
-            source: Some(source),
-        }
-    }
 }
 
 /// Whether a date lay ahead at that moment, in one of its readings.
@@ -286,13 +274,4 @@ pub(crate) fn is_ending(facts: &Facts, loss: Loss, source: SourceRange) -> bool 
                 && finding.source.start < source.end
                 && source.start < finding.source.end
         })
-}
-
-/// A reason that does not stand in the mail.
-pub(crate) fn fact(rule: Rule, value: ReasonValue) -> Reason {
-    Reason {
-        rule,
-        value,
-        source: None,
-    }
 }

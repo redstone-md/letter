@@ -47,10 +47,16 @@ fn a_number_far_from_all_earlier_ones_is_shown_with_its_words() {
 }
 
 #[test]
-fn few_values_and_values_that_jump_show_nothing() {
-    assert!(!is_odd(
-        &world_after(&USUAL[..3]).deliver(&report(7, "0.1"))
-    ));
+fn few_values_show_only_the_clearest_exception() {
+    let after_two = || world_after(&USUAL[..2]);
+    assert!(!is_odd(&after_two().deliver(&report(7, "90.0"))));
+    assert!(is_odd(&after_two().deliver(&report(7, "0.0"))));
+    let unlike = world_after(&["1.0", "40.0", "3.0"]);
+    assert!(!is_odd(&unlike.deliver(&report(7, "900.0"))));
+}
+
+#[test]
+fn values_that_jump_show_nothing() {
     let jumping = ["1.0", "90.0", "12.0", "300.0", "4.0", "55.0"];
     assert!(!is_odd(&world_after(&jumping).deliver(&report(7, "700.0"))));
 }

@@ -6,12 +6,22 @@
 
 mod reading;
 
-pub(crate) use reading::figures;
+pub(crate) use reading::{figures, words_of};
 
 use crate::model::figure::{Figure, FoundFigure};
 
 /// Fewer values show nothing usual.
 const ENOUGH: usize = 5;
+/// A monthly report has only so many for a long time. They tell what is usual
+/// if they are alike, and only the clearest exception is one then.
+const FEW: usize = 2;
+/// Few values are alike if the greatest is at most so many times the least.
+const ALIKE: i64 = 2;
+/// So many times above or below a few values is far away.
+const VERY_FAR: i64 = 8;
+/// "2 errors" and then none is no exception, "340 paid out" and then nothing
+/// is one, in thousandths.
+const WORTH_MISSING: i64 = 10_000;
 /// So many times above or below everything usual is far away.
 const FAR: i64 = 4;
 /// From here on the least and the greatest value may be exceptions.
@@ -23,6 +33,7 @@ const STEPS: i64 = 3;
 const PART: i64 = 4;
 /// "3 errors" after "1 error" is within the usual, in thousandths.
 const SMALL: i64 = 2_000;
+const ONE: i64 = 1_000;
 
 /// The first figure that is far from the values its place had in earlier mail.
 pub(crate) fn odd_one<'f>(
@@ -40,10 +51,10 @@ pub(crate) fn odd_one<'f>(
 }
 
 fn is_far(value: i64, mut values: Vec<i64>) -> bool {
-    if values.len() < ENOUGH {
-        return false;
-    }
     values.sort_unstable();
+    if values.len() < ENOUGH {
+        return is_far_from_few(value, &values);
+    }
     let usual = if values.len() < MANY {
         values.as_slice()
     } else {
@@ -72,6 +83,17 @@ fn is_far(value: i64, mut values: Vec<i64>) -> bool {
     is_unlike || is_leap
 }
 
+fn is_far_from_few(value: i64, sorted: &[i64]) -> bool {
+    let (Some(&least), Some(&most)) = (sorted.first(), sorted.last()) else {
+        return false;
+    };
+    if sorted.len() < FEW || least < 0 || most > least.saturating_mul(ALIKE) {
+        return false;
+    }
+    let is_lost = least >= WORTH_MISSING && value.saturating_mul(VERY_FAR) < least;
+    is_lost || value > most.max(ONE).saturating_mul(VERY_FAR)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -83,7 +105,7 @@ mod tests {
         assert!(is_far(100, usual()));
         assert!(is_far(0, usual()));
         assert!(is_far(900_000, usual()));
-        assert!(!is_far(100, usual()[..3].to_vec()), "too few to tell");
+        assert!(!is_far(100, usual()[..1].to_vec()), "too few to tell");
         assert!(!is_far(3_000, vec![0, 1_000, 0, 0, 1_000]), "few errors");
         assert!(is_far(-5_000, vec![90_000; 6]));
         assert!(!is_far(-5_000, vec![-9_000, 90_000, 1, 2, 3, 4]));

@@ -69,6 +69,12 @@ pub struct Receiver {
     pub end_of_work: NaiveTime,
 }
 
+impl Receiver {
+    pub fn is_mine(&self, email: &str) -> bool {
+        self.own_addresses.iter().any(|own| own.matches(email))
+    }
+}
+
 /// Other mail of the same thread.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Thread {

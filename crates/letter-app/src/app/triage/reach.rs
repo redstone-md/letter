@@ -136,6 +136,7 @@ mod tests {
                 picture_sizes: Vec::new(),
                 units: Vec::new(),
                 asking: Vec::new(),
+                addresses: Vec::new(),
                 is_complete: true,
             }],
             is_addressed_to_me: true,

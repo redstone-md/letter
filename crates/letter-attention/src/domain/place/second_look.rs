@@ -18,11 +18,13 @@ use crate::{
 };
 
 /// Added to the bar, in the measure of `Look::weight`; tuned on invented mail.
-const FOR_MANY: f32 = 2.0;
+const FOR_MANY: f32 = 0.75;
 const USUAL: f32 = 2.0;
 const SURPRISING: f32 = 0.5;
 /// For sentences the sender wrote before. News that comes back is still news,
 /// but the notice of a law firm under each of its mails is not.
+/// People write in many ways, and nothing but their words can tell.
+const OF_PEOPLE: f32 = 0.3;
 const REPEATED: f32 = 2.0;
 /// So many earlier mails with a sentence make it one of these.
 const OFTEN: u32 = 2;
@@ -167,10 +169,13 @@ fn bar(context: &Context) -> f32 {
     let mut bar = 0.0;
     if context.facts.is_bulk {
         bar += FOR_MANY;
+    } else if context.facts.kind == MailKind::Person {
+        bar -= OF_PEOPLE;
     }
-    let is_person = context.facts.kind == MailKind::Person;
     match context.manner {
-        Manner::Usual { .. } if !is_person => bar += USUAL,
+        Manner::Usual {
+            says_anew: false, ..
+        } => bar += USUAL,
         Manner::Surprising => bar -= SURPRISING,
         _ => {}
     }

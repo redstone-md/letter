@@ -136,6 +136,7 @@ pub fn print(text: &str) -> TextPrint {
         picture_sizes: Vec::new(),
         units: Vec::new(),
         asking: Vec::new(),
+        addresses: Vec::new(),
         is_complete: true,
     }
 }
