@@ -6,11 +6,16 @@ use letter_attention::{
     Target, TextKey,
 };
 use letter_core::{Address, MessageContent};
-use letter_mail::{Correspondence, JobLog, JobOrigin, MailChange, NewJob, People};
+use letter_mail::{
+    Correspondence, JobLog, JobOrigin, MailChange, NewJob, People, SearchQuery, UnsubscribeLog,
+    UnsubscribeResult,
+};
+use letter_settings::SavedReply;
 
 use crate::{
     computer::Computer,
     mail::{alert, day, host, hour, key, open, print, seen, ticket, web1},
+    writing::wish,
 };
 
 fn approved() -> ApprovedText {
@@ -88,6 +93,7 @@ pub fn lived_in() -> Computer {
     };
     work.keep(&kept).expect("kept");
     learn_people(&computer);
+    keep_words(&computer);
     let moved = NewJob {
         origin: JobOrigin::You,
         change: MailChange::Seen(true),
@@ -99,6 +105,30 @@ pub fn lived_in() -> Computer {
     };
     JobLog::add(work, hour(3), &moved).expect("a job");
     computer
+}
+
+/// Two searches in an order of their own, a saved reply, and a newsletter that
+/// was left.
+fn keep_words(computer: &Computer) {
+    let work = &computer.work;
+    let search = |word: &str| SearchQuery {
+        words: vec![word.into()],
+        ..SearchQuery::default()
+    };
+    let bills = work.add_view("Bills", &search("invoice")).expect("a view");
+    let talks = work.add_view("Talks", &search("talk")).expect("a view");
+    work.order_views(&[talks, bills]).expect("an order");
+    let reply = SavedReply {
+        name: "Offer".into(),
+        text: "Dear {name}".into(),
+        files: vec!["/home/ann/price list.pdf".into()],
+        ..SavedReply::default()
+    };
+    computer.replies.add(reply).expect("a reply");
+    let left = work.wish(hour(2), &wish("list:<news>")).expect("a wish");
+    work.end(left, hour(3), &UnsubscribeResult::Requested)
+        .expect("left");
+    work.wrote_again(left, day(15)).expect("a mail");
 }
 
 fn learn_people(computer: &Computer) {

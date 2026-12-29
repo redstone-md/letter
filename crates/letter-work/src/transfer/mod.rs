@@ -1,7 +1,7 @@
 //! Export and import of everything the user would miss, in one file.
 //!
-//! The file holds `work.db`, the settings, the accounts, the user's themes and
-//! what the spam filter learned. It holds no password: those stay in the key
+//! The file holds `work.db`, the settings, the accounts, the user's themes the
+//! saved replies and what the spam filter learned. It holds no password: those stay in the key
 //! store of the system. An import adds to what is here and never takes away.
 //! Whatever the file says, it is either added whole or not at all.
 //!
@@ -16,6 +16,8 @@ mod folder;
 mod import;
 mod manifest;
 mod package;
+mod replies;
+mod undo;
 
 use std::{
     fs, io,
@@ -25,6 +27,7 @@ use std::{
 
 use letter_accounts::AccountRepository;
 use letter_core::AppPaths;
+use letter_settings::ReplyBook;
 use tempfile::TempDir;
 
 pub use self::{
@@ -45,6 +48,7 @@ const ABANDONED: Duration = Duration::from_secs(24 * 60 * 60);
 pub struct Transfer<'a> {
     pub work: &'a WorkStore,
     pub accounts: &'a AccountRepository,
+    pub replies: &'a ReplyBook,
     pub paths: &'a AppPaths,
 }
 

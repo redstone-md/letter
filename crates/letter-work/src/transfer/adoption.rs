@@ -57,6 +57,8 @@ pub(super) fn settings(
         let mut next = file.clone();
         next.start.first_look = here.start.first_look;
         next.data.clone_from(&here.data);
+        // Whom this computer asks for new versions was answered here.
+        next.updates.clone_from(&here.updates);
         if here.sign_in != SignInSettings::default() {
             next.sign_in.clone_from(&here.sign_in);
         }

@@ -68,7 +68,8 @@ pub(super) fn list(
     Ok(found.collect::<Result<_, _>>()?)
 }
 
-fn plan_from(row: &Row<'_>) -> rusqlite::Result<Option<SendPlan>> {
+/// The plan of a row with `planned_at` and `planned_zone`.
+pub(in crate::infrastructure) fn plan_from(row: &Row<'_>) -> rusqlite::Result<Option<SendPlan>> {
     let zone: Option<String> = row.get("planned_zone")?;
     Ok(row.optional_time("planned_at")?.map(|at| SendPlan {
         at,

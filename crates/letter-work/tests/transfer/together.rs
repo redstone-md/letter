@@ -22,6 +22,7 @@ pub fn outgoing(rfc_id: &str, send_after: DateTime<Utc>) -> NewOutgoing {
         },
         draft: None,
         send_after,
+        plan: None,
         follow_up: Some("close:1".into()),
         answers_case: Some(1),
         replaces_unclear: false,

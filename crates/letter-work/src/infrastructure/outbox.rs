@@ -9,6 +9,7 @@ use letter_mail::{
 };
 use rusqlite::{Connection, OptionalExtension, params};
 
+pub(super) use self::rows::plan_from;
 use self::rows::{COLUMNS, insert, list, outgoing_from};
 use super::columns::{Columns, Json, Time, Word};
 use crate::{error::WorkError, store::WorkStore};

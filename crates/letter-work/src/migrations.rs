@@ -180,29 +180,6 @@ mod tests {
     }
 
     #[test]
-    fn a_file_of_every_earlier_layout_opens() {
-        for version in 0..=MIGRATIONS.len() {
-            let folder = tempfile::tempdir().expect("folder");
-            let copies = Copies::new(&folder.path().join("copies"));
-            let mut connection = Connection::open_in_memory().expect("a file");
-            let earlier = Migrations {
-                steps: &MIGRATIONS[..version],
-            };
-            earlier.run(&mut connection, Some(&copies)).expect("a file");
-            let now = Migrations::default();
-            now.run(&mut connection, Some(&copies)).expect("change");
-            assert_eq!(
-                Migrations::version(&connection).expect("read"),
-                now.newest()
-            );
-            // The youngest columns and tables are there.
-            connection
-                .execute_batch("SELECT planned_at FROM outbox; SELECT id FROM unsubscribed;")
-                .expect("the layout of today");
-        }
-    }
-
-    #[test]
     fn a_failed_change_changes_nothing() {
         let (_folder, mut connection, copies) = file();
 

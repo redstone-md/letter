@@ -10,7 +10,7 @@ use tempfile::NamedTempFile;
 
 use super::{
     Transfer,
-    configuration::{Contents, accounts_part, settings_part, spam_part, theme_parts},
+    configuration::{Contents, accounts_part, replies_part, settings_part, spam_part, theme_parts},
     error::TransferError,
     manifest::{Manifest, Part, PartName},
     package::{Source, pack},
@@ -88,6 +88,10 @@ impl Transfer<'_> {
             settings_part(settings)?,
             accounts_part(self.accounts.list()?)?,
         ];
+        let replies = self.replies.list()?.0;
+        if !replies.is_empty() {
+            parts.push(replies_part(replies)?);
+        }
         let spam = TomlFile::<SpamModel>::new(self.paths.spam_model());
         // A filter that cannot be read learns again. It stops no copy.
         match spam.load() {

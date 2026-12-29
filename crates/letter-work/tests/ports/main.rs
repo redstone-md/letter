@@ -8,6 +8,8 @@ mod files;
 mod history;
 mod layouts;
 mod mailbox;
+#[path = "../support/layouts.rs"]
+mod old_files;
 mod reach;
 mod recovery;
 mod snapshots;

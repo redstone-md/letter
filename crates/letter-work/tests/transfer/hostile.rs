@@ -195,6 +195,12 @@ fn rows_that_no_letter_writes_are_refused() {
         "INSERT INTO people(id, merged_into) VALUES(1, 2), (2, 1)".into(),
         "INSERT INTO approvals VALUES(1, 77, 'o:a.example', '', '', '{}', NULL)".into(),
         "INSERT INTO kept VALUES(1, 'id:1|a@example.com', 9, 1, NULL, NULL, x'00')".into(),
+        "INSERT INTO unsubscribed VALUES(1, 'a', 'list:a', 'b', 'id:1|a@example.com', '{}', 'gone',
+            0, 0, 0, 0, NULL, NULL)"
+            .into(),
+        "INSERT INTO unsubscribed VALUES(1, 'a', 'list:a', 'b', 'id:1|a@example.com', '{}', 'ended',
+            0, 0, 0, 0, '{\"written\":\"x\"}', NULL)"
+            .into(),
         "DROP TABLE cases; CREATE VIEW cases AS SELECT 1 AS id".into(),
         "ALTER TABLE cases ADD COLUMN more TEXT".into(),
         "CREATE TABLE more(id INTEGER)".into(),

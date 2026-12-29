@@ -7,12 +7,12 @@ use std::{
 };
 
 use chrono::{DateTime, Utc};
-use letter_accounts::{Account, AccountRepository};
+use letter_accounts::Account;
 use letter_core::{AccountId, StorageError, TomlFile};
 use letter_settings::Settings;
 use letter_spam::SpamModel;
 use rusqlite::Connection;
-use tempfile::{NamedTempFile, TempDir};
+use tempfile::TempDir;
 
 use super::{
     Transfer,
@@ -20,6 +20,8 @@ use super::{
     configuration::Configuration,
     error::TransferError,
     package::Package,
+    replies::NewReplies,
+    undo::Undo,
 };
 use crate::infrastructure::{
     foreign::{Letters, rebuild},
@@ -53,6 +55,10 @@ pub struct ImportPreview {
     pub new_themes: Vec<String>,
     /// Themes that look different here under the same id. Those here stay.
     pub kept_themes: Vec<String>,
+    /// Saved replies, by name. They come without their files.
+    pub new_replies: Vec<String>,
+    /// Those that say something else here under the same name. Those here stay.
+    pub kept_replies: Vec<String>,
     /// The preferences of the file differ from those here.
     pub changes_settings: bool,
     /// What `ImportChoices::access` would allow.
@@ -60,7 +66,8 @@ pub struct ImportPreview {
     /// The spam filter begins with what it learned over there. One that has
     /// learned here stays as it is.
     pub brings_spam_filter: bool,
-    /// Files that early drafts only pointed to, so they are not in the file.
+    /// Files that early drafts and the new saved replies only point to, so they
+    /// are not in the file.
     pub lost_files: Vec<String>,
 }
 
@@ -134,6 +141,8 @@ impl Import {
         };
         let file = &self.configuration;
         let (new_themes, kept_themes) = self.themes(transfer);
+        let replies = NewReplies::among(&file.replies, &transfer.replies.list()?.0);
+        let lost_files = self.lost_files.iter().chain(&replies.lost_files);
         Ok(ImportPreview {
             made_at: self.made_at,
             written_by: self.written_by.clone(),
@@ -142,10 +151,12 @@ impl Import {
             known_accounts: adoption::known_accounts(&file.accounts, &accounts),
             new_themes: new_themes.into_iter().map(|(id, _)| id.clone()).collect(),
             kept_themes,
+            new_replies: replies.new.into_iter().map(|reply| reply.name).collect(),
+            kept_replies: replies.kept,
             changes_settings: adoption::settings(&file.settings, settings, all).is_some(),
             access: adoption::access(&file.settings, settings),
             brings_spam_filter: self.spam_model(transfer).is_some(),
-            lost_files: self.lost_files.clone(),
+            lost_files: lost_files.cloned().collect(),
         })
     }
 
@@ -160,7 +171,7 @@ impl Import {
         store: impl Fn(&Settings) -> Result<(), StorageError>,
     ) -> Result<Imported, TransferError> {
         let file = &self.configuration;
-        let mut undo = Undo::new(transfer.accounts);
+        let mut undo = Undo::new(transfer);
         let next = adoption::settings(&file.settings, settings, choices);
         let is_stored = Cell::new(false);
         let imported = transfer.work.add_work(&self.stage, |work| {
@@ -177,7 +188,11 @@ impl Import {
                 .accounts
                 .change_all(|here| adoption::add_accounts(here, &file.accounts))?;
             let new_accounts = adoption::new_accounts(&transfer.accounts.list()?, &former);
-            undo.former = Some(former);
+            undo.former_accounts = Some(former);
+            let former = transfer
+                .replies
+                .change_all(|here| here.extend(NewReplies::among(&file.replies, here).new))?;
+            undo.former_replies = Some(former);
             if let Some(next) = &next {
                 is_stored.set(true);
                 store(next)?;
@@ -220,54 +235,5 @@ impl Import {
         let here = TomlFile::<SpamModel>::new(transfer.paths.spam_model()).load();
         let is_free = here.is_ok_and(|model| model == SpamModel::default());
         self.configuration.spam.as_ref().filter(|_| is_free)
-    }
-}
-
-/// Takes back what was written beside `work.db`, unless it is settled.
-struct Undo<'a> {
-    accounts: &'a AccountRepository,
-    files: Vec<PathBuf>,
-    former: Option<Vec<Account>>,
-}
-
-impl<'a> Undo<'a> {
-    fn new(accounts: &'a AccountRepository) -> Self {
-        Self {
-            accounts,
-            files: Vec::new(),
-            former: None,
-        }
-    }
-
-    /// Never writes over a file that appeared meanwhile.
-    fn create(&mut self, path: &Path, text: &str) -> Result<(), TransferError> {
-        if let Some(folder) = path.parent() {
-            fs::create_dir_all(folder)?;
-            let mut file = NamedTempFile::new_in(folder)?;
-            std::io::Write::write_all(&mut file, text.as_bytes())?;
-            file.persist_noclobber(path).map_err(|error| error.error)?;
-            self.files.push(path.to_path_buf());
-        }
-        Ok(())
-    }
-
-    fn settle(&mut self) {
-        self.files.clear();
-        self.former = None;
-    }
-}
-
-impl Drop for Undo<'_> {
-    fn drop(&mut self) {
-        for path in self.files.drain(..) {
-            if let Err(error) = fs::remove_file(path) {
-                tracing::warn!(%error, "a file of a failed import stays");
-            }
-        }
-        if let Some(former) = self.former.take()
-            && let Err(error) = self.accounts.change_all(|accounts| *accounts = former)
-        {
-            tracing::error!(%error, "the accounts of a failed import stay");
-        }
     }
 }

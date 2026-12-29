@@ -4,7 +4,7 @@ use std::{fs, io, path::Path};
 
 use letter_accounts::{Account, SignIn};
 use letter_core::AccountId;
-use letter_settings::{Settings, Theme};
+use letter_settings::{SavedReply, Settings, Theme};
 use letter_spam::SpamModel;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
@@ -22,10 +22,18 @@ struct Accounts {
     accounts: Vec<Account>,
 }
 
+#[derive(Default, Serialize, Deserialize)]
+struct Replies {
+    #[serde(default)]
+    replies: Vec<SavedReply>,
+}
+
 /// What the file says beside `work.db`, read and found usable.
 pub(super) struct Configuration {
     pub settings: Settings,
     pub accounts: Vec<Account>,
+    /// As they were over there, with the paths of their files.
+    pub replies: Vec<SavedReply>,
     /// `None` when nothing was learned.
     pub spam: Option<SpamModel>,
     /// The id and the text of each.
@@ -36,12 +44,14 @@ impl Configuration {
     pub fn read(package: &Package) -> Result<Self, TransferError> {
         let mut settings = None;
         let mut accounts = None;
+        let mut replies = Replies::default();
         let mut spam = None;
         let mut themes = Vec::new();
         for (name, text) in &package.texts {
             match name {
                 PartName::Settings => settings = Some(parse(name, text)?),
                 PartName::Accounts => accounts = Some(parse::<Accounts>(name, text)?.accounts),
+                PartName::Replies => replies = parse(name, text)?,
                 PartName::SpamModel => spam = Some(parse(name, text)?),
                 PartName::Theme(id) => {
                     Theme::parse(id, text).map_err(|error| wrong(name, &error.to_string()))?;
@@ -54,6 +64,7 @@ impl Configuration {
         Ok(Self {
             settings: settings.ok_or_else(missing)?,
             accounts: usable(accounts.ok_or_else(missing)?)?,
+            replies: replies.replies,
             spam: spam.filter(|spam| *spam != SpamModel::default()),
             themes,
         })
@@ -118,6 +129,10 @@ pub(super) fn settings_part(settings: &Settings) -> Result<(PartName, Source), T
 
 pub(super) fn accounts_part(accounts: Vec<Account>) -> Result<(PartName, Source), TransferError> {
     Ok((PartName::Accounts, written(&Accounts { accounts })?))
+}
+
+pub(super) fn replies_part(replies: Vec<SavedReply>) -> Result<(PartName, Source), TransferError> {
+    Ok((PartName::Replies, written(&Replies { replies })?))
 }
 
 pub(super) fn spam_part(model: &SpamModel) -> Result<(PartName, Source), TransferError> {

@@ -10,15 +10,8 @@ use crate::{
     computer::{ALL, Computer},
     hostile::Forged,
     mail::hour,
+    old_files::{self, LAYOUTS},
 };
-
-const LAYOUTS: [&str; 5] = [
-    include_str!("../../migrations/001_first.sql"),
-    include_str!("../../migrations/002_signals.sql"),
-    include_str!("../../migrations/003_drafts.sql"),
-    include_str!("../../migrations/004_jobs_and_quiet.sql"),
-    include_str!("../../migrations/005_writing_and_people.sql"),
-];
 
 const ROWS: &str = "
     INSERT INTO cases(id, party, who, title, account, has_countdown, answer_way, reasons, state,
@@ -32,12 +25,7 @@ const ROWS: &str = "
 fn file_of(layout: usize) -> Forged {
     let mut forged = Forged::new();
     std::fs::remove_file(&forged.work).expect("replaced");
-    let work = Connection::open(&forged.work).expect("a file");
-    work.pragma_update(None, "foreign_keys", false)
-        .expect("set");
-    for change in &LAYOUTS[..layout] {
-        work.execute_batch(change).expect("a layout");
-    }
+    let work = old_files::file_of(&forged.work, layout);
     work.execute_batch(ROWS).expect("rows");
     if (3..5).contains(&layout) {
         let draft =
@@ -45,8 +33,6 @@ fn file_of(layout: usize) -> Forged {
         work.execute("INSERT INTO drafts VALUES(1, 5, ?1)", [draft])
             .expect("a draft");
     }
-    work.pragma_update(None, "user_version", layout as i64)
-        .expect("a version");
     forged.layout = layout as i64;
     forged
 }

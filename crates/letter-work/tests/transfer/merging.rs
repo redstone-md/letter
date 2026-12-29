@@ -9,7 +9,7 @@ use letter_attention::{
 };
 use letter_core::{Address, MessageContent, StorageError};
 use letter_mail::{Correspondence, People};
-use letter_settings::Settings;
+use letter_settings::{SavedReply, Settings};
 use letter_work::{Access, AddedWork, ImportChoices, TransferError};
 
 use crate::{
@@ -227,7 +227,13 @@ fn a_step_that_fails_takes_everything_back() {
     let (here, there) = (Computer::new(), Computer::new());
     there.open_case(1);
     there.add_account("ops@example.com");
+    let reply = SavedReply {
+        name: "Offer".into(),
+        ..SavedReply::default()
+    };
+    there.replies.add(reply).expect("a reply");
     let mut settings = Settings::default();
+    settings.updates.daily = Some(true);
     settings.appearance.narrow_sidebar = true;
     there.export(&settings);
     let before = here.state();

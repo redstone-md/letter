@@ -15,6 +15,7 @@ use crate::{error::WorkError, migrations::Migrations};
 const LEFT_OUT: &[&str] = &[
     "health",
     "mail_counts",
+    "mailbox_space",
     "meta",
     "run_log",
     "signals",

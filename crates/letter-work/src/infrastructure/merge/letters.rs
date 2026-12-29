@@ -1,13 +1,17 @@
 //! Drafts and sent mail. What waited to go out is among the drafts already.
 
 use letter_core::{AccountId, Address};
+use letter_mail::SendPlan;
 use rusqlite::Connection;
 
 use super::{
     AddedWork,
     rows::{Rows, number_new},
 };
-use crate::{error::WorkError, infrastructure::columns::Json};
+use crate::{
+    error::WorkError,
+    infrastructure::{columns::Json, outbox::plan_from},
+};
 
 /// Neither a draft that stands here with the same words, also as a discarded
 /// one, nor a letter that this computer has in its own outbox.
@@ -26,6 +30,8 @@ pub struct QueuedLetter {
     pub recipients: Vec<Address>,
     /// The server may have it already, so sending it again may bring it twice.
     pub may_be_out: bool,
+    /// When it was to go out, "Send later". The draft does not know it.
+    pub plan: Option<SendPlan>,
 }
 
 pub(super) fn merge_letters(work: &Connection, added: &mut AddedWork) -> Result<(), WorkError> {
@@ -63,7 +69,8 @@ pub(super) fn merge_letters(work: &Connection, added: &mut AddedWork) -> Result<
 
 fn queued(work: &Connection) -> Result<Vec<QueuedLetter>, WorkError> {
     let mut statement = work.prepare(
-        "SELECT account, subject, to_whom, cc, bcc, may_be_out FROM stage.drafts d
+        "SELECT account, subject, to_whom, cc, bcc, may_be_out, planned_at, planned_zone
+         FROM stage.drafts d
          JOIN stage.queued q ON q.draft = d.id
          JOIN temp.numbers n ON n.kind = 'drafts' AND n.old = d.id
          ORDER BY d.changed_at, d.id",
@@ -79,6 +86,7 @@ fn queued(work: &Connection) -> Result<Vec<QueuedLetter>, WorkError> {
             subject: row.get("subject")?,
             recipients,
             may_be_out: row.get("may_be_out")?,
+            plan: plan_from(row)?,
         })
     })?;
     Ok(letters.collect::<Result<_, _>>()?)

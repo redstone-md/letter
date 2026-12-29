@@ -10,9 +10,11 @@ mod cases;
 mod decisions;
 mod jobs;
 mod letters;
+mod newsletters;
 mod people;
 mod rows;
 mod senders;
+mod views;
 
 use std::path::Path;
 
@@ -21,7 +23,8 @@ use rusqlite::{Connection, Transaction, TransactionBehavior};
 pub use self::letters::QueuedLetter;
 use self::{
     cases::merge_cases, decisions::merge_decisions, jobs::merge_jobs, letters::merge_letters,
-    people::merge_people, senders::merge_senders,
+    newsletters::merge_newsletters, people::merge_people, senders::merge_senders,
+    views::merge_views,
 };
 use crate::{error::WorkError, store::WorkStore};
 
@@ -42,6 +45,10 @@ pub struct AddedWork {
     pub drafts: usize,
     /// Letters that were waiting to go out. They are drafts here.
     pub queued: Vec<QueuedLetter>,
+    /// Newsletters the user left or wanted to leave.
+    pub newsletters: usize,
+    /// Searches the user kept.
+    pub views: usize,
 }
 
 impl WorkStore {
@@ -106,6 +113,8 @@ fn merge(work: &Connection) -> Result<AddedWork, WorkError> {
     merge_cases(work, &mut added)?;
     merge_decisions(work, &mut added)?;
     merge_letters(work, &mut added)?;
+    merge_newsletters(work, &mut added)?;
+    merge_views(work, &mut added)?;
     merge_jobs(work)?;
     merge_people(work, &mut added)?;
     rows::forget_numbers(work)?;

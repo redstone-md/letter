@@ -21,6 +21,7 @@ const MEGABYTE: u64 = 1024 * KILOBYTE;
 pub(super) enum PartName {
     Settings,
     Accounts,
+    Replies,
     SpamModel,
     /// By its id, the name of its file without the ending.
     Theme(String),
@@ -32,6 +33,7 @@ impl PartName {
         Some(match entry {
             "settings.toml" => Self::Settings,
             "accounts.toml" => Self::Accounts,
+            "replies.toml" => Self::Replies,
             "spam.toml" => Self::SpamModel,
             "work.sqlite3" => Self::Work,
             _ => Self::theme(entry.strip_prefix("themes/")?.strip_suffix(".toml")?)?,
@@ -56,6 +58,7 @@ impl PartName {
         match self {
             Self::Settings => "settings.toml".into(),
             Self::Accounts => "accounts.toml".into(),
+            Self::Replies => "replies.toml".into(),
             Self::SpamModel => "spam.toml".into(),
             Self::Theme(id) => format!("themes/{id}.toml"),
             Self::Work => "work.sqlite3".into(),
@@ -65,7 +68,7 @@ impl PartName {
     /// Far above what a mailbox of many years holds.
     pub fn largest(&self) -> u64 {
         match self {
-            Self::Settings | Self::Accounts => 4 * MEGABYTE,
+            Self::Settings | Self::Accounts | Self::Replies => 4 * MEGABYTE,
             Self::SpamModel => 64 * MEGABYTE,
             Self::Theme(_) => 256 * KILOBYTE,
             Self::Work => 16 * KILOBYTE * MEGABYTE,
@@ -141,7 +144,7 @@ impl Manifest {
             let name = PartName::parse(&part.name)
                 .filter(|name| !parts.iter().any(|(known, _)| known == name))
                 .ok_or_else(|| TransferError::Damaged("a part with a wrong name".into()))?;
-            if part.size > name.largest() || parts.len() > MOST_THEMES + 4 {
+            if part.size > name.largest() || parts.len() > MOST_THEMES + 5 {
                 return Err(TransferError::TooLarge);
             }
             parts.push((name, part.size));

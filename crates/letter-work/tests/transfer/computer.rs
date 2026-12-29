@@ -5,7 +5,7 @@ use std::{fs, path::PathBuf};
 use chrono::{DateTime, Utc};
 use letter_accounts::{Account, AccountRepository};
 use letter_core::{AppPaths, TomlFile};
-use letter_settings::Settings;
+use letter_settings::{ReplyBook, Settings};
 use letter_work::{
     Exported, Import, ImportChoices, ImportPreview, Imported, Transfer, TransferError, WorkStore,
 };
@@ -19,6 +19,7 @@ pub struct Computer {
     pub paths: AppPaths,
     pub work: WorkStore,
     pub accounts: AccountRepository,
+    pub replies: ReplyBook,
 }
 
 pub const ALL: ImportChoices = ImportChoices {
@@ -37,6 +38,7 @@ impl Computer {
         Self {
             work: work.expect("a store"),
             accounts: AccountRepository::new(paths.accounts_file()),
+            replies: ReplyBook::new(paths.replies_file()),
             paths,
             home,
         }
@@ -46,6 +48,7 @@ impl Computer {
         Transfer {
             work: &self.work,
             accounts: &self.accounts,
+            replies: &self.replies,
             paths: &self.paths,
         }
     }
@@ -123,6 +126,11 @@ impl Computer {
             .into_iter()
             .map(|account| vec![Value::Text(account.address)]);
         state.push(("accounts".into(), accounts.collect()));
+        let replies = self.replies.list().expect("replies").0;
+        let replies = replies
+            .into_iter()
+            .map(|reply| vec![Value::Text(reply.name)]);
+        state.push(("replies".into(), replies.collect()));
         state
     }
 }

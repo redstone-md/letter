@@ -11,8 +11,11 @@ use super::super::{
     columns::{Columns, Json},
     drafts,
     early_drafts::EarlyFields,
+    unsubscribed::leave_unclear,
 };
 use crate::error::WorkError;
+
+const WAS_ON_ITS_WAY: &str = "it was on its way when this computer got the data";
 
 /// Works on a file that `rebuild` made, which nobody else has open.
 pub(crate) struct Letters<'a> {
@@ -64,20 +67,23 @@ impl Letters<'_> {
             // does not come back as a draft.
             "PRAGMA foreign_keys = ON;
              CREATE TABLE queued(draft INTEGER PRIMARY KEY, rfc_id TEXT NOT NULL,
-                 may_be_out INTEGER NOT NULL);
+                 may_be_out INTEGER NOT NULL, planned_at INTEGER, planned_zone TEXT);
              DELETE FROM drafts WHERE id IN (SELECT draft FROM outbox WHERE state = 'sent');
              DELETE FROM outbox WHERE state <> 'sent'
                  AND draft IN (SELECT id FROM drafts WHERE discarded_at IS NOT NULL);
              DELETE FROM drafts WHERE discarded_at IS NOT NULL;
-             INSERT INTO queued SELECT draft, rfc_id, state IN ('sending', 'unclear')
+             INSERT INTO queued SELECT draft, rfc_id, state IN ('sending', 'unclear'),
+                     planned_at, planned_zone
                  FROM outbox WHERE state <> 'sent' AND draft IS NOT NULL;
              UPDATE drafts SET uploaded_at = NULL WHERE id IN (SELECT draft FROM queued);",
         )?;
+        self.bring_wishes_to_rest(now)?;
         for held in self.without_draft()? {
             let (message, account) = (held.id, held.account.clone());
             let id = drafts::insert(self.work, now, &account, None, &held.into_draft())?;
             self.work.execute(
-                "INSERT INTO queued SELECT ?1, rfc_id, state IN ('sending', 'unclear')
+                "INSERT INTO queued SELECT ?1, rfc_id, state IN ('sending', 'unclear'),
+                     planned_at, planned_zone
                  FROM outbox WHERE id = ?2",
                 [id.0, message],
             )?;
@@ -92,6 +98,29 @@ impl Letters<'_> {
              UPDATE jobs SET is_told = 1, is_paused = 0, hold_until = NULL;",
         )?;
         self.adopt_early()
+    }
+
+    /// The other computer still leaves the newsletters it was asked to leave.
+    /// Here nothing goes out before the user says so once more. A letter that was
+    /// written to a list is no draft either: it would be written again.
+    fn bring_wishes_to_rest(&self, now: DateTime<Utc>) -> Result<(), WorkError> {
+        self.work.execute_batch(
+            "CREATE TEMP TABLE to_lists AS
+                 SELECT o.id AS letter, u.id AS wish, o.state IN ('sending', 'unclear') AS may_be_out
+                 FROM unsubscribed u JOIN outbox o ON o.id = u.result ->> '$.written'
+                 WHERE o.state <> 'sent';
+             UPDATE unsubscribed SET state = 'working'
+                 WHERE id IN (SELECT wish FROM to_lists WHERE may_be_out);",
+        )?;
+        leave_unclear(self.work, now, WAS_ON_ITS_WAY)?;
+        self.work.execute_batch(
+            "UPDATE unsubscribed SET state = 'asking', attempts = 0, result = NULL,
+                     ended_at = NULL, wrote_again_at = NULL
+                 WHERE state = 'held' OR id IN (SELECT wish FROM to_lists WHERE NOT may_be_out);
+             DELETE FROM outbox WHERE id IN (SELECT letter FROM to_lists);
+             DROP TABLE to_lists;",
+        )?;
+        Ok(())
     }
 
     fn without_draft(&self) -> Result<Vec<Held>, WorkError> {
@@ -155,7 +184,7 @@ impl Letters<'_> {
 }
 
 /// The last part of a path of any system.
-fn name_in(path: &str) -> String {
+pub(crate) fn name_in(path: &str) -> String {
     let name = path.rsplit(['/', '\\']).next();
     name.unwrap_or_default().to_owned()
 }

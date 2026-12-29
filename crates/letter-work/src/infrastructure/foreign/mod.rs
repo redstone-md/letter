@@ -5,4 +5,7 @@ mod check;
 mod letters;
 mod rebuild;
 
-pub(crate) use self::{letters::Letters, rebuild::rebuild};
+pub(crate) use self::{
+    letters::{Letters, name_in},
+    rebuild::rebuild,
+};

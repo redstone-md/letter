@@ -76,6 +76,22 @@ impl ReplyBook {
         self.change(|replies| Ok(replies.remove(position(replies, name)?)))
     }
 
+    /// Changes many replies at once, or none of them. Returns them as they were
+    /// before, so that the change can be taken back.
+    pub fn change_all(
+        &self,
+        change: impl FnOnce(&mut Vec<SavedReply>),
+    ) -> Result<Vec<SavedReply>, StorageError> {
+        let _writing = self.lock();
+        let mut document = self.read()?.0;
+        let former = document.replies.clone();
+        change(&mut document.replies);
+        if document.replies != former {
+            self.file.save(&document)?;
+        }
+        Ok(former)
+    }
+
     /// Nothing is written when `change` fails.
     fn change<T>(
         &self,

@@ -10,5 +10,8 @@ mod lived_in;
 #[expect(dead_code, reason = "shared with the tests of the ports")]
 mod mail;
 mod merging;
+#[path = "../support/layouts.rs"]
+mod old_files;
 mod round_trip;
 mod together;
+mod writing;

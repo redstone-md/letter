@@ -36,6 +36,7 @@ const SAME: &[&str] = &[
     "people",
     "person_addresses",
     "address_uses",
+    "unsubscribed",
 ];
 
 #[test]
@@ -73,11 +74,22 @@ fn another_computer_gets_the_same_state() {
     );
     assert_eq!(preview.new_themes, ["mine"]);
     assert!(preview.brings_spam_filter && preview.changes_settings);
+    assert_eq!(preview.new_replies, ["Offer"]);
+    assert_eq!(preview.lost_files, ["price list.pdf"]);
     let imported = here.import(&there, ALL);
 
     assert_eq!(imported.work, preview.work);
     assert_eq!((imported.work.cases, imported.work.decisions), (2, 2));
     assert_eq!(imported.work.approvals, 1);
+    assert_eq!((imported.work.newsletters, imported.work.views), (1, 2));
+    let names = |computer: &Computer| {
+        let views = computer.work.views().expect("views").into_iter();
+        views
+            .map(|view| (view.name, view.query))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(names(&here)[0].0, "Talks");
+    assert_eq!(names(&here), names(&there));
     for table in SAME {
         assert_eq!(here.rows(table), there.rows(table), "{table}");
     }
@@ -93,6 +105,12 @@ fn another_computer_gets_the_same_state() {
     let learned = TomlFile::<SpamModel>::new(here.paths.spam_model()).load();
     assert_eq!(learned.expect("a filter"), *spam.model());
 
+    let replies = here.replies.list().expect("replies").0;
+    assert_eq!(replies[0].text, "Dear {name}");
+    assert!(replies[0].files.is_empty(), "a path from elsewhere");
+
+    let again = here.preview(&there);
+    assert!(again.new_replies.is_empty() && again.kept_replies.is_empty());
     let again = here.import(&there, ALL);
     assert_eq!(again.work, AddedWork::default(), "nothing is added twice");
     assert_eq!(again.settings, None);
@@ -197,6 +215,7 @@ fn the_file_holds_no_secret_and_only_its_owner_reads_it() {
         "manifest.json",
         "settings.toml",
         "accounts.toml",
+        "replies.toml",
         "work.sqlite3",
     ];
     assert_eq!(names, expected);

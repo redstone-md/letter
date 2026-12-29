@@ -9,10 +9,10 @@ use letter_attention::{
     Deadline, DecidedBy, MessageKey, ObjectKind, Quote, Reason, ServiceState, Target, TextPrint,
     Topic,
 };
-use letter_core::{AccountId, Address};
+use letter_core::{AccountId, Address, BulkMarks};
 use letter_mail::{
     DraftFileRole, Filing, ItemOutcome, JobOrigin, JobState, MailChange, OutgoingState, SendResult,
-    StepAction, StepState,
+    StepAction, StepState, UnsubscribeResult, UnsubscribeState,
 };
 use rusqlite::{
     Connection, Row,
@@ -27,7 +27,8 @@ use crate::{error::WorkError, infrastructure::early_drafts::EarlyFields};
 
 type Reads = fn(&Row<'_>) -> rusqlite::Result<()>;
 
-/// Every column whose text means something to the program, with its type.
+/// Every column whose text means something to the program, with its type. A view
+/// that nobody can read is no fault: `views` keeps those of newer programs.
 const MEANINGS: &[(&str, &str, Reads)] = &[
     ("access_log", "accounts", reads::<Json<Vec<AccountId>>>),
     ("access_log", "day", reads::<Day>),
@@ -88,6 +89,10 @@ const MEANINGS: &[(&str, &str, Reads)] = &[
     ("texts", "print", reads::<Json<TextPrint>>),
     ("incident_limits", "party", reads::<PartyName>),
     ("incident_limits", "topic", reads::<Word<Topic>>),
+    ("unsubscribed", "marks", reads::<Json<BulkMarks>>),
+    ("unsubscribed", "message", reads::<Key>),
+    ("unsubscribed", "result", reads::<Json<UnsubscribeResult>>),
+    ("unsubscribed", "state", reads::<Word<UnsubscribeState>>),
 ];
 
 /// Questions that have to be answered with nothing.
