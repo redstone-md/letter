@@ -231,7 +231,11 @@ by_after = ["(senast|vid det senaste)"]
 ends = [
   "(inte|ej) ~ efter (den)?", "(löper ut|går ut|upphör|upphöra|avslutas|slutar gälla|slutar|gäller till|utgår|ut) (den|på)?", "(från|från och med|fr o m|fr.o.m|from|med start|med början) (den)?", "(utgångsdatum|slutdatum|giltig till|giltigt till|giltigt t o m|avstängningsdatum) (är|:)? (den)?", "med verkan från (den)?", "med verkan (den)?",
 ]
-called_off = ["(mottaget|mottagen|skapad|skapat|skapades|skickat|skickad|inskickad|utfärdad|registrerad|beställd|genererad|utförd) ~~ kl", "(ränta|saldo|skuld|beräknat|beräknad) per ~~ kr", "(den|på|för) ~~ (är|blir|har blivit|har) ~ (inställ<d>|ställts in|avbokad<a2>|avbokat|flyttad<a2>|flyttat|framflyttad<a2>|flyttats|uppskjut<n>|skjutits upp)", "(den|på) ~~ (ställs|flyttas|skjuts) (in|fram|upp|till)", "(mötet|träffen|lektionen|kursen|matchen|träningen) ~~ (ställs in|inställd|flyttas|utgår)"]
+called_off = [
+  "sedan (i morse|imorse|i dag|idag|i natt|inatt)",
+  "per dagens datum",
+  "(mottaget|mottagen|skapad|skapat|skapades|skickat|skickad|inskickad|utfärdad|registrerad|beställd|genererad|utförd) ~~ kl", "(ränta|saldo|skuld|beräknat|beräknad) per ~~ kr", "(den|på|för) ~~ (är|blir|har blivit|har) ~ (inställ<d>|ställts in|avbokad<a2>|avbokat|flyttad<a2>|flyttat|framflyttad<a2>|flyttats|uppskjut<n>|skjutits upp)", "(den|på) ~~ (ställs|flyttas|skjuts) (in|fram|upp|till)", "(mötet|träffen|lektionen|kursen|matchen|träningen) ~~ (ställs in|inställd|flyttas|utgår)",
+]
 today = ["(idag|i dag|ikväll|i kväll|i eftermiddag|inatt|i förmiddag)", "(under|redan|senast|nu|kl ~) (idag|i dag|ikväll|i kväll|i eftermiddag)", "(före|innan) (lunch|kvällen)", "dagens datum"]
 tomorrow = ["(imorgon|i morgon|imorron|i morron|imorn)", "(imorgon|i morgon|imorron) (bitti|förmiddag|eftermiddag|kväll)", "(före|innan) lunch (imorgon|i morgon)", "morgondagen"]
 after_tomorrow = ["(i övermorgon|övermorgon|iövermorgon)"]
@@ -242,6 +246,8 @@ year_end = ["(slutet|utgången) av (året|detta år|i år)", "(årets slut|årss
 
 # Single words from here on.
 [tokens]
+numbering = ["nr", "nummer", "id"]
+half_to = ["halv"]
 no = ["inte", "ej", "icke", "aldrig", "ingen", "inget", "inga", "ingenting", "utan", "varken", "ingalunda", "inte:"]
 helper = [
   "är", "var", "blir", "blev", "blivit", "bli", "vara", "varit", "har", "hade", "ha", "kommer", "att", "ska", "skall", "kan", "kunde", "ännu", "än", "längre", "automatiskt", "för", "närvarande", "någon", "något", "några", "en", "ett", "den", "det", "de", "din", "ditt", "dina", "er", "ert", "era", "vårt", "av", "vi", "du", "ni", "tillfälligt", "helt", "direkt", "också", "heller", "behöva", "behöver", "som", "nu", "alls", "ens",

@@ -219,6 +219,7 @@ by = [
 ]
 ends = ["(jiskadi|tiskadi|jiskadu|skada|skadiet|jintemm|tintemm|jispiċċa|tispiċċa|jieqaf|tieqaf|terminazzjoni|skadenza|sospensjoni|jinqata'|tinqata'|tħassir) (fi|fil|fit|fis|fid|nhar|mill|mit|mis|mid|minn|f')?", "(minn nhar it|minn nhar il|minn nhar l|minn nhar is|mid data ta'|minn nhar|b'effett mill|b'effett minn|b'effett mit|b'seħħ mill|b'seħħ minn|b'effett mis|bejn il|bejn it|wara l|wara t|wara s|wara d|wara nhar|mill|mit|mis|mid|min|minn|bejn|wara)", "(fid data ta'|nhar il|nhar it|nhar l|nhar is|fi|fil|fit|fis|fid|fin|nhar|f'|il|l|it|is|id|data|dakinhar|għall|għal|għas|għat|għad)"]
 called_off = [
+  "minn (dalgħodu|dal għodu|illum filgħodu|llum filgħodu)",
   "(xi|lil|ebda) ħadd", "ħadd (ma|mhu|mhux)",
   "(ta'|tal|tat|tas|tad|fil|fis|ippjanat<p>|skedat<p>) ~~ (ġie pospost|ġiet posposta|ġew posposti|ġie kkanċellat|ġiet ikkanċellata|ġiet kkanċellata|ġew ikkanċellati|mhux se jsir|mhux se ssir|mhux se jsiru|imħassar|imħassra|posposta|pospost|mressaq|mressqa|imressaq|imressqa)", "(pospost<p>|ikkanċellat<p>|kkanċellat<p>|imħassar|imħassra) ~ (ta'|tal|tat|tas|minn|mill)"]
 today = ["(matul il ġurnata tal lum|il ġurnata tal lum|waranofsinhar tal lum|il lum|dal għodu|dal għaxija|illum stess|dal waranofsinhar|illum|llum|sallum|illejla|llejla|dalgħodu|dalgħaxija)"]
@@ -231,6 +232,8 @@ year_end = ["(l aħħar ta' din is sena|l aħħar tas sena|tmiem din is sena|aħ
 
 # Single words from here on.
 [tokens]
+numbering = ["nru", "numru", "id"]
+half_behind = ["nofs"]
 no = ["ma", "mhux", "mhix", "mhijiex", "mhuwiex", "mhumiex", "mhi", "mhu", "mhuma", "mingħajr", "bla", "ebda", "xejn", "qatt", "lanqas", "ħadd", "hemmx", "għandekx", "għandkomx"]
 helper = [
   "huwa", "hija", "huma", "hu", "hi", "kien", "kienet", "kienu", "kienx", "kinitx", "kinux", "ġiex", "ġietx", "ġewx", "jiġix", "tiġix", "jiġux", "jkunx", "tkunx", "jkunux", "se", "ser", "qed", "jiġi", "tiġi", "jiġu", "ikun", "tkun", "il", "l", "it", "is", "id", "in", "ix", "ir", "xi", "aktar", "iktar", "għadu", "għadha", "ġie", "ġiet", "ġew", "bħalissa", "ta", "tal", "tat", "għandek", "għandkom", "m", "hemm", "hux", "ebda", "awtomatikament", "ammonti", "fatturi", "ħlasijiet",

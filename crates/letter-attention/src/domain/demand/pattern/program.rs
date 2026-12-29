@@ -14,6 +14,8 @@ pub enum Step {
     /// Any word but one of these signs.
     Except(ListId),
     SentenceStart,
+    /// Nothing but signs follows in the sentence.
+    SentenceEnd,
     /// Tries the first way, then the second.
     Fork(u32, u32),
     Jump(u32),
@@ -69,6 +71,19 @@ const PAUSES: [&str; 4] = [",", ":", "#", "-"];
 /// Signs that end a clause.
 const ENDS: [&str; 3] = [",", ":", "-"];
 
+/// How far the gaps of a phrase go.
+#[derive(Debug, Clone, Copy)]
+pub enum Reach<'a> {
+    Sentence,
+    /// To the next comma. For lists that take a warning back: in "we have no
+    /// payment, your debt is" the "no" says nothing about the debt.
+    Clause,
+    /// Also not over these words: "the bill is not paid" is no "bill ~ paid".
+    ClauseUpTo(&'a [WordId]),
+    /// Over commas, but not over these words: "as you asked, we closed it".
+    SentenceUpTo(&'a [WordId]),
+}
+
 pub(super) struct Writer<'a> {
     steps: Vec<Step>,
     lists: &'a mut WordLists,
@@ -78,17 +93,22 @@ pub(super) struct Writer<'a> {
 }
 
 impl<'a> Writer<'a> {
-    pub(super) fn new(
-        index: &mut WordIndex,
-        lists: &'a mut WordLists,
-        stays_in_clause: bool,
-    ) -> Self {
-        let mut signs = |signs: &[&str]| {
-            let signs = signs.iter().map(|sign| index.number(Extent::Whole, sign));
-            lists.number(signs.collect())
+    pub(super) fn new(index: &mut WordIndex, lists: &'a mut WordLists, reach: Reach<'_>) -> Self {
+        let mut numbers = |signs: &[&str]| -> Vec<WordId> {
+            let signs = signs.iter();
+            signs
+                .map(|sign| index.number(Extent::Whole, sign))
+                .collect()
         };
-        let pauses = signs(&PAUSES);
-        let ends = stays_in_clause.then(|| signs(&ENDS));
+        let pauses = lists.number(numbers(&PAUSES));
+        let ends = match reach {
+            Reach::Sentence => None,
+            Reach::Clause => Some(lists.number(numbers(&ENDS))),
+            Reach::SentenceUpTo(words) => Some(lists.number(words.to_vec())),
+            Reach::ClauseUpTo(words) => {
+                Some(lists.number([numbers(&ENDS).as_slice(), words].concat()))
+            }
+        };
         Self {
             steps: Vec::new(),
             lists,
@@ -119,6 +139,7 @@ impl<'a> Writer<'a> {
                     may_pause = false;
                 }
                 Part::SentenceStart => self.steps.push(Step::SentenceStart),
+                Part::SentenceEnd => self.steps.push(Step::SentenceEnd),
                 Part::Optional(part) => {
                     self.optional(|writer| writer.word_part(part, may_pause));
                 }
@@ -200,7 +221,7 @@ fn narrow(number: usize) -> u32 {
 }
 
 /// Collects the words when the way consists of nothing but one of them.
-fn single_words(way: &[Part], words: &mut Vec<WordId>) -> bool {
+pub(super) fn single_words(way: &[Part], words: &mut Vec<WordId>) -> bool {
     match way {
         [Part::Word(word)] => words.push(*word),
         [Part::Set(set)] => return single_words(std::slice::from_ref(&**set), words),

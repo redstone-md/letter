@@ -95,13 +95,19 @@ impl<'a> Reader<'a> {
         for index in 0..self.hits.text.sentences() {
             let sentence = self.hits.text.sentence(index);
             let mut at = sentence.start;
+            let mut passed = usize::MAX;
             while at < sentence.end {
                 let Some((lead, meaning, words)) = self.read(at, sentence.end) else {
                     at += 1;
                     continue;
                 };
+                // "Tomorrow evening" is one time and not also this evening.
+                let is_part = at == passed && lead == Lead::None && self.is_today(&meaning);
                 at = words.last + 1;
-                visit(lead, meaning, words);
+                passed = at;
+                if !is_part {
+                    visit(lead, meaning, words);
+                }
             }
         }
     }
@@ -116,6 +122,7 @@ impl<'a> Reader<'a> {
         found.extend(
             now.into_iter()
                 .filter(|words| context.belongs_to_sentence(*words))
+                .filter(|words| !self.names_a_day(words.last + 1))
                 .map(|words| Found {
                     words,
                     at: self.clock.from,
@@ -125,6 +132,20 @@ impl<'a> Reader<'a> {
                 }),
         );
         found
+    }
+
+    fn is_today(&self, meaning: &Meaning) -> bool {
+        matches!(meaning, Meaning::Day(day) if day.date == self.clock.today())
+    }
+
+    /// "At once tomorrow morning": the day behind the words is the one meant.
+    fn names_a_day(&self, at: usize) -> bool {
+        let day = self.day(at, Lead::None).map(|(meaning, _)| meaning);
+        day.is_some_and(|day| match day {
+            Meaning::Day(day) => day.date > self.clock.today(),
+            Meaning::Moment { at, .. } => at > self.clock.from,
+            Meaning::Span(_) => false,
+        })
     }
 
     /// Reads whatever stands for a time at word `at`.
@@ -198,7 +219,7 @@ impl<'a> Reader<'a> {
         if within.is_none() && left.is_none() && by.is_none() {
             return None;
         }
-        let lead = text.word(at.checked_sub(1)?);
+        let lead = at.checked_sub(1).and_then(|before| text.word(before));
         // "Overdue by 30 days" and "for 30 days" are no deadlines.
         if within.is_none() && lead.is_some_and(|word| self.words.not_by.has(word)) {
             return None;

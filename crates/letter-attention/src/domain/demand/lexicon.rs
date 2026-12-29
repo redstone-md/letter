@@ -80,7 +80,13 @@ impl Lexicon {
     pub fn read(&self, text: &Text) -> Vec<Reading> {
         self.packs
             .iter()
-            .map(|pack| pack.matcher.read(text))
+            .map(|pack| {
+                let mut reading = pack.matcher.read(text);
+                if self.packs.len() > 1 {
+                    reading.count(text, |word| pack.is_common(word));
+                }
+                reading
+            })
             .collect()
     }
 
@@ -89,8 +95,8 @@ impl Lexicon {
         self.find_accepted(topic, text, |_| true)
     }
 
-    /// As `find`, but a refused place does not hide another one that begins
-    /// inside it.
+    /// As `find`, but a refused place hides neither a shorter phrase at the same
+    /// word nor another one that begins inside it.
     pub fn find_accepted(
         &self,
         topic: Topic,
@@ -98,12 +104,9 @@ impl Lexicon {
         accepts: impl Fn(Span) -> bool,
     ) -> Vec<Span> {
         let mut spans = Vec::new();
-        self.each(topic, text, |span| {
-            let is_accepted = accepts(span);
-            if is_accepted {
-                spans.push(span);
-            }
-            Next::After(if is_accepted { span.last } else { span.first })
+        self.each(topic, text, accepts, |span| {
+            spans.push(span);
+            true
         });
         spans
     }
@@ -118,10 +121,15 @@ impl Lexicon {
     /// Whether one of the phrases stands anywhere.
     pub fn has(&self, topic: Topic, text: &Text) -> bool {
         let mut is_found = false;
-        self.each(topic, text, |_| {
-            is_found = true;
-            Next::Stop
-        });
+        self.each(
+            topic,
+            text,
+            |_| true,
+            |_| {
+                is_found = true;
+                false
+            },
+        );
         is_found
     }
 
@@ -132,9 +140,36 @@ impl Lexicon {
         pack.head.trust == Trust::Full || !lowers
     }
 
-    /// Shows `visit` the phrase at every word where one begins. Of several,
-    /// also from different packs, the longest one counts.
-    fn each(&self, topic: Topic, text: &Text, mut visit: impl FnMut(Span) -> Next) {
+    /// Whether a sentence may be in the language of a pack. "Kod" is a code in
+    /// Czech and "at" in Croatian, so a request or a word that takes something
+    /// back counts only where no other language knows more of the sentence. For
+    /// other words a little is enough, and English terms stand everywhere.
+    fn is_own_sentence(pack: &Pack, topic: Topic, known: usize, most: usize) -> bool {
+        let is_partial = pack.head.trust == Trust::Partial;
+        if topic.lowers() || topic == Topic::Request && is_partial {
+            known >= most
+        } else if topic == Topic::Request {
+            // Full packs have been measured with the requests they find.
+            known * 3 >= most * 2
+        } else {
+            pack.language == Language::English || known * 4 >= most
+        }
+    }
+
+    /// Shows `visit` the accepted phrase at every word where one begins, until
+    /// it wants no more. Of several, also from different packs, the longest one
+    /// counts.
+    fn each(
+        &self,
+        topic: Topic,
+        text: &Text,
+        accepts: impl Fn(Span) -> bool,
+        mut visit: impl FnMut(Span) -> bool,
+    ) {
+        let most = |sentence: usize| {
+            let known = text.readings(self).iter();
+            known.map(|reading| reading.known(sentence)).max()
+        };
         let mut open = Vec::new();
         let mut packs: Vec<Places<'_>> = self
             .packs
@@ -150,17 +185,25 @@ impl Lexicon {
             .min()
         {
             let first = at as usize;
+            let sentence = text.tokens()[first].sentence;
+            let most = most(sentence).unwrap_or_default();
             let mut best: Option<Hit> = None;
             for (pack, reading, places) in &mut packs {
                 let own = places.partition_point(|(token, _)| *token == at);
                 let (here, later) = places.split_at(own);
                 *places = later;
+                if here.is_empty()
+                    || !Self::is_own_sentence(pack, topic, reading.known(sentence), most)
+                {
+                    continue;
+                }
                 let phrases = here.iter().map(|(_, phrase)| *phrase);
-                let hit = pack
-                    .matcher
-                    .at(topic, text, reading, first, phrases, &mut open);
+                let accepts = |span| accepts(span);
+                let hit =
+                    pack.matcher
+                        .at((topic, first), text, reading, phrases, accepts, &mut open);
                 if let Some(hit) = hit
-                    && best.is_none_or(|best| hit.length > best.length)
+                    && best.is_none_or(|best| (hit.end, hit.length) > (best.end, best.length))
                 {
                     best = Some(hit);
                 }
@@ -168,13 +211,10 @@ impl Lexicon {
             let Some(hit) = best else {
                 continue;
             };
-            let next = visit(Span {
-                first,
-                last: hit.end - 1,
-            });
-            let Next::After(last) = next else {
+            let last = hit.end - 1;
+            if !visit(Span { first, last }) {
                 return;
-            };
+            }
             for (_, _, places) in &mut packs {
                 let passed = places.partition_point(|(token, _)| *token as usize <= last);
                 *places = &places[passed..];
@@ -193,10 +233,4 @@ fn order_of(packs: &[Arc<Pack>], likely: &[Language]) -> DateOrder {
         Some(first) if orders.all(|order| order == first) => first,
         _ => DateOrder::MonthOrDay,
     }
-}
-
-/// Where the search goes on.
-enum Next {
-    After(usize),
-    Stop,
 }

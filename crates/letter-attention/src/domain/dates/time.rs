@@ -1,5 +1,7 @@
 //! "17:00", "5 pm", "18 часов", with a time zone or without.
 
+mod half;
+
 use chrono::{FixedOffset, NaiveTime};
 
 use super::clock::Time;
@@ -36,6 +38,9 @@ pub fn time_at(
     is_expected: bool,
 ) -> Option<(Time, usize)> {
     let word = text.word(at)?;
+    if let Some(found) = is_expected.then(|| half::led(text, words, at)).flatten() {
+        return Some(found);
+    }
     let next = text.word(at + 1);
     let is_hour = |word: Option<&str>| word.is_some_and(|word| words.hour.has(word));
     let half = |word: Option<&str>| {
@@ -53,6 +58,9 @@ pub fn time_at(
     });
     let (of_day, mut end) = match split {
         None if words.noon.has(word) => (NaiveTime::from_hms_opt(12, 0, 0)?, at + 1),
+        None if is_expected && half::behind(text, words, at).is_some() => {
+            half::behind(text, words, at)?
+        }
         Some((hour, minutes)) => {
             let minutes = minutes.get(..2).filter(|_| !minutes[2..].contains('.'))?;
             let end = if is_hour(next) { at + 2 } else { at + 1 };

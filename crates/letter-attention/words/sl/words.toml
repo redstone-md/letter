@@ -259,7 +259,11 @@ ends = [
   "(v|to)? (ponedeljek|torek|sredo|četrtek|petek|soboto|nedeljo) (,)? (dne)?",
   "(najem*|pogodb*|storitev|storitve|račun*|stanovanj*) (vam|ti)? po", "(preneha|prenehajo|prenehala|prenehal) (veljati|delovati)", "(ne bo|ni) več (veljav*|v veljavi)",
   "od", "z", "z dnem", "s", "s dnem", "dne", "z dne", "poteče", "poteče dne", "preneha", "od dne", "potekla", "potekel", "potekle", "izteče", "se izteče"]
-called_off = ["{trip} ~~ (odpade|odpadel|odpadla|odpadlo|odpovedan*|preklican*|prestavljen*)", "(dne|v|za) ~~ (odpade|odpadel|odpadla|odpadlo|odpovedan*|preklican*|prestavljen*)"]
+called_off = [
+  "od (davi|danes zjutraj|jutra|današnjega jutra)",
+  "na današnji dan",
+  "{trip} ~~ (odpade|odpadel|odpadla|odpadlo|odpovedan*|preklican*|prestavljen*)", "(dne|v|za) ~~ (odpade|odpadel|odpadla|odpadlo|odpovedan*|preklican*|prestavljen*)",
+]
 today = ["danes", "še danes", "današnjega dne", "današnji dan", "danes (zvečer|popoldne|dopoldne)", "nocoj"]
 tomorrow = ["jutri", "jutrišnjega dne", "jutrišnji dan", "jutri (zjutraj|zvečer|popoldne|dopoldne)"]
 after_tomorrow = ["pojutrišnjem"]
@@ -270,6 +274,12 @@ year_end = ["(konca|koncem|konec) (tega|tekočega)? leta"]
 
 # Single words from here on.
 [tokens]
+numbering = ["št", "številka", "id"]
+half_to = ["pol"]
+hours = [
+  "enih|ene", "dveh", "treh", "štirih", "petih", "šestih", "sedmih", "osmih", "devetih",
+  "desetih", "enajstih", "dvanajstih",
+]
 no = ["ne", "ni", "niso", "nismo", "nisem", "niste", "nista", "nikoli", "brez", "noben*", "nihče", "nič", "nimate", "nima", "nimajo"]
 helper = [
   "je", "so", "bo", "bodo", "bomo", "bom", "boste", "bil", "bila", "bilo", "bili", "bile", "biti", "lahko", "še", "samodejno", "začasno", "k", "vam", "ga", "jih", "jo", "bi", "treba", "potrebno", "prišlo", "do", "več", "smo", "mogoče",

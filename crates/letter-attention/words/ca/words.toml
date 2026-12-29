@@ -281,7 +281,10 @@ ends = [
   "(a partir|amb efectes|amb efecte|des|des de|a comptar) (del|de|d'|des del|del dia|de l')?", "(caduca|caduquen|caducarà|caducaran|venç|vencen|vencerà|venceran|expira|expirarà|finalitza|finalitzarà|finalitzen|acaba|acabarà|s'acaba|s'acabarà|vençuda|vençut|caducada|caducat|eliminarà|tancarà|suspendrà|tallarà|cancel·larà) (el|l'|la|a|al|el dia|a partir del|dia|del)?", "(data d'efecte|data de baixa|en data|amb data) (de|del|:|el)?", "(suspensió|tall|cancel·lació|tancament|baixa|eliminació) (prevista|previst|programada|programat)? (el|per al|a partir del|:|del)", "el", "el dia",
 ]
 # The day of what will not take place is no deadline.
-called_off = ["(a dia d'|des d'|fins al dia d') (avui|hui)", "des d'aquest matí", "(del|el|de|prevista|previst|per al|de l') ~~ (s'ha|ha estat|queda|s'han|ha sigut|quedarà) ~ (cancel·l<at>|anul·l<at>|ajorn<at>|susp<es>|canvi<at>)", "(cancel·lació|ajornament|anul·lació|canvi) (de|del|de la|dels) ~~ (del|el)"]
+called_off = [
+  "des (d'aquest matí|d'aquesta tarda|d'aquesta nit)",
+  "(a dia d'|des d'|fins al dia d') (avui|hui)", "des d'aquest matí", "(del|el|de|prevista|previst|per al|de l') ~~ (s'ha|ha estat|queda|s'han|ha sigut|quedarà) ~ (cancel·l<at>|anul·l<at>|ajorn<at>|susp<es>|canvi<at>)", "(cancel·lació|ajornament|anul·lació|canvi) (de|del|de la|dels) ~~ (del|el)",
+]
 today = ["(avui|hui|aquesta tarda|aquest vespre|esta vesprada|aquest migdia|avui mateix|hui mateix|aquest horabaixa|al llarg del dia|durant el dia)"]
 tomorrow = ["demà", "demà (al matí|a la tarda|al vespre|mateix|al migdia|a la nit|de matí|de vesprada)", "l'endemà"]
 after_tomorrow = ["(demà passat|passat demà|despús demà)"]
@@ -292,6 +295,8 @@ year_end = ["(final d'any|finals d'any|fi d'any|final de l'any|cap d'any|finals 
 
 # Single words from here on.
 [tokens]
+numbering = ["núm", "número", "n", "id"]
+half_behind = ["mitja"]
 no = ["no", "ni", "cap", "mai", "sense", "res", "tampoc", "ningú"]
 helper = [
   "és", "són", "era", "eren", "està", "estan", "estarà", "serà", "seran", "seria", "sigui", "siguin", "siga", "ser", "estat", "estada", "estats", "estades", "sigut", "ha", "han", "hem", "he", "va", "van", "s", "se", "us", "et", "li", "ens", "encara", "més", "mai", "pas", "un", "una", "uns", "unes", "el", "la", "els", "les", "l", "de", "d", "del", "dels", "seu", "seva", "vostre", "vostra", "vostres", "teu", "teva", "cap", "ara", "actualment", "automàticament", "pot", "poden", "podrà", "queda", "quedarà", "hi", "havia",

@@ -377,6 +377,7 @@ ends = [
   "(od|od dana|s danom|sa danom|počevši od|počev od|s|sa|dana|na dan|prije|s početkom|sa početkom|stupa na snagu|zaključno s danom|vrijedi od|važi do|vrijedi do)", "(ističe|istječe|istekla|istekao|isteklo|prestaje|završava|završavaju|prestaju|ističu|istječu) (dana|na dan)?", "(ročišt*|rasprav*|saslušanj*|pretres*|skupštin*|ispit*|operacij*|zahvat*) ~ (zakazan* za|određen* za|održati|održat će se|održaće se|zakazuje se za) (dana|na dan)?",
 ]
 called_off = [
+  "od (jutros|sinoć|danas ujutro|jutra)",
   # "Pada u nedjelju" tells where a day lies and is no day to act on.
   "(za|dana|zakazan* za|od|u) ~~ (otkazan*|odgođen*|pomaknut*|pomjeren*|odložen*|prebačen*)", "(let|vlak|voz|autobus|trajekt|koncert|predstava|sastanak|termin|trening|izlet) ~~ ~~ ({closed}|odgođen*|odložen*|neće se održati|ne vozi)", "(pada|padaju) ~ (u|na) ~ (ponedjelj*|utork*|utorak|srijed*|četvrt*|petak|petk*|subot*|nedjelj*)", "(ne radimo|zatvoreno|neradni|ne radi) ~~ (siječnj*|januar*|prosinc*|decembar|decembra)", "(u|za) ~~ (ne možemo|nećemo moći|ne mogu) ~ (primiti|održati|doći|stići)",
 ]
@@ -390,6 +391,9 @@ year_end = ["(kraja|kraju|krajem) (ove|tekuće|kalendarske)? godine"]
 
 # Single words from here on.
 [tokens]
+numbering = ["br", "broj", "id"]
+half_to = ["pola"]
+half_behind = ["pol"]
 no = [
   "ne", "nije", "nisu", "nisam", "nismo", "niste", "nisi", "neće", "nećemo", "nećete", "neću", "nećeš", "nema", "nemaju", "nemamo", "nemate", "nemam", "bez", "nikad", "nikada", "niti", "ni", "ništa", "nijed*", "nikak*", "nikoj*", "nemoj*", "umjesto", "nijesu",
 ]

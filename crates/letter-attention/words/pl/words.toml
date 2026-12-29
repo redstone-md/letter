@@ -396,7 +396,11 @@ ends = [
   "(nastąpi|stanie się) (to)? (dnia|w dniu)?", "(ponowimy|podejmiemy|powtórzymy|spróbujemy ponownie|pobierzemy) (ją|to|płatność|próbę|kwotę)?",
   "od", "od dnia", "z dniem", "począwszy od", "(kończy|kończą|skończy|wygasa|wygasają|wygaśnie|upływa|upłynie|mija) (się)? (w|we|dnia|z dniem|z)?", "dnia", "w dniu", "(data|termin) (wygaśnięcia|zakończenia|ważności|wyłączenia|usunięcia|odłączenia|zamknięcia|blokady)", "traci ważność", "straci ważność", "już",
 ]
-called_off = ["do (dziś|dzisiaj|dnia dzisiejszego|dziś dnia|tej pory) ~ (nie|brak)", "(pociąg|lot|rejs|autobus|wizyta|kurs|spotkanie|rezerwacja|termin|koncert|zajęcia|lekcja|zabieg|badanie|konsultacja) ~~ (odwołan*|anulowan*|przełożon*|przeniesion*|nie kursuje|nie odbędzie|nie odbędą)", "(w dniu|na|dnia|zaplanowan* na) ~~ (odwołan*|anulowan*|przełożon*|przeniesion*|nie odbędzie)"]
+called_off = [
+  "od (rana|dziś rana|dzisiaj rana|samego rana|dzisiejszego ranka)",
+  "na dzień dzisiejszy",
+  "do (dziś|dzisiaj|dnia dzisiejszego|dziś dnia|tej pory) ~ (nie|brak)", "(pociąg|lot|rejs|autobus|wizyta|kurs|spotkanie|rezerwacja|termin|koncert|zajęcia|lekcja|zabieg|badanie|konsultacja) ~~ (odwołan*|anulowan*|przełożon*|przeniesion*|nie kursuje|nie odbędzie|nie odbędą)", "(w dniu|na|dnia|zaplanowan* na) ~~ (odwołan*|anulowan*|przełożon*|przeniesion*|nie odbędzie)",
+]
 today = ["wieczora", "dziś", "dzisiaj", "dzisiejsz* (dnia|wieczoru|popołudnia)", "(jeszcze)? (dziś|dzisiaj) (wieczorem|po południu|rano|w nocy|w południe)"]
 tomorrow = ["jutro (rano|wieczorem|po południu|w południe|w ciągu dnia|z rana)?", "jutra", "jutrzejsz* (dnia|wieczoru|ranka)"]
 after_tomorrow = ["pojutrze", "pojutrza"]
@@ -407,6 +411,12 @@ year_end = ["(końca|koniec|końcem) (tego|bieżącego|obecnego)? roku"]
 
 # Single words from here on.
 [tokens]
+numbering = ["nr", "numer", "id"]
+half_to = ["wpół"]
+hours = [
+  "pierwszej", "drugiej", "trzeciej", "czwartej", "piątej", "szóstej", "siódmej", "ósmej",
+  "dziewiątej", "dziesiątej", "jedenastej", "dwunastej",
+]
 no = ["nie", "bez", "brak", "żaden", "żadn*", "nigdy", "nic", "ani"]
 helper = [
   "jest", "są", "będzie", "będą", "zostanie", "zostaną", "został", "została", "zostało", "zostały", "był", "była", "było", "były", "być", "może", "mogą", "ma", "mają", "zostać", "się", "już", "jeszcze", "nam", "ci", "pana", "pani", "państwa", "żadnych", "żadnej", "automatycznie",

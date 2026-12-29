@@ -73,6 +73,11 @@ within = ["do", "během", "ve lhůtě (do)?", "v průběhu", "za", "nejpozději 
 left = ["na (odpověď|úhradu|zaplacení|doložení|vyjádření)", "od (doručení|obdržení|data)"]
 by = ["do", "nejpozději do", "nejpozději", "nejpozději dne", "termín", "splatn* (faktury|platby|zálohy|částky|pojistného)? (je|do|dne|ke dni|nejpozději)?", "splatná", "splatný", "splatné", "splatnost do", "splatnost dne", "datum splatnosti", "den splatnosti", "termín odevzdání", "deadline", "poslední den", "lhůta do", "termín do", "termín je", "na", "nejpozději {answered}", "splatno", "splatného", "splatnou", "uzávěrka", "uzávěrka je", "termín (úhrady|platby|splatnosti)", "úhrada do"]
 ends = ["od", "před", "k", "ke", "počínaje", "dnem", "ke dni", "s účinností od"]
+called_off = [
+  "od (dnešního)? rána",
+  "k dnešnímu dni",
+  "ke dnešku",
+]
 today = ["dnes", "dneska", "dnešního dne", "dnešního večera", "večera"]
 tomorrow = ["zítra", "zítřka", "zítřku", "zítřejšího dne"]
 after_tomorrow = ["pozítří", "pozítřka"]
@@ -83,6 +88,12 @@ year_end = ["(konce|koncem|konci) (tohoto)? roku"]
 
 # Single words from here on.
 [tokens]
+numbering = ["č", "číslo", "nr"]
+half_to = ["půl"]
+hours = [
+  "jedné", "druhé", "třetí", "čtvrté", "páté", "šesté", "sedmé", "osmé", "deváté", "desáté",
+  "jedenácté", "dvanácté",
+]
 no = ["ne", "není", "nejsou", "nebude", "nebudou", "nebyl", "nebyla", "nebylo", "nebyly", "nemůže", "nemohou", "nikdy", "bez", "žádné", "žádný", "žádná", "nemá", "nesmí", "nedojde", "nehrozí"]
 helper = ["bude", "budou", "byl", "byla", "bylo", "byly", "být", "je", "jsou", "může", "mohou", "ještě", "zatím", "automaticky", "dočasně", "k", "ke", "se", "vám", "už", "nijak", "zcela"]
 small = ["my", "vy", "náš", "naše", "naši", "váš*", "nám", "vás", "jsme", "jste", "a", "i", "ale", "tak", "nyní", "již", "teď", "s", "si", "jako", "číslo", "stav", "tento", "tato", "toto", "v", "ve", "na", "dne", "námi"]

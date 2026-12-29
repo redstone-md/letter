@@ -459,6 +459,7 @@ other = [
   "maršrut<n>", "turg<n>", "treniruot<n>", "būrel<n>", "parod<n>", "zoom", "užsiėmim<n>",
 ]
 not_needed = [
+  "(skolų|skolos|baudų) (nėra|neturite) $",
   "(užklaus<n>|kreipin<n>|biliet<n>|ticket) (nr)? (yra|buvo|sėkmingai|išspręsta ir|išspręstas ir|buvo sėkmingai)? (uždaryt<p>|išspręst<p>)",
   "išspręst<p> ir uždaryt<p>", "(uždarėme|uždarome) ~ (užklaus<n>|kreipin<n>|ticket)", "metrologin<n> patikr<n> ~",
   "(terminas|terminą) (yra|buvo|jums|automatiškai|jums automatiškai)? (pratęst<p>|pratęsėme|pratęsiame)", "(pratęst<p>|pratęsėme) (jūsų|jums|tavo|tau)? (terminas|terminą)",
@@ -712,6 +713,7 @@ ends = [
   "po",
 ]
 called_off = [
+  "nuo (šio ryto|šiandien ryto|ryto|šiandienos ryto|paties ryto)",
   "(numatyt<p>|suplanuot<p>|vykti|nuo|turėjęs vykti) ~~ (atšaukt<p>|perkelt<p>|neįvyks|atšaukiam<p>|perkeliam<p>|nukelt<p>)",
   "(susirinkim<n>|susitikim<n>|užsiėmim<n>|vizit<n>|rengin<n>|koncert<n>|pamok<n>) ~~ (atšaukt<p>|perkelt<p>|neįvyks|nevyks|nukelt<p>)",
 ]
@@ -731,6 +733,12 @@ year_end = ["metų (pabaigos|pabaigoje|pabaiga|galo|gale)"]
 
 # Single words from here on.
 [tokens]
+numbering = ["nr", "numeris", "id"]
+half_to = ["pusė"]
+hours = [
+  "pirmos|vienos", "antros|dviejų", "trijų|trečios", "keturių", "penkių", "šešių", "septynių",
+  "aštuonių", "devynių", "dešimties|dešimt", "vienuolikos", "dvylikos",
+]
 no = [
   "ne", "nėra", "nebus", "nebuvo", "nebūtų", "nebūti", "niekada", "be", "nesame", "nesate", "nesu", "niekas", "nieko",
   "joks", "jokia", "jokių", "jokie", "nei", "nebėra", "nebūsite",

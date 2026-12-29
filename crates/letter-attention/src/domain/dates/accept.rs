@@ -93,10 +93,15 @@ impl<'a> Context<'a> {
         }
     }
 
+    /// "In time" is no span of an hour, whatever "time" means in Danish.
+    pub fn is_called_off(&self, date: Span) -> bool {
+        self.called_off.iter().any(|event| event.overlaps(date))
+    }
+
     /// The demand, request or loss that `date` belongs to.
     pub fn anchor(&self, date: Span, manner: Manner) -> Option<Anchor> {
         let is_plain = matches!(manner, Manner::Plain | Manner::Spoken);
-        if is_plain && self.called_off.iter().any(|event| event.overlaps(date)) {
+        if is_plain && self.is_called_off(date) {
             return None;
         }
         let sentence = self.hits.text.sentence_of(date);

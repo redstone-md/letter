@@ -105,7 +105,7 @@ act = [
   "seadistage", "tunnistage", "märkige", "märkida", "laenata", "minna", "minema", "koristada", "koristage",
 ]
 do = [
-  "vasta", "maksa", "tasu", "saada", "edasta", "esita", "kinnita", "tagasta", "täida", "allkirjasta", "helista", "teata", "anna",
+  "vasta", "maksa", "tasu", "saada", "edasta", "esita", "kinnita", "tagasta", "täida", "allkirjasta", "helista", "teata", "anna (mulle|meile|talle|neile|see|need|teada|mõista|oma|vastus|nõusolek|allkiri|number)",
   "ütle", "kontrolli", "uuenda", "pikenda", "logi", "broneeri", "vali", "võta", "too", "tule", "vaata", "loe", "kirjuta",
   "lisa", "paranda", "muuda", "vaheta", "eemalda", "registreeri", "telli", "osta", "lae", "täpsusta", "otsusta", "pane", "jäta",
   "aita", "mõtle", "küsi", "räägi", "leia", "hoia", "korista", "kanna", "ära unusta", "ärge unustage", "viska", "pea", "selgita",
@@ -246,6 +246,7 @@ other = [
   "kliinik*", "vastuvõtt", "buss*", "peatus", "tramm*", "mänguväljak*", "häire", "häired", "katse", "katsed", "bot", "lahtiolekuaeg*", "lahtiolekuaja*", "partii", "vanad",
 ]
 not_needed = [
+  "(võlgnevusi|võlgnevust|võlgu|trahve|trahvi) (ei ole|pole) $",
   "(ei|pole) (ole)? (vaja|tarvis|vajalik|vajalikud|kohustuslik|pruugi) ~", "(te ei|sa ei|teie ei|sina ei|ei) (pea|vaja) ~", "(midagi|tegutsema|vastama|maksma) ~ ei (ole)? (pea|vaja)", "ei (nõua|eelda|vaja) ~ (tegevus*|tegutsemi*|toimingu*|midagi|teie)", "(kui|juhul kui) ~~ (juba|vahepeal) ~~ (tasunud|maksnud|tasutud|makstud|vastanud|teinud|esitanud|tagastanud) ~", "(meeldetuletus|teade|kiri) ~ (alusetu|tähelepanuta|pole enam aktuaalne)", "(võite|võid|saate|saad|võib) (igal ajal|alati|soovi korral|ka|tasuta|vabalt|ise|muidugi) ~", "(võite|võid|saate|saad) ~ (tühistada|lõpetada|üles öelda|loobuda|muuta|kustutada) ~ (igal ajal|tasuta|uudiskir*|tellimuse|seade*|ise|iseteenindus*)",
   "(tühistada|lõpetada|loobuda) ~ (igal ajal|tasuta)", "(ärge|ära) (vastake|vasta) ~", "(teadmiseks|ainult teadmiseks|info teadmiseks|teile teadmiseks|lihtsalt teadmiseks)", "ei (mõjuta|muutu|muuda) ~", "ilma (katkestusteta|kohustusteta|lisatasuta|muudatusteta)", "ei ~ (suleta|blokeerita|peatata|kustutata|tühistata|lõpetata|katkestata)", "(ei|pole) ~ (suletud|blokeeritud|peatatud|kustutatud|tühistatud|katkestatud)", "(on) (nüüd)? (taas|jälle|uuesti|tavapäraselt) avatud", "(on) (nüüd)? (taas|jälle|endiselt|tavapäraselt|uuesti) (täielikult)? (kättesaadav*|saadaval|kasutatav*)", "(taas|jälle|endiselt|tavapäraselt|uuesti) (töötab|töötavad|kehtib)", "(töötab|töötavad|kehtib) (nüüd)? (taas|jälle|endiselt|tavapäraselt|uuesti)", "(0|null|ühtegi) ~ (ebaõnnestu*|viga|vigu)",
   "(teil|sul) ~ (pole|ei ole) (võlgnevus*|võlgu|tasumata)", "(arve|makse|võlg|üür) (on)? (nüüd|juba|täielikult)? (tasutud|makstud|laekunud|korras)", "(võlgnevusi|trahve|viiviseid) (ei ole|pole) (ja|ega|teil|sul|hetkel)", "tasumata arveid (ei ole|pole)", "(palun|palume) (arvestage|arvestada|pange tähele|vabandust|vabandage) (et)?", "(palun|palume) ~ mitte (vastata|vastake|saata|helistada|kirjutada)", "(pange tähele|pane tähele|arvestage) (et)?", "(tere tulemast|nautige|naudi|tutvuge|tutvu|loe lähemalt|loe edasi|vaata lähemalt|vaata lisaks) ~", "(hoidke|hoia) ~ alles", "(lühiajali*|lühike*|lühikesed) ~ (katkestus*|häire*)",
@@ -312,7 +313,10 @@ by = [
 ]
 by_after = ["(ni|ks)", "ks", "paiku"]
 ends = ["(lõpeb|lõppeb|aegub|kehtib|kehtib kuni|lõpevad|lõppevad|aeguvad|sulgub|kustub)", "alates", "(lõppkuupäev|aegumiskuupäev|kehtivuse lõpp) (on|:)?", "(suletakse|blokeeritakse|peatatakse|katkestatakse|kustutatakse|tühistatakse|lõpetatakse|lukustatakse)", "seisuga"]
-called_off = ["(toimuv|toimuma|kavandatud|planeeritud|plaanitud|kokku lepitud|kohtumine|koosolek|trenn|treening|tund|üritus|lend|kontsert) ~~ (jääb ära|jäävad ära|on tühistatud|tühistatakse|tühistatud|on edasi lükatud|lükkub edasi|lükati edasi|ei toimu)", "(jääb ära|jäävad ära|ei toimu|lükkub edasi|on tühistatud) ~~ (kohtumine|koosolek|trenn|treening|tund|üritus|kontsert|toimuv*)"]
+called_off = [
+  "(täna|tänasest)? hommikust (saadik|alates|peale)?",
+  "(toimuv|toimuma|kavandatud|planeeritud|plaanitud|kokku lepitud|kohtumine|koosolek|trenn|treening|tund|üritus|lend|kontsert) ~~ (jääb ära|jäävad ära|on tühistatud|tühistatakse|tühistatud|on edasi lükatud|lükkub edasi|lükati edasi|ei toimu)", "(jääb ära|jäävad ära|ei toimu|lükkub edasi|on tühistatud) ~~ (kohtumine|koosolek|trenn|treening|tund|üritus|kontsert|toimuv*)",
+]
 today = ["täna", "(veel|juba|kohe) täna", "täna (õhtul|hommikul|õhtuks|pärastlõunal|päeva jooksul|õhtuni)", "(tänaseks|tänase päeva jooksul|õhtuks)"]
 tomorrow = ["(homme|homseks|homseni|homse)", "homme (hommikul|hommikuks|õhtul|õhtuks|pärastlõunal|lõunaks|päeval)", "homse (päeva jooksul|hommikuks|õhtuks|päeva lõpuks)"]
 after_tomorrow = ["(ülehomme|ülehomseks|ülehomseni)"]
@@ -323,6 +327,15 @@ year_end = ["(aasta|selle aasta|käesoleva aasta) (lõpuks|lõpuni|lõpus|lõpul
 
 # Single words from here on.
 [tokens]
+numbering = ["nr", "number", "id"]
+half_to = ["pool", "poole"]
+hours = [
+  "üks|ühe|üheks|üheni", "kaks|kahe|kaheks|kaheni", "kolm|kolme|kolmeks|kolmeni",
+  "neli|nelja|neljaks|neljani", "viis|viie|viieks|viieni", "kuus|kuue|kuueks|kuueni",
+  "seitse|seitsme|seitsmeks|seitsmeni", "kaheksa|kaheksaks|kaheksani", "üheksa|üheksaks|üheksani",
+  "kümme|kümne|kümneks|kümneni", "üksteist|üheteist|üheteistkümne|üheteistkümneks",
+  "kaksteist|kaheteist|kaheteistkümne|kaheteistkümneks",
+]
 no = ["ei", "pole", "polnud", "mitte", "ära", "ärge", "ilma", "ega", "poleks", "ärgu"]
 helper = [
   "ole", "olnud", "oleks", "olema", "olla", "saa", "saada", "veel", "enam", "automaatselt", "kunagi", "kuidagi", "praegu", "hetkel", "siiski", "nüüd", "kohe", "seni", "siiani", "vahepeal", "kavatseta", "tohi", "peaks", "otseselt", "seda", "neid", "midagi", "tegelikult",

@@ -307,7 +307,10 @@ by = [
   "bis", "bis (den|de|e|spéitstens|spéitstens den|spéitstens de|zum|inklusiv|allerspéitstens|zou)", "spéitstens", "(spéitstens|spetstens|speitstens|spéitestens) (den|de|bis|bis den|bis de|um|e|en|am)?", "bis (en|spetstens|speitstens|spéitestens|bannen)", "(allerspéitstens|allerleschtens|am spéitsten)", "(viru|virum|virun|virun dem|virun den|nach virum|nach viru|viru dem|virdrun)", "(fälleg|ze bezuelen|bezuelbar) (den|de|bis|bis den|bis de|um|ass)?", "(frist|délai|deadline|échéance|echeance|umeldeschluss|zuelungsziel|dernier délai|leschten délai|recoursfrist) (ass den|ass de|bis|bis den|bis de|:|den|de)?", "(leschten|leschte|lescht|spéitsten) ~ (dag|termin|délai) (ass|:|den|de|ass den|ass de)?", "net méi spéit (wéi|ewéi) (den|de)?", "bis an mat",
 ]
 ends = ["(leeft|lafen|lafe|endegt|endet|verfält|expiréiert) (den|de|um|am)", "mat wierkung (vum|zum)", "(oflafdatum|enddatum|verfallsdatum)", "(vum|zum|um|den|de)", "(mat effet|à partir) (vum|du)"]
-called_off = ["(den|um|vum|fir) ~~ (fält|falen|fale) ~ (aus|ewech)", "(den|um|vum|fir) ~~ (ofgesot|annuléiert|verréckelt|verluecht|reportéiert)"]
+called_off = [
+  "(zënter|säit|zanter) (haut|haut de moien|de moien|haut moien)",
+  "(den|um|vum|fir) ~~ (fält|falen|fale) ~ (aus|ewech)", "(den|um|vum|fir) ~~ (ofgesot|annuléiert|verréckelt|verluecht|reportéiert)",
+]
 today = [
   "haut", "haut nach", "(haut|nach haut) (den owend|de mëtteg|de moien|muergen|nomëtteg|den nomëtteg|nach|an der nuecht)", "nach haut", "den owend", "haut den owend",
   "(haut|haut de) (moien|mëtteg|nuecht)", "haut den nuecht",
@@ -321,6 +324,8 @@ year_end = ["(enn|um enn) (vum|vun dësem|dëses) joer", "(joresenn|silvester|sy
 
 # Single words from here on.
 [tokens]
+numbering = ["nr", "nummer", "id"]
+half_to = ["hallef"]
 no = ["net", "keen", "kee", "keng", "kengen", "kengem", "kenger", "ni", "nimools", "näischt", "ouni", "weder", "statt", "nit"]
 helper = [
   "gëtt", "ginn", "gi", "gouf", "goufen", "goufe", "ass", "sinn", "si", "war", "waren", "bleift", "nach", "bis", "elo", "automatesch", "aktuell", "en", "e", "eng", "engen", "den", "de", "dat", "d", "der", "dem", "är", "ären", "äre", "ze", "méi", "et", "dovun", "vun", "vum", "eis", "direkt", "och", "huet", "hunn", "hu", "ëmmer", "wannechgelift", "keng", "laanger",

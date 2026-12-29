@@ -19,7 +19,7 @@ use super::{
     rest::Rest,
     tokens::Span,
     topic::Topic,
-    withdrawn::withdraw,
+    withdrawn::{ordered, withdraw},
     zones::{Zone, leaves_a_middle},
 };
 use crate::{
@@ -105,6 +105,7 @@ impl LanguageRules for WordRules {
                 || reports::needs_nothing(lexicon, &zones),
         };
         let mut findings: Vec<Finding> = zones.iter().flat_map(|zone| reading.zone(zone)).collect();
+        ordered(lexicon, &zones, &mut findings);
         findings.extend(reports::faults(lexicon, &zones, reading.is_over));
         findings.extend(short_note(content, &findings));
         findings.extend(answers_in_quote(content));

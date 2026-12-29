@@ -219,7 +219,10 @@ by = [
 ]
 by_after = ["më së voni", "më së largu", "maksimumi"]
 ends = ["(skadon|skadojnë|përfundon|përfundojnë|mbaron|mbarojnë|mbyllet) (më|në|me|më datë|me datë|në datën)?", "duke filluar nga", "me efekt nga", "që nga"]
-called_off = ["(më|për|në|e|i) ~~ (është|janë|u) (anuluar|shtyrë|zhvendosur|anulua|shty|zhvendos|ndryshuar)", "(më|për|në|e) ~~ (nuk do të mbahet|nuk mbahet|anulohet|shtyhet)"]
+called_off = [
+  "(që|që nga|prej) (sot|sot në mëngjes|mëngjesi|mëngjesit|këtë mëngjes|sot paradite)",
+  "(më|për|në|e|i) ~~ (është|janë|u) (anuluar|shtyrë|zhvendosur|anulua|shty|zhvendos|ndryshuar)", "(më|për|në|e) ~~ (nuk do të mbahet|nuk mbahet|anulohet|shtyhet)",
+]
 today = ["sot", "sonte", "sot pasdite", "sot në mbrëmje", "këtë mbrëmje", "sot deri në mbrëmje", "brenda ditës", "brenda ditës së sotme"]
 tomorrow = ["nesër", "nesër (në mëngjes|në mesnatë|në mbrëmje|pasdite|paradite|në drekë)"]
 after_tomorrow = ["pasnesër"]
@@ -230,6 +233,8 @@ year_end = ["fund* (i|të|e) (vitit|këtij viti|sivjet)", "fundvit*"]
 
 # Single words from here on.
 [tokens]
+numbering = ["nr", "numri", "id"]
+half_behind = ["gjysmë", "gjysëm"]
 no = ["nuk", "s", "mos", "pa", "as", "asnjë", "asgjë", "kurrë", "asnjëherë", "jo", "askush"]
 helper = ["është", "janë", "ishte", "ishin", "u", "do", "të", "jetë", "jenë", "qenë", "ka", "kanë", "kemi", "keni", "ende", "akoma", "më", "automatikisht", "aktualisht", "e", "i", "ju", "na", "një", "ta", "t", "mund", "tuaj", "juaj", "dhe", "kam", "ke", "po"]
 small = ["ne", "unë", "ju", "ti", "na", "më", "të", "e", "i", "u", "së", "nga", "për", "dhe", "ose", "por", "që", "si", "tani", "kjo", "ky", "këtë", "këto", "këta", "ato", "ata", "juaj", "tuaj", "jonë", "tonë", "ynë", "im", "ime", "këtu", "pra", "prandaj", "tashmë", "sukses", "nr", "numri", "id", "ora", "orën", "re", "po", "a", "është", "janë", "kemi", "keni", "kam", "ta", "t", "do"]

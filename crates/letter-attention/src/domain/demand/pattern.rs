@@ -19,8 +19,8 @@ use super::{
 
 mod program;
 
-use program::Writer;
-pub use program::{Program, Step, WordLists};
+pub use program::{Program, Reach, Step, WordLists};
+use program::{Writer, single_words};
 
 pub type Sets = BTreeMap<String, Vec<String>>;
 
@@ -47,6 +47,7 @@ pub enum Part {
     Word(WordId),
     Gap(usize),
     SentenceStart,
+    SentenceEnd,
     Choice(Vec<Vec<Part>>),
     Optional(Box<Part>),
     /// A list of `[sets]`, which stands in many phrases.
@@ -65,15 +66,12 @@ pub struct Compiler<'a> {
     pub initials: &'a Initials,
     pub index: &'a mut WordIndex,
     pub lists: &'a mut WordLists,
-    /// A gap stops at a comma. For lists that take a warning back: in "we
-    /// have no payment, your debt is" the "no" says nothing about the debt.
-    pub stays_in_clause: bool,
     /// The sets that were read already.
     pub ready: HashMap<String, Rc<Part>>,
 }
 
 impl Compiler<'_> {
-    pub fn compile(&mut self, pattern: &str) -> Result<Program, PatternError> {
+    pub fn compile(&mut self, pattern: &str, reach: Reach<'_>) -> Result<Program, PatternError> {
         let parts = self.phrase(pattern, 0)?;
         if let [Part::Choice(ways)] = &parts[..]
             && ways
@@ -82,13 +80,25 @@ impl Compiler<'_> {
         {
             return Err(PatternError::BeginsWithGap);
         }
-        let mut writer = Writer::new(self.index, self.lists, self.stays_in_clause);
+        let mut writer = Writer::new(self.index, self.lists, reach);
         writer.write(&parts);
         let program = writer.finish();
         if program.steps.len() > MOST_STEPS {
             return Err(PatternError::TooLong(program.steps.len()));
         }
         Ok(program)
+    }
+
+    /// The numbers of single words, written as in `[tokens]`.
+    pub fn words(&mut self, entries: &[String]) -> Vec<WordId> {
+        let mut words = Vec::new();
+        for entry in entries {
+            // The check of a pack names an entry that cannot be read.
+            if let Ok(parts) = self.phrase(entry, 0) {
+                single_words(&parts, &mut words);
+            }
+        }
+        words
     }
 
     fn phrase(&mut self, pattern: &str, depth: usize) -> Result<Vec<Part>, PatternError> {
@@ -133,6 +143,7 @@ impl Compiler<'_> {
             '~' if signs.next_if_eq(&'~').is_some() => Part::Gap(9),
             '~' => Part::Gap(4),
             '^' => Part::SentenceStart,
+            '$' => Part::SentenceEnd,
             '*' => {
                 let word = letters(None, signs);
                 self.word(Extent::Ending, &word)?
@@ -231,7 +242,7 @@ fn name(signs: &mut Signs<'_>, end: char) -> Result<String, PatternError> {
 
 fn letters(first: Option<char>, signs: &mut Signs<'_>) -> String {
     let mut word = String::from_iter(first);
-    while let Some(sign) = signs.next_if(|sign| !" ()|?*{}<>~-".contains(*sign)) {
+    while let Some(sign) = signs.next_if(|sign| !" ()|?*{}<>~-$".contains(*sign)) {
         word.push(sign);
     }
     word

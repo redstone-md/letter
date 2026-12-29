@@ -86,7 +86,12 @@ impl Topic {
     pub fn takes_back(self) -> bool {
         matches!(
             self,
-            Self::NotNeeded | Self::Disclaimer | Self::Advice | Self::Offer | Self::Courtesy
+            Self::NotNeeded
+                | Self::AsAsked
+                | Self::Disclaimer
+                | Self::Advice
+                | Self::Offer
+                | Self::Courtesy
         )
     }
 
@@ -111,12 +116,7 @@ impl Topic {
         self.takes_back()
             || matches!(
                 self,
-                Self::Other
-                    | Self::AsAsked
-                    | Self::Promise
-                    | Self::ServiceQuestion
-                    | Self::Delivery
-                    | Self::Sale
+                Self::Other | Self::Promise | Self::ServiceQuestion | Self::Delivery | Self::Sale
             )
     }
 

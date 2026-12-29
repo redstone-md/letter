@@ -37,6 +37,9 @@ pub struct Hits<'a> {
     denied: Vec<Span>,
 }
 
+/// How many words behind "renews itself" may still deny it.
+const BEHIND: usize = 3;
+
 impl<'a> Hits<'a> {
     /// `mine` are the names of the user's own servers and addresses.
     pub fn find(lexicon: &'a Lexicon, text: &'a Text, mine: &[Span]) -> Self {
@@ -137,13 +140,13 @@ impl<'a> Hits<'a> {
 }
 
 /// "They expire next month, and auto-renew is on." An expiry is then no loss,
-/// unless a "not" or an "if" stands before the words.
+/// unless a "not" or an "if" says otherwise.
 fn renews_itself(lexicon: &Lexicon, text: &Text) -> bool {
     lexicon.find(Topic::RenewsItself, text).iter().any(|words| {
-        let start = text.sentence(text.sentence_of(*words)).start;
-        let before = start..words.first;
-        let has_no = before
-            .clone()
+        let sentence = text.sentence(text.sentence_of(*words));
+        let before = sentence.start..words.first;
+        // "Auto-renewal is not on", "läuft weiter ... nicht".
+        let has_no = (sentence.start..sentence.end.min(words.last + 1 + BEHIND))
             .filter_map(|index| text.word(index))
             .any(|word| lexicon.vocabulary.no.has(word));
         let conditions = lexicon.find(Topic::Condition, text);

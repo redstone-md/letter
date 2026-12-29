@@ -234,6 +234,8 @@ by = [
 ends = ["(vence|vencem|vence se|caduca|caducam|expira|expiram|vencerá|caducará|expirará|termina|terminará|acaba|acabará|cessa|cessará) (a|em|no dia|dia|no próximo|às|hoje|amanhã|na próxima|na|no)?", "(a partir|desde|com efeito|com efeitos|a contar) (de|do|da|das|de dia|do dia|do próximo|a partir de|a)?", "(vencimento|validade|expiração|corte|suspensão|cancelamento|fim|encerramento) (a|em|:|previst<o> para|agendad<o> para|no dia|dia)"]
 # The day of what will not take place is no deadline. "Segunda" is also "second".
 called_off = [
+  "desde (hoje|esta manhã|esta tarde|hoje de manhã|hoje cedo)",
+  "à data de hoje",
   "semana santa", "(de|do|da|para|dia|no|na) ~~ (foi|foram|fica|ficou|está|será) ~ (cancelad<o>|adiad<o>|suspens<o>|anulad<o>|transferid<o>|remarcad<o>|desmarcad<o>)", "(segunda|quarta|quinta|sexta|terça) (via|parcela|vez|mensagem|chance|tentativa|chamada|prestação|fase|carta|notificação|cobrança|opção|parte|edição|dose|classe|série|geração|circular|convocatória|câmara|vara|turma|secção|seção|instância|avenida|rua|pessoa|metade|lei)", "(em|de|pela) (segunda|primeira) (via|mão|instância|mão)", "(até à data|até a data|à data|até ao dia|na data|com data|a data) de hoje", "(segunda|terça|quarta|quinta|sexta|sábado|domingo) (feira)? (a|e) (quinta|sexta|sábado|domingo)",
   "(foi|fui|está|estive|fomos|estava|cobrado|recebido|enviado|desde) ~ hoje ~ (às|de manhã)",
 ]
@@ -247,6 +249,8 @@ year_end = ["(fim|final|finais) (do|de|deste) ano"]
 
 # Single words from here on.
 [tokens]
+numbering = ["n", "núm", "número", "id"]
+half_behind = ["meia"]
 no = ["não", "sem", "nunca", "jamais", "nenhum", "nenhum<o>", "nada", "nem", "tampouco"]
 helper = ["se", "lhe", "lhes", "te", "vos", "o", "a", "os", "as", "nos", "me", "um", "uma", "foi", "foram", "será", "serão", "ser", "sido", "é", "são", "está", "estão", "estava", "estará", "fica", "ficará", "ficam", "ficou", "vai", "vão", "vamos", "seja", "sejam", "tenha", "tem", "havido", "seu", "sua", "seus", "suas", "teu", "tua", "voss<o>", "noss<o>", "qualquer", "ainda", "já", "mais", "atualmente", "automaticamente", "de", "do", "da", "por", "haverá", "houve", "há", "implica", "sofrerá", "iremos", "ter", "esperam", "espera", "prevê", "preveem"]
 small = ["eu", "tu", "você", "vocês", "nós", "ele", "ela", "eles", "elas", "meu", "minha", "me", "te", "se", "lhe", "vos", "o", "a", "os", "as", "um", "uma", "uns", "umas", "e", "ou", "mas", "também", "que", "como", "de", "do", "da", "dos", "das", "em", "no", "na", "nas", "com", "por", "para", "pelo", "pela", "seu", "sua", "seus", "suas", "teu", "tua", "noss<o>", "voss<o>", "este", "esta", "isto", "estes", "estas", "esse", "essa", "isso", "agora", "aqui", "assim", "já", "então", "muito", "mais", "id", "nº", "número", "re", "sim", "bem", "após", "ao", "aos", "hoje"]

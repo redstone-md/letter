@@ -459,6 +459,9 @@ ends = [
   "(beurkundungstermin|notartermin|verhandlungstermin|gerichtstermin|anhörungstermin|vorstellungsgespräch|räumungstermin|operationstermin|abschalttermin|sperrtermin|kündigungstermin)",
 ]
 called_off = [
+  "seit (heute|heut) (früh|morgen|mittag|nacht|vormittag|nachmittag)?",
+  "stand (heute|heut)",
+  "(heute|heut) (früh|morgen|nacht|vormittag) ~ (passiert|geschehen|gestürzt|verstorben|gestorben|ausgefallen)",
   "(am|für|vom) ~~ (fällt|fallen|entfällt|entfallen) ~ (aus)?", "(am|für|vom) ~~ (abgesagt|verschoben|verlegt|storniert)",
   "(am|für|vom) ~~ findet ~ nicht statt",
 ]
@@ -479,6 +482,8 @@ year_end = ["(ende|ablauf) (des|diese*) jahres", "(jahresende|silvester|sylveste
 
 # Single words from here on.
 [tokens]
+numbering = ["nr", "nummer", "id"]
+half_to = ["halb"]
 no = [
   "nicht", "kein*", "nie", "niemals", "nichts", "ohne", "weder", "statt", "keinesfalls",
   "nich", "nix", "ned",

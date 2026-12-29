@@ -44,6 +44,12 @@ impl DayReader<'_> {
             return Some((self.week_end(0), last + 1));
         }
         if let Some(last) = self.marks.starting(Topic::MonthEnd, at) {
+            // "The end of the month of January"
+            if let Some(month) = self.month(last + 1) {
+                let first = self.clock.with_year(month, 1);
+                let date = first.and_then(|first| month_end(month, first.year()));
+                return Some((Day::new(date, Shape::Plain), last + 2));
+            }
             let date = today.and_then(|today| month_end(today.month(), today.year()));
             return Some((Day::new(date, Shape::Spoken), last + 1));
         }

@@ -170,6 +170,7 @@ other = [
   "kávézó*", "tornaterem*", "edzőterem*", "szauna*", "játszótér*", "mozi*", "színház*", "parkoló*", "recepció*", "osztályterem*", "verseny*", "nyereményjáték*", "hivatal*", "rendelő*", "lift*", "híd", "forgalom*", "posta", "posták*", "régi*", "szezon*", "baleset*", "tétel", "ügyfélszolgálat*", "lakossági fórum*",
 ]
 not_needed = [
+  "(tartozása|tartozásod|hátraléka|hátralékod|tartozás|hátralék) nincs $",
   "nem (kell|szükséges|kötelező|muszáj|igényel*|köteles) ~", "(nincs|nincsen) ~ (szükség*|teendő*|tennivaló*|dolga|dolgod) ~", "(szükség*|teendő*|tennivaló*|dolga|dolgod) ~ (nincs|nincsen)", "(nincs|nincsen|nem áll fenn) (semmilyen|semmiféle|lejárt|önnek|fennálló|nyitott)? (tartozás*|hátralék*|fizetnivaló*|elmaradás*)", "(tartozás*|hátralék*|fizetnivaló*|elmaradás*) (nincs|nincsen|nem áll fenn|nélkül)", "({lock}|fennakadás*|megszakítás*|kiesés*|leállás*) nélkül", "(ne válaszoljon|ne válaszolj|kérjük ne válaszoljon)", "nem kell ~ {act}", "{act} nem (kell|szükséges|kötelező)", "(már)? (kiegyenlít*|kifizetett*|befizetett*|rendezte|rendezve|befizette) ~ (köszönjük|tárgytalan*|hagyja figyelmen kívül|tekintse)", "(tekintse* ~ tárgytalannak|tárgytalan*|hagyja figyelmen kívül|figyelmen kívül hagy*)", "köszönjük ~ (válasz*|üzenet*|befizetés*|gyors|fizetés*|vásárlás*|türelm*)",
   "(senkinek|soha) ~ (ne|sem) ~ (adja*|küldje*|mondja*|add|ossza)", "minden jog fenntartva", "(fogadja|fogadják) ~ (gratuláció*|elnézés*|köszönet*|részvét*|bocsánat*)", "változatlan (marad|maradnak|formában|feltételek*)", "régi* (mentés*|fájl*|másolat*) ~ {close}", "(bármikor|díjmentesen|ingyenesen|költségmentesen) ~ (lemondhat*|felmondhat*|törölhet*|módosíthat*)", "(lemondhat*|felmondhat*|törölhet*|lemondás*) ~ (bármikor|díjmentes*|ingyenes*|költségmentes*)", "(ingyenes|díjmentes) (lemondás*|sztornó*)", "(ne fizess*|ne fizessen)", "(fizetendő|befizetendő|tartozás|egyenleg*) ~ 0 (ft|forint|huf)", "{thing} ~ (ismét|újra) (teljesen|zavartalanul|rendesen|zavartalan)? (elérhető*|működ*|üzemel*|aktív*|fut|zavartalan*)", "(kiesés*|leállás*|hiba|hibát|hibáját|üzemzavar*|csőtörést) (már|sikeresen|mára|teljesen)? (elhárítottuk|elhárították|elhárítva|elhárult|megszűnt|megoldódott|megoldottuk|véget ért|kijavítottuk|kijavították|javították)", "hiba nélkül", "(sikeresen) ~ (lefutott|befejeződött|elkészült|lezárult)", "(szerződés*) ~ (megkötés*|kötés*|kötött*|kötött*|létrejött*)", "(ne aggódj*|semmi gond|nem gond|nem sürgős)", "szükség esetén", "(megőrizni|őrizze meg|tartsa meg) ~", "(vegye|vegyék) figyelembe",
   "(tartozás*|túlfizetés*|hátralék*) (és|sem|vagy)? (túlfizetés*|hátralék*|tartozás*)? (nincs|sincs|nincsen)", "(régi|korábbi) ~ (kártya*|igazolvány*|okmány*|útlevél*) ~ (nem|már)", "(fizetendő) (0|nulla)", "(számlapanasz*|reklamáció*) ~~ (jelenthe*|nyújtha*|tehet*)", "(késedelmes|késedelem) ~ esetén",
@@ -228,7 +229,11 @@ by = [
 ]
 by_after = ["előtt", "előtti", "napjáig", "napig", "ig", "áig", "éig", "jáig", "jéig", "óráig", "a határidő", "határidővel", "a (fizetési|végső|leadási|jelentkezési|benyújtási)? határidő", "határidőig", "(bezárólag|végéig|estig|délig|éjfélig)"]
 ends = ["lejár", "lejárat* (:|napja|dátuma|ideje)?", "érvényes", "érvényesség* (vége|:)?", "megszűnik", "jár le", "hatályos", "kezdettel"]
-called_off = ["{matter} ~~ (elmarad*|törl*|töröl*|lemond*|átkerül*|áthelyez*|elhalaszt*|elnapol*)", "(elmarad*|elhalaszt*|elnapol*) ~ {matter}"]
+called_off = [
+  "(ma|mai) (reggel|délelőtt|hajnal|délután) óta",
+  "a mai napon (tapasztaltuk|észleltük)", "(mind)? a mai napig ~ (nem|sem|nincs)", "(nem|sem) ~ (mind)? a mai napig",
+  "{matter} ~~ (elmarad*|törl*|töröl*|lemond*|átkerül*|áthelyez*|elhalaszt*|elnapol*)", "(elmarad*|elhalaszt*|elnapol*) ~ {matter}",
+]
 today = ["ma", "még ma", "mai nap*", "a mai nap*", "mai napon", "ma (este|délután|délelőtt|reggel|éjjel|estig|éjfélig|délig)", "máig"]
 tomorrow = ["holnap", "holnapig", "holnapra", "holnapi nap*", "holnaptól", "holnap (este|délután|délelőtt|reggel|estig|éjfélig|délig|reggelig)"]
 after_tomorrow = ["holnapután*"]
@@ -239,6 +244,16 @@ year_end = ["(év|az idei év|tárgyév) (vég*|utolsó napj*)", "(évvégéig|�
 
 # Single words from here on.
 [tokens]
+numbering = ["sz", "szám", "száma", "id"]
+half_to = ["fél"]
+hours = [
+  "egy|egyig|egyre|egykor", "kettő|kettőig|kettőre|kettőkor", "három|háromig|háromra|háromkor",
+  "négy|négyig|négyre|négykor", "öt|ötig|ötre|ötkor", "hat|hatig|hatra|hatkor",
+  "hét|hétig|hétre|hétkor", "nyolc|nyolcig|nyolcra|nyolckor",
+  "kilenc|kilencig|kilencre|kilenckor", "tíz|tízig|tízre|tízkor",
+  "tizenegy|tizenegyig|tizenegyre|tizenegykor",
+  "tizenkettő|tizenkettőig|tizenkettőre|tizenkettőkor",
+]
 no = ["nem", "nincs", "nincsen", "nincsenek", "ne", "sem", "se", "soha", "sosem", "sincs", "sincsenek", "nélkül", "egyik", "semmilyen"]
 helper = ["van", "volt", "voltak", "lesz", "lett", "lettek", "kerül", "kerülnek", "került", "kerültek", "fog", "fogjuk", "fogják", "történt", "történik", "is", "lehet", "tud", "tudjuk", "kell", "a", "az", "ön", "automatikusan", "még", "már", "semmilyen", "sor", "áll", "fenn", "vált"]
 small = [

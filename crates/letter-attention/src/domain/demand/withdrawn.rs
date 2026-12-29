@@ -2,10 +2,12 @@
 
 use std::ops::Range;
 
-use super::{hits::Hits, tokens::Span, zones::Zone};
+use letter_core::TextPart;
+
+use super::{hits::Hits, lexicon::Lexicon, tokens::Span, topic::Topic, zones::Zone};
 use crate::{
     domain::structure::{is_cited, is_zero_owed},
-    model::finding::Loss,
+    model::finding::{Finding, Loss, What},
 };
 
 /// Takes the losses out of `hits` that are none: a debt of zero, a threat that
@@ -41,6 +43,39 @@ pub fn withdraw(
         true
     });
     withdrawn
+}
+
+/// "Your account was deleted" over a text that says "as you asked". The end in
+/// the subject is then no loss, but it stays in sight. Another loss or a demand
+/// in the text means that more has happened than the reader asked for.
+pub fn ordered(lexicon: &Lexicon, zones: &[Zone<'_>], findings: &mut [Finding]) {
+    let is_end = |found: &Finding| {
+        matches!(
+            found.what,
+            What::Loss(Loss::Suspended | Loss::Closed | Loss::Expires)
+        )
+    };
+    let is_subject = |found: &Finding| found.source.part == TextPart::Subject;
+    if !findings
+        .iter()
+        .any(|found| is_subject(found) && is_end(found))
+    {
+        return;
+    }
+    let mut new = zones.iter().filter(|zone| zone.is_new_text());
+    let says_so = new.any(|zone| lexicon.has(Topic::AsAsked, &zone.text));
+    let is_more = |found: &Finding| {
+        let is_loss = matches!(found.what, What::Loss(_) | What::Demand);
+        found.counts && is_loss && !(is_subject(found) && is_end(found))
+    };
+    if !says_so || findings.iter().any(is_more) {
+        return;
+    }
+    for found in findings.iter_mut() {
+        if is_subject(found) && is_end(found) {
+            found.what = What::Withdrawn;
+        }
+    }
 }
 
 impl<'a> Zone<'a> {

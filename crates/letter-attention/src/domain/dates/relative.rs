@@ -40,6 +40,14 @@ pub fn amount(text: &Text, words: &Vocabulary, at: usize) -> Option<(Amount, usi
                 is_working,
                 is_implied: count.is_none(),
             };
+            // "5 giorni lavorativi"
+            let is_behind = text
+                .word(next + 1)
+                .is_some_and(|word| words.working.has(word));
+            let amount = Amount {
+                is_working: is_working || is_behind,
+                ..amount
+            };
             return amount.is_sensible().then_some((amount, next + 1));
         }
         // "3-х дней", "14-ti dnů", "24 (twenty-four) hours"

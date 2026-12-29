@@ -290,7 +290,10 @@ by = [
 ]
 by_after = ["ar a dhéanaí", "ar a dheireanaí", "ar a mhoille", "an spriocdháta", "is é an spriocdháta", "an dáta deireanach", "an dáta deiridh", "an lá deireanach", "nó roimhe", "nó roimhe sin", "nó níos luaithe"]
 ends = ["ó", "ón", "ó an", "ó thús", "le héifeacht ó", "le héifeacht ón", "amhail ó", "ag tosú", "ag tosú ar an", "ag tosú ó", "i bhfeidhm ó", "i bhfeidhm ón", "(in éag|as feidhm|chun deiridh|chun críche) (ar|ar an)?", "dáta éaga"]
-called_off = ["(ar|don|ar an) ~~ (curtha ar ceal|cealaithe|curtha siar|ar ceal|curtha ar athló)", "(curtha ar ceal|cealaithe|cuireadh ar ceal|cuireadh siar) ~~ (ar an|ar|don) ~~ (luain|máirt|céadaoin|déardaoin|haoine|aoine|sathairn|domhnaigh|eanáir|feabhra|nollaig)"]
+called_off = [
+  "ó (mhaidin|mhaidin inniu|mhaidin seo)",
+  "(ar|don|ar an) ~~ (curtha ar ceal|cealaithe|curtha siar|ar ceal|curtha ar athló)", "(curtha ar ceal|cealaithe|cuireadh ar ceal|cuireadh siar) ~~ (ar an|ar|don) ~~ (luain|máirt|céadaoin|déardaoin|haoine|aoine|sathairn|domhnaigh|eanáir|feabhra|nollaig)",
+]
 today = ["inniu", "anocht", "inniu féin", "an lá inniu", "tráthnóna inniu", "maidin inniu", "ar maidin inniu", "um thráthnóna", "iarnóin inniu"]
 tomorrow = ["amárach", "an lá amárach"]
 after_tomorrow = ["arú amárach", "amanathar", "anóirthear", "lá arna mhárach amárach"]
@@ -301,6 +304,8 @@ year_end = ["deireadh na bliana", "deireadh na bliana seo", "deireadh bliana"]
 
 # Single words from here on.
 [tokens]
+numbering = ["uimh", "uimhir", "id"]
+half_past = ["leathuair", "leath"]
 # "Ná" is missing: without its accent it is the article "na".
 no = ["ní", "níl", "níor", "níorbh", "nach", "nár", "nárbh", "gan", "nílimid", "nílim", "nílid", "níltear", "cha", "char", "chan", "riamh", "choíche", "dada", "tada", "faic"]
 helper = [

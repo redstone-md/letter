@@ -22,6 +22,9 @@ macro_rules! word_sets {
             pub weekdays: Vec<String>,
             pub months: Vec<String>,
             pub numbers: Vec<String>,
+            /// The hours from one to twelve where a clock names them otherwise
+            /// than a count: Czech "půl páté".
+            pub hours: Vec<String>,
         }
 
         /// The single words of one pack.
@@ -32,6 +35,7 @@ macro_rules! word_sets {
             weekdays: [Arc<Entries>; 7],
             months: [Arc<Entries>; 12],
             numbers: [Arc<Entries>; 10],
+            hours: [Arc<Entries>; 12],
         }
 
         /// The single words of all packs that read a mail.
@@ -42,6 +46,7 @@ macro_rules! word_sets {
             pub weekdays: [WordSet; 7],
             pub months: [WordSet; 12],
             pub numbers: [WordSet; 10],
+            pub hours: [WordSet; 12],
         }
 
         impl TokenList {
@@ -52,6 +57,7 @@ macro_rules! word_sets {
                     ("weekdays", &self.weekdays),
                     ("months", &self.months),
                     ("numbers", &self.numbers),
+                    ("hours", &self.hours),
                 ]
             }
         }
@@ -73,6 +79,7 @@ macro_rules! word_sets {
                     weekdays: std::array::from_fn(|at| row(&list.weekdays, at)),
                     months: std::array::from_fn(|at| row(&list.months, at)),
                     numbers: std::array::from_fn(|at| row(&list.numbers, at)),
+                    hours: std::array::from_fn(|at| row(&list.hours, at)),
                 }
             }
         }
@@ -85,7 +92,8 @@ macro_rules! word_sets {
                 self.more_numbers.extend(words.more_numbers.iter().cloned());
                 let rows = (self.weekdays.iter_mut().zip(&words.weekdays))
                     .chain(self.months.iter_mut().zip(&words.months))
-                    .chain(self.numbers.iter_mut().zip(&words.numbers));
+                    .chain(self.numbers.iter_mut().zip(&words.numbers))
+                    .chain(self.hours.iter_mut().zip(&words.hours));
                 for (set, entries) in rows {
                     set.add(entries);
                 }
@@ -106,7 +114,7 @@ macro_rules! word_sets {
 word_sets! {
     no, helper, small, purpose, next, this, into, cause, ago, end, at, minute, hour, day, week,
     month, working, filler, ordinal, year, loose, tens, noon, before_noon, after_noon, day_mark,
-    bare_day, through, not_by, price, leads_to_day, by_endings, abbreviations,
+    bare_day, through, half_to, half_past, half_behind, numbering, no_weekday, not_by, price, leads_to_day, by_endings, abbreviations,
     alarm,
 }
 
@@ -157,6 +165,15 @@ impl WordSet {
     pub fn is_end_of(&self, word: &str) -> bool {
         let mut entries = self.parts.iter().flat_map(|entries| &entries.whole);
         entries.any(|entry| word.len() > entry.len() && word.ends_with(&**entry))
+    }
+
+    /// Whether `word` is an entry of `beginnings` and then one of these.
+    pub fn has_end_of(&self, word: &str, beginnings: &Self) -> bool {
+        let mut beginnings = beginnings.parts.iter().flat_map(|entries| &entries.whole);
+        beginnings.any(|beginning| {
+            let rest = word.strip_prefix(&**beginning);
+            rest.is_some_and(|rest| self.has(rest))
+        })
     }
 
     fn add(&mut self, entries: &Arc<Entries>) {

@@ -1,15 +1,20 @@
 //! Finds the phrases of one pack in a text.
 
+use std::collections::HashSet;
+
 use super::{
     index::{WordId, WordIds, WordIndex},
     pattern::{Program, Step, WordLists},
-    tokens::Text,
+    tokens::{Span, Text},
     topic::Topic,
 };
 
-/// Steps for one phrase at one word. Ordinary text needs a few dozen; a text
-/// written to be slow is given up here.
-const PATIENCE: usize = 2_000;
+/// Steps for one phrase at one word. A text written to be slow is given up
+/// here.
+const PATIENCE: usize = 4_000;
+/// Ordinary text needs a few dozen steps. After this many no way is tried
+/// twice, which would cost ordinary text more than it saves.
+const PLENTY: usize = 400;
 
 /// All phrases of a pack.
 #[derive(Debug, Default)]
@@ -34,6 +39,9 @@ pub struct Reading {
     ids: WordIds,
     /// By topic: the word, then the phrase, both in order.
     places: Vec<Vec<(u32, u32)>>,
+    /// By sentence: how many of its words the pack knows. Empty when no other
+    /// pack reads the text.
+    known: Vec<usize>,
 }
 
 /// One phrase that was found at a word.
@@ -106,14 +114,15 @@ impl Matcher {
         !self.phrases[topic as usize].is_empty()
     }
 
-    /// The first of `phrases` that begins with word `first` of the text.
+    /// The first of `phrases` that begins with word `first` of the text and
+    /// whose place is accepted.
     pub fn at(
         &self,
-        topic: Topic,
+        (topic, first): (Topic, usize),
         text: &Text,
         reading: &Reading,
-        first: usize,
         phrases: impl Iterator<Item = u32>,
+        accepts: impl Fn(Span) -> bool,
         open: &mut Vec<(u32, u32)>,
     ) -> Option<Hit> {
         let sentence = text.sentence(text.tokens().get(first)?.sentence);
@@ -121,12 +130,18 @@ impl Matcher {
         let run = Run {
             lists: &self.lists,
             ids: &reading.ids,
+            text,
             sentence,
         };
         phrases.into_iter().find_map(|phrase| {
             let steps = &programs.get(phrase as usize)?.steps;
             let end = run.from(steps, first, open)?;
-            (end > first).then_some(Hit {
+            let is_accepted = end > first
+                && accepts(Span {
+                    first,
+                    last: end - 1,
+                });
+            is_accepted.then_some(Hit {
                 length: steps.len(),
                 end,
             })
@@ -135,6 +150,29 @@ impl Matcher {
 }
 
 impl Reading {
+    /// Counts the words of every sentence that the pack knows.
+    pub fn count(&mut self, text: &Text, is_common: impl Fn(&str) -> bool) {
+        let sentences = (0..text.sentences()).map(|index| text.sentence(index));
+        let known = sentences.map(|sentence| {
+            let words = sentence.filter(|at| {
+                let word = text.word(*at).unwrap_or_default();
+                word.contains(char::is_alphabetic) && (self.knows(*at) || is_common(word))
+            });
+            words.count()
+        });
+        self.known = known.collect();
+    }
+
+    /// How many words of a sentence the pack knows.
+    pub fn known(&self, sentence: usize) -> usize {
+        self.known.get(sentence).copied().unwrap_or_default()
+    }
+
+    /// Whether word `token` of the text stands in any phrase of the pack.
+    pub fn knows(&self, token: usize) -> bool {
+        !self.ids.of(token).is_empty()
+    }
+
     /// Every word at which a phrase of `topic` may begin, with its phrases.
     pub fn places(&self, topic: Topic) -> &[(u32, u32)] {
         self.places.get(topic as usize).map_or(&[], |places| places)
@@ -144,6 +182,7 @@ impl Reading {
 pub(super) struct Run<'a> {
     pub(super) lists: &'a WordLists,
     pub(super) ids: &'a WordIds,
+    pub(super) text: &'a Text,
     pub(super) sentence: std::ops::Range<usize>,
 }
 
@@ -159,7 +198,11 @@ impl Run<'_> {
         open.clear();
         open.push((0, u32::try_from(first).ok()?));
         let mut patience = PATIENCE;
+        let mut tried = HashSet::new();
         while let Some((mut step, start)) = open.pop() {
+            if patience < PATIENCE - PLENTY && !tried.insert((step, start)) {
+                continue;
+            }
             let mut at = start as usize;
             loop {
                 patience = patience.checked_sub(1)?;
@@ -178,7 +221,12 @@ impl Run<'_> {
                         step += 1;
                     }
                     Step::SentenceStart if at == self.sentence.start => step += 1,
-                    Step::Words(_) | Step::Any | Step::Except(_) | Step::SentenceStart => break,
+                    Step::SentenceEnd if self.says_nothing_from(at) => step += 1,
+                    Step::Words(_)
+                    | Step::Any
+                    | Step::Except(_)
+                    | Step::SentenceStart
+                    | Step::SentenceEnd => break,
                     Step::Fork(one, other) => {
                         open.push((other, u32::try_from(at).ok()?));
                         step = one;
@@ -190,6 +238,13 @@ impl Run<'_> {
         }
         None
     }
+
+    fn says_nothing_from(&self, at: usize) -> bool {
+        (at..self.sentence.end).all(|index| {
+            let word = self.text.word(index).unwrap_or_default();
+            !word.contains(char::is_alphanumeric)
+        })
+    }
 }
 
 /// Every word a phrase can begin with. A phrase that begins with a gap would
@@ -200,7 +255,7 @@ pub(super) fn first_words(program: &Program, lists: &WordLists) -> Vec<WordId> {
     while let Some(step) = open.pop() {
         match program.steps[step as usize] {
             Step::Words(list) => words.extend(lists.of(list)),
-            Step::SentenceStart => open.push(step + 1),
+            Step::SentenceStart | Step::SentenceEnd => open.push(step + 1),
             Step::Fork(one, other) => open.extend([one, other]),
             Step::Jump(target) => open.push(target),
             Step::Any | Step::Except(_) | Step::Done => {}

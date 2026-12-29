@@ -6,7 +6,9 @@ use serde::Deserialize;
 
 use crate::{
     domain::{
-        demand::{Compiler, Lexicon, Packs, Phrases, Sets, Span, Text, WordIndex, WordLists},
+        demand::{
+            Compiler, Lexicon, Packs, Phrases, Reach, Sets, Span, Text, WordIndex, WordLists,
+        },
         language::Heard,
     },
     model::{incident::Topic, language::Language},
@@ -140,11 +142,12 @@ impl StateWords {
             initials: &initials,
             index: &mut index,
             lists: &mut lists,
-            stays_in_clause: false,
             ready: HashMap::new(),
         };
         let mut list = |patterns: &[String]| {
-            let compiled = patterns.iter().map(|pattern| compiler.compile(pattern));
+            let compiled = patterns
+                .iter()
+                .map(|pattern| compiler.compile(pattern, Reach::Sentence));
             let programs = compiled.collect::<Result<_, _>>()?;
             Ok::<_, Box<dyn std::error::Error>>(Phrases::new(programs, compiler.lists))
         };

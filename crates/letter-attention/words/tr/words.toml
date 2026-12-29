@@ -450,6 +450,7 @@ other = [
   "zoom", "giriş denemesi*",
 ]
 not_needed = [
+  "(borcunuz|borcun|cezanız|gecikmiş ödemeniz|ödenmemiş faturanız) (yok|yoktur|bulunmamaktadır|bulunmuyor) $",
   "(destek taleb*|talebiniz*|taleb*|ticket*|arıza kayd*) ~~ (çözüldü|çözülmüştür|çözümlen*) ~ (kapatıldı|kapatılmıştır|kapandı|kapanmıştır)",
   "(destek taleb*|talebiniz*|taleb*|ticket*|arıza kayd*|bilet*) (çözüldü ve|çözülerek|çözümlenerek|sonuçlandırılarak|sonuçlandırılmış ve|başarıyla|artık)? (kapatıldı|kapatılmıştır|kapandı|kapanmıştır|kapatılacaktır|kapatıyoruz|kapattık)",
   "(ödenmemiş|gecikmiş|bekleyen|ihlalli) ~~ (bulunmamaktadır|bulunmuyor|yoktur|yok|kalmamıştır|kalmadı)",
@@ -705,6 +706,7 @@ ends = [
   "(tarih|başlangıç) :", "(sona eriyor|sona erecek|bitiyor|doluyor) :",
 ]
 called_off = [
+  "(bu sabahtan|sabahtan|bu sabahtan beri|bugün sabahtan) (beri|bu yana|itibaren)?",
   "(planlanan|yapılacak|olan|yapılması planlanan|tarihindeki|tarihli|günkü|düzenlenecek) ~~ (iptal*|ertelen*|yapılmayacak*|ileri bir tarihe*)",
   "(toplantı*|etkinlik*|konser*|ders*|görüşme*) ~~ (ertelen*|yapılmayacak*|iptal edil<pas>)",
 ]
@@ -726,6 +728,8 @@ year_end = ["(yıl|yılın|sene|bu yılın) (sonu|sonuna|sonunda)", "yılsonu*",
 
 # Single words from here on.
 [tokens]
+numbering = ["no", "numarası", "numaralı", "id"]
+half_behind = ["buçuk", "buçuğa", "buçukta"]
 no = ["hiçbir", "asla", "hiç", "kesinlikle", "olmaksızın", "yok"]
 helper = ["bir", "zaman", "herhangi", "şekilde", "biri", "da", "de"]
 small = [

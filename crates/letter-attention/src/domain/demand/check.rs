@@ -138,11 +138,12 @@ fn check_tokens(head: &Head, file: &PackFile, mistakes: &mut Vec<Mistake>) {
     for (list, entries) in file.tokens.lists() {
         let expected = match list {
             "weekdays" => Some(7),
-            "months" => Some(12),
+            "months" | "hours" => Some(12),
             "numbers" => Some(10),
             _ => None,
         };
-        if let Some(expected) = expected.filter(|_| is_full || !entries.is_empty())
+        let is_needed = is_full && list != "hours";
+        if let Some(expected) = expected.filter(|_| is_needed || !entries.is_empty())
             && entries.len() != expected
         {
             mistakes.push(Mistake::WrongCount {
@@ -198,7 +199,7 @@ fn check_phrases(file: &PackFile, mistakes: &mut Vec<Mistake>) {
         twice(&format!("[sets] {name}"), entries, mistakes);
     }
     let words =
-        written().flat_map(|phrase| phrase.split(|sign: char| " ()|?{}<>~-".contains(sign)));
+        written().flat_map(|phrase| phrase.split(|sign: char| " ()|?{}<>~-$".contains(sign)));
     let long = words.filter(|word| plain(word).len() > LONGEST);
     mistakes.extend(long.map(|word| Mistake::TooLong(word.to_owned())));
 }
@@ -211,7 +212,7 @@ fn check_letters(head: &Head, file: &PackFile, mistakes: &mut Vec<Mistake>) {
     let phrases = file.words.values().chain(file.sets.values()).flatten();
     let heads = head.common.iter().chain(&head.mail).chain(&head.answers);
     for text in heads.chain(phrases).chain(entries) {
-        for word in text.split(|sign: char| " ()|?*{}<>~-".contains(sign)) {
+        for word in text.split(|sign: char| " ()|?*{}<>~-$".contains(sign)) {
             for letter in word.to_lowercase().chars() {
                 let is_strange = !letter.is_ascii() && letter.is_alphabetic();
                 if is_strange && known.insert(letter) {

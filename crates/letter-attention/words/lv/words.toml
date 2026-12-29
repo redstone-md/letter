@@ -483,6 +483,7 @@ other = [
   "tirg<n>", "nodarbīb<n>", "pulciņ<n>", "treniņ<n>", "izstād<n>", "zoom",
 ]
 not_needed = [
+  "(parādu|parāda|sodu) nav $",
   "(pieteikum<n>|pieprasījum<n>|ticket|tiket<n>) (nr)? (ir|tika|tiek|ir veiksmīgi|ir atrisināts un|atrisināts un)? (slēgt<p>|aizvērt<p>|atrisināt<p>)", "atrisināt<p> un (slēgt<p>|aizvērt<p>)", "(slēdzam|aizveram) (jūsu|šo)? (pieteikum<n>|pieprasījum<n>|ticket)",
   "(aizvērām|slēdzām|aizveram) ~ (pieteikum<n>|pieprasījum<n>|ticket|tiket<n>)",
   "(termiņš|termiņu) (ir|tika|tiek|esam|jums)? (pagarināt<p>|pagarinājām|pagarinām)",
@@ -745,6 +746,7 @@ ends = [
   "(spēkā|derīgs|derīga|derīgi|stājas spēkā) (no|līdz|ar)?", "derīguma termiņš", "kopš", "pēc",
 ]
 called_off = [
+  "kopš (šorīta|rīta|šodienas rīta|šī rīta|šodienas)",
   "(paredzēt<p>|plānot<p>|notikt|no) ~~ (atcelt<p>|pārcelt<p>|nenotiks|atceļam|pārceļam)",
   "(sapulc<n>|tikšan<n>|nodarbīb<n>|vizīt<n>|pasākum<n>|koncert<n>) ~~ (atcelt<p>|pārcelt<p>|nenotiks)",
 ]
@@ -765,6 +767,14 @@ year_end = ["gada (beigām|beigas|beigās)"]
 
 # Single words from here on.
 [tokens]
+numbering = ["nr", "numurs", "id"]
+half_to = ["pus"]
+hours = [
+  "viens|vieniem|vienos", "divi|diviem|divos", "trīs|trijiem|trijos", "četri|četriem|četros",
+  "pieci|pieciem|piecos", "seši|sešiem|sešos", "septiņi|septiņiem|septiņos",
+  "astoņi|astoņiem|astoņos", "deviņi|deviņiem|deviņos", "desmit|desmitos",
+  "vienpadsmit|vienpadsmitos", "divpadsmit|divpadsmitos",
+]
 no = [
   "nav", "ne", "netiks", "netiek", "netika", "nebūs", "nebija", "nebūtu", "netiktu", "nekad", "nevis", "bez",
   "neesam", "neesmu", "neesat", "neviens", "neviena", "nevienu", "nekād*", "nekas", "neko",

@@ -227,7 +227,11 @@ by = [
 ]
 ends = ["(vence|vencen|caduca|caducan|expira|expiran|vencerá|vencerán|caducará|caducarán|expirará|finaliza|finalizará|termina|terminará|acaba|acabará) (el|el día|el próximo|a las|este|hoy|mañana)?", "(a partir|desde|con efecto|con efectos|con efectos desde|a contar) (del|de|el|de las|las|el día|del día|del próximo|de este)?", "(vencimiento|caducidad|expiración|baja|corte|suspensión|cancelación|fin) (el|:|previst<o> para el|programad<o> para el|el día)"]
 # The day of what will not take place is no deadline. "Mañana" is also the morning.
-called_off = ["semana santa", "(del|el|de|para el) ~~ (ha sido|han sido|queda|quedan|fue|se ha|se han|se) (cancelad<o>|aplazad<o>|pospuest<o>|suspendid<o>|anulad<o>|trasladad<o>|aplaza|pospone|cancela|suspende)", "(a día|a fecha|a fecha de|hasta la fecha|hasta el día|al día) de hoy", "(lunes|martes|miércoles|jueves|sábado|domingo|viernes) (a|y) (jueves|viernes|sábado|sábados|domingo|domingos)", "(por|de|en|toda|cada|durante|a media|a primera hora de) la mañana", "(esta|cada|toda la|media|una|aquella|buena) mañana", "(ha|he|has|hemos|han|fue|fueron|estuvo|estuve|quedó|desde) ~ (hoy|ayer) ~ (cancelad<o>|a las)"]
+called_off = [
+  "desde (hoy|esta mañana|esta tarde|esta noche|hoy por la mañana)",
+  "a (fecha|día) de hoy",
+  "semana santa", "(del|el|de|para el) ~~ (ha sido|han sido|queda|quedan|fue|se ha|se han|se) (cancelad<o>|aplazad<o>|pospuest<o>|suspendid<o>|anulad<o>|trasladad<o>|aplaza|pospone|cancela|suspende)", "(a día|a fecha|a fecha de|hasta la fecha|hasta el día|al día) de hoy", "(lunes|martes|miércoles|jueves|sábado|domingo|viernes) (a|y) (jueves|viernes|sábado|sábados|domingo|domingos)", "(por|de|en|toda|cada|durante|a media|a primera hora de) la mañana", "(esta|cada|toda la|media|una|aquella|buena) mañana", "(ha|he|has|hemos|han|fue|fueron|estuvo|estuve|quedó|desde) ~ (hoy|ayer) ~ (cancelad<o>|a las)",
+]
 today = ["hoy", "hoy (mismo|por la tarde|por la noche|al mediodía)", "(esta tarde|esta noche|en el día de hoy|a lo largo del día|durante el día de hoy)"]
 tomorrow = ["mañana", "mañana (mismo|al mediodía|a mediodía|a primera hora)", "el día de mañana"]
 after_tomorrow = ["pasado mañana"]
@@ -238,6 +242,8 @@ year_end = ["(final|finales|fin|cierre|término) (de|del|de este) año"]
 
 # Single words from here on.
 [tokens]
+numbering = ["n", "núm", "número", "id"]
+half_behind = ["media"]
 no = ["no", "sin", "nunca", "jamás", "ningún", "ningun<o>", "nada", "tampoco", "ni"]
 helper = ["se", "le", "les", "te", "os", "lo", "la", "los", "las", "nos", "me", "el", "un", "una", "ha", "han", "he", "hemos", "haya", "hayan", "sido", "ser", "será", "serán", "es", "son", "fue", "está", "están", "estará", "estaba", "estar", "queda", "quedará", "quedan", "va", "a", "van", "vamos", "ver", "verá", "su", "sus", "tu", "tus", "vuestr<o>", "nuestr<o>", "ningún", "ningun<o>", "todavía", "aún", "ya", "actualmente", "automáticamente", "de", "del", "al", "por", "más", "habrá", "producirá", "supone", "implica", "sufrirá", "verán", "esperan", "espera", "prevén", "prevé", "procederá", "procederemos"]
 small = ["yo", "usted", "ustedes", "nosotros", "vosotros", "él", "ella", "ellos", "mi", "mis", "me", "te", "se", "nos", "os", "le", "les", "lo", "la", "los", "las", "un", "una", "unos", "unas", "y", "e", "o", "u", "pero", "también", "que", "como", "de", "del", "a", "al", "en", "con", "por", "para", "su", "sus", "tu", "tus", "nuestr<o>", "vuestr<o>", "este", "esta", "esto", "estos", "estas", "ese", "esa", "eso", "ha", "han", "hemos", "he", "ahora", "aquí", "así", "ya", "entonces", "muy", "más", "id", "nº", "núm", "número", "re", "sí", "bien", "tras"]

@@ -400,7 +400,10 @@ ends = [
   "(eindigt|eindigen|verloopt|verlopen|vervalt|stopt|sluit) op", "met ingang van", "ingaande", "per", "op", "(einddatum|verloopdatum|afloopdatum)", "ingaand op", "m i v",
   "(zitting|zittingsdatum|passeerafspraak|dagstelling|hoorzitting|mondelinge behandeling|ontruimingsdatum|afsluitdatum|operatiedatum)",
 ]
-called_off = ["(op|van|voor) ~~ (gaat|gaan) ~ niet door", "(op|van|voor) ~~ (is|zijn|wordt|worden) ~ (afgelast|geannuleerd|uitgesteld|verplaatst|verzet|verschoven)", "(op|van|voor) ~~ vervalt"]
+called_off = [
+  "sinds (vandaag|vanochtend|vanmorgen|vanmiddag|vannacht|heden)",
+  "(op|van|voor) ~~ (gaat|gaan) ~ niet door", "(op|van|voor) ~~ (is|zijn|wordt|worden) ~ (afgelast|geannuleerd|uitgesteld|verplaatst|verzet|verschoven)", "(op|van|voor) ~~ vervalt",
+]
 today = [
   "vandaag", "vandaag nog", "(vanavond|vanmiddag|vannacht|vanochtend|vanmorgen|heden)", "nog vandaag", "vandaag (de dag)?",
   "(vanmorgen|vanochtend) vroeg",
@@ -414,6 +417,8 @@ year_end = ["(einde|eind) (van)? (het|dit) jaar", "(jaareinde|oudjaar|oudjaarsda
 
 # Single words from here on.
 [tokens]
+numbering = ["nr", "nummer", "id"]
+half_to = ["half"]
 no = ["niet", "geen", "nooit", "niets", "niks", "zonder", "noch", "nimmer", "geenszins"]
 helper = [
   "wordt", "worden", "werd", "werden", "is", "zijn", "was", "waren", "blijft", "nog", "tot", "nu", "toe", "automatisch", "momenteel", "een", "de", "het", "uw", "je", "jouw", "te", "meer", "er", "ervan", "van", "ons", "direct", "ook", "heeft", "hebben", "langer", "dat", "door",

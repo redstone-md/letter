@@ -36,7 +36,19 @@ heard, the words found and the reasons. `--all` shows every mail, `--id ID` one.
 | `months`, `weekdays` | full and short forms as they stand in a date. They are masked when two notices are compared, in mail of every language: leave out a weekday that is also an ordinary word |
 | `common` | about 200 most frequent words, the most frequent first. They recognise the language |
 | `mail` | words that make up the subject or body of short business mail without any common word |
+| `prefixes` | what mail programs put before the subject of an answer or a forwarded mail, without the colon: `aw`, `wg` |
+| `[units]` | `second`, `minute`, `hour`, `day` in every form behind a number: "1 minute" and "9 minutes" are one wording when two notices are compared |
+| `[code]` | how a one-time code is named, see below |
 | `answers` | words of short answers. A mail under 25 letters that consists only of them is understood |
+
+`[code]` recognises "Your sign-in code is 482913", which is worth nothing in a
+digest an hour later. `code`, `your` and `is` are these words; `sign_in` makes it
+a code for signing in ("one-time", "security"); `whole` holds both in one word
+("passcode"); `password` is the word for a secret; `other` names what codes of
+another kind belong to: a parcel, a prize, a door. `*` is any ending.
+
+These tables serve mail in every language, because a notice or a code may come
+in one that nobody expected. Keep words out that mean something else elsewhere.
 
 `trust = "full"` needs a phrase list for every topic except `renews_itself`,
 `called_off` and `by_after`. The check names what is missing.
@@ -56,9 +68,14 @@ heard, the words found and the reasons. `--all` shows every mail, `--id ID` one.
 | `x?` | may be missing; `(a\|b)?` too |
 | `{name}` | one entry of the list `name` in `[sets]` |
 | `^` | the beginning of a sentence |
+| `$` | the end of a sentence: Finnish "velkaa ei ole $" is not "velkaa ei ole maksettu" |
 
 - A phrase never crosses the end of a sentence. In `not_needed`, `disclaimer`,
-  `advice`, `offer` and `courtesy` a gap also stops at a comma.
+  `advice`, `offer` and `courtesy` a gap also stops at a comma. In `not_needed`,
+  `offer` and `as_asked` it stops at a word of `no`, so that "the bill is *not*
+  paid" is never "the bill ~ paid".
+- A phrase of `request` or of a list that takes something back counts only in a
+  sentence of its own language: "kod" is a code in Czech and "at" in Croatian.
 - A phrase cannot begin with a gap. Sets may use other sets, but not in a circle.
 - Hyphens and spaces are the same: write `ip adresse` for "IP-Adresse".
 - Capitals, accents and apostrophes make no difference: "Können", "können" and
@@ -175,7 +192,7 @@ Time. The date itself is found without a list.
 | `by` | before a date: "by", "no later than", "due on" |
 | `by_after` | behind a date: Turkish `kadar`, Hungarian `előtt` |
 | `ends` | before the date of an event: "expires on", "from" |
-| `called_off` | "on 5 May has been cancelled" |
+| `called_off` | days that are no deadline: "on 5 May has been cancelled", "since today", "as of this morning", "to this day" |
 | `today`, `tomorrow`, `after_tomorrow` | |
 | `day_end`, `week_end`, `month_end`, `year_end` | "end of the month", "close of business" |
 
@@ -209,6 +226,12 @@ do not. `a|b` belongs together in the lists with a fixed length.
 | `ordinal` | what may stand between day and month: st, th, of, "de" |
 | `day_mark` | behind a bare day, to say it is one: "the 5th" |
 | `bare_day` | before a bare day: "zum 5.", "le 5" |
+| `no_weekday` | an ordinary word that is a weekday in another language: French "mon". Before a word it is none |
+| `half_to` | "half" where the hour named is still to come: "halb fünf" is 4:30 |
+| `half_past` | "half" before the hour that has begun: "half past four" |
+| `half_behind` | "half" behind the hour: "cinq heures et *demie*" |
+| `hours` | exactly 12, only where a clock names the hours otherwise than `numbers`: Czech "půl *páté*" |
+| `numbering` | what may stand between "ticket" and its number: no, nr, id |
 | `through` | between two dates or times: to, bis |
 | `ago` | behind a span in the past |
 | `loose` | before a span that starts no deadline by itself: "in ten minutes" |

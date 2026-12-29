@@ -361,7 +361,11 @@ by = [
 ends = [
   "(scade|scadono|scadrà|termina|terminano|terminerà|finisce|spegnimento|cancellazione|cessazione|disattivazione|sospensione|distacco|chiusura|interruzione) (prevista per il|previsto per il|a partire dal|programmata per il|in data|prevista il|previsto il|il|l'|alle|la|dal|del|dell')?", "(a far data dal|a partire dal|a partire dall'|a partire dalle|a decorrere dal|a decorrere dall'|con effetto dal|con decorrenza dal|con effetto|in data|dal|dall'|dalle|dalla|da)", "(scadut<o>) (in data|il|l'|dal)", "il", "l'", "del", "dell'", "per il", "al", "dopo il", "dopo l'", "alle", "in data",
 ]
-called_off = ["(del|di|dell'|previst<o> per|in programma|il) ~~ (è|sono|viene|sarà|saranno|verrà) ~ (annullat<o>|rinviat<o>|sospes<o>|spostat<o>|posticipat<o>|cancellat<o>|rimandat<o>)", "(annullat<o>|rinviat<o>|spostat<o>|cancellat<o>|rimandat<o>) ~ (del|di|dell'|previst<o>|il)"]
+called_off = [
+  "(da|dalla) (stamattina|stamane|stamani|questa mattina|stanotte|oggi pomeriggio)",
+  "(ad|alla data di) oggi",
+  "(del|di|dell'|previst<o> per|in programma|il) ~~ (è|sono|viene|sarà|saranno|verrà) ~ (annullat<o>|rinviat<o>|sospes<o>|spostat<o>|posticipat<o>|cancellat<o>|rimandat<o>)", "(annullat<o>|rinviat<o>|spostat<o>|cancellat<o>|rimandat<o>) ~ (del|di|dell'|previst<o>|il)",
+]
 today = ["(entro la giornata di oggi|entro la giornata odierna|entro la giornata|entro la serata|entro il pomeriggio|in data odierna|in giornata|entro oggi|entro stasera|oggi pomeriggio|oggi stesso|questa mattina|questa sera|questo pomeriggio|questa notte|data odierna|oggi|quest'oggi|stasera|stanotte|stamattina|stamani)"]
 tomorrow = ["(la giornata di domani|domani mattina|domani sera|domani pomeriggio|domani stesso|domani alle|domani|domattina)"]
 after_tomorrow = ["(dopo domani|dopodomani)"]
@@ -372,6 +376,8 @@ year_end = ["(fine di quest'anno|anno in corso|fine anno|fine dell'anno|fine d'a
 
 # Single words from here on.
 [tokens]
+numbering = ["n", "nr", "num", "numero", "id"]
+half_behind = ["mezza", "mezzo"]
 no = ["non", "mai", "nessun*", "senza", "niente", "nulla", "neanche", "nemmeno", "neppure"]
 helper = [
   "è", "sono", "era", "erano", "sarà", "saranno", "verrà", "verranno", "viene", "vengono", "stat<o>", "essere", "ancora", "più", "mai", "un", "uno", "una", "il", "lo", "la", "i", "gli", "le", "l", "del", "della", "dei", "delle", "suo", "sua", "tuo", "tua",

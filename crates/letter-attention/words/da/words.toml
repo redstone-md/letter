@@ -234,7 +234,11 @@ by_after = ["(senest|på det seneste)"]
 ends = [
   "(ikke|ej) ~ efter (den|d)?", "(udløber|ophører|slutter|gælder til|gælder indtil|udløb|lukker|lukkes|afbrydes|bortfalder) (den|d|på)?", "(fra|fra og med|f o m|f.o.m|fom|fra den|med start|gældende fra|fra d) (den|d)?", "(udløbsdato|slutdato|gyldig til|gyldigt til|gyldig indtil|udløbsdag) (er|:)? (den|d)?", "med virkning (fra|pr) (den|d)?",
 ]
-called_off = ["(modtaget|oprettet|sendt|indsendt|udstedt|registreret|bestilt|genereret|udført) ~~ kl", "(renter|rente|saldo|gæld|restance|opgjort|beregnet) pr ~~ kr", "(den|d|på|til) ~~ (er|bliver|blev|er blevet) ~ (aflyst|udsat|flyttet|rykket)", "(den|d|på) ~~ (aflyses|flyttes|udsættes|rykkes)", "(mødet|træningen|kampen|undervisningen|kurset) ~~ (aflyst|aflyses|udsat|flyttes|udgår)"]
+called_off = [
+  "siden (i morges|i dag|i nat|i formiddags)",
+  "pr dags dato",
+  "(modtaget|oprettet|sendt|indsendt|udstedt|registreret|bestilt|genereret|udført) ~~ kl", "(renter|rente|saldo|gæld|restance|opgjort|beregnet) pr ~~ kr", "(den|d|på|til) ~~ (er|bliver|blev|er blevet) ~ (aflyst|udsat|flyttet|rykket)", "(den|d|på) ~~ (aflyses|flyttes|udsættes|rykkes)", "(mødet|træningen|kampen|undervisningen|kurset) ~~ (aflyst|aflyses|udsat|flyttes|udgår)",
+]
 today = ["(i dag|idag|i aften|i eftermiddag|her til aften|i formiddag)", "(allerede|senest|inden|nu|kl ~) (i dag|i aften|i eftermiddag)", "(før|inden) (frokost|middag|aften)", "dags dato"]
 tomorrow = ["(i morgen|imorgen)", "(i morgen|imorgen) (tidlig|formiddag|eftermiddag|aften|middag)", "(før|inden) (frokost|middag) (i morgen|imorgen)"]
 after_tomorrow = ["(i overmorgen|overmorgen)"]
@@ -245,6 +249,8 @@ year_end = ["(slutningen|udgangen) af (året|i år|indeværende år|dette år)",
 
 # Single words from here on.
 [tokens]
+numbering = ["nr", "nummer", "id"]
+half_to = ["halv"]
 no = ["ikke", "ej", "aldrig", "ingen", "intet", "ingenting", "uden", "hverken", "næppe"]
 helper = [
   "er", "var", "bliver", "blev", "blevet", "blive", "være", "været", "har", "havde", "have", "vil", "at", "skal", "kan", "kunne", "endnu", "længere", "automatisk", "for", "nogen", "noget", "nogle", "en", "et", "den", "det", "de", "din", "dit", "dine", "jeres", "vores", "af", "vi", "du", "i", "midlertidigt", "helt", "direkte", "også", "heller", "behøver", "som", "nu", "mere", "gang", "deres", "tidspunkt",

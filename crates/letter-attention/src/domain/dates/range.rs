@@ -1,6 +1,10 @@
 //! "From 8:00 to 22:00", "from Monday to Thursday": when somebody is there.
 
-use super::{Lead, Meaning, Reader, absolute::Shape, time};
+use super::{
+    Lead, Meaning, Reader,
+    absolute::{Shape, small},
+    time,
+};
 use crate::domain::demand::{Span, Topic};
 
 /// A range is this many words away from its first time at most: "9 a.m. to".
@@ -33,6 +37,22 @@ impl Reader<'_> {
                 let day = self.days.weekday(at).map(|(_, end)| end);
                 time == Some(by) || day == Some(by)
             })
+            || self.is_first_hour(by)
+    }
+
+    /// The bare "8" of "from 8 to 14 o'clock".
+    fn is_first_hour(&self, by: usize) -> bool {
+        let text = self.hits.text;
+        let Some(at) = by.checked_sub(1) else {
+            return false;
+        };
+        let is_hour = text.word(at).and_then(|word| small(word, 24)).is_some();
+        let before = at.checked_sub(1);
+        let is_led = before.and_then(|before| text.word(before));
+        let is_led = is_led
+            .is_some_and(|word| self.words.at.has(word) || self.words.loose.has(word))
+            || before.is_some_and(|before| self.marks.ending(Topic::Ends, before).is_some());
+        is_hour && is_led
     }
 
     /// "to Thursday" directly after "from Monday".

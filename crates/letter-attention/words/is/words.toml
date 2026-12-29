@@ -304,7 +304,10 @@ by = [
 ]
 by_after = ["(í síðasta lagi)"]
 ends = ["(rennur út|renna út|lýkur|gildir til|gildir út|fellur niður|fellur úr gildi|endar|lokast|gilda til) (þann|hinn|á)?", "(frá|frá og með|með gildistöku)", "(gildislok|lokadagsetning|gildistími) (er|:)?", "(lokað|eytt|rofin|stöðvuð|læst|lokað verður) (þann|hinn)?"]
-called_off = ["(fundur*|fundinum|tíminn|tímanum|æfing*|æfingu|tónleik*|viðburð*|flug*|kennsl*|ferð*) ~~ (aflýst|frestað|fellur niður|falla niður|færður|færist|færð|frestast)", "(aflýst|frestað|fellur niður|falla niður) ~~ (fundi|fundinum|fundur*|tíma|tímanum|æfing*|æfingu|tónleik*|viðburð*|kennsl*)"]
+called_off = [
+  "(síðan|frá því) í (morgun|nótt|dag|gær)",
+  "(fundur*|fundinum|tíminn|tímanum|æfing*|æfingu|tónleik*|viðburð*|flug*|kennsl*|ferð*) ~~ (aflýst|frestað|fellur niður|falla niður|færður|færist|færð|frestast)", "(aflýst|frestað|fellur niður|falla niður) ~~ (fundi|fundinum|fundur*|tíma|tímanum|æfing*|æfingu|tónleik*|viðburð*|kennsl*)",
+]
 today = ["í dag", "(strax|seinna|fyrr|bara) í dag", "í kvöld", "(seinnipartinn|síðdegis|eftir hádegi) í dag", "(dagsins í dag)"]
 tomorrow = ["á morgun", "á morgun (fyrir hádegi|eftir hádegi|í síðasta lagi)", "(annað kvöld|í fyrramálið|í fyrramál)"]
 after_tomorrow = ["(ekki á morgun heldur hinn|hinn daginn|á hinn|ekki á morgun heldur hinn daginn)"]
@@ -315,6 +318,8 @@ year_end = ["(lok|lokum|loka) (árs|ársins|þessa árs)", "(áramót|áramótin
 
 # Single words from here on.
 [tokens]
+numbering = ["nr", "númer", "id"]
+half_to = ["hálf"]
 no = ["ekki", "aldrei", "engin", "enginn", "ekkert", "engar", "engir", "engan", "engum", "án", "hvorki", "hvergi", "eigi"]
 helper = [
   "verið", "vera", "verður", "verða", "er", "eru", "var", "voru", "hefur", "hafa", "enn", "ennþá", "lengur", "sjálfkrafa", "hægt", "að", "búið", "svo", "þá", "sé", "séu", "neitt", "heldur", "í", "bara", "beint", "þó", "til", "stendur", "þegar",

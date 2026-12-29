@@ -265,7 +265,10 @@ by = [
 ]
 by_after = ["fan bellaf", "fan hwyraf", "man pellaf", "ar yr hwyraf", "yw'r dyddiad cau", "yw'r dyddiad olaf", "ydy'r dyddiad cau", "ydi'r dyddiad cau", "yw'r diwrnod olaf", "neu cyn hynny", "neu'n gynt"]
 ends = ["o", "o'r", "yn effeithiol o", "yn weithredol o", "mewn grym o", "yn dechrau", "yn dechrau ar", "gan ddechrau", "gan ddechrau ar", "(daw|dod|daeth) i ben (ar|ar y)?", "i ben (ar|ar y|am)?", "yn darfod ar", "dyddiad dod i ben", "o ddydd"]
-called_off = ["(ar|ddydd|dydd) ~~ (wedi'i ganslo|wedi ei ganslo|wedi'i ohirio|wedi ei ohirio|wedi'i aildrefnu|wedi'i chanslo|wedi'u canslo|wedi'i gohirio)", "(canslwyd|gohiriwyd|aildrefnwyd) ~~ (llun|mawrth|mercher|iau|gwener|sadwrn|sul|ionawr|chwefror|rhagfyr)"]
+called_off = [
+  "ers (y bore|bore heddiw|y bore yma|bore ma|heddiw|neithiwr)",
+  "(ar|ddydd|dydd) ~~ (wedi'i ganslo|wedi ei ganslo|wedi'i ohirio|wedi ei ohirio|wedi'i aildrefnu|wedi'i chanslo|wedi'u canslo|wedi'i gohirio)", "(canslwyd|gohiriwyd|aildrefnwyd) ~~ (llun|mawrth|mercher|iau|gwener|sadwrn|sul|ionawr|chwefror|rhagfyr)",
+]
 today = ["heddiw", "heddi", "heno", "y bore 'ma", "bore 'ma", "bore yma", "y bore yma", "y prynhawn 'ma", "prynhawn yma", "y prynhawn yma", "pnawn 'ma", "pnawn yma", "heno 'ma"]
 tomorrow = ["yfory", "fory"]
 after_tomorrow = ["drennydd", "y diwrnod ar ôl yfory", "diwrnod ar ôl fory"]
@@ -276,6 +279,8 @@ year_end = ["diwedd (y|eleni|y calendr)? (flwyddyn|blwyddyn)", "diwedd y flwyddy
 
 # Single words from here on.
 [tokens]
+numbering = ["rhif", "id"]
+half_past = ["hanner"]
 # "Ni" is missing: it is also "we".
 no = ["nid", "nad", "ddim", "'dim", "byth", "heb", "peidiwch", "peidio", "paid", "nis", "nac", "doedd", "sdim", "smo", "nage", "neb"]
 helper = [

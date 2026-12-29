@@ -118,7 +118,7 @@ bill = [
 do = [
   "vastaa", "maksa", "lähetä", "laita", "pistä", "pane", "toimita", "ilmoita", "vahvista", "varmista", "palauta", "täytä",
   "allekirjoita", "soita", "soittele", "kerro", "tarkista", "tarkasta", "päivitä", "uudista", "kirjaudu", "varaa",
-  "valitse", "hae", "nouda", "tuo", "ota", "katso", "kato", "lue", "anna", "käy", "tule", "muista", "siirrä", "vaihda",
+  "valitse", "hae", "nouda", "tuo", "ota", "katso", "kato", "lue", "anna (meille|minulle|mulle|sen|se|ne|hänelle|heille|tieto*|vastaus*|lupa*|suostumu*|palaute*|numero*|koodi*)", "käy", "tule", "muista", "siirrä", "vaihda",
   "korjaa", "asenna", "lataa", "liitä", "osta", "hoida", "selvitä", "hyväksy", "huolehdi", "pyydä", "kirjoita", "viestitä",
   "kysy", "jätä", "avaa", "tyhjennä", "vapauta", "lisää", "säästä", "suorita", "esitä", "ehdota", "tallenna", "sammuta",
   "käynnistä", "auta", "päätä", "sovi", "ilmoittaudu", "rekisteröidy", "kuittaa", "kuittaathan", "kommentoi", "reagoi", "maksathan",
@@ -345,6 +345,7 @@ other = [
   "pysäkki*", "raitiovaunu*", "metro*", "leikkipuisto*", "ulko ovi", "ryhmä", "hälytys", "hälytyksen", "varoitus", "postimyynti", "aukioloaj*", "pilotti", "seuranta", "vanhat",
 ]
 not_needed = [
+  "(rästejä|velkaa|velkoja|sakkoja|maksuhäiriöitä|erääntyneitä laskuja|avoimia laskuja) ei ole $",
   "(ei|et|en|emme|ette|eivät) (enää)? (tarvitse|tarvi|tartte|tarvinnut|vaadi|vaadita|edellytä|edellytetä|aiheuta|aiheudu) ~", "(toimenpiteitä|toimia|vastausta|maksua|mitään) ei (tarvita|vaadita|tarvitse|edellytetä)", "ei (muita)? (toimenpiteitä|vastauspakkoa|kiirettä|pakkoa|kiire|pakko)",
   "(jos|mikäli) ~~ (jo|ehtinyt) ~~ (maksanut|maksaneet|maksettu|suorittanut|suoritettu|vastannut|hoitanut|palauttanut|toimittanut|tehnyt|uusinut) ~", "(muistutus|viesti|kirje|tämä) ~ (on)? (aiheeton|tarpeeton)", "(voit|voitte|voi|saat) (milloin tahansa|koska tahansa|halutessasi|halutessanne|myös|aina|itse|vapaasti|maksutta) ~", "(milloin|koska) (tahansa|vain) ~ (peruuttaa|perua|irtisanoa|lopettaa|poistaa)", "(voit|voitte) ~ (peruuttaa|perua|irtisanoa|lopettaa|poistaa|muuttaa|sulkea) ~ (tilau*|uutiskirje*|milloin|koska|maksutta|asetuks*|ilmaiseksi|omilla|omista|itse)",
   "(peruuttaa|perua|irtisanoa|lopettaa) ~ (milloin tahansa|koska tahansa|maksutta|ilmaiseksi|veloituksetta)", "(älä|älkää) (vastaa|vastatko) ~", "(tiedoksi|tiedoksesi|tiedoksenne|pelkästään tiedoksi|vain tiedoksi)", "(ei|eivät) ~ (vaikuta|vaikutusta|muutu) ~", "ilman (katkoksia|keskeytyksiä|katkoa|sitoutumista|lisäkuluja|muutoksia)", "(ei|emme|eivät) ~ (suljettu|lukittu|estetty|katkaistu|keskeytetty|poistettu|irtisanottu) (eikä|ole)?", "ei ~ (peruta|poisteta|suljeta|katkaista|keskeytetä|irtisanota)",
@@ -430,7 +431,10 @@ by = [
 ]
 by_after = ["mennessä", "(asti|saakka)", "(päivään|päivä|iltaan|aamuun|puoleenpäivään|loppuun) mennessä", "klo ~ mennessä", "ennen", "kello ~ mennessä", ". mennessä", ". asti", ". saakka", ". päivään mennessä", ". päivä mennessä", "iltaan mennessä", "aamuun mennessä"]
 ends = ["(päättyy|umpeutuu|vanhenee|loppuu|päättyvät|vanhenevat|umpeutuvat|vanhentuu|raukeaa|poistuu)", "(päättymispäivä|vanhenemispäivä|voimassa) (on|:)?", "alkaen", "(suljetaan|poistetaan|katkaistaan|keskeytetään|lukitaan|irtisanotaan|jäädytetään)", "lukien"]
-called_off = ["(peruttu|peruutettu|perutaan|peruuntuu|peruuntunut|siirretty|siirretään|siirtyy) ~~ (tapaaminen|kokous|palaveri|tunti|keikka|harjoitukset|treenit|lento|matka)", "(pidettävä|sovittu|suunniteltu|oleva|olevat|tapaaminen|kokous|palaveri|tunti|harjoitukset|treenit|keikka) ~~ (on|ovat)? (peruttu|peruutettu|perutaan|peruuntuu|peruuntunut|siirretty|siirretään|siirtyy)"]
+called_off = [
+  "(tämän)? (aamusta|aamupäivästä|viime yöstä) (asti|lähtien|alkaen|saakka)",
+  "(peruttu|peruutettu|perutaan|peruuntuu|peruuntunut|siirretty|siirretään|siirtyy) ~~ (tapaaminen|kokous|palaveri|tunti|keikka|harjoitukset|treenit|lento|matka)", "(pidettävä|sovittu|suunniteltu|oleva|olevat|tapaaminen|kokous|palaveri|tunti|harjoitukset|treenit|keikka) ~~ (on|ovat)? (peruttu|peruutettu|perutaan|peruuntuu|peruuntunut|siirretty|siirretään|siirtyy)",
+]
 today = ["tänään", "(vielä|jo|heti) tänään", "(tänä|tämän) (iltana|aamuna|iltapäivänä|päivän)", "tämän päivän (aikana|puolella|kuluessa)", "illalla", "tänä iltana", "iltaan mennessä"]
 tomorrow = ["(huomenna|huomiseen|huomiseksi|huomisen)", "huomenna (aamulla|aamupäivällä|iltapäivällä|illalla|aamusta)", "huomis (aamuun|iltaan|iltapäivään)", "(huomisaamuun|huomisiltaan|huomisaamuna|huomisiltana)", "huomisen (aikana|päivän aikana)"]
 after_tomorrow = ["(ylihuomenna|ylihuomiseen|ylihuomiseksi)"]
@@ -441,6 +445,16 @@ year_end = ["(vuoden|tämän vuoden|kuluvan vuoden) (loppuun|lopussa|vaihteeseen
 
 # Single words from here on.
 [tokens]
+numbering = ["nro", "numero", "id"]
+half_to = ["puoli"]
+hours = [
+  "yksi|yhdeltä|yhdeksi|yhteen", "kaksi|kahdelta|kahdeksi|kahteen",
+  "kolme|kolmelta|kolmeksi|kolmeen", "neljä|neljältä|neljäksi|neljään",
+  "viisi|viideltä|viideksi|viiteen", "kuusi|kuudelta|kuudeksi|kuuteen",
+  "seitsemän|seitsemältä|seitsemäksi|seitsemään", "kahdeksan|kahdeksalta|kahdeksaksi|kahdeksaan",
+  "yhdeksän|yhdeksältä|yhdeksäksi|yhdeksään", "kymmenen|kymmeneltä|kymmeneksi|kymmeneen",
+  "yksitoista|yhdeltätoista|yhteentoista", "kaksitoista|kahdeltatoista|kahteentoista",
+]
 no = ["ei", "en", "et", "emme", "ette", "eivät", "eikä", "enkä", "etkä", "emmekä", "ettekä", "eivätkä", "älä", "älkää", "ilman", "tuskin"]
 helper = [
   "ole", "olla", "ollut", "olleet", "oltu", "olisi", "tulla", "tule", "voida", "voi", "vielä", "enää", "automaattisesti", "missään", "kuitenkaan", "siis", "näin", "ollen", "nyt", "tällä", "hetkellä", "toistaiseksi", "siksi", "koskaan", "tarvitse", "tarvittu", "jouduta", "saa", "aiota", "aio", "ollenkaan", "lainkaan", "mitään", "suoraan", "haluta", "halua",

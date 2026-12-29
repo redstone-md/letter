@@ -211,6 +211,7 @@ by_after = [
 ends = ["(eragin data|eten data|baja data|itxiera data|noiz)"]
 # The day of what will not take place is no deadline.
 called_off = [
+  "gaur goizetik",
   "(gaur egun|gaurko datan|gaur goizetik|gaur goizean|gaur arte|gaurdaino)",
   # "Urtarrilaren 21ean, osteguna, 10:30ean": the weekday only repeats the date.
   "(ean|an|n|a|ak) (astelehena|asteartea|asteazkena|osteguna|ostirala|larunbata|igandea)","(bertan behera|atzeratu*|ezeztatu*|aldatu*) ~ (da|dugu|dute|geratu|utzi|dira)", "(ezeztatze*|atzeratze*|aldaketa*)"]
@@ -224,6 +225,8 @@ year_end = ["(urtearen amaiera*|urte amaiera*|urte bukaera*|urtearen bukaera*|au
 
 # Single words from here on.
 [tokens]
+numbering = ["zk", "zenbakia", "id"]
+half_behind = ["erdi", "erdiak", "erdietan"]
 no = ["ez", "ezin", "inoiz", "sekula", "inor", "inork", "ezer", "ezta"]
 helper = [
   "da", "dira", "du", "dute", "dugu", "dut", "duzu", "duzue", "ditu", "dituzte", "ditugu", "ditut", "dituzu", "zaizu", "zaizkizu", "dizugu", "dizut", "zen", "ziren", "zuen", "zuten", "dela", "direla", "dugula", "dutela", "daiteke", "daitezke", "izan", "izango", "egon", "egongo", "dago", "daude", "inolako", "ere", "inoiz", "zure", "gure", "bat", "oraindik", "automatikoki", "jada", "guztiz", "behin", "ezer", "zara", "gara", "naiz",

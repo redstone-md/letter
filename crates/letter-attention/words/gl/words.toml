@@ -233,7 +233,11 @@ by = [
 ]
 ends = ["(vence|vencen|caduca|caducan|expira|expiran|vencerá|caducará|expirará|finaliza|finalizará|termina|terminará|acaba|remata|rematan|rematará) (o|o día|o próximo|o vindeiro|ás|este|hoxe|mañá)?", "(a partir|desde|dende|con efecto|con efectos|con efectos desde|a contar) (do|de|o|das|as|o día|do día|do próximo|deste)?", "(vencemento|caducidade|expiración|baixa|corte|suspensión|cancelación|fin) (o|:|previst<o> para o|programad<o> para o|o día)"]
 # The day of what will not take place is no deadline. "Mañá" is also the morning.
-called_off = ["semana santa", "(do|o|de|para o) ~~ (foi|foron|queda|quedan|quedou) (cancelad<o>|aprazad<o>|adiad<o>|suspendid<o>|anulad<o>|trasladad<o>)", "(cancélase|cancelouse|aprázase|aprazouse|suspéndese|suspendeuse|suspende) ~~ do (luns|martes|mércores|xoves|venres|sábado|domingo)", "(pola|da|na|toda a|cada|durante a|a media) mañá", "(esta|cada|media|unha|aquela|boa) mañá", "(a día|a data|ata a data|ata o día|ao día) de hoxe", "(luns|martes|mércores|xoves|venres|sábado|domingo) (a|e) (xoves|venres|sábado|sábados|domingo|domingos)", "(foi|fun|estivo|estiven|quedou|desde|dende) ~ (hoxe|onte) ~ (ás|cancelad<o>)", "segunda (vez|man|chamada|reclamación|fase|parte|edición|convocatoria)"]
+called_off = [
+  "desde (hoxe|esta mañá|esta tarde|hoxe pola mañá)",
+  "a (data|día) de hoxe",
+  "semana santa", "(do|o|de|para o) ~~ (foi|foron|queda|quedan|quedou) (cancelad<o>|aprazad<o>|adiad<o>|suspendid<o>|anulad<o>|trasladad<o>)", "(cancélase|cancelouse|aprázase|aprazouse|suspéndese|suspendeuse|suspende) ~~ do (luns|martes|mércores|xoves|venres|sábado|domingo)", "(pola|da|na|toda a|cada|durante a|a media) mañá", "(esta|cada|media|unha|aquela|boa) mañá", "(a día|a data|ata a data|ata o día|ao día) de hoxe", "(luns|martes|mércores|xoves|venres|sábado|domingo) (a|e) (xoves|venres|sábado|sábados|domingo|domingos)", "(foi|fun|estivo|estiven|quedou|desde|dende) ~ (hoxe|onte) ~ (ás|cancelad<o>)", "segunda (vez|man|chamada|reclamación|fase|parte|edición|convocatoria)",
+]
 today = ["hoxe", "hoxe (mesmo|pola tarde|pola noite|ao mediodía)", "(esta tarde|esta noite|no día de hoxe|ao longo do día)"]
 tomorrow = ["mañá", "mañá (mesmo|ao mediodía|a primeira hora)", "mañan", "o día de mañá"]
 after_tomorrow = ["pasado mañá", "despois de mañá"]
@@ -244,6 +248,8 @@ year_end = ["(final|finais|fin|remate) (de|do|deste) ano"]
 
 # Single words from here on.
 [tokens]
+numbering = ["n", "núm", "número", "id"]
+half_behind = ["media"]
 no = ["non", "sen", "nunca", "xamais", "ningún", "ningunha", "ningunhas", "nada", "tampouco", "nin"]
 helper = ["se", "lle", "lles", "che", "te", "vos", "o", "a", "os", "as", "nos", "me", "un", "unha", "foi", "foron", "será", "serán", "ser", "sido", "é", "son", "está", "están", "estaba", "estará", "queda", "quedará", "quedan", "quedou", "vai", "van", "imos", "sexa", "sexan", "verá", "verán", "viu", "ha", "seu", "súa", "seus", "súas", "teu", "túa", "vos<o>", "nos<o>", "calquera", "aínda", "xa", "máis", "actualmente", "automaticamente", "de", "do", "da", "por", "haberá", "houbo", "hai", "implica", "sufrirá", "agardan", "agarda", "prevén", "prevé"]
 small = ["eu", "ti", "vostede", "vostedes", "nós", "el", "ela", "eles", "meu", "miña", "me", "te", "se", "che", "lle", "vos", "o", "a", "os", "un", "unha", "uns", "unhas", "e", "ou", "pero", "tamén", "que", "como", "de", "do", "da", "dos", "das", "en", "no", "na", "nas", "con", "co", "coa", "por", "para", "polo", "pola", "seu", "súa", "seus", "súas", "teu", "túa", "nos<o>", "este", "esta", "isto", "estes", "estas", "ese", "esa", "iso", "agora", "aquí", "así", "xa", "entón", "moi", "máis", "id", "nº", "núm", "número", "re", "si", "ben", "tras", "ao", "aos", "ás"]

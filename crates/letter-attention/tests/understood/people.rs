@@ -21,11 +21,12 @@ fn from_known_person(text: &str) -> letter_attention::Placement {
 #[test]
 fn a_mail_to_a_desk_makes_no_acquaintance_with_its_language() {
     let mailbox = Mailbox::new(true);
-    let from = "billing@hoster-fr.example";
+    let from = "billing@hoster-id.example";
     mailbox.wrote_to(from, hour(0));
-    let text = "Malgré notre facture, nous n'avons reçu aucun règlement. \
-                Réglez avant le 20 février, sinon nous couperons votre accès.";
-    let first = mailbox.deliver(&Letter::new(from, hour(TODAY), "Facture", text));
+    // Indonesian has no pack.
+    let text = "Kami belum menerima pembayaran tagihan. Harap bayar sebelum 20 Februari, \
+                jika tidak akses Anda akan kami putus.";
+    let first = mailbox.deliver(&Letter::new(from, hour(TODAY), "Tagihan", text));
     assert_eq!(first.place, Place::Unclear, "{first:#?}");
     let is_foreign = |reason: &letter_attention::Reason| reason.value == ReasonValue::OtherLanguage;
     assert!(first.reasons.iter().any(is_foreign), "{first:#?}");
@@ -48,7 +49,7 @@ fn a_short_thank_you_of_a_friend_is_ordinary() {
     }
     assert_eq!(
         from_known_person("Zadzwoń, jak będziesz mógł").place,
-        Place::Unclear
+        Place::NeedsMe
     );
 }
 

@@ -33,7 +33,7 @@ pub use hits::Hits;
 pub use index::WordIndex;
 pub use lexicon::Lexicon;
 pub use packs::{Packs, PacksError};
-pub use pattern::{Compiler, Sets, WordLists};
+pub use pattern::{Compiler, Reach, Sets, WordLists};
 pub use phrases::Phrases;
 pub use reading::WordRules;
 pub use rest::Rest;

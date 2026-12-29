@@ -47,6 +47,7 @@ impl Phrases {
         let run = Run {
             lists,
             ids,
+            text,
             sentence,
         };
         let mut open = Vec::new();

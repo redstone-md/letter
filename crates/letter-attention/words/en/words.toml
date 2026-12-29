@@ -83,7 +83,11 @@ left = ["left", "remaining", "deadline", "to (reply|respond|answer|act|comply|pa
 by = ["by", "till", "until", "no later than", "not later than", "at the latest", "at the latest by", "on or before", "due", "due on", "due by", "due date", "due date is", "deadline", "deadline is", "deadline to reply", "up to", "up until", "payable by", "latest by", "deadline for ~ is", "last day is", "closing date (is)?", "closing date for ~ is", "cut off date (is)?", "cut off (is)?", "rsvp by", "by the latest"]
 ends = ["before", "prior to", "effective", "effective from", "as of", "as from", "starting", "from", "with effect from", "with effect as of"]
 # The day of what will not take place is no deadline.
-called_off = ["(on|for|of|at) ~~ (has|have) been (cancelled|canceled|postponed|moved|rescheduled|called off)", "(on|for|of|at) ~~ (is|are|was|were) (cancelled|canceled|postponed|called off)"]
+called_off = [
+  "(in|on|just in) time",
+  "(since|as of) (today|today's date|this morning|this afternoon|tonight)",
+  "(on|for|of|at) ~~ (has|have) been (cancelled|canceled|postponed|moved|rescheduled|called off)", "(on|for|of|at) ~~ (is|are|was|were) (cancelled|canceled|postponed|called off)",
+]
 today = ["today", "tonight", "this evening", "this afternoon"]
 tomorrow = ["tomorrow"]
 after_tomorrow = ["the day after tomorrow", "day after tomorrow"]
@@ -94,6 +98,8 @@ year_end = ["end of (the|this)? year"]
 
 # Single words from here on.
 [tokens]
+numbering = ["id", "no", "nr", "n", "number"]
+half_past = ["half"]
 no = ["not", "never", "no", "without", "wont", "isnt", "arent", "wasnt", "werent", "hasnt", "havent", "hadnt", "cannot", "cant", "dont", "doesnt", "didnt", "nor", "neither", "nothing", "none", "stop"]
 helper = ["be", "been", "being", "will", "would", "is", "are", "was", "were", "has", "have", "had", "yet", "automatically", "currently", "get", "a", "any", "the", "your", "still", "to", "please", "of", "it", "ever", "need", "directly"]
 # Words that say nothing by themselves.

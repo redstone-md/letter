@@ -68,7 +68,7 @@ thing = [
   "application<s>", "boutique", "bail", "logement", "allocation<s>", "allocations", "aide au logement", "apl", "rsa", "indemnités", "prestations", "droits",
   "carte sim", "sim", "numéro<s>", "clé<s>", "jeton<s>", "badge", "volume<s>", "disque<s>", "port<s>", "réseau", "paiements", "virements",
   "livraisons", "prélèvement<s>", "autorisation<s>", "agrément", "titre de séjour", "permis", "annonce<s>", "boutique en ligne", "page<s>", "formule",
-  "prestation<s>", "maintenance", "statut", "licences", "casier", "box de stockage", "garde meuble", "salaire", "bourse",
+  "prestation<s>", "maintenance", "statut", "licences", "casier", "box de stockage", "garde meuble", "salaire", "bourse", "appels", "appels sortants", "communications", "data",
 ]
 matter = [
   "commande<s>", "réservation<s>", "rendez vous", "rdv", "dossier<s>", "demande<s>", "candidature<s>", "place<s>", "chambre<s>", "séjour",
@@ -338,8 +338,6 @@ left = [
 by = [
   "(au delà|passé) (du|de|le)",
   "avant", "avant (le|la|les|ce|cette|au plus tard le|fin|la fin de|la date du|le jour du)", "(au plus tard|dernier délai|date limite|au maximum) (le|ce|au|à|pour|pour le|avant le|jusqu'au|la|:)?", "(jusqu'au|jusqu'à|jusqu'en|jusque|jusqu'à la|jusqu'à ce|jusqu'au plus tard le)", "(d'ici|d'ici le|d'ici à|d'ici au|d'ici la|d'ici ce|d'ici demain|d'ici la fin de)", "(à (payer|régler|retourner|rendre|renvoyer|remettre|verser|signer|confirmer|compléter)) (le|pour|pour le|avant|avant le)", "(échéance|date d'échéance|date limite|date limite de ~|date butoir|limite|dernier jour|expiration|date d'expiration|fin de validité|paiement du*|payable) (est)? (le|au|du|:|est le|est fixée au|fixée au|fixé au|était le|avant le|est fixée le)?", "(exigible|due|dus|payable|valable|valide|réservé<e>|bloqué<e>|disponible|ouvert<e>|ouvertes|prolongé<e>|repoussé<e>|reporté<e>) (le|au|avant le|jusqu'au|jusqu'à)", "(pour|pour le|pour ce) (dernier délai|plus tard)", "(clôture|fin) (des|de l'|de la)? (inscriptions|candidatures|dépôts|inscription) (le|:|au)?", "pas (plus tard que|au delà du|après) (le)?",
-  # A word for "by" is never read as a weekday: "dans Mon compte" is no Monday.
-  "mon",
 ]
 # "Vendredi au plus tard": behind the date as well.
 by_after = ["(au plus tard|dernier délai|grand maximum|maximum|au maximum)"]
@@ -347,7 +345,10 @@ ends = [
   "(à compter|à partir|à dater) (du|de|d'|de ce|de la)", "(dès|le)", "(expire|expirera|expirent|expireront|prend fin|prendra fin|se termine|se terminera|s'arrête|s'arrêtera|cesse|cessera|échoit|arrive à échéance|arrive à expiration|arrive à terme|arrivera à échéance|arrivera à expiration|expiré<e>|échu<e>|résilié<e>|supprimé<e>|coupé<e>) (le|au|depuis le|à compter du|à partir du|ce|dès le|dès|à)?", "(date d'effet|avec effet au|effet au|effective le|effective au|prenant effet le|prendra effet le|prend effet le|en date du)", "(suppression|résiliation|coupure|suspension|fermeture) (prévue|programmée|effective)? (le|au|à partir du|à compter du|:)",
 ]
 # The day of what will not take place is no deadline.
-called_off = ["(depuis|à la date d'|à date d') aujourd'hui", "(du|le|de|prévu<e> le|prévu<e> ce|prévu<e>|au) ~~ (est|a été|sont|sera|ont été) ~ (annulé<e>|reporté<e>|déplacé<e>|décalé<e>|repoussé<e>)", "(annulation|report) (de|du|des) ~~ (du|le)"]
+called_off = [
+  "depuis (ce matin|cet après midi|ce midi|ce soir|cette nuit)",
+  "(depuis|à la date d'|à date d') aujourd'hui", "(du|le|de|prévu<e> le|prévu<e> ce|prévu<e>|au) ~~ (est|a été|sont|sera|ont été) ~ (annulé<e>|reporté<e>|déplacé<e>|décalé<e>|repoussé<e>)", "(annulation|report) (de|du|des) ~~ (du|le)",
+]
 today = ["(aujourd'hui|ce soir|cet après midi|ce midi|ce jour même|dans la journée|dans la soirée|en fin de journée|avant ce soir|aujourd'hui même|dès aujourd'hui)"]
 tomorrow = ["demain", "demain (matin|soir|midi|après midi)", "dès demain"]
 after_tomorrow = ["(après demain|surlendemain)"]
@@ -358,6 +359,10 @@ year_end = ["(fin d'année|fin de l'année|la fin de l'année|fin de cette anné
 
 # Single words from here on.
 [tokens]
+# "Dans Mon compte" is no Monday.
+no_weekday = ["mon"]
+numbering = ["n", "no", "num", "numéro", "id"]
+half_behind = ["demie", "demi"]
 no = ["ne", "n", "pas", "non", "jamais", "aucun", "aucune", "sans", "ni", "rien", "nullement"]
 helper = [
   "est", "sont", "était", "étaient", "sera", "seront", "serait", "seraient", "soit", "soient", "été", "être", "a", "ont", "ai", "avons", "avez", "encore", "toujours", "pas", "plus", "jamais", "un", "une", "le", "la", "les", "l", "de", "d", "du", "des", "votre", "vos", "ton", "ta", "tes", "donc", "actuellement", "automatiquement",
