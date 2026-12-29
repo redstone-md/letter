@@ -83,7 +83,8 @@ impl FirstLookPage {
             .px(dp(24.))
             .pt(dp(8.))
             .overflow_hidden();
-        if !session.attention.is_read {
+        let is_known = session.attention.is_read;
+        if !is_known || is_empty && !session.health.is_everything_read() {
             // Nothing is known of old mail yet.
             return area;
         }
