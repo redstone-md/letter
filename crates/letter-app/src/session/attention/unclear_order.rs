@@ -5,11 +5,15 @@ use chrono::{DateTime, Utc};
 use super::unclear::RECENT;
 use crate::session::attention_state::{UnclearEntry, UnclearRow};
 
+/// The last rank that Now shows beyond its first lines.
+pub(super) const LAST_URGENT: u8 = 6;
+
 /// First a confirmed sender, and the news of one that matters: dates ahead, the
-/// nearest first, then what is urgent. Then the dates of others, what a
-/// confirmed sender says for the first time, other urgent mail of these days,
-/// what was urgent before, and the rest. Forgers write of urgent things every
-/// day, so their mail stands behind. Among each other the newest stay first.
+/// nearest first, then what is urgent. Then the dates of others, the guesses
+/// about confirmed mail, what a confirmed sender says for the first time, other
+/// urgent mail of these days, what was urgent before, and the rest. Forgers
+/// write of urgent things every day, so their mail stands behind. Among each
+/// other the newest stay first.
 pub(super) fn rank(entry: &UnclearEntry, now: DateTime<Utc>) -> (u8, Option<DateTime<Utc>>) {
     let is_confirmed = entry.rows.iter().any(UnclearRow::is_confirmed);
     let is_trusted = is_confirmed || entry.rows.iter().any(UnclearRow::is_news_of_known);
@@ -22,12 +26,14 @@ pub(super) fn rank(entry: &UnclearEntry, now: DateTime<Utc>) -> (u8, Option<Date
     }
     let is_recent = entry.rows.iter().any(|row| now - row.at <= RECENT);
     let is_new = is_confirmed && entry.rows.iter().any(UnclearRow::says_something_new);
-    let rank = match (is_pressing, is_recent) {
-        (true, true) if is_trusted => 1,
-        (false, true) if is_new && entry.group.is_none() => 3,
-        (true, true) => 4,
-        (true, false) => 5,
-        _ => 6,
+    let guess = entry.rows.iter().filter_map(UnclearRow::guess).min();
+    let rank = match (is_pressing, is_recent, guess) {
+        (true, true, _) if is_trusted => 1,
+        (false, true, Some(guess)) => 3 + guess,
+        (false, true, None) if is_new && entry.group.is_none() => 5,
+        (true, true, _) => LAST_URGENT,
+        (true, false, _) => 7,
+        _ => 8,
     };
     (rank, None)
 }
@@ -87,13 +93,24 @@ mod tests {
             ],
         );
         let person = entry(None, &[(Rule::NotUnderstood, AsksQuestion)]);
+        let odd = |rule| entry(None, &[(rule, ReasonValue::Quote("0.1 GB".into()))]);
         let forger = [(Rule::Loss, SenderNotConfirmed)];
         let dated = entry(Some(1), &forger);
         let undated = entry(None, &forger);
         let greeting = entry(None, &[(Rule::Sender, FirstMail)]);
 
         let rank = |entry: &UnclearEntry| rank(entry, DateTime::UNIX_EPOCH);
-        let ranks = [&registrar, &own_machine, &dated, &host, &undated, &greeting].map(rank);
+        let ranks = [
+            &registrar,
+            &own_machine,
+            &dated,
+            &odd(Rule::OddFigure),
+            &odd(Rule::SecondOpinion),
+            &host,
+            &undated,
+            &greeting,
+        ]
+        .map(rank);
         assert!(ranks.is_sorted(), "{ranks:?}");
         assert!(ranks.windows(2).all(|pair| pair[0] != pair[1]));
         assert_eq!(rank(&person), rank(&host));

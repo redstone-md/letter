@@ -109,6 +109,7 @@ examples/modules/     # a module to copy
 
 - [Getting started](docs/getting-started.md)
 - [Architecture](docs/architecture.md)
+- [What needs you](docs/attention.md)
 - [Configuration](docs/configuration.md)
 - [How Letter decides what needs you](docs/domains/attention.md)
 - [Mail](docs/domains/mail.md), [writing](docs/domains/writing.md), [accounts](docs/domains/accounts.md) and [spam filter](docs/domains/spam.md)
@@ -126,4 +127,5 @@ examples/modules/     # a module to copy
 ## License
 
 No licence has been chosen yet, so all rights are reserved. The bundled Onest
-font is under the SIL Open Font License, and the Lucide icons are under ISC.
+font is under the SIL Open Font License, and the Lucide icons are under ISC. The word
+numbers of the second opinion come from models under the [MIT licence](crates/letter-attention/tools/second_opinion/LICENSES.md).

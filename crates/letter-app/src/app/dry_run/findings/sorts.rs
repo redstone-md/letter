@@ -47,8 +47,14 @@ impl Sort {
 
 /// Below `dry_run.reason` in the language files.
 pub fn reason_key(reason: &Reason) -> &'static str {
+    if reason.rule == Rule::UsualText {
+        return "usual_text";
+    }
     match &reason.value {
         ReasonValue::Quote(_) if reason.rule == Rule::Loss => "loss",
+        ReasonValue::Quote(_) if reason.rule == Rule::OddFigure => "odd_figure",
+        ReasonValue::Quote(_) if reason.rule == Rule::NewAddress => "new_address",
+        ReasonValue::Quote(_) if reason.rule == Rule::SecondOpinion => "second_opinion",
         ReasonValue::Quote(_) => "date",
         ReasonValue::AnswerTo(_) => "answer",
         ReasonValue::AwaitedAnswer => "awaited_answer",

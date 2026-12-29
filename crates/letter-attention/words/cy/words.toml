@@ -1,0 +1,345 @@
+# Welsh. The notation is explained in `words/README.md`. The verb stands first
+# and the verbal noun does most of the work: "Bydd eich cyfrif yn cael ei atal"
+# is "will your account be getting its suspending". Northern and southern words
+# stand side by side. "Mae'n", "wedi'i", "i'r" and "o'ch" are one word each.
+
+# What the first letters turn into: the soft, the nasal and the spirant change,
+# and "h" before a vowel. The vowels stand here with their second letter, or
+# "yn" would also be "hyn".
+[initials]
+"p" = ["b", "mh", "ph"]
+"ph" = []
+"t" = ["d", "nh", "th"]
+"th" = []
+"c" = ["g", "ngh", "ch"]
+"ch" = []
+"b" = ["f", "m"]
+"d" = ["dd", "n"]
+"dd" = []
+"g" = ["", "ng"]
+"gw" = ["w", "ngw"]
+"m" = ["f"]
+"ll" = ["l"]
+"rh" = ["r"]
+"anf" = ["hanf"]
+"apw" = ["hapw"]
+"arch" = ["harch"]
+"aria" = ["haria"]
+"ad" = ["had"]
+"ata" = ["hata"]
+"ap" = ["hap"]
+"ateb" = ["hateb"]
+"es" = ["hes"]
+"eg" = ["heg"]
+"yswir" = ["hyswir"]
+"ym" = ["hym"]
+"ys" = ["hys"]
+"ôl" = ["hôl"]
+
+[endings]
+# Imperatives: "anfonwch" to several or politely, "anfona" to a friend.
+wch = ["wch", "a", "a'r", "a'n", "a'i", "wch chi"]
+# Behind a vowel the next small word hangs on: "ffeiliau'n", "talu'r", "dileu'ch".
+nr = ["", "'n", "'r"]
+cl = ["", "'n", "'r", "'ch"]
+
+[sets]
+us = ["ni", "i ni", "i mi", "i fi", "imi", "inni", "mi", "fi", "aton ni", "atom", "ataf", "ata i", "ataf i", "arnom", "arnaf", "arna i", "arnon ni", "gennym", "gen i", "gyda ni", "'da ni", "wrthym", "wrtha i", "wrthon ni", "wrthyf", "ohonom", "efo ni", "efo fi", "gyda fi"]
+# "It will": the verb at the front of the sentence.
+will = [
+  "bydd", "fydd", "byddwn", "byddwn ni'n", "byddwn ni", "bydda i", "byddaf", "byddai", "gall", "gallai", "gallwn", "efallai y", "caiff", "gaiff", "cânt", "gânt", "cafodd", "gafodd", "cawsant", "rhaid", "bydd rhaid", "gellir", "gellid", "gallem", "mae'n rhaid", "mae rhaid", "rydym yn", "rydym ni'n", "rydyn ni'n", "dan ni'n", "'dyn ni'n", "ry'n ni'n", "bu", "byddan nhw", "byddant", "gorfod", "bwriadwn", "bwriadu", "mae'n bosibl", "mae gennym yr hawl", "bydd yn rhaid", "bydd gofyn", "gorfodir", "fyddai", "allai",
+]
+# "Has been": "wedi'i atal", "wedi cael ei atal".
+been = ["wedi ei", "wedi'i", "wedi eu", "wedi'u", "wedi cael ei", "wedi cael eu", "wedi cael", "wedi", "yn cael ei", "yn cael eu", "cael ei", "cael eu", "yn", "ei", "eu", "fod wedi'i", "bellach wedi'i", "wedi'ch"]
+lock = [
+  "atal", "blocio<cl>", "rhwystro<cl>", "cloi<cl>", "cyfyngu<cl>", "analluogi<cl>", "dadactifadu<cl>", "dadactifeiddio<cl>", "datgysylltu<cl>", "rhewi<cl>", "diffodd", "oedi<cl>", "gohirio gwasanaeth", "torri ~ (cyflenwad|gwasanaeth|cysylltiad|trydan|dŵr|nwy|ffwrdd|i ffwrdd)", "torri i ffwrdd", "tynnu ~ (all lein|oddi ar lein|yn ôl)", "cymryd ~ all lein", "rhoi ~ ar (stop|saib|atal|oedi)", "gwahardd", "cwarantinio<cl>", "cyfyngu ar", "stopio<cl>", "troi ~ (i ffwrdd|bant)", "dal yn ôl",
+]
+locked = [
+  "ataliwyd", "atalwyd", "atelir", "blociwyd", "blocir", "rhwystrwyd", "rhwystrir", "clowyd", "cloir", "cyfyngwyd", "cyfyngir", "analluogwyd", "analluogir", "dadactifadwyd", "datgysylltwyd", "datgysylltir", "rhewyd", "rhewir", "diffoddwyd", "diffoddir", "gwaharddwyd", "gwaharddir", "torrwyd", "torrir", "ar glo", "dan glo", "all lein", "oddi ar lein", "ar stop", "wedi rhewi", "ynghlo", "wedi'i atal dros dro",
+]
+locking = ["ataliad", "ataliadau", "atal dros dro", "atal gwasanaeth", "blocio", "datgysylltiad", "datgysylltu", "dadactifadu", "toriad", "toriad trydan", "toriad dŵr", "toriad yn y cyflenwad", "cyfyngiad", "cyfyngiadau", "gwaharddiad", "cloi", "tarfu ar y gwasanaeth", "ymyrraeth"]
+close = [
+  "cau<cl>", "dileu<cl>", "canslo<cl>", "terfynu<cl>", "diddymu<cl>", "gwaredu<cl>", "dinistrio<cl>", "tynnu<cl> ~ (i lawr|oddi ar|all lein)", "dod â ~ i ben", "dwyn ~ i ben", "dirwyn ~ i ben", "datgofrestru<cl>", "troi ~ allan", "diswyddo<cl>", "sychu<cl>", "clirio<cl>", "chwalu<cl>", "tynnu'n ôl", "dirymu<cl>", "colli<cl>", "difa<cl>", "gollwng",
+]
+closed = [
+  "caewyd", "caeir", "caeër", "dilëwyd", "dilëir", "canslwyd", "canslir", "terfynwyd", "terfynir", "diddymwyd", "diddymir", "gwaredwyd", "gwaredir", "dinistriwyd", "dinistrir", "tynnwyd ~ (i lawr|oddi ar)", "tynnir ~ (i lawr|oddi ar)", "collir", "collwyd", "dirymwyd", "dirymir", "ar gau", "wedi cau", "ar goll", "wedi mynd am byth", "yn wag",
+]
+closing = ["terfyniad", "terfynu", "dilead", "dileu", "canslad", "cansliad", "canslo", "cau", "cau cyfrif", "diddymiad", "dadfeddiannu", "troi allan", "adennill meddiant", "colli swydd", "diswyddiad", "diswyddo", "dirymiad"]
+thing = [
+  "cyfrif", "cyfrifon", "gweinydd", "gweinyddion", "gweinyddwyr", "server", "serfer", "vps", "gwasanaeth", "gwasanaethau<nr>", "lletya<nr>", "gwe letya<nr>", "gwesteio<nr>", "hosting", "parth", "parthau<nr>", "enw parth", "enwau parth", "gwefan", "gwefannau<nr>", "safle<nr>", "safleoedd", "safle we<nr>", "tudalen", "tudalennau<nr>", "blwch post", "blwch e bost", "blwch negeseuon", "blychau<nr>", "e bost", "ebost", "cyfeiriad", "cyfeiriad e bost", "cyfeiriad ip", "ip", "mynediad", "tanysgrifiad", "tanysgrifiadau<nr>", "contract", "contractau<nr>", "cytundeb", "cytundebau<nr>", "cynllun", "pecyn", "prosiect", "prosiectau<nr>", "data<nr>", "ffeil", "ffeiliau<nr>", "copi wrth gefn",
+  "copïau wrth gefn", "copi<nr>", "copïau<nr>", "storfa<nr>", "storio<nr>", "cronfa ddata<nr>", "trwydded", "trwyddedau<nr>", "tystysgrif", "tystysgrifau<nr>", "cerdyn", "cardiau<nr>", "cerdyn banc", "aelodaeth", "proffil", "cofrestriad", "polisi<nr>", "yswiriant", "siop ar lein", "llinell", "llinell ffôn", "ffôn", "rhif", "rhif ffôn", "band eang", "rhyngrwyd", "y we<nr>", "cysylltiad", "trydan", "nwy<nr>", "dŵr", "cyflenwad", "gwres", "gwresogi<nr>", "dŵr poeth", "peiriant", "peiriannau<nr>", "tenantiaeth", "les", "prydles", "fflat", "api<nr>", "sim", "port", "porth", "ap", "tariff", "rhestriad", "waled", "sianel", "tocyn mynediad", "archeb sefydlog", "budd dal",
+  "budd daliadau<nr>", "taliadau<nr>", "credyd cynhwysol", "lwfans", "pensiwn", "grant", "cofnod", "cofnodion", "cyfrinair", "negeseuon", "yswiriant car", "account", "domain",
+]
+dated = [
+  "parth", "enw parth", "parthau<nr>", "tystysgrif", "tystysgrifau<nr>", "tystysgrif ssl", "ssl", "tanysgrifiad", "tanysgrifiadau<nr>", "trwydded", "trwydded yrru<nr>", "trwydded deledu<nr>", "cynllun", "contract", "cytundeb", "lletya<nr>", "gwe letya<nr>", "gwesteio<nr>", "cyfrinair", "cerdyn", "cerdyn banc", "aelodaeth", "cofrestriad", "polisi<nr>", "yswiriant", "pasbort", "fisa<nr>", "gwarant", "gweinydd", "allwedd", "tocyn", "tocyn teithio<nr>", "credyd", "archeb", "caniatâd", "hawlen", "cyfrif", "gwasanaeth", "tenantiaeth", "les", "prydles", "storfa<nr>", "cefnogaeth", "cyfnod prawf", "treial", "mot", "treth car", "treth cerbyd", "prescripsiwn", "presgripsiwn", "cynnig", "taleb", "cyfnod", "tariff", "bathodyn glas",
+]
+expire = [
+  "dod i ben", "daw i ben", "daw ~ i ben", "daeth ~ i ben", "deuant i ben", "dônt i ben", "i ben", "yn darfod", "darfod", "wedi darfod", "terfyna", "gorffen (ar|ym|yn|ddydd|cyn|erbyn|heddiw|heno|yfory|fory|cyn hir|yn fuan)", "gorffennodd", "rhedeg allan", "wedi rhedeg allan", "ddim yn ddilys", "yn annilys", "annilys", "ddim bellach yn ddilys", "dyddiad dod i ben", "colli dilysrwydd", "angen ei adnewyddu", "i'w adnewyddu", "i'w hadnewyddu", "yn barod i'w adnewyddu",
+]
+bill = [
+  "anfoneb", "anfonebau<nr>", "bil", "biliau<nr>", "taliad", "taliadau<nr>", "balans", "swm", "symiau<nr>", "ffi<nr>", "ffioedd", "rhent", "rhandaliad", "rhandaliadau<nr>", "arian", "trosglwyddiad", "dirwy<nr>", "dirwyon", "blaendal", "treth", "treth gyngor", "treth incwm", "cyfraniad", "cyfraniadau<nr>", "costau<nr>", "cost", "tâl", "taliadau gwasanaeth", "morgais", "benthyciad", "llog", "ad daliad", "debyd", "debyd uniongyrchol", "cyfrif", "dyled", "dyledion", "arian cinio<nr>", "siec", "sieciau<nr>",
+]
+paper = [
+  "ffurflen", "ffurflenni<nr>", "dogfen", "dogfennau<nr>", "llofnod", "llofnodion", "ateb", "atebion", "ymateb", "ymatebion", "cadarnhad", "cymeradwyaeth", "caniatâd", "cydsyniad", "tystiolaeth", "prawf", "prawf adnabod", "prawf o'ch cyfeiriad", "prawf hunaniaeth", "derbynneb", "derbynebau<nr>", "copi<nr>", "copïau<nr>", "copi wedi'i lofnodi<nr>", "llun", "ffotograff", "lluniau<nr>", "llythyr", "tystysgrif", "tystysgrif geni<nr>", "nodyn ffitrwydd", "nodyn meddyg", "gwybodaeth", "manylion", "manylion banc", "iban", "rhif yswiriant gwladol", "darlleniad", "darlleniad mesurydd", "darlleniadau<nr>", "datganiad", "cyfriflen", "cyfriflenni<nr>", "blaendal", "taliad", "penderfyniad", "adborth", "barn", "contract", "cytundeb",
+  "adroddiad", "cyfeiriad", "rhif ffôn", "holiadur", "cais", "allwedd", "allweddi<nr>", "goriadau<nr>", "enwau<nr>", "rhestr", "cv", "geirda<nr>", "pasbort", "esboniad", "datganiad personol", "anfoneb", "gweithred", "sylw<nr>", "camau<nr>",
+]
+matter = [
+  "cais", "ceisiadau<nr>", "apwyntiad", "apwyntiadau<nr>", "archeb", "archebion", "archebiad", "bwciad", "ymweliad", "tenantiaeth", "benthyciad", "hediad", "taith", "taliad", "ffeil", "fflat", "lle<nr>", "lleoedd", "llefydd", "slot", "sedd", "seddi<nr>", "ystafell", "parsel", "pecyn", "llawdriniaeth", "triniaeth", "cyfweliad", "arholiad", "tocyn", "tocynnau<nr>", "hawliad", "grant", "cofrestriad", "cyfarfod", "danfoniad", "cynnig", "gwersi<nr>", "gwely<nr>",
+]
+case = ["tocyn", "tocynnau", "tocyn cymorth", "ticed", "ticket", "achos", "achosion", "cais", "ymholiad", "ymholiadau", "digwyddiad", "cwyn", "cwynion", "mater", "adroddiad", "problem"]
+form = [
+  "ffurflen", "ffurflen we", "ffurflen ar lein", "porth", "porth cwsmeriaid", "panel", "panel rheoli", "ardal cwsmeriaid", "ardal y cwsmer", "cyfrif ar lein", "eich cyfrif", "dangosfwrdd", "system docynnau", "ap", "gwefan", "fy nghyfrif", "hwb", "ddolen",
+]
+job = [
+  "copi wrth gefn", "copïau wrth gefn", "gwneud copi wrth gefn", "wrth gefn", "swydd", "swyddi<nr>", "tasg", "tasgau<nr>", "adeiladu<nr>", "gosod", "uwchlwytho<nr>", "lanlwytho<nr>", "lawrlwytho<nr>", "cydamseru<nr>", "cysoni<nr>", "mewnforio<nr>", "allforio<nr>", "adfer", "adnewyddu<nr>", "gwasanaeth", "proses", "sgript", "diweddariad", "backup", "cron", "build", "deployment",
+]
+down = ["i lawr", "all lein", "oddi ar lein", "wedi torri", "wedi methu", "ddim yn gweithio", "ddim ar gael", "ddim yn ymateb", "ddim yn llwytho", "ddim yn agor", "ddim yn ateb", "ddim yn cysylltu", "wedi stopio gweithio", "allan o wasanaeth", "ar stop"]
+# The verbal noun: "mae angen i chi anfon", "allwch chi ffonio".
+act = [
+  "talu<cl>", "anfon", "hala<cl>", "danfon", "gyrru<cl>", "llofnodi<cl>", "arwyddo<cl>", "ateb", "ymateb", "cadarnhau<cl>", "llenwi<cl>", "cwblhau<cl>", "rhoi<cl>", "cael", "casglu<cl>", "nôl", "ffonio<cl>", "galw<cl>", "ysgrifennu<cl>", "sgwennu<cl>", "gwneud", "dod", "mynd", "dweud", "deud", "darllen", "gwirio<cl>", "edrych", "newid", "diweddaru<cl>", "adnewyddu<cl>", "uwchlwytho<cl>", "lanlwytho<cl>", "lawrlwytho<cl>", "dewis", "trefnu<cl>", "datrys", "darparu<cl>", "copïo<cl>", "prynu<cl>", "archebu<cl>", "canslo<cl>", "symud", "trosglwyddo<cl>", "defnyddio<cl>", "agor", "cau<cl>", "tynnu<cl>", "glanhau<cl>", "cadw<cl>", "mynychu<cl>", "cofrestru<cl>", "gorffen", "paratoi<cl>", "awgrymu<cl>", "pleidleisio<cl>", "stopio<cl>", "cysylltu<cl>", "siarad", "helpu<cl>", "gofyn", "ymchwilio<cl>", "archwilio<cl>",
+  "sicrhau<cl>", "cymeradwyo<cl>", "cytuno<cl>", "derbyn", "gwrthod", "cymryd", "dangos", "dychwelyd", "cywiro<cl>", "trwsio<cl>", "ailgychwyn", "gosod", "diffodd", "dileu<cl>", "esbonio<cl>", "egluro<cl>", "argraffu<cl>", "sganio<cl>", "gadael", "dechrau<cl>", "cyflwyno<cl>", "gweithredu<cl>", "apelio<cl>", "clirio<cl>", "mewngofnodi<cl>", "clicio<cl>", "dysgu<cl>", "trafod", "rhannu<cl>", "aros", "rhoi gwybod", "cyfnewid", "ailosod", "cydlynu<cl>", "troi<cl>", "profi<cl>", "ad dalu<cl>", "adolygu<cl>", "enwebu<cl>", "cario<cl>", "bwydo<cl>", "bwyta<cl>", "penderfynu<cl>", "setlo<cl>", "bod", "ymddangos", "dilysu<cl>", "postio<cl>", "gwagio<cl>", "cofio<cl>", "meddwl", "nodi<cl>", "ymuno<cl>", "hysbysu<cl>", "ystyried", "darganfod", "gweld", "dod â<cl>", "mynd â<cl>", "cydymffurfio<cl>", "tacluso<cl>",
+]
+# To several or politely, and to a friend: "anfonwch", "anfona". The short ones
+# stand exact: a changed "dos" (go) is "nos" (night), a changed "gwna" is "wna i".
+ask = [
+  "tal<wch>", "anfon<wch>", "danfon<wch>", "gyrr<wch>", "hal<wch>", "llofnod<wch>", "arwydd<wch>", "ateb<wch>", "ymateb<wch>", "cadarnh<wch>", "'cadarnhewch", "'llenwch", "'llenwa", "'llanwch", "cwblh<wch>", "'cwblhewch", "'rhowch", "rhowch chi", "'rho", "'rho'r", "'dyro", "'rhoia", "ceisi<wch>", "casgl<wch>", "ffoni<wch>", "galwch", "galwa", "ysgrifenn<wch>", "sgwenn<wch>", "'gwnewch", "'gwna", "'gna", "'gnewch", "'dewch", "'dowch", "'dere", "'tyrd", "'ewch", "'cer", "'dos", "'cerwch", "'dywedwch", "'dwedwch", "'dweda", "'dwed", "deud<wch>", "darllen<wch>", "gwiri<wch>", "edrych<wch>", "newidi<wch>", "newid<wch>", "diweddar<wch>", "adnewydd<wch>", "uwchlwyth<wch>",
+  "lanlwyth<wch>", "lawrlwyth<wch>", "dewis<wch>", "trefn<wch>", "datrys<wch>", "darpar<wch>", "copï<wch>", "pryn<wch>", "archeb<wch>", "cansl<wch>", "symud<wch>", "trosglwydd<wch>", "defnyddi<wch>", "agor<wch>", "'caewch", "'caea", "cau di", "tynn<wch>", "glanh<wch>", "'glanhewch", "'cadwch", "'cadwa", "mynych<wch>", "cofrestr<wch>", "gorffenn<wch>", "parato<wch>", "awgrym<wch>", "pleidleisi<wch>", "stopi<wch>", "cysyllt<wch>", "siarad<wch>", "help<wch>", "gofynn<wch>", "ymchwili<wch>", "archwili<wch>", "sicrh<wch>", "'sicrhewch", "cymeradwy<wch>", "cytun<wch>", "derbyni<wch>", "gwrthod<wch>", "cymer<wch>", "'cymer", "dangos<wch>",
+  "dychwel<wch>", "cywir<wch>", "trwsi<wch>", "ailgychwynn<wch>", "gosod<wch>", "diffodd<wch>", "dile<wch>", "esboni<wch>", "eglur<wch>", "argraff<wch>", "sgani<wch>", "'gadewch", "'gad", "'gada", "'gadawa", "dechreu<wch>", "cyflwyn<wch>", "gweithred<wch>", "apeli<wch>", "clir<wch>", "mewngofnod<wch>", "clici<wch>", "trafod<wch>", "rhann<wch>", "arhos<wch>", "cyfnewidi<wch>", "ailosod<wch>", "'trowch", "prof<wch>", "adolyg<wch>", "enweb<wch>", "cari<wch>", "bwyd<wch>", "penderfyn<wch>", "setl<wch>", "'byddwch", "bydda di", "dilys<wch>", "posti<wch>", "gwagi<wch>", "cofi<wch>", "meddyli<wch>", "nod<wch>", "ymun<wch>", "hysbys<wch>", "ystyri<wch>", "'gwelwch",
+  "'berwch", "'berwa", "'gwrandewch", "'gwrandwch", "'gwranda", "'tarwch", "'piciwch", "'picia", "'taro", "'peidiwch", "'paid", "ailgeisi<wch>", "gollyng<wch>",
+]
+# After "os na": "os na thelir", "os na fyddwn yn clywed", "os nad ydych wedi".
+omits = [
+  "thelir", "chaiff", "chawn", "chawn ni", "cha i", "chlywn", "chlywaf", "chlywa i", "dderbyniwn", "dderbynnir", "fydd", "fyddwn", "fyddwch", "fyddi di", "fydda i", "allwch", "alli di", "allwn", "ellir", "thalwch", "thali di", "atebwch", "ymatebwch", "anfonwch", "anfonir", "lofnodir", "lofnodwch", "chadarnhewch", "chadarnheir", "wnewch", "wnei di", "wneir", "wneith", "ddaw", "ddewch", "ddychwelir", "ddychwelwch", "adnewyddir", "adnewyddwch", "ddatrysir", "ellwch", "roddir", "rowch", "ydych", "ydych chi", "wyt ti", "ydym", "ydyn ni", "yw", "ydy", "oes", "chysylltwch", "thynnir", "ddiweddarwch", "ddarperir", "ddarparwch", "chymerwch", "chymerir", "weithredwch", "fedrwch", "fedri di", "gewch", "chewch",
+  "ddilynwch", "ddilynir", "ddaeth", "ddarllenwch",
+]
+please = ["os gwelwch yn dda", "os gwelwch chi'n dda", "os gweli di'n dda", "os gweli yn dda", "plîs", "pliss", "ogydd", "gwelwch yn dda", "byddwch cystal â", "byddwch mor garedig â", "bydd mor garedig â"]
+could = [
+  "(allwch|allech|fedrwch|fedrech|ellwch|ellech|gallwch|gallech|medrwch|wnewch|wnaech|fyddwch|fyddech|fyddai|hoffech) (chi|chi'n|chi ddim|modd|rhywun|rywun|pawb|un ohonoch)", "(alli|allet|fedri|fedret|gelli|gallet|wnei|wnelet|wnaet|fyddi|fyddet|hoffet|nei|'nei) (di|ti|di'n|ti'n)", "(all|allai|fedr|fedrai|wneith|wnaiff|gall) (rhywun|rywun|un ohonoch|unrhyw un|rhywun ohonoch)", "(a oes|oes|a fyddai|fyddai|a fydd|ydy hi'n|a yw'n|ydi hi'n|fasa|fase) (modd|bosib|bosibl|cyfle|yn bosib|yn bosibl|siawns|hi'n bosib|hi'n bosibl)", "(a fyddech|fyddech chi|fyddet ti|fasech chi|faset ti|fyddech|fasat ti) ~ (cystal|garedig|fodlon|gallu|meindio|hoffi|medru|barod)", "(oes gen ti|oes gennych|oes 'da ti|oes 'da chi) ~ (amser|gyfle|funud)",
+]
+wait = ["aros", "disgwyl", "dal i aros", "dal i ddisgwyl", "aros o hyd", "disgwyl o hyd"]
+
+[words]
+suspended = [
+  "(lleidr|lladron|rhywun) ~ i mewn i",
+  "(dŵr|bwyd|cynnyrch) ~~ (nid|ddim|heb) ~ (diogel|ddiogel|saff)", "(nid|dydy|dyw) ~ (dŵr|bwyd|cynnyrch) ~ (diogel|ddiogel|saff)", "(dŵr|bwyd|cynnyrch|{thing}) ~~ (peryglus|beryglus|halogedig|wedi'i halogi)",
+  "wedi ({lock}|{close}) (eich|dy|fy|y|ein) ~ {thing}", "pam (mae|ma|bod) ~ {thing} ~ {down}",
+  "{will} ~~ {thing} ~~ {been} {lock}", "{will} ~~ {lock} ~ {thing}", "{will} ~~ (ei|eu) {lock}", "(mae|yw|ydy|oedd|roedd|mae'ch|bod) ~~ {thing} ~~ {been} {lock}", "{thing} ~~ {been} {lock}", "{thing} ~~ {locked}", "{locked} ~~ {thing}", "(yn|wedi|i|a|neu|gan) {lock} ~ {thing}", "{lock} (eich|dy|y|yr|eu|ei) ~ {thing}", "{locking} ~ {thing}", "(osgoi|atal|perygl|risg|rhybudd|hysbysiad|gorchymyn) ~ {locking}",
+  "(colli|collwch|collir|colli di|golli) ~~ (mynediad|gwasanaeth|gwarchodaeth|yswiriant|eich hawl|dy hawl|budd dal|data|cyflenwad)", "(dim|heb|ni fydd|does dim|fydd dim|fydd yna ddim|nid oes|nid oedd|does gen|doedd dim) ~ (mynediad|gwres|gwresogi|dŵr|dŵr poeth|trydan|nwy|rhyngrwyd|cyflenwad|pŵer|cysylltiad|yswiriant)", "(ni|na) (fyddwch|allwch|fydd|all|fyddant|allant|ellwch) ~~ (gallu|modd|mewngofnodi|defnyddio|cael mynediad|talu|archebu|anfon|derbyn|cyrraedd|agor|prynu)", "(fyddwch|allwch|fydd|all|fyddi|alli|gallwch|gallu|medru|methu) ~~ (ddim|methu) ~~ (mewngofnodi|defnyddio|cael mynediad|talu|archebu|anfon|derbyn|cyrraedd|agor|prynu|cysylltu)",
+  "(cwsmeriaid|defnyddwyr|neb|ymwelwyr) ~~ (methu|ddim yn gallu|ddim gallu|gallu) ~ (mewngofnodi|talu|archebu|prynu|agor|cyrraedd|cael)", "({thing}|siop|y til|y ddewislen|archebu|y ffurflen|cofrestru) ~~ {down}", "{down} ~ {thing}", "({thing}|{job}) ~~ (methu|methodd|fethodd|wedi methu|aflwyddiannus|heb lwyddo|heb orffen|heb redeg)", "(methodd|methiant|methu|methwyd) ~~ ({job}|{thing})", "(disg|storfa|blwch post|blwch e bost|cwota|lle storio|gyriant|bocs) ~~ (llawn|bron yn llawn|wedi llenwi|gorlawn|dros y cwota|rhedeg allan|llenwi)", "(dim|bron dim|heb) ~ (lle|gofod|cof) ~ (disg|ar ôl|storio)", "(gwall|neges gwall|tudalen wen) ~ (wrth|ar|pan|yn|gan)", "(cael|gweld|dangos|rhoi|ges i|dw i'n cael) ~ (gwall|neges gwall|tudalen wen|gwallau)",
+  "(colli|golli) ~ (archebion|cwsmeriaid|gwerthiant|arian|busnes)", "(ni allwn|ni fedrwn|allwn ni ddim|fedrwn ni ddim|alla i ddim|fedra i ddim|ni fydd modd|fydd dim modd|fyddwn ni ddim|ni fyddwn|does dim modd|nid oes modd|ni ellir) ~~ (nes|hyd nes|oni bai|heb|tan|cyn)", "(byddwn|fyddwn|bydd) ~ (yn|ni'n) (stopio|rhoi'r gorau) ~", "(rhoi|rhoddir|rhoddwyd|rhown|wedi'i roi|wedi ei roi|wedi'u rhoi) ~~ (ar stop|ar saib|ar ataliad|ar atal|ar oedi)", "(toriad|toriadau) (trydan|dŵr|nwy|yn y cyflenwad|yn y gwasanaeth|pŵer) ~", "(daeth|daw|dod) ~ {thing} ~ i stop", "nid yw ~ {thing} ~~ (gweithio|ar gael|ymateb|llwytho|agor|hygyrch|cysylltu)", "(dydy|dyw|dydi|nid yw|tydi|so) ~~ ({thing}|siop|til|ffurflen|bwydlen|archebu|dolen) ~~ (gweithio|ar gael|ymateb|llwytho|agor|cysylltu)",
+  "(cyflenwad|gwasanaeth) ~~ (cael ei dorri|yn cael ei dorri|torri|dorri|dod i stop)",
+]
+closed = [
+  "(ni allwn|allwn ni ddim|ni fedrwn|ni ellir|methu|does dim modd) ~~ (cymeradwyo|derbyn|caniatáu|cynnig) ~~ ({matter}|{thing}|morgais)",
+  "(ar gael|cael|rhydd|ar werth) ~ (unrhyw un|unrhyw berson|bawb|pawb) ~~ (prynu|cofrestru|hawlio|o|o'r)", "unrhyw un ~ (cael|gallu) ~ (prynu|cofrestru|hawlio)", "(ni|na) (allwn|fyddwn|fydd) ~ (yswirio|parhau|adnewyddu) ~~ (mwyach|bellach|cyflogaeth|contract|tenantiaeth)", "{close} ~ (eich|dy|fy) (swydd|gyflogaeth)", "(dychwelyd|anfon) ~ yn ôl (at|i) ~ anfonwr",
+  "{will} ~~ {thing} ~~ {been} {close}", "{will} ~~ {close} ~ ({thing}|{matter})", "{will} ~~ (ei|eu) {close}", "(mae|yw|ydy|oedd|roedd|mae'ch|bod) ~~ {thing} ~~ {been} {close}", "{thing} ~~ {been} {close}", "{thing} ~~ {closed}", "{closed} ~~ {thing}", "(yn|wedi|a|neu|gan) {close} ~ {thing}", "{close} (eich|dy|eu) ~ {thing}", "{closing} ~ {thing}", "{matter} ~~ {been} {close}", "{matter} ~~ {closed}", "{closed} ~~ {matter}", "(hysbysiad|rhybudd|llythyr|hysbysu) ~ ({closing}|ymadael|gadael|troi allan|adennill meddiant|adran 173|adran 21)", "(osgoi|perygl|risg) ~ {closing}", "(dileu|colli|dilëir|dileir|collir) ~ (am byth|yn barhaol|yn llwyr)", "(am byth|yn barhaol) ~ (dileu|colli)",
+  "(daw|dod|dod â|dwyn|daeth|deuir) ~ ({thing}|tenantiaeth|cyflogaeth|swydd|cytundeb|contract) ~ i ben", "(cynnig|rhoi|roi|gynnig|gwerthu|osod|gosod|mynd|ryddhau|rhyddhau|cynigir|rhoddir|rhown|cynigiwn) ~~ (i rywun arall|rhywun arall|i berson arall|i'r nesaf|i'r person nesaf|i deulu arall|i denant arall|i gwsmer arall|i eraill|i glaf arall|ar y rhestr aros)", "(colli|collwch|golli|colli di|collir|goll) ~~ (lle|apwyntiad|blaendal|slot|sedd|hawl|parth|data|archeb|cyfle|enw|arian)", "(ni|na) (chaiff|fydd|adnewyddir|estynnir) ~ ({thing}|{matter}) ~~ (adnewyddu|ymestyn|estyn|cynnig)", "{thing} ~~ (peidio â chael ei adnewyddu|heb ei adnewyddu|ddim yn cael ei adnewyddu|ddim yn cael ei hadnewyddu)",
+  "(gwrthodwyd|gwrthod|wrthod|gwrthodir|aflwyddiannus|wedi'i wrthod|wedi ei wrthod) ~~ (cais|hawliad|apêl|fisa|grant|benthyciad|archeb|ap|dogfen|dogfennau|cynnig)", "(cais|hawliad|apêl|fisa|grant|benthyciad|cynnig) ~~ (gwrthod|aflwyddiannus|heb fod yn llwyddiannus|ddim yn llwyddiannus)", "(ni fu|nid oedd|ni fuoch|yn anffodus) ~~ (cais|swydd|llwyddiannus)", "(mynd|troi|newid|symud) ~ at (gwmni|ddarparwr|gyflenwr|rywun) arall", "(eich|dy) (swydd|cyflogaeth) ~~ (i ben|dileu|colli|diswyddo)", "(colli swydd|diswyddo|dileu swydd|dileu swyddi|colli gwaith)", "(dychwelyd|anfon|dychwelir|anfonir|mynd|nôl) ~~ (yn ôl)? (i'r|at yr|at y) anfonwr", "(penderfynwyd|penderfynu|penderfynodd|penderfynom) ~ (peidio|gwrthod)",
+]
+expires = [
+  "{dated} ~~ {expire}", "(daw|dod|daeth|ddaw|yn dod|deuant) ~ {dated} ~~ i ben", "(yn|yn |bydd yn|wedi|i) (dod|darfod) i ben", "dyddiad (dod i ben|terfyn|adnewyddu)", "(ni fydd|nid yw|nid ydy|ddim|fydd dim) ~ (dilys|cael ei gefnogi|cael eu cefnogi|gweithio) (mwyach|bellach|o)", "(angen|rhaid|amser) ~ (adnewyddu|hadnewyddu)", "(hysbysiad|nodyn) (adnewyddu|atgoffa adnewyddu)", "(dilys) (tan|hyd|hyd at) ~", "(colli|peidio â bod yn) (dilysrwydd|ddilys)",
+]
+abuse = [
+  "(rhywun|ceisiodd|ymgais) ~ (ceisio|geisio)? ~ (tynnu|trosglwyddo) ~ arian ~ (o'ch|o dy)",
+  "(mewngofnododd|mewngofnodwyd) ~ (rhywun|dieithr|anhysbys) ~", "rhywun ~ mewngofnodi ~ (cyfrif|blwch)", "mewngofnodi ~ (amheus|anarferol|anhysbys|heb awdurdod)", "(defnyddio|defnydd|defnyddiwyd) ~~ heb (awdurdod|ganiatâd|eich caniatâd)",
+  "(cwyn|cwynion|adroddiad|adroddiadau|hysbysiad) ~~ (camdriniaeth|camddefnydd|sbam|gwe rwydo|hawlfraint|ymosodiad|ymosodiadau|yn erbyn eich|am eich cyfeiriad)", "(camdriniaeth|camddefnydd|camddefnyddio) ~", "abuse", "dmca", "(ymosodiad|ymosodiadau|sbam|gwe rwydo|maleiswedd|meddalwedd faleisus|sganio porthladdoedd|traffig maleisus|botnet|malware|spam|phishing) ~~ (o|o'r|gan|oddi wrth|dod o|o'ch) ~ (eich|dy|gweinydd|cyfeiriad|ip|{thing})", "(torri|torrwyd|tor|yn groes i|toriad|torri'r|dorri) ~ (hawlfraint|telerau|amodau|rheolau|polisi|cytundeb|gyfraith|cyfraith|nod masnach|cyfamod|contract)", "(hawlfraint) ~~ (hawliad|cwyn|torri|perchennog|deiliad)", "(perchennog|deiliad|deiliaid) ~ hawlfraint", "(cynnwys|deunydd|gweithgarwch) ~ (anghyfreithlon|gwaharddedig)",
+  "{thing} ~~ (wedi'i hacio|wedi'i beryglu|wedi ei hacio|wedi'i heintio|yn anfon sbam|anfon sbam|wedi cael ei hacio|wedi'i gyfaddawdu)", "(haciwyd|heintiwyd|hacio) ~ {thing}", "(tudalen|gwefan|safle) (ffug|gwe rwydo|dwyllodrus)", "(tynnu|tynnwch) ~ (cynnwys|deunydd|llun|lluniau|tudalen) ~ (i lawr|oddi ar)", "heb (ganiatâd|awdurdod) ~ (perchennog|deiliad)",
+]
+legal = [
+  "(llys|llysoedd|llys ynadon|llys sirol|uchel lys|llys y goron)", "(camau|achos|achosion|gweithredu|gweithrediadau|cyngor|hawliad|proses) (cyfreithiol|cyfreithlon|llys|troseddol)", "cyfreithiol", "(cyfreithiwr|cyfreithwyr|twrnai|twrneiod|bargyfreithiwr)", "(gwŷs|gwysio|gwysiwyd|gorchymyn llys|gwarant llys|dyfarniad llys sirol|dyfarniad)", "(asiantaeth|asiantaethau|casglu|casglwr|casglwyr|adennill) ~ (dyled|dyledion)", "(beili|beilïaid|beiliaid|swyddog gorfodi|swyddogion gorfodi|asiantau gorfodi|asiant gorfodi)", "(gorfodi|gorfodaeth) ~ (camau|dyled|hysbysiad)", "(camau|hysbysiad|gorchymyn) gorfodi", "(dirwy|dirwyon|hysbysiad cosb|hysbysiad tâl cosb|cosb benodedig|tâl cosb|cosb ariannol|cosbau)", "(erlyn|erlyniad|erlynir|cyhuddiad|trosedd)",
+  "(tribiwnlys|gwrandawiad|gwrandawiadau)", "(archwiliad|ymchwiliad|gwiriad) ~ (treth|cyllid a thollau|cthef|cthem|hmrc)", "(gwasanaeth rheithgor|rheithgor|rheithiwr)", "(ar ran|dros) (ein|fy) (cleient|cleientiaid)", "(ein|fy) (cleient|cleientiaid)", "(llythyr|hysbysiad) (cyn hawlio|cyn achos)", "(mynd|dod|trosglwyddo|pasio|cyfeirio|rhoi|anfon) ~~ (i'r llys|at gyfreithiwr|at gyfreithwyr|at ein cyfreithwyr|i'n cyfreithwyr|at asiantaeth|yn nwylo)", "(gweithdrefn|cyfarfod|gwrandawiad|ymchwiliad|camau) (disgyblu|disgyblaethol)", "(torri|methu) ~ (cydymffurfio)",
+]
+overdue = [
+  "{bill} ~~ ar ei hôl hi", "ar ei hôl hi ~ {bill}", "ar ei hôl hi (gyda|efo|â) ~",
+  "(nid yw|nid ydy|dydy|dyw|dydi|tydi) ~ {bill} ~~ (wedi|wedi ei|wedi'i|wedi'u|wedi cael ei) (dalu|thalu|talu|setlo|cyrraedd)",
+  "(does|nid oes|doedd|nid oedd|'sdim) (dim|unrhyw)? ({bill}|ffurflen|llofnod|ateb) ~~ (cyrraedd|dod|derbyn|eto|gennych)", "(does|nid oes) neb ~ talu ~", "{bill} ddim ~ wedi ~ (talu|dalu|thalu)", "ni wnaethoch (chi)? (talu|ateb|dychwelyd|anfon|llofnodi) ~",
+  "{bill} ddim ~ (wedi'i dalu|wedi'i thalu|wedi'u talu|wedi ei dalu|wedi cael ei dalu|wedi cael ei thalu|wedi cyrraedd|wedi dod)",
+  "(gorddyledus|yn hwyr|wedi mynd heibio'r dyddiad|heibio i'r dyddiad|dros amser) ~ {bill}", "{bill} ~~ (gorddyledus|yn hwyr|heb ei dalu|heb ei thalu|heb eu talu|heb gael ei dalu|heb gael ei thalu|heb dalu|yn ddyledus|ddyledus|ar ôl i'w dalu|dal heb|o hyd heb|heb ei setlo|heb ein cyrraedd|heb gyrraedd|heb ddod i law|sy'n weddill|heibio)", "gorddyledus", "(ôl ddyled|ôl ddyledion|ôl daliadau)", "(dyled|dyledion|mewn dyled) ~ (o|i|yn|gan|ar)", "(nodyn|llythyr|neges)? atgoffa ~ ({bill}|talu|olaf|terfynol)", "(atgoffa|atgoffâd|nodyn atgoffa|hysbysiad|rhybudd|cais) (terfynol|olaf)", "(ail|trydydd|trydedd|pedwerydd|pedwaredd) (nodyn|tro|gwaith|hysbysiad|rhybudd|nodyn atgoffa|neges|e bost|cais)",
+  "(nid ydym|dydyn ni|dydw i|nid wyf|tydw i|smo ni|nid ydw i|sai|so ni|nid yw|dydy|dyw) ~~ wedi (derbyn|cael|clywed|gweld|ein cyrraedd|cyrraedd|dychwelyd|talu)", "(dyn ni|dan ni|dw i|rydym|rydyn ni|dwi) ~~ (heb|ddim wedi) (derbyn|cael|clywed|gweld|ein cyrraedd|cyrraedd|dychwelyd|talu)", "(heb|ddim wedi|ddim wedi ei|dal heb|o hyd heb|eto heb) (derbyn|cael|clywed|gweld|cyrraedd|dod|dychwelyd|ei lofnodi|ei dalu|ei dychwelyd|ein cyrraedd) ~~ ({bill}|{paper}|eto|gennych|gen ti|oddi wrthych|yn ôl|{matter}|ateb|wrthoch|ganddoch)", "({paper}|{matter}|{bill}) ~~ (heb gyrraedd|heb ddod|ddim wedi cyrraedd|ddim wedi dod|heb ei dychwelyd|heb ei llofnodi|heb ei dderbyn|heb ei derbyn|heb eu derbyn)",
+  "(ni|na) (dderbyniwyd|dderbyniom|chawsom|ddaeth|chlywais|chlywsom|chafwyd|thalwyd|dalwyd|dderbyniais|chefais) ~", "(chawson ni|ches i|glywais i|chlywes i|chafodd|dderbyniais i|dderbynion ni|weles i|welson ni) ddim ~", "(dal|o hyd|yn dal) (i|yn) (aros|disgwyl) ~", "(arnat|arnoch) ~ (i mi|i ni|i fi|£|arian|swm)", "(mae|ma) ~ (arnat ti|arnoch chi) ~", "(taliad|taliadau) ~ (wedi'i fethu|wedi'i golli|a gollwyd|hwyr)", "(tâl|ffi|cosb|llog) ~ (taliad hwyr|hwyr|am dalu'n hwyr)", "(dylai|oedd|roedd) ~ (fod wedi'i dalu|fod wedi ei dalu|i'w dalu|yn ddyledus) ~", "(gorddrafft|wedi gorddrafftio|yn y coch)", "(llyfr|llyfrau|eitemau) ~ (hwyr|yn hwyr)",
+]
+payment_failed = [
+  "({bill}|cerdyn) ddim ~ wedi (mynd|cael ei dderbyn|cael ei brosesu|clirio|llwyddo|gweithio)",
+  "(methodd|methu|wedi methu|methiant|aflwyddiannus|methwyd|fethodd) ~~ ({bill}|cerdyn|trafodiad)", "({bill}|cerdyn|trafodiad) ~~ (methu|fethu|methodd|fethodd|aflwyddiannus|heb lwyddo|ddim yn llwyddiannus|heb fynd drwodd|heb fynd trwyddo|gwrthod|ei wrthod|gwrthodwyd|ei ddychwelyd|heb ei brosesu|bownsio)", "(gwrthodwyd|gwrthododd|gwrthodir) ~~ ({bill}|cerdyn|trafodiad|banc)", "(ni|nid|doedd|nid oedd|ni fu|methu|does) ~ (dim|oedd|modd|bosibl|bosib|gallu|llwyddo|allem|allwn|allen ni|lwyddwyd|lwyddon ni) ~ (modd|cymryd|casglu|prosesu|codi|tynnu|brosesu|gasglu|gymryd|debydu) ~~ ({bill}|cerdyn)", "(methu|fethu|allen ni ddim|doedd dim modd|doedden ni ddim) ~~ (cymryd|casglu|prosesu|codi|tynnu) ~ ({bill}|cerdyn)",
+  "(diffyg|dim digon o|arian annigonol|cronfeydd annigonol|heb ddigon o) ~ (arian|cronfeydd|annigonol)?", "(problem|trafferth|gwall) ~ (gyda|efo|wrth|â|'da) ~ ({bill}|cerdyn|talu|prosesu)", "(cerdyn|iban|manylion banc|rhif cyfrif|cod didoli) ~~ (annilys|wedi dod i ben|anghywir|ddim yn gywir)", "(taliad|debyd) ~ (wedi'i ddychwelyd|dan anghydfod|wedi bownsio)", "(anghydfod|gwrthdaliad|tâl yn ôl) ~ (taliad|trafodiad|agor)",
+]
+demand = [
+  "(a|fydd|bydd|'fydd) angen ~", "(cleient|cwsmer|bos|rheolwr|athro|athrawes|meddyg) ~ (eisiau|isio|isio'r|eisiau'r|angen) ~",
+  "yn {wait} ~ (am|ar) (eich|dy|ateb|gadarnhad) ~", "(mae gennych|mae gen ti|mae gennych chi|mae 'da ti|mae 'da chi|mae gyda chi|mae gen ti) ~ (apwyntiad|cyfweliad|arholiad|gwrandawiad|cyfarfod) ~",
+  "(rhaid|mae'n rhaid|mae rhaid|bydd rhaid|bydd yn rhaid|ma rhaid|ma'n rhaid|roedd rhaid|bydd raid) ~ (i|ichi|iti|inni|imi|wrth|cael|bod|talu) ~", "(mae|bydd|byddai|ma|oes) (angen|gofyn) ~", "(mae|bydd|byddai)? angen (i|ichi|iti|inni|eich|dy|ateb|cadarnhad|llofnod|talu|i ni|gwybod|cael|gweithredu|sylw|chi|y|un|rhywun|arnom|arnaf|arna i) ~", "(rydym|rydyn ni|dan ni|dwi|dw i|'dyn ni|ry'n ni|rwyf|fi|dyn ni|rydw i) ~ angen ~", "(mae arnom|mae arnaf|mae arna i|ma arna i|mae arnon ni) ~ angen ~", "(disgwylir|gofynnir|ceisir|gorchmynnir|cynghorir|anogir) (i|ichi|yn|am) ~", "(yn ofynnol|mae'n ofynnol|gofynnol|yn orfodol|orfodol|gorfodol|hanfodol|angenrheidiol) ~", "({paper}|{bill}|{matter}|presenoldeb) ~~ (yn ofynnol|yn orfodol|yn hanfodol|yn angenrheidiol|yn eisiau|ar goll|heb ei llofnodi)",
+  "(yn eisiau|ar goll) ~ {paper}", "(dylech|dylet|dylai|dylid|dyle ti|ddylech chi|ddylet ti) ~", "(gofynnwn|gofynnaf|rydym yn gofyn|rwy'n gofyn|dwi'n gofyn|hoffem ofyn|a ofynnir) ~", "(mynnu|mynnwn|hawlio|hawliwn) ~ (taliad|ateb|ymateb|eich|dy)", "(os na|os nad|oni) ~ {omits} ~~", "(oni bai|onibai|oni chaiff|oni fydd|oni thelir|oni chlywn|oni dderbyniwn) ~", "(os byddwch|os methwch|os ydych|os wyt|os byddi) ~ (methu|yn methu|yn gwrthod|ddim) ~", "(methiant|methu|peidio) (i|â|ag) ~~ (arwain|golygu|canlyn|{lock}|{close})", "(heb|yn niffyg) ~~ (ni allwn|ni fydd|bydd|byddwn|allwn ni ddim|fydd dim)",
+  "(fel arall|neu fel arall|neu|os ddim|os na|neu bydd|neu fe) ~~ ({lock}|{close}|{lock}|{closed}|{locked}|bydd rhaid|bydd yn rhaid|i ben|colli|collwch)", "(dyddiad cau|dyddiadau cau|y dyddiad olaf|dyddiad olaf|dyddiad terfyn|cyfle olaf|y cyfle olaf|amser cau)", "(cadwn|cedwir|cadw|gadw) ~~ ('tan|hyd) ~", "(yn ddyledus|i'w dalu|i'w thalu|taladwy|i'w dychwelyd|i'w anfon|i'w llofnodi|i'w gwblhau|i'w chwblhau) ~ (erbyn|cyn|ar|o fewn|nawr|heddiw|ar unwaith)", "(talu|dychwelyd|ateb|ymateb|llofnodi|cadarnhau|cofrestru|cyflwyno|adnewyddu|anfon|gwneud cais|archebu|llenwi) ~ (erbyn|cyn|o fewn|ddim hwyrach) ~", "(mae gennych|mae gen ti|mae gyda chi|mae 'da chi|mae 'da ti|rhoddir|rhown) ~ (awr|oriau|diwrnod|niwrnod|ddiwrnod|dyddiau|wythnos|wythnosau|mis|pythefnos|bythefnos|tan|hyd) ~",
+  "dim ond ~ (awr|oriau|diwrnod|niwrnod|ddiwrnod|dyddiau|wythnos|{paper}) ~ (ar ôl|sydd|yn weddill)", "(rydym|rydyn ni|dan ni|dwi|dw i|'dyn ni|rwy|ry'n ni|rwyf) ~ (yn|yn dal i|dal i|o hyd yn)? {wait} ~~ (am|ichi|i chi|i ti|wrthoch|eich|dy)", "(ni allwn|allwn ni ddim|alla i ddim|fedra i ddim|fedrwn ni ddim|ni ellir|ni fydd modd|does dim modd) ~~ (heb|nes|tan|cyn|oni bai) ~", "(cyn|fel) (y gallwn|y gallaf|y galla i|gallwn|i ni allu|y medrwn|y gallwn ni) ~", "(apelio|apêl|gwrthwynebu|gwrthwynebiad|sylwadau|adolygiad|ailystyriaeth) ~~ (erbyn|o fewn|cyn|heb fod yn hwyrach)", "(ceisiadau|enwebiadau|cynigion|cofrestru|tendrau) ~ (yn cau|cau|i ben|erbyn)", "(gweithredu|gweithredwch|gweithreda|atebwch|ymatebwch|talwch|adnewyddwch) (nawr|ar unwaith|heddiw|erbyn|cyn|o fewn)",
+  "(camau|gweithredu|sylw|ymateb|ateb|llofnod|taliad|cadarnhad|penderfyniad|cymeradwyaeth) ~ (brys|gofynnol|ar unwaith|angenrheidiol|yn ofynnol)", "(angen|sylw|gweithredu) ~ (brys|ar frys)", "(brys|pwysig iawn|ar frys|hynod bwysig)", "(eisiau|isio|ishe) ~ (gwybod|ateb|cadarnhad|{paper}) ~~ (erbyn|cyn|heddiw|heno|yfory|fory|gennych|gen ti|wrthoch)", "(rhaid|angen) ~~ (gwybod|archebu|talu|trefnu|cadarnhau) ~~ (heddiw|heno|yfory|fory|erbyn|cyn)", "(angen|rhaid) ~ (rhywun|rywun|oedolyn) ~~ (gartref|adref|adre|yno|yn y tŷ|bresennol)", "(byddwch|bydd) (yn)? (gartref|barod|bresennol)", "(gwahoddir|gwahoddwn|gwahoddiad|gwahodd) ~~ (cyfweliad|apwyntiad|gwrandawiad|ymateb|sylwadau)", "(mewn pryd|yn brydlon) ~ (neu|os)",
+  "(rsvp|atebwch os gwelwch|rhowch wybod erbyn)", "peidiwch (â|ag) ~ (defnyddio|yfed|agor|parcio|talu|anfon|gyrru|gadael|bwyta|dod|cyffwrdd|clicio)", "paid (â|ag) ~", "(arhoswch|cadwch) ~ (gartref|y tu mewn|i ffwrdd|draw)", "(yn barod|ar gael) (i'w gasglu|i'w chasglu|i'w casglu|i'w lofnodi|i'w llofnodi)", "(yn dibynnu|dibynnu) ~ (ar|arnoch) ~ (ateb|chi|ti|cadarnhad)", "(cewch|gewch) ~ (tan|hyd|wythnos|diwrnod|niwrnod|ddiwrnod) ~",
+]
+request = [
+  "'bydd (yna|yno) ~",
+  "(byddai'n|bydde'n) (dda|braf|help) ~ (cael|chael|gael) ~", "hoffai ~ (gael|siarad|gweld|drafod) ~",
+  "{please} ~~ {ask}", "{ask} ~~ {please}", "{please}", "^ (a|ac|neu|ond|felly|wedyn|nawr|rŵan|hefyd|hei)? ,? {ask} ~", "(a|ac|neu|wedyn|felly|yna|,) {ask} ~", "{ask} ({us}|â|ag|â'r|â'n|eich|dy|y|yr|wybod|alwad|ganiad|ar|at|'r|i'r|i|yn ôl|erbyn|cyn|heddiw|heno|nawr|mewn|o|sut|os|cyfrinair|manylion)", "(rhowch|rho|rhoi|dyro|gadewch|gad|gadael|adael) ~ (gwybod|alwad|galwad|ganiad|caniad|floedd|sylw) ~", "{could} ~", "{could} ~~ {act}", "(tybed|meddwl) ~ (allech|allet|fyddech|fyddet|oes modd|all|a fyddai) ~",
+  "(hoffwn|hoffwn i|hoffem|hoffen ni|byddwn i'n hoffi|baswn i'n hoffi|liciwn i|licen i|carwn|dymunaf|dymunwn) ~~ (i chi|i ti|eich|dy|wybod|ofyn|gael|siarad|clywed|gwahodd|cwrdd|trafod|trefnu|weld)", "(byddwn|byddem|byddwn i|bydden ni|baswn i|byddwn ni) ~ (ddiolchgar|yn ddiolchgar|falch|gwerthfawrogi) ~ (pe|petaech|petaet|pe gallech|o gael|am|cael)", "(byddai'n|bydde'n|basa'n|byddai) ~ (help|grêt|dda|gwych|ddefnyddiol|braf|garedig) ~ (pe|petaet|petaech|cael|os)", "(petaech|petaet|pe baech|pe gallech|pe gallet|tasech|taset|os gallwch|os gallech|os gelli|os medrwch|os medri) (chi|ti|di|chi'n|ti'n|yn)? ~",
+  "(edrychaf|edrychwn|edrych|edrych ymlaen) ~ (ymlaen) ~ (at glywed|i glywed|clywed|eich ateb|eich ymateb|dy ateb)", "(peidiwch|paid) ag? (anghofio|oedi)", "(gwnewch|'gwna|gnewch) yn (siŵr|siwr|saff)", "(sicrhewch|sicrha|gofalwch|gofala) ~ (bod|fod|eich|nad|na|y)", "(beth|be) ~ (feddwl|feddyliwch|farn|barn|dybi|dybiwch|ddweud) ~", "(unrhyw|oes yna|oes) ~ (newyddion|newydd|diweddariad) ~ (am|ar|ynghylch|gan)", "(rydym yn|rydyn ni'n|dwi'n|rwy'n|fe'ch|fe) (argymell|cynghori|cynghorwn|awgrymu|annog|hargymell) ~", "(argymhellwn|cynghorwn|awgrymwn|anogwn) ~", "(eisiau|isio|ishe|moyn) ~ (i chi|i ti|gofyn|dy|eich|gwybod|siarad|clywed|trafod) ~",
+  "(pryd|pa|sut|ble|faint) ~ (gyfleus|cyfleus|siwtio|gyfleus i|hwylus|orau) ~", "(wyt ti|ydych chi|ydach chi|ti'n|chi'n|dach chi) ~ (gallu|medru|rhydd|ar gael|dod|meindio|fodlon) ~", "(newidiwch|newid|newidia|diweddarwch|adnewyddwch|gwiriwch|cadarnhewch) (eich|dy) ~", "wnei di ~", "wnewch chi ~",
+]
+now = [
+  "(newidiwch|newid|newidia) ~ (cyfrinair|gyfrinair) ~ (nawr|rŵan|heddiw)",
+  "ar unwaith", "yn syth", "yn syth bin", "yn ddi oed", "yn ddioed", "heb oedi", "heb oedi pellach", "cyn gynted â phosibl", "cyn gynted â phosib", "cyn gynted ag y bo modd", "cyn gynted ag sy'n bosibl", "cyn gynted ag y gallwch", "cyn gynted ag y gelli di", "gynted â phosib", "gynted ag y bo modd", "mor fuan â phosibl", "mor fuan â phosib", "gyda brys", "ar frys", "strêt awe", "ar fyrder", "yn ddiymdroi",
+]
+# The words of a loss itself, to see whether they are denied.
+core = ["gwall", "gwallau", "{locked}", "{lock}", "{locking}", "{closed}", "{close}", "{closing}", "{expire}", "datrys", "datryswyd", "gorddyledus", "yn ddyledus", "methu", "gwrthod", "i ben"]
+service = [
+  "heb (rybudd|rybudd pellach|rybudd ymlaen llaw)", "(eich|dy|ein|y|yr|fy|ych|i'ch|o'ch|a'ch|i'r|o'r|a'r|mae'ch|mae'r|bod eich) ~ {thing}", "{thing}", "(eich|dy|ein|fy) (siop|busnes|swyddfa|mewngofnod|swydd|cyflogaeth)", "(mae|ma) (ein siop|y siop|fy siop|y til|y ffurflen) ~ (i lawr|all lein|wedi torri|ddim yn gweithio)",
+]
+mine = ["(eich|dy|ych|i'ch|o'ch|a'ch|mae'ch|â'ch) ~ {thing}", "(eich|dy|ych|i'ch|o'ch|a'ch|mae'ch) ~ {matter}", "({thing}|{matter}) (sydd gennych|sy gen ti|sy 'da chi)", "yn (eich|dy) enw"]
+# Things whose blocking, closing or ending is no loss to the reader.
+other = [
+  "ymgais", "ymdrech", "ymgeisiau", "ymosodiad", "ymosodiadau", "ymosodwr", "ymosodwyr", "anfonwr", "anfonwyr", "delwedd", "delweddau", "llun", "lluniau", "sbam", "hysbyseb", "hysbysebion", "bygythiad", "bygythiadau", "maleiswedd", "meddalwedd faleisus", "feirws", "ffordd", "ffyrdd", "heol", "heolydd", "stryd", "strydoedd", "pont", "lôn", "traffig", "traffordd", "sylw", "sylwadau", "hidlydd", "hidlwyr", "wal dân", "siop", "siopau", "swyddfa", "swyddfeydd", "cangen", "canghennau", "llyfrgell", "llyfrgelloedd", "bwyty", "caffi", "amgueddfa", "oriel", "cynnig arbennig", "cynnig", "cynigion", "sêl", "arwerthiant", "disgownt", "gostyngiad", "gostyngiadau", "taleb", "talebau", "cod", "cod disgownt", "dolen",
+  "dolenni", "sesiwn", "sesiynau", "gwahoddiad", "arolwg", "pôl", "pleidlais", "pleidleisio", "tocyn cymorth", "achos", "cyfarfod", "cyfarfodydd", "cwcis", "drws", "giât", "gât", "byg", "tasg", "trafodaeth", "cwestiwn", "pwnc", "digwyddiad", "digwyddiadau", "larwm", "rhybudd tywydd", "pwyntiau", "mewngofnodi", "bot", "ffenestr", "stori", "straeon", "gŵyl", "eisteddfod", "sioe", "pwll nofio", "campfa", "neuadd", "cegin", "ffreutur", "ysgol", "ysgolion", "meithrinfa", "swydd wag", "basged", "eitem", "eitemau", "rhestr", "bwydlen", "bregusrwydd", "garej", "maes parcio", "lifft", "cystadleuaeth", "raffl", "cyllideb", "twyll", "tafarn", "theatr", "sinema", "maes chwarae", "tymor",
+  "gwyliau", "gwyliau banc", "gwaith cynnal a chadw", "gwaith ffordd", "gêm", "gemau", "parc", "derbynfa", "canolfan", "canolfan hamdden", "canolfan ailgylchu", "bws", "bysiau", "trên", "trenau", "fferi", "maes awyr", "cylchlythyr", "rhifyn", "cyfres", "rhaglen", "dosbarth", "dosbarthiadau", "cwrs", "cyrsiau", "marathon", "taith gerdded", "cwrdd", "oedfa", "capel", "eglwys", "clwb", "storm", "coetir", "llwybr", "traeth", "meddygfa",
+]
+not_needed = [
+  "cadwch (y|yr|eich)? (neges|e bost|ebost|llythyr|derbynneb|cadarnhad) (hwn|hon|yma|fel|ar gyfer|er) ~",
+  "tocyn ~ (wedi'i gau|wedi ei gau|wedi'i ddatrys|wedi cau)", "wedi (cau|cau'r|datrys|datrys'r) ~ tocyn", "(roedd|bu|oedd) ~~ am ~ (munud|eiliad)", "ni wnaethoch chi ofyn",
+  "(does|nid oes|nid oedd|doedd|fydd) (dim|dim yn|unrhyw) (angen|rhaid|gofyn) ~", "nid oes (angen|rhaid|gofyn|unrhyw gamau) ~", "(does|nid oes) (dim|dim byd|unrhyw beth) (mwy|rhagor|arall|ar ôl)? (i'w wneud|i chi ei wneud|i'w dalu)", "'dim (byd|mwy|rhagor)? (i'w wneud|i'w dalu)", "(does|nid oes) (dim|unrhyw)? (camau|cam) ~ (gofynnol|angenrheidiol|angen)", "'dim (angen|rhaid) ~", "heb (rwymedigaeth|orfodaeth|gyfyngiad|gyfyngiadau|ymyrraeth|gost)", "(peidiwch|paid) (â|ag) (phoeni|poeni|ateb|ymateb|becso|pryderu|phryderu)", "^ (anwybyddwch|anwybydda|diystyrwch) ~", ", (anwybyddwch|anwybydda|diystyrwch) ~", "gallwch (chi)? anwybyddu ~", "(nodwch|sylwch) (os gwelwch yn dda)?", "(wedi'i|wedi ei|wedi'u) (dalu'n llawn|setlo'n llawn|dalu yn llawn|thalu'n llawn)",
+  "(ni|na) (chaiff|fydd|chafodd|chânt|fyddant) (eich|dy|y|yr|ein|unrhyw)? {thing} (yn)? (cael)? (ei|eu)? ({lock}|{close})", "(ni|na) (fyddwn|fyddwn ni|chaiff|fydd) (yn)? ({lock}|{close})", "(ni|nid|nad) ~ (effeithir|effeithio|effeithiwyd) ~", "(os ydych|os wyt|os) ~ (eisoes|barod|yn barod) wedi (talu|ateb|anfon)", "(am ddim|yn rhad ac am ddim|heb unrhyw gost)", "(er|er mwyn) (gwybodaeth|eich gwybodaeth)", "er gwybodaeth yn unig", "(pob lwc|mwynhewch|mwynha)", "(dewch|dere|tyrd|galwch) ~ (unrhyw bryd|pryd bynnag|pryd fynnwch)", "0 (gwall|gwallau|methiant|wedi methu)", "(gallwch|cewch|gellir|gelli) ~~ (dychwelyd|newid|cyfnewid) ~~ (cyn pen|o fewn)", "'dim (gwallau|methiannau|problemau|brys|dirwyon|dirwy|cosb|ffi)", "(balans|swm) ~ (£0|£0.00|0|sero)", "(gallwch|gelli|gellwch|cewch|gallech) (chi|di)? ~~ (canslo|dad danysgrifio|gau|gadael) ~~ (unrhyw bryd|unrhyw amser|am ddim|ar unrhyw adeg)",
+  "(ni fyddwn|fyddwn ni|ni fydd) ~ (byth) ~ (gofyn) ~", "(dros|popeth) ~ (yr hyn sydd ei angen|sydd ei angen)", "(does dim brys|dim brys|dim hast|sdim hast|does dim hast)", "(dim|heb) (dyledion|ôl ddyledion) ~",
+]
+offer = [
+  "(os|pe) ~ (oes|bydd|cewch|ydych chi'n cael|bai) ~ (cwestiwn|cwestiynau|help|cymorth|problem|problemau|trafferth|anhawster|bryderon|ymholiad|ymholiadau) ~", "(os hoffech|os dymunwch|os hoffet|os ydych eisiau) (chi)? (ragor|fwy|mwy|rhagor|wybod mwy|siarad|help|dad danysgrifio|gymorth|cymorth) ~", "(am|i gael) (ragor|fwy|mwy|rhagor) o (wybodaeth|fanylion|help)", "(rhagor|mwy) o wybodaeth", "(mae croeso i|croeso i) (chi|ti) ~", "peidiwch (ag|â) oedi (cyn|rhag|i)? (cysylltu|gofyn|ffonio) ~", "peidiwch (ag|â) (phetruso|bod ofn)", "(rydym|rydyn ni|dan ni) ~ (yma|ar gael) (i|i'ch) helpu", "(dad danysgrifio|datdanysgrifio|dad danysgrifiwch|tynnu eich enw|optio allan)", "(siopwch|prynwch|archebwch|bwciwch|lawrlwythwch|darganfyddwch) (nawr|heddiw|yma|ein)", "(darllen|darllenwch|dysgu|dysgwch|gweld|canfod|dysga) (mwy|rhagor|fwy)", "(ewch i|ymwelwch â) (ein|n) gwefan", "(dilynwch|dilyna) (ni|ein)",
+  "(gweld|agor|darllen) ~ yn eich porwr", "os (na|nad) (wnaethoch|wnest) (chi|ti)? (gofyn|cais|wneud cais|gwneud cais) ~", "os nad (chi|ti) (ofynnodd|a ofynnodd|wnaeth gais|wnaeth y cais) ~", "(rhannwch|gadewch) ~ (adolygiad|sgôr) ~", "(graddiwch|gwerthuswch|adolygwch) ~ (gwasanaeth|profiad|archeb)", "(sut|beth) ~ (oedd|wnaethon ni|hoffech) ~ (profiad|gwasanaeth)", "(os) ~ (digwydd|dod yn ôl|parhau|newid) ~ (eto|cynlluniau)", "(rhowch gynnig|rho gynnig) ar",
+]
+service_question = ["(unrhyw|oes gennych|oes gennych chi|oes gen ti|mwy o|oes) (cwestiwn|cwestiynau)", "^ (angen|eisiau) (help|cymorth|cefnogaeth|mwy o wybodaeth|rhagor)", "(trafferth|problem|methu) ~ (gweld|darllen|mewngofnodi)", "(ddim|dim) ~ eisiau ~ (derbyn|e byst|negeseuon)", "(wedi)? ~ anghofio ~ cyfrinair", "(pam|sut) ~ (cael|derbyn|ges|cefais) ~", "nid chi", "(wyddoch chi|wyddost ti|oeddech chi'n gwybod)", "(a oedd hyn|oedd hyn) ~ (help|ddefnyddiol)", "beth oedd eich barn"]
+disclaimer = [
+  # If it is not for you: delete it.
+  "^ os nad (yw|ydy) ~ i (chi|ti)", "^ os nad (chi|ti) ~ (derbynnydd|derbyniwr)",
+  "(cyfrinachol|gyfrinachol) ~~ (derbynnydd|derbynwyr|bwriadwyd|fwriadwyd|neges|e bost)", "(at|ar gyfer) (sylw|ddefnydd) ~ (yn unig|derbynnydd)", "(derbyn|derbynioch|wedi derbyn|cael|cyrraedd|gawsoch|cawsoch) ~~ (trwy|drwy|mewn) (gamgymeriad|gamsyniad)", "(datgelu|copïo|dosbarthu) ~~ (gwaharddedig|waharddir|gwaharddir)", "(cofrestrwyd|cofrestredig|wedi'i gofrestru|gofrestrwyd) ~ (yng nghymru|yn lloegr|yng nghymru a lloegr|rhif)", "(rhif elusen|elusen gofrestredig|rhif cwmni|swyddfa gofrestredig|rhif cofrestru|rhif taw)", "(awdurdodir|rheoleiddir|awdurdodwyd|rheoleiddio) ~ (gan|awdurdod)", "(telerau ac amodau|telerau) ~ (yn berthnasol|berthnasol)", "(awdurdodaeth|cyfraith cymru|cyfraith lloegr)", "(hysbysiad|polisi|datganiad) (preifatrwydd|cwcis)",
+  "(ni fyddwn|ni fydd|fyddwn ni) ~ byth ~~ (cyfrinair|pin|manylion banc)", "(croesawn|croesewir|rydym yn croesawu) ~ (gohebiaeth|galwadau) ~~ (cymraeg|saesneg)", "ni fydd ~ (gohebu|gohebiaeth) ~ (cymraeg|oedi)",
+]
+advice = ["^ (sut|pam|beth) (i|i'w) ~", "^ sut (y gallwch|allwch|mae) ~ (osgoi|atal|adnabod|arbed)", "(awgrymiadau|cynghorion|triciau|tips) ~ (i|ar|am|ar gyfer|dros|gwych)", "^ ('cyngor|'ffyrdd|'camgymeriadau|'rhesymau) (i|ar|am|dros) ~", "(twyllwyr|sgamwyr|troseddwyr) ~ (esgus|honni|smalio|cymryd arnynt|bygwth)", "sut i (adnabod|osgoi|atal|amddiffyn|ganfod) ~"]
+# "Byddwn yn cysylltu â chi" is their promise, not the reader's deadline.
+promise = [
+  "(byddwn|bydd|byddaf|bydda i|byddwn ni'n|byddwn ni|fe fyddwn|fe fydd|mi fydda i|na i|wna i|wnawn ni|nawn ni|gwnaf|gwnawn) ~ (cysylltu|ateb|ymateb|adolygu|prosesu|anfon|ffonio|danfon|dosbarthu|rhoi gwybod|ad dalu|dychwelyd|dod yn ôl|edrych|ymchwilio|trwsio|adfer|diweddaru|rhoi|dod|galw|trefnu|delio|hala|gyrru|gadael) ~", "(cewch|byddwch yn cael|byddwch yn derbyn|cei di|byddi di'n cael) (e bost|ebost|neges|ateb|cadarnhad|ad daliad|cod|dolen|rhif) ~", "(anfonwn|cysylltwn|atebwn|ymatebwn|rhown|ffoniwn|dychwelwn|danfonwn|ad dalwn|anfonaf|ffonia i|cysylltaf|ymatebaf|anfonir|danfonir|ad delir) ~ (atoch|â chi|i chi|chi|ti|atat|eich|y|yn|o fewn|ar)",
+  "(adferwyd|datryswyd|trwsiwyd|danfonwyd|anfonwyd|ad dalwyd|cwblhawyd|proseswyd)", "(ar agor|dilys|ar gael) (o|rhwng|am|tan|rhwng|erbyn)", "(amser ymateb|ateb|ymateb) ~ (fel arfer|o fewn)", "(yn cymryd|fydd yn cymryd|gall gymryd) ~", "(yn awtomatig|fel arfer)",
+]
+delivery = ["(danfoniad|danfoniadau|danfon|danfonir|danfonwyd|parsel|parseli|pecyn|ad daliad|ad dalu|ad dalwyd|dosbarthu|archeb|archebion|cludiant|postio|anfonwyd|cludo)"]
+sale = [
+  "(sêl|gostyngiad|gostyngiadau|disgownt|taleb|talebau|bargen|bargeinion|cynnig arbennig|cynigion|anrheg|anrhegion|cystadleuaeth|gwobr|gwobrau|ennill|enillwch|raffl|am ddim|dosbarthu am ddim|gwener y gwario|dydd gwener du|gweminar|cylchlythyr|cynnar bach)", "%", "(prynwch|siopwch|archebwch|cofrestrwch|arbedwch|bwciwch) (nawr|heddiw|ar lein|eich tocyn|eich tocynnau)", "(defnyddiwch|rhowch) ~ cod", "tocynnau ~ (ar werth|ar gael|o £)", "(arbed|arbedwch) ~ (hyd at|£)",
+]
+answer_mail = ["(atebwch|ateb|ymatebwch|ymateb|ateba) ~ (yr e bost|e bost|y neges|neges|ebost|yr ebost) ~ (hwn|hon|yma|'ma)", "(drwy|trwy|dros|ar) (e bost|ebost|ateb|ateb yr e bost)", "(atebwch|ateb) (yn uniongyrchol|yr e bost)", "(ateb|ymateb) ~ i'r (e bost|neges|cyfeiriad)"]
+answer_panel = ["(atebwch|ateb|ymateb|ymatebwch|anfon|anfonwch|cyflwyno|cyflwynwch|llenwi|llenwch|cwblhewch|talwch|talu|cadarnhewch|uwchlwythwch|lanlwythwch) ~~ (trwy|drwy|yn|ar|yn y|ar y|ar ein|yn ein|yn eich|trwy'r|drwy'r|gan ddefnyddio) ~ {form}", "(defnyddiwch|llenwch|cwblhewch) ~ {form}", "(mewngofnodwch|mewngofnodi) ~~ (i|er mwyn|a) (ateb|ymateb|talu|cadarnhau)", "(nid yw|peidiwch) ~ (monitro|darllen|ateb) ~~ {form}"]
+see_file = ["(gweler|gweld|gwelwch|darllenwch|agorwch|gwiriwch|edrychwch|gwela|edrycha) ~ (atodiad|atodiadau|ynghlwm|atodedig|amgaeedig)", "(ynghlwm|atodedig|amgaeedig|wedi'i atodi|wedi'i hatodi|wedi'u hatodi|wedi atodi|amgaeaf|amgaewn|atodaf|atodwn|amgaeir)", "(atodiad|atodiadau)", "(dw i|dwi|rwy|rydw i|rydym|rydyn ni|dan ni) ~ (atodi|amgáu) ~"]
+points_elsewhere = ["(neges|dogfen|llythyr|cyfriflen|ateb|datganiad|negeseuon|dogfennau) ~ (newydd|heb ei darllen|heb ei ddarllen|ddiogel)? ~~ (yn|yn eich|yn dy|ar|ar eich) ~ (cyfrif|porth|ap|ardal|mewnflwch|blwch|bancio ar lein|panel|dangosfwrdd|proffil)", "(mewngofnodwch|mewngofnodi|ewch i'ch cyfrif) ~~ (i|er mwyn|a) (weld|ddarllen|agor|darllen|lawrlwytho|gweld)", "(mae) (neges|dogfen|llythyr|cyfriflen) ~ (newydd|yn aros|ar gael) ~"]
+ended = ["{case} ~~ (wedi'i gau|wedi ei gau|wedi cau|ar gau|wedi'i ddatrys|wedi ei ddatrys|wedi'i chau|wedi'i datrys|wedi'i gwblhau|datrys)", "(caewyd|datryswyd|cwblhawyd|caeir|rydym wedi cau|rydym wedi datrys|cau|datrys) ~ {case}", "(marciwyd|nodwyd|wedi'i farcio|wedi'i nodi) ~~ {case}? ~ (wedi'i ddatrys|wedi'i gau|datrys)"]
+greeting = ["^ (annwyl|helo|hylo|haia|hai|hei|shwmae|shw mae|s'mae|su'mae|bore da|prynhawn da|p'nawn da|noswaith dda|henffych|cyfarchion|gyfeillion|gyfeillion annwyl|syr|madam|heia)"]
+farewell = ["(yn gywir|yn ddiffuant|yr eiddoch yn gywir|yr eiddoch yn ddiffuant|cofion|cofion gorau|cofion cynnes|cofion cu|cofion caredig|dymuniadau gorau|gyda diolch|gyda dymuniadau gorau|cariad|hwyl|hwyl am y tro|hwyl fawr|pob hwyl|da bo|da boch|ta ra|wela i di|tan toc|gan ddiolch|gorau|diolch o galon|yn garedig|cyfarchion gorau)"]
+courtesy = [
+  "(diolch|diolch yn fawr|diolch o galon|llawer o ddiolch|diolch yn fawr iawn|diolch i chi|diolch i ti|diolchwn) ~ (am ~ (amynedd|dealltwriaeth|cydweithrediad|neges|cysylltu|help|cymorth|amser|adborth|ateb|cefnogaeth|cwsmeriaeth|ymateb|dy neges|gwaith))?", "(gobeithio|gobeithiwn|gobeithiaf) ~ (helpu|fodlon|iawn|hapus|datrys|dda|bod)", "(nadolig llawen|blwyddyn newydd dda|pasg hapus|penblwydd hapus|pen blwydd hapus|penwythnos da|diwrnod da|diwrnod braf|noson dda|nos da|siwrnai saff|gwellhad buan|pob lwc|llongyfarchiadau)", "(mae'n ddrwg|mae'n flin|ymddiheuriadau|ymddiheurwn|ymddiheuraf|sori) ~", "(problem|mater|popeth|cwestiwn) ~ (wedi'i ddatrys|wedi'i datrys|yn iawn|wedi'i drwsio|wedi'i drefnu)",
+  "(ateb|atebwch|ymateb) ~~ (ailagor|ail agor|ailagorir)", "{thing} ~ (wedi'i adfer|wedi'i hadfer|yn ôl ar lein|yn gweithio eto|ar gael eto|wedi'i ddatgloi|wedi'i ailalluogi)", "(ynghylch|ynglŷn â|parthed|mewn perthynas â|o ran) ~ {thing}", "(ein|y) (tîm|adran|gwasanaeth) (cymorth|cefnogi|cwsmeriaid|cefnogaeth|gwasanaeth cwsmeriaid)", "(ar eich cais|yn ôl eich cais|fel y gofynnwyd|fel y cytunwyd|fel y trafodwyd|fel arfer|yn llwyddiannus|heddiw|newyddion da|popeth yn iawn|croeso|dim problem)", "(anfonwyd|cynhyrchwyd|crëwyd) ~ (neges|e bost) ~ (hwn|hon) yn awtomatig", "(rydym|roeddem|mae) ~ (falch|hapus|bleser) ~ (helpu|gallu|cael|eich)",
+]
+as_asked = [
+  "(fel|yn ôl) (y gofynnoch|y gofynnwyd|y gofynnaist|y dymunoch|eich cais|dy gais|y cytunwyd|y trafodwyd|y trefnwyd) ~~ ({lock}|{close}|{closed}|{locked})", "({lock}|{close}|{closed}|{locked}) ~~ (fel y gofynnoch|fel y gofynnwyd|fel y gofynnaist|yn ôl eich cais|yn ôl dy gais|ar eich cais|ar dy gais|fel y cytunwyd|fel y trafodwyd|yn unol â'ch cais)", "(cadarnhawn|cadarnhad|yn cadarnhau) (o|bod|ein bod wedi|eich bod wedi)? (eich|dy|y)? (canslo|cansliad|cau|terfynu|chanslo)", "(rydych|rydych chi|rwyt ti|fe wnaethoch|gwnaethoch) ~ (wedi)? (canslo|cau|dileu|terfynu) ~ (eich|dy|y) ~",
+]
+renews_itself = ["(adnewyddu|adnewyddir|hadnewyddu|ymestyn|estynnir|adnewyddwn) ~~ (yn awtomatig|awtomatig)", "(adnewyddu awtomatig|awto adnewyddu) ~ (ymlaen|wedi'i alluogi|yn weithredol|ar waith)?", "(yn awtomatig) ~ (adnewyddu|hadnewyddu|ymestyn)", "(wedi'i|wedi ei) (adnewyddu|hadnewyddu) ~ (llwyddiannus|am flwyddyn|am)"]
+no_action = ["(does|nid oes) (dim|dim yn|unrhyw)? ~ (angen|rhaid|gofyn) ~ (gwneud|unrhyw beth|dim|gweithredu|cymryd|camau)", "(does|nid oes) ~ (dim|camau|unrhyw beth) ~ (i'w wneud|gofynnol|i'w cymryd)", "dim (angen|byd) ~ (gwneud|gweithredu)"]
+# Beside one of the user's own servers these words are a loss.
+locked = ["{locked}", "{lock}", "(yn aros|yn dal|o hyd|yn parhau) ~ (all lein|i lawr)"]
+in_quote = ["(ateb|atebion|sylwadau|nodiadau|fy atebion) ~ (isod|mewn coch|mewn glas|mewn gwyrdd|rhwng y llinellau|yn y testun|mewn print trwm)", "(gweler|gwelwch|edrychwch|gweld|gwela) ~ (isod|mewn coch|mewn glas|rhwng y llinellau)", "^ (gweler)? isod"]
+condition = ["os", "oni bai", "pan", "pe", "nes", "hyd nes", "tan", "bydd", "byddwn", "byddai", "gall", "gallai", "gellir", "gallwn", "rhaid", "dylai", "unwaith", "caiff", "caeir", "yn awtomatig", "cyn", "fel arall", "wrth"]
+receipt = ["(rydym wedi|rydyn ni wedi|dan ni wedi|cawsom|derbyniwyd|wedi derbyn|wedi cael|cofnodwyd|cofrestrwyd|agorwyd|crëwyd|derbyniasom|cadarnhau ein bod wedi) ~ (derbyn|cael|cofnodi)? ~ (eich|dy) ~ (cais|neges|e bost|ebost|ymholiad|cwyn|tocyn|cwestiwn|ffurflen)", "(eich|dy) ~ (cais|neges|e bost|ebost|ymholiad|cwyn|tocyn|cwestiwn) ~~ (wedi'i dderbyn|wedi dod i law|wedi cyrraedd|wedi'i derbyn|wedi'i gofnodi|wedi'i gofrestru|wedi'i greu|derbyn)", "diolch ~ am (gysylltu|eich neges|eich e bost|eich ymholiad|eich cais|ysgrifennu|anfon|dy neges)", "(cydnabyddiaeth|cydnabod) ~ (derbyn|eich)"]
+receipt_promise = ["(byddwn|bydd|ymatebwn|cysylltwn|atebwn|anelwn|ceisiwn) ~~ (cyn gynted|yn fuan|o fewn|cyn bo hir|cysylltu|ymateb|ateb)", "(neges|e bost|ateb|cadarnhad|ymateb) ~ awtomatig", "(rhif|eich rhif) (cyfeirnod|tocyn|achos|cyfeirio)", "cyfeirnod"]
+automatic_reply = ["(ateb|ymateb|neges) awtomatig", "awtoateb", "(allan o'r|i ffwrdd o'r) swyddfa"]
+automatic_note = ["(dyma|mae hwn|mae hon|ateb|ymateb|neges|hwn yw|mae'r) ~ (ateb|ymateb|neges|e bost) ~ awtomatig", "(anfonwyd|cynhyrchwyd|crëwyd) ~ (ateb|ymateb|neges|e bost) ~ yn awtomatig"]
+absence = ["(allan o'r|i ffwrdd o'r|mas o'r|ddim yn y) swyddfa", "(rydw i|dw i|dwi|rwyf|byddaf|bydda i|mi fydda i|rwy|rydym|rydyn ni) ~ (ar wyliau|ar fy ngwyliau|i ffwrdd|bant|ar absenoldeb|ar gyfnod mamolaeth|ar gyfnod tadolaeth|ar absenoldeb salwch|absennol|ar wyliau blynyddol|ddim yn gweithio)", "(ar wyliau|ar absenoldeb mamolaeth|ar wyliau blynyddol)", "(yn ôl|dychwelyd|dychwelaf|nôl) ~ (ar|yn y swyddfa|i'r swyddfa|yn y gwaith|i'r gwaith)", "pan (ddychwelaf|fydda i'n ôl|ddof yn ôl|fyddaf yn ôl|ddychwela i)", "(swyddfa|swyddfeydd) ~ ar gau (dros|am|o|tan) ~", "mynediad cyfyngedig ~ (e bost|ebost)", "(ddim|nid) ~ (yn gweithio|gweithio) ~ (yma|i'r cwmni) (bellach|mwyach)"]
+case_label = ["{case} (rhif|id|cyf)?", "(rhif|cyf) (cyfeirnod|tocyn|achos|cwyn|cyfeirio|cais)", "(cyfeirnod|ein cyf|eich cyf|cyf|ein cyfeirnod|eich cyfeirnod)", "abuse (id|ref)?"]
+reply_prefix = ["re", "ateb", "atb"]
+within = [
+  "o fewn (y|yr|cyfnod o|uchafswm o|y cyfnod o|tua)?", "cyn pen (y)?", "ymhen (y|yr|tua|rhyw)?", "mewn (tua|rhyw|llai na|cyfnod o)?", "yn (y|yr)", "yn ystod (y|yr)", "dros (y|yr)", "am (y|yr)", "ar ôl", "wedi", "(mae|bydd) (gennych|gen ti|gyda chi|'da chi|'da ti|gyda ti|gynnoch chi|ganddoch) (chi)? (dim ond)?", "dim ond", "o leiaf", "hyd at", "(rhoddir|rhown|rhoi) ~ (i chi|ichi|i ti)", "(cyfnod|rhybudd|cyfnod rhybudd|uchafswm) o", "(dyddiad cau|terfyn) (o|yw|:)?", "ddim hwyrach na", "i mewn (i)?",
+]
+left = ["(ar ôl|yn weddill|i fynd)", "i (ymateb|dalu|ateb|apelio|weithredu|gydymffurfio|gadarnhau|ddychwelyd|wrthwynebu|benderfynu)", "(gwaith|calendr)? (o ddyddiad|o'r dyddiad|o heddiw|o dderbyn|ar ôl derbyn|ar ôl dyddiad|o'r llythyr|o nawr|o rŵan)", "(gwaith)? (o|ar ôl) ~ (llythyr|hysbysiad|dyddiad) (hwn|yma)"]
+by = [
+  # "Cyn 5 o'r gloch heddiw": the day behind the hour counts.
+  "(erbyn|cyn|am) (tua)? (1|2|3|4|5|6|7|8|9|10|11|12|un|dau|tri|pedwar|pump|chwech|saith|wyth|naw|deg|un ar ddeg|deuddeg) o'r gloch (y prynhawn|y pnawn|y bore|yr hwyr|y nos|yn y bore|yn y prynhawn)?",
+  "erbyn", "erbyn y", "erbyn yr", "cyn", "cyn y", "cyn yr", "ddim hwyrach na", "dim hwyrach na", "heb fod yn hwyrach na", "heb fod yn hwyrach na'r", "ddim yn hwyrach na", "nid hwyrach na", "fan bellaf", "'tan", "'tan y", "hyd", "hyd at", "hyd y", "ar neu cyn", "ar neu cyn y", "erbyn neu cyn", "yn ddyledus (ar|erbyn|ar y)?", "i'w (dalu|thalu|dychwelyd|cwblhau) (erbyn|ar)", "taladwy (erbyn|ar)", "(y)? (dyddiad cau|dyddiad olaf|dyddiad terfyn|diwrnod olaf|dyddiad cau ar gyfer ymateb|dyddiad talu|dyddiad dyledus) (yw|yw'r|ydy|ydi|:|i ymateb|ar gyfer talu)?", "(dyddiad cau|dyddiad olaf) ~ (yw|ydy|yw'r)", "ymateb erbyn", "yn cau (ar|am|ar y)?", "cau (ar|am)", "dilys (tan|hyd)",
+  # "Llun" is Monday and "picture": behind these words it is the picture.
+  "y llun", "'r llun", "mae'r llun", "o'r llun", "i'r llun", "a'r llun", "eich llun", "dy llun", "cerdyn llun", "un llun", "o lun",
+  # "Môn" is Anglesey, and without its accent an English Monday.
+  "môn",
+]
+by_after = ["fan bellaf", "fan hwyraf", "man pellaf", "ar yr hwyraf", "yw'r dyddiad cau", "yw'r dyddiad olaf", "ydy'r dyddiad cau", "ydi'r dyddiad cau", "yw'r diwrnod olaf", "neu cyn hynny", "neu'n gynt"]
+ends = ["o", "o'r", "yn effeithiol o", "yn weithredol o", "mewn grym o", "yn dechrau", "yn dechrau ar", "gan ddechrau", "gan ddechrau ar", "(daw|dod|daeth) i ben (ar|ar y)?", "i ben (ar|ar y|am)?", "yn darfod ar", "dyddiad dod i ben", "o ddydd"]
+called_off = [
+  "ers (y bore|bore heddiw|y bore yma|bore ma|heddiw|neithiwr)",
+  "(ar|ddydd|dydd) ~~ (wedi'i ganslo|wedi ei ganslo|wedi'i ohirio|wedi ei ohirio|wedi'i aildrefnu|wedi'i chanslo|wedi'u canslo|wedi'i gohirio)", "(canslwyd|gohiriwyd|aildrefnwyd) ~~ (llun|mawrth|mercher|iau|gwener|sadwrn|sul|ionawr|chwefror|rhagfyr)",
+]
+today = ["heddiw", "heddi", "heno", "y bore 'ma", "bore 'ma", "bore yma", "y bore yma", "y prynhawn 'ma", "prynhawn yma", "y prynhawn yma", "pnawn 'ma", "pnawn yma", "heno 'ma"]
+tomorrow = ["yfory", "fory"]
+after_tomorrow = ["drennydd", "y diwrnod ar ôl yfory", "diwrnod ar ôl fory"]
+day_end = ["diwedd (y dydd|y diwrnod|y diwrnod gwaith|y dydd gwaith|heddiw|busnes|y prynhawn|y pnawn|dydd)", "(amser cau|cau busnes)"]
+week_end = ["diwedd (yr|yr un)? wythnos", "diwedd yr wythnos (hon|yma|waith|'ma)", "(y|dros y)? penwythnos (hwn|yma|'ma)"]
+month_end = ["diwedd (y|y calendr)? mis", "diwedd y mis (hwn|yma|'ma)"]
+year_end = ["diwedd (y|eleni|y calendr)? (flwyddyn|blwyddyn)", "diwedd y flwyddyn (hon|yma)"]
+
+# Single words from here on.
+[tokens]
+counted = [
+  "ffeil*", "llinell*", "neges", "negeseuon", "cofnod*",
+]
+numbering = ["rhif", "id"]
+half_past = ["hanner"]
+# "Ni" is missing: it is also "we".
+no = ["nid", "nad", "ddim", "'dim", "byth", "heb", "peidiwch", "peidio", "paid", "nis", "nac", "doedd", "sdim", "smo", "nage", "neb"]
+helper = [
+  "yn", "wedi", "cael", "gael", "ei", "eu", "wedi'i", "wedi'u", "eich", "y", "yr", "cyfrif", "ydy", "yw", "oes", "oedd", "bod", "fod", "eto", "â", "ag", "i", "unrhyw", "angen", "awtomatig", "ar", "hyn", "o", "bryd", "wedi'ch", "bellach", "chaiff", "fydd",
+]
+small = [
+  "a", "ac", "neu", "ond", "ni", "chi", "ti", "fi", "mi", "di", "ein", "fy", "dy", "hwn", "hon", "hynny", "hyn", "nawr", "rŵan", "yma", "am", "gyda", "efo", "at", "gan", "gennym", "gennych", "rhif", "id", "re", "hefyd", "felly", "iawn", "n", "r", "mae", "mae'r", "mae'n", "rydym", "llwyddiannus", "fel", "wrth", "yna", "yn", "i'r", "o'r", "a'r", "i'ch", "o'ch", "a'ch", "cyf", "eich", "ei",
+]
+purpose = ["fel", "osgoi", "sicrhau", "rhag", "mwyn"]
+next = ["nesaf", "nesa"]
+this = ["dydd", "nos", "bore", "prynhawn", "pnawn", "y", "yr", "hwn", "nesaf", "nesa", "yma", "yw", "fan", "sef", "ar"]
+into = ["i", "i'r", "i'ch", "i'w", "at", "ar", "o", "o'r", "o'ch", "yn", "yng", "ym", "mewn", "am", "gan", "dros", "drwy", "trwy", "erbyn", "ichi", "oddi"]
+cause = ["oherwydd", "achos", "herwydd", "oblegid", "gan", "ôl", "wedi", "sgil", "ganlyniad"]
+ago = ["ôl", "ynghynt", "nôl"]
+at = ["am", "erbyn", "cyn", "'tan", "hyd", "at", "o", "rhwng", "tua", "i"]
+end = ["diwedd"]
+minute = ["munud", "munudau", "mun"]
+hour = ["awr", "oriau"]
+day = ["diwrnod", "diwrnodau", "dydd", "dyddiau", "niwrnod"]
+# "Pythefnos" is a fortnight; until that can be said, the earlier day counts.
+week = ["wythnos", "wythnosau", "pythefnos"]
+month = ["mis", "misoedd"]
+working = ["gwaith", "gweithio"]
+filler = ["calendr", "llawn", "nesaf", "cyfan", "arall", "clir", "pellach", "ychwanegol"]
+weekdays = [
+  # "Lun" is "picture" far more often than Monday night.
+  "'llun", "mawrth", "mercher", "iau", "gwener", "sadwrn", "sul",
+]
+# "Mawrth" is March and Tuesday, and a month before a number wins: as a month it
+# would turn "dydd Mawrth 5 Ionawr" into the fifth of March, far too late. So it
+# is only the weekday, and "3ydd o Fawrth" the month.
+months = [
+  "ionawr|ion", "chwefror|chwef", "'fawrth", "ebrill|ebr", "'mai|'fai", "mehefin|meh", "gorffennaf|gorff", "awst", "medi", "hydref", "tachwedd|tach", "rhagfyr|'rhag",
+]
+ordinal = ["af", "il", "ydd", "ed", "fed", "eg", "ain", "o", "mis", "y", "yr"]
+numbers = ["un", "dau|dwy", "tri|tair", "pedwar|pedair", "pump|pum", "chwech|chwe", "saith", "wyth", "naw", "deg|deng"]
+tens = []
+# A span after these belongs to its own sentence: "mewn deng munud".
+loose = ["mewn", "ymhen", "ar", "am", "dros", "yn", "wedi"]
+noon = ["canolddydd"]
+before_noon = ["yb", "y.b", "bore"]
+after_noon = ["yh", "yp", "y.h", "y.p", "prynhawn", "pnawn", "nos", "heno"]
+day_mark = ["af", "il", "ydd", "ed", "fed", "eg", "ain"]
+bare_day = []
+through = ["i", "hyd", "'tan", "a", "at"]
+not_by = ["ers"]
+price = ["yr", "y"]
+# "[CRITIGOL] web-1": in capitals at the start of a line.
+alarm = ["critigol", "gwall", "methiant", "larwm", "problem", "rhybudd", "argyfwng"]
+abbreviations = ["cyf", "ayb", "ayyb", "e.e", "h.y", "ff", "tud", "rhif", "dr", "parch", "br", "bnr", "ion", "chwef", "ebr", "meh", "gorff", "tach", "rhag", "y.b", "y.h", "y.p", "tt", "sef", "a.m", "p.m", "ltd", "est", "ffôn", "gw", "m.a", "d.s"]
+
+[tokens.more_numbers]
+"12" = "deuddeg|deuddeng"
+"15" = "pymtheg|pymtheng"
+"20" = "ugain"
+"40" = "deugain"
+"60" = "trigain"

@@ -1,137 +1,265 @@
 //! Single words that are asked one at a time: numbers, months, "not".
 
+use std::{collections::BTreeMap, sync::Arc};
+
 use serde::Deserialize;
 
-use super::fold::fold;
+use super::{
+    fold::plain,
+    pattern::Sets,
+    spelling::{Initials, Spelling},
+};
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct TokenList {
-    no: Vec<String>,
-    helper: Vec<String>,
-    small: Vec<String>,
-    purpose: Vec<String>,
-    next: Vec<String>,
-    this: Vec<String>,
-    into: Vec<String>,
-    cause: Vec<String>,
-    ago: Vec<String>,
-    end: Vec<String>,
-    at: Vec<String>,
-    minute: Vec<String>,
-    hour: Vec<String>,
-    day: Vec<String>,
-    week: Vec<String>,
-    month: Vec<String>,
-    working: Vec<String>,
-    filler: Vec<String>,
-    ordinal: Vec<String>,
-    year: Vec<String>,
-    /// Only for languages whose word for "within" also says how long
-    /// something takes.
-    #[serde(default)]
-    loose: Vec<String>,
-    weekdays: [String; 7],
-    months: [String; 12],
-    numbers: [String; 10],
+macro_rules! word_sets {
+    ($($name:ident),* $(,)?) => {
+        /// `[tokens]` of a pack, as it is written.
+        #[derive(Debug, Default, Deserialize)]
+        #[serde(deny_unknown_fields, default)]
+        pub struct TokenList {
+            $(pub $name: Vec<String>,)*
+            /// `"24" = "ctyriadvacet*"`, for numbers above ten.
+            pub more_numbers: BTreeMap<u32, String>,
+            pub weekdays: Vec<String>,
+            pub months: Vec<String>,
+            pub numbers: Vec<String>,
+            /// The hours from one to twelve where a clock names them otherwise
+            /// than a count: Czech "půl páté".
+            pub hours: Vec<String>,
+        }
+
+        /// The single words of one pack.
+        #[derive(Debug, Default)]
+        pub struct Words {
+            $(pub $name: Arc<Entries>,)*
+            more_numbers: Vec<(u32, Arc<Entries>)>,
+            weekdays: [Arc<Entries>; 7],
+            months: [Arc<Entries>; 12],
+            numbers: [Arc<Entries>; 10],
+            hours: [Arc<Entries>; 12],
+        }
+
+        /// The single words of all packs that read a mail.
+        #[derive(Debug, Default, Clone)]
+        pub struct Vocabulary {
+            $(pub $name: WordSet,)*
+            pub more_numbers: Vec<(u32, Arc<Entries>)>,
+            pub weekdays: [WordSet; 7],
+            pub months: [WordSet; 12],
+            pub numbers: [WordSet; 10],
+            pub hours: [WordSet; 12],
+        }
+
+        impl TokenList {
+            /// The names of the simple lists with their entries.
+            pub fn lists(&self) -> Vec<(&'static str, &[String])> {
+                vec![
+                    $((stringify!($name), self.$name.as_slice()),)*
+                    ("weekdays", &self.weekdays),
+                    ("months", &self.months),
+                    ("numbers", &self.numbers),
+                    ("hours", &self.hours),
+                ]
+            }
+        }
+
+        impl Words {
+            pub fn new(list: &TokenList, writing: &Writing<'_>) -> Self {
+                let row = |row: &[String], at: usize| {
+                    Arc::new(writing.entries(row.get(at).map(String::as_str)))
+                };
+                Self {
+                    $($name: Arc::new(writing.entries(list.$name.iter().map(String::as_str))),)*
+                    more_numbers: list
+                        .more_numbers
+                        .iter()
+                        .map(|(number, entry)| {
+                            (*number, Arc::new(writing.entries([entry.as_str()])))
+                        })
+                        .collect(),
+                    weekdays: std::array::from_fn(|at| row(&list.weekdays, at)),
+                    months: std::array::from_fn(|at| row(&list.months, at)),
+                    numbers: std::array::from_fn(|at| row(&list.numbers, at)),
+                    hours: std::array::from_fn(|at| row(&list.hours, at)),
+                }
+            }
+        }
+
+        impl Vocabulary {
+            /// `may_deny` says whether its "not" counts.
+            pub fn add(&mut self, words: &Words, may_deny: bool) {
+                let denying = (!may_deny).then(|| self.no.clone());
+                $(self.$name.add(&words.$name);)*
+                self.more_numbers.extend(words.more_numbers.iter().cloned());
+                let rows = (self.weekdays.iter_mut().zip(&words.weekdays))
+                    .chain(self.months.iter_mut().zip(&words.months))
+                    .chain(self.numbers.iter_mut().zip(&words.numbers))
+                    .chain(self.hours.iter_mut().zip(&words.hours));
+                for (set, entries) in rows {
+                    set.add(entries);
+                }
+                if let Some(no) = denying {
+                    self.no = no;
+                }
+            }
+
+            /// In the language of the mail these words name a year, so in it
+            /// they name no hour: the Russian "1 год" and the Ukrainian.
+            pub fn prefer_years_of(&mut self, words: &Words) {
+                self.hour.except = Some(Arc::clone(&words.year));
+            }
+        }
+    };
 }
 
-/// Single words, asked one at a time.
-#[derive(Debug, Default, Clone)]
-pub struct Vocabulary {
-    pub no: WordSet,
-    pub helper: WordSet,
-    pub small: WordSet,
-    pub purpose: WordSet,
-    pub next: WordSet,
-    pub this: WordSet,
-    pub into: WordSet,
-    pub cause: WordSet,
-    pub ago: WordSet,
-    pub end: WordSet,
-    pub at: WordSet,
-    pub minute: WordSet,
-    pub hour: WordSet,
-    pub day: WordSet,
-    pub week: WordSet,
-    pub month: WordSet,
-    pub working: WordSet,
-    pub filler: WordSet,
-    pub ordinal: WordSet,
-    pub year: WordSet,
-    pub loose: WordSet,
-    pub weekdays: [WordSet; 7],
-    pub months: [WordSet; 12],
-    pub numbers: [WordSet; 10],
+word_sets! {
+    no, helper, small, purpose, next, this, into, cause, ago, end, at, minute, hour, day, week,
+    month, working, filler, ordinal, year, loose, tens, noon, before_noon, after_noon, day_mark,
+    bare_day, through, half_to, half_past, half_behind, numbering, no_weekday, not_by, price, leads_to_day, by_endings, abbreviations,
+    alarm, counted, subject,
 }
 
+/// The entries of one list.
+#[derive(Debug, Default)]
+pub struct Entries {
+    whole: Vec<Box<str>>,
+    beginnings: Vec<Box<str>>,
+    endings: Vec<Box<str>>,
+}
+
+/// Letters that a word may begin and end with, one bit for several of them:
+/// most words are in no list, and this says so without a search.
+#[derive(Debug, Default, Clone, Copy)]
+struct Edges {
+    first: u64,
+    last: u64,
+}
+
+/// One list in all packs that read a mail.
 #[derive(Debug, Default, Clone)]
 pub struct WordSet {
-    whole: Vec<String>,
-    beginnings: Vec<String>,
+    parts: Vec<Arc<Entries>>,
+    edges: Edges,
+    except: Option<Arc<Entries>>,
+}
+
+/// How a pack writes its words.
+pub struct Writing<'a> {
+    pub endings: &'a Sets,
+    pub spelling: &'a Spelling,
+    pub initials: &'a Initials,
 }
 
 impl WordSet {
     pub fn has(&self, word: &str) -> bool {
-        self.whole.iter().any(|entry| entry == word)
-            || self
-                .beginnings
-                .iter()
-                .any(|entry| word.starts_with(entry.as_str()))
+        self.edges.allow(word)
+            && self.parts.iter().any(|entries| entries.has(word))
+            && !self.except.as_ref().is_some_and(|except| except.has(word))
     }
 
-    fn extend<'a>(&mut self, entries: impl IntoIterator<Item = &'a str>) {
-        for entry in entries.into_iter().flat_map(|entry| entry.split('|')) {
-            let plain: String = entry.chars().filter_map(fold).collect();
-            match plain.strip_suffix('*') {
-                Some(beginning) => self.beginnings.push(beginning.to_owned()),
-                None => self.whole.push(plain),
-            }
+    /// Whether `word` is an entry itself, not only begins like one.
+    pub fn has_whole(&self, word: &str) -> bool {
+        self.parts.iter().any(|entries| entries.has_whole(word))
+    }
+
+    /// Whether `word` ends with one of the entries and is more than it.
+    pub fn is_end_of(&self, word: &str) -> bool {
+        let mut entries = self.parts.iter().flat_map(|entries| &entries.whole);
+        entries.any(|entry| word.len() > entry.len() && word.ends_with(&**entry))
+    }
+
+    /// Whether `word` is an entry of `beginnings` and then one of these.
+    pub fn has_end_of(&self, word: &str, beginnings: &Self) -> bool {
+        let mut beginnings = beginnings.parts.iter().flat_map(|entries| &entries.whole);
+        beginnings.any(|beginning| {
+            let rest = word.strip_prefix(&**beginning);
+            rest.is_some_and(|rest| self.has(rest))
+        })
+    }
+
+    fn add(&mut self, entries: &Arc<Entries>) {
+        if !entries.is_empty() {
+            let edges = entries.edges();
+            self.edges.first |= edges.first;
+            self.edges.last |= edges.last;
+            self.parts.push(Arc::clone(entries));
         }
     }
 }
 
-impl Vocabulary {
-    /// A word that names an hour in one language and a year in another counts
-    /// as the year.
-    pub fn with_years_before_hours(mut self) -> Self {
-        let year = &self.year;
-        self.hour.whole.retain(|word| !year.has(word));
-        self
+impl Edges {
+    fn bit(letter: Option<char>) -> u64 {
+        letter.map_or(0, |letter| 1 << (u32::from(letter) % 64))
     }
 
-    pub fn add(&mut self, list: &TokenList) {
-        let sets = [
-            (&mut self.no, &list.no),
-            (&mut self.helper, &list.helper),
-            (&mut self.small, &list.small),
-            (&mut self.purpose, &list.purpose),
-            (&mut self.next, &list.next),
-            (&mut self.this, &list.this),
-            (&mut self.into, &list.into),
-            (&mut self.cause, &list.cause),
-            (&mut self.ago, &list.ago),
-            (&mut self.end, &list.end),
-            (&mut self.at, &list.at),
-            (&mut self.minute, &list.minute),
-            (&mut self.hour, &list.hour),
-            (&mut self.day, &list.day),
-            (&mut self.week, &list.week),
-            (&mut self.month, &list.month),
-            (&mut self.working, &list.working),
-            (&mut self.filler, &list.filler),
-            (&mut self.ordinal, &list.ordinal),
-            (&mut self.year, &list.year),
-            (&mut self.loose, &list.loose),
-        ];
-        for (set, entries) in sets {
-            set.extend(entries.iter().map(String::as_str));
+    fn allow(self, word: &str) -> bool {
+        self.first & Self::bit(word.chars().next()) != 0
+            || self.last & Self::bit(word.chars().next_back()) != 0
+    }
+}
+
+impl Entries {
+    fn edges(&self) -> Edges {
+        let mut edges = Edges::default();
+        for entry in self.whole.iter().chain(&self.beginnings) {
+            edges.first |= Edges::bit(entry.chars().next());
         }
-        let rows = (self.weekdays.iter_mut().zip(&list.weekdays))
-            .chain(self.months.iter_mut().zip(&list.months))
-            .chain(self.numbers.iter_mut().zip(&list.numbers));
-        for (set, entry) in rows {
-            set.extend([entry.as_str()]);
+        for entry in &self.endings {
+            edges.last |= Edges::bit(entry.chars().next_back());
         }
+        edges
+    }
+
+    pub fn has(&self, word: &str) -> bool {
+        self.has_whole(word)
+            || self
+                .beginnings
+                .iter()
+                .any(|entry| word.starts_with(&**entry))
+            || self.endings.iter().any(|entry| word.ends_with(&**entry))
+    }
+
+    fn has_whole(&self, word: &str) -> bool {
+        self.whole
+            .binary_search_by(|entry| (**entry).cmp(word))
+            .is_ok()
+    }
+
+    fn is_empty(&self) -> bool {
+        self.whole.is_empty() && self.beginnings.is_empty() && self.endings.is_empty()
+    }
+}
+
+impl Writing<'_> {
+    /// Reads `word|word*|*word|stem<endings>`. Mistakes are found by the check
+    /// of a pack; here an unknown name only adds nothing.
+    fn entries<'a>(&self, written: impl IntoIterator<Item = &'a str>) -> Entries {
+        let mut entries = Entries::default();
+        for entry in written.into_iter().flat_map(|entry| entry.split('|')) {
+            if let Some((stem, name)) = entry.split_once('<') {
+                let known = self.endings.get(name.trim_end_matches('>'));
+                for ending in known.into_iter().flatten() {
+                    self.add(&format!("{stem}{ending}"), true, &mut entries.whole);
+                }
+            } else if let Some(beginning) = entry.strip_suffix('*') {
+                self.add(beginning, true, &mut entries.beginnings);
+            } else if let Some(ending) = entry.strip_prefix('*') {
+                self.add(ending, false, &mut entries.endings);
+            } else {
+                self.add(entry, true, &mut entries.whole);
+            }
+        }
+        entries.whole.sort_unstable();
+        entries.whole.dedup();
+        entries
+    }
+
+    fn add(&self, word: &str, begins: bool, known: &mut Vec<Box<str>>) {
+        let own = plain(word);
+        if own.is_empty() {
+            return;
+        }
+        known.push(own.into());
+        let forms = self.spelling.forms(self.initials, word, begins);
+        known.extend(forms.into_iter().map(Box::from));
     }
 }

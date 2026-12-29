@@ -34,6 +34,8 @@ pub(super) fn by_decision(context: &Context) -> Option<Decided> {
         // Whoever only ever sent jokes may need help one day.
         Act::StayVisible if !is_about_text && !context.facts.is_bulk && context.asks() => None,
         Act::Spam => Some(Decided::plain(Place::Spam, vec![reason])),
+        // It was said about mail with the usual numbers and addresses.
+        Act::StayVisible if context.unusual.is_some() => None,
         _ if context.has_gap() => None,
         _ => Some(Decided::plain(Place::Ordinary, vec![reason])),
     }
@@ -110,13 +112,21 @@ pub(super) fn ordinary(context: &Context) -> Option<Decided> {
         return None;
     }
     // The rules that found nothing do not know the words of other languages.
-    let is_understood = facts.text.language.is_some();
+    let is_understood = context.is_understood;
     if rules::is_cancelled(context) {
         let reason = fact(Rule::Invitation, ReasonValue::InvitationCancelled);
         return Some(Decided {
             alert: Some(alert::for_invitation(context)),
             ..Decided::plain(Place::Ordinary, vec![reason])
         });
+    }
+    if context.unusual.is_some() {
+        return None;
+    }
+    if context.reports_an_end() {
+        let known = fact(Rule::Ordinary, ReasonValue::KnownOrganisation);
+        let asks_nothing = fact(Rule::Ordinary, ReasonValue::AsksNothing);
+        return Some(Decided::plain(Place::Ordinary, vec![known, asks_nothing]));
     }
     if let Some(sent_at) = facts.answers {
         // R1: an answer that asks for nothing is ordinary mail.
@@ -191,6 +201,9 @@ pub(super) fn unclear(context: &Context, hits: &Hits) -> Decided {
     }
     if hits.raised.is_empty() {
         reasons.extend(not_understood(context));
+    }
+    if let Some((rule, source)) = context.unusual {
+        reasons.push(context.pointed_out(rule, source));
     }
     if reasons.is_empty() {
         let value = match context.seen_before {

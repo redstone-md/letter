@@ -1,6 +1,6 @@
 //! "The ticket has been closed", and what only sounds like it.
 
-use super::{hits::Hits, lexicon::Topic, tokens::Span};
+use super::{hits::Hits, tokens::Span, topic::Topic};
 use crate::model::finding::Loss;
 
 pub struct Ending {

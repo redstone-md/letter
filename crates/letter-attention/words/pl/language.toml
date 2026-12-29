@@ -1,0 +1,76 @@
+# Polish: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Polish"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# Languages that Letter does not have look like this one.
+has_lookalikes = true
+# Every letter outside a to z, small.
+letters = "ąćęłńóśźż"
+# As they stand in a date. Two notices are compared without them.
+months = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia", "styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"]
+weekdays = ["poniedziałek", "wtorek", "środa", "środę", "czwartek", "piątek", "sobota", "sobotę", "niedziela", "niedzielę"]
+# The most frequent words of the language, the most frequent first.
+common = [
+  "nie", "się", "jest", "w", "to", "na", "że", "z", "do", "czy", "i", "co", "jak", "o", "mi",
+  "on", "mnie", "ma", "za", "po", "tego", "jestem", "są", "ten", "tak", "ona", "bardzo", "od",
+  "mam", "tym", "już", "był", "jesteś", "jego", "go", "dla", "ale", "ci", "kiedy", "jej", "mogę",
+  "było", "nigdy", "będzie", "tylko", "mój", "domu", "przez", "może", "tu", "być", "proszę",
+  "coś", "chcę", "pan", "cię", "zrobić", "żeby", "ze", "a", "dlaczego", "gdzie", "wszystko",
+  "tej", "niż", "ja", "ta", "była", "nic", "sobie", "dobrze", "jeszcze", "zawsze", "jeśli", "mu",
+  "powiedział", "teraz", "masz", "naprawdę", "tam", "dużo", "wiem", "muszę", "chcesz", "moja",
+  "by", "możesz", "kto", "ciebie", "moje", "mówi", "wczoraj", "chciałbym", "wszyscy", "dzisiaj",
+  "więcej", "chce", "lubię", "dziś", "tutaj", "trochę", "te", "myślę", "zbyt", "lubi", "iść",
+  "tę", "dzieci", "jutro", "byłem", "samochód", "lat", "będę", "prawda", "oni", "czasu", "ty",
+  "wiele", "bez", "miał", "ile", "ją", "przed", "roku", "trzy", "mamy", "nas", "nikt", "jesteśmy",
+  "lepiej", "ich", "musisz", "swoje", "pieniędzy", "sam", "został", "swój", "dom", "właśnie",
+  "moim", "twój", "robić", "pokoju", "pracy", "nim", "tobą", "który", "niego", "aby", "nam",
+  "wygląda", "szybko", "wiesz", "dwa", "pieniądze", "kilka", "powiedzieć", "ojciec", "mówić",
+  "ktoś", "często", "ludzi", "raz", "mojego", "musimy", "czas", "można", "pani", "mają", "pod",
+  "też", "chciał", "rzeczy", "ludzie", "dzień", "pracę", "pomóc", "rano", "nawet", "czego",
+  "swoją", "każdy", "książkę", "przy", "drzwi", "francusku", "mojej", "musi", "je", "powinieneś",
+  "zrobił", "życie", "gdy", "czemu", "twoja", "możemy", "zobaczyć", "siebie", "robi", "wszystkie"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = [
+  "konto", "faktura", "faktury", "fakturę", "płatność", "płatności", "zapłaty", "wezwanie", "zamówienie", "zamówienia",
+  "umowa", "umowy", "dostawa", "przesyłka", "paczka", "wizyta", "wizyty", "zostanie", "zostało", "został", "została",
+  "zablokowane", "zawieszone", "rozwiązana", "wypowiedzenie", "termin", "terminu", "przypomnienie", "przypominamy",
+  "potwierdzenie", "potwierdzamy", "abonament", "subskrypcji", "zamknięte", "usunięte", "państwa", "twoje", "twoja",
+  "zaległość", "wygasa", "wygaśnie", "odnowienie", "serwer", "serwera", "dostęp", "dostępu", "domena", "domeny", "hasło",
+  "zgłoszenie", "zgłoszenia", "wniosek", "wniosku", "dokumenty", "powiadomienie", "zaproszenie", "rezerwacja", "spotkanie",
+  "pozdrawiam", "dziękujemy", "dziękuję", "prosimy", "dzień", "dobry", "cześć", "opłacona", "zakończona", "pomyślnie",
+  "stycznia", "lutego", "marca", "kwietnia", "czerwca", "lipca", "sierpnia", "września", "października", "grudnia",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okej", "tak", "nie", "dobrze", "dobra", "dzięki", "dziękuję", "dziękujemy", "bardzo", "super", "świetnie", "jasne",
+  "pewnie", "zgoda", "rozumiem", "zrozumiałem", "zrozumiałam", "zrobione", "gotowe", "załatwione", "przyjąłem", "przyjęłam",
+  "cześć", "hej", "pa", "do", "zobaczenia", "wielkie", "ja", "też", "tobie", "ci", "pozdrawiam", "potwierdzam", "pasuje",
+  "może", "być", "wszystko", "ma", "za", "co", "proszę", "oczywiście", "idealnie", "perfekcyjnie"
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["odp", "pd"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekunda", "sekundę", "sekundy", "sekund"]
+minute = ["min", "minuta", "minutę", "minuty", "minut"]
+hour = ["godz", "godzina", "godzinę", "godziny", "godzin"]
+day = ["dzień", "dni"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+pickup = ["paczkomat*", "automacie", "automatu", "odbioru", "odebrania", "skrytk*"]
+code = ["kod", "kodu", "kodem"]
+sign_in = [
+  "jednorazow*", "weryfikacyjn*", "bezpieczeństw*", "logowani*", "potwierdz*", "autoryzacyjn*",
+  "uwierzytelni*", "dostęp*",
+]
+password = ["hasł*", "pin"]
+your = ["twój", "pański"]
+is = ["to"]
+other = [
+  "pocztow*", "rabatow*", "promo*", "towaru", "produktu", "zamówieni*", "błęd*", "kraju", "bank*",
+  "kreskow*", "podatkow*", "skrytk*", "drzwi", "domofon*",
+]

@@ -126,6 +126,7 @@ fn print_of(part: &Alternative, party: &Party, sentences: &Sentences) -> TextPri
         picture_sizes: Vec::new(),
         units: Vec::new(),
         asking: Vec::new(),
+        addresses: Vec::new(),
         is_complete: part.is_complete
             && sentences.is_complete
             && part.pictures.len() <= MAX_PARTS

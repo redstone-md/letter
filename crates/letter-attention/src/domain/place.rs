@@ -13,6 +13,9 @@ pub(crate) mod kind;
 pub(crate) mod marks;
 pub(crate) mod newsletter;
 mod outgoing;
+pub(crate) mod reader;
+mod release;
+mod second_look;
 mod unraised;
 
 use self::context::{Context, fact};
@@ -87,6 +90,9 @@ pub(crate) fn decide(context: &Context, ledger: &dyn Ledger) -> Result<Decided, 
     }
     Ok(decided)
 }
+
+pub(crate) use release::release;
+pub(crate) use second_look::second_look;
 
 /// What the user said about exactly this message. Once it stands in a case, the
 /// case says where it is, unless the user took it out.

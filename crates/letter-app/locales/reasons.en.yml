@@ -33,6 +33,9 @@ reason:
     few: "you wrote to this address %{count} times"
     many: "you wrote to this address %{count} times"
   new_text: "never sent this text before"
+  odd_figure: "unusual number: “%{words}”"
+  new_address: "address or account new from them: “%{words}”"
+  looks_important: "looks important: “%{words}”"
   undecided: "%{times} messages like this so far, and you have not decided about them"
   flapping:
     one: "started once in an hour"
@@ -69,6 +72,7 @@ reason:
   spam_words: "words of earlier spam: %{words}"
   newsletter: "newsletter"
   known: "writes to you regularly"
+  usual_text: "sent again and again, nothing new in it"
   asks_nothing: "asks for nothing, names no date"
   not_analysed: "not looked at yet"
   other_language: "in a language Letter does not read"

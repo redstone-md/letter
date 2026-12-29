@@ -18,7 +18,7 @@ use super::{
         start::Start,
     },
     board::BoardReader,
-    unclear_order::rank,
+    unclear_order::{LAST_URGENT, rank},
 };
 use crate::app::triage::Fault;
 
@@ -97,7 +97,9 @@ impl BoardReader {
         }
         let mut entries: Vec<_> = entries.into_iter().flat_map(by_text).collect();
         entries.sort_by_key(|entry| rank(entry, now));
-        let urgent = entries.iter().take_while(|entry| rank(entry, now).0 < 5);
+        let urgent = entries
+            .iter()
+            .take_while(|entry| rank(entry, now).0 <= LAST_URGENT);
         let most = if self.is_first_look { AT_FIRST } else { MOST };
         let shown = urgent.count().clamp(ON_NOW, most);
         let total = match self.start {

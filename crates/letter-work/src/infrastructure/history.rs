@@ -3,13 +3,14 @@
 
 use chrono::{DateTime, Utc};
 use letter_attention::{
-    AccountId, History, MessageKey, Observation, Party, PortError, Recorded, SenderHistory, Target,
-    TextHistory, TextKey, TextPrint,
+    AccountId, Figure, History, MessageKey, Observation, Party, PortError, Recorded, SenderHistory,
+    Target, TextHistory, TextKey, TextPrint,
 };
 use rusqlite::{OptionalExtension, Row, params};
 
 use super::{
     columns::{Columns, Json, PartyName, Time},
+    figures,
     names::Names,
     observations::Observations,
     reach::Reach,
@@ -72,6 +73,28 @@ impl History for WorkStore {
             let texts = statement
                 .query_map(params![names.owner(party)?, Time(before), limit], read_text)?;
             Ok(texts.collect::<Result<_, _>>()?)
+        })
+    }
+
+    fn figures_of(
+        &self,
+        party: &Party,
+        before: DateTime<Utc>,
+        limit: usize,
+    ) -> Result<Vec<Vec<Figure>>, PortError> {
+        self.read(|work| {
+            let limit = i64::try_from(limit).unwrap_or(i64::MAX);
+            let mut statement = work.prepare_cached(
+                "SELECT figures FROM observations
+                 WHERE party = (SELECT id FROM names WHERE name = ?1) AND at < ?2
+                     AND figures IS NOT NULL
+                 ORDER BY at DESC LIMIT ?3",
+            )?;
+            let owner = Names(work).owner(party)?;
+            let mails = statement.query_map(params![owner, Time(before), limit], |row| {
+                Ok(figures::read(row.get_ref(0)?.as_blob()?))
+            })?;
+            Ok(mails.collect::<Result<_, _>>()?)
         })
     }
 

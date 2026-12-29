@@ -2,8 +2,9 @@
 
 use super::{
     hits::Hits,
-    lexicon::{Lexicon, Topic},
+    lexicon::Lexicon,
     tokens::{Span, Text},
+    topic::Topic,
 };
 
 /// Phrases that say nothing beside the one thing a mail is about.

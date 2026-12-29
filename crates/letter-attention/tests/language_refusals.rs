@@ -101,3 +101,32 @@ fn a_demand_of_a_machine_stays_a_demand() {
     let person = sent(None, "В отпуске", "Подпиши договор до пятницы.");
     assert_eq!(deadlines(&person).len(), 1);
 }
+
+/// A set phrase speaks for itself, not for the threat before the comma.
+#[test]
+fn a_set_phrase_hides_only_what_belongs_to_it() {
+    let labels = |text: &str| labels(&read(plain("Your account", text)));
+    let suspended = |text: &str| labels(text).contains("suspended");
+    let threat = "Your account will be suspended on 5 January 2027";
+    let confidential = "this message is confidential and intended for the recipient only";
+    assert!(suspended(&format!("{threat}, {confidential}")));
+    let asked = "As you asked us, we looked at it, and your account will be suspended.";
+    assert!(suspended(asked));
+    assert!(!labels("As you asked, your account has been closed.").contains("closed"));
+}
+
+#[test]
+fn a_legal_footer_asks_for_nothing_at_once() {
+    for footer in [
+        "If you have received this message in error, please tell us at once and delete it.",
+        "You are not the intended recipient? Tell us at once.",
+        "Wenn Sie diese E-Mail irrtümlich erhalten haben, informieren Sie uns bitte sofort.",
+        "Если вы получили это письмо по ошибке, немедленно сообщите нам и удалите его.",
+    ] {
+        let facts = read(plain(
+            "Numbers",
+            &format!("The numbers are ready.\n\n{footer}"),
+        ));
+        assert!(deadlines(&facts).is_empty(), "{footer}");
+    }
+}

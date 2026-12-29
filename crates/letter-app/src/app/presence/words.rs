@@ -131,7 +131,7 @@ impl Words {
                 };
                 let copies = (*count > 1).then(|| plural("alert.copies", u64::from(*count)));
                 let account = self.account_of(line);
-                let parts = [non_empty(&line.who), account, copies, age(*since)];
+                let parts = [who_and_why(line), account, copies, age(*since)];
                 (title, joined(parts))
             }
             Said::Code { who } => (t!("alert.code").into_owned(), who.clone()),
@@ -176,7 +176,7 @@ impl Words {
     fn row(&self, line: &Line) -> String {
         let time = line.case.as_ref().and_then(|case| self.time_left(case));
         let title = with_time(&line.title, time);
-        joined([non_empty(&title), non_empty(&line.who)])
+        joined([non_empty(&title), who_and_why(line)])
     }
 
     fn account_of(&self, line: &Line) -> Option<String> {
@@ -273,6 +273,14 @@ fn clipped(text: &str, length: usize) -> String {
     match text.char_indices().nth(length) {
         Some((end, _)) => format!("{}…", &text[..end]),
         None => text.to_owned(),
+    }
+}
+
+/// Behind a guess stands only a sentence, so the user reads it and judges.
+fn who_and_why(line: &Line) -> Option<String> {
+    match &line.sentence {
+        Some(words) => Some(t!("alert.guess", who = line.who, words = words).into_owned()),
+        None => non_empty(&line.who),
     }
 }
 

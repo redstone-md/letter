@@ -36,11 +36,20 @@ impl Reader<'_> {
         if self.is_in_range(lead, meaning, words) && !context.has_loss_beside(words) {
             return None;
         }
+        let is_implied = matches!(meaning, Meaning::Span(amount) if amount.is_implied);
         let is_plain = lead == Lead::None && !matches!(meaning, Meaning::Span(_));
         let anchor = context.anchor(words, self.manner(lead, meaning, words))?;
         let ends = lead == Lead::Ends || (lead == Lead::None && anchor.is_ending);
         let is_today = matches!(meaning, Meaning::Day(day) if self.clock.today() == day.date);
         if is_plain && is_today && anchor.is_event {
+            return None;
+        }
+        // "To this day we have not received it", "in time".
+        if (is_today || is_implied) && context.is_called_off(words) {
+            return None;
+        }
+        // "Desde esta mañana": the word for the morning also means tomorrow.
+        if lead == Lead::Ends && context.is_within_called_off(words) {
             return None;
         }
         let is_dated = |is_exact: bool| !is_exact && self.clock.is_uncertain;

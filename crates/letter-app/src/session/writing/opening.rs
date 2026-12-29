@@ -18,7 +18,7 @@ pub enum FoundAnswer {
 }
 
 enum Unfinished {
-    Draft(StoredDraft),
+    Draft(Box<StoredDraft>),
     Stopped(OutgoingId),
 }
 
@@ -180,7 +180,12 @@ impl Session {
                 match dispatch.letter_of(id)? {
                     Some(letter) if goes_by_itself(&letter) => {}
                     Some(letter) => return Ok(Some(Unfinished::Stopped(letter.id))),
-                    None => return Ok(dispatch.drafts.open(id)?.map(Unfinished::Draft)),
+                    None => {
+                        return Ok(dispatch
+                            .drafts
+                            .open(id)?
+                            .map(|draft| Unfinished::Draft(Box::new(draft))));
+                    }
                 }
             }
             Ok(None)
@@ -190,7 +195,7 @@ impl Session {
                 Unfinished::Stopped(letter) => FoundAnswer::Stopped(letter),
                 Unfinished::Draft(draft) => {
                     let id = draft.id;
-                    let letter = Letter::from_stored(draft);
+                    let letter = Letter::from_stored(*draft);
                     let slot = Slot::of(id, letter.files.clone());
                     FoundAnswer::Draft(Box::new(letter), slot)
                 }

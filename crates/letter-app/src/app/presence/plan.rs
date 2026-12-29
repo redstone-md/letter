@@ -90,6 +90,8 @@ pub(super) enum Said {
 pub(super) struct Line {
     pub who: String,
     pub title: String,
+    /// What a guess is about, in the words of the mail.
+    pub sentence: Option<String>,
     pub account: Option<AccountId>,
     pub case: Option<Box<Case>>,
 }

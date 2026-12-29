@@ -144,6 +144,7 @@ mod tests {
                 picture_sizes: Vec::new(),
                 units: Vec::new(),
                 asking: Vec::new(),
+                addresses: Vec::new(),
                 is_complete: true,
             }],
             is_addressed_to_me: true,
@@ -155,6 +156,7 @@ mod tests {
             gaps: Vec::new(),
             state: None,
             has_unclear_state: false,
+            figures: Vec::new(),
             marks: Vec::new(),
         })
     }

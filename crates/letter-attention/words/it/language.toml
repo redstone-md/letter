@@ -1,0 +1,82 @@
+# Italian: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Italian"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# Languages that Letter does not have look like this one.
+has_lookalikes = true
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "gennaio", "gen", "febbraio", "feb", "marzo", "aprile", "apr", "maggio", "mag", "giugno",
+  "giu", "luglio", "lug", "agosto", "settembre", "sett", "ottobre", "ott", "novembre", "nov",
+  "dicembre", "dic",
+]
+weekdays = [
+  "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica",
+]
+# Every letter outside a to z, small.
+letters = "àèéìíîòóù"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "non", "a", "è", "di", "in", "che", "la", "il", "un", "ha", "per", "sono", "una", "l", "le",
+  "io", "mi", "costruire", "ho", "i", "con", "e", "si", "lei", "da", "lui", "questo", "lo", "era",
+  "perché", "del", "molto", "più", "loro", "fare", "ci", "detto", "cosa", "hai", "al", "suo",
+  "come", "mio", "sua", "questa", "essere", "gli", "nazionalità", "mia", "me", "vero", "dove",
+  "andare", "mai", "della", "casa", "sei", "ti", "vai", "va", "noi", "sta", "avete", "andiamo",
+  "ancora", "piace", "hanno", "vanno", "dei", "fatto", "voi", "qualcosa", "erano", "vado", "se",
+  "tu", "così", "alla", "voglio", "penso", "abbiamo", "andate", "qui", "tutto", "stato", "c",
+  "quando", "vi", "sia", "siamo", "ora", "lavoro", "sempre", "ma", "siete", "tutti", "quello",
+  "nel", "chi", "delle", "solo", "vuole", "sto", "nella", "te", "bene", "visto", "posso", "fa",
+  "oggi", "parlare", "prima", "all", "anche", "ad", "po", "soldi", "può", "ne", "tua", "tempo",
+  "bisogno", "scuola", "troppo", "su", "aveva", "sembra", "suoi", "stata", "ero", "disse",
+  "favore", "tuo", "dell", "dice", "ogni", "devo", "libro", "voleva", "vita", "d", "due",
+  "quella", "adesso", "farlo", "qualcuno", "quel", "sarà", "deve", "so", "francese", "già", "sa",
+  "giorno", "li", "davvero", "o", "dalla", "anni", "uno", "niente", "vuoi", "quanto", "dal",
+  "tre", "sul", "stava", "altro", "persone", "nessuno", "mangiare", "ieri", "volta", "domani",
+  "senza", "dire", "lavorare", "piacere", "vostro", "amico", "vacanza", "uomo", "vedere", "cui",
+  "imparare", "cercare", "stati", "letto", "nulla", "parte", "inglese", "andato", "qua", "sue",
+  "vostra", "studiare", "lì", "grande", "australia", "insegnare"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = [
+  "fattura", "fatture", "pagamento", "pagamenti", "conto", "contratto", "disdetta", "ordine",
+  "consegna", "appuntamento", "importo", "sollecito", "scadenza", "scaduta", "scaduto",
+  "iscrizione", "password", "cliente", "clienti", "offerta", "domanda", "documenti",
+  "documento", "allegato", "guasto", "manutenzione", "conferma", "promemoria", "bonifico",
+  "assicurazione", "comunicazione", "candidatura", "sospensione", "accesso", "invito",
+  "prenotazione", "richiesta", "bloccato", "sospeso", "rinnovo", "bolletta", "riunione",
+  "servizio", "gennaio", "febbraio", "marzo", "aprile", "giugno", "luglio", "dicembre",
+  "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "multa", "verbale", "avviso", "ricevuta",
+  "spedizione", "abbonamento", "account", "polizza", "affitto", "rata", "visita", "referto", "convocazione",
+  "assemblea", "condominio", "preventivo", "urgente", "annullato", "cancellato", "scade", "chiuso",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okay", "sì", "si", "no", "grazie", "mille", "tante", "va", "vanno", "bene", "benissimo", "perfetto", "ricevuto",
+  "ciao", "d", "accordo", "certo", "certamente", "fatto", "ottimo", "a", "presto", "buona", "buon", "giornata", "serata",
+  "weekend", "confermo", "confermato", "volentieri", "esatto", "capito", "dopo", "domani", "ci", "vediamo", "sentiamo",
+  "prego", "anche", "te", "lei", "voi", "saluti", "tutto", "ricevuta", "molte", "molto", "gentile", "salve", "buongiorno",
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["r", "i", "rif"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["secondo", "secondi"]
+minute = ["min", "minuto", "minuti"]
+hour = ["h", "ora", "ore"]
+day = ["giorno", "giorni", "gg"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+pickup = ["punto di ritiro", "ritiro", "ritirare", "ritirat*", "armadiett*", "locker*"]
+code = ["codice"]
+sign_in = ["verifica", "sicurezza", "accesso", "conferma", "autenticazione", "monouso", "login"]
+password = ["password"]
+your = ["suo", "tuo"]
+is = ["è"]
+other = [
+  "postale", "fiscale", "promo*", "sconto", "coupon", "articolo", "prodotto", "ordine", "errore",
+  "paese", "banca", "barre", "penale", "civile", "iban", "avviamento", "cliente", "fattura",
+  "cassetta", "porta", "portone", "cancello",
+]

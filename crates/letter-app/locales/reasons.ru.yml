@@ -33,6 +33,9 @@ reason:
     few: "вы писали этому адресу %{count} раза"
     many: "вы писали этому адресу %{count} раз"
   new_text: "раньше такого не присылали"
+  odd_figure: "необычное число: «%{words}»"
+  new_address: "новый для них адрес или счёт: «%{words}»"
+  looks_important: "похоже на важное: «%{words}»"
   undecided: "таких писем уже %{times}, вы ещё не решили, что с ними делать"
   flapping:
     one: "начиналось %{count} раз за час"
@@ -69,6 +72,7 @@ reason:
   spam_words: "похоже на прежний спам: %{words}"
   newsletter: "рассылка"
   known: "пишет вам регулярно"
+  usual_text: "приходит постоянно, ничего нового"
   asks_nothing: "ничего не просит, сроков нет"
   not_analysed: "ещё не разобрано"
   other_language: "на языке, который Letter не читает"

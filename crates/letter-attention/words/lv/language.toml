@@ -1,0 +1,92 @@
+# Latvian: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Latvian"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "janvāris", "janvāra", "janvārī", "janvārim", "janv", "februāris", "februāra", "februārī",
+  "februārim", "febr", "marts", "marta", "martā", "martam", "aprīlis", "aprīļa", "aprīlī",
+  "aprīlim", "apr", "maijs", "maija", "maijā", "maijam", "jūnijs", "jūnija", "jūnijā", "jūnijam",
+  "jūlijs", "jūlija", "jūlijā", "jūlijam", "augusts", "augusta", "augustā", "augustam", "aug",
+  "septembris", "septembra", "septembrī", "septembrim", "sept", "oktobris", "oktobra", "oktobrī",
+  "oktobrim", "okt", "novembris", "novembra", "novembrī", "novembrim", "nov", "decembris",
+  "decembra", "decembrī", "decembrim", "dec",
+]
+weekdays = [
+  "pirmdiena", "pirmdien", "pirmdienas", "pirmdienu", "otrdiena", "otrdien", "otrdienas",
+  "otrdienu", "trešdiena", "trešdien", "trešdienas", "trešdienu", "ceturtdiena", "ceturtdien",
+  "ceturtdienas", "ceturtdienu", "piektdiena", "piektdien", "piektdienas", "piektdienu",
+  "sestdiena", "sestdien", "sestdienas", "sestdienu", "svētdiena", "svētdien", "svētdienas",
+  "svētdienu",
+]
+# Every letter outside a to z, small.
+letters = "āčēģīķļņšūž"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "ir", "es", "man", "vai", "tas", "tu", "ka", "to", "viņš", "nav", "un", "kā", "ar", "ko",
+  "bija", "par", "esmu", "viņa", "no", "tā", "kas", "mēs", "uz", "tev", "ļoti", "mani", "lai",
+  "jūs", "tik", "viņi", "viņam", "savu", "daudz", "bet", "esi", "mums", "viņu", "kaut", "ja",
+  "pārāk", "kāpēc", "patīk", "var", "būt", "jums", "ne", "tikai", "kur", "tevi", "neesmu",
+  "nepatīk", "kad", "šī", "darīt", "šo", "jau", "labi", "mana", "lūdzu", "šodien", "šeit",
+  "vienkārši", "pēc", "viņai", "pie", "vairs", "mans", "teica", "vēl", "vajag", "vienmēr",
+  "nevaru", "cilvēki", "cik", "šis", "arī", "viss", "labāk", "nezinu", "sevi", "pats", "visu",
+  "būtu", "domāju", "jūsu", "biju", "nekad", "varētu", "viens", "tiešām", "viņiem", "jūtos",
+  "nekā", "kāds", "vairāk", "tur", "izdarīt", "vajadzētu", "mūsu", "tam", "neko", "nebija",
+  "diezgan", "vien", "gribu", "varu", "šķiet", "jo", "tagad", "vari", "kurš", "tās", "esam",
+  "visi", "bez", "cilvēkiem", "nevar", "dzīve", "pa", "tad", "pat", "palīdzēt", "pret", "dzīvi",
+  "mājās", "laiku", "iet", "esat", "būs", "izskatās", "mazliet", "bieži", "dzīvo", "domā",
+  "viņas", "gandrīz", "dzīvot", "cilvēks", "negribu", "nē", "jādara", "manu", "savas", "kādu",
+  "zinu", "laikam", "dienu", "savā", "laiks", "cilvēku", "valodu", "gribi", "tavs", "tika",
+  "varbūt", "doties", "labs", "grūti", "neviens", "nekas", "līdz", "pateikt", "laikā", "viegli",
+  "kāda", "runāt", "mūs", "parasti", "runā", "šajā", "bijis", "vienu", "vispār", "šīs",
+  "joprojām", "nevajadzētu", "paldies", "pirms", "valodā", "iespējams", "zināt", "taisnība",
+  "vajadzēja", "saka", "tavu", "neesi", "beidz", "ēst", "tava", "vaina", "gan", "tāds",
+  "pārliecināts", "ilgi", "pietiekami", "laba", "gribētu", "citu", "gatavs", "katru"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = [
+  "konts", "konta", "kontu", "rēķins", "rēķina", "rēķinu", "maksājums", "maksājuma", "maksājumu",
+  "pasūtījums", "pasūtījuma", "pasūtījumu", "līgums", "līguma", "līgumu", "piegāde", "tikšanās",
+  "bloķēts", "bloķēta", "apturēts", "apturēta", "izbeigšana", "termiņš", "atgādinājums",
+  "brīdinājums", "apstiprinājums", "paziņojums", "abonements", "abonementa", "slēgts", "slēgta",
+  "dzēsts", "parāds", "parādu", "nodoklis", "nodokļa", "sūtījums", "sūtījumu", "pieteikums",
+  "pieteikuma", "iesniegums", "dokumenti", "dokumentu", "pielikumā", "pielikums", "rezervācija",
+  "vizīte", "apdrošināšana", "polise", "domēns", "domēna", "parole", "paroli", "serveris",
+  "servera", "piekļuve", "pakalpojums", "pakalpojuma", "pakalpojumu", "noraidīts", "neizdevās",
+  "apmaksa", "apmaksāt", "samaksāt", "īre", "īres", "sapulce", "labdien", "cieņu", "sūdzība",
+  "lēmums", "tiesa",
+]
+# What people answer in a word or two.
+answers = [
+  "jā", "nē", "labi", "paldies", "liels", "lūdzu", "ok", "okei", "skaidrs", "sapratu", "der",
+  "derēs", "piekrītu", "protams", "super", "lieliski", "perfekti", "forši", "čau", "sveiki",
+  "sveiks", "labdien", "izdarīts", "gatavs", "kārtībā", "viss", "tieši", "tā", "būs", "būšu",
+  "un", "tev", "jums", "arī", "ļoti", "labu", "dienu", "vakaru", "priecājos", "norunāts",
+  "sarunāts", "dari", "apstiprinu", "saņēmu",
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["atb", "pārs"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekunde", "sekundes", "sekundi"]
+minute = ["min", "minūte", "minūtes", "minūtēm"]
+hour = ["h", "stunda", "stundas", "stundām"]
+day = ["diena", "dienas", "dienām"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+pickup = ["pakomāt*", "saņemšanas viet*"]
+code = ["kods", "kodu"]
+sign_in = [
+  "vienreizēj*", "apstiprinājuma", "drošības", "pieteikšanās", "verifikācijas", "piekļuves",
+  "autorizācijas", "pieslēgšanās",
+]
+password = ["parole", "paroli", "paroles"]
+your = ["jūsu", "tavs"]
+is = ["ir"]
+other = [
+  "pasta", "atlaid*", "preces", "produkta", "pasūtījuma", "kļūdas", "valsts", "bankas", "nodokļu",
+  "durvju", "atslēgu",
+]

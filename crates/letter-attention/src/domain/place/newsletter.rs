@@ -63,8 +63,7 @@ pub(super) fn is_marked(evidence: &Evidence) -> bool {
 /// must be understood and ask for nothing, or it must look like the earlier
 /// ones, which always invite to something.
 pub(super) fn needs_no_look(context: &Context) -> bool {
-    let is_understood = context.facts.text.language.is_some();
-    (is_one(context) && is_understood && context.repeats_itself())
+    (is_one(context) && context.is_understood && context.repeats_itself())
         || is_plain(context, Pattern::SameWords)
 }
 
@@ -76,7 +75,7 @@ pub(crate) fn asks_for_nothing(context: &Context) -> bool {
 
 /// `least` is what counts as the frame of earlier issues.
 fn is_plain(context: &Context, least: Pattern) -> bool {
-    if !is_one(context) || context.facts.text.language.is_none() {
+    if !is_one(context) || !context.is_understood {
         return false;
     }
     let has = |is_one: fn(&What) -> bool| context.counted().any(|found| is_one(&found.what));

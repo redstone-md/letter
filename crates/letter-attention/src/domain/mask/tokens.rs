@@ -11,7 +11,7 @@ const MAX_WORD: usize = 1_000;
 /// Divides a text into links, addresses, hosts, words with numbers and other
 /// words. The first branch that fits wins. It has neither groups nor word
 /// boundaries: both would cost ten times the time on Cyrillic text.
-static TOKEN: LazyLock<Regex> = LazyLock::new(|| {
+pub(super) static TOKEN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
         r#"(?x)
         (?i:https?://|www\.)[^\s<>"]*[^\s<>".,;:!?)\]']

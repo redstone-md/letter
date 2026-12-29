@@ -39,6 +39,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use letter_attention::WordRules;
 use sha2::{Digest, Sha256};
 
 use crate::{mailbox::Judge, sample::Sample, tally::Tally};
@@ -66,7 +67,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
     let folder = env::var_os("LETTER_CORPUS").ok_or("LETTER_CORPUS names no folder")?;
     let lists = env::var_os("LETTER_FAILURES").map(PathBuf::from);
-    let judge = Judge::new();
+    let judge = Judge::new(WordRules::new());
     let mut shares: BTreeMap<(Half, String, String), Tally> = BTreeMap::new();
     for file in collections(Path::new(&folder))? {
         let name = file.file_stem().unwrap_or_default().to_string_lossy();

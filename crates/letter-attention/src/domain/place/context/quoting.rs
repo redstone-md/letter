@@ -36,8 +36,17 @@ impl Context<'_> {
     /// whole phrase.
     pub fn quoted(&self, rule: Rule, source: SourceRange) -> Reason {
         Reason {
-            rule,
             value: ReasonValue::Quote(self.quote(self.phrase(source))),
+            ..self.pointed_out(rule, source)
+        }
+    }
+
+    /// The same where the place is the point: an odd number with its label, or
+    /// a sentence that somebody has cut out already.
+    pub fn pointed_out(&self, rule: Rule, source: SourceRange) -> Reason {
+        Reason {
+            rule,
+            value: ReasonValue::Quote(self.quote(source)),
             source: Some(source),
         }
     }

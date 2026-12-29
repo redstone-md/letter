@@ -98,6 +98,7 @@ impl Look {
             return Line {
                 who: case.content.who.clone(),
                 title: case.content.title.clone(),
+                sentence: None,
                 account,
                 case: Some(Box::new(case.clone())),
             };
@@ -110,6 +111,7 @@ impl Look {
         Line {
             who,
             title,
+            sentence: letter.and_then(|letter| letter.sentence.clone()),
             account,
             case: None,
         }

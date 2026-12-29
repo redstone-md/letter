@@ -2,8 +2,9 @@
 
 use crate::{
     domain::demand::{
-        lexicon::{Lexicon, Topic},
+        lexicon::Lexicon,
         tokens::{Span, Text},
+        topic::Topic,
     },
     model::finding::Loss,
 };
@@ -25,7 +26,7 @@ pub(super) struct Refusals {
     pub(super) cores: Vec<Span>,
     /// For each word: a thing the reader has, something else, or neither.
     pub(super) things: Vec<Option<Thing>>,
-    disclaimers: Vec<bool>,
+    disclaimers: Vec<Span>,
     /// "How to avoid a suspension: ten tips".
     advice: Vec<bool>,
 }
@@ -66,10 +67,7 @@ impl Refusals {
         let mut not_needed = lexicon.find(Topic::NotNeeded, text);
         not_needed.extend(lexicon.find(Topic::AsAsked, text));
         // "We have not lifted the suspension" takes nothing back.
-        let is_no = |at: usize| {
-            text.word(at)
-                .is_some_and(|word| lexicon.vocabulary.no.has(word))
-        };
+        let is_no = |at: usize| lexicon.denies(text, at);
         not_needed
             .retain(|words| is_no(words.first) || !words.first.checked_sub(1).is_some_and(is_no));
         Self {
@@ -77,7 +75,7 @@ impl Refusals {
             denied,
             cores,
             things,
-            disclaimers: sentences_with(lexicon, Topic::Disclaimer, text),
+            disclaimers: lexicon.find(Topic::Disclaimer, text),
             advice: sentences_with(lexicon, Topic::Advice, text),
         }
     }
@@ -91,13 +89,13 @@ impl Refusals {
             let no = (start..core.first)
                 .rev()
                 .map_while(|index| Some((index, text.word(index)?)))
-                .find_map(
-                    |(index, word)| match (words.no.has(word), words.helper.has(word)) {
+                .find_map(|(index, word)| {
+                    match (lexicon.denies(text, index), words.helper.has(word)) {
                         (true, _) => Some(Some(index)),
                         (false, true) => None,
                         (false, false) => Some(None),
-                    },
-                )
+                    }
+                })
                 .flatten();
             // "So that your services are not switched off" is a warning.
             let is_warning = |no: usize| {
@@ -129,11 +127,39 @@ impl Refusals {
         beside.collect()
     }
 
+    /// Whether something is said not to be needed: "you do not have to be at
+    /// home". The verb follows at once, with at most a "that" between them.
+    /// "You need not call but must reply" still asks for a reply.
+    pub(super) fn is_not_needed(&self, text: &Text, ask: Span) -> bool {
+        self.not_needed.iter().any(|no| {
+            let between = no.last + 1..ask.first;
+            let follows = no.last < ask.first
+                && between.len() < 2
+                && text.sentence_of(*no) == text.sentence_of(ask)
+                && !between.clone().any(|at| text.word(at) == Some(","));
+            no.overlaps(ask) || follows
+        })
+    }
+
     pub(super) fn is_disclaimer(&self, text: &Text, span: Span) -> bool {
-        self.disclaimers
-            .get(text.sentence_of(span))
-            .copied()
-            .unwrap_or(false)
+        let sentence = text.sentence_of(span);
+        self.disclaimers.iter().any(|words| {
+            let own = text.sentence_of(*words);
+            // "Not the intended recipient? Tell us at once."
+            let is_asked = || text.word(text.sentence(own).end - 1) == Some("?");
+            own == sentence || (own + 1 == sentence && is_asked())
+        })
+    }
+
+    /// "Your account will be suspended, this message is confidential": what
+    /// stands before the set phrase, in a clause of its own, is meant.
+    fn is_disclaimed(&self, text: &Text, loss: Loss, span: Span) -> bool {
+        let may_stand_beside = !matches!(loss, Loss::Abuse | Loss::Legal | Loss::Fault);
+        self.disclaimers.iter().any(|words| {
+            let comma = |at| text.word(at) == Some(",");
+            let is_apart = may_stand_beside && (span.last + 1..words.first).any(comma);
+            text.sentence_of(*words) == text.sentence_of(span) && !is_apart
+        })
     }
 
     pub(super) fn allows_loss(
@@ -143,7 +169,9 @@ impl Refusals {
         loss: Loss,
         span: Span,
     ) -> bool {
-        if self.is_disclaimer(text, span) || self.not_needed.iter().any(|no| no.overlaps(span)) {
+        if self.is_disclaimed(text, loss, span)
+            || self.not_needed.iter().any(|no| no.overlaps(span))
+        {
             return false;
         }
         let core = self.cores.iter().rfind(|core| core.overlaps(span));

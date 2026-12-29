@@ -12,7 +12,7 @@ use letter_core::{ContentMark, SectionKind};
 use regex::Regex;
 
 use super::{
-    code::{COUNTED, OTHER_CODE, compile, is_year, stands_in},
+    code::{COUNTED, OTHER_CODE, any, compile, is_year, stands_in},
     kind::{is_person, speaks_of_security},
 };
 use crate::{
@@ -26,9 +26,12 @@ const BEHIND: usize = 240;
 const BEFORE: usize = 80;
 
 static NAMES_SECRET: LazyLock<Regex> = LazyLock::new(|| {
-    compile(
-        r"\b(?:codes?|passcodes?|passwords?|passphrase|otp|pin|kód(?:y|u|em|ů)?|hesl[oaeu]m?|код(?:а|у|ом|и|ы|ів|ов)?|парол(?:ь|я|ю|ем|і|и|ей|ів)|пін|пин)\b",
-    )
+    compile(&format!(
+        r"\b(?:codes?|kód(?:y|u|em|ů)?|код(?:а|у|ом|и|ы|ів|ов)?|{}|{}|{})\b",
+        any(|words| &words.code),
+        any(|words| &words.whole),
+        any(|words| &words.password),
+    ))
 });
 
 /// "482913", "48 29 13", "G-482913", "5F3KP", "Xk29", and capital letters

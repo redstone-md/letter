@@ -199,7 +199,7 @@ impl Things<'_> {
 
     fn parts(&self, text: &str) -> Vec<String> {
         let mut read = Text::default();
-        read.push(text, 0);
+        read.push(text, 0, StateWords::lexicon());
         let found = self
             .words
             .all(&self.words.part, &read, 0..read.tokens().len());

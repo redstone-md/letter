@@ -1,0 +1,79 @@
+# French: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "French"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# Languages that Letter does not have look like this one.
+has_lookalikes = true
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "janvier", "janv", "février", "févr", "fév", "mars", "avril", "avr", "mai", "juin", "juillet", "juil", "août", "septembre", "sept", "octobre",
+  "oct", "novembre", "nov", "décembre", "déc",
+]
+weekdays = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+# Every letter outside a to z, small.
+letters = "àâæçéèêëîïôœùûüÿ"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "de", "est", "je", "la", "il", "pas", "le", "à", "a", "l", "ne", "que", "un", "vous", "les",
+  "tu", "n", "ce", "en", "une", "d", "j", "elle", "ai", "nous", "des", "et", "pour", "c", "qu",
+  "dans", "du", "qui", "ils", "s", "me", "se", "plus", "suis", "sont", "au", "m", "avec", "fait",
+  "t", "ont", "était", "y", "son", "tout", "faire", "sur", "on", "mon", "moi", "as", "ça", "lui",
+  "cette", "te", "être", "si", "avez", "sa", "par", "elles", "très", "bien", "dit", "ma", "été",
+  "comme", "mais", "pourquoi", "peut", "es", "temps", "toi", "peux", "votre", "veux", "où", "ses",
+  "tous", "beaucoup", "jamais", "quand", "là", "rien", "ton", "êtes", "cela", "avons", "ici",
+  "deux", "comment", "aime", "toujours", "encore", "leur", "mes", "avait", "maison", "chose",
+  "même", "sais", "monde", "peu", "dire", "va", "avoir", "personne", "vraiment", "autre", "vie",
+  "sommes", "ou", "notre", "aller", "ces", "sans", "ta", "quelque", "aux", "trop", "besoin",
+  "pense", "hui", "aujourd", "parler", "faut", "fois", "dois", "voir", "gens", "aussi", "vais",
+  "jour", "étais", "après", "argent", "bon", "vu", "veut", "déjà", "avant", "train", "fais",
+  "grand", "quel", "eu", "travail", "enfants", "cet", "non", "quelle", "mère", "porte", "tes",
+  "chez", "pris", "livre", "père", "chien", "vers", "maintenant", "quoi", "avais", "plaît", "air",
+  "eau", "vos", "homme", "prendre", "toute", "voiture", "bonne", "français", "demain", "mal",
+  "nuit", "langue", "mieux", "combien", "jours", "pays", "trois", "depuis", "quelqu", "leurs",
+  "passé", "école", "peur", "ans", "heure", "heures", "soit", "pouvez", "parle", "souvent"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = [
+  "compte", "facture", "factures", "paiement", "règlement", "commande", "contrat", "livraison", "rendez-vous", "bloqué", "suspendu", "suspension",
+  "résilié", "résiliation", "échéance", "relance", "rappel", "confirmation", "abonnement", "impayé", "impayée", "fermé", "supprimé", "expiré",
+  "expiration", "renouvellement", "coupure", "convocation", "réunion", "dossier", "demande", "réponse", "attestation", "justificatif",
+  "justificatifs", "signature", "devis", "réservation", "inscription", "annulation", "annulé", "refusé", "rejeté", "prélèvement", "virement",
+  "remboursement", "loyer", "assurance", "mutuelle", "impôts", "urgent", "veuillez", "merci", "bonjour", "cordialement", "madame", "monsieur",
+  "service", "client", "votre", "vos", "notre", "avis", "mise", "demeure", "pièce", "pièces", "jointe", "jointes", "ci", "joint", "hui",
+  "sauvegarde", "échec", "erreur", "panne", "alerte", "mot", "passe", "janvier", "février", "avril", "juillet", "août", "septembre", "octobre",
+  "novembre", "décembre", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "oui", "non", "merci", "beaucoup", "bien", "parfait", "super", "top", "génial", "entendu", "compris", "reçu", "noté", "accord",
+  "ça", "marche", "va", "convient", "me", "pas", "de", "souci", "problème", "avec", "plaisir", "bonjour", "bonsoir", "salut", "à", "bientôt", "demain",
+  "plus", "tard", "toi", "vous", "bises", "bisous", "cordialement", "bon", "très", "volontiers", "je", "confirme", "validé", "et",
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["rép", "tr", "réf"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["seconde", "secondes"]
+minute = ["min", "minute", "minutes"]
+hour = ["h", "heure", "heures"]
+day = ["j", "jour", "jours", "schlüssel*", "tür*", "wlan-*"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+pickup = ["point relais", "relais colis", "consigne automatique"]
+code = ["code", "codes"]
+sign_in = [
+  "vérification", "sécurité", "connexion", "confirmation", "authentification", "accès",
+  "validation", "usage unique",
+]
+whole = ["mot de passe à usage unique"]
+password = ["mot de passe", "mots de passe"]
+your = ["votre", "ton"]
+is = ["est"]
+other = [
+  "postal", "promo*", "réduction", "avantage", "article", "produit", "commande", "erreur", "pays",
+  "banque", "guichet", "pénal", "civil", "route", "travail", "fiscal", "porte", "boîte",
+  "immeuble",
+]

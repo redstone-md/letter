@@ -1,0 +1,371 @@
+# Irish. The notation is explained in `words/README.md`. The verb stands first:
+# "Dúnfar do chuntas" is "will be closed your account". Munster, Connacht and
+# Ulster wording stand side by side.
+
+# What the first letters turn into: lenition, eclipsis, and what an article or
+# "a" puts before a vowel. The vowels stand here with their second letter, or
+# "ar" would also be "tar" and "a" would be "na" and "tá".
+[initials]
+"b" = ["bh", "mb"]
+"c" = ["ch", "gc"]
+"d" = ["dh", "nd"]
+"f" = ["fh", "bhf"]
+"g" = ["gh", "ng"]
+"m" = ["mh"]
+"p" = ["ph", "bp"]
+"s" = ["sh", "ts"]
+"sc" = ["tsc"]
+"sp" = ["tsp"]
+"st" = ["tst"]
+"t" = ["th", "dt"]
+"ai" = ["hai", "nai", "tai"]
+"ain" = ["hain", "nain", "tain"]
+"ath" = ["hath", "nath", "tath"]
+"ára" = ["hára", "nára", "tára"]
+"áit" = ["háit", "náit"]
+"ear" = ["hear", "near", "tear"]
+"éil" = ["héil", "néil"]
+"ío" = ["hío", "nío", "tío"]
+"iar" = ["hiar", "niar", "tiar"]
+"idi" = ["hidi", "nidi", "tidi"]
+"im" = ["him", "nim", "tim"]
+"iom" = ["hiom", "niom", "tiom"]
+"ion" = ["hion", "nion", "tion"]
+"oi" = ["hoi", "noi", "toi"]
+"ord" = ["hord", "nord", "tord"]
+"ua" = ["hua", "nua", "tua"]
+"uai" = ["huai", "nuai"]
+"ui" = ["hui", "nui", "tui"]
+"uim" = ["huim", "nuim"]
+"aoi" = ["haoi", "naoi"]
+
+[endings]
+# The bare imperative is missing: it asks, and its lenited form tells the past.
+# "bac": bacfar, bacfaidh, bacfaimid, bacadh, bactar.
+br = ["ann", "aim", "aimid", "tar", "far", "faidh", "faimid", "faidh mé", "faí", "fadh", "fas", "adh", "aíodh", "amar", "aigí", "aí"]
+# "cuir": cuirfear, cuirfidh, cuirfimid, cuireadh, cuirtear.
+sl = ["eann", "im", "imid", "tear", "fear", "fidh", "fimid", "fí", "feadh", "feas", "eadh", "tí", "eamar", "igí"]
+# "cealaigh": cealófar, cealóidh, cealóimid, cealaíodh, cealaítear, cealú.
+ai = ["aíonn", "aím", "aímid", "aítear", "ófar", "óidh", "óimid", "óinn", "ódh", "ófaí", "aíodh", "aíomar", "aígí", "ú", "aithe"]
+# "deimhnigh": deimhneofar, deimhneoidh, deimhníodh, deimhnítear, deimhniú.
+ii = ["íonn", "ím", "ímid", "ítear", "eofar", "eoidh", "eoimid", "eodh", "eofaí", "íodh", "íomar", "ígí", "iú", "ithe"]
+# "glasáil": glasálfar, glasálfaidh, glasáladh, glasáiltear, glasáilte.
+al = ["áil", "álann", "álaim", "álaimid", "áiltear", "álfar", "álfaidh", "álfaimid", "áladh", "álfaí", "álfadh", "áilte", "álaigí", "ála", "álamar"]
+
+[sets]
+# "You" and "we" hide in the prepositions.
+on_you = ["ort", "oraibh", "ortsa", "oraibhse", "ar gach", "ar an", "ar thuismitheoirí", "ar chustaiméirí", "ar thionóntaí", "ar bhaill", "ar fhostaithe", "ar iarratasóirí"]
+on_us = ["orainn", "orm", "orainne", "ormsa"]
+from_us = ["uainn", "uaim", "uainne", "uaimse"]
+from_you = ["uait", "uaibh", "uaitse", "uaibhse"]
+me = ["dom", "dúinn", "domsa", "dúinne", "chugam", "chugainn", "chugamsa", "liom", "linn", "liomsa", "linne", "orm", "orainn", "uaim", "uainn"]
+modal = [
+  "beidh orainn", "beidh orm", "beidh ar", "beidh sé", "beidh siad", "beidh muid", "beimid", "caithfidh", "caithfear", "caithfimid", "b'éigean", "féadfaidh", "féadfaimid", "féadfar", "féadann", "d'fhéadfadh", "d'fhéadfaí", "d'fhéadfaimis", "d'fhéadfá", "is féidir", "bheadh orainn", "ní mór dúinn", "ní foláir dúinn", "tá sé i gceist", "tá sé beartaithe", "táthar chun", "táimid chun", "tá muid chun", "táimid ag dul", "tá muid ag dul", "táthar ag dul",
+  "tá iallach orainn", "ní bheidh de rogha", "ní bheidh aon rogha", "gan de rogha", "tá sé de cheart", "coimeádaimid an ceart", "d'fhonn", "is gá", "tá orainn", "bheimis", "bheifear", "beifear", "déanfaimid", "déanfar",
+]
+# "It will be blocked", "they blocked", "we block".
+lock = [
+  "bac<br>", "bac", "fionr<ai>", "(cuir<sl>|curtha|chuireamar|chuir|cur|chur) ~~ (ar fionraí|ar feitheamh|ar sos|as feidhm|as líne|faoi ghlas)", "díghníomh*", "díchumas*", "dícheang*", "dícheangl*", "srian*", "glas<al>", "reofar", "reoimid", "reodh", "reoite", "reo", "calcadh", "múch<br>", "stop<br>", "stop", "tarraing<sl> siar", "tarraing<ii> siar", "tarraingt siar", "tóg<br> ~ as líne", "coinn<ii> siar", "coinneáil siar", "bain<sl> ~ (díot|díbh)", "gearr<br> as", "toirmisc*",
+]
+locked = [
+  "bactha", "blocáilte", "fionraithe", "ar fionraí", "díghníomhaithe", "díghníomhachtaithe", "díchumasaithe", "dícheangailte", "srianta", "glasáilte", "faoi ghlas", "reoite", "múchta", "stoptha", "as líne", "as feidhm", "as seirbhís", "ar sos", "gearrtha as", "gearrtha", "tarraingthe siar", "coinnithe siar", "casta as", "ar ceal", "coiscthe", "toirmiscthe",
+]
+locking = [
+  "fionraí", "fionraíocht", "bacadh", "blocáil", "díghníomhú", "díghníomhachtú", "díchumasú", "dícheangal", "gearradh as", "srianadh", "glasáil", "bhriseadh seirbhíse", "briseadh seirbhíse", "briseadh sa tseirbhís", "cur isteach ar an tseirbhís", "stopadh", "múchadh",
+]
+close = [
+  "dún<br>", "dhún", "druid<br>", "druid<sl>", "scrios<br>", "ceal<ai>", "chealaigh", "(cuir<sl>|cur|chur|chuir) ~~ (ar ceal|ar neamhní|deireadh le|deireadh leis)", "foirceann*", "foircean*", "bain<sl> ~~ (anuas|amach|den chlár|den liosta)", "baint anuas", "leag<br> ~ síos", "díshealbh*", "dífhostú", "dífhost*", "díoth<ai>", "díothú", "glan<br> ~ amach", "aisghair*", "neamhn<ii>",
+]
+closed = ["dúnta", "druidte", "scriosta", "cealaithe", "curtha ar ceal", "ar ceal", "foirceanta", "bainte anuas", "bainte den", "críochnaithe", "curtha ar neamhní", "ar neamhní", "neamhnithe", "caillte", "imithe go deo", "díshealbhaithe", "aisghairthe", "díothaithe", "druid<br>", "druid<sl>"]
+closing = [
+  "dúnadh", "druidim", "scriosadh", "cealú", "cealúchán", "foirceannadh", "cur ar ceal", "chur ar ceal", "díshealbhú", "díbirt", "neamhniú", "aisghairm", "dífhostú", "iomarcaíocht", "baint anuas", "deireadh a chur le", "scaoileadh",
+]
+thing = [
+  "cuntas", "cuntais", "cuntasaí", "freastalaí", "freastalaithe", "seirbhís", "seirbhíse", "seirbhísí", "óstáil", "óstála", "fearann", "fearainn", "ainm fearainn", "ainmneacha fearainn", "suíomh", "suímh", "suíomh gréasáin", "suíomhanna", "láithreán", "láithreáin", "láithreán gréasáin", "leathanach", "leathanaigh", "leathanach baile", "bosca poist", "boscaí poist", "bhosca ríomhphoist", "bosca ríomhphoist", "ríomhphost", "seoladh ríomhphoist", "seoladh ip", "ip", "rochtain", "rochtana", "síntiús", "síntiúis", "conradh", "conartha", "conarthaí", "plean", "pleananna", "pacáiste",
+  "tionscadal", "tionscadail", "sonraí", "comhad", "comhaid", "cúltaca", "cúltacaí", "cóip chúltaca", "cóipeanna cúltaca", "stóras", "stóráil", "stórála", "bunachar sonraí", "bunachair sonraí", "ceadúnas", "ceadúnais", "teastas", "teastais", "deimhniú", "deimhnithe slándála", "teastas slándála", "cárta", "cártaí", "cárta bainc", "ballraíocht", "ballraíochta", "próifíl", "clárú", "polasaí", "árachas", "árachais", "clúdach", "siopa ar líne", "líne", "líne theileafóin", "uimhir theileafóin", "guthán", "fón", "teileafón", "leathanbhanda", "idirlíon", "nasc idirlín", "leictreachas", "leictreachais",
+  "aibhléis", "aibhléise", "gás", "gáis", "uisce", "soláthar", "soláthair", "soláthar uisce", "soláthar leictreachais", "teas", "téamh", "teasa", "meaisín", "meaisíní", "ríomhaire", "ascaill", "áis", "áiseanna", "léas", "léasa", "tionóntacht", "tionóntachta", "comhaontú", "comhaontú tionóntachta", "árasán", "eochair", "eochracha", "eochair api", "api", "vps", "sim", "port", "calafort", "aip", "taraif", "fógraíocht", "liostú", "sparán", "cainéal", "cód rochtana", "comhartha rochtana", "ordú seasta", "dochar díreach", "sochar", "íocaíocht leasa", "liúntas", "liúntais", "pinsean", "cárta leighis", "deontas", "deontais",
+  "server", "hosting", "domain", "account", "teachtaireachtaí", "taifead", "taifid",
+]
+dated = [
+  "fearann", "fearainn", "ainm fearainn", "teastas", "teastais", "deimhniú ssl", "teastas ssl", "ssl", "síntiús", "síntiúis", "ceadúnas", "ceadúnais", "ceadúnas tiomána", "plean", "conradh", "conartha", "óstáil", "pasfhocal", "focal faire", "cárta", "cárta creidmheasa", "ballraíocht", "clárú", "polasaí", "árachas", "árachais", "pas", "víosa", "baránta", "barántas", "freastalaí", "eochair", "eochracha", "comhartha", "creidmheas", "áirithint", "cead", "cead cónaithe", "cead oibre", "cuntas", "seirbhís", "comhaontú", "léas", "clúdach", "clúdach árachais", "stóras", "tacaíocht", "tréimhse trialach", "triail", "nct", "teastas nct", "cáin mhótair", "mótarcháin",
+  "cárta leighis", "tairiscint", "spriocdháta", "taraif", "oideas", "cárta taistil", "ticéad", "vótaí",
+]
+expire = [
+  "in éag", "as feidhm", "as dáta", "éagfaidh", "éagann", "éag", "dáta éaga", "dáta éagtha", "rith<sl> amach", "rite amach", "ag rith amach", "deireadh leis an", "deireadh le", "chun deiridh", "chun críche", "críochnóidh", "críochnaíonn", "críochnaigh", "críochnaithe", "caite", "istigh", "neamhbhailí", "gan a bheith bailí", "le hathnuachan", "dlite le hathnuachan", "ar neamhní",
+]
+bill = [
+  "sonrasc", "sonraisc", "bille", "billí", "íocaíocht", "íocaíochtaí", "íocaíochta", "iarmhéid", "iarmhéideanna", "suim", "suimeanna", "méid", "táille", "táillí", "cíos", "cíosa", "tráthchuid", "tráthchodanna", "airgead", "airgid", "aistriú", "fíneáil", "fíneálacha", "éarlais", "éarlaise", "cáin", "cánach", "cáin mhaoine", "cáin áitiúil mhaoine", "muirear", "muirir", "síntiús", "ranníocaíocht", "ranníocaíochta", "costas", "costais", "morgáiste", "morgáistí", "aisíocaíocht", "iasacht", "iasachta", "ús", "deontas", "costas scoile", "dochar díreach", "ordú seasta", "cuntas", "seic", "seiceanna",
+]
+paper = [
+  "foirm", "foirme", "foirmeacha", "doiciméad", "doiciméid", "doiciméadú", "cáipéis", "cáipéisí", "síniú", "sínithe", "freagra", "freagraí", "dearbhú", "deimhniú", "faomhadh", "toiliú", "cead", "cruthúnas", "cruthúnas seolta", "cruthúnas aitheantais", "admháil", "admhálacha", "fáltas", "cóip", "cóipeanna", "grianghraf", "grianghraif", "litir", "teastas", "teastas breithe", "teastas dochtúra", "eolas", "faisnéis", "sonraí", "sonraí bainc", "iban", "uimhir psp", "uimhir pps", "uimhir upsp", "pps", "upsp", "léamh méadair", "léamh an mhéadair", "ráiteas", "ráitis bhainc", "éarlais", "íocaíocht", "cinneadh", "aiseolas", "tuairim", "conradh", "tuairisc",
+  "tuarascáil", "seoladh", "uimhir ghutháin", "uimhir theileafóin", "ceistneoir", "iarratas", "eochair", "eochracha", "ainmneacha", "liosta", "cv", "pas", "tagairt", "teistiméireacht", "aighneacht", "míniú", "cuntas", "bille", "sonrasc", "beart", "gníomh", "aird",
+]
+matter = [
+  "iarratas", "iarratais", "coinne", "coinní", "áirithint", "áirithintí", "áirithinte", "cuairt", "tionóntacht", "iasacht", "eitilt", "eitilte", "turas", "íocaíocht", "ordú", "orduithe", "comhad", "árasán", "áit", "áiteanna", "sliotán", "suíochán", "suíocháin", "seomra", "beartán", "beart", "pacáiste", "obráid", "agallamh", "scrúdú", "ticéad", "ticéid", "éileamh", "éilimh", "deontas", "clárú", "cruinniú", "seachadadh", "tairiscint",
+]
+case = ["ticéad", "ticéid", "cás", "cáis", "iarratas", "iarratais", "fiosrú", "fiosrúchán", "teagmhas", "teagmhais", "gearán", "gearáin", "ceist", "fadhb", "tuairisc", "ticéad tacaíochta", "ticket"]
+form = [
+  "foirm", "fhoirm ghréasáin", "foirm ghréasáin", "foirm ar líne", "tairseach", "tairseach custaiméirí", "tairseach na gcustaiméirí", "limistéar custaiméirí", "limistéar na gcustaiméirí", "cuntas ar líne", "do chuntas", "painéal", "painéal rialaithe", "deais", "córas ticéad", "aip", "ros", "myaccount", "mygovid", "mywelfare", "suíomh gréasáin",
+]
+job = [
+  "cúltaca", "cúltacaí", "cúltacú", "cóip chúltaca", "jab", "jabanna", "tasc", "tascanna", "tógáil", "imscaradh", "uaslódáil", "íoslódáil", "sioncronú", "macasamhlú", "allmhairiú", "iompórtáil", "easpórtáil", "onnmhairiú", "athchóiriú", "athnuachan", "seirbhís", "próiseas", "script", "nuashonrú", "suiteáil", "backup", "cron", "build", "deployment",
+]
+down = [
+  "síos", "as líne", "briste", "as ord", "as feidhm", "as gníomh", "gan bheith ag obair", "as seirbhís", "do-rochtana", "marbh", "stoptha", "tite as a chéile", "clis*", "imithe",
+]
+# The verbal noun: "caithfidh tú an fhoirm a sheoladh", "an féidir leat glaoch".
+act = [
+  "íoc", "seoladh", "cur", "chur", "síniú", "freagairt", "freagra", "deimhniú", "dearbhú", "líonadh", "tabhairt", "thabhairt", "fáil", "bailiú", "glaoch", "scairt", "scríobh", "déanamh", "dhéanamh", "teacht", "theacht", "dul", "dhul", "insint", "rá", "léamh", "seiceáil", "athrú", "nuashonrú", "athnuachan", "uaslódáil", "íoslódáil", "roghnú", "socrú", "réiteach", "soláthar", "cóipeáil", "ceannach", "ordú", "cealú", "aistriú", "úsáid", "oscailt", "dúnadh", "baint", "bhaint", "bogadh", "glanadh", "coinneáil", "freastal", "clárú", "críochnú", "ullmhú", "moladh", "vótáil", "stopadh", "teagmháil", "labhairt",
+  "cabhrú", "cuidiú", "breathnú", "féachaint", "amharc", "iarraidh", "fiosrú", "scrúdú", "cinntiú", "faomhadh", "aontú", "glacadh", "diúltú", "bheith", "tógáil", "comhlíonadh", "comhlánú", "taispeáint", "filleadh", "ceartú", "deisiú", "atosú", "suiteáil", "múchadh", "scriosadh", "míniú", "priontáil", "scanadh", "breith", "fágáil", "tosú", "seachadadh", "áirithiú", "cur ar ais", "gníomhú", "cloí", "achomharc", "bearradh", "folmhú", "logáil", "cliceáil", "foghlaim", "plé", "roinnt", "seasamh", "fanacht", "fógairt", "tuairisciú", "malartú", "athshocrú", "comhordú", "casadh", "bualadh", "triail", "tástáil", "aisíoc",
+  "athbhreithniú", "ainmniú", "tuiscint", "iompar", "piocadh", "beathú", "uisciú", "ithe", "cinneadh", "stiúradh", "réamhíoc", "cur i láthair", "láithriú",
+]
+# To one person, then to several or politely: "seol", "seolaigí". The apostrophe
+# keeps the first letter as it is: "cuir" asks, "chuir" tells what was done.
+ask = [
+  "'íoc", "'íocaigí", "'íocaidh", "'seol", "'seolaigí", "'cuir", "'cuirigí", "'sínigh", "'sínígí", "'freagair", "'freagraígí", "'deimhnigh", "'deimhnígí", "'dearbhaigh", "'dearbhaígí", "'líon", "'líonaigí", "'tabhair", "'tugaigí", "'faigh", "'faighigí", "'bailigh", "'bailígí", "'glaoigh", "'glaoigí", "glaoch", "scairt", "'scríobh", "'scríobhaigí", "'déan", "'déanaigí", "'tar", "'tagaigí", "'gabh", "'gabhaigí", "'téigh", "'téigí", "'inis", "'insígí", "'abair", "'abraigí", "'léigh", "'léigí", "seiceáil", "'seiceálaigí", "'athraigh", "'athraígí", "'nuashonraigh", "'nuashonraígí", "'athnuaigh", "'athnuaigí", "uaslódáil", "'uaslódálaigí", "íoslódáil", "'íoslódálaigí",
+  "'roghnaigh", "'roghnaígí", "'socraigh", "'socraígí", "'réitigh", "'réitígí", "'soláthair", "'soláthraígí", "'ceannaigh", "'ceannaígí", "'ordaigh", "'ordaígí", "'cealaigh", "'cealaígí", "'aistrigh", "'aistrígí", "úsáid", "'úsáidigí", "'oscail", "'osclaígí", "'dún", "'dúnaigí", "'bain", "'bainigí", "'bog", "'bogaigí", "'glan", "'glanaigí", "'coinnigh", "'coinnígí", "'coimeád", "'coimeádaigí", "'freastail", "'freastalaígí", "'cláraigh", "'cláraígí", "'críochnaigh", "'críochnaígí", "'ullmhaigh", "'ullmhaígí", "'mol", "'molaigí", "vótáil", "'vótálaigí", "stop", "'stopaigí", "'labhair", "'labhraígí", "'cabhraigh", "'cabhraígí", "'cuidigh", "'cuidígí",
+  "'breathnaigh", "'breathnaígí", "'féach", "'féachaigí", "'amharc", "'amharcaigí", "'iarr", "'iarraigí", "'fiosraigh", "'fiosraígí", "'scrúdaigh", "'scrúdaígí", "'cinntigh", "'cinntígí", "'faomh", "'faomhaigí", "'aontaigh", "'aontaígí", "'glac", "'glacaigí", "'bí", "'bígí", "'tóg", "'tógaigí", "'comhlánaigh", "'comhlánaígí", "'comhlíon", "'comhlíonaigí", "'taispeáin", "'taispeánaigí", "'fill", "'filligí", "'ceartaigh", "'ceartaígí", "'deisigh", "'deisígí", "'atosaigh", "suiteáil", "'suiteálaigí", "'múch", "'múchaigí", "'scrios", "'scriosaigí", "'mínigh", "'mínígí", "priontáil", "scan", "'beir", "'beirigí", "'fág", "'fágaigí", "'tosaigh", "'tosaígí", "'áirithigh",
+  "'gníomhaigh", "'gníomhaígí", "'cloígh", "logáil", "cliceáil", "'roinn", "'roinnigí", "'fan", "'fanaigí", "'tuairiscigh", "'malartaigh", "'athshocraigh", "'cas", "'casaigí", "'buail", "'buailigí", "triail", "tástáil", "'aisíoc", "'athbhreithnigh", "'ainmnigh", "'pioc", "'piocaigí", "'beathaigh", "'cinn", "'smaoinigh", "'smaoinígí", "'cuimhnigh", "'cuimhnígí", "'lig", "'ligigí", "'éist", "'éistigí", "'druid", "'druidigí", "'scaoil", "'ceangail", "'ceanglaígí", "'caith", "'caithigí", "'comhdaigh", "'comhdaígí", "'iompaigh", "'athsheol", "'athsheolaigí",
+]
+# After "mura": "mura n-íoctar", "mura bhfreagraíonn tú", "mura mbeidh".
+omits = [
+  "íoctar", "íocann", "íocfar", "íocfaidh", "seoltar", "seolann", "seolfar", "seolfaidh", "bhfuil", "mbeidh", "mbíonn", "bhfaighimid", "bhfaighim", "bhfaigheann", "bhfaighfear", "bhfaighfimid", "bhfaightear", "bhfaighidh", "cloisim", "cloisimid", "cloiseann", "cloisfimid", "cloisfidh", "freagraíonn", "freagraítear", "freagróidh", "freagrófar", "freagraíodh", "ndéantar", "ndéanann", "ndéanfaidh", "ndéanfar", "ndearna", "ndearnadh", "síníonn", "sínítear", "síneoidh", "síneofar", "cuireann", "cuirtear", "cuirfear", "cuirfidh", "tagann", "tiocfaidh", "dtagann", "dtig", "tugann", "tugtar", "tabharfaidh", "tabharfar", "réitítear", "réitíonn",
+  "réiteofar", "réiteoidh", "socraítear", "socróidh", "glantar", "glanann", "glanfar", "deimhníonn", "deimhnítear", "deimhneofar", "deimhneoidh", "dearbhaíonn", "dearbhaítear", "líonann", "líontar", "athnuann", "athnuaitear", "athnuafar", "bailíonn", "bailítear", "baileofar", "comhlíontar", "comhlánaítear", "comhlánaíonn", "nuashonraíonn", "nuashonraítear", "nuashonrófar", "éiríonn", "bhféadann", "féidir", "teastaíonn", "gcuireann", "bhfreastalaíonn", "láithríonn", "gcomhlíonann", "aistrítear", "aistríonn", "soláthraítear", "soláthraíonn", "gníomhaíonn", "stopann", "baintear", "bhaineann", "gcloisfidh", "raibh", "oiriúnaíonn",
+]
+please = ["le do thoil", "le bhur dtoil", "más é do thoil é", "más é bhur dtoil é", "le d'thoil", "led thoil", "más miste leat", "l d t", "ldt", "mbt"]
+could = [
+  "(an)? (bhféadfá|bhféadfadh|bhféadfaidh|bhféadann|bhféadfaí|bhféadfaimis|bhféadfainn)", "(an|nach) féidir (leat|libh|le|linn|liom)", "(an|dá|go) dtiocfadh (leat|libh|le)", "an dtig (leat|libh|le)", "(an|ar) (mhiste|mhiste leat|mhiste libh)", "ar mhaith (leat|libh)", "an (ndéanfá|ndéanfadh|dtabharfá|dtabharfadh|gcuirfeá|gcuirfeadh|seolfá|seolfadh|inseofá|mbeifeá|mbeadh|dtiocfá|dtiocfadh|íocfá|gcabhrófá|gcuideofá|gceannófá|bhfanfá|nglaofá|scríobhfá|mbaileofá|bpiocfá|dtógfá|ligfeá|seiceálfá|síneofá|bhfreagrófá|bhféachfá|mbreathnófá)", "an (mbeidh|bhfuil) (tú|sibh) (in ann|ábalta|sásta|saor|ag)", "d'fhéadfá", "an gcuirfidh (tú|sibh)", "an (ndéanfaidh|dtabharfaidh|seolfaidh|dtiocfaidh|íocfaidh|dtógfaidh|gceannóidh) (tú|sibh)",
+]
+
+[words]
+suspended = [
+  "(bhris|briseadh) ~ isteach (sa|san|i|inár|ar)",
+  "(uisce|bia|táirge|{thing}) ~~ (contúirteach|dainséarach|éillithe|truaillithe)", "(uisce|bia|táirge) ~~ (níl|ní|gan) ~ sábháilte", "(níl|ní raibh) ~ (uisce|bia|táirge) ~ sábháilte",
+  "(cárta|cuntas|{thing}) ~~ (ní|nach) (oibreoidh|oibríonn|fheidhmeoidh|fheidhmíonn)", "(bhfuil|atá) ~ {thing} ~ {down}", "'tar éis ~ {thing} ~ a ({lock}|{locking})",
+  "{lock} ~~ {thing}", "{modal} ~~ {thing} ~~ {lock}", "{modal} ~~ (é|í|iad|sin) a {lock}", "{thing} ~~ {locked}", "(tá|bhí|beidh|bheadh) ~~ {locked} (againn|anois|go sealadach|go dtí|ó|mar gheall|toisc|de bharr)", "{locking} ~ {thing}", "{thing} ~ a {locking}", "(fógra|fógraí|rabhadh|baol|seachain|chun|a sheachaint) ~ {locking}", "(ordú|dáta) (fionraithe|dícheangail|gearrtha)",
+  "(caill<sl>|cailliúint) ~~ (rochtain|seirbhís|clúdach|do chuid sonraí|sonraí|teidlíocht|do cheart|liúntas|sochar)", "(cuirfear|cuireadh|casfar|casadh|múchfar) ~ (leictreachas|solas|teas|téamh|gás|uisce|cumhacht|idirlíon) as", "(ní bheidh|níl|níl aon|gan|ní bheidh aon|ní raibh) ~ (rochtain|teas|téamh|uisce|uisce te|leictreachas|aibhléis|gás|idirlíon|cumhacht|solas|clúdach árachais) ~", "(gan|easpa) (rochtain|teas|téamh|uisce|uisce te|leictreachas|aibhléis|gás|idirlíon|solas)",
+  "ní (bheidh|féidir) ~ (tú|sibh|leat|libh|custaiméirí|úsáideoirí|leis na custaiméirí|le custaiméirí|éinne|aon duine|le haon duine) ~~ (logáil|rochtain|úsáid|íoc|ordú|oscailt|seoladh|fháil|teacht|dul|ceannach)", "ní féidir (teacht|dul|rochtain|logáil|ceangal|íoc|ordú)", "(ní|níl) ~ {thing} ~~ (ar fáil|inrochtana|ag obair|ag freagairt|ag feidhmiú|ag lódáil)", "ní (oibríonn|oibreoidh|bheidh ag obair|fheidhmíonn|fheidhmeoidh|lódálann|osclaíonn|fhreagraíonn) ~ ({thing}|an siopa|an seiceáil amach|an fhoirm|an roghchlár|sé|sí) ~",
+  "(tá|bhí|chuaigh|thit) ~ ({thing}|an siopa|an láithreán|an bunachar|an líonra|an córas|an geata íocaíochta) ~ {down}", "stop ~ {thing} ~ (ag|de)", "(cuirfear|cuireadh|cuirfimid|chuireamar|chuir) ~ (stop|cosc|bac) ~ (le|leis|ar) ~ ({thing}|{bill})", "(cuirfear|cuireadh|chuireamar|chuir) ~ {thing} ~~ faoi ghlas", "faoi ghlas ~~ iarracht*", "(cuireadh|cuirfear) ~~ (faoi ghlas|ar fionraí|as feidhm)", "(theip|theipeann|teip|teipfidh) ~ ar ~~ {job}", "(theip|theipeann) ~ {job}", "{job} ~~ (theip|teipthe|clis<sl>|níor éirigh|níor críochnaíodh|níor rith|níor cuireadh i gcrích)", "níor (éirigh|críochnaíodh|rith|cuireadh i gcrích|'tosaigh) ~~ {job}", "(teip|earráid) ~ {job}",
+  "(diosca|stóras|bosca poist|bosca ríomhphoist|cuóta|spás|tiomántán) ~~ (lán|beagnach lán|líonta|sáraithe|rite amach|ag rith amach)", "(tá|níl) ~ (diosca|stóras|cuóta|spás) ~ (lán|beagnach lán|fágtha|sáraithe)", "(easpa|gan) ~ (spás|cuimhne) ~ (diosca|fágtha)", "(tá|bhí) ~ (earráid|teachtaireacht earráide) ~", "(faigh<sl>|fuair|ag fáil|taispeáin*|ag taispeáint) ~ (earráid|teachtaireacht earráide|leathanach bán)", "(táimid|tá muid|táim|tá mé|tá siad|atá muid) ~ ag cailleadh ~ (orduithe|custaiméirí|airgid|díolachán|airgead)",
+  "(ní féidir linn|ní bheimid in ann|ní bheidh muid in ann|ní thig linn|nílimid in ann|ní bheidh mé in ann|ní féidir liom) ~~ (go dtí|mura|gan|go bhfaighimid|sula)", "(ní|ná) ~ (próiseálfar|íocfar|seolfar|seachadfar|cuirfear|déanfar|breithneofar|glacfar) ~~ (go dtí|mura|gan|go bhfaighfear)", "(stopfaimid|stopfaidh muid|scoirfimid|scoirfidh muid|scoirfear) ~ (de|den|ag) ~", "gearr<br> (do|bhur|an|ár|d|na)? {thing}", "gearrfar (as|~ (leictreachas|soláthar|líne))", "(tá|bhí|beidh) ~ (cuntas|cárta|rochtain) ~ (faoi shrian|teoranta)", "(cuirfear|cuireadh) ~ (srian|bac|cosc) ~~ {thing}", "(tá|beidh) ~ (cosc|bac|srian) ~ ar ~ {thing}",
+]
+closed = [
+  "(ní féidir|níorbh fhéidir|ní thig|nílimid|níl muid|ní bheimid|ní bheidh muid) ~~ ({matter}|{thing}|morgáiste) ~~ (cheadú|fhaomhadh|ghlacadh|cheadaithe|a thairiscint)",
+  "{close} ~ (do|bhur|mo|a) (phost|bpost|fhostaíocht)", "(do|bhur) (phost|bpost) ~~ {closed}", "(ní bheimid|ní bheidh muid|nílimid|níl muid|ní leanfaimid|ní leanfaidh muid) ~~ (leanúint|coinneáil) ~~ (fostaíocht|post|conradh|seirbhís|comhaontú)", "(ní bheimid|ní bheidh muid|nílimid|ní féidir linn) ~~ (in ann|sásta)? ~ (clúdach|chlúdach|árachú|athnuachan) ~ (a thuilleadh|níos mó|feasta)", "(cead|féadfaidh|ar fáil|ar díol) ~ (aon duine|duine ar bith|éinne|cách) ~~ (cheannach|chlárú)", "ar fáil do (dhuine ar bith|aon duine|chách) (ó|ón)", "'tar éis ~ {thing} ~ a ({close}|{closing})", "(seolfar|cuirfear) ~ ar ais chuig an seoltóir",
+  "{close} ~~ {thing}", "{modal} ~~ {thing} ~~ {close}", "{modal} ~~ (é|í|iad|sin) a {close}", "{thing} ~~ {closed}", "{close} ~~ {matter}", "{modal} ~~ {matter} ~~ {close}", "(tá|beidh|bheadh|bhí) ~ {matter} ~~ (curtha ar ceal|cealaithe|ar ceal|caillte|imithe|diúltaithe)", "{closing} ~ {thing}", "{thing} a {closing}", "(fógra|fógraí|dáta|litir|rabhadh) ~ ({closing}|foirceanta|foirceannta|scoir|fágála|imeachta)", "(scriosfar|caillfear|glanfar) ~", "(scriosta|caillte|imithe) (go deo|go buan)", "(go buan|go deo) ~ (scriosta|caillte|{close})",
+  "deireadh ~ ag teacht (le|leis) ~ ({thing}|{matter}|post|bpost|fostaíocht)", "(cuirfear|cuirfimid|cuirfidh|cuireadh|chuireamar|tiocfaidh|tagann|tháinig) deireadh ~ ({thing}|{matter}|do phost|d'fhostaíocht) ~", "(cuirfear|cuirfimid|cuirfidh|cuireadh|cuirtear) ~~ {matter} ~~ ar ceal", "(tabharfar|tabharfaimid|tabharfaidh|thabharfar|tairgfear|tairgfimid|díolfar|díolfaimid|ligfear|scaoilfear|scaoilfimid|rachaidh|cuirfear) ~~ (do dhuine eile|do dhaoine eile|chuig duine eile|ag duine eile|leis an gcéad duine eile|don chéad duine eile|do chustaiméir eile|do thionónta eile|do theaghlach eile|ar an margadh)", "caill<sl> ~ (tú|sibh)? ~ (áit|coinne|éarlais|áirithint|deis|sliotán|suíochán|ceart|fearann|sonraí|ainm)",
+  "(an áit|do áit|d'áit|an seomra|an t árasán|an coinne) ~ (imithe|a chailleadh|a thabhairt do)", "(ní|níor) ~ (athnuafar|leanfar|síneofar|athnuadh|leanfaimid|athnuafaimid|síneadh) ~ ({thing}|{matter})", "(diúltaíodh|diúltófar|diúltaithe|diúltaítear|diúltaímid) ~ (iarratas|éileamh|achomharc|víosa|deontas|tairiscint|iasacht|áirithint)", "(d'iarratas|{matter}) ~~ (diúltaithe|dhiúltú|gan rath|gan éirí leis)", "níor (éirigh|glacadh|ceadaíodh|faomhadh) ~ (le|leis|do|d|an) ~ ({matter}|{thing}|iarratas|éileamh)", "(is oth linn|is oth liom|faraor) ~~ (iarratas|éileamh|post)", "(chuig|le|go dtí) ~ (soláthraí|cuideachta|duine|gnólacht|tógálaí) eile", "(táirge|seirbhís) ~ (á scor|á stopadh|scortha)",
+  "(ag teacht chun deiridh|ag críochnú) ~ {thing}", "(cinneadh|shocraigh|bheartaigh) ~~ (gan|diúltú|deireadh a chur)", "(d'fhostaíocht|do phost|fostaíocht) ~~ (deireadh|foirceanta|críochnú|iomarcaíocht)", "(cuirfear|chuirfear|seolfar) ~ (beartán|pacáiste|earraí|beart|é) ~ ar ais (chuig|go dtí) an seoltóir", "ar ais chuig an seoltóir",
+]
+expires = [
+  
+  "{dated} ~~ {expire}", "{expire} ~ {dated}", "(rachaidh|téann|chuaigh|ag dul|imithe|dul|dhul|imeoidh|ndeachaigh|raghaidh) ~~ (in éag|as feidhm|as dáta)", "(dáta|fógra) (éaga|éagtha|athnuachana|éag)", "(tiocfaidh|tagann|tháinig|ag teacht) (deireadh|chun deiridh) ~ ({dated}|le|leis)", "(tiocfaidh|tagann|tháinig|ag teacht) ~ {dated} ~ (chun deiridh|chun críche)", "(ní bheidh|níl|níor) ~ (bailí|i bhfeidhm|tacaíocht) ~ (a thuilleadh|níos mó|feasta|ó)", "(tá|bhí|beidh) ~ {dated} ~ (as dáta|in éag|as feidhm|istigh|caite)", "athnuachan ~ (dlite|le déanamh|de dhíth|ag teastáil)", "{dated} ~~ le hathnuachan", "(caithfidh|caithfear|ní mór|is gá|in am|is mithid) ~~ athnuachan", "athnuachan ~ (roimh|faoin|faoi|sula)", "(bailí|i bhfeidhm) (go dtí|go) ~",
+]
+abuse = [
+  "(ag iarraidh|rinne iarracht|iarracht) ~ airgead ~ (tharraingt|bhaint|aistriú) ~ (as|ó) (do|bhur)",
+  "(logáil|logáladh|shínigh|síniú|logála) ~ (duine éigin|duine anaithnid|strainséir) ~ isteach", "(duine éigin|duine anaithnid|strainséir) ~~ (logáil isteach|isteach i do|isteach ar do)", "(logáil|síniú) isteach ~ (neamhghnách|amhrasach|anaithnid|neamhúdaraithe)", "úsáid (neamhúdaraithe|gan údarás|gan chead) ~", 
+  "(gearán|gearáin|tuairisc|tuairiscí|fógra|tuairiscíodh) ~~ (mí úsáid|mí úsáide|turscar|turscair|fioscaireacht|cóipcheart|cóipchirt|ionsaí|ionsaithe)", "(mí úsáid|mí úsáide) ~", "(ionsaithe|ionsaí|turscar|fioscaireacht|bogearraí mailíseacha|scanadh port|trácht mailíseach|botnet|malware|spam|phishing) ~~ (ó|ón|as|ag) (do|bhur|d|an|seoladh|ip|{thing})", "(sárú|sáraíonn|sáraigh|sáraíodh|sárú ar|sáruithe|ag sárú|briseadh|bhris) ~ (cóipchirt|cóipcheart|téarmaí|téarmaí seirbhíse|rialacha|beartas|bpolasaí|polasaí|coinníollacha|an dlí|dlí|trádmharc|an chonartha|do chonradh|treoirlínte)",
+  "(cóipcheart|cóipchirt) ~~ (éileamh|gearán|sárú|úinéir|sealbhóir)", "(úinéir|sealbhóir|sealbhóirí) ~ (cóipchirt|cóipcheart|chirt)", "dmca", "abuse", "(ábhar|inneachar|gníomhaíocht) ~ (mídhleathach|neamhdhleathach|toirmiscthe|bradach)", "{thing} ~~ (haiceáilte|haiceáil|i mbaol|ionfhabhtaithe|ag seoladh turscair|turscar a sheoladh|ionsaí)", "(haiceáladh|ionfhabhtaíodh) ~ {thing}", "(leathanach|suíomh|láithreán) (bréige|bréagach|fioscaireachta)", "('bain anuas|baint anuas|a bhaint anuas) ~ (ábhar|inneachar|íomhá|leathanach)", "gan (cead|toiliú) ~ (úinéir|sealbhóra)",
+]
+legal = [
+  "(cúirt|cúirte|cúirteanna|chúirt dúiche|cúirt dúiche|cúirt chuarda|ardchúirt)", "(imeachtaí|gníomh|caingean|céimeanna|bearta|comhairle|éileamh) (dlí|dlíthiúil|dlíthiúla|dleathach|cúirte|cúirt)", "dlíthiúil*", "(toghairm|toghairme|foláireamh|barántas cúirte|ordú cúirte|breithiúnas)", "(aturnae|aturnaetha|dlíodóir|dlíodóirí|abhcóide|abhcóidí)", "(bailitheoir|bailitheoirí|bailiú|gníomhaireacht|gníomhaireachta bailithe) ~ (fiach|fiacha|bhfiach)", "(sirriam|báille|báillí)", "(fíneáil|fíneála|fíneálacha|fhíneáil)", "(pionós|pionóis|pionóis airgid|smachtbhanna)", "(fógra|muirear) (pionóis|páirceála|muirir sheasta|muirir)", "muirear (seasta|pionóis|mall íoctha)",
+  "(iniúchadh|iniúchta|scrúdú|idirghabháil) ~ (cánach|cáin|ioncaim|na gcoimisinéirí|ar do ghnó|ar do chuntais)", "(ionchúiseamh|ionchúisítear|ionchúiseofar|cúiseamh|is cion é|cion coiriúil|coireanna)", "(binse|bhinse|éisteacht|éisteachta) ~ (éisteacht|cothromaíochta|tionóntachta|cúirte|um|fhostaíochta|araíonachta|smachta)", "(bord um thionóntachtaí|an coimisiún um chaidreamh san áit oibre|coimisiún um chaidreamh)", "(fógra|imscrúdú|gníomh|éisteacht) (smachta|araíonachta|araíonach)", "(ár|mo) (gcliant|chliant|cliant|gcliaint)", "(thar ceann|ar son) (ár|mo) (gcliant|chliant|chliaint)", "dul (chun|chuig) (dlí|cúirte|na cúirte|aturnae)", "(cur|cuirfear|cuirfimid|tabharfar|tabharfaimid) ~~ (i lámha|chuig|do) ~ (aturnae|dlíodóir|dlíodóirí|bailitheoirí)",
+  "(dlí|an dlí) a chur (ort|oraibh)", "(lamháltas|briseadh) ~ de réir an achta", "(teip|mainneachtain) ~ (íoc|comhlíonadh|freagairt)", "(ús|ús agus pionóis) ~ (ar íocaíocht dhéanach|a ghearradh)", "sáraitheach", "(cimíocht|príosún)", "gearán ~ (i d'aghaidh|in bhur n aghaidh)",
+]
+overdue = [
+  "níor (shroich|tháinig) ~ {bill}",
+  "{bill} ~~ (ar gcúl|chun deiridh leis)", "(chun deiridh|ar gcúl) ~ (leis|le) ~ {bill}",
+  "(níl|ní raibh) ~ ({bill}|{paper}) ~ (uait|uaibh)", "(níl|ní raibh) ~ ({bill}|{paper}) ~~ (fós|go fóill)", "níor íoc (aon duine|éinne|tú|sibh) ~", "(tá|atá) ~ ({bill}|{paper}|páipéir) ~ uait",
+  "(thar téarma|thar am|thar an dáta dlite|thar dháta)", "(riaráiste|riaráistí|mall íoc|fiachas|i bhfiacha)", "({bill}|méid) ~~ (gan íoc|gan íoctha|gan réiteach|gan socrú|dlite|amuigh|fós le híoc|le híoc|nár íocadh|neamhíoctha|gan glanadh|fós oscailte)", "(gan íoc|neamhíoctha|dlite|amuigh) ~ {bill}", "(níl|níor|nár|ní raibh) ~~ (íoctha|íocadh|glanta|socraithe|réitithe) ~", "(níl|níor|ní) ~ {bill} ~~ (íoctha|faighte|fuarthas|tagtha|tháinig|sroichte|feicthe)", "(meabhrúchán|meabhrúcháin|fógra|litir|rabhadh) ~ ({bill}|íocaíochta|deiridh|deireanach|deireanacha|téarma)", "(an)? (dara|tríú|tríú|ceathrú|cúigiú) (meabhrúchán|fógra|huair|rabhadh|iarraidh)",
+  "(níor|ní) ~ (fuaireamar|bhfuaireamar|bhfuair|bhfuarthas|fuarthas|tháinig|chualamar|chuala|chonaiceamar|chonaic|fheiceann) ~~ (fós|go fóill|uait|uaibh|{bill}|{paper}|ar ais|{matter})", "(nílimid|níl muid|nílim|níl mé|níl) ~ ('tar éis|i ndiaidh) ~~ (fháil|chloisteáil|fheiceáil|teacht|íoc)", "níl ~~ (faighte|tagtha|feicthe|curtha isteach|seolta|sínithe|curtha ar ais|tugtha ar ais|cloiste) ~ (againn|agam|fós|go fóill|uait|uaibh|agat|agaibh|ar ais)", "(táimid|táim|tá muid|tá mé|bhíomar|atáimid|atá muid) ~ (fós|go fóill|i gcónaí|ag) ~ ag (fanacht|feitheamh|súil) ~", "(fós|go fóill|i gcónaí) ag (fanacht|feitheamh) ~", "(tá|atá) ~ (airgead|€|£|suim) ~ (agat|agaibh) (orm|orainn)", "(tá|atá) ~~ (ort|oraibh) (dom|dúinn|don chuntas)",
+  "(tá|atá) ~ (fiacha|fiach) ~ (ort|oraibh)", "(muirear|táille|táillí) ~ (déanach|mall íocaíochta|as íocaíocht dhéanach|íocaíocht dhéanach)", "(chaill|níor íoc|níor sheol|níor fhreagair|níor shínigh|níor chuir|níor thug) (tú|sibh) ~", "(tá|bhí) ~~ (mall|déanach) ~ {bill}", "{bill} ~~ (mall|déanach)", "(bhí|ba cheart|bhíodh) ~~ (dlite|a bheith íoctha|a íoc) ~ (ar|faoi|roimh)", "(ó tharla|toisc|ós rud é) nár ~~ (íoc|'freagair|íocadh|fuaireamar)", "(eitilt|leabhair|leabhar|iasachtaí) ~ (thar am|thar téarma)", "(iarmhéid|cuntas) ~ (rótharraingthe|diúltach|dearg)", "rótharraing*",
+]
+payment_failed = [
+  "(ní raibh|níl) ~ dóthain (airgid|airgead|creidmheasa) ~",
+  "(theip|theipeann|teip|teipthe) ~ (ar|ar an|ar do|leis an|na)? ~ ({bill}|aistriú|idirbheart|cárta|muirear)", "{bill} ~~ (teipthe|theip|diúltaithe|diúltaíodh|curtha ar ais|aischurtha|nár éirigh)", "(diúltaíodh|diúltaigh|dhiúltaigh|diúltaithe) ~~ ({bill}|cárta|idirbheart|banc)", "(cárta|{bill}|idirbheart) ~~ (diúltaithe|dhiúltú)", "níor (éirigh|glacadh|próiseáladh|ghlac|íocadh amach|imigh|chuaigh) ~~ ({bill}|cárta|idirbheart)", "(ní raibh|ní rabhamar|níorbh|nárbh|níl|ní) ~ (féidir|in ann|ábalta|muid in ann|rabhamar in ann) ~~ ({bill}|cárta|táille) ~~ (phróiseáil|bhailiú|thógáil|ghearradh|bhaint|a phróiseáil|a dhéanamh|dhéanamh|a ghlacadh|chur tríd)",
+  "(ní raibh|níorbh|níl) ~ (féidir|in ann) ~~ (muirear|táille|airgead) ~", "(easpa|gan dóthain|ní raibh dóthain|níl dóthain|neamhleor|ciste neamhleor|cistí neamhleora) ~ (airgid|cistí|ciste|airgead|creidmheasa|maoinithe)", "(gan dóthain airgid|cistí neamhleora|easpa airgid|easpa cistí)", "(cuireadh|seoladh|tháinig|cuireann) ~ {bill} ~~ (ar ais|gan íoc)", "(fadhb|deacracht|earráid) ~ (leis|le|i|ag próiseáil) ~ ({bill}|cárta|íoc)", "(cárta|iban|sonraí bainc|uimhir chuntais|sonraí íocaíochta) ~~ (neamhbhailí|as dáta|in éag|mícheart|míchruinn)", "(aisíoc|aisíocaíocht|íocaíocht) ~ (éigeantach|faoi dhíospóid)", "aisghlaoch muirir",
+]
+demand = [
+  "(níl|ní bheidh) (ort|oraibh) ach ~", "gan teip ~ (roimh|faoi|faoin)", "(cliant|custaiméir|bainisteoir|bas|stiúrthóir|dochtúir|múinteoir) ~ ag (iarraidh|lorg) ~", "teastaíonn (sé|sí|siad|é) ~ (uainn|uaim)", "(go dtí|gan) (go|iarratas|íocaíocht|freagra) ~~ (ní bheidh|ní féidir|ní dhéanfar) ~",
+  "ag (fanacht|feitheamh|súil) ~ (ar|le) (do|d|bhur) ~ {paper}",
+  "(caithfidh|caithfear|chaithfeá|caithfidh sibh|chaithfidh) ~", "(tá|beidh|bheadh|bhí) (ort|oraibh|orm|orainn) ~", "(ní mór|níor mhór|ní foláir|níorbh fholáir|is gá|ba ghá|is éigean|is riachtanach|is riachtanas|is den riachtanas) ~", "(tá|beidh) ~ (iallach|dualgas|oibleagáid|ceangal|ceanglas) ~ {on_you}", "(ceanglaítear|éilítear|ordaítear|iarrtar|iarrfar|iarradh|moltar) ~ {on_you} ~", "(iarraimid|iarraim|iarrann muid|iarrann|d'iarr|d'iarramar|ag iarraidh) ~ (ort|oraibh|ar gach|ar thuismitheoirí|ar na) ~", "(éilímid|éilíonn|éilím|teastaíonn|theastaigh|teastóidh|theastódh|dteastaíonn) ~~ ({from_us}|{from_you}|{on_us}|{paper}|go)",
+  "({paper}|{bill}|{matter}) ~~ (ag teastáil|de dhíth|de dhíobháil|riachtanach|éigeantach|in easnamh|ar iarraidh|le seoladh|le síniú|le líonadh|le cur isteach|le cur ar ais|le tabhairt|gan síniú)", "(tá|beidh|bíonn|bhí|táimid|atá) ~~ (ag teastáil|de dhíth|de dhíobháil|ar iarraidh|in easnamh) ~ ({from_us}|{from_you}|{on_us}|ort|oraibh|ó|ar|fós|chun|le)", "(ag teastáil|de dhíth|de dhíobháil) ~ ({from_us}|{on_us}|{from_you}|go práinneach|láithreach|ó gach)", "(freagra|gníomh|beart|aird|síniú|íocaíocht|faomhadh|deimhniú|foirm|láithreacht|freastal|dearbhú|cinneadh) ~ (ag teastáil|de dhíth|riachtanach|éigeantach|práinneach|láithreach)",
+  "tá ~ gá (againn|agam|agat|le|leis|dúinn|duit)", "tá géarghá ~", "(mura|muna|murar|munar|murab|mara) ~~ {omits}", "(mura|muna|murar|munar|mara) ~ (tú|sibh|siad|muid|íoc|'freagair|féidir)", "(má) ~ (theipeann|theip|mhainníonn|dhiúltaíonn|fhaillíonn) ~", "(mainneachtain|teip|faillí) ~~ {act}", "(gan freagra|gan íocaíocht|gan síniú|gan do|gan bhur|gan an) ~~ (ní|cuirfear|dúnfar|bacfar|caillfear|rachaidh|cealófar)", "(murach|nó|ar shlí eile|seachas sin|ina éagmais sin|gan é sin|gan sin|cheal|in éagmais) ~~ ({lock}|{close}|cuirfear|gearrfar|rachaidh|ní bheidh|beidh|caillfidh|ní féidir|caithfidh)",
+  "(spriocdháta|spriocdhátaí|sprioclá|spriocdhátaí|sprioc am|dáta deiridh|dáta deireanach|dáta dúnta|dáta dlite|am deiridh)", "(lá|dáta|seans|deis|glao) (deireanach|deiridh|is déanaí) ~ (chun|le|do|don|ar|roimh|go|leis)", "(dlite|iníoctha|le híoc) (faoi|roimh|ar|láithreach|anois|laistigh|faoin|inniu)", "le (seoladh|cur|cur isteach|cur ar ais|síniú|líonadh|tabhairt|tabhairt ar ais|bailiú|comhlánú|déanamh|deimhniú|filleadh|híoc|taisceadh|glanadh|socrú|críochnú|fáil) ~ (faoi|faoin|roimh|laistigh|láithreach|anois|ar an|inniu|amárach|ag)", "(níl|níl ach|tá|bíonn|beidh) ~ (lá|laethanta|seachtain|seachtaine|uair|uaire|mí|coicís|go dtí|am) ~ (agat|agaibh|fágtha)",
+  "(ba cheart|ba chóir) ~ (duit|daoibh|a bheith|do gach) ~", "(ní|ná) (féidir linn|féidir liom|bheimid|bheidh muid|thig linn|bheidh mé) ~~ (gan|go dtí|mura|sula) ~", "(gan|go dtí go) ~ (do|bhur) (fhreagra|síniú|shíniú|chead|gcead|toiliú|dtoiliú|deimhniú|dheimhniú)", "(táimid|táim|tá muid|tá mé|táthar|atáimid) ~ ag (fanacht|feitheamh|brath) ~~ ({from_you}|leat|ort|libh|oraibh|{paper}|do|bhur|{bill})", "(sula|sular|sul má) (féidir|mbeidh|bhféadfaimid|bhféadfaidh|dtosóimid|dtig|gcuirfear|ndúnfar|gcuirtear|bhfaighidh) ~", "(ionas|sa chaoi|chun) (go|gur) (bhféadfaimid|féidir linn|bhféadfaidh|mbeidh muid|mbeimid) ~",
+  "(caithfear|ní mór|is gá) ~~ (seo|sin|é|iad) ~ {act}", "(achomharc|agóid|aighneacht|aighneachtaí|iarratas) ~~ (a dhéanamh|a thaisceadh|a chur isteach|a chur) ~~ (laistigh|faoi|faoin|roimh)", "(is féidir|féadfaidh|féadann|tig) ~ (leat|libh|tú|sibh)? ~~ (achomharc|agóid|aighneacht) ~~ (laistigh|faoi|faoin|roimh)", "(iarratais|aighneachtaí|tairiscintí|clárú|ainmniúcháin) ~~ (a dhúnadh|dúnfar|dúnfaidh|dúnann|ag dúnadh)", "(tá|teastaíonn|theastaigh) ~ (freagra|scéala|deimhniú) ~~ (uaim|uainn|faoi|roimh|inniu|amárach)", "(caithfidh|teastaíonn|ní mór) ~ (dom|dúinn|mé|muid|uaim|uainn)? ~ (fios|fháil amach|a fhios|chur in iúl|áirithint|ordú|íoc) ~",
+  "(tá|beidh) (sé|seo|sin) ~ (práinneach|riachtanach|éigeantach|ríthábhachtach|de dhualgas)", "(práinneach|go práinneach|thar a bheith práinneach)", "(beidh|teastaíonn|caithfidh) ~ (duine|duine fásta|duine éigin) ~~ (sa bhaile|ag baile|sa teach|i láthair|ann)", "('bí|'bígí) ~ (i láthair|ag baile|sa bhaile|ar fáil|réidh|ann)", "cuireadh ~ (chun agallaimh|chuig agallamh|chuig coinne|chuig éisteacht)", "('gníomhaigh|gníomhú|'freagair|íoc|athnuaigh|'sínigh|'deimhnigh) ~ (anois|láithreach|inniu|roimh|faoi|faoin|laistigh)", "(tá|bhí) ~ (cuireadh|coinne|agallamh) ~ (agat|agaibh|duit) ~", "freagra ~ (faoi|faoin|roimh|laistigh|ar ais)", "(fsr|rsvp)", "(in am|go tráthúil) ~~ (nó|mura)",
+  "(ná) ('cuir|'cuirigí|'seol|íoc|oscail|úsáid|ól|páirceáil|páirceálaigí|'fág|'fágaigí) ~", "('fan|'fanaigí) ~ (sa bhaile|istigh|laistigh|amach)", "(réidh|ar fáil) (le bailiú|lena bhailiú|le híoc|le síniú)", "(cur|bheith) i láthair ~ (éigeantach|riachtanach)", "gan ~ (freagra|eolas|doiciméid) ~ (déanfar|cuirfear|beidh)",
+]
+request = [
+  "('cuir|'cuirigí|'tabhair) (glaoch|scairt|glao|buille) ~ (orainn|orm|dom|dúinn) ~", "(bheadh|ba) ~ (sé|bheadh)? (go maith|maith|deas|breá) ~ (dá|má) ~", "(ba mhaith|theastaigh) (le|léi|leis) ~~ (labhairt|bualadh|cloisteáil) ~",
+  "{please} ~~ {ask}", "{ask} ~~ {please}", "{please}", "^ (agus|nó|ach|mar sin|ansin|anois|más ea|bhuel|a chairde|fógra)? ,? {ask} ~", "(agus|nó|ansin|mar sin|,) {ask} ~ ({me}|an|na|do|bhur|é|í|iad)", "{ask} ({me}|chuig|go dtí|scéala|glaoch|scairt|glao|ríomhphost|cinnte|teagmháil|deimhin|in iúl|seiceáil|an fhoirm|an iarratas|an bille|an sonrasc|do|bhur|ar an nasc|ar an gcnaipe|roimh|faoi|faoin)", "('cuir|'cuirigí|cur|chur) ~ in iúl", "('cuir|'cuirigí|'tabhair|'tugaigí|'déan|'déanaigí) ~ (glaoch|glao|scairt|scéala|freagra|teagmháil|buille|téacs|nóta)", "{could} ~", "{could} ~~ {act}", "a (chur|dhéanamh) (orm|orainn)", "agus (a|é a|í a|iad a) ~ {act} ~~ (roimh|faoi|faoin|laistigh|inniu|amárach|ar ais)",
+  "(ba mhaith|theastaigh|ba bhreá|mhaithfeadh) (liom|linn|uaim|uainn) ~~ (tú|sibh|dá|go|do|bhur|fháil|fhios|iarraidh|cloisteáil|labhairt)", "(bheinn|bheimis|beidh mé|beimid|bheadh muid|bheadh mé|táimid|táim) ~ (buíoch|fíorbhuíoch|an bhuíoch) ~ (díot|díbh|dá|as|as do)", "(ba mhór agam|ba mhór againn|ba mhór an chabhair|ba mhór an cuidiú|ba dheas) ~ (dá|é) ~", "(dá) (bhféadfá|bhféadfadh|dtabharfá|seolfá|ndéanfá|gcuirfeá|dtiocfadh|mbeifeá|ligfeá|inseofá) ~", "(táim|táimid|tá mé|tá muid) ~ ag súil ~~ (cloisteáil|chloisteáil|freagra|fháil|bualadh|ar ais)", "(táim|táimid|tá mé|tá muid) ag (iarraidh|lorg) ~", "(impím|impímid|molaimid|molaim|mholfaimis|mholfainn) ~ (ort|oraibh|duit|daoibh|go) ~",
+  "(ná|nach) ('déan|'déanaigí|ndéan) (dearmad|dearmaid) ~", "ná dearmad*", "('déan|'déanaigí|'bí|'bígí) (cinnte|deimhin|deimhin de) ~", "('cinntigh|'cinntígí) ~ (go|gur|nach|do|bhur)", "(cad|céard|caidé|goidé) (a|é|atá|is) ~ (cheapann|bharúil|tuairim|dóigh|mheas|do mheas|síleann) ~", "(aon|an bhfuil aon) (scéala|nuacht|dul chun 'cinn|nuashonrú) ~ (faoi|ar|maidir|uait)", "(inis|insígí|abair|abraigí|lig|ligigí) (dom|dúinn|liom|linn|orm|orainn) ~", "('tabhair|'tugaigí) (dom|dúinn|cuairt|aire|aird|faoi deara) ~", "('téigh|'téigí) (i dteagmháil|i gcomhairle|chuig|go dtí|ar) ~", "('déan|'déanaigí) (teagmháil|coinne|iarratas|athnuachan|áirithint|achomharc|seiceáil) ~",
+  "('freagair|'freagraígí|íoc|íocaigí|'seol|'seolaigí|'sínigh|'sínígí) ~ (roimh|faoi|faoin|laistigh|inniu|anois|láithreach|anocht|amárach)", "(athnuaigh|athnuaigí|nuashonraigh|nuashonraígí|athraigh|athraígí|'deimhnigh|'deimhnígí) (do|bhur|an|na|anois|láithreach) ~", "(cuireadh|cuireann) ~ (ort|oraibh)? ~ (freagairt|teagmháil)", "(an mbeidh|an bhfuil) ~ (tú|sibh|duine éigin|éinne|aon duine) ~", "(is mian|is mian linn|ba mhian) (linn|liom) ~", "(molaimid|moltar) ~ (duit|daoibh|go|pasfhocal|seiceáil|athrú)", "('tar|'tagaigí|'gabh|'gabhaigí|'téigh) (isteach|anseo|chugam|chugainn|anall|abhaile|linn|liom|ar ais) ~", "má (tá|bhíonn|d'fhéadfá) (tú|sibh) (in ann|ábalta|saor|sásta) ~", "an cuimhin (leat|libh) ~", "(cad|céard|cén|cathain|cá) ~ (oireann|d'oirfeadh|oirfidh|fheileann|a d'fheilfeadh) ~",
+]
+now = [
+  "athraigh ~ (pasfhocal|focal faire) (anois|inniu)",
+  "láithreach", "láithreach bonn", "anois díreach", "ar an toirt", "ar an bpointe", "ar an bpointe boise", "gan mhoill", "gan a thuilleadh moille", "a luaithe agus is féidir", "chomh luath agus is féidir", "chomh luath is féidir", "chomh tapa agus is féidir", "chomh tapaidh agus is féidir", "a thúisce is féidir", "a luaithe is féidir", "le héifeacht láithreach", "go práinneach", "go beo", "faoi dheifir", "mar ábhar práinne",
+]
+# The words of a loss itself, to see whether they are denied.
+core = ["earráid", "{locked}", "{lock}", "{locking}", "{closed}", "{close}", "{closing}", "{expire}", "réitithe", "réitíodh", "thar téarma", "thar am", "dlite", "sárú", "theip", "diúltaithe", "deireadh", "caill<sl>"]
+service = [
+  "gan (rabhadh|fógra|a thuilleadh fógra|tuilleadh fógra)", "(do|bhur|ár|an|na|mo|do chuid|bhur gcuid|d) ~ {thing}", "{thing}", "(do|bhur|ár|mo) (siopa|ngnó|ghnó|gnó|oifig|bhot|logáil isteach)", "(tá|bhí) (an siopa|ár siopa|mo shiopa|an seiceáil amach|an fhoirm) (síos|briste|as líne|as ord)", "(do|bhur|d) (fhostaíocht|phost|bpost|dteidlíocht|theidlíocht)",
+]
+mine = ["(do|bhur|d|do chuid|bhur gcuid) ~ {thing}", "(do|bhur|d) ~ {matter}", "({thing}|{matter}) (atá agat|atá agaibh|s'agatsa|leatsa)", "(in|i) (d|do|bhur) ainm"]
+# Things whose blocking, closing or ending is no loss to the reader.
+other = [
+  "deasc", "deasc chabhrach", "iarracht", "iarrachtaí", "ionsaí", "ionsaithe", "ionsaitheoir*", "seoltóir", "seoltóirí", "íomhá", "íomhánna", "pictiúr", "pictiúir", "turscar", "fógra poiblíochta", "fógraí", "bagairt", "bagairtí", "bogearraí mailíseacha", "víreas", "bóthar", "bóithre", "bóthair", "sráid", "sráideanna", "sráide", "droichead", "lána", "trácht", "trácht*", "trá", "tuáille", "trálach", "nóta tráchta", "tuairimí", "fógra brú", "scagaire", "scagairí", "balla dóiteáin", "siopa", "siopaí", "ollmhargadh", "oifig", "oifigí", "brainse", "brainsí", "leabharlann", "leabharlanna", "bialann", "caife", "músaem", "iarsmalann", "gailearaí", "tairiscint", "tairiscintí", "díolachán", "sladmhargadh", "lascaine", "lascainí",
+  "cúpón", "dearbhán", "dearbháin", "cód", "cód lascaine", "nasc", "naisc", "seisiún", "seisiúin", "suirbhé", "pobalbhreith", "vótáil", "ticéad", "ticéid", "cás", "cruinniú", "cruinnithe", "fianáin", "doras", "geata", "geataí", "fabht", "tasc", "plé", "ceist", "ceisteanna", "ábhar", "saincheist", "teagmhas", "aláram", "foláireamh", "pointí", "logáil isteach", "bot", "fuinneog", "iarratais", "scéal", "scéalta", "imeacht", "imeachtaí", "féile", "linn snámha", "giomnáisiam", "halla", "cistin", "ceaintín", "scoil", "scoileanna", "scoile", "naíonra", "folúntas", "ciseán", "cairt", "earra", "earraí", "liosta", "roghchlár", "leochaileacht", "garáiste", "carrchlós", "ardaitheoir", "comórtas",
+  "comórtais", "crannchur", "buiséad", "calaois", "teach tábhairne", "pub", "amharclann", "pictiúrlann", "clós súgartha", "séasúr", "saoire", "saoire bainc", "cothabháil", "oibreacha", "oibreacha bóthair", "cluiche", "cluichí", "páirc", "fáiltiú", "ionad", "ionad pobail", "ionad athchúrsála", "bus", "seirbhís bus", "traein", "bád farantóireachta", "farantóireacht", "aerfort", "nuachtlitir", "eagrán", "sraith", "clár teilifíse", "rang", "ranganna", "cúrsa", "cúrsaí", "maratón", "siúlóid", "aifreann", "sacraimint", "bearna", "stoirm", "rabhadh aimsire",
+]
+not_needed = [
+  "(bhí|raibh) ~~ (ar feadh|go ceann) ~ (nóiméad|soicind)",
+  "ní (gá|bhíonn gá|bheidh gá|call) ~ (duit|daoibh|aon|faic|dada|rud)", "(níl|ní bheidh|ní raibh) (aon)? (gá|call|iallach|dualgas) ~", "níl (aon)? (gníomh|freagra|íocaíocht|rud|dada|faic|tada) ~ (ag teastáil|de dhíth|riachtanach|le déanamh|le híoc)", "níl ~ (tada|dada|faic|aon rud|rud ar bith) ~ (le déanamh|eile|uait|agat|ort)", "ní gá (freagra|freagairt|aon|a thuilleadh|aon rud|dada|tada|faic|teacht|íoc)", "gan (dualgas|oibleagáid|bhriseadh|bhac|teorainn|srian|cur isteach)", "(is féidir leat|is féidir libh|tig leat|tá cead agat|beidh tú in ann) ~~ (tráth ar bith|am ar bith|aon am|uair ar bith|nuair is mian leat|pé uair is mian leat)", "nuair (is|a) ~ (mian|maith|oireann|fheileann) ~ (leat|libh|duit|daoibh)",
+  "(níl|gan|ní bheidh|ní ghearrfar) aon (fíneáil|pionós|táille|muirear|riaráistí|fiacha|fiachas)", "gan (fíneáil|pionós|muirear) (breise)?", "(fíneálacha|fíneáil) ~ (imithe|curtha ar ceal|cealaithe)", "ná (bac|bíodh|'freagair|bacaigí|'bí buartha|'bígí buartha|buair)", "ná bíodh (aon)? imní", "^ ('déan|'déanaigí|'tabhair) neamhaird ~", ", ('déan|'déanaigí|'tabhair) neamhaird ~", "is féidir (leat|libh)? neamhaird ~", "('tabhair|'tugaigí) faoi deara", "(íoctha|socraithe|glanta) (ina iomláine|go hiomlán|cheana)", "(má|más) ~ (d'íoc|íoctha|íoc|d'íoc tú|sheol) ~ (cheana|cheana féin)", "(saor in aisce|gan chostas|gan aon chostas|gan táille)", "(ní bheidh|níl|ní raibh) (do|bhur|an|na|aon|d)? ({thing}|sé|sí|siad) ({locked}|{closed}|i gceist|buailte)", "(ní|níor) ({lock}|{close})", "(ní dhéanfar|ní dhéanfaidh|ní dhearnadh) ~ (difear|dochar)", "níor (cuireadh|chuir) ~ isteach ar", "ní chuirfidh ~ isteach ar", "(ní|níor) (iarrfaimid|iarrfaidh|iarrann) ~ (riamh|choíche|go deo)", "(iarmhéid|méid) ~ (€0|0|nialas|náid)",
+  "mar (eolas|eolas duit|eolas daoibh)", "(le haghaidh|do) d'eolas", "(ar mhaithe le|mar) eolas amháin", "ádh mór", "('bain|'bainigí) (sult|taitneamh)", "('tar|'tagaigí) ~ (am ar bith|aon am|uair ar bith)", "gan (aon)? (earráid|earráidí|teipeanna)", "0 (teip|earráid|earráidí|teipthe)", "is féidir (leat|libh)? ~~ (cealú|a chealú|a chur ar ceal|díliostáil) ~~ (am ar bith|aon am|saor in aisce|tráth ar bith)", "(níl aon deifir|níl deifir|gan deifir|níl aon phráinn|níl brú)",
+]
+offer = [
+  "má (bhíonn|tá) ~ (ceist|ceisteanna|fadhb) ~",
+  "(má) ~ (bhíonn|tá|bhfuil) ~ (ceist|ceisteanna|cabhair|cúnamh|fadhb|deacracht|deacrachtaí|imní|eolas|tuilleadh) ~", "más (mian|maith|spéis) (leat|libh) (tuilleadh|breis|díliostáil|níos mó|labhairt|eolas) ~", "(le haghaidh|chun|do) (tuilleadh|breis) ~", "(tuilleadh|breis) eolais", "ná bíodh (leisce|drogall|aon leisce) ~", "bíodh (drogall|leisce) ort", "(tá|táimid|beimid|tá muid) ~ (anseo|ar fáil|réidh) ~ (chun|le) (cabhrú|cuidiú|cabhair|cúnamh)", "(díliostáil|díliostáilte|díchláraigh|díchlárú)", "('ceannaigh|siopadóireacht|ordaigh|'cuir in áirithe|íoslódáil|'faigh) (anois|inniu|an aip|do chóip)", "(léigh|foghlaim|'féach) (tuilleadh|níos mó)", "('tabhair|'tabhair cuairt|'buail isteach) ~ (cuairt|chugainn) ~", "lean (muid|sinn) ~",
+  "('féach|amharc) ~ i do bhrabhsálaí", "(murar|mura|más rud é nár|má nár) (iarr|d'iarr) (tú|sibh) ~", "(murar|mura) (tusa|tú) a d'iarr ~", "níor iarr tú ~", "(roinn|'tabhair|'fág) ~ (léirmheas|rátáil) ~", "(conas|cén chaoi|cad é mar) ~ (éirigh|thaitin|bhí) ~", "(má) ~ (athraíonn|athróidh|tharlaíonn|tharla) ~ (arís|d'intinn|pleananna|rud éigin|an fhadhb)", "('bain|'bainigí) triail as",
+]
+service_question = [
+  "(aon|an bhfuil aon|bhfuil|an bhfuil|tuilleadh) (ceist|ceisteanna) (agat|agaibh|eile|fós)?", "an (bhfuil|dteastaíonn) (cabhair|cúnamh|tacaíocht|tuilleadh eolais) (uait|uaibh|ag teastáil|ag teastáil uait|de dhíth|de dhíth ort)", "(fadhb|deacracht) ~ (féachaint|léamh|logáil)", "(cén fáth|cad chuige|cad ina thaobh) ~ (bhfuair|fuair|bhfuil) ~ (mé|tú) ~", "(dearmad|rinne dearmad) ~ (pasfhocal|focal faire)", "(nach tusa|níorbh tú|nach tú)", "an raibh a fhios (agat|agaibh)", "ar thaitin ~", "conas a (rinneamar|bhí)",
+]
+disclaimer = [
+  # If it is not for you: delete it.
+  "^ (mura|murar) (duitse|duit|leatsa|daoibhse) ~", "^ (mura|murar) (tusa|tú|tú féin) ~ faighteoir ~", "^ má fuair (tú|sibh) ~ (dhearmad|earráid) ~",
+  "(rúnda|faoi rún|príobháideach) ~~ (seolaí|faighteoir|ríomhphost|teachtaireacht|beartaithe)", "(don|ag an) (seolaí|té|duine|bhfaighteoir) ~ (amháin|beartaithe|a bhfuil)", "(bhfuair|fuair|tháinig|má fuair) ~~ (trí|de) (earráid|dhearmad|bhotún|thimpiste)", "(nochtadh|cóipeáil|dáileadh) ~~ (cosc|toirmiscthe)", "(cláraithe|clárú) (in éirinn|mar chuideachta|mar charthanas) ~", "(uimhir chláraithe|uimhir chuideachta|uimhir charthanais|oifig chláraithe)", "(faoi rialáil|rialaithe|rialáilte) ~ (banc ceannais|an bhainc ceannais|ag)", "(téarmaí agus coinníollacha|t agus c) ~ i bhfeidhm", "(dlínse|faoi dhlí na héireann|dlí na héireann)", "(beartas|fógra|ráiteas) (príobháideachais|príobháideachta|fianán)",
+  "ní (iarrfaimid|iarrfaidh) ~~ (pasfhocal|pin|sonraí bainc)", "nach (tusa|tú) an (seolaí|faighteoir)",
+]
+advice = ["^ (conas|cén chaoi|cad é mar) (is féidir leat|a sheachaint|a chosaint|a aithint|a laghdú) ~", "(leideanna|leid|nodanna) ~ (chun|le|do|faoi|le haghaidh)", "^ ('comhairle|bealaí|slite|botúin) (chun|le|faoi) ~", "(calaoiseoirí|caimiléirí|coirpigh|scamadóirí) ~ (ag ligean orthu|ligeann|ligean|ag bagairt|a sheolann)", "(conas|bealaí le) ~ (seachaint|cosaint|aithint|chosc)"]
+# "Rachaimid i dteagmháil leat" is their promise, not the reader's deadline.
+promise = [
+  "(freagróimid|freagróidh|rachaimid|rachaidh|cuirfimid|cuirfidh|seolfaimid|seolfaidh|glaofaimid|glaofaidh|breithneoimid|breithneoidh|próiseálfaimid|scrúdóimid|scrúdóidh|aisíocfaimid|aisíocfar|seachadfaimid|seachadfar|tabharfaimid|déanfaimid|déanfaidh|beimid|beidh muid|inseoimid|réiteoimid|deiseoimid|fillfimid|tiocfaimid|tiocfaidh|buailfidh|críochnóimid|nuashonróimid|fógróimid|glaofaidh mé|seolfaidh mé|cuirfidh mé|beidh mé|déanfaidh mé|íocfaimid) ~ (teagmháil|leat|libh|chugat|chugaibh|ort|oraibh|duit|daoibh|muid|mé|foireann|{act}|ar ais|do|bhur|an|é|seo)",
+  "(gheobhaidh|faighidh) (tú|sibh) (ríomhphost|freagra|scéala|deimhniú|teachtaireacht|cód|nasc|aisíocaíocht) ~", "(tá|bhí|táimid) ~ (ag obair ar|á phróiseáil|á fhiosrú|á scrúdú|ag scrúdú) ~", "(athchóirithe|réitithe|socraithe|deisithe|seachadta|seolta|aisíoctha|curtha i gcrích)", "(réitíodh|athchóiríodh|seachadadh|seoladh|aisíocadh|próiseáladh|deisíodh) ~", "(ar oscailt|bailí|ar fáil) (ó|go|idir|ar feadh|faoi)", "(freagra|am freagartha|próiseáil) ~ (laistigh|de ghnáth|tógann)", "(tógann|tógfaidh) ~ (suas go dtí|thart ar|thart faoi)?", "(go huathoibríoch|mar is gnách)",
+]
+delivery = ["(seachadadh|seachadta|seachadfar|seachadann|beartán|beartáin|pacáiste|aisíocaíocht|aisíoc|aisíocfar|loingsiú|lastas|ordú|orduithe|seolta|an post)"]
+sale = [
+  "(díolachán|díolacháin|sladmhargadh|lascaine|lascainí|cúpón|dearbhán|dearbháin|dearbhán bronntanais|tairiscint speisialta|tairiscintí|margadh|margaí|bronntanas|bronntanais|comórtas|duais|duaiseanna|buaigh|saor in aisce|seachadadh saor|aoine dhubh|seimineár gréasáin|nuachtlitir|clárlann oscailte|earlybird|luathéan)", "%", "('ceannaigh|siopadóireacht|ordaigh|'cuir in áirithe|'cláraigh|sábháil|buaigh) (anois|inniu|ar líne|do thicéad|do thicéid)", "(úsáid|'cuir isteach) ~ cód", "(gheobhaidh|'faigh) ~ (saor|lascaine|bónas)", "(ticéid|ticéad) ~ (ar díol|ar fáil|ó €)",
+]
+answer_mail = ["('freagair|'freagraígí|freagairt|freagra a thabhairt|freagra) ~ (an ríomhphost|an ríomhphoist|an teachtaireacht|na teachtaireachta|an r phost) seo", "(trí|ar|le|tríd an) ~ (ríomhphost|r phost|ríomhphoist|ríomhphost ar ais)", "('freagair|'freagraígí) (go díreach|é seo|an ríomhphost)", "(le|trí) freagra ~ ríomhphost", "ríomhphost a (sheoladh|chur) ~"]
+answer_panel = ["('freagair|'freagraígí|freagra|freagairt|'seol|'cuir|cur|chur isteach|uaslódáil|líon|líonadh|'déan|íoc|'deimhnigh|deimhniú) ~~ (tríd an|trí|sa|san|ar|ar an|inár|i do|ón|leis an) ~ {form}", "(úsáid|'bain úsáid as|'comhlánaigh|líon) ~ {form}", "(logáil|'sínigh) isteach ~~ (chun|le|agus) (freagra|freagairt|'freagair|íoc|deimhniú)", "(ná 'freagair|ní léitear|ní dhéantar monatóireacht) ~~ {form}"]
+see_file = ["('féach|amharc|'breathnaigh|léigh|oscail|seiceáil|'faigh) ~ (ceangaltán|ceangaltáin|iatán|sa cheangaltán|san iatán|comhad iata|faoi iamh)", "(faoi iamh|i gceangal|ceangailte|iata|sa cheangaltán|sna ceangaltáin|mar cheangaltán)", "(ceangaltán|ceangaltáin|iatán|iatáin)", "(tá|gheobhaidh) ~~ (ceangailte|faoi iamh|i gceangal|iata) ~", "(cheangail mé|cheanglaíomar|cheangail muid|táim ag ceangal|tá mé ag ceangal) ~"]
+points_elsewhere = ["(teachtaireacht|doiciméad|ráiteas|litir|fógra|freagra|teachtaireachtaí|doiciméid) ~ (nua|gan léamh|slán)? ~~ (i do|sa|san|in bhur|ar an|ar do|ag fanacht) ~ (bhosca|chuntas|chuntas ar líne|tairseach|thairseach|aip|bosca isteach|limistéar|phroifíl|phróifíl|ros|myaccount|mywelfare|mygovid|mbainc ar líne|baincéireacht ar líne|{form})", "(logáil|'sínigh|'téigh) isteach ~~ (chun|le|agus) ~ (léamh|fheiceáil|féachaint|'féach|léigh|oscailt|íoslódáil|amharc|íoslódáil)", "(tá|bhfuil) (teachtaireacht|doiciméad|litir|ráiteas|freagra) ~ (nua|ag fanacht|ar fáil) ~"]
+ended = ["{case} ~~ (dúnta|réitithe|réitíodh|críochnaithe|socraithe|fuascailte)", "(dúnadh|réitíodh|dhúnamar|réitíomar|dúnfar|dúnaimid|tá muid ag dúnadh|críochnaíodh|dhún|réitigh|druideadh|táimid ag dúnadh) ~ {case}", "(marcáilte|marcáladh) ~ {case} ~ (réitithe|dúnta)", "{case} ~~ (marcáilte|marcáil) mar (réitithe|dúnta|críochnaithe)"]
+greeting = ["^ (a (chara|chairde|chairde uilig|dhuine|dhuine uasail|bhean uasal|chustaiméir|thuismitheoirí|thuismitheoir|chomhghleacaí|chomhghleacaithe|stór|mhic|sheáin|mháire|uasail)|dia duit|dia dhuit|dia daoibh|dia is muire duit|haigh|heileo|hé|móra duit|moin|maidin mhaith|tráthnóna maith|a)"]
+farewell = [
+  "(is mise|is muidne|mise|le meas|le dea mhéin|le gach dea mhéin|le gach dea ghuí|le gach beannacht|beannachtaí|'beir bua|'beir bua agus beannacht|slán|slán go fóill|slán agat|slán agaibh|slán tamall|ar aghaidh linn|le grá|grá mór|míle buíochas|dea mhéin|dea ghuí|do chara|mise le meas|is mise le meas|le fíormheas|le buíochas|gach rath)",
+]
+courtesy = [
+  "(go raibh|gura) (míle|céad|céad míle|fíor)? (maith|maitheanna) (agat|agaibh) ~", "(buíochas|míle buíochas|ár mbuíochas|gabhaimid buíochas|gabhaim buíochas) ~ (as|leat|libh|ó chroí)?", "(tá|bhí) (áthas|lúcháir|fáilte|bród) ~ (orainn|orm|romhat|romhaibh) ~", "(tá|bhí) súil (againn|agam) ~ (chuidigh|chabhraigh|sásta|réitithe|go maith)", "(bíodh|biodh) (lá|deireadh seachtaine|oíche|tráthnóna|seachtain|saoire|nollaig) (maith|deas|breá|iontach) (agat|agaibh)", "(nollaig shona|nollaig faoi shéan|athbhliain faoi mhaise|bliain nua|ádh mór|go n éirí|lá breithe)", "(tá brón orainn|tá brón orm|gabhaimid leithscéal|'gabh ár leithscéal|ár leithscéal|leithscéal) ~", "(fadhb|ceist|gach rud|cúrsaí) ~ (réitithe|socraithe|deisithe|freagartha)",
+  "('freagair|freagra) ~~ (athoscailt|a athoscailt|athosclófar|athosclóidh)", "{thing} ~ (athchóirithe|díbhactha|díghlasáilte|ar ais ar líne|ag obair arís|ar fáil arís|athghníomhaithe)", "(maidir le|i dtaobh|i leith|mar gheall ar) ~ {thing}", "(ár|ár bhfoireann|foireann) (tacaíochta|thacaíochta|seirbhíse|foireann tacaíochta|seirbhíse do chustaiméirí)", "(ar iarratas uait|mar a d'iarr tú|mar a d'iarr sibh|mar a pléadh|mar a aontaíodh|mar a socraíodh)", "(go rathúil|inniu|dea scéala|gach rud ceart go leor|fáilte romhat|tá fáilte romhat)", "(gineadh|seoladh|cruthaíodh) ~ (teachtaireacht|ríomhphost) seo go huathoibríoch", "('tabhair|'déan) (rátáil|measúnú) ~",
+]
+as_asked = [
+  "(mar a|de réir mar a) (d'iarr|iarradh|aontaíodh|pléadh|socraíodh|d'ordaigh|theastaigh) ~~ ({closed}|{locked}|{close}|{lock})", "({closed}|{locked}|{close}|{lock}) ~~ (mar a d'iarr|mar a iarradh|ar iarratas uait|ar d'iarratas|ar bhur n iarratas|mar a aontaíodh|mar a pléadh|de réir d'iarratais)", "(deimhnímid|deimhniú|dearbhaímid) (ar|go bhfuil)? (cealú|chealú|dúnadh|foirceannadh|cur ar ceal)", "(dhún|'scrios|chealaigh|chuir) (tú|sibh) ~ ({thing}|{matter}) ~", "(d'iarratas|do iarratas|bhur n iarratas) ~ (cealaithe|chealú|ar chealú|dhúnadh)",
+]
+renews_itself = ["(athnuafar|athnuann|athnuaitear|síneofar|athnuafaimid|athnuachan) ~~ (go huathoibríoch|uathoibríoch|uathoibríocha)", "(athnuachan uathoibríoch|uath athnuachan) ~ (ar siúl|curtha ar siúl|gníomhach|cumasaithe|i bhfeidhm)?", "(athnuadh|athnuaite|síneadh) ~ (go rathúil|go huathoibríoch|ar feadh bliana)"]
+no_action = ["ní gá (duit|daoibh) ~ (aon rud|dada|tada|faic|rud ar bith|aon ghníomh|gníomh) ~", "níl (aon)? (gníomh|rud|tada|dada|faic) ~ (ag teastáil|de dhíth|riachtanach|le déanamh)", "ní theastaíonn ~ (gníomh|aon rud|tada) ~ (uait|uaibh)"]
+# Beside one of the user's own servers these words are a loss.
+locked = ["{locked}", "{lock}", "(tá|bhí|fanfaidh|fanann) ~ (as líne|síos|múchta)"]
+in_quote = ["(freagra|freagraí|mo fhreagraí|m fhreagraí|nótaí|tuairimí|barúlacha) ~ (thíos|inlíne|sa téacs|i ndearg|i ngorm|idir na línte|faoi bhun|i gcló trom)", "('féach|amharc|'breathnaigh) ~ (thíos|inlíne|i ndearg|i ngorm|idir na línte)", "^ ('féach)? (thíos|inlíne)"]
+condition = ["má", "mura", "muna", "murar", "más", "dá", "nuair", "go dtí", "beidh", "féadfaidh", "féadfar", "d'fhéadfadh", "is féidir", "caithfidh", "ach amháin", "chomh luath", "a luaithe", "sula", "dúnfar", "réiteofar", "dúnfaidh", "ba cheart", "go huathoibríoch", "seachas"]
+receipt = ["(fuaireamar|fuair muid|fuarthas|tá|táimid 'tar éis|taifeadadh|cláraíodh|logáladh|cruthaíodh|osclaíodh|admhaímid) ~ (d|do|bhur) ~ (iarratas|teachtaireacht|theachtaireacht|dteachtaireacht|ríomhphost|r phost|fiosrú|fhiosrú|cheist|gceist|ghearán|gearán|ticéad|thicéad|fhoirm|aighneacht|iarratais) ~", "(d'iarratas|do theachtaireacht|do ríomhphost|do cheist|do ghearán|ticéad) ~~ (faighte|taifeadta|cláraithe|cruthaithe|oscailte)", "go raibh (míle)? maith (agat|agaibh) (as|faoi) ~ (teagmháil|do theachtaireacht|'scríobh|do ríomhphost|d'iarratas|do cheist|dul i dteagmháil)", "(admháil|dearbhú|deimhniú) (fála|faighte)"]
+receipt_promise = ["(freagróimid|freagróidh|rachaimid|rachaidh|cuirfimid|tabharfaimid|breithneoimid|féachfaimid|déanfaimid|beimid|beidh) ~~ (chomh luath|a luaithe|go luath|laistigh|gan mhoill|i dteagmháil|ar ball)", "(teachtaireacht|ríomhphost|freagra|dearbhú) ~ uathoibríoch", "(uimhir|do uimhir) (thagartha|thicéid|cháis|tagartha|ticéid|cáis)"]
+automatic_reply = ["(freagra|teachtaireacht|uathfhreagra) uathoibríoch*", "uathfhreagra", "as (an)? oifig"]
+automatic_note = ["(is|seo) ~ (freagra|teachtaireacht|ríomhphost) uathoibríoch ~", "(gineadh|seoladh) ~ (freagra|teachtaireacht|ríomhphost) seo go huathoibríoch"]
+absence = ["(as|amuigh as|as láthair ón|taobh amuigh den) (an)? oifig", "(táim|tá mé|beidh mé|beimid|táimid|bím) ~ (ar saoire|ar shaoire|as láthair|as an oifig|ar saoire mháithreachais|saoire bhreoiteachta|ar saoire thuismitheora|imithe|ar laethanta saoire|amuigh)", "(ar saoire|ar laethanta saoire)", "(beidh mé|beimid|fillfidh mé|táim|beidh muid) ~ ar ais ~", "(nuair a|ar) (fhillfidh mé|bheidh mé ar ais|m fhilleadh|fhillim)", "(tá|beidh) an oifig (dúnta|druidte) ~", "(rochtain theoranta|teacht teoranta) ar ~ (ríomhphost|r phost)", "níl ~ (ag obair anseo|leis an gcuideachta) (a thuilleadh|níos mó)"]
+case_label = ["{case} (uimhir|uimh|id|tag)?", "(uimhir|uimh) (thagartha|tagartha|cháis|cáis|ticéid|thicéid|gearáin|iarratais)", "(tagairt|ár dtagairt|bhur dtagairt|do thagairt|tag|ár dtag)", "abuse (id|ref)?"]
+reply_prefix = ["re", "fre", "freagra", "ábhar"]
+within = [
+  "(laistigh|istigh|taobh istigh) (de|den)? (na|an|an chéad|tréimhse|uastréimhse|thréimhse)?", "(i gceann|faoi cheann|faoi cheann|i dtréimhse|le linn|in imeacht)", "(sna|sa|don|san|an) chéad", "(sna|sa) ~ (seo chugainn|atá romhainn)", "'tar éis", "i ndiaidh", "th'éis", "(ar feadh|go ceann)", "níl (agat)? ach", "níl fágtha ach", "(níl|tá) (agat|agaibh) (ach|tuairim)?", "(ar a laghad|ar a mhéad|uasmhéid|íosmhéid)", "(tréimhse|fógra) (de|fógra)?", "(spriocdháta|dlite) (i gceann|laistigh de)", "nach déanaí ná",
+]
+left = ["(fágtha|agat|agaibh|chun freagra|chun íoc|chun achomharc|chun gníomhú|le freagairt|le híoc|le himeacht)", "(an chloig|oibre)? (fágtha|agat|agaibh)", "(an chloig|oibre|féilire)? (ó inniu|ón lá|ó dháta|ón dáta|ón lá inniu|ó anois|ó fháil|'tar éis dáta|'tar éis an dáta|ón uair|i ndiaidh dháta|ó dháta na litreach)", "(ó) (dháta|lá) ~ seo"]
+by = [
+  # "Roimh 5 a chlog inniu": the day behind the hour counts.
+  "(roimh|faoi|faoina|thart ar) (1|2|3|4|5|6|7|8|9|10|11|12|a haon|a dó|a trí|a ceathair|a cúig|a sé|a seacht|a hocht|a naoi|a deich|a haon déag|a dó dhéag) a chlog (tráthnóna|san iarnóin|ar maidin|istoíche|um thráthnóna)?",
+  # "Thú" is "you", and without its accent an English Thursday.
+  "thú", "roimh", "roimh an", "faoi", "faoin", "go dtí", "go dtí an", "suas go dtí", "suas go dtí an", "ar nó roimh", "ar nó roimh an", "tráth nach déanaí ná", "nach déanaí ná", "gan a bheith níos déanaí ná", "níos déanaí ná", "ar a dhéanaí", "ar a dhéanaí ar an", "ar a dheireanaí", "ar a mhoille", "dlite", "dlite ar", "dlite ar an", "dlite faoin", "dlite faoi", "le híoc ar an", "le híoc faoi", "(spriocdháta|spriocdháta íocaíochta|dáta deiridh|dáta deireanach|dáta dúnta|dáta dlite|sprioclá|am deiridh|an lá deireanach|dáta íocaíochta) (is é|is|an|é|ná|:|don fhreagra)?", "(is é|is é an|is) ~ (spriocdháta|dáta deiridh|dáta deireanach|lá deireanach) ~ (ná)?",
+  "(is é|sé) an", "deireadh ar an", "dúnfar ar an", "fsr faoi", "bailí go dtí", "bailí go", "go dtí meán oíche",
+]
+by_after = ["ar a dhéanaí", "ar a dheireanaí", "ar a mhoille", "an spriocdháta", "is é an spriocdháta", "an dáta deireanach", "an dáta deiridh", "an lá deireanach", "nó roimhe", "nó roimhe sin", "nó níos luaithe"]
+ends = ["ó", "ón", "ó an", "ó thús", "le héifeacht ó", "le héifeacht ón", "amhail ó", "ag tosú", "ag tosú ar an", "ag tosú ó", "i bhfeidhm ó", "i bhfeidhm ón", "(in éag|as feidhm|chun deiridh|chun críche) (ar|ar an)?", "dáta éaga"]
+called_off = [
+  "ó (mhaidin|mhaidin inniu|mhaidin seo)",
+  "(ar|don|ar an) ~~ (curtha ar ceal|cealaithe|curtha siar|ar ceal|curtha ar athló)", "(curtha ar ceal|cealaithe|cuireadh ar ceal|cuireadh siar) ~~ (ar an|ar|don) ~~ (luain|máirt|céadaoin|déardaoin|haoine|aoine|sathairn|domhnaigh|eanáir|feabhra|nollaig)",
+]
+today = ["inniu", "anocht", "inniu féin", "an lá inniu", "tráthnóna inniu", "maidin inniu", "ar maidin inniu", "um thráthnóna", "iarnóin inniu"]
+tomorrow = ["amárach", "an lá amárach"]
+after_tomorrow = ["arú amárach", "amanathar", "anóirthear", "lá arna mhárach amárach"]
+day_end = ["deireadh (an lae|an lá|lae|an lae oibre|lae oibre|an lá oibre|an lae inniu|an lae ghnó)", "(am dúnta|dúnadh oifige|dúnadh gnó)"]
+week_end = ["deireadh na seachtaine", "deireadh na seachtaine seo", "(an)? deireadh seachtaine", "deireadh na seachtaine oibre"]
+month_end = ["deireadh na míosa", "deireadh na míosa seo", "deireadh an mhí", "deireadh míosa", "deireadh mhí seo"]
+year_end = ["deireadh na bliana", "deireadh na bliana seo", "deireadh bliana"]
+
+# Single words from here on.
+[tokens]
+counted = [
+  "comhad", "comhaid", "chomhad", "chomhaid", "gcomhad", "líne", "línte", "teachtaireacht*",
+  "dteachtaireacht*",
+]
+numbering = ["uimh", "uimhir", "id"]
+half_past = ["leathuair", "leath"]
+# "Ná" is missing: without its accent it is the article "na".
+no = ["ní", "níl", "níor", "níorbh", "nach", "nár", "nárbh", "gan", "nílimid", "nílim", "nílid", "níltear", "cha", "char", "chan", "riamh", "choíche", "dada", "tada", "faic"]
+helper = [
+  "bheidh", "bhfuil", "raibh", "mbeidh", "bhí", "tá", "a", "an", "do", "de", "bhur", "aon", "fós", "sé", "sí", "siad", "é", "í", "iad", "le", "curtha", "déanta", "go", "fóill", "uathoibríoch", "faoi", "láthair", "dhéantar", "déanfar", "rinneadh", "cuireadh", "chuirfear", "bheith", "mbeadh", "ag", "seo", "sin", "anois", "leat", "libh", "dul", "ann", "d", "ina", "teacht",
+]
+small = [
+  "is", "agus", "nó", "ach", "mo", "mé", "tú", "sibh", "sinn", "muid", "muidne", "ar", "na", "seo", "sin", "anois", "anseo", "mar", "den", "don", "leis", "ag", "againn", "agam", "agat", "agaibh", "orainn", "orm", "ort", "uimhir", "id", "re", "freisin", "chomh", "maith", "féin", "ansin", "dúinn", "dom", "duit", "daoibh", "i", "as", "tá", "bhí", "go", "gur", "leat", "linn", "liom", "rathúil", "faoi",
+]
+purpose = ["ionas", "chun", "chinntiú", "cinntiú", "chaoi", "seachaint", "eagla", "fhonn"]
+# "Aoine seo chugainn" has its "next" behind; "an chéad Aoine eile" before.
+next = ["chéad"]
+this = ["dé", "an", "seo", "faoin", "ar", "roimh", "ná", "oíche", "maidin", "tráthnóna", "chugainn", "ag", "teacht", "beag"]
+into = ["go", "chuig", "ar", "ó", "ón", "i", "in", "sa", "san", "sna", "faoi", "faoin", "le", "leis", "de", "den", "do", "don", "isteach", "chun", "as", "dtí", "trí", "tríd"]
+cause = ["gheall", "toisc", "bharr", "mar", "éis", "ós", "óir", "dheasca", "ngeall", "bhrí", "ndiaidh"]
+ago = ["shin", "roimhe"]
+at = ["ag", "roimh", "faoi", "ó", "go", "dtí", "idir", "ar", "tar", "faoin", "um", "thart"]
+end = ["deireadh"]
+minute = ["nóiméad", "nóiméid", "nóim", "bomaite", "bomaití"]
+hour = ["uair", "uaire", "uaireanta", "u"]
+day = ["lá", "laethanta", "laethe", "lae"]
+# A "coicís" is a fortnight; until that can be said, the earlier day counts.
+week = ["seachtain", "seachtaine", "seachtainí", "coicís", "coicíse"]
+month = ["mí", "míosa", "míonna"]
+working = ["oibre", "gnó"]
+filler = ["iomlán", "lán", "féilire", "breise", "as", "chéile", "chéad", "eile"]
+weekdays = [
+  "luan|luain", "máirt|máirte", "céadaoin|céadaoine", "déardaoin", "aoine", "satharn|sathairn|sathrann", "domhnach|domhnaigh",
+]
+# "Meán Fómhair" is September, "Deireadh Fómhair" October; `ordinal` passes "Fómhair".
+months = [
+  "eanáir|ean", "feabhra|feabh", "márta", "aibreán|aibreáin|aib", "bealtaine|beal", "meitheamh|meithimh|meith", "iúil", "lúnasa|lún", "meán|mfómh", "deireadh|dfómh", "samhain|samhna|samh", "nollaig|nollag|noll",
+]
+ordinal = ["ú", "ra", "d", "de", "mí", "na", "an", "lá", "fómhair", "fhómhair"]
+numbers = ["aon|amháin", "dhá|beirt", "trí|triúr", "ceithre|ceathair", "cúig", "sé", "seacht", "ocht", "naoi", "deich"]
+tens = []
+# A span after these belongs to its own sentence: "i gceann deich nóiméad".
+loose = ["i", "tar", "ar", "go", "th", "faoi"]
+noon = ["meánlae"]
+before_noon = ["maidin", "r.n", "rn"]
+after_noon = ["tráthnóna", "iarnóin", "i.n", "istoíche"]
+day_mark = ["ú", "ra"]
+bare_day = ["an", "faoin", "ón"]
+through = ["go", "dtí", "agus"]
+not_by = ["le"]
+price = ["sa", "san"]
+# "[CRITICIÚIL] web-1": in capitals at the start of a line.
+alarm = ["criticiúil", "earráid", "teip", "aláram", "fadhb", "rabhadh", "práinneach", "síos"]
+abbreviations = ["uimh", "srl", "m.sh", "lch", "lgh", "tel", "teil", "dr", "an.dr", "teo", "ltd", "ean", "feabh", "aib", "beal", "meith", "lún", "samh", "noll", "mfómh", "dfómh", "i.n", "r.n", "r.ch", "i.e", "uas", "tuas", "tag", "fón", "e.g", "ó", "nóim"]
+
+[tokens.more_numbers]
+"12" = "dháréag"
+"20" = "fiche"
+"30" = "tríocha"
+"40" = "daichead"
+"50" = "caoga"
+"60" = "seasca"
+"90" = "nócha"

@@ -4,6 +4,9 @@ Letter works with **cases**, not with unread mail. A case exists because somebod
 you, and it ends when it is settled, not when its mail is opened, read or archived. The rules
 are in `letter-attention`, what you decided and what they need to remember in `letter-work`.
 
+How numbers, new addresses, the second opinion and the partial word lists work, how well they
+do and what they miss stands in [What needs you](../attention.md).
+
 Two sentences decide everything else: raising a mail needs one reason, and mail that Letter
 does not understand stays in sight.
 
@@ -40,7 +43,9 @@ The first step that has an answer wins.
 5. What you decided about this text or its sender.
 6. Spam: the filter or the server says so, the sender is new, no rule fired, and it is not
    confirmed personal mail with a question.
-7. Ordinary mail: everything was read, in a language that Letter knows, and it is an answer
+7. Ordinary mail unless a guess speaks against it: a number or an address unlike all earlier
+   ones of this sender, or a sentence that the small reader takes for important. Such mail is
+   Unclear and never a case. Without a guess: everything was read, in a language that Letter knows, and it is an answer
    without a question, mail of a person you write to, a newsletter that asks for nothing, or a
    confirmed notice of a known organisation that never writes about servers or domains.
    A text that it sends for the first time stays in Unclear unless it is a mere receipt.
@@ -64,15 +69,17 @@ update, 90 days back.
 | Invitation | a calendar invitation to one of your addresses | the sender is confirmed and known |
 | Not read here | a demand stands in a quoted or forwarded part, in a file Letter did not read, or the mail is encrypted | never, it is Unclear |
 
-- Words and dates are understood in English, Russian, Ukrainian and Czech. `words/*.toml` in
-  `letter-attention` holds them. `neighbours.toml` recognises urgent words of related
-  languages. Other mail is Unclear and never becomes ordinary because it came often.
+- Words and dates are read in [39 languages](../languages.md). `words/<code>/` in
+  `letter-attention` holds them. Only in English, Russian, Ukrainian and Czech may the words
+  alone say that a mail is ordinary; elsewhere it takes the
+  [routine of its sender](../attention.md#languages-with-a-partial-word-list). Mail in any
+  other language is Unclear and never becomes ordinary because it came often.
 - Capitals, red banners and "importance" headers have no weight.
 - A newsletter with urgent words opens no case by them alone. It stands in Unclear on one line
   with others like it.
 - Unclear lists first what a confirmed sender calls urgent, and warnings that a known service
   or a machine of yours sends for the first time. Dates of senders that nobody confirmed come
-  after them. The same notice sent again is one line.
+  after them, then unusual numbers and new addresses, then what the small reader noticed. The same notice sent again is one line.
 - Every reason is a sentence of the mail or a fact that can be counted. **W** shows all of them.
 
 ## Who sent it

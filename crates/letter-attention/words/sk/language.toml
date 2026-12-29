@@ -1,0 +1,74 @@
+# Slovak: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Slovak"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# What a short text is easily taken for.
+relatives = ["cs"]
+# Every letter outside a to z, small.
+letters = "áäčďéíĺľňóôŕšťúýž"
+# As they stand in a date. Two notices are compared without them.
+months = ["január", "januára", "február", "februára", "marec", "marca", "apríl", "apríla", "máj", "mája", "jún", "júna", "júl", "júla", "august", "augusta", "september", "septembra", "október", "októbra", "november", "novembra", "december", "decembra"]
+weekdays = ["pondelok", "utorok", "streda", "stredu", "štvrtok", "piatok", "sobota", "sobotu", "nedeľa", "nedeľu"]
+# The most frequent words of the language, the most frequent first.
+common = [
+  "je", "sa", "som", "to", "si", "na", "v", "že", "a", "čo", "ako", "nie", "mi", "sú", "má",
+  "ste", "do", "o", "by", "po", "prečo", "s", "z", "veľmi", "mám", "bol", "kde", "sme", "ti",
+  "mesto", "aby", "bola", "ma", "rád", "kto", "za", "tu", "všetko", "toto", "už", "hlavné",
+  "dnes", "môj", "mestom", "ja", "hlavným", "ťa", "jej", "pre", "vás", "prosím", "moja",
+  "povedal", "ho", "máš", "koľko", "od", "aj", "byť", "jeho", "ešte", "vám", "ale", "niečo", "ju",
+  "dobre", "nikdy", "zajtra", "ísť", "rada", "vo", "veľa", "nič", "chcem", "bolo", "myslím", "mu",
+  "deň", "kedy", "teraz", "alebo", "keď", "tam", "urobiť", "hovorí", "neviem", "ak", "pravdu",
+  "tomovi", "ty", "máte", "tak", "len", "ich", "boli", "viem", "bude", "ani", "tento", "včera",
+  "čas", "jazyk", "k", "naozaj", "moje", "každý", "so", "urobil", "ktorý", "majú", "knihu", "mal",
+  "hovoríš", "tvoja", "všetci", "máme", "on", "niekedy", "nemám", "doma", "povedz", "chceš",
+  "vždy", "vieš", "ľudia", "svoje", "môžem", "aký", "tri", "videl", "nás", "meno", "aké", "viete",
+  "musím", "páči", "mňa", "ten", "ďakujem", "táto", "pomôcť", "ona", "viac", "francúzsky", "môže",
+  "nemôžem", "chcel", "tvoj", "príliš", "povedala", "stále", "bez", "nám", "zo", "teba", "kávu",
+  "kniha", "dobrý", "hovoríte", "domov", "iba", "deti", "čaj", "toho", "anna", "otec", "hovoriť",
+  "človek", "mačka", "pri", "dlho", "robiť", "áno", "rokov", "ráno", "nemá", "povedať", "budem",
+  "život", "anglicky", "stalo", "pes", "milujem", "sám", "môžeš", "tým", "jeden", "nikto",
+  "medzi", "myslíš", "dom", "slovo", "dvere", "žena", "videla", "všetky", "svoju", "ktoré",
+  "však", "vie"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = [
+  "účet", "účtu", "faktúra", "faktúry", "faktúru", "platba", "platby", "platbu", "objednávka",
+  "objednávky", "objednávku", "zmluva", "zmluvy", "zmluvu", "dodanie", "zásielka", "termín",
+  "termínu", "zablokovaný", "zablokujeme", "pozastavený", "ukončená", "výpoveď", "splatnosť",
+  "upomienka", "nedoplatok", "potvrdenie", "predplatné", "zrušený", "vymazaný", "doména",
+  "server", "služba", "služby", "heslo", "prihlásenie", "karta", "poistenie", "poistka", "pokuta",
+  "žiadosť", "oznámenie", "upozornenie", "pripomienka", "výzva", "správa", "stretnutie",
+  "schôdza", "dokument", "príloha", "ponuka", "odstávka", "výpadok", "zaplaťte", "uhraďte",
+  "pošlite", "potvrďte", "prosíme", "porucha", "odstránená", "opäť", "znova", "beží", "tiket",
+  "uzavreli", "vyriešené", "uhradená", "doručený", "nájomná", "členské", "dodatok",
+]
+# What people answer in a word or two.
+answers = [
+  "áno", "nie", "ok", "okej", "jo", "dobre", "dobrý", "deň", "ďakujem", "ďakujeme", "vďaka",
+  "díky", "dík", "pekne", "prosím", "jasné", "rozumiem", "súhlasím", "platí", "dohodnuté",
+  "super", "výborne", "skvelé", "perfektné", "hotovo", "vybavené", "ahoj", "čau", "maj", "sa",
+  "majte", "mám", "to", "môže", "byť",
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["odp", "prep"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekunda", "sekundu", "sekundy", "sekúnd"]
+minute = ["min", "minúta", "minútu", "minúty", "minút"]
+hour = ["hod", "hodina", "hodinu", "hodiny", "hodín"]
+day = ["deň", "dni"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+pickup = ["výdajn*", "vyzdvihn*", "balíkobox*", "balíkomat*"]
+code = ["kód", "kod"]
+sign_in = ["jednorazov*", "overovac*", "prihlasovac*", "bezpečnostn*", "potvrdzovac*", "prístupov*"]
+password = ["hesl*"]
+your = ["váš", "tvoj"]
+is = ["je"]
+other = [
+  "tovar*", "výrobk*", "objednávk*", "zľavov*", "psč", "poštov*", "chyb*", "schránk*", "dver*",
+  "domofon*",
+]

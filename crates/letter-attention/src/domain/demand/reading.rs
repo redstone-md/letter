@@ -1,28 +1,34 @@
 //! All readers together: from the evidence to `TextFacts`.
 
-use std::collections::HashSet;
+use std::{collections::HashSet, sync::Arc};
 
 use letter_core::{MessageContent, SectionKind};
 
+mod machine;
+
+use self::machine::{is_by_machine, machine};
 use super::{
     case_number::case_numbers,
     endings::ending,
     findings::{Found, answers_in_quote, limit, short_note},
     hits::Hits,
-    lexicon::{Lexicon, Topic},
+    lexicon::Lexicon,
     objects::ObjectIndex,
+    packs::Packs,
     reports,
     rest::Rest,
+    tidying::tidied,
     tokens::Span,
-    withdrawn::withdraw,
+    topic::Topic,
+    withdrawn::{ordered, withdraw},
     zones::{Zone, leaves_a_middle},
 };
 use crate::{
     domain::{
-        automatic::Machine,
         dates::{self, Clock},
-        language::{Written, language_of},
-        place::code,
+        language::{Heard, Listener},
+        mask,
+        place::{code, kind, reader},
         question::questions,
         structure,
     },
@@ -30,7 +36,8 @@ use crate::{
         deadline::{AnswerWay, Deadline},
         evidence::Evidence,
         facts::TextFacts,
-        finding::{AutomaticAnswer, Finding, Language, Loss, What},
+        finding::{AutomaticAnswer, Finding, Loss, What},
+        language::Language,
         parties::{ObjectKind, OwnObject},
     },
     ports::rules::LanguageRules,
@@ -39,19 +46,36 @@ use crate::{
 /// Enough to explain a place; a hostile mail could hold thousands.
 const MOST_FINDINGS: usize = 400;
 
-/// The word rules for ru, uk, cs and en, and what the form of a mail says.
+/// The word rules of all languages, and what the form of a mail says.
 pub struct WordRules {
-    lexicon: &'static Lexicon,
+    packs: Arc<Packs>,
+    listener: Listener,
 }
 
 impl WordRules {
-    /// Prepares the word lists. The first call takes a moment, so make it
-    /// before mail is waiting.
+    /// Prepares the recognition of languages and the English words, which read
+    /// every mail. The words of another language are prepared by the first
+    /// mail that needs them.
     pub fn new() -> Self {
+        Self::with_packs(Packs::shared())
+    }
+
+    /// Reads mail with other packs than those of the program.
+    pub fn with_packs(packs: Arc<Packs>) -> Self {
         code::prepare();
-        Self {
-            lexicon: Lexicon::shared(),
-        }
+        kind::prepare();
+        reader::prepare();
+        reports::prepare();
+        mask::prepare();
+        structure::prepare();
+        let listener = Listener::new(&packs);
+        packs.get(Language::English);
+        Self { packs, listener }
+    }
+
+    /// Which languages a mail is read in, and why.
+    pub fn hear(&self, content: &MessageContent) -> Heard {
+        self.listener.hear(content)
     }
 
     /// Whether the new text is so long that its middle is not examined. Such
@@ -70,23 +94,21 @@ impl Default for WordRules {
 impl LanguageRules for WordRules {
     fn read(&self, evidence: &Evidence, objects: &[OwnObject]) -> TextFacts {
         let content = &evidence.content;
-        let written = language_of(content);
-        let language = match written {
-            Written::In(language) => Some(language),
-            Written::Foreign | Written::Unsure => None,
-        };
-        let zones = Zone::all(content);
+        let heard = self.listener.hear(content);
+        let lexicon = &Lexicon::new(&self.packs, &heard);
+        let zones = Zone::all(content, lexicon);
         let reading = Reading {
-            lexicon: self.lexicon,
+            lexicon,
             objects: ObjectIndex::new(objects),
             clock: Clock::new(evidence),
-            language,
             by_machine: is_by_machine(content),
             is_over: structure::is_marked_over(&content.subject)
-                || reports::needs_nothing(self.lexicon, &zones),
+                || reports::needs_nothing(lexicon, &zones),
         };
         let mut findings: Vec<Finding> = zones.iter().flat_map(|zone| reading.zone(zone)).collect();
-        findings.extend(reports::faults(self.lexicon, &zones, reading.is_over));
+        ordered(lexicon, &zones, &mut findings);
+        tidied(lexicon, &zones, &mut findings);
+        findings.extend(reports::faults(lexicon, &zones, reading.is_over));
         findings.extend(short_note(content, &findings));
         findings.extend(answers_in_quote(content));
         let ends = |found: &Finding| found.counts && is_ending(&found.what);
@@ -96,35 +118,18 @@ impl LanguageRules for WordRules {
         findings.sort_by_key(|found| (found.source.part as u8, found.source.start));
         findings.dedup();
         limit(&mut findings, MOST_FINDINGS);
-        let machine = self.machine(content, &zones);
+        let machine = machine(lexicon, content, &zones);
         let automatic = machine.answer(&findings);
         if automatic == Some(AutomaticAnswer::Absence) && machine.is_certain() {
             // "I am away until 5 January, please write to my colleague."
             findings.retain(|found| !asks(&found.what));
         }
         TextFacts {
-            language,
-            is_foreign: written == Written::Foreign,
+            language: heard.language,
+            nearly: heard.nearly,
+            is_foreign: heard.is_foreign,
             findings,
             automatic,
-        }
-    }
-}
-
-impl WordRules {
-    fn machine<'a>(&self, content: &'a MessageContent, zones: &'a [Zone<'a>]) -> Machine<'a> {
-        Machine {
-            content,
-            lexicon: self.lexicon,
-            subject: zones
-                .iter()
-                .find(|zone| zone.is_subject() && !self.lexicon.is_reply(&zone.text))
-                .map(|zone| &zone.text),
-            body: zones
-                .iter()
-                .filter(|zone| zone.is_new_text())
-                .map(|zone| &zone.text)
-                .collect(),
         }
     }
 }
@@ -141,7 +146,6 @@ struct Reading<'a> {
     lexicon: &'a Lexicon,
     objects: ObjectIndex<'a>,
     clock: Clock,
-    language: Option<Language>,
     by_machine: bool,
     /// The subject says that the reported fault is over, or the text that the
     /// reader has nothing to do about it.
@@ -167,16 +171,17 @@ impl Reading<'_> {
         hits.losses
             .extend(endings.iter().filter_map(|ending| ending.as_loss()));
         let withdrawn = withdraw(&mut hits, zone, self.by_machine, self.is_over);
-        let (far, deadlines): (Vec<_>, Vec<_>) =
-            dates::deadlines(&hits, &self.clock, self.language)
-                .into_iter()
-                .partition(|deadline| deadline.ends_far_from(&self.clock));
+        let (far, deadlines): (Vec<_>, Vec<_>) = dates::deadlines(&hits, &self.clock)
+            .into_iter()
+            .partition(|deadline| deadline.ends_far_from(&self.clock));
         hits.losses.retain(|(loss, words)| {
             let is_same = |end: Span| text.sentence_of(end) == text.sentence_of(*words);
             *loss != Loss::Expires || !far.iter().any(|end| is_same(end.words))
         });
         let mut found = Found::new(zone);
-        for words in withdrawn {
+        // Nobody knows what else stands in it, so the mail stays in sight.
+        let worn_out = text.is_worn_out().then_some(Span { first: 0, last: 0 });
+        for words in withdrawn.into_iter().chain(worn_out) {
             found.add(What::Withdrawn, words);
         }
         for (loss, words) in &hits.losses {
@@ -252,7 +257,7 @@ impl Reading<'_> {
         for words in self.lexicon.find(Topic::InQuote, text) {
             found.add(What::SeeQuote, words);
         }
-        let days = dates::days_ahead(hits, &self.clock, self.language);
+        let days = dates::days_ahead(hits, &self.clock);
         for words in days
             .into_iter()
             .chain(self.lexicon.find(Topic::AsAsked, text))
@@ -275,26 +280,4 @@ impl Reading<'_> {
             }
         }
     }
-}
-
-/// Nobody typed this mail for one reader.
-fn is_by_machine(content: &MessageContent) -> bool {
-    let sender = content.sender().email.to_lowercase();
-    let name = sender.split('@').next().unwrap_or_default();
-    let is_robot = [
-        "noreply",
-        "no-reply",
-        "donotreply",
-        "do-not-reply",
-        "notification",
-        "newsletter",
-    ]
-    .iter()
-    .any(|robot| name.contains(robot));
-    is_robot
-        || content.is_bulk()
-        || content
-            .auto_submitted
-            .as_deref()
-            .is_some_and(|value| value != "no")
 }

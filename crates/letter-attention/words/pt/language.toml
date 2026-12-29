@@ -1,0 +1,87 @@
+# Portuguese: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Portuguese"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# What a short text is easily taken for.
+relatives = ["gl", "es"]
+# Languages that Letter does not have look like this one.
+has_lookalikes = true
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "janeiro", "jan", "fevereiro", "fev", "março", "abril", "abr", "maio", "junho", "jun", "julho",
+  "jul", "agosto", "ago", "setembro", "outubro", "novembro", "nov", "dezembro", "dez",
+]
+# "Segunda" to "sexta" are ordinary numbers as well.
+weekdays = [
+  "sábado", "domingo",
+]
+# Every letter outside a to z, small.
+letters = "áâãàçéêíóôõúºª"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "o", "que", "de", "a", "não", "é", "eu", "você", "um", "para", "e", "se", "uma", "em", "ele",
+  "com", "está", "do", "por", "me", "os", "isso", "ela", "da", "no", "mais", "na", "muito", "as",
+  "tem", "foi", "fazer", "meu", "como", "seu", "estava", "à", "ao", "estou", "sua", "minha",
+  "são", "eles", "nós", "quando", "mas", "casa", "vocês", "vai", "ser", "tenho", "já", "há",
+  "aqui", "disse", "te", "quem", "pode", "bem", "vou", "nos", "tempo", "onde", "todos", "quero",
+  "dos", "nunca", "era", "estão", "este", "ainda", "posso", "nada", "acho", "ou", "hoje", "isto",
+  "ter", "sei", "quer", "falar", "tão", "lhe", "mesmo", "tudo", "sobre", "esta", "anos", "sabe",
+  "dia", "sou", "seus", "sempre", "agora", "vida", "até", "qual", "das", "ir", "esse", "pessoas",
+  "só", "preciso", "melhor", "mundo", "essa", "francês", "dizer", "favor", "dele", "mim", "sem",
+  "quanto", "pouco", "carro", "vez", "gosto", "noite", "pelo", "queria", "bom", "três", "pai",
+  "tinha", "novo", "pela", "lá", "ninguém", "ontem", "coisa", "também", "ficar", "dinheiro",
+  "livro", "meus", "vamos", "verdade", "fez", "parece", "gosta", "amanhã", "às", "grande",
+  "homem", "escola", "elas", "lo", "trabalho", "estar", "todo", "depois", "faz", "dois",
+  "precisa", "ver", "nem", "assim", "algo", "será", "inglês", "gostaria", "alguém", "antes",
+  "água", "coisas", "suas", "muitas", "sabia", "senhor", "deve", "horas", "estamos", "apenas",
+  "cidade", "deveria", "dela", "porque", "mãe", "vezes", "entre", "nossa", "nome", "lugar",
+  "muitos", "têm", "tu", "feliz", "comigo", "aos", "duas", "poderia", "diz", "seja", "ficou",
+  "certeza", "saber", "professor", "semana", "demais", "língua"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = [
+  "conta", "contas", "fatura", "faturas", "pagamento", "pagamentos", "encomenda", "pedido",
+  "contrato", "entrega", "consulta", "recibo", "boleto", "pix", "envio", "pacote", "reserva",
+  "valor", "saldo", "dívida", "débito", "multa", "coima", "notificação", "aviso", "prazo", "renda",
+  "aluguel", "matrícula", "inscrição", "orçamento", "documentação", "documento", "documentos",
+  "anexo", "senha", "acesso", "servidor", "serviço", "domínio", "apólice", "seguro", "reunião",
+  "agendamento", "avaria", "corte", "bloqueada", "bloqueado", "suspensa", "suspenso", "cancelada",
+  "cancelado", "cancelamento", "vencimento", "vencida", "vencido", "caducidade", "recusado",
+  "recusada", "pendente", "lembrete", "confirmação", "subscrição", "assinatura", "encerrada",
+  "eliminada", "urgente", "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
+  "setembro", "outubro", "novembro", "dezembro", "sábado", "domingo",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okay", "sim", "não", "obrigado", "obrigada", "obrigadão", "valeu", "muito", "de", "acordo",
+  "combinado", "perfeito", "ótimo", "beleza", "claro", "pronto", "feito", "entendido", "recebido",
+  "certo", "está", "bem", "tudo", "bom", "olá", "oi", "tchau", "adeus", "até", "logo", "amanhã",
+  "já", "com", "certeza", "faço", "isso", "abraço", "beijo", "beijinhos", "igualmente", "nada",
+  "fixe",
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["res", "enc"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["seg", "segundo", "segundos"]
+minute = ["min", "minuto", "minutos"]
+hour = ["h", "hora", "horas"]
+day = ["dia", "dias"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+pickup = ["ponto de recolha", "recolha", "cacifo*"]
+code = ["código", "codigo"]
+sign_in = [
+  "verificação", "segurança", "acesso", "confirmação", "autenticação", "uso único", "login",
+  "validação",
+]
+password = ["senha", "senhas", "palavra-passe"]
+your = ["seu", "teu", "sua"]
+is = ["é"]
+other = [
+  "postal", "promo*", "desconto", "cupão", "cupom", "artigo", "produto", "encomenda", "pedido",
+  "erro", "país", "banco", "barras", "fiscal", "penal", "civil", "caixa", "porta",
+]

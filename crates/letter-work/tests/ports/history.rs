@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use crate::support::*;
 use chrono::{DateTime, TimeDelta, Utc};
-use letter_attention::{History, Ledger, MessageKey, Observation, TextKey};
+use letter_attention::{Figure, History, Ledger, MessageKey, Observation, TextKey};
 use letter_work::WorkStore;
 
 /// What the rules would conclude from the history for one message.
@@ -145,6 +145,33 @@ fn the_most_frequent_texts_come_first() {
         .collect();
     assert_eq!(found, [("attack", 2), ("down", 1)]);
     assert_eq!(store.texts_of(&host(), day(4), 1).expect("texts").len(), 1);
+}
+
+#[test]
+fn figures_come_back_from_the_newest_mails_that_had_any() {
+    let store = store();
+    let figure = |value| Figure {
+        place: u32::MAX,
+        value,
+    };
+    for (number, values) in [vec![1, -2], vec![], vec![i64::MIN], vec![4]]
+        .iter()
+        .enumerate()
+    {
+        let number = u32::try_from(number).expect("small");
+        let mut mail = seen(number, day(i64::from(number)));
+        mail.figures = values.iter().copied().map(figure).collect();
+        store.record(&mail).expect("record");
+    }
+    // Read again with less, a mail keeps what it had.
+    store.record(&seen(2, day(2))).expect("record");
+
+    let found = |before, limit| store.figures_of(&host(), before, limit).expect("figures");
+    assert_eq!(
+        found(day(3), 9),
+        [vec![figure(i64::MIN)], vec![figure(1), figure(-2)]]
+    );
+    assert_eq!(found(day(9), 1), [[figure(4)]]);
 }
 
 #[test]

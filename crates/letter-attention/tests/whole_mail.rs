@@ -22,6 +22,8 @@ mod verdict;
 
 use std::collections::BTreeMap;
 
+use letter_attention::WordRules;
+
 use crate::{mailbox::Judge, verdict::Fault};
 
 const MAILS: [(&str, &str); 5] = [
@@ -42,7 +44,7 @@ fn every_mail_is_judged_as_expected_or_is_a_known_gap() {
         .filter(|line| !line.is_empty() && !line.starts_with('#'))
         .map(|line| line.split_once(": ").expect("an id and its faults"))
         .collect();
-    let judge = Judge::new();
+    let judge = Judge::new(WordRules::new());
     let mut changes = Vec::new();
     for (file, lines) in MAILS {
         for sample in sample::read_all(lines).unwrap_or_else(|error| panic!("{file}, {error}")) {

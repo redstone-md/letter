@@ -1,5 +1,6 @@
 //! The rules themselves. One file for each concern of specification 5.
 
+pub(crate) mod addresses;
 pub mod alert_limit;
 pub(crate) mod amount;
 mod automatic;
@@ -8,6 +9,7 @@ mod closing;
 mod dates;
 mod demand;
 pub(crate) mod families;
+pub(crate) mod figures;
 pub(crate) mod gate;
 pub(crate) mod habit;
 pub(crate) mod incidents;
@@ -22,9 +24,11 @@ mod question;
 mod relation;
 pub(crate) mod role;
 pub(crate) mod rules;
+pub mod second_opinion;
 pub mod sender;
 pub(crate) mod sentences;
 mod structure;
 pub(crate) mod texts;
 
-pub use demand::WordRules;
+pub use demand::{DateOrder, Head, Mistake, Packs, PacksError, Trust, WordRules};
+pub use language::Heard;

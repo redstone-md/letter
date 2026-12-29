@@ -154,6 +154,7 @@ impl Computer {
             subject: "Copyright complaint, web-1".into(),
             place: Place::NeedsMe,
             code: None,
+            sentence: None,
             arrived_at: Some(at),
         };
         self.letters.insert(key(number), letter);

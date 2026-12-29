@@ -3,6 +3,7 @@ use letter_core::{AccountId, MessageKey, PortError};
 
 use crate::model::{
     decision::Target,
+    figure::Figure,
     history::{Observation, Recorded, SenderHistory, TextHistory},
     parties::Party,
     text::TextKey,
@@ -32,6 +33,15 @@ pub trait History: Send + Sync {
         before: DateTime<Utc>,
         limit: usize,
     ) -> Result<Vec<TextHistory>, PortError>;
+
+    /// The figures of the newest proven mails of a party that had any, one list
+    /// for each mail.
+    fn figures_of(
+        &self,
+        party: &Party,
+        before: DateTime<Utc>,
+        limit: usize,
+    ) -> Result<Vec<Vec<Figure>>, PortError>;
 
     /// Messages a target reaches, the newest first, for judging them again after
     /// a decision, its undo, a joined domain or a change of an organisation.

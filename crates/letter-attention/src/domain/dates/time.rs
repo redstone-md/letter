@@ -1,5 +1,7 @@
 //! "17:00", "5 pm", "18 часов", with a time zone or without.
 
+mod half;
+
 use chrono::{FixedOffset, NaiveTime};
 
 use super::{clock::Time, relative};
@@ -25,9 +27,6 @@ const ZONES: [(&str, i32); 16] = [
     ("pdt", -420),
 ];
 
-/// "Before noon", "до полудня", "do poledne".
-const NOON: [&str; 3] = ["noon", "полудня", "poledne"];
-
 /// Reads a time at word `at`; also returns the word after it.
 ///
 /// `is_expected` is set behind a word such as "at", where "17.30" cannot be
@@ -39,26 +38,40 @@ pub fn time_at(
     is_expected: bool,
 ) -> Option<(Time, usize)> {
     let word = text.word(at)?;
+    if let Some(found) = is_expected.then(|| half::led(text, words, at)).flatten() {
+        return Some(found);
+    }
     let next = text.word(at + 1);
     let is_hour = |word: Option<&str>| word.is_some_and(|word| words.hour.has(word));
+    let half = |word: Option<&str>| {
+        let word = word?;
+        let is_after = words.after_noon.has(word);
+        (is_after || words.before_noon.has(word)).then_some(if is_after {
+            Half::Afternoon
+        } else {
+            Half::Morning
+        })
+    };
     let split = word.split_once(':').or_else(|| {
         word.split_once('.')
             .filter(|(_, minutes)| is_expected && minutes.len() == 2)
     });
     let (of_day, mut end) = match split {
-        None if NOON.contains(&word) => (NaiveTime::from_hms_opt(12, 0, 0)?, at + 1),
+        None if words.noon.has(word) => (NaiveTime::from_hms_opt(12, 0, 0)?, at + 1),
+        None if is_expected && half::behind(text, words, at).is_some() => {
+            half::behind(text, words, at)?
+        }
         Some((hour, minutes)) => {
             let minutes = minutes.get(..2).filter(|_| !minutes[2..].contains('.'))?;
             let end = if is_hour(next) { at + 2 } else { at + 1 };
-            clock(hour, minutes, text.word(end), end)?
+            clock(hour, minutes, half(text.word(end)), end)?
         }
-        None if matches!(next, Some("am" | "pm" | "a.m" | "p.m")) => {
-            clock(word, "00", next, at + 1)?
-        }
+        None if half(next).is_some() => clock(word, "00", half(next), at + 1)?,
         None if is_expected && is_hour(next) => clock(word, "00", None, at + 2)?,
         None => return None,
     };
-    if text.word(end) == Some(".") && matches!(text.word(end - 1), Some("a.m" | "p.m")) {
+    let is_short = |word: &str| word.contains('.') && half(Some(word)).is_some();
+    if text.word(end) == Some(".") && text.word(end - 1).is_some_and(is_short) {
         end += 1;
     }
     // "17:00Z"; behind a space it is the Czech "z".
@@ -90,7 +103,7 @@ pub fn bare_hour(text: &Text, words: &Vocabulary, at: usize) -> Option<(Time, us
         return None;
     }
     let digits = word.parse().ok().filter(|_| word.len() <= 2);
-    let hour: u32 = digits.or_else(|| relative::number_word(words, word))?;
+    let hour: u32 = digits.or_else(|| relative::number_word(text, words, at))?;
     let hour = if (1..=6).contains(&hour) {
         hour + 12
     } else {
@@ -104,15 +117,20 @@ pub fn bare_hour(text: &Text, words: &Vocabulary, at: usize) -> Option<(Time, us
     Some((time, at + 1))
 }
 
-fn clock(hour: &str, minutes: &str, half: Option<&str>, end: usize) -> Option<(NaiveTime, usize)> {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Half {
+    Morning,
+    Afternoon,
+}
+
+fn clock(hour: &str, minutes: &str, half: Option<Half>, end: usize) -> Option<(NaiveTime, usize)> {
     let hour: u32 = hour.parse().ok().filter(|_| hour.len() <= 2)?;
     let minutes = minutes.parse().ok()?;
     let (hour, end) = match half {
-        Some("pm" | "p.m") if hour < 12 => (hour + 12, end + 1),
-        Some("pm" | "p.m") => (hour, end + 1),
-        Some("am" | "a.m") if hour == 12 => (0, end + 1),
-        Some("am" | "a.m") => (hour, end + 1),
-        _ => (hour, end),
+        Some(Half::Afternoon) if hour < 12 => (hour + 12, end + 1),
+        Some(Half::Morning) if hour == 12 => (0, end + 1),
+        Some(_) => (hour, end + 1),
+        None => (hour, end),
     };
     // "до 24:00" is the end of the day.
     let time = match (hour, minutes) {

@@ -3,6 +3,7 @@
 use letter_attention::{
     Act, CaseState, ClosedBy, Ledger, Place, ReasonValue, Rule, Standing, Target,
 };
+use letter_core::{Section, SectionKind};
 
 use crate::{
     mail::{HOST, Mail, hour},
@@ -115,4 +116,35 @@ fn an_end_that_was_taken_back_does_not_come_again_with_the_sent_copy() {
         let is_open = world.case_of(&question).state == CaseState::NeedsMe;
         assert_eq!(is_open, is_taken_back);
     }
+}
+
+/// A monitor that matters tells of the end of a fault. Nobody has to look at
+/// it, unless something else stands in the same mail.
+#[test]
+fn a_fault_that_is_over_is_no_news_to_decide_on() {
+    // New text in a web page, and the signature in the plain text.
+    const FOOT: &str = "Change alert contacts: https://host-nord.example/contacts";
+    let place_of = |text: &str| {
+        let world = World::new();
+        world.add_provider("host-nord.example");
+        world.knows(HOST, Standing::Proven, KNOWN);
+        world.deliver(&Mail::new(HOST, hour(0), "Hello", "Your check is set up."));
+        let subject = "Incident #58 resolved: shop.example";
+        let page = format!("{text}\n\n{FOOT}");
+        let mut mail = Mail::new(HOST, hour(5), subject, &page).html(&page);
+        let start = page.len() - FOOT.len();
+        mail.content.alternatives[0].sections = [
+            (SectionKind::Newest, 0, start),
+            (SectionKind::Signature, start, page.len()),
+        ]
+        .map(|(kind, start, end)| Section { kind, start, end })
+        .to_vec();
+        let placement = world.deliver(&mail);
+        (placement.place, placement.alert.is_some())
+    };
+    let end = "Incident resolved automatically\n\nshop.example answers again. The incident lasted 3 \
+               minutes.";
+    assert_eq!(place_of(end), (Place::Ordinary, false));
+    let bill = format!("{end}\n\nYour server will be suspended unless you pay the invoice.");
+    assert_eq!(place_of(&bill), (Place::NeedsMe, true));
 }

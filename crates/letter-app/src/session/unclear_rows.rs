@@ -79,6 +79,18 @@ impl UnclearRow {
         self.reasons.iter().any(is_doubt)
     }
 
+    /// How far down a guess stands among others: what is unlike all earlier mail
+    /// of this sender can be checked, the small reader is often wrong.
+    pub(super) fn guess(&self) -> Option<u8> {
+        let of = |reason: &Reason| match reason.rule {
+            Rule::OddFigure | Rule::NewAddress => Some(0),
+            Rule::SecondOpinion => Some(1),
+            _ => None,
+        };
+        let guesses = self.reasons.iter().filter_map(of);
+        guesses.min().filter(|_| self.is_confirmed())
+    }
+
     /// It asks, quotes something worth a look or is the first of its kind from
     /// a sender that matters.
     pub(super) fn says_something_new(&self) -> bool {

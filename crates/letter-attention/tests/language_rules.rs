@@ -249,6 +249,7 @@ fn languages_are_told_apart_and_foreign_ones_are_not_guessed() {
         ),
         ("OK", Some(Language::English)),
         ("Danke, passt", None),
+        ("Merci, ça marche", None),
     ] {
         assert_eq!(read(plain("", text)).language, expected, "{text}");
     }

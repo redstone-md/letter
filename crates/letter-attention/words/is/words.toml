@@ -1,0 +1,383 @@
+# Icelandic. The notation is explained in `words/README.md`.
+
+# Letter compares words without accents, and "þ" as "th", "ð" as "d".
+[endings]
+# Strong masculine nouns, without and with the article: "samning<m>".
+m = ["ur", "", "i", "s", "ar", "a", "um", "urinn", "inn", "num", "sins", "arnir", "ana", "unum", "anna", "ir", "irnir", "inum"]
+# Strong feminine nouns: "trygging<f>".
+f = ["", "u", "ar", "a", "um", "in", "ina", "inni", "una", "unni", "arinnar", "arnar", "anna", "unum", "ir", "irnar", "innar"]
+# Weak feminine nouns: "þjónust<w>".
+w = ["a", "u", "ur", "na", "um", "an", "una", "unni", "unnar", "urnar", "unum", "nanna"]
+# Neuter nouns: "kort<k>".
+k = ["", "i", "s", "a", "um", "ið", "inu", "sins", "in", "anna", "unum", "ð", "nu"]
+# Participles: "lokað", "lokaður", "lokaðar", "lokaðan". Without "a", which is "á" too.
+p = ["ð", "ður", "ðir", "ðar", "ðan", "ðri", "ðs", "ða", "ði", "ðist", "ðu", "ðust", "st"]
+t = ["t", "tur", "tir", "tar", "tan", "ta", "ti", "tist", "tri", "tust", "tu"]
+d = ["t", "d", "dur", "dir", "dar", "dan", "da", "di", "du", "dri", "um", "ast", "dist"]
+
+[sets]
+
+cut = [
+  "loka<p>", "lokuð", "við lokum", "lokum við", "lokum fyrir", "lokum (aðgang*|reikning*|þjónust*|síð*|vef*|léni*|kort*)", "lokuðum", "lokast", "læs<t>", "læsum", "læsist", "stöðva<p>", "stöðvuð", "stöðvum", "stöðvast",
+  "rofin", "rofinn", "rofið", "rofnar", "rofnaði", "rjúfum", "aftengd", "aftengdur", "aftengt", "aftengjum", "aftengist",
+  "frys<t>", "frystum", "takmarka<p>", "takmörkuð", "takmörkum", "slökk<t>", "slökkvum", "óvirk", "óvirkur", "óvirkt",
+  "gert óvirkt", "gerður óvirkur", "gerð óvirk", "gerum ~ óvirk*", "óvirkja<p>", "óvirkjuð", "bannaður", "tekinn niður",
+  "tekið niður", "tekin niður", "tekinn úr sambandi", "tekið úr sambandi", "tekin úr sambandi", "tökum ~ niður", "tökum niður",
+  "sett á bið", "settur á bið", "sett í bið", "hindraður", "hindruð", "hindrað", "skrúfað fyrir", "skrúfum fyrir", "blokkera<p>",
+  "blokkeruð", "liggur niðri", "liggja niðri", "lá niðri", "legið niðri", "dettur út", "datt út", "dottið út", "dottin út",
+  "tökum ~ úr sambandi", "(tekinn|tekin|tekið) ~ úr sambandi",
+]
+cutting = [
+  "loka", "lokun", "lokunar", "lokuninni", "lokunina", "lokunin", "læsa", "læsing", "læsingu", "læsingar", "stöðva", "stöðvun",
+  "stöðvunar", "stöðvunin", "rjúfa", "rof", "rofi", "rofs", "aftengja", "aftenging", "aftengingu", "aftengingar", "frysta",
+  "frysting", "frystingu", "frystingar", "takmarka", "takmörkun", "slökkva", "rafmagnslokun", "þjónustulokun", "aðgangslokun",
+]
+ended = [
+  "eytt", "eyddur", "eydd", "eyðum", "eyðast", "eyðist", "eyddist", "sagt upp", "sögð upp", "sagður upp", "segjum upp",
+  "segjum ~ upp", "segi upp", "segi ~ upp", "rift", "riftum", "fellur niður", "falla niður", "féll niður", "féllu niður",
+  "fallið niður", "fallin niður", "felldur niður", "felld niður", "fellt niður", "fellum niður", "fellum ~ niður", "niðurfelld",
+  "niðurfelldur", "niðurfellt", "afturkalla<p>", "afturkölluð", "afturköllum", "afbóka<p>", "afbókuð", "afbókum", "hætt við",
+  "hættum við", "ógil<d>", "ógildist", "ógildum", "fjarlæg<d>", "fjarlægður", "fjarlægð", "fjarlægðar", "fjarlægjum",
+  "afskrá<p>", "afskráður", "aflýs<t>", "aflýsum", "hafna<p>", "hafnað", "höfnum", "synja<p>", "synjað", "synjum", "glatast",
+  "tapast", "glatað", "glötuð", "hverfa", "hverfur", "afmá<p>", "tæmd", "tæmdur", "tæmt", "lögð niður", "lagt niður",
+  "lagður niður", "leggjum niður", "slitið", "slítum",
+  "verður hætt", "verða hætt", "hætt verður", "hætt hefur verið",
+]
+ending = [
+  "eyða", "eyðing", "eyðingu", "eyðingar", "uppsögn", "uppsögnin", "uppsagnar", "uppsögnina", "segja upp", "segja ~ upp",
+  "rifta", "riftun", "riftunar", "niðurfelling", "niðurfellingu", "niðurfellingar", "fella niður", "fella ~ niður", "afturkalla",
+  "afturköllun", "afturköllunar", "afbóka", "afbókun", "afbókunar", "ógilda", "ógilding", "ógildingu", "fjarlægja", "útburður",
+  "útburði", "útburðar", "synja", "synjun", "höfnun", "leggja niður",
+]
+# What the reader has and can lose. "Reikningur" is an account and a bill.
+thing = [
+  "reikning<m>", "*reikningur", "*reikningi", "*reikningnum", "*reikninginn", "*reikningurinn", "aðgang<m>", "aðgangs",
+  "aðgangsins", "aðganginum", "notandaaðgang<m>", "netaðgang<m>", "þjónust<w>", "*þjónusta", "*þjónustan", "*þjónustu",
+  "*þjónustunni", "*þjónustuna", "netþjón<m>", "netþjónn", "netþjónninn", "netþjóninum", "vefþjón<m>", "vefþjónn", "sýndarþjón<m>",
+  "sýndarþjónn", "þjónn", "þjónninn", "þjóninum", "þjóninn", "þjón", "vps", "vél", "vélin", "vélina", "vélinni", "sýndarvél*",
+  "hýsing<f>", "vefhýsing<f>", "lén<k>", "léninu", "vef<m>", "vefurinn", "vefinn", "vefnum", "vefsíð<w>", "vefsvæði<k>",
+  "heimasíð<w>", "vefverslun<f>", "síðan þín", "síðunni þinni", "síðuna þína", "áskrift<f>", "*áskrift", "*áskriftin", "samning<m>",
+  "*samningur", "*samningi", "*samningnum", "*samninginn", "*samningurinn", "leigusamning<m>", "kort<k>", "*kort", "*kortið",
+  "*kortinu", "*korti", "trygging<f>", "*trygging", "*tryggingin", "*tryggingu", "*tryggingunni", "*tryggingar", "tryggingavernd<f>",
+  "rafmagn<k>", "rafmagnið", "hiti", "hitann", "hitinn", "heita vatnið", "heitt vatn", "heitu vatni", "kalda vatnið", "vatn<k>",
+  "vatnið", "sími", "síma", "síminn", "símanum", "símann", "símanúmer<k>", "númer<k>", "númerið", "nettenging<f>", "tenging<f>",
+  "netið", "netinu", "internetið", "internetinu", "tölvupóst<m>", "pósthólf<k>", "póstfang<k>", "netfang<k>", "netfangið",
+  "gögn", "gögnum", "gögnin", "gögnunum", "gagna", "skrár", "skrám", "skrárnar", "skránum", "afrit<k>", "öryggisafrit<k>",
+  "gagnagrunn<m>", "skírteini<k>", "*skírteini", "*skírteinið", "*skírteininu", "ssl skírteini*", "leyfi<k>", "*leyfi", "*leyfið",
+  "*leyfinu", "aðild<f>", "félagsaðild<f>", "bætur", "bótum", "bæturnar", "*bætur", "*bótum", "greiðslur þínar", "styrk<m>",
+  "styrkurinn", "íbúð<f>", "íbúðinni", "húsnæði<k>", "húsnæðið", "leigu<k>", "leigan", "ip", "ip tal<k>", "ip tölu", "ip talan",
+  "ip tölunni", "ip tala", "vistfang<k>", "geymslupláss<k>", "geymslurými<k>", "diskpláss<k>", "app", "appið", "smáforrit<k>",
+  "verkefni<k>", "lykil<m>", "lykill", "lykillinn", "lyklar", "prófíl<m>", "kennitala", "heimild<f>", "yfirdrátt<m>",
+  "yfirdráttarheimild<f>", "lán<k>", "lánið", "láninu", "leikskólapláss<k>", "leikskólaplássið", "ráðningarsamning<m>", "starf þitt",
+  "starfi þínu", "port", "gátt", "gáttin", "innskráning þín", "rafræn skilríki", "rafrænu skilríkin", "auðkenni<k>", "skilríkin",
+  "kjallari", "kjallarann", "kjallarinn", "kjallaranum", "geymsl<w>", "geymsluna", "geymslan", "bílastæði<k>", "bílastæðið", "atvinnuhúsnæði*", "vinnustof<w>", "netbankinn", "netbankanum", "þjóninum þínum",
+]
+dated = [
+  "{thing}", "vegabréf<k>", "vegabréfið", "ökuskírteini<k>", "nafnskírteini<k>", "lykilorð<k>", "lykilorðið", "ábyrgð<f>", "ábyrgðin",
+  "frest<m>", "fresturinn", "*frestur", "*fresturinn", "gildistím<w>", "gildistíminn", "gildistími", "prufutímabil<k>",
+  "reynslutímabil<k>", "prufuáskrift<f>", "umboð<k>", "umboðið", "dvalarleyfi<k>", "atvinnuleyfi<k>", "vegabréfsáritun",
+  "lyfseðil<m>", "lyfseðill", "lyfseðillinn", "tilvísun<f>", "skoðun<f>", "skoðunin", "aðalskoðun", "gjafabréf<k>", "gjafabréfið",
+  "bókun<f>", "bókunin", "vottorð<k>", "vottorðið", "tímabil<k>", "samningstím<w>", "samningstíminn", "tilboð okkar", "inneign<f>",
+  "inneignin",
+]
+bill = [
+  "reikning<m>", "*reikningur", "*reikningi", "*reikningurinn", "greiðsl<w>", "*greiðsla", "*greiðslu", "*greiðslan", "kraf<w>", "kröfu",
+  "kröfur", "kröfuna", "krafan", "kröfunni", "skuld<f>", "skuldin", "skuldina", "gjald<k>", "gjöld", "gjöldin", "gjaldið", "*gjald",
+  "*gjaldið", "*gjöld", "*gjöldin", "leig<w>", "húsaleig<w>", "upphæð<f>", "upphæðin", "fjárhæð<f>", "fjárhæðin", "afborgun<f>",
+  "afborgunin", "iðgjald<k>", "iðgjöld", "sekt<f>", "eftirstöðvar", "eftirstöðva", "eftirstöðvum", "staðan", "skatt<m>", "skattur",
+  "skattar", "*skattur", "*skatt", "*skatta", "peninga*", "peningar", "peningana", "tryggingarfé", "innborgun<f>", "staðfestingargjald<k>",
+  "útsvar", "vextir", "hússjóð<m>", "hússjóðurinn",
+]
+# "Vinsamlegast greiðið": to several and politely, then the infinitive.
+act = [
+  "greiðið", "greiða", "borgið", "borga", "millifærið", "millifæra", "leggið inn", "leggja inn", "sendið", "senda", "svarið", "svara",
+  "skilið", "skila", "staðfestið", "staðfesta", "undirritið", "undirrita", "skrifið", "skrifa", "fyllið", "fylla", "látið", "láta",
+  "hringið", "hringja", "hafið samband", "hafa samband", "hafið", "tilkynnið", "tilkynna", "endurnýið", "endurnýja", "uppfærið",
+  "uppfæra", "skráið", "skrá", "skráið ykkur", "skrá þig", "skrá sig", "skrá ykkur", "bókið", "bóka", "pantið", "panta", "veljið",
+  "velja", "sækið", "sækja", "komið", "koma", "mætið", "mæta", "takið", "taka", "skoðið", "skoða", "lesið", "lesa", "gerið", "gera",
+  "breytið", "breyta", "lagfærið", "lagfæra", "leiðréttið", "leiðrétta", "fjarlægið", "eyðið", "athugið hvort", "athuga", "kannið",
+  "kanna", "gangið", "ganga frá", "ganga úr skugga", "tryggið", "tryggja", "setjið", "setja", "opnið", "opna", "hlaðið", "hlaða",
+  "bregðist", "bregðast", "upplýsið", "upplýsa", "gefið", "gefa", "segið", "segja", "ákveðið", "ákveða", "samþykkið", "samþykkja",
+  "hafnið", "afhendið", "afhenda", "framvísið", "framvísa", "leggið fram", "leggja fram", "færið", "færa", "flytjið", "losið", "losa",
+  "rýmið", "rýma", "tæmið", "tæma", "hjálpið", "hjálpa", "kaupið", "kaupa", "passið", "passa", "munið", "muna", "skiptið", "skipta",
+  "verið", "vera", "mæla", "lesið af", "auðkenna", "auðkennið", "ljúka", "ljúkið", "klára", "klárið", "útvega", "útvegið", "bæta",
+  "bætið", "leysa", "sinna", "semja", "skýra", "skýrið", "prenta", "endurræsið", "endurræsa", "kjósa", "ræða", "lána", "redda",
+  "koma við", "kíkja", "kíkið", "áframsenda", "áframsendið", "kvitta", "kvittið", "sækja um", "andmæla", "stöðvið", "hætta",
+]
+# The same said to one person: "sendu mér", "geturðu sent".
+do = [
+  "greiddu", "borgaðu", "millifærðu", "leggðu", "sendu", "svaraðu", "skilaðu", "staðfestu", "undirritaðu", "skrifaðu", "fylltu",
+  "láttu", "hringdu", "hafðu samband", "hafðu", "tilkynntu", "endurnýjaðu", "uppfærðu", "skráðu", "skráðu þig", "bókaðu", "pantaðu",
+  "veldu", "sæktu", "náðu í", "komdu", "mættu", "taktu", "skoðaðu", "lestu", "gerðu", "breyttu", "lagaðu", "lagfærðu", "leiðréttu",
+  "fjarlægðu", "eyddu", "athugaðu hvort", "athugaðu", "kannaðu", "gakktu", "tryggðu", "settu", "opnaðu", "hladdu", "bregstu", "gefðu",
+  "segðu", "ákveddu", "samþykktu", "framvísaðu", "færðu inn", "færðu mér", "losaðu", "tæmdu", "hjálpaðu", "keyptu", "kauptu",
+  "passaðu", "mundu", "mundu eftir", "skiptu", "vertu", "auðkenndu", "ljúktu", "kláraðu", "útvegaðu", "bættu", "leystu", "endurræstu",
+  "kíktu", "reddaðu", "tékkaðu", "kvittaðu", "geymdu", "hentu", "finndu", "bjargaðu", "áframsendu", "tilgreindu", "stöðvaðu",
+]
+paper = [
+  "undirskrift<f>", "undirritun<f>", "undirritað*", "undirrituð*", "eyðublað<k>", "eyðublaðið", "eyðublaði", "eyðublöð", "umsókn<f>",
+  "umsóknin", "gögn", "gögnum", "gögnin", "fylgigögn", "fylgigögnum", "vottorð<k>", "*vottorð", "*vottorðið", "skjal", "skjöl", "skjalið",
+  "skjölum", "skjölin", "svar<k>", "svarið þitt", "svari", "svör", "staðfesting<f>", "samþykki<k>", "samþykkis", "leyfi<k>", "skýring<f>",
+  "skýringar", "skýringum", "skýrsl<w>", "*skýrsla", "*skýrslu", "*skýrslan", "framtal<k>", "skattframtal<k>", "afrit<k>", "kvittun<f>",
+  "kvittanir", "kvittunum", "álestur", "álestri", "mælaálestur", "mælisstað*", "samning<m>", "greiðsl<w>", "ákvörðun<f>", "umsögn<f>",
+  "athugasemd<f>", "umboð<k>", "upplýsing<f>", "reikningsnúmer<k>", "kennitöl<w>", "tímaskýrsl<w>", "tilboð<k>", "heimild<f>", "skráning<f>",
+  "skil", "skilum", "einkunn", "ársreikning<m>", "myndir", "mynd",
+]
+case = [
+  "beiðni", "beiðnin", "beiðnina", "beiðninni", "þjónustubeiðni*", "verkbeiðni*", "mál", "málið", "málinu", "máli", "erindi", "erindið",
+  "erindinu", "fyrirspurn<f>", "fyrirspurnin", "kvörtun<f>", "kvörtunin", "kæran", "atvik", "atvikið", "ticket", "bilanatilkynning<f>",
+  "verkbeiðnin", "miði", "miðinn", "miðanum",
+]
+form = [
+  "eyðublað*", "eyðublaði*", "form", "formi", "formið", "forminu", "mínum síðum", "mínar síður", "þjónustugátt*", "þjónustuvef*",
+  "ísland.is", "gáttinni", "gátt", "netbanka*", "netbankanum", "heimabank*", "appinu", "app", "mentor", "innu", "þjónustuvefnum", "vefnum okkar",
+  "stjórnborð*", "kerfinu", "heilsuver*", "heilsuveru", "vefgátt*", "skattur.is", "þjónustusíð*", "skráningarform*",
+]
+job = [
+  "afritun", "afritunin", "afritunar", "öryggisafritun*", "öryggisafrit*", "backup*", "verk", "verkið", "keyrsla", "keyrslan", "uppfærsla",
+  "uppfærslan", "innflutningur", "útflutningur", "samstilling", "samstillingin", "build", "deploy*", "endurheimt", "skrift*", "millifærslan",
+]
+matter = [
+  "umsókn<f>", "umsóknin", "tími", "tíminn", "tímann", "tímanum", "tímabókun<f>", "pöntun<f>", "pöntunin", "bókun<f>", "bókunin", "borðapöntun*",
+  "flug", "flugi", "flugið", "fluginu", "ferð<f>", "ferðin", "pláss<k>", "plássið", "sæti<k>", "sætið", "herbergi<k>", "herbergið", "útborgun<f>",
+  "útgreiðsl<w>", "viðtal<k>", "viðtalið", "skráning<f>", "skráningin", "kröfugerð", "gisting<f>",
+]
+gone = [
+  "mistókst", "misheppnaðist", "misheppnuð", "misheppnast", "tókst ekki", "tókust ekki", "brást", "féll", "hrundi", "kláraðist ekki",
+  "lauk ekki", "stöðvaðist", "fór ekki í gegn", "gekk ekki", "ekki tekist",
+]
+runs_out = [
+  "rennur út", "renna út", "rann út", "runnu út", "runnið út", "runnin út", "runninn út", "útrunnin", "útrunninn", "útrunnið", "útrunnar",
+  "rennur ~ út", "lýkur", "lauk", "er lokið", "fyrnist", "fyrnast", "fyrnd", "fellur úr gildi", "falla úr gildi", "féll úr gildi",
+  "fallið úr gildi", "úr gildi", "að renna út", "klárast", "kláraðist", "gengur út",
+]
+
+[words]
+suspended = [
+  "{thing} ~~ {cut}", "{cut} ~ {thing}", "{cutting} ~ {thing}", "{thing} ~~ {cutting}", "(annars|ella|að öðrum kosti|að þeim tíma liðnum|eftir það|þá) ~~ {cut}", "(neyðumst|neyðist|verðum|áskiljum|gætum|þurfum|kemur) ~~ {cutting}", "við ({cut}) ~ {thing}", "^ (honum|henni|því|þeim) ~ {cut}",
+  "(forðast|komast hjá|koma í veg fyrir|afstýra|viðvörun um|tilkynning um|hætta á) ~ {cutting}", "{cutting} ~ (yfirvofandi|vofir yfir|boðuð)", "(lokunarviðvörun*|lokunartilkynning*|lokunaraðgerð*|rafmagnsleysi*|vatnsleysi*|heitavatnsleysi*|lokunarbréf*|lokað verður fyrir)", "lokað ~ fyrir ~ {thing}", "(lokum|lokuðum|loka) ~ fyrir ~",
+  "{thing} ~~ (ekki|ekki lengur|óaðgengileg*|ótiltæk*) ~ (aðgengileg*|tiltæk*|virk*|í boði|í gangi|svarar|svara|virkar|virka|opnast|hlaðast|nothæf*|næst)", "{thing} ~ (er|eru|var|liggur|fór|datt)? ~ (niðri|bilað|bilaður|biluð|bilaði|í ólagi|óaðgengileg*|ótiltæk*|úti|sambandslaus*|óvirk*)",
+  "(getur|geta|get|getum|getið|gat|kemst|kemur) (þú|þið|enginn|viðskiptavinir|notendur|við|ég)? (ekki|ekki lengur|enginn) ~ (skráð|skrá|notað|greitt|pantað|keypt|sent|móttekið|tekið við|komist|nálgast|innskráð|ferðast|ekið)", "(viðskiptavinir|notendur|gestir|enginn) ~~ (geta ekki|getur|komast ekki|kemst) ~", "(missir|missið|missa|misst|tapar|tapið|tapa) ~~ (aðgang*|rétt*|{thing})", "(síðan|vefurinn|vefverslunin|búðin|netverslunin|kerfið|forritið|greiðslusíðan) ~ (er niðri|liggur niðri|virkar ekki|hrundi|opnast ekki|er biluð|er bilað|er bilaður|niðri|bilaði)",
+  "(ekkert|án|enginn|engin) (heitt vatn|rafmagn|vatn|hita|hiti|heits vatns|rafmagns|vatns|nettenging|netsamband|tryggingaverndar)", "(rafmagnslaust|vatnslaust|heitavatnslaust|netlaust|sambandslaust|straumlaust|hitalaust)", "{job} ~~ {gone}", "{gone} ~ {job}", "(diskpláss|diskur|diskurinn|geymslupláss*|pósthólf*|kvóti*|kvótinn|minni|gagnamagn*) ~~ (fullt|fullur|full|að fyllast|fyllist|á þrotum|búið|búinn|uppurið|farið yfir|klárast)", "(afhending|afgreiðsla|þjónusta|greiðslur|útgreiðslur|sending*) ~ {cut}", "ótryggð*",
+  "(vatn*|vatnið|vatnsins|rafmagn*|hitinn|hitann|heita vatnið) ~ (tekið|tekin|tekinn) af", "(svarar ekki|virkar ekki|hefur verið niðri|niðri) (í|síðan)? ~ (mínút*|klukkustund*|klukkutím*)",
+  "(tökum|tekin|tekinn|tekið) ~ {thing} ~ (úr sambandi|niður)",
+  "(vefverslun*|netverslun*|kassinn|posinn|verslunin|greiðslusíð*) ~~ (tekur|taka|virkar|virka) ekki",
+  "(síðan|vefurinn|kerfið|gáttin|appið) ~ (er|var) ~ ekki ~ aðgengileg*",
+]
+closed = [
+  "{thing} ~~ {ended}", "{ended} ~ {thing}", "{ending} ~ {thing}", "{thing} ~~ {ending}", "{matter} ~~ {ended}", "{ended} ~ {matter}", "(annars|ella|að öðrum kosti|að þeim tíma liðnum|eftir það|þá) ~~ {ended}", "(neyðumst|neyðist|verðum|áskiljum|gætum|þurfum|kemur) ~~ {ending}", "^ (honum|henni|því|þeim|hann|hún|það) ~ {ended}",
+  "(forðast|komast hjá|koma í veg fyrir|afstýra|viðvörun um|tilkynning um|hætta á) ~ {ending}", "(varanlega|endanlega|óafturkræft|fyrir fullt og allt) ~ ({ended}|{cut})", "({ended}|{cut}) ~ (varanlega|endanlega|óafturkræft|fyrir fullt og allt)", "(uppsagnarbréf*|uppsagnarfrest*|riftunartilkynning*|útburðarkraf*|útburðarbeiðni*|uppsögn ~ (samning*|leigu*|starf*|ráðning*))",
+  "(samningur|samningurinn|leigusamningur|leigusamningurinn|samningi) ~~ ekki ~ (endurnýj*|framlengd*)", "(endurnýjum|framlengjum) ekki ~", "(getum|get|viljum|vil|munum|verður|hægt) ~ ekki ~ (framlengt|framlengja|endurnýjað|endurnýja) ~", "(getum|get|viljum|munum) ekki ~ (framlengt|framlengja|endurnýjað|endurnýja)", "(samning*|leigusamning*) ~~ ekki ~ (framlengt|framlengja|endurnýjað|endurnýja)", "(látum|látið|bjóðum|boðið|boðin|gefum|leigjum|seljum|fer|úthlutað|úthlutum|seld*|leigð*) ~~ (næsta|næstu|öðrum|annarri|öðru|einhverjum öðrum|til annarra)", "(annars|þá) ~ (spyr|tek|fæ|finn|tökum|fáum|býð|læt|bjóðum) ~ (annan|einhvern annan|næsta|einhverjum öðrum|öðrum|aðra)",
+  "(missir|missið|missa|misst|tapar|tapið|tapa) ~~ (tímann|tímanum|pláss*|sæti*|bókun*|innborgun*|tryggingarfé*|númer*|gögn*|léni*|rétt*|peninga*)", "(endursend|endursent|endursendur|endursendum|send til baka|sendur til baka|sent til baka|send aftur) ~", "(gjaldþrot*|gjaldþrota*|þrotabú*|skiptastjór*|greiðslustöðvun*)", "{matter} ~ (hafnað|synjað|ekki samþykkt|ekki verið samþykkt)", "(synjun|höfnun) ~ (umsókn*|um|á)", "(höfum|hef|var|hefur verið) (ákveðið|ákveðin) ~ ekki ~", "(fluginu|flugi|flugið|ferðinni|ferð|siglingu) ~~ (aflýst|frestað|seinkað|seinkar|fellur niður)",
+  "(húsið|íbúðin|íbúðina|húsnæðið|kjallarinn|kjallarann|bústaðurinn|bústaðinn|fasteignin) ~~ (seld*|selja|sölu|kaupand*|til eigin nota|flytja inn)", "(nýr eigandi|nýir eigendur|nýjum eiganda) ~", "(þarf|þurfum|tökum|tek) ~~ (til eigin nota|sjálf á|sjálfur á|fyrir sjálfa mig|fyrir okkur sjálf)", "(segja|segi|segjum) ~ (samning*|leigu*) ~ upp",
+  "(þér|ykkur) ~ sagt upp ~",
+  "(segir|sögðu|sagði) upp ~", "(riftir|segir ~ upp) ~ {thing}", "(bíll*|bílnum|bíllinn|bílinn|ökutæk*|bifreið*) ~~ (dreginn|dregin|dregið|fjarlægð*|fjarlægt|förgun|kyrrsett*)",
+  "(fellur|falla|fellum) ~~ (flug*|ferð*) ~~ niður", "(flug*|ferjan|rútan|lestin) ~~ (fer ekki|fara ekki|aflýst)", "(útgáf*|vefþjónust*|api|viðmót*) ~~ (hverfur|hverfa|hættir|lokað|leggst af)", "(hætta|hættir) ~ að virka", "(íbúð*|húsnæð*|kjallar*|geymsl*|herberg*) ~ (þarf|verður|skal) ~ vera (tóm|tómt|tómur|laus|laust)",
+  "(getum|get|gátum|hægt|unnt) ~ ekki ~ (samþykkt|samþykkja|orðið við) ~ (umsókn*|beiðni*|kröf*)", "(umsókn*|beiðni*) ~~ ekki ~ (samþykkt|samþykkja)",
+]
+expires = [
+  "{dated} ~~ {runs_out}", "{runs_out} ~ {dated}", "(gildistím*|gildistíminn) ~~ (lýkur|rennur út|er til)", "ekki (lengur|lengur í)? (gild*|í gildi|studd*)", "(gildir|gilda) (aðeins|einungis|bara) (til|út)", "(síðasti gildisdagur|gildislok|lokadagur|lokadagsetning|gildir til)", "(tímabært|tími til|kominn tími) ~ (endurnýja|að endurnýja|skipta)", "(þarf|þarfnast) ~ (endurnýjunar|endurnýja) ~", "(stuðningi|stuðningur|viðhaldi) ~ (lýkur|hætt|hættir)", "{thing} ~ (gildir|gildi) til",
+]
+abuse = [
+  "(misnotkun*|misnotuð|misnotað*|abuse)", "(vefveið*|spilliforrit*|óværa|óværu|ruslpóst*|árás*|netárás*|portskönn*|botnet*|skönnun*) ~~ (frá|af|á) ~ (netþjón*|þjón*|þín*|ykkar|ip|vistfang*|léni*|vefn*|síð*|reikning*)", "(netþjón*|þjón*|ip tal*|ip tölu|vef*|léni*|síð*|reikning*|tölv*) ~ (þín*|ykkar|þinn*) ~~ (ruslpóst*|árás*|spilliforrit*|óvær*|vefveið*|skann*)", "{thing} ~~ (hökkuð|hakkað*|hakkaður|brotist inn|í hættu|sýkt*|smituð|smitað*|smitaður|lekið)",
+  "(höfundarrétt*|höfundaréttar*|vörumerkja*|höfundarréttarbrot*)", "(brýtur|brjóta|brotið|brutu|braut|brot|brots|brotum|í bága) ~~ (skilmál*|regl*|samning*|húsregl*|lög|lögum|notkunarskilmál*|gegn|við)", "(skilmálabrot*|húsreglubrot*|reglubrot*)", "(ólögleg*|óheimil*|ólögmæt*|óviðeigandi) ~ (efni*|notkun*|starfsemi*|birting*|dreifing*|afnot*)", "(kvörtun|kvartanir|kvörtunum|kvartað|kvartað er) ~~ (yfir|undan|vegna|um) ~ (þér|ykkur|þín*|ykkar|hávað*|ónæði*|íbúð*)", "(ónæði|hávaða|hávaði) ~ (frá|úr|af) ~ (íbúð*|þér|ykkur|þinni)",
+  "(reynt|reyndi|reyndu) ~~ (kortinu|kortið|aðgangi*|aðganginn|reikningi|reikningnum) (þínu|þitt|þínum|þinn)",
+]
+legal = [
+  "(héraðsdóm*|landsrétt*|hæstarétt*|dómsmál*|dómstól*|dómkvaðning*|dómsátt*|fyrir dóm|fyrir dómi|gerðardóm*|kærunefnd*)", "(fjárnám*|nauðungarsal*|nauðungarsöl*|nauðungaruppboð*|aðför*|aðfararbeiðni*|kyrrsetning*|löginnheimt*|lögheimt*|milliinnheimt*|innheimtuviðvörun*|innheimtubréf*|innheimtufyrirtæk*|innheimtuaðgerð*|frekari innheimt*|innheimtukostnað*|vanskilaskrá*|vanskilaskráning*|greiðsluáskorun*)",
+  "(stefna|stefnt|stefnu|stefnan|stefnumál*) ~~ (dóm*|dómi|þingfest*|greiðslu|birt*)", "(birting stefnu|birt stefna|stefnubirting*|stefnuvott*)", "(sekt|sektar*|sektin|sektina|sektir|stjórnvaldssekt*|dagsekt*|stöðubrot*|stöðugjald*|stöðumælasekt*|aukastöðugj*|vangreiðslugjald*|sviptingu|hraðasekt*|álag vegna|bílastæðasekt*|stöðvunarbrot*|févíti*)", "(ákær*|kærð*|lögreglurannsókn*|skýrslutök*|skýrslutaka|skýrslugjöf|sakamál*|kvaðning*|boðun ~ skýrslu*|lögreglustjór*)",
+  "(lagaleg*|lögfræðileg*|réttarfarsleg*) ~ (aðgerð*|úrræð*|afleiðing*|innheimt*)", "(umbjóðand*|umbj m|skjólstæðing*)", "(lögmann*|lögmaður|lögmenn*|lögfræðing*|lögmannsstof*) ~~ (fyrir hönd|innheimt*|krefst|krefj*|afhent|send*|til|falið|málið|hafa samband|bréf)", "(málið|kröfuna|krafan|kröfunni|máli) ~~ (til lögfræðings|til lögmanns|í lögfræðiinnheimtu|í innheimtu|til innheimtu|fyrir dómstóla|til lögreglu|fyrir dóm)", "(skattrannsókn*|skatteftirlit*|endurákvörðun*|áætlun* ~ skatt*|vinnueftirlit*|heilbrigðiseftirlit*|eftirlitsheimsókn*|álagningu skatta)",
+  "(andmælarétt*|andmælafrest*|andmælum|áminningarbréf*|skrifleg áminning|skriflega áminningu|fyrirhuguð áminning)", "(skaðabót*|skaðabótakraf*|skaðabótakröf*|bótakraf*|bótakröf*|lögbann*)",
+  "(kæra|kæru|kæran|kæruna) ~ (til lögreglu|hefur|verið|á hendur|vegna|lögð|hjá)", "(skila|leggja|senda) ~ (kæru|kærunni)",
+  "mál* ~ (höfðað|höfða) ~", "(höfðað|höfða|höfðar) ~ mál",
+  "(skráð|skráður|skráning) ~ vanskilaskrá*",
+]
+overdue = [
+  "(greiðsluáminning*|innheimtuviðvörun*|ítrekun*|ítrekað|vanskil|vanskilum|vanskila|vanskilagjald*|dráttarvext*|dráttarvöxtum|dráttarvaxta|gjaldfallin*|gjaldfallið|gjaldfellt|gjaldfelld|áminning um greiðslu|vangoldin*|vangoldið|vangreidd*|vangreitt|húsaleiguskuld*)", "(ógreidd*|ógreitt|ógreiddur|ógreiddir|ógreiddar|útistandandi|óuppgert|óuppgerð|opinn|opinna) ~ {bill}", "{bill} ~~ (ógreidd*|ógreitt|ógreiddur|útistandandi|í vanskilum|fallin á eindaga|fallinn á eindaga|óuppgert|ekki verið greidd*|ekki greidd*|ekki borist|fallin í gjalddaga)", "(komin|kominn|komið|fallin|fallinn|fallið|farinn|farin) (á|yfir|fram yfir) (eindaga|gjalddaga)", "(eindagi|gjalddagi) ~ (var|er liðinn|liðinn)",
+  "(höfum|hef|hefur|hafa|erum|er) (við|ég|enn|þó)? ~ (ekki|engin|engan|ekkert|enn ekki) ~ (fengið|móttekið|borist|heyrt|séð|skilað|greitt|greidd|undirritað|svarað|skilað sér|komið|staðfest|skráð)", "(ekki|enn ekki|hvorki) (enn|ennþá)? (borist|fengið|móttekið|skilað sér|heyrt|verið greitt|verið greidd*|verið skilað|verið undirrit*|verið sótt*|svarað|séð)", "(ekkert|engin|enginn) ~ (borist|heyrt frá|svar|greiðsla)", "(vantar|vantar okkur|vantar enn|vantar ennþá) ~ ({paper}|{bill})", "(bíð|bíðum) (enn|ennþá|ennþá|áfram) ~", "(önnur|þriðja|fjórða|síðasta|loka|2|3) (áminning|ítrekun|viðvörun|aðvörun|tilkynning)", "(lokaviðvörun*|lokaaðvörun*|lokaáminning*|lokaítrekun*)",
+  "(þú|þið) ~ (skuldar|skuldið)", "(skuldar|skuldið) ~ (mér|okkur)", "(í|öðru|þriðja|annað|fjórða) (annað|þriðja|fjórða)? sinn* (sem|sinn)", "(skuldin|skuldina|skuld þín|heildarskuld*|skuldastað*)", "(minnum|minni) aftur ~", "(enn|ennþá) (ógreitt|ógreidd*|óundirrit*|óskilað|ósvarað|ósótt)",
+  "(endurkraf*|endurkröf*|endurkrefj*|endurkref*|ofgreidd*|ofgreiðsl*|ofgreitt)", "krafin* ~ endurgreiðsl*",
+  "{bill} ~ ekki (enn|enn þá|ennþá)? (komin|kominn|komið|skilað sér)",
+]
+payment_failed = [
+  "({bill}|skuldfærsl*|boðgreiðsl*|beingreiðsl*|kortagreiðsl*|kort|kortið|millifærsl*|færsl*|korti*) ~~ (mistókst|misheppnaðist|misheppnuð*|hafnað|tókst ekki|gekk ekki|fór ekki í gegn|ekki í gegn|endursend|bakfærð*|brást|synjað|ekki heimiluð)", "(misheppnuð*|misheppnað*|mistókst) ~ ({bill}|skuldfær*|boðgreið*)", "(gátum|gat|getum|var|tókst|reyndist|hægt) ~ (ekki|ekki hægt|ekki unnt|ekki mögulegt) ~ (að)? ~ (skuldfæra|skuldfært|rukka|rukkað|greiða út|greitt út|innheimta|innheimt|gjaldfæra|gjaldfært|draga|dregið|taka út|bakfæra)",
+  "(ekki|ónóg|ófullnægjandi) ~ (næg innistæða|innistæða|innstæða|næg inneign|næg heimild|innistæðu)", "(kort|kortið|kreditkort*|greiðslukort*|debetkort*|iban|reikningsnúmer*|greiðsluupplýsingar*) ~~ (útrunnið|rennur út|runnið út|ógilt|ekki gilt|rangt|rangar|röng|virkar ekki|hafnað)", "(vandamál|villa|vandræði) ~ (greiðslu*|kort*|skuldfærsl*|við greiðslu)", "(innistæðulaus*|greiðslufall*|höfnuð greiðsla)",
+]
+demand = [
+  "(þú|þið|þér|leigjandi|umsækjandi|foreldrar|allir) (þarft|þarf|þurfið|verður|verðið|ber|átt|eigið|skalt|skuluð|skulu|þurfa|verða) ~ {act}", "(þarft|þurfið|þarf|verður|verðið|skalt|skuluð|ber) (þú|þið|þér|ykkur|að) ~~ {act}", "(þarf|verður|verða|þurfa|ber|skal|skulu) (að)? ~ (greiða|skila|undirrita|svara|staðfesta|senda|endurnýja|sækja|leiðrétta|fjarlægja|vera|berast|liggja fyrir|tilkynna|framvísa|mæta|skrá|rýma|bregðast|uppfæra|ganga frá|losa|bæta úr)", "(nauðsynlegt|mikilvægt|áríðandi|brýnt|skylt|skylda|tilskilið) ~ (að|er)",
+  "(okkur|mig|mér|við|ég) ~ (vantar|vantaði|þurfum|þurfa|þarf|krefjumst|krefst|förum fram á|fer fram á|óskum eftir|óska eftir) ~", "(vantar|vantaði) (okkur|mig|enn|ennþá|enn þá|bara)? ~", "(þess er|er) (krafist|óskað|vænst) ~", "(krafist er|krefjumst|förum fram á|gerð er krafa|gerum kröfu) ~", "(krefst|þarfnast) ~ (athygli|viðbragða|svars|staðfestingar|undirskriftar|aðgerða|samþykkis|þinna*|þín*|úrbóta)", "(aðgerða|viðbragða|svars|staðfestingar|undirskriftar|úrbóta|samþykkis) ~ (er)? ~ (þörf|krafist|óskað|þarfnast|beðið)", "(þörf er á|þörf á) ~",
+  "(annars|ella|að öðrum kosti|fyrr en|áður en við|að öðrum) ~~ (verður|verðum|neyðumst|getum|get|bætist|bætast|fellur|þarf|fer|missir|er|leggjast|má|getur|áskiljum|sendum|þurfum)", "(ef|hafi|berist|verði) ~~ (ekki|engin|ekkert) ~~ (svarar|svarið|greiðir|greiðið|greitt|greidd|greidd*|berst|berast|borist|skilað|skilar|skilið|heyri*|heyrum|sinnt|bregst|bregðist|endurnýj*|staðfest*|undirrit*|sótt|gert|sækir|mætir|uppfær*|lagfær*|fjarlæg*|skráð*|tilkynn*|gerist|fæ|fáum)", "(síðasti|lokadagur|seinasti) ~ (dagur|greiðsludagur|skiladagur|skráningardagur|til|séns)", "(frestur|frest|fresturinn|skilafrest*|umsóknarfrest*|greiðslufrest*|svarfrest*|kærufrest*|skráningarfrest*|lokafrest*|skiladag*|eindagi|eindaga|eindaginn|gjalddagi|gjalddaga|gjalddaginn)", "(til greiðslu|greiðist|greiðast|skilist|óskast greidd*|óskast skilað|óskast)", "(þú|þið) (hefur|hafið) ~ (daga|frest|tíma|klukkustund*|vik*|til)",
+  "(skorum|skora|skorað er) á ~", "(ykkur|yður|þér|þig) ~ (gert|skylt|gefinn|boðið|veittur) ~ (að|kostur|frestur|tækifæri)", "(þú ert|þið eruð|yður er|þess er) ~ (beðin*|beðnir|beðið|skyldug*|skyldir|vinsamlega) ~", "(ég|við) (verð|verðum|þarf|þurfum) ~ (að)? ~ (vita|fá|panta|láta vita|staðfesta|bóka|svara|borga|senda|fara)", "(vil|vildi|viljum|vildum|langar) ~ (vita|fá að vita|fá svar|heyra|fá staðfest*)", "(kæra|kæru|kærum|andmæli|andmælum|andmæla|athugasemdir|athugasemdum|áfrýja*) ~~ (innan|skila|berast|senda|skal|koma|frestur|fyrir)", "(kæra má|heimilt er að kæra|má kæra|unnt er að kæra|er heimilt að andmæla|er heimilt að kæra) ~",
+  "(einhver|fullorðinn) (þarf|þyrfti|verður) ~ (að)? vera ~", "(skráning|skráningu|skráningar) ~ (lýkur|fyrir|til|í síðasta lagi|stendur)", "(svo|þannig|til þess) ~ (að)? (við|ég|hægt|unnt) ~ (getum|geti|get|náum|nái|sé hægt|verði)", "(til að|svo) ~~ ({thing}|{matter}) ~~ ekki ~", "(vinsamlegast|vinsamlega|endilega|óskum|biðjum) ~~ (í síðasta lagi|strax|tafarlaust|innan|án tafar|sem fyrst|eigi síðar|ekki síðar|fyrir)", "(geturðu|getur þú|gætirðu|gætir þú|getið þið|gætuð þið|nærðu|næðirðu) ~~ (fyrir|í dag|á morgun|í síðasta lagi|í kvöld)", "(væri|er) ~ (gott|best|frábært|mikilvægt) ~ (að|ef) ~~ (fyrir|vita|fá|heyra)",
+  "(stöðvið|stöðvaðu|hættið|hættu|fjarlægið|fjarlægðu) ~~ (tafarlaust|strax|þegar í stað|innan|án tafar)", "(greiddu|greiðið|borgaðu) ~", "(ætlar|ætlaðir|áttir|áttuð) ~ (að)? (skila|greiða|borga|senda|koma)", "(bíður|bíða) (eftir)? ~ (þín|þinna*|þinn*|undirskriftar|undirritunar|staðfestingar|samþykkis|greiðslu|svars|afgreiðslu)", "(sækja þarf|sækja skal|tilbúin* til afhendingar|má sækja) ~", "(skylduviðvera|mætingarskylda|skyldumæting)", "(áríðandi|brýnt|aðkallandi)",
+  "(þarftu|þurfið þið|verðurðu|verður þú|berðu) ~ {act}", "^ (sækja|sækið|skila|skilið|greiða|greiðist|svara|svarist|senda|afhenda) (fyrir|þarf|innan|í síðasta lagi) ~", "(viljum|vildum|vil|vildi|langar|þætti vænt|þætti gott|óskum) ~~ (ræða við|hitta|hittast|spjalla|tala við|funda)", "(laus|lausan|lausir|lausa|lausum) (tími|tíma|símatíma|símatími|tímar|viðtalstíma)", "(bjóðum|býð|bjóðast) ~ (tíma|fund|viðtal)", "(boðun|boð|boðað|boðuð|boðaður|boðum) ~ (fundar|fund|viðtals|viðtal|viðtali|húsfundar|húsfund|aðalfundar|aðalfund|fundi)", "(uppsagnar*|hópuppsögn*|hópuppsagn*|skipulagsbreyting*)", "(ætlaði|átti eftir|átt eftir|eigið eftir|eftir) að {act}",
+  "{act} (þarf|þurfa|skal|ber|verður|verða|má) ~", "(munið|mundu|muna|vinsamlega munið) ~ (að|eftir) ~", "{paper} ~ (skal|þarf að|ber að) ~", "(skilist|sendist|greiðist|tilkynnist|afhendist|berist) ~ (fyrir|í síðasta lagi|innan|eigi)",
+  "(skal|skulu) (lokið|skilað|greitt|svarað|sent|send|sendar|skilað) ~", "{act} ~ í síðasta lagi", "úrbót* ~ (skal|þarf|krafist|lokið) ~", "án (þess|þeirra|hans|hennar) (getum|get|er ekki|má ekki) ~", "fresturinn er ~",
+  "(krafinn|krafin|krafið|krafðir) ~ um ~", "gert er ráð fyrir ~ (þú|þið|þér) ~",
+  "með því að (greiða|svara|skila|senda|endurnýja) ~~ (fyrir|innan|í síðasta lagi)",
+]
+request = [
+  "(vinsamlegast|vinsamlega|endilega|viltu|viljið þið) ~", "^ {do} ~", "^ {act} (þið|okkur|mér|mig|vinsamlegast|sem|eyðublaðið|reikninginn|inn|frá) ~", "(og|eða|þá|svo|en|,) {do} ~", "{do} (mér|okkur|mig|við|endilega|vinsamlegast|bara|það|þetta|hann|hana|inn|í|þig|strax) ~", "(og|eða|þá|svo|,) (sendið|svarið|greiðið|hafið|látið|skilið|staðfestið|fyllið|hringið|skráið|undirritið|komið|takið) ~",
+  "(geturðu|getur þú|gætirðu|gætir þú|getið þið|gætuð þið|gætuð|getur einhver|gæti einhver|mundir þú|myndirðu|mundirðu|værir þú|værirðu|værirðu til í|ertu til í|nennirðu|nennir þú|mættir þú|mættirðu|má ég|mætti ég|mættum við|kemstu|kæmistu|nærðu|næðirðu|hentar|myndi henta|hentar þér|áttu|eigið þið|manstu|kemurðu) ~", "(láttu|látið) (mig|okkur) ~ (vita|heyra|fá) ~", "(láttu|látið) (mig|okkur) (vita|heyra|fá)", "(hafðu|hafið) (samband|endilega samband) ~", "(biðjum|bið|biðja) (þig|ykkur|yður|þá) ~", "(óskum|óska|óskað er) (eftir|eftir því) ~",
+  "(væri|yrði) (þakklát|þakklátur|þakklátir|gott|frábært|æðislegt|fínt|gaman|vel þegið) ~ (ef|að) ~", "(værum|erum) þakklát* ~ (ef|fyrir) ~", "(bíð|bíðum|hlakka til) ~ (svar*|heyra|viðbragð*|staðfesting*)", "(vantar|vantaði|þarf|þyrfti|þurfum|þyrftum) ~ (að)? ~ (fá|vita|þig|þína|hjá þér|frá þér|frá ykkur|hjálp|aðstoð|ykkur)", "(hvað|hvernig) ~ (finnst þér|segir þú|segirðu|líst þér|líst ykkur|finnst ykkur)", "(mælum|mæli) með ~ (að|því)", "(ekki|ekki má) gleyma ~", "(gleymdu|gleymið) ekki ~", "(minnum|minni|minnir) á ~", "(hvenær|klukkan hvað) ~ (geturðu|getur þú|hentar|kemstu|gætir|gætirðu|kemur|kemurðu)", "(sendu|hentu|skelltu|kastaðu) ~ (línu|skilaboð|pósti|sms)", "(mig langaði|langaði) ~ (spyrja|biðja|athuga)", "(ráðleggjum|hvetjum) ~", "(með ósk um|með beiðni um|svar óskast) ~", "svar óskast", "vonast* ~ (heyra|svar*|til)", "vinsamlegast",
+  "(hvenær|klukkan hvað) ~ (komið|komist|getið|mætið|mætir|viljið|viltu|verðurðu)", "(komið þið|ætlið þið|ætlarðu|ætlar þú|kemur þú|kemstu|komist þið|getur einhver ykkar|sækirðu|sendirðu|borgarðu|hringirðu|mætirðu|tekurðu|ertu laus|ertu heima|verðurðu) ~",
+  "(munið|mundu|muna) ~ (að|eftir) ~",
+]
+now = ["(strax|tafarlaust|umsvifalaust|án tafar|þegar í stað|undireins|hið fyrsta|við fyrsta tækifæri|án frekari tafa)", "(sem|eins) (fyrst|fljótt) (og|sem)? (auðið|hægt|unnt|kostur|mögulegt)? ~", "eins fljótt og (auðið er|hægt er|unnt er|mögulegt er|þú getur)", "sem (allra)? fyrst"]
+core = ["{cut}", "{cutting}", "{ended}", "{ending}", "{runs_out}", "leyst", "leystur", "ógreidd*", "misnotkun*", "vanskilum", "brot", "sekt*", "dráttarvext*", "vanskilaskrá*"]
+# "að" stands here because Letter writes it "ad", which English counts among
+# the things that are no loss: every loss behind "að" would be taken back.
+service = ["{thing}", "að", "(þinn|þín|þitt|þinni|þínum|þínu|þína|ykkar|okkar) ~ {thing}", "án ~ (fyrirvara|frekari fyrirvara|viðvörunar)", "(vefverslunin|síðan|búðin|greiðslusíðan) ~ (er niðri|liggur niðri|virkar ekki|er biluð|hrundi)"]
+mine = ["({thing}|{matter}|{bill}) (þinn|þín|þitt|þinni|þínum|þínu|þína|þíns|þinnar|þínar|þínir|þinna|ykkar|yðar)", "(þinn|þín|þitt|þinni|þínum|þínu|þína|þíns|ykkar|yðar) ({thing}|{matter}|{bill})"]
+# Things whose blocking, closing or ending is no loss to the reader.
+other = [
+  "árás", "árásin", "árásir", "árásum", "árásina", "árásinni", "netárás*", "árásaraðil*", "sendand*", "sendandinn", "mynd", "myndir", "myndum", "auglýsing*", "veira", "vírus*", "vegur", "vegurinn", "veginum", "vegi", "vegarkafl*", "gata", "götu", "götunni", "gatan", "götur", "brú", "brúin", "brúnni", "akrein*", "umferð*", "heiði", "heiðin", "heiðinni", "hellisheiði", "göng", "göngin", "göngunum", "athugasemdum", "ummæl*", "tilkynningum", "tilkynningar", "síun", "eldvegg*", "verslun", "verslunin", "verslanir", "verslunum", "verslunum okkar", "búð", "búðin", "búðinni", "búðir",
+  "skrifstof*", "afgreiðsla", "afgreiðslan", "afgreiðslunni", "útibú*", "þjónustuver*", "bókasafn*", "safn", "safnið", "safnsins", "veitingast*", "veitingahús*", "sundlaug*", "líkamsrækt*", "íþróttahús*", "íþróttamiðstöð*", "völlur", "vellinum", "tilboð", "tilboði", "tilboðið", "tilboðin", "tilboðum", "herferð*", "afslátt*", "afslætti*", "kóði", "kóðinn", "kóðann", "kóðanum", "afsláttarkóð*", "staðfestingarkóð*", "öryggiskóð*", "tengill", "tengillinn", "tengilinn", "hlekk*", "lota", "lotan", "lotunni", "innskráning", "innskráningu", "innskráningartilraun*", "boð", "boðið",
+  "könnun*", "könnunin", "könnuninni", "fundur", "fundurinn", "fundi", "fundinum", "vafrakök*", "hurð", "hurðin", "hurðinni", "hlið", "hliðið", "bilun", "bilunin", "bilunina", "kosning*", "atkvæðagreiðsl*", "viðburð*", "tónleik*", "leikur", "leikurinn", "leik", "sýning*", "æfing*", "æfingu", "eldhús*", "mötuneyti*", "kaffihús*", "lyfta", "lyftan", "lyftunni", "lyftur", "gufubað*", "bílastæð*", "bílakjallar*", "veikleik*", "öryggisveikleik*", "öryggisgall*", "viðhald", "viðhaldi", "viðhaldið", "viðhaldsvinn*", "framkvæmd*", "leikvöll*", "gjafaleik*", "happdrætti*", "keppni*", "villa", "villan", "villunni", "umræð*",
+  "fréttabréf*", "póstlist*", "vara", "varan", "vöru", "vörur", "vörunni", "karfa", "körfu", "körfunni", "námskeið*", "fyrirlestur*", "frí", "fríið", "jólafrí*", "sumarleyfi*", "tímabilið", "útsala", "útsalan", "útsölu", "útsölunni", "árið", "árinu", "skóli", "skólinn", "skólanum", "leikskóli", "leikskólinn", "leikskólanum", "heilsugæsl*", "strætó", "strætisvagn*", "stoppistöð*", "opnunartím*", "leit", "leitin", "tilraun*", "gömlum", "hópur", "hópnum",
+]
+not_needed = [
+  "ekki er (nauðsynlegt|nauðsyn|þörf|skylt) ~",
+  "(þú|þið|þér|ekki) (þarft|þurfið|þarf|þurfa) (þú|þið|þér)? ekki ~", "(þarftu|þurfið þið|þarf) ekki ~", "ekki (þörf|nauðsynlegt|nauðsyn|þarf) ~", "ekki þarf ~", "(engra|engin|engar|ekki) (aðgerða|viðbragða|þörf|aðgerðir|aðgerð|greiðslu|svars) ~", "(ekkert|enginn) ~ (að gera|að greiða|þarf að|liggur á)", "(ef|hafir|hafi|hafið) ~~ (þegar|nú þegar|búinn|búin|búið) ~~ (greitt|greiða|svarað|skilað|gert|sent|borgað|gengið) ~", "(áminning|bréf|póst*|skilaboð*|tilkynning*) ~ (tilefnislaus*|óþarf*|líta framhjá)",
+  "(þú|þið) (getur|getið|mátt|megið) (alltaf|hvenær sem er|einnig|líka|sjálf*|að vild|ókeypis|breytt) ~", "(getur|getið|hægt) ~ (sagt upp|afbókað|hætt|afþakkað|breytt|eytt) ~ (hvenær sem er|án kostnaðar|gjaldfrjálst|ókeypis|frítt|sjálf*|áskrift*|fréttabréf*)", "(sagt upp|segja upp|afbóka|afbókað|hætta) ~ (hvenær sem er|ókeypis|án endurgjalds|án kostnaðar|gjaldfrjálst)", "(ekki svara|svarið ekki|svaraðu ekki|vinsamlegast svarið ekki|vinsamlegast ekki svara) ~", "(til upplýsingar|til upplýsinga|til fróðleiks|þér til upplýsinga|einungis til upplýsinga)", "(hefur|hafa) ekki áhrif ~", "án (truflunar|truflana|skuldbindingar|aukakostnaðar|breytinga|rofs)",
+  "ekki ~ (lokað|læst|stöðvuð|eytt|rofin|aftengdur)", "(er|eru) (nú|núna)? (aftur|á ný|að nýju|áfram|eins og venjulega) (orðin|orðið|orðinn)? (aðgengileg*|opin|opið|opinn|virk|virkur|virkt|í boði|í gangi|í gildi)", "(er|eru) (nú|núna)? (aðgengileg*|opin|opið|opinn|virk|virkur|virkt|í gangi) (aftur|á ný|að nýju|eins og venjulega)", "(virkar|virka|svarar) (nú|núna)? (aftur|á ný|að nýju|eðlilega|eins og venjulega)", "(0|núll|engin|engar) ~ (villur|villa|misheppnuð*)", "(engin|engar|ekkert|enginn) (skuld|ógreidd*|ógreitt|vanskil|ógreiddir)", "(reikningur*|greiðsl*|skuld*|krafan) (þinn|þín)? (er|eru|hefur verið|var) (nú|að fullu)? (greiddur|greidd|greitt|uppgerð|uppgert|móttekin|að fullu greidd*)", "(athugið|athugaðu|ath|takið eftir|hafðu í huga|hafið í huga) (að|:)?", "(velkomin*|velkominn|njóttu|njótið|kynntu þér|kynnið ykkur|lestu meira|lesa meira|sjá nánar|skoðaðu nánar) ~", "(geymdu|geymið) ~", "(stutt*|skammvinn*|tímabundn*) ~ (truflun*|rof|röskun*)",
+  "(endurnýjað|endurnýjuð|endurnýjaður|endurnýjuðum) ~~ gildir til", "þarftu ekki ~",
+]
+offer = [
+  "(ef|vakni|hafir|hafið) ~~ (spurningar|spurning|spurningum|aðstoð|vandræðum|vandamál|frekari upplýsing*|greiðsluerfiðleik*|óljóst|hjálp|áhyggjur|vantar eitthvað)", "(nánari|frekari|allar) (upplýsingar|upplýsinga|uppl) ~ (veitir|veita|má finna|að finna|á vefnum|á vef*|í síma|fást|færðu|gefur|www)", "(aðstoðum|svörum|hjálpum) (þig|ykkur|þér|fúslega|með ánægju) ~", "(ef|hafir|hafið) ~~ (ekki|þú ekki) ~~ (pantað|óskað|beðið|gert þetta|gert þessa*|kannast|kannist|framkvæmt|stofnað|viljir)", "(ef|hafir) ~ (vilt|óskar) ekki ~ (fá|póst*|skilaboð*)", "(afskrá|afskráðu|afskráning|afskráðu þig|segja upp áskrift) ~ (póstlist*|fréttabréf*|þig|hér|af)?", "(kauptu|pantaðu|bókaðu|verslaðu|skoðaðu|nýttu|tryggðu|kynntu|smelltu|gríptu|prófaðu|sparaðu|vertu|lestu) (núna|strax í dag|hér|þér|meira|nánar|tilboð*|úrval*|með|þig á|á vefnum)", "(fylgdu|fylgstu|fylgið|fylgist) (okkur|með okkur|með) ~",
+  "(gefðu|gefið|segðu|segið) ~ (umsögn|einkunn|okkur hvernig|þitt álit)", "(taktu|takið) ~ (þátt|könnun*)", "(skoða|opna|lesa) ~ (í vafra|á vefnum)", "ekki hika ~", "(hikaðu|hikið) ekki ~", "(ef) ~~ (vandamálið|villan|bilunin|þetta) ~ (heldur áfram|kemur aftur|endurtek*|kemur upp aftur)", "ef (þú|þið) (vilt|viljið|óskar|óskið) ~ (frekari|nánari|hætta|afskrá*|breyta|vita meira|spyrja|aðstoð|hjálp|afþakka)", "(þú|þið) (getur|getið) (haft samband|hringt|náð í|leitað|sent okkur) ~", "(velkomið|velkomin|velkominn) að (hafa samband|hringja|senda|leita)", "þjónustuver* ~ (svarar|aðstoðar|er opið)",
+]
+service_question = ["(ertu með|ertu|hefurðu|hefur þú|eruð þið með|vakna|einhverjar) ~ (spurning*|einhverjar spurningar)", "(þarftu|vantar þig|vantar ykkur|þarfnastu|viltu) ~ (aðstoð|hjálp|frekari|meiri|færri|hætta|afskrá*)", "(gleymdirðu|gleymt|gleymdir þú) ~ (lykilorði*|lykilorð*)", "(varst þetta ekki þú|ekki þú|varstu ekki|kannastu ekki við)", "(af hverju|hvers vegna) ~ (fékk|fæ|færð) ~", "(hvernig) ~ (stóðum við okkur|gekk|líkaði|var upplifun*)", "vissir þú", "(ertu|varstu) ~ (ánægð*|sátt*)"]
+disclaimer = [
+  # If it is not for you: delete it.
+  "^ ef ~ (er|eru) ekki ~ (ætlað*|til þín)",
+  "(aldrei) ~~ (biðja|biðjum|óska|biður|upp lykilorð*|pin*)", "(biðjum|biður|biðja) (aldrei) ~", "(póst*|tölvupóst*|skeyti*|skilaboð*|viðhengi*) ~ (trúnað*|kann að innihalda|getur innihaldið|eingöngu ætlað*)", "(ef|hafir|hafið) ~~ (fengið|fékkst|fenguð|barst|borist|móttekið) ~ (fyrir mistök|fyrir misgáning)", "(ef|hafir|hafið) ~~ (ekki réttur viðtakandi|ekki ætlaður)", "(óheimil*|óleyfileg*) ~ (dreifing|afritun|notkun|birting|afrita) ~ (pósts*|skeytis*|innihald*|upplýsing*)", "(kærunefnd vöru*|úrskurðarnefnd*|ágreiningi ~ dómstól*|varnarþing*)", "(réttur til að falla frá|14 daga skilarétt*|skilarétt*|skilafrestur er ~ dagar)", "(persónuverndarstefn*|persónuverndaryfirlýsing*|persónuskilmál*)", "(þú færð|þið fáið|þú fékkst) ~ (þennan póst|þetta bréf|þennan tölvupóst|þetta skeyti) ~ (skráð*|áskrif*|póstlist*|viðskiptavin*|félag*|notand*)", "(áskiljum okkur|áskilur sér) ~ rétt ~ (breyt*|villu*)", "með fyrirvara um (villur|breytingar|prentvillur|innsláttarvillur)",
+]
+advice = ["^ hvernig (á|má|þú|ættir|er best|er hægt|forðast*|þekkir) ~", "^ svona (þekkir*|verðu*|forðast*|kemstu|loka|sparar*|gerir*|er best) ~", "(góð ráð|ráð) (til|við|sem) ~", "(góðar|bestu|einfaldar|nokkrar|fimm|tíu|3|5|7|10) (leiðir|ástæður) ~", "(algeng|algengustu|fimm|tíu|3|5|7|10) mistök ~", "(svindlar*|svikahrapp*|glæpamenn|netþrjót*|svikapóst*|svikar*|tölvuþrjót*) ~", "(lestu|sjáðu) ~ hvernig ~"]
+promise = [
+  "(við|ég|teymi*|starfsmaður|ráðgjafi*|sérfræðing*|tæknimaður|bílstjór*|einhver) ~ (svörum|svarar|höfum samband|hef samband|hefur samband|verðum í sambandi|sendum|sendi|skoðum|afhendum|endurgreiðum|látum vita|læt vita|læt þig vita|hringjum|hringi|hringir|förum yfir|vinnum|lögum|kem|kemur|komum|millifæri|staðfestum|endurnýjum|sjáum um|afgreiðum)", "(svörum|sendum|höfum samband|endurgreiðum|látum ~ vita|afgreiðum|hringjum|opnum|skoðum|vinnum) ~", "ég (svara|skoða|borga|skila) ~", "(ég|við) (mun|munum|ætla|ætlum|skal|skulum) ~ (svara|skoða|borga|skila) ~", "(þú|þið|þér) ~ (færð|fáið|munt fá|munuð fá|fær) ~ (staðfest*|svar*|sms|skilaboð*|póst*|tilkynning*|reikning*|sendan|senda|sent|kvittun*|endurgreitt)", "(þú|þið) ~ verður látin* ~",
+  "(verður|verða|er|eru) ~ (sent|send|sendur|afhent|afhentur|endurgreitt|endurgreidd|skuldfært|skuldfærð|lagt inn|greitt út|afgreidd*|birt*) ~", "(afhendingartím*|svartím*|afgreiðslutím*|áætlað*|áætluð*|væntanleg*) ~", "(er|eru|hefur verið|hafa verið) ~ (send|sent|afhent|endurgreitt|lagfært|lagfærð|leyst|móttekin*|móttekið|lokið við)", "(endurnýjast|framlengist|endurnýjuð) (sjálfkrafa|ótímabundið) ~", "^ (opið|opin) ~", "(við|verslun*|búðin|skrifstof*|þjónustuver*|afgreiðsl*|opnunartím*) ~ (opið|opin|opinn) ~", "opið (er|til|frá|alla|virka|milli|kl) ~", "(sæki|kem|redda|geri|sendi|skoða|athuga|borga|hringi) (það|þetta|þig|í|á|um|þér|þau|hana|hann) ~",
+  "(skuldfær*|gjaldfær*|dregst|dregin|dregið|greiðist sjálfkrafa) ~~ (gjalddaga|eindaga)", "(finnum|finn) ~", "staðfest* (tíma|tími|tímann|tímapöntun) ~", "(ég er|er|erum|verð) ~ (í fríi|í leyfi|fjarverandi|í orlofi|frá vinnu|í sumarfríi|í jólafríi) ~",
+  "launin ~",
+]
+delivery = ["(sending*|pakki*|pakkinn|pakkann|pakkanum|afhending*|endurgreiðsl*|póstbox*|pöntunarstaðfesting*|heimsending*|sótt*|flutning*|skilavar*)"]
+sale = [
+  "(afslátt*|afslætti|útsal*|útsöl*|tilboð|tilboðsverð*|tilboðin|kostakjör*|svartur föstudagur|svartur fössari|black friday|cyber monday|jólagjaf*|gjafaleik*|happdrætti|vinningu*|vinna|vefnámskeið*|fréttabréf*|ókeypis|frítt|fríkeypis|kaupauk*|sparaðu|sparar|sparið|nýjar vörur|nýtt í|forsal*|snemmskráning*|early bird)", "%", "(kauptu|pantaðu|bókaðu|tryggðu þér|nýttu þér) (núna|strax|í dag|miða)?", "(aðeins|einungis|bara) (í dag|um helgina)", "meðan birgðir endast",
+]
+answer_mail = ["(svara|svaraðu|svarið|svarað|svari|með því að svara) ~ (þessum (pósti|tölvupósti)|þessu (skeyti|bréfi|póst*)|póstinum|tölvupóstinum|þessu)", "(með tölvupósti|í tölvupósti|með pósti|í svarpósti|um hæl)", "svaraðu bara ~"]
+answer_panel = ["(svara|svaraðu|svarið|skila|skilaðu|skilið|senda|sendu|sendið|fylla|fylltu|fyllið|staðfest*|undirrit*|greiða|greiðið|skrá|skráið|skráðu|hlaða|hlaðið|andmælum|svörum) ~~ (á|í|gegnum|í gegnum|með|inn á|inni á) ~ {form}", "{form} ~~ (svara|fylla út|skila|staðfesta|undirrita|fyllið út)", "(ekki) (hægt|unnt) að svara ~", "(skráðu þig inn|skráið ykkur inn|innskráning) ~~ (til að svara|og svar*|og staðfest*|og undirrit*)"]
+see_file = ["(meðfylgjandi|í viðhengi|viðhengi|viðhengið|viðhenginu|hjálagt|hjálögð|hjálagður|hjálagðan|í fylgiskjali|fylgiskjal*)", "(sjá|opnaðu|opnið|skoðið|skoðaðu|lesið|lestu) ~ (viðheng*|fylgiskj*|meðfylgjandi|pdf*|hjálagt)", "(sendi|sendum|læt|hengi|set) ~ (með|fylgja|í viðhengi|hjálagt|viðhengi)"]
+points_elsewhere = ["(nýtt|ný|nýr|ólesin|ólesið|ólesinn|nýjan) ~ (skeyti|skilaboð|skjal|skjöl|bréf|tilkynning|póstur|erindi|álagning*|ákvörðun) ~~ (pósthólf*|island.is|ísland.is|mínum síðum|gátt*|þjónustu*|netbank*|heimabank*|heilsuver*|appinu|innu|mentor|vef*)", "(pósthólf*|stafrænu pósthólfi|stafrænt pósthólf*|mínum síðum|netbank*|heimabank*|heilsuver*|þjónustugátt*|island.is|ísland.is) ~~ (skjal|skjöl|skilaboð|bréf|tilkynning|skeyti|erindi)", "(skráðu þig inn|skráið ykkur inn|innskráning|skráðu þig) ~~ (til að (lesa|skoða|sjá|opna|nálgast)|og (lestu|skoðaðu))", "(bréf*|skjal*|skilaboð*|svar*|erindi|tilkynning*) ~~ (er|eru) (aðgengileg*|birt|birtur) ~", "(þín|þér) (bíður|bíða|hefur borist|hafa borist) ~ (skjal|skjöl|bréf|skilaboð|skeyti|tilkynning)"]
+ended = ["{case} ~~ (lokað|lokuð|leyst|lokið|leystur|afgreitt|afgreidd|lokast|lokum)", "(lokað|lokað hefur verið|leyst|leystum|lokum|lokuðum|höfum lokað|höfum leyst) ~ {case}", "{case} ~~ (lokuðum|lokum)"]
+greeting = ["^ (sæl|sæll|sælir|sælar|sæl og blessuð|sæll og blessaður|blessuð|blessaður|blessuð og sæl|kæri|kæra|kæru|ágæti|ágæta|ágætu|hæ|halló|hey|góðan dag|góðan daginn|gott kvöld|góða kvöldið|góðan|heil og sæl|elsku|virðulegi)"]
+farewell = ["(með|bestu|kærar|kær|góðar|hlýjar|virðingarfyllst|vinsamlegri|vinsemd|jólakveðj*) ~ (kveðju|kveðjur|kveðja|virðingu)", "(kveðja|kveðjur|kv|bkv|mbk|bestu|virðingarfyllst|bless|bless í bili|sjáumst|heyrumst|knús|kær kveðja|bestu kveðjur)"]
+courtesy = [
+  "(takk|þakka|þökkum|kærar þakkir|bestu þakkir|þakkir|þúsund þakkir|takk kærlega|takk fyrir|kærlega) (þér|ykkur|kærlega|fyrir|innilega|aftur)? (fyrir)? (póstinn|erindið|skilaboðin|fyrirspurnina|þolinmæðina|skilninginn|sýndan skilning|hjálpina|aðstoðina|svarið|ábendinguna|samstarfið|pöntunina|greiðsluna|viðskiptin|traustið|allt|skjót svör|að hafa samband|biðlundina)?", "(óskum|óska|eigðu|eigið|hafðu|hafið|njóttu|gleðileg|góða|gleðilegt) ~ (góðan dag|daginn|dag|helgi|helgina|viku|kvöld|jól|jóla|ár|nýtt ár|áramót|sumar|páska|dags|helgar|hátíð)", "(gleður|ánægja|ánægjulegt|gaman) ~ (hjálpa|aðstoða|heyra|að)", "(vonum|vona) ~ (hafi hjálpað|gagn*|ánægð*|leyst|lagi|komi að)", "(vandamál*|málið|bilun*|villan|allt) ~ (leyst|lagfært|lagfærð|komið í lag|í lagi|afgreitt|lagað)", "(svara|svarar|svaraðu|svarið) ~~ (opnast aftur|enduropn*|opna aftur|á ný)",
+  "{thing} ~ (kominn aftur|komin aftur|komið aftur|opnaður aftur|opnað aftur|opnuð aftur|virkur aftur|virkt aftur|virk aftur|enduropn*|endurheimt)", "(opnuðum|höfum opnað|opnað hefur verið) ~ {thing}", "(varðandi|vegna|um|er varðar) ~ {thing}", "(þjónustuver*|þjónustuborð*|tækniþjónust*|þjónustuteym*|teymið)", "(að þinni ósk|að ósk þinni|eins og um var rætt|eins og samið var um|samkvæmt samkomulagi|eins og rætt var)", "(þessi|þetta|þennan) (póstur|skeyti|tilkynning) ~ (send|sent|sendur) sjálfkrafa", "(tókst|í dag|góðar fréttir|allt í góðu|ekkert mál|verði þér að góðu|til hamingju|allt í lagi)", "(biðjumst|biðjum|afsakið|fyrirgefðu|því miður) ~ (velvirðingar|afsökunar|óþægind*|ónæði*|töf*)?",
+]
+as_asked = [
+  "(uppsögn|uppsögnin|uppsögnina|afbókun|afbókunin|riftun|afskráning) ~~ (staðfest*|móttekin*|móttekið|hefur borist|skráð|afgreidd|fengið)", "(staðfestum|staðfesting|höfum móttekið|höfum fengið|höfum skráð) ~~ (uppsögn*|uppsagn*|afbókun*|afskráning*|riftun*)", "(að þinni ósk|að ósk þinni|samkvæmt beiðni|að beiðni þinni|samkvæmt ósk|eins og þú baðst um|eins og þú óskaðir|eins og óskað var|eins og samið var) ~~ ({cut}|{ended}|{ending}|{cutting})", "({cut}|{ended}) ~ (að þinni ósk|að ósk þinni|samkvæmt beiðni|að beiðni þinni|eins og þú baðst um|eins og þú óskaðir|eins og óskað var|eins og samið var)", "(þú hefur|þið hafið) ~ (sagt upp|afbókað|eytt|lokað|hætt við) ~",
+]
+renews_itself = ["(endurnýjast|framlengist|framlengjast|endurnýjuð|endurnýjaður) (sjálfkrafa|sjálfvirkt|ótímabundið|af sjálfu sér)", "(sjálfvirk endurnýjun|sjálfvirka endurnýjun) ~ (virk|kveikt|í gangi)", "(endurnýjum|framlengjum) ~ (sjálfkrafa|fyrir þig)", "(hefur|var|er) ~ (verið)? (endurnýjuð|endurnýjaður|endurnýjað|framlengd|framlengdur|framlengt)"]
+no_action = ["(þú|þið) (þarft|þurfið) (ekki|ekkert) ~ (gera|aðhafast|bregðast)", "(þú|þið)? ~ (þarft|þurfið) ~ ekkert (að gera|að aðhafast)", "(engra|engin|engar) (aðgerða|viðbragða|aðgerðir|aðgerð|þörf á aðgerðum) ~ (þörf|krafist|nauðsynleg*)?", "ekki þarf að (gera neitt|aðhafast|bregðast)", "ekki (þörf|þörf á) ~ (aðgerð*|viðbrögð*)"]
+locked = ["{cut}", "{cutting}", "(niðri|úti|óvirkur|óaðgengileg*|hrundi)", "(svarar|næst) ekki"]
+in_quote = ["(svör|svörin|svara|svaraði|athugasemdir|mín svör|svarið mitt) ~ (hér að neðan|fyrir neðan|neðar|í textanum|inni í textanum|með rauðu|með bláu|með grænu|í rauðu|milli línanna|feitletr*)", "(sjá|sjáðu) (hér að neðan|fyrir neðan|neðar|inni í textanum)", "^ (sjá)? (fyrir neðan|hér að neðan|neðar)"]
+condition = [
+  "ef", "nema", "verður", "verða", "mun", "munu", "getur", "gæti", "kann", "annars", "ella", "þar til", "þangað", "þegar", "áður", "eftir", "sjálfkrafa", "lokast", "lokum", "þarf", "skal", "hafi", "berist", "verði", "fyrr", "svo framarlega",
+]
+receipt = [
+  "(höfum|hefur|hafa|hef) ~ (móttekið|fengið|borist|skráð|tekið á móti) ~ ({case}|umsókn*|skilaboð*|póst*|tilkynning*|starfsumsókn*)", "({case}|umsókn*|skilaboð*|póstur*|tilkynning*) ~ (hefur|hafa|er|var) ~ (verið)? (móttekin*|móttekið|borist|skráð|skráður|stofnað|stofnuð|komin til skila)", "(móttókum|fengum) ~ ({case}|umsókn*|skilaboð*|póst*)", "(takk|þökkum|þakka) ~ (erindið|fyrirspurnina|póstinn|skilaboðin|umsóknina|áhugann|að hafa samband|ábendinguna)", "(móttökustaðfesting*|staðfesting á móttöku)",
+]
+receipt_promise = ["(svörum|svarað|höfum samband|verðum í sambandi|skoðum|afgreiðum|förum yfir|haft samband) ~~ (eins fljótt|sem fyrst|fljótlega|innan|þér|þig|við fyrsta|á næstu|bráðlega)", "(sjálfvirk*|sjálfkrafa) ~ (svar|póstur|skeyti|staðfesting|sent|sendur|tilkynning)", "(málsnúmer*|beiðnanúmer*|beiðninúmer*|tilvísunarnúmer*|verknúmer*|númer máls*|erindisnúmer*)"]
+automatic_reply = ["(sjálfvirkt|sjálfvirk) (svar|svarpóstur|fjarverusvar|fjarvera|tilkynning um fjarveru)", "(fjarverutilkynning*|fjarverusvar|sjálfsvar*|autoreply|fjarvistartilkynning*)"]
+automatic_note = ["(þetta|þessi) (er|póstur er) ~ (sjálfvirkt|sjálfvirkur|sjálfvirk) ~ (svar|póstur|staðfesting|skeyti)", "(þetta|þessi) (svar|póstur|skeyti|staðfesting) ~ (sent|sendur|send) sjálfkrafa"]
+absence = ["(ég er|er|erum|verð) ~ (í fríi|í sumarfríi|í leyfi|í fæðingarorlofi|í orlofi|í veikindaleyfi|í vinnuferð|fjarverandi|frá vinnu|ekki við|í jólafríi|í vetrarfríi|í sumarleyfi)", "(kem|sný|verð|mæti) ~ (aftur|til baka) ~ (til vinnu|til starfa|á skrifstofuna|við)?", "(fjarverandi|í fríi) (til|frá)", "(hættur|hætt) störfum ~", "(takmarkaðan aðgang|les ~ póst ~ stopult) ~", "(skrifstofan|fyrirtækið) ~ lokuð ~"]
+case_label = ["{case} (nr|númer|id|no)?", "(málsnúmer|mál nr|málsnr|beiðnanúmer|tilvísun|tilvísunarnúmer|tilv|okkar tilvísun|yðar tilvísun|verknúmer|tjónsnúmer|tjón nr|erindi nr|viðskiptanúmer|skjalanúmer)", "(tilvísun|tilv|mál) (nr|númer)"]
+reply_prefix = ["sv", "re", "svar"]
+within = [
+  "(innan|innan við|næstu|á næstu|á innan við|eftir|að liðnum|í mesta lagi|í síðasta lagi|allt að)", "(innan) (næstu|þriggja|mest)?", "(þú hefur|þið hafið|hefur|hafið|hafa|hefurðu) (aðeins|einungis|bara|enn)? (frest)?", "(frestur|greiðslufrestur|svarfrestur|kærufrestur|uppsagnarfrestur|fresturinn) (er|:)?", "eigi síðar en", "ekki seinna en", "lengst",
+]
+left = ["(eftir|til stefnu|frestur|til að|síðan|liðnum|frá)", "frá ~ (dagsetningu|móttöku|birtingu|deginum í dag|þessu bréfi|dagsetningu bréfs*|því|útgáfu)", "(til) ~ (svara|greiða|skila|bregðast|kæra|andmæla|ákveða)"]
+# "þú" and "frí" stand here because Letter writes them "thu" and "fri", which
+# are English weekdays; the end of such a phrase is never read as a weekday.
+by = [
+  "(þú|frí)",
+  "(fyrir|til|í síðasta lagi|eigi síðar en|ekki síðar en|ekki seinna en|í allra síðasta lagi|til og með|fram að|fram til|í síðasta lagi fyrir|innan|seinast)", "(í síðasta lagi|í allra síðasta lagi|fyrir|til) (þann|þriðjudaginn|hinn)?", "(eindagi|gjalddagi|skiladagur|lokadagur|skilafrestur|frestur|umsóknarfrestur|síðasti dagur|síðasti skiladagur|nýr eindagi|nýr gjalddagi|eindaga|skráningarfrestur|kærufrestur|síðasti greiðsludagur|fresturinn|lokafrestur) (er|var|:|er til|til|er til og með|rennur út)? (þann|hinn)?", "(greiðist|greiðast|óskast greitt|greitt) (fyrir|þann)?", "(skráningu|skráningunni|frestinum|umsóknarfresti) lýkur",
+  "ekki (verið)? (kominn|komin|komið|borist|greitt|greidd|greiddur)",
+]
+by_after = ["(í síðasta lagi)"]
+ends = ["(rennur út|renna út|lýkur|gildir til|gildir út|fellur niður|fellur úr gildi|endar|lokast|gilda til) (þann|hinn|á)?", "(frá|frá og með|með gildistöku)", "(gildislok|lokadagsetning|gildistími) (er|:)?", "(lokað|eytt|rofin|stöðvuð|læst|lokað verður) (þann|hinn)?"]
+called_off = [
+  "(síðan|frá því) í (morgun|nótt|dag|gær)",
+  "(fundur*|fundinum|tíminn|tímanum|æfing*|æfingu|tónleik*|viðburð*|flug*|kennsl*|ferð*) ~~ (aflýst|frestað|fellur niður|falla niður|færður|færist|færð|frestast)", "(aflýst|frestað|fellur niður|falla niður) ~~ (fundi|fundinum|fundur*|tíma|tímanum|æfing*|æfingu|tónleik*|viðburð*|kennsl*)",
+]
+today = ["í dag", "(strax|seinna|fyrr|bara) í dag", "í kvöld", "(seinnipartinn|síðdegis|eftir hádegi) í dag", "(dagsins í dag)"]
+tomorrow = ["á morgun", "á morgun (fyrir hádegi|eftir hádegi|í síðasta lagi)", "(annað kvöld|í fyrramálið|í fyrramál)"]
+after_tomorrow = ["(ekki á morgun heldur hinn|hinn daginn|á hinn|ekki á morgun heldur hinn daginn)"]
+day_end = ["(lok|lokum|loka) (dags|dagsins|vinnudags|vinnudagsins|viðskiptadags)", "(dagslok|lokun í dag|miðnætti|miðnættis)"]
+week_end = ["(lok|lokum|loka) (vikunnar|viku|vinnuvikunnar|þessarar viku)", "(vikulok|helgi|helgina|helginni)", "í (þessari viku|vikunni)"]
+month_end = ["(lok|lokum|loka) (mánaðar|mánaðarins|þessa mánaðar)", "(mánaðamót|mánaðamótin|mánaðarmót|mánaðarmótin|mánaðamótum|mánaðarlok)"]
+year_end = ["(lok|lokum|loka) (árs|ársins|þessa árs)", "(áramót|áramótin|áramótum|árslok)", "(gamlárs|gamlársdag|gamlársdagur|gamlárskvöld|gamlárskvöldi|gamlársdegi)"]
+
+# Single words from here on.
+[tokens]
+counted = [
+  "skrá", "skrár", "skrám", "lína", "línur", "línum", "skilaboð*", "skeyti*", "færsl*",
+  "skyndimynd*",
+]
+numbering = ["nr", "númer", "id"]
+half_to = ["hálf"]
+no = ["ekki", "aldrei", "engin", "enginn", "ekkert", "engar", "engir", "engan", "engum", "án", "hvorki", "hvergi", "eigi"]
+helper = [
+  "verið", "vera", "verður", "verða", "er", "eru", "var", "voru", "hefur", "hafa", "enn", "ennþá", "lengur", "sjálfkrafa", "hægt", "að", "búið", "svo", "þá", "sé", "séu", "neitt", "heldur", "í", "bara", "beint", "þó", "til", "stendur", "þegar",
+]
+small = [
+  "ég", "þú", "hann", "hún", "það", "við", "þið", "þeir", "þær", "þau", "mér", "mig", "þér", "þig", "okkur", "ykkur", "minn", "mín", "mitt", "þinn", "þín", "þitt", "þínum", "þinni", "okkar", "ykkar", "og", "eða", "en", "nú", "núna", "sem", "þessi", "þetta", "þennan", "þessum", "hér", "hérna", "því", "með", "um", "á", "af", "id", "nr", "númer", "kl", "sv", "re", "bara", "líka", "einnig", "svona", "þar", "eins",
+]
+purpose = ["svo", "til", "þannig"]
+next = ["næsta", "næstu", "næstkomandi", "næstan", "næsti"]
+price = ["þann", "þennan", "þeim", "á", "í", "um", "hverja", "hvern"]
+this = ["næsta", "næstu", "næstkomandi", "nk", "þennan", "þann", "þessa", "hinn", "í", "á", "fyrir", "komandi", "strax", "síðasta", "lagi", "n.k"]
+into = ["á", "í", "til", "inn", "frá", "af", "fyrir", "við", "gegn", "um", "úr", "hjá", "vegna"]
+cause = ["vegna", "sökum", "þar", "eftir", "kjölfar"]
+ago = ["síðan", "áður", "fyrr", "sein", "seinn"]
+at = ["kl", "klukkan", "fyrir", "til", "frá", "milli", "um"]
+end = ["lok", "lokum", "loka", "enda"]
+minute = ["mínúta", "mínútu", "mínútur", "mínútum", "mínútna", "mín"]
+hour = ["klukkustund", "klukkustundir", "klukkustunda", "klukkustundum", "klukkutími", "klukkutíma", "klukkutímum", "klst", "stund", "stundir", "stunda", "tíma", "tímum", "tímar"]
+day = ["dagur", "dag", "dagar", "daga", "dögum", "degi", "sólarhring", "sólarhrings", "sólarhringa", "sólarhringur", "virkur", "virkra", "almanaksdag*", "bankadag*", "vinnudag*", "dagana"]
+week = ["vika", "viku", "vikur", "vikum", "vikna", "vikunnar"]
+month = ["mánuður", "mánuð", "mánuði", "mánuðir", "mánaðar", "mánaða", "mánuðum", "mán"]
+year = []
+working = ["virkra", "virka", "virkir", "virkum", "virkur", "virkan", "bankadag*", "vinnudag*"]
+filler = ["heila", "heilan", "næstu", "samfelldra", "virkra", "stuttan", "aðeins", "almanaks"]
+weekdays = [
+  "mánudag*|mán", "þriðjudag*|þri|þrið", "miðvikudag*|mið", "fimmtudag*|fim", "föstudag*|fös", "laugardag*|lau", "sunnudag*|sun",
+]
+months = [
+  "janúar*|jan", "febrúar*|feb|febr", "mars|mar", "apríl*|apr", "maí", "júní*|jún", "júlí*|júl", "ágúst*|ágú", "september*|sept|sep", "október*|okt", "nóvember*|nóv", "desember*|des",
+]
+ordinal = ["dag", "dagur"]
+numbers = [
+  "einn|ein|eitt|eins|einum|einni|einnar|eina", "tveir|tvær|tvö|tveggja|tveimur", "þrír|þrjár|þrjú|þriggja|þremur", "fjórir|fjórar|fjögur|fjögurra|fjórum", "fimm", "sex", "sjö", "átta", "níu", "tíu",
+]
+tens = ["tuttugu", "þrjátíu"]
+loose = ["eftir", "í", "á", "að", "um"]
+noon = ["hádegi", "hádegis"]
+before_noon = ["f.h", "fh"]
+after_noon = ["e.h", "eh"]
+day_mark = ["dag", "dagur", "dags"]
+bare_day = ["þann", "hinn"]
+through = ["til", "og"]
+not_by = ["í", "um"]
+alarm = ["alvarlegt", "villa", "bilun", "viðvörun", "vandamál", "hættuástand"]
+abbreviations = [
+  "kl", "nr", "t.d", "þ.e", "m.a", "o.fl", "o.s.frv", "u.þ.b", "sbr", "skv", "bls", "s.s", "þ.m.t", "n.k", "nk", "s.l", "sl", "ath", "hr", "fr", "sr", "dr", "próf", "tölul", "mgr", "gr", "kr", "þús", "m.kr", "jan", "feb", "febr", "apr", "jún", "júl", "ág", "ágú", "sept", "okt", "nóv", "des", "mán", "þri", "mið", "fim", "fös", "lau", "sun", "s", "kt", "klst", "mín", "vsk", "e.h", "f.h", "v", "p", "stk", "tilv", "uppl", "ca", "max", "bkv", "kv", "ehf", "hf", "sf", "o.þ.h",
+]
+
+[tokens.more_numbers]
+"14" = "fjórtán"
+"15" = "fimmtán"
+"20" = "tuttugu"
+"24" = "tuttuguogfjögurra"
+"30" = "þrjátíu"

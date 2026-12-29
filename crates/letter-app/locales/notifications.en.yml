@@ -23,6 +23,7 @@ alert:
   reminder: Reminder
   own_reminder: Letter's own reminder
   mail: A mail needs a look
+  guess: '%{who} writes: “%{words}”'
   code: One-time code
   copies:
     one: '%{count} mail'

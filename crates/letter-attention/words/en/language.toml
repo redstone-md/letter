@@ -1,0 +1,75 @@
+# English: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "English"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "full"
+# "03/04" is a day in March or in April.
+date_order = "month_or_day"
+# Every letter outside a to z, small.
+letters = ""
+# Every form that stands in a date; two notices differ only in these.
+months = [
+  "jan", "january", "feb", "february", "mar", "march", "apr", "april", "may", "jun", "june",
+  "jul", "july", "aug", "august", "sep", "sept", "september", "oct", "october", "nov", "november",
+  "dec", "december",
+]
+weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+# The most frequent words of the language, the most frequent first.
+common = [
+  "to", "the", "i", "a", "you", "t", "that", "is", "he", "in", "s", "of", "and", "was", "do",
+  "it", "for", "be", "we", "have", "this", "she", "me", "his", "are", "on", "don", "what", "with",
+  "they", "not", "can", "my", "at", "know", "said", "her", "didn", "think", "like", "m", "has",
+  "your", "want", "there", "him", "did", "about", "will", "all", "had", "how", "going", "re",
+  "if", "go", "from", "as", "ll", "by", "out", "one", "were", "ve", "time", "but", "up", "get",
+  "told", "would", "here", "very", "should", "an", "when", "who", "been", "why", "isn", "us",
+  "just", "so", "could", "really", "thought", "doesn", "no", "need", "tell", "d", "more", "now",
+  "never", "good", "people", "than", "got", "help", "much", "them", "back", "doing", "rima",
+  "let", "still", "some", "their", "into", "where", "too", "come", "any", "take", "home", "only",
+  "see", "won", "our", "or", "day", "many", "wasn", "make", "something", "wanted", "went", "lot",
+  "say", "today", "work", "way", "does", "money", "french", "always", "house", "new", "algeria",
+  "well", "knew", "made", "next", "school", "life", "again", "please", "over", "things", "other",
+  "asked", "right", "better", "australia", "done", "last", "left", "down", "love", "room", "look",
+  "car", "first", "find", "put", "saw", "already", "leave", "three", "able", "after", "anything",
+  "everything", "long", "man", "wants", "knows", "give", "before", "off", "am", "away", "both",
+  "used", "sure", "every", "couldn", "wouldn", "eat", "might", "little", "hope", "around", "two",
+  "talk", "which", "tried", "took", "speak", "even", "years"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = [
+  "account", "invoice", "payment", "server", "order", "delivery", "reminder", "notice",
+  "invitation", "confirmation", "document", "documents", "request", "ticket", "password",
+  "access", "domain", "hosting", "subscription", "overdue", "suspended", "blocked", "expired",
+  "expires", "renewal", "deadline", "contract", "attached", "report", "update",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okay", "yes", "no", "thanks", "thank", "you", "many", "very", "much", "fine", "great",
+  "agreed", "done", "got", "it", "all", "good", "perfect", "sure", "see", "bye", "hi", "hello",
+  "dear", "cheers", "sounds", "will", "do", "well", "received"
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["re", "fwd", "fw"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sec", "second", "seconds"]
+minute = ["min", "minute", "minutes"]
+hour = ["h", "hr", "hrs", "hour", "hours"]
+day = ["day", "days"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+pickup = ["pick-up", "pickup", "pick up", "locker*", "parcel shop", "collection point", "to collect"]
+code = ["code"]
+sign_in = [
+  "one-time", "verification", "security", "login", "log-in", "sign-in", "signin",
+  "authentication", "confirmation", "access",
+]
+whole = ["otp", "passcode", "one-time password"]
+password = ["password", "passwords", "passcodes", "passphrase", "pin"]
+your = ["your"]
+is = ["is"]
+other = [
+  "postal", "post", "zip", "order", "product", "item", "article", "promo*", "discount", "voucher",
+  "coupon", "area", "country", "error", "bank", "sort", "vat", "tax",
+]

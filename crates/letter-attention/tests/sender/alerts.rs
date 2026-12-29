@@ -128,3 +128,38 @@ fn all_strangers_together_share_one_limit() {
         "known senders keep theirs"
     );
 }
+
+/// Two guesses a day may ring, and none after five other alerts.
+#[test]
+fn a_guess_rings_only_on_a_calm_day() {
+    let friend = Party::Person("mira@freemail.example".into());
+    let guess = |mark: &str| AlertRequest {
+        cause: AlertCause::Guess,
+        is_unconfirmed: false,
+        ..request(&friend, mark)
+    };
+    assert!(
+        AlertLimit::concerns(&guess("1")),
+        "whoever writes alerts asks for those of the day"
+    );
+    let one = shown(guess("1"), 1);
+    assert_eq!(
+        AlertLimit::fit(guess("2"), std::slice::from_ref(&one)),
+        guess("2")
+    );
+
+    let line = AlertRequest {
+        sort: AlertSort::Digest,
+        ..guess("3")
+    };
+    assert_eq!(
+        AlertLimit::fit(guess("3"), &[one, shown(guess("2"), 2)]),
+        line
+    );
+    let others = (1..=5).map(|number| {
+        let party = Party::Person(format!("a@shop{number}.example"));
+        shown(request(&party, &format!("other {number}")), number)
+    });
+    let others: Vec<_> = others.collect();
+    assert_eq!(AlertLimit::fit(guess("3"), &others), line);
+}

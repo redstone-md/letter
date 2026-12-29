@@ -74,3 +74,11 @@ fn trimmed(piece: &str, found: Range<usize>) -> Range<usize> {
     let start = found.start + words.len() - words.trim_start().len();
     start..start + words.trim().len()
 }
+
+/// Builds the patterns before the first mail waits for them.
+pub(crate) fn prepare() {
+    for pattern in [&CERTAIN, &OVER, &ALL_WELL] {
+        LazyLock::force(pattern);
+    }
+    LazyLock::force(&LIKELY);
+}

@@ -109,6 +109,7 @@ examples/modules/     # модуль, который можно скопиров
 
 - [Начало работы](docs/getting-started.md)
 - [Архитектура](docs/architecture.md)
+- [Что требует вашего внимания](docs/attention.ru.md)
 - [Конфигурация](docs/configuration.md)
 - [Как Letter решает, что вас ждёт](docs/domains/attention.md)
 - [Почта](docs/domains/mail.md), [письма и отправка](docs/domains/writing.md), [аккаунты](docs/domains/accounts.md) и [фильтр спама](docs/domains/spam.md)
@@ -126,4 +127,5 @@ examples/modules/     # модуль, который можно скопиров
 ## Лицензия
 
 Лицензия ещё не выбрана, поэтому все права защищены. Встроенный шрифт Onest
-распространяется по SIL Open Font License, иконки Lucide — по ISC.
+распространяется по SIL Open Font License, иконки Lucide — по ISC. Числа слов для
+второго мнения взяты из моделей под [лицензией MIT](crates/letter-attention/tools/second_opinion/LICENSES.md).

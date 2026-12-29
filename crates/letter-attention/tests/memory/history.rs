@@ -2,8 +2,8 @@ use std::sync::Mutex;
 
 use chrono::{DateTime, Utc};
 use letter_attention::{
-    AccountId, History, MessageKey, Observation, Party, PortError, Recorded, SenderHistory, Target,
-    TextHistory, TextKey,
+    AccountId, Figure, History, MessageKey, Observation, Party, PortError, Recorded, SenderHistory,
+    Target, TextHistory, TextKey,
 };
 
 /// Earlier mail in memory, with the promises of the port.
@@ -132,13 +132,32 @@ impl History for Remembered {
         Ok(texts)
     }
 
+    fn figures_of(
+        &self,
+        party: &Party,
+        before: DateTime<Utc>,
+        limit: usize,
+    ) -> Result<Vec<Vec<Figure>>, PortError> {
+        let seen = self.seen.lock().expect("history");
+        let mails = seen.iter().rev();
+        let mails = mails.filter(|it| it.at < before && it.party == *party);
+        let figures = mails.map(|mail| mail.figures.clone());
+        Ok(figures.filter(|it| !it.is_empty()).take(limit).collect())
+    }
+
     fn messages_of(
         &self,
-        _: &Target,
+        target: &Target,
         _: Option<&MessageKey>,
-        _: usize,
+        limit: usize,
     ) -> Result<Option<Vec<MessageKey>>, PortError> {
-        Ok(None)
+        let Target::Text(texts) = target else {
+            return Ok(None);
+        };
+        let seen = self.seen.lock().expect("history");
+        let has_text = |mail: &&Observation| mail.prints.iter().any(|it| texts.contains(&it.key));
+        let found = seen.iter().rev().filter(has_text).take(limit);
+        Ok(Some(found.map(|mail| mail.key.clone()).collect()))
     }
 
     fn read_back_to(&self, _: &AccountId) -> Result<Option<DateTime<Utc>>, PortError> {

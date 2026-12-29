@@ -36,7 +36,9 @@ pub(super) fn group(context: &Context, hits: &Hits) -> Option<UnclearGroup> {
         let is_plain = context.seen_before == 0
             && !context.is_usual_text()
             && !context.has_gap()
-            && !context.asks();
+            && !context.asks()
+            // What is odd about it stands on a line of its own.
+            && context.unusual.is_none();
         return if is_plain {
             Some(UnclearGroup::FirstSeen(facts.sender.party.clone()))
         } else {
@@ -52,7 +54,7 @@ pub(super) fn group(context: &Context, hits: &Hits) -> Option<UnclearGroup> {
     (!is_personal || context.is_in_spam_folder()).then_some(UnclearGroup::NewPeople)
 }
 
-fn same_text(context: &Context) -> Option<UnclearGroup> {
+pub(super) fn same_text(context: &Context) -> Option<UnclearGroup> {
     context
         .facts
         .prints

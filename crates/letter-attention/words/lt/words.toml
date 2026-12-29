@@ -1,0 +1,825 @@
+# Lithuanian. The notation is explained in `words/README.md`.
+
+[endings]
+# Nouns of every declension; accents make no difference.
+n = [
+  "", "a", "os", "ai", "oje", "ų", "oms", "omis", "ose", "as", "o", "ui", "e", "ams", "us", "uose", "ais", "is", "io",
+  "iui", "į", "yje", "iai", "ių", "iams", "ius", "iais", "iuose", "ys", "ies", "ims", "imi", "imis", "yse", "ės",
+  "ei", "ėje", "ėms", "ėmis", "ėse", "ia", "ios", "ioje", "ioms", "iomis", "iose", "ame", "uje",
+]
+# Of a passive participle, short and definite: "užblokuotas", "užblokuotoji".
+p = [
+  "as", "a", "i", "os", "o", "am", "ai", "us", "ų", "iems", "oms", "ais", "omis", "ame", "oje", "ose", "uose", "asis",
+  "oji", "ieji", "ojo", "osios", "ajam", "ąjį", "ąją",
+]
+# Of a verb: "užblokuoti", "užblokuosime", "užblokuos".
+v = ["sime", "siu", "s", "tume", "tumėme", "site"]
+
+[sets]
+be = ["yra", "bus", "buvo", "būtų", "bus laikinai", "liko", "lieka", "liks", "esame", "tapo", "taps", "būti", "esate"]
+can = ["gali", "gali būti", "galime", "galėtų", "galėsime", "galės", "gali tekti"]
+forced = [
+  "priverst<p>", "teks", "tenka", "turėsime", "teisę", "turime teisę", "pasiliekame teisę", "planuojame",
+  "planuojama", "numatoma", "numatom<p>", "ketiname", "būsime priversti",
+]
+locked = [
+  "užblokuot<p>", "užrakint<p>", "užšaldyt<p>", "blokuot<p>", "blokuojam<p>", "sustabdyt<p>", "stabdom<p>",
+  "sustabdom<p>", "išjungt<p>", "išjungiam<p>", "atjungt<p>", "atjungiam<p>", "nutraukt<p>", "nutraukiam<p>",
+  "apribot<p>", "apribojam<p>", "ribojam<p>", "deaktyvuot<p>", "deaktyvuojam<p>", "suspenduot<p>", "įšaldyt<p>",
+  "areštuot<p>", "pristabdyt<p>", "uždraust<p>", "atimt<p>", "nepasiekiam<p>", "neprieinam<p>", "neveikia", "neveiks",
+  "nebeveikia", "nebeveiks", "neveikė", "nebeveikė", "nedirba", "nebedirba", "neatsako", "nebeatsako", "neatsidaro",
+  "neatsiveria", "nesikrauna", "neužsikrauna", "nustojo veikti", "nustos veikti", "nebegalios",
+]
+# Said by the sender: "we will", "we have".
+lock_we = [
+  "užblokuo<v>", "blokuo<v>", "blokuojame", "užblokavome", "sustabdy<v>", "sustabdome", "sustabdėme", "stabdome",
+  "stabdy<v>", "išjung<v>", "išjungiame", "išjungėme", "atjung<v>", "atjungiame", "atjungėme", "nutrauk<v>",
+  "nutraukiame", "nutraukėme", "nutraukia", "nutraukė", "apribo<v>", "apribojame", "apribojome", "deaktyvuo<v>",
+  "deaktyvuojame", "deaktyvavome", "įšaldy<v>", "įšaldome", "įšaldėme", "suspenduo<v>", "suspendavome",
+  "pristabdy<v>",
+]
+lock_inf = [
+  "užblokuoti", "blokuoti", "sustabdyti", "stabdyti", "išjungti", "atjungti", "nutraukti", "apriboti", "deaktyvuoti",
+  "įšaldyti", "suspenduoti", "pristabdyti",
+]
+lock = ["{lock_we}", "{lock_inf}"]
+locking = [
+  "blokavim<n>", "užblokavim<n>", "sustabdym<n>", "stabdym<n>", "išjungim<n>", "atjungim<n>", "nutraukim<n>",
+  "apribojim<n>", "ribojim<n>", "deaktyvavim<n>", "įšaldym<n>", "areštas", "arešto", "areštą",
+]
+closed = [
+  "ištrint<p>", "ištrinam<p>", "trinam<p>", "pašalint<p>", "šalinam<p>", "pašalinam<p>", "panaikint<p>",
+  "panaikinam<p>", "naikinam<p>", "anuliuot<p>", "anuliuojam<p>", "atšaukt<p>", "atšaukiam<p>", "uždaryt<p>",
+  "uždarom<p>", "likviduot<p>", "sunaikint<p>", "prarast<p>", "išregistruot<p>", "išbraukt<p>", "išmest<p>",
+  "atleist<p>", "atleidžiam<p>", "iškeldint<p>", "iškeldinam<p>", "dings", "bus prarast<p>", "išnyks",
+]
+# Said by the sender: "we will", "we have".
+close_we = [
+  "ištrin<v>", "ištriname", "ištrynėme", "trinsime", "pašalin<v>", "pašaliname", "pašalinome", "panaikin<v>",
+  "panaikiname", "panaikinome", "anuliuo<v>", "anuliuojame", "anuliavome", "atšauk<v>", "atšaukiame", "atšaukėme",
+  "atšaukė", "atšaukia", "uždary<v>", "uždarome", "uždarėme", "uždaro", "likviduo<v>", "sunaikin<v>", "nutrauk<v>",
+  "nutraukiu", "nutraukiame", "nutraukia", "nutraukė", "nutraukėme", "išregistruo<v>", "atleidžia", "iškeldinsime",
+]
+close_inf = [
+  "ištrinti", "pašalinti", "panaikinti", "anuliuoti", "atšaukti", "uždaryti", "likviduoti", "sunaikinti", "nutraukti",
+  "išregistruoti", "atleisti", "iškeldinti",
+]
+close = ["{close_we}", "{close_inf}"]
+closing = [
+  "ištrynim<n>", "trynim<n>", "pašalinim<n>", "panaikinim<n>", "naikinim<n>", "anuliavim<n>", "atšaukim<n>",
+  "uždarym<n>", "likvidavim<n>", "nutraukim<n>", "sunaikinim<n>", "iškeldinim<n>", "išregistravim<n>", "atleidim<n>",
+]
+thing = [
+  "paskyr<n>", "vartotojo paskyr<n>", "sąskait<n>", "banko sąskait<n>", "server<n>", "serveri<n>",
+  "virtual<p> server<n>", "vps", "paslaug<n>", "talpinim<n>", "priegl<n>", "prieglob<n>", "hosting<n>", "domen<n>",
+  "svetain<n>", "tinklalap<n>", "tinklapi<n>", "internet<n> svetain<n>", "parduotuv<n> svetain<n>",
+  "elektronin<n> parduotuv<n>", "el parduotuv<n>", "e parduotuv<n>", "pašto dėžut<n>", "el pašt<n>", "e pašt<n>",
+  "elektronin<n> pašt<n>", "prieig<n>", "ip", "ip adres<n>", "adres<n>", "prenumerat<n>", "abonement<n>", "sutart<n>",
+  "sutarč<n>", "tarif<n>", "plan<n>", "projekt<n>", "duomen<n>", "failai", "failų", "failus", "fail<n>",
+  "atsargin<n> kopij<n>", "kopij<n>", "duomenų baz<n>", "licencij<n>", "sertifikat<n>", "kortel<n>",
+  "mokėjimo kortel<n>", "banko kortel<n>", "naryst<n>", "elektr<n>", "elektros energij<n>", "elektros tiekim<n>",
+  "tiekim<n>", "duj<n>", "vanden<n>", "vanduo", "vandens tiekim<n>", "karšto vandens", "šildym<n>", "šilum<n>",
+  "šilumos tiekim<n>", "internet<n>", "ryš<n>", "ryši<n>", "telefon<n>", "numer<n>", "numeri<n>", "linij<n>",
+  "draudim<n>", "polis<n>", "draudimo apsaug<n>", "profil<n>", "instancij<n>", "programėl<n>", "aplikacij<n>",
+  "raktas", "raktai", "rakto", "raktų", "prievad<n>", "nuomos sutart<n>", "nuom<n>", "butas", "buto", "butą", "bute", "butui", "butai", "butus", "išmok<n>",
+  "pašalp<n>", "leidim<n>", "registracij<n>", "saugykl<n>", "disk<n>", "tinkl<n>", "sistem<n>", "virtual<p> mašin<n>",
+  "mokėjim<n>", "kredit<n>", "slaptažod<n>", "slaptažodž<n>", "smart id", "skelbim<n>", "kursas", "vieta stovykloje",
+]
+dated = [
+  "domen<n>", "sertifikat<n>", "prenumerat<n>", "abonement<n>", "licencij<n>", "tarif<n>", "plan<n>", "sutart<n>",
+  "sutarč<n>", "hosting<n>", "talpinim<n>", "priegl<n>", "prieglob<n>", "slaptažod<n>", "slaptažodž<n>", "kortel<n>",
+  "naryst<n>", "draudim<n>", "polis<n>", "pasas", "paso", "pasą", "asmens tapatybės kortel<n>",
+  "vairuotojo pažymėjim<n>", "pažymėjim<n>", "viz<n>", "garantij<n>", "server<n>", "serveri<n>", "raktas", "rakto",
+  "raktai", "token<n>", "talon<n>", "kredit<n>", "rezervacij<n>", "leidim<n>", "leidimas gyventi", "paskyr<n>",
+  "termin<n>", "prieig<n>", "techninė apžiūra", "techninės apžiūros", "bandomasis laikotarpis",
+  "bandom<p> laikotarp<n>", "bandomoji versija", "įgaliojim<n>", "paslaug<n>", "paraš<n>", "recept<n>", "siuntim<n>",
+  "registracij<n>", "galiojim<n>", "ssl", "biliet<n>", "nuom<n>", "nuomos sutart<n>",
+]
+bill = [
+  "sąskait<n>", "sąskaita faktūra", "sąskaitos faktūros", "sąskaitų faktūrų", "faktūr<n>", "mokėjim<n>", "sum<n>",
+  "skol<n>", "įsiskolinim<n>", "nuomos mokest<n>", "nuom<n>", "mokest<n>", "mokesč<n>", "įmok<n>", "įnaš<n>",
+  "baud<n>", "delspinig<n>", "pinig<n>", "likut<n>", "likuč<n>", "avans<n>", "užstat<n>", "pavedim<n>",
+  "komunalin<n>", "nario mokest<n>", "abonentin<n> mokest<n>", "apmokėjim<n>", "palūkan<n>", "kredit<n>", "paskol<n>",
+  "lizing<n>",
+]
+act = [
+  "sumokėti", "apmokėti", "mokėti", "įmokėti", "padengti", "pervesti", "atsiskaityti", "įvykdyti", "papildyti",
+  "siųsti", "atsiųsti", "nusiųsti", "išsiųsti", "persiųsti", "pateikti", "nurodyti", "atsakyti", "atrašyti",
+  "parašyti", "rašyti", "patvirtinti", "pasirašyti", "užpildyti", "pranešti", "informuoti", "pasakyti", "sakyti",
+  "paaiškinti", "patikslinti", "paskambinti", "skambinti", "perskambinti", "susisiekti", "kreiptis", "registruotis",
+  "užsiregistruoti", "prisiregistruoti", "užregistruoti", "atvykti", "ateiti", "atvažiuoti", "užsukti", "dalyvauti",
+  "atsiimti", "paimti", "pasiimti", "atnešti", "atvežti", "grąžinti", "perduoti", "duoti", "įteikti", "įsileisti",
+  "pasirinkti", "išsirinkti", "rinktis", "nuspręsti", "apsispręsti", "pasitikrinti", "patikrinti", "tikrinti",
+  "peržiūrėti", "pažiūrėti", "perskaityti", "susipažinti", "atnaujinti", "pratęsti", "pakeisti", "keisti",
+  "ištaisyti", "pataisyti", "sutvarkyti", "pašalinti", "ištrinti", "nutraukti", "sustabdyti", "atšaukti", "perkelti",
+  "užsisakyti", "užsakyti", "rezervuoti", "nupirkti", "užtikrinti", "sudaryti", "pridėti", "įkelti", "atsisiųsti",
+  "įdiegti", "prisijungti", "aktyvuoti", "imtis", "reaguoti", "atlikti", "padaryti", "paruošti", "pasiruošti",
+  "padėti", "pagalvoti", "deklaruoti", "suderinti", "susitarti", "išsiaiškinti", "surasti", "rasti", "laikytis",
+  "įrengti", "uždaryti", "atidaryti", "išjungti", "įjungti", "suplanuoti", "atlaisvinti", "patraukti", "apsvarstyti",
+  "prižiūrėti", "pamaitinti", "palikti", "turėti", "būti", "žinoti", "gauti", "paleisti", "perkrauti", "liautis",
+  "nustoti", "pristatyti", "nuvežti", "paaukoti", "pareikšti", "išreikšti", "papasakoti", "apžiūrėti", "įvesti",
+  "įrašyti", "įvertinti", "išnagrinėti",
+]
+# "Prašome, atsiųskite": to one person in the polite form, or to several.
+imp = [
+  "sumokėkite", "apmokėkite", "mokėkite", "įmokėkite", "padenkite", "perveskite", "atsiskaitykite", "įvykdykite",
+  "papildykite", "siųskite", "atsiųskite", "nusiųskite", "išsiųskite", "persiųskite", "pateikite", "nurodykite",
+  "atsakykite", "atrašykite", "parašykite", "rašykite", "patvirtinkite", "pasirašykite", "užpildykite", "praneškite",
+  "informuokite", "pasakykite", "sakykite", "paaiškinkite", "patikslinkite", "paskambinkite", "skambinkite",
+  "perskambinkite", "susisiekite", "kreipkitės", "registruokitės", "užsiregistruokite", "prisiregistruokite",
+  "užregistruokite", "atvykite", "ateikite", "atvažiuokite", "užsukite", "dalyvaukite", "atsiimkite", "paimkite",
+  "pasiimkite", "atneškite", "atvežkite", "grąžinkite", "perduokite", "duokite", "įteikite", "įsileiskite",
+  "pasirinkite", "išsirinkite", "rinkitės", "nuspręskite", "apsispręskite", "pasitikrinkite", "patikrinkite",
+  "tikrinkite", "peržiūrėkite", "pažiūrėkite", "perskaitykite", "susipažinkite", "atnaujinkite", "pratęskite",
+  "pakeiskite", "keiskite", "ištaisykite", "pataisykite", "sutvarkykite", "pašalinkite", "ištrinkite", "nutraukite",
+  "sustabdykite", "atšaukite", "perkelkite", "užsisakykite", "užsakykite", "rezervuokite", "nupirkite",
+  "užtikrinkite", "sudarykite", "pridėkite", "įkelkite", "atsisiųskite", "įdiekite", "prisijunkite", "aktyvuokite",
+  "imkitės", "reaguokite", "atlikite", "padarykite", "paruoškite", "pasiruoškite", "padėkite", "pagalvokite",
+  "deklaruokite", "suderinkite", "susitarkite", "išsiaiškinkite", "suraskite", "raskite", "laikykitės", "įrenkite",
+  "uždarykite", "atidarykite", "išjunkite", "įjunkite", "suplanuokite", "atlaisvinkite", "patraukite",
+  "apsvarstykite", "prižiūrėkite", "pamaitinkite", "palikite", "turėkite", "būkite", "žinokite", "paleiskite",
+  "perkraukite", "liaukitės", "nustokite", "pristatykite", "nuvežkite", "paaukokite", "pareikškite", "išreikškite",
+  "papasakokite", "apžiūrėkite", "įveskite", "įrašykite", "išnagrinėkite",
+]
+fam = [
+  "sumokėk", "apmokėk", "mokėk", "įmokėk", "padenk", "pervesk", "atsiskaityk", "įvykdyk", "papildyk", "siųsk",
+  "atsiųsk", "nusiųsk", "išsiųsk", "persiųsk", "pateik", "nurodyk", "atsakyk", "atrašyk", "parašyk", "rašyk",
+  "patvirtink", "pasirašyk", "užpildyk", "pranešk", "informuok", "pasakyk", "sakyk", "paaiškink", "patikslink",
+  "paskambink", "skambink", "perskambink", "susisiek", "kreipkis", "registruokis", "užsiregistruok",
+  "prisiregistruok", "užregistruok", "atvyk", "ateik", "atvažiuok", "užsuk", "dalyvauk", "atsiimk", "paimk",
+  "pasiimk", "atnešk", "atvežk", "grąžink", "perduok", "duok", "pasirink", "išsirink", "rinkis", "nuspręsk",
+  "apsispręsk", "pasitikrink", "patikrink", "tikrink", "peržiūrėk", "pažiūrėk", "perskaityk", "susipažink",
+  "atnaujink", "pratęsk", "pakeisk", "keisk", "ištaisyk", "pataisyk", "sutvarkyk", "pašalink", "ištrink", "nutrauk",
+  "sustabdyk", "atšauk", "perkelk", "užsisakyk", "užsakyk", "rezervuok", "nupirk", "užtikrink", "sudaryk", "pridėk",
+  "įkelk", "atsisiųsk", "įdiek", "prisijunk", "aktyvuok", "imkis", "sureaguok", "atlik", "padaryk", "paruošk",
+  "pasiruošk", "padėk", "pagalvok", "deklaruok", "suderink", "susitark", "išsiaiškink", "surask", "uždaryk",
+  "atidaryk", "išjunk", "įjunk", "suplanuok", "atlaisvink", "patrauk", "prižiūrėk", "pamaitink", "palik", "turėk",
+  "būk", "paleisk", "perkrauk", "nustok", "pristatyk", "nuvežk", "papasakok", "apžiūrėk", "įvesk", "įrašyk",
+]
+paper = [
+  "dokument<n>", "form<n>", "pažym<n>", "patvirtinim<n>", "paraš<n>", "įgaliojim<n>", "duomen<n>", "kopij<n>",
+  "anket<n>", "prašym<n>", "paraišk<n>", "deklaracij<n>", "sutikim<n>", "atsakym<n>", "informacij<n>",
+  "paaiškinim<n>", "sprendim<n>", "asmens kod<n>", "iban", "sąskaitos numer<n>", "adres<n>", "įmok<n>", "sutart<n>",
+  "sutarč<n>", "skaitiklio rodmen<n>", "rodmen<n>", "slaptažod<n>", "nuotrauk<n>", "gydytojo pažym<n>", "kvit<n>",
+  "ček<n>", "sąskait<n>", "nuomon<n>", "ataskait<n>", "įrodym<n>", "leidim<n>", "pasas", "paso", "pasą", "susitarim<n>", "sąmat<n>",
+  "pasiūlym<n>",
+]
+case = [
+  "užklaus<n>", "kreipin<n>", "biliet<n>", "ticket", "byl<n>", "klausim<n>", "pranešim<n>", "skund<n>", "incident<n>",
+  "problem<n>", "prašym<n>", "pagalbos užklaus<n>",
+]
+form = [
+  "form<n>", "portal<n>", "klientų portal<n>", "savitarn<n>", "savitarnos portal<n>", "kliento zon<n>",
+  "klientų zon<n>", "paskyr<n>", "valdymo skyd<n>", "skydel<n>", "programėl<n>", "epaslaugos.lt", "e paslaugų",
+  "esveikat<n>", "vmi", "sodros", "e dienyn<n>", "el dienyn<n>", "tamo", "mano vmi", "internetin<n> bankininkyst<n>",
+  "sistem<n>", "interneto bank<n>",
+]
+job = [
+  "atsargin<n> kopij<n>", "kopijavim<n>", "backup", "užduot<n>", "darb<n>", "build", "deploy", "import<n>",
+  "eksport<n>", "sinchronizacij<n>", "sinchronizavim<n>", "atnaujinim<n>", "atkūrim<n>", "momentin<n> kopij<n>",
+  "proces<n>", "diegim<n>", "surinkim<n>", "replikacij<n>", "perkėlim<n>", "patikr<n>", "patikrinim<n>",
+]
+matter = [
+  "prašym<n>", "paraišk<n>", "vizit<n>", "registracij<n>", "rezervacij<n>", "skryd<n>", "skrydž<n>", "reis<n>",
+  "kelion<n>", "užsakym<n>", "išmokėjim<n>", "viet<n>", "kambar<n>", "butas", "buto", "butą", "butai", "butus", "naryst<n>", "siunt<n>",
+  "susitikim<n>", "konsultacij<n>", "biliet<n>", "paskol<n>", "pasiūlym<n>", "kandidatūr<n>", "apsilankym<n>",
+  "procedūr<n>", "operacij<n>",
+]
+unless = ["priešingu atveju", "kitaip", "kitu atveju", "jei ne", "jeigu ne", "antraip", "tuomet nebe*"]
+your = ["jūsų", "tavo", "jums", "tau"]
+cannot = [
+  "negali", "negalime", "negaliu", "negalės", "negalėsime", "negalėsite", "negalėsi", "negalėjo", "negalėjome",
+  "negalite", "negalėsiu", "nebegali", "nebegalime", "nebegaliu", "nebegalės", "nebegalėsite", "nebegalėsi",
+  "nepavyko", "nepavyksta", "nepavyks", "nesugebame", "neįmanoma", "nebus galima", "negalima", "neįstengiame",
+  "nespėsime", "nepajėgiame",
+]
+
+[words]
+suspended = [
+  "(užimt<p>|panaudot<p>|užpildyt<p>|išnaudot<p>) ~ (100|99|98|97|96|95|90) %", "{be} ~~ {locked}",
+  "{can} ~~ {locked}", "{thing} ~~ {locked}", "{locked} ~~ {thing}", "{thing} ~~ {lock_we}", "{lock_we} ~~ {thing}",
+  "{forced} ~~ {lock}", "{unless} ~~ {lock}", "{unless} ~~ {locked}", "{thing} {locking}", "{thing} ~ {locking}",
+  "{locking} ~ {thing}", "(išvengtumėte|išvengti|išvengtume|gresia|dėl|įspėjim<n>|pranešimas apie) ~ {locking}",
+  "{locking} ~ (gresia|bus|įvyks|vykdom<p>|įsigalios)",
+  "(prarasite|prarasi|prarandate|praras|prarandame|neteksite|neteksi|netenkate|neteks) ~~ (prieig<n>|teis<n>|apsaug<n>|draudim<n>|galimyb<n>)",
+  "(laša|bėga|teka|sunkiasi|varva|liejasi) ~ (vanduo|vandens|lub<n>|sien<n>)", "vanduo ~ (laša|bėga|teka|sunkiasi|varva|liejasi)",
+  "(užlie<n>|užlieta|užlietas|užpylė|užpila|užpylėte|užliejo|užlieja|užliejote|pratek*|trūko vamzd<n>|vamzd<n> trūko|potvyn<n>)",
+  "(naujų|nauji) ~ laišk<n> ~ (nebegausite|nebegausi|negausite|neateis|nebeateis)",
+  "{thing} ~ (mirė|numirė|pakibo|pakibęs|pakibusi|krito|nukrito|dingo|dingęs|dingusi|užstrigo)",
+  "(niekas|nieko) ~ (neveikia|nebeveikia|neatsidaro|neatsiveria|nesikrauna|neužsikrauna)", "(kažkas|kazkas) ~ (negerai|blogai) ~ {thing}",
+  "(nebus|nėra|be) ~ (elektros|karšto vandens|šalto vandens|vandens|šildymo|dujų|interneto|šilumos|ryšio|prieigos|draudim<n>|priėjimo)",
+  "(liksite|liksi|liekate|likote|liko|likome|liks) ~ be ~",
+  "{cannot} ~~ (prisijungti|pasiekti|naudotis|naudoti|pirkti|užsakyti|atsiskaityti|sumokėti|apmokėti|atidaryti|įeiti|patekti|prisiskambinti|dirbti|siųsti|gauti|išsiųsti|pasinaudoti|jungtis)",
+  "(klientai|klientas|pirkėjai|vartotojai|niekas|mes) ~~ {cannot}",
+  "{job} ~~ (nepavyko|nepavykus<p>|nepavyk<p>|klaid<n>|nesėkming<p>|nesėkmingai|nebuvo atlikt<p>|nesukurt<p>|nepadaryt<p>|neatlikt<p>|neužbaigt<p>|nebaigt<p>|nutrūko|sutriko|neįvyko|nepasileido|nutraukt<p>)",
+  "(nepavyko|nepavykusi|nepavykęs|nesėkming<p>) ~ {job}",
+  "(disk<n>|saugykl<n>|dėžut<n>|viet<n>|kvot<n>|atmint<n>|limit<n>|talp<n>) ~~ (piln<p>|užpildyt<p>|perpildyt<p>|viršyt<p>|baigėsi|baigiasi|baigsis|išnaudot<p>|beveik piln<p>)",
+  "(užpildyt<p>|viršyt<p>|išnaudot<p>|perpildyt<p>) ~ (disk<n>|saugykl<n>|dėžut<n>|viet<n>|kvot<n>|limit<n>)",
+  "(trūksta|nepakanka|neužtenka|baigiasi|baigėsi) ~ (vietos|atminties|vieta|atmintis)",
+  "{thing} ~ (offline|nulūž<n>|nulūžo|nulūžęs|nulūžusi|neprisijungęs|guli|atsijungė|atsijungęs)",
+  "(parduotuv<n>|puslap<n>|svetain<n>|form<n>|krepšel<n>|kasa|kasos|sistem<n>) ~ (neveikia|nebeveikia|nedirba|nulūžo|neatsidaro|sugedo|sugedus<p>)",
+  "(gedim<n>|sutrikim<n>|avarij<n>) ~ {thing}",
+  "{thing} ~~ (sugadint<p>|nulaužt<p>|įsilaužt<p>|sutrikę|sutriko|sutrikimas|sutrikus<p>)",
+  "^ (neveikia|nepasiekiam<p>|neprieinam<p>|nebeveikia|klaida|kritin<n>|gedimas|avarija) :",
+  "(ryš<n>|ryši<n>|prisijungim<n>) ~ (nepavyko|laikas baigėsi|baigėsi|prarast<p>|nutrūko)",
+  "(nebeteiksime|neteiksime|nebetieksime|nebepristatysime|nebepriimsime|nebeaptarnausime|neapdorosime|neišmokėsime|nesiųsime|nebepalaikysime|nebepratęsime|nepratęsime|neišduosime|nevykdysime|nebus (išmokėt<p>|išduot<p>|išsiųst<p>|teikiam<p>|pristatyt<p>|įvykdyt<p>|apdorot<p>|priimt<p>|pratęst<p>|suteikt<p>|atnaujint<p>|tiekiam<p>))",
+  "(prarandame|prarandu|praradome) ~ (užsakym<n>|klient<n>|pinig<n>|pardavim<n>)",
+  "{thing} ~~ (nėra|nebus|nebėra|nebebus) ~ (aktyv<n>|galiojant<n>|prieinam<p>|pasiekiam<p>|teikiam<p>|tiekiam<p>|galima naudotis|palaikom<p>)",
+  "(meta|rodo|išmeta|gaunu|gauname) ~ (klaid<n>|klaidos pranešim<n>|baltą lapą|tuščią puslapį)",
+  "(klaida|error) (500|502|503|504|404)", "(prastov<n>|viskas sustojo|viskas stovi|darbas sustojo)",
+  "(gamyba|darbai) ~ (stovi|sustojo|sustos)",
+]
+closed = [
+  "{be} ~~ {closed}", "{can} ~~ {closed}", "{thing} ~~ {closed}", "{closed} ~~ {thing}", "{matter} ~~ {closed}",
+  "{closed} ~~ {matter}", "{thing} ~~ {close_we}", "{close_we} ~~ {thing}", "{matter} ~~ {close_we}",
+  "{close_we} ~~ {matter}", "{forced} ~~ {close}", "{unless} ~~ ({close}|{closed})", "{thing} {closing}",
+  "{thing} ~ {closing}", "{closing} ~ {thing}", "{matter} ~ {closing}",
+  "(išvengtumėte|išvengti|gresia|pranešimas apie|įspėjim<n>) ~ {closing}",
+  "(negrįžtamai|visam laikui|galutinai|visiškai) ~ ({closed}|{close}|prarast<p>|dings)",
+  "(prarasite|prarasi|prarandate|praras|neteksite|neteksi|prarasti|netekti) ~~ (viet<n>|duomen<n>|domen<n>|teis<n>|kambar<n>|avans<n>|užstat<n>|rezervacij<n>|registracij<n>|status<n>|pašalp<n>|išmok<n>|garantij<n>|pinig<n>)",
+  "(teisė|vieta|rezervacija|pasiūlymas|taškai|registracija|užstatas|avansas) ~~ (prarandam<p>|dings|neteks galios|netenka galios|nebus grąžint<p>|negrąžinam<p>)",
+  "(atiduosime|perduosime|pasiūlysime|parduosime|išnuomosime|atiduosiu|išnuomosiu|parduosiu|skirsime|atiduot<p>|skirt<p>|perduot<p>|pasiūlyt<p>|išnuomot<p>|parduot<p>|suteikt<p>|atiteks) ~~ (kitam|kitai|kitiems|kitoms|kitam žmogui|kam nors kitam|sekančiam|eilėje)",
+  "(ieškosime|ieškosiu|rinksimės|rinksiuosi|kreipsimės|imsime|imsiu) ~ (kito|kitą|kitų|kitur|į kitą|į kitus)",
+  "(kitam|kitai) (klientui|kandidatui|nuomininkui|pacientui|pirkėjui|šeimai)",
+  "(sutart<n>|nuom<n>|prenumerat<n>) ~~ (nebus|nėra|nepratęsime|nepratęs|nebepratęs|nebepratęsime) ~ (pratęst<p>|atnaujint<p>)?",
+  "(nepratęsime|nebepratęsime|nepratęsti) ~ sutart<n>",
+  "(siunt<n>|siuntin<n>|užsakym<n>) ~~ (grąžint<p>|grąžinam<p>|atgal|grąžinsime|grįš)",
+  "(grąžinsime|bus grąžinta|bus grąžintas|išsiųsime atgal) ~ siuntėjui",
+  "(atlaisvinti|atlaisvinkite|išsikraustyti|išsikraustykite|palikti) ~ (butas|buto|butą|butus|patalp<n>|kambar<n>|nam<n>)",
+  "(butas|butą|namą|namas|patalpas) ~~ (parduoti|parduodam<p>|parduodame|pardavėme|parduotas)",
+  "(atleidim<n>|atleidžiam<p>|atleist<p>|darbo sutarties nutraukim<n>|etatų mažinim<n>|darbo santykių nutraukim<n>|darbo santyki<n> pasibaig<n>)",
+  "(nemokum<n>|bankrot<n>|restruktūrizavim<n>|bankroto byl<n>)",
+  "(vizit<n>|susitarim<n>|registracij<n>|biliet<n>|sutart<n>|leidim<n>) ~ (negalios|negalioja|nebegalioja|nebegalios)", "(sakome|sakom|atsakymas yra) ne",
+  "(ištrinsime|ištrins|pašalinsime) ~ (jūsų|tavo|visas|visus) ~ (nuotrauk<n>|fail<n>|duomen<n>|laišk<n>|žinut<n>)",
+  "kažkas ~ (bando|bandė|mėgino) ~ (prisijungti|pasiekti|įsilaužti)", "(esu|esame|yra|pateko|atsidūrė) ~ (ligoninėje|į ligoninę)",
+  "(paskyr*) ~ (posėdį|teismo posėdį)",
+  "(tęsime|tęsiame) ~ su (kitais|kitu|kita)", "(nebedirbsime|nebedirbame|nebebendradarbiausime|nebeaptarnausime)",
+  "(garantin<p>|remont<n>|taisym<n>) ~ (atsisak*|atsakome|neatliksime|netaisysime)",
+  "(avans<n>|pinig<n>|mokėjim<n>|įmok<n>) ~ (nematėme|nematome|nematau|nesulaukėme|negavome|negavau)",
+  "(darbų|darbo|remonto) (nepradėsime|nepradėsiu|netęsime)", "(neteising<p>|svetim<p>|kitą|ne tą|ne į tą) (sąskait<n>)",
+  "(domen<n>|adres<n>|numer<n>) ~ (pasiimti|registruoti|įsigyti|nupirkti) ~ (bet kas|kiti|kitas)",
+  "(dukra|dukrą|dukrai|sūnus|sūnų|sūnui|vaikas|vaiką|vaikui) ~ (karščiuoja|temperatūra|temperatūros|serga|susirgo|susižeidė|nukrito|blogai)",
+  "(pasirinkome|pasirinkom|išsirinkome|pirmenybę) ~ (kit<p>|kitą|kitam) (kandidat<n>|pretendent<n>|pasiūlym<n>|tiekėj<n>)",
+  "(kandidatūr<n>|paraišk<n>|pasiūlym<n>|projekt<n>) ~~ (nebuvo|nėra|nebus) ~ (atrinkt<p>|pasirinkt<p>|patvirtint<p>|išrinkt<p>)", "nebuvote atrinkt<p>",
+  "(pašalp<n>|išmok<n>|leidim<n>|paskol<n>|viz<n>|stipendij<n>) ~ (nepaskirs|neskirs|neskirsime|neišduos|neišmokės|nesuteiks|nesuteiksime|nepatvirtins)",
+  "(automobil<n>|automobili<n>|mašin<n>) ~ (nutempt<p>|nutempė|evakuot<p>|pavogt<p>|apgadint<p>)",
+  "(atmest<p>|atmetėme|atmetė|atmetame|atmetim<n>|nepatvirtint<p>|nepriimt<p>|atsisakyta|atsisakė|atsisakome|atsisakėme)",
+  "(neigiamas|neigiamą) (sprendim<n>|atsakym<n>)", "{matter} ~~ (neįvyks|nevyks|neįvyko)",
+  "(pareigyb<n>|pareigos|etat<n>|darbo viet<n>|darbo santyk<n>|darbo santyki<n>) ~~ ({closed}|{close}|mažinam<p>|sumažint<p>|baigiasi|baigsis|pasibaigs)",
+  "(nutrauk*|naikin*|panaikin*) ~ (pareigyb<n>|darbo viet<n>|darbo sutart<n>|darbo santyk<n>|darbo santyki<n>)",
+  "({matter}|tyrim<n>|patikr<n>|posėd<n>|posėdis) ~~ (nukelt<p>|perkelt<p>|perkeliam<p>|nukeliam<p>|perkėlėme|nukėlėme|atidėt<p>)",
+  "(paskol<n>|kredit<n>|pašalp<n>|išmok<n>|leidim<n>|viz<n>|stipendij<n>|viet<n>) ~~ (negalime|negalim|negalėsime|negali|nebus|nebuvo) ~ (suteikt*|skirt*|išduot*|pasiūlyt*|patvirtint*)",
+  "(paskol<n>|kredit<n>|pašalp<n>|išmok<n>|leidim<n>|viz<n>) ~ (suteikti|skirti|išduoti|patvirtinti) ~ (negalime|negalim|negalėsime|negali)",
+  "(sutart<n>|nuom<n>|prenumerat<n>) ~~ (nebepratęs|nepratęs|nepratęsiu|nebepratęsiu|nebepratęsime|nepratęsime|neatnaujins)",
+  "(savininkas|savininkė|nuomotojas|nuomotoja) ~~ (nepratęs*|nebepratęs*|parduoda|parduoti|nutraukia)",
+  "(atšaukėme|atšauksime|atšaukiame|atšaukė|atšaukia|atšaukti) ~ (rezervacij<n>|užsakym<n>|vizit<n>|skryd<n>|reis<n>|registracij<n>|sutart<n>)",
+  "(išbraukt<p>|išbrauksime|pašalint<p>) iš ~ (sąraš<n>|studentų|narių)",
+]
+expires = [
+  "{dated} ~~ (baigiasi|baigsis|baigėsi|baigia galioti|baigs galioti|pasibaigė|pasibaigia|pasibaigs|nustoja galioti|nustos galioti|nustojo galioti|nebegalioja|nebegalios|negalioja|negalios|netenka galios|neteks galios|neteko galios|pasibaigus<p>|pasibaigęs|besibaigiant<n>|nebegaliojant<n>)",
+  "(baigiasi|baigsis|baigėsi|pasibaigė|pasibaigs|pasibaigia|nustoja galioti|nustos galioti|nebegalios|besibaigiant<n>) ~ {dated}",
+  "galiojimo (laikas|laik<n>|termin<n>|pabaig<n>|data)", "(galioja|galios|galiojantis|galiojanti) (tik)? iki",
+  "(galioja|galios) ~ (tik|dar) ~ (dien<n>|savait<n>|savaič<n>|valand<n>|mėnes<n>)",
+  "(sutarties|draudimo|licencijos|domeno|prenumeratos) (pabaig<n>|galiojim<n>)", "(nebebus|nebus) ~ palaikom<p>",
+  "(terminas|laikas) ~ (baigiasi|baigsis|baigėsi|artėja|eina į pabaigą)",
+  "(pratęsim<n>|atnaujinim<n>) ~ (reikaling<p>|būtin<p>|privalom<p>)",
+  "{dated} ~~ (reikia|būtina|turi būti) ~ (pratęsti|atnaujinti|pakeisti|pratęst<p>|atnaujint<p>|pakeist<p>)",
+]
+abuse = [
+  "(piktnaudžiavim<n>|piktnaudžiauja*|abuse|dmca)",
+  "(sukčiavim<n>|brukal<n>|šlamšt<n>|spam<n>|phishing|malware|kenkėjišk<n>|kenksming<n>|virus<n>|botnet<n>|atak<n>|prievadų skenavim<n>|skenavim<n>|brute force|ddos|įsilaužim<n>) ~~ (iš|per|nuo) ~ (jūsų|tavo|ip|serverio|adreso)",
+  "(jūsų|tavo) ~ {thing} ~~ (nulaužt<p>|kompromituot<p>|užkrėst<p>|brukal<n>|šlamšt<n>|spam<n>|atak<n>|atakuoja|siunčia|siunčiam<p>|platina|platinam<p>|skenuoja)",
+  "(jūsų|tavo) {thing} ~~ (sukčiavim<n>|phishing|kenkėjišk<n>|apgauling<p>|netikr<p>)",
+  "(autorių teis<n>|autorių teisių|prekių ženkl<n>|intelektin<n> nuosavyb<n>|gretutin<n> teis<n>) ~ (pažeidim<n>|pažeidžia|pažeidė|savinink<n>|turėtoj<n>)",
+  "(pažeidim<n>|pažeidžia|pažeidžiate|pažeidėte|pažeist<p>|pažeisdam<p>|pažeidė|pažeidei) ~~ (taisykl<n>|sutart<n>|sąlyg<n>|įstatym<n>|teis<n>|tvark<n>|politik<n>|teisių|autorių)",
+  "(taisykl<n>|sutarties|sąlyg<n>|įstatym<n>|teisių|tvarkos|politikos) ~ (pažeidim<n>|pažeidžia|pažeist<p>|pažeidėte)",
+  "(neteisėt<p>|nelegal<p>|draudžiam<p>|uždraust<p>) ~ (turin<n>|turini<n>|veikl<n>|naudojim<n>|paskelbim<n>|medžiag<n>)",
+  "(skund<n>|pranešim<n>|pretenzij<n>) ~ (dėl|apie|prieš) ~ (jūsų|tavo|ip)",
+  "(gavome|gauta|gautas|gauti|gautų) ~ skund<n>",
+  "(įtartin<p>|neįprast<p>|neleistin<p>|nesankcionuot<p>|neteisėt<p>) ~ (veikl<n>|sraut<n>|naudojim<n>|prisijungim<n>|operacij<n>|sandor<n>|mokėjim<n>)",
+  "be ~ (leidimo|sutikimo) ~ (naudoja*|panaudo*|skelbia*|paskelb*)",
+  "(kortel<n>|sąskait<n>|paskyr<n>|slaptažod<n>) ~~ (naudo*|panaudo*|atsiskait*|mokė*|prisijung*) ~~ be (jūsų|tavo) (žinios|sutikimo|leidimo)",
+  "(slaptažod<n>|slaptažodž<n>|el pašt<n>|adres<n>) ~ (pakeitė|pakeist<p>) ~ (kažkas|kitas|ne jūs|svetim<p>|be)", "kažkas kitas ~ (pakeit*|prisijung*|naudo*|pasiek*)",
+  "(nauj<p>|nežinom<p>|nepažįstam<p>|svetim<p>) ~ (įrengin<n>|įrengini<n>|prisijungim<n>|viet<n>)", "(vagyst<n>|pavogt<p>|pavogė|įsilauž*|nulaužė)",
+  "(triukšm<n>|ramybės trikdym<n>|viešosios rimties) ~ (skund<n>|pažeidim<n>)",
+]
+legal = [
+  "(teism<n>|teismo posėd<n>|teismo posėdž<n>|teismo sprendim<n>|teismo nutart<n>|teismo šaukim<n>|teismo įsakym<n>|šaukim<n>|antstol<n>|ieškin<n>|ieškini<n>|vykdom<p> byl<n>|vykdomasis raštas|vykdomojo rašto|vykdomąjį raštą|arbitraž<n>|bylinėjim<n>)",
+  "(teisin<n>|juridin<n>) (veiksm<n>|priemon<n>|žingsn<n>|proces<n>|pasekm<n>|atsakomyb<n>|kel<n>|keliu)",
+  "(skol<n> išieškojim<n>|skolų išieškojim<n>|išieškojim<n>|išieškoti|išieškos|išieškosime|išieškot<p>|išieškom<p>|priverstin<n> (tvark<n>|išieškojim<n>|vykdym<n>)|inkaso|skolų administravim<n>|kreditor<n>|kreditori<n>)",
+  "(ne ginčo tvarka|ne ginčo)", "(skolinink<n>|skolininkų) ~ (registr<n>|sąraš<n>|baz<n>|duomen<n>)",
+  "(baud<n>|delspinig<n>|netesyb<n>|administracin<n> nurodym<n>|administracin<n> nusižengim<n>|administracin<n> baud<n>|kelių eismo taisyklių pažeidim<n>)",
+  "(baudžiam<p> byl<n>|baudžiam<p> atsakomyb<n>|ikiteismin<n> tyrim<n>|administracin<n> byl<n>|administracin<n> atsakomyb<n>)",
+  "(policij<n>|prokuratūr<n>|tyrėj<n>) ~~ (atvykti|šaukia|šaukiam<p>|apklaus<n>|pareiškim<n>|tyrim<n>|pradėt<p>)",
+  "(kreiptis|kreipsimės|kreipsiuosi|kreipiamės|kreipėsi|kreipėmės|pateiksime|pateiksiu) ~ (į)? (teism<n>|policij<n>|antstol<n>|advokat<n>|teisinink<n>)",
+  "(advokat<n>|teisinink<n>|advokatų kontor<n>|teisin<n> atstov<n>|notar<n>) ~~ (atstovauja*|atstovaudam<p>|reikalauja*|perduot<p>|perduosime|kreipsimės|rašt<n>|laišk<n>|vardu|pretenzij<n>)",
+  "(mūsų|mano) klient<n> (vardu|interesais|reikalavim<n>)",
+  "(perduosime|perduot<p>|perduota|perduotas|perduoti|perdavim<n>) ~~ (antstol<n>|teisinink<n>|advokat<n>|išieškoti|išieškojim<n>|inkaso|teism<n>|skolų)",
+  "(pretenzija|pretenziją|reikalavim<n>) ~ (dėl|sumokėti|atlyginti|grąžinti|sum<n>)",
+  "(mokestin<n>|vmi|sodros|darbo inspekcij<n>) ~ (patikrinim<n>|tyrim<n>|audit<n>|patikr<n>)",
+  "(planin<n> patikrinim<n>|neplanin<n> patikrinim<n>)",
+  "(inspekcij<n>|vmi|sodra|savivaldyb<n>|seniūnij<n>|policija|registrų centras|vaiko teisių) ~~ (nustatė|skyrė|skirt<p> baud<n>|reikalauja|įpareigoj*|pradėjo|nutarim<n>|įspėja)",
+  "(skirta|skirtas|skirti|paskirta|gavote|gavai|sumokėti|apmokėti|gresia|taikoma|skirsime) ~ (baud<n>|delspinig<n>|netesyb<n>)",
+  "(apskųsti|apskundžiam<p>|skųsti|skundžiam<p>|apskundim<n>|apeliacij<n>|apeliacin<n>) ~",
+  "(liudytoj<n>|liudytojo|įtariam<p>|kaltinam<p>|atsakov<n>|atsakovas|atsakove)",
+  "(atlyginti|atlyginim<n>) ~ (žal<n>|nuostol<n>|nuostoli<n>)",
+]
+overdue = [
+  "(vėluojant<n>|vėluojam<p>|vėluoja|vėluojate|vėluoji|vėlavim<n>|pradelst<p>|uždelst<p>|praleist<p>|pavėluot<p>) ~~ {bill}",
+  "{bill} ~~ (vėluoja|vėluojate|vėluoji|vėlavim<n>|pradelst<p>|uždelst<p>|praleist<p>|pavėluot<p>)",
+  "{bill} ~~ (nėra|nebuvo|vis dar|dar|iki šiol|negavome|negavau|nesame|nematome) ~ (apmokėt<p>|sumokėt<p>|gaut<p>|gavę|padengt<p>|atlikt<p>|įskaityt<p>|pasiek<n>|pasiekė|užskaityt<p>|neapmokėt<p>)",
+  "(neapmokėt<p>|nesumokėt<p>|nepadengt<p>|negrąžint<p>|atidaryt<p>|likus<p>) ~ {bill}",
+  "{bill} ~~ (neapmokėt<p>|nesumokėt<p>|nepadengt<p>|nesumokėjote|neapmokėjote|nesumokėjai|neapmokėjai|nepasiekė|neįplaukė|negavome|negavau|nesulaukėme)",
+  # "Skola" alone is a school in Maltese, Latvian, Swedish and Icelandic.
+  "^ skola $", "(jūsų|tavo|turite|turi|sumokėti|sumokėkite|padengti|padengkite|apmokėti|apmokėkite|susidarė|susidariusi|pradelsta|likusi|bendra|visa|esama|mokesčio|nuomos|kredito|paskolos|sąskaitos|vartotojo) ~ skola", "skola ~ (eur|už|sudaro|yra|nepadengta|neapmokėta|nesumokėta|bus|perduota|perduodama|siekia|pagal|išieškoma|nebuvo|auga|liko)",
+  "(skolos|skolų|skolai|skoloms|skolomis|skoloje|skolose|skolinink<n>|įsiskolinim<n>|įsiskolin*|įsipareigojimų nevykdym<n>)",
+  "(esate|esi|likote|likai|lieki|liekate) ~ (skolingas|skolinga|skolingi|skoling<p>)",
+  "(negavome|negavau|nesulaukėme|nesulaukiau|nematome|nematau) ~~ {bill}",
+  "(priminimas|primename|primenu|primintume) ~~ (sąskait<n>|mokėjim<n>|skol<n>|apmokėjim<n>|įmok<n>|mokest<n>|mokesč<n>|nuom<n>|sumokėti|apmokėti)",
+  "(paskutinis|paskutinį|antras|antrasis|antrą|trečias|trečiasis|trečią|pakartotinis|pakartotinį|pakartotinai|galutinis|ikiteisminis) (įspėjim<n>|priminim<n>|pranešim<n>|raginim<n>|šans<n>|primename|raginame)",
+  "(įspėjimas|įspėjame|įspėjimą|raginimas) ~ (dėl|apie|sumokėti|apmokėti) ~ (skol<n>|neapmokėt<p>|mokėjim<n>|sąskait<n>|nemokėjim<n>|įsiskolinim<n>)?",
+  "(vis dar|iki šiol|dar|deja|kol kas|vis) ~ (negavome|negavau|nesulaukėme|nesulaukiau|neatsakėte|neatsakei|negirdėjome|nėra|neatsiuntėte|neatsiuntei|nepateikėte|nepateikei|neatėjo|negauta|negautas|nesame gavę)",
+  "(negavome|negavau|nesulaukėme|nesulaukiau) ~ (jūsų|tavo|iš jūsų|iš tavęs|jokio|{paper}|atsakym<n>)",
+  "(nepateikėte|nepateikei|neatsakėte|neatsakei|nesumokėjote|nesumokėjai|neatsiuntėte|neatsiuntei|neapmokėjote|neapmokėjai|nepasirašėte|nepasirašei|negrąžinote|negrąžinai|neatvykote|neatvykai|neužpildėte|neužpildei|neatlikote|neatlikai|nedeklaravote|nepatvirtinote|nepatvirtinai|neatsiėmėte)",
+  "{paper} ~~ (nėra|nebuvo|iki šiol|dar) ~ (pateikt<p>|gaut<p>|pasirašyt<p>|užpildyt<p>|pridėt<p>|nepateikt<p>|negaut<p>)",
+  "(nepateikt<p>|negaut<p>|nepasirašyt<p>|negrąžint<p>) ~ {paper}",
+  "(nėra|nebuvo) (pateikt<p>|gaut<p>|pasirašyt<p>|atsiųst<p>|pridėt<p>) ~ {paper}",
+  "(vis dar|dar|iki šiol|jau) ~ (laukiu|laukiame) ~",
+  "(pinig<n>|mokėjim<n>|alg<n>|nuom<n>|skol<n>|pavedim<n>) ~~ (neatėjo|neatėję|negauti|negautas|negauta|nematyti|nematau|nėra atėj*)",
+  "(niekas|nieko) ~ (nesumokėt<p>|neapmokėt<p>|negaut<p>|nepateikt<p>|neatsakyt<p>|nepadaryt<p>)",
+  "(vaikas|vaiko|dukra|dukros|sūnus|sūnaus|mokinys|mokinė|pamok<n>) ~~ (neatvyko|neatėjo|nebuvo|praleid*|nedalyva*|nelank*|nepateisint<p>)",
+  "nebuvo ~ (pamok<n>|mokykl<n>)", "kur ~ (pinigai|mano pinigai|mokėjimas|alga)",
+  "(trečią|antrą|ketvirtą|penktą) kartą ~ (rašau|rašome|prašau|prašome|primenu|primename|skambinu)",
+  "(terminas|termino|terminą) ~ (praėjo|pasibaigė|praleist<p>|suėjo|pasibaigęs|buvo|baigėsi|jau)",
+  "(nėra|nebuvo) ~ (apmokėt<p>|sumokėt<p>|padengt<p>)",
+  "(neigiam<p>|minusin<n>) (likut<n>|likuč<n>|balans<n>|sąskait<n>)", "suėjo ~ (mokėjimo|apmokėjimo) ~ termin<n>",
+]
+payment_failed = [
+  "({bill}|kortel<n>|operacij<n>|transakcij<n>|tiesioginis debetas|nurašym<n>) ~~ (nepavyko|nepavyks|nepavykęs|atmest<p>|atmetė|nesėkming<p>|nesėkmingai|nebuvo atlikt<p>|neįvykdyt<p>|nebuvo įvykdyt<p>|neatlikt<p>|nebuvo apdorot<p>|neįvyko|nepraėjo|nebuvo priimt<p>|grąžint<p>|nebuvo sėkming<p>|neapdorot<p>)",
+  "(nepavyko|negalėjome|negalime|nepavyksta|nebuvo galimybės|neįmanoma|negalėjo) ~~ (nurašyti|nuskaityti|nuskaičiuoti|debetuoti|apdoroti|atlikti|įvykdyti|išmokėti|pervesti|priimti|gauti) ~~ (mokėjim<n>|sum<n>|pinig<n>|kortel<n>|sąskait<n>|lėš<n>|mokest<n>|įmok<n>|išmok<n>|pavedim<n>|mokesč<n>)",
+  "(nepavyko|negalėjome|negalime|nepavyksta) ~~ {bill}",
+  "(nepakankam<p>|nepakanka|nepakako|neužteko|neužtenka|trūksta) ~ (lėš<n>|pinig<n>|likut<n>|likuči<n>)",
+  "(lėš<n>|pinig<n>|likut<n>|likuči<n>) ~~ (nepakako|nepakanka|neužteko|nepakankam<p>|trūksta)",
+  "(atmest<p>|nesėkming<p>|nepavykęs|neįvykdyt<p>) ~ (mokėjim<n>|operacij<n>|transakcij<n>|pavedim<n>)",
+  "(problem<n>|klaid<n>|sunkum<n>|nesklandum<n>) ~ (mokėjim<n>|kortel<n>|apmokėjim<n>|atsiskaitym<n>)",
+  "(kortel<n>|iban|sąskaitos numer<n>|banko duomen<n>|rekvizit<n>) ~~ (negalioja|negaliojant<n>|neteising<p>|klaiding<p>|nebegalioja|atmest<p>|pasibaigė)",
+  "(mokėjimas|pavedimas|pinigai) ~~ (grąžintas|grąžinti|grįžo|atšauktas)",
+  "(užginčyt<p>|užginčijo|ginčij<p>|ginčijam<p>) ~ (mokėjim<n>|operacij<n>)",
+]
+demand = [
+  "(būtų|bus|būtu) ~ (gerai|puiku|nuostabu|šaunu|smagu|super|idealu|gražu|malonu) ~ (kad|jei|jeigu) ~",
+  "(norėtų|norėtume|norėtumėme|norėčiau|norime|noriu) ~~ (aptarti|pasikalbėti|pakalbėti|susitikti|pasitarti)",
+  "(kviečiame|kviečia|laukiame|lauksime|prašome) ~ (pokalb<n>|pokalbio|pokalbiui|susitikim<n>|konsultacij<n>|vizit<n>)",
+  "be (jūsų|tavo|jo|jos) (paraš<n>|atsakym<n>|sutikim<n>|patvirtinim<n>|žinios)",
+  "bet (paskambink|paskambinkite|parašyk|parašykite|atsakyk)",
+  "(atvažiuokite|atvažiuok|atvykite|ateikite|ateik) ~ (pasiimti|paimti)", "reikia (būti|likti) ~ (namie|namuose)",
+  "(negavę|negausime|nesulaukę|nesulaukus|negavus) ~~ (laikysime|laikoma|manysime)", "be (jūsų|tavęs) ~~ (nepateks|negalės*|negali*|neįeis|neįvyks)",
+  "(turim|turime|reikia) ~ (nuspręsti|apsispręsti|susitarti)",
+  "(reikia|reikės|reikėtų|reikalinga|reikalingas|reikaling<p>|būtina|būtinas|būtin<p>|privaloma|privalom<p>|privalote|privalai|privalo|privalome|reikalaujama|reikalaujame|reikalauju|reikalauja) ~",
+  "(turite|turi|turėtumėte|turėsite|turėtum|turėsi|turime|turiu) ~ {act}",
+  "(jums|tau|mums|man) ~ (reikia|reikės|reikėtų|būtina|privaloma|teks|trūksta)",
+  "(laukiame|laukiu|lauksime|tikimės|raginame|raginu|kviečiame|įpareigojame|šaukiame) ~ (jūsų|tavo|iš jūsų|iš tavęs|jus|{paper}|{act}|apmokėjim<n>)",
+  "(prašome|prašau|prašom|prašytume|prašyčiau|maloniai prašome|labai prašau) ~",
+  "(jūsų|tavęs|jus) ~ (prašome|prašau|prašoma) ~", "prašoma ~",
+  "{unless} ~~ (negalėsi*|negali*|teks|bus|būsime|turėsime|nutrauk*|pradės*|praras*|atšauk*|nebus|anuliuo*|užblokuo*|ištrin*|laikysime|atsisak*|sustabd*|perduo*|kreips*|skai*|išjung*|atjung*|nesp*)",
+  "(trūksta|trūkstam<p>|stinga) ~ {paper}", "{paper} ~ (trūksta|stinga)",
+  "(trūksta|stinga) (mums|man|dar|tik|šių|jūsų|tavo|:) ~", "(mums|man) ~ (trūksta|stinga)",
+  "(jei|jeigu) ~~ (negausime|negausiu|nesumokėsite|nesumokėsi|neapmokėsite|neapmokėsi|nepateiksite|nepateiksi|neatsakysite|neatsakysi|nepatvirtinsite|nepatvirtinsi|neatvyksite|neatvyksi|nepranešite|nepraneši|neatsiųsite|neatsiųsi|nepratęsite|nepratęsi|neatnaujinsite|neatnaujinsi|neatliksite|nepašalinsite|neatsiimsite|nebus|nepavyks|nesutvarkysite|neduosite|nepasirašysite|nesulauksime|neišgirsime|neįvykdysite|nepadengsite|nesiimsite|negrąžinsite) ~",
+  "(negavus|nesumokėjus|neapmokėjus|nepateikus|nepatvirtinus|neatsakius|neatvykus|nepratęsus|neatsiėmus|nepašalinus|neįvykdžius|nesulaukus|nepadengus|neatlikus|neatnaujinus) ~",
+  "(terminas|galutinis terminas|paskutinis terminas) ~ (yra|iki|:)?",
+  "(paskutinė|paskutinę) (diena|dieną|galimybė|proga)",
+  "(pateikimo|registracijos|apmokėjimo|mokėjimo|grąžinimo|atsakymo|paraiškų|apskundimo|įvykdymo|deklaravimo|pasirašymo|prašymų) termin<n>",
+  "(apmokėti|sumokėti|pateikti|atsakyti|apmokėtina|mokėtina|atsiimti|grąžinti|mokėti|pateikiam<p>|deklaruoti|registruotis) (iki|ne vėliau)",
+  "(galite|turite teisę|gali būti|galima|teisė) ~ (apskųsti|skųsti|apskųst<p>|skundžiam<p>|pateikti ~ (prieštaravim<n>|skund<n>|paaiškinim<n>)|pareikšti)",
+  "(prieštaravim<n>|paaiškinim<n>|skund<n>|pastab<n>) ~ (pateik*|iki|per)",
+  "(kas nors|kažkas|suaugęs) ~ (turi|turėtų|privalo) ~",
+  "(užtikrin*|sudary*) ~ (galimyb<n> patekti|patekim<n>|prieig<n>|sąlyg<n>)", "(jums|tau) ~ (liko|lieka) ~",
+  "turite ~ (dien<n>|valand<n>|savait<n>|laiko|iki)",
+  "(esate|esi|jūs) ~ (kviečiam<p>|prašom<p>|šaukiam<p>|raginam<p>|įpareigojam<p>|įpareigot<p>)",
+  "(turiu|turime|noriu|reikia) ~ (žinoti|užsakyti|suplanuoti|pranešti|patvirtinti|apsispręsti)",
+  "(skubiai|skubu|nedelsiant|nedelsdami|būtinai) ~ (reik*|{imp}|{act}|{fam})",
+  "(atsakymas|patvirtinimas|parašas|mokėjimas|apmokėjimas|veiksmas|sutikimas|sprendimas|dalyvavimas|veiksmai) ~ (būtin<p>|privalom<p>|reikaling<p>)",
+  "(reikalingas|reikalinga|reikalingi) (jūsų|tavo) ~",
+  "be ~ (patvirtinim<n>|paraš<n>|atsakym<n>|apmokėjim<n>|sutikim<n>|dokument<n>|mokėjim<n>) ~~ (negal*|nebus|neprad*|nesiųs*|neišduo*)",
+  "(kad|kol) ~~ (galėtume|galėčiau|negausime|nebus|negausiu) ~~ (reik*|būtina|prašome|trūksta)",
+  "(lauksime|laukiame|laukiu|lauksiu) ~ (atsakym<n>|žini<n>|paraš<n>|mokėjim<n>|dokument<n>|patvirtinim<n>|jūsų|tavo)",
+  "(terminas dega|laikas senka|neatidėliokite|nedelskite|nedelsk)", "(gal|ar) (galėtų|gali) (kas|kas nors) ~",
+  "(kas|ar kas nors) ~ (galėtų|gali) ~ (pavaduoti|pakeisti|pasilikti|ateiti|padėti|paimti|nuvežti|prižiūrėti|atvežti)",
+]
+request = [
+  "(atsakykite|atsakyk|grįžkite|grįžk) ~", "prašome", "prašau", "prašom", "prašyčiau", "prašytume",
+  "(prašome|prašau|prašom|prasome|prasau) ~~ ({act}|{imp}|{fam})", "({act}|{imp}|{fam}) ~~ (prašau|prašome|prašom)",
+  "^ {imp} ~", "(ir|tada|todėl|tad|arba) {imp} ~", "{imp} (mums|man|tai|šį|šią|savo|iki|į|mus|apie|dėl) ~",
+  "(ar|gal) ~ (galite|galėtumėte|galėtum|gali|galėtute|galėsite|galėsi) ~",
+  "(ar|gal) ~ (galime|galim|galėtume|galėtumėme|galėtum) ~ (pasikalbėti|pakalbėti|susitikti|susiskambinti|aptarti)",
+  "(duotum|duotumėte|duosi|duosite) ~ (žinią|žinoti)",
+  "(jūs|tu) ~ (galite|galėtumėte|galėtum|gali) ~~ {act}", "(galėtumėte|galėtum) ~",
+  "^ {fam} (man|mums|prašau|tai|šį|iki|ar|kada|savo|kai) ~", "{fam} (man|mums) ~",
+  "(duok|duokite) (man|mums|žinoti|žinią) ~",
+  "(nepamiršk|nepamirškite|neužmiršk|neužmirškite|atmink|atminkite|prisimink|prisiminkite|nepavėluok|nepavėluokite|nepraleiskite|nepraleisk) ~",
+  "ką ~ (manai|manote|galvoji|galvojate|pasakysi|sakai|sakote) ~",
+  "(norėjau|norėčiau|norėtume|noriu|norime|norėjome) ~ (paklausti|klausti|paprašyti|prašyti|sužinoti|pasiteirauti|susitarti|išsiaiškinti|žinoti)",
+  "(būčiau|būsiu|būtume|būsime|būtų) ~ (dėking<p>|malonu) ~ (jei|už|jeigu)",
+  "(rekomenduojame|rekomenduoju|patariame|siūlome|siūlau|kviečiu|kviečiame) ~ {act}",
+  "(kada|kelintą|kur|kaip|kiek) ~ (tu|jūs|jums|tau) ~ (gal*|būtų|tik*|patog*)",
+  "ar ~ (tau|jums) ~ (tinka|tiktų|patogu|būtų|išeina|pavyks|pavyktų)",
+  "(pasiimkite|turėkite|atsineškite|atsinešk|pasiimk) ~ (su savimi|kartu)?",
+  "(jei|jeigu) ~ (tai buvote ne jūs|ne jūs|ne tu|neprisijungėte) ~ {imp}", "ar tai (buvote jūs|buvai tu)",
+]
+now = [
+  "(nedelsiant|nedelsdami|nedelsdamas|skubiai|skubu|skub<p>|tuoj pat|tučtuojau|iš karto|iškart|neatidėliotin<p>|neatidėliojant|šiandien pat)",
+  "(kuo|kiek įmanoma|kaip galima) (greičiau|skubiau|anksčiau)", "kuo ~ (skubiau|greičiau)",
+  "be ~ (delsimo|atidėliojimo)",
+]
+# The words of a loss itself, to see whether they are denied.
+core = [
+  "{locked}", "{lock}", "{locking}", "{closed}", "{close}", "{closing}", "baigiasi", "baigsis", "baigėsi",
+  "pasibaigė", "pasibaigs", "išspręst<p>", "pažeidim<n>", "pradelst<p>", "vėluoja", "sutrik*", "paveikt<p>",
+  "skol<n>", "skoling<p>", "prarast<p>",
+]
+service = [
+  "be ~ (įspėjim<n>|išankstin<n>)", "(jūsų|tavo|mūsų|šis|ši|šį|šią|mano) ~ {thing}", "{thing}",
+  "(jūsų|tavo) (parduotuvė|parduotuvės|biuras|darbas|darbo|vieta|vietą|vaikas|vaiko)",
+  "(parduotuv<n>|krepšel<n>|form<n>|kasa) ~ (neveikia|nebeveikia|nedirba|neatsidaro)",
+]
+mine = ["{your} ~ {thing}", "{your} ~ {matter}", "(jums|tau) ~ (priklaus*|suteikt*|skirt*)"]
+# Things whose blocking, closing or ending is no loss to the reader.
+other = [
+  "atak<n>", "užklaus<n>", "kreipin<n>", "ticket", "užpuolik<n>", "įsilaužėl<n>", "siuntėj<n>", "paveikslėl<n>",
+  "paveiksl<n>", "spam", "šlamšt<n>", "brukal<n>", "reklam<n>", "skelbimas spaudoje", "gatv<n>",
+  "kel<n>", "kelias", "kelio", "eism<n>", "tilt<n>", "komentar<n>", "filtr<n>", "ugniasien<n>", "užkard<n>",
+  "parduotuv<n>", "biuras", "biuro", "biurai", "skyr<n>", "skyrius", "skyriaus", "skyriai", "filial<n>",
+  "bibliotek<n>", "restoran<n>", "kavin<n>", "muziej<n>", "akcij<n>", "nuolaid<n>", "išpardavim<n>", "kupon<n>",
+  "kodas", "kodo", "kodą", "nuorod<n>", "sesij<n>", "seans<n>", "kvietim<n>", "apklaus<n>", "balsavim<n>",
+  "susirinkim<n>", "slapuk<n>", "dur<n>", "durys", "vart<n>", "klaida", "užduot<n>", "diskusij<n>", "tem<n>",
+  "incident<n>", "pavoj<n>", "įspėjim<n>", "taškai", "taškų", "robot<n>", "lang<n>", "rengin<n>", "rengini<n>",
+  "koncert<n>", "basein<n>", "sporto sal<n>", "sporto klub<n>", "virtuv<n>", "valgykl<n>", "darželis", "darželio",
+  "mokykl<n>", "poliklinik<n>", "klinik<n>", "prek<n>", "sąraš<n>", "pažeidžiamum<n>",
+  "spragą", "spragos", "garaž<n>", "aikštel<n>", "stovėjimo aikštel<n>", "lift<n>", "pirt<n>", "žaidimų aikštel<n>",
+  "kin<n>", "teatr<n>", "priežiūros darb<n>", "darbai", "remont<n>", "sezon<n>", "atostog<n>", "konkurs<n>",
+  "loterij<n>", "grup<n>", "senos", "senas", "seni", "senų", "senus", "autobus<n>", "troleibus<n>", "traukin<n>",
+  "maršrut<n>", "turg<n>", "treniruot<n>", "būrel<n>", "parod<n>", "zoom", "užsiėmim<n>",
+]
+not_needed = [
+  "(skolų|skolos|baudų) (nėra|neturite) $",
+  "(užklaus<n>|kreipin<n>|biliet<n>|ticket) (nr)? (yra|buvo|sėkmingai|išspręsta ir|išspręstas ir|buvo sėkmingai)? (uždaryt<p>|išspręst<p>)",
+  "išspręst<p> ir uždaryt<p>", "(uždarėme|uždarome) ~ (užklaus<n>|kreipin<n>|ticket)", "metrologin<n> patikr<n> ~",
+  "(terminas|terminą) (yra|buvo|jums|automatiškai|jums automatiškai)? (pratęst<p>|pratęsėme|pratęsiame)", "(pratęst<p>|pratęsėme) (jūsų|jums|tavo|tau)? (terminas|terminą)",
+  "pretenzijas ~ priimame",
+  "(išjungti|išjunkite|tvarkyti|keisti|atšaukti|sustabdyti) ~ (pranešim<n>|priminim<n>|naujien<n>|laišk<n>)",
+  "(nereikia|nereikės|nereikėtų|nebūtina|neprivaloma|neprivalote|neprivalai|neverta) ~",
+  "(jums|tau)? ~ (nieko|nieko daugiau) ~ (daryti|nereikia|nereikės|imtis|mokėti|keisti)",
+  "(jokių|joks|jokia|jokie) ~ (veiksm<n>|mokesč<n>|pakeitim<n>|įsipareigojim<n>|skol<n>|baud<n>) ~ (nereik*|nebus|nėra)?",
+  "(skolų|delspinigių|įsiskolinimų|baudų) (jūs|jums|tu)? (nėra|neturite|neturi|nebuvo)",
+  "(nėra|neturite|neturi) (jokių|pradelstų|neapmokėtų)? (skolų|delspinigių|įsiskolinimų|baudų)",
+  "be (jokių|papildomų)? (pertrauk<n>|pertrūki<n>|apribojim<n>|įsipareigojim<n>|mokesčių|klaidų|sutrikimų|problemų)", "be papildom<p>",
+  "(galite|gali|galėsite|galėsi|galima) ~ (bet kada|bet kuriuo metu|nemokamai|drąsiai|ramiai|pasilikti)",
+  "(bet kada|bet kuriuo metu) ~ (galite|gali|atšaukti|atsisakyti|keisti|nutraukti|galima)?",
+  "(atšaukti|atsisakyti|nutraukti|pakeisti) ~ (bet kada|bet kuriuo metu|nemokamai)",
+  "(ignoruokite|nekreipkite dėmesio|laikykite ~ negaliojančiu|nesijaudinkite|nesijaudink|nesirūpinkite|nesirūpink|atsiprašome)",
+  "(sąskaita|mokėjimas|skola|viskas) (nr)? (yra|jau|buvo|jau yra|sėkmingai|buvo sėkmingai) (apmokėta|apmokėtas|sumokėta|padengta|atliktas|gautas|gauta|sutvarkyta)",
+  "(jei|jeigu) ~~ (jau) ~ (sumokėjote|sumokėjai|apmokėjote|apmokėjai|atlikote|atlikai|esate sumokėję|esate apmokėję|apmokėta|sumokėta|atliktas)",
+  "(mokėjimas|sąskaita) (gautas|gauta|apmokėta|apmokėtas|sėkmingai*|sėkmingas|atliktas)",
+  "(ačiū|dėkojame|dėkui) už (mokėjim<n>|apmokėjim<n>)",
+  "(nėra|nebuvo|nebus) (dar|nebe|vis dar|jokiu būdu)? (užblokuot<p>|sustabdyt<p>|išjungt<p>|nutraukt<p>|paveikt<p>|ištrint<p>|prarast<p>|uždaryt<p>|apribot<p>|atšaukt<p>)",
+  "(trumpam|trumpai|trumpalaik<n>|kelioms minutėms) ~ (nutrūk*|sutrik*|nepasiekiam<p>|pertrauk<n>|neveik*|sutrikim<n>|išjungt<p>|nutraukt<p>|neprieinam<p>)",
+  "(gali būti|galimi|galimas) ~ (trumpi|trumpų|trumpalaik<n>|trumpas) ~",
+  "(veikia|dirba|pasiekiam<p>|prieinam<p>) ~ (normaliai|įprastai|kaip įprasta|be sutrikimų|vėl|toliau)",
+  "(vėl|toliau) (yra|normaliai|sėkmingai)? (veikia|dirba|pasiekiam<p>|prieinam<p>)", "(0|nulis|nėra|nebuvo|jokių) (jokių)? (klaidų|nepavykusių)",
+  "(užblokuot<p>|ištrint<p>|sustabdyt<p>) (naudotojų|vartotojų|paskyrų|failų)? (:)? 0 ~",
+  "(tik|tiktai) (informacijai|susipažinimui)", "(informacijai|jūsų žiniai|tavo žiniai|dėl informacijos)",
+  "(neskubėk|neskubėkite|neskuba|neskubu|nėra skubu|nieko skubaus|kai turėsi laiko|kai turėsite laiko|kai bus patogu|nedega)",
+  "(prašome|prašau) (atkreipti dėmesį|atkreipkite dėmesį|neatsakyti|neatsakykite|nesiųskite|nemokėkite|neskambinkite|atleisti|atleiskite)",
+  "(atkreipkite|atkreipiame|atkreipti|atkreipk) ~ dėmesį", "(nelaukiame|nelaukiu) ~ atsakymo",
+  "atsakyti (nereikia|nebūtina)",
+  "(jei|jeigu) ~ (norite|nori|norėtumėte|norėsite|domina|pageidaujate|prireiks|reikia|reikės) ~",
+  "(niekas|nieko) ~ (nesikeičia|nesikeis|neprarasite|neprarasi|nekainuoja|nekainuos)",
+  "sen<n> ~ (kopij<n>|fail<n>|žurnal<n>|įraš<n>) ~ {closed}",
+  "prek<n> ~ (grąžinti|galite grąžinti|galima grąžinti|grąžinkite) ~~ (per|jei|jeigu)",
+  "(grąžinti|pakeisti) ~ prek<n> ~",
+  "(apie|jei|jeigu|pastebėjus|įvykus) ~ (avarij<n>|gedim<n>|duj<n> kvap<n>|duj<n> nuotėk<n>|nutrauktus laidus) ~~ (skambinkite|praneškite|skambinti|pranešti) ~",
+]
+# A conditional offer of help or a service line: its verb asks for nothing.
+offer = [
+  "(jei|jeigu|kilus|iškilus|turint|turėdami) ~~ (klausim<n>|neaiškum<n>|problem<n>|sunkum<n>|pagalb<n>)",
+  "(jei|jeigu) ~ (reikia|reikės|prireiks|norite|norėtumėte) ~ informacij<n>",
+  "(kilus|iškilus) ~ (klausimams|klausimų|neaiškumams|problemoms|gedimui|gedimams)",
+  "(daugiau|išsamesnė|išsamesnės|papildomos) informacij<n>",
+  "(jei|jeigu) ~ (neprašėte|neprašei|nesiregistravote|nesiregistravai|neatlikote|neatlikai|tai buvote ne jūs|tai ne jūs|neužsakėte|nepateikėte ~ prašymo|nekūrėte|neinicijavote)",
+  "(atsisakyti|atsisakykite|atsisakyk) ~ (prenumerat<n>|naujienlaiškio|naujienų|pranešimų|laiškų)",
+  "(tvarkyti|valdyti|keisti) ~ (pranešim<n>|nustatym<n>|prenumerat<n>)",
+  "(žiūrėti|žiūrėkite|atidaryti|skaityti|peržiūrėti) ~ (naršyklėje|internete|daugiau)",
+  "(nedvejokite|nedvejodami|nedvejok|drąsiai|mielai) ~ (susisiek*|klausk*|skambink*|raš*|kreip*|padėsime|atsakysime|parašy*|paskambink*)",
+  "(skaitykite|skaityk|sužinokite|sužinok|skaityti|žiūrėk|žiūrėkite) (daugiau|plačiau|toliau)",
+  "(pirk|pirkite|apsipirk|apsipirkite|užsisakyk|užsisakykite|rezervuok|rezervuokite|registruokis|registruokitės|įsigyk|įsigykite|pasinaudok|pasinaudokite|išbandyk|išbandykite|atrask|atraskite|sutaupyk|sutaupykite|laimėk|laimėkite|mėgaukis|mėgaukitės) ~ (dabar|šiandien|jau|nuolaid<n>|akcij<n>|pasiūlym<n>|nemokamai|%)",
+  "(dabar|šiandien|jau) (pirk|pirkite|užsisakyk|užsisakykite|rezervuok|registruokis|įsigyk)",
+  "(sek|sekite|prisijunk|prisijunkite) ~ (mus|mumis|mūsų|facebook|instagram|bendruomen<n>)",
+  "(įvertink|įvertinkite|palik|palikite|pasidalink|pasidalinkite|pasidalykite) ~ (pirkin<n>|užsakym<n>|mus|mūsų|atsiliepim<n>|įvertinim<n>|paslaug<n>|aptarnavim<n>|patirt<n>)",
+  "(aplankykite|aplankyk|apsilankykite|apsilankyk) ~ (mūsų|svetain<n>|parduotuv<n>|www|mus)",
+  "(susisiekite|skambinkite|rašykite|kreipkitės|susisiek|skambink|rašyk) ~ (klientų|pagalb<n>|visada|bet kada|aptarnavimo)",
+  "(mielai|visada|mes) ~ (padėsime|atsakysime|pasiruošę padėti)",
+  "(jei|jeigu) ~ (kartosis|pasikartos|vėl|atsirastų|tęsis)", "(nenorite|nebenorite|nebenori|nenori) ~ gauti",
+]
+service_question = [
+  "(turite|turi|kilo|liko|yra|kyla)? ~ klausimų",
+  "(reikia|reikalinga|ieškote|ieškai) ~ (pagalbos|pagalba|konsultacijos|konsultacija|informacijos)",
+  "(pamiršote|pamiršai|užmiršote) ~ slaptažodį",
+  "(nematote|nematai|negalite|nepavyksta) ~ (matyti|atidaryti|peržiūrėti|paveikslėlių|laiško)",
+  "kodėl ~ (gavote|gavau|gavai|gaunate|gaunu|gauni) ~", "(ar žinojote|ar žinojai|ar žinote|ar žinai)",
+  "ar ~ (padėjo|naudinga|naudingas|patenkint<p>)", "(tai buvote ne jūs|ne jūs|ne tu)",
+  "(nenorite|nebenorite|nebenori) ~ gauti",
+]
+disclaimer = [
+  # If it is not for you: delete it.
+  "^ jei (laiškas|jis|ji|pranešimas)? ~ (ne jums|neskirtas jums|skirtas ne jums)", "^ jei (gavote|gavot) ~ per klaidą", "^ jei (jūs)? nesate ~ (gavėj*|adresat*)",
+  "laiku (nesumokėjus|neapmokėjus|nesumokėjote|neapmokėjus) ~~ (skaičiuojam<p>|taikom<p>|delspinig<n>)",
+  "(uždarbis|kaina) ~ gali keistis",
+  "(niekada|niekuomet|jokiu būdu) ~~ (slaptažod<n>|slaptažodž<n>|pin|kod<n>|kortel<n> duomen<n>|smart id|prašo|prašome|neprašo|neprašome|neprašysime|klausiame|neklaus*|nuorod<n>)",
+  "(per klaidą|klaidingai|netyčia) ~~ (gavote|gavai|gavę|adresuot<p>)", "(gavote|gavai|gavę) ~ (laišk<n>|pranešim<n>) ~ (per klaidą|klaidingai|netyčia)",
+  "(konfidencial<p>|konfidencialiai|konfidenciali) ~ (informacij<n>|turin<n>)",
+  "(skirtas|skirta|skirti) (tik|išimtinai) ~ (adresat<n>|gavėj<n>)",
+  "(neteisėt<p>|draudžiam<p>|neleistin<p>) ~ (platinim<n>|kopijavim<n>|atskleidim<n>|persiuntim<n>)",
+  "(kopijuoti|platinti|atskleisti|platinim<n>|kopijavim<n>) ~~ (draudžiama|neleidžiama|draudžiam<p>)",
+  "(įmonės kodas|juridinio asmens kodas|pvm mokėtojo|pvm kodas|registro tvarkytojas|buveinės adresas)",
+  "(teisė atsisakyti|teisę atsisakyti|vartotojų (teisių|ginčų)|ginčų (sprendim<n>|nagrinėjim<n>)|ginčai sprendžiami|ginčai nagrinėjami)",
+  "(saugokitės|saugokis|pasisaugokite) ~", "(asmens duomenų (tvarkym<n>|apsaug<n>)|bdar|gdpr|privatumo politik<n>)",
+  "(gavote|gaunate|gavai|gauni) ~~ (nes|todėl kad|kadangi) (jūs|tu)? (esate|esi)? (užsiregistr*|užsiprenumer*|prenumeruoja*|registruot*|sutik*|klientas|klientė|užsisak*)",
+  "(šis|šiame) (laiškas|laiške|pranešimas|el laiškas|elektroninis laiškas) ~ (skirtas tik|gali būti konfidenc*|yra konfidenc*)",
+  "visos teisės (saugomos|ginamos)", "(galimos klaidos|kainos gali keistis)",
+  "(jei|jeigu) (sąskaita|sąskaitos|mokėjimas)? (laiku)? (sąskaita|sąskaitos|mokėjimas)? (neapmokama|neapmokamos|neatliekamas) (laiku|iki termino)", "laiku (neapmokama|neapmokamos) (sąskaita|sąskaitos)",
+  "už ~ (pavėluotą|pradelstą|uždelstą) ~ (mokėjim<n>|apmokėjim<n>|dien<n>) ~ (skaičiuojam<p>|taikom<p>|gali būti)",
+]
+advice = [
+  "^ (kaip|kodėl) (apsisaugoti|išvengti|atpažinti|pasirinkti|sutaupyti|pasiruošti|teisingai|geriau|nepakliūti|neapsigauti) ~",
+  "(patarim<n>|gudryb<n>|būdai|būdų|idėjos) ~ (kaip|kodėl|pradedantiesiems)",
+  "(sukči<n>|nusikaltėl<n>|piktavali<n>|piktavaliai|apgavik<n>|programiš<n>) ~~ (apsimeta|siunčia|skambina|rašo|grasina|teigia|prisistato|vilioja)",
+  "kaip (atpažinti|apsisaugoti|apsaugoti|išvengti|elgtis|sutaupyti|pasirinkti) ~",
+  "(straipsn<n>|pasakojame|aiškiname|skaitykite|sužinokite|sužinok) ~ (kaip|kodėl|apie tai)",
+]
+# What the sender will do is not the reader's deadline.
+promise = [
+  "(atsakysime|atsakysiu|susisieksime|susisieksiu|išsiųsime|išsiųsiu|pristatysime|grąžinsime pinigus|pervesime|informuosime|pranešime|pranešiu|išnagrinėsime|apdorosime|patikrinsime|paskambinsime|paskambinsiu|perskambinsime|perskambinsiu|grįšime|padėsime|pratęsime|paruošime|atsiųsime|atsiųsiu|ištaisysime|sutvarkysime|sutvarkysiu|priminsime|išsiaiškinsime|išsiaiškinsiu|padarysiu|atsakome|susisieks|atsakys|paskambins|atvyks|atvyksime|ateisiu|atvažiuosiu) ~",
+  "(jūs|tu) ~ (gausite|gausi|galėsite|galėsi) ~", "(gausite|gausi) ~",
+  "(mes|aš|kolega|kolegos|specialistas|specialistai|komanda|meistras|kurjeris|vadybininkas|operatorius) ~ (atsakys*|atsakome|susisieks*|išsiųs*|paskambins*|atvyks*|pristatys*|patikrins*|išnagrinės*|sutvarkys*|apdoros*|informuos*)",
+  "(grąžinimas|pristatymas|atsakymas|nagrinėjimas|apdorojimas|pervedimas|pinigai) ~ (įvyks|trunka|užtrunka|paprastai|numatom<p>)", "(grąžinimas|pristatymas) ~ per",
+  "(automatiškai|kaip įprasta|kaip visada) ~ (nurašysime|bus nurašyt<p>|bus nuskaityt<p>|bus pratęst<p>|pratęsiam<p>|atnaujinam<p>|pratęsim*|nurašom<p>|nuskaitom<p>)",
+  "(bus|yra|buvo) ~ (atkurt<p>|pristatyt<p>|išsiųst<p>|ištaisyt<p>|pašalintas gedimas|išspręst<p>|grąžinti pinigai|įskaityt<p>|patvirtint<p>|baigt<p>|sutaisyt<p>)",
+  "(atsakymo laikas|nagrinėjimo laikas|pristatymo laikas)",
+  "(atidaryta|dirbame|dirbsime|galioja|veikia) (nuo|iki|vėl|kasdien|darbo)", "(trunka|užtrunka|truks|užtruks) ~",
+]
+# Says where a date without a demand comes from.
+delivery = [
+  "(siunt<n>|siuntin<n>|siuntini<n>|pristatym<n>|paštomat<n>|kurjer<n>|užsakym<n>|pristatyt<p>|išsiųst<p>|grąžinim<n>)",
+]
+sale = [
+  "(nuolaid<n>|akcij<n>|išpardavim<n>|kupon<n>|dovanų kortel<n>|dovan<n>|(special<p>|išskirtin<n>|ypating<p>|geriausi|karšti|šventin<n>|ribot<p>) pasiūlym<n>|nemokam<p>|nemokamai|loterij<n>|priz<n>|laimėk*|webinar<n>|naujienlaišk<n>|black friday|juodasis penktadienis|juodojo penktadienio|sutaupy*|promo*|pigiau)",
+  "%", "(tik|dar) (šiandien|iki|šią savaitę)", "kol (turime|yra atsargų|atsargos|prekių)",
+  "(pirk|pirkite|apsipirk|apsipirkite|užsisakyk|rezervuok|registruokis|įsigyk) (dabar|šiandien|jau|iki)",
+]
+answer_mail = [
+  "(atsakykite|atsakyk|atsakyti|atsakydami|atsakydamas|atsakysite) ~ (į)? (šį|šitą) (laišką|el laišką|pranešimą|žinutę|elektroninį laišką)",
+  "(el|elektroniniu|e) paštu", "(tiesiog|tiesiogiai) ~ (atsakykite|atsakyk)",
+  "(atsakykite|atsakyk|atsakyti) (tiesiog|tiesiogiai|čia)", "atsakomuoju laišku",
+]
+answer_panel = [
+  "(atsakyti|atsakykite|atsakyk|pateikti|pateikite|pateikiam<p>|įkelti|įkelkite|pranešti|praneškite|registruotis|nurodykite|patvirtinkite|patvirtinti|užpildykite|atlikite|deklaruoti) ~~ (per|portale|savitarnoje|naudojantis|programėlėje|paskyroje|sistemoje|zonoje|formą|epaslaugos.lt|e dienyne|dienyne|el bankininkystėje)",
+  "(naudodamiesi|naudodami|naudokitės|per|užpildydami|užpildę) ~ {form}",
+  "(nėra|neatsak*|neskaitom<p>) ~ (skaitom<p>|stebim<p>|atsakom<p>)? ~~ {form}",
+  "{form} ~~ (atsak*|pateik*|įkel*|patvirt*|pranešk*)",
+]
+see_file = [
+  "(žr|žiūrėti|žiūrėkite|žiūrėk) ~ (pried<n>|prisegt<p>|pridėt<p>)",
+  "(priede|prieduose|priedas|priedai|priedą|prieduos)",
+  "(pridedu|pridedame|prisegu|prisegame|pridėtas|pridėta|pridėti|pridėtame|prisegtas|prisegta|prisegtą|pridėtą|pridedama|pridedamas|pridedamą) ~",
+  "(siunčiu|siunčiame) ~ (priede|prisegt<p>|failą|dokumentą|sutartį|sąskaitą)",
+]
+points_elsewhere = [
+  "(nauj<p>|neskaityt<p>|gavote|gautas|gauta|paskelbtas|įkeltas|įkelta) ~ (žinut<n>|pranešim<n>|dokument<n>|laišk<n>|sprendim<n>|rašt<n>|sąskait<n>) ~~ (portal<n>|paskyroje|profilyje|dėžutėje|programėlėje|banke|bankininkystėje|savitarnoje|e pristatym<n>|epristatym<n>|vmi|dienyne|sistemoje|zonoje)",
+  "(e pristatym<n>|epristatym<n>|e pristatymo|portale|banke|bankininkystėje|savitarnoje|dienyne|kliento zonoje|programėlėje) ~~ (žinut<n>|pranešim<n>|dokument<n>|laišk<n>|sprendim<n>|rašt<n>)",
+  "(prisijunkite|prisijunk|prisijungę|prisijungus|prisijungti|apsilankykite) ~~ (kad|ir|norėdami) ~ (perskaity*|skaity*|peržiūrė*|pamaty*|matyti|atsisiųs*|susipaži*|atidary*)",
+  "(žinutė|pranešimas|dokumentas|laiškas|sprendimas|raštas) ~~ (paskelbtas|paskelbta|laukia|pasiekiamas|pasiekiama|rasite|galite rasti|įkeltas|įkelta)",
+  "(jums|tau) ~ (nauj<p>|neperskaityt<p>|1|viena) ~ (žinutė|pranešimas|laiškas|dokumentas)",
+  "norėdami ~ (perskaityti|peržiūrėti) ~~ prisijunk*",
+]
+ended = [
+  "{case} (nr)? (yra|buvo|sėkmingai|buvo sėkmingai|išspręst<p> ir)? (uždaryt<p>|išspręst<p>|užbaigt<p>|baigt<p>|išnagrinėt<p>)",
+  "(uždaryt<p>|išspręst<p>|užbaigt<p>|uždarome|uždarysime|uždarėme) ~ {case}",
+  "{case} ~~ išspręst<p>", "{case} ~ (uždarome|uždarysime|uždarėme)",
+]
+greeting = [
+  "^ (sveiki|sveikas|sveika|laba diena|labas|labas rytas|labas vakaras|labą dieną|gerbiamas|gerbiama|gerbiami|gerb|mielas|miela|mieli|brangus|brangi|brangūs|labutis|ei|hei)",
+]
+farewell = [
+  "(su)? (pagarba|pagarbiai|geriausiais linkėjimais|gerais linkėjimais|linkėjimais|meile)",
+  "(viso gero|viso geriausio|iki pasimatymo|iki susitikimo|iki ryt|iki greito|ate|bučiuoju|nuoširdžiai|linkėjimai|geros kloties|iki)",
+  "(jūsų|tavo) ~ komanda",
+]
+courtesy = [
+  "(labai|nuoširdžiai)? (ačiū|dėkojame|dėkoju|dėkui) (jums|tau|labai)? (už (bendradarbiavimą|supratimą|kantrybę|žinutę|laišką|pasitikėjimą|pagalbą|atsakymą|laiką|užsakymą|pranešimą|jūsų laišką|greitą atsakymą|viską|domėjimąsi|supratingumą|kreipimąsi))?",
+  "(linkime|linkiu) ~",
+  "(geros|gražios|puikios|smagios|jaukių|linksmų|laimingų|sėkmingų|gerų|šviesių|ramių|malonios|malonaus|gero|gražaus) ~ (dienos|vakaro|savaitės|savaitgalio|poilsio|švenčių|kalėdų|naujųjų metų|metų|kelionės|darbo dienos|ryto)",
+  "(džiaugiamės|džiaugiuosi|malonu) ~ (galėdami|padėti|kad|bendradarbiauti|padėję)",
+  "(problem<n>|klausim<n>|užklaus<n>|viskas) ~ (išspręst<p>|sutvarkyt<p>|pašalint<p>|gerai)",
+  "(tikimės|tikiuosi|viliamės) ~",
+  "(atsakykite|atsakę|atsakius|parašykite|atsakysite) ~~ (vėl atidaryt<p>|bus atidaryt<p>|iš naujo|atnaujint<p>)",
+  "{thing} ~ (atkurt<p>|atblokuot<p>|vėl pasiekiam<p>|vėl veikia|aktyvuot<p>|įjungt<p>)",
+  "(atblokuot<p>|atkurt<p>|įjungt<p>) ~ {thing}", "(dėl|apie) (jūsų|tavo)? {thing}",
+  "(pagalbos|klientų|klientų aptarnavimo|techninės pagalbos) (komanda|skyrius|centras|tarnyba|specialistas)",
+  "jūsų (prašymu|pageidavimu)", "kaip (kalbėjome|susitarėme|sutarėme|tarta|sutarta|įprasta|žadėta|žadėjau)",
+  "(įvertinkite|įvertink) ~ (pagalbą|aptarnavimą|darbą)", "(šis|ši) ~ (laiškas|pranešimas|žinutė) ~ automatin<n>",
+  "(atsiprašome|atsiprašau|deja|apgailestaujame)",
+  "(sėkmingai|šiandien|geros naujienos|viskas gerai|gerai|aišku|tvarka)",
+]
+# What the user ordered is no loss, and still worth a look.
+as_asked = [
+  "(patvirtiname|gavome|gautas) (jūsų|tavo) ~ (atšaukim<n>|atsisakym<n>|nutraukim<n>|ištrynim<n>|uždarym<n>)",
+  "(patvirtiname|patvirtinimas) ~ (atšaukim<n>|atsisakym<n>|ištrynim<n>)",
+  "(jūsų|tavo) (atšaukim<n>|atsisakym<n>|prašymas nutraukti|nutraukimo prašymas) ~ (gaut<p>|patvirtint<p>)",
+  "(jūsų|tavo) (prašymu|pageidavimu) ~~ ({closed}|{locked}|{lock}|{close})?",
+  "({closed}|{locked}) ~ (jūsų|tavo) (prašymu|pageidavimu)",
+  "pagal (jūsų|tavo) (prašymą|pageidavimą) ~~ ({closed}|{locked})?",
+  "kaip (prašėte|prašei|pageidavote|norėjote|susitarėme|sutarėme) ~~ ({closed}|{locked})",
+  "(jūs|tu) ~ (sėkmingai)? ~ (atšaukėte|ištrynėte|uždarėte|nutraukėte|atsisakėte|atšaukei|ištrynei|uždarei|nutraukei|atsisakei)",
+]
+renews_itself = [
+  "automatiškai ~ (pratęsiam<p>|pratęst<p>|atnaujinam<p>|atnaujint<p>|atsinaujin*|pratęsime|pratęs|prasitęs*)",
+  "(prasitęs*|atsinaujin*|pratęst<p>|atnaujint<p>|pratęsiam<p>|atnaujinam<p>) ~ automatiškai",
+  "(automatinis|automatinį) (pratęsim<n>|atnaujinim<n>) ~ (yra)? (įjungt<p>|aktyv<n>)?",
+  "(buvo|yra) ~ (sėkmingai) (pratęst<p>|atnaujint<p>)",
+]
+no_action = [
+  "(jums|tau)? ~ nieko ~ (daryti|imtis) ~ (nereikia|nereikės)", "nieko ~ (nereikia|nereikės) ~ daryti",
+  "(nereikia|nereikės) ~ nieko ~ (daryti|imtis)?", "jokių ~ veiksm<n> ~ (nereikia|imtis|atlikti)?",
+  "iš (jūsų|tavo) pusės ~ (nieko|jokių) ~",
+]
+# Beside one of the user's own servers these words are a loss.
+locked = ["{locked}", "{lock}", "(lieka|liks) ~ (išjungt<p>|užblokuot<p>|nepasiekiam<p>)", "uždaryt<p>"]
+in_quote = [
+  "(atsakymai|atsakiau|atsakau|komentarai|komentarus|pastabos|atsakymus) ~ (žemiau|tekste|raudonai|mėlynai|žaliai|tarp eilučių|po klausimais|tavo laiške|jūsų laiške)",
+  "(žr|žiūrėk|žiūrėkite) (žemiau|tekste|apačioje)", "^ (žr)? (žemiau|apačioje)",
+]
+condition = [
+  "jei", "jeigu", "kai", "kol", "iki", "bus", "gali", "galėtų", "galime", "priešingu", "kitaip", "be", "reikia",
+  "turi", "automatiškai", "atveju", "uždarysime",
+]
+receipt = [
+  "(gavome|gautas|gauta|užregistruot<p>|užregistravome|gavim<n>|registruot<p>) ~~ (jūsų|tavo)? ~ (žinut<n>|pranešim<n>|užklaus<n>|prašym<n>|laišk<n>|klausim<n>|paraišk<n>|skund<n>|dokument<n>|cv|kreipin<n>)",
+  "(žinut<n>|pranešim<n>|užklaus<n>|prašym<n>|laišk<n>|paraišk<n>|skund<n>|kreipin<n>|klausim<n>) ~~ (gaut<p>|užregistruot<p>|priimt<p>|sukurt<p>)",
+  "(ačiū|dėkojame) ~ (kad kreipėtės|kad parašėte|kreip*|žinut<n>|užklaus<n>|laišk<n>|susidomėjim<n>|domėjim*)",
+]
+receipt_promise = [
+  "(atsakysime|susisieksime|išnagrinėsime|apdorosime|pateiksime atsakymą|atsakymas) ~~ (netrukus|artimiausiu metu|kaip galima greičiau|kuo greičiau|per|darbo dien<n>|greitai)",
+  "automatin<n> ~ (atsakym<n>|laišk<n>|pranešim<n>|žinut<n>|patvirtinim<n>)",
+  "automatiškai ~ (sugeneruot<p>|sukurt<p>|išsiųst<p>)",
+  "(užklausos|kreipinio|registracijos|bylos|bilieto|prašymo) (numeris|nr)",
+]
+automatic_reply = [
+  "automatin<n> (atsakym<n>|atsakiklis|pranešim<n>)", "(atostogų|nebuvimo) (pranešim<n>|žinut<n>)",
+  "(autoatsakymas|autoreply)",
+]
+automatic_note = [
+  "(tai|šis|ši) ~ (yra)? ~ automatin<n> ~ (atsakymas|laiškas|pranešimas|žinutė|patvirtinimas)",
+  "(šis|ši) ~ (atsakymas|laiškas|pranešimas|žinutė|patvirtinimas) ~ (išsiųst<p>|sukurt<p>|sugeneruot<p>) automatiškai",
+  "(šis|ši) ~ automatiškai ~ (išsiųst<p>|sukurt<p>|sugeneruot<p>)",
+]
+absence = [
+  "(nesu biure|nebūsiu biure|ne biure|ne darbe|nesu darbe|nedirbu iki|nedirbsiu)",
+  "(esu|būsiu|šiuo metu|esame) ~~ (atostogose|atostogauju|komandiruotėje|nedarbingum<n>|motinystės|tėvystės|vaiko priežiūros|išvykęs|išvykusi|nepasiekiam<p>|išvykoje)",
+  "(grįšiu|grįžtu|būsiu vėl|dirbsiu nuo) ~", "(atostogauju|atostogose|dekretinėse atostogose)", "nebedirb* ~",
+  "(nebūsiu|nesu) ~ (pasiekiam<p>|darbe|biure)", "(ribota|ribotą) prieig<n> ~ pašt<n>",
+]
+case_label = [
+  "(užklaus<n>|kreipin<n>|biliet<n>|ticket|byl<n>|incident<n>|užsakym<n>|skund<n>|prašym<n>) (nr|numeris|id|numer<n>)?",
+  "(bylos nr|bylos numeris|registracijos nr|nuoroda|jūsų nr|mūsų nr|ref|abuse id)",
+]
+reply_prefix = ["re", "ats", "atsakymas", "fw"]
+within = [
+  "per (artimiausias|artimiausius|ateinančias|ateinančius|kitas|kitus|sekančias|daugiausia|ne daugiau kaip|ne ilgiau kaip|maksimaliai|likusias|paskutines|mažiau nei)?",
+  "(ne vėliau kaip|ne ilgiau kaip|vėliausiai|daugiausia|maksimaliai) (per)?",
+  "(jums|tau|mums) ~ (liko|lieka) (tik|dar)?", "(liko|lieka|likę) (tik|dar|vos|mažiau nei)?",
+  "(turite|turi) (tik|dar)?", "(terminas|terminą) (yra|:)?", "(po|už)", "(artimiausias|artimiausius)", "bent",
+  "(dar|tik) (tik)?",
+]
+left = [
+  "(nuo|po) ~ (gavimo|pranešimo|laiško|išrašymo|šiandien|dienos|datos|įteikimo|pateikimo|paskelbimo|sprendimo)",
+  "(liko|likę|laikotarpyje|laikotarpiu|bėgyje|laiko|eigoje)",
+]
+by = [
+  "iki", "iki (pat|šio|šios|kito|kitos|ateinančio|ateinančios|artimiausio|artimiausios|imtinai|vėliausiai)",
+  "ne vėliau (kaip|nei) (iki)?", "ne vėliau", "vėliausiai (iki)?",
+  "(apmokėjimo|mokėjimo|pateikimo|registracijos|atsakymo|grąžinimo|įvykdymo|galutinis|paskutinis|sumokėjimo)? (terminas|terminą|data) (yra|iki|:|yra iki)?",
+  "(paskutinė|galutinė) ~ (diena|data) (yra|:)?",
+  "(apmokėti|sumokėti|mokėti|apmokėtina|mokėtina) (iki|ne vėliau kaip iki)", "prieš",
+]
+ends = [
+  "(baigiasi|baigsis|pasibaigs|pasibaigia|baigėsi|pasibaigė)", "nuo", "(skaičiuojant|pradedant) nuo",
+  "(galioja|galios|galiojantis|įsigalioja|įsigalios) (iki|nuo)?", "(galiojimo pabaiga|galiojimo data|pabaigos data)",
+  "po",
+]
+called_off = [
+  "nuo (šio ryto|šiandien ryto|ryto|šiandienos ryto|paties ryto)",
+  "(numatyt<p>|suplanuot<p>|vykti|nuo|turėjęs vykti) ~~ (atšaukt<p>|perkelt<p>|neįvyks|atšaukiam<p>|perkeliam<p>|nukelt<p>)",
+  "(susirinkim<n>|susitikim<n>|užsiėmim<n>|vizit<n>|rengin<n>|koncert<n>|pamok<n>) ~~ (atšaukt<p>|perkelt<p>|neįvyks|nevyks|nukelt<p>)",
+]
+today = [
+  "(šiandien|šįvakar|šiąnakt|šįryt|šiandienos)", "(dar|jau) šiandien", "šios dienos", "vakaro",
+  "(šiandien) (vakare|popiet|dar)",
+]
+tomorrow = ["(rytojui|rytdienai)", "(rytoj|rytojaus|rytdienos|rytdiena)", "rytoj (ryte|vakare|popiet|iki pietų|dieną)", "ryt"]
+after_tomorrow = ["poryt"]
+day_end = [
+  "(dienos|darbo dienos|darbo) pabaigos", "(dienos|darbo dienos) (pabaigoje|pabaiga|gale)",
+  "(vidurnakčio|vidurnaktis|vidurnaktį)",
+]
+week_end = ["savaitės (pabaigos|pabaigoje|pabaiga|galo|gale)", "(savaitgalio|savaitgalis|savaitgalį)"]
+month_end = ["mėnesio (pabaigos|pabaigoje|pabaiga|galo|gale)"]
+year_end = ["metų (pabaigos|pabaigoje|pabaiga|galo|gale)"]
+
+# Single words from here on.
+[tokens]
+counted = [
+  "fail*", "eilut*", "praneši*", "laišk*", "įraš*", "moment*",
+]
+numbering = ["nr", "numeris", "id"]
+half_to = ["pusė"]
+hours = [
+  "pirmos|vienos", "antros|dviejų", "trijų|trečios", "keturių", "penkių", "šešių", "septynių",
+  "aštuonių", "devynių", "dešimties|dešimt", "vienuolikos", "dvylikos",
+]
+no = [
+  "ne", "nėra", "nebus", "nebuvo", "nebūtų", "nebūti", "niekada", "be", "nesame", "nesate", "nesu", "niekas", "nieko",
+  "joks", "jokia", "jokių", "jokie", "nei", "nebėra", "nebūsite",
+]
+helper = [
+  "buvo", "bus", "būti", "yra", "dar", "vis", "jau", "automatiškai", "šiuo", "metu", "jūsų", "tavo", "šis", "ši",
+  "tas", "tai", "taip", "pat", "visiškai", "laikinai", "net", "kol", "kas", "įspėjimo",
+]
+small = [
+  "mes", "aš", "jūs", "tu", "jums", "tau", "mums", "man", "mus", "mane", "jūsų", "mūsų", "mano", "savo", "ir", "ar",
+  "dabar", "kaip", "šis", "ši", "šią", "čia", "taip", "todėl", "su", "prie", "apie", "dėl", "iš", "į", "po",
+  "sėkmingai", "nr", "id", "numeris", "re", "tada", "bet", "jau", "yra", "tai", "kad", "tik", "val", "d", "m",
+]
+purpose = ["kad", "idant", "jog"]
+next = ["kit<p>", "kitą", "ateinan*", "sekan*"]
+this = ["šį", "šią", "šio", "šios", "kitą", "kito", "kitos", "ateinan*", "iki", "vėliausiai", "artimiaus*", "jau"]
+into = ["į", "prie", "iš", "nuo", "apie", "dėl", "prieš", "su", "per"]
+cause = ["dėl", "nes", "kadangi", "po", "todėl"]
+ago = ["atgal", "anksčiau", "prieš"]
+at = ["iki", "nuo", "apie", "tarp", "po", "prieš", "val", "d", "."]
+end = ["pabaigos", "pabaiga", "pabaigoje", "galo", "gale"]
+minute = ["minut<n>", "minuč<n>", "min"]
+hour = ["valand<n>", "val", "h"]
+day = ["dien<n>", "darbadien<n>", "d", "par<n>"]
+week = ["savait<n>", "savaič<n>", "sav"]
+month = ["mėnes<n>", "mėn"]
+year = ["m", "metų", "metais", "metai"]
+working = ["darbo", "d.d", "darbadien<n>", "bankinių"]
+filler = [
+  "kalendorin*", "pilnas", "pilnų", "ateinan*", "artimiaus*", "kitas", "kitų", "sekan*", "paeiliui", "iš", "trumpų",
+]
+weekdays = [
+  "pirmadien<n>", "antradien<n>", "trečiadien<n>", "ketvirtadien<n>", "penktadien<n>", "šeštadien<n>", "sekmadien<n>",
+]
+months = [
+  "sausio|sausis|sausį|sausiui|sausyje|saus", "vasario|vasaris|vasarį|vasariui|vasaryje|vas",
+  "kovo|kovas|kovą|kovui|kove|kov", "balandžio|balandis|balandį|balandyje|bal",
+  "gegužės|gegužė|gegužę|gegužėje|gegužio|geg", "birželio|birželis|birželį|birželyje|birž",
+  "liepos|liepa|liepoje|liep", "rugpjūčio|rugpjūtis|rugpjūtį|rugpjūtyje|rugp",
+  "rugsėjo|rugsėjis|rugsėjį|rugsėjyje|rugs", "spalio|spalis|spalį|spalyje|spal",
+  "lapkričio|lapkritis|lapkritį|lapkrityje|lapkr|lap", "gruodžio|gruodis|gruodį|gruodyje|gruod|grd",
+]
+ordinal = ["osios", "ąją", "oji", "m", "mėn"]
+numbers = [
+  "vienas|viena|vieną|vieno|vienos|vienai|vienam|vienerius", "du|dvi|dviejų|dviem|dvejus",
+  "tris|trys|trijų|trims|trejus", "keturis|keturias|keturi|keturios|keturių|ketverius",
+  "penkis|penkias|penki|penkios|penkių", "šešis|šešias|šeši|šešios|šešių",
+  "septynis|septynias|septyni|septynios|septynių", "aštuonis|aštuonias|aštuoni|aštuonios|aštuonių",
+  "devynis|devynias|devyni|devynios|devynių", "dešimt|dešimties",
+]
+tens = ["dvidešimt", "trisdešimt", "keturiasdešimt"]
+# A span after these belongs to its own sentence: "po dešimties minučių".
+loose = ["po", "už", "bent", "apie", "maždaug", "paskutines"]
+noon = ["vidurdien*", "vidurdienį", "vidurdienio"]
+before_noon = ["ryto", "ryte"]
+after_noon = ["vakaro", "popiet", "vakare"]
+day_mark = ["d"]
+through = ["iki"]
+not_by = ["jau"]
+price = ["už", "eur"]
+alarm = [
+  "kritinis", "kritinė", "klaida", "avarija", "gedimas", "problema", "įspėjimas", "sutrikimas", "neveikia",
+  "nepasiekiama", "nepasiekiamas",
+]
+abbreviations = [
+  "nr", "val", "d", "m", "mėn", "min", "tel", "mob", "pvz", "t.y", "t.t", "pan", "gerb", "g", "pr", "al", "sav",
+  "sek", "psl", "str", "žr", "plg", "el", "a.k", "a.s", "asm", "vad", "dir", "doc", "dr", "prof", "inž", "st", "proc",
+  "eur", "sk", "saus", "vas", "bal", "geg", "birž", "liep", "rugp", "rugs", "spal", "lapkr", "gruod", "d.d", "š.m",
+  "vnt", "kt", "adv", "buv", "vyr", "gyd", "kab", "r", "vm", "p.d", "red", "lt", "maks", "apytiksl",
+]
+
+[tokens.more_numbers]
+"12" = "dvylika"
+"14" = "keturiolika"
+"15" = "penkiolika"
+"20" = "dvidešimt"
+"30" = "trisdešimt"

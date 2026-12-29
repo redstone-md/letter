@@ -67,8 +67,14 @@ fn a_forged_mail_does_not_hide_the_real_one() {
     let today = store.unconfirmed_since(&host(), hour(0)).expect("read");
     let counts: Vec<_> = today.iter().map(|alert| alert.count).collect();
     assert_eq!(counts, [2, 1]);
+    // Whoever asks for another sender learns how much rang today, and no line
+    // of a digest.
+    let mut line = alert(4, "a line");
+    line.sort = AlertSort::Digest;
+    line.is_unconfirmed = true;
+    store.request(hour(9), &line).expect("request");
     let others = store.unconfirmed_since(&organisation("other.example"), hour(0));
-    assert!(others.expect("read").is_empty());
+    assert_eq!(others.expect("read").len(), 2);
 }
 
 /// Their limit counts over all of them.
@@ -85,7 +91,8 @@ fn alerts_of_strangers_are_found_whoever_asks() {
     let mut known = alert(2, "a stranger");
     known.is_from_stranger = false;
     store.request(hour(1), &known).expect("request");
-    assert!(asked(organisation("other.example")).is_empty());
+    let others = asked(organisation("other.example"));
+    assert!(others.iter().all(|alert| !alert.request.is_from_stranger));
 }
 
 #[test]

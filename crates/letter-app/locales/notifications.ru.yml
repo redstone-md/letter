@@ -23,6 +23,7 @@ alert:
   reminder: Напоминание
   own_reminder: Напоминание от самого Letter
   mail: Нужно взглянуть на письмо
+  guess: '%{who} пишет: «%{words}»'
   code: Одноразовый код
   copies:
     one: '%{count} письмо'

@@ -141,7 +141,11 @@ dry_run:
     spam_words: "слова из прежнего спама"
     newsletter: "рассылка"
     known_organisation: "известная организация"
+    usual_text: "обычное уведомление этого отправителя"
     asks_nothing: "ничего не просит"
+    odd_figure: "число не похоже на все прежние"
+    new_address: "адрес или счёт, которого отправитель не называл"
+    second_opinion: "одна фраза похожа на важную"
     not_analysed: "ещё не разобрано"
     other_language: "язык не распознан, или Letter его не читает"
   mailbox:

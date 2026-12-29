@@ -21,6 +21,7 @@ sha2.workspace = true
 thiserror.workspace = true
 toml.workspace = true
 tracing.workspace = true
+unicode-normalization.workspace = true
 unicode-segmentation.workspace = true
 whatlang.workspace = true
 
@@ -30,3 +31,4 @@ letter-mail.workspace = true
 # A stream of mail is played on the real store. The two crates only meet in
 # programs that measure, never in the library.
 letter-work.workspace = true
+tempfile.workspace = true

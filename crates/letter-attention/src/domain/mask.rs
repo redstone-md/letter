@@ -57,6 +57,14 @@ static SYMBOL: LazyLock<Regex> = LazyLock::new(|| {
         .expect("constant pattern")
 });
 
+/// Builds the patterns before the first mail waits for them.
+pub(crate) fn prepare() {
+    for pattern in [&PARAGRAPH, &SYMBOL, &NEIGHBOURS, &tokens::TOKEN] {
+        LazyLock::force(pattern);
+    }
+    calendar::prepare();
+}
+
 pub(crate) struct Masker {
     /// Lowercase words: the user's names and the names of own servers.
     names: HashSet<String>,

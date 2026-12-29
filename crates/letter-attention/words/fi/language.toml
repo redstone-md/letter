@@ -1,0 +1,100 @@
+# Finnish: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Finnish"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# What a short text is easily taken for.
+relatives = ["et"]
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "tammikuu", "tammikuuta", "tammikuun", "tammi", "helmikuu", "helmikuuta", "helmikuun", "helmi",
+  "maaliskuu", "maaliskuuta", "maaliskuun", "maalis", "huhtikuu", "huhtikuuta", "huhtikuun",
+  "huhti", "toukokuu", "toukokuuta", "toukokuun", "touko", "kesäkuu", "kesäkuuta", "kesäkuun",
+  "heinäkuu", "heinäkuuta", "heinäkuun", "elokuu", "elokuuta", "elokuun", "syyskuu", "syyskuuta",
+  "syyskuun", "lokakuu", "lokakuuta", "lokakuun", "marraskuu", "marraskuuta", "marraskuun",
+  "joulukuu", "joulukuuta", "joulukuun",
+]
+weekdays = [
+  "maanantai", "maanantaina", "tiistai", "tiistaina", "keskiviikko", "keskiviikkona", "torstai",
+  "torstaina", "perjantai", "perjantaina", "lauantai", "lauantaina", "sunnuntai", "sunnuntaina",
+]
+# Every letter outside a to z, small.
+letters = "äöå"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "on", "ei", "hän", "en", "se", "että", "ja", "ole", "minä", "oli", "olen", "mitä", "sinä",
+  "tämä", "minun", "kuin", "hänen", "ovat", "niin", "sinun", "sen", "kun", "minulle", "sitä",
+  "voi", "onko", "olet", "mutta", "jos", "ollut", "minulla", "kaikki", "he", "paljon", "minua",
+  "vain", "olla", "me", "nyt", "tuo", "todella", "siitä", "tehdä", "älä", "koskaan", "miksi",
+  "mitään", "kuinka", "hyvin", "joka", "kanssa", "hyvä", "miten", "sinua", "tämän", "täällä",
+  "olisi", "et", "aina", "oletko", "tänään", "häntä", "täytyy", "missä", "haluan", "pitää",
+  "vähän", "mennä", "vielä", "te", "meidän", "mikä", "sinulle", "tässä", "jo", "sinulla", "enää",
+  "jotain", "hänellä", "ne", "olin", "tulee", "eivät", "tätä", "pitäisi", "olemme", "juuri",
+  "kuka", "tiedä", "koko", "puhua", "osaa", "sanoi", "liian", "ennen", "viime", "aikaa", "tietää",
+  "minusta", "hänet", "halua", "kolme", "sitten", "pidän", "pidä", "meni", "yksi", "hyvää",
+  "meillä", "mä", "kotiin", "kaksi", "hänelle", "vai", "koska", "aika", "tuota", "huomenna",
+  "mies", "saa", "kukaan", "eilen", "kiitos", "tulla", "ikinä", "tule", "siellä", "päivä", "näin",
+  "anna", "olevan", "siihen", "emme", "anteeksi", "siinä", "tuli", "vaan", "mistä", "usein",
+  "noin", "takaisin", "minut", "enemmän", "syödä", "tiedän", "ettei", "kyllä", "näyttää", "ihan",
+  "sai", "ilman", "tästä", "nähnyt", "itse", "olivat", "myös", "ulos", "nämä", "tänä", "haluaa",
+  "rahaa", "sinut", "tee", "teidän", "vanha", "tai", "vuotta", "yhtä", "kaiken", "tykkää", "eikö",
+  "usko", "mun", "kello", "ajan", "jonka", "yksin", "vaikka", "jälkeen", "tekee", "voisitko",
+  "varma", "tapahtui", "haluaisin", "haluat", "haluatko", "halusi", "voit", "jotka", "milloin",
+  "tuon", "mihin", "hei", "terveisin", "ystävällisin", "mukaan", "sekä", "sinulta", "teille",
+  "teiltä", "voimme", "voitte", "olette", "mikäli", "ellei", "viimeistään", "mennessä", "kautta",
+  "varten", "koskien", "alkaen", "asti", "seuraavat", "seuraava", "uusi", "uuden", "kuitenkin",
+  "vuoksi", "kuluessa", "vuoden", "tarvittaessa", "lisätietoja", "ette", "alla", "ohessa",
+  "liitteenä", "niiden", "joiden", "jolloin", "saat", "saatte", "lisäksi", "ota", "yhteyttä",
+  "tervehdys", "moi", "terv",
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = [
+  "tili", "tilisi", "tilinne", "lasku", "laskun", "laskusi", "laskunne", "laskut", "maksu",
+  "maksun", "maksusi", "maksut", "tilaus", "tilauksen", "tilauksesi", "sopimus", "sopimuksen",
+  "sopimuksesi", "toimitus", "toimituksen", "ajanvaraus", "varaus", "varauksesi", "tapaaminen",
+  "kokous", "kutsu", "ilmoitus", "ilmoittautuminen", "hakemus", "hakemuksesi", "päätös",
+  "vakuutus", "vakuutuksesi", "suljetaan", "suljettu", "estetty", "irtisanominen", "irtisanottu",
+  "eräpäivä", "erääntynyt", "erääntyy", "muistutus", "maksumuistutus", "maksukehotus", "perintä",
+  "vahvistus", "vahvista", "päättyy", "poistetaan", "keskeytetään", "katkaistaan", "epäonnistui",
+  "häiriö", "huolto", "huoltokatko", "salasana", "salasanasi", "asiakas", "asiakasnumero",
+  "tarjous", "kysymys", "vastaus", "liite", "lomake", "lomakkeen", "palautus", "kuitti",
+  "paketti", "pakettisi", "lähetys", "lähetyksesi", "vuokra", "vuokrasopimus", "varoitus",
+  "tiedote", "uutiskirje", "tunnus", "viesti", "viestisi", "selvityspyyntö", "kiireellinen",
+  "kuluessa", "palauttamaan", "maksamaan", "toimittamaan", "tammikuun", "helmikuun", "maaliskuun",
+  "huhtikuun", "toukokuun", "kesäkuun", "heinäkuun", "elokuun", "syyskuun", "lokakuun",
+  "marraskuun", "joulukuun", "maanantaina", "tiistaina", "keskiviikkona", "torstaina",
+  "perjantaina", "lauantaina", "sunnuntaina", "perjantaihin",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okei", "joo", "juu", "kyllä", "ei", "kiitos", "kiitti", "kiitoksia", "paljon", "selvä",
+  "selvän", "asia", "sopii", "hyvä", "hienoa", "hieno", "homma", "mahtavaa", "loistavaa", "niin",
+  "tehdään", "tuo", "käy", "onnistuu", "nähdään", "silloin", "moi", "moikka", "hei", "heippa",
+  "terkuin", "terv", "ymmärretty", "kuitti", "kaikki", "kunnossa", "ole", "hoidan", "hoidettu",
+  "juuri", "näin", "samoin", "sinulle", "teille",
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["vs", "vl"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekunti", "sekuntia", "sekunnin"]
+minute = ["min", "minuutti", "minuuttia"]
+hour = ["h", "tunti", "tuntia"]
+day = ["pv", "päivä", "päivää"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+pickup = ["noutopist*", "pakettiautomaat*", "nouto*", "noudet*", "noutaa"]
+code = ["koodi", "koodisi"]
+sign_in = ["kertakäyttö*", "vahvistus*", "turva*", "kirjautumis*", "tunnistus*"]
+whole = [
+  "vahvistuskoodi*", "turvakoodi*", "kertakäyttökoodi*", "kirjautumiskoodi*", "tunnuslu*",
+  "pin-koodi*",
+]
+password = ["salasana*"]
+is = ["on"]
+other = [
+  "posti*", "alennus*", "tuote*", "tilaus*", "virhe*", "maa*", "kampanja*", "viite*", "ovi*",
+  "avain*",
+]

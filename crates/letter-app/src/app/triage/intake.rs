@@ -9,7 +9,8 @@ use std::{
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
     AlertBook, AlertLimit, AlertRequest, AlertSort, Case, CaseChange, CaseState, Evidence, History,
-    Ledger, MessageKey, Place, Placement, PortError, SenderCheck, Triage, WordRules, write_records,
+    Ledger, MessageKey, Place, Placement, PortError, SenderCheck, SmallReader, Triage, WordRules,
+    write_records,
 };
 use letter_mail::{
     AnalysisRecord, Correspondence, FolderRole, Intake, MailStore, MessageId, Origin,
@@ -58,7 +59,8 @@ impl TriageIntake {
             work.clone(),
             work.clone(),
         )
-        .with_approvals(work.clone());
+        .with_approvals(work.clone())
+        .with_second_opinion(Arc::new(SmallReader::new()));
         Self {
             triage,
             evidence,
@@ -251,10 +253,7 @@ impl Intake for TriageIntake {
                 None => return Ok(()),
             }
         }
-        // The limit looks at every alert of a day, which are many when spam pours
-        // in. It says nothing about a digest or a confirmed sender.
-        let is_limited = request.is_unconfirmed || request.is_from_stranger;
-        if is_limited && request.sort != AlertSort::Digest {
+        if AlertLimit::concerns(&request) {
             let today = self.work.unconfirmed_since(&request.party, now - A_DAY)?;
             request = AlertLimit::fit(request, &today);
         }

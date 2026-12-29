@@ -14,6 +14,7 @@ mod decisions;
 pub(crate) mod distrust;
 mod drafts;
 pub(crate) mod early_drafts;
+mod figures;
 mod health;
 mod history;
 mod incidents;

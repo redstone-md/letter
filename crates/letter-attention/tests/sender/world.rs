@@ -147,6 +147,7 @@ impl World {
                 is_infrastructure: false,
                 names_mine: false,
                 prints: Vec::new(),
+                figures: Vec::new(),
                 written_to: Vec::new(),
             });
         }
@@ -164,6 +165,7 @@ impl World {
             is_infrastructure: false,
             names_mine: false,
             prints: Vec::new(),
+            figures: Vec::new(),
             written_to: vec![address.into()],
         });
     }

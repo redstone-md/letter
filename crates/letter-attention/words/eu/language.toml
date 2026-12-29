@@ -1,0 +1,69 @@
+# Basque: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Basque"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# "2027ko urtarrilaren 15a", "2027/01/15"
+date_order = "year_first"
+# As they stand in a date; masked when two notices are compared.
+months = ["urtarrilaren", "otsailaren", "martxoaren", "apirilaren", "maiatzaren", "ekainaren", "uztailaren", "abuztuaren", "irailaren", "urriaren", "azaroaren", "abenduaren", "urtarrilak", "otsailak", "abenduak", "urtarrila", "abendua"]
+weekdays = ["astelehena", "asteartea", "asteazkena", "osteguna", "ostirala", "larunbata", "igandea", "astelehenean", "asteartean", "asteazkenean", "ostegunean", "ostiralean", "larunbatean", "igandean"]
+# Every letter outside a to z, small.
+letters = "ñü"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "da", "ez", "dut", "bat", "du", "zuen", "zen", "nire", "eta", "egin", "dago", "nahi", "naiz",
+  "duzu", "egiten", "zer", "bere", "hori", "hau", "dira", "zure", "izan", "behar", "nuen", "hitz",
+  "ari", "esan", "oso", "baino", "joan", "asko", "non", "zara", "ditut", "urte", "uste", "dute",
+  "ni", "ezin", "al", "hemen", "gaur", "dugu", "ere", "ikusi", "gustatzen", "zenbat", "nik",
+  "ditu", "ahal", "mesedez", "egon", "egingo", "bizi", "maite", "bi", "nago", "dela", "utzi",
+  "izena", "izango", "bera", "lan", "baina", "nintzen", "ezer", "beste", "gehiago", "daude",
+  "inoiz", "edo", "den", "berak", "ondo", "hiru", "batean", "orain", "denbora", "gara", "zein",
+  "zela", "laylak", "ona", "liburu", "zegoen", "buruz", "nola", "zu", "gure", "hil", "oraindik",
+  "egun", "etorri", "ikasten", "bihar", "gabe", "zergatik", "pentsatzen", "ezazu", "bakarrik",
+  "hura", "zait", "zuk", "pertsona", "nahiko", "nork", "zidan", "aita", "egia", "dituzu",
+  "zaitut", "erosi", "zaude", "eskubidea", "lehen", "esaten", "gauza", "beharko", "duela",
+  "guztia", "nuke", "on", "lagundu", "etxea", "ek", "dakit", "eman", "galdu", "hizkuntza",
+  "zenuen", "egitea", "arte", "zion", "beti", "duen", "daukat", "dizut", "polita", "entzun",
+  "benetan", "gertatu", "etorriko", "zituen", "ezagutzen", "etxean", "hartu", "ematen", "zaio",
+  "ezta", "euria", "katua", "bezala", "ikasi", "samik", "jaten", "ama", "aurkitu", "bai", "zuten",
+  "handia", "jaio", "zuela", "honetan", "kaixo", "eskolara", "gizon", "gustatuko", "jakin",
+  "inork", "neska", "ordu", "gustuko", "arreba", "joango", "jarri", "bost", "hamar", "mundu",
+  "hark", "berandu", "duzun", "litzaidake", "genuen", "ba", "sentitzen", "mina", "berriro",
+  "atzo", "ikusten", "alaba", "batek", "ziren", "haiek", "heldu", "nekatuta", "diru", "zenuke",
+  "gogoko", "bezain", "dudan"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = [
+  "kontua", "kontuaren", "faktura", "fakturaren", "ordainketa", "ordaindu", "ordaintzeko", "eskaera", "kontratua", "entrega", "hitzordua", "blokeatuko",
+  "blokeatu", "blokeatuta", "eten", "etengo", "bertan", "behera", "epea", "azken", "abisua", "gogorarazpena", "berrespena", "harpidetza", "itxiko", "itxi",
+  "ezabatuko", "iraungi", "iraungiko", "berritu", "berritzea", "errezibo", "erreziboa", "zorra", "alokairua", "asegurua", "deialdia", "bilera", "erantzuna",
+  "erantzun", "ziurtagiria", "agiria", "sinadura", "sinatu", "aurrekontua", "erreserba", "matrikula", "errekerimendua", "jakinarazpena", "transferentzia",
+  "itzulketa", "isuna", "zehapena", "premiazkoa", "eskerrik", "agur", "egun", "jaun", "andre", "bezero", "zerbitzua", "zuen", "gaur", "errorea", "matxura",
+  "babeskopia", "pasahitza", "urtarrilaren", "otsailaren", "martxoaren", "abenduaren", "astelehena", "ostirala", "adeitasunez", "bidali", "dugu", "dizugu",
+]
+# What people answer in a word or two.
+answers = [
+  "ados", "bai", "ez", "ok", "eskerrik", "asko", "mila", "esker", "milesker", "ondo", "oso", "ongi", "primeran", "ederki", "jasota", "eginda", "ikusita", "hori", "da", "dago",
+  "agur", "kaixo", "egun", "on", "arratsalde", "gabon", "bihar", "arte", "gero", "laster", "berdin", "zuri", "ere", "muxu", "besarkada", "bat", "lasai", "arazorik", "konforme",
+  "berretsita", "aupa", "epa", "benga", "goazen", "vale",
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["er", "bi"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["segundo", "segundu"]
+minute = ["min", "minutu"]
+hour = ["h", "ordu"]
+day = ["egun", "kulcs*", "kapu*"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+pickup = ["biltzeko puntu*", "kutxatil*"]
+code = ["kodea", "kodeak"]
+sign_in = ["egiaztapen*", "segurtasun*", "sarbide*", "berresp*", "saioa", "erabilera bakarreko"]
+password = ["pasahitz*"]
+your = ["zure"]
+is = ["da"]
+other = ["posta*", "deskontu*", "produktu*", "eskaera*", "errore*", "herrialde*"]

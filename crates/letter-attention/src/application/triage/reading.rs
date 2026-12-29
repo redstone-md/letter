@@ -8,12 +8,7 @@ use crate::{
         organisation::{domain_of, registrable_or_self},
         pairs::{self, StateReading},
     },
-    model::{
-        evidence::{Evidence, Receiver},
-        facts::TextFacts,
-        finding::What,
-        parties::OwnObject,
-    },
+    model::{evidence::Evidence, facts::TextFacts, finding::What, parties::OwnObject},
 };
 
 /// With less own text than this, a document is the message.
@@ -24,7 +19,7 @@ pub(crate) fn own_names(evidence: &Evidence) -> Vec<&str> {
     evidence
         .content
         .recipients()
-        .filter(|address| is_mine(&evidence.receiver, &address.email))
+        .filter(|address| evidence.receiver.is_mine(&address.email))
         .map(|address| address.name.as_str())
         .collect()
 }
@@ -36,7 +31,7 @@ pub(super) fn is_addressed_to_me(evidence: &Evidence) -> bool {
     let is_named = content
         .recipients()
         .map(|address| address.email.as_str())
-        .any(|email| is_mine(&evidence.receiver, email));
+        .any(|email| evidence.receiver.is_mine(email));
     is_named || !content.is_bulk()
 }
 
@@ -82,15 +77,11 @@ pub(super) fn written_to(evidence: &Evidence) -> Vec<String> {
         .content
         .recipients()
         .map(|address| address.email.to_lowercase())
-        .filter(|email| !is_mine(&evidence.receiver, email))
+        .filter(|email| !evidence.receiver.is_mine(email))
         .collect();
     written_to.sort();
     written_to.dedup();
     written_to
-}
-
-fn is_mine(receiver: &Receiver, email: &str) -> bool {
-    receiver.own_addresses.iter().any(|own| own.matches(email))
 }
 
 /// Characters the sender wrote now, in the longest version of the text.
