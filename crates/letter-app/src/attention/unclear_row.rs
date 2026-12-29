@@ -2,7 +2,7 @@
 
 use chrono::Utc;
 use gpui::{App, Entity, SharedString, Window, div, prelude::*};
-use letter_attention::ReturnItem;
+use letter_attention::{ReasonValue, ReturnItem};
 use rust_i18n::t;
 
 use super::{
