@@ -2,13 +2,49 @@
 
 use letter_core::{Alternative, MessageContent, SectionKind, SourceRange, TextPart};
 
-use crate::domain::demand::{Text, forward_counts};
+use crate::domain::demand::{FullStops, Text, forward_counts};
 
 /// Of a long mail the reader sees the beginning and the end, where people say
 /// what they want.
 const FIRST_SENTENCES: usize = 45;
 const LAST_SENTENCES: usize = 15;
 const MOST_BYTES: usize = 32 * 1024;
+
+/// The full stops as they were when the numbers were trained. They do not follow
+/// the word packs: cut in another way, a sentence gets a weight that nobody
+/// measured. Who trains again may change them.
+struct Trained;
+
+impl FullStops for Trained {
+    fn is_abbreviation(&self, word: &str) -> bool {
+        const WORDS: [&str; 41] = [
+            "mr", "mrs", "ms", "dr", "ing", "prof", "nr", "inc", "ltd", "jan", "feb", "aug",
+            "sept", "oct", "nov", "dec", "approx", "a.m", "p.m", "cca", "tj", "tzn", "napr",
+            "resp", "ст", "см", "ул", "им", "руб", "тел", "вул", "ім", "див", "тис", "тыс", "грн",
+            "напр", "дн", "янв", "фев", "авг",
+        ];
+        WORDS.contains(&word)
+    }
+
+    fn is_capital_month(&self, word: &str) -> bool {
+        const GERMAN: [&str; 13] = [
+            "januar",
+            "janner",
+            "februar",
+            "marz",
+            "april",
+            "mai",
+            "juni",
+            "juli",
+            "august",
+            "september",
+            "oktober",
+            "november",
+            "dezember",
+        ];
+        GERMAN.contains(&word)
+    }
+}
 
 /// The subject with the text of one displayed alternative.
 pub struct Part {
@@ -52,7 +88,7 @@ fn sentences_of(alternative: &Alternative) -> impl Iterator<Item = SourceRange> 
     for (offset, piece) in kinds.iter().flat_map(|kind| alternative.pieces(*kind)) {
         let piece = &piece[..piece.floor_char_boundary(left)];
         left -= piece.len();
-        text.push(piece, offset);
+        text.push(piece, offset, &Trained);
     }
     let part = TextPart::from(alternative.kind);
     (0..text.sentences()).map(move |at| {

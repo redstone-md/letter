@@ -1,12 +1,21 @@
 //! Where a word, a number, a link or an address ends.
 
-use crate::domain::demand::{
-    fold::{is_apostrophe, is_dropped, plain},
-    lexicon::Lexicon,
-};
+use crate::domain::demand::fold::{is_apostrophe, is_dropped, plain};
 
 /// How far a word is followed to see whether it is an address.
 const MAX_ADDRESS: usize = 320;
+/// A line shorter than this was ended by its writer, not by wrapping.
+const WRAPPED: usize = 45;
+
+/// Knows the full stops that end no sentence. Words are asked in the spelling
+/// of `plain`.
+pub trait FullStops {
+    fn is_abbreviation(&self, word: &str) -> bool;
+
+    /// Whether this is a month in a language that gives it a capital, so that
+    /// "5. Januar" is one date.
+    fn is_capital_month(&self, word: &str) -> bool;
+}
 
 pub(super) fn is_link(text: &str) -> bool {
     ["http://", "https://", "www.", "ftp://", "mailto:"]
@@ -94,14 +103,20 @@ pub(super) fn joins(before: Option<char>, after: Option<char>) -> bool {
     is_word(before) && is_word(after)
 }
 
+/// Whether the writer ended the line before the break at `at`.
+pub(super) fn line_ended(piece: &str, at: usize, next: &str) -> bool {
+    let start = piece[..at].rfind('\n').map_or(0, |found| found + 1);
+    let line = piece[start..at].trim();
+    let Some(first) = next.chars().next() else {
+        return true;
+    };
+    let is_short = line.chars().count() < WRAPPED && !first.is_lowercase();
+    is_short || line.ends_with(':') || !first.is_alphanumeric() && !"([\"'«„“*".contains(first)
+}
+
 /// "5. Januar": some languages write the month with a capital.
-pub(super) fn begins_with_month(text: &str, lexicon: &Lexicon) -> bool {
-    if !lexicon.has_capital_nouns() {
-        return false;
-    }
+pub(super) fn begins_with_month(text: &str, stops: &dyn FullStops) -> bool {
     let text = text.trim_start();
     let end = text.find(|sign: char| !sign.is_alphabetic());
-    let word = plain(&text[..end.unwrap_or(text.len())]);
-    let mut months = lexicon.vocabulary.months.iter();
-    months.any(|month| month.has_whole(&word))
+    stops.is_capital_month(&plain(&text[..end.unwrap_or(text.len())]))
 }

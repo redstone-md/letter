@@ -37,7 +37,7 @@ pub use pattern::{Compiler, Reach, Sets, WordLists};
 pub use phrases::Phrases;
 pub use reading::WordRules;
 pub use rest::Rest;
-pub use tokens::{Span, Text, Token};
+pub use tokens::{FullStops, Span, Text, Token};
 pub use topic::Topic;
 pub use vocabulary::{Vocabulary, WordSet};
 pub use zones::{Zone, examined, forward_counts, own_length};

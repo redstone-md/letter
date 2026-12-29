@@ -8,7 +8,7 @@ use super::{
     head::{DateOrder, Trust},
     matcher::{Hit, Reading},
     pack::Pack,
-    tokens::{Span, Text},
+    tokens::{FullStops, Span, Text},
     topic::Topic,
     vocabulary::Vocabulary,
 };
@@ -70,11 +70,6 @@ impl Lexicon {
 
     pub fn languages(&self) -> impl Iterator<Item = Language> {
         self.packs.iter().map(|pack| pack.language)
-    }
-
-    /// Whether a language in which "5. Januar" has a capital reads the mail.
-    pub fn has_capital_nouns(&self) -> bool {
-        self.packs.iter().any(|pack| pack.head.capital_nouns)
     }
 
     pub fn read(&self, text: &Text) -> Vec<Reading> {
@@ -232,5 +227,17 @@ fn order_of(packs: &[Arc<Pack>], likely: &[Language]) -> DateOrder {
     match orders.next() {
         Some(first) if orders.all(|order| order == first) => first,
         _ => DateOrder::MonthOrDay,
+    }
+}
+
+impl FullStops for Lexicon {
+    fn is_abbreviation(&self, word: &str) -> bool {
+        self.vocabulary.abbreviations.has(word)
+    }
+
+    fn is_capital_month(&self, word: &str) -> bool {
+        let mut months = self.vocabulary.months.iter();
+        self.packs.iter().any(|pack| pack.head.capital_nouns)
+            && months.any(|month| month.has_whole(word))
     }
 }

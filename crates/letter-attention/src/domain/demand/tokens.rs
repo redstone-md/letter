@@ -13,14 +13,17 @@ use super::{
 
 mod ends;
 
-use ends::{address_end, begins_with_month, is_day_and_month, is_greek, is_link, joins, word_end};
+pub use ends::FullStops;
+use ends::{
+    address_end, begins_with_month, is_day_and_month, is_greek, is_link, joins, line_ended,
+    word_end,
+};
 
 const LINK: &str = "<link>";
 const MAIL: &str = "<mail>";
-/// A line shorter than this was ended by its writer, not by wrapping.
-const WRAPPED: usize = 45;
 /// Specification 5.2.
 const MAX_SENTENCES: usize = 4_000;
+
 /// One word or sign. `start..end` are bytes of the source.
 #[derive(Debug, Clone, Copy)]
 pub struct Token {
@@ -97,8 +100,6 @@ impl Text {
         (0..self.tokens.len()).map(|index| self.word(index).unwrap_or_default())
     }
 
-    /// Where phrases of each pack may begin. Asked once for each text, always
-    /// with the packs that the text was read for.
     /// Which words of a list outside the packs every word is; asked for one
     /// index only.
     pub fn ids(&self, index: &WordIndex) -> &WordIds {
@@ -111,6 +112,8 @@ impl Text {
         })
     }
 
+    /// Where phrases of each pack may begin. Asked once for each text, always
+    /// with the packs that the text was read for.
     pub fn readings(&self, lexicon: &Lexicon) -> &[Reading] {
         self.readings.get_or_init(|| lexicon.read(self))
     }
@@ -145,7 +148,7 @@ impl Text {
     }
 
     /// Reads one more piece of the source, which starts there at `offset`.
-    pub fn push(&mut self, piece: &str, offset: usize, lexicon: &Lexicon) {
+    pub fn push(&mut self, piece: &str, offset: usize, stops: &dyn FullStops) {
         let mut at = 0;
         while let Some(next) = piece[at..].chars().next() {
             if self.sentences.len() >= MAX_SENTENCES {
@@ -166,7 +169,7 @@ impl Text {
                 }
                 end
             } else {
-                self.sign(piece, at, next, offset, lexicon)
+                self.sign(piece, at, next, offset, stops)
             };
         }
         self.end_sentence();
@@ -210,20 +213,10 @@ impl Text {
             .unwrap_or(rest.len());
         let breaks = rest[..length].matches('\n').count();
         let next = &rest[length..];
-        if breaks > 1 || (breaks == 1 && self.line_ended(piece, at, next)) {
+        if breaks > 1 || (breaks == 1 && line_ended(piece, at, next)) {
             self.end_sentence();
         }
         at + length
-    }
-
-    fn line_ended(&self, piece: &str, at: usize, next: &str) -> bool {
-        let start = piece[..at].rfind('\n').map_or(0, |found| found + 1);
-        let line = piece[start..at].trim();
-        let Some(first) = next.chars().next() else {
-            return true;
-        };
-        let is_short = line.chars().count() < WRAPPED && !first.is_lowercase();
-        is_short || line.ends_with(':') || !first.is_alphanumeric() && !"([\"'«„“*".contains(first)
     }
 
     fn sign(
@@ -232,7 +225,7 @@ impl Text {
         at: usize,
         sign: char,
         offset: usize,
-        lexicon: &Lexicon,
+        stops: &dyn FullStops,
     ) -> usize {
         let end = at + sign.len_utf8();
         let before = piece[..at].chars().next_back();
@@ -251,13 +244,13 @@ impl Text {
         };
         self.add(folded, offset + at..offset + end);
         let closes = matches!(folded, "." | "?" | "!");
-        if closes && self.ends_here(folded, &piece[end..], lexicon) {
+        if closes && self.ends_here(folded, &piece[end..], stops) {
             self.end_sentence();
         }
         end
     }
 
-    fn ends_here(&self, sign: &str, rest: &str, lexicon: &Lexicon) -> bool {
+    fn ends_here(&self, sign: &str, rest: &str, stops: &dyn FullStops) -> bool {
         let closing = |sign: char| "\"')»”“*_]".contains(sign);
         let after = rest.trim_start_matches(closing);
         let Some(next) = after.chars().next() else {
@@ -285,7 +278,7 @@ impl Text {
         }
         let is_ordinal = word.len() <= 2 && word.bytes().all(|byte| byte.is_ascii_digit());
         if is_ordinal {
-            return follows.is_none_or(char::is_uppercase) && !begins_with_month(after, lexicon);
+            return follows.is_none_or(char::is_uppercase) && !begins_with_month(after, stops);
         }
         // "The reminder of 14.12. is settled", with the full stop of the month.
         if is_day_and_month(word) && follows.is_some_and(char::is_lowercase) {
@@ -301,6 +294,6 @@ impl Text {
             return false;
         }
         let is_initial = word.chars().count() == 1 && word != "i" && word != "я" && word != "г";
-        !(is_initial || lexicon.vocabulary.abbreviations.has(word))
+        !(is_initial || stops.is_abbreviation(word))
     }
 }

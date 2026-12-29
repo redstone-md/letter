@@ -208,7 +208,7 @@ impl StateWords {
     /// Whether a word stands in any list, so that it may be part of a phrase.
     pub fn knows(&self, word: &str) -> bool {
         let mut text = Text::default();
-        text.push(word, 0, &LEXICON);
+        text.push(word, 0, &*LEXICON);
         let first = text.word(0).unwrap_or_default();
         let mut found = Vec::new();
         self.index.collect(first, &mut found);
@@ -217,7 +217,7 @@ impl StateWords {
 
     pub fn is(&self, list: &Phrases, word: &str) -> bool {
         let mut text = Text::default();
-        text.push(word, 0, &LEXICON);
+        text.push(word, 0, &*LEXICON);
         self.at(list, &text, 0).is_some()
     }
 
