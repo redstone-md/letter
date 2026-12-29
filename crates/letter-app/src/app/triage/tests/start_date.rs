@@ -58,3 +58,17 @@ fn an_old_ticket_of_an_unproven_sender_stays_on_unclear() {
     );
     assert_eq!(started.unclear.total, 2);
 }
+
+/// The queue asked for a decision about a subject alone.
+#[test]
+fn mail_waits_for_its_text_before_it_is_asked_about() {
+    let bench = Bench::new();
+    let desk = bench.start();
+    let shop = "Lamp Shop <orders@lamp-shop.example>";
+    bench.receive_early(shop, "About your order", TimeDelta::hours(2));
+    desk.catch_up().expect("caught up");
+    let board = bench.board(None);
+    assert!(!subjects(&board).contains(&"About your order"));
+    let unclear = &board.unclear;
+    assert_eq!((unclear.loading, unclear.ready()), (1, unclear.total - 1));
+}

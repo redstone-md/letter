@@ -6,9 +6,9 @@ use std::collections::{HashMap, HashSet};
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::AccountId;
 use letter_attention::{
-    Facts, Place, REASON, Reason, ReasonValue, TextKey, UnclearGroup, What, read_records,
+    Facts, Place, REASON, Reason, ReasonValue, Rule, TextKey, UnclearGroup, What, read_records,
 };
-use letter_mail::{ListCursor, MailScope, MessageSummary};
+use letter_mail::{ListCursor, MailScope, MessageSummary, ReadStage};
 
 use super::{
     super::{
@@ -52,7 +52,7 @@ impl BoardReader {
         }
         let unsent = without_sent(&self.store)?;
         let mut entries: Vec<UnclearEntry> = Vec::new();
-        let (mut kept, mut oldest) = (0, None);
+        let (mut kept, mut loading, mut oldest) = (0, 0, None);
         let ids: Vec<_> = messages.iter().map(|message| message.id).collect();
         let mut facts = self.store.facts_of(&ids)?;
         for message in messages {
@@ -62,6 +62,11 @@ impl BoardReader {
                 .start
                 .is_some_and(|start| !start.keeps_unclear(&analysis, date(&message), is_unread))
             {
+                continue;
+            }
+            if waits_for_text(&message) && !analysis.reasons.iter().any(is_demand) {
+                kept += 1;
+                loading += 1;
                 continue;
             }
             // Each of these may be the one mail that matters today.
@@ -107,6 +112,7 @@ impl BoardReader {
         };
         Ok(Unclear {
             total,
+            loading,
             entries,
             oldest,
             shown,
@@ -165,6 +171,16 @@ impl BoardReader {
             text: None,
         })
     }
+}
+
+/// The server has its text, and it was not read yet.
+fn waits_for_text(message: &MessageSummary) -> bool {
+    message.state.stage == ReadStage::Headers && message.state.uid.is_some()
+}
+
+/// A subject may name a loss or a date by itself, and that does not wait.
+fn is_demand(reason: &Reason) -> bool {
+    matches!(reason.rule, Rule::Loss | Rule::DateAndRequest)
 }
 
 /// Mail of one sender whose subjects begin alike.

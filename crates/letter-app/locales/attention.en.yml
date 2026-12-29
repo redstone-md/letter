@@ -148,6 +148,7 @@ unclear:
   whole: "Whole mail"
   links: "Links go to %{domains}"
   no_text: "There is no text here. Open the whole mail."
+  loading: "Still loading: %{count}"
   nothing: "Nothing unclear."
   cut: "The whole text is in the mail itself."
 waiting:

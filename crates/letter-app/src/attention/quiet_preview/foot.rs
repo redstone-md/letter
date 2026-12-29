@@ -36,6 +36,9 @@ impl QuietSheet {
                 Consent::Texts(..) => "quiet.title.like_this",
             },
             _ if self.about == Some(About::EveryNewsletter) => "quiet.title.every_newsletter",
+            Stage::Reading(Some(glance)) if glance.is_newsletter => "quiet.title.newsletter",
+            // Until it is known what kind of mail this is, no kind is named.
+            Stage::Reading(None) => "quiet.title.reading",
             _ => "quiet.title.like_this",
         };
         t!(key).into_owned()
@@ -43,6 +46,7 @@ impl QuietSheet {
 
     pub(super) fn head(&self, cx: &Context<Self>) -> Div {
         let reach = match &self.stage {
+            Stage::Reading(Some(glance)) => Some(glance.who.clone()),
             Stage::Choosing(choice) => {
                 let time = match choice.rehearsal.read_since {
                     None => t!("quiet.last_90_days").into_owned(),
@@ -82,7 +86,7 @@ impl QuietSheet {
     /// Everything but the choice itself.
     pub(super) fn message(&self, cx: &Context<Self>) -> Div {
         let (symbol, words) = match &self.stage {
-            Stage::Reading => (IconName::Hourglass, t!("quiet.reading").into_owned()),
+            Stage::Reading(_) => (IconName::Hourglass, t!("quiet.reading").into_owned()),
             Stage::Failed(reason) => {
                 let words = t!("quiet.failed", reason = reason);
                 (IconName::Alert, words.into_owned())
@@ -113,7 +117,7 @@ impl QuietSheet {
                     .child(t!("quiet.server").into_owned()),
             );
         let is_choice = matches!(&self.stage, Stage::Choosing(choice) if choice.is_possible());
-        let label = if is_choice || matches!(self.stage, Stage::Reading) {
+        let label = if is_choice || matches!(self.stage, Stage::Reading(_)) {
             t!("quiet.cancel")
         } else {
             t!("quiet.close")

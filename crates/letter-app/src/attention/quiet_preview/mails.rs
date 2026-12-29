@@ -27,6 +27,7 @@ use crate::{
 
 const WIDTH: f32 = 420.;
 const NARROW: f32 = 300.;
+/// The figure that shows how the mails part.
 const FIGURE: f32 = 172.;
 const ROW: f32 = 44.;
 
@@ -38,16 +39,7 @@ impl QuietSheet {
         cx: &mut Context<Self>,
     ) -> Div {
         let palette = Palette::of(cx);
-        let width = if is_narrow { NARROW } else { WIDTH };
-        let side = div()
-            .w(dp(width))
-            .h_full()
-            .flex_none()
-            .flex()
-            .flex_col()
-            .bg(palette.raised)
-            .border_r_1()
-            .border_color(palette.border);
+        let side = pane(is_narrow, cx);
         if let Some(opened) = &self.opened {
             return side.child(self.mail(opened, cx));
         }
@@ -151,6 +143,20 @@ impl QuietSheet {
     }
 }
 
+/// The left side, whatever stands in it.
+pub(super) fn pane(is_narrow: bool, cx: &gpui::App) -> Div {
+    let palette = Palette::of(cx);
+    div()
+        .w(dp(if is_narrow { NARROW } else { WIDTH }))
+        .h_full()
+        .flex_none()
+        .flex()
+        .flex_col()
+        .bg(palette.raised)
+        .border_r_1()
+        .border_color(palette.border)
+}
+
 fn subject(mail: &RehearsedMail) -> SharedString {
     if mail.subject.trim().is_empty() {
         t!("mail.no_subject").into_owned().into()
@@ -169,7 +175,7 @@ fn row(
     let palette = Palette::of(cx);
     let date = DateLabel::new(mail.at).short();
     let below = match mail.why {
-        Some(why) => format!("{date}, {}", why_words(why)),
+        Some(why) => format!("{date}, {}", why_words(why, 1)),
         None => format!("{date}, {}", mail.who),
     };
     let subject = subject(mail);

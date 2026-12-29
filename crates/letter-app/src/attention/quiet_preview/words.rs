@@ -4,21 +4,42 @@ use letter_attention::{Hindrance, Proven};
 use rust_i18n::t;
 
 use super::choice::Kept;
-use crate::app::triage::Why;
+use crate::{app::triage::Why, shared::plural::plural};
 
 impl Kept {
     /// Never what a rule is called, always what is different about the mail.
-    pub fn words(self) -> String {
-        let key = match self {
-            Self::NotTicked => "quiet.why.not_ticked",
-            Self::Why(why) => key_of(why),
-        };
+    /// It stands beside the number of those mails.
+    pub fn words(self, mails: usize) -> String {
+        match self {
+            Self::NotTicked => plural("quiet.why.not_ticked", mails as u64),
+            Self::Why(why) => why_words(why, mails),
+        }
+    }
+}
+
+pub fn why_words(why: Why, mails: usize) -> String {
+    let key = key_of(why);
+    if speaks_of_mails(why.plain()) {
+        plural(key, mails as u64)
+    } else {
         t!(key).into_owned()
     }
 }
 
-pub fn why_words(why: Why) -> String {
-    t!(key_of(why)).into_owned()
+/// Whether the words say what the mails do, so that they follow their number.
+fn speaks_of_mails(why: Why) -> bool {
+    matches!(
+        why,
+        Why::NeedsYou
+            | Why::NotOnlyToRead
+            | Why::Invitation
+            | Why::NotDelivered
+            | Why::AnswersYou
+            | Why::MayMatter
+            | Why::Hindrance(
+                Hindrance::SeenRarely | Hindrance::NotRead | Hindrance::PointsElsewhere
+            )
+    )
 }
 
 fn key_of(why: Why) -> &'static str {
@@ -31,6 +52,7 @@ fn key_of(why: Why) -> &'static str {
         Why::AnswersYou => "quiet.why.answers_you",
         Why::FromPerson => "quiet.why.from_person",
         Why::MayMatter => "quiet.why.may_matter",
+        Why::NotLoaded => "quiet.why.not_loaded",
         Why::Hindrance(Hindrance::SeenRarely) => "quiet.why.rare",
         Why::Hindrance(Hindrance::Raised) | Why::Proof(Proven::IsNotRaised) => "quiet.why.raised",
         Why::Hindrance(Hindrance::UnknownEnd) | Why::Proof(Proven::HasItsEnd) => {

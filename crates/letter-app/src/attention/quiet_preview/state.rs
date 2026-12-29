@@ -18,6 +18,16 @@ pub enum About {
     EveryNewsletter,
 }
 
+impl About {
+    /// The mail that the user pointed at.
+    pub fn message(self) -> Option<MessageId> {
+        match self {
+            Self::MailLike(id) => Some(id),
+            Self::EveryNewsletter => None,
+        }
+    }
+}
+
 /// `Session::area::<QuietState>()`.
 #[derive(Default)]
 pub struct QuietState {

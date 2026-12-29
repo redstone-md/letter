@@ -31,6 +31,8 @@ pub enum Why {
     FromPerson,
     /// The organisation or something named in it is important to the user.
     MayMatter,
+    /// Its text did not come from the server yet. The decision reaches it then.
+    NotLoaded,
 }
 
 impl Why {

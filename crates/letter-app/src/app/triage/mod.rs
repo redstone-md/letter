@@ -50,8 +50,8 @@ pub use finishing::Finished;
 pub use mailbox_notes::MailboxNotes;
 pub use prospect::{Extent, Prospect};
 pub use quieting::{
-    Agreement, Consent, READING, Rehearsal, RehearsedMail, RehearsedText, Rehearser, Role, Tried,
-    WINDOW, Why, kept_target,
+    Agreement, Consent, Glance, READING, Rehearsal, RehearsedMail, RehearsedText, Rehearser, Role,
+    Tried, WINDOW, Why, kept_target,
 };
 pub use stalled::Unexamined;
 
@@ -113,7 +113,12 @@ impl Desk {
                 repair.clone(),
                 comeback.clone(),
             ),
-            rehearser: Rehearser::new(store.clone(), work.clone(), evidence.clone()),
+            rehearser: Rehearser::new(
+                store.clone(),
+                work.clone(),
+                evidence.clone(),
+                affected.clone(),
+            ),
             notes: MailboxNotes::new(store.clone(), work.clone()),
             evidence,
             store,

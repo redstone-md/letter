@@ -19,17 +19,23 @@ use super::{
     preview::{Rehearsal, RehearsedMail, RehearsedText, Role, Tried, Why},
     trying::mail,
 };
-use crate::app::triage::{EvidenceMaker, Fault};
+use crate::app::triage::{EvidenceMaker, Fault, affected::Affected};
 
 /// It blocks; run it away from the interface.
 pub struct Rehearser {
     pub(super) examples: Examples,
     words: Arc<WordRules>,
     senders: Arc<SenderCheck>,
+    pub(super) affected: Arc<Affected>,
 }
 
 impl Rehearser {
-    pub fn new(store: Arc<MailStore>, work: Arc<WorkStore>, evidence: Arc<EvidenceMaker>) -> Self {
+    pub fn new(
+        store: Arc<MailStore>,
+        work: Arc<WorkStore>,
+        evidence: Arc<EvidenceMaker>,
+        affected: Arc<Affected>,
+    ) -> Self {
         Self {
             words: Arc::new(WordRules::new()),
             senders: Arc::new(SenderCheck::new(work.clone())),
@@ -38,11 +44,13 @@ impl Rehearser {
                 work,
                 evidence,
             },
+            affected,
         }
     }
 
     /// What Q would do to mail like this one. `None` when it is gone.
     pub fn rehearse(&self, id: MessageId) -> Result<Option<Rehearsal>, Fault> {
+        let _way = self.affected.make_way();
         let now = Utc::now();
         let triage = self.triage(self.examples.work.clone());
         let Some(meant) = self.examples.one(&triage, id)? else {
@@ -55,7 +63,7 @@ impl Rehearser {
         }
         let party = meant.facts.sender.party.clone();
         let ids = self.examples.of(&target_of(&party), now - WINDOW)?;
-        let mut read = self.examples.read(&triage, ids, |_| true)?;
+        let mut read = self.examples.read(&triage, &ids, |_| true)?;
         let key = &meant.evidence.key;
         if !read.ids.contains_key(key) {
             // An older one is an example as well: the user looks at it.
@@ -67,10 +75,11 @@ impl Rehearser {
 
     /// What "newsletters are quiet" would do.
     pub fn rehearse_every_newsletter(&self) -> Result<Rehearsal, Fault> {
+        let _way = self.affected.make_way();
         let now = Utc::now();
         let triage = self.triage(self.examples.work.clone());
         let ids = self.examples.to_be_read(now - WINDOW)?;
-        let read = self.examples.read(&triage, ids, is_marked)?;
+        let read = self.examples.read(&triage, &ids, is_marked)?;
         let consent = Consent::Newsletter(Target::every_newsletter());
         self.issues(consent, String::new(), read, now)
     }
@@ -102,7 +111,7 @@ impl Rehearser {
             // Several people may write to one list.
             ids.extend(self.examples.to_be_read(since)?);
         }
-        let read = self.examples.read(triage, ids, |example| {
+        let read = self.examples.read(triage, &ids, |example| {
             newsletter_of(example).as_ref() == Some(&target)
         })?;
         let who = facts.sender.name.clone();
@@ -136,11 +145,12 @@ impl Rehearser {
             texts[place].mails.push(mail);
         }
         texts.sort_by_key(|text| std::cmp::Reverse(text.quiet()));
+        let others = not_loaded(&read.unloaded, &ids);
         Ok(Rehearsal {
             consent,
             who,
             texts,
-            others: Vec::new(),
+            others,
             already: 0,
             read_since,
             examples: Arc::default(),
@@ -156,7 +166,11 @@ impl Rehearser {
         now: DateTime<Utc>,
     ) -> Result<Rehearsal, Fault> {
         let read_since = self.shortened(&read, now)?;
-        let Read { examples, ids } = read;
+        let Read {
+            examples,
+            ids,
+            unloaded,
+        } = read;
         let preview = QuietPreview::new(self.examples.work.clone());
         let proposal = preview.propose(&party, &examples)?;
         let all = examples.len();
@@ -209,6 +223,7 @@ impl Rehearser {
             Some(mail(example, &ids, Some(Why::hindered(kept.why, example))))
         }));
         let shown = texts.iter().map(|text| text.mails.len()).sum::<usize>() + others.len();
+        others.extend(not_loaded(&unloaded, &ids));
         Ok(Rehearsal {
             consent: Consent::Texts(party, Vec::new()),
             who: meant.facts.sender.name.clone(),
@@ -247,4 +262,11 @@ impl Rehearser {
         )
         .with_approvals(ledger)
     }
+}
+
+fn not_loaded(unloaded: &[Example], ids: &HashMap<MessageKey, MessageId>) -> Vec<RehearsedMail> {
+    let mails = unloaded.iter();
+    mails
+        .map(|example| mail(example, ids, Some(Why::NotLoaded)))
+        .collect()
 }

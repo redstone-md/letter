@@ -143,7 +143,8 @@ pub fn sender_symbol(kind: MailKind) -> Option<IconName> {
 /// The mark of a sender. A doubt about them comes before anything else.
 pub fn sender_mark(name: &str, facts: &RowFacts, is_unclear: bool, cx: &App) -> AnyElement {
     let doubt = facts.doubt.filter(|_| is_unclear);
-    let Some(symbol) = doubt.or_else(|| sender_symbol(facts.sender)) else {
+    let machine = facts.is_from_machine.then_some(IconName::Mail);
+    let Some(symbol) = doubt.or_else(|| sender_symbol(facts.sender)).or(machine) else {
         return Avatar::new(name.to_owned(), AVATAR).into_any_element();
     };
     div()

@@ -9,7 +9,7 @@ use rust_i18n::t;
 
 use super::{
     choice::{Choice, KeptMails, Line},
-    sheet::QuietSheet,
+    sheet::{QuietSheet, Stage},
     words::why_words,
 };
 use crate::{
@@ -24,7 +24,9 @@ use crate::{
 impl QuietSheet {
     fn row(&self, line: Line, id: SharedString, cx: &Context<Self>) -> Stateful<Div> {
         let palette = Palette::of(cx);
-        let is_current = self.line == Some(line);
+        // A single line is no choice.
+        let is_choice = matches!(&self.stage, Stage::Choosing(it) if it.lines().len() > 1);
+        let is_current = is_choice && self.line == Some(line);
         div()
             .id(id)
             .role(gpui::Role::ListItem)
@@ -188,7 +190,11 @@ impl QuietSheet {
                     .flex_wrap()
                     .gap_x(dp(8.))
                     .child(div().max_w_full().truncate().child(what))
-                    .child(div().text_color(palette.muted).child(kept.kept.words())),
+                    .child(
+                        div()
+                            .text_color(palette.muted)
+                            .child(kept.kept.words(kept.mails.len())),
+                    ),
             )
             .into_any_element()
     }
@@ -210,7 +216,7 @@ fn text_note(text: &RehearsedText) -> Option<String> {
         (Some(Hindrance::SeenRarely), _) => {
             Some(plural("quiet.seen_only", text.mails.len() as u64))
         }
-        (Some(hindrance), _) => Some(why_words(Why::Hindrance(hindrance))),
+        (Some(hindrance), _) => Some(why_words(Why::Hindrance(hindrance), text.mails.len())),
         (None, Some(Role::Start)) => Some(t!("quiet.start").into_owned()),
         (None, Some(Role::End)) => Some(t!("quiet.end").into_owned()),
         (None, None) => None,

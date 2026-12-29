@@ -12,6 +12,7 @@ use super::{
         links::TextLink,
         now_lines::{more_pressing, more_unclear},
         summary_lines::{below, section_line},
+        unclear::loading_words,
     },
     NowPage,
 };
@@ -108,10 +109,12 @@ impl NowPage {
         let session = self.session.read(cx);
         let oldest = session.attention.board.unclear.oldest;
         let age = oldest.map_or_else(String::new, |at| span(Utc::now() - at));
-        let words = plural("now.more_unclear", more_unclear(session)).replace("%{time}", &age);
+        let more = Some(more_unclear(session)).filter(|count| *count > 0);
+        let more = more.map(|count| plural("now.more_unclear", count).replace("%{time}", &age));
+        let loading = loading_words(&session.attention.board.unclear);
         let pressing = Some(more_pressing(session)).filter(|count| *count > 0);
         let pressing = pressing.map(|count| plural("now.more_pressing", count));
-        let words = [Some(words), pressing].into_iter().flatten();
+        let words = [more, pressing, loading].into_iter().flatten();
         let words = words.collect::<Vec<_>>().join(" · ");
         let open = cx.listener(|this, _, _, cx| {
             this.session

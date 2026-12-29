@@ -9,6 +9,9 @@ use letter_mail::MessageId;
 pub struct Unclear {
     /// How many mails stand there; always exact.
     pub total: u64,
+    /// Those of them whose text is not here yet. Nobody can decide about a
+    /// subject alone, so they are no entries but a number.
+    pub loading: u64,
     /// Rows and folded groups: those that name a loss or a date, then the
     /// others, the newest first.
     pub entries: Vec<UnclearEntry>,
@@ -19,6 +22,11 @@ pub struct Unclear {
 }
 
 impl Unclear {
+    /// Mails that can be decided about.
+    pub fn ready(&self) -> u64 {
+        self.total.saturating_sub(self.loading)
+    }
+
     pub fn on_now(&self) -> impl Iterator<Item = &UnclearEntry> {
         self.entries.iter().take(self.shown)
     }
