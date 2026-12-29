@@ -43,7 +43,7 @@ pub struct RecipientField {
 impl EventEmitter<TextFieldEvent> for RecipientField {}
 
 impl RecipientField {
-    pub fn new(session: Entity<Session>, label: String, cx: &mut Context<Self>) -> Self {
+    pub fn new(session: Entity<Session>, label: &'static str, cx: &mut Context<Self>) -> Self {
         let field = cx.new(|cx| TextField::new(label, cx).labelled().frameless());
         cx.subscribe(&field, |this, _, event: &TextFieldEvent, cx| match event {
             TextFieldEvent::Changed => this.typed(cx),

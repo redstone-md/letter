@@ -10,6 +10,7 @@ mod input_handler;
 mod lines;
 mod marks;
 mod mask;
+mod placeholder;
 mod pointer;
 mod tools;
 

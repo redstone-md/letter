@@ -2,9 +2,10 @@
 
 mod form;
 
-use chrono::{DateTime, Local, Utc};
+use chrono::{DateTime, Utc};
 use gpui::{App, Context, Entity, FocusHandle, Focusable, Window, prelude::*};
 use letter_attention::ReturnItem;
+use letter_language::Language;
 use rust_i18n::t;
 
 use super::{
@@ -74,14 +75,13 @@ impl LaterSheet {
             choices(Utc::now(), due)
         };
         let other = cx.new(|cx| {
-            let field = TextField::new(t!("later.example"), cx);
-            let known = due.filter(|_| is_date).map(|due| {
-                let due = due.with_timezone(&Local);
-                due.format("%d.%m.%Y %H:%M").to_string()
-            });
+            let field = TextField::new("later.example", cx);
+            let known = due
+                .filter(|_| is_date)
+                .map(|due| DateLabel::new(due).numeric());
             field.with_text(&known.unwrap_or_default())
         });
-        let note = cx.new(|cx| TextField::new(t!("later.note"), cx));
+        let note = cx.new(|cx| TextField::new("later.note", cx));
         for field in [&other, &note] {
             cx.subscribe(field, |this, _, event, cx| match event {
                 TextFieldEvent::Submitted => this.accept(cx),
@@ -169,7 +169,8 @@ impl LaterSheet {
         let now = Utc::now();
         let typed = || {
             let text = self.other.read(cx).text();
-            read_time(text, now).ok_or_else(|| t!("later.not_understood").into_owned())
+            read_time(text, now, Language::current())
+                .ok_or_else(|| t!("later.not_understood").into_owned())
         };
         let at = self.choices[self.chosen].at().map_or_else(typed, Ok)?;
         if at <= now {

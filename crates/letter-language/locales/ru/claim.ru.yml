@@ -1,0 +1,56 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} ящик"
+    few: "%{count} ящика"
+    many: "%{count} ящиков"
+  some_never_checked:
+    one: "Не читается %{count} ящик, часть почты ещё ни разу не прочитана."
+    few: "Не читаются %{count} ящика, часть ещё ни разу не прочитана."
+    many: "Не читаются %{count} ящиков, часть ещё ни разу не прочитана."
+  no_mailbox: "Пока ни одного ящика"
+  no_mailbox_hint: "Letter прочитает ваши ящики и покажет здесь, что ждёт ответа или решения."
+  add_mailbox: "Добавить ящик"
+  open_accounts: "Открыть ящики"
+  unexamined:
+    one: "%{count} письмо пришло и ещё не разобрано."
+    few: "%{count} письма пришли и ещё не разобраны."
+    many: "%{count} писем пришли и ещё не разобраны."
+  unexamined_hint: "Letter повторит попытку сам."
+  catching_up: "Letter не работал с %{from} до %{to}. Проверено %{read} из %{total}."
+  not_read:
+    one: "В %{count} ящике ничего."
+    few: "В %{count} ящиках ничего."
+    many: "В %{count} ящиках ничего."
+  none_read: "Ни один ящик не читается."
+  never_checked: "%{account} ещё ни разу не прочитан."
+  not_found_yet: "Пока ничего не найдено."
+  history: "Прочитано %{percent} % почты."
+  history_unknown: "Часть ящиков ещё не проверена."
+  not_certain: "Срочного не видно."
+  pressing:
+    one: "Точно ничего, но %{count} срочное письмо непонятно."
+    few: "Точно ничего, но %{count} срочных письма непонятны."
+    many: "Точно ничего, но %{count} срочных писем непонятны."
+  unclear:
+    one: "Непонятных: %{count}."
+    few: "Непонятных: %{count}."
+    many: "Непонятных: %{count}."
+  proved: "Ничего не требует ответа или решения."
+  checked:
+    one: "Проверен %{count} ящик, %{age}."
+    few: "Проверены все %{count} ящика, %{age}."
+    many: "Проверены все %{count} ящиков, %{age}."
+  next: "Дальше: %{date}, %{title}."
+  unreadable: "Неизвестно, что вас ждёт."
+  loading: "Смотрю, что вас ждёт…"
+  all_checked_at:
+    one: "%{count} ящик: последняя проверка в %{time}."
+    few: "%{count} ящика: последняя проверка в %{time}."
+    many: "%{count} ящиков: последняя проверка в %{time}."
+  all_checked_on:
+    one: "%{count} ящик: последняя проверка %{date}."
+    few: "%{count} ящика: последняя проверка %{date}."
+    many: "%{count} ящиков: последняя проверка %{date}."
+  last_checked_at: "%{account}: последняя проверка в %{time}."
+  last_checked_on: "%{account}: последняя проверка %{date}."

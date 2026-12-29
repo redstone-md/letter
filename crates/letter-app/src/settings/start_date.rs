@@ -24,8 +24,8 @@ pub struct StartDateRow {
 impl StartDateRow {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
         let known = session.read(cx).settings.start.date;
-        let field = cx
-            .new(|cx| TextField::new(t!("first_look.setting_field"), cx).with_text(&words(known)));
+        let field =
+            cx.new(|cx| TextField::new("first_look.setting_field", cx).with_text(&words(known)));
         cx.subscribe(&field, |this, field, event, cx| {
             if *event == TextFieldEvent::Changed {
                 let text = field.read(cx).text().to_owned();

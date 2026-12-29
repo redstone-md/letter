@@ -9,6 +9,7 @@ use std::{
 };
 
 use clap::{Parser, Subcommand};
+use letter_language::Language;
 use rust_i18n::t;
 
 use crate::{app, logging};
@@ -26,6 +27,9 @@ struct Arguments {
     /// Show sample mail. Nothing is read from or written to disk.
     #[arg(long)]
     demo: bool,
+    /// The language of the demo, also one that is not finished.
+    #[arg(long, requires = "demo", value_parser = app::dry_run::spoken)]
+    language: Option<Language>,
     /// Start without a window, beside the clock only.
     #[arg(long, conflicts_with = "demo")]
     background: bool,
@@ -73,7 +77,7 @@ pub fn window() -> ExitCode {
     let arguments = arguments.unwrap_or_else(|error| error.exit());
     let result = match arguments.command {
         Some(command) => command.run(),
-        None if arguments.demo => app::launch::run_demo(),
+        None if arguments.demo => app::launch::run_demo(arguments.language),
         None => app::launch::run(arguments.background),
     };
     told(result.inspect_err(|error| {

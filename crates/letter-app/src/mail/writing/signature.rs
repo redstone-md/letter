@@ -2,7 +2,6 @@
 //! another one.
 
 use gpui::{App, Context, Entity, prelude::*};
-use rust_i18n::t;
 
 use crate::shared::ui::{TextField, TextFieldEvent};
 
@@ -20,7 +19,7 @@ impl Signature {
         changed: impl Fn(&mut T, &mut Context<T>) + 'static,
     ) -> Self {
         let field = cx.new(|cx| {
-            let field = TextField::new(t!("compose.signature"), cx).multiline(false);
+            let field = TextField::new("compose.signature", cx).multiline(false);
             field.frameless()
         });
         cx.subscribe(&field, move |this, _, event: &TextFieldEvent, cx| {

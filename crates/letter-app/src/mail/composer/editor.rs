@@ -2,7 +2,6 @@
 
 use gpui::{App, Context, Entity, FocusHandle, Focusable, Window, prelude::*};
 use letter_mail::Draft;
-use rust_i18n::t;
 
 use crate::{
     mail::{
@@ -33,9 +32,8 @@ impl Composer {
     pub fn new(session: Entity<Session>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         cx.observe_in(&session, window, Self::follow_session)
             .detach();
-        let recipients = |label: &str, cx: &mut Context<Self>| {
-            let field =
-                cx.new(|cx| RecipientField::new(session.clone(), t!(label).into_owned(), cx));
+        let recipients = |label: &'static str, cx: &mut Context<Self>| {
+            let field = cx.new(|cx| RecipientField::new(session.clone(), label, cx));
             cx.subscribe(&field, |this, _, event: &TextFieldEvent, cx| {
                 if *event == TextFieldEvent::Changed {
                     this.keep(cx);
@@ -47,9 +45,9 @@ impl Composer {
         let to = recipients("compose.to", cx);
         let cc = recipients("compose.cc", cx);
         let bcc = recipients("compose.bcc", cx);
-        let subject = cx.new(|cx| TextField::new(t!("compose.subject"), cx).labelled());
+        let subject = cx.new(|cx| TextField::new("compose.subject", cx).labelled());
         let body = cx.new(|cx| {
-            let field = TextField::new(t!("compose.body"), cx).multiline(false);
+            let field = TextField::new("compose.body", cx).multiline(false);
             field.formatted().frameless()
         });
         let signature = Signature::new(cx, |this: &mut Self, cx| this.keep(cx));

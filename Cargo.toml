@@ -13,6 +13,7 @@ letter-core = { path = "crates/letter-core" }
 letter-accounts = { path = "crates/letter-accounts" }
 letter-attention = { path = "crates/letter-attention" }
 letter-html = { path = "crates/letter-html" }
+letter-language = { path = "crates/letter-language" }
 letter-mail = { path = "crates/letter-mail" }
 letter-spam = { path = "crates/letter-spam" }
 letter-import = { path = "crates/letter-import" }
@@ -49,6 +50,16 @@ http-body-util = "0.1"
 hyper = { version = "1", features = ["http1", "server"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
 iana-time-zone = "0.1"
+# Their data for our languages lies in crates/letter-language/data.
+icu_calendar = { version = "2.4", default-features = false, features = ["serde"] }
+icu_collator = { version = "2.4", default-features = false, features = ["serde"] }
+icu_datetime = { version = "2.4", default-features = false, features = ["serde"] }
+icu_decimal = { version = "2.4", default-features = false, features = ["serde"] }
+icu_list = { version = "2.4", default-features = false, features = ["alloc", "serde"] }
+icu_locale_core = { version = "2.4", default-features = false, features = ["alloc"] }
+icu_plurals = { version = "2.4", default-features = false, features = ["serde"] }
+icu_provider = { version = "2.4", default-features = false, features = ["sync"] }
+icu_provider_blob = { version = "2.4", default-features = false, features = ["alloc"] }
 image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
 interprocess = { version = "2.4", features = ["tokio"] }
 keyring = "4.2"
@@ -74,6 +85,7 @@ rust-ini = "0.21"
 rust-embed = { version = "8", features = ["include-exclude"] }
 rust-i18n = "4.2"
 rustls-native-certs = "0.8"
+rust-i18n-support = { version = "4.2", features = ["codegen"] }
 sanitize-filename = "0.6"
 schemars = "1.2"
 secrecy = "0.10"

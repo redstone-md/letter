@@ -116,7 +116,7 @@ fn names(session: &Entity<Session>, key: &str, rows: &[PersonRow]) -> Div {
             this.child(
                 div()
                     .flex_none()
-                    .child(t!("now.and_more", count = rest).into_owned()),
+                    .child(t!("now.and_more", count = grouped(rest as u64)).into_owned()),
             )
         })
 }

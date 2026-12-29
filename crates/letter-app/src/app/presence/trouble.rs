@@ -3,6 +3,7 @@
 
 use chrono::{DateTime, Utc};
 use letter_core::StorageError;
+use letter_language::sentence;
 use letter_work::Recovery;
 use rust_i18n::t;
 
@@ -49,7 +50,7 @@ impl FileTrouble {
             Self::MailLost => t!("notice.mail_rebuilt").into_owned(),
             Self::WorkReplaced(Some(taken)) => {
                 let day = DateLabel::new(*taken).full();
-                t!("notice.work_restored", day = day).into_owned()
+                sentence(&t!("notice.work_restored", day = day))
             }
             Self::WorkReplaced(None) => t!("notice.work_lost").into_owned(),
             Self::WorkBroken => t!("notice.work_broken").into_owned(),

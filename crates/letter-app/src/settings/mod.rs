@@ -3,6 +3,7 @@
 mod about;
 mod appearance;
 mod deciding;
+mod language;
 mod licences;
 mod modules;
 mod notifications;

@@ -2,7 +2,7 @@
 
 use gpui::{AppContext, Context};
 use letter_accounts::{Account, AccountId};
-use letter_core::{Address, AddressPattern};
+use letter_core::{Address, AddressPattern, fold};
 
 use crate::session::{Page, Session};
 
@@ -78,7 +78,7 @@ impl Session {
     /// Own addresses for a recipient that is typed, name or address. Whoever
     /// has several mailboxes writes to them too.
     pub fn own_like(&self, typed: &str) -> Vec<Address> {
-        let typed = typed.to_lowercase();
+        let typed = fold(typed);
         let own = self.own_senders().into_iter();
         let own = own.map(|(account, address)| {
             let identity = account.identity_of(&address);
@@ -91,12 +91,12 @@ impl Session {
             Address::new(name, address)
         });
         own.filter(|own| {
-            own.email.to_lowercase().starts_with(&typed)
-                || own.name.to_lowercase().starts_with(&typed)
+            own.email.to_lowercase().starts_with(&*typed)
+                || fold(&own.name).starts_with(&*typed)
                 || own
                     .email
                     .rsplit_once('@')
-                    .is_some_and(|(_, domain)| domain.to_lowercase().starts_with(&typed))
+                    .is_some_and(|(_, domain)| domain.to_lowercase().starts_with(&*typed))
         })
         .collect()
     }

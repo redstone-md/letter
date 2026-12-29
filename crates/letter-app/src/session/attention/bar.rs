@@ -7,7 +7,7 @@ use rust_i18n::t;
 use super::super::{Offer, Session};
 use crate::{
     app::triage::{Command, Receipt, Wait},
-    shared::{dates::DateLabel, plural::plural},
+    shared::{dates::DateLabel, phrase::colon, plural::plural},
 };
 
 impl Session {
@@ -77,7 +77,7 @@ pub(super) fn undone_words(receipt: &Receipt, who: Option<&str>) -> String {
     };
     let words = t!(format!("bar.undone.{topic}"));
     match who {
-        Some(who) => format!("{words}: {who}"),
+        Some(who) => colon(words, who),
         None => words.into_owned(),
     }
 }

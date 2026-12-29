@@ -1,6 +1,7 @@
 //! Everything that a key or a button of the window does, by its name.
 
 use gpui::{Action, App, FocusHandle, Window};
+use letter_core::fold;
 use letter_mail::retyped;
 use rust_i18n::t;
 
@@ -188,9 +189,9 @@ impl Command {
 /// See `Command::fit`. `terms` count less than the name.
 pub fn fit(typed: &str, name: &str, terms: &str) -> Option<usize> {
     let ways = std::iter::once(typed.to_owned()).chain(retyped(typed));
-    let (name, terms) = (folded(name), folded(terms));
+    let (name, terms) = (fold(name), fold(terms));
     ways.enumerate().find_map(|(way, typed)| {
-        let typed = folded(&typed);
+        let typed = fold(&typed);
         let begins = |text: &str, word: &str| {
             let mut words = text.split(|sign: char| !sign.is_alphanumeric());
             words.any(|known| known.starts_with(word))
@@ -208,10 +209,6 @@ pub fn fit(typed: &str, name: &str, terms: &str) -> Option<usize> {
         };
         is_fit.then_some(way * 3 + rank)
     })
-}
-
-fn folded(text: &str) -> String {
-    text.to_lowercase().replace('ё', "е")
 }
 
 #[cfg(test)]

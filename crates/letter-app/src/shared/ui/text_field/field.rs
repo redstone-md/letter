@@ -2,7 +2,7 @@ use std::{ops::Range, time::Instant};
 
 use gpui::{
     App, Bounds, Context, CursorStyle, EventEmitter, FocusHandle, Focusable, MouseButton, Pixels,
-    Role, SharedString, Window, WrappedLine, div, prelude::*, px,
+    Role, Window, WrappedLine, div, prelude::*, px,
 };
 
 use super::{
@@ -11,6 +11,7 @@ use super::{
     element::TextFieldElement,
     history::{History, Origin},
     lines::Change,
+    placeholder::Placeholder,
 };
 use crate::shared::{
     palette::Palette,
@@ -35,7 +36,7 @@ pub struct TextField {
     pub(super) buffer: EditBuffer,
     pub(super) history: History,
     opened_at: Instant,
-    pub(super) placeholder: SharedString,
+    pub(super) placeholder: Placeholder,
     /// Text the input method is still composing.
     pub(super) marked: Option<Range<usize>>,
     pub(super) layout: Option<FieldLayout>,
@@ -52,7 +53,7 @@ pub struct TextField {
 impl EventEmitter<TextFieldEvent> for TextField {}
 
 impl TextField {
-    pub fn new(placeholder: impl Into<SharedString>, cx: &mut Context<Self>) -> Self {
+    pub fn new(placeholder: impl Into<Placeholder>, cx: &mut Context<Self>) -> Self {
         Self {
             focus: cx.focus_handle().tab_stop(true),
             buffer: EditBuffer::default(),
@@ -249,7 +250,7 @@ impl Render for TextField {
             } else {
                 Role::TextInput
             })
-            .aria_label(self.placeholder.clone())
+            .aria_label(self.placeholder.words())
             .w_full()
             .cursor(CursorStyle::IBeam)
             .on_mouse_down(MouseButton::Left, cx.listener(Self::mouse_down))

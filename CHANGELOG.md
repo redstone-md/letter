@@ -51,6 +51,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Sidebar with every account under each folder, which folds into icons.
 - Animated interface that can be switched off, and smooth wheel scrolling.
 - Three themes and user themes, list density, text size, English and Russian.
+- Everything needed for 39 interface languages: plurals, dates, numbers, lists and
+  sorting as each of them writes them, 24-hour times, Greek letters in the bundled font,
+  and English in place of a missing text. The language follows the system or a list in
+  the settings, and changes without a restart.
+- The prepared reminder of an unanswered mail is written in the language of that mail, in
+  all 39 languages.
+- Search ignores accents and capitals in Greek, Turkish, German and all other alphabets.
+  The local copy of the mail is read from the servers once more for that.
 - Now, Unclear and Later: the cases that need you with the time left, mail that is not
   clear, and what you put away, each with its reasons, one-key decisions and undo.
 - Quiet mail. Q shows which mails of the last 90 days would have been quiet and which

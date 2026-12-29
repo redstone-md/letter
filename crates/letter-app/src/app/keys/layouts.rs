@@ -1,8 +1,8 @@
 //! Names of keys that differ between keyboard layouts.
 //!
 //! Linux and macOS tell a letter by its Latin name on every layout. Windows is
-//! expected to, which was never measured; there the Cyrillic names are bound
-//! too.
+//! expected to, which was never measured; there the Cyrillic and Greek names are
+//! bound too.
 
 use gpui::{Action, App, KeyBinding};
 
@@ -24,7 +24,7 @@ pub fn binding(keys: &str, action: Box<dyn Action>, cx: &App) -> KeyBinding {
 pub fn with_twins(keys: &str, action: Box<dyn Action>, cx: &App) -> Vec<KeyBinding> {
     let mut names = vec![keys.to_owned()];
     if cfg!(windows) {
-        names.splice(0..0, [twin(keys, false), twin(keys, true)]);
+        names.splice(0..0, rows(cx).iter().map(|row| twin(keys, row)));
     }
     let bind = |name: String| binding(&name, action.boxed_clone(), cx);
     names.into_iter().map(bind).collect()
@@ -33,31 +33,54 @@ pub fn with_twins(keys: &str, action: Box<dyn Action>, cx: &App) -> Vec<KeyBindi
 /// Only names that the plain ones do not cover. They go first.
 pub fn bind_keys(cx: &mut App) {
     #[cfg(windows)]
-    bind_cyrillic(cx);
+    bind_twins(cx);
     let context = Some(KEY_CONTEXT);
-    // Digits need Shift on a Czech keyboard, and the keys bear these letters.
+    // Digits need Shift on a Czech or Slovak keyboard, and the keys bear these
+    // letters.
     cx.bind_keys([
         KeyBinding::new(main_key!("ě"), workspace::ShowMail, context),
         KeyBinding::new(main_key!("Ě"), workspace::ShowMail, context),
+        KeyBinding::new(main_key!("ľ"), workspace::ShowMail, context),
+        KeyBinding::new(main_key!("Ľ"), workspace::ShowMail, context),
         KeyBinding::new(main_key!("š"), workspace::ShowMessenger, context),
         KeyBinding::new(main_key!("Š"), workspace::ShowMessenger, context),
     ]);
-    // Elsewhere this is the plus of the number pad, which people zoom with.
-    if is_czech(cx.keyboard_layout().name()) {
+    // Other keyboards have these signs elsewhere: the plus of the number pad,
+    // which people zoom with.
+    let layout = cx.keyboard_layout().name().to_lowercase();
+    if is_one_of(&layout, "cz", &["czech", "čeština", "česk"])
+        || is_one_of(&layout, "sk", &["slovak", "slovenčina", "slovensk"])
+    {
         cx.bind_keys([KeyBinding::new(main_key!("+"), workspace::ShowNow, context)]);
+    }
+    if is_one_of(&layout, "lt", &["lithuanian", "lietuvi"]) {
+        cx.bind_keys([
+            KeyBinding::new(main_key!("ą"), workspace::ShowNow, context),
+            KeyBinding::new(main_key!("č"), workspace::ShowMail, context),
+            KeyBinding::new(main_key!("ę"), workspace::ShowMessenger, context),
+        ]);
+    }
+    if is_one_of(&layout, "fr", &["french", "français", "belgian", "belge"]) {
+        cx.bind_keys([
+            KeyBinding::new(main_key!("&"), workspace::ShowNow, context),
+            KeyBinding::new(main_key!("é"), workspace::ShowMail, context),
+            KeyBinding::new(main_key!("\""), workspace::ShowMessenger, context),
+        ]);
     }
 }
 
-fn is_czech(layout: &str) -> bool {
-    let layout = layout.to_lowercase();
-    layout.starts_with("cz") || layout.contains("čeština") || layout.contains("česk")
+/// Linux names a layout by its code or in English, the other systems in their
+/// own language. `layout` is in lower case.
+fn is_one_of(layout: &str, code: &str, names: &[&str]) -> bool {
+    let is_coded = layout.strip_prefix(code);
+    let is_coded = is_coded.is_some_and(|rest| !rest.starts_with(char::is_alphabetic));
+    is_coded || names.iter().any(|name| layout.contains(name))
 }
 
 #[cfg(windows)]
-fn bind_cyrillic(cx: &mut App) {
-    for ukrainian in [false, true] {
-        let twins =
-            super::letters!(|keys: &str, action| { binding(&twin(keys, ukrainian), action, cx) });
+fn bind_twins(cx: &mut App) {
+    for row in rows(cx) {
+        let twins = super::letters!(|keys: &str, action| binding(&twin(keys, row), action, cx));
         cx.bind_keys(twins);
     }
     let context = Some(KEY_CONTEXT);
@@ -67,19 +90,31 @@ fn bind_cyrillic(cx: &mut App) {
     ]);
 }
 
-/// The same keys as a Russian or Ukrainian keyboard names them: "к" for "r".
-/// Never capitals, which Caps Lock alone would hit.
-fn twin(keys: &str, ukrainian: bool) -> String {
-    const LATIN: &str = "qwertyuiopasdfghjklzxcvbnm";
-    const CYRILLIC: &str = "йцукенгшщзфывапролдячсмить";
-    let twin = |letter: char| match letter {
-        's' if ukrainian => 'і',
-        _ => {
-            let index = LATIN.chars().position(|known| known == letter);
-            index
-                .and_then(|index| CYRILLIC.chars().nth(index))
-                .unwrap_or(letter)
-        }
+/// What the keys bear that are Latin letters elsewhere, in this order.
+const LATIN: &str = "qwertyuiopasdfghjklzxcvbnm";
+const RUSSIAN: &str = "йцукенгшщзфывапролдячсмить";
+const UKRAINIAN: &str = "йцукенгшщзфівапролдячсмить";
+const BULGARIAN: &str = ",уеишщксдзьяаожгтнвюйъэфхп";
+const GREEK: &str = ";ςερτυθιοπασδφγηξκλζχψωβνμ";
+
+/// The rows of other keyboards that a letter may come from.
+fn rows(cx: &App) -> &'static [&'static str] {
+    // Bulgarian and Russian have the same letters on different keys.
+    let is_bulgarian = cx.keyboard_layout().id().to_lowercase().ends_with("0402");
+    if is_bulgarian {
+        &[BULGARIAN, GREEK]
+    } else {
+        &[RUSSIAN, UKRAINIAN, GREEK]
+    }
+}
+
+/// The same keys as another keyboard names them: "к" for "r". Never capitals,
+/// which Caps Lock alone would hit.
+fn twin(keys: &str, row: &str) -> String {
+    let twin = |letter: char| {
+        let index = LATIN.chars().position(|known| known == letter);
+        let twin = index.and_then(|index| row.chars().nth(index));
+        twin.unwrap_or(letter)
     };
     keys.chars().map(twin).collect()
 }
@@ -89,18 +124,24 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_letter_has_its_place_on_a_cyrillic_keyboard() {
-        assert_eq!(twin("r", false), "к");
-        assert_eq!(twin("g n", false), "п т");
-        assert_eq!(twin("s", false), "ы");
-        assert_eq!(twin("g s", true), "п і");
+    fn a_letter_has_its_place_on_another_keyboard() {
+        assert_eq!(twin("r", RUSSIAN), "к");
+        assert_eq!(twin("g n", RUSSIAN), "п т");
+        assert_eq!(twin("s", RUSSIAN), "ы");
+        assert_eq!(twin("g s", UKRAINIAN), "п і");
+        assert_eq!(twin("g s", GREEK), "γ σ");
+        assert_eq!(twin("g m", GREEK), "γ μ");
+        assert_eq!(twin("r", BULGARIAN), "и");
+        assert_eq!(twin("g m", BULGARIAN), "ж п");
     }
 
     #[test]
-    fn only_a_czech_keyboard_has_plus_for_one() {
-        assert!(is_czech("Czech (QWERTY)"));
-        assert!(is_czech("Čeština"));
-        assert!(!is_czech("German"));
-        assert!(!is_czech("Russian"));
+    fn a_layout_is_known_by_its_code_or_name() {
+        let is_czech = |name| is_one_of(name, "cz", &["czech", "čeština"]);
+        assert!(is_czech("czech (qwerty)"));
+        assert!(is_czech("čeština"));
+        assert!(is_czech("cz(qwerty)"));
+        assert!(!is_czech("german"));
+        assert!(!is_czech("czar"));
     }
 }

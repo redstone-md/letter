@@ -34,7 +34,6 @@ thiserror.workspace = true
 tokio-rustls.workspace = true
 tokio.workspace = true
 tracing.workspace = true
-unicode-normalization.workspace = true
 url.workspace = true
 utf7-imap.workspace = true
 webpki-roots.workspace = true

@@ -20,7 +20,7 @@ use crate::{
     session::{Page, Session},
     shared::{
         due::{Urgency, span},
-        plural::{capitalized, plural},
+        plural::{capitalized, plural, plural_with},
         ui::{Button, FaultLine, dp},
     },
 };
@@ -77,8 +77,8 @@ impl NowPage {
         });
         let mut cases = self.session.read(cx).attention.board.needs_me.iter();
         let who = cases.find(|case| case.id == id).map(|case| &case.who);
-        let words = plural("now.alike", count as u64);
-        let words = words.replace("%{who}", who.map_or("", String::as_str));
+        let who = who.map_or("", String::as_str);
+        let words = plural_with("now.alike", count as u64, &[("who", who)]);
         let id = SharedString::from(format!("alike {}", id.0));
         folded_line(TextLink::new(id, words, show))
     }
@@ -110,7 +110,7 @@ impl NowPage {
         let oldest = session.attention.board.unclear.oldest;
         let age = oldest.map_or_else(String::new, |at| span(Utc::now() - at));
         let more = Some(more_unclear(session)).filter(|count| *count > 0);
-        let more = more.map(|count| plural("now.more_unclear", count).replace("%{time}", &age));
+        let more = more.map(|count| plural_with("now.more_unclear", count, &[("time", &age)]));
         let loading = loading_words(&session.attention.board.unclear);
         let pressing = Some(more_pressing(session)).filter(|count| *count > 0);
         let pressing = pressing.map(|count| plural("now.more_pressing", count));

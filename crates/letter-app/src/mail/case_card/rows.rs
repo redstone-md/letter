@@ -9,6 +9,7 @@ use crate::{
     attention::TextLink,
     shared::{
         palette::Palette,
+        phrase::colon,
         ui::{Button, TypeScale, dp, inner_ring},
     },
 };
@@ -67,7 +68,7 @@ impl Reader {
             let (source, correction) = (line.source.clone(), line.correction);
             let has_source = source.is_some();
             row.role(gpui::Role::Button)
-                .aria_label(format!("{}: {}", line.label, line.value))
+                .aria_label(colon(&line.label, &line.value))
                 .cursor_pointer()
                 .tab_index(0)
                 .hover(|style| style.bg(palette.hover))

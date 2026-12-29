@@ -1,0 +1,120 @@
+_version: 1
+quiet:
+  title:
+    like_this: "Make mail like this quiet?"
+    newsletter: "Make this newsletter quiet?"
+    every_newsletter: "Keep all newsletters quiet?"
+    impossible: "Mail like this stays visible"
+    agreed: "This is quiet already"
+    rare:
+      one: "Seen once. Quiet from now on for exactly this text?"
+      other: "Seen %{count} times. Quiet from now on for exactly this text?"
+    reading: "Keep it quiet?"
+  last_90_days: "last 90 days"
+  based_on:
+    one: "based on %{count} day of mail"
+    other: "based on %{count} days of mail"
+  reading: "Trying it on the mail of the last 90 days…"
+  reading_mail: "Reading the mail…"
+  no_text: "There is no text here."
+  failed: "The preview could not be made, nothing was changed. %{reason}"
+  gone: "This mail is not here any more."
+  back: "Back to the mails"
+  of: "%{some} of %{all}"
+  start: "trouble starts"
+  end: "trouble ends"
+  seen_only:
+    one: "seen only once"
+    other: "seen only %{count} times"
+  along:
+    one: "%{count} goes with the ticked ones"
+    other: "%{count} go with the ticked ones"
+  other_mail: "Other mail from this sender"
+  sentences: "Must be in every such mail"
+  may_differ: "Other numbers, names and dates may stand in place of #"
+  missing_in: "was missing in %{some} of %{all}"
+  may_be_missing: "may be missing"
+  stays:
+    one: "Stays visible, %{count} mail"
+    other: "Stays visible, %{count} mails"
+  why:
+    you_decided: "you decided otherwise"
+    from_person: "from a person you wrote to"
+    raised: "a question, a date or a demand is in it"
+    unknown_end: "Letter does not know which mail ends this. It stays visible until one comes"
+    not_confirmed: "sender not confirmed"
+    unclear_state: "speaks of trouble, but not clearly of which"
+    other_subject: "another subject"
+    new_sentence: "has a new sentence"
+    missing_sentence: "lacks a sentence"
+    new_part: "has a new file, link or picture"
+    other_name: "another sender name"
+    not_ticked:
+      one: "not ticked above"
+      other: "not ticked above"
+    needs_you:
+      one: "needs you"
+      other: "need you"
+    not_only_to_read:
+      one: "not only there to be read"
+      other: "not only there to be read"
+    invitation:
+      one: "it is an invitation"
+      other: "they are invitations"
+    not_delivered:
+      one: "says that your mail was not delivered"
+      other: "say that your mail was not delivered"
+    answers_you:
+      one: "it answers your mail"
+      other: "they answer your mail"
+    may_matter:
+      one: "it may concern you"
+      other: "they may concern you"
+    rare:
+      one: "came too seldom to be sure"
+      other: "came too seldom to be sure"
+    not_read:
+      one: "Letter could not read all of it"
+      other: "Letter could not read all of them"
+    points_elsewhere:
+      one: "says only that something waits elsewhere"
+      other: "says only that something waits elsewhere"
+    not_loaded: "text not loaded yet. The decision reaches it once it is"
+  already:
+    one: "%{count} mail from this sender is quiet already."
+    other: "%{count} mails from this sender are quiet already."
+  forward:
+    title: "Comes forward by itself"
+    trouble: "a new or missing sentence, a question, a date, a file, a trouble that does not end in time"
+    notice: "a new or missing sentence, a question, a date, a file"
+    newsletter: "a demand or a date that concerns you, a sender that is not confirmed"
+  server: "Server: nothing changes"
+  cancel: "Cancel"
+  close: "Close"
+  only_try: "Only try it for 7 days"
+  counting: "Counting…"
+  tick_first: "Tick a text"
+  agree: "Quiet %{quiet}, keep %{kept}"
+  agree_all: "Quiet %{quiet}"
+  stop: "Stop keeping quiet"
+  end_trial: "End the trial"
+  one_at_a_time: "Quiet is decided for one kind of mail. Tick a single one"
+  agreed:
+    like_this: "You made mail like this quiet on %{date}."
+    newsletter: "You made this newsletter quiet on %{date}."
+    every_newsletter: "You made all newsletters quiet on %{date}."
+  bar:
+    no_longer: "No longer quiet: %{who}"
+    quiet_again: "Quiet again"
+    agreed:
+      one: "Quiet: %{count} like this"
+      other: "Quiet: %{count} like this"
+    newsletter: "Quiet: everything from %{who}"
+    every_newsletter: "Quiet: all newsletters"
+    trial: "On trial until %{date}. All of it stays visible"
+    stopped: "Visible again"
+    still_with_all: "Still quiet, together with all newsletters"
+    trial_ended: "The trial is over"
+  trying_on:
+    one: "Trying it on %{count} mail of the last 90 days…"
+    other: "Trying it on %{count} mails of the last 90 days…"

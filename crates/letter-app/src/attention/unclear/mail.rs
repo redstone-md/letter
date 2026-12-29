@@ -16,6 +16,7 @@ use crate::{
     shared::{
         dates::DateLabel,
         palette::Palette,
+        phrase::list,
         ui::{Avatar, IconName, TypeScale, dp, icon, lines_of, pen_stroke},
     },
 };
@@ -168,7 +169,7 @@ impl UnclearPage {
                 this.child(note(t!("unclear.cut").into_owned()))
             })
             .when(!excerpt.domains.is_empty(), |this| {
-                let domains = excerpt.domains.join(", ");
+                let domains = list(&excerpt.domains);
                 this.child(
                     div()
                         .flex()

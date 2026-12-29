@@ -23,10 +23,10 @@ pub fn reason_words(reason: &Reason) -> String {
             _ => quote(words),
         },
         ReasonValue::AnswerTo(at) => {
-            t!("reason.answer_to", date = DateLabel::new(*at).day()).into_owned()
+            t!("reason.answer_to", date = DateLabel::new(*at).reach()).into_owned()
         }
         ReasonValue::TimesWritten(times) => plural("reason.times_written", u64::from(*times)),
-        ReasonValue::Undecided { times } => t!("reason.undecided", times = times).into_owned(),
+        ReasonValue::Undecided { times } => plural("reason.undecided", u64::from(*times)),
         ReasonValue::OpenFor { minutes, usual } => open_words(*minutes, *usual),
         ReasonValue::Flapping { starts } => plural("reason.flapping", u64::from(*starts)),
         ReasonValue::ManyAtOnce { objects } => plural("reason.many_at_once", u64::from(*objects)),
@@ -114,7 +114,8 @@ fn open_words(minutes: u32, usual: Option<u32>) -> String {
 }
 
 fn decided_words(act: Act, at: chrono::DateTime<chrono::Utc>, alike: u32) -> String {
-    let date = DateLabel::new(at).since();
+    // "On" wants a day, never the time that `since` gives today.
+    let date = DateLabel::new(at).reach();
     let key = match act {
         Act::Done => "reason.you.done",
         Act::Later => "reason.you.later",

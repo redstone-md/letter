@@ -30,7 +30,7 @@ impl NotificationSection {
         write: Write,
         cx: &mut Context<Self>,
     ) -> TimeField {
-        let field = cx.new(|cx| TextField::new(t!(label), cx).with_text(&text));
+        let field = cx.new(|cx| TextField::new(label, cx).with_text(&text));
         let changes = cx.subscribe(&field, move |this, field, event, cx| {
             if *event != TextFieldEvent::Changed {
                 return;
