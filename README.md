@@ -35,7 +35,7 @@ chats, and plug-and-play modules, including AI, add more.
 - **Now:** a mail from a sender you know that names a loss, a date or a question becomes a case, with the time left. A case ends when it is settled, not when it is read.
 - **Unclear instead of hidden:** mail that Letter does not understand, or whose sender is not confirmed, stays in sight until you decide.
 - **A reason for everything:** each case quotes the words it was read from, and every decision can be undone.
-- **39 European languages:** Letter finds cases and dates in mail of all of them. Only in English, Russian, Ukrainian and Czech may ordinary mail leave Unclear; in the others it shares a few lines there. A small reader inside Letter points at what no word list knows, and nothing leaves the computer.
+- **39 European languages:** Letter finds cases and dates in mail of all of them. Only in English, Russian, Ukrainian and Czech may ordinary mail leave Unclear; in the others it shares a few lines there, and only a notice that its sender repeats word for word leaves. A small reader inside Letter points at what no word list knows, and nothing leaves the computer.
 - **Quiet mail:** see which mails of the last 90 days would have been quiet before you agree. An outage that does not end in time comes forward again.
 - **Alerts that can be trusted:** reminders before a date, quiet hours, a digest that names its first mails, and a clear word when a mailbox is not read.
 - **A dry run:** `letter dry-run` tries the rules on your real mail and writes a report. It only reads.

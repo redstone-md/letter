@@ -168,6 +168,7 @@ ends it.
 |---|---|
 | At once | A case with a loss, or a date within the day; your mail came back; a one-time code |
 | Within 10 minutes, together | An answer you waited for, mail you always bring forward, a new text of a provider, urgent mail that is not confirmed but comes by a known way |
+| Within 10 minutes, at most twice a day | A guess: the small reader is very sure (weight 2.0) about the mail of a person you wrote to |
 | In the digest | Everything else in Needs me and Unclear. It names the first three lines of Unclear, unless names are hidden |
 
 - An alert at once that nobody opened is repeated one time, after ten minutes. More than five

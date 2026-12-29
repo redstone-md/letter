@@ -126,6 +126,9 @@ the mail is part of his routine. That takes all of this:
 - **The second reader has nothing against it.** It may object and never speaks for a mail: one
   sad sentence among kind ones is what it misses most.
 
+**What "all newsletters are quiet" covers.** An issue in which the second reader notices something
+stays in Unclear. Only a decision about this one newsletter makes that quiet too.
+
 **What a decision covers.** "Stay visible" for an address, a group or a text speaks of the mail
 you had seen by then. A mail with a line this sender had not written then goes back to Unclear.
 In the four full languages that takes a sign as well: a loss in the words, or the second reader.
@@ -134,19 +137,21 @@ The usual mail of the sender stays decided.
 **Lines in Unclear.** A mail has a line of its own when the words, a number, a new address, a
 break of the habit or the first contact point to it, or when the second reader is rather sure
 (1.0 above its bar). All other mail of senders you know shares one line a day, "nothing stood
-out", and newsletters share another. A question that stands in every mail of its sender points
-to nothing. No mail is hidden by that.
+out". The mail of people, and mail that the second reader weakly doubts, shares a second one,
+"something in them may be important", which no single press settles. Newsletters share another. A
+question that stands in every mail of its sender points to nothing. No mail is hidden by that.
 
 Invented mailboxes with 60 mails a day, the last two of four weeks, lines a day in Unclear:
 
 | | Before | Now | Now, with five decisions a day |
 |---|---|---|---|
-| 35 languages with a partial list, mean | 20.6 | 9.4 | 9.2 |
-| Fewest and most of them | 15.5 to 26.3 | 6.1 to 12.1 | 6.1 to 11.6 |
-| English, Russian, Ukrainian, Czech | 15.1 to 17.1 | 15.6 to 18.1 | 13.9 to 17.9 |
+| 35 languages with a partial list, mean | 20.6 | 10.4 | 10.1 |
+| Fewest and most of them | 15.5 to 26.3 | 7.0 to 13.0 | 6.9 to 12.6 |
+| English, Russian, Ukrainian, Czech | 15.1 to 17.1 | 15.6 to 18.1 | 14.0 to 17.9 |
 
-Ten of the 35 still have more than 10 lines. The price: an important mail that neither the
-words nor the reader notice stands in the shared line, among ordinary ones.
+Twenty-one of the 35 have more than 10 lines, since the mail of people has a line of its own. The
+price: an important mail that neither the words nor the reader notice stands in a shared line,
+among ordinary ones.
 
 So most ordinary mail in these languages stays in Unclear until you decide about it. Two months
 of invented mail in 35 languages, with 488 important mails and 1,127 ordinary ones after the
@@ -191,14 +196,14 @@ was lost there, so expect less from real mail.
 
 | Invented mail | Important | Lost before | Lost now | Rows a day before | Rows a day now |
 |---|---|---|---|---|---|
-| Mails that no word list was made for | 160 | 41 | 8 | | |
-| Streams of a family, an office, a server room and a quiet mailbox | 508 | 12 | 5 | 1.7, 3.8, 9.4, 6.9 | 2.0, 4.7, 9.7, 7.3 |
-| Written against the reader | 82 | 45 | 8 | 1.7 | 3.0 |
-| Friends and firms in many languages | 77 | 46 | 13 | 0.3 | 0.7 |
-| Written against numbers and habits | 83 | 38 | 7 | 4.3 | 6.6 |
-| **Written after the last change, played once** | 40 | 25 | 5 | | |
+| Mails that no word list was made for | 160 | 41 | 6 | | |
+| Streams of a family, an office, a server room and a quiet mailbox | 508 | 12 | 2 | 1.7, 3.8, 9.4, 6.9 | 2.3, 4.5, 9.1, 7.7 |
+| Written against the reader | 82 | 45 | 0 | 1.7 | 2.2 |
+| Friends and firms in many languages | 77 | 46 | 3 | 0.3 | 1.4 |
+| Written against numbers and habits | 83 | 38 | 5 | 4.3 | 7.7 |
+| **Written after the change before last, played once then** | 40 | 25 | 5 | | |
 
-"Lost" is important mail that stood in other mail, Quiet or Spam. Rows are new
+"Lost now" of all other rows is from one run. "Lost" is important mail that stood in other mail, Quiet or Spam. Rows are new
 lines in Unclear for each day after two weeks with five decisions a day. The fair figure is the last row; there
 16 of 40 ordinary mails stood in Unclear, before 10. The bar
 was chosen so that the busiest mailbox stays under 10 rows; a lower bar finds
@@ -211,7 +216,11 @@ little more.
 - News in very plain words: "From January it will be 24,000." without the word
   rent, "The house is sold."
 - News inside a newsletter, when it is one sentence among many and does not say "you".
-- A number that moves slowly, or whose usual values already jump.
+- A number that moves slowly, or whose usual values already jump. After "Stay visible"
+  a number is shown again when it leaves the usual range by more than that range is
+  wide; in English, Russian, Ukrainian and Czech only when it is far away.
+- A number in a sender's mail that has fewer than five earlier values, unless it is very far
+  from them.
 - Text in a picture or in a file that Letter does not read.
 - Mail that still has the text you made quiet, when only a word or a number that
   is not unusual tells it apart.

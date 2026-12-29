@@ -145,6 +145,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   shares one line a day in Unclear.
 - "Need a replacement by Monday" below "I cannot come" is a request with a date. So is the
   Russian "you have to" with any verb.
+- The mail of an earlier version is read again after the update instead of stopping the
+  judgement of new mail from the same senders.
+- "Pulse : 72", a value below its name and "120/80" count as numbers. A number outside its
+  usual range is shown again even after "Stay visible".
+- What the small reader notices has a line of its own, is not hidden by the general "quiet
+  newsletters", and one press no longer settles different mails that were noticed.
+- The search says in which folders mail has no text yet, instead of a misleading date.
 - Hundreds after nothing but zeros count as an unusual number from the second mail on.
 - The notice that a fault is over is ordinary mail and no longer asks for a decision.
 - "You need not be home on 5 January" is no date to keep, in all languages. A legal footer

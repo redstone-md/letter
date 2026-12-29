@@ -17,12 +17,12 @@ read only the store, so they work offline.
   that goes from there to the inbox or to another folder gets a label and stays,
   because taking it out of All Mail may delete it.
 - An analysis that says the same as before is not written again, and old mail is
-  stored in groups. The first reading of 64,000 invented mails (255 MB) still writes
-  about 7 GB to the disk for 415 MB of files: each mail is stored in steps and judged
-  twice.
-- That reading takes ten minutes on four busy cores, and judging again another ten. Letter
-  needs up to 390 MB of memory meanwhile, about 300 MB afterwards and about 245 MB after its
-  next start, all without a graphics card. Then 85 MB of it draw the window.
+  stored in groups. The first reading of 64,000 invented mails still writes about
+  9 GB to the disk: each mail is stored in steps and judged twice.
+- That reading takes seven minutes on four busy cores: 30,000 mails are there after 77 s and
+  60,000 after 202 s. After 12 to 13 minutes Letter is at rest, having used 15 minutes of
+  processor time. It needs up to 520 MB of memory meanwhile, about 460 MB afterwards and 395
+  to 455 MB after its next start, all without a graphics card.
 
 ## Search
 
