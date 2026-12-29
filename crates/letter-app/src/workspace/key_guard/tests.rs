@@ -194,7 +194,7 @@ fn a_slow_program_does_not_hide_a_word() {
     let mut typist = Typist::new();
     typist.tap("r", "r", 900, 0);
     // The first letter waited until the mail was drawn, the others came with it.
-    typist.guard.is_late = true;
+    typist.guard.held_up = Duration::from_millis(700);
     let mut last = Verdict::Pass;
     for (letter, after) in [("e", 700), ("p", 2), ("o", 2)] {
         typist.now += Duration::from_millis(after);
@@ -203,4 +203,18 @@ fn a_slow_program_does_not_hide_a_word() {
         guard.release(letter);
     }
     assert!(matches!(last, Verdict::Typed(words) if words.written == 2));
+}
+
+#[test]
+fn a_pause_before_the_answer_counts_also_when_the_program_is_busy() {
+    let mut typist = Typist::new();
+    typist.tap("r", "r", 900, 0);
+    typist.guard.held_up = Duration::from_millis(60);
+    for (letter, after) in [("h", 2800), ("e", 60), ("l", 60), ("p", 60)] {
+        typist.now += Duration::from_millis(after);
+        let (guard, now) = (&mut typist.guard, typist.now);
+        let verdict = guard.press_in_field(letter, Some(letter), now);
+        guard.release(letter);
+        assert_eq!(verdict, Verdict::Pass);
+    }
 }

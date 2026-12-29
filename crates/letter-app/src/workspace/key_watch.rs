@@ -28,7 +28,7 @@ impl Workspace {
                 return;
             }
             let now = Instant::now();
-            watched.borrow_mut().is_late = pulse.borrow_mut().is_late(now);
+            watched.borrow_mut().held_up = pulse.borrow_mut().held_up(now);
             let handled = workspace.update(cx, |workspace, cx| {
                 workspace.judge_key(&watched, event, now, window, cx)
             });

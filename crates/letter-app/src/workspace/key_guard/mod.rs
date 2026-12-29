@@ -66,8 +66,8 @@ pub struct KeyGuard<S = Rc<Standpoint>> {
     is_typing: bool,
     /// The last words, and when their last letter came.
     typed: Option<(String, Instant)>,
-    /// The key that is judged now has been waiting for the program.
-    pub is_late: bool,
+    /// So long the key that is judged now may have waited for the program.
+    pub held_up: Duration,
     /// The program itself presses keys.
     pub is_correcting: bool,
     pub stray: StrayKeys,
@@ -81,7 +81,7 @@ impl<S> Default for KeyGuard<S> {
             letters: Vec::new(),
             is_typing: false,
             typed: None,
-            is_late: false,
+            held_up: Duration::ZERO,
             is_correcting: false,
             stray: StrayKeys::default(),
         }
@@ -158,7 +158,7 @@ impl<S: Clone> KeyGuard<S> {
     fn gap_before(&self, at: Instant) -> Duration {
         let last = self.letters.last();
         let gap = last.map_or(Duration::ZERO, |last| at.duration_since(last.at));
-        if self.is_late { gap.min(USUAL) } else { gap }
+        gap.saturating_sub(self.held_up).max(gap.min(USUAL))
     }
 
     /// Keys that go on with no word.
@@ -229,7 +229,7 @@ impl<S: Clone> KeyGuard<S> {
             text: text.to_owned(),
             at,
             gap: self.gap_before(at),
-            is_late: self.is_late,
+            is_late: !self.held_up.is_zero(),
             before,
             is_written,
         });
