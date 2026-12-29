@@ -75,7 +75,7 @@ impl Tree<'_> {
     }
 
     /// Empty when the user left the choice to the mail.
-    fn given_name(&self, root: i64) -> Result<Option<String>, WorkError> {
+    pub fn given_name(&self, root: i64) -> Result<Option<String>, WorkError> {
         Ok(self
             .0
             .prepare_cached(&format!(

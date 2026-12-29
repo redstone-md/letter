@@ -4750,8 +4750,10 @@ dependencies = [
 name = "letter-work"
 version = "0.1.0"
 dependencies = [
+ "calcard",
  "chrono",
  "chrono-tz",
+ "encoding_rs",
  "flate2",
  "letter-accounts",
  "letter-attention",

@@ -1,6 +1,8 @@
 //! The address book: `People`.
 
 mod book;
+mod cards;
+pub(crate) mod import;
 mod search;
 mod spelling;
 pub(super) mod tree;

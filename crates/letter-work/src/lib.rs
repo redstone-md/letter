@@ -20,8 +20,10 @@ pub use infrastructure::{
     early_drafts::{EarlyDraft, EarlyFields},
     job_journal::JobTrouble,
     merge::{AddedWork, QueuedLetter},
+    people::import::{ImportError, PeopleImport},
     snapshots::CaseSnapshot,
     streams::Repeated,
+    views::RemovedView,
 };
 pub use recovery::Recovery;
 pub use store::WorkStore;
