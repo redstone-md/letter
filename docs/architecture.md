@@ -39,7 +39,7 @@ flowchart TD
 | `letter-work` | `work.db`, which implements those ports: cases, decisions, history, alerts, health, drafts. Exports and imports all of it | [two databases](adr/0004-two-databases.md), [transfer](domains/transfer.md) |
 | `letter-html` | Draws HTML messages into pictures, loads remote pictures | [mail](domains/mail.md#html-messages) |
 | `letter-spam` | The local learning filter | [spam](domains/spam.md) |
-| `letter-settings` | Preferences and themes | [configuration](configuration.md) |
+| `letter-settings` | Preferences, themes and saved replies | [configuration](configuration.md) |
 | `letter-import` | Accounts from Thunderbird and Mailspring | [accounts](domains/accounts.md) |
 | `letter-modules` | Modules, AI assistant, MCP client and server | [modules](domains/modules.md) |
 | `letter-updates` | Newer versions of Letter: signed descriptions, the daily question, the download. Not joined with the window yet | [updates](domains/updates.md) |

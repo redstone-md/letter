@@ -13,7 +13,8 @@ hand while Letter is closed.
 |---|---|
 | `settings.toml` | Preferences, below |
 | `accounts.toml` | Accounts and servers, without passwords |
-| `*.last.toml` | What the two files above held when Letter could read them last. It is used, and Letter names the line, when a file has a mistake |
+| `replies.toml` | Saved replies, below |
+| `*.last.toml` | What the files above held when Letter could read them last. It is used, and Letter names the line, when a file has a mistake |
 | `*.broken.toml` | A file with a mistake, put aside before Letter wrote a new one |
 | `themes/*.toml` | Your themes |
 | `modules/*/` | [Modules](domains/modules.md) |
@@ -84,6 +85,21 @@ The Accounts page writes one `[[accounts]]` for each mailbox. These keys may be 
 | `forwarders` | Your addresses elsewhere that forward to this mailbox. Can be set only here |
 | `result_servers`, `writes_no_results` | What Letter learned about how the server checks senders |
 | `checks_signatures` | Letter [checks signatures itself](domains/mail.md#signatures) |
+
+## `replies.toml`
+
+One `[[replies]]` for each [saved reply](domains/writing.md#saved-replies):
+
+```toml
+[[replies]]
+name = "Offer"
+language = "en"
+subject = "Offer for {name}"
+text = "Dear {name},\n\nshall we meet on {ask: which day?}"
+files = ["/home/me/price-list.pdf"]
+```
+
+Only `name` and `text` are needed.
 
 ## Themes
 
