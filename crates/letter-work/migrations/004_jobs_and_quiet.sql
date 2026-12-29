@@ -11,10 +11,13 @@ CREATE TABLE jobs(
   is_paused INTEGER NOT NULL DEFAULT 0,         -- by the user
   total INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0,
   refused INTEGER NOT NULL DEFAULT 0, elsewhere INTEGER NOT NULL DEFAULT 0,
-  ambiguous INTEGER NOT NULL DEFAULT 0);
+  ambiguous INTEGER NOT NULL DEFAULT 0,
+  is_told INTEGER NOT NULL DEFAULT 0);          -- the user knows of its refusals
 CREATE INDEX jobs_at ON jobs(at);
 CREATE INDEX jobs_unfinished ON jobs(id) WHERE state IN ('waiting', 'running');
 CREATE INDEX jobs_paused ON jobs(id) WHERE is_paused = 1;
+CREATE INDEX jobs_untold ON jobs(id)
+  WHERE is_told = 0 AND state = 'done' AND refused + ambiguous > 0;
 -- A job is undone once, unless that was cancelled.
 CREATE UNIQUE INDEX jobs_undo ON jobs(undo_of)
   WHERE undo_of IS NOT NULL AND state <> 'cancelled';

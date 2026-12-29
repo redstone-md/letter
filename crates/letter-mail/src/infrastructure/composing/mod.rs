@@ -9,6 +9,7 @@ mod look;
 mod original;
 mod own_copy;
 mod pictures;
+mod sameness;
 
 use letter_accounts::{Account, Identity};
 use letter_core::Address;
@@ -24,6 +25,7 @@ use self::{body::Text, files::Files};
 pub(crate) use self::{
     draft_copy::{DraftVersion, version_digest},
     original::without_blind_copies,
+    sameness::says_the_same,
 };
 use crate::domain::{
     draft::{Draft, Original},

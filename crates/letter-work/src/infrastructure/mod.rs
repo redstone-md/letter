@@ -3,6 +3,7 @@
 mod access_log;
 mod acquaintances;
 mod affected;
+mod afterwards;
 mod alerts;
 mod approvals;
 mod case_changes;

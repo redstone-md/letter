@@ -135,6 +135,11 @@ impl Drafts {
         self.memory().open.remove(&id);
     }
 
+    /// Whether an editor has it.
+    pub fn is_open(&self, id: DraftId) -> bool {
+        self.memory().open.contains(&id)
+    }
+
     /// The draft was sent or thrown away. Its copies leave the server a minute
     /// later, and until the next day `restore` brings it back.
     pub fn discard(&self, id: DraftId, at: DateTime<Utc>) -> Result<(), PortError> {

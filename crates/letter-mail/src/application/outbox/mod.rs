@@ -25,7 +25,11 @@ use crate::{
         outgoing::{NewOutgoing, Outgoing, OutgoingId},
         stored_draft::DraftId,
     },
-    infrastructure::{composing::MimeComposer, smtp::SmtpSender, storage::MailStore},
+    infrastructure::{
+        composing::{MimeComposer, says_the_same},
+        smtp::SmtpSender,
+        storage::MailStore,
+    },
 };
 
 /// So many messages go out at the same time. A large one must not hold up the
@@ -98,6 +102,24 @@ impl PostRoom {
             }
         }
         Ok(id)
+    }
+
+    /// Whether this draft says the same to the same people as a message that is
+    /// here already, so that the message can go out in its place.
+    pub fn is_unchanged(
+        &self,
+        id: OutgoingId,
+        account: &Account,
+        draft: &Draft,
+    ) -> Result<bool, MailError> {
+        let kept = self.log.outgoing(id)?.map(|kept| kept.content);
+        let Some(kept) = kept.filter(|kept| kept.account == account.id) else {
+            return Ok(false);
+        };
+        Ok(says_the_same(
+            &kept.mail,
+            &MimeComposer.prepare(account, draft)?,
+        ))
     }
 
     /// Takes a message back: undo, editing, giving up. `None` when it is too

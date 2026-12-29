@@ -3,11 +3,18 @@
 
 use letter_attention::{Decision, DecisionId};
 use letter_core::{AccountId, MessageKey, PortError};
-use letter_mail::{ItemOutcome, JobId};
+use letter_mail::{ItemOutcome, Job, JobId};
 use rusqlite::params;
 
-use super::{columns::Columns, decisions::Decisions};
+use super::{
+    columns::Columns,
+    decisions::Decisions,
+    job_rows::{JOB, jobs},
+};
 use crate::store::WorkStore;
+
+/// As in the index `jobs_untold`.
+const UNTOLD: &str = "j.is_told = 0 AND j.state = 'done' AND j.refused + j.ambiguous > 0";
 
 /// A message that a server did not change as wished.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -19,6 +26,26 @@ pub struct JobTrouble {
 }
 
 impl WorkStore {
+    /// Jobs that ended and that a server did not carry out for every message,
+    /// as long as nobody was told of it. The oldest first.
+    pub fn untold_refusals(&self) -> Result<Vec<Job>, PortError> {
+        self.read(|work| {
+            let untold = format!("{JOB} WHERE {UNTOLD} ORDER BY j.id");
+            Ok(jobs(work, &untold, [])?)
+        })
+    }
+
+    /// The user knows what became of these jobs.
+    pub fn told_of(&self, told: &[JobId]) -> Result<(), PortError> {
+        self.write(|work| {
+            let mut tell = work.prepare_cached("UPDATE jobs SET is_told = 1 WHERE id = ?1")?;
+            for job in told {
+                tell.execute([job.0])?;
+            }
+            Ok(())
+        })
+    }
+
     /// One line of the journal of decisions.
     pub fn decision_by_id(&self, id: DecisionId) -> Result<Option<Decision>, PortError> {
         self.read(|work| Decisions(work).by_id(id))
