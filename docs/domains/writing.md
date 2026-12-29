@@ -52,6 +52,8 @@ of the server when the editor closes or after two minutes without a change.
 - **One copy.** A new version goes up first, then the former one is removed by its
   number. That needs `UIDPLUS`; without it, drafts stay on this computer. On Gmail
   former versions go to the trash, because All Mail would keep them otherwise.
+- **Only own versions.** Letter removes a message only from the Drafts folder, and only if it
+  has the text or the Message-ID of the version that Letter put there.
 - **Interruptions.** Each version has its own Message-ID, written down before the
   upload. After a broken connection the next round looks for it.
 - **Large files.** Files go along up to 1 MB together. The others stay on this
@@ -93,7 +95,8 @@ later attempt sends the same Message-ID.
   change nothing about it. A time that clocks leave out in spring becomes the next
   one that exists; of a double hour in autumn the first counts. The message bears the
   date at which it goes out. `plan` gives it another moment, `release` sends it at
-  once, `recall` takes it back. It leaves from this computer, so Letter has to run.
+  once, `recall` takes it back. A letter that is out answers `TooLate`, one that may have
+  arrived `MayHaveArrived`: only `plan_again`, after a word of the user, sends it twice. It leaves from this computer, so Letter has to run.
 - **Too late.** Up to two hours after its time a planned message goes out by itself,
   after that it asks. Hours without a network count as well.
 - **One sender.** Taking a message is one atomic change, so it is never sent
@@ -126,6 +129,7 @@ charsets.
 
 - A card names its addresses and joins them into one person. A name that the user gave
   stays.
+- Cards that share an address are one person and are taken over together.
 - An address that stands on cards with different names, such as that of a family, joins
   nobody and is counted as shared.
 - Addresses that somebody has taken apart stay apart.

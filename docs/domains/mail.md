@@ -78,6 +78,11 @@ finds is stored and placed like old mail, without an alert.
   afterwards. A search with nothing else is refused as `NothingToAsk`.
 - **Bounds.** At most `limit` mails are read, the newest of each folder, for up to a minute.
   The answer names the folders that were left out.
+- **News.** Mail that came after the last synchronisation of a folder is only counted, as
+  `arriving`. The synchronisation brings it, so that it can raise an alert.
+
+`ServerSearch::largest` names the largest mails of an account over all folders, from one
+megabyte. It asks for sizes only and brings the headers of what is missing here.
 
 ### Saved searches
 
@@ -104,9 +109,9 @@ found by the search and comes to the analysis as `MessageContent::file_texts`.
 
 - **Versions.** `MailStore::meeting` compares all mail of an account about one meeting: changed,
   replaced, cancelled, the last answer of the user and those of guests. Only mail from the
-  organiser, or from whoever sent the invitation, changes a meeting. Single dates of a series
-  are listed apart. The sender is what the mail says; whether it is confirmed is shown by the
-  mail itself.
+  organiser, or from whoever sent the invitation, changes a meeting, and only if its sender is
+  confirmed at least as well as that of the mail it changes. Other mail in the name of the
+  organiser stands under `claims`. Single dates of a series are listed apart.
 - **Answers.** `Invitations::answer` writes accepted, tentative or declined (RFC 5546 and 6047)
   from the address that was invited to the organiser alone, and `PostRoom::post_mail` sends it
   with the usual time for undo. An old, cancelled or own invitation is refused.
@@ -117,7 +122,8 @@ found by the search and comes to the analysis as `MessageContent::file_texts`.
 The worker asks for the quota of the inbox once an hour (`GETQUOTAROOT`, RFC 9208) and keeps it
 in `work.db`. `MailboxSpace::level` warns from 90 percent and is nearly full from 97. Seznam
 takes 120,000 mails and does not say so; there they are counted. Where a server names no limit
-the level is unknown.
+the level is unknown, also when its answer cannot be read. After a broken connection the last
+level stays.
 
 ## Synchronisation
 
@@ -182,8 +188,11 @@ stands in `work.db` first and waits for the end of the undo time. Then one way i
 1. **The request of RFC 8058.** Only when a DKIM signature that is aligned with the one
    address in From covers `List-Unsubscribe` and `List-Unsubscribe-Post`, and each of
    them is there once. The signature is checked anew over the whole source.
-2. **A letter to the list** from the address that is on it, through the outbox. Of a
-   `mailto:` address only one recipient, the subject and the text are taken.
+2. **A letter to the list** from the address that is on it, through the outbox. Its text is
+   always "unsubscribe". Of a `mailto:` address one recipient is taken, and of its subject the
+   word for leaving with one key at most. If the recipient is not at the domain of the sender,
+   an aligned signature has to cover `List-Unsubscribe`. `Unsubscribe::possible_letter` shows
+   both before the undo time ends.
 3. **The page**, as a link. Letter does not open it.
 
 - **The request.** `POST` over HTTPS at port 443, without cookies, login or the name of
@@ -191,6 +200,8 @@ stands in `work.db` first and waits for the end of the undo time. Then one way i
   address behind the name has to be public. A redirect is followed up to three times,
   only on the same server and only with 307 or 308. Every other answer but success is
   a refusal.
+- **Which newsletter.** Its list id counts together with the domain of the sender, so nobody
+  else can answer for a list by copying its id.
 - **Once.** A newsletter is asked one time. A request that may have arrived is unclear
   and never repeated. Without a connection it is tried again for a day.
 - **After a restart** Letter asks about wishes that were in their undo time.

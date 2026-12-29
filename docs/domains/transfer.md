@@ -19,8 +19,9 @@ A zip archive with the ending `.letter`, read from front to back:
 | `work.sqlite3` | Cases, decisions, approvals, drafts, sent mail, address book, history, saved searches, newsletters that were left |
 
 No password, sign-in token or API key is in it: they stay in the key store of the system.
-It is not encrypted, and it holds letters. It gets its name only once it is complete and on
-the disk, and on Linux and macOS only its owner can read it.
+It is not encrypted, and it holds letters. It gets its name only once it is complete, on
+the disk, and was read back as an import would read it. On Linux and macOS only its owner
+can read it.
 
 The format grows when an older Letter could not read the file or would lose something. A
 Letter that is too old for the format or the layout changes nothing and names the version it
@@ -63,11 +64,20 @@ An import only adds. The same file adds nothing a second time.
 - **Marks and moves** that were on their way are cancelled. The computer that wrote the file
   still carries them out.
 - **Alerts** that were not shown over there are not shown here.
-- **Accounts** that are here keep servers and sign-in. New ones need a sign-in.
-- **Settings** are taken over if the user wants that. What lets others read mail, such as the
-  server for AI programs and modules, comes only with a consent of its own. The folder for
+- **Sent mail** stands in the journal and is over. It is not filed into Sent again. The copy
+  of a draft on a server belongs to the other computer, so nothing here removes it.
+- **Accounts** that are here keep servers and sign-in. New ones need a sign-in and come as
+  they stand in the file.
+- **Settings** are taken over if the user wants that. The folder for
   copies and the [address for updates](updates.md) with its consent belong to one computer.
+- **Trust** changes only with a consent of its own, and `ImportPreview::access` names each
+  piece of it: programs and modules that read mail, senders whose pictures are shown, another
+  registration for signing in, own addresses, forwarders and a signature for an account that
+  is here, and what was said about an organisation (importance, quiet hours, page for answers,
+  joined domains). Without it, all of this stays as it is here.
 - **Health, traffic, fill levels and reminders already told** belong to one computer and stay there.
+
+The preview counts every row that would come, those without a number of their own in `rest`.
 
 Everything is written inside one transaction of `work.db`. If a step fails, files that were
 written beside it are taken back. After a power cut the same file completes what is missing.
@@ -78,7 +88,11 @@ written beside it are taken back. After a power cut the same file completes what
 once a day and keeps the last seven of this computer. `<computer>` is made up once and says
 nothing about it, so several computers may share a folder and none removes the copies of
 another. A missing folder is never created. `FolderState` holds the last copy and since when
-it fails; after three days `is_overdue` says that the user should hear of it.
+it fails; after three days `is_overdue` says that the user should hear of it. When the disk
+is so full that a failure cannot be noted, the date of the last copy counts.
+
+A copy is called `.letter-<computer>-….part` until it is complete. What an interrupted one
+left is removed an hour later at the earliest, before the next copy.
 
 The copies in `copies` beside the data are made in any case, see
 [two databases](../adr/0004-two-databases.md).
