@@ -221,6 +221,10 @@ impl Render for AfterLine {
             Chip::new(id, words, current == after, choose)
         };
         let back = self.back_at(cx).map(|at| {
+            // A date reads as a promise, so it stands only behind a choice.
+            if current != AfterSending::Wait {
+                return t!("reply.wait_offer").into_owned();
+            }
             let date = DateLabel::new(at);
             let date = format!("{} {}", date.weekday(), date.short());
             t!("reply.wait", date = date).into_owned()
@@ -240,8 +244,14 @@ impl Render for AfterLine {
                 .relative()
                 .flex()
                 .items_center()
-                .child(chip("after-wait", back, AfterSending::Wait, cx).icon(IconName::Clock))
-                .child(other)
+                .child(chip("after-wait", back, AfterSending::Wait, cx).icon(
+                    if current == AfterSending::Wait {
+                        IconName::Check
+                    } else {
+                        IconName::Clock
+                    },
+                ))
+                .children((current == AfterSending::Wait).then_some(other))
                 .children(self.menu.clone())
         });
         div()

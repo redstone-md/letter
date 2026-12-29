@@ -9,7 +9,7 @@ use std::{
 use chrono::Utc;
 use futures::future::OptionFuture;
 use gpui::{AppContext, Context};
-use letter_attention::{DecisionId, ReturnItem};
+use letter_attention::ReturnItem;
 use letter_mail::AccountState;
 
 use super::{
@@ -17,10 +17,7 @@ use super::{
     attention_state::{Board, CaseRow},
 };
 use crate::{
-    app::{
-        dispatch::Dispatch,
-        triage::{Command, Fault},
-    },
+    app::triage::{Command, Fault},
     areas,
 };
 
@@ -36,6 +33,7 @@ mod later;
 mod lookup;
 mod people;
 mod ranking;
+mod taking_back;
 mod thread;
 mod time_left;
 mod together;
@@ -192,34 +190,6 @@ impl Session {
     /// with the reason when that fails. `undo` takes it back.
     pub fn decide(&mut self, item: ReturnItem, command: Command, cx: &mut Context<Self>) {
         self.decide_listed(item, command, Vec::new(), None, cx);
-    }
-
-    /// Takes back lines of the journal, also from before the last start, and
-    /// the moves on the servers that followed from them.
-    pub fn undo_decisions(&mut self, ids: Vec<DecisionId>, cx: &mut Context<Self>) {
-        let desk = self.services.desk.clone();
-        let work = move |dispatch: &Dispatch| {
-            // Every one is tried, whatever came of the others.
-            let undone = ids.iter().map(|id| desk.decisions.undo_decision(*id));
-            let undone: Vec<_> = undone.collect();
-            let undone: Result<(), Fault> = undone.into_iter().collect();
-            let jobs = dispatch.moves_of(&ids)?;
-            let moved = dispatch.moved_by(&jobs)?;
-            let written = dispatch.undo(&jobs)?;
-            desk.decisions.moved(moved);
-            Ok((undone, written))
-        };
-        self.write_down(work, cx, |session, done, cx| {
-            session.attention.decided += 1;
-            let written = done.map(|(undone, written)| {
-                if let Err(fault) = undone {
-                    session.report(fault);
-                }
-                written
-            });
-            session.note_in_journal(cx);
-            session.carry(written, cx);
-        });
     }
 
     /// What may honestly be said when no case is open. `None` while the board

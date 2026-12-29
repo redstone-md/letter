@@ -194,5 +194,6 @@ reply:
   keep: "keep it on Now"
   settle: "take it out of Unclear"
   keep_unclear: "leave it in Unclear"
-  wait: "back if no answer until %{date}"
+  wait: "remind me if no answer by %{date}"
+  wait_offer: "remind me if no answer?"
   other_date: "Another date"

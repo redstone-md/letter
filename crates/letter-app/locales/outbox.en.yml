@@ -20,3 +20,7 @@ outbox:
   more: "Letters more that did not go out: %{count}"
   change_refused: "The server did not carry out a change of mail (%{count}). It is as before. %{reason}"
   undo_refused: "The server did not take a change back (%{count}). %{reason}"
+  out_and_open: "“%{subject}” went out while its draft was open. The open draft stays, and does not go out again by itself."
+  no_reminder: "“%{subject}” went out, but no copy of it came into Sent, so Letter cannot remind you of an answer."
+  not_saved: "“%{subject}” is not saved. Keep Letter open: it tries again."
+  open_letter: "Open"

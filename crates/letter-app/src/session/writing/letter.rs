@@ -56,6 +56,20 @@ impl Letter {
         draft.bcc.append(&mut draft.cc);
     }
 
+    /// Whether nothing was changed since: an address, a word, a file.
+    pub fn says_the_same(&self, other: &Self) -> bool {
+        let (one, two) = (&self.draft, &other.draft);
+        let is_same_text = |one: &str, two: &str| one.trim() == two.trim();
+        one.to == two.to
+            && one.cc == two.cc
+            && one.bcc == two.bcc
+            && is_same_text(&one.subject, &two.subject)
+            && is_same_text(&one.body, &two.body)
+            && one.signature == two.signature
+            && one.original == two.original
+            && self.files == other.files
+    }
+
     /// Nobody wrote anything. Of an answer the head is filled in already.
     pub fn is_blank(&self) -> bool {
         let draft = &self.draft;

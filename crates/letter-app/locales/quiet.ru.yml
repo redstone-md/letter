@@ -87,6 +87,8 @@ quiet:
     newsletter: "Вы заглушили эту рассылку: %{date}."
     every_newsletter: "Вы заглушили все рассылки: %{date}."
   bar:
+    no_longer: "Больше не заглушено: %{who}"
+    quiet_again: "Снова тихо"
     agreed:
       one: "Заглушено: таких %{count}"
       few: "Заглушено: таких %{count}"

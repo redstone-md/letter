@@ -2,6 +2,7 @@ _version: 1
 compose:
   title: Новое письмо
   answer_title: Ответ
+  forward_title: "Переслать: %{subject}"
   sender: От кого
   to: Кому
   cc: Копия
@@ -10,6 +11,8 @@ compose:
   subject: Тема
   body: Текст письма
   signature: Подпись
+  signed: "Подпись: %{signature}"
+  unsigned: Без подписи
   from: от %{address}
   why:
     written_to: "на него вам написали"
@@ -51,6 +54,7 @@ compose:
     write_as: "Писать от %{address}"
     broken: "«%{address}» не похоже на адрес"
     not_read: "Файл не удалось прочитать, он не уйдёт: %{files}"
+    may_have_arrived: "Это письмо, возможно, уже дошло: сервер не подтвердил. Без изменений у получателя будет одно письмо, с правками два"
     no_file: "В тексте есть «%{word}», а файла нет"
     no_subject: "Тема пустая"
     like_known: "На %{address} вы ещё не писали, а на %{known} писали"

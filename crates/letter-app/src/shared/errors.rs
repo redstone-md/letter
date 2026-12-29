@@ -5,7 +5,7 @@ use letter_modules::ModuleError;
 use letter_work::WorkError;
 use rust_i18n::t;
 
-use crate::app::triage::Fault;
+use crate::app::{dispatch::ActLost, triage::Fault};
 
 /// A move that failed. When the server refused it, the mail is where it was.
 #[derive(Debug, thiserror::Error)]
@@ -20,8 +20,8 @@ pub fn describe(error: &anyhow::Error) -> String {
     }
     let known = if let Some(error) = error.downcast_ref::<MailError>() {
         describe_mail(error)
-    } else if let Some(NotMoved(error)) = error.downcast_ref::<NotMoved>() {
-        describe_move(error)
+    } else if error.is::<ActLost>() {
+        Some(t!("error.act_lost").into_owned())
     } else if let Some(error) = error.downcast_ref::<CredentialError>() {
         describe_credential(error)
     } else if let Some(error) = error.downcast_ref::<SecretError>() {

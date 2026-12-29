@@ -44,6 +44,8 @@ pub struct Review {
     found: Vec<Concern>,
     /// "Fine so" was said to them.
     settled: HashSet<Concern>,
+    /// See `Concern::MayHaveArrived`.
+    is_doubted: bool,
     looking: Task<()>,
 }
 
@@ -56,6 +58,7 @@ impl Review {
             around: Surroundings::default(),
             found: Vec::new(),
             settled: HashSet::new(),
+            is_doubted: false,
             looking: Task::ready(()),
         }
     }
@@ -65,8 +68,16 @@ impl Review {
         self.around = Surroundings::default();
         self.found.clear();
         self.settled.clear();
+        self.is_doubted = false;
         self.looking = Task::ready(());
         cx.notify();
+    }
+
+    /// The letter on screen was sent before, and the server never said whether
+    /// it took it.
+    pub fn doubt(&mut self, cx: &mut Context<Self>) {
+        self.is_doubted = true;
+        self.show(self.found.clone(), cx);
     }
 
     pub fn has_lines(&self) -> bool {
@@ -96,6 +107,9 @@ impl Review {
     }
 
     fn show(&mut self, mut found: Vec<Concern>, cx: &mut Context<Self>) {
+        if self.is_doubted && !found.contains(&Concern::MayHaveArrived) {
+            found.insert(0, Concern::MayHaveArrived);
+        }
         found.retain(|concern| concern.is_blocking() || !self.settled.contains(concern));
         if self.found != found {
             self.found = found;
@@ -185,6 +199,7 @@ fn words(concern: &Concern) -> String {
     match concern {
         Concern::Broken(address) => t!("compose.check.broken", address = address),
         Concern::NotRead(files) => t!("compose.check.not_read", files = files.join(", ")),
+        Concern::MayHaveArrived => t!("compose.check.may_have_arrived"),
         Concern::NoFile(word) => t!("compose.check.no_file", word = word),
         Concern::NoSubject => t!("compose.check.no_subject"),
         Concern::LikeKnown { address, known } => {

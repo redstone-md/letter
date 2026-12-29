@@ -6,6 +6,7 @@ pub mod checks;
 mod follow_up;
 mod formatting;
 mod forwarding;
+mod heads;
 mod keeper;
 mod letter;
 mod opening;
@@ -14,6 +15,9 @@ mod pending;
 mod senders;
 mod sending;
 mod storing;
+mod unsaved;
+
+use std::collections::HashSet;
 
 use letter_attention::MessageKey;
 use letter_mail::{
@@ -21,7 +25,7 @@ use letter_mail::{
 };
 
 use super::Session;
-use crate::app::dispatch::SentLetter;
+use crate::app::dispatch::{SentLetter, is_unclear};
 
 pub use answering::Prepared;
 pub use follow_up::{AfterSending, FollowUp, Waiting};
@@ -32,6 +36,7 @@ pub use outbox::{WayOut, words_of_refusal};
 pub use pending::{Leaving, Pending};
 pub use sending::Recallable;
 pub use storing::Slot;
+pub use unsaved::Unsaved;
 
 /// `Session::writing`.
 #[derive(Default)]
@@ -41,6 +46,8 @@ pub struct WritingState {
     /// A mail that is read to be passed on. A second key must not make a second
     /// draft.
     forwarding: Option<MessageId>,
+    /// The draft that was made of it, until the composer has it.
+    pub begun: Option<DraftId>,
     /// Letters that wait for the end of their undo time or for a server.
     on_the_way: Vec<(OutgoingId, Sending)>,
     /// The last letter while it can be taken back.
@@ -49,8 +56,14 @@ pub struct WritingState {
     pub unsent: Vec<Outgoing>,
     /// Letters whose follow-up waits for the first look at the cases.
     unfollowed: Vec<SentLetter>,
+    /// Letters whose follow-up is being written down, or is.
+    following: HashSet<OutgoingId>,
+    /// Letters whose editor is gone and that could not be written down.
+    pub(super) unsaved: Vec<Unsaved>,
     /// A draft that the composer shows next. Whoever takes it closes it.
     pub to_open: Option<StoredDraft>,
+    /// A letter that is not stored and that the composer shows next.
+    pub to_go_on: Option<(Letter, Slot)>,
     /// What was chosen for the letter of `to_open` when it was sent before.
     pub wish: Option<String>,
     /// The draft in the composer, which no other editor may open.
@@ -64,6 +77,11 @@ impl WritingState {
     pub fn letter_of(&self, draft: DraftId) -> Option<&Outgoing> {
         let mut unsent = self.unsent.iter();
         unsent.find(|letter| letter.content.draft == Some(draft))
+    }
+
+    /// Whether the server may have the letter of this draft already.
+    pub fn may_have_arrived(&self, draft: DraftId) -> bool {
+        self.letter_of(draft).is_some_and(is_unclear)
     }
 
     /// Only letters that still go out by themselves stay on their way.

@@ -37,6 +37,11 @@ impl Slot {
         self.stored().id
     }
 
+    /// Whether both are the place of one letter.
+    pub(super) fn is(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+
     fn stored(&self) -> MutexGuard<'_, Stored> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }

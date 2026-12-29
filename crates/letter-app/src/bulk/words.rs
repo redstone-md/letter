@@ -78,6 +78,12 @@ impl BulkAct {
         t!(key, count = count, folder = self.folder()).into_owned()
     }
 
+    /// What came back when it was taken back: `Unread again: 12 mails`
+    pub fn undone(&self, count: u64) -> String {
+        let count = plural("list.of_mail", count);
+        t!(format!("bulk.undone.{}", self.topic()), count = count).into_owned()
+    }
+
     /// What the servers do, and what they do not.
     pub(super) fn effect(&self) -> String {
         t!(

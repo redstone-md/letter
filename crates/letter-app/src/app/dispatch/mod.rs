@@ -6,6 +6,7 @@ mod couriers;
 mod early_drafts;
 mod events;
 mod letter_carrier;
+mod letters;
 mod line;
 mod local_carrier;
 mod post_box;
@@ -19,25 +20,15 @@ use std::{
     sync::{Arc, Mutex, PoisonError},
 };
 
-use chrono::{DateTime, TimeDelta, Utc};
-use letter_core::MessageKey;
-use letter_mail::{
-    DraftId, DraftStore, Drafts, Job, JobId, JobLog, JobState, Jobs, MailError, MailStore,
-    MimeParser, OutboxLog, Outgoing, OutgoingId, PostRoom, ReadStage,
-};
+use letter_mail::{Drafts, Job, JobId, JobLog, Jobs, MailError, MailStore, PostRoom};
 use letter_work::WorkStore;
 
 pub use changes::{DELETE_HOLD, OPENED, Written, is_decided};
 pub use couriers::{Couriers, Roads};
 pub use events::{DispatchEvent, Halt, Refusal, SentLetter};
-pub use line::Line;
+pub use letters::is_unclear;
+pub use line::{ActLost, Line};
 pub use running::RunningJob;
-
-/// Sent mail whose draft is still here is looked for so far back. A computer
-/// may stay off for weeks right after a letter went out.
-const SENT_LATELY: TimeDelta = TimeDelta::days(60);
-/// Jobs that are looked through for refusals.
-const LATEST_JOBS: usize = 200;
 
 /// One of each for the whole program: they keep in memory what a full disk did
 /// not take, and which drafts are open. Only the program that holds the data
@@ -50,8 +41,7 @@ pub struct Dispatch {
     pub line: Line,
     store: Arc<MailStore>,
     work: Arc<WorkStore>,
-    started_at: DateTime<Utc>,
-    /// Jobs whose refusals the user knows.
+    /// Jobs whose refusals are on their way to the user.
     told: Mutex<HashSet<JobId>>,
 }
 
@@ -64,7 +54,6 @@ impl Dispatch {
             line: Line::new()?,
             store,
             work,
-            started_at: Utc::now(),
             told: Mutex::default(),
         })
     }
@@ -78,79 +67,20 @@ impl Dispatch {
         jobs
     }
 
-    /// Letters that are not out, the oldest first.
-    pub fn unsent(&self) -> Result<Vec<Outgoing>, MailError> {
-        Ok(self.work.unsent()?)
-    }
-
-    /// The letter of a draft that waits in the outbox.
-    pub fn letter_of(&self, draft: DraftId) -> Result<Option<Outgoing>, MailError> {
-        let mut unsent = self.unsent()?.into_iter();
-        Ok(unsent.find(|letter| letter.content.draft == Some(draft)))
-    }
-
-    /// Stops the letter of a draft that is opened again or thrown away. Returns
-    /// the letters that are left.
-    pub fn hold_back(&self, draft: DraftId) -> Result<Vec<Outgoing>, MailError> {
-        if let Some(letter) = self.letter_of(draft)?
-            && self.post.recall(letter.id)?.is_none()
-        {
-            return Err(MailError::AlreadyPosted(letter.id));
-        }
-        self.unsent()
-    }
-
-    /// Drops the drafts of letters that are out. The draft is the mark that this
-    /// was not done yet, so it goes last and a crash repeats the rest. Returns
-    /// the letters: what they shall bring about is up to the caller.
-    pub fn settle_sent(&self) -> Result<Vec<SentLetter>, MailError> {
-        let open: HashSet<DraftId> = self.work.drafts()?.iter().map(|it| it.id).collect();
-        if open.is_empty() {
-            return Ok(Vec::new());
-        }
-        let now = Utc::now();
-        let mut sent = Vec::new();
-        for letter in self.work.sent_since(now - SENT_LATELY)? {
-            if let Some(draft) = letter.content.draft.filter(|draft| open.contains(draft)) {
-                self.drafts.discard(draft, now)?;
-                sent.push(SentLetter {
-                    key: self.copy_of(&letter)?,
-                    account: letter.content.account,
-                    follow_up: letter.content.follow_up,
-                });
-            }
-        }
-        Ok(sent)
-    }
-
-    /// The copy of a sent letter among the mail here.
-    fn copy_of(&self, letter: &Outgoing) -> Result<Option<MessageKey>, MailError> {
-        let content = &letter.content;
-        let copy = self.store.sent_as(&content.account, &content.mail.rfc_id)?;
-        Ok(copy.map(|copy| copy.key))
-    }
-
-    /// What a letter says that waits in the outbox. The lists come without it.
-    pub fn text_of(&self, id: OutgoingId) -> Result<Option<String>, MailError> {
-        let letter = self.work.outgoing(id)?;
-        let raw = letter.map(|letter| letter.content.mail.raw);
-        let mail = raw.and_then(|raw| MimeParser.parse(&raw, None, ReadStage::Complete));
-        Ok(mail.map(|mail| mail.body))
-    }
-
-    /// What servers refused since the start and nobody was told yet.
+    /// What servers refused and nobody was told of, also when it was asked for
+    /// before the last start. `told_of` ends it.
     fn refusals(&self) -> Result<Vec<Refusal>, MailError> {
         let mut refusals = Vec::new();
-        for job in self.work.jobs(self.started_at, LATEST_JOBS)? {
-            let count = job.tally.refused + job.tally.ambiguous;
-            if job.state != JobState::Done || count == 0 || !self.is_news(&job) {
+        for job in self.work.untold_refusals()? {
+            if !self.is_news(&job) {
                 continue;
             }
             let steps = JobLog::steps(self.work.as_ref(), job.id)?;
             refusals.push(Refusal {
+                job: job.id,
                 change: job.change,
                 is_undo: job.undo_of.is_some(),
-                count,
+                count: job.tally.refused + job.tally.ambiguous,
                 total: job.tally.total,
                 reason: steps.into_iter().find_map(|step| step.error),
             });
@@ -158,6 +88,12 @@ impl Dispatch {
         Ok(refusals)
     }
 
+    /// The user has read of these refusals.
+    pub fn told_of(&self, jobs: &[JobId]) -> Result<(), MailError> {
+        Ok(self.work.told_of(jobs)?)
+    }
+
+    /// Several workers look for them, and each is told once.
     fn is_news(&self, job: &Job) -> bool {
         let mut told = self.told.lock().unwrap_or_else(PoisonError::into_inner);
         told.insert(job.id)

@@ -277,7 +277,9 @@ impl Session {
         match way_back {
             WayBack::Job(job) => self.take_back_jobs(vec![job], cx),
             WayBack::Deletion(job) => self.stop_deletion(job, cx),
-            WayBack::Decisions(decisions) => self.undo_decisions(decisions, cx),
+            WayBack::Decisions(decisions) => {
+                self.undo_decisions(decisions, t!("bar.undone.decision").into_owned(), cx);
+            }
         }
     }
 }

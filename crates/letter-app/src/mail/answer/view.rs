@@ -129,6 +129,7 @@ impl Render for Answer {
             .when(has_letter, |this| {
                 this.child(div().w_full().child(self.after.clone()))
             })
+            .when(is_writing, |this| this.children(self.below(cx)))
             .when(has_files, |this| {
                 this.child(div().w_full().child(self.files.clone()))
             })

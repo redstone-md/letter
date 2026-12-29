@@ -5,10 +5,9 @@ use std::sync::Arc;
 use chrono::Utc;
 use gpui::Context;
 use letter_accounts::Account;
-use letter_core::MessageContent;
 use letter_mail::{
-    Address, AttachedFile, Draft, DraftFile, DraftFileRole, Message, MimeParser, Original,
-    OriginalText, ReadStage,
+    AttachedFile, Draft, DraftFile, DraftFileRole, Message, MimeParser, Original, OriginalText,
+    ReadStage,
 };
 use rust_i18n::t;
 use tokio::task::spawn_blocking;
@@ -16,6 +15,7 @@ use tokio::task::spawn_blocking;
 use super::{
     LetterFile,
     answering::{Quote, with_loaded_pictures},
+    heads::above_forwarded,
 };
 use crate::{
     app::services::Services,
@@ -23,7 +23,6 @@ use crate::{
         Session,
         attachments::{original_name, source},
     },
-    shared::dates::DateLabel,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -90,7 +89,10 @@ impl Session {
                 },
                 cx,
                 |session, id, cx| match id {
-                    Some(id) => session.open_draft(id, cx),
+                    Some(id) => {
+                        session.writing.begun = Some(id);
+                        session.open_draft(id, cx);
+                    }
                     None => session.writing.forwarding = None,
                 },
             );
@@ -139,32 +141,11 @@ fn build(
         });
     let files = files.collect();
     let original = Original::Forwarded(OriginalText {
-        intro: head(&content),
+        intro: above_forwarded(&content, &text),
         text,
         html: html.filter(|html| !html.markup.trim().is_empty()),
     });
     Ok((Draft::forward(message, &content, account, original), files))
-}
-
-/// From, to, date and subject, as the user would write them above a copy.
-fn head(content: &MessageContent) -> String {
-    let names = |people: &[Address]| {
-        let people: Vec<_> = people.iter().map(Address::typed).collect();
-        people.join(", ")
-    };
-    let date = content.written_at.map(|at| DateLabel::new(at).in_full());
-    let lines = [
-        (t!("compose.head.from"), names(&content.from)),
-        (t!("compose.head.to"), names(&content.to)),
-        (t!("compose.head.cc"), names(&content.cc)),
-        (t!("compose.head.date"), date.unwrap_or_default()),
-        (t!("compose.head.subject"), content.subject.clone()),
-    ];
-    let lines = lines.into_iter().filter(|(_, words)| !words.is_empty());
-    let lines: Vec<_> = lines
-        .map(|(name, words)| format!("{name}: {words}"))
-        .collect();
-    format!("{}\n{}", t!("compose.head.title"), lines.join("\n"))
 }
 
 impl LetterFile {

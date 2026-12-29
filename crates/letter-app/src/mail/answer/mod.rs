@@ -1,6 +1,7 @@
 //! What stands below an open conversation: whom the answer goes to, its text,
 //! its files, and the draft in which all of it is kept.
 
+mod below;
 mod opening;
 mod view;
 
@@ -13,7 +14,7 @@ use rust_i18n::t;
 
 use super::{
     AttachmentTray,
-    writing::{AfterLine, Remedy, Review, SenderChosen, SenderPicker},
+    writing::{AfterLine, Remedy, Review, SenderChosen, SenderPicker, Signature},
 };
 use crate::{
     session::{
@@ -45,6 +46,9 @@ pub struct Answer {
     files: Entity<AttachmentTray>,
     keeper: Entity<DraftKeeper>,
     sender: Entity<SenderPicker>,
+    signature: Signature,
+    shows_signature: bool,
+    shows_original: bool,
     after: Entity<AfterLine>,
     review: Entity<Review>,
     /// Names the conversation it belongs to.
@@ -92,6 +96,7 @@ impl Answer {
         })
         .detach();
         cx.observe(&review, |_, _, cx| cx.notify()).detach();
+        let signature = Signature::new(cx, |this: &mut Self, cx| this.keep(cx));
         Self {
             keeper: cx.new(|cx| DraftKeeper::new(session.clone(), cx)),
             after: cx.new(|_| AfterLine::new(session.clone())),
@@ -100,6 +105,9 @@ impl Answer {
             text,
             files,
             sender,
+            signature,
+            shows_signature: false,
+            shows_original: false,
             review,
             conversation: None,
             prepared: None,
@@ -138,11 +146,15 @@ impl Answer {
             letter.draft.from = session.identity(account, &sender);
         }
         letter.draft.body = self.text.read(cx).text().trim_end().to_owned();
+        if self.place == Place::Reader {
+            letter.draft.signature = self.signature.own(cx);
+        }
         letter.files = self.files.read(cx).files();
         Some(letter)
     }
 
     fn keep(&mut self, cx: &mut Context<Self>) {
+        self.follow_sender(cx);
         if let Some(letter) = self.letter(cx) {
             let asks = asks_somebody(&letter);
             self.after.update(cx, |after, cx| after.set_asks(asks, cx));
@@ -210,7 +222,7 @@ impl Answer {
     ) {
         let is_shown = self.turn == turn;
         if is_gone && is_shown {
-            self.begin_anew(cx);
+            self.begin_next(cx);
         } else if !is_gone {
             self.keeper.update(cx, |keeper, cx| {
                 if is_shown {

@@ -23,7 +23,7 @@ impl Answer {
             self.take_suggestion(cx);
             return self.catch_up(cx);
         }
-        self.keeper.update(cx, |keeper, cx| keeper.leave(cx));
+        self.keeper.update(cx, |keeper, cx| keeper.leave(None, cx));
         self.conversation.clone_from(&conversation);
         // The text stays while its mail fades away.
         if conversation.is_none() {
@@ -33,15 +33,23 @@ impl Answer {
         self.look_for_draft(cx);
     }
 
-    /// An empty field for an answer to the last mail from others.
-    pub(super) fn begin_anew(&mut self, cx: &mut Context<Self>) {
-        self.turn += 1;
+    /// Another conversation: nothing is known of its last mail yet.
+    fn begin_anew(&mut self, cx: &mut Context<Self>) {
         self.base = None;
         self.prepared = None;
+        self.sender.update(cx, |sender, cx| sender.reset(None, cx));
+        self.begin_next(cx);
+    }
+
+    /// An empty field for an answer to the last mail from others. Whom the last
+    /// one went to, and from which address, stands until that mail is read
+    /// again.
+    pub(super) fn begin_next(&mut self, cx: &mut Context<Self>) {
+        self.turn += 1;
+        (self.shows_signature, self.shows_original) = (false, false);
         self.to = self.usual();
         self.fill("", Vec::new(), cx);
         self.keeper.update(cx, |keeper, _| drop(keeper.take()));
-        self.sender.update(cx, |sender, cx| sender.reset(None, cx));
         self.after.update(cx, |after, cx| after.reset(None, cx));
         self.review.update(cx, |review, cx| review.reset(cx));
         self.prepare(cx);
@@ -157,6 +165,7 @@ impl Answer {
         self.review.update(cx, |review, _| review.around = around);
         if self.base.is_none() || self.is_empty(cx) {
             self.base = Some(self.begun_with(&prepared, cx));
+            self.show_signature(cx);
         }
         self.prepared = Some(prepared);
         if !self.is_empty(cx) {
@@ -202,6 +211,7 @@ impl Answer {
             AnswerTo::One
         };
         self.base = Some(letter.clone());
+        self.show_signature(cx);
         self.fill(&text, files, cx);
         self.keeper
             .update(cx, |keeper, _| keeper.go_on(letter, slot));

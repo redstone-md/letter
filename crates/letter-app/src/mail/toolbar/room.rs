@@ -26,6 +26,7 @@ impl Reader {
         let session = self.session.read(cx);
         let mut labels = vec![
             t!("letter.reply"),
+            t!("letter.forward"),
             t!("action.archive"),
             t!("act.later"),
             t!("act.why"),

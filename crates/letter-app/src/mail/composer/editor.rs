@@ -8,7 +8,7 @@ use crate::{
     mail::{
         AttachmentTray,
         recipients::RecipientField,
-        writing::{AfterLine, Remedy, Review, SenderChosen, SenderPicker},
+        writing::{AfterLine, Remedy, Review, SenderChosen, SenderPicker, Signature},
     },
     session::{
         Session,
@@ -27,10 +27,7 @@ pub struct Composer {
     pub(super) has_copies: bool,
     pub(super) subject: Entity<TextField>,
     pub(super) body: Entity<TextField>,
-    pub(super) signature: Entity<TextField>,
-    /// The signature of the address as it was put in. Another text is the
-    /// user's own and stays when the address changes.
-    pub(super) usual_signature: String,
+    pub(super) signature: Signature,
     pub(super) files: Entity<AttachmentTray>,
     pub(super) after: Entity<AfterLine>,
     pub(super) review: Entity<Review>,
@@ -67,11 +64,8 @@ impl Composer {
             let field = TextField::new(t!("compose.body"), cx).multiline(false);
             field.formatted().frameless()
         });
-        let signature = cx.new(|cx| {
-            let field = TextField::new(t!("compose.signature"), cx).multiline(false);
-            field.frameless()
-        });
-        for field in [&subject, &body, &signature] {
+        let signature = Signature::new(cx, |this: &mut Self, cx| this.keep(cx));
+        for field in [&subject, &body] {
             cx.subscribe(field, |this, _, event: &TextFieldEvent, cx| match event {
                 TextFieldEvent::Changed => this.keep(cx),
                 TextFieldEvent::Submitted => {}
@@ -104,7 +98,6 @@ impl Composer {
             subject,
             body,
             signature,
-            usual_signature: String::new(),
             files,
             review,
             keeper,
@@ -122,7 +115,6 @@ impl Composer {
         let sender = self.sender.read(cx).address(cx);
         let account = session.account(&session.account_with(&sender)?)?;
         let draft = base.as_ref().map(|letter| letter.draft.clone());
-        let signature = self.signature.read(cx).text();
         Some(Letter {
             account: account.id.clone(),
             answers: base.and_then(|letter| letter.answers),
@@ -133,8 +125,7 @@ impl Composer {
                 bcc: self.bcc.read(cx).people(cx),
                 subject: self.subject.read(cx).text().trim().to_owned(),
                 body: self.body.read(cx).text().to_owned(),
-                signature: (signature != self.usual_signature)
-                    .then(|| signature.trim_end().to_owned()),
+                signature: self.signature.own(cx),
                 ..draft.unwrap_or_default()
             },
             files: self.files.read(cx).files(),

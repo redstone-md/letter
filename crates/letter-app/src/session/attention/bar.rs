@@ -60,6 +60,28 @@ fn words(receipt: &Receipt, who: Option<&str>) -> String {
     }
 }
 
+/// What came back when the command was taken back.
+pub(super) fn undone_words(receipt: &Receipt, who: Option<&str>) -> String {
+    let topic = match &receipt.command {
+        Command::Done => match &receipt.item {
+            ReturnItem::Mail(_) => "mail",
+            ReturnItem::Case(_) => "case",
+        },
+        Command::Later(_) => "later",
+        Command::NeedsMe | Command::AlwaysForward => "needs_me",
+        Command::NotACase => "case",
+        Command::StayVisible => "visible",
+        Command::Spam => "spam",
+        Command::NotSpam => "not_spam",
+        Command::ChangeDate(_) => "date",
+    };
+    let words = t!(format!("bar.undone.{topic}"));
+    match who {
+        Some(who) => format!("{words}: {who}"),
+        None => words.into_owned(),
+    }
+}
+
 fn visible_words(widest: Option<&Target>, alike: u64) -> String {
     match widest {
         Some(Target::Sender(address)) => t!("bar.visible_sender", who = address).into_owned(),

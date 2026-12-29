@@ -17,6 +17,15 @@ pub enum BulkAct {
     Decide(Command),
 }
 
+impl From<MailChange> for BulkAct {
+    fn from(change: MailChange) -> Self {
+        Self::Change {
+            change,
+            folder: None,
+        }
+    }
+}
+
 impl BulkAct {
     pub fn is_final(&self) -> bool {
         matches!(self, Self::Change { change, .. } if *change == MailChange::Delete)

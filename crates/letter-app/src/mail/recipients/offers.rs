@@ -24,6 +24,7 @@ impl RecipientField {
             self.looking = gpui::Task::ready(());
             return;
         };
+        let own = session.own_like(&typed);
         let work = session.services.work.clone();
         let asked = typed.clone();
         let search = cx.background_spawn(async move {
@@ -38,8 +39,15 @@ impl RecipientField {
                     Vec::new()
                 });
                 let is_new = |email: &str| !this.people.iter().any(|person| person.is(email));
-                let is_complete = found.iter().any(|it| it.address.is(&typed));
-                let offered = found.into_iter().filter(|it| is_new(&it.address.email));
+                let mut found: Vec<_> = found.into_iter().map(|it| it.address).collect();
+                // Other people come first, and one own address has a place.
+                for own in own {
+                    if !found.iter().any(|it| it.is(&own.email)) {
+                        found.insert(found.len().min(OFFERED - 1), own);
+                    }
+                }
+                let is_complete = found.iter().any(|it| it.is(&typed));
+                let offered = found.into_iter().filter(|it| is_new(&it.email));
                 this.offered = if is_complete {
                     Vec::new()
                 } else {
@@ -56,7 +64,7 @@ impl RecipientField {
         let Some(person) = self.offered.get(index) else {
             return;
         };
-        self.take_in(vec![person.address.clone()]);
+        self.take_in(vec![person.clone()]);
         self.offered.clear();
         self.field.update(cx, |field, cx| field.set_text("", cx));
         cx.emit(TextFieldEvent::Changed);
@@ -73,9 +81,8 @@ impl RecipientField {
 
     pub(super) fn offers(&self, cx: &Context<Self>) -> impl IntoElement + use<> {
         let palette = Palette::of(cx);
-        let rows = self.offered.iter().enumerate().map(|(index, person)| {
+        let rows = self.offered.iter().enumerate().map(|(index, address)| {
             let is_chosen = index == self.chosen;
-            let address = &person.address;
             let has_name = !address.name.is_empty() && !address.is(&address.name);
             div()
                 .id(("person", index))

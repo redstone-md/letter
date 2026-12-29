@@ -87,7 +87,7 @@ fn turn(workspace: &Workspace, forward: bool, window: &Window, cx: &mut Context<
 }
 
 impl Reader {
-    fn forward_current(&self, way: ForwardAs, cx: &mut Context<Self>) {
+    pub(super) fn forward_current(&self, way: ForwardAs, cx: &mut Context<Self>) {
         let session = self.session.read(cx);
         let id = session.mail.selected.filter(|_| session.mail.is_reading);
         if let Some(id) = id {

@@ -1,6 +1,6 @@
 use letter_accounts::AccountId;
 use letter_core::MessageKey;
-use letter_mail::{DraftNews, MailChange, MailError, Outgoing};
+use letter_mail::{DraftNews, JobId, MailChange, MailError, Outgoing, OutgoingId};
 
 /// Why the changes of an account do not go out now. They go on by themselves
 /// when the cause is gone.
@@ -24,7 +24,7 @@ pub enum DispatchEvent {
     /// A round of the outbox ended.
     Posted {
         unsent: Vec<Outgoing>,
-        /// Letters that went out in it.
+        /// Letters that went out, and those whose follow-up is still open.
         sent: Vec<SentLetter>,
     },
     Drafts(Vec<DraftNews>),
@@ -36,17 +36,26 @@ pub enum DispatchEvent {
 /// A letter that is out.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SentLetter {
+    pub id: OutgoingId,
+    pub subject: String,
     pub account: AccountId,
     /// The name of its copy among the sent mail. `None` where the provider
     /// gives it another one.
     pub key: Option<MessageKey>,
     /// See `NewOutgoing::follow_up`.
     pub follow_up: Option<String>,
+    /// The copy may still come, so it is worth waiting for `key`.
+    pub is_copy_due: bool,
+    /// Its draft was settled just now. Else only its follow-up is open.
+    pub is_new: bool,
+    /// Its draft is in an editor and stays there.
+    pub is_open: bool,
 }
 
 /// A job that a server did not carry out for every message.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Refusal {
+    pub job: JobId,
     pub change: MailChange,
     /// It should have taken an earlier job back.
     pub is_undo: bool,

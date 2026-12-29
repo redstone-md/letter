@@ -39,6 +39,7 @@ mod trail;
 mod unclear_rows;
 mod unread_pile;
 mod waiting_rows;
+mod way_back;
 pub mod writing;
 
 pub use accounts::{Outcome, Refusal};
@@ -59,3 +60,4 @@ pub use standpoint::Standpoint;
 #[cfg(test)]
 pub use start::Start;
 pub use state::{Page, Session};
+pub use way_back::WayBack;

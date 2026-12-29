@@ -87,6 +87,8 @@ quiet:
     newsletter: "You made this newsletter quiet on %{date}."
     every_newsletter: "You made all newsletters quiet on %{date}."
   bar:
+    no_longer: "No longer quiet: %{who}"
+    quiet_again: "Quiet again"
     agreed:
       one: "Quiet: %{count} like this"
       few: "Quiet: %{count} like this"

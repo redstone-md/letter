@@ -1,12 +1,14 @@
 //! The workers that carry to the servers what the user did, and what they tell.
 
+use chrono::{DateTime, Utc};
 use futures::channel::mpsc::{UnboundedReceiver, unbounded};
 use gpui::Context;
 use letter_accounts::AccountId;
+use rust_i18n::t;
 
 use super::{Session, notices::Notice, writing::words_of_refusal};
 use crate::app::{
-    dispatch::{Couriers, DispatchEvent, Roads},
+    dispatch::{Couriers, Dispatch, DispatchEvent, Roads},
     triage::Errand,
 };
 
@@ -50,6 +52,10 @@ impl Session {
                 }
                 let words: Vec<_> = refusals.iter().map(words_of_refusal).collect();
                 self.notice = Some(Notice::error(words.join(" ")));
+                // On screen now. A program that ends before says it again.
+                let told: Vec<_> = refusals.iter().map(|refusal| refusal.job).collect();
+                let tell = move |dispatch: &Dispatch| Ok(dispatch.told_of(&told)?);
+                self.write_down(tell, cx, |_, _, _| {});
                 self.reload(cx);
                 self.reload_board(cx);
             }
@@ -59,14 +65,23 @@ impl Session {
                 if sent.is_empty() {
                     return;
                 }
+                let has_new = sent.iter().any(|letter| letter.is_new);
                 for letter in sent {
-                    self.call_for_drafts(&letter.account);
-                    // Some servers file the sent message themselves.
-                    self.synchronize_account(&letter.account);
+                    if letter.is_new {
+                        self.call_for_drafts(&letter.account);
+                        // Some servers file the sent message themselves.
+                        self.synchronize_account(&letter.account);
+                    }
+                    if letter.is_open {
+                        let words = t!("outbox.out_and_open", subject = letter.subject);
+                        self.notice = Some(Notice::error(words));
+                    }
                     self.follow_up(&letter, cx);
                 }
-                self.send_for(Errand::CatchUp);
-                self.reload(cx);
+                if has_new {
+                    self.send_for(Errand::CatchUp);
+                    self.reload(cx);
+                }
             }
             DispatchEvent::Drafts(news) => self.tell_of_drafts(news, cx),
             // Said once at the start.
@@ -78,6 +93,13 @@ impl Session {
                     cx.notify();
                 }
             }
+        }
+    }
+
+    /// A letter is due at this moment.
+    pub(super) fn call_for_letters(&self, at: DateTime<Utc>) {
+        if let Some(couriers) = &self.couriers {
+            couriers.call_for_letters(at);
         }
     }
 

@@ -177,9 +177,10 @@ impl QuietSheet {
             }
             (Consent::Texts(..), None) => plural("quiet.bar.agreed", choice.quiet() as u64),
         };
+        let undone = t!("quiet.bar.no_longer", who = choice.rehearsal.who).into_owned();
         self.session.update(cx, |session, cx| {
             session.stop_asking_quiet(cx);
-            session.agree_to_quiet(consent, until, words, cx);
+            session.agree_to_quiet(consent, until, words, undone, cx);
         });
     }
 }

@@ -1,39 +1,16 @@
 //! What the user does to mail. It is written down in order, shown, and carried
 //! to the servers by the couriers.
 
-use std::sync::{Arc, Mutex, PoisonError};
-
 use gpui::Context;
 use letter_attention::{MessageKey, ReturnItem};
-use letter_mail::{FolderRole, JobId, MailChange, MailError, MailStore, Message, MessageId};
+use letter_mail::{FolderRole, MailChange, MailError, MailStore, Message, MessageId};
 use rust_i18n::t;
 
-use super::{Offer, Session};
-use crate::app::dispatch::{Dispatch, Written};
-
-/// The way back of one act. It exists from the key press on, when the act is
-/// not written down yet.
-#[derive(Debug, Clone, Default)]
-pub struct WayBack(Arc<Mutex<Trace>>);
-
-#[derive(Debug, Default)]
-struct Trace {
-    jobs: Vec<JobId>,
-    /// Messages that stand somewhere else because of it.
-    moved: Vec<MessageKey>,
-    /// It failed, or was taken back already.
-    is_void: bool,
-}
-
-impl WayBack {
-    fn change<T>(&self, change: impl FnOnce(&mut Trace) -> T) -> T {
-        change(&mut self.0.lock().unwrap_or_else(PoisonError::into_inner))
-    }
-
-    pub fn is_void(&self) -> bool {
-        self.change(|trace| trace.is_void)
-    }
-}
+use super::{Offer, Session, WayBack};
+use crate::{
+    app::dispatch::{ActLost, Dispatch, Written},
+    bulk::BulkAct,
+};
 
 /// An act for messages that are all gone would do nothing and say it did.
 fn keys_of(store: &MailStore, ids: &[MessageId]) -> anyhow::Result<Vec<MessageKey>> {
@@ -55,7 +32,11 @@ impl Session {
     ) {
         let dispatch = self.services.dispatch.clone();
         let answer = self.services.dispatch.line.add(move || work(&dispatch));
-        self.run(async move { answer.await? }, cx, finish);
+        self.run(
+            async move { answer.await.map_err(|_| ActLost)? },
+            cx,
+            finish,
+        );
     }
 
     /// Changes messages here and on their servers. When `finish` runs it is
@@ -100,68 +81,10 @@ impl Session {
         way_back
     }
 
-    /// Takes an act back. False when nothing of it is left.
-    pub fn take_back_change(&mut self, way_back: &WayBack, cx: &mut Context<Self>) -> bool {
-        // Set at once: the notice of an act that is still being written down
-        // must not come after its undo.
-        if way_back.change(|trace| std::mem::replace(&mut trace.is_void, true)) {
-            return false;
-        }
-        let trace = way_back.clone();
-        let desk = self.services.desk.clone();
-        let work = move |dispatch: &Dispatch| {
-            let (jobs, moved) = trace.change(|trace| {
-                let jobs = std::mem::take(&mut trace.jobs);
-                (jobs, std::mem::take(&mut trace.moved))
-            });
-            let written = dispatch.undo(&jobs)?;
-            desk.decisions.moved(moved);
-            Ok(written)
-        };
-        self.write_down(work, cx, Self::carry);
-        true
-    }
-
-    /// Stops an act that is held back, before a server knows of it. What was
-    /// deleted here comes back with the next synchronisation. False when the
-    /// act was void.
-    pub fn cancel_change(&mut self, way_back: &WayBack, cx: &mut Context<Self>) -> bool {
-        if way_back.change(|trace| std::mem::replace(&mut trace.is_void, true)) {
-            return false;
-        }
-        let trace = way_back.clone();
-        let work = move |dispatch: &Dispatch| {
-            let jobs = trace.change(|trace| std::mem::take(&mut trace.jobs));
-            Ok(dispatch.call_off(&jobs)?)
-        };
-        self.call_off(work, cx);
-        true
-    }
-
-    /// Stops a deletion that a server has not carried out yet, whenever it was
-    /// asked for.
-    pub fn stop_deletion(&mut self, job: JobId, cx: &mut Context<Self>) {
-        self.call_off(move |dispatch| Ok(dispatch.call_off(&[job])?), cx);
-    }
-
-    fn call_off(
-        &self,
-        work: impl FnOnce(&Dispatch) -> anyhow::Result<bool> + Send + 'static,
-        cx: &mut Context<Self>,
-    ) {
-        self.write_down(work, cx, |session, is_all, cx| {
-            if is_all == Some(false) {
-                session.inform(t!("list.many.too_late"), cx);
-            }
-            session.synchronize(cx);
-            session.look_at_running(cx);
-            session.carry(None, cx);
-        });
-    }
-
     /// Sends the couriers off and shows what is written down.
     pub fn carry(&mut self, written: Option<Written>, cx: &mut Context<Self>) {
         if let Some(written) = written {
+            self.store_works_again(cx);
             self.send_off(&written);
             if written.brings_back {
                 self.synchronize(cx);
@@ -185,8 +108,9 @@ impl Session {
             return;
         };
         let change = MailChange::Flagged(flagged);
+        let words = BulkAct::from(change.clone()).undone(1);
         let way_back = self.change_mail(change, vec![id], "", cx, |_, _, _| {});
-        self.keep_way_back(move |session, cx| session.take_back_change(&way_back, cx));
+        self.keep_change(way_back, words);
         cx.notify();
     }
 
@@ -225,6 +149,7 @@ impl Session {
         let (words, offer) = self.words_of_move(words, &message, role);
         self.take_off_list(id, cx);
         let change = MailChange::Move(role);
+        let undone = BulkAct::from(change.clone()).undone(1);
         let way_back = self.change_mail(change, vec![id], "", cx, move |session, done, cx| {
             session.mail.moves.finish(id);
             if !done.is_void() {
@@ -232,7 +157,7 @@ impl Session {
                 session.offer(offer);
             }
         });
-        self.keep_way_back(move |session, cx| session.take_back_change(&way_back, cx));
+        self.keep_change(way_back, undone);
     }
 
     /// A moved mail does not settle what it asks for.

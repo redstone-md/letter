@@ -18,6 +18,7 @@ impl Workspace {
     /// Nobody may believe that they were sent.
     pub(super) fn outbox_line(&self, cx: &Context<Self>) -> Option<AnyElement> {
         let stuck = self.session.read(cx).stuck_letters();
+        let unsaved: Vec<_> = self.unsaved_lines(cx);
         let more = stuck.len().saturating_sub(SHOWN);
         let lines: Vec<_> = stuck
             .into_iter()
@@ -55,7 +56,7 @@ impl Workspace {
                 FaultLine::new(letter.words).action(actions.child(open))
             })
             .collect();
-        (!lines.is_empty()).then(|| {
+        (!lines.is_empty() || !unsaved.is_empty()).then(|| {
             div()
                 .flex_none()
                 .px(dp(12.))
@@ -65,6 +66,7 @@ impl Workspace {
                 .gap(dp(4.))
                 .border_t_1()
                 .border_color(Palette::of(cx).border)
+                .children(unsaved)
                 .children(lines)
                 .when(more > 0, |this| {
                     this.child(
@@ -75,5 +77,19 @@ impl Workspace {
                 })
                 .into_any_element()
         })
+    }
+
+    /// Letters that stand only in memory.
+    fn unsaved_lines(&self, cx: &Context<Self>) -> Vec<FaultLine> {
+        let unsaved = self.session.read(cx).writing.unsaved_subjects();
+        let lines = unsaved.into_iter().enumerate().map(|(index, subject)| {
+            let open = Button::new(("open-unsaved", index), t!("outbox.open_letter"))
+                .small()
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.update(cx, |session, cx| session.open_unsaved(index, cx));
+                }));
+            FaultLine::new(t!("outbox.not_saved", subject = subject).into_owned()).action(open)
+        });
+        lines.collect()
     }
 }

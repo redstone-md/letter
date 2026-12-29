@@ -1,15 +1,18 @@
 //! Changes, drafts and letters without a server. All mail is invented.
 
+use chrono::Utc;
 use letter_core::Address;
 use letter_mail::{
-    Draft, FolderRole, MailChange, MailScope, MessageId, MessageState, MimeParser, OutgoingId,
-    Posting, ReadStage,
+    Draft, DraftId, DraftStore, FolderRole, MailChange, MailScope, MessageId, MessageState,
+    MimeParser, OutgoingId, Posting, ReadStage,
 };
 
 use super::{
     post_box::{LocalPost, PostBox},
     *,
 };
+
+mod ends;
 
 const ME: &str = "ops@me.example";
 
@@ -120,6 +123,11 @@ async fn a_draft_lives_until_its_letter_is_out() {
     let copy = bench.store.ids_of(key.as_ref().expect("its copy"));
     assert_eq!(copy.expect("a look").len(), 1);
     let sent = SentLetter {
+        id: letter,
+        subject: "Port 25".into(),
+        is_copy_due: true,
+        is_new: true,
+        is_open: false,
         key,
         account: account().id,
         follow_up: Some("close:7".into()),

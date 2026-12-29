@@ -30,7 +30,10 @@ pub(super) fn mail(session: &Entity<Session>, index: usize, row: &Row, cx: &App)
             .small()
             .on_click(move |_, _, cx| {
                 cx.stop_propagation();
-                session.update(cx, |session, cx| session.undo_decisions(vec![decision], cx));
+                let words = t!("bar.undone.decision").into_owned();
+                session.update(cx, |session, cx| {
+                    session.undo_decisions(vec![decision], words, cx);
+                });
             })
     });
     let date = id.and_then(|id| id.listed_at());

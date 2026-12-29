@@ -75,6 +75,7 @@ impl Session {
         consent: Consent,
         trial_until: Option<DateTime<Utc>>,
         words: String,
+        undone: String,
         cx: &mut Context<Self>,
     ) {
         let desk = self.services.desk.clone();
@@ -82,7 +83,7 @@ impl Session {
         self.write_down(work, cx, move |session, id, cx| {
             let Some(id) = id else { return };
             session.keep_way_back(move |session, cx| {
-                session.undo_decisions(vec![id], cx);
+                session.undo_decisions(vec![id], undone, cx);
                 true
             });
             session.confirm(words, cx);
@@ -129,7 +130,10 @@ impl Session {
             } = &agreement;
             Ok(desk.decisions.agree(consent, *trial_until)?)
         };
-        self.write_down(work, cx, |session, _, cx| {
+        self.write_down(work, cx, |session, id, cx| {
+            if id.is_some() {
+                session.inform(t!("quiet.bar.quiet_again"), cx);
+            }
             session.reload(cx);
             session.reload_board(cx);
         });

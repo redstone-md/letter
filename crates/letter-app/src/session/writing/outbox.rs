@@ -36,6 +36,11 @@ impl Session {
             .writing
             .unsent
             .iter()
+            .filter(|letter| {
+                // Its editor says it.
+                let draft = letter.content.draft;
+                draft.is_none() || draft != self.writing.in_composer
+            })
             .filter_map(|letter| {
                 let content = &letter.content;
                 let subject = match content.mail.subject.trim() {

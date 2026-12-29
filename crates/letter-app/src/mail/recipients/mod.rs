@@ -10,7 +10,7 @@ use gpui::{
     prelude::*, px,
 };
 use letter_accounts::AccountId;
-use letter_mail::{Address, Suggestion};
+use letter_mail::Address;
 
 use self::person_card::{CardEvent, PersonCard};
 use crate::{
@@ -31,7 +31,7 @@ pub struct RecipientField {
     people: Vec<Address>,
     /// Those written to from this account come first.
     account: Option<AccountId>,
-    offered: Vec<Suggestion>,
+    offered: Vec<Address>,
     chosen: usize,
     looking: Task<()>,
     /// The person a chip was pressed for, by its place in the field.

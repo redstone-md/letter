@@ -7,10 +7,10 @@ use std::{
 
 use gpui::Context;
 use letter_attention::{CaseId, ReturnItem};
-use letter_mail::{MailError, MessageId};
+use letter_mail::{MailError, MessageId, is_disk_full};
 use rust_i18n::t;
 
-use super::{Session, acts::WayBack, trail::Trail};
+use super::{Session, WayBack, trail::Trail};
 use crate::{app::triage::Fault, shared::errors::describe, workspace::Words};
 
 const NOTICE_TIME: Duration = Duration::from_secs(6);
@@ -30,6 +30,9 @@ pub struct Notice {
     /// Whether the action it speaks of can be taken back.
     pub can_undo: bool,
     pub offer: Option<Offer>,
+    /// It speaks of a disk without room, and goes with the first act that is
+    /// written down.
+    is_of_full_disk: bool,
 }
 
 /// The next step that a notice proposes, one press away.
@@ -53,6 +56,7 @@ impl Notice {
             is_error: true,
             can_undo: false,
             offer: None,
+            is_of_full_disk: false,
         }
     }
 }
@@ -88,7 +92,21 @@ impl Session {
         }
         tracing::warn!(%error, "shown to the user");
         self.actions.number += 1;
-        self.notice = Some(Notice::error(describe(&error)));
+        self.notice = Some(Notice {
+            is_of_full_disk: is_disk_full(error.as_ref()),
+            ..Notice::error(describe(&error))
+        });
+    }
+
+    /// Something was written down. What a full disk kept off the lists is read
+    /// again.
+    pub(super) fn store_works_again(&mut self, cx: &mut Context<Self>) {
+        let is_over = self.notice.as_ref().is_some_and(|it| it.is_of_full_disk);
+        if is_over {
+            self.dismiss_notice(cx);
+            self.reload(cx);
+            self.reload_board(cx);
+        }
     }
 
     /// Confirms an action for a moment. Errors stay until they are dismissed.
@@ -128,9 +146,10 @@ impl Session {
     }
 
     /// Makes one action of everything that `acts` does, so that one key takes
-    /// all of it back, however much it is.
+    /// all of it back, however much it is. `undone` names it then.
     pub(super) fn act_as_one(
         &mut self,
+        undone: String,
         cx: &mut Context<Self>,
         acts: impl FnOnce(&mut Self, &mut Context<Self>),
     ) {
@@ -138,10 +157,28 @@ impl Session {
         acts(self, cx);
         let joined = self.actions.steps.end();
         self.keep_way_back(move |session, cx| {
-            let undone = joined.into_iter().rev().map(|step| step(session, cx));
+            let steps = joined.into_iter().rev().map(|step| step(session, cx));
             // Every step is taken, whatever came of the others.
-            undone.filter(|is_undone| *is_undone).count() > 0
+            let is_undone = steps.filter(|is_undone| *is_undone).count() > 0;
+            if is_undone {
+                session.say_when_undone(undone, cx);
+            }
+            is_undone
         });
+    }
+
+    /// The steps are written down one after the other, and this comes last. An
+    /// error of one of them stays.
+    fn say_when_undone(&mut self, words: String, cx: &mut Context<Self>) {
+        self.write_down(
+            |_| Ok(()),
+            cx,
+            |session, _, cx| {
+                if session.notice.as_ref().is_none_or(|it| !it.is_error) {
+                    session.inform(words, cx);
+                }
+            },
+        );
     }
 
     pub fn can_undo(&self) -> bool {
@@ -167,7 +204,7 @@ impl Session {
 
     fn unsee_opened_since(&mut self, moment: Instant, cx: &mut Context<Self>) {
         while let Some(opening) = self.actions.opened.pop_back_if(|it| it.at >= moment) {
-            self.take_back_change(&opening.way_back, cx);
+            self.take_back_change(&opening.way_back, None, cx);
         }
     }
 
@@ -232,6 +269,7 @@ impl Session {
             is_error: false,
             can_undo,
             offer: None,
+            is_of_full_disk: false,
         });
         self.actions.number += 1;
         let number = self.actions.number;

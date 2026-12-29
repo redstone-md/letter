@@ -1,42 +1,18 @@
 //! Commands on their way: the item leaves the screen at once, the files and the
 //! server follow.
 
-use std::{
-    collections::HashSet,
-    rc::Rc,
-    sync::{Arc, Mutex, PoisonError},
-    time::Duration,
-};
+use std::{collections::HashSet, rc::Rc, time::Duration};
 
 use gpui::Context;
 use letter_attention::{MessageKey, ReturnItem, UnclearGroup};
-use letter_mail::{JobId, MessageId};
-use rust_i18n::t;
+use letter_mail::MessageId;
 use tokio::task::spawn_blocking;
 
-use super::{super::Session, together::Together};
+use super::{super::Session, taking_back::Given, together::Together};
 use crate::app::{
     dispatch::Dispatch,
     triage::{Command, Receipt},
 };
-
-/// A command that is written down after the ones before it.
-#[derive(Clone, Default)]
-struct Given(Arc<Mutex<Course>>);
-
-#[derive(Default)]
-struct Course {
-    /// Set as soon as it is written down, with the moves that follow from it.
-    done: Option<(Receipt, Vec<JobId>)>,
-    has_failed: bool,
-    is_recalled: bool,
-}
-
-impl Given {
-    fn change<T>(&self, change: impl FnOnce(&mut Course) -> T) -> T {
-        change(&mut self.0.lock().unwrap_or_else(PoisonError::into_inner))
-    }
-}
 
 /// The mail that a decision reaches is judged again within this time.
 const JUDGING: Duration = Duration::from_secs(8);
@@ -68,12 +44,12 @@ impl Session {
         listed: Vec<MessageId>,
         together: Option<Rc<Together>>,
         cx: &mut Context<Self>,
-    ) {
+    ) -> Given {
         let group = match command {
             Command::StayVisible => self.texts_beside(&item),
             _ => Vec::new(),
         };
-        self.give(item, command, listed, together, group, cx);
+        self.give(item, command, listed, together, group, cx)
     }
 
     fn give(
@@ -84,7 +60,7 @@ impl Session {
         together: Option<Rc<Together>>,
         group: Vec<MessageKey>,
         cx: &mut Context<Self>,
-    ) {
+    ) -> Given {
         // An open case whose date changes, or that stays one, stays visible.
         let keeps_case = matches!(
             command,
@@ -108,6 +84,7 @@ impl Session {
             cx.notify();
         }
         let given = Given::default();
+        let answer = given.clone();
         self.keep_command(given.clone(), item.clone());
         let services = self.services.clone();
         let (course, decided) = (given.clone(), item.clone());
@@ -164,6 +141,7 @@ impl Session {
                 session.send_off(&written);
             }
         });
+        answer
     }
 
     /// The command stands. What it changes is judged now, and until then the
@@ -233,68 +211,5 @@ impl Session {
             .ok();
         })
         .detach();
-    }
-
-    /// Undo finds nothing of a command that failed.
-    fn keep_command(&mut self, given: Given, item: ReturnItem) {
-        self.keep_way_back(move |session, cx| {
-            let (is_void, touched) = given.change(|course| {
-                course.is_recalled = true;
-                let done = course.done.as_ref();
-                let touched = done.map(|(receipt, _)| receipt.touched());
-                (course.has_failed, touched.unwrap_or_default())
-            });
-            if !is_void {
-                session.attention.stays(&touched);
-                session.attention.returning = Some(item.clone());
-                session.take_back(given, item, cx);
-            }
-            !is_void
-        });
-    }
-
-    fn take_back(&mut self, given: Given, item: ReturnItem, cx: &mut Context<Self>) {
-        let desk = self.services.desk.clone();
-        let course = given.clone();
-        let work = move |dispatch: &Dispatch| {
-            let Some((receipt, jobs)) = course.change(|course| course.done.take()) else {
-                return Ok(None);
-            };
-            if let Err(fault) = desk.decisions.take_back(&receipt) {
-                // It stands as before, so it can be tried again.
-                course.change(|course| course.done = Some((receipt, jobs)));
-                return Err(fault.into());
-            }
-            let written = dispatch.undo(&jobs)?;
-            let moved = receipt.moves.iter().map(|step| step.key.clone());
-            desk.decisions.moved(moved.collect());
-            Ok(Some((receipt, written)))
-        };
-        self.write_down(work, cx, move |session, undone, cx| {
-            session.attention.decided += 1;
-            if given.change(|course| course.done.is_some()) {
-                session.keep_command(given, item);
-            }
-            let (receipt, written) = undone.flatten().unzip();
-            if let Some(receipt) = receipt {
-                session.inform(t!("bar.taken_back"), cx);
-                session.follow_undo(receipt, cx);
-            }
-            session.carry(written, cx);
-        });
-    }
-
-    fn follow_undo(&mut self, receipt: Receipt, cx: &mut Context<Self>) {
-        let desk = self.services.desk.clone();
-        let (item, cursor) = (receipt.item.clone(), self.attention.cursor.clone());
-        let follow = move || desk.decisions.follow_undone(&receipt);
-        let work = async move { Ok(spawn_blocking(follow).await??) };
-        self.run(work, cx, move |session, _: Option<()>, cx| {
-            // It may stand there only now. Whoever moved on meanwhile stays.
-            if session.attention.cursor == cursor {
-                session.attention.returning = Some(item);
-            }
-            session.reload_board(cx);
-        });
     }
 }

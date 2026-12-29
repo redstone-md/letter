@@ -132,9 +132,10 @@ impl DateLabel {
         format!("{} {day}, {}", self.weekday(), self.time())
     }
 
-    /// `28 December 2026, 09:14`, for mail that is read elsewhere and later.
-    pub fn in_full(&self) -> String {
-        self.format("%-d %B %Y, %H:%M")
+    /// `28 December 2026, 09:14`, for mail that is read elsewhere and later,
+    /// by people who read `language`.
+    pub fn in_full_in(&self, language: &str) -> String {
+        self.format_in("%-d %B %Y, %H:%M", language == "ru")
     }
 
     /// `29.12.2026 06:10`, for a field in which it is corrected.
@@ -186,7 +187,11 @@ impl DateLabel {
     }
 
     fn format(&self, pattern: &str) -> String {
-        let locale = if is_russian() {
+        self.format_in(pattern, is_russian())
+    }
+
+    fn format_in(&self, pattern: &str, is_russian: bool) -> String {
+        let locale = if is_russian {
             Locale::ru_RU
         } else {
             Locale::en_GB

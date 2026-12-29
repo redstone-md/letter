@@ -188,7 +188,16 @@ later:
   late_case: "The date of this case is near or has passed. It should not wait."
 bar:
   done_mail: "Clear: only this message"
-  taken_back: "Taken back"
+  undone:
+    decision: "The decision is taken back"
+    mail: "Waits for your look again"
+    case: "Up to you again"
+    later: "No longer put away"
+    needs_me: "No case again"
+    visible: "No longer always visible"
+    spam: "No longer spam"
+    not_spam: "Spam again"
+    date: "The earlier date is back"
   done_group:
     one: "Read: %{count} mail"
     few: "Read: %{count} mails"

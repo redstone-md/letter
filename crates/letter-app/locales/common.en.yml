@@ -16,6 +16,7 @@ action:
   show_text: Show as text
   star: Star
 error:
+  act_lost: "Letter could not finish this act. Look at what came of it and try again."
   address: "“%{address}” is not an email address"
   busy: "The mail server asks to come back later: %{reason}"
   connection: "Cannot reach %{host}: %{reason}"

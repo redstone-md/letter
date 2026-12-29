@@ -14,3 +14,4 @@ drafts:
   kept_here: "The server of %{account} cannot replace drafts. They stay on this computer."
   refused: "The server did not take a draft, it stays on this computer: %{reason}"
   copy_gone: "Another program changed or removed a draft. Your version stays here, beside the other one."
+  not_saved: "Not saved, Letter tries again"

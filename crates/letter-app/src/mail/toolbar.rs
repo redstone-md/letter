@@ -7,7 +7,7 @@ mod room;
 use super::{Reader, module_actions};
 use crate::{
     accounts::account_stamp,
-    session::{Page, Session, attention_state::Asking},
+    session::{Page, Session, attention_state::Asking, writing::ForwardAs},
     shared::{
         palette::Palette,
         plural::grouped,
@@ -57,6 +57,15 @@ impl Reader {
             .child(
                 tool("toolbar-reply", IconName::Reply, t!("letter.reply"), "R")
                     .on_click(cx.listener(|this, _, window, cx| this.focus_reply(window, cx))),
+            )
+            .child(
+                tool(
+                    "toolbar-forward",
+                    IconName::Forward,
+                    t!("letter.forward"),
+                    "F",
+                )
+                .on_click(cx.listener(|this, _, _, cx| this.forward_current(ForwardAs::Text, cx))),
             )
             .child(
                 tool("archive", IconName::Archive, t!("action.archive"), "E").on_click(act(

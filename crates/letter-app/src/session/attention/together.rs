@@ -184,6 +184,7 @@ impl Session {
     /// Carries out one command for each of them. One Undo takes all back.
     fn decide_each(&mut self, ticked: Vec<Ticked>, command: &Command, cx: &mut Context<Self>) {
         let count = ticked.iter().map(|(_, ids)| ids.len()).sum::<usize>();
+        let undone = BulkAct::Decide(command.clone()).undone(count as u64);
         let together = Rc::new(Together {
             left: Cell::new(ticked.len()),
             has_failed: Cell::new(false),
@@ -198,7 +199,7 @@ impl Session {
             }
         }
         self.forget_selection();
-        self.act_as_one(cx, |session, cx| {
+        self.act_as_one(undone, cx, |session, cx| {
             for (item, ids) in ticked {
                 let listed = if leaves { ids } else { Vec::new() };
                 session.decide_listed(item, command.clone(), listed, Some(together.clone()), cx);

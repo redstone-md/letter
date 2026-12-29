@@ -140,7 +140,8 @@ impl Session {
 
     /// Does it, after whatever had to be asked.
     pub fn carry_out(&mut self, act: BulkAct, ids: Arc<Vec<MessageId>>, cx: &mut Context<Self>) {
-        let words = act.done(ids.len() as u64);
+        let count = ids.len() as u64;
+        let (words, undone) = (act.done(count), act.undone(count));
         let change = match act {
             BulkAct::Change { change, .. } => change,
             BulkAct::Decide(command) => return self.decide_planned(&ids, &command, cx),
@@ -179,14 +180,13 @@ impl Session {
                 (_, false) => session.confirm(words, cx),
             }
         });
+        if !is_final {
+            return self.keep_change(way_back, undone);
+        }
         self.keep_way_back(move |session, cx| {
-            if is_final {
-                // What the server erased does not come back.
-                let is_in_time = written_at.get().is_none_or(|at| at.elapsed() < DELETE_HOLD);
-                is_in_time && session.cancel_change(&way_back, cx)
-            } else {
-                session.take_back_change(&way_back, cx)
-            }
+            // What the server erased does not come back.
+            let is_in_time = written_at.get().is_none_or(|at| at.elapsed() < DELETE_HOLD);
+            is_in_time && session.cancel_change(&way_back, undone, cx)
         });
     }
 

@@ -6,7 +6,7 @@ use rust_i18n::t;
 
 use super::Composer;
 use crate::{
-    mail::writing::Reason,
+    mail::writing::{Reason, Review},
     session::{
         Page, Session,
         writing::{FollowUp, Letter, Prepared, Slot, Waiting},
@@ -28,7 +28,8 @@ impl Composer {
     ) {
         let is_open = session.read(cx).page == Page::Compose;
         let was_open = std::mem::replace(&mut self.is_open, is_open);
-        let wants_other = session.read(cx).writing.to_open.is_some();
+        let writing = &session.read(cx).writing;
+        let wants_other = writing.to_open.is_some() || writing.to_go_on.is_some();
         if was_open && (!is_open || wants_other) {
             self.leave(cx);
         }
@@ -41,23 +42,40 @@ impl Composer {
             let mut letter = Letter::from_stored(draft);
             letter.follow_up = wish;
             let slot = Slot::of(id, letter.files.clone());
-            self.keeper
-                .update(cx, |keeper, _| keeper.go_on(letter.clone(), slot));
-            self.show(Some(letter), cx);
-            self.focus_first(window, cx);
+            let is_begun = session.update(cx, |session, _| session.writing.begun.take());
+            self.go_on(letter.clone(), slot.clone(), window, cx);
+            if is_begun == Some(id) {
+                self.keeper
+                    .update(cx, |keeper, _| keeper.begin(letter, slot));
+            }
+            if session.read(cx).writing.may_have_arrived(id) {
+                self.review.update(cx, Review::doubt);
+            }
+        } else if let Some((letter, slot)) =
+            session.update(cx, |session, _| session.writing.to_go_on.take())
+        {
+            session.update(cx, |session, _| session.writing.in_composer = slot.id());
+            self.go_on(letter, slot, window, cx);
+            self.keep(cx);
         } else if is_open && !was_open {
             self.show(None, cx);
         }
         cx.notify();
     }
 
+    fn go_on(&mut self, letter: Letter, slot: Slot, window: &mut Window, cx: &mut Context<Self>) {
+        self.keeper
+            .update(cx, |keeper, _| keeper.go_on(letter.clone(), slot));
+        self.show(Some(letter), cx);
+        self.focus_first(window, cx);
+    }
+
     fn leave(&mut self, cx: &mut Context<Self>) {
-        let is_kept = self.keeper.update(cx, |keeper, cx| keeper.leave(cx));
+        let words = t!("drafts.kept").into_owned();
+        self.keeper
+            .update(cx, |keeper, cx| keeper.leave(Some(words), cx));
         self.session.update(cx, |session, cx| {
             session.writing.in_composer = None;
-            if is_kept {
-                session.inform(t!("drafts.kept"), cx);
-            }
             cx.notify();
         });
         self.show(None, cx);
@@ -80,10 +98,7 @@ impl Composer {
         self.review.update(cx, |review, cx| review.reset(cx));
         self.shows_original = false;
         self.has_copies = false;
-        self.usual_signature.clear();
-        // That of the letter before may be another one.
-        self.signature
-            .update(cx, |field, cx| field.set_text("", cx));
+        self.signature.clear(cx);
         let (subject, body) = (draft.subject.clone(), draft.body.clone());
         let signature = draft.signature.clone();
         let answers = letter.as_ref().and_then(|letter| letter.answers.clone());
@@ -91,8 +106,7 @@ impl Composer {
         self.show_people(draft, cx);
         self.follow_sender(cx);
         if let Some(own) = signature {
-            self.signature
-                .update(cx, |field, cx| field.set_text(&own, cx));
+            self.signature.write(&own, cx);
         }
         self.subject.update(cx, |field, cx| {
             field.set_text(&subject, cx);
@@ -153,10 +167,9 @@ impl Composer {
             .update(cx, |sender, cx| sender.follow_recipient(first, cx));
         let sender = self.sender.read(cx).address(cx);
         let session = self.session.read(cx);
+        let signature = session.signature_of(&sender);
         let account = session.account_with(&sender);
         let account = account.and_then(|id| session.account(&id));
-        let identity = account.and_then(|account| account.identity_of(&sender));
-        let signature = identity.map(|own| own.signature).unwrap_or_default();
         let copies = account.map(SentCopies::of);
         let account = account.map(|account| account.id.clone());
         for field in [&self.to, &self.cc, &self.bcc] {
@@ -172,14 +185,7 @@ impl Composer {
             self.after
                 .update(cx, |after, cx| after.concern(None, waiting, cx));
         }
-        if signature != self.usual_signature {
-            let is_untouched = self.signature.read(cx).text() == self.usual_signature;
-            self.usual_signature.clone_from(&signature);
-            if is_untouched {
-                self.signature
-                    .update(cx, |field, cx| field.set_text(&signature, cx));
-            }
-        }
+        self.signature.follow(signature, cx);
     }
 
     /// The address that a stored letter leaves from.

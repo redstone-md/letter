@@ -2,6 +2,7 @@ _version: 1
 compose:
   title: New message
   answer_title: Answer
+  forward_title: "Forward: %{subject}"
   sender: From
   to: To
   cc: "Cc"
@@ -10,9 +11,11 @@ compose:
   subject: Subject
   body: Write your message
   signature: Signature
+  signed: "Signature: %{signature}"
+  unsigned: No signature
   from: from %{address}
   why:
-    written_to: "they wrote to it"
+    written_to: "they wrote to this address"
     unknown: "none of your addresses is in their mail"
     used: "last used with them"
   leave: Keep in Drafts
@@ -45,12 +48,13 @@ compose:
     date: Date
     subject: Subject
   check:
-    fine: Fine so
+    fine: That is fine
     hide: Make them blind copies
     take: "Take %{address}"
     write_as: "Write as %{address}"
     broken: "“%{address}” is not an address"
     not_read: "This file could not be read and does not go along: %{files}"
+    may_have_arrived: "This letter may have arrived already: the server did not confirm. Unchanged it stays one letter there, changed it becomes two"
     no_file: "You write “%{word}”, there is no file"
     no_subject: "The subject is empty"
     like_known: "You never wrote to %{address}, but to %{known}"

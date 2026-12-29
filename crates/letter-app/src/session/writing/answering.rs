@@ -10,15 +10,15 @@ use letter_html::PictureLoader;
 use letter_mail::{
     AnswerTo, Draft, DraftFile, DraftFileRole, HtmlBody, MailError, Message, Original, OriginalText,
 };
-use rust_i18n::t;
 use tokio::task::spawn_blocking;
 use url::Url;
 
 use super::{
     AfterSending, LetterFile,
     checks::{Surroundings, accounts_in, domains_in},
+    heads::above_quote,
 };
-use crate::{app::services::Services, session::Session, shared::dates::DateLabel};
+use crate::{app::services::Services, session::Session};
 
 /// A bigger design is quoted as text: it is stored with every change of the
 /// draft, and nobody reads it again.
@@ -114,10 +114,8 @@ fn quote(message: &Message, html: Option<HtmlBody>) -> Option<Quote> {
     if message.body.trim().is_empty() && html.is_none() {
         return None;
     }
-    let when = DateLabel::new(message.sent_at).in_full();
-    let who = message.from.typed();
     Some(Quote::new(Original::Quoted(OriginalText {
-        intro: t!("compose.they_wrote", when = when, who = who).into_owned(),
+        intro: above_quote(message),
         text: message.body.clone(),
         html,
     })))

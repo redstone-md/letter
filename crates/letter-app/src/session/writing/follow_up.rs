@@ -2,16 +2,17 @@
 //! when nobody answers. It is written down with the letter and carried out when
 //! that is out.
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, TimeDelta, Utc};
 use gpui::Context;
 use letter_attention::{CaseDraft, CaseId, MessageKey, ReturnItem};
+use rust_i18n::t;
 
 use crate::{
     app::{
-        dispatch::SentLetter,
+        dispatch::{Dispatch, SentLetter},
         triage::{Command, Wait},
     },
-    session::{Session, attention::PATIENCE},
+    session::{Session, attention::PATIENCE, notices::Notice},
     shared::calendar::in_working_days,
 };
 
@@ -124,55 +125,107 @@ impl Session {
         }
     }
 
-    /// Does what the line above the letter said, now that it is out.
+    /// Does what the line above the letter said, now that it is out. The wish
+    /// stays with the letter until that is written down.
     pub(in crate::session) fn follow_up(&mut self, sent: &SentLetter, cx: &mut Context<Self>) {
+        // Every round of the outbox names a letter whose wish is open. One that
+        // another version of the program wrote stays for that version.
         let Some(wish) = sent.follow_up.as_deref().and_then(FollowUp::read) else {
             return;
         };
+        if self.writing.following.contains(&sent.id) {
+            return;
+        }
         if !self.attention.is_read {
             // What is open is not known yet, right after the start.
-            return self.writing.unfollowed.push(sent.clone());
+            let is_noted = self.writing.unfollowed.iter().any(|it| it.id == sent.id);
+            if !is_noted {
+                self.writing.unfollowed.push(sent.clone());
+            }
+            return;
         }
+        let given = match self.next_step(wish, sent) {
+            Step::Decide(item, command) => {
+                Some(self.decide_listed(item, command, Vec::new(), None, cx))
+            }
+            Step::Nothing => None,
+            Step::WaitForCopy => return self.call_for_letters(Utc::now() + COPY_ASKED),
+            Step::Impossible => {
+                let words = t!("outbox.no_reminder", subject = sent.subject);
+                self.notice = Some(Notice::error(words));
+                cx.notify();
+                None
+            }
+        };
+        let id = sent.id;
+        self.writing.following.insert(id);
+        let end = move |dispatch: &Dispatch| {
+            let is_done = given.is_none_or(|given| given.stands());
+            if is_done {
+                dispatch.followed_up(id)?;
+            }
+            Ok(is_done)
+        };
+        self.write_down(end, cx, move |session, is_done, _| {
+            if is_done != Some(true) {
+                session.writing.following.remove(&id);
+            }
+        });
+    }
+
+    fn next_step(&self, wish: FollowUp, sent: &SentLetter) -> Step {
         // Somebody settled the case before the letter was out.
         let is_open = |id| self.open_case(&ReturnItem::Case(id)).is_some();
         if wish.case().is_some_and(|id| !is_open(id)) {
-            return;
+            return Step::Nothing;
         }
-        let (item, command) = match wish {
-            FollowUp::Keep(_) => return,
-            FollowUp::Close(case) => (ReturnItem::Case(case), Command::Done),
+        let (what, until) = match wish {
+            FollowUp::Keep(_) => return Step::Nothing,
+            FollowUp::Close(case) => return Step::Decide(ReturnItem::Case(case), Command::Done),
             FollowUp::Settle(key) => {
                 let item = ReturnItem::Mail(key);
-                if self.attention.unclear_entry(&item).is_none() {
-                    return;
-                }
-                (item, Command::Done)
-            }
-            FollowUp::Wait { what, until } => {
-                let item = match what {
-                    Waiting::Case(case) => ReturnItem::Case(case),
-                    Waiting::Mail(key) => ReturnItem::Mail(key),
-                    Waiting::Letter => match &sent.key {
-                        Some(key) => ReturnItem::Mail(key.clone()),
-                        None => return,
-                    },
+                return match self.attention.unclear_entry(&item) {
+                    Some(_) => Step::Decide(item, Command::Done),
+                    None => Step::Nothing,
                 };
-                // The date of a case may have come nearer meanwhile.
-                let due = self.open_case(&item).and_then(|case| case.due.at());
-                if due.is_some_and(|due| until >= due) {
-                    return;
-                }
-                let wait = Wait {
-                    until,
-                    until_answer: true,
-                    note: String::new(),
-                };
-                (item, Command::Later(wait))
             }
+            FollowUp::Wait { what, until } => (what, until),
         };
-        self.decide(item, command, cx);
+        let item = match what {
+            Waiting::Case(case) => ReturnItem::Case(case),
+            Waiting::Mail(key) => ReturnItem::Mail(key),
+            Waiting::Letter => match &sent.key {
+                Some(key) => ReturnItem::Mail(key.clone()),
+                None if sent.is_copy_due => return Step::WaitForCopy,
+                None => return Step::Impossible,
+            },
+        };
+        // The date of a case may have come nearer meanwhile.
+        let due = self.open_case(&item).and_then(|case| case.due.at());
+        if due.is_some_and(|due| until >= due) {
+            return Step::Nothing;
+        }
+        let wait = Wait {
+            until,
+            until_answer: true,
+            note: String::new(),
+        };
+        Step::Decide(item, Command::Later(wait))
     }
 }
+
+/// What a sent letter leads to.
+enum Step {
+    Decide(ReturnItem, Command),
+    Nothing,
+    /// Its copy among the sent mail has to be here first.
+    WaitForCopy,
+    /// There is no copy that a reminder could stand at.
+    Impossible,
+}
+
+/// The copy of a sent letter is looked for again after this time.
+const COPY_ASKED: TimeDelta = TimeDelta::seconds(30);
 
 #[cfg(test)]
 mod tests {

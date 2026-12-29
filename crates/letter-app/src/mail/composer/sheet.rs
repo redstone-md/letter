@@ -1,7 +1,7 @@
 //! The sheet of a letter: its head, its text, what is worth a look, "Send".
 
 use gpui::{AnyElement, Context, Div, Focusable, Window, div, prelude::*, px};
-use letter_mail::LARGEST_UPLOAD;
+use letter_mail::{LARGEST_UPLOAD, Original};
 use rust_i18n::t;
 
 use super::{CONTEXT, Composer};
@@ -68,8 +68,7 @@ impl Composer {
     /// What the user writes, the signature below it, and the earlier mail.
     fn page(&self, cx: &Context<Self>) -> impl IntoElement + use<> {
         let palette = Palette::of(cx);
-        let is_signed = !self.signature.read(cx).text().is_empty();
-        let has_signature = is_signed || !self.usual_signature.is_empty();
+        let has_signature = self.signature.is_known(cx);
         div()
             .id("compose-body")
             .flex_1()
@@ -91,11 +90,11 @@ impl Composer {
                         .pt(dp(12.))
                         .text_color(palette.muted)
                         .on_click(cx.listener(|this, _, window, cx| {
-                            window.focus(&this.signature.focus_handle(cx), cx);
+                            window.focus(&this.signature.field().focus_handle(cx), cx);
                             cx.stop_propagation();
                         }))
                         .child("--")
-                        .child(self.signature.clone()),
+                        .child(self.signature.field().clone()),
                 )
             })
             .children(self.original(cx))
@@ -103,7 +102,8 @@ impl Composer {
 
     fn note(&self, cx: &Context<Self>) -> Div {
         let stays_here = self.files.read(cx).total() > LARGEST_UPLOAD as u64;
-        let saved_at = self.keeper.read(cx).saved_at;
+        let keeper = self.keeper.read(cx);
+        let (saved_at, has_failed) = (keeper.saved_at, keeper.has_failed);
         let saved = saved_at.map_or_else(
             || t!("compose.keeps"),
             |at| t!("drafts.saved_at", time = DateLabel::new(at).time()),
@@ -113,12 +113,18 @@ impl Composer {
         } else {
             saved.into_owned()
         };
+        let palette = Palette::of(cx);
+        let (note, color) = if has_failed {
+            (t!("drafts.not_saved").into_owned(), palette.signal)
+        } else {
+            (note, palette.muted)
+        };
         div()
             .flex_1()
             .min_w_0()
             .truncate()
             .type_note()
-            .text_color(Palette::of(cx).muted)
+            .text_color(color)
             .child(note)
     }
 
@@ -158,6 +164,14 @@ impl Composer {
     }
 
     fn title(&self) -> String {
+        let draft = self.base.as_ref().map(|letter| &letter.draft);
+        let original = draft.and_then(|draft| draft.original.as_ref());
+        if let Some(Original::Forwarded(_) | Original::Attached(_)) = original {
+            // The subject of the mail itself, however it is changed below.
+            let subject = draft.map(|draft| draft.subject.as_str());
+            let subject = subject.map(bare_subject).unwrap_or_default();
+            return t!("compose.forward_title", subject = subject).into_owned();
+        }
         let is_answer = self.base.as_ref().is_some_and(|it| it.answers.is_some());
         if is_answer {
             t!("compose.answer_title").into_owned()
@@ -165,6 +179,13 @@ impl Composer {
             t!("compose.title").into_owned()
         }
     }
+}
+
+/// Without the mark in front that says it is passed on.
+fn bare_subject(subject: &str) -> &str {
+    let marks = ["Fwd:", "FWD:", "Fw:", "FW:"];
+    let bare = marks.iter().find_map(|mark| subject.strip_prefix(mark));
+    bare.unwrap_or(subject).trim()
 }
 
 impl Composer {

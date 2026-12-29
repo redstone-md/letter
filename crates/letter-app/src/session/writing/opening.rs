@@ -24,7 +24,7 @@ impl Session {
         cx: &mut Context<Self>,
     ) {
         let work = move |dispatch: &Dispatch| {
-            let unsent = dispatch.hold_back(id)?;
+            let unsent = dispatch.set_aside(id)?;
             Ok((dispatch.drafts.open(id)?, unsent))
         };
         self.write_down(work, cx, |session, opened, cx| {
@@ -114,10 +114,19 @@ impl Session {
         });
     }
 
+    /// Drops a draft that nobody wrote a word into, without a notice.
+    pub(super) fn drop_begun(&mut self, id: DraftId, account: AccountId, cx: &mut Context<Self>) {
+        let work = move |dispatch: &Dispatch| Ok(dispatch.drafts.discard(id, Utc::now())?);
+        self.write_down(work, cx, move |session, _, cx| {
+            session.call_for_drafts(&account);
+            session.reload(cx);
+        });
+    }
+
     /// Throws away the letter in an editor, with what was typed last.
     pub fn discard_letter(&mut self, slot: Slot, letter: Letter, cx: &mut Context<Self>) {
         if letter.is_blank() {
-            return self.leave_letter(slot, letter, cx);
+            return self.leave_letter(slot, letter, None, cx);
         }
         let account = letter.account.clone();
         let work = move |dispatch: &Dispatch| slot.save(dispatch, &letter);
@@ -165,17 +174,6 @@ impl Session {
         if let Some(id) = slot.id() {
             self.services.dispatch.drafts.close(id);
         }
-    }
-
-    /// Keeps a letter whose editor closes.
-    pub(super) fn leave_letter(&mut self, slot: Slot, letter: Letter, cx: &mut Context<Self>) {
-        let work = move |dispatch: &Dispatch| slot.leave(dispatch, &letter);
-        self.write_down(work, cx, |session, account, cx| {
-            if let Some(account) = account.flatten() {
-                session.call_for_drafts(&account);
-                session.reload(cx);
-            }
-        });
     }
 
     pub(in crate::session) fn call_for_drafts(&self, account: &AccountId) {

@@ -67,6 +67,40 @@ impl Session {
         Some(Address::new(own.name, own.email))
     }
 
+    /// The signature of an own address, empty without one.
+    pub fn signature_of(&self, address: &str) -> String {
+        let account = self.account_with(address);
+        let account = account.and_then(|id| self.account(&id));
+        let own = account.and_then(|account| account.identity_of(address));
+        own.map(|own| own.signature).unwrap_or_default()
+    }
+
+    /// Own addresses for a recipient that is typed, name or address. Whoever
+    /// has several mailboxes writes to them too.
+    pub fn own_like(&self, typed: &str) -> Vec<Address> {
+        let typed = typed.to_lowercase();
+        let own = self.own_senders().into_iter();
+        let own = own.map(|(account, address)| {
+            let identity = account.identity_of(&address);
+            let name = identity.map(|own| own.name).unwrap_or_default();
+            let name = if name.is_empty() {
+                account.name.clone()
+            } else {
+                name
+            };
+            Address::new(name, address)
+        });
+        own.filter(|own| {
+            own.email.to_lowercase().starts_with(&typed)
+                || own.name.to_lowercase().starts_with(&typed)
+                || own
+                    .email
+                    .rsplit_once('@')
+                    .is_some_and(|(_, domain)| domain.to_lowercase().starts_with(&typed))
+        })
+        .collect()
+    }
+
     /// The own address that the user last wrote to somebody from.
     pub fn used_with(&self, email: &str) -> Option<String> {
         let mut people = self.writing.people.iter();

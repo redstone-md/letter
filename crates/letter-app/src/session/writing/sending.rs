@@ -4,13 +4,13 @@ use chrono::{DateTime, TimeDelta, Utc};
 use gpui::{App, Context};
 use letter_accounts::AccountId;
 use letter_attention::PortError;
-use letter_mail::{DraftId, Outgoing, OutgoingId, Posting};
+use letter_mail::{DraftId, Outgoing, OutgoingId};
 use letter_spam::Verdict;
 use rust_i18n::t;
 
 use super::{Letter, Sending, Slot, formatting::format};
 use crate::{
-    app::dispatch::Dispatch,
+    app::dispatch::{Dispatch, is_unclear},
     session::{Page, Session},
 };
 
@@ -45,19 +45,10 @@ impl Session {
         let to = to.unwrap_or_default();
         let work = move |dispatch: &Dispatch| {
             let id = slot.save(dispatch, &letter)?;
-            let stored = dispatch.drafts.open(id)?;
-            let stored = stored.ok_or_else(|| PortError::NotFound("the draft".into()))?;
-            let mut content = stored.content;
-            format(&mut content);
             let send_after = Utc::now() + undo_time;
-            let posting = Posting {
-                draft: Some(id),
-                send_after,
-                follow_up: letter.follow_up,
-            };
-            let letter = dispatch.post.post(&account, &content, posting)?;
-            dispatch.drafts.close(id);
-            Ok((letter, send_after, dispatch.unsent()?))
+            let (letter, unsent) =
+                dispatch.hand_over(&account, id, send_after, letter.follow_up, format)?;
+            Ok((letter, send_after, unsent))
         };
         self.write_down(work, cx, move |session, waiting, cx| {
             session.writing.sending = None;
@@ -66,9 +57,7 @@ impl Session {
             };
             session.writing.on_the_way.push((id, what));
             session.writing.unsent = unsent;
-            if let Some(couriers) = &session.couriers {
-                couriers.call_for_letters(send_after);
-            }
+            session.call_for_letters(send_after);
             if let Some(key) = answered {
                 session.learn_wanted(&key);
             }
@@ -132,18 +121,29 @@ impl Session {
 
     /// Lets a letter go out now that waited for the user.
     pub fn release(&mut self, id: OutgoingId, cx: &mut Context<Self>) {
-        let work = move |dispatch: &Dispatch| {
-            dispatch.post.release(id, Utc::now())?;
-            Ok(dispatch.unsent()?)
+        // Of an unclear letter the draft may say something else by now.
+        let mut unsent = self.writing.unsent.iter();
+        let doubted = unsent.find(|letter| letter.id == id && is_unclear(letter));
+        let again = doubted.and_then(|letter| {
+            let account = self.account(&letter.content.account)?.clone();
+            let follow_up = letter.content.follow_up.clone();
+            Some((account, letter.content.draft?, follow_up))
+        });
+        let work = move |dispatch: &Dispatch| match again {
+            Some((account, draft, follow_up)) => Ok(dispatch
+                .hand_over(&account, draft, Utc::now(), follow_up, format)?
+                .1),
+            None => {
+                dispatch.post.release(id, Utc::now())?;
+                Ok(dispatch.unsent()?)
+            }
         };
         self.write_down(work, cx, |session, unsent, cx| {
             if let Some(unsent) = unsent {
                 session.writing.unsent = unsent;
                 session.inform(t!("notice.sending"), cx);
             }
-            if let Some(couriers) = &session.couriers {
-                couriers.call_for_letters(Utc::now());
-            }
+            session.call_for_letters(Utc::now());
         });
     }
 
@@ -163,18 +163,8 @@ impl Session {
         let work = move |dispatch: &Dispatch| {
             dispatch.hold_back(draft)?;
             write_as_main(dispatch, draft, &account.id)?;
-            let stored = dispatch.drafts.open(draft)?;
-            let stored = stored.ok_or_else(|| PortError::NotFound("the draft".into()))?;
-            let mut content = stored.content;
-            format(&mut content);
-            let posting = Posting {
-                draft: Some(draft),
-                send_after: Utc::now(),
-                follow_up,
-            };
-            dispatch.post.post(&account, &content, posting)?;
-            dispatch.drafts.close(draft);
-            Ok(dispatch.unsent()?)
+            let (_, unsent) = dispatch.hand_over(&account, draft, Utc::now(), follow_up, format)?;
+            Ok(unsent)
         };
         self.write_down(work, cx, |session, unsent, cx| {
             let Some(unsent) = unsent else {
@@ -182,9 +172,7 @@ impl Session {
             };
             session.writing.unsent = unsent;
             session.inform(t!("notice.sending"), cx);
-            if let Some(couriers) = &session.couriers {
-                couriers.call_for_letters(Utc::now());
-            }
+            session.call_for_letters(Utc::now());
         });
     }
 

@@ -1,9 +1,11 @@
 //! The keys of the whole window.
 
-use std::{sync::Arc, thread::sleep};
+use std::{sync::Arc, thread::sleep, time::Duration};
 
 use gpui::{Entity, TestAppContext, VisualTestContext, prelude::*};
 use letter_settings::Settings;
+
+mod acts;
 
 use super::{Workspace, key_guard::BURST};
 use crate::{
@@ -21,6 +23,17 @@ pub(crate) fn open(cx: &mut TestAppContext) -> (Entity<Session>, &mut VisualTest
     let shown = session.clone();
     let (_, window) = cx.add_window_view(|window, cx| Workspace::new(shown, window, cx));
     (session, window)
+}
+
+/// Acts are written down by a thread of their own, and their news come back
+/// through the runtime.
+fn settle(session: &Entity<Session>, cx: &mut VisualTestContext) {
+    for _ in 0..5 {
+        let line = session.read_with(cx, |session, _| session.services.dispatch.line.add(|| ()));
+        futures::executor::block_on(line).expect("the line goes on");
+        sleep(Duration::from_millis(20));
+        cx.run_until_parked();
+    }
 }
 
 #[gpui::test]
@@ -98,11 +111,10 @@ fn a_page_begins_at_its_top_and_keeps_its_place_under_a_mail(cx: &mut TestAppCon
     });
     assert_eq!(visits(cx), before);
 
-    sleep(BURST + BURST / 4);
-    cx.simulate_keystrokes("g n");
-    assert!(visits(cx) > before);
-    session.read_with(cx, |session, _| {
-        let first = session.attention_items().into_iter().next();
-        assert_eq!(session.attention.cursor, first);
-    });
+    cx.executor().advance_clock(LOOKED_AT * 2);
+    cx.run_until_parked();
+    settle(&session, cx);
+
+    let left = unread(cx);
+    assert!((30..60).contains(&left), "{left} of 60 are unread");
 }

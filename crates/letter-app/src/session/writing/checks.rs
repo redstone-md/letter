@@ -35,6 +35,8 @@ pub enum Concern {
     Broken(String),
     /// Parts of a forwarded mail that could not be read.
     NotRead(Vec<String>),
+    /// The server did not say whether it took this letter before.
+    MayHaveArrived,
     /// The word that speaks of a file.
     NoFile(String),
     NoSubject,
