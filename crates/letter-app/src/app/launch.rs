@@ -81,7 +81,7 @@ pub fn run(in_background: bool) -> anyhow::Result<()> {
             let mut session = Session::new(services, settings, cx);
             session.presence.wishes = Some(wishes.clone());
             if let Some(fault) = fault {
-                session.tell_trouble(fault);
+                session.tell_trouble(fault, cx);
             }
             session
         });

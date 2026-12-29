@@ -59,8 +59,8 @@ impl Session {
     }
 
     /// Says it in the window now, and on the desktop at the next look.
-    pub(crate) fn tell_trouble(&mut self, trouble: FileTrouble) {
-        self.warn_of_file(trouble.words());
+    pub(crate) fn tell_trouble(&mut self, trouble: FileTrouble, cx: &mut Context<Self>) {
+        self.tell(trouble.words(), cx);
         self.presence.untold.push(trouble);
     }
 

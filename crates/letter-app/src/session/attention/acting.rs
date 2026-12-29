@@ -5,15 +5,15 @@ use letter_attention::{MessageKey, Place, ReturnItem};
 use letter_mail::{FolderRole, MessageId};
 use rust_i18n::t;
 
-use super::{
-    super::{
-        ModuleOutput, Offer, Page, Session,
-        attention_state::{Asking, CaseRow},
-    },
-    PATIENCE,
+use super::super::{
+    ModuleOutput, Offer, Page, Session,
+    attention_state::{Asking, CaseRow},
 };
 use crate::{
-    app::triage::{Command, Wait},
+    app::{
+        dispatch::PATIENCE,
+        triage::{Command, Wait},
+    },
     areas,
     shared::calendar::in_working_days,
 };

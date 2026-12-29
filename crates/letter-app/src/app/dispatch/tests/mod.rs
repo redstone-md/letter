@@ -78,6 +78,8 @@ impl Bench {
             draft: Some(id),
             send_after: now,
             follow_up: Some("close:7".into()),
+            answers_case: None,
+            replaces_unclear: false,
         };
         let letter = self.dispatch.post.post(&me, &draft, posting);
         (id, letter.expect("written down"))

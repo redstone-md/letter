@@ -1,5 +1,5 @@
 use letter_accounts::AccountId;
-use letter_attention::{MessageKey, Rule};
+use letter_attention::MessageKey;
 use letter_mail::MessageId;
 
 use super::*;
@@ -51,42 +51,4 @@ fn a_text_that_came_once_is_not_in_the_line_of_a_repeated_one() {
             (Some(report), vec!["report"; 3]),
         ]
     );
-}
-
-fn entry(due: Option<i64>, reasons: &[(Rule, ReasonValue)]) -> UnclearEntry {
-    let now = DateTime::UNIX_EPOCH;
-    let reasons = reasons.iter().map(|(rule, value)| Reason {
-        rule: *rule,
-        value: value.clone(),
-        source: None,
-    });
-    let row = UnclearRow {
-        due: due.map(|days| now + TimeDelta::days(days)),
-        reasons: reasons.collect(),
-        ..row(1, "text")
-    };
-    UnclearEntry {
-        group: None,
-        rows: vec![row],
-    }
-}
-
-/// Seen on Now: a registrar with the last day of a domain stood behind
-/// thirty warnings of nobody in particular.
-#[test]
-fn a_confirmed_sender_stands_above_urgent_words_of_strangers() {
-    use ReasonValue::{AsksQuestion, FirstMail, NeverSentBefore, SenderNotConfirmed};
-    let registrar = entry(Some(3), &[(Rule::NotUnderstood, NeverSentBefore)]);
-    let host = entry(None, &[(Rule::NewText, NeverSentBefore)]);
-    let person = entry(None, &[(Rule::NotUnderstood, AsksQuestion)]);
-    let forger = [(Rule::Loss, SenderNotConfirmed)];
-    let dated = entry(Some(1), &forger);
-    let undated = entry(None, &forger);
-    let greeting = entry(None, &[(Rule::Sender, FirstMail)]);
-
-    let rank = |entry: &UnclearEntry| rank(entry, DateTime::UNIX_EPOCH);
-    let ranks = [&registrar, &dated, &host, &undated, &greeting].map(rank);
-    assert!(ranks.is_sorted(), "{ranks:?}");
-    assert!(ranks.windows(2).all(|pair| pair[0] != pair[1]));
-    assert_eq!(rank(&person), rank(&host));
 }

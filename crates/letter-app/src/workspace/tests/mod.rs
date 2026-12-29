@@ -6,6 +6,7 @@ use gpui::{Entity, TestAppContext, VisualTestContext, prelude::*};
 use letter_settings::Settings;
 
 mod acts;
+mod letters;
 
 use super::{Workspace, key_guard::BURST};
 use crate::{
@@ -82,8 +83,8 @@ fn a_search_ends_on_the_page_where_it_began(cx: &mut TestAppContext) {
 fn each_fault_of_a_file_stands_until_it_was_closed(cx: &mut TestAppContext) {
     let (session, cx) = open(cx);
     session.update(cx, |session, cx| {
-        session.tell_trouble(FileTrouble::MailLost);
-        session.tell_trouble(FileTrouble::WorkBroken);
+        session.tell_trouble(FileTrouble::MailLost, cx);
+        session.tell_trouble(FileTrouble::WorkBroken, cx);
         session.inform("Archived", cx);
         for trouble in [FileTrouble::MailLost, FileTrouble::WorkBroken] {
             session.dismiss_notice(cx);

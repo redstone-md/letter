@@ -214,12 +214,12 @@ impl Session {
                         // file.
                         self.sync_tasks.accounts.clear();
                         self.start_sync();
-                        self.tell_trouble(FileTrouble::MailLost);
+                        self.tell_trouble(FileTrouble::MailLost, cx);
                         has_new_mail = true;
                     }
                     DeskEvent::WorkDamaged(recovery) => {
                         let trouble = recovery.map_or(FileTrouble::WorkBroken, FileTrouble::from);
-                        self.tell_trouble(trouble);
+                        self.tell_trouble(trouble, cx);
                         has_new_mail = true;
                     }
                     DeskEvent::Stalled(unexamined) => {
@@ -276,9 +276,9 @@ impl Session {
         let work = self.services.work.clone();
         if let Some(version) = work.needed_program() {
             let text = t!("notice.work_read_only", version = version);
-            self.warn_of_file(text);
+            self.tell(text, cx);
         } else if let Some(recovery) = work.recovery() {
-            self.tell_trouble(recovery.into());
+            self.tell_trouble(recovery.into(), cx);
         } else if self.settings.spam.move_automatically {
             self.change_settings(cx, |settings| settings.spam.move_automatically = false);
             self.inform(t!("notice.spam_stays"), cx);

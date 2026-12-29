@@ -37,6 +37,15 @@ impl Ledger for WorkStore {
         self.read(|work| Cases(work).of_invitation(uid))
     }
 
+    fn is_answered_here(
+        &self,
+        case: CaseId,
+        message_id: Option<&str>,
+        at: DateTime<Utc>,
+    ) -> Result<bool, PortError> {
+        self.read(|work| Cases(work).is_answered_here(case, message_id, at))
+    }
+
     fn cases(&self, state: CaseState, closed_since: DateTime<Utc>) -> Result<Vec<Case>, PortError> {
         self.read(|work| Cases(work).in_state(state, closed_since))
     }

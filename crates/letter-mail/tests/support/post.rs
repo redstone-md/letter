@@ -33,5 +33,7 @@ pub fn at_once() -> Posting {
         draft: None,
         send_after: Utc::now(),
         follow_up: None,
+        answers_case: None,
+        replaces_unclear: false,
     }
 }

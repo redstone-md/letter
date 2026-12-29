@@ -4,14 +4,14 @@ use std::collections::HashSet;
 
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::Account;
-use letter_attention::PortError;
+use letter_attention::{CaseId, Ledger, PortError};
 use letter_core::MessageKey;
 use letter_mail::{
     Draft, DraftId, DraftStore, Filing, MailError, MimeParser, OutboxLog, Outgoing, OutgoingId,
     OutgoingState, Posting, ReadStage, SendResult,
 };
 
-use super::{Dispatch, SentLetter};
+use super::{Dispatch, FollowUp, Seen, SentLetter};
 
 /// Sent mail that is not settled yet is looked for so far back. A computer may
 /// stay off for weeks right after a letter went out.
@@ -77,32 +77,33 @@ impl Dispatch {
         let stored = stored.ok_or_else(|| PortError::NotFound("the draft".into()))?;
         let mut content = stored.content;
         finish(&mut content);
-        let doubted = self.letter_of(draft)?.filter(is_unclear);
-        let id = match doubted {
+        let wish = follow_up.as_deref().and_then(FollowUp::read);
+        let case = wish.as_ref().and_then(FollowUp::case);
+        let follow_up = match wish {
+            Some(FollowUp::Close(case, None)) => {
+                Some(FollowUp::Close(case, self.seen(case)?).written())
+            }
+            // One of another version of the program stays as it is.
+            _ => follow_up,
+        };
+        let unclear = self.letter_of(draft)?.filter(is_unclear);
+        let id = match unclear {
             // The same Message-ID, so that whoever has it already sees one.
             Some(letter) if self.post.is_unchanged(letter.id, account, &content)? => {
-                self.work.set_follow_up(letter.id, follow_up.as_deref())?;
+                let wish = follow_up.as_deref();
+                self.work.set_follow_up(letter.id, wish, case)?;
                 self.post.release(letter.id, send_after)?;
                 letter.id
             }
-            doubted => {
-                if let Some(letter) = &doubted
-                    && self.post.recall(letter.id)?.is_none()
-                {
-                    return Err(MailError::AlreadyPosted(letter.id));
-                }
+            unclear => {
                 let posting = Posting {
                     draft: Some(draft),
                     send_after,
                     follow_up,
+                    answers_case: case.map(|case| case.0),
+                    replaces_unclear: unclear.is_some(),
                 };
-                let id = self.post.post(account, &content, posting)?;
-                // The text before may have arrived, also when this one is taken
-                // back in time.
-                if let Some(result) = doubted.and_then(|letter| letter.result) {
-                    self.work.keep_doubt(id, &result)?;
-                }
-                id
+                self.post.post(account, &content, posting)?
             }
         };
         self.drafts.close(draft);
@@ -162,7 +163,26 @@ impl Dispatch {
 
     /// The wish of a sent letter is fulfilled, or nothing is left of it.
     pub fn followed_up(&self, letter: OutgoingId) -> Result<(), MailError> {
-        Ok(self.work.set_follow_up(letter, None)?)
+        Ok(self.work.followed_up(letter)?)
+    }
+
+    /// How a case stands now. `None` when it is gone.
+    pub fn seen(&self, case: CaseId) -> Result<Option<Seen>, MailError> {
+        let Some(case) = self.work.case(case)? else {
+            return Ok(None);
+        };
+        let mut mails = 0;
+        for key in &case.messages {
+            let is_own = match self.store.ids_of(key)?.first() {
+                Some(id) => self.store.message(*id)?.outgoing,
+                None => false,
+            };
+            mails += usize::from(!is_own);
+        }
+        Ok(Some(Seen {
+            mails,
+            is_settled_by_mail: case.content.is_settled_by_mail(),
+        }))
     }
 
     /// The copy of a sent letter among the mail here.

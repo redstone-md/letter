@@ -13,30 +13,43 @@ use crate::{error::WorkError, store::WorkStore};
 
 /// Everything but the source.
 const COLUMNS: &str = "id, account, rfc_id, subject, sender, recipients, blind_copies, draft,
-    follow_up, state, send_after, added_at, ended_at, attempts, result, filing";
+    follow_up, answers_case, state, send_after, added_at, ended_at, attempts, result, filing";
+/// Leaves out what the user threw away. The entry waits for the draft, which may
+/// come back, and goes with it.
+const IN_SIGHT: &str = "NOT (state = 'unclear' AND draft IN
+    (SELECT id FROM drafts WHERE discarded_at IS NOT NULL))";
 const INTERRUPTED: &str = "Letter was closed while it was sending";
 
 impl OutboxLog for WorkStore {
     fn add(&self, at: DateTime<Utc>, mail: &NewOutgoing) -> Result<OutgoingId, PortError> {
         self.write(|work| {
-            let known: Option<(i64, OutgoingState, bool)> = work
+            let known: Option<(i64, OutgoingState, bool, Option<Json<SendResult>>)> = work
                 .query_row(
-                    "SELECT id, state, rfc_id = ?1 FROM outbox WHERE rfc_id = ?1 OR draft = ?2
-                     ORDER BY rfc_id = ?1 DESC LIMIT 1",
+                    "SELECT id, state, rfc_id = ?1, result FROM outbox
+                     WHERE rfc_id = ?1 OR draft = ?2 ORDER BY rfc_id = ?1 DESC LIMIT 1",
                     params![mail.mail.rfc_id, mail.draft.map(|draft| draft.0)],
-                    |row| Ok((row.get(0)?, row.word("state")?, row.get(2)?)),
+                    |row| Ok((row.get(0)?, row.word("state")?, row.get(2)?, row.get(3)?)),
                 )
                 .optional()?;
+            let is_free = |state| {
+                is_certainly_here(state)
+                    || (state == OutgoingState::Unclear && mail.replaces_unclear)
+            };
             let replaced = match known {
-                Some((id, state, false)) if is_certainly_here(state) => {
+                Some((id, state, false, result)) if is_free(state) => {
                     work.execute("DELETE FROM outbox WHERE id = ?1", [id])?;
-                    Some(id)
+                    Some((id, result))
                 }
                 Some((id, ..)) => return Ok(OutgoingId(id)),
                 None => None,
             };
-            insert(work, replaced, at, mail)?;
-            Ok(OutgoingId(replaced.unwrap_or(work.last_insert_rowid())))
+            let (id, result) = replaced.unzip();
+            // The text before may have arrived, also when this one is taken back.
+            let doubt = result
+                .flatten()
+                .filter(|Json(result)| matches!(result, SendResult::Unclear { .. }));
+            insert(work, id, at, mail, doubt.as_ref())?;
+            Ok(OutgoingId(id.unwrap_or(work.last_insert_rowid())))
         })
     }
 
@@ -121,11 +134,8 @@ impl OutboxLog for WorkStore {
                     NewOutgoing::LONGEST_UNDO.num_milliseconds()
                 ],
             )?;
-            list(
-                work,
-                "state IN ('asking', 'unclear', 'failed') ORDER BY id",
-                &[],
-            )
+            let wanted = format!("state IN ('asking', 'unclear', 'failed') AND {IN_SIGHT}");
+            list(work, &format!("{wanted} ORDER BY id"), &[])
         })
     }
 
@@ -156,7 +166,8 @@ impl OutboxLog for WorkStore {
     }
 
     fn unsent(&self) -> Result<Vec<Outgoing>, PortError> {
-        self.read(|work| list(work, "state <> 'sent' ORDER BY id", &[]))
+        let wanted = format!("state <> 'sent' AND {IN_SIGHT} ORDER BY id");
+        self.read(|work| list(work, &wanted, &[]))
     }
 
     fn sent_since(&self, since: DateTime<Utc>) -> Result<Vec<Outgoing>, PortError> {
@@ -205,12 +216,13 @@ fn insert(
     id: Option<i64>,
     at: DateTime<Utc>,
     entry: &NewOutgoing,
+    doubt: Option<&Json<SendResult>>,
 ) -> Result<(), WorkError> {
     let mail = &entry.mail;
     work.execute(
         "INSERT INTO outbox(id, account, rfc_id, subject, sender, recipients, blind_copies, draft,
-             follow_up, state, send_after, added_at, filing, raw)
-         VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
+             follow_up, answers_case, state, send_after, added_at, result, filing, raw)
+         VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)",
         params![
             id,
             entry.account.as_str(),
@@ -221,9 +233,11 @@ fn insert(
             Json(&mail.blind_copies),
             entry.draft.map(|draft| draft.0),
             entry.follow_up,
+            entry.answers_case,
             Word(OutgoingState::Held),
             Time(entry.send_after),
             Time(at),
+            doubt,
             Word(Filing::Waiting),
             mail.raw,
         ],
@@ -259,6 +273,8 @@ fn outgoing_from(row: &Row<'_>) -> rusqlite::Result<Outgoing> {
             draft: row.get::<_, Option<i64>>("draft")?.map(DraftId),
             send_after: row.time("send_after")?,
             follow_up: row.get("follow_up")?,
+            answers_case: row.get("answers_case")?,
+            replaces_unclear: false,
         },
         state: row.word("state")?,
         added_at: row.time("added_at")?,

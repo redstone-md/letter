@@ -2,18 +2,18 @@
 //! when nobody answers. It is written down with the letter and carried out when
 //! that is out.
 
-use chrono::{DateTime, TimeDelta, Utc};
+use chrono::{TimeDelta, Utc};
 use gpui::Context;
-use letter_attention::{CaseDraft, CaseId, MessageKey, ReturnItem};
+use letter_attention::{CaseDraft, CaseId, ReturnItem};
+use letter_mail::OutgoingId;
 use rust_i18n::t;
 
 use crate::{
     app::{
-        dispatch::{Dispatch, SentLetter},
+        dispatch::{Dispatch, FollowUp, Seen, SentLetter, Waiting},
         triage::{Command, Wait},
     },
-    session::{Session, attention::PATIENCE, notices::Notice},
-    shared::calendar::in_working_days,
+    session::{Session, attention::Given},
 };
 
 /// What the user chooses between (sections 5.4 and 14.1).
@@ -34,85 +34,6 @@ impl AfterSending {
             Self::Close
         } else {
             Self::Keep
-        }
-    }
-}
-
-/// What waits for the answer.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Waiting {
-    Case(CaseId),
-    /// The mail that was answered.
-    Mail(MessageKey),
-    /// The letter itself, which has no name before it is sent.
-    Letter,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum FollowUp {
-    Close(CaseId),
-    /// The mail that was answered leaves Unclear.
-    Settle(MessageKey),
-    /// Nothing happens to it; the outbox still knows whose answer this is.
-    Keep(CaseId),
-    Wait {
-        what: Waiting,
-        until: DateTime<Utc>,
-    },
-}
-
-impl FollowUp {
-    /// As it stands in the outbox.
-    pub fn written(&self) -> String {
-        match self {
-            Self::Close(case) => format!("close:{}", case.0),
-            Self::Keep(case) => format!("keep:{}", case.0),
-            Self::Settle(key) => format!("settle:{key}"),
-            Self::Wait { what, until } => {
-                let until = until.timestamp();
-                match what {
-                    Waiting::Case(case) => format!("wait:{}:{until}", case.0),
-                    Waiting::Letter => format!("wait-letter:{until}"),
-                    // The key comes last, because it may hold any sign.
-                    Waiting::Mail(key) => format!("wait-mail:{until}:{key}"),
-                }
-            }
-        }
-    }
-
-    /// `None` for a wish of another program version. The case stays in sight.
-    pub fn read(written: &str) -> Option<Self> {
-        let (name, rest) = written.split_once(':')?;
-        let moment = |text: &str| DateTime::from_timestamp(text.parse().ok()?, 0);
-        let case = |text: &str| Some(CaseId(text.parse().ok()?));
-        let (what, until) = match name {
-            "close" => return Some(Self::Close(case(rest)?)),
-            "keep" => return Some(Self::Keep(case(rest)?)),
-            "settle" => return Some(Self::Settle(MessageKey::parse(rest)?)),
-            "wait" => match rest.split_once(':') {
-                Some((id, until)) => (Waiting::Case(case(id)?), moment(until)?),
-                None => (Waiting::Case(case(rest)?), in_working_days(PATIENCE)),
-            },
-            "wait-letter" => (Waiting::Letter, moment(rest)?),
-            "wait-mail" => {
-                let (until, key) = rest.split_once(':')?;
-                (Waiting::Mail(MessageKey::parse(key)?), moment(until)?)
-            }
-            _ => return None,
-        };
-        Some(Self::Wait { what, until })
-    }
-
-    /// The case that the letter answers.
-    pub fn case(&self) -> Option<CaseId> {
-        match self {
-            Self::Close(case)
-            | Self::Keep(case)
-            | Self::Wait {
-                what: Waiting::Case(case),
-                ..
-            } => Some(*case),
-            Self::Settle(_) | Self::Wait { .. } => None,
         }
     }
 }
@@ -144,21 +65,56 @@ impl Session {
             }
             return;
         }
-        let given = match self.next_step(wish, sent) {
+        let step = self.next_step(wish, sent);
+        self.writing.following.insert(sent.id);
+        match step {
             Step::Decide(item, command) => {
-                Some(self.decide_listed(item, command, Vec::new(), None, cx))
+                let given = self.decide_listed(item, command, Vec::new(), None, cx);
+                self.end_wish(sent.id, Some(given), cx);
             }
-            Step::Nothing => None,
-            Step::WaitForCopy => return self.call_for_letters(Utc::now() + COPY_ASKED),
+            Step::Close(case, seen) => self.close_answered(case, seen, sent, cx),
+            Step::Nothing => self.end_wish(sent.id, None, cx),
+            Step::WaitForCopy => {
+                self.writing.following.remove(&sent.id);
+                self.call_for_letters(Utc::now() + COPY_ASKED);
+            }
             Step::Impossible => {
-                let words = t!("outbox.no_reminder", subject = sent.subject);
-                self.notice = Some(Notice::error(words));
-                cx.notify();
-                None
+                self.tell(t!("outbox.no_reminder", subject = sent.subject), cx);
+                self.end_wish(sent.id, None, cx);
             }
-        };
-        let id = sent.id;
-        self.writing.following.insert(id);
+        }
+    }
+
+    /// Closes the case that a letter answered. Whatever joined it since the
+    /// letter was written has not been answered by it.
+    fn close_answered(
+        &mut self,
+        case: CaseId,
+        seen: Option<Seen>,
+        sent: &SentLetter,
+        cx: &mut Context<Self>,
+    ) {
+        let (id, subject) = (sent.id, sent.subject.clone());
+        let look = move |dispatch: &Dispatch| Ok(dispatch.seen(case)?);
+        self.write_down(look, cx, move |session, now, cx| {
+            let Some(now) = now else {
+                session.writing.following.remove(&id);
+                return;
+            };
+            let holds = now.is_some_and(|now| seen.is_some_and(|seen| seen.still_holds(now)));
+            let given = holds.then(|| {
+                let item = ReturnItem::Case(case);
+                session.decide_listed(item, Command::Done, Vec::new(), None, cx)
+            });
+            if now.is_some() && !holds {
+                session.tell(t!("outbox.case_has_news", subject = subject), cx);
+            }
+            session.end_wish(id, given, cx);
+        });
+    }
+
+    /// Nothing is left to do for the letter once `given` is written down.
+    fn end_wish(&mut self, id: OutgoingId, given: Option<Given>, cx: &mut Context<Self>) {
         let end = move |dispatch: &Dispatch| {
             let is_done = given.is_none_or(|given| given.stands());
             if is_done {
@@ -181,7 +137,7 @@ impl Session {
         }
         let (what, until) = match wish {
             FollowUp::Keep(_) => return Step::Nothing,
-            FollowUp::Close(case) => return Step::Decide(ReturnItem::Case(case), Command::Done),
+            FollowUp::Close(case, seen) => return Step::Close(case, seen),
             FollowUp::Settle(key) => {
                 let item = ReturnItem::Mail(key);
                 return match self.attention.unclear_entry(&item) {
@@ -217,6 +173,7 @@ impl Session {
 /// What a sent letter leads to.
 enum Step {
     Decide(ReturnItem, Command),
+    Close(CaseId, Option<Seen>),
     Nothing,
     /// Its copy among the sent mail has to be here first.
     WaitForCopy,
@@ -226,36 +183,3 @@ enum Step {
 
 /// The copy of a sent letter is looked for again after this time.
 const COPY_ASKED: TimeDelta = TimeDelta::seconds(30);
-
-#[cfg(test)]
-mod tests {
-    use letter_accounts::AccountId;
-
-    use super::*;
-
-    #[test]
-    fn a_wish_survives_the_outbox() {
-        let until = DateTime::from_timestamp(1_800_000_000, 0).expect("a date");
-        let key = MessageKey::gmail(AccountId::from_address("me:x@example.com"), 7);
-        let wait = |what| FollowUp::Wait { what, until };
-        for wish in [
-            FollowUp::Close(CaseId(12)),
-            FollowUp::Keep(CaseId(12)),
-            FollowUp::Settle(key.clone()),
-            wait(Waiting::Case(CaseId(12))),
-            wait(Waiting::Mail(key)),
-            wait(Waiting::Letter),
-        ] {
-            assert_eq!(FollowUp::read(&wish.written()), Some(wish));
-        }
-        assert!(FollowUp::read("wait:12").is_some(), "from an older version");
-        for strange in [
-            "remind:12",
-            "close",
-            "wait-mail:x:y",
-            "wait-letter:9999999999999999",
-        ] {
-            assert_eq!(FollowUp::read(strange), None);
-        }
-    }
-}

@@ -6,9 +6,9 @@ use gpui::Context;
 use letter_accounts::AccountId;
 use rust_i18n::t;
 
-use super::{Session, notices::Notice, writing::words_of_refusal};
+use super::{Session, writing::words_of_refusal};
 use crate::app::{
-    dispatch::{Couriers, Dispatch, DispatchEvent, Roads},
+    dispatch::{Couriers, DispatchEvent, Roads},
     triage::Errand,
 };
 
@@ -34,7 +34,7 @@ impl Session {
         inbox
     }
 
-    pub(super) fn hear_dispatch(&mut self, event: DispatchEvent, cx: &mut Context<Self>) {
+    pub(crate) fn hear_dispatch(&mut self, event: DispatchEvent, cx: &mut Context<Self>) {
         match event {
             DispatchEvent::Stepped(account) => {
                 self.note_halt(account, None);
@@ -51,11 +51,8 @@ impl Session {
                     return;
                 }
                 let words: Vec<_> = refusals.iter().map(words_of_refusal).collect();
-                self.notice = Some(Notice::error(words.join(" ")));
-                // On screen now. A program that ends before says it again.
-                let told: Vec<_> = refusals.iter().map(|refusal| refusal.job).collect();
-                let tell = move |dispatch: &Dispatch| Ok(dispatch.told_of(&told)?);
-                self.write_down(tell, cx, |_, _, _| {});
+                let refused = refusals.iter().map(|refusal| refusal.job).collect();
+                self.tell_of_refused(words.join(" "), refused, cx);
                 self.reload(cx);
                 self.reload_board(cx);
             }
@@ -74,7 +71,7 @@ impl Session {
                     }
                     if letter.is_open {
                         let words = t!("outbox.out_and_open", subject = letter.subject);
-                        self.notice = Some(Notice::error(words));
+                        self.tell(words, cx);
                     }
                     self.follow_up(&letter, cx);
                 }

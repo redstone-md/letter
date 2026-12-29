@@ -140,19 +140,19 @@ impl Session {
                 complete_stamps(&mut accounts);
                 session.accounts = accounts;
                 if let Some(fault) = fault {
-                    session.tell_trouble(FileTrouble::unreadable(&fault, true));
+                    session.tell_trouble(FileTrouble::unreadable(&fault, true), cx);
                 }
             }
             Err(error) => {
                 session.presence.are_accounts_unknown = true;
-                session.tell_trouble(FileTrouble::unreadable(&error, false));
+                session.tell_trouble(FileTrouble::unreadable(&error, false), cx);
             }
         }
         if let Some(problem) = session.themes.problems.first().cloned() {
-            session.warn_of_file(problem);
+            session.tell(problem, cx);
         }
         if session.services.store.was_rebuilt() {
-            session.warn_of_file(t!("notice.mail_rebuilt"));
+            session.tell(t!("notice.mail_rebuilt"), cx);
         }
         if session.accounts.is_empty() {
             session.page = Page::AddAccount;

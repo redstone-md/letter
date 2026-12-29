@@ -104,6 +104,7 @@ impl Session {
             .take_if(|letter| letter.id == id)
             .is_some()
         {
+            self.show_standing(cx);
             cx.notify();
         }
     }

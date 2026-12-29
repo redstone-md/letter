@@ -19,7 +19,7 @@ const LETTERS: &str = "Workspace && !TextField && !Sheet";
 const NO_FIELD: &str = LETTERS;
 /// The cursor stays in the field after an answer was sent, and the bar offers
 /// Undo with its key.
-const EMPTY_FIELD: &str = "Workspace && TextField && empty && !Sheet";
+const EMPTY_FIELD: &str = "TextField && empty && !Sheet";
 
 /// Calls `$bind` with every letter key and its action. A layout may need the
 /// same key by another name.

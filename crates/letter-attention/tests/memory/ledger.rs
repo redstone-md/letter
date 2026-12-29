@@ -13,6 +13,8 @@ pub struct Book {
     pub decisions: Mutex<Vec<Decision>>,
     pub organisations: Mutex<Vec<Organisation>>,
     pub objects: Mutex<Vec<OwnObject>>,
+    /// Letters that were written in Letter, by the case they answer.
+    pub answers: Mutex<Vec<(CaseId, String)>>,
 }
 
 impl Book {
@@ -71,6 +73,18 @@ impl Ledger for Book {
 
     fn case_of_invitation(&self, uid: &str) -> Result<Option<Case>, PortError> {
         Ok(self.find(|case| case.content.invitation.as_deref() == Some(uid)))
+    }
+
+    fn is_answered_here(
+        &self,
+        case: CaseId,
+        message_id: Option<&str>,
+        _: DateTime<Utc>,
+    ) -> Result<bool, PortError> {
+        let answers = self.answers.lock().expect("answers");
+        Ok(answers
+            .iter()
+            .any(|(answered, id)| *answered == case && Some(id.as_str()) == message_id))
     }
 
     fn cases(&self, state: CaseState, since: DateTime<Utc>) -> Result<Vec<Case>, PortError> {

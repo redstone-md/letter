@@ -7,11 +7,15 @@ use std::{
 
 use gpui::Context;
 use letter_attention::{CaseId, ReturnItem};
-use letter_mail::{MailError, MessageId, is_disk_full};
+use letter_mail::{JobId, MailError, MessageId, is_disk_full};
 use rust_i18n::t;
 
 use super::{Session, WayBack, trail::Trail};
-use crate::{app::triage::Fault, shared::errors::describe, workspace::Words};
+use crate::{
+    app::{dispatch::Dispatch, triage::Fault},
+    shared::errors::describe,
+    workspace::Words,
+};
 
 const NOTICE_TIME: Duration = Duration::from_secs(6);
 
@@ -70,11 +74,19 @@ pub struct Actions {
     steps: Trail<Step>,
     /// Tells a notice from a later one with the same words.
     number: usize,
-    /// Faults of files that the user did not close yet, the first one first.
-    of_files: VecDeque<String>,
+    /// What stands until the user closed it, the first one first.
+    standing: VecDeque<Standing>,
     /// Mails that a key opened lately, which marked them as read. Nobody takes
     /// that back with Undo, but typing does.
     opened: VecDeque<Opening>,
+}
+
+/// Something that the user has to know, whatever else is said meanwhile.
+struct Standing {
+    text: String,
+    /// Changes that a server refused. They count as told once this is on the
+    /// screen; a program that ends before says it again.
+    refused: Vec<JobId>,
 }
 
 struct Opening {
@@ -247,28 +259,54 @@ impl Session {
     }
 
     pub fn dismiss_notice(&mut self, cx: &mut Context<Self>) {
-        let unread = &mut self.actions.of_files;
+        let standing = &mut self.actions.standing;
         let shown = self.notice.take().map(|notice| notice.text);
-        if shown.is_some() && shown.as_ref() == unread.front() {
-            unread.pop_front();
+        if shown.is_some() && shown.as_ref() == standing.front().map(|it| &it.text) {
+            standing.pop_front();
         }
-        self.notice = unread.front().map(Notice::error);
+        self.show_standing(cx);
         cx.notify();
+    }
+
+    /// Shows what still waits to be read, unless something else is said.
+    pub(super) fn show_standing(&mut self, cx: &mut Context<Self>) {
+        if self.notice.is_some() || self.writing.recallable.is_some() {
+            return;
+        }
+        let Some(next) = self.actions.standing.front_mut() else {
+            return;
+        };
+        self.notice = Some(Notice::error(&next.text));
+        let refused = std::mem::take(&mut next.refused);
+        cx.notify();
+        if !refused.is_empty() {
+            let tell = move |dispatch: &Dispatch| Ok(dispatch.told_of(&refused)?);
+            self.write_down(tell, cx, |_, _, _| {});
+        }
+    }
+
+    /// Something happened that the user did not ask for just now. It stands
+    /// until the user closed it, and comes after what is said already.
+    pub(super) fn tell(&mut self, text: impl Into<String>, cx: &mut Context<Self>) {
+        self.tell_of_refused(text, Vec::new(), cx);
+    }
+
+    /// `tell` for changes that a server refused.
+    pub(super) fn tell_of_refused(
+        &mut self,
+        text: impl Into<String>,
+        refused: Vec<JobId>,
+        cx: &mut Context<Self>,
+    ) {
+        let text = text.into();
+        self.actions.standing.push_back(Standing { text, refused });
+        self.show_standing(cx);
     }
 
     /// What the notice waited for is there.
     pub(super) fn end_notice(&mut self, text: &str, cx: &mut Context<Self>) {
         if self.notice.as_ref().is_some_and(|it| it.text == text) {
             self.dismiss_notice(cx);
-        }
-    }
-
-    /// Something is wrong with a file. It stands until the user closed it, and
-    /// comes back after the notices of other things.
-    pub(super) fn warn_of_file(&mut self, text: impl Into<String>) {
-        self.actions.of_files.push_back(text.into());
-        if self.notice.is_none() {
-            self.notice = self.actions.of_files.front().map(Notice::error);
         }
     }
 

@@ -47,6 +47,10 @@ pub struct Posting {
     pub send_after: DateTime<Utc>,
     /// See `NewOutgoing::follow_up`.
     pub follow_up: Option<String>,
+    /// See `NewOutgoing::answers_case`.
+    pub answers_case: Option<i64>,
+    /// See `NewOutgoing::replaces_unclear`.
+    pub replaces_unclear: bool,
 }
 
 /// Sends mail from the outbox on the disk.
@@ -93,7 +97,13 @@ impl PostRoom {
             draft: posting.draft,
             send_after: posting.send_after,
             follow_up: posting.follow_up,
+            answers_case: posting.answers_case,
+            replaces_unclear: posting.replaces_unclear,
         };
+        if entry.replaces_unclear {
+            // How the message before ended may be known and not written down yet.
+            self.endings.write(self.log.as_ref(), None)?;
+        }
         let id = self.log.add(Utc::now(), &entry)?;
         if entry.draft.is_some() {
             let kept = self.log.outgoing(id)?;

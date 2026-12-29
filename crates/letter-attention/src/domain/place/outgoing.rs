@@ -40,13 +40,25 @@ pub(super) fn place(context: &Context, ledger: &dyn Ledger) -> Result<Decided, P
         && case.content.is_settled_by_mail()
         && !is_automatic(context)
         && goes_to(context, &case.content.party, ledger)?
-        && !was_opened_again(context, case.id, ledger)?;
+        && !was_opened_again(context, case.id, ledger)?
+        && !is_answered_here(context, case.id, ledger)?;
     if settles {
         update.close = Some(ClosedBy::You);
     }
     decided.case = joined.change(update);
     decided.reasons = vec![fact(Rule::Case, ReasonValue::JoinsCase)];
     Ok(decided)
+}
+
+/// The user said in Letter what becomes of the case, and that is carried out
+/// once the letter is out.
+fn is_answered_here(
+    context: &Context,
+    case: CaseId,
+    ledger: &dyn Ledger,
+) -> Result<bool, PortError> {
+    let message_id = context.evidence.content.message_id.as_deref();
+    ledger.is_answered_here(case, message_id, context.at)
 }
 
 /// The user took the end of the case back after this mail was written: the copy

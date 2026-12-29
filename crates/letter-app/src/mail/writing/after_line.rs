@@ -7,9 +7,9 @@ use letter_attention::{CaseId, MessageKey, ReturnItem, Rule};
 use rust_i18n::t;
 
 use crate::{
+    app::dispatch::PATIENCE,
     session::{
         Session,
-        attention::PATIENCE,
         writing::{AfterSending, FollowUp, Waiting},
     },
     shared::{
@@ -57,7 +57,7 @@ impl AfterLine {
         self.menu = None;
         self.until = in_working_days(PATIENCE);
         self.chosen = wish.map(|wish| match wish {
-            FollowUp::Close(_) | FollowUp::Settle(_) => AfterSending::Close,
+            FollowUp::Close(..) | FollowUp::Settle(_) => AfterSending::Close,
             FollowUp::Keep(_) => AfterSending::Keep,
             FollowUp::Wait { until, .. } => {
                 self.until = until;
@@ -155,7 +155,7 @@ impl AfterLine {
         match self.after(cx) {
             AfterSending::Keep => Some(FollowUp::Keep(self.case?.0)),
             AfterSending::Close => match self.case {
-                Some((case, _)) => Some(FollowUp::Close(case)),
+                Some((case, _)) => Some(FollowUp::Close(case, None)),
                 None => self.unclear(cx).map(FollowUp::Settle),
             },
             AfterSending::Wait => Some(FollowUp::Wait {

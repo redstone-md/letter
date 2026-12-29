@@ -45,6 +45,7 @@ CREATE TABLE outbox(
   recipients TEXT NOT NULL, blind_copies TEXT NOT NULL,     -- JSON
   draft INTEGER REFERENCES drafts(id) ON DELETE SET NULL,
   follow_up TEXT,
+  answers_case INTEGER,                         -- the case that its copy must not end
   state TEXT NOT NULL, send_after INTEGER NOT NULL,
   added_at INTEGER NOT NULL, ended_at INTEGER,
   attempts INTEGER NOT NULL DEFAULT 0, result TEXT,         -- JSON
@@ -53,6 +54,7 @@ CREATE TABLE outbox(
 -- A draft goes out once.
 CREATE UNIQUE INDEX outbox_draft ON outbox(draft) WHERE draft IS NOT NULL;
 CREATE INDEX outbox_state ON outbox(state, send_after);
+CREATE INDEX outbox_case ON outbox(answers_case) WHERE answers_case IS NOT NULL;
 CREATE INDEX outbox_unfiled ON outbox(id) WHERE state = 'sent' AND filing = 'waiting';
 
 -- A merge only fills merged_into, so that undoing it finds everything in place.

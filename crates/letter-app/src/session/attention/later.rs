@@ -7,12 +7,10 @@ use super::{
     board::BoardReader,
 };
 use crate::{
-    app::triage::Fault,
+    app::{dispatch::PATIENCE, triage::Fault},
     shared::calendar::{start_of, working_days_before},
 };
 
-/// A question may stay without an answer for so many working days.
-pub const PATIENCE: u32 = 3;
 /// Nobody expects an answer to older questions any more.
 const REACH: TimeDelta = TimeDelta::days(30);
 const READ: usize = 500;

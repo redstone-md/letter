@@ -25,10 +25,11 @@ use letter_mail::{
 };
 
 use super::Session;
+pub use crate::app::dispatch::{FollowUp, Waiting};
 use crate::app::dispatch::{SentLetter, is_unclear};
 
 pub use answering::Prepared;
-pub use follow_up::{AfterSending, FollowUp, Waiting};
+pub use follow_up::AfterSending;
 pub use forwarding::ForwardAs;
 pub use keeper::DraftKeeper;
 pub use letter::{Letter, LetterFile};

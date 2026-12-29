@@ -36,6 +36,12 @@ pub struct NewOutgoing {
     /// What the program has to do once it is out, such as closing a case. JSON
     /// that only the program reads.
     pub follow_up: Option<String>,
+    /// The case it answers, by its number. `follow_up` says what becomes of that
+    /// case, so the copy of this message must not end it.
+    pub answers_case: Option<i64>,
+    /// The user knows that the message before may have arrived and sends this one
+    /// in its place. The doubt stays with the draft.
+    pub replaces_unclear: bool,
 }
 
 impl NewOutgoing {

@@ -13,7 +13,9 @@ pub trait OutboxLog: Send + Sync {
     ///
     /// A draft has one entry, so that a key pressed twice sends one message.
     /// While nothing of it went out, the new text takes the place of the old one
-    /// under the same id. Once the server may have it, the entry stays as it is.
+    /// under the same id. Once the server may have it, the entry stays as it is,
+    /// unless the new one `replaces_unclear`: then it takes over the result as
+    /// well, so that nobody forgets that the old text may have arrived.
     fn add(&self, at: DateTime<Utc>, mail: &NewOutgoing) -> Result<OutgoingId, PortError>;
 
     /// Takes the oldest message whose time has come and makes it `Sending`, by
@@ -63,7 +65,8 @@ pub trait OutboxLog: Send + Sync {
 
     fn outgoing(&self, id: OutgoingId) -> Result<Option<Outgoing>, PortError>;
 
-    /// Everything that is not sent, the oldest first, without sources.
+    /// Everything that is not sent, the oldest first, without sources. An unclear
+    /// message whose draft was thrown away is left out until the draft is back.
     fn unsent(&self) -> Result<Vec<Outgoing>, PortError>;
 
     /// What was sent since a moment, the newest first, without its source.

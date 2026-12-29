@@ -123,3 +123,21 @@ fn my_reply_settles_a_question_but_not_a_stated_loss() {
         assert_eq!(world.case_of(mail).state, state);
     }
 }
+
+/// The user chose "keep it on Now". The copy in Sent knows nothing of that.
+#[test]
+fn an_answer_written_here_leaves_the_case_to_what_was_chosen() {
+    let world = World::new();
+    world.knows(MIRA, Standing::Proven, FRIEND);
+    let question = Mail::new(MIRA, hour(0), "Friday", "Does Friday suit you?");
+    world.deliver(&question);
+    let answer = Mail::sent(MIRA, hour(2), "Re: Friday").in_thread_of(&question);
+    let name = answer.content.message_id.clone().expect("a name");
+    let answers = &world.book.answers;
+    let case = world.case_of(&question).id;
+    answers.lock().expect("answers").push((case, name));
+    for _ in ["it comes", "it is judged again"] {
+        world.deliver(&answer);
+        assert_eq!(world.case_of(&question).state, CaseState::NeedsMe);
+    }
+}

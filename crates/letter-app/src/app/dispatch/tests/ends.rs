@@ -88,8 +88,18 @@ fn an_unclear_letter_stays_unclear_until_it_is_sent_again() {
     // Undo leads back to the doubt, also after another text was sent.
     bench.dispatch.set_aside(draft).expect("undone");
     let other = bench.send_again(draft, |draft| draft.body.push_str(" Thank you."));
-    assert_ne!(other, letter);
+    assert_eq!(other, letter);
+    let changed = bench.waiting(draft).content.mail.rfc_id;
+    assert_ne!(changed, first.content.mail.rfc_id);
     bench.dispatch.set_aside(draft).expect("undone");
+    assert_eq!(bench.waiting(draft).state, OutgoingState::Unclear);
+
+    // Nobody is asked about a draft in the bin, and its undo brings the doubt.
+    let drafts = &bench.dispatch.drafts;
+    drafts.close(draft);
+    drafts.discard(draft, Utc::now()).expect("thrown away");
+    assert!(bench.dispatch.unsent().expect("the outbox").is_empty());
+    assert!(drafts.restore(draft).expect("restored"));
     assert_eq!(bench.waiting(draft).state, OutgoingState::Unclear);
 }
 

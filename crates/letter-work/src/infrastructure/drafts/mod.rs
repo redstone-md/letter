@@ -201,12 +201,17 @@ impl DraftStore for WorkStore {
         settled: DateTime<Utc>,
         abandoned: DateTime<Utc>,
     ) -> Result<usize, PortError> {
+        const GONE: &str = "discarded_at < ?2 OR (discarded_at < ?1
+            AND NOT EXISTS(SELECT 1 FROM draft_copies WHERE draft = drafts.id))";
         self.write(|work| {
-            Ok(work.execute(
-                "DELETE FROM drafts WHERE discarded_at < ?2 OR (discarded_at < ?1
-                     AND NOT EXISTS(SELECT 1 FROM draft_copies WHERE draft = drafts.id))",
-                params![Time(settled), Time(abandoned)],
-            )?)
+            let dates = params![Time(settled), Time(abandoned)];
+            // Without its draft an unclear message would be asked about again.
+            let letters = format!(
+                "DELETE FROM outbox WHERE state = 'unclear'
+                     AND draft IN (SELECT id FROM drafts WHERE {GONE})"
+            );
+            work.execute(&letters, dates)?;
+            Ok(work.execute(&format!("DELETE FROM drafts WHERE {GONE}"), dates)?)
         })
     }
 }

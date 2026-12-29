@@ -93,6 +93,15 @@ impl Ledger for Supposed {
         self.work.case_of_invitation(uid)
     }
 
+    fn is_answered_here(
+        &self,
+        case: CaseId,
+        message_id: Option<&str>,
+        at: DateTime<Utc>,
+    ) -> Result<bool, PortError> {
+        self.work.is_answered_here(case, message_id, at)
+    }
+
     fn cases(&self, state: CaseState, since: DateTime<Utc>) -> Result<Vec<Case>, PortError> {
         self.work.cases(state, since)
     }

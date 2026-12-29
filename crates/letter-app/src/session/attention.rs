@@ -44,7 +44,7 @@ pub(crate) use board::BoardReader;
 pub(crate) use cases::due_time;
 pub use claim::Claim;
 pub use focus::RowPointed;
-pub use later::PATIENCE;
+pub(in crate::session) use taking_back::Given;
 
 /// The clock never waits longer, because a computer that slept wakes late.
 const LONGEST_WAIT: Duration = Duration::from_secs(15 * 60);
@@ -125,7 +125,8 @@ impl Session {
         board.leave_out(&self.attention.leaving);
         self.mark_found(&mut board);
         self.wait_for_change(&board, cx);
-        if !self.attention.is_read || *self.attention.board != board {
+        let is_awaited = self.attention.returning.is_some();
+        if !self.attention.is_read || is_awaited || *self.attention.board != board {
             let before = self.attention_items();
             self.withhold(&board);
             self.attention.board = Arc::new(board);

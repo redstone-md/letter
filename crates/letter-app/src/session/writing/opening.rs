@@ -92,9 +92,11 @@ impl Session {
     /// Throws a draft away, with the way back. Its letter does not go out.
     pub fn discard_draft(&mut self, id: DraftId, account: AccountId, cx: &mut Context<Self>) {
         let work = move |dispatch: &Dispatch| {
-            let unsent = dispatch.hold_back(id)?;
+            // The doubt about a letter that may have arrived waits with the
+            // draft, and comes back with it.
+            dispatch.set_aside(id)?;
             dispatch.drafts.discard(id, Utc::now())?;
-            Ok(unsent)
+            Ok(dispatch.unsent()?)
         };
         self.write_down(work, cx, move |session, unsent, cx| {
             let Some(unsent) = unsent else {
@@ -103,8 +105,15 @@ impl Session {
             session.writing.note(unsent);
             session.call_for_drafts(&account);
             session.inform_undoable(t!("drafts.discarded"), cx, move |session, cx| {
-                let work = move |dispatch: &Dispatch| Ok(dispatch.drafts.restore(id)?);
-                session.write_down(work, cx, move |session, is_back, cx| {
+                let work = move |dispatch: &Dispatch| {
+                    let is_back = dispatch.drafts.restore(id)?;
+                    Ok((is_back, dispatch.unsent()?))
+                };
+                session.write_down(work, cx, move |session, done, cx| {
+                    let (is_back, unsent) = done.unzip();
+                    if let Some(unsent) = unsent {
+                        session.writing.note(unsent);
+                    }
                     if is_back == Some(false) {
                         session.inform(t!("drafts.gone"), cx);
                     }
