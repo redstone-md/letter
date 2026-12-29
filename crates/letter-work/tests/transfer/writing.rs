@@ -2,8 +2,8 @@
 
 use letter_core::BulkMarks;
 use letter_mail::{
-    NewUnsubscribe, Newsletter, OutboxLog, SendPlan, SendResult, UnsubscribeLog, UnsubscribeResult,
-    UnsubscribeState,
+    AttachedFile, Draft, DraftStore, Filing, NewUnsubscribe, Newsletter, OutboxLog, SendPlan,
+    SendResult, ServerCopy, UnsubscribeLog, UnsubscribeResult, UnsubscribeState,
 };
 use letter_settings::{SavedReply, Settings};
 
@@ -72,6 +72,76 @@ fn a_letter_for_later_tells_its_time_and_waits_as_a_draft() {
     assert_eq!(queued.len(), 1);
     assert_eq!((queued[0].plan, queued[0].may_be_out), (Some(plan), false));
     assert_eq!(here.work.next_at().expect("a look"), None);
+}
+
+#[test]
+fn what_was_sent_over_there_is_never_filed_from_here() {
+    let there = Computer::new();
+    let mut letter = outgoing("out@example.com", hour(2));
+    letter.follow_up = None;
+    let id = OutboxLog::add(&there.work, hour(1), &letter).expect("a letter");
+    there.sent("out");
+    assert_eq!(there.work.unfiled().expect("a look").len(), 1);
+    there.export(&Settings::default());
+
+    let here = Computer::new();
+    here.import(&there, ALL);
+
+    assert!(here.work.unfiled().expect("a look").is_empty());
+    let sent = here.work.outgoing(id).expect("read").expect("a letter");
+    assert_eq!(sent.filing, Filing::Done);
+    assert!(sent.content.mail.raw.is_empty());
+}
+
+#[test]
+fn a_draft_that_says_more_than_one_here_comes_along() {
+    let words = |file: Option<&str>| Draft {
+        subject: "Offer".into(),
+        body: "Hello".into(),
+        files: file.into_iter().map(attached).collect(),
+        ..Draft::default()
+    };
+    let account = key(1).account().clone();
+    let (here, there) = (Computer::new(), Computer::new());
+    let write = |computer: &Computer, draft: &Draft| {
+        let id = computer.work.create(hour(1), &account, None, draft);
+        id.expect("a draft")
+    };
+    write(&here, &words(Some("old.pdf")));
+    let thrown_away = write(&here, &words(None));
+    here.work.discard(thrown_away, hour(2)).expect("discarded");
+    let own = write(&there, &words(Some("new.pdf")));
+    // An identical one waited to go out.
+    let waiting = write(&there, &words(None));
+    let mut letter = outgoing("waiting@example.com", hour(300));
+    letter.draft = Some(waiting);
+    OutboxLog::add(&there.work, hour(1), &letter).expect("a letter");
+    let copy = ServerCopy {
+        account: account.clone(),
+        rfc_id: "copy@example.com".into(),
+        folder: "INBOX".into(),
+        place: Some((7, 1)),
+        changed_at: hour(1),
+        digest: "none".into(),
+    };
+    there.work.save_copy(own, &copy).expect("a copy");
+    there.export(&Settings::default());
+
+    let added = here.import(&there, ALL).work;
+
+    assert_eq!((added.drafts, added.queued.len()), (2, 1));
+    let copies = here.work.copies().expect("read");
+    let copies: Vec<_> = copies.iter().flat_map(|draft| &draft.copies).collect();
+    assert_eq!(copies.len(), 1);
+    assert_eq!(copies[0].place, None, "no number from elsewhere is trusted");
+    assert_eq!(here.import(&there, ALL).work.drafts, 0);
+}
+
+fn attached(name: &str) -> AttachedFile {
+    AttachedFile {
+        name: name.into(),
+        data: name.into(),
+    }
 }
 
 #[test]

@@ -13,12 +13,23 @@ use crate::{
     infrastructure::{columns::Json, outbox::plan_from},
 };
 
-/// Neither a draft that stands here with the same words, also as a discarded
-/// one, nor a letter that this computer has in its own outbox.
+/// Neither a draft that stands here with the same words and files nor a letter
+/// that this computer has in its own outbox. A draft that was thrown away here
+/// counts as well, but not against a letter that was to go out.
 const IS_NEW: &str = "NOT EXISTS (SELECT 1 FROM main.drafts m
         WHERE m.subject = s.subject AND m.body = s.body AND m.account = s.account
             AND m.to_whom = s.to_whom AND m.cc = s.cc AND m.bcc = s.bcc
-            AND m.html IS s.html AND m.answers IS s.answers)
+            AND m.html IS s.html AND m.answers IS s.answers
+            AND m.original_kind IS s.original_kind AND m.original_name IS s.original_name
+            AND m.original_intro IS s.original_intro AND m.original_text IS s.original_text
+            AND m.original_html IS s.original_html
+            AND (m.discarded_at IS NULL
+                OR s.id NOT IN (SELECT draft FROM stage.queued))
+            AND (SELECT COUNT(*) FROM main.draft_files WHERE draft = m.id)
+                = (SELECT COUNT(*) FROM stage.draft_files WHERE draft = s.id)
+            AND NOT EXISTS (
+                SELECT role, name, data FROM stage.draft_files WHERE draft = s.id
+                EXCEPT SELECT role, name, data FROM main.draft_files WHERE draft = m.id))
     AND NOT EXISTS (SELECT 1 FROM stage.queued q JOIN main.outbox o ON o.rfc_id = q.rfc_id
         WHERE q.draft = s.id)";
 

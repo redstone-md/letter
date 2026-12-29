@@ -89,8 +89,12 @@ impl Letters<'_> {
             )?;
         }
         self.work.execute_batch(
+            // The other computer files the copy of what it sent. Neither that
+            // source nor the place of a draft may lead this one to a mailbox:
+            // a copy is found again by its Message-ID and its digest.
             "DELETE FROM outbox WHERE state <> 'sent';
-             UPDATE outbox SET follow_up = NULL;
+             UPDATE outbox SET follow_up = NULL, filing = 'done', raw = NULL;
+             UPDATE draft_copies SET uid_validity = NULL, uid = NULL;
              UPDATE steps SET state = 'cancelled' WHERE state IN ('prepared', 'waiting', 'sent');
              UPDATE jobs SET state = CASE WHEN done + refused + elsewhere + ambiguous > 0
                      THEN 'done' ELSE 'cancelled' END
