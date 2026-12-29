@@ -57,11 +57,12 @@ impl AccountForm {
             cx.notify();
         })
         .detach();
-        let mut field = |key: &str| cx.new(|cx| TextField::new(t!(key), cx).labelled());
+        let mut field = |key: &'static str| cx.new(|cx| TextField::new(key, cx).labelled());
         let (name, address) = (field("account.name"), field("account.address"));
         let (imap, smtp) = (field("account.imap"), field("account.smtp"));
         let client_id = field("sign_in.client_id");
-        let mut secret = |key: &str| cx.new(|cx| TextField::new(t!(key), cx).masked().labelled());
+        let mut secret =
+            |key: &'static str| cx.new(|cx| TextField::new(key, cx).masked().labelled());
         let client_secret = secret("sign_in.client_secret");
         let password = secret("account.password");
         for input in [

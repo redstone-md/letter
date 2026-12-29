@@ -12,6 +12,7 @@ use crate::{
     session::Mailbox,
     shared::{
         dates::DateLabel,
+        phrase::list,
         plural::{grouped, plural},
     },
 };
@@ -129,7 +130,7 @@ fn server_words(names: &ServerNames) -> String {
         .map(|(name, count)| format!("{name} ({count})"))
         .collect();
     let verdict = if !names.learnt.is_empty() {
-        t!("dry_run.server.trusted", names = names.learnt.join(", "))
+        t!("dry_run.server.trusted", names = list(&names.learnt))
     } else if names.writes_none {
         t!("dry_run.server.none")
     } else {

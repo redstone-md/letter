@@ -10,7 +10,6 @@ use std::collections::HashSet;
 use gpui::{App, Context, Entity, FocusHandle, Focusable, prelude::*};
 use letter_attention::CaseId;
 use letter_mail::{AnswerTo, MessageId, OutgoingId};
-use rust_i18n::t;
 
 use super::{
     AttachmentTray,
@@ -65,10 +64,10 @@ pub struct Answer {
 impl Answer {
     pub fn new(session: Entity<Session>, place: Place, cx: &mut Context<Self>) -> Self {
         let text = cx.new(|cx| match place {
-            Place::Reader => TextField::new(t!("mail.reply_placeholder"), cx)
+            Place::Reader => TextField::new("mail.reply_placeholder", cx)
                 .multiline(false)
                 .formatted(),
-            Place::Chat => TextField::new(t!("chat.placeholder"), cx)
+            Place::Chat => TextField::new("chat.placeholder", cx)
                 .multiline(true)
                 .formatted()
                 .frameless(),

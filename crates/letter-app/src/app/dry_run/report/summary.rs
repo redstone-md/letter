@@ -1,5 +1,6 @@
 //! What the reader learns first.
 
+use letter_language::Rules;
 use rust_i18n::t;
 
 use super::{
@@ -77,7 +78,7 @@ pub fn tiles(findings: &Findings) -> String {
             false,
         ),
         tile(
-            &cost::decimal(unclear.daily()),
+            &Rules::current().decimal(unclear.daily()),
             &t!("dry_run.tile.unclear"),
             &t!("dry_run.tile.goal", most = MOST_LINES, worst = worst),
             is_too_much,

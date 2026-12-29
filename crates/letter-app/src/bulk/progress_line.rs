@@ -16,6 +16,7 @@ use crate::{
     session::{Page, Session},
     shared::{
         palette::Palette,
+        phrase::colon,
         plural::plural,
         ui::{Button, IconName, TypeScale, dp, icon},
     },
@@ -150,7 +151,7 @@ fn of_job(
                 .flex_wrap()
                 .items_center()
                 .gap_x(dp(12.))
-                .child(div().child(format!("{name}: {progress}")))
+                .child(div().child(colon(&name, &progress)))
                 .child(bar(share(running), palette))
                 .children(note.map(|note| div().text_color(palette.muted).child(note))),
         )

@@ -127,5 +127,5 @@ examples/modules/     # модуль, который можно скопиров
 ## Лицензия
 
 Лицензия ещё не выбрана, поэтому все права защищены. Встроенный шрифт Onest
-распространяется по SIL Open Font License, иконки Lucide — по ISC. Числа слов для
+с греческими буквами из Inter распространяется по SIL Open Font License, иконки Lucide — по ISC. Числа слов для
 второго мнения взяты из моделей под [лицензией MIT](crates/letter-attention/tools/second_opinion/LICENSES.md).

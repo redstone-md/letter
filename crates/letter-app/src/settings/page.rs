@@ -21,6 +21,8 @@ pub struct SettingsPage {
     pub(super) ai_model: Entity<TextField>,
     pub(super) ai_key: Entity<TextField>,
     deciding: Entity<DecidingSection>,
+    /// Whether the list of languages is open.
+    pub(super) lists_languages: bool,
     notifications: Entity<NotificationSection>,
     start_date: Entity<StartDateRow>,
     of_areas: Vec<AnyView>,
@@ -46,9 +48,10 @@ impl SettingsPage {
             deciding: cx.new(|cx| DecidingSection::new(session.clone(), cx)),
             notifications: cx.new(|cx| NotificationSection::new(session.clone(), cx)),
             session,
-            ai_url: cx.new(|cx| TextField::new(t!("ai.base_url"), cx).with_text(&options.base_url)),
-            ai_model: cx.new(|cx| TextField::new(t!("ai.model"), cx).with_text(&options.model)),
-            ai_key: cx.new(|cx| TextField::new(t!("ai.key"), cx).masked()),
+            lists_languages: false,
+            ai_url: cx.new(|cx| TextField::new("ai.base_url", cx).with_text(&options.base_url)),
+            ai_model: cx.new(|cx| TextField::new("ai.model", cx).with_text(&options.model)),
+            ai_key: cx.new(|cx| TextField::new("ai.key", cx).masked()),
         }
     }
 

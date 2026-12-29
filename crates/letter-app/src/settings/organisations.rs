@@ -3,6 +3,7 @@
 
 use gpui::{Context, Div, Entity, SharedString, Window, div, prelude::*};
 use letter_attention::{Ledger as _, Organisation};
+use letter_language::Rules;
 use rust_i18n::t;
 
 use crate::{
@@ -10,6 +11,7 @@ use crate::{
     session::{Page, Session},
     shared::{
         palette::Palette,
+        phrase::colon,
         ui::{Segmented, Toggle, TypeScale, dp},
     },
 };
@@ -56,7 +58,8 @@ impl OrganisationList {
                     organisation.name = name.unwrap_or_else(|| organisation.name.clone());
                 }
             }
-            known.sort_by_key(|it| it.name.to_lowercase());
+            let rules = Rules::current();
+            known.sort_by(|one, other| rules.compare(&one.name, &other.name));
             Ok::<_, Fault>(known)
         });
         cx.spawn(async move |this, cx| {
@@ -133,7 +136,7 @@ impl OrganisationList {
             },
         );
         let name = SharedString::from(organisation.name.clone());
-        let label = format!("{}: {}", t!("notifications.may_wake"), organisation.name);
+        let label = colon(t!("notifications.may_wake"), &organisation.name);
         let wake = Toggle::new(("may-wake", index), label, organisation.may_wake, {
             let list = cx.entity();
             move |on, _, cx| list.update(cx, |list, cx| list.set_may_wake(index, on, cx))

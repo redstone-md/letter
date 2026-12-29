@@ -2,6 +2,7 @@
 
 mod appearance;
 mod deciding;
+mod language;
 mod modules;
 mod notifications;
 mod organisations;

@@ -17,6 +17,7 @@ use crate::{
     shared::{
         dates::DateLabel,
         due::span,
+        phrase::colon,
         plural::{grouped, plural},
     },
 };
@@ -208,7 +209,7 @@ impl Words {
 
 fn with_time(title: &str, time: Option<String>) -> String {
     match time {
-        Some(time) if !title.is_empty() => format!("{title}: {time}"),
+        Some(time) if !title.is_empty() => colon(title, time),
         Some(time) => time,
         None => title.to_owned(),
     }

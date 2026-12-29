@@ -1,36 +1,38 @@
-use rust_i18n::t;
+use std::borrow::Cow;
 
-/// Picks the text for a number: `key.one`, `key.few` or `key.many`.
-///
-/// Every language file holds all three. English repeats `many` under `few`.
-/// The text may contain `%{count}`.
+use letter_language::{Language, Rules};
+
+/// The text that a number takes: `key.one`, `key.few`, `key.other` and so on,
+/// as the CLDR names the forms of the language. `%{count}` holds the number.
 pub fn plural(key: &str, count: u64) -> String {
-    let form = form(&rust_i18n::locale(), count);
-    t!(format!("{key}.{form}"), count = grouped(count)).into_owned()
+    plural_with(key, count, &[])
 }
 
-fn form(locale: &str, count: u64) -> &'static str {
-    if locale != "ru" {
-        return if count == 1 { "one" } else { "many" };
+/// The same for a text with more places than `%{count}`.
+pub fn plural_with(key: &str, count: u64, places: &[(&str, &str)]) -> String {
+    let here = Language::current();
+    let text = form(here, key, count).or_else(|| form(Language::ENGLISH, key, count));
+    let mut names = vec!["count"];
+    let mut values = vec![grouped(count)];
+    for (name, value) in places {
+        names.push(name);
+        values.push((*value).to_owned());
     }
-    match (count % 10, count % 100) {
-        (1, rest) if rest != 11 => "one",
-        (2..=4, rest) if !(12..=14).contains(&rest) => "few",
-        _ => "many",
-    }
+    let text = text.unwrap_or_else(|| key.into());
+    rust_i18n::replace_patterns(&text, &names, &values)
 }
 
-/// 120341 becomes `120 341`, with a space that does not break.
+/// A language keeps its own words even when it lacks a rare form.
+fn form(language: Language, key: &str, count: u64) -> Option<Cow<'static, str>> {
+    let texts = crate::_rust_i18n_backend();
+    let forms = [language.rules().plural(count), "other", "many"];
+    let mut forms = forms.into_iter();
+    forms.find_map(|form| texts.translate(language.tag(), &format!("{key}.{form}")))
+}
+
+/// 120341 as the reader groups it: `120,341` or `120 341`.
 pub fn grouped(number: u64) -> String {
-    let digits = number.to_string();
-    let mut text = String::with_capacity(digits.len() + digits.len() / 3 * 2);
-    for (index, digit) in digits.chars().enumerate() {
-        if index > 0 && (digits.len() - index).is_multiple_of(3) {
-            text.push('\u{a0}');
-        }
-        text.push(digit);
-    }
-    text
+    Rules::current().number(number)
 }
 
 /// Words that begin a sentence.
@@ -38,23 +40,4 @@ pub fn capitalized(words: &str) -> String {
     let mut signs = words.chars();
     let first = signs.next().into_iter().flat_map(char::to_uppercase);
     first.chain(signs).collect()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn russian_has_three_forms_and_the_teens_take_the_last() {
-        let forms: Vec<_> = [1, 2, 5, 11, 12, 21, 22, 111, 114]
-            .map(|count| form("ru", count))
-            .to_vec();
-        assert_eq!(
-            forms,
-            [
-                "one", "few", "many", "many", "many", "one", "few", "many", "many"
-            ]
-        );
-        assert_eq!(grouped(1_120_341), "1\u{a0}120\u{a0}341");
-    }
 }

@@ -9,6 +9,7 @@ use crate::{
     bulk::{asking::Asked, plan::Plan},
     shared::{
         palette::Palette,
+        phrase::colon,
         plural::{grouped, plural},
         ui::{Button, Edge, IconName, TypeScale, dp, icon},
     },
@@ -163,7 +164,7 @@ impl PlanSheet {
         let count = asked.plan.as_ref().map_or(0, Plan::count);
         let label = match count {
             0 => asked.act.verb(),
-            count => format!("{}: {}", asked.act.verb(), grouped(count)),
+            count => colon(asked.act.verb(), grouped(count)),
         };
         section(Palette::of(cx))
             .py(dp(12.))
@@ -198,7 +199,7 @@ fn title(asked: &Asked) -> String {
         }
         _ => plural("list.of_mail", all),
     };
-    format!("{verb}: {count}")
+    colon(verb, count)
 }
 
 /// What the servers do, what needs nothing, and how to take it back.

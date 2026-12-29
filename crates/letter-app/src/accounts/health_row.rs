@@ -9,6 +9,7 @@ use crate::{
     session::Session,
     shared::{
         palette::Palette,
+        phrase::colon,
         ui::{IconName, TypeScale, dp, icon, inner_ring},
     },
 };
@@ -46,7 +47,7 @@ impl RenderOnce for HealthRow {
         div()
             .id(gpui::SharedString::from(self.account.address.clone()))
             .role(gpui::Role::Button)
-            .aria_label(format!("{}: {state}. {details}", self.account.address))
+            .aria_label(colon(&self.account.address, format!("{state}. {details}")))
             .aria_expanded(self.is_open)
             .min_h(dp(44.))
             .px(dp(24.))

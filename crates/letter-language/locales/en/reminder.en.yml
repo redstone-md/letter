@@ -1,0 +1,3 @@
+# Goes out as a mail, in the language of the conversation.
+reminder:
+  text: "Hello,\n\na short reminder of my mail below. Did you have time to look at it?"

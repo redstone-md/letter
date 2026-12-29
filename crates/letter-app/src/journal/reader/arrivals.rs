@@ -15,7 +15,7 @@ use crate::{
         entry::{By, Entry, Fate, Inside, Name, Sum},
         words::names,
     },
-    shared::plural::plural,
+    shared::{phrase::colon, plural::plural},
 };
 
 impl JournalReader {
@@ -65,7 +65,7 @@ impl JournalReader {
         }
         let entries = causes.into_iter().map(|(cause, mails)| {
             let senders = senders(&mails, outlines);
-            let detail = format!("{cause}: {senders}");
+            let detail = colon(&cause, senders);
             self.placed(Name::Quiet(cause), "journal.made_quiet", detail, &mails)
         });
         Ok(entries.collect())

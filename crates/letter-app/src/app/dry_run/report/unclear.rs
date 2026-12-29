@@ -3,17 +3,18 @@
 use std::collections::HashMap;
 
 use chrono::{Local, NaiveDate, NaiveTime, TimeZone};
+use letter_language::Rules;
 use rust_i18n::t;
 
 use super::{
     super::findings::{Day, UnclearMail, Undecided, reason_key},
     Detail, MOST_LINES,
     cases::reason_words,
-    cost::decimal,
     html::{escape, folded, foreign, head, number_head, section, table},
 };
 use crate::shared::{
     dates::DateLabel,
+    phrase::colon,
     plural::{grouped, plural},
 };
 
@@ -33,11 +34,7 @@ pub fn days(unclear: &Undecided, detail: Detail) -> String {
         let mails: Vec<_> = mails
             .filter(|mail| mail.at.with_timezone(&Local).date_naive() == day.date)
             .collect();
-        let title = format!(
-            "{}: {}",
-            label(day.date),
-            plural("health.messages", day.mails as u64)
-        );
+        let title = colon(label(day.date), plural("health.messages", day.mails as u64));
         lists.push_str(&folded(&title, &list(&mails, detail)));
     }
     if !lists.is_empty() {
@@ -151,7 +148,7 @@ pub fn sorts(unclear: &Undecided) -> String {
                 name = escape(&sort_name(sort.key())),
                 mails = grouped(share.mails as u64),
                 lines = grouped(share.lines as u64),
-                daily = decimal(share.lines as f64 / days),
+                daily = Rules::current().decimal(share.lines as f64 / days),
                 senders = senders(mails),
             )
         })

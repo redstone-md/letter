@@ -1,0 +1,3 @@
+# Goes out as a mail, in the language of the conversation.
+reminder:
+  text: "Dobrý den,\n\ndovoluji si připomenout svůj e-mail. Podařilo se Vám na něj podívat?"

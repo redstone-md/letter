@@ -12,7 +12,7 @@ use super::{
     APP_ID, APP_NAME, TrayState, Wish, Wishes,
     icon::{Envelope, SIZE},
 };
-use crate::shared::plural::plural;
+use crate::shared::{phrase::colon, plural::plural};
 
 const ENTRIES: [(&str, &str); 3] = [
     ("open", "tray.open"),
@@ -110,5 +110,5 @@ fn tooltip(state: &TrayState) -> String {
     } else if state.accounts_not_read > 0 {
         parts.push(plural("tray.not_read", state.accounts_not_read as u64));
     }
-    format!("{APP_NAME}: {}", parts.join(", "))
+    colon(APP_NAME, parts.join(", "))
 }

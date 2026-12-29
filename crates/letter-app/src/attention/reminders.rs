@@ -19,25 +19,26 @@ fn prepare(session: &mut Session, item: ReturnItem, cx: &mut Context<Session>) {
     };
     session.open_message(id, cx);
     let store = session.services.store.clone();
-    let reading = cx.background_spawn(async move { template(&store, id) });
+    let reading = cx.background_spawn(async move { language(&store, id) });
     cx.spawn(async move |this, cx| {
-        let text = t!(reading.await).into_owned();
+        let text = t!("reminder.text", locale = reading.await).into_owned();
         this.update(cx, |session, cx| session.prepare_answer(id, text, cx))
             .ok();
     })
     .detach();
 }
 
-/// Blocks on the store.
-fn template(store: &MailStore, id: MessageId) -> &'static str {
+/// Blocks on the store. English is understood where the language of the mail is
+/// unknown.
+fn language(store: &MailStore, id: MessageId) -> &'static str {
     let records = store.facts(id).inspect_err(|error| {
         tracing::warn!(%error, "the language of a mail cannot be read");
     });
     let facts = read_records(&records.unwrap_or_default()).facts;
     match facts.and_then(|facts| facts.text.language) {
-        Some(Language::Russian) => "reminder.russian",
-        Some(Language::Ukrainian) => "reminder.ukrainian",
-        Some(Language::Czech) => "reminder.czech",
-        _ => "reminder.english",
+        Some(Language::Russian) => "ru",
+        Some(Language::Ukrainian) => "uk",
+        Some(Language::Czech) => "cs",
+        _ => "en",
     }
 }

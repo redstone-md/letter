@@ -106,7 +106,7 @@ impl Action {
                     .flex_wrap()
                     .items_center()
                     .gap_x(dp(8.))
-                    .child(div().flex_auto().whitespace_nowrap().child(self.label))
+                    .child(div().flex_auto().min_w_0().child(self.label))
                     .children(self.note.map(|note| {
                         div()
                             .flex_none()

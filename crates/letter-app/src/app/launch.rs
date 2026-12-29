@@ -10,6 +10,7 @@ use gpui::{
     WindowHandle, WindowOptions, point, prelude::*, px, size,
 };
 use letter_core::{AppPaths, Loaded, TomlFile};
+use letter_language::{Language, system_language};
 use letter_settings::{Settings, ThemeCatalog};
 
 use super::{
@@ -27,9 +28,9 @@ use crate::{
 };
 
 /// Sample mail in one window, which nothing outlives.
-pub fn run_demo() -> anyhow::Result<()> {
+pub fn run_demo(language: Option<Language>) -> anyhow::Result<()> {
     let settings = Settings::default();
-    set_language(None);
+    set_language(language.map(Language::tag));
     let services = Arc::new(Services::demo(&settings)?);
     start(move |cx| {
         let session = cx.new(|cx| Session::new(services, settings, cx));
@@ -171,10 +172,8 @@ pub fn open_window(
 
 /// Uses the chosen language, or the system's when none is chosen.
 pub fn set_language(chosen: Option<&str>) {
-    let locale = chosen
-        .map(str::to_owned)
-        .or_else(sys_locale::get_locale)
-        .unwrap_or_default();
-    let language = if locale.starts_with("ru") { "ru" } else { "en" };
-    rust_i18n::set_locale(language);
+    let language = chosen.and_then(Language::from_tag);
+    let language = language.filter(|language| language.has_texts());
+    let language = language.unwrap_or_else(system_language);
+    rust_i18n::set_locale(language.tag());
 }

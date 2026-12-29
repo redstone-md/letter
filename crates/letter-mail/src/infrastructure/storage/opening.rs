@@ -13,7 +13,7 @@ use crate::domain::error::MailError;
 
 const SCHEMA: &str = include_str!("schema.sql");
 const TRIGGERS: &str = include_str!("triggers.sql");
-const SCHEMA_VERSION: i64 = 11;
+const SCHEMA_VERSION: i64 = 12;
 /// The cache is the largest part of the memory that a store holds. The log grows
 /// to 32 MB before it is written into the file, so that a page which changes
 /// again and again is written there once.

@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use chrono::NaiveDate;
 use letter_accounts::AccountId;
 use letter_attention::MessageKey;
-use letter_core::Place;
+use letter_core::{Place, fold};
 use letter_mail::{
     Chat, Drafts, ListFilter, ListedDraft, MailFolder, MailScope, MailStore, Message, MessageId,
     SearchQuery,
@@ -131,11 +131,9 @@ impl Request {
         let mut chats = Vec::new();
         // Only the list on screen is read; switching modes reloads.
         if self.key.mode == MailMode::Messenger {
-            let query = self.query.to_lowercase();
+            let query = fold(&self.query);
             chats = store.chats(self.account.as_ref(), CHAT_LIMIT)?;
-            chats.retain(|chat| {
-                chat.title.to_lowercase().contains(&query) || chat.key.contains(&query)
-            });
+            chats.retain(|chat| fold(&chat.title).contains(&*query) || chat.key.contains(&*query));
         }
         let folders = store.folders(None)?;
         Ok(Snapshot {

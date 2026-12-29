@@ -17,6 +17,8 @@ mod settings;
 mod shared;
 mod workspace;
 
-rust_i18n::i18n!("locales", fallback = "en");
+// The texts are in letter-language. A new file in `locales` counts, too, until
+// it is moved there.
+rust_i18n::i18n!("locales", fallback = "en", backend = letter_language::Texts);
 
 pub use entrance::{console, window};

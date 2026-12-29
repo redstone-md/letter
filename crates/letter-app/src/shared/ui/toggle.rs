@@ -116,11 +116,16 @@ impl RenderOnce for Segmented {
             .relative()
             .flex()
             .gap(px(2.))
-            .on_children_prepainted(move |bounds, _, cx| {
+            .on_children_prepainted(move |bounds, window, cx| {
                 if *measured.read(cx) != bounds {
-                    measured.update(cx, |measured, cx| {
-                        *measured = bounds;
-                        cx.notify();
+                    // A change while a frame is drawn does not ask for another
+                    // one, and labels change with the language.
+                    let measured = measured.clone();
+                    window.on_next_frame(move |_, cx| {
+                        measured.update(cx, |measured, cx| {
+                            *measured = bounds;
+                            cx.notify();
+                        });
                     });
                 }
             })
