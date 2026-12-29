@@ -7,6 +7,7 @@ use letter_settings::Settings;
 
 mod acts;
 mod letters;
+mod room;
 mod unclear;
 
 use super::{Workspace, key_guard::BURST};

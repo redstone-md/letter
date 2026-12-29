@@ -15,11 +15,27 @@ use crate::{
     shared::{
         palette::Palette,
         plural::{grouped, plural},
-        ui::{IconName, TypeScale, dp, icon, inner_ring},
+        ui::{
+            IconName, Ruler, TOOLTIP_DELAY, Tooltip, TypeScale, dp, icon, inner_ring, watch_width,
+            wordy,
+        },
     },
 };
 
 const HEIGHT: f32 = 52.;
+/// Size of the words, and of the keys and notes.
+const TEXT: f32 = 14.;
+const NOTE: f32 = 12.;
+/// A button that shows its sign, and the gap behind it.
+const SIGN: f32 = 36.;
+/// The gap between the sign, the words and the key of a button.
+const GAP: f32 = 8.;
+/// The edges of the bar, the air around the count, and the button that closes
+/// it.
+const AROUND: f32 = 104.;
+/// The longest offer to take everything that is alike, and the air around it.
+const LONGEST_OFFER: f32 = 280.;
+const OFFER: f32 = 26.;
 const RISING: Duration = Duration::from_millis(120);
 
 /// What a button of the bar does.
@@ -62,7 +78,7 @@ impl ListPane {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
-        let bar = self.bar(cx);
+        let bar = self.bar(window, cx);
         if bar.is_none() || window.last_input_was_keyboard() {
             self.is_bar_moving = false;
         } else if !self.has_bar {
@@ -74,42 +90,25 @@ impl ListPane {
             return Some(bar.into_any_element());
         }
         let rise = Animation::new(RISING).with_easing(ease_out_quint());
-        let bar = bar.relative().with_animation("rise", rise, |bar, phase| {
+        let bar = bar.with_animation("rise", rise, |bar, phase| {
             bar.top(px(12. * (1. - phase))).opacity(phase)
         });
         Some(bar.into_any_element())
     }
 
-    fn bar(&self, cx: &Context<Self>) -> Option<Div> {
+    fn bar(&self, window: &Window, cx: &Context<Self>) -> Option<Div> {
         let session = self.session.read(cx);
         let (count, beyond) = session.ticked_count()?;
         let palette = Palette::of(cx);
-        let has_words = session.is_wide();
-        // Without room the keys and the count of hidden rows go first.
-        let is_roomy = has_words && !session.is_cramped;
-        let beyond = (beyond > 0 && is_roomy).then(|| {
-            div()
-                .pr(dp(10.))
-                .text_color(palette.bulk_muted)
-                .child(plural("list.many.beyond", beyond as u64))
-        });
-        let alike = session.alike().filter(|_| has_words).map(|alike| {
-            let count = grouped(alike.ids.len() as u64);
-            let words = t!("list.many.alike", name = alike.name, count = count);
-            self.button(
-                "alike",
-                None,
-                words.into_owned(),
-                None,
-                Session::select_alike,
-                cx,
-            )
-            .bg(palette.on_bulk.opacity(0.14))
-            .max_w(dp(280.))
-            .mr(dp(6.))
-        });
+        let count = t!("list.many.selected", count = grouped(count as u64)).into_owned();
+        let beyond = (beyond > 0).then(|| plural("list.many.beyond", beyond as u64));
         // Beside an open mail the count needs the room; the keys still work.
-        let is_shown = |name: &str| has_words || !matches!(name, "act.later" | "act.spam");
+        let is_wide = session.is_wide();
+        let alike = session.alike().filter(|_| is_wide).map(|alike| {
+            let count = grouped(alike.ids.len() as u64);
+            t!("list.many.alike", name = alike.name, count = count).into_owned()
+        });
+        let is_shown = |name: &str| is_wide || !matches!(name, "act.later" | "act.spam");
         let acts = ACTS.into_iter().filter(|(_, name, ..)| is_shown(name));
         let acts = acts.map(|(symbol, name, key, act)| {
             let name = match name {
@@ -117,21 +116,77 @@ impl ListPane {
                 "act.spam" if session.is_ticked_spam() => "act.not_spam",
                 name => name,
             };
-            let words = t!(name).into_owned();
-            let label = if has_words { words } else { String::new() };
-            let key = is_roomy.then_some(key);
-            self.button(name, Some(symbol), label, key, act, cx)
-                .aria_label(t!(name).into_owned())
+            (symbol, name, t!(name).into_owned(), key, act)
         });
-        let count = grouped(count as u64);
+        let acts: Vec<_> = acts.collect();
+
+        // Without room the keys and the count of hidden rows go first, then
+        // the words, from the last button on. Every sign stays.
+        let ruler = Ruler::new(window);
+        let offer = alike.as_deref().map_or(px(0.), |words| {
+            let words = ruler.words(words, TEXT).min(ruler.dp(LONGEST_OFFER));
+            words + ruler.dp(OFFER)
+        });
+        let signs = ruler.dp(AROUND + SIGN * acts.len() as f32);
+        let room = self.width.unwrap_or_default() - signs - ruler.words(&count, TEXT) - offer;
+        let words = acts
+            .iter()
+            .map(|(_, _, words, ..)| ruler.words(words, TEXT) + ruler.dp(GAP));
+        let words: Vec<_> = words.collect();
+        let extras = acts
+            .iter()
+            .map(|(.., key, _)| ruler.words(key, NOTE) + ruler.dp(GAP));
+        let extras = extras.chain(
+            beyond
+                .iter()
+                .map(|it| ruler.words(it, NOTE) + ruler.dp(10.)),
+        );
+        let whole = words
+            .iter()
+            .copied()
+            .chain(extras)
+            .fold(px(0.), |sum, it| sum + it);
+        let is_roomy = is_wide && whole <= room;
+        let wordy = if is_wide { wordy(room, words) } else { 0 };
+
+        let acts = acts.into_iter().enumerate();
+        let acts = acts.map(|(index, (symbol, name, words, key, act))| {
+            let label = if index < wordy {
+                words.clone()
+            } else {
+                String::new()
+            };
+            let shown = is_roomy.then_some(key);
+            self.button(name, Some(symbol), label, shown, act, cx)
+                .aria_label(words.clone())
+                .when(index >= wordy, |this| {
+                    this.tooltip_show_delay(TOOLTIP_DELAY)
+                        .tooltip(Tooltip::of(words, Some(key.into())))
+                })
+        });
+        let alike = alike.map(|words| {
+            self.button("alike", None, words, None, Session::select_alike, cx)
+                .bg(palette.on_bulk.opacity(0.14))
+                .max_w(dp(LONGEST_OFFER))
+                .flex_shrink(1.)
+                .min_w_0()
+                .mr(dp(6.))
+        });
+        let beyond = beyond.filter(|_| is_roomy).map(|words| {
+            div()
+                .pr(dp(10.))
+                .text_color(palette.bulk_muted)
+                .child(words)
+        });
         Some(
             bar(palette)
+                .child(watch_width(&cx.entity(), |this| &mut this.width))
                 .child(
                     div()
                         .pl(dp(12.))
                         .pr(dp(10.))
                         .font_weight(gpui::FontWeight::SEMIBOLD)
-                        .child(t!("list.many.selected", count = count).into_owned()),
+                        .child(count),
                 )
                 .children(beyond)
                 .children(alike)
@@ -164,6 +219,7 @@ impl ListPane {
         let session = self.session.clone();
         div()
             .id(id)
+            .debug_selector(|| id.to_owned())
             .role(gpui::Role::Button)
             .aria_label(SharedString::from(label.clone()))
             .h(dp(36.))
@@ -189,6 +245,7 @@ impl ListPane {
 
 fn bar(palette: Palette) -> Div {
     div()
+        .relative()
         .h(dp(HEIGHT))
         .px(dp(12.))
         .flex()

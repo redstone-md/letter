@@ -1,9 +1,11 @@
-use gpui::{AnyElement, App, Context, Div, SharedString, Window, div, prelude::*, px};
+use gpui::{App, Context, Div, SharedString, Window, div, prelude::*, px};
 use letter_mail::{FolderRole, Message};
 use rust_i18n::t;
 
 mod room;
+mod tool;
 
+use self::tool::Tool;
 use super::{Reader, module_actions};
 use crate::{
     accounts::account_stamp,
@@ -11,7 +13,7 @@ use crate::{
     shared::{
         palette::Palette,
         plural::grouped,
-        ui::{Button, IconButton, IconName, TypeScale, dp},
+        ui::{IconButton, IconName, TypeScale, dp},
     },
 };
 
@@ -30,8 +32,6 @@ impl Reader {
     ) -> Div {
         let session = self.session.read(cx);
         let is_spam = session.is_among_spam();
-        let is_open = session.can_finish();
-        let is_unclear = session.attention.unclear_row(&message.key).is_some();
         let back = self.back_label(cx);
         let act = |change: fn(&mut Session, &mut Context<Session>)| {
             cx.listener(move |this: &mut Self, _: &gpui::ClickEvent, _, cx| {
@@ -43,10 +43,11 @@ impl Reader {
         } else {
             IconButton::new("spam", IconName::Spam, t!("action.spam"))
         };
-        let has_words = self.fits_words(message, window, cx);
-        let tool = |id, icon, label: std::borrow::Cow<'_, str>, key| {
-            Tool::new(id, icon, &label, key, has_words)
-        };
+        let tools = self.tools(message, cx);
+        let labels: Vec<_> = tools.iter().map(|tool| tool.label.as_str()).collect();
+        let wordy = self.wordy_tools(&labels, message, window, cx);
+        let tools = tools.into_iter().enumerate();
+        let tools = tools.map(|(index, tool)| tool.draw(index < wordy));
         let actions = div()
             .flex_1()
             .min_w_0()
@@ -54,53 +55,7 @@ impl Reader {
             .flex()
             .items_center()
             .gap(dp(4.))
-            .child(
-                tool("toolbar-reply", IconName::Reply, t!("letter.reply"), "R")
-                    .on_click(cx.listener(|this, _, window, cx| this.focus_reply(window, cx))),
-            )
-            .child(
-                tool(
-                    "toolbar-forward",
-                    IconName::Forward,
-                    t!("letter.forward"),
-                    "F",
-                )
-                .on_click(cx.listener(|this, _, _, cx| this.forward_current(ForwardAs::Text, cx))),
-            )
-            .child(
-                tool("archive", IconName::Archive, t!("action.archive"), "E").on_click(act(
-                    |session, cx| {
-                        session.move_current(FolderRole::Archive, cx);
-                    },
-                )),
-            )
-            .when(is_open, |this| {
-                this.child(
-                    tool("toolbar-done", IconName::Check, t!("act.done"), "D")
-                        .on_click(act(Session::finish_current)),
-                )
-            })
-            .when(is_unclear, |this| {
-                this.child(
-                    tool("needs-me", IconName::Bookmark, t!("act.needs_me"), "N")
-                        .on_click(act(Session::raise_current)),
-                )
-                .child(
-                    tool("visible", IconName::Eye, t!("act.stay_visible"), "S")
-                        .on_click(act(Session::keep_current_visible)),
-                )
-            })
-            .child(
-                tool("later", IconName::Clock, t!("act.later"), "L").on_click(act(
-                    |session, cx| {
-                        session.ask_about_current(Asking::UntilWhen, cx);
-                    },
-                )),
-            )
-            .child(
-                tool("why", IconName::Info, t!("act.why"), "W")
-                    .on_click(act(Session::explain_current)),
-            )
+            .children(tools)
             .child(spam.key("B").on_click(act(Session::judge_current)))
             .child(
                 IconButton::new("delete", IconName::Trash, t!("action.delete"))
@@ -152,6 +107,68 @@ impl Reader {
             .child(separator(cx))
             .child(actions)
             .child(ends)
+    }
+
+    /// What can say its name where there is room, the usual ones first.
+    fn tools(&self, message: &Message, cx: &Context<Self>) -> Vec<Tool> {
+        let session = self.session.read(cx);
+        let tool =
+            |icon, name: &'static str, key, act: fn(&mut Self, &mut Window, &mut Context<Self>)| {
+                Tool {
+                    name,
+                    icon,
+                    label: t!(name).into_owned(),
+                    key,
+                    act: Box::new(cx.listener(move |this, _, window, cx| act(this, window, cx))),
+                }
+            };
+        let mut tools = vec![
+            tool(IconName::Reply, "letter.reply", "R", |this, window, cx| {
+                this.focus_reply(window, cx)
+            }),
+            tool(IconName::Forward, "letter.forward", "F", |this, _, cx| {
+                this.forward_current(ForwardAs::Text, cx);
+            }),
+            tool(IconName::Archive, "action.archive", "E", |this, _, cx| {
+                let archive = |session: &mut Session, cx: &mut Context<Session>| {
+                    session.move_current(FolderRole::Archive, cx);
+                };
+                this.session.update(cx, archive);
+            }),
+        ];
+        if session.can_finish() {
+            tools.push(tool(IconName::Check, "act.done", "D", |this, _, cx| {
+                this.session.update(cx, Session::finish_current);
+            }));
+        }
+        if session.attention.unclear_row(&message.key).is_some() {
+            tools.push(tool(
+                IconName::Bookmark,
+                "act.needs_me",
+                "N",
+                |this, _, cx| {
+                    this.session.update(cx, Session::raise_current);
+                },
+            ));
+            tools.push(tool(
+                IconName::Eye,
+                "act.stay_visible",
+                "S",
+                |this, _, cx| {
+                    this.session.update(cx, Session::keep_current_visible);
+                },
+            ));
+        }
+        tools.push(tool(IconName::Clock, "act.later", "L", |this, _, cx| {
+            let ask = |session: &mut Session, cx: &mut Context<Session>| {
+                session.ask_about_current(Asking::UntilWhen, cx);
+            };
+            this.session.update(cx, ask);
+        }));
+        tools.push(tool(IconName::Info, "act.why", "W", |this, _, cx| {
+            this.session.update(cx, Session::explain_current);
+        }));
+        tools
     }
 
     /// The page that an open mail lies on.
@@ -216,39 +233,6 @@ impl Reader {
                     this.child(div().max_w(dp(LONGEST_ADDRESS)).truncate().child(address))
                 }),
         )
-    }
-}
-
-/// The same action as a sign or in words.
-enum Tool {
-    Icon(IconButton),
-    Words(Button),
-}
-
-impl Tool {
-    fn new(
-        id: &'static str,
-        icon: IconName,
-        label: &str,
-        key: &'static str,
-        has_words: bool,
-    ) -> Self {
-        if has_words {
-            let button = Button::new(id, label.to_owned()).icon(icon).key(key);
-            Self::Words(button.small().quiet())
-        } else {
-            Self::Icon(IconButton::new(id, icon, label.to_owned()).key(key))
-        }
-    }
-
-    fn on_click(
-        self,
-        act: impl Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static,
-    ) -> AnyElement {
-        match self {
-            Self::Icon(button) => button.on_click(act).into_any_element(),
-            Self::Words(button) => button.on_click(act).into_any_element(),
-        }
     }
 }
 

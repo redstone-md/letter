@@ -1,7 +1,7 @@
 //! The open thread with its card: beside the text where there is room, above
 //! it elsewhere.
 
-use gpui::{AnyElement, Context, Div, Pixels, SharedString, Window, canvas, div, prelude::*};
+use gpui::{AnyElement, Context, Div, Pixels, SharedString, Window, div, prelude::*};
 use letter_core::TextPart;
 use letter_mail::Message;
 use rust_i18n::t;
@@ -13,7 +13,7 @@ use super::{
     reader::COLUMN,
     signs::Signs,
 };
-use crate::shared::ui::{IconName, TypeScale, dp, empty_state};
+use crate::shared::ui::{IconName, TypeScale, dp, empty_state, watch_width};
 
 /// From this width on the card stands beside the text.
 const ROOMY: f32 = 820.;
@@ -87,29 +87,6 @@ impl Reader {
             window.viewport_size().width - dp(beside).to_pixels(rem)
         };
         self.width.unwrap_or_else(assumed) >= dp(ROOMY).to_pixels(rem)
-    }
-
-    fn measure(cx: &Context<Self>) -> impl IntoElement + use<> {
-        let reader = cx.entity().downgrade();
-        canvas(
-            move |bounds, window, cx| {
-                let width = bounds.size.width;
-                let is_new = reader.read_with(cx, |this, _| this.width != Some(width));
-                if is_new.unwrap_or_default() {
-                    window.on_next_frame(move |_, cx| {
-                        let note = |this: &mut Self, cx: &mut Context<Self>| {
-                            this.width = Some(width);
-                            cx.notify();
-                        };
-                        reader.update(cx, note).ok();
-                    });
-                }
-            },
-            |_, (), _, _| {},
-        )
-        .absolute()
-        .inset_0()
-        .size_full()
     }
 
     fn title(&self, selected: &Message, cx: &Context<Self>) -> Div {
@@ -252,7 +229,7 @@ impl Render for Reader {
             .flex()
             .flex_col()
             .type_body()
-            .child(Self::measure(cx))
+            .child(watch_width(&cx.entity(), |this| &mut this.width))
             .child(self.toolbar(&selected, window, cx))
             .children(module_panel(&self.session, cx))
             .child(page)
