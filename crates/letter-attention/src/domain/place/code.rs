@@ -28,6 +28,15 @@ static LEADING: LazyLock<Regex> = LazyLock::new(|| {
 
 const NUMBER: &str = r"\b(?P<number>\d{4,8}|\d{3}[ -]\d{3})\b";
 
+static ANY_NUMBER: LazyLock<Regex> = LazyLock::new(|| compile(NUMBER));
+
+/// Every code is named by one of these words. The long patterns are slow with
+/// the words of all languages, so they read only a text that has one.
+static ANY_NAME: LazyLock<Regex> = LazyLock::new(|| {
+    let (code, whole) = (any(|words| &words.code), any(|words| &words.whole));
+    compile(&format!("{code}|{whole}"))
+});
+
 /// The number is a price, an amount or something else that is counted.
 pub(super) static COUNTED: LazyLock<Regex> = LazyLock::new(|| {
     compile(
@@ -78,6 +87,9 @@ pub(super) fn stands_in(text: &str) -> bool {
 /// The code to sign in or confirm with that a text brings, as it is written
 /// there.
 pub fn one_time_code(text: &str) -> Option<&str> {
+    if !ANY_NUMBER.is_match(text) || !ANY_NAME.is_match(text) {
+        return None;
+    }
     [&*NAMED, &*LEADING].into_iter().find_map(|pattern| {
         pattern.captures_iter(text).find_map(|found| {
             let (whole, number) = (found.get(0)?, found.name("number")?);
@@ -97,7 +109,15 @@ pub(super) fn is_year(number: &str) -> bool {
 
 /// Builds the patterns, which takes longer than reading a mail.
 pub(crate) fn prepare() {
-    for pattern in [&NAMED, &LEADING, &COUNTED, &OTHER_CODE, &AUTHORISES] {
+    for pattern in [
+        &NAMED,
+        &LEADING,
+        &ANY_NUMBER,
+        &ANY_NAME,
+        &COUNTED,
+        &OTHER_CODE,
+        &AUTHORISES,
+    ] {
         LazyLock::force(pattern);
     }
 }
