@@ -149,6 +149,10 @@ None of 121 important mails left sight. The German rows grew with five decisions
 because 197 notices such as "56 lines removed" and "412 files deleted" are no longer cases, and
 193 alerts are gone with them.
 
+A [blind proof](languages.md#blind-proof-of-what-may-leave-unclear) in all 39 languages lost no more
+important mail than before, 0 of 614 in these 35 when nobody decides and 4 with five decisions a
+day. It says little about the routine: only one of its mails left Unclear by it.
+
 ## How good it is
 
 Measured on invented mail, playing weeks to months of mailboxes. Each figure

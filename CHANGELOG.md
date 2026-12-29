@@ -54,7 +54,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Mail is read in 39 European languages. In all of them cases and dates are found. Only in
   English, Russian, Ukrainian and Czech may ordinary mail leave Unclear; in the other 35 it
   stays there, because their word lists miss important mail in unusual words, unless a known
-  sender writes the same again and again and it never mattered.
+  sender writes the same again and again and it never mattered. A blind proof in all 39
+  languages found no important mail lost that was not lost before.
 - "412 old files were deleted" is no loss any more, a delivery to expect is no request, and
   the code of a parcel locker no longer rings like one for signing in.
 - When a person you know writes something that only the second opinion finds important, and

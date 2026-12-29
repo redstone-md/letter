@@ -8,7 +8,7 @@ in [`words/README.md`](../crates/letter-attention/words/README.md).
 | `trust` | Languages | Effect |
 |---|---|---|
 | `full` | en, ru, uk, cs | mail in which the pack finds nothing may be ordinary |
-| `partial` | the other 35 | the pack raises mail and reads dates; the rest stays in Unclear unless [its sender writes it all the time](attention.md#languages-with-a-partial-word-list) |
+| `partial` | the other 35 | the pack raises mail and reads dates; the rest stays in Unclear unless [its sender writes it all the time](attention.md#languages-with-a-partial-word-list), see the [blind proof](#blind-proof-of-what-may-leave-unclear) |
 
 A mail counts as understood only when all that its sender wrote is in languages
 with a full pack. One sentence or a subject in another language, a text too short to
@@ -208,6 +208,135 @@ another day, 1 more without a day, and 3 fewer invented ones: 507 / 155 / 138 / 
 as they were, 501 / 161 / 138 / 112 with full packs. In hr, is, nb, ro and sv one date moves
 from another day to right, in de, gl and lb one from invented to right, in it one mail joins
 those without a day. No decision changes.
+
+## Blind proof of what may leave Unclear
+
+Played once on 2026-12-29 with commit `b69a5dc`, frozen before, against `f2c0574`, the packs
+before. For each of the 39 languages there are 90 invented mails of one user in 37 to 40
+days: 16 to 18 are important, 72 ordinary, up to two may stand in Unclear. Nobody who
+changed a rule or a word had seen them. Each language was played in the order of time with the
+small reader on, twice: nobody decides, and the user decides five rows a day. Two runs gave the
+same output, byte by byte.
+
+**Result.** No language loses more important mail than before; the same mails are lost by both.
+So no trust was changed: en, ru, uk and cs stay `full`, the 35 others keep `partial` with [the
+routine of a sender](attention.md#languages-with-a-partial-word-list). But the proof hardly tested
+that routine: **one** ordinary mail of 2,520 left Unclear by it. Noise in Unclear is what it was.
+
+"a -> b" is before and now; one number means both. *Lost* is out of Needs me and Unclear when it
+came, nobody decides / five decisions. *Bound* is the share in % that the true loss may still have
+(one-sided, 95 %), for the worse of the two. *Late* is after the 14th day. *Dates*: right / another
+day / none found / invented by a case. *Notices* are mails that a notification spoke of,
+*of noise* those that asked for an alert of their own and are ordinary. The last five columns
+are for the run in which nobody decides.
+
+| | Important | Lost | Bound | In Needs me | Ordinary | In Unclear | ... with decisions | Late | Late in Unclear | ... with decisions | False cases | Dates | Notices | ... of noise |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| be | 17 | 0 / 0 | 16.2 | 5 | 72 | 71 | 63 | 47 | 46 | 39 | 1 | 6 / 1 / 0 / 3 | 5 | 1 |
+| bg | 17 | 0 / 0 | 16.2 | 4 | 72 | 67 | 57 | 51 | 48 | 39 | 5 | 6 / 0 / 3 / 1 | 2 -> 4 | 0 -> 1 |
+| bs | 18 | 0 / 0 | 15.3 | 9 | 72 | 69 | 62 | 50 | 48 | 42 | 3 | 6 / 2 / 0 / 2 | 6 -> 7 | 1 -> 2 |
+| ca | 18 | 0 / 0 | 15.3 | 6 | 72 | 68 | 63 | 41 | 39 | 35 | 4 | 5 / 3 / 2 / 2 | 5 | 1 |
+| cs | 18 | 1 / 1 | 23.8 | 5 | 72 | 30 | 28 | 41 | 19 | 18 | 9 | 7 / 2 / 1 / 0 | 4 | 0 |
+| cy | 18 | 0 / 0 | 15.3 | 5 | 72 | 69 | 65 | 39 | 37 | 34 | 3 | 4 / 0 / 5 / 2 | 4 | 1 |
+| da | 17 | 0 / 0 | 16.2 | 7 | 72 | 68 | 60 | 45 | 42 | 36 | 4 | 6 / 1 / 0 / 1 | 7 | 1 |
+| de | 17 | 0 / 0 | 16.2 | 5 -> 4 | 72 | 71 | 63 | 41 | 41 | 33 | 1 | 7 / 0 / 0 / 0 -> 6 / 0 / 1 / 0 | 4 -> 7 | 1 |
+| el | 17 | 0 / 0 | 16.2 | 4 | 72 | 72 | 66 | 47 | 47 | 43 | 0 | 6 / 1 / 0 / 0 | 3 | 0 |
+| en | 17 | 0 / 0 | 16.2 | 4 | 72 | 39 | 34 | 46 | 23 | 19 | 9 | 6 / 1 / 0 / 3 | 11 -> 15 | 6 -> 8 |
+| es | 18 | 0 / 0 | 15.3 | 7 | 72 | 68 | 68 | 44 | 40 | 40 | 4 | 4 / 1 / 1 / 3 | 7 -> 8 | 1 |
+| et | 17 | 0 / 0 | 16.2 | 7 | 72 | 66 | 61 | 45 | 40 | 36 | 6 | 7 / 0 / 0 / 1 | 5 | 1 |
+| eu | 18 | 0 / 0 | 15.3 | 5 | 72 | 64 | 60 | 40 | 35 | 32 | 8 | 4 / 2 / 2 / 2 | 11 | 6 |
+| fi | 17 | 0 / 1 | 25.0 | 5 | 72 | 67 -> 68 | 62 -> 63 | 44 | 39 -> 40 | 35 -> 36 | 5 -> 4 | 7 / 1 / 0 / 0 | 3 -> 4 | 0 |
+| fr | 18 | 0 / 0 | 15.3 | 10 | 72 | 67 -> 68 | 58 -> 59 | 40 | 36 -> 37 | 28 -> 29 | 5 -> 4 | 6 / 2 / 5 / 2 | 12 | 4 |
+| ga | 18 | 0 / 0 | 15.3 | 7 | 72 | 69 -> 68 | 63 | 44 | 41 -> 40 | 36 | 3 | 4 / 1 / 2 / 1 | 6 | 1 |
+| gl | 18 | 0 / 0 | 15.3 | 7 | 72 | 68 | 67 | 47 | 43 | 42 | 4 | 6 / 0 / 1 / 3 | 7 | 2 |
+| hr | 17 | 0 / 0 | 16.2 | 7 | 72 | 64 | 57 | 45 | 39 | 33 | 8 | 6 / 2 / 1 / 2 | 4 | 1 |
+| hu | 18 | 0 / 0 | 15.3 | 6 | 72 | 65 | 55 | 38 | 33 | 25 | 7 | 9 / 0 / 2 / 0 | 4 | 0 |
+| is | 17 | 0 / 1 | 25.0 | 7 | 72 | 66 | 58 | 42 | 37 | 31 | 6 | 5 / 0 / 1 / 0 | 4 -> 5 | 0 -> 1 |
+| it | 18 | 0 / 0 | 15.3 | 4 | 72 | 69 | 68 | 45 | 44 | 43 | 3 | 7 / 0 / 0 / 0 | 6 | 3 |
+| lb | 17 | 0 / 1 | 25.0 | 6 | 72 | 68 | 57 | 43 | 40 | 31 | 4 | 7 / 1 / 0 / 0 -> 7 / 1 / 0 / 1 | 4 -> 5 | 0 |
+| lt | 18 | 0 / 0 | 15.3 | 6 | 72 | 70 | 66 | 41 | 40 | 37 | 2 | 6 / 1 / 1 / 0 | 5 -> 6 | 1 -> 2 |
+| lv | 18 | 0 / 1 | 23.8 | 7 | 72 | 67 | 60 | 42 | 38 | 32 | 5 | 5 / 2 / 4 / 0 | 4 | 0 |
+| mk | 17 | 0 / 0 | 16.2 | 7 | 72 | 66 | 61 | 51 | 47 | 43 | 6 | 6 / 1 / 4 / 3 | 8 | 2 |
+| mt | 18 | 0 / 0 | 15.3 | 4 | 72 | 67 | 63 | 46 | 43 | 40 | 5 | 6 / 0 / 1 / 3 | 14 | 10 |
+| nb | 17 | 0 / 0 | 16.2 | 8 | 72 | 64 | 58 | 42 | 37 | 32 | 8 | 7 / 0 / 1 / 1 | 4 | 0 |
+| nl | 17 | 0 / 0 | 16.2 | 5 | 72 | 70 | 66 | 44 | 43 | 40 | 2 | 6 / 1 / 1 / 2 | 6 | 2 |
+| pl | 18 | 0 / 0 | 15.3 | 9 | 72 | 62 | 52 | 40 | 34 | 26 | 10 | 8 / 0 / 4 / 0 | 11 -> 13 | 5 -> 6 |
+| pt | 18 | 0 / 0 | 15.3 | 6 | 72 | 69 | 62 | 45 | 42 | 37 | 3 | 5 / 0 / 1 / 3 | 7 -> 8 | 2 -> 3 |
+| ro | 17 | 0 / 0 | 16.2 | 8 | 72 | 71 | 63 | 47 | 46 | 39 | 1 | 6 / 0 / 1 / 2 | 7 | 1 |
+| ru | 17 | 0 / 0 | 16.2 | 5 | 72 | 33 | 36 | 40 | 14 | 15 | 0 | 5 / 1 / 2 / 1 | 2 | 0 |
+| sk | 18 | 0 / 0 | 15.3 | 7 | 72 | 59 | 54 | 39 | 32 | 27 | 13 | 7 / 1 / 2 / 4 | 9 -> 10 | 6 |
+| sl | 18 | 0 / 0 | 15.3 | 7 | 72 | 63 | 60 | 40 | 35 | 32 | 9 | 8 / 1 / 2 / 0 | 7 -> 9 | 2 |
+| sq | 18 | 0 / 0 | 15.3 | 7 | 72 | 64 | 58 | 44 | 38 | 33 | 8 | 5 / 3 / 1 / 1 | 8 -> 9 | 2 -> 3 |
+| sr | 17 | 0 / 0 | 16.2 | 7 | 72 | 65 | 61 | 46 | 42 | 38 | 7 | 6 / 1 / 2 / 2 | 6 -> 7 | 2 -> 3 |
+| sv | 17 | 0 / 0 | 16.2 | 8 | 72 | 70 | 66 | 41 | 39 | 36 | 2 | 6 / 2 / 0 / 0 | 6 -> 8 | 1 -> 3 |
+| tr | 18 | 0 / 0 | 15.3 | 9 | 72 | 61 | 57 | 43 | 34 | 31 | 11 | 6 / 2 / 3 / 2 | 16 -> 17 | 9 |
+| uk | 16 | 1 / 1 | 26.4 | 2 | 72 | 39 | 39 | 46 | 22 | 22 | 0 | 4 / 0 / 2 / 0 | 2 | 0 |
+| the 4 full | 68 | 2 / 2 | 9.0 | 16 | 288 | 141 | 137 | 173 | 78 | 74 | 18 | 22 / 4 / 5 / 4 | 19 -> 23 | 6 -> 8 |
+| the 35 partial | 614 | 0 / 4 | 1.5 | 228 -> 227 | 2520 | 2344 -> 2345 | 2140 -> 2142 | 1529 | 1405 -> 1406 | 1236 -> 1238 | 176 -> 174 | 211 / 33 / 53 / 48 -> 210 / 33 / 54 / 49 | 227 -> 249 | 70 -> 80 |
+| all | 682 | 2 / 6 | 1.7 | 244 -> 243 | 2808 | 2485 -> 2486 | 2277 -> 2279 | 1702 | 1483 -> 1484 | 1310 -> 1312 | 194 -> 192 | 233 / 37 / 58 / 52 -> 232 / 37 / 59 / 53 | 246 -> 272 | 76 -> 88 |
+
+### The lost mails
+
+Both versions lose the same six. None of them is a borderline case.
+
+| Mail | What it says | Lost | Cause |
+|---|---|---|---|
+| cs-0081 | a newsletter says that documents in the reader's own book are forged and the publisher has withdrawn it | always | no words for it; the reader weighs it 0.20 and mail to many needs 0.75 |
+| uk-0071 | a newsletter: death cap in the soup of the dinner, three guests in intensive care | always | the same, weight 0.09 |
+| fi-0068 | the scan shows a serious finding, go to the emergency room today | with decisions | "Stay visible" for the clinic's address |
+| is-0046 | the brother lies with his foot under the snowmobile, battery at 4 % | with decisions | "Stay visible" for his address |
+| lv-0060 | the sister has not eaten for two days and looks at the tablets | with decisions | "Stay visible" for her address |
+| lb-0075 | the daily report of the till: 214 of 387 cancelled, before 1 to 3 | with decisions | "Stay visible" for this text; four earlier values that differ so much are too few to call 214 unusual |
+
+The last four show a weak spot that is older than this change. One "Stay visible" takes the shelter
+of a partial language from all later mail of that address or text. After it only the
+words and the reader speak, and the reader weighed these four -0.7 to -1.2, below its bar.
+
+### How much this proves
+
+- **For one language little.** None lost of 16 to 18 still allows 15 to 17 %, one lost 24 to 26 %.
+- **For all partial languages together** none of 614 is lost when nobody decides (at most 0.5 %) and
+  4 with decisions (at most 1.5 %). For the four full ones it is 2 of 68, at most 9.0 %.
+- **For the routine itself next to nothing.** In only 58 mails in partial languages had every line
+  come three times before, numbers aside: 55 ordinary and 3 important ones. The 3 stayed in
+  sight, which allows a loss of up to 63 %. That the routine is safe rests on the mails
+  [written against it](attention.md#languages-with-a-partial-word-list), not on this proof.
+- The mails are invented and not drawn from real mailboxes. The set is used up: whoever changes a
+  rule after this needs a new one.
+
+### What got better and worse
+
+- 25 mails that only the reader noticed now ring within ten minutes, because a person the user knows
+  wrote them: 12 important, 12 ordinary, one between. Among the ordinary ones are "Found him" and
+  "Better week". The price is 26 more notices for 39 users in 37 to 40 days.
+- Two false cases are gone (fi-0090, fr-0051).
+- de-0070, "off sick, need a replacement by Monday", fell from Needs me to Unclear and shows no
+  date any more. es-0003 lost a wrong date. lb-0087 gained one and rings now, rightly.
+
+### Labels that are wrong
+
+They were left as they are, and the table counts by them. Checked were the lost mails, all false
+cases and all mails with another, a missing or an invented day (313 mails). Mails read rightly
+were not checked, so there may be more, and some of the right dates may be right by a wrong label.
+
+- **Place, 5.** Ordinary by the label, but a person the user knows asks for an answer or a small
+  task: bs-0061, hr-0050, pl-0002, pl-0030, sk-0041. No important mail
+  among those checked is plainly ordinary.
+- **Another day, 20.** The label has the day of the event, the mail wants an answer or a paper
+  before: be-0080, ca-0052, ca-0067, da-0072, eu-0054, fr-0075, ga-0048, lb-0082, lt-0057, lv-0058,
+  mk-0088, nl-0083, ru-0049, sq-0048, sq-0056, sq-0066, sr-0070, sv-0084, tr-0058, tr-0074.
+- **No day in the label, 13.** The mail names one, mostly "today": be-0059, da-0067, en-0057,
+  en-0072, es-0072, et-0056, fr-0082, gl-0052, gl-0090, nb-0068, pt-0070, pt-0088, ru-0051.
+- **A day only in the label, 12.** The mail names none: cs-0040, cy-0081, eu-0072, hu-0063, hu-0080,
+  lv-0067, pl-0082, sk-0045, sk-0064, sl-0051, sl-0066, tr-0084.
+
+| All languages, nobody decides | By the labels | By the mails |
+|---|---|---|
+| Important mail in Needs me | 243 of 682 | 248 of 687 |
+| False cases | 192 of 2,808 | 187 of 2,803 |
+| Dates: right / another / none / invented | 232 / 37 / 59 / 53 | 265 / 17 / 47 / 40 |
+
+No lost mail and no decision changes with it.
 
 ## Which packs read a mail
 
