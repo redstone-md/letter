@@ -4,9 +4,9 @@ compose:
   answer_title: Answer
   sender: From
   to: To
-  cc: Copy
+  cc: "Cc"
   bcc: Blind copy
-  add_copies: Copy, blind copy
+  add_copies: Cc, blind copy
   subject: Subject
   body: Write your message
   signature: Signature

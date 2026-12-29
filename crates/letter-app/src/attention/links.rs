@@ -19,7 +19,6 @@ pub struct TextLink {
     label: SharedString,
     keys: Option<SharedString>,
     is_on_desk: bool,
-    is_by_key: bool,
     on_click: ClickHandler,
 }
 
@@ -34,19 +33,12 @@ impl TextLink {
             label: label.into(),
             keys: None,
             is_on_desk: false,
-            is_by_key: true,
             on_click: Box::new(on_click),
         }
     }
 
     pub fn keys(mut self, keys: impl Into<SharedString>) -> Self {
         self.keys = Some(keys.into());
-        self
-    }
-
-    /// Tab passes it by: it stands between two fields and has a key of its own.
-    pub fn off_the_way(mut self) -> Self {
-        self.is_by_key = false;
         self
     }
 
@@ -94,7 +86,7 @@ impl RenderOnce for TextLink {
             .text_color(text)
             .hover(|style| style.bg(over))
             .active(|style| style.bg(pressed))
-            .when(self.is_by_key, |this| this.tab_index(0))
+            .tab_index(0)
             .focus_visible(|style| style.shadow(inner_ring(text)))
             .on_click(self.on_click)
             .child(self.label)

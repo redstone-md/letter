@@ -21,10 +21,13 @@ programs:
   again: "Read again"
   searches:
     one: "%{count} search"
+    few: "%{count} searches"
     many: "%{count} searches"
   mails:
     one: "%{count} message read"
+    few: "%{count} messages read"
     many: "%{count} messages read"
   gone:
     one: "%{count} removed account"
+    few: "%{count} removed accounts"
     many: "%{count} removed accounts"

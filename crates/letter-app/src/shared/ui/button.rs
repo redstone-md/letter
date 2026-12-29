@@ -23,7 +23,6 @@ pub struct Button {
     is_on_desk: bool,
     is_quiet: bool,
     is_disabled: bool,
-    shows_label: bool,
     on_click: Option<ClickHandler>,
 }
 
@@ -39,7 +38,6 @@ impl Button {
             is_on_desk: false,
             is_quiet: false,
             is_disabled: false,
-            shows_label: true,
             on_click: None,
         }
     }
@@ -52,12 +50,6 @@ impl Button {
     /// The key that does the same, written behind the label.
     pub fn key(mut self, key: impl Into<SharedString>) -> Self {
         self.key = Some(key.into());
-        self
-    }
-
-    /// Only its picture, where there is no room for words.
-    pub fn icon_only(mut self) -> Self {
-        self.shows_label = false;
         self
     }
 
@@ -160,8 +152,8 @@ impl RenderOnce for Button {
             .font_weight(FontWeight::MEDIUM)
             .whitespace_nowrap()
             .children(self.icon.map(|name| icon(name, dp(16.), text)))
-            .when(self.shows_label, |this| this.child(self.label))
-            .children(self.key.filter(|_| self.shows_label).map(|key| {
+            .child(self.label)
+            .children(self.key.map(|key| {
                 div()
                     .type_note()
                     .font_weight(FontWeight::NORMAL)
