@@ -52,11 +52,12 @@ pub fn raise(
             wish.sort = AlertSort::Digest;
         }
     }
-    let (sort, cause, message) = (wish.sort, wish.cause, wish.message.clone());
-    if sort != AlertSort::Digest && (wish.is_unconfirmed || wish.is_from_stranger) {
+    let (cause, message) = (wish.cause, wish.message.clone());
+    if AlertLimit::concerns(&wish) {
         let today = work.unconfirmed_since(&wish.party, now - A_DAY)?;
         wish = AlertLimit::fit(wish, &today);
     }
+    let sort = wish.sort;
     let id = work.request(now, &wish)?;
     if sort == AlertSort::Digest {
         // Digests come at fixed times and are not counted here. Told ones are

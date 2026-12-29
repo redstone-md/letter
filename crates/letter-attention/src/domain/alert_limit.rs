@@ -18,6 +18,15 @@ const MOST_BEFORE_A_GUESS: usize = 5;
 pub struct AlertLimit;
 
 impl AlertLimit {
+    /// Whether the other alerts of the day have a say in this one. Only then do
+    /// they have to be read, which are many when spam pours in.
+    pub fn concerns(request: &AlertRequest) -> bool {
+        request.sort != AlertSort::Digest
+            && (request.is_unconfirmed
+                || request.is_from_stranger
+                || request.cause == AlertCause::Guess)
+    }
+
     /// Whether this request may become an alert of its own. `today` are the
     /// alerts of `AlertBook::unconfirmed_since` for the same party, which
     /// include those of all strangers.

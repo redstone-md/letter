@@ -138,6 +138,10 @@ fn a_guess_rings_only_on_a_calm_day() {
         is_unconfirmed: false,
         ..request(&friend, mark)
     };
+    assert!(
+        AlertLimit::concerns(&guess("1")),
+        "whoever writes alerts asks for those of the day"
+    );
     let one = shown(guess("1"), 1);
     assert_eq!(
         AlertLimit::fit(guess("2"), std::slice::from_ref(&one)),
