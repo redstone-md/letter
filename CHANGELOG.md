@@ -53,5 +53,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An icon beside the clock, start with the computer, and mail watched without a window.
 - Mail is read in 39 European languages. In all of them cases and dates are found. Only in
   English, Russian, Ukrainian and Czech may ordinary mail leave Unclear; in the other 35 it
-  stays there, because their word lists miss important mail in unusual words.
+  stays there, because their word lists miss important mail in unusual words, unless a known
+  sender wrote the same before or the second opinion sees nothing in a mail written by hand.
 - Demo with sample mail, `letter --demo`.

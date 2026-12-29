@@ -29,7 +29,7 @@ with an unreadable `language.toml` no mail at all.
 | Key | Meaning |
 |---|---|
 | `name` | English name of the language |
-| `trust` | `full`: mail in which the pack finds nothing may be ordinary. `partial`: the pack only raises mail, everything else stays in Unclear |
+| `trust` | `full`: mail in which the pack finds nothing may be ordinary. `partial`: the pack only raises mail; the rest stays in Unclear unless the habit of the sender or the second reader speaks for it |
 | `date_order` | `day_first` (the default), `month_or_day`, `year_first` ("2027. 01. 15.") |
 | `twins` | languages that nothing tells apart (hr, sr, bs); their packs always run together |
 | `relatives` | languages a short text is easily taken for; their packs run too when the text is short |

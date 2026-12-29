@@ -8,7 +8,7 @@ in [`words/README.md`](../crates/letter-attention/words/README.md).
 | `trust` | Languages | Effect |
 |---|---|---|
 | `full` | en, ru, uk, cs | mail in which the pack finds nothing may be ordinary |
-| `partial` | the other 35 | the pack raises mail and reads dates; everything else stays in Unclear |
+| `partial` | the other 35 | the pack raises mail and reads dates; the rest stays in Unclear unless [another witness](attention.md#languages-with-a-partial-word-list) speaks for it |
 
 A mail counts as understood only when all that its sender wrote is in languages
 with a full pack. One sentence or a subject in another language, a text too short to

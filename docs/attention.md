@@ -17,6 +17,9 @@ which knows neither the screen nor the network. Русская версия:
 4. **Your decisions** about a text, a sender or a newsletter.
 5. **The second opinion**, for mail that all of this would put into other mail.
 
+In 35 languages the lists are too short to clear a mail, see
+[below](#languages-with-a-partial-word-list).
+
 Only the first two may open a case or interrupt you. Numbers, addresses and the second
 opinion can bring a mail to Unclear and into the next digest, no further. They
 never touch Needs me, Quiet, Spam or a case.
@@ -76,6 +79,44 @@ up: first for each sentence, to see how much of it matters, then for the mail.
 
 The row shows the sentence it found: "looks important: ...". The reader is often
 wrong and is meant to be: it shows one mail too many rather than one too few.
+
+## Languages with a partial word list
+
+In all [languages](languages.md#what-a-pack-may-decide) but English, Russian, Ukrainian
+and Czech the words alone never make a mail ordinary. It leaves Unclear only when they
+found nothing, the sender is confirmed and known, no number or address is out of line, and
+one of these speaks for it:
+
+- **The sender wrote the same before.** Every line stood in earlier mails of the sender but
+  for numbers, or what is new is a name where each earlier mail had another one. A line that
+  always stood there must not be missing. Services and people behind an address of a firm
+  have this, in every language.
+- **The second reader sees nothing in it.** Only for mail written by hand to you, only well
+  below the bar from which it asks you to look, and not in Albanian, Estonian, Finnish,
+  Icelandic, Irish, Latvian, Lithuanian, Luxembourgish, Maltese and Welsh. There it was the
+  weakest when it was trained without the language.
+
+New texts of services and newsletters stay in sight: bad news often has the form of the
+good one, and the reader mistakes it too often. A first mail stays too.
+
+Three out of four ordinary mails in these languages still stand in Unclear after two weeks.
+The aim was one of three, and it cannot be had without losing mail. Two months of invented
+mail in 35 languages show the price, with 488 important mails and 1,127 ordinary ones after
+the 14th day, and nobody deciding. The last five rows were measured shortly before the last
+corrections; these move them by a few mails.
+
+| What may leave Unclear | Ordinary mail in Unclear | Important mail lost |
+|---|---|---|
+| Nothing, as before | 1,028 (91 %) | 0 |
+| **What Letter does** | **849 (75 %)** | **0** |
+| Also services, reader at -2 | 832 (74 %) | 1 |
+| Also services, reader at -1 | 798 (71 %) | 2 |
+| Also services, reader at 0 | 741 (66 %) | 8 |
+| All that the reader does not raise | 686 (61 %) | 16 |
+| The same in the ten weak languages too | 571 (51 %) | 29 |
+
+The bars were chosen on this mail. With five decisions a day 845 instead of 878 stand in
+Unclear, and 2 important mails are lost before and after.
 
 ## How good it is
 
