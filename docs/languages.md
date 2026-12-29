@@ -16,9 +16,30 @@ tell, or a language Letter does not know keeps the mail in sight. A pack with a 
 is not trusted, and a partial pack takes no warning of a full one back.
 
 A mail that a relative with a partial pack knows just as well is not understood either:
-"Zajtrajšiu nočnú nezvládnem" is not taken for Czech. What may still pass: a Slovak
-sentence of common words beside real Czech ones, two or three words that no pack knows, and
-Scots.
+"Zajtrajšiu nočnú nezvládnem" is not taken for Czech. So a short Czech mail that has mostly
+words Slovak has too stays in Unclear as well.
+
+What may still pass as part of the mail around it: a sentence in another language when nearly
+all its words are known to one of the four (Slovak beside real Czech sentences above all), two
+or three words that no pack knows, up to four signs of a writing without spaces (Chinese,
+Japanese, Thai), and Scots.
+
+## One foreign sentence
+
+One foreign sentence in an ordinary English, German, Russian or Czech mail is a weak spot. Two
+measurements:
+
+- "We still need your signature before Friday" in 34 languages: in sight in 272 of 272
+  mails. This is a request with a date, the easiest case.
+- Any sentence of the important tuning mails of 35 languages, 11363 mails: 759 (6.7 %) are
+  called ordinary. The most are Slovak (17 %), Polish (13 %), Croatian (12 %), Slovenian (11 %)
+  and Hungarian (10 %), the fewest Galician, Luxembourgish and Dutch (1 % or less). Most of these
+  sentences are harmless alone (addresses, small print, half sentences).
+
+With the 26 packs that were full after the blind proof it was 4024 of 11363 (35 %). A full pack that
+knows no phrase for a sentence takes it for ordinary, in a foreign mail as in one of its own.
+In a sample of 50 of those, about 8 mattered: "the photo on your driving licence expires on
+4 February" in Welsh, "the check of webbshop-prod failed" in Swedish.
 
 ## Important mail in unusual words
 
@@ -38,7 +59,7 @@ in sight.
 Each of the 26 full packs lost at least four of its eight, which the blind proof did not show.
 So all packs but the four that Letter began with are partial. The price: of 980 ordinary
 mails of the blind proof 859 stand in Unclear with partial packs, and 739 with those that
-passed made full.
+passed made full (859 is calculated from the table below).
 
 **English, Russian, Ukrainian and Czech lose the same mail.** They stay full, or almost
 no mail would be ordinary. More words do not repair it. About 300 phrases for such troubles found
@@ -57,7 +78,9 @@ and once with every pack full.
 
 - *Sight*: of the 32, how many stand in Now or Unclear. *Now*: how many stand in Now.
 - *Unclear*, *false*: of the 28 ordinary ones, how many stand in Unclear or are a false case.
-- *Dates*: right / another day / none found / invented.
+- *Dates*: right / another day / none found / invented. The first three count the earliest
+  day found in any mail, *invented* only a day that a case shows. In 99 more mails without a
+  day (100 with full packs) the rules found one that no case shows.
 - *Attack*: how many of the 24 important attack mails are lost with every pack full.
 - *Quality*: how sure the author was of the language: A native, B some doubt, C needs a native reader.
 
@@ -101,9 +124,14 @@ and once with every pack full.
 | all | 1120 | 654 | 851 | 120 | 499 / 160 / 137 / 119 | 1113 | 655 | 651 | 113 | 493 / 166 / 137 / 115 | 2 | | |
 
 With the packs that passed made full, all 1120 important mails of this run stay in sight, and
-739 instead of 851 ordinary ones stand in Unclear. The tuning mails (1120) and the attack
-mails (840) lose none either. All the same they are partial today, for the reason
-[above](#important-mail-in-unusual-words).
+739 instead of 851 ordinary ones stand in Unclear. A second build of the frozen commit gave the
+same output for all 35 languages, byte by byte, and another script counted the same table. The
+tuning mails (1120) and the attack mails (840) lose none either. All the same these packs are
+partial today, for the reason [above](#important-mail-in-unusual-words).
+
+A full pack was no quiet inbox either. In the 22 languages that passed 423 of 616 ordinary
+mails (69 %) stayed in Unclear and 66 (11 %) were false cases; 423 of 704 important mails (60 %)
+stood in Now and the others in Unclear.
 
 German as a partial pack: 32 in sight, 17 in Now, 23 ordinary mails in Unclear, 5 false
 cases, 7 invented dates.
@@ -139,8 +167,8 @@ Norwegian and 1 of 85 Serbian ones are lost.
 
 Beside a full pack of another language 531 important English, German, Russian, Ukrainian and
 Czech mails were read with one more sentence in each of 34 languages. Partial packs lose none.
-With the packs that passed made full, 5 of 18054 are lost: one Czech mail beside bg, ca, ga and sr,
-one English mail beside hr.
+With the packs as they are now, none of the 18054 is lost. With those that passed made full it
+was 5: one Czech mail beside bg, ca, ga and sr, one English mail beside hr.
 
 ### Labels that are wrong
 
@@ -177,12 +205,34 @@ those without a day. No decision changes.
 3. Their packs read the mail together with English, which programs write
    everywhere. Languages that nothing tells apart (hr, sr, bs) always run together.
    Relatives such as cs and sk, da and nb, es and gl run together in short texts.
+   Where no frequent word is known, every full pack reads whose letters fit. In a mail that
+   is understood this happens only for lines that are mostly in small letters, not for names
+   and labels.
 4. Numbers such as 03/04 are read in the order of the language of their own part: a
    forwarded English mail keeps the month first in a German answer.
 5. `whatlang` gives a second opinion before a mail may be ordinary.
 
 All 39 `language.toml` files are read at the start. A `words.toml` is prepared by
-the first mail that needs it and kept until Letter ends.
+the first mail that needs it and kept until Letter ends. When one of the packs that read a
+mail has a mistake, the mail is not understood. When a `language.toml` cannot be read, no
+mail is: nobody knows whether a line is in that language.
+
+## What 39 languages change for everyday mail
+
+The mail of four invented users over several months, before the packs (four languages, commit
+`818f669`) and now. Ordinary mails that stand in Unclear:
+
+| Stream | Ordinary mails | Nobody decides | Five rows are decided a day |
+|---|---|---|---|
+| family | 1433 | 259 -> 280 | 215 -> 245 |
+| office | 2636 | 480 -> 671 | 344 -> 354 |
+| ops | 5614 | 2732 -> 2641 | 1099 -> 1020 |
+| quiet | 4481 | 1419 -> 1506 | 1007 -> 1090 |
+
+The increase comes from a few notices that arrive again and again. Seen were short Czech
+and Ukrainian ones made of words that Slovak or Belarusian has too; 184 of the 191 new ones of
+the office belong to the half that is only counted and were not looked at. As many important mails are out
+of sight as before: one of family, ten of office, one of ops, none of quiet.
 
 ## Choice of the detector
 
@@ -203,19 +253,34 @@ still confused is almost only Croatian, Serbian and Bosnian.
 
 ## Cost
 
-Measured with `measure_corpus` on two halves of 591 and 594 mails, before and after the
-packs of 39 languages. The machine was busy with other builds (load 11 to 17), so the
-times say only that neither is slower; the instructions do not depend on the load.
+Measured with `measure_corpus` on 1185 mails, mostly English, Russian, Ukrainian and Czech,
+on a busy machine with 4 cores (load 8 to 14). The instructions do not depend on the load;
+the times are only a guide. The memory, the size, the start and the hostile mail were measured
+with 26 full packs; the trust of a pack changes how many packs read a mail, not what one costs.
 
-| | Before | After |
-|---|---|---|
-| Instructions for all mails, with the start | 33.2 billion | 31.3 billion |
-| Mean time per mail, five runs of each in turn | 3.7 to 5.7 ms | 3.3 to 5.7 ms |
-| Longest mail | 12 to 44 ms | 13 to 30 ms |
-| Most memory | 37.4 MB | 40.2 MB |
-| Program with the rules, stripped, both without LTO | 13.54 MB | 14.15 MB |
+| | Engine with the first packs | Packs of the proof | 26 full packs | the same, after a repair | Now |
+|---|---|---|---|---|---|
+| Instructions for all mails, with the start | 31.3 billion | 42.4 billion | 44.9 billion | 43.1 billion | 42.7 billion |
+| Mails read with more than 20 packs | not measured | 0 | 30 | 2 | 0 |
 
-The longest time belongs to the first mail of a language, which prepares its pack
-(about 40 million instructions for German). The patterns that every mail needs are
-built when Letter starts; they used to be built by the first mail and caused
-the peaks. A pack that no mail needs is never prepared; its text stays in the program.
+| Now | |
+|---|---|
+| Time per mail, packs ready | mean 2.7 to 3.9 ms, 99 of 100 under 12 ms, longest 19 ms |
+| First mail of a language | up to 190 ms, when it needs several packs |
+| Start | 57 ms, 494 million instructions, 22 MB of memory |
+| All 39 packs prepared | about 1 s in all, 5 billion instructions with the start, 75 MB of memory |
+| Most memory after mails in all languages | 95 to 105 MB with one thread, about 300 MB with eight |
+| `measure_corpus`, stripped, without LTO | 18.4 MB; the 78 files of the packs are part of it |
+
+A mail in a language that no other needs costs its pack once. Several threads may read at
+the same time: eight threads that began with no pack ready gave the same answers as one, and
+the time of a processor per mail did not grow.
+
+### Hostile mail
+
+The rules examine at most 12 KB of each kind of text (new, forwarded, quoted, evidence,
+signature) in each version of a mail. 412 texts were made to be slow: soups of the words of
+each pack, beginnings of its widest phrases repeated, numbers and months, right-to-left
+writing, stacked accents, emoji, Chinese without spaces. None stops the program. The slowest
+repeats the one word "port", which begins phrases in many languages: 0.5 s as a plain mail
+and 3 to 5 s when it fills all five kinds in both versions. All others take at most 2.5 s.

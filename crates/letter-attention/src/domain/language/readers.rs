@@ -62,7 +62,7 @@ impl<'a> Readers<'a> {
         }
         let opinion = self.detector.judge(&unclear);
         // Lines of names and labels with capitals are no foreign sentence in a
-        // mail that is understood, and two dozen packs would read them.
+        // mail that is understood, and every full pack would read them.
         if language.is_none() || small * 2 >= unclear.words {
             self.add_possible(&opinion);
         }

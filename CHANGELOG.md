@@ -51,7 +51,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Alerts for cases that need you, with reminders, quiet hours, digests and one repetition;
   they survive a crash, a restart and a sleeping computer.
 - An icon beside the clock, start with the computer, and mail watched without a window.
-- Mail is read in 39 European languages. In English, Russian, Ukrainian and Czech ordinary
-  mail leaves Unclear. In the other 35 cases and dates are found, and the rest stays in
-  Unclear, because important mail in unusual words was not recognised.
+- Mail is read in 39 European languages. In all of them cases and dates are found. Only in
+  English, Russian, Ukrainian and Czech may ordinary mail leave Unclear; in the other 35 it
+  stays there, because important mail in unusual words was not recognised.
 - Demo with sample mail, `letter --demo`.
