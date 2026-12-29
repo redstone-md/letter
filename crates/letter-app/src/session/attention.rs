@@ -132,6 +132,7 @@ impl Session {
             self.attention.board = Arc::new(board);
             self.attention.is_read = true;
             self.follow_board(&before, cx);
+            self.follow_up_early(cx);
             cx.notify();
         }
     }

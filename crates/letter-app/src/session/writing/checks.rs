@@ -210,7 +210,7 @@ fn nearest<'k>(name: &str, known: impl Iterator<Item = &'k str>) -> Option<&'k s
 }
 
 static FILE_WORDS: LazyLock<Regex> = LazyLock::new(|| {
-    let stems = "attached|attachments?|enclosed|вложени[еия]|вложил[аи]?|прикрепл\\w+|\
+    let stems = "attached|attachments?|i attach|enclosed|вложен\\w*|вложил[аи]?|приложен[аоы]?|приложил[аи]?|прикрепл\\w+|\
         прикрепил[аи]?|прилага[юе]\\w*|приложени[ие] к письму|вкладенн[яі]|прикріпл\\w+|\
         přílo[hz]\\w*|přikládám\\w*|přilož\\w+|v příloze|anhang|beigefügt|angehängt|\
         ci-joint|pi[èe]ce jointe|adjunt[oa]s?|allegat[oi]|bijlage|załącz\\w+";

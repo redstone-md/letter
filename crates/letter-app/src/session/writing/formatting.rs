@@ -46,17 +46,29 @@ fn page(text: &str) -> String {
     let mut page = String::with_capacity(text.len() * 2);
     let mut open: Option<LineKind> = None;
     let mut is_first = true;
+    let mut next = 1;
     for line in text.split('\n') {
         let (kind, words) = kind_of(line);
         if open != Some(kind) {
             page.push_str(open.map_or("", closing));
             page.push_str(opening(kind));
             open = Some(kind);
+            next = 1;
             is_first = true;
         }
         let words = marked_up(words);
         let _infallible = match kind {
-            LineKind::Bullet | LineKind::Number => write!(page, "<li>{words}</li>"),
+            LineKind::Number => {
+                // The count goes on as it was typed.
+                let number = number_of(line).unwrap_or(next);
+                let is_next = std::mem::replace(&mut next, number + 1) == number;
+                if is_next {
+                    write!(page, "<li>{words}</li>")
+                } else {
+                    write!(page, "<li value=\"{number}\">{words}</li>")
+                }
+            }
+            LineKind::Bullet => write!(page, "<li>{words}</li>"),
             LineKind::Words | LineKind::Quote if is_first => write!(page, "{words}"),
             LineKind::Words | LineKind::Quote => write!(page, "<br>\n{words}"),
         };
@@ -64,6 +76,12 @@ fn page(text: &str) -> String {
     }
     page.push_str(open.map_or("", closing));
     page
+}
+
+fn number_of(line: &str) -> Option<u32> {
+    let line = line.trim_start();
+    let end = line.find(|sign: char| !sign.is_ascii_digit())?;
+    line[..end].parse().ok()
 }
 
 fn opening(kind: LineKind) -> &'static str {
@@ -145,6 +163,15 @@ mod tests {
         assert!(page.starts_with("<div><b>Hello</b> &lt;b&gt;</div>\n<ul><li>one</li>"));
         assert!(page.contains("<a href=\"https://a.example/?x=1&amp;y=2\">two</a>"));
         assert!(page.contains(">they said</blockquote>"));
+    }
+
+    #[test]
+    fn a_list_counts_as_it_was_typed() {
+        let page = formatted("About\n3. price\n4. date\n7) place").html;
+        let page = page.expect("it is formatted").markup;
+        assert!(page.contains(
+            "<ol><li value=\"3\">price</li><li>date</li><li value=\"7\">place</li></ol>"
+        ));
     }
 
     #[test]

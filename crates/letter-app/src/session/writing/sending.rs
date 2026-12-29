@@ -125,10 +125,7 @@ impl Session {
         let letter = self.writing.unsent.iter().find(|letter| letter.id == id);
         let wish = letter.and_then(|letter| letter.content.follow_up.clone());
         match letter.and_then(|letter| letter.content.draft) {
-            Some(draft) => {
-                self.writing.wish = wish;
-                self.open_draft(draft, cx);
-            }
+            Some(draft) => self.open_draft_wishing(draft, wish, cx),
             None => self.inform(t!("outbox.too_late"), cx),
         }
     }

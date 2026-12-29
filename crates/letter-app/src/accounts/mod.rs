@@ -16,8 +16,8 @@ mod import_view;
 mod password;
 mod provider_choice;
 mod removal;
-mod signatures;
 mod renewal;
+mod signatures;
 
 pub use account_form::AccountForm;
 pub use account_stamp::{account_stamp, short_address};

@@ -16,9 +16,12 @@ mod sending;
 mod storing;
 
 use letter_attention::MessageKey;
-use letter_mail::{Correspondent, DraftId, Outgoing, OutgoingId, OutgoingState, StoredDraft};
+use letter_mail::{
+    Correspondent, DraftId, MessageId, Outgoing, OutgoingId, OutgoingState, StoredDraft,
+};
 
 use super::Session;
+use crate::app::dispatch::SentLetter;
 
 pub use answering::Prepared;
 pub use follow_up::{AfterSending, FollowUp, Waiting};
@@ -35,12 +38,17 @@ pub use storing::Slot;
 pub struct WritingState {
     /// A second click must not send the letter twice.
     pub sending: Option<Sending>,
+    /// A mail that is read to be passed on. A second key must not make a second
+    /// draft.
+    forwarding: Option<MessageId>,
     /// Letters that wait for the end of their undo time or for a server.
     on_the_way: Vec<(OutgoingId, Sending)>,
     /// The last letter while it can be taken back.
     pub recallable: Option<Recallable>,
     /// What is in the outbox and not out.
     pub unsent: Vec<Outgoing>,
+    /// Letters whose follow-up waits for the first look at the cases.
+    unfollowed: Vec<SentLetter>,
     /// A draft that the composer shows next. Whoever takes it closes it.
     pub to_open: Option<StoredDraft>,
     /// What was chosen for the letter of `to_open` when it was sent before.

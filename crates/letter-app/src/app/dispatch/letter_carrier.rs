@@ -28,6 +28,8 @@ pub(super) async fn carry_letters(
     let mut moments = BTreeSet::from([Utc::now()]);
     let mut rounds = JoinSet::new();
     let mut failures = 0;
+    // What went out right before the last run ended.
+    tell_of_letters(&dispatch, &events).await;
     loop {
         let first = moments.first().copied();
         tokio::select! {
@@ -56,15 +58,19 @@ pub(super) async fn carry_letters(
                     }
                 };
                 moments.extend(next.map(|next| next.max(Utc::now() + PAUSE)));
-                let dispatch = dispatch.clone();
-                let looked = blocking(move || {
-                    Ok(DispatchEvent::Posted {
-                        sent: dispatch.settle_sent()?,
-                        unsent: dispatch.unsent()?,
-                    })
-                });
-                tell_of(&events, looked.await);
+                tell_of_letters(&dispatch, &events).await;
             }
         }
     }
+}
+
+async fn tell_of_letters(dispatch: &Arc<Dispatch>, events: &UnboundedSender<DispatchEvent>) {
+    let dispatch = dispatch.clone();
+    let looked = blocking(move || {
+        Ok(DispatchEvent::Posted {
+            sent: dispatch.settle_sent()?,
+            unsent: dispatch.unsent()?,
+        })
+    });
+    tell_of(events, looked.await);
 }

@@ -64,6 +64,7 @@ impl Composer {
     }
 
     pub(super) fn show(&mut self, letter: Option<Letter>, cx: &mut Context<Self>) {
+        self.turn += 1;
         let draft = letter.as_ref().map(|letter| letter.draft.clone());
         let draft = draft.unwrap_or_default();
         let files = letter.as_ref().map(|letter| letter.files.clone());
@@ -80,6 +81,9 @@ impl Composer {
         self.shows_original = false;
         self.has_copies = false;
         self.usual_signature.clear();
+        // That of the letter before may be another one.
+        self.signature
+            .update(cx, |field, cx| field.set_text("", cx));
         let (subject, body) = (draft.subject.clone(), draft.body.clone());
         let signature = draft.signature.clone();
         let answers = letter.as_ref().and_then(|letter| letter.answers.clone());

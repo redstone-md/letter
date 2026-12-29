@@ -3,7 +3,7 @@
 
 use chrono::{DateTime, Utc};
 use gpui::{App, Context, Entity, Window, div, prelude::*};
-use letter_attention::{CaseId, MessageKey, ReturnItem};
+use letter_attention::{CaseId, MessageKey, ReturnItem, Rule};
 use rust_i18n::t;
 
 use crate::{
@@ -95,11 +95,47 @@ impl AfterLine {
         entry.map(|_| key.clone())
     }
 
+    /// The mail names a loss or a date, so an answer alone does not end it.
+    fn is_pressing(&self, cx: &App) -> bool {
+        if let Some((_, usual)) = self.case {
+            return usual == AfterSending::Keep;
+        }
+        let Some(key) = self.unclear(cx) else {
+            return false;
+        };
+        let entry = &self.session.read(cx).attention;
+        let entry = entry.unclear_entry(&ReturnItem::Mail(key.clone()));
+        let mut rows = entry.into_iter().flat_map(|entry| &entry.rows);
+        let row = rows.find(|row| row.key == key);
+        row.is_some_and(|row| {
+            let mut rules = row.reasons.iter().map(|reason| reason.rule);
+            rules.any(|rule| matches!(rule, Rule::Loss | Rule::DateAndRequest))
+        })
+    }
+
+    /// A case never comes back after its date.
+    fn is_early(&self, at: DateTime<Utc>, cx: &App) -> bool {
+        let case = self.case.map(|(id, _)| ReturnItem::Case(id));
+        let case = case.and_then(|item| self.session.read(cx).open_case(&item));
+        let due = case.and_then(|case| case.due.at());
+        due.is_none_or(|due| at < due)
+    }
+
+    /// When it comes back. `None` where nothing can wait.
+    fn back_at(&self, cx: &App) -> Option<DateTime<Utc>> {
+        self.waiting.as_ref()?;
+        let nearer = DAYS.into_iter().rev().map(in_working_days);
+        std::iter::once(self.until)
+            .chain(nearer.filter(|at| *at < self.until))
+            .find(|at| self.is_early(*at, cx))
+    }
+
     /// What the user chose, else what suits the letter.
     fn after(&self, cx: &App) -> AfterSending {
-        let can_wait = self.waiting.is_some();
+        let can_wait = self.back_at(cx).is_some();
         let waits_for_questions = self.session.read(cx).settings.writing.awaits_answers;
         let usual = || match self.case {
+            _ if self.is_pressing(cx) => AfterSending::Keep,
             _ if self.asks && can_wait && waits_for_questions => AfterSending::Wait,
             Some((_, usual)) => usual,
             // Who answers a mail has made up their mind about it.
@@ -124,9 +160,14 @@ impl AfterLine {
             },
             AfterSending::Wait => Some(FollowUp::Wait {
                 what: self.waiting.clone()?,
-                until: self.until,
+                until: self.back_at(cx)?,
             }),
         }
+    }
+
+    /// The same, only when the user chose it.
+    pub fn chosen_wish(&self, cx: &App) -> Option<FollowUp> {
+        self.chosen.and_then(|_| self.wish(cx))
     }
 
     fn choose(&mut self, after: AfterSending, cx: &mut Context<Self>) {
@@ -135,8 +176,10 @@ impl AfterLine {
     }
 
     fn choose_date(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let entries = DAYS.into_iter().map(|days| {
-            let (this, until) = (cx.entity().downgrade(), in_working_days(days));
+        let days = DAYS.into_iter().map(in_working_days);
+        let days: Vec<_> = days.filter(|at| self.is_early(*at, cx)).collect();
+        let entries = days.into_iter().map(|until| {
+            let this = cx.entity().downgrade();
             let label = DateLabel::new(until).exact();
             MenuEntry::new(IconName::Clock, label, move |_, cx| {
                 this.update(cx, |this, cx| {
@@ -177,16 +220,18 @@ impl Render for AfterLine {
             });
             Chip::new(id, words, current == after, choose)
         };
-        let date = DateLabel::new(self.until);
-        let date = format!("{} {}", date.weekday(), date.short());
-        let back = t!("reply.wait", date = date).into_owned();
+        let back = self.back_at(cx).map(|at| {
+            let date = DateLabel::new(at);
+            let date = format!("{} {}", date.weekday(), date.short());
+            t!("reply.wait", date = date).into_owned()
+        });
         let ends = ends.map(|(over, stays)| {
             [
                 chip("after-close", over.into_owned(), AfterSending::Close, cx),
                 chip("after-keep", stays.into_owned(), AfterSending::Keep, cx),
             ]
         });
-        let wait = self.waiting.is_some().then(|| {
+        let wait = back.map(|back| {
             let other =
                 IconButton::new("after-date", IconName::ChevronDown, t!("reply.other_date"))
                     .active(self.menu.is_some())
@@ -205,7 +250,7 @@ impl Render for AfterLine {
             .flex_wrap()
             .items_center()
             .gap(dp(4.))
-            .when(self.waiting.is_some(), |this| {
+            .when(has_ends || wait.is_some(), |this| {
                 this.child(
                     div()
                         .pr(dp(4.))

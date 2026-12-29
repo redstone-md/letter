@@ -22,6 +22,7 @@ use crate::{
             text_field::{Backspace, Down, Submit, Up},
         },
     },
+    workspace::FocusNext,
 };
 
 pub struct RecipientField {
@@ -202,6 +203,10 @@ impl Render for RecipientField {
                 this.capture_action(cx.listener(|this, _: &Down, _, cx| this.step(true, cx)))
                     .capture_action(cx.listener(|this, _: &Up, _, cx| this.step(false, cx)))
                     .capture_action(cx.listener(|this, _: &Submit, _, cx| {
+                        this.take(this.chosen, cx);
+                        cx.stop_propagation();
+                    }))
+                    .capture_action(cx.listener(|this, _: &FocusNext, _, cx| {
                         this.take(this.chosen, cx);
                         cx.stop_propagation();
                     }))

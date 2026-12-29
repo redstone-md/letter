@@ -55,6 +55,9 @@ pub struct Answer {
     pictures: HashSet<MessageId>,
     /// The open case when `prepared` was asked for.
     case: Option<CaseId>,
+    /// Counts the letters that were begun here, so that the news of one does not
+    /// reach the next.
+    turn: u64,
     /// The composer was open, perhaps with the draft of this field.
     was_composing: bool,
 }
@@ -101,6 +104,7 @@ impl Answer {
             to: AnswerTo::One,
             pictures: HashSet::new(),
             case: None,
+            turn: 0,
             was_composing: false,
         }
     }
@@ -193,6 +197,28 @@ impl Answer {
         self.keep(cx);
     }
 
+    /// The letter left this field for good, or it stays here.
+    fn hand_over(
+        &mut self,
+        is_gone: bool,
+        turn: u64,
+        (letter, slot): (Letter, Slot),
+        cx: &mut Context<Self>,
+    ) {
+        let is_shown = self.turn == turn;
+        if is_gone && is_shown {
+            self.begin_anew(cx);
+        } else if !is_gone {
+            self.keeper.update(cx, |keeper, cx| {
+                if is_shown {
+                    keeper.go_on(letter, slot);
+                } else {
+                    keeper.keep_apart(letter, slot, cx);
+                }
+            });
+        }
+    }
+
     pub fn send(&mut self, cx: &mut Context<Self>) {
         let letter = self.letter(cx).filter(|_| self.is_ready(cx));
         let Some(mut letter) = letter.filter(|_| self.conversation.is_some()) else {
@@ -208,17 +234,12 @@ impl Answer {
         let known = self.keeper.update(cx, |keeper, _| keeper.take());
         let slot = known.map_or_else(Slot::default, |(_, slot)| slot);
         let (kept, this) = ((letter.clone(), slot.clone()), cx.entity().downgrade());
+        let turn = self.turn;
         self.session.update(cx, |session, cx| {
             let what = Sending::of(letter.answers.as_ref(), session);
             session.post(letter, slot, what, cx, move |is_posted, cx| {
                 this.update(cx, |this, cx| {
-                    if is_posted {
-                        this.begin_anew(cx);
-                    } else {
-                        let (letter, slot) = kept;
-                        this.keeper
-                            .update(cx, |keeper, _| keeper.go_on(letter, slot));
-                    }
+                    this.hand_over(is_posted, turn, kept, cx);
                 })
                 .ok();
             });

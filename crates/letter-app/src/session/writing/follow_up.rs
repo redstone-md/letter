@@ -117,11 +117,22 @@ impl FollowUp {
 }
 
 impl Session {
+    /// Goes on with letters that went out before the board was read.
+    pub(in crate::session) fn follow_up_early(&mut self, cx: &mut Context<Self>) {
+        for sent in std::mem::take(&mut self.writing.unfollowed) {
+            self.follow_up(&sent, cx);
+        }
+    }
+
     /// Does what the line above the letter said, now that it is out.
     pub(in crate::session) fn follow_up(&mut self, sent: &SentLetter, cx: &mut Context<Self>) {
         let Some(wish) = sent.follow_up.as_deref().and_then(FollowUp::read) else {
             return;
         };
+        if !self.attention.is_read {
+            // What is open is not known yet, right after the start.
+            return self.writing.unfollowed.push(sent.clone());
+        }
         // Somebody settled the case before the letter was out.
         let is_open = |id| self.open_case(&ReturnItem::Case(id)).is_some();
         if wish.case().is_some_and(|id| !is_open(id)) {
@@ -146,6 +157,11 @@ impl Session {
                         None => return,
                     },
                 };
+                // The date of a case may have come nearer meanwhile.
+                let due = self.open_case(&item).and_then(|case| case.due.at());
+                if due.is_some_and(|due| until >= due) {
+                    return;
+                }
                 let wait = Wait {
                     until,
                     until_answer: true,

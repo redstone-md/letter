@@ -11,7 +11,7 @@ use crate::{
     mail::writing::Reason,
     session::{
         ModuleOutput, Session,
-        writing::{Letter, Prepared, Slot, Waiting},
+        writing::{FollowUp, Letter, Prepared, Slot, Waiting},
     },
 };
 
@@ -35,6 +35,7 @@ impl Answer {
 
     /// An empty field for an answer to the last mail from others.
     pub(super) fn begin_anew(&mut self, cx: &mut Context<Self>) {
+        self.turn += 1;
         self.base = None;
         self.prepared = None;
         self.to = self.usual();
@@ -208,21 +209,19 @@ impl Answer {
 
     /// Opens the letter with everything that belongs to it.
     pub fn enlarge(&mut self, cx: &mut Context<Self>) {
-        let Some(letter) = self.letter(cx) else {
+        let Some(mut letter) = self.letter(cx) else {
             return;
         };
+        let wish = self.after.read(cx).chosen_wish(cx);
+        letter.follow_up = wish.as_ref().map(FollowUp::written);
         let known = self.keeper.update(cx, |keeper, _| keeper.take());
         let slot = known.map_or_else(Slot::default, |(_, slot)| slot);
         let (kept, this) = ((letter.clone(), slot.clone()), cx.entity().downgrade());
+        let turn = self.turn;
         self.session.update(cx, |session, cx| {
             session.open_letter(slot, letter, cx, move |is_open, cx| {
                 this.update(cx, |this, cx| {
-                    if is_open {
-                        return this.begin_anew(cx);
-                    }
-                    let (letter, slot) = kept;
-                    this.keeper
-                        .update(cx, |keeper, _| keeper.go_on(letter, slot));
+                    this.hand_over(is_open, turn, kept, cx);
                 })
                 .ok();
             });

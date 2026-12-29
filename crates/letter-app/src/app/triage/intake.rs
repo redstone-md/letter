@@ -85,7 +85,7 @@ impl TriageIntake {
     pub fn learn(&self, message: &PendingMessage) -> Result<Vec<MessageKey>, PortError> {
         let evidence = self.evidence.of(message)?;
         if is_own_draft(message, &evidence) {
-            return Ok(());
+            return Ok(Vec::new());
         }
         let facts = self.triage.read(&evidence)?;
         let seen = self

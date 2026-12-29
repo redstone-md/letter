@@ -75,7 +75,6 @@ impl Dispatch {
         let jobs = self.jobs.after_restart();
         // Letters must not depend on what became of the jobs.
         self.post.after_restart()?;
-        self.settle_sent()?;
         jobs
     }
 
@@ -103,8 +102,7 @@ impl Dispatch {
 
     /// Drops the drafts of letters that are out. The draft is the mark that this
     /// was not done yet, so it goes last and a crash repeats the rest. Returns
-    /// the letters: what they shall bring about is up to the caller. After a
-    /// crash right here that is lost, and their cases stay in sight.
+    /// the letters: what they shall bring about is up to the caller.
     pub fn settle_sent(&self) -> Result<Vec<SentLetter>, MailError> {
         let open: HashSet<DraftId> = self.work.drafts()?.iter().map(|it| it.id).collect();
         if open.is_empty() {

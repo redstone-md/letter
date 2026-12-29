@@ -13,11 +13,22 @@ use crate::{app::dispatch::Dispatch, session::Session};
 impl Session {
     /// Shows a draft in the composer. Its letter does not go out meanwhile.
     pub fn open_draft(&mut self, id: DraftId, cx: &mut Context<Self>) {
+        self.open_draft_wishing(id, None, cx);
+    }
+
+    /// The same for a letter that was sent before, with what was chosen for it.
+    pub(super) fn open_draft_wishing(
+        &mut self,
+        id: DraftId,
+        wish: Option<String>,
+        cx: &mut Context<Self>,
+    ) {
         let work = move |dispatch: &Dispatch| {
             let unsent = dispatch.hold_back(id)?;
             Ok((dispatch.drafts.open(id)?, unsent))
         };
         self.write_down(work, cx, |session, opened, cx| {
+            session.writing.forwarding = None;
             let Some((draft, unsent)) = opened else {
                 return;
             };
@@ -26,6 +37,7 @@ impl Session {
                 return session.inform(t!("drafts.gone"), cx);
             }
             session.writing.to_open = draft;
+            session.writing.wish = wish;
             session.compose(cx);
         });
     }
@@ -39,6 +51,7 @@ impl Session {
         cx: &mut Context<Self>,
         opened: impl FnOnce(bool, &mut App) + 'static,
     ) {
+        let wish = letter.follow_up.clone();
         let work = move |dispatch: &Dispatch| {
             let id = slot.save(dispatch, &letter)?;
             dispatch.drafts.close(id);
@@ -49,6 +62,7 @@ impl Session {
             let is_open = draft.is_some();
             if is_open {
                 session.writing.to_open = draft;
+                session.writing.wish = wish;
                 session.compose(cx);
             }
             cx.defer(move |cx| opened(is_open, cx));

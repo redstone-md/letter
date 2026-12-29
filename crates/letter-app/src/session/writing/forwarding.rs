@@ -47,6 +47,13 @@ impl Session {
         let Some(account) = self.account(&message.account).cloned() else {
             return;
         };
+        // A letter in the composer stays there until it is closed.
+        let writing = &mut self.writing;
+        if writing.in_composer.is_some() || writing.forwarding.is_some() {
+            return;
+        }
+        writing.forwarding = Some(message.id);
+        self.inform(t!("compose.reading_original"), cx);
         let (services, message) = (self.services.clone(), message.clone());
         let owner = account.id.clone();
         let work = async move {
@@ -66,6 +73,7 @@ impl Session {
         };
         self.run(work, cx, move |session, built, cx| {
             let Some((mut draft, quote, files)) = built else {
+                session.writing.forwarding = None;
                 return;
             };
             let mut all = files;
@@ -81,10 +89,9 @@ impl Session {
                     Ok(id)
                 },
                 cx,
-                |session, id, cx| {
-                    if let Some(id) = id {
-                        session.open_draft(id, cx);
-                    }
+                |session, id, cx| match id {
+                    Some(id) => session.open_draft(id, cx),
+                    None => session.writing.forwarding = None,
                 },
             );
         });

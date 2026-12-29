@@ -39,6 +39,9 @@ pub struct Composer {
     pub(super) base: Option<Letter>,
     pub(super) shows_original: bool,
     pub(super) is_open: bool,
+    /// Counts the letters that were shown, so that the news of one does not
+    /// reach the next.
+    pub(super) turn: u64,
 }
 
 impl Composer {
@@ -108,6 +111,7 @@ impl Composer {
             base: None,
             shows_original: false,
             is_open: false,
+            turn: 0,
         }
     }
 
@@ -207,21 +211,30 @@ impl Composer {
         let (kept, this) = ((letter.clone(), slot.clone()), cx.entity().downgrade());
         let owner = self.session.clone();
         let answers = letter.answers.clone();
+        let turn = self.turn;
         self.session.update(cx, |session, cx| {
             let what = Sending::of(answers.as_ref(), session);
             session.post(letter, slot, what, cx, move |is_posted, cx| {
-                this.update(cx, |this, cx| {
-                    if is_posted {
+                let is_shown = this.update(cx, |this, cx| {
+                    let is_shown = this.turn == turn;
+                    if is_posted && is_shown {
                         this.is_open = false;
+                        // Of what was typed after "Send" nothing is a letter.
+                        this.keeper.update(cx, |keeper, _| drop(keeper.take()));
                         this.show(None, cx);
-                    } else {
+                    } else if !is_posted {
                         let (letter, slot) = kept;
-                        this.keeper
-                            .update(cx, |keeper, _| keeper.go_on(letter, slot));
+                        this.keeper.update(cx, |keeper, cx| {
+                            if is_shown {
+                                keeper.go_on(letter, slot);
+                            } else {
+                                keeper.keep_apart(letter, slot, cx);
+                            }
+                        });
                     }
-                })
-                .ok();
-                if is_posted {
+                    is_shown
+                });
+                if is_posted && is_shown.unwrap_or_default() {
                     owner.update(cx, |session, cx| {
                         session.writing.in_composer = None;
                         session.close_composer(cx);

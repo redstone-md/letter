@@ -100,10 +100,7 @@ fn exchange_of(connection: &Connection, id: MessageId) -> Result<Exchange, MailE
     Ok(Exchange { received, written })
 }
 
-fn last_answer(
-    connection: &Connection,
-    id: MessageId,
-) -> Result<Option<DateTime<Utc>>, MailError> {
+fn last_answer(connection: &Connection, id: MessageId) -> Result<Option<DateTime<Utc>>, MailError> {
     let mut statement = connection.prepare_cached(LETTERS)?;
     let mut rows = statement.query([id.0])?;
     let mut others = HashSet::new();

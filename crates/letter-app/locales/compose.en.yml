@@ -36,6 +36,7 @@ compose:
   attached: "The whole mail as a file: %{name}"
   with_design: with its design
   remove_original: Remove
+  reading_original: "Reading the mail to forward it"
   head:
     title: "Forwarded message"
     from: From

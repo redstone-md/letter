@@ -192,7 +192,7 @@ reply:
   after: "After sending:"
   close: "close the case"
   keep: "keep it on Now"
-  settle: "it is clear now"
+  settle: "take it out of Unclear"
   keep_unclear: "leave it in Unclear"
   wait: "back if no answer until %{date}"
   other_date: "Another date"

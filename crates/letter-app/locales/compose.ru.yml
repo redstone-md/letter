@@ -36,6 +36,7 @@ compose:
   attached: "Письмо целиком, файлом: %{name}"
   with_design: с оформлением
   remove_original: Убрать
+  reading_original: "Читаю письмо, чтобы переслать его"
   head:
     title: "Пересланное письмо"
     from: От кого

@@ -109,6 +109,13 @@ impl DraftKeeper {
         self.letter.take().map(|letter| (letter, slot))
     }
 
+    /// Keeps a letter that was not sent and whose editor shows another one now.
+    pub fn keep_apart(&self, letter: Letter, slot: Slot, cx: &mut Context<Self>) {
+        self.session.update(cx, |session, cx| {
+            session.leave_letter(slot, letter, cx);
+        });
+    }
+
     /// Goes on with a letter that was not sent, or with an opened draft.
     pub fn go_on(&mut self, letter: Letter, slot: Slot) {
         self.saving = None;

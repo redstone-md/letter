@@ -4,7 +4,7 @@ use gpui::{AnyElement, Context, Div, Focusable, Window, div, prelude::*, px};
 use letter_mail::LARGEST_UPLOAD;
 use rust_i18n::t;
 
-use super::Composer;
+use super::{CONTEXT, Composer};
 use crate::{
     attention::TextLink,
     mail::{accept_files, attach_button, attachments::paste_files, case_card::air_mail},
@@ -15,6 +15,7 @@ use crate::{
         palette::Palette,
         ui::{Button, IconButton, IconName, TypeScale, dp, text_field::Submit, writing_tools},
     },
+    workspace::FocusNext,
 };
 
 /// The words before the fields, one below the other.
@@ -166,6 +167,19 @@ impl Composer {
     }
 }
 
+impl Composer {
+    /// Tab goes from the recipients to the next field, over the link for more
+    /// of them: who types on must not write into nothing.
+    fn skip_link(&mut self, _: &FocusNext, window: &mut Window, cx: &mut Context<Self>) {
+        let is_at_link = !self.has_copies && self.to.focus_handle(cx).is_focused(window);
+        if is_at_link {
+            window.focus(&self.subject.focus_handle(cx), cx);
+        } else {
+            cx.propagate();
+        }
+    }
+}
+
 impl Render for Composer {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let has_files = !self.files.read(cx).is_empty();
@@ -180,7 +194,9 @@ impl Render for Composer {
             }
         });
         paste_files(surface, &self.files)
+            .key_context(CONTEXT)
             .capture_action(send)
+            .on_action(cx.listener(Self::skip_link))
             .relative()
             .size_full()
             .py(dp(20.))

@@ -7,7 +7,7 @@ mod opening;
 mod original;
 mod sheet;
 
-use gpui::{AnyView, App, Context, Div, Entity, actions, prelude::*};
+use gpui::{AnyView, App, Context, Div, Entity, KeyBinding, actions, prelude::*};
 
 pub use editor::Composer;
 
@@ -16,7 +16,10 @@ use crate::{
     areas::{Area, AreaPage, bind_letters},
     command::{Command, Group, always},
     session::{Page, Session},
-    shared::ui::IconName,
+    shared::{
+        keys::main_key,
+        ui::{IconName, text_field::Submit},
+    },
     workspace::Workspace,
 };
 
@@ -24,11 +27,16 @@ pub const DRAFTS: AreaPage = AreaPage("drafts");
 
 actions!(writing, [ShowDrafts]);
 
+/// Of the sheet of a letter.
+const CONTEXT: &str = "Composer";
+
 pub struct WritingArea;
 
 impl Area for WritingArea {
     fn bind_keys(&self, cx: &mut App) {
         bind_letters([("g d", Box::new(ShowDrafts))], cx);
+        // Also from a button or a chip.
+        cx.bind_keys([KeyBinding::new(main_key!("enter"), Submit, Some(CONTEXT))]);
     }
 
     fn listen(&self, root: Div, cx: &mut Context<Workspace>) -> Div {
