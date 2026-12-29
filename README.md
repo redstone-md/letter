@@ -45,7 +45,7 @@ chats, and plug-and-play modules, including AI, add more.
 - **A spam filter of your own:** it learns locally from what you do with mail.
 - **Plug-and-play modules:** drop in a folder, press a switch. No rebuild, no restart.
 - **AI on your terms:** summaries and reply drafts from a local model or any OpenAI-compatible API, off by default.
-- **MCP in both directions:** modules are MCP servers, and Letter can serve your mail to AI clients, read-only.
+- **MCP in both directions:** modules are MCP servers, and under "Connected programs" Letter lets other programs read the accounts you tick, and nothing more.
 - **An easy move:** accounts are imported from Thunderbird and Mailspring.
 - **Private by default:** no telemetry, remote images only when you ask, passwords in the system keychain.
 

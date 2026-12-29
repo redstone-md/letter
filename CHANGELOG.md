@@ -29,6 +29,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Modules that load without a restart, and a built-in AI assistant.
 - Read-only MCP server for other programs, `letter mcp`. You tick each account that
   programs may read; codes and security mail stay out, and a page shows what was read.
+- Every undo says what it took back, also after a restart and for many mails at once.
+- When no program opens a file, Letter says so and offers to save it.
+- The plan of an act names mail whose text was not read yet, and the quiet preview keeps
+  a text that came once on a line of its own.
+- The journal has a way back to Now, and a link there leads to it. User themes can set the
+  colours of the "New message" button, notices and the bar of picked mail.
 - Undo and redo while writing, word by word, and keys for lists and quotes.
 - Messages can be read with the keyboard: Tab goes through the links, Space turns the
   page. The text view keeps headings and links. "Save as…" stores a message as a file.

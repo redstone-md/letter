@@ -27,7 +27,8 @@ same parts, so all of them have the same sender, checks and "After sending".
   that cannot be read are named, and nothing is sent without them.
 - **Checks.** One line each above "Send": a file is mentioned but missing, no subject, a
   person outside the conversation, an address almost like a known one, another sender than
-  before, many visible recipients. A second "Send" goes past them. An address that no
+  before, many visible recipients. A second "Send" goes past them,
+  and "That is fine" settles one line. An address that no
   server takes, and a file that could not be read, have to be settled.
 - **After sending.** The line says what becomes of the case, or of a mail in Unclear, and
   offers to bring the letter back if nobody answers. A question sets that by itself unless
@@ -35,10 +36,12 @@ same parts, so all of them have the same sender, checks and "After sending".
   in a panel, stays open, also after a question, and nothing is put away beyond its due
   date. The wish is stored with the letter and carried out once a server took it, after a
   restart as well. When the end is taken back, the copy in Sent does not close the case
-  again. A saved draft answers nothing, and a mail passed on to somebody else is no answer.
+  again. When no copy came into Sent, Letter says that it cannot remind of an answer. A saved draft answers nothing, and a mail passed on to somebody else is no answer.
 - **On its way.** Case, chat and Drafts say "leaving", "not sent" or "not confirmed". When
   the connection broke after the text went out, Letter looks for the mail in Sent. If it
-  cannot tell, it asks before sending again, because the letter may arrive twice. What was
+  cannot tell, it asks before sending again, because the letter may arrive twice. If a letter
+  cannot be saved, it stays open and Letter tries again. If it goes out while its draft is
+  open in an editor, the draft stays and does not go out by itself. What was
   waiting when Letter closed is asked about at the next start.
 
 ## Drafts

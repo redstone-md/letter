@@ -109,7 +109,7 @@ it and restart Letter. A broken theme is reported and skipped.
 | `letter --background` | Starts without a window, with an icon beside the clock; used when Letter starts with the computer |
 | `letter --demo` | Sample mail, without alerts and without a second start |
 | `letter dry-run` | Tries the rules on your real mail and writes a report, see [its options](getting-started.md#dry-run) |
-| `letter mcp` | Serves local mail to an AI client, read-only, see [modules](domains/modules.md#letter-as-an-mcp-server). `mcp-server` must be on |
+| `letter mcp` | Serves mail of the ticked accounts to a connected program, read-only, see [modules](domains/modules.md#letter-as-an-mcp-server). "Let programs read mail" (`mcp-server`) must be on |
 
 ## Environment variables
 

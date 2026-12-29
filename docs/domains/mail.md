@@ -128,7 +128,8 @@ Message-ID ends with the domain of the sender.
 A synchronisation reads the first 512 KB of each message. The rest is
 downloaded when a larger message is opened, or on request in a chat.
 
-- **Open.** A click opens a file in the program the system uses for it. The copy
+- **Open.** A click opens a file in the program the system uses for it. When no
+  program opens it, Letter says so and offers to save it. The copy
   is written to `opened` in the data directory and removed after a week, at the
   next start.
 - **Save.** The arrow asks for a place, and "Save all" for a folder, where no file
@@ -249,11 +250,13 @@ store knows, so it needs no connection.
 
 - **Fixed.** The mails stand fixed when the plan opens. What arrives meanwhile is
   no part of it, and mail that is as wanted already is not counted.
-- **Left out.** Mail of an open case, unclear mail, mail put away, stars, people
+- **Left out.** Mail of an open case, unclear mail, mail put away, mail whose text was not read yet, stars, people
   the user wrote to, and news of important organisations that nobody decided about.
   One tick takes such a line in. In the trash and the spam folder open cases, unclear
   mail and mail put away are left out as well. "Done" and "Later" leave out only open cases, and
   only when other mail was picked with them.
+- **Not read yet.** Mail whose text is missing stands on lines of its own. They can be
+  ticked, or the act is repeated once the mail was read.
 - **Limit.** One decision covers at most 200 mails.
 
 ## The journal
