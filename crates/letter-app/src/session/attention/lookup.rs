@@ -12,6 +12,15 @@ impl AttentionState {
         }
     }
 
+    /// The same once a command is taken back: whatever becomes of these items
+    /// next, that command did not do it.
+    pub(super) fn comes_back(&mut self, items: &[ReturnItem]) {
+        self.stays(items);
+        for item in items {
+            self.reached.remove(item);
+        }
+    }
+
     /// The open case that a mail belongs to.
     pub fn case_of(&self, message: &MessageKey) -> Option<&CaseRow> {
         let mut cases = self.board.needs_me.iter();

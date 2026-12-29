@@ -69,8 +69,9 @@ impl Session {
         });
     }
 
-    /// Undo finds nothing of a command that failed.
-    pub(super) fn keep_command(&mut self, given: Given, item: ReturnItem) {
+    /// Undo finds nothing of a command that failed. `who` stood on the row: the
+    /// row is gone when undo names it.
+    pub(super) fn keep_command(&mut self, given: Given, item: ReturnItem, who: Option<String>) {
         self.keep_way_back(move |session, cx| {
             let (is_void, touched) = given.change(|course| {
                 course.is_recalled = true;
@@ -79,16 +80,21 @@ impl Session {
                 (course.has_failed, touched.unwrap_or_default())
             });
             if !is_void {
-                session.attention.stays(&touched);
+                session.attention.comes_back(&touched);
                 session.attention.returning = Some(item.clone());
-                session.take_back(given, item, cx);
+                session.take_back(given, item, who, cx);
             }
             !is_void
         });
     }
 
-    fn take_back(&mut self, given: Given, item: ReturnItem, cx: &mut Context<Self>) {
-        let who = self.attention.name_of(&item);
+    fn take_back(
+        &mut self,
+        given: Given,
+        item: ReturnItem,
+        who: Option<String>,
+        cx: &mut Context<Self>,
+    ) {
         let desk = self.services.desk.clone();
         let course = given.clone();
         let work = move |dispatch: &Dispatch| {
@@ -113,7 +119,7 @@ impl Session {
         self.write_down(work, cx, move |session, undone, cx| {
             session.attention.decided += 1;
             if given.change(|course| course.done.is_some()) {
-                session.keep_command(given, item);
+                session.keep_command(given, item, who.clone());
             }
             let (receipt, written) = undone.flatten().unzip();
             if let Some(receipt) = receipt {

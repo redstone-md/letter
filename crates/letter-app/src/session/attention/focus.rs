@@ -88,6 +88,7 @@ impl Session {
     }
 
     pub fn focus_item(&mut self, item: ReturnItem, cx: &mut Context<Self>) {
+        self.attention.returning = None;
         self.attention.cursor = Some(item);
         cx.notify();
     }
@@ -113,9 +114,9 @@ impl Session {
     /// one that moved into its place.
     pub(super) fn follow_board(&mut self, before: &[ReturnItem], cx: &mut Context<Self>) {
         let items = self.attention_items();
-        if let Some(item) = self.attention.returning.take()
-            && items.contains(&item)
-        {
+        // It is waited for until it is there: judging it takes a moment.
+        let returning = &mut self.attention.returning;
+        if let Some(item) = returning.take_if(|item| items.contains(item)) {
             self.attention.cursor = Some(item);
             return;
         }
@@ -136,8 +137,23 @@ impl Session {
             // This page always shows one, and says that it is another.
             let index = self.attention.lost_at.min(items.len() - 1);
             self.attention.cursor = items.get(index).cloned();
-            self.inform(t!("bar.gone"), cx);
+            if !self.attention.reached.contains(&cursor) {
+                self.inform(t!("bar.gone"), cx);
+            }
         }
+    }
+
+    /// Lets the cursor stand on what stays when these leave with one decision.
+    pub(super) fn move_cursor_off(&mut self, leaving: &[ReturnItem]) {
+        let items = self.attention_items();
+        let cursor = self.attention.cursor.as_ref();
+        let cursor = cursor.filter(|cursor| leaving.contains(cursor));
+        let Some(at) = cursor.and_then(|cursor| items.iter().position(|it| it == cursor)) else {
+            return;
+        };
+        let (before, behind) = items.split_at(at);
+        let mut others = behind.iter().chain(before.iter().rev());
+        self.attention.cursor = others.find(|item| !leaving.contains(item)).cloned();
     }
 
     /// What stands under the cursor once `item` is gone.

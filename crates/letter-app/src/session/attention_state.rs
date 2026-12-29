@@ -51,6 +51,9 @@ pub struct AttentionState {
     pub withheld: HashSet<ReturnItem>,
     /// Items that a command took away before it is written down.
     pub(super) leaving: HashSet<ReturnItem>,
+    /// Everything that a decision made here reached. When such an item leaves
+    /// the page, nobody else took it away.
+    pub(super) reached: HashSet<ReturnItem>,
     /// The first look shows every case, not only the first ones.
     pub shows_all_found: bool,
     /// Kinds of repeated alerts that Now shows one by one.
@@ -106,6 +109,7 @@ impl Default for AttentionState {
             is_unreadable: false,
             withheld: HashSet::new(),
             leaving: HashSet::new(),
+            reached: HashSet::new(),
             shows_all_found: false,
             unfolded: Vec::new(),
             shows_old_cases: false,

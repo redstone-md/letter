@@ -85,7 +85,7 @@ impl Session {
         }
         let given = Given::default();
         let answer = given.clone();
-        self.keep_command(given.clone(), item.clone());
+        self.keep_command(given.clone(), item.clone(), who.clone());
         let services = self.services.clone();
         let groups = self.groups_after();
         let (course, decided) = (given.clone(), item.clone());
@@ -125,6 +125,7 @@ impl Session {
             if given.change(|course| course.is_recalled) {
                 session.attention.stays(&items);
             } else {
+                session.attention.reached.extend(receipt.touched());
                 session.keep_out(&receipt.reached, cx);
                 match summary {
                     None => session.announce_command(&receipt, who.as_deref(), cx),
@@ -201,6 +202,7 @@ impl Session {
         if items.is_empty() {
             return;
         }
+        self.move_cursor_off(&items);
         self.attention.leaving.extend(items.iter().cloned());
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(JUDGING).await;
