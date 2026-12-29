@@ -69,8 +69,10 @@ notify-rust = "4.19"
 oauth2 = { version = "5.0", default-features = false }
 parking_lot = "0.12"
 peniko = "0.6"
+percent-encoding = "2.3"
 psl = "2.1"
 regex = "1.13"
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs"] }
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 rmcp = { version = "3.17", default-features = false, features = ["base64", "client", "macros", "server", "transport-child-process", "transport-io"] }
 rusqlite = { version = "0.44", features = ["bundled"] }

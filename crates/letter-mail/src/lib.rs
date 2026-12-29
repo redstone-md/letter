@@ -18,6 +18,7 @@ pub use application::{
         outbox::OutboxLog,
         people::People,
         sync::{HealthLog, SyncEvent, SyncObserver},
+        unsubscribing::{OneClick, UnsubscribeLog},
     },
     signature_check::LocalSignatureCheck,
     sync::{
@@ -26,6 +27,7 @@ pub use application::{
         signals::SyncWake,
     },
     synchronizer::{MailSynchronizer, SyncReport},
+    unsubscribing::Unsubscriber,
 };
 pub use domain::{
     answer::AnswerTo,
@@ -64,12 +66,18 @@ pub use domain::{
         DraftCopies, DraftId, DraftNews, DraftReport, DraftSummary, LARGEST_UPLOAD, ListedDraft,
         ServerCopy, StoredDraft, WaitingDraft,
     },
+    unsubscribe::{
+        NewUnsubscribe, Newsletter, Unsubscribe, UnsubscribeError, UnsubscribeId,
+        UnsubscribeResult, UnsubscribeState,
+        offers::{UnsubscribeLetter, UnsubscribeOffers},
+    },
 };
 pub use infrastructure::{
     composing::{DraftCopy, MimeComposer},
     imap::{ImapConnection, Patience},
+    one_click::HttpsOneClick,
     parsing::MimeParser,
-    signatures::{DnsServers, SignatureVerifier},
+    signatures::{DnsServers, SignatureVerifier, Voucher},
     smtp::{SmtpPatience, SmtpSender},
     storage::{
         CHANGE_MARK, DataFile, MailStore, is_damage, is_disk_full, keep_a_log, remember_statements,

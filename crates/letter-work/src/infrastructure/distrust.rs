@@ -3,7 +3,7 @@
 use chrono::{DateTime, Utc};
 use rusqlite::Connection;
 
-use super::outbox::doubt;
+use super::{outbox::doubt, unsubscribed::leave_unclear};
 use crate::error::WorkError;
 
 const FROM_COPY: &str = "Letter had to go back to an older copy of its data";
@@ -20,6 +20,14 @@ pub(crate) fn distrust(copy: &Connection, now: DateTime<Utc>) -> Result<(), Work
             FROM_COPY,
             "state IN ('held', 'asking', 'sending')",
         )?;
+    }
+    if has_table(copy, "unsubscribed")? {
+        // Whether a request went out since is not known either.
+        copy.execute(
+            "UPDATE unsubscribed SET state = 'working' WHERE state IN ('held', 'asking')",
+            [],
+        )?;
+        leave_unclear(copy, now, FROM_COPY)?;
     }
     if has_table(copy, "steps")? {
         copy.execute(

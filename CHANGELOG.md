@@ -123,3 +123,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   More than 50, or any out of sight, ask first.
 - Spam of all mailboxes is one list that says who set it aside. Mail in the trash can be
   deleted for ever, and taken back for 10 seconds.
+- Send later: a letter goes out at the time you chose, also after a restart, sleep or a
+  journey. If Letter was away for more than two hours after that time, it asks first.
+- Saved replies with blanks for the name of the recipient and for your answers.
+- Leave a newsletter with one click. The request goes only to a sender who signed for it;
+  otherwise Letter writes to the list or shows its page. If it still writes after ten days,
+  Letter says so.

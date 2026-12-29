@@ -39,3 +39,4 @@ mod signals;
 pub(crate) mod snapshots;
 pub(crate) mod streams;
 mod unproven;
+mod unsubscribed;

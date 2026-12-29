@@ -4,8 +4,9 @@
 mod keys;
 mod resolver;
 mod verdict;
+mod voucher;
 
-pub use resolver::DnsServers;
+pub use self::{resolver::DnsServers, voucher::Voucher};
 
 use letter_core::SignatureCheck;
 use mail_auth::{
@@ -13,7 +14,7 @@ use mail_auth::{
     Parameters, dkim::VerifySignature, dns::ToFqdn,
 };
 
-use self::{keys::Keys, resolver::KeyDirectory, verdict::judge};
+use self::{keys::Keys, resolver::KeyDirectory, verdict::judge, voucher::vouch};
 
 /// Checks the signatures of complete messages. Making one asks nothing: the
 /// DNS resolver learns of a sender only when a message is checked, so whoever
@@ -36,17 +37,41 @@ impl SignatureVerifier {
     /// Never fails: what cannot be found out is `Unknown`. At most 16
     /// signatures are looked at, and all keys together get a few seconds.
     pub async fn check(&self, raw: &[u8]) -> Vec<SignatureCheck> {
-        let Some(message) = AuthenticatedMessage::parse(raw) else {
-            return Vec::new();
-        };
+        let judged = self.judged(raw, |message, outputs, keys| {
+            outputs
+                .iter()
+                .filter_map(|output| judge(output, message, keys))
+                .collect()
+        });
+        judged.await.unwrap_or_default()
+    }
+
+    /// Whether the sender signed the headers for leaving the list, as RFC 8058
+    /// wants it before a one-click request. `raw` is the whole message.
+    ///
+    /// It asks the DNS about the sender, so only an act of the user may call it.
+    pub async fn vouch(&self, raw: &[u8]) -> Voucher {
+        let vouched = self.judged(raw, |message, outputs, keys| {
+            let vouchers = outputs.iter().map(|output| vouch(output, message, keys));
+            vouchers.max().unwrap_or_default()
+        });
+        vouched.await.unwrap_or_default()
+    }
+
+    /// Verifies the signatures and gives the outcome to `judge`. `None` for a
+    /// message without any.
+    async fn judged<T>(
+        &self,
+        raw: &[u8],
+        judge: impl FnOnce(&AuthenticatedMessage<'_>, &[DkimOutput<'_>], &Keys) -> T,
+    ) -> Option<T> {
+        let message = AuthenticatedMessage::parse(raw)?;
         if message.dkim_signatures().is_empty() {
-            return Vec::new();
+            return None;
         }
         // The library reads the keys from here only, so it sends no queries of
         // its own, which a sender could multiply with special tags.
-        let Ok(offline) = KeyDirectory::without_servers() else {
-            return Vec::new();
-        };
+        let offline = KeyDirectory::without_servers().ok()?;
         let mut keys = Keys::default();
         let wanted: Vec<_> = verify(&offline, &message, &keys)
             .await
@@ -58,11 +83,8 @@ impl SignatureVerifier {
         if !wanted.is_empty() {
             keys = Keys::new(self.directory.fetch(wanted).await);
         }
-        verify(&offline, &message, &keys)
-            .await
-            .iter()
-            .filter_map(|output| judge(output, &message, &keys))
-            .collect()
+        let outputs = verify(&offline, &message, &keys).await;
+        Some(judge(&message, &outputs, &keys))
     }
 }
 

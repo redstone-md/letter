@@ -118,6 +118,32 @@ Letter can check DKIM signatures itself (`checks_signatures`, off by default).
 - **Limits.** 16 signatures and five seconds for one message; two seconds while
   DNS does not answer at all.
 
+## Leaving a newsletter
+
+`Unsubscriber` acts only after a click, and only for a sender that is proven. The wish
+stands in `work.db` first and waits for the end of the undo time. Then one way is taken:
+
+1. **The request of RFC 8058.** Only when a DKIM signature that is aligned with the one
+   address in From covers `List-Unsubscribe` and `List-Unsubscribe-Post`, and each of
+   them is there once. The signature is checked anew over the whole source.
+2. **A letter to the list** from the address that is on it, through the outbox. Of a
+   `mailto:` address only one recipient, the subject and the text are taken.
+3. **The page**, as a link. Letter does not open it.
+
+- **The request.** `POST` over HTTPS at port 443, without cookies, login or the name of
+  the program, and past the proxies of the system. The server needs a name, and every
+  address behind the name has to be public. A redirect is followed up to three times,
+  only on the same server and only with 307 or 308. Every other answer but success is
+  a refusal.
+- **Once.** A newsletter is asked one time. A request that may have arrived is unclear
+  and never repeated. Without a connection it is tried again for a day.
+- **After a restart** Letter asks about wishes that were in their undo time.
+- **Still writes.** For a hundred days Letter looks every six hours for mail that came
+  more than ten days after the wish went out. Then, and after a refusal,
+  `Unsubscribe::still_writes` is true.
+- **What leaves the computer.** The DNS is asked for the key of the sender and for the
+  server of the newsletter, and that server learns the address of this computer.
+
 ## Encryption
 
 Letter trusts the certificate authorities it carries and those of the system, so

@@ -12,3 +12,4 @@ mod settling;
 pub mod signature_check;
 pub mod sync;
 pub mod synchronizer;
+pub mod unsubscribing;
