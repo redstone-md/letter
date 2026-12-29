@@ -31,10 +31,11 @@ measurements:
 
 - "We still need your signature before Friday" in 34 languages: in sight in 272 of 272
   mails. This is a request with a date, the easiest case.
-- Any sentence of the important tuning mails of 35 languages, 11363 mails: 759 (6.7 %) are
-  called ordinary. The most are Slovak (17 %), Polish (13 %), Croatian (12 %), Slovenian (11 %)
-  and Hungarian (10 %), the fewest Galician, Luxembourgish and Dutch (1 % or less). Most of these
-  sentences are harmless alone (addresses, small print, half sentences).
+- Any sentence of the important tuning mails of 35 languages, 11363 mails: the words alone
+  call 756 (6.7 %) ordinary. The most are Slovak (16 %), Polish (13 %), Croatian (12 %),
+  Slovenian (11 %) and Hungarian (10 %), the fewest Galician, Luxembourgish and Dutch (1 % or less). Most of these
+  sentences are harmless alone (addresses, small print, half sentences). With the
+  small reader 200 are left (1.8 %), but about a third of these mails trained it.
 
 With the 26 packs that were full after the blind proof it was 4024 of 11363 (35 %). A full pack that
 knows no phrase for a sentence takes it for ordinary, in a foreign mail as in one of its own.
@@ -50,24 +51,36 @@ buyer has gone, money went to a stranger, nobody can take the shift. Every sende
 and confirmed, which is the hardest case, because nothing but the words keeps such a mail
 in sight.
 
-| Packs | Important mails | Lost |
-|---|---|---|
-| The 26 that were full after the blind proof | 208 | 157 |
-| The 13 that were partial | 104 | 6 |
-| 35 partial, en, ru, uk and cs full | 312 | 24: 23 in the four full languages, 1 Slovak one with a Czech sentence |
+| Packs | Important mails | Lost by the words | Lost with the small reader |
+|---|---|---|---|
+| The 26 that were full after the blind proof | 208 | 157 | not measured |
+| The 13 that were partial | 104 | 6 | not measured |
+| Now: 35 partial, en, ru, uk and cs full | 312 | 24 | 6 |
 
 Each of the 26 full packs lost at least four of its eight, which the blind proof did not show.
 So all packs but the four that Letter began with are partial. The price: of 980 ordinary
 mails of the blind proof 859 stand in Unclear with partial packs, and 739 with those that
 passed made full (859 is calculated from the table below).
 
-**English, Russian, Ukrainian and Czech lose the same mail.** They stay full, or almost
-no mail would be ordinary. More words do not repair it. About 300 phrases for such troubles found
-all but one of the mails they were written after (127 of 128), and of 48 new ones 7, where
-the packs without them had found 6. They were left out. The trained reader on the branch
-`recall/all`, which needs no list, notices 119 of the 163 lost mails of the first test and
-32 of the 42 of the last one, measured by itself at its usual bar. Until it is joined, the four
-languages lose such mail. After that the packs of other languages can be looked at again, with new mail.
+### The four full languages
+
+The words of English, Russian, Ukrainian and Czech lose the same mail. More words do not repair
+it: about 300 phrases for such troubles found all but one of the mails they were written after
+(127 of 128), and of 48 new ones 7, where the packs without them had found 6. They were left
+out. What repairs most of it is the [small reader](attention.md#the-second-opinion), which
+needs no list. Three sets of these languages, 32, 48 and 48 important mails:
+
+| | Lost by the words | Lost with the small reader |
+|---|---|---|
+| en | 26 of 32 | 6 of 32 |
+| ru | 29 of 32 | 4 of 32 |
+| uk | 27 of 32 | 5 of 32 |
+| cs | 27 of 32 | 6 of 32 |
+
+None of these mails trained the reader. They were written to be hard, so the shares say
+nothing about how often real mail is lost. Without the reader these four packs must not be
+trusted. No other pack becomes full before a new blind proof with the reader on, and with
+mail that is not in `tools/second_opinion/mails.jsonl.xz`.
 
 ## Blind proof of the packs
 
@@ -220,19 +233,20 @@ mail is: nobody knows whether a line is in that language.
 ## What 39 languages change for everyday mail
 
 The mail of four invented users over several months, before the packs (four languages, commit
-`818f669`) and now. Ordinary mails that stand in Unclear:
+`3ec13c6`) and now, both with the small reader. Ordinary mails that stand in Unclear:
 
-| Stream | Ordinary mails | Nobody decides | Five rows are decided a day |
-|---|---|---|---|
-| family | 1433 | 259 -> 280 | 215 -> 245 |
-| office | 2636 | 480 -> 671 | 344 -> 354 |
-| ops | 5614 | 2732 -> 2641 | 1099 -> 1020 |
-| quiet | 4481 | 1419 -> 1506 | 1007 -> 1090 |
+| Stream | Ordinary mails | Nobody decides | Five rows are decided a day | New rows a day then |
+|---|---|---|---|---|
+| family | 1433 | 311 -> 327 | 241 -> 267 | 1.9 -> 2.1 |
+| office | 2636 | 554 -> 730 | 415 -> 422 | 4.4 -> 4.3 |
+| ops | 5614 | 2766 -> 2676 | 1129 -> 1061 | 9.6 -> 9.1 |
+| quiet | 4481 | 1501 -> 1585 | 1058 -> 1131 | 7.1 -> 7.1 |
 
 The increase comes from a few notices that arrive again and again. Seen were short Czech
-and Ukrainian ones made of words that Slovak or Belarusian has too; 184 of the 191 new ones of
-the office belong to the half that is only counted and were not looked at. As many important mails are out
-of sight as before: one of family, ten of office, one of ops, none of quiet.
+and Ukrainian ones made of words that Slovak or Belarusian has too; nearly all new ones of the
+office belong to the half that is only counted and were not looked at. As many important mails
+are out of sight as before, two of 508, both in the office. Six ordinary mails of quiet and 21 of
+ops became cases that were none before.
 
 ## Choice of the detector
 
@@ -258,10 +272,10 @@ on a busy machine with 4 cores (load 8 to 14). The instructions do not depend on
 the times are only a guide. The memory, the size, the start and the hostile mail were measured
 with 26 full packs; the trust of a pack changes how many packs read a mail, not what one costs.
 
-| | Engine with the first packs | Packs of the proof | 26 full packs | the same, after a repair | Now |
-|---|---|---|---|---|---|
-| Instructions for all mails, with the start | 31.3 billion | 42.4 billion | 44.9 billion | 43.1 billion | 42.7 billion |
-| Mails read with more than 20 packs | not measured | 0 | 30 | 2 | 0 |
+| | Engine with the first packs | Packs of the proof | 26 full packs | the same, after a repair | Now | Now, with the small reader |
+|---|---|---|---|---|---|---|
+| Instructions for all mails, with the start | 31.3 billion | 42.4 billion | 44.9 billion | 43.1 billion | 42.7 billion | 44.9 billion |
+| Mails read with more than 20 packs | not measured | 0 | 30 | 2 | 0 | 0 |
 
 | Now | |
 |---|---|
