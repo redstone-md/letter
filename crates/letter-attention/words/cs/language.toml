@@ -7,6 +7,16 @@ trust = "full"
 relatives = ["sk"]
 # Every letter outside a to z, small.
 letters = "áčďéěíňóřšťúůýž"
+# Every form that stands in a date; two notices differ only in these.
+months = [
+  "leden", "ledna", "únor", "února", "březen", "března", "duben", "dubna", "květen", "května",
+  "červen", "června", "červenec", "července", "srpen", "srpna", "září", "říjen", "října",
+  "listopad", "listopadu", "prosinec", "prosince",
+]
+weekdays = [
+  "pondělí", "úterý", "středa", "středu", "čtvrtek", "pátek", "sobota", "sobotu", "neděle",
+  "neděli",
+]
 # The most frequent words of the language, the most frequent first.
 common = [
   "se", "je", "to", "jsem", "na", "že", "v", "si", "co", "mi", "s", "a", "do", "jsi", "o", "mě",
@@ -46,4 +56,25 @@ answers = [
   "ano", "ne", "ok", "jo", "dobře", "dobrý", "den", "díky", "moc", "děkuji", "děkuju", "jasně",
   "rozumím", "domluveno", "platí", "super", "výborně", "skvělé", "ahoj", "hotovo", "souhlasím",
   "mějte", "se", "mám", "to"
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["odp", "př"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekunda", "sekundy", "sekund"]
+minute = ["minuta", "minutu", "minuty", "minut"]
+hour = ["h", "hodina", "hodinu", "hodiny", "hodin"]
+day = ["den", "dny", "dní", "schránk*", "dveř*", "domofon*"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["kód", "kod"]
+sign_in = ["jednorázov*", "ověřovací*", "přihlašovací*", "bezpečnostní*", "potvrzovací*"]
+password = ["hesl*"]
+your = ["váš", "tvůj"]
+is = ["je"]
+other = [
+  "zboží", "výrobk*", "objednávk*", "slevov*", "psč", "poštovn*", "chyb*", "schránk*", "dveř*",
+  "domofon*",
 ]

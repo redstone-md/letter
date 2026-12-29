@@ -27,6 +27,35 @@ pub enum DateOrder {
     YearFirst,
 }
 
+#[derive(Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct Units {
+    pub second: Vec<String>,
+    pub minute: Vec<String>,
+    pub hour: Vec<String>,
+    pub day: Vec<String>,
+}
+
+/// "Your sign-in code is 482913". A `*` stands for any ending.
+#[derive(Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct CodeWords {
+    /// "Code" in every form.
+    pub code: Vec<String>,
+    /// What makes it one for signing in: "sign-in", "one-time".
+    pub sign_in: Vec<String>,
+    /// Both in one word: "passcode", "Bestätigungscode".
+    pub whole: Vec<String>,
+    /// "Password", "PIN".
+    pub password: Vec<String>,
+    /// "Your".
+    pub your: Vec<String>,
+    /// "Is".
+    pub is: Vec<String>,
+    /// What a code of another kind belongs to: a parcel, an article, a prize.
+    pub other: Vec<String>,
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Head {
@@ -60,6 +89,17 @@ pub struct Head {
     /// Words of short business mail in which no frequent word may stand.
     #[serde(default)]
     pub mail: Vec<String>,
+    /// What mail programs put before the subject of an answer or of a mail that
+    /// is passed on, without the colon.
+    #[serde(default)]
+    pub prefixes: Vec<String>,
+    /// Units of time in every form behind a number: "1 minute" and "9 minutes"
+    /// are one wording when two notices are compared.
+    #[serde(default)]
+    pub units: Units,
+    /// How a one-time code is named.
+    #[serde(default)]
+    pub code: CodeWords,
     /// What people answer in a word or two.
     #[serde(default)]
     pub answers: Vec<String>,

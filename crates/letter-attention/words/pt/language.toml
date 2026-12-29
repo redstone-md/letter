@@ -60,3 +60,27 @@ answers = [
   "já", "com", "certeza", "faço", "isso", "abraço", "beijo", "beijinhos", "igualmente", "nada",
   "fixe",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["res", "enc"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["seg", "segundo", "segundos"]
+minute = ["min", "minuto", "minutos"]
+hour = ["h", "hora", "horas"]
+day = ["dia", "dias"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["código", "codigo"]
+sign_in = [
+  "verificação", "segurança", "acesso", "confirmação", "autenticação", "uso único", "login",
+  "validação",
+]
+password = ["senha", "senhas", "palavra-passe"]
+your = ["seu", "teu", "sua"]
+is = ["é"]
+other = [
+  "postal", "promo*", "desconto", "cupão", "cupom", "artigo", "produto", "encomenda", "pedido",
+  "erro", "país", "banco", "barras", "fiscal", "penal", "civil", "caixa", "porta",
+]

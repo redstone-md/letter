@@ -66,3 +66,26 @@ answers = [
   "ćao", "pozdrav", "pozdravi", "vidimo", "čujemo", "molim", "nema", "na", "čemu", "javim", "javit",
   "ću", "riješeno", "gotovo", "dobro", "sve",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["odg", "proslj"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekunda", "sekundu", "sekunde", "sekundi"]
+minute = ["min", "minuta", "minutu", "minute", "minuti"]
+hour = ["h", "sat", "sata", "sati"]
+day = ["dan", "dana"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["kod", "kôd"]
+sign_in = [
+  "jednokratn*", "potvrd*", "sigurnosn*", "prijav*", "provjer*", "pristup*", "autorizacij*",
+]
+password = ["lozink*", "zapork*"]
+your = ["vaš", "tvoj"]
+is = ["je", "glasi"]
+other = [
+  "poštansk*", "popust*", "proizvod*", "narudžb*", "greš*", "držav*", "promo*", "porezn*",
+  "vrat*", "sef*",
+]

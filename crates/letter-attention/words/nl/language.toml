@@ -54,3 +54,30 @@ answers = [
   "duidelijk", "klopt", "is", "doe", "ik", "doen", "tot", "dan", "morgen", "hoi", "hallo", "dag",
   "groetjes", "groeten", "alles", "perfect", "mooi", "zeker", "komt", "in", "orde", "merci",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["antw", "doorst"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["seconde", "seconden"]
+minute = ["min", "minuut", "minuten"]
+hour = ["uur", "uren"]
+day = ["dag", "dagen"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["code"]
+sign_in = [
+  "verificatie*", "beveiliging*", "inlog*", "bevestiging*", "eenmalig*", "toegang*", "aanmeld*",
+]
+whole = [
+  "verificatiecode*", "beveiligingscode*", "inlogcode*", "bevestigingscode*", "toegangscode*",
+  "pincode*",
+]
+password = ["wachtwoord*", "pin"]
+your = ["uw", "je", "jouw"]
+is = ["is"]
+other = [
+  "post*", "korting*", "actie*", "artikel*", "product*", "bestel*", "fout*", "land*", "bank*",
+  "belasting*", "sleutel*", "deur*",
+]

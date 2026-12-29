@@ -49,3 +49,21 @@ answers = [
   "narak", "narawk", "għada", "ċaw", "ċao", "bonġu", "bonswa", "tislijiet", "ta", "xejn", "bil", "pjaċir",
   "il", "ġurnata", "t", "weekend", "sabiħ", "u", "lilek", "ukoll", "sa", "prosit",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = []
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekonda", "sekondi"]
+minute = ["minuta", "minuti"]
+hour = ["siegħa", "sigħat"]
+day = ["jum", "jiem", "ġurnata", "ijiem"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["kodiċi", "kodici"]
+sign_in = ["verifika", "sigurtà", "aċċess", "konferma", "darba", "awtentikazzjoni", "dħul"]
+password = ["password"]
+your = ["tiegħek"]
+is = ["huwa", "hu"]
+other = ["postali", "skont", "prodott", "ordni", "żball", "pajjiż"]

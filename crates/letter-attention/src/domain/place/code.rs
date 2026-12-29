@@ -1,42 +1,70 @@
 //! One-time codes, which are worth nothing in the next digest.
 
-use std::sync::LazyLock;
+use std::{collections::BTreeSet, sync::LazyLock};
 
 use regex::Regex;
+
+use crate::domain::demand::{CodeWords, Packs};
 
 /// "Your sign-in code is 482913", "Код подтверждения: 4829": the number stands
 /// directly behind the words that name it.
 static NAMED: LazyLock<Regex> = LazyLock::new(|| {
+    let (auth, code) = (sign_in(), any(|words| &words.code));
+    let (whole, your) = (any(|words| &words.whole), any(|words| &words.your));
+    let is = any(|words| &words.is);
     compile(&format!(
-        r"(?:{AUTH}(?:[\s-]+[\w-]+){{0,3}}?[\s-]+{CODE}|{CODE}[\s-]+(?:[\w-]+[\s-]+){{0,2}}?{AUTH}|(?:^|[.!?\n]\s*|\b(?:your|ваш|твій|твой|váš|tvůj)\s+){CODE}|\botp|\bpasscode|\bone-time password)(?:[\s-]+[\w-]+){{0,3}}?\s*(?:is|je|це|это|[:—–-])?\s*[*]*{NUMBER}"
+        r"(?:{auth}(?:[\s-]+[\w-]+){{0,3}}?[\s-]+\b{code}|\b{code}[\s-]+(?:[\w-]+[\s-]+){{0,2}}?{auth}|(?:^|[.!?\n]\s*|\b{your}\s+){code}|\b{whole})(?:[\s-]+[\w-]+){{0,3}}?\s*(?:{is}|[:—–-])?\s*[*]*{NUMBER}"
     ))
 });
 
 /// "482913 is your verification code".
 static LEADING: LazyLock<Regex> = LazyLock::new(|| {
+    let (is, your) = (any(|words| &words.is), any(|words| &words.your));
+    let (whole, code) = (any(|words| &words.whole), any(|words| &words.code));
     compile(&format!(
-        r"{NUMBER}[*]*\s*(?:is|je|це|это|[—–-])\s*(?:your|the|ваш|твій|твой|váš|tvůj)?\s*(?:[\w-]+\s+){{0,3}}?(?:{CODE}|otp|passcode)\b"
+        r"{NUMBER}[*]*\s*(?:{is}|[—–-])\s*(?:{your})?\s*(?:[\w-]+\s+){{0,3}}?(?:\b{code}|{whole})\b"
     ))
 });
 
-/// What makes a code one for signing in or confirming.
-const AUTH: &str = r"\b(?:one-time|verification|security|login|log-in|sign-?in|authentication|confirmation|access|jednorázov\w*|ověřovací\w*|přihlašovací\w*|bezpečnostní\w*|potvrzovací\w*|одноразов\w*|подтвержден\w*|безопасност\w*|вход\w*|доступ\w*|проверочн\w*|авторизаци\w*|підтвердженн\w*|безпек\w*|вхід|входу|перевірочн\w*)";
-const CODE: &str = r"\b(?:code|kód|kod|код)";
 const NUMBER: &str = r"\b(?P<number>\d{4,8}|\d{3}[ -]\d{3})\b";
 
 /// The number is a price, an amount or something else that is counted.
 pub(super) static COUNTED: LazyLock<Regex> = LazyLock::new(|| {
     compile(
-        r"^(?:[.,]\d|\s*(?:%|€|\$|£|₽|₴|kč|czk|eur|usd|gbp|руб|rub|грн|uah|zł|pln|bod|бал|point))",
+        r"^(?:[.,]\d|\s*(?:%|€|\$|£|₽|₴|₺|kč|czk|eur|usd|gbp|chf|руб|rub|грн|uah|zł|pln|kr\b|sek|dkk|nok|isk|huf|ft\b|ron\b|lei\b|bgn|лв|rsd|din\b|дин|mkd|ден\b|all\b|lekë|try\b|tl\b|byn|bod|бал|point))",
     )
 });
 
 /// Codes that belong to a parcel, an article or a place.
-pub(super) static OTHER_CODE: LazyLock<Regex> = LazyLock::new(|| {
-    compile(
-        r"\b(?:postal|post|zip|order|product|item|article|promo\w*|discount|voucher|coupon|area|country|error|bank|sort|vat|tax|zboží|výrobk\w*|objednávk\w*|slevov\w*|psč|poštovn\w*|chyb\w*|товар\w*|заказ\w*|замовленн\w*|промо\w*|скидк\w*|знижк\w*|почтов\w*|поштов\w*|ошибк\w*|помилк\w*|кодекс\w*|налогов\w*|податков\w*)\b",
-    )
-});
+pub(super) static OTHER_CODE: LazyLock<Regex> =
+    LazyLock::new(|| compile(&format!(r"\b{}\b", any(|words| &words.other))));
+
+/// What makes a code one for signing in or confirming.
+fn sign_in() -> String {
+    format!(r"\b{}", any(|words| &words.sign_in))
+}
+
+/// A pattern for the words that all languages have in one of their lists.
+pub(super) fn any(of: fn(&CodeWords) -> &Vec<String>) -> String {
+    let packs = Packs::shared();
+    let known: BTreeSet<&str> = packs
+        .heads()
+        .flat_map(|(_, head)| of(&head.code))
+        .map(String::as_str)
+        .collect();
+    // One "any ending" for all of them: each costs time when Letter starts.
+    let begins = |word: &&str| word.ends_with('*');
+    let (beginnings, whole): (Vec<&str>, Vec<&str>) = known.into_iter().partition(begins);
+    let written = |words: Vec<&str>| {
+        let words = words.iter().map(|word| word.trim_end_matches('*'));
+        words.map(regex::escape).collect::<Vec<_>>().join("|")
+    };
+    // An empty list must match nothing instead of everything.
+    if beginnings.is_empty() {
+        return format!("(?:{})", written(whole));
+    }
+    format!(r"(?:(?:{})\w*|{})", written(beginnings), written(whole))
+}
 
 pub(super) fn compile(pattern: &str) -> Regex {
     Regex::new(&format!("(?i){pattern}")).expect("constant pattern")
@@ -61,7 +89,7 @@ pub fn one_time_code(text: &str) -> Option<&str> {
     })
 }
 
-static AUTHORISES: LazyLock<Regex> = LazyLock::new(|| compile(AUTH));
+static AUTHORISES: LazyLock<Regex> = LazyLock::new(|| compile(&sign_in()));
 
 pub(super) fn is_year(number: &str) -> bool {
     number.len() == 4 && (number.starts_with("19") || number.starts_with("20"))

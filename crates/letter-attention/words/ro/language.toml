@@ -47,3 +47,27 @@ answers = [
   "regulă", "salut", "bună", "ziua", "seara", "pa", "pe", "mâine", "curând", "ne", "vedem", "auzim", "și", "eu",
   "tu", "vă", "îți", "la", "fel", "cu", "drag", "plăcere", "zi", "weekend", "plăcut", "o", "foarte", "stimă",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["răsp"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["secundă", "secunde"]
+minute = ["min", "minut", "minute"]
+hour = ["h", "oră", "ore"]
+day = ["zi", "zile"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["codul", "cod"]
+sign_in = [
+  "verificare", "securitate", "acces", "confirmare", "autentificare", "unic", "conectare",
+  "validare",
+]
+password = ["parola", "parolă", "parole"]
+your = ["dumneavoastră", "tău"]
+is = ["este", "e"]
+other = [
+  "poștal", "promo*", "reducere", "cupon", "articol", "produs*", "comandă", "eroare", "țară",
+  "bancă", "bare", "fiscal", "penal", "civil", "interfon", "poartă", "cutie",
+]

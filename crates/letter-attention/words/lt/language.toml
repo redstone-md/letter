@@ -65,3 +65,24 @@ answers = [
   "bus", "ir", "tau", "jums", "irgi", "sutarta", "sutarėm", "darom", "patvirtinu", "gavau",
   "dėkui", "dėkoju", "nieko",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["ats", "pers"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekundė", "sekundę", "sekundės", "sekundes", "sekundžių"]
+minute = ["min", "minutė", "minutę", "minutės", "minutes", "minučių"]
+hour = ["val", "valanda", "valandą", "valandos", "valandas", "valandų"]
+day = ["diena", "dieną", "dienos", "dienas", "dienų", "ovi*", "avain*"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["kodas", "kodą"]
+sign_in = ["vienkartin*", "patvirtinimo", "saugos", "prisijungimo", "tapatybės", "prieigos"]
+password = ["slaptažod*"]
+your = ["jūsu", "tavo"]
+is = ["yra"]
+other = [
+  "pašto", "nuolaid*", "prekės", "produkto", "užsakymo", "klaidos", "šalies", "banko", "mokesčių",
+  "įmonės", "durų", "rakto",
+]

@@ -57,3 +57,25 @@ answers = [
   "weekend", "confermo", "confermato", "volentieri", "esatto", "capito", "dopo", "domani", "ci", "vediamo", "sentiamo",
   "prego", "anche", "te", "lei", "voi", "saluti", "tutto", "ricevuta", "molte", "molto", "gentile", "salve", "buongiorno",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["r", "i", "rif"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["secondo", "secondi"]
+minute = ["min", "minuto", "minuti"]
+hour = ["h", "ora", "ore"]
+day = ["giorno", "giorni", "gg"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["codice"]
+sign_in = ["verifica", "sicurezza", "accesso", "conferma", "autenticazione", "monouso", "login"]
+password = ["password"]
+your = ["suo", "tuo"]
+is = ["è"]
+other = [
+  "postale", "fiscale", "promo*", "sconto", "coupon", "articolo", "prodotto", "ordine", "errore",
+  "paese", "banca", "barre", "penale", "civile", "iban", "avviamento", "cliente", "fattura",
+  "cassetta", "porta", "portone", "cancello",
+]

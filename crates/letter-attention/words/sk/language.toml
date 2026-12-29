@@ -50,3 +50,24 @@ answers = [
   "super", "výborne", "skvelé", "perfektné", "hotovo", "vybavené", "ahoj", "čau", "maj", "sa",
   "majte", "mám", "to", "môže", "byť",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["odp", "prep"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekunda", "sekundu", "sekundy", "sekúnd"]
+minute = ["min", "minúta", "minútu", "minúty", "minút"]
+hour = ["hod", "hodina", "hodinu", "hodiny", "hodín"]
+day = ["deň", "dni"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["kód", "kod"]
+sign_in = ["jednorazov*", "overovac*", "prihlasovac*", "bezpečnostn*", "potvrdzovac*", "prístupov*"]
+password = ["hesl*"]
+your = ["váš", "tvoj"]
+is = ["je"]
+other = [
+  "tovar*", "výrobk*", "objednávk*", "zľavov*", "psč", "poštov*", "chyb*", "schránk*", "dver*",
+  "domofon*",
+]

@@ -56,3 +56,28 @@ answers = [
   "fixat", "hej", "hejdå", "vi", "ses", "hörs", "det", "går", "låter", "jag", "gör", "dig", "er",
   "stämmer", "precis",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["sv", "vb"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekund", "sekunder"]
+minute = ["min", "minut", "minuter"]
+hour = ["tim", "timme", "timmar"]
+day = ["dag", "dagar", "dygn"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["kod", "koden"]
+sign_in = ["engångs*", "verifiering*", "säkerhet*", "inloggning*", "bekräftelse*", "åtkomst*"]
+whole = [
+  "engångskod*", "verifieringskod*", "säkerhetskod*", "inloggningskod*", "bekräftelsekod*",
+  "pinkod*",
+]
+password = ["lösenord*"]
+your = ["din", "er"]
+is = ["är"]
+other = [
+  "post*", "rabatt*", "kampanj*", "artikel*", "produkt*", "order*", "beställning*", "fel*",
+  "lands*", "port*", "nyckel*", "dörr*",
+]

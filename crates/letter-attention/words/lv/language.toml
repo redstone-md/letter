@@ -65,3 +65,27 @@ answers = [
   "un", "tev", "jums", "arī", "ļoti", "labu", "dienu", "vakaru", "priecājos", "norunāts",
   "sarunāts", "dari", "apstiprinu", "saņēmu",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["atb", "pārs"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekunde", "sekundes", "sekundi"]
+minute = ["min", "minūte", "minūtes", "minūtēm"]
+hour = ["h", "stunda", "stundas", "stundām"]
+day = ["diena", "dienas", "dienām"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["kods", "kodu"]
+sign_in = [
+  "vienreizēj*", "apstiprinājuma", "drošības", "pieteikšanās", "verifikācijas", "piekļuves",
+  "autorizācijas", "pieslēgšanās",
+]
+password = ["parole", "paroli", "paroles"]
+your = ["jūsu", "tavs"]
+is = ["ir"]
+other = [
+  "pasta", "atlaid*", "preces", "produkta", "pasūtījuma", "kļūdas", "valsts", "bankas", "nodokļu",
+  "durvju", "atslēgu",
+]

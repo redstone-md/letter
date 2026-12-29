@@ -56,3 +56,21 @@ weekdays = [
   "luan", "luain", "máirt", "céadaoin", "déardaoin", "aoine", "haoine", "satharn", "sathairn",
   "domhnach", "domhnaigh",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = []
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["soicind"]
+minute = ["nóiméad", "nóiméid"]
+hour = ["uair", "uaire", "huaire"]
+day = ["lá", "laethanta"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["cód", "chód"]
+sign_in = ["fíoraithe", "slándála", "logála", "deimhnithe", "aonuaire", "rochtana"]
+password = ["focal faire", "pasfhocal*"]
+your = ["do"]
+is = ["is"]
+other = ["poist", "lascaine", "táirge", "ordaithe", "earráide", "tíre"]

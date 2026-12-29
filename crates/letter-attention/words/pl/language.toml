@@ -49,3 +49,27 @@ answers = [
   "cześć", "hej", "pa", "do", "zobaczenia", "wielkie", "ja", "też", "tobie", "ci", "pozdrawiam", "potwierdzam", "pasuje",
   "może", "być", "wszystko", "ma", "za", "co", "proszę", "oczywiście", "idealnie", "perfekcyjnie"
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["odp", "pd"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekunda", "sekundę", "sekundy", "sekund"]
+minute = ["min", "minuta", "minutę", "minuty", "minut"]
+hour = ["godz", "godzina", "godzinę", "godziny", "godzin"]
+day = ["dzień", "dni"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["kod", "kodu", "kodem"]
+sign_in = [
+  "jednorazow*", "weryfikacyjn*", "bezpieczeństw*", "logowani*", "potwierdz*", "autoryzacyjn*",
+  "uwierzytelni*", "dostęp*",
+]
+password = ["hasł*", "pin"]
+your = ["twój", "pański"]
+is = ["to"]
+other = [
+  "pocztow*", "rabatow*", "promo*", "towaru", "produktu", "zamówieni*", "błęd*", "kraju", "bank*",
+  "kreskow*", "podatkow*", "skrytk*", "drzwi", "domofon*",
+]

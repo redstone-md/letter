@@ -28,7 +28,7 @@ mod zones;
 
 pub use check::Mistake;
 pub use fold::{is_dropped, plain};
-pub use head::{DateOrder, Head, Trust};
+pub use head::{CodeWords, DateOrder, Head, Trust};
 pub use hits::Hits;
 pub use index::WordIndex;
 pub use lexicon::Lexicon;

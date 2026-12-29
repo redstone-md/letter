@@ -73,6 +73,9 @@ fn only_a_number_that_a_code_phrase_names_is_a_one_time_code() {
         "482 913 is your sign-in code.",
         "Use this one-time code to log in:\n\n739201",
         "Security code: 2027",
+        "Ihr Bestätigungscode lautet 482913.",
+        "Votre code de connexion : 418 207",
+        "Tavs vienreizējais kods: 704 318",
         "Код подтверждения: 482913",
         "Ваш код 4829. Никому его не сообщайте.",
         "Ваш код підтвердження: 482913",
@@ -83,6 +86,8 @@ fn only_a_number_that_a_code_phrase_names_is_a_one_time_code() {
     }
     for text in [
         "Your order 48213 is on its way. The verification of your address is complete.",
+        "Koden til nøgleboksen er 4417, og der er brænde i skuret.",
+        "Ihr Gutscheincode lautet 482913.",
         "We deliver to postal code 11000. Verification of the address takes a day.",
         "Your code SPRING works for orders above 1500 CZK.",
         "Kód zboží 48213, cena 1500 Kč.",

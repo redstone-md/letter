@@ -55,3 +55,31 @@ answers = [
   "hallo", "tschüss", "erledigt", "perfekt", "bis", "dann", "mache", "ich", "dir", "ihnen",
   "schön", "sehr", "genau", "stimmt"
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["aw", "wg", "antw"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sek", "sekunde", "sekunden"]
+minute = ["min", "minute", "minuten"]
+hour = ["h", "std", "stunde", "stunden"]
+day = ["tag", "tage", "tagen"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["code", "codes", "kode"]
+sign_in = [
+  "bestätigung*", "sicherheit*", "anmeldung*", "verifizierung*", "einmalig*",
+  "authentifizierung*", "zugang*",
+]
+whole = [
+  "bestätigungscode*", "sicherheitscode*", "anmeldecode*", "einmalcode*", "verifizierungscode*",
+  "zugangscode*", "prüfcode*", "tan", "einmalpasswort*",
+]
+password = ["passwort*", "kennwort*", "passwörter", "pin"]
+your = ["ihr", "dein"]
+is = ["ist", "lautet"]
+other = [
+  "gutschein*", "rabatt*", "aktion*", "artikel*", "bestell*", "postleitzahl", "plz", "fehler*",
+  "länder*", "bank*", "steuer*", "produkt*", "schlüssel*", "tür*", "wlan-*",
+]

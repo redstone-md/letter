@@ -48,3 +48,21 @@ answers = [
   "agur", "kaixo", "egun", "on", "arratsalde", "gabon", "bihar", "arte", "gero", "laster", "berdin", "zuri", "ere", "muxu", "besarkada", "bat", "lasai", "arazorik", "konforme",
   "berretsita", "aupa", "epa", "benga", "goazen", "vale",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["er", "bi"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["segundo", "segundu"]
+minute = ["min", "minutu"]
+hour = ["h", "ordu"]
+day = ["egun", "kulcs*", "kapu*"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["kodea", "kodeak"]
+sign_in = ["egiaztapen*", "segurtasun*", "sarbide*", "berresp*", "saioa", "erabilera bakarreko"]
+password = ["pasahitz*"]
+your = ["zure"]
+is = ["da"]
+other = ["posta*", "deskontu*", "produktu*", "eskaera*", "errore*", "herrialde*"]

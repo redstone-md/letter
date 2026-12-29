@@ -73,3 +73,27 @@ answers = [
   "terkuin", "terv", "ymmärretty", "kuitti", "kaikki", "kunnossa", "ole", "hoidan", "hoidettu",
   "juuri", "näin", "samoin", "sinulle", "teille",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["vs", "vl"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekunti", "sekuntia", "sekunnin"]
+minute = ["min", "minuutti", "minuuttia"]
+hour = ["h", "tunti", "tuntia"]
+day = ["pv", "päivä", "päivää"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["koodi", "koodisi"]
+sign_in = ["kertakäyttö*", "vahvistus*", "turva*", "kirjautumis*", "tunnistus*"]
+whole = [
+  "vahvistuskoodi*", "turvakoodi*", "kertakäyttökoodi*", "kirjautumiskoodi*", "tunnuslu*",
+  "pin-koodi*",
+]
+password = ["salasana*"]
+is = ["on"]
+other = [
+  "posti*", "alennus*", "tuote*", "tilaus*", "virhe*", "maa*", "kampanja*", "viite*", "ovi*",
+  "avain*",
+]

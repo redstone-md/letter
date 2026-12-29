@@ -48,3 +48,24 @@ answers = [
   "strinjam", "se", "super", "odlično", "odlicno", "krasno", "urejeno", "opravljeno", "živjo",
   "zivjo", "adijo", "čao", "lp",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["odg", "pd"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekunda", "sekundo", "sekunde", "sekund"]
+minute = ["min", "minuta", "minuto", "minuti", "minute", "minut"]
+hour = ["ura", "uro", "uri", "ure", "ur"]
+day = ["dan", "dneva", "dni", "skrytk*", "drzwi", "domofon*"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["koda", "kodo", "kode"]
+sign_in = ["enkratn*", "potrditven*", "varnostn*", "preverit*", "prijav*", "dostop*"]
+password = ["gesl*"]
+your = ["vaša", "tvoja"]
+is = ["je"]
+other = [
+  "poštn*", "popust*", "izdelk*", "naročil*", "napak*", "držav*", "davčn*", "promo*", "vrat*",
+  "ključ*",
+]

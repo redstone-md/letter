@@ -59,3 +59,22 @@ answers = [
   "dann", "muer", "moien", "äddi", "eis", "bescht", "ech", "maachen", "dat", "stëmmt", "genee",
   "ganz", "flott", "tipptopp", "gudde", "gréiss",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["aw", "wg"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekonn", "sekonnen"]
+minute = ["min", "minutt", "minutten"]
+hour = ["h", "stonn", "stonnen", "auer"]
+day = ["dag", "deeg", "cassetta", "porta", "portone", "cancello"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["code"]
+sign_in = ["verificatioun*", "sécherheet*", "bestätegung*", "umeldung*", "zougang*", "eemoleg*"]
+whole = ["bestätegungscode*", "sécherheetscode*", "zougangscode*"]
+password = ["passwuert*", "passwierder"]
+your = ["ären", "däin"]
+is = ["ass"]
+other = ["gutschäin*", "rabatt*", "artikel*", "bestell*", "post*", "feeler*"]

@@ -71,3 +71,25 @@ answers = [
   "nägemist", "kohtumiseni", "parimat", "palun", "teile", "sulle", "samad", "sõnad", "täpselt",
   "just",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["vs", "ed"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekund", "sekundit", "sekundi"]
+minute = ["min", "minut", "minutit"]
+hour = ["h", "tund", "tundi"]
+day = ["päev", "päeva"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["kood", "koodi"]
+sign_in = ["ühekordne", "ühekordse", "kinnitus*", "turva*", "sisselogimis*", "kontroll*"]
+whole = ["kinnituskood*", "turvakood*", "pin-kood*"]
+password = ["parool*", "salasõna*"]
+your = ["teie", "sinu"]
+is = ["on"]
+other = [
+  "posti*", "sihtnumber", "soodus*", "toote*", "tellimuse*", "vea*", "riigi*", "kampaania*",
+  "ukse*", "võtme*",
+]

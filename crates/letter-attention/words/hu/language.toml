@@ -48,3 +48,27 @@ answers = [
   "kérem", "értem", "világos", "egyetértek", "megbeszéltük", "szuper", "remek", "tökéletes",
   "kész", "megvan", "megcsináltam", "szia", "sziasztok", "helló", "szívesen", "üdv", "jól", "van",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["vá", "vál", "továbbítás"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["mp", "másodperc"]
+minute = ["perc"]
+hour = ["óra"]
+day = ["nap"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["kód", "kódja", "kódod"]
+sign_in = [
+  "egyszer*", "megerősít*", "biztonsági", "belépési", "bejelentkezési", "hitelesít*", "ellenőrző",
+  "hozzáférési", "azonosító",
+]
+whole = ["jelszava"]
+password = ["jelszó", "jelszav*"]
+your = ["ön"]
+other = [
+  "irányító*", "postai", "kedvezmény*", "kupon*", "termék*", "rendelés*", "hiba*", "ország*",
+  "bank*", "adó*", "vonal*", "kulcs*", "kapu*",
+]

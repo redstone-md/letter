@@ -60,3 +60,22 @@ answers = [
   "geliyorum", "gelirim", "gelemem", "size", "de", "sana", "aynen", "yok", "var", "öptüm", "rica",
   "kolay", "gelsin",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["ynt", "i̇lt", "ilt"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["saniye", "sn"]
+minute = ["dk", "dakika"]
+hour = ["saat"]
+day = ["gün"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["kodu", "kodunuz", "kod", "kodun", "şifresi", "şifreniz"]
+sign_in = ["doğrulama", "güvenlik", "giriş", "onay", "tek kullanımlık", "erişim"]
+password = ["şifre*", "parola*"]
+other = [
+  "posta", "indirim*", "kampanya", "ürün*", "sipariş*", "hata", "ülke", "banka", "vergi", "kupon",
+  "kapı*", "kasa*",
+]

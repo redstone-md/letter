@@ -62,8 +62,7 @@ pub(crate) fn prepare() {
     for pattern in [&PARAGRAPH, &SYMBOL, &NEIGHBOURS, &tokens::TOKEN] {
         LazyLock::force(pattern);
     }
-    LazyLock::force(&MONTHS);
-    LazyLock::force(&WEEKDAYS);
+    calendar::prepare();
 }
 
 pub(crate) struct Masker {

@@ -50,3 +50,29 @@ answers = [
   "ça", "marche", "va", "convient", "me", "pas", "de", "souci", "problème", "avec", "plaisir", "bonjour", "bonsoir", "salut", "à", "bientôt", "demain",
   "plus", "tard", "toi", "vous", "bises", "bisous", "cordialement", "bon", "très", "volontiers", "je", "confirme", "validé", "et",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["rép", "tr", "réf"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["seconde", "secondes"]
+minute = ["min", "minute", "minutes"]
+hour = ["h", "heure", "heures"]
+day = ["j", "jour", "jours", "schlüssel*", "tür*", "wlan-*"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["code", "codes"]
+sign_in = [
+  "vérification", "sécurité", "connexion", "confirmation", "authentification", "accès",
+  "validation", "usage unique",
+]
+whole = ["mot de passe à usage unique"]
+password = ["mot de passe", "mots de passe"]
+your = ["votre", "ton"]
+is = ["est"]
+other = [
+  "postal", "promo*", "réduction", "avantage", "article", "produit", "commande", "erreur", "pays",
+  "banque", "guichet", "pénal", "civil", "route", "travail", "fiscal", "porte", "boîte",
+  "immeuble",
+]

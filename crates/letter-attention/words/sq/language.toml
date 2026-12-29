@@ -56,3 +56,21 @@ answers = [
   "ditë", "të", "natën", "gjithë", "për", "mirën", "asgjë", "s", "ka", "problem", "ju", "ty",
   "edhe",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["përgj"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekondë", "sekonda"]
+minute = ["min", "minutë", "minuta"]
+hour = ["orë"]
+day = ["ditë"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["kodi", "kod"]
+sign_in = ["verifikim*", "siguri*", "hyrje*", "konfirmim*", "njëpërdorim*", "aksesi*", "vërtetim*"]
+password = ["fjalëkalim*"]
+your = ["juaj", "yt"]
+is = ["është"]
+other = ["postar*", "zbritj*", "promo*", "produkt*", "porosi*", "gabim*", "bankar*", "tatimor*"]

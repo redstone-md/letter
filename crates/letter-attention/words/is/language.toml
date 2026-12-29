@@ -68,3 +68,22 @@ answers = [
   "sjáumst", "bless", "hæ", "halló", "sæl", "sæll", "einmitt", "nákvæmlega", "sömuleiðis",
   "endilega", "gerum",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["sv", "fs"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekúnda", "sekúndur", "sekúndum"]
+minute = ["mín", "mínúta", "mínútu", "mínútur", "mínútum"]
+hour = ["klst", "klukkustund", "klukkustundir", "klukkustundum"]
+day = ["dagur", "dag", "dagar", "daga", "dögum", "nyckel*", "dörr*"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["kóði", "kóðinn", "kóðann"]
+sign_in = ["einnota", "staðfesting*", "öryggis*", "innskráning*", "aðgang*"]
+whole = ["staðfestingarkóði*", "öryggiskóði*", "innskráningarkóði*"]
+password = ["lykilorð*"]
+your = ["þinn"]
+is = ["er"]
+other = ["póst*", "afslátt*", "vöru*", "pöntun*", "villu*", "lands*", "lykla*", "hurð*"]

@@ -7,6 +7,13 @@ trust = "full"
 date_order = "month_or_day"
 # Every letter outside a to z, small.
 letters = ""
+# Every form that stands in a date; two notices differ only in these.
+months = [
+  "jan", "january", "feb", "february", "mar", "march", "apr", "april", "may", "jun", "june",
+  "jul", "july", "aug", "august", "sep", "sept", "september", "oct", "october", "nov", "november",
+  "dec", "december",
+]
+weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 # The most frequent words of the language, the most frequent first.
 common = [
   "to", "the", "i", "a", "you", "t", "that", "is", "he", "in", "s", "of", "and", "was", "do",
@@ -39,4 +46,29 @@ answers = [
   "ok", "okay", "yes", "no", "thanks", "thank", "you", "many", "very", "much", "fine", "great",
   "agreed", "done", "got", "it", "all", "good", "perfect", "sure", "see", "bye", "hi", "hello",
   "dear", "cheers", "sounds", "will", "do", "well", "received"
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["re", "fwd", "fw"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sec", "second", "seconds"]
+minute = ["min", "minute", "minutes"]
+hour = ["h", "hr", "hrs", "hour", "hours"]
+day = ["day", "days"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["code"]
+sign_in = [
+  "one-time", "verification", "security", "login", "log-in", "sign-in", "signin",
+  "authentication", "confirmation", "access",
+]
+whole = ["otp", "passcode", "one-time password"]
+password = ["password", "passwords", "passcodes", "passphrase", "pin"]
+your = ["your"]
+is = ["is"]
+other = [
+  "postal", "post", "zip", "order", "product", "item", "article", "promo*", "discount", "voucher",
+  "coupon", "area", "country", "error", "bank", "sort", "vat", "tax",
 ]

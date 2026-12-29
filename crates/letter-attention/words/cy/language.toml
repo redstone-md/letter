@@ -54,3 +54,21 @@ months = [
 weekdays = [
   "llun", "mawrth", "fawrth", "mercher", "fercher", "iau", "gwener", "wener", "sadwrn", "sul",
 ]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["atb", "yml"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["eiliad"]
+minute = ["munud"]
+hour = ["awr"]
+day = ["diwrnod", "niwrnod", "ddiwrnod"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+code = ["cod", "god"]
+sign_in = ["dilysu", "diogelwch", "mewngofnodi", "cadarnhau", "untro", "gwirio", "mynediad"]
+password = ["cyfrinair", "chyfrinair"]
+your = ["eich", "dy"]
+is = ["yw"]
+other = ["post", "disgownt", "cynnyrch", "archeb", "gwall", "gwlad", "hyrwyddo"]
