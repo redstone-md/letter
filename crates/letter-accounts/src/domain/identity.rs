@@ -156,11 +156,6 @@ impl Account {
         Ok(())
     }
 
-    pub fn remove_forwarder(&mut self, email: &str) {
-        self.forwarders
-            .retain(|known| !known.eq_ignore_ascii_case(email.trim()));
-    }
-
     fn is_main(&self, email: &str) -> bool {
         AddressPattern::from(self.address.clone()).matches(email)
     }

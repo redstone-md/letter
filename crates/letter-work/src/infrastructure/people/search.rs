@@ -90,29 +90,10 @@ fn beginnings(word: &str) -> impl Iterator<Item = &str> {
         .map(|(start, _)| &word[start..])
 }
 
-/// Lowercase without accents.
+/// As the search for mail folds, with one sign for every apostrophe. The
+/// compatibility form of some signs holds spaces.
 fn fold(text: &str) -> String {
-    let mut folded = String::with_capacity(text.len());
-    for letter in text
-        .to_lowercase()
-        .nfkd()
-        .filter(|c| !is_combining_mark(*c))
-    {
-        // Letters that Unicode does not take apart.
-        match letter {
-            'ł' => folded.push('l'),
-            'ø' => folded.push('o'),
-            'đ' | 'ð' => folded.push('d'),
-            'ı' => folded.push('i'),
-            'ß' => folded.push_str("ss"),
-            'æ' => folded.push_str("ae"),
-            'œ' => folded.push_str("oe"),
-            'þ' => folded.push_str("th"),
-            other if is_apostrophe(other) => folded.push('\''),
-            // The compatibility form of some signs holds spaces.
-            other if other.is_whitespace() => {}
-            other => folded.push(other),
-        }
-    }
-    folded
+    let plain = |c: char| if is_apostrophe(c) { '\'' } else { c };
+    let signs = text.nfkc().filter(|c| !c.is_whitespace()).map(plain);
+    letter_core::fold(&signs.collect::<String>()).into_owned()
 }
