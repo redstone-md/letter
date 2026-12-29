@@ -88,7 +88,7 @@ reason:
   gap_large: "слишком большое, не прочитано"
   gap_unreadable: "Letter не смог прочесть это письмо"
   you:
-    done: "вы закрыли: %{date}"
+    done: "вы отметили «Готово»: %{date}"
     later: "вы отложили: %{date}"
     needs_me: "вы выбрали «за мной»: %{date}"
     forward: "вы всегда поднимаете такие, с %{date}"

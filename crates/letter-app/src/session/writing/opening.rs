@@ -28,7 +28,9 @@ impl Session {
             Ok((dispatch.drafts.open(id)?, unsent))
         };
         self.write_down(work, cx, |session, opened, cx| {
-            session.writing.forwarding = None;
+            if session.writing.forwarding.take().is_some() {
+                session.end_notice(&t!("compose.reading_original"), cx);
+            }
             let Some((draft, unsent)) = opened else {
                 return;
             };

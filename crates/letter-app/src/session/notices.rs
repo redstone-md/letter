@@ -256,6 +256,13 @@ impl Session {
         cx.notify();
     }
 
+    /// What the notice waited for is there.
+    pub(super) fn end_notice(&mut self, text: &str, cx: &mut Context<Self>) {
+        if self.notice.as_ref().is_some_and(|it| it.text == text) {
+            self.dismiss_notice(cx);
+        }
+    }
+
     /// Something is wrong with a file. It stands until the user closed it, and
     /// comes back after the notices of other things.
     pub(super) fn warn_of_file(&mut self, text: impl Into<String>) {

@@ -7,7 +7,7 @@ use gpui::{
 
 use crate::shared::{
     palette::Palette,
-    ui::{IconName, TypeScale, dp, icon, inner_ring},
+    ui::{TypeScale, dp, inner_ring},
 };
 
 type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>;
@@ -17,7 +17,6 @@ type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>;
 pub struct TextLink {
     id: ElementId,
     label: SharedString,
-    icon: Option<IconName>,
     keys: Option<SharedString>,
     is_on_desk: bool,
     on_click: ClickHandler,
@@ -32,16 +31,10 @@ impl TextLink {
         Self {
             id: id.into(),
             label: label.into(),
-            icon: None,
             keys: None,
             is_on_desk: false,
             on_click: Box::new(on_click),
         }
-    }
-
-    pub fn icon(mut self, icon: IconName) -> Self {
-        self.icon = Some(icon);
-        self
     }
 
     pub fn keys(mut self, keys: impl Into<SharedString>) -> Self {
@@ -96,7 +89,6 @@ impl RenderOnce for TextLink {
             .tab_index(0)
             .focus_visible(|style| style.shadow(inner_ring(text)))
             .on_click(self.on_click)
-            .children(self.icon.map(|symbol| icon(symbol, dp(16.), text)))
             .child(self.label)
             .children(keys)
     }

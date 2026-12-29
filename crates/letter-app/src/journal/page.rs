@@ -15,8 +15,8 @@ use rust_i18n::t;
 use self::head::FilterMenu;
 use super::entry::{Journal, Line};
 use crate::{
-    attention::TextLink,
-    session::{Page, Session},
+    attention::way_back,
+    session::Session,
     shared::{
         palette::Palette,
         ui::{Button, FaultLine, IconName, SmoothScroll, TypeScale, dp, empty_state, page_head},
@@ -49,11 +49,6 @@ impl JournalPage {
 
     /// The way back stands before the title, as over an open mail.
     fn head(&self, cx: &Context<Self>) -> Div {
-        let session = self.session.clone();
-        let back = TextLink::new("back", t!("view.now"), move |_, _, cx| {
-            session.update(cx, |session, cx| session.go_to(Page::Now, cx));
-        });
-        let back = back.icon(IconName::Back).keys("Esc");
         div()
             .relative()
             .pl(dp(24.))
@@ -62,7 +57,7 @@ impl JournalPage {
             .items_center()
             .border_b_1()
             .border_color(Palette::of(cx).border)
-            .child(back)
+            .child(way_back(&self.session, cx))
             .child(
                 page_head(t!("journal.title").into_owned(), cx)
                     .flex_1()

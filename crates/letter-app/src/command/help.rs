@@ -40,6 +40,9 @@ pub struct Help {
 
 impl EventEmitter<Closed> for Help {}
 
+/// So many lines one column may be longer for the sake of a whole group.
+const NEAR: usize = 2;
+
 impl Help {
     /// `here` had the keyboard before.
     pub fn new(
@@ -67,7 +70,7 @@ impl Help {
         }
     }
 
-    /// The heads and the keys below them, in two columns of the same height. A
+    /// The heads and the keys below them, in two columns of about one height. A
     /// group may go on in the second one.
     fn columns(&self) -> [Vec<Line<'_>>; 2] {
         let mut left: Vec<_> = self
@@ -78,11 +81,13 @@ impl Help {
                 head.chain(keys.iter().map(Line::Keys))
             })
             .collect();
-        let mut half = left.len().div_ceil(2);
-        // A name stands above what it names.
-        if matches!(left.get(half.wrapping_sub(1)), Some(Line::Head(_))) {
-            half -= 1;
-        }
+        let half = left.len().div_ceil(2);
+        let is_head = |at: &usize| matches!(left.get(*at), Some(Line::Head(_)));
+        // The next group begins the second column if it is near, so that no
+        // key stands alone above it. A name stands above what it names.
+        let near = half.saturating_sub(NEAR)..=half + NEAR;
+        let near = near.filter(is_head).min_by_key(|at| at.abs_diff(half));
+        let half = near.unwrap_or(half);
         let right = left.split_off(half);
         [left, right]
     }

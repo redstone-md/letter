@@ -1,8 +1,6 @@
 //! The edge of an airmail envelope.
 
-use gpui::{
-    App, Bounds, Corners, IntoElement, PathBuilder, Pixels, Point, Styled, canvas, point, px,
-};
+use gpui::{App, Bounds, Hsla, IntoElement, PathBuilder, Pixels, Point, Styled, canvas, point, px};
 
 use crate::shared::{palette::Palette, ui::dp};
 
@@ -19,13 +17,26 @@ pub fn air_mail(radius: Pixels, cx: &App) -> impl IntoElement + use<> {
     canvas(
         |_, _, _| {},
         move |bounds, (), window, _| {
-            let corners = Corners {
-                top_left: radius,
-                bottom_left: radius,
-                ..Corners::default()
-            };
-            window.paint_quad(gpui::fill(bounds, palette.raised).corner_radii(corners));
             let edge = outline(bounds, radius);
+            let mut paint = |shape: Vec<Point<Pixels>>, color: Hsla| {
+                let shape = within(shape, &edge);
+                if shape.len() < 3 {
+                    return;
+                }
+                let mut path = PathBuilder::fill();
+                path.add_polygon(&shape, true);
+                if let Ok(path) = path.build() {
+                    window.paint_path(path, color);
+                }
+            };
+            // A quad this narrow has no room for the corners of the sheet.
+            let whole = [
+                bounds.origin,
+                bounds.top_right(),
+                bounds.bottom_right(),
+                bounds.bottom_left(),
+            ];
+            paint(whole.to_vec(), palette.raised);
             let count = (f32::from(bounds.size.height) / STRIPE) as usize + 2;
             let slant = bounds.size.width;
             for index in (0..count).step_by(2) {
@@ -36,15 +47,7 @@ pub fn air_mail(radius: Pixels, cx: &App) -> impl IntoElement + use<> {
                     point(bounds.right(), top - slant + px(STRIPE)),
                     point(bounds.left(), top + px(STRIPE)),
                 ];
-                let stripe = within(stripe, &edge);
-                if stripe.len() < 3 {
-                    continue;
-                }
-                let mut path = PathBuilder::fill();
-                path.add_polygon(&stripe, true);
-                if let Ok(path) = path.build() {
-                    window.paint_path(path, colors[index / 2 % 2]);
-                }
+                paint(stripe, colors[index / 2 % 2]);
             }
         },
     )

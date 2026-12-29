@@ -38,13 +38,13 @@ list:
     few: "%{count} письма"
     many: "%{count} писем"
   quiet:
-    one: "%{count} тихое письмо"
-    few: "%{count} тихих письма"
-    many: "%{count} тихих писем"
+    one: "%{count} заглушённое письмо"
+    few: "%{count} заглушённых письма"
+    many: "%{count} заглушённых писем"
   reading: "Читаю старые письма: %{here} из %{all}"
   scale: Место в списке
   set_aside: убрал Letter
-  show_quiet: Показывать тихие письма в списке
+  show_quiet: Показывать заглушённые письма в списке
   spam: спам
   still_reading: Список ещё читается. Повторите через мгновение.
   tick: Выбрать

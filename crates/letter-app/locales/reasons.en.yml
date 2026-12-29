@@ -88,7 +88,7 @@ reason:
   gap_large: "too large to read"
   gap_unreadable: "Letter could not read this mail"
   you:
-    done: "you closed it on %{date}"
+    done: "you marked it done on %{date}"
     later: "you put it away on %{date}"
     needs_me: "you chose “needs me” on %{date}"
     forward: "you always bring such mail forward, since %{date}"
