@@ -17,6 +17,7 @@ mod writing;
 
 pub use error::WorkError;
 pub use infrastructure::{
+    account_cases::AccountCases,
     early_drafts::{EarlyDraft, EarlyFields},
     job_journal::JobTrouble,
     merge::{AddedWork, OrganisationAccess, QueuedLetter},
