@@ -1,0 +1,3 @@
+# Goes out as a mail, in the language of the conversation.
+reminder:
+  text: "Hei!\n\nEn kort påminnelse om e-posten min nedenfor. Har du hatt tid til å se på den?"

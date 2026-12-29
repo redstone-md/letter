@@ -53,6 +53,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   sorting as each of them writes them, 24-hour times, Greek letters in the bundled font,
   and English in place of a missing text. The language follows the system or a list in
   the settings, and changes without a restart.
+- The prepared reminder of an unanswered mail is written in the language of that mail, in
+  all 39 languages.
 - Search ignores accents and capitals in Greek, Turkish, German and all other alphabets.
   The local copy of the mail is read from the servers once more for that.
 - Now, Unclear and Later: the cases that need you with the time left, mail that is not

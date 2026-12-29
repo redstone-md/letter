@@ -41,3 +41,18 @@ pub fn capitalized(words: &str) -> String {
     let first = signs.next().into_iter().flat_map(char::to_uppercase);
     first.chain(signs).collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use rust_i18n::t;
+
+    use super::*;
+
+    #[test]
+    fn a_language_without_a_text_shows_the_english_one() {
+        let german = Language::from_tag("de").expect("German");
+        assert!(german.has_texts() && !german.is_ready());
+        assert_eq!(t!("rail.sync", locale = "de"), t!("rail.sync", locale = "en"));
+        assert_eq!(form(german, "list.of_mail", 2), None);
+    }
+}
