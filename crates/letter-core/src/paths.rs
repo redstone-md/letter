@@ -90,6 +90,11 @@ impl AppPaths {
         self.data.join("opened")
     }
 
+    /// What Letter knows about its newest version, and the file of it.
+    pub fn updates_dir(&self) -> PathBuf {
+        self.data.join("updates")
+    }
+
     /// The user's own folder for downloads.
     pub fn downloads_dir() -> PathBuf {
         UserDirs::new()

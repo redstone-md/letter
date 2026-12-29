@@ -101,8 +101,10 @@ crates/
 ├── letter-modules/   # модули, ИИ-помощник, MCP
 ├── letter-import/    # Thunderbird и Mailspring
 ├── letter-settings/  # настройки и темы
+├── letter-updates/   # новые версии с подписью
 └── letter-core/      # пути и файлы
 examples/modules/     # модуль, который можно скопировать
+packaging/            # программа для Windows, подпись выпусков
 ```
 
 ## Документация

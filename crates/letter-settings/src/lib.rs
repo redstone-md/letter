@@ -8,6 +8,7 @@ mod sending;
 mod settings;
 mod start;
 mod theme;
+mod updates;
 
 pub use data::DataSettings;
 pub use notifications::{ClockTime, InvalidClockTime, NotificationSettings, QuietHours};
@@ -20,3 +21,4 @@ pub use settings::{
 };
 pub use start::StartSettings;
 pub use theme::{HexColor, Theme, ThemeCatalog, ThemeError, ThemeKind};
+pub use updates::UpdateSettings;

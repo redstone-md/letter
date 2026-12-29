@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     data::DataSettings, notifications::NotificationSettings, programs::ProgramSettings,
     reading::ReadingSettings, sending::SendingSettings, start::StartSettings,
+    updates::UpdateSettings,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -173,4 +174,5 @@ pub struct Settings {
     pub writing: WritingSettings,
     pub sending: SendingSettings,
     pub data: DataSettings,
+    pub updates: UpdateSettings,
 }

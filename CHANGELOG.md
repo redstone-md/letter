@@ -106,6 +106,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   not stored again, and old mail is stored in larger groups.
 - Page Down and Page Up move every page, chats too. A page opens at its top and keeps its
   place while a mail is open.
+- Groundwork for updates, not in the window yet: Letter can look for a newer version once a day
+  when you allow it, and believes only releases signed by its owner. Altered, expired and older
+  ones are refused. `letter-release` describes and signs a release.
 - Demo with sample mail, `letter --demo`.
 - The mail list shows all mail of a mailbox, also half a million messages, with months
   and years beside it. Quiet mail of a day folds into one line, and chips narrow the

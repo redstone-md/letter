@@ -26,6 +26,8 @@ flowchart TD
     accounts --> core[letter-core<br>paths, TOML files, words about mail]
     mail --> core
     settings --> core
+    release[letter-release<br>signs releases, in packaging] --> updates[letter-updates]
+    updates --> core
 ```
 
 | Crate | Responsibility | Guide |
@@ -40,6 +42,7 @@ flowchart TD
 | `letter-settings` | Preferences and themes | [configuration](configuration.md) |
 | `letter-import` | Accounts from Thunderbird and Mailspring | [accounts](domains/accounts.md) |
 | `letter-modules` | Modules, AI assistant, MCP client and server | [modules](domains/modules.md) |
+| `letter-updates` | Newer versions of Letter: signed descriptions, the daily question, the download. Not joined with the window yet | [updates](domains/updates.md) |
 | `letter-app` | Windows, views, own components, dependency wiring | below |
 
 ## Layers

@@ -24,6 +24,7 @@ hand while Letter is closed.
 | data: `opened` | Attachments opened in other programs, kept for a week |
 | data: `dry-run` | Mail of a [dry run](getting-started.md#dry-run), only while it lasts |
 | data: `letter.lock` | Held by the running Letter, so that each data folder has only one |
+| data: `updates` | When Letter looked for a new version last, what it found, and the file of it. May be deleted while Letter is closed |
 | data: `spam.toml` | What the spam filter has learned |
 
 Passwords, sign-in tokens and API keys are kept in the system keychain only.
@@ -62,6 +63,8 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `start.first-look` | not set | The day on which the first look took the place of Now; set with the first mailbox, removed by its buttons |
 | `notifications.is-checked` | `false` | You answered whether you saw and heard an alert |
 | `sending.undo-seconds` | `10` | How long a letter waits after "Send", `0` for not at all |
+| `updates.address` | not set | The `https` folder that holds the [releases](domains/updates.md). Not set: nobody is asked |
+| `updates.daily` | not set | Whether Letter asks that address once a day for a new version. Nobody is asked until you answered |
 | `sign-in.microsoft-client-id` | `""` | [Client ID](domains/accounts.md#registering-letter) for Microsoft; empty uses the built-in one |
 | `sign-in.google-client-id`, `sign-in.google-client-secret` | `""` | The same for Google |
 | `data.copy-folder` | not set | Folder that gets [a copy of everything](domains/transfer.md#the-daily-copy-into-a-folder) once a day |
@@ -121,4 +124,6 @@ it and restart Letter. A broken theme is reported and skipped.
 | `LETTER_LOG` | `warn` | Log filter, for example `letter_app=debug`. Logs go to stderr; `letter.exe` writes them to `letter.log` in the data folder. What is sent to servers is never logged, because passwords are in it |
 
 While building, `LETTER_MICROSOFT_CLIENT_ID`, `LETTER_GOOGLE_CLIENT_ID` and
-`LETTER_GOOGLE_CLIENT_SECRET` set the built-in ones.
+`LETTER_GOOGLE_CLIENT_SECRET` set the built-in ones, and `LETTER_UPDATE_KEYS` the public keys of
+[releases](domains/updates.md#making-a-release). `letter-release` takes the place of the private key from
+`LETTER_RELEASE_KEY`.

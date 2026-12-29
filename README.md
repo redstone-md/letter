@@ -101,8 +101,10 @@ crates/
 ├── letter-modules/   # modules, AI assistant, MCP
 ├── letter-import/    # Thunderbird and Mailspring
 ├── letter-settings/  # preferences and themes
+├── letter-updates/   # newer versions, signed
 └── letter-core/      # paths and files
 examples/modules/     # a module to copy
+packaging/            # Windows program, signing of releases
 ```
 
 ## Documentation
