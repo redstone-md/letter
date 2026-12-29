@@ -60,6 +60,8 @@ pub struct MailState {
     /// Messages already gone from the lists while the server still moves them.
     pub(super) moves: Moves,
     pub(super) reloading: Option<Task<()>>,
+    /// Waits until the open mail counts as read.
+    pub(super) looking: Option<Task<()>>,
 }
 
 impl MailState {
@@ -107,6 +109,7 @@ impl Default for MailState {
             completed: HashSet::new(),
             moves: Moves::default(),
             reloading: None,
+            looking: None,
         }
     }
 }

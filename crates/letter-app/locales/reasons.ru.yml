@@ -2,7 +2,7 @@ _version: 1
 why:
   here: "Почему здесь"
   stands_in: "Раздел: %{place}"
-  server: "На сервере ничего не изменено"
+  server: "Место письма в Letter ничего не меняет на сервере"
   change: "Изменить"
   other_date: "Другая дата"
   no_case: "Это не дело"

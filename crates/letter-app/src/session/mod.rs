@@ -26,6 +26,7 @@ mod refreshing;
 mod row_facts;
 mod searching;
 mod sending;
+pub mod seeing;
 mod start;
 mod state;
 mod sync;

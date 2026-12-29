@@ -24,35 +24,6 @@ impl Session {
             .or(self.mail.thread.last())
     }
 
-    pub(super) fn mark_open_as_seen(&mut self, cx: &mut Context<Self>) {
-        let unseen: Vec<MessageId> = self
-            .open_messages()
-            .iter()
-            .filter(|message| !message.state.seen)
-            .map(|message| message.id)
-            .collect();
-        let account = self
-            .open_messages()
-            .first()
-            .map(|open| open.account.clone());
-        let account = account.and_then(|id| self.account(&id).cloned());
-        let (Some(account), false) = (account, unseen.is_empty()) else {
-            return;
-        };
-        for id in &unseen {
-            // The list shows the change now; the server learns in background.
-            if let Err(error) = self.services.store.set_seen(*id, true) {
-                self.report(error);
-            }
-        }
-        self.reload(cx);
-        // Reading empties "From people".
-        self.reload_board(cx);
-        let gateway = self.services.gateway.clone();
-        let work = async move { Ok(gateway.mark_seen(&account, &unseen).await?) };
-        self.run(work, cx, |_, _, _| {});
-    }
-
     /// The star changes at once and returns if the server refuses.
     pub fn toggle_flag(&mut self, id: MessageId, cx: &mut Context<Self>) {
         let store = self.services.store.clone();
@@ -142,7 +113,9 @@ impl Session {
         }
         if self.mail.selected == Some(id) {
             match self.mail.cursor {
-                Some(next) if !self.is_wide() => self.open_message(next, cx),
+                Some(next) if !self.is_wide() => {
+                    self.show_message(next, cx);
+                }
                 _ => self.close_reader(cx),
             }
         }

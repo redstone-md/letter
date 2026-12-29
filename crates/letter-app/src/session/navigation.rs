@@ -106,31 +106,42 @@ impl Session {
         self.reload(cx);
     }
 
-    /// Opens a mail over the page the user is on.
+    /// Opens a mail over the page the user is on. It is read now.
     pub fn open_message(&mut self, id: MessageId, cx: &mut Context<Self>) {
+        if self.show_message(id, cx) {
+            self.mark_open_as_seen(cx);
+        }
+    }
+
+    /// `open_message` for a mail that the user did not choose, or only on the
+    /// way to another one. False when it is not here.
+    pub(super) fn show_message(&mut self, id: MessageId, cx: &mut Context<Self>) -> bool {
+        self.mail.looking = None;
         self.page = self.ground;
         self.module_output = None;
         self.mail.cursor = Some(id);
+        cx.notify();
         match load_thread(&self.services.store, id) {
             Ok(thread) => {
                 self.mail.selected = Some(asking_in(&thread, id));
                 self.mail.thread = thread;
                 self.mail.is_reading = true;
-                self.mark_open_as_seen(cx);
+                true
             }
-            Err(error) => self.report(error),
+            Err(error) => {
+                self.report(error);
+                false
+            }
         }
-        cx.notify();
     }
 
+    /// A chat may hold thousands of mails that nobody saw yet, so those count
+    /// as read that `ChatView` had on the screen.
     pub fn open_chat(&mut self, chat: Chat, cx: &mut Context<Self>) {
         self.show(Page::Mail, cx);
         self.module_output = None;
         match self.services.store.chat(&chat.account, &chat.key) {
-            Ok(messages) => {
-                self.mail.open_chat = Some(OpenChat { chat, messages });
-                self.mark_open_as_seen(cx);
-            }
+            Ok(messages) => self.mail.open_chat = Some(OpenChat { chat, messages }),
             Err(error) => self.report(error),
         }
         cx.notify();
@@ -167,8 +178,8 @@ impl Session {
                 if self.is_wide() && !self.mail.is_reading {
                     self.mail.cursor = Some(id);
                     cx.notify();
-                } else {
-                    self.open_message(id, cx);
+                } else if self.show_message(id, cx) {
+                    self.mark_open_as_seen_soon(cx);
                 }
             }
         }

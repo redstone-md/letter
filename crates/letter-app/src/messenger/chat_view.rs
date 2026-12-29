@@ -1,13 +1,16 @@
+use std::{cell::RefCell, collections::HashMap, rc::Rc};
+
 use gpui::{
-    AnyElement, Context, Entity, FontWeight, ListAlignment, ListState, Window, div, list,
-    prelude::*, px,
+    AnyElement, App, Bounds, Context, Entity, FontWeight, ListAlignment, ListOffset, ListState,
+    Pixels, Task, Window, canvas, div, list, prelude::*, px,
 };
+use letter_mail::MessageId;
 use rust_i18n::t;
 
 use super::{bubble::bubble, timeline::BubbleContext};
 use crate::{
     mail::{AttachmentTray, accept_files, attach_button, module_actions, module_panel},
-    session::{AfterSending, ModuleOutput, Session},
+    session::{AfterSending, ModuleOutput, Page, Session, seeing::LOOKED_AT},
     shared::{
         dates::DateLabel,
         palette::Palette,
@@ -30,7 +33,17 @@ pub struct ChatView {
     /// Account and key of the chat on screen, and its number of messages.
     shown: Option<(String, usize)>,
     smooth: SmoothScroll,
+    /// The part of the chat that is looked at, and what waits until that was
+    /// long enough to count as read.
+    looked_at: Option<(LookedAt, Task<()>)>,
+    /// Where the bubbles of the last frame are, also those beyond its edges.
+    places: Places,
 }
+
+type Places = Rc<RefCell<HashMap<MessageId, Bounds<Pixels>>>>;
+
+/// The chat with its number of messages, and how far it is scrolled.
+type LookedAt = (Option<(String, usize)>, ListOffset);
 
 impl ChatView {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
@@ -56,6 +69,8 @@ impl ChatView {
             smooth: SmoothScroll::list(&timeline),
             timeline,
             shown: None,
+            looked_at: None,
+            places: Places::default(),
         }
     }
 
@@ -87,6 +102,32 @@ impl ChatView {
         cx.notify();
     }
 
+    /// Mail that stands on the screen for a moment is read. A window in the
+    /// background shows it to nobody.
+    fn watch_reader(&mut self, window: &Window, cx: &Context<Self>) {
+        let place = (self.shown.clone(), self.timeline.logical_scroll_top());
+        let is_seen = self.session.read(cx).page == Page::Mail && window.is_window_active();
+        if !is_seen {
+            self.looked_at = None;
+        } else if self.looked_at.as_ref().is_none_or(|(at, _)| *at != place) {
+            let waiting = cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(LOOKED_AT).await;
+                this.update(cx, Self::note_read).ok();
+            });
+            self.looked_at = Some((place, waiting));
+        }
+    }
+
+    fn note_read(&mut self, cx: &mut Context<Self>) {
+        let screen = self.timeline.viewport_bounds();
+        let places = self.places.borrow();
+        let shown = places.iter().filter(|(_, at)| at.intersects(&screen));
+        let shown: Vec<_> = shown.map(|(id, _)| *id).collect();
+        drop(places);
+        self.session
+            .update(cx, |session, cx| session.mark_seen(&shown, cx));
+    }
+
     fn send(&mut self, cx: &mut Context<Self>) {
         let body = self.input.read(cx).text().to_owned();
         let (input, files) = (self.input.clone(), self.files.clone());
@@ -107,8 +148,14 @@ impl ChatView {
         let previous = index.checked_sub(1).and_then(|index| messages.get(index));
         let context = BubbleContext::new(previous, message);
         let palette = Palette::of(cx);
+        let (places, id) = (self.places.clone(), message.id);
+        let note = move |place, _: &mut Window, _: &mut App| {
+            places.borrow_mut().insert(id, place);
+        };
         div()
             .w_full()
+            .relative()
+            .child(canvas(note, |_, (), _, _| {}).absolute().size_full())
             .px(dp(24.))
             .py(dp(3.))
             .flex()
@@ -174,7 +221,9 @@ impl ChatView {
 }
 
 impl Render for ChatView {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.watch_reader(window, cx);
+        self.places.borrow_mut().clear();
         let palette = Palette::of(cx);
         let Some(open) = &self.session.read(cx).mail.open_chat else {
             return empty_state(IconName::Messages, t!("chat.choose").into_owned(), cx);

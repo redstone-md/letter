@@ -2,7 +2,7 @@ _version: 1
 why:
   here: "Why here"
   stands_in: "Stands in: %{place}"
-  server: "On the server nothing was changed"
+  server: "Its place in Letter changes nothing on the server"
   change: "Change it"
   other_date: "Other date"
   no_case: "Not a case"
