@@ -22,6 +22,8 @@ mod newsletters;
 mod people;
 #[path = "understood/providers.rs"]
 mod providers;
+#[path = "understood/routine.rs"]
+mod routine;
 #[path = "understood/waiting.rs"]
 mod waiting;
 #[allow(dead_code, reason = "shared with another test program")]
