@@ -65,6 +65,12 @@ pub enum Rule {
     /// No rule spoke, but a sentence of it looks like news to act on. The
     /// `Quote` is that sentence.
     SecondOpinion,
+    /// The words of its language may not judge alone, but the sender wrote the
+    /// same before, but for names and values.
+    UsualText,
+    /// The words of its language may not judge alone, but the second reader sees
+    /// nothing in it either.
+    NothingSeen,
 }
 
 impl Rule {
@@ -78,6 +84,8 @@ impl Rule {
                 | Self::Spam
                 | Self::Ordinary
                 | Self::NotUnderstood
+                | Self::UsualText
+                | Self::NothingSeen
         ) && !self.is_guess()
     }
 

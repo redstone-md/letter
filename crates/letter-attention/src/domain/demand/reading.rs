@@ -126,6 +126,7 @@ impl LanguageRules for WordRules {
         }
         TextFacts {
             language: heard.language,
+            nearly: heard.nearly,
             findings,
             automatic,
         }

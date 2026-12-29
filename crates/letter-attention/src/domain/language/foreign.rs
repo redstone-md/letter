@@ -4,7 +4,7 @@
 use letter_core::SectionKind;
 
 use super::{
-    Listener,
+    court::Court,
     passages::Passage,
     signs::{is_plain_czech, is_spaceless},
     tally::Tally,
@@ -20,7 +20,7 @@ const CLEAR: usize = 3;
 /// So many letters of a foreign alphabet are more than a name.
 const FOREIGN_LETTERS: usize = 3;
 
-impl Listener {
+impl Court<'_> {
     /// Whether one sentence of a mail in `language` is in none of the languages
     /// whose packs may judge: a line of French can be all that matters in an
     /// English mail.
@@ -36,7 +36,7 @@ impl Listener {
             return false;
         }
         let opinion = self.detector.judge(tally);
-        let is_trusted = |own: &Language| self.packs.is_trusted(*own);
+        let is_trusted = |own: &Language| self.is_trusted(*own);
         let known = self.known_words(language, passage);
         // "Do petka nam nedostaje vaš potpis" has as many Czech words as
         // Croatian ones: what sounds like both is not Czech for certain.
@@ -92,7 +92,7 @@ impl Listener {
         let least = (tally.found(language) + more).max(2);
         self.packs.heads().any(|(other, head)| {
             head.relatives.contains(&language)
-                && !self.packs.is_trusted(other)
+                && !self.is_trusted(other)
                 && tally.found(other) >= least
                 && self.detector.lacks(other, tally) == 0
         })

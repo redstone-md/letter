@@ -13,6 +13,7 @@ pub(crate) mod kind;
 pub(crate) mod marks;
 pub(crate) mod newsletter;
 mod outgoing;
+mod release;
 mod second_look;
 mod unraised;
 
@@ -89,6 +90,7 @@ pub(crate) fn decide(context: &Context, ledger: &dyn Ledger) -> Result<Decided, 
     Ok(decided)
 }
 
+pub(crate) use release::release;
 pub(crate) use second_look::second_look;
 
 /// What the user said about exactly this message. Once it stands in a case, the

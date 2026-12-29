@@ -161,8 +161,13 @@ impl Packs {
 
     /// Whether mail in this language may pass as ordinary.
     pub fn is_trusted(&self, language: Language) -> bool {
+        self.has(language, Trust::Full)
+    }
+
+    /// Whether the pack of this language is trusted at least so far.
+    pub fn has(&self, language: Language, least: Trust) -> bool {
         let head = self.head(language);
-        self.is_complete && head.is_some_and(|head| head.trust == Trust::Full)
+        self.is_complete && head.is_some_and(|head| head.trust >= least)
     }
 
     /// The pack of a language, made ready at the first call.

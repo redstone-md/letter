@@ -6,13 +6,15 @@ use serde::Deserialize;
 use crate::model::language::Language;
 
 /// What the words of a pack may decide.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Trust {
+    /// The pack may only raise mail; everything else stays in sight, unless the
+    /// habit of the sender or the second reader speaks for it, see
+    /// `place::release`.
+    Partial,
     /// Mail in which the pack finds nothing may pass as ordinary.
     Full,
-    /// The pack may only raise mail; everything else stays in sight.
-    Partial,
 }
 
 /// How a date in figures is meant.

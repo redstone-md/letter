@@ -5,16 +5,17 @@ use std::sync::Arc;
 use letter_core::{MessageContent, SectionKind};
 
 use self::{
+    court::{Court, Trial},
     detector::Detector,
     parts::split,
     passages::{KINDS, Passage, passages},
     readers::Readers,
-    signs::{by_signs, is_plain_czech},
     tally::Tally,
 };
-use super::demand::Packs;
+use super::demand::{Packs, Trust};
 use crate::model::language::Language;
 
+mod court;
 mod detector;
 mod foreign;
 mod judge;
@@ -36,6 +37,8 @@ pub struct Heard {
     /// Set only when everything the sender wrote is in this one language and
     /// its pack may judge.
     pub language: Option<Language>,
+    /// The same where `language` is empty because its pack may not judge alone.
+    pub nearly: Option<Language>,
     /// What the text as a whole sounds like, the best guess first.
     pub likely: Vec<Language>,
     /// Whose words read the mail, in a fixed order.
@@ -65,32 +68,44 @@ impl Listener {
         let tally = self.detector.count(split(&whole));
         let opinion = self.detector.judge(&tally);
         let passages = passages(content, &self.detector);
-        let language = self
-            .judge(content, &paragraphs, &whole, &opinion)
-            .filter(|language| {
-                let mut passages = passages.iter();
-                !passages.any(|passage| self.is_foreign(*language, passage))
-            })
-            .filter(|language| {
-                by_signs(&whole) == Some(*language)
-                    || is_plain_czech(&whole)
-                    || !self.fits_a_neighbour(*language, &tally, 0)
-            });
+        let trial = Trial {
+            content,
+            paragraphs: &paragraphs,
+            whole: &whole,
+            tally: &tally,
+            opinion: &opinion,
+            passages: &passages,
+        };
+        let language = self.court(Trust::Full).language_of(&trial);
         let readers = Readers::new(&self.detector, &self.packs);
         let packs = readers.choose(language, &opinion, &passages);
         // A pack with a mistake in it may have missed something, also that of a
         // single sentence and the English one, which reads every mail.
         let is_whole = |own: &Language| self.packs.get(*own).is_some_and(|pack| pack.is_whole);
-        let language = language.filter(|_| packs.iter().all(is_whole));
+        let is_read = packs.iter().all(is_whole);
+        let language = language.filter(|_| is_read);
+        let nearly = match language {
+            None if is_read => self.court(Trust::Partial).language_of(&trial),
+            _ => None,
+        };
         let likely = match language {
             Some(language) => vec![language],
             None => opinion.likely.clone(),
         };
         Heard {
             language,
+            nearly,
             packs,
             elsewhere: self.elsewhere(&likely, &passages),
             likely,
+        }
+    }
+
+    fn court(&self, least: Trust) -> Court<'_> {
+        Court {
+            detector: &self.detector,
+            packs: &self.packs,
+            least,
         }
     }
 

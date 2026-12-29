@@ -3,7 +3,8 @@
 use letter_core::MessageContent;
 
 use super::{
-    Listener, PARAGRAPH,
+    PARAGRAPH,
+    court::Court,
     detector::Opinion,
     parts::{self, letters, split},
     signs::{by_letters, by_signs, is_plain_czech, is_spelled_out},
@@ -16,7 +17,7 @@ const SHORTEST: usize = 25;
 /// Statistics need no more of a text than this.
 const SAMPLE: usize = 1_500;
 
-impl Listener {
+impl Court<'_> {
     /// `None` when the text is too short, or any larger part of it is not in a
     /// language whose pack may judge.
     pub(super) fn judge(
@@ -60,7 +61,7 @@ impl Listener {
     fn speaks_unknown(&self, paragraphs: &[String]) -> bool {
         let is_unknown = |opinion: &Opinion| {
             let mut likely = opinion.likely.iter();
-            opinion.is_strong() && !likely.any(|language| self.packs.is_trusted(*language))
+            opinion.is_strong() && !likely.any(|language| self.is_trusted(*language))
         };
         let mut unclear = Vec::new();
         for paragraph in paragraphs {
@@ -86,7 +87,7 @@ impl Listener {
 
     fn trusted(&self, language: Language) -> Option<&Head> {
         let head = self.packs.head(language)?;
-        self.packs.is_trusted(language).then_some(&**head)
+        self.is_trusted(language).then_some(&**head)
     }
 
     /// Whether a long paragraph is in a language whose pack may judge.
@@ -95,7 +96,7 @@ impl Listener {
         if self.plain(&opinion).is_some() {
             return true;
         }
-        let is_trusted = |language: &Language| self.packs.is_trusted(*language);
+        let is_trusted = |language: &Language| self.is_trusted(*language);
         if opinion.is_plain() && !opinion.likely.iter().all(is_trusted) {
             return false;
         }
@@ -145,7 +146,7 @@ impl Listener {
             && opinion
                 .likely
                 .iter()
-                .all(|language| self.packs.is_trusted(*language));
+                .all(|language| self.is_trusted(*language));
         let is_denied = statistics.is_reliable()
             && match statistics.guess() {
                 Some(Guess::Known(language)) => {
@@ -178,7 +179,7 @@ impl Listener {
         }
         self.packs
             .heads()
-            .find(|(language, head)| self.packs.is_trusted(*language) && fits(head))
+            .find(|(language, head)| self.is_trusted(*language) && fits(head))
             .filter(|_| !words.is_empty())
             .map(|(language, _)| language)
     }
@@ -191,7 +192,7 @@ impl Listener {
             .next()
             .is_some_and(|first| first.ends_with(':'));
         let tally = self.detector.count(split(subject));
-        is_reply || tally.words < 2 || tally.known().any(|own| self.packs.is_trusted(own))
+        is_reply || tally.words < 2 || tally.known().any(|own| self.is_trusted(own))
     }
 }
 

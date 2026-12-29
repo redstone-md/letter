@@ -47,15 +47,13 @@ pub fn of(at: usize, desk: &Desk) -> Result<Vec<Cause>, Fault> {
     Ok(causes)
 }
 
-/// The library called it ordinary mail of a known sender.
+/// The library called it ordinary mail of a known sender, or saw nothing in it.
 fn is_usual(mail: &Mail) -> bool {
     let mut reasons = mail.placement.reasons.iter();
     mail.placement.place == Place::Ordinary
         && reasons.any(|reason| {
-            matches!(
-                reason.value,
-                ReasonValue::KnownOrganisation | ReasonValue::Newsletter
-            )
+            let is_known = [ReasonValue::KnownOrganisation, ReasonValue::Newsletter];
+            reason.rule == Rule::NothingSeen || is_known.contains(&reason.value)
         })
 }
 

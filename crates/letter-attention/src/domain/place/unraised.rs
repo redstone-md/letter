@@ -109,7 +109,7 @@ pub(super) fn ordinary(context: &Context) -> Option<Decided> {
         return None;
     }
     // The rules that found nothing do not know the words of other languages.
-    let is_understood = facts.text.language.is_some();
+    let is_understood = context.is_understood;
     if rules::is_cancelled(context) {
         let reason = fact(Rule::Invitation, ReasonValue::InvitationCancelled);
         return Some(Decided {

@@ -73,6 +73,10 @@ pub struct TextFacts {
     /// `None` when the text is too short or in another language. Such a text
     /// never becomes known by repetition.
     pub language: Option<Language>,
+    /// Everything in it is in this language, but the words that Letter knows of
+    /// it may not judge alone. Only when `language` is empty.
+    #[serde(default)]
+    pub nearly: Option<Language>,
     /// In the order of the text.
     pub findings: Vec<Finding>,
     pub automatic: Option<AutomaticAnswer>,

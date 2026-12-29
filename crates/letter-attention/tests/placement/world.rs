@@ -143,6 +143,7 @@ impl LanguageRules for Words {
             .any(|it| text.contains(it));
         TextFacts {
             language: (!is_foreign).then_some(Language::English),
+            nearly: is_foreign.then_some(Language::German),
             findings,
             automatic: match content.auto_submitted.as_deref() {
                 Some("auto-replied") if text.contains("away") => Some(AutomaticAnswer::Absence),

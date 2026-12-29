@@ -3,8 +3,9 @@
 //! The lists know the words of a few languages, and nobody can list every way
 //! to say that the cellar is full of water. This reader knows a few numbers
 //! about each of some hundred thousand words in all languages of Letter, and
-//! words that mean the same have similar numbers. It is often wrong, so it may
-//! only ask the user to look, see `place::second_look`.
+//! words that mean the same have similar numbers. It is often wrong, so it asks
+//! the user to look, see `place::second_look`, and clears little, see
+//! `place::release`.
 
 mod layers;
 mod sentences;
@@ -18,7 +19,11 @@ use self::{
     sentences::{Part, parts},
     table::Table,
 };
-use crate::{domain::mask::one_line, model::look::Look, ports::second_opinion::SecondOpinion};
+use crate::{
+    domain::mask::one_line,
+    model::{language::Language, look::Look},
+    ports::second_opinion::SecondOpinion,
+};
 
 /// Trained outside this repository on invented mail, from the word vectors
 /// potion-multilingual-128M (MIT licence, made from BAAI/bge-m3, MIT too).
@@ -27,6 +32,11 @@ static TRAINED: &[u8] = include_bytes!("second_opinion/trained.bin");
 /// Kind words around it must not hide a sentence that weighs much, but alone it
 /// tells a little less than the whole mail.
 const ALONE: f32 = 0.5;
+
+/// Languages in which it mistakes important mail for ordinary mail too often to
+/// clear any. Measured with a table that was trained without the language, see
+/// `tools/second_opinion/README.md`.
+const WEAK_IN: [&str; 10] = ["cy", "et", "fi", "ga", "is", "lb", "lt", "lv", "mt", "sq"];
 
 /// The trained numbers do not fit the program.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
@@ -133,6 +143,10 @@ impl SecondOpinion for SmallReader {
         looks
             .filter_map(|part| self.read_part(content, &part, known))
             .max_by(|one, other| one.weight.total_cmp(&other.weight))
+    }
+
+    fn may_clear(&self, language: Language) -> bool {
+        !WEAK_IN.contains(&language.code())
     }
 }
 

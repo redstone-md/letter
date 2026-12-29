@@ -44,6 +44,8 @@ pub(crate) struct Context<'a> {
     /// The moment the message is judged from.
     pub at: DateTime<Utc>,
     pub organisation: Option<Organisation>,
+    /// The words of the mail may say that nothing is to be done.
+    pub is_understood: bool,
     pub decisions: Decisions,
     pub case: Option<Joined>,
     /// The user put mail of this thread away until an answer comes.
@@ -92,6 +94,7 @@ impl<'a> Context<'a> {
             evidence,
             facts,
             at,
+            is_understood: facts.text.language.is_some(),
             organisation,
             decisions: Decisions::gather(evidence, facts, history, &habit, ledger, approvals)?,
             case: Joined::find(evidence, facts, ledger)?,

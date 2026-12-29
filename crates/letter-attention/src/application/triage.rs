@@ -53,7 +53,7 @@ pub struct Triage {
 impl Triage {
     /// Raised with every change of a rule, a word list or a mask, so that
     /// stored places can be computed again.
-    pub const RULE_VERSION: u32 = 8;
+    pub const RULE_VERSION: u32 = 9;
 
     pub fn new(
         language: Arc<dyn LanguageRules>,
@@ -78,8 +78,9 @@ impl Triage {
         self
     }
 
-    /// Lets another reader look at mail the rules have nothing against. It can
-    /// only bring mail into sight.
+    /// Lets another reader look at mail the rules have nothing against. It brings
+    /// mail into sight, and where the words of a language may not judge alone it
+    /// lets some pass. Without it such mail always stays in sight.
     pub fn with_second_opinion(mut self, reader: Arc<dyn SecondOpinion>) -> Self {
         self.second_opinion = Some(reader);
         self
@@ -174,6 +175,13 @@ impl Triage {
         }
         let mut decided = place::decide(&context, self.ledger.as_ref())?;
         if let Some(reader) = &self.second_opinion {
+            decided = place::release(
+                &mut context,
+                decided,
+                self.ledger.as_ref(),
+                reader.as_ref(),
+                self.history.as_ref(),
+            )?;
             place::second_look(
                 &context,
                 &mut decided,

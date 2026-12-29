@@ -14,6 +14,7 @@ mod late_mail;
 mod ledger;
 mod mail;
 mod raise_rules;
+mod release;
 mod second_opinion;
 mod secrets;
 mod sender_table;
