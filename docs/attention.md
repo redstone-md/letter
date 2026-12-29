@@ -137,6 +137,17 @@ break of the habit or the first contact point to it, or when the second reader i
 out", and newsletters share another. A question that stands in every mail of its sender points
 to nothing. No mail is hidden by that.
 
+Invented mailboxes with 60 mails a day, the last two of four weeks, lines a day in Unclear:
+
+| | Before | Now | Now, with five decisions a day |
+|---|---|---|---|
+| 35 languages with a partial list, mean | 20.6 | 9.4 | 9.2 |
+| Fewest and most of them | 15.5 to 26.3 | 6.1 to 12.1 | 6.1 to 11.6 |
+| English, Russian, Ukrainian, Czech | 15.1 to 17.1 | 16.1 to 18.1 | 14.9 to 17.9 |
+
+Ten of the 35 still have more than 10 lines. The price: an important mail that neither the
+words nor the reader notice stands in the shared line, among ordinary ones.
+
 So most ordinary mail in these languages stays in Unclear until you decide about it. Two months
 of invented mail in 35 languages, with 488 important mails and 1,127 ordinary ones after the
 14th day, and two sets that were written to make Letter lose something:
