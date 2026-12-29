@@ -3,6 +3,8 @@
 mod bubble;
 mod chat_row;
 mod chat_view;
+#[cfg(test)]
+mod tests;
 mod timeline;
 
 pub use chat_row::ChatRow;

@@ -47,7 +47,18 @@ impl Scrollable for UniformListScrollHandle {
 impl Scrollable for ListState {
     fn scroll_by(&self, distance: Pixels) -> bool {
         let before = self.scroll_px_offset_for_scrollbar();
-        Self::scroll_by(self, distance);
+        // A list that shows its end counts from below the last row. From there
+        // a small step only leads back to the end.
+        let is_at_end = self.logical_scroll_top().item_ix >= self.item_count();
+        if is_at_end && distance > px(0.) {
+            return false;
+        }
+        let hidden = if is_at_end {
+            self.viewport_bounds().size.height
+        } else {
+            px(0.)
+        };
+        Self::scroll_by(self, distance - hidden);
         self.scroll_px_offset_for_scrollbar() != before
     }
 

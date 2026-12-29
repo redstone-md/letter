@@ -2,17 +2,16 @@
 
 use std::{collections::HashSet, sync::Arc, thread::sleep};
 
-use gpui::{Entity, TestAppContext, VisualTestContext, prelude::*, px, size};
-use letter_mail::{FolderRole, MessageState, MimeParser, ReadStage};
-use letter_settings::{MailMode, Settings};
+use gpui::{Entity, TestAppContext, VisualTestContext, prelude::*};
+use letter_settings::Settings;
 
 use super::{Workspace, key_guard::BURST};
 use crate::{
     app::{keys::bind_keys, presence::FileTrouble, services::Services},
-    session::{Page, Session, seeing::LOOKED_AT},
+    session::{Page, Session},
 };
 
-fn open(cx: &mut TestAppContext) -> (Entity<Session>, &mut VisualTestContext) {
+pub(crate) fn open(cx: &mut TestAppContext) -> (Entity<Session>, &mut VisualTestContext) {
     // The network runtime wakes tasks from its own threads.
     cx.executor().allow_parking();
     let settings = Settings::default();
@@ -88,51 +87,4 @@ fn each_fault_of_a_file_stands_until_it_was_closed(cx: &mut TestAppContext) {
         session.dismiss_notice(cx);
         assert_eq!(session.notice, None);
     });
-}
-
-/// Reading marks mail on the server, so a chat must not mark what nobody saw.
-#[gpui::test]
-fn only_mail_that_stood_on_the_screen_counts_as_read(cx: &mut TestAppContext) {
-    let (session, cx) = open(cx);
-    cx.simulate_resize(size(px(1200.), px(700.)));
-    cx.update(|window, _| window.activate_window());
-    let account = Services::demo_accounts().remove(0).id;
-    let key = "monitor@alerts.example";
-    session.update(cx, |session, cx| {
-        let store = &session.services.store;
-        let inbox = store.folder_with_role(&account, FolderRole::Inbox);
-        let inbox = inbox.expect("an inbox").id;
-        for number in 1..=60 {
-            let raw = format!(
-                "From: {key}\r\nDate: Mon, 7 Dec 2026 10:{:02}:00 +0000\r\n\
-                 Message-ID: <{number}@alerts.example>\r\nSubject: Alert {number}\r\n\r\nText\r\n",
-                number % 60
-            );
-            let mail = MimeParser.parse(raw.as_bytes(), None, ReadStage::Complete);
-            let mail = mail.expect("a mail");
-            let state = MessageState::default();
-            let added = store.insert_message(&account, inbox, &mail, state);
-            added.expect("stored").expect("a new mail");
-        }
-        session.set_mode(MailMode::Messenger, cx);
-        session.show(Page::Mail, cx);
-        let chats = session.services.store.chats(Some(&account), 100);
-        let mut chats = chats.expect("read").into_iter();
-        let chat = chats.find(|chat| chat.key == key).expect("a chat");
-        session.open_chat(chat, cx);
-    });
-    let unread = |cx: &mut VisualTestContext| {
-        session.read_with(cx, |session, _| {
-            let chat = session.services.store.chat(&account, key).expect("read");
-            chat.iter().filter(|mail| !mail.state.seen).count()
-        })
-    };
-    cx.run_until_parked();
-    assert_eq!(unread(cx), 60, "a glance is not enough");
-
-    cx.executor().advance_clock(LOOKED_AT * 2);
-    cx.run_until_parked();
-
-    let left = unread(cx);
-    assert!((30..60).contains(&left), "{left} of 60 are unread");
 }

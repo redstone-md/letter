@@ -12,7 +12,7 @@ mod sidebar;
 mod status_line;
 mod stray_keys;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 mod title_bar;
 mod toast;
 mod view;

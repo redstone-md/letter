@@ -168,6 +168,18 @@ pub struct Message {
     pub has_html: bool,
 }
 
+impl Message {
+    /// Whether there is something of it to read here, not only who wrote it
+    /// and when.
+    pub fn has_text_here(&self) -> bool {
+        match self.state.stage {
+            ReadStage::Headers => false,
+            ReadStage::Excerpt | ReadStage::Cut => !self.body.trim().is_empty(),
+            ReadStage::Complete => true,
+        }
+    }
+}
+
 /// A stored message as the analysis receives it. Everything in it comes from
 /// `mail.db`, so the same message can be analysed again at any time.
 #[derive(Debug, Clone, PartialEq)]
