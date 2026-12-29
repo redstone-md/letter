@@ -135,6 +135,8 @@ dry_run:
     newsletter: "newsletter"
     known_organisation: "known organisation"
     asks_nothing: "asks for nothing"
+    odd_figure: "a number unlike all earlier ones"
+    second_opinion: "a sentence looks important"
     not_analysed: "not looked at yet"
     other_language: "language not recognised, or one that Letter does not read"
   mailbox:

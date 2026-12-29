@@ -27,6 +27,8 @@ reason:
     few: "вы писали сюда %{count} раза"
     many: "вы писали сюда %{count} раз"
   new_text: "раньше такого не присылали"
+  odd_figure: "необычное число: «%{words}»"
+  looks_important: "похоже на важное: «%{words}»"
   undecided: "вы не решили, что делать с такими, раз: %{times}"
   flapping:
     one: "начиналось %{count} раз за час"

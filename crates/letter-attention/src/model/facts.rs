@@ -3,6 +3,7 @@ use letter_core::{CalendarPart, ContentMark, DeliveryFailure, Gap};
 use serde::{Deserialize, Serialize};
 
 use super::{
+    figure::FoundFigure,
     finding::{AutomaticAnswer, Finding, Language},
     incident::StateNotice,
     parties::Party,
@@ -39,6 +40,9 @@ pub struct Facts {
     /// for its end, so it is never quiet.
     #[serde(default)]
     pub has_unclear_state: bool,
+    /// Numbers of the new text, to find one that is unlike earlier ones.
+    #[serde(default)]
+    pub figures: Vec<FoundFigure>,
     /// What people search for.
     #[serde(default)]
     pub marks: Vec<ContentMark>,

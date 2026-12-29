@@ -57,6 +57,11 @@ pub enum Rule {
     Ordinary,
     /// Nothing applied; the message is not understood.
     NotUnderstood,
+    /// The `Quote` has a number unlike all that this sender had there before.
+    OddFigure,
+    /// No rule spoke, but a sentence of it looks like news to act on. The
+    /// `Quote` is that sentence.
+    SecondOpinion,
 }
 
 impl Rule {
@@ -70,6 +75,8 @@ impl Rule {
                 | Self::Spam
                 | Self::Ordinary
                 | Self::NotUnderstood
+                | Self::OddFigure
+                | Self::SecondOpinion
         )
     }
 }

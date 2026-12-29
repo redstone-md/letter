@@ -95,16 +95,20 @@ pub(crate) fn judge(context: &Context, hits: &Hits) -> Option<GateAnswer> {
     let approved = &decisions.approved;
     let earlier = first_doubt(context, hits);
     let answer = |quiet| Some(earlier.map_or(quiet, GateAnswer::Refused));
+    // The mask hides the numbers of an approved text, not one that is unlike all
+    // the user has seen there. Those of a newsletter are its content.
+    let odd = context.odd_figure.map(|_| Proven::IsNotRaised);
+    let about_text = |quiet| Some(earlier.or(odd).map_or(quiet, GateAnswer::Refused));
     let latest = decisions.text.as_ref();
     if let Some(id) = approved.quiet
         && latest.is_some_and(|decision| decision.content.act == Act::Quiet)
     {
-        return answer(GateAnswer::Quiet(id));
+        return about_text(GateAnswer::Quiet(id));
     }
     if let Some((id, at)) = approved.trial
         && latest.is_none_or(|decision| decision.at < at)
     {
-        return answer(GateAnswer::WouldBeQuiet(id));
+        return about_text(GateAnswer::WouldBeQuiet(id));
     }
     if latest.is_none()
         && let Some(bulk) = &decisions.bulk

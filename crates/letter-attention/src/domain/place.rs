@@ -7,11 +7,13 @@ mod alert;
 pub(crate) mod code;
 pub(crate) mod context;
 pub(crate) mod decisions;
+mod group;
 mod in_case;
 pub(crate) mod kind;
 pub(crate) mod marks;
 pub(crate) mod newsletter;
 mod outgoing;
+mod second_look;
 mod unraised;
 
 use self::context::{Context, fact};
@@ -86,6 +88,8 @@ pub(crate) fn decide(context: &Context, ledger: &dyn Ledger) -> Result<Decided, 
     }
     Ok(decided)
 }
+
+pub(crate) use second_look::second_look;
 
 /// What the user said about exactly this message. Once it stands in a case, the
 /// case says where it is, unless the user took it out.

@@ -108,6 +108,7 @@ fn remember(sample: &Sample, party: &Party, history: &Remembered) {
             is_infrastructure: false,
             names_mine: false,
             prints: Vec::new(),
+            figures: Vec::new(),
             written_to: Vec::new(),
         };
         history.record(&received).expect("recorded");
@@ -118,6 +119,7 @@ fn remember(sample: &Sample, party: &Party, history: &Remembered) {
                 address: ME.into(),
                 is_proven: false,
                 hop: None,
+                figures: Vec::new(),
                 written_to: vec![sample.from.to_lowercase()],
                 ..received
             };

@@ -4,6 +4,7 @@
 mod cases;
 mod closing;
 mod decisions;
+mod figures;
 #[path = "../memory/history.rs"]
 mod history;
 mod invitations;
@@ -12,6 +13,7 @@ mod late_mail;
 mod ledger;
 mod mail;
 mod raise_rules;
+mod second_opinion;
 mod secrets;
 mod sender_table;
 mod settling;

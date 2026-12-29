@@ -130,6 +130,15 @@ impl Text {
         }
     }
 
+    /// The bytes of the source on which a sentence stands.
+    pub fn source_of(&self, sentence: usize) -> Range<usize> {
+        let words = self.sentence(sentence);
+        self.source(Span {
+            first: words.start,
+            last: words.end.saturating_sub(1),
+        })
+    }
+
     /// Reads one more piece of the source, which starts there at `offset`.
     pub fn push(&mut self, piece: &str, offset: usize) {
         let mut at = 0;

@@ -89,7 +89,7 @@ pub fn leaves_a_middle(content: &MessageContent) -> bool {
 }
 
 /// Whether the mail is about the block it forwards.
-fn forward_counts(alternative: &Alternative) -> bool {
+pub fn forward_counts(alternative: &Alternative) -> bool {
     own_length(alternative) < LITTLE_OWN_TEXT
 }
 

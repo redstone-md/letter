@@ -135,6 +135,8 @@ dry_run:
     newsletter: "рассылка"
     known_organisation: "известная организация"
     asks_nothing: "ничего не просит"
+    odd_figure: "число не похоже на все прежние"
+    second_opinion: "одна фраза похожа на важную"
     not_analysed: "ещё не разобрано"
     other_language: "язык не распознан, или Letter его не читает"
   mailbox:

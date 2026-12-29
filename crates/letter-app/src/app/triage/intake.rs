@@ -8,7 +8,8 @@ use std::{
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
     AlertBook, AlertLimit, AlertRequest, AlertSort, Case, CaseChange, CaseState, Evidence, History,
-    Ledger, MessageKey, Placement, PortError, SenderCheck, Triage, WordRules, write_records,
+    Ledger, MessageKey, Placement, PortError, SenderCheck, SmallReader, Triage, WordRules,
+    write_records,
 };
 use letter_mail::{
     AnalysisRecord, Correspondence, FolderRole, Intake, MailStore, MessageId, Origin,
@@ -57,7 +58,8 @@ impl TriageIntake {
             work.clone(),
             work.clone(),
         )
-        .with_approvals(work.clone());
+        .with_approvals(work.clone())
+        .with_second_opinion(Arc::new(SmallReader::new()));
         Self {
             triage,
             evidence,

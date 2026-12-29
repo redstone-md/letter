@@ -6,6 +6,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use super::{
     affected::{self, Comparison, Watch},
     columns::{Json, PartyName, Time},
+    figures,
     names::Names,
     organisations::Organisations,
 };
@@ -122,14 +123,15 @@ impl Observations<'_> {
             .0
             .prepare_cached(
                 "INSERT INTO observations(message, at, origin, party, address, is_proven, hop,
-                     is_infrastructure, names_mine)
-                 VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+                     is_infrastructure, names_mine, figures)
+                 VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
                  ON CONFLICT(message) DO UPDATE SET at = excluded.at, origin = excluded.origin,
                      party = excluded.party, address = excluded.address,
                      is_proven = MAX(is_proven, excluded.is_proven),
                      hop = COALESCE(excluded.hop, hop),
                      is_infrastructure = MAX(is_infrastructure, excluded.is_infrastructure),
-                     names_mine = MAX(names_mine, excluded.names_mine)
+                     names_mine = MAX(names_mine, excluded.names_mine),
+                     figures = COALESCE(excluded.figures, figures)
                  RETURNING id",
             )?
             .query_row(
@@ -145,6 +147,7 @@ impl Observations<'_> {
                         .map(|hop| hop.to_string()),
                     seen.is_infrastructure,
                     seen.names_mine,
+                    figures::write(&seen.figures),
                 ],
                 |row| row.get(0),
             )?)

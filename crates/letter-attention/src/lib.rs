@@ -26,6 +26,7 @@ pub use domain::{
     alert_limit::AlertLimit,
     organisation::registrable_or_self,
     place::code::one_time_code,
+    second_opinion::{DamagedNumbers, SmallReader, sentences_seen},
     sender::{SenderCheck, last_hop},
 };
 pub use letter_core::{AccountId, Address, ContentMark, MailKind, MessageKey, Place, PortError};
@@ -37,9 +38,11 @@ pub use model::{
     decision::{Act, DecidedBy, Decision, DecisionId, NewDecision, Target},
     evidence::{Evidence, FoundIn, Receiver, SentMail, SpamOpinion, Thread},
     facts::{Facts, SenderFacts, TextFacts},
+    figure::{Figure, FoundFigure},
     finding::{AutomaticAnswer, Finding, Language, Loss, What},
     history::{Observation, Recorded, SenderHistory, TextHistory},
     incident::{Broken, Incident, Raised, ServiceState, StateEvent, StateNotice, Stream, Topic},
+    look::Look,
     parties::{ObjectKind, Organisation, OrganisationId, OwnObject, Party},
     placement::{Placement, UnclearGroup},
     proposal::{Example, Hindrance, ProposedSentence, ProposedText, QuietProposal, StaysVisible},
@@ -59,5 +62,6 @@ pub use ports::{
     returns::Returns,
     rules::{LanguageRules, SenderRules},
     run_log::RunLog,
+    second_opinion::SecondOpinion,
     signals::SignalLog,
 };

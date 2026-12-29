@@ -147,6 +147,7 @@ mod tests {
             gaps: Vec::new(),
             state: None,
             has_unclear_state: false,
+            figures: Vec::new(),
             marks: Vec::new(),
         })
     }

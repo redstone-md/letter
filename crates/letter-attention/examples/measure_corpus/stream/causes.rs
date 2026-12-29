@@ -88,7 +88,7 @@ fn raised(mail: &Mail, desk: &Desk) -> Result<Vec<Cause>, Fault> {
             (Rule::MyThread, ReasonValue::AnswerTo(_))
             | (Rule::KnownPerson, ReasonValue::TimesWritten(_)) => continue,
             (Rule::Case, _) => cause("joins a case"),
-            (rule, _) if rule.raises() => Cause {
+            (rule, _) if rule.raises() || rule == Rule::SecondOpinion => Cause {
                 name: name_of(reason, mail),
                 words: words_of(reason, mail),
             },

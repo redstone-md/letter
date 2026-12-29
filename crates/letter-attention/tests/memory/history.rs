@@ -2,8 +2,8 @@ use std::sync::Mutex;
 
 use chrono::{DateTime, Utc};
 use letter_attention::{
-    AccountId, History, MessageKey, Observation, Party, PortError, Recorded, SenderHistory, Target,
-    TextHistory, TextKey,
+    AccountId, Figure, History, MessageKey, Observation, Party, PortError, Recorded, SenderHistory,
+    Target, TextHistory, TextKey,
 };
 
 /// Earlier mail in memory, with the promises of the port.
@@ -130,6 +130,19 @@ impl History for Remembered {
         let mut texts = self.texts(before, |it| it.party == *party);
         texts.truncate(limit);
         Ok(texts)
+    }
+
+    fn figures_of(
+        &self,
+        party: &Party,
+        before: DateTime<Utc>,
+        limit: usize,
+    ) -> Result<Vec<Vec<Figure>>, PortError> {
+        let seen = self.seen.lock().expect("history");
+        let mails = seen.iter().rev();
+        let mails = mails.filter(|it| it.at < before && it.party == *party);
+        let figures = mails.map(|mail| mail.figures.clone());
+        Ok(figures.filter(|it| !it.is_empty()).take(limit).collect())
     }
 
     fn messages_of(

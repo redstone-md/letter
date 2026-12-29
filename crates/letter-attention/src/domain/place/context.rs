@@ -24,6 +24,7 @@ use crate::{
     ports::{history::History, ledger::Ledger},
 };
 
+mod compared;
 mod sender;
 
 /// Under this many days read back, new texts are folded into one line.
@@ -54,6 +55,9 @@ pub(crate) struct Context<'a> {
     pub known_pattern: Option<Pattern>,
     /// Whether the sender usually writes like this.
     pub manner: Manner,
+    pub habit: Habit,
+    /// The words around a number that is unlike all earlier ones in its place.
+    pub odd_figure: Option<SourceRange>,
 }
 
 impl<'a> Context<'a> {
@@ -94,6 +98,8 @@ impl<'a> Context<'a> {
             is_history_short,
             known_pattern: newsletter::known_pattern(evidence, facts, &habit),
             manner: habit.manner(facts),
+            odd_figure: compared::odd_figure(facts, history, at)?,
+            habit,
         })
     }
 

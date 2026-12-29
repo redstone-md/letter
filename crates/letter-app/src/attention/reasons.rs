@@ -1,6 +1,6 @@
 //! Facts of the rules as short sentences in the user's language (section 5.8).
 
-use letter_attention::{Act, Reason, ReasonValue};
+use letter_attention::{Act, Reason, ReasonValue, Rule};
 use letter_core::{Gap, SectionKind};
 use rust_i18n::t;
 
@@ -14,7 +14,13 @@ const IN_ROW: usize = 3;
 
 pub fn reason_words(reason: &Reason) -> String {
     match &reason.value {
-        ReasonValue::Quote(words) => quote(words),
+        ReasonValue::Quote(words) => match reason.rule {
+            Rule::OddFigure => t!("reason.odd_figure", words = first_line(words)).into_owned(),
+            Rule::SecondOpinion => {
+                t!("reason.looks_important", words = first_line(words)).into_owned()
+            }
+            _ => quote(words),
+        },
         ReasonValue::AnswerTo(at) => {
             t!("reason.answer_to", date = DateLabel::new(*at).day()).into_owned()
         }

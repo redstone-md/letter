@@ -27,4 +27,4 @@ pub use reading::WordRules;
 pub use rest::Rest;
 pub use tokens::{Span, Text};
 pub use vocabulary::{Vocabulary, WordSet};
-pub use zones::{Zone, own_length};
+pub use zones::{Zone, forward_counts, own_length};

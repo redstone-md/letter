@@ -46,6 +46,7 @@ fn analysis() -> (Facts, Placement) {
         gaps: Vec::new(),
         state: None,
         has_unclear_state: false,
+        figures: Vec::new(),
         marks: vec![ContentMark::Code],
     };
     let placement = Placement {
