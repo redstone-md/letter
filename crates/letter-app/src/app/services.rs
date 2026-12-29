@@ -25,6 +25,10 @@ use crate::shared::assets::Assets;
 /// Id of the built-in AI module in the settings.
 pub const AI_MODULE: &str = "ai";
 
+/// Threads that wait for the disk and for names of servers. There is one
+/// database to write to, and every thread keeps memory of its own.
+pub const BLOCKING_THREADS: usize = 8;
+
 /// Everything below the user interface.
 pub struct Services {
     /// Network work runs here, never on the interface thread.
@@ -147,6 +151,7 @@ impl Services {
         ));
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
+            .max_blocking_threads(BLOCKING_THREADS)
             .enable_all()
             .build()?;
         let signatures = LocalSignatureCheck::new(
