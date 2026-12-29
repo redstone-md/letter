@@ -49,8 +49,8 @@ pub use finishing::Finished;
 pub use mailbox_notes::MailboxNotes;
 pub use prospect::{Extent, Prospect};
 pub use quieting::{
-    Agreement, Consent, READING, Rehearsal, RehearsedMail, RehearsedText, Rehearser, Role, WINDOW,
-    Why,
+    Agreement, Consent, READING, Rehearsal, RehearsedMail, RehearsedText, Rehearser, Role, Tried,
+    WINDOW, Why, kept_target,
 };
 pub use stalled::Unexamined;
 

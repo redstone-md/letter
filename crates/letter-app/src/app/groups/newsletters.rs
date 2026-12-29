@@ -81,7 +81,12 @@ impl GroupReader {
         }
         found.retain(|group| group.mails as usize >= ENOUGH || is_decided(self, group));
         for group in &mut found {
-            group.standing = self.standing(&[group.newest])?;
+            group.standing = match self.standing(&[group.newest])? {
+                // The next issue is judged like any other mail, and still the
+                // user has decided about it.
+                Standing::Undecided => self.kept_visible(&group.target)?,
+                known => known,
+            };
         }
         // The most mail for each time that one was opened.
         found.sort_by_key(|group| {

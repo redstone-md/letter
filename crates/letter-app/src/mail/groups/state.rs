@@ -60,6 +60,18 @@ impl Group {
             Self::Newsletter(group) => group.newest,
         }
     }
+
+    /// The newest mail of each of its texts, the newest first.
+    pub fn voices(&self) -> Vec<MessageId> {
+        match self {
+            Self::Notices(group) => {
+                let mut voices = group.voices.clone();
+                voices.sort_unstable_by(|one, other| other.cmp(one));
+                voices
+            }
+            Self::Newsletter(group) => vec![group.newest],
+        }
+    }
 }
 
 impl GroupId {

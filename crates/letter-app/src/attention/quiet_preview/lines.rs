@@ -87,7 +87,7 @@ impl QuietSheet {
 
 fn is_first_other(texts: &[RehearsedText], index: usize) -> bool {
     let is_other = |index: usize| texts.get(index).is_some_and(|text| !text.is_meant);
-    is_other(index) && index.checked_sub(1).is_some_and(|before| !is_other(before))
+    is_other(index) && index.checked_sub(1).is_none_or(|before| !is_other(before))
 }
 
 fn heading(words: String) -> AnyElement {

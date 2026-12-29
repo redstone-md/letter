@@ -70,7 +70,7 @@ impl Session {
         cx: &mut Context<Self>,
     ) {
         let group = match command {
-            Command::StayVisible => self.group_of(&item),
+            Command::StayVisible => self.texts_beside(&item),
             _ => Vec::new(),
         };
         self.give(item, command, listed, together, group, cx);
@@ -166,6 +166,21 @@ impl Session {
             session.attention.stays(&items);
             session.reload_board(cx);
         });
+    }
+
+    /// What "stay visible" speaks of besides the item: the other texts of its
+    /// line on Unclear, or of its group on a page of groups.
+    fn texts_beside(&self, item: &ReturnItem) -> Vec<MessageKey> {
+        let group = self.group_on_page().into_iter();
+        let group: Vec<_> = group.filter_map(|id| self.key_of(id)).collect();
+        let is_of_group = group
+            .iter()
+            .any(|key| ReturnItem::Mail(key.clone()) == *item);
+        if is_of_group {
+            group
+        } else {
+            self.group_of(item)
+        }
     }
 
     /// The mails that share a line with this one because each of their texts

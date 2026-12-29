@@ -4,10 +4,13 @@ mod agreements;
 mod examples;
 mod preview;
 mod rehearsal;
+mod staying;
 mod supposed;
+mod trying;
 
 pub use agreements::Agreement;
 pub use examples::{READING, WINDOW};
-pub use preview::{Rehearsal, RehearsedMail, RehearsedText, Role, Why};
+pub use preview::{Rehearsal, RehearsedMail, RehearsedText, Role, Tried, Why};
 pub use rehearsal::Rehearser;
+pub use staying::kept_target;
 pub use supposed::Consent;

@@ -53,8 +53,9 @@ impl Session {
         if let Some(asking) = &self.attention.asking {
             return self.message_of(asking.item()).or(self.current_message());
         }
-        let of_group = areas::of(self.page).and_then(|area| area.current_group(self));
-        of_group.or_else(|| self.current_message())
+        let of_group = areas::of(self.page).map(|area| area.current_group(self));
+        let newest = of_group.and_then(|group| group.first().copied());
+        newest.or_else(|| self.current_message())
     }
 
     pub fn ask_quiet(&mut self, about: About, cx: &mut Context<Self>) {
@@ -94,11 +95,20 @@ impl Session {
     pub fn stop_quiet(&mut self, agreement: Agreement, words: String, cx: &mut Context<Self>) {
         let desk = self.services.desk.clone();
         let id = agreement.decision;
-        let work = move |_: &_| Ok(desk.decisions.undo_decision(id)?);
-        self.write_down(work, cx, move |session, done, cx| {
-            if done.is_none() {
+        let ended = agreement.clone();
+        let work = move |_: &_| {
+            desk.decisions.undo_decision(id)?;
+            Ok(desk.decisions.outlives(&ended)?)
+        };
+        self.write_down(work, cx, move |session, still_quiet, cx| {
+            let Some(still_quiet) = still_quiet else {
                 return;
-            }
+            };
+            let words = if still_quiet {
+                t!("quiet.bar.still_with_all").into_owned()
+            } else {
+                words
+            };
             session.keep_way_back(move |session, cx| {
                 session.agree_again(agreement, cx);
                 true

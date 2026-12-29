@@ -1,11 +1,11 @@
 //! What the user decided about a group, as its newest mails show it.
 
 use chrono::{DateTime, Utc};
-use letter_attention::{Act, Place, ReasonValue, Target, read_records};
+use letter_attention::{Act, Ledger as _, Place, ReasonValue, Target, read_records};
 use letter_mail::{MailError, MessageId};
 
 use super::GroupReader;
-use crate::app::triage::{Agreement, Fault};
+use crate::app::triage::{Agreement, Fault, kept_target};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub enum Standing {
@@ -86,6 +86,16 @@ impl GroupReader {
         Ok(
             since.map_or(Standing::Undecided, |since| Standing::StaysVisible {
                 since,
+            }),
+        )
+    }
+
+    pub(super) fn kept_visible(&self, target: &Target) -> Result<Standing, Fault> {
+        let decision = self.work.decision(&kept_target(target))?;
+        let decision = decision.filter(|it| it.content.act == Act::StayVisible);
+        Ok(
+            decision.map_or(Standing::Undecided, |decision| Standing::StaysVisible {
+                since: decision.at,
             }),
         )
     }

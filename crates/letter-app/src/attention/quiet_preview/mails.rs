@@ -1,6 +1,8 @@
 //! The left side of the preview: the pack that parts, and exactly the mails
 //! that the line on the right stands for.
 
+use std::rc::Rc;
+
 use gpui::{
     AnyElement, Context, Div, Entity, FontWeight, SharedString, div, prelude::*, px, uniform_list,
 };
@@ -52,14 +54,15 @@ impl QuietSheet {
         let mails = self.mails();
         let view = cx.entity();
         // A line of a text that is not ticked shows mail that stays.
-        let is_ticked = match self.line {
-            Some(Line::Text(index) | Line::Sentence(index, _)) => choice.is_ticked(index),
-            _ => false,
+        let text = match self.line {
+            Some(Line::Text(index) | Line::Sentence(index, _)) => Some(index),
+            _ => None,
         };
+        let goes: Rc<[bool]> = mails.iter().map(|mail| choice.goes(text, mail)).collect();
         let count = plural("list.of_mail", mails.len() as u64);
         let rows = uniform_list("quiet-mails", mails.len(), move |range, _, cx| {
             range
-                .map(|index| row(&view, index, &mails[index], is_ticked, cx))
+                .map(|index| row(&view, index, &mails[index], goes[index], cx))
                 .collect::<Vec<_>>()
         });
         let rows = rows.track_scroll(&self.mails_scroll).size_full();
@@ -155,11 +158,10 @@ fn row(
     view: &Entity<QuietSheet>,
     index: usize,
     mail: &RehearsedMail,
-    is_ticked: bool,
+    goes: bool,
     cx: &gpui::App,
 ) -> AnyElement {
     let palette = Palette::of(cx);
-    let stays = !is_ticked || mail.why.is_some();
     let date = DateLabel::new(mail.at).short();
     let below = match mail.why {
         Some(why) => format!("{date}, {}", why_words(why)),
@@ -193,7 +195,7 @@ fn row(
             div()
                 .w(px(6.))
                 .flex_none()
-                .when(stays, |this| this.child(sun_mark(palette))),
+                .when(!goes, |this| this.child(sun_mark(palette))),
         )
         .child(
             div()

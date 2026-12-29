@@ -74,12 +74,14 @@ impl QuietSheet {
                     let trying = cx.background_spawn(async move {
                         desk.rehearser.try_again(&rehearsal, index, text)
                     });
-                    self.trying = Some(cx.spawn(async move |this, cx| {
+                    // One for each text: a second sentence of another text must
+                    // not leave this one counted by its old bounds.
+                    let task = cx.spawn(async move |this, cx| {
                         let tried = trying.await;
                         this.update(cx, |this, cx| {
-                            this.trying = None;
+                            this.trying.remove(&index);
                             match (tried, &mut this.stage) {
-                                (Ok(mails), Stage::Choosing(choice)) => choice.tried(index, mails),
+                                (Ok(tried), Stage::Choosing(choice)) => choice.tried(index, tried),
                                 (Err(error), _) => {
                                     this.stage = Stage::Failed(describe(&error.into()))
                                 }
@@ -88,7 +90,8 @@ impl QuietSheet {
                             cx.notify();
                         })
                         .ok();
-                    }));
+                    });
+                    self.trying.insert(index, task);
                 }
             }
             Line::Kept(_) => {}
@@ -143,11 +146,16 @@ impl QuietSheet {
     }
 
     pub(super) fn can_agree(&self) -> bool {
-        let is_known = self.trying.is_none();
+        let is_known = self.trying.is_empty();
         matches!(&self.stage, Stage::Choosing(choice) if is_known && !choice.is_empty())
     }
 
     pub(super) fn agree(&mut self, is_trial: bool, cx: &mut Context<Self>) {
+        // A second click while the sheet fades would agree twice, and Undo takes
+        // back one.
+        if self.about.is_none() {
+            return;
+        }
         let Stage::Choosing(choice) = &self.stage else {
             return self.close(cx);
         };

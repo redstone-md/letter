@@ -26,6 +26,11 @@ fn key_of(why: Why) -> &'static str {
         Why::NeedsYou => "quiet.why.needs_you",
         Why::YouDecided => "quiet.why.you_decided",
         Why::NotOnlyToRead => "quiet.why.not_only_to_read",
+        Why::Invitation => "quiet.why.invitation",
+        Why::NotDelivered => "quiet.why.not_delivered",
+        Why::AnswersYou => "quiet.why.answers_you",
+        Why::FromPerson => "quiet.why.from_person",
+        Why::MayMatter => "quiet.why.may_matter",
         Why::Hindrance(Hindrance::SeenRarely) => "quiet.why.rare",
         Why::Hindrance(Hindrance::Raised) | Why::Proof(Proven::IsNotRaised) => "quiet.why.raised",
         Why::Hindrance(Hindrance::UnknownEnd) | Why::Proof(Proven::HasItsEnd) => {

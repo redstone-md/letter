@@ -154,6 +154,7 @@ impl Decisions {
                 for target in wide {
                     self.decide_all(receipt, Act::StayVisible, Some(target), now)?;
                 }
+                self.keep_out_of_quiet(receipt, group, now)?;
                 self.teach(receipt, Verdict::Wanted)
             }
             Command::Spam => {

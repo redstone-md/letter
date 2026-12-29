@@ -31,6 +31,7 @@ pub struct NoticeGroup {
     /// Set for notices that report a state.
     pub stream: Option<Stream>,
     pub who: String,
+    pub address: String,
     /// The subject of the newest mail.
     pub title: String,
     pub account: AccountId,
@@ -44,6 +45,8 @@ pub struct NoticeGroup {
     /// The newest first.
     pub mails: Vec<MessageKey>,
     pub newest: MessageId,
+    /// The newest mail of each state: together they are the texts of the group.
+    pub voices: Vec<MessageId>,
     pub last_at: DateTime<Utc>,
     pub standing: Standing,
 }
@@ -166,6 +169,7 @@ impl GroupReader {
             party,
             stream: None,
             who: row.from.display_name().to_owned(),
+            address: row.from.email.clone(),
             title: row.subject,
             account: row.account,
             state: None,
@@ -176,6 +180,7 @@ impl GroupReader {
             mails: mails.into_iter().map(|(key, ..)| key).collect(),
             newest,
             standing: self.standing(&ids)?,
+            voices: ids,
         }))
     }
 }

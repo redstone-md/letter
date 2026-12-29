@@ -47,7 +47,7 @@ impl Widths {
         Self {
             mark: 40.,
             who: if is_cramped { 120. } else { 176. },
-            state: if is_cramped { 170. } else { 250. },
+            state: if is_cramped { 200. } else { 250. },
             count: if is_cramped { 84. } else { 120. },
             often: if is_cramped { 110. } else { 140. },
             opened: if is_cramped { 170. } else { 210. },

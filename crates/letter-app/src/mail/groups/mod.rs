@@ -3,6 +3,7 @@
 
 mod bars;
 mod detail;
+mod others;
 mod page;
 mod row;
 mod state;
@@ -59,17 +60,18 @@ impl Area for GroupsArea {
     }
 
     fn open_current(&self, session: &mut Session, cx: &mut Context<Session>) {
-        if let Some(newest) = self.current_group(session) {
+        if let Some(newest) = self.current_group(session).first().copied() {
             session.open_message(newest, cx);
         }
     }
 
-    fn current_group(&self, session: &Session) -> Option<MessageId> {
+    fn current_group(&self, session: &Session) -> Vec<MessageId> {
         if session.mail.is_reading {
-            return None;
+            return Vec::new();
         }
-        let state = session.area::<state::GroupsState>()?;
-        Some(state.current()?.newest())
+        let state = session.area::<state::GroupsState>();
+        let group = state.and_then(state::GroupsState::current);
+        group.map_or_else(Vec::new, |group| group.voices())
     }
 
     fn mail_changed(&self, session: &mut Session, cx: &mut Context<Session>) {

@@ -125,7 +125,7 @@ fn a_sentence_the_user_requires_keeps_mail_without_it_in_sight() {
     text.require(varying.hash, true);
     let again = desk.rehearser.try_again(&rehearsal, index, text);
     let again = again.expect("tried");
-    let refused: Vec<_> = again.iter().filter_map(|mail| mail.why).collect();
+    let refused: Vec<_> = again.mails.iter().filter_map(|mail| mail.why).collect();
     let missing = Why::Proof(Proven::HasEveryRequiredSentence);
     assert_eq!(refused, [missing; 4]);
 }

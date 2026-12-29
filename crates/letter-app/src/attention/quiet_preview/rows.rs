@@ -73,7 +73,10 @@ impl QuietSheet {
             Some(mark.into_any_element())
         };
         let (all, quiet) = (text.mails.len() as u64, text.quiet() as u64);
-        let note = text_note(text);
+        let note = match choice.taken_along(index) {
+            0 => text_note(text),
+            along => Some(plural("quiet.along", along as u64)),
+        };
         self.row(line, format!("text {index}").into(), cx)
             .min_h(dp(40.))
             .border_b_1()

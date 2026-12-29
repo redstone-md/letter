@@ -7,8 +7,8 @@ use std::{
 
 use chrono::{DateTime, Utc};
 use letter_attention::{
-    Act, ApprovedText, Example, Facts, GateAnswer, Hindrance, History, MessageKey, Party, Place,
-    QuietPreview, ReasonValue, SenderCheck, ServiceState, Target, Triage, WordRules,
+    ApprovedText, Example, Facts, Hindrance, History, MessageKey, Party, QuietPreview, Relation,
+    SenderCheck, ServiceState, Target, Triage, WordRules,
 };
 use letter_mail::{MailStore, MessageId};
 use letter_work::WorkStore;
@@ -16,14 +16,14 @@ use letter_work::WorkStore;
 use super::{
     Consent,
     examples::{Examples, MOST, Read, WINDOW, is_marked, newsletter_of, target_of},
-    preview::{Rehearsal, RehearsedMail, RehearsedText, Role, Why},
-    supposed::Supposed,
+    preview::{Rehearsal, RehearsedMail, RehearsedText, Role, Tried, Why},
+    trying::mail,
 };
 use crate::app::triage::{EvidenceMaker, Fault};
 
 /// It blocks; run it away from the interface.
 pub struct Rehearser {
-    examples: Examples,
+    pub(super) examples: Examples,
     words: Arc<WordRules>,
     senders: Arc<SenderCheck>,
 }
@@ -81,15 +81,12 @@ impl Rehearser {
         rehearsal: &Rehearsal,
         index: usize,
         text: ApprovedText,
-    ) -> Result<Vec<RehearsedMail>, Fault> {
-        let Consent::Texts(party, _) = &rehearsal.consent else {
-            return Ok(Vec::new());
-        };
-        let keys = rehearsal.texts.get(index);
-        let keys = keys.into_iter().flat_map(|it| &it.mails);
-        let examples = keys.filter_map(|mail| rehearsal.examples.get(&mail.key));
-        let consent = Consent::Texts(party.clone(), vec![text]);
-        self.try_out(&consent, examples, &rehearsal.ids, Utc::now())
+    ) -> Result<Tried, Fault> {
+        let mails = rehearsal.texts.get(index).into_iter();
+        let own = mails.flat_map(|text| &text.mails).map(|mail| &mail.key);
+        let party = rehearsal.party();
+        let examples = &rehearsal.examples;
+        self.try_text(party, text, own, examples, &rehearsal.ids, Utc::now())
     }
 
     fn newsletter(
@@ -131,6 +128,7 @@ impl Rehearser {
                     proposed: None,
                     role: None,
                     mails: Vec::new(),
+                    also: HashSet::new(),
                     is_meant: true,
                 });
                 texts.len() - 1
@@ -168,16 +166,28 @@ impl Rehearser {
             .map(|example| (example.evidence.key.clone(), example))
             .collect();
         let topic = meant.facts.state.as_ref().map(|notice| notice.topic);
-        let mut texts = Vec::new();
+        let is_person = matches!(meant.facts.sender.relation, Relation::KnownPerson { .. });
+        let (mut texts, mut others) = (Vec::new(), Vec::new());
         for proposed in proposal.texts {
             let of_text = || proposed.messages.iter().filter_map(|key| examples.get(key));
-            let consent = Consent::Texts(party.clone(), vec![proposed.text.clone()]);
-            let mails = if proposed.hindrance.is_none_or(Hindrance::can_be_ticked) {
-                self.try_out(&consent, of_text(), &ids, now)?
+            let tried = if proposed.hindrance.is_none_or(Hindrance::can_be_ticked) {
+                let (text, own) = (proposed.text.clone(), proposed.messages.iter());
+                self.try_text(Some(&party), text, own, &examples, &ids, now)?
             } else {
-                let why = proposed.hindrance.map(Why::Hindrance);
-                of_text().map(|it| mail(it, &ids, why)).collect()
+                let why = |it: &Example| proposed.hindrance.map(|why| Why::hindered(why, it));
+                Tried {
+                    mails: of_text().map(|it| mail(it, &ids, why(it))).collect(),
+                    also: HashSet::new(),
+                }
             };
+            if is_person {
+                // Nothing that the user agrees to makes a person quiet.
+                others.extend(tried.mails.into_iter().map(|mail| RehearsedMail {
+                    why: mail.why.or(Some(Why::FromPerson)),
+                    ..mail
+                }));
+                continue;
+            }
             let is_same_topic = of_text().next().is_some_and(|example| {
                 topic.is_some() && example.facts.state.as_ref().map(|it| it.topic) == topic
             });
@@ -188,19 +198,16 @@ impl Rehearser {
                     ServiceState::Normal => Role::End,
                 }),
                 is_meant: is_same_topic || proposed.messages.contains(&meant.evidence.key),
-                mails,
+                mails: tried.mails,
+                also: tried.also,
                 proposed: Some(proposed),
             });
         }
         texts.sort_by_key(|text| !text.is_meant);
-        let others: Vec<_> = proposal
-            .others
-            .iter()
-            .filter_map(|kept| {
-                let why = Some(Why::Hindrance(kept.why));
-                Some(mail(examples.get(&kept.message)?, &ids, why))
-            })
-            .collect();
+        others.extend(proposal.others.iter().filter_map(|kept| {
+            let example = examples.get(&kept.message)?;
+            Some(mail(example, &ids, Some(Why::hindered(kept.why, example))))
+        }));
         let shown = texts.iter().map(|text| text.mails.len()).sum::<usize>() + others.len();
         Ok(Rehearsal {
             consent: Consent::Texts(party, Vec::new()),
@@ -212,33 +219,6 @@ impl Rehearser {
             examples: Arc::new(examples),
             ids,
         })
-    }
-
-    /// Asks the rules themselves, as if the user had agreed already.
-    fn try_out<'a>(
-        &self,
-        consent: &Consent,
-        examples: impl IntoIterator<Item = &'a Example>,
-        ids: &HashMap<MessageKey, MessageId>,
-        now: DateTime<Utc>,
-    ) -> Result<Vec<RehearsedMail>, Fault> {
-        let work = self.examples.work.clone();
-        let supposed = Arc::new(Supposed::new(work, consent.clone(), now));
-        let triage = self.triage(supposed);
-        let mut mails = Vec::new();
-        for example in examples {
-            let placement = triage.place(&example.evidence, &example.facts)?;
-            let you_decided = |reason: &letter_attention::Reason| matches!(&reason.value, ReasonValue::YouDecided { act, .. } if *act != Act::Quiet);
-            let why = match (placement.place, placement.gate) {
-                (Place::Quiet, _) => None,
-                (Place::NeedsMe, _) => Some(Why::NeedsYou),
-                (_, Some(GateAnswer::Refused(proof))) => Some(Why::Proof(proof)),
-                _ if placement.reasons.iter().any(you_decided) => Some(Why::YouDecided),
-                _ => Some(Why::NotOnlyToRead),
-            };
-            mails.push(mail(example, ids, why));
-        }
-        Ok(mails)
     }
 
     /// Since when mail was read, when that is not the whole time.
@@ -254,7 +234,7 @@ impl Rehearser {
         Ok(since.filter(|since| *since > now - WINDOW))
     }
 
-    fn triage<L>(&self, ledger: Arc<L>) -> Triage
+    pub(super) fn triage<L>(&self, ledger: Arc<L>) -> Triage
     where
         L: letter_attention::Ledger + letter_attention::Approvals + 'static,
     {
@@ -266,27 +246,5 @@ impl Rehearser {
             ledger.clone(),
         )
         .with_approvals(ledger)
-    }
-}
-
-fn mail(
-    example: &Example,
-    ids: &HashMap<MessageKey, MessageId>,
-    why: Option<Why>,
-) -> RehearsedMail {
-    let key = example.evidence.key.clone();
-    let sender = &example.facts.sender;
-    let who = [&sender.name, &sender.address];
-    RehearsedMail {
-        id: ids.get(&key).copied().unwrap_or(MessageId(0)),
-        key,
-        who: who
-            .into_iter()
-            .find(|it| !it.is_empty())
-            .cloned()
-            .unwrap_or_default(),
-        subject: example.evidence.content.subject.clone(),
-        at: example.evidence.seen_from(),
-        why,
     }
 }

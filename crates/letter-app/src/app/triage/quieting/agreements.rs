@@ -191,6 +191,18 @@ impl Decisions {
         }))
     }
 
+    /// Whether the consent to all newsletters goes on keeping quiet what this
+    /// agreement was about.
+    pub fn outlives(&self, ended: &Agreement) -> Result<bool, Fault> {
+        let every = Target::every_newsletter();
+        Ok(match &ended.consent {
+            Consent::Newsletter(target) if *target != every => {
+                self.agreement_about(every)?.is_some()
+            }
+            _ => false,
+        })
+    }
+
     /// Looks at everything again that an agreement kept quiet until now.
     pub(in crate::app::triage) fn follow_withdrawal(
         &self,

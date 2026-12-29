@@ -256,7 +256,9 @@ impl GroupsPage {
         };
         let (tab, count) = (state.tab, state.count(state.tab));
         let is_cramped = self.session.read(cx).is_cramped;
-        let offer = (tab == Tab::Newsletters).then(|| self.offer(groups, cx));
+        // Without a newsletter there is nothing to try it on.
+        let has_offer = count > 0 || groups.is_every_newsletter_quiet != Standing::Undecided;
+        let offer = (tab == Tab::Newsletters && has_offer).then(|| self.offer(groups, cx));
         let page = div().size_full().flex().flex_col().children(offer);
         if count == 0 {
             let nothing = empty_state(IconName::Layers, t!("groups.nothing").into_owned(), cx);

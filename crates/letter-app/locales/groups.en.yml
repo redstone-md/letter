@@ -43,6 +43,7 @@ groups:
   all_visible: "Newsletters stay visible until you decide."
   preview_all: "Keep all quiet…"
   not_here: "Not in this group, same sender:"
+  nothing_else: "nothing that needs you"
   open_newest: "Open the newest"
   limit:
     title: "Tell me if open longer than"

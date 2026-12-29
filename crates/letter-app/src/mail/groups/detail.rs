@@ -1,9 +1,7 @@
 //! What the group under the cursor is made of, and what can be decided.
 
 use chrono::TimeDelta;
-use gpui::{
-    AnyElement, App, Context, Div, Entity, FontWeight, SharedString, div, prelude::*, uniform_list,
-};
+use gpui::{AnyElement, App, Context, Div, Entity, SharedString, div, prelude::*, uniform_list};
 use letter_core::Place;
 use letter_mail::MessageSummary;
 use rust_i18n::t;
@@ -16,7 +14,7 @@ use super::{
 use crate::{
     accounts::account_stamp,
     app::groups::{NoticeGroup, Standing},
-    attention::{TextLink, quiet_preview::MakeQuiet},
+    attention::quiet_preview::MakeQuiet,
     session::Session,
     shared::{
         dates::DateLabel,
@@ -68,7 +66,7 @@ impl GroupsPage {
                     .child(standing_sentence(standing)),
             );
         let others = match group {
-            Group::Notices(group) => self.others(group, cx),
+            Group::Notices(group) => Some(self.others(group, cx)),
             Group::Newsletter(_) => None,
         };
         Some(
@@ -108,43 +106,6 @@ impl GroupsPage {
         });
         let rows = rows.track_scroll(&self.mails_scroll).size_full();
         list.child(self.mails_smooth.wrap(rows))
-    }
-
-    /// Mail of the same sender that waits for the user, so that nobody takes
-    /// the group for all that this sender writes.
-    fn others(&self, group: &NoticeGroup, cx: &Context<Self>) -> Option<Div> {
-        let state = self.session.read(cx);
-        let cases = state.attention.board.needs_me.iter();
-        let mut cases = cases.filter(|case| case.party == group.party).peekable();
-        cases.peek()?;
-        let links = cases.take(2).filter_map(|case| {
-            let id = *case.messages.last()?;
-            let link = TextLink::new(
-                SharedString::from(format!("other {}", case.id.0)),
-                case.title.clone(),
-                cx.listener(move |this, _, _, cx| {
-                    this.session
-                        .update(cx, |session, cx| session.open_message(id, cx));
-                }),
-            );
-            Some(div().min_w_0().overflow_hidden().child(link))
-        });
-        Some(
-            div()
-                .px(dp(24.))
-                .pt(dp(8.))
-                .flex()
-                .flex_none()
-                .items_center()
-                .gap(dp(16.))
-                .child(
-                    div()
-                        .flex_none()
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .child(t!("groups.not_here").into_owned()),
-                )
-                .children(links),
-        )
     }
 
     fn foot(&self, group: &Group, standing: &Standing, cx: &Context<Self>) -> Div {

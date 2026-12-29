@@ -27,7 +27,7 @@ impl QuietSheet {
             Stage::Choosing(choice) if choice.is_rare() => {
                 return plural("quiet.title.rare", choice.quiet() as u64);
             }
-            Stage::Choosing(choice) if !choice.is_possible() => "quiet.title.impossible",
+            Stage::Choosing(choice) if !choice.is_for_meant() => "quiet.title.impossible",
             Stage::Choosing(choice) => match &choice.rehearsal.consent {
                 Consent::Newsletter(target) if *target == Target::every_newsletter() => {
                     "quiet.title.every_newsletter"
@@ -129,6 +129,9 @@ impl QuietSheet {
                     Button::new("quiet-stop", t!("quiet.stop").into_owned())
                         .icon(IconName::Eye)
                         .on_click(cx.listener(move |this, _, _, cx| {
+                            if this.about.is_none() {
+                                return;
+                            }
                             let agreement = agreement.clone();
                             this.close(cx);
                             this.session.update(cx, |session, cx| {
@@ -139,7 +142,7 @@ impl QuietSheet {
                 )
             }
             Stage::Choosing(choice) if is_choice => {
-                let words = if self.trying.is_some() {
+                let words = if !self.trying.is_empty() {
                     t!("quiet.counting").into_owned()
                 } else if choice.is_empty() {
                     t!("quiet.tick_first").into_owned()

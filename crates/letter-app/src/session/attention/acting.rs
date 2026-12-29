@@ -53,11 +53,17 @@ impl Session {
         self.decide_current(Command::NeedsMe, cx);
     }
 
+    /// The newest mail of each text of the group that a page has under its
+    /// cursor.
+    pub(super) fn group_on_page(&self) -> Vec<MessageId> {
+        areas::of(self.page).map_or_else(Vec::new, |area| area.current_group(self))
+    }
+
     /// Nothing asks about mail like the current one any more. An open case is
     /// in sight anyway, and this key must not take it away: only Done ends it.
     pub fn keep_current_visible(&mut self, cx: &mut Context<Self>) {
-        let group = areas::of(self.page).and_then(|area| area.current_group(self));
-        let item = group.and_then(|newest| self.item_of(newest));
+        let newest = self.group_on_page().first().copied();
+        let item = newest.and_then(|newest| self.item_of(newest));
         let Some(item) = item.or_else(|| self.current_item()) else {
             return;
         };

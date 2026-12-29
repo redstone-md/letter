@@ -76,7 +76,7 @@ impl Decisions {
                 self.judge_again(target, Utc::now())?;
             }
         }
-        Ok(())
+        self.follow_wordings(receipt, Utc::now())
     }
 
     pub(super) fn judge_again(&self, target: &Target, now: DateTime<Utc>) -> Result<(), Fault> {
@@ -115,7 +115,7 @@ impl Decisions {
     /// have. The texts do not lead there; the sender does.
     fn judge_neighbours(&self, line: &Decision, now: DateTime<Utc>) -> Result<(), Fault> {
         let is_about_text = matches!(line.content.target, Target::Text(_));
-        if !is_about_text || line.content.act != Act::Quiet {
+        if !is_about_text || !matches!(line.content.act, Act::Quiet | Act::StayVisible) {
             return Ok(());
         }
         let page = self.work.messages_of(&line.content.target, None, 1)?;

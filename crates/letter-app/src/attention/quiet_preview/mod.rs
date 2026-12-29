@@ -3,7 +3,7 @@
 //! preview names exactly the mails that go and stay.
 
 mod acts;
-mod choice;
+pub(crate) mod choice;
 mod foot;
 mod lines;
 mod mails;

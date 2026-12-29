@@ -3,10 +3,10 @@
 
 use std::{collections::HashSet, sync::Arc};
 
-use letter_attention::{ApprovedText, Hindrance, ProposedSentence};
+use letter_attention::{ApprovedText, Hindrance, MessageKey, ProposedSentence};
 use letter_mail::MessageId;
 
-use crate::app::triage::{Consent, Rehearsal, RehearsedMail, Role, Why};
+use crate::app::triage::{Consent, Rehearsal, RehearsedMail, Role, Tried, Why};
 
 /// Why a mail is on the side that stays in sight.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -39,6 +39,8 @@ pub struct Choice {
     /// The mails of each text, shared with the list that shows them.
     mails: Vec<Arc<Vec<RehearsedMail>>>,
     ticked: HashSet<usize>,
+    /// Mails of the lines without a tick that a ticked text covers too.
+    also: HashSet<MessageKey>,
     /// The text whose sentences are shown.
     open: Option<usize>,
 }
@@ -65,6 +67,7 @@ impl Choice {
             kept: Vec::new(),
             mails,
             ticked,
+            also: HashSet::new(),
             open: None,
             rehearsal,
         };
@@ -100,13 +103,36 @@ impl Choice {
         !self.has_ticks() || self.rehearsal.texts.iter().any(|it| it.can_be_ticked())
     }
 
+    /// Whether what the user pointed at could be agreed to.
+    pub fn is_for_meant(&self) -> bool {
+        let mut texts = self.rehearsal.texts.iter();
+        !self.has_ticks() || texts.any(|text| text.is_meant && text.can_be_ticked())
+    }
+
     /// Mails that would have been quiet.
     pub fn quiet(&self) -> usize {
-        let ticked = self
-            .ticked
-            .iter()
-            .map(|index| &self.rehearsal.texts[*index]);
-        ticked.map(|text| text.quiet()).sum()
+        let texts = self.rehearsal.texts.iter().enumerate();
+        let texts = texts.map(|(index, text)| {
+            let mails = text.mails.iter();
+            mails.filter(|mail| self.goes(Some(index), mail)).count()
+        });
+        let others = self.rehearsal.others.iter();
+        texts.sum::<usize>() + others.filter(|mail| self.goes(None, mail)).count()
+    }
+
+    /// Whether a mail would have been quiet with the ticks as they are.
+    pub fn goes(&self, text: Option<usize>, mail: &RehearsedMail) -> bool {
+        let is_ticked = text.is_some_and(|index| self.is_ticked(index));
+        is_ticked && mail.why.is_none() || self.also.contains(&mail.key)
+    }
+
+    /// Mails that go although nobody ticked their line.
+    pub fn taken_along(&self, index: usize) -> usize {
+        if self.is_ticked(index) {
+            return 0;
+        }
+        let mails = self.rehearsal.texts[index].mails.iter();
+        mails.filter(|mail| self.also.contains(&mail.key)).count()
     }
 
     /// Whether a line has to say "8 of 9".
@@ -163,10 +189,10 @@ impl Choice {
         Some(proposed.text.clone())
     }
 
-    pub fn tried(&mut self, index: usize, mails: Vec<RehearsedMail>) {
+    pub fn tried(&mut self, index: usize, tried: Tried) {
         if let Some(text) = self.rehearsal.texts.get_mut(index) {
-            self.mails[index] = Arc::new(mails.clone());
-            text.mails = mails;
+            self.mails[index] = Arc::new(tried.mails.clone());
+            (text.mails, text.also) = (tried.mails, tried.also);
             self.settle();
         }
     }
@@ -213,6 +239,9 @@ impl Choice {
     }
 
     fn settle(&mut self) {
+        let ticked = self.ticked.iter();
+        let also = ticked.flat_map(|index| self.rehearsal.texts[*index].also.iter().cloned());
+        self.also = also.collect();
         let mut kept: Vec<(Kept, Vec<RehearsedMail>)> = Vec::new();
         let mut keep = |reason: Kept, mail: &RehearsedMail| match kept
             .iter_mut()
@@ -224,13 +253,16 @@ impl Choice {
         for (index, text) in self.rehearsal.texts.iter().enumerate() {
             for mail in &text.mails {
                 match mail.why {
+                    _ if self.goes(Some(index), mail) => {}
                     Some(why) => keep(Kept::Why(why.plain()), mail),
-                    None if !self.ticked.contains(&index) => keep(Kept::NotTicked, mail),
-                    None => {}
+                    None => keep(Kept::NotTicked, mail),
                 }
             }
         }
         for mail in &self.rehearsal.others {
+            if self.goes(None, mail) {
+                continue;
+            }
             if let Some(why) = mail.why {
                 keep(Kept::Why(why.plain()), mail);
             }

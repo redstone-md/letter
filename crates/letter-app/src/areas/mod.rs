@@ -81,10 +81,10 @@ pub trait Area: Sync {
         None
     }
 
-    /// On one of `pages`: the newest mail of a line that stands for many. Only
-    /// decisions about all mail like it may use it.
-    fn current_group(&self, _session: &Session) -> Option<MessageId> {
-        None
+    /// On one of `pages`: the newest mail of each text in a line that stands for
+    /// many, the newest first. Only decisions about all mail like it may use it.
+    fn current_group(&self, _session: &Session) -> Vec<MessageId> {
+        Vec::new()
     }
 
     /// Mail came or was decided about, whatever page is shown.

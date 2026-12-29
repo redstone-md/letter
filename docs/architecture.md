@@ -121,7 +121,9 @@ to write one. Before it, `Rehearser` tries the agreement on the mail of the last
 days with the rules that judge new mail; `Supposed` stands in for the stores and
 writes nothing. So the preview names the mails that go and stay, and cannot
 promise anything else. A trial is an agreement with an end that quiets nothing.
-`undo_decision` takes either back and judges the mail of the sender again.
+`undo_decision` takes either back and judges the mail of the sender again. "Stay
+visible" ends an agreement too: for a text in every wording that the agreement
+covered, for a newsletter with all its issues. A later agreement counts again.
 
 `IncidentWatch` belongs to it: an outage whose end does not come in time leaves the
 quiet and needs the user. `app/groups` puts repeated notices and newsletters

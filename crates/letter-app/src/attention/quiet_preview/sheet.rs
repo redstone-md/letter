@@ -1,5 +1,7 @@
 //! The preview as a sheet: its questions, its keys and what it waits for.
 
+use std::collections::HashMap;
+
 use gpui::{
     App, Context, Div, Entity, FocusHandle, KeyBinding, ScrollHandle, Task,
     UniformListScrollHandle, Window, actions, div, prelude::*, px,
@@ -67,7 +69,8 @@ pub struct QuietSheet {
     pub(super) line: Option<Line>,
     pub(super) opened: Option<Opened>,
     /// The rules look at the mail again after a sentence was changed.
-    pub(super) trying: Option<Task<()>>,
+    pub(super) trying: HashMap<usize, Task<()>>,
+    reading: Option<Task<()>>,
     /// Counts previews, so that the figure plays once for each.
     pub(super) shown: usize,
     pub(super) mails_scroll: UniformListScrollHandle,
@@ -95,7 +98,8 @@ impl QuietSheet {
             stage: Stage::Reading,
             line: None,
             opened: None,
-            trying: None,
+            trying: HashMap::new(),
+            reading: None,
             shown: 0,
             mails_smooth: SmoothScroll::uniform(&mails),
             mails_scroll: mails,
@@ -124,7 +128,7 @@ impl QuietSheet {
             let focus = self.focus.clone();
             session.update(cx, |session, _| session.held_focus = Some(focus));
         } else {
-            self.trying = None;
+            (self.reading, self.trying) = (None, HashMap::new());
             session.update(cx, |session, _| session.held_focus = None);
             if self.focus.contains_focused(window, cx) {
                 window.focus(&self.home, cx);
@@ -135,6 +139,7 @@ impl QuietSheet {
 
     fn read(&mut self, about: About, cx: &mut Context<Self>) {
         (self.stage, self.line, self.opened) = (Stage::Reading, None, None);
+        self.trying.clear();
         self.shown += 1;
         let desk = self.session.read(cx).services.desk.clone();
         let reading = cx.background_spawn(async move {
@@ -163,7 +168,7 @@ impl QuietSheet {
                 (None, None) => Stage::Gone,
             })
         });
-        self.trying = Some(cx.spawn(async move |this, cx| {
+        self.reading = Some(cx.spawn(async move |this, cx| {
             let stage = reading.await;
             this.update(cx, |this, cx| {
                 this.stage = stage.unwrap_or_else(|error| {
@@ -173,7 +178,7 @@ impl QuietSheet {
                 if let Stage::Choosing(choice) = &this.stage {
                     this.line = choice.lines().first().copied();
                 }
-                this.trying = None;
+                this.reading = None;
                 cx.notify();
             })
             .ok();

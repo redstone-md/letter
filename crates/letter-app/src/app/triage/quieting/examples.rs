@@ -3,7 +3,8 @@
 use std::{collections::HashMap, sync::Arc};
 
 use chrono::{DateTime, TimeDelta, Utc};
-use letter_attention::{Example, History, MailKind, MessageKey, Party, Target, Triage};
+use letter_attention::{Example, Facts, History, MailKind, MessageKey, Party, Target, Triage};
+use letter_core::BulkMarks;
 use letter_mail::{FolderRole, ListFilter, MailError, MailScope, MailStore, MessageId};
 use letter_work::WorkStore;
 
@@ -130,16 +131,24 @@ pub(super) fn target_of(party: &Party) -> Target {
 
 /// The marks that make a mail bulk mail for the gate.
 pub(super) fn is_marked(example: &Example) -> bool {
-    let bulk = &example.evidence.content.bulk;
-    bulk.list_id.is_some() || bulk.unsubscribe.is_some()
+    has_marks(&example.evidence.content.bulk)
 }
 
-/// What to agree about when this is an issue of a newsletter. Services put the
-/// same marks on the reports of their machines, and those are texts.
+/// What to agree about when this is an issue of a newsletter.
 pub(super) fn newsletter_of(example: &Example) -> Option<Target> {
-    let is_issue = is_marked(example) && READING.contains(&example.facts.kind);
-    is_issue.then(|| match &example.evidence.content.bulk.list_id {
+    newsletter_in(&example.evidence.content.bulk, &example.facts)
+}
+
+/// Services put the same marks on the reports of their machines, and those are
+/// texts.
+pub(super) fn newsletter_in(bulk: &BulkMarks, facts: &Facts) -> Option<Target> {
+    let is_issue = has_marks(bulk) && READING.contains(&facts.kind);
+    is_issue.then(|| match &bulk.list_id {
         Some(list) => Target::Newsletter(list.clone()),
-        None => Target::Sender(example.facts.sender.address.clone()),
+        None => Target::Sender(facts.sender.address.clone()),
     })
+}
+
+fn has_marks(bulk: &BulkMarks) -> bool {
+    bulk.list_id.is_some() || bulk.unsubscribe.is_some()
 }

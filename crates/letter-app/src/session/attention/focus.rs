@@ -222,7 +222,7 @@ impl Session {
         Some(known.unwrap_or(ReturnItem::Mail(key)))
     }
 
-    fn key_of(&self, id: MessageId) -> Option<MessageKey> {
+    pub(super) fn key_of(&self, id: MessageId) -> Option<MessageKey> {
         let mail = &self.mail;
         let open = mail.thread.iter().find(|message| message.id == id);
         // A key may be pressed before the row under the cursor was read.
