@@ -12,7 +12,7 @@ use letter_work::WorkStore;
 
 use super::{Fault, affected::Affected};
 
-/// Messages that are handled before others get a turn.
+/// Messages that are judged before others get a turn.
 const BATCH: usize = 200;
 /// Judging a message may touch others. A chain that does not end by itself
 /// goes on at the next call.
@@ -24,10 +24,10 @@ const MOST_AT_ONCE: usize = 100_000;
 
 /// Blocks on the files; run it away from the interface and the network.
 pub struct Repair {
-    store: Arc<MailStore>,
+    pub(super) store: Arc<MailStore>,
     work: Arc<WorkStore>,
-    placer: Placer,
-    affected: Arc<Affected>,
+    pub(super) placer: Placer,
+    pub(super) affected: Arc<Affected>,
 }
 
 impl Repair {
@@ -46,22 +46,6 @@ impl Repair {
             work,
             affected,
         }
-    }
-
-    /// Analyses everything that still waits, and sends the alerts that did not
-    /// go out. Returns how many messages it handled.
-    pub fn catch_up(&self) -> Result<usize, Fault> {
-        self.each_batch(|| {
-            let mut ids = self.store.waiting(BATCH)?;
-            ids.extend(self.store.unannounced(BATCH)?);
-            Ok(ids)
-        })
-    }
-
-    /// Judges again the last 90 days, when older rules placed them.
-    pub fn renew(&self, rule_version: u32, now: DateTime<Utc>) -> Result<usize, Fault> {
-        let since = now - Self::RULES_REACH;
-        self.each_batch(|| Ok(self.store.outdated(rule_version, since, BATCH)?))
     }
 
     /// Lets everything since a date be judged again, soon.
@@ -228,21 +212,6 @@ impl Repair {
             place,
         };
         all(|below, limit| self.store.list_below(&scope, Some(below), limit))
-    }
-
-    /// Goes on until nothing new is found. What fails stays in its list and
-    /// must not be tried for ever.
-    fn each_batch(&self, next: impl Fn() -> Result<Vec<MessageId>, Fault>) -> Result<usize, Fault> {
-        let mut handled = HashSet::new();
-        loop {
-            let ids = next()?;
-            let fresh: Vec<_> = ids.into_iter().filter(|id| handled.insert(*id)).collect();
-            if fresh.is_empty() || self.affected.is_hurried() {
-                return Ok(handled.len());
-            }
-            self.placer
-                .place_many(fresh, |id| self.store.origin_of(id))?;
-        }
     }
 
     /// Takes a message where it was left off, as a new one when it was new.

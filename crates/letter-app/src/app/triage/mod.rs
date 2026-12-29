@@ -37,6 +37,7 @@ mod tests;
 mod troubles;
 mod undo;
 mod unproven;
+mod walks;
 
 pub use balance::Balance;
 pub use caretaker::{Caretaker, DeskEvent, Errand};

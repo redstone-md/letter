@@ -7,6 +7,7 @@ use std::{
 
 use letter_accounts::AccountRepository;
 use letter_attention::{ReturnItem, Returns};
+use tokio::{sync::mpsc::UnboundedSender, task::JoinHandle};
 
 use super::{
     super::{Caretaker, Command, Crew, Errand, Wait},
@@ -27,16 +28,20 @@ impl Bench {
     fn put_away(&self, desk: &Desk, until: TimeDelta) -> MessageId {
         let hello = self.receive(EVA, "Hello", "I liked your talk.", TimeDelta::hours(2));
         desk.catch_up().expect("caught up");
+        self.put_off(desk, hello, until);
+        hello
+    }
+
+    fn put_off(&self, desk: &Desk, id: MessageId, until: TimeDelta) {
         let wait = Wait {
             until: Utc::now() + until,
             until_answer: true,
             note: "ask Mira first".into(),
         };
         desk.decisions
-            .carry_out(ReturnItem::Mail(self.key(hello)), Command::Later(wait))
+            .carry_out(ReturnItem::Mail(self.key(id)), Command::Later(wait))
             .expect("carried out");
-        assert_eq!(self.place(hello), Place::Later);
-        hello
+        assert_eq!(self.place(id), Place::Later);
     }
 
     /// The draft of an answer, as it comes back from the server.
@@ -157,31 +162,64 @@ fn a_date_that_came_does_not_wait_for_the_first_reading() {
     let bench = Bench::new();
     let desk = bench.start();
     bench.put_away(&desk, TimeDelta::milliseconds(1500));
-    let home = tempfile::tempdir().expect("a directory");
-    let (errands, inbox) = tokio::sync::mpsc::unbounded_channel();
-    let (events, _told) = futures::channel::mpsc::unbounded();
-    let crew = Crew {
-        desk: Arc::new(desk),
-        accounts: Arc::new(AccountRepository::new(home.path().join("accounts.toml"))),
-        gateway: Arc::new(LocalGateway::new(bench.store.clone())),
-        events,
-        copies: 0,
-    };
-    let mut caretaker = Caretaker::new(crew, inbox);
-    caretaker.minute = Duration::from_millis(100);
-    let running = bench.runtime.spawn(caretaker.run());
+    let (errands, running) = bench.take_care(desk);
 
-    let begin = Instant::now();
-    while !bench.work.waiting().expect("read").is_empty()
-        && begin.elapsed() < Duration::from_secs(20)
-    {
+    bench.wait_for_return(|| {
         for number in 0..12 {
             let account = AccountId::from_address(&format!("{number}@me.example"));
             errands.send(Errand::Synced(account)).expect("sent");
         }
-        sleep(Duration::from_millis(1));
+    });
+    running.abort();
+}
+
+/// Nor for thousands of mails that nobody has examined yet.
+#[test]
+fn a_date_that_came_does_not_wait_for_old_mail() {
+    let bench = Bench::new();
+    let desk = bench.start();
+    let hello = bench.receive(EVA, "Hello", "I liked your talk.", TimeDelta::hours(2));
+    desk.catch_up().expect("caught up");
+    for number in 0..1500 {
+        let from = format!("Shop <shop{number}@new-shop.example>");
+        let ago = TimeDelta::days(100) + TimeDelta::minutes(number);
+        bench.store_as(false, &from, "Prices", "Our prices have changed.", ago);
+    }
+    bench.put_off(&desk, hello, TimeDelta::milliseconds(500));
+    let (_errands, running) = bench.take_care(desk);
+
+    bench.wait_for_return(|| {});
+    let left = bench.store.waiting(1).expect("read");
+    assert!(!left.is_empty(), "it came back between the old mail");
+    running.abort();
+}
+
+impl Bench {
+    /// The caretaker at work, with short minutes.
+    fn take_care(&self, desk: Desk) -> (UnboundedSender<Errand>, JoinHandle<()>) {
+        let home = tempfile::tempdir().expect("a directory");
+        let (errands, inbox) = tokio::sync::mpsc::unbounded_channel();
+        let (events, told) = futures::channel::mpsc::unbounded();
+        // Nobody listens, and the caretaker must not end because of it.
+        std::mem::forget(told);
+        let crew = Crew {
+            desk: Arc::new(desk),
+            accounts: Arc::new(AccountRepository::new(home.path().join("accounts.toml"))),
+            gateway: Arc::new(LocalGateway::new(self.store.clone())),
+            events,
+            copies: 0,
+        };
+        let mut caretaker = Caretaker::new(crew, inbox);
+        caretaker.minute = Duration::from_millis(100);
+        (errands, self.runtime.spawn(caretaker.run()))
     }
 
-    assert!(bench.work.waiting().expect("read").is_empty());
-    running.abort();
+    fn wait_for_return(&self, meanwhile: impl Fn()) {
+        let begin = Instant::now();
+        while !self.work.waiting().expect("read").is_empty() {
+            assert!(begin.elapsed() < Duration::from_secs(20), "it never came");
+            meanwhile();
+            sleep(Duration::from_millis(1));
+        }
+    }
 }
