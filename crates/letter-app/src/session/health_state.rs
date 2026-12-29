@@ -87,6 +87,11 @@ impl HealthState {
             .any(|mailbox| !mailbox.is_read() && mailbox.reason() == Some(FailureKind::DiskFull))
     }
 
+    /// Messages of all servers whose text is not here yet.
+    pub fn missing(&self) -> u64 {
+        self.mailboxes.values().map(Mailbox::missing).sum()
+    }
+
     pub fn summary(&self) -> HealthSummary {
         let mut summary = HealthSummary {
             total: self.mailboxes.len(),
@@ -140,12 +145,11 @@ impl HealthState {
                     None => mailbox.folders.push(health.clone()),
                 }
             }),
-            SyncEvent::Progress {
-                account,
-                read,
-                total,
-            } => self.change(account, now, |mailbox| {
-                mailbox.progress = Some((*read, *total));
+            SyncEvent::Progress { account, progress } => self.change(account, now, |mailbox| {
+                mailbox.progress = Some(*progress);
+            }),
+            SyncEvent::SingleConnection(account) => self.change(account, now, |mailbox| {
+                mailbox.is_single = true;
             }),
             SyncEvent::HistoryPaused { account, until } => self.change(account, now, |mailbox| {
                 mailbox.paused_until = Some(*until);
@@ -173,10 +177,11 @@ impl HealthState {
             return false;
         };
         mailbox.heard_at = now;
-        let before = (mailbox.progress, mailbox.paused_until);
+        let facts = |it: &Mailbox| (it.progress, it.paused_until, it.is_single);
+        let before = facts(mailbox);
         change(mailbox);
         let has_changed = mailbox.refresh(now);
-        has_changed || before != (mailbox.progress, mailbox.paused_until)
+        has_changed || before != facts(mailbox)
     }
 }
 

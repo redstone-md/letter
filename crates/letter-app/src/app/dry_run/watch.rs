@@ -111,15 +111,21 @@ impl Steps {
         if mailbox.paused_until.is_some() {
             return Ok(true);
         }
-        if mailbox.progress.is_none_or(|(read, total)| read < total) {
-            return Ok(false);
+        if !mailbox.progress.is_some_and(|progress| progress.is_over) {
+            return Ok(self.moved_at.elapsed() >= SILENCE && holds_all(id, store)?);
         }
-        // Everything is here by its headers; the texts may still come. The
-        // comparison with the server is the last thing history does.
+        // The comparison with the server is the last thing history does.
         let mut folders = store.coverage(id)?.into_iter();
         let is_compared = folders.all(|folder| folder.remote.compared_at.is_some());
         Ok(is_compared || self.moved_at.elapsed() >= SILENCE)
     }
+}
+
+/// Whether nothing but a few texts can be missing.
+fn holds_all(id: &AccountId, store: &MailStore) -> Result<bool, MailError> {
+    let folders = store.coverage(id)?;
+    let mut folders = folders.iter();
+    Ok(folders.len() > 0 && folders.all(|folder| folder.local >= folder.remote.total))
 }
 
 /// Passes on what an account tells, without waiting.

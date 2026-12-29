@@ -16,8 +16,9 @@ use super::{
     faults::{is_local, is_login},
     folder::FolderPass,
     health_book::HealthBook,
-    history::{Advance, History, Position},
+    history::{Advance, History},
     ingest::Ingest,
+    position::Position,
     progress::ProgressReport,
     schedule::Pace,
     selection::Selection,
@@ -34,7 +35,7 @@ use crate::{
     },
     domain::{
         error::MailError,
-        health::{Failure, FailureKind},
+        health::{Failure, FailureKind, FolderHealth},
     },
     infrastructure::{
         imap::{DailyBudget, ImapConnection},
@@ -147,24 +148,31 @@ impl AccountSync {
         let account = &self.connections.account.id;
         let (health, id) = (self.health.clone(), account.clone());
         let folders = off_thread(move || health.folders(&id)).await;
-        let is_new = matches!(folders, Ok(Ok(folders)) if folders.is_empty());
-        if is_new {
+        let never_read = |folders: &[FolderHealth]| folders.iter().all(|it| it.last_ok.is_none());
+        if matches!(folders, Ok(Ok(folders)) if never_read(&folders)) {
             // Until the first answer the account is catching up, not lost.
-            self.worker.observer.observe(SyncEvent::Progress {
-                account: account.clone(),
-                read: 0,
-                total: 0,
-            });
+            self.history.lock().await.begin();
         } else if let Err(error) = self.history.lock().await.has_work() {
             tracing::warn!(%error, "what is missing here cannot be told");
         }
-        tokio::join!(self.worker.run(), self.watcher.run(), self.read_history());
+        let tell_single = async {
+            self.signals.became_single().await;
+            let event = SyncEvent::SingleConnection(account.clone());
+            self.worker.observer.observe(event);
+        };
+        tokio::join!(
+            self.worker.run(),
+            self.watcher.run(),
+            self.read_history(),
+            tell_single
+        );
     }
 
     /// Reads history on a connection of its own, as long as the server allows
     /// one.
     async fn read_history(&self) {
         let mut failures = 0;
+        let mut closed = ClosedAgain::default();
         while !self.signals.is_single() {
             self.signals.history.notified().await;
             let mut history = self.history.lock().await;
@@ -174,11 +182,12 @@ impl AccountSync {
                 continue;
             }
             let Err(error) = self.read_all(&mut history).await else {
-                failures = 0;
+                (failures, closed) = (0, ClosedAgain::default());
                 continue;
             };
+            let kind = Failure::of(&error).kind;
             if history.take_success() {
-                failures = 0;
+                (failures, closed) = (0, ClosedAgain::default());
             }
             let is_hurried = history.careful.take_hurry();
             drop(history);
@@ -188,7 +197,13 @@ impl AccountSync {
                 self.signals.history.notify_one();
                 continue;
             }
-            if Failure::of(&error).kind == FailureKind::TooManyConnections {
+            let is_line = matches!(kind, FailureKind::Offline | FailureKind::Timeout);
+            let is_closed = is_line && closed.once_more(self.signals.answers());
+            if is_line {
+                // Shows whether the first connection still works.
+                self.signals.call_inbox();
+            }
+            if is_closed || kind == FailureKind::TooManyConnections {
                 self.signals.go_single();
             } else if is_login(&error) {
                 self.signals.doubt_login();
@@ -228,5 +243,45 @@ impl AccountSync {
             }
         }
         Ok(())
+    }
+}
+
+/// Further connections that ended one after another before they were of any use.
+#[derive(Debug, Default)]
+struct ClosedAgain {
+    times: u32,
+    /// Answers of the first connection until then.
+    answers: u64,
+}
+
+impl ClosedAgain {
+    /// So many of them are no accident any more.
+    const RULE: u32 = 3;
+
+    /// Whether the server closes every further connection. Some do so without
+    /// a word. When the first one was not answered meanwhile either, the server
+    /// is away and proves nothing.
+    fn once_more(&mut self, answers: u64) -> bool {
+        let does_serve = answers > self.answers;
+        self.times = if does_serve { self.times + 1 } else { 1 };
+        self.answers = answers;
+        self.times >= Self::RULE
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_server_that_is_away_does_not_look_like_one_that_closes_connections() {
+        let mut closed = ClosedAgain::default();
+        // Nothing is answered at all.
+        assert!((0..9).all(|_| !closed.once_more(4)));
+        // The first connection goes on and the others end.
+        assert_eq!(
+            [5, 6, 7].map(|answers| closed.once_more(answers)),
+            [false, true, true]
+        );
     }
 }

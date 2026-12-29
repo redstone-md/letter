@@ -78,6 +78,8 @@ impl Worker {
         self.observer.observe(SyncEvent::Started(account.clone()));
         self.read_due(shift, due).await;
         self.observer.observe(SyncEvent::Finished(account.clone()));
+        let knows_all = !shift.folders.is_empty() && shift.unread_folders(&[]).is_empty();
+        self.pass.marks.knows_all.set(knows_all);
         if shift.not_before.is_none() {
             self.signals.online.notify_one();
             self.signals.history.notify_one();
@@ -135,11 +137,12 @@ impl Worker {
                     let wait = self.pace.interval(role, self.signals.is_watched());
                     shift.schedule.succeeded(name, after(Utc::now(), wait));
                     self.book.succeeded(name, role).await;
+                    self.signals.count_answer();
                     if role == FolderRole::Inbox {
                         // Its history is what the first look shows.
                         self.signals.history.notify_one();
                     }
-                    if role == FolderRole::Inbox && self.pass.take_lost() {
+                    if role == FolderRole::Inbox && self.pass.marks.lost.take() {
                         // Perhaps a rule moved it to a folder nobody knows yet.
                         if let Err(error) = self.look_for_folders(shift).await {
                             return self.account_failed(shift, &error).await;

@@ -135,13 +135,18 @@ fn label(address: &str, palette: Palette) -> [Div; 2] {
 
 const WHOLE: u64 = 100;
 
-/// How far a mailbox was read, of a hundred.
-pub(super) fn reach(state: &AccountState) -> u64 {
+/// How far a mailbox was read, of a hundred, when it was `before` until now.
+/// It goes back only when much is missing after all: a few new mails do not
+/// make a mailbox less read than it was.
+pub(super) fn reach(before: u64, state: &AccountState) -> u64 {
     match state {
         AccountState::Current => WHOLE,
-        // Not a hundred while something is missing.
-        AccountState::CatchingUp { read, total } if *total > 0 => (read * 100 / total).min(99),
-        _ => 0,
+        AccountState::CatchingUp { read, total } if *total > 0 => {
+            let now = (read * 100 / total).min(WHOLE - 1);
+            let is_little = before == WHOLE && now == WHOLE - 1;
+            if is_little { before } else { now }
+        }
+        _ => before,
     }
 }
 
@@ -172,8 +177,6 @@ fn state_words(
             t!("first_look.state.retry", time = time).into_owned()
         }
         AccountState::CatchingUp { .. } if mailbox.paused_until.is_some() => say("paused"),
-        // It goes forward only: a folder that is opened later does not make a
-        // mailbox less read than it was.
         _ if reached >= WHOLE => say("read"),
         AccountState::CatchingUp { .. } if reached > 0 => {
             t!("first_look.state.reading_part", percent = reached).into_owned()
@@ -182,4 +185,19 @@ fn state_words(
         AccountState::Current => say("read"),
     };
     (words, false)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_mailbox_that_misses_much_is_never_called_ready() {
+        let catching_up = |read, total| AccountState::CatchingUp { read, total };
+        assert_eq!(reach(0, &catching_up(0, 0)), 0);
+        assert_eq!(reach(0, &catching_up(2736, 2736)), 99);
+        assert_eq!(reach(99, &AccountState::Current), WHOLE);
+        assert_eq!(reach(WHOLE, &catching_up(2735, 2736)), WHOLE);
+        assert_eq!(reach(WHOLE, &catching_up(0, 2736)), 0);
+    }
 }

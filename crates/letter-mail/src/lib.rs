@@ -25,7 +25,7 @@ pub use domain::{
     error::MailError,
     folder::{FolderId, FolderRole, MailFolder},
     health::{
-        AccountState, DailyTraffic, Failure, FailureKind, FolderCoverage, FolderHealth,
+        AccountState, DailyTraffic, Failure, FailureKind, FolderCoverage, FolderHealth, Progress,
         RemoteCounts,
     },
     kept_draft::{KeptDraft, StoredDraft},

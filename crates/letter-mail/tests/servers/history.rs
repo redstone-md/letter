@@ -50,7 +50,7 @@ async fn a_hundred_and_twenty_thousand_messages_are_read_across_interruptions() 
         mailbox
             .events
             .progress()
-            .is_some_and(|(read, _)| read >= at_break + 5_000)
+            .is_some_and(|it| it.read >= at_break + 5_000)
     })
     .await;
     drop(running);
@@ -61,7 +61,7 @@ async fn a_hundred_and_twenty_thousand_messages_are_read_across_interruptions() 
     let _running = mailbox.start(PASSWORD, pace);
     let whole = MESSAGES as u64;
     soon("the end is reported", long, || {
-        mailbox.events.progress() == Some((whole, whole))
+        mailbox.events.is_over(whole)
     })
     .await;
     assert_eq!(mailbox.numbers(), (whole, whole));
@@ -79,7 +79,7 @@ async fn recent_mail_is_read_whole_and_old_mail_by_its_headers() {
     let mailbox = Mailbox::new(server.port, 1);
     let _running = mailbox.start(PASSWORD, quick());
     soon("everything is here", LIMIT, || {
-        mailbox.numbers() == (600, 600) && mailbox.events.progress() == Some((600, 600))
+        mailbox.numbers() == (600, 600) && mailbox.events.is_over(600)
     })
     .await;
 
@@ -114,10 +114,7 @@ async fn of_a_long_old_message_the_beginning_and_the_end_are_read() {
     server.fill_inbox(std::iter::once(message));
     let mailbox = Mailbox::new(server.port, 1);
     let _running = mailbox.start(PASSWORD, quick());
-    soon("the message is here", LIMIT, || {
-        mailbox.events.progress() == Some((1, 1))
-    })
-    .await;
+    soon("the message is here", LIMIT, || mailbox.events.is_over(1)).await;
 
     let id = mailbox.list(FolderRole::Inbox)[0].id;
     let message = mailbox.store.message(id).expect("a message");

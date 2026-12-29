@@ -63,6 +63,7 @@ health:
   never_read: not read yet
   not_read_at_all: not read
   try_again: Check again
+  single_connection: the server allows only one connection, so old mail comes slowly
   new_first: new mail comes first
   part: '%{here} of %{total} messages'
   messages:

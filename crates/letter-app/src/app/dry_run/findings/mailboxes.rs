@@ -13,7 +13,8 @@ const ASKED: usize = 300;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Reach {
-    /// The inbox never answered. Its mail is missing from the whole report.
+    /// The inbox never answered, or nothing of it came. Its mail is missing
+    /// from the whole report.
     NotRead,
     /// Something is still missing.
     Part,
@@ -67,7 +68,7 @@ fn find(engine: &Engine, account: &Account) -> Result<MailboxFinding, Fault> {
     for folder in engine.store.coverage(&account.id)? {
         local += folder.local.min(folder.remote.total);
         remote += folder.remote.total;
-        without_text += folder.without_text;
+        without_text += folder.without_text.min(folder.remote.total);
         oldest = [oldest, folder.oldest].into_iter().flatten().min();
     }
     let places = engine.store.place_counts(Some(&account.id))?;
@@ -78,8 +79,10 @@ fn find(engine: &Engine, account: &Account) -> Result<MailboxFinding, Fault> {
     };
     let mailbox = engine.watch.mailbox(&account.id);
     let reach = match &mailbox {
-        Some(mailbox) if mailbox.last_read().is_some() => {
-            let is_whole = local == remote
+        Some(mailbox) if mailbox.last_read().is_some() && (local > 0 || remote == 0) => {
+            let is_over = mailbox.progress.is_some_and(|progress| progress.is_over);
+            let is_whole = is_over
+                && local == remote
                 && mailbox
                     .folders
                     .iter()

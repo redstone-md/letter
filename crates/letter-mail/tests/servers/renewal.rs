@@ -192,7 +192,7 @@ async fn a_copy_known_by_its_headers_does_not_undo_what_the_text_said() {
     let mailbox = Mailbox::new(server.port, 1);
     let _running = mailbox.start_with(Arc::new(ReadsTheText), PASSWORD, quick());
     soon("everything is read", LIMIT, || {
-        mailbox.numbers() == (2, 2) && mailbox.events.progress() == Some((2, 2))
+        mailbox.numbers() == (2, 2) && mailbox.events.is_over(2)
     })
     .await;
 

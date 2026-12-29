@@ -242,7 +242,8 @@ impl Session {
                 .mailboxes()
                 .filter(|mailbox| mailbox.state != AccountState::Current)
                 .filter_map(|mailbox| mailbox.progress);
-            let (read, total) = progress.fold((0, 0), |sum, part| (sum.0 + part.0, sum.1 + part.1));
+            let (read, total) =
+                progress.fold((0, 0), |sum, part| (sum.0 + part.read, sum.1 + part.total));
             return Claim::HistoryIncomplete { read, total };
         }
         let next = self.attention.board.later.first();

@@ -63,6 +63,7 @@ health:
   never_read: ещё не проверен
   not_read_at_all: не проверяется
   try_again: Проверить снова
+  single_connection: сервер разрешает только одно подключение, старая почта идёт медленно
   new_first: новые письма приходят первыми
   part: '%{here} из %{total} писем'
   messages:

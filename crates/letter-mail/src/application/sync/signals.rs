@@ -1,6 +1,6 @@
 use std::sync::{
     Arc,
-    atomic::{AtomicBool, Ordering},
+    atomic::{AtomicBool, AtomicU64, Ordering},
 };
 
 use tokio::sync::{Notify, watch};
@@ -36,6 +36,8 @@ pub(super) struct Signals {
     is_watched: AtomicBool,
     /// Another connection could not log in; the working one must find out why.
     is_doubted: AtomicBool,
+    /// Folders that the working connection has read.
+    answers: AtomicU64,
     /// The server allows a single connection only.
     is_single: watch::Sender<bool>,
 }
@@ -50,6 +52,7 @@ impl Signals {
             history: Notify::new(),
             is_watched: AtomicBool::new(false),
             is_doubted: AtomicBool::new(false),
+            answers: AtomicU64::new(0),
             is_single: watch::Sender::new(false),
         }
     }
@@ -96,6 +99,16 @@ impl Signals {
     pub fn set_watched(&self, is_watched: bool) {
         self.is_watched.store(is_watched, Ordering::Relaxed);
         self.call_inbox();
+    }
+
+    pub fn count_answer(&self) {
+        self.answers.fetch_add(1, Ordering::Relaxed);
+    }
+
+    /// How often the working connection was answered. It tells a server that is
+    /// away from one that closes only further connections.
+    pub fn answers(&self) -> u64 {
+        self.answers.load(Ordering::Relaxed)
     }
 
     pub fn doubt_login(&self) {

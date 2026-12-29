@@ -12,6 +12,7 @@ mod history;
 pub(crate) mod ingest;
 mod pass;
 mod plan;
+mod position;
 mod progress;
 pub(crate) mod schedule;
 mod selection;

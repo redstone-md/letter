@@ -28,7 +28,7 @@ async fn a_folder_that_cannot_be_read_does_not_keep_the_history_of_others_waitin
     let _running = mailbox.start(PASSWORD, quick());
 
     soon("the history of all is over", LIMIT, || {
-        mailbox.events.progress() == Some((605, 605))
+        mailbox.events.is_over(605)
     })
     .await;
     // The end was not told before everything else was read.
@@ -66,15 +66,12 @@ async fn a_folder_that_closes_later_does_not_leave_the_account_catching_up() {
 
     server.close_folder("Closed");
     let _running = mailbox.start(PASSWORD, quick());
-    let progress = |event: &SyncEvent| matches!(event, SyncEvent::Progress { read, total, .. } if read < total);
+    let progress = |event: &SyncEvent| matches!(event, SyncEvent::Progress { progress, .. } if progress.read < progress.total);
     soon("the missing mail is told", LIMIT, || {
         mailbox.events.count(progress) > 0
     })
     .await;
-    soon("the end is told", LIMIT, || {
-        mailbox.events.progress() == Some((total, total))
-    })
-    .await;
+    soon("the end is told", LIMIT, || mailbox.events.is_over(total)).await;
 }
 
 #[tokio::test(flavor = "multi_thread")]

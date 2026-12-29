@@ -1,5 +1,8 @@
 use std::{
-    sync::{Arc, Mutex},
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicUsize, Ordering},
+    },
     time::Duration,
 };
 
@@ -26,6 +29,8 @@ pub struct Proxy {
     line: watch::Sender<Line>,
     /// Bytes until every connection breaks once.
     allowance: Arc<Mutex<Option<u64>>>,
+    /// Further connections are closed without a word.
+    most: Arc<AtomicUsize>,
 }
 
 impl Proxy {
@@ -35,16 +40,31 @@ impl Proxy {
         let line = watch::Sender::new(Line::Open);
         let allowance = Arc::new(Mutex::new(None));
         let (state, left) = (line.subscribe(), allowance.clone());
+        let most = Arc::new(AtomicUsize::new(usize::MAX));
+        let (allowed, open) = (most.clone(), Arc::new(()));
         tokio::spawn(async move {
             while let Ok((client, _)) = listener.accept().await {
-                tokio::spawn(carry(client, server, state.clone(), left.clone()));
+                if Arc::strong_count(&open) > allowed.load(Ordering::Relaxed) {
+                    continue;
+                }
+                let (state, left, open) = (state.clone(), left.clone(), open.clone());
+                tokio::spawn(async move {
+                    let _open = open;
+                    carry(client, server, state, left).await;
+                });
             }
         });
         Self {
             port,
             line,
             allowance,
+            most,
         }
+    }
+
+    /// From now on closes every connection beyond so many without a word.
+    pub fn allow(&self, connections: usize) {
+        self.most.store(connections, Ordering::Relaxed);
     }
 
     pub fn fall_silent(&self) {

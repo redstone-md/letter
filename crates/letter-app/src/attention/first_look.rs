@@ -46,7 +46,7 @@ pub struct FirstLookPage {
     smooth: SmoothScroll,
     cursor: Option<ReturnItem>,
     figure: Figure,
-    /// How far each mailbox was read at most.
+    /// How far each mailbox was read, of a hundred.
     reached: HashMap<AccountId, u64>,
 }
 
@@ -76,7 +76,7 @@ impl FirstLookPage {
         for account in &session.accounts {
             if let Some(mailbox) = session.health.mailbox(&account.id) {
                 let reached = self.reached.entry(account.id.clone()).or_default();
-                *reached = (*reached).max(mailboxes::reach(&mailbox.state));
+                *reached = mailboxes::reach(*reached, &mailbox.state);
             }
         }
         let lines = lines(session);

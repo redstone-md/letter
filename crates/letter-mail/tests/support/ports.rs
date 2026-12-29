@@ -4,7 +4,7 @@ use chrono::NaiveDate;
 use letter_core::{AccountId, Place, PortError};
 use letter_mail::{
     AnalysisRecord, DailyTraffic, FolderHealth, HealthLog, Intake, Origin, PendingMessage,
-    SyncEvent, SyncObserver,
+    Progress, SyncEvent, SyncObserver,
 };
 
 /// Health as `work.db` keeps it, for the time of a test.
@@ -68,12 +68,19 @@ impl Events {
         events.iter().filter(|event| is_wanted(event)).count()
     }
 
-    pub fn progress(&self) -> Option<(u64, u64)> {
+    /// What was said last about history.
+    pub fn progress(&self) -> Option<Progress> {
         let events = self.0.lock().expect("the events");
         events.iter().rev().find_map(|event| match event {
-            SyncEvent::Progress { read, total, .. } => Some((*read, *total)),
+            SyncEvent::Progress { progress, .. } => Some(*progress),
             _ => None,
         })
+    }
+
+    /// Whether the history of so many messages was read to its end.
+    pub fn is_over(&self, total: u64) -> bool {
+        let is_whole = |it: Progress| it.is_over && (it.read, it.total) == (total, total);
+        self.progress().is_some_and(is_whole)
     }
 }
 

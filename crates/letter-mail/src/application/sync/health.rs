@@ -7,7 +7,7 @@ use chrono::{DateTime, TimeDelta, Utc};
 use super::schedule::Pace;
 use crate::domain::{
     folder::FolderRole,
-    health::{AccountState, Failure, FailureKind, FolderHealth},
+    health::{AccountState, Failure, FailureKind, FolderHealth, Progress},
 };
 
 /// An answer of the inbox stays valid for this long.
@@ -21,8 +21,8 @@ impl AccountState {
     /// `folders` is everything `HealthLog` has about the account, `progress`
     /// what `SyncEvent::Progress` said last. One folder that the server refuses
     /// does not make the account wait; it is shown at the folder.
-    pub fn of(folders: &[FolderHealth], progress: Option<(u64, u64)>, now: DateTime<Utc>) -> Self {
-        let (read, total) = progress.unwrap_or_default();
+    pub fn of(folders: &[FolderHealth], progress: Option<Progress>, now: DateTime<Utc>) -> Self {
+        let (read, total) = progress.map_or((0, 0), |it| (it.read, it.total));
         let Some(inbox) = folders
             .iter()
             .find(|folder| folder.role == FolderRole::Inbox)
@@ -62,7 +62,8 @@ impl AccountState {
         if let Some((folder, failure)) = failing {
             return Self::waiting(folder, failure, now);
         }
-        if read < total || late.any(|folder| folder.failure.is_none()) {
+        let is_reading = progress.is_some_and(|progress| !progress.is_over);
+        if is_reading || late.any(|folder| folder.failure.is_none()) {
             return Self::CatchingUp { read, total };
         }
         Self::Current

@@ -5,7 +5,7 @@ use letter_accounts::AccountId;
 use letter_core::PortError;
 
 use crate::domain::{
-    health::{DailyTraffic, FolderHealth},
+    health::{DailyTraffic, FolderHealth, Progress},
     message::MessageId,
 };
 
@@ -48,12 +48,14 @@ pub enum SyncEvent {
     },
     /// The stored health of a folder changed.
     Health(FolderHealth),
-    /// History: messages read of those the server has.
+    /// How far history has come.
     Progress {
         account: AccountId,
-        read: u64,
-        total: u64,
+        progress: Progress,
     },
+    /// The server lets Letter have one connection only. It does everything in
+    /// turn, so old mail comes later.
+    SingleConnection(AccountId),
     /// Enough was read for today. New mail still comes; history goes on then.
     HistoryPaused {
         account: AccountId,

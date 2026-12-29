@@ -36,10 +36,7 @@ async fn one_broken_old_message_does_not_keep_the_others_from_being_read() {
 
     let mailbox = Mailbox::new(server.port, 1);
     let _running = mailbox.start(PASSWORD, quick());
-    soon("the end is told", LIMIT, || {
-        mailbox.events.progress() == Some((100, 100))
-    })
-    .await;
+    soon("the end is told", LIMIT, || mailbox.events.is_over(100)).await;
     assert_eq!(mailbox.numbers(), (99, 100));
 }
 

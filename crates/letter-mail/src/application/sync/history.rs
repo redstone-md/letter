@@ -1,6 +1,6 @@
 //! Reading everything the server has, newest first.
 
-use std::{collections::VecDeque, sync::Arc};
+use std::sync::Arc;
 
 use chrono::Utc;
 use letter_accounts::AccountId;
@@ -12,10 +12,9 @@ use super::{
     health_book::HealthBook,
     ingest::LocalFolder,
     plan::{self, COMPARED_DAILY, MISMATCH_CHECKED, Need, Reading, Step},
+    position::Position,
     progress::ProgressReport,
     selection::{Selection, Task},
-    settled::Settled,
-    skipped::Skipped,
 };
 use crate::{
     application::off_thread::with_store,
@@ -52,31 +51,6 @@ pub(super) struct History {
     pub state: Position,
 }
 
-/// Where the reading stands.
-pub(super) struct Position {
-    steps: VecDeque<Step>,
-    task: Option<Task>,
-    settled: Settled,
-    skipped: Skipped,
-    /// Excerpts need a description of the message that some servers garble.
-    has_excerpts: bool,
-    /// Something was read since the last question about it.
-    has_read: bool,
-}
-
-impl Default for Position {
-    fn default() -> Self {
-        Self {
-            steps: VecDeque::new(),
-            task: None,
-            settled: Settled::default(),
-            skipped: Skipped::default(),
-            has_excerpts: true,
-            has_read: false,
-        }
-    }
-}
-
 impl History {
     /// Whether something is left to read. Plans the steps when none are left.
     pub fn has_work(&mut self) -> Result<bool, MailError> {
@@ -104,19 +78,24 @@ impl History {
         self.state.steps = plan::steps(&needs);
         if needs.iter().any(|(.., need)| *need == Need::Everything) {
             // Said before anything is read, or the account looks complete.
+            self.state.is_announced = true;
             self.progress.read(false)?;
         }
-        Ok(!self.state.steps.is_empty())
-    }
-
-    /// Tells the end when there is one. Other folders may have been listed
-    /// while the last ones were read.
-    fn is_over(&mut self) -> Result<bool, MailError> {
-        let is_over = !self.has_work()?;
-        if is_over {
+        let has_work = !self.state.steps.is_empty();
+        // Folders that nobody has looked at yet may hold most of the mail.
+        if !has_work
+            && self.pass.marks.knows_all.is_set()
+            && std::mem::take(&mut self.state.is_announced)
+        {
             self.progress.read(true)?;
         }
-        Ok(is_over)
+        Ok(has_work)
+    }
+
+    /// Notes that the account is new here: nothing is known of its mail.
+    pub fn begin(&mut self) {
+        self.state.is_announced = true;
+        self.progress.begins();
     }
 
     /// Whether enough was read for today. Then nothing has to be opened.
@@ -135,14 +114,14 @@ impl History {
             if self.is_paused().await {
                 return Ok(Advance::Paused);
             }
-            if self.pass.take_urgent() {
+            if self.pass.marks.urgent.take() {
                 // What was read of the old plan is here and is not read again.
                 self.state.steps.clear();
                 self.state.task = None;
             }
             if self.state.task.is_none() {
                 let Some(step) = self.state.steps.pop_front() else {
-                    if self.is_over()? {
+                    if !self.has_work()? {
                         return Ok(Advance::Done);
                     }
                     continue;
@@ -163,7 +142,7 @@ impl History {
                     // it would wait for ever.
                     Err(error) if is_unreadable(&error) => {
                         self.leave_out(&step, &error.to_string())?;
-                        self.is_over()?;
+                        self.has_work()?;
                         return Err(error);
                     }
                     Err(error) => {
@@ -245,6 +224,7 @@ impl History {
         self.state.task = Some(task);
         if share.done > 0 {
             self.state.has_read = true;
+            self.state.is_announced = true;
             self.progress.stored()?;
         }
         Ok(Some(Advance::More { is_rest }))
@@ -277,7 +257,7 @@ impl History {
                 "messages on the server are missing here"
             );
         }
-        self.progress.read(false)
+        self.progress.read(!self.state.is_announced)
     }
 
     /// Drops the steps of a folder that the server does not open. The pass

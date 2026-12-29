@@ -49,6 +49,7 @@ pub fn page(findings: &Findings, problems: &Problems, detail: Detail) -> String 
         summary::tiles(findings),
         summary::problems(problems),
         mailboxes::not_read(&findings.mailboxes),
+        mailboxes::partly_read(&findings.mailboxes),
         cases::section_of(findings, detail),
         unclear::days(&findings.unclear, detail),
         unclear::sorts(&findings.unclear),

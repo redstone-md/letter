@@ -41,6 +41,7 @@ status:
     many: '%{count} ящиков'
   ago: '%{time} назад'
   just_now: только что
+  reading_old: "Старая почта загружается"
   judging: "Старая почта разбирается заново"
   judging_left:
     one: "осталось %{count} письмо"

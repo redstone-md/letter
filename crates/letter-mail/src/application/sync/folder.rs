@@ -1,12 +1,6 @@
 //! One pass over one folder: what is new, what changed, what is gone.
 
-use std::{
-    collections::HashMap,
-    sync::{
-        Arc,
-        atomic::{AtomicBool, Ordering},
-    },
-};
+use std::{collections::HashMap, sync::Arc};
 
 use chrono::Utc;
 use letter_accounts::AccountId;
@@ -14,7 +8,7 @@ use letter_accounts::AccountId;
 use super::{
     careful::CarefulReader,
     ingest::{Ingest, LocalFolder, Received},
-    pass::Pass,
+    pass::{Marks, Pass},
     stand_ins::{Numbered, StandIns},
 };
 use crate::{
@@ -44,11 +38,7 @@ pub(crate) struct FolderPass {
     careful: CarefulReader,
     stand_ins: StandIns,
     observer: Arc<dyn SyncObserver>,
-    /// Sent mail or spam was looked at for the first time. Its history comes
-    /// before most of what is planned.
-    has_urgent: AtomicBool,
-    /// Messages have left a folder. History may be the first to see it.
-    has_lost: AtomicBool,
+    pub marks: Marks,
 }
 
 impl FolderPass {
@@ -58,18 +48,8 @@ impl FolderPass {
             stand_ins: StandIns::new(store.clone(), ingest),
             store,
             observer,
-            has_urgent: AtomicBool::new(false),
-            has_lost: AtomicBool::new(false),
+            marks: Marks::default(),
         }
-    }
-
-    pub fn take_urgent(&self) -> bool {
-        self.has_urgent.swap(false, Ordering::Relaxed)
-    }
-
-    /// Whether messages have left a folder since the last question.
-    pub fn take_lost(&self) -> bool {
-        self.has_lost.swap(false, Ordering::Relaxed)
     }
 
     /// Whether the last error came from the search for a message that cannot
@@ -225,7 +205,7 @@ impl FolderPass {
         })
         .await?;
         if is_first && matches!(remote.role, FolderRole::Sent | FolderRole::Spam) {
-            self.has_urgent.store(true, Ordering::Relaxed);
+            self.marks.urgent.set(true);
         }
         pass.older = older;
         Ok(pass)
@@ -286,7 +266,9 @@ impl FolderPass {
             store.reconcile_flags(folder, &known, &flags)
         })
         .await?;
-        self.has_lost.fetch_or(has_lost, Ordering::Relaxed);
+        if has_lost {
+            self.marks.lost.set(true);
+        }
         Ok(())
     }
 }

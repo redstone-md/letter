@@ -95,7 +95,7 @@ impl FailureKind {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AccountState {
     /// The inbox answered in the last 10 minutes, every other folder within
-    /// twice its interval.
+    /// twice its interval, and no history is being read.
     Current,
     /// History or a backlog is being read.
     CatchingUp { read: u64, total: u64 },
@@ -111,6 +111,18 @@ pub enum AccountState {
         since: Option<DateTime<Utc>>,
         reason: FailureKind,
     },
+}
+
+/// How far the history of a mailbox was read.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Progress {
+    /// Messages that are here with their text, of those the server has. Both
+    /// are 0 until it was asked.
+    pub read: u64,
+    pub total: u64,
+    /// Nothing is left that can be read now. Until this is said, equal numbers
+    /// prove nothing: folders or texts may still be missing.
+    pub is_over: bool,
 }
 
 /// Bytes read from a server on one day, in the user's time zone.

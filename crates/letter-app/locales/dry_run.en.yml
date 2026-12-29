@@ -23,8 +23,8 @@ dry_run:
     unclear: "lines a day in Unclear"
     goal: "at most %{most} is the goal; the worst day had %{worst}"
     part: "%{part} of %{total}"
-    mailboxes: "mailboxes read"
-    all: "every inbox answered"
+    mailboxes: "mailboxes read to the end"
+    all: "each one to the end"
     not_all: "the rest is missing in this report"
     messages: "mails looked at"
     on_servers: "of %{total} on the servers"
@@ -41,6 +41,9 @@ dry_run:
     title: "Not read"
     hint: "Nothing of these mailboxes is in this report. Silence about them means nothing."
     no_answer: "no answer yet"
+  partly_read:
+    title: "Not read to the end"
+    hint: "Only a part of these mailboxes is in this report. The rest of their mail was not looked at."
   cases:
     title: "Cases that Letter would raise"
     hint: "In the order of Now, the most urgent first. A case stays until it is settled, also when its mail was read."
@@ -147,6 +150,10 @@ dry_run:
     read: "Read"
     oldest: "Back to"
     servers: "Who checks the senders"
+    without_text:
+      one: "%{count} without its text"
+      few: "%{count} without their text"
+      many: "%{count} without their text"
     paused: "paused: enough was downloaded for today"
   server:
     trusted: "believes %{names}"

@@ -86,10 +86,10 @@ impl Findings {
         })
     }
 
-    /// Mailboxes of which at least the inbox answered.
+    /// Mailboxes that were read to the end.
     pub fn read_mailboxes(&self) -> usize {
-        let read = |mailbox: &&MailboxFinding| mailbox.reach != Reach::NotRead;
-        self.mailboxes.iter().filter(read).count()
+        let mailboxes = self.mailboxes.iter();
+        mailboxes.filter(|it| it.is_whole()).count()
     }
 }
 

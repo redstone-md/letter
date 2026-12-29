@@ -129,6 +129,9 @@ pub(super) fn detail_words(session: &Session, id: &AccountId) -> String {
     if matches!(mailbox.state, AccountState::CatchingUp { total: 1.., .. }) {
         facts.push(t!("health.new_first").into_owned());
     }
+    if mailbox.is_single {
+        facts.push(t!("health.single_connection").into_owned());
+    }
     let missing = held.remote.saturating_sub(held.local);
     facts.push(if missing > 0 {
         t!(
@@ -209,9 +212,16 @@ fn parts(session: &Session, some_read: &str) -> (String, Option<String>) {
     }
     let health = session.health.summary();
     let judging = session.attention.judging as u64;
-    if judging > 0 && health.not_read.is_empty() {
-        let left = plural("status.judging_left", judging);
-        return (t!("status.judging").into_owned(), Some(left));
+    // Mail whose text is on its way will be judged as well.
+    let missing = session.health.missing();
+    if judging + missing > 0 && health.not_read.is_empty() {
+        let left = plural("status.judging_left", judging + missing);
+        let work = if missing > 0 {
+            t!("status.reading_old")
+        } else {
+            t!("status.judging")
+        };
+        return (work.into_owned(), Some(left));
     }
     let read = health.read as u64;
     let count = if read == total {

@@ -2,7 +2,7 @@
 
 use chrono::{DateTime, TimeDelta, TimeZone, Utc};
 use letter_accounts::AccountId;
-use letter_mail::{AccountState, Failure, FailureKind, FolderHealth, FolderRole};
+use letter_mail::{AccountState, Failure, FailureKind, FolderHealth, FolderRole, Progress};
 
 fn noon() -> DateTime<Utc> {
     Utc.with_ymd_and_hms(2026, 12, 28, 12, 0, 0)
@@ -68,10 +68,39 @@ fn a_mailbox_is_current_only_while_all_its_folders_answer() {
     // One folder that the server refuses is shown at the folder.
     let refused = failing(Other, FailureKind::FolderRefused, 600);
     assert_eq!(state(&[answered(Inbox, 1), refused]), AccountState::Current);
+    let half = Progress {
+        read: 5,
+        total: 9,
+        is_over: false,
+    };
     assert_eq!(
-        AccountState::of(&good, Some((5, 9)), noon()),
+        AccountState::of(&good, Some(half), noon()),
         AccountState::CatchingUp { read: 5, total: 9 }
     );
+}
+
+/// Seen in a first look: "ready" stood under a mailbox while nothing of it was
+/// here.
+#[test]
+fn a_mailbox_is_not_current_before_its_history_is_said_to_be_over() {
+    let good = [answered(FolderRole::Inbox, 1)];
+    let state = |read, total, is_over| {
+        let progress = Progress {
+            read,
+            total,
+            is_over,
+        };
+        AccountState::of(&good, Some(progress), noon())
+    };
+
+    let unknown = AccountState::CatchingUp { read: 0, total: 0 };
+    assert_eq!(state(0, 0, false), unknown);
+    // The headers are here and the texts are not.
+    let bare = AccountState::CatchingUp { read: 9, total: 9 };
+    assert_eq!(state(9, 9, false), bare);
+    assert_eq!(state(9, 9, true), AccountState::Current);
+    // A mailbox may be empty.
+    assert_eq!(state(0, 0, true), AccountState::Current);
 }
 
 #[test]

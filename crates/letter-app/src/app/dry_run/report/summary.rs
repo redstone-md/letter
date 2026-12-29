@@ -3,7 +3,10 @@
 use rust_i18n::t;
 
 use super::{
-    super::{engine::Ended, findings::Findings},
+    super::{
+        engine::Ended,
+        findings::{Findings, MailboxFinding},
+    },
     Detail, MOST_LINES, Problems, cost,
     html::{escape, section},
 };
@@ -53,7 +56,8 @@ pub fn tiles(findings: &Findings) -> String {
     let worst = unclear.days.iter().map(|day| day.lines).max().unwrap_or(0);
     let (read, total) = (findings.read_mailboxes(), findings.mailboxes.len());
     let on_servers = findings.mailboxes.iter().map(|it| it.remote).sum();
-    let here = findings.mailboxes.iter().map(|it| it.local).sum();
+    let texts = |it: &MailboxFinding| it.local.saturating_sub(it.without_text);
+    let here = findings.mailboxes.iter().map(texts).sum();
     let first = match findings.cost.tally.first_find {
         Some(time) => t!("dry_run.tile.first_find", time = cost::length(time)),
         None => t!("dry_run.tile.no_find"),
