@@ -58,13 +58,20 @@ impl BoardReader {
                 key: message.key,
                 account: message.account,
                 who: message.from.display_name().to_owned(),
+                address: message.from.email.to_lowercase(),
+                mails: 1,
                 subject: message.subject,
                 at,
             };
-            if is_new {
-                people.new.push(row);
+            let rows = if is_new {
+                &mut people.new
             } else {
-                people.not_answered.push(row);
+                &mut people.not_answered
+            };
+            // The newest comes first, and opens.
+            match rows.iter_mut().find(|known| known.address == row.address) {
+                Some(known) => known.mails += 1,
+                None => rows.push(row),
             }
         }
         Ok(people)

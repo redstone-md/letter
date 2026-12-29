@@ -11,7 +11,7 @@ use chrono::{DateTime, TimeDelta, Utc};
 use letter_mail::{MailStore, MessageId, MessageSummary};
 use letter_work::WorkStore;
 
-pub use newsletters::Newsletter;
+pub use newsletters::{Newsletter, names_of_lists};
 pub use notices::{NoticeGroup, StreamState};
 pub use standing::Standing;
 

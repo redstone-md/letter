@@ -67,6 +67,7 @@ journal:
   keys_locked: "the key store of this computer was locked"
   not_sent: "Not sent"
   sent_unclear: "Sent, not confirmed"
+  sent: "Sent"
   sent_again: "Sent after a new attempt"
   acts:
     one: "%{count} act"

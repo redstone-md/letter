@@ -13,7 +13,7 @@ use gpui::{AnyView, App, Entity, FocusHandle, Window, prelude::*};
 
 pub use act::BulkAct;
 pub use progress_line::progress_line;
-pub use words::{change_name, progress_words, tally_words};
+pub use words::{job_name, progress_words, tally_words};
 
 use self::sheet::PlanSheet;
 use crate::{areas::Area, session::Session};

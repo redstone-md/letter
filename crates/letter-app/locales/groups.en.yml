@@ -46,6 +46,7 @@ groups:
   preview_all: "Keep all quiet…"
   not_here: "Not in this group, same sender:"
   nothing_else: "nothing that needs you"
+  keep_visible: "Keep the group visible"
   open_newest: "Open the newest"
   limit:
     title: "Tell me if open longer than"

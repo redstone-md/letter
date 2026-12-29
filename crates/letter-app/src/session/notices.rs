@@ -287,7 +287,7 @@ impl Session {
 
     /// Something happened that the user did not ask for just now. It stands
     /// until the user closed it, and comes after what is said already.
-    pub(super) fn tell(&mut self, text: impl Into<String>, cx: &mut Context<Self>) {
+    pub fn tell(&mut self, text: impl Into<String>, cx: &mut Context<Self>) {
         self.tell_of_refused(text, Vec::new(), cx);
     }
 

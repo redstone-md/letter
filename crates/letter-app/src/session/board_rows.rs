@@ -138,7 +138,7 @@ pub enum DueTime {
 /// "3 new: Petr N., J. Novak · 1 read, not answered".
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct People {
-    /// Unread ordinary mail from known people, one row for each conversation.
+    /// Unread ordinary mail from known people, one row for each of them.
     pub new: Vec<PersonRow>,
     /// Read yesterday and not answered; back for one day.
     pub not_answered: Vec<PersonRow>,
@@ -146,11 +146,14 @@ pub struct People {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct PersonRow {
-    /// The newest mail of the conversation.
+    /// Their newest mail.
     pub id: MessageId,
     pub key: MessageKey,
     pub account: AccountId,
     pub who: String,
+    pub address: String,
+    /// How many conversations they wrote in.
+    pub mails: u64,
     pub subject: String,
     pub at: DateTime<Utc>,
 }

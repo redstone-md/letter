@@ -4,13 +4,15 @@ use gpui::{AnyElement, App, ClickEvent, Window, prelude::*};
 
 use crate::shared::ui::{Button, IconButton, IconName};
 
+type Act = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
+
 pub(super) struct Tool {
     /// The key of its words, which nothing else in the toolbar has.
     pub(super) name: &'static str,
     pub(super) icon: IconName,
     pub(super) label: String,
     pub(super) key: &'static str,
-    pub(super) act: Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>,
+    pub(super) act: Act,
 }
 
 impl Tool {

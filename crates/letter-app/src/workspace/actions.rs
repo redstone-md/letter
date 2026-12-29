@@ -40,6 +40,7 @@ actions!(
         Search,
         ShowAccounts,
         ShowLater,
+        ShowFirstLook,
         ShowMail,
         ShowMessenger,
         ShowNow,
@@ -114,6 +115,7 @@ impl Workspace {
     fn pages(root: Div, cx: &Context<Self>) -> Div {
         let root = Self::on::<ShowNow>(root, |it, cx| it.go_to(Page::Now, cx), cx);
         let root = Self::on::<ShowUnclear>(root, |it, cx| it.go_to(Page::Unclear, cx), cx);
+        let root = Self::on::<ShowFirstLook>(root, Session::open_first_look, cx);
         let root = Self::on::<ShowLater>(root, |it, cx| it.go_to(Page::Later, cx), cx);
         let root = Self::on::<ShowAccounts>(root, |it, cx| it.show(Page::Accounts, cx), cx);
         let root = Self::on::<ShowSettings>(root, |it, cx| it.show(Page::Settings, cx), cx);

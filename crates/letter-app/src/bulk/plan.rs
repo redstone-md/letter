@@ -4,7 +4,7 @@ mod sorter;
 #[cfg(test)]
 mod tests;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 use letter_accounts::AccountId;
 use letter_mail::MessageId;
@@ -149,5 +149,24 @@ impl Plan {
         let mut chosen: Vec<_> = self.taken().flat_map(|line| line.ids.clone()).collect();
         chosen.sort_unstable_by(|one, other| other.cmp(one));
         chosen
+    }
+
+    /// The same when the user said yes a while after the plan was made: `now`
+    /// is the plan of that moment for the same mails. A mail that got a guard
+    /// since then, or another one, stays where it is. Also how many those are.
+    pub fn chosen_still(&self, now: &Self) -> (Vec<MessageId>, u64) {
+        let mut chosen = self.chosen();
+        let before = chosen.len();
+        let guarded = now.lines.iter().filter(|line| line.is_guarded());
+        let kept: HashSet<_> = guarded
+            .flat_map(|line| {
+                let agreed = self.taken().find(|known| known.sort == line.sort);
+                let agreed: HashSet<_> = agreed.into_iter().flat_map(|it| &it.ids).collect();
+                line.ids.iter().filter(move |id| !agreed.contains(id))
+            })
+            .collect();
+        chosen.retain(|id| !kept.contains(id));
+        let kept = before - chosen.len();
+        (chosen, kept as u64)
     }
 }

@@ -1,4 +1,4 @@
-//! Letters that did not simply go out, and programs that read mail.
+//! Letters that went out or did not, and programs that read mail.
 
 use letter_core::AccessLog;
 use letter_mail::{OutboxLog, Outgoing, OutgoingState, SendResult};
@@ -47,12 +47,13 @@ impl JournalReader {
     }
 }
 
-/// `None` for what went out at the first attempt or still waits for its time.
+/// `None` for what still waits for its time.
 fn letter(letter: Outgoing) -> Option<Entry> {
     let title = match letter.state {
         OutgoingState::Failed | OutgoingState::Asking => t!("journal.not_sent"),
         OutgoingState::Unclear => t!("journal.sent_unclear"),
         OutgoingState::Sent if letter.attempts > 1 => t!("journal.sent_again"),
+        OutgoingState::Sent => t!("journal.sent"),
         _ => return None,
     };
     let locked = t!("journal.keys_locked");

@@ -1,6 +1,6 @@
 //! Acts on many mails in words.
 
-use letter_mail::{FolderRole, JobTally, MailChange, MailFolder};
+use letter_mail::{FolderRole, Job, JobTally, MailChange, MailFolder};
 use rust_i18n::t;
 
 use super::act::BulkAct;
@@ -120,8 +120,10 @@ impl BulkAct {
     }
 }
 
-/// What a job did to its mails: `Moved to Bills`.
-pub fn change_name(change: &MailChange, folders: &[MailFolder]) -> String {
+/// What a job did to its mails: `Moved to Bills`. An undo is named after what
+/// it took back.
+pub fn job_name(job: &Job, folders: &[MailFolder]) -> String {
+    let change = &job.change;
     let folder = match change {
         MailChange::Move(role) => t!(format!("folder.{}", role.as_str())).into_owned(),
         MailChange::MoveTo(name) => {
@@ -131,7 +133,13 @@ pub fn change_name(change: &MailChange, folders: &[MailFolder]) -> String {
         }
         _ => String::new(),
     };
-    t!(format!("bulk.job.{}", topic(change)), folder = folder).into_owned()
+    let kind = if job.undo_of.is_some() {
+        "job_undone"
+    } else {
+        "job"
+    };
+    let key = format!("bulk.{kind}.{}", topic(change));
+    t!(key, folder = folder).into_owned()
 }
 
 /// What the servers made of a job: `36 988 of 37 000, 12 refused`. An undo that

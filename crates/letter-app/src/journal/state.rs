@@ -1,6 +1,6 @@
 //! What of the journal is open, and what can be done there.
 
-use std::sync::Arc;
+use std::{cell::OnceCell, sync::Arc};
 
 use chrono::{Local, NaiveDate, Utc};
 use gpui::{AppContext, Context};
@@ -152,6 +152,7 @@ impl Session {
             work: self.services.work.clone(),
             folders: self.mail.folders.clone(),
             now: Utc::now(),
+            newsletters: OnceCell::default(),
         };
         let state = self.area_mut::<JournalState>();
         state.reading += 1;

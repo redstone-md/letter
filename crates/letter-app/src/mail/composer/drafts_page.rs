@@ -9,14 +9,12 @@ use crate::{
     accounts::account_stamp,
     app::dispatch::is_unclear,
     areas::Scrolled,
+    attention::wide_top,
     session::{Session, writing::goes_by_itself},
     shared::{
         dates::DateLabel,
         palette::Palette,
-        ui::{
-            IconButton, IconName, SmoothScroll, TypeScale, dp, empty_state, icon, inner_ring,
-            page_head,
-        },
+        ui::{IconButton, IconName, SmoothScroll, TypeScale, dp, empty_state, icon, inner_ring},
     },
 };
 
@@ -201,7 +199,12 @@ impl Render for DraftsPage {
             .flex()
             .flex_col()
             .type_body()
-            .child(page_head(t!("folder.drafts").into_owned(), cx))
+            .child(wide_top(
+                &self.session,
+                t!("folder.drafts").into_owned(),
+                None,
+                cx,
+            ))
             .child(div().flex_1().min_h_0().p(dp(12.)).child(rows))
     }
 }

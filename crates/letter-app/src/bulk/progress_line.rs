@@ -8,7 +8,7 @@ use rust_i18n::t;
 
 use super::{
     running::{Running, can_take_back, share},
-    words::{change_name, progress_words},
+    words::{job_name, progress_words},
 };
 use crate::{
     app::dispatch::{Halt, RunningJob},
@@ -86,15 +86,7 @@ fn of_job(
     let palette = Palette::of(cx);
     let state = session.read(cx);
     let job = &running.job;
-    let name = if job.undo_of.is_some() {
-        t!(
-            "bulk.job.undo",
-            name = change_name(&job.change, &state.mail.folders)
-        )
-        .into_owned()
-    } else {
-        change_name(&job.change, &state.mail.folders)
-    };
+    let name = job_name(job, &state.mail.folders);
     let progress = progress_words(&job.tally);
     let note = if job.is_paused {
         Some(t!("bulk.paused").into_owned())

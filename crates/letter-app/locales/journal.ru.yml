@@ -41,9 +41,9 @@ journal:
       few: "%{count} заглушённых"
       many: "%{count} заглушённых"
     spam:
-      one: "в спаме: %{count}"
-      few: "в спаме: %{count}"
-      many: "в спаме: %{count}"
+      one: "%{count} в спаме"
+      few: "%{count} в спаме"
+      many: "%{count} в спаме"
     ordinary:
       one: "%{count} остальное"
       few: "%{count} остальных"
@@ -67,6 +67,7 @@ journal:
   keys_locked: "хранилище паролей было закрыто"
   not_sent: "Не отправлено"
   sent_unclear: "Отправлено без подтверждения"
+  sent: "Отправлено"
   sent_again: "Отправлено с новой попытки"
   acts:
     one: "%{count} действие"

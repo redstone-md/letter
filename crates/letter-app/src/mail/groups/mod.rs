@@ -18,13 +18,21 @@ pub use self::state::Tab;
 use crate::{
     areas::{Area, AreaPage, AreaView, bind_letters},
     command::{Command, always, commands},
-    session::Session,
-    workspace::Workspace,
+    session::{Page, Session},
+    workspace::{OpenCurrent, StayVisible, Workspace},
 };
 
 pub const GROUPS: AreaPage = AreaPage("groups");
 
 actions!(groups, [ShowGroups]);
+
+/// The buttons below the list run the same acts.
+fn on_group(session: &Session) -> Option<&'static str> {
+    let is_missing = GroupsArea.current_group(session).is_empty() || session.page != GROUPS_PAGE;
+    is_missing.then_some("command.needs.group")
+}
+
+const GROUPS_PAGE: Page = Page::Area(GROUPS);
 
 pub struct GroupsArea;
 
@@ -47,10 +55,12 @@ impl Area for GroupsArea {
     }
 
     fn commands(&self) -> &'static [Command] {
-        static GO: [Command; 1] = commands! {
+        static OF_GROUPS: [Command; 3] = commands! {
+            Decide: "groups.keep_visible", "stay_visible", Eye, StayVisible, on_group;
+            Lists: "groups.open_newest", "open", Mail, OpenCurrent, on_group;
             Go: "groups.place", "groups", Layers, ShowGroups, always;
         };
-        &GO
+        &OF_GROUPS
     }
 
     fn places(&self) -> &'static [(&'static str, &'static str)] {

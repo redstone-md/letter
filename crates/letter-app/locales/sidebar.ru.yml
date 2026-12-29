@@ -44,14 +44,14 @@ status:
     many: '%{count} ящиков'
   ago: '%{time} назад'
   just_now: только что
-  reading_old: "Старая почта загружается"
-  judging: "Старая почта разбирается заново"
-  judging_left:
+  reading_old: "Старые письма загружаются"
+  judging: "Обновляю разделы"
+  missing:
     one: "осталось %{count} письмо"
     few: "осталось %{count} письма"
     many: "осталось %{count} писем"
-  oldest: "давнее всех %{time} назад"
-  oldest_short: "давнее всех %{time} назад"
+  oldest: "самая давняя проверка %{time} назад"
+  oldest_short: "проверка %{time} назад"
 due:
   none: без срока
   unsure: срок неточный

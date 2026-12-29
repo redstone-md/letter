@@ -9,7 +9,7 @@ use super::{
     act::BulkAct,
     plan::{Plan, Sort, Sorter},
 };
-use crate::session::Session;
+use crate::{session::Session, shared::plural::plural};
 
 /// Rows that a line shows as examples of what would change.
 const SAMPLES: usize = 3;
@@ -101,14 +101,38 @@ impl Session {
             return;
         }
         let asked = self.area_mut::<PlanState>().0.take();
-        if let Some(plan) = asked.and_then(|asked| asked.plan) {
-            let chosen = Arc::new(plan.chosen());
-            self.carry_out(plan.act, chosen, cx);
-            // The number of ticked rows would go on counting what is done.
-            self.forget_selection();
-            // Marks change no row that would draw the window anew.
-            cx.notify();
-        }
+        let Some((ids, plan)) = asked.and_then(|asked| Some((asked.ids, asked.plan?))) else {
+            return;
+        };
+        // The number of ticked rows would go on counting what is done.
+        self.forget_selection();
+        cx.notify();
+        let services = self.services.clone();
+        let checking = cx.background_spawn(async move {
+            let now = Sorter::plan(plan.act.clone(), &ids, &services.store, &services.work)?;
+            let (chosen, kept) = plan.chosen_still(&now);
+            anyhow::Ok((plan.act, chosen, kept))
+        });
+        cx.spawn(async move |this, cx| {
+            let checked = checking.await;
+            this.update(cx, |session, cx| {
+                match checked {
+                    Ok((act, chosen, kept)) => {
+                        if !chosen.is_empty() {
+                            session.carry_out(act, chosen.into(), cx);
+                        }
+                        if kept > 0 {
+                            session.tell(plural("bulk.kept_since", kept), cx);
+                        }
+                    }
+                    Err(error) => session.report(error),
+                }
+                // Marks change no row that would draw the window anew.
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
     }
 
     pub(super) fn toggle_plan_line(&mut self, line: usize, cx: &mut Context<Self>) {
