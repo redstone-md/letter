@@ -236,7 +236,7 @@ impl Rehearser {
         Ok(since.filter(|since| *since > now - WINDOW))
     }
 
-    pub(super) fn triage<L>(&self, ledger: Arc<L>) -> Triage
+    pub(in crate::app::triage) fn triage<L>(&self, ledger: Arc<L>) -> Triage
     where
         L: letter_attention::Ledger + letter_attention::Approvals + 'static,
     {
