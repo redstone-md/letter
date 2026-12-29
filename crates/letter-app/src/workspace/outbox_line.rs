@@ -1,17 +1,19 @@
-use gpui::{AnyElement, Context, div, prelude::*, px};
+use gpui::{AnyElement, Context, div, prelude::*};
 use rust_i18n::t;
 
 use super::Workspace;
 use crate::{
-    session::writing::WayOut,
+    mail::stopped_line,
     shared::{
         palette::Palette,
         ui::{Button, FaultLine, dp},
     },
 };
 
-/// More of them stand behind a number.
+/// More of them stand behind a button.
 const SHOWN: usize = 2;
+/// The highest list of all of them. The page above stays in sight.
+const LIST: f32 = 240.;
 
 impl Workspace {
     /// Letters that did not go out, on every page and until the user decided.
@@ -19,44 +21,34 @@ impl Workspace {
     pub(super) fn outbox_line(&self, cx: &Context<Self>) -> Option<AnyElement> {
         let stuck = self.session.read(cx).stuck_letters();
         let unsaved: Vec<_> = self.unsaved_lines(cx);
-        let more = stuck.len().saturating_sub(SHOWN);
-        let lines: Vec<_> = stuck
-            .into_iter()
-            .take(SHOWN)
-            .enumerate()
-            .map(|(index, letter)| {
-                let id = letter.id;
-                let as_main = matches!(letter.way_out, WayOut::SendAsMain(_));
-                let release = match letter.way_out {
-                    WayOut::Send => Some(t!("action.send")),
-                    WayOut::SendAgain => Some(t!("outbox.send_again")),
-                    WayOut::TryAgain => Some(t!("outbox.try_again")),
-                    WayOut::SendAsMain(address) => Some(t!("outbox.send_as", address = address)),
-                    WayOut::Wait => None,
-                };
-                let release = release.map(|label| {
-                    Button::new(("release", index), label.into_owned())
-                        .small()
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.update(cx, |session, cx| {
-                                if as_main {
-                                    session.send_as_main(id, cx);
-                                } else {
-                                    session.release(id, cx);
-                                }
-                            });
-                        }))
-                });
-                let open = Button::new(("recall", index), t!("outbox.open"))
-                    .small()
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.update(cx, |session, cx| session.recall(id, cx));
-                    }));
-                let actions = div().flex().flex_none().gap(dp(6.)).children(release);
-                FaultLine::new(letter.words).action(actions.child(open))
-            })
+        let shown = if self.shows_all_stopped {
+            stuck.len()
+        } else {
+            SHOWN
+        };
+        let hidden = stuck.len().saturating_sub(shown);
+        let can_fold = stuck.len() > SHOWN;
+        let letters = stuck.into_iter().take(shown).enumerate();
+        let lines: Vec<_> = letters
+            .map(|(index, letter)| stopped_line(&self.session, letter, index))
             .collect();
-        (!lines.is_empty() || !unsaved.is_empty()).then(|| {
+        if lines.is_empty() && unsaved.is_empty() {
+            return None;
+        }
+        let fold = can_fold.then(|| {
+            let label = match hidden {
+                0 => t!("outbox.less").into_owned(),
+                hidden => t!("outbox.more", count = hidden).into_owned(),
+            };
+            let fold = Button::new("all-stopped", label).small();
+            div()
+                .flex()
+                .child(fold.on_click(cx.listener(|this, _, _, cx| {
+                    this.shows_all_stopped = !this.shows_all_stopped;
+                    cx.notify();
+                })))
+        });
+        Some(
             div()
                 .flex_none()
                 .px(dp(12.))
@@ -67,16 +59,19 @@ impl Workspace {
                 .border_t_1()
                 .border_color(Palette::of(cx).border)
                 .children(unsaved)
-                .children(lines)
-                .when(more > 0, |this| {
-                    this.child(
-                        div()
-                            .px(px(12.))
-                            .child(t!("outbox.more", count = more).into_owned()),
-                    )
-                })
-                .into_any_element()
-        })
+                .child(
+                    div()
+                        .id("stopped-letters")
+                        .max_h(dp(LIST))
+                        .overflow_y_scroll()
+                        .flex()
+                        .flex_col()
+                        .gap(dp(4.))
+                        .children(lines),
+                )
+                .children(fold)
+                .into_any_element(),
+        )
     }
 
     /// Letters that stand only in memory.

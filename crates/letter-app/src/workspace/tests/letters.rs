@@ -1,7 +1,10 @@
 //! Letters that are written with the keys of the window alone.
 
+use chrono::{TimeDelta, Utc};
 use letter_attention::{CaseChange, CaseId, CaseState, CaseUpdate, Ledger as _};
-use letter_mail::{Address, Draft, DraftStore as _, FolderRole, MailScope};
+use letter_mail::{
+    Address, Draft, DraftStore as _, FolderRole, MailScope, OutboxLog, Refused, SendResult,
+};
 
 use super::*;
 use crate::{
@@ -19,26 +22,31 @@ fn press(keys: &str, session: &Entity<Session>, cx: &mut VisualTestContext) {
     settle(session, cx);
 }
 
+/// Opens the second mail of the list, answers it and sends that.
+fn write_answer(text: &str, session: &Entity<Session>, cx: &mut VisualTestContext) {
+    session.update(cx, |session, cx| {
+        session.go_to(Page::Mail, cx);
+        let id = session.mail.rows.id_at(1).expect("a mail");
+        session.open_message(id, cx);
+    });
+    settle(session, cx);
+    press("r", session, cx);
+    cx.simulate_input(text);
+    settle(session, cx);
+    let main = cx.update(|_, cx| Modifiers::secondary_key(cx));
+    cx.simulate_modifiers_change(main);
+    press("secondary-enter", session, cx);
+    cx.simulate_modifiers_change(Modifiers::none());
+}
+
 /// The cursor stays in the field of the answer, so that field must not swallow
 /// the key that takes the letter back.
 #[gpui::test]
 fn a_sent_answer_comes_back_with_the_same_hand(cx: &mut TestAppContext) {
     let (session, cx) = open(cx);
     settle(&session, cx);
-    session.update(cx, |session, cx| {
-        session.go_to(Page::Mail, cx);
-        let id = session.mail.rows.id_at(1).expect("a mail");
-        session.open_message(id, cx);
-    });
-    settle(&session, cx);
-    press("r", &session, cx);
-    cx.simulate_input("Tuesday suits me");
-    settle(&session, cx);
+    write_answer("Tuesday suits me", &session, cx);
     let waiting = |session: &Session| session.services.dispatch.unsent().expect("the outbox");
-    let main = cx.update(|_, cx| Modifiers::secondary_key(cx));
-    cx.simulate_modifiers_change(main);
-    press("secondary-enter", &session, cx);
-    cx.simulate_modifiers_change(Modifiers::none());
     session.read_with(cx, |session, _| assert_eq!(waiting(session).len(), 1));
 
     press("secondary-z", &session, cx);
@@ -46,6 +54,39 @@ fn a_sent_answer_comes_back_with_the_same_hand(cx: &mut TestAppContext) {
         assert!(waiting(session).is_empty());
         let drafts = session.services.work.drafts().expect("the drafts");
         assert!(drafts.iter().any(|it| it.preview == "Tuesday suits me"));
+    });
+}
+
+/// Below the conversation stood an empty field, as if nobody had answered.
+#[gpui::test]
+fn a_refused_answer_is_opened_instead_of_a_second_one(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    settle(&session, cx);
+    write_answer("Tuesday suits me", &session, cx);
+    session.update(cx, |session, cx| {
+        let work = &session.services.work;
+        let later = Utc::now() + TimeDelta::hours(1);
+        let letter = OutboxLog::take(work.as_ref(), later).expect("the outbox");
+        let letter = letter.expect("a letter").content.mail;
+        let refused = SendResult::Refused {
+            what: Refused::Message,
+            reason: "too many links".into(),
+        };
+        OutboxLog::finish(work.as_ref(), &letter.rfc_id, later, &refused, later).expect("noted");
+        let unsent = session.services.dispatch.unsent().expect("the outbox");
+        let sent = Vec::new();
+        session.hear_dispatch(DispatchEvent::Posted { unsent, sent }, cx);
+        cx.notify();
+    });
+    settle(&session, cx);
+
+    cx.update(|window, cx| window.blur(cx));
+    press("r", &session, cx);
+    session.read_with(cx, |session, _| {
+        assert_eq!(session.page, Page::Compose);
+        let drafts = session.services.work.drafts().expect("the drafts");
+        let answers = drafts.iter().filter(|it| it.preview == "Tuesday suits me");
+        assert_eq!(answers.count(), 1);
     });
 }
 

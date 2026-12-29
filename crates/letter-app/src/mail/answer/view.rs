@@ -4,7 +4,7 @@ use rust_i18n::t;
 
 use super::{Answer, CONTEXT, Place};
 use crate::{
-    mail::{accept_files, attach_button, attachments::paste_files},
+    mail::{accept_files, attach_button, attachments::paste_files, writing::stopped_line},
     shared::{
         keys::shortcut,
         palette::Palette,
@@ -101,6 +101,10 @@ impl Answer {
 
 impl Render for Answer {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let stopped = self.stopped_answer(cx).filter(|_| self.is_empty(cx));
+        if let Some(letter) = stopped {
+            return stopped_line(&self.session, letter, 0).into_any_element();
+        }
         let has_files = !self.tools.files.read(cx).is_empty();
         let has_letter = !self.is_empty(cx);
         let is_ready = self.is_ready(cx);
@@ -146,5 +150,6 @@ impl Render for Answer {
                     .child(div().flex_1())
                     .child(self.send_button(is_ready, cx))
             })
+            .into_any_element()
     }
 }

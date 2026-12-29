@@ -7,6 +7,7 @@ use rust_i18n::t;
 
 use crate::{
     accounts::account_stamp,
+    app::dispatch::is_unclear,
     areas::Scrolled,
     session::{Session, writing::goes_by_itself},
     shared::{
@@ -82,6 +83,7 @@ fn row(session: &Entity<Session>, index: usize, draft: &ListedDraft, cx: &App) -
     let state_words = match draft {
         ListedDraft::Here(draft) => match state.writing.letter_of(draft.id) {
             Some(letter) if goes_by_itself(letter) => Some(t!("drafts.in_outbox")),
+            Some(letter) if is_unclear(letter) => Some(t!("drafts.unclear")),
             Some(_) => Some(t!("drafts.not_sent")),
             None => draft.is_only_here.then(|| t!("drafts.only_here")),
         },

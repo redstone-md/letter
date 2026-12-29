@@ -37,3 +37,4 @@ pub use list::{ListPane, ListState};
 pub use module_panel::{module_actions, module_panel};
 pub use reader::Reader;
 pub use reader_area::ReaderArea;
+pub use writing::stopped_line;

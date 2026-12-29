@@ -4,11 +4,23 @@ use chrono::Utc;
 use gpui::{App, Context};
 use letter_accounts::AccountId;
 use letter_attention::MessageKey;
-use letter_mail::{DraftId, DraftNews, MessageId};
+use letter_mail::{DraftId, DraftNews, MessageId, OutgoingId, StoredDraft};
 use rust_i18n::t;
 
-use super::{Letter, Slot};
+use super::{Letter, Slot, goes_by_itself};
 use crate::{app::dispatch::Dispatch, session::Session};
+
+/// An answer that was begun and is not out.
+pub enum FoundAnswer {
+    Draft(Box<Letter>, Slot),
+    /// It was sent and waits for the user.
+    Stopped(OutgoingId),
+}
+
+enum Unfinished {
+    Draft(StoredDraft),
+    Stopped(OutgoingId),
+}
 
 impl Session {
     /// Shows a draft in the composer. Its letter does not go out meanwhile.
@@ -149,33 +161,42 @@ impl Session {
     }
 
     /// Looks for an unfinished answer to one of these messages. `found` runs
-    /// only when there is one that no other editor shows and that is not on its
-    /// way.
+    /// only when there is one that no other editor shows and that does not go
+    /// out by itself.
     pub fn find_answer(
         &self,
         messages: Vec<MessageKey>,
         cx: &mut Context<Self>,
-        found: impl FnOnce(Letter, Slot, &mut App) + 'static,
+        found: impl FnOnce(FoundAnswer, &mut App) + 'static,
     ) {
         let in_composer = self.writing.in_composer;
         let work = move |dispatch: &Dispatch| {
             for key in messages.iter().rev() {
                 let id = dispatch.drafts.answering(key)?;
                 let id = id.filter(|id| Some(*id) != in_composer);
-                if let Some(id) = id
-                    && dispatch.letter_of(id)?.is_none()
-                {
-                    return Ok(dispatch.drafts.open(id)?);
+                let Some(id) = id else {
+                    continue;
+                };
+                match dispatch.letter_of(id)? {
+                    Some(letter) if goes_by_itself(&letter) => {}
+                    Some(letter) => return Ok(Some(Unfinished::Stopped(letter.id))),
+                    None => return Ok(dispatch.drafts.open(id)?.map(Unfinished::Draft)),
                 }
             }
             Ok(None)
         };
-        self.write_down(work, cx, |_, draft, cx| {
-            if let Some(draft) = draft.flatten() {
-                let id = draft.id;
-                let letter = Letter::from_stored(draft);
-                let slot = Slot::of(id, letter.files.clone());
-                cx.defer(move |cx| found(letter, slot, cx));
+        self.write_down(work, cx, |_, answer, cx| {
+            let answer = answer.flatten().map(|answer| match answer {
+                Unfinished::Stopped(letter) => FoundAnswer::Stopped(letter),
+                Unfinished::Draft(draft) => {
+                    let id = draft.id;
+                    let letter = Letter::from_stored(draft);
+                    let slot = Slot::of(id, letter.files.clone());
+                    FoundAnswer::Draft(Box::new(letter), slot)
+                }
+            });
+            if let Some(answer) = answer {
+                cx.defer(move |cx| found(answer, cx));
             }
         });
     }

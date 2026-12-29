@@ -11,7 +11,7 @@ use crate::{
     mail::writing::{Editor, Reason},
     session::{
         ModuleOutput, Session,
-        writing::{FollowUp, Letter, Prepared, Slot, Waiting},
+        writing::{FollowUp, FoundAnswer, Letter, Prepared, Slot, Stuck, Waiting},
     },
 };
 
@@ -39,6 +39,7 @@ impl Answer {
     fn begin_anew(&mut self, cx: &mut Context<Self>) {
         self.base = None;
         self.prepared = None;
+        self.stopped = None;
         self.tools
             .sender
             .update(cx, |sender, cx| sender.reset(None, cx));
@@ -79,7 +80,20 @@ impl Answer {
         let (this, conversation) = (cx.entity().downgrade(), self.conversation.clone());
         let owner = self.session.clone();
         self.session.update(cx, |session, cx| {
-            session.find_answer(keys, cx, move |letter, slot, cx| {
+            session.find_answer(keys, cx, move |answer, cx| {
+                let (letter, slot) = match answer {
+                    FoundAnswer::Draft(letter, slot) => (*letter, slot),
+                    FoundAnswer::Stopped(letter) => {
+                        this.update(cx, |this, cx| {
+                            if this.conversation == conversation {
+                                this.stopped = Some(letter);
+                                cx.notify();
+                            }
+                        })
+                        .ok();
+                        return;
+                    }
+                };
                 let is_taken = this.update(cx, |this, cx| {
                     let is_it = this.conversation == conversation && this.is_empty(cx);
                     if is_it {
@@ -92,6 +106,24 @@ impl Answer {
                 }
             });
         });
+    }
+
+    /// The answer to this conversation that did not go out.
+    pub(super) fn stopped_answer(&self, cx: &App) -> Option<Stuck> {
+        let id = self.stopped.filter(|_| self.place == Place::Reader)?;
+        let mut stuck = self.session.read(cx).stuck_letters().into_iter();
+        stuck.find(|letter| letter.id == id)
+    }
+
+    /// Opens an answer that did not go out, instead of a second one beside it.
+    pub fn open_stopped(&mut self, cx: &mut Context<Self>) -> bool {
+        let stopped = self.stopped_answer(cx);
+        let stopped = stopped.filter(|_| self.is_empty(cx));
+        if let Some(letter) = &stopped {
+            self.session
+                .update(cx, |session, cx| session.recall(letter.id, cx));
+        }
+        stopped.is_some()
     }
 
     /// The mail that would be answered: the latest from others, else the last.
@@ -109,7 +141,13 @@ impl Answer {
         let writing = &self.session.read(cx).writing;
         let is_composing = writing.in_composer.is_some();
         let was_composing = std::mem::replace(&mut self.was_composing, is_composing);
-        if was_composing && !is_composing && is_empty {
+        let stopped = writing.stopped_so_far();
+        let has_stopped = self.stopped_so_far != stopped;
+        if has_stopped {
+            self.stopped_so_far = stopped;
+            self.stopped = None;
+        }
+        if (was_composing && !is_composing || has_stopped) && is_empty {
             self.look_for_draft(cx);
         }
         let Some(prepared) = &self.prepared else {

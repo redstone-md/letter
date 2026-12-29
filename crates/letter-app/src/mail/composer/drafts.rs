@@ -4,7 +4,7 @@ use gpui::Context;
 use letter_accounts::AccountId;
 use letter_mail::{DraftId, ListedDraft, MessageId};
 
-use crate::session::Session;
+use crate::session::{Session, writing::goes_by_itself};
 
 /// Tells one draft from another while the list changes.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,6 +27,19 @@ impl Name {
 struct Cursor(Option<Name>);
 
 impl Session {
+    /// What is still to be written. A letter that waits to leave is done.
+    pub fn unfinished_letters(&self) -> usize {
+        let is_leaving = |draft: &&ListedDraft| match draft {
+            ListedDraft::Here(draft) => {
+                let letter = self.writing.letter_of(draft.id);
+                letter.is_some_and(goes_by_itself)
+            }
+            ListedDraft::Elsewhere(_) => false,
+        };
+        let drafts = self.mail.drafts.iter();
+        drafts.filter(|draft| !is_leaving(draft)).count()
+    }
+
     /// The highlighted draft; the first one until somebody chose another.
     pub fn draft_cursor(&self) -> Option<usize> {
         let chosen = self.area::<Cursor>().and_then(|cursor| cursor.0.as_ref());

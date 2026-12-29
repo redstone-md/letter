@@ -9,7 +9,7 @@ use std::collections::HashSet;
 
 use gpui::{App, Context, Entity, FocusHandle, Focusable, prelude::*};
 use letter_attention::CaseId;
-use letter_mail::{AnswerTo, MessageId};
+use letter_mail::{AnswerTo, MessageId, OutgoingId};
 use rust_i18n::t;
 
 use super::{
@@ -54,6 +54,10 @@ pub struct Answer {
     pictures: HashSet<MessageId>,
     /// The open case when `prepared` was asked for.
     case: Option<CaseId>,
+    /// An answer to this conversation that did not go out.
+    stopped: Option<OutgoingId>,
+    /// `WritingState::stopped_so_far` at the last look.
+    stopped_so_far: Vec<OutgoingId>,
     /// The composer was open, perhaps with the draft of this field.
     was_composing: bool,
 }
@@ -88,6 +92,8 @@ impl Answer {
             to: AnswerTo::One,
             pictures: HashSet::new(),
             case: None,
+            stopped: None,
+            stopped_so_far: Vec::new(),
             was_composing: false,
         }
     }

@@ -148,7 +148,7 @@ impl Sidebar {
     /// Every unfinished letter, also those that no server has.
     fn drafts_row(&self, label: String, session: &Session) -> NavRow {
         let page = Page::Area(DRAFTS);
-        let count = session.mail.drafts.len() as u64;
+        let count = session.unfinished_letters() as u64;
         let entity = self.session.clone();
         let icon = role_icon(FolderRole::Drafts);
         NavRow::new("drafts", RowKind::Folder, icon, label, move |_, _, cx| {

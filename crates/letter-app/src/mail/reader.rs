@@ -121,7 +121,10 @@ impl Reader {
 
     /// Lets the user write an answer to the open mail.
     pub fn focus_reply(&self, window: &mut Window, cx: &mut Context<Self>) {
-        window.focus(&self.answer.focus_handle(cx), cx);
+        let is_opened = self.answer.update(cx, |answer, cx| answer.open_stopped(cx));
+        if !is_opened {
+            window.focus(&self.answer.focus_handle(cx), cx);
+        }
     }
 
     /// The same, to everybody who got the mail.

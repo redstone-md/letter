@@ -54,6 +54,8 @@ pub struct Workspace {
     pub(super) entrance: Entrance,
     pub(super) areas: AreaViews,
     guard: Rc<RefCell<KeyGuard>>,
+    /// Every letter that did not go out has its line, not only the first ones.
+    pub(super) shows_all_stopped: bool,
 }
 
 impl Workspace {
@@ -99,6 +101,7 @@ impl Workspace {
             entrance: Entrance::default(),
             areas: AreaViews::new(&session, &focus, window, cx),
             guard: Self::guard_keys(window, cx),
+            shows_all_stopped: false,
             session,
             focus,
         }

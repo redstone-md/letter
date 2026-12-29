@@ -1,5 +1,7 @@
 //! Letters that do not go out by themselves, and what the user can do.
 
+use std::cmp::Reverse;
+
 use chrono::Utc;
 use letter_accounts::AccountId;
 use letter_mail::{OutgoingId, OutgoingState, Refused, SendResult, SentCopies};
@@ -29,13 +31,13 @@ pub enum WayOut {
 }
 
 impl Session {
-    /// What needs the user first.
+    /// What needs the user first, and of that the newest first.
     pub fn stuck_letters(&self) -> Vec<Stuck> {
         let now = Utc::now();
-        let mut stuck: Vec<_> = self
-            .writing
-            .unsent
-            .iter()
+        let mut unsent: Vec<_> = self.writing.unsent.iter().collect();
+        unsent.sort_by_key(|letter| Reverse((letter.ended_at, letter.id.0)));
+        let mut stuck: Vec<_> = unsent
+            .into_iter()
             .filter(|letter| {
                 // Its editor says it.
                 let draft = letter.content.draft;
@@ -68,6 +70,10 @@ impl Session {
                         let words = t!("outbox.failed", subject = subject, reason = why);
                         (words, self.way_out_of(what, &content.account))
                     }
+                    (OutgoingState::Held, Some(SendResult::KeysLocked)) => (
+                        t!("outbox.keys_locked", subject = subject),
+                        WayOut::TryAgain,
+                    ),
                     (OutgoingState::Held, Some(SendResult::NotNow { reason }))
                         if content.send_after + PATIENCE < now =>
                     {

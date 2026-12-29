@@ -35,7 +35,8 @@ pub use follow_up::AfterSending;
 pub use forwarding::ForwardAs;
 pub use keeper::DraftKeeper;
 pub use letter::{Letter, LetterFile};
-pub use outbox::{WayOut, words_of_refusal};
+pub use opening::FoundAnswer;
+pub use outbox::{Stuck, WayOut, words_of_refusal};
 pub use pending::{Leaving, Pending};
 pub use sending::Recallable;
 pub use storing::Slot;
@@ -88,6 +89,12 @@ impl WritingState {
     /// Whether the server may have the letter of this draft already.
     pub fn may_have_arrived(&self, draft: DraftId) -> bool {
         self.letter_of(draft).is_some_and(is_unclear)
+    }
+
+    /// The letters that wait for the user.
+    pub fn stopped_so_far(&self) -> Vec<OutgoingId> {
+        let stopped = self.unsent.iter().filter(|letter| !goes_by_itself(letter));
+        stopped.map(|letter| letter.id).collect()
     }
 
     /// Only letters that still go out by themselves stay on their way.
