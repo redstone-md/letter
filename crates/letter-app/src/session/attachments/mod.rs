@@ -8,7 +8,7 @@ mod place;
 
 use std::path::{Path, PathBuf};
 
-use gpui::Context;
+use gpui::{AppContext as _, Context};
 use letter_mail::{AttachedFile, MailError, Message, MessageId, MimeParser};
 use rust_i18n::t;
 
@@ -93,10 +93,32 @@ impl Session {
 
     /// Asks where to save a file of a mail.
     pub fn save_file_of(&mut self, id: MessageId, index: usize, cx: &mut Context<Self>) {
-        match self.services.store.message(id) {
-            Ok(message) => self.save_attachment(&message, index, cx),
-            Err(error) => self.report(error),
-        }
+        self.with_message(id, cx, move |session, message, cx| {
+            session.save_attachment(message, index, cx);
+        });
+    }
+
+    /// Reads a mail that may not be on the screen, and goes on with it.
+    pub fn with_message(
+        &self,
+        id: MessageId,
+        cx: &mut Context<Self>,
+        go_on: impl FnOnce(&mut Self, &Message, &mut Context<Self>) + 'static,
+    ) {
+        let store = self.services.store.clone();
+        let reading = cx.background_spawn(async move { store.message(id) });
+        cx.spawn(async move |this, cx| {
+            let read = reading.await;
+            this.update(cx, |session, cx| match read {
+                Ok(message) => go_on(session, &message, cx),
+                Err(error) => {
+                    session.report(error);
+                    cx.notify();
+                }
+            })
+            .ok();
+        })
+        .detach();
     }
 
     /// Asks where to save a file.

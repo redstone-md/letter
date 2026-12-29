@@ -34,13 +34,14 @@ impl CommandField {
                 message,
                 index,
                 is_proven,
-            } => match session.services.store.message(message) {
-                Ok(mail) if saves => session.save_attachment(&mail, index, cx),
-                Ok(mail) if is_proven => session.open_attachment(&mail, index, cx),
-                Ok(_) => session.open_message(message, cx),
-                Err(error) => session.report(error),
+            } => match (saves, is_proven) {
+                (true, _) => session.save_file_of(message, index, cx),
+                (_, true) => session.with_message(message, cx, move |session, mail, cx| {
+                    session.open_attachment(mail, index, cx);
+                }),
+                _ => session.open_message(message, cx),
             },
-            Target::Mail(id) => session.open_message(id, cx),
+            Target::Mail(id) => session.open_result(id, &text, cx),
             Target::AllMail => session.show_results(&text, cx),
             Target::Person(email) => session.show_person(&email, cx),
             Target::Scope(scope) => session.open_found_scope(scope, cx),

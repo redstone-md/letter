@@ -238,13 +238,20 @@ impl Session {
         Some(known.unwrap_or(ReturnItem::Mail(key)))
     }
 
-    pub(super) fn key_of(&self, id: MessageId) -> Option<MessageKey> {
+    pub(in crate::session) fn key_of(&self, id: MessageId) -> Option<MessageKey> {
         let mail = &self.mail;
         let open = mail.thread.iter().find(|message| message.id == id);
-        // A key may be pressed before the row under the cursor was read.
+        let board = &self.attention.board;
+        let unclear = || {
+            let mut rows = board.unclear.entries.iter().flat_map(|entry| &entry.rows);
+            Some(rows.find(|row| row.id == id)?.key.clone())
+        };
+        // A key may be pressed before the row under the cursor was read. One
+        // row by its number costs less than a lost key.
         let stored = || Some(self.services.store.message(id).ok()?.key);
         open.map(|message| message.key.clone())
             .or_else(|| Some(mail.rows.message(id)?.key.clone()))
+            .or_else(unclear)
             .or_else(stored)
     }
 

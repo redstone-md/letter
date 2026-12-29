@@ -3,7 +3,7 @@
 
 use gpui::Context;
 use letter_attention::{MessageKey, ReturnItem};
-use letter_mail::{FolderRole, MailChange, MailError, MailStore, Message, MessageId};
+use letter_mail::{FolderRole, MailChange, MailError, MailStore, MessageId};
 use rust_i18n::t;
 
 use super::{Offer, Session, WayBack};
@@ -137,16 +137,18 @@ impl Session {
     /// The message leaves the list at once and returns if it cannot be written
     /// down.
     pub fn move_by_id(&mut self, id: MessageId, role: FolderRole, cx: &mut Context<Self>) {
-        let message = match self.services.store.message(id) {
-            Ok(message) => message,
-            Err(error) => return self.report(error),
+        let Some(key) = self.key_of(id) else {
+            return self.report(MailError::MessageNotFound(id.0));
         };
+        let row = self.mail.rows.message(id).map(|it| it.folder);
+        let open = self.mail.thread.iter().find(|it| it.id == id);
+        let folder = row.or(open.map(|it| it.folder));
         let words = t!(format!("moved.{}", role.as_str())).into_owned();
         let mut folders = self.mail.folders.iter();
-        if folders.any(|folder| folder.id == message.folder && folder.role == role) {
+        if folders.any(|it| Some(it.id) == folder && it.role == role) {
             return self.inform(words, cx);
         }
-        let (words, offer) = self.words_of_move(words, &message, role);
+        let (words, offer) = self.words_of_move(words, key, role);
         self.take_off_list(id, cx);
         let change = MailChange::Move(role);
         let act = BulkAct::from(change.clone());
@@ -164,14 +166,14 @@ impl Session {
     fn words_of_move(
         &self,
         words: String,
-        message: &Message,
+        key: MessageKey,
         role: FolderRole,
     ) -> (String, Option<Offer>) {
-        if let Some(case) = self.attention.case_of(&message.key) {
+        if let Some(case) = self.attention.case_of(&key) {
             let words = format!("{words}. {}", t!("bar.case_stays"));
             return (words, Some(Offer::CloseCase(case.id)));
         }
-        let item = ReturnItem::Mail(message.key.clone());
+        let item = ReturnItem::Mail(key);
         if role == FolderRole::Archive && self.attention.unclear_entry(&item).is_some() {
             return (format!("{words}. {}", t!("bar.unclear_stays")), None);
         }
