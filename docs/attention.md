@@ -59,6 +59,9 @@ A monthly report has fewer values for a long time. Two to four are enough when t
 greatest is at most twice the least: then a value is unusual that is more than 8 times
 above them, or less than an eighth of at least 10.
 
+After nothing but 0 and 1, a hundred or more is unusual from the second mail on: "Receipts
+cancelled: 0", and then 214. A counter that begins comes to a dozen and says nothing.
+
 From 12 values on, the smallest and the largest do not count, so one bad night
 does not hide the next. Dates, addresses, years and references are no
 values, and offers are not compared, since prices differ each time. The row says "unusual number" with the words
@@ -94,7 +97,11 @@ up: first for each sentence, to see how much of it matters, then for the mail.
   are new a much stronger one. A sender whose every notice is a new text shows no
   such habit. People and notices that break with the habit need less.
 - "Stay visible" for an address does not switch it off, "Stay visible" for this
-  text does. For newsletters both do.
+  text does. A newsletter you want to see is read again once it says what it did not
+  say when you decided. Offers are not.
+- A newsletter is read a second time for what it newly says to you: "Your garden plot goes
+  to another family" between the fox and the baker. A weak sign is enough there. Such a
+  mail shares the line of the newsletters in Unclear, with its sentence as the reason.
 
 The row shows the sentence it found: "looks important: ...". The reader is often
 wrong and is meant to be: it shows one mail too many rather than one too few.
@@ -118,6 +125,17 @@ the mail is part of his routine. That takes all of this:
 - **A pack understood the text**, and it is not a first mail.
 - **The second reader has nothing against it.** It may object and never speaks for a mail: one
   sad sentence among kind ones is what it misses most.
+
+**What a decision covers.** "Stay visible" for an address, a group or a text speaks of the mail
+you had seen by then. A mail with a line this sender had not written then goes back to Unclear.
+In the four full languages that takes a sign as well: a loss in the words, or the second reader.
+The usual mail of the sender stays decided.
+
+**Lines in Unclear.** A mail has a line of its own when the words, a number, a new address, a
+break of the habit or the first contact point to it, or when the second reader is rather sure
+(1.0 above its bar). All other mail of senders you know shares one line a day, "nothing stood
+out", and newsletters share another. A question that stands in every mail of its sender points
+to nothing. No mail is hidden by that.
 
 So most ordinary mail in these languages stays in Unclear until you decide about it. Two months
 of invented mail in 35 languages, with 488 important mails and 1,127 ordinary ones after the
@@ -181,7 +199,7 @@ little more.
   or a label with a colon says otherwise.
 - News in very plain words: "From January it will be 24,000." without the word
   rent, "The house is sold."
-- News inside a newsletter, when it is one sentence among many.
+- News inside a newsletter, when it is one sentence among many and does not say "you".
 - A number that moves slowly, or whose usual values already jump.
 - Text in a picture or in a file that Letter does not read.
 - Mail that still has the text you made quiet, when only a word or a number that

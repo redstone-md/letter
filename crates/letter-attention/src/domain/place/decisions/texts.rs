@@ -137,7 +137,8 @@ impl Reader<'_> {
         }
         match self.habit.manner_beside(self.facts, decided) {
             Manner::Usual {
-                asks_anew: false, ..
+                asks_anew: false,
+                says_anew: false,
             } => Version::Usual,
             Manner::Usual { .. } => Version::Unrelated,
             // Every issue has a text of its own. To let one pass must not hold

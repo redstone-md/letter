@@ -5,11 +5,7 @@ use std::{
     sync::LazyLock,
 };
 
-use super::context::Context;
-use crate::{
-    domain::demand::plain,
-    model::{facts::MailKind, look::Look},
-};
+use crate::domain::demand::plain;
 
 /// `words/reader.toml`.
 static WORDS: LazyLock<HashSet<String>> = LazyLock::new(|| {
@@ -20,15 +16,8 @@ static WORDS: LazyLock<HashSet<String>> = LazyLock::new(|| {
     words.map(|word| plain(&word)).collect()
 });
 
-/// News in the frame of a newsletter that is meant for the reader: "your garden
-/// plot goes to another family", between the fox and the baker. An offer speaks
-/// to the reader in every line, and there it means nothing.
-pub(super) fn is_told_in_newsletter(context: &Context, look: Look) -> bool {
-    let is_offer = matches!(context.facts.kind, MailKind::Advert | MailKind::Social);
-    context.known_pattern.is_some() && !is_offer && speaks_to(&context.quote(look.source))
-}
-
-fn speaks_to(sentence: &str) -> bool {
+/// Whether a word of it means whoever reads it.
+pub(super) fn speaks_to(sentence: &str) -> bool {
     let mut words = sentence.split(|sign: char| !sign.is_alphanumeric());
     words.any(|word| is_you(&plain(word)))
 }

@@ -116,6 +116,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A train at 05:52 instead of 08:52, a freezer that thaws and "2100 GB" count as unusual
   numbers.
 - News for you in the usual frame of a newsletter reaches Unclear sooner.
+- "Stay visible" covers what a sender had written when you decided. What he never wrote before
+  comes back to Unclear.
+- A newsletter that tells you something about yourself, such as the end of your garden plot,
+  stands in Unclear also when its words are friendly.
+- In the 35 languages with short word lists, mail of known senders in which nothing stands out
+  shares one line a day in Unclear.
+- "Need a replacement by Monday" below "I cannot come" is a request with a date.
+- Hundreds after nothing but zeros count as an unusual number from the second mail on.
 - The notice that a fault is over is ordinary mail and no longer asks for a decision.
 - "You need not be home on 5 January" is no date to keep, in all languages. A legal footer
   neither raises an alert, asks for anything, nor hides a loss beside it. "Open from 7 to 9."

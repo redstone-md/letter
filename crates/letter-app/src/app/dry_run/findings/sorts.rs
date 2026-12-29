@@ -12,6 +12,7 @@ pub enum Sort {
     FirstSeen,
     NewPeople,
     NewServices,
+    Unnoticed,
     BulkMail,
     Alone,
 }
@@ -26,6 +27,7 @@ impl Sort {
             Some(UnclearGroup::BulkMail) => Self::BulkMail,
             Some(UnclearGroup::NewPeople) => Self::NewPeople,
             Some(UnclearGroup::NewServices) => Self::NewServices,
+            Some(UnclearGroup::Unnoticed) => Self::Unnoticed,
             None => Self::Alone,
         }
     }
@@ -39,6 +41,7 @@ impl Sort {
             Self::FirstSeen => "first_seen",
             Self::NewPeople => "new_people",
             Self::NewServices => "new_services",
+            Self::Unnoticed => "unnoticed",
             Self::BulkMail => "bulk_mail",
             Self::Alone => "alone",
         }

@@ -43,6 +43,14 @@ pub(crate) fn is_news(facts: &Facts, manner: Manner) -> bool {
     facts.kind == MailKind::Newsletter && manner == Manner::Surprising
 }
 
+/// The same in a language whose words may not judge alone. Without the second
+/// reader nobody can tell such news from the next issue.
+pub(super) fn is_unread_news(context: &Context) -> bool {
+    !context.is_understood
+        && context.losses().next().is_none()
+        && goes_to_many(context.evidence, context.facts)
+}
+
 /// It bears the marks of a newsletter and speaks like one.
 pub(super) fn goes_to_many(evidence: &Evidence, facts: &Facts) -> bool {
     is_marked(evidence)
@@ -104,6 +112,12 @@ pub(crate) fn ends_something(context: &Context) -> bool {
         && context.deadlines().any(|(deadline, _)| {
             deadline.basis == DeadlineBasis::Ends && names_address(&deadline.quote.text)
         })
+}
+
+/// Whether mail to many speaks of a loss. An offer always ends soon.
+pub(super) fn warns(context: &Context) -> bool {
+    let is_offer = matches!(context.facts.kind, MailKind::Advert | MailKind::Social);
+    !is_offer && context.losses().any(|(loss, _)| loss != Loss::Expires)
 }
 
 /// The first words for which a newsletter is not simply ordinary.

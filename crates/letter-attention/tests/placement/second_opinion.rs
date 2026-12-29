@@ -100,17 +100,21 @@ fn it_leaves_the_decisions_of_the_user_alone() {
     }
 }
 
-/// "I want to see his mail" does not say that nothing in it can matter.
+/// "I want to see his mail" does not say that nothing in it can matter. Of a
+/// newsletter it says so for all that is like the issues the user saw.
 #[test]
 fn it_still_reads_senders_whose_mail_shall_stay_visible() {
     let world = world();
+    let list = |hours, text| Mail::new(MIRA, hour(hours), "Issue 3", text).bulk();
+    let known = "The choir sang, and there was soup.";
+    world.deliver(&list(-1, known));
     let stay = Target::Sender(MIRA.into());
     world.decide(hour(0), Act::StayVisible, stay);
     let mail = Mail::new(MIRA, hour(1), "Home", FLOOD);
     assert_eq!(world.deliver(&mail).place, Place::Unclear);
 
-    let list = Mail::new(MIRA, hour(2), "Issue 3", FLOOD).bulk();
-    assert_eq!(world.deliver(&list).place, Place::Ordinary);
+    assert_eq!(world.deliver(&list(2, known)).place, Place::Ordinary);
+    assert_eq!(world.deliver(&list(3, FLOOD)).place, Place::Unclear);
 }
 
 #[test]
@@ -173,8 +177,9 @@ fn it_changes_neither_alerts_nor_cases() {
 #[test]
 fn news_for_the_reader_in_the_frame_of_a_newsletter_needs_less() {
     const VILLAGE: &str = "letter@village.example";
+    // The second reader hardly noticed anything.
     let place_of = |news: &str| {
-        let world = World::new().with_reader(Alarmed(1.2));
+        let world = World::new().with_reader(Alarmed(-1.0));
         world.knows(VILLAGE, Standing::Proven, KNOWN);
         let issue = |number: i64, news: &str| {
             let text = format!(

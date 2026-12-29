@@ -87,7 +87,11 @@ impl Start {
             return true;
         }
         let is_new_text = match &analysis.group {
-            Some(UnclearGroup::FirstSeen(Party::Organisation(_)) | UnclearGroup::Text(_)) => true,
+            Some(
+                UnclearGroup::FirstSeen(Party::Organisation(_))
+                | UnclearGroup::Text(_)
+                | UnclearGroup::Unnoticed,
+            ) => true,
             Some(UnclearGroup::UrgentBulk | UnclearGroup::BulkMail) => return false,
             _ => false,
         };

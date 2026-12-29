@@ -12,6 +12,7 @@ use crate::{
         facts::MailKind,
         look::Look,
         parties::Party,
+        placement::UnclearGroup,
         reason::{ReasonValue, Rule},
     },
     ports::{history::History, second_opinion::SecondOpinion},
@@ -23,16 +24,23 @@ const USUAL: f32 = 2.0;
 const SURPRISING: f32 = 0.5;
 /// For sentences the sender wrote before. News that comes back is still news,
 /// but the notice of a law firm under each of its mails is not.
+const REPEATED: f32 = 2.0;
 /// People write in many ways, and nothing but their words can tell.
 const OF_PEOPLE: f32 = 0.3;
-const REPEATED: f32 = 2.0;
+/// Taken off when only a part of a newsletter is new.
+const PART_IS_NEW: f32 = 0.5;
+/// The whole bar for what a newsletter newly says to its reader: few sentences
+/// are left there, and the garden plot does not sound like trouble. A guess that
+/// weak stands on the line of the newsletters.
+const TOLD_TO_READER: f32 = -2.0;
+/// In a language whose words may not judge alone all mail stands in Unclear. The
+/// reader has to be so much surer before one of them gets a row of its own.
+const OWN_ROW: f32 = 1.0;
 /// So many earlier mails with a sentence make it one of these.
 const OFTEN: u32 = 2;
 /// From this weight on the mail of a person the user knows does not wait for
 /// the digest.
 const WORTH_TELLING: f32 = 2.0;
-/// As much as a newsletter needs when it speaks to the reader.
-const TOLD_IN_NEWSLETTER: f32 = 1.0;
 /// Earlier texts of a person that are compared.
 const MOST_TEXTS: usize = 100;
 
@@ -57,27 +65,37 @@ pub(crate) fn second_look(
     if !is_open_to_doubt {
         return Ok(());
     }
-    let Some(look) = look(context, opinion, history)? else {
+    let sentences = Sentences::of(context, history)?;
+    let told = look_at_reader(context, opinion, &sentences);
+    let told = told.filter(|look| look.weight >= TOLD_TO_READER);
+    let seen = look(context, opinion, &sentences);
+    let seen = seen.filter(|look| look.weight >= bar(context));
+    let is_news = seen.is_some();
+    let Some(look) = seen.or(told) else {
         return Ok(());
     };
-    let mut bar = bar(context);
-    if reader::is_told_in_newsletter(context, look) {
-        bar = bar.min(TOLD_IN_NEWSLETTER);
-    }
-    if look.weight < bar {
-        return Ok(());
-    }
     let seems = context.pointed_out(Rule::SecondOpinion, look.source);
     let is_quiet = decided.alert.as_ref().is_none_or(alert::is_quiet);
-    if is_quiet && is_worth_telling(context, look) {
+    let is_told = is_quiet && is_worth_telling(context, look);
+    if is_told {
         decided.alert = Some(alert::for_guess(context));
     }
     if decided.place == Place::Unclear {
-        decided.reasons.push(seems);
+        let is_sure = look.weight >= bar(context) + OWN_ROW;
+        if context.is_understood || is_sure || is_told {
+            decided.reasons.push(seems);
+        }
+        if (context.is_understood && is_news) || is_sure || is_told {
+            decided.group = grouping::apart(context, decided.group.take());
+        }
         return Ok(());
     }
     decided.place = Place::Unclear;
-    decided.group = grouping::same_text(context);
+    decided.group = if is_news {
+        grouping::same_text(context)
+    } else {
+        Some(UnclearGroup::BulkMail)
+    };
     decided
         .alert
         .get_or_insert_with(|| alert::for_digest(context));
@@ -93,64 +111,81 @@ fn is_worth_telling(context: &Context, look: Look) -> bool {
 }
 
 /// What is new in the mail counts fully, the rest a little less.
-fn look(
-    context: &Context,
-    reader: &dyn SecondOpinion,
-    history: &dyn History,
-) -> Result<Option<Look>, PortError> {
+fn look(context: &Context, reader: &dyn SecondOpinion, sentences: &Sentences) -> Option<Look> {
     let content = &context.evidence.content;
-    let Some(whole) = reader.look(content, &[]) else {
-        return Ok(None);
-    };
-    let known = written_before(context, history)?;
-    if known.is_empty() {
-        return Ok(Some(whole));
+    let whole = reader.look(content, &[])?;
+    if sentences.known.is_empty() {
+        return Some(whole);
     }
     let whole = Look {
         weight: whole.weight - REPEATED,
         ..whole
     };
-    let new = reader.look(content, &known);
-    Ok(Some(
+    let new = reader.look(content, &sentences.known);
+    Some(
         new.filter(|new| new.weight >= whole.weight)
             .unwrap_or(whole),
-    ))
+    )
 }
 
-/// The sentences of the mail that stood in earlier confirmed mail of its
-/// sender, but for names and values.
-fn written_before(context: &Context, history: &dyn History) -> Result<Vec<String>, PortError> {
-    let facts = context.facts;
-    // People have no habit, but they have a signature.
-    let of_person = match &facts.sender.party {
-        Party::Person(_) => history.texts_of(&facts.sender.party, context.at, MOST_TEXTS)?,
-        Party::Organisation(_) => Vec::new(),
-    };
-    let mut mails: HashMap<u64, u32> = HashMap::new();
-    for text in context.habit.texts.iter().chain(&of_person) {
-        for sentence in text.print.wording() {
-            *mails.entry(sentence).or_default() += text.count;
+/// "Your garden plot goes to another family", between the fox and the baker:
+/// what a newsletter never said before and says to whoever reads it. An offer
+/// speaks to the reader in every line, and there it means nothing.
+fn look_at_reader(
+    context: &Context,
+    reader: &dyn SecondOpinion,
+    sentences: &Sentences,
+) -> Option<Look> {
+    if !is_known_newsletter(context) {
+        return None;
+    }
+    let (told, others): (Vec<_>, _) = sentences.new.iter().partition(|it| reader::speaks_to(it));
+    if told.is_empty() {
+        return None;
+    }
+    let ignored: Vec<_> = sentences.known.iter().chain(others).cloned().collect();
+    reader.look(&context.evidence.content, &ignored)
+}
+
+/// The sentences of a mail in the words of its sender.
+#[derive(Default)]
+struct Sentences {
+    /// They stood in earlier confirmed mail, but for names and values.
+    known: Vec<String>,
+    new: Vec<String>,
+}
+
+impl Sentences {
+    fn of(context: &Context, history: &dyn History) -> Result<Self, PortError> {
+        let facts = context.facts;
+        // People have no habit, but they have a signature.
+        let of_person = match &facts.sender.party {
+            Party::Person(_) => history.texts_of(&facts.sender.party, context.at, MOST_TEXTS)?,
+            Party::Organisation(_) => Vec::new(),
+        };
+        let mut mails: HashMap<u64, u32> = HashMap::new();
+        for text in context.habit.texts.iter().chain(&of_person) {
+            for sentence in text.print.wording() {
+                *mails.entry(sentence).or_default() += text.count;
+            }
         }
+        let is_known = |hash: &u64| mails.get(hash).is_some_and(|count| *count >= OFTEN);
+        // Only the words are wanted; the hashes come from the print.
+        let masker = Masker::new([]);
+        let parts = context.evidence.content.alternatives.iter();
+        let mut found = Self::default();
+        for (part, print) in parts.zip(&facts.prints) {
+            let alone: HashMap<_, _> = print.alone.iter().copied().collect();
+            for (hash, sentence) in wordings(part, print, &masker).unwrap_or_default() {
+                if is_known(alone.get(&hash).unwrap_or(&hash)) {
+                    found.known.push(sentence.words);
+                } else {
+                    found.new.push(sentence.words);
+                }
+            }
+        }
+        Ok(found)
     }
-    let is_known = |hash: &u64| mails.get(hash).is_some_and(|count| *count >= OFTEN);
-    // Only the words are wanted; the hashes come from the print.
-    let masker = Masker::new([]);
-    let mut known = Vec::new();
-    for (part, print) in context
-        .evidence
-        .content
-        .alternatives
-        .iter()
-        .zip(&facts.prints)
-    {
-        let alone: HashMap<_, _> = print.alone.iter().copied().collect();
-        let sentences = wordings(part, print, &masker).unwrap_or_default();
-        let repeated = sentences
-            .into_iter()
-            .filter(|(hash, _)| is_known(alone.get(hash).unwrap_or(hash)));
-        known.extend(repeated.map(|(_, sentence)| sentence.words));
-    }
-    Ok(known)
 }
 
 /// Only the rules said that nothing is to be done, neither a case nor the user.
@@ -172,11 +207,15 @@ fn is_guess(context: &Context, decided: &Decided) -> bool {
 }
 
 /// "Stay visible" for an address says that its mail is wanted, not that nothing
-/// it writes will ever matter. For mail to many it says just that.
+/// it writes will ever matter. For mail to many it says just that, unless the
+/// mail is no offer and says something new.
 fn is_about_the_sender(context: &Context) -> bool {
     let decisions = &context.decisions;
-    !context.facts.is_bulk
-        && decisions.mail.is_none()
+    if context.facts.is_bulk {
+        let is_offer = matches!(context.facts.kind, MailKind::Advert | MailKind::Social);
+        return !is_offer && decisions.mail.is_none() && decisions.is_outgrown();
+    }
+    decisions.mail.is_none()
         && decisions.text.is_none()
         && decisions.sender.as_ref().is_some_and(|decision| {
             decision.content.act == Act::StayVisible
@@ -201,5 +240,21 @@ fn bar(context: &Context) -> f32 {
         Manner::Surprising => bar -= SURPRISING,
         _ => {}
     }
+    let says_anew = matches!(
+        context.manner,
+        Manner::Usual {
+            says_anew: true,
+            ..
+        }
+    );
+    if says_anew && is_known_newsletter(context) {
+        bar -= PART_IS_NEW;
+    }
     bar
+}
+
+/// Its frame came before, and it sells nothing.
+fn is_known_newsletter(context: &Context) -> bool {
+    let is_offer = matches!(context.facts.kind, MailKind::Advert | MailKind::Social);
+    context.known_pattern.is_some() && !is_offer
 }
