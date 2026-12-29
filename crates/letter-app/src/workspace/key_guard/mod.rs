@@ -12,6 +12,8 @@ use super::{
 };
 use crate::session::Standpoint;
 
+mod stray;
+
 /// Keys that only move, and may go on while they are down. Of every other one a
 /// press is one action.
 const REPEATING: [&str; 11] = [
@@ -262,29 +264,6 @@ impl<S: Clone> KeyGuard<S> {
     fn forget_letters(&mut self) {
         self.letters.clear();
         self.is_typing = false;
-    }
-
-    /// A letter that may belong to a password must not act, and is held until
-    /// it comes up. True when it is one.
-    pub fn is_stray(
-        &mut self,
-        key: &str,
-        is_on_accounts: bool,
-        is_after_go: bool,
-        at: Instant,
-    ) -> bool {
-        let is_stopped = if is_on_accounts {
-            self.typed = None;
-            self.forget_letters();
-            self.stray.stops(key, is_after_go, at)
-        } else {
-            self.stray.goes_on(at)
-        };
-        if is_stopped {
-            self.held = Some(key.to_owned());
-            self.is_held_in_field = false;
-        }
-        is_stopped
     }
 
     /// Only its own release counts: fast typing presses the next key first.

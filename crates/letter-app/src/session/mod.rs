@@ -1,5 +1,6 @@
 //! The state shared by all views, and the operations users perform on it.
 
+mod account_removal;
 mod accounts;
 mod acts;
 mod attachments;

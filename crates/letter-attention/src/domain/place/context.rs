@@ -11,7 +11,6 @@ use crate::{
     domain::{
         cases::Joined,
         habit::{Habit, Manner},
-        mask, phrase,
     },
     model::{
         approval::Approval,
@@ -25,13 +24,13 @@ use crate::{
     ports::{history::History, ledger::Ledger},
 };
 
+mod quoting;
 mod sender;
 
 /// Under this many days read back, new texts are folded into one line.
 const LONG_HISTORY_DAYS: i64 = 90;
 /// "I am one of at most 3 recipients."
 const FEW_RECIPIENTS: u32 = 3;
-const MAX_QUOTE: usize = 300;
 /// A `Date` header that is older than this says nothing about the delay.
 const LONGEST_DELAY_DAYS: i64 = 3;
 
@@ -242,32 +241,6 @@ impl<'a> Context<'a> {
             .gaps
             .iter()
             .any(|gap| !matches!(gap, Gap::File(_)))
-    }
-
-    /// The words of a finding, as they stand at its place. A range that does
-    /// not fit loses the words, not the finding.
-    pub fn quote(&self, source: SourceRange) -> String {
-        self.words(source, |text| text.get(source.start..source.end))
-    }
-
-    fn words(&self, source: SourceRange, cut: impl Fn(&str) -> Option<&str>) -> String {
-        let text = self.evidence.content.text_of(source.part);
-        let words = text.and_then(cut).unwrap_or(&self.evidence.content.subject);
-        let words = mask::one_line(words);
-        mask::within(&words, MAX_QUOTE).to_owned()
-    }
-
-    /// A reason in the words of the mail, which stands alone and therefore is a
-    /// whole phrase.
-    pub fn quoted(&self, rule: Rule, source: SourceRange) -> Reason {
-        let phrase = self.words(source, |text| {
-            phrase::around(text, source.start..source.end)
-        });
-        Reason {
-            rule,
-            value: ReasonValue::Quote(phrase),
-            source: Some(source),
-        }
     }
 }
 

@@ -111,7 +111,7 @@ examples/modules/     # a module to copy
 - [Architecture](docs/architecture.md)
 - [Configuration](docs/configuration.md)
 - [How Letter decides what needs you](docs/domains/attention.md)
-- [Mail](docs/domains/mail.md), [accounts](docs/domains/accounts.md) and [spam filter](docs/domains/spam.md)
+- [Mail](docs/domains/mail.md), [writing](docs/domains/writing.md), [accounts](docs/domains/accounts.md) and [spam filter](docs/domains/spam.md)
 - [Modules, AI and MCP](docs/domains/modules.md)
 - [Decisions (ADR)](docs/adr/)
 - [Changelog](CHANGELOG.md)

@@ -111,7 +111,7 @@ examples/modules/     # модуль, который можно скопиров
 - [Архитектура](docs/architecture.md)
 - [Конфигурация](docs/configuration.md)
 - [Как Letter решает, что вас ждёт](docs/domains/attention.md)
-- [Почта](docs/domains/mail.md), [аккаунты](docs/domains/accounts.md) и [фильтр спама](docs/domains/spam.md)
+- [Почта](docs/domains/mail.md), [письма и отправка](docs/domains/writing.md), [аккаунты](docs/domains/accounts.md) и [фильтр спама](docs/domains/spam.md)
 - [Модули, ИИ и MCP](docs/domains/modules.md)
 - [Решения (ADR)](docs/adr/)
 - [История изменений](CHANGELOG.md)

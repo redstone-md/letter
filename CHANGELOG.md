@@ -61,8 +61,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Alerts for cases that need you, with reminders, quiet hours, digests and one repetition;
   they survive a crash, a restart and a sleeping computer.
 - An icon beside the clock, start with the computer, and mail watched without a window.
-- Drafts that save themselves, a choice of the sender address, Cc, and names that are
-  completed while you type.
 - "After sending" above a reply: close the case, wait for the answer or keep it. An
   answered case that stays open says when you answered.
 - An order of your own for the mailboxes. Their stamps show a second letter where the
@@ -101,7 +99,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   joined. Before sending, Letter names a missing file, an empty subject or a stranger
   among the recipients. Cases and chats say whether your answer is leaving or not sent.
 - Many mails at once: tick them with X, Shift, Ctrl or the mouse, all of a list or of a
-  sender, then archive, mark, move or delete, or decide about up to ten in one step.
+  sender, then archive, mark, move or delete, or decide about them in one step.
   More than 50, or any out of sight, ask first.
 - Spam of all mailboxes is one list that says who set it aside. Mail in the trash can be
   deleted for ever, and taken back for 10 seconds.
