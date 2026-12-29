@@ -34,15 +34,22 @@ impl Drafts {
             role: FolderRole::Drafts,
         };
         let mut known = HashMap::new();
+        let mut elsewhere = Vec::new();
         for found in self.mail.list(&folders, limit)? {
             match self.owner_of(&copies, &found, &mut known) {
                 Ok(Some(_)) => {}
-                Ok(None) => list.push(ListedDraft::Elsewhere(found)),
+                Ok(None) => elsewhere.push(found),
                 // A synchronisation took it away meanwhile.
                 Err(MailError::MessageNotFound(_) | MailError::FolderNotFound(_)) => {}
                 Err(error) => return Err(error),
             }
         }
+        let ids: Vec<_> = elsewhere.iter().map(|found| found.id).collect();
+        let mut recipients = self.mail.recipients_of(&ids)?;
+        list.extend(elsewhere.into_iter().map(|found| {
+            let to = recipients.remove(&found.id).unwrap_or_default();
+            ListedDraft::Elsewhere(found, to)
+        }));
         list.sort_by_key(|draft| std::cmp::Reverse(draft.changed_at()));
         Ok(list)
     }

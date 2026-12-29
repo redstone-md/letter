@@ -17,6 +17,8 @@ pub struct Holdings {
     /// Sent mail tells whom the user knows. While some of it is missing here,
     /// nobody can be called a stranger.
     pub is_sent_read: bool,
+    /// Whether all drafts of the server are here.
+    pub are_drafts_read: bool,
 }
 
 /// What the servers have, folder by folder.
@@ -35,6 +37,7 @@ pub(super) fn read_holdings(store: &MailStore, folders: &[MailFolder]) -> Result
         }
         let mut held = Holdings {
             is_sent_read: true,
+            are_drafts_read: true,
             ..Holdings::default()
         };
         // An archive that holds all mail counts the inbox once more.
@@ -49,11 +52,11 @@ pub(super) fn read_holdings(store: &MailStore, folders: &[MailFolder]) -> Result
             if is_missing {
                 stock.missing.insert(part.folder, missing);
             }
+            let is_read = part.remote.uid_next > 0 && !is_missing;
             let role = folders.iter().find(|folder| folder.id == part.folder);
             match role.map(|folder| folder.role) {
-                Some(FolderRole::Sent) => {
-                    held.is_sent_read = part.remote.uid_next > 0 && !is_missing;
-                }
+                Some(FolderRole::Sent) => held.is_sent_read = is_read,
+                Some(FolderRole::Drafts) => held.are_drafts_read = is_read,
                 Some(FolderRole::Inbox | FolderRole::Other) => filed += part.remote.unseen,
                 Some(FolderRole::Archive) => archived += part.remote.unseen,
                 _ => {}

@@ -47,14 +47,14 @@ impl Answer {
             .type_body()
             .child(
                 div()
-                    .flex_none()
-                    .max_w(gpui::relative(0.62))
+                    .flex_initial()
+                    .min_w_0()
                     .child(self.tools.sender.clone()),
             )
             .child(
                 div()
                     .flex_1()
-                    .min_w_0()
+                    .min_w(dp(140.))
                     .truncate()
                     .text_color(palette.muted)
                     .children(names.map(|names| {

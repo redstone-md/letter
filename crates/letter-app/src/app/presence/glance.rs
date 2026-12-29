@@ -104,7 +104,7 @@ pub(super) fn digest_counts(session: &Session) -> Option<Counts> {
             unclear: board.unclear.total,
             newcomers: count(newcomers.map(|entry| entry.rows.len()).sum()),
             later: count(board.later.iter().filter(|row| row.is_due_today).count()),
-            not_answered: count(board.people.not_answered.len()),
+            not_answered: board.people.not_answered.iter().map(|row| row.mails).sum(),
             vanishing: 0,
         }
     })

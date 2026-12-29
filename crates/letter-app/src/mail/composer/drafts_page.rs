@@ -48,20 +48,22 @@ impl DraftsPage {
     }
 }
 
+fn names(people: &[Address]) -> String {
+    let names = people.iter().map(Address::display_name);
+    names.collect::<Vec<_>>().join(", ")
+}
+
 fn row(session: &Entity<Session>, index: usize, draft: &ListedDraft, cx: &App) -> AnyElement {
     let palette = Palette::of(cx);
     let state = session.read(cx);
     let is_current = state.draft_cursor() == Some(index);
     let (account, to, subject, preview) = match draft {
         ListedDraft::Here(draft) => {
-            let names = draft.recipients.iter().map(Address::display_name);
-            let names = names.collect::<Vec<_>>().join(", ");
-            (&draft.account, names, &draft.subject, &draft.preview)
+            let to = names(&draft.recipients);
+            (&draft.account, to, &draft.subject, &draft.preview)
         }
-        // Its recipients are read when it is opened.
-        ListedDraft::Elsewhere(mail) => {
-            let from = t!("drafts.elsewhere").into_owned();
-            (&mail.account, from, &mail.subject, &mail.preview)
+        ListedDraft::Elsewhere(mail, to) => {
+            (&mail.account, names(to), &mail.subject, &mail.preview)
         }
     };
     let to = if to.is_empty() {
@@ -76,7 +78,7 @@ fn row(session: &Entity<Session>, index: usize, draft: &ListedDraft, cx: &App) -
     };
     let has_files = match draft {
         ListedDraft::Here(draft) => draft.has_files,
-        ListedDraft::Elsewhere(mail) => mail.has_attachments,
+        ListedDraft::Elsewhere(mail, _) => mail.has_attachments,
     };
     let state_words = match draft {
         ListedDraft::Here(draft) => match state.writing.letter_of(draft.id) {
@@ -85,7 +87,7 @@ fn row(session: &Entity<Session>, index: usize, draft: &ListedDraft, cx: &App) -
             Some(_) => Some(t!("drafts.not_sent")),
             None => draft.is_only_here.then(|| t!("drafts.only_here")),
         },
-        ListedDraft::Elsewhere(_) => None,
+        ListedDraft::Elsewhere(..) => Some(t!("drafts.elsewhere")),
     };
     let discard = match draft {
         ListedDraft::Here(draft) => {
@@ -100,7 +102,7 @@ fn row(session: &Entity<Session>, index: usize, draft: &ListedDraft, cx: &App) -
                     }),
             )
         }
-        ListedDraft::Elsewhere(_) => None,
+        ListedDraft::Elsewhere(..) => None,
     };
     let session = session.clone();
     div()
@@ -179,9 +181,17 @@ impl Scrolled for DraftsPage {
 
 impl Render for DraftsPage {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let drafts = self.session.read(cx).mail.drafts.clone();
+        let session = self.session.read(cx);
+        let drafts = session.mail.drafts.clone();
+        let is_whole = session.has_all_drafts();
+        let has_rows = !drafts.is_empty();
         let rows = if drafts.is_empty() {
-            empty_state(IconName::Draft, t!("drafts.empty").into_owned(), cx).into_any_element()
+            let words = if is_whole {
+                t!("drafts.empty")
+            } else {
+                t!("drafts.loading")
+            };
+            empty_state(IconName::Draft, words.into_owned(), cx).into_any_element()
         } else {
             let session = self.session.clone();
             let lines = uniform_list("drafts", drafts.len(), move |range, _, cx| {
@@ -205,6 +215,11 @@ impl Render for DraftsPage {
                 None,
                 cx,
             ))
+            .when(!is_whole && has_rows, |page| {
+                let note = div().flex_none().px(dp(24.)).pt(dp(12.)).type_note();
+                let note = note.text_color(Palette::of(cx).muted);
+                page.child(note.child(t!("drafts.loading").into_owned()))
+            })
             .child(div().flex_1().min_h_0().p(dp(12.)).child(rows))
     }
 }

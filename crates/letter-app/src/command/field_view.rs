@@ -137,7 +137,7 @@ impl CommandField {
             .id("command-lines")
             .px(dp(8.))
             .pb(dp(8.))
-            .max_h_full()
+            .min_h_0()
             .overflow_y_scroll()
             .track_scroll(&self.scroll)
             .flex()
@@ -198,13 +198,13 @@ impl Render for CommandField {
             .children(self.chip_line(&text, cx))
             .children(self.notes(&text, cx))
             .child(
-                div()
-                    .flex_initial()
+                // As high as the lines, or as the room that is left for them.
+                self.smooth
+                    .wrap_faded(self.lines(cx), palette.surface)
+                    .h_auto()
                     .min_h_0()
                     .flex()
-                    .flex_col()
-                    .overflow_hidden()
-                    .child(self.smooth.wrap_faded(self.lines(cx), palette.surface)),
+                    .flex_col(),
             )
             .children(self.foot(cx))
     }

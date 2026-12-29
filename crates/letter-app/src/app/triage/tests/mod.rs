@@ -25,6 +25,7 @@ mod in_order;
 mod large;
 mod learning;
 mod lines;
+mod people;
 mod quiet_reach;
 mod quieting;
 mod signatures;

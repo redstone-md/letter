@@ -152,7 +152,7 @@ pub struct PersonRow {
     pub account: AccountId,
     pub who: String,
     pub address: String,
-    /// How many conversations they wrote in.
+    /// How many such mails there are.
     pub mails: u64,
     pub subject: String,
     pub at: DateTime<Utc>,

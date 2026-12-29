@@ -80,10 +80,10 @@ impl BoardReader {
         Ok(Board {
             unread: self.unread(&needs_me, &unclear)?,
             read_back_to: self.read_back_to()?,
-            needs_me,
             closed_by_them: self.closed_by_them(now, midnight)?,
             unclear,
-            people: self.people(now, start_of(yesterday), midnight)?,
+            people: self.people(now, start_of(yesterday), midnight, &needs_me)?,
+            needs_me,
             later: self.later(today)?,
             asked: self.asked(now, today)?,
             day: DaySummary {

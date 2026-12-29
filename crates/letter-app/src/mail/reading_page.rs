@@ -13,7 +13,10 @@ use super::{
     reader::COLUMN,
     signs::Signs,
 };
-use crate::shared::ui::{IconName, TypeScale, dp, empty_state, watch_width};
+use crate::shared::{
+    palette::Palette,
+    ui::{IconName, TypeScale, dp, empty_state, watch_width},
+};
 
 /// From this width on the card stands beside the text.
 const ROOMY: f32 = 820.;
@@ -182,17 +185,19 @@ impl Reader {
             )
             .child(self.reply_box(cx));
         let beside = beside.zip(column).map(|(card, width)| {
-            div()
+            let (scroll, smooth) = &self.beside;
+            let column = div()
                 .id("card-column")
-                .w(width)
-                .h_full()
-                .flex_none()
+                .size_full()
                 .overflow_y_scroll()
+                .track_scroll(scroll)
                 .pt(dp(16.))
                 .pb(dp(24.))
                 .pl(dp(8.))
                 .pr(dp(24.))
-                .child(card)
+                .child(card);
+            let faded = smooth.wrap_faded(column, Palette::of(cx).surface);
+            div().w(width).h_full().flex_none().child(faded)
         });
         let scroll = (self.scroll.clone(), self.smooth.clone());
         let line = self.wire.layer(self.card.active(), column, scroll);

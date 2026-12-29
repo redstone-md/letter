@@ -17,7 +17,9 @@ impl Name {
     pub fn of(draft: &ListedDraft) -> Self {
         match draft {
             ListedDraft::Here(draft) => Self::Here(draft.id),
-            ListedDraft::Elsewhere(message) => Self::Elsewhere(message.account.clone(), message.id),
+            ListedDraft::Elsewhere(message, _) => {
+                Self::Elsewhere(message.account.clone(), message.id)
+            }
         }
     }
 }
@@ -34,10 +36,18 @@ impl Session {
                 let letter = self.writing.letter_of(draft.id);
                 letter.is_some_and(goes_by_itself)
             }
-            ListedDraft::Elsewhere(_) => false,
+            ListedDraft::Elsewhere(..) => false,
         };
         let drafts = self.mail.drafts.iter();
         drafts.filter(|draft| !is_leaving(draft)).count()
+    }
+
+    /// False while drafts of a server may be missing in the list.
+    pub fn has_all_drafts(&self) -> bool {
+        self.accounts.iter().all(|account| {
+            let held = self.mail.holdings.get(&account.id);
+            held.is_some_and(|held| held.are_drafts_read)
+        })
     }
 
     /// The highlighted draft; the first one until somebody chose another.
