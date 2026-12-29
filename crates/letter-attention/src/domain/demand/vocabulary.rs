@@ -30,7 +30,7 @@ macro_rules! word_sets {
         /// The single words of one pack.
         #[derive(Debug, Default)]
         pub struct Words {
-            $($name: Arc<Entries>,)*
+            $(pub $name: Arc<Entries>,)*
             more_numbers: Vec<(u32, Arc<Entries>)>,
             weekdays: [Arc<Entries>; 7],
             months: [Arc<Entries>; 12],

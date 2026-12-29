@@ -450,6 +450,7 @@ other = [
   "zoom", "giriş denemesi*",
 ]
 not_needed = [
+  "(gerekmiyor|gerekmez|gerekmemektedir|gerek yok|gerek yoktur|şart değil|zorunlu değil)", "(olmanız|olman|kalmanız|beklemeniz|gelmeniz|yapmanız|olmanıza|kalmanıza|gelmenize) ~ (gerekmiyor|gerekmez|gerekmemektedir|gerek yok|gerek yoktur|şart değil)",
   "(borcunuz|borcun|cezanız|gecikmiş ödemeniz|ödenmemiş faturanız) (yok|yoktur|bulunmamaktadır|bulunmuyor) $",
   "(destek taleb*|talebiniz*|taleb*|ticket*|arıza kayd*) ~~ (çözüldü|çözülmüştür|çözümlen*) ~ (kapatıldı|kapatılmıştır|kapandı|kapanmıştır)",
   "(destek taleb*|talebiniz*|taleb*|ticket*|arıza kayd*|bilet*) (çözüldü ve|çözülerek|çözümlenerek|sonuçlandırılarak|sonuçlandırılmış ve|başarıyla|artık)? (kapatıldı|kapatılmıştır|kapandı|kapanmıştır|kapatılacaktır|kapatıyoruz|kapattık)",

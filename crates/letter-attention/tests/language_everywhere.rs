@@ -1,0 +1,62 @@
+//! The same things said in all 39 languages. Each line of a file is a language
+//! and one invented sentence.
+
+mod language_support;
+
+use language_support::{corpus::labels, deadlines, local, plain, read};
+
+fn sentences(file: &'static str) -> impl Iterator<Item = (&'static str, &'static str)> {
+    file.lines()
+        .map(|line| line.split_once('\t').expect("a language and a sentence"))
+}
+
+/// "On 5 January we read the water meter, you need not be at home."
+#[test]
+fn a_day_on_which_nobody_has_to_do_anything_is_no_deadline() {
+    let mut wrong = Vec::new();
+    for (language, text) in sentences(include_str!("corpus/not_needed.tsv")) {
+        if !deadlines(&read(plain("Info", text))).is_empty() {
+            wrong.push((language, text));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// "Your domain shop.example expires on 5 January", and the same of a licence.
+#[test]
+fn a_domain_and_a_licence_that_run_out_are_a_loss() {
+    // Slovene and Slovak notices this short are taken for a neighbour, and so
+    // is the Finnish one: no pack that knows the words reads them.
+    const NOT_HEARD: [&str; 3] = [
+        "Verkkotunnuksesi",
+        "Vaša licenca poteče",
+        "Vaša licencia vyprší",
+    ];
+    let mut wrong = Vec::new();
+    for (language, text) in sentences(include_str!("corpus/running_out.tsv")) {
+        let facts = read(plain("Info", text));
+        let found = labels(&facts);
+        let is_day = deadlines(&facts).iter().any(|deadline| {
+            let day = local("2027-01-05T00:00");
+            deadline
+                .at
+                .is_some_and(|at| (at - day).num_hours().abs() < 24)
+        });
+        let is_heard = !NOT_HEARD.iter().any(|words| text.starts_with(words));
+        if is_heard && !(found.contains("expires") && is_day) {
+            wrong.push((language, text, found));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+fn since_this_morning_is_no_deadline() {
+    let mut wrong = Vec::new();
+    for (language, text) in sentences(include_str!("corpus/since_morning.tsv")) {
+        if !deadlines(&read(plain("Info", text))).is_empty() {
+            wrong.push((language, text));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}

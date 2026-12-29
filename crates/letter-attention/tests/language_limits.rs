@@ -8,6 +8,14 @@ use language_support::{deadlines, plain, read, sections};
 use letter_attention::{Loss, TextFacts, What, WordRules};
 use letter_core::{Alternative, AlternativeKind, MessageContent, SectionKind};
 
+/// Half a second in the program. Without optimisation the same work takes many
+/// times longer.
+const LONGEST: Duration = if cfg!(debug_assertions) {
+    Duration::from_secs(5)
+} else {
+    Duration::from_millis(500)
+};
+
 fn has_loss(facts: &TextFacts) -> bool {
     facts
         .findings
@@ -68,6 +76,9 @@ fn hostile_text_neither_panics_nor_takes_long() {
         "ваш сервер заблокирован, если ".repeat(3_000),
         "by 9:00-9:00-9:00 noon 1,5 ".repeat(3_000),
         "[](<>)\"'«»".repeat(10_000),
+        "port ".repeat(20_000),
+        "your server ".repeat(8_000),
+        "server je do ".repeat(8_000),
     ];
     for text in texts {
         let mut content = plain(&text, &text);
@@ -77,7 +88,7 @@ fn hostile_text_neither_panics_nor_takes_long() {
         let facts = read(content);
         let taken = started.elapsed();
         let start: String = text.chars().take(20).collect();
-        assert!(taken < Duration::from_secs(5), "{start:?} took {taken:?}");
+        assert!(taken < LONGEST, "{start:?} took {taken:?}");
         assert!(facts.findings.len() <= 400, "{start:?}");
     }
 }

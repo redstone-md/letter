@@ -1,7 +1,8 @@
 //! What a second reader may do with a mail, and what it may not.
 
 use letter_attention::{
-    Act, AlertSort, CaseState, Look, Place, ReasonValue, Rule, SecondOpinion, Standing, Target,
+    Act, AlertCause, AlertSort, CaseState, Look, Place, ReasonValue, Rule, SecondOpinion, Standing,
+    Target,
 };
 use letter_core::{MessageContent, SourceRange, TextPart};
 
@@ -16,7 +17,7 @@ const FLOOD: &str = "The cellar is full of water.";
 const NOTICE: &str = "Unlawful use of this message may lead to prosecution.";
 
 /// Finds every mail important that has something new, and points at its text.
-struct Alarmed;
+struct Alarmed(f32);
 
 impl SecondOpinion for Alarmed {
     fn look(&self, content: &MessageContent, known: &[String]) -> Option<Look> {
@@ -29,14 +30,18 @@ impl SecondOpinion for Alarmed {
             end: content.alternatives.first()?.text.len(),
         };
         Some(Look {
-            weight: 1.0,
+            weight: self.0,
             source,
         })
     }
 }
 
 fn world() -> World {
-    let world = World::new().with_reader(Alarmed);
+    world_with(1.0)
+}
+
+fn world_with(weight: f32) -> World {
+    let world = World::new().with_reader(Alarmed(weight));
     world.knows(MIRA, Standing::Proven, FRIEND);
     world
 }
@@ -54,6 +59,28 @@ fn it_brings_ordinary_mail_into_sight_and_says_why() {
     assert_eq!(alert.sort, AlertSort::Digest, "a guess interrupts nobody");
     let sentence = ReasonValue::Quote(FLOOD.into());
     assert!(says(&placement.reasons, Rule::SecondOpinion, &sentence));
+}
+
+/// "Come at once" in words no list has, from somebody the user writes to.
+#[test]
+fn what_it_is_very_sure_of_does_not_wait_when_a_friend_writes() {
+    let sort_of = |world: &World, mail: &Mail| {
+        let placement = world.deliver(mail);
+        assert_eq!(placement.place, Place::Unclear);
+        let alert = placement.alert.expect("the user hears of it");
+        (alert.sort, alert.cause)
+    };
+    let mail = Mail::new(MIRA, hour(0), "Home", FLOOD);
+    let world = world_with(2.0);
+    let guess = (AlertSort::Collected, AlertCause::Guess);
+    assert_eq!(sort_of(&world, &mail), guess);
+
+    let list = Mail::new(MIRA, hour(1), "Issue 3", FLOOD).bulk();
+    let line = (AlertSort::Digest, AlertCause::Other);
+    assert_eq!(sort_of(&world, &list), line);
+    world.knows(HOST, Standing::Proven, KNOWN);
+    let notice = Mail::new(HOST, hour(2), "Cellar", "It is full of water.");
+    assert_ne!(sort_of(&world, &notice).1, AlertCause::Guess);
 }
 
 #[test]
@@ -114,7 +141,7 @@ fn a_sender_with_a_new_text_each_time_is_read_like_one_without_a_habit() {
         "Parents painted the fence around the garden in green.",
     ];
     let last_place = |texts: &[&str]| {
-        let world = World::new().with_reader(Alarmed);
+        let world = World::new().with_reader(Alarmed(1.0));
         world.knows(SCHOOL, Standing::Proven, KNOWN);
         let days = (1..).map(|day| hour(day * 24)).zip(texts);
         let placed = days.map(|(at, text)| world.deliver(&Mail::new(SCHOOL, at, "News", text)));
@@ -139,4 +166,35 @@ fn it_changes_neither_alerts_nor_cases() {
     let placement = world.deliver(&end);
     assert_eq!(world.case_of(&ticket).state, CaseState::Done);
     assert!(!raises(&placement, Rule::SecondOpinion));
+}
+
+/// A newsletter tells the same of somebody else each time, until it is about
+/// the reader.
+#[test]
+fn news_for_the_reader_in_the_frame_of_a_newsletter_needs_less() {
+    const VILLAGE: &str = "letter@village.example";
+    let place_of = |news: &str| {
+        let world = World::new().with_reader(Alarmed(1.2));
+        world.knows(VILLAGE, Standing::Proven, KNOWN);
+        let issue = |number: i64, news: &str| {
+            let text = format!(
+                "Dear neighbours and friends,\n\nHere is what happened this week.\n\n{news}\n\n\
+                 Notes from the lane is written by volunteers."
+            );
+            let subject = format!("Notes from the lane, issue {number}");
+            world.deliver(&Mail::new(VILLAGE, hour(number * 51), &subject, &text).bulk())
+        };
+        let names = [
+            "Anna", "Olga", "Peter", "Simon", "Clara", "Martin", "Helen", "Victor",
+        ];
+        for (number, name) in (1..).zip(names) {
+            let news = format!("The garden of {name} goes to another family in February.");
+            issue(number, &news);
+        }
+        issue(9, news).place
+    };
+    let others = "The garden of Laura goes to another family in February.";
+    assert_eq!(place_of(others), Place::Ordinary);
+    let mine = "Your garden goes to another family in February.";
+    assert_eq!(place_of(mine), Place::Unclear);
 }

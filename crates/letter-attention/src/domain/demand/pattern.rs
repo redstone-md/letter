@@ -19,7 +19,7 @@ use super::{
 
 mod program;
 
-pub use program::{Program, Reach, Step, WordLists};
+pub use program::{ListId, Program, Reach, Step, WordLists};
 use program::{Writer, single_words};
 
 pub type Sets = BTreeMap<String, Vec<String>>;

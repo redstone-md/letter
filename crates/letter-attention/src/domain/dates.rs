@@ -21,7 +21,7 @@ use self::{
     marks::Marks,
     relative::{Amount, Unit},
 };
-use super::demand::{Hits, Span, Topic, Vocabulary};
+use super::demand::{Entries, Hits, Span, Topic, Vocabulary, Words};
 use crate::model::deadline::DeadlineBasis;
 
 pub use ahead::days_ahead;
@@ -211,6 +211,13 @@ impl<'a> Reader<'a> {
         (first..next).any(is_end).then_some(next)
     }
 
+    /// Whether the word before `at` stands in this list of its own language.
+    fn is_own_lead(&self, at: usize, list: fn(&Words) -> &Entries) -> bool {
+        let text = self.hits.text;
+        let before = at.checked_sub(1);
+        before.is_some_and(|before| self.hits.lexicon.is_own(text, before, list))
+    }
+
     fn span(&self, at: usize, by: Option<usize>) -> Option<(Meaning, usize)> {
         let text = self.hits.text;
         let (amount, next) = relative::amount(text, self.words, at)?;
@@ -221,19 +228,24 @@ impl<'a> Reader<'a> {
         }
         let lead = at.checked_sub(1).and_then(|before| text.word(before));
         // "Overdue by 30 days" and "for 30 days" are no deadlines.
-        if within.is_none() && lead.is_some_and(|word| self.words.not_by.has(word)) {
+        if within.is_none() && self.is_own_lead(at, |words| &words.not_by) {
             return None;
         }
-        if text.word(next).is_some_and(|word| self.words.ago.has(word)) {
+        if self.hits.lexicon.is_own(text, next, |words| &words.ago) {
             return None;
         }
         // "500 Kč za hodinu" is a price, "do týdne" is a span.
-        let is_price = || lead.is_some_and(|word| self.words.price.has(word));
+        let is_price = || self.is_own_lead(at, |words| &words.price);
         if amount.is_implied && (within.is_none() || is_price()) {
             return None;
         }
+        // "Do godziny 18:00" leads to a time.
+        let is_time = |at| time::time_at(text, self.words, at, true).is_some();
+        if amount.is_implied && amount.unit == Unit::Hour && is_time(next) {
+            return None;
+        }
         // "Do dne 5. 1." leads to a date.
-        let leads_to_day = || lead.is_some_and(|word| self.words.leads_to_day.has(word));
+        let leads_to_day = || self.is_own_lead(at, |words| &words.leads_to_day);
         if amount.is_implied && amount.unit == Unit::Day && leads_to_day() {
             return None;
         }

@@ -25,6 +25,7 @@ use crate::{
 };
 
 mod compared;
+mod ends;
 mod sender;
 mod words;
 

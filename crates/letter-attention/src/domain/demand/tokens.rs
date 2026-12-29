@@ -1,23 +1,18 @@
 //! A text as words and sentences, each of which knows its place in the source.
 
-use std::{ops::Range, sync::OnceLock};
+use std::ops::Range;
 
-use super::{
-    elision::parts,
-    fold::fold_into,
-    head::DateOrder,
-    index::{WordIds, WordIndex},
-    lexicon::Lexicon,
-    matcher::Reading,
-};
+use super::{elision::parts, fold::fold_into, head::DateOrder};
 
 mod ends;
+mod memory;
 
 pub use ends::FullStops;
 use ends::{
     address_end, begins_with_month, is_day_and_month, is_greek, is_link, joins, line_ended,
     word_end,
 };
+use memory::Memory;
 
 const LINK: &str = "<link>";
 const MAIL: &str = "<mail>";
@@ -54,8 +49,7 @@ pub struct Text {
     tokens: Vec<Token>,
     sentences: Vec<Range<usize>>,
     open: usize,
-    readings: OnceLock<Vec<Reading>>,
-    ids: OnceLock<WordIds>,
+    memory: Memory,
     order: DateOrder,
 }
 
@@ -98,24 +92,6 @@ impl Text {
 
     pub fn words(&self) -> impl Iterator<Item = &str> {
         (0..self.tokens.len()).map(|index| self.word(index).unwrap_or_default())
-    }
-
-    /// Which words of a list outside the packs every word is; asked for one
-    /// index only.
-    pub fn ids(&self, index: &WordIndex) -> &WordIds {
-        self.ids.get_or_init(|| {
-            let mut ids = WordIds::default();
-            for word in self.words() {
-                ids.push(word, index);
-            }
-            ids
-        })
-    }
-
-    /// Where phrases of each pack may begin. Asked once for each text, always
-    /// with the packs that the text was read for.
-    pub fn readings(&self, lexicon: &Lexicon) -> &[Reading] {
-        self.readings.get_or_init(|| lexicon.read(self))
     }
 
     /// The words that stand on these bytes of the source.

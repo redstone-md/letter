@@ -71,15 +71,13 @@ impl<'a> Hits<'a> {
             .collect();
         let mut demands = lexicon.find_accepted(Topic::Demand, text, |span| {
             !refusals.is_disclaimer(text, span)
-                && !refusals.not_needed.iter().any(|no| no.overlaps(span))
+                && !refusals.is_not_needed(text, span)
+                && !is_denied(lexicon, text, span)
         });
         let offers = sentences_with(lexicon, Topic::Offer, text);
         let mut requests = lexicon.find_accepted(Topic::Request, text, |span| {
             let before = span.first.saturating_sub(1);
-            let is_no = |index| {
-                text.word(index)
-                    .is_some_and(|word| lexicon.vocabulary.no.has(word))
-            };
+            let is_no = |index| lexicon.denies(text, index);
             // "Не могли бы вы" begins with a "not" that asks.
             let is_denied = !is_no(span.first) && (before..=span.last).any(is_no);
             let is_polite = refusals
@@ -131,12 +129,30 @@ impl<'a> Hits<'a> {
 
     /// "Do not reply to this email": a "not" directly before the words.
     pub fn follows_a_no(&self, span: Span) -> bool {
-        let words = &self.lexicon.vocabulary;
         let sentence = self.text.sentence(self.text.sentence_of(span));
         (span.first.saturating_sub(2).max(sentence.start)..span.first)
-            .filter_map(|index| self.text.word(index))
-            .any(|word| words.no.has(word))
+            .any(|index| self.lexicon.denies(self.text, index))
     }
+}
+
+/// "Not obligatory", "is not necessary": a "not" right before the demand, with
+/// at most an "is" between them. "If not, it must be Monday" denies nothing.
+fn is_denied(lexicon: &Lexicon, text: &Text, demand: Span) -> bool {
+    let start = text.sentence(text.sentence_of(demand)).start;
+    let is_helper = |at: usize| {
+        text.word(at)
+            .is_some_and(|word| lexicon.vocabulary.helper.has(word))
+    };
+    let mut before = (start..demand.first).rev();
+    let nearest = before.next();
+    let beside = nearest.filter(|at| is_helper(*at)).and(before.next());
+    let mut places = nearest.into_iter().chain(beside);
+    places.any(|at| lexicon.denies(text, at) && !follows_an_if(lexicon, text, at))
+}
+
+fn follows_an_if(lexicon: &Lexicon, text: &Text, at: usize) -> bool {
+    let conditions = lexicon.find(Topic::Condition, text);
+    conditions.iter().any(|word| word.last + 1 == at)
 }
 
 /// "They expire next month, and auto-renew is on." An expiry is then no loss,
@@ -147,8 +163,7 @@ fn renews_itself(lexicon: &Lexicon, text: &Text) -> bool {
         let before = sentence.start..words.first;
         // "Auto-renewal is not on", "läuft weiter ... nicht".
         let has_no = (sentence.start..sentence.end.min(words.last + 1 + BEHIND))
-            .filter_map(|index| text.word(index))
-            .any(|word| lexicon.vocabulary.no.has(word));
+            .any(|index| lexicon.denies(text, index));
         let conditions = lexicon.find(Topic::Condition, text);
         !has_no && !conditions.iter().any(|word| before.contains(&word.first))
     })

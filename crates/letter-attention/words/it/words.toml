@@ -269,6 +269,7 @@ other = [
   "cookie", "newsletter", "bando", "discussione", "conversazione", "bot", "firewall", "pubblicità", "email sospett<o>", "spam", "pacco", "pacchi",
 ]
 not_needed = [
+  "non (è|e|sarà) (necessario|obbligatorio|indispensabile) ~", "non (deve|devi|dovete) essere (in|a) casa",
   "(terminato|terminata|completato|completata|concluso|conclusa|finito|finita) (senza errori|con successo|correttamente|regolarmente)",
   "{do} ~ in ~ (minuti|minuto|secondi)", "(compromess<o>|fallit<o>|respint<o>|bloccat<o>|rilevat<o>|insolut<o>|scadut<o>|errori) (0|zero|nessun*)",
   "per (disdire|annullare|cancellare|recedere|cancellarti|disattivare|modificare|chiudere|spostare) ~~ (chiam*|clicc*|contatt*|scriv*|accedi|acceda|vai|vada|sufficiente|basta|telefon*|invi<are>|visit*)",

@@ -10,7 +10,7 @@ use super::{
     pack::Pack,
     tokens::{FullStops, Span, Text},
     topic::Topic,
-    vocabulary::Vocabulary,
+    vocabulary::{Entries, Vocabulary, Words},
 };
 use crate::{domain::language::Heard, model::language::Language};
 
@@ -87,7 +87,28 @@ impl Lexicon {
 
     /// Every place where one of the phrases stands, from left to right.
     pub fn find(&self, topic: Topic, text: &Text) -> Vec<Span> {
-        self.find_accepted(topic, text, |_| true)
+        let find = || self.find_accepted(topic, text, |_| true);
+        text.found(topic, find).to_vec()
+    }
+
+    /// Whether a word stands in this list of a language that its sentence may be
+    /// in. "Be" denies in Lithuanian, and "do" makes a price in Portuguese.
+    pub fn is_own(&self, text: &Text, at: usize, list: fn(&Words) -> &Entries) -> bool {
+        let (Some(word), Some(token)) = (text.word(at), text.tokens().get(at)) else {
+            return false;
+        };
+        let known = |reading: &Reading| reading.known(token.sentence);
+        let readings = text.readings(self);
+        let most = readings.iter().map(known).max().unwrap_or_default();
+        let mut packs = self.packs.iter().zip(readings);
+        packs.any(|(pack, reading)| known(reading) >= most && list(&pack.words).has(word))
+    }
+
+    /// Whether a word is a "not".
+    pub fn denies(&self, text: &Text, at: usize) -> bool {
+        text.word(at)
+            .is_some_and(|word| self.vocabulary.no.has(word))
+            && self.is_own(text, at, |words| &words.no)
     }
 
     /// As `find`, but a refused place hides neither a shorter phrase at the same
@@ -161,6 +182,12 @@ impl Lexicon {
         accepts: impl Fn(Span) -> bool,
         mut visit: impl FnMut(Span) -> bool,
     ) {
+        // "As you asked, we closed it", but not "as you asked, we looked at it,
+        // and it will be closed".
+        let is_near = |span: Span| {
+            let comma = |at: &usize| text.word(*at) == Some(",");
+            topic != Topic::AsAsked || (span.first..=span.last).filter(comma).count() < 2
+        };
         let most = |sentence: usize| {
             let known = text.readings(self).iter();
             known.map(|reading| reading.known(sentence)).max()
@@ -193,7 +220,7 @@ impl Lexicon {
                     continue;
                 }
                 let phrases = here.iter().map(|(_, phrase)| *phrase);
-                let accepts = |span| accepts(span);
+                let accepts = |span| is_near(span) && accepts(span);
                 let hit =
                     pack.matcher
                         .at((topic, first), text, reading, phrases, accepts, &mut open);

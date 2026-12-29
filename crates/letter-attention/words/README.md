@@ -7,6 +7,10 @@ One folder for each language, named by its ISO 639-1 code:
 - `words.toml` holds what the rules look for. Letter prepares it when the first
   mail needs it.
 
+Two files belong to no pack. `states.toml` tells the start of a fault from its end, in
+English, Russian, Ukrainian and Czech. `reader.toml` holds the words that address the
+reader ("your", "du") in all 39 languages, for news in a newsletter.
+
 No pack refers to another one, and none needs a change in Rust. German
 (`de/`) is the example to follow; English (`en/`) has the longest lists.
 
@@ -160,7 +164,7 @@ What takes a warning back.
 
 | List | Finds |
 |---|---|
-| `not_needed` | "you do not have to", "no action required", "you can cancel any time" |
+| `not_needed` | "you do not have to", "you need not", "no action required", "you can cancel any time". It takes back the demand behind it, up to the next comma |
 | `offer` | help lines and advertising: "if you have questions, write to us", "buy now" |
 | `service_question` | questions nobody answers: "Any questions?", "Forgot your password?" |
 | `disclaimer` | small print. Takes back the whole sentence |

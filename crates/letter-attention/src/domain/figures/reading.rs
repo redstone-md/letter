@@ -1,9 +1,10 @@
-//! Finds the numbers that are values. Dates, times, addresses, years and
-//! references are none and are left out by their form.
+//! Finds the numbers that are values, and times of the day. Dates, addresses,
+//! years and references are none and are left out by their form.
 
 use letter_core::{Alternative, SectionKind, SourceRange};
 use sha2::{Digest, Sha256};
 
+use super::units::{is_money, is_unit};
 use crate::model::figure::{Figure, FoundFigure};
 
 /// Of a long text only the beginning is searched.
@@ -15,6 +16,8 @@ const GROUP: usize = 3;
 const DECIMALS: usize = 3;
 /// Keeps "1 962" from looking like a year.
 const BETWEEN_GROUPS: char = '\u{a0}';
+/// A time of the day is so much more than its minutes. No other value is.
+pub(super) const TIMES: i64 = 1_000_000_000_000;
 /// Four bare digits between these are a year more often than a value, and the
 /// year of a footer changes once for every sender.
 const YEARS: std::ops::RangeInclusive<&str> = "1900"..="2100";
@@ -65,18 +68,37 @@ fn of_line(line: &str) -> Vec<(Figure, usize, usize)> {
             number.push_str(words[at].1);
             at += 1;
         }
-        let Some((value, unit)) = value(&number) else {
+        if is_bare_year(&number) && !is_counted(&words, first, at) {
+            continue;
+        }
+        let Some((value, unit)) = time(&number).or_else(|| value(&number)) else {
             continue;
         };
-        let before = first.checked_sub(1).and_then(|at| words.get(at));
-        let after = words.get(at).filter(|_| unit.is_empty());
-        let before = before.map_or(String::new(), |(_, word)| name(word));
-        let unit = after.map_or(unit, |(_, word)| name(word));
+        let has_own_unit = !unit.is_empty();
+        let mut label = first.checked_sub(1);
+        let mut after = words.get(at).filter(|_| unit.is_empty());
+        let mut unit = after.map_or(unit, |(_, word)| name(word));
+        // "Total: EUR 500 Lipa" and "Total: 500 EUR" are one place.
+        let is_leading = |at: &usize| {
+            let is_taken = at
+                .checked_sub(1)
+                .is_some_and(|at| words[at].1.contains(|sign: char| sign.is_ascii_digit()));
+            is_unit(words[*at].1) && !is_taken
+        };
+        if let Some(leading) = label.filter(is_leading).filter(|_| !has_own_unit) {
+            unit = name(words[leading].1);
+            label = leading.checked_sub(1);
+            after = None;
+        }
+        let mut before = label.map_or(String::new(), |at| name(words[at].1));
+        if before.is_empty() && unit.is_empty() {
+            before = signs_beside(&words, first, at);
+        }
         if before.is_empty() && unit.is_empty() {
             continue;
         }
         let place = digest(&format!("{before} # {unit}"));
-        let from = words[first.saturating_sub(1)].0;
+        let from = words[label.unwrap_or(first.saturating_sub(1))].0;
         let (last, word) = words[if after.is_some() { at } else { at - 1 }];
         found.push((Figure { place, value }, from, last + word.len()));
     }
@@ -125,30 +147,70 @@ fn is_group(word: &str) -> bool {
     digits == GROUP && !rest.contains([':', '/', '-']) && !rest.starts_with(char::is_alphabetic)
 }
 
+/// "2026" and "$2026" are both bare here, "2026GB" is not.
+fn is_bare_year(word: &str) -> bool {
+    let digits = word.trim_matches(|sign: char| !sign.is_alphanumeric());
+    digits.len() == 4 && YEARS.contains(&digits)
+}
+
+/// Whether four digits are a value and no year: "2026 EUR", "$2026", "Files:
+/// 1950". Never in the line of a copyright.
+fn is_counted(words: &[Word<'_>], at: usize, next: usize) -> bool {
+    let is_copyright = |(_, word): &Word<'_>| {
+        word.contains('©') || ["(c)", "copyright"].contains(&word.to_lowercase().as_str())
+    };
+    if words.iter().any(is_copyright) {
+        return false;
+    }
+    let before = at.checked_sub(1).map(|at| words[at].1);
+    let after = words.get(next).map(|(_, word)| *word);
+    let is_labelled = before.is_some_and(|word| word.ends_with(':')) && after.is_none();
+    is_labelled
+        || words[at].1.contains(is_money)
+        || before.is_some_and(is_unit)
+        || after.is_some_and(is_unit)
+}
+
+/// "₴" of "2 400 ₴", where no word names the place.
+fn signs_beside(words: &[Word<'_>], first: usize, next: usize) -> String {
+    let beside = first.saturating_sub(1)..words.len().min(next + 1);
+    let signs = words[beside].iter().flat_map(|(_, word)| word.chars());
+    signs.filter(|sign| is_money(*sign)).take(1).collect()
+}
+
+/// "08:52" in minutes, above all values.
+fn time(word: &str) -> Option<(i64, String)> {
+    let word = word.trim_matches(['(', ')', '[', ']', ',', ';', '.', '!', '?']);
+    let (hour, minute) = word.split_once(':')?;
+    let part = |digits: &str, most: i64| {
+        let is_short = (1..=2).contains(&digits.len());
+        let number: i64 = digits.parse().ok().filter(|_| is_short)?;
+        (0..=most).contains(&number).then_some(number)
+    };
+    let minutes = part(hour, 23)? * 60 + part(minute, 59).filter(|_| minute.len() == 2)?;
+    Some((TIMES + minutes, String::new()))
+}
+
 /// The value in thousandths and the unit that is grown together with it.
 /// Nothing for a date, a time, an address or a reference.
 fn value(word: &str) -> Option<(i64, String)> {
-    let word = word.trim_matches([
-        '(', ')', '[', ']', '"', ';', '!', '?', '€', '$', '£', '~', '+',
-    ]);
-    let (sign, word) = match word.strip_prefix(['-', '−']) {
+    let is_around = |sign: char| "()[]\";!?~+".contains(sign) || is_money(sign);
+    let word = word.trim_matches(is_around);
+    let (sign, word) = match word.strip_prefix(['-', '−', '–']) {
         Some(rest) => (-1, rest),
         None => (1, word),
     };
-    let word = word.trim_start_matches(['€', '$', '£']);
+    let word = word.trim_start_matches(is_money);
     let is_number = |sign: char| {
         sign.is_ascii_digit() || ".,'\u{202f}".contains(sign) || sign == BETWEEN_GROUPS
     };
     let end = word.find(|sign| !is_number(sign)).unwrap_or(word.len());
     let (number, unit) = word.split_at(end);
-    let is_unit = |sign: char| sign.is_alphabetic() || "%°€$£.,:".contains(sign);
+    let is_unit = |sign: char| sign.is_alphabetic() || "%°.,:".contains(sign) || is_money(sign);
     if !unit.chars().all(is_unit) || !number.starts_with(|sign: char| sign.is_ascii_digit()) {
         return None;
     }
     let number = number.trim_end_matches(|sign: char| !sign.is_ascii_digit());
-    if unit.is_empty() && number.len() == 4 && YEARS.contains(&number) {
-        return None;
-    }
     let parts: Vec<&str> = number.split(|sign: char| !sign.is_ascii_digit()).collect();
     let digits: usize = parts.iter().map(|part| part.len()).sum();
     let (last, whole) = parts.split_last()?;
@@ -193,7 +255,15 @@ mod tests {
             ("Files: 1 962 changed", vec![1_962_000]),
             ("Kwota: 4 890,00 PLN", vec![4_890_000]),
             ("Disk: 199GB (75%)", vec![199_000, 75_000]),
-            ("From 11.12.2026 09:15, 192.0.2.7", vec![]),
+            ("Bezahlt: 640,00 ₴", vec![640_000]),
+            ("Stored: 1950 GB", vec![1_950_000]),
+            ("Files: 2031", vec![2_031_000]),
+            ("Total: $2050", vec![2_050_000]),
+            ("Freezer: –18 °C", vec![-18_000]),
+            ("Departure 08:52", vec![TIMES + 532]),
+            ("From 11.12.2026, 192.0.2.7", vec![]),
+            ("Since 1950 we have baked bread", vec![]),
+            ("© 2026 EUR Ltd", vec![]),
             ("Ticket #826 of 2026-11-12, BX-7215", vec![]),
             ("© 2026 Tide Ltd", vec![]),
         ] {
@@ -206,6 +276,7 @@ mod tests {
     fn a_place_is_named_by_the_words_beside_it() {
         assert_eq!(places("Größe: 41 GB"), places("Größe: 0 GB"));
         assert_ne!(places("Größe: 41 GB"), places("Fehler: 41"));
+        assert_eq!(places("Total: EUR 41 Lipa"), places("Total: 900 EUR"));
         assert_eq!(
             places("Paid 210 Kč to Lipa, balance 9 100 Kč"),
             places("Paid 184 000 Kč to Market One Ltd, balance 212 Kč"),

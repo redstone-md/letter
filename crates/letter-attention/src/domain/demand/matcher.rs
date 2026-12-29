@@ -4,6 +4,7 @@ use std::collections::HashSet;
 
 use super::{
     index::{WordId, WordIds, WordIndex},
+    near::{Near, narrow},
     pattern::{Program, Step, WordLists},
     tokens::{Span, Text},
     topic::Topic,
@@ -87,12 +88,25 @@ impl Matcher {
     pub fn read(&self, text: &Text) -> Reading {
         let mut reading = Reading::default();
         reading.places.resize_with(Topic::COUNT, Vec::new);
-        for (token, word) in (0u32..).zip(text.words()) {
+        for word in text.words() {
             reading.ids.push(word, &self.index);
-            for id in reading.ids.of(token as usize) {
-                let known = self.beginnings.get(*id as usize);
-                for beginning in known.into_iter().flatten() {
-                    reading.places[beginning.topic as usize].push((token, beginning.phrase));
+        }
+        for sentence in (0..text.sentences()).map(|index| text.sentence(index)) {
+            let mut near = Near::new(&self.lists, sentence.clone());
+            for token in sentence {
+                if text.is_repeat(token) {
+                    continue;
+                }
+                for id in reading.ids.of(token) {
+                    let known = self.beginnings.get(*id as usize);
+                    for beginning in known.into_iter().flatten() {
+                        let topic = beginning.topic as usize;
+                        let program = &self.phrases[topic][beginning.phrase as usize];
+                        if near.has_all(program, token, &reading.ids) {
+                            let place = (narrow(token), beginning.phrase);
+                            reading.places[topic].push(place);
+                        }
+                    }
                 }
             }
         }
@@ -195,17 +209,32 @@ impl Run<'_> {
         first: usize,
         open: &mut Vec<(u32, u32)>,
     ) -> Option<usize> {
+        if self.text.is_worn_out() {
+            return None;
+        }
+        let mut patience = PATIENCE;
+        let end = self.follow(steps, first, open, &mut patience);
+        self.text.count_steps(PATIENCE - patience);
+        end
+    }
+
+    fn follow(
+        &self,
+        steps: &[Step],
+        first: usize,
+        open: &mut Vec<(u32, u32)>,
+        patience: &mut usize,
+    ) -> Option<usize> {
         open.clear();
         open.push((0, u32::try_from(first).ok()?));
-        let mut patience = PATIENCE;
         let mut tried = HashSet::new();
         while let Some((mut step, start)) = open.pop() {
-            if patience < PATIENCE - PLENTY && !tried.insert((step, start)) {
+            if *patience < PATIENCE - PLENTY && !tried.insert((step, start)) {
                 continue;
             }
             let mut at = start as usize;
             loop {
-                patience = patience.checked_sub(1)?;
+                *patience = patience.checked_sub(1)?;
                 let is_inside = at < self.sentence.end;
                 match steps[step as usize] {
                     Step::Words(list) if is_inside && self.lists.holds(list, self.ids.of(at)) => {

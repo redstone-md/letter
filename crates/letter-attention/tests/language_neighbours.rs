@@ -55,6 +55,22 @@ fn an_unpaid_bill_is_no_bill_that_is_paid() {
     }
 }
 
+/// "Be" is "without" in Lithuanian, and "do" makes a price in Galician.
+#[test]
+fn a_word_of_one_language_takes_nothing_back_in_a_sentence_of_another() {
+    let threat = "Your server will be suspended on 5 January 2027.";
+    let found = counted(&format!(
+        "Jūsų serveris yra be apsaugos ir be kopijų, jis yra senas.\n\n{threat}"
+    ));
+    let is_loss = |found: &Finding| found.what == What::Loss(Loss::Suspended);
+    assert!(found.iter().any(is_loss), "{found:?}");
+
+    let week = "Prosím pošlete podklady do týdne.";
+    let beside = "Grazas, ata logo, o contrato non está listo e a casa é nosa.";
+    assert_eq!(days(&format!("{week}\n\n{beside}")), days(week));
+    assert_eq!(days(week).len(), 1);
+}
+
 #[test]
 fn half_hours_are_read_as_each_language_counts_them() {
     let half_past_four = Some(local("2026-12-29T16:30"));

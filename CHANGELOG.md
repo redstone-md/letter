@@ -55,4 +55,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   English, Russian, Ukrainian and Czech may ordinary mail leave Unclear; in the other 35 it
   stays there, because their word lists miss important mail in unusual words, unless a known
   sender wrote the same before or the second opinion sees nothing in a mail written by hand.
+- When a person you know writes something that only the second opinion finds important, and
+  it is very sure, you hear of it within ten minutes, at most twice a day.
+- A train at 05:52 instead of 08:52, a freezer that thaws and "2100 GB" count as unusual
+  numbers.
+- News for you in the usual frame of a newsletter reaches Unclear sooner.
+- The notice that a fault is over is ordinary mail and no longer asks for a decision.
+- "You need not be home on 5 January" is no date to keep, in all languages. A legal footer
+  neither raises an alert nor hides a loss beside it.
 - Demo with sample mail, `letter --demo`.

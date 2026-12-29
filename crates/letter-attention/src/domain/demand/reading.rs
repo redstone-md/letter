@@ -28,7 +28,7 @@ use crate::{
         dates::Clock,
         language::{Heard, Listener},
         mask,
-        place::{code, kind},
+        place::{code, kind, reader},
         question::questions,
         structure,
     },
@@ -64,6 +64,7 @@ impl WordRules {
     pub fn with_packs(packs: Arc<Packs>) -> Self {
         code::prepare();
         kind::prepare();
+        reader::prepare();
         reports::prepare();
         mask::prepare();
         structure::prepare();
@@ -178,7 +179,9 @@ impl Reading<'_> {
             *loss != Loss::Expires || !far.iter().any(|end| is_same(end.words))
         });
         let mut found = Found::new(zone);
-        for words in withdrawn {
+        // Nobody knows what else stands in it, so the mail stays in sight.
+        let worn_out = text.is_worn_out().then_some(Span { first: 0, last: 0 });
+        for words in withdrawn.into_iter().chain(worn_out) {
             found.add(What::Withdrawn, words);
         }
         for (loss, words) in &hits.losses {

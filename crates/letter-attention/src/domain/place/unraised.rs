@@ -120,6 +120,11 @@ pub(super) fn ordinary(context: &Context) -> Option<Decided> {
     if context.unusual.is_some() {
         return None;
     }
+    if context.reports_an_end() {
+        let known = fact(Rule::Ordinary, ReasonValue::KnownOrganisation);
+        let asks_nothing = fact(Rule::Ordinary, ReasonValue::AsksNothing);
+        return Some(Decided::plain(Place::Ordinary, vec![known, asks_nothing]));
+    }
     if let Some(sent_at) = facts.answers {
         // R1: an answer that asks for nothing is ordinary mail.
         let mut reasons = vec![fact(Rule::Ordinary, ReasonValue::AnswerTo(sent_at))];

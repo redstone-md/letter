@@ -5,9 +5,11 @@
 //! compared with himself, so this holds in every language.
 
 mod reading;
+mod units;
 
 pub(crate) use reading::{figures, words_of};
 
+use self::reading::TIMES;
 use crate::model::figure::{Figure, FoundFigure};
 
 /// Fewer values show nothing usual.
@@ -34,6 +36,9 @@ const PART: i64 = 4;
 /// "3 errors" after "1 error" is within the usual, in thousandths.
 const SMALL: i64 = 2_000;
 const ONE: i64 = 1_000;
+/// A time is far from the usual one only beyond this many minutes.
+const HOUR: i64 = 60;
+const DAY: i64 = 24 * HOUR;
 
 /// The first figure that is far from the values its place had in earlier mail.
 pub(crate) fn odd_one<'f>(
@@ -52,6 +57,9 @@ pub(crate) fn odd_one<'f>(
 
 fn is_far(value: i64, mut values: Vec<i64>) -> bool {
     values.sort_unstable();
+    if value >= TIMES {
+        return is_far_time(value, &values);
+    }
     if values.len() < ENOUGH {
         return is_far_from_few(value, &values);
     }
@@ -63,8 +71,12 @@ fn is_far(value: i64, mut values: Vec<i64>) -> bool {
     let (Some(&least), Some(&most)) = (usual.first(), usual.last()) else {
         return false;
     };
+    let changes = most - least;
     if least < 0 {
-        return false;
+        // Below zero "four times as much" says nothing.
+        let jump = (value - most).max(least - value);
+        let size = least.abs().max(most.abs());
+        return jump > SMALL && jump > changes.saturating_mul(STEPS) && jump >= size / PART;
     }
     if value < 0 || (value == 0 && least > 0) {
         return true;
@@ -78,9 +90,26 @@ fn is_far(value: i64, mut values: Vec<i64>) -> bool {
         return false;
     }
     let is_unlike = value > most.saturating_mul(FAR) || value.saturating_mul(FAR) < least;
-    let changes = most - least;
     let is_leap = jump > changes.saturating_mul(STEPS) && jump >= from / PART;
     is_unlike || is_leap
+}
+
+/// A train that always left at 8:52 and now leaves at 5:52. What comes at
+/// another time each day has no usual one.
+fn is_far_time(value: i64, sorted: &[i64]) -> bool {
+    let (Some(&least), Some(&most)) = (sorted.first(), sorted.last()) else {
+        return false;
+    };
+    if sorted.len() < ENOUGH || least < TIMES {
+        return false;
+    }
+    let away = |other: i64| {
+        let minutes = (value - other).abs();
+        minutes.min(DAY - minutes)
+    };
+    let jump = away(least).min(away(most));
+    let is_between = (least..=most).contains(&value);
+    !is_between && jump > HOUR && jump > (most - least).saturating_mul(STEPS)
 }
 
 fn is_far_from_few(value: i64, sorted: &[i64]) -> bool {
@@ -109,6 +138,20 @@ mod tests {
         assert!(!is_far(3_000, vec![0, 1_000, 0, 0, 1_000]), "few errors");
         assert!(is_far(-5_000, vec![90_000; 6]));
         assert!(!is_far(-5_000, vec![-9_000, 90_000, 1, 2, 3, 4]));
+    }
+
+    #[test]
+    fn values_below_zero_and_times_have_a_usual_range_too() {
+        let freezer = [-18, -19, -18, -17, -18, -18].map(|it| it * 1_000);
+        assert!(is_far(4_000, freezer.to_vec()));
+        assert!(!is_far(-20_000, freezer.to_vec()));
+        let train = vec![TIMES + 532; 6];
+        assert!(is_far(TIMES + 352, train.clone()));
+        assert!(!is_far(TIMES + 540, train));
+        let midnight = vec![TIMES + 5; 6];
+        assert!(!is_far(TIMES + DAY - 10, midnight));
+        let any_time = [60, 400, 900, 1_300, 700].map(|it| TIMES + it);
+        assert!(!is_far(TIMES + 10, any_time.to_vec()));
     }
 
     #[test]

@@ -107,6 +107,11 @@ pub(super) fn for_digest(context: &Context) -> AlertRequest {
     request(context, AlertSort::Digest, AlertCause::Other, Same::Mail)
 }
 
+/// Nobody but the small reader saw something in the mail.
+pub(super) fn for_guess(context: &Context) -> AlertRequest {
+    request(context, AlertSort::Collected, AlertCause::Guess, Same::Mail)
+}
+
 /// A one-time code is worth nothing in the next digest.
 pub(super) fn for_code(context: &Context, place: Place) -> Option<AlertRequest> {
     let is_shown = !matches!(place, Place::Spam | Place::Quiet) && !context.is_in_spam_folder();

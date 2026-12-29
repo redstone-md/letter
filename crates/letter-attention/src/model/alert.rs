@@ -55,6 +55,9 @@ pub enum AlertCause {
     PinnedPerson,
     SendingFailed,
     Code,
+    /// Only the small reader saw something, in the mail of a person the user
+    /// has written to.
+    Guess,
     /// The rest of Needs me and Unclear.
     Other,
 }

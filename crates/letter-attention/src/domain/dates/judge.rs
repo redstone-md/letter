@@ -48,6 +48,10 @@ impl Reader<'_> {
         if (is_today || is_implied) && context.is_called_off(words) {
             return None;
         }
+        // "Desde esta mañana": the word for the morning also means tomorrow.
+        if lead == Lead::Ends && context.is_within_called_off(words) {
+            return None;
+        }
         let is_dated = |is_exact: bool| !is_exact && self.clock.is_uncertain;
         let (at, other_reading, basis, is_uncertain) = match meaning {
             Meaning::Span(amount) => {

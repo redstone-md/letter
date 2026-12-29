@@ -58,7 +58,7 @@ trouble = [
 ]
 normal = [
   "{is} (back)? (up|online|reachable|operational|accessible|responding)", "back online", "back in (service|operation)",
-  "{place} (up|online)", ": (up|online)", "up again", "(available|reachable|online|responding|working|accessible) again",
+  "{place} (up|online)", ": (up|online)", "up again", "(available|reachable|online|responding|working|accessible|answers|answering|responds|works) again",
   "(again|back) available", "outage ~ {over}",
   "(service|services|access|connection|connectivity) ~ (restored|recovered)",
   "(снова|опять|вновь) (доступ*|отвечает|отвечают|работает|работают|в сети|онлайн)", "(доступ*|отвечает|работает) (снова|опять)",
@@ -71,7 +71,7 @@ normal = [
   "(spojení|provoz|přístup|služba|server) ~ obnoven*", "(výpadek|porucha) ~ {over_cs}",
 ]
 about = [
-  "{place}", "servers", "hosts", "outage", "uptime", "connection", "network",
+  "{place}", "servers", "hosts", "outage", "uptime", "connection", "network", "incident*", "инцидент*", "інцидент*",
   "сервер*", "сайт*", "узел", "узла", "хост*", "связь", "связи", "сеть", "сбой", "авария",
   "вузол", "звязок", "мережа", "збій", "аварія", "аварію", "сервіс*", "сервис*",
   "web*", "služb*", "síť", "výpadek", "porucha", "spojení",
@@ -168,6 +168,7 @@ turn = ["but", "however", "although", "though", "again", "still", "yet", "except
 # A trouble that is told looking back, or words of another matter.
 aside = [
   "(was|were) (down|offline|unreachable|unavailable|unresponsive|not (reachable|responding|available|accessible))", "had been down", "downtime",
+  "during the (incident|outage) ~ (timeout|timed out|refused|unavailable|unreachable|failed|failure|error)",
   "(был|была|было|были) ~ (недоступ*|не отвечал*|не работал*)", "(був|була|було|були) ~ (недоступ*|не відповіда*|не працюва*)",
   "(byl|byla|bylo|byly) ~ (nedostupn*|mimo provoz)",
   "failed (login|logins|log in|sign in|sign ins|password|payment|payments|delivery|attempt|attempts)", "(login|sign in|payment|delivery|password) ~ failed",

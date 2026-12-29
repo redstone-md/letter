@@ -17,12 +17,22 @@ which knows neither the screen nor the network. Русская версия:
 4. **Your decisions** about a text, a sender or a newsletter.
 5. **The second opinion**, for mail that all of this would put into other mail.
 
+Only the first two may open a case. Numbers, addresses and the second opinion can bring a
+mail to Unclear and into the next digest. They never touch Needs me, Quiet, Spam or a
+case.
+
 In 35 languages the lists are too short to clear a mail, see
 [below](#languages-with-a-partial-word-list).
 
-Only the first two may open a case or interrupt you. Numbers, addresses and the second
-opinion can bring a mail to Unclear and into the next digest, no further. They
-never touch Needs me, Quiet, Spam or a case.
+There is one exception. When a person you have written to sends a mail in which only the second
+opinion sees something, and it is very sure (weight 2.0 or more), the mail does not wait
+for the digest: within ten minutes you see its sentence. It is still a guess, so this
+happens at most twice a day, never for mail to many, and not on a day that already
+had five notices.
+
+A notice that a fault is over, from a monitor you know and in one of the four languages with
+a full pack, is other mail and no news to decide on. A loss, a date or a request beside it
+still counts.
 
 ## Unusual numbers
 
@@ -36,12 +46,18 @@ It is unusual when at least 5 values are known for its place and it is
   the value it leaves, or
 - zero or below zero for the first time.
 
+Values below zero, such as a freezer, are only compared by the leap. A time is
+unusual when at least 5 earlier ones stood close together and it is more than an hour and
+3 times their difference away: the train that leaves at 05:52 instead of 08:52.
+Four digits between 1900 and 2100 are a year, unless a unit or a sign of money stands
+beside them or they stand alone behind a colon, and never in the line of a copyright.
+
 A monthly report has fewer values for a long time. Two to four are enough when the
 greatest is at most twice the least: then a value is unusual that is more than 8 times
 above them, or less than an eighth of at least 10.
 
 From 12 values on, the smallest and the largest do not count, so one bad night
-does not hide the next. Dates, times, addresses, years and references are no
+does not hide the next. Dates, addresses, years and references are no
 values, and offers are not compared, since prices differ each time. The row says "unusual number" with the words
 around it. "Stay visible" for the sender or the text does not hide such a mail,
 because you said it about the usual ones. Neither does a text you made quiet; only a
@@ -142,9 +158,8 @@ little more.
 
 ## What it can miss
 
-- Four digits between 1900 and 2100 are read as a year, also before a unit, so a leap
-  to 2,100 is seen only when it is written with a separator.
-- Values below zero, such as a freezer that thaws, are not compared.
+- Four digits between 1900 and 2100 are read as a year, unless a unit, a sign of money
+  or a label with a colon says otherwise.
 - News in very plain words: "From January it will be 24,000." without the word
   rent, "The house is sold."
 - News inside a newsletter, when it is one sentence among many.
@@ -154,8 +169,7 @@ little more.
   is not unusual tells it apart.
 
 The first mails of a sender with a long legal notice may stand in Unclear without
-need. A legal notice that asks to tell the sender "at once" is still taken for a
-demand by the word lists.
+need.
 
 ## Making the table again
 

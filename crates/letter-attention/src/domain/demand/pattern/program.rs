@@ -25,6 +25,11 @@ pub enum Step {
 #[derive(Debug, Default)]
 pub struct Program {
     pub steps: Box<[Step]>,
+    /// Lists of which every way through the phrase takes a word. Where one is
+    /// missing nothing has to be tried.
+    pub needs: Box<[ListId]>,
+    /// Words that the longest way takes.
+    pub longest: usize,
 }
 
 pub type ListId = u32;
@@ -90,6 +95,9 @@ pub(super) struct Writer<'a> {
     pauses: ListId,
     /// Where a gap stops; `None` when it may pass every word.
     ends: Option<ListId>,
+    needs: Vec<ListId>,
+    /// Whatever is written now stands on every way.
+    is_certain: bool,
 }
 
 impl<'a> Writer<'a> {
@@ -114,13 +122,19 @@ impl<'a> Writer<'a> {
             lists,
             pauses,
             ends,
+            needs: Vec::new(),
+            is_certain: true,
         }
     }
 
     pub(super) fn finish(mut self) -> Program {
         self.steps.push(Step::Done);
+        self.needs.sort_unstable();
+        self.needs.dedup();
         Program {
+            longest: longest(&self.steps),
             steps: self.steps.into_boxed_slice(),
+            needs: self.needs.into_boxed_slice(),
         }
     }
 
@@ -166,7 +180,17 @@ impl<'a> Writer<'a> {
 
     fn words(&mut self, words: Vec<WordId>) {
         let list = self.lists.number(words);
+        if self.is_certain {
+            self.needs.push(list);
+        }
         self.steps.push(Step::Words(list));
+    }
+
+    /// Writes what only some ways go through.
+    fn on_some_ways(&mut self, write: impl FnOnce(&mut Self)) {
+        let was_certain = std::mem::replace(&mut self.is_certain, false);
+        write(self);
+        self.is_certain = was_certain;
     }
 
     /// Single words become one step, however many there are. Longer ways are
@@ -179,6 +203,14 @@ impl<'a> Writer<'a> {
                 longer.push(way);
             }
         }
+        if let ([way], true) = (longer.as_slice(), words.is_empty()) {
+            self.write(way);
+            return;
+        }
+        self.on_some_ways(|writer| writer.ways(&longer, words));
+    }
+
+    fn ways(&mut self, longer: &[&[Part]], words: Vec<WordId>) {
         let mut ends = Vec::new();
         for (index, way) in longer.iter().enumerate() {
             let is_last = words.is_empty() && index + 1 == longer.len();
@@ -205,13 +237,30 @@ impl<'a> Writer<'a> {
     fn optional(&mut self, write: impl FnOnce(&mut Self)) {
         let fork = self.steps.len();
         self.steps.push(Step::Fork(0, 0));
-        write(self);
+        self.on_some_ways(write);
         self.steps[fork] = Step::Fork(narrow(fork) + 1, self.here());
     }
 
     fn here(&self) -> u32 {
         narrow(self.steps.len())
     }
+}
+
+/// Every step leads forward, so the steps behind one are known before it.
+fn longest(steps: &[Step]) -> usize {
+    let mut words = vec![0; steps.len()];
+    for (at, step) in steps.iter().enumerate().rev() {
+        let behind = |step: u32| words.get(step as usize).copied().unwrap_or_default();
+        let next = narrow(at + 1);
+        words[at] = match *step {
+            Step::Words(_) | Step::Any | Step::Except(_) => behind(next) + 1,
+            Step::SentenceStart | Step::SentenceEnd => behind(next),
+            Step::Fork(one, other) => behind(one).max(behind(other)),
+            Step::Jump(target) => behind(target),
+            Step::Done => 0,
+        };
+    }
+    words.first().copied().unwrap_or_default()
 }
 
 /// Programs and lists are parts of one pack; the compiler refuses any that

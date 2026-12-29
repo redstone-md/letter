@@ -483,6 +483,7 @@ other = [
   "tirg<n>", "nodarbīb<n>", "pulciņ<n>", "treniņ<n>", "izstād<n>", "zoom",
 ]
 not_needed = [
+  "nav (jābūt|jābūšana|jāgaida|jāierodas|jāpiedalās|jādara|jāmaksā|jāatbild) ~",
   "(parādu|parāda|sodu) nav $",
   "(pieteikum<n>|pieprasījum<n>|ticket|tiket<n>) (nr)? (ir|tika|tiek|ir veiksmīgi|ir atrisināts un|atrisināts un)? (slēgt<p>|aizvērt<p>|atrisināt<p>)", "atrisināt<p> un (slēgt<p>|aizvērt<p>)", "(slēdzam|aizveram) (jūsu|šo)? (pieteikum<n>|pieprasījum<n>|ticket)",
   "(aizvērām|slēdzām|aizveram) ~ (pieteikum<n>|pieprasījum<n>|ticket|tiket<n>)",

@@ -13,6 +13,7 @@ pub(crate) mod kind;
 pub(crate) mod marks;
 pub(crate) mod newsletter;
 mod outgoing;
+pub(crate) mod reader;
 mod release;
 mod second_look;
 mod unraised;

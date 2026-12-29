@@ -98,6 +98,11 @@ impl<'a> Context<'a> {
         self.called_off.iter().any(|event| event.overlaps(date))
     }
 
+    pub fn is_within_called_off(&self, date: Span) -> bool {
+        let holds = |event: &Span| event.first <= date.first && date.last <= event.last;
+        self.called_off.iter().any(holds)
+    }
+
     /// The demand, request or loss that `date` belongs to.
     pub fn anchor(&self, date: Span, manner: Manner) -> Option<Anchor> {
         let is_plain = matches!(manner, Manner::Plain | Manner::Spoken);

@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use letter_core::{Place, PortError};
 
-use super::{Decided, alert, context::Context, group};
+use super::{Decided, alert, context::Context, group, reader};
 use crate::{
     domain::{habit::Manner, mask::Masker, texts::wordings},
     model::{
@@ -28,18 +28,25 @@ const OF_PEOPLE: f32 = 0.3;
 const REPEATED: f32 = 2.0;
 /// So many earlier mails with a sentence make it one of these.
 const OFTEN: u32 = 2;
+/// From this weight on the mail of a person the user knows does not wait for
+/// the digest.
+const WORTH_TELLING: f32 = 2.0;
+/// As much as a newsletter needs when it speaks to the reader.
+const TOLD_IN_NEWSLETTER: f32 = 1.0;
 /// Earlier texts of a person that are compared.
 const MOST_TEXTS: usize = 100;
 
 /// Brings ordinary mail to Unclear when a sentence in it looks important, and
 /// marks such a row if it stands there already, so that it comes first.
 ///
-/// It never touches Needs me, Quiet, Spam, a case or a decision of the user,
-/// and such a row waits for the next digest: a guess may not interrupt anybody.
+/// It never touches Needs me, Quiet, Spam, a case or a decision of the user.
+/// Such a row waits for the next digest, unless the reader is very sure about
+/// the mail of a person the user has written to: `AlertLimit` lets few of those
+/// through.
 pub(crate) fn second_look(
     context: &Context,
     decided: &mut Decided,
-    reader: &dyn SecondOpinion,
+    opinion: &dyn SecondOpinion,
     history: &dyn History,
 ) -> Result<(), PortError> {
     let is_open_to_doubt = match decided.place {
@@ -50,13 +57,21 @@ pub(crate) fn second_look(
     if !is_open_to_doubt {
         return Ok(());
     }
-    let Some(look) = look(context, reader, history)? else {
+    let Some(look) = look(context, opinion, history)? else {
         return Ok(());
     };
-    if look.weight < bar(context) {
+    let mut bar = bar(context);
+    if reader::is_told_in_newsletter(context, look) {
+        bar = bar.min(TOLD_IN_NEWSLETTER);
+    }
+    if look.weight < bar {
         return Ok(());
     }
     let seems = context.quoted(Rule::SecondOpinion, look.source);
+    let is_quiet = decided.alert.as_ref().is_none_or(alert::is_quiet);
+    if is_quiet && is_worth_telling(context, look) {
+        decided.alert = Some(alert::for_guess(context));
+    }
     if decided.place == Place::Unclear {
         decided.reasons.push(seems);
         return Ok(());
@@ -68,6 +83,13 @@ pub(crate) fn second_look(
         .get_or_insert_with(|| alert::for_digest(context));
     decided.reasons = vec![seems];
     Ok(())
+}
+
+fn is_worth_telling(context: &Context, look: Look) -> bool {
+    look.weight >= WORTH_TELLING
+        && context.is_known_person()
+        && context.is_proven()
+        && !context.facts.is_bulk
 }
 
 /// What is new in the mail counts fully, the rest a little less.

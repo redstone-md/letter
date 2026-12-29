@@ -2,7 +2,8 @@
 
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
-    Alert, AlertBook, AlertId, AlertRequest, AlertState, CaseId, Party, PortError, TextKey,
+    Alert, AlertBook, AlertId, AlertRequest, AlertSort, AlertState, CaseId, Party, PortError,
+    TextKey,
 };
 use rusqlite::{Connection, OptionalExtension, Params, Row, params};
 
@@ -88,12 +89,13 @@ impl AlertBook for WorkStore {
         self.read(|work| {
             alerts(
                 work,
-                "requested_at >= ?1 AND state <> ?2 AND (is_from_stranger = 1
+                "requested_at >= ?1 AND state <> ?2 AND (is_from_stranger = 1 OR sort <> ?4
                      OR is_unconfirmed = 1 AND party IN (SELECT value FROM json_each(?3)))",
                 params![
                     Time(since),
                     Word(AlertState::Dropped),
-                    Names(work).all_of(party)?
+                    Names(work).all_of(party)?,
+                    Word(AlertSort::Digest)
                 ],
             )
         })
