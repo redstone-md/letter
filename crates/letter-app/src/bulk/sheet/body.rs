@@ -106,12 +106,16 @@ impl PlanSheet {
         let room = (self.height - AROUND).max(LEAST);
         div()
             .child(
-                div()
-                    .id("plan-lines")
-                    .max_h(px(room))
-                    .overflow_y_scroll()
-                    .children(takes)
-                    .children(kept),
+                self.smooth.wrap_faded(
+                    div()
+                        .id("plan-lines")
+                        .max_h(px(room))
+                        .overflow_y_scroll()
+                        .track_scroll(&self.scroll)
+                        .children(takes)
+                        .children(kept),
+                    palette.surface,
+                ),
             )
             .children(self.mailboxes(plan, cx))
             .child(notes(asked, plan, palette))
@@ -173,8 +177,10 @@ impl PlanSheet {
             )
             .child(
                 Button::new("plan-yes", label)
-                    .primary()
-                    .key("Enter")
+                    .map(|button| match asked.act.is_final() {
+                        true => button.final_act(),
+                        false => button.primary().key("Enter"),
+                    })
                     .disabled(count == 0)
                     .on_click(cx.listener(|this, _, _, cx| this.accept(cx))),
             )
@@ -187,7 +193,7 @@ fn title(asked: &Asked) -> String {
     let verb = asked.act.verb();
     let count = match &asked.plan {
         Some(plan) if plan.count() != all => {
-            let (count, all) = (grouped(plan.count()), plural("bulk.of_all", all));
+            let (count, all) = (grouped(plan.count()), grouped(all));
             t!("bulk.of", count = count, all = all).into_owned()
         }
         _ => plural("list.of_mail", all),
@@ -202,6 +208,7 @@ fn notes(asked: &Asked, plan: &Plan, palette: Palette) -> Div {
         .into_iter()
         .filter(|(_, count)| *count > 0)
         .map(|(key, count)| div().child(plural(key, count)));
+    let unread = (plan.unread() > 0).then(|| t!("bulk.unread_note").into_owned());
     let warning = is_final.then(|| icon(IconName::Alert, dp(16.), palette.signal));
     section(palette)
         .py(dp(12.))
@@ -210,6 +217,7 @@ fn notes(asked: &Asked, plan: &Plan, palette: Palette) -> Div {
         .gap(dp(4.))
         .text_color(palette.muted)
         .children(unmoved)
+        .children(unread)
         .child(div().child(asked.act.effect()))
         .child(
             div()

@@ -3,7 +3,7 @@ use std::collections::{HashMap, HashSet};
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::AccountId;
 use letter_attention::{
-    Facts, Place, REASON, Reason, ReasonValue, UnclearGroup, What, read_records,
+    Facts, Place, REASON, Reason, ReasonValue, TextKey, UnclearGroup, What, read_records,
 };
 use letter_mail::{ListCursor, MailScope, MessageSummary};
 
@@ -15,6 +15,7 @@ use super::{
         start::Start,
     },
     board::BoardReader,
+    unclear_order::rank,
 };
 use crate::app::triage::Fault;
 
@@ -25,7 +26,7 @@ const AT_FIRST: usize = 12;
 /// Urgent ones that Now shows. More of them are a number.
 const MOST: usize = 30;
 /// Urgent mail without a date ahead stands on Now for so long.
-const RECENT: TimeDelta = TimeDelta::days(14);
+pub(super) const RECENT: TimeDelta = TimeDelta::days(14);
 /// Reports that a machine repeats so often stand on one line.
 const REPEATED: usize = 3;
 /// Rows whose reasons are read. The number of all of them is exact anyway.
@@ -67,16 +68,10 @@ impl BoardReader {
                 *group == UnclearGroup::UnconfirmedUrgent && is_due && !is_repeated
             };
             let group = analysis.group.filter(|group| !is_apart(group));
-            // A guard that writes for every ban has a text for every machine.
-            let group = match (group, &analysis.facts) {
-                (Some(UnclearGroup::Text(_)), Some(facts)) if is_repeated => {
-                    Some(UnclearGroup::FirstSeen(facts.sender.party.clone()))
-                }
-                (group, _) => group,
-            };
-            let due = analysis.facts.as_ref();
-            let due = due.and_then(|facts| next_date(facts, now));
-            let row = self.unclear_row(message, due, analysis.reasons, &unsent)?;
+            let due = analysis.facts.as_ref().and_then(first_date);
+            let text = analysis.facts.as_ref().and_then(text_of);
+            let mut row = self.unclear_row(message, due, analysis.reasons, &unsent)?;
+            row.text = text;
             kept += 1;
             oldest = Some(row.at);
             let standing = entries
@@ -90,12 +85,7 @@ impl BoardReader {
                 }),
             }
         }
-        // A group of one is that row.
-        for entry in &mut entries {
-            if entry.rows.len() == 1 {
-                entry.group = None;
-            }
-        }
+        let mut entries: Vec<_> = entries.into_iter().flat_map(by_text).collect();
         entries.sort_by_key(|entry| rank(entry, now));
         let urgent = entries.iter().take_while(|entry| rank(entry, now).0 < 5);
         let most = if self.is_first_look { AT_FIRST } else { MOST };
@@ -162,35 +152,9 @@ impl BoardReader {
             is_read: message.state.seen,
             due,
             reasons,
+            text: None,
         })
     }
-}
-
-/// First a confirmed sender, and the news of one that matters: dates ahead, the
-/// nearest first, then what is urgent. Then the dates of others, what a
-/// confirmed sender says for the first time, other urgent mail of these days,
-/// what was urgent before, and the rest. Forgers write of urgent things every
-/// day, so their mail stands behind. Among each other the newest stay first.
-fn rank(entry: &UnclearEntry, now: DateTime<Utc>) -> (u8, Option<DateTime<Utc>>) {
-    let is_confirmed = entry.rows.iter().any(UnclearRow::is_confirmed);
-    let is_trusted = is_confirmed || entry.rows.iter().any(UnclearRow::is_news_of_known);
-    let is_pressing = entry.is_pressing();
-    let dates = entry.rows.iter().filter_map(|row| row.due);
-    if let Some(next) = dates.filter(|due| *due > now).min()
-        && (is_confirmed || is_pressing)
-    {
-        return (if is_trusted { 0 } else { 2 }, Some(next));
-    }
-    let is_recent = entry.rows.iter().any(|row| now - row.at <= RECENT);
-    let is_new = is_confirmed && entry.rows.iter().any(UnclearRow::says_something_new);
-    let rank = match (is_pressing, is_recent) {
-        (true, true) if is_trusted => 1,
-        (false, true) if is_new && entry.group.is_none() => 3,
-        (true, true) => 4,
-        (true, false) => 5,
-        _ => 6,
-    };
-    (rank, None)
 }
 
 /// Mail of one sender whose subjects begin alike.
@@ -198,8 +162,55 @@ fn kind(message: &MessageSummary) -> (String, Vec<String>) {
     (message.from.email.clone(), first_words(&message.subject))
 }
 
-/// The first date ahead, or the first of all when none is.
-fn next_date(facts: &Facts, now: DateTime<Utc>) -> Option<DateTime<Utc>> {
+/// A text that came once must not go with one that came a hundred times: the
+/// hundred are settled with one press. So each repeated text gets a line of its
+/// own, and those that came once share theirs.
+fn by_text(mut entry: UnclearEntry) -> Vec<UnclearEntry> {
+    let is_of_new = matches!(
+        entry.group,
+        Some(UnclearGroup::FirstSeen(_) | UnclearGroup::NewServices)
+    );
+    let mut lines = Vec::new();
+    if is_of_new {
+        let mut texts: Vec<(TextKey, Vec<UnclearRow>)> = Vec::new();
+        let mut unknown = Vec::new();
+        for row in entry.rows {
+            let Some(text) = row.text.clone() else {
+                unknown.push(row);
+                continue;
+            };
+            match texts.iter_mut().find(|(known, _)| *known == text) {
+                Some((_, rows)) => rows.push(row),
+                None => texts.push((text, vec![row])),
+            }
+        }
+        let (once, repeated): (Vec<_>, Vec<_>) =
+            texts.into_iter().partition(|(_, rows)| rows.len() == 1);
+        entry.rows = once.into_iter().flat_map(|(_, rows)| rows).collect();
+        entry.rows.extend(unknown);
+        entry.rows.sort_by_key(|row| std::cmp::Reverse(row.id));
+        lines.extend(repeated.into_iter().map(|(text, rows)| UnclearEntry {
+            group: Some(UnclearGroup::Text(text)),
+            rows,
+        }));
+    }
+    // A group of one is that row.
+    if entry.rows.len() == 1 {
+        entry.group = None;
+    }
+    if !entry.rows.is_empty() {
+        lines.insert(0, entry);
+    }
+    lines
+}
+
+fn text_of(facts: &Facts) -> Option<TextKey> {
+    let mut prints = facts.prints.iter();
+    let print = prints.find(|print| print.is_complete)?;
+    Some(print.key.clone())
+}
+
+fn first_date(facts: &Facts) -> Option<DateTime<Utc>> {
     let counted = facts.text.findings.iter().filter(|finding| finding.counts);
     let dates = counted.filter_map(|finding| match &finding.what {
         What::Deadline(deadline) => deadline.at,
@@ -216,64 +227,58 @@ pub(super) fn date(message: &MessageSummary) -> DateTime<Utc> {
 
 #[cfg(test)]
 mod tests {
-    use letter_attention::{MessageKey, Rule};
+    use letter_accounts::AccountId;
+    use letter_attention::MessageKey;
     use letter_mail::MessageId;
 
     use super::*;
 
-    fn entry(due: Option<i64>, reasons: &[(Rule, ReasonValue)]) -> UnclearEntry {
-        let now = DateTime::UNIX_EPOCH;
-        let account = AccountId::from_address("me@example.org");
-        let reasons = reasons.iter().map(|(rule, value)| Reason {
-            rule: *rule,
-            value: value.clone(),
-            source: None,
-        });
-        let row = UnclearRow {
+    fn row(id: i64, text: &str) -> UnclearRow {
+        UnclearRow {
             awaits_sent: false,
-            id: MessageId(1),
-            key: MessageKey::gmail(account.clone(), 1),
-            account,
+            id: MessageId(id),
+            key: MessageKey::gmail(AccountId::from_address("a@example.com"), id as u64),
+            account: AccountId::from_address("a@example.com"),
             who: String::new(),
             address: String::new(),
             subject: String::new(),
             preview: String::new(),
-            at: now,
+            at: DateTime::UNIX_EPOCH,
             is_read: false,
-            due: due.map(|days| now + TimeDelta::days(days)),
-            reasons: reasons.collect(),
+            due: None,
+            reasons: Vec::new(),
+            answered_at: None,
+            text: Some(TextKey(text.into())),
             is_deleted_elsewhere: false,
-        };
-        UnclearEntry {
-            group: None,
-            rows: vec![row],
         }
     }
 
-    /// Seen on Now: a registrar with the last day of a domain stood behind
-    /// thirty warnings of nobody in particular.
+    /// One press settles a line, so a warning that came once must not be in the
+    /// line of a report that came a hundred times.
     #[test]
-    fn a_confirmed_sender_stands_above_urgent_words_of_strangers() {
-        use ReasonValue::{AsksQuestion, FirstMail, NeverSentBefore, SenderNotConfirmed};
-        let registrar = entry(Some(3), &[(Rule::NotUnderstood, NeverSentBefore)]);
-        let host = entry(None, &[(Rule::NewText, NeverSentBefore)]);
-        let own_machine = entry(
-            None,
-            &[
-                (Rule::Loss, SenderNotConfirmed),
-                (Rule::NewText, NeverSentBefore),
-            ],
+    fn a_text_that_came_once_is_not_in_the_line_of_a_repeated_one() {
+        let texts = ["report", "warning", "report", "invoice", "report"];
+        let rows = texts.iter().zip((1..=5).rev());
+        let entry = UnclearEntry {
+            group: Some(UnclearGroup::NewServices),
+            rows: rows.map(|(text, id)| row(id, text)).collect(),
+        };
+        let lines = by_text(entry);
+        let lines = lines.iter().map(|line| {
+            let texts = line.rows.iter().filter_map(|row| row.text.as_ref());
+            (
+                line.group.clone(),
+                texts.map(|text| text.0.as_str()).collect(),
+            )
+        });
+        let lines: Vec<(_, Vec<_>)> = lines.collect();
+        let report = UnclearGroup::Text(TextKey("report".into()));
+        assert_eq!(
+            lines,
+            [
+                (Some(UnclearGroup::NewServices), vec!["warning", "invoice"]),
+                (Some(report), vec!["report"; 3]),
+            ]
         );
-        let person = entry(None, &[(Rule::NotUnderstood, AsksQuestion)]);
-        let forger = [(Rule::Loss, SenderNotConfirmed)];
-        let dated = entry(Some(1), &forger);
-        let undated = entry(None, &forger);
-        let greeting = entry(None, &[(Rule::Sender, FirstMail)]);
-
-        let rank = |entry: &UnclearEntry| rank(entry, DateTime::UNIX_EPOCH);
-        let ranks = [&registrar, &own_machine, &dated, &host, &undated, &greeting].map(rank);
-        assert!(ranks.is_sorted(), "{ranks:?}");
-        assert!(ranks.windows(2).all(|pair| pair[0] != pair[1]));
-        assert_eq!(rank(&person), rank(&host));
     }
 }

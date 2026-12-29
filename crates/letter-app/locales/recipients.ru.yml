@@ -6,6 +6,7 @@ recipients:
   name: "Имя"
   rename: "Сохранить имя"
   renamed: "%{address} теперь зовётся «%{name}»"
+  as_before: "Адресная книга снова как была"
   same_as: "Это тот же человек, что…"
   merged: "%{name} и %{other} теперь один человек"
   separate: "Отделить"

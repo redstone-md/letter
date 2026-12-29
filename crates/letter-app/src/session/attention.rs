@@ -38,6 +38,7 @@ mod thread;
 mod time_left;
 mod together;
 mod unclear;
+mod unclear_order;
 
 pub(crate) use board::BoardReader;
 pub(crate) use cases::due_time;

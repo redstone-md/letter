@@ -31,6 +31,8 @@ error:
   login_app_password: "The usual password does not work here: an app password is needed."
   login_imap: "IMAP is switched off. Turn it on in the mail settings on the website of the provider."
   module_failed: "The module failed: %{reason}"
+  modules_watch: "Letter will not notice new modules until it starts again: %{reason}"
+  technical: "Internal error of Letter: %{reason}"
   module_launch: "Cannot start the module: %{reason}"
   module_timeout: The module did not answer in time
   module_watch: "Letter does not notice new or changed modules now. They are loaded at the next start."
@@ -68,6 +70,7 @@ notice:
   unreadable: "This file cannot be read: %{file}."
   uses_copy: "Letter goes on with what it held before."
   has_no_copy: "There is no earlier copy, so it has no effect."
+  not_opened: "The file could not be opened, no program takes it"
   saved: "Saved: %{path}"
   sending: Sending…
   sent: Sent

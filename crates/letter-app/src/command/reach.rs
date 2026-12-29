@@ -63,14 +63,33 @@ pub fn reach_words(results: &SearchResults, session: &Session) -> String {
     words.join(" ")
 }
 
+/// Nothing was found, and what is looked for may be on its way.
+pub fn lacks_mail(results: &SearchResults) -> bool {
+    let is_behind = |one: &SearchReach| one.missing + one.only_headers > 0;
+    results.total == 0 && results.reach.iter().any(is_behind)
+}
+
 /// Said when nothing was found. The line below says in which accounts.
 pub fn nothing_words(results: &SearchResults) -> String {
-    match results.reach.iter().filter_map(|one| one.oldest).min() {
-        Some(date) => t!(
-            "command.nothing_since",
-            from = DateLabel::new(date).beginning()
-        ),
+    let nothing = match results.reach.iter().filter_map(|one| one.oldest).min() {
+        Some(date) => {
+            let from = DateLabel::new(date).beginning();
+            t!("command.nothing_since", from = from)
+        }
         None => t!("command.nothing"),
+    };
+    if !lacks_mail(results) {
+        return nothing.into_owned();
     }
-    .into_owned()
+    let missing: u64 = results.reach.iter().map(|one| one.missing).sum();
+    let words = [
+        t!("command.nothing_yet").into_owned(),
+        if missing > 0 {
+            plural("command.reach.missing", missing)
+        } else {
+            t!("command.texts_on_the_way").into_owned()
+        },
+        t!("command.looks_again").into_owned(),
+    ];
+    words.join(" ")
 }

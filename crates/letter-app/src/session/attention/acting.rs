@@ -223,6 +223,7 @@ impl Session {
                 self.decide(ReturnItem::Case(case), Command::Later(wait), cx);
             }
             Offer::Archive(id) => self.move_by_id(id, FolderRole::Archive, cx),
+            Offer::SaveFile(id, index) => self.save_file_of(id, index, cx),
             Offer::Search(text) => self.open_command(&text, cx),
         }
     }

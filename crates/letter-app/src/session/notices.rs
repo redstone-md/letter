@@ -45,6 +45,8 @@ pub enum Offer {
     /// Brings a closed case back when nobody confirms it.
     Remind(CaseId),
     Archive(MessageId),
+    /// A file of a mail that no program opens.
+    SaveFile(MessageId, usize),
     /// What was typed outside of a field.
     Search(String),
 }

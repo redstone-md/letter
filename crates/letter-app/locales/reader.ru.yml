@@ -26,7 +26,7 @@ card:
   otherwise: "Иначе"
   answer: "Ответить"
   about: "О чём"
-  number: "Дело"
+  number: "Обращение"
   sender: "Отправитель"
   left: "осталось"
   time_left: "осталось %{time}"
@@ -99,6 +99,8 @@ card:
   cancel: "Отмена"
 letter:
   reply_all: "Ответить всем"
+  mark_seen: "Отметить прочитанным"
+  mark_unseen: "Отметить непрочитанным"
   forward: "Переслать"
   forward_file: "Переслать файлом"
   links_of_design: "Ссылки из оформления"

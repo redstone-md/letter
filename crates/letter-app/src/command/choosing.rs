@@ -4,7 +4,7 @@ use gpui::Context;
 
 use super::{
     field::{CommandField, Finished},
-    rows::Target,
+    item::Target,
 };
 
 impl CommandField {

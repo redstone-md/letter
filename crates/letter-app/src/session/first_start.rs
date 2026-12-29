@@ -107,6 +107,7 @@ impl Session {
                 return false;
             }
             session.change_start(cx, |start| *start = before);
+            session.inform(t!("first_look.start_back"), cx);
             true
         });
     }

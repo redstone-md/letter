@@ -99,6 +99,8 @@ card:
   cancel: "Cancel"
 letter:
   reply_all: "Reply to all"
+  mark_seen: "Mark as read"
+  mark_unseen: "Mark as unread"
   forward: "Forward"
   forward_file: "Forward as a file"
   links_of_design: "Links in the design"

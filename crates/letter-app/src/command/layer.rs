@@ -13,6 +13,7 @@ use super::{
 use crate::{
     session::Session,
     shared::{palette::Palette, ui::dp},
+    workspace::sidebar_width,
 };
 
 struct Open {
@@ -183,7 +184,9 @@ impl Render for Layer {
                     .occlude()
                     .bg(palette.scrim)
                     .pt(dp(TOP))
-                    .px(dp(24.))
+                    .pr(dp(24.))
+                    // Above the middle of the page, as every other dialog.
+                    .pl(dp(sidebar_width(self.session.read(cx)) + 16.))
                     .flex()
                     .justify_center()
                     .items_start()

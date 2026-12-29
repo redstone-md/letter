@@ -159,12 +159,12 @@ impl DateLabel {
         self.0.year()
     }
 
-    /// `2021`, or `3 March` within this year.
+    /// Behind "from": `2021`, or `3 March` within this year.
     pub fn beginning(&self) -> String {
         if self.0.year() == Local::now().year() {
             self.format("%-d %B")
         } else {
-            self.format("%Y")
+            t!("due.year", year = self.0.year()).into_owned()
         }
     }
 

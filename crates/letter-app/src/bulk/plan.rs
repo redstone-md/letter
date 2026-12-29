@@ -38,6 +38,10 @@ pub enum Group {
 pub enum Guard {
     /// They belong to something that waits for the user.
     Case,
+    /// Their text is still on its way, so nobody has looked at them.
+    Unread,
+    /// The same, but the server says that they went to many.
+    UnreadBulk,
     /// Letter does not know what they want.
     Unclear,
     /// They were put away and come back.
@@ -97,6 +101,15 @@ impl Plan {
         if let Some(line) = self.lines.get_mut(line) {
             line.is_taken = !line.is_taken;
         }
+    }
+
+    /// Mails that get their place once Letter has read them.
+    pub fn unread(&self) -> u64 {
+        let is_unread = |line: &&PlanLine| {
+            matches!(line.sort, Sort::Leaves(Guard::Unread | Guard::UnreadBulk)) && !line.is_taken
+        };
+        let unread = self.lines.iter().filter(is_unread);
+        unread.map(PlanLine::count).sum()
     }
 
     fn taken(&self) -> impl Iterator<Item = &PlanLine> {

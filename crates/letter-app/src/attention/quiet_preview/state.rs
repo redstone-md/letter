@@ -79,9 +79,14 @@ impl Session {
         cx: &mut Context<Self>,
     ) {
         let desk = self.services.desk.clone();
-        let work = move |_: &_| Ok(desk.decisions.agree(&consent, trial_until)?);
-        self.write_down(work, cx, move |session, id, cx| {
-            let Some(id) = id else { return };
+        let groups = self.groups_after();
+        let work = move |_: &_| {
+            let id = desk.decisions.agree(&consent, trial_until)?;
+            Ok((id, groups()))
+        };
+        self.write_down(work, cx, move |session, done, cx| {
+            let Some((id, groups)) = done else { return };
+            session.show_groups_after(groups);
             session.keep_way_back(move |session, cx| {
                 session.undo_decisions(vec![id], undone, cx);
                 true
@@ -97,14 +102,16 @@ impl Session {
         let desk = self.services.desk.clone();
         let id = agreement.decision;
         let ended = agreement.clone();
+        let groups = self.groups_after();
         let work = move |_: &_| {
             desk.decisions.undo_decision(id)?;
-            Ok(desk.decisions.outlives(&ended)?)
+            Ok((desk.decisions.outlives(&ended)?, groups()))
         };
-        self.write_down(work, cx, move |session, still_quiet, cx| {
-            let Some(still_quiet) = still_quiet else {
+        self.write_down(work, cx, move |session, done, cx| {
+            let Some((still_quiet, groups)) = done else {
                 return;
             };
+            session.show_groups_after(groups);
             let words = if still_quiet {
                 t!("quiet.bar.still_with_all").into_owned()
             } else {
@@ -122,16 +129,19 @@ impl Session {
 
     fn agree_again(&mut self, agreement: Agreement, cx: &mut Context<Self>) {
         let desk = self.services.desk.clone();
+        let groups = self.groups_after();
         let work = move |_: &_| {
             let Agreement {
                 consent,
                 trial_until,
                 ..
             } = &agreement;
-            Ok(desk.decisions.agree(consent, *trial_until)?)
+            desk.decisions.agree(consent, *trial_until)?;
+            Ok(groups())
         };
-        self.write_down(work, cx, |session, id, cx| {
-            if id.is_some() {
+        self.write_down(work, cx, |session, done, cx| {
+            if let Some(groups) = done {
+                session.show_groups_after(groups);
                 session.inform(t!("quiet.bar.quiet_again"), cx);
             }
             session.reload(cx);

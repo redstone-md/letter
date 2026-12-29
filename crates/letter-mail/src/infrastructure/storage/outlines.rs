@@ -1,6 +1,6 @@
 //! What a plan has to know about a whole selection.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use letter_accounts::AccountId;
 use letter_core::{Address, Place};
@@ -73,6 +73,19 @@ impl MailStore {
             });
         }
         Ok(found)
+    }
+
+    /// Those of the messages of which only the headers are here, or which were
+    /// not looked at yet.
+    pub fn unread_among(&self, ids: &[MessageId]) -> Result<HashSet<MessageId>, MailError> {
+        let connection = self.searcher();
+        let mut find = connection.prepare_cached(
+            "SELECT m.id FROM json_each(?1) wanted
+             CROSS JOIN messages m ON m.id = wanted.value
+             WHERE m.stage = 0 OR m.analysis = 0",
+        )?;
+        let found = find.query_map([json(ids)], |row| row.get(0).map(MessageId))?;
+        Ok(found.collect::<Result<_, _>>()?)
     }
 
     /// The values of the stored lines of one kind, in their order. Messages

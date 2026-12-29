@@ -194,6 +194,25 @@ impl Session {
         )
     }
 
+    /// Reads the groups in the same step as a decision, so that the page shows
+    /// it in the frame of the bar that names it. `None` on other pages.
+    pub fn groups_after(&self) -> impl FnOnce() -> Option<Groups> + Send + use<> {
+        let is_shown = self.ground == Page::Area(GROUPS);
+        let reader = is_shown.then(|| self.group_reader());
+        move || {
+            let read = reader?.read(Utc::now());
+            // The page is read once more, and then says what is wrong.
+            read.inspect_err(|error| tracing::warn!(%error, "the groups cannot be read"))
+                .ok()
+        }
+    }
+
+    pub fn show_groups_after(&mut self, groups: Option<Groups>) {
+        if let Some(groups) = groups {
+            self.groups_state().groups = Some(Arc::new(groups));
+        }
+    }
+
     pub fn read_groups(&mut self, cx: &mut Context<Self>) {
         let state = self.groups_state();
         (state.is_reading, state.is_stale) = (true, false);
@@ -240,7 +259,9 @@ impl Session {
         let before = group.limit;
         self.set_limit(stream.clone(), limit, cx, move |session, cx| {
             session.keep_way_back(move |session, cx| {
-                session.set_limit(stream, before, cx, |_, _| {});
+                session.set_limit(stream, before, cx, |session, cx| {
+                    session.inform(t!("groups.bar.limit_back"), cx);
+                });
                 true
             });
             session.confirm(t!("groups.bar.limit"), cx);

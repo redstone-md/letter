@@ -87,6 +87,7 @@ impl Session {
         let answer = given.clone();
         self.keep_command(given.clone(), item.clone());
         let services = self.services.clone();
+        let groups = self.groups_after();
         let (course, decided) = (given.clone(), item.clone());
         let work = move |dispatch: &Dispatch| {
             let decisions = &services.desk.decisions;
@@ -99,7 +100,7 @@ impl Session {
             decisions.moved(keys.collect());
             let jobs = written.as_ref().map_or(Vec::new(), |it| it.jobs.clone());
             course.change(|course| course.done = Some((receipt.clone(), jobs)));
-            Ok((receipt, written))
+            Ok((receipt, written, groups()))
         };
         self.write_down(work, cx, move |session, done, cx| {
             let mut items = others;
@@ -112,7 +113,7 @@ impl Session {
             // Lists that are read anew for each of many decisions hold up the
             // decisions themselves.
             let is_over = together.as_ref().is_none_or(|all| all.is_over());
-            let Some((receipt, written)) = done else {
+            let Some((receipt, written, groups)) = done else {
                 session.attention.stays(&items);
                 session.attention.returning = Some(item);
                 if is_over {
@@ -120,6 +121,7 @@ impl Session {
                 }
                 return;
             };
+            session.show_groups_after(groups);
             if given.change(|course| course.is_recalled) {
                 session.attention.stays(&items);
             } else {

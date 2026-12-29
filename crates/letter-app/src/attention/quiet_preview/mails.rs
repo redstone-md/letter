@@ -85,7 +85,12 @@ impl QuietSheet {
                 .text_color(palette.muted)
                 .child(count),
         )
-        .child(div().flex_1().min_h_0().child(self.mails_smooth.wrap(rows)))
+        .child(
+            div()
+                .flex_1()
+                .min_h_0()
+                .child(self.mails_smooth.wrap_faded(rows, palette.raised)),
+        )
     }
 
     fn mail(&self, opened: &Opened, cx: &mut Context<Self>) -> Div {

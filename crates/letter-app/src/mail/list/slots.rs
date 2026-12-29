@@ -97,12 +97,12 @@ impl Fact {
 }
 
 /// Who took a mail for spam. A mail in the spam folder of its server is always
-/// the provider's.
+/// the provider's, unless the user has just put it there.
 fn spam_fact(message: &MessageSummary, session: &Session, now: DateTime<Utc>) -> Option<Fact> {
     let mut folders = session.mail.folders.iter();
     let is_there =
         |folder: &MailFolder| folder.id == message.folder && folder.role == FolderRole::Spam;
-    if folders.any(is_there) {
+    if folders.any(is_there) && !session.mail.moves.is_own(message.id) {
         let until = session
             .account(&message.account)
             .and_then(kept_for)

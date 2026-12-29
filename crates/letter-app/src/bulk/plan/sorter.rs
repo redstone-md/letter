@@ -19,6 +19,8 @@ pub struct Known {
     pub important: HashSet<String>,
     /// Mails whose text the user has decided about.
     pub decided: HashSet<MessageId>,
+    /// Mails whose text is not here yet.
+    pub unread: HashSet<MessageId>,
 }
 
 impl Known {
@@ -71,6 +73,9 @@ impl Sorter<'_> {
             .iter()
             .map(|sender| sender.email.as_str())
             .collect();
+        let unclear = self.outlines.messages.iter();
+        let unclear = unclear.filter(|mail| mail.place == Place::Unclear);
+        let unclear: Vec<_> = unclear.map(|mail| mail.id).collect();
         let organisations = work.organisations()?.into_iter();
         let important = organisations
             .filter(|organisation| organisation.is_important)
@@ -79,6 +84,7 @@ impl Sorter<'_> {
             written_to: work.written_among(&addresses)?,
             important: important.collect(),
             decided: HashSet::new(),
+            unread: store.unread_among(&unclear)?,
         };
         // Reading reasons costs more than the rest, so it is asked last.
         let open: Vec<_> = self
@@ -178,6 +184,13 @@ impl Sorter<'_> {
         // among the spam of the provider, and there it is erased for ever.
         match mail.place {
             Place::NeedsMe => return Some(Guard::Case),
+            Place::Unclear if known.unread.contains(&mail.id) => {
+                return Some(if is_bulk(mail) {
+                    Guard::UnreadBulk
+                } else {
+                    Guard::Unread
+                });
+            }
             Place::Unclear => return Some(Guard::Unclear),
             Place::Later => return Some(Guard::Later),
             _ if mail.flagged => return Some(Guard::Starred),

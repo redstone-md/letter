@@ -66,6 +66,7 @@ impl QuietSheet {
                         this.tick(line, cx);
                     }),
                 )
+                .of_row()
                 .into_any_element(),
             )
         } else {
@@ -136,20 +137,24 @@ impl QuietSheet {
         };
         self.row(line, format!("sentence {}", sentence.hash).into(), cx)
             .min_h(dp(32.))
-            .child(Tick::new(
-                SharedString::from(format!("tick {}", sentence.hash)),
-                sentence.words.clone(),
-                sentence.is_required,
-                cx.listener(move |this, _, _, cx| {
-                    cx.stop_propagation();
-                    this.tick(line, cx);
-                }),
-            ))
+            .py(dp(4.))
+            .child(
+                Tick::new(
+                    SharedString::from(format!("tick {}", sentence.hash)),
+                    sentence.words.clone(),
+                    sentence.is_required,
+                    cx.listener(move |this, _, _, cx| {
+                        cx.stop_propagation();
+                        this.tick(line, cx);
+                    }),
+                )
+                .of_row(),
+            )
             .child(
                 div()
                     .flex_1()
                     .min_w_0()
-                    .truncate()
+                    .line_clamp(2)
                     .child(t!("reason.quote", words = sentence.words).into_owned()),
             )
             .children(note.map(|note| {

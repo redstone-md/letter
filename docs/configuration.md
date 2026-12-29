@@ -82,7 +82,7 @@ The Accounts page writes one `[[accounts]]` for each mailbox. These keys may be 
 
 ## Themes
 
-A theme is a TOML file with a name, a kind and 13 colours. Eleven more are
+A theme is a TOML file with a name, a kind and 13 colours. Fourteen more are
 optional; Letter derives them when they are missing:
 
 - `sidebar`, `sidebar-end`, `sidebar-text`, `sidebar-muted` and
@@ -92,6 +92,10 @@ optional; Letter derives them when they are missing:
   and `quiet` the least important marks.
 - `accent-hover` is the accent colour under the pointer, and
   `signal-background` lies behind a fault.
+- `compose` fills the button that begins a letter, `note` the short notes that
+  offer to undo, and `selection-bar` the bar about the ticked rows. Their words
+  are pale, so they need a dark colour. Without them Letter takes the accent
+  and the colour of the desk.
 
 Copy one of
 [the built-in themes](../crates/letter-settings/themes) into `themes/`, change

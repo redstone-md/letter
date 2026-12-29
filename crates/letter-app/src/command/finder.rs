@@ -8,7 +8,8 @@ use std::sync::{
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
 use letter_attention::{Ledger, Standing, read_records, registrable_or_self};
-use letter_mail::{Chip, FoundFile, MailStore, People, SearchQuery, SearchResults};
+use letter_core::Place;
+use letter_mail::{Chip, FolderRole, FoundFile, MailStore, People, SearchQuery, SearchResults};
 
 use crate::app::services::Services;
 
@@ -17,11 +18,29 @@ const FILES: usize = 3;
 const MAILS: usize = 8;
 const PEOPLE: usize = 3;
 
+/// Where a mail lies that nobody wants.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Out {
+    Spam,
+    Trash,
+}
+
+impl Out {
+    fn of(place: Place, role: FolderRole) -> Option<Self> {
+        match role {
+            FolderRole::Trash => Some(Self::Trash),
+            FolderRole::Spam => Some(Self::Spam),
+            _ => (place == Place::Spam).then_some(Self::Spam),
+        }
+    }
+}
+
 pub struct FileHit {
     pub file: FoundFile,
     pub from: String,
     pub account: AccountId,
     pub at: DateTime<Utc>,
+    pub out: Option<Out>,
     /// Files of others are opened from their mail, which says who sent them.
     pub is_proven: bool,
 }
@@ -39,6 +58,8 @@ pub struct PersonHit {
 #[derive(Default)]
 pub struct Found {
     pub results: SearchResults,
+    /// One for each mail of the results.
+    pub outs: Vec<Option<Out>>,
     pub files: Vec<FileHit>,
     pub people: Vec<PersonHit>,
 }
@@ -67,6 +88,13 @@ impl Search {
         if self.is_outdated() {
             return Ok(None);
         }
+        let ids: Vec<_> = results.messages.iter().map(|mail| mail.id).collect();
+        let outlines = store.outlines_of(&ids)?.messages;
+        let outs = ids.iter().map(|id| {
+            let outline = outlines.iter().find(|outline| outline.id == *id)?;
+            Out::of(outline.place, outline.role)
+        });
+        let outs = outs.collect();
         let files = results.files.iter().take(FILES);
         let files = files.map(|file| file_hit(file, store));
         let files = files.collect::<anyhow::Result<Vec<_>>>()?;
@@ -77,6 +105,7 @@ impl Search {
         };
         Ok(Some(Found {
             results,
+            outs,
             files,
             people,
         }))
@@ -120,6 +149,8 @@ impl Search {
 
 fn file_hit(file: &FoundFile, store: &MailStore) -> anyhow::Result<FileHit> {
     let message = store.message(file.message)?;
+    let outline = store.outlines_of(&[file.message])?.messages;
+    let out = outline.first().and_then(|it| Out::of(it.place, it.role));
     let facts = read_records(&store.facts(file.message)?).facts;
     let is_proven = facts.is_some_and(|facts| facts.sender.standing == Standing::Proven);
     Ok(FileHit {
@@ -127,6 +158,7 @@ fn file_hit(file: &FoundFile, store: &MailStore) -> anyhow::Result<FileHit> {
         from: message.from.display_name().to_owned(),
         account: message.account,
         at: message.sent_at,
+        out,
         is_proven: is_proven || message.outgoing,
     })
 }

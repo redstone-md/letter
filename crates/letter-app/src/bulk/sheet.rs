@@ -5,17 +5,19 @@ mod lines;
 
 use std::sync::Arc;
 
-use gpui::{Context, Entity, FocusHandle, KeyBinding, Window, actions, div, prelude::*};
+use gpui::{
+    Context, Entity, FocusHandle, KeyBinding, ScrollHandle, Window, actions, div, prelude::*,
+};
 use letter_mail::MessageId;
 
 use super::asking::Asked;
 use crate::{
     attention::{
-        sheet::{Accept, ChooseNext, ChoosePrevious, Tick},
+        sheet::{Accept, ChooseNext, ChoosePrevious, Tick, TickBack},
         sheet_frame::dialog_of,
     },
     session::Session,
-    shared::motion::Presence,
+    shared::{motion::Presence, ui::SmoothScroll},
     workspace::Dismiss,
 };
 
@@ -39,6 +41,10 @@ pub struct PlanSheet {
     /// The line that keys act on, shown to whoever uses them.
     line: usize,
     is_by_key: bool,
+    /// Lines that were ticked, for Ctrl+Z.
+    ticked: Vec<usize>,
+    scroll: ScrollHandle,
+    smooth: SmoothScroll,
     /// Of the window.
     height: f32,
 }
@@ -52,6 +58,7 @@ impl PlanSheet {
     ) -> Self {
         cx.observe_in(&session, window, Self::follow_session)
             .detach();
+        let scroll = ScrollHandle::new();
         Self {
             session,
             focus: cx.focus_handle(),
@@ -60,6 +67,9 @@ impl PlanSheet {
             asked: None,
             line: 0,
             is_by_key: false,
+            ticked: Vec::new(),
+            smooth: SmoothScroll::new(&scroll),
+            scroll,
             height: 0.,
         }
     }
@@ -86,7 +96,7 @@ impl PlanSheet {
         self.presence
             .set(is_open, |this: &mut Self| &mut this.presence, cx);
         if is_new {
-            self.line = 0;
+            (self.line, self.ticked) = (0, Vec::new());
         }
         if is_new || is_open && !self.focus.contains_focused(window, cx) {
             window.focus(&self.focus, cx);
@@ -120,6 +130,18 @@ impl PlanSheet {
         cx.notify();
     }
 
+    /// Enter. A button that has the focus is pressed instead, and what nobody
+    /// can bring back needs a click on its button.
+    fn answer(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let is_final = self.asked.as_ref().is_some_and(|it| it.act.is_final());
+        if !self.focus.is_focused(window) {
+            return cx.propagate();
+        }
+        if !is_final {
+            self.accept(cx);
+        }
+    }
+
     fn accept(&mut self, cx: &mut Context<Self>) {
         self.session.update(cx, Session::accept_plan);
     }
@@ -129,6 +151,18 @@ impl PlanSheet {
     }
 
     fn toggle(&mut self, line: usize, cx: &mut Context<Self>) {
+        self.ticked.push(line);
+        self.turn(line, cx);
+    }
+
+    /// Ctrl+Z.
+    fn tick_back(&mut self, cx: &mut Context<Self>) {
+        if let Some(line) = self.ticked.pop() {
+            self.turn(line, cx);
+        }
+    }
+
+    fn turn(&mut self, line: usize, cx: &mut Context<Self>) {
         self.line = line;
         self.session
             .update(cx, |session, cx| session.toggle_plan_line(line, cx));
@@ -158,10 +192,11 @@ impl Render for PlanSheet {
             .inset_0()
             .key_context(KEY_CONTEXT)
             .track_focus(&self.focus)
-            .on_action(cx.listener(|this, _: &Accept, _, cx| this.accept(cx)))
+            .on_action(cx.listener(|this, _: &Accept, window, cx| this.answer(window, cx)))
             .on_action(cx.listener(|this, _: &ChooseNext, _, cx| this.step(true, cx)))
             .on_action(cx.listener(|this, _: &ChoosePrevious, _, cx| this.step(false, cx)))
             .on_action(cx.listener(|this, _: &Tick, _, cx| this.toggle(this.line, cx)))
+            .on_action(cx.listener(|this, _: &TickBack, _, cx| this.tick_back(cx)))
             .on_action(cx.listener(|this, _: &OpenLine, _, cx| this.open(this.line, cx)))
             .on_action(cx.listener(|this, _: &Dismiss, _, cx| this.withdraw(cx)))
             .child(dialog_of(

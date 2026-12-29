@@ -207,6 +207,13 @@ impl Choice {
         Consent::Texts(party.clone(), texts.collect())
     }
 
+    /// Whether a sentence shows a sign for what may change.
+    pub fn has_changing(&self) -> bool {
+        let sentences = self.sentences();
+        sentences.is_some_and(|(_, all)| all.iter().any(|it| it.words.contains('#')))
+    }
+
+    /// In the order of the screen.
     pub fn lines(&self) -> Vec<Line> {
         let texts = (0..self.mails.len()).map(Line::Text);
         let sentences = self
@@ -216,7 +223,7 @@ impl Choice {
                 lines.map(|it| Line::Sentence(index, it.hash)).collect()
             });
         let kept = self.kept.iter().map(|kept| Line::Kept(kept.kept));
-        texts.chain(sentences).chain(kept).collect()
+        texts.chain(kept).chain(sentences).collect()
     }
 
     /// Looks at a line: its text shows its sentences.

@@ -104,6 +104,8 @@ impl Session {
         if let Some(plan) = asked.and_then(|asked| asked.plan) {
             let chosen = Arc::new(plan.chosen());
             self.carry_out(plan.act, chosen, cx);
+            // The number of ticked rows would go on counting what is done.
+            self.forget_selection();
             // Marks change no row that would draw the window anew.
             cx.notify();
         }

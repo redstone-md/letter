@@ -2,7 +2,7 @@
 
 use chrono::Utc;
 use gpui::{AnyElement, Context, Div, FontWeight, SharedString, div, prelude::*, px};
-use letter_attention::{AnswerWay, Party};
+use letter_attention::AnswerWay;
 use rust_i18n::t;
 
 use super::{
@@ -138,7 +138,6 @@ impl Reader {
         let is_both = file.takes_mail_too();
         let is_in_panel = way == AnswerWay::Panel && !is_both;
         let has_panel = file.panel().is_some();
-        let is_organisation = matches!(file.case.content.party, Party::Organisation(_));
 
         let panel = has_panel.then(|| {
             Action::new(
@@ -151,7 +150,7 @@ impl Reader {
                 this.act(Session::open_panel, cx)
             })
         });
-        let save_panel = (is_organisation && !has_panel && !is_by_mail).then(|| {
+        let save_panel = (file.answers_elsewhere() && !has_panel && !is_by_mail).then(|| {
             Action::new("save-panel", IconName::ExternalLink, t!("card.save_panel")).show(
                 is_in_panel,
                 cx,

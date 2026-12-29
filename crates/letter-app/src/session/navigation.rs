@@ -62,12 +62,10 @@ impl Session {
     }
 
     pub fn set_mode(&mut self, mode: MailMode, cx: &mut Context<Self>) {
-        // The messenger keeps the place that was open before it.
-        let leaves_place =
-            mode == MailMode::Mail && matches!(self.mail.scope, MailScope::Place { .. });
-        self.visits += 1;
         self.change_settings(cx, |settings| settings.mode = mode);
-        if leaves_place {
+        if mode == MailMode::Mail {
+            // "Mail" is the inbox of all accounts. A list that was narrowed
+            // before would look as if the rest were gone.
             let role = FolderRole::Inbox;
             self.open_scope(
                 MailScope::Role {

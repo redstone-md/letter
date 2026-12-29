@@ -1,5 +1,9 @@
 //! The command field: what is typed in it, and what Enter does.
 
+mod searching;
+#[cfg(test)]
+mod tests;
+
 use std::{
     collections::HashMap,
     ops::Range,
@@ -18,16 +22,14 @@ use rust_i18n::t;
 
 use super::{
     chips::parse,
-    commands::{Command, all},
-    finder::{Found, Search},
-    rows::{Item, Row, Target, of_commands, of_query, proposed},
+    commands::{Command, Group, all},
+    finder::Found,
+    item::{Item, Target},
+    rows::{Row, of_commands, of_query, proposed},
 };
 use crate::{
     session::Session,
-    shared::{
-        errors::describe,
-        ui::{SmoothScroll, TextField, TextFieldEvent},
-    },
+    shared::ui::{SmoothScroll, TextField, TextFieldEvent},
 };
 
 /// Typing goes on faster than this, so only its end is searched.
@@ -67,6 +69,7 @@ pub struct CommandField {
     pub(super) is_awaited: bool,
     newest: Arc<AtomicUsize>,
     searching: Option<Task<()>>,
+    looking_again: Option<Task<()>>,
     pub(super) scroll: ScrollHandle,
     pub(super) smooth: SmoothScroll,
 }
@@ -99,8 +102,11 @@ impl CommandField {
             }
         })
         .detach();
-        cx.observe(&session, |this, _, cx| this.build_rows(cx))
-            .detach();
+        cx.observe(&session, |this, _, cx| {
+            this.look_again(cx);
+            this.build_rows(cx);
+        })
+        .detach();
         let keys = all().filter_map(|command| {
             let key = places
                 .iter()
@@ -125,6 +131,7 @@ impl CommandField {
             is_awaited: false,
             newest: Arc::default(),
             searching: None,
+            looking_again: None,
             smooth: SmoothScroll::new(&scroll),
             scroll,
         };
@@ -150,7 +157,7 @@ impl CommandField {
 
     fn follow_text(&mut self, pause: Duration, cx: &mut Context<Self>) {
         let text = self.text(cx);
-        self.selected = None;
+        (self.selected, self.looking_again) = (None, None);
         let typed = text.strip_prefix(COMMANDS_ONLY).unwrap_or(&text);
         self.is_filled = !typed.trim().is_empty();
         self.is_awaited = false;
@@ -175,52 +182,10 @@ impl CommandField {
             self.is_searching = false;
             self.searching = None;
         } else {
+            self.is_searching = true;
             self.search(number, pause, cx);
         }
         self.build_rows(cx);
-    }
-
-    fn search(&mut self, number: usize, pause: Duration, cx: &mut Context<Self>) {
-        self.is_searching = true;
-        let session = self.session.read(cx);
-        let services = session.services.clone();
-        let search = Search {
-            query: self.query.clone(),
-            account: session.account_with(&session.sender_for(None)),
-            number,
-            newest: self.newest.clone(),
-        };
-        // A newer text drops this task and with it the older answer.
-        self.searching = Some(cx.spawn(async move |this, cx| {
-            if !pause.is_zero() {
-                cx.background_executor().timer(pause).await;
-            }
-            let work = cx.background_spawn(async move { search.run(&services) });
-            let answer = work.await;
-            this.update(cx, |this, cx| this.take_answer(answer, cx))
-                .ok();
-        }));
-    }
-
-    fn take_answer(&mut self, answer: anyhow::Result<Option<Found>>, cx: &mut Context<Self>) {
-        self.is_searching = false;
-        match answer {
-            Ok(Some(found)) => self.found = Some(found),
-            Ok(None) => return,
-            Err(error) => {
-                tracing::warn!(%error, "a search failed");
-                self.found = None;
-                self.fault = Some(describe(&error));
-            }
-        }
-        self.build_rows(cx);
-        // Nobody has seen yet that Enter would carry out a command: whoever
-        // looks for "archive" and finds nothing archives nothing.
-        let is_command = |item: &Item| matches!(item.target, Target::Run(_));
-        let is_unseen = self.current().is_some_and(|(_, item)| is_command(item));
-        if std::mem::take(&mut self.is_awaited) && !is_unseen {
-            self.choose(false, cx);
-        }
     }
 
     fn build_rows(&mut self, cx: &mut Context<Self>) {
@@ -259,13 +224,18 @@ impl CommandField {
     }
 
     /// The line that Enter means, and its place among the rows. It is the first
-    /// one of an answer. Of an empty field it is none, or Enter would decide
-    /// about a mail that nobody spoke of.
+    /// one of an answer, and never spam. Of an empty field it only goes
+    /// somewhere, or Enter would decide about a mail that nobody spoke of.
     pub(super) fn current(&self) -> Option<(usize, &Item)> {
         let chosen = self.selected.as_ref();
         let chosen =
             chosen.and_then(|target| self.items().find(|(_, item)| item.target.is(target)));
-        chosen.or_else(|| self.items().next().filter(|_| self.is_filled))
+        let is_harmless =
+            |item: &Item| matches!(item.target, Target::Run(it) if it.group == Group::Go);
+        chosen.or_else(|| {
+            let first = self.items().find(|(_, item)| !item.is_out);
+            first.filter(|(_, item)| self.is_filled || is_harmless(item))
+        })
     }
 
     pub(super) fn step(&mut self, forward: bool, cx: &mut Context<Self>) {

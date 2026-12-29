@@ -4,7 +4,7 @@ use gpui::{AnyElement, Context, Div, Focusable, Window, div, prelude::*, px};
 use letter_mail::{LARGEST_UPLOAD, Original};
 use rust_i18n::t;
 
-use super::{CONTEXT, Composer};
+use super::{CONTEXT, Composer, RADIUS};
 use crate::{
     attention::TextLink,
     mail::{accept_files, attach_button, attachments::paste_files, case_card::air_mail},
@@ -228,7 +228,7 @@ impl Render for Composer {
             .gap(dp(12.))
             .type_body()
             // Not sent yet: the edge of the envelope.
-            .child(air_mail(cx))
+            .child(air_mail(RADIUS, cx))
             .child(part(
                 div()
                     .flex()

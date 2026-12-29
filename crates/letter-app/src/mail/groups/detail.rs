@@ -105,7 +105,7 @@ impl GroupsPage {
                 .collect::<Vec<_>>()
         });
         let rows = rows.track_scroll(&self.mails_scroll).size_full();
-        list.child(self.mails_smooth.wrap(rows))
+        list.child(self.mails_smooth.wrap_faded(rows, Palette::of(cx).surface))
     }
 
     fn foot(&self, group: &Group, standing: &Standing, cx: &Context<Self>) -> Div {

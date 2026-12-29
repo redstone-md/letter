@@ -181,6 +181,7 @@ pub struct Tick {
     id: ElementId,
     label: SharedString,
     on: bool,
+    is_of_row: bool,
     on_change: SharedChangeHandler<bool>,
 }
 
@@ -195,8 +196,16 @@ impl Tick {
             id: id.into(),
             label: label.into(),
             on,
+            is_of_row: false,
             on_change: Rc::new(move |on, window, cx| on_change(&on, window, cx)),
         }
+    }
+
+    /// The keys of the sheet reach it through its row, so it takes no focus:
+    /// after a click Enter goes on meaning the answer of the sheet.
+    pub fn of_row(mut self) -> Self {
+        self.is_of_row = true;
+        self
     }
 }
 
@@ -221,8 +230,10 @@ impl RenderOnce for Tick {
                 this.bg(palette.accent)
                     .child(icon(IconName::Check, dp(12.), palette.on_accent))
             })
-            .tab_index(0)
-            .focus_visible(|style| style.shadow(focus_ring(palette.accent, palette.surface)))
+            .when(!self.is_of_row, |this| {
+                let ring = focus_ring(palette.accent, palette.surface);
+                this.tab_index(0).focus_visible(|style| style.shadow(ring))
+            })
             .on_click(move |_, window, cx| on_change(!on, window, cx))
     }
 }

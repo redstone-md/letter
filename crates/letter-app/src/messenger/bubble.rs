@@ -1,7 +1,7 @@
 use chrono::Utc;
 use gpui::{App, Div, Entity, FontWeight, div, prelude::*, px};
-use letter_attention::ReturnItem;
-use letter_mail::{Message, ReplyText};
+use letter_attention::{MessageKey, ReturnItem};
+use letter_mail::{Message, MessageId, ReplyText};
 
 use crate::{
     attention::Decision,
@@ -18,12 +18,7 @@ use crate::{
 fn case_line(message: &Message, session: &Entity<Session>, cx: &App) -> Option<Div> {
     let state = session.read(cx);
     let case = state.attention.case_of(&message.key)?;
-    let latest = state
-        .open_messages()
-        .iter()
-        .rfind(|it| case.keys.contains(&it.key));
-    // Several mails of a case show it once.
-    if latest.map(|it| it.id) != Some(message.id) {
+    if bearer(state.open_messages(), &case.keys) != Some(message.id) {
         return None;
     }
     let due = case.time_left(Utc::now());
@@ -31,6 +26,13 @@ fn case_line(message: &Message, session: &Entity<Session>, cx: &App) -> Option<D
     let line = div().flex().items_center().justify_between().gap(dp(12.));
     let time = Pennant::new(due.urgency(), due.words(), 26.);
     Some(line.child(time).child(done))
+}
+
+/// The one bubble of a case that shows its time: the last mail of the others,
+/// because the user's own answer has no deadline.
+fn bearer(messages: &[Message], case: &[MessageKey]) -> Option<MessageId> {
+    let of_case = |it: &&Message| !it.outgoing && case.contains(&it.key);
+    messages.iter().rfind(of_case).map(|it| it.id)
 }
 
 /// One message of a chat.
@@ -93,4 +95,30 @@ pub(super) fn bubble(
                 .text_color(palette.muted)
                 .child(DateLabel::new(message.sent_at).time()),
         )
+}
+
+#[cfg(test)]
+mod tests {
+    use letter_settings::Settings;
+
+    use super::*;
+    use crate::app::services::Services;
+
+    #[test]
+    fn an_own_answer_carries_no_deadline() {
+        let services = Services::demo(&Settings::default()).expect("sample mail");
+        let chats = services.store.chats(None, 100).expect("the chats");
+        let mut chats = chats.iter().map(|chat| {
+            let messages = services.store.chat(&chat.account, &chat.key);
+            messages.expect("a chat")
+        });
+        let is_mixed = |chat: &Vec<Message>| {
+            chat.iter().any(|it| it.outgoing) && chat.iter().any(|it| !it.outgoing)
+        };
+        let mut chat = chats.find(is_mixed).expect("a chat with an answer");
+        chat.sort_by_key(|message| message.outgoing);
+        let keys: Vec<_> = chat.iter().map(|message| message.key.clone()).collect();
+        let theirs = chat.iter().rfind(|message| !message.outgoing);
+        assert_eq!(bearer(&chat, &keys), theirs.map(|it| it.id));
+    }
 }

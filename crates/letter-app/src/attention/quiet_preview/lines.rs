@@ -1,5 +1,5 @@
-//! The right side of the preview: which texts become quiet, what must stand in
-//! them, and what stays in sight.
+//! The right side of the preview: which texts become quiet, what stays in
+//! sight, and what must stand in every such mail.
 
 use gpui::{AnyElement, Context, Div, FontWeight, div, prelude::*};
 use rust_i18n::t;
@@ -28,7 +28,7 @@ impl QuietSheet {
             .flex_1()
             .min_w_0()
             .h_full()
-            .child(self.lines_smooth.wrap(lines))
+            .child(self.lines_smooth.wrap_faded(lines, Palette::of(cx).surface))
     }
 
     /// Lines and the headings between them.
@@ -41,17 +41,23 @@ impl QuietSheet {
             }
             children.push(self.text_row(choice, index, text, cx));
         }
-        if let Some((index, sentences)) = choice.sentences() {
-            children.push(heading(t!("quiet.sentences").into_owned()));
-            for sentence in sentences {
-                children.push(self.sentence_row(choice, index, sentence, cx));
-            }
-        }
         if !choice.kept.is_empty() {
             let count = choice.visible() as u64;
             children.push(heading(plural("quiet.stays", count)));
             for kept in &choice.kept {
                 children.push(self.kept_row(kept, cx));
+            }
+        }
+        if let Some((index, sentences)) = choice.sentences() {
+            children.push(heading(t!("quiet.sentences").into_owned()));
+            for sentence in sentences {
+                children.push(self.sentence_row(choice, index, sentence, cx));
+            }
+            if choice.has_changing() {
+                let words = t!("quiet.may_differ").into_owned();
+                let words = div().text_color(Palette::of(cx).muted).child(words);
+                let words = words.flex_none().px(dp(24.)).pt(dp(4.));
+                children.push(words.into_any_element());
             }
         }
         if choice.rehearsal.already > 0 {
@@ -75,12 +81,10 @@ impl QuietSheet {
         let others = (0..=place.min(texts.len()))
             .filter(|index| is_first_other(texts, *index))
             .count();
-        let sentences = choice
-            .sentences()
-            .map_or(0, |(_, sentences)| sentences.len());
-        let is_sentence = sentences > 0 && place >= texts.len();
-        let is_kept = place >= texts.len() + sentences;
-        let headings = others + usize::from(is_sentence) + usize::from(is_kept);
+        let kept = choice.kept.len();
+        let is_kept = kept > 0 && place >= texts.len();
+        let is_sentence = place >= texts.len() + kept;
+        let headings = others + usize::from(is_kept) + usize::from(is_sentence);
         self.lines_scroll.scroll_to_item(place + headings);
     }
 }

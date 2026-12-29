@@ -16,7 +16,9 @@ pub fn serve() -> anyhow::Result<()> {
         accounts: AccountRepository::new(paths.accounts_file()),
     };
     if !rights.settings.load()?.mcp_server {
-        bail!("mail access for AI clients is off; turn it on in Letter's settings");
+        bail!(
+            "programs may not read mail; in the settings of Letter turn on \"Connected programs: Let programs read mail\" and tick the accounts"
+        );
     }
     let store = Arc::new(MailStore::open(&paths.mail_database())?);
     let work = WorkStore::open(&paths.work_database(), &paths.work_copies_dir())?;

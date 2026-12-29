@@ -5,7 +5,10 @@ rail:
   sync: Check for mail
 sidebar:
   fold: Fold the sidebar
-  syncing: Checking mail…
+  syncing:
+    one: 'Checking %{count} account'
+    few: 'Checking %{count} accounts'
+    many: 'Checking %{count} accounts'
 window:
   minimize: Minimise
   maximize: Maximise
@@ -61,6 +64,7 @@ due:
   today: Today, %{date}
   yesterday: Yesterday, %{date}
   at_today: 'at %{time}'
+  year: '%{year}'
   at_tomorrow: 'tomorrow, %{time}'
 moved:
   inbox: Moved to the inbox

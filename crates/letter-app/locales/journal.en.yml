@@ -41,9 +41,9 @@ journal:
       few: "%{count} quiet"
       many: "%{count} quiet"
     spam:
-      one: "%{count} spam"
-      few: "%{count} spam"
-      many: "%{count} spam"
+      one: "%{count} in spam"
+      few: "%{count} in spam"
+      many: "%{count} in spam"
     ordinary:
       one: "%{count} other"
       few: "%{count} other"
@@ -78,9 +78,9 @@ journal:
   every_newsletter: "all newsletters"
   gone: "This mail is no longer here"
   act:
-    done: "Closed"
+    done: "Done"
     later: "Put away"
-    needs_me: "Made a case"
+    needs_me: "Needs me"
     forward: "Always brought forward"
     visible: "Kept visible"
     quiet: "Made quiet"

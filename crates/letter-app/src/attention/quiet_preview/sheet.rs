@@ -15,7 +15,7 @@ use super::{
 use crate::{
     app::triage::{Agreement, Rehearsal},
     attention::{
-        sheet::{Accept, ChooseNext, ChoosePrevious, Tick},
+        sheet::{Accept, ChooseNext, ChoosePrevious, Tick, TickBack},
         sheet_frame::dialog_of,
         unclear_text::Excerpt,
     },
@@ -31,6 +31,9 @@ use crate::{
 
 const WIDTH: f32 = 960.;
 const BODY: f32 = 440.;
+const TALLEST: f32 = 760.;
+/// Head, foot and air around the sheet.
+const AROUND: f32 = 220.;
 const KEY_CONTEXT: &str = "Sheet QuietSheet";
 actions!(quiet_sheet, [OpenMail, CloseMail]);
 
@@ -68,6 +71,8 @@ pub struct QuietSheet {
     pub(super) stage: Stage,
     pub(super) line: Option<Line>,
     pub(super) opened: Option<Opened>,
+    /// Lines that were ticked, for Ctrl+Z.
+    pub(super) ticked: Vec<Line>,
     /// The rules look at the mail again after a sentence was changed.
     pub(super) trying: HashMap<usize, Task<()>>,
     reading: Option<Task<()>>,
@@ -98,6 +103,7 @@ impl QuietSheet {
             stage: Stage::Reading,
             line: None,
             opened: None,
+            ticked: Vec::new(),
             trying: HashMap::new(),
             reading: None,
             shown: 0,
@@ -140,6 +146,7 @@ impl QuietSheet {
     fn read(&mut self, about: About, cx: &mut Context<Self>) {
         (self.stage, self.line, self.opened) = (Stage::Reading, None, None);
         self.trying.clear();
+        self.ticked.clear();
         self.shown += 1;
         let desk = self.session.read(cx).services.desk.clone();
         let reading = cx.background_spawn(async move {
@@ -189,7 +196,7 @@ impl QuietSheet {
         self.session.update(cx, Session::stop_asking_quiet);
     }
 
-    fn content(&self, is_narrow: bool, cx: &mut Context<Self>) -> Div {
+    fn content(&self, height: f32, is_narrow: bool, cx: &mut Context<Self>) -> Div {
         let palette = Palette::of(cx);
         let body = match &self.stage {
             Stage::Choosing(choice) => div()
@@ -206,7 +213,7 @@ impl QuietSheet {
             .child(self.head(cx))
             .child(
                 div()
-                    .h(dp(BODY))
+                    .h(dp(height))
                     .min_h_0()
                     .border_y_1()
                     .border_color(palette.border)
@@ -222,7 +229,9 @@ impl Render for QuietSheet {
             return div();
         }
         let is_narrow = window.viewport_size().width < px(1200.);
-        let sheet = self.content(is_narrow, cx);
+        let room = window.viewport_size().height / window.rem_size() * 16.;
+        let height = (room - AROUND).clamp(BODY, TALLEST);
+        let sheet = self.content(height, is_narrow, cx);
         let session = self.session.clone();
         let close =
             move |_: &mut Window, cx: &mut App| session.update(cx, Session::stop_asking_quiet);
@@ -236,6 +245,7 @@ impl Render for QuietSheet {
             .on_action(cx.listener(|this, _: &Accept, window, cx| this.accept(window, cx)))
             .on_action(cx.listener(|this, _: &ChooseNext, _, cx| this.step(true, cx)))
             .on_action(cx.listener(|this, _: &ChoosePrevious, _, cx| this.step(false, cx)))
+            .on_action(cx.listener(|this, _: &TickBack, _, cx| this.tick_back(cx)))
             .on_action(cx.listener(|this, _: &Tick, window, cx| {
                 if !this.focus.is_focused(window) {
                     return cx.propagate();

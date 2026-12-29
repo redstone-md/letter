@@ -1,6 +1,9 @@
 //! What speaks for a place, said once each: quotes that mean the same stand
 //! together, and doubts about the sender come first.
 
+#[cfg(test)]
+mod tests;
+
 use std::collections::HashSet;
 
 use chrono::{DateTime, Utc};
@@ -23,9 +26,13 @@ pub struct Statement {
     pub words: String,
 }
 
-/// Why a case stands on Now: what time and the user added, then the mail.
+/// Why a case stands on Now: what time and the user added, then the mail. The
+/// card above says already when the user answered.
 pub fn of_case(case: &CaseRow) -> Vec<Statement> {
-    let notes = case_notes(case).into_iter().map(|words| Statement {
+    let answered = case.answered_at.map(answered_words);
+    let notes = case_notes(case).into_iter();
+    let notes = notes.filter(|words| Some(words) != answered.as_ref());
+    let notes = notes.map(|words| Statement {
         symbol: IconName::History,
         words,
     });
@@ -79,8 +86,8 @@ pub fn said(reasons: &[Reason]) -> Vec<Statement> {
     let (doubts, others): (Vec<_>, Vec<_>) = reasons
         .iter()
         .partition(|reason| reason.rule == Rule::Sender);
-    for reason in doubts {
-        add(&mut lines, reason);
+    for words in doubts_in_words(&doubts) {
+        add_words(&mut lines, words.0, words.1);
     }
     let quoted = |rule| {
         let same = others.iter().filter(move |reason| reason.rule == rule);
@@ -134,6 +141,21 @@ pub fn said(reasons: &[Reason]) -> Vec<Statement> {
     lines
 }
 
+/// "Earlier mail was confirmed" and "the first mail" speak of the name and of
+/// the address. Side by side they would contradict each other.
+fn doubts_in_words<'a>(doubts: &[&'a Reason]) -> Vec<(&'a Reason, String)> {
+    let has = |value: &ReasonValue| doubts.iter().any(|doubt| doubt.value == *value);
+    let is_both = has(&ReasonValue::SenderContradicted) && has(&ReasonValue::FirstMail);
+    let words = doubts.iter().filter_map(|doubt| match doubt.value {
+        ReasonValue::FirstMail if is_both => None,
+        ReasonValue::SenderContradicted if is_both => {
+            Some((*doubt, t!("reason.contradicted_first").into_owned()))
+        }
+        _ => Some((*doubt, reason_words(doubt))),
+    });
+    words.collect()
+}
+
 fn add(lines: &mut Vec<Statement>, reason: &Reason) {
     add_words(lines, reason, reason_words(reason));
 }
@@ -185,8 +207,9 @@ pub fn in_row(notes: Vec<String>, reasons: &[Reason], subject: &str) -> Vec<Stri
     let words = words.into_iter().find_map(by_rule).map(quote);
     let facts = reasons
         .iter()
-        .filter(|reason| !matches!(reason.value, ReasonValue::Quote(_)))
-        .map(reason_words);
+        .filter(|reason| !matches!(reason.value, ReasonValue::Quote(_)));
+    let facts = doubts_in_words(&facts.collect::<Vec<_>>());
+    let facts = facts.into_iter().map(|(_, words)| words);
     let mut shown: Vec<String> = Vec::new();
     for fact in notes.into_iter().chain(words).chain(facts) {
         if !shown.contains(&fact) {
@@ -235,56 +258,4 @@ fn tokens(text: &str) -> HashSet<String> {
         .filter(|word| !word.is_empty())
         .map(str::to_owned)
         .collect()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn says(rule: Rule, words: &str) -> Reason {
-        Reason {
-            rule,
-            value: ReasonValue::Quote(words.into()),
-            source: None,
-        }
-    }
-
-    #[test]
-    fn a_row_leads_with_the_consequence_and_says_nothing_twice() {
-        let new = Reason {
-            rule: Rule::NewText,
-            value: ReasonValue::NeverSentBefore,
-            source: None,
-        };
-        let reasons = [
-            says(Rule::Loss, "copyright complaint"),
-            says(Rule::Loss, "be locked"),
-            says(Rule::Loss, "IP address may be locked"),
-            says(Rule::DateAndRequest, "within 24 hours"),
-            new,
-        ];
-        let row = in_row(Vec::new(), &reasons, "Copyright complaint, web-1");
-        assert_eq!(row.len(), 2);
-        assert!(row[0].contains("IP address may be locked"), "{row:?}");
-        assert!(!row[1].contains("24 hours"), "{row:?}");
-    }
-
-    #[test]
-    fn a_list_begins_with_the_sender_and_joins_what_means_the_same() {
-        let reasons = [
-            says(Rule::Loss, "account will be closed"),
-            says(Rule::DateAndRequest, "in 14 days"),
-            says(Rule::Loss, "all data is deleted"),
-            Reason {
-                rule: Rule::Sender,
-                value: ReasonValue::SenderNotConfirmed,
-                source: None,
-            },
-        ];
-        let lines = said(&reasons);
-        let symbols: Vec<_> = lines.iter().map(|line| line.symbol).collect();
-        let expected = [IconName::Spam, IconName::Warning, IconName::Calendar];
-        assert_eq!(symbols, expected);
-        assert!(lines[1].words.contains("all data is deleted"));
-    }
 }

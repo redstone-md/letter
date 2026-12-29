@@ -197,6 +197,12 @@ pub fn summary(session: &Session) -> String {
         .join(", ")
 }
 
+/// `Checking 12 accounts`, while one is being checked.
+pub fn checking(session: &Session) -> Option<String> {
+    let count = session.health.syncing.len() as u64;
+    (count > 0).then(|| plural("sidebar.syncing", count))
+}
+
 /// The same in two parts, for a place with two short lines.
 pub fn summary_parts(session: &Session) -> (String, Option<String>) {
     parts(session, "status.few_read")
@@ -207,8 +213,8 @@ fn parts(session: &Session, some_read: &str) -> (String, Option<String>) {
     if total == 0 {
         return (t!("status.no_accounts").into_owned(), None);
     }
-    if !session.health.syncing.is_empty() {
-        return (t!("sidebar.syncing").into_owned(), None);
+    if let Some(words) = checking(session) {
+        return (words, None);
     }
     let health = session.health.summary();
     let judging = session.attention.judging as u64;

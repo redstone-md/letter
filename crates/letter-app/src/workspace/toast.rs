@@ -53,6 +53,7 @@ impl Toast {
             Offer::AlwaysForward(_) => t!("offer.always"),
             Offer::Remind(_) => t!("offer.remind"),
             Offer::Archive(_) => t!("act.archive"),
+            Offer::SaveFile(..) => t!("offer.save"),
             Offer::Search(text) => {
                 let short: String = text.chars().take(SHOWN_LETTERS).collect();
                 t!("offer.search", text = short)

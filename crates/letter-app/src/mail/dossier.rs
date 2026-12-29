@@ -5,7 +5,8 @@ use std::{collections::HashMap, sync::Arc};
 
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
-    Case, Facts, Organisation, OrganisationId, Party, Quote, ReturnItem, SenderHistory, Standing,
+    Case, Facts, MailKind, Organisation, OrganisationId, Party, Quote, Relation, ReturnItem,
+    SenderHistory, Standing,
 };
 use letter_core::{CalendarPart, CalendarTime, Gap, MessageContent, Protection, SourceRange};
 use letter_mail::{Message, MessageId};
@@ -90,6 +91,14 @@ impl Letter {
             Some(Standing::NotConfirmed) => Trust::Unconfirmed,
             Some(Standing::Contradicted) => Trust::Contradicted,
         }
+    }
+
+    /// Somebody the user has written to wrote it, and not a system.
+    pub fn is_personal(&self) -> bool {
+        self.facts.as_ref().is_some_and(|facts| {
+            facts.kind == MailKind::Person
+                || matches!(facts.sender.relation, Relation::KnownPerson { .. })
+        })
     }
 
     pub fn is_encrypted(&self) -> bool {

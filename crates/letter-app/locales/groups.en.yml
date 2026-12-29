@@ -53,3 +53,4 @@ groups:
     day: "24 h"
   bar:
     limit: "Changed when Letter tells you"
+    limit_back: "Told as before again"

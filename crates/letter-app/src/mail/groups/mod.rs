@@ -2,6 +2,7 @@
 //! newsletters. Here the user sees what is quiet, and ends it (section 7.6).
 
 mod bars;
+mod columns;
 mod detail;
 mod others;
 mod page;

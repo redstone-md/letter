@@ -67,8 +67,47 @@ impl Help {
         }
     }
 
-    fn group(group: Group, keys: &[NamedKeys], cx: &Context<Self>) -> Div {
-        let palette = Palette::of(cx);
+    /// The heads and the keys below them, in two columns of the same height. A
+    /// group may go on in the second one.
+    fn columns(&self) -> [Vec<Line<'_>>; 2] {
+        let mut left: Vec<_> = self
+            .groups
+            .iter()
+            .flat_map(|(group, keys)| {
+                let head = std::iter::once(Line::Head(*group));
+                head.chain(keys.iter().map(Line::Keys))
+            })
+            .collect();
+        let mut half = left.len().div_ceil(2);
+        // A name stands above what it names.
+        if matches!(left.get(half.wrapping_sub(1)), Some(Line::Head(_))) {
+            half -= 1;
+        }
+        let right = left.split_off(half);
+        [left, right]
+    }
+}
+
+/// A line of a column.
+enum Line<'a> {
+    Head(Group),
+    Keys(&'a NamedKeys),
+}
+
+impl Line<'_> {
+    fn draw(&self, is_first: bool, palette: Palette) -> Div {
+        let (name, keys) = match self {
+            Self::Head(group) => {
+                return div()
+                    .when(!is_first, |this| this.pt(dp(16.)))
+                    .pb(dp(4.))
+                    .type_note()
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(palette.muted)
+                    .child(t!(group.key()).into_owned());
+            }
+            Self::Keys(line) => line,
+        };
         let cap = |key: &String| {
             div()
                 .min_w(dp(26.))
@@ -85,26 +124,13 @@ impl Help {
                 .font_weight(FontWeight::MEDIUM)
                 .child(key.clone())
         };
-        let lines = keys.iter().map(|(name, keys)| {
-            div()
-                .h(dp(30.))
-                .flex()
-                .items_center()
-                .gap(dp(6.))
-                .child(div().flex_1().min_w_0().truncate().child(name.clone()))
-                .children(keys.iter().map(cap))
-        });
         div()
-            .pb(dp(16.))
-            .child(
-                div()
-                    .pb(dp(4.))
-                    .type_note()
-                    .font_weight(FontWeight::MEDIUM)
-                    .text_color(palette.muted)
-                    .child(t!(group.key()).into_owned()),
-            )
-            .children(lines)
+            .h(dp(30.))
+            .flex()
+            .items_center()
+            .gap(dp(6.))
+            .child(div().flex_1().min_w_0().truncate().child(name.clone()))
+            .children(keys.iter().map(cap))
     }
 }
 
@@ -112,19 +138,11 @@ impl Render for Help {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let palette = Palette::of(cx);
         let room = window.viewport_size().height - dp(TOP + 24.).to_pixels(window.rem_size());
-        // Two columns of about the same height.
-        let half = self
-            .groups
-            .iter()
-            .map(|(_, keys)| keys.len() + 2)
-            .sum::<usize>()
-            / 2;
-        let (mut left, mut right, mut height) = (Vec::new(), Vec::new(), 0);
-        for (group, keys) in &self.groups {
-            let column = if height < half { &mut left } else { &mut right };
-            column.push(Self::group(*group, keys, cx));
-            height += keys.len() + 2;
-        }
+        let columns = self.columns().map(|lines| {
+            let lines = lines.iter().enumerate();
+            let lines = lines.map(|(index, line)| line.draw(index == 0, palette));
+            div().flex_1().min_w_0().children(lines.collect::<Vec<_>>())
+        });
         let head = div()
             .pl(dp(24.))
             .pr(dp(14.))
@@ -152,14 +170,15 @@ impl Render for Help {
             );
         let columns = div()
             .id("keys")
-            .size_full()
+            .max_h_full()
             .overflow_y_scroll()
             .track_scroll(&self.scroll)
             .px(dp(24.))
+            .pb(dp(24.))
             .flex()
+            .items_start()
             .gap(dp(40.))
-            .child(div().flex_1().min_w_0().children(left))
-            .child(div().flex_1().min_w_0().children(right));
+            .children(columns);
         div()
             .key_context("Sheet Keys")
             .track_focus(&self.focus)
@@ -192,7 +211,8 @@ impl Render for Help {
                     .min_h_0()
                     .flex()
                     .flex_col()
-                    .child(self.smooth.wrap(columns)),
+                    .overflow_hidden()
+                    .child(self.smooth.wrap_faded(columns, palette.surface)),
             )
     }
 }

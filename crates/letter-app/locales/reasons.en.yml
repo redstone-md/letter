@@ -56,6 +56,7 @@ reason:
   in_evidence: "a date or demand stands in the attached complaint"
   not_confirmed: "sender not confirmed yet"
   contradicted: "earlier mail was confirmed, this one is not"
+  contradicted_first: "first mail from this address, and the check does not confirm that this sender wrote it"
   first_mail: "first mail from this sender"
   sent_unread: "your sent mail is not checked yet"
   forwarded: "you forwarded it to yourself"

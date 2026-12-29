@@ -2,7 +2,7 @@
 
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
-use letter_attention::{MessageKey, Reason, ReasonValue, Rule, UnclearGroup};
+use letter_attention::{MessageKey, Reason, ReasonValue, Rule, TextKey, UnclearGroup};
 use letter_mail::MessageId;
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -119,6 +119,9 @@ pub struct UnclearRow {
     pub reasons: Vec<Reason>,
     /// When the user wrote to them after it.
     pub answered_at: Option<DateTime<Utc>>,
+    /// The same for every mail that says the same; `None` when not all of it
+    /// was read.
+    pub text: Option<TextKey>,
     /// Another program deleted it unread. Letter still has it.
     pub is_deleted_elsewhere: bool,
 }

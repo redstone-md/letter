@@ -9,9 +9,10 @@ use super::{
     chip_view::removable_chip,
     chips::{Suggestion, chip_label, suggestions, without},
     field::{COMMANDS_ONLY, CommandField},
+    item::Target,
     reach::reach_words,
     row_view::{head_line, item_line},
-    rows::{Row, Target},
+    rows::Row,
 };
 use crate::shared::{
     keys::shortcut,
@@ -88,7 +89,8 @@ impl CommandField {
         let ways = ways.into_iter().enumerate().map(|(index, way)| {
             let go_on =
                 cx.listener(move |this, _, window, cx| this.set_text(&way.text, window, cx));
-            Choice::new(("way", index), way.label, false, go_on).into_any_element()
+            let way = Choice::new(("way", index), way.label, false, go_on);
+            way.outlined().into_any_element()
         });
         let all: Vec<_> = chips.chain(ways).collect();
         (!all.is_empty()).then(|| {
@@ -202,7 +204,7 @@ impl Render for CommandField {
                     .flex()
                     .flex_col()
                     .overflow_hidden()
-                    .child(self.smooth.wrap(self.lines(cx))),
+                    .child(self.smooth.wrap_faded(self.lines(cx), palette.surface)),
             )
             .children(self.foot(cx))
     }

@@ -5,7 +5,7 @@ use rust_i18n::t;
 
 use super::{
     field_view::save_key,
-    rows::{Item, Target},
+    item::{Item, Target},
 };
 use crate::{
     accounts::account_stamp,

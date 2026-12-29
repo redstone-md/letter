@@ -34,6 +34,7 @@ quiet:
     many: "%{count} go with the ticked ones"
   other_mail: "Other mail from this sender"
   sentences: "Must be in every such mail"
+  may_differ: "Other numbers, names and dates may stand in place of #"
   missing_in: "was missing in %{some} of %{all}"
   may_be_missing: "may be missing"
   stays:

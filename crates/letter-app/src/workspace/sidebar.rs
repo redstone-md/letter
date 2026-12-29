@@ -15,6 +15,8 @@ use super::{
 };
 use crate::{
     command::OpenCommand,
+    journal::JOURNAL,
+    mail::groups::GROUPS,
     session::{Page, Session},
     shared::{
         keys::shortcut,
@@ -164,15 +166,18 @@ impl Sidebar {
     /// The three views, with a mark that glides to the current one.
     fn views(&self, is_rail: bool, window: &Window, cx: &Context<Self>) -> Div {
         let session = self.session.read(cx);
-        let current = (session.shows_mail() || session.shows_attention()).then(|| {
-            if session.shows_attention() || session.is_at_place() {
-                0
-            } else if session.is_messenger() {
-                2
-            } else {
-                1
-            }
-        });
+        // They are opened from Now and lead back there.
+        let is_below_now = matches!(session.page, Page::Area(GROUPS | JOURNAL));
+        let current =
+            (session.shows_mail() || session.shows_attention() || is_below_now).then(|| {
+                if session.shows_attention() || session.is_at_place() || is_below_now {
+                    0
+                } else if session.is_messenger() {
+                    2
+                } else {
+                    1
+                }
+            });
         let waiting = session.waiting_cases().unwrap_or_default();
         let row = |index: usize, symbol, label: String| {
             NavRow::new(

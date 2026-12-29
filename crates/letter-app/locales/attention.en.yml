@@ -106,17 +106,13 @@ case:
   reply: "Reply"
 group:
   text:
-    one: "%{count} mail with this text"
-    few: "%{count} mails with this text"
-    many: "%{count} mails with this text"
+    one: "%{count} mail with this text, not decided yet"
+    few: "%{count} mails with one text, not decided yet"
+    many: "%{count} mails with one text, not decided yet"
   first_seen:
-    one: "%{count} kind of notice, new"
-    few: "%{count} kinds of notices, new"
-    many: "%{count} kinds of notices, new"
-  messages:
-    one: "%{count} message"
-    few: "%{count} messages"
-    many: "%{count} messages"
+    one: "%{count} new text, not decided yet"
+    few: "%{count} different texts, not decided yet"
+    many: "%{count} different texts, not decided yet"
   unconfirmed:
     one: "%{count} urgent mail, sender not confirmed"
     few: "%{count} urgent mails, sender not confirmed"
@@ -239,6 +235,7 @@ bar:
   gone: "The mail before this one was settled elsewhere"
   typed: "This looks like typing, nothing was changed"
 offer:
+  save: "Save"
   remind: "Remind me if they do not confirm"
   always: "Yes"
   close: "Done too"

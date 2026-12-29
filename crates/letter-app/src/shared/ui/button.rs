@@ -7,7 +7,7 @@ use super::{
     icon::{IconName, icon},
     measure::{TypeScale, dp, focus_ring},
 };
-use crate::shared::palette::Palette;
+use crate::shared::palette::{Palette, mix};
 
 pub(super) type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>;
 
@@ -19,6 +19,7 @@ pub struct Button {
     icon: Option<IconName>,
     key: Option<SharedString>,
     is_primary: bool,
+    is_final: bool,
     height: f32,
     is_on_desk: bool,
     is_quiet: bool,
@@ -34,6 +35,7 @@ impl Button {
             icon: None,
             key: None,
             is_primary: false,
+            is_final: false,
             height: 32.,
             is_on_desk: false,
             is_quiet: false,
@@ -55,6 +57,12 @@ impl Button {
 
     pub fn primary(mut self) -> Self {
         self.is_primary = true;
+        self
+    }
+
+    /// For what nobody can bring back afterwards.
+    pub fn final_act(mut self) -> Self {
+        self.is_final = true;
         self
     }
 
@@ -103,6 +111,8 @@ impl RenderOnce for Button {
         let (fill, text, note) = if is_dead && !self.is_on_desk {
             // Half of a colour has no contrast that could be relied on.
             (palette.raised, palette.muted, palette.muted)
+        } else if self.is_final {
+            (palette.signal, palette.surface, palette.surface)
         } else if self.is_primary {
             (palette.accent, palette.on_accent, palette.on_accent)
         } else if self.is_on_desk {
@@ -111,7 +121,10 @@ impl RenderOnce for Button {
         } else {
             (palette.surface, palette.text, palette.muted)
         };
-        let (over, pressed) = if self.is_primary {
+        let (over, pressed) = if self.is_final {
+            let over = mix(palette.signal, palette.text, 0.18);
+            (over, over)
+        } else if self.is_primary {
             (palette.accent_hover, palette.accent_hover)
         } else if self.is_on_desk {
             (palette.desk_hover, palette.desk_selected)
@@ -141,6 +154,7 @@ impl RenderOnce for Button {
             .rounded(px(7.))
             .border_1()
             .border_color(match (self.is_primary, self.is_quiet) {
+                _ if self.is_final && !is_dead => palette.signal,
                 (true, _) if !is_dead => palette.accent,
                 (_, false) if self.is_on_desk => palette.desk_muted,
                 (_, true) => gpui::transparent_black(),

@@ -58,6 +58,7 @@ fn plan(change: MailChange) -> Plan {
         written_to: HashSet::from(["eva@example.net".to_owned()]),
         important: HashSet::from(["host.example".to_owned()]),
         decided: HashSet::from([MessageId(5)]),
+        unread: HashSet::new(),
     };
     let outlines = outlines();
     let sorter = Sorter {
@@ -165,4 +166,33 @@ fn a_case_among_other_mail_is_settled_only_when_it_is_taken_in() {
         .messages
         .retain(|mail| mail.place == Place::NeedsMe);
     assert_eq!(counts(&outlines), (0, 1), "nothing else was picked");
+}
+
+/// Nobody knows yet what stands in it, so no large step may hide it.
+#[test]
+fn mail_whose_text_is_missing_stands_on_lines_of_its_own() {
+    let act = BulkAct::Change {
+        change: MailChange::Seen(true),
+        folder: None,
+    };
+    let mut outlines = outlines();
+    for index in [0, 5] {
+        outlines.messages[index].place = Place::Unclear;
+    }
+    let known = Known {
+        unread: HashSet::from([9, 4].map(MessageId)),
+        ..Known::default()
+    };
+    let sorter = Sorter {
+        act: &act,
+        outlines: &outlines,
+    };
+    let (_, lines) = sorter.sort(&known);
+    let of = |guard| {
+        let line = lines.iter().find(|line| line.sort == Sort::Leaves(guard));
+        line.map(|line| line.ids.iter().map(|id| id.0).collect::<Vec<_>>())
+    };
+    assert_eq!(of(Guard::UnreadBulk), Some(vec![9]));
+    assert_eq!(of(Guard::Unread), Some(vec![4]));
+    assert_eq!(of(Guard::Unclear), Some(vec![2]));
 }

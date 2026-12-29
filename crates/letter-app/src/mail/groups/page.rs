@@ -10,7 +10,8 @@ use letter_mail::MessageSummary;
 use rust_i18n::t;
 
 use super::{
-    row::{HEAD, Widths, cell, newsletter_row, notice_row},
+    columns::columns,
+    row::{newsletter_row, notice_row},
     state::{Group, GroupsState, Tab},
 };
 use crate::{
@@ -189,41 +190,14 @@ impl GroupsPage {
         }
     }
 
-    fn columns(tab: Tab, is_cramped: bool, cx: &App) -> Div {
-        let widths = Widths::of(is_cramped);
-        let name = |key: &str| t!(key).into_owned();
-        let title = |key: &str| div().flex_1().min_w_0().child(name(key));
-        let row = div()
-            .h(dp(HEAD))
-            .px(dp(12.))
-            .flex()
-            .flex_none()
-            .items_center()
-            .border_b_1()
-            .border_color(Palette::of(cx).border)
-            .type_note()
-            .text_color(Palette::of(cx).muted)
-            .child(cell(widths.mark));
-        let row = match tab {
-            Tab::Notices => row
-                .child(cell(widths.who).child(name("groups.column.who")))
-                .child(title("groups.column.about"))
-                .child(cell(widths.state).child(name("groups.column.state")))
-                .child(cell(widths.count).child(name("groups.column.week")))
-                .children(
-                    widths
-                        .bars
-                        .map(|width| cell(width).child(name("groups.column.days"))),
-                ),
-            Tab::Newsletters => row
-                .child(title("groups.column.newsletter"))
-                .child(cell(widths.often).child(name("groups.column.often")))
-                .child(cell(widths.opened).child(name("groups.column.read"))),
-        };
-        row.child(cell(widths.decision).child(name("groups.column.decision")))
-    }
-
-    fn rows(&self, groups: &Arc<Groups>, tab: Tab, at: Option<usize>, count: usize) -> Div {
+    fn rows(
+        &self,
+        groups: &Arc<Groups>,
+        tab: Tab,
+        at: Option<usize>,
+        count: usize,
+        cx: &App,
+    ) -> Div {
         let (groups, session) = (groups.clone(), self.session.clone());
         let rows = uniform_list("groups", count, move |range, window, cx| {
             range
@@ -243,7 +217,10 @@ impl GroupsPage {
                 .collect::<Vec<_>>()
         });
         let rows = rows.track_scroll(&self.scroll).size_full();
-        div().flex_1().min_h_0().child(self.smooth.wrap(rows))
+        div()
+            .flex_1()
+            .min_h_0()
+            .child(self.smooth.wrap_faded(rows, Palette::of(cx).surface))
     }
 
     fn content(&self, state: &GroupsState, cx: &mut Context<Self>) -> AnyElement {
@@ -264,8 +241,8 @@ impl GroupsPage {
             let nothing = empty_state(IconName::Layers, t!("groups.nothing").into_owned(), cx);
             return page.child(nothing.flex_1()).into_any_element();
         }
-        page.child(Self::columns(tab, is_cramped, cx))
-            .child(self.rows(groups, tab, state.position(), count))
+        page.child(columns(tab, is_cramped, cx))
+            .child(self.rows(groups, tab, state.position(), count, cx))
             .children(self.detail(cx))
             .into_any_element()
     }

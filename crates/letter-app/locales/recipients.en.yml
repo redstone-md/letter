@@ -6,6 +6,7 @@ recipients:
   name: "Name"
   rename: "Save the name"
   renamed: "%{address} is now called %{name}"
+  as_before: "The address book is as it was"
   same_as: "The same person as…"
   merged: "%{name} and %{other} are one person"
   separate: "Separate"

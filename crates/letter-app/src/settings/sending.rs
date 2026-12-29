@@ -8,7 +8,7 @@ use super::row::row;
 use crate::{
     areas::Area,
     session::Session,
-    shared::ui::{Chip, Toggle, dp, section_title},
+    shared::ui::{Segmented, Toggle, section_title},
 };
 
 pub struct SendingArea;
@@ -49,22 +49,22 @@ impl Render for SendingSection {
             } else {
                 t!("sending.seconds", count = seconds)
             };
-            let session = self.session.clone();
-            let id = ("undo-time", seconds as usize);
-            Chip::new(
-                id,
-                label.into_owned(),
-                seconds == chosen,
-                move |_, _, cx| {
-                    session.update(cx, |session, cx| {
-                        session.change_settings(cx, |settings| {
-                            settings.sending.undo_seconds = seconds;
-                        });
-                    });
-                },
-            )
+            label.into_owned().into()
         });
-        let choices = div().flex().flex_wrap().gap(dp(6.)).children(choices);
+        let current = SendingSettings::CHOICES.iter().position(|it| *it == chosen);
+        let session = self.session.clone();
+        let choices = Segmented::new(
+            "undo-time",
+            choices.to_vec(),
+            current.unwrap_or_default(),
+            move |index, _, cx| {
+                session.update(cx, |session, cx| {
+                    session.change_settings(cx, |settings| {
+                        settings.sending.undo_seconds = SendingSettings::CHOICES[index];
+                    });
+                });
+            },
+        );
         let writing = &self.session.read(cx).settings.writing;
         let toggles = [
             ("awaits", writing.awaits_answers, set_awaits as Change),

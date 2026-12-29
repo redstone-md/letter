@@ -10,6 +10,7 @@ command:
   space: "Space"
   group:
     files: "Files"
+    out: "Spam and trash"
     mail: "Mail"
     people: "People"
     places: "Places"
@@ -41,6 +42,9 @@ command:
   clear: "End the search"
   searching: "Searching…"
   no_command: "No command has this name."
+  nothing_yet: "Nothing found yet."
+  texts_on_the_way: "The texts of mail are still loading."
+  looks_again: "Letter looks again when it is loaded."
   nothing: "Nothing found."
   nothing_since: "Nothing found from %{from} to today."
   without: "Without “%{chip}”"

@@ -1,10 +1,12 @@
 //! Opening and saving the files of messages.
 
 mod files;
+#[cfg(target_os = "linux")]
+mod opener;
 mod original;
 mod place;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use gpui::Context;
 use letter_mail::{AttachedFile, MailError, Message, MessageId, MimeParser};
@@ -13,7 +15,7 @@ use rust_i18n::t;
 pub use files::is_program;
 pub(super) use original::{original_name, source};
 
-use super::Session;
+use super::{Session, notices::Offer};
 use crate::app::triage::Errand;
 
 impl Session {
@@ -59,7 +61,42 @@ impl Session {
             let file = attached_file(&raw, index)?;
             Ok(files::write_opened(&folder, &file.name, &file.data)?)
         };
-        self.with_source(message, cx, write, |_, path, cx| cx.open_with_system(&path));
+        let file = Offer::SaveFile(message.id, index);
+        self.with_source(message, cx, write, |session, path, cx| {
+            session.open_file(path, file, cx);
+        });
+    }
+
+    /// Without a program for it the file is offered for saving: nothing else
+    /// would tell that the key did anything.
+    #[cfg(target_os = "linux")]
+    fn open_file(&mut self, path: PathBuf, instead: Offer, cx: &mut Context<Self>) {
+        let opening = async move {
+            let opening = tokio::task::spawn_blocking(move || opener::open(&path));
+            anyhow::Ok(opening.await?)
+        };
+        self.run(opening, cx, |session, opened, cx| {
+            if let Some(Err(error)) = opened {
+                tracing::warn!(%error, "a file was not opened");
+                session.inform(t!("notice.not_opened"), cx);
+                session.offer(Some(instead));
+            }
+        });
+    }
+
+    /// The system asks for a program itself.
+    #[cfg(not(target_os = "linux"))]
+    #[allow(clippy::unused_self, reason = "the other system needs it")]
+    fn open_file(&mut self, path: PathBuf, _: Offer, cx: &mut Context<Self>) {
+        cx.open_with_system(&path);
+    }
+
+    /// Asks where to save a file of a mail.
+    pub fn save_file_of(&mut self, id: MessageId, index: usize, cx: &mut Context<Self>) {
+        match self.services.store.message(id) {
+            Ok(message) => self.save_attachment(&message, index, cx),
+            Err(error) => self.report(error),
+        }
     }
 
     /// Asks where to save a file.

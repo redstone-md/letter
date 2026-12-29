@@ -7,7 +7,7 @@ mod opening;
 mod original;
 mod sheet;
 
-use gpui::{AnyView, App, Context, Div, Entity, KeyBinding, actions, prelude::*};
+use gpui::{AnyView, App, Context, Div, Entity, KeyBinding, Pixels, actions, prelude::*, px};
 
 pub use editor::Composer;
 
@@ -24,6 +24,8 @@ use crate::{
     workspace::Workspace,
 };
 
+/// Of the corners of the sheet.
+pub const RADIUS: Pixels = px(12.);
 pub const DRAFTS: AreaPage = AreaPage("drafts");
 
 actions!(writing, [ShowDrafts]);

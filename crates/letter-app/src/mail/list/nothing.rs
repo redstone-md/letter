@@ -7,7 +7,7 @@ use rust_i18n::t;
 
 use super::ListPane;
 use crate::{
-    accounts::{failure_words, last_check, summary},
+    accounts::{checking, failure_words, last_check, summary},
     session::Session,
     shared::{
         plural::{capitalized, plural},
@@ -26,8 +26,8 @@ impl ListPane {
         if !is_search && let Some(words) = on_its_way(session) {
             return empty_state(IconName::Refresh, words, cx);
         }
-        if !is_search && !session.health.syncing.is_empty() {
-            return empty_state(IconName::Refresh, t!("sidebar.syncing").into_owned(), cx);
+        if !is_search && let Some(words) = checking(session) {
+            return empty_state(IconName::Refresh, words, cx);
         }
         let empty = if is_search || !mail.chips.is_empty() {
             t!("list.nothing_found")

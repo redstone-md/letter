@@ -129,7 +129,12 @@ impl PersonCard {
                         return;
                     };
                     session.inform_undoable(words, cx, move |session, cx| {
-                        session.write_down(move |_| Ok(back(&work, done)?), cx, |_, _, _| {});
+                        let work = move |_: &_| Ok(back(&work, done)?);
+                        session.write_down(work, cx, |session, done, cx| {
+                            if done.is_some() {
+                                session.inform(t!("recipients.as_before"), cx);
+                            }
+                        });
                     });
                     // The card reads the session, which is taken here.
                     cx.defer(move |cx| {

@@ -7,13 +7,9 @@ use rust_i18n::t;
 
 use crate::app::{dispatch::ActLost, triage::Fault};
 
-/// A move that failed. When the server refused it, the mail is where it was.
-#[derive(Debug, thiserror::Error)]
-#[error(transparent)]
-pub struct NotMoved(#[from] pub MailError);
-
-/// Explains an error in the user's language. Rare technical errors keep their
-/// English text, which is also what a bug report needs.
+/// Explains an error in the user's language. Behind a frame in that
+/// language rare technical errors keep their English text, which is also what a
+/// bug report needs.
 pub fn describe(error: &anyhow::Error) -> String {
     if is_disk_full(error.as_ref()) {
         return t!("error.disk_full").into_owned();
@@ -37,7 +33,7 @@ pub fn describe(error: &anyhow::Error) -> String {
     } else {
         None
     };
-    known.unwrap_or_else(|| error.to_string())
+    known.unwrap_or_else(|| t!("error.technical", reason = error).into_owned())
 }
 
 fn describe_move(error: &MailError) -> Option<String> {
@@ -123,6 +119,7 @@ fn describe_account(error: &AccountError) -> String {
 fn describe_module(error: &ModuleError) -> Option<String> {
     let text = match error {
         ModuleError::Launch(reason) => t!("error.module_launch", reason = reason),
+        ModuleError::Watch(reason) => t!("error.modules_watch", reason = reason),
         ModuleError::Timeout => t!("error.module_timeout"),
         ModuleError::Watch(_) => t!("error.module_watch"),
         ModuleError::Failed(reason) => t!("error.module_failed", reason = reason),

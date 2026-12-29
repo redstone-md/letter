@@ -76,7 +76,9 @@ impl UnclearPage {
                         .child(doubts(row, cx).type_body()),
                 )
             });
-        self.smooth.wrap(content).into_any_element()
+        self.smooth
+            .wrap_faded(content, Palette::of(cx).surface)
+            .into_any_element()
     }
 
     fn sender(&self, row: &UnclearRow, cx: &Context<Self>) -> Div {

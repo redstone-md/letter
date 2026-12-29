@@ -1,5 +1,6 @@
 _version: 1
 first_look:
+  start_back: "The start date is as it was"
   doubtful:
     one: "%{count} urgent message below: its sender is not confirmed yet."
     few: "%{count} urgent messages below: their senders are not confirmed yet."

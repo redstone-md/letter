@@ -1,34 +1,44 @@
 //! Rows that left a list before the store knows of it.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use letter_mail::MessageId;
 
 /// Messages whose move is being written down. The lists leave them out.
 #[derive(Debug, Default)]
-pub struct Moves(HashMap<MessageId, usize>);
+pub struct Moves {
+    under_way: HashMap<MessageId, usize>,
+    own: HashSet<MessageId>,
+}
 
 impl Moves {
     pub fn start(&mut self, id: MessageId) {
-        *self.0.entry(id).or_default() += 1;
+        self.own.insert(id);
+        *self.under_way.entry(id).or_default() += 1;
     }
 
     /// From now on the store says where the message is.
     pub fn finish(&mut self, id: MessageId) {
-        if let Some(count) = self.0.get_mut(&id) {
+        if let Some(count) = self.under_way.get_mut(&id) {
             *count -= 1;
             if *count == 0 {
-                self.0.remove(&id);
+                self.under_way.remove(&id);
             }
         }
     }
 
     pub fn is_empty(&self) -> bool {
-        self.0.is_empty()
+        self.under_way.is_empty()
     }
 
     pub fn hides(&self, id: MessageId) -> bool {
-        self.0.contains_key(&id)
+        self.under_way.contains_key(&id)
+    }
+
+    /// The user moved it since the start, so its folder says nothing about
+    /// what the provider thinks.
+    pub fn is_own(&self, id: MessageId) -> bool {
+        self.own.contains(&id)
     }
 }
 

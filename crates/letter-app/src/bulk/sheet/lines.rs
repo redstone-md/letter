@@ -39,6 +39,8 @@ impl Sort {
             },
             Self::Leaves(guard) => match guard {
                 Guard::Case => "bulk.guard.case",
+                Guard::Unread => "bulk.guard.unread",
+                Guard::UnreadBulk => "bulk.guard.unread_bulk",
                 Guard::Unclear => "bulk.guard.unclear",
                 Guard::Later => "bulk.guard.later",
                 Guard::Starred => "bulk.guard.starred",
@@ -102,12 +104,7 @@ impl PlanSheet {
             .when(is_current && self.is_by_key, |this| this.bg(palette.hover))
             .hover(|style| style.bg(palette.hover))
             .on_click(cx.listener(move |this, _, _, cx| this.toggle(index, cx)))
-            .child(Tick::new(
-                ("plan-tick", index),
-                label,
-                line.is_taken,
-                toggle,
-            ))
+            .child(Tick::new(("plan-tick", index), label, line.is_taken, toggle).of_row())
             .child(
                 div()
                     .min_w(dp(56.))

@@ -59,6 +59,18 @@ impl QuietSheet {
 
     /// Space, or a click on the box.
     pub(super) fn tick(&mut self, line: Line, cx: &mut Context<Self>) {
+        self.ticked.push(line);
+        self.turn(line, cx);
+    }
+
+    /// Ctrl+Z takes back the last tick, and never an act behind the sheet.
+    pub(super) fn tick_back(&mut self, cx: &mut Context<Self>) {
+        if let Some(line) = self.ticked.pop() {
+            self.turn(line, cx);
+        }
+    }
+
+    fn turn(&mut self, line: Line, cx: &mut Context<Self>) {
         self.look_at(line, cx);
         let Stage::Choosing(choice) = &mut self.stage else {
             return;

@@ -183,7 +183,9 @@ impl Render for DraftsPage {
                     .collect::<Vec<_>>()
             });
             let lines = lines.track_scroll(&self.scroll).size_full();
-            self.smooth.wrap(lines).into_any_element()
+            self.smooth
+                .wrap_faded(lines, Palette::of(cx).surface)
+                .into_any_element()
         };
         div()
             .size_full()

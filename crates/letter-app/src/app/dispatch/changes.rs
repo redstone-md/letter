@@ -6,7 +6,7 @@ use chrono::{TimeDelta, Utc};
 use letter_accounts::AccountId;
 use letter_attention::DecisionId;
 use letter_mail::{
-    JobId, JobLog, JobOrigin, JobState, Jobs, MailChange, MailError, MailStore, MessageId,
+    Job, JobId, JobLog, JobOrigin, JobState, Jobs, MailChange, MailError, MailStore, MessageId,
 };
 
 use super::Dispatch;
@@ -93,6 +93,13 @@ impl Dispatch {
             }
         }
         self.written(jobs)
+    }
+
+    /// These jobs, as far as they are remembered.
+    pub fn known(&self, jobs: &[JobId]) -> Result<Vec<Job>, MailError> {
+        let known = jobs.iter().map(|id| self.work.job(*id));
+        let known = known.collect::<Result<Vec<_>, _>>()?;
+        Ok(known.into_iter().flatten().collect())
     }
 
     /// The jobs that carried these decisions out and have nothing left to stand

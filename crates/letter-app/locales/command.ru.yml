@@ -10,6 +10,7 @@ command:
   space: "Пробел"
   group:
     files: "Файлы"
+    out: "Спам и корзина"
     mail: "Почта"
     people: "Люди"
     places: "Разделы"
@@ -41,6 +42,9 @@ command:
   clear: "Закончить поиск"
   searching: "Идёт поиск…"
   no_command: "Нет команды с таким названием."
+  nothing_yet: "Пока не найдено."
+  texts_on_the_way: "Тексты писем ещё загружаются."
+  looks_again: "Когда загрузится, Letter поищет снова."
   nothing: "Ничего не найдено."
   nothing_since: "Ничего не найдено с %{from} по сегодня."
   without: "Без «%{chip}»"

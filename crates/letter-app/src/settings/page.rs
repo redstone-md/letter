@@ -6,8 +6,9 @@ use super::{notifications::NotificationSection, row::row, start_date::StartDateR
 use crate::{
     areas,
     session::{Page, Session},
-    shared::ui::{
-        Button, SmoothScroll, TextField, Toggle, TypeScale, dp, page_head, section_title,
+    shared::{
+        palette::Palette,
+        ui::{Button, SmoothScroll, TextField, Toggle, TypeScale, dp, page_head, section_title},
     },
 };
 
@@ -140,6 +141,11 @@ impl Render for SettingsPage {
             .flex_col()
             .type_body()
             .child(page_head(t!("settings.title").into_owned(), cx))
-            .child(div().flex_1().min_h_0().child(self.smooth.wrap(page)))
+            .child(
+                div()
+                    .flex_1()
+                    .min_h_0()
+                    .child(self.smooth.wrap_faded(page, Palette::of(cx).surface)),
+            )
     }
 }

@@ -1,17 +1,16 @@
 //! The lines below the command field.
 
-use letter_accounts::AccountId;
-use letter_mail::{Address, FolderRole, MailScope, MessageId, MessageSummary};
+use letter_mail::{Address, FolderRole, MailScope};
 use rust_i18n::t;
 
 use super::{
     commands::{Command, Group, all, fit},
-    finder::{FileHit, Found, PersonHit},
+    finder::{Found, PersonHit},
+    item::{Item, Target},
 };
 use crate::{
     session::Session,
     shared::{
-        dates::DateLabel,
         plural::{grouped, plural},
         ui::IconName,
     },
@@ -23,138 +22,9 @@ const COMMANDS: usize = 5;
 /// The same while the field is empty.
 const PROPOSED: usize = 6;
 
-/// What Enter does with a line. It also tells the line from others, so that
-/// the choice stays when more is found.
-#[derive(Clone)]
-pub enum Target {
-    File {
-        message: MessageId,
-        index: usize,
-        is_proven: bool,
-    },
-    Mail(MessageId),
-    AllMail,
-    Person(String),
-    Scope(MailScope),
-    Run(&'static Command),
-    WriteTo(Address),
-}
-
-impl Target {
-    pub fn is(&self, other: &Self) -> bool {
-        match (self, other) {
-            (
-                Self::File { message, index, .. },
-                Self::File {
-                    message: m,
-                    index: i,
-                    ..
-                },
-            ) => (message, index) == (m, i),
-            (Self::Mail(one), Self::Mail(other)) => one == other,
-            (Self::AllMail, Self::AllMail) => true,
-            (Self::Person(one), Self::Person(other)) => one == other,
-            (Self::Scope(one), Self::Scope(other)) => one == other,
-            (Self::Run(one), Self::Run(other)) => std::ptr::eq(*one, *other),
-            (Self::WriteTo(one), Self::WriteTo(other)) => one.is(&other.email),
-            _ => false,
-        }
-    }
-}
-
-pub struct Item {
-    pub target: Target,
-    pub symbol: IconName,
-    pub title: String,
-    /// Beside the title, in a quiet colour.
-    pub note: String,
-    /// Its stamp stands in the line.
-    pub account: Option<AccountId>,
-    /// At the end of the line: a date or a number.
-    pub end: String,
-    /// Why it cannot be chosen now.
-    pub hindrance: Option<&'static str>,
-    pub is_unread: bool,
-}
-
 pub enum Row {
     Head(&'static str),
     Item(Item),
-}
-
-impl Item {
-    fn new(target: Target, symbol: IconName, title: impl Into<String>) -> Self {
-        Self {
-            target,
-            symbol,
-            title: title.into(),
-            note: String::new(),
-            account: None,
-            end: String::new(),
-            hindrance: None,
-            is_unread: false,
-        }
-    }
-
-    fn command(command: &'static Command, session: &Session) -> Self {
-        Self {
-            hindrance: (command.hindrance)(session),
-            ..Self::new(Target::Run(command), command.symbol, command.label())
-        }
-    }
-
-    fn mail(mail: &MessageSummary) -> Self {
-        let subject = if mail.subject.is_empty() {
-            t!("mail.no_subject").into_owned()
-        } else {
-            mail.subject.clone()
-        };
-        Self {
-            note: mail.from.display_name().to_owned(),
-            account: Some(mail.account.clone()),
-            end: DateLabel::new(mail.sent_at).short(),
-            is_unread: !mail.state.seen,
-            ..Self::new(Target::Mail(mail.id), IconName::Mail, subject)
-        }
-    }
-
-    fn file(hit: &FileHit) -> Self {
-        let target = Target::File {
-            message: hit.file.message,
-            index: hit.file.index,
-            is_proven: hit.is_proven,
-        };
-        Self {
-            note: hit.from.clone(),
-            account: Some(hit.account.clone()),
-            end: DateLabel::new(hit.at).short(),
-            ..Self::new(target, IconName::Paperclip, hit.file.name.clone())
-        }
-    }
-
-    fn person(hit: &PersonHit) -> Self {
-        let count = if hit.has_more {
-            t!("command.more_than", count = grouped(hit.mails)).into_owned()
-        } else {
-            plural("command.mails", hit.mails)
-        };
-        let known = hit.organisation.as_deref();
-        let known = known.filter(|name| *name != hit.name);
-        let mut note = known.unwrap_or_default().to_owned();
-        if hit.name != hit.email {
-            let gap = if note.is_empty() { "" } else { " · " };
-            note = format!("{note}{gap}{}", hit.email);
-        }
-        Self {
-            note,
-            end: count,
-            ..Self::new(
-                Target::Person(hit.email.clone()),
-                IconName::Users,
-                hit.name.clone(),
-            )
-        }
-    }
 }
 
 fn group(name: &'static str, items: Vec<Item>) -> Vec<Row> {
@@ -184,20 +54,33 @@ pub fn proposed(session: &Session) -> Vec<Row> {
     let ready = |group: Group| all().filter(move |it| it.group == group).filter(is_ready);
     // This field is open already.
     let program = ready(Group::Program).filter(|command| command.name != "command.do.find");
-    let ready = ready(Group::Decide).take(PROPOSED).chain(program);
-    let items = ready.map(|command| Item::command(command, session));
-    group("command.group.do", items.collect())
+    let acts = ready(Group::Decide).take(PROPOSED).chain(program);
+    let items = |commands: &mut dyn Iterator<Item = &'static Command>| {
+        commands
+            .map(|command| Item::command(command, session))
+            .collect()
+    };
+    // Where to go stands first: Enter in an empty field decides about nothing.
+    let mut rows = group("command.group.go", items(&mut ready(Group::Go)));
+    rows.extend(group("command.group.do", items(&mut acts.into_iter())));
+    rows
 }
 
 /// Everything that fits: what the store found, and what is known here.
 pub fn of_query(found: Option<&Found>, words: &str, session: &Session) -> Vec<Row> {
     let mut rows = Vec::new();
+    let mut thrown_out: Vec<Item> = Vec::new();
     if let Some(found) = found {
-        let files = found.files.iter().map(Item::file);
-        rows.extend(group("command.group.files", files.collect()));
+        let files = found.files.iter();
+        let files = files.map(|hit| Item::file(hit).thrown_out(hit.out));
+        let (out_files, files) = files.partition(|item: &Item| item.is_out);
+        rows.extend(group("command.group.files", files));
         let results = &found.results;
-        let mails = results.messages.iter();
-        let mut mails: Vec<_> = mails.map(Item::mail).collect();
+        let mails = results.messages.iter().zip(&found.outs);
+        let mails = mails.map(|(mail, out)| Item::mail(mail).thrown_out(*out));
+        let (out_mails, mut mails): (Vec<_>, Vec<_>) = mails.partition(|item| item.is_out);
+        thrown_out.extend(out_files);
+        thrown_out.extend(out_mails);
         if results.total > 0 {
             let label = if results.has_more {
                 t!("command.all_capped", count = grouped(results.total)).into_owned()
@@ -223,6 +106,7 @@ pub fn of_query(found: Option<&Found>, words: &str, session: &Session) -> Vec<Ro
         Item::new(Target::WriteTo(to), IconName::Compose, label)
     }));
     rows.extend(group("command.group.do", commands));
+    rows.extend(group("command.group.out", thrown_out));
     rows
 }
 

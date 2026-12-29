@@ -10,6 +10,7 @@ mod field;
 mod field_view;
 mod finder;
 mod help;
+mod item;
 mod key_names;
 mod layer;
 mod list_head;

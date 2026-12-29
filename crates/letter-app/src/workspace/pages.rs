@@ -2,6 +2,7 @@ use gpui::{AnimationExt, AnyElement, App, Context, Window, div, prelude::*, px};
 
 use super::{Workspace, sidebar::sidebar_width, view::SHEET_RADIUS};
 use crate::{
+    mail::composer,
     session::{Page, Session},
     shared::{
         motion::quick,
@@ -169,7 +170,7 @@ impl Workspace {
                         .max_h_full()
                         .occlude()
                         .overflow_hidden()
-                        .rounded(px(12.))
+                        .rounded(composer::RADIUS)
                         .bg(palette.surface)
                         .shadow(float_shadow(palette))
                         .on_click(|_, _, cx| cx.stop_propagation())

@@ -5,7 +5,10 @@ rail:
   sync: Проверить почту
 sidebar:
   fold: Свернуть панель
-  syncing: Проверяю почту…
+  syncing:
+    one: 'Проверяю %{count} ящик'
+    few: 'Проверяю %{count} ящика'
+    many: 'Проверяю %{count} ящиков'
 window:
   minimize: Свернуть
   maximize: Развернуть
@@ -34,7 +37,7 @@ status:
     few: Проверены %{count} ящика
     many: Проверены %{count} ящиков
   some_read: Проверено %{read} из %{total}
-  few_read: Проверено %{read} из %{total}
+  few_read: 'Проверено %{read} из %{total} ящиков'
   of_mailboxes:
     one: '%{count} ящика'
     few: '%{count} ящиков'
@@ -47,8 +50,8 @@ status:
     one: "осталось %{count} письмо"
     few: "осталось %{count} письма"
     many: "осталось %{count} писем"
-  oldest: "старейшая проверка: %{time} назад"
-  oldest_short: "самая давняя: %{time} назад"
+  oldest: "давнее всех %{time} назад"
+  oldest_short: "давнее всех %{time} назад"
 due:
   none: без срока
   unsure: срок неточный
@@ -61,6 +64,7 @@ due:
   today: Сегодня, %{date}
   yesterday: Вчера, %{date}
   at_today: 'сегодня в %{time}'
+  year: '%{year} года'
   at_tomorrow: 'завтра в %{time}'
 moved:
   inbox: Во входящих

@@ -42,6 +42,7 @@ impl Session {
     /// back.
     pub fn undo_decisions(&mut self, ids: Vec<DecisionId>, words: String, cx: &mut Context<Self>) {
         let desk = self.services.desk.clone();
+        let groups = self.groups_after();
         let work = move |dispatch: &Dispatch| {
             // Every one is tried, whatever came of the others.
             let undone = ids.iter().map(|id| desk.decisions.undo_decision(*id));
@@ -51,11 +52,12 @@ impl Session {
             let moved = dispatch.moved_by(&jobs)?;
             let written = dispatch.undo(&jobs)?;
             desk.decisions.moved(moved);
-            Ok((undone, written))
+            Ok((undone, written, groups()))
         };
         self.write_down(work, cx, move |session, done, cx| {
             session.attention.decided += 1;
-            let written = done.map(|(undone, written)| {
+            let written = done.map(|(undone, written, groups)| {
+                session.show_groups_after(groups);
                 match undone {
                     Ok(()) => session.inform(words, cx),
                     Err(fault) => session.report(fault),

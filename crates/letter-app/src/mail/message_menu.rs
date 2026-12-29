@@ -87,9 +87,9 @@ impl Reader {
         };
         let save = with_key(save, &shortcut("S"));
         let seen = if message.state.seen {
-            "bulk.verb.unseen"
+            "letter.mark_unseen"
         } else {
-            "bulk.verb.seen"
+            "letter.mark_seen"
         };
         let seen = entry(IconName::MailOpen, seen, |session, message, cx| {
             session.toggle_seen_of(message.id, cx);
