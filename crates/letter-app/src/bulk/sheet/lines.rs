@@ -63,7 +63,11 @@ impl PlanSheet {
         let label = SharedString::from(format!("{name}, {count}"));
         let is_open = asked.opened == Some(line.sort);
         let is_current = index == self.line;
-        let toggle = cx.listener(move |this, _: &bool, _, cx| this.toggle(index, cx));
+        let toggle = cx.listener(move |this, _: &bool, _, cx| {
+            // The line below it would tick it back.
+            cx.stop_propagation();
+            this.toggle(index, cx);
+        });
         let link = if is_open {
             t!("bulk.hide").into_owned()
         } else if line.is_guarded() {

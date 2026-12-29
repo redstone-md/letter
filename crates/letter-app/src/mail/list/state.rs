@@ -117,7 +117,7 @@ impl Session {
 
     /// Ctrl+A takes the whole view, also what was never on the screen.
     pub(super) fn select_all(&mut self, cx: &mut Context<Self>) {
-        if self.is_list_covered() {
+        if self.page != Page::Mail || self.is_messenger() || self.is_list_covered() {
             return;
         }
         if !self.mail.rows.order().is_whole() {

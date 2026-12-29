@@ -84,7 +84,7 @@ impl QuietSheet {
             .children(box_or_mark)
             .child(
                 div()
-                    .w(dp(if choice.has_parts() { 68. } else { 36. }))
+                    .w(dp(if choice.has_parts() { 68. } else { 48. }))
                     .flex_none()
                     .text_right()
                     .font_weight(FontWeight::SEMIBOLD)
