@@ -20,7 +20,10 @@ use rusqlite::{
 };
 
 use super::{
-    super::columns::{Json, Key, Lenient, PartyName, Word},
+    super::{
+        columns::{Json, Key, Lenient, PartyName, Word},
+        kept::LARGEST,
+    },
     rebuild::damaged,
 };
 use crate::{error::WorkError, infrastructure::early_drafts::EarlyFields};
@@ -133,14 +136,17 @@ pub(super) fn check(own: &Connection) -> Result<(), WorkError> {
     check_sources(own)
 }
 
-/// Each kept mail unfolds to exactly the size it names, so none is a small file
-/// that fills the memory.
+/// Each kept mail unfolds to exactly the size it names, and to no more than
+/// Letter keeps, so none is a small file that fills the memory.
 fn check_sources(own: &Connection) -> Result<(), WorkError> {
     let mut statement = own.prepare("SELECT size, source FROM kept")?;
     let mut rows = statement.query([])?;
     while let Some(row) = rows.next()? {
         let size = u64::try_from(row.get::<_, i64>(0)?).unwrap_or_default();
         let source = row.get_ref(1)?.as_blob().map_err(rusqlite::Error::from)?;
+        if size > LARGEST {
+            return Err(damaged("a kept mail is too large"));
+        }
         let mut unfolded = ZlibDecoder::new(source).take(size.saturating_add(1));
         let found = std::io::copy(&mut unfolded, &mut std::io::sink());
         if !found.is_ok_and(|found| found == size) {

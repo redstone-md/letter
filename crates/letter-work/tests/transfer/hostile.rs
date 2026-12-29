@@ -3,14 +3,15 @@
 
 use std::{
     fs::{self, File},
-    io::Write,
+    io::{self, Read, Write},
     path::{Path, PathBuf},
 };
 
+use flate2::{Compression, write::ZlibEncoder};
 use letter_accounts::SignIn;
 use letter_settings::Settings;
 use letter_work::{Transfer, TransferError};
-use rusqlite::Connection;
+use rusqlite::{Connection, params};
 use serde_json::json;
 use tempfile::TempDir;
 use zip::{ZipWriter, write::SimpleFileOptions};
@@ -55,7 +56,7 @@ impl Forged {
         }
     }
 
-    fn with_rows(rows: &str) -> Self {
+    pub fn with_rows(rows: &str) -> Self {
         let forged = Self::new();
         let work = Connection::open(&forged.work).expect("a file");
         work.pragma_update(None, "foreign_keys", false)
@@ -180,6 +181,22 @@ fn a_small_file_cannot_fill_the_disk() {
 }
 
 #[test]
+fn a_kept_mail_does_not_unfold_without_end() {
+    const SIZE: u64 = 65 * 1024 * 1024;
+    let mut packed = ZlibEncoder::new(Vec::new(), Compression::best());
+    io::copy(&mut io::repeat(0).take(SIZE), &mut packed).expect("packed");
+    let forged = Forged::new();
+    let work = Connection::open(&forged.work).expect("a file");
+    work.execute(
+        "INSERT INTO kept VALUES(1, 'id:1|a@example.com', ?1, 1, NULL, NULL, ?2)",
+        params![SIZE as i64, packed.finish().expect("packed")],
+    )
+    .expect("a row");
+    drop(work);
+    assert!(matches!(forged.refused(), TransferError::Damaged(_)));
+}
+
+#[test]
 fn rows_that_no_letter_writes_are_refused() {
     const CASE: &str =
         "INSERT INTO cases(id, party, who, title, account, has_countdown, answer_way,
@@ -200,6 +217,12 @@ fn rows_that_no_letter_writes_are_refused() {
             .into(),
         "INSERT INTO unsubscribed VALUES(1, 'a', 'list:a', 'b', 'id:1|a@example.com', '{}', 'ended',
             0, 0, 0, 0, '{\"written\":\"x\"}', NULL)"
+            .into(),
+        "INSERT INTO unsubscribed VALUES(1, 'a', 'list:a', 'b', 'id:1|a@example.com', '{}', 'ended',
+            0, 0, 0, 0, '{\"page\":\"file://thief.example/setup.exe\"}', NULL)"
+            .into(),
+        "INSERT INTO unsubscribed VALUES(1, 'a', 'list:a', 'b', 'id:1|a@example.com', '{}', 'ended',
+            0, 0, 0, 0, '{\"page\":\"javascript:alert(1)\"}', NULL)"
             .into(),
         "DROP TABLE cases; CREATE VIEW cases AS SELECT 1 AS id".into(),
         "ALTER TABLE cases ADD COLUMN more TEXT".into(),

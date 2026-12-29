@@ -10,8 +10,15 @@ use rusqlite::{OptionalExtension, params};
 use super::columns::{Columns, Time};
 use crate::store::WorkStore;
 
+/// More than any mail that servers take, and little enough to be read into the
+/// memory at once.
+pub(super) const LARGEST: u64 = 64 * 1024 * 1024;
+
 impl KeptCopies for WorkStore {
     fn keep(&self, copy: &KeptCopy) -> Result<(), PortError> {
+        if copy.source.len() as u64 > LARGEST {
+            return Err(PortError::unavailable(too_large()));
+        }
         let is_enough = self.read(|work| {
             let standing: Option<(bool, i64)> = work
                 .query_row(
@@ -133,6 +140,15 @@ fn compress(source: &[u8]) -> io::Result<Vec<u8>> {
 
 fn expand(source: &[u8]) -> io::Result<Vec<u8>> {
     let mut bytes = Vec::new();
-    ZlibDecoder::new(source).read_to_end(&mut bytes)?;
+    ZlibDecoder::new(source)
+        .take(LARGEST + 1)
+        .read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > LARGEST {
+        return Err(too_large());
+    }
     Ok(bytes)
+}
+
+fn too_large() -> io::Error {
+    io::Error::new(io::ErrorKind::FileTooLarge, "a kept mail is too large")
 }
