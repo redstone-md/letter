@@ -1,3 +1,5 @@
+use std::time::{Duration, Instant};
+
 use letter_mail::People;
 use letter_work::ImportError;
 
@@ -104,4 +106,43 @@ fn a_hostile_file_brings_no_false_people() {
 
     assert_eq!(report.without_address, 2);
     assert_eq!(letters.who("evil@thief.example").name, "evil@thief.example");
+}
+
+#[test]
+fn one_person_on_thousands_of_cards_takes_no_hours() {
+    let letters = Letters::new();
+    let cards = (0..10_000).map(|number| {
+        let next = number + 1;
+        card(&format!(
+            "FN:Anna\r\nEMAIL:a{number}@thief.example\r\nEMAIL:a{next}@thief.example"
+        ))
+    });
+    let file: String = cards.collect();
+    let start = Instant::now();
+
+    let report = letters.book.import_people(file.as_bytes()).expect("import");
+
+    assert!(start.elapsed() < Duration::from_secs(60));
+    assert_eq!((report.named.len(), report.joined.len()), (1, 10_000));
+}
+
+#[test]
+fn people_whom_the_user_named_apart_stay_apart() {
+    let letters = Letters::new();
+    for (email, name) in [("a@home.example", "Anna"), ("c@home.example", "Cyril")] {
+        letters.from(&format!("X <{email}>"), 1);
+        let person = letters.who(email).id;
+        letters.book.rename(person, name).expect("renamed");
+    }
+    let file = [
+        card("FN:Both\r\nEMAIL:a@home.example\r\nEMAIL:b@home.example"),
+        card("FN:Both\r\nEMAIL:b@home.example\r\nEMAIL:c@home.example"),
+    ]
+    .concat();
+
+    let report = letters.book.import_people(file.as_bytes()).expect("import");
+
+    assert_eq!(report.kept_apart, 1);
+    assert_eq!(letters.who("b@home.example").name, "Anna");
+    assert_eq!(letters.who("c@home.example").name, "Cyril");
 }

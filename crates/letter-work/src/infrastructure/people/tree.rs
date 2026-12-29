@@ -131,13 +131,26 @@ impl Tree<'_> {
     }
 
     pub fn merge(&self, into: i64, other: i64) -> Result<(), WorkError> {
-        let (root, joined) = (self.root(into)?, self.root(other)?);
-        if root != joined {
-            self.0.execute(
-                "UPDATE people SET merged_into = ?2, asked_into = ?3, asked_other = ?4
-                 WHERE id = ?1",
-                [joined, root, into, other],
-            )?;
+        self.merge_all(into, &[other])
+    }
+
+    /// The index names every address of a person, so it is written once for all.
+    pub fn merge_all(&self, into: i64, others: &[i64]) -> Result<(), WorkError> {
+        let root = self.root(into)?;
+        let mut has_grown = false;
+        for other in others {
+            let joined = self.root(*other)?;
+            if root != joined {
+                self.0
+                    .prepare_cached(
+                        "UPDATE people SET merged_into = ?2, asked_into = ?3, asked_other = ?4
+                         WHERE id = ?1",
+                    )?
+                    .execute([joined, root, into, *other])?;
+                has_grown = true;
+            }
+        }
+        if has_grown {
             self.index(root)?;
         }
         Ok(())
