@@ -131,8 +131,9 @@ impl MailStore {
         )
     }
 
+    /// The interface asks for it, so it waits for no long count.
     pub fn message(&self, id: MessageId) -> Result<Message, MailError> {
-        self.reader()
+        self.lister()
             .prepare_cached(&format!(
                 "SELECT {SUMMARY_COLUMNS}, {MESSAGE_COLUMNS} FROM {SUMMARY_TABLES}
                  CROSS JOIN contents t ON t.message = m.id WHERE m.id = ?1"

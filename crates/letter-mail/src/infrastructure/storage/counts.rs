@@ -80,9 +80,10 @@ impl MailStore {
     }
 
     /// How many messages were received, counted without looking at places. The
-    /// sum of `place_counts` must be the same. It reads every message.
+    /// sum of `place_counts` must be the same. It reads every message,
+    /// away from the connections that the interface waits for.
     pub fn received(&self) -> Result<u64, MailError> {
-        let received: i64 = self.reader().query_row(
+        let received: i64 = self.searcher().query_row(
             "SELECT COALESCE(SUM(messages), 0) FROM (
                  SELECT COUNT(DISTINCT stamp) AS messages FROM messages
                  WHERE outgoing = 0 AND role NOT IN (2, 5) GROUP BY account)",

@@ -59,7 +59,8 @@ pub struct MailStore {
     /// Lists do not wait for a synchronisation that writes. A database in
     /// memory belongs to one connection, so it has none.
     reader: Option<Mutex<Connection>>,
-    /// The rows of a list on the screen do not wait for a long count either.
+    /// The rows of a list and the mail that is opened do not wait for a long
+    /// count either.
     lister: Option<Mutex<Connection>>,
     /// A search that finds nothing looks at everything, and lists do not wait
     /// for it either.
@@ -95,10 +96,9 @@ impl MailStore {
 
     /// Gives the memory of the cache back. The next queries fill it again.
     pub fn shrink(&self) -> Result<(), crate::MailError> {
-        for connection in [Some(&self.writer), self.reader.as_ref()]
-            .into_iter()
-            .flatten()
-        {
+        let readers = [&self.reader, &self.lister, &self.searcher];
+        let readers = readers.into_iter().filter_map(Option::as_ref);
+        for connection in readers.chain([&self.writer]) {
             lock(connection).execute_batch("PRAGMA shrink_memory")?;
         }
         Ok(())
@@ -109,7 +109,7 @@ impl MailStore {
         lock(self.reader.as_ref().unwrap_or(&self.writer))
     }
 
-    /// For the lists on the screen. Every query here has to be short.
+    /// For what the screen waits for. Every query here has to be short.
     fn lister(&self) -> MutexGuard<'_, Connection> {
         lock(self.lister.as_ref().unwrap_or(&self.writer))
     }
