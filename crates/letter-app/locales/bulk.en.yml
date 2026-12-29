@@ -82,8 +82,12 @@ bulk:
     few: "%{count} mails are no longer here."
     many: "%{count} mails are no longer here."
   kept: "Left out: %{count}."
+  kept_since:
+    one: "%{count} mail stayed: it needs you more than when the plan opened."
+    few: "%{count} mails stayed: they need you more than when the plan opened."
+    many: "%{count} mails stayed: they need you more than when the plan opened."
   kept_none: "Nothing is left out any more."
-  unread_note: "Mail that Letter has not read yet finds its place once it is loaded. Do this again then, and newsletters and notices are included."
+  unread_note: "Part of the mail is still loading. Do this again later to include it."
   kept_note: "Tick a line to include it."
   group:
     bulk: "Newsletters and offers"
@@ -96,7 +100,7 @@ bulk:
     rest: "Other mail"
   guard:
     case: "Needs me"
-    unread: "Not read by Letter yet, still loading"
+    unread: "Still loading"
     unread_bulk: "Newsletters, text not loaded yet"
     unclear: "Unclear"
     later: "Put away, comes back"
@@ -130,7 +134,15 @@ bulk:
     trash: "Moved to the trash"
     move: "Moved to “%{folder}”"
     erase: "Deleted for ever"
-    undo: "Undo: %{name}"
+  job_undone:
+    seen: "Undone: marked as read"
+    unseen: "Undone: marked as unread"
+    starred: "Undone: star added"
+    unstarred: "Undone: star removed"
+    archive: "Undone: archived"
+    trash: "Undone: moved to the trash"
+    move: "Undone: moved to “%{folder}”"
+    erase: "Undone: deleted for ever"
   tally:
     of: "%{done} of %{total}"
     refused:

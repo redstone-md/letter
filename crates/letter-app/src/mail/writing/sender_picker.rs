@@ -252,15 +252,22 @@ impl Render for SenderPicker {
                     .child(icon(IconName::ChevronDown, dp(14.), palette.muted))
             });
         let why = words.map(|(words, _)| why(words, palette));
+        // Half a reason says nothing: without room it goes to a second line,
+        // which is out of sight.
+        let in_sight = div()
+            .h(dp(28.))
+            .overflow_hidden()
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap_x(dp(8.))
+            .child(line)
+            .children(why);
         div()
             .relative()
             .min_w_0()
-            .flex()
-            .items_center()
-            .gap(dp(8.))
             .type_body()
-            .child(line)
-            .children(why)
+            .child(in_sight)
             .when(self.is_open, |this| {
                 this.child(deferred(self.choices(&sender, cx)).with_priority(1))
             })

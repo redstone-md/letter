@@ -269,6 +269,10 @@ impl Text {
         if is_year && follows.is_some_and(goes_on) {
             return false;
         }
+        // "12.00 EUR. Paid by card.": short for euro in some languages only.
+        if word == "eur" && follows.is_some_and(char::is_uppercase) {
+            return true;
+        }
         let is_initial = word.chars().count() == 1 && word != "i" && word != "я" && word != "г";
         !(is_initial || stops.is_abbreviation(word))
     }

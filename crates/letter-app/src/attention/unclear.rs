@@ -19,7 +19,7 @@ use super::{
 use crate::{
     session::{
         Page, Session,
-        attention_state::{Board, UnclearEntry, UnclearRow},
+        attention_state::{Board, Unclear, UnclearEntry, UnclearRow},
     },
     shared::{
         palette::Palette,
@@ -212,6 +212,12 @@ impl UnclearPage {
     }
 }
 
+/// "Still loading: 40", mails without a text to decide about.
+pub(super) fn loading_words(unclear: &Unclear) -> Option<String> {
+    let count = Some(unclear.loading).filter(|count| *count > 0)?;
+    Some(t!("unclear.loading", count = grouped(count)).into_owned())
+}
+
 fn position_words(index: usize, total: u64) -> String {
     let index = grouped(index as u64 + 1);
     t!("unclear.position", index = index, total = grouped(total)).into_owned()
@@ -225,12 +231,15 @@ impl Render for UnclearPage {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.session.read(cx);
         let board = state.attention.board.clone();
-        let total = board.unclear.total;
+        let total = board.unclear.ready();
+        let loading = loading_words(&board.unclear);
         let cursor = state.attention.cursor.clone();
         self.shown.clone_from(&cursor);
         let rows: Vec<_> = rows(&board).cloned().collect();
         let position = self.position(&rows);
         let count = position.map(|index| position_words(index, total));
+        let count = [count, loading.clone()].into_iter().flatten();
+        let count = Some(count.collect::<Vec<_>>().join(" · ")).filter(|it| !it.is_empty());
         let page = div()
             .size_full()
             .flex()
@@ -243,7 +252,7 @@ impl Render for UnclearPage {
                 cx,
             ));
         let (Some(item), Some(index)) = (cursor, position) else {
-            let nothing = t!("unclear.nothing").into_owned();
+            let nothing = loading.unwrap_or_else(|| t!("unclear.nothing").into_owned());
             return page.child(empty_state(IconName::Check, nothing, cx));
         };
         let entry = state.attention.unclear_entry(&item).cloned();

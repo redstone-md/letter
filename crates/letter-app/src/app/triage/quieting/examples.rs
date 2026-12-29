@@ -1,11 +1,11 @@
 //! The mail of the last 90 days that a preview is made from.
 
-use std::{collections::HashMap, sync::Arc};
+use std::{collections::HashMap, num::NonZero, sync::Arc, thread};
 
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{Example, Facts, History, MailKind, MessageKey, Party, Target, Triage};
 use letter_core::BulkMarks;
-use letter_mail::{FolderRole, ListFilter, MailError, MailScope, MailStore, MessageId};
+use letter_mail::{FolderRole, ListFilter, MailError, MailScope, MailStore, MessageId, ReadStage};
 use letter_work::WorkStore;
 
 use crate::app::triage::{EvidenceMaker, Fault};
@@ -24,7 +24,13 @@ pub const READING: [MailKind; 3] = [MailKind::Newsletter, MailKind::Advert, Mail
 pub(super) struct Read {
     pub examples: Vec<Example>,
     pub ids: HashMap<MessageKey, MessageId>,
+    /// Mail whose text did not come from the server yet. The rules would say of
+    /// it what is not true.
+    pub unloaded: Vec<Example>,
 }
+
+/// Threads that read the mail of one preview. The user waits for it.
+const HANDS: usize = 4;
 
 /// Reads mail as the rules see it. It asks no server.
 pub(super) struct Examples {
@@ -40,6 +46,11 @@ impl Examples {
     }
 
     pub fn one(&self, triage: &Triage, id: MessageId) -> Result<Option<Example>, Fault> {
+        Ok(self.staged(triage, id)?.map(|(example, _)| example))
+    }
+
+    /// One mail, and whether its text is here.
+    fn staged(&self, triage: &Triage, id: MessageId) -> Result<Option<(Example, bool)>, Fault> {
         let pending = match self.store.pending(id) {
             Ok(pending) => pending,
             // Synchronisation may drop a mail that was found a moment ago.
@@ -48,7 +59,8 @@ impl Examples {
         };
         let evidence = self.evidence.of(&pending)?;
         let facts = triage.read(&evidence)?;
-        Ok(Some(Example { evidence, facts }))
+        let has_text = pending.state.stage > ReadStage::Headers;
+        Ok(Some((Example { evidence, facts }, has_text)))
     }
 
     /// Received mail of a target since a moment, the newest first.
@@ -103,22 +115,52 @@ impl Examples {
     pub fn read(
         &self,
         triage: &Triage,
-        ids: impl IntoIterator<Item = MessageId>,
+        ids: &[MessageId],
         is_wanted: impl Fn(&Example) -> bool,
     ) -> Result<Read, Fault> {
         let mut read = Read::default();
-        for id in ids {
-            let Some(example) = self.one(triage, id)? else {
-                continue;
-            };
+        for (id, example, has_text) in self.at_once(triage, ids)? {
             let key = &example.evidence.key;
             if example.evidence.is_outgoing || read.ids.contains_key(key) || !is_wanted(&example) {
                 continue;
             }
             read.ids.insert(key.clone(), id);
-            read.examples.push(example);
+            if has_text {
+                read.examples.push(example);
+            } else {
+                read.unloaded.push(example);
+            }
         }
         Ok(read)
+    }
+
+    /// Several threads read, and the order stays.
+    fn at_once(
+        &self,
+        triage: &Triage,
+        ids: &[MessageId],
+    ) -> Result<Vec<(MessageId, Example, bool)>, Fault> {
+        let hands = thread::available_parallelism().map_or(1, NonZero::get);
+        let share = ids.len().div_ceil(hands.min(HANDS)).max(1);
+        let read = |ids: &[MessageId]| {
+            let read = ids.iter().filter_map(|id| {
+                let found = self.staged(triage, *id).transpose()?;
+                Some(found.map(|(example, has_text)| (*id, example, has_text)))
+            });
+            read.collect::<Result<Vec<_>, Fault>>()
+        };
+        thread::scope(|scope| {
+            let shares = ids.chunks(share);
+            let hands: Vec<_> = shares.map(|ids| scope.spawn(move || read(ids))).collect();
+            let mut all = Vec::with_capacity(ids.len());
+            for hand in hands {
+                match hand.join() {
+                    Ok(read) => all.extend(read?),
+                    Err(panic) => std::panic::resume_unwind(panic),
+                }
+            }
+            Ok(all)
+        })
     }
 }
 

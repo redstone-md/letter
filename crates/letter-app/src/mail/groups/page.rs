@@ -20,12 +20,12 @@ use crate::{
         triage::{Fault, WINDOW},
     },
     areas::Scrolled,
-    attention::{TextLink, quiet_preview::About},
+    attention::{TextLink, quiet_preview::About, wide_top},
     session::{Page, Session},
     shared::{
         dates::DateLabel,
         palette::Palette,
-        ui::{Chip, IconName, SmoothScroll, TypeScale, dp, empty_state, page_head},
+        ui::{Chip, IconName, SmoothScroll, TypeScale, dp, empty_state},
     },
 };
 
@@ -147,8 +147,9 @@ impl GroupsPage {
             )
             .icon(symbol)
             .count(state.count(tab) as u64)
+            .into_any_element()
         });
-        page_head(t!("groups.place").into_owned(), cx).children(chips)
+        wide_top(&self.session, t!("groups.place").into_owned(), chips, cx)
     }
 
     /// "Newsletters are quiet" is offered with its own preview, never switched

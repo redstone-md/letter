@@ -196,3 +196,23 @@ fn mail_whose_text_is_missing_stands_on_lines_of_its_own() {
     assert_eq!(of(Guard::Unread), Some(vec![4]));
     assert_eq!(of(Guard::Unclear), Some(vec![2]));
 }
+
+/// The sheet may stand open while mail is read, judged and starred.
+#[test]
+fn a_yes_leaves_out_what_got_a_guard_while_the_plan_was_open() {
+    let mut asked = plan(MailChange::Seen(true));
+    // The user takes the open case in, and nothing else that is guarded.
+    asked.toggle(3);
+    let mut now = plan(MailChange::Seen(true));
+    let (unchanged, none) = asked.chosen_still(&now);
+    assert_eq!((unchanged, none), (asked.chosen(), 0));
+
+    let taken = now.lines.iter().position(|line| line.ids == [MessageId(5)]);
+    now.lines.remove(taken.expect("the line of the notice"));
+    let unclear = |line: &&mut PlanLine| line.sort == Sort::Leaves(Guard::Unclear);
+    let line = now.lines.iter_mut().find(unclear).expect("a line");
+    line.ids.push(MessageId(5));
+    let (chosen, kept) = asked.chosen_still(&now);
+    let chosen: Vec<_> = chosen.iter().map(|id| id.0).collect();
+    assert_eq!((chosen, kept), (vec![9, 7, 3], 1));
+}

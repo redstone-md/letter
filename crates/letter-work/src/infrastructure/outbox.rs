@@ -219,11 +219,8 @@ pub(super) fn doubt(
 
 /// Whether nothing of the message can have reached a server.
 fn is_certainly_here(state: OutgoingState) -> bool {
-    use OutgoingState::{Asking, Failed, Held, Sending, Sent, Unclear};
-    match state {
-        Held | Asking | Failed => true,
-        Sending | Sent | Unclear => false,
-    }
+    use OutgoingState::{Asking, Failed, Held};
+    matches!(state, Held | Asking | Failed)
 }
 
 fn insert(

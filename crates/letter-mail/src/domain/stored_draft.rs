@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
-use letter_core::MessageKey;
+use letter_core::{Address, MessageKey};
 
 use super::{
     draft::{Draft, DraftFileRole, Original},
@@ -165,15 +165,16 @@ pub struct DraftSummary {
 #[derive(Debug, Clone, PartialEq)]
 pub enum ListedDraft {
     Here(DraftSummary),
-    /// Another program put it into the Drafts folder. `Drafts::adopt` opens it.
-    Elsewhere(MessageSummary),
+    /// Another program put it into the Drafts folder, with whom it is for.
+    /// `Drafts::adopt` opens it.
+    Elsewhere(MessageSummary, Vec<Address>),
 }
 
 impl ListedDraft {
     pub fn changed_at(&self) -> DateTime<Utc> {
         match self {
             Self::Here(draft) => draft.changed_at,
-            Self::Elsewhere(message) => message.sent_at,
+            Self::Elsewhere(message, _) => message.sent_at,
         }
     }
 }

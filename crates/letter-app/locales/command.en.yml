@@ -122,6 +122,7 @@ command:
       few: "%{count} mails have no type yet."
       many: "%{count} mails have no type yet."
   needs:
+    group: "needs a group"
     mail: "needs a selected mail"
     case: "needs an open case"
     item: "needs a selected line"
@@ -198,6 +199,7 @@ command:
     unclear: "check"
     put_away: "snoozed later"
     drafts: "unfinished"
+    first_look: "sort old mail start from today date"
     accounts: "mailboxes"
     settings: "preferences options theme language"
   copied: "Copied: %{text}"

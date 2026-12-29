@@ -1,4 +1,4 @@
-use gpui::Context;
+use gpui::{AppContext as _, Context};
 use letter_core::Place;
 use letter_mail::{Chat, FolderRole, MailScope, Message, MessageId};
 use letter_settings::MailMode;
@@ -173,10 +173,25 @@ impl Session {
     pub fn open_chat(&mut self, chat: Chat, cx: &mut Context<Self>) {
         self.show(Page::Mail, cx);
         self.module_output = None;
-        match self.services.store.chat(&chat.account, &chat.key) {
-            Ok(messages) => self.mail.open_chat = Some(OpenChat { chat, messages }),
-            Err(error) => self.report(error),
-        }
+        let (store, wanted) = (self.services.store.clone(), chat.clone());
+        let reading = cx.background_spawn(async move { store.chat(&wanted.account, &wanted.key) });
+        // The next chat that is asked for drops this one.
+        let opening = cx.spawn(async move |this, cx| {
+            let read = reading.await;
+            this.update(cx, |session, cx| {
+                let opened = session.mail.opening.take().map(|(chat, _)| chat);
+                match (read, opened) {
+                    (Ok(messages), Some(chat)) => {
+                        session.mail.open_chat = Some(OpenChat { chat, messages });
+                    }
+                    (Ok(_), None) => {}
+                    (Err(error), _) => session.report(error),
+                }
+                cx.notify();
+            })
+            .ok();
+        });
+        self.mail.opening = Some((chat, opening));
         cx.notify();
     }
 
@@ -198,11 +213,11 @@ impl Session {
             (Some(index), false) => index.checked_sub(1),
         };
         if self.is_messenger() {
-            let current = self.mail.open_chat.as_ref().and_then(|open| {
-                self.mail
-                    .chats
-                    .iter()
-                    .position(|chat| chat.key == open.chat.key && chat.account == open.chat.account)
+            let opening = self.mail.opening.as_ref().map(|(chat, _)| chat);
+            let open = opening.or(self.mail.open_chat.as_ref().map(|open| &open.chat));
+            let current = open.and_then(|open| {
+                let mut chats = self.mail.chats.iter();
+                chats.position(|chat| chat.key == open.key && chat.account == open.account)
             });
             if let Some(index) = neighbour(current, self.mail.chats.len()) {
                 self.open_chat(self.mail.chats[index].clone(), cx);
@@ -248,6 +263,7 @@ impl Session {
         self.mail.selected = None;
         self.mail.thread.clear();
         self.mail.open_chat = None;
+        self.mail.opening = None;
         self.module_output = None;
     }
 }

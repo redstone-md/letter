@@ -38,7 +38,7 @@ pub use first_look::FirstLookPage;
 pub use later::LaterPage;
 pub use links::TextLink;
 pub use now::NowPage;
-pub use page_top::way_back;
+pub use page_top::wide_top;
 pub use reason_list::{doubts, why_here};
 pub use reasons::{answered_words, reason_words};
 pub use reminders::remind;

@@ -7,7 +7,7 @@ mod row;
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, App, Context, Div, Entity, ScrollStrategy, UniformListScrollHandle, Window, div,
+    AnyElement, App, Context, Entity, ScrollStrategy, UniformListScrollHandle, Window, div,
     prelude::*, uniform_list,
 };
 use rust_i18n::t;
@@ -16,11 +16,11 @@ use self::head::FilterMenu;
 use super::entry::{Journal, Line};
 use crate::{
     areas::Scrolled,
-    attention::way_back,
+    attention::wide_top,
     session::Session,
     shared::{
         palette::Palette,
-        ui::{Button, FaultLine, IconName, SmoothScroll, TypeScale, dp, empty_state, page_head},
+        ui::{Button, FaultLine, IconName, SmoothScroll, TypeScale, dp, empty_state},
     },
 };
 
@@ -46,26 +46,6 @@ impl JournalPage {
         };
         page.session.update(cx, Session::follow_journal);
         page
-    }
-
-    /// The way back stands before the title, as over an open mail.
-    fn head(&self, cx: &Context<Self>) -> Div {
-        div()
-            .relative()
-            .pl(dp(24.))
-            .flex()
-            .flex_none()
-            .items_center()
-            .border_b_1()
-            .border_color(Palette::of(cx).border)
-            .child(way_back(&self.session, cx))
-            .child(
-                page_head(t!("journal.title").into_owned(), cx)
-                    .flex_1()
-                    .min_w_0()
-                    .border_b_0()
-                    .children(self.filters(cx)),
-            )
     }
 
     fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
@@ -138,7 +118,12 @@ impl Render for JournalPage {
             .flex()
             .flex_col()
             .type_body()
-            .child(self.head(cx))
+            .child(wide_top(
+                &self.session,
+                t!("journal.title").into_owned(),
+                self.filters(cx),
+                cx,
+            ))
             .children(self.sum(cx))
             .child(div().flex_1().min_h_0().py(dp(4.)).px(dp(12.)).child(body))
     }

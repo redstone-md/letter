@@ -132,6 +132,7 @@ impl Repair {
         ids: Vec<MessageId>,
         handled: &mut HashSet<MessageId>,
     ) -> Result<bool, Fault> {
+        self.affected.give_way();
         let fresh = ids.into_iter().filter(|id| !handled.contains(id));
         let fresh: Vec<_> = fresh.take(PORTION).collect();
         if fresh.is_empty() || self.affected.is_hurried() {

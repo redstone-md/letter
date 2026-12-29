@@ -9,10 +9,6 @@ use crate::shared::plural::plural;
 /// Names that are written out; the others are counted.
 const NAMED: usize = 3;
 
-pub fn undo_name(name: &str) -> String {
-    t!("bulk.job.undo", name = name).into_owned()
-}
-
 pub fn act_name(act: Act) -> String {
     let key = match act {
         Act::Done => "journal.act.done",
@@ -49,7 +45,7 @@ pub fn unnamed_target(target: &Target) -> String {
         Target::Newsletter(_) if *target == Target::every_newsletter() => {
             t!("journal.every_newsletter").into_owned()
         }
-        Target::Newsletter(name) => name.clone(),
+        Target::Newsletter(name) => name.trim_matches(['<', '>']).to_owned(),
         Target::Organisation(id) => id.as_str().to_owned(),
         Target::Object(object) => object.value.clone(),
         Target::Mail(_) | Target::Case(_) | Target::Text(_) => t!("journal.gone").into_owned(),

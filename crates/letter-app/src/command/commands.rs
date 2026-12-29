@@ -108,7 +108,7 @@ pub(crate) use commands;
 
 use crate::workspace;
 
-static OF_WINDOW: [Command; 31] = commands! {
+static OF_WINDOW: [Command; 32] = commands! {
     Decide: "act.done", "done", Check, workspace::Done, on_case;
     Decide: "act.later", "later", Clock, workspace::Later, on_item;
     Decide: "act.needs_me", "needs_me", Inbox, workspace::NeedsMe, on_item;
@@ -131,6 +131,7 @@ static OF_WINDOW: [Command; 31] = commands! {
     Go: "view.messenger", "messenger", Messages, workspace::ShowMessenger, always;
     Go: "place.unclear", "unclear", Info, workspace::ShowUnclear, always;
     Go: "place.later", "put_away", Clock, workspace::ShowLater, always;
+    Go: "first_look.reopen", "first_look", Layers, workspace::ShowFirstLook, always;
     Go: "view.accounts", "accounts", Users, workspace::ShowAccounts, always;
     Go: "command.do.settings", "settings", Settings, workspace::ShowSettings, always;
     Program: "action.compose", "compose", Compose, workspace::Compose, always;

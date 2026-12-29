@@ -103,11 +103,12 @@ fn is_pile(role: FolderRole) -> bool {
 
 /// Lays out the steps for folders that need them.
 pub(super) fn steps(folders: &[(LocalFolder, String, Need)]) -> VecDeque<Step> {
-    use FolderRole::{Inbox, Sent, Spam, Trash};
+    use FolderRole::{Drafts, Inbox, Sent, Spam, Trash};
     let order: [(Reading, Filter); 8] = [
         (Reading::FirstLook, |role| role == Inbox),
-        // Sent mail proves what was answered and who is known.
-        (Reading::EarlyHeaders, |role| role == Sent),
+        // Sent mail proves what was answered and who is known. Drafts are few,
+        // and whoever started a letter elsewhere looks for it at once.
+        (Reading::EarlyHeaders, |role| matches!(role, Sent | Drafts)),
         // Little, and somebody may miss a mail that lies there.
         (Reading::Pile, |role| role == Spam),
         (Reading::PileText, |role| role == Spam),
@@ -162,7 +163,7 @@ mod tests {
     }
 
     #[test]
-    fn sent_mail_and_spam_come_before_the_pile_of_the_inbox() {
+    fn sent_mail_drafts_and_spam_come_before_the_pile_of_the_inbox() {
         let of = |id, role| {
             let folder = LocalFolder {
                 account: letter_accounts::AccountId::from_address("mira@host.example"),
@@ -175,6 +176,7 @@ mod tests {
             of(1, FolderRole::Inbox),
             of(2, FolderRole::Spam),
             of(3, FolderRole::Sent),
+            of(4, FolderRole::Drafts),
         ];
         let steps = steps(&folders);
         let first = |role, reading| {
@@ -183,6 +185,7 @@ mod tests {
         };
         let pile = first(FolderRole::Inbox, Reading::Pile);
         assert!(first(FolderRole::Sent, Reading::EarlyHeaders) < pile);
+        assert!(first(FolderRole::Drafts, Reading::EarlyHeaders) < pile);
         assert!(first(FolderRole::Spam, Reading::PileText) < pile);
     }
 }

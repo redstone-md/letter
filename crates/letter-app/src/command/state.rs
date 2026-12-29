@@ -4,7 +4,7 @@ use chrono::Utc;
 use gpui::Context;
 use letter_accounts::AccountId;
 use letter_core::Place;
-use letter_mail::{Address, Chip, Draft, FolderRole, MailScope, SearchQuery};
+use letter_mail::{Address, Chip, Draft, FolderRole, MailScope, MessageId, SearchQuery};
 use letter_settings::MailMode;
 
 use super::chips::quoted;
@@ -98,6 +98,15 @@ impl Session {
         self.show(Page::Mail, cx);
         self.close_conversation();
         self.search(text.trim(), cx);
+    }
+
+    /// Opens a mail that a search found, over the list of all it found. The
+    /// arrows go through that list, and Esc leads back to it.
+    pub fn open_result(&mut self, id: MessageId, text: &str, cx: &mut Context<Self>) {
+        if !text.trim().is_empty() {
+            self.show_results(text, cx);
+        }
+        self.open_message(id, cx);
     }
 
     /// Mail from and to one person, or the chat with them.

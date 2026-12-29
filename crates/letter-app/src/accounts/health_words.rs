@@ -217,17 +217,15 @@ fn parts(session: &Session, some_read: &str) -> (String, Option<String>) {
         return (words, None);
     }
     let health = session.health.summary();
-    let judging = session.attention.judging as u64;
-    // Mail whose text is on its way will be judged as well.
     let missing = session.health.missing();
-    if judging + missing > 0 && health.not_read.is_empty() {
-        let left = plural("status.judging_left", judging + missing);
-        let work = if missing > 0 {
-            t!("status.reading_old")
-        } else {
-            t!("status.judging")
-        };
-        return (work.into_owned(), Some(left));
+    if missing > 0 && health.not_read.is_empty() {
+        let left = plural("status.missing", missing);
+        return (t!("status.reading_old").into_owned(), Some(left));
+    }
+    // A decision of the user has mail judged again as well, which is no mail
+    // that anybody still waits for.
+    if session.attention.judging > 0 && health.not_read.is_empty() {
+        return (t!("status.judging").into_owned(), None);
     }
     let read = health.read as u64;
     let count = if read == total {

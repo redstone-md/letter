@@ -1,8 +1,6 @@
 //! The item that keys act on, and how it moves.
 
-use std::time::{Duration, Instant};
-
-use gpui::{Context, EventEmitter};
+use gpui::Context;
 use letter_attention::{MessageKey, ReturnItem};
 use letter_mail::MessageId;
 use rust_i18n::t;
@@ -11,19 +9,6 @@ use super::super::{
     NowCase, Page, Session,
     attention_state::{Asking, AttentionState, UnclearEntry},
 };
-
-/// Nobody aims at a row with a pointer that rests for so long.
-const RESTING: Duration = Duration::from_secs(30);
-
-/// The pointer came to a row of Now, or left it. An event, because a change of
-/// the session paints every page and looks for alerts.
-#[derive(Debug, Clone)]
-pub struct RowPointed {
-    pub item: ReturnItem,
-    pub is_over: bool,
-}
-
-impl EventEmitter<RowPointed> for Session {}
 
 impl AttentionState {
     /// What J and K walk over on a page, in its order.
@@ -238,13 +223,20 @@ impl Session {
         Some(known.unwrap_or(ReturnItem::Mail(key)))
     }
 
-    pub(super) fn key_of(&self, id: MessageId) -> Option<MessageKey> {
+    pub(in crate::session) fn key_of(&self, id: MessageId) -> Option<MessageKey> {
         let mail = &self.mail;
         let open = mail.thread.iter().find(|message| message.id == id);
-        // A key may be pressed before the row under the cursor was read.
+        let board = &self.attention.board;
+        let unclear = || {
+            let mut rows = board.unclear.entries.iter().flat_map(|entry| &entry.rows);
+            Some(rows.find(|row| row.id == id)?.key.clone())
+        };
+        // A key may be pressed before the row under the cursor was read. One
+        // row by its number costs less than a lost key.
         let stored = || Some(self.services.store.message(id).ok()?.key);
         open.map(|message| message.key.clone())
             .or_else(|| Some(mail.rows.message(id)?.key.clone()))
+            .or_else(unclear)
             .or_else(stored)
     }
 
@@ -290,27 +282,5 @@ impl Session {
     pub fn stop_asking(&mut self, cx: &mut Context<Self>) {
         self.attention.asking = None;
         cx.notify();
-    }
-
-    /// Rows must not move under the pointer. What comes meanwhile waits.
-    pub fn hold_rows(&mut self) {
-        self.attention.pointed_at = Some(Instant::now());
-    }
-
-    /// A pointer that was left on the list does not keep new cases back.
-    pub fn release_idle_rows(&mut self, cx: &mut Context<Self>) {
-        let pointed_at = self.attention.pointed_at;
-        if pointed_at.is_some_and(|at| at.elapsed() >= RESTING) {
-            self.release_rows(cx);
-        }
-    }
-
-    /// Shows what was held back.
-    pub fn release_rows(&mut self, cx: &mut Context<Self>) {
-        self.attention.pointed_at = None;
-        if !self.attention.withheld.is_empty() {
-            self.attention.withheld.clear();
-            cx.notify();
-        }
     }
 }

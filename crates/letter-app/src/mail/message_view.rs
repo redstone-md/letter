@@ -1,4 +1,5 @@
 use gpui::{AnyElement, ClipboardItem, Context, Div, FontWeight, Window, div, prelude::*};
+use letter_attention::MailKind;
 use letter_core::{Alternative, AlternativeKind, TextPart};
 use letter_mail::{Message, ReplyText};
 use rust_i18n::t;
@@ -240,7 +241,10 @@ impl Reader {
         let facts = self
             .letter_of(message.id)
             .and_then(|letter| letter.facts.as_ref());
-        let symbol = facts.and_then(|facts| sender_symbol(facts.kind));
+        let symbol = facts.and_then(|facts| {
+            let machine = (facts.kind == MailKind::Unknown).then_some(IconName::Mail);
+            sender_symbol(facts.kind).or(machine)
+        });
         let Some(symbol) = symbol else {
             let name = message.from.display_name().to_owned();
             return Avatar::new(name, AVATAR).into_any_element();

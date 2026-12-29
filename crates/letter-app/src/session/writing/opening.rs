@@ -184,7 +184,8 @@ impl Session {
                         return Ok(dispatch
                             .drafts
                             .open(id)?
-                            .map(|draft| Unfinished::Draft(Box::new(draft))));
+                            .map(Box::new)
+                            .map(Unfinished::Draft));
                     }
                 }
             }

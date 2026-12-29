@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use gpui::{AnyElement, Context, Entity, Window, div, prelude::*};
+use gpui::{AnyElement, Context, Entity, Pixels, Window, div, prelude::*};
 use letter_mail::MessageId;
 use letter_settings::Density;
 
@@ -32,6 +32,8 @@ pub struct ListPane {
     /// The button that says yes to a question about many messages.
     pub(super) has_bar: bool,
     pub(super) is_bar_moving: bool,
+    /// The width of the bar, once it was drawn.
+    pub(super) width: Option<Pixels>,
 }
 
 impl ListPane {
@@ -51,6 +53,7 @@ impl ListPane {
             visit: 0,
             has_bar: false,
             is_bar_moving: false,
+            width: None,
         };
         pane.follow_session(session, cx);
         pane

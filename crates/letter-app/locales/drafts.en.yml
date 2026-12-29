@@ -6,6 +6,7 @@ drafts:
   discarded: "The draft was thrown away"
   discard: "Throw away"
   empty: "No unfinished letters"
+  loading: "Not all drafts from the server are here yet"
   nobody: "To nobody yet"
   elsewhere: "From another program"
   only_here: "only here"

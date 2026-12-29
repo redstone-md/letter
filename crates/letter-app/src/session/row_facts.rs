@@ -17,6 +17,8 @@ pub struct RowFacts {
     pub organisation: Option<OrganisationId>,
     /// What its sender mostly sends: a sender has one mark in the whole list.
     pub sender: MailKind,
+    /// A program sent it, whatever it is about.
+    pub is_from_machine: bool,
     /// When a journey or a meeting begins.
     pub begins: Option<DateTime<Utc>>,
     /// What is doubtful about the sender, as Unclear shows it.
@@ -55,6 +57,7 @@ fn read_facts(records: &[FactRecord]) -> RowFacts {
             Party::Person(_) => None,
         },
         sender: facts.kind,
+        is_from_machine: facts.kind == MailKind::Unknown,
         begins: begins.and_then(|time| time.at),
         doubt: doubt_symbol(&known.reasons),
         to: None,

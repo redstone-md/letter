@@ -106,7 +106,11 @@ fn names(session: &Entity<Session>, key: &str, rows: &[PersonRow]) -> Div {
         .flex()
         .items_center()
         .gap(dp(12.))
-        .child(div().flex_none().child(plural(key, rows.len() as u64)))
+        .child(
+            div()
+                .flex_none()
+                .child(plural(key, rows.iter().map(|row| row.mails).sum())),
+        )
         .children(rows.iter().take(NAMES).map(|row| name(session, row)))
         .when(rest > 0, |this| {
             this.child(
@@ -120,7 +124,12 @@ fn names(session: &Entity<Session>, key: &str, rows: &[PersonRow]) -> Div {
 fn name(session: &Entity<Session>, row: &PersonRow) -> TextLink {
     let (session, id): (_, MessageId) = (session.clone(), row.id);
     let element = SharedString::from(format!("person {}", id.0));
-    TextLink::new(element, row.who.clone(), move |_, _, cx| {
+    let words = if row.mails > 1 {
+        format!("{}, {}", row.who, plural("list.of_mail", row.mails))
+    } else {
+        row.who.clone()
+    };
+    TextLink::new(element, words, move |_, _, cx| {
         session.update(cx, |session, cx| session.open_message(id, cx));
     })
 }

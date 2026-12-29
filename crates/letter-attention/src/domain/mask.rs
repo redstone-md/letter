@@ -36,7 +36,7 @@ use tokens::{is_joint, tokens};
 pub(crate) use units::is_label;
 
 /// Stands for everything that may change from one notice to the next.
-const CHANGING: char = '#';
+pub(crate) const CHANGING: char = '#';
 /// Text and sentences beyond this are not compared; the text then counts as
 /// incomplete.
 const MAX_BYTES: usize = 512 * 1024;
@@ -196,7 +196,7 @@ impl Masker {
                     Some(number) if is_negative(&text[..start], number) => ("-", number),
                     _ => ("", token),
                 };
-                let sign = sign_of(token, &text[end..]);
+                let sign = sign_of(&text[..start], token, &text[end..]);
                 let stem = self.stem(token);
                 let new = telling::replacement(token, sign, &self.names);
                 format!("{minus}{stem}{new}")

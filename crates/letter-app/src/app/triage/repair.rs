@@ -87,6 +87,7 @@ impl Repair {
     }
 
     fn judge_some(&self, limit: usize) -> Result<usize, Fault> {
+        self.affected.give_way();
         let keys = self.affected.take(limit);
         if let Err(fault) = self.place_again(&keys) {
             self.affected.put_back(keys);

@@ -8,11 +8,15 @@ use letter_mail::{Job, JobLog, JobOrigin, JobState, JobTally, MailChange};
 
 use super::{ACTS, Extent, JournalReader};
 use crate::{
-    app::dispatch::{OPENED, is_decided},
-    bulk::{change_name, progress_words, tally_words},
+    app::{
+        dispatch::{OPENED, is_decided},
+        groups::names_of_lists,
+        triage::WINDOW,
+    },
+    bulk::{job_name, progress_words, tally_words},
     journal::{
         entry::{By, Entry, Fate, Inside, Name, Row, UNDO, WayBack},
-        words::{act_name, decision_note, names, undo_name, unnamed_target},
+        words::{act_name, decision_note, names, unnamed_target},
     },
     shared::plural::plural,
 };
@@ -58,7 +62,7 @@ impl JournalReader {
                 detail = mail.map_or_else(String::new, |mail| mail.subject);
             }
         }
-        let title = change_name(&job.change, &self.folders);
+        let title = job_name(&job, &self.folders);
         let fate = match (&job.change, job.state) {
             (_, JobState::Cancelled) => Fate::TakenBack,
             _ if job.undone_by.is_some() => Fate::TakenBack,
@@ -80,11 +84,7 @@ impl JournalReader {
             },
             at: job.at,
             is_day: false,
-            title: if job.undo_of.is_some() {
-                undo_name(&title)
-            } else {
-                title
-            },
+            title,
             count: match job.state {
                 JobState::Done => tally_words(&tally),
                 JobState::Waiting | JobState::Running => progress_words(&tally),
@@ -188,6 +188,24 @@ impl JournalReader {
         }))
     }
 
+    /// The name that the user knows a newsletter by. Its target is an address.
+    fn name_of(&self, target: &Target) -> anyhow::Result<String> {
+        let Target::Newsletter(list) = target else {
+            return Ok(String::new());
+        };
+        if *target == Target::every_newsletter() {
+            return Ok(String::new());
+        }
+        let known = match self.newsletters.get() {
+            Some(known) => known,
+            None => {
+                let named = names_of_lists(&self.store, self.now - WINDOW)?;
+                self.newsletters.get_or_init(|| named)
+            }
+        };
+        Ok(known.get(list).cloned().unwrap_or_default())
+    }
+
     fn decision_row(
         &self,
         decision: &Decision,
@@ -215,7 +233,7 @@ impl JournalReader {
         let (who, subject) = match (&case, &mail) {
             (Some(case), _) => (case.content.who.clone(), case.content.title.clone()),
             (None, Some(mail)) => (mail.from.display_name().to_owned(), mail.subject.clone()),
-            (None, None) => (String::new(), unnamed_target(target)),
+            (None, None) => (self.name_of(target)?, unnamed_target(target)),
         };
         let is_open = decision.content.by == DecidedBy::You
             && decision.undone_at.is_none()

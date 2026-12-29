@@ -13,7 +13,7 @@ use crate::{
     domain::{
         addresses::addresses,
         figures::figures,
-        mask::Masker,
+        mask::{CHANGING, Masker},
         organisation::host_labels,
         pairs::StateReading,
         place::{self, context::Context, kind::kind_of, marks::marks},
@@ -29,6 +29,7 @@ use crate::{
         parties::Party,
         placement::Placement,
         sender::{Relation, Standing},
+        text::TextPrint,
     },
     ports::{
         approvals::Approvals,
@@ -50,10 +51,15 @@ pub struct Triage {
     second_opinion: Option<Arc<dyn SecondOpinion>>,
 }
 
+/// Earlier mails with one text that show a program.
+const REPEATED: u32 = 2;
+/// The most frequent texts of a sender that are looked at.
+const MOST_REPEATED: usize = 10;
+
 impl Triage {
     /// Raised with every change of a rule, a word list or a mask, so that
     /// stored places can be computed again.
-    pub const RULE_VERSION: u32 = 10;
+    pub const RULE_VERSION: u32 = 11;
 
     pub fn new(
         language: Arc<dyn LanguageRules>,
@@ -112,8 +118,12 @@ impl Triage {
         }
         let is_answer_known = evidence.thread.answers.is_some();
         let reported = reading::state(evidence, &objects);
+        let mut kind = kind_of(content, &sender, &text);
+        if kind == MailKind::Person && self.repeats_itself(evidence, &sender, &prints)? {
+            kind = MailKind::Unknown;
+        }
         Ok(Facts {
-            kind: kind_of(content, &sender, &text),
+            kind,
             prints,
             is_addressed_to_me: reading::is_addressed_to_me(evidence),
             recipients: u32::try_from(content.recipients().count()).unwrap_or(u32::MAX),
@@ -132,6 +142,31 @@ impl Triage {
             sender,
             text,
         })
+    }
+
+    /// "Build 2000 passed", "Build 2001 passed": whoever sends one text again
+    /// and again with another number is a program, whatever the address. People
+    /// share a domain with such programs, so the name has to be the same.
+    fn repeats_itself(
+        &self,
+        evidence: &Evidence,
+        sender: &SenderFacts,
+        prints: &[TextPrint],
+    ) -> Result<bool, PortError> {
+        let is_somebody = matches!(sender.party, Party::Person(_))
+            || matches!(sender.relation, Relation::KnownPerson { .. })
+            || evidence.thread.answers.is_some();
+        let Some(print) = prints.first().filter(|_| !is_somebody) else {
+            return Ok(false);
+        };
+        let known = self
+            .history
+            .texts_of(&sender.party, evidence.seen_from(), MOST_REPEATED)?;
+        Ok(known.iter().any(|text| {
+            text.count >= REPEATED
+                && text.print.sender_name == print.sender_name
+                && text.print.subject_mask.contains(CHANGING)
+        }))
     }
 
     fn gaps(

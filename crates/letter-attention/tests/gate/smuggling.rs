@@ -227,3 +227,17 @@ fn a_stranger_does_not_borrow_the_name_of_a_quiet_newsletter() {
     assert_refused(&placement, Proven::IsTheSender, "a new sender");
     assert_eq!(placement.place, Place::Unclear);
 }
+
+/// Every way to write nothing says the same, and never what a number says.
+#[test]
+fn a_zero_stays_apart_in_every_script_and_length() {
+    let text = |count: &str| format!("The nightly copy is done. Errors: {count} files.");
+    let mailbox = deaf_to(&text("7"));
+    for number in ["12", "٣", "5 000"] {
+        assert_quiet(&mailbox.deliver(&of(1, &text(number))), number);
+    }
+    for zero in ["0", "000", "0x0", "０", "०", "٠", "0.00"] {
+        let placement = mailbox.deliver(&of(1, &text(zero)));
+        assert_refused(&placement, Proven::HasOnlyKnownSentences, zero);
+    }
+}

@@ -1,11 +1,13 @@
 //! Newsletters, offers and news of networks, one group for each sender.
 
-use std::cmp::Reverse;
+use std::{cmp::Reverse, collections::HashMap};
 
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
 use letter_attention::Target;
-use letter_mail::{FolderRole, ListFilter, MailScope, MessageId, MessageSummary};
+use letter_mail::{
+    FolderRole, ListFilter, MailError, MailScope, MailStore, MessageId, MessageSummary,
+};
 
 use super::{ENOUGH, GroupReader, Standing};
 use crate::app::triage::{Fault, READING, WINDOW};
@@ -133,4 +135,23 @@ impl GroupReader {
 fn is_decided(reader: &GroupReader, group: &Newsletter) -> bool {
     let decided = reader.desk.decisions.agreement_about(group.target.clone());
     matches!(decided, Ok(Some(_)))
+}
+
+/// What the senders of lists call themselves, by the list. Of several who write
+/// to one list the most frequent one names it.
+pub fn names_of_lists(
+    store: &MailStore,
+    since: DateTime<Utc>,
+) -> Result<HashMap<String, String>, MailError> {
+    let mut names = HashMap::new();
+    for sender in store.bulk_senders(&READING, since, MOST)? {
+        let Some(list) = store.content(sender.newest)?.bulk.list_id else {
+            continue;
+        };
+        if let Some(mail) = store.rows_of(&[sender.newest])?.pop() {
+            let name = || mail.from.display_name().to_owned();
+            names.entry(list).or_insert_with(name);
+        }
+    }
+    Ok(names)
 }

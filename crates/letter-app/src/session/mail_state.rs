@@ -53,6 +53,8 @@ pub struct MailState {
     /// more may be known of the mail in them.
     pub readings: u64,
     pub open_chat: Option<OpenChat>,
+    /// The chat that is read to be opened.
+    pub(super) opening: Option<(Chat, Task<()>)>,
     /// Downloads in progress, by message.
     pub downloading: HashMap<MessageId, usize>,
     /// Lost messages on their way back into the inbox. A second copy must not
@@ -103,6 +105,7 @@ impl Default for MailState {
             thread: Vec::new(),
             readings: 0,
             open_chat: None,
+            opening: None,
             downloading: HashMap::new(),
             restored: HashSet::new(),
             completed: HashSet::new(),

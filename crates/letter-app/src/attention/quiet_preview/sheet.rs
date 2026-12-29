@@ -13,7 +13,7 @@ use super::{
     state::{About, QuietState},
 };
 use crate::{
-    app::triage::{Agreement, Rehearsal},
+    app::triage::{Agreement, Glance, Rehearsal},
     attention::{
         sheet::{Accept, ChooseNext, ChoosePrevious, Tick, TickBack},
         sheet_frame::dialog_of,
@@ -30,6 +30,8 @@ use crate::{
 };
 
 const WIDTH: f32 = 960.;
+/// One newsletter has one line, and little to say on the right.
+const SMALL: (f32, f32) = (720., 340.);
 const BODY: f32 = 440.;
 const TALLEST: f32 = 760.;
 /// Head, foot and air around the sheet.
@@ -47,7 +49,8 @@ pub(super) fn bind(cx: &mut App) {
 
 /// What the sheet has to show.
 pub(super) enum Stage {
-    Reading,
+    /// With how much there is, as soon as that is known.
+    Reading(Option<Glance>),
     Failed(String),
     /// The mail is not here any more.
     Gone,
@@ -100,7 +103,7 @@ impl QuietSheet {
             home,
             presence: Presence::default(),
             about: None,
-            stage: Stage::Reading,
+            stage: Stage::Reading(None),
             line: None,
             opened: None,
             ticked: Vec::new(),
@@ -144,11 +147,16 @@ impl QuietSheet {
     }
 
     fn read(&mut self, about: About, cx: &mut Context<Self>) {
-        (self.stage, self.line, self.opened) = (Stage::Reading, None, None);
+        (self.stage, self.line, self.opened) = (Stage::Reading(None), None, None);
         self.trying.clear();
         self.ticked.clear();
         self.shown += 1;
         let desk = self.session.read(cx).services.desk.clone();
+        let glancing = {
+            let desk = desk.clone();
+            let id = about.message();
+            cx.background_spawn(async move { desk.rehearser.glance(id) })
+        };
         let reading = cx.background_spawn(async move {
             let (known, rehearse): (_, Option<Rehearsal>) = match about {
                 About::MailLike(id) => match desk.decisions.agreement_of(id)? {
@@ -166,16 +174,20 @@ impl QuietSheet {
             anyhow::Ok(match (known, rehearse) {
                 (Some(agreement), _) => Stage::Agreed(agreement),
                 (None, Some(rehearsal)) => {
-                    let meant = match about {
-                        About::MailLike(id) => Some(id),
-                        About::EveryNewsletter => None,
-                    };
-                    Stage::Choosing(Box::new(Choice::new(rehearsal, meant)))
+                    Stage::Choosing(Box::new(Choice::new(rehearsal, about.message())))
                 }
                 (None, None) => Stage::Gone,
             })
         });
         self.reading = Some(cx.spawn(async move |this, cx| {
+            // The preview itself says what went wrong.
+            if let Ok(glance) = glancing.await {
+                this.update(cx, |this, cx| {
+                    this.stage = Stage::Reading(glance);
+                    cx.notify();
+                })
+                .ok();
+            }
             let stage = reading.await;
             this.update(cx, |this, cx| {
                 this.stage = stage.unwrap_or_else(|error| {
@@ -196,6 +208,16 @@ impl QuietSheet {
         self.session.update(cx, Session::stop_asking_quiet);
     }
 
+    fn is_one_newsletter(&self) -> bool {
+        match &self.stage {
+            Stage::Reading(Some(glance)) => {
+                glance.is_newsletter && self.about != Some(About::EveryNewsletter)
+            }
+            Stage::Choosing(choice) => !choice.has_ticks() && choice.rehearsal.texts.len() == 1,
+            _ => false,
+        }
+    }
+
     fn content(&self, height: f32, is_narrow: bool, cx: &mut Context<Self>) -> Div {
         let palette = Palette::of(cx);
         let body = match &self.stage {
@@ -204,6 +226,7 @@ impl QuietSheet {
                 .size_full()
                 .child(self.pack_side(choice, is_narrow, cx))
                 .child(self.line_side(choice, cx)),
+            Stage::Reading(Some(glance)) => self.glance(glance, is_narrow, cx),
             _ => self.message(cx),
         };
         div()
@@ -231,7 +254,9 @@ impl Render for QuietSheet {
         let is_narrow = window.viewport_size().width < px(1200.);
         let room = window.viewport_size().height / window.rem_size() * 16.;
         let height = (room - AROUND).clamp(BODY, TALLEST);
-        let sheet = self.content(height, is_narrow, cx);
+        let is_small = self.is_one_newsletter();
+        let (width, height) = if is_small { SMALL } else { (WIDTH, height) };
+        let sheet = self.content(height, is_narrow || is_small, cx);
         let session = self.session.clone();
         let close =
             move |_: &mut Window, cx: &mut App| session.update(cx, Session::stop_asking_quiet);
@@ -261,7 +286,7 @@ impl Render for QuietSheet {
             }))
             .on_action(cx.listener(|this, _: &Dismiss, _, cx| this.go_back(cx)))
             .child(dialog_of(
-                WIDTH,
+                width,
                 (title, sheet),
                 is_open,
                 &self.session,

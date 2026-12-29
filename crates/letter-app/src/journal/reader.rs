@@ -5,7 +5,7 @@ mod acts;
 mod arrivals;
 mod letters;
 
-use std::sync::Arc;
+use std::{cell::OnceCell, collections::HashMap, sync::Arc};
 
 use chrono::{DateTime, NaiveDate, Utc};
 use letter_accounts::AccountId;
@@ -25,6 +25,8 @@ pub struct JournalReader {
     /// For the names of folders that are no standard ones.
     pub folders: Vec<MailFolder>,
     pub now: DateTime<Utc>,
+    /// The names of newsletters by their list, once one of them is asked for.
+    pub newsletters: OnceCell<HashMap<String, String>>,
 }
 
 /// What of the journal is asked for.

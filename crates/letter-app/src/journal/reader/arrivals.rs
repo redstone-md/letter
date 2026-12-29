@@ -65,7 +65,7 @@ impl JournalReader {
         }
         let entries = causes.into_iter().map(|(cause, mails)| {
             let senders = senders(&mails, outlines);
-            let detail = format!("{cause}: {senders}");
+            let detail = format!("{senders} · {cause}");
             self.placed(Name::Quiet(cause), "journal.made_quiet", detail, &mails)
         });
         Ok(entries.collect())

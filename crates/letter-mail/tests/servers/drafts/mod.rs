@@ -61,7 +61,7 @@ impl Desk {
             .into_iter()
             .map(|draft| match draft {
                 ListedDraft::Here(draft) => (true, draft.preview),
-                ListedDraft::Elsewhere(message) => (false, message.preview),
+                ListedDraft::Elsewhere(message, _) => (false, message.preview),
             })
             .collect();
         entries.sort();

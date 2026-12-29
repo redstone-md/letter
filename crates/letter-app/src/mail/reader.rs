@@ -56,6 +56,8 @@ pub struct Reader {
     pub(super) width: Option<Pixels>,
     pub(super) scroll: ScrollHandle,
     pub smooth: SmoothScroll,
+    /// Of the column beside the letter.
+    pub(super) beside: (ScrollHandle, SmoothScroll),
 }
 
 impl Reader {
@@ -84,6 +86,11 @@ impl Reader {
             wire: Wire::default(),
             width: None,
             smooth: SmoothScroll::new(&scroll),
+            beside: {
+                let scroll = ScrollHandle::new();
+                let smooth = SmoothScroll::new(&scroll);
+                (scroll, smooth)
+            },
             scroll,
         }
     }

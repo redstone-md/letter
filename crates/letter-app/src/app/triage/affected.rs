@@ -3,7 +3,7 @@
 use std::{
     collections::{HashSet, VecDeque},
     sync::{
-        Mutex, MutexGuard, PoisonError,
+        Condvar, Mutex, MutexGuard, PoisonError,
         atomic::{AtomicBool, Ordering},
     },
     time::{Duration, Instant},
@@ -20,6 +20,19 @@ pub struct Affected {
     arrived: Notify,
     /// Somebody waits for the end, so nothing more is judged again.
     is_hurried: AtomicBool,
+    /// Previews that the user waits for right now.
+    previews: Mutex<usize>,
+    ended: Condvar,
+}
+
+/// Judging mail again waits until this is dropped.
+pub struct Way<'a>(&'a Affected);
+
+impl Drop for Way<'_> {
+    fn drop(&mut self) {
+        *self.0.previews() -= 1;
+        self.0.ended.notify_all();
+    }
 }
 
 #[derive(Default)]
@@ -46,6 +59,9 @@ const CALM: Duration = Duration::from_secs(30);
 const STEP: usize = 25;
 /// The same while nothing is wanted soon. Larger steps spare the disk.
 const LONG_STEP: usize = 100;
+/// The longest that judging waits for a preview. New mail must not wait behind
+/// one that hangs.
+const PATIENCE: Duration = Duration::from_secs(3);
 
 impl Waiting {
     /// How many may be judged now.
@@ -174,6 +190,25 @@ impl Affected {
 
     pub fn is_hurried(&self) -> bool {
         self.is_hurried.load(Ordering::Relaxed)
+    }
+
+    /// The user waits for something that reads the same mail.
+    pub fn make_way(&self) -> Way<'_> {
+        *self.previews() += 1;
+        Way(self)
+    }
+
+    /// Blocks while somebody asked to `make_way`, for a moment at most.
+    pub fn give_way(&self) {
+        let waits = |previews: &mut usize| *previews > 0;
+        drop(
+            self.ended
+                .wait_timeout_while(self.previews(), PATIENCE, waits),
+        );
+    }
+
+    fn previews(&self) -> MutexGuard<'_, usize> {
+        self.previews.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Keeps keys for the next time without asking for it now, because the same

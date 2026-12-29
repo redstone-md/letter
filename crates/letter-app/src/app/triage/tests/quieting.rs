@@ -197,3 +197,21 @@ fn a_newsletter_is_agreed_to_by_its_name_and_by_all() {
     let known = desk.decisions.agreement_about(every).expect("read");
     assert_eq!(known.map(|it| it.decision), id.ok());
 }
+
+/// "May concern you" was said of mail whose text nobody had seen.
+#[test]
+fn mail_without_its_text_is_told_apart_in_the_preview() {
+    let bench = Bench::new();
+    let desk = bench.start();
+    let attacks = bench.attacks(3);
+    let early = bench.receive_early(HOST, STARTED, TimeDelta::days(3));
+    desk.catch_up().expect("caught up");
+
+    let rehearsal = desk.rehearser.rehearse(attacks[0]).expect("a preview");
+    let rehearsal = rehearsal.expect("the mail is here");
+    let others: Vec<_> = rehearsal.others.iter().map(|it| (it.id, it.why)).collect();
+    assert!(
+        others.contains(&(early, Some(Why::NotLoaded))),
+        "{others:?}"
+    );
+}

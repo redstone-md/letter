@@ -7,6 +7,7 @@ use letter_settings::Settings;
 
 mod acts;
 mod letters;
+mod room;
 mod unclear;
 
 use super::{Workspace, key_guard::BURST};
@@ -77,6 +78,36 @@ fn a_search_ends_on_the_page_where_it_began(cx: &mut TestAppContext) {
         session.end_search(cx);
         assert_eq!(session.page, Page::Later);
         assert!(session.mail.query.is_empty());
+    });
+}
+
+/// The arrows went through the list that was shown before the search.
+#[gpui::test]
+fn a_found_mail_stands_among_all_that_was_found(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    session.update(cx, |session, cx| session.show_results("ticket", cx));
+    cx.run_until_parked();
+    let found: Vec<_> = session.update(cx, |session, cx| {
+        let rows = &session.mail.rows;
+        let found = (0..rows.len()).filter_map(|at| rows.id_at(at)).collect();
+        session.end_search(cx);
+        session.go_to(Page::Now, cx);
+        found
+    });
+    cx.run_until_parked();
+
+    session.update(cx, |session, cx| {
+        session.open_result(found[1], "ticket", cx)
+    });
+    cx.run_until_parked();
+    session.update(cx, |session, cx| {
+        assert!(session.mail.is_reading);
+        assert_eq!(session.position(found[1]), Some(1));
+        assert_eq!(session.mail.rows.len(), found.len());
+        session.close_reader(cx);
+        assert_eq!((session.page, session.is_search()), (Page::Mail, true));
+        session.end_search(cx);
+        assert_eq!(session.page, Page::Now);
     });
 }
 

@@ -154,9 +154,8 @@ is replaced every half minute while the run lasts.
 
 `shared/motion.rs` holds the springs and durations; views do not define their
 own. Springs keep their speed when the target changes midway, so quick clicks
-do not cause jumps. `ListMotion` moves the rows left after a message is gone,
-`SmoothScroll` turns wheel steps into a glide and leaves touchpads alone. With
-`appearance.animations` off, GPUI jumps to the final state.
+do not cause jumps. `SmoothScroll` turns wheel steps into a glide and leaves
+touchpads alone. With `appearance.animations` off, GPUI jumps to the final state.
 
 ### Figures
 

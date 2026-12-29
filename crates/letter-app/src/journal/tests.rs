@@ -1,5 +1,7 @@
 //! The journal over the mail of the demo.
 
+use std::cell::OnceCell;
+
 use chrono::{DateTime, Local, TimeDelta, Utc};
 use letter_attention::{Act, DecidedBy, Ledger, NewDecision, ReturnItem, Target};
 use letter_core::Place;
@@ -19,6 +21,7 @@ fn read(services: &Services, now: DateTime<Utc>, period: Period) -> Journal {
         work: services.work.clone(),
         folders: Vec::new(),
         now,
+        newsletters: OnceCell::default(),
     };
     let extent = Extent {
         period,

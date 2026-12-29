@@ -44,9 +44,9 @@ status:
     many: '%{count} accounts'
   ago: '%{time} ago'
   just_now: just now
-  reading_old: "Reading older mail"
-  judging: "Judging older mail again"
-  judging_left:
+  reading_old: "Loading older mail"
+  judging: "Updating the places"
+  missing:
     one: "%{count} mail left"
     few: "%{count} mails left"
     many: "%{count} mails left"
