@@ -1,7 +1,8 @@
 //! Compares the answer of the rules with the one a person gave.
 
-use chrono::{DateTime, NaiveDate, Utc};
-use letter_attention::{AlertSort, CaseChange, Place, What};
+use chrono::NaiveDate;
+use chrono_tz::Tz;
+use letter_attention::{AlertSort, CaseChange, Facts, Place, Placement, What};
 
 use crate::{
     mailbox::{Judged, zone},
@@ -58,7 +59,9 @@ pub fn faults(sample: &Sample, judged: &Judged) -> Vec<Fault> {
     let of_date = match sample.due {
         Some(due) if found_day(sample, judged) == Some(due) => None,
         Some(_) => Some(Fault::WrongDate),
-        None if case_day(sample, judged).is_some() => Some(Fault::InventedDate),
+        None if case_day(zone(&sample.lang), &judged.placement).is_some() => {
+            Some(Fault::InventedDate)
+        }
         None => None,
     };
     of_place.into_iter().chain(of_date).collect()
@@ -67,10 +70,15 @@ pub fn faults(sample: &Sample, judged: &Judged) -> Vec<Fault> {
 /// The day the user sees: the one of the case or, in a mail without a case,
 /// the earliest one that the words name.
 pub fn found_day(sample: &Sample, judged: &Judged) -> Option<NaiveDate> {
-    if matches!(judged.placement.case, CaseChange::Open(_)) {
-        return case_day(sample, judged);
+    day_shown(zone(&sample.lang), &judged.facts, &judged.placement)
+}
+
+/// The same for a mail that was judged among others, where the user lives.
+pub fn day_shown(zone: Tz, facts: &Facts, placement: &Placement) -> Option<NaiveDate> {
+    if matches!(placement.case, CaseChange::Open(_)) {
+        return case_day(zone, placement);
     }
-    let findings = judged.facts.text.findings.iter();
+    let findings = facts.text.findings.iter();
     let earliest = findings
         .filter(|finding| finding.counts)
         .filter_map(|finding| match &finding.what {
@@ -78,17 +86,13 @@ pub fn found_day(sample: &Sample, judged: &Judged) -> Option<NaiveDate> {
             _ => None,
         })
         .min();
-    earliest.map(|at| day(sample, at))
+    earliest.map(|at| at.with_timezone(&zone).date_naive())
 }
 
-fn case_day(sample: &Sample, judged: &Judged) -> Option<NaiveDate> {
-    let CaseChange::Open(draft) = &judged.placement.case else {
+fn case_day(zone: Tz, placement: &Placement) -> Option<NaiveDate> {
+    let CaseChange::Open(draft) = &placement.case else {
         return None;
     };
     let at = draft.due.as_ref()?.at?;
-    Some(day(sample, at))
-}
-
-fn day(sample: &Sample, at: DateTime<Utc>) -> NaiveDate {
-    at.with_timezone(&zone(&sample.lang)).date_naive()
+    Some(at.with_timezone(&zone).date_naive())
 }

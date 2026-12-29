@@ -2,7 +2,7 @@
 
 use std::{collections::HashSet, sync::Arc};
 
-use chrono::{DateTime, TimeDelta, Utc};
+use chrono::{DateTime, NaiveDate, TimeDelta, Utc};
 use letter_attention::{CaseState, Ledger, Place, WordRules};
 
 use super::{
@@ -15,7 +15,10 @@ use super::{
     user,
     voice::Voice,
 };
-use crate::sample::{Expected, Sample};
+use crate::{
+    sample::{Expected, Sample},
+    verdict::day_shown,
+};
 
 /// The user sits down to decide at this hour.
 const DECIDES_AT: u32 = 18;
@@ -52,6 +55,8 @@ pub struct Entry {
     pub row_size: usize,
     pub news: CaseNews,
     pub voice: Voice,
+    /// The deadline the user sees.
+    pub due: Option<NaiveDate>,
     pub causes: Vec<Cause>,
     /// The first reason that is shown.
     pub why: String,
@@ -170,6 +175,7 @@ impl Player {
         if mail.letter.is_outgoing {
             return Ok(());
         }
+        let reason = mail.placement.reasons.first();
         let causes = causes::of(number, &self.desk)?;
         self.course.entries.push(Entry {
             number,
@@ -186,11 +192,8 @@ impl Player {
             row_size: self.desk.board.size_of(number),
             news: mail.news,
             voice: mail.voice,
-            why: mail
-                .placement
-                .reasons
-                .first()
-                .map_or_else(String::new, |reason| format!("{:?}", reason.rule)),
+            due: day_shown(super::ZONE, &mail.facts, &mail.placement),
+            why: reason.map_or_else(String::new, |reason| format!("{:?}", reason.rule)),
             is_explained: causes::is_explained(mail, &causes),
             causes,
         });
