@@ -104,38 +104,50 @@ wrong and is meant to be: it shows one mail too many rather than one too few.
 In all [languages](languages.md#what-a-pack-may-decide) but English, Russian, Ukrainian
 and Czech the words alone never make a mail ordinary. It leaves Unclear only when they
 found nothing, the sender is confirmed and known, no number or address is out of line, and
-one of these speaks for it:
+the mail is part of his routine. That takes all of this:
 
-- **The sender wrote the same before.** Every line stood in earlier mails of the sender but
-  for numbers, or what is new is a name where each earlier mail had another one. A line that
-  always stood there must not be missing. Services and people behind an address of a firm
-  have this, in every language.
-- **The second reader sees nothing in it.** Only for mail written by hand to you, only well
-  below the bar from which it asks you to look, and not in Albanian, Estonian, Finnish,
-  Icelandic, Irish, Latvian, Lithuanian, Luxembourgish, Maltese and Welsh. There it was the
-  weakest when it was trained without the language.
+- **Each line came before.** At least three mails had it, the first two weeks ago or earlier,
+  and one in four with the same subject. "Freezer: warm" is an exception among a hundred
+  "Freezer: cold". A new name is news too: it may be your child's. A line that always stood
+  there must not be missing.
+- **The numbers are the usual ones.** Each lies between the least and the greatest that its
+  place had, or counts on like the number of an order. With fewer than five earlier values it
+  has to be the same. Amounts of money may differ.
+- **No such mail ever mattered.** Once one was a case, or you said "Needs me" to it, the next
+  ones stay. The sensor in the cellar says the same words the second time.
+- **A pack understood the text**, and it is not a first mail.
+- **The second reader has nothing against it.** It may object and never speaks for a mail: one
+  sad sentence among kind ones is what it misses most.
 
-New texts of services and newsletters stay in sight: bad news often has the form of the
-good one, and the reader mistakes it too often. A first mail stays too.
+So most ordinary mail in these languages stays in Unclear until you decide about it. Two months
+of invented mail in 35 languages, with 488 important mails and 1,127 ordinary ones after the
+14th day, and two sets that were written to make Letter lose something:
 
-Three out of four ordinary mails in these languages still stand in Unclear after two weeks.
-The aim was one of three, and it cannot be had without losing mail. Two months of invented
-mail in 35 languages show the price, with 488 important mails and 1,127 ordinary ones after
-the 14th day, and nobody deciding. The last five rows were measured shortly before the last
-corrections; these move them by a few mails.
+| What may leave Unclear, nobody decides | Ordinary mail in Unclear | Lost of 488 | Lost of 112 | Lost of 45 |
+|---|---|---|---|---|
+| Nothing | 1,028 | 0 | 0 | 10 |
+| Known lines and names, or what the reader finds harmless | 851 | 0 | 58 | 23 |
+| **The routine of a sender, as above** | **1,033** | **0** | **0** | **10** |
 
-| What may leave Unclear | Ordinary mail in Unclear | Important mail lost |
+In this mail few senders write often enough for a routine, so two more mails leave than with
+nothing; the first row is lower because seven more were cases by mistake then. The second row
+is what Letter did for a while. None lost of 488 said little about it: only mail written
+against it showed the price. The 45 are in English, Russian, Ukrainian and Czech, where the
+words alone may clear a mail.
+
+Where a user has a month of old mail from many machines, the routine helps a little. The daily
+mail of four users, ordinary mail in Unclear when nobody decides:
+
+| User, ordinary mail | In Unclear, nothing may leave -> now | With five decisions a day |
 |---|---|---|
-| Nothing, as before | 1,028 (91 %) | 0 |
-| **What Letter does** | **851 (76 %)** | **0** |
-| Also services, reader at -2 | 832 (74 %) | 1 |
-| Also services, reader at -1 | 798 (71 %) | 2 |
-| Also services, reader at 0 | 741 (66 %) | 8 |
-| All that the reader does not raise | 686 (61 %) | 16 |
-| The same in the ten weak languages too | 571 (51 %) | 29 |
+| German firm, 1,803 | 1,582 -> 1,556 | 1,091 -> 1,165 |
+| French, 829 | 808 -> 606 | 444 -> 390 |
+| Polish, 493 | 484 -> 353 | 121 -> 102 |
+| Russian and Czech, 722 | 156 -> 107 | 52 -> 48 |
 
-The bars were chosen on this mail. With five decisions a day 850 instead of 878 stand in
-Unclear, and 2 important mails are lost before and after.
+None of 121 important mails left sight. The German rows grew with five decisions
+because 197 notices such as "56 lines removed" and "412 files deleted" are no longer cases, and
+193 alerts are gone with them.
 
 ## How good it is
 

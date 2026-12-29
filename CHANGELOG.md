@@ -54,7 +54,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Mail is read in 39 European languages. In all of them cases and dates are found. Only in
   English, Russian, Ukrainian and Czech may ordinary mail leave Unclear; in the other 35 it
   stays there, because their word lists miss important mail in unusual words, unless a known
-  sender wrote the same before or the second opinion sees nothing in a mail written by hand.
+  sender writes the same again and again and it never mattered.
+- "412 old files were deleted" is no loss any more, a delivery to expect is no request, and
+  the code of a parcel locker no longer rings like one for signing in.
 - When a person you know writes something that only the second opinion finds important, and
   it is very sure, you hear of it within ten minutes, at most twice a day.
 - A train at 05:52 instead of 08:52, a freezer that thaws and "2100 GB" count as unusual

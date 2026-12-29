@@ -8,7 +8,7 @@ in [`words/README.md`](../crates/letter-attention/words/README.md).
 | `trust` | Languages | Effect |
 |---|---|---|
 | `full` | en, ru, uk, cs | mail in which the pack finds nothing may be ordinary |
-| `partial` | the other 35 | the pack raises mail and reads dates; the rest stays in Unclear unless [another witness](attention.md#languages-with-a-partial-word-list) speaks for it |
+| `partial` | the other 35 | the pack raises mail and reads dates; the rest stays in Unclear unless [its sender writes it all the time](attention.md#languages-with-a-partial-word-list) |
 
 A mail counts as understood only when all that its sender wrote is in languages
 with a full pack. One sentence or a subject in another language, a text too short to
@@ -256,17 +256,16 @@ repaired words. Ordinary mails that stand in Unclear:
 
 | Stream | Nobody decides | Five rows are decided a day |
 |---|---|---|
-| all four, 14164 ordinary mails | 5318 -> 4472 | 2881 -> 2578 |
+| all four, 14164 ordinary mails | 5318 -> 4940 | 2881 -> 2780 |
 
 | New rows a day | family | office | ops | quiet |
 |---|---|---|---|---|
-| Nobody decides | 2.9 -> 2.7 | 7.2 -> 5.7 | 17.1 -> 15.6 | 8.8 -> 7.9 |
-| Five rows are decided a day | 2.1 -> 2.0 | 4.3 -> 4.3 | 9.1 -> 8.7 | 7.1 -> 6.5 |
+| Nobody decides | 2.9 -> 2.8 | 7.2 -> 6.6 | 17.1 -> 16.6 | 8.8 -> 8.3 |
+| Five rows are decided a day | 2.1 -> 2.1 | 4.3 -> 4.2 | 9.1 -> 8.9 | 7.1 -> 6.9 |
 
 Two of 508 important mails are out of sight, as before. In a stream written against the
-reader, with 77 important mails, the usual text lets more pass when nobody decides: 4 are
-lost instead of 1. The one of them that was read repeats an ordinary mail word for word.
-With five decisions a day it is 6 before and after.
+reader, with 77 important mails, 1 is lost when nobody decides and 6 with five decisions a
+day, both as before.
 
 ## Choice of the detector
 
