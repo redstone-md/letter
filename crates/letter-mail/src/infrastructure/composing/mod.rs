@@ -7,6 +7,7 @@ use lettre::{
         header::{ContentTransferEncoding, ContentType},
     },
 };
+use uuid::Uuid;
 
 use crate::domain::{draft::Draft, error::MailError, message::AttachedFile};
 
@@ -29,7 +30,7 @@ impl MimeComposer {
         let mut builder = Message::builder()
             .from(Self::mailbox(&sender)?)
             .subject(&draft.subject)
-            .message_id(None);
+            .message_id(Some(Self::new_id(&sender)));
         for recipient in &draft.to {
             builder = builder.to(Self::mailbox(recipient)?);
         }
@@ -58,6 +59,13 @@ impl MimeComposer {
             builder.multipart(parts)
         };
         message.map_err(|error| MailError::InvalidDraft(error.to_string()))
+    }
+
+    /// Every recipient sees it, so it names the domain of the sender and not
+    /// this computer.
+    fn new_id(sender: &Address) -> String {
+        let domain = sender.email.rsplit_once('@').map_or("localhost", |it| it.1);
+        format!("<{}@{domain}>", Uuid::new_v4().simple())
     }
 
     fn attachment(file: &AttachedFile) -> Result<SinglePart, MailError> {

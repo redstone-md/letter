@@ -66,6 +66,13 @@ async fn mail_travels_between_the_server_and_the_store() {
         .expect("a sent message");
     let raw = received.await.expect("a task").expect("an SMTP session");
     assert!(raw.contains("To: tomas@letter.test"), "{raw}");
+    // Nobody learns the name of this computer.
+    let id = raw.lines().find(|line| line.starts_with("Message-ID: <"));
+    let sender = account.address.rsplit('@').next().expect("a domain");
+    assert!(
+        id.is_some_and(|id| id.trim_end().ends_with(&format!("@{sender}>"))),
+        "{raw}"
+    );
 
     other_device.synchronize().await;
     mailbox.synchronize().await;

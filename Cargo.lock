@@ -3463,17 +3463,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "hostname"
-version = "0.4.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "617aaa3557aef3810a6369d0a99fac8a080891b68bd9f9812a1eeda0c0730cbd"
-dependencies = [
- "cfg-if",
- "libc",
- "windows-link 0.2.1",
-]
-
-[[package]]
 name = "html-escape"
 version = "0.2.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4476,7 +4465,6 @@ dependencies = [
  "async-imap",
  "calcard",
  "chrono",
- "rustls-native-certs",
  "chrono-tz",
  "flate2",
  "futures",
@@ -4488,6 +4476,7 @@ dependencies = [
  "mail-parser 1.1.2",
  "mime_guess",
  "rusqlite",
+ "rustls-native-certs",
  "sanitize-filename",
  "secrecy",
  "serde",
@@ -4498,6 +4487,7 @@ dependencies = [
  "tokio-rustls",
  "tracing",
  "utf7-imap",
+ "uuid",
  "webpki-roots",
 ]
 
@@ -4576,7 +4566,6 @@ dependencies = [
  "futures-io",
  "futures-util",
  "getrandom 0.4.4",
- "hostname",
  "httpdate",
  "idna",
  "mime",

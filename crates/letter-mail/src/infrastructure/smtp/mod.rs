@@ -1,9 +1,12 @@
+use std::net::Ipv4Addr;
+
 use letter_accounts::{Account, Credential, Security};
 use lettre::{
     AsyncSmtpTransport, AsyncTransport, Tokio1Executor,
     transport::smtp::{
         authentication::{Credentials, Mechanism},
         client::Tls,
+        extension::ClientId,
     },
 };
 use secrecy::ExposeSecret;
@@ -38,6 +41,8 @@ impl SmtpSender {
         AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(&server.host)
             .port(server.port)
             .tls(tls)
+            // The name of this computer concerns nobody.
+            .hello_name(ClientId::Ipv4(Ipv4Addr::LOCALHOST))
             .credentials(Credentials::new(
                 server.username.clone(),
                 secret.expose_secret().to_owned(),
