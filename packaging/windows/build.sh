@@ -41,6 +41,9 @@ x86_64-w64-mingw32-gcc -O1 "$here/shaders.c" -o "$work/shaders.exe" -ld3dcompile
 shaders=$target/shaders
 mkdir -p "$shaders"
 cp "$work"/*.cso "$shaders"
+# Panics name source files; nobody has to know where this machine keeps them.
+registry=${CARGO_HOME:-$HOME/.cargo}
+export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$registry=cargo --remap-path-prefix=$root=letter"
 GPUI_SHADERS_DIR=$shaders cargo build --release --locked --target "$triple" -p letter-app
 
 mkdir "$work/letter"
