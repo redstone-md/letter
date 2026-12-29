@@ -142,6 +142,7 @@ fn a_restart_asks_about_everything_that_is_in_doubt() {
     let (hour, evening) = (3600, 10 * 3600);
     let sending = add("sending@example.com", 0, 0);
     store.take(at(0)).expect("take").expect("a message");
+    store.depart(sending).expect("depart");
     let offline = add("offline@example.com", 0, 10);
     store.take(at(10)).expect("take").expect("a message");
     let retry = at(hour);
@@ -156,6 +157,8 @@ fn a_restart_asks_about_everything_that_is_in_doubt() {
     };
     let finished = store.finish("refused@example.com", at(12), &no, at(12));
     finished.expect("finish");
+    let unlocking = add("unlocking@example.com", 0, hour - 1);
+    store.take(at(hour - 1)).expect("take").expect("a message");
     let undoable = add("undo@example.com", hour, hour + 10);
     let planned = add("planned@example.com", 0, 2 * hour);
     let overdue = add("overdue@example.com", 0, 60);
@@ -171,6 +174,8 @@ fn a_restart_asks_about_everything_that_is_in_doubt() {
     assert_eq!(state(&store, undoable), OutgoingState::Asking);
     assert_eq!(state(&store, overdue), OutgoingState::Asking);
     let next = || store.take(at(2 * hour + 61)).expect("take");
+    // It waited for its password, so nothing of it can have arrived.
+    assert_eq!(next().expect("a message").id, unlocking);
     assert_eq!(next().expect("a message").id, offline);
     assert_eq!(next().expect("a message").id, planned);
     assert!(next().is_none());
@@ -224,6 +229,7 @@ fn a_late_answer_about_the_old_text_does_not_stop_the_new_one() {
     };
     let id = post("old@example.com");
     store.take(at(0)).expect("take").expect("a message");
+    store.depart(id).expect("depart");
     store.after_restart(at(1)).expect("restart");
     store.release(id, at(1)).expect("release");
     assert_eq!(post("new@example.com"), id);

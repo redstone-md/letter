@@ -25,6 +25,10 @@ use crate::{
 /// attempt, the second and so on. The last one repeats.
 const RETRIES: [i64; 6] = [30, 60, 120, 300, 600, 900];
 
+/// The store of the passwords is asked again so soon. It costs nothing, and the
+/// user has just unlocked it perhaps.
+const KEYS_LOCKED: TimeDelta = TimeDelta::seconds(30);
+
 pub(super) struct Clerk {
     pub log: Arc<dyn OutboxLog>,
     pub endings: Arc<Endings>,
@@ -44,8 +48,11 @@ impl Clerk {
             let ending = Ending {
                 rfc_id: mail.content.mail.rfc_id,
                 at: now,
+                retry_at: match result {
+                    SendResult::KeysLocked => now + KEYS_LOCKED,
+                    _ => next_attempt(mail.attempts, now),
+                },
                 result,
-                retry_at: next_attempt(mail.attempts, now),
             };
             // If this fails, the message stays "being sent" until a later run
             // writes it down. The next start of the program would make it
@@ -75,6 +82,12 @@ impl Clerk {
         // An earlier attempt may have got through after all.
         if mail.attempts > 1 && self.is_in_sent(account, &credential, letter).await {
             return SendResult::Accepted;
+        }
+        // From here on the end of the program leaves a doubt.
+        let id = mail.id;
+        if let Err(error) = with_log(&self.log, move |log| log.depart(id)).await {
+            let reason = error.to_string();
+            return SendResult::NotNow { reason };
         }
         let result = self.sender.transmit(account, &credential, letter).await;
         let is_token_refused = account.sign_in != SignIn::Password
@@ -119,6 +132,7 @@ fn next_attempt(attempts: u32, now: DateTime<Utc>) -> DateTime<Utc> {
 fn without_credential(error: &CredentialError) -> SendResult {
     let reason = error.to_string();
     match error {
+        CredentialError::Secret(SecretError::Locked) => SendResult::KeysLocked,
         CredentialError::Unreachable(_)
         | CredentialError::Listener(_)
         | CredentialError::Secret(SecretError::Unavailable(_)) => SendResult::NotNow { reason },

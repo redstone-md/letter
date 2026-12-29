@@ -8,7 +8,10 @@ mod sink;
 use std::{sync::Arc, time::Duration};
 
 use chrono::{TimeDelta, Utc};
-use letter_accounts::{Account, Credential, Endpoint, OwnAddress, Security};
+use letter_accounts::{
+    Account, Credential, Credentials, Endpoint, OwnAddress, SecretError, SecretKey, SecretStore,
+    Security,
+};
 use letter_mail::{
     Address, Draft, DraftStore, MailError, MailStore, MimeComposer, OutgoingId, OutgoingState,
     PostRoom, Posting, Refused, SendResult, SmtpPatience, SmtpSender,
@@ -16,6 +19,7 @@ use letter_mail::{
 
 use letter_work::WorkStore;
 use post::{at_once, credentials, draft, entry};
+use secrecy::SecretString;
 use sink::{CUT, END, SILENCE, SmtpSink, TEXT};
 
 struct Office {
@@ -80,6 +84,40 @@ async fn a_line_cut_after_the_text_is_unclear_and_never_repeated_by_itself() {
     let taken = server.taken();
     assert_eq!(taken.len(), 2);
     assert_eq!(taken[0].text, taken[1].text);
+}
+
+/// As on a computer whose user has not unlocked the keyring yet.
+struct LockedStore;
+
+impl SecretStore for LockedStore {
+    fn get(&self, _: &SecretKey) -> Result<SecretString, SecretError> {
+        Err(SecretError::Locked)
+    }
+
+    fn set(&self, _: &SecretKey, _: SecretString) -> Result<(), SecretError> {
+        Err(SecretError::Locked)
+    }
+
+    fn remove(&self, _: &SecretKey) -> Result<(), SecretError> {
+        Err(SecretError::Locked)
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_locked_key_store_refuses_no_letter() {
+    let server = SmtpSink::start().await;
+    let office = Office::new(server.port);
+    let id = office.post(&draft());
+    let locked = Arc::new(Credentials::new(Arc::new(LockedStore), Vec::new()));
+    let accounts = std::slice::from_ref(&office.account);
+    office.room.run(accounts, &locked).await.expect("a run");
+    let waiting = entry(&office.log, id);
+    assert_eq!(waiting.state, OutgoingState::Held);
+    assert_eq!(waiting.result, Some(SendResult::KeysLocked));
+
+    office.room.release(id, Utc::now()).expect("a release");
+    office.run().await;
+    assert_eq!(office.state(id), OutgoingState::Sent);
 }
 
 #[tokio::test(flavor = "multi_thread")]

@@ -61,13 +61,21 @@ impl OutboxLog for WorkStore {
             .execute([Time(now - NewOutgoing::LATEST)])?;
             Ok(work
                 .prepare_cached(&format!(
-                    "UPDATE outbox SET state = 'sending', attempts = attempts + 1
+                    "UPDATE outbox SET state = 'sending', attempts = attempts + 1, went_out = 0
                      WHERE id = (SELECT id FROM outbox WHERE state = 'held' AND send_after <= ?1
                                  ORDER BY send_after, id LIMIT 1)
                      RETURNING {COLUMNS}, raw"
                 ))?
                 .query_row([Time(now)], outgoing_from)
                 .optional()?)
+        })
+    }
+
+    fn depart(&self, id: OutgoingId) -> Result<(), PortError> {
+        self.write(|work| {
+            let depart = "UPDATE outbox SET went_out = 1 WHERE id = ?1 AND state = 'sending'";
+            work.execute(depart, [id.0])?;
+            Ok(())
         })
     }
 
@@ -80,7 +88,9 @@ impl OutboxLog for WorkStore {
     ) -> Result<(), PortError> {
         let (state, send_after) = match result {
             SendResult::Accepted => (OutgoingState::Sent, None),
-            SendResult::NotNow { .. } => (OutgoingState::Held, Some(Time(retry_at))),
+            SendResult::NotNow { .. } | SendResult::KeysLocked => {
+                (OutgoingState::Held, Some(Time(retry_at)))
+            }
             SendResult::Refused { .. } => (OutgoingState::Failed, None),
             SendResult::Unclear { .. } => (OutgoingState::Unclear, None),
         };
@@ -125,7 +135,12 @@ impl OutboxLog for WorkStore {
 
     fn after_restart(&self, now: DateTime<Utc>) -> Result<Vec<Outgoing>, PortError> {
         self.write(|work| {
-            doubt(work, now, INTERRUPTED, "state = 'sending'")?;
+            doubt(work, now, INTERRUPTED, "state = 'sending' AND went_out = 1")?;
+            // It waited for its password, and nothing of it left.
+            work.execute(
+                "UPDATE outbox SET state = 'held' WHERE state = 'sending'",
+                [],
+            )?;
             work.execute(
                 "UPDATE outbox SET state = 'asking' WHERE state = 'held' AND
                      (send_after < ?1 OR (attempts = 0 AND send_after - added_at <= ?2))",

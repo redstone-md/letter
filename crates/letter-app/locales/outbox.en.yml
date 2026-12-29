@@ -8,6 +8,7 @@ outbox:
   unclear: "The server did not confirm “%{subject}”. Look into Sent before you send it again."
   unclear_no_record: "The server did not confirm “%{subject}”. This provider keeps no record we can check."
   failed: "“%{subject}” was not sent. %{reason}"
+  keys_locked: "“%{subject}” waits: the key store of this computer is locked. Unlock it, and Letter sends by itself."
   not_now: "“%{subject}” is still here and is tried again by itself. %{reason}"
   refused_password: "The server rejected the login: %{reason}"
   refused_sender: "The server does not let you write as %{address}"
@@ -17,7 +18,8 @@ outbox:
   send_again: "Send again, it may arrive twice"
   try_again: "Try again"
   open: "Open the draft"
-  more: "Letters more that did not go out: %{count}"
+  more: "Show %{count} more that did not go out"
+  less: "Show fewer"
   change_refused: "The server did not carry out a change of mail (%{count}). It is as before. %{reason}"
   undo_refused: "The server did not take a change back (%{count}). %{reason}"
   undo_missed:

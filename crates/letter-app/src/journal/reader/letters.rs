@@ -55,7 +55,9 @@ fn letter(letter: Outgoing) -> Option<Entry> {
         OutgoingState::Sent if letter.attempts > 1 => t!("journal.sent_again"),
         _ => return None,
     };
+    let locked = t!("journal.keys_locked");
     let reason = match &letter.result {
+        Some(SendResult::KeysLocked) => locked.as_ref(),
         Some(
             SendResult::NotNow { reason }
             | SendResult::Refused { reason, .. }

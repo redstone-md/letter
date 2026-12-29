@@ -76,6 +76,9 @@ pub enum SendResult {
     Accepted,
     /// Nothing went out, and a later attempt may work.
     NotNow { reason: String },
+    /// Nothing went out: the key store of this computer is locked. It is tried
+    /// again, and the user can unlock it.
+    KeysLocked,
     /// Nothing went out, and nothing will without a change.
     Refused { what: Refused, reason: String },
     /// The connection ended after the text, before the answer.

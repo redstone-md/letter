@@ -64,6 +64,7 @@ journal:
   spam: "Taken for spam"
   found_in_spam: "Found in the spam folder"
   read: "Read by a program"
+  keys_locked: "the key store of this computer was locked"
   not_sent: "Not sent"
   sent_unclear: "Sent, not confirmed"
   sent_again: "Sent after a new attempt"

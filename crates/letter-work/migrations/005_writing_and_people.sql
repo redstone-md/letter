@@ -49,6 +49,7 @@ CREATE TABLE outbox(
   state TEXT NOT NULL, send_after INTEGER NOT NULL,
   added_at INTEGER NOT NULL, ended_at INTEGER,
   attempts INTEGER NOT NULL DEFAULT 0, result TEXT,         -- JSON
+  went_out INTEGER NOT NULL DEFAULT 0,          -- this attempt spoke to the server
   filing TEXT NOT NULL,
   raw BLOB);                                    -- NULL once sent and filed
 -- A draft goes out once.

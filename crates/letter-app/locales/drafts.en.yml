@@ -10,6 +10,7 @@ drafts:
   elsewhere: "From another program"
   only_here: "only here"
   not_sent: "not sent"
+  unclear: "not confirmed"
   in_outbox: "goes out"
   kept_here: "The server of %{account} cannot replace drafts. They stay on this computer."
   refused: "The server did not take a draft, it stays on this computer: %{reason}"

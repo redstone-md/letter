@@ -6,7 +6,8 @@ use crate::domain::outgoing::{Filing, NewOutgoing, Outgoing, OutgoingId, SendRes
 /// Mail on its way out, on `work.db`. Everything stands here before its first
 /// byte leaves the computer.
 ///
-/// `SendResult::NotNow` leaves a message `Held` until a later moment,
+/// `SendResult::NotNow` and `KeysLocked` leave a message `Held` until a later
+/// moment,
 /// `Accepted` makes it `Sent`, `Refused` makes it `Failed`.
 pub trait OutboxLog: Send + Sync {
     /// Adding the same Message-ID again gives the entry that exists.
@@ -24,7 +25,12 @@ pub trait OutboxLog: Send + Sync {
     /// `Asking` instead.
     fn take(&self, now: DateTime<Utc>) -> Result<Option<Outgoing>, PortError>;
 
-    /// Writes down how an attempt ended. `retry_at` counts for `NotNow` only.
+    /// Notes that a message that was taken is about to go to its server. Before
+    /// that nothing can have arrived.
+    fn depart(&self, id: OutgoingId) -> Result<(), PortError>;
+
+    /// Writes down how an attempt ended. `retry_at` counts for `NotNow` and
+    /// `KeysLocked` only.
     /// `Accepted` counts in every state, because the message is out; all other
     /// results only for a message that is being sent.
     ///
@@ -49,7 +55,7 @@ pub trait OutboxLog: Send + Sync {
     fn release(&self, id: OutgoingId, send_after: DateTime<Utc>) -> Result<(), PortError>;
 
     /// Called once at the start, by the process that owns the outbox. `Sending`
-    /// becomes `Unclear`. `Held` becomes `Asking` when Letter was closed during
+    /// becomes `Unclear`, and `Held` when it did not `depart`. `Held` becomes `Asking` when Letter was closed during
     /// the undo time or the message is later than `NewOutgoing::LATEST`; mail
     /// for later and mail that waits for the network stays `Held`. Returns
     /// everything that the user has to decide, refused mail included, without
