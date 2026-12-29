@@ -131,7 +131,7 @@ impl Worker {
             };
             match read {
                 Ok(pass) if pass.is_broken_off => return,
-                Ok(pass) => {
+                Ok(_) => {
                     let wait = self.pace.interval(role, self.signals.is_watched());
                     shift.schedule.succeeded(name, after(Utc::now(), wait));
                     self.book.succeeded(name, role).await;
@@ -139,7 +139,7 @@ impl Worker {
                         // Its history is what the first look shows.
                         self.signals.history.notify_one();
                     }
-                    if pass.has_lost && role == FolderRole::Inbox {
+                    if role == FolderRole::Inbox && self.pass.take_lost() {
                         // Perhaps a rule moved it to a folder nobody knows yet.
                         if let Err(error) = self.look_for_folders(shift).await {
                             return self.account_failed(shift, &error).await;

@@ -10,6 +10,7 @@ mod health;
 mod health_book;
 mod history;
 pub(crate) mod ingest;
+mod pass;
 mod plan;
 mod progress;
 pub(crate) mod schedule;

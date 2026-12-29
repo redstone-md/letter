@@ -14,6 +14,7 @@ use letter_accounts::AccountId;
 use super::{
     careful::CarefulReader,
     ingest::{Ingest, LocalFolder, Received},
+    pass::Pass,
     stand_ins::{Numbered, StandIns},
 };
 use crate::{
@@ -38,19 +39,6 @@ const WINDOW: u32 = 500;
 /// Whole messages at once.
 pub(crate) const BODIES: usize = 25;
 
-/// What a pass found.
-#[derive(Debug)]
-pub(crate) struct Pass {
-    pub folder: LocalFolder,
-    /// Messages in the window that the store lacks although they are old.
-    /// History reads them; they are no news.
-    pub older: Vec<u32>,
-    /// It gave way before the end. The next pass finds the rest new again.
-    pub is_broken_off: bool,
-    /// Messages that were here have left the folder.
-    pub has_lost: bool,
-}
-
 pub(crate) struct FolderPass {
     store: Arc<MailStore>,
     careful: CarefulReader,
@@ -59,6 +47,8 @@ pub(crate) struct FolderPass {
     /// Sent mail or spam was looked at for the first time. Its history comes
     /// before most of what is planned.
     has_urgent: AtomicBool,
+    /// Messages have left a folder. History may be the first to see it.
+    has_lost: AtomicBool,
 }
 
 impl FolderPass {
@@ -69,11 +59,17 @@ impl FolderPass {
             store,
             observer,
             has_urgent: AtomicBool::new(false),
+            has_lost: AtomicBool::new(false),
         }
     }
 
     pub fn take_urgent(&self) -> bool {
         self.has_urgent.swap(false, Ordering::Relaxed)
+    }
+
+    /// Whether messages have left a folder since the last question.
+    pub fn take_lost(&self) -> bool {
+        self.has_lost.swap(false, Ordering::Relaxed)
     }
 
     /// Whether the last error came from the search for a message that cannot
@@ -111,7 +107,6 @@ impl FolderPass {
             },
             older: Vec::new(),
             is_broken_off: false,
-            has_lost: false,
         };
         let last = self.coverage(account, id)?;
         let unseen = asked.and_then(|status| status.unseen).map(u64::from);
@@ -155,7 +150,6 @@ impl FolderPass {
             }
         }
         let comparison = Comparison::of(&listed, &known, is_whole);
-        pass.has_lost = comparison.known.iter().any(|uid| !listed.contains_key(uid));
         self.reconcile(id, comparison.known, &listed).await?;
         // Flags of older messages. Only some servers can tell which changed.
         if !is_first && !is_whole && before.modseq > 0 && status.modseq > Some(before.modseq) {
@@ -283,13 +277,16 @@ impl FolderPass {
         if known.is_empty() {
             return Ok(());
         }
-        let flags: HashMap<u32, (bool, bool)> = known
+        let known_flags = known
             .iter()
-            .filter_map(|uid| Some((*uid, *listed.get(uid)?)))
-            .collect();
+            .filter_map(|uid| Some((*uid, *listed.get(uid)?)));
+        let flags: HashMap<u32, (bool, bool)> = known_flags.collect();
+        let has_lost = flags.len() < known.len();
         with_store(&self.store, move |store| {
             store.reconcile_flags(folder, &known, &flags)
         })
-        .await
+        .await?;
+        self.has_lost.fetch_or(has_lost, Ordering::Relaxed);
+        Ok(())
     }
 }
