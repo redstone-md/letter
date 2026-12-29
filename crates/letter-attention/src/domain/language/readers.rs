@@ -43,6 +43,7 @@ impl<'a> Readers<'a> {
     ) -> Vec<Language> {
         self.chosen.extend(language);
         let mut unclear = Tally::default();
+        let mut small = 0;
         for part in passages.chunk_by(|one, two| one.part == two.part) {
             let mut tally = Tally::default();
             for passage in part {
@@ -53,13 +54,18 @@ impl<'a> Readers<'a> {
                 self.add(&opinion.likely, tally.words * WORD < PARAGRAPH);
             } else {
                 unclear.add(&tally);
+                small += part.iter().map(|passage| passage.small).sum::<usize>();
             }
         }
         if self.chosen.len() == 1 {
             self.add(&whole.likely, true);
         }
         let opinion = self.detector.judge(&unclear);
-        self.add_possible(&opinion);
+        // Lines of names and labels with capitals are no foreign sentence in a
+        // mail that is understood, and two dozen packs would read them.
+        if language.is_none() || small * 2 >= unclear.words {
+            self.add_possible(&opinion);
+        }
         let is_new = !self.has_one_of(&opinion.likely);
         if is_new && (opinion.hits > 1 || self.chosen.len() == 1) {
             self.add(&opinion.likely, true);
