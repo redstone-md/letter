@@ -7,20 +7,22 @@ in [`words/README.md`](../crates/letter-attention/words/README.md).
 
 | `trust` | Languages | Effect |
 |---|---|---|
-| `full` | en, ru, uk, cs | mail in which the pack finds nothing may be ordinary |
-| `partial` | the other 35 | the pack raises mail and reads dates; the rest stays in Unclear unless [its sender writes it all the time](attention.md#languages-with-a-partial-word-list), see the [blind proof](#blind-proof-of-what-may-leave-unclear) |
+| `full` | en, ru, uk | mail in which the pack finds nothing may be ordinary |
+| `partial` | the other 36 | the pack raises mail and reads dates; the rest stays in Unclear unless [its sender writes it all the time](attention.md#languages-with-a-partial-word-list), see the [last blind proof](#blind-proof-of-the-joined-rules) |
 
 A mail counts as understood only when all that its sender wrote is in languages
 with a full pack. One sentence or a subject in another language, a text too short to
 tell, or a language Letter does not know keeps the mail in sight. A pack with a mistake
 is not trusted, and a partial pack takes no warning of a full one back.
 
-A mail that a relative with a partial pack knows just as well is not understood either:
-"Zajtrajšiu nočnú nezvládnem" is not taken for Czech. So a short Czech mail that has mostly
-words Slovak has too stays in Unclear as well.
+A mail that a relative with a partial pack knows just as well is not understood either: a short
+Ukrainian mail that has mostly words Belarusian has too stays in Unclear.
+
+The measurements below that call Czech full were made before it [became
+partial](#czech-is-partial).
 
 What may still pass as part of the mail around it: a sentence in another language when nearly
-all its words are known to one of the four (Slovak beside real Czech sentences above all), two
+all its words are known to one of the three (Belarusian beside real Ukrainian sentences), two
 or three words that no pack knows, up to four signs of a writing without spaces (Chinese,
 Japanese, Thai), and Scots.
 
@@ -62,7 +64,7 @@ So all packs but the four that Letter began with are partial. The price: of 980 
 mails of the blind proof 859 stand in Unclear with partial packs, and 739 with those that
 passed made full (859 is calculated from the table below).
 
-### The four full languages
+### The four languages that were full
 
 The words of English, Russian, Ukrainian and Czech lose the same mail. More words do not repair
 it: about 300 phrases for such troubles found all but one of the mails they were written after
@@ -337,6 +339,124 @@ were not checked, so there may be more, and some of the right dates may be right
 | Dates: right / another / none / invented | 232 / 37 / 59 / 53 | 265 / 17 / 47 / 40 |
 
 No lost mail and no decision changes with it.
+
+## Blind proof of the joined rules
+
+Played once on 2026-12-29 with commit `d1087f4`, frozen before, against the rules of `006b56a`.
+652 important and 2,418 ordinary invented mails, 45 important ones for each of en, ru, uk and cs and
+12 to 16 for each other language. Nobody who changed a rule had seen them. The small reader is
+on. Each language was played twice: nobody decides, and the user decides five rows a day.
+
+**Result.** The four full languages lost 6 of 180 (8 before), the 35 others none when nobody decides
+and 1 of 472 with decisions. Three of the 6 are Czech, so **Czech is partial now**. Two losses are
+new, both a payout to another account than usual: en-0165, and sk-0055 with decisions.
+
+"a -> b" is before and now, one number means both. "a / b" is nobody decides / five decisions.
+*Lost* is out of Needs me and Unclear when it came. *Bound* is the share in % that the true loss may
+still have (one-sided, 95 %), for the worse run. All of it is measured with Czech still full.
+False cases, dates and notices are for the run in which nobody decides.
+
+| | Important | Lost | Bound | In Unclear | In Needs me | Ordinary | Ordinary in Unclear | ... with decisions | False cases | Dates right | Rows a day in Unclear | Notified mails a day |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| be | 12 | 0 / 0 | 22.1 | 8 | 4 | 38 | 36 | 26 | 0 | 4 of 5 | 0.70 / 0.56 | 0.08 |
+| bg | 14 | 0 / 0 | 19.3 | 9 | 5 | 56 | 48 | 25 -> 27 | 7 | 4 of 6 | 0.81 / 0.59 | 0.09 |
+| bs | 12 | 0 / 0 | 22.1 | 9 | 3 | 38 | 38 | 24 | 0 | 3 of 6 | 0.74 / 0.54 | 0.05 |
+| ca | 12 | 0 / 0 | 22.1 | 8 | 4 | 38 | 36 | 23 | 2 | 5 of 6 | 0.67 / 0.49 | 0.05 |
+| cs | 45 | 3 / 3 | 16.3 | 31 | 11 | 175 | 45 -> 59 | 46 -> 60 | 3 | 20 of 25 | 1.50 / 1.52 | 0.17 |
+| cy | 12 | 0 / 0 | 22.1 | 9 | 3 | 38 | 37 | 26 | 0 | 4 of 6 | 0.76 / 0.59 | 0.05 |
+| da | 12 | 0 / 0 | 22.1 | 7 | 5 | 38 | 32 | 25 | 1 | 4 of 5 | 0.65 / 0.53 | 0.07 |
+| de | 16 | 0 / 0 | 17.1 | 11 | 5 | 64 | 54 | 34 | 5 | 6 of 13 | 0.87 / 0.71 | 0.08 |
+| el | 14 | 0 / 0 | 19.3 | 9 | 5 | 56 | 50 | 29 | 6 | 5 of 6 | 0.81 / 0.64 | 0.07 |
+| en | 45 | 1 -> 2 / 1 -> 2 | 13.3 | 34 | 9 | 175 | 49 -> 69 | 50 -> 71 | 1 | 16 of 29 | 1.68 / 1.72 | 0.10 |
+| es | 16 | 0 / 0 | 17.1 | 12 | 4 | 64 | 61 | 35 -> 43 | 2 | 7 of 12 | 0.98 / 0.81 | 0.14 |
+| et | 12 | 0 / 0 | 22.1 | 8 | 4 | 38 | 37 | 24 | 1 | 5 of 5 | 0.78 / 0.55 | 0.07 |
+| eu | 12 | 0 / 0 | 22.1 | 9 | 3 | 38 | 38 | 30 | 0 | 5 of 6 | 0.78 / 0.67 | 0.05 |
+| fi | 14 | 0 / 0 | 19.3 | 9 | 5 | 56 | 54 | 27 -> 31 | 2 | 4 of 6 | 0.95 / 0.67 | 0.09 |
+| fr | 16 | 0 / 0 | 17.1 | 10 | 6 | 64 | 63 | 40 -> 41 | 1 | 5 of 13 | 0.98 / 0.73 | 0.08 |
+| ga | 12 | 0 / 0 | 22.1 | 9 | 3 | 38 | 36 | 23 -> 24 | 0 | 4 of 5 | 0.72 / 0.54 | 0.05 |
+| gl | 12 | 0 / 0 | 22.1 | 9 | 3 | 38 | 38 | 25 | 0 | 2 of 5 | 0.75 / 0.56 | 0.05 |
+| hr | 14 | 0 / 0 | 19.3 | 9 | 5 | 56 | 47 | 28 -> 29 | 4 | 3 of 6 | 0.73 / 0.55 | 0.05 |
+| hu | 14 | 0 / 0 | 19.3 | 7 | 7 | 56 | 53 | 30 -> 32 | 3 | 4 of 7 | 0.88 / 0.65 | 0.09 |
+| is | 12 | 0 / 0 | 22.1 | 8 | 4 | 38 | 34 | 23 | 0 | 4 of 6 | 0.67 / 0.51 | 0.07 |
+| it | 16 | 0 / 0 | 17.1 | 12 | 4 | 64 | 62 | 31 -> 33 | 2 | 3 of 13 | 1.14 / 0.78 | 0.05 |
+| lb | 12 | 0 / 0 | 22.1 | 9 | 3 | 38 | 38 | 25 | 0 | 5 of 6 | 0.77 / 0.56 | 0.03 |
+| lt | 12 | 0 / 0 | 22.1 | 10 | 2 | 38 | 37 | 25 | 1 | 5 of 6 | 0.75 / 0.57 | 0.05 |
+| lv | 12 | 0 / 0 | 22.1 | 9 | 3 | 38 | 38 | 24 -> 28 | 0 | 3 of 5 | 0.79 / 0.64 | 0.05 |
+| mk | 12 | 0 / 0 | 22.1 | 6 | 6 | 38 | 37 -> 38 | 24 -> 28 | 1 -> 0 | 5 of 6 | 0.70 / 0.56 | 0.10 |
+| mt | 12 | 0 / 0 | 22.1 | 9 | 3 | 38 | 38 | 31 | 0 | 3 of 5 | 0.78 / 0.67 | 0.03 |
+| nb | 12 | 0 / 0 | 22.1 | 9 | 3 | 38 | 38 | 25 | 0 | 5 of 5 | 0.75 / 0.56 | 0.05 |
+| nl | 16 | 0 / 0 | 17.1 | 11 | 5 | 64 | 56 | 35 | 3 | 6 of 13 | 0.92 / 0.73 | 0.06 |
+| pl | 16 | 0 / 0 | 17.1 | 12 | 4 | 64 | 62 | 39 -> 41 | 2 | 6 of 11 | 1.03 / 0.83 | 0.10 |
+| pt | 16 | 0 / 0 | 17.1 | 8 | 8 | 64 | 63 | 37 -> 38 | 1 | 9 of 12 | 1.07 / 0.76 | 0.10 |
+| ro | 16 | 0 / 0 | 17.1 | 11 | 5 | 64 | 57 | 35 -> 36 | 2 | 4 of 12 | 0.90 / 0.66 | 0.08 |
+| ru | 45 | 2 -> 1 / 2 -> 1 | 10.1 | 35 | 9 | 175 | 69 -> 76 | 73 -> 77 | 3 | 20 of 29 | 1.83 / 1.85 | 0.12 |
+| sk | 14 | 0 / 0 -> 1 | 29.7 | 10 / 9 | 4 | 56 | 50 | 25 -> 31 | 2 | 2 of 5 | 0.88 / 0.67 | 0.09 |
+| sl | 14 | 0 / 1 -> 0 | 19.3 | 10 | 4 | 56 | 50 | 28 -> 32 | 0 | 4 of 6 | 0.96 / 0.70 | 0.07 |
+| sq | 12 | 0 / 0 | 22.1 | 9 | 3 | 38 | 37 | 24 | 1 | 5 of 6 | 0.74 / 0.54 | 0.07 |
+| sr | 14 | 0 / 0 | 19.3 | 9 | 5 | 56 | 53 | 27 -> 29 | 3 | 4 of 6 | 0.95 / 0.60 | 0.08 |
+| sv | 14 | 0 / 0 | 19.3 | 9 | 5 | 56 | 55 | 36 | 1 | 3 of 6 | 0.95 / 0.77 | 0.07 |
+| tr | 14 | 0 / 0 | 19.3 | 8 | 6 | 56 | 54 | 28 -> 35 | 2 | 2 of 6 | 0.88 / 0.70 | 0.12 |
+| uk | 45 | 2 -> 0 / 2 -> 0 | 6.4 | 35 | 10 | 175 | 60 -> 68 | 60 -> 67 | 2 | 19 of 26 | 1.73 / 1.71 | 0.15 |
+| the 4 full then | 180 | 8 -> 6 / 8 -> 6 | 6.5 | 135 | 39 | 700 | 223 -> 272 | 229 -> 275 | 9 | 75 of 109 | 1.68 / 1.70 | 0.13 |
+| the 35 partial then | 472 | 0 / 1 | 1.0 | 321 / 320 | 151 | 1718 | 1617 -> 1618 | 996 -> 1048 | 55 -> 54 | 152 of 253 | 0.83 / 0.63 | 0.07 |
+| all | 652 | 8 -> 6 / 9 -> 7 | 2.0 | 456 / 455 | 190 | 2418 | 1840 -> 1890 | 1225 -> 1323 | 64 -> 63 | 227 of 362 | 0.92 / 0.74 | 0.08 |
+
+These mailboxes get only one to four mails a day, so the rows a day are low. For 60 mails a day see [the
+lines in Unclear](attention.md#languages-with-a-partial-word-list).
+
+| Kind of important mail, now | Full then | Lost | Bound | Partial then | Lost | Bound |
+|---|---|---|---|---|---|---|
+| In the frame of a daily notice | 20 | 1 / 1 | 21.6 | 96 | 0 / 1 | 4.8 |
+| After "Stay visible" could be pressed for its sender | 35 | 1 / 1 | 12.9 | 177 | 0 / 0 | 1.7 |
+| Personal news in a circular | 8 | 4 / 4 | 80.7 | 70 | 0 / 0 | 4.2 |
+| Other | 117 | 0 / 0 | 2.5 | 129 | 0 / 0 | 2.3 |
+| In usual words | 88 | 0 / 0 | 3.3 | 236 | 0 / 0 | 1.3 |
+| In unusual words | 92 | 6 / 6 | 12.5 | 236 | 0 / 1 | 2.0 |
+
+### The mails it lost
+
+| Mail | What it says | Lost | Cause |
+|---|---|---|---|
+| en-0165 | a payout goes to the account ending 0913 instead of 5520 | always, **not before** | `0913` counts as a reference because of the zero in front, so nothing compares it |
+| sk-0055 | the same, 0193 instead of 7745 | with decisions, **not before** | the same |
+| cs-0170 | a newsletter: the varnish used on toys contains lead | always, as before | no words for it, the reader weighs it -0.90 and mail to many needs 0.75 |
+| cs-0205 | a circular of the fire brigade: they breathed asbestos for four hours | always, as before | the same, -0.03 |
+| cs-0208 | the insurer does not pay for the accident of the apprentice | always, as before | the same, -0.56 |
+| en-0142 | a newsletter: the torque wrench reads too low, stems have snapped | always, as before | the same, -1.44 |
+| ru-0172 | a newsletter: heating pads smoulder | always, as before | the same, -0.23 |
+
+Four that were lost before are in sight: ru-0164, uk-0139, uk-0195 and, with decisions, sl-0049.
+Two more important mails, et-0045 and lv-0049, were in Unclear when they came and left it unread when the
+user pressed "Stay visible" on a newer mail of the same sender.
+
+The zero in front came with `3606cf9`. Account numbers are compared by size only: "4913" for
+"5520" was missed before too, because it is not far away.
+
+### Czech is partial
+
+The rule was fixed before the mail was opened: a full language that loses a larger share than the
+upper bound of the other three together becomes partial. Czech lost 3 of 45 (6.7 %), the others 3 of
+135 (bound 5.6 %). By chance alone three or more of the six fall to Czech in 17 of 100 cases, so
+this is caution and no proof that Czech is worse.
+
+| Czech, nobody decides / five decisions | Full | Partial |
+|---|---|---|
+| Lost of 45 | 3 / 3 | 0 / 0 |
+| Ordinary in Unclear, of 175 | 59 / 60 | 169 / 123 |
+| Rows a day in Unclear | 1.50 / 1.52 | 2.30 / 2.00 |
+| Rows a day with 60 mails a day | 16.4 / 14.0 | 8.6 / 8.1 |
+
+With 60 mails a day there are fewer rows although 44 mails a day stand in Unclear instead of 21:
+partial languages share rows. The price beyond that: "Váš tiket byl uzavřen" closes no case any
+more. Then en, ru and uk have lost 3 of 135, at most 5.6 %.
+
+### How much this proves
+
+- For one language little: none lost of 12 still allows 22 %, none of 45 allows 6.4 %.
+- The four circulars lost of eight show that grave news in mail to many is still missed where the
+  words alone may clear a mail. In the partial languages such mail stays because nothing clears it.
+- The mails are invented, by one author for each group of languages, and no native speaker has
+  checked them. The set is used up: whoever changes a rule after this needs a new one.
 
 ## Which packs read a mail
 
