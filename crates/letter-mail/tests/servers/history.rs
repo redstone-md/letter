@@ -45,7 +45,7 @@ async fn a_hundred_and_twenty_thousand_messages_are_read_across_interruptions() 
     line.break_after(20 * 1024 * 1024);
     let running = mailbox.start(PASSWORD, pace.clone());
     soon("the line breaks", long, || line.has_broken()).await;
-    // Progress counts only mail with its text, and old mail comes without one.
+    // Counted in the store: progress counts only mail whose text is here.
     let here = || mailbox.numbers().0;
     let at_break = here();
     soon("reading goes on", long, || here() >= at_break + 5_000).await;
