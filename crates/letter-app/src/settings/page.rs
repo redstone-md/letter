@@ -3,8 +3,8 @@ use letter_settings::Settings;
 use rust_i18n::t;
 
 use super::{
-    deciding::DecidingSection, notifications::NotificationSection, row::row,
-    start_date::StartDateRow,
+    about::AboutSection, deciding::how_letter_decides, notifications::NotificationSection,
+    row::row, start_date::StartDateRow,
 };
 use crate::{
     areas,
@@ -20,7 +20,7 @@ pub struct SettingsPage {
     pub(super) ai_url: Entity<TextField>,
     pub(super) ai_model: Entity<TextField>,
     pub(super) ai_key: Entity<TextField>,
-    deciding: Entity<DecidingSection>,
+    about: Entity<AboutSection>,
     notifications: Entity<NotificationSection>,
     start_date: Entity<StartDateRow>,
     of_areas: Vec<AnyView>,
@@ -43,7 +43,7 @@ impl SettingsPage {
             scroll,
             of_areas: of_areas.collect(),
             start_date: cx.new(|cx| StartDateRow::new(session.clone(), cx)),
-            deciding: cx.new(|cx| DecidingSection::new(session.clone(), cx)),
+            about: cx.new(|_| AboutSection::new()),
             notifications: cx.new(|cx| NotificationSection::new(session.clone(), cx)),
             session,
             ai_url: cx.new(|cx| TextField::new(t!("ai.base_url"), cx).with_text(&options.base_url)),
@@ -130,7 +130,7 @@ impl Render for SettingsPage {
                     .gap(dp(32.))
                     .child(self.appearance(cx))
                     .child(self.mail(cx))
-                    .child(self.deciding.clone())
+                    .child(how_letter_decides(cx))
                     .children(self.of_areas.clone())
                     .child(
                         div()
@@ -139,7 +139,8 @@ impl Render for SettingsPage {
                             .child(self.notifications.clone()),
                     )
                     .child(self.accounts(cx))
-                    .child(self.modules(cx)),
+                    .child(self.modules(cx))
+                    .child(self.about.clone()),
             );
         div()
             .size_full()

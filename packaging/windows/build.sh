@@ -49,7 +49,14 @@ GPUI_SHADERS_DIR=$shaders cargo build --release --locked --target "$triple" -p l
 mkdir "$work/letter"
 cp "$target/$triple/release/letter.exe" "$target/$triple/release/letter-cli.exe" "$work/letter"
 cp "$here/README.txt" "$work/letter/README.txt"
-# The authors of the models ask that their notice goes with every copy.
-cp "$root/crates/letter-attention/tools/second_opinion/LICENSES.md" "$work/letter/LICENSES.txt"
+# Whoever made a part of Letter asks that the notice goes with every copy. The
+# settings show the same files.
+notices=$work/letter/licences
+app=$root/crates/letter-app/assets
+mkdir "$notices"
+cp "$root/crates/letter-attention/tools/second_opinion/LICENSES.md" "$notices/small-reader.txt"
+cp "$app/fonts/OFL.txt" "$notices/onest-font.txt"
+cp "$app/icons/LICENSE" "$notices/lucide-icons.txt"
+cp "$app/licences/libraries.txt" "$notices/libraries.txt"
 (cd "$work" && rm -f "$out/letter-windows-x64.zip" && zip -qr9 "$out/letter-windows-x64.zip" letter)
 (cd "$out" && sha256sum letter-windows-x64.zip | tee letter-windows-x64.zip.sha256)

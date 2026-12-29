@@ -128,4 +128,5 @@ examples/modules/     # модуль, который можно скопиров
 
 Лицензия ещё не выбрана, поэтому все права защищены. Встроенный шрифт Onest
 распространяется по SIL Open Font License, иконки Lucide — по ISC. Числа слов для
-второго мнения взяты из моделей под [лицензией MIT](crates/letter-attention/tools/second_opinion/LICENSES.md).
+второго мнения взяты из моделей под [лицензией MIT](crates/letter-attention/tools/second_opinion/LICENSES.md). Эти лицензии
+и лицензии библиотек видны в настройках: «О программе», «Лицензии».

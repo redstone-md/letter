@@ -128,4 +128,5 @@ examples/modules/     # a module to copy
 
 No licence has been chosen yet, so all rights are reserved. The bundled Onest
 font is under the SIL Open Font License, and the Lucide icons are under ISC. The word
-numbers of the second opinion come from models under the [MIT licence](crates/letter-attention/tools/second_opinion/LICENSES.md).
+numbers of the second opinion come from models under the [MIT licence](crates/letter-attention/tools/second_opinion/LICENSES.md). Letter shows
+these notices, and those of its libraries, in the settings under "About Letter".

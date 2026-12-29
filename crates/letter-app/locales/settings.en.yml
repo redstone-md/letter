@@ -19,12 +19,18 @@ settings:
   pictures_hint: Pictures loaded from the internet tell senders when you read a message. In spam they stay hidden until you ask.
   title: Settings
   accounts_hint: State of the mailboxes, stamps, your addresses and signatures
-  deciding: "How Letter decides"
-  small_reader: "A second look"
-  small_reader_hint: "A small reader inside Letter looks at mail that no rule understands. It works on this computer, sends nothing and only asks you to look."
+deciding:
+  title: "How Letter decides"
+  rules: "Rules on this computer read every mail: who sent it and whether that is proven, what may be lost, which date it names and what it asks for."
+  doubt: "What they do not understand stays in sight under Unclear. Nothing becomes quiet without your consent."
+  small_reader: "A small reader inside Letter looks at mail that no rule understands. It works on this computer, sends nothing and only asks you to look."
+about:
+  title: "About Letter"
+  version: "Version"
   licences: "Licences"
-  guesses: "Notify of guesses"
-  guesses_hint: "When only the small reader noticed a mail of somebody you write to, you hear of it at once, at most twice a day. Otherwise it waits for the digest."
+  licences_hint: "The typeface, the icons, the small reader and the libraries that Letter is made with"
+  show: "Show"
+  hide: "Hide"
 theme:
   airmail: "Airmail"
   night_post: "Night post"

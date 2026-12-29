@@ -231,6 +231,10 @@ cargo test -p letter-mail --test servers -- --ignored
 cargo test -p letter-app dry_run -- --ignored
 ```
 
+`packaging/licences/build.sh` writes the notices of all libraries again after a change of
+`Cargo.lock`. It needs [cargo-about](https://github.com/EmbarkStudios/cargo-about) and stops at
+a licence that nobody has read yet.
+
 `measure_corpus` runs collections of invented mail through the real rules and
 prints how much important mail was reached, false alerts, dates and time. Each
 collection is a `.jsonl` file with one mail a line. `LETTER_FAILURES` is

@@ -115,8 +115,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - "412 old files were deleted" is no loss any more, a delivery to expect is no request, and
   the code of a parcel locker no longer rings like one for signing in.
 - When a person you know writes something that only the second opinion finds important, and
-  it is very sure, you hear of it within ten minutes, at most twice a day. Settings can
-  leave such guesses to the digest, and name the models that the second opinion is made from.
+  it is very sure, you hear of it within ten minutes, at most twice a day. The settings of
+  the alerts can leave such guesses to the digest.
+- "How Letter decides", in the settings and behind a button of the sheet that W opens.
+- "About Letter" in the settings shows the licences of the font, the icons, the second opinion
+  and all libraries. The package for Windows has them in the folder `licences`.
 - A train at 05:52 instead of 08:52, a freezer that thaws and "2100 GB" count as unusual
   numbers.
 - News for you in the usual frame of a newsletter reaches Unclear sooner.
