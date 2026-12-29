@@ -9,12 +9,14 @@ use self::{
     parts::split,
     passages::{KINDS, Passage, passages},
     readers::Readers,
+    signs::{by_signs, is_plain_czech},
     tally::Tally,
 };
 use super::demand::Packs;
 use crate::model::language::Language;
 
 mod detector;
+mod foreign;
 mod judge;
 mod parts;
 mod passages;
@@ -60,13 +62,19 @@ impl Listener {
         let paragraphs = parts::own(content, PARAGRAPH);
         let mut whole = paragraphs.join(" ");
         whole.truncate(whole.floor_char_boundary(EXAMINED));
-        let opinion = self.detector.hear(split(&whole));
+        let tally = self.detector.count(split(&whole));
+        let opinion = self.detector.judge(&tally);
         let passages = passages(content, &self.detector);
         let language = self
             .judge(content, &paragraphs, &whole, &opinion)
             .filter(|language| {
                 let mut passages = passages.iter();
                 !passages.any(|passage| self.is_foreign(*language, passage))
+            })
+            .filter(|language| {
+                by_signs(&whole) == Some(*language)
+                    || is_plain_czech(&whole)
+                    || !self.fits_a_neighbour(*language, &tally, 0)
             })
             // A pack with a mistake in it may have missed something.
             .filter(|language| self.packs.get(*language).is_some_and(|pack| pack.is_whole));

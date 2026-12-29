@@ -1,30 +1,20 @@
 //! Whether everything in a mail is in one language whose pack may judge.
 
-use letter_core::{MessageContent, SectionKind};
+use letter_core::MessageContent;
 
 use super::{
     Listener, PARAGRAPH,
     detector::Opinion,
     parts::{self, letters, split},
-    passages::Passage,
     signs::{by_letters, by_signs, is_plain_czech},
     statistics::{Guess, Statistics, is_counted},
 };
-use crate::{
-    domain::demand::{Head, plain},
-    model::language::Language,
-};
+use crate::{domain::demand::Head, model::language::Language};
 
 /// Letters without which a guess is worthless.
 const SHORTEST: usize = 25;
 /// Statistics need no more of a text than this.
 const SAMPLE: usize = 1_500;
-/// A sentence of this many words has a frequent one in it.
-const SENTENCE: usize = 8;
-/// The share of words that some language must know to say anything.
-const COVERED: f32 = 0.4;
-/// So many letters of a foreign alphabet are more than a name.
-const FOREIGN_LETTERS: usize = 3;
 
 impl Listener {
     /// `None` when the text is too short, or any larger part of it is not in a
@@ -202,70 +192,6 @@ impl Listener {
             .is_some_and(|first| first.ends_with(':'));
         let tally = self.detector.count(split(subject));
         is_reply || tally.words < 2 || tally.known().any(|own| self.packs.is_trusted(own))
-    }
-
-    /// Whether one sentence of a mail in `language` is in none of the languages
-    /// whose packs may judge: a line of French can be all that matters in an
-    /// English mail.
-    pub(super) fn is_foreign(&self, language: Language, passage: &Passage<'_>) -> bool {
-        let tally = &passage.tally;
-        if passage.kind != SectionKind::Newest || tally.words < 2 {
-            return false;
-        }
-        let opinion = self.detector.judge(tally);
-        let is_trusted = |own: &Language| self.packs.is_trusted(*own);
-        let known = self.known_words(language, passage);
-        // "Do petka nam nedostaje vaš potpis" has as many Czech words as
-        // Croatian ones: what sounds like both is not Czech for certain.
-        let doubtful = opinion.likely.iter().filter(|own| !is_trusted(own));
-        let doubt = doubtful.map(|own| tally.found(*own)).max().unwrap_or(0);
-        let vouches = |own: &Language| {
-            let found = tally.found(*own);
-            is_trusted(own) && (found > doubt || *own == language && found * 2 > doubt)
-        };
-        if tally.hits >= 2 && opinion.coverage >= COVERED && known * 2 <= tally.words {
-            return !opinion.likely.iter().any(vouches);
-        }
-        let mut others = opinion.likely.iter().filter(|own| vouches(own));
-        if known * 3 >= tally.words
-            || known > 1 && known * 7 >= tally.words
-            || others.any(|own| tally.found(*own) > 1)
-        {
-            return false;
-        }
-        let strange = tally.strange.iter();
-        let unknown = strange.filter(|sign| !self.detector.knows(*sign));
-        if unknown.count() >= FOREIGN_LETTERS {
-            return true;
-        }
-        // Names and labels have capitals.
-        if passage.small * 2 < tally.words {
-            return false;
-        }
-        let lacks_a_letter = |own: Language| {
-            let mut strange = tally.strange.iter();
-            strange.any(|sign| !self.detector.has(own, sign))
-        };
-        if known > 0 {
-            let mut trusted = Language::ALL.into_iter().filter(is_trusted);
-            return tally.words > 3 && trusted.all(lacks_a_letter);
-        }
-        tally.words >= SENTENCE
-            || tally.words > 2 && tally.hits > 0
-            || lacks_a_letter(language) && lacks_a_letter(Language::English)
-    }
-
-    /// Words that are frequent in `language` or stand in its pack. English
-    /// ones count too: programs speak it, whatever the mail is written in.
-    fn known_words(&self, language: Language, passage: &Passage<'_>) -> usize {
-        let usual = [language, Language::English];
-        let packs = usual.map(|own| self.packs.get(own));
-        let is_known = |word: &&&str| {
-            let word = plain(word);
-            let mut packs = packs.iter().flatten();
-            self.detector.is_frequent(&word, &usual) || packs.any(|pack| pack.matcher.knows(&word))
-        };
-        passage.words.iter().filter(is_known).count()
     }
 }
 
