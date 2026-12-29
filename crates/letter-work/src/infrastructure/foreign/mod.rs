@@ -7,5 +7,5 @@ mod rebuild;
 
 pub(crate) use self::{
     letters::{Letters, name_in},
-    rebuild::rebuild,
+    rebuild::{rebuild, tables},
 };

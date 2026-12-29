@@ -1,15 +1,17 @@
 use std::fs;
 
+use chrono::{DateTime, TimeDelta, Utc};
+use letter_attention::History;
 use letter_core::{Address, TomlFile};
 use letter_mail::{Draft, DraftStore, JobId, JobLog, JobOrigin, MailChange, NewJob, OutboxLog};
 use letter_settings::{MailMode, Settings};
 use letter_spam::{SpamClassifier, SpamEvidence, SpamModel, Verdict};
-use letter_work::{Access, AddedWork};
+use letter_work::{Access, AddedWork, OrganisationAccess};
 
 use crate::{
-    computer::{ALL, Computer, now},
+    computer::{ALL, Computer, TRUSTED, now},
     lived_in::lived_in,
-    mail::{hour, key},
+    mail::{hour, key, print, seen},
     together::{outgoing, step},
 };
 
@@ -67,7 +69,18 @@ fn another_computer_gets_the_same_state() {
     let here = Computer::new();
     let preview = here.preview(&there);
     assert!(here.rows("cases").is_empty(), "a preview changes nothing");
-    assert_eq!(preview.access, [Access::Server]);
+    let host = OrganisationAccess {
+        id: "host.example".into(),
+        name: "host.example".into(),
+        joined_domains: vec!["host.example.org".into()],
+        ..OrganisationAccess::default()
+    };
+    let expected = [
+        Access::Server,
+        Access::PicturesOf("news@example.net".into()),
+        Access::Organisation(host),
+    ];
+    assert_eq!(preview.access, expected);
     assert_eq!(
         preview.new_accounts,
         there.accounts.list().expect("accounts")
@@ -76,7 +89,7 @@ fn another_computer_gets_the_same_state() {
     assert!(preview.brings_spam_filter && preview.changes_settings);
     assert_eq!(preview.new_replies, ["Offer"]);
     assert_eq!(preview.lost_files, ["price list.pdf"]);
-    let imported = here.import(&there, ALL);
+    let imported = here.import(&there, TRUSTED);
 
     assert_eq!(imported.work, preview.work);
     assert_eq!((imported.work.cases, imported.work.decisions), (2, 2));
@@ -95,11 +108,7 @@ fn another_computer_gets_the_same_state() {
     }
     let job = here.work.job(JobId(1)).expect("read").expect("a job");
     assert_eq!(job.reason, "decided 1");
-    let expected = Settings {
-        mcp_server: false,
-        ..settings
-    };
-    assert_eq!(here.settings(), expected, "nothing was opened to programs");
+    assert_eq!(here.settings(), settings);
     assert_eq!(here.accounts.list().ok(), there.accounts.list().ok());
     assert!(here.paths.themes_dir().join("mine.toml").exists());
     let learned = TomlFile::<SpamModel>::new(here.paths.spam_model()).load();
@@ -110,13 +119,37 @@ fn another_computer_gets_the_same_state() {
     assert!(replies[0].files.is_empty(), "a path from elsewhere");
 
     let again = here.preview(&there);
+    assert!(again.access.is_empty());
     assert!(again.new_replies.is_empty() && again.kept_replies.is_empty());
-    let again = here.import(&there, ALL);
+    let again = here.import(&there, TRUSTED);
     assert_eq!(again.work, AddedWork::default(), "nothing is added twice");
     assert_eq!(again.settings, None);
     for table in SAME {
         assert_eq!(here.rows(table), there.rows(table), "{table}");
     }
+}
+
+#[test]
+fn mail_with_strange_dates_does_not_spoil_a_file() {
+    let there = Computer::new();
+    let dates = [
+        DateTime::<Utc>::MAX_UTC,
+        hour(0) - TimeDelta::days(60 * 365),
+    ];
+    for (number, at) in (1..).zip(dates) {
+        let mut mail = seen(number, at);
+        mail.prints = vec![print("backup")];
+        there.work.record(&mail).expect("seen");
+        mail.key = key(number + 10);
+        mail.written_to = vec!["ann@example.net".into()];
+        there.work.record(&mail).expect("seen");
+    }
+    there.export(&Settings::default());
+
+    let here = Computer::new();
+    assert_eq!(here.import(&there, ALL).work.mails, 4);
+    assert_eq!(here.rows("observed_texts"), there.rows("observed_texts"));
+    assert_eq!(here.rows("written"), there.rows("written"));
 }
 
 #[test]

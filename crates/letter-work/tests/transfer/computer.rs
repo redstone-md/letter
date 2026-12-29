@@ -27,6 +27,12 @@ pub const ALL: ImportChoices = ImportChoices {
     access: false,
 };
 
+/// The user also said yes to what the preview named.
+pub const TRUSTED: ImportChoices = ImportChoices {
+    settings: true,
+    access: true,
+};
+
 impl Computer {
     pub fn new() -> Self {
         Self::at(tempfile::tempdir().expect("a folder"))

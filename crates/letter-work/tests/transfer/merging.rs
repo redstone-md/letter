@@ -2,7 +2,6 @@
 
 use std::io;
 
-use letter_accounts::Account;
 use letter_attention::{
     Act, Case, CaseState, ClosedBy, DecidedBy, Ledger, NewDecision, NewReturn, ReturnItem, Returns,
     Target,
@@ -10,7 +9,7 @@ use letter_attention::{
 use letter_core::{Address, MessageContent, StorageError};
 use letter_mail::{Correspondence, People};
 use letter_settings::{SavedReply, Settings};
-use letter_work::{Access, AddedWork, ImportChoices, TransferError};
+use letter_work::{AddedWork, TransferError};
 
 use crate::{
     computer::{ALL, Computer},
@@ -178,48 +177,6 @@ fn people_who_were_joined_on_either_side_stay_joined() {
 
     let person = here.work.person_of("cid@example.net").expect("read");
     assert_eq!(person.expect("known").addresses.len(), 3);
-}
-
-#[test]
-fn accounts_here_keep_their_servers_and_access_needs_consent() {
-    let (here, there) = (Computer::new(), Computer::new());
-    let edited = |computer: &Computer, change: fn(&mut Account)| {
-        let id = computer.add_account("ops@example.com").id;
-        computer.accounts.update(&id, change).expect("saved");
-    };
-    edited(&here, |account| {
-        account.imap.host = "own.example.com".into()
-    });
-    edited(&there, |account| account.signature = "Ann".into());
-    there.add_account("new@example.net");
-    let mut settings = Settings {
-        mcp_server: true,
-        ..Settings::default()
-    };
-    settings.programs.let_read("ops@example.com", true);
-    settings.modules.enabled.insert("ai".into());
-    there.export(&settings);
-
-    let preview = here.preview(&there);
-    let account = Access::Account("ops@example.com".into());
-    assert_eq!(
-        preview.access,
-        [Access::Server, account, Access::Module("ai".into())]
-    );
-    assert_eq!(preview.known_accounts, [key(1).account().clone()]);
-    let imported = here.import(&there, ALL);
-    assert_eq!(imported.settings, None);
-    assert_eq!(imported.new_accounts.len(), 1);
-    let known = &here.accounts.list().expect("accounts")[0];
-    assert_eq!(known.imap.host, "own.example.com");
-    assert_eq!(known.signature, "Ann");
-
-    let access = ImportChoices {
-        settings: false,
-        access: true,
-    };
-    let imported = here.import(&there, access).settings.expect("settings");
-    assert!(imported.mcp_server && imported.programs.may_read("ops@example.com"));
 }
 
 #[test]

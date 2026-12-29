@@ -3,6 +3,7 @@
 
 use std::{collections::BTreeSet, path::Path, str};
 
+use chrono::{DateTime, Utc};
 use rusqlite::{
     Connection, OpenFlags, Statement, config::DbConfig, params_from_iter, types::ValueRef,
 };
@@ -24,7 +25,6 @@ const LEFT_OUT: &[&str] = &[
 /// Above any number that a program counts up to, and far enough below the end
 /// that adding to it does no harm.
 const HIGHEST_ID: i64 = 1 << 48;
-const HIGHEST_NUMBER: i64 = 1 << 52;
 const LARGEST_VALUE: usize = 128 * 1024 * 1024;
 
 /// Writes a new file with what `source` holds, in the newest layout.
@@ -70,7 +70,7 @@ fn open(path: &Path) -> Result<Connection, WorkError> {
 }
 
 /// The names of the plain tables; a view with the name of one is none.
-fn tables(connection: &Connection) -> Result<BTreeSet<String>, WorkError> {
+pub(crate) fn tables(connection: &Connection) -> Result<BTreeSet<String>, WorkError> {
     let mut statement = connection.prepare(
         "SELECT name FROM pragma_table_list
          WHERE schema = 'main' AND type = 'table' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\'",
@@ -82,19 +82,24 @@ fn tables(connection: &Connection) -> Result<BTreeSet<String>, WorkError> {
 struct Column {
     name: String,
     kind: String,
+    /// It numbers the rows of this table, or names one of another.
     is_id: bool,
 }
 
 impl Column {
     /// The columns of one of our tables.
     fn all(own: &Connection, table: &str) -> Result<Vec<Self>, WorkError> {
-        let mut statement = own.prepare("SELECT name, type, pk FROM pragma_table_xinfo(?1)")?;
+        let mut statement = own.prepare(
+            "SELECT name, type, type = 'INTEGER' AND (
+                 pk = 1 AND 1 = (SELECT COUNT(*) FROM pragma_table_xinfo(?1) WHERE pk > 0)
+                 OR name IN (SELECT \"from\" FROM pragma_foreign_key_list(?1)))
+             FROM pragma_table_xinfo(?1)",
+        )?;
         let columns = statement.query_map([table], |row| {
-            let kind: String = row.get(1)?;
             Ok(Self {
                 name: row.get(0)?,
-                is_id: kind == "INTEGER" && row.get::<_, i64>(2)? > 0,
-                kind,
+                kind: row.get(1)?,
+                is_id: row.get(2)?,
             })
         })?;
         Ok(columns.collect::<Result<_, _>>()?)
@@ -104,8 +109,12 @@ impl Column {
         match value {
             ValueRef::Null => true,
             ValueRef::Integer(number) if self.is_id => (0..HIGHEST_ID).contains(&number),
+            // Every other number is a date, or smaller than one. Mail bears dates
+            // before 1970, and one without a date counts as the last of all.
             ValueRef::Integer(number) => {
-                self.kind == "INTEGER" && (-HIGHEST_NUMBER..=HIGHEST_NUMBER).contains(&number)
+                let dates = [DateTime::<Utc>::MIN_UTC, DateTime::<Utc>::MAX_UTC];
+                let [first, last] = dates.map(|date| date.timestamp_millis());
+                self.kind == "INTEGER" && (first..=last).contains(&number)
             }
             ValueRef::Text(text) => {
                 self.kind == "TEXT" && text.len() <= LARGEST_VALUE && str::from_utf8(text).is_ok()

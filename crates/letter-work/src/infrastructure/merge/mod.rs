@@ -11,6 +11,7 @@ mod decisions;
 mod jobs;
 mod letters;
 mod newsletters;
+mod organisations;
 mod people;
 mod rows;
 mod senders;
@@ -20,12 +21,13 @@ use std::path::Path;
 
 use rusqlite::{Connection, Transaction, TransactionBehavior};
 
-pub use self::letters::QueuedLetter;
 use self::{
     cases::merge_cases, decisions::merge_decisions, jobs::merge_jobs, letters::merge_letters,
-    newsletters::merge_newsletters, people::merge_people, senders::merge_senders,
-    views::merge_views,
+    newsletters::merge_newsletters, organisations::merge_organisations, people::merge_people,
+    senders::merge_senders, views::merge_views,
 };
+pub use self::{letters::QueuedLetter, organisations::OrganisationAccess};
+use super::foreign::tables;
 use crate::{error::WorkError, store::WorkStore};
 
 /// What came from the other computer and was not here yet.
@@ -38,6 +40,8 @@ pub struct AddedWork {
     pub decisions: usize,
     /// Texts and newsletters with an approval among the decisions.
     pub approvals: usize,
+    /// New ones. What the import would change about those here needs consent:
+    /// `Access::Organisation`.
     pub organisations: usize,
     /// Addresses of the address book.
     pub addresses: usize,
@@ -45,33 +49,51 @@ pub struct AddedWork {
     pub drafts: usize,
     /// Letters that were waiting to go out. They are drafts here.
     pub queued: Vec<QueuedLetter>,
+    /// Letters that went out over there, for the journal.
+    pub sent: usize,
+    /// Mail that was saved from a server that deletes it.
+    pub kept: usize,
+    /// Mail whose sender and kind are known without reading it again.
+    pub mails: usize,
     /// Newsletters the user left or wanted to leave.
     pub newsletters: usize,
     /// Searches the user kept.
     pub views: usize,
+    /// Entries of all other tables, such as the messages of a case, dates to
+    /// come back, alerts, the journal of marks and moves, and own servers. It is
+    /// counted from the tables themselves, so nothing comes in silence.
+    pub rest: usize,
+}
+
+/// What one merge did.
+pub(crate) struct Merged {
+    pub added: AddedWork,
+    /// What only comes with consent, whether it was given or not.
+    pub organisations: Vec<OrganisationAccess>,
 }
 
 impl WorkStore {
     /// What `add_work` would add. Others who write wait for it.
-    pub(crate) fn try_work(&self, stage: &Path) -> Result<AddedWork, WorkError> {
+    pub(crate) fn try_work(&self, stage: &Path) -> Result<Merged, WorkError> {
         self.with_stage(stage, |work| {
             // Goes out of scope without a commit, which takes it all back.
             let trial = Transaction::new_unchecked(work, TransactionBehavior::Immediate)?;
-            merge(&trial)
+            merge(&trial, false)
         })
     }
 
-    /// Adds the work in `stage` together with what `finish` writes elsewhere:
+    /// Adds the work in `stage`, with what needs consent when there is one, together with what `finish` writes elsewhere:
     /// when either fails, nothing is added.
     pub(crate) fn add_work<T, E: From<WorkError>>(
         &self,
         stage: &Path,
+        has_consent: bool,
         finish: impl FnOnce(AddedWork) -> Result<T, E>,
     ) -> Result<T, E> {
         self.with_stage(stage, |work| {
             let adding = Transaction::new_unchecked(work, TransactionBehavior::Immediate)
                 .map_err(WorkError::from)?;
-            let added = merge(&adding)?;
+            let added = merge(&adding, has_consent)?.added;
             let finished = finish(added)?;
             adding.commit().map_err(WorkError::from)?;
             Ok(finished)
@@ -107,8 +129,10 @@ impl WorkStore {
     }
 }
 
-fn merge(work: &Connection) -> Result<AddedWork, WorkError> {
+fn merge(work: &Connection, has_consent: bool) -> Result<Merged, WorkError> {
+    let before = count_rest(work)?;
     let mut added = AddedWork::default();
+    let organisations = merge_organisations(work, has_consent, &mut added)?;
     merge_senders(work, &mut added)?;
     merge_cases(work, &mut added)?;
     merge_decisions(work, &mut added)?;
@@ -118,5 +142,40 @@ fn merge(work: &Connection) -> Result<AddedWork, WorkError> {
     merge_jobs(work)?;
     merge_people(work, &mut added)?;
     rows::forget_numbers(work)?;
-    Ok(added)
+    added.rest = count_rest(work)?.saturating_sub(before);
+    Ok(Merged {
+        added,
+        organisations,
+    })
+}
+
+/// Tables that `AddedWork` counts one by one, or that others are made of.
+const COUNTED: &[&str] = &[
+    "approvals",
+    "cases",
+    "decisions",
+    "drafts",
+    "kept",
+    "mail_counts",
+    "names",
+    "observations",
+    "organisation_domains",
+    "organisations",
+    "outbox",
+    "people",
+    "person_addresses",
+    "unsubscribed",
+    "views",
+];
+
+/// The rows of every other table, also of one that a later layout adds.
+fn count_rest(work: &Connection) -> Result<usize, WorkError> {
+    let mut count = 0;
+    for table in tables(work)? {
+        if !COUNTED.contains(&table.as_str()) {
+            let sql = format!("SELECT COUNT(*) FROM main.\"{table}\"");
+            count += work.query_row(&sql, [], |row| row.get::<_, u32>(0))?;
+        }
+    }
+    Ok(usize::try_from(count).unwrap_or(usize::MAX))
 }

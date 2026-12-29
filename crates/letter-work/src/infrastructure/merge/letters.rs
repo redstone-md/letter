@@ -65,7 +65,7 @@ pub(super) fn merge_letters(work: &Connection, added: &mut AddedWork) -> Result<
         .add(work, [])?;
     }
     added.queued = queued(work)?;
-    Rows {
+    added.sent = Rows {
         table: "outbox",
         changed: &[(
             "answers_case",

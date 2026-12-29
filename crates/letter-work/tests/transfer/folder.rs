@@ -1,6 +1,9 @@
 //! The daily copy into a folder that the user chose.
 
-use std::fs;
+use std::{
+    fs::{self, File},
+    time::{Duration, SystemTime},
+};
 
 use chrono::{Days, NaiveDate, TimeDelta};
 use letter_settings::{DataSettings, Settings};
@@ -85,5 +88,52 @@ fn a_folder_that_is_not_there_is_told_after_three_days() {
 
     fs::create_dir(&folder).expect("connected again");
     assert!(copy(73).expect("a copy"));
-    assert!(!is_overdue(200));
+    assert!(!is_overdue(74));
+    // A full disk: no copy, and no place to note that.
+    assert!(is_overdue(200));
+}
+
+#[test]
+fn an_unfinished_copy_goes_with_the_next_one() {
+    let shared = tempfile::tempdir().expect("a folder");
+    let settings = Settings {
+        data: DataSettings {
+            copy_folder: Some(shared.path().to_path_buf()),
+        },
+        ..Settings::default()
+    };
+    let computer = Computer::new();
+    let copy = |days: u64| {
+        let day = first() + Days::new(days);
+        computer.transfer().copy_to_folder(&settings, day, hour(0))
+    };
+    assert!(copy(0).expect("a copy"));
+    let names = || {
+        let entries = fs::read_dir(shared.path()).expect("the folder");
+        let names = entries.map(|entry| entry.expect("an entry").file_name());
+        let mut names: Vec<_> = names
+            .map(|name| name.into_string().expect("a name"))
+            .collect();
+        names.sort_unstable();
+        names
+    };
+    let mark = names()[0][7..13].to_owned();
+    let left = |mark: &str, age: u64| {
+        let name = format!(".letter-{mark}-{age}.part");
+        let file = File::create(shared.path().join(&name)).expect("a file");
+        let written = SystemTime::now() - Duration::from_secs(age);
+        file.set_modified(written).expect("a date");
+        name
+    };
+    left(&mark, 7200);
+    let young = left(&mark, 60);
+    let foreign = left("other0", 7200);
+
+    assert!(copy(1).expect("a copy"));
+
+    let mut hidden = names();
+    hidden.retain(|name| name.starts_with('.'));
+    let mut expected = [young, foreign];
+    expected.sort_unstable();
+    assert_eq!(hidden, expected);
 }

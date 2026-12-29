@@ -20,6 +20,10 @@ pub enum TransferError {
     Damaged(String),
     #[error("the file holds more than Letter ever writes")]
     TooLarge,
+    /// What was just written could not be read back, so it did not take the place
+    /// of the former file. This is a fault of Letter.
+    #[error("the new file cannot be read back: {0}")]
+    Unreadable(String),
     /// The folder for the copies is not there, for example because its disk is
     /// not connected. It is never created.
     #[error("the folder {0} is not there")]

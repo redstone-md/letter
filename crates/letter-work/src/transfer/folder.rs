@@ -4,6 +4,7 @@
 use std::{
     fs, io,
     path::{Path, PathBuf},
+    time::{Duration, SystemTime},
 };
 
 use chrono::{DateTime, NaiveDate, TimeDelta, Utc};
@@ -11,11 +12,13 @@ use letter_attention::SignalLog;
 use letter_settings::Settings;
 use sha2::{Digest, Sha256};
 
-use super::{Transfer, error::TransferError};
+use super::{Transfer, error::TransferError, export::PART};
 
 const KEPT: usize = 7;
 /// A disk that is not connected for a weekend is no reason to say anything.
 const PATIENCE: TimeDelta = TimeDelta::days(3);
+/// No copy takes that long.
+const ABANDONED: Duration = Duration::from_secs(60 * 60);
 
 /// How the copies into the folder go.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -27,9 +30,16 @@ pub struct FolderState {
 }
 
 impl FolderState {
-    /// Whether the user should hear of it.
+    /// Whether the user should hear of it. Ask after `copy_to_folder`: before
+    /// that, a computer that was off for a week looks as if its copies failed.
+    ///
+    /// On a full disk nobody can write down that a copy failed. Then the date of
+    /// the last one counts.
     pub fn is_overdue(&self, now: DateTime<Utc>) -> bool {
-        self.failing_since
+        let failing = self.failing_since;
+        let failing = failing.filter(|since| self.last.is_none_or(|last| last < *since));
+        failing
+            .or(self.last)
             .is_some_and(|since| now - since >= PATIENCE)
     }
 }
@@ -96,7 +106,8 @@ impl Transfer<'_> {
         if others.iter().any(|(day, _)| *day == today) {
             return Ok(false);
         }
-        self.export(settings, &own.path(today), now)?;
+        own.drop_unfinished()?;
+        self.export_through(settings, &own.path(today), now, &own.unfinished())?;
         own.drop_oldest(others, today)?;
         Ok(true)
     }
@@ -112,6 +123,34 @@ impl OwnCopies<'_> {
     fn path(&self, day: NaiveDate) -> PathBuf {
         let name = format!("letter-{}-{day}.{}", self.mark, Transfer::ENDING);
         self.folder.join(name)
+    }
+
+    /// How the name of a copy begins while it is written.
+    fn unfinished(&self) -> String {
+        format!(".letter-{}-", self.mark)
+    }
+
+    /// What is left of a copy during which the computer was switched off. Another
+    /// Letter on this computer may be writing a young one.
+    fn drop_unfinished(&self) -> io::Result<()> {
+        let beginning = self.unfinished();
+        for entry in fs::read_dir(self.folder)? {
+            let entry = entry?;
+            let name = entry.file_name();
+            let is_part = name
+                .to_str()
+                .is_some_and(|name| name.starts_with(&beginning) && name.ends_with(PART));
+            if !is_part || !entry.file_type()?.is_file() {
+                continue;
+            }
+            let age = SystemTime::now().duration_since(entry.metadata()?.modified()?);
+            if age.is_ok_and(|age| age > ABANDONED)
+                && let Err(error) = fs::remove_file(entry.path())
+            {
+                tracing::warn!(%error, "an unfinished copy stays");
+            }
+        }
+        Ok(())
     }
 
     fn found(&self) -> io::Result<Vec<(NaiveDate, PathBuf)>> {

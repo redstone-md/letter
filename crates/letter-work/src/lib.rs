@@ -19,7 +19,7 @@ pub use error::WorkError;
 pub use infrastructure::{
     early_drafts::{EarlyDraft, EarlyFields},
     job_journal::JobTrouble,
-    merge::{AddedWork, QueuedLetter},
+    merge::{AddedWork, OrganisationAccess, QueuedLetter},
     people::import::{ImportError, PeopleImport},
     snapshots::CaseSnapshot,
     streams::Repeated,

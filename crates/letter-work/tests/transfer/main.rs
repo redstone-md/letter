@@ -2,6 +2,7 @@
 //! mail and all people are invented.
 
 mod computer;
+mod consent;
 mod folder;
 mod hostile;
 mod layouts;

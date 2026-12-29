@@ -2,7 +2,7 @@
 
 use std::{fs, io, path::Path};
 
-use letter_accounts::{Account, SignIn};
+use letter_accounts::{Account, OwnAddress, SignIn};
 use letter_core::AccountId;
 use letter_settings::{SavedReply, Settings, Theme};
 use letter_spam::SpamModel;
@@ -99,6 +99,13 @@ fn usable(mut accounts: Vec<Account>) -> Result<Vec<Account>, TransferError> {
         if !is_page_of_servers(account) {
             account.sign_in = checked.sign_in;
         }
+        // `*@gmail.com` would make everybody there the owner.
+        account
+            .addresses
+            .retain(|own| OwnAddress::new(&own.pattern.to_string()).is_ok());
+        // Whose word counts about senders is learnt from the mailbox itself.
+        account.result_servers.clear();
+        account.writes_no_results = false;
         known.push(AccountId::clone(&account.id));
     }
     Ok(accounts)

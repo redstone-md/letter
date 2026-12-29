@@ -1,10 +1,12 @@
 //! What becomes of settings and accounts that come from elsewhere. Nothing that
-//! was chosen on this computer is lost, and nothing opens the mail to others
-//! without a question.
+//! was chosen on this computer is lost, and nothing opens the mail to others,
+//! or changes whom Letter trusts, without a question.
 
-use letter_accounts::Account;
+use letter_accounts::{Account, OwnAddress};
 use letter_core::AccountId;
 use letter_settings::{ModuleSettings, Settings, SignInSettings};
+
+use crate::infrastructure::merge::OrganisationAccess;
 
 /// What the user answers before an import.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -12,12 +14,12 @@ pub struct ImportChoices {
     /// The preferences of the file take the place of those here.
     pub settings: bool,
     /// Also what `ImportPreview::access` names. It lets other programs read
-    /// mail, so it is never ticked for the user.
+    /// mail or changes whom Letter trusts, so it is never ticked for the user.
     pub access: bool,
 }
 
-/// Something in the settings of the file that lets others read mail and is not
-/// allowed here yet.
+/// Something in the file that lets others read mail, or that changes whom
+/// Letter trusts, writes as or asks. Without consent it stays as it is here.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Access {
     /// AI programs may ask Letter for mail.
@@ -28,6 +30,21 @@ pub enum Access {
     SecurityMail,
     /// This module runs and gets mail.
     Module(String),
+    /// Pictures from the network are shown in every mail.
+    Pictures,
+    /// They are shown in mail of this sender.
+    PicturesOf(String),
+    /// Accounts sign in through another registration of Letter at a service.
+    SignIn { microsoft: String, google: String },
+    /// Mail to this address or `*@domain` counts as mail to the user, and
+    /// Letter writes from it.
+    OwnAddress { account: AccountId, pattern: String },
+    /// Letter believes this address what it forwards.
+    Forwarder { account: AccountId, address: String },
+    /// This text stands under every new letter of an account that has none.
+    Signature { account: AccountId, text: String },
+    /// What the user said about an organisation over there.
+    Organisation(OrganisationAccess),
 }
 
 /// All that the file would allow beyond what is allowed here.
@@ -44,7 +61,67 @@ pub(super) fn access(file: &Settings, here: &Settings) -> Vec<Access> {
     }
     let modules = file.modules.enabled.difference(&here.modules.enabled);
     found.extend(modules.cloned().map(Access::Module));
+    if file.pictures.show_always && !here.pictures.show_always {
+        found.push(Access::Pictures);
+    }
+    let trusted = &file.pictures.trusted_senders;
+    let trusted = trusted.difference(&here.pictures.trusted_senders);
+    found.extend(trusted.cloned().map(Access::PicturesOf));
+    if brings_sign_in(file, here) {
+        found.push(Access::SignIn {
+            microsoft: file.sign_in.microsoft_client_id.clone(),
+            google: file.sign_in.google_client_id.clone(),
+        });
+    }
     found
+}
+
+/// One that was made here stays in any case.
+fn brings_sign_in(file: &Settings, here: &Settings) -> bool {
+    here.sign_in == SignInSettings::default() && file.sign_in != here.sign_in
+}
+
+/// What the file would add to accounts that are here.
+pub(super) fn account_access(file: &[Account], here: &[Account]) -> Vec<Access> {
+    let mut found = Vec::new();
+    for (known, account) in pairs(here, file) {
+        let id = || known.id.clone();
+        if known.signature.is_empty() && !account.signature.is_empty() {
+            found.push(Access::Signature {
+                account: id(),
+                text: account.signature.clone(),
+            });
+        }
+        found.extend(new_addresses(known, account).map(|own| Access::OwnAddress {
+            account: id(),
+            pattern: own.pattern.to_string(),
+        }));
+        let forwarders = account.forwarders.iter();
+        let forwarders = forwarders.filter(|address| !known.forwarders.contains(address));
+        found.extend(forwarders.map(|address| Access::Forwarder {
+            account: id(),
+            address: address.clone(),
+        }));
+    }
+    found
+}
+
+fn pairs<'a>(
+    here: &'a [Account],
+    file: &'a [Account],
+) -> impl Iterator<Item = (&'a Account, &'a Account)> {
+    let known = |account: &'a Account| here.iter().find(|known| known.id == account.id);
+    file.iter()
+        .filter_map(move |account| Some((known(account)?, account)))
+}
+
+fn new_addresses<'a>(here: &'a Account, file: &'a Account) -> impl Iterator<Item = &'a OwnAddress> {
+    file.addresses.iter().filter(|own| {
+        let mut known = here.addresses.iter();
+        let mut declined = here.declined_addresses.iter();
+        !known.any(|known| known.pattern == own.pattern)
+            && !declined.any(|declined| own.pattern.matches(declined))
+    })
 }
 
 /// The settings to use from now on, or `None` when they stay.
@@ -59,9 +136,6 @@ pub(super) fn settings(
         next.data.clone_from(&here.data);
         // Whom this computer asks for new versions was answered here.
         next.updates.clone_from(&here.updates);
-        if here.sign_in != SignInSettings::default() {
-            next.sign_in.clone_from(&here.sign_in);
-        }
         next
     } else {
         here.clone()
@@ -69,7 +143,15 @@ pub(super) fn settings(
     next.mcp_server = here.mcp_server;
     next.programs.clone_from(&here.programs);
     next.modules.clone_from(&here.modules);
+    next.pictures.clone_from(&here.pictures);
+    next.sign_in.clone_from(&here.sign_in);
     if choices.access {
+        next.pictures.show_always |= file.pictures.show_always;
+        let trusted = file.pictures.trusted_senders.iter().cloned();
+        next.pictures.trusted_senders.extend(trusted);
+        if brings_sign_in(file, here) {
+            next.sign_in.clone_from(&file.sign_in);
+        }
         next.mcp_server |= file.mcp_server;
         next.programs.security_mail |= file.programs.security_mail;
         for account in &file.programs.accounts {
@@ -105,12 +187,18 @@ pub(super) fn known_accounts(file: &[Account], here: &[Account]) -> Vec<AccountI
         .collect()
 }
 
-/// Adds the new ones. One that is here keeps its servers and its sign-in, and
-/// gets only what it does not have.
-pub(super) fn add_accounts(here: &mut Vec<Account>, file: &[Account]) {
+/// Adds the new ones. One that is here keeps its servers and its sign-in. With
+/// the consent of the user it gets what `account_access` named.
+pub(super) fn add_accounts(here: &mut Vec<Account>, file: &[Account], has_consent: bool) {
     for account in file {
         match here.iter_mut().find(|known| known.id == account.id) {
-            Some(known) => complete(known, account),
+            Some(known) => {
+                if has_consent {
+                    complete(known, account);
+                }
+                // To ask less often widens nothing.
+                add_missing(&mut known.declined_addresses, &account.declined_addresses);
+            }
             None => here.push(account.clone()),
         }
     }
@@ -120,20 +208,8 @@ fn complete(here: &mut Account, file: &Account) {
     if here.signature.is_empty() {
         here.signature.clone_from(&file.signature);
     }
-    for own in &file.addresses {
-        let is_known = here
-            .addresses
-            .iter()
-            .any(|known| known.pattern == own.pattern);
-        let is_declined = here
-            .declined_addresses
-            .iter()
-            .any(|declined| own.pattern.matches(declined));
-        if !is_known && !is_declined {
-            here.addresses.push(own.clone());
-        }
-    }
-    add_missing(&mut here.declined_addresses, &file.declined_addresses);
+    let new: Vec<OwnAddress> = new_addresses(here, file).cloned().collect();
+    here.addresses.extend(new);
     add_missing(&mut here.forwarders, &file.forwarders);
 }
 

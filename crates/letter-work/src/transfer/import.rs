@@ -47,7 +47,8 @@ pub struct ImportPreview {
     /// The version of Letter that wrote the file.
     pub written_by: String,
     pub work: AddedWork,
-    /// Each needs a sign-in. The servers stand in the file, so they are shown.
+    /// Each needs a sign-in. They come as they stand in the file, so show their
+    /// servers, `addresses` and `forwarders`.
     pub new_accounts: Vec<Account>,
     /// They keep their servers and their sign-in.
     pub known_accounts: Vec<AccountId>,
@@ -61,7 +62,8 @@ pub struct ImportPreview {
     pub kept_replies: Vec<String>,
     /// The preferences of the file differ from those here.
     pub changes_settings: bool,
-    /// What `ImportChoices::access` would allow.
+    /// What `ImportChoices::access` would allow. Without it, nothing of this
+    /// comes.
     pub access: Vec<Access>,
     /// The spam filter begins with what it learned over there. One that has
     /// learned here stays as it is.
@@ -111,7 +113,7 @@ impl Transfer<'_> {
 }
 
 impl Import {
-    fn read(
+    pub(super) fn read(
         package: &Package,
         now: DateTime<Utc>,
     ) -> Result<(Configuration, PathBuf, Vec<String>), TransferError> {
@@ -143,10 +145,14 @@ impl Import {
         let (new_themes, kept_themes) = self.themes(transfer);
         let replies = NewReplies::among(&file.replies, &transfer.replies.list()?.0);
         let lost_files = self.lost_files.iter().chain(&replies.lost_files);
+        let merged = transfer.work.try_work(&self.stage)?;
+        let mut access = adoption::access(&file.settings, settings);
+        access.extend(adoption::account_access(&file.accounts, &accounts));
+        access.extend(merged.organisations.into_iter().map(Access::Organisation));
         Ok(ImportPreview {
             made_at: self.made_at,
             written_by: self.written_by.clone(),
-            work: transfer.work.try_work(&self.stage)?,
+            work: merged.added,
             new_accounts: adoption::new_accounts(&file.accounts, &accounts),
             known_accounts: adoption::known_accounts(&file.accounts, &accounts),
             new_themes: new_themes.into_iter().map(|(id, _)| id.clone()).collect(),
@@ -154,7 +160,7 @@ impl Import {
             new_replies: replies.new.into_iter().map(|reply| reply.name).collect(),
             kept_replies: replies.kept,
             changes_settings: adoption::settings(&file.settings, settings, all).is_some(),
-            access: adoption::access(&file.settings, settings),
+            access,
             brings_spam_filter: self.spam_model(transfer).is_some(),
             lost_files: lost_files.cloned().collect(),
         })
@@ -174,7 +180,7 @@ impl Import {
         let mut undo = Undo::new(transfer);
         let next = adoption::settings(&file.settings, settings, choices);
         let is_stored = Cell::new(false);
-        let imported = transfer.work.add_work(&self.stage, |work| {
+        let imported = transfer.work.add_work(&self.stage, choices.access, |work| {
             for (id, text) in self.themes(transfer).0 {
                 let folder = transfer.paths.themes_dir();
                 undo.create(&folder.join(format!("{id}.toml")), text)?;
@@ -186,7 +192,7 @@ impl Import {
             }
             let former = transfer
                 .accounts
-                .change_all(|here| adoption::add_accounts(here, &file.accounts))?;
+                .change_all(|here| adoption::add_accounts(here, &file.accounts, choices.access))?;
             let new_accounts = adoption::new_accounts(&transfer.accounts.list()?, &former);
             undo.former_accounts = Some(former);
             let former = transfer
