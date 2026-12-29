@@ -20,10 +20,14 @@ fn newsletter_after(letters: &[Letter]) -> Place {
     for letter in letters {
         mailbox.deliver(letter);
     }
-    let mut news = newsletter(SHOP, TODAY + 50, "Autumn", NEWS);
-    // Without the marks of a newsletter, so that a watched sender would show.
-    news.content.bulk = Default::default();
-    mailbox.deliver(&news).place
+    // Without the marks of a newsletter, so that a watched sender would show,
+    // and for the second time: whatever is new shows anyway.
+    let [_, again] = [TODAY + 50, TODAY + 60].map(|day| {
+        let mut news = newsletter(SHOP, day, "Autumn", NEWS);
+        news.content.bulk = Default::default();
+        mailbox.deliver(&news).place
+    });
+    again
 }
 
 #[test]

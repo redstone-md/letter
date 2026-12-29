@@ -146,6 +146,11 @@ impl<'a> Reader<'a> {
             .or_else(|| self.moment(at, by))
             .or_else(|| self.day(at, lead))?;
         let next = next.min(end);
+        let lead = if lead == Lead::None && self.is_bound_inside(at) {
+            Lead::By
+        } else {
+            lead
+        };
         let words = Span {
             first: by.or(self.lead(Topic::Within, at)).unwrap_or(at),
             last: next.checked_sub(1)?.max(at),

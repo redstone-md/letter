@@ -67,7 +67,15 @@ impl BoardReader {
                 *group == UnclearGroup::UnconfirmedUrgent && is_due && !is_repeated
             };
             let group = analysis.group.filter(|group| !is_apart(group));
-            let due = analysis.facts.as_ref().and_then(first_date);
+            // A guard that writes for every ban has a text for every machine.
+            let group = match (group, &analysis.facts) {
+                (Some(UnclearGroup::Text(_)), Some(facts)) if is_repeated => {
+                    Some(UnclearGroup::FirstSeen(facts.sender.party.clone()))
+                }
+                (group, _) => group,
+            };
+            let due = analysis.facts.as_ref();
+            let due = due.and_then(|facts| next_date(facts, now));
             let row = self.unclear_row(message, due, analysis.reasons, &unsent)?;
             kept += 1;
             oldest = Some(row.at);
@@ -89,7 +97,7 @@ impl BoardReader {
             }
         }
         entries.sort_by_key(|entry| rank(entry, now));
-        let urgent = entries.iter().take_while(|entry| rank(entry, now).0 < 2);
+        let urgent = entries.iter().take_while(|entry| rank(entry, now).0 < 5);
         let most = if self.is_first_look { AT_FIRST } else { MOST };
         let shown = urgent.count().clamp(ON_NOW, most);
         let total = match self.start {
@@ -155,19 +163,30 @@ impl BoardReader {
     }
 }
 
-/// Urgent mail with a date ahead, the nearest first; other urgent mail of these
-/// days; what was urgent before; the rest. Among each other the newest stay
-/// first.
+/// Dates ahead that a confirmed sender names, the nearest first, then those of
+/// others; what a confirmed sender calls urgent or says for the first time;
+/// other urgent mail of these days; what was urgent before; the rest. Forgers
+/// write of urgent things every day, so their mail stands behind. Among each
+/// other the newest stay first.
 fn rank(entry: &UnclearEntry, now: DateTime<Utc>) -> (u8, Option<DateTime<Utc>>) {
-    if !entry.is_pressing() {
-        return (3, None);
-    }
+    let is_confirmed = entry.rows.iter().any(UnclearRow::is_confirmed);
+    let is_pressing = entry.is_pressing();
     let dates = entry.rows.iter().filter_map(|row| row.due);
-    if let Some(next) = dates.filter(|due| *due > now).min() {
-        return (0, Some(next));
+    if let Some(next) = dates.filter(|due| *due > now).min()
+        && (is_confirmed || is_pressing)
+    {
+        return (if is_confirmed { 0 } else { 1 }, Some(next));
     }
     let is_recent = entry.rows.iter().any(|row| now - row.at <= RECENT);
-    (if is_recent { 1 } else { 2 }, None)
+    let is_new = is_confirmed && entry.rows.iter().any(UnclearRow::says_something_new);
+    let rank = match (is_pressing, is_recent) {
+        (true, true) if is_confirmed => 2,
+        (false, true) if is_new && entry.group.is_none() => 3,
+        (true, true) => 4,
+        (true, false) => 5,
+        _ => 6,
+    };
+    (rank, None)
 }
 
 /// Mail of one sender whose subjects begin alike.
@@ -175,15 +194,75 @@ fn kind(message: &MessageSummary) -> (String, Vec<String>) {
     (message.from.email.clone(), first_words(&message.subject))
 }
 
-fn first_date(facts: &Facts) -> Option<DateTime<Utc>> {
+/// The first date ahead, or the first of all when none is.
+fn next_date(facts: &Facts, now: DateTime<Utc>) -> Option<DateTime<Utc>> {
     let counted = facts.text.findings.iter().filter(|finding| finding.counts);
     let dates = counted.filter_map(|finding| match &finding.what {
         What::Deadline(deadline) => deadline.at,
         _ => None,
     });
-    dates.min()
+    let dates: Vec<_> = dates.collect();
+    let ahead = dates.iter().filter(|date| **date > now).min();
+    ahead.or(dates.iter().min()).copied()
 }
 
 pub(super) fn date(message: &MessageSummary) -> DateTime<Utc> {
     message.arrival.at.unwrap_or(message.sent_at)
+}
+
+#[cfg(test)]
+mod tests {
+    use letter_attention::{MessageKey, Rule};
+    use letter_mail::MessageId;
+
+    use super::*;
+
+    fn entry(due: Option<i64>, reasons: &[(Rule, ReasonValue)]) -> UnclearEntry {
+        let now = DateTime::UNIX_EPOCH;
+        let account = AccountId::from_address("me@example.org");
+        let reasons = reasons.iter().map(|(rule, value)| Reason {
+            rule: *rule,
+            value: value.clone(),
+            source: None,
+        });
+        let row = UnclearRow {
+            awaits_sent: false,
+            id: MessageId(1),
+            key: MessageKey::gmail(account.clone(), 1),
+            account,
+            who: String::new(),
+            address: String::new(),
+            subject: String::new(),
+            preview: String::new(),
+            at: now,
+            is_read: false,
+            due: due.map(|days| now + TimeDelta::days(days)),
+            reasons: reasons.collect(),
+            is_deleted_elsewhere: false,
+        };
+        UnclearEntry {
+            group: None,
+            rows: vec![row],
+        }
+    }
+
+    /// Seen on Now: a registrar with the last day of a domain stood behind
+    /// thirty warnings of nobody in particular.
+    #[test]
+    fn a_confirmed_sender_stands_above_urgent_words_of_strangers() {
+        use ReasonValue::{AsksQuestion, FirstMail, NeverSentBefore, SenderNotConfirmed};
+        let registrar = entry(Some(3), &[(Rule::NotUnderstood, NeverSentBefore)]);
+        let host = entry(None, &[(Rule::NewText, NeverSentBefore)]);
+        let person = entry(None, &[(Rule::NotUnderstood, AsksQuestion)]);
+        let forger = [(Rule::Loss, SenderNotConfirmed)];
+        let dated = entry(Some(1), &forger);
+        let undated = entry(None, &forger);
+        let greeting = entry(None, &[(Rule::Sender, FirstMail)]);
+
+        let rank = |entry: &UnclearEntry| rank(entry, DateTime::UNIX_EPOCH);
+        let ranks = [&registrar, &dated, &host, &undated, &greeting].map(rank);
+        assert!(ranks.is_sorted(), "{ranks:?}");
+        assert!(ranks.windows(2).all(|pair| pair[0] != pair[1]));
+        assert_eq!(rank(&person), rank(&host));
+    }
 }

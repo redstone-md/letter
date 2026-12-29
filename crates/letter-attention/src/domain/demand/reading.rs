@@ -255,6 +255,7 @@ impl Reading<'_> {
         for words in days
             .into_iter()
             .chain(self.lexicon.find(Topic::AsAsked, text))
+            .chain(self.lexicon.find(Topic::Exposed, text))
             .chain(hits.settled.iter().copied())
         {
             found.add(What::Notable, words);

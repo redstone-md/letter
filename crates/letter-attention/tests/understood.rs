@@ -9,6 +9,8 @@
 mod bulk;
 #[path = "understood/endings.rs"]
 mod endings;
+#[path = "understood/firsts.rs"]
+mod firsts;
 #[path = "memory/history.rs"]
 mod history;
 #[path = "memory/ledger.rs"]

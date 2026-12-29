@@ -29,3 +29,4 @@ elsewhere | Nový dokument :: V zákaznickém portálu je k dispozici nový doku
 - | Vítejte :: Váš účet je připraven. Ať se vám u nás líbí!
 - | Bezpečnostní přehled :: Tento měsíc bylo v oblíbených pluginech uzavřeno 14 zranitelností.
 - | Nové ceny :: Od 1. února zdražíme pro nové zákazníky. Pro vás se nic nemění.
+ask at=2026-12-29T10:00 | Zpráva :: Ahoj, pošli mi prosím tu zprávu zítra do deseti.

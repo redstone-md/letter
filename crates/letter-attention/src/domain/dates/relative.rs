@@ -57,9 +57,16 @@ pub fn amount(text: &Text, words: &Vocabulary, at: usize) -> Option<(Amount, usi
 /// Written out behind or before the digits, where only the digits are read.
 const TENS: [&str; 5] = ["twenty", "forty", "thirty", "двадцати", "двадцяти"];
 
-/// Czech letters of authorities write their spans out; the word lists stop at
-/// ten. Beginnings of words.
-const LARGER: [(&str, u32); 9] = [
+/// Czech letters of authorities write their spans out, and hours are spoken;
+/// the word lists stop at ten. Beginnings of words.
+const LARGER: [(&str, u32); 16] = [
+    ("eleven", 11),
+    ("twelve", 12),
+    ("одиннадцат", 11),
+    ("двенадцат", 12),
+    ("одинадцят", 11),
+    ("дванадцят", 12),
+    ("jedenact", 11),
     ("ctyriadvacet", 24),
     ("osmactyricet", 48),
     ("dvanact", 12),
@@ -103,7 +110,7 @@ fn digits(word: &str) -> Option<u32> {
     (first.len() <= 4).then(|| first.parse().ok()).flatten()
 }
 
-fn number_word(words: &Vocabulary, word: &str) -> Option<u32> {
+pub(super) fn number_word(words: &Vocabulary, word: &str) -> Option<u32> {
     if let Some((_, count)) = LARGER.iter().find(|(start, _)| word.starts_with(start)) {
         return Some(*count);
     }

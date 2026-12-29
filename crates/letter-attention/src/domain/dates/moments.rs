@@ -6,6 +6,7 @@ use super::{
     clock::Time,
     time,
 };
+use crate::domain::demand::Topic;
 
 impl Reader<'_> {
     /// "by 17:00", "до 12:00 5 января"
@@ -68,10 +69,27 @@ impl Reader<'_> {
         {
             time_at += 1;
         }
-        let Some((time, end)) = time::time_at(text, self.words, time_at, time_at > next) else {
+        let is_led = time_at > next;
+        let read = time::time_at(text, self.words, time_at, is_led);
+        let spoken = || {
+            let is_spoken = is_led && day.shape == Shape::Spoken;
+            let hour = is_spoken.then(|| time::bare_hour(text, self.words, time_at));
+            hour.flatten()
+        };
+        let Some((time, end)) = read.or_else(spoken) else {
             return Some((Meaning::Day(day), next));
         };
         Some((self.at_time(day, time), self.after_range(end)))
+    }
+
+    /// "Tomorrow by ten": the word that makes it a deadline stands inside.
+    pub(super) fn is_bound_inside(&self, at: usize) -> bool {
+        let Some((_, next)) = self.days.read(at) else {
+            return false;
+        };
+        let has_time = time::time_at(self.hits.text, self.words, next + 1, true).is_some()
+            || time::bare_hour(self.hits.text, self.words, next + 1).is_some();
+        has_time && self.marks.starting(Topic::By, next) == Some(next)
     }
 
     /// Passes the second time of "from 9:00 to 14:00": the first one counts.

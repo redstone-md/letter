@@ -29,3 +29,4 @@ elsewhere | New document :: A new document is available in your customer portal.
 - | Welcome :: Your account is ready. Have fun!
 - | Security digest :: This month 14 vulnerabilities were closed in popular plugins.
 - | Price change :: Our prices for new customers go up on 1 February. Nothing changes for you.
+ask at=2026-12-29T10:00 | Report :: Hi, please send me the report tomorrow by ten.

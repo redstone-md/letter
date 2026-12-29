@@ -69,7 +69,13 @@ impl<'a> Hits<'a> {
             !refusals.is_disclaimer(text, span)
                 && !refusals.not_needed.iter().any(|no| no.overlaps(span))
         });
-        let offers = sentences_with(lexicon, Topic::Offer, text);
+        let mut offers = sentences_with(lexicon, Topic::Offer, text);
+        // "Something missing? Write to us within 24 hours."
+        for question in lexicon.find(Topic::MissingGoods, text) {
+            if let Some(next) = offers.get_mut(text.sentence_of(question) + 1) {
+                *next = true;
+            }
+        }
         let mut requests = lexicon.find_accepted(Topic::Request, text, |span| {
             let before = span.first.saturating_sub(1);
             let is_no = |index| {

@@ -108,3 +108,74 @@ fn a_real_end_in_the_same_words_stays_in_sight() {
         assert_in_sight(&placement, subject);
     }
 }
+
+/// Seen among the cases of a first hour: none of these wants anything.
+const NO_CASES: [(&str, &str); 6] = [
+    (
+        "Děkujeme, nákup je u Vás",
+        "Dobrý den,\n\nřidič právě předal Váš nákup. Účtenka: 1 531,99 Kč.\n\nChybělo něco? \
+         Napište nám do 24 hodin.",
+    ),
+    (
+        "Your groceries",
+        "Your driver has just handed over your order. Receipt: 61.20 EUR.\n\nSomething missing? \
+         Write to us within 24 hours.",
+    ),
+    (
+        "Payment received, thank you",
+        "We charged EUR 64.99 to your card for the studio plan.\nThe next payment is on \
+         12 December 2027. Your new price applies as announced.\n\nDownload invoice VK-610404",
+    ),
+    (
+        "Order 601195 has left our warehouse",
+        "Your order 601195 shipped today. Delivery normally takes 3 to 5 working days.\n\nNo \
+         signature is needed if someone is at the workshop.",
+    ),
+    (
+        "Zrychlete svůj web: obrázky v pěti krocích",
+        "V novém návodu ukazujeme, jak na to v administraci.\n\nTento měsíc navíc sleva 40 % na \
+         tarif Profi. Platí do 5. 10. 2027.",
+    ),
+    (
+        "Плановые работы 07.03.2027",
+        "Пройдут плановые работы на сетевом оборудовании. Возможны перерывы связи до 11 минут.\n\n\
+         Серверы выключать не нужно, от вас ничего не требуется.",
+    ),
+];
+
+#[test]
+fn receipts_and_notes_of_parcels_are_no_cases() {
+    for (subject, text) in NO_CASES {
+        let mailbox = Mailbox::new(true);
+        knows(&mailbox, "info@market.example");
+        let letter = Letter::new("info@market.example", hour(TODAY), subject, text);
+        let placement = mailbox.deliver(&letter);
+        assert_ne!(
+            placement.place,
+            letter_attention::Place::NeedsMe,
+            "{text}: {placement:#?}"
+        );
+    }
+}
+
+/// The words that take a demand back must not reach further than it.
+#[test]
+fn a_real_demand_beside_such_words_stays_a_case() {
+    for text in [
+        "Something missing? Your account will be suspended unless you pay the invoice within 24 \
+         hours.",
+        "The attack on your server has ended, but your server stays suspended until you reply \
+         within 24 hours.",
+        "Faktura 5517 není uhrazena. Při neuhrazení do 24 hodin vaše služby vypneme.",
+    ] {
+        let mailbox = Mailbox::new(true);
+        knows(&mailbox, "info@market.example");
+        let letter = Letter::new("info@market.example", hour(TODAY), "Notice", text);
+        let placement = mailbox.deliver(&letter);
+        assert_eq!(
+            placement.place,
+            letter_attention::Place::NeedsMe,
+            "{text}: {placement:#?}"
+        );
+    }
+}

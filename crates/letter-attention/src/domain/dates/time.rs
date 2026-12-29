@@ -2,7 +2,7 @@
 
 use chrono::{FixedOffset, NaiveTime};
 
-use super::clock::Time;
+use super::{clock::Time, relative};
 use crate::domain::demand::{Text, Vocabulary};
 
 /// Zones by the letters they are written with, in minutes from UTC.
@@ -74,6 +74,34 @@ pub fn time_at(
         end += 1;
     }
     Some((Time { of_day, offset }, end))
+}
+
+/// "Tomorrow by ten", "завтра к 10": an hour without a sign that it is one.
+/// Small hours are meant for the afternoon.
+pub fn bare_hour(text: &Text, words: &Vocabulary, at: usize) -> Option<(Time, usize)> {
+    let word = text.word(at)?;
+    let is_other = |next: &str| {
+        let is_sum =
+            next.starts_with(|sign: char| sign.is_ascii_digit() || "%€$£₽₴".contains(sign));
+        let units = [&words.minute, &words.day, &words.week, &words.month];
+        is_sum || units.iter().any(|unit| unit.has(next))
+    };
+    if text.word(at + 1).is_some_and(is_other) {
+        return None;
+    }
+    let digits = word.parse().ok().filter(|_| word.len() <= 2);
+    let hour: u32 = digits.or_else(|| relative::number_word(words, word))?;
+    let hour = if (1..=6).contains(&hour) {
+        hour + 12
+    } else {
+        hour
+    };
+    let of_day = NaiveTime::from_hms_opt(hour, 0, 0)?;
+    let time = Time {
+        of_day,
+        offset: None,
+    };
+    Some((time, at + 1))
 }
 
 fn clock(hour: &str, minutes: &str, half: Option<&str>, end: usize) -> Option<(NaiveTime, usize)> {

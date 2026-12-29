@@ -8,7 +8,10 @@ use super::{
     decisions, kind, newsletter,
 };
 use crate::{
-    domain::rules::{self, Hits},
+    domain::{
+        closing,
+        rules::{self, Hits},
+    },
     model::{
         decision::Act,
         facts::MailKind,
@@ -120,6 +123,9 @@ pub(super) fn ordinary(context: &Context) -> Option<Decided> {
     } else if newsletter::needs_no_look(context) {
         ReasonValue::Newsletter
     } else if context.is_known()
+        // What a service writes for the first time may be the warning that no
+        // list has the words for.
+        && (context.seen_before > 0 || context.is_mere_receipt() || closing::is_said(facts))
         && !context.matters()
         && context.question().is_none()
         && context.deadlines().next().is_none()
@@ -246,7 +252,16 @@ fn group(context: &Context, hits: &Hits) -> Option<UnclearGroup> {
         return Some(UnclearGroup::BulkMail);
     }
     if is_known {
-        return same_text(context);
+        let is_plain = context.seen_before == 0
+            && !context.has_gap()
+            && context.question().is_none()
+            && context.deadlines().next().is_none()
+            && newsletter::notable(context).is_none();
+        return if is_plain {
+            Some(UnclearGroup::FirstSeen(facts.sender.party.clone()))
+        } else {
+            same_text(context)
+        };
     }
     let is_person = matches!(facts.kind, MailKind::Person)
         || (matches!(facts.sender.party, Party::Person(_)) && !facts.is_bulk);

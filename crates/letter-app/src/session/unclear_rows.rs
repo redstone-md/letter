@@ -30,9 +30,7 @@ impl Unclear {
 
     /// Those of them whose sender is not confirmed.
     pub fn unconfirmed(&self) -> u64 {
-        use ReasonValue::{SenderContradicted, SenderNotConfirmed};
-        let is_doubt = |it: &Reason| matches!(it.value, SenderNotConfirmed | SenderContradicted);
-        self.count(|row| row.is_pressing() && row.reasons.iter().any(is_doubt))
+        self.count(|row| row.is_pressing() && !row.is_confirmed())
     }
 
     fn count(&self, is_meant: impl Fn(&UnclearRow) -> bool) -> u64 {
@@ -58,6 +56,23 @@ impl UnclearRow {
     pub fn is_pressing(&self) -> bool {
         let mut reasons = self.reasons.iter();
         reasons.any(|reason| matches!(reason.rule, Rule::Loss | Rule::DateAndRequest))
+    }
+
+    /// Nothing is known against its sender.
+    pub fn is_confirmed(&self) -> bool {
+        use ReasonValue::{SenderContradicted, SenderNotConfirmed};
+        let is_doubt = |it: &Reason| matches!(it.value, SenderNotConfirmed | SenderContradicted);
+        !self.reasons.is_empty() && !self.reasons.iter().any(is_doubt)
+    }
+
+    /// It asks, quotes something worth a look or is the first of its kind from
+    /// a sender that matters.
+    pub(super) fn says_something_new(&self) -> bool {
+        self.reasons.iter().any(|reason| match reason.value {
+            ReasonValue::AsksQuestion | ReasonValue::Quote(_) => true,
+            ReasonValue::NeverSentBefore => reason.rule == Rule::NewText,
+            _ => false,
+        })
     }
 }
 
