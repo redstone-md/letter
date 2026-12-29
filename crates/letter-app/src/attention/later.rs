@@ -10,6 +10,7 @@ use rust_i18n::t;
 
 use self::row::WaitingLine;
 use super::{
+    now_lines::{Visit, renew},
     page_top::page_top,
     summary_lines::{below, section_line},
 };
@@ -36,8 +37,9 @@ pub struct LaterPage {
     session: Entity<Session>,
     lines: Vec<Line>,
     list: ListState,
-    smooth: SmoothScroll,
+    pub smooth: SmoothScroll,
     cursor: Option<ReturnItem>,
+    visit: Visit,
 }
 
 impl LaterPage {
@@ -50,25 +52,27 @@ impl LaterPage {
             lines: Vec::new(),
             list,
             cursor: None,
+            visit: Visit::default(),
         };
         page.follow_session(session, cx);
         page
     }
 
     fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
-        let attention = &session.read(cx).attention;
+        let session = session.read(cx);
+        let attention = &session.attention;
         let lines = lines(&attention.board);
-        if lines != self.lines {
-            self.list.splice(0..self.lines.len(), lines.len());
-            self.lines = lines;
-        }
+        let is_visit = self.visit.begins(session, &self.list, &self.smooth);
+        renew(&self.list, &mut self.lines, lines);
         if attention.cursor != self.cursor {
             self.cursor.clone_from(&attention.cursor);
             let is_cursor = |line: &Line| match line {
                 Line::Waiting(item) | Line::Asked(item) => Some(item) == self.cursor.as_ref(),
                 Line::Head { .. } => false,
             };
-            if let Some(index) = self.lines.iter().position(is_cursor) {
+            if let Some(index) = self.lines.iter().position(is_cursor)
+                && !is_visit
+            {
                 self.list.scroll_to_reveal_item(index);
             }
         }

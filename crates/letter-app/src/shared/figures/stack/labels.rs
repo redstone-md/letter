@@ -51,7 +51,7 @@ pub fn paint(
         let most = (right - left) / parts.len() as f32 - space;
         labels(facts, Some(most), unit, tones, window)
     };
-    let xs = places(&labels, parts, right, space);
+    let xs = places(&labels, parts, (left, right), space);
     let foot = parts.iter().map(|part| part.middle.y);
     let foot = foot.fold(px(0.), Pixels::max);
     let top = foot + unit * 16.;
@@ -117,15 +117,21 @@ fn labels(
 }
 
 /// Each label begins where its part begins, or further left when the next one
-/// needs the room.
-fn places(labels: &[Label], parts: &[Part], right: Pixels, space: Pixels) -> Vec<Pixels> {
+/// needs the room. The front of the pile comes towards the eye and may stand
+/// outside of its room; a label never does.
+fn places(
+    labels: &[Label],
+    parts: &[Part],
+    (left, right): (Pixels, Pixels),
+    space: Pixels,
+) -> Vec<Pixels> {
     let mut end = right;
     let mut xs: Vec<_> = labels
         .iter()
         .zip(parts)
         .rev()
         .map(|(label, part)| {
-            let x = part.ends.0.min(end - label.width);
+            let x = part.ends.0.max(left).min(end - label.width).max(left);
             end = x - space;
             x
         })

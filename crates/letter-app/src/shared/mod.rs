@@ -9,3 +9,4 @@ pub mod motion;
 pub mod palette;
 pub mod plural;
 pub mod ui;
+pub mod zone;

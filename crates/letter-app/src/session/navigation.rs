@@ -9,7 +9,12 @@ use crate::shared::motion::leaving_time;
 impl Session {
     /// Goes to a page from anywhere; a mail that is open there closes.
     pub fn go_to(&mut self, page: Page, cx: &mut Context<Self>) {
+        self.visits += 1;
+        self.attention.cursor = None;
         self.show(page, cx);
+        if page.is_attention() {
+            self.settle_cursor();
+        }
         if self.mail.is_reading {
             self.close_reader(cx);
         }
@@ -45,6 +50,7 @@ impl Session {
     /// An open mail belongs to the page it was opened from.
     fn stand_on(&mut self, page: Page) {
         if self.ground != page {
+            self.visits += 1;
             self.ground = page;
             self.mail.is_reading = false;
             self.mail.selected = None;
@@ -59,6 +65,7 @@ impl Session {
         // The messenger keeps the place that was open before it.
         let leaves_place =
             mode == MailMode::Mail && matches!(self.mail.scope, MailScope::Place { .. });
+        self.visits += 1;
         self.change_settings(cx, |settings| settings.mode = mode);
         if leaves_place {
             let role = FolderRole::Inbox;
@@ -98,6 +105,7 @@ impl Session {
                 .find(|folder| folder.id == *id)
                 .map(|folder| folder.account.clone()),
         };
+        self.visits += 1;
         self.mail.scope = scope;
         self.mail.query.clear();
         self.mail.before_search = None;

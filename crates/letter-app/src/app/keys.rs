@@ -94,6 +94,8 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("down", workspace::Next, Some(SEARCH_FIELD)),
         KeyBinding::new("enter", workspace::OpenFound, Some(SEARCH_FIELD)),
         KeyBinding::new("delete", workspace::Delete, letters),
+        KeyBinding::new("pagedown", workspace::PageDown, context),
+        KeyBinding::new("pageup", workspace::PageUp, context),
         KeyBinding::new("tab", workspace::FocusNext, context),
         KeyBinding::new("shift-tab", workspace::FocusPrevious, context),
     ]);

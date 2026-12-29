@@ -20,9 +20,9 @@ mod window_frame;
 
 pub use actions::{
     Archive, CancelGo, Compose, Delete, Dismiss, Done, FocusNext, FocusPrevious, GoToTop,
-    JudgeSpam, Later, NeedsMe, Next, NoAction, OpenCurrent, OpenFound, OpenPanel, Previous, Reply,
-    Search, ShowAccounts, ShowDrafts, ShowLater, ShowMail, ShowMessenger, ShowNow, ShowSettings,
-    ShowUnclear, StayVisible, Synchronize, ToggleSidebar, ToggleStar, Undo, Why,
+    JudgeSpam, Later, NeedsMe, Next, NoAction, OpenCurrent, OpenFound, OpenPanel, PageDown, PageUp,
+    Previous, Reply, Search, ShowAccounts, ShowDrafts, ShowLater, ShowMail, ShowMessenger, ShowNow,
+    ShowSettings, ShowUnclear, StayVisible, Synchronize, ToggleSidebar, ToggleStar, Undo, Why,
 };
 pub use sidebar::sidebar_width;
 pub use view::{KEY_CONTEXT, Workspace};

@@ -111,6 +111,7 @@ fn describe_module(error: &ModuleError) -> Option<String> {
     let text = match error {
         ModuleError::Launch(reason) => t!("error.module_launch", reason = reason),
         ModuleError::Timeout => t!("error.module_timeout"),
+        ModuleError::Watch(_) => t!("error.module_watch"),
         ModuleError::Failed(reason) => t!("error.module_failed", reason = reason),
         _ => return None,
     };

@@ -8,7 +8,7 @@ use letter_settings::NotificationSettings;
 use letter_work::WorkStore;
 
 use super::{alerts::is_loss, clock::DayClock, look::case_tag};
-use crate::app::triage::local_zone;
+use crate::shared::zone::local_zone;
 
 /// Letter's own reminder of a loss without a date.
 const UNDATED: TimeDelta = TimeDelta::hours(4);

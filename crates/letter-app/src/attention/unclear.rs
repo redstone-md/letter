@@ -39,7 +39,7 @@ pub struct UnclearPage {
     board: Arc<Board>,
     shown: Option<ReturnItem>,
     scroll: ScrollHandle,
-    smooth: SmoothScroll,
+    pub smooth: SmoothScroll,
 }
 
 impl UnclearPage {

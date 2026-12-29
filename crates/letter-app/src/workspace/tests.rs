@@ -88,3 +88,28 @@ fn each_fault_of_a_file_stands_until_it_was_closed(cx: &mut TestAppContext) {
         assert_eq!(session.notice, None);
     });
 }
+
+/// Seen in a first hour: Mail and Now opened in the middle of their lists.
+#[gpui::test]
+fn a_page_begins_at_its_top_and_keeps_its_place_under_a_mail(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    session.update(cx, |session, cx| session.go_to(Page::Mail, cx));
+    cx.run_until_parked();
+    let visits = |cx: &mut VisualTestContext| session.read_with(cx, |session, _| session.visits);
+    let before = visits(cx);
+
+    session.update(cx, |session, cx| {
+        let id = session.mail.messages[1].id;
+        session.open_message(id, cx);
+        session.close_reader(cx);
+    });
+    assert_eq!(visits(cx), before);
+
+    sleep(BURST + BURST / 4);
+    cx.simulate_keystrokes("g n");
+    assert!(visits(cx) > before);
+    session.read_with(cx, |session, _| {
+        let first = session.attention_items().into_iter().next();
+        assert_eq!(session.attention.cursor, first);
+    });
+}

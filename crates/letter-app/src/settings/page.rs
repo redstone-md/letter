@@ -20,7 +20,7 @@ pub struct SettingsPage {
     /// Where somebody without alerts is led to.
     help: ScrollAnchor,
     scroll: ScrollHandle,
-    smooth: SmoothScroll,
+    pub smooth: SmoothScroll,
 }
 
 impl SettingsPage {

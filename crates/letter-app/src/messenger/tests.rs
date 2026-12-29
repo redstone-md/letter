@@ -93,6 +93,15 @@ fn mail_without_its_text_does_not_count_as_read(cx: &mut TestAppContext) {
     assert_eq!(unread(&account, &session, cx), 60);
 }
 
+/// Lets the frames of a movement pass.
+fn glide(cx: &mut VisualTestContext) {
+    for _ in 0..40 {
+        std::thread::sleep(std::time::Duration::from_millis(16));
+        cx.update(|window, cx| window.simulate_next_frame(cx));
+        cx.run_until_parked();
+    }
+}
+
 /// A list that stands at its end used to fall back there after every small step.
 #[gpui::test]
 fn the_wheel_leaves_the_end_of_a_chat(cx: &mut TestAppContext) {
@@ -127,15 +136,25 @@ fn the_wheel_leaves_the_end_of_a_chat(cx: &mut TestAppContext) {
             delta: ScrollDelta::Lines(point(0., lines)),
             ..ScrollEvent::default()
         });
-        for _ in 0..40 {
-            std::thread::sleep(std::time::Duration::from_millis(16));
-            cx.update(|window, cx| window.simulate_next_frame(cx));
-            cx.run_until_parked();
-        }
+        glide(cx);
         state.logical_scroll_top().item_ix
     };
 
     let first = turn(3., cx);
     assert!((85..90).contains(&first), "stands at row {first}");
     assert!(turn(30., cx) < first - 5);
+}
+
+#[gpui::test]
+fn page_up_shows_earlier_mail_of_a_chat(cx: &mut TestAppContext) {
+    let (account, session, cx) = open_chat(0, cx);
+    look(cx);
+    let before = unread(&account, &session, cx);
+
+    cx.simulate_keystrokes("pageup");
+    glide(cx);
+    look(cx);
+
+    let after = unread(&account, &session, cx);
+    assert!(after < before, "{after} of {before} are unread");
 }

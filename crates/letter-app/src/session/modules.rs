@@ -101,6 +101,11 @@ impl Session {
         });
         match watcher {
             Ok(watcher) => self.module_watcher = Some(watcher),
+            // New modules then need a restart. Without modules nobody misses it.
+            Err(error) if self.settings.modules.enabled.is_empty() => {
+                tracing::warn!(%error, "modules are not watched");
+                return;
+            }
             Err(error) => return self.report(error),
         }
         cx.spawn(async move |this, cx| {

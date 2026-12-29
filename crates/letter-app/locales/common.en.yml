@@ -32,6 +32,7 @@ error:
   module_failed: "The module failed: %{reason}"
   module_launch: "Cannot start the module: %{reason}"
   module_timeout: The module did not answer in time
+  module_watch: "Letter does not notice new or changed modules now. They are loaded at the next start."
   no_host: Enter a server name
   no_secret: No password is saved. Connect the mailbox again to enter it.
   not_on_server: The server does not have this message. Check for mail and try again.

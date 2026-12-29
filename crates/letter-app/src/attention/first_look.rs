@@ -23,7 +23,7 @@ use self::{
 use super::{
     case_row::{CaseLine, RowForm},
     links::TextLink,
-    now_lines::changed,
+    now_lines::{Visit, renew},
     summary_lines::{later_line, section_line},
     unclear_row::UnclearLine,
 };
@@ -43,8 +43,9 @@ pub struct FirstLookPage {
     session: Entity<Session>,
     lines: Vec<Line>,
     list: ListState,
-    smooth: SmoothScroll,
+    pub smooth: SmoothScroll,
     cursor: Option<ReturnItem>,
+    visit: Visit,
     figure: Figure,
     /// How far each mailbox was read, of a hundred.
     reached: HashMap<AccountId, u64>,
@@ -60,6 +61,7 @@ impl FirstLookPage {
             lines: Vec::new(),
             list,
             cursor: None,
+            visit: Visit::default(),
             figure: Figure::new(session.clone(), cx),
             reached: HashMap::new(),
         };
@@ -80,11 +82,8 @@ impl FirstLookPage {
             }
         }
         let lines = lines(session);
-        let (range, count) = changed(&self.lines, &lines);
-        if !range.is_empty() || count > 0 {
-            self.list.splice(range, count);
-        }
-        self.lines = lines;
+        let is_visit = self.visit.begins(session, &self.list, &self.smooth);
+        renew(&self.list, &mut self.lines, lines);
         let cursor = &session.attention.cursor;
         if *cursor != self.cursor {
             self.cursor.clone_from(cursor);
@@ -92,7 +91,9 @@ impl FirstLookPage {
                 let mut lines = self.lines.iter();
                 lines.position(|line| line.item().as_ref() == Some(cursor))
             });
-            if let Some(line) = line {
+            if let Some(line) = line
+                && !is_visit
+            {
                 self.list.scroll_to_reveal_item(line);
             }
         }

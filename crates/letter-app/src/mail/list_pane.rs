@@ -29,10 +29,11 @@ pub struct ListPane {
     pub(super) session: Entity<Session>,
     pub(super) search: Entity<TextField>,
     scroll: UniformListScrollHandle,
-    smooth: SmoothScroll,
+    pub smooth: SmoothScroll,
     entries: Vec<Entry>,
     shown: Option<ListKey>,
     cursor: Option<MessageId>,
+    visit: u64,
 }
 
 impl ListPane {
@@ -59,6 +60,7 @@ impl ListPane {
             entries: Vec::new(),
             shown: None,
             cursor: None,
+            visit: 0,
         };
         pane.follow_session(session, cx);
         pane
@@ -98,7 +100,8 @@ impl ListPane {
             let here = 0..session.writing.drafts.len();
             self.entries.splice(0..0, here.map(Entry::Draft));
         }
-        if mail.listed != self.shown {
+        if mail.listed != self.shown || session.visits != self.visit {
+            self.visit = session.visits;
             self.shown = mail.listed.clone();
             self.smooth.stop();
             self.scroll.scroll_to_item_strict(0, ScrollStrategy::Top);

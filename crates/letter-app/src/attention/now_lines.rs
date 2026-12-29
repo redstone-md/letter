@@ -1,12 +1,16 @@
 //! Which lines Now consists of, from top to bottom.
 
+use gpui::{ListOffset, ListState};
 use letter_accounts::AccountId;
 use letter_attention::{CaseId, MessageKey};
 use letter_core::Place;
 use letter_mail::FailureKind;
 
 use super::case_row::RowForm;
-use crate::session::{NowCase, Session, attention::Claim};
+use crate::{
+    session::{NowCase, Session, attention::Claim},
+    shared::ui::SmoothScroll,
+};
 
 /// One line, told from the others by what it shows and how high it is.
 #[derive(Debug, Clone, PartialEq)]
@@ -136,9 +140,40 @@ pub fn since_yesterday(session: &Session, place: Place) -> u64 {
     session.attention.board.day.count(place)
 }
 
+/// The last visit to a page. Each one shows the beginning of its list; coming
+/// back from a mail keeps the place.
+#[derive(Default)]
+pub struct Visit(u64);
+
+impl Visit {
+    pub fn begins(&mut self, session: &Session, list: &ListState, smooth: &SmoothScroll) -> bool {
+        let is_new = self.0 != session.visits;
+        if is_new {
+            self.0 = session.visits;
+            smooth.stop();
+            list.scroll_to(ListOffset::default());
+        }
+        is_new
+    }
+}
+
+/// Puts new lines into a list. One that stands at its beginning stays there:
+/// what comes in above would push the reader down otherwise.
+pub fn renew<L: PartialEq>(list: &ListState, old: &mut Vec<L>, new: Vec<L>) {
+    let (range, count) = changed(old, &new);
+    if !range.is_empty() || count > 0 {
+        let top = list.logical_scroll_top();
+        list.splice(range, count);
+        if top.item_ix == 0 {
+            list.scroll_to(top);
+        }
+    }
+    *old = new;
+}
+
 /// The lines that two states share at both ends: only what is between them is
 /// measured again, and the rest keeps its place on the screen.
-pub fn changed<L: PartialEq>(old: &[L], new: &[L]) -> (std::ops::Range<usize>, usize) {
+fn changed<L: PartialEq>(old: &[L], new: &[L]) -> (std::ops::Range<usize>, usize) {
     let same = |pair: &(&L, &L)| pair.0 == pair.1;
     let start = old.iter().zip(new).take_while(same).count();
     let (old_rest, new_rest) = (&old[start..], &new[start..]);

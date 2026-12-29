@@ -8,6 +8,8 @@ use gpui::{
 
 /// Share of the remaining distance covered per second, as an exponent.
 const GLIDE_SPEED: f32 = 17.;
+/// The part of a page that Page Down moves.
+const PAGE: f32 = 0.85;
 /// The height of the edge that says that more is below.
 const FADE: Pixels = px(28.);
 
@@ -18,6 +20,9 @@ trait Scrollable {
 
     /// How much is hidden below the lower edge.
     fn below(&self) -> Pixels;
+
+    /// How much is shown at once.
+    fn height(&self) -> Pixels;
 }
 
 impl Scrollable for ScrollHandle {
@@ -31,6 +36,10 @@ impl Scrollable for ScrollHandle {
     fn below(&self) -> Pixels {
         self.max_offset().y + self.offset().y
     }
+
+    fn height(&self) -> Pixels {
+        self.bounds().size.height
+    }
 }
 
 impl Scrollable for UniformListScrollHandle {
@@ -41,6 +50,10 @@ impl Scrollable for UniformListScrollHandle {
 
     fn below(&self) -> Pixels {
         self.0.borrow().base_handle.below()
+    }
+
+    fn height(&self) -> Pixels {
+        self.0.borrow().base_handle.height()
     }
 }
 
@@ -64,6 +77,10 @@ impl Scrollable for ListState {
 
     fn below(&self) -> Pixels {
         self.max_offset_for_scrollbar().y + self.scroll_px_offset_for_scrollbar().y
+    }
+
+    fn height(&self) -> Pixels {
+        self.viewport_bounds().size.height
     }
 }
 
@@ -103,6 +120,12 @@ impl SmoothScroll {
 
     pub fn stop(&self) {
         *self.glide.borrow_mut() = Glide::default();
+    }
+
+    /// Page Down and Page Up. A part of the old page stays in sight.
+    pub fn turn_page(&self, forward: bool, view: EntityId, window: &Window, cx: &App) {
+        let page = self.target.height() * PAGE;
+        self.glide_by(if forward { page } else { -page }, view, window, cx);
     }
 
     /// Glides by a distance, added to what is left of the current glide.

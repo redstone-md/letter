@@ -33,8 +33,9 @@ use self::{
 };
 use super::{
     services::Services,
-    triage::{Command, Wait, local_zone},
+    triage::{Command, Wait},
 };
+use crate::shared::zone::local_zone;
 
 pub fn accounts() -> Vec<Account> {
     let mut accounts: Vec<_> = ADDRESSES

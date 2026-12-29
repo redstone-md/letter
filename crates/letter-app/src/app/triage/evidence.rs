@@ -9,18 +9,10 @@ use letter_attention::{Evidence, FoundIn, MessageKey, PortError, Receiver, SentM
 use letter_core::SignatureCheck;
 use letter_mail::{FolderRole, LocalSignatureCheck, MailStore, PendingMessage, ThreadMember};
 
-use crate::app::spam_filter::SpamFilter;
+use crate::{app::spam_filter::SpamFilter, shared::zone::local_zone};
 
 /// "By Friday" means until then (5.7).
 const END_OF_WORK: NaiveTime = NaiveTime::from_hms_opt(18, 0, 0).expect("a time of the day");
-
-/// The time zone of this computer. A name that nobody knows counts as UTC.
-pub fn local_zone() -> Tz {
-    iana_time_zone::get_timezone()
-        .ok()
-        .and_then(|name| name.parse().ok())
-        .unwrap_or(Tz::UTC)
-}
 
 /// Knows the mailboxes and their owner, whom every message is judged for.
 pub struct EvidenceMaker {

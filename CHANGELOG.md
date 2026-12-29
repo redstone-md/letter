@@ -61,4 +61,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and Gmail archives into All Mail without a label.
 - A server that allows one connection is read over that one. A mailbox counts as read when
   its mail is here, not when its list is.
+- Page Down and Page Up move every page, chats too. A page opens at its top and keeps its
+  place while a mail is open.
 - Demo with sample mail, `letter --demo`.

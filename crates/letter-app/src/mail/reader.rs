@@ -57,7 +57,7 @@ pub struct Reader {
     /// Measured in the last frame.
     pub(super) width: Option<Pixels>,
     pub(super) scroll: ScrollHandle,
-    pub(super) smooth: SmoothScroll,
+    pub smooth: SmoothScroll,
 }
 
 impl Reader {

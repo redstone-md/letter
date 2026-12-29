@@ -16,7 +16,7 @@ use super::{
     moments::notes,
     plan::{Counts, NotRead},
 };
-use crate::app::triage::{Fault, local_zone};
+use crate::{app::triage::Fault, shared::zone::local_zone};
 
 /// A code is worth nothing after that.
 const CODE_LIFE: TimeDelta = TimeDelta::minutes(30);

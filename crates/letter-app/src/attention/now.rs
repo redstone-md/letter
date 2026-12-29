@@ -17,7 +17,7 @@ use self::parts::title;
 use super::{
     case_row::CaseLine,
     claim::{catching_up_words, claim_block},
-    now_lines::{Line, changed, faults, lines},
+    now_lines::{Line, Visit, faults, lines, renew},
     summary_lines::{aside_line, below, later_line, people_line, section_line},
     unclear_row::UnclearLine,
 };
@@ -38,8 +38,9 @@ pub struct NowPage {
     session: Entity<Session>,
     lines: Vec<Line>,
     list: ListState,
-    smooth: SmoothScroll,
+    pub smooth: SmoothScroll,
     cursor: Option<ReturnItem>,
+    visit: Visit,
     /// The clock in the head and every age and time left on any page go on by
     /// themselves, once a minute.
     _minute: Task<()>,
@@ -55,6 +56,7 @@ impl NowPage {
             lines: Vec::new(),
             list,
             cursor: None,
+            visit: Visit::default(),
             _minute: Self::each_minute(cx),
         };
         page.follow_session(session, cx);
@@ -82,15 +84,14 @@ impl NowPage {
     fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
         let session = session.read(cx);
         let lines = lines(session);
-        let (range, count) = changed(&self.lines, &lines);
-        if !range.is_empty() || count > 0 {
-            self.list.splice(range, count);
-        }
-        self.lines = lines;
+        let is_visit = self.visit.begins(session, &self.list, &self.smooth);
+        renew(&self.list, &mut self.lines, lines);
         let cursor = &session.attention.cursor;
         if *cursor != self.cursor {
             self.cursor.clone_from(cursor);
-            if let Some(line) = self.line_of_cursor() {
+            if let Some(line) = self.line_of_cursor()
+                && !is_visit
+            {
                 self.list.scroll_to_reveal_item(line);
             }
         }

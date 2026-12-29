@@ -31,6 +31,8 @@ actions!(
         OpenCurrent,
         OpenFound,
         OpenPanel,
+        PageDown,
+        PageUp,
         Previous,
         Reply,
         Search,
@@ -71,6 +73,8 @@ impl Workspace {
             }))
             .on_action(cx.listener(|this, _: &Next, window, cx| this.step(true, window, cx)))
             .on_action(cx.listener(|this, _: &Previous, window, cx| this.step(false, window, cx)))
+            .on_action(cx.listener(|this, _: &PageDown, window, cx| this.turn(true, window, cx)))
+            .on_action(cx.listener(|this, _: &PageUp, window, cx| this.turn(false, window, cx)))
             .on_action(cx.listener(|this, _: &Search, window, cx| {
                 // The field stands above the list while the sidebar is a rail.
                 this.update(cx, |session, cx| {

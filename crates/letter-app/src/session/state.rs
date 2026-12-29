@@ -71,6 +71,9 @@ pub struct Session {
     /// The page the user comes back to, and the one below the composer: one of
     /// Now, Unclear, Later and Mail.
     pub ground: Page,
+    /// Counts how often a page was opened, which then shows its beginning.
+    /// Coming back from a mail is no visit.
+    pub visits: u64,
     pub mail: MailState,
     pub attention: AttentionState,
     pub health: HealthState,
@@ -107,6 +110,7 @@ impl Session {
             accounts: Vec::new(),
             page: Page::Now,
             ground: Page::Now,
+            visits: 0,
             mail: MailState::default(),
             attention: AttentionState::default(),
             health: HealthState::default(),

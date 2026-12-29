@@ -15,11 +15,10 @@ use super::{
     Fault,
     comeback::Comeback,
     command::{Before, Command, Receipt, Wait},
-    evidence::local_zone,
     reach::Reach,
     repair::Repair,
 };
-use crate::app::spam_filter::SpamFilter;
+use crate::{app::spam_filter::SpamFilter, shared::zone::local_zone};
 
 /// Every command is written down first and then followed by judging again what
 /// it touches. After a crash in between, `follow_since` does that at the start.

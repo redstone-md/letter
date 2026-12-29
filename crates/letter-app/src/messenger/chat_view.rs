@@ -32,7 +32,7 @@ pub struct ChatView {
     timeline: ListState,
     /// Account and key of the chat on screen, and its number of messages.
     shown: Option<(String, usize)>,
-    smooth: SmoothScroll,
+    pub smooth: SmoothScroll,
     /// The part of the chat that is looked at, and what waits until that was
     /// long enough to count as read.
     looked_at: Option<(LookedAt, Task<()>)>,

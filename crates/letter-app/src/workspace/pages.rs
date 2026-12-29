@@ -1,4 +1,4 @@
-use gpui::{AnimationExt, AnyElement, Context, Window, div, prelude::*, px};
+use gpui::{AnimationExt, AnyElement, App, Context, Window, div, prelude::*, px};
 
 use super::{Workspace, sidebar::sidebar_width, view::SHEET_RADIUS};
 use crate::{
@@ -33,6 +33,32 @@ impl Workspace {
         };
         self.entrance
             .show(div().size_full().child(content), index, window)
+    }
+
+    /// Moves what the user reads by one page. Below a sheet nothing moves.
+    pub(super) fn turn(&self, forward: bool, window: &Window, cx: &App) {
+        let session = self.session.read(cx);
+        if session.attention.asking.is_some() {
+            return;
+        }
+        let is_reading = session.page.is_ground() && session.mail.is_reading;
+        let (smooth, view) = match session.page {
+            Page::Mail if session.is_messenger() => {
+                (&self.chat.read(cx).smooth, self.chat.entity_id())
+            }
+            _ if is_reading => (&self.reader.read(cx).smooth, self.reader.entity_id()),
+            Page::Now if session.first_look().is_some() => (
+                &self.first_look.read(cx).smooth,
+                self.first_look.entity_id(),
+            ),
+            Page::Now => (&self.now.read(cx).smooth, self.now.entity_id()),
+            Page::Unclear => (&self.unclear.read(cx).smooth, self.unclear.entity_id()),
+            Page::Later => (&self.later.read(cx).smooth, self.later.entity_id()),
+            Page::Mail => (&self.list.read(cx).smooth, self.list.entity_id()),
+            Page::Settings => (&self.settings.read(cx).smooth, self.settings.entity_id()),
+            Page::Accounts | Page::AddAccount | Page::Compose => return,
+        };
+        smooth.turn_page(forward, view, window, cx);
     }
 
     fn messenger(&self, cx: &Context<Self>) -> AnyElement {
