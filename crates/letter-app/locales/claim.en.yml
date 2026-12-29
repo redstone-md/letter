@@ -30,7 +30,8 @@ claim:
   not_certain: "Nothing certain."
   pressing:
     one: "Nothing certain, but %{count} urgent mail is unclear."
-    other: "Nothing certain, but %{count} urgent mails are unclear."
+    few: "Nothing certain, but %{count} urgent mails are unclear."
+    many: "Nothing certain, but %{count} urgent mails are unclear."
   unclear: "%{count} unclear."
   proved: "Nothing needs an answer or a decision."
   checked:

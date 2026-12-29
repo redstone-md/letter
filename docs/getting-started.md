@@ -74,49 +74,45 @@ read, time, memory and disk.
 
 ### Dry run on Windows
 
-1. Install Git, Rust and the C++ tools in PowerShell, then open a new PowerShell window:
+`letter-windows-x64.zip` holds the program, so nothing has to be installed. It needs Windows 10
+(1903) or 11, 64 bit. How it is made stands under [The program for Windows](#the-program-for-windows).
+
+1. Open the properties of the zip, tick **Unblock** if it is there, and extract all of it to a
+   folder such as `C:\Letter`. The program is not signed: when Windows shows "Windows protected
+   your PC", choose **More info** and **Run anyway**. Smart App Control in Windows 11, where it is
+   on, lets no unsigned program run at all.
+2. Look at the demo in PowerShell:
 
    ```powershell
-   winget install Git.Git
-   winget install Rustlang.Rustup
-   winget install Microsoft.VisualStudio.2022.BuildTools --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+   cd C:\Letter
+   .\letter --demo
    ```
 
-2. Get the source and see the demo. The first build takes a while:
-
-   ```powershell
-   git clone https://github.com/redstone-md/letter.git
-   cd letter
-   cargo run -- --demo
-   ```
-
-3. Start Letter and connect the mailboxes, by hand or from Thunderbird or Mailspring. The dry
-   run signs in with what you enter here:
-
-   ```powershell
-   cargo run
-   ```
-
+3. Start `letter.exe` and connect the mailboxes, by hand or from Thunderbird or Mailspring. The
+   dry run signs in with what you enter here.
 4. End Letter: close the window, and choose **Quit** in the menu of the icon beside the clock if
    it is there. Some servers allow few connections at a time.
 5. Begin with one mailbox and ten minutes:
 
    ```powershell
-   cargo run -- dry-run --mailbox you@example.com --minutes 10
+   .\letter-cli dry-run --mailbox you@example.com --minutes 10
    ```
 
    The report opens in the browser and renews itself every half minute until the run is over.
 6. Then read all of them. Ctrl+C stops early and still finishes the report:
 
    ```powershell
-   cargo run -- dry-run
+   .\letter-cli dry-run
    ```
 
 7. Look at three things: is a mail missing among the cases that needed you, does Unclear stay
    below 30 lines a day, and is any mailbox listed under "Not read".
 
-Use the build without `--release` here. A release build for Windows has no console, so it shows
-no progress and does not hear Ctrl+C; the report itself is the same.
+`letter-cli` is Letter for terminals: a Windows program is made either for windows or for the
+console. It takes the same commands. `letter dry-run` works too, but opens a console window of
+its own, and `letter-cli` without a command starts `letter`. Keep both in one folder.
+
+In the source, `cargo run -- dry-run` does the same.
 
 ## Shortcuts
 
@@ -159,6 +155,23 @@ On Linux with X11 the window library wakes 63 times a second to look for events,
 while nothing happens. That costs about 0 % of a processor and draws no frame, but it
 keeps a laptop from sleeping deeply. It is part of GPUI and cannot be switched off from
 here.
+
+## The program for Windows
+
+On Windows `cargo build --release` leaves `letter.exe` and `letter-cli.exe` in
+`target\release`. It needs the Windows SDK, which comes with the C++ workload, for its shader
+compiler.
+
+On Linux this makes the zip and its SHA-256 in `target`:
+
+```bash
+sudo apt-get install mingw-w64 nasm wine64 curl unzip zip
+rustup target add x86_64-pc-windows-gnu
+packaging/windows/build.sh
+```
+
+The script downloads Microsoft's shader compiler from NuGet and runs it in wine. Both programs
+import only DLLs that belong to Windows.
 
 ## Checks
 

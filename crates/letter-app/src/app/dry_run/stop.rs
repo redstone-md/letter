@@ -56,7 +56,22 @@ async fn ended_from_outside() {
     }
 }
 
-#[cfg(not(unix))]
+/// Windows ends the program five seconds after its console was closed, which
+/// is mostly enough for the report. The next run deletes what is left.
+#[cfg(windows)]
+async fn ended_from_outside() {
+    use tokio::signal::windows::{ctrl_close, ctrl_shutdown};
+
+    let (Ok(mut close), Ok(mut shutdown)) = (ctrl_close(), ctrl_shutdown()) else {
+        return std::future::pending().await;
+    };
+    tokio::select! {
+        _ = close.recv() => {}
+        _ = shutdown.recv() => {}
+    }
+}
+
+#[cfg(not(any(unix, windows)))]
 async fn ended_from_outside() {
     std::future::pending().await
 }

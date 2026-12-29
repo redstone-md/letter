@@ -1,0 +1,132 @@
+//! What is typed behind the name of the program, and which of the two
+//! programs answers.
+
+use std::{
+    env,
+    io::{IsTerminal, stdin},
+    path::PathBuf,
+    process::{self, ExitCode},
+};
+
+use clap::{Parser, Subcommand};
+use rust_i18n::t;
+use tracing_subscriber::EnvFilter;
+
+use crate::app;
+
+/// Set for a console that opened only for this command and closes with it.
+const OWN_CONSOLE: &str = "LETTER_OWN_CONSOLE";
+/// A Windows program with windows can neither write to the terminal that
+/// started it nor hear Ctrl+C there. Debug builds are console programs.
+const IS_MUTE: bool = cfg!(all(windows, not(debug_assertions)));
+
+/// A light desktop mail client.
+#[derive(Debug, Parser)]
+#[command(name = "letter", version, about)]
+struct Arguments {
+    /// Show sample mail. Nothing is read from or written to disk.
+    #[arg(long)]
+    demo: bool,
+    /// Start without a window, beside the clock only.
+    #[arg(long, conflicts_with = "demo")]
+    background: bool,
+    #[command(subcommand)]
+    command: Option<Command>,
+}
+
+#[derive(Debug, Subcommand)]
+enum Command {
+    /// Serve local mail, read-only, to an AI client over MCP.
+    Mcp,
+    /// Try the rules on your real mail and write a report. It only reads:
+    /// nothing is marked, moved or sent, and Letter's own data stays as it is.
+    DryRun(app::dry_run::Options),
+}
+
+impl Command {
+    fn run(&self) -> anyhow::Result<()> {
+        match self {
+            Self::Mcp => app::mcp::serve(),
+            Self::DryRun(options) => app::dry_run::run(options),
+        }
+    }
+}
+
+/// The program `letter`.
+pub fn window() -> ExitCode {
+    app::memory::prepare();
+    log_to_stderr();
+    let arguments = Arguments::try_parse();
+    // Help, mistakes and a dry run are for reading. MCP talks through pipes,
+    // which a program without a console has as well.
+    let is_for_reading = match &arguments {
+        Ok(arguments) => matches!(arguments.command, Some(Command::DryRun(_))),
+        Err(_) => true,
+    };
+    if IS_MUTE && is_for_reading {
+        match neighbour("letter-cli").and_then(|mut it| it.env(OWN_CONSOLE, "1").status()) {
+            Ok(status) if status.success() => return ExitCode::SUCCESS,
+            Ok(_) => return ExitCode::FAILURE,
+            // Without it a dry run still leaves its report.
+            Err(error) => tracing::error!(%error, "letter-cli does not start"),
+        }
+    }
+    let arguments = arguments.unwrap_or_else(|error| error.exit());
+    told(match arguments.command {
+        Some(command) => command.run(),
+        None if arguments.demo => app::launch::run_demo(),
+        None => app::launch::run(arguments.background),
+    })
+}
+
+/// The program `letter-cli`.
+pub fn console() -> ExitCode {
+    app::memory::prepare();
+    log_to_stderr();
+    let code = match Arguments::try_parse() {
+        Ok(Arguments {
+            command: Some(command),
+            ..
+        }) => told(command.run()),
+        // Only the other program has a window.
+        Ok(_) => told(neighbour("letter").and_then(|mut it| it.spawn()).map(drop)),
+        Err(error) => {
+            // A closed output is no error.
+            let _closed = error.print();
+            ExitCode::from(u8::try_from(error.exit_code()).unwrap_or(1))
+        }
+    };
+    if env::var_os(OWN_CONSOLE).is_some() && stdin().is_terminal() {
+        eprintln!("\n{}", t!("dry_run.console.close"));
+        let _closed = stdin().read_line(&mut String::new());
+    }
+    code
+}
+
+/// The other program, which lies in the same folder, with the same arguments.
+fn neighbour(name: &str) -> std::io::Result<process::Command> {
+    let program: PathBuf =
+        env::current_exe()?.with_file_name(format!("{name}{}", env::consts::EXE_SUFFIX));
+    let mut command = process::Command::new(program);
+    command.args(env::args_os().skip(1));
+    Ok(command)
+}
+
+/// Standard output belongs to the MCP protocol, so logs go to stderr.
+fn log_to_stderr() {
+    let filter = EnvFilter::try_from_env("LETTER_LOG").unwrap_or_else(|_| "warn".into());
+    tracing_subscriber::fmt()
+        .with_env_filter(filter)
+        .with_writer(std::io::stderr)
+        .init();
+}
+
+fn told<E: Into<anyhow::Error>>(result: Result<(), E>) -> ExitCode {
+    match result.map_err(Into::into) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("Error: {error:?}");
+            ExitCode::FAILURE
+        }
+    }
+}

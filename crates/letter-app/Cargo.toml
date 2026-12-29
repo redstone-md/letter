@@ -10,6 +10,10 @@ publish.workspace = true
 name = "letter"
 path = "src/main.rs"
 
+[[bin]]
+name = "letter-cli"
+path = "src/bin/letter-cli.rs"
+
 [lints]
 workspace = true
 
@@ -59,6 +63,10 @@ notify-rust.workspace = true
 tauri-winrt-notification.workspace = true
 windows-registry.workspace = true
 windows.workspace = true
+
+[build-dependencies]
+anyhow.workspace = true
+winresource.workspace = true
 
 [dev-dependencies]
 gpui = { workspace = true, features = ["test-support"] }

@@ -2,8 +2,10 @@
 
 use std::{
     fs, io,
-    path::{Path, PathBuf},
+    path::{self, Path, PathBuf},
     process::{Command, Stdio},
+    thread,
+    time::Duration,
 };
 
 use chrono::Local;
@@ -15,7 +17,8 @@ pub struct Output(PathBuf);
 impl Output {
     pub fn new(chosen: Option<PathBuf>) -> Self {
         let folder = match chosen {
-            Some(file) if !file.is_dir() => return Self(file),
+            // The file manager of Windows opens only a full path.
+            Some(file) if !file.is_dir() => return Self(path::absolute(&file).unwrap_or(file)),
             Some(folder) => folder,
             None => AppPaths::downloads_dir(),
         };
@@ -36,7 +39,7 @@ impl Output {
         // Added, so that it is no file of the user with another ending.
         next.push(".part");
         fs::write(&next, page)?;
-        fs::rename(&next, &self.0)
+        replace(next.as_ref(), &self.0)
     }
 
     /// Shows the report in the browser. Without one, the path was told.
@@ -60,6 +63,19 @@ impl Output {
             .spawn();
         if let Err(error) = opened {
             tracing::debug!(%error, "the report was not opened");
+        }
+    }
+}
+
+/// On Windows a file cannot be replaced while a browser or a virus scanner
+/// reads it. The last report of a long run must not fail because of that.
+fn replace(from: &Path, to: &Path) -> io::Result<()> {
+    let mut attempts = if cfg!(windows) { 30 } else { 1 };
+    loop {
+        attempts -= 1;
+        match fs::rename(from, to) {
+            Err(_) if attempts > 0 => thread::sleep(Duration::from_millis(100)),
+            done => return done,
         }
     }
 }

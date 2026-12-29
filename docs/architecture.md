@@ -59,6 +59,7 @@ src/
 │   ├── dry_run/ # the read-only run over real mail and its report
 │   ├── presence/ # alerts, tray, one instance, start with the computer
 │   └── triage/ # rules over both stores: intake, repair, decisions, undo
+├── entrance.rs # the command line of letter and letter-cli
 ├── session/    # Session, the state every view observes, and its operations
 ├── workspace/  # window layout, folder and account tree, shortcuts, notices
 ├── attention/  # Now, Unclear, Later, the reasons and the sheets

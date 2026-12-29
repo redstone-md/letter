@@ -179,3 +179,4 @@ dry_run:
     no_mailboxes: "Letter has no mailboxes yet. Add one in Letter first."
     busy: "Another dry run is going on."
     unknown_mailbox: "Letter does not have the mailbox %{address}."
+    close: "Press Enter to close this window."

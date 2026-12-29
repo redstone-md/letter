@@ -46,4 +46,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   disk is full.
 - The status line says how much old mail is still judged again.
 - `letter dry-run` tries the rules on your real mail, read-only, and writes a report.
+- A program for Windows that needs no installation: `letter.exe`, and `letter-cli.exe`, which
+  shows the progress of a dry run in PowerShell and hears Ctrl+C.
 - Demo with sample mail, `letter --demo`.

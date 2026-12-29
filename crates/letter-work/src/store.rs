@@ -96,7 +96,7 @@ impl WorkStore {
     pub(crate) fn open_file(path: &Path, copies: &Copies) -> Result<Opened, WorkError> {
         // The window and the server for other programs start together. Two
         // that go back to a copy at once would take each other's file away.
-        let turn = DataFile::new(path).turn()?;
+        let _turn = DataFile::new(path).turn()?;
         let open = || Self::connect(path, copies);
         let has_data = fs::metadata(path).is_ok_and(|file| file.len() > 0);
         let is_lost = !has_data && !copies.newest_first()?.is_empty();
@@ -114,7 +114,6 @@ impl WorkStore {
                 (opened, Some(recovery))
             }
         };
-        turn.unlock()?;
         Ok(Opened {
             connection,
             needed,

@@ -179,3 +179,4 @@ dry_run:
     no_mailboxes: "В Letter пока нет ящиков. Сначала подключите ящик в Letter."
     busy: "Другой пробный прогон ещё идёт."
     unknown_mailbox: "В Letter нет ящика %{address}."
+    close: "Нажмите Enter, чтобы закрыть это окно."
