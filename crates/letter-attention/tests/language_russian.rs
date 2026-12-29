@@ -125,3 +125,23 @@ fn a_ukrainian_hour_stays_an_hour() {
         "Ваш сервер буде вимкнено через 5 год, якщо ви не надасте відповідь на це звернення.";
     assert_eq!(days(text), ["12-28"]);
 }
+
+#[test]
+fn what_the_reader_has_to_do_is_a_demand_with_any_verb() {
+    for text in [
+        "Вы должны найти замену до понедельника.",
+        "Вы должны прийти в понедельник.",
+    ] {
+        let facts = read(plain("Смена", text));
+        assert!(has(&facts, &What::Demand), "{text}: {facts:?}");
+        assert_eq!(days(text).len(), 1, "{text}");
+    }
+    for text in [
+        "Вы не должны ничего делать.",
+        "Мы должны найти замену сами.",
+        "Вам не нужно приходить в понедельник.",
+    ] {
+        let facts = read(plain("Смена", text));
+        assert!(!has(&facts, &What::Demand), "{text}: {facts:?}");
+    }
+}
