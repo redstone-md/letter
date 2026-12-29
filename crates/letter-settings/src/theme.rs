@@ -91,7 +91,8 @@ pub struct Theme {
 }
 
 impl Theme {
-    fn parse(id: &str, text: &str) -> Result<Self, toml::de::Error> {
+    /// Reads the text of a theme file.
+    pub fn parse(id: &str, text: &str) -> Result<Self, toml::de::Error> {
         toml::from_str::<Self>(text).map(|theme| Self {
             id: id.to_owned(),
             ..theme

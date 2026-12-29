@@ -1,5 +1,6 @@
 //! User preferences and themes, both plain TOML the user can edit.
 
+mod data;
 mod notifications;
 mod programs;
 mod reading;
@@ -8,6 +9,7 @@ mod settings;
 mod start;
 mod theme;
 
+pub use data::DataSettings;
 pub use notifications::{ClockTime, InvalidClockTime, NotificationSettings, QuietHours};
 pub use programs::ProgramSettings;
 pub use reading::ReadingSettings;
