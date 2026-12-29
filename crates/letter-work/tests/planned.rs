@@ -109,7 +109,7 @@ fn a_planned_letter_that_is_hours_late_asks() {
 
     // The user gives it another time, then sends it at once.
     store
-        .reschedule(id, at(400), Some(plan(400)), Some(b"new"))
+        .reschedule(id, at(400), Some(plan(400)), Some(b"new"), false)
         .expect("another time");
     let kept = store.outgoing(id).expect("read").expect("an entry");
     assert_eq!(

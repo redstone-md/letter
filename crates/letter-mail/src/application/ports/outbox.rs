@@ -58,18 +58,24 @@ pub trait OutboxLog: Send + Sync {
     /// A `Held` one gets the new moment. What is being sent or was sent stays.
     /// A plan for later is dropped.
     fn release(&self, id: OutgoingId, send_after: DateTime<Utc>) -> Result<(), PortError> {
-        self.reschedule(id, send_after, None, None)
+        self.reschedule(id, send_after, None, None, true).map(drop)
     }
 
-    /// The same with a plan, and with a source that bears another date. `raw` is
-    /// only for a message that cannot have arrived.
+    /// The same with a plan, and with a source that bears another date. False
+    /// when nothing changed: the message is being sent or was sent, or it is
+    /// `Unclear` and the user did not say that it `may_repeat`. State and moment
+    /// change together, so a message that goes out meanwhile is not touched.
+    ///
+    /// An `Unclear` message keeps its source whatever `raw` says: it may have
+    /// arrived, and a second one has to be the same.
     fn reschedule(
         &self,
         id: OutgoingId,
         send_after: DateTime<Utc>,
         plan: Option<SendPlan>,
         raw: Option<&[u8]>,
-    ) -> Result<(), PortError>;
+        may_repeat: bool,
+    ) -> Result<bool, PortError>;
 
     /// Called once at the start, by the process that owns the outbox. `Sending`
     /// becomes `Unclear`, and `Held` when it did not `depart`. `Held` becomes `Asking` when Letter was closed during

@@ -184,15 +184,36 @@ impl PostRoom {
 
     /// The user wants the message to go out from this moment on: "Send now",
     /// "Try again", and "Send again, it may arrive twice". It keeps its
-    /// Message-ID. A plan for later is dropped.
+    /// Message-ID. A plan for later is dropped. What is being sent or was sent
+    /// stays as it is.
     pub fn release(&self, id: OutgoingId, send_after: DateTime<Utc>) -> Result<(), MailError> {
-        self.reschedule(id, send_after, None)
+        self.reschedule(id, send_after, None, true).map(drop)
     }
 
     /// Gives a message that has not gone out another moment, also one that was
     /// too late and waits for a word of the user.
+    ///
+    /// `TooLate` when it is being sent or was sent, `MayHaveArrived` when nobody
+    /// knows: ask the user first, then call `plan_again`.
     pub fn plan(&self, id: OutgoingId, plan: SendPlan) -> Result<(), MailError> {
-        self.reschedule(id, plan.at, Some(plan))
+        self.move_to(id, plan, false)
+    }
+
+    /// `plan` for a message that may have arrived, once the user said that it
+    /// may arrive twice.
+    pub fn plan_again(&self, id: OutgoingId, plan: SendPlan) -> Result<(), MailError> {
+        self.move_to(id, plan, true)
+    }
+
+    fn move_to(&self, id: OutgoingId, plan: SendPlan, may_repeat: bool) -> Result<(), MailError> {
+        if self.reschedule(id, plan.at, Some(plan), may_repeat)? {
+            return Ok(());
+        }
+        let state = self.log.outgoing(id)?.map(|kept| kept.state);
+        Err(match state {
+            Some(OutgoingState::Unclear) => MailError::MayHaveArrived(id),
+            _ => MailError::TooLate(id),
+        })
     }
 
     fn reschedule(
@@ -200,7 +221,8 @@ impl PostRoom {
         id: OutgoingId,
         send_after: DateTime<Utc>,
         plan: Option<SendPlan>,
-    ) -> Result<(), MailError> {
+        may_repeat: bool,
+    ) -> Result<bool, MailError> {
         self.endings.write(self.log.as_ref(), None)?;
         // Its date is the one at which it goes out. A message that may have
         // arrived stays the same to the last byte.
@@ -209,7 +231,8 @@ impl PostRoom {
                 || matches!(kept.result, Some(SendResult::Unclear { .. }));
             (!is_doubted).then(|| redated(&kept.content.mail.raw, send_after))
         });
-        Ok(self.log.reschedule(id, send_after, plan, raw.as_deref())?)
+        let raw = raw.as_deref();
+        Ok(self.log.reschedule(id, send_after, plan, raw, may_repeat)?)
     }
 
     /// Call it once at the start, before the first `run`. Returns the messages

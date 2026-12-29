@@ -123,25 +123,29 @@ impl OutboxLog for WorkStore {
         send_after: DateTime<Utc>,
         plan: Option<SendPlan>,
         raw: Option<&[u8]>,
-    ) -> Result<(), PortError> {
+        may_repeat: bool,
+    ) -> Result<bool, PortError> {
         self.write(|work| {
-            work.execute(
+            let changed = work.execute(
                 "UPDATE outbox SET state = 'held', send_after = ?2, planned_at = ?3,
-                     planned_zone = ?4, raw = COALESCE(?5, raw), ended_at = NULL
-                 WHERE id = ?1 AND state NOT IN ('sending', 'sent')",
+                     planned_zone = ?4, ended_at = NULL,
+                     raw = CASE state WHEN 'unclear' THEN raw ELSE COALESCE(?5, raw) END
+                 WHERE id = ?1 AND state NOT IN ('sending', 'sent')
+                     AND (?6 OR state <> 'unclear')",
                 params![
                     id.0,
                     Time(send_after),
                     plan.map(|plan| Time(plan.at)),
                     plan.map(|plan| plan.time_zone.name()),
                     raw,
+                    may_repeat,
                 ],
             )?;
             let is_known = work
                 .prepare_cached("SELECT 1 FROM outbox WHERE id = ?1")?
                 .exists([id.0])?;
             if is_known {
-                return Ok(());
+                return Ok(changed > 0);
             }
             Err(WorkError::NotFound(format!("outgoing message {}", id.0)))
         })

@@ -10,7 +10,7 @@ use std::sync::Arc;
 use chrono::{DateTime, TimeDelta, Utc};
 use chrono_tz::Europe::Prague;
 use letter_accounts::{Account, Endpoint, Security};
-use letter_mail::{MailStore, OutgoingState, PostRoom, SendPlan};
+use letter_mail::{MailError, MailStore, OutgoingState, PostRoom, SendPlan};
 use letter_work::WorkStore;
 
 use post::{at_once, credentials, draft, entry};
@@ -77,9 +77,15 @@ async fn a_letter_for_later_waits_bears_its_time_and_can_be_moved() {
     // It may have arrived, so the second one is the same.
     server.answer(END, "250 taken");
     let soon = Utc::now() - TimeDelta::minutes(5);
-    room.plan(id, plan(soon)).expect("another time");
+    let refused = room.plan(id, plan(soon));
+    assert!(matches!(refused, Err(MailError::MayHaveArrived(doubted)) if doubted == id));
+    run().await;
+    assert_eq!(server.taken().len(), 1, "not without a word of the user");
+    room.plan_again(id, plan(soon)).expect("another time");
     run().await;
     let taken = server.taken();
     assert_eq!(taken[0].text, taken[1].text);
     assert_eq!(entry(&log, id).state, OutgoingState::Sent);
+    let refused = room.plan_again(id, plan(friday));
+    assert!(matches!(refused, Err(MailError::TooLate(sent)) if sent == id));
 }
