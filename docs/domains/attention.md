@@ -127,6 +127,10 @@ If a server checks nobody, the route of earlier mail has to do, or
 - The first mail of a case with a ticket number, a thread or both is joined by later ones, also
   from another of your mailboxes.
 
+A letter that waits for an answer has an end chosen while it is written. If the letter
+leaves after that end, because it was planned or there was no network,
+`wait_after_sending` counts the working days again from the moment it left.
+
 ## Decisions and their reach
 
 The bar at the bottom names the reach of each decision and takes it back.
