@@ -102,6 +102,22 @@ fn a_closed_case_of_the_notice_comes_back() {
     assert!(!desk.settle(70, case), "it holds a loss as well");
 }
 
+/// The notice is judged again after its case was opened.
+#[test]
+fn an_undecided_text_keeps_no_case_open() {
+    let desk = Desk::new();
+    desk.hear(&Notice::attack(0, "192.0.2.14"));
+    let mut pattern = desk.check(61).remove(0);
+    pattern.content.reasons.push(Reason {
+        rule: Rule::NewText,
+        value: ReasonValue::Undecided { times: 31 },
+        source: None,
+    });
+    let case = desk.tell(61, &pattern);
+    assert_eq!(desk.hear(&Notice::calm(70, "192.0.2.14")), Some(case));
+    assert!(desk.settle(70, case));
+}
+
 /// The date that a sender writes may lie years ahead.
 #[test]
 fn an_end_without_an_arrival_ends_nothing() {

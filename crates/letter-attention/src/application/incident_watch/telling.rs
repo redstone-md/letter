@@ -7,7 +7,7 @@ use crate::{
         alert::AlertRequest,
         case::{CaseChange, CaseId, CaseState, CaseUpdate, ClosedBy},
         incident::{Broken, Raised},
-        reason::Rule,
+        reason::{Reason, ReasonValue, Rule},
     },
     ports::{alerts::AlertBook, ledger::Ledger},
 };
@@ -83,8 +83,12 @@ impl IncidentWatch {
         if known.state == CaseState::Done {
             return Ok(true);
         }
-        let mut reasons = known.content.reasons.iter();
-        if known.content.due.is_some() || !reasons.all(|it| it.rule == Rule::BrokenPattern) {
+        // That the text waits for a decision asks for nothing by itself.
+        let holds_no_demand = |reason: &Reason| {
+            reason.rule == Rule::BrokenPattern
+                || matches!(reason.value, ReasonValue::Undecided { .. })
+        };
+        if known.content.due.is_some() || !known.content.reasons.iter().all(holds_no_demand) {
             return Ok(false);
         }
         ledger.set_state(case, CaseState::Done, ClosedBy::Them, at)?;
