@@ -176,8 +176,8 @@ pub fn in_row(notes: Vec<String>, reasons: &[Reason], subject: &str) -> Vec<Stri
         let quotes = reasons.iter().filter(move |reason| reason.rule == rule);
         distinct(quotes, subject).into_iter().next()
     };
-    let words = by_rule(Rule::Loss).or_else(|| by_rule(Rule::DateAndRequest));
-    let words = words.map(quote);
+    let words = [Rule::Loss, Rule::DateAndRequest, Rule::NotUnderstood];
+    let words = words.into_iter().find_map(by_rule).map(quote);
     let facts = reasons
         .iter()
         .filter(|reason| !matches!(reason.value, ReasonValue::Quote(_)))

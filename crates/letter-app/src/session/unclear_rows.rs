@@ -30,7 +30,7 @@ impl Unclear {
 
     /// Those of them whose sender is not confirmed.
     pub fn unconfirmed(&self) -> u64 {
-        self.count(|row| row.is_pressing() && !row.is_confirmed())
+        self.count(|row| row.is_pressing() && row.is_doubted())
     }
 
     fn count(&self, is_meant: impl Fn(&UnclearRow) -> bool) -> u64 {
@@ -58,11 +58,25 @@ impl UnclearRow {
         reasons.any(|reason| matches!(reason.rule, Rule::Loss | Rule::DateAndRequest))
     }
 
-    /// Nothing is known against its sender.
+    /// What a sender that matters writes for the first time, such as a warning
+    /// of a machine of the user. Many of those are never confirmed.
+    pub fn is_news_of_known(&self) -> bool {
+        let has = |value: &ReasonValue| self.reasons.iter().any(|it| it.value == *value);
+        let is_new =
+            |it: &Reason| it.rule == Rule::NewText && it.value == ReasonValue::NeverSentBefore;
+        self.reasons.iter().any(is_new) && !has(&ReasonValue::SenderContradicted)
+    }
+
+    /// Nothing is known against its sender, and it is no advertisement.
     pub fn is_confirmed(&self) -> bool {
+        let is_bulk = |it: &Reason| it.value == ReasonValue::UrgentBulk;
+        !self.reasons.is_empty() && !self.is_doubted() && !self.reasons.iter().any(is_bulk)
+    }
+
+    fn is_doubted(&self) -> bool {
         use ReasonValue::{SenderContradicted, SenderNotConfirmed};
         let is_doubt = |it: &Reason| matches!(it.value, SenderNotConfirmed | SenderContradicted);
-        !self.reasons.is_empty() && !self.reasons.iter().any(is_doubt)
+        self.reasons.iter().any(is_doubt)
     }
 
     /// It asks, quotes something worth a look or is the first of its kind from

@@ -13,13 +13,16 @@ use crate::domain::error::MailError;
 const SCHEMA: &str = include_str!("schema.sql");
 const TRIGGERS: &str = include_str!("triggers.sql");
 const SCHEMA_VERSION: i64 = 9;
-/// The cache is the largest part of the memory that a store holds.
+/// The cache is the largest part of the memory that a store holds. The log grows
+/// to 32 MB before it is written into the file, so that a page which changes
+/// again and again is written there once.
 const SETTINGS: &str = "
     PRAGMA synchronous = NORMAL;
     PRAGMA foreign_keys = ON;
     PRAGMA busy_timeout = 5000;
     PRAGMA cache_size = -16000;
     PRAGMA temp_store = MEMORY;
+    PRAGMA wal_autocheckpoint = 4000;
     PRAGMA journal_size_limit = 67108864;";
 
 /// A damaged file is kept under this ending, the last one only.

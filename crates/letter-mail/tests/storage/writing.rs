@@ -1,8 +1,8 @@
 //! What the store knows for somebody who writes, and mail set aside as spam.
 
 use crate::mailbox::{Mailbox, OWNER, mail};
-use letter_core::Place;
-use letter_mail::{Address, FolderRole, MailScope};
+use letter_core::{FactRecord, Place};
+use letter_mail::{Address, AnalysisRecord, FolderRole, MailScope};
 
 #[test]
 fn people_the_user_wrote_to_come_first_with_the_address_that_was_used() {
@@ -65,4 +65,38 @@ fn spam_lists_the_folder_of_the_server_and_what_letter_set_aside() {
         [set_aside, on_server]
     );
     assert_eq!(list.len(), 2);
+}
+
+/// The second judgement of most mail says the same again. For 67,000 mails that
+/// was several gigabytes of writing.
+#[test]
+fn the_same_judgement_is_not_written_twice() {
+    let mailbox = Mailbox::new();
+    let inbox = mailbox.folder(FolderRole::Inbox);
+    let id = mailbox.receive(inbox, 1, &mail("invoice", 1, "Paid"));
+    let id = id.expect("a message");
+    let mut record = AnalysisRecord {
+        place: Place::Unclear,
+        rule_version: 2,
+        records: vec![FactRecord {
+            kind: "kind".into(),
+            value: "value".into(),
+            source: None,
+        }],
+    };
+    let store = &mailbox.store;
+    let save = |record: &AnalysisRecord| {
+        store.save_analysis(id, record).expect("saved");
+        store.change_mark().expect("a mark")
+    };
+    let first = save(&record);
+    assert_eq!(save(&record), first);
+
+    record.records[0].value = "another".into();
+    assert_ne!(save(&record), first);
+    assert_eq!(store.facts(id).ok(), Some(record.records.clone()));
+    let second = store.change_mark().expect("a mark");
+    record.place = Place::Ordinary;
+    assert_ne!(save(&record), second);
+    assert_eq!(store.place_of(id).ok(), Some(Place::Ordinary));
 }

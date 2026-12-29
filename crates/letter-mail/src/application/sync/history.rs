@@ -192,7 +192,7 @@ impl History {
         };
         let size = match depth {
             Depth::Headers => 200,
-            Depth::Text => 50,
+            Depth::Text => 100,
             Depth::Body => BODIES,
         };
         let start = task.uids.len().saturating_sub(size);

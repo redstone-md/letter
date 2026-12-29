@@ -99,17 +99,7 @@ impl MailStore {
     /// The stored facts and reasons, in the order they were given. Any copy of
     /// the message answers for all.
     pub fn facts(&self, id: MessageId) -> Result<Vec<FactRecord>, MailError> {
-        let connection = self.reader();
-        let mut statement = connection.prepare_cached(
-            "SELECT kind, value, part, range_start, range_end FROM facts WHERE message IN (
-                 SELECT id FROM messages
-                 WHERE (account, stamp) = (SELECT account, stamp FROM messages WHERE id = ?1))
-             ORDER BY position",
-        )?;
-        let facts = statement
-            .query_map([id.0], fact)?
-            .collect::<Result<_, _>>()?;
-        Ok(facts)
+        facts_of_one(&self.reader(), id)
     }
 }
 
@@ -127,6 +117,9 @@ fn save(
         .exists(params![id.0, stage.code()])?;
     if was_overtaken {
         return Ok(false);
+    }
+    if says_the_same(connection, id, record)? {
+        return Ok(true);
     }
     let changed = connection
         .prepare_cached(
@@ -169,6 +162,44 @@ fn save(
         }
     }
     Ok(true)
+}
+
+/// Whether all of this is stored already. Most mail is judged twice, and
+/// writing the same again would wear the disk for nothing.
+fn says_the_same(
+    connection: &Connection,
+    id: MessageId,
+    record: &AnalysisRecord,
+) -> Result<bool, MailError> {
+    let stands = connection
+        .prepare_cached(
+            "SELECT MIN(place = ?2 AND rule_version = ?3 AND analysis = ?4) FROM messages
+             WHERE (account, stamp) = (SELECT account, stamp FROM messages WHERE id = ?1)",
+        )?
+        .query_row(
+            params![
+                id.0,
+                record.place.code(),
+                record.rule_version,
+                AnalysisState::Done.code()
+            ],
+            |row| row.get::<_, Option<bool>>(0),
+        )?;
+    Ok(stands == Some(true) && facts_of_one(connection, id)? == record.records)
+}
+
+/// Any copy of the message answers for all.
+fn facts_of_one(connection: &Connection, id: MessageId) -> Result<Vec<FactRecord>, MailError> {
+    let mut statement = connection.prepare_cached(
+        "SELECT kind, value, part, range_start, range_end FROM facts WHERE message IN (
+             SELECT id FROM messages
+             WHERE (account, stamp) = (SELECT account, stamp FROM messages WHERE id = ?1))
+         ORDER BY position",
+    )?;
+    let facts = statement
+        .query_map([id.0], fact)?
+        .collect::<Result<_, _>>()?;
+    Ok(facts)
 }
 
 fn fact(row: &Row<'_>) -> rusqlite::Result<FactRecord> {

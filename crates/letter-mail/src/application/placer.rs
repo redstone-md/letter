@@ -16,8 +16,8 @@ use crate::{
 };
 
 /// Messages whose analyses are stored at once. Whoever waits for his turn waits
-/// for so many.
-const TOGETHER: usize = 25;
+/// for so many, but each group writes the same pages of the files again.
+const TOGETHER: usize = 100;
 
 /// A message that was just stored.
 pub(crate) struct Fresh {

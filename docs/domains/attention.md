@@ -40,6 +40,7 @@ The first step that has an answer wins.
 7. Ordinary mail: everything was read, in a language that Letter knows, and it is an answer
    without a question, mail of a person you write to, a newsletter that asks for nothing, or a
    confirmed notice of a known organisation that never writes about servers or domains.
+   A text that it sends for the first time stays in Unclear unless it is a mere receipt.
 8. Everything else is Unclear.
 
 The result depends only on the message, your decisions, the version of the rules and the
@@ -66,6 +67,9 @@ update, 90 days back.
 - Capitals, red banners and "importance" headers have no weight.
 - A newsletter with urgent words opens no case by them alone. It stands in Unclear on one line
   with others like it.
+- Unclear lists first what a confirmed sender calls urgent, and warnings that a known service
+  or a machine of yours sends for the first time. Dates of senders that nobody confirmed come
+  after them. The same notice sent again is one line.
 - Every reason is a sentence of the mail or a fact that can be counted. **W** shows all of them.
 
 ## Who sent it

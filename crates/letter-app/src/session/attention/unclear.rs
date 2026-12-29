@@ -163,24 +163,25 @@ impl BoardReader {
     }
 }
 
-/// Dates ahead that a confirmed sender names, the nearest first, then those of
-/// others; what a confirmed sender calls urgent or says for the first time;
-/// other urgent mail of these days; what was urgent before; the rest. Forgers
-/// write of urgent things every day, so their mail stands behind. Among each
-/// other the newest stay first.
+/// First a confirmed sender, and the news of one that matters: dates ahead, the
+/// nearest first, then what is urgent. Then the dates of others, what a
+/// confirmed sender says for the first time, other urgent mail of these days,
+/// what was urgent before, and the rest. Forgers write of urgent things every
+/// day, so their mail stands behind. Among each other the newest stay first.
 fn rank(entry: &UnclearEntry, now: DateTime<Utc>) -> (u8, Option<DateTime<Utc>>) {
     let is_confirmed = entry.rows.iter().any(UnclearRow::is_confirmed);
+    let is_trusted = is_confirmed || entry.rows.iter().any(UnclearRow::is_news_of_known);
     let is_pressing = entry.is_pressing();
     let dates = entry.rows.iter().filter_map(|row| row.due);
     if let Some(next) = dates.filter(|due| *due > now).min()
         && (is_confirmed || is_pressing)
     {
-        return (if is_confirmed { 0 } else { 1 }, Some(next));
+        return (if is_trusted { 0 } else { 2 }, Some(next));
     }
     let is_recent = entry.rows.iter().any(|row| now - row.at <= RECENT);
     let is_new = is_confirmed && entry.rows.iter().any(UnclearRow::says_something_new);
     let rank = match (is_pressing, is_recent) {
-        (true, true) if is_confirmed => 2,
+        (true, true) if is_trusted => 1,
         (false, true) if is_new && entry.group.is_none() => 3,
         (true, true) => 4,
         (true, false) => 5,
@@ -253,6 +254,13 @@ mod tests {
         use ReasonValue::{AsksQuestion, FirstMail, NeverSentBefore, SenderNotConfirmed};
         let registrar = entry(Some(3), &[(Rule::NotUnderstood, NeverSentBefore)]);
         let host = entry(None, &[(Rule::NewText, NeverSentBefore)]);
+        let own_machine = entry(
+            None,
+            &[
+                (Rule::Loss, SenderNotConfirmed),
+                (Rule::NewText, NeverSentBefore),
+            ],
+        );
         let person = entry(None, &[(Rule::NotUnderstood, AsksQuestion)]);
         let forger = [(Rule::Loss, SenderNotConfirmed)];
         let dated = entry(Some(1), &forger);
@@ -260,7 +268,7 @@ mod tests {
         let greeting = entry(None, &[(Rule::Sender, FirstMail)]);
 
         let rank = |entry: &UnclearEntry| rank(entry, DateTime::UNIX_EPOCH);
-        let ranks = [&registrar, &dated, &host, &undated, &greeting].map(rank);
+        let ranks = [&registrar, &own_machine, &dated, &host, &undated, &greeting].map(rank);
         assert!(ranks.is_sorted(), "{ranks:?}");
         assert!(ranks.windows(2).all(|pair| pair[0] != pair[1]));
         assert_eq!(rank(&person), rank(&host));

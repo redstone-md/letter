@@ -48,6 +48,12 @@ impl Observations<'_> {
         if known.is_some() {
             self.move_in_time(id, seen)?;
         }
+        // Most mail is judged twice and says the same again.
+        texts.sort_unstable();
+        texts.dedup_by_key(|(text, _)| *text);
+        if known.as_ref().is_some_and(|known| known.texts > 0) && self.observed(id)? == texts {
+            texts.clear();
+        }
         if !texts.is_empty() {
             self.0
                 .prepare_cached("DELETE FROM observed_texts WHERE observation = ?1")?
@@ -101,6 +107,15 @@ impl Observations<'_> {
             .optional()?)
     }
 
+    /// The texts of a recorded message with their completeness, in order.
+    fn observed(&self, id: i64) -> Result<Vec<(i64, bool)>, WorkError> {
+        let mut statement = self.0.prepare_cached(
+            "SELECT text, is_complete FROM observed_texts WHERE observation = ?1 ORDER BY text",
+        )?;
+        let texts = statement.query_map([id], |row| Ok((row.get(0)?, row.get(1)?)))?;
+        Ok(texts.collect::<Result<_, _>>()?)
+    }
+
     fn adds_texts(&self, known: Option<&Known>, prints: &[TextPrint]) -> bool {
         let is_complete = prints.iter().any(|print| print.is_complete);
         !prints.is_empty()
@@ -118,7 +133,7 @@ impl Observations<'_> {
                 names.find_or_add(&PartyName::address(&seen.address))?,
             ))
         };
-        Ok(self
+        let saved = self
             .0
             .prepare_cached(
                 "INSERT INTO observations(message, at, origin, party, address, is_proven, hop,
@@ -130,6 +145,11 @@ impl Observations<'_> {
                      hop = COALESCE(excluded.hop, hop),
                      is_infrastructure = MAX(is_infrastructure, excluded.is_infrastructure),
                      names_mine = MAX(names_mine, excluded.names_mine)
+                 WHERE (at, origin, party, address, is_proven, hop, is_infrastructure, names_mine)
+                     IS NOT (excluded.at, excluded.origin, excluded.party, excluded.address,
+                         MAX(is_proven, excluded.is_proven), COALESCE(excluded.hop, hop),
+                         MAX(is_infrastructure, excluded.is_infrastructure),
+                         MAX(names_mine, excluded.names_mine))
                  RETURNING id",
             )?
             .query_row(
@@ -147,7 +167,16 @@ impl Observations<'_> {
                     seen.names_mine,
                 ],
                 |row| row.get(0),
-            )?)
+            )
+            .optional()?;
+        match saved {
+            Some(id) => Ok(id),
+            // It stands there already, word for word.
+            None => Ok(self
+                .0
+                .prepare_cached("SELECT id FROM observations WHERE message = ?1")?
+                .query_row([seen.key.to_string()], |row| row.get(0))?),
+        }
     }
 
     /// The date of a message may become exact with a further reading.

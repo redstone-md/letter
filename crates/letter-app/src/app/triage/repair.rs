@@ -14,9 +14,6 @@ use super::{Fault, affected::Affected};
 
 /// Messages that are handled before others get a turn.
 const BATCH: usize = 200;
-/// Messages that are judged between two looks at what else is wanted. The user
-/// must not notice it when he decides meanwhile.
-const STEP: usize = 25;
 /// Judging a message may touch others. A chain that does not end by itself
 /// goes on at the next call.
 const MOST_ROUNDS: usize = 50;
@@ -100,7 +97,7 @@ impl Repair {
     /// `settle` for a few messages, so that whoever waits gets a turn. Asks for
     /// another round when more is left.
     pub fn settle_some(&self) -> Result<usize, Fault> {
-        let judged = self.judge_some(STEP)?;
+        let judged = self.judge_some(self.affected.step())?;
         self.affected.remind();
         Ok(judged)
     }

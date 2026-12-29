@@ -14,14 +14,22 @@ read only the store, so they work offline.
 - Gmail's All Mail is read as well: mail that a filter kept out of the inbox is
   only there. Starred and Important repeat others and are skipped. Copies of a
   message share its place, which the copy that was read furthest decides.
+- An analysis that says the same as before is not written again, and old mail is
+  stored in groups. The first reading of 64,000 invented mails (255 MB) still writes
+  about 7 GB to the disk for 415 MB of files: each mail is stored in steps and judged
+  twice.
+- That reading takes ten minutes on four busy cores, and judging again another ten. Letter
+  needs up to 390 MB of memory meanwhile, about 300 MB afterwards and about 245 MB after its
+  next start, all without a graphics card. Then 85 MB of it draw the window.
 
 ## Synchronisation
 
 `AccountSync` runs for each account and never ends by itself.
 
 - **Connections.** One watches the inbox (IDLE), one reads folders when they are
-  due, one reads history and closes afterwards. After "too many connections" a
-  single one does all of it in turn. New mail of another folder gives way to the
+  due, one reads history and closes afterwards. After "too many connections", or
+  when the server just closes every second one, a single one does all of it in
+  turn, and the state of the mailbox says so. New mail of another folder gives way to the
   inbox after each batch.
 - **History.** Everything on the server is read, newest first: recent and unread
   mail with its text, the rest by headers and then in excerpts. There is no saved
@@ -30,6 +38,8 @@ read only the store, so they work offline.
 - **Messages that cannot be read.** One such message does not stop the others.
   New mail arrives at least with its headers, or as an empty entry in Unclear
   that the message replaces later. Old mail is tried again after a day.
+- **Read.** A mailbox counts as read when its mail is here, not when the list of it
+  is. A folder of which nothing could be read keeps it from being called ready.
 - **Alerts.** Only mail that arrives after the first pass over a folder counts as
   new. A folder that the server renumbered is emptied, read again and history
   again. Nothing is changed or downloaded by a number from before. A new message
@@ -149,7 +159,7 @@ What changes on the server:
 | Open a mail | It and the unread mail of its conversation are marked as read (`\Seen`). A mail that is passed with the keys in the split layout only after 1.5 s |
 | Open a chat | Only mail that stood on the screen for 1.5 s is marked as read |
 | Star | The star (`\Flagged`) is set or taken away |
-| Archive, delete, spam, "not spam" | The mail moves to that folder. A folder that does not exist is created |
+| Archive, delete, spam, "not spam" | The mail moves to that folder. It is found by the mark of the server, or by its name in English, Russian, Ukrainian, Czech, Slovak or German; one that does not exist is created. Gmail archives into All Mail without a new label |
 | Undo of these | The mail moves back |
 | Send | A copy is filed in Sent, except on Gmail |
 

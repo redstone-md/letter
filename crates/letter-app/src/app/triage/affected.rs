@@ -38,6 +38,12 @@ struct Waiting {
 /// the server.
 const CALM: Duration = Duration::from_secs(30);
 
+/// Messages that are judged between two looks at what else is wanted. The user
+/// must not notice it when he decides meanwhile.
+const STEP: usize = 25;
+/// The same while nothing is wanted soon. Larger steps spare the disk.
+const LONG_STEP: usize = 100;
+
 impl Waiting {
     /// How many may be judged now.
     fn ready(&self) -> usize {
@@ -142,6 +148,15 @@ impl Affected {
     /// How many can be judged now.
     pub fn ready(&self) -> usize {
         self.waiting().ready()
+    }
+
+    /// How many are judged at once.
+    pub fn step(&self) -> usize {
+        if self.waiting().pressing.is_empty() {
+            LONG_STEP
+        } else {
+            STEP
+        }
     }
 
     /// Whether nothing can be judged now.
