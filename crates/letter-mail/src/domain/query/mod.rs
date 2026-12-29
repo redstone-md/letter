@@ -16,7 +16,7 @@ use letter_core::{ContentMark, MailKind, Place};
 pub use answer::{Correction, FoundFile, Obstacle, SearchReach, SearchResults};
 pub(crate) use layout::other_layouts;
 pub use layout::retyped;
-pub use on_server::{ServerAnswer, ServerSearchError};
+pub use on_server::{LargeMail, LargestMail, ServerAnswer, ServerSearchError};
 pub use saved::{SavedView, ViewId};
 
 use super::folder::FolderRole;

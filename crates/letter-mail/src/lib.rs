@@ -61,9 +61,9 @@ pub use domain::{
     person::{Correspondence, Person, PersonAddress, PersonId, Suggestion, is_usable_address},
     placement::{AnalysisRecord, AnalysisState, Arrival, Origin, PlaceCount},
     query::{
-        Chip, Content, Correction, FoundFile, Obstacle, QueryError, QueryErrorKind, SavedView,
-        SearchQuery, SearchReach, SearchResults, SearchedFolder, ServerAnswer, ServerSearchError,
-        Trait, ViewId, retyped,
+        Chip, Content, Correction, FoundFile, LargeMail, LargestMail, Obstacle, QueryError,
+        QueryErrorKind, SavedView, SearchQuery, SearchReach, SearchResults, SearchedFolder,
+        ServerAnswer, ServerSearchError, Trait, ViewId, retyped,
     },
     reply_text::ReplyText,
     scope::{ListCursor, ListFilter, MailScope},

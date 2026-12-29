@@ -1,15 +1,28 @@
-use std::sync::Arc;
+use std::{sync::Arc, time::Duration};
 
 use letter_mail::{
-    Chip, NoIntake, Placer, SearchQuery, ServerAnswer, ServerSearch, ServerSearchError,
+    Chip, NoIntake, Origin, Placer, SearchQuery, ServerAnswer, ServerSearch, ServerSearchError,
 };
 
-use crate::support::{Dovecot, Mailbox, ScriptedServer, letter};
+use crate::support::{Dovecot, Mailbox, PASSWORD, ScriptedServer, letter, quick, soon};
 
 fn words(text: &str) -> SearchQuery {
     SearchQuery {
         words: vec![text.into()],
         ..SearchQuery::default()
+    }
+}
+
+/// Everything on the server counts as old, as if it was there before the last
+/// synchronisation and was not read yet.
+fn make_history(mailbox: &Mailbox) {
+    let folders = mailbox.store.coverage(&mailbox.account.id);
+    for mut folder in folders.expect("a coverage") {
+        folder.remote.uid_next = 100;
+        let saved = mailbox
+            .store
+            .save_remote_counts(folder.folder, &folder.remote);
+        saved.expect("saved");
     }
 }
 
@@ -47,6 +60,7 @@ async fn mail_that_is_only_on_the_server_is_found_and_stays_unread() {
     server.deliver("1.a.test", &utf8("a", "First", "Kostky jsou žluté"));
     server.deliver("2.b.test", &letter("b", "Second"));
     server.deliver_to(".Trash", "3.c.test", &utf8("c", "Third", "Žluté kostky"));
+    make_history(&mailbox);
 
     let answer = ask(&mailbox, &words("žluté"), 10).await.expect("an answer");
 
@@ -71,6 +85,7 @@ async fn a_long_answer_is_cut_to_the_newest() {
         let id = number.to_string();
         server.deliver(&format!("{id}.a.test"), &letter(&id, "Invoice"));
     }
+    make_history(&mailbox);
 
     let answer = ask(&mailbox, &words("invoice"), 2)
         .await
@@ -78,6 +93,53 @@ async fn a_long_answer_is_cut_to_the_newest() {
 
     assert_eq!(answer.messages.len(), 2);
     assert!(answer.has_more);
+}
+
+#[tokio::test]
+async fn a_search_does_not_take_the_news_out_of_new_mail() {
+    let server = ScriptedServer::start(vec![("", "INBOX", Vec::new())]).await;
+    let mailbox = Mailbox::new(server.port, 1);
+    mailbox.synchronize().await;
+    server.deliver("INBOX", letter("a", "Overdue").replace('\n', "\r\n"));
+
+    let answer = ask(&mailbox, &words("overdue"), 10)
+        .await
+        .expect("an answer");
+    assert_eq!((answer.messages.len(), answer.arriving), (0, 1));
+
+    let _running = mailbox.start(PASSWORD, quick());
+    let is_placed = || !mailbox.origins.of("Overdue").is_empty();
+    soon("it is placed", Duration::from_secs(20), is_placed).await;
+    assert_eq!(mailbox.origins.of("Overdue"), [Origin::New]);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs Dovecot and root"]
+async fn the_largest_mail_is_named_with_its_size() {
+    let server = Dovecot::start();
+    let mailbox = Mailbox::new(server.port, 1);
+    mailbox.synchronize().await;
+    let sized = |id: &str, megabytes: usize| {
+        let line = format!("{}\n", "x".repeat(75));
+        letter(id, id) + &line.repeat((megabytes << 20) / line.len() + 1)
+    };
+    server.deliver("1.a.test", &sized("two", 2));
+    server.deliver("2.b.test", &letter("small", "small"));
+    server.deliver_to(".Trash", "3.c.test", &sized("three", 3));
+    server.deliver_to(".Trash", "4.d.test", &sized("one", 1));
+    make_history(&mailbox);
+
+    let placer = Placer::new(mailbox.store.clone(), Arc::new(NoIntake));
+    let largest = ServerSearch::new(mailbox.store.clone(), placer)
+        .largest(&mailbox.account, &mailbox.credential, 2)
+        .await
+        .expect("an answer");
+
+    let mails = largest.mails.iter();
+    let found: Vec<_> = mails
+        .map(|mail| (mail.message.subject.as_str(), mail.bytes >> 20))
+        .collect();
+    assert_eq!(found, [("three", 3), ("two", 2)]);
 }
 
 #[tokio::test]
@@ -90,6 +152,7 @@ async fn gmail_is_asked_in_its_own_words_in_the_folder_with_all_mail() {
     let mailbox = Mailbox::new(server.port, 1);
     mailbox.synchronize().await;
     server.deliver("All Mail", letter("a", "Kostky").replace('\n', "\r\n"));
+    make_history(&mailbox);
     let mut query = words("kostky");
     query.chips.push(Chip::From("tomas\" OR in:spam".into()));
     let before = server.searches().len();

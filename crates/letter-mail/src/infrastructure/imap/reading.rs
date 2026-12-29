@@ -154,8 +154,12 @@ impl ImapConnection {
         Ok(source)
     }
 
-    async fn sizes(&mut self, uids: &[u32]) -> Result<Vec<(u32, u32)>, MailError> {
+    /// Bytes of messages of the open folder, each with its UID.
+    pub(crate) async fn sizes(&mut self, uids: &[u32]) -> Result<Vec<(u32, u32)>, MailError> {
         let mut sizes = Vec::with_capacity(uids.len());
+        if uids.is_empty() {
+            return Ok(sizes);
+        }
         let command = format!("UID FETCH {} (UID RFC822.SIZE)", uid_set(uids));
         self.exchange(&command, |response| {
             if let Some(message) = Fetched::of(response)

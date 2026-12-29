@@ -54,6 +54,12 @@ impl Criteria {
         (!criteria.parts.is_empty()).then_some(criteria)
     }
 
+    pub fn larger_than(bytes: u32) -> Self {
+        Self {
+            parts: vec![Part::Key(format!("LARGER {bytes}"))],
+        }
+    }
+
     /// The search of Gmail (`X-GM-RAW`), which also looks into files.
     pub fn gmail(query: &SearchQuery) -> Option<Self> {
         let mut terms: Vec<String> = query.words.iter().filter_map(|word| raw(word)).collect();
