@@ -19,6 +19,17 @@
 Letter — нативный почтовый клиент для Windows, macOS и Linux, написанный на Rust и [GPUI](https://www.gpui.rs).<br>
 Он читает все ваши ящики и выносит вперёд то, что ждёт ответа или действия: со сроком и причиной.
 
+<p>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-windows-x64.zip"><img src="docs/assets/download/windows-ru.svg" alt="Скачать для Windows 10 и 11" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-arm64.dmg"><img src="docs/assets/download/mac-apple-ru.svg" alt="Скачать для Mac на чипе M" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-x64.dmg"><img src="docs/assets/download/mac-intel-ru.svg" alt="Скачать для Mac на Intel" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.deb"><img src="docs/assets/download/ubuntu-ru.svg" alt="Скачать для Ubuntu и Debian" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.tar.gz"><img src="docs/assets/download/linux-ru.svg" alt="Скачать для другого Linux" width="300"></a>
+</p>
+
+<p>Какой у вас Mac? Меню Apple, <b>Об этом Mac</b>: в строке <b>Чип</b> написано Apple M… или в строке <b>Процессор</b> — Intel.<br>
+<a href="#скачать"><b>Что нажать после скачивания</b></a></p>
+
 [Как&nbsp;это&nbsp;работает](#как-это-работает) · [Скачать](#скачать) · [Возможности](#возможности) · [Быстрый&nbsp;старт](#быстрый-старт) · [Использование](#использование) · [Конфигурация](#конфигурация)<br>
 [Приватность](#приватность) · [Структура&nbsp;проекта](#структура-проекта) · [Документация](#документация) · [Как&nbsp;внести&nbsp;вклад](#как-внести-вклад) · [Лицензия](#лицензия)
 
@@ -54,17 +65,38 @@ Letter — нативный почтовый клиент для Windows, macOS 
 
 ## Скачать
 
-| Система | Файл |
-|---|---|
-| **Windows** 10 (1903 и новее) и 11, x64 | [`letter-0.0.1-windows-x64.zip`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-windows-x64.zip) |
-| **macOS** 12 и новее, Apple silicon | [`letter-0.0.1-macos-arm64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-arm64.dmg) |
-| **macOS** 12 и новее, Intel | [`letter-0.0.1-macos-x64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-x64.dmg) |
-| **Debian** 12 и новее, **Ubuntu** 22.04 и новее, x64 | [`letter-0.0.1-linux-x64.deb`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.deb) |
-| **Другой Linux** с glibc 2.35 и новее, x64 | [`letter-0.0.1-linux-x64.tar.gz`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.tar.gz) |
+Кнопки в начале страницы сразу скачивают файл. Дальше:
 
-В разделе [Installing](docs/install.md) (на английском) описано, как установить Letter на каждую систему, что делать с предупреждениями Windows и macOS и как быть, если в виртуальной машине окно пустое. На [странице выпуска](https://github.com/redstone-md/letter/releases/tag/v0.0.1) лежит и `SHA256SUMS` для проверки скачанного файла.
+### Windows
 
-- Программы не подписаны, поэтому Windows и macOS предупредят об этом перед первым запуском.
+[`letter-0.0.1-windows-x64.zip`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-windows-x64.zip) для Windows 10 (1903 и новее) и 11, x64
+
+1. Нажмите на архив правой кнопкой мыши и выберите **Извлечь все**.
+2. Откройте новую папку и запустите **letter.exe**.
+3. Появится окно «Система Windows защитила ваш компьютер»: нажмите **Подробнее**, затем **Выполнить в любом случае**.
+
+### Mac
+
+[`letter-0.0.1-macos-arm64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-arm64.dmg) для чипов M, [`letter-0.0.1-macos-x64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-x64.dmg) для Intel, оба для macOS 12 и новее
+
+1. Откройте файл и перетащите Letter в папку **Программы** (Applications).
+2. Запустите Letter. macOS скажет, что не может проверить программу: нажмите **Готово**.
+3. Откройте **Системные настройки**, **Конфиденциальность и безопасность**, прокрутите вниз и нажмите **Все равно открыть** рядом с Letter.
+
+### Linux
+
+[`letter-0.0.1-linux-x64.deb`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.deb) для Ubuntu 22.04, Debian 12 и новее, x64. В папке со скачанным файлом:
+
+```bash
+sudo apt install ./letter-0.0.1-linux-x64.deb
+```
+
+[`letter-0.0.1-linux-x64.tar.gz`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.tar.gz) для других систем с glibc 2.35 и новее: распакуйте архив и запустите `letter`.
+
+### Полезно знать
+
+- Windows и macOS предупреждают, потому что программы не подписаны: подпись стоит денег каждый год. На [странице выпуска](https://github.com/redstone-md/letter/releases/tag/v0.0.1) лежит `SHA256SUMS` для проверки скачанного файла.
+- Letter не запускается или окно пустое? Подробности для каждой системы есть в разделе [Installing](docs/install.md) (на английском).
 - Для входа в Outlook нужен [собственный идентификатор клиента](docs/domains/accounts.md#registering-letter) от Microsoft.
 - Автоматического обновления нет.
 
