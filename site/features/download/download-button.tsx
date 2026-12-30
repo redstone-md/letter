@@ -1,9 +1,9 @@
-import { useLocale } from "volt-rs/navigation";
 import { Rich } from "@/features/i18n/rich";
-import { toLocale, useWords } from "@/features/i18n/words";
+import { useWords } from "@/features/i18n/words";
 import { FILES, type FileId } from "@/features/release/release";
-import { home, ORIGIN } from "@/features/site/site";
+import { DownloadArrow } from "@/features/site/arrow";
 import styles from "./download-button.module.css";
+import { SendLink } from "./send-link";
 import { takeFile } from "./taken";
 
 const FILE_BUTTONS = ["windows", "macArm", "macIntel", "deb"] as const satisfies readonly FileId[];
@@ -13,20 +13,20 @@ const FILE_BUTTONS = ["windows", "macArm", "macIntel", "deb"] as const satisfies
  * which one is seen, so the right one stands there before any script of the page has run.
  */
 export function DownloadButton() {
-  const { button, mail, terms, all } = useWords().download;
-  const address = ORIGIN + home(toLocale(useLocale()));
-  const letter = `mailto:?subject=${encodeURIComponent(mail.subject)}&body=${encodeURIComponent(`${mail.body} ${address}`)}`;
+  const { button, terms, all } = useWords().download;
   return (
     <div className={styles.group}>
       {FILE_BUTTONS.map((id) => (
         <a key={id} className={`${styles.button} ${styles[id]}`} href={FILES[id]} onClick={() => start(id)}>
+          <DownloadArrow className={styles.arrow} />
           <Label {...button[id]} />
         </a>
       ))}
-      <a className={`${styles.button} ${styles.phone}`} href={letter}>
+      <SendLink className={`${styles.button} ${styles.phone}`}>
         <Label {...button.phone} />
-      </a>
+      </SendLink>
       <a className={`${styles.button} ${styles.any}`} href="#download">
+        <DownloadArrow className={styles.arrow} />
         <Label {...button.any} />
       </a>
       <p className={styles.terms}>

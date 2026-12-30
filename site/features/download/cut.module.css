@@ -1,0 +1,10 @@
+/* Bites out of the corners where paper and stub meet. */
+.corners {
+  --hole: 0.8rem;
+  mask:
+    radial-gradient(circle at 0 0, transparent var(--tl, 0px), #000 calc(var(--tl, 0px) + 0.5px)),
+    radial-gradient(circle at 100% 0, transparent var(--tr, 0px), #000 calc(var(--tr, 0px) + 0.5px)),
+    radial-gradient(circle at 0 100%, transparent var(--bl, 0px), #000 calc(var(--bl, 0px) + 0.5px)),
+    radial-gradient(circle at 100% 100%, transparent var(--br, 0px), #000 calc(var(--br, 0px) + 0.5px));
+  mask-composite: intersect;
+}

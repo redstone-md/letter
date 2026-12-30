@@ -7,6 +7,7 @@
 .button {
   display: none;
   align-items: center;
+  gap: 1.1rem;
   width: min(26rem, 100%);
   min-height: 4.75rem;
   padding: 0.8rem 3rem 0.8rem 1.4rem;
@@ -16,11 +17,23 @@
   text-decoration: none;
   border-radius: var(--round) 0 0 var(--round);
   clip-path: var(--flag);
-  transition: background 0.15s;
+  transition:
+    background 0.15s,
+    translate 0.15s;
 }
 
 .button:hover {
   background: var(--act-strong);
+}
+
+.arrow {
+  flex: none;
+  width: 2rem;
+  transition: translate 0.25s var(--ease);
+}
+
+.button:hover .arrow {
+  translate: 0 3px;
 }
 
 .button b {
@@ -31,6 +44,10 @@
 
 .button small {
   font-size: 0.95rem;
+}
+
+.button:active {
+  translate: 0 1px;
 }
 
 .button:focus-visible {
@@ -49,4 +66,10 @@
 
 .terms {
   flex-basis: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:hover .arrow {
+    translate: none;
+  }
 }
