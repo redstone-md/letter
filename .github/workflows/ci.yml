@@ -47,6 +47,7 @@ jobs:
       - name: Lint
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Test
+        timeout-minutes: 60
         run: cargo test --workspace --locked
       - name: Test against a real IMAP server
         if: runner.os == 'Linux'
