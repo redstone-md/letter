@@ -16,6 +16,9 @@
    git push origin v<version>
    ```
 
+   Or publish a [new release](https://github.com/redstone-md/letter/releases/new) with that tag on
+   `main`; the workflow then adds the files and the notes to it.
+
 The tag builds everything again and creates a prerelease on GitHub with the section of the
 changelog and `SHA256SUMS`. The workflow stops when the tag and `Cargo.toml` disagree, when a
 program lacks a part, or when the demo opens no window. On a Mac without Metal the window

@@ -276,6 +276,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd packages && sha256sum --check SHA256SUMS)
-          gh release create "$GITHUB_REF_NAME" packages/* --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --prerelease --title "Letter ${GITHUB_REF_NAME#v}" \
-            --notes-file release-notes.md
+          title="Letter ${GITHUB_REF_NAME#v}"
+          export GH_REPO=$GITHUB_REPOSITORY
+          # A tag made on the web page of GitHub comes with a release that has no files.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" packages/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --prerelease --title "$title" \
+              --notes-file release-notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" packages/* --verify-tag --prerelease \
+              --title "$title" --notes-file release-notes.md
+          fi
