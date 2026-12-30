@@ -27,7 +27,8 @@ jobs:
       matrix:
         # Not macos-latest: from Xcode 26 on the compiler for Metal, which GPUI
         # needs, is a download of its own.
-        os: [ubuntu-latest, macos-15, windows-latest]
+        # Not ubuntu-latest: the tests speak the settings of Dovecot 2.3.
+        os: [ubuntu-24.04, macos-15, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     steps:
@@ -52,9 +53,7 @@ jobs:
       - name: Test against a real IMAP server
         if: runner.os == 'Linux'
         run: |
-          # The sudo of newer images takes no whole environment along.
-          as_root=(sudo env "PATH=$PATH" "HOME=$HOME" "CARGO_PROFILE_DEV_DEBUG=$CARGO_PROFILE_DEV_DEBUG")
           cargo test -p letter-mail --test servers --locked --no-run
-          "${as_root[@]}" cargo test -p letter-mail --test servers --locked -- --ignored
+          sudo -E env "PATH=$PATH" cargo test -p letter-mail --test servers --locked -- --ignored
           cargo test -p letter-app --locked --no-run
-          "${as_root[@]}" cargo test -p letter-app --locked dry_run -- --ignored
+          sudo -E env "PATH=$PATH" cargo test -p letter-app --locked dry_run -- --ignored
