@@ -27,7 +27,7 @@ first_look:
     other: "other unread messages. The length is the number of messages"
   marked:
     one: "the yellow sheet is the one that may need you"
-    other: "the yellow sheets are the %{count} that may need you"
+    other: "yellow shows where the %{count} lie that may need you"
   other_mailboxes: "Other mailboxes"
   no_rest: "There is no other old unread mail"
   before: "Before Letter: %{count}"

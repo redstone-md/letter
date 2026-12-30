@@ -177,7 +177,9 @@ do:
   there is no room, and the shelf says so. `attention/day_shelf/` joins it with
   the mail. The numbers are counted from the same sheets, so they add up.
 - **Pile** (`stack/`): all unread mail of the first look as one block. Length is
-  the number of mails, the yellow sheets are the ones that may need the user.
+  the number of mails, the yellow sheets show where those lie that may need the
+  user. Up to three finds of a part have a sheet each, more of them share sheets, so
+  that yellow keeps its proportion.
   `attention/first_look/pile.rs` joins it with the list and tells it when to sink.
   With little room it is a flat bar.
 

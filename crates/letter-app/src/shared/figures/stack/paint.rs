@@ -24,7 +24,7 @@ const TOP: f32 = 0.925;
 /// Shorter blocks are not seen any more.
 const FLAT: f32 = 1.;
 /// More found sheets are painted as one.
-const MOST_OUTLINED: usize = 16;
+const MOST_OUTLINED: usize = 18;
 
 /// Where a found sheet was painted, to find it under the pointer.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -122,6 +122,36 @@ fn block(slab: &Slab, height: f32, camera: &Camera, tones: &Tones, window: &mut 
     lines.paint(tones.gap, window);
 }
 
+/// A yellow sheet. It stands for every found mail of its place, and a click on
+/// it opens the first of them.
+struct Sheet {
+    tab: usize,
+    at: Tab,
+    stands: f32,
+    raised: f32,
+}
+
+fn sheets(shape: &Shape, pose: &Pose) -> Vec<Sheet> {
+    let mut sheets: Vec<Sheet> = Vec::new();
+    for (tab, at) in shape.tabs.iter().enumerate() {
+        let Some(at) = *at else { continue };
+        let (stands, raised) = (pose.tabs[tab], pose.raised[tab]);
+        match sheets.iter_mut().find(|sheet| sheet.at == at) {
+            Some(sheet) => {
+                sheet.stands = sheet.stands.max(stands);
+                sheet.raised = sheet.raised.max(raised);
+            }
+            None => sheets.push(Sheet {
+                tab,
+                at,
+                stands,
+                raised,
+            }),
+        }
+    }
+    sheets
+}
+
 /// The yellow sheets, the outer ones first. Each stands on the ground, but
 /// only what looks out of the block is painted.
 fn found(
@@ -131,19 +161,24 @@ fn found(
     tones: &Tones,
     window: &mut Window,
 ) -> Vec<Target> {
-    let tabs = shape.tabs.iter().enumerate();
-    let mut tabs: Vec<_> = tabs.filter_map(|(tab, at)| Some((tab, (*at)?))).collect();
+    let mut tabs = sheets(shape, pose);
     let aside = |x: f32| (camera.see([x, 0., 0.]).x - camera.see([0., 0., 0.]).x).abs();
-    tabs.sort_by(|(_, a), (_, b)| aside(b.x).as_f32().total_cmp(&aside(a.x).as_f32()));
+    tabs.sort_by(|a, b| aside(b.at.x).as_f32().total_cmp(&aside(a.at.x).as_f32()));
 
     let is_outlined = tabs.len() <= MOST_OUTLINED;
     let mut faces = Faces::new();
     let (mut targets, mut edges) = (Vec::new(), Faces::new());
     let light = || shade(180., tones.sun, tones.sun_side);
-    for (tab, Tab { x, slab }) in tabs {
+    for Sheet {
+        tab,
+        at: Tab { x, slab },
+        stands,
+        raised,
+    } in tabs
+    {
         let block = &shape.slabs[slab];
         let from = block.height * pose.slabs[slab] * 0.95;
-        let to = (block.height + OUT) * pose.tabs[tab] + RAISED * pose.raised[tab];
+        let to = (block.height + OUT) * stands + RAISED * raised;
         if to <= from {
             continue;
         }
@@ -213,14 +248,14 @@ pub fn bar(
         };
         window.paint_quad(fill(part, color));
     }
-    let tabs = shape.tabs.iter().enumerate();
-    let tabs = tabs.filter_map(|(tab, at)| Some((tab, (*at)?)));
-    let targets = tabs.map(|(tab, at)| {
-        let out = band * (0.35 + 0.25 * pose.raised[tab]);
-        let sheet = Bounds::new(point(x(at.x) - px(2.), top - out), size(px(4.), band + out));
-        window.paint_quad(fill(sheet.dilate(px(1.)), tones.sun_line));
-        window.paint_quad(fill(sheet, tones.sun));
-        Target { tab, bounds: sheet }
+    let targets = sheets(shape, pose).into_iter().map(|sheet| {
+        let out = band * (0.35 + 0.25 * sheet.raised);
+        let place = point(x(sheet.at.x) - px(2.), top - out);
+        let bounds = Bounds::new(place, size(px(4.), band + out));
+        window.paint_quad(fill(bounds.dilate(px(1.)), tones.sun_line));
+        window.paint_quad(fill(bounds, tones.sun));
+        let tab = sheet.tab;
+        Target { tab, bounds }
     });
     targets.collect()
 }

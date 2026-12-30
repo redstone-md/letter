@@ -53,6 +53,12 @@ impl PileFacts {
         }
     }
 
+    /// How many of the found mails lie in this group.
+    pub(super) fn found_in(&self, group: usize) -> usize {
+        let here = self.found.iter().filter(|found| **found == Some(group));
+        here.count()
+    }
+
     pub fn total(&self) -> u64 {
         self.groups.iter().map(|group| group.count).sum()
     }
