@@ -6,6 +6,7 @@ use letter_core::{CalendarMethod, MessageKey, PortError};
 mod draft;
 mod update;
 
+use draft::replied_title;
 pub(crate) use draft::{draft, repeats_title, title};
 pub(crate) use update::update;
 
@@ -39,6 +40,8 @@ pub(crate) enum Tie {
     Invitation,
     /// The person who was asked writes in a new thread.
     Person,
+    /// A reply under the title of the case that does not name the mail it answers.
+    Title,
 }
 
 pub(crate) struct Joined {
@@ -85,8 +88,13 @@ impl Joined {
         if let Some(case) = case_of_thread(evidence, &numbers, ledger)? {
             return Ok(Some(Self::other(case, &evidence.key, Tie::Thread)));
         }
-        if let Some(case) = waiting_for(facts, ledger)? {
-            return Ok(Some(Self::other(case, &evidence.key, Tie::Person)));
+        if is_from_known_person(facts) && numbers.is_empty() {
+            if let Some(case) = waiting_for(facts, ledger)? {
+                return Ok(Some(Self::other(case, &evidence.key, Tie::Person)));
+            }
+            if let Some(case) = open_under_title(evidence, facts, ledger)? {
+                return Ok(Some(Self::other(case, &evidence.key, Tie::Title)));
+            }
         }
         Ok(None)
     }
@@ -162,15 +170,31 @@ fn case_of_thread(
     Ok(None)
 }
 
-/// A case that waits for exactly this person, who answers in a new thread.
-fn waiting_for(facts: &Facts, ledger: &dyn Ledger) -> Result<Option<Case>, PortError> {
-    let is_person = matches!(facts.sender.relation, Relation::KnownPerson { .. })
+fn is_from_known_person(facts: &Facts) -> bool {
+    matches!(facts.sender.relation, Relation::KnownPerson { .. })
         && facts.sender.standing == Standing::Proven
         && !facts.is_bulk
-        && facts.text.automatic.is_none();
-    if !is_person || !numbers(facts).is_empty() {
+        && facts.text.automatic.is_none()
+}
+
+/// "Re: Checkout is down" from the person whose case has this title. Some mail
+/// programs leave out which mail they answer.
+fn open_under_title(
+    evidence: &Evidence,
+    facts: &Facts,
+    ledger: &dyn Ledger,
+) -> Result<Option<Case>, PortError> {
+    let Some(title) = replied_title(&evidence.content) else {
         return Ok(None);
-    }
+    };
+    let open = ledger.cases(CaseState::NeedsMe, DateTime::<Utc>::MAX_UTC)?;
+    Ok(open
+        .into_iter()
+        .find(|case| case.content.party == facts.sender.party && case.content.title == title))
+}
+
+/// A case that waits for exactly this person, who answers in a new thread.
+fn waiting_for(facts: &Facts, ledger: &dyn Ledger) -> Result<Option<Case>, PortError> {
     let waiting = ledger.cases(CaseState::Later, DateTime::<Utc>::MAX_UTC)?;
     Ok(waiting.into_iter().find(|case| {
         let content = &case.content;

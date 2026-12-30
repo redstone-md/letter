@@ -28,6 +28,14 @@ fn a_question_of_a_known_person_is_a_case_and_the_rest_is_ordinary() {
     ));
     assert_eq!(asks.alert.map(|alert| alert.sort), Some(AlertSort::Digest));
 
+    let wants = world.deliver(&Mail::new(
+        MIRA,
+        hour(1),
+        "Passport",
+        "Please send us a copy.",
+    ));
+    assert_eq!(wants.reasons[0].value, ReasonValue::AsksFor);
+
     let tells = world.deliver(&Mail::new(MIRA, hour(1), "Photos", "Here they are."));
     assert_eq!(tells.place, Place::Ordinary);
 

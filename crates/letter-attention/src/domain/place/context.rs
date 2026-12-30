@@ -31,7 +31,7 @@ mod quoting;
 mod sender;
 mod words;
 
-pub(crate) use words::fact;
+pub(crate) use words::{asking, fact};
 
 /// Under this many days read back, new texts are folded into one line.
 const LONG_HISTORY_DAYS: i64 = 90;

@@ -80,8 +80,11 @@ impl<'a> Earlier<'a> {
         };
         let is_steady = |unit: &&Unit| others.iter().all(|text| has(&text.print, **unit));
         let mut steady = first.print.units.iter().filter(is_steady);
-        let mut alike = self.alike.iter();
-        alike.all(|text| text.print.units.len() > print.units.len())
+        // A report that is hardly ever so short has left something out, also
+        // where that line reads differently each time.
+        let as_short = self.alike.iter();
+        let as_short = as_short.filter(|text| text.print.units.len() <= print.units.len());
+        mails(as_short).saturating_mul(RARE) < mails(self.alike.iter())
             || steady.any(|unit| !has(print, *unit))
     }
 

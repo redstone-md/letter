@@ -201,4 +201,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Answers to invitations with their changes and cancellations, people from vCard files, the
     text of PDF files for search, search on the server, the fill level of a mailbox, and saved
     searches.
+- Reasons name a request as a request, and leave out the imprint of a mail and subjects that a
+  sender repeats. What a newsletter tells everybody opens no case. A reply that names no mail
+  joins the open case of its title.
 - Letter needs less memory at rest: word lists and search patterns are given back.
