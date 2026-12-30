@@ -146,7 +146,8 @@ impl NowPage {
         let loading = loading_words(&session.attention.board.unclear);
         let pressing = Some(more_pressing(session)).filter(|count| *count > 0);
         let pressing = pressing.map(|count| plural("now.more_pressing", count));
-        let words = [more, pressing, loading].into_iter().flatten();
+        let sorting = (session.attention.judging > 0).then(|| t!("unclear.sorting").into_owned());
+        let words = [more, pressing, loading, sorting].into_iter().flatten();
         let words = words.collect::<Vec<_>>().join(" · ");
         let open = cx.listener(|this, _, _, cx| {
             this.session

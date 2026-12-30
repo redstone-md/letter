@@ -150,6 +150,8 @@ unclear:
   answer_by: "Срок в письме: %{date}"
   was_due: "Срок из письма прошёл: %{date}"
   loading: "Ещё загружаются: %{count}"
+  sorting: "ещё разбираю"
+  older: "До начала отсчёта: %{count}, открыть"
 waiting:
   until_answer: "До ответа"
   until_date: "До даты"

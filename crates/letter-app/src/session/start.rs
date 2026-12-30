@@ -115,13 +115,7 @@ impl Start {
 }
 
 fn is_new_text(group: &UnclearGroup) -> bool {
-    matches!(
-        group,
-        UnclearGroup::FirstSeen(Party::Organisation(_))
-            | UnclearGroup::Text(_)
-            | UnclearGroup::Unnoticed
-            | UnclearGroup::Doubted
-    )
+    matches!(group, UnclearGroup::FirstSeen(Party::Organisation(_)))
 }
 
 /// What the words of a mail say. A loss counts only if a rule found it.

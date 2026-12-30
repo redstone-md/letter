@@ -128,6 +128,8 @@ unclear:
   answer_by: "The mail says by %{date}"
   was_due: "The date in the mail has passed: %{date}"
   loading: "Still loading: %{count}"
+  sorting: "still sorting"
+  older: "From before the start: %{count}, open"
 waiting:
   until_answer: "Until they answer"
   until_date: "Until a date"

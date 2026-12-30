@@ -105,13 +105,12 @@ impl BoardReader {
             .take_while(|entry| rank(entry, now).0 <= LAST_URGENT);
         let most = if self.is_first_look { AT_FIRST } else { MOST };
         let shown = urgent.count().clamp(ON_NOW, most);
-        let total = match self.start {
-            None => total,
-            Some(_) => kept + unlisted,
-        };
+        let all = total;
+        let total = self.start.map_or(all, |_| kept + unlisted);
         Ok(Unclear {
             total,
             loading,
+            older: all.saturating_sub(total),
             entries,
             oldest,
             shown,

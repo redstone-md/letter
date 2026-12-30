@@ -12,6 +12,9 @@ pub struct Unclear {
     /// Those of them whose text is not here yet. Nobody can decide about a
     /// subject alone, so they are no entries but a number.
     pub loading: u64,
+    /// Mails from before the start date that nobody has to decide about. They
+    /// are not in `total`.
+    pub older: u64,
     /// Rows and folded groups, the weightiest first.
     pub entries: Vec<UnclearEntry>,
     /// The date of the oldest one that was looked at.

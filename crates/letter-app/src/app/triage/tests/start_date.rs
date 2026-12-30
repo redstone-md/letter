@@ -56,7 +56,9 @@ fn an_old_ticket_of_an_unproven_sender_stays_on_unclear() {
         subjects(&started),
         ["Complaint [Ticket#417]", "Your server"]
     );
+    let everything = bench.board(None).unclear.total;
     assert_eq!(started.unclear.total, 2);
+    assert_eq!(started.unclear.older, everything - 2);
 }
 
 /// The queue asked for a decision about a subject alone.
