@@ -16,6 +16,8 @@ pub struct Stuck {
     pub id: OutgoingId,
     pub words: String,
     pub way_out: WayOut,
+    /// Its text can be opened again. An answer to an invitation has none.
+    pub has_draft: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -59,6 +61,7 @@ impl Session {
             id,
             words: t!("outbox.waits", subject = subject, time = time).into_owned(),
             way_out: WayOut::Planned,
+            has_draft: letter.content.draft.is_some(),
         })
     }
 
@@ -111,6 +114,7 @@ impl Session {
             id: letter.id,
             words: words.into_owned(),
             way_out,
+            has_draft: content.draft.is_some(),
         })
     }
 

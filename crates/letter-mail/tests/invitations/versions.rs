@@ -70,6 +70,7 @@ fn a_change_is_proven_as_well_as_what_it_changes() {
     // The forged message itself does not claim to have changed anything.
     let forged = office.meeting(claims[0]);
     assert_eq!(forged.standing, Standing::NotConfirmed);
+    assert_eq!(forged.disputes, Some(first));
 
     let genuine = office.receive(&Notice::new("REQUEST", 1, 12).raw());
     office.judge(genuine, Standing::Proven);

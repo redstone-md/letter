@@ -6,7 +6,7 @@ use letter_core::CalendarMethod;
 use rust_i18n::t;
 
 use super::{
-    super::{Reader, dossier::Trust, link_card::trust_words},
+    super::{Reader, link_card::trust_words},
     INSET,
     actions::Action,
     frame,
@@ -20,6 +20,9 @@ use crate::{
     },
 };
 
+/// Anybody can write a title as long as a book.
+const TITLE_LINES: usize = 3;
+
 impl Reader {
     pub(in crate::mail) fn meeting_card(&self, meeting: &Meeting, cx: &Context<Self>) -> Div {
         let palette = Palette::of(cx);
@@ -31,8 +34,7 @@ impl Reader {
             _ if part.method == CalendarMethod::Other => t!("meeting.event"),
             _ => t!("meeting.title"),
         };
-        let is_doubtful = matches!(meeting.trust, Trust::Unconfirmed | Trust::Contradicted);
-        let doubt = is_doubtful.then(|| {
+        let doubt = meeting.is_doubtful().then(|| {
             div()
                 .flex()
                 .gap(dp(8.))
@@ -63,13 +65,19 @@ impl Reader {
             .flex_col()
             .gap(dp(2.))
             .child(muted(title.into_owned()))
-            .child(div().type_heading().child(part.title.clone()))
+            .children(Self::disputed(meeting, cx))
+            .children(doubt)
+            .child(
+                div()
+                    .type_heading()
+                    .line_clamp(TITLE_LINES)
+                    .child(part.title.clone()),
+            )
             .children(when)
             .children(meeting.zone_note().map(muted))
             .children(changed)
             .children(meeting.details().map(|details| div().child(details)))
             .children(from)
-            .children(doubt)
             .children(Self::meeting_news(meeting, cx));
         let head = div()
             .flex()

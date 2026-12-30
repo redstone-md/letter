@@ -18,6 +18,8 @@ pub struct MeetingNews {
     pub single_dates: Vec<MessageId>,
     /// Mail that says more than its sender may be believed.
     pub claims: Vec<MessageId>,
+    /// The invitation that this mail would change, if it were believed.
+    pub disputes: Option<MessageId>,
 }
 
 impl Dossier {
@@ -57,6 +59,7 @@ impl DossierReader {
             guests: meeting.guests,
             single_dates: meeting.single_dates,
             claims: meeting.claims,
+            disputes: meeting.disputes,
         }))
     }
 }

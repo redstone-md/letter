@@ -78,6 +78,7 @@ impl MailStore {
             guests,
             single_dates,
             standing: asked.standing,
+            disputes: asked.disputes(&invitations).map(|other| other.message),
             claims: asked
                 .claims(&invitations)
                 .map(|other| other.message)

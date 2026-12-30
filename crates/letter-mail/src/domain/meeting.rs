@@ -23,6 +23,9 @@ pub struct Meeting {
     /// not, because their sender is known less well than the one of the asked
     /// message; the newest first. They are shown as claims.
     pub claims: Vec<MessageId>,
+    /// The earlier invitation that the asked message would change but does not,
+    /// because its sender is known less well.
+    pub disputes: Option<MessageId>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -101,6 +104,18 @@ impl MeetingVersion {
         others.iter().filter(|other| {
             self.concerns(other) && other.age() > self.age() && !self.believes(other)
         })
+    }
+
+    /// What `Meeting::disputes` names. Anybody can send a meeting that he knows
+    /// of once more, with another time.
+    pub fn disputes<'a>(&self, others: &'a [Self]) -> Option<&'a Self> {
+        let earlier = others.iter().filter(|other| {
+            other.method == CalendarMethod::Request
+                && other.occurrence == self.occurrence
+                && other.age() < self.age()
+                && !other.believes(self)
+        });
+        earlier.max_by_key(|other| other.age())
     }
 
     /// `others` are the invitations and cancellations of the same meeting.

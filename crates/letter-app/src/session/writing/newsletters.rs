@@ -186,6 +186,22 @@ impl Session {
         });
     }
 
+    /// Shows once more what would be sent, before the question after a restart
+    /// is answered. Without the mail there is nothing to show but the question.
+    pub fn ask_again(&mut self, wish: UnsubscribeId, cx: &mut Context<Self>) {
+        let key = self.wishes().iter().find(|it| it.id == wish);
+        let Some(key) = key.map(|it| it.content.message.clone()) else {
+            return;
+        };
+        let store = self.services.store.clone();
+        let read = spawn_on(self, move || Ok(store.ids_of(&key)?.first().copied()));
+        self.run(read, cx, move |session, message, cx| match message {
+            Some(Some(id)) => session.ask_to_leave(id, cx),
+            Some(None) => session.confirm_wish(wish, cx),
+            None => {}
+        });
+    }
+
     /// The answer "yes" to the question after a restart.
     pub fn confirm_wish(&mut self, wish: UnsubscribeId, cx: &mut Context<Self>) {
         let work = move |dispatch: &Dispatch| {

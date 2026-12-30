@@ -44,6 +44,12 @@ impl Meeting {
         })
     }
 
+    /// What it says is only a claim.
+    pub(super) fn is_doubtful(&self) -> bool {
+        let is_disputed = self.news.as_ref().is_some_and(|it| it.disputes.is_some());
+        is_disputed || matches!(self.trust, Trust::Unconfirmed | Trust::Contradicted)
+    }
+
     pub(super) fn is_cancellation(&self) -> bool {
         self.part.method == CalendarMethod::Cancel
     }

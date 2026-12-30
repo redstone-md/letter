@@ -182,6 +182,7 @@ meeting:
   tentative: "You answered: maybe"
   declined: "You declined"
   replaced: "There is a newer version"
+  disputed: "This mail names another time or place than an earlier invitation, and its sender is known less well. Ask the organiser before you rely on it."
   claims: "Another mail says that this meeting was changed. Its sender is not confirmed."
   called_off: "Another mail called it off"
   show_other: "Show it"

@@ -52,7 +52,12 @@ pub fn stopped_line(
             .small()
             .on_click(on(Session::ask_time_of))
     });
-    let open = Button::new(("recall", index), t!("outbox.open"))
+    let open = if letter.has_draft {
+        t!("outbox.open")
+    } else {
+        t!("outbox.do_not_send")
+    };
+    let open = Button::new(("recall", index), open)
         .small()
         .on_click(on(Session::recall));
     let actions = div().flex().flex_none().gap(dp(6.)).children(release);

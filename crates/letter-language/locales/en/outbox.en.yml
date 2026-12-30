@@ -34,6 +34,7 @@ outbox:
   send_again: "Send again, it may arrive twice"
   try_again: "Try again"
   open: "Open the draft"
+  do_not_send: "Do not send"
   more: "Show %{count} more that did not go out"
   less: "Show fewer"
   change_refused: "The server did not carry out a change of mail (%{count}). It is as before. %{reason}"

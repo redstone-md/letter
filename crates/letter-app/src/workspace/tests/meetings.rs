@@ -1,7 +1,8 @@
 //! An answer to an invitation is a letter that can be taken back.
 
+use chrono::{TimeDelta, Utc};
 use letter_core::Attendance;
-use letter_mail::{FolderRole, MailScope, MeetingState, Message};
+use letter_mail::{FolderRole, MailScope, MeetingAnswer, MeetingState, Message};
 
 use super::*;
 use crate::session::writing::MeetingReply;
@@ -55,5 +56,32 @@ fn an_answer_waits_for_undo_and_leaves_no_trace_after_it(cx: &mut TestAppContext
     session.read_with(cx, |session, _| {
         assert!(session.services.dispatch.unsent().expect("it").is_empty());
         assert_eq!(session.given_answer(message.id), None);
+    });
+}
+
+/// After a restart nothing on the card says that an answer still waits.
+#[gpui::test]
+fn another_answer_takes_the_place_of_one_that_waits(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    settle(&session, cx);
+    session.read_with(cx, |session, _| {
+        let (message, dispatch) = (invitation(session), &session.services.dispatch);
+        let account = session.account(&message.account).expect("an account");
+        for (attendance, subject) in [
+            (Attendance::Accepted, "Accepted: Layout"),
+            (Attendance::Declined, "Declined: Layout"),
+        ] {
+            let answer = MeetingAnswer {
+                attendance,
+                subject: subject.into(),
+                text: subject.into(),
+            };
+            let later = Utc::now() + TimeDelta::hours(1);
+            let written = dispatch.answer_meeting(account, message.id, &answer, later, None);
+            written.expect("written");
+        }
+        let waiting = dispatch.unsent().expect("the outbox");
+        let subjects: Vec<_> = waiting.iter().map(|it| &it.content.mail.subject).collect();
+        assert_eq!(subjects, ["Declined: Layout"]);
     });
 }

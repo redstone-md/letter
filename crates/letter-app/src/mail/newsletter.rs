@@ -84,7 +84,7 @@ pub fn wishes_line(session: &Entity<Session>, cx: &App) -> Vec<AnyElement> {
                 .small()
                 .on_click(move |_, _, cx| session.update(cx, |session, cx| act(session, id, cx)))
         };
-        let yes = answer("leave-now", "newsletters.leave", Session::confirm_wish);
+        let yes = answer("leave-now", "newsletters.leave", Session::ask_again);
         let no = answer("stay-with", "newsletters.no", Session::drop_wish);
         FaultLine::new(wish_words(&wish))
             .action(div().flex().gap(dp(6.)).child(yes).child(no))

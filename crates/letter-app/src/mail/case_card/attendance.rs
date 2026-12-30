@@ -85,7 +85,8 @@ impl Reader {
             let is_given = given == Some(attendance);
             let meeting = meeting.clone();
             let button = Button::new(id, t!(label)).small();
-            let button = if given.is_none() && attendance == Attendance::Accepted {
+            let is_main = given.is_none() && !meeting.is_doubtful();
+            let button = if is_main && attendance == Attendance::Accepted {
                 button.primary()
             } else {
                 button
@@ -110,6 +111,15 @@ impl Reader {
                 .child(div().flex().flex_wrap().gap(dp(6.)).children(buttons))
                 .child(div().text_color(palette.muted).child(to)),
         )
+    }
+
+    /// The invitation that this one would replace, if its sender were known as
+    /// well as the first one.
+    pub(super) fn disputed(meeting: &Meeting, cx: &Context<Self>) -> Option<AnyElement> {
+        let before = meeting.news.as_ref()?.disputes?;
+        let words = t!("meeting.disputed").into_owned();
+        let line = (before, words, "meeting.show_other");
+        Some(Self::other_mail(usize::MAX, line, IconName::Alert, cx))
     }
 
     /// Other mail about the meeting that changes what this one says.

@@ -44,7 +44,10 @@ impl LeavingSheet {
         });
         let letter = ways.letter.as_ref().map(|letter| {
             let to = &letter.to.email;
-            let words = t!("newsletters.letter", to = to, subject = letter.subject);
+            let words = match request {
+                Some(_) => t!("newsletters.or_letter", to = to, subject = letter.subject),
+                None => t!("newsletters.letter", to = to, subject = letter.subject),
+            };
             (IconName::Mail, words.into_owned())
         });
         let page = ways.page.as_ref();
@@ -123,7 +126,7 @@ impl Render for LeavingSheet {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let palette = Palette::of(cx);
         let action = self.action();
-        let is_asked = matches!(action, Some((_, Act::Leave)));
+        let is_asked = matches!(action, Some((_, Act::Leave | Act::Confirm)));
         let text = div().px(dp(24.)).pb(dp(16.)).flex().flex_col().gap(dp(10.));
         let former = self.offer.former.as_ref().map(wish_words);
         let text = text.children(former.map(|words| div().child(words)));
@@ -134,6 +137,7 @@ impl Render for LeavingSheet {
             } else {
                 t!("newsletters.what")
             };
+            let can_undo = matches!(action, Some((_, Act::Leave)));
             let last = t!("newsletters.final", seconds = LEAVING_TIME.as_secs());
             let note = |words: String| div().text_color(palette.muted).child(words);
             text.child(note(what.into_owned()))
@@ -149,7 +153,7 @@ impl Render for LeavingSheet {
                         .child(div().flex_1().min_w_0().child(words))
                 }))
                 .child(note(t!("newsletters.quiet").into_owned()).pt(dp(4.)))
-                .child(note(last.into_owned()).type_note())
+                .children(can_undo.then(|| note(last.into_owned()).type_note()))
         } else {
             text
         };
