@@ -31,7 +31,7 @@ fn a_line_that_was_decided_here_did_not_leave_by_itself(cx: &mut TestAppContext)
     });
 
     sleep(BURST + BURST / 4);
-    cx.simulate_keystrokes("ctrl-z");
+    cx.simulate_keystrokes("secondary-z");
     wait_for(&session, cx, |session| {
         session.attention.cursor.as_ref() == Some(&item)
     });
