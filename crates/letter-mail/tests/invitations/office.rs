@@ -21,6 +21,10 @@ pub struct Office {
 
 impl Office {
     pub fn new() -> Self {
+        Self::with(MailStore::in_memory().expect("a store"))
+    }
+
+    pub fn with(store: MailStore) -> Self {
         let endpoint = Endpoint::new("127.0.0.1", 1, Security::Plain, "me@example.org");
         let mut account =
             Account::new("Me", "me@example.org", endpoint.clone(), endpoint).expect("an account");
@@ -28,7 +32,7 @@ impl Office {
         account.set_address(alias).expect("an own address");
         Self {
             account,
-            store: Arc::new(MailStore::in_memory().expect("a store")),
+            store: Arc::new(store),
             last_uid: Cell::new(0),
         }
     }

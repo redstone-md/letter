@@ -16,10 +16,12 @@ use crate::domain::{
 /// So many messages about one meeting are looked at, the newest first.
 const MAX_VERSIONS: i64 = 500;
 
-/// `?1` is the kind of the line with the standing.
+/// `?1` is the kind of the line with the standing. It lies with one of the copies
+/// of a message and counts for all.
 const COLUMNS: &str = "n.message, n.method, n.occurrence, n.sequence,
     COALESCE(n.stamp, m.sent_at) AS stamp, n.organiser, n.sender, m.outgoing,
-    (SELECT value FROM facts WHERE message = n.message AND kind = ?1 LIMIT 1) AS standing";
+    (SELECT f.value FROM messages c JOIN facts f ON f.message = c.id
+     WHERE c.account = m.account AND c.stamp = m.stamp AND f.kind = ?1 LIMIT 1) AS standing";
 
 impl MailStore {
     /// What the mail of the account says about the meeting that a message

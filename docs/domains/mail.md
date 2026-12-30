@@ -112,6 +112,9 @@ found by the search and comes to the analysis as `MessageContent::file_texts`.
   organiser, or from whoever sent the invitation, changes a meeting, and only if its sender is
   confirmed at least as well as that of the mail it changes. Other mail in the name of the
   organiser stands under `claims`. Single dates of a series are listed apart.
+- **Older mail.** Programs before version 13 of the store did not write down how well a sender
+  was confirmed. After the update Letter looks through the mail that is here and judges only
+  that about meetings once more, of the last 90 days.
 - **Answers.** `Invitations::answer` writes accepted, tentative or declined (RFC 5546 and 6047)
   from the address that was invited to the organiser alone, and `PostRoom::post_mail` sends it
   with the usual time for undo. An old, cancelled or own invitation is refused.

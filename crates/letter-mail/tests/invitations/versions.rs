@@ -1,5 +1,5 @@
 use letter_core::{Attendance, Standing};
-use letter_mail::MeetingState;
+use letter_mail::{FolderRole, MeetingState};
 
 use super::office::{INVITED, Notice, Office};
 
@@ -122,4 +122,22 @@ fn guests_answer_only_for_themselves_and_the_last_word_counts() {
     };
     assert_eq!(guest.email.to_lowercase(), "guest@example.com");
     assert_eq!(*attendance, Attendance::Declined);
+}
+
+/// Gmail shows one mail in two folders, and the analysis is stored once.
+#[test]
+fn every_copy_of_a_mail_has_the_standing_of_its_sender() {
+    let office = Office::new();
+    let raw = Notice::new("REQUEST", 0, 10).raw();
+    let first = office.receive(&raw);
+    let copy = office.add(FolderRole::Archive, raw.as_bytes());
+    office.judge(first, Standing::Proven);
+    let forged = office.receive(&Notice::new("CANCEL", 9, 11).raw());
+    office.judge(forged, Standing::NotConfirmed);
+
+    for id in [first, copy] {
+        let meeting = office.meeting(id);
+        assert_eq!(meeting.standing, Standing::Proven);
+        assert_eq!(meeting.state, MeetingState::Current);
+    }
 }
