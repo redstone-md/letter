@@ -7,9 +7,10 @@ use std::collections::{HashMap, HashSet};
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::AccountId;
 use letter_attention::{
-    Facts, Place, REASON, Reason, ReasonValue, Rule, TextKey, What, read_records,
+    Facts, GROUP, Place, REASON, Reason, ReasonValue, Rule, TextKey, UnclearGroup, What,
+    read_records,
 };
-use letter_mail::{ListCursor, MailScope, MessageSummary, ReadStage};
+use letter_mail::{ListCursor, MailScope, MessageId, MessageSummary, ReadStage};
 
 use super::{
     super::{
@@ -34,7 +35,7 @@ const MOST: usize = 30;
 pub(super) const RECENT: TimeDelta = TimeDelta::days(14);
 /// Reports that a machine repeats so often stand on one line.
 const REPEATED: usize = 3;
-/// Rows whose reasons are read. The number of all of them is exact anyway.
+/// Rows whose reasons are read. Of the others only the number is told.
 const READ: usize = 1000;
 
 impl BoardReader {
@@ -44,9 +45,12 @@ impl BoardReader {
             place: Place::Unclear,
         };
         let mut messages = self.store.list(&scope, READ)?;
-        let listed = messages.len() as u64;
-        if self.start.is_some() && messages.len() == READ {
-            messages.extend(self.older_demands(&messages)?);
+        let is_cut = messages.len() == READ;
+        let mut unlisted = 0;
+        if let Some(start) = self.start.filter(|_| is_cut) {
+            let demands = self.older_demands(&messages)?;
+            unlisted = self.count_older(start, &messages, &demands)?;
+            messages.extend(demands);
         }
         let mut alike = HashMap::<_, usize>::new();
         for message in messages.iter().filter(|it| now - date(it) <= RECENT) {
@@ -103,8 +107,7 @@ impl BoardReader {
         let shown = urgent.count().clamp(ON_NOW, most);
         let total = match self.start {
             None => total,
-            // Recent mail beyond what was looked at counts as well.
-            Some(start) => kept + self.unclear_since(start)?.saturating_sub(listed),
+            Some(_) => kept + unlisted,
         };
         Ok(Unclear {
             total,
@@ -129,10 +132,29 @@ impl BoardReader {
             .list_saying(Place::Unclear, cursor, demands, READ)?)
     }
 
-    fn unclear_since(&self, start: Start) -> Result<u64, Fault> {
-        let recent = self.store.arrivals_since(start.unclear_from())?;
-        let unclear = recent.iter().filter(|mail| mail.place == Place::Unclear);
-        Ok(unclear.count() as u64)
+    /// How many mails behind the listed ones count. Without them the number
+    /// would hardly fall while others move up into the list.
+    fn count_older(
+        &self,
+        start: Start,
+        listed: &[MessageSummary],
+        demands: &[MessageSummary],
+    ) -> Result<u64, Fault> {
+        let last = listed.iter().map(|message| message.id).min();
+        let looked_at: HashSet<_> = demands.iter().map(|message| message.id).collect();
+        let mut older = self.store.arrivals_since(start.new_texts_from())?;
+        older.retain(|mail| {
+            mail.place == Place::Unclear && Some(mail.id) < last && !looked_at.contains(&mail.id)
+        });
+        let ids: Vec<_> = older.iter().map(|mail| mail.id).collect();
+        let groups = self.store.facts_named(&ids, GROUP)?;
+        let group_of = |id: &MessageId| -> Option<UnclearGroup> {
+            serde_json::from_str(groups.get(id)?.first()?).ok()
+        };
+        let counted = older
+            .iter()
+            .filter(|mail| start.counts_unclear(group_of(&mail.id).as_ref(), mail.at));
+        Ok(counted.count() as u64)
     }
 
     fn unclear_row(

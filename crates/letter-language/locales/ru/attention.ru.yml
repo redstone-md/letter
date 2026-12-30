@@ -53,7 +53,7 @@ now:
     one: "ещё %{count}, самое давнее: %{time}"
     few: "ещё %{count}, самое давнее: %{time}"
     many: "ещё %{count}, самое давнее: %{time}"
-  people: "От людей"
+  people: "От тех, кому вы писали"
   people_new:
     one: "%{count} новое:"
     few: "%{count} новых:"

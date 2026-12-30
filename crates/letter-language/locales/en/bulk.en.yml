@@ -101,7 +101,7 @@ bulk:
     unclear: "Unclear"
     later: "Put away, comes back"
     starred: "Starred"
-    known: "From people you wrote to"
+    known: "From those you wrote to"
     undecided: "Important senders, text you have not decided about"
   samples:
     one: "%{count} example"

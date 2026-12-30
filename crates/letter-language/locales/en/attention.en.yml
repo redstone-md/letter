@@ -48,7 +48,7 @@ now:
   more_unclear:
     one: "%{count} more, oldest %{time}"
     other: "%{count} more, oldest %{time}"
-  people: "From people"
+  people: "From those you wrote to"
   people_new:
     one: "%{count} new:"
     other: "%{count} new:"

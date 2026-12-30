@@ -207,4 +207,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Reasons name a request as a request, and leave out the imprint of a mail and subjects that a
   sender repeats. What a newsletter tells everybody opens no case. A reply that names no mail
   joins the open case of its title.
+- The numbers of the first look, its badge and Unclear agree. Errors while a mailbox is added
+  are in your language and open the server fields. Ctrl+Q quits.
 - Letter needs less memory at rest: word lists and search patterns are given back.

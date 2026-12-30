@@ -79,18 +79,23 @@ fn pauses(session: &Session) -> impl Iterator<Item = String> {
     })
 }
 
+/// Whether old mail is still on its way, so that no number is the last one.
+pub fn is_reading(session: &Session) -> bool {
+    !session.health.syncing.is_empty()
+        || session.accounts.iter().any(|account| {
+            let mailbox = session.health.mailbox(&account.id);
+            mailbox.is_some_and(|it| matches!(it.state, AccountState::CatchingUp { .. }))
+        })
+}
+
 /// It never says that all is done, only what was looked at.
 fn nothing(session: &Session) -> String {
-    if !session.attention.is_read {
+    let is_reading = is_reading(session);
+    if !session.attention.is_read || is_reading && rest::unread(session) == 0 {
         return t!("first_look.looking").into_owned();
     }
     let here: u64 = session.attention.board.unread.total.values().sum();
     let total = rest::unread(session);
-    let is_reading = !session.health.syncing.is_empty()
-        || session.accounts.iter().any(|account| {
-            let mailbox = session.health.mailbox(&account.id);
-            mailbox.is_some_and(|it| matches!(it.state, AccountState::CatchingUp { .. }))
-        });
     let board = &session.attention.board;
     let doubtful = board.unclear.pressing();
     if doubtful > 0 {
