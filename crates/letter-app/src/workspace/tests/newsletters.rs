@@ -21,6 +21,17 @@ fn place(session: &Session, id: MessageId) -> Place {
     rows[0].place
 }
 
+/// The caretaker may be judging it at this moment.
+fn assert_comes_to(session: &Session, id: MessageId, expected: Place) {
+    for _ in 0..100 {
+        if place(session, id) == expected {
+            return;
+        }
+        sleep(Duration::from_millis(50));
+    }
+    assert_eq!(place(session, id), expected);
+}
+
 fn states(session: &Session) -> Vec<UnsubscribeState> {
     let wishes = session.services.dispatch.unsubscriber.wishes();
     let wishes = wishes.expect("the wishes").into_iter();
@@ -42,7 +53,7 @@ fn undo_takes_back_the_request_and_the_quiet(cx: &mut TestAppContext) {
     settle(&session, cx);
     session.read_with(cx, |session, _| {
         assert_eq!(states(session), [UnsubscribeState::Held]);
-        assert_eq!(place(session, id), Place::Quiet);
+        assert_comes_to(session, id, Place::Quiet);
     });
 
     session.update(cx, |session, cx| session.undo(cx));
@@ -50,6 +61,6 @@ fn undo_takes_back_the_request_and_the_quiet(cx: &mut TestAppContext) {
     settle(&session, cx);
     session.read_with(cx, |session, _| {
         assert!(states(session).is_empty());
-        assert_eq!(place(session, id), before);
+        assert_comes_to(session, id, before);
     });
 }
