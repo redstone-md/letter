@@ -1,5 +1,6 @@
 [package]
 name = "letter-app"
+description = "Mail client that brings forward what needs an answer or an action"
 default-run = "letter"
 version.workspace = true
 edition.workspace = true
@@ -75,3 +76,38 @@ winresource.workspace = true
 gpui = { workspace = true, features = ["test-support"] }
 tempfile.workspace = true
 tokio = { workspace = true, features = ["test-util"] }
+
+[package.metadata.bundle.bin.letter]
+name = "Letter"
+identifier = "md.redstone.letter"
+icon = ["../../packaging/icon.svg"]
+category = "Productivity"
+copyright = "2026 redstone-md. Free software under the GNU GPL 3."
+osx.minimum_system_version = "12.0"
+
+[package.metadata.deb]
+name = "letter"
+maintainer = "redstone-md <redstone-md@users.noreply.github.com>"
+copyright = "2026, redstone-md"
+license-file = ["../../LICENSE", "0"]
+section = "mail"
+priority = "optional"
+extended-description = """\
+Letter reads all your mailboxes and brings forward what needs an answer or an \
+action, with the date and the reason."""
+# The libraries behind the comma are opened while the program runs, so that
+# nothing in its file names them.
+depends = "$auto, libwayland-client0, libwayland-egl1, libegl1"
+recommends = "libvulkan1, mesa-vulkan-drivers, gnome-keyring | kwalletmanager"
+assets = [
+    ["target/release/letter", "usr/bin/", "755"],
+    ["target/release/letter-cli", "usr/bin/", "755"],
+    ["../../packaging/linux/md.redstone.letter.desktop", "usr/share/applications/", "644"],
+    ["../../packaging/icon.svg", "usr/share/icons/hicolor/scalable/apps/md.redstone.letter.svg", "644"],
+    ["../../packaging/linux/README.txt", "usr/share/doc/letter/", "644"],
+    ["../../LICENSE", "usr/share/doc/letter/licences/letter.txt", "644"],
+    ["../letter-attention/tools/second_opinion/LICENSES.md", "usr/share/doc/letter/licences/small-reader.txt", "644"],
+    ["assets/fonts/OFL.txt", "usr/share/doc/letter/licences/onest-font.txt", "644"],
+    ["assets/icons/LICENSE", "usr/share/doc/letter/licences/lucide-icons.txt", "644"],
+    ["assets/licences/*.txt", "usr/share/doc/letter/licences/", "644"],
+]
