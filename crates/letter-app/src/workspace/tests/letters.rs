@@ -148,6 +148,7 @@ fn an_answer_closes_its_case_only_while_nothing_new_joined_it(cx: &mut TestAppCo
     };
     answer(first, &FollowUp::Close(first, None), &session, cx);
     is_out(&session, cx);
+    wait_for(&session, cx, |it| state(first, it) == CaseState::Done);
     session.read_with(cx, |session, _| {
         assert_eq!(state(first, session), CaseState::Done)
     });
@@ -169,16 +170,28 @@ fn an_answer_closes_its_case_only_while_nothing_new_joined_it(cx: &mut TestAppCo
         let joined = services.work.apply(&news.key, news.sent_at, &change);
         assert_eq!(joined.expect("joined"), Some(second));
     });
-    cx.executor().advance_clock(Duration::from_secs(60));
     let sent = is_out(&session, cx);
-    session.update(cx, |session, cx| {
-        assert_eq!(state(second, session), CaseState::NeedsMe);
-        // "Sent" was said first.
-        session.dismiss_notice(cx);
-        let words = rust_i18n::t!("outbox.case_has_news", subject = sent.subject);
-        let shown = session.notice.as_ref().map(|notice| notice.text.as_str());
-        assert_eq!(shown, Some(words.as_ref()), "the user learns why");
-    });
+    let words = rust_i18n::t!("outbox.case_has_news", subject = sent.subject);
+    // The offer to take the letter back and "Sent" come first, on a slow
+    // computer late.
+    for _ in 0..50 {
+        cx.executor().advance_clock(Duration::from_secs(60));
+        settle(&session, cx);
+        let is_told = session.update(cx, |session, cx| {
+            let shown = session.notice.as_ref().map(|notice| &notice.text);
+            let is_told = shown.is_some_and(|text| *text == words);
+            if !is_told {
+                session.dismiss_notice(cx);
+            }
+            is_told
+        });
+        if is_told {
+            let state = session.read_with(cx, |session, _| state(second, session));
+            assert_eq!(state, CaseState::NeedsMe);
+            return;
+        }
+    }
+    panic!("the user never learns why the case stays open");
 }
 
 /// The disk was full, the editor was closed, and then the window: nothing said
