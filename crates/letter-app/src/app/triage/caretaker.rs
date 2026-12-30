@@ -41,6 +41,8 @@ pub enum Errand {
     Changed(AccountId),
     /// Something was stored outside of synchronisation, such as sent mail.
     CatchUp,
+    /// The cases are those of a copy that the user went back to.
+    WentBack,
 }
 
 /// What the interface has to know of the background work.
@@ -131,6 +133,7 @@ impl Caretaker {
                     Some(Errand::Synced(account)) => self.look_at(account).await,
                     Some(Errand::Changed(account)) => self.judge_anew(account).await,
                     Some(Errand::CatchUp) => self.walks.begin([Walk::Waiting]),
+                    Some(Errand::WentBack) => self.learn_anew().await,
                     None => return,
                 },
                 () = desk.store.damaged() => self.mend().await,
@@ -261,6 +264,7 @@ impl Caretaker {
                 Ok(desk.intake.keeper().clean_up(Utc::now())?)
             })
             .await;
+        self.crew.copy_to_folder().await;
         // Servers may let us wait for minutes, and mail must not.
         if self.fetching.as_ref().is_none_or(JoinHandle::is_finished) {
             let crew = self.crew.clone();

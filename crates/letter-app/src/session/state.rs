@@ -17,6 +17,8 @@ use super::{
     notices::{Actions, Notice},
     presence::PresenceState,
     sync::SyncTasks,
+    updates::UpdateState,
+    upkeep::UpkeepState,
     writing::WritingState,
 };
 use crate::app::presence::FileTrouble;
@@ -76,6 +78,8 @@ pub struct Session {
     pub attention: AttentionState,
     pub health: HealthState,
     pub presence: PresenceState,
+    pub upkeep: UpkeepState,
+    pub updates: UpdateState,
     pub module_output: Option<ModuleOutput>,
     pub notice: Option<Notice>,
     pub(super) actions: Actions,
@@ -119,6 +123,8 @@ impl Session {
             attention: AttentionState::default(),
             health: HealthState::default(),
             presence: PresenceState::default(),
+            upkeep: UpkeepState::default(),
+            updates: UpdateState::default(),
             module_output: None,
             notice: None,
             actions: Actions::default(),
@@ -163,6 +169,8 @@ impl Session {
         session.load_health();
         session.start_caretaker(cx);
         session.start_sync();
+        session.look_after(cx);
+        session.prepare_updates(cx);
         if session.services.is_online {
             session.reload(cx);
             session.reload_board(cx);

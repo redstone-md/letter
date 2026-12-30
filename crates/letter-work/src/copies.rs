@@ -15,7 +15,30 @@ use crate::{error::WorkError, infrastructure::distrust::distrust};
 const KEPT: usize = 7;
 const PREFIX: &str = "work-";
 const SUFFIX: &str = ".sqlite3";
+/// Followed by the seconds of the moment.
+const GOING_BACK: &str = "work-before-going-back-";
+/// Of the states that the user left by going back.
+const KEPT_BEFORE: usize = 3;
 const NOON: NaiveTime = NaiveTime::from_hms_opt(12, 0, 0).expect("a time of day");
+
+/// Why a copy was made.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CopyKind {
+    /// The one of a day.
+    Day,
+    /// The file as an older Letter left it.
+    BeforeChange,
+    /// The state that the user left by going back to another copy.
+    BeforeGoingBack,
+}
+
+/// One copy of the local data.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WorkCopy {
+    pub taken: DateTime<Utc>,
+    pub kind: CopyKind,
+    pub(crate) file: PathBuf,
+}
 
 /// The folder with the copies: `work-<number>-<day>.sqlite3`. The number grows
 /// with each copy and gives the order. A day cannot: one copy that was taken
@@ -63,6 +86,23 @@ impl Copies {
         self.write(source, &self.folder.join(name))
     }
 
+    /// Keeps the state that the user is about to leave, and the last ones
+    /// before it.
+    pub fn write_before_going_back(
+        &self,
+        source: &Connection,
+        now: DateTime<Utc>,
+    ) -> Result<(), WorkError> {
+        let name = format!("{GOING_BACK}{}{SUFFIX}", now.timestamp());
+        self.write(source, &self.folder.join(name))?;
+        let copies = self.newest_first()?.into_iter();
+        let earlier = copies.filter(|copy| copy.kind == CopyKind::BeforeGoingBack);
+        for old in earlier.skip(KEPT_BEFORE) {
+            fs::remove_file(old.file)?;
+        }
+        Ok(())
+    }
+
     /// The day of the copy that was taken last.
     pub fn last_day(&self) -> io::Result<Option<NaiveDate>> {
         Ok(self.numbered()?.last().map(|copy| copy.day))
@@ -78,8 +118,8 @@ impl Copies {
     /// Every copy that holds something with the time it was taken, newest
     /// first. The number in the name decides, because the time of a file changes
     /// when its folder is synchronised or restored. For that reason the copies
-    /// from before a change of the layout, which have no number, come last.
-    pub fn newest_first(&self) -> io::Result<Vec<(PathBuf, DateTime<Utc>)>> {
+    /// without a number come last.
+    pub fn newest_first(&self) -> io::Result<Vec<WorkCopy>> {
         let mut copies = Vec::new();
         for file in self.files()? {
             let about = fs::metadata(&file)?;
@@ -88,18 +128,26 @@ impl Copies {
             }
             let changed = DateTime::<Utc>::from(about.modified()?);
             let daily = Daily::of(file.clone());
+            let left = moment_of_going_back(&file);
+            let kind = match (&daily, left) {
+                (Some(_), _) => CopyKind::Day,
+                (None, Some(_)) => CopyKind::BeforeGoingBack,
+                (None, None) => CopyKind::BeforeChange,
+            };
             let day = daily.as_ref().map(|copy| copy.day);
             let taken = match day.map(|day| day.and_time(NOON).and_utc()) {
                 // The day is a local one.
                 Some(noon) if (changed - noon).abs() > TimeDelta::hours(36) => noon,
-                _ => changed,
+                _ => left.unwrap_or(changed),
             };
-            copies.push((daily.map(|copy| copy.number), taken, file));
+            let number = daily.map(|copy| copy.number);
+            copies.push((number, WorkCopy { taken, kind, file }));
         }
-        copies.sort_unstable();
-        let copies = copies.into_iter().rev();
-        let copies = copies.map(|(_, taken, file)| (file, taken)).collect();
-        Ok(copies)
+        copies.sort_unstable_by(|(number, copy), (other, second)| {
+            let newer = (other, second.taken).cmp(&(number, copy.taken));
+            newer.then_with(|| second.file.cmp(&copy.file))
+        });
+        Ok(copies.into_iter().map(|(_, copy)| copy).collect())
     }
 
     fn files(&self) -> io::Result<Vec<PathBuf>> {
@@ -171,4 +219,10 @@ impl Daily {
             file,
         })
     }
+}
+
+fn moment_of_going_back(file: &Path) -> Option<DateTime<Utc>> {
+    let name = file.file_name()?.to_str()?;
+    let seconds = name.strip_prefix(GOING_BACK)?.strip_suffix(SUFFIX)?;
+    DateTime::from_timestamp(seconds.parse().ok()?, 0)
 }

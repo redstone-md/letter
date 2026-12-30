@@ -20,7 +20,7 @@ hand while Letter is closed.
 | `modules/*/` | [Modules](domains/modules.md) |
 | data: `mail.sqlite3` | Local copy of mail, not encrypted. A damaged one is read again from the servers |
 | data: `work.sqlite3` | Your cases, decisions and everything else that no server has |
-| data: `copies` | Daily copies of `work.sqlite3`, of the last seven days with Letter |
+| data: `copies` | Daily copies of `work.sqlite3`, of the last seven days with Letter, and its last three states before [going back](domains/transfer.md#going-back-to-a-copy) to one |
 | data: `transfer-*` | What is being exported or imported, only while it lasts |
 | data: `opened` | Attachments opened in other programs, kept for a week |
 | data: `dry-run` | Mail of a [dry run](getting-started.md#dry-run), only while it lasts |

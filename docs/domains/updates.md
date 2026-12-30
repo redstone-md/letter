@@ -4,8 +4,15 @@
 nothing. `packaging/release` holds `letter-release`, which describes and signs a release.
 
 **State:** the crate and the tool are finished and tested against a server on the same computer.
-The window does not use them yet, no release was published, and there is no key and no address.
-Until both exist, Letter asks nobody.
+`app/updates.rs` makes the one `Updates` of the window, but only when the program has a built-in
+key and `updates.address` is set. No release was published and neither exists yet, so until then
+Letter asks nobody and shows nothing about updates.
+
+**In the window:** a question at the bottom of Now asks once whether Letter may look every day,
+from the second start on and never right after another question. Until the answer is yes only
+the button "Check now" asks. The settings name the address and what its server sees. A download
+starts with a button and can be stopped. The complete file is shown in its folder; **nothing
+installs it yet**, the user does.
 
 ## What is believed
 

@@ -8,6 +8,7 @@ use rust_i18n::t;
 use super::import_list::{Candidate, EditByHand, ImportList, Search};
 use crate::{
     attention::TextLink,
+    session::Session,
     shared::{
         palette::Palette,
         plural::plural,
@@ -241,7 +242,14 @@ impl Render for ImportList {
             Search::Done => self.found(section, cx),
         };
         let unusable = self.unusable.iter();
-        section.children(unusable.map(|words| plain(words.clone(), cx)))
+        // Whoever begins on a new computer brings the file of the old one.
+        let has_data = self.session.read(cx).has_own_data();
+        let letter = Button::new("import-letter", t!("data.from_letter")).on_click(
+            cx.listener(|this, _, _, cx| this.session.update(cx, Session::choose_import)),
+        );
+        section
+            .children(unusable.map(|words| plain(words.clone(), cx)))
+            .when(has_data, |this| this.child(div().flex().child(letter)))
     }
 }
 

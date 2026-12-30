@@ -82,6 +82,21 @@ The preview counts every row that would come, those without a number of their ow
 Everything is written inside one transaction of `work.db`. If a step fails, files that were
 written beside it are taken back. After a power cut the same file completes what is missing.
 
+## In the window
+
+"Your data" in the settings has all of it; `session/data/` runs the work off the interface
+thread and `settings/data/` shows it.
+
+- **Export** asks for a place. Without a file dialog the file goes to Downloads.
+- **Import** reads the file, shows a sheet with everything that would change, and changes
+  nothing before the button is pressed. The tick for access is never set beforehand; the one
+  for the settings only when no account is here. The form for the first mailbox offers it too.
+- **Before the accounts are written**, passwords that this computer still has under their names
+  are removed: the file names the servers, so an old password must not go there.
+- **Going back** first counts what is newer than the copy. It is refused while a letter is open or
+  waits to go out. Mailboxes stop meanwhile and all mail is learned anew afterwards.
+  Marks and moves that had not reached a server by then are lost.
+
 ## The daily copy into a folder
 
 `Transfer::copy_to_folder` writes `letter-<computer>-<day>.letter` into `data.copy-folder`
@@ -96,3 +111,19 @@ left is removed an hour later at the earliest, before the next copy.
 
 The copies in `copies` beside the data are made in any case, see
 [two databases](../adr/0004-two-databases.md).
+
+## Going back to a copy
+
+`WorkStore::all_copies` lists them, `done_since` counts what is newer than one of them, and
+`go_back` puts its content in the place of everything in `work.sqlite3`:
+
+- The copy is checked in full and brought to the current layout beside the data first. A
+  damaged one, or one of a newer Letter, changes nothing.
+- Nobody goes back while letters wait to go out: a copy cannot tell whether a server has them.
+- The state before is kept as `work-before-going-back-<moment>.sqlite3`, the last three of
+  them, so going back can be taken back in the same way.
+- SQLite replaces the content in one step. Other programs with the file open go on with the
+  new content, and a power cut leaves either the old one or the new one.
+
+Nothing goes to a server by that. Mail stays, and Letter reads it again to add what the copy
+does not know. Accounts and settings are not in this file.

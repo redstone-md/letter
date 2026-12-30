@@ -23,7 +23,7 @@ use super::{
     unclear_row::UnclearLine,
 };
 use crate::{
-    accounts::{fault_line, summary},
+    accounts::{fault_line, full_line, summary},
     journal::ShowJournal,
     session::Session,
     shared::{
@@ -175,6 +175,12 @@ impl NowPage {
             Line::CommonFault(reason, accounts) => {
                 padded(self.common_fault(*reason, accounts, cx)).into_any_element()
             }
+            Line::Full(id) => div()
+                .children(full_line(&self.session, id, cx).map(padded))
+                .into_any_element(),
+            Line::NoCopy => div()
+                .children(self.no_copy(cx).map(padded))
+                .into_any_element(),
             Line::NoPlace(count) => {
                 padded(FaultLine::new(plural("now.no_place", *count))).into_any_element()
             }

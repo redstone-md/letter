@@ -228,6 +228,7 @@ impl Engine {
             desk: self.desk.clone(),
             accounts: self.accounts.clone(),
             gateway: Arc::new(self.gateway()),
+            backup: None,
             events,
             // They would be deleted at the end.
             copies: 0,

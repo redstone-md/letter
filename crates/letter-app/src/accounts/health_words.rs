@@ -3,7 +3,7 @@
 use chrono::{DateTime, TimeDelta, Utc};
 use gpui::{App, Entity};
 use letter_accounts::{Account, AccountId};
-use letter_mail::{AccountState, FailureKind};
+use letter_mail::{AccountState, FailureKind, SpaceLevel};
 use rust_i18n::t;
 
 use crate::{
@@ -147,6 +147,12 @@ pub(super) fn detail_words(session: &Session, id: &AccountId) -> String {
     if let Some(oldest) = held.oldest {
         let year = DateLabel::new(oldest).year();
         facts.push(t!("health.back_to", year = year).into_owned());
+    }
+    if session
+        .space(id)
+        .is_some_and(|space| space.level() == SpaceLevel::Unknown)
+    {
+        facts.push(t!("health.space_unknown").into_owned());
     }
     let account = session.account(id);
     if account.is_some_and(|it| it.writes_no_results && !it.checks_signatures) {

@@ -59,6 +59,13 @@ impl DraftKeeper {
         }
     }
 
+    /// Whether the editor shows a draft, or more than an empty page.
+    pub(super) fn holds_letter(&self) -> bool {
+        let is_draft = self.slot.id().is_some();
+        let letter = self.letter.as_ref();
+        letter.is_some_and(|letter| is_draft || !letter.is_blank())
+    }
+
     /// The letter as long as its last words are not on the disk.
     pub(super) fn unsaved(&self) -> Option<(Slot, Letter)> {
         let letter = self.letter.as_ref()?;

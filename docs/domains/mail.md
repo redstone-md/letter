@@ -126,7 +126,8 @@ The worker asks for the quota of the inbox once an hour (`GETQUOTAROOT`, RFC 920
 in `work.db`. `MailboxSpace::level` warns from 90 percent and is nearly full from 97. Seznam
 takes 120,000 mails and does not say so; there they are counted. Where a server names no limit
 the level is unknown, also when its answer cannot be read. After a broken connection the last
-level stays.
+level stays. The window shows measurements of the last 24 hours: Accounts from 90 percent on,
+Now from 97.
 
 ## Synchronisation
 

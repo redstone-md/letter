@@ -4716,6 +4716,7 @@ dependencies = [
  "letter-modules",
  "letter-settings",
  "letter-spam",
+ "letter-updates",
  "letter-work",
  "mimalloc",
  "notify-rust",

@@ -206,6 +206,7 @@ impl Bench {
             desk: Arc::new(desk),
             accounts: Arc::new(AccountRepository::new(home.path().join("accounts.toml"))),
             gateway: Arc::new(LocalGateway::new(self.store.clone())),
+            backup: None,
             events,
             copies: 0,
         };

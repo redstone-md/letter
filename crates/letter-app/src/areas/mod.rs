@@ -99,7 +99,7 @@ pub trait Area: Sync {
 }
 
 /// Later ones float above earlier ones.
-pub const ALL: [&dyn Area; 10] = [
+pub const ALL: [&dyn Area; 12] = [
     &mail::list::ListArea,
     &mail::ReaderArea,
     &mail::composer::WritingArea,
@@ -109,6 +109,8 @@ pub const ALL: [&dyn Area; 10] = [
     &journal::JournalArea,
     &settings::sending::SendingArea,
     &settings::programs::ProgramsArea,
+    &settings::data::DataArea,
+    &settings::updates::UpdatesArea,
     &command::CommandArea,
 ];
 
