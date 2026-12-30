@@ -61,7 +61,8 @@ export function Program() {
               <p>{text}</p>
             </div>
             <ZoomShot name={id as ShotName} alt={alt}>
-              <Shot name={id as ShotName} alt={alt} sizes="(min-width: 64rem) 72vw, 92vw" />
+              <Shot className={styles.whole} name={id as ShotName} alt={alt} sizes="(min-width: 64rem) 72vw, 92vw" />
+              <Shot className={styles.part} name={`${id}-part` as ShotName} alt={alt} sizes="92vw" />
             </ZoomShot>
           </div>
         ))}
