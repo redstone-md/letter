@@ -47,7 +47,7 @@ impl Forged {
         Self {
             format: 1,
             layout: layout.expect("a version"),
-            written_by: "0.1.0".into(),
+            written_by: env!("CARGO_PKG_VERSION").into(),
             settings: String::new(),
             accounts: String::new(),
             more: Vec::new(),

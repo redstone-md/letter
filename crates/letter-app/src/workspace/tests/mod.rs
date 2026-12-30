@@ -45,6 +45,44 @@ pub(crate) fn settle(session: &Entity<Session>, cx: &mut VisualTestContext) {
     }
 }
 
+/// Once the caretaker has judged everything and the board shows it.
+fn settle_board(session: &Entity<Session>, cx: &mut VisualTestContext) {
+    let shown = |session: &Session| {
+        let board = &session.attention.board;
+        let cases = board.needs_me.iter().map(|case| case.id);
+        let unclear = board.unclear.entries.iter().flat_map(|entry| &entry.rows);
+        let unclear = unclear.map(|row| row.key.clone());
+        (cases.collect::<Vec<_>>(), unclear.collect::<Vec<_>>())
+    };
+    let mut before = None;
+    for _ in 0..50 {
+        session.update(cx, |session, cx| {
+            session.services.desk.catch_up().expect("caught up");
+            session.reload_board(cx);
+        });
+        settle(session, cx);
+        let now = session.read_with(cx, |session, _| shown(session));
+        if before.replace(now.clone()) == Some(now) {
+            return;
+        }
+    }
+    panic!("the board never comes to rest");
+}
+
+/// Waits for what the threads of a slow computer still bring.
+fn wait_for(
+    session: &Entity<Session>,
+    cx: &mut VisualTestContext,
+    is_there: impl Fn(&Session) -> bool,
+) {
+    for _ in 0..50 {
+        settle(session, cx);
+        if session.read_with(cx, |session, _| is_there(session)) {
+            return;
+        }
+    }
+}
+
 #[gpui::test]
 fn every_page_is_left_with_the_same_two_keys(cx: &mut TestAppContext) {
     let (session, cx) = open(cx);

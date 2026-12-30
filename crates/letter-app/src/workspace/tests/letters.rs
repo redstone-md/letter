@@ -137,15 +137,10 @@ fn is_out(session: &Entity<Session>, cx: &mut VisualTestContext) -> SentLetter {
 #[gpui::test]
 fn an_answer_closes_its_case_only_while_nothing_new_joined_it(cx: &mut TestAppContext) {
     let (session, cx) = open(cx);
-    settle(&session, cx);
+    settle_board(&session, cx);
     let (first, second) = session.read_with(cx, |session, _| {
-        // What the caretaker still judged may have ended a case of the board.
-        session.services.desk.catch_up().expect("caught up");
-        let is_here = |id: &CaseId| session.services.work.case(*id).expect("a case").is_some();
-        let cases = session.attention.board.needs_me.iter().map(|case| case.id);
-        let mut cases = cases.filter(is_here);
-        let mut next = || cases.next().expect("an open case");
-        (next(), next())
+        let cases = &session.attention.board.needs_me;
+        (cases[0].id, cases[1].id)
     });
     let state = |case: CaseId, session: &Session| {
         let case = session.services.work.case(case).expect("the cases");
