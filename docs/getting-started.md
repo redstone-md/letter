@@ -23,7 +23,7 @@ or KWallet for passwords.
 cargo run -- --demo
 ```
 
-The demo shows sample mail in memory and writes nothing to disk. Without
+The demo shows sample mail in memory and writes no mail to disk. Without
 `--demo` Letter asks for a mailbox:
 
 ```bash

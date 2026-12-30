@@ -15,6 +15,23 @@ $null = $letter.Handle
 Start-Sleep -Seconds 20
 $letter.Refresh()
 
+# The wallpaper and the taskbar have many colours of their own, so only the
+# colours inside the window count.
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public struct Frame { public int Left, Top, Right, Bottom; }
+public static class Desktop {
+    [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Frame frame);
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
+}
+'@
+$frame = [Frame]::new()
+if (-not $letter.HasExited -and $letter.MainWindowHandle -ne 0) {
+    $null = [Desktop]::SetForegroundWindow($letter.MainWindowHandle)
+    Start-Sleep -Seconds 2
+    $null = [Desktop]::GetWindowRect($letter.MainWindowHandle, [ref]$frame)
+}
 $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
 $image = [System.Drawing.Bitmap]::new($screen.Width, $screen.Height)
 $colours = [System.Collections.Generic.HashSet[int]]::new()
@@ -22,12 +39,12 @@ try {
     $canvas = [System.Drawing.Graphics]::FromImage($image)
     $canvas.CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
     $image.Save($Picture, [System.Drawing.Imaging.ImageFormat]::Png)
-    for ($x = 0; $x -lt $image.Width; $x += 5) {
-        for ($y = 0; $y -lt $image.Height; $y += 5) {
+    for ($x = [Math]::Max(0, $frame.Left - $screen.X); $x -lt [Math]::Min($image.Width, $frame.Right - $screen.X); $x += 5) {
+        for ($y = [Math]::Max(0, $frame.Top - $screen.Y); $y -lt [Math]::Min($image.Height, $frame.Bottom - $screen.Y); $y += 5) {
             $null = $colours.Add($image.GetPixel($x, $y).ToArgb())
         }
     }
-    Write-Host "$($colours.Count) colours on the screen of $($screen.Width) x $($screen.Height)"
+    Write-Host "$($colours.Count) colours in the window of $($frame.Right - $frame.Left) x $($frame.Bottom - $frame.Top)"
 } catch {
     Write-Host "::warning::no picture of the screen: $_"
 }
@@ -53,6 +70,6 @@ if (-not $isShown) {
     exit 1
 }
 if ($colours.Count -gt 0 -and $colours.Count -le 50) {
-    Write-Host '::error::the screen is empty'
+    Write-Host '::error::the window is empty'
     exit 1
 }

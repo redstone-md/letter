@@ -5,10 +5,15 @@
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
-# Letter draws with Metal, and some virtual machines have none.
-if ! swift "$here/macos.swift" metal; then
-    echo "::warning::this machine has no Metal, so the window was not tried"
+# Letter draws with Metal, and the virtual Intel machines may have none.
+metal=0
+swift "$here/macos.swift" metal || metal=$?
+if [ "$metal" = 3 ] && [ "$(uname -m)" = x86_64 ]; then
+    echo "::warning::this Intel machine has no Metal, so the window was not tried"
     exit 0
+elif [ "$metal" != 0 ]; then
+    echo "::error::looking for Metal ended with $metal"
+    exit 1
 fi
 log=${2%.png}.log
 "$1" --demo >"$log" 2>&1 &

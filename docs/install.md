@@ -69,7 +69,7 @@ need a Secret Service such as GNOME Keyring or KWallet.
 
 ## First steps
 
-`letter --demo` opens invented mail and writes nothing to disk. A [dry
+`letter --demo` opens invented mail and writes no mail to disk. A [dry
 run](getting-started.md#dry-run) tries the rules on your real mail and only reads.
 [Connecting a mailbox](getting-started.md#connecting-a-mailbox) comes after that.
 

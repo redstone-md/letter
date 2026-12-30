@@ -24,7 +24,7 @@ const IS_MUTE: bool = cfg!(all(windows, not(debug_assertions)));
 #[derive(Debug, Parser)]
 #[command(name = "letter", version, about)]
 struct Arguments {
-    /// Show sample mail. Nothing is read from or written to disk.
+    /// Show sample mail. No mail is read from or written to disk.
     #[arg(long)]
     demo: bool,
     /// The language of the demo, also one that is not finished.

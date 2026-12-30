@@ -7,7 +7,7 @@
 3. Push the branch. The workflow [Release](../.github/workflows/release.yml) builds all packages,
    tries them and keeps them as `letter-all`, without publishing anything. Look at the pictures it
    keeps as `picture-*`.
-4. Merge into `main`, then tag that commit:
+4. Merge into `main`. When CI and Release are green for that commit, tag it:
 
    ```bash
    git tag -a v<version> -m "Letter <version>"
