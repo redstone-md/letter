@@ -19,7 +19,7 @@
       "text": "A signature costs money each year. That is why Windows and macOS warn before the first start."
     },
     { "name": "Updates", "text": "Letter does not look for them. You download the next version here." },
-    { "name": "Price", "text": "None. Free software under GPL-3.0." }
+    { "name": "Price", "text": "None. Free software under GPL‑3.0." }
   ],
   "dryRun": {
     "text": "A dry run tries the rules on your real mail. It only reads, and writes a report to your computer.",

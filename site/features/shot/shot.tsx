@@ -1,5 +1,5 @@
 import { useLocale } from "volt-rs/navigation";
-import { toLocale } from "@/features/i18n/words";
+import { type Locale, toLocale } from "@/features/i18n/words";
 import { asset } from "@/features/site/site";
 import shots from "./shots.json";
 import sizes from "./sizes.json";
@@ -14,12 +14,17 @@ interface ShotProps {
   className?: string;
 }
 
+/** One file of a picture, by default the largest. */
+export function shotAddress(name: ShotName, theme: string, locale: Locale, size = Math.max(...shots[name].widths)) {
+  return asset(`shots/${name}-${theme}-${locale}-${size}.webp`);
+}
+
 /** A real screenshot of the program in the language and the theme of the reader. */
 export function Shot({ name, alt, sizes: shown, className }: ShotProps) {
   const locale = toLocale(useLocale());
   const { widths } = shots[name];
   const [width, height] = sizes[name];
-  const address = (theme: string, size: number) => asset(`shots/${name}-${theme}-${locale}-${size}.webp`);
+  const address = (theme: string, size: number) => shotAddress(name, theme, locale, size);
   const set = (theme: string) => widths.map((size) => `${address(theme, size)} ${size}w`).join(", ");
   return (
     <picture>

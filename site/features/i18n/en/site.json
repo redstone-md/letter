@@ -4,9 +4,10 @@
   "socialAlt": "Letter: yellow ribbons lead from three letters in a heap to their dates in the window of the program",
   "skip": "Skip to the download",
   "nav": { "label": "Page", "how": "How it works", "source": "Source code", "download": "Download" },
+  "shot": { "label": "Screenshot in full size", "open": "Enlarge", "close": "Close" },
   "missing": { "title": "Nobody lives at this address", "home": "To the start page", "download": "Download Letter" },
   "footer": {
-    "text": "Letter is free software under GPL-3.0. This page loads nothing from other servers, sets no cookies and counts nobody. All mail in the pictures is invented.",
+    "text": "Letter is free software under GPL‑3.0. This page loads nothing from other servers, sets no cookies and counts nobody. All mail in the pictures is invented.",
     "source": "Source code",
     "docs": "Documentation",
     "releases": "All versions",

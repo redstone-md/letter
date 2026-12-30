@@ -39,6 +39,8 @@
 
   --header: 4rem;
   --side: clamp(1.1rem, 4.3vw, 5rem);
+  /* The same, but content below the first screen grows no wider than 110rem. */
+  --edge: max(var(--side), (100vw - 110rem) / 2);
   --gap: clamp(5rem, 11vw, 9.5rem);
 
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);

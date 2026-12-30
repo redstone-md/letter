@@ -1,0 +1,194 @@
+/* Navy in both themes: the frame of the program itself. */
+.program {
+  padding-inline: var(--edge);
+  --folder: #1f2c66;
+  --link: #a9c0ff;
+  background: var(--night);
+  color: #c3cdf0;
+}
+
+.program h2,
+.program h3 {
+  color: #ffffff;
+}
+
+.program h2 {
+  max-width: 20ch;
+  margin-bottom: clamp(2rem, 4vw, 3.25rem);
+}
+
+.tabs {
+  display: none;
+}
+
+.view {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  padding: clamp(1.1rem, 2.4vw, 2.25rem);
+  background: var(--folder);
+  border-radius: 1rem;
+}
+
+.view + .view {
+  margin-top: 1rem;
+}
+
+.words h3 {
+  margin-bottom: 0.6rem;
+}
+
+.words p {
+  max-width: 34rem;
+  font-size: 1.15rem;
+}
+
+.view img {
+  width: 100%;
+  border-radius: 0.6rem;
+}
+
+@media (scripting: enabled) {
+  .tabs {
+    position: relative;
+    display: flex;
+  }
+
+  /* The open tab grows out of the folder below it. */
+  .tabs button {
+    position: relative;
+    padding: 0.9rem 1.6rem;
+    background: none;
+    color: #c3cdf0;
+    font: inherit;
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.3;
+    border: 0;
+    border-radius: 1rem 1rem 0 0;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+
+  .tabs button:hover {
+    color: #ffffff;
+  }
+
+  .tabs button[aria-selected="true"] {
+    background: var(--folder);
+    color: #ffffff;
+  }
+
+  .tabs button[aria-selected="true"]::before,
+  .tabs button[aria-selected="true"]::after {
+    position: absolute;
+    bottom: 0;
+    width: 1rem;
+    height: 1rem;
+    background: radial-gradient(circle at var(--at) 0, transparent 0.98rem, var(--folder) 1rem);
+    content: "";
+  }
+
+  .tabs button[aria-selected="true"]::before {
+    --at: 0;
+    right: 100%;
+  }
+
+  .tabs button[aria-selected="true"]::after {
+    --at: 100%;
+    left: 100%;
+  }
+
+  .tabs button:first-child[aria-selected="true"]::before {
+    display: none;
+  }
+
+  .tabs button:focus-visible {
+    outline-offset: -5px;
+    border-radius: 1rem;
+  }
+
+  /* The tab says it. */
+  .words h3 {
+    display: none;
+  }
+
+  .view {
+    display: none;
+  }
+
+  .view + .view {
+    margin-top: 0;
+  }
+
+  .view[data-shown] {
+    display: grid;
+  }
+
+  .folder:has(.view:first-child[data-shown]) .view {
+    border-top-left-radius: 0;
+  }
+
+  .view[data-shown] > a {
+    animation: arrive 0.35s var(--ease);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 1.5rem 0;
+  }
+}
+
+.privacy {
+  display: grid;
+  gap: 1.25rem 4rem;
+  margin: clamp(4rem, 8vw, 7rem) 0 0;
+}
+
+.privacy h3 {
+  max-width: 12ch;
+  font-size: clamp(1.9rem, 1.3rem + 2.2vw, 3.4rem);
+  letter-spacing: -0.03em;
+}
+
+.privacy p {
+  max-width: 42rem;
+  font-size: 1.2rem;
+}
+
+@media (max-width: 43.99rem) {
+  .tabs button {
+    flex: 1 1 auto;
+    padding: 0.8rem 0.6rem;
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .view {
+    /* The picture stays lower than the window of a wide screen. */
+    grid-template-columns: minmax(15rem, 1fr) minmax(0, 78rem);
+    padding-right: 0;
+    border-radius: 1rem 0 0 1rem;
+  }
+
+  /* The folder runs out of the page on the right. */
+  .folder {
+    margin-right: calc(-1 * var(--edge));
+  }
+
+  .view img {
+    border-radius: 0.6rem 0 0 0.6rem;
+  }
+
+  .privacy {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view[data-shown] > a {
+    animation: none;
+  }
+}
