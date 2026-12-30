@@ -219,7 +219,11 @@ jobs:
         run: packaging/smoke/macos.sh "$PROGRAMS/letter" pictures/demo.png
       - name: Open the demo on Linux
         if: runner.os == 'Linux'
-        run: packaging/smoke/linux.sh "$PROGRAMS/letter" pictures/demo.png
+        run: |
+          # The software driver for Vulkan in Ubuntu 22.04 shows nothing; docs/install.md
+          # tells people without a graphics card to go around it as well.
+          [ "$ImageOS" != ubuntu22 ] || export VK_ICD_FILENAMES=/nonexistent VK_DRIVER_FILES=/nonexistent
+          packaging/smoke/linux.sh "$PROGRAMS/letter" pictures/demo.png
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:

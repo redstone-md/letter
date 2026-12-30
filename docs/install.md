@@ -67,6 +67,13 @@ Elsewhere extract the archive; `README.txt` in it names the libraries it needs a
 the files for the menu of the desktop. Drawing needs a Vulkan or OpenGL driver, and passwords
 need a Secret Service such as GNOME Keyring or KWallet.
 
+Ubuntu 22.04 without a graphics card, for example in a virtual machine, shows an empty window:
+its software driver for Vulkan is too old. Letter works there through OpenGL:
+
+```bash
+VK_ICD_FILENAMES=/nonexistent VK_DRIVER_FILES=/nonexistent letter
+```
+
 ## First steps
 
 `letter --demo` opens invented mail and writes no mail to disk. A [dry
