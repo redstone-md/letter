@@ -14,7 +14,7 @@ use crate::{
 
 /// From so many mails on a job is worth a line of its own. The others are
 /// spoken of only when something holds them up.
-const LARGE: u32 = 200;
+pub const LARGE: u32 = 200;
 
 /// `Session::area::<Running>()`.
 #[derive(Default)]

@@ -51,6 +51,9 @@ bulk:
   erased_since:
     one: "%{count} mail was deleted for ever since then and does not come back"
     other: "%{count} mails were deleted for ever since then and do not come back"
+  bringing_back:
+    one: "Bringing back %{count} mail"
+    other: "Bringing back %{count} mails"
   nothing_back: "There is nothing left to take back"
   effect:
     seen: "On the server the mails become read. Nothing is moved or deleted."

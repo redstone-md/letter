@@ -10,6 +10,7 @@ use crate::{
     app::triage::Command,
     bulk::BulkAct,
     session::writing::{FollowUp, Letter, Sending, Slot, Waiting},
+    shared::plural::plural,
 };
 
 /// The newest mails of all inboxes, and those of them that belong to a case.
@@ -53,6 +54,47 @@ fn an_act_is_taken_back_before_it_is_written(cx: &mut TestAppContext) {
         let shown = session.notice.as_ref().map(|notice| notice.text.clone());
         assert_eq!(shown, Some(words), "the bar names what came back");
     });
+}
+
+/// Thousands of mails take seconds to come back. That is said at once, and a
+/// second press in that time does not take back what was done before.
+#[gpui::test]
+fn a_large_undo_is_told_at_once_and_happens_once(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    settle(&session, cx);
+    let shown = |session: &Session| session.notice.as_ref().map(|it| it.text.clone());
+    let archive = || BulkAct::from(MailChange::Move(FolderRole::Archive));
+    let (first, many) = session.update(cx, |session, cx| {
+        let (mut ids, _) = inbox(session);
+        let first = ids.remove(0);
+        session.carry_out(archive(), vec![first].into(), cx);
+        let many: Vec<_> = ids.iter().copied().cycle().take(250).collect();
+        session.carry_out(archive(), many.into(), cx);
+        (first, ids)
+    });
+    settle(&session, cx);
+    let (go_on, wait) = mpsc::channel::<()>();
+    session.update(cx, |session, cx| {
+        assert!(!is_there(session, first) && !is_there(session, many[0]));
+        let _held = session.services.dispatch.line.add(move || wait.recv());
+        session.undo(cx);
+        let words = plural("bulk.bringing_back", 250);
+        assert_eq!(shown(session), Some(words.clone()));
+        session.undo(cx);
+        assert_eq!(shown(session), Some(words));
+    });
+    go_on.send(()).expect("the line waits");
+    settle(&session, cx);
+    session.update(cx, |session, cx| {
+        assert!(many.iter().all(|id| is_there(session, *id)));
+        assert!(!is_there(session, first), "only the last act came back");
+        let words = archive().undone(1);
+        let (what, _) = words.split_once(':').expect("what came back");
+        assert!(shown(session).is_some_and(|shown| shown.starts_with(what)));
+        session.undo(cx);
+    });
+    settle(&session, cx);
+    session.read_with(cx, |session, _| assert!(is_there(session, first)));
 }
 
 /// A letter that is taken back opens again with what was chosen for it.

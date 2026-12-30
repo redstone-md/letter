@@ -64,6 +64,8 @@ impl Notice {
 #[derive(Default)]
 pub struct Actions {
     pub(super) steps: Trail<Step>,
+    /// What is said while a large action is being taken back.
+    pub(super) returning: Option<String>,
     /// Tells a notice from a later one with the same words.
     number: usize,
     /// What stands until the user closed it, the first one first.
@@ -184,7 +186,13 @@ impl Session {
         }
     }
 
-    fn announce(&mut self, text: String, can_undo: bool, time: Duration, cx: &mut Context<Self>) {
+    pub(super) fn announce(
+        &mut self,
+        text: String,
+        can_undo: bool,
+        time: Duration,
+        cx: &mut Context<Self>,
+    ) {
         self.notice = Some(Notice {
             text,
             is_error: false,

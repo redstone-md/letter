@@ -13,6 +13,7 @@ use gpui::{AnyView, App, Entity, FocusHandle, Window, prelude::*};
 
 pub use act::BulkAct;
 pub use progress_line::progress_line;
+pub use running::LARGE;
 pub use words::{job_name, progress_words, tally_words};
 
 use self::sheet::PlanSheet;

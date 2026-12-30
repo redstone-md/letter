@@ -49,7 +49,7 @@ impl Session {
         cx: &mut Context<Self>,
         finish: impl FnOnce(&mut Self, &WayBack, &mut Context<Self>) + 'static,
     ) -> WayBack {
-        let way_back = WayBack::default();
+        let way_back = WayBack::of(ids.len());
         let trace = way_back.clone();
         let is_move = matches!(change, MailChange::Move(_) | MailChange::MoveTo(_));
         let services = self.services.clone();

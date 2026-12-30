@@ -226,6 +226,8 @@ steps of up to 500 messages.
   for 30 days. A deletion for ever starts after ten seconds, and only the user can
   start it. It can be called off as long as it is not over, for what no server has
   erased yet; the undo of an earlier act on the same mail calls it off as well.
+  While 200 mails or more come back, a notice says so and a second Ctrl+Z does
+  not reach the act before.
 - **Interruptions.** A step that broke off is compared with the mailbox before it
   is repeated, after a lost line as after a restart.
 - **Order.** Up to 50 messages of the user go before large jobs. Steps that share
@@ -238,6 +240,11 @@ steps of up to 500 messages.
   changed meanwhile is counted and stays.
 - **Servers without `MOVE`.** A message is copied and then erased. When the server
   keeps the original, the copy is removed again, so nothing is there twice.
+- **Servers without `UIDPLUS`.** `EXPUNGE` erases everything that is marked as
+  deleted there. Letter takes the marks of other programs off, erases its own
+  messages and sets the marks again. When the connection breaks in between, those
+  marks are lost: the messages of the other program stay and have to be deleted
+  there once more.
 - **Gmail.** Archiving takes the inbox label off. A message that returns from the
   trash gets its labels back.
 

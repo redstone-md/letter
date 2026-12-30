@@ -17,6 +17,8 @@ pub struct WayBack(Arc<Mutex<Trace>>);
 
 #[derive(Debug, Default)]
 pub(super) struct Trace {
+    /// So many messages were meant.
+    pub(super) count: usize,
     pub(super) jobs: Vec<JobId>,
     /// Messages that stand somewhere else because of it.
     pub(super) moved: Vec<MessageKey>,
@@ -25,6 +27,12 @@ pub(super) struct Trace {
 }
 
 impl WayBack {
+    pub(super) fn of(count: usize) -> Self {
+        let way_back = Self::default();
+        way_back.change(|trace| trace.count = count);
+        way_back
+    }
+
     pub(super) fn change<T>(&self, change: impl FnOnce(&mut Trace) -> T) -> T {
         change(&mut self.0.lock().unwrap_or_else(PoisonError::into_inner))
     }
@@ -53,6 +61,9 @@ impl Session {
         if way_back.change(|trace| std::mem::replace(&mut trace.is_void, true)) {
             return false;
         }
+        if told_as.is_some() {
+            self.begin_return(way_back.change(|trace| trace.count), cx);
+        }
         let trace = way_back.clone();
         let desk = self.services.desk.clone();
         let work = move |dispatch: &Dispatch| {
@@ -71,6 +82,9 @@ impl Session {
         let way_back = way_back.clone();
         self.write_down(work, cx, move |session, written, cx| {
             let (written, returned) = written.unzip();
+            if told_as.is_some() {
+                session.end_return(cx);
+            }
             match (told_as, returned.flatten()) {
                 (Some(act), Some(returned)) => session.inform(act.returned(returned), cx),
                 (Some(act), None) if !way_back.is_void() => session.keep_change(way_back, act),
