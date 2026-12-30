@@ -7,7 +7,7 @@
   align-items: center;
   height: var(--header);
   padding-inline: var(--side);
-  background: color-mix(in srgb, var(--wall-top) 86%, transparent);
+  background: color-mix(in srgb, var(--wall-top) 95%, transparent);
   backdrop-filter: blur(14px);
   transition: background 0.25s;
 }

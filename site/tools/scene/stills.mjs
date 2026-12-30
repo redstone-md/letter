@@ -12,14 +12,14 @@ const HEAP = {
   sharp: 1.15,
 };
 const HEAP_SMALL = {
-  moment: { progress: 0, fall: 0, field: { wide: 8.4, tall: 14.6 } },
+  moment: { progress: 0, fall: 1, field: { wide: 8.4, tall: 14.6 } },
   width: 504,
   height: 876,
   sharp: 1.6,
 };
 const WIDE = { width: 1440, height: 900, sharp: 1.15 };
 // Below the words of the caption, which stand above the picture on a phone.
-const SMALL = { width: 390, height: 844, sharp: 2, below: 285 };
+const SMALL = { width: 390, height: 844, sharp: 2, below: 265 };
 
 const PICTURES = [
   { name: "heap", themes: ["light", "dark"], wide: HEAP, small: HEAP_SMALL, quality: [82, 70] },

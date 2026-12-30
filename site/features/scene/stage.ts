@@ -32,6 +32,8 @@ export class HeapStage implements Stage {
     const { canvas, small, wake, giveUp } = options;
     const { signal } = this.events;
     this.world = new World(canvas, assets, small);
+    // On a phone the letters would fall across the heading, so the heap lies there from the start.
+    if (small) this.moment.fall = 1;
     this.ratio = Math.min(devicePixelRatio, small ? 1.75 : 1.5);
     const dark = matchMedia("(prefers-color-scheme: dark)");
     const paint = () => {

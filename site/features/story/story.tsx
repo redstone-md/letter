@@ -47,14 +47,14 @@ export function Story() {
         <Beat {...story.waiting} />
         <Beat
           {...story.reason}
-          still={<Still name="reason" locale={locale} alt="" wide={[1656, 1035]} small={[780, 1118]} />}
+          still={<Still name="reason" locale={locale} alt="" wide={[1656, 1035]} small={[780, 1158]} />}
         >
           <Quotes letters={story.reason.letters} />
         </Beat>
         <Beat
           {...story.order}
           download={site.nav.download}
-          still={<Still name="order" locale={locale} alt={story.windowAlt} wide={[1656, 1035]} small={[780, 1118]} />}
+          still={<Still name="order" locale={locale} alt={story.windowAlt} wide={[1656, 1035]} small={[780, 1158]} />}
           spoken={story.windowAlt}
         />
       </div>

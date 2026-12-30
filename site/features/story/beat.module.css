@@ -12,6 +12,11 @@
   width: 100%;
 }
 
+/* The ground of the last picture is the edge of the next section; this one ends inside the wall. */
+.framed:not(:last-child) picture img {
+  mask-image: linear-gradient(#000 86%, transparent);
+}
+
 .framed .words {
   position: absolute;
   top: 9rem;
@@ -89,7 +94,8 @@
   position: absolute;
   top: clamp(5.5rem, 15svh, 9rem);
   left: var(--side);
-  width: min(22.5rem, 26vw);
+  /* Clear of the first ribbon. */
+  width: clamp(16rem, 23.5vw, 22.5rem);
 }
 
 :global([data-story="live"]) .beat picture {

@@ -68,6 +68,10 @@
   flex-basis: 100%;
 }
 
+.terms a {
+  white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .button:hover .arrow {
     translate: none;

@@ -30,6 +30,7 @@ npm run preview       # out/ below /letter/, as GitHub Pages serves it: http://l
 | `features/i18n/`                                         | All texts: `en/*.json` and `ru/*.json`, one file for each section            |
 | `features/release/release.ts`                            | The version and the addresses of the files                                   |
 | `features/site/`                                         | Header, footer, links and the script that runs before the first paint        |
+| `tools/scene/`                                           | What makes the paper, the heap, its light and the still pictures             |
 
 Pictures of the program stay in `docs/assets`. `scripts/assets.mjs` cuts them into `public/shots` before every build; that folder is not in git. The fonts are subsets of those in `crates/letter-app/assets/fonts`, made by `scripts/fonts.sh`.
 

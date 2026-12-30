@@ -29,7 +29,7 @@ const DESK: Shot[] = [
   { at: 0.4, x: 1.9, y: 7.4, z: 0, frame: 12, wide: 19.4, tall: 11.8, hold: 0, pitch: -1, yaw: 8 },
   { at: 0.62, x: 1.8, y: 7.2, z: 0, frame: 12.2, wide: 19.8, tall: 11.4, hold: 0, pitch: -2, yaw: 6 },
   { at: 0.75, x: 2.6, y: 7.5, z: 0, frame: 12, wide: 19.5, tall: 11.4, hold: 0, pitch: -1.5, yaw: 4 },
-  { at: 0.95, x: 4.45, y: 8.35, z: 0, frame: 10, wide: 16, tall: 8.7, hold: 0, pitch: 0, yaw: 0 },
+  { at: 0.95, x: 4.45, y: 8.12, z: 0, frame: 10, wide: 16.7, tall: 9, hold: 0, pitch: 0, yaw: 0 },
 ];
 
 const PHONE: Shot[] = [
@@ -37,7 +37,7 @@ const PHONE: Shot[] = [
   { at: 0.4, x: 0.1, y: 8.5, z: 0, frame: 18.6, wide: 8.6, tall: 14, hold: 1, pitch: -2, yaw: 5 },
   { at: 0.62, x: 0, y: 9.1, z: 0, frame: 20.8, wide: 9.6, tall: 15.6, hold: 1, pitch: -3, yaw: 4 },
   { at: 0.73, x: 0, y: 9.1, z: 0, frame: 20.8, wide: 9.6, tall: 15.6, hold: 1, pitch: -3, yaw: 3 },
-  { at: 0.95, x: 3.6, y: 9.95, z: -0.4, frame: 7.5, wide: 3.46, tall: 6.6, hold: 1, pitch: 0, yaw: 0 },
+  { at: 0.95, x: 3.6, y: 9.95, z: -0.4, frame: 7.5, wide: 3.64, tall: 7, hold: 1, pitch: 0, yaw: 0 },
 ];
 
 /** Half of the picture's height at one unit from the eye. */
