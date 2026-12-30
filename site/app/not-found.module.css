@@ -1,0 +1,24 @@
+.page {
+  display: grid;
+  align-content: center;
+  gap: 2rem;
+  min-height: 100svh;
+  padding: 3rem var(--side);
+  background: linear-gradient(var(--wall-top), var(--wall) 75%);
+}
+
+.logo {
+  width: 6rem;
+  filter: drop-shadow(0 6px 14px rgb(17 26 60 / 0.25));
+}
+
+.page h2 {
+  font-size: 1.5rem;
+}
+
+.page p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 0.6rem;
+}

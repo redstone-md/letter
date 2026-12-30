@@ -1,0 +1,40 @@
+{
+  "title": "Every message gets one place",
+  "text": "The message itself stays in its folder on the server.",
+  "places": [
+    {
+      "id": "needs-me",
+      "name": "Needs me",
+      "text": "Somebody waits for you, or you may lose something. It ends when it is settled.",
+      "example": { "from": "Host Nord", "subject": "Copyright complaint, web-1", "note": "21 h" }
+    },
+    {
+      "id": "unclear",
+      "name": "Unclear",
+      "text": "Letter does not understand it or cannot confirm the sender. It stays in sight until you decide.",
+      "example": {
+        "from": "PayService",
+        "subject": "Your business account is closing in 14 days",
+        "note": "Loud, but the sender is not confirmed. So it gets no yellow flag, and it is not hidden either."
+      }
+    },
+    {
+      "id": "later",
+      "name": "Later",
+      "text": "What you put away until a time or until somebody answers.",
+      "example": null
+    },
+    {
+      "id": "quiet",
+      "name": "Quiet",
+      "text": "Repeated notices and newsletters, only after you saw which of them would have been quiet.",
+      "example": null
+    },
+    {
+      "id": "other",
+      "name": "Other mail",
+      "text": "Asks nothing of you. You find it in the mailbox.",
+      "example": { "from": "Host Nord", "subject": "Backup finished", "note": "" }
+    }
+  ]
+}

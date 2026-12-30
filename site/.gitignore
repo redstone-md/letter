@@ -1,0 +1,7 @@
+/node_modules
+/.volt
+/out
+# Copied from docs/assets by scripts/assets.mjs
+/public/shots
+/public/social.png
+/features/shot/sizes.json

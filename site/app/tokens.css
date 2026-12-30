@@ -1,0 +1,55 @@
+/* The colours of the program. The theme follows the system; light-dark() holds both values in one place. */
+:root {
+  color-scheme: light dark;
+
+  /* Yellow is only for a date that needs the reader: never a button, a hover, a link or an ornament. */
+  --date: #ffc72c;
+  --on-date: #111a3c;
+
+  --act: #1d4fd7;
+  --act-strong: #163fb0;
+  --on-act: #ffffff;
+  --link: light-dark(#1d4fd7, #a9c0ff);
+
+  --night: #111a3c;
+  --night-soft: #1b2550;
+  --wall-top: light-dark(#c3d2f5, #18257a);
+  --wall: light-dark(#dfe8fc, #101a4c);
+  --page: light-dark(#ffffff, #0d1536);
+  --panel: light-dark(#eef2fc, #17214c);
+  --card: light-dark(#ffffff, #1f2b5e);
+  --line: light-dark(#c5cfe8, #34427d);
+  --ink: light-dark(#101a48, #f4f6ff);
+  --text: light-dark(#38456f, #bcc7ea);
+
+  /* The edge of airmail paper: tickets and cards only. */
+  --airmail-red: #c0262d;
+  --airmail: repeating-linear-gradient(
+    -45deg,
+    var(--airmail-red) 0 0.55rem,
+    var(--card) 0.55rem 1.1rem,
+    var(--act) 1.1rem 1.65rem,
+    var(--card) 1.65rem 2.2rem
+  );
+
+  /* The slanted end of a flag; buttons borrow the shape, not the colour. */
+  --flag: polygon(0 0, 100% 0, calc(100% - 1.5rem) 100%, 0 100%);
+  --round: 0.8rem;
+  --shadow: 0 1px 2px rgb(17 26 60 / 0.12), 0 18px 40px -16px rgb(17 26 60 / 0.28);
+
+  --header: 4rem;
+  --side: clamp(1.1rem, 4.3vw, 5rem);
+  --gap: clamp(5rem, 11vw, 9.5rem);
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Arial in the measures of Onest, so that nothing moves when the font arrives. */
+@font-face {
+  font-family: "Onest Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 104.6%;
+  ascent-override: 92.7%;
+  descent-override: 29.2%;
+  line-gap-override: 0%;
+}

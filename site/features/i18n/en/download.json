@@ -1,0 +1,90 @@
+{
+  "title": "Download Letter",
+  "text": "Take the ticket for your computer. The file comes at once, and what to press next is printed on the ticket.",
+  "get": "Download",
+  "again": "Download again",
+  "yours": "This looks like your computer",
+  "taken": "The file is on its way. Now follow the steps.",
+  "next": "What to press next",
+  "button": {
+    "windows": { "name": "Download for Windows", "note": "Windows 10 and 11" },
+    "macArm": { "name": "Download for Mac, M chip", "note": "M1 and all later M chips" },
+    "macIntel": { "name": "Download for Mac, Intel", "note": "Older Macs with an Intel processor" },
+    "deb": { "name": "Download for Ubuntu, Debian", "note": "Ubuntu 22.04, Debian 12 or newer" },
+    "any": { "name": "Download Letter", "note": "Windows, Mac and Linux" },
+    "phone": { "name": "Send me the link", "note": "Letter runs on a computer, not on a phone" }
+  },
+  "terms": "Free and open source. Early version {version}.",
+  "all": "All systems and files",
+  "mail": {
+    "subject": "Letter for my computer",
+    "body": "Open this page on the computer and press Download:"
+  },
+  "files": {
+    "windows": { "name": "Windows", "note": "zip file" },
+    "macArm": { "name": "M chip", "note": "Apple M1 or later" },
+    "macIntel": { "name": "Intel", "note": "Older Macs" },
+    "deb": { "name": "Ubuntu, Debian", "note": "deb package" },
+    "tar": { "name": "Other Linux", "note": "tar.gz archive" }
+  },
+  "systems": {
+    "windows": {
+      "name": "Windows",
+      "needs": "Windows 10 (1903 or newer) and 11, 64 bit",
+      "steps": [
+        { "id": "extract", "text": "Press the file with the right mouse button and choose [Extract All]." },
+        { "id": "start", "text": "Open the new folder and start [letter.exe]. Leave both programs together." },
+        { "id": "smartscreen", "text": "“Windows protected your PC” appears. Press [More info], then [Run anyway]." }
+      ]
+    },
+    "mac": {
+      "name": "Mac",
+      "needs": "macOS 12 or newer",
+      "steps": [
+        { "id": "drag", "text": "Open the file and drag Letter into [Applications]." },
+        { "id": "done", "text": "Start Letter. macOS says that it cannot verify the program. Press [Done]." },
+        {
+          "id": "allow",
+          "text": "Open [System Settings], [Privacy & Security], scroll down and press [Open Anyway] beside Letter."
+        }
+      ]
+    },
+    "linux": {
+      "name": "Linux",
+      "needs": "64 bit (x64), glibc 2.35 or newer",
+      "steps": [
+        {
+          "id": "deb",
+          "text": "Ubuntu and Debian: open a terminal in the folder of the download and run `sudo apt install ./letter-{version}-linux-x64.deb`"
+        },
+        {
+          "id": "tar",
+          "text": "Other Linux: extract the archive and start [letter]. The file README.txt in it names the libraries it needs."
+        }
+      ]
+    }
+  },
+  "dialogs": {
+    "extract": { "other": "Open", "press": "Extract All…" },
+    "smartscreen": {
+      "title": "Windows protected your PC",
+      "first": "More info",
+      "press": "Run anyway",
+      "other": "Don’t run"
+    },
+    "drag": { "folder": "Applications" },
+    "done": { "title": "“Letter” Not Opened", "press": "Done", "other": "Move to Trash" },
+    "allow": { "title": "“Letter” was blocked to protect your Mac.", "press": "Open Anyway" }
+  },
+  "whichMac": {
+    "title": "Which Mac do I have?",
+    "text": "Press the apple at the top left of the screen, then [About This Mac]. Look for this line:",
+    "arm": { "line": "Chip: Apple M…", "take": "take M chip" },
+    "intel": { "line": "Processor: … Intel …", "take": "take Intel" }
+  },
+  "copy": "Copy",
+  "copied": "Copied",
+  "why": "Why the warning? Windows and macOS trust only programs with a paid signature, and Letter has none.",
+  "checksums": "Compare the checksum of your file",
+  "help": "Help if it does not start"
+}

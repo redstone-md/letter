@@ -1,0 +1,7 @@
+{
+  "case": { "source": "case", "crop": null, "widths": [960, 1920] },
+  "case-card": { "source": "case", "crop": [1764, 204, 732, 1074], "widths": [732] },
+  "messenger": { "source": "messenger", "crop": null, "widths": [960, 1920] },
+  "bulk": { "source": "bulk", "crop": null, "widths": [960, 1920] },
+  "invitation": { "source": "invitation", "crop": null, "widths": [960, 1920] }
+}

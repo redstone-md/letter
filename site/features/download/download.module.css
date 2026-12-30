@@ -1,0 +1,9 @@
+.ticket {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  background: var(--card);
+}
+
+.ticket a {
+  margin-right: 1rem;
+}

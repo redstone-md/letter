@@ -1,0 +1,17 @@
+.footer {
+  padding: 3rem var(--side);
+  border-top: 1px solid var(--line);
+}
+
+.footer p {
+  max-width: 44rem;
+}
+
+.footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.25rem;
+  padding: 0;
+  list-style: none;
+}

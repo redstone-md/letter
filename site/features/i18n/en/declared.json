@@ -1,0 +1,28 @@
+{
+  "title": "Declared contents",
+  "text": "{version} is an early version. Keep your current mail program as well.",
+  "rows": [
+    {
+      "name": "Can miss mail",
+      "text": "In the last test, on invented mail, 6 of 652 important messages went unnoticed."
+    },
+    {
+      "name": "Leaves some to you",
+      "text": "Of about 60 messages a day, 7 to 18 lines stay in Unclear and wait for your decision."
+    },
+    {
+      "name": "New on Windows and Mac",
+      "text": "Nobody has worked with Letter there yet. Only automatic tests have run."
+    },
+    {
+      "name": "Not signed",
+      "text": "A signature costs money each year. That is why Windows and macOS warn before the first start."
+    },
+    { "name": "Updates", "text": "Letter does not look for them. You download the next version here." },
+    { "name": "Price", "text": "None. Free software under GPL-3.0." }
+  ],
+  "dryRun": {
+    "text": "A dry run tries the rules on your real mail. It only reads, and writes a report to your computer.",
+    "link": "How to make a dry run"
+  }
+}
