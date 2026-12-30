@@ -453,7 +453,7 @@ upper bound of the other three together becomes partial. Czech lost 3 of 45 (6.7
 | Lost of 45 | 3 / 3 | 0 / 0 |
 | Ordinary in Unclear, of 175 | 59 / 60 | 169 / 123 |
 | Rows a day in Unclear | 1.50 / 1.52 | 2.30 / 2.00 |
-| Rows a day with 60 mails a day | 16.4 / 14.0 | 8.6 / 8.1 |
+| Rows a day with 60 mails a day | 16.4 / 14.1 | 8.6 / 8.1 |
 
 So the price of full trust is known: up to 16 % of important Czech mail may be lost by what this
 proof can tell. With 60 mails a day partial trust has fewer rows, although 44 mails a day stand in
