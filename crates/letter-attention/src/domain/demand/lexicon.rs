@@ -45,7 +45,7 @@ impl Lexicon {
             let may_deny = !is_sure || pack.head.trust == Trust::Full;
             vocabulary.add(&pack.words, may_deny);
             if heard.language == Some(pack.language) {
-                vocabulary.prefer_years_of(&pack.words);
+                vocabulary.prefer(&pack.words);
             }
         }
         let order = order_of(&packs, &heard.likely);

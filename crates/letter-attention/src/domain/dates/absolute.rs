@@ -170,10 +170,25 @@ impl DayReader<'_> {
         self.order == DateOrder::YearFirst && word.len() == 5 && word.starts_with('0')
     }
 
+    /// The month of this name; the earlier one where languages disagree.
     pub(super) fn month(&self, at: usize) -> Option<u32> {
-        let word = self.word(at)?;
-        let found = self.words.months.iter().position(|month| month.has(word))?;
-        u32::try_from(found + 1).ok()
+        Some(self.words.month(self.word(at)?)?.0)
+    }
+
+    /// Reads a date with the month at word `at`, in both months where languages
+    /// disagree. The one that is still ahead counts first, then the earlier.
+    fn in_month(&self, at: usize, read: impl Fn(u32) -> (Day, usize)) -> Option<(Day, usize)> {
+        let (month, other) = self.words.month(self.word(at)?)?;
+        let (day, end) = read(month);
+        let Some(other) = other else {
+            return Some((day, end));
+        };
+        let other = read(other).0.date;
+        let mut dates: Vec<_> = day.date.into_iter().chain(other).collect();
+        dates.sort_by_key(|date| (Some(*date) < self.clock.today(), *date));
+        let mut dates = dates.into_iter();
+        let (date, other) = (dates.next(), dates.next());
+        Some((Day { date, other, ..day }, end))
     }
 
     /// Passes "th", "го", "of", full stops and commas.
@@ -193,34 +208,35 @@ impl DayReader<'_> {
     pub(super) fn day_then_month(&self, at: usize) -> Option<(Day, usize)> {
         let day = small(self.word(at)?, 99)?;
         let month_at = self.skip(at + 1);
-        let month = self.month(month_at)?;
+        self.month(month_at)?;
         // "The act of 29 August 1997" is no day of this year.
         let is_long_ago = |word: &str| word.len() == 4 && word.starts_with("19");
         if self.word(self.skip(month_at + 1)).is_some_and(is_long_ago) {
             return None;
         }
-        Some(self.with_year(month, day, month_at + 1))
+        self.in_month(month_at, |month| self.with_year(month, day, month_at + 1))
     }
 
     /// January 15th, 2027
     pub(super) fn month_then_day(&self, at: usize) -> Option<(Day, usize)> {
-        let month = self.month(at)?;
+        self.month(at)?;
         let day_at = if self.word(at + 1) == Some(".") {
             at + 2
         } else {
             at + 1
         };
         let day = small(self.word(day_at)?, 31)?;
-        Some(self.with_year(month, day, day_at + 1))
+        self.in_month(at, |month| self.with_year(month, day, day_at + 1))
     }
 
     /// 2027. január 10.
     fn year_first(&self, at: usize) -> Option<(Day, usize)> {
         let year = year(self.word(at)?)?;
         let month_at = self.skip(at + 1);
-        let month = self.month(month_at)?;
+        self.month(month_at)?;
         let day = small(self.word(month_at + 1)?, 31)?;
-        Some((Day::exact(date(year, month, day)), month_at + 2))
+        let read = |month| (Day::exact(date(year, month, day)), month_at + 2);
+        self.in_month(month_at, read)
     }
 
     fn with_year(&self, month: u32, day: u32, after: usize) -> (Day, usize) {

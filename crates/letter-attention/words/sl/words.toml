@@ -313,7 +313,7 @@ weekdays = [
   "ponedelj*|pon", "torek|tork*|tor", "sreda|srede|sredo|sredi|sredin*", "četrtek|četrtk*|čet", "petek|petk*", "sobot*", "nedelj*",
 ]
 months = [
-  "januar*|jan|prosinc*", "februar*|feb", "marec|marc*|mar", "april*|apr", "maj|maja|maju|majem", "junij*|jun", "julij*|jul", "avgust*|avg", "septemb*|sept|sep", "oktob*|okt", "novemb*|nov", "decemb*|dec",
+  "januar*|jan", "februar*|feb", "marec|marc*|mar", "april*|apr", "maj|maja|maju|majem", "junij*|jun", "julij*|jul", "avgust*|avg", "septemb*|sept|sep", "oktob*|okt", "novemb*|nov", "decemb*|dec",
 ]
 numbers = [
   "en|ena|eno|enega|enem|eni|ene", "dva|dve|dveh|dvema", "tri|trije|treh|tremi", "štiri|štirje|štirih", "pet|petih", "šest|šestih", "sedem|sedmih", "osem|osmih", "devet|devetih", "deset|desetih",

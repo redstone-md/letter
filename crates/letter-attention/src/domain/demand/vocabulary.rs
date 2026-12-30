@@ -47,6 +47,8 @@ macro_rules! word_sets {
             pub months: [WordSet; 12],
             pub numbers: [WordSet; 10],
             pub hours: [WordSet; 12],
+            /// The months in the language of the mail, where that is known.
+            own_months: Option<[Arc<Entries>; 12]>,
         }
 
         impl TokenList {
@@ -102,10 +104,25 @@ macro_rules! word_sets {
                 }
             }
 
-            /// In the language of the mail these words name a year, so in it
-            /// they name no hour: the Russian "1 год" and the Ukrainian.
-            pub fn prefer_years_of(&mut self, words: &Words) {
+            /// The mail is in this language. There some words name a year and
+            /// therefore no hour, the Russian "1 год" and the Ukrainian, and a
+            /// month has the name that this language gives it.
+            pub fn prefer(&mut self, words: &Words) {
                 self.hour.except = Some(Arc::clone(&words.year));
+                self.own_months = Some(words.months.clone());
+            }
+
+            /// The month of this name, and another one that has the same name in
+            /// a language that may be meant: "listopad" is October in Croatian
+            /// and November in Czech.
+            pub fn month(&self, word: &str) -> Option<(u32, Option<u32>)> {
+                let mut own = self.own_months.iter().flatten().zip(1..);
+                if let Some((_, month)) = own.find(|(names, _)| names.has(word)) {
+                    return Some((month, None));
+                }
+                let mut named = self.months.iter().zip(1..);
+                let mut next = || named.find(|(names, _)| names.has(word)).map(|(_, month)| month);
+                Some((next()?, next()))
             }
         }
     };

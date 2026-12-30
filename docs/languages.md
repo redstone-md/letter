@@ -480,7 +480,10 @@ Unclear instead of 21, because partial languages share rows.
    is understood this happens only for lines that are mostly in small letters, not for names
    and labels.
 4. Numbers such as 03/04 are read in the order of the language of their own part: a
-   forwarded English mail keeps the month first in a German answer.
+   forwarded English mail keeps the month first in a German answer. A month has the name
+   that the language of the mail gives it. Where that is not known and two languages
+   disagree ("listopad" is October in Croatian and November in Czech), the earlier date
+   that is still ahead counts and is marked as uncertain.
 5. `whatlang` gives a second opinion before a mail may be ordinary.
 
 All 39 `language.toml` files are read at the start. A `words.toml` is prepared by

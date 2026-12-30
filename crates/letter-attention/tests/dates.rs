@@ -3,6 +3,7 @@
 mod language_support;
 
 use chrono::{DateTime, Utc};
+use chrono_tz::Europe::Prague;
 use language_support::{RULES, deadlines, evidence, local, monday, plain};
 use letter_attention::{Deadline, DeadlineBasis, LanguageRules};
 use letter_core::Arrival;
@@ -244,4 +245,25 @@ fn at_once_is_the_moment_of_the_mail() {
         (found.at, found.basis),
         (Some(monday()), DeadlineBasis::AtOnce)
     );
+}
+
+/// "Prosinec" is December in Czech and an old Slovenian word for January;
+/// "listopad" is November in Czech and October in Croatian.
+#[test]
+fn a_month_is_read_in_the_language_of_the_mail() {
+    let on = |day: &str, text: &str| {
+        let found = only(read_at(text, Some(&format!("{day}T10:00")), None));
+        let days = times(&found).map(|time| Some(time?.with_timezone(&Prague).date_naive()));
+        days.map(|day| day.map(|day| day.to_string()))
+    };
+    let day = |day: &str| [Some(day.to_owned()), None];
+    let parcel = "Balík SV 3492 0195 přiletěl, čeká na Vás do 26. prosince";
+    assert_eq!(on("2026-12-20", parcel), day("2026-12-26"));
+    let sign = "Podepište do 23. prosince";
+    assert_eq!(on("2026-12-20", sign), day("2026-12-23"));
+    let czech = "Dobrý den, prosíme, zaplaťte fakturu do 5. listopadu, jinak službu ukončíme.";
+    assert_eq!(on("2026-09-20", czech), day("2026-11-05"));
+    let croatian = "Poštovani, molimo vas da platite račun do 5. listopada, inače ćemo ukinuti \
+                    vašu uslugu.";
+    assert_eq!(on("2026-09-20", croatian), day("2026-10-05"));
 }
