@@ -12,6 +12,7 @@ mod letter_carrier;
 mod letters;
 mod line;
 mod local_carrier;
+mod newsletters;
 mod post_box;
 mod rounds;
 mod running;
@@ -23,7 +24,10 @@ use std::{
     sync::{Arc, Mutex, PoisonError},
 };
 
-use letter_mail::{Drafts, Job, JobId, JobLog, Jobs, MailError, MailStore, PostRoom};
+use letter_mail::{
+    DnsServers, Drafts, HttpsOneClick, Job, JobId, JobLog, Jobs, MailError, MailStore, PostRoom,
+    SignatureVerifier, Unsubscriber,
+};
 use letter_work::WorkStore;
 
 pub use changes::{DELETE_HOLD, OPENED, Written, is_decided};
@@ -43,6 +47,7 @@ pub struct Dispatch {
     pub jobs: Jobs,
     pub drafts: Drafts,
     pub post: PostRoom,
+    pub unsubscriber: Unsubscriber,
     /// Acts of the user, one after another.
     pub line: Line,
     store: Arc<MailStore>,
@@ -53,10 +58,18 @@ pub struct Dispatch {
 
 impl Dispatch {
     pub fn new(store: Arc<MailStore>, work: Arc<WorkStore>) -> std::io::Result<Self> {
+        let one_click = HttpsOneClick::new().map_err(std::io::Error::other)?;
         Ok(Self {
             jobs: Jobs::new(store.clone(), work.clone()),
             drafts: Drafts::new(store.clone(), work.clone()),
             post: PostRoom::new(store.clone(), work.clone()),
+            unsubscriber: Unsubscriber::new(
+                store.clone(),
+                work.clone(),
+                work.clone(),
+                SignatureVerifier::new(DnsServers::System),
+                Arc::new(one_click),
+            ),
             line: Line::new()?,
             store,
             work,
@@ -70,6 +83,7 @@ impl Dispatch {
         let jobs = self.jobs.after_restart();
         // Letters must not depend on what became of the jobs.
         self.post.after_restart()?;
+        self.unsubscriber.after_restart()?;
         jobs
     }
 

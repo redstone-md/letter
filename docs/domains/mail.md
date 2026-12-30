@@ -211,6 +211,12 @@ stands in `work.db` first and waits for the end of the undo time. Then one way i
 - **Still writes.** For a hundred days Letter looks every six hours for mail that came
   more than ten days after the wish went out. Then, and after a refusal,
   `Unsubscribe::still_writes` is true.
+- **The window.** "Unsubscribe" stands beside a mail with a proven sender and below a
+  group of newsletters; U opens the same sheet. The sheet shows each way that may be taken.
+  The press writes the wish down for ten seconds and makes the newsletter quiet with the
+  same step, and one undo takes both back. `carry_wishes` does the rounds. What became of a
+  wish stands above the mail and in the journal; a wish that Letter was closed over asks
+  in the line of the outbox.
 - **What leaves the computer.** The DNS is asked for the key of the sender and for the
   server of the newsletter, and that server learns the address of this computer.
 

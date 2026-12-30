@@ -3,7 +3,8 @@ use gpui::{
 };
 
 use super::{
-    Asked, Question, reply_editor::ReplyEditor, reply_picker::ReplyPicker, send_time::SendTimeSheet,
+    Asked, Question, leaving::LeavingSheet, reply_editor::ReplyEditor, reply_picker::ReplyPicker,
+    send_time::SendTimeSheet,
 };
 use crate::{
     attention::{sheet::CONTEXT, sheet_frame::dialog_of},
@@ -100,6 +101,10 @@ impl Host {
             Question::EditReply(reply, former) => {
                 let editor = cx.new(|cx| ReplyEditor::new(session, reply, former, cx));
                 Self::shown(editor, window, cx)
+            }
+            Question::Leave(offer) => {
+                let sheet = cx.new(|cx| LeavingSheet::new(session, *offer, cx));
+                Self::shown(sheet, window, cx)
             }
             Question::SendTime(timing) => Self::shown(
                 cx.new(|cx| SendTimeSheet::new(session, timing, cx)),

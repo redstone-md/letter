@@ -24,6 +24,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   letter goes out, and there you change the time or take the letter back.
 - Saved replies with places to fill in: Ctrl+K in a letter puts one in, Tab goes from one
   place to the next, and a letter with an open place does not go out.
+- "Unsubscribe" beside newsletters of confirmed senders. Letter first shows what it will
+  send, waits ten seconds for undo, and keeps the newsletter quiet from then on.
 - Spam filter that learns on the computer.
 - Import of all accounts from Thunderbird and Mailspring at once.
 - A first look after the first start: how far each mailbox is, what may still need you

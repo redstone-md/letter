@@ -1,0 +1,55 @@
+//! Leaving a newsletter: shown first, sent after the click, taken back whole.
+
+use chrono::Utc;
+use letter_core::Place;
+use letter_mail::{MessageId, UnsubscribeState};
+
+use super::*;
+
+/// The newest issue of a newsletter that stands in sight.
+fn an_issue(session: &Session) -> MessageId {
+    let groups = session.group_reader().read(Utc::now()).expect("the groups");
+    let mut newsletters = groups.newsletters.iter();
+    let visible = newsletters.find(|group| place(session, group.newest) != Place::Quiet);
+    visible.expect("a visible newsletter").newest
+}
+
+/// Once everything was judged again that a decision reaches.
+fn place(session: &Session, id: MessageId) -> Place {
+    session.services.desk.catch_up().expect("caught up");
+    let rows = session.services.store.rows_of(&[id]).expect("a row");
+    rows[0].place
+}
+
+fn states(session: &Session) -> Vec<UnsubscribeState> {
+    let wishes = session.services.dispatch.unsubscriber.wishes();
+    let wishes = wishes.expect("the wishes").into_iter();
+    wishes.map(|wish| wish.state).collect()
+}
+
+#[gpui::test]
+fn undo_takes_back_the_request_and_the_quiet(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    settle(&session, cx);
+    let id = session.read_with(cx, |session, _| an_issue(session));
+    let before = session.read_with(cx, |session, _| place(session, id));
+
+    session.update(cx, |session, cx| session.ask_to_leave(id, cx));
+    settle(&session, cx);
+    session.read_with(cx, |session, _| assert!(states(session).is_empty()));
+    sleep(BURST + BURST / 4);
+    cx.simulate_keystrokes("enter");
+    settle(&session, cx);
+    session.read_with(cx, |session, _| {
+        assert_eq!(states(session), [UnsubscribeState::Held]);
+        assert_eq!(place(session, id), Place::Quiet);
+    });
+
+    session.update(cx, |session, cx| session.undo(cx));
+    settle(&session, cx);
+    settle(&session, cx);
+    session.read_with(cx, |session, _| {
+        assert!(states(session).is_empty());
+        assert_eq!(place(session, id), before);
+    });
+}

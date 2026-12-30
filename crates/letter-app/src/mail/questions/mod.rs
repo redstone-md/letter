@@ -3,6 +3,7 @@
 
 mod choice_row;
 mod host;
+mod leaving;
 mod parts;
 mod reply_editor;
 mod reply_picker;
@@ -18,7 +19,7 @@ pub use host::Host;
 pub use reply_picker::ReplyWanted;
 pub use send_time::{Timing, WhenChosen};
 
-use crate::session::Session;
+use crate::session::{Session, writing::LeavingOffer};
 
 #[derive(Clone)]
 pub enum Question {
@@ -28,6 +29,8 @@ pub enum Question {
     Reply(ReplyWanted),
     /// How shall a saved reply be? With the name of the one that it replaces.
     EditReply(SavedReply, Option<String>),
+    /// Shall this newsletter write no more?
+    Leave(Box<LeavingOffer>),
 }
 
 /// `Session::area::<Asked>()`.

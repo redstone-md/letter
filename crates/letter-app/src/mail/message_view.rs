@@ -225,6 +225,7 @@ impl Reader {
                             .text_color(palette.muted)
                             .child(DateLabel::new(message.sent_at).full()),
                     )
+                    .children(self.leave_button(index, message, cx))
                     .children(self.version_button(index, message, cx))
                     .child(
                         IconButton::new(("copy", index), IconName::Copy, t!("action.copy"))

@@ -33,14 +33,21 @@ pub fn head(title: String, about: Option<impl Into<SharedString>>, cx: &App) -> 
 }
 
 /// `others` on the left, "Cancel" and the main button on the right.
+/// Without that one there is only something to read.
 pub fn foot(
     session: &Entity<Session>,
     others: impl IntoIterator<Item = Button>,
-    main: Button,
+    main: impl Into<Option<Button>>,
     cx: &App,
 ) -> Div {
     let palette = Palette::of(cx);
     let session = session.clone();
+    let main = main.into();
+    let give_up = if main.is_some() {
+        t!("action.cancel")
+    } else {
+        t!("command.close")
+    };
     div()
         .px(dp(24.))
         .py(dp(14.))
@@ -55,11 +62,11 @@ pub fn foot(
         .children(others)
         .child(div().flex_1())
         .child(
-            Button::new("cancel", t!("action.cancel"))
+            Button::new("cancel", give_up)
                 .key("Esc")
                 .on_click(move |_, _, cx| session.update(cx, Session::end_question)),
         )
-        .child(main)
+        .children(main)
 }
 
 /// Why it does not go on yet.

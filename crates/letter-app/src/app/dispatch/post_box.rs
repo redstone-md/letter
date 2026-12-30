@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
-use letter_accounts::{AccountRepository, Credentials};
+use letter_accounts::{Account, AccountRepository, Credentials};
 use letter_core::StorageError;
 use letter_mail::{
     Filing, FolderRole, MailError, MailStore, MessageState, MimeParser, OutboxLog, Outgoing,
@@ -31,13 +31,19 @@ pub struct ServerPost {
 #[async_trait]
 impl PostBox for ServerPost {
     async fn empty(&self) -> Result<Option<DateTime<Utc>>, MailError> {
-        let accounts = self.accounts.clone();
-        let accounts = spawn_blocking(move || accounts.list())
-            .await
-            .map_err(|_| MailError::Interrupted)?
-            .map_err(|error: StorageError| letter_core::PortError::unavailable(error))?;
+        let accounts = accounts_in(self.accounts.clone()).await?;
         self.dispatch.post.run(&accounts, &self.credentials).await
     }
+}
+
+pub(super) async fn accounts_in(
+    accounts: Arc<AccountRepository>,
+) -> Result<Vec<Account>, MailError> {
+    let accounts = spawn_blocking(move || accounts.list())
+        .await
+        .map_err(|_| MailError::Interrupted)?
+        .map_err(|error: StorageError| letter_core::PortError::unavailable(error))?;
+    Ok(accounts)
 }
 
 /// Puts letters into the Sent folder of this computer. Used by the demo, which

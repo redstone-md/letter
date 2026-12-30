@@ -80,6 +80,7 @@ impl Session {
                     self.reload(cx);
                 }
             }
+            DispatchEvent::Newsletters(wishes) => self.note_wishes(wishes, cx),
             DispatchEvent::Drafts(news) => self.tell_of_drafts(news, cx),
             // Said once at the start.
             DispatchEvent::Failed(_) if self.services.work.needed_program().is_some() => {}
@@ -97,6 +98,13 @@ impl Session {
     pub(super) fn call_for_letters(&self, at: DateTime<Utc>) {
         if let Some(couriers) = &self.couriers {
             couriers.call_for_letters(at);
+        }
+    }
+
+    /// A wish to leave a newsletter is due, or all of them were changed.
+    pub(super) fn call_for_newsletters(&self) {
+        if let Some(couriers) = &self.couriers {
+            couriers.call_for_newsletters();
         }
     }
 

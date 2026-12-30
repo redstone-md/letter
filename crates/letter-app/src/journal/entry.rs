@@ -6,7 +6,7 @@ use chrono::{DateTime, NaiveDate, TimeDelta, Utc};
 use letter_accounts::AccountId;
 use letter_attention::DecisionId;
 use letter_core::Place;
-use letter_mail::{JobId, MessageId, OutgoingId};
+use letter_mail::{JobId, MessageId, OutgoingId, UnsubscribeId};
 
 /// So long everything can be taken back. After that the journal is text.
 pub const UNDO: TimeDelta = TimeDelta::days(30);
@@ -58,6 +58,7 @@ pub enum Name {
     FoundInSpam,
     Program(String, NaiveDate),
     Outgoing(OutgoingId),
+    Newsletter(UnsubscribeId),
 }
 
 /// What a click on an entry shows below it.

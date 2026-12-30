@@ -17,6 +17,7 @@ use super::{
     Dispatch, DispatchEvent, Halt,
     letter_carrier::carry_letters,
     local_carrier::LocalCarrier,
+    newsletters::{Way, carry_wishes},
     post_box::{LocalPost, PostBox, ServerPost},
     rounds::{go_round, retry_at},
 };
@@ -34,7 +35,7 @@ pub enum Roads {
     },
 }
 
-/// Two workers for each account and one for the outbox. They sleep until they
+/// Two workers for each account, one for the outbox and one for newsletters. They sleep until they
 /// are called or the moment comes that their last round named.
 pub struct Couriers {
     dispatch: Arc<Dispatch>,
@@ -43,6 +44,7 @@ pub struct Couriers {
     runtime: Handle,
     accounts: HashMap<AccountId, Courier>,
     letters: mpsc::UnboundedSender<DateTime<Utc>>,
+    newsletters: Arc<Notify>,
 }
 
 /// Who takes changes to the servers.
@@ -75,21 +77,26 @@ impl Couriers {
         events: UnboundedSender<DispatchEvent>,
         runtime: Handle,
     ) -> Self {
-        let (post_box, carriers): (Arc<dyn PostBox>, _) = match roads {
+        let (post_box, carriers, way): (Arc<dyn PostBox>, _, _) = match roads {
             Roads::Servers {
                 accounts,
                 credentials,
             } => {
                 let post = ServerPost {
                     dispatch: dispatch.clone(),
+                    accounts: accounts.clone(),
+                    credentials: credentials.clone(),
+                };
+                let way = Way::Servers {
                     accounts,
                     credentials: credentials.clone(),
                 };
-                (Arc::new(post), Carriers::Servers(credentials))
+                (Arc::new(post), Carriers::Servers(credentials), way)
             }
             Roads::Nowhere { store, work } => {
                 let carriers = Carriers::Local(work.clone());
-                (Arc::new(LocalPost { store, work }), carriers)
+                let way = Way::Nowhere(work.clone());
+                (Arc::new(LocalPost { store, work }), carriers, way)
             }
         };
         let (letters, calls) = mpsc::unbounded_channel();
@@ -99,6 +106,14 @@ impl Couriers {
             calls,
             events.clone(),
         ));
+        let newsletters = Arc::new(Notify::new());
+        runtime.spawn(carry_wishes(
+            dispatch.clone(),
+            way,
+            newsletters.clone(),
+            letters.clone(),
+            events.clone(),
+        ));
         Self {
             dispatch,
             carriers,
@@ -106,6 +121,7 @@ impl Couriers {
             runtime,
             accounts: HashMap::new(),
             letters,
+            newsletters,
         }
     }
 
@@ -167,6 +183,11 @@ impl Couriers {
     pub fn call_for_letters(&self, at: DateTime<Utc>) {
         // The worker ends only together with the runtime.
         let _ended = self.letters.send(at);
+    }
+
+    /// The user wants to leave a newsletter, or the wishes were changed.
+    pub fn call_for_newsletters(&self) {
+        self.newsletters.notify_one();
     }
 }
 

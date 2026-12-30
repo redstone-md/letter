@@ -98,7 +98,9 @@ impl Envelope<'_> {
         }
         if self.is_newsletter {
             head += &format!(
-                "List-Id: <news.{domain}>\r\nList-Unsubscribe: <https://{domain}/unsubscribe>\r\n"
+                "List-Id: <news.{domain}>\r\n\
+                 List-Unsubscribe: <https://{domain}/unsubscribe>, <mailto:leave@{domain}>\r\n\
+                 List-Unsubscribe-Post: List-Unsubscribe=One-Click\r\n"
             );
         }
         if let Some(parent) = self.answers {
