@@ -59,6 +59,7 @@ impl Answer {
             .after
             .update(cx, |after, cx| after.reset(None, cx));
         self.tools.review.update(cx, |review, cx| review.reset(cx));
+        self.tools.plan_for(None, cx);
         self.prepare(cx);
     }
 
@@ -109,8 +110,7 @@ impl Answer {
     /// The answer to this conversation that did not go out.
     pub(super) fn stopped_answer(&self, cx: &App) -> Option<Stuck> {
         let id = self.stopped.filter(|_| self.place == Place::Reader)?;
-        let mut stuck = self.session.read(cx).stuck_letters().into_iter();
-        stuck.find(|letter| letter.id == id)
+        self.session.read(cx).held_letter(id)
     }
 
     /// Opens an answer that did not go out, instead of a second one beside it.
@@ -189,6 +189,7 @@ impl Answer {
             return;
         };
         let wish = self.tools.after.read(cx).chosen_wish(cx);
+        letter.plan = self.tools.plan;
         letter.follow_up = wish.as_ref().map(FollowUp::written);
         let slot = self.take_slot(cx);
         let (kept, this) = ((letter.clone(), slot.clone()), cx.entity().downgrade());

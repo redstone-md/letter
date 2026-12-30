@@ -3,7 +3,7 @@ use rust_i18n::t;
 
 use super::Workspace;
 use crate::{
-    mail::stopped_line,
+    mail::{stopped_line, wishes_line},
     shared::{
         palette::Palette,
         ui::{Button, FaultLine, dp},
@@ -16,7 +16,7 @@ const SHOWN: usize = 2;
 const LIST: f32 = 240.;
 
 impl Workspace {
-    /// Letters that did not go out, on every page and until the user decided.
+    /// Letters that did not go out and newsletters that are not left, on every page and until the user decided.
     /// Nobody may believe that they were sent.
     pub(super) fn outbox_line(&self, cx: &Context<Self>) -> Option<AnyElement> {
         let stuck = self.session.read(cx).stuck_letters();
@@ -30,9 +30,10 @@ impl Workspace {
         let can_fold = stuck.len() > SHOWN;
         let letters = stuck.into_iter().take(shown).enumerate();
         let lines: Vec<_> = letters
-            .map(|(index, letter)| stopped_line(&self.session, letter, index))
+            .map(|(index, letter)| stopped_line(&self.session, letter, index, cx))
             .collect();
-        if lines.is_empty() && unsaved.is_empty() {
+        let wishes = wishes_line(&self.session, cx);
+        if lines.is_empty() && unsaved.is_empty() && wishes.is_empty() {
             return None;
         }
         let fold = can_fold.then(|| {
@@ -59,6 +60,7 @@ impl Workspace {
                 .border_t_1()
                 .border_color(Palette::of(cx).border)
                 .children(unsaved)
+                .children(wishes)
                 .child(
                     div()
                         .id("stopped-letters")

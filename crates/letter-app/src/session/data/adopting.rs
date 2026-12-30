@@ -67,6 +67,9 @@ impl Session {
             self.send_for(Errand::Changed(account.id.clone()));
         }
         self.send_for(Errand::CatchUp);
+        self.read_saved_replies(cx);
+        // Newsletters that were asked about on the other computer.
+        self.renew_newsletters(cx);
         self.look_after(cx);
         self.reload(cx);
         self.reload_board(cx);

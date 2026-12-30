@@ -5,6 +5,7 @@ use letter_mail::SearchQuery;
 use rust_i18n::t;
 
 use super::{
+    asking::server_line,
     chip_view::removable_chip,
     chips::{chip_label, without},
 };
@@ -37,7 +38,8 @@ pub fn search_line(session: &Entity<Session>, cx: &App) -> Div {
         })
         .collect::<Vec<_>>();
     let (editing, ending) = (session.clone(), session.clone());
-    div()
+    let below = server_line(session, cx);
+    let line = div()
         .flex()
         .flex_wrap()
         .items_center()
@@ -80,5 +82,6 @@ pub fn search_line(session: &Entity<Session>, cx: &App) -> Div {
                 .on_click(move |_, _, cx| {
                     ending.update(cx, Session::end_search);
                 }),
-        )
+        );
+    div().flex().flex_col().child(line).children(below)
 }

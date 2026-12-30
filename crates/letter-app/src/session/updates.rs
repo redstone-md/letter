@@ -125,13 +125,13 @@ impl Session {
                             let version = offer.version();
                             session.inform(t!("updates.found", version = version), cx);
                         }
-                        session.note_answer(Ok(answer));
+                        session.note_news(Ok(answer));
                     }
                     // A computer without a network is no news.
                     Err(UpdateError::Source(SourceError::Unreachable(reason))) => {
                         tracing::debug!(%reason, "nobody answers about updates");
                     }
-                    Err(error) => session.note_answer(Err(error)),
+                    Err(error) => session.note_news(Err(error)),
                 }
                 cx.notify();
             })
@@ -160,7 +160,7 @@ impl Session {
             this.update(cx, |session, cx| {
                 session.updates.is_asking = false;
                 if let Ok(answer) = answer {
-                    session.note_answer(answer);
+                    session.note_news(answer);
                 }
                 cx.notify();
             })
@@ -169,7 +169,7 @@ impl Session {
         .detach();
     }
 
-    fn note_answer(&mut self, answer: Result<Answer, UpdateError>) {
+    fn note_news(&mut self, answer: Result<Answer, UpdateError>) {
         let state = &mut self.updates;
         match answer {
             Ok(answer) => {

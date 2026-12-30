@@ -75,6 +75,9 @@ A reply may have a language, a subject and files. Names are unique, whatever the
 - **Blanks.** `{name}` becomes the name of the recipient. With several recipients, or
   when only the address is known, it stays. `{ask: which day?}` always stays until the
   user answers. Other text in braces is text.
+- **In the window.** Ctrl+K in a letter lists the replies by name and puts one in at the
+  cursor; a subject comes along only where there is none. The same sheet keeps the written or
+  selected text, the menu of a sent mail keeps that mail. Settings changes and removes them.
 - **Before sending.** `blanks_in` names what is still open in a text or subject. The
   editor does not send a letter with a blank, and Tab goes from one to the next.
 - **Names of others.** A name comes from the mail of a stranger, so braces and
@@ -97,6 +100,11 @@ later attempt sends the same Message-ID.
   date at which it goes out. `plan` gives it another moment, `release` sends it at
   once, `recall` takes it back. A letter that is out answers `TooLate`, one that may have
   arrived `MayHaveArrived`: only `plan_again`, after a word of the user, sends it twice. It leaves from this computer, so Letter has to run.
+- **Choosing the time.** Ctrl+Shift+Enter or the clock beside "Send" asks when the letter
+  goes out. "Drafts" shows the time of each waiting letter and changes it; there it can also
+  go out now or become a draft again. A draft that is opened again waits for "Send" and
+  proposes its former time. "Remind me if no answer" counts from the time of sending. A time
+  chosen in another time zone is shown in both.
 - **Too late.** Up to two hours after its time a planned message goes out by itself,
   after that it asks. Hours without a network count as well.
 - **One sender.** Taking a message is one atomic change, so it is never sent

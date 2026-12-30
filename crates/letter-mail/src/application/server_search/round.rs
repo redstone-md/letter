@@ -1,6 +1,6 @@
 //! The way through the folders of one account.
 
-use std::{cmp::Reverse, collections::BTreeMap, time::Duration};
+use std::{cmp::Reverse, time::Duration};
 
 use letter_accounts::AccountId;
 use tokio::time::{Instant, timeout_at};
@@ -10,7 +10,6 @@ use crate::{
     application::{off_thread::with_store, sync::ingest::LocalFolder},
     domain::{
         error::MailError,
-        folder::FolderId,
         health::Failure,
         message::{MessageId, ReadStage},
         placement::Origin,
@@ -64,7 +63,7 @@ impl Round<'_> {
         let criteria = criteria.ok_or(ServerSearchError::NothingToAsk)?;
         let folders = self.connection.folders().await?;
         let folders = wanted(folders, query, has_labels);
-        let here = self.folders_here().await?;
+        let here = self.search.folders_here(self.account).await?;
         let mut refusal = None;
         let mut has_answer = false;
         let mut folders = folders.into_iter();
@@ -117,17 +116,6 @@ impl Round<'_> {
         }
     }
 
-    async fn folders_here(&self) -> Result<BTreeMap<String, FolderId>, MailError> {
-        let account = self.account.clone();
-        let folders = with_store(&self.search.store, move |store| {
-            store.folders(Some(&account))
-        });
-        let folders = folders.await?.into_iter();
-        Ok(folders
-            .map(|folder| (folder.remote_name, folder.id))
-            .collect())
-    }
-
     async fn search_folder(
         &mut self,
         name: &str,
@@ -153,10 +141,13 @@ impl Round<'_> {
                 sizes.truncate(self.limit);
                 uids = sizes.iter().map(|(uid, _)| *uid).collect();
                 uids.sort_unstable();
-                let missing = self.incomplete(id, &uids, ReadStage::Headers).await?;
+                let missing = self
+                    .search
+                    .incomplete(id, &uids, ReadStage::Headers)
+                    .await?;
                 self.bring(folder, &missing, Depth::Headers).await?;
                 for (uid, size) in sizes {
-                    let here = self.known(id, &[uid]).await?;
+                    let here = self.search.known(id, &[uid]).await?;
                     self.findings
                         .sizes
                         .extend(here.into_iter().map(|here| (here, size)));
@@ -181,7 +172,7 @@ impl Round<'_> {
         // A folder that was never read has only old mail.
         if news_from > 0 {
             let news = uids.split_off(uids.partition_point(|uid| *uid < news_from));
-            let known = self.known(id, &news).await?;
+            let known = self.search.known(id, &news).await?;
             self.findings.answer.arriving += news.len() - known.len();
             self.findings.found.extend(known);
         }
@@ -198,14 +189,14 @@ impl Round<'_> {
         self.findings.answer.has_more |= older > 0;
         uids.drain(..older);
 
-        let mut to_read = self.incomplete(id, &uids, ReadStage::Cut).await?;
+        let mut to_read = self.search.incomplete(id, &uids, ReadStage::Cut).await?;
         let room = self.limit - self.read;
         self.findings.answer.has_more |= to_read.len() > room;
         to_read.drain(..to_read.len().saturating_sub(room));
         self.read += to_read.len();
-        let before = self.known(id, &uids).await?;
+        let before = self.search.known(id, &uids).await?;
         self.bring(folder, &to_read, Depth::Body).await?;
-        let known = self.known(id, &uids).await?;
+        let known = self.search.known(id, &uids).await?;
         let new = known.iter().filter(|id| !before.contains(id));
         self.findings.answer.new.extend(new);
         self.findings.found.extend(known);
@@ -225,38 +216,5 @@ impl Round<'_> {
                 .await?;
         }
         Ok(())
-    }
-
-    /// Those that are not here, or were read less far.
-    async fn incomplete(
-        &self,
-        folder: FolderId,
-        uids: &[u32],
-        wanted: ReadStage,
-    ) -> Result<Vec<u32>, MailError> {
-        let uids = uids.to_vec();
-        with_store(&self.search.store, move |store| {
-            let mut incomplete = Vec::new();
-            for uid in uids {
-                let stage = match store.id_of_uid(folder, uid)? {
-                    Some(id) => Some(store.message(id)?.state.stage),
-                    None => None,
-                };
-                if stage < Some(wanted) {
-                    incomplete.push(uid);
-                }
-            }
-            Ok(incomplete)
-        })
-        .await
-    }
-
-    async fn known(&self, folder: FolderId, uids: &[u32]) -> Result<Vec<MessageId>, MailError> {
-        let uids = uids.to_vec();
-        with_store(&self.search.store, move |store| {
-            let ids = uids.iter().map(|uid| store.id_of_uid(folder, *uid));
-            ids.filter_map(Result::transpose).collect()
-        })
-        .await
     }
 }

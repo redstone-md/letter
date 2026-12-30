@@ -9,7 +9,27 @@ command:
   keys_all: "All commands"
   close: "Close"
   space: "Space"
+  server:
+    ask: "Ask the servers"
+    ask_again: "Ask again"
+    ask_more: "Ask for more"
+    asking: "Asking the servers, %{count} of %{total} answered."
+    answered: "%{count} of %{total} servers answered."
+    silent: "%{account} did not answer"
+    in_part: "%{account} was searched only in part."
+    others_failed: "%{count} more could not be searched."
+    unreadable_words: "This server cannot read these letters"
+    nothing_to_ask: "The servers cannot check this. Add a word, a name or a date."
+    has_more: "The server has more."
+    new:
+      one: "%{count} mail was not here before."
+      other: "%{count} mails were not here before."
+    arriving:
+      one: "%{count} new mail is just coming in."
+      other: "%{count} new mails are just coming in."
   group:
+    beyond: "Only the servers found"
+    server: "On the servers"
     files: "Files"
     out: "Spam and trash"
     mail: "Mail"
@@ -154,6 +174,7 @@ command:
     keys: "Show the keys"
     settings: "Settings"
   terms:
+    unsubscribe: "newsletter leave stop list"
     seen: "mark unread"
     move: "folder file"
     tick: "select mark choose"

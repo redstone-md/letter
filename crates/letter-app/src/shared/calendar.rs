@@ -24,10 +24,13 @@ pub fn local(day: NaiveDate, time: NaiveTime) -> DateTime<Utc> {
 
 /// The morning after so many working days from today.
 pub fn in_working_days(count: u32) -> DateTime<Utc> {
-    local(
-        working_days_after(Local::now().date_naive(), count),
-        MORNING,
-    )
+    morning_after(Utc::now(), count)
+}
+
+/// The same from another moment.
+pub fn morning_after(from: DateTime<Utc>, count: u32) -> DateTime<Utc> {
+    let day = from.with_timezone(&Local).date_naive();
+    local(working_days_after(day, count), MORNING)
 }
 
 pub fn working_days_before(day: NaiveDate, count: u32) -> NaiveDate {

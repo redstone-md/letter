@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use chrono::{DateTime, TimeDelta, Utc};
+use chrono::{TimeDelta, Utc};
 use letter_accounts::Account;
 use letter_attention::{CaseId, Ledger, PortError};
 use letter_core::MessageKey;
@@ -11,7 +11,7 @@ use letter_mail::{
     OutgoingState, Posting, ReadStage, SendResult,
 };
 
-use super::{Dispatch, FollowUp, Seen, SentLetter};
+use super::{Dispatch, FollowUp, Seen, SentLetter, leaving::Leaves};
 
 /// Sent mail that is not settled yet is looked for so far back. A computer may
 /// stay off for weeks right after a letter went out.
@@ -69,7 +69,7 @@ impl Dispatch {
         &self,
         account: &Account,
         draft: DraftId,
-        send_after: DateTime<Utc>,
+        leaves: Leaves,
         follow_up: Option<String>,
         finish: impl FnOnce(&mut Draft),
     ) -> Result<(OutgoingId, Vec<Outgoing>), MailError> {
@@ -92,18 +92,26 @@ impl Dispatch {
             Some(letter) if self.post.is_unchanged(letter.id, account, &content)? => {
                 let wish = follow_up.as_deref();
                 self.work.set_follow_up(letter.id, wish, case)?;
-                self.post.release(letter.id, send_after)?;
+                match leaves {
+                    Leaves::At(moment) => self.post.release(letter.id, moment)?,
+                    Leaves::Planned(plan) => self.post.plan_again(letter.id, plan)?,
+                }
                 letter.id
             }
             unclear => {
                 let posting = Posting {
                     draft: Some(draft),
-                    send_after,
+                    send_after: leaves.moment(),
                     follow_up,
                     answers_case: case.map(|case| case.0),
                     replaces_unclear: unclear.is_some(),
                 };
-                self.post.post(account, &content, posting)?
+                match leaves {
+                    Leaves::At(_) => self.post.post(account, &content, posting)?,
+                    Leaves::Planned(plan) => {
+                        self.post.post_later(account, &content, posting, plan)?
+                    }
+                }
             }
         };
         self.drafts.close(draft);

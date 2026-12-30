@@ -81,6 +81,13 @@ finds is stored and placed like old mail, without an alert.
 - **News.** Mail that came after the last synchronisation of a folder is only counted, as
   `arriving`. The synchronisation brings it, so that it can raise an alert.
 
+- **In the window** `command/asking/` keeps the newest question with one answer for each
+  account. A line below the finds of the command field asks, and a button above the results in Mail
+  does. A second press asks those that failed, or for more of those that have more. What only
+  a server finds stands in a group of its own, because a search here would leave it out.
+- **Threads.** The round holds its connection, which cannot be shared. What borrows it over
+  an `await` keeps the whole search from running on the network runtime.
+
 `ServerSearch::largest` names the largest mails of an account over all folders, from one
 megabyte. It asks for sizes only and brings the headers of what is missing here.
 
@@ -118,6 +125,10 @@ found by the search and comes to the analysis as `MessageContent::file_texts`.
 - **Answers.** `Invitations::answer` writes accepted, tentative or declined (RFC 5546 and 6047)
   from the address that was invited to the organiser alone, and `PostRoom::post_mail` sends it
   with the usual time for undo. An old, cancelled or own invitation is refused.
+- **The card.** It draws what `MailStore::meeting` says, in the time zone of this computer, and
+  names the time that the organiser wrote. "Accept", "Maybe" and "Decline" name who gets the
+  answer. After a press they rest until the answer is out, because `own_answer` only knows what
+  stands in Sent. A case that is nothing but the invitation ends with the answer.
 - **Bounds.** 1 MB and 5 calendars of a mail are read, 20 events and 500 guests.
 
 ## Fill level
@@ -212,6 +223,12 @@ stands in `work.db` first and waits for the end of the undo time. Then one way i
 - **Still writes.** For a hundred days Letter looks every six hours for mail that came
   more than ten days after the wish went out. Then, and after a refusal,
   `Unsubscribe::still_writes` is true.
+- **The window.** "Unsubscribe" stands beside a mail with a proven sender and below a
+  group of newsletters; U opens the same sheet. The sheet shows each way that may be taken.
+  The press writes the wish down for ten seconds and makes the newsletter quiet with the
+  same step, and one undo takes both back. `carry_wishes` does the rounds. What became of a
+  wish stands above the mail and in the journal; a wish that Letter was closed over asks
+  in the line of the outbox.
 - **What leaves the computer.** The DNS is asked for the key of the sender and for the
   server of the newsletter, and that server learns the address of this computer.
 

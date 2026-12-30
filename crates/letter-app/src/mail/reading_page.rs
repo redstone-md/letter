@@ -2,6 +2,7 @@
 //! it elsewhere.
 
 use gpui::{AnyElement, Context, Div, Pixels, SharedString, Window, div, prelude::*};
+use letter_attention::{CaseId, CaseState};
 use letter_core::TextPart;
 use letter_mail::Message;
 use rust_i18n::t;
@@ -30,15 +31,28 @@ impl Reader {
     fn meeting(&self, thread: &[Message], cx: &gpui::App) -> Option<Meeting> {
         let dossier = self.dossier.as_ref()?;
         let (message, part) = dossier.invitation(thread)?;
+        let session = self.session.read(cx);
+        let account = session.account(&message.account);
         Some(Meeting {
             message: message.id,
             part: part.clone(),
-            was: dossier.moved_from.clone(),
+            news: dossier.meeting.clone(),
+            given: session.given_answer(message.id),
+            is_own: account.is_some_and(|account| {
+                let organiser = part.organiser.as_ref();
+                organiser.is_some_and(|it| account.identity_of(&it.email).is_some())
+            }),
             file: Meeting::file_among(&message.attachments),
-            is_open: self.session.read(cx).can_finish(),
+            is_open: session.can_finish(),
             is_beside_case: false,
+            case: None,
             trust: self.trust(message.id),
         })
+    }
+
+    fn open_case(&self) -> Option<CaseId> {
+        let file = self.dossier.as_ref()?.case.as_ref()?;
+        (file.case.state != CaseState::Done).then_some(file.case.id)
     }
 
     /// Why a mail is not clear, and what settles it.
@@ -56,8 +70,12 @@ impl Reader {
             let mut case = self.dossier.iter().filter_map(|known| known.case.as_ref());
             case.all(|file| meeting.says_all_of(file))
         });
-        if let Some(meeting) = meeting.as_ref().filter(|_| says_all) {
-            return Some(self.meeting_card(meeting, cx));
+        if says_all && let Some(meeting) = meeting {
+            let meeting = Meeting {
+                case: self.open_case(),
+                ..meeting
+            };
+            return Some(self.meeting_card(&meeting, cx));
         }
         let Some(file) = self.dossier.as_ref().map(|dossier| dossier.case.as_ref()) else {
             // The room is kept, so that nothing jumps when it is read.

@@ -1,6 +1,7 @@
 //! The command field, which finds mail, people, places and commands, and the
 //! keys that work at the moment.
 
+mod asking;
 mod chip_view;
 mod chips;
 mod choosing;
@@ -24,6 +25,8 @@ use gpui::{
     AnyView, App, Context, Div, Entity, FocusHandle, KeyBinding, Window, actions, prelude::*,
 };
 
+#[cfg(test)]
+pub use asking::server_words;
 pub use chips::parse;
 pub use commands::{Command, Group, always};
 pub(crate) use commands::{commands, on_list, on_mail, on_open_mail};

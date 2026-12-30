@@ -53,6 +53,8 @@ pub struct Services {
     /// Copies of everything that no server has.
     pub backup: Arc<Backup>,
     pub updates: Option<Updater>,
+    /// Texts the user writes again and again.
+    pub replies: Arc<ReplyBook>,
     pub gateway: Arc<dyn MailGateway>,
     pub spam: Arc<SpamFilter>,
     pub modules: Arc<ModuleHost>,
@@ -205,7 +207,12 @@ impl Services {
         };
         let replies = Arc::new(ReplyBook::new(paths.replies_file()));
         let accounts = Arc::new(AccountRepository::new(paths.accounts_file()));
-        let backup = Backup::new(work.clone(), accounts.clone(), replies, paths.clone());
+        let backup = Backup::new(
+            work.clone(),
+            accounts.clone(),
+            replies.clone(),
+            paths.clone(),
+        );
         let updates = is_online.then(|| Updater::of(&paths, settings)).flatten();
         Ok(Self {
             runtime,
@@ -220,6 +227,7 @@ impl Services {
             work,
             desk: Arc::new(desk),
             dispatch: Arc::new(dispatch),
+            replies,
             gateway,
             spam,
             modules: Arc::new(modules),

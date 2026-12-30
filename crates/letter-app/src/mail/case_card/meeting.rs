@@ -1,13 +1,13 @@
 //! What an invitation says, in the words of its card.
 
 use chrono::NaiveDate;
-use letter_attention::CaseState;
-use letter_core::{Attachment, CalendarMethod, CalendarPart, CalendarTime};
-use letter_mail::MessageId;
+use letter_attention::{CaseId, CaseState};
+use letter_core::{Attachment, Attendance, CalendarMethod, CalendarPart, CalendarTime};
+use letter_mail::{MeetingState, MessageId};
 use rust_i18n::t;
 
 use super::{
-    super::dossier::{CaseFile, Trust},
+    super::dossier::{CaseFile, MeetingNews, Trust},
     recurrence::Recurrence,
 };
 use crate::shared::{dates::DateLabel, plural::plural};
@@ -17,8 +17,14 @@ use crate::shared::{dates::DateLabel, plural::plural};
 pub struct Meeting {
     pub message: MessageId,
     pub part: CalendarPart,
-    /// The time an earlier version of it named.
-    pub was: Option<CalendarTime>,
+    /// What other mail says about it.
+    pub news: Option<MeetingNews>,
+    /// What the user answered in this run, and whether that is out.
+    pub given: Option<(Attendance, bool)>,
+    /// The user organises it.
+    pub is_own: bool,
+    /// The case that is nothing but this appointment, while it is open.
+    pub case: Option<CaseId>,
     /// Its file among the attachments of the message.
     pub file: Option<usize>,
     /// It still waits for the user.
@@ -44,7 +50,10 @@ impl Meeting {
 
     /// Anybody can write that a meeting is off; who believes it misses it.
     pub(super) fn is_cancelled(&self) -> bool {
-        self.is_cancellation() && self.trust == Trust::Confirmed
+        let state = self.news.as_ref().map(|news| news.state);
+        let is_by_other =
+            matches!(state, Some(MeetingState::Cancelled { by }) if by != self.message);
+        is_by_other || self.is_cancellation() && self.trust == Trust::Confirmed
     }
 
     /// Whether the case is nothing but this appointment.
@@ -106,7 +115,7 @@ impl Meeting {
     }
 
     pub(super) fn change_note(&self) -> Option<String> {
-        let was = self.was.as_ref()?;
+        let was = self.news.as_ref()?.was.as_ref()?;
         let was = match was.at {
             _ if was.is_whole_day => day_of(was),
             Some(at) => {
@@ -173,7 +182,10 @@ mod tests {
                 ends: Some(day("2027-01-23")),
                 recurrence: String::new(),
             },
-            was: None,
+            news: None,
+            given: None,
+            is_own: false,
+            case: None,
             file: None,
             is_open: true,
             is_beside_case: false,

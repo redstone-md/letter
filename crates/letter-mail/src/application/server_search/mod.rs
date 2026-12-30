@@ -1,6 +1,7 @@
 //! Searches on the server for mail that is not complete on this computer.
 
 mod folders;
+mod here;
 mod round;
 
 use std::{cmp::Reverse, collections::HashMap, sync::Arc};

@@ -20,6 +20,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   type, on any keyboard layout. F1 shows the keys that work, C copies a code, an amount
   or a case number. A word typed outside a field changes no mail. A mail opened from the
   results keeps them: the arrows go through them and Esc leads back.
+- Send later, with Ctrl+Shift+Enter or the clock beside "Send". "Drafts" shows when each
+  letter goes out, and there you change the time or take the letter back. If Letter was
+  away for more than two hours after that time, it asks first.
+- Saved replies with places to fill in: Ctrl+K in a letter puts one in, Tab goes from one
+  place to the next, and a letter with an open place does not go out.
+- "Unsubscribe" beside newsletters of confirmed senders. Letter first shows what it will
+  send, waits ten seconds for undo, and keeps the newsletter quiet from then on. If it still
+  writes after ten days, Letter says so.
+- Invitations are answered from their card: accept, maybe or decline, with the usual time for
+  undo. The card shows changes, newer versions, cancellations and doubtful claims.
+- A search goes on at the mail servers when the user asks for it, and says which accounts
+  answered.
 - Spam filter that learns on the computer.
 - Import of all accounts from Thunderbird and Mailspring at once.
 - A first look after the first start: how far each mailbox is, what may still need you
@@ -190,12 +202,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Updates, once a release has an address: Letter asks for a newer version only when you
   allow it, says whom, and believes only signed releases. You install the file yourself.
 - Now warns when a mailbox is nearly full, and Accounts says how full from 90 percent on.
-- Groundwork for the next interface. Nothing of it is in the window yet:
-  - Send later: a letter goes out at the time you chose, also after a restart, sleep or a
-    journey. If Letter was away for more than two hours after that time, it asks first.
-  - Saved replies with blanks for the name of the recipient and for your answers.
-  - Leaving a newsletter with one click. The request goes only to a sender who signed for it;
-    otherwise Letter writes to the list or shows its page. If it still writes after ten days,
-    Letter says so.
-  - Answers to invitations with their changes and cancellations, people from vCard files, the
-    text of PDF files for search, search on the server, and saved searches.
+- Prepared, and not in the window yet: people from vCard files, the text of PDF files for
+  search, and saved searches.

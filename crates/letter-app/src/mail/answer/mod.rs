@@ -10,7 +10,7 @@ use std::collections::HashSet;
 
 use gpui::{App, Context, Entity, FocusHandle, Focusable, prelude::*};
 use letter_attention::CaseId;
-use letter_mail::{AnswerTo, MessageId, OutgoingId};
+use letter_mail::{Address, AnswerTo, MessageId, OutgoingId};
 
 use super::{
     AttachmentTray,
@@ -147,14 +147,6 @@ impl Answer {
         }
         cx.notify();
     }
-
-    pub fn send(&mut self, cx: &mut Context<Self>) {
-        let letter = self.letter(cx).filter(|_| self.is_ready(cx));
-        let Some(letter) = letter.filter(|_| self.conversation.is_some()) else {
-            return;
-        };
-        self.post(letter, cx);
-    }
 }
 
 impl Editor for Answer {
@@ -177,6 +169,23 @@ impl Editor for Answer {
             self.tools.stand_by(letter, is_written, cx);
         }
         cx.notify();
+    }
+
+    fn text_field(&self) -> &Entity<TextField> {
+        &self.text
+    }
+
+    fn recipients(&self, _: &App) -> Vec<Address> {
+        let base = self.base.as_ref();
+        base.map(|base| base.draft.to.clone()).unwrap_or_default()
+    }
+
+    fn send(&mut self, cx: &mut Context<Self>) {
+        let letter = self.letter(cx).filter(|_| self.is_ready(cx));
+        let Some(letter) = letter.filter(|_| self.conversation.is_some()) else {
+            return;
+        };
+        self.post(letter, cx);
     }
 
     fn change_people(&mut self, change: impl FnOnce(&mut Letter), _: &mut Context<Self>) {

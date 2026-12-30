@@ -2,10 +2,13 @@ use std::{sync::Arc, thread::sleep, time::Duration};
 
 use gpui::{Entity, TestAppContext, prelude::*};
 use letter_accounts::{Account, Endpoint, SecretKey, Security};
-use letter_settings::Settings;
+use letter_settings::{SavedReply, Settings};
 
 use super::{Asking, DataState, ImportStage, Importing};
-use crate::{app::services::Services, session::Session};
+use crate::{
+    app::services::Services,
+    session::{Session, writing::SavedReplies},
+};
 
 fn letter_in(home: &std::path::Path, cx: &mut TestAppContext) -> Entity<Session> {
     let services = Arc::new(Services::in_home(home).expect("services"));
@@ -18,12 +21,19 @@ fn wait_for(
     cx: &mut TestAppContext,
     is_there: impl Fn(&DataState) -> bool,
 ) {
+    wait_until(session, cx, |session| {
+        session.area::<DataState>().is_some_and(&is_there)
+    });
+}
+
+fn wait_until(
+    session: &Entity<Session>,
+    cx: &mut TestAppContext,
+    is_there: impl Fn(&Session) -> bool,
+) {
     for _ in 0..500 {
         cx.run_until_parked();
-        let found = session.read_with(cx, |session, _| {
-            session.area::<DataState>().is_some_and(&is_there)
-        });
-        if found {
+        if session.read_with(cx, |session, _| is_there(session)) {
             return;
         }
         sleep(Duration::from_millis(20));
@@ -61,6 +71,12 @@ fn an_import_shows_the_accounts_first_and_forgets_their_old_passwords(cx: &mut T
             .accounts
             .save(account.clone())
             .expect("saved");
+        let reply = SavedReply {
+            name: "Opening hours".into(),
+            text: "We are open until six.".into(),
+            ..SavedReply::default()
+        };
+        session.services.replies.add(reply).expect("a reply");
         session.export_to(file.clone(), cx);
     });
     wait_for(&old, cx, |state| matches!(state.exported, Some(Ok(_))));
@@ -87,5 +103,9 @@ fn an_import_shows_the_accounts_first_and_forgets_their_old_passwords(cx: &mut T
     new.read_with(cx, |session, _| {
         assert_eq!(session.accounts[0].address, "ops@example.com");
         assert!(session.first_look().is_some());
+    });
+    wait_until(&new, cx, |session| {
+        let replies = session.area::<SavedReplies>();
+        replies.is_some_and(|replies| replies.list.len() == 1)
     });
 }

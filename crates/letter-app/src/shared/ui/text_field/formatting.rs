@@ -2,6 +2,8 @@
 
 use gpui::{App, Context, Div, Hsla, KeyBinding, Window, actions, prelude::*};
 
+use letter_settings::blanks_in;
+
 use super::{
     TextField,
     actions::KEY_CONTEXT,
@@ -37,6 +39,8 @@ pub(super) fn bind_keys(cx: &mut App) {
 pub(super) enum Look {
     Bold,
     Link(Hsla),
+    /// A place that is still to be filled in.
+    Blank,
 }
 
 /// The text in stretches of one look, by their lengths. The signs look like
@@ -44,14 +48,24 @@ pub(super) enum Look {
 pub(super) fn looks(text: &str, link: Hsla) -> impl Iterator<Item = (usize, Option<Look>)> {
     let mut stretches = Vec::new();
     let mut done = 0;
-    for part in marks(text) {
+    let marked = marks(text).map(|part| {
         let look = match part.mark {
             Mark::Bold => Look::Bold,
             Mark::Link(_) => Look::Link(link),
         };
-        stretches.push((part.range.start - done, None));
-        stretches.push((part.range.len(), Some(look)));
-        done = part.range.end;
+        (part.range, look)
+    });
+    let blanks = blanks_in(text).into_iter();
+    let mut parts: Vec<_> = blanks.map(|blank| (blank.range, Look::Blank)).collect();
+    parts.extend(marked);
+    parts.sort_by_key(|(range, _)| range.start);
+    for (range, look) in parts {
+        // One inside another looks like the outer one.
+        if range.start >= done {
+            stretches.push((range.start - done, None));
+            stretches.push((range.len(), Some(look)));
+            done = range.end;
+        }
     }
     stretches.push((text.len() - done, None));
     stretches.into_iter().filter(|(len, _)| *len > 0)

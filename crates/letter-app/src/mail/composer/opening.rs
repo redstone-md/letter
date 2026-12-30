@@ -35,12 +35,12 @@ impl Composer {
         }
         if let Some(draft) = session.update(cx, |session, _| session.writing.to_open.take()) {
             let id = draft.id;
-            let wish = session.update(cx, |session, _| {
+            let chosen = session.update(cx, |session, _| {
                 session.writing.in_composer = Some(id);
-                session.writing.wish.take()
+                (session.writing.wish.take(), session.writing.plan.take())
             });
             let mut letter = Letter::from_stored(draft);
-            letter.follow_up = wish;
+            (letter.follow_up, letter.plan) = chosen;
             let slot = Slot::of(id, letter.files.clone());
             let is_begun = session.update(cx, |session, _| session.writing.begun.take());
             self.go_on(letter.clone(), slot.clone(), window, cx);
@@ -73,7 +73,11 @@ impl Composer {
     }
 
     fn leave(&mut self, cx: &mut Context<Self>) {
-        let words = t!("drafts.kept").into_owned();
+        let words = match self.tools.plan {
+            Some(_) => t!("drafts.kept_unplanned"),
+            None => t!("drafts.kept"),
+        };
+        let words = words.into_owned();
         self.tools
             .keeper
             .update(cx, |keeper, cx| keeper.leave(Some(words), cx));
@@ -104,6 +108,8 @@ impl Composer {
             .update(cx, |after, cx| after.reset(wish, cx));
         self.tools.review.update(cx, |review, cx| review.reset(cx));
         self.tools.shows_original = false;
+        self.tools
+            .plan_for(letter.as_ref().and_then(|letter| letter.plan), cx);
         self.has_copies = false;
         self.signature.clear(cx);
         let (subject, body) = (draft.subject.clone(), draft.body.clone());

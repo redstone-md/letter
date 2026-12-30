@@ -32,6 +32,7 @@ pub enum Target {
     Scope(MailScope),
     Run(&'static Command),
     WriteTo(Address),
+    AskServers,
 }
 
 impl Target {
@@ -46,7 +47,7 @@ impl Target {
                 },
             ) => (message, index) == (m, i),
             (Self::Mail(one), Self::Mail(other)) => one == other,
-            (Self::AllMail, Self::AllMail) => true,
+            (Self::AllMail, Self::AllMail) | (Self::AskServers, Self::AskServers) => true,
             (Self::Person(one), Self::Person(other)) => one == other,
             (Self::Scope(one), Self::Scope(other)) => one == other,
             (Self::Run(one), Self::Run(other)) => std::ptr::eq(*one, *other),

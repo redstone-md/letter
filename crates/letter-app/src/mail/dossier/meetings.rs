@@ -1,14 +1,24 @@
-//! What an invitation said before it was changed.
+//! What all the mail about a meeting says of the one that is open.
 
-use letter_attention::{History, Party, Target};
-use letter_core::{CalendarMethod, CalendarPart, CalendarTime};
-use letter_mail::{Message, MessageId};
+use letter_attention::{Party, Target};
+use letter_core::{Address, Attendance, CalendarMethod, CalendarPart, CalendarTime};
+use letter_mail::{MeetingState, Message, MessageId};
 
-use super::{Dossier, DossierReader, Letter};
+use super::{Dossier, DossierReader};
 use crate::app::triage::Fault;
 
-/// Mail of the organiser that is looked through for the earlier version.
-const MOST_MAILS: usize = 100;
+/// `letter_mail::Meeting` with the time that the version before it named.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MeetingNews {
+    pub state: MeetingState,
+    pub was: Option<CalendarTime>,
+    pub own_answer: Option<Attendance>,
+    pub guests: Vec<(Address, Attendance)>,
+    /// Other mail about single dates of the series.
+    pub single_dates: Vec<MessageId>,
+    /// Mail that says more than its sender may be believed.
+    pub claims: Vec<MessageId>,
+}
 
 impl Dossier {
     /// The newest invitation of a thread. An answer to one is none.
@@ -24,26 +34,36 @@ impl Dossier {
 }
 
 impl DossierReader {
-    /// The time that the version before this one named, if it was another.
-    pub(super) fn moved_from(
+    pub(super) fn meeting_news(
         &self,
         id: MessageId,
         part: &CalendarPart,
-        letter: &Letter,
-    ) -> Result<Option<CalendarTime>, Fault> {
-        let Some(facts) = letter.facts.as_ref().filter(|_| part.sequence > 0) else {
+    ) -> Result<Option<MeetingNews>, Fault> {
+        let Some(meeting) = self.store.meeting(id)? else {
             return Ok(None);
         };
-        let target = target(&facts.sender.party);
-        let mut versions = Vec::new();
-        let keys = self.work.messages_of(&target, None, MOST_MAILS)?;
-        for key in keys.unwrap_or_default() {
-            if let Some(other) = self.first_copy(&key)?.filter(|other| *other != id) {
-                versions.extend(self.store.content(other)?.calendar);
+        let was = match meeting.state {
+            MeetingState::Changed { from } => {
+                let versions = self.store.content(from)?.calendar;
+                let before = versions.into_iter().find(|other| other.uid == part.uid);
+                before.and_then(|before| before.starts)
             }
-        }
-        Ok(earlier_time(part, &versions))
+            _ => None,
+        };
+        Ok(Some(MeetingNews {
+            state: meeting.state,
+            was: was.filter(|was| is_moved(was, part)),
+            own_answer: meeting.own_answer,
+            guests: meeting.guests,
+            single_dates: meeting.single_dates,
+            claims: meeting.claims,
+        }))
     }
+}
+
+fn is_moved(was: &CalendarTime, part: &CalendarPart) -> bool {
+    let now = part.starts.as_ref();
+    now.is_none_or(|now| (now.at, &now.written) != (was.at, &was.written))
 }
 
 /// All mail of one side.
@@ -52,14 +72,4 @@ pub(super) fn target(party: &Party) -> Target {
         Party::Organisation(id) => Target::Organisation(id.clone()),
         Party::Person(address) => Target::Sender(address.clone()),
     }
-}
-
-fn earlier_time(part: &CalendarPart, versions: &[CalendarPart]) -> Option<CalendarTime> {
-    let older = versions
-        .iter()
-        .filter(|other| other.uid == part.uid && other.sequence < part.sequence);
-    let starts = older.max_by_key(|other| other.sequence)?.starts.clone()?;
-    let now = part.starts.as_ref();
-    let is_moved = now.is_none_or(|now| (now.at, &now.written) != (starts.at, &starts.written));
-    is_moved.then_some(starts)
 }

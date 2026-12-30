@@ -52,10 +52,9 @@ impl Reader {
         let changed = meeting.change_note().map(|note| {
             div()
                 .flex()
-                .items_center()
                 .gap(dp(8.))
-                .child(icon(IconName::Clock, dp(16.), palette.ink))
-                .child(note)
+                .child(icon(IconName::Clock, dp(16.), palette.ink).mt(dp(2.)))
+                .child(div().flex_1().min_w_0().child(note))
         });
         let words = div()
             .flex_1()
@@ -70,7 +69,8 @@ impl Reader {
             .children(changed)
             .children(meeting.details().map(|details| div().child(details)))
             .children(from)
-            .children(doubt);
+            .children(doubt)
+            .children(Self::meeting_news(meeting, cx));
         let head = div()
             .flex()
             .gap(dp(12.))
@@ -105,10 +105,14 @@ impl Reader {
                 },
             )
         });
+        let answers = Self::meeting_answers(meeting, cx);
+        let has_answers = answers.is_some();
         let reply = (!meeting.is_cancelled() && !meeting.is_beside_case).then(|| {
             Action::new("reply-meeting", IconName::Reply, t!("card.reply"))
                 .key("R")
-                .show(true, cx, |this, window, cx| this.focus_reply(window, cx))
+                .show(!has_answers, cx, |this, window, cx| {
+                    this.focus_reply(window, cx);
+                })
         });
         let done = (meeting.is_open && !meeting.is_beside_case).then(|| {
             Action::new("done-meeting", IconName::Check, t!("act.done"))
@@ -121,6 +125,7 @@ impl Reader {
             .flex()
             .flex_col()
             .gap(dp(6.))
+            .children(answers)
             .children(reply)
             .children(save)
             .children(done)

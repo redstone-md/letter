@@ -121,7 +121,7 @@ impl CommandField {
             let words = t!("command.left_out", words = results.left_out.join(" "));
             notes.push(line(words.into_owned()));
         }
-        if results.total == 0 && !self.is_searching {
+        if results.total == 0 && found.beyond.mails.is_empty() && !self.is_searching {
             notes.push(line(nothing_words(results)));
         }
         if let Some(words) = &results.other_layout {

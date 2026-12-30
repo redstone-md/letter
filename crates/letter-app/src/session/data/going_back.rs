@@ -110,6 +110,9 @@ impl Session {
         self.forget_ways_back();
         self.load_health();
         self.send_for(Errand::WentBack);
+        // They ask again whether what waited in the copy may go out, and the
+        // outbox is read with them.
+        self.renew_newsletters(cx);
         self.look_after(cx);
         self.reload(cx);
         self.reload_board(cx);
