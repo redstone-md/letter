@@ -2,10 +2,10 @@
 
 <p>
 <picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/assets/banner-dark-ru.webp">
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/banner-light-ru.webp">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark-ru-motion.webp">
-  <img src="docs/assets/banner-light-ru-motion.webp" alt="Letter достаёт из кучи письма, которые ждут вас. Жёлтые ленты ведут от трёх писем в куче к их срокам в окне программы" width="100%">
+  <source media="(prefers-reduced-motion: no-preference) and (prefers-color-scheme: dark)" srcset="docs/assets/banner-dark-ru-motion.webp">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/assets/banner-light-ru-motion.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark-ru.webp">
+  <img src="docs/assets/banner-light-ru.webp" alt="Letter достаёт из кучи письма, которые ждут вас. Жёлтые ленты ведут от трёх писем в куче к их срокам в окне программы" width="100%">
 </picture>
 </p>
 
@@ -19,7 +19,7 @@
 Letter — нативный почтовый клиент для Windows, macOS и Linux, написанный на Rust и [GPUI](https://www.gpui.rs).<br>
 Он читает все ваши ящики и выносит вперёд то, что ждёт ответа или действия: со сроком и причиной.
 
-[Скачать](#скачать) · [Как&nbsp;это&nbsp;работает](#как-это-работает) · [Возможности](#возможности) · [Быстрый&nbsp;старт](#быстрый-старт) · [Использование](#использование) · [Конфигурация](#конфигурация)<br>
+[Как&nbsp;это&nbsp;работает](#как-это-работает) · [Скачать](#скачать) · [Возможности](#возможности) · [Быстрый&nbsp;старт](#быстрый-старт) · [Использование](#использование) · [Конфигурация](#конфигурация)<br>
 [Приватность](#приватность) · [Структура&nbsp;проекта](#структура-проекта) · [Документация](#документация) · [Как&nbsp;внести&nbsp;вклад](#как-внести-вклад) · [Лицензия](#лицензия)
 
 </div>
@@ -27,23 +27,9 @@ Letter — нативный почтовый клиент для Windows, macOS 
 > [!IMPORTANT]
 > **0.0.1 — ранняя версия.** Не отказывайтесь пока от своей почтовой программы.
 >
-> - Letter может пропустить важное письмо. В последней проверке на выдуманной почте незамеченными остались 6 важных писем из 652. Прежде чем полагаться на него, сделайте [пробный прогон](#пробный-прогон).
-> - Программы не подписаны, поэтому Windows и macOS предупредят об этом перед первым запуском.
-> - На Windows и macOS пока прошли только автоматические проверки. Никто ещё не работал там с Letter.
-> - Для входа в Outlook нужен [собственный идентификатор клиента](docs/domains/accounts.md#registering-letter) от Microsoft.
-> - Автоматического обновления нет.
-
-## Скачать
-
-| Система | Файл |
-|---|---|
-| **Windows** 10 (1903 и новее) и 11, x64 | [`letter-0.0.1-windows-x64.zip`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-windows-x64.zip) |
-| **macOS** 12 и новее, Apple silicon | [`letter-0.0.1-macos-arm64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-arm64.dmg) |
-| **macOS** 12 и новее, Intel | [`letter-0.0.1-macos-x64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-x64.dmg) |
-| **Debian** 12, **Ubuntu** 22.04 и новее, x64 | [`letter-0.0.1-linux-x64.deb`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.deb) |
-| **Другой Linux** с glibc 2.35 и новее, x64 | [`letter-0.0.1-linux-x64.tar.gz`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.tar.gz) |
-
-Как пройти предупреждения Windows и macOS, описано в разделе [Installing](docs/install.md) (на английском). На [странице выпуска](https://github.com/redstone-md/letter/releases/tag/v0.0.1) лежит и `SHA256SUMS` для проверки скачанного файла.
+> - Letter может пропустить важное письмо. В последней проверке на выдуманной почте незамеченными остались 6 важных писем из 652. Прежде чем полагаться на Letter, сделайте [пробный прогон](#пробный-прогон).
+> - Примерно из 60 писем в день в «Непонятных» остаётся от 7 до 18 строк, и решать по ним вам.
+> - На Windows и macOS с Letter ещё никто не работал. Там прошли только автоматические проверки.
 
 ## Как это работает
 
@@ -58,7 +44,7 @@ Letter — нативный почтовый клиент для Windows, macOS 
 
 | Место | Что там |
 |---|---|
-| **За&nbsp;мной** | Знакомый отправитель пишет о возможной потере, называет срок и чего-то просит или задаёт вопрос. Это дело. Оно кончается, когда решено, а не когда письмо прочитано. |
+| **За&nbsp;мной** | Знакомый отправитель или тот, кого вы отметили как важного, пишет о возможной потере, называет срок и чего-то просит или задаёт вопрос. Это дело: оно закрывается, когда вопрос решён, а не когда письмо прочитано. |
 | **Непонятные** | Letter не понял письмо или не может подтвердить отправителя. Оно остаётся на виду, пока вы не решите. |
 | **Отложенные** | То, что вы отложили до срока или до ответа. |
 | **Заглушённые** | Повторяющиеся уведомления и рассылки. Только после того, как вы увидели, какие письма за 90 дней были бы заглушены. |
@@ -66,16 +52,32 @@ Letter — нативный почтовый клиент для Windows, macOS 
 
 Правила находят потери, сроки и вопросы на 39 европейских языках. Английский, русский, украинский и чешский охвачены полностью; на остальных 35 в «Непонятных» остаётся больше обычной почты. Небольшая модель внутри программы указывает на фразы, которых нет в списках слов. Всё это работает на вашем компьютере. Порядок решений, измерения и то, что Letter может пропустить, описаны в разделе [«Что требует вашего внимания»](docs/attention.ru.md).
 
+## Скачать
+
+| Система | Файл |
+|---|---|
+| **Windows** 10 (1903 и новее) и 11, x64 | [`letter-0.0.1-windows-x64.zip`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-windows-x64.zip) |
+| **macOS** 12 и новее, Apple silicon | [`letter-0.0.1-macos-arm64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-arm64.dmg) |
+| **macOS** 12 и новее, Intel | [`letter-0.0.1-macos-x64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-x64.dmg) |
+| **Debian** 12 и новее, **Ubuntu** 22.04 и новее, x64 | [`letter-0.0.1-linux-x64.deb`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.deb) |
+| **Другой Linux** с glibc 2.35 и новее, x64 | [`letter-0.0.1-linux-x64.tar.gz`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.tar.gz) |
+
+В разделе [Installing](docs/install.md) (на английском) описано, как установить Letter на каждую систему, что делать с предупреждениями Windows и macOS и как быть, если в виртуальной машине окно пустое. На [странице выпуска](https://github.com/redstone-md/letter/releases/tag/v0.0.1) лежит и `SHA256SUMS` для проверки скачанного файла.
+
+- Программы не подписаны, поэтому Windows и macOS предупредят об этом перед первым запуском.
+- Для входа в Outlook нужен [собственный идентификатор клиента](docs/domains/accounts.md#registering-letter) от Microsoft.
+- Автоматического обновления нет.
+
 ## Возможности
 
 ### Дело показывает, на чём оно основано
 
-Карточка рядом с письмом цитирует слова, по которым появилось дело: срок, что будет иначе, о чём речь. Напоминания приходят до срока. Если Letter ошибся, под карточкой можно исправить дату или сказать, что это не дело.
+Карточка рядом с письмом цитирует слова, по которым появилось дело: срок, что будет иначе, где ответить. Напоминания приходят до срока. Если Letter ошибся, под карточкой можно исправить дату или сказать, что это не дело.
 
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/case-dark-ru.webp">
-  <img src="docs/assets/case-light-ru.webp" alt="Письмо регистратора доменов и его карточка: осталось два дня, цитата со сроком, последствие, кнопки ответа и причины" width="100%">
+  <img src="docs/assets/case-light-ru.webp" alt="Жалоба от хостинга и её карточка: остался 21 час, цитата со сроком, последствие, кнопка панели хостинга и причины" width="100%">
 </picture>
 </p>
 
@@ -93,10 +95,10 @@ Letter — нативный почтовый клиент для Windows, macOS 
 ### Ещё
 
 - **Много писем сразу.** План показывает, сколько писем, чьи они и что останется на месте, потому что может вас касаться. Отменить можно в течение 30 дней.
-- **Письма ко времени.** Отправляйте позже, отвечайте на приглашения прямо в карточке, начинайте с готового ответа. Каждое письмо ждёт 10 секунд, и его можно вернуть.
+- **Письма ко времени.** Отправляйте позже (Letter должен быть запущен), отвечайте на приглашения прямо в карточке, начинайте с готового ответа. Каждое письмо ждёт 10 секунд, и его можно вернуть.
 - **Одно поле для всего.** <kbd>Ctrl</kbd>+<kbd>K</kbd> находит письма, файлы, людей и команды в любой раскладке и при опечатках.
 - **HTML-письма без браузера.** Скрипты не выполняются, а картинки из интернета загружаются только с вашего разрешения.
-- **Все ящики вместе.** Общие входящие или каждый ящик отдельно. Аккаунты переносятся из Thunderbird и Mailspring.
+- **Все ящики вместе.** Общие входящие или каждый ящик отдельно. Аккаунты переносятся из Thunderbird и Mailspring без паролей, их нужно ввести заново.
 - **Модули, ИИ и MCP.** [Модуль](docs/domains/modules.md) — это папка и переключатель. ИИ-помощник по умолчанию выключен и обращается к локальной модели, если вы не укажете другую. По MCP другие программы могут читать отмеченные вами ящики, и только читать.
 
 <details>
@@ -122,7 +124,9 @@ Letter — нативный почтовый клиент для Windows, macOS 
 Так Letter собирается из исходного кода. Нужен стабильный Rust (проверено на 1.100), а в Debian и Ubuntu ещё и эти библиотеки:
 
 ```bash
-sudo apt-get install build-essential libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libfontconfig-dev libfreetype-dev
+sudo apt-get install build-essential libxkbcommon-dev \
+  libxkbcommon-x11-dev libwayland-dev \
+  libfontconfig-dev libfreetype-dev
 ```
 
 Для macOS и Windows нужны [другие инструменты](docs/getting-started.md#prerequisites). Затем:
@@ -198,7 +202,7 @@ letter dry-run --minutes 10
 
 ```
 crates/
-├── letter-app/       # интерфейс на GPUI и сборка зависимостей
+├── letter-app/       # интерфейс на GPUI и связь всех частей
 ├── letter-mail/      # письма, хранилище SQLite, IMAP, SMTP
 ├── letter-attention/ # какие письма требуют внимания и почему
 ├── letter-work/      # дела, решения, оповещения и черновики
@@ -216,6 +220,8 @@ packaging/            # пакеты для всех систем и их про
 ```
 
 ## Документация
+
+Документы на английском, кроме раздела [«Что требует вашего внимания»](docs/attention.ru.md).
 
 - **Работа с Letter:** [установка](docs/install.md), [начало работы](docs/getting-started.md), [конфигурация](docs/configuration.md), [перенос данных](docs/domains/transfer.md)
 - **Как он решает:** [что требует вашего внимания](docs/attention.ru.md), [дела и правила](docs/domains/attention.md), [языки писем](docs/languages.md), [фильтр спама](docs/domains/spam.md)

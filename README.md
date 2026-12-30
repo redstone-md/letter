@@ -2,10 +2,10 @@
 
 <p>
 <picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/assets/banner-dark-en.webp">
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/banner-light-en.webp">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark-en-motion.webp">
-  <img src="docs/assets/banner-light-en-motion.webp" alt="Letter: the mail that needs you, pulled out of the pile. Yellow ribbons lead from three letters in a heap to their dates in the window of the program" width="100%">
+  <source media="(prefers-reduced-motion: no-preference) and (prefers-color-scheme: dark)" srcset="docs/assets/banner-dark-en-motion.webp">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/assets/banner-light-en-motion.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark-en.webp">
+  <img src="docs/assets/banner-light-en.webp" alt="Letter: the mail that needs you, pulled out of the pile. Yellow ribbons lead from three letters in a heap to their dates in the window of the program" width="100%">
 </picture>
 </p>
 
@@ -19,19 +19,38 @@
 Letter is a native mail client for Windows, macOS and Linux, written in Rust with [GPUI](https://www.gpui.rs).<br>
 It reads all your mailboxes and puts first what needs an answer or an action, with the date and the reason.
 
-[Download](#download) · [How&nbsp;it&nbsp;works](#how-it-works) · [Features](#features) · [Quick&nbsp;start](#quick-start) · [Usage](#usage) · [Configuration](#configuration)<br>
+[How&nbsp;it&nbsp;works](#how-it-works) · [Download](#download) · [Features](#features) · [Quick&nbsp;start](#quick-start) · [Usage](#usage) · [Configuration](#configuration)<br>
 [Privacy](#privacy) · [Project&nbsp;structure](#project-structure) · [Documentation](#documentation) · [Contributing](#contributing) · [License](#license)
 
 </div>
 
 > [!IMPORTANT]
-> **0.0.1 is an early version.** Keep your present mail program beside it.
+> **0.0.1 is an early version.** Keep your current mail program as well.
 >
-> - Letter can miss important mail. In the last test, on invented mail, 6 of 652 important mails went unnoticed. Make a [dry run](#dry-run) before you rely on it.
-> - The programs are not signed, so Windows and macOS warn before the first start.
-> - On Windows and macOS only automatic tests have run so far. Nobody has worked with Letter there yet.
-> - Signing in to Outlook needs a [client ID of your own](docs/domains/accounts.md#registering-letter) from Microsoft.
-> - There is no automatic update.
+> - Letter can miss important mail. In the last test, on invented mail, 6 of 652 important messages went unnoticed. Make a [dry run](#dry-run) before you rely on it.
+> - Of about 60 messages a day, 7 to 18 lines stay in Unclear and wait for your decision.
+> - Nobody has worked with Letter on Windows or macOS yet. Only automatic tests have run there.
+
+## How it works
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/now-dark-en.webp">
+  <img src="docs/assets/now-light-en.webp" alt="The page Now: six cases with the time left, below them seven unclear messages, and a timeline of all mail since yesterday evening" width="100%">
+</picture>
+</p>
+
+Letter puts every incoming message in one place. The message itself stays in its folder on the server.
+
+| Place | What goes there |
+|---|---|
+| **Needs&nbsp;me** | A sender you know, or one you marked as important, names a loss, or a date with a request, or asks you something. This is a case. It ends when it is settled, not when it is read. |
+| **Unclear** | Letter does not understand the message or cannot confirm its sender. It stays in sight until you decide. |
+| **Later** | What you put away until a time or until somebody answers. |
+| **Quiet** | Repeated notices and newsletters, only after you saw which messages of the last 90 days would have been quiet. |
+| **Other&nbsp;mail** | Mail without a demand. You find it in the mailbox. |
+
+The rules find losses, dates and questions in 39 European languages. English, Russian, Ukrainian and Czech are covered in full; in the other 35 more ordinary mail stays in Unclear. A small model inside the program points at sentences that no word list knows. All of this runs on your computer. [What needs you](docs/attention.md) describes the order, the measurements and what Letter can miss.
 
 ## Download
 
@@ -40,37 +59,20 @@ It reads all your mailboxes and puts first what needs an answer or an action, wi
 | **Windows** 10 (1903 or newer) and 11, x64 | [`letter-0.0.1-windows-x64.zip`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-windows-x64.zip) |
 | **macOS** 12 or newer, Apple silicon | [`letter-0.0.1-macos-arm64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-arm64.dmg) |
 | **macOS** 12 or newer, Intel | [`letter-0.0.1-macos-x64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-x64.dmg) |
-| **Debian** 12, **Ubuntu** 22.04 or newer, x64 | [`letter-0.0.1-linux-x64.deb`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.deb) |
+| **Debian** 12 or newer, **Ubuntu** 22.04 or newer, x64 | [`letter-0.0.1-linux-x64.deb`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.deb) |
 | **Other Linux** with glibc 2.35 or newer, x64 | [`letter-0.0.1-linux-x64.tar.gz`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.tar.gz) |
 
-[Installing](docs/install.md) shows the way past the warnings of Windows and macOS. The [release page](https://github.com/redstone-md/letter/releases/tag/v0.0.1) also holds `SHA256SUMS`, to check a download.
+[Installing](docs/install.md) has the steps for each system, what to do about the warnings of Windows and macOS, and help for an empty window in a virtual machine. The [release page](https://github.com/redstone-md/letter/releases/tag/v0.0.1) also holds `SHA256SUMS`, to check a download.
 
-## How it works
-
-<p>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/now-dark-en.webp">
-  <img src="docs/assets/now-light-en.webp" alt="The page Now: six cases with the time left, below them seven unclear mails, and a timeline of all mail since yesterday evening" width="100%">
-</picture>
-</p>
-
-Letter puts every incoming mail in one place. The mail itself stays in its folder on the server.
-
-| Place | What stands there |
-|---|---|
-| **Needs&nbsp;me** | A sender you know names a loss, or a date with a request, or asks you something. This is a case. It ends when it is settled, not when it is read. |
-| **Unclear** | Letter does not understand the mail or cannot confirm its sender. It stays in sight until you decide. |
-| **Later** | What you put away until a time or until somebody answers. |
-| **Quiet** | Repeated notices and newsletters, only after you saw which mails of the last 90 days would have been quiet. |
-| **Other&nbsp;mail** | Mail without a demand. You find it in the mailbox. |
-
-The rules find losses, dates and questions in 39 European languages. English, Russian, Ukrainian and Czech are covered in full; in the other 35 more ordinary mail stays in Unclear. A small model inside the program points at sentences that no word list knows. All of this runs on your computer. [What needs you](docs/attention.md) describes the order, the measurements and what Letter can miss.
+- The programs are not signed, so Windows and macOS warn before the first start.
+- Signing in to Outlook needs a [client ID of your own](docs/domains/accounts.md#registering-letter) from Microsoft.
+- There is no automatic update.
 
 ## Features
 
 ### Each case shows its evidence
 
-The card beside a mail quotes the words that made it a case: the date, what happens otherwise, where to answer. Reminders come before the date. If Letter is wrong, you correct the date below the card or say that this is no case.
+The card beside a message quotes the words that made it a case: the date, what happens otherwise, where to answer. Reminders come before the date. If Letter is wrong, you correct the date below the card or say that this is no case.
 
 <p>
 <picture>
@@ -81,7 +83,7 @@ The card beside a mail quotes the words that made it a case: the date, what happ
 
 ### One mailbox, as mail or as chats
 
-Folders and threads, or one chat for each person. The date of a case stands in both.
+Folders and threads, or one chat for each person. Both show the date of a case.
 
 <p>
 <picture>
@@ -92,19 +94,19 @@ Folders and threads, or one chat for each person. The date of a case stands in b
 
 ### More
 
-- **Many mails at once.** A plan says how many, whose, and what is left out because it may still need you. You can take it back for 30 days.
-- **Letters with a time.** Send later, answer invitations from their card, start from a saved reply. Each letter waits 10 seconds and can be taken back.
+- **Many messages at once.** A plan says how many, whose, and what is left out because it may still need you. You can take it back for 30 days.
+- **Letters with a time.** Send later, while Letter is running. Answer invitations from their card, or start from a saved reply. Each letter waits 10 seconds and can be taken back.
 - **One field for everything.** <kbd>Ctrl</kbd>+<kbd>K</kbd> finds mail, files, people and commands, on any keyboard layout and despite typing mistakes.
 - **HTML mail without a browser.** Scripts do not run, and pictures from the internet load only when you allow them.
-- **All accounts together.** One inbox for every mailbox, or one at a time. Accounts come over from Thunderbird and Mailspring.
+- **All accounts together.** One inbox for every mailbox, or one at a time. Accounts come over from Thunderbird and Mailspring, without their passwords.
 - **Modules, AI and MCP.** A [module](docs/domains/modules.md) is a folder and a switch. The AI assistant is off by default and uses a local model unless you name another. Over MCP other programs can read the accounts you tick, and only read.
 
 <details>
-<summary><b>Picture:</b> the plan before 531 mails go to the archive</summary>
+<summary><b>Picture:</b> the plan before 531 messages are archived</summary>
 <br>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/bulk-dark-en.webp">
-  <img src="docs/assets/bulk-light-en.webp" alt="Archive 531 of 552: newsletters, notices and other mail are ticked; 21 mails that may need you are left out" width="100%">
+  <img src="docs/assets/bulk-light-en.webp" alt="Archive 531 of 552: newsletters, notices and other mail are ticked; 21 messages that may need you are left out" width="100%">
 </picture>
 </details>
 
@@ -122,7 +124,9 @@ Folders and threads, or one chat for each person. The date of a case stands in b
 This builds Letter from its source. You need stable Rust, tested with 1.100, and on Debian or Ubuntu these libraries:
 
 ```bash
-sudo apt-get install build-essential libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libfontconfig-dev libfreetype-dev
+sudo apt-get install build-essential libxkbcommon-dev \
+  libxkbcommon-x11-dev libwayland-dev \
+  libfontconfig-dev libfreetype-dev
 ```
 
 macOS and Windows need [other tools](docs/getting-started.md#prerequisites). Then:
@@ -155,10 +159,10 @@ Look for mail that needed you and is not among the cases. In a terminal on Windo
 |---|---|
 | <kbd>Ctrl</kbd>+<kbd>1</kbd>&nbsp;<kbd>2</kbd>&nbsp;<kbd>3</kbd> | Now, mail, messenger |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | Find mail, files, people and commands |
-| <kbd>D</kbd> | Done: the case is closed, the mail stays where it is |
+| <kbd>D</kbd> | Done: the case is closed, the message stays where it is |
 | <kbd>L</kbd> | Later: until a time, or until they answer |
-| <kbd>N</kbd> | Needs me: a mail becomes a case |
-| <kbd>W</kbd> | Why it stands here |
+| <kbd>N</kbd> | Needs me: a message becomes a case |
+| <kbd>W</kbd> | Why it is here |
 | <kbd>R</kbd> | Reply |
 | <kbd>E</kbd> | Archive |
 | <kbd>Ctrl</kbd>+<kbd>Z</kbd> | Undo |
@@ -184,15 +188,15 @@ Letter has no telemetry and no server of its own. It connects to:
 
 | Where | When |
 |---|---|
-| Your mail servers | To read, send and carry out what you do. Opening a mail marks it as read there. [All changes on the server](docs/domains/mail.md#changes) |
+| Your mail servers | To read, send and carry out what you do. Opening a message marks it as read there. [All changes on the server](docs/domains/mail.md#changes) |
 | Microsoft or Google | When you sign in on their page, and to renew that sign-in |
 | DNS | To recognise the mail service of a domain. For keys of senders, when you switch on the check of signatures or unsubscribe |
-| Servers named in a mail | For pictures, styles and fonts after you allow the pictures, and to unsubscribe when you press it |
+| Servers named in a message | For pictures, styles and fonts after you allow the pictures, and to unsubscribe when you press it |
 | The address of the AI | Only when the assistant is on. By default this is a model on your computer |
 
 Modules and connected programs are off until you switch them on. A module is a program with your rights and is [not sandboxed](docs/domains/modules.md#install).
 
-Passwords stand in the keychain of the system. The local copy of your mail is not encrypted.
+Passwords are kept in the system keychain. The local copy of your mail is not encrypted.
 
 ## Project structure
 

@@ -7,7 +7,7 @@ The [releases](https://github.com/redstone-md/letter/releases) hold these files:
 | Windows 10 (1903 or newer) and 11, 64 bit | `letter-<version>-windows-x64.zip` |
 | macOS 12 or newer, Apple silicon | `letter-<version>-macos-arm64.dmg` |
 | macOS 12 or newer, Intel | `letter-<version>-macos-x64.dmg` |
-| Debian 12, Ubuntu 22.04 or newer, x64 | `letter-<version>-linux-x64.deb` |
+| Debian 12 or newer, Ubuntu 22.04 or newer, x64 | `letter-<version>-linux-x64.deb` |
 | Other Linux with glibc 2.35 or newer, x64 | `letter-<version>-linux-x64.tar.gz` |
 
 Letter is an early version. On Windows and macOS an automatic test opens the demo of each

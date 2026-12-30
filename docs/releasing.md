@@ -2,7 +2,9 @@
 
 1. Branch `release/<version>` from `main`. Set `version` in the `Cargo.toml` of the workspace, run
    `cargo update --workspace`, and turn "Unreleased" in `CHANGELOG.md` into
-   `[<version>] - <date>` with its link at the foot and a new empty "Unreleased" above.
+   `[<version>] - <date>` with its link at the foot and a new empty "Unreleased" above. Put the version into the links
+   under "Download" in `README.md` and `README.ru.md`; they work once the release is published,
+   so tag soon after the merge.
 2. After a change of `Cargo.lock` renew the [notices of the libraries](getting-started.md#checks).
 3. Push the branch. The workflow [Release](../.github/workflows/release.yml) builds all packages,
    tries them and keeps them as `letter-all`, without publishing anything. Look at the pictures it
