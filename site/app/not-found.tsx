@@ -11,20 +11,24 @@ export const metadata = { title: "Letter: 404", robots: { index: false } };
 export default function NotFound() {
   return (
     <main className={styles.page}>
-      <Logo className={styles.logo} />
-      <h1>404</h1>
-      {LOCALES.map((locale) => {
-        const { missing } = wordsOf(locale).site;
-        return (
-          <section key={locale} lang={locale}>
-            <h2>{missing.title}</h2>
-            <p>
-              <a href={home(locale)}>{missing.home}</a>
-              <a href={`${home(locale)}#download`}>{missing.download}</a>
-            </p>
-          </section>
-        );
-      })}
+      <div className={styles.envelope}>
+        <Logo className={styles.logo} />
+        <h1>404</h1>
+        <div className={styles.lines}>
+          {LOCALES.map((locale) => {
+            const { missing } = wordsOf(locale).site;
+            return (
+              <section key={locale} lang={locale}>
+                <h2>{missing.title}</h2>
+                <p>
+                  <a href={home(locale)}>{missing.home}</a>
+                  <a href={`${home(locale)}#download`}>{missing.download}</a>
+                </p>
+              </section>
+            );
+          })}
+        </div>
+      </div>
     </main>
   );
 }

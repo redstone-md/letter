@@ -26,6 +26,7 @@ npm run preview       # out/ below /letter/, as GitHub Pages serves it: http://l
 | `features/download/`                                     | The button for the visitor's system, the tickets, the steps                  |
 | `features/evidence/`, `places/`, `program/`, `declared/` | One section of the page each                                                 |
 | `features/shot/`                                         | Screenshots; `shots.json` lists what is cut from `docs/assets`               |
+| `features/motion/`                                       | The one small motion a section plays when it comes into sight                |
 | `features/i18n/`                                         | All texts: `en/*.json` and `ru/*.json`, one file for each section            |
 | `features/release/release.ts`                            | The version and the addresses of the files                                   |
 | `features/site/`                                         | Header, footer, links and the script that runs before the first paint        |

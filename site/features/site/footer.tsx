@@ -1,6 +1,7 @@
 import { useLocale } from "volt-rs/navigation";
 import { toLocale, useWords } from "@/features/i18n/words";
 import styles from "./footer.module.css";
+import { Logo } from "./logo";
 import { LINKS, REPOSITORY } from "./site";
 
 export function Footer() {
@@ -15,7 +16,13 @@ export function Footer() {
   ] as const;
   return (
     <footer className={styles.footer}>
-      <p>{footer.text}</p>
+      <div>
+        <p className={styles.brand}>
+          <Logo className={styles.logo} />
+          Letter
+        </p>
+        <p className={styles.text}>{footer.text}</p>
+      </div>
       <ul>
         {links.map(([name, address]) => (
           <li key={address}>

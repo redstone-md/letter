@@ -1,5 +1,7 @@
+import { useEffect, useRef } from "react";
 import { useLocale } from "volt-rs/navigation";
 import { toLocale, useWords } from "@/features/i18n/words";
+import { DownloadArrow } from "./arrow";
 import styles from "./header.module.css";
 import { Logo } from "./logo";
 import { home, REPOSITORY } from "./site";
@@ -8,8 +10,18 @@ import { home, REPOSITORY } from "./site";
 export function Header() {
   const { nav, skip } = useWords().site;
   const locale = toLocale(useLocale());
+  const header = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const events = new AbortController();
+    const mark = () => header.current?.toggleAttribute("data-scrolled", scrollY > 24);
+    addEventListener("scroll", mark, { passive: true, signal: events.signal });
+    mark();
+    return () => events.abort();
+  }, []);
+
   return (
-    <header className={styles.header}>
+    <header ref={header} className={styles.header}>
       <a className={styles.skip} href="#download">
         {skip}
       </a>
@@ -26,6 +38,7 @@ export function Header() {
         </a>
         <Languages />
         <a className={styles.get} href="#download">
+          <DownloadArrow className={styles.arrow} />
           {nav.download}
         </a>
       </nav>
