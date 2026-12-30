@@ -57,7 +57,8 @@ fn loss_and_date(context: &Context, hits: &mut Hits) {
             && context
                 .counted()
                 .any(|finding| finding.what == What::ExistingService));
-    if context.facts.is_bulk && !speaks_of_mine && !context.matters() {
+    let is_mass_mail = context.facts.is_bulk && !context.matters();
+    if is_mass_mail && !speaks_of_mine && !newsletter::sues_the_reader(context) {
         let has_both = !losses.is_empty() && !dates.is_empty();
         let is_enough = if context.is_known() && newsletter::is_one(context) {
             // News about a court or a closed bridge concerns nobody's account.

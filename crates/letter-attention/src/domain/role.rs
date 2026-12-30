@@ -19,6 +19,18 @@ static DESK: LazyLock<Regex> = LazyLock::new(|| {
         .expect("constant pattern")
 });
 
+/// Desks that write about the account of a customer. News never comes from one.
+static ACCOUNTS: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"^(?:abuse|billing|legal|support|account|invoice|faktur|payment|domain|hosting|regist)",
+    )
+    .expect("constant pattern")
+});
+
+pub(crate) fn keeps_accounts(address: &str) -> bool {
+    ACCOUNTS.is_match(address)
+}
+
 pub(crate) fn is_role(address: &str) -> bool {
     ROLE.is_match(address)
 }

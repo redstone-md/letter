@@ -3,7 +3,9 @@
 use letter_attention::{Act, Place, Target, UnclearGroup};
 
 use crate::{
-    TODAY, assert_silent, at_once_or_soon, knows, newsletter,
+    TODAY, assert_silent, at_once_or_soon, knows,
+    letters::Letter,
+    newsletter,
     world::{Mailbox, hour},
 };
 
@@ -51,6 +53,71 @@ fn a_loss_of_the_readers_own_service_counts_in_a_known_newsletter() {
         let placement = mailbox.deliver(&newsletter(FROM, TODAY, "This week", text));
         assert_eq!(placement.place, Place::NeedsMe, "{text}: {placement:#?}");
         assert!(at_once_or_soon(&placement), "{text}");
+    }
+}
+
+/// The marks of a newsletter say nothing about a court or a debt.
+#[test]
+fn a_provider_that_names_something_of_the_reader_is_heard() {
+    let desk = "billing@host-nord.example";
+    for (subject, text) in [
+        (
+            "Final notice: domain me.example is unpaid",
+            "Details are in the panel.",
+        ),
+        (
+            "Court order concerning me.example",
+            "A court ordered the domain to be blocked.",
+        ),
+        (
+            "Legal notice about nw-14",
+            "A lawsuit was filed about contents on nw-14.",
+        ),
+        (
+            "Subpoena received",
+            "The police asked the provider for data of customer 40718.",
+        ),
+        (
+            "Суд по домену me.example",
+            "Суд обязал заблокировать домен.",
+        ),
+        (
+            "Суд щодо домену me.example",
+            "Суд зобов'язав заблокувати домен.",
+        ),
+        (
+            "Soudní rozhodnutí k doméně me.example",
+            "Soud nařídil blokaci domény.",
+        ),
+        (
+            "Exekuce",
+            "Soud nařídil exekuci na majetek zákazníka 40718.",
+        ),
+    ] {
+        let mailbox = Mailbox::new(true);
+        knows(&mailbox, desk);
+        let notice = "The firewall of your server web-1 was restarted.";
+        mailbox.deliver(&Letter::new(desk, hour(TODAY - 2), "Firewall", notice));
+        let placement = mailbox.deliver(&newsletter(desk, TODAY, subject, text));
+        assert_eq!(placement.place, Place::NeedsMe, "{subject}: {placement:#?}");
+        assert!(at_once_or_soon(&placement), "{subject}");
+    }
+}
+
+/// Aircraft, viruses, shops and fines have names and numbers as well.
+#[test]
+fn news_that_names_the_things_of_others_rings_nobody() {
+    let mailbox = Mailbox::new(true);
+    knows(&mailbox, FROM);
+    let texts = [
+        "A court fined the maker 40718 euros.",
+        "The court ordered lamp-shop.example to pay.",
+        "A lawsuit was filed about the crash of an A-320.",
+        "Суд оштрафовал компанию на 50000 рублей.",
+    ];
+    for (at, text) in (TODAY..).zip(texts) {
+        let placement = mailbox.deliver(&newsletter(FROM, at, "Court ruling", text));
+        assert_silent(&placement, text);
     }
 }
 

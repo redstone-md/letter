@@ -2,13 +2,14 @@
 
 use std::collections::HashSet;
 
-use letter_core::TextPart;
+use letter_core::{AddressPattern, TextPart, is_public_provider};
 
 use super::{context::Context, reader::speaks_to};
 use crate::{
     domain::{
         habit::{Habit, Manner},
-        structure::names_address,
+        role::keeps_accounts,
+        structure::{names_address, names_domain, names_one_thing},
     },
     model::{
         deadline::DeadlineBasis,
@@ -93,14 +94,10 @@ fn is_plain(context: &Context, least: Pattern) -> bool {
     if has_date || has(|what| *what == What::Demand) {
         return false;
     }
-    let is_provider = context
-        .organisation
-        .as_ref()
-        .is_some_and(|organisation| organisation.sends_infrastructure);
     // The frame of a newsletter says nothing about a part nobody has seen.
     let is_like_earlier =
         context.known_pattern >= Some(least) && !is_news(context.facts, context.manner);
-    if has(|what| *what == What::Notable) && (is_provider || !is_like_earlier) {
+    if has(|what| *what == What::Notable) && (is_from_provider(context) || !is_like_earlier) {
         return false;
     }
     is_like_earlier || !has(|what| matches!(what, What::Question | What::Request))
@@ -119,7 +116,8 @@ pub(crate) fn ends_something(context: &Context) -> bool {
 /// "A court stopped the new car park" and "Final reminder: your lesson is
 /// waiting" name nothing of the user, so they open no case. Such mail stays in
 /// sight. Every other loss in it counts, and so does a court that writes to
-/// whoever reads it. Where a language is known only in part, nobody can tell.
+/// whoever reads it, or about something of his. Where a language is known only
+/// in part, nobody can tell.
 pub(crate) fn is_told_to_all(context: &Context) -> bool {
     // The heading above the text often says the subject once more.
     let subject = &context.evidence.content.subject;
@@ -138,7 +136,46 @@ pub(crate) fn is_told_to_all(context: &Context) -> bool {
         && context.deadlines().next().is_none()
         && context
             .losses()
-            .all(|(loss, finding)| is_general(loss, finding))
+            .all(|(loss, finding)| is_general(loss, finding) && !is_about_him(context, finding))
+}
+
+/// Whether mail to many speaks of a court or a debt that is the reader's own.
+pub(crate) fn sues_the_reader(context: &Context) -> bool {
+    context.losses().any(|(loss, finding)| {
+        matches!(loss, Loss::Legal | Loss::Overdue) && is_about_him(context, finding)
+    })
+}
+
+/// "Court order concerning example.com": the domain of his own mailbox, from
+/// whomever it comes, or one certain thing in the mail of somebody who keeps
+/// an account of his. The user need not have listed what is his.
+fn is_about_him(context: &Context, finding: &Finding) -> bool {
+    let content = &context.evidence.content;
+    let mut thought: Vec<&str> = context.sentence(finding).into_iter().collect();
+    if finding.source.part == TextPart::Subject {
+        // "Final notice: domain example.com is unpaid" is one thought, and
+        // the text goes on with it.
+        let text = content.alternatives.first().map(|part| part.text.trim());
+        thought = vec![content.subject.as_str()];
+        thought.extend(text.and_then(|text| text.lines().next()));
+    }
+    let receiver = &context.evidence.receiver;
+    let mut domains = receiver
+        .own_addresses
+        .iter()
+        .filter_map(|address| match address {
+            AddressPattern::Exact(address) => address.rsplit_once('@').map(|(_, domain)| domain),
+            AddressPattern::Domain(domain) => Some(domain.as_str()),
+        });
+    let is_named = |domain| thought.iter().any(|words| names_domain(words, domain));
+    domains.any(|domain| !is_public_provider(domain) && is_named(domain))
+        || (is_from_provider(context) || keeps_accounts(&context.facts.sender.address))
+            && thought.into_iter().any(names_one_thing)
+}
+
+fn is_from_provider(context: &Context) -> bool {
+    let organisation = context.organisation.as_ref();
+    organisation.is_some_and(|organisation| organisation.sends_infrastructure)
 }
 
 /// Whether mail to many speaks of a loss. An offer always ends soon.
