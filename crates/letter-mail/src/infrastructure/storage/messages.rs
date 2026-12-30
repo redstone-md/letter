@@ -1,6 +1,6 @@
 use letter_accounts::AccountId;
 use letter_core::MessageKey;
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, params};
 
 use super::{
     MailStore,
@@ -107,39 +107,17 @@ fn insert_in(
     state: MessageState,
     novelty: Novelty,
 ) -> Result<Option<MessageId>, MailError> {
-    let mut place = Copy {
-        account: account_number(transaction, account)?,
-        folder: folder.0,
-        role: transaction
-            .prepare_cached("SELECT role FROM folders WHERE id = ?1")?
-            .query_row([folder.0], |row| row.get(0))?,
-        stamp: stamp_of(&match state.gmail_id {
-            Some(id) => MessageKey::gmail(account.clone(), id),
-            None => MessageKey::of(account.clone(), &message.content),
-        }),
-        rfc_hash: rfc_hash(&message.rfc_id),
-        state,
-        novelty,
+    let key = match state.gmail_id {
+        Some(id) => MessageKey::gmail(account.clone(), id),
+        None => MessageKey::of(account.clone(), &message.content),
     };
+    let mut place = Copy::new(transaction, &key, folder, message, state)?;
+    place.novelty = novelty;
     place.replace_stand_in(transaction)?;
-    if place.is_known(transaction)? || place.is_adopted(transaction)? {
+    if place.is_known(transaction)? || place.is_adopted(transaction, message)? {
         return Ok(None);
     }
-    let mut keys = ConversationKeys::resolve(message, account.as_str());
-    keys.outgoing = is_from_user(transaction, &place, keys.outgoing)?;
-    let id = place.insert(transaction, message, &keys)?;
-    insert_content(transaction, id, message)?;
-    if let Some(html) = &message.html {
-        insert_html(transaction, id, html)?;
-    }
-    note_parts(transaction, id, &message.content, state.stage)?;
-    let indexed = Indexed {
-        account: place.account,
-        subject: &message.content.subject,
-        content: &message.content,
-        body: &message.body,
-    };
-    index_message(transaction, id, &indexed)?;
+    let id = place.store(transaction, account, message)?;
     if place.role == role_code(FolderRole::Trash) {
         settle_deleted(transaction, place.account, &place.stamp)?;
     }
@@ -160,83 +138,59 @@ pub(crate) enum Novelty {
 /// What the mailbox knows about a message that comes in.
 pub(super) struct Copy {
     pub account: i64,
-    folder: i64,
+    pub folder: i64,
     pub role: i64,
     pub stamp: String,
-    rfc_hash: i64,
-    state: MessageState,
-    novelty: Novelty,
+    pub rfc_hash: i64,
+    pub state: MessageState,
+    pub novelty: Novelty,
 }
 
 impl Copy {
-    /// The message itself takes the place of the row that stood for it, and
-    /// is as new as that one was.
-    fn replace_stand_in(&mut self, connection: &Connection) -> rusqlite::Result<()> {
-        if self.novelty == Novelty::StandIn {
-            return Ok(());
-        }
-        let stood = connection
-            .prepare_cached(
-                "DELETE FROM messages WHERE folder = ?1 AND uid = ?2 AND is_stand_in = 1",
-            )?
-            .execute(params![self.folder, self.state.uid])?;
-        if stood > 0 {
-            self.novelty = Novelty::News;
-        }
-        Ok(())
+    /// A copy that was on the server before.
+    pub fn new(
+        connection: &Connection,
+        key: &MessageKey,
+        folder: FolderId,
+        message: &IncomingMessage,
+        state: MessageState,
+    ) -> rusqlite::Result<Self> {
+        Ok(Self {
+            account: account_number(connection, key.account())?,
+            folder: folder.0,
+            role: connection
+                .prepare_cached("SELECT role FROM folders WHERE id = ?1")?
+                .query_row([folder.0], |row| row.get(0))?,
+            stamp: stamp_of(key),
+            rfc_hash: rfc_hash(&message.rfc_id),
+            state,
+            novelty: Novelty::Known,
+        })
     }
 
-    fn is_known(&self, connection: &Connection) -> rusqlite::Result<bool> {
-        connection
-            .prepare_cached("SELECT 1 FROM messages WHERE folder = ?1 AND uid = ?2")?
-            .exists(params![self.folder, self.state.uid])
-    }
-
-    fn is_adopted(&self, connection: &Connection) -> rusqlite::Result<bool> {
-        if self.state.uid.is_none() {
-            return Ok(false);
+    /// Writes the message with everything that belongs to it.
+    pub fn store(
+        &self,
+        connection: &Connection,
+        account: &AccountId,
+        message: &IncomingMessage,
+    ) -> Result<i64, MailError> {
+        let mut keys = ConversationKeys::resolve(message, account.as_str());
+        keys.outgoing = is_from_user(connection, self, keys.outgoing)?;
+        let id = self.insert(connection, message, &keys)?;
+        insert_content(connection, id, message)?;
+        if let Some(html) = &message.html {
+            insert_html(connection, id, html)?;
         }
-        // One that turns up in the trash was deleted elsewhere. What was not
-        // read by then stays where it stands.
-        let same: Option<i64> = connection
-            .prepare_cached(
-                "SELECT id FROM messages WHERE account = ?1 AND stamp = ?2 AND uid IS NULL
-                     AND (folder = ?3 OR (lost_at IS NOT NULL AND ?4 <> 5))
-                 ORDER BY folder = ?3 DESC, id LIMIT 1",
-            )?
-            .query_row(
-                params![self.account, self.stamp, self.folder, self.role],
-                |row| row.get(0),
-            )
-            .optional()?;
-        let local = match same {
-            Some(id) => Some(id),
-            // The server may have stamped its copy anew: of sent mail (1), or
-            // by Gmail's number instead of a digest. Two stamps of one kind are
-            // two messages that share a Message-ID, and both must be seen.
-            None => connection
-                .prepare_cached(
-                    "SELECT id FROM messages
-                     WHERE folder = ?1 AND rfc_hash = ?2 AND uid IS NULL AND lost_at IS NULL
-                         AND (role = 1 OR substr(stamp, 1, 3) <> substr(?3, 1, 3))
-                     ORDER BY id LIMIT 1",
-                )?
-                .query_row(params![self.folder, self.rfc_hash, self.stamp], |row| {
-                    row.get(0)
-                })
-                .optional()?,
+        note_parts(connection, id, &message.content, self.state.stage)?;
+        let indexed = Indexed {
+            account: self.account,
+            subject: &message.content.subject,
+            content: &message.content,
+            body: &message.body,
         };
-        let Some(id) = local else {
-            return Ok(false);
-        };
-        connection
-            .prepare_cached(
-                "UPDATE messages SET folder = ?2, role = (SELECT role FROM folders WHERE id = ?2),
-                     uid = ?3, stamp = ?4, lost_at = NULL, is_renumbered = 0
-                 WHERE id = ?1",
-            )?
-            .execute(params![id, self.folder, self.state.uid, self.stamp])?;
-        Ok(true)
+        index_message(connection, id, &indexed)?;
+        Ok(id)
     }
 
     fn insert(

@@ -204,7 +204,7 @@ fn forget_settled(connection: &Connection, folder: FolderId) -> rusqlite::Result
     let settled: Vec<i64> = connection
         .prepare_cached(
             "SELECT id, place FROM messages
-             WHERE folder = ?1 AND uid IS NULL AND lost_at < ?2",
+             WHERE folder = ?1 AND uid IS NULL AND lost_at > 0 AND lost_at < ?2",
         )?
         .query_map(
             params![folder.0, now() - SETTLED_STAYS.num_seconds()],

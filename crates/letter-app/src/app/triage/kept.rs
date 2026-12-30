@@ -14,15 +14,15 @@ use letter_work::WorkStore;
 const LARGEST: usize = 25 * 1024 * 1024;
 const BEGINNING: usize = 1024 * 1024;
 /// So long after its item was settled a copy goes.
-const SETTLED_STAYS: TimeDelta = TimeDelta::days(30);
+pub(super) const SETTLED_STAYS: TimeDelta = TimeDelta::days(30);
 /// Providers empty spam and trash after this time.
-const PROVIDER_EMPTIES: TimeDelta = TimeDelta::days(30);
+pub const PROVIDER_EMPTIES: TimeDelta = TimeDelta::days(30);
 /// Rows of a list that are read at once.
 const PAGE: usize = 1000;
 
 pub struct Keeper {
-    store: Arc<MailStore>,
-    work: Arc<WorkStore>,
+    pub(super) store: Arc<MailStore>,
+    pub(super) work: Arc<WorkStore>,
 }
 
 impl Keeper {

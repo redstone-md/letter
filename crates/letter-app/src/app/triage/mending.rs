@@ -12,15 +12,17 @@ impl Caretaker {
     }
 
     /// Goes on with an empty file, which the servers fill again.
-    pub(super) async fn mend(&self) {
+    pub(super) async fn mend(&mut self) {
         if self.crew.blocking(|desk| Ok(desk.store.mend()?)).await == Some(true) {
             self.crew.tell(DeskEvent::MailLost);
+            self.put_back_kept().await;
         }
     }
 
     /// Learns from the mail what a copy does not know.
     pub(super) async fn learn_anew(&mut self) {
         self.relearnt = self.crew.blocking(Desk::begin_relearning).await.flatten();
+        self.put_back_kept().await;
         self.check().await;
     }
 

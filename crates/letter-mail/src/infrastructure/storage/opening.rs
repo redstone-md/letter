@@ -8,6 +8,7 @@ use super::{
     data_file::{DataFile, is_damage},
     log::{keep_a_log, remember_statements},
     pending::Pending,
+    put_back::COMPLETE,
 };
 use crate::domain::error::MailError;
 
@@ -126,10 +127,15 @@ fn prepare(mut connection: Connection) -> rusqlite::Result<Connection> {
             // The store is a copy of the server, so any other layout, older or
             // newer, is downloaded again.
             drop_everything(&transaction)?;
+            transaction.pragma_update(None, "application_id", 0)?;
             transaction.execute_batch(SCHEMA)?;
             transaction.execute_batch(TRIGGERS)?;
         }
         transaction.execute_batch(LATER_PARTS)?;
+        if version == WITHOUT_LATER_PARTS {
+            // Its mail stays, so it lacks nothing that is kept elsewhere.
+            transaction.pragma_update(None, "application_id", COMPLETE)?;
+        }
         transaction.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     }
     transaction.commit()?;

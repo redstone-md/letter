@@ -183,6 +183,7 @@ impl Caretaker {
         }
         self.relearnt = self.crew.blocking(Desk::begin_relearning).await.flatten();
         self.crew.blocking(Desk::credit_the_rest).await;
+        self.put_back_kept().await;
         self.bring_due().await;
         if let Some(since) = since.flatten() {
             let since = since - UNNOTED;
@@ -261,7 +262,9 @@ impl Caretaker {
         self.crew
             .blocking(|desk| {
                 desk.work.copy_daily(Local::now().date_naive())?;
-                Ok(desk.intake.keeper().clean_up(Utc::now())?)
+                let keeper = desk.intake.keeper();
+                keeper.release_settled(Utc::now())?;
+                Ok(keeper.clean_up(Utc::now())?)
             })
             .await;
         self.crew.copy_to_folder().await;

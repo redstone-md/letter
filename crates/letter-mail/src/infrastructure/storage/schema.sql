@@ -60,7 +60,8 @@ CREATE TABLE messages (
     uid         INTEGER,
     -- When the server lost a message that stays here, or when it was settled
     -- after that. NULL together with an empty uid means that the server's copy
-    -- is still to be read.
+    -- is still to be read. 0 for one that came back from its kept source: the
+    -- server was not asked for it yet.
     lost_at     INTEGER,
     -- MessageKey without its account. Copies in other folders share it.
     stamp       TEXT NOT NULL,

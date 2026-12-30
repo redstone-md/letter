@@ -127,7 +127,7 @@ fn save(
         .prepare_cached(
             "UPDATE messages SET place = ?2, rule_version = ?3, analysis = ?4,
                  kind = ?6, marks = ?7,
-                 lost_at = CASE WHEN place = ?2 OR lost_at IS NULL THEN lost_at ELSE ?5 END
+                 lost_at = CASE WHEN place = ?2 OR lost_at IS NULL OR lost_at = 0 THEN lost_at ELSE ?5 END
              WHERE (account, stamp) = (SELECT account, stamp FROM messages WHERE id = ?1)",
         )?
         .execute(params![

@@ -104,6 +104,16 @@ impl KeptCopies for WorkStore {
 }
 
 impl WorkStore {
+    /// The mails whose copy has no planned release.
+    pub fn undecided_copies(&self) -> Result<Vec<MessageKey>, PortError> {
+        self.read(|work| {
+            let mut statement =
+                work.prepare_cached("SELECT message FROM kept WHERE release_at IS NULL")?;
+            let keys = statement.query_map([], |row| row.key("message"))?;
+            Ok(keys.collect::<Result<_, _>>()?)
+        })
+    }
+
     /// Writes a source unless a better one stands, and cancels the release.
     /// False when nothing is there afterwards: without a source, the standing
     /// copy may have been let go since it was looked at.

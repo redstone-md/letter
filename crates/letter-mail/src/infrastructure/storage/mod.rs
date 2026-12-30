@@ -1,3 +1,4 @@
+mod adopting;
 mod ahead;
 mod analyses;
 mod bulk_senders;
@@ -29,6 +30,7 @@ mod own_mail;
 mod packing;
 mod pending;
 mod places;
+mod put_back;
 mod queries;
 mod rows;
 mod search;
