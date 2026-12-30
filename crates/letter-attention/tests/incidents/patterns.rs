@@ -261,3 +261,25 @@ fn what_is_read_again_replaces_what_was_noted() {
     let open = desk.notices.open().expect("read");
     assert_eq!(open[0].started_at, minute(0));
 }
+
+/// "Calls went down" in a newsletter is no trouble, and no mail will ever say
+/// that it is over. A monitor writes to many too, but it reports ends.
+#[test]
+fn a_newsletter_starts_no_trouble() {
+    let desk = Desk::new();
+    let bulk = |at, subject: &str, text: &str| Notice {
+        is_bulk: true,
+        ..Notice::new(at, subject, text)
+    };
+    let text = "A locksmith writes the price on the van. Calls went down, orders went up.";
+    desk.hear(&bulk(0, "Final notice for bad habits", text));
+    assert!(desk.check(5 * DAY).is_empty());
+
+    desk.hear(&bulk(
+        6 * DAY,
+        "Monitor is UP: My shop",
+        "It answers again.",
+    ));
+    desk.hear(&bulk(7 * DAY, "Monitor is DOWN: My shop", "No answer."));
+    assert_eq!(desk.check(7 * DAY + 61).len(), 1);
+}

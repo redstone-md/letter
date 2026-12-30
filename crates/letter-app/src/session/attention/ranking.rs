@@ -59,8 +59,7 @@ fn is_past(due: DueTime, last_news_at: DateTime<Utc>, now: DateTime<Utc>) -> boo
     match due {
         DueTime::At { .. } | DueTime::Today => false,
         // News after the date means that it goes on.
-        DueTime::Passed(at) => now - at.max(last_news_at) > LATELY,
-        DueTime::Said(at) => now - at > LATELY,
+        DueTime::Passed(at) | DueTime::Said(at) => now - at.max(last_news_at) > LATELY,
         _ => now - last_news_at > FORGOTTEN,
     }
 }

@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{Case, CaseState, ClosedBy, Ledger, MessageKey, Party, ReasonValue, Rule};
 use letter_mail::{Exchange, MessageId};
 
@@ -146,14 +146,82 @@ pub(crate) fn due_time(case: &Case, now: DateTime<Utc>) -> DueTime {
         .iter()
         .any(|reason| reason.value == ReasonValue::AwaitedAnswer);
     if content.consequence.is_some() || has(Rule::Loss) {
-        if now - case.last_news_at <= TODAY {
+        // Letter opens the case of a trouble without an end long after its
+        // mail, so that mail is no news of today.
+        let late = content
+            .reasons
+            .iter()
+            .find_map(|reason| match reason.value {
+                ReasonValue::OpenFor { minutes, .. } => TimeDelta::try_minutes(minutes.into()),
+                _ => None,
+            });
+        let said_at = case.last_news_at - late.unwrap_or_default();
+        if now - said_at <= TODAY {
             DueTime::Today
         } else {
-            DueTime::Said(case.last_news_at)
+            DueTime::Said(said_at)
         }
     } else if is_awaited {
         DueTime::Awaited
     } else {
         DueTime::None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use letter_attention::{
+        AccountId, AnswerWay, CaseDraft, CaseId, OrganisationId, Quote, Reason,
+    };
+    use letter_core::{SourceRange, TextPart};
+
+    use super::*;
+
+    /// Opened today, but the mail that told of it is weeks old.
+    #[test]
+    fn a_trouble_told_late_is_not_from_today() {
+        let now = DateTime::from_timestamp(1_800_000_000, 0).expect("a date");
+        let source = SourceRange {
+            part: TextPart::Subject,
+            start: 0,
+            end: 4,
+        };
+        let open_for = |minutes| Case {
+            id: CaseId(1),
+            content: CaseDraft {
+                party: Party::Organisation(OrganisationId::new("host.example")),
+                who: "Host Nord".into(),
+                title: "Line down".into(),
+                account: AccountId::from_address("ops@example.com"),
+                due: None,
+                has_countdown: false,
+                consequence: Some(Quote {
+                    text: "Line".into(),
+                    source,
+                }),
+                answer_way: AnswerWay::Panel,
+                case_number: None,
+                objects: Vec::new(),
+                reasons: vec![Reason {
+                    rule: Rule::BrokenPattern,
+                    value: ReasonValue::OpenFor {
+                        minutes,
+                        usual: None,
+                    },
+                    source: None,
+                }],
+                invitation: None,
+            },
+            state: CaseState::NeedsMe,
+            opened_at: now,
+            closed: None,
+            is_said_closed: false,
+            messages: Vec::new(),
+            last_news_at: now,
+        };
+        assert_eq!(due_time(&open_for(61), now), DueTime::Today);
+        let long_ago = now - TimeDelta::days(27);
+        let said = due_time(&open_for(27 * 24 * 60), now);
+        assert_eq!(said, DueTime::Said(long_ago));
     }
 }

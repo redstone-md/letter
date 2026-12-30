@@ -77,6 +77,10 @@ update, 90 days back.
 - Capitals, red banners and "importance" headers have no weight.
 - A newsletter with urgent words opens no case by them alone. It stands in Unclear on one line
   with others like it.
+- Nor does it start a trouble whose end Letter waits for, unless it names something of yours or
+  its sender reports ends of such troubles, as a monitor does.
+- "today" stands only where a mail of today speaks of a loss. The case of a trouble that did
+  not end in time counts from the mail that reported it, not from the day it was opened.
 - Unclear lists first what a confirmed sender, or one that matters to you, writes of a date
   ahead or a loss. Then come unusual numbers and new addresses in the mail of these senders,
   and what the small reader noticed there. After them stand dates of other senders, first texts
@@ -94,6 +98,8 @@ update, 90 days back.
 
 The results of a sender check count only when the server of your own mailbox wrote them.
 Letter knows how Gmail signs them and learns the names of other servers from the mail it reads.
+A mailbox on the same host and port lends its names to a new one. A mailbox whose own mail
+names a checking server believes that mail and no neighbour.
 
 | | Means |
 |---|---|

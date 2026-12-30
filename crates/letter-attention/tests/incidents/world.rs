@@ -34,6 +34,7 @@ pub struct Notice {
     pub is_proven: bool,
     pub found_in: FoundIn,
     pub has_arrival: bool,
+    pub is_bulk: bool,
 }
 
 impl Notice {
@@ -46,6 +47,7 @@ impl Notice {
             is_proven: true,
             found_in: FoundIn::Inbox,
             has_arrival: true,
+            is_bulk: false,
         }
     }
 
@@ -97,6 +99,7 @@ impl Notice {
                 AlternativeKind::Plain,
                 self.text.as_str(),
             )],
+            precedence: self.is_bulk.then(|| "bulk".into()),
             ..MessageContent::default()
         };
         Evidence {
