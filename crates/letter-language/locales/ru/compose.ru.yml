@@ -23,7 +23,7 @@ compose:
   send_anyway: "Всё равно отправить"
   send_later: "Отправить позже"
   goes_out: "Уйдёт %{time}"
-  at_once: "Не ждать"
+  no_time: "Убрать время"
   enlarge: "Открыть на большом листе"
   to_names: "кому: %{names}"
   to_all:

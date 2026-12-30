@@ -23,7 +23,7 @@ compose:
   send_anyway: "Send anyway"
   send_later: "Send later"
   goes_out: "Goes out %{time}"
-  at_once: "Send at once instead"
+  no_time: "Remove the time"
   enlarge: "Open in a larger sheet"
   to_names: "to %{names}"
   to_all:

@@ -1,6 +1,6 @@
 //! What stands beside "Send" for a letter that goes out later.
 
-use gpui::{Context, Div, div, prelude::*};
+use gpui::{Context, Div, Focusable as _, div, prelude::*};
 use rust_i18n::t;
 
 use super::Editor;
@@ -21,7 +21,7 @@ pub fn later_button<T: Editor>(is_ready: bool, cx: &Context<T>) -> IconButton {
     button.on_click(cx.listener(|this, _, _, cx| this.ask_time(cx)))
 }
 
-/// The time that was chosen for the letter, and the way back to "at once".
+/// The time that was chosen for the letter, and the way back to none.
 pub fn plan_line<T: Editor>(editor: &T, cx: &Context<T>) -> Option<Div> {
     let plan = editor.tools().plan?;
     let palette = Palette::of(cx);
@@ -50,10 +50,13 @@ pub fn plan_line<T: Editor>(editor: &T, cx: &Context<T>) -> Option<Div> {
                     .on_click(cx.listener(|this, _, _, cx| this.ask_time(cx))),
             )
             .child(
-                Button::new("at-once", t!("compose.at_once"))
+                Button::new("no-time", t!("compose.no_time"))
                     .small()
-                    .on_click(cx.listener(|this, _, _, cx| {
+                    .on_click(cx.listener(|this, _, window, cx| {
                         this.tools_mut().plan_for(None, cx);
+                        // The button goes, and the keyboard must not go with it.
+                        let text = this.text_field().focus_handle(cx);
+                        window.focus(&text, cx);
                         cx.notify();
                     })),
             ),
