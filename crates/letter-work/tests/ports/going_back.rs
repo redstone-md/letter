@@ -7,7 +7,7 @@ use crate::{
     support::*,
 };
 use chrono::{Days, NaiveDate, TimeDelta, Utc};
-use letter_attention::SignalLog;
+use letter_attention::{Act, DecidedBy, Ledger, NewDecision, SignalLog, Target};
 use letter_mail::{NewOutgoing, OutboxLog, OutgoingMail};
 use letter_work::{CopyKind, WentBack, WorkStore};
 
@@ -46,6 +46,25 @@ fn going_back_reaches_every_program_and_can_be_taken_back() {
     let back = store.go_back(&copies[2], tomorrow, Utc::now());
     assert_eq!(back.expect("back again"), WentBack::Done);
     assert_eq!(cases(&store), 2);
+}
+
+#[test]
+fn only_what_the_user_decided_after_the_copy_counts() {
+    let store = store();
+    let decide = |at, by| {
+        let decision = NewDecision {
+            by,
+            act: Act::Quiet,
+            target: Target::Sender("news@shop.example".into()),
+        };
+        store.decide(at, &decision).expect("decide");
+    };
+    decide(hour(0), DecidedBy::You);
+    decide(hour(2), DecidedBy::You);
+    decide(hour(2), DecidedBy::Letter);
+
+    let since = store.done_since(hour(1)).expect("a look");
+    assert_eq!(since.decisions, 1);
 }
 
 #[test]

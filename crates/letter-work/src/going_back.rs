@@ -112,7 +112,7 @@ fn work_since(work: &Connection, moment: DateTime<Utc>) -> Result<WorkSince, Wor
     };
     Ok(WorkSince {
         cases: since("SELECT COUNT(*) FROM cases WHERE opened_at > ?1")?,
-        decisions: since("SELECT COUNT(*) FROM decisions WHERE at > ?1 AND by = 'user'")?,
+        decisions: since("SELECT COUNT(*) FROM decisions WHERE at > ?1 AND by = 'you'")?,
         drafts: since(
             "SELECT COUNT(*) FROM drafts WHERE changed_at > ?1 AND discarded_at IS NULL",
         )?,
