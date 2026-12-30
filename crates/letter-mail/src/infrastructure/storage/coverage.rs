@@ -109,11 +109,11 @@ impl MailStore {
     }
 
     /// Whether the server no longer has this message, which stays here because
-    /// it may still be needed.
+    /// it may still be needed. False while the server was not asked.
     pub fn is_lost(&self, id: MessageId) -> Result<bool, MailError> {
         let connection = self.reader();
-        let mut statement =
-            connection.prepare_cached("SELECT lost_at IS NOT NULL FROM messages WHERE id = ?1")?;
+        let mut statement = connection
+            .prepare_cached("SELECT COALESCE(lost_at, 0) > 0 FROM messages WHERE id = ?1")?;
         let mut rows = statement.query([id.0])?;
         let row = rows.next()?.ok_or(MailError::MessageNotFound(id.0))?;
         Ok(row.get(0)?)

@@ -1,9 +1,12 @@
 # Getting started
 
+Ready programs are under [Installing](install.md). This page builds Letter from its source.
+
 ## Prerequisites
 
 - Stable Rust, tested with 1.100.
-- macOS: Xcode with its command line tools.
+- macOS: Xcode with its command line tools. From Xcode 26 on the compiler for Metal is a
+  download of its own: `xcodebuild -downloadComponent MetalToolchain`.
 - Windows: Visual Studio Build Tools with the C++ workload.
 - Debian or Ubuntu:
 
@@ -11,7 +14,7 @@
 sudo apt-get install build-essential libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libfontconfig-dev libfreetype-dev
 ```
 
-Linux also needs a Vulkan driver, and a Secret Service such as GNOME Keyring
+Linux also needs a Vulkan or OpenGL driver, and a Secret Service such as GNOME Keyring
 or KWallet for passwords.
 
 ## Run
@@ -20,7 +23,7 @@ or KWallet for passwords.
 cargo run -- --demo
 ```
 
-The demo shows sample mail in memory and writes nothing to disk. Without
+The demo shows sample mail in memory and writes no mail to disk. Without
 `--demo` Letter asks for a mailbox:
 
 ```bash
@@ -85,17 +88,14 @@ read, time, memory and disk.
 
 ### Dry run on Windows
 
-`letter-windows-x64.zip` holds the program, so nothing has to be installed. It needs Windows 10
-(1903) or 11, 64 bit. How it is made stands under [The program for Windows](#the-program-for-windows).
+The zip of a [release](install.md#windows) holds the program, so nothing has to be installed. It
+needs Windows 10 (1903) or 11, 64 bit.
 
 Data of an earlier Letter: copy `%APPDATA%\Redstone\Letter` and `%LOCALAPPDATA%\Redstone\Letter`
 before the first start, because the earlier program can only read the file of cases once
 this one has opened it. A dry run leaves both as they are, so begin with it and skip step 3.
 
-1. Open the properties of the zip, tick **Unblock** if it is there, and extract all of it to a
-   folder such as `C:\Letter`. The program is not signed: when Windows shows "Windows protected
-   your PC", choose **More info** and **Run anyway**. Smart App Control in Windows 11, where it is
-   on, lets no unsigned program run at all.
+1. [Extract the zip](install.md#windows) to a folder such as `C:\Letter`.
 2. Look at the demo in PowerShell:
 
    ```powershell
@@ -146,6 +146,7 @@ Use Cmd instead of Ctrl on macOS.
 | Ctrl+S | Save the chosen file, or else the message; not while you write |
 | Ctrl+B | Fold or unfold the sidebar |
 | Ctrl+, | Settings |
+| Ctrl+Q | Quit Letter, also when it goes on without its window |
 | ↑ ↓, J K | Previous, next case, message or chat |
 | Enter | Open it |
 | D | Done: the case is closed, no mail moves |
@@ -203,9 +204,10 @@ here.
 
 On Windows `cargo build --release` leaves `letter.exe` and `letter-cli.exe` in
 `target\release`. It needs the Windows SDK, which comes with the C++ workload, for its shader
-compiler.
+compiler. The runtime of Visual C++ becomes part of the programs. The packages of a
+[release](releasing.md) are made this way.
 
-On Linux this makes the zip and its SHA-256 in `target`:
+On Linux this makes a zip for trying things out and its SHA-256 in `target`:
 
 ```bash
 sudo apt-get install mingw-w64 nasm wine64 curl unzip zip
@@ -224,8 +226,8 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-GitHub Actions checks Linux on pull requests and on `main`. Start the workflow
-by hand to check macOS and Windows as well: their minutes cost more.
+GitHub Actions runs them on Linux, macOS and Windows, for pull requests, `main` and release
+branches.
 
 Some tests are ignored without a flag, because they run against a real IMAP server. They start
 their own Dovecot from a temporary directory, so they need Linux, `dovecot-imapd` and root:

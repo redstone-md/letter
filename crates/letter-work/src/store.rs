@@ -15,7 +15,7 @@ use rusqlite::{Connection, OpenFlags};
 use tokio::sync::Notify;
 
 use crate::{
-    copies::Copies,
+    copies::{Copies, write_moment},
     error::WorkError,
     migrations::Migrations,
     recovery::{self, Recovery},
@@ -63,6 +63,23 @@ pub(crate) struct Opened {
 pub(crate) struct Files {
     pub(crate) path: PathBuf,
     pub(crate) copies: Copies,
+}
+
+impl Files {
+    /// Copies over a connection of its own, so that nobody waits meanwhile.
+    fn copied(
+        &self,
+        copy: impl FnOnce(&Connection) -> Result<(), WorkError>,
+    ) -> Result<(), WorkError> {
+        // Without the right to create: a file that vanished must not replace
+        // the good copies with an empty one.
+        let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+        let result = copy(&Connection::open_with_flags(&self.path, flags)?);
+        if result.as_ref().is_err_and(WorkError::is_damage) {
+            DataFile::new(&self.path).suspect()?;
+        }
+        result
+    }
 }
 
 impl WorkStore {
@@ -164,15 +181,16 @@ impl WorkStore {
         let Some(files) = self.files.as_ref().filter(|_| self.needed.is_none()) else {
             return Ok(());
         };
-        // Without the right to create: a file that vanished must not replace
-        // the good copies with an empty one.
-        let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX;
-        let source = Connection::open_with_flags(&files.path, flags)?;
-        let result = files.copies.write_day(&source, today);
-        if result.as_ref().is_err_and(WorkError::is_damage) {
-            DataFile::new(&files.path).suspect()?;
+        files.copied(|source| files.copies.write_day(source, today))
+    }
+
+    /// Writes the file as it is at this moment into a new one. Unlike a daily
+    /// copy it still tells which letters were waiting to go out.
+    pub(crate) fn write_moment(&self, target: &Path) -> Result<(), WorkError> {
+        match &self.files {
+            Some(files) => files.copied(|source| write_moment(source, target)),
+            None => write_moment(&self.writer.lock().borrow(), target),
         }
-        result
     }
 
     /// The day of the newest daily copy.

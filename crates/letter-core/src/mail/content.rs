@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{
     address::Address,
-    calendar::CalendarPart,
+    calendar::{CalendarPart, MeetingNote},
     text::{Alternative, AlternativeKind, TextPart},
     trace::TraceLine,
 };
@@ -49,11 +49,28 @@ pub struct MessageContent {
     /// Pictures that the page shows itself.
     pub embedded: Vec<Attachment>,
     pub calendar: Vec<CalendarPart>,
+    /// One for each event, also for single dates that `calendar` leaves out.
+    /// Mail that was stored by older programs has none.
+    pub meetings: Vec<MeetingNote>,
     pub protection: Protection,
     /// What was not read. Not empty means: never Quiet, never ordinary.
     pub gaps: Vec<Gap>,
     /// The receiving server already marked the message as spam.
     pub flagged_as_spam: bool,
+    /// What the attached documents say. It is read later than the message, so
+    /// it is empty until then; `mail.db` keeps it apart from the rest.
+    #[serde(skip)]
+    pub file_texts: Vec<FileText>,
+}
+
+/// The text of an attached file, without its layout.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FileText {
+    /// The position in `MessageContent::attachments`.
+    pub index: usize,
+    pub name: String,
+    /// It ends where Letter stopped reading; `Gap::File` says so then.
+    pub text: String,
 }
 
 /// Signs of mail that went to many people.

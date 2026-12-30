@@ -20,6 +20,7 @@ use crate::{
 
 mod actions;
 mod answering;
+mod attendance;
 mod correction;
 mod doubts;
 mod facts;

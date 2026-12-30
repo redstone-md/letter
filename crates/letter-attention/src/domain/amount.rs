@@ -3,7 +3,8 @@
 use std::sync::LazyLock;
 
 use letter_core::MessageContent;
-use regex::Regex;
+
+use super::expression::Expression;
 
 /// "1 234,50", "1.234", "12.5" and "500,-".
 const NUMBER: &str = r"(?:\d{1,3}(?:[ \x{a0}\x{202f}.,'’]\d{3})+|\d+)(?:[.,]\d{1,2})?(?:,[-–—]+)?";
@@ -14,16 +15,16 @@ const CODES: &str = r"(?:eur|usd|gbp|chf|czk|uah|rub|rur|pln|huf|kč|zł)";
 const NAMES: &str = r"(?:euros?|dollars?|pounds?|crowns?|korun\w*|руб(?:л\w*)?|коп(?:ее?к\w*|ійк\w*)?|гривен\w*|гривн\w*|гривень|грн|долл\w*|долар\w*|евро|євро|крон\w*|злот\w*)";
 const SCALE: &str = r"(?:(?:k|tis|mil|mio|bn|тыс|тис|млн|млрд)\b\.?\s?)?";
 
-static AMOUNT: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(&format!(
+static AMOUNT: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(&format!(
         r"(?i)(?:{SIGNS}\s?\d|\b{CODES}\s?{NUMBER}\b|\b{NUMBER}\s?{SCALE}(?:{SIGNS}|(?:{CODES}|{NAMES})\b))"
     ))
     .expect("constant pattern")
 });
 
 /// A whole amount with its sign or code, as it is written.
-static WRITTEN: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(&format!(
+static WRITTEN: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(&format!(
         r"(?i)(?:{SIGNS}\s?{NUMBER}|\b{CODES}\s?{NUMBER}|\b{NUMBER}\s?{SCALE}(?:{SIGNS}|(?:{CODES}|{NAMES})\b))"
     ))
     .expect("constant pattern")

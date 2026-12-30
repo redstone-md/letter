@@ -1,32 +1,18 @@
 //! Files that earlier programs wrote open and keep what is in them.
 
 use letter_attention::{
-    Act, AlertBook, CaseState, DeadlineBasis, History, Ledger, Target, TextKey,
+    Act, AlertBook, CaseState, DeadlineBasis, Figure, History, Ledger, Target, TextKey,
 };
 use letter_work::WorkStore;
 use rusqlite::Connection;
 
-use crate::support::*;
+use crate::{old_files::file_of, support::*};
 
-const LAYOUTS: [&str; 5] = [
-    include_str!("../../migrations/001_first.sql"),
-    include_str!("../../migrations/002_signals.sql"),
-    include_str!("../../migrations/003_drafts.sql"),
-    include_str!("../../migrations/004_jobs_and_quiet.sql"),
-    include_str!("../../migrations/005_writing_and_people.sql"),
-];
-
-fn assert_opens(layout: usize, rows: &str) {
+fn assert_opens(layout: usize, rows: &str) -> WorkStore {
     let folder = tempfile::tempdir().expect("a folder");
     let file = folder.path().join("work.db");
-    let old = Connection::open(&file).expect("a file");
-    old.pragma_update(None, "foreign_keys", false).expect("set");
-    for change in &LAYOUTS[..layout] {
-        old.execute_batch(change).expect("a layout");
-    }
+    let old = file_of(&file, layout);
     old.execute_batch(rows).expect("rows");
-    old.pragma_update(None, "user_version", layout as i64)
-        .expect("a version");
     drop(old);
 
     let store = WorkStore::open(&file, &folder.path().join("copies")).expect("opens");
@@ -48,6 +34,7 @@ fn assert_opens(layout: usize, rows: &str) {
 
     let next = store.apply(&key(9), hour(60), &open_case()).expect("write");
     assert!(next.is_some(), "a new case can be written");
+    store
 }
 
 /// Every mail of a sender is judged beside his earlier texts, so one that
@@ -109,4 +96,15 @@ fn an_old_text_is_completed_and_a_broken_one_is_left_out() {
 #[test]
 fn a_file_of_the_application_line_keeps_its_cases() {
     assert_opens(5, include_str!("old/application_line.sql"));
+}
+
+/// The first program that was given to the user in 39 languages, 67615af.
+#[test]
+fn a_file_of_the_joined_line_keeps_its_cases_and_numbers() {
+    let store = assert_opens(6, include_str!("old/joined_line.sql"));
+    let figure = |value| Figure { place: 9, value };
+    let party = organisation("host.example");
+    let mut figures = store.figures_of(&party, hour(100), 9).expect("read");
+    figures.sort_by_key(|mail| mail[0].value);
+    assert_eq!(figures, [[figure(2_121)], [figure(2_122)], [figure(2_123)]]);
 }

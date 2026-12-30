@@ -4,11 +4,11 @@ use gpui::{AnyView, App, Context, Entity, Window, div, prelude::*};
 use letter_settings::{SendingSettings, WritingSettings};
 use rust_i18n::t;
 
-use super::row::row;
+use super::{replies::RepliesSection, row::row};
 use crate::{
     areas::Area,
     session::Session,
-    shared::ui::{Segmented, Toggle, section_title},
+    shared::ui::{Segmented, Toggle, dp, section_title},
 };
 
 pub struct SendingArea;
@@ -31,12 +31,16 @@ fn set_signs(writing: &mut WritingSettings, is_on: bool) {
 
 struct SendingSection {
     session: Entity<Session>,
+    replies: Entity<RepliesSection>,
 }
 
 impl SendingSection {
     fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
         cx.observe(&session, |_, _, cx| cx.notify()).detach();
-        Self { session }
+        Self {
+            replies: cx.new(|cx| RepliesSection::new(session.clone(), cx)),
+            session,
+        }
     }
 }
 
@@ -92,5 +96,6 @@ impl Render for SendingSection {
                 cx,
             ))
             .children(toggles)
+            .child(div().pt(dp(28.)).child(self.replies.clone()))
     }
 }

@@ -4,6 +4,7 @@ use letter_mail::{Address, FolderRole, MailScope};
 use rust_i18n::t;
 
 use super::{
+    asking::{Press, button_label},
     commands::{Command, Group, all, fit},
     finder::{Found, PersonHit},
     item::{Item, Target},
@@ -67,7 +68,12 @@ pub fn proposed(session: &Session) -> Vec<Row> {
 }
 
 /// Everything that fits: what the store found, and what is known here.
-pub fn of_query(found: Option<&Found>, words: &str, session: &Session) -> Vec<Row> {
+pub fn of_query(
+    found: Option<&Found>,
+    words: &str,
+    press: Option<Press>,
+    session: &Session,
+) -> Vec<Row> {
     let mut rows = Vec::new();
     let mut thrown_out: Vec<Item> = Vec::new();
     if let Some(found) = found {
@@ -81,15 +87,27 @@ pub fn of_query(found: Option<&Found>, words: &str, session: &Session) -> Vec<Ro
         let (out_mails, mut mails): (Vec<_>, Vec<_>) = mails.partition(|item| item.is_out);
         thrown_out.extend(out_files);
         thrown_out.extend(out_mails);
-        if results.total > 0 {
+        let on_servers = found.beyond.mails.iter();
+        let on_servers = on_servers.map(|(mail, out)| Item::mail(mail).thrown_out(*out));
+        let (out_there, mut on_servers): (Vec<_>, Vec<_>) =
+            on_servers.partition(|item| item.is_out);
+        thrown_out.extend(out_there);
+        let total = results.total + found.beyond.total as u64;
+        if total > 0 {
             let label = if results.has_more {
-                t!("command.all_capped", count = grouped(results.total)).into_owned()
+                t!("command.all_capped", count = grouped(total)).into_owned()
             } else {
-                plural("command.all", results.total)
+                plural("command.all", total)
             };
-            mails.push(Item::new(Target::AllMail, IconName::Search, label));
+            let last = if on_servers.is_empty() {
+                &mut mails
+            } else {
+                &mut on_servers
+            };
+            last.push(Item::new(Target::AllMail, IconName::Search, label));
         }
         rows.extend(group("command.group.mail", mails));
+        rows.extend(group("command.group.beyond", on_servers));
         let people = found.people.iter().map(Item::person);
         rows.extend(group("command.group.people", people.collect()));
     }
@@ -106,8 +124,17 @@ pub fn of_query(found: Option<&Found>, words: &str, session: &Session) -> Vec<Ro
         Item::new(Target::WriteTo(to), IconName::Compose, label)
     }));
     rows.extend(group("command.group.do", commands));
+    rows.extend(press.into_iter().flat_map(ask_servers));
     rows.extend(group("command.group.out", thrown_out));
     rows
+}
+
+/// Below all that was found, so that Enter means it only when nothing else is
+/// there.
+fn ask_servers(press: Press) -> Vec<Row> {
+    let label = button_label(press);
+    let item = Item::new(Target::AskServers, IconName::Infrastructure, label);
+    group("command.group.server", vec![item])
 }
 
 /// Empty when only the address is known.

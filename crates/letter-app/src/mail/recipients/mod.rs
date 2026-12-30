@@ -69,7 +69,9 @@ impl RecipientField {
     /// With what is typed and no chip yet.
     pub fn people(&self, cx: &App) -> Vec<Address> {
         let typed = Address::parse_list(self.field.read(cx).text());
-        self.people.iter().cloned().chain(typed).collect()
+        let mut people: Vec<_> = self.people.iter().cloned().chain(typed).collect();
+        self.name_known(&mut people, cx);
+        people
     }
 
     /// Shows other people, without telling anybody.
@@ -106,6 +108,18 @@ impl RecipientField {
         self.look_up(cx);
         cx.emit(TextFieldEvent::Changed);
         cx.notify();
+    }
+
+    /// Somebody the user wrote to has a name, also when only the address was
+    /// typed. What people call themselves in mail nobody answered is no proof.
+    fn name_known(&self, people: &mut [Address], cx: &App) {
+        let known = &self.session.read(cx).writing.people;
+        for person in people.iter_mut().filter(|person| person.name.is_empty()) {
+            let mut known = known.iter().filter(|it| it.written_from.is_some());
+            if let Some(known) = known.find(|it| person.is(&it.email)) {
+                person.name.clone_from(&known.name);
+            }
+        }
     }
 
     fn take_in(&mut self, people: Vec<Address>) {

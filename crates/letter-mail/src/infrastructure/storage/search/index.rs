@@ -7,7 +7,7 @@ use letter_core::{Address, CalendarMethod, MessageContent};
 use rusqlite::{Connection, OptionalExtension, params};
 
 use super::letters::{fold, words};
-use crate::domain::{message::IncomingMessage, query::Content};
+use crate::domain::query::Content;
 
 /// Words of this many letters can be repaired: shorter ones are too close to
 /// each other, and longer ones are ids.
@@ -39,16 +39,23 @@ pub(super) fn account_number(
         .optional()
 }
 
+/// Everything that a message is found by.
+pub(in super::super) struct Indexed<'a> {
+    pub account: i64,
+    /// As it is shown.
+    pub subject: &'a str,
+    pub content: &'a MessageContent,
+    pub body: &'a str,
+}
+
 /// Makes a message findable; an earlier version of its text is forgotten.
 pub(in super::super) fn index_message(
     connection: &Connection,
     id: i64,
-    account: i64,
-    subject: &str,
-    message: &IncomingMessage,
+    message: &Indexed<'_>,
 ) -> rusqlite::Result<()> {
-    let content = &message.content;
-    let subject = fold(subject);
+    let content = message.content;
+    let subject = fold(message.subject);
     let sender = people(std::iter::once(&content.sender()));
     let recipients = people(content.recipients());
     let files: Vec<&str> = content
@@ -57,8 +64,13 @@ pub(in super::super) fn index_message(
         .map(|file| file.name.as_str())
         .collect();
     let files = fold(&files.join(" ")).into_owned();
-    let marks = marks(account, content);
-    let body = fold(&message.body);
+    let marks = marks(message.account, content);
+    let mut body = fold(message.body);
+    for file in &content.file_texts {
+        let body = body.to_mut();
+        body.push('\n');
+        body.push_str(&fold(&file.text));
+    }
 
     for table in ["search_headers", "search_texts"] {
         connection

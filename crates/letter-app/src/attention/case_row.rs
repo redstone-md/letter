@@ -18,7 +18,12 @@ use super::{
 };
 use crate::{
     accounts::account_stamp,
-    session::{Session, attention::RowPointed, attention_state::CaseRow, writing::Leaving},
+    session::{
+        Session,
+        attention::RowPointed,
+        attention_state::CaseRow,
+        writing::{Leaving, plan_words},
+    },
     shared::{
         palette::Palette,
         ui::{Button, Hover, IconButton, IconName, Pennant, dp, icon},
@@ -86,7 +91,12 @@ impl CaseLine {
                 .into_any_element(),
             form => {
                 let height = if form == RowForm::Found { 26. } else { 34. };
-                Pennant::new(due.urgency(), due.words(), height)
+                let words = if self.session.read(cx).is_cramped {
+                    due.short_words()
+                } else {
+                    due.words()
+                };
+                Pennant::new(due.urgency(), words, height)
                     .at_most(column - 6.)
                     .into_any_element()
             }
@@ -201,6 +211,7 @@ impl CaseLine {
 fn leaving_words(leaving: Leaving) -> String {
     match leaving {
         Leaving::Soon => t!("case.answer_leaving"),
+        Leaving::Planned(plan) => t!("outbox.answer_planned", time = plan_words(plan)),
         Leaving::Stuck => t!("case.answer_stuck"),
         Leaving::Unclear => t!("case.answer_unclear"),
     }

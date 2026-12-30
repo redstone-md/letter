@@ -17,8 +17,10 @@ mod message_menu;
 mod message_notes;
 mod message_view;
 mod module_panel;
+mod newsletter;
 mod opening;
 mod passage;
+pub mod questions;
 mod reader;
 mod reader_area;
 mod reading_page;
@@ -35,6 +37,7 @@ pub use attachments::{AttachmentTray, accept_files, attach_button, received_file
 pub use composer::Composer;
 pub use list::{ListPane, ListState};
 pub use module_panel::{module_actions, module_panel};
+pub use newsletter::wishes_line;
 pub use reader::Reader;
 pub use reader_area::ReaderArea;
 pub use writing::stopped_line;

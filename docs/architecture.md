@@ -10,6 +10,9 @@ flowchart TD
     app --> work[letter-work]
     work --> attention
     work --> mail
+    work --> accounts
+    work --> settings
+    work --> spam
     attention --> core
     app --> html[letter-html]
     app --> modules[letter-modules]
@@ -25,21 +28,24 @@ flowchart TD
     accounts --> core[letter-core<br>paths, TOML files, words about mail]
     mail --> core
     settings --> core
+    release[letter-release<br>signs releases, in packaging] --> updates[letter-updates]
+    updates --> core
 ```
 
 | Crate | Responsibility | Guide |
 |---|---|---|
 | `letter-core` | Data directories, atomic TOML files, the types every crate uses to talk about a message | [configuration](configuration.md) |
 | `letter-accounts` | Accounts, server presets, secret storage | [accounts](domains/accounts.md) |
-| `letter-mail` | Messages, SQLite store, IMAP, SMTP, synchronisation | [mail](domains/mail.md) |
+| `letter-mail` | Messages, SQLite store, IMAP, SMTP, synchronisation, and the helper process that reads PDF files | [mail](domains/mail.md) |
 | `letter-attention` | Which mail needs the user, and why: the rules and the ports they need | [attention](domains/attention.md) |
-| `letter-work` | `work.db`, which implements those ports: cases, decisions, history, alerts, health, drafts | [two databases](adr/0004-two-databases.md) |
+| `letter-work` | `work.db`, which implements those ports: cases, decisions, history, alerts, health, drafts, people, saved searches. Exports and imports all of it | [two databases](adr/0004-two-databases.md), [transfer](domains/transfer.md) |
 | `letter-html` | Draws HTML messages into pictures, loads remote pictures | [mail](domains/mail.md#html-messages) |
 | `letter-spam` | The local learning filter | [spam](domains/spam.md) |
-| `letter-settings` | Preferences and themes | [configuration](configuration.md) |
+| `letter-settings` | Preferences, themes and saved replies | [configuration](configuration.md) |
 | `letter-language` | The languages of the interface: texts, plurals, numbers, dates, lists | [languages](interface-languages.md) |
 | `letter-import` | Accounts from Thunderbird and Mailspring | [accounts](domains/accounts.md) |
 | `letter-modules` | Modules, AI assistant, MCP client and server | [modules](domains/modules.md) |
+| `letter-updates` | Newer versions of Letter: signed descriptions, the daily question, the download | [updates](domains/updates.md) |
 | `letter-app` | Windows, views, own components, dependency wiring | below |
 
 ## Layers
@@ -66,6 +72,8 @@ src/
 ├── entrance.rs # the command line of letter and letter-cli
 ├── areas/      # what an area may bring: page, keys, settings, state
 ├── session/    # Session, the state every view observes, and its operations
+│   ├── data/   # export, import, copies, going back
+│   └── writing/ # planned letters, saved replies, newsletters, meetings
 ├── workspace/  # window layout, folder and account tree, shortcuts, notices
 ├── attention/  # Now, Unclear, Later, the reasons and the sheets
 ├── mail/       # message list, reader, composer, module actions
@@ -87,6 +95,10 @@ moves and one of drafts for each account, and one for the outbox. They sleep
 until the next moment they were given or until they are called. `Dispatch` is
 made by the program that holds `letter.lock`, so no letter goes out twice. The
 demo has a `LocalPost`, which files letters without a server.
+
+`ReplyBook` holds the saved replies, and `Backup` writes the copies into a folder of the
+user. Both share it, because an export carries the replies too. After an import or after
+going back to a copy, the session reads the replies, the newsletters and the outbox again.
 
 `MailGateway` fetches the source of a mail and puts a lost one back.
 

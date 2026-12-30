@@ -90,7 +90,9 @@ impl Sidebar {
             .flex_none()
             .items_center();
         if is_rail {
-            return row.justify_center().child(logo);
+            // macOS keeps its three buttons there.
+            let is_free = !cfg!(target_os = "macos");
+            return row.justify_center().children(is_free.then_some(logo));
         }
         row.gap(dp(10.))
             .pl(px(LEADING_SPACE))

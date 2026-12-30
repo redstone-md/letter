@@ -29,6 +29,7 @@ impl Desk {
 
     /// Goes on with what a program that ended did not finish.
     pub(super) fn credit_the_rest(&self) -> Result<(), Fault> {
+        self.settle_the_rest()?;
         for name in self.work.signals()?.into_keys() {
             if let Some(id) = name.strip_prefix(UNCREDITED) {
                 self.credit(&AccountId::from_address(id))?;
@@ -57,6 +58,7 @@ impl Desk {
 
     /// Nothing waits any more, so every sender has his credit.
     pub(super) fn all_credited(&self) -> Result<(), Fault> {
+        self.all_settled()?;
         let notes = self.work.signals()?.into_keys();
         let notes: Vec<_> = notes.filter(|name| name.starts_with(UNCREDITED)).collect();
         if !notes.is_empty() {

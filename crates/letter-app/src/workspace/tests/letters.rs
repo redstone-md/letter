@@ -104,6 +104,7 @@ fn answer(case: CaseId, wish: &FollowUp, session: &Entity<Session>, cx: &mut Vis
             },
             files: Vec::new(),
             follow_up: Some(wish.written()),
+            plan: None,
         };
         session.post(letter, Slot::default(), Sending::NewMail, cx, |_, _| {});
     });
@@ -136,7 +137,7 @@ fn is_out(session: &Entity<Session>, cx: &mut VisualTestContext) -> SentLetter {
 #[gpui::test]
 fn an_answer_closes_its_case_only_while_nothing_new_joined_it(cx: &mut TestAppContext) {
     let (session, cx) = open(cx);
-    settle(&session, cx);
+    settle_board(&session, cx);
     let (first, second) = session.read_with(cx, |session, _| {
         let cases = &session.attention.board.needs_me;
         (cases[0].id, cases[1].id)
@@ -204,6 +205,7 @@ fn the_window_stays_while_a_letter_would_be_lost(cx: &mut TestAppContext) {
             // It cannot be read, so the letter cannot be saved.
             files: vec![LetterFile::OnDisk(file.clone())],
             follow_up: None,
+            plan: None,
         };
         session.leave_letter(Slot::default(), letter, None, cx);
     });

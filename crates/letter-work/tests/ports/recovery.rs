@@ -136,6 +136,8 @@ fn an_empty_copy_is_passed_over() {
     assert_eq!(cases(&folder.open()), 1);
 }
 
+/// Windows lets nobody delete a file that is open.
+#[cfg(not(windows))]
 #[test]
 fn a_file_that_vanished_while_running_is_not_copied_as_empty() {
     let folder = Folder::new();

@@ -175,7 +175,7 @@ fn symbol(reason: &Reason) -> IconName {
         (_, Rule::Sender | Rule::Spam) => IconName::Spam,
         (ReasonValue::Names(_), _) => IconName::Infrastructure,
         (ReasonValue::NotRead(_), _) => IconName::FileText,
-        (ReasonValue::AsksQuestion, _) => IconName::Question,
+        (ReasonValue::AsksQuestion | ReasonValue::AsksFor, _) => IconName::Question,
         (_, Rule::Loss) => IconName::Warning,
         (_, Rule::DateAndRequest | Rule::Invitation) => IconName::Calendar,
         (_, Rule::NewText) => IconName::Draft,

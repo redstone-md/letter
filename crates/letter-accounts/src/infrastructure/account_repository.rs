@@ -98,6 +98,23 @@ impl AccountRepository {
         Ok(Some(account))
     }
 
+    /// Changes many accounts at once, or none of them. Returns them as they
+    /// were before, so that the change can be taken back.
+    pub fn change_all(
+        &self,
+        change: impl FnOnce(&mut Vec<Account>),
+    ) -> Result<Vec<Account>, StorageError> {
+        let _writing = self.lock();
+        let mut document = self.load()?;
+        let former = document.accounts.clone();
+        change(&mut document.accounts);
+        complete_stamps(&mut document.accounts);
+        if document.accounts != former {
+            self.file.save(&document)?;
+        }
+        Ok(former)
+    }
+
     /// Puts the accounts in this order. One that is not named keeps its place
     /// behind the others.
     pub fn arrange(&self, order: &[AccountId]) -> Result<(), StorageError> {

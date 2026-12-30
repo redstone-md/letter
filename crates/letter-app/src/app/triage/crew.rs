@@ -13,7 +13,7 @@ use tokio::{
 };
 
 use super::{Desk, DeskEvent, Fault};
-use crate::app::gateway::MailGateway;
+use crate::app::{backup::Backup, gateway::MailGateway};
 
 /// Copies that are fetched for one account at one check.
 pub const COPIES: usize = 300;
@@ -23,6 +23,8 @@ pub struct Crew {
     pub desk: Arc<Desk>,
     pub accounts: Arc<AccountRepository>,
     pub gateway: Arc<dyn MailGateway>,
+    /// `None` where nothing is worth a copy.
+    pub backup: Option<Arc<Backup>>,
     pub events: UnboundedSender<DeskEvent>,
     /// How many copies are fetched for one account at one check.
     pub copies: usize,
@@ -96,6 +98,19 @@ impl Crew {
             Ok(())
         })
         .await;
+    }
+
+    /// A folder that is not there fails here once an hour. Now says so once it
+    /// lasts, see `Backup::is_overdue`.
+    pub async fn copy_to_folder(&self) {
+        let Some(backup) = self.backup.clone() else {
+            return;
+        };
+        match spawn_blocking(move || backup.copy_to_folder()).await {
+            Ok(Ok(_)) => {}
+            Ok(Err(error)) => tracing::warn!(%error, "no copy into the folder"),
+            Err(error) => tracing::error!(%error, "the copy into the folder broke off"),
+        }
     }
 
     /// Notes every minute that Letter is running, until it is dropped.

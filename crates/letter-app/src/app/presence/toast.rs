@@ -33,6 +33,7 @@ pub enum Way {
 }
 
 /// Why the desktop shows nothing.
+#[cfg_attr(target_os = "macos", expect(dead_code, reason = "macOS does not tell"))]
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum ToastFault {
     /// Only Windows tells.
@@ -49,6 +50,7 @@ pub enum ToastFault {
 }
 
 /// Waits for the desktop, but not for ever.
+#[cfg_attr(target_os = "macos", expect(dead_code, reason = "macOS does not tell"))]
 pub(super) async fn in_time(
     shown: impl Future<Output = Result<Way, ToastFault>>,
     cx: &AsyncApp,

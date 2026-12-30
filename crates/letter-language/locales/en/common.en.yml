@@ -19,6 +19,7 @@ error:
   address: "“%{address}” is not an email address"
   busy: "The mail server asks to come back later: %{reason}"
   connection: "Cannot reach %{host}: %{reason}"
+  no_tls: "it does not speak TLS on this port. Check the port"
   draft: "The message cannot be built: %{reason}"
   file: "Cannot read “%{name}”: %{reason}"
   host: "%{host} is not a valid server name"

@@ -12,6 +12,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/004_jobs_and_quiet.sql"),
     include_str!("../migrations/005_writing_and_people.sql"),
     include_str!("../migrations/006_figures.sql"),
+    include_str!("../migrations/007_planned_and_unsubscribed.sql"),
+    include_str!("../migrations/008_views_and_space.sql"),
 ];
 
 /// The layout a program knows and the way to it.
@@ -84,7 +86,13 @@ impl Migrations {
         }
     }
 
-    fn newest(self) -> i64 {
+    /// The way to an earlier layout, `None` when it never existed.
+    pub fn up_to(version: i64) -> Option<Self> {
+        let steps = MIGRATIONS.get(..usize::try_from(version).ok()?)?;
+        (!steps.is_empty()).then_some(Self { steps })
+    }
+
+    pub fn newest(self) -> i64 {
         i64::try_from(self.steps.len()).unwrap_or(i64::MAX)
     }
 }
@@ -144,7 +152,7 @@ mod tests {
             .query_row("SELECT value || note FROM objects", [], |row| row.get(0))
             .expect("row");
         assert_eq!(row, "web-1none");
-        let copy = &copies.newest_first().expect("copies")[0].0;
+        let copy = &copies.newest_first().expect("copies")[0].file;
         let old = Connection::open(copy).expect("copy");
         assert_eq!(Migrations::version(&old).expect("version"), 1);
         assert!(FIRST.needed(&connection).expect("read").is_some());

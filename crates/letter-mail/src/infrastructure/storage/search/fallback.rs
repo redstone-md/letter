@@ -46,7 +46,8 @@ impl Search<'_> {
             let mut repaired = plan.clone();
             let mut corrected = Vec::new();
             for term in repaired.terms_mut() {
-                if !changes_known && self.is_known(Some(term))? {
+                let is_known = self.is_known(Some(term))?;
+                if is_known && !changes_known {
                     continue;
                 }
                 let Some(word) = term.single() else { continue };
@@ -55,6 +56,7 @@ impl Search<'_> {
                     corrected.push(Correction {
                         word: term.typed.clone(),
                         instead: similar.clone(),
+                        is_known,
                     });
                     term.others = similar;
                 }
@@ -68,6 +70,20 @@ impl Search<'_> {
             }
         }
         Ok(None)
+    }
+
+    /// The words when each of them is known and none is the reason alone.
+    pub fn words_apart(&self) -> rusqlite::Result<Vec<String>> {
+        let words = &self.query.words;
+        if words.len() < 2 || self.words_find_something()? {
+            return Ok(Vec::new());
+        }
+        for word in words {
+            if !self.is_known(Term::new(word).as_ref())? {
+                return Ok(Vec::new());
+            }
+        }
+        Ok(words.clone())
     }
 
     fn words_find_something(&self) -> rusqlite::Result<bool> {

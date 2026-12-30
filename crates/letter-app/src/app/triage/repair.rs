@@ -209,7 +209,7 @@ impl Repair {
         Ok(astray)
     }
 
-    fn standing_in(
+    pub(super) fn standing_in(
         &self,
         place: Place,
         account: Option<&AccountId>,

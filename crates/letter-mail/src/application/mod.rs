@@ -1,14 +1,18 @@
 pub mod delivery;
+pub mod documents;
 pub mod downloads;
 pub mod drafts;
 pub mod intake;
+pub mod invitations;
 pub mod jobs;
 mod locating;
 mod off_thread;
 pub mod outbox;
 pub mod placer;
 pub mod ports;
+pub mod server_search;
 mod settling;
 pub mod signature_check;
 pub mod sync;
 pub mod synchronizer;
+pub mod unsubscribing;

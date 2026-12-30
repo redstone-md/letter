@@ -137,7 +137,7 @@ the mail is part of his routine. That takes all of this:
 - **Each line came before.** At least three mails had it, the first two weeks ago or earlier,
   and one in four with the same subject. "Freezer: warm" is an exception among a hundred
   "Freezer: cold". A new name is news too: it may be your child's. A line that always stood
-  there must not be missing.
+  there must not be missing, and the mail must not be shorter than three in four others.
 - **The numbers are the usual ones.** Each lies between the least and the greatest that its
   place had, or counts on like the number of an order. With fewer than five earlier values it
   has to be the same. Amounts of money may differ.

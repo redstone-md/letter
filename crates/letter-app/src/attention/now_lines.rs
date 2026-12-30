@@ -21,6 +21,10 @@ pub enum Line {
     Fault(AccountId),
     /// Several that fail for one reason.
     CommonFault(FailureKind, Vec<AccountId>),
+    /// A mailbox that soon takes no new mail.
+    Full(AccountId),
+    /// The folder of the user got no copy for days.
+    NoCopy,
     /// Mail that got lost between the places.
     NoPlace(u64),
     CatchingUp(Claim),
@@ -108,6 +112,8 @@ pub fn faults(session: &Session) -> Vec<Line> {
             _ => Line::CommonFault(reason, accounts),
         });
     }
+    lines.extend(session.nearly_full().cloned().map(Line::Full));
+    lines.extend(session.overdue_copy().map(|_| Line::NoCopy));
     let missing = session.attention.balance.missing();
     // Without cases the claim says both of these.
     let has_claim = session.attention.board.needs_me.is_empty();
@@ -188,7 +194,28 @@ fn changed<L: PartialEq>(old: &[L], new: &[L]) -> (std::ops::Range<usize>, usize
 
 #[cfg(test)]
 mod tests {
+    use letter_mail::{MailboxSpace, Usage};
+
     use super::*;
+
+    #[gpui::test]
+    fn a_mailbox_is_named_once_it_is_nearly_full(cx: &mut gpui::TestAppContext) {
+        let (session, cx) = crate::workspace::tests::open(cx);
+        session.update(cx, |session, _| {
+            let ids: Vec<_> = session.accounts.iter().map(|it| it.id.clone()).collect();
+            for (id, used) in ids.iter().zip([96, 97]) {
+                let space = MailboxSpace {
+                    measured_at: chrono::Utc::now(),
+                    bytes: Some(Usage { used, limit: 100 }),
+                    messages: None,
+                };
+                session.upkeep.seen.spaces.insert(id.clone(), space);
+            }
+            let faults = faults(session);
+            let full = faults.iter().filter(|line| matches!(line, Line::Full(_)));
+            assert_eq!(full.collect::<Vec<_>>(), [&Line::Full(ids[1].clone())]);
+        });
+    }
 
     #[test]
     fn only_what_changed_is_measured_again() {

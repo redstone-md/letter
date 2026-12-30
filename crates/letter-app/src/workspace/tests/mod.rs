@@ -6,7 +6,12 @@ use gpui::{Entity, TestAppContext, VisualTestContext, prelude::*};
 use letter_settings::{MailMode, Settings};
 
 mod acts;
+mod asking;
 mod letters;
+mod meetings;
+mod newsletters;
+mod planned;
+mod replies;
 mod room;
 mod rules;
 mod unclear;
@@ -37,6 +42,44 @@ pub(crate) fn settle(session: &Entity<Session>, cx: &mut VisualTestContext) {
         futures::executor::block_on(line).expect("the line goes on");
         sleep(Duration::from_millis(20));
         cx.run_until_parked();
+    }
+}
+
+/// Once the caretaker has judged everything and the board shows it.
+fn settle_board(session: &Entity<Session>, cx: &mut VisualTestContext) {
+    let shown = |session: &Session| {
+        let board = &session.attention.board;
+        let cases = board.needs_me.iter().map(|case| case.id);
+        let unclear = board.unclear.entries.iter().flat_map(|entry| &entry.rows);
+        let unclear = unclear.map(|row| row.key.clone());
+        (cases.collect::<Vec<_>>(), unclear.collect::<Vec<_>>())
+    };
+    let mut before = None;
+    for _ in 0..50 {
+        session.update(cx, |session, cx| {
+            session.services.desk.catch_up().expect("caught up");
+            session.reload_board(cx);
+        });
+        settle(session, cx);
+        let now = session.read_with(cx, |session, _| shown(session));
+        if before.replace(now.clone()) == Some(now) {
+            return;
+        }
+    }
+    panic!("the board never comes to rest");
+}
+
+/// Waits for what the threads of a slow computer still bring.
+fn wait_for(
+    session: &Entity<Session>,
+    cx: &mut VisualTestContext,
+    is_there: impl Fn(&Session) -> bool,
+) {
+    for _ in 0..50 {
+        settle(session, cx);
+        if session.read_with(cx, |session, _| is_there(session)) {
+            return;
+        }
     }
 }
 
@@ -161,11 +204,13 @@ fn a_page_begins_at_its_top_and_keeps_its_place_under_a_mail(cx: &mut TestAppCon
     });
     assert_eq!(visits(cx), before);
 
-    sleep(BURST + BURST / 4);
-    cx.simulate_keystrokes("g n");
-    assert!(visits(cx) > before);
-    session.read_with(cx, |session, _| {
+    settle(&session, cx);
+    // In one step: a case that Letter closes meanwhile takes the cursor along.
+    session.update(cx, |session, cx| {
+        session.go_to(Page::Now, cx);
         let first = session.attention_items().into_iter().next();
+        assert!(first.is_some());
         assert_eq!(session.attention.cursor, first);
     });
+    assert!(visits(cx) > before);
 }

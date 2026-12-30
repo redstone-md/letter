@@ -2,24 +2,31 @@
 
 use calcard::{
     Entry, Parser,
-    common::timezone::Tz,
     icalendar::{
         ICalendar, ICalendarComponent, ICalendarComponentType, ICalendarEntry, ICalendarMethod,
         ICalendarParameterName, ICalendarProperty, ICalendarStatus, ICalendarValue,
         timezone::TzResolver,
     },
 };
-use chrono::{DateTime, NaiveDateTime, TimeDelta, TimeZone, Utc};
-use letter_core::{Address, CalendarMethod, CalendarPart, CalendarTime, Gap};
+use letter_core::{Address, CalendarMethod, CalendarPart, CalendarTime, Gap, MeetingNote};
 use mail_parser::{MessagePart, MessageRef};
 
-use super::{charset, files::media_type, reading::Reading, tidy::one_line};
+use super::{
+    calendar_time::{Zone, written},
+    charset,
+    files::media_type,
+    meeting_notes::{self as notes, sequence_of},
+    reading::Reading,
+    tidy::one_line,
+};
 
 /// An invitation is far smaller, also with a picture inside.
 const MAX_BYTES: usize = 1024 * 1024;
 const MAX_PARTS: usize = 5;
-const MAX_EVENTS: usize = 20;
-const MAX_PEOPLE: usize = 500;
+pub(super) const MAX_EVENTS: usize = 20;
+/// Parts of one file; they stand one after another in it.
+const MAX_CALENDARS: usize = 20;
+pub(super) const MAX_PEOPLE: usize = 500;
 const MAX_WORDS: usize = 1000;
 
 pub(super) fn is_calendar(part: &MessagePart<'_>) -> bool {
@@ -36,11 +43,16 @@ pub(super) fn calendar_of(
     message: MessageRef<'_>,
     reads_all: bool,
     reading: &mut Reading,
-) -> Vec<CalendarPart> {
+) -> (Vec<CalendarPart>, Vec<MeetingNote>) {
     let parts = reading.take(message.parts().filter(is_calendar), MAX_PARTS);
     let mut events: Vec<CalendarPart> = Vec::new();
+    let mut notes = Vec::new();
     for part in parts {
-        let found = Invitation::read(&part).unwrap_or_default();
+        let calendars = calendars(&part).unwrap_or_default();
+        let found = Invitation::read(&part, &calendars).unwrap_or_default();
+        if !found.is_empty() {
+            notes::add(&part, &calendars, &mut notes);
+        }
         if found.is_empty() && reads_all {
             reading.miss(Gap::BrokenCalendar);
         }
@@ -50,7 +62,42 @@ pub(super) fn calendar_of(
             }
         }
     }
-    reading.take(events, MAX_EVENTS)
+    (reading.take(events, MAX_EVENTS), notes)
+}
+
+/// The first calendar that asks for an answer.
+pub(super) fn invitation_in(message: MessageRef<'_>) -> Option<ICalendar> {
+    let parts = message.parts().filter(is_calendar).take(MAX_PARTS);
+    let mut asking = parts.flat_map(|part| {
+        let mut calendars = calendars(&part).unwrap_or_default();
+        calendars.retain(|calendar| method_of(calendar, &part) == CalendarMethod::Request);
+        calendars
+    });
+    asking.next()
+}
+
+/// `None` when the part breaks the format.
+pub(super) fn calendars(part: &MessagePart<'_>) -> Option<Vec<ICalendar>> {
+    let bytes = part.decoded();
+    if bytes.len() > MAX_BYTES {
+        return None;
+    }
+    let text = charset::decode(&bytes, charset::declared_in(part));
+    // The parser accepts an event without its end; it may miss anything.
+    if !text.to_ascii_uppercase().contains("END:VCALENDAR") {
+        return None;
+    }
+    let mut parser = Parser::new(text.trim_start());
+    let mut calendars = Vec::new();
+    while calendars.len() < MAX_CALENDARS {
+        match parser.entry() {
+            Entry::ICalendar(calendar) => calendars.push(calendar),
+            Entry::Eof => break,
+            _ if calendars.is_empty() => return None,
+            _ => break,
+        }
+    }
+    Some(calendars)
 }
 
 struct Invitation<'c> {
@@ -59,26 +106,11 @@ struct Invitation<'c> {
 }
 
 impl Invitation<'_> {
-    /// `None` when the part breaks the format.
-    fn read(part: &MessagePart<'_>) -> Option<Vec<CalendarPart>> {
-        let bytes = part.decoded();
-        if bytes.len() > MAX_BYTES {
-            return None;
-        }
-        let text = charset::decode(&bytes, charset::declared_in(part));
-        // The parser accepts an event without its end; it may miss anything.
-        if !text.to_ascii_uppercase().contains("END:VCALENDAR") {
-            return None;
-        }
-        let mut parser = Parser::new(text.trim_start());
+    /// `None` when an event breaks the format.
+    fn read(part: &MessagePart<'_>, calendars: &[ICalendar]) -> Option<Vec<CalendarPart>> {
         let mut events = Vec::new();
-        while events.len() <= MAX_EVENTS {
-            match parser.entry() {
-                Entry::ICalendar(calendar) => events.extend(Self::events(&calendar, part)?),
-                Entry::Eof => break,
-                _ if events.is_empty() => return None,
-                _ => break,
-            }
+        for calendar in calendars {
+            events.extend(Self::events(calendar, part)?);
         }
         Some(events)
     }
@@ -118,10 +150,7 @@ impl Invitation<'_> {
                 method => method,
             },
             uid: words(ICalendarProperty::Uid),
-            sequence: value_of(event, &ICalendarProperty::Sequence)
-                .and_then(ICalendarValue::as_integer)
-                .and_then(|number| u32::try_from(number).ok())
-                .unwrap_or_default(),
+            sequence: sequence_of(event),
             title: words(ICalendarProperty::Summary),
             location: words(ICalendarProperty::Location),
             organiser: event
@@ -180,57 +209,7 @@ impl Invitation<'_> {
     }
 }
 
-/// A time zone as the sender named it, with its rules when it is known.
-struct Zone {
-    name: String,
-    rules: Option<Tz>,
-}
-
-impl Zone {
-    fn utc() -> Self {
-        Self {
-            name: "UTC".into(),
-            rules: Some(Tz::UTC),
-        }
-    }
-
-    fn time(zone: Option<Self>, local: NaiveDateTime, is_whole_day: bool) -> CalendarTime {
-        let rules = zone.as_ref().and_then(|zone| zone.rules);
-        CalendarTime {
-            at: rules.and_then(|rules| moment(rules, local)),
-            written: written(local, is_whole_day),
-            zone: match (rules, zone) {
-                (Some(Tz::Tz(known)), _) => known.name().to_owned(),
-                (_, Some(zone)) => zone.name,
-                (_, None) => String::new(),
-            },
-            is_whole_day,
-        }
-    }
-}
-
-fn written(local: NaiveDateTime, is_whole_day: bool) -> String {
-    let form = if is_whole_day {
-        "%Y-%m-%d"
-    } else {
-        "%Y-%m-%d %H:%M"
-    };
-    local.format(form).to_string()
-}
-
-/// A time that the clock change repeats means its first occurrence; one that it
-/// skips is moved forward by the hour that is missing.
-fn moment(zone: Tz, local: NaiveDateTime) -> Option<DateTime<Utc>> {
-    if zone.is_floating() {
-        return None;
-    }
-    let in_zone = |local: NaiveDateTime| zone.from_local_datetime(&local).earliest();
-    in_zone(local)
-        .or_else(|| in_zone(local.checked_add_signed(TimeDelta::hours(1))?))
-        .map(|time| time.with_timezone(&Utc))
-}
-
-fn method_of(calendar: &ICalendar, part: &MessagePart<'_>) -> CalendarMethod {
+pub(super) fn method_of(calendar: &ICalendar, part: &MessagePart<'_>) -> CalendarMethod {
     let written = calendar
         .components
         .iter()
@@ -253,14 +232,14 @@ fn method_of(calendar: &ICalendar, part: &MessagePart<'_>) -> CalendarMethod {
     }
 }
 
-fn value_of<'c>(
+pub(super) fn value_of<'c>(
     component: &'c ICalendarComponent,
     property: &ICalendarProperty,
 ) -> Option<&'c ICalendarValue> {
     component.property(property)?.values.first()
 }
 
-fn words_of(component: &ICalendarComponent, property: &ICalendarProperty) -> String {
+pub(super) fn words_of(component: &ICalendarComponent, property: &ICalendarProperty) -> String {
     let words = match value_of(component, property) {
         Some(ICalendarValue::RecurrenceRule(rule)) => rule.to_string(),
         Some(value) => value.as_text().unwrap_or_default().to_owned(),
@@ -269,7 +248,7 @@ fn words_of(component: &ICalendarComponent, property: &ICalendarProperty) -> Str
     one_line(&words).chars().take(MAX_WORDS).collect()
 }
 
-fn person(entry: &ICalendarEntry) -> Option<Address> {
+pub(super) fn person(entry: &ICalendarEntry) -> Option<Address> {
     let email = one_line(entry.calendar_address()?);
     let name = entry
         .parameter(&ICalendarParameterName::Cn)

@@ -1,7 +1,7 @@
 //! Who sends mail that is only there to be read, and how much of it is opened.
 
 use chrono::{DateTime, Utc};
-use letter_core::MailKind;
+use letter_core::{AccountId, MailKind, Place};
 use rusqlite::params;
 
 use super::{MailStore, ids::first_at, rows::kind_code};
@@ -39,5 +39,29 @@ impl MailStore {
                 })
             })?;
         Ok(senders.collect::<Result<_, _>>()?)
+    }
+    /// Received mail of one address in one account since a moment, the oldest
+    /// first, without spam.
+    pub(crate) fn mail_from(
+        &self,
+        account: &AccountId,
+        address: &str,
+        since: DateTime<Utc>,
+        limit: usize,
+    ) -> Result<Vec<MessageId>, MailError> {
+        self.ids(
+            "SELECT x.id FROM messages x INDEXED BY messages_searched
+                 JOIN accounts a ON a.id = x.account JOIN senders s ON s.id = x.sender
+             WHERE x.id >= ?1 AND x.shown = 1 AND x.outgoing = 0 AND x.place <> ?2
+               AND a.address = ?3 AND s.email = ?4 COLLATE NOCASE
+             ORDER BY x.id LIMIT ?5",
+            params![
+                first_at(since),
+                Place::Spam.code(),
+                account.as_str(),
+                address,
+                limit as i64
+            ],
+        )
     }
 }

@@ -20,6 +20,7 @@ pub struct IconButton {
     is_active: bool,
     is_outlined: bool,
     is_on_desk: bool,
+    is_disabled: bool,
     on_click: Option<ClickHandler>,
 }
 
@@ -33,6 +34,7 @@ impl IconButton {
             is_active: false,
             is_outlined: false,
             is_on_desk: false,
+            is_disabled: false,
             on_click: None,
         }
     }
@@ -57,6 +59,11 @@ impl IconButton {
 
     pub fn active(mut self, active: bool) -> Self {
         self.is_active = active;
+        self
+    }
+
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.is_disabled = disabled;
         self
     }
 
@@ -116,13 +123,21 @@ impl RenderOnce for IconButton {
                     .bg(palette.surface)
             })
             .when(self.is_active, |this| this.bg(active_fill))
-            .hover(|style| style.bg(over))
-            .active(|style| style.bg(active_fill))
-            .tab_index(0)
-            .focus_visible(|style| style.shadow(inner_ring(ring)))
+            .map(|this| {
+                if self.is_disabled {
+                    return this.opacity(0.45);
+                }
+                this.hover(|style| style.bg(over))
+                    .active(|style| style.bg(active_fill))
+                    .tab_index(0)
+                    .focus_visible(|style| style.shadow(inner_ring(ring)))
+            })
             .tooltip_show_delay(TOOLTIP_DELAY)
             .tooltip(Tooltip::of(self.label, self.key))
             .child(icon(self.icon, dp(16.), color))
-            .when_some(self.on_click, |this, handler| this.on_click(handler))
+            .when_some(
+                self.on_click.filter(|_| !self.is_disabled),
+                |this, handler| this.on_click(handler),
+            )
     }
 }

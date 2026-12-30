@@ -39,7 +39,13 @@ pub fn describe(error: &anyhow::Error) -> String {
 fn describe_mail(error: &MailError) -> Option<String> {
     let text = match error {
         MailError::Connection { host, source } => {
-            t!("error.connection", host = host, reason = source)
+            // The words of the system are English, and the log keeps them.
+            let reason = if source.to_string().contains("InvalidContentType") {
+                t!("error.no_tls")
+            } else {
+                t!(format!("failure.{}", FailureKind::of(error).as_str()))
+            };
+            t!("error.connection", host = host, reason = reason)
         }
         MailError::InvalidHost(host) => t!("error.host", host = host),
         MailError::Timeout { host } => t!("error.timeout", host = host),

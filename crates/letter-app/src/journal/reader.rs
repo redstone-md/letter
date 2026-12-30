@@ -4,6 +4,7 @@
 mod acts;
 mod arrivals;
 mod letters;
+mod newsletters;
 
 use std::{cell::OnceCell, collections::HashMap, sync::Arc};
 
@@ -59,6 +60,7 @@ impl JournalReader {
         let (decided, has_more_decisions) = self.decisions(extent)?;
         entries.extend(decided);
         entries.extend(self.letters(extent)?);
+        entries.extend(self.newsletters_left(extent)?);
         entries.extend(self.programs(extent)?);
         let (sum, arrived) = self.arrivals(extent)?;
         entries.extend(arrived);

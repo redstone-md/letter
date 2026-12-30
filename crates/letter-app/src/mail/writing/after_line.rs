@@ -13,7 +13,7 @@ use crate::{
         writing::{AfterSending, FollowUp, Waiting},
     },
     shared::{
-        calendar::in_working_days,
+        calendar::{in_working_days, morning_after},
         dates::DateLabel,
         palette::Palette,
         ui::{Chip, IconButton, IconName, Menu, MenuClosed, MenuEntry, TypeScale, dp},
@@ -33,6 +33,8 @@ pub struct AfterLine {
     asks: bool,
     chosen: Option<AfterSending>,
     until: DateTime<Utc>,
+    /// When the letter goes out, if that is later than now.
+    leaves_at: Option<DateTime<Utc>>,
     menu: Option<Entity<Menu>>,
 }
 
@@ -45,8 +47,25 @@ impl AfterLine {
             asks: false,
             chosen: None,
             until: in_working_days(PATIENCE),
+            leaves_at: None,
             menu: None,
         }
+    }
+
+    /// The letter goes out later, and nobody can answer it before that.
+    pub fn leave_at(&mut self, at: Option<DateTime<Utc>>, cx: &mut Context<Self>) {
+        if self.leaves_at != at {
+            let is_usual = self.until == self.day_after(PATIENCE);
+            self.leaves_at = at;
+            if is_usual || at.is_some_and(|at| self.until <= at) {
+                self.until = self.day_after(PATIENCE);
+            }
+            cx.notify();
+        }
+    }
+
+    fn day_after(&self, working_days: u32) -> DateTime<Utc> {
+        morning_after(self.leaves_at.unwrap_or_else(Utc::now), working_days)
     }
 
     /// Another letter is on screen. `wish` is what was chosen for it before.
@@ -124,7 +143,7 @@ impl AfterLine {
     /// When it comes back. `None` where nothing can wait.
     fn back_at(&self, cx: &App) -> Option<DateTime<Utc>> {
         self.waiting.as_ref()?;
-        let nearer = DAYS.into_iter().rev().map(in_working_days);
+        let nearer = DAYS.into_iter().rev().map(|days| self.day_after(days));
         std::iter::once(self.until)
             .chain(nearer.filter(|at| *at < self.until))
             .find(|at| self.is_early(*at, cx))
@@ -176,7 +195,7 @@ impl AfterLine {
     }
 
     fn choose_date(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let days = DAYS.into_iter().map(in_working_days);
+        let days = DAYS.into_iter().map(|days| self.day_after(days));
         let days: Vec<_> = days.filter(|at| self.is_early(*at, cx)).collect();
         let entries = days.into_iter().map(|until| {
             let this = cx.entity().downgrade();

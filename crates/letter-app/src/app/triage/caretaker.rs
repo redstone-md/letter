@@ -41,6 +41,8 @@ pub enum Errand {
     Changed(AccountId),
     /// Something was stored outside of synchronisation, such as sent mail.
     CatchUp,
+    /// The cases are those of a copy that the user went back to.
+    WentBack,
 }
 
 /// What the interface has to know of the background work.
@@ -131,6 +133,7 @@ impl Caretaker {
                     Some(Errand::Synced(account)) => self.look_at(account).await,
                     Some(Errand::Changed(account)) => self.judge_anew(account).await,
                     Some(Errand::CatchUp) => self.walks.begin([Walk::Waiting]),
+                    Some(Errand::WentBack) => self.learn_anew().await,
                     None => return,
                 },
                 () = desk.store.damaged() => self.mend().await,
@@ -180,6 +183,7 @@ impl Caretaker {
         }
         self.relearnt = self.crew.blocking(Desk::begin_relearning).await.flatten();
         self.crew.blocking(Desk::credit_the_rest).await;
+        self.put_back_kept().await;
         self.bring_due().await;
         if let Some(since) = since.flatten() {
             let since = since - UNNOTED;
@@ -258,9 +262,12 @@ impl Caretaker {
         self.crew
             .blocking(|desk| {
                 desk.work.copy_daily(Local::now().date_naive())?;
-                Ok(desk.intake.keeper().clean_up(Utc::now())?)
+                let keeper = desk.intake.keeper();
+                keeper.release_settled(Utc::now())?;
+                Ok(keeper.clean_up(Utc::now())?)
             })
             .await;
+        self.crew.copy_to_folder().await;
         // Servers may let us wait for minutes, and mail must not.
         if self.fetching.as_ref().is_none_or(JoinHandle::is_finished) {
             let crew = self.crew.clone();

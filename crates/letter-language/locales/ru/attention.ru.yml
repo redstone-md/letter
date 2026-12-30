@@ -53,7 +53,7 @@ now:
     one: "ещё %{count}, самое давнее: %{time}"
     few: "ещё %{count}, самое давнее: %{time}"
     many: "ещё %{count}, самое давнее: %{time}"
-  people: "От людей"
+  people: "От тех, кому вы писали"
   people_new:
     one: "%{count} новое:"
     few: "%{count} новых:"
@@ -72,6 +72,10 @@ now:
     many: "%{count} вернутся сегодня:"
   later_next: "ближайшее %{date}:"
   since: "%{count} со вчерашних %{time}"
+  need_sign_in:
+    one: "В %{count} ящик нужно войти"
+    few: "В %{count} ящика нужно войти"
+    many: "В %{count} ящиков нужно войти"
   common_fault: "%{cause}: %{count}"
   alike:
     one: "%{who}: ещё %{count} такое же"
@@ -150,6 +154,8 @@ unclear:
   answer_by: "Срок в письме: %{date}"
   was_due: "Срок из письма прошёл: %{date}"
   loading: "Ещё загружаются: %{count}"
+  sorting: "ещё разбираю"
+  older: "До начала отсчёта: %{count}, открыть"
 waiting:
   until_answer: "До ответа"
   until_date: "До даты"

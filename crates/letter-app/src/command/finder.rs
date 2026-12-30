@@ -1,17 +1,24 @@
 //! What the store finds, away from the interface.
 
-use std::sync::{
-    Arc,
-    atomic::{AtomicUsize, Ordering},
+use std::{
+    cmp::Reverse,
+    collections::{HashMap, HashSet},
+    sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    },
 };
 
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
 use letter_attention::{Ledger, Standing, read_records, registrable_or_self};
 use letter_core::Place;
-use letter_mail::{Chip, FolderRole, FoundFile, MailStore, People, SearchQuery, SearchResults};
+use letter_mail::{
+    Chip, FolderRole, FoundFile, MailStore, MessageId, MessageSummary, People, SearchQuery,
+    SearchResults,
+};
 
-use crate::app::services::Services;
+use crate::{app::services::Services, session::FOUND_LIMIT};
 
 /// Files, mails and people that are shown; the rest is in the list.
 const FILES: usize = 3;
@@ -54,12 +61,21 @@ pub struct PersonHit {
     pub has_more: bool,
 }
 
+/// What only the servers named.
+#[derive(Default)]
+pub struct Beyond {
+    /// The newest.
+    pub mails: Vec<(MessageSummary, Option<Out>)>,
+    pub total: usize,
+}
+
 /// The answer to one query.
 #[derive(Default)]
 pub struct Found {
     pub results: SearchResults,
     /// One for each mail of the results.
     pub outs: Vec<Option<Out>>,
+    pub beyond: Beyond,
     pub files: Vec<FileHit>,
     pub people: Vec<PersonHit>,
 }
@@ -67,6 +83,8 @@ pub struct Found {
 /// One search. A newer one makes it stop at the next step.
 pub struct Search {
     pub query: SearchQuery,
+    /// What servers named for it.
+    pub on_servers: Vec<MessageSummary>,
     /// Whose addresses come first.
     pub account: Option<AccountId>,
     pub number: usize,
@@ -89,12 +107,9 @@ impl Search {
             return Ok(None);
         }
         let ids: Vec<_> = results.messages.iter().map(|mail| mail.id).collect();
-        let outlines = store.outlines_of(&ids)?.messages;
-        let outs = ids.iter().map(|id| {
-            let outline = outlines.iter().find(|outline| outline.id == *id)?;
-            Out::of(outline.place, outline.role)
-        });
+        let outs = outs_of(store, &ids)?.into_iter().map(Option::flatten);
         let outs = outs.collect();
+        let beyond = self.beyond(store)?;
         let files = results.files.iter().take(FILES);
         let files = files.map(|file| file_hit(file, store));
         let files = files.collect::<anyhow::Result<Vec<_>>>()?;
@@ -106,9 +121,32 @@ impl Search {
         Ok(Some(Found {
             results,
             outs,
+            beyond,
             files,
             people,
         }))
+    }
+
+    /// The newest that this computer does not find by itself: servers also
+    /// look into files, and find a word in the middle of another.
+    fn beyond(&self, store: &MailStore) -> anyhow::Result<Beyond> {
+        if self.on_servers.is_empty() {
+            return Ok(Beyond::default());
+        }
+        let found = store.find(&self.query, FOUND_LIMIT)?.messages;
+        let found: HashSet<_> = found.iter().map(|mail| mail.id).collect();
+        let others = self.on_servers.iter();
+        let mut others: Vec<_> = others.filter(|mail| !found.contains(&mail.id)).collect();
+        others.sort_by_key(|mail| Reverse(mail.id));
+        let ids: Vec<_> = others.iter().map(|mail| mail.id).collect();
+        let outs = outs_of(store, &ids)?.into_iter();
+        // What is gone since then is not shown.
+        let others = others.into_iter().zip(outs);
+        let others = others.filter_map(|(mail, out)| Some((mail.clone(), out?)));
+        let mut mails: Vec<_> = others.collect();
+        let total = mails.len();
+        mails.truncate(MAILS);
+        Ok(Beyond { mails, total })
     }
 
     fn people(&self, services: &Services) -> anyhow::Result<Vec<PersonHit>> {
@@ -145,6 +183,16 @@ impl Search {
         }
         Ok(people)
     }
+}
+
+/// For each mail whether it lies among spam or trash. The outer `None` is mail
+/// that is gone.
+fn outs_of(store: &MailStore, ids: &[MessageId]) -> anyhow::Result<Vec<Option<Option<Out>>>> {
+    let outlines = store.outlines_of(ids)?.messages.into_iter();
+    let outlines: HashMap<_, _> = outlines
+        .map(|outline| (outline.id, Out::of(outline.place, outline.role)))
+        .collect();
+    Ok(ids.iter().map(|id| outlines.get(id).copied()).collect())
 }
 
 fn file_hit(file: &FoundFile, store: &MailStore) -> anyhow::Result<FileHit> {

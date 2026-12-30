@@ -84,6 +84,11 @@ impl Review {
         !self.found.is_empty()
     }
 
+    /// The user may send in spite of all that is said.
+    pub fn may_be_passed(&self) -> bool {
+        self.has_lines() && !self.found.iter().any(Concern::is_blocking)
+    }
+
     fn known_people(&self, cx: &App) -> Vec<String> {
         let people = self.session.read(cx).writing.people.iter();
         let written = people.filter(|person| person.written_from.is_some());
@@ -199,6 +204,8 @@ fn words(concern: &Concern) -> String {
     match concern {
         Concern::Broken(address) => t!("compose.check.broken", address = address),
         Concern::NotRead(files) => t!("compose.check.not_read", files = files.join(", ")),
+        Concern::OpenBlank(Some(question)) => t!("replies.open_blank", question = question),
+        Concern::OpenBlank(None) => t!("replies.open_name"),
         Concern::MayHaveArrived => t!("compose.check.may_have_arrived"),
         Concern::NoFile(word) => t!("compose.check.no_file", word = word),
         Concern::NoSubject => t!("compose.check.no_subject"),

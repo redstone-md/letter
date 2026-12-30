@@ -1,11 +1,12 @@
 use std::{
     collections::HashMap,
-    net::{IpAddr, SocketAddr},
+    net::SocketAddr,
     sync::{Arc, Mutex, MutexGuard, PoisonError},
     time::Duration,
 };
 
 use blitz_traits::net::Bytes;
+use letter_core::is_public_address;
 use reqwest::{
     Client,
     dns::{Addrs, Name, Resolve, Resolving},
@@ -117,34 +118,10 @@ async fn download(client: &Client, url: Url) -> reqwest::Result<Option<Bytes>> {
 /// Names are checked when they are resolved.
 fn is_allowed(url: &Url) -> bool {
     match url.host() {
-        Some(Host::Ipv4(address)) => is_public(address.into()),
-        Some(Host::Ipv6(address)) => is_public(address.into()),
+        Some(Host::Ipv4(address)) => is_public_address(address.into()),
+        Some(Host::Ipv6(address)) => is_public_address(address.into()),
         Some(Host::Domain(_)) => true,
         None => false,
-    }
-}
-
-fn is_public(address: IpAddr) -> bool {
-    match address.to_canonical() {
-        IpAddr::V4(address) => {
-            let [first, second, ..] = address.octets();
-            // 100.64.0.0/10 belongs to providers and VPNs, 0.0.0.0/8 to this host.
-            let is_shared = first == 100 && (64..128).contains(&second);
-            !(address.is_private()
-                || address.is_loopback()
-                || address.is_link_local()
-                || address.is_multicast()
-                || address.is_broadcast()
-                || first == 0
-                || is_shared)
-        }
-        IpAddr::V6(address) => {
-            !(address.is_loopback()
-                || address.is_unspecified()
-                || address.is_unique_local()
-                || address.is_unicast_link_local()
-                || address.is_multicast())
-        }
     }
 }
 
@@ -155,7 +132,7 @@ impl Resolve for PublicAddresses {
         Box::pin(async move {
             let found: Vec<SocketAddr> = tokio::net::lookup_host((name.as_str(), 0))
                 .await?
-                .filter(|address| is_public(address.ip()))
+                .filter(|address| is_public_address(address.ip()))
                 .collect();
             if found.is_empty() {
                 return Err("no public address".into());

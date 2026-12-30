@@ -9,21 +9,28 @@ mod formatting;
 mod forwarding;
 mod heads;
 mod keeper;
+mod leaving_offer;
 mod letter;
+mod meetings;
+mod newsletters;
 mod opening;
 mod outbox;
 mod pending;
+mod planning;
+mod saved_replies;
 mod senders;
 mod sending;
 mod storing;
+mod traces;
 mod unsaved;
 
 use std::collections::HashSet;
 
+use chrono::Utc;
 use gpui::WeakEntity;
 use letter_attention::MessageKey;
 use letter_mail::{
-    Correspondent, DraftId, MessageId, Outgoing, OutgoingId, OutgoingState, StoredDraft,
+    Correspondent, DraftId, MessageId, Outgoing, OutgoingId, OutgoingState, SendPlan, StoredDraft,
 };
 
 use super::Session;
@@ -34,10 +41,15 @@ pub use answering::Prepared;
 pub use follow_up::AfterSending;
 pub use forwarding::ForwardAs;
 pub use keeper::DraftKeeper;
+pub use leaving_offer::LeavingOffer;
 pub use letter::{Letter, LetterFile};
+pub use meetings::MeetingReply;
+pub use newsletters::{LEAVING_TIME, is_left, wish_words};
 pub use opening::FoundAnswer;
 pub use outbox::{Stuck, WayOut, words_of_refusal};
 pub use pending::{Leaving, Pending};
+pub use planning::plan_words;
+pub use saved_replies::SavedReplies;
 pub use sending::Recallable;
 pub use storing::Slot;
 pub use unsaved::Unsaved;
@@ -73,6 +85,8 @@ pub struct WritingState {
     pub to_go_on: Option<(Letter, Slot)>,
     /// What was chosen for the letter of `to_open` when it was sent before.
     pub wish: Option<String>,
+    /// The same for the time that was chosen for it.
+    pub plan: Option<SendPlan>,
     /// The draft in the composer, which no other editor may open.
     pub in_composer: Option<DraftId>,
     /// People for the fields of recipients, the newest exchange first.
@@ -91,9 +105,9 @@ impl WritingState {
         self.letter_of(draft).is_some_and(is_unclear)
     }
 
-    /// The letters that wait for the user.
+    /// The letters that wait for the user, or for their time.
     pub fn stopped_so_far(&self) -> Vec<OutgoingId> {
-        let stopped = self.unsent.iter().filter(|letter| !goes_by_itself(letter));
+        let stopped = self.unsent.iter().filter(|letter| !leaves_soon(letter));
         stopped.map(|letter| letter.id).collect()
     }
 
@@ -111,6 +125,18 @@ impl WritingState {
 /// Nobody has to decide about this letter.
 pub fn goes_by_itself(letter: &Outgoing) -> bool {
     matches!(letter.state, OutgoingState::Held | OutgoingState::Sending)
+}
+
+/// The time that the user chose for a letter which still waits for it.
+pub fn planned(letter: &Outgoing) -> Option<SendPlan> {
+    let plan = letter.content.plan?;
+    let is_ahead = letter.state == OutgoingState::Held && plan.at > Utc::now();
+    is_ahead.then_some(plan)
+}
+
+/// It goes out by itself, and as fast as it can.
+fn leaves_soon(letter: &Outgoing) -> bool {
+    goes_by_itself(letter) && planned(letter).is_none()
 }
 
 /// Mail on its way to the server.

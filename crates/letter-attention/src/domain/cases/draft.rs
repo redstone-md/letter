@@ -93,6 +93,13 @@ pub(crate) fn title(content: &MessageContent) -> String {
     words.unwrap_or_default()
 }
 
+/// The title of what a reply answers. `None` when the subject is not a reply.
+pub(super) fn replied_title(content: &MessageContent) -> Option<String> {
+    let subject = one_line(&content.subject);
+    let title = title(content);
+    (!title.is_empty() && PREFIXES.is_match(&subject) && subject.ends_with(&title)).then_some(title)
+}
+
 /// Whether the subject says nothing the case does not say already. Every mail
 /// about a ticket carries its name, and with it the words that opened it.
 pub(crate) fn repeats_title(context: &Context, case: &Case) -> bool {

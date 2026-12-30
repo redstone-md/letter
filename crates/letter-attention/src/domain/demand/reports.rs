@@ -3,18 +3,17 @@
 use std::{ops::Range, sync::LazyLock};
 
 use letter_core::SectionKind;
-use regex::Regex;
 
 use super::{findings::Found, fold::plain, lexicon::Lexicon, topic::Topic, zones::Zone};
 use crate::{
-    domain::structure::fault,
+    domain::{expression::Expression, structure::fault},
     model::finding::{Finding, Loss, What},
 };
 
 /// "[KRITISCH] web-1" and "FEHLER: ...": how monitors begin a report. The words
 /// come from the packs.
-static STATE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?m)^[ \t]*(?:\[(\p{Lu}{4,20})\]|(\p{Lu}{4,20})[ \t]*:)")
+static STATE: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(r"(?m)^[ \t]*(?:\[(\p{Lu}{4,20})\]|(\p{Lu}{4,20})[ \t]*:)")
         .expect("a constant expression")
 });
 

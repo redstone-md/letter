@@ -5,7 +5,10 @@ use letter_core::SourceRange;
 use super::Context;
 use crate::{
     domain::{mask, phrase},
-    model::reason::{Reason, ReasonValue, Rule},
+    model::{
+        finding::Finding,
+        reason::{Reason, ReasonValue, Rule},
+    },
 };
 
 const MAX_QUOTE: usize = 300;
@@ -30,6 +33,13 @@ impl Context<'_> {
             end: phrase.end,
             ..source
         })
+    }
+
+    /// The words of that phrase.
+    pub fn sentence(&self, finding: &Finding) -> Option<&str> {
+        let place = self.phrase(finding.source);
+        let text = self.evidence.content.text_of(place.part)?;
+        text.get(place.start..place.end)
     }
 
     /// A reason in the words of the mail, which stands alone and therefore is a

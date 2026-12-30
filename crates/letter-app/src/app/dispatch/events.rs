@@ -1,6 +1,6 @@
 use letter_accounts::AccountId;
 use letter_core::MessageKey;
-use letter_mail::{DraftNews, JobId, MailChange, MailError, Outgoing, OutgoingId};
+use letter_mail::{DraftNews, JobId, MailChange, MailError, Outgoing, OutgoingId, Unsubscribe};
 
 /// Why the changes of an account do not go out now. They go on by themselves
 /// when the cause is gone.
@@ -28,6 +28,8 @@ pub enum DispatchEvent {
         sent: Vec<SentLetter>,
     },
     Drafts(Vec<DraftNews>),
+    /// Every wish to leave a newsletter, the newest first.
+    Newsletters(Vec<Unsubscribe>),
     /// Something is wrong on this computer. Faults of servers are not told
     /// here: the mailbox reports them.
     Failed(MailError),

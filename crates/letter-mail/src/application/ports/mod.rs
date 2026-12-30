@@ -9,3 +9,4 @@ pub mod jobs;
 pub mod outbox;
 pub mod people;
 pub mod sync;
+pub mod unsubscribing;

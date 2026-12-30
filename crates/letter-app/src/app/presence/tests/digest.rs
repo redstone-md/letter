@@ -1,11 +1,17 @@
 //! What the digest takes from the lines of Unclear.
 
-use letter_attention::{AccountId, TextKey, UnclearGroup};
+use letter_attention::{AccountId, SignalLog as _, TextKey, UnclearGroup};
 use letter_mail::MessageId;
 
-use super::support::{at, key};
+use super::support::{Computer, at, key};
 use crate::{
-    app::presence::glance::counts,
+    app::{
+        presence::{
+            glance::counts,
+            plan::{Counts, Said},
+        },
+        triage::UNSETTLED,
+    },
     session::attention_state::{Board, Unclear, UnclearEntry, UnclearRow},
 };
 
@@ -67,4 +73,27 @@ fn the_first_lines_are_named_and_all_other_mails_are_counted() {
         ]
     );
     assert_eq!((counts.unclear, counts.unnamed), (11, 6));
+}
+
+/// Half of it leaves Unclear when the history is complete.
+#[test]
+fn unclear_mail_is_not_counted_while_it_is_judged_again() {
+    let mut computer = Computer::new();
+    computer.tell(at("2 18:00"));
+    let counts = Counts {
+        needs_me: 1,
+        unclear: 1342,
+        unnamed: 1342,
+        ..Counts::default()
+    };
+    computer.glance.counts = Some(counts);
+    let note = [(UNSETTLED.to_owned(), at("3 07:00"))];
+    computer.work.note(&note).expect("written");
+
+    let told = computer.tell(at("3 12:00"));
+
+    let Some(Said::Digest(counts)) = told.first().map(|signal| &signal.said) else {
+        panic!("the case is told: {told:?}");
+    };
+    assert_eq!((counts.needs_me, counts.unclear), (1, 0));
 }

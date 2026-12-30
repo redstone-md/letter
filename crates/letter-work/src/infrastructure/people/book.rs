@@ -152,10 +152,11 @@ impl Book<'_> {
     }
 
     /// Every address begins as a person of its own.
-    fn add(&self, email: &str) -> Result<(), WorkError> {
+    /// Returns whether the address is new.
+    pub fn add(&self, email: &str) -> Result<bool, WorkError> {
         let tree = Tree(self.0);
         if tree.entry_of(email)?.is_some() {
-            return Ok(());
+            return Ok(false);
         }
         let entry = tree.new_entry()?;
         self.0
@@ -164,7 +165,8 @@ impl Book<'_> {
                  VALUES(?1, ?2, '', '')",
             )?
             .execute(params![email, entry])?;
-        tree.index(entry)
+        tree.index(entry)?;
+        Ok(true)
     }
 }
 

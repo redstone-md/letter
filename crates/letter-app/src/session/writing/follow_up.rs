@@ -4,16 +4,17 @@
 
 use chrono::{TimeDelta, Utc};
 use gpui::Context;
-use letter_attention::{CaseDraft, CaseId, ReturnItem};
+use letter_attention::{CaseDraft, CaseId, ReturnItem, wait_after_sending};
 use letter_mail::OutgoingId;
 use rust_i18n::t;
 
 use crate::{
     app::{
-        dispatch::{Dispatch, FollowUp, Seen, SentLetter, Waiting},
+        dispatch::{Dispatch, FollowUp, PATIENCE, Seen, SentLetter, Waiting},
         triage::{Command, Wait},
     },
     session::{Session, attention::Given},
+    shared::zone::local_zone,
 };
 
 /// What the user chooses between (sections 5.4 and 14.1).
@@ -156,6 +157,8 @@ impl Session {
                 None => return Step::Impossible,
             },
         };
+        // Planned or offline it may have left later than the wait was to end.
+        let until = wait_after_sending(until, Utc::now(), PATIENCE, local_zone());
         // The date of a case may have come nearer meanwhile.
         let due = self.open_case(&item).and_then(|case| case.due.at());
         if due.is_some_and(|due| until >= due) {

@@ -51,6 +51,11 @@ impl WorkStore {
         Ok(opened.recovery)
     }
 
+    /// Something was written, though not through `write`.
+    pub(crate) fn written_beside(&self) {
+        self.changes.fetch_add(1, Ordering::Relaxed);
+    }
+
     /// Looks at the outcome of a query. After damage `damaged` ends.
     pub(crate) fn heeded<T>(&self, result: Result<T, WorkError>) -> Result<T, PortError> {
         if let (Err(error), Some(files)) = (&result, &self.files)

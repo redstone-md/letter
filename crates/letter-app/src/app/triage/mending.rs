@@ -12,10 +12,18 @@ impl Caretaker {
     }
 
     /// Goes on with an empty file, which the servers fill again.
-    pub(super) async fn mend(&self) {
+    pub(super) async fn mend(&mut self) {
         if self.crew.blocking(|desk| Ok(desk.store.mend()?)).await == Some(true) {
             self.crew.tell(DeskEvent::MailLost);
+            self.put_back_kept().await;
         }
+    }
+
+    /// Learns from the mail what a copy does not know.
+    pub(super) async fn learn_anew(&mut self) {
+        self.relearnt = self.crew.blocking(Desk::begin_relearning).await.flatten();
+        self.put_back_kept().await;
+        self.check().await;
     }
 
     /// Goes back to a copy of the cases, and learns from the mail what the
@@ -26,8 +34,7 @@ impl Caretaker {
             Some(Ok(Some(recovery))) => {
                 self.is_work_broken = false;
                 self.crew.tell(DeskEvent::WorkDamaged(Some(recovery)));
-                self.relearnt = self.crew.blocking(Desk::begin_relearning).await.flatten();
-                self.check().await;
+                self.learn_anew().await;
             }
             Some(Err(error)) if !self.is_work_broken => {
                 tracing::error!(%error, "no copy of the cases can be opened");

@@ -7,6 +7,7 @@ use letter_core::PortError;
 use crate::domain::{
     health::{DailyTraffic, FolderHealth, Progress},
     message::MessageId,
+    space::MailboxSpace,
 };
 
 /// Remembers how each folder answered. Implemented on `work.db`, because the
@@ -26,6 +27,17 @@ pub trait HealthLog: Send + Sync {
     fn add_traffic(&self, traffic: &DailyTraffic) -> Result<u64, PortError>;
 
     fn traffic(&self, account: &AccountId, day: NaiveDate) -> Result<u64, PortError>;
+
+    /// Keeps how full the mailbox is. A log that has no room for it may leave
+    /// it out; the fill level is then unknown.
+    fn save_space(&self, _account: &AccountId, _space: &MailboxSpace) -> Result<(), PortError> {
+        Ok(())
+    }
+
+    /// `None` until the server was asked for the first time.
+    fn space(&self, _account: &AccountId) -> Result<Option<MailboxSpace>, PortError> {
+        Ok(None)
+    }
 }
 
 /// Hears what synchronisation does while it runs. Calls come from the network

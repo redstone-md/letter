@@ -30,12 +30,12 @@ impl TextFieldElement {
 
     fn shape(
         field: &TextField,
-        colors: (Hsla, Hsla, Hsla),
+        colors: (Hsla, Hsla, Hsla, Hsla),
         wrap_width: Option<Pixels>,
         style: &TextStyle,
         window: &Window,
     ) -> Vec<WrappedLine> {
-        let (text_color, placeholder_color, link_color) = colors;
+        let (text_color, placeholder_color, link_color, blank_color) = colors;
         let displayed = field.displayed();
         let is_empty = displayed.is_empty();
         let (text, color): (SharedString, Hsla) = if is_empty {
@@ -52,13 +52,13 @@ impl TextFieldElement {
             len,
             font: match look {
                 Some(Look::Bold) => style.font().bold(),
-                Some(Look::Link(_)) | None => style.font(),
+                Some(Look::Link(_) | Look::Blank) | None => style.font(),
             },
             color: match look {
                 Some(Look::Link(color)) => color,
-                Some(Look::Bold) | None => color,
+                Some(Look::Bold | Look::Blank) | None => color,
             },
-            background_color: None,
+            background_color: matches!(look, Some(Look::Blank)).then_some(blank_color),
             underline: underlined.then_some(UnderlineStyle {
                 color: Some(color),
                 thickness: px(1.),
@@ -156,7 +156,7 @@ impl Element for TextFieldElement {
             let color = text_style.color;
             let lines = Self::shape(
                 field.read(cx),
-                (color, color, color),
+                (color, color, color, color),
                 width,
                 &text_style,
                 window,
@@ -181,7 +181,7 @@ impl Element for TextFieldElement {
         let palette = Palette::of(cx);
         let field = self.field.read(cx);
         let line_height = window.line_height();
-        let colors = (palette.text, palette.muted, palette.ink);
+        let colors = (palette.text, palette.muted, palette.ink, palette.pen);
         let mut layout = FieldLayout {
             lines: Self::shape(
                 field,
@@ -203,7 +203,7 @@ impl Element for TextFieldElement {
         if !field.multiline && overflow > px(0.) {
             layout.bounds.origin.x -= overflow;
         }
-        let selection = Self::selection_quads(field, &layout, palette.accent.opacity(0.25));
+        let selection = Self::selection_quads(field, &layout, palette.accent.opacity(0.35));
         let visible = field.focus.is_focused(window) && field.buffer.selection().is_empty();
         let cursor = visible.then(|| {
             let origin = layout.bounds.origin + cursor;
@@ -235,18 +235,28 @@ impl Element for TextFieldElement {
 
         let mask = Some(gpui::ContentMask { bounds });
         window.with_content_mask(mask, |window| {
+            let line_height = prepared.layout.line_height;
+            let align = TextAlign::Left;
+            let mut top = prepared.layout.bounds.origin;
+            let lines = prepared.layout.lines.iter().map(|line| {
+                let origin = top;
+                top.y += line.size(line_height).height;
+                (line, origin)
+            });
+            let lines: Vec<_> = lines.collect();
+            let mut painted = Vec::new();
+            for (line, origin) in &lines {
+                painted.push(line.paint_background(*origin, line_height, align, None, window, cx));
+            }
+            // Over the colour of open places, or a chosen one looks like the rest.
             for quad in prepared.selection.drain(..) {
                 window.paint_quad(quad);
             }
-            let line_height = prepared.layout.line_height;
-            let mut origin = prepared.layout.bounds.origin;
-            for line in &prepared.layout.lines {
-                if let Err(error) =
-                    line.paint(origin, line_height, TextAlign::Left, None, window, cx)
-                {
-                    tracing::warn!(%error, "cannot paint text");
-                }
-                origin.y += line.size(line_height).height;
+            for (line, origin) in &lines {
+                painted.push(line.paint(*origin, line_height, align, None, window, cx));
+            }
+            for error in painted.into_iter().filter_map(Result::err) {
+                tracing::warn!(%error, "cannot paint text");
             }
             if let Some(cursor) = prepared.cursor.take() {
                 window.paint_quad(cursor);

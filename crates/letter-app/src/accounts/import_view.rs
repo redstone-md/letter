@@ -8,6 +8,7 @@ use rust_i18n::t;
 use super::import_list::{Candidate, EditByHand, ImportList, Search};
 use crate::{
     attention::TextLink,
+    session::Session,
     shared::{
         palette::Palette,
         plural::plural,
@@ -224,8 +225,7 @@ impl Render for ImportList {
         }
         let title = || section_title(t!("import.title").into_owned(), cx);
         let say = |key: &str| plain(t!(key).into_owned(), cx);
-        // Tab goes through the passwords first, but not before the rest of the page.
-        let section = div().flex().flex_col().gap(dp(8.)).tab_group();
+        let section = div().flex().flex_col().gap(dp(8.));
         let section = match self.search {
             Search::NotAsked => section.child(title()).child(say("import.hint")).child(
                 div().flex().child(
@@ -241,7 +241,14 @@ impl Render for ImportList {
             Search::Done => self.found(section, cx),
         };
         let unusable = self.unusable.iter();
-        section.children(unusable.map(|words| plain(words.clone(), cx)))
+        // Whoever begins on a new computer brings the file of the old one.
+        let has_data = self.session.read(cx).has_own_data();
+        let letter = Button::new("import-letter", t!("data.from_letter")).on_click(
+            cx.listener(|this, _, _, cx| this.session.update(cx, Session::choose_import)),
+        );
+        section
+            .children(unusable.map(|words| plain(words.clone(), cx)))
+            .when(has_data, |this| this.child(div().flex().child(letter)))
     }
 }
 

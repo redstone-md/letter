@@ -95,6 +95,7 @@ impl Answer {
             draft,
             files: Vec::new(),
             follow_up: None,
+            plan: None,
         }
     }
 }

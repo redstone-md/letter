@@ -1,7 +1,7 @@
 //! A message from the Drafts folder, turned back into a draft.
 
 use letter_accounts::Account;
-use letter_core::{Gap, Protection};
+use letter_core::{Address, Gap, Protection};
 
 use super::{
     MimeParser,
@@ -18,23 +18,37 @@ pub(crate) struct FoundDraft {
     pub is_whole: bool,
 }
 
+impl Draft {
+    /// The draft that a message was made of, as far as the message tells.
+    /// `None` when it cannot be read.
+    pub fn from_source(raw: &[u8]) -> Option<Self> {
+        Some(FoundDraft::taken_apart(raw)?.content)
+    }
+}
+
 impl FoundDraft {
+    /// Another sender than an address of the account is left out.
     pub fn read(account: &Account, raw: &[u8]) -> Option<Self> {
+        let mut found = Self::taken_apart(raw)?;
+        let is_foreign = |from: &mut Address| account.identity_of(&from.email).is_none();
+        if found.content.from.take_if(is_foreign).is_some() {
+            found.is_whole = false;
+        }
+        Some(found)
+    }
+
+    fn taken_apart(raw: &[u8]) -> Option<Self> {
         let message = MimeParser.parse(raw, None, ReadStage::Complete)?;
         let files: Vec<_> = (0..message.content.attachments.len())
             .map_while(|index| MimeParser.attached_file(raw, index))
             .collect();
         let content = message.content;
-        let sender = content.from.first().cloned();
-        let from = sender
-            .clone()
-            .filter(|from| account.identity_of(&from.email).is_some());
+        let from = content.from.first().cloned();
         let blind = blind_copies(raw);
         // Files that stand alone in a draft are here, whatever the rules for
         // received mail say about them.
         let is_whole = !blind.is_cut
             && !has_unfinished_people(raw)
-            && from.is_some() == sender.is_some()
             && files.len() == content.attachments.len()
             && content.gaps.iter().all(|gap| matches!(gap, Gap::File(_)))
             && content.protection == Protection::None

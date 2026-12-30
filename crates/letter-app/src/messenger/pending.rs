@@ -6,7 +6,7 @@ use rust_i18n::t;
 use crate::{
     session::{
         Session,
-        writing::{Leaving, Pending},
+        writing::{Leaving, Pending, plan_words},
     },
     shared::{
         palette::Palette,
@@ -25,6 +25,10 @@ pub(super) fn pending_bubble(
     let id = letter.id;
     let (sign, color, words) = match leaving {
         Leaving::Soon => (IconName::Clock, palette.muted, t!("chat.leaving")),
+        Leaving::Planned(plan) => {
+            let words = t!("outbox.goes_out", time = plan_words(plan));
+            (IconName::Clock, palette.muted, words)
+        }
         Leaving::Stuck => (IconName::Alert, palette.signal, t!("chat.not_sent")),
         Leaving::Unclear => (IconName::Alert, palette.signal, t!("chat.unclear")),
     };
@@ -33,7 +37,7 @@ pub(super) fn pending_bubble(
         .small()
         .on_click(move |_, _, cx| from.update(cx, |session, cx| session.recall(id, cx)));
     let label = match leaving {
-        Leaving::Soon => None,
+        Leaving::Soon | Leaving::Planned(_) => None,
         Leaving::Stuck => Some(t!("chat.retry")),
         Leaving::Unclear => Some(t!("outbox.send_again")),
     };

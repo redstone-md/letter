@@ -58,6 +58,11 @@ impl AppPaths {
         self.config.join("accounts.toml")
     }
 
+    /// Texts the user writes again and again.
+    pub fn replies_file(&self) -> PathBuf {
+        self.config.join("replies.toml")
+    }
+
     pub fn themes_dir(&self) -> PathBuf {
         self.config.join("themes")
     }
@@ -88,6 +93,11 @@ impl AppPaths {
     /// Attachments handed to other programs.
     pub fn opened_files_dir(&self) -> PathBuf {
         self.data.join("opened")
+    }
+
+    /// What Letter knows about its newest version, and the file of it.
+    pub fn updates_dir(&self) -> PathBuf {
+        self.data.join("updates")
     }
 
     /// The user's own folder for downloads.

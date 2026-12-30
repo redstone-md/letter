@@ -16,6 +16,27 @@ const TEXT: &str = "Hello, this is the new issue of the design weekly.\n\nThis t
     typefaces for small screens, and about the history of the grid. The article has many pictures \
     and examples from the last ten years.\n\nHave a nice week.";
 
+/// A lesson that waits is no debt, and nothing of it is the reader's.
+#[test]
+fn what_a_newsletter_tells_everybody_opens_no_case() {
+    let mailbox = Mailbox::new();
+    for week in 0..8 {
+        mailbox.deliver(&issue(week * 168, TEXT));
+    }
+    let lesson = "Final reminder: your lesson is waiting";
+    let place = |at, text: &str| {
+        let parts = vec![plain(&format!("{lesson}\n\n{text}"))];
+        mailbox.deliver(&Mail::from(EDITOR, at, lesson, parts).newsletter())
+    };
+    let nag = place(1344, "Five minutes are enough.");
+    assert_eq!(nag.place, Place::Unclear, "{nag:#?}");
+    let end = place(
+        1512,
+        "Your account will be closed and all pictures in it are lost.",
+    );
+    assert_eq!(end.place, Place::NeedsMe, "{end:#?}");
+}
+
 fn this_one() -> Target {
     Target::Newsletter("design.weekly.example".into())
 }

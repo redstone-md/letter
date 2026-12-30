@@ -80,7 +80,7 @@ fn prefixed(prefix: &str, known: &[&str], subject: &str) -> String {
 }
 
 /// The ids for `References`: the message and those before it.
-pub(super) fn ancestry(message: &Message) -> Vec<String> {
+pub(crate) fn ancestry(message: &Message) -> Vec<String> {
     let mut references = message.references.clone();
     references.push(message.rfc_id.clone());
     if references.len() > MAX_REFERENCES {

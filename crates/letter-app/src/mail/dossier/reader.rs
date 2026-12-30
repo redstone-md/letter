@@ -44,11 +44,10 @@ impl DossierReader {
         let mut dossier = Dossier {
             letters,
             case,
-            moved_from: None,
+            meeting: None,
         };
         if let Some((message, part)) = dossier.invitation(thread) {
-            let letter = &dossier.letters[&message.id];
-            dossier.moved_from = self.moved_from(message.id, part, letter)?;
+            dossier.meeting = self.meeting_news(message.id, part)?;
         }
         Ok(dossier)
     }

@@ -1,6 +1,7 @@
 _version: 1
 drafts:
   kept: "Kept in Drafts"
+  kept_unplanned: "Kept in Drafts. It does not go out by itself any more."
   saved_at: "Saved %{time}"
   files_here: "the files are too large for the server and stay on this computer"
   gone: "This draft was sent or thrown away"

@@ -21,6 +21,9 @@ compose:
     unknown: "none of your addresses is in their mail"
     used: "last used with them"
   send_anyway: "Send anyway"
+  send_later: "Send later"
+  goes_out: "Goes out %{time}"
+  no_time: "Remove the time"
   enlarge: "Open in a larger sheet"
   to_names: "to %{names}"
   to_all:

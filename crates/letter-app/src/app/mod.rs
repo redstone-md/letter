@@ -1,5 +1,6 @@
 //! Composition root: builds the services and opens the window.
 
+pub mod backup;
 mod demo;
 pub mod dispatch;
 pub mod dry_run;
@@ -11,6 +12,8 @@ pub mod mcp;
 pub mod memory;
 pub mod presence;
 pub mod registrations;
+pub mod server_search;
 pub mod services;
 pub mod spam_filter;
 pub mod triage;
+pub mod updates;

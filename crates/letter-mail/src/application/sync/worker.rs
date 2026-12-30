@@ -77,6 +77,7 @@ impl Worker {
         let account = &self.connections.account.id;
         self.observer.observe(SyncEvent::Started(account.clone()));
         self.read_due(shift, due).await;
+        self.measure_space(shift, now).await;
         self.observer.observe(SyncEvent::Finished(account.clone()));
         let knows_all = !shift.folders.is_empty() && shift.unread_folders(&[]).is_empty();
         self.pass.marks.knows_all.set(knows_all);

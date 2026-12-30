@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 use gpui::Context;
 use rust_i18n::t;
 
-use super::{Offer, Session, WayBack};
+use super::{Offer, Session, WayBack, trail::Trail};
 use crate::{bulk::LARGE, shared::plural::plural, workspace::Words};
 
 /// More mails than one word can open.
@@ -36,6 +36,13 @@ impl Session {
             true
         });
         self.confirm(text, cx);
+    }
+
+    /// What was done is not there any more, so nothing of it can be taken back.
+    pub(super) fn forget_ways_back(&mut self) {
+        (self.actions.steps, self.actions.returning) = (Trail::default(), None);
+        self.actions.opened.clear();
+        self.writing.recallable = None;
     }
 
     pub fn keep_way_back(

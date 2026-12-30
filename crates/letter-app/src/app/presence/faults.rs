@@ -9,6 +9,8 @@ use super::{
 
 /// A server may be away for a while.
 const PATIENCE: TimeDelta = TimeDelta::minutes(15);
+/// Mailboxes that are refused in the same look are told together.
+const TOGETHER: TimeDelta = TimeDelta::seconds(20);
 /// A line that breaks again and again is told now and then.
 const FLAPPING: TimeDelta = TimeDelta::hours(6);
 
@@ -34,7 +36,8 @@ impl Look {
             .filter(|it| it.needs_user || it.since.is_none_or(|since| since + PATIENCE <= now))
             .filter(|it| self.is_untold(it))
             .collect();
-        if untold.is_empty() {
+        let is_fresh = |it: &&NotRead| it.since.is_some_and(|since| now < since + TOGETHER);
+        if untold.is_empty() || untold.iter().any(is_fresh) {
             return;
         }
         plan.signals.push(Signal {

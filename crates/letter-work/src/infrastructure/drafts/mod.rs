@@ -216,7 +216,7 @@ impl DraftStore for WorkStore {
     }
 }
 
-fn insert(
+pub(super) fn insert(
     work: &Connection,
     at: DateTime<Utc>,
     account: &AccountId,

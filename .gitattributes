@@ -1,0 +1,6 @@
+# Git for Windows would turn the ends of lines into CRLF, also in the mails, word
+# lists and pages that become part of the program.
+* text=auto eol=lf
+# Notepad of older Windows needs CRLF.
+packaging/windows/README.txt -text
+*.eml -text

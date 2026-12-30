@@ -11,9 +11,10 @@ use super::{
 
 /// The kind of the lines that hold a `Reason`.
 pub const REASON: &str = "reason";
+/// The kind of the line that holds an `UnclearGroup`.
+pub const GROUP: &str = "group";
 const FINDING: &str = "finding";
 const FACTS: &str = "facts";
-const GROUP: &str = "group";
 const GATE: &str = "gate";
 
 /// An analysis as it is read back from `mail.db`.
@@ -45,6 +46,7 @@ pub fn write_records(
         records.push(record(GATE, gate, None)?);
     }
     records.push(plain(FactRecord::TYPE, facts.kind.word()));
+    records.push(plain(FactRecord::STANDING, facts.sender.standing.word()));
     for mark in &facts.marks {
         records.push(plain(FactRecord::MARK, mark.word()));
     }
@@ -74,7 +76,7 @@ pub fn read_records(records: &[FactRecord]) -> StoredAnalysis {
     }
 }
 
-/// A line that a search asks for.
+/// A line that `mail.db` understands as well.
 fn plain(kind: &str, word: &str) -> FactRecord {
     FactRecord {
         kind: kind.to_owned(),
