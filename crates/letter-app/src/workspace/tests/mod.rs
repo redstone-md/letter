@@ -3,7 +3,7 @@
 use std::{sync::Arc, thread::sleep, time::Duration};
 
 use gpui::{Entity, TestAppContext, VisualTestContext, prelude::*};
-use letter_settings::Settings;
+use letter_settings::{MailMode, Settings};
 
 mod acts;
 mod letters;
@@ -79,6 +79,22 @@ fn a_search_ends_on_the_page_where_it_began(cx: &mut TestAppContext) {
         session.end_search(cx);
         assert_eq!(session.page, Page::Later);
         assert!(session.mail.query.is_empty());
+    });
+}
+
+/// The Messenger shows no words of a search, so its chats are all there.
+#[gpui::test]
+fn the_messenger_is_not_narrowed_by_an_old_search(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    session.update(cx, |session, cx| {
+        session.show_results("nothing has this", cx)
+    });
+    cx.run_until_parked();
+    session.update(cx, |session, cx| session.set_mode(MailMode::Messenger, cx));
+    cx.run_until_parked();
+    session.read_with(cx, |session, _| {
+        assert!(!session.is_search());
+        assert!(!session.mail.chats.is_empty());
     });
 }
 

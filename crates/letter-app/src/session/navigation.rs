@@ -75,6 +75,10 @@ impl Session {
                 },
                 cx,
             );
+        } else {
+            // The chats show no words of a search, so it must not narrow them.
+            self.mail.query.clear();
+            self.mail.before_search = None;
         }
         self.reload(cx);
         self.show(Page::Mail, cx);
