@@ -30,7 +30,7 @@ It reads all your mailboxes and puts first what needs an answer or an action, wi
 <p>Which Mac? Apple menu, <b>About This Mac</b>: the line <b>Chip</b> says Apple M…, or <b>Processor</b> says Intel.<br>
 <a href="#download"><b>What to press after the download</b></a></p>
 
-[How&nbsp;it&nbsp;works](#how-it-works) · [Download](#download) · [Features](#features) · [Quick&nbsp;start](#quick-start) · [Usage](#usage) · [Configuration](#configuration)<br>
+[Website](https://redstone-md.github.io/letter/) · [How&nbsp;it&nbsp;works](#how-it-works) · [Download](#download) · [Features](#features) · [Quick&nbsp;start](#quick-start) · [Usage](#usage) · [Configuration](#configuration)<br>
 [Privacy](#privacy) · [Project&nbsp;structure](#project-structure) · [Documentation](#documentation) · [Contributing](#contributing) · [License](#license)
 
 </div>
@@ -249,6 +249,7 @@ crates/
 └── letter-core/      # paths and files
 examples/modules/     # a module to copy
 packaging/            # packages for all systems and their tests
+site/                 # website, built with volt.rs
 ```
 
 ## Documentation

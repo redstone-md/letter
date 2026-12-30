@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- A [website](https://redstone-md.github.io/letter/) in English and Russian.
+
 ## [0.0.1] - 2026-12-30
 
 The first release: an early version for people who want to try Letter. The programs have no
