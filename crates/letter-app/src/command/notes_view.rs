@@ -2,7 +2,7 @@
 //! what is typed, and what the search made of it.
 
 use gpui::{Context, Div, div, prelude::*};
-use letter_mail::{QueryError, QueryErrorKind};
+use letter_mail::{QueryError, QueryErrorKind, SearchResults};
 use rust_i18n::t;
 
 use super::{
@@ -17,6 +17,9 @@ use crate::shared::{
     plural::plural,
     ui::{Button, TypeScale, dp},
 };
+
+/// More buttons would not fit beside the sentence.
+const OFFERED: usize = 3;
 
 impl CommandField {
     pub(super) fn error_line(
@@ -82,6 +85,22 @@ impl CommandField {
         )
     }
 
+    /// The way to the mail with one of the words, for each of them.
+    fn each_apart(&self, text: &str, results: &SearchResults, cx: &Context<Self>) -> Vec<Button> {
+        let words = results.apart.iter().take(OFFERED).enumerate();
+        words
+            .map(|(at, word)| {
+                let accounts = &self.session.read(cx).accounts;
+                let alone = with_words(text, std::slice::from_ref(word), accounts);
+                Button::new(("apart", at), t!("command.only", word = word))
+                    .small()
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.set_text(&alone, window, cx);
+                    }))
+            })
+            .collect()
+    }
+
     /// What the search did otherwise than it was told, and what would help.
     pub(super) fn notes(&self, text: &str, cx: &Context<Self>) -> Vec<Div> {
         let palette = Palette::of(cx);
@@ -112,16 +131,28 @@ impl CommandField {
                 .on_click(cx.listener(move |this, _, window, cx| this.set_text(&text, window, cx)))
         };
         let mut notes = Vec::new();
+        if !results.apart.is_empty() {
+            notes.push(
+                line(t!("command.apart").into_owned()).children(self.each_apart(text, results, cx)),
+            );
+        }
         for word in &results.corrected {
             let instead = word.instead.join(", ");
-            let words = t!("command.corrected", word = word.word, instead = instead);
+            let words = match word.is_known {
+                true => t!("command.searched_too", word = word.word, instead = instead),
+                false => t!("command.corrected", word = word.word, instead = instead),
+            };
             notes.push(line(words.into_owned()));
         }
         if !results.left_out.is_empty() {
             let words = t!("command.left_out", words = results.left_out.join(" "));
             notes.push(line(words.into_owned()));
         }
-        if results.total == 0 && found.beyond.mails.is_empty() && !self.is_searching {
+        if results.total == 0
+            && results.apart.is_empty()
+            && found.beyond.mails.is_empty()
+            && !self.is_searching
+        {
             notes.push(line(nothing_words(results)));
         }
         if let Some(words) = &results.other_layout {

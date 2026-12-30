@@ -70,6 +70,9 @@ command:
   other_layout: "Did you mean “%{words}”?"
   use: "Search that"
   corrected: "“%{word}” is nowhere; searched: %{instead}."
+  apart: "No mail has all of these words together."
+  only: "Only “%{word}”"
+  searched_too: "Instead of “%{word}”, this was searched too: %{instead}."
   left_out: "Not searched, too many words: %{words}."
   failed: "The search failed: %{reason}"
   error:

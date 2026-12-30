@@ -22,9 +22,12 @@ pub struct SearchResults {
     /// Files whose names have every word, the newest first. Without a word,
     /// the files of the page when the query asks for files or pictures.
     pub files: Vec<FoundFile>,
-    /// Words that were found nowhere as they were typed, and what was searched
-    /// in their place.
+    /// Words that found nothing as they were typed, and what was searched in
+    /// their place.
     pub corrected: Vec<Correction>,
+    /// Mail has each of these words, but none has all of them. Empty for any
+    /// other answer.
+    pub apart: Vec<String>,
     /// The words of the query as another keyboard layout would have written
     /// them. They find something and the query does not; it is for the user
     /// to take them.
@@ -55,6 +58,8 @@ pub struct Correction {
     pub word: String,
     /// The closest first, in lowercase and without accents.
     pub instead: Vec<String>,
+    /// Mail has the word, only not together with the others.
+    pub is_known: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

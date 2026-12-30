@@ -75,6 +75,9 @@ command:
   other_layout: "Может быть, «%{words}»?"
   use: "Искать это"
   corrected: "«%{word}» нигде не встречается, искали: %{instead}."
+  apart: "Нет письма, в котором все эти слова стоят вместе."
+  only: "Только «%{word}»"
+  searched_too: "Вместо «%{word}» искали и так: %{instead}."
   left_out: "Слишком много слов, не искали: %{words}."
   failed: "Поиск не удался: %{reason}"
   error:

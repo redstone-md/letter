@@ -98,6 +98,7 @@ impl MailStore {
         let mut found = search.all(&plan)?;
         if found.ids.is_empty() {
             results.other_layout = search.other_layout()?;
+            results.apart = search.words_apart()?;
             if results.other_layout.is_none()
                 && let Some(repaired) = search.repaired(&plan)?
             {
