@@ -55,6 +55,7 @@ fn plain_key(value: &ReasonValue) -> &'static str {
         ReasonValue::AwaitedAnswer => "reason.awaited",
         ReasonValue::AutomaticAnswer => "reason.automatic",
         ReasonValue::AsksQuestion => "reason.asks",
+        ReasonValue::AsksFor => "reason.asks_for",
         ReasonValue::NeverSentBefore => "reason.new_text",
         ReasonValue::Invitation(_) => "reason.invitation",
         ReasonValue::InvitationCancelled => "reason.cancelled",

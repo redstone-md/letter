@@ -11,9 +11,10 @@ use super::{
 
 /// The kind of the lines that hold a `Reason`.
 pub const REASON: &str = "reason";
+/// The kind of the line that holds an `UnclearGroup`.
+pub const GROUP: &str = "group";
 const FINDING: &str = "finding";
 const FACTS: &str = "facts";
-const GROUP: &str = "group";
 const GATE: &str = "gate";
 
 /// An analysis as it is read back from `mail.db`.

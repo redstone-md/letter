@@ -3,7 +3,7 @@
 use gpui::{AnyElement, App, Context, Div, Entity, StyleRefinement, Window, div, prelude::*};
 use rust_i18n::t;
 
-use super::{super::links::TextLink, FirstLookPage};
+use super::{super::links::TextLink, FirstLookPage, lines::is_reading};
 use crate::{
     session::{FirstLook, Session},
     shared::{
@@ -84,7 +84,8 @@ impl FirstLookPage {
             .pt(dp(8.))
             .overflow_hidden();
         let is_known = session.attention.is_read;
-        if !is_known || is_empty && !session.health.is_everything_read() {
+        let may_come = is_reading(session) || !session.health.is_everything_read();
+        if !is_known || is_empty && may_come {
             // Nothing is known of old mail yet.
             return area;
         }

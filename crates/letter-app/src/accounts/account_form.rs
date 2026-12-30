@@ -165,8 +165,13 @@ impl AccountForm {
         self.is_checking = true;
         let form = cx.entity();
         self.session.update(cx, |session, cx| {
-            session.add_account(account, password, cx, move |saved, cx| {
-                form.update(cx, |form, cx| form.finish(saved, cx));
+            session.dismiss_notice(cx);
+            session.add_account(account, password, cx, move |outcome, cx| {
+                form.update(cx, |form, cx| {
+                    // What was guessed from the address may be wrong.
+                    form.shows_servers |= matches!(outcome, Err(refusal) if !refusal.is_login);
+                    form.finish(*outcome == Ok(true), cx);
+                });
             });
         });
         cx.notify();

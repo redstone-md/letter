@@ -45,6 +45,7 @@ actions!(
     [
         OpenCommand,
         ShowKeys,
+        Quit,
         CopyFact,
         Close,
         NextLine,
@@ -63,6 +64,7 @@ impl Area for CommandArea {
         cx.bind_keys([
             KeyBinding::new(main_key!("k"), OpenCommand, window),
             KeyBinding::new("f1", ShowKeys, window),
+            KeyBinding::new(main_key!("q"), Quit, window),
             KeyBinding::new("escape", Close, Some("CommandField")),
             KeyBinding::new("escape", Close, Some("Keys")),
             KeyBinding::new("down", NextLine, field),
@@ -75,6 +77,7 @@ impl Area for CommandArea {
     fn listen(&self, root: Div, cx: &mut Context<Workspace>) -> Div {
         let root = Workspace::on::<OpenCommand>(root, |it, cx| it.open_command("", cx), cx);
         let root = Workspace::on::<ShowKeys>(root, |it, cx| it.ask_for(Ask::Keys, cx), cx);
+        let root = Workspace::on::<Quit>(root, Session::quit, cx);
         Workspace::on::<CopyFact>(root, Session::copy_fact, cx)
     }
 

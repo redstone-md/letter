@@ -5,10 +5,11 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use super::{
     affected::{self, Comparison, Watch},
-    columns::{Json, PartyName, Time},
+    columns::{PartyName, Time},
     figures,
     names::Names,
     organisations::Organisations,
+    prints::Prints,
 };
 use crate::error::WorkError;
 
@@ -40,7 +41,7 @@ impl Observations<'_> {
         } else {
             watches.extend(self.sender_watches(seen)?);
             if self.adds_texts(known.as_ref(), &seen.prints) {
-                texts = self.save_texts(&seen.prints)?;
+                texts = Prints(self.0).save(&seen.prints)?;
                 watches.extend(texts.iter().map(|(id, _)| Watch::FirstOfText(*id)));
             }
         }
@@ -211,49 +212,6 @@ impl Observations<'_> {
             hop.as_deref(),
             seen.is_infrastructure,
         ))
-    }
-
-    /// The text ids with their completeness. The sentences stand apart from
-    /// the rest of a print, because as JSON they are three times as large. A
-    /// print of an earlier program lacks the name of the sender and what was
-    /// added since, so the same text of today takes its place.
-    fn save_texts(&self, prints: &[TextPrint]) -> Result<Vec<(i64, bool)>, WorkError> {
-        let names = Names(self.0);
-        let mut texts = Vec::new();
-        for print in prints {
-            let sentences: Vec<u8> = print
-                .sentences
-                .iter()
-                .flat_map(|sentence| sentence.to_le_bytes())
-                .collect();
-            let rest = TextPrint {
-                sentences: Vec::new(),
-                ..print.clone()
-            };
-            self.0
-                .prepare_cached(
-                    "INSERT INTO texts(key, origin, party, print, sentences)
-                     VALUES(?1, ?2, ?3, ?4, ?5)
-                     ON CONFLICT(key) DO UPDATE SET
-                         print = excluded.print, sentences = excluded.sentences
-                     WHERE COALESCE(json_extract(excluded.print, '$.is_complete'), 0)
-                         + (json_extract(print, '$.sender_name') IS NULL)
-                         > COALESCE(json_extract(print, '$.is_complete'), 0)",
-                )?
-                .execute(params![
-                    print.key.0,
-                    names.find_or_add(&PartyName::text(&print.party))?,
-                    names.find_or_add(&names.owner(&print.party)?)?,
-                    Json(rest),
-                    sentences,
-                ])?;
-            let id = self
-                .0
-                .prepare_cached("SELECT id FROM texts WHERE key = ?1")?
-                .query_row([&print.key.0], |row| row.get(0))?;
-            texts.push((id, print.is_complete));
-        }
-        Ok(texts)
     }
 
     /// Every address the user wrote to and the domains above it, so that "I

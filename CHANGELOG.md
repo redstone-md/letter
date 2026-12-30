@@ -202,5 +202,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Updates, once a release has an address: Letter asks for a newer version only when you
   allow it, says whom, and believes only signed releases. You install the file yourself.
 - Now warns when a mailbox is nearly full, and Accounts says how full from 90 percent on.
+- The first hour is calmer. Old mail is judged again when the history of its senders is known,
+  so less of it stays in Unclear. One alert tells of it at the end, and only a case that
+  ends within hours rings before. Many reminders of one moment are one.
+- Reasons name a request as a request, and leave out the imprint of a mail and subjects that a
+  sender repeats. What a newsletter tells everybody opens no case. A reply that names no mail
+  joins the open case of its title.
+- The numbers of the first look, its badge and Unclear agree. Errors while a mailbox is added
+  are in your language and open the server fields. Ctrl+Q quits.
+- Letter needs less memory at rest: word lists and search patterns are given back.
 - Prepared, and not in the window yet: people from vCard files, the text of PDF files for
   search, and saved searches.

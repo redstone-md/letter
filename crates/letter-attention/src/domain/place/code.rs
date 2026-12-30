@@ -2,13 +2,14 @@
 
 use std::{collections::BTreeSet, sync::LazyLock};
 
-use regex::{Regex, RegexBuilder};
-
-use crate::domain::demand::{CodeWords, Packs};
+use crate::domain::{
+    demand::{CodeWords, Packs},
+    expression::Expression,
+};
 
 /// "Your sign-in code is 482913", "Код подтверждения: 4829": the number stands
 /// directly behind the words that name it.
-static NAMED: LazyLock<Regex> = LazyLock::new(|| {
+static NAMED: LazyLock<Expression> = LazyLock::new(|| {
     let (auth, code) = (sign_in(), any(|words| &words.code));
     let (whole, your) = (any(|words| &words.whole), any(|words| &words.your));
     let is = any(|words| &words.is);
@@ -18,7 +19,7 @@ static NAMED: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 /// "482913 is your verification code".
-static LEADING: LazyLock<Regex> = LazyLock::new(|| {
+static LEADING: LazyLock<Expression> = LazyLock::new(|| {
     let (is, your) = (any(|words| &words.is), any(|words| &words.your));
     let (whole, code) = (any(|words| &words.whole), any(|words| &words.code));
     compile(&format!(
@@ -28,28 +29,28 @@ static LEADING: LazyLock<Regex> = LazyLock::new(|| {
 
 const NUMBER: &str = r"\b(?P<number>\d{4,8}|\d{3}[ -]\d{3})\b";
 
-static ANY_NUMBER: LazyLock<Regex> = LazyLock::new(|| compile(NUMBER));
+static ANY_NUMBER: LazyLock<Expression> = LazyLock::new(|| compile(NUMBER));
 
 /// Every code is named by one of these words. The long patterns are slow with
 /// the words of all languages, so they read only a text that has one.
-static ANY_NAME: LazyLock<Regex> = LazyLock::new(|| {
+static ANY_NAME: LazyLock<Expression> = LazyLock::new(|| {
     let (code, whole) = (any(|words| &words.code), any(|words| &words.whole));
     compile(&format!("{code}|{whole}"))
 });
 
 /// The number is a price, an amount or something else that is counted.
-pub(super) static COUNTED: LazyLock<Regex> = LazyLock::new(|| {
+pub(super) static COUNTED: LazyLock<Expression> = LazyLock::new(|| {
     compile(
         r"^(?:[.,]\d|\s*(?:%|€|\$|£|₽|₴|₺|kč|czk|eur|usd|gbp|chf|руб|rub|грн|uah|zł|pln|kr\b|sek|dkk|nok|isk|huf|ft\b|ron\b|lei\b|bgn|лв|rsd|din\b|дин|mkd|ден\b|all\b|lekë|try\b|tl\b|byn|bod|бал|point))",
     )
 });
 
 /// Codes that belong to a parcel, an article or a place.
-pub(super) static OTHER_CODE: LazyLock<Regex> =
+pub(super) static OTHER_CODE: LazyLock<Expression> =
     LazyLock::new(|| compile(&format!(r"\b{}\b", any(|words| &words.other))));
 
 /// The parcel waits in a locker, and so does its code for some days.
-static PICKUP: LazyLock<Regex> =
+static PICKUP: LazyLock<Expression> =
     LazyLock::new(|| compile(&format!(r"\b{}\b", any(|words| &words.pickup))));
 
 /// So far before a code the place may be named: "It waits in locker 12 until
@@ -87,11 +88,9 @@ pub(super) fn any(of: fn(&CodeWords) -> &Vec<String>) -> String {
 /// have many. Beyond this size they are found anew.
 const STATES: usize = 256 * 1024;
 
-pub(super) fn compile(pattern: &str) -> Regex {
+pub(super) fn compile(pattern: &str) -> Expression {
     let pattern = format!("(?i){pattern}");
-    let mut builder = RegexBuilder::new(&pattern);
-    builder.dfa_size_limit(STATES);
-    builder.build().expect("constant pattern")
+    Expression::with_room(&pattern, STATES).expect("constant pattern")
 }
 
 /// Most mail holds no such number and needs no closer look.
@@ -132,7 +131,7 @@ fn waits_at_a_place(text: &str, code: usize) -> bool {
     PICKUP.is_match(&text[from..code])
 }
 
-static AUTHORISES: LazyLock<Regex> = LazyLock::new(|| compile(&sign_in()));
+static AUTHORISES: LazyLock<Expression> = LazyLock::new(|| compile(&sign_in()));
 
 pub(crate) fn is_year(number: &str) -> bool {
     number.len() == 4 && (number.starts_with("19") || number.starts_with("20"))

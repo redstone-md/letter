@@ -4,7 +4,7 @@ use letter_core::{Gap, Place};
 
 use super::{
     Decided, alert,
-    context::{Context, fact},
+    context::{Context, asking, fact},
     decisions,
     grouping::group,
     kind, newsletter,
@@ -253,9 +253,7 @@ fn not_understood(context: &Context) -> Vec<Reason> {
         reasons.push(fact(Rule::NotUnderstood, value));
     }
     if let Some(question) = context.question() {
-        let mut asks = fact(Rule::NotUnderstood, ReasonValue::AsksQuestion);
-        asks.source = Some(question.source);
-        reasons.push(asks);
+        reasons.push(asking(Rule::NotUnderstood, question));
     }
     if let Some(notable) = newsletter::notable(context) {
         reasons.push(context.quoted(Rule::NotUnderstood, notable.source));

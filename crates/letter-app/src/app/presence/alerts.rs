@@ -9,6 +9,7 @@ use super::{
     plan::{Ending, Occasion, Pace, Plan},
     telling::by_case,
 };
+use crate::app::triage::UNSETTLED;
 
 /// Between two notifications that tell of many alerts.
 const COLLECTED: TimeDelta = TimeDelta::minutes(10);
@@ -19,6 +20,9 @@ const RIPE: TimeDelta = TimeDelta::seconds(9 * 60 + 30);
 const REPEATED: TimeDelta = TimeDelta::minutes(10);
 /// Alerts at once within an hour; more are told together.
 const MOST: usize = 5;
+/// While a mailbox is read for the first time, only what ends within this time
+/// is told. The rest is one notification when the reading is over.
+const PRESSING: TimeDelta = TimeDelta::hours(6);
 /// What ends so soon after the quiet hours cannot wait for them.
 const MORNING: TimeDelta = TimeDelta::hours(1);
 
@@ -127,6 +131,11 @@ impl Look {
         let (held, fresh): (Vec<_>, Vec<_>) = due
             .into_iter()
             .partition(|alert| self.since(alert) < fresh_since);
+        let is_first_reading = self.signals.contains_key(UNSETTLED);
+        let held: Vec<_> = held
+            .into_iter()
+            .filter(|alert| !is_first_reading || self.ends_soon(alert))
+            .collect();
         self.plan_held(&held, plan);
 
         let (urgent, collected): (Vec<_>, Vec<_>) =
@@ -155,6 +164,12 @@ impl Look {
         if is_time {
             plan.signals.push(self.tell_with_age(held, pace));
         }
+    }
+
+    fn ends_soon(&self, alert: &Alert) -> bool {
+        let case = alert.request.case.and_then(|id| self.case(id));
+        let due = case.and_then(|case| case.content.due.as_ref()?.at);
+        due.is_some_and(|at| at > self.now() && at <= self.now() + PRESSING)
     }
 
     fn is_ripe(&self, alert: &Alert) -> bool {

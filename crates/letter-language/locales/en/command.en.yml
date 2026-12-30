@@ -172,6 +172,7 @@ command:
     synchronize: "Fetch mail"
     sidebar: "Fold the sidebar"
     keys: "Show the keys"
+    quit: "Quit Letter"
     settings: "Settings"
   terms:
     unsubscribe: "newsletter leave stop list"
@@ -208,6 +209,7 @@ command:
     synchronize: "refresh sync reload receive"
     sidebar: "panel hide"
     keys: "help shortcuts hotkeys"
+    quit: "exit close end"
     now: "start home"
     mail: "inbox list"
     messenger: "chat chats"

@@ -106,6 +106,8 @@ pub enum ReasonValue {
     /// "received, no answer yet"
     AutomaticAnswer,
     AsksQuestion,
+    /// It asks the user to do or to send something.
+    AsksFor,
     TimesWritten(u32),
     NeverSentBefore,
     /// "You have not decided about this text, 3rd time."

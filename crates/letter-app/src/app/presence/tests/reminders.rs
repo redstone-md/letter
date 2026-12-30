@@ -104,3 +104,20 @@ fn a_clock_that_was_far_ahead_silences_nothing() {
     let told = reminders(&mut computer, "2 10:05", "2 21:00");
     assert_eq!(told.len(), 2, "{:?}", times(&told));
 }
+
+#[test]
+fn many_cases_with_one_moment_are_one_reminder_and_old_losses_none() {
+    let mut computer = Computer::new();
+    for number in 0..40 {
+        computer.open_case(number, at("2 08:50"), ticket(None));
+    }
+    for number in 40..60 {
+        computer.open_case(number, at("2 08:50") - TimeDelta::days(90), ticket(None));
+    }
+    let told = reminders(&mut computer, "2 09:00", "2 21:00");
+    assert_eq!(times(&told), [at("2 13:00")]);
+    let Said::Several { lines, .. } = &told[0].1.said else {
+        panic!("many are told together");
+    };
+    assert_eq!(lines.len(), 40);
+}

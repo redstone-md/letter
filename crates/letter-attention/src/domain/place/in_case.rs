@@ -144,7 +144,7 @@ fn may_join(context: &Context, joined: &Joined) -> bool {
     match joined.tie {
         Tie::Member | Tie::Copy => true,
         Tie::Thread => !context.is_contradicted(),
-        Tie::Number | Tie::Person => context.is_proven(),
+        Tie::Number | Tie::Person | Tie::Title => context.is_proven(),
         Tie::Invitation => {
             context.is_proven() && joined.case.content.party == context.facts.sender.party
         }

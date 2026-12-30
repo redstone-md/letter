@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use letter_attention::{Ledger, REASON, Reason, ReasonValue, registrable_or_self};
+use letter_attention::{Ledger, REASON, Reason, ReasonValue, is_service, registrable_or_self};
 use letter_core::{MailKind, Place};
 use letter_mail::{FolderRole, MailChange, MailOutline, MailOutlines, MailStore, MessageId};
 use letter_work::WorkStore;
@@ -126,7 +126,7 @@ impl Sorter<'_> {
             };
             let sort = match guard {
                 Some(guard) => Sort::Leaves(guard),
-                None => Sort::Takes(group(mail)),
+                None => Sort::Takes(self.group(mail)),
             };
             let (line, senders) = lines.entry(sort).or_insert_with(|| {
                 let line = PlanLine {
@@ -214,6 +214,30 @@ impl Sorter<'_> {
             _ => None,
         }
     }
+
+    fn group(&self, mail: &MailOutline) -> Group {
+        if mail.is_outgoing {
+            return Group::Own;
+        }
+        if is_bulk(mail) {
+            return Group::Bulk;
+        }
+        if mail.place == Place::Quiet {
+            return Group::Quiet;
+        }
+        match mail.kind {
+            Some(MailKind::Infrastructure) => Group::Notices,
+            Some(MailKind::Money | MailKind::Travel) => Group::Money,
+            Some(MailKind::Security) => Group::Security,
+            Some(MailKind::Person) if !self.is_from_service(mail) => Group::People,
+            _ => Group::Rest,
+        }
+    }
+
+    fn is_from_service(&self, mail: &MailOutline) -> bool {
+        let sender = self.outlines.senders.get(mail.sender);
+        sender.is_some_and(is_service)
+    }
 }
 
 fn is_bulk(mail: &MailOutline) -> bool {
@@ -221,23 +245,4 @@ fn is_bulk(mail: &MailOutline) -> bool {
         mail.kind,
         Some(MailKind::Newsletter | MailKind::Advert | MailKind::Social)
     )
-}
-
-fn group(mail: &MailOutline) -> Group {
-    if mail.is_outgoing {
-        return Group::Own;
-    }
-    if is_bulk(mail) {
-        return Group::Bulk;
-    }
-    if mail.place == Place::Quiet {
-        return Group::Quiet;
-    }
-    match mail.kind {
-        Some(MailKind::Infrastructure) => Group::Notices,
-        Some(MailKind::Money | MailKind::Travel) => Group::Money,
-        Some(MailKind::Security) => Group::Security,
-        Some(MailKind::Person) => Group::People,
-        _ => Group::Rest,
-    }
 }

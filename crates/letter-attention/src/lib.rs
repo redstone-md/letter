@@ -28,6 +28,8 @@ pub use domain::{
     answer_wait::{USUAL_WAIT, morning_after, wait_after_sending},
     organisation::registrable_or_self,
     place::code::one_time_code,
+    rest,
+    role::is_service,
     second_opinion::{DamagedNumbers, SmallReader, sentences_seen},
     sender::{SenderCheck, last_hop},
 };
@@ -50,7 +52,7 @@ pub use model::{
     placement::{Placement, UnclearGroup},
     proposal::{Example, Hindrance, ProposedSentence, ProposedText, QuietProposal, StaysVisible},
     reason::{Reason, ReasonValue, Rule},
-    records::{REASON, StoredAnalysis, read_records, write_records},
+    records::{GROUP, REASON, StoredAnalysis, read_records, write_records},
     returns::{NewReturn, Return, ReturnId, ReturnItem},
     sender::{Proof, Relation, Standing},
     text::{TextKey, TextPrint, Unit},

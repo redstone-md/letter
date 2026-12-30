@@ -139,7 +139,7 @@ impl UnclearRow {
     /// a sender that matters.
     pub(super) fn says_something_new(&self) -> bool {
         self.reasons.iter().any(|reason| match reason.value {
-            ReasonValue::AsksQuestion | ReasonValue::Quote(_) => true,
+            ReasonValue::AsksQuestion | ReasonValue::AsksFor | ReasonValue::Quote(_) => true,
             ReasonValue::NeverSentBefore => reason.rule == Rule::NewText,
             _ => false,
         })

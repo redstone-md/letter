@@ -31,6 +31,7 @@ mod reach;
 mod relearning;
 mod repair;
 mod resting;
+mod settling;
 mod stalled;
 #[cfg(test)]
 mod tests;
@@ -53,6 +54,7 @@ pub use quieting::{
     Agreement, Consent, Glance, READING, Rehearsal, RehearsedMail, RehearsedText, Rehearser, Role,
     Tried, WINDOW, Why, kept_target,
 };
+pub use settling::UNSETTLED;
 pub use stalled::Unexamined;
 
 use self::{

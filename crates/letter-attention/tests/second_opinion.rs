@@ -131,3 +131,19 @@ fn it_survives_hostile_text_and_damaged_numbers() {
         assert!(SmallReader::from_bytes(bytes).is_err());
     }
 }
+
+#[test]
+fn it_quotes_no_imprint_and_reads_the_same_after_a_rest() {
+    let text = "The cellar is under water.\n\n(c) Staynest B.V.";
+    let before = look("", text);
+    letter_attention::rest();
+    assert_eq!(look("", text), before);
+    assert_eq!(before.source.start, 0, "{before:?}");
+    assert!(
+        SmallReader::new()
+            .look(&mail("", "\u{a9} 2026 Staynest"), &[])
+            .is_none()
+    );
+    let behind = "\u{a9} Staynest. The cellar is under water.";
+    assert_ne!(look("", behind).source.start, 0, "it hides nothing");
+}

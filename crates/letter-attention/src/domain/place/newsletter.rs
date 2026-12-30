@@ -2,7 +2,9 @@
 
 use std::collections::HashSet;
 
-use super::context::Context;
+use letter_core::TextPart;
+
+use super::{context::Context, reader::speaks_to};
 use crate::{
     domain::{
         habit::{Habit, Manner},
@@ -112,6 +114,31 @@ pub(crate) fn ends_something(context: &Context) -> bool {
         && context.deadlines().any(|(deadline, _)| {
             deadline.basis == DeadlineBasis::Ends && names_address(&deadline.quote.text)
         })
+}
+
+/// "A court stopped the new car park" and "Final reminder: your lesson is
+/// waiting" name nothing of the user, so they open no case. Such mail stays in
+/// sight. Every other loss in it counts, and so does a court that writes to
+/// whoever reads it. Where a language is known only in part, nobody can tell.
+pub(crate) fn is_told_to_all(context: &Context) -> bool {
+    // The heading above the text often says the subject once more.
+    let subject = &context.evidence.content.subject;
+    let is_title = |finding: &Finding| {
+        let words = context.sentence(finding).map(str::trim);
+        finding.source.part == TextPart::Subject
+            || words.is_some_and(|words| !words.is_empty() && subject.contains(words))
+    };
+    let is_general = |loss, finding: &Finding| match loss {
+        Loss::Legal => !context.sentence(finding).is_some_and(speaks_to),
+        Loss::Overdue => is_title(finding),
+        _ => false,
+    };
+    context.is_understood
+        && goes_to_many(context.evidence, context.facts)
+        && context.deadlines().next().is_none()
+        && context
+            .losses()
+            .all(|(loss, finding)| is_general(loss, finding))
 }
 
 /// Whether mail to many speaks of a loss. An offer always ends soon.

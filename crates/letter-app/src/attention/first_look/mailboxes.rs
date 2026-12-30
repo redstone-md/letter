@@ -7,7 +7,7 @@ use rust_i18n::t;
 
 use super::FirstLookPage;
 use crate::{
-    accounts::account_stamp,
+    accounts::{account_stamp, short_address},
     session::{Mailbox, Page, Session},
     shared::{
         dates::DateLabel,
@@ -66,7 +66,7 @@ impl FirstLookPage {
             });
         }))
         .children(account_stamp(session, &account.id, STAMP).map(Stamp::large))
-        .children(label(&account.address, palette))
+        .children(label(&short_address(account, &session.accounts), palette))
         .child(div().max_w_full().truncate().text_color(color).child(words))
     }
 
@@ -122,7 +122,8 @@ fn cell(id: String, sentence: String, palette: Palette) -> Stateful<Div> {
         .focus_visible(|style| style.shadow(inner_ring(palette.desk_focus)))
 }
 
-/// The name, and below it where: a cut name could be that of another mailbox.
+/// The name, and below it where. A whole domain would be cut in most cells, and
+/// a cut name could be that of another mailbox.
 fn label(address: &str, palette: Palette) -> [Div; 2] {
     let (name, domain) = address.split_once('@').unwrap_or((address, ""));
     let line = |text: &str| div().max_w_full().truncate().child(text.to_owned());

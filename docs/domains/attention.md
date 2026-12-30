@@ -51,6 +51,9 @@ The first step that has an answer wins.
    A text that it sends for the first time stays in Unclear unless it is a mere receipt.
 8. Everything else is Unclear.
 
+At the first reading mail is judged while the history is still short. When a mailbox is read,
+Letter judges once more what is unclear and what a better history can change.
+
 The result depends only on the message, your decisions, the version of the rules and the
 history as it was when the message arrived. So Letter can judge old mail again after an
 update, 90 days back.
@@ -77,6 +80,11 @@ update, 90 days back.
 - Capitals, red banners and "importance" headers have no weight.
 - A newsletter with urgent words opens no case by them alone. It stands in Unclear on one line
   with others like it.
+- What a newsletter tells everybody is no loss of yours: a court case that does not speak to
+  you, or a "final reminder" in the subject without a date in the mail. It stays in Unclear. This
+  holds for the four languages that Letter reads in full.
+- The imprint at the foot of a mail gives no reason, and neither does a subject that its
+  sender repeats.
 - Nor does it start a trouble whose end Letter waits for, unless it names something of yours or
   its sender reports ends of such troubles, as a monitor does.
 - "today" stands only where a mail of today speaks of a loss. The case of a trouble that did
@@ -139,6 +147,8 @@ If a server checks nobody, the route of earlier mail has to do, or
   it is over, and nothing else. "Will be closed if" and "closed: no answer received" close
   nothing. A case closed this way stays on Now, dimmed, until midnight.
 - **A new mail** in the thread or with the number brings a finished or put-away case back.
+- **A reply without a thread**, "Re: Checkout is down" from the person of the open case with
+  this title, joins that case. Some programs do not name the mail they answer.
 - **Later** ends at its moment, or when they answer. Automatic receipts and absence notes end
   no wait.
 - The first mail of a case with a ticket number, a thread or both is joined by later ones, also
@@ -183,6 +193,10 @@ ends it.
 
 - An alert at once that nobody opened is repeated one time, after ten minutes. More than five
   within an hour are told together.
+- While old mail is read for the first time, only a case that ends within six hours rings.
+  One alert tells of the others when the reading is over.
+- More than three reminders of one moment are one. A loss without a date that is older than a
+  day gets none: it stands on Now.
 - A case is reminded of at half and at 85 % of the time left, a loss without a date after four
   hours, an invitation 15 minutes before it begins. A reminder that would
   fall into the quiet hours comes before or after them, as long as that is in time.

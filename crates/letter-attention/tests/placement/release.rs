@@ -108,6 +108,16 @@ fn whatever_is_new_in_a_notice_is_news() {
     let texts = [USUAL, USUAL, USUAL, USUAL, shorter];
     assert_eq!(place(&texts), Place::Unclear, "a line is missing");
 
+    // The line differs each time, and three others lack it too.
+    let full: Vec<_> = (0..16).map(|at| with(names[at % 5].as_str())).collect();
+    let mut texts = [USUAL; 20];
+    texts
+        .iter_mut()
+        .skip(3)
+        .zip(&full)
+        .for_each(|(at, text)| *at = text);
+    assert_eq!(place(&texts), Place::Unclear, "it is seldom so short");
+
     let (cold, warm) = (with("Truhe ist kalt"), with("Truhe ist warm"));
     let mut texts = [cold.as_str(); 20];
     for at in [3, 7, 12, 19] {

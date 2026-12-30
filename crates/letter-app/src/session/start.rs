@@ -75,6 +75,16 @@ impl Start {
         self.days_before(Self::UNCLEAR)
     }
 
+    /// Whether mail beyond the rows that were looked at counts on Unclear. Old
+    /// losses and dates are looked at wherever they stand.
+    pub fn counts_unclear(self, group: Option<&UnclearGroup>, at: DateTime<Utc>) -> bool {
+        at >= self.unclear_from() || group.is_some_and(is_new_text) && at >= self.new_texts_from()
+    }
+
+    pub fn new_texts_from(self) -> DateTime<Utc> {
+        self.days_before(Self::NEW_TEXT)
+    }
+
     /// The same for mail on Unclear. A ticket whose sender is not proven stands
     /// there and nowhere else, so its date and number count as those of a case.
     pub fn keeps_unclear(
@@ -83,21 +93,12 @@ impl Start {
         at: DateTime<Utc>,
         is_unread: bool,
     ) -> bool {
-        if at >= self.unclear_from() {
+        let group = analysis.group.as_ref();
+        if self.counts_unclear(group, at) {
             return true;
         }
-        let is_new_text = match &analysis.group {
-            Some(
-                UnclearGroup::FirstSeen(Party::Organisation(_))
-                | UnclearGroup::Text(_)
-                | UnclearGroup::Unnoticed
-                | UnclearGroup::Doubted,
-            ) => true,
-            Some(UnclearGroup::UrgentBulk | UnclearGroup::BulkMail) => return false,
-            _ => false,
-        };
-        if is_new_text && at >= self.days_before(Self::NEW_TEXT) {
-            return true;
+        if let Some(UnclearGroup::UrgentBulk | UnclearGroup::BulkMail) = group {
+            return false;
         }
         let mut rules = analysis.reasons.iter().map(|reason| reason.rule);
         let is_demand =
@@ -111,6 +112,16 @@ impl Start {
                 })
         })
     }
+}
+
+fn is_new_text(group: &UnclearGroup) -> bool {
+    matches!(
+        group,
+        UnclearGroup::FirstSeen(Party::Organisation(_))
+            | UnclearGroup::Text(_)
+            | UnclearGroup::Unnoticed
+            | UnclearGroup::Doubted
+    )
 }
 
 /// What the words of a mail say. A loss counts only if a rule found it.

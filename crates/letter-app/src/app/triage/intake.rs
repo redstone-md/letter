@@ -20,7 +20,7 @@ use letter_work::WorkStore;
 
 use super::{
     affected::Affected, comeback::Comeback, evidence::EvidenceMaker, kept::Keeper,
-    stalled::Stalled, troubles::Troubles,
+    settling::Settling, stalled::Stalled, troubles::Troubles,
 };
 
 /// The limit of alerts looks back so far.
@@ -103,6 +103,13 @@ impl TriageIntake {
             Origin::New => self.affected.add_pressing(keys),
             Origin::History => self.affected.hold(keys),
             Origin::Again => self.affected.add(keys),
+        }
+    }
+
+    fn settling(&self) -> Settling<'_> {
+        Settling {
+            work: &self.work,
+            affected: &self.affected,
         }
     }
 
@@ -199,6 +206,7 @@ impl Intake for TriageIntake {
         let now = Utc::now();
         let evidence = self.evidence.of(message)?;
         let facts = self.triage.read(&evidence)?;
+        self.settling().take_back(&message.key, origin)?;
         let mut placement = self.triage.place(&evidence, &facts)?;
         if is_own_draft(message, &evidence) {
             // Nobody has got it: it answers nothing and ends no case.
@@ -213,6 +221,8 @@ impl Intake for TriageIntake {
             .work
             .record(&self.triage.observation(&evidence, &facts))?;
         self.touch(seen.affected, origin);
+        self.settling()
+            .note(&message.key, placement.place, origin)?;
         self.change_cases(&evidence, &placement, now)?;
         self.troubles.heard(&evidence, &facts, now)?;
         self.learn_people(message, &evidence, now);
