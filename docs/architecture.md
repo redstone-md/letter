@@ -72,6 +72,8 @@ src/
 ├── entrance.rs # the command line of letter and letter-cli
 ├── areas/      # what an area may bring: page, keys, settings, state
 ├── session/    # Session, the state every view observes, and its operations
+│   ├── data/   # export, import, copies, going back
+│   └── writing/ # planned letters, saved replies, newsletters, meetings
 ├── workspace/  # window layout, folder and account tree, shortcuts, notices
 ├── attention/  # Now, Unclear, Later, the reasons and the sheets
 ├── mail/       # message list, reader, composer, module actions
@@ -93,6 +95,10 @@ moves and one of drafts for each account, and one for the outbox. They sleep
 until the next moment they were given or until they are called. `Dispatch` is
 made by the program that holds `letter.lock`, so no letter goes out twice. The
 demo has a `LocalPost`, which files letters without a server.
+
+`ReplyBook` holds the saved replies, and `Backup` writes the copies into a folder of the
+user. Both share it, because an export carries the replies too. After an import or after
+going back to a copy, the session reads the replies, the newsletters and the outbox again.
 
 `MailGateway` fetches the source of a mail and puts a lost one back.
 

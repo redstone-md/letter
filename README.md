@@ -41,9 +41,10 @@ chats, and plug-and-play modules, including AI, add more.
 - **A dry run:** `letter dry-run` tries the rules on your real mail and writes a report. It only reads.
 - **Two views of one mailbox:** folders and threads, or a chat per person.
 - **Many mails at once:** a plan shows how many, whose and what stays because it may need you. A journal of a year takes acts back for 30 days.
-- **One field for everything:** Ctrl+K finds mail, files, people and commands, on any keyboard layout and despite typing mistakes.
+- **One field for everything:** Ctrl+K finds mail, files, people and commands, on any keyboard layout and despite typing mistakes. When it is not here, it asks the mail servers.
 - **All accounts together:** one inbox for every mailbox, or one at a time.
 - **HTML mail as designed:** drawn without a browser, scripts or tracking.
+- **Letters that fit the day:** send one later, start from a saved reply, answer an invitation, or leave a newsletter with one key.
 - **Attachments:** open, save and send files, or drop them on a letter or a chat.
 - **Smooth everywhere:** lists, pages and the wheel move with springs; one switch turns the motion off.
 - **A spam filter of your own:** it learns locally from what you do with mail.
