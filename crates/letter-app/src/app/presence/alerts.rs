@@ -10,8 +10,11 @@ use super::{
     telling::by_case,
 };
 
-/// Alerts that are not urgent wait this long for others.
+/// Between two notifications that tell of many alerts.
 const COLLECTED: TimeDelta = TimeDelta::minutes(10);
+/// Alerts that are not urgent wait this long for others. The clock is looked at
+/// every 30 seconds, and nobody shall wait for more than ten minutes.
+const RIPE: TimeDelta = TimeDelta::seconds(9 * 60 + 30);
 /// An alert that nobody answered is told once more.
 const REPEATED: TimeDelta = TimeDelta::minutes(10);
 /// Alerts at once within an hour; more are told together.
@@ -155,7 +158,7 @@ impl Look {
     }
 
     fn is_ripe(&self, alert: &Alert) -> bool {
-        alert.requested_at + COLLECTED <= self.now()
+        alert.requested_at + RIPE <= self.now()
     }
 
     fn may_bundle(&self) -> bool {

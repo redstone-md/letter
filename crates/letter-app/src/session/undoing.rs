@@ -1,15 +1,18 @@
 //! Taking back what was just done.
 
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use gpui::Context;
 use rust_i18n::t;
 
 use super::{Offer, Session, WayBack};
-use crate::workspace::Words;
+use crate::{bulk::LARGE, shared::plural::plural, workspace::Words};
 
 /// More mails than one word can open.
 const OPENINGS: usize = 20;
+
+/// The longest that mails are said to be on their way back.
+const RETURN_TIME: Duration = Duration::from_secs(600);
 
 /// Takes one action back. False when there is nothing left of it, because it
 /// failed; then the one before it is meant.
@@ -54,10 +57,12 @@ impl Session {
         acts(self, cx);
         let joined = self.actions.steps.end();
         self.keep_way_back(move |session, cx| {
+            let count = joined.len();
             let steps = joined.into_iter().rev().map(|step| step(session, cx));
             // Every step is taken, whatever came of the others.
             let is_undone = steps.filter(|is_undone| *is_undone).count() > 0;
             if is_undone {
+                session.begin_return(count, cx);
                 session.say_when_undone(undone, cx);
             }
             is_undone
@@ -71,6 +76,7 @@ impl Session {
             |_| Ok(()),
             cx,
             |session, _, cx| {
+                session.end_return(cx);
                 if session.notice.as_ref().is_none_or(|it| !it.is_error) {
                     session.inform(words, cx);
                 }
@@ -78,8 +84,24 @@ impl Session {
         );
     }
 
+    /// Says that so many mails are being brought back, when it takes a while.
+    pub(super) fn begin_return(&mut self, count: usize, cx: &mut Context<Self>) {
+        if u32::try_from(count).is_ok_and(|count| count < LARGE) {
+            return;
+        }
+        let words = plural("bulk.bringing_back", count as u64);
+        self.actions.returning = Some(words.clone());
+        self.announce(words, false, RETURN_TIME, cx);
+    }
+
+    pub(super) fn end_return(&mut self, cx: &mut Context<Self>) {
+        if let Some(words) = self.actions.returning.take() {
+            self.end_notice(&words, cx);
+        }
+    }
+
     pub fn can_undo(&self) -> bool {
-        !self.actions.steps.is_empty()
+        !self.actions.steps.is_empty() || self.actions.returning.is_some()
     }
 
     /// Counts the actions so far, for `undo_since`.
@@ -126,6 +148,11 @@ impl Session {
     /// mail or decided about it. It may be called at any time: what a server
     /// still works on is taken back as soon as that is done.
     pub fn undo(&mut self, cx: &mut Context<Self>) {
+        if let Some(words) = self.actions.returning.clone() {
+            // Seconds pass until thousands of mails are back. Who presses again
+            // means them, and not what was done before.
+            return self.announce(words, false, RETURN_TIME, cx);
+        }
         while let Some(step) = self.actions.steps.pop() {
             self.dismiss_notice(cx);
             if step(self, cx) {

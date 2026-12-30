@@ -16,6 +16,8 @@ pub fn group_words(entry: &UnclearEntry) -> Option<(String, String)> {
         UnclearGroup::BulkMail => "group.bulk",
         UnclearGroup::NewPeople => "group.people",
         UnclearGroup::NewServices => "group.services",
+        UnclearGroup::Unnoticed => "group.unnoticed",
+        UnclearGroup::Doubted => "group.doubted",
     };
     let is_of_one = matches!(group, UnclearGroup::Text(_) | UnclearGroup::FirstSeen(_));
     let who = if is_of_one { who } else { names(entry) };

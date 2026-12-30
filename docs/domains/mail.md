@@ -17,12 +17,12 @@ read only the store, so they work offline.
   that goes from there to the inbox or to another folder gets a label and stays,
   because taking it out of All Mail may delete it.
 - An analysis that says the same as before is not written again, and old mail is
-  stored in groups. The first reading of 64,000 invented mails (255 MB) still writes
-  about 7 GB to the disk for 415 MB of files: each mail is stored in steps and judged
-  twice.
-- That reading takes ten minutes on four busy cores, and judging again another ten. Letter
-  needs up to 390 MB of memory meanwhile, about 300 MB afterwards and about 245 MB after its
-  next start, all without a graphics card. Then 85 MB of it draw the window.
+  stored in groups. The first reading of 64,000 invented mails still writes about
+  9 GB to the disk: each mail is stored in steps and judged twice.
+- That reading takes seven minutes on four busy cores: 30,000 mails are there after 77 s and
+  60,000 after 202 s. After 12 to 13 minutes Letter is at rest, having used 15 minutes of
+  processor time. It needs up to 520 MB of memory meanwhile, about 460 MB afterwards and 395
+  to 455 MB after its next start, all without a graphics card.
 
 ## Search
 
@@ -226,6 +226,8 @@ steps of up to 500 messages.
   for 30 days. A deletion for ever starts after ten seconds, and only the user can
   start it. It can be called off as long as it is not over, for what no server has
   erased yet; the undo of an earlier act on the same mail calls it off as well.
+  While 200 mails or more come back, a notice says so and a second Ctrl+Z does
+  not reach the act before.
 - **Interruptions.** A step that broke off is compared with the mailbox before it
   is repeated, after a lost line as after a restart.
 - **Order.** Up to 50 messages of the user go before large jobs. Steps that share
@@ -238,6 +240,11 @@ steps of up to 500 messages.
   changed meanwhile is counted and stays.
 - **Servers without `MOVE`.** A message is copied and then erased. When the server
   keeps the original, the copy is removed again, so nothing is there twice.
+- **Servers without `UIDPLUS`.** `EXPUNGE` erases everything that is marked as
+  deleted there. Letter takes the marks of other programs off, erases its own
+  messages and sets the marks again. When the connection breaks in between, those
+  marks are lost: the messages of the other program stay and have to be deleted
+  there once more.
 - **Gmail.** Archiving takes the inbox label off. A message that returns from the
   trash gets its labels back.
 

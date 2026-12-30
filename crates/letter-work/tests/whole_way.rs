@@ -188,9 +188,18 @@ fn evidence(raw: &Raw) -> Evidence {
 #[test]
 fn a_ticket_among_notices_becomes_one_case_until_it_is_closed() {
     let mailbox = Mailbox::new();
-    for notice in notices() {
-        assert_eq!(mailbox.deliver(&notice).0.place, Place::Unclear);
-    }
+    let places: Vec<Place> = notices()
+        .iter()
+        .map(|notice| mailbox.deliver(notice).0.place)
+        .collect();
+    // From a host that is known by now, the end of an attack is no news to
+    // decide on.
+    let (last, earlier) = places.split_last().expect("there are notices");
+    assert!(!earlier.contains(&Place::NeedsMe));
+    assert_eq!(
+        (earlier.last(), last),
+        (Some(&Place::Unclear), &Place::Ordinary)
+    );
     assert_eq!(mailbox.loud_alerts(), 0);
 
     // A crash after the first writing lets everything happen again.

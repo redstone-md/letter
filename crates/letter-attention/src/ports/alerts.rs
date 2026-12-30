@@ -27,7 +27,8 @@ pub trait AlertBook: Send + Sync {
 
     /// Alerts of unconfirmed senders that claim to be this party, and those of
     /// every sender nobody knows, confirmed or not, for the two limits of 5 a
-    /// day in `AlertLimit`.
+    /// day in `AlertLimit`. With them all other alerts that were not left to a
+    /// digest, because a guess rings only on a day that is still calm.
     fn unconfirmed_since(
         &self,
         party: &Party,

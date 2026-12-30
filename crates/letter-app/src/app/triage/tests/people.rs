@@ -40,7 +40,7 @@ fn a_person_stands_once_with_the_number_of_their_mails() {
     );
     let newest = bench.receive(
         LEO,
-        "The day after",
+        "Sunday",
         "I will bring the photos of the summer as well.",
         TimeDelta::hours(1),
     );

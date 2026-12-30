@@ -66,7 +66,7 @@ impl Context<'_> {
         if self.is_important() {
             return true;
         }
-        if newsletter::is_one(self) && self.facts.text.language.is_some() {
+        if newsletter::is_one(self) && self.is_understood {
             return false;
         }
         self.organisation

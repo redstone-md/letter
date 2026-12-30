@@ -1,3 +1,4 @@
+mod lines;
 #[cfg(test)]
 mod tests;
 
@@ -6,7 +7,7 @@ use std::collections::{HashMap, HashSet};
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::AccountId;
 use letter_attention::{
-    Facts, Place, REASON, Reason, ReasonValue, Rule, TextKey, UnclearGroup, What, read_records,
+    Facts, Place, REASON, Reason, ReasonValue, Rule, TextKey, What, read_records,
 };
 use letter_mail::{ListCursor, MailScope, MessageSummary, ReadStage};
 
@@ -14,13 +15,14 @@ use super::{
     super::{
         attention_state::{Unclear, UnclearEntry, UnclearRow},
         holdings::without_sent,
-        now_list::first_words,
         start::Start,
     },
     board::BoardReader,
-    unclear_order::rank,
+    unclear_order::{LAST_URGENT, rank, sort},
 };
 use crate::app::triage::Fault;
+
+use lines::{Seen, kind};
 
 /// Lines of Unclear that Now shows. The rest is one more line.
 const ON_NOW: usize = 5;
@@ -69,24 +71,16 @@ impl BoardReader {
                 loading += 1;
                 continue;
             }
-            // Each of these may be the one mail that matters today.
-            let is_due = self.is_first_look || now - date(&message) <= RECENT;
-            let is_repeated = alike.get(&kind(&message)).is_some_and(|it| *it >= REPEATED);
-            let is_apart = |group: &UnclearGroup| {
-                *group == UnclearGroup::UnconfirmedUrgent && is_due && !is_repeated
-            };
-            let group = analysis.group.filter(|group| !is_apart(group));
-            // A guard that writes for every ban has a text for every machine.
-            let group = match (group, &analysis.facts) {
-                (Some(UnclearGroup::Text(_)), Some(facts)) if is_repeated => {
-                    Some(UnclearGroup::FirstSeen(facts.sender.party.clone()))
-                }
-                (group, _) => group,
-            };
+            let kind = kind(&message);
             let due = analysis.facts.as_ref();
             let due = due.and_then(|facts| next_date(facts, now));
             let mut row = self.unclear_row(message, due, analysis.reasons, &unsent)?;
             row.text = analysis.facts.as_ref().and_then(text_of);
+            let seen = Seen {
+                is_repeated: alike.get(&kind).is_some_and(|it| *it >= REPEATED),
+                is_due: self.is_first_look || now - row.at <= RECENT,
+            };
+            let group = seen.line_of(&row, analysis.group, analysis.facts.as_ref());
             kept += 1;
             oldest = Some(row.at);
             let standing = entries
@@ -100,9 +94,11 @@ impl BoardReader {
                 }),
             }
         }
-        let mut entries: Vec<_> = entries.into_iter().flat_map(by_text).collect();
-        entries.sort_by_key(|entry| rank(entry, now));
-        let urgent = entries.iter().take_while(|entry| rank(entry, now).0 < 5);
+        let mut entries = lines::lines(entries);
+        sort(&mut entries, now);
+        let urgent = entries
+            .iter()
+            .take_while(|entry| rank(entry, now).0 <= LAST_URGENT);
         let most = if self.is_first_look { AT_FIRST } else { MOST };
         let shown = urgent.count().clamp(ON_NOW, most);
         let total = match self.start {
@@ -181,53 +177,6 @@ fn waits_for_text(message: &MessageSummary) -> bool {
 /// A subject may name a loss or a date by itself, and that does not wait.
 fn is_demand(reason: &Reason) -> bool {
     matches!(reason.rule, Rule::Loss | Rule::DateAndRequest)
-}
-
-/// Mail of one sender whose subjects begin alike.
-fn kind(message: &MessageSummary) -> (String, Vec<String>) {
-    (message.from.email.clone(), first_words(&message.subject))
-}
-
-/// A text that came once must not go with one that came a hundred times: the
-/// hundred are settled with one press. So each repeated text gets a line of its
-/// own, and those that came once share theirs.
-fn by_text(mut entry: UnclearEntry) -> Vec<UnclearEntry> {
-    let is_of_new = matches!(
-        entry.group,
-        Some(UnclearGroup::FirstSeen(_) | UnclearGroup::NewServices)
-    );
-    let mut lines = Vec::new();
-    if is_of_new {
-        let mut texts: Vec<(TextKey, Vec<UnclearRow>)> = Vec::new();
-        let mut unknown = Vec::new();
-        for row in entry.rows {
-            let Some(text) = row.text.clone() else {
-                unknown.push(row);
-                continue;
-            };
-            match texts.iter_mut().find(|(known, _)| *known == text) {
-                Some((_, rows)) => rows.push(row),
-                None => texts.push((text, vec![row])),
-            }
-        }
-        let (once, repeated): (Vec<_>, Vec<_>) =
-            texts.into_iter().partition(|(_, rows)| rows.len() == 1);
-        entry.rows = once.into_iter().flat_map(|(_, rows)| rows).collect();
-        entry.rows.extend(unknown);
-        entry.rows.sort_by_key(|row| std::cmp::Reverse(row.id));
-        lines.extend(repeated.into_iter().map(|(text, rows)| UnclearEntry {
-            group: Some(UnclearGroup::Text(text)),
-            rows,
-        }));
-    }
-    // A group of one is that row.
-    if entry.rows.len() == 1 {
-        entry.group = None;
-    }
-    if !entry.rows.is_empty() {
-        lines.insert(0, entry);
-    }
-    lines
 }
 
 fn text_of(facts: &Facts) -> Option<TextKey> {

@@ -44,8 +44,8 @@ impl PersonCard {
         cx: &mut Context<Self>,
     ) -> Self {
         let name = address.name.clone();
-        let name = cx.new(|cx| TextField::new(t!("recipients.name"), cx).with_text(&name));
-        let other = cx.new(|cx| TextField::new(t!("recipients.same_as"), cx));
+        let name = cx.new(|cx| TextField::new("recipients.name", cx).with_text(&name));
+        let other = cx.new(|cx| TextField::new("recipients.same_as", cx));
         cx.subscribe(&other, |this, _, _: &TextFieldEvent, cx| this.look_up(cx))
             .detach();
         window.focus(&name.focus_handle(cx), cx);

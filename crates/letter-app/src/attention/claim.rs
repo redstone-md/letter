@@ -3,6 +3,7 @@
 use chrono::{DateTime, Local, Utc};
 use gpui::{App, Div, Entity, div, prelude::*};
 use letter_accounts::AccountId;
+use letter_language::sentence;
 use rust_i18n::t;
 
 use super::envelope::closed_envelope;
@@ -13,7 +14,7 @@ use crate::{
         dates::DateLabel,
         due::span,
         palette::Palette,
-        plural::plural,
+        plural::{grouped, plural, plural_with},
         ui::{Button, TypeScale, dp},
     },
 };
@@ -133,7 +134,7 @@ fn words(claim: Claim, session: &Session) -> Words {
             title: if pressing > 0 {
                 plural("claim.pressing", pressing)
             } else {
-                let count = t!("claim.unclear", count = unclear);
+                let count = plural("claim.unclear", unclear);
                 format!("{} {count}", t!("claim.not_certain"))
             },
             detail: match doubt.map(|doubt| *doubt) {
@@ -155,7 +156,7 @@ fn words(claim: Claim, session: &Session) -> Words {
                 None => t!("status.just_now"),
             };
             let count = mailboxes as u64;
-            let checked = plural("claim.checked", count).replace("%{age}", &age);
+            let checked = plural_with("claim.checked", count, &[("age", &age)]);
             let next = next.map(|(at, title)| {
                 let date = DateLabel::new(at).return_words();
                 t!("claim.next", date = date, title = title).into_owned()
@@ -177,31 +178,39 @@ fn words(claim: Claim, session: &Session) -> Words {
 fn not_read(accounts: &[AccountId], session: &Session) -> String {
     let last = |id: &AccountId| session.health.mailbox(id).and_then(|it| it.last_read());
     if accounts.len() > 2 {
-        let count = plural("claim.mailboxes", accounts.len() as u64);
-        let oldest: Option<Vec<_>> = accounts.iter().map(last).collect();
-        return match oldest.and_then(|all| all.into_iter().min()) {
-            Some(at) => t!("claim.last_checked", account = count, date = checked(at)),
-            None => t!("claim.some_never_checked", mailboxes = count),
-        }
-        .into_owned();
+        let count = accounts.len() as u64;
+        let all: Option<Vec<_>> = accounts.iter().map(last).collect();
+        return match all.and_then(|all| all.into_iter().min()) {
+            Some(at) => {
+                let (key, name, when) = checked(at);
+                let key = format!("claim.all_checked_{key}");
+                sentence(&plural_with(&key, count, &[(name, &when)]))
+            }
+            None => plural("claim.some_never_checked", count),
+        };
     }
     let words = accounts.iter().filter_map(|id| {
         let address = &session.account(id)?.address;
-        Some(match last(id) {
-            Some(at) => t!("claim.last_checked", account = address, date = checked(at)),
-            None => t!("claim.never_checked", account = address),
+        Some(match last(id).map(checked) {
+            Some(("at", _, time)) => {
+                t!("claim.last_checked_at", account = address, time = time).into_owned()
+            }
+            Some((_, _, date)) => {
+                sentence(&t!("claim.last_checked_on", account = address, date = date))
+            }
+            None => t!("claim.never_checked", account = address).into_owned(),
         })
     });
     words.collect::<Vec<_>>().join(" ")
 }
 
-/// "at 11:01", "on 3 May".
-fn checked(at: DateTime<Utc>) -> String {
+/// "At 11:01" today, else "on 3 May": which text, its place and the time.
+fn checked(at: DateTime<Utc>) -> (&'static str, &'static str, String) {
     let label = DateLabel::new(at);
     if label.date() == Local::now().date_naive() {
-        t!("claim.at", time = label.time()).into_owned()
+        ("at", "time", label.time())
     } else {
-        t!("claim.on", date = label.since()).into_owned()
+        ("on", "date", label.since())
     }
 }
 
@@ -229,8 +238,8 @@ pub fn catching_up_words(claim: &Claim) -> Option<String> {
         "claim.catching_up",
         from = DateLabel::new(*from).short(),
         to = DateLabel::new(*to).time(),
-        read = read,
-        total = total
+        read = grouped(*read as u64),
+        total = grouped(*total as u64)
     );
     Some(words.into_owned())
 }

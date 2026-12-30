@@ -11,6 +11,7 @@ use crate::{
     shared::{
         dates::DateLabel,
         due::span,
+        phrase::colon,
         plural::{grouped, plural},
         ui::{Button, FaultLine},
     },
@@ -26,7 +27,7 @@ pub fn fault_line(session: &Entity<Session>, id: &AccountId, cx: &App) -> Option
     let mut text = format!("{} {}", account.address, state_words(mailbox));
     let causes = failure_words(mailbox);
     if !causes.is_empty() {
-        text = format!("{text}: {}", causes.join(", "));
+        text = colon(&text, causes.join(", "));
     }
     let remedy = remedy(session, &account, &mailbox.state);
     Some(FaultLine::new(text).action(remedy))
@@ -99,7 +100,7 @@ pub(super) fn state_words(mailbox: &Mailbox) -> String {
     match &mailbox.state {
         AccountState::Current => mailbox.last_read().map_or_else(
             || t!("health.checked").into_owned(),
-            |checked| format!("{} {}", t!("health.checked"), ago(checked)),
+            |checked| t!("health.checked_ago", age = ago(checked)).into_owned(),
         ),
         // Nothing is known to be missing; the program was closed or asleep.
         AccountState::CatchingUp { total: 0, .. } => t!("health.checking").into_owned(),
@@ -234,9 +235,9 @@ fn parts(session: &Session, some_read: &str) -> (String, Option<String>) {
         let all = if some_read == "status.some_read" {
             plural("status.of_mailboxes", total)
         } else {
-            total.to_string()
+            grouped(total)
         };
-        t!(some_read, read = read, total = all).into_owned()
+        t!(some_read, read = grouped(read), total = all).into_owned()
     };
     let Some(oldest) = health.oldest else {
         return (count, None);

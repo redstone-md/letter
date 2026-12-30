@@ -1,7 +1,13 @@
+use std::collections::HashMap;
+
+use chrono::{DateTime, Utc};
 use letter_attention::{AlertSort, CaseState, ClosedBy, DeadlineBasis, Ledger as _};
 
 use super::support::{Computer, at, due, key};
-use crate::app::presence::plan::{Counts, Pace, Said, Target};
+use crate::app::presence::{
+    plan::{Counts, Line, Pace, Said, Signal, Target},
+    words::Words,
+};
 
 #[test]
 fn an_alert_survives_a_crash_before_it_was_shown_and_comes_once() {
@@ -23,6 +29,46 @@ fn an_alert_survives_a_crash_before_it_was_shown_and_comes_once() {
 
     computer.restart(at("2 11:05"));
     assert!(computer.tell(at("2 11:06")).is_empty(), "it was shown");
+}
+
+fn words(hides_content: bool, now: DateTime<Utc>) -> Words {
+    Words {
+        now,
+        accounts: HashMap::new(),
+        hides_content,
+    }
+}
+
+fn is_mail(signal: &Signal) -> bool {
+    matches!(signal.said, Said::Mail { .. })
+}
+
+/// The user judges by the sentence, so the notification has it and nothing
+/// that calls it important.
+#[test]
+fn a_guess_is_told_in_the_words_of_the_mail() {
+    let mut computer = Computer::new();
+    computer.deliver(1, at("2 09:00"));
+    let letter = computer.letters.get_mut(&key(1)).expect("a letter");
+    letter.sentence = Some("The cellar is full of water.".into());
+    computer.guess(1, at("2 09:00"));
+    computer.glance.settings.tells_guesses = false;
+    let is_told = computer.plan(at("2 09:15")).signals.iter().any(is_mail);
+    assert!(!is_told, "the user does not want to hear of guesses");
+    computer.glance.settings.tells_guesses = true;
+    let told = computer.tell(at("2 09:15"));
+    let words = |hides_content| words(hides_content, at("2 09:15"));
+    let card = words(false).card(&told[0]);
+    assert!(card.body.contains("Host Nord"), "{}", card.body);
+    assert!(card.body.contains("The cellar is full of water."));
+    let hidden = words(true).card(&told[0]);
+    assert!(!format!("{} {}", hidden.title, hidden.body).contains("cellar"));
+
+    // A guess wakes nobody. It is told in the morning.
+    computer.deliver(2, at("2 23:00"));
+    computer.guess(2, at("2 23:00"));
+    assert!(!computer.tell(at("2 23:30")).iter().any(is_mail));
+    assert!(computer.tell(at("3 08:01")).iter().any(is_mail));
 }
 
 #[test]
@@ -163,9 +209,18 @@ fn a_digest_comes_once_at_each_time_and_only_with_something_to_say() {
     let mut computer = Computer::new();
     assert!(computer.tell(at("2 09:00")).is_empty(), "the first start");
     assert!(computer.tell(at("2 13:01")).is_empty(), "nothing to say");
+    let named = Line {
+        who: "Water works".into(),
+        title: "Pipes in your street".into(),
+        sentence: None,
+        account: None,
+        case: None,
+    };
     let newcomers = Counts {
         unclear: 3,
         newcomers: 3,
+        named: vec![named],
+        unnamed: 2,
         ..Counts::default()
     };
     computer.glance.counts = Some(newcomers);
@@ -173,6 +228,12 @@ fn a_digest_comes_once_at_each_time_and_only_with_something_to_say() {
     let told = computer.tell(at("3 17:00"));
     assert_eq!(told.len(), 1);
     assert_eq!(told[0].pace, Pace::Digest);
+    let body = |hides| words(hides, at("3 17:00")).card(&told[0]).body;
+    assert_eq!(
+        body(false),
+        "Pipes in your street · Water works\nand 2 more"
+    );
+    assert_eq!(body(true), "");
     assert!(computer.tell(at("3 17:01")).is_empty());
 }
 

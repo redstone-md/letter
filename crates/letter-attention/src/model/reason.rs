@@ -57,6 +57,17 @@ pub enum Rule {
     Ordinary,
     /// Nothing applied; the message is not understood.
     NotUnderstood,
+    /// The `Quote` has a number unlike all that this sender had there before.
+    OddFigure,
+    /// The `Quote` is a mail address or a bank account of somebody else that
+    /// this sender never named before.
+    NewAddress,
+    /// No rule spoke, but a sentence of it looks like news to act on. The
+    /// `Quote` is that sentence.
+    SecondOpinion,
+    /// The words of its language may not judge alone, but the sender sends this
+    /// text again and again, but for numbers and dates.
+    UsualText,
 }
 
 impl Rule {
@@ -70,6 +81,16 @@ impl Rule {
                 | Self::Spam
                 | Self::Ordinary
                 | Self::NotUnderstood
+                | Self::UsualText
+        ) && !self.is_guess()
+    }
+
+    /// Whether it speaks without knowing any word. It brings a mail to Unclear
+    /// and never further.
+    pub fn is_guess(self) -> bool {
+        matches!(
+            self,
+            Self::OddFigure | Self::NewAddress | Self::SecondOpinion
         )
     }
 }

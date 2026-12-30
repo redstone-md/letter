@@ -18,7 +18,6 @@ use gpui::{
     AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, ScrollHandle, Task, Window,
 };
 use letter_mail::{Chip, QueryError, QueryErrorKind, SearchQuery};
-use rust_i18n::t;
 
 use super::{
     chips::parse,
@@ -92,7 +91,7 @@ impl CommandField {
         cx: &mut Context<Self>,
     ) -> Self {
         let field = cx.new(|cx| {
-            TextField::new(t!("command.hint"), cx)
+            TextField::new("command.hint", cx)
                 .frameless()
                 .with_text(text)
         });

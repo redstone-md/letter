@@ -44,10 +44,16 @@ pub struct Judge {
 }
 
 impl Judge {
-    pub fn new() -> Self {
+    pub fn new(words: WordRules) -> Self {
         Self {
-            words: Arc::new(WordRules::new()),
+            words: Arc::new(words),
         }
+    }
+
+    /// The word rules, to ask them how they heard a mail.
+    #[allow(dead_code, reason = "only the example `check_pack` asks")]
+    pub fn words(&self) -> &WordRules {
+        &self.words
     }
 
     pub fn judge(&self, sample: &Sample) -> Judged {
@@ -108,6 +114,7 @@ fn remember(sample: &Sample, party: &Party, history: &Remembered) {
             is_infrastructure: false,
             names_mine: false,
             prints: Vec::new(),
+            figures: Vec::new(),
             written_to: Vec::new(),
         };
         history.record(&received).expect("recorded");
@@ -118,6 +125,7 @@ fn remember(sample: &Sample, party: &Party, history: &Remembered) {
                 address: ME.into(),
                 is_proven: false,
                 hop: None,
+                figures: Vec::new(),
                 written_to: vec![sample.from.to_lowercase()],
                 ..received
             };

@@ -35,7 +35,7 @@ pub(crate) fn prints(
 ) -> Vec<TextPrint> {
     let is_proven = sender.standing == Standing::Proven;
     let subject = masker.line(&content.subject);
-    let sender_name = masker.line(&content.sender().name);
+    let sender_name = Some(masker.line(&content.sender().name));
     let mut file_types: Vec<String> = content
         .attachments
         .iter()
@@ -102,7 +102,7 @@ fn print_of(part: &Alternative, party: &Party, sentences: &Sentences) -> TextPri
         key: TextKey(String::new()),
         party: party.clone(),
         subject_mask: String::new(),
-        sender_name: String::new(),
+        sender_name: None,
         repeated: sentences
             .list
             .iter()
@@ -126,6 +126,7 @@ fn print_of(part: &Alternative, party: &Party, sentences: &Sentences) -> TextPri
         picture_sizes: Vec::new(),
         units: Vec::new(),
         asking: Vec::new(),
+        addresses: Vec::new(),
         is_complete: part.is_complete
             && sentences.is_complete
             && part.pictures.len() <= MAX_PARTS

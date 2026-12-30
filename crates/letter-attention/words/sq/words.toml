@@ -1,0 +1,285 @@
+# Albanian of Albania, Kosovo and North Macedonia. The notation is explained in
+# `words/README.md`. Many people write without "ë" and "ç", which every reading
+# allows already.
+
+[endings]
+# Of a noun, with the article: "server", "serveri", "serverin", "serverët".
+m = ["", "i", "in", "it", "ët", "ëve", "e", "et", "eve", "a", "at", "ave", "u", "un", "ut", "ash", "esh"]
+# "faturë", "fatura", "faturën", "faturës", "faturat", "faturave".
+f = ["ë", "a", "ën", "ës", "at", "ave", "ash"]
+# "llogari", "llogaria", "llogarinë", "llogarisë", "llogaritë", "llogarive".
+i = ["", "a", "në", "së", "e", "të", "ve", "sh"]
+# "pagesë": like `f`, for stems whose plural is the same.
+s = ["ë", "a", "ën", "ës", "at", "ave"]
+# Of a verb that asks: "dërgoni", "dërgo", "të dërgosh", "dërgojeni", "dërgomë".
+o = ["oni", "o", "osh", "ojeni", "oje", "omë", "omëni", "ojini", "oji", "oja", "ojani"]
+# "paguani", "paguaj", "paguash".
+ua = ["uani", "uaj", "uash", "uajeni", "uaje", "uamë", "uajini", "uaji"]
+# "hapni", "hap", "hapësh", "hapeni".
+k = ["", "ni", "ësh", "eni", "e", "ini"]
+# "regjistrohuni", "regjistrohu", "të regjistroheni", "të regjistrohesh".
+hu = ["uni", "u", "eni", "esh"]
+# What the sender does: "bllokojmë", "bllokoj", "bllokon", and what happens: "bllokohet".
+we = ["ojmë", "oj", "on", "ojnë"]
+is = ["ohet", "ohen", "ohej"]
+
+[sets]
+will = ["do", "do të", "do t", "mund", "mund të", "duhet", "duhet të", "jemi të detyruar", "detyrohemi", "detyrohem", "kemi të drejtë", "rezervojmë të drejtën", "do të duhet"]
+be = ["është", "janë", "ishte", "ishin", "u", "do të jetë", "do të jenë", "jetë", "jenë", "qenë", "mbetet", "mbeten", "mbeti", "rri", "qëndron", "jeni", "je"]
+locked = [
+  "bllokuar", "pezulluar", "çaktivizuar", "ndërprerë", "kufizuar", "ndalur", "ndaluar", "ngrirë", "fikur", "shkëputur", "hequr", "mbyllur përkohësisht",
+  "prerë", "izoluar", "paarritshëm", "paarritshme", "pushuar", "dezaktivizuar", "dizaktivizuar", "suspenduar", "stopuar", "jashtë funksionit", "jashtë shërbimit", "të padisponueshëm", "padisponueshme", "padisponueshëm", "revokuar", "ndalë",
+]
+# "Do të bllokohet", "u bllokua": it happens to the thing.
+lock = [
+  "bllok<is>", "bllokua", "bllokuan", "pezull<is>", "pezullua", "pezulluan", "çaktiviz<is>", "çaktivizua", "dezaktiviz<is>", "dezaktivizua", "ndërpritet", "ndërpriten", "ndërpre", "ndërpreu", "ndërprenë", "kufiz<is>", "kufizua", "ndalet", "ndalen", "ndalohet", "fiket", "fiken", "shkëputet", "shkëputen", "ngrin", "suspend<is>", "stop<is>", "pritet energjia", "priten dritat", "hiqet", "hiqen", "izol<is>",
+]
+# "Do ta bllokojmë": the sender does it.
+locks = [
+  "bllok<we>", "pezull<we>", "çaktiviz<we>", "dezaktiviz<we>", "ndërpresim", "ndërpres", "ndërpret", "ndërpresin", "kufiz<we>", "ndalojmë", "ndalim", "ndaloj", "shkëputim", "shkëput", "ngrijmë", "fikim", "fik", "suspend<we>", "stop<we>", "presim energjinë", "presim furnizimin", "heqim", "izol<we>",
+  "bllokuam", "pezulluam", "çaktivizuam", "dezaktivizuam", "kufizuam", "ndaluam", "ndërpremë", "ndërprenë", "shkëputëm", "shkëputën", "fikëm", "hoqëm", "hoqën", "prenë", "premë",
+]
+locking = [
+  "bllokim<m>", "pezullim<m>", "çaktivizim<m>", "dezaktivizim<m>", "ndërprerj<i>", "ndërprerje", "ndërprerja", "ndërprerjen", "ndërprerjes", "ndërprerjet", "kufizim<m>", "ndalim<m>", "shkëputj<i>", "shkëputja", "shkëputjen", "shkëputjes", "shkëputje", "prerja", "prerjen", "prerje", "prerjes", "fikja", "fikjen", "ngrirja", "ngrirjen", "suspendim<m>", "mospasja",
+]
+closed = [
+  "fshirë", "mbyllur", "anuluar", "zgjidhur kontrata", "ndërprerë kontrata", "shfuqizuar", "hequr përfundimisht", "asgjësuar", "shkatërruar", "përfunduar kontrata", "çregjistruar", "dëbuar", "likuiduar", "eliminuar", "humbur",
+]
+close = [
+  "fshihet", "fshihen", "u fshi", "u fshinë", "mbyllet", "mbyllen", "u mbyll", "u mbyllën", "anul<is>", "anulua", "anuluan", "zgjidhet kontrata", "shfuqiz<is>", "asgjës<is>", "çregjistr<is>", "shkatërr<is>", "likuid<is>",
+]
+closes = [
+  "fshijmë", "fshij", "mbyllim", "mbyll", "anul<we>", "zgjidhim kontratën", "zgjidhim marrëveshjen", "asgjës<we>", "heqim", "çregjistr<we>", "shkatërr<we>", "prishim kontratën", "ndërpresim kontratën",
+  "fshimë", "fshinë", "mbyllëm", "mbyllën", "anuluam", "anuluan", "çregjistruam",
+]
+closing = [
+  "fshirj<i>", "fshirja", "fshirjen", "fshirjes", "fshirje", "mbyllja", "mbylljen", "mbylljes", "mbyllje", "anulim<m>", "zgjidhja e kontratës", "zgjidhjen e kontratës", "zgjidhje kontrate", "zgjidhjes së kontratës", "ndërprerja e kontratës", "ndërprerjen e kontratës", "ndërprerjes së kontratës", "përfundimi i kontratës", "dëbim<m>", "largim nga puna", "lirimi i banesës", "çregjistrim<m>", "asgjësim<m>", "shkëputja e kontratës", "prishja e kontratës", "përfundimin e kontratës",
+]
+thing = [
+  "llogari<i>", "profil<m>", "server<m>", "vps", "shërbim<m>", "hosting", "hostingu", "hostingun", "hostimi", "domen<m>", "domain<m>", "faqe", "faqja", "faqen", "faqes", "uebfaqe", "uebfaqja", "uebfaqen", "website", "sajti", "kuti<i> postare", "kutia", "kutinë", "akses<m>", "qasj<i>", "qasja", "qasjen", "qasje", "hyrja", "hyrjen",
+  "ip", "adres<f>", "abonim<m>", "abonament<m>", "kontrat<f>", "paket<f>", "plani", "planin", "tarif<f>", "projekt<m>", "të dhënat", "të dhënave", "të dhëna", "skedar<m>", "dokumentet e ruajtura", "backup<m>", "kopj<i> rezervë", "hapësir<f>", "memorie", "memoria", "databaz<f>", "bazën e të dhënave", "baza e të dhënave", "licenc<f>", "çertifikat<f>", "kart<f>", "anëtarësi<i>", "anëtarësim<m>",
+  "sigurim<m>", "polic<f>", "energji<i>", "energjia elektrike", "energjinë elektrike", "energjisë elektrike", "rrym<f>", "dritat", "dritave", "furnizim<m>", "uji", "ujin", "ujit", "ujë", "ngrohj<i>", "ngrohja", "ngrohjen", "gazi", "gazin", "gazit", "telefon<m>", "linj<f>", "linja telefonike", "internet<m>", "lidhj<i>", "lidhja", "lidhjen", "lidhjes", "numri", "numrin", "numrit", "aplikacion<m>", "çelës<m>", "makineri<i>", "instanc<f>", "qira", "qiraja", "qiranë", "banes<f>",
+  "leja", "lejen", "lejes", "regjistrim<m>", "port<f>", "dyqani online", "dyqanin online", "email<m>", "posta elektronike", "postën elektronike", "kredi", "kredia", "kredinë", "limiti", "limitin", "karta", "matës<m>",
+]
+dated = [
+  "domen<m>", "domain<m>", "certifikat<f>", "abonim<m>", "abonament<m>", "licenc<f>", "kontrat<f>", "hosting", "hostingu", "hostimi", "fjalëkalim<m>", "kart<f>", "anëtarësi<i>", "anëtarësim<m>", "sigurim<m>", "polic<f>", "pasaport<f>", "viza", "vizën", "letërnjoftim<m>", "karta e identitetit", "patent<f>", "leje", "leja", "lejen", "garanci<i>", "server<m>", "çelës<m>", "token<m>", "kredit<m>", "rezervim<m>", "afat<m>", "paket<f>", "periudha e provës", "periudhën e provës", "ssl", "regjistrim<m>", "kolaudim<m>", "prokur<f>", "ofert<f>", "qiraja", "shërbim<m>", "tarif<f>", "vërtetim<m>", "pikët", "autorizim<m>", "kontrolli teknik",
+]
+bill = [
+  "fatur<f>", "pages<s>", "shum<f>", "vler<f>", "qira", "qiraja", "qiranë", "qirasë", "kësti", "këstin", "këste", "këstet", "kësteve", "kësti i kredisë", "depozit<f>", "para", "paratë", "lekët", "detyrim<m>", "borxh<m>", "tarif<f>", "komision<m>", "taks<f>", "tatim<m>", "tatimi", "gjob<f>", "kontribut<m>", "bilanc<m>", "balanc<f>", "kuot<f>", "kundravajtj<i>", "honorar<m>", "transfert<f>", "transfer<m>", "parapagim<m>", "paradhënie",
+]
+act = [
+  "dërg<o>", "konfirm<o>", "plotës<o>", "njoft<o>", "kontroll<o>", "verifik<o>", "kontakt<o>", "rinov<o>", "ndrysh<o>", "përditës<o>", "ngark<o>", "shkark<o>", "nënshkr<ua>", "firmos<k>", "pag<ua>", "shkr<ua>", "shlyeni", "shlyej", "shlyesh", "shlyejeni", "likuid<o>", "sillni", "sill", "sjellësh", "sillmë", "sillini", "sjellni", "jepni", "jep", "jepmë", "japësh", "jepini", "jepe", "ktheni", "kthe", "kthesh", "kthejeni", "kthema", "kthejini", "ktheje",
+  "thoni", "thuaj", "thuash", "thuani", "thuajini", "më thuaj", "merrni", "merr", "marrësh", "merreni", "merre", "ejani", "eja", "vini në", "vish", "hapni", "hapësh", "hape", "lini", "lër", "lësh", "lëreni", "zgjidhni", "zgjidh", "zgjedhësh", "përzgjidhni", "paraqit<k>", "paraqituni", "paraqitu", "përgjigj<hu>", "telefon<o>", "lajmër<o>", "shik<o>", "shikojeni", "shihni", "shih", "shohësh", "bëni një", "bëni pagesën", "të bëni", "ta bëni", "bësh", "bëje", "bëjeni", "rikthejeni", "riktheni", "riktheje", "rikthe", "bashkëngjit<k>", "bashkangjit<k>", "dorëz<o>", "depozit<o>",
+  "transfer<o>", "aprov<o>", "mirat<o>", "cakt<o>", "rezerv<o>", "anul<o>", "hiqni", "hiq", "heqësh", "hiqe", "fshini", "fshi", "fshish", "fshije", "rregull<o>", "ndihm<o>", "instal<o>", "vendos<k>", "rivendos<k>", "blini", "bli", "blesh", "blerë ti", "lex<o>", "sqar<o>", "shpjeg<o>", "deklar<o>", "regjistroh<hu>", "identifikoh<hu>", "kyç<hu>", "kyçni", "hyni", "hyr", "hysh", "aplik<o>", "ankoh<hu>", "lir<o>", "pastr<o>", "ruani", "ruaj", "ruash", "ruajeni", "pran<o>", "refuz<o>", "treg<o>", "inform<o>", "raport<o>",
+  "test<o>", "prov<o>", "drejtoh<hu>", "parashtr<o>", "tërhiqni", "tërhiqeni", "tërhiq", "tërheqësh", "tërhiqe", "komplet<o>", "skan<o>", "print<o>", "sigur<o>", "sigurohuni", "sigurohu", "përgatit<k>", "përgatisni", "ndal<o>", "ndalni", "vot<o>", "zëvendës<o>", "takoh<hu>", "bashkoh<hu>", "ul<k>", "zvogël<o>", "pajis<k>", "pajisuni", "interesoh<hu>", "akt<o>", "vepr<o>", "reag<o>", "zbat<o>", "përmirës<o>", "korrigj<o>", "sakt<o>", "specifik<o>", "autoriz<o>", "aktiviz<o>", "riaktiviz<o>", "rinis<k>", "restart<o>", "siguroni", "kërk<o>", "gjeni", "gjej", "gjesh", "mbyll<k>",
+  "zhbllok<o>", "ridërg<o>", "riparaq<k>", "mblidhni", "mblidh", "gatuaj", "ushqeni", "ushqe", "ujitni", "ujiteni", "kujdes<hu>", "përcill<k>", "përcjellësh", "cilës<o>", "zgjat<k>", "vazhd<o>", "zhvendos<k>", "shty", "shtyni", "shtyjeni", "vlerësoni ofertën", "merruni", "merru", "bjer", "bini", "lidhuni", "lidhu", "disku<o>", "shënoni", "shëno", "listoni", "mendo", "mendohuni", "mendohu", "kujtohu", "kujto", "kujtoni", "paralajmër<o>", "paraqisni", "prezantohuni", "prezantohu", "shqyrt<o>", "largohuni", "lironi", "liroje", "nisni", "nis", "nisësh", "bëj",
+]
+paper = [
+  "dokument<m>", "dokumentacion<m>", "vërtetim<m>", "dëshmi<i>", "prov<f>", "formular<m>", "nënshkrim<m>", "firm<f>", "prokur<f>", "pëlqim<m>", "deklarat<f>", "kopj<i>", "kopja", "kopjen", "kërkes<f>", "përgjigj<i>", "përgjigja", "përgjigjen", "përgjigje", "konfirmim<m>", "miratim<m>", "aprovim<m>", "vendim<m>", "informacion<m>", "sqarim<m>", "mendim<m>", "adres<f>", "numrin e llogarisë", "iban", "numri personal", "numrin personal", "nipt", "niptin", "nipt i", "letërnjoftim<m>", "karta e identitetit",
+  "kartën e identitetit", "pasaport<f>", "certifikat<f>", "leximin e matësit", "leximi i matësit", "fjalëkalim<m>", "foto", "fotot", "fotografi<i>", "kontrat<f>", "aneks<m>", "proforma", "aplikim<m>", "parapagim<m>", "mandatpages<f>", "mandat pages<f>", "recet<f>", "pyetësor<m>", "raport<m>", "ankes<f>", "analizat", "ekstrakt<m>", "fatur<f>", "autorizim<m>", "kundërshtim<m>",
+]
+case = ["biletë", "bileta", "biletën", "tiketa", "tiketë", "tiketën", "ticket", "rast<m>", "kërkes<f>", "çështj<i>", "çështja", "çështjen", "çështje", "ankes<f>", "raportim<m>", "incident<m>", "problem<m>", "reklamim<m>", "defekt<m>", "dosj<i>", "dosja", "dosjen", "dosje"]
+form = ["formular<m>", "portal<m>", "panel<m>", "paneli i kontrollit", "panelin e kontrollit", "zona e klientit", "zonën e klientit", "aplikacion<m>", "sistemi i biletave", "platform<f>", "e albania", "ealbania", "profili juaj", "llogaria juaj", "llogarinë tuaj", "edi", "sistemin"]
+job = ["backup<m>", "kopj<i> rezervë", "kopja rezervë", "kopjimi rezervë", "detyra", "detyrë", "proces<m>", "import<m>", "eksport<m>", "sinkronizim<m>", "përditësim<m>", "build", "deploy", "skript<m>", "transferim<m>", "rikthim<m>", "kopjim<m>", "cron", "replikim<m>"]
+matter = ["takim<m>", "termin<m>", "rezervim<m>", "porosi<i>", "porosia juaj", "dërges<f>", "pako", "pakoja", "pakon", "fluturim<m>", "udhëtim<m>", "vizit<f>", "vend<m>", "dhom<f>", "tavolin<f>", "aplikim<m>", "kontroll<m>", "apartament<m>", "banes<f>", "kredi", "kredia", "kredinë", "regjistrim<m>", "bilet<f>"]
+# Whose thing it is: "llogaria juaj", "serveri yt".
+your = ["juaj", "tuaj", "tuaja", "suaj", "jote", "tënde", "yt", "tënd", "tua", "sate", "tuajat", "tuajën", "tuajin"]
+
+[words]
+suspended = [
+  "nuk do të (keni|ketë|kesh) ~ (internet|energji|ujë|rrymë|shërbim|qasje|akses|ngrohje|sinjal|gaz)",
+  "{be} ~ {locked}", "{thing} ~~ {locked}", "{will} ~~ {lock}", "{thing} ~~ {lock}", "{lock} ~ {thing}", "{will} ~~ {locks} ~ {thing}", "{thing} ~~ {will} ~ {locks}", "{will} (ta|t'i|t'jua|t'ua|t'ju|t'ia) {locks}", "do (ta|t'i|t'ju|t'jua) ~ {locks}", "(kemi|kam|ka|kanë) ~ {locked} ~ {thing}", "(e|i|jua|jua kemi) {locks} ~ {thing}",
+  "(përndryshe|ndryshe|në të kundërt|nëse|pas) ~~ {will} ~~ ({lock}|{locks})", "{locking} ~ {thing}", "{thing} ~ {locking}", "(shmang*|evit*|rrezik*|paralajmërim*|njoftim*|parandal*) ~ {locking}", "{locking} ~ (do të|pritet|menjëhershme|menjëhershëm)",
+  "{thing} ~~ (nuk|s|mos) ~ (punon|punojnë|funksionon|funksionojnë|hapet|hapen|përgjigjet|arrihet|disponohet|është i disponueshëm|është e disponueshme|aksesohet|ngarkohet)", "(nuk|s) (po)? (punon|punojnë|funksionon|funksionojnë|hapet|ngarkohet) ~ {thing}", "{thing} (është|ka)? (offline|poshtë|rënë|jashtë linje|jashtë funksionit)", "ka rënë ~ {thing}",
+  "(nuk|s) ~ (mund|mundem|mundemi|mundeni|do të mundeni|do të mund) ~~ (hyj|hyni|hysh|hyjmë|hyjnë|kyç*|përdorni|përdorësh|përdorin|paguajnë|paguani|porosisin|porosisni|identifikoheni|aksesoni|qaseni|blejnë)", "(humbni|humbisni|humbas|humbasësh|humb|humbje) ~ (aksesin|qasjen|të drejtën|sigurimin|e aksesit|e qasjes|hyrjen)", "(pa|nuk ka|nuk do të ketë|s'ka|nuk kemi|mbetemi pa|s'kemi|mbeteni pa) ~ (energji|energji elektrike|drita|rrymë|ujë|ujë të ngrohtë|ngrohje|gaz|internet|akses|qasje|sigurim)",
+  "nuk (do të)? (pranojmë|përpunojmë|dërgojmë|ofrojmë|mundemi|mund) ~~ (derisa|nëse|pa)", "{will} ~ (ndalojë|ndërpritet|ndalet|ndalojnë|pushojë|reshtë) ~ (funksion*|shërbim*|furnizim*|punën|së funksionuari|së punuari)", "{thing} ~~ (ka ndaluar|ndaloi|pushoi|ka pushuar)", "(disk*|hapësir*|memori*|kuti*|kuot*|limit*) ~~ (plot|mbushur|mbush|tejkaluar|arritur|mbaruar|përfunduar|shteruar)", "(nuk ka|s'ka|mbaroi|po mbaron|ka mbaruar) ~ (hapësirë|vend në disk|memorie)",
+  "{job} ~~ (dështoi|dështuan|ka dështuar|dështuar|nuk u krye|nuk u përfundua|nuk përfundoi|ndërpre|u ndërpre|me gabim)", "(dështoi|dështim*) ~ {job}", "(gabim|error) ~~ (faqj*|server*|dyqan*|pages*|aplikacion*)", "(klient*|përdorues*|vizitor*|askush|blerës*) ~ (nuk|s) ~ (mund|munden|mundet) ~", "(po humbasim|po humbim|humbim|humbasim) ~ (porosi|klient*|para|shitje)", "{thing} ~~ (hakuar|komprometuar|prishur|jashtë përdorimit)", "do të (fikim|heqim|shkëputim|presim|ndërpresim) ~",
+  "(dritat|energjia|uji|rryma) ~~ (pritet|priten|prerë|ndërpritet|mungojë|ikin)",
+  "(llogari*|profil*|kart*|akses*) ~ (është|u) (kyç|kyçur)", "(na|ma|jua|ua) (e|i|a)? (prenë|ndërprenë|fikën|ndalën) ~ {thing}", "(jua|ua) {locks} ~ {thing}", "nuk ~ (bërë|kryer) ~ (asnjë kopje|kopje rezervë)",
+  "nuk (përgjigjet|përgjigjen|arrihet) ~ (minuta|minutash|orë|orësh)",
+]
+closed = [
+  "(kontrat*|marrëveshj*) ~ (do të)? (zgjidhet|prishet|ndërpritet|shkëputet)", "marrëdhëni* e punës ~ (përfundon|ndërpritet|zgjidhet)",
+  "{be} ~ {closed}", "{thing} ~~ {closed}", "{matter} ~~ {closed}", "{thing} ~~ {close}", "{matter} ~~ {close}", "{will} ~~ {close}", "{close} ~ ({thing}|{matter})", "{will} ~~ {closes} ~ ({thing}|{matter})", "({thing}|{matter}) ~~ {will} ~ {closes}", "{will} (ta|t'i|t'jua|t'ua|t'ju|t'ia) {closes}", "do (ta|t'i|t'ju|t'jua) ~ {closes}", "(kemi|kam|ka|kanë) ~ {closed} ~ ({thing}|{matter})", "(e|i|jua) {closes} ~ ({thing}|{matter})",
+  "(përndryshe|ndryshe|në të kundërt|nëse|pas) ~~ {will} ~~ ({close}|{closes})", "{closing} ~ {thing}", "{thing} ~ {closing}", "(shmang*|evit*|rrezik*|paralajmërim*|njoftim*|parandal*|vendim*|letër*) ~ {closing}", "(përgjithmonë|përfundimisht|në mënyrë të pakthyeshme|në mënyrë të përhershme) ~ ({closed}|{close}|{closes})", "({closed}|{close}) ~ (përgjithmonë|përfundimisht|në mënyrë të pakthyeshme)",
+  "(do|mund|duhet) ~~ (jap*|jepet|lësh*|kal*|ofr*|shes*|shitet|lir*) ~ (dikujt|dikujt tjetër|një tjetri|tjetrit|tjetër|tjetri|personit tjetër|të tjerë|të radhës|të tjerëve)", "(përndryshe|ndryshe) ~~ (kërk*|gjej*|marr*|merr*|shkoj*) ~~ (dikë|tjetër|diku)", "(do|mund) ~ (humbni|humbisni|humbasësh|humbësh|humbas|humbasë|humb) ~", "(humbni|humbisni|humb|humbet|humbja) ~ (vend*|takim*|termin*|të dhën*|të drejtën|domen*|depozit*|parapagim*|rezervim*)", "{matter} ~~ (skadon|humbet|lirohet)", "(kthehet|kthyer|kthejmë|u kthye|rikthehet) ~ (te|tek|mbrapsht te|prapa te)? ~ dërgues*",
+  "kontrat* ~~ (nuk do të)? ~ (nuk rinovohet|mos rinov*|rinovuar më|nuk do të rinovohet|nuk zgjatet|nuk do të zgjatet|nuk do të vazhdohet)", "(falimentim*|likuidim*|procedur* falimentimi)", "(njoftim|paralajmërim) ~ (largimi|lirimi|dëbimi|zgjidhje*)", "({matter}|{paper}|kërkesa) ~~ (refuzuar|refuzohet|u refuzua|nuk u miratua|nuk është miratuar|nuk është pranuar|nuk u pranua|rrëzuar)", "(refuzuam|refuzojmë|refuzohet|u refuzua) ~", "(duhet|do të duhet) ~ (të)? ~ (lironi|liroj*|boshatis*|largohe*) ~ (banes*|apartament*|shtëpi*|lokal*)", "(largim|largimin|larguar) ~ (nga puna|nga puna juaj)",
+  "(jua|ua) {closes} ~ {thing}", "vend* ~ punës ~~ (shkurtohet|shkurtua|mbyllet|hiqet|suprimohet)",
+  "nuk do (të|ta) ~ (vazhdojmë|vazhdojë|jemi në gjendje|mundemi|mbajmë|ofrojmë|rinovojmë|zgjasim) ~", "(nuk kemi ndërmend|nuk dëshirojmë|nuk duam) ~ (rinovojmë|vazhdojmë|zgjasim) ~", "{matter} ~~ (nuk do të|nuk) ~ (kryhet|realizohet|niset|mbahet|bëhet|dorëzohet)", "(heqim dorë|heq dorë|tërhiqemi|hoqëm dorë) ~ nga ~ {matter}",
+  "nuk do (të|ta) ~ në gjendje ~",
+  "({matter}|{paper}) ~~ nuk ~ (miratua|miratuar|pranua|pranuar|aprovua|aprovuar)", "nuk do të (punoj|vij) më ~", "(jap|dhashë|dorëzoj) ~ dorëheqj*", "dorëheqja ime",
+]
+expires = [
+  "(skadon|skadojnë|skadoi|skaduar|skadojë|skadon më|skadencë|skadenca|skadimi|skadimit|skadimin|skadoje)", "{dated} ~~ (përfundon|përfundojnë|mbaron|mbarojnë|mbaroi|përfundoi|përfunduar|mbaruar|mbarojë|përfundojë|nuk vlen|nuk është i vlefshëm|nuk është e vlefshme|pavlefshëm|pavlefshme|nuk do të vlejë)", "(përfundon|mbaron|përfundoi|mbaroi) ~ {dated}", "(vlen|e vlefshme|i vlefshëm|aktiv*) ~ (vetëm)? edhe ~", "(nuk|s) ~ (vlen më|vlejë më|mbështetet më|do të mbështetet|jetë më i vlefshëm|jetë më e vlefshme)", "(rinovimi|rinovim) ~ (nevojitet|kërkohet|duhet|i nevojshëm)", "(data e skadimit|datën e skadimit|afati i vlefshmërisë|fundi i kontratës)",
+  "(polic*|sigurim*|leja|patent*|pasaport*|prokur*|autorizim*) ~~ (vlen|e vlefshme|i vlefshëm) (vetëm|edhe)? deri",
+]
+abuse = [
+  "fjalëkalim* ~ (ndryshua|ndryshuar|rivendos) ~ (panjohur|pajisje e re|pajisje tjetër)",
+  "dikush ~ (hyrë|hyri|kyçur|identifikua*|përdorur) ~ {thing}", "(hyrje|identifikim|qasje|akses|tentativ*|veprim*|transaksion*) ~ (i|e|të)? (dyshimt*|paautorizuar|panjohur|pazakont*)",
+  "(abuzim<m>|abuse|phishing|malware|botnet|keqpërdorim<m>)", "(spam|sulm*|skanim*|virus*|softuer i dëmshëm|brute force|ddos) ~~ (nga|prej|përmes|në) ~ (ip|server* {your}|llogari* {your}|adres* {your}|faq* {your})", "{thing} {your} ~~ (hakuar|komprometuar|infektuar|spam|sulm*)", "(të drejt* e autorit|të drejtave të autorit|të drejtat e autorit|shkelje e pronësisë|pronësi* intelektuale|mark* tregtare)", "(shkelj*|shkelur|shkelni|shkel|kundërshtim) ~~ (kushte*|rregull*|politik*|kontrat*|ligj*|termave)",
+  "(përmbajtj*|aktivitet*|material*|përdorim*) ~ (paligjshm*|i paligjshëm|të paligjshme|të ndaluar|e ndaluar|ilegal*|i paautorizuar|e paautorizuar)", "(ankes*|raportim*|denoncim*) ~~ (kundër|për|ndaj) ~ (jush|teje|ip|llogari*|zhurm*|server*|faqe*|faqj*)", "(përdorim*|publikim*) ~ (i|të) (paautorizuar|palejuar)", "(posta|mesazhe|emaile) të padëshiruara ~~ {your}", "(faqe|dyqan|profil) (e|i|të)? (rreme|rremë|falsifikuar|falso)",
+  "(ankes*|raportim*) ~~ (nga|prej) ~ {thing} {your}", "{thing} {your} ~~ (po dalin|dërgon|dërgohen|po dërgon) ~ (mesazhe|spam|email*)",
+]
+legal = [
+  "(gjykat<f>|gjyq<m>|gjyqësor*|gjyqi|prokurori*|prokuror*|padi|padia|padinë|paditës*|paditur|paditje|pandehur|seanc*|aktgjykim*|aktvendim*)", "(përmbarues*|përmbarim*|ekzekutim* i detyrueshëm|ekzekutimi|ekzekutimin|ekzekutimit|urdhër ekzekutimi|urdhri i ekzekutimit|sekuestr*|bllokim* i llogarive|konfiskim*)", "(agjenci* ~ mbledhj*|mbledhje borxhi|mbledhjen e borxhit|kamat*vones*|kamatëvonesë|kamatëvonesat|kamatë vonese|interes* vonese|penalitet*)", "(gjob<f>|kundërvajtj*|kundravajtj*|sanksion*|ndëshkim* administrativ*|masë administrative|masa administrative|procesverbal* ~ (kundërvajtj*|konstatim*))",
+  "(thirrje|thirreni|ftohen|ftoheni|thirrur|ftesë) ~ (në|për|si) ~ (gjykat*|gjyq*|seanc*|dëshmitar*|polici*|prokurori*|dëgjesë|inspektim*)", "(avokat*|përfaqësues* ligjor*|studio ligjore) ~~ (përfaqëso*|klient*|afat*|kërko*|padi*|dorëz*|angazh*|kontakt*)", "(kaluar|kalojmë|dorëzuar|dorëzojmë|përcjellim|t'ia kalojmë|kalohet|kalon) ~~ (avokat*|përmbar*|gjykat*|agjenci*)", "(klienti im|klientit tim|klienti ynë) ~~ (kërkon|pretendon|paditës*|ka të drejtë)", "në emër të klient*", "(hapa|masa|procedura|veprime|pasoja|procedurë|rrug*) ~ (ligjore|juridike|gjyqësore|ligjor)", "(inspektim*|inspektorat*|kontroll* tatimor*|kontroll* fiskal*|audit* tatimor*|vizitë fiskale|verifikim* tatimor*)", "(paralajmërim para padisë|njoftim para padisë|kallëzim penal|padi civile|masë sigurie|masa e sigurimit|zgjidhje jashtëgjyqësore)", "dëshmitar*",
+  "(hap*|mas*|veprim*|procedur*) ~ (ligjor*|gjyqësor*)",
+]
+overdue = [
+  "(nuk|s) ~ (paguar|shlyer|likuiduar) (plotësisht|tërësisht)", "nuk (ka mbërritur|ka ardhur|është regjistruar|rezulton) ~ (pagesa|pagesë)",
+  "(kujtesë për pages*|kujtesë pages*|rikujtim* për pages*|vërejtj* për pages*|vërejtje para|prapambetur*|të prapambetura|vonuar*|me vonesë|vones<f>|në vonesë)", "{bill} ~~ (papaguar|pa paguar|papaguara|pashlyer|e hapur|e hapura|mbetur|prapambetur|nuk është paguar|nuk janë paguar|nuk është shlyer|s'është paguar|ende nuk|nuk ka mbërritur|nuk ka arritur|vonuar|vonohet|ka kaluar afati)", "(papaguar|papaguara|pashlyer|pashlyera) ~ {bill}", "(nuk|s) ~ (kemi|kam|ka) ~ (marrë|pranuar|parë|konstatuar|regjistruar|gjetur|arkëtuar) ~ (pages*|para*|lek*|përgjigj*|dokument*|konfirmim*|qira*|shum*|asgjë)",
+  "(pages*|para*|përgjigj*|dokument*|konfirmim*|qira*|pako*|lekët) ~~ (nuk|s) ~ (ka|kanë|na|më) ~ (mbërritur|arritur|ardhur|erdhi|erdhën|dorëzuar|kaluar|hyrë)", "(kujtesa|kujtesë|vërejtja|vërejtje|paralajmërim*|rikujtim*|njoftim*|thirrj*) (i|e|të) (dytë|tretë|fundit|parë)", "(kujtes*|vërejtj*|paralajmërim*|njoftimi) ~ (fundit|dytë|tretë|përfundimtar*)", "(na|më) (detyroheni|detyrohesh|keni borxh|ke borxh)", "(borxh<m>|borxhi juaj|keni borxh|detyrim* i papaguar|detyrime të papaguara|detyrimi i papaguar|detyrimet e papaguara|detyrim* {your})",
+  "(ende|akoma|deri tani|deri më tani|deri sot|hala) ~ (nuk|s|asnjë|pa) ~~ (marrë|dëgjuar|përgjigj*|ardhur|kthyer|dërguar|paguar|dorëzuar|parë|pranuar)", "(nuk|s) ~ (ende|akoma|hala) ~~ (marrë|dëgjuar|përgjigj*|ardhur|kthyer|dërguar|paguar|dorëzuar|pranuar)", "(ende|akoma|hala) ~ (pres|presim|jam duke pritur|jemi duke pritur|po presim|po pres) ~", "(po)? (pres|presim) ~ (ende|akoma|hala) ~", "(po)? (e|ju|të) ~ (shkruaj|kërkoj|kujtoj|shkruajmë|kujtojmë) ~ (për herë të) (dytë|tretë|katërt|fundit)", "për herë të (dytë|tretë|katërt|fundit|n) ~",
+  "(nuk|s) (keni|ke) ~ (paguar|përgjigjur|dorëzuar|dërguar|konfirmuar|nënshkruar|kthyer|plotësuar|shlyer|paraqitur)", "(duhej|do duhej|është dashur) ~ (të)? ~ (paguar|paguhej|dërguar|kthyer|kthehej|dorëzuar|ishte)",
+  "(lekët|paratë|pagesa|qiraja) ~~ (nuk|s) ~ (ka|kanë) ~ (hyrë|ardhur|rënë)",
+  "(nuk|s) (e|i)? (keni|ke) ~ (regjistruar|aplikuar|deklaruar)",
+]
+payment_failed = [
+  "({bill}|kart*|transaksion*|debitim*|tarifim*|urdhër*|tërheqj*) ~~ (dështoi|dështuan|ka dështuar|dështuar|refuzua|refuzuar|u refuzua|nuk u krye|nuk u realizua|nuk u përpunua|nuk u pranua|nuk kaloi|pasuksesshme|e pasuksesshme|u kthye|nuk mund të kryhej|nuk mund të përpunohej|nuk mundi)", "(dështoi|dështim*|refuzua|refuzim*) ~ (pages*|kart*|transaksion*|debitim*|tarifim*)", "(nuk|s) ~ (mundëm|mundëm të|arritëm|ishte e mundur|mund|mundi) ~~ (tarifo*|debito*|arkëto*|përpuno*|proceso*|tërheq*|kryejm*|merrnim pagesën)", "(fond* (të)? pamjaftueshme|fonde të mjaftueshme|gjendje e pamjaftueshme|mbulim* i pamjaftueshëm|nuk ka fonde|mungesë fondesh|balancë e pamjaftueshme|mjete të pamjaftueshme|nuk ka mjete|nuk kishte mjete|nuk ka gjendje|nuk kishte fonde)", "(problem*|gabim*) ~ (me)? ~ (pages*|kart*|faturim*|debitim*|transaksion*)", "(kart*|iban|llogari* bankare|numri i llogarisë) ~~ (pavlefshm*|pavlefshëm|skaduar|gabuar|e gabuar|nuk është i saktë|nuk është e saktë|refuzuar)",
+]
+demand = [
+  "(përndryshe|ndryshe) ~", "(a mund|a mundesh|a mundeni|a munesh|a ke mundësi|a keni mundësi) ~~ (sot|sonte|nesër|deri|para)",
+  "(duhet|duhen|duhej) (të|t|që|ta|t'i|të na|të më)? ~", "(na|më|ju|të) ~ (duhet|duhen|nevojitet|nevojiten|mungon|mungojnë) ~", "(nevojitet|nevojiten|kërkohet|kërkohen) ~", "(mungon|mungojnë) ~ {paper}", "{paper} ~ (mungon|mungojnë|nevojitet|kërkohet|duhet|duhen|nevojiten|kërkohen) ~", "(është|janë) (e|i|të) (nevojshme|nevojshëm|domosdoshme|domosdoshëm|detyrueshme|detyrueshëm|detyruar) ~", "(jeni|je) (të|i|e) (detyruar|detyruari|lutur|ftuar|obliguar|kërkuar) ~", "(keni|ke) (detyrimin|detyrim|obligim) ~", "obligoheni ~", "detyroheni ~", "(kërkojmë|kërkoj|presim|pres|kërkon) ~ (nga ju|prej jush|prej teje|nga ti|që|të|përgjigj*|konfirmim*|pages*|{your}|t'ju) ~",
+  "(përndryshe|ndryshe|në të kundërt|në rast të kundërt|në rast mospages*|në rast mospërgjigj*|mospagesa|mospërgjigj*) ~ (do|duhet|nuk|mund|detyrohemi|jemi|konsiderohet|do të) ~", "(nëse|në qoftë se|po) (nuk|s) ~~ (do|duhet|detyrohemi|konsiderohet|atëherë|mund|nuk) ~", "(pa|derisa|deri sa) ~~ (nuk mundemi|nuk mund|nuk mundem|s'mund|s'mundemi|nuk do) ~~", "(nuk mund|nuk mundemi|nuk mundem|s'mund|s'mundemi|s'mundem|nuk do) ~~ (pa|derisa|deri sa|para se)", "që të mund* ~~ (duhet|nevojitet|na duhen|na duhet)", "(afati|afatin|afat) (i|e|për|është|kalon|përfundon|mbaron|skadon|deri) ~", "(afati i fundit|dita e fundit|data e fundit|data e pagesës|afati i pagesës|data e maturimit|afat i fundit|data e fundit|maturohet|maturon|afati kohor)",
+  "(keni|ke|ju jepen|ju japim|ju jepet|ju mbeten|të kanë mbetur|kanë mbetur|ju kanë mbetur|kemi|të jap) ~ (kohë|afat|afatin|orë|ditë|ditësh) ~", "e drejt* (e|për) (ankim*|kundërshtim*|ankes*) ~", "(ankim*|ankes*|kundërshtim*) ~~ (paraqitet|paraqiten|bëhet|mund të paraq*|mund të bëhet|dorëzohet|parashtrohet|brenda)", "(menjëherë|urgjentisht|sa më shpejt|urgjente|menjëhershëm) ~ (veproni|reagoni|paguani|përgjigjuni|kontaktoni|nevojit*|na njoftoni)", "(dikush|ndokush|njëri) ~ (duhet|të jetë në shtëpi|të hapë|të jetë)", "(më|na) duhet ~~ (di|dimë|porosis*|rezervo*|konfirmo*|njofto*|them|them deri|jap)",
+  "(duhet të) ~ (di|dimë|porosis*|rezervo*|konfirmo*|njofto*)", "(në pritje të|presim) ~ (përgjigj*|konfirmim*|pages*|{paper})", "(mund|keni të drejtë|keni të drejtën) ~ (të)? ~ (ankoheni|kundërshtoni|paraqitni ankesë|apeloni|bëni ankesë|ankimoni) ~", "(paguhet|dorëzohet|tërhiqet|merret|paraqitet|konfirmohet|kthehet|dorëzohen|paguhen|plotësohet) ~ (deri|brenda|më|jo më vonë)", "(pagueshme|pagueshëm) ~ (deri|brenda|më)", "gati për ~ (tërheqje|nënshkrim|pages*|firm*)", "(prania|pjesëmarrja) ~ (e)? (detyrueshme|domosdoshme|nevojshme)", "(kush|ata që) ~ (do|dëshiron|vjen|nuk mundet|vijnë) ~~ (të)? (më|na|le të) ~", "(kërkohet|kërkojmë) (veprim|veprimi) ~", "veprim* ~ (i|e)? (kërkohet|nevojshëm|kërkuar|urgjent)", "(mos vononi|mos u vononi) ~",
+  "(është|do të ishte) (e|i)? (rëndësishme|rëndësishëm|domosdoshme|mirë) (që|të) ~", "(ju|të) (presim|pres|ftojmë|ftoj) ~ (më|në|të)", "(presim|pres) (deri|më së voni) ~", "do (ta|të|t'ia) (provojmë|provoj|tentojmë) ~ (përsëri|sërish|edhe një herë|prapë)", "dita ~ e fundit e punës", "nuk ~~ dot", "pa ~ (firm*|nënshkrim*|konfirmim*|miratim*|{paper}) ~~ nuk", "(mos|mos u) (vono|vononi|vonohuni) ~",
+  "me u (kthy|pagu|dorëzu|paraqit) ~ (deri|para|brenda)",
+  "(regjistrimi|regjistrimet|aplikimet|afati) ~ (mbyllet|mbyllen|përfundon|përfundojnë) ~",
+]
+request = [
+  "{act} ~~ (sot|sonte|nesër|pasnesër)",
+  "(ju|të) (lutem|lutemi|lutem shumë|lus) ~", "(lutem|lutemi|lus) ~~ {act}", "{act} ~~ (ju lutem|të lutem|lutem|ju lutemi)", "^ {act}", "(na|më|e|ta|i) {act} ~", "(ose|dhe|pra|prandaj|atëherë|pastaj) {act} (na|më|me|një|e|të|këtë|për) ~", "(ju lutemi|ju lutem|lutemi|lutem|të lutem) (që)? (të|ta|t'i|t'na|të na|të më)? ~", "(a)? (mund|mundeni|mundesh|mundni|munesh|munden) (të|ta|t'i|të na|të më) ~~ {act}", "a (mund|mundesh|mundeni|do|mundet|e|keni|ke|je|jeni|ka|është) ~", "(do të mund|do mund|do mundeshe|do mundeshit|do të mundeshit) ~", "mos (harro|harroni|harrosh) ~", "(dua|doja|do të doja|dëshiroj|do të dëshironim|donim|duam) ~ (të)? ~ (pyes*|pyet*|di*|kërk*|lus*)",
+  "(çfarë|kur|si|kush|cili|cila|sa) ~ (mendon|mendoni|thua|thoni|do|doni|të përshtatet|ju përshtatet|propozon|propozoni)", "(më|na) (thuaj|thoni|trego|tregoni|dërgo|dërgoni|shkruaj|shkruani|njofto|njoftoni|lajmëro|lajmëroni|telefono|telefononi|merr|merrni|kthe|ktheni|jep|jepni|sill|sillni|konfirmo|konfirmoni|bjer|ndihmo|ndihmoni|bëj|bëni) ~", "(ke|keni) ~ (mundësi|kohë|ide)", "(kemi|kam) (nevojë|nevoj) ~", "(ju|të) (ftojmë|kujtojmë|kujtoj|ftoj|rekomandojmë|rekomandoj|këshillojmë|sugjerojmë|kërkojmë|kërkoj|lusim) ~", "(do të isha|do t'ju isha|do ishim|do të ishim) mirënjohës* ~", "(lutem|lutemi)", "(më|na) (vjen|vij) ~ përgjigj*", "hajde ~ {act}", "a ke ~", "nëse nuk (ishit|ishe|jeni) ju ~~ {act}", "(presim|pres) ~ (përgjigj*|konfirmim*|lajm*|kthim*) ~", "(a mundesh|a munesh|a mundeni|a ke mundësi|a keni mundësi|duhet|duhesh|kisha pasë qejf|a bën) ~ me ~ (dërgu|dërguar|marr*|ardh*|ble*|pagu|paguar|kthy*|thirr*|shkru|shkruar|bë|bërë|ndihmu|ndihmuar|sjell*|pru|tregu|treguar|kallxu|konfirmu|konfirmuar) ~", "a (ke|keni) mundësi ~",
+  "^ (me)? (merri|merrini|dërgoji|dërgojini|ktheji|kthejini|plotësoji|jepi|silli|sillini|lëri|nxirri|bëji|shihi|hapi) ~", "(merri|merrini|dërgoji|dërgojini|ktheji|kthejini|plotësoji|silli|sillini|nxirri) ~ (sot|nesër|deri|para)", "me u (kthy|bo|bë|pagu|dorëzu|dërgu|lajmëru|paraqit) ~", "{act} ~ (deri|brenda|para|jo më vonë)",
+]
+now = ["(menjëherë|urgjentisht|urgjent|urgjente|pa vonesë|pa vonesa|me urgjencë|tani menjëherë|në çast)", "sa më (shpejt|shpejtë|parë|shpejt të jetë e mundur)", "në kohën më të shkurtër", "sa më shpejt (që)? (të)? ~ (mundur|mundeni|mundesh)"]
+core = ["{locked}", "{lock}", "{locks}", "{locking}", "{closed}", "{close}", "{closes}", "{closing}", "skaduar", "skadon", "skadojë", "zgjidhur", "fund", "papaguar", "vonuar", "abuzim*", "prekur", "refuzuar", "hakuar"]
+service = ["pa ~ (njoftim|paralajmërim)", "{thing} ~ {your}", "{thing}", "(dyqan*|zyr*|kasa|formular*) ~ (nuk punon|offline|nuk funksionon|nuk hapet)", "(dyqani|zyra|hyrja) {your}", "{matter} ~ {your}", "fluturim<m>", "udhëtim<m>", "rezervim<m>", "termin<m>", "vend* ~ punës", "{matter} ~ {your} ~ (klinik*|shkoll*|zyr*|restorant*|aeroport*|ambulanc*|bibliotek*)", "(fluturim<m>|udhëtim<m>) ~ aeroport*"]
+mine = ["{thing} ~ {your}", "{matter} ~ {your}", "{your} ~ {thing}", "(ju|jua|ta) ~ {thing}"]
+other = [
+  "sulm*", "sulmues*", "kërkesat", "dërgues*", "imazh*", "foto", "fotot", "spam", "reklam*", "njoftimet", "njoftime", "komentet", "koment*", "virus*", "rrug*", "autostrad*", "ura", "urën", "filtr*", "firewall", "trafik*", "dyqan*", "zyra", "zyrat", "zyrave", "deg*", "sportel*", "bibliotek*", "restorant*", "muze*", "ofert*", "aksion*", "zbritj*", "kupon*", "kodi", "kodin", "kod", "link*", "lidhja e konfirmimit", "sesion*", "ftes*", "anket*", "tiket*", "ticket", "cookies", "derë", "dera", "derën", "votim*",
+  "gabim*", "detyra", "diskutim*", "pyetj*", "tema", "temën", "incident*", "alarm*", "paralajmërimet", "bot", "dritar*", "event*", "ngjarj*", "aktivitet*", "pishin*", "palest*", "kuzhin*", "mens*", "kopsht*", "shkoll*", "ambulanc*", "klinik*", "konkurs*", "shport*", "artikull*", "artikuj*", "produkt*", "lista", "listën", "menu*", "dobësi*", "garazh*", "parking*", "ashensor*", "saun*", "park*", "kinema*", "teat*", "mirëmbajtj*", "punimet", "punimeve", "sezon*", "pushimet", "loj*", "issue", "pull request", "të vjetra*", "grup*", "faz*", "kufi*", "aeroport*",
+]
+not_needed = [
+  "(nuk keni|nuk ka|nuk paguani|nuk do të paguani|pa) (gjob*|kamatë|kamatëvonesë|penalitet*|tarifë shtesë)",
+  "(kart*|llogari*) ~ që mbaron (me|në) ~",
+  "nuk duhet të (bëni|bësh|paguani|paguash|ndërmerrni|përgjigjeni|përgjigjesh|vini|dërgoni) (asgjë|gjë|më|përsëri|sërish)?", "nuk (keni nevojë|ke nevojë|nevojitet|është e nevojshme|kërkohet|është e detyrueshme|jeni të detyruar|jeni i detyruar) ~", "s'(duhet|ka nevojë|keni nevojë|nevojitet) ~", "nuk ka nevojë ~", "asgjë ~ (për të bërë|të bëni|të bësh)", "(nuk|s) ~ (bëni|bësh|ndërmerrni) ~ asgjë", "(pa|nuk ka|s'ka|asnjë) (nevojë|urgjencë|nxitim|kosto shtesë|pagesë shtesë|ndryshime|rrezik|detyrim)", "(nuk|s) (keni|ke) (asnjë|më|ndonjë)? (borxh|borxhe|detyrime|detyrim)", "(mund|mundeni|mundesh) (të|ta|t'i) {act} ~ (në çdo kohë|kurdo|falas|lirisht)", "(në çdo kohë|kurdo) mund (të|ta|t'i) {act}", "(nuk|s) (do të)? ~ (prekur|prekur nga)", "(nëse|në qoftë se|në rast se) (e|i)? (keni|ke)? (tashmë|ndërkohë|veçse) ~ (paguar|shlyer|dërguar|përgjigjur|kryer)", "(nëse|në qoftë se|në rast se) (e|i)? (keni|ke) (paguar|shlyer|kryer) (tashmë|ndërkohë|pagesën|faturën)?", "(injoroni|injorojeni|shpërfillni|mos e merrni parasysh|konsiderojeni) ~",
+  "vetëm për (informacion|informim|dijeni|njoftim)", "për dijeninë tuaj", "mos (u përgjigjni|iu përgjigjni|ktheni përgjigje|iu përgjigj|u përgjigj) ~", "(ju lutem|ju lutemi|lutemi|lutem) (të)? (keni parasysh|kini parasysh|vini re)", "(nuk ka|s'ka|mos keni) ~ (ngut|nxitim|pse)", "mos u (nxito|nxitoni|shqetëso|shqetësoni) ~", "(nuk është|s'është) (urgjente|urgjent)", "(0|zero|asnjë) (gabime|gabim|dështime)", "pa gabime", "(përsëri|normalisht|sërish|rregullisht|vazhdimisht) (është|janë|e|i)? (punon|funksionon|punojnë|funksionojnë|disponueshme|disponueshëm|aktiv*)", "(mbetet|mbeten) (e|i|të)? (aktiv*|disponueshme|disponueshëm)", "afati ~~ (zgjatur|shtyrë|zgjat|u shty)",
+  "nuk (keni|ke|ka|kemi) (asnjë|më|ndonjë)? (fatur*|libra|pagesa|detyrime|këste|borxhe) (të|e) (papaguar|papaguara|vonuar|prapambetura|pashlyera)", "(rinovua|rinovuar|lëshuar|instaluar) ~~ vlen deri",
+]
+offer = [
+  "(nëse|për|në rast|në qoftë se) ~~ (pyetje|pyetj*|paqartësi*|problem*|informacion* të mëtejshm*|më shumë informacion|informata shtesë|ndihmë)", "(jemi|jam) ~ (në dispozicion|këtu për)", "(nëse|në qoftë se) nuk (e|i|keni|ke) ~ (kërkuar|regjistruar|porositur|bërë)", "mos (hezitoni|hezito|ngurroni) ~", "(çregjistrohuni|çregjistrohu|çabonohuni|hiqni dorë|anulo abonimin në buletin)", "(shikoje|hape|hapeni|shiheni) në (shfletues|browser)", "(bli|blini|porosit|porositni|rezervoni|zbulo|zbuloni|mëso|mësoni|shiko|shikoni|regjistrohu|regjistrohuni|kurseni|kurse|shijoni|eksploro|eksploroni|përfito|përfitoni) ~ (tani|menjëherë|sot|ofert*|zbritj*|më shumë|koleksion*|këtu|online)", "(mësoni|lexoni|shikoni|lexo|mëso|shiko|shihni) më (shumë|tepër)", "(na ndiqni|na vizitoni|ndiqni|vizitoni|rekomandoni|na ndiq|na vlerësoni) ~", "(vlerësoni|vlerëso) ~ (blerj*|porosi*|shërbim*|produkt*|qëndrim*|përvoj*)",
+  "(na kontaktoni|na telefononi|na shkruani|na shkruaj|kontaktoni) ~ (lirisht|në çdo kohë|kurdo|nëse|për çdo)", "(lirisht|kurdo|në çdo kohë) ~ (kontakto*|telefono*|shkrua*|pyet*)", "(nuk dëshironi|nuk doni) ~ (të)? ~ (merrni|marrë|pranoni)", "(dëshironi|doni) ~ (të)? ~ (kurse*|mëso*|më shumë)", "do të gjejmë ~ zgjidhje", "(provoni|provo|provojeni) ~ (falas|të ri|e re)",
+]
+service_question = ["(keni|ke|ndonjë)? ~ (pyetje|pyetje të tjera)", "(keni nevojë|ju duhet|ke nevojë|kërkoni) ~ (për)? ~ (ndihmë|mbështetje|informacion*)", "(harruat|keni harruar|harrove) ~ fjalëkalim*", "(nuk dëshironi|nuk doni) ~ (merrni|marrë|pranoni) ~", "pse (po)? ~ (marr|merrni|e morët) ~", "problem* ~ (shfaqj*|hapj*|shikim*)", "(e dinit|a e dinit|e dini|a e dini) (se|që)? ~", "(sa|a) ~ (kënaqur|e kënaqur|të kënaqur)", "(nuk ishit|nuk ishe|nuk jeni) ju", "a ju ndihmoi ~"]
+disclaimer = [
+  # If it is not for you: delete it.
+  "^ (nëse|në qoftë se) (mesazhi|ky mesazh)? nuk është ~ për ju",
+  "(kujdes|ruhuni|mbrohuni) ~ (nga)? ~ (mashtrim*|mashtrues*)", "(injoroni|mos besoni) ~ (mesazhe*|telefonata*|thirrje*|emaile*) ~ (që)",
+  "(mund|e drejta|të drejtën|të drejtë) ~ (ktheni|kthimit|ktheje|kthesh|rikthe*) ~~ (librat|produkt*|mall*|artik*|porosi*|pa arsye|pa dhënë arsye)", "kthimi i ~ (produkt*|mall*|artik*) ~ brenda",
+  "(asnjëherë|kurrë) ~~ (fjalëkalim*|pin|kod*|të dhëna*|kart*|link*)", "gabimisht ~ (marrë|pranuar|ardhur|mesazh*|email*)", "(marrë|pranuar|ardhur) ~ gabimisht", "(konfidencial*|të besueshme) ~ (informacion*|informata|përmbajt*|mesazh*)", "(informacion*|mesazh*|email*|përmbajt*) ~ konfidencial*", "nuk jeni ~ (marrësi|marrës|personi)", "(e drejta e tërheqjes|politika e privatësisë|mbrojtja e të dhënave|(lexoni|shihni|sipas|vlejnë|zbatohen) (kushtet e përdorimit|kushtet e përgjithshme|termat dhe kushtet))", "(ky|kjo) (email|mesazh|postë|e mail) ~ (mund të përmbajë|është konfidencial*|është (gjeneruar|dërguar) automatikisht|u dërgua automatikisht)", "(po e merrni|e merrni|e keni marrë) ~ (email|mesazh) ~ (sepse|pasi) ~ (regjistruar|abonuar|abonoheni|anëtar*)", "(kopjim*|shpërndarj*|përhapj*|përdorim*) ~ (është)? ~ (ndaluar|i ndaluar|paautorizuar)", "^ (nipt|nr biznesi|numri i biznesit|qkb|arbk)", "(gjykata kompetente|kompetente është gjykata) ~", "rezervojmë të drejtën ~ (ndrysho*|korrigj*)", "para se ta printoni ~",
+  "janë (zakonisht|shpesh|gjithmonë|pothuajse gjithmonë) ~ (rreme|mashtrim*|falso)",
+]
+advice = ["^ (si|pse|çfarë|kur) (të|duhet|mund|është|ta) ~", "(këshilla|truke|udhëzues*) ~ (për|si|që|kundër)", "^ (mënyra|ide|gabime) ~ (për|si|që)", "(mashtrues*|hakerë*|kriminel*|sulmues*) ~~ (përdorin|dërgojnë|paraqiten|përpiqen|kërkojnë|kërcënojnë)", "(si të njihni|si të mbroheni|njihni|mbrohuni) ~ (mashtrim*|phishing|nga)", "arsye (për|pse)", "(lexoni|shpjego*|mësoni) ~ (si|pse) ~"]
+promise = [
+  "do (të|ta|t'i|t'ju|t'ju a|t'jua|t'ia|të të) ~ (kontaktojmë|përgjigjemi|telefonojmë|njoftojmë|dërgojmë|dorëzojmë|kthejmë|përpunojmë|kontrollojmë|informojmë|shkruaj|dërgoj|telefonoj|njoftoj|kontrolloj|rregulloj|zgjidhim|paguajmë|rimbursojmë|ndihmojmë|shqyrtojmë|vijmë|vij|sjell|blej|kthej|marr|mbaroj|bëj|bëjmë|ruajmë|ruhen|rregullojmë)", "do (të|ta|t'i) ~ (merrni|marrësh|pranoni|mundeni|mund) ~", "(ekipi|tekniku|teknikët|mjeshtri|kolegu|kolegia|korrieri|agjenti|postieri) ~ do ~", "(pagesa|dorëzimi|rimbursimi|përpunimi|dërgesa|transferta) ~ (është|do|zgjat|pritet|për|deri) ~", "(automatikisht) ~ (tarifo*|debito*|rinovo*|zgjat*|paguhet|do)", "(afati i dorëzimit|koha e përgjigjes|koha e dorëzimit) ~", "(përsëri|sërish) ~ (disponueshme|disponueshëm|hapur|funksion*|online)", "zgjat ~ (rreth|deri|nga)", "vlen nga", "(hapur|falas) (deri|nga|për)", "(dorëzuar|dërguar|nisur|kthyer|riparuar|zgjidhur|miratuar|përfunduar|rregulluar)", "(po kontrollojmë|po punojmë|po shqyrtojmë|po përpunojmë) ~", "(ruhen|ruhet|i ruajmë|do të ruhen) ~",
+]
+delivery = ["(dërges*|dorëzim*|pako*|porosi*|porosia|rimbursim*|dorëzuar|korrier*|transportues*)"]
+sale = ["(zbritj*|kupon*|shitje|ulje|ofert*|promo*|promocion*|dhurat*|lotari*|webinar*|buletin*|newsletter|falas|gratis|black friday|e premtja e zezë|shansi i fundit|kurse*|çmime nga|vetëm sot)", "%", "(bli*|porosit*|rezervo*|kurse*) ~ (tani|sot|menjëherë)", "vetëm (sot|deri|edhe)", "derisa të zgjasin stoqet", "deri në përfundim të stokut"]
+answer_mail = ["(përgjigj*|kthe* përgjigj*|ktheni përgjigje) ~ (këtij|këtë|këtij në|në këtë) (email*|mesazh*|e mail|maili|mail)", "(me|përmes|në|via) (email*|e mail|mail|postë elektronike)", "(thjesht|direkt|vetëm) ~ (përgjigj*)", "(përgjigjuni|përgjigju) (direkt|këtu|thjesht)"]
+answer_panel = ["(përgjigj*|dorëzo*|paraqit*|ngarko*|plotëso*|dërgo*|deklaro*) ~~ (përmes|në|nëpërmjet|via|nga) ~ {form}", "(përmes|në|nëpërmjet) ~ {form} ~~ (përgjigj*|dorëzo*|paraqit*|ngarko*|plotëso*|konfirmo*|deklaro*)", "përdorni ~ {form}", "nuk ~ (lexohet|lexohen|monitorohet|kontrollohet) ~~ {form}"]
+see_file = ["(bashkëngjitur|bashkangjitur|bashkëlidhur|bashkëngjitu*|bashkangjitu*) ~", "(në|si) (bashkëngjitje|shtojcë|bashkëngjitjen|dokumentin|attachment|atashim|pdf)", "(po ju|ju|po të|të) ~ (dërgoj|dërgojmë|dërgova|përcjell) ~ (kontratën|dokument*|formular*|ofertën|propozim*|raport*|faturën)", "(shiko|shikoni|shih|shihni) ~ (bashkëngjit*|dokument*|dosjen)"]
+points_elsewhere = ["(dokument*|mesazh*|njoftim*|vendim*|letër|ekstrakt*|shkres*|akt*) (i|e|të)? (ri|re|rinj|reja|palexuar*) ~~ (në) ~ (portal*|profil*|kuti*|aplikacion*|llogari*|e albania|e banking|ebanking|internet banking)", "(në) ~ (portal*|profil*|kuti* postare|kuti* {your}|aplikacion*|e banking|internet banking|llogarinë) ~~ (dokument*|mesazh*|ekstrakt*|vendim*|njoftim*|shkres*)", "(hyni|identifikohuni|kyçuni|hyr|kyçu|identifikohu) ~~ (për ta|për të|dhe) ~~ (lexu*|par*|shkarku*|hap*|shik*|lexo*)", "(dokument*|mesazh*|ekstrakt*|vendim*|njoftim*) ~~ (disponueshëm|disponueshme|ju pret|ju presin|gati për shkarkim)"]
+ended = ["{case} ~~ (u mbyll|u zgjidh|mbyllet|mbyllen|zgjidhet|u arkivua|u përfundua)", "(u mbyll|u zgjidh) ~ {case}", "{case} ~~ (mbyllur|zgjidhur|përfunduar|arkivuar)", "(mbyllur|zgjidhur|përfunduar) ~ {case}", "(mbyllëm|e mbyllëm|mbyllim|zgjidhëm|kemi mbyllur|kemi zgjidhur) ~ {case}"]
+greeting = ["^ (i nderuar|e nderuar|të nderuar|i dashur|e dashur|të dashur|përshëndetje|mirëdita|mirëmëngjes|mirëmbrëma|tungjatjeta|ç'kemi|pershendetje|hej|ej|tung|ckemi|o|i|e|ju përshëndes)"]
+farewell = ["(me)? (respekt|përshëndetje|përshëndetje të përzemërta|të fala|konsideratë|nderime|mirënjohje|urimet më të mira|dashuri)", "(gjithë të mirat|të mira|tung|mirupafshim|shihemi|dëgjohemi|të përqafoj|të puth|puthje|ditë të mbarë|naten e mirë|natën e mirë|juaji|juaja|yti|jotja)", "(ekipi|stafi) ~ {your}?"]
+courtesy = [
+  "(ju|të)? (faleminderit|falemnderit|faleminderit shumë|flm|rrofsh|rrofshi|falënderojmë|falënderoj|falenderojmë|falenderoj) (shumë|paraprakisht|sërish|përsëri)? (për)? ~ (durim*|mirëkuptim*|bashkëpunim*|mesazh*|raportim*|besim*|ndihm*|koh*|përgjigj*|pyetj*|mbështetj*|porosi*|pages*|interes*|vizit*)", "(ju|të)? (faleminderit|falemnderit|flm|falënderojmë|falënderoj|rrofsh|rrofshi) (shumë|paraprakisht|sërish)?", "(ju|të) (urojmë|uroj) ~", "(ditë|fundjavë|javë|mbrëmje|natë|udhë|udhëtim|pushime|punë|vit|vitin) ~ (e|të|i)? (mbarë|bukur|mirë|këndshme|këndshëm|ri)", "(gëzuar|gëzuar festat|gëzuar vitin e ri|urime)", "(na vjen mirë|më vjen mirë|kënaqësia ime|kënaqësi|me kënaqësi|me gjithë qejf) ~", "(problem*|pyetj*|kërkes*|çështj*|defekt*|rast*|gjithçka) ~ (zgjidhur|sqaruar|përfunduar|rregulluar|riparuar|trajtuar)", "(shpresojmë|shpresoj) ~ (ndihmu*|kënaqur|zgjidhur)", "(përgjigj*|shkru*) ~~ (rihap*)", "{thing} ~ (rikthyer|zhbllokuar|përsëri aktiv*|riaktivizuar|sërish në punë|sërish aktiv*|rivendosur)", "(zhbllokuar|riaktivizuar|rikthyer) ~ {thing}", "(lidhur me|në lidhje me|për) ~ {thing}",
+  "(ekipi i|ekipi|shërbimi i|mbështetja) ~ (mbështetjes|klientit|klientëve|teknike|ndihmës)", "(me|sipas) (kërkesën|kërkesën tuaj|kërkesës tuaj|kërkesës)", "siç (u morëm vesh|ramë dakord|kërkuat|biseduam|folëm)", "(vlerësoni) ~ (mbështetj*|shërbim*|ndihm*)", "(me sukses|sot|lajm të mirë|lajme të mira|s'ka gjë|asgjë|gjithçka në rregull|në rregull)", "(ky|kjo) (mesazh|email|njoftim) ~ (gjeneruar|dërguar|krijuar) automatikisht", "(na falni|më fal|më falni|na vjen keq|më vjen keq|kërkojmë falje|ndjesë)",
+]
+as_asked = ["(konfirmojmë|konfirmim*|konfirmuar) ~~ {closing}", "(kemi marrë|morëm) ~ kërkes* {your} ~ {closing}", "{closing} ~~ (konfirmuar|u konfirmua|pranuar|me sukses)", "(sipas|me) kërkes* (tuaj|suaj|tënde|së suaj)", "(sipas|me) kërkes* ~~ ({closed}|{close}|{locked})", "siç (na|më|e|i)? (kërkuat|kërkove|porositët|u morëm vesh|ramë dakord) ~~ ({closed}|{locked})", "({closed}|{close}|{closes}|{locked}|anuluam|mbyllëm|fshimë) ~ (siç (na|më|e|i)? (kërkuat|kërkove|ramë dakord)|sipas kërkesës|me kërkesën)", "(keni|ke) (anuluar|mbyllur|fshirë) (me sukses)? ~"]
+renews_itself = ["(automatikisht|automatik) ~~ (rinov*|zgjat*)", "(rinovohet|zgjatet|rinovohen|do të rinovohet) (vetë|automatikisht)", "(me sukses|automatikisht) ~ (rinovuar|zgjatur)", "(rinovimi automatik|rinovim automatik) ~ (aktiv*|i aktivizuar)?"]
+no_action = ["nuk (duhet|keni nevojë|nevojitet|kërkohet|ka nevojë|është e nevojshme) ~ (të)? ~ (bëni|bësh|ndërmerrni|asgjë|asnjë veprim|veprim)", "(asnjë|asgjë) ~ (veprim)? ~ (nuk)? (nevojitet|kërkohet|duhet)", "nga ana juaj ~ (asgjë|nuk nevojitet|nuk kërkohet)", "s'(keni|ke) ~ (pse|nevojë) ~ bë*"]
+locked = ["{locked}", "{lock}", "{locks}", "(mbetet|është|qëndron) (offline|i fikur|jashtë linje|poshtë)", "(nuk|s) (punon|përgjigjet|funksionon)"]
+in_quote = ["(përgjigj*|koment*|shënim*) ~ (më poshtë|poshtë|në tekst|me të kuqe|me blu|me të gjelbër|midis rreshtave|ndërmjet rreshtave)", "(shiko|shikoni|shih|shihni) (më)? (poshtë|në tekst)", "^ (shih)? më poshtë"]
+condition = ["nëse", "kur", "në qoftë", "sapo", "derisa", "do", "mund", "përndryshe", "ndryshe", "duhet", "pa", "deri", "automatikisht", "po të", "pasi", "në rast"]
+receipt = ["(kërkes*|mesazh*|email*|raportim*|tiket*|aplikim*|ankes*|porosi*|pyetj*|letr*) ({your})? ~~ (u mor|është marrë|u pranua|është pranuar|u regjistrua|është regjistruar|u krijua|u hap|ka mbërritur|u dorëzua)", "(kemi marrë|morëm|e morëm|kemi pranuar|konfirmojmë marrjen|konfirmojmë pranimin) ~ (kërkes*|mesazh*|email*|raportim*|tiket*|aplikim*|ankes*|pyetj*)", "{case} ~ (u|është) ~ (hapur|krijuar|regjistruar|hap|krijua|regjistrua)", "(faleminderit|falemnderit|ju falënderojmë) ~ (për|që) ~ (mesazh*|email*|kërkes*|kontakt*|na shkruat|na kontaktuat|raportim*|interes*)", "(konfirmim marrjeje|konfirmim i marrjes|konfirmimi i pranimit)"]
+receipt_promise = ["do ~~ (përgjigj*|kontakto*|telefono*|shqyrto*|përpuno*|kthej*) ~~ (së shpejti|sa më shpejt|brenda|shumë shpejt|menjëherë|në kohën më të shkurtër)", "(automatik*|automatikisht) ~ (mesazh|përgjigje|email|konfirmim|gjeneruar|njoftim)", "(mesazh|përgjigje|email|konfirmim|njoftim) automatik*", "(numri i (tiketës|biletës|rastit|kërkesës|çështjes|referencës|protokollit)|numër reference|nr protokolli|numri referues)"]
+automatic_reply = ["(përgjigje|mesazh|njoftim) (automatik|automatike)", "(njoftim|mesazh) (për)? mungese*", "(autoreply|auto reply)"]
+automatic_note = ["(kjo|ky) ~ është (një)? (përgjigje|mesazh|konfirmim|njoftim) automatik*", "(kjo|ky) (përgjigje|konfirmim|mesazh) ~ automatikisht"]
+absence = ["(jashtë zyrës|jashtë zyre|mungoj|mungesë nga zyra|në mungesë time)", "(jam|do të jem|jemi|gjendem) ~ (me)? ~ (pushime|leje|pushim|leje lindjeje|raport|udhëtim|shërbim|padisponueshëm|padisponueshme|larguar)", "(me pushime|me leje|në pushime|në pushim|me raport)", "(kthehem|do të kthehem|rikthehem|jam sërish) ~", "pushim* kolektiv*", "(nuk punoj më|nuk punon më) ~"]
+case_label = ["{case} (id|nr|numër|numri)?", "(numri i (tiketës|biletës|rastit|kërkesës|çështjes|dosjes|protokollit)|referenca|numri i referencës|nr ref|nr referencës|ref|nr protokolli|nr prot|prot nr|numri referues|nr)"]
+reply_prefix = ["pgj", "re", "përgjigje"]
+within = [
+  "brenda (një periudhe prej|një afati prej|afatit prej|afatit|periudhës prej|një|maksimumi|më pak se|datës|jo më shumë se)?", "(në|për|gjatë) (ardhshmet|të ardhshmet|më pak se|rreth|saktësisht|maksimumi|afat prej|një afat prej|periudhën prej)?", "(keni|ke|kemi|ju kanë mbetur|kanë mbetur|ju mbeten|mbeten|edhe|të kanë mbetur) (vetëm|edhe|kohë|vetëm edhe|afat|afat prej|saktësisht)?", "afat* (i|prej|është|është prej|për përgjigje është|për pagesë është|për ankim është|e pagesës është)", "pas", "jo më vonë se", "(më e pakta|të paktën)", "(ju japim|ju jepet|ju jepen) (një)? (afat)? (prej)?",
+]
+left = ["(kanë mbetur|mbeten|mbetur|afat|kohë)", "nga (sot|data|data e|marrja|marrja e|njoftimi|momenti|pranimi|pranimi i|dita|dita e|dorëzimi|komunikimi|publikimi)", "(pas|prej) (marrjes|njoftimit|pranimit|dorëzimit|datës|komunikimit|sot)", "për (t'u përgjigjur|të paguar|pagesë|përgjigje|ankesë|ankim)", "kohë"]
+by = [
+  "deri", "deri më", "deri në", "deri më datë", "deri më datën", "deri në datën", "deri në datë", "deri në orën", "deri ditën e", "deri ditën", "deri të", "jo më vonë se", "jo më vonë se data", "jo më vonë se më", "më së voni", "më së voni deri", "më së voni deri më", "më së largu", "më së largu deri", "para", "para datës", "para orës", "përpara", "përpara datës", "përfshirë",
+  "(afati|afati i fundit|afati i pagesës|afati për ~|data e fundit|data e fundit për ~|dita e fundit|dita e fundit për ~|data e pagesës|data e maturimit|afati i dorëzimit|afati i aplikimit) (është|deri|deri më|më|data|:|është data|është më|përfundon më|skadon më|mbaron më)?", "(pagueshme|paguhet|dorëzohet|maturohet|maturon) (deri)? (më|në|me)?",
+]
+by_after = ["më së voni", "më së largu", "maksimumi"]
+ends = ["(skadon|skadojnë|përfundon|përfundojnë|mbaron|mbarojnë|mbyllet) (më|në|me|më datë|me datë|në datën)?", "duke filluar nga", "me efekt nga", "që nga"]
+called_off = [
+  "(që|që nga|prej) (sot|sot në mëngjes|mëngjesi|mëngjesit|këtë mëngjes|sot paradite)",
+  "(më|për|në|e|i) ~~ (është|janë|u) (anuluar|shtyrë|zhvendosur|anulua|shty|zhvendos|ndryshuar)", "(më|për|në|e) ~~ (nuk do të mbahet|nuk mbahet|anulohet|shtyhet)",
+]
+today = ["sot", "sonte", "sot pasdite", "sot në mbrëmje", "këtë mbrëmje", "sot deri në mbrëmje", "brenda ditës", "brenda ditës së sotme"]
+tomorrow = ["nesër", "nesër (në mëngjes|në mesnatë|në mbrëmje|pasdite|paradite|në drekë)"]
+after_tomorrow = ["pasnesër"]
+day_end = ["fund* (i|të|e) (ditës|ditës së sotme|orarit|orarit të punës|orarit zyrtar|ditës së punës)", "(mesnatë|mesnatës|mbarimi i orarit|mbarim të orarit)"]
+week_end = ["fund* (i|të|e) (javës|kësaj jave|javës së punës)", "(fundjavë|fundjavës|fundjava)"]
+month_end = ["fund* (i|të|e) (muajit|këtij muaji|muajit aktual)", "fundmuaj*"]
+year_end = ["fund* (i|të|e) (vitit|këtij viti|sivjet)", "fundvit*"]
+
+# Single words from here on.
+[tokens]
+counted = [
+  "skeda*", "skedar*", "rresht*", "mesazh*", "regjistrim*",
+]
+numbering = ["nr", "numri", "id"]
+half_behind = ["gjysmë", "gjysëm"]
+no = ["nuk", "s", "mos", "pa", "as", "asnjë", "asgjë", "kurrë", "asnjëherë", "jo", "askush"]
+helper = ["është", "janë", "ishte", "ishin", "u", "do", "të", "jetë", "jenë", "qenë", "ka", "kanë", "kemi", "keni", "ende", "akoma", "më", "automatikisht", "aktualisht", "e", "i", "ju", "na", "një", "ta", "t", "mund", "tuaj", "juaj", "dhe", "kam", "ke", "po"]
+small = ["ne", "unë", "ju", "ti", "na", "më", "të", "e", "i", "u", "së", "nga", "për", "dhe", "ose", "por", "që", "si", "tani", "kjo", "ky", "këtë", "këto", "këta", "ato", "ata", "juaj", "tuaj", "jonë", "tonë", "ynë", "im", "ime", "këtu", "pra", "prandaj", "tashmë", "sukses", "nr", "numri", "id", "ora", "orën", "re", "po", "a", "është", "janë", "kemi", "keni", "kam", "ta", "t", "do"]
+purpose = ["që", "për"]
+next = ["ardhshëm", "ardhshme", "ardhshmen", "tjetër", "ardhmen"]
+this = ["të", "e", "ditën", "dita", "këtë", "kësaj", "më", "datën", "datë", "së", "ditë", "vonë", "voni"]
+into = ["në", "te", "tek", "nga", "për", "me", "prej", "kundër", "ndaj", "përmes", "i", "e"]
+cause = ["për", "shkak", "sepse", "pas", "pasi", "meqë", "arsye"]
+ago = ["parë", "përpara"]
+at = ["ora", "orën", "orës", "në", "deri", "nga", "para", "mes", "rreth", "midis", "ndërmjet", "pas"]
+end = ["fund", "fundi", "fundin", "fundit"]
+minute = ["minuta", "minutë", "minutash", "minutave", "min"]
+hour = ["orë", "orësh", "orëve", "orët", "h"]
+day = ["ditë", "ditësh", "ditëve", "ditët"]
+week = ["javë", "javësh", "javëve", "javët"]
+month = ["muaji", "muajit", "muaj", "muajsh", "muajve", "muajt"]
+year = ["viti"]
+working = ["pune", "punës", "bankare"]
+filler = ["kalendarike", "kalendarik", "plota", "plotë", "të", "ardhshme", "ardhshmet", "ditët", "e", "më", "rresht", "vetëm", "njëpasnjëshme"]
+weekdays = ["hënë|hënën|hëna", "martë|martën", "mërkurë|mërkurën|mërkura", "enjte|enjten|enjtja", "premte|premten|premtja", "shtunë|shtunën|shtuna", "diel|dielën|diela|dielë"]
+months = ["janar*|jan", "shkurt|shkurti|shkurtit|shk", "mars|marsi|marsit", "prill*|pri", "maj|maji|majit", "qershor*|qer", "korrik*|korr", "gusht*|gus", "shtator*|sht", "tetor*|tet", "nëntor*|nën", "dhjetor*|dhj"]
+ordinal = ["të", "e", "i"]
+numbers = ["një|nje", "dy", "tre|tri|tria", "katër", "pesë", "gjashtë", "shtatë", "tetë", "nëntë", "dhjetë"]
+tens = ["njëzet", "tridhjetë"]
+loose = ["në", "për", "pas", "gjatë", "rreth"]
+noon = ["mesditë", "mesditës", "drekë"]
+before_noon = ["paradite", "mëngjes", "mëngjesit"]
+after_noon = ["pasdite", "mbrëmje", "mbrëmjes", "darkë"]
+day_mark = ["të", "muajit"]
+bare_day = ["datën", "datë"]
+through = ["deri"]
+not_by = ["prej", "nga"]
+price = ["për", "në"]
+alarm = ["kritik", "kritike", "gabim", "paralajmërim", "problem", "alarm", "ndërprerje", "urgjent", "defekt"]
+abbreviations = ["nr", "z", "znj", "zj", "dr", "prof", "ing", "av", "rr", "bul", "tel", "p.sh", "psh", "etj", "dmth", "d.m.th", "jan", "shk", "pri", "qer", "korr", "gus", "sht", "tet", "nën", "dhj", "prot", "ref", "sh.p.k", "shpk", "sh.a", "min", "kat", "ap", "nj", "p.m", "p.d", "art", "pg", "lek", "l"]
+
+[tokens.more_numbers]
+"12" = "dymbëdhjetë"
+"14" = "katërmbëdhjetë"
+"15" = "pesëmbëdhjetë"
+"20" = "njëzet"
+"30" = "tridhjetë"
+"60" = "gjashtëdhjetë"

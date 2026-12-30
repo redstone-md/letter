@@ -84,13 +84,3 @@ pub enum AutomaticAnswer {
     Absence,
     Other,
 }
-
-/// The languages whose rules Letter has.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Language {
-    Russian,
-    Ukrainian,
-    Czech,
-    English,
-}

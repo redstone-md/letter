@@ -1,0 +1,175 @@
+# Words beside a number that names an account or a card. Such a number says who gets
+# the money and not how much of something there is.
+#
+# All 39 languages stand together, for every sender is compared with himself.
+# Every form stands on its own; accents and capitals do not count. "*konto" is any
+# word that ends so. Where a word is missing, only the size of a changed number can
+# show it. A wrong word shows a harmless number once.
+
+# "Card ending 5520", "kartou končící 5520": at most three words before the
+# last digits of whatever it is.
+ending = [
+  "ending", "endend", "endung", "endungen", "endziffer", "endziffern", "ennung", "endzifferen",
+  "eindigend", "eindcijfers", "slutande", "slutsiffror", "slutsiffrorna", "endende", "terminant",
+  "finissant", "terminada", "terminado", "terminadas", "terminados", "acabada", "acabado", "rematada",
+  "rematado", "acabat", "acabats", "acabades", "terminat", "terminante", "terminată", "končící",
+  "končícím", "končícímu", "končícího", "končícími", "zakončený", "zakončeného", "zakončenému",
+  "zakončeném", "zakončeným", "zakončená", "zakončené", "zakončenou", "koncovka", "koncovkou",
+  "koncovky", "končiaci", "končiaceho", "končiacemu", "končiacim", "končiaca", "končiacej", "končiacu",
+  "končiacou", "končiace", "kończący", "kończącego", "kończącemu", "kończącym", "kończąca", "kończącej",
+  "kończącą", "kończące", "zakończony", "zakończonego", "zakończonym", "zakończona", "zakończonej",
+  "zakończoną", "końcówka", "końcówką", "końcówce", "końcówki", "končana", "končan", "završetkom",
+  "оканчивающийся", "оканчивающегося", "оканчивающемуся", "оканчивающимся", "оканчивающаяся",
+  "оканчивающейся", "оканчивающуюся", "заканчивающийся", "заканчивающегося", "заканчивающемуся",
+  "заканчивающаяся", "заканчивающейся", "заканчивающуюся", "закінченням", "закінчення", "завършваща",
+  "завършващ", "завършващата", "завършващия", "завършващо", "κατάληξη", "végződő", "végű", "végződésű",
+  "päättyvä", "päättyvälle", "päättyvän", "päättyvältä", "päättyvään", "päättyvällä", "lõppev",
+  "lõppeva", "lõppevale", "lõppevalt", "lõpuga", "besibaigianti", "besibaigiančią", "besibaigiančios",
+  "besibaigiančiai", "amaitutako", "bukatutako",
+]
+
+# "The account ends in 5520". Of other things these words say when they are over
+# or how much is left, so a name of an account has to stand beside them.
+near = [
+  "ends", "digits", "endet", "enden", "ziffern", "endegt", "eindigt", "eindigen", "cijfers", "slutar",
+  "siffrorna", "siffror", "ender", "sifre", "cifre", "sifrene", "cifrene", "endar", "endir",
+  "stafirnir", "stafir", "termine", "terminent", "finit", "chiffres", "termina", "terminan", "acaba",
+  "remata", "cifras", "digitos", "díxitos", "terminam", "final", "finais", "finales", "xifres",
+  "terminano", "finisce", "finale", "finali", "terminate", "termină", "încheie", "finalul", "cifrele",
+  "končí", "číslice", "číslicemi", "čísly", "číslami", "číslicami", "kończy", "cyfry", "cyfrach",
+  "cyframi", "konča", "končuje", "koncu", "konec", "števke", "števkami", "številke", "završava",
+  "završavaju", "znamenke", "znamenkama", "brojke", "kraj", "ciframa", "завршава", "завршавају",
+  "цифре", "цифрама", "крај", "оканчивается", "заканчивается", "цифры", "цифрами", "цифр",
+  "закінчується", "закінчуються", "цифри", "заканчваецца", "заканчваюцца", "канчаецца", "лічбы",
+  "лічбамі", "лічбаў", "цыфры", "цыфрамі", "завършва", "завършващи", "завршува", "завршуваат",
+  "цифрите", "λήγει", "λήγουν", "καταλήγει", "τελειώνει", "ψηφία", "mbaron", "mbarojnë", "përfundon",
+  "shifrat", "shifra", "sonu", "hanesi", "rakamı", "végződik", "számjegye", "számjegyei", "päättyy",
+  "loppu", "numerot", "lõpeb", "lõppeb", "numbrid", "beidzas", "beigās", "cipari", "cipariem",
+  "baigiasi", "skaitmenys", "skaitmenimis", "skaičiai", "jispiċċa", "tispiċċa", "jispiċċaw", "ċifri",
+  "críoch", "críochnaíonn", "chríochnaíonn", "dar", "digití", "gorffen", "diweddu", "digid", "amaitzen",
+  "bukatzen", "slutter", "rakam",
+]
+
+# The same behind the digits: "5520 végű kártya".
+behind = [
+  "végű", "végződésű", "végződő", "amaierako", "amaierakoa", "amaitutako", "amaitzen", "bukatutako",
+  "bukaerako", "bukatzen", "biten", "kartarekin", "kartaren", "päättyvä", "päättyvälle", "päättyvän",
+  "päättyvältä", "päättyvään", "päättyvällä", "lõppev", "lõppeva", "lõppevale", "lõppevalt", "lõpuga",
+]
+
+# "Account 5520", "Karte Nr. 5520".
+account = [
+  "account", "accounts", "acct", "card", "cards", "iban", "visa", "mastercard", "maestro", "amex",
+  "*konto", "kontos", "kontonummer", "karte", "kreditkarte", "bankkarte", "debitkarte", "girokarte",
+  "kartennummer", "kont", "bankkont", "kontosnummer", "kaart", "kontonr", "rekeningnummer",
+  "bankrekeningnummer", "kontot", "kontoen", "*kontoen", "*kontot", "bankgiro", "plusgiro", "kort",
+  "kortet", "reikningur", "reikning", "reikningi", "reikninginn", "reikningnum", "bankareikningur",
+  "bankareikning", "reikningsnúmer", "kortið", "korti", "kortinu", "greiðslukort", "tili", "tilin",
+  "tilille", "tililtä", "tiliä", "tilinne", "tilillenne", "tilisi", "tilillesi", "tililtäsi",
+  "tilinumero", "*tili", "*tilin", "*tilille", "*tililtä", "kortti", "kortin", "kortilla", "kortille",
+  "korttia", "kortilta", "korttisi", "*kortti", "*kortin", "*kortilla", "kontole", "kontolt", "kontol",
+  "kontoga", "*kontole", "*kontolt", "kontonumber", "kaardi", "kaardiga", "kaardile", "kaardilt",
+  "compte", "comptes", "carte", "cartes", "cuenta", "cuentas", "tarjeta", "tarjetas", "conta", "contas",
+  "cartão", "cartões", "cartao", "tarxeta", "tarxetas", "targeta", "targetes", "conto", "conti",
+  "carta", "cont", "contul", "contului", "cardul", "cardului", "účet", "účtu", "účtem", "účte", "účtom",
+  "účtů", "karta", "karty", "kartu", "kartou", "kartě", "karet", "konto", "konta", "kontem", "koncie",
+  "kontu", "rachunek", "rachunku", "rachunkiem", "rachunkowi", "kartą", "kartę", "karcie", "kartica",
+  "kartice", "kartici", "karticu", "karticom", "kartico", "trr", "картица", "картице", "картици",
+  "картицу", "картицом", "карта", "карты", "карте", "карту", "картой", "картою", "картка", "картки",
+  "картці", "картку", "карткою", "картай", "картцы", "картата", "картичка", "картичката", "картички",
+  "ібан", "ибан", "банковата", "κάρτα", "κάρτας", "κάρτες", "llogari", "llogaria", "llogarinë",
+  "llogarisë", "kartën", "kartës", "kartë", "hesap", "hesabı", "hesabınız", "hesabınıza",
+  "hesabınızdan", "hesaba", "hesaptan", "hesabına", "kart", "kartı", "kartınız", "kartınızdan",
+  "karttan", "kartla", "bankszámla", "bankszámlára", "bankszámláról", "bankszámlaszám", "folyószámla",
+  "folyószámlára", "konts", "kontā", "kartes", "karti", "kartei", "kortelė", "kortelės", "kortele",
+  "kortelę", "kortelei", "kontijiet", "cuntas", "chuntas", "cuntais", "chuntais", "gcuntas", "cárta",
+  "chárta", "cyfrif", "gyfrif", "chyfrif", "cerdyn", "gerdyn", "cherdyn", "kontua", "kontura",
+  "kontutik", "kontuan", "kontuko", "kartaren", "txartela", "txartelaren", "bankkaart", "betaalkaart",
+  "kredietkaart", "creditcard", "betaalpas", "betaalrekening", "bankrekening", "spaarrekening",
+  "bankkort", "betalkort", "kreditkort", "debitkort", "bankkortet", "betalkortet", "kreditkortet",
+  "betalingskort", "betalingskortet", "kredittkort", "kredittkortet", "debetkort", "dankort", "kártya",
+  "kártyád", "kártyája", "kártyáról", "kártyával", "kártyádról", "bankkártya", "bankkártyája",
+  "bankkártyáról", "hitelkártya", "krediitkaardi", "krediitkaardiga", "pangakaardi", "pangakaardiga",
+]
+
+# These call an invoice so as well. A plain number after them is an account only
+# where it never changed.
+either = [
+  "račun", "računa", "računu", "računom", "računi", "рачун", "рачуна", "рачуну", "рачуном", "счет",
+  "счета", "счету", "счетом", "счете", "рахунок", "рахунку", "рахунка", "рахунком", "рахунак",
+  "рахункам", "сметка", "сметката", "сметки", "sąskaita", "sąskaitą", "sąskaitos", "sąskaitai",
+  "számla", "számlára", "számláról", "számlaszám", "λογαριασμός", "λογαριασμό", "λογαριασμού",
+  "rekening",
+]
+
+# The number of these is another one each time. Beside such a word nothing is the
+# number of an account.
+other = [
+  "invoice", "invoices", "bill", "order", "orders", "parcel", "package", "shipment", "delivery",
+  "tracking", "consignment", "ticket", "case", "request", "receipt", "reference", "ref", "booking",
+  "reservation", "transaction", "payment", "report", "statement", "code", "pin", "serial", "issue",
+  "build", "job", "claim", "voucher", "quote", "offer", "*rechnung", "*rechnungsnummer", "bestellung",
+  "*bestellnummer", "auftrag", "auftragsnummer", "paket", "sendung", "sendungsnummer", "vorgang",
+  "vorgangsnummer", "beleg", "belegnummer", "referenz", "buchung", "buchungsnummer", "transaktion",
+  "*auszug", "fahrkarte", "*eintrittskarte", "rechnungskonto", "facture", "commande", "factuur",
+  "factuurnummer", "bestelling", "bestelnummer", "pakket", "zending", "zendingsnummer", "referentie",
+  "boeking", "bon", "faktura", "fakturan", "fakturanummer", "beställning", "beställningen",
+  "ordernummer", "ordre", "ordren", "ordrenummer", "bestilling", "bestillingen", "bestillingsnummer",
+  "paketet", "pakke", "pakken", "pakkenummer", "sending", "sendingen", "försändelse", "forsendelse",
+  "ärende", "ärendet", "ärendenummer", "sag", "sagen", "sagsnummer", "sak", "saken", "saksnummer",
+  "kvitto", "kvittering", "referens", "referanse", "reikningsyfirlit", "pöntun", "pöntunar", "pöntunin",
+  "pakki", "pakkinn", "sendingin", "kvittun", "mál", "tilvísun", "lasku", "laskun", "laskunumero",
+  "tilaus", "tilauksen", "tilausnumero", "paketti", "paketin", "lähetys", "lähetyksen", "tapaus",
+  "kuitti", "viite", "viitenumero", "varaus", "arve", "tellimus", "tellimuse", "pakk", "paki",
+  "saadetis", "saadetise", "juhtum", "kviitung", "viitenumber", "broneering", "factures", "commandes",
+  "colis", "envoi", "suivi", "dossier", "demande", "reçu", "référence", "réservation", "factura",
+  "facturas", "pedido", "pedidos", "paquete", "envío", "seguimiento", "caso", "solicitud", "recibo",
+  "referencia", "reserva", "fatura", "faturas", "encomenda", "encomendas", "volume", "envio", "remessa",
+  "referência", "paquet", "enviament", "comanda", "comandes", "rebut", "referència", "fattura",
+  "fatture", "ordine", "ordini", "pacco", "spedizione", "pratica", "ricevuta", "riferimento",
+  "prenotazione", "scontrino", "factură", "facturii", "comenzii", "comenda", "colet", "coletul",
+  "coletului", "expediere", "tichet", "tichetul", "chitanță", "chitanța", "referință", "rezervare",
+  "bonul", "ordni", "pakkett", "irċevuta", "referenza", "faktury", "faktuře", "fakturu", "fakturou",
+  "faktúra", "faktúry", "faktúru", "faktúre", "objednávka", "objednávky", "objednávku", "objednávce",
+  "objednávke", "objednávkou", "zásilka", "zásilky", "zásilku", "zásilce", "zásielka", "zásielky",
+  "zásielku", "balík", "balíku", "balíka", "balíček", "tiket", "tiketu", "požadavek", "požadavku",
+  "požiadavka", "účtenka", "účtenky", "účtenku", "rezervace", "rezervaci", "rezervácia", "výpis",
+  "výpisu", "jízdenka", "fakturze", "fakturą", "fakturę", "zamówienie", "zamówienia", "zamówieniu",
+  "przesyłka", "przesyłki", "przesyłkę", "paczka", "paczki", "paczkę", "zgłoszenie", "zgłoszenia",
+  "zgłoszeniu", "bilet", "paragon", "wyciąg", "rezerwacja", "rezerwacji", "fakture", "naročilo",
+  "naročila", "naročilu", "pošiljka", "pošiljke", "pošiljko", "zahtevek", "zahtevka", "rezervacija",
+  "rezervacije", "narudžba", "narudžbe", "narudžbi", "narudžbu", "pošiljku", "pošiljci", "zahtjev",
+  "zahtjeva", "porudžbina", "porudžbine", "porudžbinu", "zahtev", "zahteva", "potvrda", "izvod",
+  "izvadak", "фактура", "фактуре", "фактуру", "поруџбина", "поруџбине", "поруџбину", "пошиљка",
+  "пошиљке", "пошиљку", "захтев", "захтева", "тикет", "тикета", "фактуры", "заказ", "заказа", "заказу",
+  "заказе", "заказом", "посылка", "посылки", "посылку", "посылке", "отправление", "отправления",
+  "накладная", "накладной", "обращение", "обращения", "обращению", "заявка", "заявки", "заявке",
+  "заявку", "чек", "чека", "чеку", "бронь", "брони", "бронирование", "квитанция", "квитанции",
+  "договор", "договора", "договору", "замовлення", "замовленню", "посилка", "посилки", "посилку",
+  "посилці", "відправлення", "звернення", "заявці", "бронювання", "квитанція", "квитанції", "замова",
+  "замовы", "замову", "пасылка", "пасылкі", "пасылку", "адпраўленне", "зварот", "звароту", "заяўка",
+  "заяўкі", "квітанцыя", "фактурата", "поръчка", "поръчката", "поръчки", "пратка", "пратката", "пратки",
+  "заявката", "разписка", "резервация", "нарачка", "нарачката", "барање", "барањето", "резервација",
+  "τιμολόγιο", "τιμολογίου", "παραγγελία", "παραγγελίας", "δέμα", "δέματος", "αποστολή", "αποστολής",
+  "αίτημα", "αιτήματος", "απόδειξη", "απόδειξης", "κράτηση", "κράτησης", "faturën", "faturës", "porosi",
+  "porosia", "porosinë", "porosisë", "pako", "pakoja", "dërgesa", "dërgesë", "kërkesa", "kërkesë",
+  "faturanız", "sipariş", "siparişiniz", "siparişi", "kargo", "kargonuz", "gönderi", "talep",
+  "talebiniz", "makbuz", "fiş", "rezervasyon", "rendelés", "rendelésed", "rendelése", "rendelésszám",
+  "csomag", "csomagja", "küldemény", "jegy", "bejelentés", "nyugta", "foglalás", "hivatkozás",
+  "kivonat", "rēķins", "rēķina", "rēķinu", "rēķinam", "pasūtījums", "pasūtījuma", "pasūtījumu",
+  "sūtījums", "sūtījuma", "sūtījumu", "paka", "pakas", "pieteikums", "pieteikuma", "čeks", "kvīts",
+  "rezervācija", "užsakymas", "užsakymo", "užsakymą", "siunta", "siuntos", "siuntą", "užklausa",
+  "užklausos", "kvitas", "išrašas", "sonrasc", "ordú", "beartán", "beart", "iarratas", "admháil",
+  "tagairt", "áirithint", "anfoneb", "archeb", "parsel", "pecyn", "cais", "derbynneb", "cyfeirnod",
+  "tocyn", "eskaera", "eskaeraren", "pakete", "paketea", "bidalketa", "txostena", "ordainagiria",
+  "erreferentzia", "erreserba",
+]
+
+# "No. 5520": such words may stand between the name and the number.
+number = [
+  "no", "nr", "nro", "num", "number", "numbers", "nummer", "numero", "número", "numéro", "numărul",
+  "număr", "n", "nº", "č", "číslo", "čísla", "čislo", "cislo", "numer", "numerem", "numeru", "št",
+  "številka", "broj", "broja", "br", "број", "бр", "номер", "номером", "номера", "нумар", "нумарам",
+  "αριθμός", "αριθ", "αρ", "numri", "numrin", "numara", "numaralı", "numarası", "szám", "száma", "sz",
+  "numeris", "numurs", "númer", "numbriga", "uimhir", "rhif", "zenbakia", "zenb",
+]

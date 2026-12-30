@@ -170,23 +170,7 @@ fn mail_from_a_person_i_write_to_cannot_be_ticked() {
     let desk = bench.start();
     let leo = "Leo Marsh <leo@people.example>";
     bench.receive(leo, "Hello", "The tent is dry again.", TimeDelta::days(9));
-    let raw = format!(
-        "From: {ME}\r\nTo: leo@people.example\r\nDate: {}\r\nMessage-ID: <1@me.example>\r\n\
-         Subject: Your tent\r\n\r\nYour tent is still here.\r\n",
-        (Utc::now() - TimeDelta::days(8)).to_rfc2822()
-    );
-    let sent = MimeParser.parse(raw.as_bytes(), None, ReadStage::Complete);
-    let account = AccountId::from_address(ME);
-    let folder = bench.store.folder_with_role(&account, FolderRole::Sent);
-    let folder = folder.expect("a folder").id;
-    let state = MessageState {
-        uid: Some(1),
-        seen: true,
-        ..MessageState::default()
-    };
-    let sent = sent.expect("a mail");
-    let stored = bench.store.insert_message(&account, folder, &sent, state);
-    stored.expect("stored");
+    bench.write_to("leo@people.example", TimeDelta::days(8));
     desk.catch_up().expect("caught up");
     let next = bench.receive(leo, "Photos", "The photos are done.", TimeDelta::days(2));
     desk.catch_up().expect("caught up");

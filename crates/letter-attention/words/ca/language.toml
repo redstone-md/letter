@@ -1,0 +1,72 @@
+# Catalan: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Catalan"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# What a short text is easily taken for.
+relatives = ["es"]
+# Languages that Letter does not have look like this one.
+has_lookalikes = true
+# As they stand in a date; masked when two notices are compared.
+months = ["gener", "gen", "febrer", "febr", "març", "abril", "abr", "maig", "juny", "juliol", "jul", "agost", "setembre", "set", "octubre", "oct", "novembre", "nov", "desembre"]
+weekdays = ["dilluns", "dimarts", "dimecres", "dijous", "divendres", "dissabte", "diumenge"]
+# Every letter outside a to z, small.
+letters = "àçèéíïòóúü"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "la", "el", "de", "no", "a", "que", "és", "un", "en", "l", "va", "d", "per", "i", "una", "els",
+  "les", "ha", "al", "m", "amb", "es", "més", "hi", "em", "del", "vaig", "ell", "ho", "ella",
+  "què", "com", "està", "si", "molt", "fer", "he", "aquest", "li", "això", "meu", "aquesta", "té",
+  "quan", "s", "fa", "són", "meva", "seva", "tot", "ser", "seu", "dir", "t", "anar", "van",
+  "però", "veure", "me", "puc", "mai", "se", "qui", "res", "casa", "et", "tinc", "ja", "temps",
+  "dels", "o", "pot", "estic", "cap", "jo", "vull", "era", "on", "has", "sempre", "aquí", "ens",
+  "tan", "tu", "vida", "encara", "als", "agrada", "bé", "dia", "pel", "estava", "mi", "sense",
+  "ara", "parlar", "us", "te", "tots", "fet", "sóc", "dos", "n", "teu", "seus", "món", "sap",
+  "avui", "llibre", "fins", "només", "cosa", "perquè", "llengua", "vas", "teva", "estat", "aigua",
+  "gran", "home", "sobre", "ningú", "anys", "gent", "quina", "havia", "sol", "pots", "massa",
+  "abans", "han", "cada", "ets", "mare", "quin", "tres", "aquell", "cotxe", "pare", "menjar",
+  "sé", "haver", "mateix", "vols", "nit", "agradaria", "ells", "amor", "hem", "després", "diu",
+  "vol", "tens", "tant", "passar", "anglès", "allò", "millor", "escriure", "comprar", "tenia",
+  "nou", "crec", "altre", "vam", "ahir", "gos", "moltes", "déu", "alguna", "entre", "esperanto",
+  "sembla", "altra", "arribar", "estan", "coses", "nom", "trobar", "racisme", "dona", "porta",
+  "meus", "cop", "veritat", "val", "estar", "començar", "tornar", "parla", "setmana", "escola",
+  "soc", "plau", "altres", "demà", "perdre", "també", "feina", "bon"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = [
+  "compte", "factura", "factures", "pagament", "comanda", "contracte", "lliurament", "cita", "blocat", "bloquejat", "bloquejada", "suspès", "suspesa",
+  "suspensió", "cancel·lació", "cancel·lat", "cancel·lada", "anul·lació", "anul·lat", "venciment", "recordatori", "avís", "confirmació", "subscripció",
+  "tancat", "eliminat", "rebut", "impagat", "pendent", "deute", "lloguer", "assegurança", "caducat", "caduca", "renovació", "tall", "convocatòria", "reunió",
+  "expedient", "sol·licitud", "resposta", "certificat", "justificant", "signatura", "pressupost", "reserva", "inscripció", "matrícula", "requeriment",
+  "notificació", "transferència", "devolució", "sanció", "multa", "urgent", "gràcies", "bon", "bona", "salutacions", "senyor", "senyora", "client",
+  "servei", "vostre", "vostra", "nostre", "adjunt", "adjunta", "avui", "termini", "error", "avaria", "contrasenya", "gener", "febrer", "març", "maig",
+  "juny", "juliol", "agost", "setembre", "octubre", "novembre", "desembre", "dilluns", "dimarts", "dimecres", "dijous", "divendres", "dissabte", "diumenge",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "sí", "no", "gràcies", "moltes", "mercès", "bé", "molt", "perfecte", "genial", "entesos", "acord", "rebut", "fet", "vist", "confirmat", "confirmo",
+  "em", "va", "de", "res", "cap", "problema", "bon", "bona", "dia", "tarda", "nit", "hola", "adéu", "fins", "aviat", "demà", "després", "petons", "petó",
+  "abraçada", "una", "a", "tu", "vosaltres", "igualment", "ja", "està", "això", "és", "correcte", "i", "tant", "salutacions", "merci", "vale",
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["rv"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["segon", "segons"]
+minute = ["min", "minut", "minuts"]
+hour = ["h", "hora", "hores"]
+day = ["dia", "dies", "caja", "puerta", "portal"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+pickup = ["punt de recollida", "recollida", "recollir"]
+code = ["codi"]
+sign_in = ["verificació", "seguretat", "accés", "confirmació", "autenticació", "un sol ús"]
+password = ["contrasenya", "contrasenyes"]
+your = ["seu", "teu", "vostre"]
+is = ["és"]
+other = [
+  "postal", "promo*", "descompte", "cupó", "article", "producte", "comanda", "error", "país",
+  "banc", "barres", "penal", "civil",
+]

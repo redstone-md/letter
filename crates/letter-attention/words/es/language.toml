@@ -1,0 +1,87 @@
+# Spanish: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Spanish"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# What a short text is easily taken for.
+relatives = ["gl", "ca", "pt"]
+# Languages that Letter does not have look like this one.
+has_lookalikes = true
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "enero", "feb", "ene", "febrero", "marzo", "abril", "abr", "mayo", "junio", "jun", "julio", "jul",
+  "agosto", "ago", "septiembre", "setiembre", "sept", "sep", "octubre", "oct", "noviembre", "nov",
+  "diciembre", "dic",
+]
+weekdays = [
+  "lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo",
+]
+# Every letter outside a to z, small.
+letters = "áéíñóúüºª"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "de", "la", "que", "no", "a", "el", "en", "es", "un", "se", "me", "los", "una", "por", "y",
+  "lo", "con", "las", "su", "él", "mi", "qué", "para", "está", "más", "te", "al", "le", "del",
+  "ella", "muy", "este", "si", "tiene", "yo", "como", "tu", "esta", "son", "pero", "hay", "ha",
+  "eso", "todo", "estoy", "fue", "cuando", "tengo", "casa", "ya", "tiempo", "estaba", "he", "ser",
+  "todos", "nos", "aquí", "hacer", "mucho", "puede", "quiero", "tan", "sus", "solo", "era", "vez",
+  "puedo", "esto", "nada", "algo", "siempre", "bien", "cómo", "nunca", "o", "ese", "hace",
+  "ahora", "dos", "mejor", "favor", "mañana", "sin", "están", "gusta", "esa", "día", "había",
+  "años", "ellos", "ir", "estás", "sé", "voy", "quién", "va", "nadie", "hoy", "creo", "tú",
+  "poco", "vida", "trabajo", "soy", "verdad", "dijo", "has", "sobre", "hasta", "dinero", "así",
+  "mis", "antes", "dónde", "tienes", "porque", "ver", "puedes", "usted", "parece", "hombre",
+  "libro", "hablar", "quiere", "tres", "mí", "uno", "sabe", "gente", "maría", "tenía", "todavía",
+  "quieres", "personas", "padre", "demasiado", "mundo", "menos", "decir", "cada", "tienen",
+  "hizo", "eres", "también", "noche", "mismo", "ni", "alguien", "madre", "después", "les",
+  "desde", "han", "tus", "hecho", "agua", "todas", "tanto", "tarde", "gran", "comer", "otra",
+  "ayer", "nuevo", "coche", "tenemos", "haber", "sí", "estar", "días", "nuestra", "hora", "perro",
+  "niños", "quería", "muchos", "año", "fuera", "país", "ciudad", "nuestro", "amigo", "nosotros",
+  "inglés", "toda", "cosas", "entre", "momento", "debería", "francés", "aún", "mujer", "hacerlo",
+  "persona", "pronto", "muchas", "dice", "durante", "amigos", "veces"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = [
+  "cuenta", "cuentas", "factura", "facturas", "pago", "pagos", "pedido", "pedidos", "contrato",
+  "entrega", "cita", "citas", "recibo", "recibos", "envío", "paquete", "reserva", "importe",
+  "saldo", "deuda", "multa", "sanción", "requerimiento", "notificación", "aviso", "plazo", "renta",
+  "alquiler", "matrícula", "solicitud", "presupuesto", "documentación", "documento", "documentos",
+  "adjunto", "adjunta", "contraseña", "acceso", "servidor", "servicio", "dominio", "póliza",
+  "seguro", "reunión", "consulta", "incidencia", "avería", "corte", "bloqueada", "bloqueado",
+  "suspendida", "suspendido", "cancelada", "cancelado", "cancelación", "vencimiento", "vencida",
+  "vencido", "caducidad", "rechazado", "rechazada", "fallido", "fallida", "pendiente",
+  "recordatorio", "confirmación", "suscripción", "cerrada", "eliminada", "urgente", "enero",
+  "febrero", "abril", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+  "lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okay", "okey", "vale", "sí", "si", "no", "gracias", "muchas", "mil", "de", "acuerdo",
+  "perfecto", "genial", "estupendo", "claro", "listo", "hecho", "entendido", "recibido", "dale",
+  "bien", "muy", "buenas", "hola", "adiós", "hasta", "luego", "mañana", "nos", "vemos", "por",
+  "supuesto", "lo", "hago", "un", "saludo", "abrazo", "igualmente", "nada",
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["rv", "rm", "resp"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["seg", "segundo", "segundos"]
+minute = ["min", "minuto", "minutos"]
+hour = ["h", "hora", "horas"]
+day = ["día", "días"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+pickup = ["punto de recogida", "recogida", "recoger"]
+code = ["código", "codigo", "clave"]
+sign_in = [
+  "verificación", "seguridad", "acceso", "confirmación", "autenticación", "inicio de sesión",
+  "un solo uso", "único",
+]
+password = ["contraseña", "contraseñas"]
+your = ["su", "tu"]
+is = ["es"]
+other = [
+  "postal", "promo*", "descuento", "cupón", "artículo", "producto", "pedido", "error", "país",
+  "banco", "barras", "fiscal", "penal", "civil", "caja", "puerta", "portal",
+]

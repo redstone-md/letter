@@ -7,6 +7,7 @@ use crate::{
         case::CaseId,
         evidence::{Evidence, FoundIn},
         facts::Facts,
+        finding::What,
         incident::{Broken, Incident, ServiceState, StateEvent, Stream},
         sender::Standing,
     },
@@ -39,7 +40,8 @@ impl IncidentWatch {
 
     /// A state counts only from a proven sender: anybody could end an attack
     /// with a forged notice. A stranger who reports nothing but trouble is
-    /// judged as a mail and not as a pattern.
+    /// judged as a mail and not as a pattern, and so is a newsletter: "calls
+    /// went down" is no trouble that anybody would ever report as over.
     fn event(&self, evidence: &Evidence, facts: &Facts) -> Result<Option<StateEvent>, PortError> {
         let sender = &facts.sender;
         let is_credible = !evidence.is_outgoing
@@ -56,7 +58,7 @@ impl IncidentWatch {
             return Ok(None);
         };
         let is_heard = notice.state == ServiceState::Normal
-            || sender.relation.is_known()
+            || sender.relation.is_known() && (!facts.is_bulk || names_mine(facts))
             || self.incidents.tells_ends(&sender.party, notice.topic)?;
         Ok(is_heard.then(|| StateEvent {
             message: evidence.key.clone(),
@@ -97,4 +99,9 @@ impl IncidentWatch {
         }
         Ok(false)
     }
+}
+
+fn names_mine(facts: &Facts) -> bool {
+    let mut findings = facts.text.findings.iter();
+    findings.any(|finding| finding.counts && matches!(finding.what, What::Names(_)))
 }

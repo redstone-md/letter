@@ -68,6 +68,8 @@ read, time, memory and disk.
   at the end. When it is killed, the next run deletes it.
 - Ctrl+C stops reading. The report is then finished within about a minute and says how many
   mails were not judged a second time. A second Ctrl+C ends at once and leaves it unfinished.
+- "Read, except 2 damaged mails" means that everything else is here. The server could not hand
+  over these two, or they are empty.
 - The report holds names and addresses of senders, the addresses of your own mailboxes, and
   dates. Subjects and sentences are in it only with
   `--with-text`. Read it before you give it to somebody.
@@ -85,6 +87,10 @@ read, time, memory and disk.
 
 `letter-windows-x64.zip` holds the program, so nothing has to be installed. It needs Windows 10
 (1903) or 11, 64 bit. How it is made stands under [The program for Windows](#the-program-for-windows).
+
+Data of an earlier Letter: copy `%APPDATA%\Redstone\Letter` and `%LOCALAPPDATA%\Redstone\Letter`
+before the first start, because the earlier program can only read the file of cases once
+this one has opened it. A dry run leaves both as they are, so begin with it and skip step 3.
 
 1. Open the properties of the zip, tick **Unblock** if it is there, and extract all of it to a
    folder such as `C:\Letter`. The program is not signed: when Windows shows "Windows protected
@@ -228,6 +234,11 @@ their own Dovecot from a temporary directory, so they need Linux, `dovecot-imapd
 cargo test -p letter-mail --test servers -- --ignored
 cargo test -p letter-app dry_run -- --ignored
 ```
+
+`packaging/licences/build.sh` writes the notices of all libraries again after a change of
+`Cargo.lock`. It needs [cargo-about](https://github.com/EmbarkStudios/cargo-about) and stops at
+a licence that nobody has read yet. The notices of the Rust standard library, mingw-w64 and
+winpthreads stand in `crates/letter-app/assets/licences/compilers.txt` and are kept by hand.
 
 `measure_corpus` runs collections of invented mail through the real rules and
 prints how much important mail was reached, false alerts, dates and time. Each

@@ -111,6 +111,34 @@ fn search_matches_word_beginnings_and_survives_query_syntax() {
 }
 
 #[test]
+fn search_finds_a_word_however_its_accents_and_capitals_are_typed() {
+    let store = MailStore::in_memory().unwrap();
+    let account = AccountId::from_address(OWNER);
+    let inbox = store
+        .save_folder(&account, "INBOX", "Inbox", FolderRole::Inbox)
+        .unwrap();
+    let body = "Αθήνα, οδός Ερμού. Neue Straße. IŞIK faturası. Łódź. Ёлка";
+    let mail = message("a", ("Ann", "ann@example.com"), OWNER, body);
+    store
+        .insert_message(&account, inbox, &mail, with_uid(1))
+        .unwrap();
+
+    for query in [
+        "αθηνα",
+        "ΟΔΟΣ",
+        "STRASSE",
+        "straße",
+        "ışık",
+        "isik",
+        "lodz",
+        "ЕЛКА",
+    ] {
+        let found = store.search(None, query, 10).unwrap();
+        assert_eq!(found.len(), 1, "{query}");
+    }
+}
+
+#[test]
 fn a_designed_message_keeps_its_markup_and_pictures() {
     let store = MailStore::in_memory().unwrap();
     let account = AccountId::from_address(OWNER);

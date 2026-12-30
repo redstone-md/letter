@@ -106,3 +106,40 @@ fn notices_from_before_the_server_was_known_vouch_for_the_ticket() {
     assert_eq!(bench.place(ticket), Place::NeedsMe);
     bench.assert_balance(&desk);
 }
+
+/// One server takes the mail of two domains under two names, and an older
+/// version gave one mailbox the name of the other. Its own mail knows better.
+#[test]
+fn a_mailbox_believes_its_own_mail_more_than_a_neighbour() {
+    let bench = Bench::new();
+    let directory = tempfile::tempdir().expect("a directory");
+    let accounts = AccountRepository::new(directory.path().join("accounts.toml"));
+    for (address, port) in [
+        (ME, 993),
+        ("web@me.example", 993),
+        ("shop@me.example", 1993),
+    ] {
+        let mut account = Account::from_address("", address).expect("an account");
+        account.imap.port = port;
+        if port == 993 {
+            account.result_servers = vec!["mx.other.example".into()];
+        }
+        accounts.save(account).expect("saved");
+    }
+    let desk = bench.start();
+    for hours in 1..=100 {
+        let from = format!("Shop <news@shop{hours}.example>");
+        bench.store_as(false, &from, "News", "Hello.", TimeDelta::hours(hours));
+    }
+
+    let id = AccountId::from_address(ME);
+    assert_eq!(desk.learn(&accounts, &id).expect("looked").len(), 1);
+    assert!(desk.learn(&accounts, &id).expect("looked").is_empty());
+
+    let names = accounts.list().expect("read").into_iter();
+    let names: Vec<_> = names.map(|it| it.result_servers).collect();
+    let other_port: [&str; 0] = [];
+    assert_eq!(names[0], ["mx.me.example"]);
+    assert_eq!(names[1], ["mx.other.example"]);
+    assert_eq!(names[2], other_port, "that is another server");
+}

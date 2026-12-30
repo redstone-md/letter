@@ -101,6 +101,9 @@ pub struct NotificationSettings {
     pub keep_watching: Option<bool>,
     /// Ids of organisations whose collected alerts wait for the digest.
     pub digest_only: BTreeSet<String>,
+    /// A guess about the mail of a person may ring, twice a day at most. Else
+    /// it waits for the digest.
+    pub tells_guesses: bool,
     /// The user answered whether the first alert was seen and heard.
     pub is_checked: bool,
 }
@@ -116,6 +119,7 @@ impl Default for NotificationSettings {
             hide_content: true,
             keep_watching: None,
             digest_only: BTreeSet::new(),
+            tells_guesses: true,
             is_checked: false,
         }
     }

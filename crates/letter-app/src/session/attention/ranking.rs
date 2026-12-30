@@ -22,9 +22,9 @@ pub(super) const TODAY: TimeDelta = TimeDelta::days(1);
 /// The question of a person counts as fresh for so long.
 const FRESH: TimeDelta = TimeDelta::days(3);
 
-/// The dates of these days, the nearest first; losses of today without a date;
-/// what was missed lately; fresh questions of people; losses of earlier days;
-/// later dates; an answer that
+/// The dates of the next day, the nearest first; losses of today without a date;
+/// the dates of these days; what was missed lately; fresh questions of people;
+/// losses of earlier days; what was not understood; later dates; an answer that
 /// was waited for; the rest, the oldest question first. Old remains come last.
 pub(super) fn rank(case: &Case, now: DateTime<Utc>) -> (u8, i64, i64) {
     let soonest = |at: DateTime<Utc>| at.timestamp();
@@ -32,17 +32,18 @@ pub(super) fn rank(case: &Case, now: DateTime<Utc>) -> (u8, i64, i64) {
     let due = due_time(case, now);
     let opened = case.opened_at;
     let (rank, order) = match due {
-        DueTime::At { at, .. } if at - now <= AHEAD => (0, soonest(at)),
+        DueTime::At { at, .. } if at - now <= TODAY => (0, soonest(at)),
         DueTime::Passed(at) if now - at <= JUST_MISSED => (0, soonest(at)),
-        due if is_past(due, case.last_news_at, now) => (9, newest(case.last_news_at)),
+        due if is_past(due, case.last_news_at, now) => (10, newest(case.last_news_at)),
         DueTime::Today => (1, newest(case.last_news_at)),
-        DueTime::Passed(at) => (2, newest(at)),
-        _ if is_fresh_question(case, now) => (3, newest(case.last_news_at)),
-        DueTime::Said(at) => (4, newest(at)),
-        DueTime::NotUnderstood => (5, soonest(opened)),
-        DueTime::At { at, .. } => (6, soonest(at)),
-        DueTime::Awaited => (7, soonest(opened)),
-        DueTime::None => (8, soonest(opened)),
+        DueTime::At { at, .. } if at - now <= AHEAD => (2, soonest(at)),
+        DueTime::Passed(at) => (3, newest(at)),
+        _ if is_fresh_question(case, now) => (4, newest(case.last_news_at)),
+        DueTime::Said(at) => (5, newest(at)),
+        DueTime::NotUnderstood => (6, soonest(opened)),
+        DueTime::At { at, .. } => (7, soonest(at)),
+        DueTime::Awaited => (8, soonest(opened)),
+        DueTime::None => (9, soonest(opened)),
     };
     (rank, order, case.id.0)
 }
@@ -58,8 +59,7 @@ fn is_past(due: DueTime, last_news_at: DateTime<Utc>, now: DateTime<Utc>) -> boo
     match due {
         DueTime::At { .. } | DueTime::Today => false,
         // News after the date means that it goes on.
-        DueTime::Passed(at) => now - at.max(last_news_at) > LATELY,
-        DueTime::Said(at) => now - at > LATELY,
+        DueTime::Passed(at) | DueTime::Said(at) => now - at.max(last_news_at) > LATELY,
         _ => now - last_news_at > FORGOTTEN,
     }
 }

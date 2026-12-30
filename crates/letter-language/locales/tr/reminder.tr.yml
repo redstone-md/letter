@@ -1,0 +1,3 @@
+# Goes out as a mail, in the language of the conversation.
+reminder:
+  text: "Merhaba,\n\nAşağıdaki e-postamı kısaca hatırlatmak isterim. Bakmaya vaktiniz oldu mu?"

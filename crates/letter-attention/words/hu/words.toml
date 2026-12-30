@@ -1,0 +1,303 @@
+# Hungarian. The notation is explained in `words/README.md`. A verb is written
+# as a stem with `*`, because "zároljuk", "zárolva", "zárolásra" and "zárolták"
+# say the same. Its prefix may stand behind it: "nem függesztjük fel".
+
+[endings]
+# Of a noun as the owner's and as the object of a sentence: "óra", "órán".
+hour = ["a", "án", "át", "ája", "áig", "ával", "akor", "ára", "ában", "ától", "ás", "áin", "áját"]
+
+[sets]
+lock = [
+  "felfüggeszt*", "függeszt* ~ fel", "zárol*", "letilt*", "tilt* ~ le", "blokkol*", "korlátoz*", "kikapcsol*",
+  "kapcsol* ~ ki", "lekapcsol*", "kapcsol* ~ le", "leállít*", "leáll", "leállt", "leálltak", "leállás*", "állít* ~ le",
+  "szünetel*", "szüneteltet*", "megszakít*", "megszakad*", "befagyaszt*", "kizár", "kizárjuk", "kizárták", "kizárás*",
+  "elzár", "elzárjuk", "elzárják", "elzárás*", "zárjuk el", "zárják el", "megvon*", "elérhetetlen*", "inaktivál*",
+  "deaktivál*", "felfüggesztés*", "tiltás*", "kikötés*", "kikötjük", "kikötik", "kötjük ki", "kötik ki", "bevon*", "lefoglal*",
+]
+close = [
+  "töröl*", "törl*", "megszüntet*", "szüntet* ~ meg", "megszűn*", "megszűnt*", "szűnik meg", "szűnnek meg", "szűnt meg", "felmond", "felmondj*", "felmondt*",
+  "felmondás*", "felmondó*", "felmondan*", "mondjuk fel", "mondják fel", "mondom fel", "mondta fel", "lezár*", "zárjuk le", "zárják le",
+  "bezár*", "zárjuk be", "zárják be", "megsemmisít*", "megsemmisül*", "eltávolít*", "távolít* ~ el", "visszavon*", "vonjuk vissza", "lemond*", "mondjuk le",
+  "sztornó*", "sztorníroz*", "érvénytelenít*", "kiürít*", "kilakoltat*", "kiköltöz*",
+]
+# What the customer owns or gets. `számla` is an account and a bill.
+thing = [
+  "fiók*", "*fiók", "*fiókja", "*fiókját", "*fiókjának", "*fiókjához", "*fiókod", "*fiókodat", "számla", "számlája", "számláját", "számlájának",
+  "bankszámla*", "folyószámla*", "hozzáférés*", "szolgáltatás*", "*szolgáltatás", "*szolgáltatása", "*szolgáltatást", "szerver*", "*szerver", "*szervere", "kiszolgáló*", "vps*", "tárhely*",
+  "domain*", "domén*", "weboldal*", "honlap*", "webáruház*", "webshop*", "webhely*", "postafiók*", "szerződés*", "*szerződés", "*szerződése", "*szerződését",
+  "előfizetés*", "adat", "adatok", "adatai", "adatait", "adatokat", "adataid", "adatbázis*", "fájl*", "mentés", "mentései", "mentéseit", "mentések", "mentéseket", "licenc*",
+  "tanúsítvány*", "kártya*", "*kártya", "*kártyája", "*kártyáját", "bankkártya*", "profil*", "regisztráció*", "biztosítás*", "*biztosítás", "*biztosítása", "kötvény*", "telefonszám*", "vonal*",
+  "internet*", "áram*", "villany*", "gáz", "gázt", "gázszolgáltatás*", "gázellátás*", "víz", "vizet", "vízszolgáltatás*", "vízellátás*", "ivóvíz*", "melegvíz*", "meleg víz", "fűtés*", "távhő*",
+  "ellátás*", "tagság*", "bérlet", "bérlete", "bérletét", "igazolvány*", "*igazolvány", "*igazolványa", "útlevél*", "útlevele*", "jogosítvány*", "vezetői engedély*", "engedély*", "lakás*", "albérlet*", "jogviszony*",
+  "ip", "e mail cím*", "email cím*", "támogatás*", "segély*", "táppénz*", "nyugdíj*", "ösztöndíj*", "port", "portot", "kulcs*", "token*", "projekt*", "csatorna*", "hirdetés*", "tarifa*", "díjcsomag*", "ügyfélkapu*",
+  "sim*", "munkaviszony*", "bérleti*", "védettség*", "fedezet*", "lakhatás*", "üzemeltetés*", "példány*", "instanc*", "rendszer*", "állomány*",
+]
+bill = [
+  "számla", "számlá*", "*számla", "*számlája", "*számlát", "*számláját", "díj", "díja", "díjat", "díjak", "*díj", "*díja", "*díjat", "összeg*", "*összeg", "befizetés*", "fizetés*", "fizetnivaló*",
+  "törlesztő*", "részlet", "részlete", "részletet", "*részlet", "*részlete", "*részletet", "előleg*", "foglaló*", "kaució*", "bérlet* díj*", "albérlet*", "rezsi*", "közös költség*", "járulék*", "adót", "adója", "személyi jövedelemadó*", "gépjárműadó*", "iparűzési adó*", "helyi adó*", "építményadó*", "szja*",
+  "illeték*", "pénz", "pénzt", "pénze*", "utalás*", "átutalás*", "tétel*", "egyenleg*", "követelés*", "hitel*", "kölcsön*", "tandíj*", "ebédbefizetés*", "tagdíj*", "költség*", "díjbekérő*", "csekk*", "végösszeg*",
+]
+# Said politely, the reader is not named: "nem fizeti be", "nem érkezik meg".
+missed = [
+  "fizeti*", "fizet", "fizeted", "fizetik", "fizetsz", "érkezik*", "érkeznek", "érkezett", "kapjuk", "kapunk", "kapom", "kapok", "kapja", "kaptuk", "kaptunk", "küldi*", "küld", "küldöd", "küldesz", "válaszol*", "jelez*", "jelzed", "jelzi*",
+  "erősíti*", "erősíted", "igazolja*", "igazolod", "rendezi*", "rendezed", "egyenlíti*", "újítja*", "újítod", "hosszabbítja*", "hosszabbítod", "nyújtja*", "nyújtod", "pótolja*", "teljesíti*", "javítja*", "javítod", "távolítja*", "szünteti*",
+  "frissíti*", "frissíted", "adja", "adod", "hozza", "hozod", "veszi", "veszed", "jön", "jössz", "jelenik", "jelensz", "lép", "lépsz", "tesz", "teszi", "utalja*", "utalod", "írja", "írod", "írsz", "ír", "mondja", "mondod", "intézkedik", "gondoskodik",
+  "tölti*", "töltöd", "szól", "szólsz", "hív", "hívsz", "lesz", "történik", "kerül", "kezdeményez*", "módosítja*", "kéri*", "vált", "cseréli*", "ellenőrzi*", "igényli*", "vesznek", "fogadja*", "dönt", "döntesz", "választ*", "áll", "jóváhagy*", "hagyja*", "hagyod",
+]
+# "Be kell fizetnie", "szíveskedjen megküldeni": the infinitive with its persons.
+act = ["*ni", "*nie", "*nia", "*ned", "*nod", "*niük", "*nünk", ]
+# "Kérjük, fizesse be": the imperative, politely and to friends.
+ask = [
+  "fizesse*", "fizessen*", "fizessék", "befizesse", "kifizesse", "rendezze*", "rendezzék", "egyenlítse*", "küldje*", "küldjék", "küldjön*", "küldjenek", "elküldje", "megküldje", "visszaküldje", "utalja*", "utalják", "átutalja", "válaszoljon*", "válaszoljanak", "válaszolja*", "jelezze*", "jelezzék", "jelezzen",
+  "erősítse*", "erősítsék", "megerősítse", "igazolja*", "igazolják", "újítsa*", "megújítsa", "hosszabbítsa*", "meghosszabbítsa", "nyújtsa*", "nyújtsák", "nyújtson", "benyújtsa", "pótolja*", "pótolják", "teljesítse*", "javítsa*", "távolítsa*", "szüntesse*", "frissítse*", "adja", "adják", "adjon", "megadja", "leadja", "hozza", "hozzák",
+  "hozzon", "vegye", "vegyék", "vegyen", "átvegye", "jöjjön*", "jöjjenek", "jelenjen*", "jelenjenek", "lépjen*", "tegye*", "tegyen", "tegyék", "írja", "írják", "írjon", "aláírja", "mondja", "mondják", "intézze*", "intézkedjen*", "gondoskodjon*", "gondoskodjanak", "töltse*", "töltsék", "kitöltse", "feltöltse", "hívja", "hívják", "hívjon", "módosítsa*",
+  "változtassa*", "cserélje*", "ellenőrizze*", "ellenőrizzék", "igényelje*", "válasszon*", "válassza*", "döntsön*", "menjen*", "vigye", "vigyen", "csatolja*", "csatolják", "jelentse*", "hitelesítse*", "egyeztessen*", "foglaljon*", "foglalja*", "rendelje*", "rendeljen", "készítse*", "készítsen", "készüljön*", "keresse*", "keressen", "keressék", "törölje*", "jelentkezzen*",
+  "jelentkezzenek", "regisztráljon*", "hagyja*", "olvassa*", "olvassák", "vegyenek", "biztosítsa*", "biztosítson", "biztosítsák", "állítsa*", "fáradjon*", "indítsa*", "nézze*", "tekintse*", "szíveskedjen*", "szíveskedjék", "szíveskedjenek", "legyen", "legyenek", "támogassa", "tájékoztasson*", "tájékoztassa", "közölje*", "szóljon*", "szóljanak", "tartsa*", "állapodjon",
+  "mentse*", "végezze*", "végezzen", "helyezze*", "használja*", "kezdje*", "nyilatkozz*", "mielőbb", "bocsássa", "kattintson", "ürítse*", "költözzön*", "ossza", "véleményezze", "hagyjon", "tisztázza", "pontosítsa*", "ismertesse", "adjanak", "érkezzen*", "érkezzenek", "hárítsa*", "hozzanak", "őrizze",
+]
+do = [
+  "küldd", "küldj", "küldjél", "küldjétek", "elküldenéd", "átküldenéd", "írd", "írj", "írjál", "írjátok", "szólj", "szóljál", "szóljatok", "hívj", "hívjál", "hívd", "hívjatok", "gyere", "gyertek", "hozd", "hozz", "hozzál", "hozzátok", "vedd", "vegyél", "vegyétek", "nézd",
+  "nézz", "nézzél", "nézzétek", "ellenőrizd", "ellenőrizzétek", "erősítsd", "erősítsétek", "jelezz", "jelezd", "jelezzetek", "add", "adj", "adjál", "adjátok", "mondd", "mondj", "mondjátok", "válaszolj", "válaszoljatok", "fizesd", "fizess", "fizessétek", "utald", "utalj", "utaljátok", "intézd", "intézzétek", "csináld",
+  "csinálj", "csináljátok", "töltsd", "töltsétek", "készítsd", "készíts", "készítsétek", "foglalj", "foglald", "rendelj", "rendeld", "vidd", "vigyél", "vigyétek", "menj", "menjél", "menjetek", "segíts", "segítsetek", "javítsd", "javítsátok", "frissítsd", "told", "tolj", "próbáld", "próbálj", "olvasd", "olvassátok", "beszélj", "beszéljetek", "beszéljünk",
+  "kérdezd", "kérdezz", "keress", "keresd", "keressétek", "tedd", "tegyél", "tegyétek", "gondold", "gondoljátok", "gondolkodj", "döntsd", "döntsétek", "válassz", "válaszd", "válasszatok", "találd", "dobd", "dobj", "ugorj", "ugorjatok", "figyelj", "figyeljetek", "figyeld", "igazold", "csatold", "töröld", "maradj", "maradjatok", "siess", "siessetek", "engedd", "hagyd", "hagyjátok",
+  "nyomtasd", "másold", "teszteld", "indítsd", "állítsd", "állítsátok", "cseréld", "mentsd", "pótold", "jelentkezz", "jelentkezzetek", "jelentsd", "iratkozz", "iratkozzatok", "szervezd", "egyeztess", "egyeztesd", "vásárolj", "locsold", "etesd", "sétáltasd", "takarítsd",
+]
+could = [
+  "tudnál", "tudnátok", "tudna", "tudnának", "tudnád", "tudnák", "tudod", "tudsz", "tudtok", "tudjátok", "lennél szíves", "lenne szíves", "lennétek szívesek", "lennének szívesek", "lennél kedves", "lenne kedves", "megtennéd", "megtenné", "megtennétek", "megnéznéd", "megnézné", "elküldenéd", "elküldené",
+  "átküldenéd", "átküldené", "megírnád", "megírná", "megmondanád", "megmondaná", "felhívnál", "felhívna", "visszahívnál", "visszahívna", "megerősítenéd", "megerősítené", "elhoznád", "elhozná", "elvinnéd", "aláírnád", "aláírná", "segítenél", "segítene", "segítenétek", "jeleznéd", "jelezné", "jeleznétek", "szólnál", "szólna", "szólnátok", "ráérsz", "ráér", "ráértek", "ráérnél", "ráérne", "elhoznátok", "megnéznétek", "küldenél", "küldene",
+  "hoznál", "hozna", "vennél", "beugranál", "átjönnél", "eljönnél",
+]
+case = [
+  "hibajegy*", "jegy", "jegyet", "ticket*", "bejelentés*", "megkeresés*", "kérelm*", "kérelem*", "kérés", "kérését", "kérése", "ügy", "ügye", "ügyét", "panasz*", "reklamáció*", "incidens*", "esemény*", "kérdés*",
+]
+down = [
+  "nem elérhető*", "nem érhető* ~ el", "elérhetetlen*", "nem válaszol*", "nem működ*", "nem fut", "nem futnak", "üzemen kívül", "leállt*", "nem reagál*", "nem tölt* be", "nem töltődik be", "nem nyílik meg", "offline", "kiesett*", "összeomlott*", "nem indul*", "hibát jelez*", "nem megy", "nem mennek", "nem üzemel*", "nem jelentkezik",
+]
+work = [
+  "mentés*", "biztonsági mentés*", "*mentés", "build*", "telepítés*", "import*", "export*", "feladat*", "szinkronizálás*", "szinkronizáció*", "frissítés*", "migráció*", "replikáció*", "szkript*", "script*", "deploy*", "cron*", "futás*", "futtatás*", "visszaállítás*", "ellenőrzés*", "job*", "pipeline*",
+]
+failed = [
+  "sikertelen*", "meghiúsult*", "nem sikerült*", "hibával ~ (zárult*|leállt*|végződött|ért véget|fejeződött be)", "megszakadt*", "nem futott* le", "nem fejeződött be", "nem indult* el", "nem készült* el", "hibára futott*", "elbukott*", "elhasalt*", "kudarc*",
+]
+matter = [
+  "időpont*", "interjú*", "állásinterjú*", "foglalás*", "*foglalás", "*foglalása", "rendelés*", "megrendelés*", "jegy", "jegye", "jegyek", "jegyei", "járat*", "vonat*", "busz*", "repül*", "szállás*", "utazás*", "út", "vizsgálat*", "műtét*", "találkozó*", "megbeszélés*", "előadás*", "koncert*", "tanfolyam*", "óra", "szoba*", "hely", "helye", "helyét", "helyed", "kérelem*", "kérelm*", "pályázat*", "jelentkezés*", "látogatás*",
+]
+visit = ["mérőóra*", "leolvasás*", "óraleolvasás*", "csere", "cserét", "cseréje", "ellenőrzés*", "felülvizsgálat*", "szemle*", "karbantartás*", "javítás*", "oktatás*", "vizsga*", "védőoltás*", "oltás*", "kéményseprő*", "kéményellenőrzés*"]
+span = ["perc*", "órán", "óra", "nap", "napon", "napot", "munkanap*", "héten", "hetet", "hónap*"]
+everyone = [
+  "minden", "mindenki*", "aki", "akik", "akinek", "dolgozó*", "munkavállaló*", "szülő*", "diák*", "tanuló*", "hallgató*", "bérlő*", "lakó*", "tulajdonos*", "résztvevő*", "tag", "tagok", "tagjai*", "felhasználó*", "ügyfél*", "ügyfelek*", "ügyfeleink*", "gépjárművezető*", "adózó*", "biztosított*", "jelentkező*", "kolléga*", 
+]
+form = [
+  "űrlap*", "nyomtatvány*", "felület*", "ügyfélszolgálati felület*", "portál*", "ügyfélkapu*", "ügyfélportál*", "online fiók*", "vezérlőpult*", "adminisztráció*", "alábbi link*", "lenti link*", "link* keresztül", "weboldal*", "honlap*", "alkalmazás*", "kréta*", "e papír*", "cégkapu*", "kezelőfelület*",
+]
+yours = ["ön", "az ön", "önnek", "önök", "az önök", "öné", "a te", "a ti"]
+
+[words]
+suspended = [
+  "(beázik|beázott*|beázás*|csöpög|szivárog|elázott*|eláztatt*|csőtörés*) ~", "(autó*|gépkocsi*|kazán*|bojler*|szivattyú*|készülék*|gép*) ~~ (nem indul|nem működ*|elromlott*|meghibásod*|csöpög|szivárog)", "(csökkentjük|csökkentik|csökkentették|csökkentettük) ~ (kártérítés*|ellátás*|támogatás*|fizetés*|bér*|juttatás*|keret*|óraszám*)", "(kártérítés*|ellátás*|támogatás*|fizetés*|bérét|bérüket|juttatás*|keretét) ~ (csökkentjük|csökkentik|csökkentették|csökkentettük)",
+  "(csak|kevesebb mint|mindössze) ~ % ~ (hely*|tárhely*|kapacitás*|kvót*|egyenleg*|adat*)", "(levelek|levelei|e mailek|üzenetek|üzenetei) ~ nem ~ (érkez*|kapja*|kapj*|kézbesül*)", "nem ~ (érkez*|kézbesül*) ~ (levelek|levelei|e mailek|üzenetek)", "nem (tudjuk|fogjuk) ~ (kifizetni|kiadni|folyósítani|bekötni|elfogadni|teljesíteni) ~",
+  "(hib*|kiesés*|leállás*|üzemzavar*|probléma*) ~ (nincs|nem|sem) ~ (elhárítv*|megoldv*|kijavítv*|sikerült|oldód*|szűnt)", "nem ~ (sikerült|tudtuk) ~ (elhárítani|kijavítani|megoldani|helyreállítani)", "(korlátozás*|zárolás*|letiltás*|felfüggesztés*|tiltás*) ~ (nem|nincs|továbbra|változatlan*|érvényben) ~ (feloldv*|oldott*|oldjuk|fennáll|marad*|él)?", "(számlá*|kártyá*|fiók*|szerver*) ~ (továbbra|változatlanul|még mindig) ~ {lock}", "{thing} ~ (ismét|újra) ~ {down}",
+  "{thing} ~ {lock}", "{lock} ~ {thing}", "(kénytelenek|kénytelen|jogosultak|jogosult|jogunkban|fogjuk|fogják|fogunk) ~ {lock}", "{lock} ~ (kerül*|kerülhet*|vezethet*|kerülni|került|várható*|sor|alatt)", "(elkerülés*|elkerülje|elkerülhető*|megelőz*|figyelmeztetés|értesítés) ~~ {lock}", "{lock} ~ (elkerül*|megelőz*|figyelmeztet*|értesít*)", "{lock} (lett*|lesz*|van|vannak|volt)", "(különben|ellenkező esetben|egyébként) ~~ {lock}",
+  "{thing} ~ {down}", "{down} ~ {thing}", "^ (elérhetetlen|leállás|offline|nem elérhető) :", "{work} ~ {failed}", "{failed} ~ {work}", "(elveszíti*|elveszti*|elveszíted|elveszted|elvesztés*|elvesztette*) ~ (hozzáférés*|jogosultság*|fedezet*|kedvezmény*|ellátás*|jog*)", "(hozzáférés*|jogosultság*|fedezet*) ~ (elveszíti*|elveszti*|elveszt*|megszűn*)",
+  "(lemez*|tárhely*|postafiók*|tárterület*|merevlemez*|partíció*|kvóta*) ~~ (megtelt|megtelik|betelt|betelik|tele|teli|elfogyott|kifogyott|kimerült)", "(kevés|nincs elég|elfogyott|elfogy) ~ (tárhely*|hely|szabad*|memória*|egyenleg*|lemezterület*)", "(raid|tömb*|lemez*) ~~ (hibás*|degradált|meghibásod*|sérült|hibát)", "(túllépt*|elért*|elérte|kimerít*|felhasznált*|meghalad*) ~ (keret*|korlát*|kvóta*|kvótá*|limit*|adatforgal*|tárhely*)", "(keret*|korlát*|kvóta*|kvótá*|limit*|adatforgal*) ~ (túllépt*|elért*|elérte|kimerít*|elfogyott|elfogy|kimerült|meghalad*)",
+  "(e mail*|email*|levele*|üzenet*) ~~ (visszapattan*|nem kézbesíthető*|elutasít*|nem tudjuk kézbesíteni|nem kézbesít*)", "(ip|cím*|domain*|szerver*) ~~ (feketelist*|blacklist*|tiltólist*)", "(hőmérséklet*|terhelés*) ~~ (túllépt*|meghalad*|magas)", "(áramszünet*|vízelzárás*|gázszünet*|üzemszünet*|szolgáltatáskiesés*|áramkimaradás*|vízhiány*)", "nem lesz ~ (víz|vizet|áram|villany|gáz|fűtés|melegvíz|meleg víz|internet|lift)", "(víz|áram|villany|gáz|fűtés|melegvíz|meleg víz|internet|lift) ~ nem lesz", "(nincs|nem lesz) ~ (áram|villany|internet*|gáz|fűtés|meleg víz|víz)",
+  "{thing} ~ nélkül marad*", "(vevő*|ügyfele*|felhasználó*|látogató*|senki) ~ nem (tud|tudnak|tudja|tudják) ~ (rendelni|fizetni|belépni|bejelentkezni|megnyitni|vásárolni)", "nem (tud|tudnak|fog tudni|fogja tudni) ~ (belépni|bejelentkezni|hozzáférni|használni|elérni) ~", "{thing} ~ (már)? nem (lesz)? (elérhető*|használható*|aktív*|érvényes*|hozzáférhető*)", "(leállás*|kiesés*|üzemzavar*|zavar*) ~~ (tart|folytatódik|továbbra)", "(kiesés*|leállás*|üzemzavar*) ~ {thing}", "{thing} ~ (kiesés*|leállás*|üzemzavar*)", "(veszélyben|veszélybe) ~ {thing}", "{thing} ~ (veszélyben|veszélybe)",
+  "nem (folyósít*|fizetjük|kerül folyósításra) ~ {thing}", "(elérési|hozzáférési) ~ (hiba*|probléma*)",
+  "(leállít*|kikapcsol*|letilt*|felfüggeszt*|korlátoz*|zárol*) ~ (futó|összes|minden)? ~ (gép*|szerver*|*gépet|*gépeket|*gépeidet)",
+]
+closed = [
+  "(vizsga*|vizsgá*|teszt*|próba*|felvételi*) ~ (nem sikerült|sikertelen*|megbukott*|elégtelen*)", "(szerződés*|bérlet*|előfizetés*|tagság*) ~~ nem ~ (újul|hosszabbodik|hosszabbítható|újítható)",
+  "(állást|állás|helyet|hely|lakást|lakás|pozíciót) ~ (már)? ~ (betöltött*|betöltve|elkelt|elfoglalt*|kiadtuk|kiadták)", "(betöltöttük|betöltötték) ~ (állás*|hely*|pozíció*)",
+  "(lakás*|szob*|ház*|garázs*) ~ (mégsem|mégse|nem) ~ (adj*|adom|ad|eladó|kiadó)", "(mégsem|mégse) ~ (adj*|adom|kérj*|kérem|kérünk|tart*|vesz*|megy*|rendel*) ~", "(sajnos|sajnálattal) ~~ nem ~ {yours} ~ (ajánlat*|jelentkezés*|pályázat*|választ*)", "(más*|másik*|mást|másikat) ~ (választott*|választottuk|kapta|kapták|dolgozunk|bíztuk|bíztunk)", "(kérelm*|kérelem*|igény*|jelentkezés*|pályázat*|megrendelés*) ~ érvénytelenít*", "(meggondolt*) ~ (magát|magunkat|magam|magukat)",
+  "{thing} ~ {close}", "{close} ~ {thing}", "(kénytelenek|kénytelen|jogosultak|jogosult|jogunkban|fogjuk|fogják|fogunk) ~ {close}", "{close} ~ (kerül*|kerülhet*|kerülni|került)", "{close} (lett*|lesz*)", "(különben|ellenkező esetben|egyébként) ~~ {close}", "(minden*|összes*) ~ {close}", "(végleg*|véglegesen|visszavonhatatlan*|visszaállíthatatlan*|örökre) ~ {close}", "(végleg*|véglegesen|visszavonhatatlan*|örökre) ~ (elveszik|elvesznek|elveszít*|elveszt*|elvész)", "(elkerülés*|elkerülje|megelőz*|értesítés) ~~ {close}",
+  "{matter} ~ {close}", "{close} ~ {matter}", "{matter} ~~ (elmarad*|meghiúsul*|nem indul*|nem közlekedik|nem kerül megtartásra|nem tartjuk meg|nem lesz megtartva|elúszik|ugrik)", "(elmarad*|nem indul*) ~ {matter}", "(rendkívüli|azonnali hatályú|azonnali hatállyal|rendes) felmond*", "(felmondja|felmondom|felmondjuk|felmondtam|felmondták) ~", "(szerződés*|bérlet*|jogviszony*) ~ nem (hosszabbít*|újít*|kerül meghosszabbításra|kívánjuk ~ meghosszabbítani)", "nem (hosszabbítjuk|hosszabbítja|újítjuk|kívánjuk ~ meghosszabbítani) ~ (meg)? ~ (szerződés*|bérlet*)",
+  "(más*|következő*|valaki másnak|másik*) ~ (adjuk|adom|kiadjuk|odaadjuk|odaadom|eladom|eladjuk|felajánl*|értékesít*|átadjuk|kiadom)", "(odaadjuk|odaadom|továbbadjuk|kiadjuk|kiadom|eladom|átadjuk|felajánljuk) ~ (más*|következő*|valaki*|várólist*)", "(másik|új) (bérlő*|lakó*|jelölt*|vevő*) ~ (keres*|után)", "(kérelm*|kérelem*|pályázat*|reklamáció*|igény*|hitel*|fellebbezés*|jelentkezés*|kárigény*|panasz*) ~~ (elutasít*|nem fogad* el|nem hagy* jóvá|visszautasít*)", "(elutasít*|visszautasít*) ~ (kérelm*|kérelem*|pályázat*|reklamáció*|igény*|hitel*|fellebbezés*|fizetés*|átvétel*)",
+  "(megtagad*|megtagadja) ~ (fizetés*|átvétel*|teljesítés*|kifizetés*)", "(helye*|időpont*|foglalás*|kedvezmény*|jog*|csomag*|kupon*|pont*|foglaló*|előleg*) ~~ (elvész|elveszik|elvesznek|elveszít*|elveszt*|elvesznek|ugrik|visszaküld*|elúszik|feloldódik|felszabad*)", "(csomag*|küldemény*|levél*|levele*) ~~ (visszaküld*|visszakerül*|visszairányít*|visszaszállít*)", "(visszaküld*|visszakerül*|visszairányít*) ~ (feladó*|csomag*|küldemény*)", "(csődeljárás*|felszámolás*|végelszámolás*|fizetésképtelen*)", "(kiürít*|kiköltöz*|elhagyni) ~ (lakás*|ingatlan*|albérlet*|szoba*)", "(lakás*|ingatlan*|albérlet*|szoba*) ~ (kiürít*|kiköltöz*|elhagy*)",
+  "(kiköltöz*|kilakoltat*)", "(elejtjük|ejtjük) ~ (projekt*|szerződés*|megrendelés*)", "(megszüntetjük|befejezzük|leállítjuk) ~ (támogatás*|forgalmazás*|értékesítés*|gyártás*)",
+]
+expires = [
+  "{thing} ~~ (lejár*|jár le|járnak le|jár ~ le|megszűnik|véget ér|érvényét veszti*|kifut|hatályát veszti)", "(lejár*|jár le|járnak le) ~~ {thing}", "(lejár|lejárnak|lejárt|lejárat*|lejáró*|lejárta*|lejárnak)", "(érvényesség*|garancia*|garanciá*|jótállás*|műszaki*|jelszava*|jelszó*|jelszav*|próbaidő*|próbaidőszak*|vízum*|matrica*|hűségidő*|foglalás*|ajánlat*|határozott idejű*) ~~ (lejár*|jár le|megszűn*|véget ér*|végéhez|érvénytelen*)", "(csak|már csak|legfeljebb) ~ érvényes* ~", "(érvényes*|hatályos) ~ (csak|már csak)", "(hamarosan|rövidesen) ~ (lejár*|véget ér*|megszűnik)", "(elveszíti|elveszti|elvesztette) ~ érvény*", "érvény* ~ (elveszíti|elveszti|elvesztette|veszti)", "(érvénytelenné|érvénytelen lesz|érvénytelen) ~",
+]
+abuse = [
+  "valaki ~~ (küldött*|küldözget*|rendelt*|fizetett*|utalt*) ~~ {yours}", "{yours} ~ (fiókjából|címéről|számlájáról|kártyájával|nevében) ~ (küld*|rendel*|fizet*|utal*)",
+  "visszaélés* bejelentés* ~", "(panaszt|bejelentést) ~ (tett*|tettek) ~ (önre|ön ellen|rád|önökre)",
+  "(visszaélés*|visszaél*|abuse)", "panasz* ~ (érkezett|kaptunk|kaptuk|nyújtott*|tett*|tettek|miatt|ön ellen|vonatkozóan)", "(kaptunk|érkezett) ~ panasz*", "(szerzői jog*|védjegy*|jogsért*|jogtalan*|jogosulatlan*|jogellenes*|törvénysértő*|illegális*)", "(megsért*|sérti|sértik|sértő|sértette|sértése*|megszeg*|szabálysz*|szabálytalan*) ~ (szabály*|feltétel*|ászf|jog*|házirend*|szerződés*|irányelv*|törvény*|előírás*)", "(szabály*|feltétel*|ászf|házirend*|szerződés*|irányelv*|törvény*|előírás*|jogokat|jogait) ~ (megsért*|sérti|sértik|sértő|sértett*|megszeg*|megszegés*|sértése*)",
+  "(szerver*|ip|cím*|oldal*|honlap*|fiók*|postafiók*) ~~ (spam*|feltört*|feltörték|fertőzött*|adathalász*|támad*|kártevő*|kártékony*|kompromittál*|kéretlen*|portszken*)", "(spam*|kéretlen*|támadás*|adathalász*|kártevő*|kártékony*) ~~ (ön|önök|önhöz|címéről|szerveréről|fiókjából|ip)", "plágium*", "(hamis*|csaló) ~ (oldal*|webshop*|weboldal*|űrlap*)", "(adatszivárgás*|adatlopás*|kiszivárg*)", "(illetéktelen*|ismeretlen*|gyanús*) ~ (belépés*|bejelentkezés*|hozzáférés*|tranzakció*|tevékenység*|eszköz*)", "csendháborítás*",
+  "(valaki|illetéktelen*|idegen*) ~~ (jelszó*|jelszavad*|jelszavát|belépett|bejelentkezett|hozzáfér*)", "(jelszó*|jelszavad|jelszava) ~ (kitudód*|kiszivárg*|kompromittál*|illetéktelen*|nyilvánosság*)",
+]
+legal = [
+  "(bíróság*|bírói*|bírósági*|járásbíróság*|törvényszék*|peres*|perel*|beperel*|pert|perbe|perre|keresetlevél*|keresetet|alperes*|felperes*)", "(végrehajtó*|végrehajtási*|végrehajtást|végrehajtás alá|bírósági végrehajtás*|árverés*|inkasszó*|behajtás*|behajt*|követeléskezel*|követelésbehajt*|letiltó végzés*)", "(fizetési meghagyás*|közjegyző*)", "(bírság*|pénzbírság*|helyszíni bírság*|szabálysértés*|feljelentés*|büntetőeljárás*|büntetőfeljelentés*|nyomozás*|rendőrség*|kihallgatás*|tanúkihallgatás*|vádirat*)",
+  "(idézés*|megidéz*|idézi|idézzük|idézem|tanúként)", "(tárgyalás*|meghallgatás*) ~ (idéz*|megjelen*|kitűz*|tűz*|bíró*|időpont*)", "(ügyvéd*|jogi képviselő*|jogi képviseletében|ügyfelem|ügyfelünk nevében|megbízóm|megbízónk)", "jogi (lépés*|út*|eljárás*|következmény*|igény*)", "(pótdíj*|kötbér*|késedelmi pótlék*|késedelmi kamat*)", "(hatósági|hivatali|közigazgatási|adóhatósági|nav) (ellenőrzés*|eljárás*|felszólítás*|vizsgálat*|bírság*|határozat*)", "(adóellenőrzés*|adóvizsgálat*|hiánypótlás*|hiánypótlási|mulasztási bírság*)", "eljárás* ~ (indít*|indul*|kezdeményez*|megindít*)", "(átadjuk|átadásra|átadtuk) ~ (ügyvéd*|jogi*|behajt*|követeléskezel*)", "(ügyvéd*|jogi osztály*|behajtó*|követeléskezelő*) ~ (átadjuk|átadásra|átadtuk|adjuk)", "(fegyelmi*|írásbeli figyelmeztetés*|igazgatói figyelmeztetés*|osztályfőnöki*)", "(felszámítunk|kiszabunk|kiszab*|kiszabás*) ~",
+]
+overdue = [
+  "{bill} ~~ (mínuszban|mínuszba)", "(számlája|számlád|egyenlege|egyenleged) ~~ (mínuszban|mínuszba)",
+  "{bill} ~ (nincs|nincsen|sincs) ~ (kifizetv*|befizetv*|rendezv*|kiegyenlítv*|fizetv*)", "(tartozás*|hátralék*) ~ (nincs|nem|sem) ~ (rendezt*|rendezv*|fizett*|egyenlít*)",
+  "(tartozás*|számlatartozás*|díjtartozás*|köztartozás*|hátralék*|*hátralék|*hátraléka|elmaradás*)", "(tartozol|tartozik|tartoztok|tartoznak) ~ (nekem|nekünk|ft|forint*|összeg*)", "(késedelem*|késedelm*|késedelmes*)", "(fizetési|második|harmadik|utolsó|ismételt|sokadik) (felszólítás*|emlékeztető*|figyelmeztetés*)", "(felszólítás*|felszólító levél*|fizetési emlékeztető*)", "(lejárt) ~ {bill}", "{bill} ~ lejárt*", "(kiegyenlítetlen*|rendezetlen*|befizetetlen*|kifizetetlen*|meg nem fizetett|be nem fizetett|esedékessé vált)", "{bill} ~~ nem ~ (érkezett*|kaptuk*|folyt*|fizette*|egyenlített*|rendezt*|teljesített*|láttuk|látjuk|látom|jött*|került)",
+  "nem ~ (érkezett* ~ meg|érkezett* ~ be|érkezett|kaptuk meg|kaptunk|kaptam|folyt be|egyenlítette ki|fizette meg|fizette be|fizették|fizetted|rendezte) ~", "(továbbra sem|még mindig|még mindig nem|még nem|eddig nem|mind a mai napig|a mai napig|továbbra is|még sem) ~ (érkezett*|kaptuk*|kaptam*|kaptunk*|fizet*|válaszol*|küldt*|küldött*|rendezt*|jött*|hiányzik|várjuk|várom|adott*|adta*|hozt*|nyitott*|hívt*)", "(esedékes volt|esedékessége ~ volt|esedékes lett volna)", "(határidő*) ~ (lejárt|elmúlt|letelt|túllép*|elmulaszt*|lekés*)", "(elmulasztott*|elmulasztotta|elmaradt) ~ (fizetés*|befizetés*|határidő*|részlet*|díj*|törleszt*)", "(negatív) ~ egyenleg*", "egyenleg* ~ negatív*", "(már ~ kellett volna|lett volna) ~", "(napja|hete|hónapja) (esedékes|lejárt|várunk|várok|várjuk|késik)", "(késik|késnek|késel|késtek|késett) ~",
+]
+payment_failed = [
+  "bank* ~ (visszaküldt*|visszautasított*|visszadobt*) ~ (beszedés*|megbízás*|utalás*|átutalás*|befizetés*)", "(tévedésből|véletlenül|dupl*|kétszer|kétszeres) ~~ (vont* le|levont*|terhelt*|számláz*)",
+  "(utalás*|átutalás*|kártyá*|fizetés*|befizetés*|kártya) ~ (nem ment (át|le|el|végbe)|visszadobt*|visszajött|visszapattant)", "visszadobta ~ (a|az)? ~ (bank|bankom|bankja|rendszer|kártyá*|utalás*)",
+  "(fizetés*|kifizetés*|befizetés*|átutalás*|utalás*|tranzakció*|terhelés*|beszedés*|csoportos beszedés*|levonás*|kártya*|bankkártya*|megbízás*|díjlevonás*) ~~ (sikertelen*|meghiúsult*|nem sikerült*|nem teljesült*|elutasít*|visszautasít*|visszapattant*|nem hajtható* végre|nem hajtottuk végre|visszaérkezett)", "(sikertelen*|meghiúsult*|elutasított*|visszautasított*) ~ (fizetés*|befizetés*|átutalás*|utalás*|tranzakció*|terhelés*|beszedés*|levonás*|kártya*)", "(nem sikerült|nem tudtuk|nem tudjuk|nem lehetett) ~~ (levonni|megterhelni|beszedni|terhelni|feldolgozni|megújítani|teljesíteni|végrehajtani|jóváírni)", "(fedezethiány*|fedezet hiány*|nincs fedezet|nincs elegendő|nem volt fedezet|nem áll rendelkezésre ~ fedezet|nincs elég pénz|elégtelen)", "(probléma*|hiba*|gond) ~ (fizetés*|kártya*|átutalás*|terhelés*|levonás*)", "(fizetés*|kártya*|átutalás*|terhelés*|levonás*) ~ (probléma*|hiba*|gond)", "(fizetés*|bankja*|bank) ~ (elutasított*|visszautasított*)", "(kártya*|bankkártya*) ~ (lejárt*|érvénytelen*|hamarosan lejár)", "(hibás|érvénytelen|téves) (bankszámlaszám*|számlaszám*|iban)",
+]
+demand = [
+  "(rossz|hibás|hiányos|téves) (nyomtatvány*|dokumentum*|űrlap*|melléklet*|adat*|verzió*)", "{span} belül ~ {ask}",
+  "{act} ~ kell*", "kell* ~ {act}", "(kell|kellene|muszáj) ~ {act}", "{act} ~ (muszáj|szükséges|kötelező|szíveskedj*|köteles*|sürgős*)", "(muszáj|szíveskedj*|köteles*|kötelező*|szükséges) ~ {act}", "(kötelesek|köteles|kötelezett|kötelezzük|kötelezem|kötelezi)", "(felhívjuk|felhívom|felszólítjuk|felszólítom|felkérjük|felkérem|felszólítja|felhívja) ~~ (hogy|ön*|önt|arra|nyújts*|pótol*|fizess*|{ask}|tegyen|közöl*)", "(kérjük|kérem|kérlek|kérünk) ~ (hogy|önt|önöket|titeket|arra) ~~ ({ask}|{do}|{act})", "arra ~ (kérjük|kérem|kérlek|kérünk) ~", "(szükségünk van|szükségem van|szükségünk lenne|szükségem lenne|kellene nekünk|kellene nekem|kell nekem|kell nekünk|szükség van|szükség lenne|szükség lesz) ~",
+  "(ha|amennyiben|hacsak|ameddig|amíg) ~~ (nem|sem) ~ {missed}", "(ha|amennyiben|hacsak|ameddig|amíg) ~~ nem ~", "(ellenkező esetben|különben|egyébként|máskülönben|ennek hiányában) ~", "(hiányában|elmulasztása esetén|elmaradása esetén|nem teljesítése esetén|meg nem fizetése esetén|be nem fizetése esetén|elmulasztás* ~ következmény*)", "(fizetési|benyújtási|jelentkezési|beküldési|leadási|válaszadási|befizetési|végső|utolsó|teljesítési|pótlási|átvételi|visszaküldési|regisztrációs) határid*", "(határidő*|határnap*|határideje) ~", "(utolsó|végső) (nap*|időpont*|esély*|lehetőség*|alkalom*)", "(fizetendő*|esedékes*|befizetendő*|esedékesség*)", "(fizetési határidő|fizetendő)", "(várjuk|várom|várunk|várok|elvárjuk) ~ (válasz*|visszajelz*|megerősít*|aláír*|jelentkez*|befizet*|utalás*|dokument*|jóváhagy*|döntés*|önt|téged|titeket|rád|önre|a)",
+  "(válasz*|visszajelz*|megerősít*|jelentkez*|befizet*|jóváhagy*|döntés*|önt|téged|titeket) ~ (várjuk|várom|várunk|várok)", "(jóváhagy*|aláír*|válasz*|visszajelz*|megerősít*|beavatkoz*|intézked*|jelenlét*|részvétel*|hozzájárul*|döntés*|nyilatkozat*|fizetés*|befizet*|meghatalmazás*|adategyeztet*) ~ (szükséges*|kötelező*|kell|szükségünk van|szükség van|hiányzik|vár|várat)", "(szükséges*|kötelező*|kell|hiányzik|hiányoznak|hiányzó) ~ (jóváhagy*|aláír*|válasz*|visszajelz*|megerősít*|beavatkoz*|jelenlét*|részvétel*|hozzájárul*|döntés*|nyilatkozat*|dokument*|igazolás*|adat*|irat*|okmány*|csatolmány*)", "(hiányzik|hiányoznak) ~ (még|az|a|tőled|öntől|ön)", "(tőled|öntől|önöktől|tőletek) ~ (kell*|vár*|nem|hiányzik|szükség*|még)", "(jóváhagyásra|aláírásra|megerősítésre|válaszra|átvételre|befizetésre|elbírálásra|visszajelzésre|önre|rád|rátok) ~ vár*", "vár* ~ (jóváhagyásra|jóváhagyásodra|jóváhagyására|aláírásra|aláírására|megerősítésre|válaszra|válaszára|válaszodra|átvételre|befizetésre|önre|rád)",
+  "nélkül* ~~ nem ~ (tudjuk|tudom|tudunk|lehet|megy|áll|indul*|kezd*|folytat*|dolgoz*|fogad*)", "nem (tudjuk|tudom|tudunk|tudok|lehet) ~~ (feldolgozni|folytatni|befejezni|kiadni|elindítani|elbírálni|kezdeni|véglegesíteni|lezárni|megrendelni|leadni|továbbmenni|intézni)", "(meg kell|be kell|ki kell|el kell|le kell|vissza kell|át kell|fel kell|alá kell|oda kell|hozzá kell|részt kell|össze kell|jelen kell|végre kell)", "kell (egy|a|az)? ~ (döntés*|válasz*|szám*|adat*|aláír*|fénykép*|másolat*|igazolás*)", "(még)? {span} ~ (áll rendelkezés*|van hátra|maradt|marad)", "(van|maradt|marad) (még)? ~ {span}", "(legyen|legyél|legyetek|legyenek|tartózkodj*) ~ otthon", "(otthon|jelen|helyszínen) ~ (legyen|legyél|legyenek|lenni*|tartózkodj*|lenne)", "(biztosítsa*|biztosítani|biztosítás*|tegye lehetővé|tegyék lehetővé) ~ (bejutás*|hozzáférés*|bejárás*|belépés*)", "(bejutás*|bejárás*) ~ biztosít*",
+  "{everyone} ~~ (köteles*|kell*|kötelező*|szükséges|{ask})", "(kötelező*) ~ {visit}", "{visit} ~ kötelező*", "(átvehető*|átvétel*|megőrizzük|őrizzük|fenntartjuk|fenntartom|tartjuk|tartom|félretettük|félretettem|vegye át|átvenni*) ~", "(fellebbezés*|kifogás*|jogorvoslat*|panasz*|ellentmondás*|észrevétel*) ~~ (benyújt*|nyújthat*|élhet*|előterjeszt*|tehet*|terjeszthet*|emelhet*|van helye)", "(tudnom kell|tudnunk kell|tudni szeretném|tudni szeretnénk|tudni akarom) ~", "(meg kell rendelnem|le kell adnom|be kell fizetnem|vissza kell igazolnom|vissza kell jeleznem|le kell foglalnom)", "(jelentkezés*|regisztráció*|szavazás*|beiratkozás*|nevezés*) ~~ (lezárul*|zárul*|zárjuk|lezárjuk|véget ér|határid*|lehetséges)", "(kézbesítettnek ~ (minősül*|tekint*)|elfogadottnak ~ (tekint*|minősül*))", "(gyermek*|kisfia*|kislánya*|fia|lánya|fiad|lányod|gyerek*) ~~ (lázas*|beteg*|megsérült*|rosszul|hányt|elesett|érte)",
+  "(jöjjön|jöjjenek|gyere|gyertek|menj|menjen) ~ (érte|értük|gyermek*|gyerek*)", "(holnap|ma) ~ (zárva|szünet*)", "(neked|önnek|nektek|rád|önre) ~ (kiosztott*|kiosztv*|rendelt*|osztott*)", "(feladatod|feladata|feladatotok) ~", "(kell nekem|kell nekünk|kérném szépen|kérnénk) ~", "(el tudod|be tudod|meg tudod|el tudná|be tudná|meg tudná|el tudnád|meg tudnád) ~~ {span}", "(határidőre|időre|időben) ~ {ask}", "(ne feledje|ne felejtse|ne felejtsd|ne feledd|ne mulassza|ne késlekedj*) ~", "(sürgős* ~ (intézked*|teendő*|beavatkoz*|válasz*)|azonnali (intézked*|beavatkoz*|teendő*))", "(teendő*|tennivaló*|feladat*) ~ (van|vár|önnek|neked)",
+  "(szeretnénk|szeretném) ~ (megkapni|megkapjuk|visszakapni|látni|tudni)", "(ajánlat*) ~ (tudjuk|tudom) ~ (fenntartani|tartani)", "(tudjuk|tudom) ~ fenntartani", "(szabályszerű)? idézés ~ ellenére", "(tárgyalás*|kihallgatás*|vizsgálat*|műtét*) ~ (ideje|időpontja|napja)",
+]
+request = [
+  "(nyilatkozz*|jelentkezzen|jelentkezzenek)",
+  "(kérjük|kérem|kérlek|kérünk|kérném|kérnénk|kérek|kérnék|kérünk)", "(légy szíves|légyszi|légyszíves|légyszives|lszi|lsz|legyen szíves|legyen olyan kedves|legyetek szívesek|legyenek szívesek|pls|plz)", "^ {do}", "{do} ~ (el|be|ki|meg|le|fel|át|vissza|nekem|nekünk|rám|ránk|egy|a|az|légy*|kérlek|vissza|erre|ide|oda|hozzá|utána)", "(kérlek|és|akkor|szóval|inkább|,) {do}", "{could} ~", "(el|meg|be|ki|le|át|fel|vissza|alá) {could}", "(szeretném|szeretnénk|szeretnélek|szerettem volna|szeretnék) ~ (kérni|megkérni|megkérdezni|kérdezni|megtudni|tudni|kérdeni|önt|téged)", "(lenne|volna) (egy|még egy)? ~ (kérésem|kérdésem|kérésünk|kérdésünk)", "(mit szólsz|mit szól|mit szóltok|mit gondolsz|mit gondol|mi a véleménye*|egyetért*|megfelel*|jó neked|jó önnek|jó lesz így|rendben van így|jó így)", "(mikor|hol|hogyan|mennyi|melyik|hány|mikorra) ~ (tud*|ér rá|érsz rá|jó|jössz|jön|lesz|legyen|kell|alkalmas*)", "(ráérsz|ráér|alkalmas|megfelelne|megfelel) ~",
+  "(jó lenne|jó volna|örülnék|örülnénk|hálás lennék|hálásak lennénk|megköszönném|megköszönnénk|nagyon várom) ~ (ha|válasz*)?", "(javasoljuk|javaslom|ajánljuk|ajánlom|tanácsoljuk) ~~ ({ask}|{act}|hogy)", "(válaszát|válaszukat|válaszodat|válaszotokat|visszajelzését|visszajelzésedet|visszajelzéseteket|visszajelzést) ~ (várjuk|várom|várunk|köszön*|kér*)", "(menjek|vegyek|küldjem|küldjek|vigyek|hozzak|foglaljam|foglaljak|csináljam|menjünk|találkozzunk|beszéljünk|egyeztessünk|rendeljem|várjak|várjunk) ~", "(tudsz|tudna|tudnál|tudnátok|tudtok|tud) (jönni|segíteni|küldeni|hozni|menni|beszélni|válaszolni|telefonálni|átjönni|beugrani|kölcsönadni|adni)", "^ {ask}", "{ask} ~ (el|be|ki|meg|le|fel|át|vissza|részünkre|nekünk|a|az|minket|velünk|kapcsolatba|bennünket|alá|rá|hozzá)",
+  "(változtasd|változtassa|vizsgáld|vizsgálja|költöztesd|költöztesse|költözz|költözzön|töltsd|gyere|gyertek|jöjj|jöjjön|vidd|vigye|hozd|vedd|vegye|tedd|tegye|nyisd|nyissa|zárd|zárja|mondd|mondja|mutasd|mutassa|szólj|szóljon|szóljatok|intézd|intézze|rendezd|rendezze|fizesd|fizess|fizesse|fizessen|erősítsd|erősítse|ellenőrizd|ellenőrizze|kapcsold|kapcsolja|ismételd|ismételje|frissítsd|frissítse|telepítsd|telepítse|mentsd|mentse)", "(kérjük|kérem|kérünk) ~ (leadni|elküldeni|megküldeni|befizetni|benyújtani|visszaküldeni|kitölteni|aláírni|jelezni|megadni|pótolni|átadni|behozni|rendezni|megírni)",
+]
+now = [
+  "amint (tud|tudod|tudja|tudjátok|tudják|tudsz|ideje engedi)",
+  "(azonnal*|haladéktalan*|sürgős*|mielőbb*|mihamarabb*|rögtön|soron kívül*|halaszthatatlan*)", "(amilyen gyorsan csak|amint lehet|minél előbb|minél hamarabb|a lehető leghamarabb|a lehető legrövidebb)", "(azonnal|haladéktalanul) (hívja|hívjon|jelezze|jelentse|fizesse|küldje|lépjen)"]
+# The words of a loss itself, to see whether they are denied.
+core = ["{lock}", "{close}", "lejár*", "elveszít*", "elmarad*", "megoldott*", "késedelm*", "megsért*", "tartozás*", "hátralék*", "elutasít*"]
+service = ["{thing}", "(külön|további|előzetes) ~ (értesítés|figyelmeztetés) nélkül", "(előzetes)? (értesítés|figyelmeztetés) nélkül", "(boltja|üzlete|irodája|hirdetése*|botja)", "{matter}"]
+mine = ["{yours} ~ {thing}", "{yours} ~ {matter}", "(fiókja*|fiókod*|szervere*|szervered*|szerződése*|szerződésed*|előfizetése*|előfizetésed*|domainje*|domainneve*|számlája*|számlád*|hozzáférése*|szolgáltatása*|kártyája*|kártyád*|bankkártyája*|adatai*|adataid*|tárhelye*|postafiókja*|foglalása*|foglalásod*|rendelése*|rendelésed*|biztosítása*|időpontja*|honlapja*|weboldala*|webáruháza*|kérelme*|tagsága*|bérlete*|profilja*)"]
+# Things whose blocking, closing or ending is no loss to the reader.
+other = [
+  "kísérlet*", "támadás*", "támadó*", "feladó*", "kép", "képek*", "reklám*", "spam*", "értesítés*", "figyelmeztetés*", "hozzászólás*", "komment*", "szűrő*", "tűzfal*", "fenyegetés*", "vírus*", "út", "utak*", "útszakasz*", "utca*", "autópálya*", "bolt", "boltok*", "üzlet*", "áruház*", "fiókiroda*", "iroda*", "könyvtár*", "múzeum*", "étterem*", "akció", "akciók", "akciónk*", "kedvezmény*", "ajánlat*", "kupon*", "kód*",
+  "link*", "leárazás*", "bónusz*", "pont*", "munkamenet*", "meghívó*", "felmérés*", "kérdőív*", "szavazás*", "hibajegy*", "ticket*", "megbeszélés*", "hívás*", "ajtó*", "ablak*", "bejelentkezés*", "bot", "botok", "kosár*", "termék*", "feladat*", "kérdés*", "incidens*", "riasztás*", "uszoda*", "strand*", "iskola*", "óvoda*", "konyha*", "hiba", "hibák*", "panasz*", "nyitvatartás*", "sérülékenység*", "kapu", "kaput", "garázs*", "rendezvény*", "menza*", "büfé*",
+  "kávézó*", "tornaterem*", "edzőterem*", "szauna*", "játszótér*", "mozi*", "színház*", "parkoló*", "recepció*", "osztályterem*", "verseny*", "nyereményjáték*", "hivatal*", "rendelő*", "lift*", "híd", "forgalom*", "posta", "posták*", "régi*", "szezon*", "baleset*", "tétel", "ügyfélszolgálat*", "lakossági fórum*",
+]
+not_needed = [
+  "(tartozása|tartozásod|hátraléka|hátralékod|tartozás|hátralék) nincs $",
+  "nem (kell|szükséges|kötelező|muszáj|igényel*|köteles) ~", "(nincs|nincsen) ~ (szükség*|teendő*|tennivaló*|dolga|dolgod) ~", "(szükség*|teendő*|tennivaló*|dolga|dolgod) ~ (nincs|nincsen)", "(nincs|nincsen|nem áll fenn) (semmilyen|semmiféle|lejárt|önnek|fennálló|nyitott)? (tartozás*|hátralék*|fizetnivaló*|elmaradás*)", "(tartozás*|hátralék*|fizetnivaló*|elmaradás*) (nincs|nincsen|nem áll fenn|nélkül)", "({lock}|fennakadás*|megszakítás*|kiesés*|leállás*) nélkül", "(ne válaszoljon|ne válaszolj|kérjük ne válaszoljon)", "nem kell ~ {act}", "{act} nem (kell|szükséges|kötelező)", "(már)? (kiegyenlít*|kifizetett*|befizetett*|rendezte|rendezve|befizette) ~ (köszönjük|tárgytalan*|hagyja figyelmen kívül|tekintse)", "(tekintse* ~ tárgytalannak|tárgytalan*|hagyja figyelmen kívül|figyelmen kívül hagy*)", "köszönjük ~ (válasz*|üzenet*|befizetés*|gyors|fizetés*|vásárlás*|türelm*)",
+  "(senkinek|soha) ~ (ne|sem) ~ (adja*|küldje*|mondja*|add|ossza)", "minden jog fenntartva", "(fogadja|fogadják) ~ (gratuláció*|elnézés*|köszönet*|részvét*|bocsánat*)", "változatlan (marad|maradnak|formában|feltételek*)", "régi* (mentés*|fájl*|másolat*) ~ {close}", "(bármikor|díjmentesen|ingyenesen|költségmentesen) ~ (lemondhat*|felmondhat*|törölhet*|módosíthat*)", "(lemondhat*|felmondhat*|törölhet*|lemondás*) ~ (bármikor|díjmentes*|ingyenes*|költségmentes*)", "(ingyenes|díjmentes) (lemondás*|sztornó*)", "(ne fizess*|ne fizessen)", "(fizetendő|befizetendő|tartozás|egyenleg*) ~ 0 (ft|forint|huf)", "{thing} ~ (ismét|újra) (teljesen|zavartalanul|rendesen|zavartalan)? (elérhető*|működ*|üzemel*|aktív*|fut|zavartalan*)", "(kiesés*|leállás*|hiba|hibát|hibáját|üzemzavar*|csőtörést) (már|sikeresen|mára|teljesen)? (elhárítottuk|elhárították|elhárítva|elhárult|megszűnt|megoldódott|megoldottuk|véget ért|kijavítottuk|kijavították|javították)", "hiba nélkül", "(sikeresen) ~ (lefutott|befejeződött|elkészült|lezárult)", "(szerződés*) ~ (megkötés*|kötés*|kötött*|kötött*|létrejött*)", "(ne aggódj*|semmi gond|nem gond|nem sürgős)", "szükség esetén", "(megőrizni|őrizze meg|tartsa meg) ~", "(vegye|vegyék) figyelembe",
+  "(tartozás*|túlfizetés*|hátralék*) (és|sem|vagy)? (túlfizetés*|hátralék*|tartozás*)? (nincs|sincs|nincsen)", "(régi|korábbi) ~ (kártya*|igazolvány*|okmány*|útlevél*) ~ (nem|már)", "(fizetendő) (0|nulla)", "(számlapanasz*|reklamáció*) ~~ (jelenthe*|nyújtha*|tehet*)", "(késedelmes|késedelem) ~ esetén",
+  "nem (kell|szükséges) ~ (leadni*|elküldeni*|visszaküldeni*|befizetni*|megjelenni*|válaszolni*|tennie|tenned|semmi*)", "(kérelem|igénylés|csere) ~ (már)? ~ érvénytelenít*", "(sikeresen|automatikusan) ~ (megújít*|meghosszabbít*)", "(visszaélés*) (kezelés*|osztály*|csoport*)",
+  "határidő lejárta előtt", "szerződési feltételek* ~ (szerint|alapján) ~ (korlátoz*|felfüggeszt*)",
+]
+offer = [
+  "(kérdés*|probléma*|problémá*|kérdése*|észrevétel*|elakad*) ~ (esetén|van|lenne|merül*|felmerül*|adódik)", "(ha|amennyiben) ~ (kérdés*|segítség*|problém*|észrevétel*|elakad*) ~", "(ha|amennyiben) ~ nem (ön|te) ~", "(ha|amennyiben) nem (kérte|kérted|rendelt*|regisztrált*|igényelt*|ön volt|kezdeményezt*|kíván* ~ (hírlevel*|értesít*|több*))", "(leiratkoz*|hírlevél*|hírlevelünk*|hírlevele*)", "(ne habozzon|ne hagyja ki|ne maradjon le|vásároljon|vásárolj|rendelje meg most|rendelj most|használja ki|siessen|csapjon le)", "(tudjon meg többet|olvasson tovább|olvassa el blog*|fedezze fel|fedezd fel|nézze meg kínálat*)", "(értékelje|értékeld|ossza meg|oszd meg|kövessen|kövess|ajánljon) ~ (minket|vásárlás*|rendelés*|vélemény*|tapasztalat*|élmény*)", "(állunk rendelkezés*|állok rendelkezés*|készséggel állunk|szívesen segítünk|örömmel segítünk|forduljon hozzánk|fordulj hozzánk|keressen bizalommal|keress bizalommal)", "(ügyfélszolgálat*) ~ (hívja|hívható*|elérhető*|keresse*|fordul*)",
+]
+service_question = ["(van|lenne)? ~ kérdése", "(segítségre|segítség) ~ (van szüksége|kell|szüksége)", "nem (kíván|szeretne) ~ (több|kapni)", "elfelejtette ~ jelszavát", "miért (kapta|kapja|kaptam) ~", "nem jelenik meg ~", "nem ön volt az", "(tudta|tudtad) hogy ~", "(elégedett volt|mennyire elégedett|hogy tetszett) ~"]
+disclaimer = [
+  # If it is not for you: delete it.
+  "^ ha (a levél|az üzenet|ez)? nem (önnek|neked|önöknek) ~", "^ ha nem (ön|te|önök) ~ címzett*",
+  "nem (ön|te) (a|volt a) címzett*", "(tévedésből|tévesen) ~ (kapta|kapták|érkezett)", "(bizalmas*) ~ (információ*|tartalm*|tartalmaz*)", "(jogosulatlan*|engedély nélküli*) ~ (másolás*|terjesztés*|felhasználás*|továbbítás*) ~~ tilos", "soha ~~ (jelszó*|jelszavát|pin|kártyaadat*)", "(cégjegyzékszám*|adószám|székhely*) :", "(cg|nyilvántartó bíróság|nyilvántartó cégbíróság) ~", "(jogvita*|jogviták*|vitás ügy*|békéltető testület*|fogyasztóvédel*) ~", "(adatvédelmi|adatkezelési) (tájékoztató*|nyilatkozat*|szabályzat*)", "elállási jog*",
+  "(csaló*|adathalász*) ~~ (nevében|üzenet*|számla*|kattint*)", "(ha|amennyiben) ~ nem (ön|te) ~ címzett*", "^ (kérjük) ~ haladéktalanul ~ értesíts* ~ (feladó*|küldő*)", "nem ~ címzett* ~~ (értesíts*|töröl*)",
+  "(ön|te) nem (a|volt a) címzett*",
+]
+advice = ["^ (új)? (cikk|cikkünk|blogbejegyzés) (:)? (hogyan|miért|mit|mikor) ~", "^ (hogyan|hogy|miért) ~ (kerülj*|elkerül*|előzz*|megelőz*|védj*|védekez*|ismerj*|felismer*)", "(tipp*|tanácsok*|trükk*) ~ (hogyan|miért|arra|hogy)", "(csaló*|adathalász*) ~~ (küldhet*|küldenek|hivatkoz*|próbál*)", "gyanú esetén"]
+promise = [
+  "(válaszolunk|jelentkezünk|jelentkezem|visszahívjuk|visszajelzünk|értesítjük|értesítünk|tájékoztatjuk|visszatérítjük|visszautaljuk|jóváírjuk|kézbesítjük|kiszállítjuk|szállítjuk|elküldjük|küldjük|átutaljuk|feldolgozzuk|megvizsgáljuk|kivizsgáljuk|elbíráljuk|javítjuk|megjavítjuk|helyreállítjuk|megoldjuk|intézzük|felvesszük|keresni fogjuk|foglalkozunk|dolgozunk)", "(meg fogja kapni|megkapja|megkapod|kapni fog|kap majd|kézhez kapja|értesítést kap*) ~", "(kiszállít*|kézbesít*|jóvá* ~ ír*|visszatérít*) ~ (várható*|történik|kerül|megtörtént)", "(érvényes|elérhető|hatályos|nyitva) ~", "(általában|rendszerint|jellemzően|átlagosan) ~ {span}", "(ügyintézés*|feldolgozás*|szállítás*|elbírálás*|kiszállítás*) ~ (idő*|tart|vesz igénybe) ~~ {span}", "{span} belül ~ (válaszolunk|válaszolok|válaszolnak|válaszolni|elbíráljuk|jelentkez*|felvess*|értesít*|megkap*|visszahív*|kiszállít*|jóváír*|megérkez*|feldolgoz*|visszatérít*)", "(visszaküldheti*|elállhat*|visszaviheti*|kicserélheti*|lehetősége van|teheti meg) ~", "(nyitvatartás*|ügyfélfogadás*|félfogadás*)", "{thing} ~ (meghosszabbítottuk|meghosszabbodott|megújítottuk|megújult|meghosszabbításra került)", "perceken belül",
+  "(észrevétel*|kifogás*|panasz*|reklamáció*) ~~ (jelezhet*|benyújthat*|jelenthet*|tehet*|közölhet*)",
+  "felmondási (idő|határidő) ~ {span}",
+]
+delivery = ["(szállítás*|kiszállítás*|kézbesítés*|csomag*|küldemény*|rendelés*|visszatérítés*|futár*|jóváírás*|érkezik)"]
+sale = ["(kedvezmény*|akció|akciós*|akcióban|akciónk*|leárazás*|kiárusítás*|kupon*|bónusz*|ajándék*|ingyen*|nyereményjáték*|nyeremény*|webinár*|vásárolj*|vásárlás*|olcsóbb*|árengedmény*|spórol*)", "%", "black friday", "(használja|használd|írja be|add meg) ~ (kód*|kupon*)", "(csak ma|csak most|a készlet erejéig)"]
+answer_mail = ["(válaszoljon*|válaszolj*|válasz*|válaszolva|válaszként|reagáljon) ~ (erre|jelen|ezen|a) ~ (e mail*|levél*|levelünk*|üzenet*|email*)", "(erre|jelen) ~ (e mail*|levél*|üzenet*|email*) ~ (válaszol*|válaszként|adott|küldött)", "(e mailben|emailben|mailben|válasz e mailben|elektronikus levélben) ~ (küld*|jelez*|válasz*|erősít*|várjuk|írja*)", "(küld*|jelez*|válasz*) ~ (e mailben|emailben|mailben|e mail címre|e mail címünkre)"]
+answer_panel = ["(válasz*|nyilatkoz*|küld*|töltse*|nyújts*|benyújt*|adja*|intéz*) ~~ {form}", "{form} ~~ (válasz*|nyilatkoz*|küld*|töltse*|nyújts*|benyújt*|adja*|intéz*|teheti)", "{form} keresztül"]
+see_file = ["(mellékletben|csatolmányban|csatoltan|mellékelten|csatolva|mellékelve|mellékelt*|csatolt*|melléklet*|csatolmány*)", "(csatolom|csatoljuk|mellékelem|mellékeljük|csatoltam|csatoltuk|mellékeltem)"]
+points_elsewhere = ["(új|olvasatlan) ~ (üzenet*|dokumentum*|értesítés*|levél*|levele*|határozat*|küldemény*|irat*) ~~ (fiók*|portál*|tárhely*|postaláda*|ügyfélkapu*|alkalmazás*|netbank*|felület*|kréta*)", "(fiók*|portál*|tárhely*|postaláda*|ügyfélkapu*|alkalmazás*|netbank*|felület*|kréta*) ~~ (új|olvasatlan|érkezett|elérhető) ~ (üzenet*|dokumentum*|értesítés*|levél*|küldemény*|irat*|határozat*)", "(jelentkezzen be|lépjen be|jelentkezz be|lépj be|bejelentkezés* után|belépés után) ~~ (olvas*|megtekint*|letölt*|elolvas*|megnéz*|tekints*|töltse le)", "(megtekinthető*|letölthető*|elolvasható*) ~~ (fiók*|portál*|tárhely*|ügyfélkapu*|alkalmazás*|netbank*|felület*|honlap*)", "{form} ~~ (megtekinthető*|letölthető*|elolvasható*|megtekintheti*|letöltheti*)"]
+ended = ["{case} ~~ (lezár*|megold*|elintéz*|lezárult*|megoldódott|bezár*|befejez*)", "(lezár*|megold*|elintéz*|lezárult*|bezár*) ~ {case}"]
+greeting = ["^ (tisztelt*|kedves*|jó napot|jó reggelt|jó estét|szia*|sziasztok|helló|hello|hali|üdvözlöm|üdv|üdvözlet*|szervusz*|szevasz*|drága)"]
+farewell = ["(üdvözlettel|tisztelettel|köszönettel|szép napot|további szép napot|üdv|puszi|szia|sziasztok|viszontlátásra|minden jót|szép hétvégét|jó hétvégét|szívélyes üdvözlettel|barátsággal|ölel|csók)"]
+courtesy = [
+  "(kívánunk|kívánok|kívánom)", "(köszönjük|köszönöm|köszi|kösz|köszönet) (szépen|előre is|mindent|a|az)? ~ (türelm*|megértés*|együttműködés*|üzenet*|bizalm*|segítség*|válasz*|információ*|bejelentés*|érdeklődés*|vásárlás*|figyelm*|megkeresés*|level*)?", "(szép|kellemes|jó) (napot|estét|hétvégét|hetet|ünnepeket|pihenést)", "(örülünk|örömmel|örülök) ~ (segít*|hogy)", "reméljük hogy ~ (segít*|elégedett*|sikerült)", "(probléma*|hiba*|ügy*|kérdés*) ~ (megoldód*|megoldott*|elhárít*|rendeződ*|lezárul*)", "(válaszol*) ~~ (újranyit*|nyit* újra)", "újranyit* ~ {case}", "{thing} ~ (helyreáll*|feloldott*|feloldottuk|ismét elérhető*|újra elérhető*|újra működ*|ismét működ*|aktivál*)", "(helyreállítottuk|feloldottuk|visszakapcsoltuk) ~ {thing}", "{thing} (kapcsolatban|ügyében|kapcsán)", "(ügyfélszolgálat*|támogatói csapat*|csapata|technikai támogatás)", "(kérésére|kérése alapján|kérésének megfelelően|megbeszéltek szerint|ahogy megbeszéltük|egyeztetés alapján)", "(értékelje|értékelés*) ~ (ügyfélszolgálat*|válasz*|szolgáltatás*)", "(sikeresen|ma|jó hír)", "ez az (üzenet|e mail|levél) ~ automatikus*",
+]
+as_asked = ["(kérésére|kérése alapján|kérésének megfelelően|saját kérésére|ön kérésére) ~~ {close}", "{close} ~ (kérésére|kérése alapján|kérésének megfelelően)", "(visszaigazoljuk|megerősítjük|visszaigazolás*) ~ {close}", "{close} ~ (visszaigazol*|megerősít*)"]
+renews_itself = ["automatikus* ~ (megújul|megújulnak|meghosszabbodik|megújítjuk|megújítják|meghosszabbítjuk)", "(megújul|megújulnak|meghosszabbodik|megújítjuk|meghosszabbítjuk) ~ automatikusan", "automatikus megújítás (be van kapcsolva|bekapcsolva|aktív)"]
+no_action = ["(nincs|nincsen) ~ (további)? ~ (teendő*|tennivaló*)", "(teendő*|tennivaló*|intézkedés*) ~ (nincs|nincsen|nem szükséges|nem igényel)", "nem (kell|szükséges) ~ (semmit|semmi|tennie|tenned|további)", "(semmit|semmi) ~ nem (kell|szükséges)", "(nem igényel|nem kíván) ~ (intézkedés*|beavatkozás*)", "(intézkedés*|beavatkozás*) ~ (nem igényel|nem kíván|nem szükséges)"]
+# Beside one of the user's own servers these words are a loss.
+locked = ["{lock}"]
+in_quote = ["(válasz*|megjegyz*|komment*) ~ (lent|alább|lentebb|pirossal|kékkel|zölddel|szövegben|sorok között|szöveg között)", "(lásd|ld|nézd) ~ (lent|alább|lentebb|szövegben)", "(pirossal|kékkel|zölddel) ~ (írtam|jelöltem|válaszoltam)"]
+condition = ["ha", "amennyiben", "lesz", "fog", "fogjuk", "fogják", "lehet", "hacsak", "amíg", "amint", "automatikusan", "zárjuk", "lezárjuk", "kerülhet", "volna", "lenne", "kénytelenek", "kivéve", "után", "különben"]
+receipt = ["(megkaptuk|megérkezett|fogadtuk|rögzítettük|regisztráltuk|iktattuk|létrehoztuk|beérkezett) ~~ ({case}|üzenet*|level*|e mail*|jelentkezés*|rendelés*)", "({case}|üzenet*|levelét|levele|e mail*|jelentkezés*|pályázat*) ~~ (megkaptuk|megérkezett|fogadtuk|rögzítettük|regisztráltuk|iktattuk|létrehoztuk|beérkezett|létrejött|átvettük)", "köszönjük ~ (megkeresés*|üzenet*|levelét|bejelentés*|jelentkezés*|kérdés*|érdeklődés*|hogy felvette|hogy megkeres*)", "(átvételi|beérkezési|érkeztetési) (elismervény*|visszaigazolás*|értesít*)"]
+receipt_promise = ["(válaszolunk|jelentkezünk|feldolgozzuk|felvesszük|válaszolni fogunk|megkeressük|foglalkozunk|intézzük|megválaszoljuk)", "automatikus* ~ (válasz*|üzenet*|levél*|e mail*|értesítés*|visszaigazolás*)", "(automatikusan) ~ (generált*|küldött*|készült*)", "{case} ~ (száma|szám|azonosító*|sorszáma)", "(hamarosan|a lehető leghamarabb|rövid időn belül|mihamarabb)"]
+automatic_note = ["(ez|ez egy|jelen) ~ automatikus* ~ (válasz*|üzenet*|levél*|visszaigazolás*)", "(automatikusan) (generált|küldött) (válasz*|üzenet*|levél*)"]
+automatic_reply = ["automatikus* válasz*", "(házon kívül|irodán kívül)", "távolléti (üzenet*|értesítés*)", "autoreply"]
+absence = ["(szabadságon|szabadságomon|szabadság miatt) ~", "(házon kívül|irodán kívül|távol vagyok|távol leszek|távollét*|távolléte*)", "nem (vagyok|leszek|leszünk) ~ (irodában|elérhető*|bent|dolgozom)", "(betegszabadság*|táppénzen|gyesen|gyeden|szülési szabadság*|kiküldetés*|szolgálati úton)", "már nem dolgoz*", "(korlátozottan) ~ (elérem|elérhető*|olvasom)", "(visszatérésem|visszaérkezésem) ~", "(ismét|újra|legközelebb) ~ (leszek|elérhető leszek|dolgozom|vagyok)", "(visszajövök|visszatérek|visszaérek)"]
+case_label = ["{case} (szám*|azonosító*|sorszám*|id|no|nr)?", "(ügyszám*|ügyiratszám*|iktatószám*|hibajegyszám*|hivatkozási szám*|azonosító szám*|nyilvántartási szám*|azonosítószám*|ügyfélazonosító*)"]
+reply_prefix = ["re", "vá", "válasz"]
+within = [
+  "(még|már csak|csak|mindössze|legfeljebb|maximum|összesen)", "(van|maradt|marad) (még|már csak)?", "(határidő|fizetési határidő|teljesítési határidő) :?", "(következő|elkövetkező) ", "az (elkövetkező|következő|elkövetkezendő)", "(számított|számítva)", "(átvételtől|kézhezvételtől|kézbesítéstől|közléstől|kézhezvételét követő|kézbesítést követő|közlést követő|átvételét követő|kézhezvételtől számított|kézbesítéstől számított|közlésétől számított|keltétől számított|mai naptól számított|mától számított|számított)",
+]
+left = [
+  "belül", "(áll|van|maradt|marad) ~ (rendelkezésére|rendelkezésedre|rendelkezésre|hátra|önnek|még|rá)", "(van|maradt|marad)", "múlva", "alatt", "(határidővel|határidőn belül|fizetési határidővel)", "(kézhezvételtől|átvételtől|kézbesítéstől|mától|mai naptól) ~ (számítva|számított)",
+]
+by = [
+  "legkésőbb", "(fizetési|befizetési|benyújtási|jelentkezési|leadási|beküldési|válaszadási|teljesítési|végső|átvételi|visszaküldési)? határidő (:|a|az)?", "(fizetési|befizetési|benyújtási|jelentkezési|leadási|beküldési|válaszadási|teljesítési|végső|átvételi)? határideje", "határidő", "határidőre", "esedékesség* (:|napja|dátuma)?", "esedékes", "(utolsó|végső) (nap|napja|határidő|időpont|befizetési nap) (:)?", "(fizetendő|befizetendő)", "(átvehető|átvétel)", "deadline",
+]
+by_after = ["előtt", "előtti", "napjáig", "napig", "ig", "áig", "éig", "jáig", "jéig", "óráig", "a határidő", "határidővel", "a (fizetési|végső|leadási|jelentkezési|benyújtási)? határidő", "határidőig", "(bezárólag|végéig|estig|délig|éjfélig)"]
+ends = ["lejár", "lejárat* (:|napja|dátuma|ideje)?", "érvényes", "érvényesség* (vége|:)?", "megszűnik", "jár le", "hatályos", "kezdettel"]
+called_off = [
+  "(ma|mai) (reggel|délelőtt|hajnal|délután) óta",
+  "a mai napon (tapasztaltuk|észleltük)", "(mind)? a mai napig ~ (nem|sem|nincs)", "(nem|sem) ~ (mind)? a mai napig",
+  "{matter} ~~ (elmarad*|törl*|töröl*|lemond*|átkerül*|áthelyez*|elhalaszt*|elnapol*)", "(elmarad*|elhalaszt*|elnapol*) ~ {matter}",
+]
+today = ["ma", "még ma", "mai nap*", "a mai nap*", "mai napon", "ma (este|délután|délelőtt|reggel|éjjel|estig|éjfélig|délig)", "máig"]
+tomorrow = ["holnap", "holnapig", "holnapra", "holnapi nap*", "holnaptól", "holnap (este|délután|délelőtt|reggel|estig|éjfélig|délig|reggelig)"]
+after_tomorrow = ["holnapután*"]
+day_end = ["(nap|munkanap|munkaidő) vég*", "(éjfélig|zárásig|műszak végéig)", "munkaidő végéig"]
+week_end = ["(hét|e hét|munkahét) vég*", "(hétvége|hétvégéig|hétvégére|hétvégén)"]
+month_end = ["(hónap|hó|tárgyhó|tárgyhónap) (vég*|utolsó napj*)", "(hóvége|hóvégéig|hónapvégéig)"]
+year_end = ["(év|az idei év|tárgyév) (vég*|utolsó napj*)", "(évvégéig|évvége|évvégéig)"]
+
+# Single words from here on.
+[tokens]
+counted = [
+  "fájl*", "sor", "sort", "sorok", "sorokat", "üzenet*", "levél", "levele*", "bejegyzés*",
+  "pillanatkép*",
+]
+numbering = ["sz", "szám", "száma", "id"]
+half_to = ["fél"]
+hours = [
+  "egy|egyig|egyre|egykor", "kettő|kettőig|kettőre|kettőkor", "három|háromig|háromra|háromkor",
+  "négy|négyig|négyre|négykor", "öt|ötig|ötre|ötkor", "hat|hatig|hatra|hatkor",
+  "hét|hétig|hétre|hétkor", "nyolc|nyolcig|nyolcra|nyolckor",
+  "kilenc|kilencig|kilencre|kilenckor", "tíz|tízig|tízre|tízkor",
+  "tizenegy|tizenegyig|tizenegyre|tizenegykor",
+  "tizenkettő|tizenkettőig|tizenkettőre|tizenkettőkor",
+]
+no = ["nem", "nincs", "nincsen", "nincsenek", "ne", "sem", "se", "soha", "sosem", "sincs", "sincsenek", "nélkül", "egyik", "semmilyen"]
+helper = ["van", "volt", "voltak", "lesz", "lett", "lettek", "kerül", "kerülnek", "került", "kerültek", "fog", "fogjuk", "fogják", "történt", "történik", "is", "lehet", "tud", "tudjuk", "kell", "a", "az", "ön", "automatikusan", "még", "már", "semmilyen", "sor", "áll", "fenn", "vált"]
+small = [
+  "a", "az", "egy", "ez", "ezt", "azt", "és", "is", "de", "hogy", "ön", "önt", "önnek", "önök", "én", "te", "mi", "ti", "ő", "most", "már", "még", "itt", "így", "szám", "számú", "ha", "ezért", "tehát", "valamint", "illetve", "vagy", "mint", "sikeresen", "azonosító", "jelen", "miatt", "részére",
+]
+purpose = ["nehogy", "elkerülése", "elkerülésére", "elkerüléséhez", "érdekében", "elkerülje", "elkerüljük"]
+next = ["jövő*", "következő*"]
+this = ["ezen", "e", "ez", "most", "a", "az", "legkésőbb", "jövő*", "következő*", "heti"]
+into = ["a", "az", "ra", "re", "ba", "be", "hoz", "hez"]
+cause = ["miatt", "következtében", "okán", "mert", "mivel"]
+ago = ["ezelőtt", "óta", "napja", "korábban"]
+at = ["óra", "kor", "órakor", "óráig", "ig", "legkésőbb", "tól", "délelőtt", "délután", "este", "reggel"]
+end = ["vége", "végéig", "végén", "végére", "végével"]
+minute = ["perc*"]
+hour = ["ór<hour>", "h"]
+day = ["nap", "napon", "napja", "napig", "napot", "napos", "napod", "napra", "nappal", "naptári", "napunk", "napjuk", "munkanap*"]
+week = ["hét", "héten", "hete", "hetes", "hétig", "hetet", "héttel", "hétre"]
+month = ["hónap*", "hó"]
+working = ["munkanap*", "banki"]
+filler = ["naptári", "teljes", "egész", "további", "újabb", "banki", "egymást"]
+year = ["év", "évi", "évben"]
+by_endings = ["ig", "áig", "éig", "jáig", "jéig", "ra", "re"]
+weekdays = ["hétfő*", "kedd*", "szerda*", "csütörtök*", "péntek*", "szombat*", "vasárnap*"]
+months = [
+  "január*|jan", "február*|febr|feb", "március*|márc", "április*|ápr", "május*|máj", "június*|jún", "július*|júl", "augusztus*|aug", "szeptember*|szept", "október*|okt", "november*|nov", "december*|dec",
+]
+ordinal = ["i", "a", "án", "én", "ai", "ei"]
+numbers = ["egy|egyetlen", "két|kettő", "három", "négy", "öt", "hat", "hét", "nyolc", "kilenc", "tíz"]
+more_numbers = { 12 = "tizenkét|tizenkettő", 14 = "tizennégy", 15 = "tizenöt", 20 = "húsz", 24 = "huszonnégy", 30 = "harminc", 48 = "negyvennyolc", 60 = "hatvan", 90 = "kilencven" }
+loose = ["után", "múlva"]
+noon = ["dél", "délig", "délben", "déltől"]
+before_noon = ["délelőtt", "reggel", "de"]
+after_noon = ["délután", "este", "du"]
+day_mark = ["én", "án", "ig", "jén", "ján", "éig", "áig"]
+through = ["és"]
+not_by = ["napos"]
+price = ["óránként", "naponta", "havi", "havonta"]
+alarm = ["kritikus", "hiba", "leállás", "riasztás", "figyelmeztetés", "probléma", "kiesés"]
+abbreviations = [
+  "dr", "ifj", "id", "özv", "kb", "pl", "ún", "stb", "ill", "tel", "sz", "u", "bek", "tv", "vmint", "vö", "ker", "em", "fsz", "min", "max", "kft", "zrt", "nyrt", "bt", "jan", "febr", "márc", "ápr", "máj", "jún", "júl", "aug", "szept", "okt", "nov", "dec", "ú.n", "s.k", "p.h", "hrsz", "ford", "db", "sgt", "krt",
+]

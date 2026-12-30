@@ -21,15 +21,22 @@ fn from_known_person(text: &str) -> letter_attention::Placement {
 #[test]
 fn a_mail_to_a_desk_makes_no_acquaintance_with_its_language() {
     let mailbox = Mailbox::new(true);
-    let from = "billing@hoster-fr.example";
+    let from = "billing@hoster-id.example";
     mailbox.wrote_to(from, hour(0));
-    let text = "Malgré notre facture, nous n'avons reçu aucun règlement. \
-                Réglez avant le 20 février, sinon nous couperons votre accès.";
-    let first = mailbox.deliver(&Letter::new(from, hour(TODAY), "Facture", text));
+    // Indonesian has no pack.
+    let text = "Kami belum menerima pembayaran tagihan. Harap bayar sebelum 20 Februari, \
+                jika tidak akses Anda akan kami putus.";
+    let first = mailbox.deliver(&Letter::new(from, hour(TODAY), "Tagihan", text));
     assert_eq!(first.place, Place::Unclear, "{first:#?}");
     let is_foreign = |reason: &letter_attention::Reason| reason.value == ReasonValue::OtherLanguage;
     assert!(first.reasons.iter().any(is_foreign), "{first:#?}");
     assert_eq!(from_known_person(text).place, Place::Unclear);
+
+    // German has a pack, only not one that may clear a mail.
+    let german = "Guten Tag, die Notizen zu unserem Treffen liegen wie immer im Büro bereit.";
+    let second = mailbox.deliver(&Letter::new(from, hour(TODAY + 1), "Notizen", german));
+    assert_eq!(second.place, Place::Unclear, "{second:#?}");
+    assert!(!second.reasons.iter().any(is_foreign), "{second:#?}");
 }
 
 /// A guess is no reason that the user can check.
@@ -49,6 +56,23 @@ fn only_a_certain_language_is_called_foreign() {
     }
 }
 
+/// The other half: without a pack the user is told why Letter cannot help.
+#[test]
+fn a_mail_in_a_language_without_a_pack_is_called_foreign() {
+    let is_foreign = |reason: &letter_attention::Reason| reason.value == ReasonValue::OtherLanguage;
+    for text in [
+        "Chúng tôi chưa nhận được khoản thanh toán của quý khách. Vui lòng thanh toán trước ngày \
+         20 tháng 2 để tránh bị gián đoạn dịch vụ.",
+        "我们尚未收到您的付款。请在二月二十日之前付款，否则我们将暂停您的服务。如有疑问，请与我们联系。",
+        "لم نستلم دفعتك بعد. يرجى الدفع قبل العشرين من فبراير وإلا سنوقف الخدمة عن حسابك.",
+    ] {
+        let mail = Letter::new("office@new-shop.example", hour(TODAY), "2027", text);
+        let placement = Mailbox::new(true).deliver(&mail);
+        assert_eq!(placement.place, Place::Unclear, "{text}: {placement:#?}");
+        assert!(placement.reasons.iter().any(is_foreign), "{placement:#?}");
+    }
+}
+
 #[test]
 fn a_short_thank_you_of_a_friend_is_ordinary() {
     for text in [
@@ -63,7 +87,10 @@ fn a_short_thank_you_of_a_friend_is_ordinary() {
         let placement = from_known_person(text);
         assert_eq!(placement.place, Place::Ordinary, "{text}: {placement:#?}");
     }
-    assert_eq!(from_known_person("Ruf sofort an").place, Place::Unclear);
+    assert_eq!(
+        from_known_person("Zadzwoń, jak będziesz mógł").place,
+        Place::NeedsMe
+    );
 }
 
 #[test]

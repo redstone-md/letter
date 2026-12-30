@@ -3,7 +3,7 @@ use std::net::IpAddr;
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_core::MessageKey;
 
-use super::{parties::Party, text::TextPrint};
+use super::{figure::Figure, parties::Party, text::TextPrint};
 
 /// What one message teaches the history.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -24,6 +24,8 @@ pub struct Observation {
     /// It names a server, address or domain of the user.
     pub names_mine: bool,
     pub prints: Vec<TextPrint>,
+    /// Only of proven mail, so that nobody else can teach what is usual.
+    pub figures: Vec<Figure>,
     /// Lowercase addresses the user wrote to; empty for received mail.
     pub written_to: Vec<String>,
 }

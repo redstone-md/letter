@@ -10,7 +10,8 @@ use crate::{
     shared::{
         dates::DateLabel,
         palette::Palette,
-        plural::{grouped, plural},
+        phrase::colon,
+        plural::{grouped, plural, plural_with},
         ui::{IconButton, IconName, TypeScale, dp, inner_ring},
     },
 };
@@ -55,7 +56,7 @@ impl DayShelf {
     fn total(&self) -> (String, String) {
         let count = self.mails.len() as u64;
         let time = DateLabel::new(self.board.day.since).time();
-        let words = plural("shelf.total", count).replace("%{time}", &time);
+        let words = plural_with("shelf.total", count, &[("time", &time)]);
         (grouped(count), words)
     }
 
@@ -66,7 +67,7 @@ impl DayShelf {
             .counts()
             .map(|(place, count)| format!("{} {}", grouped(count), word(place, count)))
             .collect();
-        format!("{count} {words}: {}", parts.join(", "))
+        colon(format!("{count} {words}"), parts.join(", "))
     }
 
     pub(super) fn legend(&self, is_folded: bool, has_room: bool, cx: &Context<Self>) -> Div {

@@ -125,3 +125,36 @@ fn a_frame_known_only_by_its_short_lines_is_not_quiet() {
     let placement = mailbox.deliver(&of(8, next));
     assert_ne!(placement.place, Place::Quiet, "{placement:#?}");
 }
+
+/// The mask of an approved text hides its numbers. One that is unlike all
+/// earlier ones was never approved.
+#[test]
+fn an_approved_text_with_an_unusual_number_stays_in_sight() {
+    let report = |day: i64, size: &str| {
+        let text = format!("The copy of the night is done.\n\nStored: {size} GB");
+        let subject = "Copy";
+        Mail::from(
+            "root@vps2.pinefold.example",
+            day * DAY,
+            subject,
+            vec![plain(&text)],
+        )
+    };
+    let mailbox = Mailbox::new();
+    let sizes = ["212", "213", "213", "214", "215"];
+    let seen: Vec<_> = (1..)
+        .zip(sizes)
+        .map(|(day, size)| report(day, size))
+        .collect();
+    for mail in &seen {
+        mailbox.deliver(mail);
+    }
+    let examples: Vec<_> = seen.iter().map(|mail| mailbox.example(mail)).collect();
+    mailbox.accept(Act::Quiet, mailbox.propose(&examples), None);
+
+    assert_quiet(&mailbox.deliver(&report(6, "216")), "a usual number");
+    let placement = mailbox.deliver(&report(7, "1"));
+    assert_eq!(placement.place, Place::Unclear, "{placement:#?}");
+    let refused = GateAnswer::Refused(Proven::IsNotRaised);
+    assert_eq!(placement.gate, Some(refused));
+}

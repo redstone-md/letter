@@ -6,6 +6,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use super::{
     affected::{self, Comparison, Watch},
     columns::{Json, PartyName, Time},
+    figures,
     names::Names,
     organisations::Organisations,
 };
@@ -137,19 +138,22 @@ impl Observations<'_> {
             .0
             .prepare_cached(
                 "INSERT INTO observations(message, at, origin, party, address, is_proven, hop,
-                     is_infrastructure, names_mine)
-                 VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+                     is_infrastructure, names_mine, figures)
+                 VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
                  ON CONFLICT(message) DO UPDATE SET at = excluded.at, origin = excluded.origin,
                      party = excluded.party, address = excluded.address,
                      is_proven = MAX(is_proven, excluded.is_proven),
                      hop = COALESCE(excluded.hop, hop),
                      is_infrastructure = MAX(is_infrastructure, excluded.is_infrastructure),
-                     names_mine = MAX(names_mine, excluded.names_mine)
-                 WHERE (at, origin, party, address, is_proven, hop, is_infrastructure, names_mine)
+                     names_mine = MAX(names_mine, excluded.names_mine),
+                     figures = COALESCE(excluded.figures, figures)
+                 WHERE (at, origin, party, address, is_proven, hop, is_infrastructure, names_mine,
+                         figures)
                      IS NOT (excluded.at, excluded.origin, excluded.party, excluded.address,
                          MAX(is_proven, excluded.is_proven), COALESCE(excluded.hop, hop),
                          MAX(is_infrastructure, excluded.is_infrastructure),
-                         MAX(names_mine, excluded.names_mine))
+                         MAX(names_mine, excluded.names_mine),
+                         COALESCE(excluded.figures, figures))
                  RETURNING id",
             )?
             .query_row(
@@ -165,6 +169,7 @@ impl Observations<'_> {
                         .map(|hop| hop.to_string()),
                     seen.is_infrastructure,
                     seen.names_mine,
+                    figures::write(&seen.figures),
                 ],
                 |row| row.get(0),
             )
@@ -209,7 +214,9 @@ impl Observations<'_> {
     }
 
     /// The text ids with their completeness. The sentences stand apart from
-    /// the rest of a print, because as JSON they are three times as large.
+    /// the rest of a print, because as JSON they are three times as large. A
+    /// print of an earlier program lacks the name of the sender and what was
+    /// added since, so the same text of today takes its place.
     fn save_texts(&self, prints: &[TextPrint]) -> Result<Vec<(i64, bool)>, WorkError> {
         let names = Names(self.0);
         let mut texts = Vec::new();
@@ -229,8 +236,9 @@ impl Observations<'_> {
                      VALUES(?1, ?2, ?3, ?4, ?5)
                      ON CONFLICT(key) DO UPDATE SET
                          print = excluded.print, sentences = excluded.sentences
-                     WHERE json_extract(excluded.print, '$.is_complete')
-                         > json_extract(print, '$.is_complete')",
+                     WHERE COALESCE(json_extract(excluded.print, '$.is_complete'), 0)
+                         + (json_extract(print, '$.sender_name') IS NULL)
+                         > COALESCE(json_extract(print, '$.is_complete'), 0)",
                 )?
                 .execute(params![
                     print.key.0,

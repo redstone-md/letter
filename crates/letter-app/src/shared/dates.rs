@@ -1,6 +1,5 @@
-use chrono::{
-    DateTime, Datelike, Local, Locale, NaiveDate, NaiveDateTime, NaiveTime, TimeDelta, Utc,
-};
+use chrono::{DateTime, Datelike, Local, NaiveDate, NaiveDateTime, NaiveTime, TimeDelta, Utc};
+use letter_language::{Language, Rules, Shape};
 use letter_mail::MessageId;
 use rust_i18n::t;
 
@@ -23,7 +22,8 @@ fn midnight(day: NaiveDate) -> DateTime<Utc> {
     begins.map_or_else(|| start.and_utc(), |at| at.to_utc())
 }
 
-/// Formats dates the way mail lists do: the closer, the more precise.
+/// Formats dates the way mail lists do: the closer, the more precise. The
+/// language decides about their order and signs; the examples are English.
 #[derive(Debug, Clone, Copy)]
 pub struct DateLabel(DateTime<Local>);
 
@@ -37,23 +37,15 @@ impl DateLabel {
         Self::new(midnight(day))
     }
 
-    /// `dec`, for a scale.
+    /// `Dec`, for a scale.
     pub fn month(&self) -> String {
-        let name = self.format("%b").to_string();
-        name.trim_end_matches('.').chars().take(3).collect()
+        let name = self.format(Shape::ShortMonth);
+        name.trim_end_matches('.').to_owned()
     }
 
-    /// `Wed 3 Mar 2027`, for a day that is the same in every time zone.
+    /// `Wed, 3 Mar 2027`, for a day that is the same in every time zone.
     pub fn whole_day(day: NaiveDate) -> String {
-        let noon = day.and_time(NaiveTime::MIN) + TimeDelta::hours(12);
-        let here = noon.and_local_timezone(Local).earliest();
-        here.map_or_else(
-            || day.to_string(),
-            |at| {
-                let label = Self(at);
-                format!("{} {}", label.weekday(), label.format("%-d %b %Y"))
-            },
-        )
+        Rules::current().date(Shape::ShortWeekdayDate, day.and_time(NaiveTime::MIN))
     }
 
     /// `14:05` today, `3 Mar` this year, `3 Mar 2024` before that.
@@ -62,24 +54,19 @@ impl DateLabel {
         if self.0.date_naive() == today {
             self.time()
         } else if self.0.year() == today.year() {
-            self.format("%-d %b")
+            self.format(Shape::ShortDay)
         } else {
-            self.format("%-d %b %Y")
+            self.format(Shape::ShortDate)
         }
     }
 
     pub fn full(&self) -> String {
-        self.format("%-d %B %Y, %H:%M")
+        self.format(Shape::DateTime)
     }
 
-    /// `Thu`. Russian writes days in lower case.
+    /// `Thu`.
     pub fn weekday(&self) -> String {
-        let name = self.format("%a");
-        if is_russian() {
-            name.to_lowercase()
-        } else {
-            name
-        }
+        self.format(Shape::Weekday)
     }
 
     /// The heading of a day in a list: `Today, 28 December`.
@@ -89,8 +76,8 @@ impl DateLabel {
         match days {
             0 => t!("due.today", date = self.day()).into_owned(),
             1 => t!("due.yesterday", date = self.day()).into_owned(),
-            _ if self.0.year() == today.year() => self.format("%A, %-d %B"),
-            _ => self.format("%-d %B %Y"),
+            _ if self.0.year() == today.year() => self.format(Shape::WeekdayDay),
+            _ => self.format(Shape::Date),
         }
     }
 
@@ -103,7 +90,7 @@ impl DateLabel {
     pub fn moment(&self) -> String {
         let days = (self.0.date_naive() - Local::now().date_naive()).num_days();
         if (0..7).contains(&days) {
-            format!("{}, {}", self.weekday(), self.time())
+            self.format(Shape::WeekdayTime)
         } else {
             self.short()
         }
@@ -115,32 +102,36 @@ impl DateLabel {
         match days {
             0 => t!("due.at_today", time = self.time()).into_owned(),
             1 => t!("due.at_tomorrow", time = self.time()).into_owned(),
-            2..7 => format!("{}, {}", self.weekday(), self.time()),
+            2..7 => self.format(Shape::WeekdayTime),
             _ => self.since(),
         }
     }
 
-    /// `Monday, 28 December`.
+    /// `Monday 28 December`.
     pub fn long_day(&self) -> String {
-        self.format("%A, %-d %B")
+        self.format(Shape::WeekdayDay)
     }
 
-    /// `Tue 29 Dec, 06:10`, for a date that must not be mistaken.
+    /// `Tue, 29 Dec, 06:10`, for a date that must not be mistaken.
     pub fn exact(&self) -> String {
         let is_near = self.0.year() == Local::now().year();
-        let day = self.format(if is_near { "%-d %b" } else { "%-d %b %Y" });
-        format!("{} {day}, {}", self.weekday(), self.time())
+        self.format(if is_near {
+            Shape::ShortWeekdayDayTime
+        } else {
+            Shape::ShortWeekdayDateTime
+        })
     }
 
-    /// `28 December 2026, 09:14`, for mail that is read elsewhere and later,
+    /// `28 December 2026 at 09:14`, for mail that is read elsewhere and later,
     /// by people who read `language`.
-    pub fn in_full_in(&self, language: &str) -> String {
-        self.format_in("%-d %B %Y, %H:%M", language == "ru")
+    pub fn in_full_in(&self, language: Language) -> String {
+        language.rules().date(Shape::DateTime, self.0.naive_local())
     }
 
-    /// `29.12.2026 06:10`, for a field in which it is corrected.
+    /// `29.12.2026 06:10`, for a field in which it is corrected. It is the same
+    /// in every language, because the field reads it again.
     pub fn numeric(&self) -> String {
-        self.format("%d.%m.%Y %H:%M")
+        self.0.format("%d.%m.%Y %H:%M").to_string()
     }
 
     /// For "not read since": `3 May`, today the time.
@@ -151,7 +142,7 @@ impl DateLabel {
         } else if self.0.year() == today.year() {
             self.day()
         } else {
-            self.format("%-d %B %Y")
+            self.format(Shape::Date)
         }
     }
 
@@ -162,44 +153,31 @@ impl DateLabel {
     /// Behind "from": `2021`, or `3 March` within this year.
     pub fn beginning(&self) -> String {
         if self.0.year() == Local::now().year() {
-            self.format("%-d %B")
+            self.format(Shape::Day)
         } else {
-            t!("due.year", year = self.0.year()).into_owned()
+            t!("due.year", year = self.format(Shape::Year)).into_owned()
         }
     }
 
-    /// How far back something goes: `March 2024`, or `10 December` when that is
+    /// How far back something goes: `3 March 2024`, or `10 December` when that is
     /// less than two months ago.
     pub fn reach(&self) -> String {
         if Utc::now() - self.0.to_utc() < TimeDelta::days(60) {
             self.day()
         } else {
-            self.format("%B %Y")
+            self.format(Shape::Date)
         }
     }
 
     pub fn day(&self) -> String {
-        self.format("%-d %B")
+        self.format(Shape::Day)
     }
 
     pub fn time(&self) -> String {
-        self.format("%H:%M")
+        self.format(Shape::Time)
     }
 
-    fn format(&self, pattern: &str) -> String {
-        self.format_in(pattern, is_russian())
+    fn format(&self, shape: Shape) -> String {
+        Rules::current().date(shape, self.0.naive_local())
     }
-
-    fn format_in(&self, pattern: &str, is_russian: bool) -> String {
-        let locale = if is_russian {
-            Locale::ru_RU
-        } else {
-            Locale::en_GB
-        };
-        self.0.format_localized(pattern, locale).to_string()
-    }
-}
-
-fn is_russian() -> bool {
-    &*rust_i18n::locale() == "ru"
 }

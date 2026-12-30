@@ -130,8 +130,13 @@ impl ChatView {
         }
     }
 
-    /// A mail whose text is still on the server shows nothing to read.
+    /// A mail whose text is still on the server shows nothing to read, nor does
+    /// a page that the user left, which is not drawn again and stops no clock.
     fn note_read(&mut self, cx: &mut Context<Self>) {
+        if self.session.read(cx).page != Page::Mail {
+            self.looked_at = None;
+            return;
+        }
         let screen = self.timeline.viewport_bounds();
         let places = self.places.borrow();
         let is_shown = |id| places.get(id).is_some_and(|at| at.intersects(&screen));

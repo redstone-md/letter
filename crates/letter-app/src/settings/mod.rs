@@ -1,6 +1,10 @@
-//! The settings page: appearance, mail, modules and accounts.
+//! The settings page: appearance, mail, modules, accounts and the program itself.
 
+mod about;
 mod appearance;
+mod deciding;
+mod language;
+mod licences;
 mod modules;
 mod notifications;
 mod organisations;
@@ -11,4 +15,5 @@ pub mod sending;
 mod start_date;
 mod times;
 
+pub use deciding::how_letter_decides;
 pub use page::SettingsPage;

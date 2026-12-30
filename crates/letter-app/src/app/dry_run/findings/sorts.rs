@@ -12,6 +12,8 @@ pub enum Sort {
     FirstSeen,
     NewPeople,
     NewServices,
+    Unnoticed,
+    Doubted,
     BulkMail,
     Alone,
 }
@@ -26,6 +28,8 @@ impl Sort {
             Some(UnclearGroup::BulkMail) => Self::BulkMail,
             Some(UnclearGroup::NewPeople) => Self::NewPeople,
             Some(UnclearGroup::NewServices) => Self::NewServices,
+            Some(UnclearGroup::Unnoticed) => Self::Unnoticed,
+            Some(UnclearGroup::Doubted) => Self::Doubted,
             None => Self::Alone,
         }
     }
@@ -39,6 +43,8 @@ impl Sort {
             Self::FirstSeen => "first_seen",
             Self::NewPeople => "new_people",
             Self::NewServices => "new_services",
+            Self::Unnoticed => "unnoticed",
+            Self::Doubted => "doubted",
             Self::BulkMail => "bulk_mail",
             Self::Alone => "alone",
         }
@@ -47,8 +53,14 @@ impl Sort {
 
 /// Below `dry_run.reason` in the language files.
 pub fn reason_key(reason: &Reason) -> &'static str {
+    if reason.rule == Rule::UsualText {
+        return "usual_text";
+    }
     match &reason.value {
         ReasonValue::Quote(_) if reason.rule == Rule::Loss => "loss",
+        ReasonValue::Quote(_) if reason.rule == Rule::OddFigure => "odd_figure",
+        ReasonValue::Quote(_) if reason.rule == Rule::NewAddress => "new_address",
+        ReasonValue::Quote(_) if reason.rule == Rule::SecondOpinion => "second_opinion",
         ReasonValue::Quote(_) => "date",
         ReasonValue::AnswerTo(_) => "answer",
         ReasonValue::AwaitedAnswer => "awaited_answer",

@@ -9,6 +9,7 @@ use crate::{
     app::services::AI_MODULE,
     shared::{
         palette::Palette,
+        phrase::list,
         ui::{Button, Toggle, TypeScale, section_title},
     },
 };
@@ -18,7 +19,7 @@ impl SettingsPage {
         let palette = Palette::of(cx);
         let session = self.session.read(cx);
         let host = &session.services.modules;
-        let manifests = host.manifests().into_iter().map(|manifest| {
+        let manifests = session.services.manifests().into_iter().map(|manifest| {
             let id = manifest.id.clone();
             let enabled = host.is_enabled(&id);
             let session = self.session.clone();
@@ -35,9 +36,8 @@ impl SettingsPage {
                 let permissions = manifest
                     .permissions
                     .iter()
-                    .map(|permission| t!(Self::permission_key(*permission)).into_owned())
-                    .collect::<Vec<_>>()
-                    .join(", ");
+                    .map(|permission| t!(Self::permission_key(*permission)));
+                let permissions = list(permissions);
                 hint = format!("{hint}\n{}", t!("modules.access", list = permissions));
             }
             div()

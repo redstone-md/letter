@@ -1,0 +1,89 @@
+# Lithuanian: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Lithuanian"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# "2027. 01. 15.", and "01. 15." without the year.
+date_order = "year_first"
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "sausis", "sausio", "sausį", "vasaris", "vasario", "vasarį", "kovas", "kovo", "kovą",
+  "balandis", "balandžio", "balandį", "gegužė", "gegužės", "gegužę", "birželis", "birželio",
+  "birželį", "liepa", "liepos", "rugpjūtis", "rugpjūčio", "rugpjūtį", "rugsėjis", "rugsėjo",
+  "rugsėjį", "spalis", "spalio", "spalį", "lapkritis", "lapkričio", "lapkritį", "gruodis",
+  "gruodžio", "gruodį",
+]
+weekdays = [
+  "pirmadienis", "pirmadienio", "pirmadienį", "antradienis", "antradienio", "antradienį",
+  "trečiadienis", "trečiadienio", "trečiadienį", "ketvirtadienis", "ketvirtadienio",
+  "ketvirtadienį", "penktadienis", "penktadienio", "penktadienį", "šeštadienis", "šeštadienio",
+  "šeštadienį", "sekmadienis", "sekmadienio", "sekmadienį",
+]
+# Every letter outside a to z, small.
+letters = "ąčęėįšųūž"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "aš", "tu", "jis", "ar", "yra", "kad", "tai", "man", "jūs", "ji", "mes", "į", "ir", "su",
+  "mano", "buvo", "savo", "iš", "ką", "jie", "kaip", "labai", "ne", "kas", "tau", "jo", "taip",
+  "čia", "dar", "tą", "mane", "turi", "daug", "kodėl", "apie", "kur", "reikia", "tavo", "jį",
+  "jos", "jau", "per", "tik", "jums", "bet", "už", "to", "nuo", "gali", "nori", "jūsų", "jam",
+  "kada", "dabar", "noriu", "o", "esu", "kai", "nors", "mums", "dėl", "šitą", "tave", "ten",
+  "šitas", "nieko", "mūsų", "ją", "jeigu", "nėra", "tomui", "ant", "manęs", "jai", "niekada",
+  "šiandien", "ko", "turiu", "be", "kalba", "visada", "prašau", "kiek", "patinka", "šito", "visi",
+  "gerai", "tas", "padaryti", "po", "negaliu", "žinau", "tavęs", "būti", "viską", "iki", "jų",
+  "laiko", "tomą", "eiti", "pat", "daugiau", "daryti", "rytoj", "vienas", "esi", "niekas", "prie",
+  "pasakė", "tikrai", "juos", "vakar", "visą", "bus", "dieną", "juo", "metų", "pasakyti",
+  "nežinau", "žmogus", "atrodo", "manau", "pas", "viskas", "mus", "tiek", "koks", "galiu",
+  "geriau", "pinigų", "toks", "kalbos", "prieš", "šita", "vis", "vieną", "jus", "kartą", "buvau",
+  "galima", "pats", "tiesiog", "knygą", "gyvena", "nenoriu", "dažnai", "negali", "jei", "kol",
+  "visiškai", "padėti", "net", "visai", "namo", "tavimi", "darbą", "greitai", "neturi", "mėgstu",
+  "tuo", "tikrųjų", "anksčiau", "žmonės", "žinai", "vaikai", "jiems", "tėvas", "valgyti",
+  "namuose", "kokia", "du", "vėl", "tikiuosi", "kuo", "neturiu", "manimi", "kalbėti", "nebuvo",
+  "nenori", "ja", "kiekvieną", "žino", "kažkas", "štai", "irgi", "galite", "negu", "norite",
+  "norėčiau", "mėgsta", "tris", "sakė", "geras", "turite", "turime", "kuris", "esate", "tiesą",
+  "namas", "kažką"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = [
+  "paskyra", "paskyros", "sąskaita", "sąskaitos", "sąskaitą", "sąskaitų", "faktūra", "mokėjimas",
+  "mokėjimo", "mokėjimą", "užsakymas", "užsakymo", "užsakymą", "sutartis", "sutarties", "sutartį",
+  "pristatymas", "vizitas", "vizito", "užblokuota", "užblokuotas", "sustabdyta", "sustabdytas",
+  "nutraukimas", "terminas", "termino", "priminimas", "įspėjimas", "patvirtinimas", "pranešimas",
+  "pranešimą", "prenumerata", "prenumeratos", "uždaryta", "ištrinta", "skola", "skolos",
+  "mokestis", "mokesčio", "siunta", "siuntos", "siuntą", "užklausa", "prašymas", "prašymo",
+  "dokumentai", "dokumentų", "priedas", "priede", "rezervacija", "registracija", "draudimas",
+  "draudimo", "polisas", "domenas", "domeno", "slaptažodis", "slaptažodį", "serveris", "serverio",
+  "prieiga", "paslauga", "paslaugos", "paslaugų", "atmestas", "nepavyko", "apmokėjimas",
+  "apmokėti", "sumokėti", "nuoma", "nuomos", "susirinkimas", "pagarbiai", "skundas", "sprendimas",
+  "teismas", "kopija", "klaida", "laba", "diena", "eur",
+]
+# What people answer in a word or two.
+answers = [
+  "taip", "ne", "gerai", "ačiū", "labai", "prašau", "ok", "okei", "aišku", "supratau", "tinka",
+  "tiks", "sutinku", "žinoma", "super", "puiku", "puikiai", "iki", "labas", "sveiki", "sveikas",
+  "laba", "diena", "vakaras", "padaryta", "padariau", "tvarka", "viskas", "tikrai", "būsiu",
+  "bus", "ir", "tau", "jums", "irgi", "sutarta", "sutarėm", "darom", "patvirtinu", "gavau",
+  "dėkui", "dėkoju", "nieko",
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["ats", "pers"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekundė", "sekundę", "sekundės", "sekundes", "sekundžių"]
+minute = ["min", "minutė", "minutę", "minutės", "minutes", "minučių"]
+hour = ["val", "valanda", "valandą", "valandos", "valandas", "valandų"]
+day = ["diena", "dieną", "dienos", "dienas", "dienų", "ovi*", "avain*"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+pickup = ["paštomat*", "atsiėmimo viet*"]
+code = ["kodas", "kodą"]
+sign_in = ["vienkartin*", "patvirtinimo", "saugos", "prisijungimo", "tapatybės", "prieigos"]
+password = ["slaptažod*"]
+your = ["jūsu", "tavo"]
+is = ["yra"]
+other = [
+  "pašto", "nuolaid*", "prekės", "produkto", "užsakymo", "klaidos", "šalies", "banko", "mokesčių",
+  "įmonės", "durų", "rakto",
+]

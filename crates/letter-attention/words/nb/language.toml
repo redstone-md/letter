@@ -1,0 +1,85 @@
+# Norwegian: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Norwegian"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# What a short text is easily taken for.
+relatives = ["da", "sv"]
+# Languages that Letter does not have look like this one.
+has_lookalikes = true
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "januar", "jan", "februar", "feb", "mars", "april", "apr", "mai", "juni", "jun", "juli", "jul",
+  "august", "aug", "september", "sept", "sep", "oktober", "okt", "november", "nov", "desember",
+  "des",
+]
+weekdays = [
+  "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag",
+]
+# Every letter outside a to z, small.
+letters = "æøåéòôó"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "jeg", "er", "det", "ikke", "du", "i", "å", "en", "har", "på", "til", "han", "og", "med", "meg",
+  "for", "var", "som", "av", "hun", "vi", "kan", "at", "et", "deg", "vil", "den", "om", "de",
+  "hva", "så", "dette", "min", "hvor", "noe", "denne", "seg", "må", "skal", "ble", "kommer",
+  "når", "veldig", "ha", "fra", "hadde", "vet", "noen", "oss", "ham", "ut", "være", "alle",
+  "gjøre", "din", "går", "liker", "men", "mange", "aldri", "hvorfor", "mye", "dere", "tror",
+  "enn", "her", "kunne", "sin", "bare", "henne", "skulle", "dag", "ingen", "la", "opp", "nå",
+  "hvordan", "ta", "trenger", "ville", "etter", "se", "blir", "bli", "alt", "hvem", "gjør", "ser",
+  "gå", "andre", "snakker", "vært", "hvis", "dem", "mer", "to", "over", "kom", "eller", "hans",
+  "før", "alltid", "mitt", "da", "sa", "der", "mine", "få", "gang", "litt", "selv", "igjen",
+  "tre", "sine", "sier", "si", "bor", "gjorde", "snakke", "god", "år", "hele", "siden", "man",
+  "ved", "godt", "uten", "bør", "morgen", "nok", "gjort", "stor", "elsker", "også", "gikk",
+  "ønske", "sett", "engelsk", "ofte", "gi", "ingenting", "burde", "bra", "får", "inn", "folk",
+  "feil", "tok", "finne", "tilbake", "hver", "dine", "spise", "penger", "lenge", "mot", "komme",
+  "helt", "ditt", "fikk", "skolen", "hjelpe", "blitt", "mann", "nesten", "fransk", "fordi",
+  "hjem", "sammen", "bedre", "boken", "ned", "sitt", "ønsker", "livet", "alene", "barn", "hennes",
+  "ganger", "allerede", "fortsatt", "bilen", "språk", "gammel", "byen", "huset", "verden",
+  "virkelig", "synes", "tid", "tar", "jobber", "spiser", "ga", "vår", "rett", "kjøpte", "felles",
+  "vær", "lenger"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = [
+  "konto", "kontoen", "faktura", "fakturaen", "fakturaer", "betaling", "betalingen", "betal",
+  "ordre", "bestilling", "avtale", "avtalen", "levering", "leveringen", "time", "timen", "sperres",
+  "sperret", "stenges", "stengt", "oppsigelse", "oppsagt", "forfallsdato", "forfalt", "forfaller",
+  "påminnelse", "purring", "inkassovarsel", "bekreftelse", "abonnement", "abonnementet",
+  "avsluttes", "slettes", "utløper", "passord", "kunde", "kundenummer", "sak", "saken", "søknad",
+  "søknaden", "innkalling", "møte", "møtet", "invitasjon", "driftsforstyrrelse", "vedlikehold",
+  "avbrudd", "forsikring", "husleie", "skole", "påmelding", "frist", "fristen", "januar", "februar",
+  "mai", "desember", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okei", "ja", "nei", "takk", "tusen", "mange", "selvfølgelig", "gjerne", "fint", "bra",
+  "supert", "perfekt", "flott", "topp", "mottatt", "forstått", "skjønner", "klart", "ordnet", "hei",
+  "ses", "snakkes", "vi", "det", "går", "jeg", "gjør", "er", "i", "orden", "høres", "deg", "dere",
+  "selv", "enig", "stemmer",
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["sv", "vs"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekund", "sekunder"]
+minute = ["min", "minutt", "minutter"]
+hour = ["time", "timer"]
+day = ["dag", "dager", "døgn"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+pickup = ["pakkeboks*", "hentested*", "utleverings*", "pakkeautomat*"]
+code = ["kode", "koden"]
+sign_in = ["engangs*", "bekreftelse*", "sikkerhet*", "innlogging*", "verifisering*", "tilgang*"]
+whole = [
+  "engangskode*", "bekreftelseskode*", "sikkerhetskode*", "innloggingskode*",
+  "verifiseringskode*", "pinkode*",
+]
+password = ["passord*"]
+your = ["din", "deres"]
+is = ["er"]
+other = [
+  "post*", "rabatt*", "kampanje*", "artikkel*", "vare*", "produkt*", "ordre*", "bestilling*",
+  "feil*", "lands*", "dør*", "nøkkel*",
+]

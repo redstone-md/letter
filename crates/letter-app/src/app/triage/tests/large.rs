@@ -19,6 +19,22 @@ fn many_open_cases_all_stand_where_they_belong() {
     assert_eq!(astray, []);
 }
 
+/// Mail in the trash stands in no place, so its case has none to be compared with.
+#[test]
+fn a_case_whose_mail_lies_in_the_trash_is_not_lost() {
+    let bench = Bench::new();
+    let desk = bench.start();
+    let mail = bench.store_as(false, HOST, "Ticket 1001", TICKET, TimeDelta::minutes(5));
+    let account = AccountId::from_address(ME);
+    let trash = bench.store.folder_with_role(&account, FolderRole::Trash);
+    let trash = trash.expect("a folder").id;
+    bench.store.move_message(mail, trash).expect("moved");
+    desk.catch_up().expect("caught up");
+
+    let astray = desk.repair.compare_cases().expect("compared");
+    assert_eq!(astray, []);
+}
+
 /// "If the bill is not paid" is the reason, and the server is what gets lost.
 #[test]
 fn a_case_names_what_happens_and_not_the_condition() {

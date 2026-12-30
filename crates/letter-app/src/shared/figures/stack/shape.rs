@@ -16,8 +16,9 @@ const THINNEST: f32 = 14.;
 const SHEET: f32 = 14.;
 /// Found sheets of one part can be told apart from this distance on.
 const APART: f32 = 9.;
-/// What a part gets at most only for that.
-const MOST_APART: f32 = 90.;
+/// So many found mails of a part have a sheet each. More of them share sheets,
+/// or 300 among 16 000 would make the whole block yellow.
+const APART_EACH: usize = 3;
 /// Groups differ a little in height, like real piles.
 const HEIGHTS: [f32; 6] = [116., 106., 118., 100., 112., 96.];
 
@@ -31,7 +32,8 @@ pub struct Slab {
     pub sheets: Vec<(f32, f32)>,
 }
 
-/// A found mail: where it stands, and in which part.
+/// A found mail: where it stands, and in which part. Neighbours in the list may
+/// share a place.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Tab {
     pub x: f32,
@@ -49,14 +51,12 @@ impl Shape {
     pub fn of(facts: &PileFacts) -> Self {
         let slabs = slabs(facts);
         let mut seen = vec![0_usize; slabs.len()];
-        let all = |slab| {
-            let here = facts.found.iter().filter(|found| **found == Some(slab));
-            here.count()
-        };
         let tabs = facts.found.iter().map(|found| {
             let slab = (*found)?;
             let part = slabs.get(slab)?;
-            let share = (seen[slab] as f32 + 0.5) / all(slab) as f32;
+            let all = facts.found_in(slab);
+            let places = places(all, part.sheets.len(), facts.groups[slab].count);
+            let share = ((seen[slab] * places / all) as f32 + 0.5) / places as f32;
             seen[slab] += 1;
             Some(Tab {
                 x: part.x + part.width * share,
@@ -70,6 +70,13 @@ impl Shape {
     }
 }
 
+/// How many sheets of a part are yellow: as many of its sheets as there are
+/// found mails among its mails.
+fn places(found: usize, sheets: usize, mails: u64) -> usize {
+    let share = (found * sheets) as f32 / mails.max(1) as f32;
+    (share.ceil() as usize).max(APART_EACH).min(found)
+}
+
 fn length(facts: &PileFacts) -> f32 {
     LENGTH * (facts.total() as f32 / FULL).sqrt().clamp(SHORTEST, 1.)
 }
@@ -81,8 +88,8 @@ fn lengths(facts: &PileFacts) -> Vec<f32> {
     let free = length(facts) - gaps;
     let total = facts.total().max(1) as f32;
     let parts = facts.groups.iter().enumerate().map(|(index, group)| {
-        let found = facts.found.iter().filter(|found| **found == Some(index));
-        let least = (found.count() as f32 * APART).clamp(THINNEST, MOST_APART);
+        let apart = facts.found_in(index).min(APART_EACH) as f32 * APART;
+        let least = apart.max(THINNEST);
         (free * group.count as f32 / total, least)
     });
     let parts: Vec<_> = parts.collect();
@@ -157,6 +164,19 @@ mod tests {
         let at: Vec<_> = shape.tabs.iter().flatten().map(|tab| tab.slab).collect();
         assert_eq!(at, [0, 0, 2]);
         assert!(shape.tabs[0].map(|tab| tab.x) < shape.tabs[1].map(|tab| tab.x));
+    }
+
+    /// 274 of 16 000 mails were one yellow block before.
+    #[test]
+    fn many_found_mails_stay_in_proportion() {
+        let found: Vec<_> = (0..274).map(|mail| mail % 2).collect();
+        let shape = Shape::of(&facts(&[12_000, 4_000], &found));
+        assert_eq!(shape.tabs.iter().flatten().count(), 274);
+        let mut places: Vec<_> = shape.tabs.iter().flatten().map(|tab| tab.x).collect();
+        places.sort_by(f32::total_cmp);
+        places.dedup();
+        let sheets: usize = shape.slabs.iter().map(|slab| slab.sheets.len()).sum();
+        assert!(places.len() * 10 < sheets, "{} of {sheets}", places.len());
     }
 
     #[test]

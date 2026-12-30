@@ -116,9 +116,25 @@ impl Computer {
     }
 
     pub fn request(&self, number: u32, now: DateTime<Utc>, sort: AlertSort, case: Option<CaseId>) {
+        self.request_for(AlertCause::Case, number, now, sort, case);
+    }
+
+    /// The small reader noticed a mail that nobody else did.
+    pub fn guess(&self, number: u32, now: DateTime<Utc>) {
+        self.request_for(AlertCause::Guess, number, now, AlertSort::Collected, None);
+    }
+
+    fn request_for(
+        &self,
+        cause: AlertCause,
+        number: u32,
+        now: DateTime<Utc>,
+        sort: AlertSort,
+        case: Option<CaseId>,
+    ) {
         let request = AlertRequest {
             sort,
-            cause: AlertCause::Case,
+            cause,
             message: key(number),
             case,
             party: Party::Organisation(OrganisationId::new("host.example")),
@@ -154,6 +170,7 @@ impl Computer {
             subject: "Copyright complaint, web-1".into(),
             place: Place::NeedsMe,
             code: None,
+            sentence: None,
             arrived_at: Some(at),
         };
         self.letters.insert(key(number), letter);

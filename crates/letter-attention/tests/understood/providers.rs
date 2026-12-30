@@ -77,16 +77,22 @@ fn only_a_number_that_a_code_phrase_names_is_a_one_time_code() {
         "482 913 is your sign-in code.",
         "Use this one-time code to log in:\n\n739201",
         "Security code: 2027",
+        "Ihr Bestätigungscode lautet 482913.",
+        "Votre code de connexion : 418 207",
+        "Tavs vienreizējais kods: 704 318",
         "Код подтверждения: 482913",
         "Ваш код 4829. Никому его не сообщайте.",
         "Ваш код підтвердження: 482913",
         "Váš ověřovací kód je 482913.",
         "Jednorázový kód: 4829",
+        "To open the locker app, use the verification code 482913.",
     ] {
         assert!(rings_for_code(text), "{text}");
     }
     for text in [
         "Your order 48213 is on its way. The verification of your address is complete.",
+        "Koden til nøgleboksen er 4417, og der er brænde i skuret.",
+        "Ihr Gutscheincode lautet 482913.",
         "We deliver to postal code 11000. Verification of the address takes a day.",
         "Your code SPRING works for orders above 1500 CZK.",
         "Kód zboží 48213, cena 1500 Kč.",
@@ -96,6 +102,9 @@ fn only_a_number_that_a_code_phrase_names_is_a_one_time_code() {
         "Claim your one-time bonus of 5000 EUR.",
         "A one-time payment of 1200 CZK was made.",
         "Our dress code since 2024 is casual.",
+        "The parcel is in locker 7 until Friday. Your code is 482913.",
+        "Ihre Sendung liegt in der Packstation bereit. Der Code lautet 482913.",
+        "Посылка ждёт в постамате. Ваш код: 482913",
     ] {
         assert!(!rings_for_code(text), "{text}");
     }

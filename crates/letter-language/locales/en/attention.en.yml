@@ -1,0 +1,253 @@
+_version: 1
+view:
+  now: "Now"
+  mail: "Mail"
+  messenger: "Messenger"
+  accounts: "Accounts"
+place:
+  needs_me: "Needs me"
+  needs_me_short: "Needs me"
+  unclear: "Unclear"
+  later: "Later"
+  quiet: "Quiet"
+  spam: "Spam"
+thing:
+  notices: "notices"
+  newsletters: "newsletters"
+act:
+  clear: "Read, all clear"
+  done: "Done"
+  later: "Later"
+  needs_me: "Needs me"
+  stay_visible: "Stay visible"
+  quiet: "Quiet"
+  spam: "Spam"
+  not_spam: "Not spam"
+  archive: "Archive"
+  delete: "Delete"
+  why: "Why"
+  undo: "Undo"
+  open: "Open"
+  sort_out: "Sort out"
+now:
+  title:
+    one: "%{count} case needs you"
+    other: "%{count} cases need you"
+  nearest_in: "nearest in %{time}"
+  nearest_on: "nearest: %{time}"
+  late:
+    one: "%{count} is late"
+    other: "%{count} are late"
+  new:
+    one: "Show %{count} new"
+    other: "Show %{count} new"
+  no_place:
+    one: "%{count} message has no place"
+    other: "%{count} messages have no place"
+  closed: "closed"
+  more_unclear:
+    one: "%{count} more, oldest %{time}"
+    other: "%{count} more, oldest %{time}"
+  people: "From people"
+  people_new:
+    one: "%{count} new:"
+    other: "%{count} new:"
+  people_left:
+    one: "%{count} read, not answered:"
+    other: "%{count} read, not answered:"
+  people_none: "nothing new"
+  and_more: "and %{count} more"
+  unreadable: "Letter could not read its files: this page may be out of date. It tries again every minute."
+  later_none: "nothing is put away"
+  later_today:
+    one: "%{count} due today:"
+    other: "%{count} due today:"
+  later_next: "next one %{date}:"
+  since: "%{count} since yesterday %{time}"
+  common_fault: "%{cause}: %{count}"
+  alike:
+    one: "%{who}: %{count} more like this"
+    other: "%{who}: %{count} more like this"
+  old:
+    one: "Show %{count} older case without news"
+    other: "Show %{count} older cases without news"
+  old_open:
+    one: "Hide %{count} older case without news"
+    other: "Hide %{count} older cases without news"
+  more_pressing:
+    one: "%{count} names a loss or a date"
+    other: "%{count} name a loss or a date"
+case:
+  open_panel: "Open panel"
+  reply: "Reply"
+  answer_leaving: "your answer is going out"
+  answer_stuck: "your answer was not sent"
+  answer_unclear: "your answer may not have arrived"
+group:
+  text:
+    one: "%{count} mail with this text, not decided yet"
+    other: "%{count} mails with one text, not decided yet"
+  first_seen:
+    one: "%{count} new text, not decided yet"
+    other: "%{count} different texts, not decided yet"
+  unconfirmed:
+    one: "%{count} urgent mail, sender not confirmed"
+    other: "%{count} urgent mails, sender not confirmed"
+  urgent_bulk:
+    one: "%{count} bulk mail uses urgent words"
+    other: "%{count} bulk mails use urgent words"
+  bulk:
+    one: "%{count} newsletter: a request or another language"
+    other: "%{count} newsletters: requests or another language"
+  people:
+    one: "%{count} new person wrote"
+    other: "%{count} new people wrote"
+  services:
+    one: "%{count} new service wrote"
+    other: "%{count} new services wrote"
+  unnoticed:
+    one: "%{count} mail from a sender you know, nothing stood out"
+    other: "%{count} mails from senders you know, nothing stood out"
+  doubted:
+    one: "%{count} mail from a sender you know, something in it may be important"
+    other: "%{count} mails from senders you know, something in them may be important"
+unclear:
+  position: "%{index} of %{total}"
+  why: "What is not clear"
+  to: "to %{account}"
+  next: "Next: %{names}"
+  last: "This is the last one"
+  whole: "Whole mail"
+  links: "Links go to %{domains}"
+  no_text: "There is no text here. Open the whole mail."
+  nothing: "Nothing unclear."
+  cut: "The whole text is in the mail itself."
+  finish:
+    one: "Read: %{count}"
+    other: "Read: all %{count}"
+  answer_by: "The mail says by %{date}"
+  was_due: "The date in the mail has passed: %{date}"
+  loading: "Still loading: %{count}"
+waiting:
+  until_answer: "Until they answer"
+  until_date: "Until a date"
+  asked: "Asked, no answer"
+  asked_note: "your questions older than 3 working days"
+  since: "since %{date}"
+  asked_on: "asked %{date}"
+  today: "today"
+  tomorrow: "tomorrow"
+  write: "Write"
+  nothing: "Nothing is put away."
+  no_mail: "Mail that is not here yet"
+later:
+  title: "Until when?"
+  date_title: "Which date is right?"
+  today: "Later today"
+  tomorrow: "Tomorrow"
+  monday: "Monday"
+  working_days: "In 3 working days"
+  before: "2 days before the date"
+  other: "Another time"
+  example: "14 Feb 9:00, Fri, 18:30"
+  answer: "or when they answer"
+  note: "Note for that moment"
+  put_away: "Put away"
+  set_date: "Set the date"
+  past: "This time has passed."
+  too_late: "The case ends %{date}. Choose an earlier time."
+  small_words: "at on"
+  not_understood: "Write a day, a time or both."
+  late_case: "The date of this case is near or has passed. It should not wait."
+  stated: "The mail says: %{date}"
+  after_date: "after the date"
+bar:
+  done_mail: "Clear: only this message"
+  done: "Done"
+  back: "Put away: back %{date}"
+  back_or_answer: "Put away: back %{date}, or when they answer"
+  now_a_case: "Now a case. Always bring mail like this forward?"
+  always:
+    one: "Always brought forward: %{count} like this so far"
+    other: "Always brought forward: %{count} like this so far"
+  always_not: "Only this mail: it has no text to recognise others by"
+  no_case:
+    one: "Not a case: %{count} like this"
+    other: "Not a case: %{count} like this"
+  no_case_one: "Not a case: only this mail"
+  visible:
+    one: "Stays visible: %{count} like this"
+    other: "Stays visible: %{count} like this"
+  visible_sender: "Stays visible: everything from %{who}"
+  visible_one: "Stays visible: only this mail"
+  spam_sender: "Spam: everything from %{who}"
+  spam_domain: "Spam: everything from @%{who}"
+  spam_text: "Spam: only this text. %{who} stays visible"
+  spam_text_only: "Spam: only this text"
+  spam_one: "Spam: only this mail"
+  not_spam: "Not spam"
+  date: "The date is set: %{date}"
+  case_stays: "The case stays open"
+  unclear_stays: "It still stands in Unclear"
+  not_a_case: "Not a case, there is nothing to close"
+  case_visible: "An open case stays in sight. Only Done closes it"
+  is_a_case: "This is a case already"
+  not_here: "The mail of this case is not on this computer"
+  no_panel: "You saved no address of their panel"
+  gone: "The mail before this one was settled elsewhere"
+  typed: "This looks like typing, nothing was changed"
+  undone:
+    decision: "The decision is taken back"
+    mail: "Waits for your look again"
+    case: "Up to you again"
+    later: "No longer put away"
+    needs_me: "No case again"
+    visible: "No longer always visible"
+    spam: "No longer spam"
+    not_spam: "Spam again"
+    date: "The earlier date is back"
+  done_group:
+    one: "Read: %{count} mail"
+    other: "Read: %{count} mails"
+offer:
+  remind: "Remind me if they do not confirm"
+  always: "Yes"
+  close: "Done too"
+  search: "Search “%{text}”"
+  save: "Save"
+keys:
+  then: "then"
+  drafts: "Drafts"
+  top: "Top of the list"
+shelf:
+  total:
+    one: "message since yesterday, %{time}"
+    other: "messages since yesterday, %{time}"
+  none: "No mail came since yesterday, %{time}"
+  now: "now"
+  needs_me:
+    one: "needs me"
+    other: "need me"
+  unclear:
+    one: "unclear"
+    other: "unclear"
+  later:
+    one: "later"
+    other: "later"
+  ordinary:
+    one: "other"
+    other: "other"
+  quiet:
+    one: "quiet"
+    other: "quiet"
+  spam:
+    one: "spam"
+    other: "spam"
+  mails:
+    one: "%{count} message"
+    other: "%{count} messages"
+  shared:
+    one: "1 bar is %{count} message"
+    other: "1 bar is up to %{count} messages"
+  show: "Show the shelf"
+  fold: "Fold the shelf"

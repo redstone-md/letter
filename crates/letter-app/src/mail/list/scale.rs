@@ -63,6 +63,7 @@ impl ListPane {
                         .w_full()
                         .type_note()
                         .text_right()
+                        .truncate()
                         .text_color(palette.muted)
                         .child(name_of(mark))
                         .into_any_element();

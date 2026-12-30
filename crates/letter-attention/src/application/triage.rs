@@ -11,6 +11,8 @@ pub(crate) use reading::own_names;
 
 use crate::{
     domain::{
+        addresses::addresses,
+        figures::figures,
         mask::{CHANGING, Masker},
         organisation::host_labels,
         pairs::StateReading,
@@ -34,6 +36,7 @@ use crate::{
         history::History,
         ledger::Ledger,
         rules::{LanguageRules, SenderRules},
+        second_opinion::SecondOpinion,
     },
 };
 
@@ -45,6 +48,7 @@ pub struct Triage {
     history: Arc<dyn History>,
     ledger: Arc<dyn Ledger>,
     approvals: Option<Arc<dyn Approvals>>,
+    second_opinion: Option<Arc<dyn SecondOpinion>>,
 }
 
 /// Earlier mails with one text that show a program.
@@ -55,7 +59,7 @@ const MOST_REPEATED: usize = 10;
 impl Triage {
     /// Raised with every change of a rule, a word list or a mask, so that
     /// stored places can be computed again.
-    pub const RULE_VERSION: u32 = 7;
+    pub const RULE_VERSION: u32 = 16;
 
     pub fn new(
         language: Arc<dyn LanguageRules>,
@@ -69,6 +73,7 @@ impl Triage {
             history,
             ledger,
             approvals: None,
+            second_opinion: None,
         }
     }
 
@@ -76,6 +81,13 @@ impl Triage {
     /// ever does.
     pub fn with_approvals(mut self, approvals: Arc<dyn Approvals>) -> Self {
         self.approvals = Some(approvals);
+        self
+    }
+
+    /// Lets another reader look at mail the rules have nothing against. It only
+    /// brings mail into sight and never lets any pass.
+    pub fn with_second_opinion(mut self, reader: Arc<dyn SecondOpinion>) -> Self {
+        self.second_opinion = Some(reader);
         self
     }
 
@@ -96,9 +108,16 @@ impl Triage {
         if sender.standing != Standing::Proven {
             masker = masker.keep_stems();
         }
+        let mut prints = prints(content, &sender, &text.findings, &masker);
+        if sender.standing == Standing::Proven {
+            for (print, part) in prints.iter_mut().zip(&content.alternatives) {
+                let is_mine = |email: &str| evidence.receiver.is_mine(email);
+                let found = addresses(part, &sender.address, is_mine);
+                print.addresses = found.into_iter().map(|(address, _)| address).collect();
+            }
+        }
         let is_answer_known = evidence.thread.answers.is_some();
         let reported = reading::state(evidence, &objects);
-        let prints = prints(content, &sender, &text.findings, &masker);
         let mut kind = kind_of(content, &sender, &text);
         if kind == MailKind::Person && self.repeats_itself(evidence, &sender, &prints)? {
             kind = MailKind::Unknown;
@@ -118,6 +137,7 @@ impl Triage {
             gaps: self.gaps(evidence, &sender, &text)?,
             has_unclear_state: reported == StateReading::Unclear,
             state: reported.notice(),
+            figures: content.alternatives.first().map_or_else(Vec::new, figures),
             marks: marks(evidence, &sender),
             sender,
             text,
@@ -187,7 +207,16 @@ impl Triage {
         if self.approvals.is_none() {
             context.decisions.bulk = None;
         }
-        let decided = place::decide(&context, self.ledger.as_ref())?;
+        let mut decided = place::decide(&context, self.ledger.as_ref())?;
+        if let Some(reader) = &self.second_opinion {
+            decided = place::read_again(
+                &mut context,
+                decided,
+                self.ledger.as_ref(),
+                reader.as_ref(),
+                self.history.as_ref(),
+            )?;
+        }
         tracing::debug!(
             key = %evidence.key,
             place = ?decided.place,
@@ -208,15 +237,16 @@ impl Triage {
     /// What the message teaches the history.
     pub fn observation(&self, evidence: &Evidence, facts: &Facts) -> Observation {
         let is_received = !evidence.is_outgoing;
+        // Spam that signs its mail must not earn a relation by repetition.
+        let is_proven = is_received
+            && facts.sender.standing == Standing::Proven
+            && evidence.found_in != FoundIn::Spam;
         Observation {
             key: evidence.key.clone(),
             at: evidence.seen_from(),
             party: facts.sender.party.clone(),
             address: facts.sender.address.clone(),
-            // Spam that signs its mail must not earn a relation by repetition.
-            is_proven: is_received
-                && facts.sender.standing == Standing::Proven
-                && evidence.found_in != FoundIn::Spam,
+            is_proven,
             hop: is_received.then(|| last_hop(evidence)).flatten(),
             // Nor may it, or a forgery, make its sender a provider whose texts
             // are watched.
@@ -232,6 +262,11 @@ impl Triage {
                     .any(|finding| finding.counts && matches!(finding.what, What::Names(_))),
             prints: if is_received {
                 facts.prints.clone()
+            } else {
+                Vec::new()
+            },
+            figures: if is_proven {
+                facts.figures.iter().map(|found| found.figure).collect()
             } else {
                 Vec::new()
             },

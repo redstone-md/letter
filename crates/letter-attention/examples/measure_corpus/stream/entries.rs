@@ -5,16 +5,19 @@ use std::{
     hash::{DefaultHasher, Hash, Hasher},
 };
 
+use chrono::NaiveDate;
+
 use super::{
     Played,
+    lists::row_name,
     play::{Course, Entry},
 };
 
 /// Half B keeps only what can be counted: no id, no sender and no words.
 pub fn table(played: &[Played]) -> String {
     let mut lines = String::from(
-        "stream\tcourse\tday\thalf\texpect\tvital\tplace\tlast\trow\trow_size\tnews\tvoice\t\
-         template\tcauses\treasons\tid\tfrom\tsubject\n",
+        "stream\tcourse\tday\thalf\texpect\tvital\tplace\tlast\trow\trow_size\tgroup\tnews\t\
+         voice\ttold_after\tdue\tdue_found\ttemplate\tcauses\treasons\tid\tfrom\tsubject\n",
     );
     for stream in played {
         for (name, course) in [("alone", &stream.alone), ("decided", &stream.decided)] {
@@ -28,7 +31,7 @@ fn add(lines: &mut String, stream: &str, name: &str, course: &Course) {
     for entry in &course.entries {
         let _ = writeln!(
             lines,
-            "{stream}\t{name}\t{}\t{}\t{:?}\t{}\t{:?}\t{:?}\t{}\t{}\t{:?}\t{:?}\t{}",
+            "{stream}\t{name}\t{}\t{}\t{:?}\t{}\t{:?}\t{:?}\t{}\t{}\t{}\t{:?}\t{:?}\t{}\t{}\t{}\t{}",
             entry.day,
             if entry.may_be_shown { "A" } else { "B" },
             entry.sample.expect,
@@ -37,11 +40,21 @@ fn add(lines: &mut String, stream: &str, name: &str, course: &Course) {
             entry.last_place,
             entry.row.as_ref().map_or(0, short),
             entry.row_size,
+            row_name(entry),
             entry.news,
             entry.voice,
+            entry
+                .told_at
+                .map_or_else(String::new, |at| (at - entry.at).num_minutes().to_string()),
+            shown(entry.sample.due),
+            shown(entry.due),
             described(entry).join("\t"),
         );
     }
+}
+
+fn shown(day: Option<NaiveDate>) -> String {
+    day.map_or_else(String::new, |day| day.to_string())
 }
 
 fn described(entry: &Entry) -> [String; 6] {

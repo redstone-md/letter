@@ -8,7 +8,7 @@ use std::{
 use chrono::{DateTime, Utc};
 use letter_attention::{
     ApprovedText, Example, Facts, Hindrance, History, MessageKey, Party, QuietPreview, Relation,
-    SenderCheck, ServiceState, Target, Triage, WordRules,
+    SenderCheck, ServiceState, SmallReader, Target, Triage, WordRules,
 };
 use letter_mail::{MailStore, MessageId};
 use letter_work::WorkStore;
@@ -26,6 +26,7 @@ pub struct Rehearser {
     pub(super) examples: Examples,
     words: Arc<WordRules>,
     senders: Arc<SenderCheck>,
+    reader: Arc<SmallReader>,
     pub(super) affected: Arc<Affected>,
 }
 
@@ -39,6 +40,7 @@ impl Rehearser {
         Self {
             words: Arc::new(WordRules::new()),
             senders: Arc::new(SenderCheck::new(work.clone())),
+            reader: Arc::new(SmallReader::new()),
             examples: Examples {
                 store,
                 work,
@@ -249,7 +251,7 @@ impl Rehearser {
         Ok(since.filter(|since| *since > now - WINDOW))
     }
 
-    pub(super) fn triage<L>(&self, ledger: Arc<L>) -> Triage
+    pub(in crate::app::triage) fn triage<L>(&self, ledger: Arc<L>) -> Triage
     where
         L: letter_attention::Ledger + letter_attention::Approvals + 'static,
     {
@@ -261,6 +263,7 @@ impl Rehearser {
             ledger.clone(),
         )
         .with_approvals(ledger)
+        .with_second_opinion(self.reader.clone())
     }
 }
 

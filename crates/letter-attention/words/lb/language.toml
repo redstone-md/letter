@@ -1,0 +1,81 @@
+# Luxembourgish: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Luxembourgish"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# What a short text is easily taken for.
+relatives = ["de"]
+# Languages that Letter does not have look like this one.
+has_lookalikes = true
+# "5. Januar": nouns have a capital.
+capital_nouns = true
+months = [
+  "januar", "jan", "februar", "feb", "mäerz", "abrëll", "abr", "juni", "juli", "august",
+  "aug", "september", "sept", "sep", "oktober", "okt", "november", "nov", "dezember", "dez",
+]
+weekdays = [
+  "méindeg", "dënschdeg", "mëttwoch", "donneschdeg", "freideg", "samschdeg", "sonndeg",
+]
+# Every letter outside a to z, small.
+letters = "äëéöüèêâôûîàçïß"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "ech", "ass", "dir", "du", "net", "d", "et", "den", "mir", "e", "an", "hunn", "si", "wéi",
+  "hutt", "huet", "wat", "eng", "de", "dat", "der", "en", "sinn", "wou", "meng", "hien", "hues",
+  "bass", "hu", "iech", "kann", "gär", "gesinn", "mäi", "scho", "a", "keng", "zu", "vun", "hei",
+  "mat", "mech", "op", "sidd", "hie", "dass", "am", "är", "iessen", "lëtzebuerg", "fra", "vill",
+  "véier", "ginn", "auer", "schaffen", "wunnen", "kaz", "dem", "fir", "froen", "haut", "dräi",
+  "aus", "lëtzebuergesch", "vu", "ze", "hond", "al", "oder", "hëllefen", "mussen", "geet", "war",
+  "méi", "komme", "weess", "wunnt", "um", "zéng", "midd", "kee", "dech", "fro", "nach", "gutt",
+  "papp", "buch", "dësch", "numm", "hoffen", "dag", "eppes", "frou", "esou", "kazen", "kënnt",
+  "mann", "dëst", "eis", "elo", "fäerdeg", "dëse", "park", "all", "welt", "ëmmer", "mamm",
+  "kënne", "bicher", "eelef", "erausfannen", "déi", "gleewen", "äre", "wouhi", "wien", "kanns",
+  "schreiwen", "land", "kofferen", "keen", "daf", "gëschter", "gemaach", "mam", "gi", "meedchen",
+  "och", "ee", "gesäit", "haus", "sichen", "no", "gestuerwen", "termin", "verluer", "bei",
+  "einfach", "u", "heescht", "goen", "awer", "firwat", "recht", "brauch", "waasser", "verstinn",
+  "braucht", "schwätze", "franséisch", "englesch", "däitsch", "gewielt", "telefonsnummer", "auto",
+  "iwwerhaapt", "studentin", "deng", "liesen", "engem", "fouss", "aarbecht", "ka", "geäntwert",
+  "ganz", "gesot", "äntwert", "televisioun", "geschicht", "schafft", "stad", "facebook", "kennen",
+  "gitt", "ären", "owend", "séi", "déif", "meenung", "brauchen", "kichen", "denger",
+  "normalerweis", "kleng", "gepaakt", "datt", "gees", "nuddelen", "vous", "moien", "rendez",
+  "dann", "ricardo", "hätt", "leed", "musek", "wunneng", "frankräich", "loscht"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = [
+  "konto", "rechnung", "rechnungen", "bezuelung", "bestellung", "kontrakt", "liwwerung",
+  "rendez-vous", "gespaart", "suspendéiert", "kënnegung", "frist", "erënnerung", "confirmatioun",
+  "bestätegung", "abonnement", "zougemaach", "geläscht", "gëtt", "montant", "betrag", "mahnung",
+  "umeldung", "passwuert", "client", "clienten", "offer", "demande", "dokumenter", "annexe", "pann",
+  "stéierung", "maintenance", "iwwerweisung", "domiciliéierung", "versécherung", "matdeelung",
+  "kandidatur", "zougang", "invitatioun", "ufro", "refuséiert", "annuléiert", "feelgeschloen",
+  "verlängert", "pak", "bescheed", "recours", "loyer", "pai", "paiziedel", "gemeng", "schoul",
+  "crèche", "januar", "februar", "mäerz", "abrëll", "juni", "juli", "oktober", "dezember",
+  "méindeg", "dënschdeg", "mëttwoch", "donneschdeg", "freideg", "samschdeg", "sonndeg",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okay", "jo", "nee", "neen", "merci", "villmools", "gär", "geschitt", "gutt", "alles",
+  "kloer", "verstanen", "passt", "super", "prima", "perfekt", "averstanen", "erleedegt", "bis",
+  "dann", "muer", "moien", "äddi", "eis", "bescht", "ech", "maachen", "dat", "stëmmt", "genee",
+  "ganz", "flott", "tipptopp", "gudde", "gréiss",
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["aw", "wg"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekonn", "sekonnen"]
+minute = ["min", "minutt", "minutten"]
+hour = ["h", "stonn", "stonnen", "auer"]
+day = ["dag", "deeg", "cassetta", "porta", "portone", "cancello"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+pickup = ["packstatioun*", "ofhuel*", "ofhol*"]
+code = ["code"]
+sign_in = ["verificatioun*", "sécherheet*", "bestätegung*", "umeldung*", "zougang*", "eemoleg*"]
+whole = ["bestätegungscode*", "sécherheetscode*", "zougangscode*"]
+password = ["passwuert*", "passwierder"]
+your = ["ären", "däin"]
+is = ["ass"]
+other = ["gutschäin*", "rabatt*", "artikel*", "bestell*", "post*", "feeler*"]

@@ -41,7 +41,7 @@ fn analysis() -> (Facts, Placement) {
             key: TextKey("a".into()),
             party: party.clone(),
             subject_mask: "Notice".into(),
-            sender_name: "Status".into(),
+            sender_name: Some("Status".into()),
             sentences: vec![1, u64::MAX],
             repeated: vec![(1, 2)],
             alone: vec![(u64::MAX, 3)],
@@ -51,6 +51,7 @@ fn analysis() -> (Facts, Placement) {
             picture_sizes: Vec::new(),
             units: Vec::new(),
             asking: vec![u32::MAX],
+            addresses: Vec::new(),
             is_complete: true,
         }],
         is_addressed_to_me: true,
@@ -62,6 +63,7 @@ fn analysis() -> (Facts, Placement) {
         gaps: Vec::new(),
         state: None,
         has_unclear_state: false,
+        figures: Vec::new(),
         marks: vec![ContentMark::Code],
     };
     let placement = Placement {

@@ -6,8 +6,8 @@ use chrono::{DateTime, NaiveTime, TimeDelta, Utc};
 use letter_attention::{
     Act, Approvals, DecidedBy, DecisionId, Evidence, Example, Facts, FoundIn, GateAnswer, History,
     LanguageRules, Ledger, NewApproval, NewDecision, ObjectKind, OwnObject, Party, Place,
-    Placement, Proven, QuietPreview, QuietProposal, Receiver, SenderCheck, SpamOpinion, Target,
-    TextFacts, Thread, Triage, WordRules,
+    Placement, Proven, QuietPreview, QuietProposal, Receiver, SecondOpinion, SenderCheck,
+    SpamOpinion, Target, TextFacts, Thread, Triage, WordRules,
 };
 use letter_core::{
     AccountId, Address, AddressPattern, Alternative, AlternativeKind, Arrival, ArrivalSource, Hop,
@@ -136,6 +136,11 @@ impl Mailbox {
             book,
             texts,
         }
+    }
+
+    pub fn with_reader(mut self, reader: impl SecondOpinion + 'static) -> Self {
+        self.triage = self.triage.with_second_opinion(Arc::new(reader));
+        self
     }
 
     pub fn facts(&self, mail: &Mail) -> Facts {

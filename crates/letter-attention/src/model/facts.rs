@@ -5,8 +5,10 @@ use letter_core::{CalendarPart, ContentMark, DeliveryFailure, Gap};
 use serde::{Deserialize, Serialize};
 
 use super::{
-    finding::{AutomaticAnswer, Finding, Language},
+    figure::FoundFigure,
+    finding::{AutomaticAnswer, Finding},
     incident::StateNotice,
+    language::Language,
     parties::Party,
     sender::{Proof, Relation, Standing},
     text::TextPrint,
@@ -48,6 +50,9 @@ pub struct Facts {
     /// for its end, so it is never quiet.
     #[serde(default)]
     pub has_unclear_state: bool,
+    /// Numbers of the new text, to find one that is unlike earlier ones.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub figures: Vec<FoundFigure>,
     /// What people search for.
     #[serde(default)]
     pub marks: Vec<ContentMark>,
@@ -80,7 +85,11 @@ pub struct TextFacts {
     /// never becomes known by repetition.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub language: Option<Language>,
-    /// It is certainly in a language without rules.
+    /// Everything in it is in this language, but the words that Letter knows of
+    /// it may not judge alone. Only when `language` is empty.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nearly: Option<Language>,
+    /// It is certainly in a language that no pack knows.
     #[serde(default, skip_serializing_if = "Not::not")]
     pub is_foreign: bool,
     /// In the order of the text.

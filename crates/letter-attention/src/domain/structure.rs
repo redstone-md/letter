@@ -8,5 +8,5 @@ mod quotation;
 
 pub(super) use addresses::names_address;
 pub(super) use amounts::is_zero_owed;
-pub(super) use faults::{fault, is_marked_over};
+pub(super) use faults::{fault, is_marked_over, prepare};
 pub(super) use quotation::is_cited;

@@ -1,6 +1,6 @@
 //! Facts of the rules as short sentences in the user's language (section 5.8).
 
-use letter_attention::{Act, Reason, ReasonValue};
+use letter_attention::{Act, Reason, ReasonValue, Rule};
 use letter_core::{Gap, SectionKind};
 use rust_i18n::t;
 
@@ -10,13 +10,23 @@ use crate::{
 };
 
 pub fn reason_words(reason: &Reason) -> String {
+    if reason.rule == Rule::UsualText {
+        return t!("reason.usual_text").into_owned();
+    }
     match &reason.value {
-        ReasonValue::Quote(words) => quote(words),
+        ReasonValue::Quote(words) => match reason.rule {
+            Rule::OddFigure => t!("reason.odd_figure", words = first_line(words)).into_owned(),
+            Rule::NewAddress => t!("reason.new_address", words = first_line(words)).into_owned(),
+            Rule::SecondOpinion => {
+                t!("reason.looks_important", words = first_line(words)).into_owned()
+            }
+            _ => quote(words),
+        },
         ReasonValue::AnswerTo(at) => {
-            t!("reason.answer_to", date = DateLabel::new(*at).day()).into_owned()
+            t!("reason.answer_to", date = DateLabel::new(*at).reach()).into_owned()
         }
         ReasonValue::TimesWritten(times) => plural("reason.times_written", u64::from(*times)),
-        ReasonValue::Undecided { times } => t!("reason.undecided", times = times).into_owned(),
+        ReasonValue::Undecided { times } => plural("reason.undecided", u64::from(*times)),
         ReasonValue::OpenFor { minutes, usual } => open_words(*minutes, *usual),
         ReasonValue::Flapping { starts } => plural("reason.flapping", u64::from(*starts)),
         ReasonValue::ManyAtOnce { objects } => plural("reason.many_at_once", u64::from(*objects)),
@@ -104,7 +114,8 @@ fn open_words(minutes: u32, usual: Option<u32>) -> String {
 }
 
 fn decided_words(act: Act, at: chrono::DateTime<chrono::Utc>, alike: u32) -> String {
-    let date = DateLabel::new(at).since();
+    // "On" wants a day, never the time that `since` gives today.
+    let date = DateLabel::new(at).reach();
     let key = match act {
         Act::Done => "reason.you.done",
         Act::Later => "reason.you.later",

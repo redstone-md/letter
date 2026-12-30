@@ -1,0 +1,77 @@
+# Albanian: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Albanian"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# Every letter outside a to z, small.
+letters = "çë"
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "janar", "jan", "shkurt", "shk", "mars", "prill", "maj", "qershor", "qer", "korrik", "korr",
+  "gusht", "gus", "shtator", "tetor", "nëntor", "dhjetor", "dhj",
+]
+weekdays = [
+  "hënë", "mërkurë", "enjte", "premte", "shtunë", "diel",
+]
+# The most frequent words of the language, the most frequent first.
+common = [
+  "të", "e", "nuk", "në", "është", "i", "një", "do", "më", "për", "që", "unë", "shumë", "po",
+  "se", "kam", "jam", "ka", "ajo", "dhe", "ju", "ta", "ishte", "ai", "janë", "ti", "mund", "kjo",
+  "nga", "ç", "dua", "mirë", "si", "duhet", "mos", "jo", "ke", "pse", "këtu", "tij", "apo",
+  "parë", "këtë", "kush", "ata", "pa", "ime", "ku", "kurrë", "shkon", "duke", "çfarë", "isha",
+  "pëlqen", "atë", "tha", "tjetër", "gjithë", "ose", "tek", "juaj", "jonë", "ynë", "cili", "cila",
+  "pas", "prej", "ndaj", "kemi", "keni", "jemi", "jeni", "nëse", "kështu", "atëherë", "gjatë",
+  "përmes", "midis", "lidhur", "prandaj", "lutemi", "lutem", "faleminderit", "përshëndetje",
+  "mirëdita", "nderuar", "respekt", "menjëherë", "brenda", "deri", "datë", "orën", "ditëve",
+  "muaj", "di", "tyre", "shkoj", "mendoj", "shtëpi", "kur", "sot", "ishin", "ky", "tuaj", "im",
+  "asgjë", "bëj", "tani", "por", "kishte", "je", "vërtetë", "bërë", "shkosh", "vetëm", "ende",
+  "sa", "diçka", "qenë", "duket", "ndonjë", "gjithmonë", "ditë", "pak", "bën", "shkojnë", "dy",
+  "ty", "nesër", "herë", "fëmijë", "gjë", "çdo", "nevojë", "asnjë", "mua", "edhe", "shkojmë",
+  "shkollë", "kaluar", "dikush", "disa", "tim", "saj", "shum", "ato", "shkoni", "sepse", "aq",
+  "askush", "kanë", "kaq", "thjeshtë", "asnjëherë", "kohë", "gjithçka", "vend", "bësh", "paktën",
+  "erdhi", "sapo", "bëri", "ardhur", "re", "na", "ri", "pastaj", "ndoshta", "them", "pasur",
+  "thjesht", "thuash", "vit", "tashmë", "gjithashtu", "mundeni", "mundesh", "kishim", "ishim",
+  "qoftë", "derisa", "ndërsa", "megjithatë", "dërguar", "dërgoni", "marrë", "llogarinë",
+  "faturën", "numri", "tuaja", "tuajën", "kësaj", "këtij", "këto", "këta", "atyre", "cilin",
+  "kërkesën", "mbi", "nën", "para", "dita", "javë", "përgjigje", "njoftojmë", "konfirmoni",
+  "ndonëse", "mendje", "shpejt", "vonë", "qenka", "munesh", "bre",
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = [
+  "llogaria", "fatura", "pagesa", "porosia", "kontrata", "dorëzimi", "takimi", "bllokuar",
+  "pezulluar", "anulimi", "afati", "kujtesë", "konfirmimi", "abonimi", "mbyllur", "fshirë",
+  "faturë", "pagesë", "urdhër", "porosi", "kontratë", "dorëzim", "takim", "termin", "vonesë",
+  "paralajmërim", "njoftim", "konfirmim", "anulim", "rinovim", "abonim", "skadon", "skaduar",
+  "papaguar", "vërejtje", "afat", "qira", "qiraja", "kredi", "kësti", "këstit", "kartë", "karta",
+  "banka", "gjykata", "thirrje", "vendim", "kërkesë", "ankesë", "aplikim", "ofertë", "ofertën",
+  "dokument", "dokumentet", "deklaratë", "bashkëngjitur", "përmbledhje", "fjalëkalimi", "hyrje",
+  "shkolla", "prindër", "rezervimi", "biletë", "dështoi", "refuzuar", "tatim", "sigurimi",
+  "përmbaruesi", "zotëri", "zonjë",
+]
+# Words of short answers.
+answers = [
+  "po", "jo", "ok", "okej", "mirë", "dakord", "faleminderit", "falemnderit", "shumë", "flm", "në",
+  "rregull", "super", "shkëlqyeshëm", "perfekt", "sigurisht", "patjetër", "kuptova", "qartë",
+  "mora", "pranova", "konfirmoj", "përshëndetje", "tung", "mirupafshim", "ditën", "e", "mbarë",
+  "ditë", "të", "natën", "gjithë", "për", "mirën", "asgjë", "s", "ka", "problem", "ju", "ty",
+  "edhe",
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["përgj"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekondë", "sekonda"]
+minute = ["min", "minutë", "minuta"]
+hour = ["orë"]
+day = ["ditë"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+pickup = ["pikë tërheqje*", "pikën e tërheqjes"]
+code = ["kodi", "kod"]
+sign_in = ["verifikim*", "siguri*", "hyrje*", "konfirmim*", "njëpërdorim*", "aksesi*", "vërtetim*"]
+password = ["fjalëkalim*"]
+your = ["juaj", "yt"]
+is = ["është"]
+other = ["postar*", "zbritj*", "promo*", "produkt*", "porosi*", "gabim*", "bankar*", "tatimor*"]

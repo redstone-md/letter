@@ -74,7 +74,7 @@ mod tests {
         );
         assert_eq!(
             words("FREQ=WEEKLY;INTERVAL=2;UNTIL=20270303T090000Z").as_deref(),
-            Some("every 2 weeks, until Wed 3 Mar 2027")
+            Some("every 2 weeks, until Wed, 3 Mar 2027")
         );
         assert_eq!(words("FREQ=SECONDLY").as_deref(), Some("repeats"));
         assert_eq!(words(""), None);

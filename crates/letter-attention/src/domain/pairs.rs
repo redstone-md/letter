@@ -17,7 +17,7 @@ use self::{
     words::StateWords,
 };
 use super::{
-    demand::{Lexicon, Text, Zone},
+    demand::{Text, Zone},
     mask::within,
 };
 use crate::model::{
@@ -54,11 +54,11 @@ pub(crate) fn read(
     objects: &[OwnObject],
 ) -> StateReading {
     let words = StateWords::shared();
-    let zones = Zone::all(content);
+    let zones = Zone::all(content, StateWords::lexicon());
     // On a text of its own: a text knows the words of one lexicon only.
     let mut beginning = Text::default();
-    beginning.push(within(&content.subject, 100), 0);
-    if Lexicon::shared().is_reply(&beginning) {
+    beginning.push(within(&content.subject, 100), 0, StateWords::lexicon());
+    if StateWords::lexicon().is_reply(&beginning) {
         // A person who writes about a notice reports no state.
         return StateReading::None;
     }

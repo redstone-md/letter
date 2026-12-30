@@ -21,6 +21,7 @@ use crate::{
     },
     shared::{
         palette::Palette,
+        plural::grouped,
         ui::{IconName, SmoothScroll, dp, empty_state},
     },
 };
@@ -139,7 +140,7 @@ impl Render for LaterPage {
         let page = div().size_full().flex().flex_col().child(page_top(
             &self.session,
             title,
-            Some(count.to_string()),
+            Some(grouped(count as u64)),
             cx,
         ));
         if self.lines.is_empty() {

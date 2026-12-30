@@ -1,9 +1,9 @@
 //! "15 January 2027", "15.1.", "Friday", "end of the month".
 
-use chrono::{NaiveDate, Weekday};
+use chrono::NaiveDate;
 
 use super::{clock::Clock, marks::Marks};
-use crate::domain::demand::{Text, Vocabulary};
+use crate::domain::demand::{DateOrder, Text, Vocabulary};
 
 /// A day as the words give it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -30,7 +30,7 @@ pub struct DayReader<'a> {
     pub marks: &'a Marks,
     pub clock: &'a Clock,
     /// "03/04" may be the fourth of March.
-    pub month_may_lead: bool,
+    pub order: DateOrder,
 }
 
 impl DayReader<'_> {
@@ -50,7 +50,7 @@ impl DayReader<'_> {
     }
 
     /// 2027-01-15, 15.1.2027, 15/01/27, 15.1., 15. 1. 2027
-    fn in_figures(&self, at: usize) -> Option<(Day, usize)> {
+    pub(super) fn in_figures(&self, at: usize) -> Option<(Day, usize)> {
         let word = self.word(at)?;
         let sign = word.chars().find(|sign| !sign.is_ascii_digit());
         let Some(sign) = sign else {
@@ -77,11 +77,13 @@ impl DayReader<'_> {
                 let by_month = date(year, first, second);
                 Some((self.either(sign, by_day, by_month, Shape::Plain), at + 1))
             }
-            [first, second] if sign != '-' => {
+            [first, second] if sign != '-' || self.leads_with_month(word) => {
                 let by_day = self.clock.with_year(second, first);
                 let by_month = self.clock.with_year(first, second);
                 let is_day = (1..=12).contains(&second) && (1..=31).contains(&first)
-                    || sign == '/' && (1..=12).contains(&first) && (1..=31).contains(&second);
+                    || (sign == '/' || self.month_may_lead(sign, Shape::Weak))
+                        && (1..=12).contains(&first)
+                        && (1..=31).contains(&second);
                 let next = at + 1;
                 let next = if self.word(next) == Some(".") {
                     next + 1
@@ -115,6 +117,14 @@ impl DayReader<'_> {
     }
 
     fn in_spaced_figures(&self, at: usize) -> Option<(Day, usize)> {
+        if let Some(year) = year(self.word(at)?).filter(|_| self.word(at + 1) == Some(".")) {
+            // "2027. 01. 15."
+            let (month, day) = (
+                small(self.word(at + 2)?, 12)?,
+                small(self.word(at + 4)?, 31)?,
+            );
+            return Some((Day::exact(date(year, month, day)), at + 5));
+        }
         let day = small(self.word(at)?, 31)?;
         let month = small(self.word(at + 2)?, 12)?;
         if self.word(at + 1) != Some(".") || self.word(at + 3) != Some(".") {
@@ -138,7 +148,7 @@ impl DayReader<'_> {
         by_month: Option<NaiveDate>,
         shape: Shape,
     ) -> Day {
-        let by_month = by_month.filter(|_| sign != '.' && self.month_may_lead);
+        let by_month = by_month.filter(|_| self.month_may_lead(sign, shape));
         let (date, other) = match (by_day, by_month) {
             (Some(one), Some(two)) if one != two => (Some(one.min(two)), Some(one.max(two))),
             (one, two) => (one.or(two), None),
@@ -146,10 +156,39 @@ impl DayReader<'_> {
         Day { date, other, shape }
     }
 
+    /// Where the year stands first, so does the month in a date without it.
+    fn month_may_lead(&self, sign: char, shape: Shape) -> bool {
+        match self.order {
+            DateOrder::DayFirst => false,
+            DateOrder::MonthOrDay => sign != '.',
+            DateOrder::YearFirst => shape == Shape::Weak,
+        }
+    }
+
+    /// "01-15", which is no span such as "3-5".
+    fn leads_with_month(&self, word: &str) -> bool {
+        self.order == DateOrder::YearFirst && word.len() == 5 && word.starts_with('0')
+    }
+
+    /// The month of this name; the earlier one where languages disagree.
     pub(super) fn month(&self, at: usize) -> Option<u32> {
-        let word = self.word(at)?;
-        let found = self.words.months.iter().position(|month| month.has(word))?;
-        u32::try_from(found + 1).ok()
+        Some(self.words.month(self.word(at)?)?.0)
+    }
+
+    /// Reads a date with the month at word `at`, in both months where languages
+    /// disagree. The one that is still ahead counts first, then the earlier.
+    fn in_month(&self, at: usize, read: impl Fn(u32) -> (Day, usize)) -> Option<(Day, usize)> {
+        let (month, other) = self.words.month(self.word(at)?)?;
+        let (day, end) = read(month);
+        let Some(other) = other else {
+            return Some((day, end));
+        };
+        let other = read(other).0.date;
+        let mut dates: Vec<_> = day.date.into_iter().chain(other).collect();
+        dates.sort_by_key(|date| (Some(*date) < self.clock.today(), *date));
+        let mut dates = dates.into_iter();
+        let (date, other) = (dates.next(), dates.next());
+        Some((Day { date, other, ..day }, end))
     }
 
     /// Passes "th", "го", "of", full stops and commas.
@@ -169,34 +208,35 @@ impl DayReader<'_> {
     pub(super) fn day_then_month(&self, at: usize) -> Option<(Day, usize)> {
         let day = small(self.word(at)?, 99)?;
         let month_at = self.skip(at + 1);
-        let month = self.month(month_at)?;
+        self.month(month_at)?;
         // "The act of 29 August 1997" is no day of this year.
         let is_long_ago = |word: &str| word.len() == 4 && word.starts_with("19");
         if self.word(self.skip(month_at + 1)).is_some_and(is_long_ago) {
             return None;
         }
-        Some(self.with_year(month, day, month_at + 1))
+        self.in_month(month_at, |month| self.with_year(month, day, month_at + 1))
     }
 
     /// January 15th, 2027
-    fn month_then_day(&self, at: usize) -> Option<(Day, usize)> {
-        let month = self.month(at)?;
+    pub(super) fn month_then_day(&self, at: usize) -> Option<(Day, usize)> {
+        self.month(at)?;
         let day_at = if self.word(at + 1) == Some(".") {
             at + 2
         } else {
             at + 1
         };
         let day = small(self.word(day_at)?, 31)?;
-        Some(self.with_year(month, day, day_at + 1))
+        self.in_month(at, |month| self.with_year(month, day, day_at + 1))
     }
 
     /// 2027. január 10.
     fn year_first(&self, at: usize) -> Option<(Day, usize)> {
         let year = year(self.word(at)?)?;
         let month_at = self.skip(at + 1);
-        let month = self.month(month_at)?;
+        self.month(month_at)?;
         let day = small(self.word(month_at + 1)?, 31)?;
-        Some((Day::exact(date(year, month, day)), month_at + 2))
+        let read = |month| (Day::exact(date(year, month, day)), month_at + 2);
+        self.in_month(month_at, read)
     }
 
     fn with_year(&self, month: u32, day: u32, after: usize) -> (Day, usize) {
@@ -213,53 +253,6 @@ impl DayReader<'_> {
                 after,
             ),
         }
-    }
-
-    /// "Tuesday the 5th": the number says which Tuesday, the weekday says that
-    /// it is a day.
-    fn numbered(&self, at: usize) -> Option<(Day, usize)> {
-        let (day, next) = self.day_of_month(at)?;
-        let shape = Shape::Plain;
-        Some((Day { shape, ..day }, next))
-    }
-
-    pub(super) fn weekday(&self, at: usize) -> Option<(Day, usize)> {
-        const DAYS: [Weekday; 7] = [
-            Weekday::Mon,
-            Weekday::Tue,
-            Weekday::Wed,
-            Weekday::Thu,
-            Weekday::Fri,
-            Weekday::Sat,
-            Weekday::Sun,
-        ];
-        let word = self.word(at)?;
-        let found = self.words.weekdays.iter().position(|day| day.has(word))?;
-        // "Friday, 15 January", "Freitag, den 8. Januar": the date says more.
-        let mut next = at + 1;
-        while next < at + 4
-            && self
-                .word(next)
-                .is_some_and(|word| matches!(word, "," | "." | "den") || self.words.this.has(word))
-        {
-            next += 1;
-        }
-        let exact = self
-            .in_figures(next)
-            .or_else(|| self.day_then_month(next))
-            .or_else(|| self.month_then_day(next))
-            .or_else(|| self.numbered(next));
-        if exact.is_some() {
-            return exact;
-        }
-        let before = at.checked_sub(1).and_then(|before| self.word(before));
-        let is_next = before.is_some_and(|word| self.words.next.has(word));
-        let (date, other) = match self.clock.weekday(DAYS[found], is_next) {
-            Some((date, other)) => (Some(date), other),
-            None => (None, None),
-        };
-        let shape = Shape::Spoken;
-        Some((Day { date, other, shape }, at + 1))
     }
 }
 

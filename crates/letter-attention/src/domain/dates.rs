@@ -11,6 +11,7 @@ mod range;
 mod relative;
 mod spoken;
 mod time;
+mod weekdays;
 
 use chrono::{DateTime, Utc};
 
@@ -20,8 +21,8 @@ use self::{
     marks::Marks,
     relative::{Amount, Unit},
 };
-use super::demand::{Hits, Span, Topic, Vocabulary};
-use crate::model::{deadline::DeadlineBasis, finding::Language};
+use super::demand::{Entries, Hits, Span, Topic, Vocabulary, Words};
+use crate::model::deadline::DeadlineBasis;
 
 pub use ahead::days_ahead;
 pub use clock::Clock;
@@ -57,11 +58,10 @@ enum Lead {
 }
 
 /// Finds the deadlines of one text. Every one of them stands next to a loss,
-/// a demand or a request of `hits`; other dates are left out. `language` is
-/// that of the whole mail.
-pub fn deadlines(hits: &Hits<'_>, clock: &Clock, language: Option<Language>) -> Vec<Found> {
+/// a demand or a request of `hits`; other dates are left out.
+pub fn deadlines(hits: &Hits<'_>, clock: &Clock) -> Vec<Found> {
     let marks = Marks::find(hits.lexicon, hits.text);
-    Reader::new(hits, clock, language, &marks).read_all()
+    Reader::new(hits, clock, &marks).read_all()
 }
 
 struct Reader<'a> {
@@ -73,13 +73,8 @@ struct Reader<'a> {
 }
 
 impl<'a> Reader<'a> {
-    fn new(
-        hits: &'a Hits<'a>,
-        clock: &'a Clock,
-        language: Option<Language>,
-        marks: &'a Marks,
-    ) -> Self {
-        let words = hits.lexicon.vocabulary_in(language);
+    fn new(hits: &'a Hits<'a>, clock: &'a Clock, marks: &'a Marks) -> Self {
+        let words = &hits.lexicon.vocabulary;
         Self {
             hits,
             clock,
@@ -90,8 +85,7 @@ impl<'a> Reader<'a> {
                 words,
                 marks,
                 clock,
-                // Only English mail writes the month first.
-                month_may_lead: matches!(language, None | Some(Language::English)),
+                order: hits.text.date_order(),
             },
         }
     }
@@ -101,13 +95,19 @@ impl<'a> Reader<'a> {
         for index in 0..self.hits.text.sentences() {
             let sentence = self.hits.text.sentence(index);
             let mut at = sentence.start;
+            let mut passed = usize::MAX;
             while at < sentence.end {
                 let Some((lead, meaning, words)) = self.read(at, sentence.end) else {
                     at += 1;
                     continue;
                 };
+                // "Tomorrow evening" is one time and not also this evening.
+                let is_part = at == passed && lead == Lead::None && self.is_today(&meaning);
                 at = words.last + 1;
-                visit(lead, meaning, words);
+                passed = at;
+                if !is_part {
+                    visit(lead, meaning, words);
+                }
             }
         }
     }
@@ -122,6 +122,7 @@ impl<'a> Reader<'a> {
         found.extend(
             now.into_iter()
                 .filter(|words| context.belongs_to_sentence(*words))
+                .filter(|words| !self.names_a_day(words.last + 1))
                 .map(|words| Found {
                     words,
                     at: self.clock.from,
@@ -131,6 +132,20 @@ impl<'a> Reader<'a> {
                 }),
         );
         found
+    }
+
+    fn is_today(&self, meaning: &Meaning) -> bool {
+        matches!(meaning, Meaning::Day(day) if day.date == self.clock.today())
+    }
+
+    /// "At once tomorrow morning": the day behind the words is the one meant.
+    fn names_a_day(&self, at: usize) -> bool {
+        let day = self.day(at, Lead::None).map(|(meaning, _)| meaning);
+        day.is_some_and(|day| match day {
+            Meaning::Day(day) => day.date > self.clock.today(),
+            Meaning::Moment { at, .. } => at > self.clock.from,
+            Meaning::Span(_) => false,
+        })
     }
 
     /// Reads whatever stands for a time at word `at`.
@@ -146,10 +161,10 @@ impl<'a> Reader<'a> {
             .or_else(|| self.moment(at, by))
             .or_else(|| self.day(at, lead))?;
         let next = next.min(end);
-        let lead = if lead == Lead::None && self.is_bound_inside(at) {
-            Lead::By
-        } else {
-            lead
+        let (lead, next) = match self.by_behind(at, next).filter(|_| lead == Lead::None) {
+            Some(next) => (Lead::By, next),
+            None if lead == Lead::None && self.is_bound_inside(at) => (Lead::By, next),
+            None => (lead, next),
         };
         let words = Span {
             first: by.or(self.lead(Topic::Within, at)).unwrap_or(at),
@@ -179,6 +194,31 @@ impl<'a> Reader<'a> {
         None
     }
 
+    /// "Péntekig", "15 Ocak'a kadar": the word for "by" stands behind the date
+    /// or is the end of its last word. Returns the word after it.
+    fn by_behind(&self, first: usize, next: usize) -> Option<usize> {
+        if let Some(last) = self.marks.starting(Topic::ByAfter, next) {
+            return Some(last + 1);
+        }
+        // "01.15-ig": the ending behind a number is a word of its own.
+        let behind = self.hits.text.word(next);
+        if behind.is_some_and(|word| self.words.by_endings.has_whole(word)) {
+            return Some(next + 1);
+        }
+        let is_end = |at| {
+            let word = self.hits.text.word(at);
+            word.is_some_and(|word| self.words.by_endings.is_end_of(word))
+        };
+        (first..next).any(is_end).then_some(next)
+    }
+
+    /// Whether the word before `at` stands in this list of its own language.
+    fn is_own_lead(&self, at: usize, list: fn(&Words) -> &Entries) -> bool {
+        let text = self.hits.text;
+        let before = at.checked_sub(1);
+        before.is_some_and(|before| self.hits.lexicon.is_own(text, before, list))
+    }
+
     fn span(&self, at: usize, by: Option<usize>) -> Option<(Meaning, usize)> {
         let text = self.hits.text;
         let (amount, next) = relative::amount(text, self.words, at)?;
@@ -187,20 +227,27 @@ impl<'a> Reader<'a> {
         if within.is_none() && left.is_none() && by.is_none() {
             return None;
         }
-        let lead = text.word(at.checked_sub(1)?);
+        let lead = at.checked_sub(1).and_then(|before| text.word(before));
         // "Overdue by 30 days" and "for 30 days" are no deadlines.
-        if within.is_none() && matches!(lead, Some("by" | "на" | "na")) {
+        if within.is_none() && self.is_own_lead(at, |words| &words.not_by) {
             return None;
         }
-        if text.word(next).is_some_and(|word| self.words.ago.has(word)) {
+        if self.hits.lexicon.is_own(text, next, |words| &words.ago) {
             return None;
         }
         // "500 Kč za hodinu" is a price, "do týdne" is a span.
-        if amount.is_implied && (within.is_none() || matches!(lead, Some("за" | "za" | "po"))) {
+        let is_price = || self.is_own_lead(at, |words| &words.price);
+        if amount.is_implied && (within.is_none() || is_price()) {
+            return None;
+        }
+        // "Do godziny 18:00" leads to a time.
+        let is_time = |at| time::time_at(text, self.words, at, true).is_some();
+        if amount.is_implied && amount.unit == Unit::Hour && is_time(next) {
             return None;
         }
         // "Do dne 5. 1." leads to a date.
-        if amount.is_implied && amount.unit == Unit::Day && lead == Some("do") {
+        let leads_to_day = || self.is_own_lead(at, |words| &words.leads_to_day);
+        if amount.is_implied && amount.unit == Unit::Day && leads_to_day() {
             return None;
         }
         let is_clock = amount.unit == Unit::Hour && amount.count < 24 && !amount.is_implied;

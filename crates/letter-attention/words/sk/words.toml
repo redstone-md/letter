@@ -1,0 +1,463 @@
+# Slovak. The notation is explained in `words/README.md`.
+
+[sets]
+be = [
+  "bude", "budú", "budete", "budeš", "môže byť", "môžu byť", "môže", "môžu", "bol", "bola", "bolo", "boli", "je", "sú",
+  "byť", "zostáva", "zostane", "ostáva", "ostane", "ostávajú", "zostávajú", "zostanú",
+]
+locked = [
+  "zablokovan*", "blokovan*", "pozastaven*", "obmedzen*", "vypnut*", "odpojen*", "deaktivovan*", "uzamknut*",
+  "zamknut*", "zakázan*", "prerušen*", "odstaven*", "odobrat*", "odobran*", "odňat*", "zmrazen*", "znefunkčnen*",
+  "zneprístupnen*", "zastaven*", "suspendovan*", "zaplombovan*", "obstaven*", "znemožnen*",
+]
+lock = [
+  "zablokujeme", "zablokuje", "zablokujú", "zablokovať", "zablokoval*", "blokujeme", "blokuje", "blokovať",
+  "pozastavíme", "pozastaví", "pozastavia", "pozastaviť", "pozastavil*", "pozastavujeme", "vypneme", "vypne", "vypnú",
+  "vypnúť", "vypol", "vypli", "vypla", "vypíname", "vypínajú", "odpojíme", "odpojí", "odpoja", "odpojiť", "odpojil*",
+  "odpájame", "odpájajú", "obmedzíme", "obmedzí", "obmedzia", "obmedziť", "obmedzil*", "obmedzujeme", "deaktivujeme",
+  "deaktivuje", "deaktivujú", "deaktivovať", "deaktivoval*", "uzamkneme", "uzamkne", "uzamknú", "uzamknúť", "uzamkl*",
+  "prerušíme", "preruší", "prerušia", "prerušiť", "prerušil*", "prerušujeme", "odstavíme", "odstaví", "odstavia",
+  "odstaviť", "odstavil*", "zastavíme", "zastaví", "zastavia", "zastaviť", "zastavil*", "zastavujeme", "zmrazíme",
+  "zmrazí", "zmraziť", "zmrazil*", "zakážeme", "zakázali", "zakázať", "zneprístupníme", "zneprístupniť",
+  "zneprístupnil*", "odoberieme", "odoberie", "odobrať", "odobrali", "odstrihneme", "suspendujeme", "suspendovať",
+]
+locking = [
+  "zablokovani*", "blokovani*", "blokáci*", "pozastaveni*", "vypnuti*", "odpojeni*", "obmedzeni*", "deaktiváci*",
+  "uzamknuti*", "prerušeni*", "odstaveni*", "zastaveni*", "zmrazeni*", "odstávk*", "suspendáci*", "odobrati*",
+]
+closed = [
+  "zrušen*", "zatvoren*", "uzavret*", "uzatvoren*", "ukončen*", "zmazan*", "vymazan*", "odstránen*", "vypovedan*",
+  "zlikvidovan*", "stornovan*", "anulovan*", "skartovan*", "vyradn*", "vyraden*", "vyčiarknut*",
+]
+close = [
+  "zrušíme", "zruší", "zrušia", "zrušiť", "zrušil*", "rušíme", "ruší", "rušia", "uzavrieme", "uzavrie", "uzavrú",
+  "uzavrieť", "uzavrel*", "uzatvoríme", "uzatvorí", "uzatvoriť", "uzatvárame", "ukončíme", "ukončí", "ukončia",
+  "ukončiť", "ukončil*", "ukončujeme", "ukončuje", "ukončujú", "zmažeme", "zmaže", "zmažú", "zmazať", "zmazal*",
+  "vymažeme", "vymaže", "vymažú", "vymazať", "vymazal*", "mažeme", "odstránime", "odstráni", "odstránia",
+  "odstrániť", "odstránil*", "odstraňujeme", "zatvoríme", "zatvorí", "zatvoriť", "zatvoril*", "zatvárame",
+  "vypovieme", "vypovie", "vypovedať", "vypovedal*", "vypovedáme", "zlikvidujeme", "zlikvidovať", "stornujeme",
+  "stornuje", "stornovať", "stornoval*", "skartujeme", "skartovať", "vyradíme", "vyradiť",
+]
+closing = [
+  "zrušeni*", "zatvoreni*", "uzavreti*", "ukončeni*", "zmazani*", "vymazani*", "odstráneni*", "výpoveď", "výpovede",
+  "výpovedi", "výpoveďou", "stornovani*", "zánik*", "skartáci*", "vyradeni*",
+]
+# "účet" is an account and a bill.
+thing = [
+  "účet", "účtu", "účte", "účty", "účtov", "účtom", "konto", "konta", "konte", "server*", "vps", "služb*", "služieb",
+  "hosting*", "webhosting*", "domén*", "web", "webu", "weby", "webom", "stránk*", "stránok", "webstránk*", "eshop*",
+  "e shop*", "schránk*", "schránok", "prístup*", "ip", "adres*", "predplatn*", "zmluv*", "zmlúv", "tarif*", "paušál*",
+  "projekt*", "dáta", "dát", "údaje", "údajov", "súbor*", "záloh*", "databáz*", "licenci*", "certifikát*", "kart*",
+  "kariet", "profil*", "registráci*", "poisteni*", "poistk*", "poistn*", "číslo", "čísla", "prevádzk*", "internet*",
+  "pripojeni*", "elektrin*", "elektrick*", "plyn", "plynu", "prívod*", "vody", "vodu", "voda", "dodávk*", "členstv*",
+  "simk*", "sim", "stroj*", "inzerát*", "kanál*", "kľúč*", "token*", "port", "porty", "portu", "výkon*", "výbery",
+  "výberov", "kúreni*", "tepla", "teplo", "dávk*", "príspev*", "podpor*", "dôchod*", "dotáci*", "štipendi*", "povoleni*",
+  "oprávneni*", "živnos*", "nájom", "nájmu", "byt", "bytu", "odber*", "volan*", "pobyt*", "preukaz*", "štúdi*", "heslo",
+]
+bill = [
+  "faktúr*", "platb*", "platieb", "úhrad*", "sum*", "čiastk*", "preddavk*", "záloh*", "nájom", "nájomn*", "splátk*",
+  "splátok", "poplat*", "účet", "vyúčtovan*", "pokut*", "peniaz*", "poistn*", "príspev*", "príkaz*", "inkas*",
+  "predplatn*", "penále", "úrok*", "daň", "dane", "daňov*", "odvod*", "školné", "stravné", "družin*", "kauci*",
+  "depozit*", "úver*", "hypoték*", "doplat*", "poštovn*", "členské", "peňaz*", "honorár*",
+]
+# "Ak ne...": what the reader has not done.
+answer = [
+  "neodpoviete", "neodpovieš", "neodpíšete", "neodpíšeš", "nezaplatíte", "nezaplatíš", "neuhradíte", "neuhradíš",
+  "neposkytnete", "nepotvrdíte", "nepotvrdíš", "neodstránite", "neoznámite", "nepredĺžite", "nepredĺžiš", "nedoplníte",
+  "nedobijete", "nedostaneme", "neobdržíme", "neprijmeme", "neozvete", "neozveš", "nereagujete", "nezareagujete",
+  "nevyjadríte", "neurobíte", "nespravíte", "neuskutočníte", "nebude ~ (uhraden*|zaplaten*|pripísan*|doručen*|odstránen*|doplnen*)",
+  "nedôjde", "nevykonáte", "nesplníte", "nevrátite", "nevrátiš", "nenapravíte", "neaktualizujete", "neoveríte",
+  "neprihlásite", "neprihlásiš", "nezmeníte", "nevyriešite", "neopravíte", "nezašlete", "nepošlete", "nepošleš",
+  "nepodpíšete", "nepodpíšeš", "nepodáte", "nedohodnete", "nenahradíte", "neprídete", "neprídeš", "nenahlásite",
+  "nevyberiete", "nevyberieš", "nedoložíte", "nepožiadate", "nesprístupníte", "nezvolíte", "neprevezmete", "nevyzdvihnete",
+  "nevyzdvihneš", "nedostavíte", "neprinesiete", "neprinesieš", "nepredložíte", "neodovzdáte", "neodovzdáš", "neobnovíte",
+  "nevyplníte", "nevyplníš", "nezaregistrujete", "neuvediete", "nesúhlasíte", "neschválite", "nestihnete", "nestihneš",
+  "nezrušíte", "nezrušíš", "nevypoviete", "neobjednáte", "neobjednáš", "nezaplatí", "neuhradí", "nepríde", "nepoviete",
+  "nepovieš", "nedáte", "nedáš", "nebudete ~ (reagovať|platiť|spolupracovať)", "nebudeme ~ (mať|vedieť|počuť)",
+  "nedostanem", "nebudem ~ (mať|vedieť)", "nepríde ~ (platba|odpoveď|potvrdenie)",
+]
+answered = [
+  "odpovedať", "odpísať", "oznámiť", "odstrániť", "potvrdiť", "prijať", "urobiť", "spraviť", "doložiť", "poskytnúť",
+  "zaplatiť", "uhradiť", "platiť", "hradiť", "vrátiť", "zaslať", "poslať", "odoslať", "doručiť", "vyplniť", "podpísať",
+  "predĺžiť", "dobiť", "doplniť", "aktualizovať", "overiť", "vykonať", "dodať", "kontaktovať", "dostaviť", "podať",
+  "zabezpečiť", "zaistiť", "ukončiť", "opraviť", "oboznámiť", "odovzdať", "nahrať", "dokončiť", "zmeniť", "presunúť",
+  "uložiť", "vyzdvihnúť", "prevziať", "uviesť", "schváliť", "vysvetliť", "upresniť", "spresniť", "reagovať",
+  "zareagovať", "vyjadriť", "vyjadreni*", "odpoveď", "potvrdeni*", "úhrad*", "platb*", "reakci*", "rozhodnuti*",
+  "rozhodnúť", "akci*", "krok*", "pozornosť", "podpis*", "kontrol*", "skontrolovať", "riešiť", "vyriešiť", "zjednať",
+  "previesť", "vybrať", "súčinnosť*", "nahlásiť", "ohlásiť", "požiadať", "zvoliť", "rezervovať", "objednať",
+  "prihlásiť", "zaregistrovať", "sprístupniť", "umožniť", "obnoviť", "vymeniť", "predložiť", "zložiť", "splniť",
+  "dorobiť", "priniesť", "prísť", "zúčastniť", "účasť", "vedieť", "zavolať", "ozvať", "kúpiť", "objasniť", "pripraviť",
+  "absolvovať", "zapísať", "odhlásiť", "vypratať", "uvoľniť", "vyprázdniť", "odviesť", "nahradiť", "zálohovať",
+  "stiahnuť", "preukázať", "napísať", "dohodnúť", "zrušiť", "vypovedať",
+]
+case = [
+  "tiket*", "ticket*", "požiadavk*", "požiadaviek", "prípad*", "hláseni*", "incident*", "sťažnos*", "dopyt*",
+  "žiados*", "podnet*", "reklamáci*",
+]
+down = [
+  "nedostupn*", "nie je dostupn*", "nie sú dostupn*", "neodpovedá", "neodpovedajú", "nefunguje", "nefungujú", "nefunkčn*", "nebeží", "nebežia", "nejde",
+  "nejdú", "mimo prevádzky", "nie je v prevádzke", "je dole", "sú dole", "vypadol", "vypadla", "vypadlo", "vypadli",
+  "nereaguje", "nereagujú", "nenačíta*", "nedá sa (otvoriť|načítať|spustiť|prihlásiť)",
+  "nedajú sa (otvoriť|načítať|spustiť)", "(nemožno|nie je možné) (otvoriť|načítať|spustiť|prihlásiť)", "offline",
+  "hlási chyb*", "spadol", "spadla", "spadlo", "spadli", "padol", "padla",
+]
+work = [
+  "kontrol*", "záloh*", "zostaveni*", "nasadeni*", "úloh*", "import*", "export*", "synchronizáci*", "aktualizáci*",
+  "migráci*", "replikáci*", "skript*", "build*", "deploy*", "cron*", "pipeline*", "prenos*", "obnov*", "test*",
+]
+failed = [
+  "zlyhal*", "zlyháva*", "neprebehl*", "neprebehol", "nedokončen*", "havaroval*", "spadl*", "spadol", "skolaboval*",
+  "nepodaril*", "neprešl*", "neprešiel", "nevykonal*", "neúspešn*", "(skončil*|dopadl*) (s)? (chybou|chybami|chybov*)",
+]
+omits = [
+  "nepošle", "nepošlú", "nezaplatí", "nezaplatia", "neuhradí", "neuhradia", "neodovzdá", "neodovzdajú", "neprinesie",
+  "neprinesú", "nepotvrdí", "nepotvrdia", "neodpovie", "nevyberie", "nevyberú", "neozve", "neozvú", "neprihlási",
+  "neprihlásia", "nestihne", "nepodpíše", "nepodpíšu", "nevráti", "nedoloží", "neobjedná", "nevyplní", "nepríde",
+]
+needed = ["treba", "potrebn*", "nutn*", "nevyhnutn*", "povinn*", "žiaduc*", "vyžadovan*"]
+trip = [
+  "vlak*", "spoj", "spoje", "spoja", "let", "letu", "lety", "autobus*", "lístok", "lístk*", "leteniek", "letenk*",
+  "rezerváci*", "ubytovan*", "pobyt*", "vstupenk*", "vstupeniek", "zájazd*", "dovolenk*", "predstaveni*", "koncert*",
+  "termín*", "pohovor*", "objednávk*", "objednávok", "návštev*", "vyšetreni*", "stretnuti*", "operáci*", "hodin*", "kurz*",
+]
+visit = [
+  "výmen*", "odpočt*", "odpočet", "revízi*", "kontrol*", "prehliadk*", "meran*", "oprav*", "školen*", "skúšk*",
+  "očkovani*", "odber*",
+]
+back = ["vrátiť", "reklamovať", "odstúpiť", "zrušiť", "stornovať", "vymeniť", "znovu otvoriť", "vypovedať"]
+span = ["minút*", "hodin*", "hodín", "dní", "dňoch", "týžd*", "mesiac*"]
+everyone = [
+  "každý", "každá", "všetci", "kto", "zamestnan*", "rodič*", "študent*", "žiaci", "nájomc*", "nájomník*", "vlastní*",
+  "účastní*", "člen", "členovia", "používateľ*", "užívateľ*", "zákazní*", "klient*", "vodič*", "držiteľ*", "obyvatel*",
+  "daňovník*", "poisten*", "platiteľ*", "živnostní*", "dôchodc*", "žiadateľ*", "uchádzač*", "občan*", "konateľ*",
+]
+form = [
+  "formulár*", "panel*", "administráci*", "portál*", "(klientsk*|zákazníck*) (sekci*|zón*|centr*|kont*)",
+  "odkaz* nižšie", "linku nižšie", "web*", "účtu", "účte", "aplikáci*", "edupage", "slovensko sk", "elektronick* schránk*",
+]
+no_answer = ["nemáme", "nemám", "chýba", "chýbajú", "neevidujeme", "neobdržali", "nedostali", "nedostal", "nedostala"]
+arrived = [
+  "neprišiel", "neprišla", "neprišlo", "neprišli", "nedorazil*", "nedošiel", "nedošla", "nedošlo", "nedošli",
+]
+yours = ["váš", "vaša", "vaše", "vaši", "vášho", "vašej", "vašu", "vašim", "vašich", "vašom", "vášmu"]
+thine = ["tvoj", "tvoja", "tvoje", "tvoji", "tvojho", "tvojej", "tvoju", "tvojim", "tvojom", "tvojich"]
+
+[words]
+suspended = [
+  "(nepôjde|nepôjdu|nebude|nebudú|nejde) ~~ (výťah|výťahy|teplá voda|kúrenie|elektrina|prúd|plyn|internet|parkovanie|klimatizácia)", "(zateká|vyteká|preteká|vytopil*|vytopen*) ~", "(rúr*|potrub*|hadic*) ~ (prask*|upchat*|upchal*)", "(vám|od vás|{yours} (byt*|dom*)) ~ (zateká|vyteká|preteká|kvapká)", "(auto|vozidlo|kotol|bojler|čerpadlo|zariadenie|stroj) ~~ (neštartuje|nefunguje|nejde|tečie|sa pokazil*|je pokazen*)", "(znížime|znížia|znížili|krátime|krátili|skrátime|odoberú) ~ (vám|ti)? ~ (plneni*|dávk*|príspev*|plat*|mzd*|úväz*|rozpočet|limit*|odmen*)", "(plneni*|dávk*|príspev*|plat|mzdu|úväz*|limit*|odmen*) ~ (vám|ti) ~ (znížime|znížia|znížili|krátime|krátili)",
+  "(nevyplatíme|nevyplatia|nevyplatí|neposkytneme|neposkytnú|neuznáme|nevydáme|nevydajú|neprijmeme|neobslúžime|nedodáme|nepustíme|nepripojíme) ~", "(posledn*|len|iba|menej ako) ~ % ~ (miest*|priestor*|kapacit*|kvót*|kredit*|dát)", "(zostáva|ostáva|zostáva už) ~ % ~ (miest*|priestor*|kapacit*|kvót*)", "(správy|maily|e maily|pošta|listy) ~ (neprídu|nepríde|nebudú chodiť|nebude chodiť|nedôjdu|sa nedoručia)",
+  "(pristavíme|pristavia|pristavili|zatvoríme|zatvoria|odrežeme|odrežú) ~ (vodu|plyn|elektrinu|prúd|kúrenie|teplo|internet)", "(výpadok|poruch*|havári*|problém*|chyb*) ~ (ešte|stále|zatiaľ|dosiaľ|doteraz) ~ (nie je|nebol*|nie sú|trvá|pretrváva)", "(výpadok|poruch*|havári*|problém*|chyb*) ~ (nie je|nebol*|nie sú|nebude) ~ opraven*", "(obmedzeni*|blokáci*|pozastaveni*|zablokovani*) ~ (nebol*|stále|trvá|pretrváva|zostáva|naďalej)",
+  "{be} ~ {locked}", "{thing} ~ {locked}", "{locked} ~ {thing}", "{lock} ~ {thing}", "{thing} ~ {lock}",
+  "(budeme|sme|nútení|musíme|môžeme|oprávnení|musieť|začneme) ~ {lock}", "{locking} ~ {thing}", "{thing} ~ {locking}",
+  "(predísť|predišli|predídete|zabrániť|zabránili|zabránite|vyhnúť|vyhli|vyhnete|vyhnite|hrozí|hrozia|upozornenie na|oznámenie o) ~ {locking}",
+  "(inak|opačnom prípade) ~ {locking}", "(strat*|stratíte|stratíš|strácate) ~ (prístup*|nárok*|ochran*)",
+  "(potom|následne) ~ {lock}", "(zostáva|zostane|ostáva|ostane|zostávajú|zostanú|ostávajú|ostanú) ~ {locked}",
+  "{thing} ~ (zostáva|zostane|ostáva|ostane|zostávajú|zostanú|stále|naďalej) ~ (vypnut*|nedostupn*|odpojen*|offline)",
+  "{thing} ~ (už) ~ (nie je|nie sú|nebude|nebudú) ~ (dostupn*|k dispozícii|online|platn*|aktívn*)",
+  "(nikto|zákazníci|používatelia|užívatelia|klienti|návštevníci|ľudia) ~ (nemôže|nemôžu|nevie|nevedia) ~ (objednať|zaplatiť|prihlásiť|otvoriť|kúpiť|dostať)",
+  "(nebude|nepotečie|nepôjde|netečie|nejde) ~ (voda|teplá voda|kúrenie|elektrina|prúd|plyn|teplo|internet)",
+  "(voda|kúrenie|elektrina|prúd|plyn|internet|výťah) ~ (nepotečie|nepôjde|nebude|netečie|nejde)",
+  "{thing} ~ {down}", "{down} ~ {thing}", "^ (nedostupn*|výpadok|offline|nefunguje) :", "{work} ~ {failed}",
+  "{failed} ~ {work}", "(disk*|úložisk*|schránk*|kvót*|oddiel*) ~ (plný|plná|plné|zaplnen*|preplnen*)",
+  "(dochádza|nezostáva|došlo|nie je|minulo) ~ (voľné|voľného)? (miest*|úložisk*)",
+  "{thing} ~ (prestane|prestanú|prestal*) ~ (fungovať|platiť|bežať|pracovať|existovať)",
+  "(raid|pole|disk*) ~~ (degradov*|chybn*|zlyháv*|zlyhal*|poškoden*|hlási chyb*|chyby čítania)",
+  "(vyčerpali|vyčerpan*|vyčerpal*|prekročili|prekročen*|prekročil*|naplnili|zaplnili|minuli) ~ (limit*|kvót*|úložisk*|kapacit*|priestor*|miesto|dátov*|kredit*)",
+  "(využili|minuli|spotrebovali) ~ 100",
+  "(e maily|e mailov|maily|mailov|pošta|správy|správ) ~~ (odmietan*|nemožno doručiť|nedá sa doručiť|nedoručujeme|nedoručíme|nebud* ~ doručen*)",
+  "(ip|adres*|domén*|server*) ~~ (blacklist*|blocklist*|čiern* list*|čiern* zoznam*)",
+  "výpadok ~~ (trvá|pokračuje|pretrváva)", "(trvá|pokračuje|pretrváva) ~ výpadok",
+  "miest* ~ disk* ~ (kleslo|dochádza|došlo|minulo)", "(teplot*|zaťaženi*|vyťaženi*) ~~ (prekročil*|prekračuje)",
+  "{thing} ~ nepodaril* ~ (obnoviť|predĺžiť|spustiť)", "nepodaril* ~ (obnoviť|predĺžiť|spustiť) ~ {thing}",
+  "(poskytovan*|vyplácan*) ~ (zastaven*|pozastaven*|skončí|skončíme|prerušen*)", "bez (poistenia|prúdu|elektriny|vody|kúrenia|plynu|prístupu)",
+  "(plánovan*|neplánovan*) (odstávk*|prerušeni*) ~ {thing}", "(zanikne|zaniká|zanikol) ~ nárok*", "nárok* ~ (zanikne|zaniká|zanikol|stratíte)",
+]
+closed = [
+  "(skúšk*|test*|kurz*|výberov*|prijímač*) ~ (ste|si) ~ (nezvládl*|neurobil*|nespravil*|neprešli|neuspeli)", "(nezvládli|neurobili|neuspeli) ~ (ste)? ~ (skúšk*|test*|konan*|výberov*)",
+  "(pohovor*|schôdzk*|termín*) ~ (sa)? ~ (ruší|rušia|zrušil*|nebude|neuskutoční)", "(miesto|pozícia|pozíciu|byt|termín) ~ (nie je|nebude) ~ (voľn*|k dispozícii)", "(miesto|pozícia|pozíciu|byt|termín) ~ (už)? ~ (obsadil*|obsaden*)",
+  "(byt|izbu|dom|garáž|priestor*|pozem*) ~ (vám|ti|nám)? ~ (neprenajme*|neprenajmú|nepredá*|nepredl*|nedá|nedáme)", "(neprenajme*|neprenajmú) ~ (vám|ti|nám|byt|izbu)", "(rozhodli|rozhodol|rozhodla) (sme)? (sa)? ~ (pre iného|pre inú|pre iných|pre niekoho iného|inak|nepokračovať|skončiť|odísť|predať)", "(pokračovať|pokračujeme|spolupracovať) ~ s (iným|inou|inými|niekým iným)", "(nevybrali|nevybral|nevybrala|neuspeli|neuspel|neuspela) ~", "(ponuk*|žiados*|prihlášk*) ~ sme ~ (nevybrali|neprijali|neschválili)", "(zákazk*|miesto|prác*|zmluvu) ~ (dostal*|získal*) ~ (niekto|iný|iná|iná firma|konkurenci*)", "(klient*|zákazník*|odberateľ*|nájomník*) ~ (zrušil*|vypovedal*|ukončil*|ruší) ~ (zmluv*|spoluprác*|objednáv*|nájom)", "(si to|si) ~ (rozmyslel*|premyslel*|rozmysleli)",
+  "(všetko|všetky) ~~ (zmažeme|odstránime|vymažeme|zmažú|vymazan*|zmazan*)", "{be} ~ {closed}", "{thing} ~ {closed}",
+  "{closed} ~ {thing}", "{close} ~ {thing}", "{thing} ~ {close}",
+  "(budeme|nútení|musíme|môžeme|oprávnení|musieť) ~ {close}", "{closing} ~ {thing}", "{thing} ~ {closing}",
+  "(predísť|predišli|vyhnúť|vyhli|hrozí|oznámenie o|upozornenie na) ~ {closing}",
+  "(nenávratne|natrvalo|trvalo|definitívne|navždy) ~ (zmaz*|odstrán*|vymaz*|strat*|zmaž*|vymaž*)",
+  "(vysťahovan*|vypratan*|vysťahovať|vypratať)", "(zmluv*|nájom*|nájm*) ~~ (nepredĺž*|neobnov*|nebud* ~ (predĺžen*|obnoven*))",
+  "(nepredĺž*|neobnov*) ~ (zmluv*|nájom*|nájm*)", "(hľadám|hľadáme|nájdem|nájdeme|hľadať) ~ (iného|inú|iných|nového|nových) (nájomník*|záujemc*|nájomc*|ľudí)",
+  "{trip} ~~ (nepôjde|nepôjdu|nepoletí|neodletí|neodíde|nekoná|neuskutoční|neuskutočnia)",
+  "(nepôjde|nekoná sa|neuskutoční sa|odpadá|odpadne) ~ {trip}", "{trip} ~~ (odpadá|odpadne|odpadajú)",
+  "{trip} ~~ (museli|musíme|sme|nútení) ~ (zrušiť|zrušili|stornovať|stornovali)",
+  "({yours}|{thine}) ~ {trip} ~ (bol*|je|bude) ~ (zrušen*|stornovan*)", "(prídete|prídeš|prišli by ste) ~ o ~ {thing}",
+  "o ~ {thing} ~ (prídete|prídeš)", "(ruší|rušíme|zrušili|zrušil|zrušila) ~ ({yours}|{thine}) ~ {trip}",
+  "{trip} ~ (zrušen*|stornovan*)", "(dávame|dávam|podávame|podávam|dostávate|dostávaš) ~ výpoveď",
+  "výpoveď (z|zo) (nájmu|zmluvy|pracovného|bytu|poistenia)", "(okamžité|okamžitým) (skončeni*|zrušeni*) ~ pracovn*",
+  "(skončeni*|ukončeni*|rozviazani*) ~ (pracovn*|nájmu|nájomn*|poisteni*|zmluv*)",
+  "(prestávame|prestaneme|nebudeme) ~ (ponúkať|podporovať|poskytovať|prevádzkovať|dodávať)",
+  "končíme s ~ (podporou|prevádzkou|predajom|poskytovaním)",
+  "(odmieta|odmietajú|odmietol|odmietla|odmietli) ~ (zaplatiť|platiť|prevziať|podpísať|uznať|predĺžiť|dodať|vrátiť)",
+  "(rozhodnuti*|rozhodli|rozhodol) ~ (o zamietnutí|nevyhovieť|nepredĺžiť|zamietnuť|odmietnuť|neschváliť)",
+  "(žiados*|reklamáci*|nárok*|úver*|odvolan*|námietk*) ~ (zamietnut*|zamietame|zamietli|zamietol|zamietla|neschválen*|nebol* schválen*|nebol* uznan*)",
+  "(zamietli|zamietame|zamietol|zamietla|neschválili|zamietnuti*) ~ (žiados*|reklamáci*|nárok*|úver*|odvolan*)",
+  "(dáme|prenecháme|ponúkneme|posunieme|predáme|prenajmeme|pridelíme) ~ (inému|iným|ďalšiemu|ďalším|niekomu|náhradník*)",
+  "(inému|ďalšiemu|niekomu inému) ~ (dáme|prenecháme|ponúkneme|posunieme|predáme|prenajmeme|pridelíme|pridelen*)",
+  "(miesto|termín|rezerváci*|izb*|objednávk*|zásielk*|balík*|kredit*|zálo*|poukaz*) ~~ (prepadne|prepadá|prepadnú|prepadol|prepadla|prepadlo|prepadli)",
+  "(prepadne|prepadá|prepadnú|prepadol|prepadla|prepadlo) ~ (miesto|termín|rezerváci*|kredit*|záloh*|poukaz*|nárok*|vám|ti|lehota)",
+  "(zásielk*|balík*|list*|tovar*) ~~ (vrátime|vrátená|vrátený|vrátené|vráti|vrátia|vracia|vraciame|pošleme|putuje) ~ (odosielateľ*|predajc*|späť)", "(konkurz*|insolvenc*|likvidáci* spoločn*)",
+]
+expires = [
+  "(technick* kontrol*|emisn* kontrol*|stk|vízum|víza|očkovani*|{thing}) ~ (platí|platia|platná|platné|platný) ~ (len|iba|už len) do",
+  "(vyprší|vypršia|vypršal*|vypršani*|expiruje|expirovala|expiroval*|expiráci*|exspiruje|exspiráci*|exspiroval*)",
+  "(platnos*|predplatn*|licenci*|domén*|zmluv*|certifikát*|tarif*|poist*|registráci*|členstv*|pas|pasu|víz*|hosting*|nájom*|záruk*|rezerváci*|hesl*|preukaz*|služb*|kredit*|obdobi*|povoleni*|viazanos*|viazanost*|lehot*|skúšobn*) ~~ (končí|končia|skončí|skončia|skončil*|prepadne|prepadl*|prepadol|neplatn*|uplynie|uplynul*|zanikne|zaniká|zanikl*|zanikol|stráca|stratí|dobieha)",
+  "(končí|skončí|skončil*|prepadne|zanikne|zaniká|uplynie|uplynul*|stráca|stratí|končia|dobieha) ~ (technick* kontrol*|emisn* kontrol*|stk|platnos*|predplatn*|licenci*|domén*|zmluv*|certifikát*|tarif*|poist*|registráci*|členstv*|pas|víz*|hosting*|nájom*|záruk*|rezerváci*|kredit*|viazanos*|preukaz*)",
+  "(blíži|blížia|priblížil*) ~ (koniec|konci|vypršani*|ukončeni*|skončeni*) ~ (platnos*|predplatn*|licenci*|zmluv*|certifikát*|poist*|registráci*|členstv*|záruk*|služb*|obdobi*|stk|viazanos*)",
+  "(koniec|skončeni*|uplynuti*) platnosti", "(pas|pasu|preukaz*|{thing}) ~ (platný|platná|platné|platí) ~ (len|iba|už len) do",
+  "(platnos*|poist*|technick* kontrol*|stk) ~ sa ~ blíži",
+  "(kart*|preukaz*|legitimáci*|kupón*|občiansk* preukaz*) ~ (neplatí|prepadne|neplatn*)", "po (skončení|uplynutí) platnosti",
+]
+abuse = [
+  "(niekto|cudz*) ~~ (z|zo) ({yours}|{thine}) ~ (rozposlal*|rozosielal*|rozoslal*|posielal*|poslal*|odoslal*|objednal*|zaplatil*)", "(z|zo) ({yours}|{thine}) ~~ (rozposlal*|rozosielal*|rozoslal*|sa rozosiel*|sa posiel*)",
+  "(prišla|prišli|dostali|máme) ~ (na (vás|teba)) ~ sťažnos*", "(sťažuj*|sťažoval*) ~ (sa)? ~ na (vás|teba|{yours})",
+  "sťažnos* ~ (na|ohľadom|kvôli|od|týkajúc*|proti)", "(obdržali|obdržal|dostali|prijali|evidujeme|došla|prišla) ~ sťažnos*",
+  "(porušen*|porušovan*) ~ (autorsk*|práv*|podmien*|pravid*|zásad*|zákon*|zmluv*|poriad*)",
+  "(porušuje|porušujú|porušili|porušil*|porušujete) ~ (autorsk*|práv*|podmien*|pravid*|zásad*|zákon*|zmluv*|poriad*)",
+  "zneužit*", "zneužív*", "(nezákonn*|protiprávn*|nelegáln*|závadn*|zakázan*|neoprávnen*) (obsah*|materiál*|činnos*|aktivit*|súbor*|konani*|použiti*)",
+  "(server*|ip|adres*|web*|schránk*|účt*|účet) ~~ (rozosiela|rozosielan*|rozosielajú|napadnut*|kompromitovan*|nakazen*|infikovan*|útočí|skenuje|škodliv*|phishing*)",
+  "(spam|útok*|phishing*|skenovani*|malware) ~~ (z|zo) ({yours}|ip)", "plagiát*", "(držiteľ*|nositeľ*|vlastník*|majiteľ*) ~ práv",
+  "abuse (tím*|oddeleni*|hláseni*|report*)", "(falošn*|podvodn*|podvrhnut*) ~ (stránk*|web*|obchod*|formulár*)",
+  "únik* ~~ ({yours}|{thine})", "(prihlásil*|prihlásen*) ~ (cudz*|neznám*)", "(rušen*|rušíte|rušíš) ~ (nočn* kľud*|nočn* pokoj*)",
+  "(niekto|cudzia osoba|neznáma osoba|neznámy používateľ|útočník) ~~ (prihlásil*|pristupoval*|prístup k|pokúsil*|získal*|zmenil*|použil*|prevzal*)",
+]
+legal = [
+  "(stíhan*|žalovan*|potrestan*)",
+  "(predvolávame|predvoláva|predvolan*|predvolať)", "(súdu|súdom|súde|súdy|súdn*|súdiť|zažalujeme|zažalovať|žalob*|žalovan*)",
+  "(exekúci*|exekučn*|exekútor*|vymáhan*|vymáhať|vymáhame|vymôcť|vymožen*)", "inkasn* (agentúr*|spoločnos*|firm*)",
+  "(pokut*|penále|predžalobn*|dražb*)", "právn* (krok*|cest*|dôsledk*|následk*|zástupc*)", "trestn* (oznámen*|konani*|stíhan*|čin*|vec*|zákon*)",
+  "(správne|správneho|priestupkov*|daňov*|colné|disciplinárn*) konani*", "súd (vás|nariadil*|požaduje|rozhodol|vyzýva|určil|vytýčil)",
+  "vymáhač*", "(prejednani*|pojednávani*) ~ (veci|prípadu|vo veci|sa)", "pojednávani*", "(daňov*|finančn*|colná) kontrol*",
+  "platobn* (rozkaz*|výmer*)", "(na odstránenie|odstráňte|odstrániť) ~ (pochybnost*|nedostatk*|vád)",
+  "(oznámeni*|konani*|rozkaz*|výzv*|rozhodnuti*|vec*) ~ priestup*", "priestup*", "(odovzdáme|odovzdali|odovzdan*|postúpime|postúpen*) ~ (právnik*|advokát*|vymáhan*|súdu)",
+  "(advokát*|advokátsk* kancelári*|právny zástupca|mojich klientov|môjho klienta|nášho klienta)", "(výchovn* opatreni*|pokarhani* riaditeľ*|upozorneni* na porušeni*)",
+  "(vyrubuje|vyrubil*|ukladá|uložil*) ~ (pokut*|sankci*|daň|poplatok)", "(upovedomeni* o začatí|zaisten*)",
+]
+overdue = [
+  "({yours}|svoj*|cel*|evidujeme|uhra*|splat*|vyrovna*|výšk*) ~ (dlhu|dlhy|dlhom)", "(faktúr*|platb*|nájom*|poistn*|sum*) ~ (mal*|mali) (byť|ste) ~ (uhraden*|zaplaten*|uhradiť|zaplatiť)", "(platb*|úhrad*|peniaze) ~ (neprijali|neprijal*|neprišl*)", "(platb*|faktúr*) ~ (sme) ~ (neprijali|nedostali)",
+  "po (dátume|termíne|lehote)? splatnosti", "(omeškan*|omešk*)", "(nedoplat*|dlh|dlhov|dlžn*|dlhuj*|podĺžn*|podlžn*)",
+  "(neuhraden*|nezaplaten*|nevyplaten*|neuhradili|nezaplatili|nezaplatil|neuhradil)", "{bill} ~ (nebol*|nie je|nie sú|nemáme) ~ (uhraden*|zaplaten*|pripísan*)",
+  "(upomienk*|upomína*)", "{no_answer} ~ (platb*|úhrad*|peniaze)", "{arrived} ~ (platb*|úhrad*|peniaze|nájom*)", "(platb*|úhrad*|peniaze) ~ ({arrived}|{no_answer})",
+  "(druhá|tretia|posledná|opakovan*) (výzva|upozorneni*|pripomienk*)", "posledné upozornenie", "(pripomienka|pripomíname) ~ (platb*|úhrad*|splatnos*|zaplat*)",
+  "(zmeškali|vynechali|zmeškan*) ~ (platb*|splátk*)", "{bill} ~~ (nedostali|{arrived}|neobdržali|neevidujeme|neregistrujeme)",
+  "({arrived}|{no_answer}) ~ (nájom*|záloh*|zaplaten*|uhraden*|splátk*|preddav*)", "po (termíne|lehote)", "{bill} ~~ (nemáme|neevidujeme)",
+  "(záporný|mínusový) zostatok", "(je|ste|si) ~ v? (mínus|mínuse)", "(stále|doteraz|dosiaľ|zatiaľ|ešte) ~ (nemáme|nemám|neprišl*|neprišiel|nedorazil*|nedostal*|neobdržal*|nevrátil*|neposlal*|nedoložil*|nedodal*|neodpovedal*|neodovzdal*)",
+  "(mal*|mali) ~ (byť|zaplatiť|uhradiť|vrátiť|poslať|odovzdať) ~ (už|včera|pred)", "už ~ (po termíne|po lehote|meškáš|meškáte)",
+  "výzva na (úhradu|zaplatenie)", "(z omeškania|úrok z omeškania)", "(dlžíte|dlžíš) (mi|nám)",
+]
+payment_failed = [
+  "(omylom|nesprávne|dvakrát|dvojnásobn*|dvojit*) ~ (strhl*|stiahl*|zaúčtoval*|naúčtoval*|odpísal*|odpísan*)", "(strhl*|stiahl*|zaúčtoval*|naúčtoval*|odpísal*) ~ (omylom|nesprávne|dvakrát|dvojnásobn*|dvojit*)",
+  "(platb*|transakci*|kart*|inkas*|prevod*|úhrad*|príkaz*) ~~ (zlyhal*|neprebehl*|neprebehol|zamietnut*|odmietnut*|nepodaril*|neprešl*|neprešiel|vráten*|nebol* (vykonan*|prijat*|spracovan*|zrealizovan*)|nevykonan*|nerealizovan*)",
+  "(nepodaril*|nedá sa|nemohli sme|nemôžeme|nie je možné|nebolo možné) ~ (strhnúť|vykonať|spracovať|stiahnuť|obnoviť|inkasovať|prijať|zrealizovať|zúčtovať) ~ (platb*|sum*|kart*|predplatn*|peniaze|úhrad*|inkas*)",
+  "(nedostatok|nedostatku) ~ (prostriedk*|peňaz*)", "nedostatočn* (zostat*|kryti*|prostriedk*)", "(chyba|problém*) (pri|s|so|u) (platb*|platobn*|kart*|úhrad*)",
+  "(zamietnut*|odmietnut*) ~ (platb*|bank*)", "bank* ~ (zamietla|odmietla|vrátila) ~ (platb*|inkas*|prevod*)", "bank* ~ (platb*|inkas*|prevod*) ~ (zamietla|odmietla|vrátila)",
+  "nevykonan* ~ (platb*|príkaz*|inkas*|prevod*)", "(nie je|nemáte|nebolo|nemáš|nebol) ~ (dosť|dostatok) ~ (peňazí|prostriedkov)", "(obnov*|predplatn*) ~ (zlyhal*|nepodaril*|odmietnut*)",
+  "(platb*|transakci*|úhrad*) ~ (nemožno|nie je možné|nedá sa|nebolo možné) (dokončiť|vykonať|spracovať)", "(neúspešn*|nevydaren*) ~ (platb*|transakci*|inkas*|úhrad*)",
+  "{bill} ~~ (nepodarilo|nešlo) ~ (strhnúť|inkasovať|stiahnuť)", "(kart*) ~ (exspirovan*|po platnosti|neplatn*)", "nesprávn* (číslo účtu|iban)",
+]
+demand = [
+  "(zlé|zlý|zlú|nesprávn*|chybn*|neúpln*) (tlačivo|formulár|dokument|príloh*|verzi*|podklady|údaje|číslo)", "(prísť|príde) ~ (len|iba) (dnes|zajtra|v|do)",
+  "(musí|musia) (to|ho|ju|ich)? ~ (mať|byť|dostať|ísť|prísť|odísť|stihnúť)", "(ho|ju|ich|to) (musí|musia|musím|musíme) ~ (mať|dostať|vidieť|poslať|odovzdať)", "(dovtedy|do tej doby|dotedy) ~ (prosím|treba|musí*|doplňte|zaplaťte|uhraďte|pošlite)",
+  "(možno|možné|môžete|môžeš|dá sa) ~ (podať|vzniesť|uplatniť) ~ (odvolani*|námietk*|rozklad|sťažnos*|odpor)",
+  "(odvolani*|námietk*|rozklad|odpor|sťažnos*) ~ (možno|môžete|je možné) ~ (podať|vzniesť|uplatniť)", "(bude|budete|budeš) ~ (niekto)? (doma|zastihnuteľn*)",
+  "(aby|nech|treba|nutné) ~ (bol|bola|niekto|byť) ~ doma", "(buďte|buď) ~ (doma|tam|pripraven*)", "(zabezpečte|zabezpeč|zaistite|zaisti|umožnite) ~ prístup",
+  "musím* ~ (dať|povedať|objednať|potvrdiť|kúpiť|zaplatiť|poslať|vedieť|nahlásiť|odovzdať|rezervovať) ~", "(ak|pokiaľ|keď) ~ (nepríd*|nedoraz*|nezaplat*|neuhrad*|nepošl*|nedostan*|nepodpíš*|neobdrž*)",
+  "(musíte|musíš|je nutné|nutné|treba|je potrebné|potrebné|je nevyhnutné|nevyhnutné|povinní|povinný|povinná|máte povinnosť|ste povinní|vyžaduje*|požadujeme|vyžadovan*|nutná|nevyhnutná|potrebná) ~~ {answered}",
+  "(žiadame|vyzývame|požadujeme|trváme na|žiadam|vyzývam|vyzýva|vyzývajú)", "(ak|pokiaľ|kým|dokiaľ) ~~ {answer}", "v prípade (neuhradenia|nezaplatenia|nesplnenia|nedodania|neposkytnutia|nečinnosti|nedoručenia|neúčasti|nepredloženia)",
+  "(dátum|deň|termín|lehota) (splatnosti|odovzdania|podania|na odpoveď|na vyjadrenie|platby|úhrady|vrátenia|na podanie|na úhradu)", "(splatná|splatné|splatný|splatní|splatnosť*|splatnosti)", "lehot* ~", "(posledný|najneskorší|konečný) (deň|termín|dátum)", "(deadline|uzávierk*)",
+  "(zaplatiť|uhradiť|odpovedať|odovzdať|vrátiť|podať|doložiť|uhraďte|zaplaťte|odpovedzte) (do|najneskôr)", "na úhradu", "máte ~ (hodin*|hodín|dn*|dní|deň|týžd*) ~", "aby ste (predišli|zabránili|sa vyhli|nestratili|neprišli)", "aby si (predišiel|nestratil|neprišiel|nestratila|neprišla)",
+  "(čakáme|očakávame|čakám|očakávam) ~ (odpoveď|vyjadrenie|reakciu|na vás|{yours}|platbu|od vás|na tvoju|od teba|na teba|na potvrdenie|na podpis*)", "(potrebujem|potrebujeme|potreboval by som|potrebovala by som|potrebovali by sme) ~", "(potreboval|potrebovala|potrebovali) by (som|sme)", "by (som|sme) ~ (potreboval|potrebovala|potrebovali)",
+  "(prijať|prijmite|urobiť|urobte|zjednať|zjednajte|vykonajte) ~ (opatreni*|krok*|náprav*)", "(dávame|dáme|poskytujeme|stanovujeme|určujeme) ~ (vám|ti)? ~ (hodin*|dn*|dní|deň|týžd*|mesiac*|čas|lehot*)", "(žiada|žiadajú|vyžaduje|vyžadujú|požaduje|požadujú|chce|čaká) ~ (o|vás|po vás|na vás|na {yours}|od vás|doplneni*|doloženi*|predloženi*)", "je čas ~ {answered}",
+  "(chýba|chýbajú) ~ ({yours}|{thine}|podpis*|doklad*|od vás|údaj*|potvrdeni*|príloh*)", "(dostaviť|odovzdať|doložiť) ~ (do|k|ku|v|na)", "(treba|je nutné|je potrebné|musíte|musíš) ~~ (dostaviť|odovzdať|prísť|byť)", "(zostáva*|ostáva*|zostáva) ~ (na|k|pre) (odpoveď|úhradu|doloženie|vyjadrenie|podanie)",
+  "{closed} , (ak|pokiaľ|kým) ne*", "{locked} , (ak|pokiaľ|kým) ne*", "(potrebuje|potrebujú) ~~ (do|najneskôr|dnes|zajtra|k|ku)", "(účasť|prítomnosť|dochádzka) ~ (povinn*|nutná|potrebná)", "(treba|je nutné|je potrebné|musí|musia) ~~ (prísť|prišiel|prišla|prišli|vyzdvihol|vyzdvihla|vyzdvihnúť|prítomn*|prevziať)", "(zabezpečte|zabezpečiť) ~ (prítomnos*|účas*|prístup*)", "(nebudete|nemôžete) li",
+  "{everyone} ~ (musí|musia|má|majú|povinný|povinní|potrebuje) ~~ {answered}", "(je|sú|bude|budú) ~ {needed}", "{needed} (je|sú|bude)", "(musíte|musíš|treba)", "(kto|ktorí|ak) ~~ {omits}", "(očakáva|predpokladá) sa ~ že", "(od vás|od teba) ~~ ({no_answer}|{arrived})", "({no_answer}|{arrived}) ~ (od vás|od teba|{yours}|{thine})", "({yours}|{thine}) ~ {no_answer}", "bez ~~ (nemôžeme|nemôžem|nemožno|nedá sa|nepôjde|nevieme|nebudeme|nebude)",
+  "(prihlášk*|prihlasovani*|voľb*|hlasovani*|zápis*) ~ (uzatvára*|zatvára*|končí|končia|trvá|trvajú|prijímame)", "(tvoja|vaša) úloha", "(máš|máte) ~ (zmenu|službu|prísť|priniesť|doraziť|odovzdať|urobiť|dodať|nastúpiť)", "povinn* ~ {visit}", "{visit} ~ povinn*", "najneskôr {answered}", "(bude|budú)? ~ považovan* ~ za doručen*", "(držíme|podržíme|rezervujeme|uložen*|vyzdvihnuti*|vyzdvihnúť|vyzdvihnite|prevziať|odložen*) ~ (do|najneskôr)", "(mi|nám) ~ (chýba|chýbajú)", "(chýba|chýbajú) (mi|nám)", "(plynie|začína plynúť|uplynie|uplynutím) ~ lehot*",
+  "(zabezpečte|zabezpečiť|umožnite|umožniť|sprístupnite|sprístupniť) ~ (byt*|pivnic*|vstup*|merač*|vodomer*)", "(musí|musia) ~~ (do|najneskôr)", "(sa (podáva|odovzdáva|hradí|platí)|(podáva|odovzdáva|hradí|platí) sa) ~ (do|najneskôr)", "(prihlášk*|žiados*|návrh*) ~ (prijímame|prijímajú|možno podať|podať|podávajú) ~ do", "(chcem|chceme) ~ (mať|dostať|vidieť|vedieť)", "(stihneš|stihnete|zvládneš|zvládnete) ~~ (do|dorobiť|poslať|pripraviť|dokončiť|to)", "(na vás|na teba) ~ čaká", "(čaká|čakajú) ~ na ~ (schváleni*|podpis*|potvrdeni*|doplneni*|úhradu|zaplateni*|vyzdvihnuti*|prevzati*|vás|teba)", "(bol*) ~ (vám|ti) ~ (pridelen*|zadan*|priraden*)",
+  "bez ~~ (nemôžeme|nemôžem|nemožno|nedá sa|nepôjde|nevieme) ~ (vybaviť|spracovať|pokračovať|odoslať|dokončiť|schváliť|vydať|pustiť)", "(nemôžeme|nemôžem|nemožno|nevieme|neviem) ~ (vybaviť|spracovať|pokračovať|odoslať|dokončiť|schváliť|vydať) ~~ (bez|kým|pretože|lebo)", "(máme|sme|je|bude) (dnes|zajtra) ~ zatvoren*", "(dnes|zajtra) ~ (máme|sme|je|bude|zostáva) zatvoren*", "(zostaňte|zostaň|ostaňte|nechajte|nechaj|ponechajte) ~ doma", "(ste|sú) (povinný|povinná|povinní)", "^ inak ~", ", inak ~ (bude*|budú|budem|sa|vám|ti|vás|ťa|nebude*|prepad*|stra*|príde*|musí*|dôjde|ho|ju|ich|to|nemôž*|nevie*|nestih*|zruš*|zablok*|vypn*|zanik*)", "(v opačnom prípade)", "(ak|keď|pokiaľ) ~ (príde|prídu|dostanem|dostaneme|pošleš|pošlete|dáš|dáte|stihneš|stihnete) ~", "(objednali|objednan*) ~ (vás|na) ~ (vyšetren*|kontrol*|termín|operáci*|zákrok*|ošetren*|odber*)", "(vyšetren*|kontrol*|operáci*|zákrok*|ošetren*) ~ (vás|ste) ~ objednan*", "(posledná možnosť|poslednú možnosť|posledná šanca) ~ (odpovedať|zaplatiť|uhradiť|prihlásiť|podať)", "(vyzdvihn*|prevzi*|prísť|prídite|príď) ~ (dieťa|syna|dcéru)", "(dieťa|syn|dcéra|dcérka) ~ (má|dostal*|teplot*|horúčk*|zranil*|potreb*)", "súhlas* ~ (potrebn*|nutn*|chýba|nevyhnutn*)", "(vráť|vráťte|vrátiť|vrátenie) ~ (do|najneskôr)", "(odo|od) mňa ~ (potrebuj*|chc*|čaká*)",
+]
+request = [
+  "(pošlite|pošli|zašlite|zašli|odpovedzte|odpovedz|napíšte|potvrďte|potvrď|podpíšte|skontrolujte|skontroluj|zavolajte|zavolaj|upresnite|upresni|spresnite|doplňte|doplň|vyplňte|vyplň|odstráňte|odstráň|uhraďte|uhraď|zaplaťte|zaplať|pozrite|pozri|kukni|mrkni|mrknite|oznámte|oznám|povedzte|povedz|dajte|daj|vráťte|vráť|odovzdajte|odovzdaj|schváľte|schváľ|predĺžte|predĺž|aktualizujte|aktualizuj|dobite|opravte|vysvetlite|vysvetli|kontaktujte|kontaktuj|príďte|príď|prídite|vezmi|zober|zoberte|vyzdvihnite|vyzdvihni|prineste|prines|pripravte|priprav|uveďte|uveď|vyberte|poraďte|poraď|pomôžte|pomôž|ukončite|zastavte|nezabudni*|dostavte|nahrajte|nahraj|dokončite|dokonči|zmeňte|overte|zabezpečte|zabezpeč|zariaďte|zariaď|ozvite|ozvi|reagujte|vyjadrite|vykonajte|obnovte|odpíšte|prevezmite|prihláste|prihlás|nahláste|nahlás|objednajte|objednaj)",
+  "(napíš|odpíš|podpíš|vyber|zmeň|over|oprav|obnov|dones|kúp|ulož|sprav|urob) (mi|nám|si|to|ho|ju|ich|prosím|mu|jej|do|kedy|či|a|ten|tú|tie|zmluvu|mlieko|chlieb|keď)", "(prosím|prosíme) (o|vás|ťa)", "(prosím|prosíme|pls|plz)",
+  "(môžete|môžeš|mohol|mohla|mohli|vedeli|vedel|vedela|viete|vieš) ~ (mi|nám|prosím|ma|sa|by|by si|by ste|pozrieť|poslať|zavolať|potvrdiť|prísť|napísať)", "(budem|budeme|bol by som|bola by som|boli by sme) ~ (rád|rada|radi|vďačn*) ~ (za|keď|keby|ak)", "(dajte|daj) ~ vedieť", "(čakám|čakáme) ~ (na)? (odpoveď|teba|vás|{yours}|tvoju|vyjadreni*|správu)", "(chcel|chcela|chceli) (by som|by sme) ~ (vás|ťa|sa|požiadať|opýtať|spýtať)", "(rád|rada|radi) by (som|sme) ~ (vás|ťa|sa|požiadal*|opýtal*|spýtal*|vedel*)",
+  "(čo|ako) (na to)? (myslíte|myslíš|hovoríte|hovoríš|povieš|poviete)", "ako (to)? (vyzerá|dopadlo)", "(nejaké|máte|máš) (novinky|správy)", "(*ujte|*ujte sa|*ajte|*ajte sa)", "(vezmite|nájdi|nájdite|ukáž|ukážte|prejdite|zariaď|prečítaj|prečítajte|vyrieš|vyriešte|uložte|spíš|spíšte|dohodni|dohodnite|preverte|prever|preveďte|preveď|pripojte|pripoj|doneste|pridajte|pridaj|spravte|urobte)",
+  "(kúpte|skopírujte|skopíruj|preinštalujte|zadajte|zadaj)", "(doložte|predložte|sprístupnite|umožnite|priložte|poskytnite|prepošlite|prepošli|vymeňte|pripomeň|pripomeňte|zúčastnite|zapíšte|odneste|odnes|uvoľnite|uprac|upracte|zálohujte|stiahnite|stiahni)", "(nech|aby) ~~ (ozve|ozvú|pošle|pošlú|napíše|napíšu|prinesie|prinesú|potvrdí|prihlási|zaplatí|nahlási|odovzdá|zavolá|vyplní|podpíše|príde|dá vedieť|dajú vedieť)",
+  "(môžete|môžeš) ~ (prísť|vyzdvihnúť|zastaviť|staviť|doniesť|pomôcť|požičať)", "(šlo|nešlo) by ~", "(prosba|prosbu|prosbička|prosbičku)", "(prestaňte|prestaň)", "(odporúčame|odporúčam) ~~ (aktualizovať|zmeniť|skontrolovať|prejsť|zálohovať|overiť|začať|navštíviť|vyhľadať|vymeniť|kontaktovať|objednať|dostaviť|vykonať|obmedziť|vysadiť)", "(hláste|ohláste|preplaťte|splaťte|doplaťte|vybavte|vybav|navrhnite|rozhodnite|požičaj|požičajte|zožeň|zožeňte|prived|privezte)", "(môžeme|mohli by sme|vieme|dá sa) ~ (stretnúť|zavolať|spojiť|telefonovať|presunúť)", "(pomohol|pomohla|pomohli) ~ (by|by si|by ste)",
+  "(mám|máme) ~ (na (teba|vás)|pre (teba|vás)) ~ (prosb*|otázk*)", "bez ({yours}|{thine}) (áno|súhlasu|schválenia|slova|podpisu|rozhodnutia|odpovede|vyjadrenia) ~", "(chce|chcú|chcem|chceme) ~ (od nás|odo mňa|od teba|od vás) ~ (počuť|vedieť|odpoveď|vyjadrenie)", "(čakáme|čakám) (vás|ťa) ~ (dnes|zajtra)", "(chce|chcú) ~ vedieť", "(kedy|či|kde|koľko) ~ (môžeš|môžete|ti|vám|máš|máte|prídeš|prídete|budeš|budete|vyhovuje|sa ti hodí)", "(vyhovuje|vyhovoval*) ~ (vám|ti)", "(hodí|sedí) (sa)? ~ sa (vám|ti)", "(hodí|sedí) sa ~ (vám|ti)", "(čo ty na to|čo vy na to|súhlasíš|súhlasíte)", "(ozvi|ozvite) sa", "zastav* sa",
+  "(*ejte|*ijte|spojte|pripojte|*dte|*tte|*nte|*lte|*rte|*vte|*žte|*bte|*pte|*čte)", "(dal|dala|dali|navrhol|navrhla) by (som|sme) ~", "(navrhujem|navrhujeme)", "je to (pre teba|pre vás) (ok|v poriadku|dobré)",
+]
+now = [
+  "(hneď ako|len čo|akonáhle) (budeš|budete|môžeš|môžete)",
+  "(okamžite|bezodkladne|bezodkladné|neodkladne|ihneď|urýchlene|súrne|súrna|súrny|naliehavé|naliehavo)", "bez zbytočného odkladu", "(čo|čím) (najskôr|skôr)", "čo najrýchlejšie", "hneď", "(prosím|prosíme|pošlite|pošli|odpovedzte|odpíšte|zašlite|potvrďte) ~ obratom", "obratom (odpovedzte|odpíšte|pošlite|pošli|zašlite|potvrďte|zavolajte)"]
+# The words of a loss itself, to see whether they are denied.
+core = ["{locked}", "{lock}", "{locking}", "{closed}", "{close}", "{closing}", "vyprší", "vypršal*", "vyriešen*", "vybaven*", "končí", "skončí", "porušen*", "prepadne", "zanikne", "omeškan*"]
+service = [
+  "{thing}", "bez ~ (upozornenia|oznámenia|varovania)", "({yours}|{thine}) (obchod*|prihláseni*|bot|bota|kancelári*|reklam*|reláci*)", "({yours}|{thine}) {trip}",
+]
+mine = ["({yours}|{thine}) ~ {thing}", "({yours}|{thine}) ~ {trip}"]
+# Things whose blocking, closing or ending is no loss to the reader.
+other = [
+  "pokus*", "útok*", "poruch*", "havári*", "závad*", "odosielateľ*", "obrázk*", "reklam*", "spam*", "upozorneni*", "oznámeni*", "komentár*", "ochran*", "filter", "filtre", "filtra", "hrozb*", "vírus*", "cest*", "ulic*", "diaľnic*", "obchod*", "predajn*", "kancelári*", "poboč*", "knižnic*", "múze*", "reštauráci*", "akcia", "akcie", "akciu", "zľav*", "ponuk*", "kupón*", "kód", "kódu", "odkaz*", "link*", "výpredaj*", "bonus*", "bod*", "reláci*", "pozvánk*", "anket*", "hlasovani*",
+  "tiket*", "ticket*", "požiadavk*", "stretnuti*", "hovor*", "dvere", "okn*", "prihláseni*", "bot", "boti", "košík*", "tovar*", "úloh*", "otázk*", "incident*", "alarm*", "bazén*", "škol*", "kuchyň*", "chyb*", "hláseni*", "prihlasovani*", "sťažnos*", "prípad*", "otvárac*", "zraniteľnos*", "brán*", "garáž*", "udalos*", "menz*", "jedál*", "bufet*", "kaviar*", "bistro", "telocvič*", "posilňov*", "saun*", "ihrisk*", "kin*", "divadl*", "parkovisk*", "recepci*", "učebn*", "súťaž*", "úrad*", "ambulanci*", "ordináci*", "výťah*", "stran*", "starý", "staré", "staršie", "sezón*",
+]
+not_needed = [
+  # To expect something is nothing to do. A short Czech text is read here too.
+  "(očekávejte|čekejte|očakávajte|očakávaj|čakajte|čakaj|počítajte s|počítaj s) ~",
+  "ak ~ (nevyhovuje|nesedí) , (zvoľte|vyberte|zvoľ|vyber)", "(prípadn*) ~ (reklamáci*|sťažnos*|otázk*|pripomienk*) ~~ (podať|uplatniť|zaslať|nahlásiť)", "reklamáci* ~ (môžete|možno|je možné) ~ (podať|uplatniť|zaslať|nahlásiť)", "(oddychujte|oddýchnite|oddýchni)", "(nedoplat*|dlh) (je|bol|už|neevidujeme) (už)? (vyrovnan*|uhraden*|zaplaten*)", "(nedoplat*|dlh) neevidujeme", "(nie je|nie sú) (už|vôbec|teraz|od vás|zatiaľ)? (potrebné|potrebná|potrebný|nutné|nutná|treba|vyžadovan*|nevyhnutné) ~", "(nemusíte|nemusíš|netreba) ~",
+  "(žiadn*|nulov*) (nov*|ďalš*|otvoren*)? (nedoplat*|dlh|dlhy|obmedzeni*|výpadk*|prerušeni*|akci*|penále|pokut*)", "(nemáte|nemáme voči vám|neevidujeme) (u nás|voči nám)? (žiadn*)? (nedoplat*|dlh|dlhy|pokut*|penále|obmedzeni*)", "bez (akýchkoľvek|akéhokoľvek|ďalších)? (nedoplat*|dlhu|dlhov|obmedzeni*|výpadk*|prerušenia|penále|pokut*)", "(neodpovedajte|neodpisujte)", "(platb*|faktúr*|úhrad*) (č ~)? (je|sú|bola|boli|sme|už|máte) (už|dnes|úspešne|v plnej výške)? (uhraden*|zaplaten*|prijali|prijat*|v poriadku)", "ďakuj* ~ za (odpoveď|správu|platbu|úhradu|rýchlu)", "(nikomu|nikdy) ~ (neoznamujte|neposielajte|nehovorte)", "autorské práva vyhradené", "vezmite ~ na vedomie", "prijmite ~ (blahoželan*|ospravedlneni*|poďakovani*|pozvani*|sústras*)",
+  "bez zmeny", "vitajte", "star* (kópi*|záloh*|súbor*) (bol*)? {closed}", "(uvádzajte|uveďte|zachovajte|ponechajte|nemeňte) ~ (číslo tiketu|číslo ticketu|číslo požiadavky|číslo prípadu|predmet správy|predmet)", "(možno|môžete|je možné|môžeš) ~ (zrušiť|stornovať|vypovedať) ~ (zadarmo|zdarma|bezplatne|kedykoľvek)", "(bezplatn*) (storno|zrušeni*)", "storno zdarma", "majte sa", "(užite|užívajte|opatrujte) (si|sa)", "(uschovajte|uchovajte) (si)?", "prosím ~ neodpovedajte", "neodpovedajte ~ prosím", "(otázk*|pripomienk*|podnet*) ~ (smerujte|zasielajte|posielajte|adresujte|riešime|vybavujeme)", "(uvádzajte|uveďte) ~ číslo",
+  "(uzavreti*|uzatvoreni*|uzavrieť|uzavrieme|uzavreli|uzavrel*|uzatvoriť) (tejto|novej|poistnej|kúpnej|nájomnej|pracovnej|novú|kúpnu|nájomnú|poistnú)? zmluv*", "(neplaťte|neplatíte)", "(je|sú|bola|bol|boli) už (uhraden*|zaplaten*)", "(na úhradu|uhradiť|zaplatiť|nedoplatok|doplatok|dobierka|dlžná suma) (zostáva|celkom|je)? 0", "nič ~ (nechýba|nedlhujete|nedlhuješ|nepotrebuj*|nedlžíte)", "bol* ~ {down} ~~ (už funguje|už beží|(znovu|opäť|znova) (dostupn*|funguje|beží|online|v prevádzke)|obnoven*)", "(výpadok|výpadku|poruch*|havári*|závad*|problém*|chyb*) (je|bol|bola|bolo|sa|sme|už)? (už|dnes|úspešne)? (skončil*|vyriešen*|odstránen*|opraven*|odstránili|vyriešili|opravili)", "{thing} ~ (opäť|znovu|znova|zase) (je|sú|plne|normálne|bez problémov)? (dostupn*|funguje|fungujú|beží|bežia|odpovedá|ide|online|v prevádzke)", "bez ~ (chýb|chyby)", "(závad*|poruch*) ~ hláste", "(musíte|musíš) (to|toto)? (vidieť|poznať|počuť|ochutnať|zažiť)", "(nebolo|nebude) (už|vôbec)? (treba|nutné|potrebné)", "v prípade potreby", "{closed} (klientom|klientkou|zákazníkom|zákazníčkou|hosťom|kupujúcim|návštevníkom)", "(ak|pokiaľ) ste (už)? (platbu|faktúru|sumu)? ~ (uhradili|zaplatili|odoslali)",
+  "(vašu|vaša|vašej|tvoju|tvoja) sťažnos*", "(strat*|odcudzen*|krádež*) ~ (alebo|či) ~ zneužit*",
+]
+offer = [
+  "(v prípade|pri) ~ (otázok|otázky|problém*|nejasnost*|ťažkost*)", "(ak|pokiaľ|keby*) ~ (otázk*|problém*|pomoc*|poradiť|nejasnost*|ťažkost*)", "(ak|pokiaľ) ~ (nežiadali|nepožiadali|neregistrovali|neobjednali|nevykonali|nezadali|nevytvorili|nevyžiadali)", "ak ste to neboli vy", "(ignorujte|ignoruj)", "odhl* ~ (odber*|newsletter*|noviniek|správ)", "(neváhajte|nakupujte|nakúpte|využite|poponáhľajte)", "(čítajte|prečítajte|zistite|prezrite) ~ (viac|si|na webe|na blogu)", "(ohodnoťte|zdieľajte|sledujte) ~~ (nás|skúsenos*|páčil*|nákup*|objednávk*|názor*)", "(píšte|volajte|obráťte sa) (nám|na|do)", "(sme|som) ~ k dispozícii", "(kontaktujte|kontaktovať) ~ (infolink*|zákazníck*)",
+  "(ak|v prípade|pri) ~ (strat*|krádež*|odcudzen*) ~ (kart*|mobil*|telefón*|preukaz*)",
+]
+service_question = [
+  "(máte|nejaké|ďalšie)? ~ otázky", "(potrebujete|chcete) ~ (pomoc|pomôcť|poradiť|vedieť viac) ~", "(nechcete|neželáte si) ~", "zabudli ~ heslo", "prečo ~ (dostávate|dostávam) ~", "nezobrazuje sa ~", "neboli ste to vy", "viete že ~", "vedeli ste ~", "(ste|boli ste) spokojn*",
+]
+disclaimer = [
+  # If it is not for you: delete it.
+  "^ ak (správa|e mail)? nie (je|sú) ~ (určen*|pre vás|vám)",
+  "(nie ste|nie je) ~ (príjemc*|adresát*)", "(obdržali|dostali|doručen*) ~~ omylom", "(správa|informácie|mail|email) ~~ dôvern*", "(kopírovani*|rozširovani*|šíreni*|zverejňovani*|neoprávnen* (použiti*|nakladani*|kopírovani*)) ~~ (stíhan*|postihovan*|trestné|zakázan* zákonom|zakázané)", "spotrebiteľ* ~~ (súd*|inšpekci*|riešeni* sporov)", "(všetky|prípadné) spory ~~ súd*", "zapísan* ~~ (súd*|registr*)", "register ~~ súd*", "(obchodn* register|obchodnom registri|oddiel (sro|sa)|vložka (č|číslo))", "(nie je|nepovažuje|nepredstavuje|neslúži) ~~ (uzavreti*|uzatvoreni*) ~ zmluv*",
+]
+advice = [
+  "^ ako (spoznať|rozoznať|odhaliť) ~", "^ ako (sa vyhnúť|predísť|nie|chrániť|ochrániť|obnoviť|zabrániť) ~", "(rady|tip*|spôsob*) (ako|prečo)", "dôvod* prečo by", "(rady|tip*|trikov) ~ (pre|predajc*|majiteľ*|začiatočník*)", "(podvodní*|útočníci) ~ (tvrdia|píšu|hovoria|vyhrážajú|vydávajú|volajú|oznamujú)",
+  "(pozor|pozor si|dajte si pozor|varujeme) ~ (podvodn*|falošn*|podvodník*)", "podvodn* (správ*|e mail*|mail*|sms) ~ ktoré",
+]
+promise = [
+  "(odpovieme|odpovedáme|odpovie|ozveme|ozve|ozvú|vybavíme|vybaví|posúdime|posúdi|spracujeme|spracuje|vrátime|vráti|doručíme|doručí|zašleme|pošleme|pripíšeme|oznámime|preveríme|opravíme|obnovíme|vyriešime|dáme|poskytneme|pripravíme|kontaktujeme|kontaktovať vás|snažíme|budeme vás kontaktovať|budeme vás informovať)", "(dostanete|obdržíte|dozviete|dostaneš) ~", "(bude|budú) ~ (doručen*|odoslan*|spracovan*|pripísan*|vráten*|posúden*|obnoven*|pripraven*|vybaven*|aktivovan*|zaslan*)", "(platí|platný|platná|dostupn*|k dispozícii) ~", "(spravidla|obvykle|zvyčajne|väčšinou|bežne|štandardne) ~ {span}", "(vybaveni*|spracovani*|vyhotoveni*|dodani*|doručeni*|konani*) ~ (trvá|zaberie|potrvá|bude trvať) ~~ {span}", "(môžete|môžeš|možno|je možné|máte právo) ~ {back} ~~ {span}", "{back} ~ (môžete|možno|je možné) ~~ {span}", "(námietk*|reklamáci*) ~ (proti|k|voči) ~ vyúčtovan* ~~ {span}", "(riešime|vybavujeme|reagujeme|doručujeme|dodáme|dodávame|expedujeme|odošleme|vyplatíme|preplatíme)", "(peniaze|sum*|preplat*|balík*|zásielk*) ~ (dorazí|dorazia|uvidíte|prídu|príde)", "(otvorené|otvorená|otvorený|otvorení|otváracie hodiny|úradné hodiny|stránkové hodiny)", "prevádzka ~ (len|iba) ~~ do", "(domén*|hosting*|služb*|licenci*|tarif*|predplatn*) ~ (je|sú|bol*) ~ (predĺžen*|predplaten*) ~ do", "(počas|do) (niekoľkých)? minút",
+  "výpovedn* (lehota|doba) ~ {span}", "(lehota|doba) na (vybavenie|spracovanie) ~ {span}",
+]
+delivery = ["(vráteni*|doručeni*|doprav*|zásielk*|balík*|objednávk*|oprav*|kuriér*|preplat*)"]
+sale = [
+  "(zľav*|akcia|akcie|akciu|akciov*|výpredaj*|kupón*|bonus*|cashback*|darček*|zadarmo|zdarma|súťaž o|súťažte|výhr*|webinár*|nakupujte|nákup*|lacnejšie)", "%", "black friday", "kód* ~ zľava", "(použite|zadajte|uplatnite|využite) ~ (kód*|kupón*)", "(ušetrite|ušetríte)", "(len|iba) dnes",
+]
+answer_mail = [
+  "(odpovedzte|odpovedať|odpoveď|odpoveďou|odpovedajte|reagujte|odpíšte) ~ (na)? ~ (tento|túto|tomto) ~ (e mail|email|mail|správu|správy)", "(odpovedzte|zašlite|oznámte|pošlite|vyjadreni*|odpíšte|stačí) ~ (e mailom|emailom|mailom|odpísať)",
+]
+answer_panel = [
+  "(odpoved*|odpovied*|vyjadr*|zašlite|vyplňte|reagujte|podajte|nahrajte) ~~ (prostredníctvom|cez|v|vo|na|pomocou) ~ {form}", "(prostredníctvom|cez|využite|vyplňte|použite|pomocou) ~ {form}",
+]
+see_file = [
+  "v ~ (prílohe|prílohách|priložen*)", "(viď|viz|pozri|otvorte|otvor|pozrite si|nájdete v|prečítajte si) ~ (príloh*|priložen*)", "(prikladám|prikladáme|priložil*|priložen*|zasielam ~ v prílohe|pripájam|posielam ~ v prílohe)",
+]
+points_elsewhere = [
+  "(nov*|neprečítan*) ~ (správ*|dokument*|oznámeni*|list*|odpoveď|výpis*|rozhodnuti*) ~~ (v|vo|na|do) ~ (sekci*|panel*|účt*|portál*|zón*|schránk*|aplikáci*|profil*|bankovníctv*|bankingu|administráci*)", "(v|vo|na|do) ~ (sekci*|panel*|účt*|portál*|zón*|schránk*|aplikáci*|profil*|bankovníctv*|bankingu|administráci*) ~~ (nov*|neprečítan*|dodan*|doručen*|uložen*) ~ (správ*|dokument*|oznámeni*|odpoveď|výpis*|rozhodnuti*)", "(prihláste|prihlásiť|prihlás) ~~ (prečítajte|zobraziť|prečítať|prečítali|zobrazili|stiahnuť|zobrazte|stiahnite)", "elektronick* schránk* ~ (dodan*|doručen*|uložen*)",
+]
+ended = [
+  "{case} ~~ (uzavret*|uzatvoren*|vyriešen*|vybaven*|ukončen*|zatvoren*)", "(uzavreli|uzavrieme|uzavrieť|uzatvorili|vyriešili|uzavret*|uzatvoren*|vyriešen*|zatvárame|uzatvárame) ~ {case}", "{case} ~~ (uzavrie|uzavrel*|uzatvára|uzatvorí|uzavrú|vyriešil*|vybavil*|zatvorí)", "(označili|označen*) ~ {case} ~ (vyriešen*|vybaven*|uzavret*)",
+]
+greeting = ["^ (dobrý deň|dobré ráno|dobrý večer|dobré popoludnie|ahoj|ahojte|čau|čaute|zdravím*|vážen*|milá|milý|milí|servus|nazdar)"]
+farewell = ["(s pozdravom|s priateľským pozdravom|s úctou|pekný deň|pekný zvyšok dňa|majte sa|maj sa|pozdravujem|srdečne|s pozdravmi|zatiaľ|pa)"]
+courtesy = [
+  "(prajeme|želáme|prajem|želám) (vám)?", "(bola|bolo|bol) ~ (užitočn*|nápomocn*)", "(ďakujeme|ďakujem|vďaka|dik|díky) (vám|pekne|ti|veľmi)? (za ({yours}|{thine})? (trpezlivosť|pochopenie|spoluprácu|správu|dôveru|pomoc|odpoveď|informáciu|informácie|hlásenie|záujem|čas|súčinnosť|priazeň)?)?", "(pekný|krásny|príjemný) (deň|večer|víkend|týždeň)", "(radi|rád|rada) (sme|som)? (pomohli|pomohol|pomohla|pomôžeme)", "(sme radi|teší nás) že ~ (pomôcť|pomohli)", "dúfame že ~ (pomohli|vyriešen*|spokojn*)", "(problém|ťažkosti|záležitosť|porucha|otázka) ~ (vyriešen*|vybaven*|odstránen*|opraven*|zodpovedan*)", "(odpovedzte|odpoveďou|odpovedať|napíšte) ~~ (otvor*|obnov*)", "(znovu|opätovne)? otvoriť ~ {case}",
+  "{thing} ~ (obnoven*|odblokovan*|znovu (dostupn*|funguje|online|beží)|opäť (dostupn*|funguje|online|beží)|aktivovan*)", "(odblokovali|obnovili|zapli) (sme)? ~ {thing}", "(ohľadom|týkajúc* sa) {thing}", "({yours})? tím (podpory|technickej podpory)?", "(technick*|zákazníck*)? podpor*", "na (vašu|vaše) (žiadosť|želanie)", "podľa (dohody|vašej žiadosti|vášho želania)", "(ohodnoťte|hodnoteni*) ~ (podpor*|odpoveď|služb*|prác*)", "(úspešne|dnes|dobrá správa)", "(táto správa|tento e mail) ~ automaticky",
+]
+as_asked = [
+  "(na vašu žiadosť|na vlastnú žiadosť|na vaše želanie|podľa vášho želania|podľa vašej žiadosti|ako ste si želali|ako ste žiadali|ako ste požiadali) ~ ({closed}|zrušili|ukončili|zmazali|vymazali)", "({closed}|zrušili|ukončili|zmazali|vymazali) ~ (na vašu žiadosť|na vaše želanie|podľa vášho želania|podľa vašej žiadosti)", "(potvrdzujeme|potvrdeni*) ~ {closing}",
+]
+renews_itself = ["(automaticky) ~~ (predĺži|predĺžia|predĺžime|predlžuje|predĺžen*|obnoví|obnovia|obnovíme|obnovuje|obnoven*)", "(predĺži|predĺžime|obnoví|obnovíme|predlžuje|obnovuje) ~ automaticky", "sa ~ automaticky ~ (predĺži|obnoví|predlžuje|obnovuje)"]
+no_action = ["(nemusíte|nemusíš) ~ (nič|nijako) ~ (robiť|riešiť|podnikať)", "nič (nemusíte|nemusíš) ~ (robiť|riešiť|podnikať)", "(nie je|nie sú) ~ (potrebné|potrebný|potrebná|potrebn*|nutn*|treba) ~ (nič|žiadn*|zásah*|akci*)", "žiadn* ~ (akci*|zásah|kroky) ~ (nie je|nie sú) ~", "z vašej strany ~ (nie je|nie sú) ~ (potrebn*|nutn*|treba)"]
+# Beside one of the user's own servers these words are a loss.
+locked = ["{locked}", "{lock}"]
+in_quote = ["(odpoved*|odpovied*|komentár*|reakci*|poznámk*) ~ (nižšie|červen*|modr*|zelen*|tučn*|farebn*|v texte|medzi riadkami|vnútri)", "(viď|viz|kukni|pozri*) ~ (nižšie|červen*|v texte|medzi riadkami)", "(červenou|modrou|zelenou) (v|nižšie)"]
+condition = ["ak", "pokiaľ", "bude", "budú", "až", "môže", "môžu", "uzavrieme", "uzavrieť", "byť", "zatvárame", "nútení", "keby", "uzavrie", "uzatvára", "uzatvorí", "kým", "keď"]
+receipt = [
+  "(prijali|prijat*|obdržali|obdržan*|zaevidovali|zaevidovan*|zaregistrovali|zaregistrovan*|dostali|vytvoren*|založen*|založili) ~~ ({yours})? ~ {case}", "(prijali|obdržali|dostali|doručen*) ~ ({yours}) ~ (správu|mail|e mail|email|otázku|žiadosť)", "{case} ~~ (prijat*|prijali|obdržali|zaevidovan*|zaregistrovan*|vytvoren*|založen*)", "({yours}) ~ (správa|správu|e mail|email|mail) ~ (bola|bol|sme)? ~ (prijat*|prijali|obdržali|doručen*)", "ďakujeme ~ za (správu|vašu správu|kontaktovanie|otázku|vašu otázku|vašu žiadosť|zaslanie|váš e mail)", "potvrdenie prijatia",
+]
+receipt_promise = ["(ozveme|ozve|ozvú|odpovieme|odpovie|vybavíme|posúdime|spracujeme|budeme vás kontaktovať|vrátime sa)", "automatick* ~ (odpoveď|správa|správu|e mail|email|oznámenie|potvrdenie)", "(správa|e mail|email) ~ (vygenerovan*|odoslan*|vytvoren*) automaticky", "číslo ~ {case}", "(čo najskôr|v najbližšom čase|čoskoro|obratom)"]
+automatic_note = ["(toto|táto|tento|ide o) ~ automatick* ~ (odpoveď|odpovede|správa|správu)", "odpoveď ~ (vygenerovan*|odoslan*) automaticky"]
+automatic_reply = ["automatick* odpove*", "automatické odpovede", "odpoveď ~ (vygenerovan*|odoslan*) automaticky"]
+absence = [
+  "(mám|čerpám|na) ~ dovolenk*", "mimo (kancelárie|kanceláriu|pracoviska|pracovisko)", "(nie som|nebudem|nebudeme) ~ (v kancelárii|prítomn*|k dispozícii|v práci|zastihnuteľn*)", "(neprítomn*|neprítomnos*)", "(na pn|na pnke|na materskej|na rodičovskej|služobnej ceste|práceneschopn*)", "už ~ nepracuj*", "obmedzen* prístup ~ (mail*|e mail*|pošt*)", "po (návrate|mojom návrate)", "keď sa vrátim", "(vrátim sa|budem späť|späť v kancelárii)",
+]
+case_label = ["{case} (č|číslo|id|no|nr)?", "(číslo|evidenčné číslo|značka|spisová značka) ~ {case}", "(spisov* značk*|sp zn|číslo konania|číslo spisu)"]
+reply_prefix = ["re", "odp"]
+within = [
+  "(pobeží|beží|pobežia|bude bežať|bude fungovať|funguje|pôjde|vydrží|platí|bude platiť|zostane) (ešte|už len|už iba|len|iba|ešte asi)",
+  "do", "do (najbližších|nasledujúcich|ďalších|maximálne|piatich)?", "počas", "v lehote (do)?", "v priebehu", "za", "najneskôr do", "(máte|máš|zostáva|zostávajú|ostáva|ostávajú|zostávajúcich|dávame vám) ~ (len|iba|ešte|celkom|už len)?", "v ~ (najbližších|nasledujúcich|budúcich)", "o", "po uplynutí", "lehota (je|na vyjadrenie|na odpoveď)?", "v rozmedzí", "maximálne do", "v termíne do", "lehote",
+]
+left = ["na (odpoveď|úhradu|zaplatenie|doloženie|vyjadrenie|podanie)", "od (doručenia|obdržania|prevzatia|dátumu|dňa|vystavenia)"]
+by = [
+  "do", "najneskôr do", "najneskôr", "najneskôr dňa", "najneskôr v", "termín", "splatn* (faktúry|platby|zálohy|sumy|poistného|nájomného)? (je|do|dňa|ku dňu|najneskôr)?", "splatnosť (do|dňa|je)?", "dátum splatnosti", "deň splatnosti", "termín odovzdania", "deadline", "posledný deň (je)?", "lehota do", "termín (do|je)", "na", "najneskôr {answered}", "splatného", "splatnou", "uzávierka (je)?", "termín (úhrady|platby|splatnosti)", "úhrada do", "do dňa", "k",
+]
+ends = [
+  "(v|vo)? (pondelok|utorok|stredu|štvrtok|piatok|sobotu|nedeľu) (,)? (dňa)?",
+  "(nájom|nájmu|zmluvu|zmluva|službu|služba|účet|byt) (vám|ti)? po", "(skúsime|pokúsime|zopakujeme|strhneme|stiahneme) (to|ju|ich|ho|úhradu|platbu)? (znova|znovu|opäť|opakovane)",
+  "od", "pred", "k", "ku", "počnúc", "dňom", "ku dňu", "s účinnosťou od", "od dňa", "končí", "vyprší", "skončí", "dňa"]
+called_off = [
+  "od (rána|dnešného rána|dnes rána)",
+  "k dnešnému dňu",
+  "{trip} ~~ (sa nekoná|sa neuskutoční|je zrušen*|bol* zrušen*|odpadá|sa presúva|presunut*)",
+]
+today = ["dnes", "ešte dnes", "dneska", "dnešného dňa", "dnešný deň", "dnešného večera", "dnes večer"]
+tomorrow = ["zajtra", "zajtrajška", "zajtrajšok", "zajtrajšieho dňa", "zajtrajší deň"]
+after_tomorrow = ["pozajtra", "pozajtrajška"]
+day_end = ["konca (dňa|pracovného dňa|pracovnej doby|pracovného času|dneška|dnešného dňa)", "(do|o) polnoci"]
+week_end = ["(konca|koncom) (tohto|tohoto|pracovného)? týždňa"]
+month_end = ["(konca|koncom|konci) (tohto|tohoto)? mesiaca"]
+year_end = ["(konca|koncom|konci) (tohto|tohoto)? roka", "(konca|koncom) roku"]
+
+# Single words from here on.
+[tokens]
+counted = [
+  "súbor*", "riadok", "riadk*", "správ", "správy", "mail*", "záznam*", "log*", "snímk*",
+]
+numbering = ["č", "číslo", "id"]
+half_to = ["pol"]
+hours = [
+  "jednej", "druhej", "tretej", "štvrtej", "piatej", "šiestej", "siedmej", "ôsmej", "deviatej",
+  "desiatej", "jedenástej", "dvanástej",
+]
+no = [
+  "ne", "nie", "nebude", "nebudú", "nebol", "nebola", "nebolo", "neboli", "nemôže", "nemôžu", "nikdy", "bez", "žiadne", "žiadny", "žiadna", "žiadnu", "nemá", "nemajú", "nesmie", "nedôjde", "nehrozí", "nebudeme", "nebudete",
+]
+helper = [
+  "je", "sú", "som", "sme", "bude", "budú", "bol", "bola", "bolo", "boli", "byť", "môže", "môžu", "ešte", "zatiaľ", "automaticky", "dočasne", "k", "ku", "sa", "vám", "už", "nijako", "celkom", "treba", "potrebné",
+]
+small = [
+  "my", "vy", "náš", "naša", "naše", "naši", "váš*", "nám", "vás", "sme", "ste", "a", "i", "aj", "ale", "tak", "teraz", "už", "s", "so", "si", "ako", "číslo", "stav", "tento", "táto", "toto", "v", "vo", "na", "dňa", "nami",
+]
+purpose = ["aby", "nech"]
+next = ["budúc*", "ďalš*", "najbližš*"]
+this = ["tento", "túto", "tohto", "tejto", "najbližš*", "v", "vo", "dňa", "najneskôr"]
+into = ["do", "na", "z", "zo", "k", "ku", "od", "v", "vo", "pre"]
+cause = ["kvôli", "po", "dôvodu", "vplyvom", "následkom", "za", "pre"]
+ago = ["pred", "späť", "dozadu"]
+at = ["o", "do", "od", "pred", "v"]
+end = ["konca", "koncom", "konci", "koniec"]
+minute = ["minút*", "min"]
+hour = ["hodin*", "hodín", "hod", "h"]
+day = ["deň", "dňa", "dni", "dňoch"]
+week = ["týždeň", "týždň*"]
+month = ["mesiac*"]
+working = ["pracovn*", "prac", "bankov*"]
+filler = ["kalendárn*", "celých", "nasledujúc*", "budúc*", "ďalš*", "najbližš*"]
+weekdays = [
+  "pondelok|pondelk*", "utorok|utork*", "streda|stredy|stredu|stredou|strede|stredajš*", "štvrtok|štvrtk*", "piatok|piatk*", "sobot*", "nedeľ*",
+]
+months = [
+  "január*|jan", "február*|feb", "marec|marca|marcu|marcom|marci|mar", "apríl*|apr", "máj|mája|máju|májom|máji", "jún|júna|júnu|júnom|júni", "júl|júla|júlu|júlom|júli", "august*|aug", "septemb*|sep|sept", "októb*|okt", "novemb*|nov", "decemb*|dec",
+]
+ordinal = ["ho", "ty"]
+numbers = [
+  "jeden|jedného|jednu|jednej|jedna|jedným", "dva|dvoch|dve|dvoma", "tri|troch", "štyri|štyroch", "päť|piatich", "šesť|šiestich", "sedem|siedmich", "osem|ôsmich", "deväť|deviatich", "desať|desiatich",
+]
+loose = ["za", "o"]
+year = ["roku", "r", "roka"]
+more_numbers = { 12 = "dvanás*", 14 = "štrnás*", 15 = "pätnás*", 20 = "dvadsa*", 24 = "dvadsaťštyri", 30 = "tridsa*", 48 = "štyridsaťosem", 60 = "šesťdesiat*", 90 = "deväťdesiat*" }
+noon = ["obeda", "poludnia", "poludním", "obed"]
+before_noon = ["ráno", "doobeda", "dopoludnia"]
+after_noon = ["poobede", "popoludní", "večer"]
+not_by = ["na"]
+price = ["za", "po"]
+leads_to_day = ["do"]
+alarm = ["kritick*", "chyba", "výpadok", "alarm", "problém", "varovanie", "porucha"]
+abbreviations = [
+  "dr", "mgr", "ing", "prof", "bc", "judr", "mudr", "phdr", "doc", "č", "čl", "ods", "písm", "ul", "nám", "cca", "tj", "t.j", "tzn", "napr", "resp", "tel", "s.r.o", "a.s", "r.č", "zb", "z.z", "sp", "zn", "min", "hod", "atď", "p", "sv", "nr", "max", "tzv",
+]

@@ -90,6 +90,8 @@ pub(super) enum Said {
 pub(super) struct Line {
     pub who: String,
     pub title: String,
+    /// What a guess is about, in the words of the mail.
+    pub sentence: Option<String>,
     pub account: Option<AccountId>,
     pub case: Option<Box<Case>>,
 }
@@ -109,7 +111,7 @@ pub(super) struct NotRead {
 }
 
 /// What a digest speaks of.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub(super) struct Counts {
     pub needs_me: u64,
     pub unclear: u64,
@@ -119,6 +121,10 @@ pub(super) struct Counts {
     pub not_answered: u64,
     /// Mail that its server will delete soon.
     pub vanishing: u64,
+    /// The first lines of Unclear, by name.
+    pub named: Vec<Line>,
+    /// So many mails of Unclear are not among them.
+    pub unnamed: u64,
 }
 
 /// How an alert ended without being told, or after it.

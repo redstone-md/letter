@@ -115,6 +115,7 @@ pub fn seen(number: u32, at: DateTime<Utc>) -> Observation {
         is_infrastructure: false,
         names_mine: false,
         prints: Vec::new(),
+        figures: Vec::new(),
         written_to: Vec::new(),
     }
 }
@@ -125,7 +126,7 @@ pub fn print(text: &str) -> TextPrint {
         key: TextKey(text.into()),
         party: host(),
         subject_mask: "Attack on #".into(),
-        sender_name: "host nord".into(),
+        sender_name: Some("host nord".into()),
         repeated: vec![(7, 3)],
         alone: vec![(7, 8)],
         sentences: vec![u64::MAX, 7],
@@ -135,6 +136,7 @@ pub fn print(text: &str) -> TextPrint {
         picture_sizes: Vec::new(),
         units: Vec::new(),
         asking: Vec::new(),
+        addresses: Vec::new(),
         is_complete: true,
     }
 }

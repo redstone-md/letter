@@ -13,6 +13,7 @@ use super::{
 };
 use crate::shared::{
     palette::Palette,
+    phrase::colon,
     plural::plural,
     ui::{Button, TypeScale, dp},
 };
@@ -136,7 +137,7 @@ impl CommandField {
                 let label = chip_label(chip, self.session.read(cx));
                 let words = t!("command.without_finds", chip = label).into_owned();
                 let count = plural("command.mails", obstacle.found_without);
-                let label = format!("{}: {count}", t!("command.without", chip = label));
+                let label = colon(t!("command.without", chip = label), count);
                 let rest = without(text, at.clone());
                 notes.push(line(words).child(button("obstacle", label, rest)));
             }

@@ -54,11 +54,12 @@ impl Session {
         }
     }
 
-    pub fn choose_language(&mut self, language: &str, cx: &mut Context<Self>) {
+    /// Without a language, that of the system.
+    pub fn choose_language(&mut self, language: Option<&str>, cx: &mut Context<Self>) {
         self.change_settings(cx, |settings| {
-            settings.appearance.language = Some(language.to_owned());
+            settings.appearance.language = language.map(str::to_owned);
         });
-        set_language(Some(language));
+        set_language(language);
         cx.refresh_windows();
     }
 }

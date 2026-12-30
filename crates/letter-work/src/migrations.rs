@@ -11,6 +11,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/003_drafts.sql"),
     include_str!("../migrations/004_jobs_and_quiet.sql"),
     include_str!("../migrations/005_writing_and_people.sql"),
+    include_str!("../migrations/006_figures.sql"),
 ];
 
 /// The layout a program knows and the way to it.

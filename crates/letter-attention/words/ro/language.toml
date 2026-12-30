@@ -1,0 +1,74 @@
+# Romanian: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Romanian"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# Every letter outside a to z, small.
+letters = "ăâîșțşţ"
+# As they stand in a date. Two notices are compared without them.
+months = ["ianuarie", "februarie", "martie", "aprilie", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"]
+weekdays = ["marți", "miercuri", "joi", "vineri", "sâmbătă", "duminică"]
+# The most frequent words of the language, the most frequent first.
+common = [
+  "să", "a", "de", "nu", "este", "în", "o", "am", "la", "că", "și", "un", "pe", "cu", "mai", "ce",
+  "sunt", "pentru", "se", "din", "el", "asta", "fost", "mi", "e", "ai", "te", "mă", "care", "lui",
+  "au", "s", "i", "ea", "trebuie", "fi", "ei", "ar", "foarte", "va", "are", "l", "ca", "meu",
+  "când", "era", "mult", "ne", "pot", "mea", "spus", "acest", "dacă", "îmi", "eu", "voi",
+  "această", "place", "poate", "cred", "bine", "face", "făcut", "așa", "cum", "ești", "ți",
+  "aici", "vă", "dar", "noi", "m", "timp", "acum", "mine", "unde", "îi", "vreau", "decât", "într",
+  "nevoie", "mare", "ceva", "prea", "fac", "poți", "cine", "cel", "trebui", "multe", "rog",
+  "știu", "vrea", "spune", "cât", "le", "aș", "atât", "tine", "putea", "încă", "niciodată",
+  "despre", "fie", "ta", "doar", "facă", "al", "tu", "după", "nimic", "chiar", "fără", "ani",
+  "sau", "toate", "nici", "n", "văzut", "pare", "tot", "îl", "ceea", "avut", "zi", "acasă", "bun",
+  "îți", "lor", "tău", "cineva", "trei", "timpul", "nimeni", "știe", "fiecare", "bună", "avea",
+  "ați", "până", "toți", "mâine", "dat", "vrei", "două", "nou", "oameni", "faci", "avem",
+  "aceasta", "există", "cea", "astăzi", "toată", "suntem", "acesta", "venit", "acolo", "își",
+  "viața", "mulți", "înainte", "dintre", "lucru", "școală", "dumneavoastră", "loc", "lumea",
+  "noastră", "deja", "sa", "vor", "mele", "ieri", "copiii", "știi", "putut", "prin", "oamenii",
+  "bani", "mereu", "totul", "puțin", "merg", "început", "merge", "rău", "întotdeauna", "carte",
+  "aceste", "vom", "singur", "său", "casă", "cartea", "mașina", "vei", "cele", "luat", "limba"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = [
+  "contul", "factura", "facturi", "plată", "plata", "comanda", "contract", "contractul", "livrare",
+  "programare", "programarea", "blocat", "suspendat", "suspendare", "reziliat", "reziliere", "scadență",
+  "scadentă", "scadent", "reamintire", "confirmare", "confirmați", "abonament", "abonamentul", "închis",
+  "închidere", "șters", "anulat", "anulare", "expiră", "expirat", "restanță", "restante", "neachitată",
+  "neplătită", "somație", "înștiințare", "notificare", "amendă", "rezervare", "colet", "coletul",
+  "ședință", "ședința", "cerere", "cererea", "documente", "chirie", "chiria", "întreținere", "polița",
+  "rata", "oferta", "urgent", "întrerupere", "curent", "eșuat", "respinsă", "respins", "avertisment",
+  "securitate", "autentificare", "parola", "serviciul", "domeniul", "răspuns", "decizie", "salariu",
+  "concediu", "întâlnire", "bilet", "zbor",
+]
+# What an answer consists of that says no more than yes, thanks or see you.
+answers = [
+  "ok", "okay", "da", "nu", "bine", "mersi", "mulțumesc", "mulțumim", "mult", "frumos", "perfect", "super", "sigur",
+  "desigur", "gata", "făcut", "am", "înțeles", "primit", "confirm", "confirmat", "exact", "așa", "rămâne", "e", "în",
+  "regulă", "salut", "bună", "ziua", "seara", "pa", "pe", "mâine", "curând", "ne", "vedem", "auzim", "și", "eu",
+  "tu", "vă", "îți", "la", "fel", "cu", "drag", "plăcere", "zi", "weekend", "plăcut", "o", "foarte", "stimă",
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["răsp"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["secundă", "secunde"]
+minute = ["min", "minut", "minute"]
+hour = ["h", "oră", "ore"]
+day = ["zi", "zile"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+pickup = ["easybox*", "punct de ridicare", "locker*"]
+code = ["codul", "cod"]
+sign_in = [
+  "verificare", "securitate", "acces", "confirmare", "autentificare", "unic", "conectare",
+  "validare",
+]
+password = ["parola", "parolă", "parole"]
+your = ["dumneavoastră", "tău"]
+is = ["este", "e"]
+other = [
+  "poștal", "promo*", "reducere", "cupon", "articol", "produs*", "comandă", "eroare", "țară",
+  "bancă", "bare", "fiscal", "penal", "civil", "interfon", "poartă", "cutie",
+]

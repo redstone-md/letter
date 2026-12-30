@@ -18,6 +18,7 @@ use crate::{
     ports::{history::History, ledger::Ledger},
 };
 
+mod reach;
 mod texts;
 
 /// Messages of a thread that are looked at, the newest first.
@@ -41,6 +42,8 @@ pub(crate) struct Decisions {
     /// About everything from the address, the newsletter or, for bulk mail, the
     /// domain.
     pub sender: Option<Decision>,
+    /// The mail says what the sender had not written when that was decided.
+    pub is_beyond_sender: bool,
     pub marks_organisation: bool,
     /// What approved texts say about this one.
     pub approved: Approved,
@@ -82,6 +85,9 @@ impl Decisions {
         }
         found.read_texts(evidence, facts, history, habit, ledger, approvals)?;
         found.read_senders(evidence, facts, ledger)?;
+        if let Some(decision) = &found.sender {
+            found.is_beyond_sender = reach::is_beyond(decision, evidence, facts, habit, history)?;
+        }
         found.follow_later_agreement();
         Ok(found)
     }
@@ -170,6 +176,12 @@ impl Decisions {
             is_general,
         });
         Ok(())
+    }
+
+    /// "Stay visible" for a sender whose mail says something new.
+    pub fn is_outgrown(&self) -> bool {
+        let stays = |decision: &Decision| decision.content.act == Act::StayVisible;
+        self.is_beyond_sender && self.text.is_none() && self.sender.as_ref().is_some_and(stays)
     }
 
     /// Whether the user settled what happens to this text. "Stay visible" for

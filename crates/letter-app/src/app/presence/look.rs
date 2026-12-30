@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
     Alert, AlertBook, AlertCause, AlertSort, Case, CaseId, CaseState, KeptCopies, Ledger,
-    MessageKey, OrganisationId, Party, Place, one_time_code,
+    MessageKey, OrganisationId, Party, Place, ReasonValue, Rule, one_time_code, read_records,
 };
 use letter_mail::{MailError, MailStore, MessageId, MessageSummary};
 use letter_settings::NotificationSettings;
@@ -55,6 +55,8 @@ pub(super) struct Letter {
     pub subject: String,
     pub place: Place,
     pub code: Option<String>,
+    /// The sentence that a guess rests on.
+    pub sentence: Option<String>,
     pub arrived_at: Option<DateTime<Utc>>,
 }
 
@@ -96,6 +98,10 @@ impl Look {
                     who: message.from.display_name().to_owned(),
                     code: match alert.request.cause {
                         AlertCause::Code => code_of(store, message.id),
+                        _ => None,
+                    },
+                    sentence: match alert.request.cause {
+                        AlertCause::Guess => sentence_of(store, message.id),
                         _ => None,
                     },
                     arrived_at: message.arrival.at.filter(|_| !message.arrival.is_uncertain),
@@ -195,8 +201,10 @@ impl Look {
     /// The user may move what Letter collects to the digest; what is lost
     /// within the day still rings.
     pub fn sort_of(&self, alert: &Alert) -> AlertSort {
-        let is_lowered = matches!(&alert.request.party, Party::Organisation(id)
-            if self.glance.settings.digest_only.contains(id.as_str()));
+        let settings = &self.glance.settings;
+        let is_lowered = (alert.request.cause == AlertCause::Guess && !settings.tells_guesses)
+            || matches!(&alert.request.party, Party::Organisation(id)
+                if settings.digest_only.contains(id.as_str()));
         match alert.request.sort {
             AlertSort::Collected if is_lowered => AlertSort::Digest,
             sort => sort,
@@ -222,6 +230,19 @@ fn code_of(store: &MailStore, id: MessageId) -> Option<String> {
         .ok()?;
     let text = format!("{}\n{}", message.subject, message.body);
     one_time_code(&text).map(str::to_owned)
+}
+
+/// What the small reader stopped at.
+fn sentence_of(store: &MailStore, id: MessageId) -> Option<String> {
+    let mut facts = store
+        .facts_of(&[id])
+        .inspect_err(|error| tracing::warn!(%error, "the reasons of a guess cannot be read"))
+        .ok()?;
+    let reasons = read_records(&facts.remove(&id)?).reasons;
+    reasons.into_iter().find_map(|reason| match reason.value {
+        ReasonValue::Quote(words) if reason.rule == Rule::SecondOpinion => Some(words),
+        _ => None,
+    })
 }
 
 fn asks(place: Place) -> bool {

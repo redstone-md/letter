@@ -6,7 +6,7 @@ mod language_support;
 use std::collections::BTreeSet;
 
 use chrono::{DateTime, Utc};
-use language_support::{corpus::labels, deadlines, local, plain, read};
+use language_support::{corpus::labels, deadlines, local, monday, plain, read};
 use letter_attention::What;
 
 const LOSSES: [&str; 7] = [
@@ -142,4 +142,29 @@ fn how_a_bill_was_paid_is_no_demand() {
     assert_eq!(demands("Your order was paid with PayPal."), 0);
     assert_eq!(demands("It must be paid by card within 5 days."), 1);
     assert_eq!(demands("Paid by Friday, please."), 1);
+}
+
+const TROUBLE: &str = "Hi Viktor,\n\nour checkout has been failing since this morning, \
+    customers see an error 500 when they pay. We are losing orders.";
+
+/// "It" stands before the day on which something ends in Maltese, and such a
+/// day was over at its first hour.
+#[test]
+fn a_request_for_today_has_the_rest_of_the_day() {
+    for (text, end) in [
+        ("Please send it today.", "2026-12-29T00:00"),
+        ("Can you look at it today?", "2026-12-29T00:00"),
+    ] {
+        let facts = read(plain("Shop", &format!("{TROUBLE}\n\n{text}")));
+        let found = deadlines(&facts);
+        assert_eq!(found.len(), 1, "{text}: {facts:#?}");
+        let left = local(end) - found[0].at.expect("a moment");
+        assert!((0..=60).contains(&left.num_seconds()), "{text}: {found:#?}");
+    }
+    let evening = read(plain(
+        "Shop",
+        &format!("{TROUBLE}\n\nCan you fix it tonight?"),
+    ));
+    let at = deadlines(&evening)[0].at.expect("a moment");
+    assert!(at > monday() && at < local("2026-12-29T06:00"));
 }

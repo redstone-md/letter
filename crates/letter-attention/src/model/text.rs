@@ -23,13 +23,16 @@ pub struct TextPrint {
     pub party: Party,
     pub subject_mask: String,
     /// The masked name beside the address of the sender. It is not part of the
-    /// key.
-    pub sender_name: String,
+    /// key. `None` in a print that was stored before Letter kept names: such a
+    /// one proves nothing about the name of a later mail.
+    #[serde(default)]
+    pub sender_name: Option<String>,
     /// Hashes of the masked sentences, in order, each once.
     #[serde(default, skip_serializing_if = "Vec::is_empty", with = "packed")]
     pub sentences: Vec<u64>,
     /// Those that the text has more than once, with their number, in order.
     /// They are not part of the key.
+    #[serde(default)]
     pub repeated: Vec<(u64, u32)>,
     /// The hash of a short sentence carries the ones before it. Here stands
     /// after it the hash of the sentence alone. They are not part of the match.
@@ -57,6 +60,10 @@ pub struct TextPrint {
     /// was not found again counts as `u32::MAX`.
     #[serde(default)]
     pub asking: Vec<u32>,
+    /// Digests of the mail addresses and bank accounts in it that belong to
+    /// somebody else. Only of confirmed mail.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub addresses: Vec<u32>,
     /// Only a complete text may ever match a decision.
     #[serde(default, skip_serializing_if = "Not::not")]
     pub is_complete: bool,

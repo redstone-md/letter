@@ -143,7 +143,7 @@ fn new_text(context: &Context, hits: &mut Hits) {
         .decisions
         .is_decided(is_person && !context.is_desk(), context.is_important());
     let is_receipt = context.facts.answers.is_some() && context.is_worded_receipt();
-    if !context.matters() || is_decided || is_receipt {
+    if !context.matters() || is_decided || is_receipt || context.reports_an_end() {
         return;
     }
     let value = match context.seen_before {

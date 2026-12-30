@@ -142,8 +142,8 @@ fn a_changed_notice_stays_visible() {
     let filler = [NO_ACTION; 260].join("\n\n");
     let foreign = Mail::plain(
         1,
-        "Panasz a szerverrel kapcsolatban 192.0.2.1",
-        "Kerjuk, valaszoljon 24 oran belul.",
+        "Keluhan tentang server 192.0.2.1",
+        "Mohon jawab dalam waktu 24 jam.",
     );
     let whole = Notice::default().text();
     check(

@@ -1,0 +1,83 @@
+# Bosnian: how Letter recognises the language. The pack itself is `words.toml`
+# beside this file. The notation is explained in `words/README.md`.
+name = "Bosnian"
+# full: may let mail pass as ordinary. partial: may only raise mail.
+trust = "partial"
+# No statistics tell these apart, so their packs always run together.
+twins = ["hr", "sr"]
+# As they stand in a date; masked when two notices are compared.
+months = [
+  "januar", "januara", "januaru", "februar", "februara", "februaru", "mart", "marta", "martu",
+  "april", "aprila", "aprilu", "maj", "maja", "maju", "juni", "juna", "junu", "juli", "jula",
+  "julu", "august", "augusta", "augustu", "avgust", "avgusta", "septembar", "septembra",
+  "septembru", "oktobar", "oktobra", "oktobru", "novembar", "novembra", "novembru", "decembar",
+  "decembra", "decembru",
+]
+weekdays = [
+  "ponedjeljak", "ponedjeljka", "utorak", "utorka", "srijeda", "srijede", "srijedu", "četvrtak",
+  "četvrtka", "petak", "petka", "subota", "subote", "subotu", "nedjelja", "nedjelje", "nedjelju",
+]
+# Every letter outside a to z, small.
+letters = "čćđšž"
+# The most frequent words of the language, the most frequent first.
+common = [
+  "je", "da", "u", "se", "sam", "ne", "na", "li", "to", "su", "i", "ja", "mi", "nije", "smo",
+  "kako", "ona", "od", "ti", "ovo", "gdje", "mogu", "nisam", "si", "za", "šta", "bio", "on",
+  "što", "želim", "moj", "sutra", "moja", "ste", "ima", "ali", "sada", "još", "kao", "rekao",
+  "koliko", "s", "bila", "tamo", "te", "o", "ću", "ga", "vas", "biti", "ko", "možeš", "vrlo",
+  "bi", "dan", "sa", "ovaj", "će", "molim", "ova", "ljudi", "ići", "vrijeme", "idemo", "samo",
+  "mislim", "iz", "imam", "taj", "sve", "idem", "dobro", "žena", "doći", "me", "njegov", "bilo",
+  "nema", "grad", "kući", "knjigu", "već", "hvala", "danas", "koja", "nego", "godine", "znao",
+  "juče", "treba", "radi", "engleski", "reći", "uvijek", "vi", "sviđa", "zar", "kada", "a",
+  "tvoja", "nas", "više", "znam", "ako", "knjiga", "mu", "dugo", "možete", "jede", "pomoći",
+  "kad", "ljubav", "školu", "mačka", "jako", "ovdje", "moje", "sretan", "do", "govorim", "želi",
+  "možemo", "nešto", "moram", "imao", "tebe", "moju", "sok", "kupio", "dvije", "njegova",
+  "vremena", "nemam", "nikada", "ćemo", "ništa", "ključ", "zove", "kaže", "napraviti", "želiš",
+  "pivo", "bih", "vidim", "može", "tako", "mogao", "niko", "posao", "malo", "živim", "dijete",
+  "pismo", "vole", "nam", "vaš", "oni", "kruh", "svoje", "znaš", "problem", "volim", "govori",
+  "neki", "ovu", "tu", "riječ", "dobiti", "odmah", "kod", "išao", "način", "pod", "kuću",
+  "ananasa", "ju", "odgovor", "počeo", "dobra", "najbolje", "zaista", "novac", "svi", "koju",
+  "imamo", "šest", "bit", "onda", "djecu", "imaš", "uopće", "dala", "puno", "pitao", "cijeli",
+  "otac", "zašto", "god", "vode", "prijatelj"
+]
+# What the subject of a short mail consists of, where no common word stands.
+mail = [
+  "račun", "računa", "računi", "računu", "plaćanje", "plaćanja", "uplata", "uplate", "uplatu",
+  "dug", "duga", "dugovanje", "dugovanja", "iznos", "ugovor", "ugovora", "termin", "termina",
+  "otkaz", "raskid", "potvrda", "potvrdu", "opomena", "opomenu", "podsjetnik", "obavijest", "rok",
+  "roka", "dostava", "isporuka", "pošiljka", "pošiljku", "paket", "prijava", "prijave", "zahtjev",
+  "zahtjeva", "ponuda", "ponudu", "dokument", "dokumenti", "dokumentacija", "prilog", "prilogu",
+  "lozinka", "lozinku", "nalog", "korisnik", "korisnika", "pretplata", "članarina", "blokiran",
+  "blokirana", "obustavljen", "isključen", "isključenje", "zatvoren", "istekao", "istekla",
+  "ističe", "neuspješno", "neuspješna", "neplaćen", "serveru", "server", "domena", "greška",
+  "poziv", "pozivnica", "molba", "upit", "odgovor", "hitno", "poštovani", "poštovana", "poštovanje",
+  "pozdrav", "narudžba", "narudžbe", "izbrisan", "obrisan", "dospijeće", "kirija", "konkurs",
+  "povrat", "pasoš", "rješenje", "žalba", "saglasnost", "obavještenje",
+]
+# What people answer in a word or two.
+answers = [
+  "ok", "okej", "da", "ne", "hvala", "puno", "mnogo", "lijepa", "lijepo", "vam", "ti", "može",
+  "važi", "vrijedi", "dogovoreno", "u", "redu", "super", "odlično", "savršeno", "naravno",
+  "svakako", "jasno", "razumijem", "primljeno", "potvrđujem", "slažem", "se", "bok", "zdravo",
+  "ćao", "pozdrav", "pozdravi", "vidimo", "čujemo", "molim", "nema", "na", "čemu", "javim", "javit",
+  "ću", "riješeno", "gotovo", "dobro", "sve",
+]
+# What mail programs put before the subject of an answer or a forwarded mail.
+prefixes = ["odg", "proslj"]
+
+# Every form behind a number; "1 minute" and "9 minutes" are one wording.
+[units]
+second = ["sekunda", "sekundu", "sekunde", "sekundi"]
+minute = ["min", "minuta", "minutu", "minute", "minuti"]
+hour = ["h", "sat", "sata", "sati"]
+day = ["dan", "dana"]
+
+# How a one-time code is named; `*` is any ending.
+[code]
+pickup = ["paketomat*"]
+code = ["kod"]
+sign_in = ["jednokratn*", "potvrd*", "sigurnosn*", "prijav*", "provjer*", "pristup*"]
+password = ["lozink*", "šifr*"]
+your = ["vaš", "tvoj"]
+is = ["je", "glasi"]
+other = ["poštansk*", "popust*", "proizvod*", "narudžb*", "greš*", "promo*", "porezn*"]

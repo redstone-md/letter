@@ -5,6 +5,7 @@ use gpui::{
 
 use crate::shared::{
     palette::Palette,
+    phrase::colon,
     plural::grouped,
     ui::{IconName, Tooltip, TypeScale, dp, icon, inner_ring},
 };
@@ -149,9 +150,9 @@ impl RenderOnce for NavRow {
         let spoken: SharedString = match &self.trailing {
             Trailing::Nothing => name.clone(),
             Trailing::Waiting(count) | Trailing::Count(count) => {
-                format!("{name}: {}", grouped(*count)).into()
+                colon(&name, grouped(*count)).into()
             }
-            Trailing::Lost(text) => format!("{name}: {text}").into(),
+            Trailing::Lost(text) => colon(&name, text).into(),
         };
         let indent = match kind {
             RowKind::View => 10.,

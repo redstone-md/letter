@@ -6,7 +6,7 @@ use letter_core::SourceRange;
 
 use super::words::StateWords;
 use crate::{
-    domain::demand::{Matcher, Span, Text, Zone},
+    domain::demand::{Phrases, Span, Text, Zone},
     model::incident::{ServiceState, Topic},
 };
 
@@ -184,12 +184,12 @@ impl<'a> Reader<'a> {
         (troubles, is_denied)
     }
 
-    fn find(&self, list: &Matcher) -> Vec<Span> {
+    fn find(&self, list: &Phrases) -> Vec<Span> {
         self.words.all(list, self.text, self.range.clone())
     }
 
     /// The first word of a list, except for "On 3 May the attack ended."
-    fn first(&self, list: &Matcher) -> Option<usize> {
+    fn first(&self, list: &Phrases) -> Option<usize> {
         let found = self.find(list).into_iter();
         found
             .filter(|word| !self.is_beside_number(*word))

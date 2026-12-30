@@ -3,13 +3,14 @@
 
 use std::{
     collections::{BTreeSet, HashMap},
+    env, fs,
     sync::Arc,
 };
 
 use chrono::{DateTime, Utc};
 use letter_attention::{
     AlertBook, AlertState, CaseChange, CaseState, Evidence, Facts, History, Ledger, MessageKey,
-    Place, Placement, SenderCheck, Triage, WordRules,
+    Place, Placement, SenderCheck, SmallReader, Triage, WordRules,
 };
 use letter_work::WorkStore;
 
@@ -17,6 +18,19 @@ use super::{Fault, board::Board, letter::Letter, post::Post, voice};
 
 /// Judging a mail may touch others; the program stops after as many rounds.
 const MOST_ROUNDS: usize = 50;
+
+/// The second reader when `LETTER_READER` names its numbers, or is `own` for
+/// those of the program.
+fn reader() -> Result<Option<Arc<SmallReader>>, Fault> {
+    let Some(name) = env::var_os("LETTER_READER") else {
+        return Ok(None);
+    };
+    Ok(Some(Arc::new(if name == "own" {
+        SmallReader::new()
+    } else {
+        SmallReader::from_bytes(fs::read(name)?.leak())?
+    })))
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Origin {
@@ -68,8 +82,12 @@ impl Desk {
         for account in post.accounts() {
             work.set_read_back_to(&account, read_back_to)?;
         }
+        let mut triage = Triage::new(words, senders, work.clone(), work.clone());
+        if let Some(reader) = reader()? {
+            triage = triage.with_second_opinion(reader);
+        }
         Ok(Self {
-            triage: Triage::new(words, senders, work.clone(), work.clone()),
+            triage,
             work,
             mails: Vec::new(),
             board: Board::default(),

@@ -11,8 +11,9 @@ use crate::{
 
 /// A button for every action of every enabled module.
 pub fn module_actions(session: &Entity<Session>, cx: &App) -> Vec<Button> {
-    let modules = &session.read(cx).services.modules;
-    modules
+    let services = &session.read(cx).services;
+    let modules = &services.modules;
+    services
         .manifests()
         .into_iter()
         .filter(|manifest| modules.is_enabled(&manifest.id))

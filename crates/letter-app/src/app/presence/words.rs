@@ -17,6 +17,7 @@ use crate::{
     shared::{
         dates::DateLabel,
         due::span,
+        phrase::colon,
         plural::{grouped, plural},
     },
 };
@@ -131,24 +132,16 @@ impl Words {
                 };
                 let copies = (*count > 1).then(|| plural("alert.copies", u64::from(*count)));
                 let account = self.account_of(line);
-                let parts = [non_empty(&line.who), account, copies, age(*since)];
+                let parts = [who_and_why(line), account, copies, age(*since)];
                 (title, joined(parts))
             }
             Said::Code { who } => (t!("alert.code").into_owned(), who.clone()),
             Said::Several { lines, since } => {
-                let mut rows: Vec<_> = lines
-                    .iter()
-                    .take(LINES)
-                    .map(|line| self.row(line))
-                    .collect();
-                if lines.len() > LINES {
-                    let more = grouped((lines.len() - LINES) as u64);
-                    rows.push(t!("alert.more", count = more).into_owned());
-                }
-                (several(lines.len(), *since), rows.join("\n"))
+                let left = lines.len().saturating_sub(LINES) as u64;
+                (several(lines, *since), self.rows(lines, left))
             }
             Said::NotRead(accounts) => not_read(accounts),
-            Said::Digest(counts) => (digest(counts), String::new()),
+            Said::Digest(counts) => (digest(counts), self.rows(&counts.named, counts.unnamed)),
         }
     }
 
@@ -160,7 +153,7 @@ impl Words {
             Said::Case { .. } => plural("alert.cases", 1),
             Said::Mail { .. } => t!("alert.mail").into_owned(),
             Said::Code { .. } => t!("alert.code").into_owned(),
-            Said::Several { lines, .. } => several(lines.len(), None),
+            Said::Several { lines, .. } => several(lines, None),
             Said::NotRead(accounts) => plural("tray.not_read", accounts.len() as u64),
             Said::Digest(counts) => digest(counts),
         };
@@ -173,10 +166,17 @@ impl Words {
         (title, age(since).unwrap_or_default())
     }
 
+    /// Some lines by name, and the number of those that are `left`.
+    fn rows(&self, lines: &[Line], left: u64) -> String {
+        let rows = lines.iter().take(LINES).map(|line| self.row(line));
+        let more = (left > 0).then(|| t!("alert.more", count = grouped(left)).into_owned());
+        rows.chain(more).collect::<Vec<_>>().join("\n")
+    }
+
     fn row(&self, line: &Line) -> String {
         let time = line.case.as_ref().and_then(|case| self.time_left(case));
         let title = with_time(&line.title, time);
-        joined([non_empty(&title), non_empty(&line.who)])
+        joined([non_empty(&title), who_and_why(line)])
     }
 
     fn account_of(&self, line: &Line) -> Option<String> {
@@ -208,14 +208,21 @@ impl Words {
 
 fn with_time(title: &str, time: Option<String>) -> String {
     match time {
-        Some(time) if !title.is_empty() => format!("{title}: {time}"),
+        Some(time) if !title.is_empty() => colon(title, time),
         Some(time) => time,
         None => title.to_owned(),
     }
 }
 
-fn several(count: usize, since: Option<DateTime<Utc>>) -> String {
-    let title = plural("alert.several", count as u64);
+/// Without a case it is not certain that any of them needs the user.
+fn several(lines: &[Line], since: Option<DateTime<Utc>>) -> String {
+    let is_certain = lines.iter().any(|line| line.case.is_some());
+    let key = if is_certain {
+        "alert.several"
+    } else {
+        "alert.mails"
+    };
+    let title = plural(key, lines.len() as u64);
     match age(since) {
         Some(age) => format!("{title}, {age}"),
         None => title,
@@ -273,6 +280,14 @@ fn clipped(text: &str, length: usize) -> String {
     match text.char_indices().nth(length) {
         Some((end, _)) => format!("{}…", &text[..end]),
         None => text.to_owned(),
+    }
+}
+
+/// Behind a guess stands only a sentence, so the user reads it and judges.
+fn who_and_why(line: &Line) -> Option<String> {
+    match &line.sentence {
+        Some(words) => Some(t!("alert.guess", who = line.who, words = words).into_owned()),
+        None => non_empty(&line.who),
     }
 }
 

@@ -28,6 +28,7 @@ mod lines;
 mod people;
 mod quiet_reach;
 mod quieting;
+mod second_reader;
 mod signatures;
 mod stalled;
 mod start_date;
@@ -180,6 +181,28 @@ impl Bench {
             .insert_message(&account, folder, &message.expect("a mail"), state);
         self.store.move_message(id, folder).expect("moved");
         copy.expect("stored").expect("a copy")
+    }
+
+    /// The user wrote to somebody, which makes them known.
+    fn write_to(&self, address: &str, ago: TimeDelta) {
+        let raw = format!(
+            "From: {ME}\r\nTo: {address}\r\nDate: {}\r\nMessage-ID: <{}@me.example>\r\n\
+             Subject: Your tent\r\n\r\nYour tent is still here.\r\n",
+            (Utc::now() - ago).to_rfc2822(),
+            ago.num_seconds(),
+        );
+        let sent = MimeParser.parse(raw.as_bytes(), None, ReadStage::Complete);
+        let account = AccountId::from_address(ME);
+        let folder = self.store.folder_with_role(&account, FolderRole::Sent);
+        let folder = folder.expect("a folder").id;
+        let state = MessageState {
+            uid: Some(u32::try_from(ago.num_seconds()).expect("a number")),
+            seen: true,
+            ..MessageState::default()
+        };
+        let sent = sent.expect("a mail");
+        let stored = self.store.insert_message(&account, folder, &sent, state);
+        stored.expect("stored");
     }
 
     fn key(&self, id: MessageId) -> MessageKey {

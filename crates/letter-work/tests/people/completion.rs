@@ -35,6 +35,21 @@ fn addresses_come_in_the_order_of_real_use() {
     assert_eq!(first[0].address.name, "Jan Late");
 }
 
+/// The search for mail and the completion know the same spellings.
+#[test]
+fn a_name_is_found_however_its_letters_are_typed() {
+    for (name, typed) in [
+        ("Ħamrun Borg", "hamrun"),
+        ("Дар’я П’ятак", "пятак"),
+        ("Дар’я П’ятак", "даря"),
+        ("Ґанна Лис", "ганна"),
+    ] {
+        let letters = Letters::new();
+        letters.to(&format!("{name} <one@mill.example>"), 1);
+        assert_eq!(letters.offered(typed), ["one@mill.example"], "{typed}");
+    }
+}
+
 #[test]
 fn every_word_begins_the_name_or_the_address() {
     let letters = Letters::new();

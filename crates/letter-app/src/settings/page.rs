@@ -2,7 +2,10 @@ use gpui::{AnyView, Context, Div, Entity, ScrollAnchor, ScrollHandle, Window, di
 use letter_settings::Settings;
 use rust_i18n::t;
 
-use super::{notifications::NotificationSection, row::row, start_date::StartDateRow};
+use super::{
+    about::AboutSection, deciding::how_letter_decides, notifications::NotificationSection,
+    row::row, start_date::StartDateRow,
+};
 use crate::{
     areas,
     session::{Page, Session},
@@ -17,6 +20,9 @@ pub struct SettingsPage {
     pub(super) ai_url: Entity<TextField>,
     pub(super) ai_model: Entity<TextField>,
     pub(super) ai_key: Entity<TextField>,
+    about: Entity<AboutSection>,
+    /// Whether the list of languages is open.
+    pub(super) lists_languages: bool,
     notifications: Entity<NotificationSection>,
     start_date: Entity<StartDateRow>,
     of_areas: Vec<AnyView>,
@@ -39,11 +45,13 @@ impl SettingsPage {
             scroll,
             of_areas: of_areas.collect(),
             start_date: cx.new(|cx| StartDateRow::new(session.clone(), cx)),
+            about: cx.new(|_| AboutSection::new()),
             notifications: cx.new(|cx| NotificationSection::new(session.clone(), cx)),
             session,
-            ai_url: cx.new(|cx| TextField::new(t!("ai.base_url"), cx).with_text(&options.base_url)),
-            ai_model: cx.new(|cx| TextField::new(t!("ai.model"), cx).with_text(&options.model)),
-            ai_key: cx.new(|cx| TextField::new(t!("ai.key"), cx).masked()),
+            lists_languages: false,
+            ai_url: cx.new(|cx| TextField::new("ai.base_url", cx).with_text(&options.base_url)),
+            ai_model: cx.new(|cx| TextField::new("ai.model", cx).with_text(&options.model)),
+            ai_key: cx.new(|cx| TextField::new("ai.key", cx).masked()),
         }
     }
 
@@ -125,6 +133,7 @@ impl Render for SettingsPage {
                     .gap(dp(32.))
                     .child(self.appearance(cx))
                     .child(self.mail(cx))
+                    .child(how_letter_decides(cx))
                     .children(self.of_areas.clone())
                     .child(
                         div()
@@ -133,7 +142,8 @@ impl Render for SettingsPage {
                             .child(self.notifications.clone()),
                     )
                     .child(self.accounts(cx))
-                    .child(self.modules(cx)),
+                    .child(self.modules(cx))
+                    .child(self.about.clone()),
             );
         div()
             .size_full()

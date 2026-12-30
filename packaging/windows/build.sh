@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds letter-windows-x64.zip on Linux. It needs the Rust target
-# x86_64-pc-windows-gnu, mingw-w64, nasm, wine (64 bit), curl, unzip and zip.
+# x86_64-pc-windows-gnu, mingw-w64, binutils, nasm, wine (64 bit), curl, unzip and zip.
 # Usage: packaging/windows/build.sh [folder for the zip]
 set -euo pipefail
 
@@ -43,11 +43,30 @@ mkdir -p "$shaders"
 cp "$work"/*.cso "$shaders"
 # Panics name source files; nobody has to know where this machine keeps them.
 registry=${CARGO_HOME:-$HOME/.cargo}
-export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$registry=cargo --remap-path-prefix=$root=letter"
+# Of two prefixes that fit the last one counts, and the target may lie in the
+# root.
+remap="--remap-path-prefix=$registry=cargo --remap-path-prefix=$root=letter"
+export RUSTFLAGS="${RUSTFLAGS:-} $remap --remap-path-prefix=$target=target"
 GPUI_SHADERS_DIR=$shaders cargo build --release --locked --target "$triple" -p letter-app
 
 mkdir "$work/letter"
 cp "$target/$triple/release/letter.exe" "$target/$triple/release/letter-cli.exe" "$work/letter"
+for program in "$work/letter"/*.exe; do
+    # C code and build scripts can name a folder too, so the result is checked.
+    if strings -n 6 "$program" | grep -F -e "$target" -e "$root" -e "$HOME/" -e /tmp/; then
+        echo "$(basename "$program") names folders of this machine" >&2
+        exit 1
+    fi
+done
 cp "$here/README.txt" "$work/letter/README.txt"
+# Whoever made a part of Letter asks that the notice goes with every copy. The
+# settings show the same files.
+notices=$work/letter/licences
+app=$root/crates/letter-app/assets
+mkdir "$notices"
+cp "$root/crates/letter-attention/tools/second_opinion/LICENSES.md" "$notices/small-reader.txt"
+cp "$app/fonts/OFL.txt" "$notices/onest-font.txt"
+cp "$app/icons/LICENSE" "$notices/lucide-icons.txt"
+cp "$app/licences/libraries.txt" "$app/licences/compilers.txt" "$notices"
 (cd "$work" && rm -f "$out/letter-windows-x64.zip" && zip -qr9 "$out/letter-windows-x64.zip" letter)
 (cd "$out" && sha256sum letter-windows-x64.zip | tee letter-windows-x64.zip.sha256)

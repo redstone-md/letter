@@ -7,6 +7,7 @@ pub mod figures;
 pub mod keys;
 pub mod motion;
 pub mod palette;
+pub mod phrase;
 pub mod plural;
 pub mod ui;
 pub mod zone;

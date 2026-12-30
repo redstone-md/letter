@@ -115,3 +115,40 @@ fn a_silenced_person_still_reaches_me_with_a_question() {
     assert_eq!(world.deliver(&asks).place, Place::NeedsMe);
     assert_eq!(world.case_of(&asks).state, CaseState::NeedsMe);
 }
+
+/// The user saw statements, not that the account is closed.
+#[test]
+fn a_decision_about_a_sender_does_not_cover_what_he_never_wrote() {
+    const BANK: &str = "noreply@bank.example";
+    let usual = "Ihr Auszug ist da.\nDie Belege liegen im Archiv.";
+    let place_of = |text: &str| {
+        let world = World::new();
+        world.knows(BANK, Standing::Proven, KNOWN);
+        world.deliver(&Mail::new(BANK, hour(0), "Nachricht", usual));
+        world.decide(hour(1), Act::StayVisible, Target::Sender(BANK.into()));
+        let mail = Mail::new(BANK, hour(700), "Nachricht", text);
+        world.deliver(&mail).place
+    };
+    assert_eq!(place_of(usual), Place::Ordinary);
+    let news = format!("{usual}\nIhr Konto besteht nur noch bis Mai.");
+    assert_eq!(place_of(&news), Place::Unclear);
+}
+
+/// The same where every word is understood, once the words tell of a loss.
+#[test]
+fn a_newsletter_the_user_wants_to_see_still_warns() {
+    const CLUB: &str = "news@club.example";
+    let place_of = |news: &str| {
+        let world = World::new();
+        world.knows(CLUB, Standing::Proven, KNOWN);
+        let issue = |at: i64, news: &str| {
+            let text = format!("Dear members of the club.\n{news}\nSee you in the hall.");
+            Mail::new(CLUB, hour(at), "Club news", &text).bulk()
+        };
+        world.deliver(&issue(0, "The choir sang."));
+        world.decide(hour(1), Act::StayVisible, Target::Sender(CLUB.into()));
+        world.deliver(&issue(200, news)).place
+    };
+    assert_eq!(place_of("The cooks baked."), Place::Ordinary);
+    assert_eq!(place_of("Membership will be suspended."), Place::Unclear);
+}

@@ -15,17 +15,23 @@ use crate::{
     model::{
         approval::Approval,
         deadline::{Deadline, DeadlineBasis},
+        decision::Act,
         evidence::Evidence,
         facts::Facts,
         finding::{AutomaticAnswer, Finding, Loss, What},
         parties::{Organisation, OwnObject, Party},
-        reason::{Reason, ReasonValue, Rule},
+        reason::Rule,
     },
     ports::{history::History, ledger::Ledger},
 };
 
+mod compared;
+mod ends;
 mod quoting;
 mod sender;
+mod words;
+
+pub(crate) use words::fact;
 
 /// Under this many days read back, new texts are folded into one line.
 const LONG_HISTORY_DAYS: i64 = 90;
@@ -41,6 +47,8 @@ pub(crate) struct Context<'a> {
     /// The moment the message is judged from.
     pub at: DateTime<Utc>,
     pub organisation: Option<Organisation>,
+    /// The words of the mail may say that nothing is to be done.
+    pub is_understood: bool,
     pub decisions: Decisions,
     pub case: Option<Joined>,
     /// The user put mail of this thread away until an answer comes.
@@ -54,6 +62,10 @@ pub(crate) struct Context<'a> {
     pub known_pattern: Option<Pattern>,
     /// Whether the sender usually writes like this.
     pub manner: Manner,
+    pub habit: Habit,
+    /// A value unlike all that the sender wrote in its place before, with the
+    /// rule that found it.
+    pub unusual: Option<(Rule, SourceRange)>,
 }
 
 impl<'a> Context<'a> {
@@ -81,12 +93,15 @@ impl<'a> Context<'a> {
             _ => true,
         };
         let habit = Habit::of(evidence, facts, history)?;
+        let decisions = Decisions::gather(evidence, facts, history, &habit, ledger, approvals)?;
+        let kept = decisions.lowering();
+        let kept = kept.filter(|decision| decision.content.act == Act::StayVisible);
         Ok(Self {
             evidence,
             facts,
             at,
+            is_understood: facts.text.language.is_some(),
             organisation,
-            decisions: Decisions::gather(evidence, facts, history, &habit, ledger, approvals)?,
             case: Joined::find(evidence, facts, ledger)?,
             is_awaited: super::decisions::is_awaited(evidence, ledger)?,
             seen_before,
@@ -94,6 +109,9 @@ impl<'a> Context<'a> {
             is_history_short,
             known_pattern: newsletter::known_pattern(evidence, facts, &habit),
             manner: habit.manner(facts),
+            unusual: compared::unusual(evidence, facts, history, &habit, kept.is_some())?,
+            decisions,
+            habit,
         })
     }
 
@@ -177,7 +195,13 @@ impl<'a> Context<'a> {
     /// The sender wrote all of this often before, but for names and values, and
     /// what it asks for stands in the part that never changes.
     pub fn repeats_itself(&self) -> bool {
-        self.manner == Manner::Usual { asks_anew: false }
+        matches!(
+            self.manner,
+            Manner::Usual {
+                asks_anew: false,
+                ..
+            }
+        )
     }
 
     /// The sender wrote such a text often before. What it asks for may be new.
@@ -269,13 +293,4 @@ pub(crate) fn is_ending(facts: &Facts, loss: Loss, source: SourceRange) -> bool 
                 && finding.source.start < source.end
                 && source.start < finding.source.end
         })
-}
-
-/// A reason that does not stand in the mail.
-pub(crate) fn fact(rule: Rule, value: ReasonValue) -> Reason {
-    Reason {
-        rule,
-        value,
-        source: None,
-    }
 }

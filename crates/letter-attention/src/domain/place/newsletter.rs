@@ -43,6 +43,14 @@ pub(crate) fn is_news(facts: &Facts, manner: Manner) -> bool {
     facts.kind == MailKind::Newsletter && manner == Manner::Surprising
 }
 
+/// The same in a language whose words may not judge alone. Without the second
+/// reader nobody can tell such news from the next issue.
+pub(super) fn is_unread_news(context: &Context) -> bool {
+    !context.is_understood
+        && context.losses().next().is_none()
+        && goes_to_many(context.evidence, context.facts)
+}
+
 /// It bears the marks of a newsletter and speaks like one.
 pub(super) fn goes_to_many(evidence: &Evidence, facts: &Facts) -> bool {
     is_marked(evidence)
@@ -63,8 +71,7 @@ pub(super) fn is_marked(evidence: &Evidence) -> bool {
 /// must be understood and ask for nothing, or it must look like the earlier
 /// ones, which always invite to something.
 pub(super) fn needs_no_look(context: &Context) -> bool {
-    let is_understood = context.facts.text.language.is_some();
-    (is_one(context) && is_understood && context.repeats_itself())
+    (is_one(context) && context.is_understood && context.repeats_itself())
         || is_plain(context, Pattern::SameWords)
 }
 
@@ -76,7 +83,7 @@ pub(crate) fn asks_for_nothing(context: &Context) -> bool {
 
 /// `least` is what counts as the frame of earlier issues.
 fn is_plain(context: &Context, least: Pattern) -> bool {
-    if !is_one(context) || context.facts.text.language.is_none() {
+    if !is_one(context) || !context.is_understood {
         return false;
     }
     let has = |is_one: fn(&What) -> bool| context.counted().any(|found| is_one(&found.what));
@@ -105,6 +112,12 @@ pub(crate) fn ends_something(context: &Context) -> bool {
         && context.deadlines().any(|(deadline, _)| {
             deadline.basis == DeadlineBasis::Ends && names_address(&deadline.quote.text)
         })
+}
+
+/// Whether mail to many speaks of a loss. An offer always ends soon.
+pub(super) fn warns(context: &Context) -> bool {
+    let is_offer = matches!(context.facts.kind, MailKind::Advert | MailKind::Social);
+    !is_offer && context.losses().any(|(loss, _)| loss != Loss::Expires)
 }
 
 /// The first words for which a newsletter is not simply ordinary.

@@ -54,8 +54,10 @@ fn an_answer_says_what_was_not_searched() {
         date.is_some_and(|date| (date - days_ago(days)).abs() < TimeDelta::minutes(1))
     };
     assert_eq!(reach.account, archive.account);
-    assert_eq!((reach.missing, reach.only_headers, reach.cut), (7, 2, 1));
-    assert!(near(reach.texts_since, 50) && near(reach.oldest, 90));
+    assert_eq!((reach.missing, reach.cut), (7, 1));
+    assert_eq!(reach.only_headers, [(FolderRole::Inbox, 2)]);
+    // The one of 70 days ago has a part of its text.
+    assert!(reach.texts_since.is_none() && near(reach.oldest, 90));
     assert!(near(reach.compared_at, 2) && !reach.is_complete());
 
     let all = archive.find("text").reach;
@@ -63,6 +65,26 @@ fn an_answer_says_what_was_not_searched() {
     // Its server was never asked, so nobody knows what is missing.
     assert_eq!((all[1].texts_since, all[1].compared_at), (None, None));
     assert!(!all[1].is_complete());
+}
+
+/// Sent mail without its text must not make the texts of the inbox unknown.
+#[test]
+fn a_date_parts_the_texts_only_where_nothing_older_has_one() {
+    let archive = Archive::new();
+    archive.add(&mail("New", 1, "Text"));
+    archive.add_to(FolderRole::Inbox, &mail("Older", 60, ""), headers_only());
+    let since = |archive: &Archive| {
+        let reach = archive.find("new").reach.remove(0);
+        (reach.texts_since.is_some(), reach.only_headers)
+    };
+    assert_eq!(since(&archive), (true, vec![(FolderRole::Inbox, 1)]));
+
+    for days in [2, 3] {
+        archive.add_to(FolderRole::Sent, &mail("Mine", days, ""), headers_only());
+    }
+    archive.add(&mail("Old", 30, "Text"));
+    let folders = vec![(FolderRole::Sent, 2), (FolderRole::Inbox, 1)];
+    assert_eq!(since(&archive), (false, folders));
 }
 
 #[test]

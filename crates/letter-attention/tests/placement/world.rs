@@ -5,8 +5,8 @@ use letter_attention::{
     Act, AnswerWay, AutomaticAnswer, Case, CaseState, ClosedBy, Deadline, DeadlineBasis, DecidedBy,
     Evidence, Facts, Finding, History, Language, LanguageRules, Ledger, Loss, NewDecision,
     ObjectKind, Organisation, OrganisationId, OwnObject, Party, Placement, PortError, Proof, Quote,
-    Reason, ReasonValue, Relation, Rule, SenderFacts, SenderRules, Standing, Target, TextFacts,
-    TextKey, Triage, What,
+    Reason, ReasonValue, Relation, Rule, SecondOpinion, SenderFacts, SenderRules, Standing, Target,
+    TextFacts, TextKey, Triage, What,
 };
 use letter_core::{SectionKind, SourceRange, TextPart};
 
@@ -143,7 +143,8 @@ impl LanguageRules for Words {
             .any(|it| text.contains(it));
         TextFacts {
             language: (!is_foreign).then_some(Language::English),
-            is_foreign,
+            nearly: is_foreign.then_some(Language::German),
+            is_foreign: false,
             findings,
             automatic: match content.auto_submitted.as_deref() {
                 Some("auto-replied") if text.contains("away") => Some(AutomaticAnswer::Absence),
@@ -217,6 +218,11 @@ impl World {
         world.add_provider("host-nord.example");
         world.book.save_own_object(&web_1()).expect("saved");
         world
+    }
+
+    pub fn with_reader(mut self, reader: impl SecondOpinion + 'static) -> Self {
+        self.triage = self.triage.with_second_opinion(Arc::new(reader));
+        self
     }
 
     pub fn knows(&self, address: &str, standing: Standing, relation: Relation) {

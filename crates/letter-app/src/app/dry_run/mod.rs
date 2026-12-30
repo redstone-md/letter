@@ -12,6 +12,7 @@ use anyhow::{Context, bail};
 use clap::Args;
 use letter_accounts::{Account, AccountRepository, KeyringSecretStore, SplitSecretStore};
 use letter_core::{AppPaths, TomlFile};
+use letter_language::Language;
 use letter_settings::Settings;
 use rust_i18n::t;
 use tokio::{runtime::Builder, task::JoinHandle};
@@ -24,6 +25,7 @@ use self::{
     scratch::Scratch,
 };
 use super::{launch::set_language, services::BLOCKING_THREADS};
+use crate::shared::plural::grouped;
 
 mod engine;
 mod findings;
@@ -58,17 +60,25 @@ pub struct Options {
         value_parser = clap::value_parser!(u64).range(1..=1440))]
     minutes: u64,
     /// The language of the report. Without it, that of Letter.
-    #[arg(long, value_parser = ["en", "ru"])]
-    language: Option<String>,
+    #[arg(long, value_name = "LANGUAGE", value_parser = spoken)]
+    language: Option<Language>,
     /// Do not open the report in the browser.
     #[arg(long)]
     no_open: bool,
 }
 
+pub fn spoken(tag: &str) -> Result<Language, String> {
+    let known = Language::from_tag(tag).filter(|language| language.has_texts());
+    known.ok_or_else(|| {
+        let tags = Language::offered().into_iter().map(Language::tag);
+        format!("Letter speaks {}", tags.collect::<Vec<_>>().join(", "))
+    })
+}
+
 pub fn run(options: &Options) -> anyhow::Result<()> {
     let own = AppPaths::discover()?;
     let settings: Settings = TomlFile::new(own.settings_file()).load()?;
-    let language = options.language.as_deref();
+    let language = options.language.map(Language::tag);
     set_language(language.or(settings.appearance.language.as_deref()));
 
     // Dropped last: its files can be deleted only when nobody uses them.
@@ -193,10 +203,10 @@ impl DryRun {
         if ended.is_none() && total > 0 {
             say(&t!(
                 "dry_run.console.progress",
-                read = findings.mailboxes.iter().map(|it| it.local).sum::<u64>(),
-                total = total,
-                texts = findings.without_text,
-                cases = findings.cases.len()
+                read = grouped(findings.mailboxes.iter().map(|it| it.local).sum()),
+                total = grouped(total),
+                texts = grouped(findings.without_text),
+                cases = grouped(findings.cases.len() as u64)
             ));
         }
         Ok(())

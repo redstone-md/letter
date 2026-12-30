@@ -1,44 +1,23 @@
 //! A text as words and sentences, each of which knows its place in the source.
 
-use std::{ops::Range, sync::OnceLock};
+use std::ops::Range;
 
-use super::{
-    fold::fold,
-    index::{WordIds, WordIndex},
-};
+use super::{elision::parts, fold::fold_into, head::DateOrder};
 
 mod ends;
+mod memory;
 
-use ends::{address_end, is_link, word_end};
+pub use ends::FullStops;
+use ends::{
+    address_end, begins_with_month, is_day_and_month, is_greek, is_link, is_short_line, joins,
+    line_ended, word_end,
+};
+use memory::Memory;
 
 const LINK: &str = "<link>";
 const MAIL: &str = "<mail>";
-/// A line shorter than this was ended by its writer, not by wrapping.
-const WRAPPED: usize = 45;
 /// Specification 5.2.
 const MAX_SENTENCES: usize = 4_000;
-/// A full stop after these ends no sentence.
-const ABBREVIATIONS: &[&str] = &[
-    "mr", "mrs", "ms", "dr", "ing", "prof", "nr", "inc", "ltd", "jan", "feb", "aug", "sept", "oct",
-    "nov", "dec", "approx", "a.m", "p.m", "cca", "tj", "tzn", "napr", "resp", "ст", "см", "ул",
-    "им", "руб", "тел", "вул", "ім", "див", "тис", "тыс", "грн", "напр", "дн", "янв", "фев", "авг",
-];
-
-const GERMAN_MONTHS: [&str; 13] = [
-    "Januar",
-    "Jänner",
-    "Februar",
-    "März",
-    "April",
-    "Mai",
-    "Juni",
-    "Juli",
-    "August",
-    "September",
-    "Oktober",
-    "November",
-    "Dezember",
-];
 
 /// One word or sign. `start..end` are bytes of the source.
 #[derive(Debug, Clone, Copy)]
@@ -48,6 +27,9 @@ pub struct Token {
     folded: usize,
     folded_end: usize,
     pub sentence: usize,
+    /// It begins a line that the writer broke himself, or a bracket. That ends
+    /// no sentence, because dates and addresses are written so as well.
+    pub is_apart: bool,
 }
 
 /// Words `first..=last` of a `Text`, inside one sentence.
@@ -70,10 +52,24 @@ pub struct Text {
     tokens: Vec<Token>,
     sentences: Vec<Range<usize>>,
     open: usize,
-    ids: OnceLock<WordIds>,
+    is_apart: bool,
+    memory: Memory,
+    order: DateOrder,
 }
 
 impl Text {
+    /// An empty text whose dates are written in this order.
+    pub fn in_order(order: DateOrder) -> Self {
+        Self {
+            order,
+            ..Self::default()
+        }
+    }
+
+    pub fn date_order(&self) -> DateOrder {
+        self.order
+    }
+
     pub fn tokens(&self) -> &[Token] {
         &self.tokens
     }
@@ -98,16 +94,8 @@ impl Text {
             .map_or(0, |token| token.sentence)
     }
 
-    /// Which words of the lists every word is; asked once for each text.
-    pub fn ids(&self, index: &WordIndex) -> &WordIds {
-        self.ids.get_or_init(|| {
-            let mut ids = WordIds::default();
-            for token in &self.tokens {
-                let word = self.folded.get(token.folded..token.folded_end);
-                ids.push(index.ids(word.unwrap_or_default()));
-            }
-            ids
-        })
+    pub fn words(&self) -> impl Iterator<Item = &str> {
+        (0..self.tokens.len()).map(|index| self.word(index).unwrap_or_default())
     }
 
     /// The words that stand on these bytes of the source.
@@ -130,8 +118,23 @@ impl Text {
         }
     }
 
+    /// Whether a line or a bracket begins behind the first of these words.
+    pub fn has_break(&self, span: Span) -> bool {
+        let words = self.tokens.get(span.first + 1..=span.last);
+        words.is_some_and(|words| words.iter().any(|token| token.is_apart))
+    }
+
+    /// The bytes of the source on which a sentence stands.
+    pub fn source_of(&self, sentence: usize) -> Range<usize> {
+        let words = self.sentence(sentence);
+        self.source(Span {
+            first: words.start,
+            last: words.end.saturating_sub(1),
+        })
+    }
+
     /// Reads one more piece of the source, which starts there at `offset`.
-    pub fn push(&mut self, piece: &str, offset: usize) {
+    pub fn push(&mut self, piece: &str, offset: usize, stops: &dyn FullStops) {
         let mut at = 0;
         while let Some(next) = piece[at..].chars().next() {
             if self.sentences.len() >= MAX_SENTENCES {
@@ -145,29 +148,40 @@ impl Text {
                 end
             } else if next.is_alphanumeric() {
                 let end = word_end(piece, at);
-                self.add_word(&piece[at..end], offset + at..offset + end);
+                let mut start = at;
+                for word in parts(&piece[at..end]) {
+                    self.add_word(word, offset + start..offset + start + word.len());
+                    start += word.len();
+                }
                 end
             } else {
-                self.sign(piece, at, next, offset)
+                self.sign(piece, at, next, offset, stops)
             };
         }
         self.end_sentence();
     }
 
     fn add_word(&mut self, word: &str, source: Range<usize>) {
-        let folded: String = word.chars().filter_map(fold).collect();
-        self.add(&folded, source);
+        let at = self.folded.len();
+        fold_into(word, &mut self.folded);
+        self.close_token(at, source);
     }
 
     fn add(&mut self, folded: &str, source: Range<usize>) {
         let at = self.folded.len();
         self.folded.push_str(folded);
+        self.close_token(at, source);
+    }
+
+    /// The new token is what `folded` holds from `at` on.
+    fn close_token(&mut self, at: usize, source: Range<usize>) {
         self.tokens.push(Token {
             start: source.start,
             end: source.end,
             folded: at,
             folded_end: self.folded.len(),
             sentence: self.sentences.len(),
+            is_apart: std::mem::take(&mut self.is_apart),
         });
     }
 
@@ -186,46 +200,49 @@ impl Text {
             .unwrap_or(rest.len());
         let breaks = rest[..length].matches('\n').count();
         let next = &rest[length..];
-        if breaks > 1 || (breaks == 1 && self.line_ended(piece, at, next)) {
+        if breaks > 1 || (breaks == 1 && line_ended(piece, at, next)) {
             self.end_sentence();
+        } else if breaks == 1 && is_short_line(piece, at) {
+            self.is_apart = true;
         }
         at + length
     }
 
-    fn line_ended(&self, piece: &str, at: usize, next: &str) -> bool {
-        let start = piece[..at].rfind('\n').map_or(0, |found| found + 1);
-        let line = piece[start..at].trim();
-        let Some(first) = next.chars().next() else {
-            return true;
-        };
-        let is_short = line.chars().count() < WRAPPED && !first.is_lowercase();
-        is_short || line.ends_with(':') || !first.is_alphanumeric() && !"([\"'«„“*".contains(first)
-    }
-
-    fn sign(&mut self, piece: &str, at: usize, sign: char, offset: usize) -> usize {
+    fn sign(
+        &mut self,
+        piece: &str,
+        at: usize,
+        sign: char,
+        offset: usize,
+        stops: &dyn FullStops,
+    ) -> usize {
         let end = at + sign.len_utf8();
         let before = piece[..at].chars().next_back();
         let after = piece[end..].chars().next();
         let folded = match sign {
             '.' | '…' | '。' => ".",
-            '?' | '？' | '؟' | '⁇' | '⁉' | '‽' => "?",
+            '?' | '？' | '؟' | '⁇' | '⁉' | '‽' | '\u{37e}' => "?",
+            ';' if before.is_some_and(is_greek) => "?",
             '!' | '！' => "!",
             ',' | ';' => ",",
             ':' => ":",
             '%' => "%",
             '#' | '№' => "#",
             '-' | '–' | '—' | '•' | '·' if !joins(before, after) => "-",
-            _ => return end,
+            _ => {
+                self.is_apart |= sign == '(';
+                return end;
+            }
         };
         self.add(folded, offset + at..offset + end);
         let closes = matches!(folded, "." | "?" | "!");
-        if closes && self.ends_here(folded, &piece[end..]) {
+        if closes && self.ends_here(folded, &piece[end..], stops) {
             self.end_sentence();
         }
         end
     }
 
-    fn ends_here(&self, sign: &str, rest: &str) -> bool {
+    fn ends_here(&self, sign: &str, rest: &str, stops: &dyn FullStops) -> bool {
         let closing = |sign: char| "\"')»”“*_]".contains(sign);
         let after = rest.trim_start_matches(closing);
         let Some(next) = after.chars().next() else {
@@ -253,26 +270,26 @@ impl Text {
         }
         let is_ordinal = word.len() <= 2 && word.bytes().all(|byte| byte.is_ascii_digit());
         if is_ordinal {
-            return follows.is_none_or(char::is_uppercase) && !begins_with_month(after);
+            return follows.is_none_or(char::is_uppercase) && !begins_with_month(after, stops);
+        }
+        // "The reminder of 14.12. is settled", with the full stop of the month.
+        if is_day_and_month(word) && follows.is_some_and(char::is_lowercase) {
+            return false;
         }
         // "2027. január 10.": the year stands first in Hungarian.
         let is_year = word.len() == 4 && word.starts_with("20");
-        if is_year && follows.is_some_and(char::is_lowercase) {
+        let goes_on = |sign: char| {
+            let is_figure = sign.is_ascii_digit() && self.order == DateOrder::YearFirst;
+            sign.is_lowercase() || is_figure
+        };
+        if is_year && follows.is_some_and(goes_on) {
             return false;
         }
+        // "12.00 EUR. Paid by card.": short for euro in some languages only.
+        if word == "eur" && follows.is_some_and(char::is_uppercase) {
+            return true;
+        }
         let is_initial = word.chars().count() == 1 && word != "i" && word != "я" && word != "г";
-        !(is_initial || ABBREVIATIONS.contains(&word))
+        !(is_initial || stops.is_abbreviation(word))
     }
-}
-
-/// "5. Januar": German writes the month with a capital.
-fn begins_with_month(text: &str) -> bool {
-    let text = text.trim_start();
-    let end = text.find(|sign: char| !sign.is_alphabetic());
-    GERMAN_MONTHS.contains(&text.get(..end.unwrap_or(text.len())).unwrap_or_default())
-}
-
-fn joins(before: Option<char>, after: Option<char>) -> bool {
-    let is_word = |sign: Option<char>| sign.is_some_and(char::is_alphanumeric);
-    is_word(before) && is_word(after)
 }

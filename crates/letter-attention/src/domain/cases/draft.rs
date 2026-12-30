@@ -7,6 +7,7 @@ use regex::Regex;
 
 use crate::{
     domain::{
+        demand::Packs,
         mask::{one_line, within},
         place::context::Context,
         rules::Hits,
@@ -25,9 +26,17 @@ const MAX_TITLE: usize = 200;
 const MAX_OBJECTS: usize = 20;
 
 /// "Re:", "AW:", "Отв:", "[EXTERNAL]" and the like, any number of them.
+/// The words come from the packs; every language is known, because the mail
+/// program of the other side speaks its own.
 static PREFIXES: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)^\s*(?:(?:re|fwd?|aw|wg|odp|sv|vs|na|отв|ответ|пересл|нa|відп|пер)\s*(?:\[\d+\])?\s*:|\[(?:external|extern|ext)\])\s*")
-        .expect("constant pattern")
+    let packs = Packs::shared();
+    let known = packs.heads().flat_map(|(_, head)| &head.prefixes);
+    let known: Vec<String> = known.map(|word| regex::escape(word)).collect();
+    let known = known.join("|");
+    Regex::new(&format!(
+        r"(?i)^\s*(?:(?:{known})\s*(?:\[\d+\])?\s*:|\[(?:external|extern|ext)\])\s*"
+    ))
+    .expect("the words are escaped")
 });
 
 /// What a message says about a case, whether it opens one or repeats it.

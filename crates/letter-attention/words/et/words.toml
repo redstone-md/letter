@@ -1,0 +1,394 @@
+# Estonian. The notation is explained in `words/README.md`.
+
+[endings]
+# Of a noun, added to the stem of the genitive: "kontole", "arvega", "lepingutes".
+n = [
+  "", "t", "d", "s", "l", "lt", "le", "st", "sse", "ga", "ks", "ni", "na", "ta", "de", "te", "id", "sid", "del", "tel",
+  "delt", "telt", "dele", "tele", "dest", "test", "des", "tes", "desse", "tesse", "dega", "tega", "deks", "teks", "deta", "gi", "ki",
+]
+# "blokeeritakse", "blokeeriti", "blokeeritud", "ei blokeerita", "blokeeritaks".
+pass = ["takse", "ti", "tud", "ta", "tav", "tava", "tavad", "tuks", "tute", "taks", "tavaks"]
+# "sulgema", "sulgeda", "sulgemine", "sulgemisest".
+verb = ["ma", "da", "mine", "mise", "mist", "misest", "misele", "misega", "miseks", "misel", "mata", "des"]
+
+[sets]
+cut = [
+  "suletakse", "suleti", "suletud", "suleta", "suletav", "suletaks", "suletuks", "sulgeme", "sulgesime", "sulgub", "sulgus",
+  "sulgunud", "blokeeri<pass>", "blokeerime", "blokeerisime", "blokeerub", "blokeerunud", "peata<pass>", "peatame",
+  "peatasime", "peatub", "peatus", "peatunud", "katkesta<pass>", "katkestame", "katkestasime", "katkeb", "katkes", "katkenud",
+  "katkevad", "lukusta<pass>", "lukustame", "lukustasime", "lukustub", "lukus", "piira<pass>", "piirame", "piirasime",
+  "külmuta<pass>", "külmutame", "külmutasime", "deaktiveeri<pass>", "deaktiveerime", "inaktiveeri<pass>", "keela<pass>",
+  "keelatakse", "keelatud", "keelame", "tõkesta<pass>", "tõkestame", "seiska<pass>", "seiskame", "seiskub",
+  "lülitatakse välja", "lülitati välja", "välja lülitatud", "välja lülitatakse", "lülitati ~ välja", "lülitatakse ~ välja", "võetakse ~ maha", "lülitame välja", "lülitame ~ välja",
+  "väljalülitatud", "võetakse maha", "võeti maha", "ära lõigatud", "lõigatakse ära", "kasutuskeeld*", "kinni pandud",
+  "pannakse kinni", "paneme kinni", "kinni peetud", "peetakse kinni", "välja lülitada", "võrgust eemaldatud",
+]
+cutting = [
+  "sulge<verb>", "blokeeri<verb>", "peata<verb>", "katkesta<verb>", "lukusta<verb>", "piira<verb>", "külmuta<verb>", "piirata",
+  "piirang", "piirangu", "piirangut", "peatumine", "katkestus", "katkestuse", "katkestust", "blokeering", "blokeeringu",
+  "väljalülitamine", "väljalülitamise", "väljalülitamist", "välja lülitama", "deaktiveeri<verb>", "keelamine", "seiska<verb>",
+]
+ended = [
+  "kustuta<pass>", "kustutame", "kustutasime", "kustub", "kustunud", "kustuvad", "lõpeta<pass>", "lõpetame", "lõpetasime",
+  "tühista<pass>", "tühistame", "tühistasime", "tühistub", "tühistunud", "annulleeri<pass>", "annulleerime", "eemalda<pass>",
+  "eemaldame", "eemaldasime", "öeldakse üles", "öeldi üles", "öeldakse ~ üles", "öeldi ~ üles", "üles öeldud", "üles öeldakse", "ütleme üles", "ütleme ~ üles",
+  "ütlesime üles", "ütlen üles", "ülesöeldud", "likvideeri<pass>", "likvideerime", "hävita<pass>", "hävitame", "hävib",
+  "hävinud", "kaob", "kaovad", "kadunud", "kaotab kehtivuse", "kaotavad kehtivuse", "tunnistatakse kehtetuks",
+  "tunnistati kehtetuks", "kehtetuks tunnistatud", "tunnistame kehtetuks", "keeldutakse", "tagasi lükatud", "lükati tagasi",
+  "lükatakse tagasi", "lükkame tagasi", "tagasi lükata", "arvatakse välja", "välja arvatud nimekirjast", "läheb kaduma",
+  "lähevad kaduma", "läks kaduma", "vabastatakse", "vabastame",
+]
+ending = [
+  "kustuta<verb>", "lõpeta<verb>", "tühista<verb>", "annulleeri<verb>", "eemalda<verb>", "ülesütlemi*", "üles ütlema", "üles öelda",
+  "üles ütlemi*", "likvideeri<verb>", "hävita<verb>", "väljatõstmi*", "välja tõsta", "välja tõstma", "väljatõstmine", "tagasilükkami*",
+]
+# What the reader has and can lose.
+thing = [
+  "konto<n>", "*konto", "*kontot", "*kontole", "*kontol", "*kontode", "server", "serveri<n>", "servere", "*server", "*serveri",
+  "*serverit", "vps", "teenus", "teenust", "teenuse<n>", "teenused", "teenuseid", "*teenus", "*teenuse", "*teenust", "*teenuste",
+  "leping", "lepingut", "lepingu<n>", "*leping", "*lepingu", "*lepingut", "domeen", "domeeni<n>", "domeene", "domeeninimi",
+  "domeeninime<n>", "majutus", "majutuse", "veebimajutus*", "ligipääs", "ligipääsu<n>", "juurdepääs", "juurdepääsu<n>",
+  "kaart", "kaarti", "kaardi<n>", "*kaart", "*kaardi", "*kaarti", "tellimus", "tellimust", "tellimuse<n>", "püsitellimus*",
+  "abonement", "abonemendi<n>", "liikmesus", "liikmesust", "liikmesuse<n>", "liikmestaatus", "kindlustus", "kindlustust",
+  "kindlustuse<n>", "*kindlustus", "*kindlustuse", "*kindlustust", "kindlustuskaitse<n>", "ravikindlustus*", "poliis",
+  "poliisi<n>", "elekter", "elektri", "elektrit", "elektrivarustus*", "elektriühendus*", "elektrileping*", "vesi", "vee",
+  "vett", "veevarustus*", "soe vesi", "sooja vee", "gaas", "gaasi<n>", "gaasivarustus*", "küte", "kütte", "kütet", "internet",
+  "interneti<n>", "internetiühendus*", "ühendus", "ühenduse", "ühendust", "telefon", "telefoni<n>", "telefoninumber",
+  "telefoninumbri", "number", "numbri<n>", "andmed", "andmeid", "andmete<n>", "fail", "failid", "faile", "failide<n>",
+  "varukoopia<n>", "varukoopiad", "varukoopiaid", "fotod", "salvestusruum*", "andmebaas", "andmebaasi<n>", "litsents",
+  "litsentsi<n>", "sertifikaat", "sertifikaadi<n>", "sertifikaati", "*sertifikaat", "*sertifikaadi", "postkast", "postkasti<n>",
+  "e postkast*", "aadress", "aadressi<n>", "ip", "ip aadress*", "veebileht", "veebilehe<n>", "veebilehte", "koduleht",
+  "kodulehe<n>", "kodulehte", "veebisait", "veebisaidi", "e pood", "e poe", "e poodi", "veebipood", "veebipoe", "rakendus",
+  "rakenduse<n>", "projekt", "projekti<n>", "profiil", "profiili<n>", "võti", "võtme<n>", "võtit", "*toetus", "*toetuse",
+  "*toetust", "toetus", "toetuse<n>", "toetust", "hüvitis", "hüvitise<n>", "hüvitist", "pension", "pensioni", "luba", "loa",
+  "*luba", "*loa", "juhiluba", "juhiload", "juhtimisõigus*", "lasteaiakoht", "lasteaiakoha", "kasvatuskoht", "korter", "korteri<n>",
+  "eluruum", "eluruumi", "üürileping*", "üürisuhe", "tööleping*", "töösuhe", "töösuhte", "virtuaalserver*", "virtuaalmasin*",
+  "masin", "masina", "port", "pordi", "limiit", "krediidilimii*", "laen", "laenu<n>", "järelmaks*", "kasutajatunnus*", "paroolid",
+  "numbrimärk", "seadme<n>", "kuulutus", "kuulutuse", "kaardimakse*",
+  "internetipank", "internetipanga", "internetipanka", "mobiilipank", "äripind", "äripinna", "ruumid", "ruume", "ruumide<n>", "ateljee", "garaaž", "garaaži", "parkimiskoht", "parkimiskoha",
+]
+dated = [
+  "{thing}", "pass", "passi", "id kaart*", "id kaardi*", "isikutunnistus*", "dokument", "dokumendi", "parool", "parooli", "salasõna",
+  "garantii", "garantiiaeg", "tähtaeg", "tähtaja", "prooviperiood", "prooviaeg", "katseaeg", "katseaja", "volitus", "volituse",
+  "volikiri", "volikirja", "elamisluba", "elamisloa", "viisa", "retsept", "retsepti", "saatekiri", "saatekirja", "tehnoülevaatus",
+  "tehnoülevaatuse", "ülevaatus", "ülevaatuse", "kinkekaart", "kinkekaardi", "broneering", "broneeringu", "tõend", "tõendi",
+  "kehtivus", "kehtivusaeg", "kehtivusaja", "mobiil id", "smart id", "vaidlustamise tähtaeg", "smart id konto", "nõusolek",
+]
+bill = [
+  "arve<n>", "arvet", "arveid", "*arve", "*arvet", "*arved", "makse<n>", "makseid", "*makse", "*makset", "*maksed", "üür", "üüri",
+  "üüriraha", "tasu", "tasud", "*tasu", "*tasude", "summa<n>", "summat", "võlg", "võla", "võlga", "võlgnevus", "võlgnevuse",
+  "võlgnevust", "osamakse<n>", "maks", "maksu", "maksud", "*maks", "*maksu", "maksuvõlg", "maksuvõla", "raha", "nõue", "nõude",
+  "saldo", "jääk", "tagatisraha", "ettemaks*", "sissemakse", "ettemaksu", "kommunaal*", "liikmemaks*", "kindlustusmakse*",
+  "laenumakse*", "trahv", "trahvi", "arve summa",
+]
+# "Palun ...": politely, then to a friend.
+act = [
+  "vastake", "vastata", "vastama", "makske", "maksta", "maksma", "tasuge", "tasuda", "tasuma", "saatke", "saata", "saatma",
+  "edastage", "edastada", "edastama", "esitage", "esitada", "esitama", "kinnitage", "kinnitada", "kinnitama", "tagastage",
+  "tagastada", "tagastama", "täitke", "täita", "täitma", "allkirjastage", "allkirjastada", "allkirjastama", "helistage",
+  "helistada", "helistama", "teatage", "teatada", "teatama", "teavitage", "teavitada", "teavitama", "andke", "anda", "andma",
+  "öelge", "öelda", "ütlema", "kontrollige", "kontrollida", "kontrollima", "uuendage", "uuendada", "uuendama", "pikendage",
+  "pikendada", "pikendama", "logige", "logida", "logima", "sisenege", "broneerige", "broneerida", "broneerima", "valige",
+  "valida", "valima", "võtke", "võtta", "võtma", "tooge", "tuua", "tooma", "tulge", "tulla", "tulema", "vaadake", "vaadata",
+  "vaatama", "lugege", "lugeda", "lugema", "tehke", "teha", "tegema", "kirjutage", "kirjutada", "kirjutama", "lisage", "lisada",
+  "lisama", "parandage", "parandada", "parandama", "muutke", "muuta", "muutma", "vahetage", "vahetada", "vahetama", "kõrvaldage",
+  "kõrvaldada", "kõrvaldama", "eemaldage", "sulgege", "lõpetage", "tühjendage", "tühjendada", "vabastage", "vabastada",
+  "vabastama", "registreerige", "registreerida", "registreerima", "registreeruge", "registreeruda", "ilmuge", "ilmuda", "ilmuma",
+  "osalege", "osaleda", "osalema", "tellige", "tellida", "tellima", "ostke", "osta", "ostma", "laadige", "laadida", "laadima",
+  "selgitage", "selgitada", "selgitama", "täpsustage", "täpsustada", "täpsustama", "otsustage", "otsustada", "otsustama",
+  "pange", "panna", "panema", "jätke", "jätta", "jätma", "hoolitsege", "hoolitseda", "tagage", "tagada", "tagama", "veenduge",
+  "veenduda", "veenduma", "pöörduge", "pöörduda", "pöörduma", "võimaldage", "võimaldada", "võimaldama", "leidke", "leida",
+  "leidma", "aidake", "aidata", "aitama", "kaaluge", "arvestage", "reageerige", "reageerida", "reageerima", "tutvuge",
+  "tutvuda", "tutvuma", "lahendage", "lahendada", "lahendama", "leppige", "leppida", "käige", "käia", "käima",
+  "hinnake", "järgige", "olge", "olla", "olema", "arvutage", "deklareerige", "deklareerida", "deklareerima", "heakskiita",
+  "heaks kiita", "kiitke heaks", "taotlege", "taotleda", "taotlema", "installige", "paigaldage", "paigaldada", "taaskäivitage",
+  "seadistage", "tunnistage", "märkige", "märkida", "laenata", "minna", "minema", "koristada", "koristage",
+]
+do = [
+  "vasta", "maksa", "tasu", "saada", "edasta", "esita", "kinnita", "tagasta", "täida", "allkirjasta", "helista", "teata", "anna (mulle|meile|talle|neile|see|need|teada|mõista|oma|vastus|nõusolek|allkiri|number)",
+  "ütle", "kontrolli", "uuenda", "pikenda", "logi", "broneeri", "vali", "võta", "too", "tule", "vaata", "loe", "kirjuta",
+  "lisa", "paranda", "muuda", "vaheta", "eemalda", "registreeri", "telli", "osta", "lae", "täpsusta", "otsusta", "pane", "jäta",
+  "aita", "mõtle", "küsi", "räägi", "leia", "hoia", "korista", "kanna", "ära unusta", "ärge unustage", "viska", "pea", "selgita",
+  "tühjenda", "tühista", "märgi", "käi", "mine", "näita", "ava", "lepi",
+]
+# "Arve tuleb tasuda", "allkiri on vaja saata".
+paper = [
+  "allkiri", "allkirja", "allkirjastatud*", "allkirjad", "vorm", "vormi", "vormid", "*vorm", "*vormi", "ankeet", "ankeedi",
+  "avaldus", "avalduse", "avaldust", "*avaldus", "*avalduse", "*avaldust", "taotlus", "taotluse", "taotlust", "dokument*",
+  "tõend", "tõendi", "tõendit", "tõendid", "*tõend", "*tõendi", "*tõendit", "vastus", "vastust", "vastuse", "kinnitus",
+  "kinnitust", "kinnituse", "nõusolek", "nõusoleku", "nõusolekut", "seletus", "seletust", "seletuse", "selgitus", "selgitust",
+  "selgitused", "selgitusi", "aruanne", "aruannet", "aruande", "*aruanne", "*aruannet", "*aruande", "deklaratsioon*",
+  "*deklaratsioon", "*deklaratsiooni", "andmed", "andmeid", "koopia", "koopiad", "koopiat", "kviitung*", "tšekk", "tšekki",
+  "näit", "näidu", "näite", "näidud", "*näit", "*näidu", "*näidud", "leping", "lepingut", "lepingu", "makse", "makset", "otsus",
+  "otsust", "otsuse", "tagasiside", "tagasisidet", "luba", "volikiri", "volikirja", "lisa", "lisad", "arve", "arvet",
+  "isikukood*", "kontonumber", "kontonumbrit", "kontonumbri", "teave", "teavet", "info", "infot", "tunnitabel*", "pakkumus*",
+  "pakkumine", "pakkumist", "heakskiit*", "arvamus", "arvamust", "registreerumi*",
+  "tööajatabel", "tööajatabelid", "koondaruan*",
+  "lisainfo*", "lisateave", "lisateavet", "lisateabe", "lisaandme*",
+]
+case = [
+  "pileti", "pilet", "piletit", "pöördumine", "pöördumise", "pöördumist", "tugipilet*", "päring", "päringu", "päringut",
+  "juhtum", "juhtumi", "juhtumit", "kaasus", "kaebus", "kaebuse", "kaebust", "ticket", "intsident*", "rikketeade", "rikketeate",
+  "abipalve", "reklamatsioon*", "teenindusjuhtum*",
+]
+form = [
+  "vorm", "vormi", "vormil", "*vormi", "*vormil", "iseteenindus*", "e teenindus*", "portaal*", "*portaal", "*portaalis",
+  "*portaali", "internetipank*", "internetipang*", "ekool*", "stuudium*", "e maksuame*", "eesti.ee", "keskkond", "keskkonnas",
+  "keskkonna", "keskkonda", "juhtpaneel*", "kliendikeskkon*", "patsiendiportaal*", "digilugu*", "äpp", "äpis", "rakenduses",
+  "e toimik*",
+]
+job = [
+  "varundus*", "varundami*", "varukoopia*", "backup*", "töö", "import*", "eksport*", "sünkroonimi*", "sünkroniseerimi*",
+  "uuendus", "uuendami*", "taastami*", "build", "deploy*", "juurutus*", "ülekanne", "andmevahetus", "skript*", "cron",
+  "kontroll", "seire", "seirekontroll",
+]
+matter = [
+  "taotlus", "taotluse", "taotlust", "avaldus", "avalduse", "broneering", "broneeringu", "broneeringut", "vastuvõtuaeg",
+  "vastuvõtuaja", "visiidiaeg", "visiit", "visiidi", "teie aeg", "sinu aeg", "lend", "lennu", "reis", "reisi", "tellimus",
+  "tellimuse", "koht", "koha", "*koht", "*koha", "väljamakse", "tuba", "kandideerimi*", "hotellibroneering*",
+  "registreering", "registreeringu",
+  "arstiaeg", "arstiaja", "hambaarstiaeg", "hambaarstiaja", "operatsiooniaeg", "uuringuaeg",
+]
+gone = [
+  "ebaõnnestus", "ebaõnnestunud", "ebaõnnestusid", "nurjus", "nurjunud", "nurjusid", "ei õnnestunud", "katkes", "ei lõppenud edukalt",
+  "ei käivitunud", "luhtus", "jooksis kokku", "ei läinud läbi",
+]
+runs_out = [
+  "lõpeb", "lõppeb", "lõpevad", "lõppevad", "lõppes", "lõppesid", "lõppenud", "lõppemas", "lõppemine", "lõppemisest", "aegub",
+  "aeguvad", "aegus", "aegunud", "aegumas", "aegumine", "aegumise", "saab läbi", "saavad läbi", "sai läbi", "läbi saamas", "möödub",
+  "möödus", "saab täis",
+]
+
+[words]
+suspended = [
+  "{thing} ~~ {cut}", "{cut} ~ {thing}", "{thing} ~~ {cutting}", "{cutting} ~ {thing}",
+  "(muidu|vastasel juhul|vastasel korral|seejärel|pärast seda|siis) ~~ {cut}", "(oleme sunnitud|olen sunnitud|peame|võime|võib|võidakse|õigus|tuleb meil) ~~ {cutting}",
+  "^ (see|need) ~ {cut}", "(vältida|vältimaks|vältimiseks|ähvardab|oht|hoiatus) ~ {cutting}", "{cutting} ~ (vältimiseks|vältida|hoiatus|ähvardusel|oht)", "(väljalülitamisteade|katkestusteade|väljalülitamise hoiatus|blokeerimise hoiatus|elektrikatkestus*|veekatkestus*|vooluka*kestus*)",
+  "{thing} ~~ (ei|pole) (ole|saa)? (enam|hetkel|praegu)? ~ (kättesaadav*|saadaval|kasutatav*|võimalik|töötas|tööta|toimi|vasta|avane|lae|kehti|käivitu|ligipääsetav*)",
+  "(ei|te ei|sa ei) (saa|saanud|pääse|pääsenud|õnnestu) ~ (enam)? ~ (sisse logida|sisselogida|siseneda|kasutada|maksta|tellida|osta|saata|vastu võtta|ligi|reisida|sõita)", "(kliendid|kasutajad|külastajad|keegi) ~~ ei ~ (saa|pääse)", "(kaotate|kaotad|kaotada|kaotab) ~~ (ligipääs*|juurdepääs*|õigus*|{thing})", "{thing} ~ (on|oli|läks)? ~ (maas|rivist väljas|katki|offline|kokku jooksnud|pikali|häiritud)",
+  "(leht|pood|e pood|kassa|vorm|süsteem|programm|server) ~ (on maas|maas|ei tööta|ei avane|ei lae|on katki|jooksis kokku)", "(pole|ei ole|ilma) ~ (elektrit|vett|sooja vett|kütet|internetti|kindlustuskaitset|ligipääsu|soojust)", "ilma (elektrita|veeta|kütteta|internetita|soojata)", "{job} ~~ {gone}", "{gone} ~ {job}",
+  "(kettaruum*|ketas|mälu|salvestusruum*|postkast*|kvoot|andmemaht) ~~ (täis|täitumas|täitub|ületatud|otsas|otsa|lõppemas)", "(tarne|tarnimine|väljamakse*|teenindamine|tugi|kasutamine|elektri andmine) ~ {cut}", "(peatame|katkestame|lõpetame|piirame) ~ (teenus*|elektri*|vee*|gaasi*|tarne*|väljamakse*)",
+  "(ei vasta|ei tööta|maas|pole vastanud) (juba|enam|olnud)? ~ (minut*|tund|tundi|tunni)",
+  "(vesi|vett|elekter|gaas|küte|soojus|internet) ~ (kinni|ära|väljas)",
+  "(tõmbame|tõmmatakse|ühendame|ühendatakse) ~ (võrgust|lahti)",
+  "(pood|e pood|poe|veebipood|kassa|makseterminal*) ~~ ei ~ (võta|aktsepteeri|saa) ~ makse*",
+]
+closed = [
+  "{thing} ~~ {ended}", "{ended} ~ {thing}", "{thing} ~~ {ending}", "{ending} ~ {thing}", "{matter} ~~ {ended}", "{ended} ~ {matter}",
+  "(muidu|vastasel juhul|vastasel korral|seejärel|pärast seda|siis) ~~ {ended}", "(oleme sunnitud|olen sunnitud|peame|võime|võib|võidakse|õigus) ~~ {ending}", "^ (see|need) ~ {ended}", "(vältida|vältimaks|vältimiseks|ähvardab|oht) ~ {ending}", "{ending} ~ (vältimiseks|vältida|hoiatus|oht)",
+  "(jäädavalt|lõplikult|pöördumatult|alatiseks) ~ ({ended}|{cut})", "({ended}|{cut}) ~ (jäädavalt|lõplikult|pöördumatult|alatiseks)", "(ütleme|ütlen|öeldakse) ~~ üles", "(erakorraline|erakorraliselt|korraline) ~ ülesütlemi*", "(ülesütlemisavaldus*|ülesütlemise hoiatus|ülesütlemise teade|väljatõstmi*|väljakolimi*)", "(ei pikendata|ei pikene|me ei pikenda|ei uuendata) ~ (leping*|{thing})?", "{thing} ~ (ei pikendata|ei pikene|ei uuendata)",
+  "(anname|antakse|pakume|pakutakse|müüme|müüakse|üürime|läheb) ~~ (järgmisele|teisele|teistele|kellelegi teisele|edasi|teisele huvilisele)", "(muidu|siis) ~ (küsin|võtan|annan|küsime|leian|leiame) ~ (kellegi teise|teiselt|kelleltki teiselt|kellegi muu|teise|järgmise)", "(kaotate|kaotad|kaotada|kaotab) ~~ (koha|kohta|broneering*|ettemaks*|tagatisra*|numbri|andmed|domeeni|raha)",
+  "(tagastatakse|läheb tagasi|saadetakse tagasi|saadame tagasi|tagastame) ~ (saatjale|postkontorisse)?", "(pankrot*|pankrotti|pankrotimenetlus*|pankrotihaldur*|saneerimi*)", "{matter} ~ (ei rahuldatud|jäeti rahuldamata|jäetakse rahuldamata|ei kiidetud heaks|ei rahuldata|jäetakse läbi vaatamata|jäeti läbi vaatamata|lükati tagasi)", "(jätta|jäetakse|jäeti|jätame) ~~ (rahuldamata|läbi vaatamata)", "(keelduv|negatiivne) otsus", "(lend|lennu|reis|väljumine|rong) ~~ (tühista*|jääb ära|hilineb|on edasi lükatud)",
+  "(maja|majale|korter|korteri|korterile|kinnistu|hoone|pind|ruumid|pinna) ~~ (müüa|müüme|müüakse|müün|müüki|ostja|ostjale)", "(leidsime|leidsin|leidnud) ~ ostja", "(uus omanik|uued omanikud|uuele omanikule) ~", "(vajame|vajan|võtame|võtan|tahame|tahab|vajab) ~~ (enda|oma|endale|enda jaoks) ~ (tarbeks|kasutusse|jaoks)",
+  "(ütleb|ütlevad) ~ üles", "(katkestab|lõpetab|tühistab) ~ {thing}", "(auto|autot|sõiduk|sõiduki|mootorratas) ~ (teisaldat*|ära veetud|pukseerit*)",
+  "(ei|pole|ega) ~~ (leping*|üürileping*|töölepi*) ~ (pikendada|pikenda|uuendada|jätkata|jätka)", "(leping*|üürileping*|töölepi*) ~~ (ei|pole|ega) ~ (pikendada|pikenda|uuendada|jätkata|jätka)", "(leping*|üürileping*) ~ (pikendada|jätkata|uuendada) ei ~", "(äriregist*|registrist) ~~ kustuta*", "kustuta* ~~ (äriregistrist|registrist)", "(teie|sinu) (ettevõte|ettevõtte|firma|osaühing*) ~~ {ended}", "jääb ~~ (lend|lennu|reis|rong|väljumine) ~~ ära", "(lend|rong|buss|laev) ~~ ei (välju|lenda|sõida|toimu)", "(liides|liidese|api|versioon*|integratsioon*) ~~ (kaob|kaovad|lõpeb|eemaldatakse|suletakse|lakkab)", "(päringud|ühendused|rakendus*|integratsioon*) ~~ (ei|enam ei) (enam)? ~ (tööta|toimi)", "(korter|korteri|ruumid|pind|maja|tuba) ~ (oleks|peab|peaks) ~ (olema)? ~ (tühi|tühjad|vaba|vabastatud)",
+  "(ei|pole) ~~ (taotlus*|avaldus*) ~ (rahuldada|rahuldanud|heaks kiita|heaks kiitnud)", "(taotlus*|avaldus*) ~~ (ei|pole) ~ (rahuldada|rahuldanud|heaks kiita|heaks kiitnud)",
+]
+expires = [
+  "{dated} ~~ {runs_out}", "{runs_out} ~ {dated}", "(kehtivus|kehtivusaeg|kehtivuse) ~~ {runs_out}", "(ei|pole) (ole)? enam (kehtiv|kehti|toetatud)", "(kaotab|kaotavad|kaotas) ~ kehtivuse", "(kehtib|kehtivad) (veel)? (ainult|vaid)", "(viimane kehtivuspäev|aegumiskuupäev|lõppkuupäev|kehtivuse lõpp|lõpptähtaeg|kehtivusaja lõpp)", "aeg ~ (uuendada|pikendada|vahetada)", "(tugi|hooldus) ~ {runs_out}", "tähtajali* ~~ {runs_out}", "{dated} kehtib kuni",
+]
+abuse = [
+  "(kuritarvitami*|väärkasutus*|väärkasutami*|kuritarvitus*|abuse)", "(õngitsus*|pahavara*|rämpspost*|rünnak*|rünne|ründe|ründed|pordiskann*|botnet*|skaneerimi*) ~~ (teie serveri*|teie aadressi*|teie konto*|teie ip*|teie võrgu*|teie lehe*|teie veebile*|teie domeeni*|sinu serveri*|sinu konto*|sinu ip*|sinu lehe*|ip aadressi*|teie ühendus*)",
+  "(teie|sinu|teile kuuluva*) (serveri*|aadressi*|konto*|ip*|võrgu*|domeeni*|veebile*|kodulehe*|ühendus*) ~~ (saade* ~ rämpspost*|rämpspost*|rünna*|ründe*|pahavara*|õngitsus*|skaneeri*|kahtlus*)", "{thing} ~~ (häkitud|kompromiteeritud|nakatunud|üle võetud|lekkinud|sisse murtud|murti sisse|häkiti)", "(autoriõigus*|kaubamärgi*|autoriõiguse rikkumi*)", "(rikub|rikute|rikkunud|rikuvad|rikkumine|rikkumise|rikkumist|rikkumisest|vastuolus|rikkus) ~~ (tingimus*|kasutustingimus*|eeskir*|leping*|reegl*|seadus*|kodukor*|õigus*|nõu*)",
+  "(tingimuste|kasutustingimuste|lepingu|lepingutingimuste|kodukorra|reeglite|eeskirjade|nõuete) ~ (rikkumi*|rikkunud|rikku*)", "(ebaseaduslik*|loata|volitamata|keelatud|lubamatu*|õigusvastane|õigusvastase) ~ (sisu|tegevus*|kasutami*|kasutus*|materjal*)", "(kaebus|kaebused|kaebuse|kaebusi|pretensioon*) ~~ (teie|sinu|teid|müra*|lärmi*)", "(öörahu rikkumi*|korrarikkumi*|häirimi*)",
+  "(teie|sinu) (kaardiga|kontolt|kontoga|kontole|kasutajaga) ~ (prooviti|üritati|püüti)", "(prooviti|üritati|püüti) ~~ (teie|sinu) (kaardiga|kontolt|kontoga|kontole)",
+]
+legal = [
+  "(kohus|kohtu|kohut|kohtusse|kohtule|kohtust|maakohus|maakohtu|maakohtusse|halduskohus|halduskohtu|halduskohtule|ringkonnakoh*|riigikoh*|kohtutäitur*|kohtukutse*|kohtumenetlus*|kohtuistung*|kohtuasi|kohtuasja|kohtumäärus*|kohtuotsus*|kohtukulu*)", "(täitemenetlus*|täitedokumen*|arestimi*|arestitakse|arestitud|konto arest*|sundtäitmi*|maksekäsu*|maksekäsk*|võlamenetlus*)",
+  "(inkasso*|võlanõu*|sissenõudmi*|sissenõudja*|sissenõudmisele|maksehäire*|maksehäireregist*|krediidiregist*)", "(trahv|trahvi|trahvid|trahvitea*|rahatrahv*|viivistrahv*|leppetrahv*|hoiatustrahv*|sunniraha|sunniraha*|viivistasu*|väärteo*|väärteg*|kriminaal*|parkimistrahv*|mõjutustrahv*)", "(hagi|hagiavaldus*|hageja*|kostja*|süüdistus*|uurimi* alla|eeluurimi*|ülekuulami*|tunnistajana|politsei ~ (kutsu*|menetlus*|uuri*))",
+  "õiguslik* (samm*|meetme*|tagajär*|toimingu*)", "(õiguskaitse|kahjunõu*|kahju hüvitami*)", "(minu|meie) (kliendi|klient) ~ (nimel|nõuab|nõue|õigus*|esinda*)", "(advokaat|advokaadi*|advokaadibüroo*|jurist|juristi*|õigusbüroo*) ~~ (esinda*|nõu*|pöördu*|kiri|anna*|edasta*|poole)", "(anname|andma|antakse|edastame|edastatakse|pöördume|pöörduma|esitame|läheb) ~~ (kohtusse|kohtu poole|inkassosse|inkassole|advokaadile|juristile|politseisse|täitemenetluses*|kohtutäiturile)",
+  "(maksukontroll*|maksurevisjon*|revisjon|järelevalvemenetlus*|järelevalve*|haldusmenetlus*|ettekirjutus*|ettekirjutuse*|ärakuulami*)", "(kutsutakse|kutsume|kohustatakse|kohustame) ~~ (kohtusse|ülekuulami*|tunnistajana|istungile)", "(kirjalik hoiatus|kirjaliku hoiatuse|võimalus esitada ~ (seletus*|vastuväi*|arvamus*)|arvamuse ja vastuväidete)",
+]
+overdue = [
+  "(maksemeeldetuletus*|võlateade|võlateat*|võlateatis*|meeldetuletusarve*|meeldetuletustasu*|viivis|viivise|viivist|viivised|võlgnevus*|üürivõlg*|üürivõla*|võlgnik*|makseviivitus*|makseviivituses|maksevõlg*|maksuvõla*|maksuvõlg*)", "(tasumata|maksmata|õigeaegselt tasumata|laekumata|üle tähtaja|hilinenud) ~ {bill}", "{bill} ~~ (tasumata|maksmata|laekumata|üle tähtaja|on võlgu|hilineb|ületanud|hilinenud|ei ole laekunud|pole laekunud|avatud)",
+  "(maksetähtaeg|tähtaeg|tähtpäev|maksetähtpäev) ~ (on)? (möödas|möödunud|ületatud|möödus|oli|saabunud)", "(tähtaega|tähtaja) ~ ületa*", "(ei ole|pole|ei|me pole|ma pole|me ei ole|ma ei ole) ~~ (laekunud|saanud|saabunud|tulnud|kuulnud|jõudnud|tasutud|tasunud|makstud|maksnud|esitatud|esitanud|vastanud|tagastatud|tagastanud|allkirjastatud|allkirjastanud|täidetud|täitnud|kinnitanud|üles korjatud|toonud)",
+  "(ootame|ootan) (endiselt|ikka|ikka veel|siiani|juba)", "(ikka|ikka veel|endiselt|siiani|seni) (ootame|ootan|puudub|puuduvad|tasumata|maksmata|esitamata|saamata|pole|ei ole|ootel)", "(teine|kolmas|neljas|viimane|teist|kolmandat|korduv|kordus) ~ (meeldetuletus|hoiatus|maksemeeldetuletus|teade|korda|kord|meeldetuletust)", "(korduv meeldetuletus|viimane hoiatus|viimane võimalus|viimane meeldetuletus)", "(oled|olete|on) ~ võlgu", "(on|jäänud|jäi) ~ (esitamata|tagastamata|allkirjastamata|täitmata|tasumata|maksmata|vastamata|kinnitamata|saatmata|andmata)", "(võlg|võla|võlga|võlasumma|võlasummat|võla jääk)",
+  "(nõutakse|nõuame|nõuab) ~ tagasi", "(tagasinõu*|enammakstud (toetus*|hüvitis*|summa*)|alusetult makstud)",
+]
+payment_failed = [
+  "({bill}|otsekorraldus*|püsikorraldus*|püsimakse*|kaardimakse*|kaart|tehing|ülekanne|kaardiga ~ maksmi*) ~~ (ebaõnnestu*|ei õnnestunud|nurju*|tagasi lükatud|lükati tagasi|ei läinud läbi|tagastati|tagastatud|ei olnud võimalik|keelduti|ei õnnestu|tühistati)", "(ebaõnnestu*|nurju*) ~ (makse*|tehing*|ülekan*|tasumi*)", "(ei saanud|ei õnnestunud|ei suutnud|ei olnud võimalik|polnud võimalik|ei saa|pole õnnestunud) ~~ (debiteerida|maha arvata|võtta makset|maha võtta|makset|teostada makset|tasuda|välja maksta|arveldada|tasu võtta|broneerida summat)", "(kontol)? ~ (pole|ei ole|ei olnud|polnud|puudub|puudus) ~ (piisavalt|piisavat|vaba*) ~ (raha|vahendeid|vahend)", "(vahendite puudu*|ebapiisav* (vahend*|saldo))",
+  "(kaart|kaardi|pangakaart|krediitkaart|krediitkaardi|makseviis|makseandmed|iban|kontonumber) ~~ (aegunud|aegub|kehtetu|ei kehti|vale|vigane|ei ole õige|pole õige|lükati tagasi)", "(probleem*|tõrge|viga) ~ (makse*|kaardi*|arveldus*|tasumi*)", "tagastatud makse",
+  "({bill}|ülekanne|ülekande|ülekanded) ~~ (peatatud|peatatakse|peatasime|kinni peetud|pidasime kinni|külmutatud)", "(peatasime|pidasime kinni|külmutasime) ~~ ({bill}|ülekande|ülekanded)", "(makseid|makset|ülekandeid|ülekannet) (ei saa|ei saanud) ~ (teha|teostada|sooritada)",
+]
+demand = [
+  "(tuleb|tuli|tuleks|peab|peate|pead|peaksite|peaksid|peaks|peavad|on vaja|vaja|vajalik|on kohustatud|olete kohustatud|kohustus|kohustub|tarvis|palutakse) ~~ {act}", "{act} ~~ (tuleb|tuleks|peab|on vaja|on vajalik|vajalik|vaja on|palutakse)", "{paper} ~~ (tuleb|tuleks|peab|on vaja|vajame|vajan)",
+  "(vajame|vajan|vajaksime|vajaksin|vajavad|vajab|nõuame|nõutakse|nõuab|eeldame|eeldab|eeldatakse|ootame|on vaja|vaja on|läheb vaja|oleks vaja|vaja) ~~ (teie|teilt|sinu|sinult|{paper}|{bill}|teada|tegutsemi*|tähelepan*)", "(meil|mul) ~ (on)? (vaja|tarvis) ~", "(tegutsemine|tegevus|vastus|kinnitus|allkiri|sekkumine|kinnitamine|uuendamine|tasumine|toiming|toimingud) ~ (on)? ~ (vajalik|vajalikud|nõutav|nõutud|oodatud|ootel|puudu)", "(nõuab|vajab|eeldab) ~ (teie|sinu)? ~ (tähelepanu|tegutsemist|kinnitust|vastust|allkirja|sekkumist|heakskiitu)",
+  "(puudub|puuduvad|puudu on|on puudu|on puudu veel) ~ ({paper}|teie|sinu)", "{paper} ~~ (puudub|puuduvad|puudu|on esitamata|on tagastamata|on puudulik|puudulik)", "(taotluses|avalduses|deklaratsioonis) ~ (puudus*|puudu*)", "(kõrvaldada|kõrvaldage|kõrvaldama) ~ puudus*", "(muidu|vastasel juhul|vastasel korral|enne kui|alles siis) ~~ (oleme|ei saa|peame|tuleb|lisandub|võime|kaotate|jääb|läheb|saame|ei|rakendub|arvestame|anname|tühistame|alustame)",
+  "(kui (te|sa|me|ma)? ~ (ei|pole)|juhul kui ~ ei) ~~ (vasta|maksa|tasu|saa|kuule|laeku|esita|tagasta|teata|reageeri|täida|uuenda|kinnita|allkirjasta|ilmu|tule|tee|toimeta|edasta|laekunud|saanud|esitatud|tasutud|makstud|kõrvalda|eemalda|pikenda|vabasta|järele|vaheta|jõua)", "(viimane) ~ (maksepäev|päev|tähtpäev|kuupäev|võimalus|tähtaeg|tagastuspäev)", "(tähtaeg|tähtajaks|tähtajaga|tähtaja|tähtpäev|tähtpäevaks|maksetähtaeg|maksetähtpäev|esitamistähtaeg|vastamise tähtaeg|registreerimistähtaeg)", "(tasuda|tasumisele kuuluv|tasumisele kuulub|maksta kuni|kuulub tasumisele|maksmisele kuuluv)",
+  "(teil|sul|sinul) on ~~ (aega|päeva|tundi)", "(teid|sind) ~ (palutakse|kohustatakse|kutsutakse)", "(kohustame|kohustab|kohustatakse|kohustatud|kohustuslik) ~", "(pean|peame|peaksin|peaksime|peab) ~ (teadma|teatama|tellima|kinnitama|broneerima|teada saama|vastama|ütlema|andma teada|otsustama|maksma)", "(tahan|tahaksin|tahame|sooviksin|soovin|soovime|sooviksime) ~ (teada|vastus*|kinnitus*|teada saada)",
+  "(vaide|vaiet|vaie|kaebuse|kaebust|kaebus|vastuväite|vastuväide|vastuväiteid|vastuväited|edasikaeb*|apellatsioon*) ~~ (esitada|esitamise|esitamiseks|saab esitada|võib esitada|edasi kaevata|võite esitada|tuleb esitada)", "(vaidlustada|vaidlustamise|vaidlustamiseks) ~", "(keegi|täisealine) ~ (peab|peaks) ~ (olema|kodus|kohal)", "(registreerumine|registreerumise|registreerimine) ~ (kuni|tähtaeg|lõpeb|hiljemalt)", "(ootab|ootavad|on ootel) ~ (teie|sinu) ~", "(kiireloomuline|kiire|pakiline)", "(selleks et|et) ~~ (saaksime|saaksin|jõuaksime|jõuaksin|saame|saaks|jätkata)", "(selleks et|et) ~~ ({thing}|{matter}) ~~ ei ~ (katkeks|sulguks|aeguks|{cut}|{ended}|lõpeks|läheks)",
+  "(palume|palun|palutakse|paluks|paluksime|paluksin) ~~ (hiljemalt|kohe|viivitamatult|viivitamata|jooksul|kuni|homseks|täna|koheselt|esimesel võimalusel)", "(kas saaksid|kas saaksite|kas saad|kas saate|saaksid|saaksite|kas jõuad|kas jõuate) ~~ (homseks|täna|homme|hiljemalt|reedeks|enne|jooksul|kuni)", "(oleks|oleksin|on) ~ (hea|tore|oluline|tähtis|tänulik) ~~ (teada|kui|saada|et)", "(lõpetage|kõrvaldage|eemaldage|lõpeta) ~~ (kohe|viivitamatult|jooksul|hiljemalt)", "(tasuge|makske|tasu|maksa) ~", "ootame ~~ (hiljemalt|kuni|jooksul|homseks|reedeks|vastust|makset|tasumist)",
+  "(järele|vastu) ~ (tulla|tulema|tulge|võtta) ~ (hiljemalt|kuni)", "(ootab|on) ~ (pakiautomaadis|postkontoris) ~",
+  "(sooviksime|sooviksin|soovime|soovin|tahaksime|tahaksin) ~~ (arutada|kohtuda|rääkida|vestelda|kokku saada|läbi rääkida)", "(pakume|pakun) ~ (aega|aja|kohtumi*|visiidi*|vastuvõtuaega)", "kutse ~ (koosolekule|vestlusele|ärakuulamisele|vastuvõtule|kohtumisele|üldkoosolekule|läbirääkimistele|visiidile)", "(koondami*|koondatakse|koondame)",
+  "(teatada|esitada|tagastada|tasuda|saata|toimetada|edastada) ~ (hiljemalt|kuni|enne)", "{paper} ~ (esitada|tagastada|saata|toimetada|edastada)", "(tagastatakse|esitatakse|saadetakse|tasutakse|makstakse) ~~ hiljemalt",
+  "(on|meil on) ~ (veel|endiselt|ikka) ~ puudu ~", "ilma (selleta|nendeta|sellise|vormita) ~ (ei|pole) ~", "aeg (saab läbi|lõpeb|lõppeb) ~",
+  "(vastamisaeg|vastamise aeg|esitamise aeg) ~ (lõpeb|lõppeb|on) ~",
+  "(tasudes|vastates|esitades) ~~ (hiljemalt|enne|kuni)",
+]
+request = [
+  "(palun|palume|paluks|paluksin|paluksime|palutakse|palusin|palusime) ~~ ({act}|{do})", "({act}|{do}) ~~ (palun|palume)", "(palun|palume|palutakse|paluksin|paluksime|palusin)", "^ {act} ~", "^ {do} ~", "(ja|või|siis|seega|nii et|ning|aga|,) ({do}) (mulle|meile|see|need|palun|kohe|teada|mind|meid|ära|mu|oma|endast|läbi|homme|täna) ~", "{do} (mulle|meile|mind|meid|teada|palun|kohe|endast märku|märku) ~", "{act} (mulle|meile|teada|meid|mind|endast märku) ~",
+  "kas (sa|te|keegi|saad|saate|saaksid|saaksite|võiksid|võiksite|võid|võite|oled|olete|tuled|tulete|jõuad|jõuate|oskad|oskate|tahad|tahate|sobib|sobiks|on võimalik|oleks võimalik|viitsid|viitsiksid|tahaksid|tahaksite|oleksid|oleksite|teil|sul|ma saaksin|me saaksime) ~", "(saaksid|saaksite|võiksid|võiksite|oskaksid|oskaksite|viitsiksid|jõuaksid) (sa|te|mulle|meile|palun|äkki)? ~", "(anna|andke) ~ (teada|märku)", "(ootan|ootame|jään ootama|jääme ootama|jäime ootama) ~ (vastus*|tagasisid*|teie|sinu|kinnitus*|teada|makse*)", "(võta|võtke|võtaksid|võtaksite) ~ (ühendust|meiega ühendust)",
+  "(oleksin|oleksime) (tänulik|tänulikud|väga tänulik) ~", "(oleks) (tore|hea|väga hea|väga tore|vahva) ~ kui ~", "(vajan|vajame|vajaksin|vajaksime|mul oleks vaja|mul on vaja|meil on vaja|meil oleks vaja) ~", "(mida|mis) ~ (arvad|arvate)", "(soovitame|soovitan|soovitatav|soovitav) ~", "(ära|ärge) (unusta|unustage) ~", "(tuletan|tuletame) meelde ~", "(millal|mis ajal|mis kell) ~ (saad|saate|sobib|sobiks|saaksid|saaksite|jõuad|tuled)", "(pane|pange|viska|kirjuta) ~ (kiri|sõnum|kirja|sõnumi|rida)", "(tahaksin|sooviksin|tahtsin) (sinult|teilt)? ~ (küsida|paluda|teada)", "(loodan|loodame) ~ (vastus*|peatse*|kuulda)", "(paluksin|palve|palveks) ~",
+  "(*ksid|*ksite) ~ (palun|mulle|meile)",
+  "(ootame|ootan) ~ (teid|sind) ~ (vastuvõtule|kohtumisele|koosolekule|vestlusele|visiidile)", "(tulete|tuled|jõuate|jõuad|saate|saad) ~ (vastata|osaleda|aidata) ~",
+  "tee (palun|see|seda|valik|taotlus|avaldus|makse|ülekanne|tellimus|kindlaks|kohe|mulle|meile) ~",
+]
+now = ["(tasuge|tasu|makske|maksa|vastake|vasta|helistage|helista|palun|palume|tuleb|peate|pead|peab|vaja|vajan|vajame) ~ kohe", "kohe (tasuda|maksta|vastata|helistada|eemaldada|kõrvaldada|esitada|lõpetada)", "(koheselt|viivitamatult|viivitamata|otsekohe|kiiresti|kiiremas korras|kiireloomuliselt|esimesel võimalusel|pikemalt viivitamata|jalamaid|silmapilk)", "nii (kiiresti|ruttu|pea) kui võimalik", "võimalikult (kiiresti|ruttu|peatselt|kähku)", "ilma viivituseta", "niipea kui (võimalik|saad|saate)", "(kas saad|kas saate|kas saaksid|kas saaksite|saaksid|saaksite) ~ kohe"]
+core = ["{cut}", "{cutting}", "{ended}", "{ending}", "{runs_out}", "lõppe", "aegu", "lahendatud", "tasumata", "võlgu", "võlgnevus*", "kuritarvitami*", "rikkumi*", "üle tähtaja", "trahv*", "viivis*", "maksehäire*", "sunniraha"]
+service = ["{thing}", "(teie|sinu|meie|oma|su|see|selle) ~ {thing}", "ilma ~ (etteteatamiseta|ette teatamata|hoiatuseta)", "(pood|kassa|leht|vorm) ~ (on maas|ei tööta|ei avane|on katki)"]
+mine = ["(teie|sinu|su|teil|sul|teile kuuluv*) ~ ({thing}|{matter}|{bill})"]
+# Things whose blocking, closing or ending is no loss to the reader.
+other = [
+  "rünnak", "rünnaku", "rünnakut", "rünnakud", "rünnakuid", "rünne", "ründe", "ründed", "ründaja*", "saatja", "saatja aadress", "saatjad", "pilt", "pildid", "pilte", "reklaam*", "pahavara", "viirus*", "tee", "teed", "tänav*", "sild", "silla (remont*|sulgemi*|ehitu*|liiklus*)", "sillad", "teelõik", "teelõigu", "liiklus", "liikluse", "sõidurada", "kommentaar*", "teavitus*", "teavitused", "filter", "tulemüür*", "pood", "poed", "kauplus*",
+  "kaupluste", "kontor", "kontori", "kontorid", "esindus", "esindused", "klienditeenindus", "klienditeeninduse", "teenindussaal*", "raamatukogu*", "restoran*", "kohvik*", "söökla*", "muuseum*", "ujula*", "bassein*", "spordihall*", "spordisaal*", "jõusaal*", "staadion*", "pakkumine", "pakkumised", "pakkumise", "kampaania*", "soodustus*", "allahindlus*", "sooduskood*", "kood", "koodi", "kinnituskood*",
+  "link", "lingi", "lingid", "sessioon*", "seanss", "seansi", "kutse", "küsitlus*", "küsimustik*", "koosolek*", "kohtumine", "kohtumise", "küpsis*", "uks", "ukse", "uksed", "värav*", "viga", "vea", "rike", "rikke", "hääletus*", "hääletami*", "üritus*", "kontsert", "kontserdi*", "etendus*", "mäng", "mängu", "trenn", "trennid", "treening*", "näitus*", "köök", "köögi", "lift", "lifti", "liftid", "saun", "sauna", "parkla*", "parkimiskoh*",
+  "haavatavus*", "turvaauk*", "turvaviga", "hooldustöö*", "hooldus", "hoolduse", "remont", "remondi", "sisselogimi*", "sisselogimiskatse*", "loos", "loosimi*", "konkurss", "konkursi", "ülesanne", "ülesande", "arutelu", "teema", "uudiskir*", "toode", "toote", "tooted", "ostukorv*", "kursus", "kursuse", "loeng*", "puhkus", "puhkuse", "koolivaheaeg*", "vaheaeg", "hooaeg", "hooaja", "müük", "müügi", "kool", "kooli", "lasteaed", "lasteaia", "polikliinik*",
+  "kliinik*", "vastuvõtt", "buss*", "peatus", "tramm*", "mänguväljak*", "häire", "häired", "katse", "katsed", "bot", "lahtiolekuaeg*", "lahtiolekuaja*", "partii", "vanad",
+]
+not_needed = [
+  "(võlgnevusi|võlgnevust|võlgu|trahve|trahvi) (ei ole|pole) $",
+  "(ei|pole) (ole)? (vaja|tarvis|vajalik|vajalikud|kohustuslik|pruugi) ~", "(te ei|sa ei|teie ei|sina ei|ei) (pea|vaja) ~", "(midagi|tegutsema|vastama|maksma) ~ ei (ole)? (pea|vaja)", "ei (nõua|eelda|vaja) ~ (tegevus*|tegutsemi*|toimingu*|midagi|teie)", "(kui|juhul kui) ~~ (juba|vahepeal) ~~ (tasunud|maksnud|tasutud|makstud|vastanud|teinud|esitanud|tagastanud) ~", "(meeldetuletus|teade|kiri) ~ (alusetu|tähelepanuta|pole enam aktuaalne)", "(võite|võid|saate|saad|võib) (igal ajal|alati|soovi korral|ka|tasuta|vabalt|ise|muidugi) ~", "(võite|võid|saate|saad) ~ (tühistada|lõpetada|üles öelda|loobuda|muuta|kustutada) ~ (igal ajal|tasuta|uudiskir*|tellimuse|seade*|ise|iseteenindus*)",
+  "(tühistada|lõpetada|loobuda) ~ (igal ajal|tasuta)", "(ärge|ära) (vastake|vasta) ~", "(teadmiseks|ainult teadmiseks|info teadmiseks|teile teadmiseks|lihtsalt teadmiseks)", "ei (mõjuta|muutu|muuda) ~", "ilma (katkestusteta|kohustusteta|lisatasuta|muudatusteta)", "ei ~ (suleta|blokeerita|peatata|kustutata|tühistata|lõpetata|katkestata)", "(ei|pole) ~ (suletud|blokeeritud|peatatud|kustutatud|tühistatud|katkestatud)", "(on) (nüüd)? (taas|jälle|uuesti|tavapäraselt) avatud", "(on) (nüüd)? (taas|jälle|endiselt|tavapäraselt|uuesti) (täielikult)? (kättesaadav*|saadaval|kasutatav*)", "(taas|jälle|endiselt|tavapäraselt|uuesti) (töötab|töötavad|kehtib)", "(töötab|töötavad|kehtib) (nüüd)? (taas|jälle|endiselt|tavapäraselt|uuesti)", "(0|null|ühtegi) ~ (ebaõnnestu*|viga|vigu)",
+  "(teil|sul) ~ (pole|ei ole) (võlgnevus*|võlgu|tasumata)", "(arve|makse|võlg|üür) (on)? (nüüd|juba|täielikult)? (tasutud|makstud|laekunud|korras)", "(võlgnevusi|trahve|viiviseid) (ei ole|pole) (ja|ega|teil|sul|hetkel)", "tasumata arveid (ei ole|pole)", "(palun|palume) (arvestage|arvestada|pange tähele|vabandust|vabandage) (et)?", "(palun|palume) ~ mitte (vastata|vastake|saata|helistada|kirjutada)", "(pange tähele|pane tähele|arvestage) (et)?", "(tere tulemast|nautige|naudi|tutvuge|tutvu|loe lähemalt|loe edasi|vaata lähemalt|vaata lisaks) ~", "(hoidke|hoia) ~ alles", "(lühiajali*|lühike*|lühikesed) ~ (katkestus*|häire*)",
+]
+offer = [
+  "(kui|juhul kui) ~~ (küsimusi|küsimus|abi|lisainfot|probleeme|raskusi|makseraskusi|ebaselge|muresid|vaja abi)", "(küsimuste|lisaküsimuste|probleemide) (korral|puhul) ~", "(lisainfo|lisateave|lisainfot|lisateavet|küsimused) ~ (saate|saad|saab|leiate|leiad|leiab|annab|telefonil|tel|veebilehel*|kodulehel*|www|siit|siin|meilt|klienditoe*|klienditeenindus*)", "(aitame|vastame|abistame) ~ (meeleldi|hea meelega|teid|sind)", "(kui|juhul kui) ~ (ei|pole) ~ (teinud|registreerinud|taotlenud) (ise|seda|kontot)", "(kui|juhul kui) ~ (ei|pole) ~ ise (teinud|registreerinud|taotlenud)", "(kui|juhul kui) ~ (ei|pole) soovi ~ (kirju|teateid|uudiskir*|saada)", "(kui|juhul kui) ~~ (ei|pole|see) ~~ (tellinud|küsinud|loonud|olnud teie|olnud sina|tunne ära|algatanud)", "(loobu|loobuge|loobuda) ~ (uudiskir*|tellimus*|kirjade*|teavitus*)", "broneeri (nüüd|juba täna|siin|siit|tasuta)", "(osta|telli|avasta|tutvu|loe|vaata|proovi|liitu|kasuta|haara|säästa|kliki|võida|osale) (kohe|nüüd|juba täna|lähemalt|siin|siit|rohkem|edasi|tasuta|meie|soodus*|e poest)",
+  "(jälgi|jälgige|järgi) (meid|mind)", "(hinnake|hinda|anna tagasisidet|andke tagasisidet|jaga oma kogemust|jagage) ~", "(vasta|vastake|osale|osalege) ~ (küsitlus*|küsimustik*|loos*|uuringu*)", "(vaata|ava|avage|vaadake|loe) ~ (brauseris|veebis|veebiversioon*)", "ärge kõhelge ~", "(võtke|võta) (julgelt|vajadusel) ~", "(kirjuta|kirjutage|helista|helistage) (julgelt|meile julgelt|vajadusel) ~", "(kui|juhul kui) ~~ (probleem|viga|rike|see) ~ (kordub|jätkub|püsib)", "(kui) (soovite|soovid|sooviksite|tahad|tahate) ~", "(meie klienditeenindus|klienditoe*|kasutajatugi) ~ (aitab|vastab|on teie)", "(saate|saad) (meiega|meid) ~",
+]
+service_question = ["(on|kas on|tekkis|jäi) ~ küsimusi", "(kas)? (vajad|vajate|soovid|soovite) ~ (abi|nõu|lisainfot|rohkem|vähem|loobuda|uudiskir*)", "(unustasid|unustasite|kas unustasid) ~ (parooli|salasõna)", "(ei olnud|polnud) (sina|teie|see sina)", "(miks) ~ (sain|saan|saate|saad) ~", "(kas)? (jäid|jäite|olid|olite) ~ (rahule|rahul)", "kas teadsid*", "kuidas (me)? ~ (hakkama saime|meeldis|läks)"]
+disclaimer = [
+  # If it is not for you: delete it.
+  "^ kui (see|kiri)? ~ (pole|ei ole) ~ teile ~",
+  "(me)? (ei) ~ (kunagi|iial) ~~ (küsi|palu|nõua)", "(pank|politsei|me) ~ (ei küsi|ei palu) ~ (kunagi|paroole|pin*)?", "(kiri|e kiri|teade|sõnum|manused) ~ (konfidentsiaal*|võib sisaldada|sisaldab konfidentsiaal*|on mõeldud)", "(kui) ~~ (saite|said|saanud|saadetud|saabus|jõudis) ~ (ekslikult|kogemata|eksituse|eksikombel)", "(kui) ~~ (ekslikult|kogemata|eksituse|eksikombel) ~ (saite|said|saanud|saadetud|saabus|jõudis|jõudnud)", "(kui) ~~ (ei ole ~ adressaat|pole ~ adressaat)", "(loata|volitamata) ~ (kasutami*|kopeerimi*|levitami*|avaldami*) ~ keelatud", "(tarbijavaidluste komisjon*|vaidlused lahendatakse|kohaldatakse eesti*)", "(taganemisõigus*|tagastusõigus*)", "(privaatsuspoliitika*|andmekaitsetingimus*)",
+  "(saite|said|saate|saad) (selle|käesoleva) ~ (kirja|uudiskirja) ~ (sest|kuna) ~ (tellinud|liitunud|klient|liige|registreerunud|nõusoleku)", "(jätame endale|jätab endale) ~ õiguse ~",
+]
+advice = ["^ kuidas (ära|vältida|kaitsta|kaitse|valida|säästa|petturid|kelmid|tunda|end|oma|hoida|toimida) ~", "^ mida teha ~", "^ miks (tasub|valida|peaks) ~", "(nõuanne|nõuanded|nippi|nipid|vihjet|viga mida|soovitust) ~", "(kolm|viis|seitse|kümme|3|4|5|6|7|8|10) (põhjust|viga|sammu) ~", "(petturid|kelmid|petised|kurjategijad|petukir*|petukõne*|kelmus*) ~"]
+promise = [
+  "(vastame|käsitleme|menetleme|võtame ühendust|võtame teiega ühendust|saadame|tarnime|tagastame|hüvitame|helistame|kontrollime|uurime|parandame|hoolitseme|kanname|tuleme|anname teada|jätkame|avame|püüame|pikendame|lahendame) ~", "(teavitame|teatame) ~ (teid|teile|sulle|sind|kui|kohe|peagi|eraldi|esimesel)", "(vastan|saadan|võtan ühendust|helistan|toon|tulen|teatan|annan teada|kannan|maksan|teen|vaatan|uurin|tagastan|jõuan) ~", "(tehnik|kuller|spetsialist*|menetleja*|meie meeskond|klienditeenindaja*|arst|õde|keegi meist|remondimees) ~ (võtab|helistab|tuleb|vastab|saabub|jõuab)", "(saate|saad|teile|sulle) ~ (kinnituse|sõnumi|arve|teavituse|vastuse|eraldi|saadetakse|saadame|enne|laekub)",
+  "(saadetakse|toimetatakse|tarnitakse|tagastatakse|hüvitatakse|kantakse|debiteeritakse|menetletakse|vastatakse|tarneaeg|menetlusaeg|saabub|jõuab|eeldatav*|laekub|võetakse maha) ~", "(on) ~ (saadetud|kohale toimetatud|tagastatud|hüvitatud|parandatud|lahendatud|taastatud|kätte toimetatud|välja saadetud|teele pandud)", "(pikeneb|uueneb|pikendatakse|jätkub|debiteeritakse) (automaatselt|tähtajatult) ~", "^ (avatud|lahti) ~", "(oleme|kauplus*|pood|kontor*|esindus|klienditeenindus*) ~ (avatud|lahti) ~",
+  "(valmib|valmivad|menetletakse|valmis) ~ (kuni|umbes|jooksul|hiljemalt)?", "(olen|oleme) ~ ära ~", "(olen|oleme|on) ~ (puhkusel|haiguslehel|lähetusel|eemal) ~",
+]
+delivery = ["(saadetis*|tarne*|tarnimi*|pakk|paki|pakki|pakid|pakiautomaa*|kuller*|tagastus*|tagasimakse*|hüvitami*|tellimuse kinnitus|transport*|postipak*)"]
+sale = [
+  "(soodustus*|soodushin*|soodsa*|allahindlus*|sooduskood*|kampaania*|kampaaniahin*|väljamüük*|väljamüügi*|kinkekaardi* väärtus*|black friday|must reede|jõulumüük*|loos|loosimi*|loosime|võida|webinar*|veebinar*|uudiskir*|uudistooted|uued tooted|tasuta|kingitus*|bestsell*|säästa|säästad|säästate|e poest|eelmüük*|early bird|hittpakkumi*)", "%", "(osta|telli|broneeri|haara) (kohe|nüüd|juba täna|oma pilet)", "(ainult|vaid) (täna|piiratud aja)", "kuni kaupa jätkub",
+]
+answer_mail = ["(vasta|vastake|vastata|vastates|vastus) ~ (sellele (kirjale|e kirjale|meilile|sõnumile)|kirjale|e kirjaga|e postiga|meiliga)", "(e kirjaga|e postiga|e posti teel|meili teel|vastuskirjaga|meilitsi)", "vastates (otse|sellele)"]
+answer_panel = ["(vasta|vastake|vastus|vastata|esita|esitage|esitada|täida|täitke|täita|laadi|laadige|kinnita|kinnitage|teata|tasu|tasuge|registreeru*) ~~ {form}", "{form} ~~ (kaudu|vastata|täita|esitada|täitke|esitage|kinnitada|vastake|laadida|kinnitage)", "(sellele kirjale|kirjale) ~ (ei saa|ei ole võimalik|mitte) ~ vasta*", "logi* ~~ (et vastata|ja vasta*|ja kinnita*|ja täit*)"]
+see_file = ["(manuses|manusena|lisas|lisatud|juuresolev*|kaasas|manus|manused|manusest|lisatud failis|juures olev*)", "(vaata|vaadake|vt|loe|ava|avage) ~ (manus*|lisa|lisast|lisatud|pdf*)", "(lisan|lisame|saadan|saadame|panen) ~ (manus*|lisa|juurde|kaasa|failina)"]
+points_elsewhere = ["(uus|uued|uue|lugemata|saabunud) ~ (teade|teated|sõnum|sõnumid|dokument*|kiri|teatis|otsus) ~~ (portaal*|keskkon*|iseteenindus*|internetipan*|eesti.ee|postkast*|konto*|ekool*|stuudium*|e toimik*|äpp|äpis|digilo*)", "(portaalis|keskkonnas|iseteeninduses|internetipangas|eesti.ee|ekoolis|stuudiumis|e toimikus|postkastis|digiloos) ~~ (teade|sõnum|dokument*|kiri|otsus|teatis)", "(logi|logige|sisene|sisenege) ~~ (et lugeda|lugemiseks|vaatamiseks|ja loe|et näha|tutvumiseks|avamiseks)", "(teade|dokument|sõnum|otsus|arve|kiri) ~~ (on)? ~ (kättesaadav|nähtav|saadaval|loetav) ~", "(teile|sulle) ~ on (saabunud|saadetud) ~ (dokument*|teade|sõnum|kiri|otsus)"]
+ended = ["{case} ~~ (suletud|lahendatud|lõpetatud|suletakse|suleti|sulgub|sulgus|käsitletud)", "(suletud|lahendatud|sulgesime|sulgeme|lahendasime) ~ {case}", "{case} ~~ (sulgesime|sulgeme|sulgenud)"]
+greeting = ["^ (tere|tervist|tervitus|hei|tsau|hea|lugupeetud|austatud|kallis|kallid|head|armas|armsad|tere päevast|tere hommikust|tere õhtust|tere taas|tšau|hommikust|halloo)"]
+farewell = ["(parimate|heade|lugupidamisega|parimat|austusega|südamlike|päikeseliste|sõbralike|jõulutervitustega|sportlike) ~ (tervitustega|soovidega|tervitusi)?", "(lugupidamisega|austusega|tervitades|tervitustega|tervitustega teie|parimat|lp|tsau|tervitusi|kohtumiseni|nägemist|nägemiseni|head aega|päikest|kallid)"]
+courtesy = [
+  "(aitäh|täname|tänan|tänud|suur tänu|suur aitäh|suured tänud|tänu) (teid|sind|teile|sulle|väga|veel kord|ette)? (kirja|kirja eest|pöördumise eest|mõistva suhtumise eest|kannatlikkuse eest|abi eest|vastuse eest|tagasiside eest|koostöö eest|tellimuse eest|makse eest|kiire vastuse eest|teate eest|usalduse eest|kõige eest)?", "(soovime|soovin|ilusat|head|kena|mõnusat|toredat|kaunist|rahulikke) ~ (päeva|õhtut|nädalavahetust|nädalat|jõule|uut aastat|aastat|aastavahetust|pühi|puhkust|päevajätku|jõuluaega)", "(hea meel|rõõm|meeldiv) ~ (aidata|kuulda|et)", "(loodame|loodan) ~ (aitas|abi|rahul|lahendatud|kasu)", "(probleem|küsimus|viga|rike|kõik) ~ (lahendatud|lahenenud|korras|parandatud|vastatud|kõrvaldatud)", "(vastates|vastake|vasta) ~~ (avatakse|uuesti|avaneb)",
+  "{thing} ~ (taastatud|avatud|töötab taas|töötab jälle|on taas kasutatav|aktiveeritud|deblokeeritud|vabastatud)", "(taastasime|avasime|deblokeerisime) ~ {thing}", "(seoses|puudutab|teema|teemal) ~ {thing}", "(klienditugi|klienditoe|tehniline tugi|kasutajatugi|meeskond|tiim)", "(teie soovil|sinu soovil|nagu kokku lepitud|nagu lepitud|kokkuleppel|vastavalt kokkuleppele)", "(see|käesolev) (kiri|teade|e kiri) ~ (saadetud|koostatud|genereeritud) automaatselt", "(edukalt|täna|häid uudiseid|kõik korras|pole tänu väärt|võta heaks|palju õnne|õnnitleme)", "(vabandame|vabandust|vabandan) ~ (ebamugavuste|viivituse|pärast)?",
+]
+as_asked = [
+  "(ülesütlemi*|tühistami*|loobumi*|lõpetami*) ~~ (kinnitus|kinnitame|kätte saadud|oleme kätte saanud|vastu võetud|registreeritud|jõustu*)", "(kinnitame|kinnitus|saime kätte|oleme saanud|oleme registreerinud) ~~ (ülesütlemi*|tühistami*|loobumi*|lõpetami*)", "(teie soovil|sinu soovil|teie palvel|sinu palvel|teie soovi kohaselt|teie avalduse alusel|sinu avalduse alusel|vastavalt teie soovile) ~~ ({cut}|{ended}|{ending}|{cutting})", "({cut}|{ended}) ~ (teie soovil|sinu soovil|teie palvel|sinu palvel|nagu soovisite|nagu soovisid|nagu palusite|nagu kokku lepitud|kokkuleppel)", "nagu (palusite|palusid|soovisite|soovisid|kokku lepitud|leppisime kokku|lepitud) ~~ ({cut}|{ended})", "(olete|oled) (ise|edukalt)? ~ (tühistanud|üles öelnud|kustutanud|sulgenud|lõpetanud) ~",
+]
+renews_itself = ["(pikeneb|pikenevad|uueneb|uuenevad|pikendatakse|uuendatakse) (automaatselt|ise|iseenesest|tähtajatult)", "automaatne (pikendamine|uuendamine|pikenemine|uuenemine) ~ (sees|sisse lülitatud|aktiivne|kehtib)", "(pikendame|uuendame) ~ (automaatselt|teie eest|sinu eest)", "(on|oleme) ~ (edukalt|automaatselt) (pikendatud|uuendatud|pikendanud)"]
+no_action = ["(teil|sul|teie|sina|te|sa)? (pole|ei ole|ei) (vaja|tarvis|pea|vajalik) ~ (midagi|tegutseda|teha|tegema|tegevus*)", "(midagi) ~ (pole|ei ole|ei) (vaja|pea) ~ (teha|tegema)", "ei (nõua|eelda|vaja) ~ (tegevus*|tegutsemi*|toimingu*|midagi)", "(toimingud|toiminguid|tegevus) ~ (pole|ei ole) (vaja|vajalik|vajalikud)"]
+locked = ["{cut}", "{cutting}", "(maas|offline|rivist väljas|kokku jooksnud)", "ei ~ (vasta|tööta|ole kättesaadav)"]
+in_quote = ["(vastused|vastan|vastasin|kommentaarid|kommenteerin|märkused) ~ (all|allpool|teksti sees|kirja sees|punasega|sinisega|rohelisega|ridade vahel|altpoolt|punases kirjas)", "(vaata|vt|vaadake) (allpool|altpoolt|alla|teksti seest)", "^ (vt|vaata)? (allpool|all)"]
+condition = [
+  "kui", "juhul", "võib", "võidakse", "võime", "saab", "kuni", "muidu", "vastasel", "pärast", "enne", "automaatselt", "suletakse", "sulgub", "sulgeme", "hakkab", "tuleb", "peab", "peate", "niipea", "alles", "seejärel", "siis",
+]
+receipt = [
+  "(oleme|olen|saime) ~ (kätte|vastu|saanud|registreerinud|registreerisime) ~ (teie|sinu)? ~ ({case}|kirja|avaldus*|taotlus*|teate|kandideerimis*|küsimuse|tellimus*)", "(saime|registreerisime) ~ (teie|sinu) ~", "({case}|kiri|avaldus|taotlus|teade|kandideerimisavaldus|küsimus) ~ (on|sai) ~ (kätte saadud|vastu võetud|registreeritud|saabunud|loodud|edastatud|kätte jõudnud)", "(täname|aitäh|tänan) ~ (pöördumi*|kirja|taotlus*|teate|huvi|kandideerimi*|ühenduse võtmise|avaldus*)", "(kättesaamise kinnitus|kättesaamisteade|laekumise kinnitus)",
+]
+receipt_promise = ["(vastame|käsitleme|menetleme|võtame ühendust|võtame teiega ühendust|uurime|vaatame) ~~ (esimesel võimalusel|võimalikult kiiresti|peagi|varsti|jooksul|teile|sulle|lähiajal|peatselt)", "(automaatne|automaatselt|automaat*) ~ (kiri|vastus|saadetud|kinnitus|teade|teavitus|genereeritud)", "(pileti number|pöördumise number|viitenumber*|registreerimisnumber*|juhtumi number|toimiku number)"]
+automatic_reply = ["(automaatne|automaat) (vastus|puhkuseteade|äraolekuteade|eemalolekuteade)", "(automaatvastus*|puhkuseteade|eemalolekuteade|äraolekuteade|autovastus|autoreply)"]
+automatic_note = ["(see|käesolev) (on|kiri on) ~ (automaatne|automaatselt) ~ (vastus|kinnitus|teade|koostatud|saadetud|genereeritud)?", "(see|käesolev) (vastus|kiri|kinnitus) ~ automaatselt"]
+absence = ["(olen|oleme) ~~ (puhkusel|puhkusele|eemal|ära|lapsepuhkusel|vanemapuhkusel|haiguslehel|töölähetusel|komandeeringus|õppepuhkusel|kontorist väljas|koolitusel)", "(puhkusel kuni|kontorist väljas|kontorist eemal)", "(tagasi|naasen) (tööl|kontoris|alates) ~", "(olen|naasen) ~ tagasi ~", "ei tööta enam", "(kontor|oleme) ~ suletud", "(piiratud ligipääs|loen kirju harva|vastan kirjadele) ~"]
+case_label = ["{case} (id|nr|number)?", "(viitenumber|viide|meie viide|teie viide|toimik|toimiku nr|juhtumi number|kliendinumber|kahju nr|kahjunumber|kahjujuhtum|asi nr|asja number|dokumendi number|registreerimisnumber)", "(asi|viide|toimik) (nr|number)"]
+reply_prefix = ["vs", "re", "vst"]
+within = [
+  "(teil|sul|sinul) on ~ (aega|veel|ainult|kõigest|vaid)?", "(hiljemalt|järgmise|järgmiste|lähima|lähimate|kuni|maksimaalselt|vaid|ainult|alates|eeloleva|umbes|jooksul|esimese|kõigest|veel) ", "(maksetähtaeg|tähtaeg|vastamistähtaeg|etteteatamisaeg|vaidlustamise tähtaeg) (on|:)?", "aega (on|vastata|maksta|jäi|jäänud|:)? (veel|vaid|ainult)?", "mitte hiljem kui",
+  "(vastata|vastake|hiljemalt|teatada|teatage|esitada|kaevata|vaidlustada|tagastada)",
+]
+# "14 päeva jooksul": in Estonian the word for "within" stands behind.
+left = ["(jooksul|pärast|möödudes|möödumisel|ees|vältel|sees)", "(aega|jäänud|järel) ~", "(alates|arvates|arvestades) ~ (kättesaami*|saami*|kuupäev*|teatavaks|laekumi*|teate|kätteandmi*|otsuse|arve)?", "(kirja|arve|teate|otsuse) ~ (saamisest|kättesaamisest|kuupäevast)", "(kättesaamisest|saamisest|teatavakstegemisest)", "neto", "aja jooksul"]
+by = [
+  "(kuni|hiljemalt|kuni ja kaasa arvatud|enne|hiljemalt enne|mitte hiljem kui|hiljemalt kuni|viimane aeg)", "(tähtaeg|maksetähtaeg|tähtpäev|maksetähtpäev|maksepäev|viimane päev|viimane kuupäev|tähtaeg on|esitamistähtaeg|vastamise tähtaeg|viimane tähtaeg|uus maksetähtaeg|registreerumise tähtaeg|esitamise tähtaeg|viimane maksepäev|viimane tagastuspäev) (on|oli|:)?", "(tasuda|tasuda hiljemalt|maksta|maksta kuni|tasuda kuni|tasumisele kuuluv) (:)?", "(taotluste esitamine|registreerimine|registreerumine|registreerumise|tähtaeg) (lõpeb|lõppeb|kestab kuni)", "kella",
+  "aeg saab läbi",
+  "(vastamisaeg|vastamise aeg|esitamise aeg) (lõpeb|lõppeb|on kuni)",
+]
+by_after = ["(ni|ks)", "ks", "paiku"]
+ends = ["(lõpeb|lõppeb|aegub|kehtib|kehtib kuni|lõpevad|lõppevad|aeguvad|sulgub|kustub)", "alates", "(lõppkuupäev|aegumiskuupäev|kehtivuse lõpp) (on|:)?", "(suletakse|blokeeritakse|peatatakse|katkestatakse|kustutatakse|tühistatakse|lõpetatakse|lukustatakse)", "seisuga"]
+called_off = [
+  "(täna|tänasest)? hommikust (saadik|alates|peale)?",
+  "(toimuv|toimuma|kavandatud|planeeritud|plaanitud|kokku lepitud|kohtumine|koosolek|trenn|treening|tund|üritus|lend|kontsert) ~~ (jääb ära|jäävad ära|on tühistatud|tühistatakse|tühistatud|on edasi lükatud|lükkub edasi|lükati edasi|ei toimu)", "(jääb ära|jäävad ära|ei toimu|lükkub edasi|on tühistatud) ~~ (kohtumine|koosolek|trenn|treening|tund|üritus|kontsert|toimuv*)",
+]
+today = ["täna", "(veel|juba|kohe) täna", "täna (õhtul|hommikul|õhtuks|pärastlõunal|päeva jooksul|õhtuni)", "(tänaseks|tänase päeva jooksul|õhtuks)"]
+tomorrow = ["(homme|homseks|homseni|homse)", "homme (hommikul|hommikuks|õhtul|õhtuks|pärastlõunal|lõunaks|päeval)", "homse (päeva jooksul|hommikuks|õhtuks|päeva lõpuks)"]
+after_tomorrow = ["(ülehomme|ülehomseks|ülehomseni)"]
+day_end = ["(päeva|tööpäeva|tänase päeva|tänase tööpäeva) (lõpuks|lõpuni|lõpul|lõppu|lõpus)", "(südaööks|südaööni|keskööks|keskööni|tööaja lõpuks)"]
+week_end = ["(nädala|selle nädala|töönädala|käesoleva nädala) (lõpuks|lõpuni|lõpus|lõpul)", "(selle|käesoleva) nädala jooksul", "(nädalavahetuseks|nädalalõpuks|nädalavahetusel)", "sel nädalal"]
+month_end = ["(kuu|selle kuu|käesoleva kuu|jooksva kuu) (lõpuks|lõpuni|lõpus|lõpul|viimaseks|viimasel|viimane)", "kuuvahetuseks"]
+year_end = ["(aasta|selle aasta|käesoleva aasta) (lõpuks|lõpuni|lõpus|lõpul|viimaseks)", "(aastavahetuseks|aastalõpuks)", "vana aasta (õhtu|õhtul|õhtuks|viimasel päeval)", "(vana aastaõhtul|vanaaastaõhtul|aastavahetusel|aasta viimasel päeval)"]
+
+# Single words from here on.
+[tokens]
+counted = [
+  "fail", "faili", "failid", "rida", "rea", "read", "sõnum*", "kiri", "kirja", "kirjad",
+  "kirje*", "hetktõmmis*",
+]
+numbering = ["nr", "number", "id"]
+half_to = ["pool", "poole"]
+hours = [
+  "üks|ühe|üheks|üheni", "kaks|kahe|kaheks|kaheni", "kolm|kolme|kolmeks|kolmeni",
+  "neli|nelja|neljaks|neljani", "viis|viie|viieks|viieni", "kuus|kuue|kuueks|kuueni",
+  "seitse|seitsme|seitsmeks|seitsmeni", "kaheksa|kaheksaks|kaheksani", "üheksa|üheksaks|üheksani",
+  "kümme|kümne|kümneks|kümneni", "üksteist|üheteist|üheteistkümne|üheteistkümneks",
+  "kaksteist|kaheteist|kaheteistkümne|kaheteistkümneks",
+]
+no = ["ei", "pole", "polnud", "mitte", "ära", "ärge", "ilma", "ega", "poleks", "ärgu"]
+helper = [
+  "ole", "olnud", "oleks", "olema", "olla", "saa", "saada", "veel", "enam", "automaatselt", "kunagi", "kuidagi", "praegu", "hetkel", "siiski", "nüüd", "kohe", "seni", "siiani", "vahepeal", "kavatseta", "tohi", "peaks", "otseselt", "seda", "neid", "midagi", "tegelikult",
+]
+small = [
+  "mina", "sina", "tema", "meie", "teie", "nemad", "ma", "sa", "ta", "me", "te", "nad", "see", "seda", "selle", "need", "minu", "sinu", "oma", "mulle", "sulle", "meile", "teile", "ja", "ning", "või", "on", "oli", "olid", "oleme", "olen", "olete", "oled", "kui", "nagu", "nii", "et", "mis", "kes", "juba", "ka", "siis", "aga", "sellest", "siin", "siia", "nüüd", "edukalt", "id", "nr", "number", "kell", "kl", "vs", "re", "seega", "umbes",
+]
+purpose = ["selleks", "vältimaks"]
+next = ["järgmine", "järgmise", "järgmisel", "järgmiseks", "järgmist", "järgmised"]
+this = ["hiljemalt", "see", "sel", "selle", "käesoleva", "käesoleval", "järgmine", "järgmisel", "järgmiseks", "järgmise", "eeloleva", "eeloleval", "tuleva", "tuleval", "juba", "on", "kuupäev", "kaasa"]
+into = ["vastu", "kohta", "jaoks", "poole", "suhtes", "osas", "puudutav", "suunatud", "eest", "juurde"]
+cause = ["tõttu", "pärast", "sest", "kuna", "põhjusel", "alusel", "seoses", "tulemusena"]
+ago = ["tagasi", "varem", "hilinenud", "vana", "vanad"]
+at = ["kell", "kella", "kl", "umbes", "kuni"]
+end = ["lõpp"]
+minute = ["minut", "minutit", "minuti", "minutiga", "min"]
+hour = ["tund", "tundi", "tunni", "tundide", "tunniga", "h", "t"]
+day = ["päev", "päeva", "päevade", "päevaga", "ööpäev", "ööpäeva", "kalendripäev", "kalendripäeva", "tööpäev", "tööpäeva", "pangapäev", "pangapäeva", "tööpäevaga"]
+week = ["nädal", "nädalat", "nädala", "nädalate", "nädalaga", "näd"]
+month = ["kuu", "kuud", "kuude", "kuuga", "kalendrikuu"]
+year = ["a", "aasta", "aastal"]
+working = ["tööpäev", "tööpäeva", "pangapäev", "pangapäeva", "tööpäevaga"]
+filler = ["järgmise", "järgmiste", "täis", "täieliku", "lühikese", "lähima", "järjestikuse"]
+weekdays = ["esmaspäev*", "teisipäev*", "kolmapäev*", "neljapäev*", "reede*", "laupäev*", "pühapäev*"]
+months = [
+  "jaanuar*|jaan", "veebruar*|veebr", "märts*", "aprill*|apr", "mai|mail|maiks|maini|maist", "juuni*", "juuli*", "august*|aug", "septembri*|september|sept", "oktoobri*|oktoober|okt", "novembri*|november|nov", "detsembri*|detsember|dets",
+]
+ordinal = ["ndal", "ndaks", "ks", "nda"]
+numbers = [
+  "üks|ühe|üht|ühte", "kaks|kahe|kaht|kahte|paar|paari", "kolm|kolme", "neli|nelja", "viis|viie|viit", "kuus|kuue|kuut", "seitse|seitsme|seitset", "kaheksa|kaheksat", "üheksa|üheksat", "kümme|kümne|kümmet",
+]
+loose = ["umbes", "pärast"]
+noon = ["keskpäev", "keskpäevaks", "keskpäeva", "keskpäeval"]
+before_noon = ["hommikul"]
+after_noon = ["õhtul", "pärastlõunal"]
+day_mark = ["kuupäevaks", "kuupäev", "kuupäeval", "kuupäeva", "kuupäevani", "ks", "ndaks"]
+through = ["kuni", "ja"]
+not_by = ["üle", "juba"]
+# "jaanuarini", "reedeni", "pühapäevani", "jaanuariks", but not "juuni".
+by_endings = ["ini", "deni", "evani", "ks", "tuni"]
+alarm = ["kriitiline", "viga", "rike", "häire", "hoiatus", "probleem", "tõrge"]
+abbreviations = [
+  "kl", "nr", "lk", "nt", "jne", "jm", "jms", "vt", "vrd", "st", "s.t", "sh", "s.h", "tel", "hr", "pr", "prl", "dr", "prof", "lp", "ingl", "e.m.a", "m.a.j", "a", "km", "tk", "u", "ca", "sept", "dets", "jaan", "veebr", "okt", "nov", "apr", "aug", "p", "kr", "tn", "pst", "mnt", "k.a", "s.a", "al", "min", "max", "reg", "mob", "snd", "v.a",
+]
+
+[tokens.more_numbers]
+"14" = "neliteist|neljateist|neljateistkümne|neliteistkümmend"
+"20" = "kakskümmend|kahekümne"
+"24" = "kakskümmendneli|kahekümnenelja"
+"30" = "kolmkümmend|kolmekümne"

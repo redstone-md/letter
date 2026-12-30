@@ -16,6 +16,8 @@ flowchart TD
     app --> import[letter-import]
     app --> spam[letter-spam]
     app --> settings[letter-settings]
+    app --> language[letter-language]
+    language --> core
     modules --> mail
     modules --> accounts
     import --> accounts[letter-accounts]
@@ -35,6 +37,7 @@ flowchart TD
 | `letter-html` | Draws HTML messages into pictures, loads remote pictures | [mail](domains/mail.md#html-messages) |
 | `letter-spam` | The local learning filter | [spam](domains/spam.md) |
 | `letter-settings` | Preferences and themes | [configuration](configuration.md) |
+| `letter-language` | The languages of the interface: texts, plurals, numbers, dates, lists | [languages](interface-languages.md) |
 | `letter-import` | Accounts from Thunderbird and Mailspring | [accounts](domains/accounts.md) |
 | `letter-modules` | Modules, AI assistant, MCP client and server | [modules](domains/modules.md) |
 | `letter-app` | Windows, views, own components, dependency wiring | below |
@@ -174,7 +177,9 @@ do:
   there is no room, and the shelf says so. `attention/day_shelf/` joins it with
   the mail. The numbers are counted from the same sheets, so they add up.
 - **Pile** (`stack/`): all unread mail of the first look as one block. Length is
-  the number of mails, the yellow sheets are the ones that may need the user.
+  the number of mails, the yellow sheets show where those lie that may need the
+  user. Up to three finds of a part have a sheet each, more of them share sheets, so
+  that yellow keeps its proportion.
   `attention/first_look/pile.rs` joins it with the list and tells it when to sink.
   With little room it is a flat bar.
 

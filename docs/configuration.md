@@ -43,7 +43,7 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `appearance.folded-shelf` | `false` | Leaves only the numbers of the shelf below Now |
 | `appearance.animations` | `true` | Moving and fading interface parts |
 | `appearance.font-size` | `14.0` | Base text size in pixels |
-| `appearance.language` | the system's | `"en"` or `"ru"` |
+| `appearance.language` | the system's | Tag of a [language](interface-languages.md), such as `"en"` or `"ru"` |
 | `spam.threshold` | `0.95` | Score from 0 to 1 that counts as spam. Such mail stands under Spam in Letter; nothing moves on the server |
 | `reading.always-text` | `false` | Opens HTML messages as text |
 | `pictures.show-always` | `false` | Loads pictures from the internet without asking, except in spam |
@@ -54,6 +54,7 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `notifications.hide-content` | `true` | Alerts without names and subjects |
 | `notifications.keep-watching` | not set | Whether Letter goes on without its window; asked when it is first closed |
 | `notifications.digest-only` | `[]` | Domains of organisations whose less urgent mail waits for the digest |
+| `notifications.tells-guesses` | `true` | Mail of a person that only the small reader noticed may ring, twice a day at most |
 | `writing.main-address` | not set | Address that new mail leaves from; not set uses the first mailbox |
 | `writing.signs-answers` | `true` | Replies carry the signature of their address |
 | `writing.awaits-answers` | `true` | A letter with a question comes back if nobody answers; changed for each letter above "Send" |

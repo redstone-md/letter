@@ -23,6 +23,7 @@ pub struct Pennant {
     words: SharedString,
     height: f32,
     is_on_desk: bool,
+    longest: Option<f32>,
 }
 
 struct Measures {
@@ -64,12 +65,19 @@ impl Pennant {
             words: words.into(),
             height,
             is_on_desk: false,
+            longest: None,
         }
     }
 
     /// For the title bar.
     pub fn on_desk(mut self) -> Self {
         self.is_on_desk = true;
+        self
+    }
+
+    /// In a column: longer words end with dots there.
+    pub fn at_most(mut self, length: f32) -> Self {
+        self.longest = Some(length);
         self
     }
 }
@@ -125,7 +133,8 @@ impl RenderOnce for Pennant {
             .whitespace_nowrap()
             .text_color(text)
             .child(shape.absolute().top_0().left_0().size_full())
-            .child(div().relative().child(self.words))
+            .when_some(self.longest, |this, longest| this.max_w(dp(longest)))
+            .child(div().relative().min_w_0().truncate().child(self.words))
     }
 }
 

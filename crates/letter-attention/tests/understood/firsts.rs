@@ -56,6 +56,34 @@ fn a_warning_about_a_leaked_key_stands_alone_and_in_sight() {
     }
 }
 
+/// A partial pack has no words for a leak and none for missing goods. Such mail
+/// must not leave the sight of the user for that.
+#[test]
+fn a_leak_and_missing_goods_stay_in_sight_without_words_for_them() {
+    for (subject, text) in [
+        (
+            "Hinweis",
+            "In einem öffentlichen Verzeichnis haben wir Ihren Zugangsschlüssel gefunden. Jeder \
+             kann ihn dort lesen.",
+        ),
+        (
+            "Informacja",
+            "W publicznym repozytorium znaleźliśmy Twój klucz dostępu. Każdy może go tam \
+             przeczytać.",
+        ),
+        (
+            "Votre commande",
+            "Le livreur vient de déposer votre commande. Il manque quelque chose ? Écrivez-nous.",
+        ),
+    ] {
+        for times in [1, 2] {
+            let placement = deliver(subject, text, times);
+            let is_seen = matches!(placement.place, Place::Unclear | Place::NeedsMe);
+            assert!(is_seen, "{text}: {placement:#?}");
+        }
+    }
+}
+
 #[test]
 fn a_new_plain_text_is_shown_once_and_folded() {
     let (subject, text) = (

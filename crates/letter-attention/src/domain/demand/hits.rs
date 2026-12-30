@@ -1,8 +1,9 @@
 //! The losses, demands and requests of one text, after the refusals.
 
 use super::{
-    lexicon::{Lexicon, Topic},
+    lexicon::Lexicon,
     tokens::{Span, Text},
+    topic::Topic,
 };
 use crate::model::finding::Loss;
 
@@ -36,6 +37,9 @@ pub struct Hits<'a> {
     denied: Vec<Span>,
 }
 
+/// How many words behind "renews itself" may still deny it.
+const BEHIND: usize = 3;
+
 impl<'a> Hits<'a> {
     /// `mine` are the names of the user's own servers and addresses.
     pub fn find(lexicon: &'a Lexicon, text: &'a Text, mine: &[Span]) -> Self {
@@ -67,7 +71,8 @@ impl<'a> Hits<'a> {
             .collect();
         let mut demands = lexicon.find_accepted(Topic::Demand, text, |span| {
             !refusals.is_disclaimer(text, span)
-                && !refusals.not_needed.iter().any(|no| no.overlaps(span))
+                && !refusals.is_not_needed(text, span)
+                && !is_denied(lexicon, text, span)
         });
         let mut offers = sentences_with(lexicon, Topic::Offer, text);
         // "Something missing? Write to us within 24 hours."
@@ -78,10 +83,7 @@ impl<'a> Hits<'a> {
         }
         let mut requests = lexicon.find_accepted(Topic::Request, text, |span| {
             let before = span.first.saturating_sub(1);
-            let is_no = |index| {
-                text.word(index)
-                    .is_some_and(|word| lexicon.vocabulary.no.has(word))
-            };
+            let is_no = |index| lexicon.denies(text, index);
             // "Не могли бы вы" begins with a "not" that asks.
             let is_denied = !is_no(span.first) && (before..=span.last).any(is_no);
             let is_polite = refusals
@@ -93,6 +95,7 @@ impl<'a> Hits<'a> {
                 span.first == span.last && refusals.things[span.first] == Some(Thing::Service);
             !(is_denied
                 || is_thing
+                || tells_of_somebody(lexicon, text, span)
                 || is_polite
                 || refusals.is_disclaimer(text, span)
                 || offers.get(text.sentence_of(span)) == Some(&true))
@@ -133,24 +136,57 @@ impl<'a> Hits<'a> {
 
     /// "Do not reply to this email": a "not" directly before the words.
     pub fn follows_a_no(&self, span: Span) -> bool {
-        let words = &self.lexicon.vocabulary;
         let sentence = self.text.sentence(self.text.sentence_of(span));
         (span.first.saturating_sub(2).max(sentence.start)..span.first)
-            .filter_map(|index| self.text.word(index))
-            .any(|word| words.no.has(word))
+            .any(|index| self.lexicon.denies(self.text, index))
     }
 }
 
+/// "Il pense à toi": whoever does it stands before the verb, so nobody is asked.
+fn tells_of_somebody(lexicon: &Lexicon, text: &Text, request: Span) -> bool {
+    let start = text.sentence(text.sentence_of(request)).start;
+    let before = (start..request.first).next_back();
+    before
+        .and_then(|at| text.word(at))
+        .is_some_and(|word| lexicon.vocabulary.subject.has(word))
+}
+
+/// "Not obligatory", "is not necessary": a "not" right before the demand, with
+/// at most an "is" between them. "If not, it must be Monday" denies nothing, and
+/// neither does "I can not" on the line before "we need somebody".
+fn is_denied(lexicon: &Lexicon, text: &Text, demand: Span) -> bool {
+    let start = text.sentence(text.sentence_of(demand)).start;
+    let is_helper = |at: usize| {
+        text.word(at)
+            .is_some_and(|word| lexicon.vocabulary.helper.has(word))
+    };
+    let mut before = (start..demand.first).rev();
+    let nearest = before.next();
+    let beside = nearest.filter(|at| is_helper(*at)).and(before.next());
+    let mut places = nearest.into_iter().chain(beside);
+    places.any(|at| {
+        let words = Span {
+            first: at,
+            last: demand.first,
+        };
+        lexicon.denies(text, at) && !text.has_break(words) && !follows_an_if(lexicon, text, at)
+    })
+}
+
+fn follows_an_if(lexicon: &Lexicon, text: &Text, at: usize) -> bool {
+    let conditions = lexicon.find(Topic::Condition, text);
+    conditions.iter().any(|word| word.last + 1 == at)
+}
+
 /// "They expire next month, and auto-renew is on." An expiry is then no loss,
-/// unless a "not" or an "if" stands before the words.
+/// unless a "not" or an "if" says otherwise.
 fn renews_itself(lexicon: &Lexicon, text: &Text) -> bool {
     lexicon.find(Topic::RenewsItself, text).iter().any(|words| {
-        let start = text.sentence(text.sentence_of(*words)).start;
-        let before = start..words.first;
-        let has_no = before
-            .clone()
-            .filter_map(|index| text.word(index))
-            .any(|word| lexicon.vocabulary.no.has(word));
+        let sentence = text.sentence(text.sentence_of(*words));
+        let before = sentence.start..words.first;
+        // "Auto-renewal is not on", "läuft weiter ... nicht".
+        let has_no = (sentence.start..sentence.end.min(words.last + 1 + BEHIND))
+            .any(|index| lexicon.denies(text, index));
         let conditions = lexicon.find(Topic::Condition, text);
         !has_no && !conditions.iter().any(|word| before.contains(&word.first))
     })

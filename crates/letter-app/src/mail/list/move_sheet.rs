@@ -6,6 +6,7 @@ use gpui::{
     AnyElement, App, Context, Div, Entity, FocusHandle, Focusable, IntoElement, KeyBinding,
     SharedString, Window, div, prelude::*, px,
 };
+use letter_core::fold;
 use letter_mail::{MailChange, MailError, MessageId};
 use rust_i18n::t;
 
@@ -63,7 +64,7 @@ impl MoveSheet {
     ) -> Self {
         cx.observe_in(&session, window, Self::follow_session)
             .detach();
-        let field = cx.new(|cx| TextField::new(t!("list.many.find_folder"), cx));
+        let field = cx.new(|cx| TextField::new("list.many.find_folder", cx));
         cx.subscribe(&field, |this, _, event, cx| {
             match event {
                 TextFieldEvent::Changed => this.chosen = 0,
@@ -151,11 +152,11 @@ impl MoveSheet {
 
     /// The folders that the field leaves, those that begin with it first.
     fn found(&self, cx: &App) -> Vec<&Target> {
-        let words = self.field.read(cx).text().trim().to_lowercase();
+        let words = fold(self.field.read(cx).text().trim()).into_owned();
         let mut found: Vec<_> = self
             .targets
             .iter()
-            .filter_map(|target| Some((target.name.to_lowercase().find(&words)?, target)))
+            .filter_map(|target| Some((fold(&target.name).find(&words)?, target)))
             .collect();
         found.sort_by_key(|(place, _)| *place > 0 && !words.is_empty());
         found.into_iter().map(|(_, target)| target).collect()

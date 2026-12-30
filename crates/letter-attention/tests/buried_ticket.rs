@@ -126,8 +126,9 @@ fn an_understood_ticket_opens_a_case_with_its_date_and_an_alert_at_once() {
     }
 }
 
-/// The noise around the ticket: one row for each undecided text, and nothing at
-/// all to look at once the user has decided.
+/// The noise around the ticket: one row for the undecided text about attacks
+/// that begin, none for those that are over, and nothing at all to look at once
+/// the user has decided.
 #[test]
 fn notices_never_open_a_case_and_are_ordinary_after_a_decision() {
     for (decided, expected) in [
@@ -143,6 +144,8 @@ fn notices_never_open_a_case_and_are_ordinary_after_a_decision() {
             notice.content.written_at = Some(notice.at);
             notice.content.message_id = Some(format!("{}@host-nord.example", notice.at));
             let placement = mailbox.deliver(&notice);
+            let is_over = notice.content.subject.starts_with("End");
+            let expected = if is_over { Place::Ordinary } else { expected };
             assert_eq!(placement.place, expected, "{placement:#?}");
             assert_eq!(placement.case, CaseChange::None);
             groups.insert(placement.group);

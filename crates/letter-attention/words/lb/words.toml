@@ -1,0 +1,391 @@
+# Luxembourgish. The notation is explained in `words/README.md`.
+# Office mail mixes in German and French words ("Rappel", "Mahnung",
+# "Rendez-vous"), and many people do not write by the rules, so the usual
+# spellings stand here side by side.
+
+[endings]
+# Of an adjective or a participle: "gespaart", "gespaarten", "gespaartent".
+adj = ["", "e", "en", "er", "em", "ent"]
+# The final n falls away before most consonants: "Rechnungen", "Rechnunge".
+n = ["", "n"]
+
+[sets]
+modal = [
+  "kann", "kënne<n>", "kënnt", "kéint", "kéinte<n>", "muss", "musse<n>", "musst", "misst", "misste<n>", "soll", "solle<n>", "däerf", "dierfe<n>",
+  "wäert", "wäerte<n>", "géif", "géife<n>", "géing", "géinge<n>", "gëtt", "ginn", "gi",
+]
+be = [
+  "ass", "sinn", "si", "sidd", "war", "waren", "ware", "gëtt", "ginn", "gi", "gitt", "gouf", "goufen", "goufe", "bleift", "bleiwen", "bleiwe", "wier", "wieren", "wiere",
+]
+# As the end of a sentence: "ass zënter haut gespaart".
+locked = [
+  "gespaart<adj>", "gespäert<adj>", "gespärrt<adj>", "gesperrt<adj>", "blockéiert<adj>", "blokéiert<adj>", "suspendéiert<adj>", "desaktivéiert<adj>", "deaktivéiert<adj>", "ofgeschalt<adj>",
+  "ofgeklemmt<adj>", "ofgestallt<adj>", "ofgedréint", "ausgeschalt<adj>", "ageschränkt<adj>", "ënnerbrach", "ënnerbrachen", "limitéiert<adj>", "gestoppt<adj>",
+  "agestallt<adj>", "agefruer", "agefruier", "vum netz geholl", "offline geholl", "offline gesat", "gedrosselt", "zréckgezunn", "zréckgezun", "zréckgehalen", "ausgesat", "op waart gesat", "entzunn", "coupéiert", "gekappt",
+  "gespart", "blokeiert", "blockeiert", "desaktiveiert", "ofgedréit", "dichtgemaach",
+]
+lock = [
+  "spären", "späre", "sperren", "blockéieren", "blockéiere", "suspendéieren", "suspendéiere", "desaktivéieren", "desaktivéiere", "deaktivéieren", "ofschalten", "ofschalte", "ofklemmen", "ofklemme", "ofstellen", "ofstelle", "ofdréinen", "ofdréine",
+  "ausschalten", "ausschalte", "aschränken", "aschränke", "ënnerbriechen", "ënnerbrieche", "limitéieren", "stoppen", "stoppe", "astellen", "astelle", "afréieren", "vum netz huelen", "offline huelen", "drosselen", "zréckzéien", "coupéieren", "ofzeklemmen", "ofzeschalten",
+  "ofdréien", "zoudréinen", "zoudréine",
+]
+locking = [
+  "spär", "spärung*", "spärong*", "sperrung*", "blockéierung*", "blockage", "blocage", "suspensioun*", "suspendéierung", "desaktivéierung*", "desaktivatioun", "ofschaltung*", "ofschaltong*", "ofklemmung", "ënnerbriechung*", "ënnerbriechong*", "ofstellung", "aschränkung*", "coupure*", "stroumcoupure*",
+]
+closed = [
+  "geläscht<adj>", "gelëscht", "gekënnegt<adj>", "gekënnigt<adj>", "gekëndegt", "resiliéiert<adj>", "zougemaach", "geschloss<adj>", "beent<adj>", "beendegt", "annuléiert<adj>", "annulléiert<adj>", "stornéiert<adj>", "opgeléist<adj>", "ewechgeholl",
+  "gestrach", "ofgemellt<adj>", "vernicht", "zerstéiert", "supprimméiert<adj>", "suppriméiert<adj>", "clôturéiert<adj>", "ofgeleent<adj>", "refuséiert<adj>", "ofgesot", "ofgeschaaft",
+  "zou gemaach", "gekennegt", "annuleiert",
+]
+close = [
+  "läschen", "läsche", "kënnegen", "kënnege", "kënnigen", "resiliéieren", "resiliéiere", "zoumaachen", "zoumaache", "schléissen", "schléisse", "beenden", "beenneg*", "annuléieren", "annuléiere", "annulléieren", "stornéieren", "opléisen", "opléise", "ewechhuelen", "sträichen", "sträiche", "ofmellen", "vernichten", "supprimméieren", "clôturéieren", "ophiewen",
+]
+closing = [
+  "läschung*", "läschong*", "kënnegung*", "kënnegong*", "kënnigung*", "resiliatioun*", "resiliéierung", "schléissung", "zoumaachen vun", "annulatioun*", "annuléierung", "opléisung", "ofmeldung", "stornéierung", "déguerpissement", "raimung", "zwangsraimung", "entloossung", "licenciement",
+]
+thing = [
+  "konto", "kont", "konte<n>", "kontoen", "*konto", "*kont", "account", "accounts", "compte", "comptes", "benotzerkont", "server", "serveren", "servere", "*server", "vps", "déngscht", "déngschter", "*déngscht", "service", "services", "servicer", "uschloss", "*uschloss", "kontrakt", "kontrakter",
+  "kontrakte<n>", "*kontrakt", "vertrag", "*vertrag", "zougang", "*zougang", "zougrëff", "accès", "domain", "domän", "domaine", "domainen", "domainnumm", "hosting", "websäit*", "internetsäit*", "webshop", "onlineshop", "homepage", "siten", "site", "postfach", "mailbox",
+  "mailadress*", "e mail adress*", "ip", "ips", "ip adress*", "adress", "abo", "abonnement*", "tarif", "projet", "projeten", "projete", "daten", "date", "donnéeën", "donnéeë", "dateien", "fichieren", "fichiere", "backups", "sécherungen", "sécherunge", "volumen", "späicher", "späicherplaz",
+  "datebank*", "lizenz*", "*lizenz", "zertifikat*", "certificat*", "*zertifikat", "kaart", "kaarten", "kaarte", "*kaart", "member*", "memberschaft", "liwwerung", "stroum", "gas", "waasser", "heizung", "warmt waasser", "telefon", "internet", "internetverbindung", "ligne", "leitung", "linn", "versécherung*", "*versécherung",
+  "assurance*", "police", "deckung", "leeschtung*", "prestatioun*", "chômage", "indemnitéit*", "bäihëllef", "subventioun*", "bourse", "app", "schlëssel", "profil", "wunneng", "appartement", "studio", "mietvertrag", "bail", "port", "porten", "nummer", "telefonsnummer", "simkaart", "autorisatioun*", "geneemegung*", "permis",
+  "führerschäin", "reservatioun", "aschreiwung", "luxtrust", "token", "maschinn*", "dossier",
+  "leasing", "leasingkontrakt", "versand", "domiciliatioun", "*kontos",
+]
+# What runs out on a day.
+dated = [
+  "domain*", "domän", "zertifikat*", "certificat*", "*zertifikat", "abo", "abonnement*", "lizenz*", "tarif", "kontrakt*", "*kontrakt", "vertrag*", "*vertrag", "hosting", "passwuert", "kennwuert", "kaart", "*kaart", "member*", "versécherung*", "*versécherung", "assurance*", "police", "ausweis", "carte d'identité", "identitéitskaart", "pass", "reesepass", "visa", "titre de séjour", "openthaltserlaabnes", "garantie",
+  "server", "schlëssel", "token", "luxtrust", "guthaben", "reservatioun", "autorisatioun*", "geneemegung*", "permis", "führerschäin", "konto", "kont", "frist*", "*frist", "délai", "lafzäit*", "kontroll*", "zougang", "testphas", "buchung", "vollmuecht", "procuratioun", "ordonnance", "krankeschäin", "offer", "vignett*", "bail",
+  "leasing", "leasingkontrakt", "leasingauto", "test", "contrôle technique", "keess",
+]
+bill = [
+  "rechnung*", "*rechnung", "*rechnungen", "faktur*", "facture*", "*faktur", "betrag", "montant", "montanten", "zomm", "bezuelung*", "bezuelong*", "paiement*", "gebühr*", "gebier*", "taxe*", "tax", "loyer", "loyeren", "loyere", "loun", "miet", "kautioun", "rate<n>", "rat", "bäitrag", "cotisatioun*", "suen", "sue", "solde", "saldo", "poste<n>", "schold", "scholden", "käschten", "käschte", "chargen", "charge",
+  "steier*", "*steier", "amende*", "strof", "protokoll", "acompte*", "avance*", "prime", "primen", "honorar*", "ouverture", "mensualitéit*",
+]
+# The verb at the end: "Wannechgelift ... iwwerweisen", "Kéint Dir ... schécken".
+act = [
+  "äntwere<n>", "äntwerten", "äntferen", "beäntwere<n>", "reagéiere<n>", "bezuele<n>", "ze bezuelen", "iwwerweise<n>", "begläiche<n>", "abezuele<n>", "schécke<n>", "zouschécke<n>", "zeréckschécke<n>", "zréckschécke<n>", "eraschécke<n>", "eranschécke<n>", "nogeschéckt", "nosschécke<n>", "noschécke<n>", "weiderschécke<n>", "weiderleede<n>", "iwwermëttele<n>", "eraginn", "eragi", "areeche<n>", "erareeche<n>", "noreeche<n>", "ofginn", "ofgi",
+  "ginn", "uginn", "ugi", "matdeele<n>", "bréngen", "brénge", "matbrénge<n>", "zréckbrénge<n>", "zeréckbrénge<n>", "virbäibrénge<n>", "nennen", "soen", "soe", "bescheed soen", "bescheed ginn", "confirméiere<n>", "bestätege<n>", "ausmaache<n>", "ofmaache<n>", "verlängere<n>", "erneiere<n>", "ënnerschreiwe<n>", "ausfëlle<n>", "eropluede<n>", "héichluede<n>", "erofluede<n>", "wielen", "wiele", "auswielen", "entscheede<n>", "kontrolléiere<n>", "préiwe<n>", "iwwerpréiwe<n>", "nokucke<n>", "verifizéiere<n>",
+  "melle<n>", "umelle<n>", "ofmelle<n>", "uruffe<n>", "ruffe<n>", "zréckruffe<n>", "zeréckruffe<n>", "kontaktéiere<n>", "schreiwe<n>", "erkläre<n>", "klären", "kläre", "ännere<n>", "aktualiséiere<n>", "behiewe<n>", "reparéiere<n>", "korrigéiere<n>", "berichtege<n>", "suergen", "suerge", "ofhuelen", "ofhuele", "sichen", "siche", "huelen", "huele", "deelhuele<n>", "komme<n>", "kucke<n>", "ukucke<n>", "liesen", "liese", "duerchliese<n>",
+  "ufroe<n>", "ufreeë<n>", "froen", "froe", "läsche<n>", "maachen", "maache", "fäerdeg maachen", "erleedege<n>", "kafen", "kafe", "bestelle<n>", "hëllefe<n>", "zousoen", "zousoe", "ofsoen", "ofsoe", "verréckele<n>", "verleeën", "buche<n>", "reservéiere<n>", "virleeën", "virleeë", "virweise<n>", "bäileeën", "bäileeë", "ënnerhuele<n>", "ënnersichen", "ënnersiche", "regléiere<n>", "regele<n>", "regelen", "ausgläiche<n>", "austausche<n>", "wiessele<n>", "ersetze<n>", "installéiere<n>",
+  "späre<n>", "virbereede<n>", "bereetleeë<n>", "opmaachen", "opmaache", "testen", "teste", "sécheren", "loossen", "loosse", "stellen", "stelle", "opraume<n>", "eidel maachen", "zréckginn", "zeréckginn", "aschreiwe<n>", "androe<n>", "aloggen", "umellen", "benotzen", "verrechnen", "versuergen", "ervirhuelen", "do sinn", "doheem sinn", "fidderen", "nätzen", "iwwerleeën", "presentéiere<n>",
+]
+# The imperative, first of "du", then of "Dir" and "dir".
+do = [
+  "äntwer", "äntwert", "äntfert", "bezuel", "bezuelt", "iwwerweis", "iwwerweist", "schéck", "schéckt", "gëff", "gëf", "bréng", "bréngt", "so", "sot", "confirméier", "confirméiert", "bestäteg", "bestätegt", "ënnerschreif", "ënnerschreift", "fëll", "fëllt", "wiel", "wielt", "kontrolléier", "kontrolléiert",
+  "préif", "préift", "mell", "mellt", "ruff", "rufft", "schreif", "schreift", "kaf", "kaaft", "huel", "huelt", "sich", "sicht", "komm", "kommt", "kuck", "kuckt", "lies", "liest", "maach", "maacht", "hëllef", "hëlleft", "denk", "denkt", "vergiess", "vergiesst", "looss", "loosst", "stell", "stellt", "dro", "drot", "deel", "deelt", "lued", "luet", "test", "kontaktéier", "kontaktéiert", "reagéier", "reagéiert", "verlänger", "verlängert", "erneier", "erneiert", "aktualiséier", "aktualiséiert", "wiessel", "wiesselt", "regel", "regelt", "reservéier", "reservéiert", "buch", "bucht", "iwwerleet", "iwwerlee", "leet", "suergt", "benotzt", "passt",
+]
+paper = [
+  "ënnerlagen", "ënnerlage", "dokument*", "nowäis*", "*nowäis", "beleeg", "beleger", "beleg", "justificatif*", "pièce*", "formulaire*", "formular*", "*formular", "certificat*", "bescheenegung*", "attest*", "ënnerschrëft*", "vollmuecht", "procuratioun", "ugaben", "donnéeën", "daten", "kopie<n>", "kopie", "froebou", "froebéi", "demande", "ufro", "deklaratioun*", "*deklaratioun", "steiererklärung*", "erklärung", "autorisatioun", "zoustëmmung", "accord",
+  "confirmatioun", "bestätegung", "réckmeldung", "äntwert", "informatioun*", "stellungnam", "avis", "entscheedung", "matricule", "matrikel*", "iban", "adress", "acompte", "nummer", "kontrakt", "ausweis", "carte d'identité", "zielerstand", "compteurstand", "passwuert", "krankeschäin", "krankmeldung", "foto*", "rib", "paiziedel", "paiziedelen", "loune*", "extrait*", "auszuch", "diplom*", "cv",
+]
+case = ["ticket", "tickets", "ticketen", "fall", "dossier", "ufro", "demande", "reklamatioun", "pann", "stéierung", "problem", "incident", "meldung", "uleies"]
+form = [
+  "formulaire", "formular", "*formular", "portal", "*portal", "clientsberäich", "clientespace", "espace client", "kontrollpanel", "panel", "dashboard", "ticketsystem", "app", "*app", "myguichet*", "guichet*", "webbanking", "s net", "onlineportal",
+]
+job = [
+  "backup*", "*backup", "sécherung*", "datesécherung*", "job", "jobs", "*job", "build", "deployment", "import", "export", "pipeline", "synchronisatioun", "update", "restauratioun", "snapshot", "prozess", "iwwerdroung", "migratioun", "service",
+]
+matter = [
+  "demande", "ufro", "rendez vous", "rdv", "termin*", "buchung", "reservatioun", "visite", "visitt", "besuch", "fluch", "vol", "rees", "bestellung", "commande", "auszuelung", "plaz", "zëmmer", "wunneng", "appartement", "memberschaft", "aschreiwung", "kandidatur", "prêt", "dossier", "operatioun",
+]
+youcan = ["(kéint|kéints|kanns|géifs|wëlls|géings|kënns) (du|de)", "(kéint|kéintet|kënnt|géift|wëllt|géingt) (dir|der)", "(kéinte<n>|kënne<n>) (si|der|dir)"]
+notyet = ["nach (ëmmer)? (keng|keen|kee|net|näischt|kengen)", "(bis elo|bis haut|bis dato|bislang|leider) (nach)? (ëmmer)? (keng|keen|kee|net|näischt|kengen)"]
+
+[words]
+suspended = [
+  "{modal} ~~ {locked} ~ (ginn|gi|sinn|sinn)", "{modal} ~~ {locked}", "{be} ~~ {locked}", "{thing} ~~ {locked}", "{locked} ~ {thing}", "{locked} (ass|gëtt|sinn|ginn|gouf|goufen)", "(hunn|hu|huet|hutt) ~~ {thing} ~~ {locked}",
+  "{modal} ~~ {thing} ~~ {lock}", "{modal} ~~ {lock} ~ {thing}", "(mir|si|ech) ~~ {thing} ~~ {lock}", "mir {lock} ~~ {thing}", "{lock} (mir|mer) ~~ {thing}", "(musse<n>|wäerte<n>|gezwongen|verflicht) (mir|mer)? ~~ {lock}", "(soss|anescht|sonst|dann) ~~ {lock} (mir|mer) ~", "(soss|anescht|sonst|dann) ~~ (musse<n>|kënne<n>|wäerte<n>) (mir|mer) ~~ {lock}",
+  "(stelle<n>|schalte<n>|klemme<n>|dréine<n>|huelen|huele) (mir|mer) ~~ {thing} ~~ (of|an|aus|zou|vum netz)", "(mir|mer) (stelle<n>|schalte<n>|klemme<n>|dréine<n>|huelen|huele) ~~ {thing} ~~ (of|an|aus|zou|vum netz)", "{locking} vun ~ {thing}", "{thing} {locking}", "(vermeide<n>|verhënnere<n>|drohend*|droht|evitéiere<n>|viru|viru der) ~ {locking}", "{locking} ~ (ze vermeiden|ze evitéieren|ze verhënneren|droht)", "(stroumcoupure*|waassercoupure*|coupure ~ (stroum|waasser|gas))",
+  "{thing} ~~ net (méi|laanger) ~ (erreechbar|disponibel|verfügbar|benotzen|accessibel|umellen|zougänglech|funktionéiert|benotzt|gülteg|aktiv)", "{thing} ~~ (onerreechbar|offline|down|net erreechbar|net disponibel|ausgefall|ausser betrib)", "net méi ~~ (umelle<n>|alogge<n>|zougräifen|bestelle<n>|bezuele<n>|benotze<n>|uruffen)", "(verléiert|verléiers|verléieren|verléier) ~~ (zougang|zougrëff|recht|usproch|deckung|versécherungsschutz|droit)",
+  "(keen|kee|keng|kengen|ouni) ~ (zougang|zougrëff|stroum|warmt waasser|waasser|heizung|gas|internet|deckung|versécherungsschutz|versécherung)", "(clienten|cliente|benotzer|keen|kee|keng|visiteuren) ~~ (kann|kënne<n>) ~~ (bestellen|bezuelen|aloggen|umellen|kafen|opmaachen)", "(späicher*|postfach|mailbox|disk|festplack|kontingent|datevolumen|guthaben) ~~ (voll|bal voll|opgebraucht|iwwerschratt|erreecht)", "{job} ~~ (feelgeschloen|gescheitert|ofgebrach|net ~ (gelaf|fäerdeg|ausgefouert|duerchgelaf|ofgeschloss|geklappt))", "(feelgeschloen*|ofgebrach*|gescheitert*) ~ {job}",
+  "({thing}|shop|webshop|websäit|keess|formulaire|formular|lift|heizung|menu) ~~ (geet net|geet net méi|funktionéiert net|funktionnéiert net|funktionéiert net méi|leeft net|leeft net méi|luet net|start net|futti|futtis|gëtt futti|ass futti)", "(funktionéiert|geet|leeft|funktionnéiert) ~ {thing} ~ net", "{thing} ~~ (fält|fale<n>|feelt) ~ aus", "(ausfall|pann|panne) ~~ (vun|vum|bei|beim|um|am) ~ {thing}", "({thing}|{matter}) ~~ (op waart|on hold|a waardestellung|suspendéiert)", "(auszuelung*|bezuelung*|prestatioun*|leeschtung*) ~~ (zréckgehalen|agestallt|gestoppt|suspendéiert|blockéiert)", "(et gëtt|hu mir|hutt dir|gëtt et) ~ (kee|keen|keng) ~ (stroum|waasser|gas|heizung|warmt waasser|internet)", "ze {lock}",
+  "(sécherheetsréckruff|produktréckruff|réckruffaktioun)", "(dréine<n>|dreine<n>) ~~ {thing} ~~ (of|erof|zou)",
+  "(versand|verschécken) ~~ {locked}", "(mir|mer) (hunn|hu) ~~ (versand|zougang|konto|kont) ~~ {locked}", "{thing} ~~ net ~ (erreechbar|disponibel|verfügbar)",
+  "(äntwert|reagéiert) ~~ net (méi)? ~ (ping|ufroen|http)", "(steet|läit) ~~ (produktioun|chantier|keess|betrib) ~ (still|plat)?",
+  "(produktioun|betrib) ~~ (steet|läit) ~ (still|plat)", "(funktionéiert|geet|leeft) ~~ {thing} ~~ net", "{thing} ~~ geet ~~ net",
+  "(festplack|disk|ssd|raid) ~~ (huet|mellt|weist) ~ (feeler|defekt)", "(festplack|disk|ssd|raid) ~~ (ausfalen|ausgefall|futti)",
+  "(mailen|maile|mails|messagen) ~~ (am|als|an de) spam ~", "(mailen|maile|mails) ~~ (kommen|komme) ~~ net ~ un",
+]
+closed = [
+  "{modal} ~~ {closed} ~ (ginn|gi|sinn)", "{modal} ~~ {closed}", "{be} ~~ {closed}", "{thing} ~~ {closed}", "{closed} (ass|gëtt|sinn|ginn|gouf|goufen)", "(hunn|hu|huet|hutt) ~~ {thing} ~~ {closed}", "{modal} ~~ {thing} ~~ {close}", "{modal} ~~ {close} ~ {thing}", "(mir|ech|si) ~~ {thing} ~~ {close}", "mir {close} ~~ {thing}", "{close} (mir|mer) ~~ {thing}", "(musse<n>|wäerte<n>|gezwongen) (mir|mer)? ~~ {close}", "(soss|anescht|sonst|dann) ~~ {close} (mir|mer) ~",
+  "(maache<n>|leeë<n>) (mir|mer) ~~ {thing} ~~ (zou|nidder)", "{closing} vun ~ {thing}", "{closing} vum ~ {thing}", "{thing} {closing}", "(vermeide<n>|verhënnere<n>|drohend*|evitéiere<n>) ~ {closing}", "(mietkënnegung|kënnegungsschreiwen|kontraktkënnegung|kënnegungsfrist|preavis|préavis)", "kënnege<n> (mir|mer) ~", "(mir|ech) (kënnege<n>|kënnegen|resiliéiere<n>) ~", "(definitiv|endgülteg|permanent|onwidderrufflech|fir ëmmer) ~ ({closed}|verluer|fort|ewech|{close})", "ze {close}",
+  "(ginn|verginn|verlounen|verkafen|verloune<n>|verkafe<n>|gi) ~~ un ~ (aneren|aner|anere|nächste<n>|anerer|een aneren)", "un ~ (een aneren|anere|aneren|aner|nächste<n>|anerer) ~ (ginn|verginn|verlount|verkaaft|gi|weiderginn)", "(soss|dann|anescht) ~~ (froen|huelen|froe|huele|kritt|kréien|froen|geet|ginn) ~~ (een aneren|aneren|anere|nächste<n>|anerer)", "{matter} ~~ (verfält|verfale<n>|fält ewech|ass verfall)", "(verfält|verfale<n>) ~ (är|äre<n>|däin|deng|den|d|de|är) ~ {matter}", "(geet|gi|gëtt|ginn|geschéckt) ~~ (zréck|zeréck) ~ (un|bei)? ~ (expediteur|absender|versender|expéditeur)", "(verléiert|verléiers|verléieren|verléier) ~~ (plaz|daten|donnéeën|recht|usproch|domain|acompte|kautioun|nummer|rendez vous|reservatioun)", "(kontrakt|bail|mietvertrag|vertrag|cdd|aarbechtskontrakt) ~~ net ~ (verlängert|erneiert|weidergefouert)", "(faillite|konkurs|insolvenz|curateur|konkursverwalter)", "({matter}|{case}|dokument*|rechnung|recours|subside|demande) ~~ (ofgeleent|refuséiert|net ~ (accordéiert|ugeholl|akzeptéiert|guttgeheescht|approuvéiert))", "(kontrakt|service|déngscht) ~~ (leeft aus|hält op|ass eriwwer|endegt|gëtt agestallt)",
+  "{thing} (ass|bleift|gëtt|sinn|si) ~ zou",
+  "(kontrakt|zesummenaarbecht|bail|proufzäit|aarbechtsverhältnis) ~~ net ~ (weiderféieren|verlängeren|verlängert|weidergefouert|iwwerhuelen)",
+  "net ~ mat (iech|dir) ~ (weiderschaffen|weider)", "(trennen|verabschieden) ~ (vun|vu) (iech|dir)", "eis ~ vun (iech|dir) ~ trennen",
+  "(fichieren|fichiere|daten|donnéeën|fotoen) ~~ (fir ëmmer|definitiv) ~ (fort|ewech|verluer)", "fir ëmmer (fort|ewech|verluer)",
+  "(ginn|gi|gëtt) ~~ (plaz|plaze<n>|zëmmer|rendez vous|reservatioun) ~ (weider|fräi|of)",
+  "(nächst|nächste<n>|aner*) ~ (kand|persoun|client|kandidat|waardelëscht) ~ (kritt|rutscht|kënnt|se|der)",
+  "(rendez vous|rdv|termin|fluch|vol|rees|buchung|operatioun|zuch|cours|visite) ~~ (fält aus|fält ewech|ausfalen|ofgesot|annuléiert|findet net statt|fënnt net statt)",
+  "(musse<n>|muss) (mir|mer|ech) ~~ (iech|dir) ~~ ofsoen", "(plaz|posten|wunneng) ~~ (scho|anerwäerts) ~ (vergi|verginn|besat|verlount)",
+  "(prêt|kredit|kandidatur|*ufro) ~~ (ofgeleent|refuséiert|net ~ (accordéiert|ugeholl))",
+  "(musse<n>|muss) ~~ ofleenen", "fir een anere ~ (kandidat|client|locataire|interessent) ~", "{dated} ~~ net ~ (erneiert|verlängert)", "(sidd|bass|gitt|gëss) ~~ entlooss",
+  "entlooss", "(stelle<n>|stoppe<n>) (mir|mer) ~~ aarbechten ~ (an)?", "(bestellung|optrag) ~~ net ~ (liwweren|ausféieren)",
+  "(proprietär|vermieter) ~~ (eraus|erausgeheien|erausgehäien)",
+  "(plaz|posten|aarbechtsplaz|departement) ~~ (fält|falen) ~~ ewech", "{thing} ~~ (een aner*|aneren|anere) ~ (registréiert|iwwerholl|kaaft)",
+  "(garantie|recht|usproch) ~~ (verfält|erlëscht)",
+  "(mir|ech) (hunn|hu) ~~ {matter} ~~ (aner*|nächst*) ~ (ginn|gi|verginn)", "(pak|sendung|liwwerung|bréif) ~~ (verluer|vermësst|beschiedegt)",
+  "(fournisseur|client|partner|firma) ~~ (faillite|insolvent)", "(huet|hunn) (iech|dech) ~ ofgemellt",
+]
+expires = [
+  "{dated} ~~ (endegt|enden|endet|ofgelaf<adj>|ofleeft|oflafen|verfall|ongülteg|verfält|verfale<n>|ausleeft|erlëscht|eriwwer|périméiert|perimméiert|expiréiert|ausgelaf)", "{dated} ~~ (leeft|lafen|lafe) ~~ (of|aus)", "(leeft|lafen|lafe) ~ {dated} ~~ (of|aus)", "(leeft|lafen|lafe) ~~ of", "(ofgelafen|ofgelaf|expiréiert|périméiert) ~ {dated}", "(oflafdatum|verfallsdatum|enddatum|expiratioun) ~ {dated}", "(verléiert|verléieren) ~ gültegkeet", "net (méi|laanger) ~ (gülteg|valabel|ënnerstëtzt)", "nëmmen nach ~ (gülteg|valabel)", "{dated} ~~ (gülteg|valabel) bis", "(verlängerung|erneierung|renouvellement) ~ (néideg|fälleg|noutwendeg)", "(expiréiert|expiréieren) ~",
+  "{thing} ~~ just nach ~", "(leeft|lafen|lafe) ~~ {thing} ~~ of", "{thing} ~~ (ass|sinn) ~ eriwwer", "{thing} ~~ (gehéiert|gehéieren) ~ (just|nëmme<n>) nach ~",
+  "{dated} ~~ (ass|sinn) ~~ ofgelaf",
+  "{dated} ~~ (just|nëmme<n>) (nach)? ~ (gëlteg|gülteg|valabel)", "{dated} ~~ gëlteg",
+]
+abuse = [
+  "(mëssbrauch|mëssbrauchs*|abuse)", "(phishing|malware|spam|botnet|attack|attacken|ugrëff|ugrëffer|portscan*|brute force|virus) ~~ (vun|iwwer|duerch|aus) ~ (är*|äre<n>|ärem|ärer|denger|dengem|der ip|ip)", "(är|äre<n>|ären|däin|deng|denger|ärer|ärem) ~ {thing} ~~ (kompromettéiert|gehackt|infizéiert|spam|attacke*)",
+  "(auteursrecht*|urheberrecht*|droit d'auteur|copyright*|markerecht*|plagiat)", "(verstouss|verstéiss|verstouss*|violatioun|verletzung|verstéisst) ~~ (géint|vun|vum|konditiounen|reglement|regelen|gesetz|recht*)", "(illegal<adj>|onerlaabt<adj>|onerwënscht<adj>|verbueden) ~ (inhalt*|aktivitéit*|notzung|benotzung|maile<n>|mails|reklamm)", "(reklamatioun*|plainte*|beschwéier*|meldung*) ~~ (iwwer|géint|wéinst) ~ (iech|dech|är*|äre<n>|däin|deng|d'ip)", "(kaméidi|nuetsrou) ~~ (reklamatioun*|beschwéier*|noper*)",
+  "(är|äre<n>|deng|däin) ~ (daten|donnéeën|donnéeë|passwuert|clientsdaten) ~~ (geklaut|gestuel|verëffentlecht|geleakt|betraff|kopéiert)",
+  "(datepann|dateleck|datenleck|fuite) ~~ (iech|är*|betraff)",
+  "(fir|als) bedruch (halen|gemellt|agestuuft)", "(onbefugt*|friem|onerlaabt*) ~ (zougrëff|persoun|persounen|zougang)", "zougrëff op (är|äre<n>|ären) (daten|donnéeën|donnéeë)",
+  "(een|iergendeen|onbekannt*) ~~ (probéiert|versicht) ~~ (är|äre<n>|deng|däin|anzeloggen|kont|nummer)",
+  "(plainte|reklamatioun|beschwéier) ~ (vun|vum) ~ (noper*|client*|gaascht|locataire*|elteren)",
+]
+legal = [
+  "(geriicht|geriichts*|geriichtlech<adj>|friddensgeriicht|friddensriichter|bezierksgeriicht|verwaltungsgeriicht|aarbechtsgeriicht|tribunal|justice de paix|riichter|prozess viru)", "(huissier*|geriichtsvollzéier*|gerichtsvollzéier*|contrainte|saisie|pfändung|assignatioun|zitatioun|virluedung|virgelueden|convocatioun|ordonnance de paiement|titre exécutoire|mise en demeure)", "(inkasso*|recouvrement|zwangsrecouvrement)", "(amende|amenden|geldstrof|protokoll|avertissement taxé|bousse*|strofmandat|majoratioun|verspéidungszouschlag|pénalitéit*|penalitéit*|astreinte)",
+  "(rechtlech<adj>|juristesch<adj>|juridesch<adj>) (schrëtt|moossnamen|moossname|konsequenzen|konsequenze|weeër|demarchen)", "(affekotekabinett|affekotenétude|étude)", "(mäi|eise<n>|eis) (mandant*|client) ~~ (fuerdert|verlaangt|hält sech|recht*|usproch)", "(am numm vun|am optrag vun) ~ (mandant*|client*|mengem|eisem)", "(plainte|kloe|klo) ~~ (géint|agereecht|erhuewen)", "(steierkontroll|steierpréiwung|kontroll vun der|inspectioun|itm kontroll|taxatioun d'office|taxation d'office)", "(police|staatsanwaltschaft|parquet) ~~ (audition|verhéier|enquête|zeien|virgelueden|erschéngen)", "zeien", "(schuedenersaz|schuedensersaz|haftbar|responsabel gemaach)",
+  "(mäin|mengem|en|engem|den|eisem|zum) (affekot|avocat|advokat) ~ (iwwer*|kontaktéier*|aschalt*|hëlt|weider*|ginn|goen)",
+  "(ginn|gi|goen|bei|beim|mat) ~ (engem|en|mengem|mäin|eisem) (affekot|avocat|advokat)", "(maître|me) ~ (avocat|affekot|cour)",
+  "(affekot|avocat|advokat|affekoten) ~~ (vertrieden|am numm|mandat|mandant*|beoptraagt|frist|fuerdert)", "(géigepartei|requête|greffier|greffe) ~",
+  "(steier|montant|taxatioun) ~~ schätzen",
+  "(ze séier) ~ (gefuer|gefouert)", "(vitess|geschwindegkeet) ~~ (iwwerschratt|km)",
+]
+overdue = [
+  "(mahnung|mahnungen|mahnunge|mahnkäschten|zuelungserënnerung*|bezuelungserënnerung*|zuelungsréckstand|réckstand|réckstänn|retard de paiement|iwwerfälleg<adj>|iwwerfäleg<adj>|arriéré*|impayé*|impayéen|scholden)", "rappel ~~ {bill}", "{bill} ~~ rappel", "rappel (nummer|nr|1|2|3)", "(1|2|3|éischte<n>|zweete<n>|drëtte<n>|leschte<n>|dernier) (rappel|mahnung|erënnerung|avertissement|opfuerderung)", "(oppe<n>|ausstoend<adj>|onbezuelt<adj>|onbezuelen|fälleg<adj>|oppen) ~ {bill}", "{bill} ~~ (oppen|onbezuelt|iwwerfälleg|ausstoend|net bezuelt|net beglach|net agaangen|net ukomm|net kritt|ze spéit)", "(keen|kee|keng) ~ (bezuelung|paiement|virement|suen|iwwerweisung|zuelung) ~ (kritt|krut|agaangen|ukomm|gesinn)?",
+  "{notyet} ~~ (kritt|krut|bezuelt|héieren|agaangen|ukomm|do|gesinn|geschéckt|ofginn|erhalen|geäntwert|ënnerschriwwen|agereecht|beglach|geliwwert|eragaangen)", "(hunn|hu) ~~ (näischt|nach näischt) ~ (héieren|kritt|gesinn)", "(leit|läit|leien) ~~ (eis|mir) ~ (net|keng|keen|kee) ~ vir", "(waarden|waarde|waart|waart) (nach|ëmmer nach|nach ëmmer|zënter|scho|schonn) ~ (op)?", "(schold|schëlleg|schëllt|schëlls) ~ (mir|eis|mer|nach)?", "(sidd|bass) ~ (mir|eis) ~ schëlleg", "(zënter|säit) ~~ (fälleg|oppen|iwwerfälleg)", "am (verzuch|retard|réckstand)", "(fir d|zum) ~ (zweete|drëtte|véierte|zweet|drëtt) mol", "(frist|délai|echeance|échéance) ~~ (ofgelaf|iwwerschratt|verstrach|eriwwer)", "net ~ (zouuerdnen|zougeuerdnet)", "(feelt|feelen|feele) ~ nach ~",
+  "(waarden|waarde|waart) ~ (elo|scho|schonn|zënter|nach ëmmer) ~", "(ni|nimools) ~ {bill} ~ (kritt|gesinn|krut)",
+  "(näischt|keng suen|keng bezuelung) ~~ méi ~ (kritt|erakomm|ukomm|agaangen)", "(näischt|keng suen) ~~ erakomm", "{bill} ~~ (feelt|feelen) ~",
+  "(suen|geld|bezuelung) ~~ net (do|ukomm|agaangen)", "{notyet} ~~ (äntwert|réckmeldung|bezuelung|noriicht) ~",
+  "(deklaratioun|ënnerlagen|dokumenter|formulaire) ~~ net ~ (kritt|ukomm|agaangen)",
+]
+payment_failed = [
+  "({bill}|domiciliéierung*|domiciliatioun*|ofbuchung*|iwwerweisung*|virement*|kreditkaart*|visa|kaart|transaktioun|prélèvement*|lastschrëft*|dauerorder|ordre permanent) ~~ (zréckgewisen|zeréckgewisen|feelgeschloen|refuséiert|ofgeleent|gescheitert|zréckgebucht|zréckgaangen|zréckkomm|net geklappt|gefaalt)", "({bill}|domiciliéierung*|domiciliatioun*|ofbuchung*|iwwerweisung*|virement*|kreditkaart*|transaktioun|prélèvement*|lastschrëft*|dauerorder) ~~ net ~ (ausgefouert|ofgebucht|duerchgefouert|verschafft|méiglech|duerchgaangen|ageléist|akzeptéiert|belaascht)",
+  "(konnt|konnte<n>|kënne<n>|kann) ~~ net ~ (ofgebucht|ofbuche<n>|ofgehuewe<n>|agezunn|agezun|belaascht|belaaschten|ausbezuelt|ausbezuelen|ausgefouert|verschafft)", "(net gedeckt|net genuch (gedeckt|suen)|deckung feelt|keng deckung|provisioun insuffisante|fonds insuffisants|réckbuchung|chargeback)", "(feelgeschloe<n>|ofgeleent<adj>|refuséiert<adj>) (bezuelung|ofbuchung|transaktioun|zuelung|paiement|bezuelungen)", "(problem*|schwieregkeeten) ~ (mat|bei) ~ (bezuelung|ofbuchung|kreditkaart|domiciliéierung|paiement|zuelung)", "(kreditkaart|kaart|iban|bankverbindung|kontosnummer) ~~ (ongülteg|ofgelaf|falsch|net gülteg|net valabel|stëmmt net|net korrekt)",
+  "({bill}|domiciliatioun*|domiciliéierung*|ofbuchung*) ~~ (zeréckgaangen|zréckgaangen|zeréckkomm|zeréckgebucht|retour)", "net genuch ~ (um|op) ~ (kont|konto|kaart)",
+  "genuch (suen|geld) ~ (drop|kont)",
+  "(ze vill) ~~ (pai|suen|geld|bezuelt|iwwerwisen)", "(zéien|zéie|halen) ~~ (dat|et|montant) ~~ of",
+  "(aus versinn|iertemlech|zu onrecht) ~~ (bezuelung|suen|montant|iwwerwisen|duebel) ~",
+]
+demand = [
+  "(mir|mer|ech) (brauchen|brauche|brauch|bräichten|bräichte|bräicht|benéidegen|benéidege|erwaarden|erwaarde|erwaart|verlaangen|hätte<n>|hätt) ~", "(brauchen|brauche|brauch|bräichten|bräichte|bräicht|benéidegen|benéidege|erwaarde<n>) (mir|mer|ech) ~", "(brauch|brauche<n>|bräicht|bräichte<n>|benéidege<n>) ~ (vun iech|vun dir|vun ärer|är*|deng*|däin|nach|bis)", "(feelt|feelen|feele) (eis|mir|mer|nach) ~", "(feelt|feelen|feele) ~ {paper}", "{paper} ~ (feelt|feelen|feele|bräicht|brauch*)",
+  "(dir|der|du|de) (musst|muss|misst|sollt|solls) ~", "(musst|muss|misst|sollt) (dir|der|du|de) ~", "(muss|musse<n>|soll|solle<n>) ~~ (sinn|ginn|gi|hunn|hu) ~", "(muss|musse<n>) ~~ (bezuelt|agereecht|ofginn|ënnerschriwwen|confirméiert|bestätegt|erneiert|verlängert|erausgeholl|ofgeholl|do sinn|fäerdeg|eraus|ewech|eidel|geschéckt|beglach|geregelt|geännert|erof)", "(musse<n>|muss|misst|misste<n>) (ech|mir|mer) ~~ (wëssen|wësse|bestellen|buchen|soen|bescheed|planen|zousoen|ofsoen|hunn|kréien)", "(ech|mir|mer) (musse<n>|muss|misst|misste<n>) ~~ (wëssen|wësse|bestellen|buchen|soen|bescheed|planen|zousoen|ofsoen|hunn|kréien)", "(dir|du) (sidd|gitt|bass|gëss|gëtts) ~ (verflicht|opgefuerdert|gebieden|gebeeden|obligéiert|gefrot|ugehalen|virgelueden|invitéiert)", "(gitt|ginn) (dir|der) ~ (gebieden|gebeeden|opgefuerdert)",
+  "(ech|mir|mer) ~ (bieden|biede|biet|bitten|bidden|froe<n>|fuerdere<n>|fuerder) ~ (iech|dech|ëm|är*) ~", "(bieden|biede|biet|bitte|bidde|froe<n>|fuerdere<n>) (mir|mer|ech) ~ (iech|dech|ëm)", "(wär|wäre<n>|wier|wiere<n>) ~ (frou|dankbar) ~ (wann|fir|iwwer|ëm)", "(mir|mer|ech) (wiere<n>|wier|wär|wäre<n>) ~~ (dankbar|frou)", "et (ass|wier|wär) ~ (néideg|noutwendeg|obligatoresch|wichteg|dréngend) ~", "(néideg|obligatoresch|erfuerderlech|noutwendeg|erfuerdert) ~", "(soss|anescht|sonst|ouni) ~~ (kann|kënne<n>|gëtt|ginn|muss|musse<n>|verfält|geet|gi|wäert|wäerte<n>|sinn|späre<n>)", "(wann|falls|sollte<n>|sollt) ~~ (net|keng|keen|kee|näischt) ~~ (bezuelt|kréien|héieren|äntwert|reagéiert|geäntwert|ukomm|agaangen|kritt|do ass|do sinn|geschitt|agereecht|bezuelen|gemellt|mellt|hunn|kommt)",
+  "(äntwert|ënnerschrëft|réckmeldung|bezuelung|confirmatioun|bestätegung|zoustëmmung|accord|handlung|présence|presenz|stellungnam|reaktioun) ~ (néideg|erfuerderlech|gefrot|noutwendeg|feelt|obligatoresch|erwënscht)", "(een|iergendeen|iergendwéi een|eng persoun) ~ (muss|misst|soll) ~~ (doheem|do|present) ~ sinn", "(passt|suergt|passt op) ~ (datt|dass) ~", "(hutt|hues) (dir|der|du|de) ~~ (zäit|deeg|bis) ~", "(dir|du) (hutt|hues) ~~ (zäit|deeg|bis) ~", "(bis|spéitstens|bannent|bannen) ~~ (bezuelen|bezuele|ze bezuelen|eraschécken|schécken|schécke|ofginn|agereecht|areechen|erareechen|confirméieren|confirméiere|äntweren|umellen|umelle|mellen|melle|bescheed|soen|ënnerschreiwen|ofhuelen|ofzehuelen|anzereechen|zréckschécken|matdeelen|ausfëllen|regléieren|reagéieren)", "(ze bezuelen|bezuelbar|fälleg|ze regléieren) (bis|den|de|um|viru|virum|direkt)", "(leschten|lescht|leschte|spéitsten) (termin|délai|chance|frist|dag fir|dag ass|dag zum|dag fir ofzehuelen)", "(délai|deadline|dernier délai|umeldefrist|umeldeschluss|aschreiwungsfrist|recoursfrist|recoursdelai|échéance|echeance|ofgabtermin|ofgabfrist)", "(recours|reklamatioun|asproch|widdersproch|oppositioun) ~~ (areechen|erareechen|aleeën|maachen|agereecht|agereet|aleeë|anzeleeën)",
+  "(läit|leit|leien|steet) ~~ (prett|bereet) ~", "(ofhuelen|ofgeholl|sichen|ofzehuelen) ~ (bis|virum|spéitstens)", "wien ~~ (matkënnt|matgeet|wëll|kënnt|muss|kann) ~~ (mellt|melle|seet|schreift|soll|bescheed)", "(waarden|waarde|waart) ~ op (är|äre<n>|deng|däin|är*|eng|en) ~", "(bleift|bleiwt|bleif) ~ (doheem|bannen|dobannen)", "(aktioun|action) (requise|néideg|erfuerderlech)", "(dréngend|direkt|urgent) ~ (äntweren|mellen|reagéieren|handelen|bezuelen)", "merci ~ (fir|wann) ~~ (ze {act}|bis|virum)", "ze (ënnerschreiwen|bezuelen|confirméieren|retournéieren|areechen) ~", "(schoul|crèche|maison relais|spillschoul) ~~ (zou|zougemaach|geschloss)", "(réckruff|réckruffaktioun|net méi benotzen|net (iessen|drénken))",
+  "(dir|du) (kënnt|kanns) ~~ (recours|reklamatioun|asproch|oppositioun|ofhuele<n>|contestéieren) ~",
+  "(dir|du) (kënnt|kanns) (en|se|et|hien|si|de pak|de bréif) ~ (ofhuele<n>|sichen|siche)", "ofzehuelen",
+  "(papp|mamm|boma|bopa|mann|fra|fils|duechter|kand|jong|meedchen|brudder|schwëster|hien|si|hatt|ech) ~~ (spidol|spidool|klinik|urgence|urgencen|intensivstatioun|ambulanz|operéiert|gefall|accident|schlag|schlaganfall|häerzinfarkt|bewosstlos)",
+  "(gestuerwen|verstuerwen|um stierwen|begriefnes)", "(agebrach|abroch|opgebrach|dier ~ steet op|dier ~ oppen)",
+  "(waasserschued|réierbroch|ënner waasser|iwwerschwemmt|gasgeroch|et brennt)",
+  "(mir|ech) (kënne<n>|kann) ~~ net ~ (bezuelen|iwwerweisen|liwweren|kommen|anhalen)",
+  "(neit|nei|neien|onbekannt|aneren) ~ (gerät|apparat|telefon|handy) ~~ (ugemellt|registréiert|dobäigesat)",
+  "(nei|onbekannt|verdächteg) ~ (umeldung|connexioun|login|aktivitéit|bezuelung|ofbuchung)",
+  "(passwuert|telefonsnummer|mailadress|iban|adress) ~~ (geännert|dobäigesat)",
+  "(haut nach|nach haut|dréngend|sou séier wéi méiglech) ~ (gesinn|schwätzen|kommen|laanschtkommen|uruffen)",
+  "(suen|geld|erspuerten) ~~ (anere|aneren|neie|neien|sécheren) (konto|kont)", "(stinn|steet|stin) ~ virun der dier",
+  "(ausgespaart|schlëssel vergiess)", "(wann|falls) (dir|du) ~ (näischt maacht|net reagéiert|net bezuelt|net erschéngt|net kommt)",
+  "(du|der|dir) ~ (hues|hutt) (mir|eis) ~~ nach net ~",
+  "(muss|mussen) ~~ (op eisem kont|ukomm sinn|do sinn|doheem sinn|bezuelt sinn|virleien)",
+  "(aarm|been|gesiicht|hand) ~~ (net|kaum) ~~ (hiewen|beweegen|spieren)", "(keng loft|féiwer|péng an der broscht)",
+  "vergiess* ~ net ~", "net vergiessen ~", "(héieren|kréien|héiere|kréie|kritt) (mir|mer|ech) ~ (näischt|keng|kee|keen) ~",
+  "(wann|wa) (mir|mer|ech) ~ (näischt|keng|keen|kee) ~ (héieren|kréien|kritt)", "(halen|reservéiere<n>) (mir|mer)? ~~ (fräi|bis)", "(mir|mer) (halen|reservéiere<n>) ~~ (fräi|bis)",
+  "(muss|musse<n>) ~~ (den|bis|spéitstens|virum) ~~ (stoen|sinn|leien|zréck|zeréck|ginn)", "wien ~~ (mellt|seet|gëtt) ~ (sech|bescheed|eis|mir) ~ bis", "mellt (iech|dech) ~~ bis",
+  "brauch ~~ (haut|muer|nach) ~", "(läit|leien) ~ bis ~~ (post|filial|packup|guichet|ofhuelen|statioun)",
+  "(kromm|futti ukomm|beschiedegt|net ze gebrauchen|onbrauchbar|reklaméieren|ersatz liwweren)",
+  "(blutt*|bluttanalys|bluttwäerter|resultat*|analys*) ~~ (opgefall|opfälleg|bespriechen)", "(schicht|déngscht) ~~ (iwwerhuele<n>|ersetze<n>)",
+  "(ech|hien|si|hatt) (kommen|kann|kënnt|komme) ~ net ~", "(krank|féiwer|feiwer|gripp) ~~ net ~ (kommen|schaffen)",
+  "leider ~~ (net|keng|kee|keen|musse<n>|muss|näischt)", "(musse<n>|muss) ~~ leider ~", "(schlecht|traureg) (noriicht*|neiegkeet*)",
+  "(mir|ech) (kënne<n>|kann) ~~ net ~ (liwweren|ausbezuelen|zousoen|ausféieren|ubidden)",
+  "(kënne<n>|konnte<n>|kann) (mir|mer|ech) ~~ net ~ (liwweren|ausbezuelen|ausféieren|bearbechten|bezuelen)",
+  "(wann|wa|falls|sollt) ~~ (suen|bezuelung|äntwert|ënnerlagen) ~~ (net|keng|kee|keen) ~", "just nach iwwer ~", "(examen|test|proufzäit) ~~ net (bestanen|gepackt)",
+  "(mamm|papp|boma|bopa|mann|fra|brudder|schwëster|jong|duechter|frënd|frëndin|tatta|monni) ~~ (gestuerwen|verstuerwen|dout)", "(leeft|drëpst) ~~ (plafong|mauer|keller) ~",
+  "duerch de plafong", "(bedruch|fraud|onbefugt*) ~", "(brauche<n>|brauch) ~ (affekot|avocat|advokat)", "(enttäuscht|esou geet et net|esou geet dat net)",
+  "(stëmmt|klappt) ~ eppes net",
+  "(musse<n>|muss) ~~ (schwätzen|schwätze|bespriechen|telefonéieren)", "(wëll|wëllen|wëlle|géif|géifen) ~~ (schwätzen|bespriechen|gesinn)",
+  "(wëll|wëllen|verlaangt|fuerdert) ~~ (suen|sue|geld|acompte) ~ (zréck|zeréck)", "(rosen|béis|droht) ~", "(packen|pake|halen) ~ (dat|et) ~ net (méi|aus)",
+  "(am|de) keller ~~ waasser", "(mängel|schued|schied) ~ (fonnt|festgestallt)", "(goufe<n>|gouf) ~ (mängel|schied) ~", "(reparatur|behiewung) ~ (bis|néideg)",
+  "(virgezunn|virgezun|virverluecht)", "(kand|jong|duechter|hond|kaz) ~~ (fortgelaf|verschwonnen|vermësst|sichen|ofhuelen|lais|blesséiert|krank)",
+  "(net|nach net) ~ (confirméiert|geäntwert|reagéiert|zréckkritt|zeréckkritt)", "(gemeng|adem|cns|ccss|office social|jugend) ~~ (wëll|freet|biet|verlaangt|invitéiert)",
+  "(méi kleng|manner|méi niddreg) ~ (aus|ausfalen)?", "(gëtt|ginn) ~~ (gekierzt|reduzéiert|nei gerechent)", "(accès|zougang) ~~ (feelt|gebraucht)",
+  "(kann|kënne<n>) ~~ net ~~ ouni ~", "nëmme<n>? ~ (wann|wa) (dir|du) ~", "(geklaut|gestuel|ofgeschleeft|iwwerfall)", "(solle<n>|dierfe<n>|däerf|soll) (mir|mer|ech)",
+  "(falsch) ~ (gerechent|geliwwert|verbucht)", "(passwuert|pin) ~~ (zeréckgesat|zréckgesat|geännert)",
+]
+request = [
+  "(wannechgelift|wannechglift|wann ech gelift|wann ech glift|wgl|weg|w.e.g|wannechgelifft|sidd sou gutt|sief sou gutt|sief sou léif|sidd esou gutt|s il vous plaît|svp)", "{youcan} ~", "{act} ~~ (wannechgelift|w.e.g|wgl)", "^ {do}", "{do} (mir|eis|mer|iech|dech|wannechgelift|w.e.g|einfach|kuerz|nach|dat|den|d|är|deng|w e g|bis) ~", "(so|sot) ~ (mir|eis|mer|bescheed|wéi|wann|ob|of|zou)", "(géif|gëff|gitt|gëf) ~~ (bescheed|noriicht|eng äntwert)", "bescheed (soen|ginn|so|ze soen|gi)", "(ruff|rufft) ~ (mech|eis|un|zréck|zeréck)", "(looss|loosst) ~ (mech|eis|et mech) ~~ wëssen", "(kann|kéint|wëll|kënnt) ~ (een|iergendeen|wien|ee vun iech) ~", "(ech|mir|mer) (wollt|wollte<n>|géif|géife<n>|wéilt|wéilte<n>) ~~ (froen|wëssen|bieden|froe|wëssen)", "(ech|mir) (géif|géife<n>) mech ~ freeën ~", "(freeë|freeën|freeë) ~ (mech|eis) ~ (op|iwwer) ~ (äntwert|réckmeldung|noriicht)", "(wéi|wat|wéini|wou) ~ (passt|meenst|mengs|hält|hëls|méchs|geet) ~ (dir|iech|du|dat)", "(passt|geet) ~ (dat|et) ~ (iech|dir|fir)?", "(hues|hutt|has|hätts|hätt) (du|de|dir|der) ~~ (zäit|loscht|schonn|gekuckt|geduecht|nach)", "(bass|sidd|kënns|kommt|gees) (du|de|dir|der) ~", "(denk|denkt) ~ (drun|un) ~", "(vergiess|vergiesst) ~ net ~", "net vergiessen", "(mir|ech) ~ (recommandéiere<n>|roden|empfeele<n>|roe<n>) ~ (iech|dir) ~", "(waart|waarden) dir dat net", "ëm ~ (äntwert|réckmeldung|bestätegung|confirmatioun|bescheed|stellungnam) ~", "merci am viraus", "(weess|wësst) (du|de|dir|der) ~",
+  "{youcan} ~~ {act}",
+  "rufft eis ~", "(ännert|bestätegt|luet|schéckt|reecht|kuckt) ~",
+]
+now = [
+  "(onverzüglech|sofort|dréngend|dréngenst|urgent|onmëttelbar|ëmgoend|immediat|esoufort)", "(sou|esou) (séier|schnell|bal) (wéi|wi|ewéi) méiglech", "(sou|esou) séier et geet", "ouni (weider|weideren)? (verspéidung|délai|retard)", "asap",
+  "(späert|spär|annuléiert|bezuelt|bezuel|mellt|mell|ruff|rufft|äntwert|reagéiert|kontaktéiert|bezuelen|mellen|uruffen) ~ direkt",
+  "direkt (bezuelen|mellen|uruffen|reagéieren|handelen)",
+  "(ruff|rufft|mell|mellt|bezuelt|äntwert) ~ (eis|mech|iech)? direkt",
+]
+# The words of a loss itself, to see whether they are denied.
+core = ["{locked}", "{lock}", "{locking}", "{closed}", "{close}", "{closing}", "ofgelaf<adj>", "oflafen", "verfält", "geléist", "iwwerfälleg", "enn", "erleedegt", "mëssbrauch*", "gestéiert", "betraff", "mahnung"]
+service = [
+  "ouni ~ (virwarnung|ukënnegung|viranmeldung|weider warnung)", "(är|äre<n>|äert|ärem|ärer|däin|deng|däi|denger|dengem|eis|eise<n>|eisem|eiser|de|den|d|dem|dëse<n>|dëst|dës|mäin|meng) ~ {thing}", "{thing}", "(är|äre<n>|däin|deng|eise<n>|eis|mäin) (shop|login|buttek|büro)", "(shop|websäit|keess|formulaire) ~ (offline|futti|down|geet net|funktionéiert net|net erreechbar)",
+]
+mine = ["(är|äre<n>|äert|ärem|ärer|däin|deng|däi|denger|dengem) ~ {thing}", "(är|äre<n>|äert|ärem|ärer|däin|deng|däi|denger|dengem) ~ {matter}", "op ären (numm|konto|kont)"]
+# Things whose blocking, closing or ending is no loss to the reader.
+other = [
+  "attack", "attacken", "attacke", "ugrëff*", "ugräifer", "absender*", "expediteur", "bild", "biller", "spam", "reklamm", "annonce*", "strooss", "stroossen", "wee", "autobunn", "bréck", "tunnel", "rondpoint", "ausfaart", "kommentar*", "notifikatioun*", "meldungen", "filter", "firewall", "trafic", "verkéier", "shop", "buttek", "geschäft*", "filial*", "büro", "büroen", "guichet", "schalter", "bibliothéik", "restaurant", "musée", "museum",
+  "offer", "offeren", "aktioun", "aktiounen", "rabatt*", "remise", "bong", "bongen", "gutschäin*", "code", "link", "linken", "sessioun", "sessiounen", "invitatioun", "ëmfro", "ticket", "tickets", "fall", "reunioun", "versammlung", "cookies", "dier", "ofstëmmung", "feeler", "bug", "aufgab", "diskussioun", "fro", "thema", "incident", "alarm", "warnung", "punkten", "umeldung", "bot", "fënster", "evenement*", "veranstaltung*", "schwämm", "piscine", "sportshal", "fitness",
+  "kichen", "kantin", "spillplaz", "plaz fräi", "poste vacant", "kuerf", "artikel", "lëscht", "menu", "schwaachstell*", "garage", "parking", "parkplaz", "parkplazen", "lift", "gemengenhaus", "sauna", "kino", "theater", "entretien", "wartung*", "aarbechten", "chantier", "ënnersichung", "sendung", "pak", "saison", "vakanz", "gewënnspill", "issue", "pull request", "al", "grupp", "newsletter", "recyclingcenter", "bus", "buslinn", "zuch", "tram", "spektakel", "gare",
+  "witfra", "mäerder", "krimi", "film", "serie", "roman", "episod", "tatort", "wittfra",
+]
+not_needed = [
+  "(kann|kënne<n>|gëtt|ginn) ~~ (kuerz|kuerzzäiteg) ~ ({locked}|gestéiert|net erreechbar) ~", "(0|null|keng) (feelgeschloen*|feeler)", "(musst|muss|brauchs|braucht|brauchen|brauche<n>|brauch) ~~ (näischt|net|keng|kee|keen) ~", "näischt ~ (maachen|ënnerhuelen|ze maachen|ze dinn|weider)", "(keng|kee|keen|kengen) ~ (gefor|zousätzlech käschten|mahnung|presse|scholden)", "(keng|kee|keen|kengen) ~ (handlung|aktioun|äntwert|réckmeldung|moossnam*|moossnamen) ~ (néideg|erfuerderlech|noutwendeg)", "net (néideg|noutwendeg|obligatoresch|erfuerderlech|betraff|verluer)",
+  "(kënnt|kanns|kann|kënne<n>|däerfs|däerft) (dir|der|du|de|een) ~~ (ëmmer|jidderzäit|gratis|einfach|roueg|gären|gäeren)", "(dir|du) (kënnt|kanns|däerft|däerfs) ~~ (ëmmer|jidderzäit|gratis|einfach|gären|roueg|widderruffen|ofbestellen)", "(jidderzäit|all mount|ëmmer) ~ (kënnbar|kënnegen|annuléieren|annuléierbar|ofbestellen)", "fichiere<n> gespäichert", "gratis (annuléieren|annuléiert|kënnegen)", "(fir|zu) (är|ärer|deng|denger) (informatioun|info)", "just fir info", "(hutt dir|hues du|sollt dir|wann dir|wann s du) ~~ (schonn|scho|mëttlerweil|an der zwëschenzäit) ~~ (bezuelt|iwwerwisen|geregelt|beglach|gemaach|geäntwert)", "(gegestandslos|als gegestandslos|als erleedegt)", "(schonn|scho|komplett|voll|ganz) (bezuelt|beglach|geregelt)", "(rechnung|rappel|{thing}) ~~ (huet sech erleedegt|geregelt)", "net {locked}", "net {closed}", "{thing} (bleift|bleiwe<n>) (disponibel|erreechbar|aktiv|online|oppen|erhalen|gülteg|zougänglech)", "(war|waren|ass|sinn) ~~ (erëm|rëm|normal|nees|weiderhin) (erreechbar|disponibel|online|oppen|zougänglech)", "(ouni) ~ (ënnerbriechung|aschränkung*|uginn vu grënn|zousätzlech käschten)", "(froe<n>|froen) (mir|mer) ~ (ni|net) ~", "(ignoréier|ignoréiert) ~ (dës|dësen|dëse)", "(gouf|goufen|si|sinn) ~ (keng|kee|keen) ~~ ({locked}|{closed})",
+  "(rappel|mahnung) ~~ (erleedegt|geregelt|gegestandslos)", "rappel ~ (per|iwwer) (sms|mail|e mail)",
+  "^ (d|de|dem) (*strooss|*wee|*bréck|strooss|bréck|tunnel|autobunn) (ass|gëtt|bleift) ~~ {locked}",
+  "wien (wëll|loscht huet)", "(cabinet|schoul|büro|buttek|filial|gemeng|bibliothéik|restaurant|crèche) ~~ (bleift|bleiwe<n>) ~ (zou|zougemaach)",
+  "(bezuelung|montant|iwwerweisung) ~~ (mahnung|rappel|rechnung) ~~ (ass|gouf) (ukomm|agaangen|guttgeschriwwen|do)",
+  "merci ~~ (bezuelung|iwwerweisung) ~~ (mahnung|rappel|rechnung)",
+]
+# A conditional offer of help or a service line: its verb asks for nothing.
+offer = [
+  "(bei|falls|wann|fir|sollt|hutt dir|hues du) ~~ (froen|froe|problemer|problemen|schwieregkeeten|onkloerheeten|bemierkungen|hëllef|weider informatiounen|zousätzlech informatiounen)", "(stinn|stim|steet|stinn) ~~ (zur verfügung|zu ärer verfügung|disposition|dispositioun)", "(falls|wann|sollt) (dir|der|du|s du) ~~ (net|keng|keen|kee) ~~ (ugefrot|ugemellt|registréiert|kritt|erwaart|bestallt|wëllt|kréie wëllt)", "(ofmellen|ofbestellen|desabonnéieren|desinscrire|newsletter ofbestellen)", "(am browser|online) (liesen|ukucken|opmaachen)", "(zéckt|zéckt net|zéck net|hésitéiert net|zéckt w.e.g. net)", "(elo|hei|direkt|haut nach) (bestellen|kafen|buchen|reservéieren|entdecken|liesen|aschreiwen|spueren|profitéieren)", "(méi|weider) (gewuer ginn|liesen|infoen|informatiounen|infos)", "(besicht|followt|follegt|liket|bewäert) eis", "(wéi|wat) ~ (zefridden|hutt dir ~ fonnt|war är)", "(ruff|rufft|schreift|schreif|kontaktéiert|mellt|mell) ~ (gären|gäeren|roueg|jidderzäit|einfach|ënner)", "dir erreecht ~ (eis|mech|de|den)", "(wëllt|wëlls) (dir|du) ~~ (keng|net) ~~ (méi|kréien)", "(probéiert|entdeckt|genéisst|erlieft|profitéiert) ~", "(erëm|nees) ~~ (optrieden|optrëtt|optaucht)",
+]
+service_question = ["(nach|hutt dir|hues du|weider|aner)? ~ froen", "(braucht|brauchs) (dir|du) ~ (hëllef|ënnerstëtzung|weider|informatiounen|méi)", "(problemer|schwieregkeeten) ~ (usiicht|umellen|ugewisen|mam login)", "(keng|net) ~ méi ~ (kréien|kritt)", "firwat ~ (kréien|kréie|kritt) (ech|dir) ~", "(passwuert|kennwuert) vergiess", "(net doheem|wosst dir schonn|wousst dir schonn|schonn héieren|wousst dir)", "(waart|wars) (dir|du) dat net", "waart dir zefridden", "(wëllt|wëlls) (dir|du) ~ (méi|och|gären) ~"]
+disclaimer = [
+  # If it is not for you: delete it.
+  "^ wann ~ net ~ (fir iech|un iech) ~", "^ wann ~ aus versinn ~", "^ wann dir net ~ (adressat|empfänger) ~",
+  "(ni|nimools|niemols) ~~ (passwuert|pin|kontodaten|bankdaten)", "(aus versinn|iertemlech|duerch feeler|par erreur) ~ (dës|dësen|dëse) ~ (noriicht|mail|message)", "(dës|dësen|dëse) (noriicht|mail|message) ~ (aus versinn|iertemlech|duerch feeler|par erreur) ~", "net (de|den) (richtegen|virgesinnenen) (adressat|empfänger|destinataire)", "(widderruffsrecht|schlichtungsstell)", "(vertraulech|vertraulecht|vertraulech*|confidentiel*) ~ (informatioun*|inhalt*|noriicht|mail|message)", "(rcs|registre de commerce|handelsregister|handelsregëster|tva nummer|autorisatioun d établissement) ~ (lëtzebuerg|luxembourg|luxemburg|b|nummer|nr)", "(zoustänneg|kompetent) ~ (geriichter|geriicht)", "(ännerungen|feeler|iertemer) ~ (virbehalen|reservéiert)", "(dir|du) (kritt|kriss) (dës|dësen|dëse|dëst) ~ (noriicht|mail|message|newsletter|e mail) ~~ (ugemellt|abonnéiert|newsletter|ageschriwwen|abonnent)", "(all|alle) rechter (reservéiert|virbehalen)", "(allgemeng konditiounen|dateschutz*) ~~ (op www|websäit|site|hei|liesen|gëllen)", "gefälscht* ~ (mails|mailen|sms|noriichten)", "(attestation|copyright) ~ rechter",
+]
+advice = ["^ firwat (dir|der|du|een|ee) ~", "^ (wéi|wat) (dir|der|du|een|ee) ~~ (kënnt|kann|kanns|sollt|solls|vermeide<n>|verhënnere<n>|schütze<n>|erkenne<n>|spuere<n>|richteg)", "(tipps|tippen|astucen|rotschléi|rotschleeg|iddien|ratschléi) ~ (fir|géint|wéi|zum|iwwer)", "(bedréier*|krimineller|kriminell|escroqueren|arnaqueuren|fraudeuren) ~~ (benotzen|probéieren|ginn sech|froen|drohen|schreiwen|schécken|verschécken)", "(sou|esou) (erkennt|schützt|spuert|vermeit|funktionéiert) (dir|een|du) ~", "(gutt|dräi|fënnef|siwen|zéng|3|5|7|10) grënn (fir|firwat)", "(weist|erkläert|erkläre<n>|liest) ~ wéi ~"]
+# "Mir melle eis" is their promise, not the reader's deadline.
+promise = [
+  "(dir|der|du|de) (kritt|kriss|kréien) ~ (eng|en|e|är|äre<n>|eis|vun|geschwënn|dann|automatesch|déi|de|den)", "(kritt|kriss) (dir|der|du|de) ~", "(mir|ech|team|mataarbechter*|kolleeg*|kolleegen|techniker|bank) ~ (schécke<n>|schéck|schéckt|iwwerweise<n>|iwwerweist|melle<n>|mell|mellt|informéiere<n>|liwwere<n>|äntwere<n>|äntwert|bearbechte<n>|bearbeschten|traitéiere<n>|kontrolléiere<n>|këmmere<n>|këmmert|ruffen|rufft|ruff|kommen|kënnt|buche<n>|verlängere<n>|kontaktéiere<n>|rembourséiere<n>)", "(schécke<n>|melle<n>|liwwere<n>|äntwere<n>|traitéiere<n>|këmmere<n>|ruffe<n>|iwwerweise<n>|kontaktéiere<n>|buche<n>|informéiere<n>|rembourséiere<n>|bearbechte<n>) (mir|mer) ~", "(mir|mer) (hunn|hu) ~~ (rembourséiert|iwwerwisen|guttgeschriwwen|verlängert|confirméiert|behuewen|geléist|weidergeleet)", "(mir|mer) wäerte<n> ~ (iech|eis|dech|dat|är*) ~",
+  "(ofbuchung|liwwerung|zoustellung|remboursement|versand|bearbechtung|traitement) ~ (den|de|um|ass|dauert|bis|viraussiichtlech|geschitt)", "(automatesch) ~ (ofgebucht|ofgehuewen|verlängert|erneiert|agezunn)", "(erëm|nees|rëm) ~ (erreechbar|disponibel|oppen|online|do)", "(dauert) ~ (ongeféier|ronn|circa|bis zu|maximal)", "(gülteg|oppen|disponibel|gratis) ~ (bis|vun|fir)", "(behuewen|restauréiert|geliwwert|verschéckt|ofgeschloss|zougestallt|ënnerwee)",
+  "vun haut un", "bis haut (hu|hunn|huet|ass|sinn|hu mir|nach|keng|net)", "(ab|zënter) haut (ass|sinn|kënnt|gëllt|huet|gëtt)",
+]
+# Says where a date without a demand comes from.
+delivery = ["(sendung*|liwwerung*|zoustellung*|pak|päck|päckchen|versand*|remboursement*|guttschrëft*|bestellung*|commande*|geliwwert|verschéckt)"]
+sale = [
+  "(rabatt*|remise*|bong|bongen|gutschäin*|ausverkaf|soldes|solden|promo*|schnäppchen|spezialoffer*|sale|early bird|prozent|kaddo*|gewënnspill*|gewannen|gewënnen|webinar|newsletter|bestseller|gratis|black friday|lescht chance|deal|deals|shop|braderie)", "(elo|haut) ~ (spueren|profitéieren|bestellen|kafen|buchen)", "nëmmen (nach)? (haut|dës woch|bis)", "(soulaang|esoulaang) ~ (stock|virrot) ~", "{do} mat",
+  "% (rabatt|remise|op alles|méi bëlleg)",
+]
+answer_mail = ["(äntwert|äntwer|äntweren|äntwere|reagéiert|reagéieren) ~ (op)? (dës|dësen|dëse|dëst|den|de|d) (e mail|mail|noriicht|message|email)", "(per|via|als) (e mail|mail|email|äntwert)", "(äntwert|äntwer|einfach|direkt) ~ (drop|direkt|einfach|äntweren)"]
+answer_panel = ["(äntwer*|stellungnam|réckmeldung|ofginn|areechen|erareechen|eroplueden|melle<n>|agereecht|schécken|maachen) ~~ (iwwer|am|an|op|via|mat|per) ~ {form}", "(iwwer|via|op|am) (den|de|dat|eise<n>|eist|är|äre<n>|d)? ~ {form} ~~ (areechen|äntweren|erareechen|eroplueden|beäntweren|mellen|uginn|maachen|agereecht)", "(benotzt|benotz) ~ {form}", "net ~ (gelies|iwwerwaacht|beäntwert) ~~ {form}"]
+see_file = ["(kuckt|kuck|kuck och|bäigeluecht*|bäigefüügt*|ugehaangen|ugehaangent|ugehaange|am unhang|ci joint) ~", "(am|an der|als|an) (unhang|annexe|pdf|pièce jointe|attachement)", "(unhang|annexe|annexen|pièce jointe|pièces jointes)", "(schécke<n>|schéck|iwwermëttele<n>) ~~ (am unhang|ugehaangen|bäigeluecht|den entworf|de formulaire|an der annexe)"]
+points_elsewhere = ["(neit|nei|neien|neie|ongeliesen*) ~ (noriicht*|dokument*|message*|bréif|matdeelung*|relevé|rechnung) ~~ (am|an|op|ënner) ~ (postfach|portal|konto|kont|espace|app|webbanking|s net|myguichet*|guichet*|boîte|briefkëscht|bréifkëscht|mailbox)", "(am|an ärem|op|an dengem) ~ (postfach|portal|espace client|myguichet*|webbanking|s net) ~~ (dokument*|noriicht*|bréif|relevé|matdeelung*)", "(mellt|loggt|umellen|aloggen|connectéiert) ~~ (fir|an) ~~ (liesen|ukucken|erofzelueden|opzemaachen|ze liesen|consultéieren)", "(dokument*|noriicht*|bréif|relevé) ~~ (steet|stinn|läit|leien) ~~ (prett|bereet|disponibel)"]
+ended = ["{case} ~~ (zougemaach|geschloss|geléist|erleedegt|ofgeschloss|clôturéiert|beent)", "(zougemaach|geschlossen*|geléist<adj>|erleedegt<adj>|ofgeschlossen*) ~ {case}", "(maache<n>|schléisse<n>) ~ {case} ~ zou", "schléisse<n> ~ {case}", "{case} ~~ (zoumaachen|schléissen|clôturéieren)"]
+# What may stand beside "the ticket has been closed" without meaning anything.
+greeting = ["^ (moien|gudden|gudde|gudde moien|gudden dag|gudden owend|gudde mëtteg|bonjour|bonsoir|salut|hallo|hi|hey|léif|léiwen|léiwe|léift|léiwer|léiw|här|madamm|madame|dir dammen|dir dammen an dir hären|vill geéiert|geéiert*|geschätzte*|leif)"]
+farewell = ["(mat)? (beschte<n>|frëndleche<n>|léiwe<n>|häerzleche<n>|schéine<n>|beschten|frëndlechen|besten|frëndlech|sportleche<n>|schéi) (gréiss|gréissen|gréiß|gréisser|grouss|gréis)", "(gréiss|gréissen|gréisser|bis geschwënn|bis dann|äddi|awar|awuer|ciao|bis muer|bis gläich|bg|mfg|villmools merci|cordialement|b g|m f g)", "(är|äert|eist|däin|är) ~ (team|equipe)"]
+courtesy = [
+  "(villmools|ganz villmools|grousse|e grousse|ee grousse|villmols|ganz häerzleche|alt)? merci ~ (fir|am viraus|villmools|un|iech|dir)?", "(merci|villmools merci|villmols merci) (iech|dir|nach eng kéier|am viraus)? (fir (är|äre<n>|äert|deng|däin|däi|d|dat|den|de) (séier|schnell|frëndlech*)? (gedold|versteesdemech|verständnis|mataarbecht|matschaffen|noriicht|meldung|vertrauen|hëllef|zäit|réckmeldung|äntwert|ufro|ënnerstëtzung|mail|e mail|bestellung|bezuelung|besuch|interessi|message)?)?", "(mir|ech) ~ (wënsche<n>|wënschen|wënsch) ~ (iech|dir)", "(schéinen|schéine|schéint|schéi|schéin|gudden|gudde|gutt|frou|glécklecht) ~ (dag|owend|woch|weekend|week end|mëtteg|joer|neit joer|chrëschtdag|chrëschtdeeg|feierdeeg|vakanz|rees|rutsch)", "(freet|freeën|freeë|freeë) (eis|mech) ~ (hëllefen|gehollef|datt|dass|op)", "(gutt besserung|alles guddes|gutt rees|gudde rutsch|vill (spaass|erfolleg|gléck|freed)|bis geschwënn)", "(problem|fro|ufro|pann|stéierung|alles) ~ (geléist|gekläert|erleedegt|behuewen|beäntwert)", "(mir|ech) ~ hoffe<n>? ~ (gehollef|zefridden|geléist)", "(äntweren|äntwere|äntwert|schreiwen) ~~ (nees opgemaach|erëm opgemaach|nees opmaachen)",
+  "{thing} ~ (restauréiert|fräigeschalt|nees erreechbar|erëm erreechbar|nees online|nees disponibel|nees fräi|reaktivéiert|deblockéiert)", "(deblockéiert|fräigeschalt|reaktivéiert) ~ {thing}", "(wéinst|betreffend|concernant|iwwer) ~ {thing}", "(är|eis|eist|äert) ~ (team|equipe)", "(support|clientsservice|service client|clientendéngscht|service|helpdesk) (team|equipe|mataarbechter*)?", "op är* (ufro|wonsch|demande)", "wéi (besprach|ofgemaach|gewënscht|gefrot|gewinnt|ëmmer)", "(bewäert|bewäertung|evaluéiert) ~ (support|service|hëllef)", "wéi zefridde<n>? (waart|sidd) dir", "(erfollegräich|haut|gutt noriicht|gutt noriichten|gär geschitt|gären|alles kloer|alles an der rei|an der rei)", "(dës|dësen|dëse|dëst) (noriicht|mail|e mail|message) (gouf|ass|gëtt) automatesch (generéiert|geschéckt|erstallt|verschéckt)", "(entschëllegt|entschëllegung|pardon|et deet eis leed|et deet mir leed|sorry)",
+]
+# What the user ordered is no loss, and still worth a look.
+as_asked = [
+  "op (är|äre<n>|ärer|deng|däin|denger) (eegen|eegene)? (wonsch|ufro|demande)", "wéi (vun iech|vun dir)? (gewënscht|gefrot|ugefrot|besprach|ofgemaach) ~~ ({closed}|{locked})", "({closed}|{locked}) ~ wéi (gewënscht|gefrot|besprach|ofgemaach)", "(dir hutt|du hues) ~~ (selwer|erfollegräich) ~ {closed}",
+  "(endegt|leeft ~ aus|hält op) ~ wéi (gewënscht|gefrot|ofgemaach|besprach)",
+  "(är|deng) (kënnegung|annulatioun|resiliatioun|ofmeldung) ~~ (bestätegt|confirméiert|kritt|erhalen|agaangen|ukomm)",
+  "(bestätege<n>|confirméiere<n>|bestätegung|confirmatioun) ~ (är|ärer|deng|denger) (kënnegung|annulatioun|resiliatioun|ofmeldung)",
+]
+renews_itself = ["(verlängert|erneiert) sech (automatesch|ëm|all)", "(automatesch|automateschen|tacite|stëllschweigend) ~~ (verlängert|erneiert|verlängerung|erneierung|reconductioun|reconduction)", "(gouf|goufen|hu mir|hunn) ~~ (erfollegräich|automatesch) ~~ (verlängert|erneiert)", "verlängere<n> (mir|mer) ~~ (automatesch|fir iech)"]
+# The mail says itself that nothing has to be done: its faults stay in sight, but do not alert.
+no_action = ["(musst|muss|braucht|brauchs) ~ näischt ~ (maachen|ënnerhuelen|ze maachen|dinn)", "(keng|kee|keen) ~ (aktioun|handlung|moossnam*|moossnamen) ~ (néideg|erfuerderlech|noutwendeg)", "vun (ärer|denger) säit ~ näischt ~"]
+# Beside one of the user's own servers these words are a loss.
+locked = ["{locked}", "{lock}", "(bleift|bleiwe<n>) ~ (offline|gespaart|ofgeschalt|aus|ofgeklemmt)"]
+in_quote = ["(äntwert*|kommentar*|remarquen|bemierkungen) ~ (ënnen|am text|a rout|a blo|a gréng|tëschent den zeilen|inline|hei ënnen)", "(kuck|kuckt|gesinn) (ënnen|hei ënnen|inline|am text)", "^ (kuck)? (ënnen|hei ënnen)"]
+condition = ["wann", "falls", "sollt", "sollten", "soubal", "esoubal", "bis", "gëtt", "ginn", "gi", "kann", "kënnen", "kënne", "kéint", "soss", "anescht", "ouni", "geet", "muss", "mussen", "musse", "automatesch", "wäert", "wäerten"]
+receipt = ["(är|äre<n>|äert|deng|däin) ~ (ufro|demande|noriicht|mail|e mail|message|ticket|kandidatur|reklamatioun|meldung|dossier|bréif) ~~ (kritt|erhalen|agaangen|registréiert|ukomm|opgeholl|ugeluecht)", "(kritt|erhalen|empfaang|confirméieren|bestätegen) ~~ (är|äre<n>|äert|deng|däin) ~ (ufro|demande|noriicht|mail|e mail|message|ticket|kandidatur|reklamatioun|meldung)", "(ticket|dossier|fall|ufro) ~ (gouf|ass) ~ (opgemaach|ugeluecht|registréiert|kreéiert|erstallt)", "merci ~ fir ~ (noriicht|ufro|mail|e mail|message|demande|kandidatur|interessi|meldung|kontakt)", "(empfangsbestätegung|accusé de réception|empfangsbescheenegung)"]
+receipt_promise = ["(melle<n>|äntwere<n>|bearbechte<n>|traitéiere<n>|këmmere<n>|kontaktéiere<n>) ~~ (sou séier wéi méiglech|esou séier wéi méiglech|geschwënn|séier|bannent|bei iech|bannen|zäitno)", "(automatesch|automatescht|automateschen) ~ (noriicht|mail|e mail|äntwert|message|bestätegung|generéiert)", "(ticketnummer|dossiersnummer|referenznummer|dossiernummer|referenz)"]
+automatic_reply = ["(automatesch|automatescht) (äntwert|réckäntwert|ofwiesenheet*)", "(ofwiesenheetsnotiz|ofwiesenheetsmeldung|ofwiesenheet|autoreply|abwesenheitsnotiz|réponse automatique)"]
+automatic_note = ["(dat|dëst|dat hei|dat heiten) ~ (ass|handelt) ~ (eng|ëm eng) automatesch ~ (äntwert|bestätegung|noriicht|empfangsbestätegung)", "(dës|dëst) (äntwert|bestätegung|noriicht) (gouf|gëtt|ass) ~ automatesch"]
+absence = ["(ofwiesend|ofwiesenheet|net am büro|net am bureau|absent|net op der aarbecht)", "(sinn|si|sin|ech) ~~ (vakanz|congé|congé parental|congé de maternité|krankgeschriwwen|krankeschäin|dengschtrees|déngschtrees|net erreechbar|ënnerwee)", "(an der vakanz|am congé|am krankeschäin|en congé)", "(zréck|zeréck|erëm|nees) (erreechbar|do|am büro|am bureau) ~", "(ab|vun|vum) ~~ (erëm|nees|zréck|zeréck) ~ (do|erreechbar|am büro|am bureau)?", "(kollektivcongé|kollektivkongé|congé collectif)", "net méi (bei eis|an der firma|bei der firma) ~"]
+case_label = ["{case} (id|nr|nummer)?", "(ticketnummer|dossiersnummer|dossiernummer|referenznummer|referenz|reference|abuse id|matricule|ref|aktenzeechen)", "(eis|är|är) (referenz|zeechen)"]
+reply_prefix = ["aw", "re", "äntw", "tr", "rép"]
+within = [
+  "(bannent|bannen|innerhalb vun|innert|bannt)", "(bannent|bannen|innerhalb vun) (de<n>|der)? (nächsten|nächste|kommenden|kommende|manner wéi|spéitstens|ongeféier|ronn|genee)?", "an (de<n>|der)? (nächsten|nächste|kommenden|kommende|manner wéi)", "(hutt|hues|hunn|hu|hat|bleift|bleiwen|bleiwe) (dir|der|du|de|iech)? (nach|just nach|nëmmen nach|nëmmen|just|maximal)? (zäit)?", "(frist|délai|zuelungsfrist|zuelungsziel) (vun|vu|ass|:)?", "(fir|während) (déi|de<n>)? (nächst|nächsten|nächste|kommend)", "(mindestens|op d'mannst|mindestens)", "spéitstens (an|no|bannent)", "(nach|just nach|nëmmen nach)",
+]
+left = ["(iwwreg|zäit|frist|bleiwen|bleiwt|reschteren)", "(no|ab|zënter|vun) (empfang|haut|zoustellung|dem empfang|datum|rechnungsdatum|notifikatioun|dësem bréif|dësem schreiwes|erhalen|dem datum|der notifikatioun|der zoustellung)", "zäit"]
+by = [
+  "bis", "bis (den|de|e|spéitstens|spéitstens den|spéitstens de|zum|inklusiv|allerspéitstens|zou)", "spéitstens", "(spéitstens|spetstens|speitstens|spéitestens) (den|de|bis|bis den|bis de|um|e|en|am)?", "bis (en|spetstens|speitstens|spéitestens|bannen)", "(allerspéitstens|allerleschtens|am spéitsten)", "(viru|virum|virun|virun dem|virun den|nach virum|nach viru|viru dem|virdrun)", "(fälleg|ze bezuelen|bezuelbar) (den|de|bis|bis den|bis de|um|ass)?", "(frist|délai|deadline|échéance|echeance|umeldeschluss|zuelungsziel|dernier délai|leschten délai|recoursfrist) (ass den|ass de|bis|bis den|bis de|:|den|de)?", "(leschten|leschte|lescht|spéitsten) ~ (dag|termin|délai) (ass|:|den|de|ass den|ass de)?", "net méi spéit (wéi|ewéi) (den|de)?", "bis an mat",
+]
+ends = ["(leeft|lafen|lafe|endegt|endet|verfält|expiréiert) (den|de|um|am)", "mat wierkung (vum|zum)", "(oflafdatum|enddatum|verfallsdatum)", "(vum|zum|um|den|de)", "(mat effet|à partir) (vum|du)"]
+called_off = [
+  "(zënter|säit|zanter) (haut|haut de moien|de moien|haut moien)",
+  "(den|um|vum|fir) ~~ (fält|falen|fale) ~ (aus|ewech)", "(den|um|vum|fir) ~~ (ofgesot|annuléiert|verréckelt|verluecht|reportéiert)",
+]
+today = [
+  "haut", "haut nach", "(haut|nach haut) (den owend|de mëtteg|de moien|muergen|nomëtteg|den nomëtteg|nach|an der nuecht)", "nach haut", "den owend", "haut den owend",
+  "(haut|haut de) (moien|mëtteg|nuecht)", "haut den nuecht",
+]
+tomorrow = ["muer", "muer (de moien|fréi|mëtteg|owend|den owend|de mëtteg|nomëtteg|den nomëtteg|muergen)"]
+after_tomorrow = ["iwwermuer"]
+day_end = ["(enn|um enn) (vum|vun dësem) (dag|aarbechtsdag)", "(feierowend|büroschluss|enn vum dag|mëtternuecht|hallefnuecht|haut den owend spéit)"]
+week_end = ["(enn|um enn) (vun)? (der|dëser) woch", "(weekend|week end|enn der woch|zum weekend|dëse weekend)"]
+month_end = ["(enn|um enn) (vum|vun dësem|dëses) mount", "(mountsenn|enn des mounts|enn vum mount)"]
+year_end = ["(enn|um enn) (vum|vun dësem|dëses) joer", "(joresenn|silvester|sylvester|enn des joers|enn vum joer)"]
+
+# Single words from here on.
+[tokens]
+counted = [
+  "datei*", "fichier*", "zeil", "zeilen", "noriicht*", "message", "messagen", "mail", "mailen",
+]
+numbering = ["nr", "nummer", "id"]
+half_to = ["hallef"]
+no = ["net", "keen", "kee", "keng", "kengen", "kengem", "kenger", "ni", "nimools", "näischt", "ouni", "weder", "statt", "nit"]
+joining = ["an", "a"]
+helper = [
+  "gëtt", "ginn", "gi", "gouf", "goufen", "goufe", "ass", "sinn", "si", "war", "waren", "bleift", "nach", "bis", "elo", "automatesch", "aktuell", "en", "e", "eng", "engen", "den", "de", "dat", "d", "der", "dem", "är", "ären", "äre", "ze", "méi", "et", "dovun", "vun", "vum", "eis", "direkt", "och", "huet", "hunn", "hu", "ëmmer", "wannechgelift", "keng", "laanger",
+]
+small = [
+  "mir", "mer", "ech", "dir", "der", "du", "de", "iech", "eis", "mech", "dech", "mäin", "meng", "mäi", "eise", "eisen", "an", "a", "oder", "elo", "wéi", "ewéi", "dëst", "dës", "dësen", "dëse", "hei", "heimat", "sou", "esou", "dofir", "also", "op", "mat", "bei", "fir", "un", "am", "um", "zum", "zur", "vum", "vun", "no", "erfollegräich", "id", "nr", "nummer", "auer", "re", "do", "dann", "mee", "awer", "schonn", "scho", "sech", "iwwer", "aus",
+]
+purpose = ["fir", "datt", "dass", "domat"]
+next = ["nächst", "nächsten", "nächste", "kommend", "kommende", "kommenden"]
+this = ["spéitstens", "den", "de", "dem", "der", "dësen", "dëse", "dës", "kommende", "kommenden", "nächsten", "nächste", "inklusiv", "nächst", "e"]
+into = ["op", "an", "a", "am", "zu", "zum", "zur", "un", "vun", "vum", "bei", "beim", "fir", "géint", "aus", "iwwer"]
+cause = ["wéinst", "opgrond", "well", "no", "duerch", "nodeems", "ouni"]
+ago = ["hier", "virdrun", "zréck", "zeréck"]
+at = ["um", "auer", "bis", "vun", "vu", "ab", "tëschent", "géint", "viru", "virun"]
+end = ["enn"]
+minute = ["minutt", "minutten", "minutte", "min"]
+hour = ["stonn", "stonnen", "stonne", "h", "std"]
+day = ["dag", "deeg", "deeger", "kalennerdeeg", "aarbechtsdeeg", "aarbechtsdag", "wierkdeeg", "schaffdeeg", "schaffdag", "wierkdag", "bankdeeg"]
+week = ["woch", "wochen", "woche"]
+month = ["mount", "méint", "méinten", "méinte"]
+working = ["aarbechtsdeeg", "aarbechtsdag", "wierkdeeg", "schaffdeeg", "schaffdag", "wierkdag", "bankdeeg"]
+filler = ["voll", "ganz", "ganzen", "weider", "weideren", "nächst", "nächsten", "kommend", "kommenden", "kuerz", "volle", "lescht", "nächste"]
+weekdays = [
+  "méindeg|méindes|méinden|méindegs", "dënschdeg|dënschdes|dënschdegs|dënsdeg", "mëttwoch|mëttwochs|mëttwoches", "donneschdeg|donneschdes|donneschdegs|donnschdeg", "freideg|freides|freidegs", "samschdeg|samschdes|samschdegs|samsdeg", "sonndeg|sonndes|sonndegs",
+]
+months = [
+  "januar|jan", "februar|feb", "mäerz|mäz|märz", "abrëll|abr|april|apr", "mee|mai", "juni|jun", "juli|jul", "august|aug", "september|sept|sep", "oktober|okt", "november|nov", "dezember|dez",
+]
+ordinal = ["ten", "te", "t"]
+numbers = ["een|ee|eng|enger|engem|engen", "zwee|zwou|zwéin|zwéi", "dräi", "véier", "fënnef", "sechs", "siwen|siwe", "aacht", "néng", "zéng"]
+tens = ["zwanzeg", "drësseg", "véierzeg"]
+# A span after these belongs to its own sentence: "an zéng Minutten".
+loose = ["an", "a", "no", "fir", "viru", "virun", "zënter", "während", "mindestens"]
+noon = ["mëtteg", "mëttes"]
+before_noon = ["moies", "moien", "muergens", "virmëttes", "fréi"]
+after_noon = ["nomëttes", "owes", "owend", "nomëtteg"]
+day_mark = ["ten"]
+bare_day = ["den", "zum", "um"]
+through = ["bis"]
+not_by = ["vun"]
+price = ["pro", "de", "d"]
+# "[KRITESCH] web-1", "FEELER: ...": in capitals at the start of a line.
+alarm = ["kritesch", "feeler", "ausfall", "pann", "alarm", "problem", "warnung", "stéierung"]
+abbreviations = [
+  "nr", "dr", "prof", "h", "här", "mme", "str", "ca", "bzw", "asw", "etc", "vgl", "art", "ev", "inkl", "exkl", "max", "min", "std", "tel", "jan", "feb", "abr", "jun", "jul", "aug", "sep", "sept", "okt", "nov", "dez", "w.e.g", "z.b", "d.h", "u.a", "m.f.g", "b.g", "ref", "resp", "geb", "st", "zz", "ggf",
+]
+
+# "24 Stonnen" in words.
+[tokens.more_numbers]
+"11" = "eelef"
+"12" = "zwielef"
+"14" = "véierzéng"
+"15" = "fofzéng"
+"20" = "zwanzeg"
+"24" = "véieranzwanzeg"
+"30" = "drësseg"
+"48" = "aachtavéierzeg"

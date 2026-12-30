@@ -7,7 +7,7 @@ use letter_accounts::{
 use letter_core::{AppPaths, TomlFile};
 use letter_html::{PageEngine, PictureLoader, RemotePictures};
 use letter_mail::{DnsServers, LocalSignatureCheck, MailStore, SignatureVerifier};
-use letter_modules::{AiModule, AiOptions, Module, ModuleHost};
+use letter_modules::{AiModule, AiOptions, Module, ModuleHost, ModuleManifest};
 use letter_settings::Settings;
 use letter_work::WorkStore;
 use rust_i18n::t;
@@ -61,6 +61,19 @@ pub struct Services {
 }
 
 impl Services {
+    /// The modules, those of Letter in the language that is spoken now.
+    pub fn manifests(&self) -> Vec<ModuleManifest> {
+        let mut manifests = self.modules.manifests();
+        if let Some(ai) = manifests.iter_mut().find(|it| it.id == AI_MODULE) {
+            let [name, description, summarize, reply] = ai_words();
+            (ai.name, ai.description) = (name, description);
+            for (action, title) in ai.actions.iter_mut().zip([summarize, reply]) {
+                action.title = title;
+            }
+        }
+        manifests
+    }
+
     /// Only the program that owns the data folder may have them: a second one
     /// would send the letters of the first.
     pub fn online(paths: AppPaths, settings: &Settings, _: &Owner) -> anyhow::Result<Self> {
@@ -156,12 +169,7 @@ impl Services {
         let ai = Arc::new(AiModule::new(
             AiOptions::from_settings(settings.modules.options.get(AI_MODULE)),
             secrets.clone(),
-            [
-                t!("ai.name").into_owned(),
-                t!("ai.description").into_owned(),
-                t!("ai.summarize").into_owned(),
-                t!("ai.reply").into_owned(),
-            ],
+            ai_words(),
         ));
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
@@ -214,4 +222,9 @@ impl Services {
     pub fn demo_accounts() -> Vec<letter_accounts::Account> {
         demo::accounts()
     }
+}
+
+/// The name of the built-in module, what it does, and its two actions.
+fn ai_words() -> [String; 4] {
+    ["ai.name", "ai.description", "ai.summarize", "ai.reply"].map(|key| t!(key).into_owned())
 }

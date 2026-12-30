@@ -18,6 +18,8 @@ pub enum Reach {
     NotRead,
     /// Something is still missing.
     Part,
+    /// All but mails that the server cannot hand over or that are empty.
+    ButDamaged,
     Whole,
 }
 
@@ -47,8 +49,17 @@ pub struct ServerNames {
 }
 
 impl MailboxFinding {
+    /// Whether everything is here that can be read at all.
     pub fn is_whole(&self) -> bool {
-        self.reach == Reach::Whole
+        self.reach >= Reach::ButDamaged
+    }
+
+    /// Mails that nobody can read. Reading asked for each of them.
+    pub fn damaged(&self) -> u64 {
+        match self.reach {
+            Reach::ButDamaged => self.remote.saturating_sub(self.local),
+            _ => 0,
+        }
     }
 }
 
@@ -65,10 +76,13 @@ pub(super) fn read(engine: &Engine, mailboxes: &[Account]) -> Result<Vec<Mailbox
 
 fn find(engine: &Engine, account: &Account) -> Result<MailboxFinding, Fault> {
     let (mut local, mut remote, mut without_text, mut oldest) = (0, 0, 0, None);
+    let mut is_compared = true;
     for folder in engine.store.coverage(&account.id)? {
         local += folder.local.min(folder.remote.total);
         remote += folder.remote.total;
         without_text += folder.without_text.min(folder.remote.total);
+        // Set once every mail of the folder was read or given up.
+        is_compared &= folder.remote.compared_at.is_some();
         oldest = [oldest, folder.oldest].into_iter().flatten().min();
     }
     let places = engine.store.place_counts(Some(&account.id))?;
@@ -81,14 +95,15 @@ fn find(engine: &Engine, account: &Account) -> Result<MailboxFinding, Fault> {
     let reach = match &mailbox {
         Some(mailbox) if mailbox.last_read().is_some() && (local > 0 || remote == 0) => {
             let is_over = mailbox.progress.is_some_and(|progress| progress.is_over);
-            let is_whole = is_over
-                && local == remote
-                && mailbox
-                    .folders
-                    .iter()
-                    .all(|folder| folder.failure.is_none())
+            let mut folders = mailbox.folders.iter();
+            let is_through = is_over
+                && folders.all(|folder| folder.failure.is_none())
                 && mailbox.paused_until.is_none();
-            if is_whole { Reach::Whole } else { Reach::Part }
+            match local == remote {
+                true if is_through => Reach::Whole,
+                false if is_through && is_compared => Reach::ButDamaged,
+                _ => Reach::Part,
+            }
         }
         _ => Reach::NotRead,
     };

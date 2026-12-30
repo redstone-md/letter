@@ -51,7 +51,8 @@ pub fn paint(
         let most = (right - left) / parts.len() as f32 - space;
         labels(facts, Some(most), unit, tones, window)
     };
-    let xs = places(&labels, parts, (left, right), space);
+    let widths: Vec<_> = labels.iter().map(|label| label.width).collect();
+    let xs = places(&widths, parts, (left, right), space);
     let foot = parts.iter().map(|part| part.middle.y);
     let foot = foot.fold(px(0.), Pixels::max);
     let top = foot + unit * 16.;
@@ -120,23 +121,30 @@ fn labels(
 /// needs the room. The front of the pile comes towards the eye and may stand
 /// outside of its room; a label never does.
 fn places(
-    labels: &[Label],
+    widths: &[Pixels],
     parts: &[Part],
     (left, right): (Pixels, Pixels),
     space: Pixels,
 ) -> Vec<Pixels> {
     let mut end = right;
-    let mut xs: Vec<_> = labels
+    let mut xs: Vec<_> = widths
         .iter()
         .zip(parts)
         .rev()
-        .map(|(label, part)| {
-            let x = part.ends.0.max(left).min(end - label.width).max(left);
+        .map(|(width, part)| {
+            let x = part.ends.0.max(left).min(end - *width).max(left);
             end = x - space;
             x
         })
         .collect();
     xs.reverse();
+    // Where all of them do not fit, the last ones go over the edge rather than
+    // over their neighbours.
+    let mut free = left;
+    for (x, width) in xs.iter_mut().zip(widths) {
+        *x = (*x).max(free);
+        free = *x + *width + space;
+    }
     xs
 }
 
@@ -158,4 +166,24 @@ fn line(
         strikethrough: None,
     };
     window.text_system().shape_line(text, size, &[run], None)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn no_label_stands_on_another_one() {
+        let part = |x: f32| Part {
+            ends: (px(x), px(x + 2.)),
+            middle: point(px(x + 1.), px(0.)),
+        };
+        let parts = [part(0.), part(3.), part(6.)];
+        for width in [10., 40., 60.] {
+            let xs = places(&[px(width); 3], &parts, (px(0.), px(100.)), px(5.));
+            for pair in xs.windows(2) {
+                assert!(pair[1] - pair[0] >= px(width + 5.), "{width}: {xs:?}");
+            }
+        }
+    }
 }

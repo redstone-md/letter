@@ -12,6 +12,8 @@
 //! day, as if the mailboxes were added then; without it they begin empty.
 //! With `LETTER_REFUSE_CASES` any of the five may be "not a case" for a false
 //! case of the day, which counts before the rows.
+//! `LETTER_READER` gives the rules the second reader, with the numbers of that
+//! file or with `own`, those of the program.
 //! `LETTER_ENTRIES` names a file for one line of facts about each mail.
 
 use std::{env, error::Error, fs, path::Path, sync::Arc, thread};

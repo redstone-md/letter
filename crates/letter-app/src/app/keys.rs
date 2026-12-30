@@ -2,7 +2,7 @@
 
 mod layouts;
 
-pub use layouts::with_twins;
+pub use layouts::{is_key, may_be_key, with_twins};
 
 use gpui::{App, KeyBinding};
 
