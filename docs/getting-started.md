@@ -146,6 +146,7 @@ Use Cmd instead of Ctrl on macOS.
 | Ctrl+S | Save the chosen file, or else the message; not while you write |
 | Ctrl+B | Fold or unfold the sidebar |
 | Ctrl+, | Settings |
+| Ctrl+Q | Quit Letter, also when it goes on without its window |
 | ↑ ↓, J K | Previous, next case, message or chat |
 | Enter | Open it |
 | D | Done: the case is closed, no mail moves |

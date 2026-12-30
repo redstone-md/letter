@@ -167,6 +167,16 @@ impl Session {
         .detach();
     }
 
+    /// Ends the program and not only its window. Letters that would be lost are
+    /// asked about first.
+    pub fn quit(&mut self, cx: &mut Context<Self>) {
+        if self.presence.wishes.is_some() {
+            self.ask_to_quit();
+        } else {
+            cx.quit();
+        }
+    }
+
     pub fn test_alert(&mut self, cx: &mut Context<Self>) {
         if let Some(wishes) = &self.presence.wishes {
             let _closed = wishes.unbounded_send(Wish::Test);

@@ -109,7 +109,7 @@ pub(crate) use commands;
 
 use crate::workspace;
 
-static OF_WINDOW: [Command; 32] = commands! {
+static OF_WINDOW: [Command; 33] = commands! {
     Decide: "act.done", "done", Check, workspace::Done, on_case;
     Decide: "act.later", "later", Clock, workspace::Later, on_item;
     Decide: "act.needs_me", "needs_me", Inbox, workspace::NeedsMe, on_item;
@@ -142,6 +142,7 @@ static OF_WINDOW: [Command; 32] = commands! {
     Program: "command.do.synchronize", "synchronize", Refresh, workspace::Synchronize, always;
     Program: "command.do.sidebar", "sidebar", Panel, workspace::ToggleSidebar, always;
     Program: "command.do.keys", "keys", Key, super::ShowKeys, always;
+    Program: "command.do.quit", "quit", Close, super::Quit, always;
 };
 
 /// Those of the window and those of every area.
