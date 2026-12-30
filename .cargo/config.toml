@@ -1,0 +1,9 @@
+# Programs from Visual C++ bring its runtime along, or they would not start on a
+# computer where nobody has installed it.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+# On Windows the cryptography library wants the assembler NASM. Without it, it
+# takes the object files that it ships.
+[env]
+AWS_LC_SYS_PREBUILT_NASM = "1"
