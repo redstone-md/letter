@@ -96,3 +96,19 @@ left is removed an hour later at the earliest, before the next copy.
 
 The copies in `copies` beside the data are made in any case, see
 [two databases](../adr/0004-two-databases.md).
+
+## Going back to a copy
+
+`WorkStore::all_copies` lists them, `done_since` counts what is newer than one of them, and
+`go_back` puts its content in the place of everything in `work.sqlite3`:
+
+- The copy is checked in full and brought to the current layout beside the data first. A
+  damaged one, or one of a newer Letter, changes nothing.
+- Nobody goes back while letters wait to go out: a copy cannot tell whether a server has them.
+- The state before is kept as `work-before-going-back-<moment>.sqlite3`, the last three of
+  them, so going back can be taken back in the same way.
+- SQLite replaces the content in one step. Other programs with the file open go on with the
+  new content, and a power cut leaves either the old one or the new one.
+
+Nothing goes to a server by that. Mail stays, and Letter reads it again to add what the copy
+does not know. Accounts and settings are not in this file.

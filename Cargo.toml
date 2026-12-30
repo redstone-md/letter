@@ -89,7 +89,7 @@ regex = "1.13"
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs"] }
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 rmcp = { version = "3.17", default-features = false, features = ["base64", "client", "macros", "server", "transport-child-process", "transport-io"] }
-rusqlite = { version = "0.44", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["backup", "bundled"] }
 rust-ini = "0.21"
 rust-embed = { version = "8", features = ["include-exclude"] }
 rust-i18n = "4.2"

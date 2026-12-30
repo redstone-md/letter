@@ -10,7 +10,10 @@ use chrono::{DateTime, Utc};
 use letter_mail::DataFile;
 use rusqlite::Connection;
 
-use crate::{copies::Copies, error::WorkError};
+use crate::{
+    copies::{Copies, WorkCopy},
+    error::WorkError,
+};
 
 /// The file was damaged or gone, and an older copy was opened in its place.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -66,7 +69,10 @@ pub(crate) fn recover<T>(
 ) -> Result<(T, Recovery), WorkError> {
     let file = DataFile::new(path);
     let damaged_file = put_aside(&file)?;
-    for (copy, taken) in copies.newest_first()? {
+    for WorkCopy {
+        file: copy, taken, ..
+    } in copies.newest_first()?
+    {
         let partial = file.beside(".partial");
         fs::copy(&copy, &partial)?;
         // Checked completely, or a copy with hidden damage would be opened

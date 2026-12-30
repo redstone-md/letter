@@ -7,6 +7,7 @@
 
 mod copies;
 mod error;
+mod going_back;
 mod infrastructure;
 mod mending;
 mod migrations;
@@ -15,7 +16,9 @@ mod store;
 mod transfer;
 mod writing;
 
+pub use copies::{CopyKind, WorkCopy};
 pub use error::WorkError;
+pub use going_back::{WentBack, WorkSince};
 pub use infrastructure::{
     account_cases::AccountCases,
     early_drafts::{EarlyDraft, EarlyFields},

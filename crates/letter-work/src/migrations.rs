@@ -152,7 +152,7 @@ mod tests {
             .query_row("SELECT value || note FROM objects", [], |row| row.get(0))
             .expect("row");
         assert_eq!(row, "web-1none");
-        let copy = &copies.newest_first().expect("copies")[0].0;
+        let copy = &copies.newest_first().expect("copies")[0].file;
         let old = Connection::open(copy).expect("copy");
         assert_eq!(Migrations::version(&old).expect("version"), 1);
         assert!(FIRST.needed(&connection).expect("read").is_some());
