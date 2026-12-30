@@ -9,6 +9,7 @@ pub(crate) mod cases;
 mod closing;
 mod dates;
 mod demand;
+mod expression;
 pub(crate) mod families;
 pub(crate) mod figures;
 pub(crate) mod gate;
@@ -33,3 +34,10 @@ pub(crate) mod texts;
 
 pub use demand::{DateOrder, Head, Mistake, Packs, PacksError, Trust, WordRules};
 pub use language::Heard;
+
+/// Gives back the memory that reading mail needed. Reading works as before and
+/// needs a few milliseconds more for the first mail.
+pub fn rest() {
+    Packs::shared().rest();
+    expression::rest();
+}

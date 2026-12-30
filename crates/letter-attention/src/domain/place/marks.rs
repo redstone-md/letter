@@ -9,14 +9,13 @@
 use std::sync::LazyLock;
 
 use letter_core::{ContentMark, SectionKind};
-use regex::Regex;
 
 use super::{
     code::{COUNTED, OTHER_CODE, any, compile, is_year, stands_in},
     kind::{is_person, speaks_of_security},
 };
 use crate::{
-    domain::{amount::names_amount, mask::within},
+    domain::{amount::names_amount, expression::Expression, mask::within},
     model::{evidence::Evidence, facts::SenderFacts},
 };
 
@@ -25,7 +24,7 @@ use crate::{
 const BEHIND: usize = 240;
 const BEFORE: usize = 80;
 
-static NAMES_SECRET: LazyLock<Regex> = LazyLock::new(|| {
+static NAMES_SECRET: LazyLock<Expression> = LazyLock::new(|| {
     compile(&format!(
         r"\b(?:codes?|kód(?:y|u|em|ů)?|код(?:а|у|ом|и|ы|ів|ов)?|{}|{}|{})\b",
         any(|words| &words.code),
@@ -36,8 +35,8 @@ static NAMES_SECRET: LazyLock<Regex> = LazyLock::new(|| {
 
 /// "482913", "48 29 13", "G-482913", "5F3KP", "Xk29", and capital letters
 /// alone on their line.
-static SECRET: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
+static SECRET: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(
         r"(?x)
         \b\d{2,4}(?:[\x20-]\d{2,4}){1,3}\b
         |\b[A-Za-z0-9]{4,10}\b
@@ -45,10 +44,10 @@ static SECRET: LazyLock<Regex> = LazyLock::new(|| {
     )
     .expect("constant pattern")
 });
-static ALONE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?m)^\s*[A-Z]{4,10}\s*$").expect("constant pattern"));
+static ALONE: LazyLock<Expression> =
+    LazyLock::new(|| Expression::new(r"(?m)^\s*[A-Z]{4,10}\s*$").expect("constant pattern"));
 
-static SIGN_IN: LazyLock<Regex> = LazyLock::new(|| {
+static SIGN_IN: LazyLock<Expression> = LazyLock::new(|| {
     compile(
         r"\b(?:enter (?:this|the|your|following)(?: [\w-]+){0,3} code|finish (?:signing|logging) in|(?:temporary|initial|new|forgot(?:ten)?|forgotten your|(?:set|create|choose|reset|change|recover)(?: up)?(?: a| your| the)?(?: new)?) password|password (?:reset|recovery)|(?:recovery|backup) codes?|(?:sign-?in|log-?in|magic) link|two-step|2fa|(?:obnov|zapomenut|nov|dočasn|nastav|změn|zálož)\w* (?:\w+ )?(?:hesl|kód)\w*|(?:восстан|сброс|смен|измен|забы|нов|временн|установ|резервн)\w* (?:\w+ )?(?:парол|код)\w*|(?:відновл|скид|змін|забу|нов|тимчасов|встанов|резервн)\w* (?:\w+ )?(?:парол|код)\w*)",
     )

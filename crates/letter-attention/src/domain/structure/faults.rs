@@ -3,12 +3,12 @@
 
 use std::{ops::Range, sync::LazyLock};
 
-use regex::Regex;
+use crate::domain::expression::Expression;
 
 /// One of these is enough. Only ASCII word limits: the others make the search
 /// many times slower in Cyrillic text.
-static CERTAIN: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(concat!(
+static CERTAIN: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(concat!(
         r"(?m)(?-u:\b)(?i:exit(?:ed)?(?: with)?(?: code| status)?|exit-code)[ :=]+[1-9]\d{0,2}(?-u:\b)",
         // A line that begins with the word for a fault in capitals.
         r"|^[ \t]*(?:\[[^\]\n]{1,30}\][ \t]*)?(?:ERROR|FATAL|CRITICAL|PROBLEM|DOWN|FEHLER|ОШИБКА|ПОМИЛКА|CHYBA|BŁĄD|HIBA|EROARE)[ \t]*:",
@@ -22,7 +22,7 @@ static CERTAIN: LazyLock<Regex> = LazyLock::new(|| {
     .expect("constant pattern")
 });
 /// Two different ones are needed: people write about them as well.
-static LIKELY: LazyLock<Vec<Regex>> = LazyLock::new(|| {
+static LIKELY: LazyLock<Vec<Expression>> = LazyLock::new(|| {
     [
         r"Permission denied",
         r"No space left on device",
@@ -35,19 +35,21 @@ static LIKELY: LazyLock<Vec<Regex>> = LazyLock::new(|| {
         r"(?m)^[ \t]*(?:tar|rsync|pg_dump|mysqldump|curl|ssh|borg|restic): .*(?-u:\b)(?i:error|cannot|denied)(?-u:\b)",
     ]
     .iter()
-    .map(|pattern| Regex::new(pattern).expect("constant pattern"))
+    .map(|pattern| Expression::new(pattern).expect("constant pattern"))
     .collect()
 });
 /// Marks of monitors for a fault that is over.
-static OVER: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
+static OVER: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(
         r"(?i)\[(?:ok|resolved|solved|recovered|recovery|fixed|closed|up)\]|^\W*(?:resolved|recovered|recovery|ok)(?-u:\b)[ \t]*[:|-]",
     )
     .expect("constant pattern")
 });
-static ALL_WELL: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)(?-u:\b)(?:exit(?:ed)?(?: with)?(?: code| status)?|exit-code)[ :=]+0(?-u:\b)")
-        .expect("constant pattern")
+static ALL_WELL: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(
+        r"(?i)(?-u:\b)(?:exit(?:ed)?(?: with)?(?: code| status)?|exit-code)[ :=]+0(?-u:\b)",
+    )
+    .expect("constant pattern")
 });
 
 /// Whether the subject says that the reported fault is over.

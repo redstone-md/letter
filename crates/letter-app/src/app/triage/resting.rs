@@ -26,6 +26,7 @@ impl Caretaker {
             if (is_long || before == mark) && rested != mark {
                 desk.store.shrink()?;
                 desk.work.shrink()?;
+                letter_attention::rest();
                 memory::give_back();
             }
             Ok(mark)

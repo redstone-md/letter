@@ -5,18 +5,16 @@ use std::{
     sync::LazyLock,
 };
 
-use regex::Regex;
-
-use super::{families::Member, pictures};
+use super::{expression::Expression, families::Member, pictures};
 use crate::model::{approval::ApprovedPart, proposal::ProposedSentence, text::TextPrint};
 
 /// How something ended, in every language Letter knows.
-static OUTCOME: LazyLock<Regex> = LazyLock::new(|| {
+static OUTCOME: LazyLock<Expression> = LazyLock::new(|| {
     let lists: BTreeMap<String, Vec<String>> =
         toml::from_str(include_str!("sentences/outcomes.toml"))
             .expect("the word lists are part of the program");
     let words: Vec<String> = lists.into_values().flatten().collect();
-    Regex::new(&format!(r"(?i)\b(?:{})", words.join("|"))).expect("constant pattern")
+    Expression::new(&format!(r"(?i)\b(?:{})", words.join("|"))).expect("constant pattern")
 });
 
 pub(crate) fn tells_outcome(words: &str) -> bool {

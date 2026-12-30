@@ -4,7 +4,7 @@
 use std::{
     fs, io,
     path::{Path, PathBuf},
-    sync::{Arc, LazyLock, OnceLock},
+    sync::{Arc, LazyLock, Mutex, PoisonError},
 };
 
 use thiserror::Error;
@@ -65,13 +65,22 @@ pub struct Packs {
     is_complete: bool,
 }
 
+/// The compiled words. They need much more room than their text.
+#[derive(Debug, Default)]
+enum Slot {
+    #[default]
+    Resting,
+    Broken,
+    Ready(Arc<Pack>),
+}
+
 #[derive(Debug)]
 struct Entry {
     language: Language,
     /// `None` when the file is broken: the language is then unknown.
     head: Option<Arc<Head>>,
     words: std::borrow::Cow<'static, str>,
-    pack: OnceLock<Option<Arc<Pack>>>,
+    pack: Mutex<Slot>,
 }
 
 impl Packs {
@@ -139,7 +148,7 @@ impl Packs {
                 language,
                 head,
                 words,
-                pack: OnceLock::new(),
+                pack: Mutex::new(Slot::Resting),
             });
         }
         let packs = Self {
@@ -171,25 +180,40 @@ impl Packs {
     }
 
     /// The pack of a language, made ready at the first call.
-    pub fn get(&self, language: Language) -> Option<&Arc<Pack>> {
+    pub fn get(&self, language: Language) -> Option<Arc<Pack>> {
         let entry = self.languages.get(language as usize)?;
-        let ready = entry.pack.get_or_init(|| {
+        let mut slot = entry.pack.lock().unwrap_or_else(PoisonError::into_inner);
+        if matches!(*slot, Slot::Resting) {
             let (pack, mistakes) = compile(language, entry.head.as_ref()?, &entry.words);
             for mistake in mistakes {
                 tracing::error!(language = language.code(), %mistake, "a word list is broken");
             }
-            pack.map(Arc::new)
-        });
-        ready.as_ref()
+            *slot = pack.map_or(Slot::Broken, |pack| Slot::Ready(Arc::new(pack)));
+        }
+        match &*slot {
+            Slot::Ready(pack) => Some(Arc::clone(pack)),
+            Slot::Resting | Slot::Broken => None,
+        }
+    }
+
+    /// Lets go of all ready packs. The next mail makes its own ready again.
+    pub fn rest(&self) {
+        for entry in &self.languages {
+            let mut slot = entry.pack.lock().unwrap_or_else(PoisonError::into_inner);
+            if matches!(*slot, Slot::Ready(_)) {
+                *slot = Slot::Resting;
+            }
+        }
     }
 
     /// The languages whose packs are ready.
     pub fn in_use(&self) -> Vec<Language> {
-        let ready = self.languages.iter();
-        ready
-            .filter(|entry| entry.pack.get().is_some())
-            .map(|entry| entry.language)
-            .collect()
+        let is_ready = |entry: &&Entry| {
+            let slot = entry.pack.lock().unwrap_or_else(PoisonError::into_inner);
+            matches!(*slot, Slot::Ready(_))
+        };
+        let ready = self.languages.iter().filter(is_ready);
+        ready.map(|entry| entry.language).collect()
     }
 }
 
