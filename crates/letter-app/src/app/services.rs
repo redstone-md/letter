@@ -8,7 +8,7 @@ use letter_core::{AppPaths, TomlFile};
 use letter_html::{PageEngine, PictureLoader, RemotePictures};
 use letter_mail::{DnsServers, LocalSignatureCheck, MailStore, SignatureVerifier};
 use letter_modules::{AiModule, AiOptions, Module, ModuleHost, ModuleManifest};
-use letter_settings::Settings;
+use letter_settings::{ReplyBook, Settings};
 use letter_work::WorkStore;
 use rust_i18n::t;
 use tokio::runtime::Runtime;
@@ -48,6 +48,8 @@ pub struct Services {
     pub desk: Arc<Desk>,
     /// Changes, drafts and letters on their way to servers.
     pub dispatch: Arc<Dispatch>,
+    /// Texts the user writes again and again.
+    pub replies: Arc<ReplyBook>,
     pub gateway: Arc<dyn MailGateway>,
     pub spam: Arc<SpamFilter>,
     pub modules: Arc<ModuleHost>,
@@ -171,6 +173,7 @@ impl Services {
             secrets.clone(),
             ai_words(),
         ));
+        let replies = Arc::new(ReplyBook::new(paths.replies_file()));
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
             .max_blocking_threads(BLOCKING_THREADS)
@@ -209,6 +212,7 @@ impl Services {
             work,
             desk: Arc::new(desk),
             dispatch: Arc::new(dispatch),
+            replies,
             gateway,
             spam,
             modules: Arc::new(modules),

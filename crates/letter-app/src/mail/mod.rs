@@ -19,7 +19,7 @@ mod message_view;
 mod module_panel;
 mod opening;
 mod passage;
-mod questions;
+pub mod questions;
 mod reader;
 mod reader_area;
 mod reading_page;

@@ -4,13 +4,18 @@
 mod choice_row;
 mod host;
 mod parts;
+mod reply_editor;
+mod reply_picker;
 mod send_time;
 
 use chrono::Utc;
 use gpui::Context;
-use letter_mail::OutgoingId;
+use letter_language::Language;
+use letter_mail::{Message, OutgoingId};
+use letter_settings::SavedReply;
 
 pub use host::Host;
+pub use reply_picker::ReplyWanted;
 pub use send_time::{Timing, WhenChosen};
 
 use crate::session::Session;
@@ -19,6 +24,10 @@ use crate::session::Session;
 pub enum Question {
     /// When does this letter go out?
     SendTime(Timing),
+    /// Which saved reply comes into the letter?
+    Reply(ReplyWanted),
+    /// How shall a saved reply be? With the name of the one that it replaces.
+    EditReply(SavedReply, Option<String>),
 }
 
 /// `Session::area::<Asked>()`.
@@ -40,6 +49,17 @@ impl Session {
     pub fn end_question(&mut self, cx: &mut Context<Self>) {
         self.area_mut::<Asked>().question = None;
         cx.notify();
+    }
+
+    /// Makes a saved reply of a mail that the user wrote.
+    pub fn keep_as_reply(&mut self, message: &Message, cx: &mut Context<Self>) {
+        let reply = SavedReply {
+            language: Language::current().tag().to_owned(),
+            subject: Some(message.subject.clone()).filter(|subject| !subject.is_empty()),
+            text: message.body.trim().to_owned(),
+            ..SavedReply::default()
+        };
+        self.put_question(Question::EditReply(reply, None), cx);
     }
 
     /// Asks for another time for a letter that waits in the outbox.

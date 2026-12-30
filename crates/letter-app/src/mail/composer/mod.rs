@@ -31,7 +31,7 @@ use crate::{
 pub const RADIUS: Pixels = px(12.);
 pub const DRAFTS: AreaPage = AreaPage("drafts");
 
-actions!(writing, [ShowDrafts, SendLater]);
+actions!(writing, [ShowDrafts, SendLater, InsertReply]);
 
 /// Of the sheet of a letter.
 const CONTEXT: &str = "Composer";
@@ -46,6 +46,7 @@ impl Area for WritingArea {
             cx.bind_keys([
                 KeyBinding::new(main_key!("enter"), Submit, Some(context)),
                 KeyBinding::new(main_key!("shift-enter"), SendLater, Some(context)),
+                KeyBinding::new(main_key!("k"), InsertReply, Some(context)),
             ]);
         }
     }

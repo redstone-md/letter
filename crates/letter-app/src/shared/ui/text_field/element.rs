@@ -30,12 +30,12 @@ impl TextFieldElement {
 
     fn shape(
         field: &TextField,
-        colors: (Hsla, Hsla, Hsla),
+        colors: (Hsla, Hsla, Hsla, Hsla),
         wrap_width: Option<Pixels>,
         style: &TextStyle,
         window: &Window,
     ) -> Vec<WrappedLine> {
-        let (text_color, placeholder_color, link_color) = colors;
+        let (text_color, placeholder_color, link_color, blank_color) = colors;
         let displayed = field.displayed();
         let is_empty = displayed.is_empty();
         let (text, color): (SharedString, Hsla) = if is_empty {
@@ -52,13 +52,13 @@ impl TextFieldElement {
             len,
             font: match look {
                 Some(Look::Bold) => style.font().bold(),
-                Some(Look::Link(_)) | None => style.font(),
+                Some(Look::Link(_) | Look::Blank) | None => style.font(),
             },
             color: match look {
                 Some(Look::Link(color)) => color,
-                Some(Look::Bold) | None => color,
+                Some(Look::Bold | Look::Blank) | None => color,
             },
-            background_color: None,
+            background_color: matches!(look, Some(Look::Blank)).then_some(blank_color),
             underline: underlined.then_some(UnderlineStyle {
                 color: Some(color),
                 thickness: px(1.),
@@ -156,7 +156,7 @@ impl Element for TextFieldElement {
             let color = text_style.color;
             let lines = Self::shape(
                 field.read(cx),
-                (color, color, color),
+                (color, color, color, color),
                 width,
                 &text_style,
                 window,
@@ -181,7 +181,7 @@ impl Element for TextFieldElement {
         let palette = Palette::of(cx);
         let field = self.field.read(cx);
         let line_height = window.line_height();
-        let colors = (palette.text, palette.muted, palette.ink);
+        let colors = (palette.text, palette.muted, palette.ink, palette.pen);
         let mut layout = FieldLayout {
             lines: Self::shape(
                 field,
@@ -241,9 +241,11 @@ impl Element for TextFieldElement {
             let line_height = prepared.layout.line_height;
             let mut origin = prepared.layout.bounds.origin;
             for line in &prepared.layout.lines {
-                if let Err(error) =
-                    line.paint(origin, line_height, TextAlign::Left, None, window, cx)
-                {
+                let align = TextAlign::Left;
+                let painted = line
+                    .paint_background(origin, line_height, align, None, window, cx)
+                    .and_then(|()| line.paint(origin, line_height, align, None, window, cx));
+                if let Err(error) = painted {
                     tracing::warn!(%error, "cannot paint text");
                 }
                 origin.y += line.size(line_height).height;

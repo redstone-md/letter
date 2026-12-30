@@ -2,7 +2,9 @@ use gpui::{
     AnyView, App, Context, Entity, FocusHandle, Focusable, Render, Window, div, prelude::*,
 };
 
-use super::{Asked, Question, send_time::SendTimeSheet};
+use super::{
+    Asked, Question, reply_editor::ReplyEditor, reply_picker::ReplyPicker, send_time::SendTimeSheet,
+};
 use crate::{
     attention::{sheet::CONTEXT, sheet_frame::dialog_of},
     session::Session,
@@ -91,6 +93,14 @@ impl Host {
     fn show(&mut self, question: Question, window: &mut Window, cx: &mut Context<Self>) {
         let session = self.session.clone();
         let shown = match question {
+            Question::Reply(wanted) => {
+                let picker = cx.new(|cx| ReplyPicker::new(session, wanted, window, cx));
+                Self::shown(picker, window, cx)
+            }
+            Question::EditReply(reply, former) => {
+                let editor = cx.new(|cx| ReplyEditor::new(session, reply, former, cx));
+                Self::shown(editor, window, cx)
+            }
             Question::SendTime(timing) => Self::shown(
                 cx.new(|cx| SendTimeSheet::new(session, timing, cx)),
                 window,

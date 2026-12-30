@@ -7,8 +7,11 @@ use crate::{
     mail::{
         accept_files, attach_button,
         attachments::paste_files,
-        composer::SendLater,
-        writing::{Editor, later_button, plan_line, send_words, stopped_line},
+        composer::{InsertReply, SendLater},
+        writing::{
+            Editor, choose_reply, later_button, plan_line, reply_button, send_words, stopped_line,
+            to_next_blank,
+        },
     },
     shared::{
         keys::shortcut,
@@ -18,6 +21,7 @@ use crate::{
             Button, Chip, IconButton, IconName, TypeScale, dp, text_field::Submit, writing_tools,
         },
     },
+    workspace::FocusNext,
 };
 
 impl Answer {
@@ -83,7 +87,8 @@ impl Answer {
     }
 
     fn send_button(&self, is_ready: bool, cx: &Context<Self>) -> gpui::AnyElement {
-        let is_held = self.tools.review.read(cx).has_lines() && is_ready;
+        let review = self.tools.review.read(cx);
+        let is_held = review.may_be_passed() && is_ready;
         if self.place == Place::Chat && !is_held {
             return IconButton::new("send-chat", IconName::Send, t!("action.send"))
                 .on_click(cx.listener(|this, _, _, cx| this.send(cx)))
@@ -123,6 +128,12 @@ impl Render for Answer {
         paste_files(surface, &self.tools.files)
             .key_context(CONTEXT)
             .capture_action(send)
+            .on_action(cx.listener(|this, _: &InsertReply, _, cx| choose_reply(this, cx)))
+            .on_action(cx.listener(|this, _: &FocusNext, window, cx| {
+                if !to_next_blank(this, window, cx) {
+                    cx.propagate();
+                }
+            }))
             .on_action(cx.listener(|this, _: &SendLater, _, cx| {
                 if this.is_ready(cx) {
                     this.ask_time(cx);
@@ -152,7 +163,7 @@ impl Render for Answer {
                 }
                 // Whoever writes has the whole width for the text.
                 this.child(self.field().w_full().flex_none())
-                    .child(tools.child(writing_tools(&self.text, cx)))
+                    .child(tools.child(writing_tools(&self.text, cx).child(reply_button(cx))))
                     .child(div().flex_1())
                     .child(later_button(is_ready, cx))
                     .child(self.send_button(is_ready, cx))

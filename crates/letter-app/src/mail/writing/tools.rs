@@ -18,10 +18,11 @@ use crate::{
             DraftKeeper, FollowUp, Letter, LetterFile, Sending, Slot, checks::asks_somebody,
         },
     },
+    shared::ui::TextField,
 };
 
 pub struct Tools {
-    session: Entity<Session>,
+    pub session: Entity<Session>,
     pub files: Entity<AttachmentTray>,
     pub keeper: Entity<DraftKeeper>,
     pub sender: Entity<SenderPicker>,
@@ -94,6 +95,15 @@ pub trait Editor: Sized + 'static {
 
     /// What the fields do not show.
     fn base_mut(&mut self) -> Option<&mut Letter>;
+
+    /// Where the text of the letter is written.
+    fn text_field(&self) -> &Entity<TextField>;
+
+    fn subject_field(&self) -> Option<&Entity<TextField>> {
+        None
+    }
+
+    fn recipients(&self, cx: &App) -> Vec<Address>;
 
     /// Looks at what the fields hold now, and saves it soon.
     fn keep(&mut self, cx: &mut Context<Self>);

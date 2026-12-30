@@ -12,6 +12,7 @@ mod marks;
 mod mask;
 mod placeholder;
 mod pointer;
+mod selection;
 mod tools;
 
 pub use actions::{Backspace, Down, Paste, Submit, Up, bind_keys};

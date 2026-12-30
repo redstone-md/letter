@@ -58,6 +58,7 @@ impl RenderOnce for ChoiceRow {
             .role(gpui::Role::RadioButton)
             .aria_label(words)
             .aria_selected(self.is_chosen)
+            .w_full()
             .h(dp(36.))
             .px(dp(12.))
             .flex()

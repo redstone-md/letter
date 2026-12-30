@@ -1,7 +1,7 @@
 //! The letter in the fields: what it holds, how it is kept and sent.
 
 use gpui::{App, Context, Entity, FocusHandle, Focusable, Window, prelude::*};
-use letter_mail::Draft;
+use letter_mail::{Address, Draft};
 
 use crate::{
     mail::{
@@ -146,6 +146,18 @@ impl Editor for Composer {
             self.tools.stand_by(letter, true, cx);
         }
         cx.notify();
+    }
+
+    fn text_field(&self) -> &Entity<TextField> {
+        &self.body
+    }
+
+    fn subject_field(&self) -> Option<&Entity<TextField>> {
+        Some(&self.subject)
+    }
+
+    fn recipients(&self, cx: &App) -> Vec<Address> {
+        self.to.read(cx).people(cx)
     }
 
     fn send(&mut self, cx: &mut Context<Self>) {

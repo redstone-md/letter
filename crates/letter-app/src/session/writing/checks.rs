@@ -8,14 +8,18 @@ use std::{
 };
 
 use letter_mail::{Address, Original};
+use letter_settings::{BlankKind, blanks_in};
 use regex::Regex;
 
-use super::{Letter, LetterFile};
+use super::{
+    Letter, LetterFile,
+    traces::{accounts_in, domains_in},
+};
 
 /// So many people who see each other's address are worth a word.
 const MANY: usize = 10;
 /// Text beyond this is not looked at.
-const LOOKED_AT: usize = 100_000;
+pub(super) const LOOKED_AT: usize = 100_000;
 
 /// What is known around a letter. An empty one leaves out what needs it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -35,6 +39,8 @@ pub enum Concern {
     Broken(String),
     /// Parts of a forwarded mail that could not be read.
     NotRead(Vec<String>),
+    /// What a saved reply asks for is not written yet; `None` is the name.
+    OpenBlank(Option<String>),
     /// The server did not say whether it took this letter before.
     MayHaveArrived,
     /// The word that speaks of a file.
@@ -61,7 +67,10 @@ pub enum Concern {
 impl Concern {
     /// Sending would fail or send something else than what is on screen.
     pub fn is_blocking(&self) -> bool {
-        matches!(self, Self::Broken(_) | Self::NotRead(_))
+        matches!(
+            self,
+            Self::Broken(_) | Self::NotRead(_) | Self::OpenBlank(_)
+        )
     }
 }
 
@@ -99,6 +108,7 @@ fn look_at<'k>(
     if !missing.is_empty() {
         found.push(Concern::NotRead(missing));
     }
+    found.extend(open_blanks(&draft.subject, &draft.body));
     let text = &draft.body[..draft.body.floor_char_boundary(LOOKED_AT)];
     let has_file = letter.files.iter().any(LetterFile::is_attached)
         || matches!(draft.original, Some(Original::Attached(_)));
@@ -130,6 +140,21 @@ fn look_at<'k>(
     }
     if draft.subject.trim().is_empty() {
         found.push(Concern::NoSubject);
+    }
+    found
+}
+
+/// Every place to fill in, each once.
+fn open_blanks(subject: &str, text: &str) -> Vec<Concern> {
+    let mut found = Vec::new();
+    for blank in blanks_in(subject).into_iter().chain(blanks_in(text)) {
+        let concern = Concern::OpenBlank(match blank.kind {
+            BlankKind::Name => None,
+            BlankKind::Ask(question) => Some(question),
+        });
+        if !found.contains(&concern) {
+            found.push(concern);
+        }
     }
     found
 }
@@ -223,53 +248,6 @@ static FILE_WORDS: LazyLock<Regex> = LazyLock::new(|| {
 fn speaks_of_file(text: &str) -> Option<String> {
     let mut own = text.lines().filter(|line| !line.starts_with('>'));
     own.find_map(|line| Some(FILE_WORDS.find(line)?.as_str().to_owned()))
-}
-
-static ACCOUNTS: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,3})?\b")
-        .expect("the pattern is a constant")
-});
-
-/// Account numbers (IBAN) whose check digits are right, without spaces.
-pub fn accounts_in(text: &str) -> BTreeSet<String> {
-    let text = &text[..text.floor_char_boundary(LOOKED_AT)];
-    let found = ACCOUNTS.find_iter(text).map(|found| {
-        let signs = found.as_str().chars();
-        signs
-            .filter(|sign| !sign.is_whitespace())
-            .collect::<String>()
-    });
-    found.filter(|number| is_iban(number)).collect()
-}
-
-/// The check of ISO 7064, MOD 97-10.
-fn is_iban(number: &str) -> bool {
-    let (Some(head), Some(rest)) = (number.get(..4), number.get(4..)) else {
-        return false;
-    };
-    let digits = rest
-        .chars()
-        .chain(head.chars())
-        .map(|sign| sign.to_digit(36));
-    let remainder = digits.into_iter().try_fold(0, |sum, digit| {
-        let digit = digit?;
-        Some((sum * if digit > 9 { 100 } else { 10 } + digit) % 97)
-    });
-    number.len() >= 15 && remainder == Some(1)
-}
-
-static HOSTS: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)\bhttps?://(?:www\.)?([\p{L}\d.-]+\.\p{L}{2,})")
-        .expect("the pattern is a constant")
-});
-
-/// Hosts of the links in a text, lowercase.
-pub fn domains_in(text: &str) -> BTreeSet<String> {
-    let text = &text[..text.floor_char_boundary(LOOKED_AT)];
-    let hosts = HOSTS.captures_iter(text);
-    hosts
-        .filter_map(|host| Some(host.get(1)?.as_str().to_lowercase()))
-        .collect()
 }
 
 /// The user asks something, and one person can answer.

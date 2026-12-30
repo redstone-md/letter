@@ -4,14 +4,16 @@ use gpui::{AnyElement, Context, Div, Focusable, Window, div, prelude::*, px};
 use letter_mail::{LARGEST_UPLOAD, Original};
 use rust_i18n::t;
 
-use super::{CONTEXT, Composer, RADIUS, SendLater};
+use super::{CONTEXT, Composer, InsertReply, RADIUS, SendLater};
 use crate::{
     attention::TextLink,
     mail::{
         accept_files, attach_button,
         attachments::paste_files,
         case_card::air_mail,
-        writing::{Editor, later_button, plan_line, send_words},
+        writing::{
+            Editor, choose_reply, later_button, plan_line, reply_button, send_words, to_next_blank,
+        },
     },
     session::Session,
     shared::{
@@ -139,7 +141,7 @@ impl Composer {
 
     fn foot(&self, cx: &Context<Self>) -> Div {
         let is_blank = self.letter(cx).is_none_or(|letter| letter.is_blank());
-        let is_held = self.tools.review.read(cx).has_lines();
+        let is_held = self.tools.review.read(cx).may_be_passed();
         let send = Button::new("send", send_words(self, is_held))
             .icon(IconName::Send)
             .key(shortcut("↵"))
@@ -160,7 +162,7 @@ impl Composer {
             .items_center()
             .gap(dp(8.))
             .child(attach_button(&self.tools.files))
-            .child(writing_tools(&self.body, cx))
+            .child(writing_tools(&self.body, cx).child(reply_button(cx)))
             .when(!is_blank, |this| this.child(delete))
             .child(div().flex_1())
             .child(leave)
@@ -198,6 +200,9 @@ impl Composer {
     /// of them: who types on must not write into nothing.
     fn skip_link(&mut self, _: &FocusNext, window: &mut Window, cx: &mut Context<Self>) {
         let is_at_link = !self.has_copies && self.to.focus_handle(cx).is_focused(window);
+        if to_next_blank(self, window, cx) {
+            return;
+        }
         if is_at_link {
             window.focus(&self.subject.focus_handle(cx), cx);
         } else {
@@ -223,6 +228,7 @@ impl Render for Composer {
             .key_context(CONTEXT)
             .capture_action(send)
             .on_action(cx.listener(Self::skip_link))
+            .on_action(cx.listener(|this, _: &InsertReply, _, cx| choose_reply(this, cx)))
             .on_action(cx.listener(|this, _: &SendLater, _, cx| {
                 if this.is_ready(cx) {
                     this.ask_time(cx);
