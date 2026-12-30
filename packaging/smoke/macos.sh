@@ -19,7 +19,13 @@ log=${2%.png}.log
 "$1" --demo >"$log" 2>&1 &
 letter=$!
 trap 'kill $letter 2>/dev/null || true' EXIT
-sleep 15
+# A slow machine needs a minute to prepare the shaders for the first window.
+for _ in $(seq 18); do
+    sleep 5
+    kill -0 "$letter" 2>/dev/null || break
+    ! swift "$here/macos.swift" window "$letter" || break
+done
+sleep 5
 if ! kill -0 "$letter" 2>/dev/null; then
     cat "$log"
     echo "::error::letter --demo ended before its window was looked at"
