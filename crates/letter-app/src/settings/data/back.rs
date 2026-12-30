@@ -70,6 +70,7 @@ fn newer(since: &WorkSince, cx: &Context<DataSheet>) -> Div {
         ("decisions", since.decisions),
         ("drafts", since.drafts),
         ("sent", since.sent),
+        ("unconfirmed", since.unconfirmed),
     ];
     let counts = counts.into_iter().filter(|(_, count)| *count > 0);
     let mut counts = counts.peekable();
@@ -85,4 +86,8 @@ fn newer(since: &WorkSince, cx: &Context<DataSheet>) -> Div {
     div()
         .child(t!("data.back.newer").into_owned())
         .child(div().pt(dp(4.)).pl(dp(12.)).children(counts.map(words)))
+        .when(since.cases > 0, |this| {
+            let words = t!("data.back.cases_again").into_owned();
+            this.child(div().pt(dp(4.)).text_color(muted).child(words))
+        })
 }

@@ -31,8 +31,8 @@ impl Session {
         if self.is_writing(cx) {
             return self.tell(t!("data.back.writing"), cx);
         }
-        let (work, taken) = (self.services.work.clone(), copy.taken);
-        let counting = cx.background_spawn(async move { work.done_since(taken) });
+        let (work, compared) = (self.services.work.clone(), copy.clone());
+        let counting = cx.background_spawn(async move { work.done_since(&compared) });
         let state = self.area_mut::<DataState>();
         state.asking = Some(Asking::GoBack(GoingBack {
             copy,

@@ -5,6 +5,7 @@
 //! It implements the ports of `letter-attention` and the `HealthLog` of
 //! `letter-mail`. Neither of them knows this crate.
 
+mod carried_over;
 mod copies;
 mod error;
 mod going_back;
