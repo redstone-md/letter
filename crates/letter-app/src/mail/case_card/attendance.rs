@@ -16,25 +16,10 @@ use crate::{
     },
 };
 
-const ANSWERS: [(Attendance, &str, &str, IconName); 3] = [
-    (
-        Attendance::Accepted,
-        "accept-meeting",
-        "meeting.accept",
-        IconName::Check,
-    ),
-    (
-        Attendance::Tentative,
-        "maybe-meeting",
-        "meeting.maybe",
-        IconName::Question,
-    ),
-    (
-        Attendance::Declined,
-        "decline-meeting",
-        "meeting.decline",
-        IconName::Close,
-    ),
+const ANSWERS: [(Attendance, &str, &str); 3] = [
+    (Attendance::Accepted, "accept-meeting", "meeting.accept"),
+    (Attendance::Tentative, "maybe-meeting", "meeting.maybe"),
+    (Attendance::Declined, "decline-meeting", "meeting.decline"),
 ];
 
 impl Meeting {
@@ -96,10 +81,10 @@ impl Reader {
             return None;
         }
         let (given, can_change) = meeting.answer();
-        let buttons = ANSWERS.map(|(attendance, id, label, symbol)| {
+        let buttons = ANSWERS.map(|(attendance, id, label)| {
             let is_given = given == Some(attendance);
             let meeting = meeting.clone();
-            let button = Button::new(id, t!(label)).icon(symbol).small();
+            let button = Button::new(id, t!(label)).small();
             let button = if given.is_none() && attendance == Attendance::Accepted {
                 button.primary()
             } else {

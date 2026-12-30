@@ -52,10 +52,9 @@ impl Reader {
         let changed = meeting.change_note().map(|note| {
             div()
                 .flex()
-                .items_center()
                 .gap(dp(8.))
-                .child(icon(IconName::Clock, dp(16.), palette.ink))
-                .child(note)
+                .child(icon(IconName::Clock, dp(16.), palette.ink).mt(dp(2.)))
+                .child(div().flex_1().min_w_0().child(note))
         });
         let words = div()
             .flex_1()
