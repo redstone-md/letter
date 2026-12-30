@@ -225,8 +225,7 @@ impl Render for ImportList {
         }
         let title = || section_title(t!("import.title").into_owned(), cx);
         let say = |key: &str| plain(t!(key).into_owned(), cx);
-        // Tab goes through the passwords first, but not before the rest of the page.
-        let section = div().flex().flex_col().gap(dp(8.)).tab_group();
+        let section = div().flex().flex_col().gap(dp(8.));
         let section = match self.search {
             Search::NotAsked => section.child(title()).child(say("import.hint")).child(
                 div().flex().child(

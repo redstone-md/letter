@@ -1,5 +1,6 @@
 //! Accounts that are not read, and what must not hold back an alert.
 
+use chrono::TimeDelta;
 use letter_attention::{AccountId, AlertSort, DeadlineBasis, SignalLog as _};
 
 use super::support::{Computer, at, due, key};
@@ -48,6 +49,22 @@ fn a_refused_password_is_told_although_the_line_broke_before() {
     computer.glance.not_read = vec![not_read("2 09:00", true)];
     assert_eq!(computer.tell(at("2 09:20")).len(), 1);
     assert!(computer.tell(at("2 09:21")).is_empty());
+}
+
+#[test]
+fn mailboxes_that_are_refused_in_one_look_ring_once() {
+    let mut computer = Computer::new();
+    let second = NotRead {
+        account: AccountId::from_address("mira@example.com"),
+        ..not_read("2 09:00", true)
+    };
+    let look = at("2 09:00");
+    computer.glance.not_read = vec![not_read("2 09:00", true)];
+    assert!(computer.tell(look + TimeDelta::seconds(2)).is_empty());
+    computer.glance.not_read.push(second);
+    let told = computer.tell(at("2 09:01"));
+    assert_eq!(told.len(), 1);
+    assert!(matches!(&told[0].said, Said::NotRead(all) if all.len() == 2));
 }
 
 #[test]

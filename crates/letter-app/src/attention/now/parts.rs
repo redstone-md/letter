@@ -36,7 +36,8 @@ impl NowPage {
         cx: &Context<Self>,
     ) -> FaultLine {
         let cause = t!(format!("failure.{}", reason.as_str())).into_owned();
-        let count = plural("claim.mailboxes", accounts.len() as u64);
+        let total = accounts.len() as u64;
+        let count = plural("claim.mailboxes", total);
         let needs_form = reason.needs_user() || reason == FailureKind::ServerNotFound;
         let label = if needs_form {
             t!("claim.open_accounts")
@@ -54,11 +55,16 @@ impl NowPage {
                 }
             });
         });
-        let words = t!(
-            "now.common_fault",
-            cause = capitalized(&cause),
-            count = count
-        );
+        let words = if reason == FailureKind::NotSignedIn {
+            plural("now.need_sign_in", total)
+        } else {
+            t!(
+                "now.common_fault",
+                cause = capitalized(&cause),
+                count = count
+            )
+            .into_owned()
+        };
         FaultLine::new(words).action(Button::new("common-fault", label).small().on_click(act))
     }
 

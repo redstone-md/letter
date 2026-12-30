@@ -68,8 +68,14 @@ fn urgent_case(session: &Session, cx: &Context<Workspace>) -> Option<AnyElement>
 fn unread_mailboxes(session: &Session, cx: &Context<Workspace>) -> Option<AnyElement> {
     let mut unread = session.accounts.iter().filter_map(|account| {
         let mailbox = session.health.mailbox(&account.id)?;
+        // The first answer is on its way; nothing has failed.
+        let is_first_look = mailbox.failure().is_none()
+            && mailbox.last_read().is_none()
+            && session.health.syncing.contains(&account.id);
         match mailbox.state {
-            AccountState::NotRead { since, .. } => Some((&account.address, since, mailbox)),
+            AccountState::NotRead { since, .. } if !is_first_look => {
+                Some((&account.address, since, mailbox))
+            }
             _ => None,
         }
     });

@@ -44,10 +44,16 @@ impl Session {
 
     /// False while drafts of a server may be missing in the list.
     pub fn has_all_drafts(&self) -> bool {
-        self.accounts.iter().all(|account| {
+        self.without_drafts().next().is_none()
+    }
+
+    /// The addresses of mailboxes whose drafts on the server are not here.
+    pub fn without_drafts(&self) -> impl Iterator<Item = &str> {
+        let missing = self.accounts.iter().filter(|account| {
             let held = self.mail.holdings.get(&account.id);
-            held.is_some_and(|held| held.are_drafts_read)
-        })
+            !held.is_some_and(|held| held.are_drafts_read)
+        });
+        missing.map(|account| account.address.as_str())
     }
 
     /// The highlighted draft; the first one until somebody chose another.

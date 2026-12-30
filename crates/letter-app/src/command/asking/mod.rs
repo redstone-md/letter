@@ -166,7 +166,7 @@ impl Session {
         answer: Result<ServerAnswer, ServerSearchError>,
         cx: &mut Context<Self>,
     ) {
-        let name = self.name_of_account(id).to_owned();
+        let name = self.address_of(id).to_owned();
         let asking = self.area_mut::<Asking>();
         if asking.text != text {
             return;

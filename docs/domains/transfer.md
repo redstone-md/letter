@@ -125,5 +125,8 @@ The copies in `copies` beside the data are made in any case, see
 - SQLite replaces the content in one step. Other programs with the file open go on with the
   new content, and a power cut leaves either the old one or the new one.
 
+The sources of mail that Letter keeps for a case are not taken from the older copy: those of
+the state before stay, because a server may no longer have that mail.
+
 Nothing goes to a server by that. Mail stays, and Letter reads it again to add what the copy
 does not know. Accounts and settings are not in this file.

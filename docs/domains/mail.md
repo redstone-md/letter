@@ -12,6 +12,8 @@ read only the store, so they work offline.
 - A damaged file is kept beside the new one as `mail.sqlite3.damaged`. Letter
   says so and reads the mail again, also when the damage shows while it runs.
   Cases and decisions are in another file ([why](../adr/0004-two-databases.md)).
+- Sources kept with cases go back into a store that was made anew, before the servers are
+  asked. One whose server copy does not turn up after a complete reading counts as lost there.
 - Gmail's All Mail is read as well: mail that a filter kept out of the inbox is
   only there. Starred and Important repeat others and are skipped. Copies of a
   message share its place, which the copy that was read furthest decides. Mail
@@ -122,9 +124,12 @@ found by the search and comes to the analysis as `MessageContent::file_texts`.
 - **Older mail.** Programs before version 13 of the store did not write down how well a sender
   was confirmed. After the update Letter looks through the mail that is here and judges only
   that about meetings once more, of the last 90 days.
+- **Disputes.** `Meeting::disputes` names the earlier invitation that a mail would change if its
+  sender were known as well. Its card says so and offers no main answer.
 - **Answers.** `Invitations::answer` writes accepted, tentative or declined (RFC 5546 and 6047)
   from the address that was invited to the organiser alone, and `PostRoom::post_mail` sends it
-  with the usual time for undo. An old, cancelled or own invitation is refused.
+  with the usual time for undo, and withdraws an earlier answer that still waits. An old,
+  cancelled or own invitation is refused.
 - **The card.** It draws what `MailStore::meeting` says, in the time zone of this computer, and
   names the time that the organiser wrote. "Accept", "Maybe" and "Decline" name who gets the
   answer. After a press they rest until the answer is out, because `own_answer` only knows what

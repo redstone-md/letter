@@ -72,6 +72,10 @@ now:
     many: "%{count} вернутся сегодня:"
   later_next: "ближайшее %{date}:"
   since: "%{count} со вчерашних %{time}"
+  need_sign_in:
+    one: "В %{count} ящик нужно войти"
+    few: "В %{count} ящика нужно войти"
+    many: "В %{count} ящиков нужно войти"
   common_fault: "%{cause}: %{count}"
   alike:
     one: "%{who}: ещё %{count} такое же"

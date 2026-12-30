@@ -72,12 +72,6 @@ impl TextField {
         }
     }
 
-    /// Tab reaches it before the buttons and boxes of its group.
-    pub fn first_by_tab(mut self) -> Self {
-        self.focus = self.focus.tab_index(-1);
-        self
-    }
-
     /// Accepts line breaks. `submit_on_enter` suits chats, where Enter sends
     /// and Shift+Enter breaks the line.
     pub fn multiline(mut self, submit_on_enter: bool) -> Self {

@@ -32,6 +32,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   undo. The card shows changes, newer versions, cancellations and doubtful claims.
 - A search goes on at the mail servers when the user asks for it, and says which accounts
   answered.
+- An invitation that somebody less known sends again with another time says so first, and
+  none of its answers stands out. A new answer withdraws one that still waits.
+- Mail that providers send in bulk still opens a case when it names something of yours, such
+  as your domain or your customer number.
+- Mail kept with a case survives a new local copy and going back to an older one.
 - Spam filter that learns on the computer.
 - Import of all accounts from Thunderbird and Mailspring at once.
 - A first look after the first start: how far each mailbox is, what may still need you

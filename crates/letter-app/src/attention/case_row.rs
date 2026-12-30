@@ -91,7 +91,12 @@ impl CaseLine {
                 .into_any_element(),
             form => {
                 let height = if form == RowForm::Found { 26. } else { 34. };
-                Pennant::new(due.urgency(), due.words(), height)
+                let words = if self.session.read(cx).is_cramped {
+                    due.short_words()
+                } else {
+                    due.words()
+                };
+                Pennant::new(due.urgency(), words, height)
                     .at_most(column - 6.)
                     .into_any_element()
             }

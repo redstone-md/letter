@@ -21,6 +21,7 @@ command:
     unreadable_words: "This server cannot read these letters"
     nothing_to_ask: "The servers cannot check this. Add a word, a name or a date."
     has_more: "The server has more."
+    nothing_more: "There is nothing more on the servers."
     new:
       one: "%{count} mail was not here before."
       other: "%{count} mails were not here before."

@@ -17,9 +17,13 @@ use crate::{
     shared::{
         dates::DateLabel,
         palette::Palette,
+        phrase::colon,
         ui::{IconButton, IconName, SmoothScroll, TypeScale, dp, empty_state, icon, inner_ring},
     },
 };
+
+/// Mailboxes that are named; the others are counted.
+const NAMED: usize = 3;
 
 /// Every unfinished letter of all accounts, the one changed last first.
 pub struct DraftsPage {
@@ -201,19 +205,31 @@ impl Scrolled for DraftsPage {
     }
 }
 
+/// Which mailboxes are not here with all their drafts.
+fn missing_words(session: &Session) -> String {
+    let named: Vec<_> = session.without_drafts().take(NAMED).collect();
+    let others = session.without_drafts().count() - named.len();
+    let words = colon(&t!("drafts.loading"), named.join(", "));
+    match others {
+        0 => words,
+        _ => format!("{words}, +{others}"),
+    }
+}
+
 impl Render for DraftsPage {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let session = self.session.read(cx);
         let drafts = session.mail.drafts.clone();
         let is_whole = session.has_all_drafts();
+        let missing = missing_words(session);
         let has_rows = !drafts.is_empty();
         let rows = if drafts.is_empty() {
             let words = if is_whole {
-                t!("drafts.empty")
+                t!("drafts.empty").into_owned()
             } else {
-                t!("drafts.loading")
+                missing.clone()
             };
-            empty_state(IconName::Draft, words.into_owned(), cx).into_any_element()
+            empty_state(IconName::Draft, words, cx).into_any_element()
         } else {
             let session = self.session.clone();
             let lines = uniform_list("drafts", drafts.len(), move |range, _, cx| {
@@ -240,7 +256,7 @@ impl Render for DraftsPage {
             .when(!is_whole && has_rows, |page| {
                 let note = div().flex_none().px(dp(24.)).pt(dp(12.)).type_note();
                 let note = note.text_color(Palette::of(cx).muted);
-                page.child(note.child(t!("drafts.loading").into_owned()))
+                page.child(note.child(missing))
             })
             .child(div().flex_1().min_h_0().p(dp(12.)).child(rows))
     }

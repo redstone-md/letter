@@ -64,6 +64,9 @@ now:
     other: "%{count} due today:"
   later_next: "next one %{date}:"
   since: "%{count} since yesterday %{time}"
+  need_sign_in:
+    one: "%{count} mailbox needs a sign-in"
+    other: "%{count} mailboxes need a sign-in"
   common_fault: "%{cause}: %{count}"
   alike:
     one: "%{who}: %{count} more like this"

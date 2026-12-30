@@ -60,6 +60,12 @@ pub fn server_words(session: &Session, text: &str) -> Option<String> {
     if found.iter().any(|(_, answer)| answer.has_more) {
         words.push(t!("command.server.has_more").into_owned());
     }
+    let is_partial = found.iter().any(|(_, answer)| {
+        answer.has_more || answer.failure.is_some() || !answer.folders_left_out.is_empty()
+    });
+    if count == total && !is_partial && new + arriving == 0 {
+        words.push(t!("command.server.nothing_more").into_owned());
+    }
     let mut failures: Vec<_> = answers
         .iter()
         .filter_map(|it| match &it.reply {
@@ -72,8 +78,7 @@ pub fn server_words(session: &Session, text: &str) -> Option<String> {
             .iter()
             .filter(|(_, answer)| answer.failure.is_some() || !answer.folders_left_out.is_empty())
             .map(|(id, _)| {
-                let name = session.name_of_account(id);
-                t!("command.server.in_part", account = name).into_owned()
+                t!("command.server.in_part", account = session.address_of(id)).into_owned()
             }),
     );
     let others = failures.len().saturating_sub(NAMED);

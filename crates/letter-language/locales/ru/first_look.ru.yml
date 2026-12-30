@@ -52,7 +52,7 @@ first_look:
   state:
     read: "прочитан"
     reading: "читаю"
-    reading_part: "читаю, %{percent} %"
+    reading_part: "%{percent} %"
     paused: "пауза"
     retry: "повтор в %{time}"
     sign_in: "нужен вход"

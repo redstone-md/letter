@@ -71,6 +71,7 @@ impl Reader {
                 div()
                     .type_heading()
                     .line_clamp(TITLE_LINES)
+                    .text_ellipsis()
                     .child(part.title.clone()),
             )
             .children(when)

@@ -46,7 +46,7 @@ first_look:
   state:
     read: "ready"
     reading: "reading"
-    reading_part: "reading, %{percent} %"
+    reading_part: "%{percent} %"
     paused: "paused"
     retry: "next try at %{time}"
     sign_in: "no sign-in"

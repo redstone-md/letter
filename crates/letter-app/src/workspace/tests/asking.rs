@@ -22,6 +22,6 @@ fn servers_add_what_is_not_found_here_and_say_who_was_silent(cx: &mut TestAppCon
         assert!(session.mail.rows.len() >= 2);
         let words = crate::command::server_words(session, text).expect("an answer");
         assert!(words.contains("11 of 12 servers answered"), "{words}");
-        assert!(words.contains("univer did not answer"));
+        assert!(words.contains("m.sol@univerzita.example did not answer"));
     });
 }

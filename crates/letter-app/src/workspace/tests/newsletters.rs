@@ -57,10 +57,15 @@ fn undo_takes_back_the_request_and_the_quiet(cx: &mut TestAppContext) {
     });
 
     session.update(cx, |session, cx| session.undo(cx));
-    settle(&session, cx);
-    settle(&session, cx);
+    // The caretaker shares the way to the files and may be busy.
+    for _ in 0..50 {
+        settle(&session, cx);
+        if session.read_with(cx, |session, _| states(session).is_empty()) {
+            break;
+        }
+    }
     session.read_with(cx, |session, _| {
-        assert!(states(session).is_empty());
+        assert_eq!(states(session), []);
         assert_comes_to(session, id, before);
     });
 }
