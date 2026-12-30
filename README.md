@@ -51,6 +51,7 @@ chats, and plug-and-play modules, including AI, add more.
 - **AI on your terms:** summaries and reply drafts from a local model or any OpenAI-compatible API, off by default.
 - **MCP in both directions:** modules are MCP servers, and under "Connected programs" Letter lets other programs read the accounts you tick, and nothing more.
 - **An easy move:** accounts are imported from Thunderbird and Mailspring.
+- **Your data stays yours:** one file holds everything that is on no server, an import shows first what it would change, and you can go back to a daily copy.
 - **Private by default:** no telemetry, remote images only when you ask, passwords in the system keychain.
 
 ![A mail beside its case: the date, the consequence and where to answer](docs/assets/case.png)

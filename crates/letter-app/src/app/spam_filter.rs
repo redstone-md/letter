@@ -32,6 +32,15 @@ impl SpamFilter {
         }
     }
 
+    /// The file was replaced, by an import.
+    pub fn read_again(&self) -> Result<(), StorageError> {
+        if let Some(file) = &self.file {
+            let mut classifier = self.classifier();
+            *classifier = SpamClassifier::new(file.load()?);
+        }
+        Ok(())
+    }
+
     /// Learns from what the user said about one mail. Archive, delete, a star
     /// and bulk work say nothing about the sort of a mail and teach nothing.
     pub fn learn(&self, message: &Message, verdict: Verdict) -> Result<(), StorageError> {

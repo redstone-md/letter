@@ -82,6 +82,21 @@ The preview counts every row that would come, those without a number of their ow
 Everything is written inside one transaction of `work.db`. If a step fails, files that were
 written beside it are taken back. After a power cut the same file completes what is missing.
 
+## In the window
+
+"Your data" in the settings has all of it; `session/data/` runs the work off the interface
+thread and `settings/data/` shows it.
+
+- **Export** asks for a place. Without a file dialog the file goes to Downloads.
+- **Import** reads the file, shows a sheet with everything that would change, and changes
+  nothing before the button is pressed. The tick for access is never set beforehand; the one
+  for the settings only when no account is here. The form for the first mailbox offers it too.
+- **Before the accounts are written**, passwords that this computer still has under their names
+  are removed: the file names the servers, so an old password must not go there.
+- **Going back** first counts what is newer than the copy. It is refused while a letter is open or
+  waits to go out. Mailboxes stop meanwhile and all mail is learned anew afterwards.
+  Marks and moves that had not reached a server by then are lost.
+
 ## The daily copy into a folder
 
 `Transfer::copy_to_folder` writes `letter-<computer>-<day>.letter` into `data.copy-folder`

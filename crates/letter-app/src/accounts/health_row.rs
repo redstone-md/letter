@@ -4,6 +4,7 @@ use letter_accounts::{Account, MailProvider};
 use super::{
     account_stamp,
     health_words::{detail_words, remedy, state_words},
+    space_words::space_words,
 };
 use crate::{
     session::Session,
@@ -34,11 +35,15 @@ impl RenderOnce for HealthRow {
         let is_lost = !session.health.is_read(&self.account.id);
         let state = mailbox.map(state_words).unwrap_or_default();
         let details = detail_words(session, &self.account.id);
+        let space = space_words(session, &self.account.id);
         let provider = MailProvider::of_address(&self.account.address)
             .map_or_else(|| self.account.imap.host.clone(), |it| it.name.to_owned());
         let repair = mailbox
             .filter(|_| is_lost)
             .map(|mailbox| remedy(&self.session, &self.account, &mailbox.state));
+        let facts = [Some(&state), Some(&details), space.as_ref().map(|it| &it.0)];
+        let facts: Vec<_> = facts.into_iter().flatten().map(String::as_str).collect();
+        let facts = facts.join(". ");
         let chevron = if self.is_open {
             IconName::ChevronDown
         } else {
@@ -47,7 +52,7 @@ impl RenderOnce for HealthRow {
         div()
             .id(gpui::SharedString::from(self.account.address.clone()))
             .role(gpui::Role::Button)
-            .aria_label(colon(&self.account.address, format!("{state}. {details}")))
+            .aria_label(colon(&self.account.address, facts))
             .aria_expanded(self.is_open)
             .min_h(dp(44.))
             .px(dp(24.))
@@ -86,7 +91,15 @@ impl RenderOnce for HealthRow {
                             .when(is_lost, |this| this.text_color(palette.signal))
                             .child(state),
                     )
-                    .child(div().type_note().text_color(palette.muted).child(details)),
+                    .child(div().type_note().text_color(palette.muted).child(details))
+                    .children(space.map(|(words, is_urgent)| {
+                        let color = if is_urgent {
+                            palette.signal
+                        } else {
+                            palette.muted
+                        };
+                        div().type_note().text_color(color).child(words)
+                    })),
             )
             .children(repair)
     }

@@ -14,6 +14,12 @@ const UNFINISHED: &str = "history/relearn";
 const STEP: usize = 50;
 
 impl Desk {
+    /// The cases are older than the mail now. The caretaker does it, also after
+    /// a restart.
+    pub fn learn_everything_again(&self) -> Result<(), Fault> {
+        Ok(self.work.note(&[(UNFINISHED.into(), Utc::now())])?)
+    }
+
     /// Where to begin, when there is something to learn again.
     pub(super) fn begin_relearning(&self) -> Result<Option<MessageId>, Fault> {
         if self.work.needed_program().is_some() {

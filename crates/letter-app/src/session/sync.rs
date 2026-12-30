@@ -74,6 +74,7 @@ impl Session {
             desk: services.desk.clone(),
             accounts: services.accounts.clone(),
             gateway: services.gateway.clone(),
+            backup: services.is_online.then(|| services.backup.clone()),
             events: told,
             copies: COPIES,
         };
@@ -233,6 +234,8 @@ impl Session {
                     DeskEvent::Learnt(account) => self.replace_account(*account),
                     DeskEvent::Minute => {
                         has_news |= self.health.refresh(now);
+                        self.look_after(cx);
+                        self.look_for_update(cx);
                     }
                     DeskEvent::WasClosed(since) => {
                         self.attention.closed_since = Some(since);
