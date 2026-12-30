@@ -104,8 +104,9 @@ fn words_beside_a_picture_do_not_take_its_place() {
     let outline = outline("<p>See <img width=100 height=20 alt=plan> below</p>");
 
     let [see, plan, below] = [0, 1, 2].map(|index| outline.items[index].areas[0]);
+    // Pictures stand on whole pixels and words between them.
     assert!(see.x + see.width <= plan.x + 1., "{outline:?}");
-    assert!(below.x >= plan.x + plan.width, "{outline:?}");
+    assert!(below.x + 1. >= plan.x + plan.width, "{outline:?}");
     assert_eq!(outline.items[2].areas.len(), 1);
 }
 

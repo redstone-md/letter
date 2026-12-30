@@ -4,7 +4,9 @@
 mod files;
 mod mail;
 
-use std::{path::PathBuf, time::Duration};
+use std::path::PathBuf;
+#[cfg(target_os = "linux")]
+use std::time::Duration;
 
 use files::{empty_pdf, pdf};
 use letter_mail::{DocumentLimits, DocumentReader, DocumentState};
