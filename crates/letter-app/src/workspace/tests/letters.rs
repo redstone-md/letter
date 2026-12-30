@@ -104,6 +104,7 @@ fn answer(case: CaseId, wish: &FollowUp, session: &Entity<Session>, cx: &mut Vis
             },
             files: Vec::new(),
             follow_up: Some(wish.written()),
+            plan: None,
         };
         session.post(letter, Slot::default(), Sending::NewMail, cx, |_, _| {});
     });
@@ -138,8 +139,13 @@ fn an_answer_closes_its_case_only_while_nothing_new_joined_it(cx: &mut TestAppCo
     let (session, cx) = open(cx);
     settle(&session, cx);
     let (first, second) = session.read_with(cx, |session, _| {
-        let cases = &session.attention.board.needs_me;
-        (cases[0].id, cases[1].id)
+        // What the caretaker still judged may have ended a case of the board.
+        session.services.desk.catch_up().expect("caught up");
+        let is_here = |id: &CaseId| session.services.work.case(*id).expect("a case").is_some();
+        let cases = session.attention.board.needs_me.iter().map(|case| case.id);
+        let mut cases = cases.filter(is_here);
+        let mut next = || cases.next().expect("an open case");
+        (next(), next())
     });
     let state = |case: CaseId, session: &Session| {
         let case = session.services.work.case(case).expect("the cases");
@@ -204,6 +210,7 @@ fn the_window_stays_while_a_letter_would_be_lost(cx: &mut TestAppContext) {
             // It cannot be read, so the letter cannot be saved.
             files: vec![LetterFile::OnDisk(file.clone())],
             follow_up: None,
+            plan: None,
         };
         session.leave_letter(Slot::default(), letter, None, cx);
     });

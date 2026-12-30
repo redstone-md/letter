@@ -5,12 +5,13 @@ mod mail;
 use std::{collections::HashMap, sync::Arc};
 
 use gpui::{AnyElement, Context, Div, Entity, ScrollHandle, Window, div, prelude::*};
-use letter_attention::ReturnItem;
+use letter_attention::{Place, ReturnItem};
 use letter_mail::MessageId;
 use rust_i18n::t;
 
 use super::{
     group_words::group_words,
+    links::TextLink,
     page_top::page_top,
     unclear_group::GroupRow,
     unclear_row::decisions,
@@ -106,6 +107,17 @@ impl UnclearPage {
             .ok();
         })
         .detach();
+    }
+
+    /// What came before the start date is one line and not in the numbers.
+    fn older(&self, count: u64) -> Option<TextLink> {
+        let words = t!("unclear.older", count = grouped(count)).into_owned();
+        let session = self.session.clone();
+        (count > 0).then(|| {
+            TextLink::new("older-unclear", words, move |_, _, cx| {
+                session.update(cx, |session, cx| session.open_place(Place::Unclear, cx));
+            })
+        })
     }
 
     fn position(&self, rows: &[UnclearRow]) -> Option<usize> {
@@ -238,19 +250,14 @@ impl Render for UnclearPage {
         let rows: Vec<_> = rows(&board).cloned().collect();
         let position = self.position(&rows);
         let count = position.map(|index| position_words(index, total));
-        let count = [count, loading.clone()].into_iter().flatten();
+        let sorting = (state.attention.judging > 0).then(|| t!("unclear.sorting").into_owned());
+        let count = [count, loading.clone(), sorting].into_iter().flatten();
         let count = Some(count.collect::<Vec<_>>().join(" · ")).filter(|it| !it.is_empty());
-        let page = div()
-            .size_full()
-            .flex()
-            .flex_col()
-            .type_body()
-            .child(page_top(
-                &self.session,
-                t!("place.unclear").into_owned(),
-                count,
-                cx,
-            ));
+        let page = div().size_full().flex().flex_col().type_body().child(
+            page_top(&self.session, t!("place.unclear").into_owned(), count, cx)
+                .child(div().flex_1())
+                .children(self.older(board.unclear.older)),
+        );
         let (Some(item), Some(index)) = (cursor, position) else {
             let nothing = loading.unwrap_or_else(|| t!("unclear.nothing").into_owned());
             return page.child(empty_state(IconName::Check, nothing, cx));

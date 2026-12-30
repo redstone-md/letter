@@ -3,7 +3,7 @@
 use letter_core::{Gap, SectionKind};
 
 use super::place::{
-    context::{Context, fact},
+    context::{Context, asking, fact},
     newsletter,
 };
 use crate::model::{
@@ -57,7 +57,8 @@ fn loss_and_date(context: &Context, hits: &mut Hits) {
             && context
                 .counted()
                 .any(|finding| finding.what == What::ExistingService));
-    if context.facts.is_bulk && !speaks_of_mine && !context.matters() {
+    let is_mass_mail = context.facts.is_bulk && !context.matters();
+    if is_mass_mail && !speaks_of_mine && !newsletter::sues_the_reader(context) {
         let has_both = !losses.is_empty() && !dates.is_empty();
         let is_enough = if context.is_known() && newsletter::is_one(context) {
             // News about a court or a closed bridge concerns nobody's account.
@@ -75,7 +76,9 @@ fn loss_and_date(context: &Context, hits: &mut Hits) {
             return;
         }
     }
-    let is_sure = context.is_sure() && !context.is_set_aside();
+    let is_sure = context.is_sure()
+        && !context.is_set_aside()
+        && (speaks_of_mine || !newsletter::is_told_to_all(context));
     for finding in losses {
         hits.add(context.quoted(Rule::Loss, finding.source), is_sure);
     }
@@ -104,9 +107,7 @@ fn my_thread(context: &Context, hits: &mut Hits) {
             fact(Rule::MyThread, ReasonValue::AnswerTo(sent_at)),
             is_needed,
         );
-        let mut asks = fact(Rule::MyThread, ReasonValue::AsksQuestion);
-        asks.source = Some(question.source);
-        hits.add(asks, is_needed);
+        hits.add(asking(Rule::MyThread, question), is_needed);
     }
 }
 
@@ -126,9 +127,7 @@ fn known_person(context: &Context, hits: &mut Hits) {
         };
         hits.add(fact(Rule::KnownPerson, doubt), false);
     } else if let Some(question) = context.question().filter(|_| !context.is_mere_receipt()) {
-        let mut asks = fact(Rule::KnownPerson, ReasonValue::AsksQuestion);
-        asks.source = Some(question.source);
-        hits.add(asks, true);
+        hits.add(asking(Rule::KnownPerson, question), true);
         let written = ReasonValue::TimesWritten(times_written);
         hits.add(fact(Rule::KnownPerson, written), true);
     }

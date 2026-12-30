@@ -35,6 +35,7 @@ mod toast;
 mod tray;
 mod trouble;
 mod unheard;
+mod vanishing;
 mod watch;
 #[cfg(windows)]
 mod windows_toast;

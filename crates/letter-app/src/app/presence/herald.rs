@@ -85,7 +85,8 @@ pub(super) struct Herald {
     /// The last look failed.
     is_blind: bool,
     silent_until: Option<DateTime<Utc>>,
-    /// Notifications that the desktop did not want, and when to try again.
+    /// Notifications that the desktop did not want, or that could not be
+    /// marked, and when to try again.
     refused: HashMap<String, DateTime<Utc>>,
     /// The stores as they were read last, and the marks they had then.
     known: Option<((i64, i64), Look)>,
@@ -254,7 +255,12 @@ impl Herald {
         if let Err(fault) = written {
             // A full disk must not make the same alert ring all the time.
             tracing::error!(%fault, "a notification will be shown again");
-            self.silent_until = Some(now + UNWRITTEN);
+            if signal.pace == Pace::Digest {
+                // Nothing urgent waits for a digest.
+                self.refused.insert(signal.tag.clone(), now + UNWRITTEN);
+            } else {
+                self.silent_until = Some(now + UNWRITTEN);
+            }
         }
         self.shown.insert(
             signal.tag,

@@ -1,5 +1,7 @@
 //! What the reader reads: the subject and the new text, cut into sentences.
 
+use std::ops::Range;
+
 use letter_core::{Alternative, MessageContent, SectionKind, SourceRange, TextPart};
 
 use crate::domain::demand::{FullStops, Text, forward_counts};
@@ -9,6 +11,8 @@ use crate::domain::demand::{FullStops, Text, forward_counts};
 const FIRST_SENTENCES: usize = 45;
 const LAST_SENTENCES: usize = 15;
 const MOST_BYTES: usize = 32 * 1024;
+/// A line about who owns the text is not longer.
+const LONGEST_IMPRINT: usize = 80;
 
 /// The full stops as they were when the numbers were trained. They do not follow
 /// the word packs: cut in another way, a sentence gets a weight that nobody
@@ -91,12 +95,26 @@ fn sentences_of(alternative: &Alternative) -> impl Iterator<Item = SourceRange> 
         text.push(piece, offset, &Trained);
     }
     let part = TextPart::from(alternative.kind);
-    (0..text.sentences()).map(move |at| {
-        let bytes = text.source_of(at);
-        SourceRange {
+    (0..text.sentences())
+        .map(move |at| text.source_of(at))
+        .filter(|bytes| !is_imprint(&alternative.text, bytes))
+        .map(move |bytes| SourceRange {
             part,
             start: bytes.start,
             end: bytes.end,
-        }
-    })
+        })
+}
+
+/// "© Staynest B.V." says who owns the text and never that something happened.
+fn is_imprint(text: &str, sentence: &Range<usize>) -> bool {
+    // A sentence begins at its first letter, and "©" is none.
+    let line = text[..sentence.start].rfind('\n').map_or(0, |at| at + 1);
+    if text[line..sentence.start].contains(char::is_alphanumeric) {
+        return false;
+    }
+    let owner = text[line..sentence.end].trim().to_lowercase();
+    owner.len() <= LONGEST_IMPRINT
+        && ["©", "(c)", "copyright ©", "copyright (c)"]
+            .iter()
+            .any(|mark| owner.starts_with(mark))
 }

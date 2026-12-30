@@ -1,8 +1,8 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnimationExt, App, Bounds, ElementId, FontWeight, IntoElement, Pixels, RenderOnce,
-    SharedString, Window, div, prelude::*, px,
+    AnimationExt, App, Bounds, ClickEvent, ElementId, FontWeight, IntoElement, KeyboardButton,
+    Pixels, RenderOnce, SharedString, Window, div, prelude::*, px,
 };
 
 use super::{
@@ -239,6 +239,15 @@ impl RenderOnce for Tick {
                 let ring = focus_ring(palette.accent, palette.surface);
                 this.tab_index(0).focus_visible(|style| style.shadow(ring))
             })
-            .on_click(move |_, window, cx| on_change(!on, window, cx))
+            .on_click(move |event, window, cx| {
+                // Enter means the answer of a form, so only Space changes it.
+                let is_enter = matches!(
+                    event,
+                    ClickEvent::Keyboard(press) if press.button == KeyboardButton::Enter
+                );
+                if !is_enter {
+                    on_change(!on, window, cx);
+                }
+            })
     }
 }

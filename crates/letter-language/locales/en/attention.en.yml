@@ -48,7 +48,7 @@ now:
   more_unclear:
     one: "%{count} more, oldest %{time}"
     other: "%{count} more, oldest %{time}"
-  people: "From people"
+  people: "From those you wrote to"
   people_new:
     one: "%{count} new:"
     other: "%{count} new:"
@@ -64,6 +64,9 @@ now:
     other: "%{count} due today:"
   later_next: "next one %{date}:"
   since: "%{count} since yesterday %{time}"
+  need_sign_in:
+    one: "%{count} mailbox needs a sign-in"
+    other: "%{count} mailboxes need a sign-in"
   common_fault: "%{cause}: %{count}"
   alike:
     one: "%{who}: %{count} more like this"
@@ -128,6 +131,8 @@ unclear:
   answer_by: "The mail says by %{date}"
   was_due: "The date in the mail has passed: %{date}"
   loading: "Still loading: %{count}"
+  sorting: "still sorting"
+  older: "From before the start: %{count}, open"
 waiting:
   until_answer: "Until they answer"
   until_date: "Until a date"

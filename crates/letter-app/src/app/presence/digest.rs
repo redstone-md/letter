@@ -6,6 +6,7 @@ use super::{
     look::Look,
     plan::{Counts, Marks, Pace, Plan, Said, Signal, Target},
 };
+use crate::app::triage::UNSETTLED;
 
 /// The note of the last digest, or of the last time there was nothing to say.
 const DIGEST: &str = "digest";
@@ -18,6 +19,11 @@ impl Look {
         else {
             return;
         };
+        let mut counts = counts.clone();
+        if self.signals.contains_key(UNSETTLED) {
+            // Most of it leaves Unclear when it is judged with a full history.
+            counts.forget_unclear();
+        }
         let told = self.signals.get(DIGEST);
         if told.is_some_and(|told| *told >= time)
             || self.glance.is_waking
@@ -37,7 +43,7 @@ impl Look {
         };
         plan.signals.push(Signal {
             tag: DIGEST.into(),
-            said: Said::Digest(counts.clone()),
+            said: Said::Digest(counts),
             target: Target::Now,
             pace: Pace::Digest,
             snooze: None,
@@ -52,6 +58,11 @@ impl Look {
 }
 
 impl Counts {
+    fn forget_unclear(&mut self) {
+        (self.unclear, self.newcomers, self.unnamed) = (0, 0, 0);
+        self.named.clear();
+    }
+
     /// New senders and bulk mail alone are told once a day.
     fn are_worth_telling(&self, is_last: bool) -> bool {
         let pressing = self.unclear.saturating_sub(self.newcomers);

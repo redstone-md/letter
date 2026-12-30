@@ -1,11 +1,11 @@
 //! The worker of the outbox, one for all accounts.
 
-use std::{collections::BTreeSet, sync::Arc};
+use std::{collections::BTreeSet, sync::Arc, time::Duration};
 
 use chrono::{DateTime, TimeDelta, Utc};
 use futures::channel::mpsc::UnboundedSender;
-use letter_mail::MailError;
-use tokio::{sync::mpsc, task::JoinSet};
+use letter_mail::{MailError, OutboxLog};
+use tokio::{sync::mpsc, task::JoinSet, time::sleep};
 
 use super::{
     Dispatch, DispatchEvent,
@@ -14,6 +14,8 @@ use super::{
     rounds::{retry_at, until},
 };
 
+/// While letters go out, the window hears of each one within this time.
+const GLANCE: Duration = Duration::from_secs(2);
 /// The outbox is not asked again at once, whatever moment it named.
 const PAUSE: TimeDelta = TimeDelta::seconds(1);
 
@@ -39,6 +41,12 @@ pub(super) async fn carry_letters(
                 let post_box = post_box.clone();
                 rounds.spawn(async move { post_box.empty().await });
             }
+            () = sleep(GLANCE), if !rounds.is_empty() => {
+                // A large letter must not keep the news of the others, nor
+                // their next attempt.
+                moments.extend(next_attempt(&dispatch).await);
+                tell_of_letters(&dispatch, &events).await;
+            }
             call = calls.recv() => match call {
                 Some(moment) => {
                     moments.insert(moment);
@@ -62,6 +70,13 @@ pub(super) async fn carry_letters(
             }
         }
     }
+}
+
+/// `None` also when a letter is due now: the round that runs sees to it.
+async fn next_attempt(dispatch: &Arc<Dispatch>) -> Option<DateTime<Utc>> {
+    let dispatch = dispatch.clone();
+    let next = blocking(move || Ok(OutboxLog::next_at(dispatch.work.as_ref())?)).await;
+    next.ok().flatten().filter(|next| *next > Utc::now())
 }
 
 async fn tell_of_letters(dispatch: &Arc<Dispatch>, events: &UnboundedSender<DispatchEvent>) {

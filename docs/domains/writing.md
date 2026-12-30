@@ -52,6 +52,8 @@ of the server when the editor closes or after two minutes without a change.
 - **One copy.** A new version goes up first, then the former one is removed by its
   number. That needs `UIDPLUS`; without it, drafts stay on this computer. On Gmail
   former versions go to the trash, because All Mail would keep them otherwise.
+- **Only own versions.** Letter removes a message only from the Drafts folder, and only if it
+  has the text or the Message-ID of the version that Letter put there.
 - **Interruptions.** Each version has its own Message-ID, written down before the
   upload. After a broken connection the next round looks for it.
 - **Large files.** Files go along up to 1 MB together. The others stay on this
@@ -65,6 +67,22 @@ of the server when the editor closes or after two minutes without a change.
 - **Undo.** A draft that was sent or thrown away leaves the server after a minute
   and can be restored for a day.
 
+## Saved replies
+
+`ReplyBook` keeps texts with a name in `replies.toml`, which can be edited by hand.
+A reply may have a language, a subject and files. Names are unique, whatever the case.
+
+- **Blanks.** `{name}` becomes the name of the recipient. With several recipients, or
+  when only the address is known, it stays. `{ask: which day?}` always stays until the
+  user answers. Other text in braces is text.
+- **In the window.** Ctrl+K in a letter lists the replies by name and puts one in at the
+  cursor; a subject comes along only where there is none. The same sheet keeps the written or
+  selected text, the menu of a sent mail keeps that mail. Settings changes and removes them.
+- **Before sending.** `blanks_in` names what is still open in a text or subject. The
+  editor does not send a letter with a blank, and Tab goes from one to the next.
+- **Names of others.** A name comes from the mail of a stranger, so braces and
+  invisible signs are taken out of it.
+
 ## Outbox
 
 `PostRoom` sends mail in the background. A message is encoded once and written
@@ -75,6 +93,20 @@ later attempt sends the same Message-ID.
   can be recalled. A draft has one entry, however often it is sent. A new text
   replaces the old one as long as the server cannot have it; after that `post`
   answers `AlreadyPosted`, so a changed text is never dropped quietly.
+- **Send later.** `post_later` takes a `SendPlan`: one moment in UTC, and the time
+  zone in which it was chosen, only for showing it. A restart, sleep and a journey
+  change nothing about it. A time that clocks leave out in spring becomes the next
+  one that exists; of a double hour in autumn the first counts. The message bears the
+  date at which it goes out. `plan` gives it another moment, `release` sends it at
+  once, `recall` takes it back. A letter that is out answers `TooLate`, one that may have
+  arrived `MayHaveArrived`: only `plan_again`, after a word of the user, sends it twice. It leaves from this computer, so Letter has to run.
+- **Choosing the time.** Ctrl+Shift+Enter or the clock beside "Send" asks when the letter
+  goes out. "Drafts" shows the time of each waiting letter and changes it; there it can also
+  go out now or become a draft again. A draft that is opened again waits for "Send" and
+  proposes its former time. "Remind me if no answer" counts from the time of sending. A time
+  chosen in another time zone is shown in both.
+- **Too late.** Up to two hours after its time a planned message goes out by itself,
+  after that it asks. Hours without a network count as well.
 - **One sender.** Taking a message is one atomic change, so it is never sent
   twice. There is one `PostRoom` in one process: two could both file a copy.
 - **After a restart.** Letter asks before it sends mail that was in its undo time
@@ -97,3 +129,17 @@ later attempt sends the same Message-ID.
 
 A daily copy of `work.db` marks its waiting mail as unclear, because after a
 return to that copy nobody knows what went out since.
+
+## People from vCard files
+
+`WorkStore::import_people` reads the cards of a `.vcf` file, of versions 2.1 to 4.0 and in old
+charsets.
+
+- A card names its addresses and joins them into one person. A name that the user gave
+  stays.
+- Cards that share an address are one person and are taken over together.
+- An address that stands on cards with different names, such as that of a family, joins
+  nobody and is counted as shared.
+- Addresses that somebody has taken apart stay apart.
+- **Bounds.** 64 MB, 50,000 cards and 50 addresses of a card. The report says when a file was
+  cut, and how many cards had no address.

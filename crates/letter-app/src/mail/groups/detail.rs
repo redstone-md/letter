@@ -142,6 +142,14 @@ impl GroupsPage {
                 });
             }))
         });
+        let leave = matches!(group, Group::Newsletter(_)).then(|| {
+            Button::new("group-leave", t!("newsletters.leave"))
+                .key("U")
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.session
+                        .update(cx, |session, cx| session.ask_to_leave(newest, cx));
+                }))
+        });
         let row = div()
             .px(dp(24.))
             .py(dp(12.))
@@ -151,6 +159,7 @@ impl GroupsPage {
             .items_center()
             .gap(dp(8.))
             .child(open)
+            .children(leave)
             .children(limit)
             .child(div().flex_1());
         match standing {

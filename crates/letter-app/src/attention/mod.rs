@@ -2,7 +2,7 @@
 
 mod action_bar;
 mod case_row;
-mod choices;
+pub(crate) mod choices;
 mod claim;
 mod day_shelf;
 mod envelope;
@@ -23,7 +23,7 @@ pub mod sheet;
 pub mod sheet_frame;
 mod statements;
 mod summary_lines;
-mod times;
+pub(crate) mod times;
 mod unclear;
 mod unclear_group;
 mod unclear_row;

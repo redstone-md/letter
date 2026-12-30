@@ -106,9 +106,7 @@ quiet:
   bar:
     no_longer: "No longer quiet: %{who}"
     quiet_again: "Quiet again"
-    agreed:
-      one: "Quiet: %{count} like this"
-      other: "Quiet: %{count} like this"
+    agreed: "Quiet now: mail like this from %{who}, older mail too"
     newsletter: "Quiet: everything from %{who}"
     every_newsletter: "Quiet: all newsletters"
     trial: "On trial until %{date}. All of it stays visible"

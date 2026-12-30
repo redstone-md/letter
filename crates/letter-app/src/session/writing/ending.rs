@@ -39,6 +39,15 @@ impl Session {
         keepers.push(keeper);
     }
 
+    /// Whether a letter is open somewhere, or stands only in memory.
+    pub fn is_writing(&self, cx: &gpui::App) -> bool {
+        let open = self.writing.keepers.iter().filter_map(|it| it.upgrade());
+        let mut open = open.map(|keeper| keeper.read(cx).holds_letter());
+        self.writing.in_composer.is_some()
+            || !self.writing.unsaved.is_empty()
+            || open.any(|holds_letter| holds_letter)
+    }
+
     /// What is written and stands only in memory.
     fn in_memory(&self, cx: &Context<Self>) -> Vec<(Slot, Letter)> {
         let open = self.writing.keepers.iter().filter_map(|keeper| {

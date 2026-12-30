@@ -1,7 +1,6 @@
 //! Messages whose place depends on something that has just changed.
 
 use std::{
-    collections::{HashSet, VecDeque},
     sync::{
         Condvar, Mutex, MutexGuard, PoisonError,
         atomic::{AtomicBool, Ordering},
@@ -11,6 +10,10 @@ use std::{
 
 use letter_attention::MessageKey;
 use tokio::sync::Notify;
+
+mod waiting;
+
+use self::waiting::Waiting;
 
 /// Collects them until somebody has time, so that a message that several others
 /// touched is judged once.
@@ -35,25 +38,6 @@ impl Drop for Way<'_> {
     }
 }
 
-#[derive(Default)]
-struct Waiting {
-    /// Mail that the user waits for, or that may be urgent.
-    pressing: HashSet<MessageKey>,
-    /// What a decision of the user reaches, in the order in which it is judged:
-    /// he looks at the newest. Each of them is in `pressing` as well.
-    decided: VecDeque<MessageKey>,
-    others: HashSet<MessageKey>,
-    /// What old mail touches while a mailbox is read for the first time. Each
-    /// older message touches them again, so they wait until that is over.
-    held: HashSet<MessageKey>,
-    /// When old mail was read last.
-    read_at: Option<Instant>,
-}
-
-/// Without old mail for so long the first reading is over, or it waits for
-/// the server.
-const CALM: Duration = Duration::from_secs(30);
-
 /// Messages that are judged between two looks at what else is wanted. The user
 /// must not notice it when he decides meanwhile.
 const STEP: usize = 25;
@@ -62,45 +46,6 @@ const LONG_STEP: usize = 100;
 /// The longest that judging waits for a preview. New mail must not wait behind
 /// one that hangs.
 const PATIENCE: Duration = Duration::from_secs(3);
-
-impl Waiting {
-    /// How many may be judged now.
-    fn ready(&self) -> usize {
-        let held = if self.is_calm() { self.held.len() } else { 0 };
-        self.pressing.len() + self.others.len() + held
-    }
-
-    fn is_calm(&self) -> bool {
-        self.read_at.is_none_or(|at| at.elapsed() >= CALM)
-    }
-
-    fn put_in_front(&mut self, keys: &[MessageKey]) {
-        for key in keys.iter().rev() {
-            self.decided.push_front(key.clone());
-        }
-    }
-
-    fn take_decided(&mut self, limit: usize) -> Vec<MessageKey> {
-        let mut taken = Vec::new();
-        while taken.len() < limit
-            && let Some(key) = self.decided.pop_front()
-        {
-            // It may stand there twice, or was judged meanwhile.
-            if self.pressing.remove(&key) {
-                taken.push(key);
-            }
-        }
-        taken
-    }
-
-    fn take_from(keys: &mut HashSet<MessageKey>, limit: usize) -> Vec<MessageKey> {
-        let taken: Vec<_> = keys.iter().take(limit).cloned().collect();
-        for key in &taken {
-            keys.remove(key);
-        }
-        taken
-    }
-}
 
 impl Affected {
     pub fn add(&self, keys: impl IntoIterator<Item = MessageKey>) {
@@ -119,10 +64,28 @@ impl Affected {
         self.change(|waiting| {
             for key in keys {
                 if !waiting.pressing.contains(&key) && !waiting.others.contains(&key) {
-                    waiting.held.insert(key);
+                    waiting.held.entry(key).or_default();
                 }
             }
         });
+    }
+
+    /// `hold` for mail that was judged before the older mail of its sender was
+    /// read. What it opened may be taken back then.
+    /// True when nothing was held before.
+    pub fn hold_unsettled(&self, keys: impl IntoIterator<Item = MessageKey>) -> bool {
+        let mut is_first = false;
+        self.change(|waiting| {
+            is_first = !waiting.held.values().any(|is_unsettled| *is_unsettled);
+            let keys = keys.into_iter();
+            waiting.held.extend(keys.map(|key| (key, true)));
+        });
+        is_first
+    }
+
+    /// Whether this one is judged with the whole history for the first time.
+    pub fn is_settling(&self, key: &MessageKey) -> bool {
+        self.waiting().settling.remove(key)
     }
 
     /// Old mail is being read right now.
@@ -133,7 +96,8 @@ impl Affected {
     /// Judges these next, as far as they are held.
     pub fn press(&self, keys: impl IntoIterator<Item = MessageKey>) {
         self.change(|waiting| {
-            let held = keys.into_iter().filter_map(|key| waiting.held.take(&key));
+            let held = keys.into_iter().filter_map(|key| waiting.take_held(key));
+            let held: Vec<_> = held.collect();
             waiting.pressing.extend(held);
         });
     }
@@ -172,7 +136,12 @@ impl Affected {
         taken.extend(Waiting::take_from(&mut waiting.others, rest));
         if waiting.is_calm() {
             let rest = limit - taken.len();
-            taken.extend(Waiting::take_from(&mut waiting.held, rest));
+            let held: Vec<_> = waiting.held.keys().take(rest).cloned().collect();
+            taken.extend(held.into_iter().filter_map(|key| waiting.take_held(key)));
+            if waiting.held.is_empty() {
+                // It was large, and a mailbox is read for the first time once.
+                waiting.held.shrink_to_fit();
+            }
         }
         taken
     }

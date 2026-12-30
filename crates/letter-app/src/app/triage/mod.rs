@@ -26,11 +26,13 @@ mod mailbox_notes;
 mod mending;
 mod new_date;
 mod prospect;
+mod putting_back;
 mod quieting;
 mod reach;
 mod relearning;
 mod repair;
 mod resting;
+mod settling;
 mod stalled;
 #[cfg(test)]
 mod tests;
@@ -47,12 +49,14 @@ pub use decisions::Decisions;
 pub use evidence::EvidenceMaker;
 pub use fault::Fault;
 pub use finishing::Finished;
+pub use kept::PROVIDER_EMPTIES;
 pub use mailbox_notes::MailboxNotes;
 pub use prospect::{Extent, Prospect};
 pub use quieting::{
     Agreement, Consent, Glance, READING, Rehearsal, RehearsedMail, RehearsedText, Rehearser, Role,
     Tried, WINDOW, Why, kept_target,
 };
+pub use settling::UNSETTLED;
 pub use stalled::Unexamined;
 
 use self::{

@@ -37,7 +37,8 @@ impl Reader {
         let broken = letter
             .has_gap(&Gap::BrokenCalendar)
             .then(|| note(IconName::Calendar, t!("meeting.broken").into_owned(), cx));
-        [doubt, lost, elsewhere, undrawn, broken]
+        let newsletter = self.newsletter_note(message, cx);
+        [doubt, lost, elsewhere, undrawn, broken, newsletter]
             .into_iter()
             .flatten()
             .collect()

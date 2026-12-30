@@ -16,6 +16,13 @@ impl Caretaker {
     }
 
     pub(super) async fn look_at(&self, id: AccountId) {
+        let account = id.clone();
+        let is_lost = self
+            .crew
+            .blocking(move |desk| desk.confirm_losses(&account));
+        if is_lost.await == Some(true) {
+            self.crew.tell(DeskEvent::Changed);
+        }
         let accounts = self.crew.accounts.clone();
         let learnt = self
             .crew

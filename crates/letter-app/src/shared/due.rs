@@ -109,6 +109,15 @@ impl Due {
         }
     }
 
+    /// For a narrow column, where a flag with a notch already says that it is
+    /// too late: `−13 h`.
+    pub fn short_words(self) -> String {
+        match self.left().filter(|_| self.urgency() == Urgency::Passed) {
+            Some(left) => format!("−{}", span(-left)),
+            None => self.words(),
+        }
+    }
+
     /// `21 h`, `Thu`, `15 Jan`, `passed 2 h`, `today` or `no date`.
     pub fn words(self) -> String {
         if let Some(at) = self.said_at {

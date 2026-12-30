@@ -4,11 +4,10 @@
 use std::{collections::HashSet, sync::LazyLock};
 
 use letter_core::{MessageContent, SectionKind};
-use regex::Regex;
 use serde::Deserialize;
 
 use crate::{
-    domain::{mask::within, role::is_role},
+    domain::{expression::Expression, mask::within, role::is_role},
     model::{
         facts::{MailKind, SenderFacts, TextFacts},
         finding::What,
@@ -33,17 +32,20 @@ struct Lists {
 #[derive(Deserialize)]
 struct Words {
     #[serde(deserialize_with = "pattern")]
-    strong: Regex,
+    strong: Expression,
     #[serde(default, deserialize_with = "some_pattern")]
-    weak: Option<Regex>,
+    weak: Option<Expression>,
 }
 
-fn pattern<'de, D: serde::Deserializer<'de>>(source: D) -> Result<Regex, D::Error> {
+fn pattern<'de, D: serde::Deserializer<'de>>(source: D) -> Result<Expression, D::Error> {
     let words = Vec::<String>::deserialize(source)?;
-    Regex::new(&format!(r"(?i)(?:^|\b)(?:{})", words.join("|"))).map_err(serde::de::Error::custom)
+    Expression::new(&format!(r"(?i)(?:^|\b)(?:{})", words.join("|")))
+        .map_err(serde::de::Error::custom)
 }
 
-fn some_pattern<'de, D: serde::Deserializer<'de>>(source: D) -> Result<Option<Regex>, D::Error> {
+fn some_pattern<'de, D: serde::Deserializer<'de>>(
+    source: D,
+) -> Result<Option<Expression>, D::Error> {
     pattern(source).map(Some)
 }
 
@@ -51,8 +53,8 @@ static LISTS: LazyLock<Lists> = LazyLock::new(|| {
     toml::from_str(include_str!("kinds.toml")).expect("the word lists are part of the program")
 });
 
-static IP_ADDRESS: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\b(?:\d{1,3}\.){3}\d{1,3}\b").expect("constant pattern"));
+static IP_ADDRESS: LazyLock<Expression> =
+    LazyLock::new(|| Expression::new(r"\b(?:\d{1,3}\.){3}\d{1,3}\b").expect("constant pattern"));
 
 pub(crate) fn kind_of(
     content: &MessageContent,

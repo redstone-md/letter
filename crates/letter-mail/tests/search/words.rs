@@ -59,6 +59,7 @@ fn typing_mistakes_are_repaired_and_named() {
         let correction = Correction {
             word: typed.into(),
             instead: vec![meant.into()],
+            is_known: false,
         };
         assert_eq!(results.corrected, [correction], "{typed}");
     }
@@ -72,6 +73,24 @@ fn a_mistake_that_others_made_too_does_not_end_the_search() {
 
     assert_eq!(archive.subjects("reciept"), ["Private"]);
     assert_eq!(archive.subjects("reciept bicycle"), ["Shop"]);
+}
+
+#[test]
+fn known_words_that_no_mail_has_together_are_not_called_unknown() {
+    let archive = Archive::new();
+    archive.add(&mail("Rack 12", 1, "The rack is mounted."));
+    archive.add(&mail("Contract", 2, "The contract is signed."));
+    archive.add(&mail("Track", 3, "A track for the contract."));
+
+    let results = archive.find("rack contract");
+    assert_eq!(results.apart, ["rack", "contract"]);
+    assert!(results.corrected.iter().all(|word| word.is_known));
+
+    // Here one of the words is nowhere.
+    let results = archive.find("mounted contrakt");
+    assert!(results.apart.is_empty());
+    let known: Vec<_> = results.corrected.iter().map(|word| word.is_known).collect();
+    assert!(known.is_empty() || known.contains(&false));
 }
 
 #[test]

@@ -8,12 +8,17 @@ use super::{
     data_file::{DataFile, is_damage},
     log::{keep_a_log, remember_statements},
     pending::Pending,
+    put_back::COMPLETE,
 };
 use crate::domain::error::MailError;
 
 const SCHEMA: &str = include_str!("schema.sql");
 const TRIGGERS: &str = include_str!("triggers.sql");
-const SCHEMA_VERSION: i64 = 12;
+/// Tables that came with version 13.
+const LATER_PARTS: &str = include_str!("later_parts.sql");
+const SCHEMA_VERSION: i64 = 13;
+/// This layout only lacks `LATER_PARTS`, so its mail can stay.
+const WITHOUT_LATER_PARTS: i64 = 12;
 /// The cache is the largest part of the memory that a store holds. The log grows
 /// to 32 MB before it is written into the file, so that a page which changes
 /// again and again is written there once.
@@ -118,11 +123,19 @@ fn prepare(mut connection: Connection) -> rusqlite::Result<Connection> {
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let version: i64 = transaction.query_row("PRAGMA user_version", [], |row| row.get(0))?;
     if version != SCHEMA_VERSION {
-        // The store is a copy of the server, so another layout, older or
-        // newer, is downloaded again.
-        drop_everything(&transaction)?;
-        transaction.execute_batch(SCHEMA)?;
-        transaction.execute_batch(TRIGGERS)?;
+        if version != WITHOUT_LATER_PARTS {
+            // The store is a copy of the server, so any other layout, older or
+            // newer, is downloaded again.
+            drop_everything(&transaction)?;
+            transaction.pragma_update(None, "application_id", 0)?;
+            transaction.execute_batch(SCHEMA)?;
+            transaction.execute_batch(TRIGGERS)?;
+        }
+        transaction.execute_batch(LATER_PARTS)?;
+        if version == WITHOUT_LATER_PARTS {
+            // Its mail stays, so it lacks nothing that is kept elsewhere.
+            transaction.pragma_update(None, "application_id", COMPLETE)?;
+        }
         transaction.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     }
     transaction.commit()?;

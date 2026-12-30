@@ -98,6 +98,26 @@ fn the_person_may_answer_in_a_new_thread() {
 }
 
 #[test]
+fn a_reply_that_names_no_mail_joins_the_open_case_of_its_title() {
+    let world = World::new();
+    world.knows(MIRA, Standing::Proven, FRIEND);
+    let asked = Mail::new(MIRA, hour(0), "Checkout is down", "Can you look at it?");
+    world.deliver(&asked);
+    let again = Mail::new(
+        MIRA,
+        hour(3),
+        "Re: Checkout is down",
+        "How long will it take?",
+    );
+    let other = Mail::new(MIRA, hour(4), "Re: tent", "Can you bring it?");
+
+    assert_eq!(world.deliver(&again).place, Place::NeedsMe);
+    assert_eq!(world.case_of(&again).id, world.case_of(&asked).id);
+    world.deliver(&other);
+    assert_ne!(world.case_of(&other).id, world.case_of(&asked).id);
+}
+
+#[test]
 fn a_receipt_that_threatens_is_no_receipt() {
     let world = World::new();
     world.knows(REGISTRAR, Standing::Proven, FRIEND);

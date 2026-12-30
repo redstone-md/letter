@@ -1,12 +1,17 @@
 use std::collections::HashMap;
 
 use chrono::{DateTime, Utc};
-use letter_attention::{AlertSort, CaseState, ClosedBy, DeadlineBasis, Ledger as _};
+use letter_attention::{
+    AlertSort, CaseState, ClosedBy, DeadlineBasis, Ledger as _, SignalLog as _,
+};
 
 use super::support::{Computer, at, due, key};
-use crate::app::presence::{
-    plan::{Counts, Line, Pace, Said, Signal, Target},
-    words::Words,
+use crate::app::{
+    presence::{
+        plan::{Counts, Line, Pace, Said, Signal, Target},
+        words::Words,
+    },
+    triage::UNSETTLED,
 };
 
 #[test]
@@ -141,6 +146,29 @@ fn mail_that_drips_in_after_an_absence_does_not_ring_for_each() {
     let told = computer.tell(at("9 12:11"));
     let left = told.iter().find(|signal| signal.pace == Pace::Bundle);
     assert_eq!(left.map(|signal| signal.marks.alerts.len()), Some(24));
+}
+
+#[test]
+fn a_first_reading_is_told_once_at_its_end_unless_something_ends_today() {
+    let mut computer = Computer::new();
+    let now = at("2 10:00");
+    computer.glance.resumed_at = now;
+    let note = [(UNSETTLED.to_owned(), now)];
+    computer.work.note(&note).expect("written");
+    let by = |moment| due(at(moment), DeadlineBasis::By);
+    for (number, due) in [(1, by("2 14:00")), (2, by("5 10:00")), (3, by("6 10:00"))] {
+        computer.receive(number, now, due);
+        computer.deliver(number, at("1 08:00"));
+    }
+    let told = computer.tell(at("2 10:01"));
+    assert_eq!(told.len(), 1);
+    assert_eq!(told[0].marks.alerts.len(), 1, "what ends in four hours");
+    assert!(computer.tell(at("2 10:05")).is_empty());
+
+    computer.work.forget(&[UNSETTLED.into()]).expect("written");
+    let told = computer.tell(at("2 10:06"));
+    assert_eq!(told.len(), 1);
+    assert_eq!(told[0].marks.alerts.len(), 2);
 }
 
 #[test]

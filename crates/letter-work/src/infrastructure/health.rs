@@ -2,10 +2,15 @@
 
 use chrono::NaiveDate;
 use letter_core::{AccountId, PortError};
-use letter_mail::{DailyTraffic, Failure, FailureKind, FolderHealth, FolderRole, HealthLog};
+use letter_mail::{
+    DailyTraffic, Failure, FailureKind, FolderHealth, FolderRole, HealthLog, MailboxSpace,
+};
 use rusqlite::{OptionalExtension, Row, params};
 
-use super::columns::{Columns, Time};
+use super::{
+    columns::{Columns, Time},
+    space,
+};
 use crate::store::WorkStore;
 
 impl HealthLog for WorkStore {
@@ -85,6 +90,14 @@ impl HealthLog for WorkStore {
                 .optional()?;
             Ok(u64::try_from(bytes.unwrap_or_default()).unwrap_or_default())
         })
+    }
+
+    fn save_space(&self, account: &AccountId, measured: &MailboxSpace) -> Result<(), PortError> {
+        self.write(|work| space::save(work, account, measured))
+    }
+
+    fn space(&self, account: &AccountId) -> Result<Option<MailboxSpace>, PortError> {
+        self.read(|work| space::of(work, account))
     }
 }
 

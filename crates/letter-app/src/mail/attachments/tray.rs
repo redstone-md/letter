@@ -96,7 +96,7 @@ impl AttachmentTray {
     }
 
     /// Folders and files added before are left out.
-    fn add(&mut self, paths: &[PathBuf], cx: &mut Context<Self>) {
+    pub fn add(&mut self, paths: &[PathBuf], cx: &mut Context<Self>) {
         self.take_in(paths.iter().cloned().map(LetterFile::OnDisk).collect());
         cx.notify();
     }

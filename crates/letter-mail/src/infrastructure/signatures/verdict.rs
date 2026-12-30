@@ -57,7 +57,7 @@ fn has_weak_key(signature: &Signature) -> bool {
     signature.a == Algorithm::RsaSha256 && signature.b.len() < SHORTEST_RSA_KEY
 }
 
-fn is_testing(signature: &Signature, keys: &Keys) -> bool {
+pub(super) fn is_testing(signature: &Signature, keys: &Keys) -> bool {
     keys.key(&signature.domain_key().to_fqdn())
         .is_some_and(|key| key.is_testing())
 }
@@ -65,17 +65,23 @@ fn is_testing(signature: &Signature, keys: &Keys) -> bool {
 /// A signature covers the lowest header of a name. Somebody who sends a genuine
 /// message on can put a second subject on top, and the signature stays valid.
 fn has_added_headers(message: &AuthenticatedMessage<'_>, signature: &Signature) -> bool {
-    SHOWN_HEADERS.iter().any(|shown| {
-        let present = message
-            .headers()
-            .iter()
-            .filter(|(name, _)| name.trim_ascii().eq_ignore_ascii_case(shown.as_bytes()))
-            .count();
-        let signed = signature
-            .h
-            .iter()
-            .filter(|name| name.eq_ignore_ascii_case(shown))
-            .count();
-        present > signed.max(1)
-    })
+    SHOWN_HEADERS
+        .iter()
+        .any(|shown| present(message, shown) > signed(signature, shown).max(1))
+}
+
+/// How often a message bears a header.
+pub(super) fn present(message: &AuthenticatedMessage<'_>, header: &str) -> usize {
+    let names = message.headers().iter().map(|(name, _)| name.trim_ascii());
+    names
+        .filter(|name| name.eq_ignore_ascii_case(header.as_bytes()))
+        .count()
+}
+
+/// How often a signature names a header.
+pub(super) fn signed(signature: &Signature, header: &str) -> usize {
+    let names = signature.h.iter();
+    names
+        .filter(|name| name.eq_ignore_ascii_case(header))
+        .count()
 }

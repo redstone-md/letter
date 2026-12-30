@@ -12,6 +12,9 @@ pub struct Unclear {
     /// Those of them whose text is not here yet. Nobody can decide about a
     /// subject alone, so they are no entries but a number.
     pub loading: u64,
+    /// Mails from before the start date that nobody has to decide about. They
+    /// are not in `total`.
+    pub older: u64,
     /// Rows and folded groups, the weightiest first.
     pub entries: Vec<UnclearEntry>,
     /// The date of the oldest one that was looked at.
@@ -139,7 +142,7 @@ impl UnclearRow {
     /// a sender that matters.
     pub(super) fn says_something_new(&self) -> bool {
         self.reasons.iter().any(|reason| match reason.value {
-            ReasonValue::AsksQuestion | ReasonValue::Quote(_) => true,
+            ReasonValue::AsksQuestion | ReasonValue::AsksFor | ReasonValue::Quote(_) => true,
             ReasonValue::NeverSentBefore => reason.rule == Rule::NewText,
             _ => false,
         })

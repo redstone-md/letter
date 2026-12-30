@@ -1,28 +1,36 @@
 //! What every editor of a letter holds beside its text, and the steps that are
 //! the same wherever somebody writes.
 
-use gpui::{Context, Entity, prelude::*};
-use letter_mail::{Address, Draft};
+use std::rc::Rc;
+
+use gpui::{App, Context, Entity, prelude::*};
+use letter_mail::{Address, Draft, SendPlan};
 
 use super::{AfterLine, OriginalAct, Remedy, Review, SenderChosen, SenderPicker};
 use crate::{
-    mail::AttachmentTray,
+    mail::{
+        AttachmentTray,
+        questions::{Question, Timing, WhenChosen},
+    },
     session::{
         Session,
         writing::{
             DraftKeeper, FollowUp, Letter, LetterFile, Sending, Slot, checks::asks_somebody,
         },
     },
+    shared::ui::TextField,
 };
 
 pub struct Tools {
-    session: Entity<Session>,
+    pub session: Entity<Session>,
     pub files: Entity<AttachmentTray>,
     pub keeper: Entity<DraftKeeper>,
     pub sender: Entity<SenderPicker>,
     pub after: Entity<AfterLine>,
     pub review: Entity<Review>,
     pub shows_original: bool,
+    /// "Send later". `None` when it goes out at once.
+    pub plan: Option<SendPlan>,
     /// Counts the letters that were shown, so that the news of one does not
     /// reach the next.
     pub turn: u64,
@@ -52,8 +60,16 @@ impl Tools {
             review,
             session: session.clone(),
             shows_original: false,
+            plan: None,
             turn: 0,
         }
+    }
+
+    /// When the letter goes out.
+    pub fn plan_for(&mut self, plan: Option<SendPlan>, cx: &mut App) {
+        self.plan = plan;
+        let at = plan.map(|plan| plan.at);
+        self.after.update(cx, |after, cx| after.leave_at(at, cx));
     }
 
     /// Looks at the letter as it is now, unless nothing `is_written` yet, and
@@ -80,11 +96,45 @@ pub trait Editor: Sized + 'static {
     /// What the fields do not show.
     fn base_mut(&mut self) -> Option<&mut Letter>;
 
+    /// Where the text of the letter is written.
+    fn text_field(&self) -> &Entity<TextField>;
+
+    fn subject_field(&self) -> Option<&Entity<TextField>> {
+        None
+    }
+
+    fn recipients(&self, cx: &App) -> Vec<Address>;
+
     /// Looks at what the fields hold now, and saves it soon.
     fn keep(&mut self, cx: &mut Context<Self>);
 
     /// Changes whom the letter goes to.
     fn change_people(&mut self, change: impl FnOnce(&mut Letter), cx: &mut Context<Self>);
+
+    /// Sends the letter on the screen, if there is one.
+    fn send(&mut self, cx: &mut Context<Self>);
+
+    /// Asks when the letter goes out, and sends it then.
+    fn ask_time(&mut self, cx: &mut Context<Self>) {
+        let this = cx.entity().downgrade();
+        let send = move |plan, cx: &mut App| {
+            this.update(cx, |this, cx| {
+                this.tools_mut().plan_for(Some(plan), cx);
+                this.send(cx);
+                cx.notify();
+            })
+            .ok();
+        };
+        let timing = Timing {
+            subject: None,
+            at: self.tools().plan.map(|plan| plan.at),
+            then: WhenChosen::Send(Rc::new(send)),
+        };
+        let session = self.tools().session.clone();
+        session.update(cx, |session, cx| {
+            session.put_question(Question::SendTime(timing), cx);
+        });
+    }
 
     /// The letter on the screen is out of this editor for good.
     fn begin_after(&mut self, cx: &mut Context<Self>);
@@ -160,6 +210,7 @@ pub trait Editor: Sized + 'static {
             .wish(cx)
             .as_ref()
             .map(FollowUp::written);
+        letter.plan = tools.plan;
         let slot = self.take_slot(cx);
         let (kept, this) = ((letter.clone(), slot.clone()), cx.entity().downgrade());
         let turn = self.tools().turn;

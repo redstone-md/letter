@@ -41,6 +41,7 @@ letter-mail.workspace = true
 letter-modules.workspace = true
 letter-settings.workspace = true
 letter-spam.workspace = true
+letter-updates.workspace = true
 letter-work.workspace = true
 regex.workspace = true
 rust-embed.workspace = true

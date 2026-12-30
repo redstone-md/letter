@@ -109,6 +109,7 @@ fn an_analysis_survives_its_storage() {
     };
     assert_eq!(words(FactRecord::TYPE), Some("infrastructure"));
     assert_eq!(words(FactRecord::MARK), Some("code"));
+    assert_eq!(words(FactRecord::STANDING), Some("proven"));
 }
 
 #[test]

@@ -1,5 +1,11 @@
 _version: 1
 demo:
+  meeting:
+    layout: "Layout of the autumn issue"
+    fair: "Evening at the print fair"
+    place: "Studio, first floor"
+    invitation: "Invitation: %{title}"
+    called_off: "Called off: %{title}"
   cover:
     subject: "Cover, third version"
     body: "Hi Mira,\n\nI moved the title up and gave the lighthouse more air. The blue is now the one from the poster, so the two will sit well together on a shelf.\n\nCould you look at the spine before I send it to the printer? The proof is at https://studio.example/proofs/cover-v3\n\nAigul"

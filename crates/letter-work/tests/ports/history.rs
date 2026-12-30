@@ -4,7 +4,9 @@ use std::collections::BTreeMap;
 
 use crate::support::*;
 use chrono::{DateTime, TimeDelta, Utc};
-use letter_attention::{Figure, History, Ledger, MessageKey, Observation, TextKey};
+use letter_attention::{
+    Figure, History, Ledger, MessageKey, Observation, TextKey, TextPrint, Unit,
+};
 use letter_work::WorkStore;
 
 /// What the rules would conclude from the history for one message.
@@ -127,6 +129,26 @@ fn a_message_teaches_once_and_never_loses_its_text() {
     assert_eq!((text.count, text.first_seen), (1, day(0)));
     assert_eq!(text.print, print("attack"));
     assert_eq!(store.party(&host(), day(1)).expect("history").count, 1);
+}
+
+/// The first mail came before the names of the servers were known.
+#[test]
+fn a_confirmed_mail_teaches_what_an_unconfirmed_one_could_not() {
+    let store = store();
+    let confirmed = TextPrint {
+        units: vec![Unit(1, 2)],
+        ..print("attack")
+    };
+    let units = || {
+        let texts = store.texts_of(&host(), day(9), 5).expect("texts");
+        texts[0].print.units.clone()
+    };
+    for (number, print) in [(1, print("attack")), (2, confirmed), (3, print("attack"))] {
+        let mut mail = seen(number, day(i64::from(number)));
+        mail.prints = vec![print];
+        store.record(&mail).expect("record");
+    }
+    assert_eq!(units(), [Unit(1, 2)]);
 }
 
 #[test]

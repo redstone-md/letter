@@ -3,9 +3,9 @@ use std::time::Duration;
 use async_imap::{
     Session,
     error::Error,
-    imap_proto::{MailboxDatum, Response},
     types::{Capabilities, UnsolicitedResponse},
 };
+use encoding_rs::{Encoding, UTF_8};
 use futures::TryStreamExt;
 use letter_accounts::{Credential, Endpoint};
 
@@ -14,7 +14,7 @@ use super::{
     login::login,
     patience::{Line, Patience},
     transport::{BoxedStream, connect},
-    wire::{Refusal, end_of},
+    wire::Refusal,
 };
 use crate::domain::error::MailError;
 
@@ -39,6 +39,7 @@ pub(super) struct Abilities {
     pub gmail: bool,
     pub moves: bool,
     pub uidplus: bool,
+    pub quota: bool,
 }
 
 impl Abilities {
@@ -50,6 +51,7 @@ impl Abilities {
             gmail: has("X-GM-EXT-1"),
             moves: has("MOVE"),
             uidplus: has("UIDPLUS"),
+            quota: has("QUOTA"),
         }
     }
 }
@@ -67,6 +69,8 @@ pub struct ImapConnection {
     pub(super) host: String,
     /// The folder that is open for reading, with its UIDVALIDITY.
     pub(super) entered: Option<(String, u32)>,
+    /// In which the server understood the words of a search last.
+    pub(super) search_charset: &'static Encoding,
     /// The server mentioned a change of that folder in passing.
     pub(super) has_news: bool,
 }
@@ -103,6 +107,7 @@ impl ImapConnection {
             abilities,
             host,
             entered: None,
+            search_charset: UTF_8,
             has_news: false,
         })
     }
@@ -227,36 +232,6 @@ impl ImapConnection {
             Ok(Ok(())) => {}
             Ok(Err(error)) => tracing::debug!(%error, "logout failed"),
             Err(_) => tracing::debug!("logout was not answered"),
-        }
-    }
-
-    /// Runs a command, hands every answer to `take`, the last one included, and
-    /// returns its result.
-    ///
-    /// The library's own methods for reading and marking messages ignore a
-    /// refusal and a connection that ends in the middle. Mail would be missing
-    /// without an error.
-    pub(super) async fn exchange(
-        &mut self,
-        command: &str,
-        mut take: impl FnMut(&Response<'_>),
-    ) -> Result<(), MailError> {
-        let tag = self.session.run_command(command).await?;
-        loop {
-            let response = self
-                .session
-                .read_response()
-                .await
-                .map_err(|error| self.fault(error))?
-                .ok_or(Error::ConnectionLost)?;
-            self.has_news |= matches!(
-                response.parsed(),
-                Response::MailboxData(MailboxDatum::Exists(_)) | Response::Expunge(_)
-            );
-            take(response.parsed());
-            if let Some(result) = end_of(response.parsed(), &tag) {
-                return result;
-            }
         }
     }
 

@@ -9,5 +9,6 @@ pub mod motion;
 pub mod palette;
 pub mod phrase;
 pub mod plural;
+pub mod size;
 pub mod ui;
 pub mod zone;

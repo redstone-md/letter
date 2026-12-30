@@ -7,6 +7,7 @@
 mod access;
 mod folding;
 mod mail;
+mod network;
 mod paths;
 mod port_error;
 mod toml_file;
@@ -18,8 +19,8 @@ pub use mail::{
     address::Address,
     address_pattern::AddressPattern,
     arrival::{Arrival, ArrivalSource},
-    calendar::{CalendarMethod, CalendarPart, CalendarTime},
-    content::{Attachment, BulkMarks, DeliveryFailure, Gap, MessageContent, Protection},
+    calendar::{Attendance, CalendarMethod, CalendarPart, CalendarTime, MeetingNote},
+    content::{Attachment, BulkMarks, DeliveryFailure, FileText, Gap, MessageContent, Protection},
     content_mark::ContentMark,
     fact_record::FactRecord,
     mail_kind::MailKind,
@@ -27,9 +28,11 @@ pub use mail::{
     place::Place,
     public_provider::is_public_provider,
     signs::{is_invisible, shapes_letters},
+    standing::Standing,
     text::{Alternative, AlternativeKind, Link, Section, SectionKind, SourceRange, TextPart},
     trace::{Hop, SignatureCheck, SignatureVerdict, TraceLine},
 };
+pub use network::is_public_address;
 pub use paths::{AppPaths, PathsError};
 pub use port_error::PortError;
 pub use toml_file::{Loaded, StorageError, TomlFile};

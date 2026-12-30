@@ -53,6 +53,11 @@ impl Session {
         short.filter(is_clear).unwrap_or(id.as_str())
     }
 
+    pub(super) fn address_of<'a>(&'a self, id: &'a AccountId) -> &'a str {
+        self.account(id)
+            .map_or(id.as_str(), |account| &account.address)
+    }
+
     fn view_as_text(&self) -> String {
         let place = |place| format!("place:{} ", place_word(place));
         match self.page {

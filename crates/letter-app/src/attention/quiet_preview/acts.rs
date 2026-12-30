@@ -14,7 +14,7 @@ use super::{
 use crate::{
     app::triage::{Consent, RehearsedMail},
     attention::unclear_text::read_excerpt,
-    shared::{dates::DateLabel, errors::describe, plural::plural},
+    shared::{dates::DateLabel, errors::describe},
 };
 
 /// "Only try it".
@@ -187,7 +187,10 @@ impl QuietSheet {
             (Consent::Newsletter(_), None) => {
                 t!("quiet.bar.newsletter", who = choice.rehearsal.who).into_owned()
             }
-            (Consent::Texts(..), None) => plural("quiet.bar.agreed", choice.quiet() as u64),
+            // It reaches older mail than the preview counts, so no number here.
+            (Consent::Texts(..), None) => {
+                t!("quiet.bar.agreed", who = choice.rehearsal.who).into_owned()
+            }
         };
         let undone = t!("quiet.bar.no_longer", who = choice.rehearsal.who).into_owned();
         self.session.update(cx, |session, cx| {

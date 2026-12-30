@@ -10,7 +10,7 @@ use rust_i18n::t;
 
 use super::{Letter, Sending, Slot, formatting::format};
 use crate::{
-    app::dispatch::{Dispatch, is_unclear},
+    app::dispatch::{Dispatch, Leaves, is_unclear},
     session::{Page, Session},
 };
 
@@ -45,30 +45,36 @@ impl Session {
         let to = to.unwrap_or_default();
         let work = move |dispatch: &Dispatch| {
             let id = slot.save(dispatch, &letter)?;
-            let send_after = Utc::now() + undo_time;
+            let leaves = letter.plan.map(Leaves::Planned);
+            let leaves = leaves.unwrap_or_else(|| Leaves::At(Utc::now() + undo_time));
             let (letter, unsent) =
-                dispatch.hand_over(&account, id, send_after, letter.follow_up, format)?;
-            Ok((letter, send_after, unsent))
+                dispatch.hand_over(&account, id, leaves, letter.follow_up, format)?;
+            Ok((letter, leaves, unsent))
         };
         self.write_down(work, cx, move |session, waiting, cx| {
             session.writing.sending = None;
-            let Some((id, send_after, unsent)) = waiting else {
+            let Some((id, leaves, unsent)) = waiting else {
                 return cx.defer(|cx| posted(false, cx));
             };
-            session.writing.on_the_way.push((id, what));
             session.writing.unsent = unsent;
-            session.call_for_letters(send_after);
+            session.call_for_letters(leaves.moment());
             if let Some(key) = answered {
                 session.learn_wanted(&key);
             }
             cx.defer(|cx| posted(true, cx));
             session.reload(cx);
-            session.offer_recall(Recallable { id, to }, send_after, undo_time, cx);
+            match leaves {
+                Leaves::Planned(plan) => session.confirm_plan(id, &to, plan, cx),
+                Leaves::At(send_after) => {
+                    session.writing.on_the_way.push((id, what));
+                    session.offer_recall(Recallable { id, to }, send_after, undo_time, cx);
+                }
+            }
         });
     }
 
     /// Says until the undo time is over that the letter can come back.
-    fn offer_recall(
+    pub(super) fn offer_recall(
         &mut self,
         letter: Recallable,
         send_after: DateTime<Utc>,
@@ -113,9 +119,9 @@ impl Session {
     pub fn recall(&mut self, id: OutgoingId, cx: &mut Context<Self>) {
         self.end_recall(id, cx);
         let letter = self.writing.unsent.iter().find(|letter| letter.id == id);
-        let wish = letter.and_then(|letter| letter.content.follow_up.clone());
-        match letter.and_then(|letter| letter.content.draft) {
-            Some(draft) => self.open_draft_wishing(draft, wish, cx),
+        match letter.map(|letter| letter.content.draft) {
+            Some(Some(draft)) => self.open_draft(draft, cx),
+            Some(None) => self.recall_undrafted(id, cx),
             None => self.inform(t!("outbox.too_late"), cx),
         }
     }
@@ -132,7 +138,7 @@ impl Session {
         });
         let work = move |dispatch: &Dispatch| match again {
             Some((account, draft, follow_up)) => Ok(dispatch
-                .hand_over(&account, draft, Utc::now(), follow_up, format)?
+                .hand_over(&account, draft, Leaves::At(Utc::now()), follow_up, format)?
                 .1),
             None => {
                 dispatch.post.release(id, Utc::now())?;
@@ -164,7 +170,8 @@ impl Session {
         let work = move |dispatch: &Dispatch| {
             dispatch.hold_back(draft)?;
             write_as_main(dispatch, draft, &account.id)?;
-            let (_, unsent) = dispatch.hand_over(&account, draft, Utc::now(), follow_up, format)?;
+            let leaves = Leaves::At(Utc::now());
+            let (_, unsent) = dispatch.hand_over(&account, draft, leaves, follow_up, format)?;
             Ok(unsent)
         };
         self.write_down(work, cx, |session, unsent, cx| {

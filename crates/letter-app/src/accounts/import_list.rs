@@ -123,7 +123,7 @@ impl ImportList {
         let password = service.is_password().then(|| {
             let field = cx.new(|cx| {
                 let field = TextField::new("account.password", cx);
-                field.masked().first_by_tab()
+                field.masked()
             });
             cx.subscribe(&field, |this, _, event, cx| {
                 if *event == TextFieldEvent::Submitted {

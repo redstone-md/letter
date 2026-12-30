@@ -230,7 +230,8 @@ impl RenderOnce for NavRow {
                             waiting_badge(count, palette)
                                 .absolute()
                                 .top(dp(-1.))
-                                .right(dp(-1.))
+                                // Beside the icon and not over it.
+                                .right(dp(-6.))
                                 .min_w(dp(16.))
                                 .h(dp(16.))
                                 .px(dp(3.))

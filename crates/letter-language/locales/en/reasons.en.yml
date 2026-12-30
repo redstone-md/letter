@@ -27,6 +27,7 @@ reason:
   awaited: "answer you waited for"
   automatic: "received, no answer yet"
   asks: "asks you a question"
+  asks_for: "asks you for something"
   times_written:
     one: "you wrote to this address once"
     other: "you wrote to this address %{count} times"

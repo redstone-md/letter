@@ -3,7 +3,7 @@
 use gpui::{App, Context, Div, KeyBinding, Window, actions, prelude::*, px};
 use letter_mail::MessageId;
 
-use super::{Reader, link_walk::LINKS};
+use super::{Reader, link_walk::LINKS, newsletter};
 use crate::{
     areas::Area,
     command::{Command, commands, on_open_mail},
@@ -28,6 +28,7 @@ pub struct ReaderArea;
 impl Area for ReaderArea {
     fn bind_keys(&self, cx: &mut App) {
         Menu::bind_keys(cx);
+        newsletter::bind_keys(cx);
         cx.bind_keys([
             KeyBinding::new(main_key!("s"), SaveAs, Some(NOT_WRITING)),
             KeyBinding::new("shift-r", ReplyToAll, Some(READING)),
@@ -40,9 +41,10 @@ impl Area for ReaderArea {
     }
 
     fn commands(&self) -> &'static [Command] {
-        static OF_READER: [Command; 6] = commands! {
+        static OF_READER: [Command; 7] = commands! {
             Decide: "command.do.save", "save", Download, SaveAs, on_open_mail;
             Decide: "letter.reply_all", "reply", ReplyAll, ReplyToAll, on_open_mail;
+            Decide: "newsletters.leave", "unsubscribe", Newspaper, newsletter::Unsubscribe, on_open_mail;
             Decide: "letter.forward", "forward", Forward, Forward, on_open_mail;
             Decide: "letter.forward_file", "forward", Forward, ForwardFile, on_open_mail;
             Lists: "command.do.page_down", "screen", ChevronDown, PageDown, on_open_mail;
@@ -52,6 +54,7 @@ impl Area for ReaderArea {
     }
 
     fn listen(&self, root: Div, cx: &mut Context<Workspace>) -> Div {
+        let root = newsletter::listen(root, cx);
         let root = Workspace::on::<SaveAs>(root, Session::save_current, cx);
         root.on_action(cx.listener(|this, _: &PageDown, window, cx| {
             turn(this, true, window, cx);

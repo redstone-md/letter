@@ -18,8 +18,10 @@ mod provider_choice;
 mod removal;
 mod renewal;
 mod signatures;
+mod space_words;
 
 pub use account_form::AccountForm;
 pub use account_stamp::{account_stamp, short_address};
 pub use health_page::HealthPage;
 pub use health_words::{checking, failure_words, fault_line, last_check, summary, summary_parts};
+pub use space_words::full_line;

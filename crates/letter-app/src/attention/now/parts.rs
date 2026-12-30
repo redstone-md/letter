@@ -17,8 +17,10 @@ use super::{
     NowPage,
 };
 use crate::{
-    session::{Page, Session},
+    session::{Page, Session, data::DataState},
+    settings::data::fault_words,
     shared::{
+        dates::DateLabel,
         due::{Urgency, span},
         plural::{capitalized, plural, plural_with},
         ui::{Button, FaultLine, dp},
@@ -34,7 +36,8 @@ impl NowPage {
         cx: &Context<Self>,
     ) -> FaultLine {
         let cause = t!(format!("failure.{}", reason.as_str())).into_owned();
-        let count = plural("claim.mailboxes", accounts.len() as u64);
+        let total = accounts.len() as u64;
+        let count = plural("claim.mailboxes", total);
         let needs_form = reason.needs_user() || reason == FailureKind::ServerNotFound;
         let label = if needs_form {
             t!("claim.open_accounts")
@@ -52,12 +55,47 @@ impl NowPage {
                 }
             });
         });
-        let words = t!(
-            "now.common_fault",
-            cause = capitalized(&cause),
-            count = count
-        );
+        let words = if reason == FailureKind::NotSignedIn {
+            plural("now.need_sign_in", total)
+        } else {
+            t!(
+                "now.common_fault",
+                cause = capitalized(&cause),
+                count = count
+            )
+            .into_owned()
+        };
         FaultLine::new(words).action(Button::new("common-fault", label).small().on_click(act))
+    }
+
+    /// The disk with the user's own copies may be lying in a drawer.
+    pub(super) fn no_copy(&self, cx: &Context<Self>) -> Option<FaultLine> {
+        let session = self.session.read(cx);
+        let (copies, last) = session.overdue_copy()?;
+        let folder = copies.folder.display();
+        let mut words = match last {
+            Some(last) => {
+                let date = DateLabel::new(last).full();
+                t!("data.overdue", folder = folder, date = date)
+            }
+            None => t!("data.overdue_first", folder = folder),
+        }
+        .into_owned();
+        let state = session.area::<DataState>();
+        let last_try = state.and_then(|state| state.copying.as_ref());
+        if let Some(Err(fault)) = last_try {
+            words = format!("{words}. {}", fault_words(fault));
+        }
+        let folder = copies.folder.clone();
+        let again = Button::new("copy-now", t!("data.copy_now"))
+            .small()
+            .disabled(state.is_some_and(|state| state.is_copying))
+            .on_click(cx.listener(move |this, _, _, cx| {
+                let folder = Some(folder.clone());
+                this.session
+                    .update(cx, |session, cx| session.copy_into(folder, cx));
+            }));
+        Some(FaultLine::new(words).action(again))
     }
 
     pub(super) fn withheld(&self, count: usize, cx: &Context<Self>) -> Div {
@@ -114,7 +152,8 @@ impl NowPage {
         let loading = loading_words(&session.attention.board.unclear);
         let pressing = Some(more_pressing(session)).filter(|count| *count > 0);
         let pressing = pressing.map(|count| plural("now.more_pressing", count));
-        let words = [more, pressing, loading].into_iter().flatten();
+        let sorting = (session.attention.judging > 0).then(|| t!("unclear.sorting").into_owned());
+        let words = [more, pressing, loading, sorting].into_iter().flatten();
         let words = words.collect::<Vec<_>>().join(" · ");
         let open = cx.listener(|this, _, _, cx| {
             this.session

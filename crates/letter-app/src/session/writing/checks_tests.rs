@@ -15,6 +15,7 @@ fn letter(to: &str, body: &str) -> Letter {
         },
         files: Vec::new(),
         follow_up: None,
+        plan: None,
     }
 }
 

@@ -10,6 +10,7 @@ use crate::{
     model::{
         decision::{Act, Target},
         facts::MailKind,
+        finding::What,
         look::Look,
         parties::Party,
         placement::UnclearGroup,
@@ -39,6 +40,8 @@ const TOLD_TO_READER: f32 = -2.0;
 const OWN_ROW: f32 = 1.0;
 /// So many earlier mails with a sentence make it one of these.
 const OFTEN: u32 = 2;
+/// So many with its subject make a mail without anything new routine.
+const ROUTINE: u32 = 5;
 /// From this weight on the mail of a person the user knows does not wait for
 /// the digest.
 const WORTH_TELLING: f32 = 2.0;
@@ -123,6 +126,15 @@ fn look(context: &Context, reader: &dyn SecondOpinion, sentences: &Sentences) ->
     if sentences.known.is_empty() {
         return Some(whole);
     }
+    // Nothing is left that he has not written many times, not even the subject,
+    // and nothing in it runs out.
+    let runs_out = |what: &What| matches!(what, What::Notable | What::Deadline(_) | What::Loss(_));
+    if sentences.new.is_empty()
+        && sentences.is_subject_known
+        && !context.counted().any(|finding| runs_out(&finding.what))
+    {
+        return None;
+    }
     let whole = Look {
         weight: whole.weight - REPEATED,
         ..whole
@@ -159,6 +171,7 @@ struct Sentences {
     /// They stood in earlier confirmed mail, but for names and values.
     known: Vec<String>,
     new: Vec<String>,
+    is_subject_known: bool,
 }
 
 impl Sentences {
@@ -170,7 +183,12 @@ impl Sentences {
             Party::Organisation(_) => Vec::new(),
         };
         let mut mails: HashMap<u64, u32> = HashMap::new();
+        let subject = facts.prints.first().map(|print| &print.subject_mask);
+        let mut subjects = 0;
         for text in context.habit.texts.iter().chain(&of_person) {
+            if Some(&text.print.subject_mask) == subject {
+                subjects += text.count;
+            }
             for sentence in text.print.wording() {
                 *mails.entry(sentence).or_default() += text.count;
             }
@@ -179,7 +197,10 @@ impl Sentences {
         // Only the words are wanted; the hashes come from the print.
         let masker = Masker::new([]);
         let parts = context.evidence.content.alternatives.iter();
-        let mut found = Self::default();
+        let mut found = Self {
+            is_subject_known: subjects >= ROUTINE,
+            ..Self::default()
+        };
         for (part, print) in parts.zip(&facts.prints) {
             let alone: HashMap<_, _> = print.alone.iter().copied().collect();
             for (hash, sentence) in wordings(part, print, &masker).unwrap_or_default() {

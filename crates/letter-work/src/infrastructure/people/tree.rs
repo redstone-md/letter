@@ -16,7 +16,7 @@ const MEMBERS: &str = "WITH RECURSIVE members(id, depth) AS (
     SELECT ?1, 0 UNION ALL
     SELECT people.id, depth + 1 FROM people JOIN members ON merged_into = members.id)";
 
-pub(super) struct Tree<'a>(pub &'a Connection);
+pub(in crate::infrastructure) struct Tree<'a>(pub &'a Connection);
 
 /// The form in which an address is stored.
 pub(super) fn key(email: &str) -> String {
@@ -75,7 +75,7 @@ impl Tree<'_> {
     }
 
     /// Empty when the user left the choice to the mail.
-    fn given_name(&self, root: i64) -> Result<Option<String>, WorkError> {
+    pub fn given_name(&self, root: i64) -> Result<Option<String>, WorkError> {
         Ok(self
             .0
             .prepare_cached(&format!(
@@ -131,13 +131,26 @@ impl Tree<'_> {
     }
 
     pub fn merge(&self, into: i64, other: i64) -> Result<(), WorkError> {
-        let (root, joined) = (self.root(into)?, self.root(other)?);
-        if root != joined {
-            self.0.execute(
-                "UPDATE people SET merged_into = ?2, asked_into = ?3, asked_other = ?4
-                 WHERE id = ?1",
-                [joined, root, into, other],
-            )?;
+        self.merge_all(into, &[other])
+    }
+
+    /// The index names every address of a person, so it is written once for all.
+    pub fn merge_all(&self, into: i64, others: &[i64]) -> Result<(), WorkError> {
+        let root = self.root(into)?;
+        let mut has_grown = false;
+        for other in others {
+            let joined = self.root(*other)?;
+            if root != joined {
+                self.0
+                    .prepare_cached(
+                        "UPDATE people SET merged_into = ?2, asked_into = ?3, asked_other = ?4
+                         WHERE id = ?1",
+                    )?
+                    .execute([joined, root, into, *other])?;
+                has_grown = true;
+            }
+        }
+        if has_grown {
             self.index(root)?;
         }
         Ok(())

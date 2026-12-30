@@ -13,5 +13,6 @@ pub mod message_key;
 pub mod place;
 pub mod public_provider;
 pub mod signs;
+pub mod standing;
 pub mod text;
 pub mod trace;

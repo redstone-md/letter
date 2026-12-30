@@ -11,10 +11,12 @@ use rust_i18n::t;
 
 mod files;
 mod mailboxes;
+mod meetings;
 mod newsletter;
 mod post;
 mod repeated;
 mod samples;
+mod server_search;
 mod servers;
 #[cfg(test)]
 mod tests;
@@ -22,6 +24,7 @@ mod weekly;
 mod world;
 
 pub use newsletter::Pictures;
+pub use server_search::ask_server;
 
 use self::{
     post::{Envelope, SERVER},
@@ -66,6 +69,7 @@ pub fn fill(services: &Services) -> anyhow::Result<()> {
     let notices = world::notices().chain(repeated::repeated());
     mails.extend(notices.map(|(name, letter)| world.letter(&name, &letter)));
     mails.extend(weekly::mails(world.now));
+    mails.extend(meetings::mails(world.now));
     // Oldest first, so replies find the thread they belong to.
     mails.sort_by_key(|mail| mail.at);
     // What came last meets the decisions about earlier mail.
@@ -215,6 +219,9 @@ impl World<'_> {
             ("up-0", Command::StayVisible),
             ("news", Command::StayVisible),
             ("tent-1", Command::Done),
+            ("meeting", Command::Done),
+            ("meeting-moved", Command::Done),
+            ("fair", Command::Done),
             ("palette-1", Command::Done),
         ];
         let morning = NaiveTime::from_hms_opt(9, 0, 0).unwrap_or_default();

@@ -101,6 +101,7 @@ fn a_large_undo_is_told_at_once_and_happens_once(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_letter_comes_back_with_its_wish(cx: &mut TestAppContext) {
     let (session, cx) = open(cx);
+    session.read_with(cx, |session, cx| assert!(!session.is_writing(cx)));
     settle(&session, cx);
     let wish = FollowUp::Wait {
         what: Waiting::Letter,
@@ -119,6 +120,7 @@ fn a_letter_comes_back_with_its_wish(cx: &mut TestAppContext) {
             draft,
             files: Vec::new(),
             follow_up: Some(wish.written()),
+            plan: None,
         };
         let sending = Sending::NewMail;
         session.post(letter, Slot::default(), sending, cx, |is_posted, _| {
@@ -142,10 +144,11 @@ fn a_letter_comes_back_with_its_wish(cx: &mut TestAppContext) {
         .detach();
     });
     settle(&session, cx);
-    session.read_with(cx, |session, _| {
+    session.read_with(cx, |session, cx| {
         assert!(kept(session).is_empty());
         assert_eq!(session.page, Page::Compose);
         assert!(session.writing.in_composer.is_some());
+        assert!(session.is_writing(cx));
     });
 }
 

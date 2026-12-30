@@ -63,6 +63,7 @@ impl ImapConnection {
             abilities,
             host,
             entered,
+            search_charset,
             ..
         } = self;
         let heard = session.unsolicited_responses.clone();
@@ -102,6 +103,7 @@ impl ImapConnection {
                 abilities,
                 host,
                 entered,
+                search_charset,
                 has_news: false,
             },
             sight,

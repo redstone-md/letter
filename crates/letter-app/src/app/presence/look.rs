@@ -4,8 +4,8 @@ use std::collections::HashMap;
 
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
-    Alert, AlertBook, AlertCause, AlertSort, Case, CaseId, CaseState, KeptCopies, Ledger,
-    MessageKey, OrganisationId, Party, Place, ReasonValue, Rule, one_time_code, read_records,
+    Alert, AlertBook, AlertCause, AlertSort, Case, CaseId, CaseState, Ledger, MessageKey,
+    OrganisationId, Party, Place, ReasonValue, Rule, one_time_code, read_records,
 };
 use letter_mail::{MailError, MailStore, MessageId, MessageSummary};
 use letter_settings::NotificationSettings;
@@ -15,13 +15,12 @@ use super::{
     clock::DayClock,
     moments::notes,
     plan::{Counts, NotRead},
+    vanishing::vanishing,
 };
 use crate::{app::triage::Fault, shared::zone::local_zone};
 
 /// A code is worth nothing after that.
 const CODE_LIFE: TimeDelta = TimeDelta::minutes(30);
-/// Mail that its server deletes within this time belongs in the digest.
-const VANISHING: TimeDelta = TimeDelta::days(2);
 
 /// What only the window knows.
 #[derive(Debug, Clone, Default)]
@@ -111,8 +110,7 @@ impl Look {
                 letters.insert(key.clone(), letter);
             }
         }
-        let vanishing = work.vanishing_before(now + VANISHING)?.len();
-        let vanishing = u64::try_from(vanishing).unwrap_or(u64::MAX);
+        let vanishing = vanishing(store, work, now)?;
         glance.count_vanishing(vanishing);
         let organisations = work.organisations()?.into_iter();
         Ok(Self {

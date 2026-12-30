@@ -6,11 +6,11 @@ use std::sync::Arc;
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_mail::{
     Address, AttachedFile, Draft, DraftId, DraftNews, DraftReport, DraftStore, Drafts, FolderRole,
-    ListedDraft, MailError,
+    ListedDraft, MailError, ServerCopy,
 };
 use letter_work::WorkStore;
 
-use crate::support::{Dovecot, Mailbox, Proxy, USER, quick};
+use crate::support::{Dovecot, Mailbox, Proxy, USER, letter, quick};
 
 /// One computer with its drafts.
 struct Desk {
@@ -196,6 +196,48 @@ async fn a_draft_changed_in_both_places_is_kept_twice() {
     assert!(on_server(&server).await.is_empty());
     assert_eq!(desk.body(id), "Mine, longer");
     assert!(desk.work.drafts().expect("a list")[0].is_only_here);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs Dovecot and root"]
+async fn only_our_own_versions_are_removed_wherever_a_list_points() {
+    let server = Dovecot::start();
+    let desk = Desk::new(server.port);
+    let id = desk.write(0, "Mine");
+    desk.drafts.close(id);
+    desk.run(0).await.expect("a round");
+    server.deliver("1.a.test", &letter("a", "A mail"));
+    server.deliver_to(
+        ".Drafts",
+        "1.phone.test",
+        &foreign("p@example.com", "Theirs"),
+    );
+    let numbering = server.administer(&["mailbox", "status"], &["uidvalidity", "INBOX"]);
+    let numbering = numbering.trim().rsplit('=').next().map(str::parse);
+    let copies = desk.work.copies().expect("a store").remove(0).copies;
+    let (validity, uid) = copies[0].place.expect("a place");
+    for (folder, place) in [
+        (
+            "INBOX",
+            (numbering.expect("a number").expect("a number"), 1),
+        ),
+        ("Drafts", (validity, uid + 1)),
+    ] {
+        let copy = ServerCopy {
+            rfc_id: format!("{folder}@example.com"),
+            folder: folder.into(),
+            place: Some(place),
+            ..copies[0].clone()
+        };
+        desk.work.save_copy(id, &copy).expect("a saved copy");
+    }
+
+    desk.drafts.discard(id, at(1)).expect("a discarded draft");
+    desk.run(5).await.expect("a round");
+
+    assert_eq!(on_server(&server).await, ["Theirs"]);
+    assert_eq!(server.uids("INBOX", "ALL"), [1]);
+    assert!(desk.work.copies().expect("a store").is_empty());
 }
 
 #[tokio::test(flavor = "multi_thread")]

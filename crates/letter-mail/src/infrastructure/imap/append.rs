@@ -1,12 +1,8 @@
 //! Uploads messages to the server.
 
-use async_imap::{
-    error::Error,
-    imap_proto::{Response, ResponseCode, rfc4315::UidSetMember},
-};
-use tokio::io::AsyncWriteExt;
+use async_imap::imap_proto::{Response, ResponseCode, rfc4315::UidSetMember};
 
-use super::{connection::ImapConnection, wire::end_of};
+use super::connection::ImapConnection;
 use crate::domain::error::MailError;
 
 /// The numbering of a folder and a number in it.
@@ -44,32 +40,16 @@ impl ImapConnection {
         flags: &str,
         raw: &[u8],
     ) -> Result<Option<Place>, MailError> {
-        let command = format!("APPEND {} {flags} {{{}}}", quoted(folder)?, raw.len());
-        let tag = self.session.run_command(command).await?;
-        let mut is_out = false;
-        loop {
-            let answer = self.session.read_response().await;
-            let response = answer
-                .map_err(|error| self.fault(error))?
-                .ok_or(Error::ConnectionLost)?;
-            if let Some(result) = end_of(response.parsed(), &tag) {
-                result?;
-                return Ok(match response.parsed() {
-                    Response::Done { outcome, .. } => outcome.code.as_ref().and_then(place_of),
-                    _ => None,
-                });
+        let command = format!("APPEND {} {flags}", quoted(folder)?);
+        let mut place = None;
+        let upload = [(raw, "")];
+        self.exchange_literals(&command, &upload, |response| {
+            if let Response::Done { outcome, .. } = response {
+                place = outcome.code.as_ref().and_then(place_of);
             }
-            if !is_out && matches!(response.parsed(), Response::Continue(_)) {
-                let stream = self.session.get_mut();
-                let sending = async {
-                    stream.write_all(raw).await?;
-                    stream.write_all(b"\r\n").await?;
-                    stream.flush().await
-                };
-                sending.await.map_err(|error| self.fault(error))?;
-                is_out = true;
-            }
-        }
+        })
+        .await?;
+        Ok(place)
     }
 }
 
@@ -84,7 +64,7 @@ fn place_of(code: &ResponseCode<'_>) -> Option<Place> {
     }
 }
 
-fn quoted(name: &str) -> Result<String, MailError> {
+pub(super) fn quoted(name: &str) -> Result<String, MailError> {
     if name.contains(char::is_control) {
         return Err(MailError::Refused("the folder name is unusable".into()));
     }

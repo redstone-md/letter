@@ -65,7 +65,7 @@ pub fn reason_key(reason: &Reason) -> &'static str {
         ReasonValue::AnswerTo(_) => "answer",
         ReasonValue::AwaitedAnswer => "awaited_answer",
         ReasonValue::AutomaticAnswer => "automatic_answer",
-        ReasonValue::AsksQuestion => "question",
+        ReasonValue::AsksQuestion | ReasonValue::AsksFor => "question",
         ReasonValue::TimesWritten(_) => "known_person",
         ReasonValue::NeverSentBefore => "never_sent_before",
         ReasonValue::Undecided { .. } => "undecided",

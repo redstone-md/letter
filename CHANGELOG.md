@@ -21,6 +21,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   type, on any keyboard layout. F1 shows the keys that work, C copies a code, an amount
   or a case number. A word typed outside a field changes no mail. A mail opened from the
   results keeps them: the arrows go through them and Esc leads back.
+- Send later, with Ctrl+Shift+Enter or the clock beside "Send". "Drafts" shows when each
+  letter goes out, and there you change the time or take the letter back. If Letter was
+  away for more than two hours after that time, it asks first.
+- Saved replies with places to fill in: Ctrl+K in a letter puts one in, Tab goes from one
+  place to the next, and a letter with an open place does not go out.
+- "Unsubscribe" beside newsletters of confirmed senders. Letter first shows what it will
+  send, waits ten seconds for undo, and keeps the newsletter quiet from then on. If it still
+  writes after ten days, Letter says so.
+- Invitations are answered from their card: accept, maybe or decline, with the usual time for
+  undo. The card shows changes, newer versions, cancellations and doubtful claims.
+- A search goes on at the mail servers when the user asks for it, and says which accounts
+  answered.
+- An invitation that somebody less known sends again with another time says so first, and
+  none of its answers stands out. A new answer withdraws one that still waits.
+- Mail that providers send in bulk still opens a case when it names something of yours, such
+  as your domain or your customer number.
+- Mail kept with a case survives a new local copy and going back to an older one.
 - Spam filter that learns on the computer.
 - Import of all accounts from Thunderbird and Mailspring at once.
 - A first look after the first start: how far each mailbox is, what may still need you
@@ -184,3 +201,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   More than 50, or any out of sight, ask first.
 - Spam of all mailboxes is one list that says who set it aside. Mail in the trash can be
   deleted for ever, and taken back for 10 seconds.
+- "Your data" in the settings: everything that is on no server goes into one file, without
+  passwords. An import first shows what would change; queued letters arrive as drafts. A
+  folder of your choice gets such a file every day, and Now says when that fails.
+- Go back to one of the daily copies of cases, decisions and drafts, and return from there.
+- Updates, once a release has an address: Letter asks for a newer version only when you
+  allow it, says whom, and believes only signed releases. You install the file yourself.
+- Now warns when a mailbox is nearly full, and Accounts says how full from 90 percent on.
+- The first hour is calmer. Old mail is judged again when the history of its senders is known,
+  so less of it stays in Unclear. One alert tells of it at the end, and only a case that
+  ends within hours rings before. Many reminders of one moment are one.
+- Reasons name a request as a request, and leave out the imprint of a mail and subjects that a
+  sender repeats. What a newsletter tells everybody opens no case. A reply that names no mail
+  joins the open case of its title.
+- The numbers of the first look, its badge and Unclear agree. Errors while a mailbox is added
+  are in your language and open the server fields. Ctrl+Q quits.
+- Letter needs less memory at rest: word lists and search patterns are given back.
+- Prepared, and not in the window yet: people from vCard files, the text of PDF files for
+  search, and saved searches.

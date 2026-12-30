@@ -37,7 +37,7 @@ impl Lexicon {
         let packs: Vec<Arc<Pack>> = heard
             .packs
             .iter()
-            .filter_map(|language| packs.get(*language).cloned())
+            .filter_map(|language| packs.get(*language))
             .collect();
         let is_sure = heard.language.is_some();
         for pack in &packs {

@@ -91,10 +91,14 @@ impl Session {
         cx.notify();
     }
 
-    /// Open cases without old remains, once all of them were read.
+    /// Open cases without old remains, once all of them were read. The first
+    /// look counts the remains as well, and the same number stands beside it.
     pub fn waiting_cases(&self) -> Option<u64> {
         let state = &self.attention;
-        state.is_read.then(|| state.fresh_cases().count() as u64)
+        state.is_read.then(|| match self.first_look() {
+            Some(_) => self.found_cases().len() as u64,
+            None => state.fresh_cases().count() as u64,
+        })
     }
 
     /// Fills the first frame of the demo.

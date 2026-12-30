@@ -8,12 +8,13 @@ use letter_core::{AppPaths, TomlFile};
 use letter_html::{PageEngine, PictureLoader, RemotePictures};
 use letter_mail::{DnsServers, LocalSignatureCheck, MailStore, SignatureVerifier};
 use letter_modules::{AiModule, AiOptions, Module, ModuleHost, ModuleManifest};
-use letter_settings::Settings;
+use letter_settings::{ReplyBook, Settings};
 use letter_work::WorkStore;
 use rust_i18n::t;
 use tokio::runtime::Runtime;
 
 use super::{
+    backup::Backup,
     demo,
     dispatch::Dispatch,
     gateway::{LocalGateway, MailGateway, OnlineGateway},
@@ -21,6 +22,7 @@ use super::{
     registrations::registration,
     spam_filter::SpamFilter,
     triage::Desk,
+    updates::Updater,
 };
 use crate::shared::assets::Assets;
 
@@ -48,6 +50,11 @@ pub struct Services {
     pub desk: Arc<Desk>,
     /// Changes, drafts and letters on their way to servers.
     pub dispatch: Arc<Dispatch>,
+    /// Copies of everything that no server has.
+    pub backup: Arc<Backup>,
+    pub updates: Option<Updater>,
+    /// Texts the user writes again and again.
+    pub replies: Arc<ReplyBook>,
     pub gateway: Arc<dyn MailGateway>,
     pub spam: Arc<SpamFilter>,
     pub modules: Arc<ModuleHost>,
@@ -198,10 +205,21 @@ impl Services {
         } else {
             Arc::new(demo::Pictures)
         };
+        let replies = Arc::new(ReplyBook::new(paths.replies_file()));
+        let accounts = Arc::new(AccountRepository::new(paths.accounts_file()));
+        let backup = Backup::new(
+            work.clone(),
+            accounts.clone(),
+            replies.clone(),
+            paths.clone(),
+        );
+        let updates = is_online.then(|| Updater::of(&paths, settings)).flatten();
         Ok(Self {
             runtime,
             settings_file: TomlFile::new(paths.settings_file()),
-            accounts: Arc::new(AccountRepository::new(paths.accounts_file())),
+            accounts,
+            backup: Arc::new(backup),
+            updates,
             paths,
             secrets,
             credentials,
@@ -209,6 +227,7 @@ impl Services {
             work,
             desk: Arc::new(desk),
             dispatch: Arc::new(dispatch),
+            replies,
             gateway,
             spam,
             modules: Arc::new(modules),

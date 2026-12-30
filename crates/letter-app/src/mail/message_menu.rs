@@ -119,6 +119,14 @@ impl Reader {
                 reader.update(cx, |this, cx| this.forward(id, way, cx)).ok();
             })
         };
+        // What the user wrote once may serve again.
+        let accounts = &self.session.read(cx).accounts;
+        let mut identities = accounts.iter();
+        let is_own = identities.any(|it| it.identity_of(&message.from.email).is_some());
+        let keep = is_own.then(|| {
+            let label = "replies.keep_mail";
+            entry(IconName::Bookmark, label, Session::keep_as_reply)
+        });
         let pass_on = forward(IconName::Forward, "letter.forward", ForwardAs::Text);
         let as_file = forward(IconName::Paperclip, "letter.forward_file", ForwardAs::File);
         let entries = [
@@ -128,6 +136,7 @@ impl Reader {
             Some(place),
             Some(save),
             files,
+            keep,
             Some(original),
         ];
         entries.into_iter().flatten().collect()

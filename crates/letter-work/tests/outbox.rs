@@ -30,6 +30,7 @@ fn letter(rfc_id: &str, send_after: i64) -> NewOutgoing {
         },
         draft: None,
         send_after: at(send_after),
+        plan: None,
         follow_up: Some("{\"close\":7}".into()),
         answers_case: None,
         replaces_unclear: false,
