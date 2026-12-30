@@ -26,6 +26,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   place to the next, and a letter with an open place does not go out.
 - "Unsubscribe" beside newsletters of confirmed senders. Letter first shows what it will
   send, waits ten seconds for undo, and keeps the newsletter quiet from then on.
+- Invitations are answered from their card: accept, maybe or decline, with the usual time for
+  undo. The card shows changes, newer versions, cancellations and doubtful claims.
 - Spam filter that learns on the computer.
 - Import of all accounts from Thunderbird and Mailspring at once.
 - A first look after the first start: how far each mailbox is, what may still need you

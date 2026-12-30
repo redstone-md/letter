@@ -79,7 +79,7 @@ impl Envelope<'_> {
         Ok(self.with(kept.trim_end(), content))
     }
 
-    fn with(&self, rest: &str, content: &[u8]) -> Vec<u8> {
+    pub fn with(&self, rest: &str, content: &[u8]) -> Vec<u8> {
         let date = self.at.to_rfc2822();
         let Address { name, email } = &self.from;
         let domain = email.rsplit_once('@').map_or("", |(_, domain)| domain);

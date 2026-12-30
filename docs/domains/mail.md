@@ -118,6 +118,10 @@ found by the search and comes to the analysis as `MessageContent::file_texts`.
 - **Answers.** `Invitations::answer` writes accepted, tentative or declined (RFC 5546 and 6047)
   from the address that was invited to the organiser alone, and `PostRoom::post_mail` sends it
   with the usual time for undo. An old, cancelled or own invitation is refused.
+- **The card.** It draws what `MailStore::meeting` says, in the time zone of this computer, and
+  names the time that the organiser wrote. "Accept", "Maybe" and "Decline" name who gets the
+  answer. After a press they rest until the answer is out, because `own_answer` only knows what
+  stands in Sent. A case that is nothing but the invitation ends with the answer.
 - **Bounds.** 1 MB and 5 calendars of a mail are read, 20 events and 500 guests.
 
 ## Fill level

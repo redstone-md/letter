@@ -12,6 +12,7 @@ mod letter_carrier;
 mod letters;
 mod line;
 mod local_carrier;
+mod meetings;
 mod newsletters;
 mod post_box;
 mod rounds;

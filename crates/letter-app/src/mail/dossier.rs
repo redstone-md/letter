@@ -8,13 +8,14 @@ use letter_attention::{
     Case, Facts, MailKind, Organisation, OrganisationId, Party, Quote, Relation, ReturnItem,
     SenderHistory, Standing,
 };
-use letter_core::{CalendarPart, CalendarTime, Gap, MessageContent, Protection, SourceRange};
+use letter_core::{CalendarPart, Gap, MessageContent, Protection, SourceRange};
 use letter_mail::{Message, MessageId};
 
 mod meetings;
 mod reader;
 mod seen;
 
+pub use meetings::MeetingNews;
 pub use reader::DossierReader;
 pub use seen::{Seen, registered_domain};
 
@@ -24,8 +25,8 @@ pub struct Dossier {
     pub letters: HashMap<MessageId, Letter>,
     /// Shared, because the page draws it in every frame.
     pub case: Option<Arc<CaseFile>>,
-    /// When its appointment was before it was changed.
-    pub moved_from: Option<CalendarTime>,
+    /// What became of its appointment.
+    pub meeting: Option<MeetingNews>,
 }
 
 /// One message with everything that was read from it.

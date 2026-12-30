@@ -133,11 +133,14 @@ impl Session {
             let is_back = dispatch.post.recall(id)?.is_some();
             Ok((is_back, dispatch.unsent()?))
         };
-        self.write_down(work, cx, |session, done, cx| {
+        self.write_down(work, cx, move |session, done, cx| {
             let Some((is_back, unsent)) = done else {
                 return;
             };
             session.writing.note(unsent);
+            if is_back {
+                session.forget_answer(id);
+            }
             let words = if is_back {
                 t!("outbox.taken_back")
             } else {
