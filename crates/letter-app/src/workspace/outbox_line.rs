@@ -30,7 +30,7 @@ impl Workspace {
         let can_fold = stuck.len() > SHOWN;
         let letters = stuck.into_iter().take(shown).enumerate();
         let lines: Vec<_> = letters
-            .map(|(index, letter)| stopped_line(&self.session, letter, index))
+            .map(|(index, letter)| stopped_line(&self.session, letter, index, cx))
             .collect();
         if lines.is_empty() && unsaved.is_empty() {
             return None;

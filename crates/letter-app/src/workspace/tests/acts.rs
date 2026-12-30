@@ -119,6 +119,7 @@ fn a_letter_comes_back_with_its_wish(cx: &mut TestAppContext) {
             draft,
             files: Vec::new(),
             follow_up: Some(wish.written()),
+            plan: None,
         };
         let sending = Sending::NewMail;
         session.post(letter, Slot::default(), sending, cx, |is_posted, _| {

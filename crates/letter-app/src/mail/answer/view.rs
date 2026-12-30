@@ -4,7 +4,12 @@ use rust_i18n::t;
 
 use super::{Answer, CONTEXT, Place};
 use crate::{
-    mail::{accept_files, attach_button, attachments::paste_files, writing::stopped_line},
+    mail::{
+        accept_files, attach_button,
+        attachments::paste_files,
+        composer::SendLater,
+        writing::{Editor, later_button, plan_line, send_words, stopped_line},
+    },
     shared::{
         keys::shortcut,
         palette::Palette,
@@ -84,12 +89,7 @@ impl Answer {
                 .on_click(cx.listener(|this, _, _, cx| this.send(cx)))
                 .into_any_element();
         }
-        let label = if is_held {
-            t!("compose.send_anyway")
-        } else {
-            t!("action.send")
-        };
-        Button::new("send-reply", label)
+        Button::new("send-reply", send_words(self, is_held))
             .icon(IconName::Send)
             .key(shortcut("↵"))
             .primary()
@@ -103,7 +103,7 @@ impl Render for Answer {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let stopped = self.stopped_answer(cx).filter(|_| self.is_empty(cx));
         if let Some(letter) = stopped {
-            return stopped_line(&self.session, letter, 0).into_any_element();
+            return stopped_line(&self.session, letter, 0, cx);
         }
         let has_files = !self.tools.files.read(cx).is_empty();
         let has_letter = !self.is_empty(cx);
@@ -123,6 +123,11 @@ impl Render for Answer {
         paste_files(surface, &self.tools.files)
             .key_context(CONTEXT)
             .capture_action(send)
+            .on_action(cx.listener(|this, _: &SendLater, _, cx| {
+                if this.is_ready(cx) {
+                    this.ask_time(cx);
+                }
+            }))
             .w_full()
             .flex()
             .flex_wrap()
@@ -133,6 +138,7 @@ impl Render for Answer {
             .when(has_letter, |this| {
                 this.child(div().w_full().child(self.tools.after.clone()))
             })
+            .when(has_letter, |this| this.children(plan_line(self, cx)))
             .when(is_writing, |this| this.children(self.below(cx)))
             .when(has_files, |this| {
                 this.child(div().w_full().child(self.tools.files.clone()))
@@ -148,6 +154,7 @@ impl Render for Answer {
                 this.child(self.field().w_full().flex_none())
                     .child(tools.child(writing_tools(&self.text, cx)))
                     .child(div().flex_1())
+                    .child(later_button(is_ready, cx))
                     .child(self.send_button(is_ready, cx))
             })
             .into_any_element()

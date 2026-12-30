@@ -97,6 +97,7 @@ impl Composer {
             },
             files: self.tools.files.read(cx).files(),
             follow_up: None,
+            plan: None,
         })
     }
 
@@ -107,13 +108,6 @@ impl Composer {
                 let has_text = !draft.body.trim().is_empty() || draft.original.is_some();
                 draft.recipients().next().is_some() && (has_text || !letter.files.is_empty())
             })
-    }
-
-    pub(super) fn send(&mut self, cx: &mut Context<Self>) {
-        let Some(letter) = self.letter(cx).filter(|_| self.is_ready(cx)) else {
-            return;
-        };
-        self.post(letter, cx);
     }
 
     /// Throws the letter away, which the user can take back.
@@ -152,6 +146,13 @@ impl Editor for Composer {
             self.tools.stand_by(letter, true, cx);
         }
         cx.notify();
+    }
+
+    fn send(&mut self, cx: &mut Context<Self>) {
+        let Some(letter) = self.letter(cx).filter(|_| self.is_ready(cx)) else {
+            return;
+        };
+        self.post(letter, cx);
     }
 
     fn change_people(&mut self, change: impl FnOnce(&mut Letter), cx: &mut Context<Self>) {

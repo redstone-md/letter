@@ -104,6 +104,7 @@ fn answer(case: CaseId, wish: &FollowUp, session: &Entity<Session>, cx: &mut Vis
             },
             files: Vec::new(),
             follow_up: Some(wish.written()),
+            plan: None,
         };
         session.post(letter, Slot::default(), Sending::NewMail, cx, |_, _| {});
     });
@@ -204,6 +205,7 @@ fn the_window_stays_while_a_letter_would_be_lost(cx: &mut TestAppContext) {
             // It cannot be read, so the letter cannot be saved.
             files: vec![LetterFile::OnDisk(file.clone())],
             follow_up: None,
+            plan: None,
         };
         session.leave_letter(Slot::default(), letter, None, cx);
     });

@@ -147,14 +147,6 @@ impl Answer {
         }
         cx.notify();
     }
-
-    pub fn send(&mut self, cx: &mut Context<Self>) {
-        let letter = self.letter(cx).filter(|_| self.is_ready(cx));
-        let Some(letter) = letter.filter(|_| self.conversation.is_some()) else {
-            return;
-        };
-        self.post(letter, cx);
-    }
 }
 
 impl Editor for Answer {
@@ -177,6 +169,14 @@ impl Editor for Answer {
             self.tools.stand_by(letter, is_written, cx);
         }
         cx.notify();
+    }
+
+    fn send(&mut self, cx: &mut Context<Self>) {
+        let letter = self.letter(cx).filter(|_| self.is_ready(cx));
+        let Some(letter) = letter.filter(|_| self.conversation.is_some()) else {
+            return;
+        };
+        self.post(letter, cx);
     }
 
     fn change_people(&mut self, change: impl FnOnce(&mut Letter), _: &mut Context<Self>) {

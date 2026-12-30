@@ -7,7 +7,10 @@ mod opening;
 mod original;
 mod sheet;
 
-use gpui::{App, Context, Div, Entity, KeyBinding, Pixels, actions, prelude::*, px};
+use gpui::{
+    AnyView, App, Context, Div, Entity, FocusHandle, KeyBinding, Pixels, Window, actions,
+    prelude::*, px,
+};
 
 pub use editor::Composer;
 
@@ -15,7 +18,7 @@ use self::drafts_page::DraftsPage;
 use crate::{
     areas::{Area, AreaPage, AreaView, bind_letters},
     command::{Command, Group, always},
-    mail::answer,
+    mail::{answer, questions::Host},
     session::{Page, Session},
     shared::{
         keys::main_key,
@@ -28,7 +31,7 @@ use crate::{
 pub const RADIUS: Pixels = px(12.);
 pub const DRAFTS: AreaPage = AreaPage("drafts");
 
-actions!(writing, [ShowDrafts]);
+actions!(writing, [ShowDrafts, SendLater]);
 
 /// Of the sheet of a letter.
 const CONTEXT: &str = "Composer";
@@ -39,10 +42,12 @@ impl Area for WritingArea {
     fn bind_keys(&self, cx: &mut App) {
         bind_letters([("g d", Box::new(ShowDrafts))], cx);
         // Also from a button or a chip.
-        cx.bind_keys(
-            [CONTEXT, answer::CONTEXT]
-                .map(|context| KeyBinding::new(main_key!("enter"), Submit, Some(context))),
-        );
+        for context in [CONTEXT, answer::CONTEXT] {
+            cx.bind_keys([
+                KeyBinding::new(main_key!("enter"), Submit, Some(context)),
+                KeyBinding::new(main_key!("shift-enter"), SendLater, Some(context)),
+            ]);
+        }
     }
 
     fn listen(&self, root: Div, cx: &mut Context<Workspace>) -> Div {
@@ -51,6 +56,17 @@ impl Area for WritingArea {
 
     fn pages(&self) -> &'static [AreaPage] {
         &[DRAFTS]
+    }
+
+    fn overlay(
+        &self,
+        session: &Entity<Session>,
+        home: &FocusHandle,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Option<AnyView> {
+        let host = cx.new(|cx| Host::new(session.clone(), home.clone(), window, cx));
+        Some(host.into())
     }
 
     fn build(&self, _: AreaPage, session: &Entity<Session>, cx: &mut App) -> Option<AreaView> {

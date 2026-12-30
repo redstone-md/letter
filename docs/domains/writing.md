@@ -97,6 +97,11 @@ later attempt sends the same Message-ID.
   date at which it goes out. `plan` gives it another moment, `release` sends it at
   once, `recall` takes it back. A letter that is out answers `TooLate`, one that may have
   arrived `MayHaveArrived`: only `plan_again`, after a word of the user, sends it twice. It leaves from this computer, so Letter has to run.
+- **Choosing the time.** Ctrl+Shift+Enter or the clock beside "Send" asks when the letter
+  goes out. "Drafts" shows the time of each waiting letter and changes it; there it can also
+  go out now or become a draft again. A draft that is opened again waits for "Send" and
+  proposes its former time. "Remind me if no answer" counts from the time of sending. A time
+  chosen in another time zone is shown in both.
 - **Too late.** Up to two hours after its time a planned message goes out by itself,
   after that it asks. Hours without a network count as well.
 - **One sender.** Taking a message is one atomic change, so it is never sent

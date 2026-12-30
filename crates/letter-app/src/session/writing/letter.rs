@@ -2,7 +2,7 @@ use std::{path::PathBuf, sync::Arc};
 
 use letter_accounts::AccountId;
 use letter_attention::MessageKey;
-use letter_mail::{Draft, DraftFile, DraftFileRole, StoredDraft};
+use letter_mail::{Draft, DraftFile, DraftFileRole, SendPlan, StoredDraft};
 
 /// A letter as its editor shows it.
 #[derive(Debug, Clone)]
@@ -15,6 +15,8 @@ pub struct Letter {
     pub files: Vec<LetterFile>,
     /// What to do once the letter is out, see `NewOutgoing::follow_up`.
     pub follow_up: Option<String>,
+    /// "Send later". `None` when it goes out at once.
+    pub plan: Option<SendPlan>,
 }
 
 /// A file or a picture of a letter. It is copied when the letter is saved, so
@@ -46,6 +48,7 @@ impl Letter {
             files: files.map(|file| LetterFile::Kept(Arc::new(file))).collect(),
             draft,
             follow_up: None,
+            plan: None,
         }
     }
 
@@ -97,6 +100,7 @@ mod tests {
             },
             files: Vec::new(),
             follow_up: None,
+            plan: None,
         };
         assert!(!letter.is_blank(), "somebody typed the address");
 

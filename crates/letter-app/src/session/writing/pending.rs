@@ -2,9 +2,9 @@
 
 use gpui::{AppContext, Context, Task};
 use letter_attention::CaseId;
-use letter_mail::{Outgoing, OutgoingId, OutgoingState, ReplyText};
+use letter_mail::{Outgoing, OutgoingId, OutgoingState, ReplyText, SendPlan};
 
-use super::{FollowUp, goes_by_itself};
+use super::{FollowUp, goes_by_itself, planned};
 use crate::session::Session;
 
 /// How far an answer is that did not leave.
@@ -12,6 +12,8 @@ use crate::session::Session;
 pub enum Leaving {
     /// It goes out without anybody.
     Soon,
+    /// The same, at the time that the user chose.
+    Planned(SendPlan),
     /// The user decides.
     Stuck,
     /// The server may have it.
@@ -20,7 +22,9 @@ pub enum Leaving {
 
 impl Leaving {
     pub fn of(letter: &Outgoing) -> Self {
-        if goes_by_itself(letter) {
+        if let Some(plan) = planned(letter) {
+            Self::Planned(plan)
+        } else if goes_by_itself(letter) {
             Self::Soon
         } else if letter.state == OutgoingState::Unclear {
             Self::Unclear

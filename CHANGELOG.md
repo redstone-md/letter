@@ -20,6 +20,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   type, on any keyboard layout. F1 shows the keys that work, C copies a code, an amount
   or a case number. A word typed outside a field changes no mail. A mail opened from the
   results keeps them: the arrows go through them and Esc leads back.
+- Send later, with Ctrl+Shift+Enter or the clock beside "Send". "Drafts" shows when each
+  letter goes out, and there you change the time or take the letter back.
 - Spam filter that learns on the computer.
 - Import of all accounts from Thunderbird and Mailspring at once.
 - A first look after the first start: how far each mailbox is, what may still need you

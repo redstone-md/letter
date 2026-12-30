@@ -18,7 +18,12 @@ use super::{
 };
 use crate::{
     accounts::account_stamp,
-    session::{Session, attention::RowPointed, attention_state::CaseRow, writing::Leaving},
+    session::{
+        Session,
+        attention::RowPointed,
+        attention_state::CaseRow,
+        writing::{Leaving, plan_words},
+    },
     shared::{
         palette::Palette,
         ui::{Button, Hover, IconButton, IconName, Pennant, dp, icon},
@@ -201,6 +206,7 @@ impl CaseLine {
 fn leaving_words(leaving: Leaving) -> String {
     match leaving {
         Leaving::Soon => t!("case.answer_leaving"),
+        Leaving::Planned(plan) => t!("outbox.answer_planned", time = plan_words(plan)),
         Leaving::Stuck => t!("case.answer_stuck"),
         Leaving::Unclear => t!("case.answer_unclear"),
     }

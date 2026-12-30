@@ -4,10 +4,10 @@ use chrono::Utc;
 use gpui::{App, Context};
 use letter_accounts::AccountId;
 use letter_attention::MessageKey;
-use letter_mail::{DraftId, DraftNews, MessageId, OutgoingId, StoredDraft};
+use letter_mail::{DraftId, DraftNews, MessageId, OutgoingId, SendPlan, StoredDraft};
 use rust_i18n::t;
 
-use super::{Letter, Slot, goes_by_itself};
+use super::{Letter, Slot, leaves_soon};
 use crate::{app::dispatch::Dispatch, session::Session};
 
 /// An answer that was begun and is not out.
@@ -25,21 +25,15 @@ enum Unfinished {
 impl Session {
     /// Shows a draft in the composer. Its letter does not go out meanwhile.
     pub fn open_draft(&mut self, id: DraftId, cx: &mut Context<Self>) {
-        self.open_draft_wishing(id, None, cx);
-    }
-
-    /// The same for a letter that was sent before, with what was chosen for it.
-    pub(super) fn open_draft_wishing(
-        &mut self,
-        id: DraftId,
-        wish: Option<String>,
-        cx: &mut Context<Self>,
-    ) {
+        // What was chosen for it when it was sent before.
+        let content = self.writing.letter_of(id).map(|letter| &letter.content);
+        let wish = content.and_then(|content| content.follow_up.clone());
+        let plan = content.and_then(|content| content.plan);
         let work = move |dispatch: &Dispatch| {
             let unsent = dispatch.set_aside(id)?;
             Ok((dispatch.drafts.open(id)?, unsent))
         };
-        self.write_down(work, cx, |session, opened, cx| {
+        self.write_down(work, cx, move |session, opened, cx| {
             if session.writing.forwarding.take().is_some() {
                 session.end_notice(&t!("compose.reading_original"), cx);
             }
@@ -50,10 +44,21 @@ impl Session {
             if draft.is_none() {
                 return session.inform(t!("drafts.gone"), cx);
             }
-            session.writing.to_open = draft;
-            session.writing.wish = wish;
-            session.compose(cx);
+            session.show_draft(draft, (wish, plan), cx);
         });
+    }
+
+    fn show_draft(
+        &mut self,
+        draft: Option<StoredDraft>,
+        (wish, plan): (Option<String>, Option<SendPlan>),
+        cx: &mut Context<Self>,
+    ) {
+        self.writing.to_open = draft;
+        self.writing.wish = wish;
+        // A time that is over is no time to send it.
+        self.writing.plan = plan.filter(|plan| plan.at > Utc::now());
+        self.compose(cx);
     }
 
     /// Moves a letter from another editor into the composer. `opened` says
@@ -65,7 +70,7 @@ impl Session {
         cx: &mut Context<Self>,
         opened: impl FnOnce(bool, &mut App) + 'static,
     ) {
-        let wish = letter.follow_up.clone();
+        let chosen = (letter.follow_up.clone(), letter.plan);
         let work = move |dispatch: &Dispatch| {
             let id = slot.save(dispatch, &letter)?;
             dispatch.drafts.close(id);
@@ -75,9 +80,7 @@ impl Session {
             let draft = draft.flatten();
             let is_open = draft.is_some();
             if is_open {
-                session.writing.to_open = draft;
-                session.writing.wish = wish;
-                session.compose(cx);
+                session.show_draft(draft, chosen, cx);
             }
             cx.defer(move |cx| opened(is_open, cx));
         });
@@ -178,7 +181,7 @@ impl Session {
                     continue;
                 };
                 match dispatch.letter_of(id)? {
-                    Some(letter) if goes_by_itself(&letter) => {}
+                    Some(letter) if leaves_soon(&letter) => {}
                     Some(letter) => return Ok(Some(Unfinished::Stopped(letter.id))),
                     None => {
                         return Ok(dispatch

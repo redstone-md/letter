@@ -47,7 +47,7 @@ impl Bench {
     fn send_again(&self, draft: DraftId, change: impl FnOnce(&mut Draft)) -> OutgoingId {
         let sent = self
             .dispatch
-            .hand_over(&account(), draft, Utc::now(), None, change);
+            .hand_over(&account(), draft, Leaves::At(Utc::now()), None, change);
         sent.expect("handed over").0
     }
 }
