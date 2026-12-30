@@ -68,7 +68,12 @@ pub fn proposed(session: &Session) -> Vec<Row> {
 }
 
 /// Everything that fits: what the store found, and what is known here.
-pub fn of_query(found: Option<&Found>, words: &str, session: &Session) -> Vec<Row> {
+pub fn of_query(
+    found: Option<&Found>,
+    words: &str,
+    press: Option<Press>,
+    session: &Session,
+) -> Vec<Row> {
     let mut rows = Vec::new();
     let mut thrown_out: Vec<Item> = Vec::new();
     if let Some(found) = found {
@@ -119,12 +124,14 @@ pub fn of_query(found: Option<&Found>, words: &str, session: &Session) -> Vec<Ro
         Item::new(Target::WriteTo(to), IconName::Compose, label)
     }));
     rows.extend(group("command.group.do", commands));
+    rows.extend(press.into_iter().flat_map(ask_servers));
     rows.extend(group("command.group.out", thrown_out));
     rows
 }
 
-/// The last line, so that Enter means it only when nothing else is there.
-pub fn ask_servers(press: Press) -> Vec<Row> {
+/// Below all that was found, so that Enter means it only when nothing else is
+/// there.
+fn ask_servers(press: Press) -> Vec<Row> {
     let label = button_label(press);
     let item = Item::new(Target::AskServers, IconName::Infrastructure, label);
     group("command.group.server", vec![item])

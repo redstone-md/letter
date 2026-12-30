@@ -24,7 +24,7 @@ use super::{
     commands::{Command, Group, all},
     finder::Found,
     item::{Item, Target},
-    rows::{Row, ask_servers, of_commands, of_query, proposed},
+    rows::{Row, of_commands, of_query, proposed},
 };
 use crate::{
     session::Session,
@@ -207,12 +207,9 @@ impl CommandField {
             } else {
                 self.query.words.join(" ")
             };
-            let mut rows = of_query(self.found.as_ref(), &words, session);
-            if self.errors.is_empty()
-                && let Some(press) = session.server_press(&text)
-            {
-                rows.extend(ask_servers(press));
-            }
+            let press = session.server_press(&text);
+            let press = press.filter(|_| self.errors.is_empty());
+            let mut rows = of_query(self.found.as_ref(), &words, press, session);
             if !self.errors.is_empty() {
                 // The list would leave out the limit that is not understood.
                 rows.retain(

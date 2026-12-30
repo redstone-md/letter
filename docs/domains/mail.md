@@ -82,7 +82,7 @@ finds is stored and placed like old mail, without an alert.
   `arriving`. The synchronisation brings it, so that it can raise an alert.
 
 - **In the window** `command/asking/` keeps the newest question with one answer for each
-  account. The last line of the command field asks, and a button above the results in Mail
+  account. A line below the finds of the command field asks, and a button above the results in Mail
   does. A second press asks those that failed, or for more of those that have more. What only
   a server finds stands in a group of its own, because a search here would leave it out.
 - **Threads.** The round holds its connection, which cannot be shared. What borrows it over

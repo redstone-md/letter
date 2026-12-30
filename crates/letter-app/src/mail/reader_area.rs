@@ -44,7 +44,7 @@ impl Area for ReaderArea {
         static OF_READER: [Command; 7] = commands! {
             Decide: "command.do.save", "save", Download, SaveAs, on_open_mail;
             Decide: "letter.reply_all", "reply", ReplyAll, ReplyToAll, on_open_mail;
-            Decide: "newsletters.leave", "newsletters.terms", Newspaper, newsletter::Unsubscribe, on_open_mail;
+            Decide: "newsletters.leave", "unsubscribe", Newspaper, newsletter::Unsubscribe, on_open_mail;
             Decide: "letter.forward", "forward", Forward, Forward, on_open_mail;
             Decide: "letter.forward_file", "forward", Forward, ForwardFile, on_open_mail;
             Lists: "command.do.page_down", "screen", ChevronDown, PageDown, on_open_mail;

@@ -29,4 +29,3 @@ newsletters:
   asking: "Letter was closed before it unsubscribed from %{who}. Do it now?"
   "no": "No"
   again: "Ask once more"
-  terms: "newsletter leave stop list"
