@@ -1,11 +1,17 @@
 .story {
-  background: linear-gradient(var(--wall-top), var(--wall) 75%);
+  --sky: linear-gradient(var(--wall-top), var(--wall) 75%);
+  /* The first caption stands here; the camera leaves this part of the picture free. */
+  --top: clamp(5rem, 11.5svh, 8rem);
+  position: relative;
+  background: var(--wall);
 }
 
-.stage {
+.hero {
   position: relative;
-  min-height: 100svh;
-  padding: calc(var(--header) + 3rem) var(--side) 4rem;
+  height: max(100svh, 34rem);
+  overflow: clip;
+  container-type: size;
+  background: var(--sky);
 }
 
 .canvas {
@@ -13,18 +19,148 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  opacity: 0;
   pointer-events: none;
 }
 
-.first {
-  position: relative;
-  display: grid;
-  gap: 1.25rem;
-  max-width: 41rem;
+/*
+ * The same crop as the camera of the first moment (DESK[0] in features/scene/rig.ts): at least 13.6 x 8.2 units, held
+ * at the lower edge. The picture is 19.2 x 8.2 units, so the live stage takes its place without a jump.
+ */
+.heap img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(19.2 * min(100cqh / 8.2, 100cqw / 13.6));
+  max-width: none;
+  height: auto;
+  translate: -50%;
 }
 
-.beat {
-  position: relative;
-  max-width: 34rem;
-  margin-top: 3rem;
+.opening {
+  position: absolute;
+  top: var(--top);
+  left: var(--side);
+  display: grid;
+  gap: 1.15rem;
+  width: min(41rem, 50vw);
+}
+
+.opening h1 {
+  font-size: clamp(2.4rem, min(4.7vw, 8.4svh), 5.2rem);
+}
+
+.opening .lead {
+  max-width: 30rem;
+  font-size: clamp(1.05rem, min(1.35vw, 2.5svh), 1.3rem);
+  line-height: 1.5;
+}
+
+/* A Mac that hides its chip gets two buttons, and both must stand above the heap. */
+:global([data-system="mac"]:not([data-chip])) .opening {
+  gap: 0.85rem;
+}
+
+:global([data-system="mac"]:not([data-chip])) .opening h1 {
+  font-size: clamp(2.2rem, min(4vw, 7.2svh), 4.6rem);
+}
+
+:global([data-system="mac"]:not([data-chip])) .opening a {
+  min-height: 0;
+}
+
+/* Clear of the first ribbon. */
+.opening p {
+  max-width: min(26rem, 100%);
+}
+
+:global([data-story="live"]) .story {
+  height: 420svh;
+}
+
+/* 100lvh: the bars of a phone's browser may come and go without a new size of the picture. */
+:global([data-story="live"]) .stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+
+:global([data-story="live"]) .hero {
+  height: 100%;
+}
+
+/* The live stage comes over the same picture, then the picture goes. */
+.hero:has([data-drawn]) .canvas {
+  opacity: 1;
+  transition: opacity 0.35s;
+}
+
+.hero:has([data-drawn]) .heap {
+  opacity: 0;
+  transition: opacity 0.1s 0.35s;
+}
+
+@media (min-aspect-ratio: 4 / 5) and (max-height: 640px) {
+  .story {
+    --top: 4.4rem;
+  }
+
+  .opening {
+    gap: 0.7rem;
+  }
+
+  .opening .lead {
+    display: none;
+  }
+}
+
+@media (min-aspect-ratio: 4 / 5) and (max-width: 1100px) {
+  .opening {
+    width: min(34rem, 60vw);
+  }
+}
+
+/* The phone's story: words above, picture below. The same query is NARROW in story-player.ts. */
+@media (max-aspect-ratio: 4 / 5) {
+  .story {
+    --top: 4.8rem;
+    --side: clamp(1.1rem, 4.6vw, 3rem);
+  }
+
+  .hero {
+    height: max(100svh, 180vw);
+  }
+
+  /* PHONE[0]: at least 6.6 x 11 units, held 11.9 units above the ground; the picture is 8.4 x 14.6 units. */
+  .heap img {
+    top: 0;
+    bottom: auto;
+    width: calc(8.4 * min(100cqh / 11, 100cqw / 6.6));
+  }
+
+  .opening {
+    right: var(--side);
+    gap: 0.8rem;
+    width: auto;
+    max-width: 38rem;
+    font-size: clamp(0.92rem, 3.9vw, 1.2rem);
+  }
+
+  .opening h1 {
+    font-size: clamp(2rem, 9.7vw, 4.2rem);
+  }
+
+  .opening .lead {
+    font-size: clamp(1rem, 4.1vw, 1.4rem);
+    line-height: 1.42;
+  }
+
+  :global([data-story="live"]) .story {
+    height: 380svh;
+  }
+
+  :global([data-story="live"]) .stage {
+    height: 100lvh;
+  }
 }
