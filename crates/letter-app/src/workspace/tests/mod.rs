@@ -166,12 +166,13 @@ fn a_page_begins_at_its_top_and_keeps_its_place_under_a_mail(cx: &mut TestAppCon
     });
     assert_eq!(visits(cx), before);
 
-    sleep(BURST + BURST / 4);
-    cx.simulate_keystrokes("g n");
-    assert!(visits(cx) > before);
     settle(&session, cx);
-    session.read_with(cx, |session, _| {
+    // In one step: a case that Letter closes meanwhile takes the cursor along.
+    session.update(cx, |session, cx| {
+        session.go_to(Page::Now, cx);
         let first = session.attention_items().into_iter().next();
+        assert!(first.is_some());
         assert_eq!(session.attention.cursor, first);
     });
+    assert!(visits(cx) > before);
 }

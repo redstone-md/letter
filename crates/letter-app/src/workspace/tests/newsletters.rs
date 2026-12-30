@@ -38,6 +38,31 @@ fn states(session: &Session) -> Vec<UnsubscribeState> {
     wishes.map(|wish| wish.state).collect()
 }
 
+/// The caretaker shares the way to the files and may be busy.
+fn assert_states(
+    session: &Entity<Session>,
+    expected: &[UnsubscribeState],
+    cx: &mut VisualTestContext,
+) {
+    let read = |cx: &mut VisualTestContext| session.read_with(cx, |session, _| states(session));
+    for _ in 0..50 {
+        settle(session, cx);
+        if read(cx) == expected {
+            return;
+        }
+    }
+    assert_eq!(read(cx), expected);
+}
+
+/// Goes the way of the keys: the sheet, and Enter for its answer.
+fn leave(session: &Entity<Session>, id: MessageId, cx: &mut VisualTestContext) {
+    session.update(cx, |session, cx| session.ask_to_leave(id, cx));
+    settle(session, cx);
+    session.read_with(cx, |session, _| assert!(states(session).is_empty()));
+    sleep(BURST + BURST / 4);
+    cx.simulate_keystrokes("enter");
+}
+
 #[gpui::test]
 fn undo_takes_back_the_request_and_the_quiet(cx: &mut TestAppContext) {
     let (session, cx) = open(cx);
@@ -45,27 +70,20 @@ fn undo_takes_back_the_request_and_the_quiet(cx: &mut TestAppContext) {
     let id = session.read_with(cx, |session, _| an_issue(session));
     let before = session.read_with(cx, |session, _| place(session, id));
 
-    session.update(cx, |session, cx| session.ask_to_leave(id, cx));
-    settle(&session, cx);
-    session.read_with(cx, |session, _| assert!(states(session).is_empty()));
-    sleep(BURST + BURST / 4);
-    cx.simulate_keystrokes("enter");
-    settle(&session, cx);
-    session.read_with(cx, |session, _| {
-        assert_eq!(states(session), [UnsubscribeState::Held]);
-        assert_comes_to(session, id, Place::Quiet);
-    });
-
+    leave(&session, id, cx);
+    assert_states(&session, &[UnsubscribeState::Held], cx);
+    // At once: the time for undo runs on a busy computer too.
     session.update(cx, |session, cx| session.undo(cx));
-    // The caretaker shares the way to the files and may be busy.
-    for _ in 0..50 {
-        settle(&session, cx);
-        if session.read_with(cx, |session, _| states(session).is_empty()) {
-            break;
-        }
-    }
-    session.read_with(cx, |session, _| {
-        assert_eq!(states(session), []);
-        assert_comes_to(session, id, before);
-    });
+    assert_states(&session, &[], cx);
+    session.read_with(cx, |session, _| assert_comes_to(session, id, before));
+}
+
+#[gpui::test]
+fn a_newsletter_that_was_left_is_quiet(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    settle(&session, cx);
+    let id = session.read_with(cx, |session, _| an_issue(session));
+    leave(&session, id, cx);
+    settle(&session, cx);
+    session.read_with(cx, |session, _| assert_comes_to(session, id, Place::Quiet));
 }
