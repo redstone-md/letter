@@ -6,7 +6,8 @@ use chrono::{DateTime, TimeDelta, Utc};
 use letter_accounts::AccountId;
 use letter_attention::{CaseState, Ledger, MessageKey, Place, REASON};
 use letter_mail::{
-    Intake, ListCursor, MailError, MailScope, MailStore, MessageId, MessageSummary, Origin, Placer,
+    FolderRole, Intake, ListCursor, MailError, MailScope, MailStore, MessageId, MessageSummary,
+    Origin, Placer,
 };
 use letter_work::WorkStore;
 
@@ -189,13 +190,18 @@ impl Repair {
                 _ => astray.push(key),
             }
         }
+        let folders = self.store.folders(None)?.into_iter();
+        let trash = folders.filter(|folder| folder.role == FolderRole::Trash);
+        let trash: HashSet<_> = trash.map(|folder| folder.id).collect();
         for case in self.work.cases(CaseState::NeedsMe, DateTime::UNIX_EPOCH)? {
             if shown.contains(&case.id) {
                 continue;
             }
-            // A case whose mail is not here (yet) stands for itself.
+            // A case whose mail is not here (yet) stands for itself, and mail in
+            // the trash stands in no place.
             for key in case.messages {
-                if !self.store.ids_of(&key)?.is_empty() {
+                let copies = self.store.rows_of(&self.store.ids_of(&key)?)?;
+                if copies.iter().any(|copy| !trash.contains(&copy.folder)) {
                     astray.push(key);
                 }
             }
