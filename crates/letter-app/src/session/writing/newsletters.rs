@@ -6,14 +6,14 @@ use std::time::Duration;
 use chrono::Utc;
 use gpui::Context;
 use letter_accounts::AccountId;
-use letter_attention::{DecisionId, Standing, Target, read_records};
+use letter_attention::DecisionId;
 use letter_core::MessageContent;
 use letter_mail::{
-    MailStore, MessageId, Newsletter, Unsubscribe, UnsubscribeId, UnsubscribeOffers,
-    UnsubscribeResult, UnsubscribeState,
+    MessageId, Newsletter, Unsubscribe, UnsubscribeId, UnsubscribeResult, UnsubscribeState,
 };
 use rust_i18n::t;
 
+use super::leaving_offer::{Found, LeavingOffer};
 use crate::{
     app::{dispatch::Dispatch, triage::Consent},
     areas,
@@ -29,50 +29,6 @@ pub const LEAVING_TIME: Duration = Duration::from_secs(10);
 struct Newsletters {
     /// The newest first. `None` until they were read for the first time.
     wishes: Option<Vec<Unsubscribe>>,
-}
-
-/// What the sheet asks about.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LeavingOffer {
-    pub message: MessageId,
-    pub who: String,
-    pub ways: UnsubscribeOffers,
-    /// What becomes quiet with it.
-    target: Target,
-    /// The user wanted to leave it before.
-    pub former: Option<Unsubscribe>,
-}
-
-enum Found {
-    Offer(Box<LeavingOffer>),
-    NotProven,
-    NoWay,
-}
-
-impl Found {
-    fn read(store: &MailStore, dispatch: &Dispatch, id: MessageId) -> anyhow::Result<Self> {
-        let (mail, content) = (store.message(id)?, store.content(id)?);
-        let ways = UnsubscribeOffers::of(&content.bulk);
-        let newsletter = Newsletter::of(&mail.account, &content);
-        let Some(newsletter) = newsletter.filter(|_| !mail.outgoing && !ways.is_empty()) else {
-            return Ok(Self::NoWay);
-        };
-        let facts = read_records(&store.facts(id)?).facts;
-        if facts.is_none_or(|facts| facts.sender.standing != Standing::Proven) {
-            return Ok(Self::NotProven);
-        }
-        let sender = mail.from.email.to_lowercase();
-        Ok(Self::Offer(Box::new(LeavingOffer {
-            message: id,
-            who: mail.from.display_name().to_owned(),
-            ways,
-            target: match content.bulk.list_id {
-                Some(list) => Target::Newsletter(list),
-                None => Target::Sender(sender),
-            },
-            former: dispatch.unsubscriber.wish_about(&newsletter)?,
-        })))
-    }
 }
 
 impl Session {
