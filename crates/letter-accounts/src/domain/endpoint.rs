@@ -33,6 +33,12 @@ impl Endpoint {
         }
     }
 
+    /// Bridges of several providers may all listen on this computer, each on a
+    /// port of its own.
+    pub fn is_same_server(&self, other: &Self) -> bool {
+        self.port == other.port && self.host.eq_ignore_ascii_case(&other.host)
+    }
+
     pub(super) fn validate(&self) -> Result<(), AccountError> {
         if self.host.is_empty() {
             return Err(AccountError::MissingHost);

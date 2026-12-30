@@ -53,6 +53,9 @@ pub struct Account {
     /// The server was found to write no results of sender checks.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub writes_no_results: bool,
+    /// Its own mail says so, not that of another mailbox on the same server.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub results_are_own: bool,
     /// The owner agreed to check signatures on this computer, which asks the
     /// DNS resolver about senders.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -82,6 +85,7 @@ impl Account {
             forwarders: Vec::new(),
             result_servers: Vec::new(),
             writes_no_results: false,
+            results_are_own: false,
             checks_signatures: false,
         };
         account.validate()?;
@@ -108,7 +112,7 @@ impl Account {
     /// learnt for `known` before. What was learnt about a server is dropped
     /// when the server changed.
     pub fn with_choices_of(self, known: &Self) -> Self {
-        let same_server = self.imap.host.eq_ignore_ascii_case(&known.imap.host);
+        let same_server = self.imap.is_same_server(&known.imap);
         Self {
             signature: known.signature.clone(),
             stamp: known.stamp.clone(),
@@ -121,6 +125,7 @@ impl Account {
                 Vec::new()
             },
             writes_no_results: same_server && known.writes_no_results,
+            results_are_own: same_server && known.results_are_own,
             checks_signatures: known.checks_signatures,
             ..self
         }
