@@ -22,10 +22,15 @@ pub(super) fn is_new(figure: Figure, earlier: &[Vec<Figure>]) -> bool {
     !known.is_empty() && !known.contains(&figure.value) && !names_others(&known)
 }
 
-/// Whether nothing about this account is worth a look.
+/// Whether this account is one that stood here before. Another one each time
+/// brings no mail into sight, but it lets none out of sight either.
 pub(super) fn is_usual(figure: Figure, earlier: &[Vec<Figure>]) -> bool {
-    let is_known = !is_sure(figure.value) || !known(figure, earlier).is_empty();
-    is_known && !is_new(figure, earlier)
+    if !is_sure(figure.value) {
+        return !is_new(figure, earlier);
+    }
+    let here = here(figure, earlier);
+    let is_only_one = here.iter().all(|value| *value == figure.value);
+    here.contains(&figure.value) && (is_only_one || here.len() >= MANY)
 }
 
 pub(super) fn is_account(value: i64) -> bool {
@@ -39,14 +44,18 @@ fn is_sure(value: i64) -> bool {
 /// The accounts that stood beside the same name or, where none did, all that the
 /// sender named.
 fn known(figure: Figure, earlier: &[Vec<Figure>]) -> Vec<i64> {
-    let all = || earlier.iter().flatten();
-    let here = all().filter(|other| other.place == figure.place && is_account(other.value));
-    let here: Vec<i64> = here.map(|other| other.value).collect();
+    let here = here(figure, earlier);
     if !here.is_empty() || !is_sure(figure.value) {
         return here;
     }
-    let anywhere = all().filter(|other| is_sure(other.value));
-    anywhere.map(|other| other.value).collect()
+    let all = earlier.iter().flatten().map(|other| other.value);
+    all.filter(|value| is_sure(*value)).collect()
+}
+
+fn here(figure: Figure, earlier: &[Vec<Figure>]) -> Vec<i64> {
+    let all = earlier.iter().flatten();
+    let here = all.filter(|other| other.place == figure.place && is_account(other.value));
+    here.map(|other| other.value).collect()
 }
 
 fn names_others(known: &[i64]) -> bool {

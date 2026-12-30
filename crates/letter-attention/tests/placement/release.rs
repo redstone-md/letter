@@ -208,3 +208,19 @@ fn only_what_somebody_noticed_has_a_line_of_its_own() {
     let group = world.deliver(&letter(2, "Ihr Vater ist krank.")).group;
     assert_ne!(group, Some(UnclearGroup::Unnoticed));
 }
+
+/// Only a number that was there before lets such a mail pass.
+#[test]
+fn an_account_is_usual_only_when_it_was_there_before() {
+    let ending = |digits: &str| format!("{USUAL}\nKonto mit der Endung {digits}");
+    let same = [(); 6].map(|()| ending("5520"));
+    assert_eq!(place(&same.each_ref().map(String::as_str)), Place::Ordinary);
+
+    let digits = ["5520", "5520", "5520", "5520", "5520", "0913"];
+    let other = digits.map(ending);
+    assert_eq!(place(&other.each_ref().map(String::as_str)), Place::Unclear);
+
+    let digits = ["4417", "8812", "2207", "7731", "3305", "0913", "6102"];
+    let each = digits.map(ending);
+    assert_eq!(place(&each.each_ref().map(String::as_str)), Place::Unclear);
+}
