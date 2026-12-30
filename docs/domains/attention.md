@@ -51,6 +51,9 @@ The first step that has an answer wins.
    A text that it sends for the first time stays in Unclear unless it is a mere receipt.
 8. Everything else is Unclear.
 
+At the first reading mail is judged while the history is still short. When a mailbox is read,
+Letter judges once more what is unclear and what a better history can change.
+
 The result depends only on the message, your decisions, the version of the rules and the
 history as it was when the message arrived. So Letter can judge old mail again after an
 update, 90 days back.
@@ -190,6 +193,10 @@ ends it.
 
 - An alert at once that nobody opened is repeated one time, after ten minutes. More than five
   within an hour are told together.
+- While old mail is read for the first time, only a case that ends within six hours rings.
+  One alert tells of the others when the reading is over.
+- More than three reminders of one moment are one. A loss without a date that is older than a
+  day gets none: it stands on Now.
 - A case is reminded of at half and at 85 % of the time left, a loss without a date after four
   hours, an invitation 15 minutes before it begins. A reminder that would
   fall into the quiet hours comes before or after them, as long as that is in time.
