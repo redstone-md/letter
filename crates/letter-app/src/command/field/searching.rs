@@ -36,11 +36,23 @@ impl CommandField {
         }));
     }
 
+    /// A server has answered: what it named is shown beside the rest.
+    pub(super) fn follow_servers(&mut self, cx: &mut Context<Self>) {
+        let version = self.session.read(cx).server_version();
+        let is_new = std::mem::replace(&mut self.server_version, version) != version;
+        // A search that still runs may have begun before the answer.
+        if is_new && (self.found.is_some() || self.is_searching) {
+            let number = self.newest.fetch_add(1, Ordering::Relaxed) + 1;
+            self.search(number, Duration::ZERO, cx);
+        }
+    }
+
     pub(super) fn search(&mut self, number: usize, pause: Duration, cx: &mut Context<Self>) {
         let session = self.session.read(cx);
         let services = session.services.clone();
         let search = Search {
             query: self.query.clone(),
+            on_servers: session.server_hits(&self.text(cx)),
             account: session.account_with(&session.sender_for(None)),
             number,
             newest: self.newest.clone(),
@@ -70,8 +82,9 @@ impl CommandField {
         }
         self.build_rows(cx);
         // Nobody has seen yet that Enter would carry out a command: whoever
-        // looks for "archive" and finds nothing archives nothing.
-        let is_command = |item: &Item| matches!(item.target, Target::Run(_));
+        // looks for "archive" and finds nothing archives nothing. Nor is a
+        // server asked.
+        let is_command = |item: &Item| matches!(item.target, Target::Run(_) | Target::AskServers);
         let is_unseen = self.current().is_some_and(|(_, item)| is_command(item));
         if std::mem::take(&mut self.is_awaited) && !is_unseen {
             self.choose(false, cx);

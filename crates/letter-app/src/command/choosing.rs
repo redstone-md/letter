@@ -29,6 +29,12 @@ impl CommandField {
             return cx.emit(Finished::Run(command));
         }
         let text = self.text(cx);
+        if matches!(target, Target::AskServers) {
+            // The answers come into this field.
+            return self
+                .session
+                .update(cx, |session, cx| session.ask_servers(&text, cx));
+        }
         self.session.update(cx, |session, cx| match target {
             Target::File {
                 message,
@@ -46,7 +52,7 @@ impl CommandField {
             Target::Person(email) => session.show_person(&email, cx),
             Target::Scope(scope) => session.open_found_scope(scope, cx),
             Target::WriteTo(to) => session.write_to(to, cx),
-            Target::Run(_) => {}
+            Target::Run(_) | Target::AskServers => {}
         });
         cx.emit(Finished::Went);
     }

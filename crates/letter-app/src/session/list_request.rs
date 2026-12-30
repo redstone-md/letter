@@ -45,6 +45,8 @@ pub(super) struct Request {
     pub query: String,
     /// The same for the list of mails, which knows its own accounts.
     pub search: SearchQuery,
+    /// What servers named for it.
+    pub on_servers: Vec<MessageId>,
     pub open_chat: Option<(AccountId, String)>,
     pub selected: Option<MessageId>,
     /// Older unread mail that stands on Now is not listed a second time.
@@ -83,7 +85,14 @@ impl Request {
         let (scope, filter) = (&self.key.scope, &self.filter);
         let mut ids = if self.key.is_search {
             let found = store.find(&self.search, FOUND_LIMIT)?.messages;
-            found.iter().map(|message| message.id).collect()
+            let mut ids: Vec<_> = found.iter().map(|message| message.id).collect();
+            if !self.on_servers.is_empty() {
+                let others = store.outlines_of(&self.on_servers)?.messages;
+                ids.extend(others.iter().map(|outline| outline.id));
+                ids.sort_unstable_by(|one, other| other.cmp(one));
+                ids.dedup();
+            }
+            ids
         } else {
             store.list_ids(scope, filter, limit)?
         };

@@ -52,6 +52,11 @@ impl Session {
             filter: self.list_filter(),
             account: self.mail.account_filter.clone(),
             search: parse(self.mail.query.trim(), self).0,
+            on_servers: self
+                .server_hits(&self.mail.query)
+                .iter()
+                .map(|it| it.id)
+                .collect(),
             query: self.mail.query.trim().to_owned(),
             open_chat: self
                 .mail

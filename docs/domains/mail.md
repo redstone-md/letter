@@ -81,6 +81,13 @@ finds is stored and placed like old mail, without an alert.
 - **News.** Mail that came after the last synchronisation of a folder is only counted, as
   `arriving`. The synchronisation brings it, so that it can raise an alert.
 
+- **In the window** `command/asking/` keeps the newest question with one answer for each
+  account. The last line of the command field asks, and a button above the results in Mail
+  does. A second press asks those that failed, or for more of those that have more. What only
+  a server finds stands in a group of its own, because a search here would leave it out.
+- **Threads.** The round holds its connection, which cannot be shared. What borrows it over
+  an `await` keeps the whole search from running on the network runtime.
+
 `ServerSearch::largest` names the largest mails of an account over all folders, from one
 megabyte. It asks for sizes only and brings the headers of what is missing here.
 

@@ -11,6 +11,7 @@ pub mod mcp;
 pub mod memory;
 pub mod presence;
 pub mod registrations;
+pub mod server_search;
 pub mod services;
 pub mod spam_filter;
 pub mod triage;

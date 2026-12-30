@@ -6,6 +6,7 @@ use gpui::{Entity, TestAppContext, VisualTestContext, prelude::*};
 use letter_settings::{MailMode, Settings};
 
 mod acts;
+mod asking;
 mod letters;
 mod meetings;
 mod newsletters;

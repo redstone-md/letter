@@ -24,7 +24,7 @@ use super::{
     commands::{Command, Group, all},
     finder::Found,
     item::{Item, Target},
-    rows::{Row, of_commands, of_query, proposed},
+    rows::{Row, ask_servers, of_commands, of_query, proposed},
 };
 use crate::{
     session::Session,
@@ -69,6 +69,8 @@ pub struct CommandField {
     newest: Arc<AtomicUsize>,
     searching: Option<Task<()>>,
     looking_again: Option<Task<()>>,
+    /// The answers of servers that were looked at.
+    server_version: usize,
     pub(super) scroll: ScrollHandle,
     pub(super) smooth: SmoothScroll,
 }
@@ -103,6 +105,7 @@ impl CommandField {
         .detach();
         cx.observe(&session, |this, _, cx| {
             this.look_again(cx);
+            this.follow_servers(cx);
             this.build_rows(cx);
         })
         .detach();
@@ -113,6 +116,7 @@ impl CommandField {
             Some((command.name, key?))
         });
         let scroll = ScrollHandle::new();
+        let server_version = session.read(cx).server_version();
         let mut this = Self {
             session,
             focus: cx.focus_handle(),
@@ -131,6 +135,7 @@ impl CommandField {
             newest: Arc::default(),
             searching: None,
             looking_again: None,
+            server_version,
             smooth: SmoothScroll::new(&scroll),
             scroll,
         };
@@ -203,6 +208,11 @@ impl CommandField {
                 self.query.words.join(" ")
             };
             let mut rows = of_query(self.found.as_ref(), &words, session);
+            if self.errors.is_empty()
+                && let Some(press) = session.server_press(&text)
+            {
+                rows.extend(ask_servers(press));
+            }
             if !self.errors.is_empty() {
                 // The list would leave out the limit that is not understood.
                 rows.retain(

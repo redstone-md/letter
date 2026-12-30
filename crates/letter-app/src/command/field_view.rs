@@ -6,6 +6,7 @@ use rust_i18n::t;
 
 use super::{
     Close, NextLine, PreviousLine, RunLine, SaveLine,
+    asking::server_words,
     chip_view::removable_chip,
     chips::{Suggestion, chip_label, suggestions, without},
     field::{COMMANDS_ONLY, CommandField},
@@ -148,7 +149,9 @@ impl CommandField {
     fn foot(&self, cx: &Context<Self>) -> Option<Div> {
         let palette = Palette::of(cx);
         let found = self.found.as_ref()?;
-        let words = reach_words(&found.results, self.session.read(cx));
+        let session = self.session.read(cx);
+        let reach = reach_words(&found.results, session);
+        let servers = server_words(session, &self.text(cx));
         Some(
             div()
                 .flex_none()
@@ -158,7 +161,8 @@ impl CommandField {
                 .border_color(palette.border)
                 .type_note()
                 .text_color(palette.muted)
-                .child(words),
+                .child(reach)
+                .children(servers.map(|words| div().child(words))),
         )
     }
 }

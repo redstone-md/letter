@@ -16,6 +16,7 @@ mod newsletter;
 mod post;
 mod repeated;
 mod samples;
+mod server_search;
 mod servers;
 #[cfg(test)]
 mod tests;
@@ -23,6 +24,7 @@ mod weekly;
 mod world;
 
 pub use newsletter::Pictures;
+pub use server_search::ask_server;
 
 use self::{
     post::{Envelope, SERVER},
@@ -217,6 +219,7 @@ impl World<'_> {
             ("up-0", Command::StayVisible),
             ("news", Command::StayVisible),
             ("tent-1", Command::Done),
+            ("meeting", Command::Done),
             ("meeting-moved", Command::Done),
             ("fair", Command::Done),
             ("palette-1", Command::Done),
