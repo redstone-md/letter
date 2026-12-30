@@ -33,6 +33,6 @@ about:
   title: "About Letter"
   version: "Version"
   licences: "Licences"
-  licences_hint: "The typeface, the icons, the small reader and the libraries that Letter is made with"
+  licences_hint: "Letter is free software under the GNU GPL 3. Also the typeface, the icons, the small reader and the libraries it is made with"
   show: "Show"
   hide: "Hide"

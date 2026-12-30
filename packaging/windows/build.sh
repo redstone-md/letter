@@ -64,6 +64,7 @@ cp "$here/README.txt" "$work/letter/README.txt"
 notices=$work/letter/licences
 app=$root/crates/letter-app/assets
 mkdir "$notices"
+cp "$root/LICENSE" "$notices/letter.txt"
 cp "$root/crates/letter-attention/tools/second_opinion/LICENSES.md" "$notices/small-reader.txt"
 cp "$app/fonts/OFL.txt" "$notices/onest-font.txt"
 cp "$app/icons/LICENSE" "$notices/lucide-icons.txt"

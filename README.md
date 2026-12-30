@@ -132,7 +132,8 @@ examples/modules/     # a module to copy
 
 ## License
 
-No licence has been chosen yet, so all rights are reserved. The bundled Onest
+Letter is free software under the [GNU General Public License, version 3](LICENSE).
+Whoever passes on a changed version passes on its source too. The bundled Onest
 font, with Greek letters from Inter, is under the SIL Open Font License, and the Lucide
 icons are under ISC. The word numbers of the second opinion come from models under the
 [MIT licence](crates/letter-attention/tools/second_opinion/LICENSES.md). Letter shows

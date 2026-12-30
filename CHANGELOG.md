@@ -4,6 +4,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 ### Added
+- Letter is free software under the GNU General Public License, version 3.
 - Sign-in with Microsoft for Outlook.com and Microsoft 365, and with Google for Gmail.
 - Servers for Gmail, iCloud, Seznam, Email Profi and other services, also on company
   domains.

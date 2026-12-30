@@ -4,8 +4,9 @@
 
 use letter_attention::SmallReader;
 
-/// Name and notice of each work, the short ones first.
-const WORKS: [(&str, &str); 5] = [
+/// Name and notice of each work: Letter itself, then the short ones first.
+const WORKS: [(&str, &str); 6] = [
+    ("Letter", include_str!("../../../../LICENSE")),
     ("Onest", include_str!("../../assets/fonts/OFL.txt")),
     ("Lucide", include_str!("../../assets/icons/LICENSE")),
     ("Small reader", SmallReader::LICENCES),
@@ -86,7 +87,7 @@ mod tests {
     /// After a change of `Cargo.lock`: `packaging/licences/build.sh`.
     #[test]
     fn every_library_of_the_program_has_its_notice() {
-        let (_, notices) = WORKS[4];
+        let (_, notices) = WORKS[5];
         let known: HashSet<_> = notices.lines().collect();
         for target in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-gnu"] {
             let libraries = libraries(target);
@@ -103,6 +104,7 @@ mod tests {
     fn whoever_made_a_part_of_the_program_is_named() {
         let lines: Vec<_> = lines().collect();
         for name in [
+            "GNU GENERAL PUBLIC LICENSE",
             "Onest Project",
             "Lucide",
             "Thomas van Dongen",
