@@ -8,7 +8,7 @@ use super::{replies::RepliesSection, row::row};
 use crate::{
     areas::Area,
     session::Session,
-    shared::ui::{Segmented, Toggle, section_title},
+    shared::ui::{Segmented, Toggle, dp, section_title},
 };
 
 pub struct SendingArea;
@@ -96,6 +96,6 @@ impl Render for SendingSection {
                 cx,
             ))
             .children(toggles)
-            .child(self.replies.clone())
+            .child(div().pt(dp(28.)).child(self.replies.clone()))
     }
 }
