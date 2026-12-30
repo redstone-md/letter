@@ -82,10 +82,24 @@ fn is_by_machine(content: &MessageContent) -> bool {
     content.is_bulk() || is_submitted_by_machine || is_automatic_reply || content.failure.is_some()
 }
 
-/// Whether somebody may read what is sent there.
-fn takes_answers(email: &str) -> bool {
+/// Whether an address can stand in a recipient field as it is. One that others
+/// wrote may be broken, or read as several or as another one.
+pub fn is_usable_address(email: &str) -> bool {
     /// The longest address that mail can carry (RFC 5321).
     const LONGEST: usize = 254;
+    let Some((name, domain)) = email.rsplit_once('@') else {
+        return false;
+    };
+    let is_broken = name.is_empty()
+        || domain.is_empty()
+        || email.len() > LONGEST
+        || email.contains(|c: char| c.is_whitespace() || c.is_control() || is_invisible(c))
+        || email.contains([',', ';', '<', '>', '"']);
+    !is_broken
+}
+
+/// Whether somebody may read what is sent there.
+fn takes_answers(email: &str) -> bool {
     const ROBOTS: [&str; 11] = [
         "noreply",
         "donotreply",
@@ -99,19 +113,10 @@ fn takes_answers(email: &str) -> bool {
         "unsubscribe",
         "autoreply",
     ];
-    let Some((name, domain)) = email.rsplit_once('@') else {
-        return false;
-    };
-    let is_broken = name.is_empty()
-        || domain.is_empty()
-        || email.len() > LONGEST
-        // Taken over into a recipient field, these would read as several
-        // addresses or look like another one.
-        || email.contains(|c: char| c.is_whitespace() || c.is_control() || is_invisible(c))
-        || email.contains([',', ';', '<', '>', '"']);
-    if is_broken {
+    if !is_usable_address(email) {
         return false;
     }
+    let (name, _) = email.rsplit_once('@').unwrap_or_default();
     let name = name.to_lowercase();
     // `reply+token@` answers one thread of a service and is useless later.
     if name.starts_with("reply+") || name.contains("noreply") {

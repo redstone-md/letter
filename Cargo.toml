@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*"]
+members = ["crates/*", "packaging/release"]
 
 [workspace.package]
 version = "0.1.0"
@@ -19,6 +19,7 @@ letter-spam = { path = "crates/letter-spam" }
 letter-import = { path = "crates/letter-import" }
 letter-modules = { path = "crates/letter-modules" }
 letter-settings = { path = "crates/letter-settings" }
+letter-updates = { path = "crates/letter-updates" }
 letter-work = { path = "crates/letter-work" }
 
 anyhow = "1.0"
@@ -37,10 +38,11 @@ bytes = "1"
 calcard = { version = "0.3", default-features = false }
 chrono = { version = "0.4", default-features = false, features = ["clock", "serde", "std", "unstable-locales"] }
 chrono-tz = { version = "0.10", features = ["serde"] }
-clap = { version = "4.6", features = ["derive"] }
+clap = { version = "4.6", features = ["derive", "env"] }
 cssparser = "0.38"
 data-url = "0.3"
 directories = "6.0"
+encoding_rs = "0.8"
 flate2 = "1.1"
 futures = "0.3"
 gpui = "0.3"
@@ -71,13 +73,20 @@ mimalloc = { version = "3.7", features = ["no_thp", "override"] }
 mail-auth = { version = "0.17", default-features = false, features = ["dns-hickory", "aws-lc-rs"] }
 mail-parser = { version = "1.1", features = ["full_encoding"] }
 mime_guess = "2.0"
+# Signs releases. The program itself only has `minisign-verify`.
+minisign = "0.11"
+minisign-verify = "0.3"
 notify = "9.0"
 notify-rust = "4.19"
 oauth2 = { version = "5.0", default-features = false }
 parking_lot = "0.12"
+# Runs only in the child process that reads one file (`letter-document-reader`).
+pdf-extract = "0.12"
 peniko = "0.6"
+percent-encoding = "2.3"
 psl = "2.1"
 regex = "1.13"
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs"] }
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 rmcp = { version = "3.17", default-features = false, features = ["base64", "client", "macros", "server", "transport-child-process", "transport-io"] }
 rusqlite = { version = "0.44", features = ["bundled"] }
@@ -89,6 +98,7 @@ rust-i18n-support = { version = "4.2", features = ["codegen"] }
 sanitize-filename = "0.6"
 schemars = "1.2"
 secrecy = "0.10"
+semver = { version = "1.0", features = ["serde"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sha2 = "0.11"
@@ -96,6 +106,7 @@ strsim = "0.11.1"
 # The style types of blitz-dom, in its version.
 stylo = "0.26"
 sys-locale = "0.3"
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 tauri-winrt-notification = "0.8"
 tempfile = "3.27"
 thiserror = "2.0"
@@ -115,6 +126,7 @@ whatlang = "0.18"
 windows = { version = "0.62", features = ["UI_Notifications"] }
 windows-registry = "0.6"
 winresource = { version = "0.1", default-features = false }
+zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

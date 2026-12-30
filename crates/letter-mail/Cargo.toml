@@ -14,6 +14,7 @@ calcard.workspace = true
 chrono-tz.workspace = true
 chrono.workspace = true
 cssparser.workspace = true
+encoding_rs.workspace = true
 flate2.workspace = true
 futures.workspace = true
 hickory-resolver.workspace = true
@@ -24,12 +25,17 @@ lettre.workspace = true
 mail-auth.workspace = true
 mail-parser.workspace = true
 mime_guess.workspace = true
+pdf-extract.workspace = true
+percent-encoding.workspace = true
+psl.workspace = true
+reqwest.workspace = true
 rusqlite.workspace = true
 rustls-native-certs.workspace = true
 sanitize-filename.workspace = true
 secrecy.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sysinfo.workspace = true
 thiserror.workspace = true
 tokio-rustls.workspace = true
 tokio.workspace = true
@@ -40,5 +46,6 @@ webpki-roots.workspace = true
 
 [dev-dependencies]
 letter-work.workspace = true
+rcgen.workspace = true
 tempfile.workspace = true
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

@@ -9,20 +9,28 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+calcard.workspace = true
 chrono.workspace = true
+encoding_rs.workspace = true
 chrono-tz.workspace = true
 flate2.workspace = true
+letter-accounts.workspace = true
 letter-attention.workspace = true
 letter-core.workspace = true
 letter-mail.workspace = true
+letter-settings.workspace = true
+letter-spam.workspace = true
 parking_lot.workspace = true
 rusqlite.workspace = true
+sanitize-filename.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
+toml.workspace = true
 tracing.workspace = true
 unicode-normalization.workspace = true
-
-[dev-dependencies]
-tempfile.workspace = true
+url.workspace = true
+zip.workspace = true

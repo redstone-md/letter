@@ -106,8 +106,10 @@ crates/
 ├── letter-import/    # Thunderbird and Mailspring
 ├── letter-settings/  # preferences and themes
 ├── letter-language/  # languages of the interface
+├── letter-updates/   # newer versions, signed
 └── letter-core/      # paths and files
 examples/modules/     # a module to copy
+packaging/            # Windows program, signing of releases
 ```
 
 ## Documentation

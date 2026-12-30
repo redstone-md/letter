@@ -2,18 +2,22 @@
 
 mod answer;
 mod layout;
+mod on_server;
 mod parsing;
+mod saved;
 mod values;
 
 use std::ops::Range;
 
 use chrono::{DateTime, NaiveDate, Utc};
 use letter_accounts::AccountId;
-use letter_core::{ContentMark, MailKind, Place};
+use letter_core::{ContentMark, MailKind, Place, fold};
 
 pub use answer::{Correction, FoundFile, Obstacle, SearchReach, SearchResults};
 pub(crate) use layout::other_layouts;
 pub use layout::retyped;
+pub use on_server::{LargeMail, LargestMail, ServerAnswer, ServerSearchError};
+pub use saved::{SavedView, ViewId};
 
 use super::folder::FolderRole;
 
@@ -76,8 +80,19 @@ pub enum Content {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum SearchedFolder {
     Role(FolderRole),
-    /// By the name that is shown, or its last part, whatever its case.
+    /// By the name that is shown, or its last part, whatever its case and accents.
     Named(String),
+}
+
+impl SearchedFolder {
+    /// Whether a folder that is shown as `shown` has this name.
+    pub(crate) fn is_name(name: &str, shown: &str) -> bool {
+        let (name, shown) = (fold(name), fold(shown));
+        shown == name
+            || shown
+                .strip_suffix(&*name)
+                .is_some_and(|before| before.ends_with(['/', '.']))
+    }
 }
 
 /// A part of the input that is no query. It is shown under these words.

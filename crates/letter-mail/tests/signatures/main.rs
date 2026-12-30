@@ -1,6 +1,8 @@
 //! The signature check on this computer, with signed mail and a DNS server.
 
 mod dns;
+mod leaving;
+mod vouching;
 
 use std::{sync::Arc, time::Duration};
 

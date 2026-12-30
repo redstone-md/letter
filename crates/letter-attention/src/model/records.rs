@@ -45,6 +45,7 @@ pub fn write_records(
         records.push(record(GATE, gate, None)?);
     }
     records.push(plain(FactRecord::TYPE, facts.kind.word()));
+    records.push(plain(FactRecord::STANDING, facts.sender.standing.word()));
     for mark in &facts.marks {
         records.push(plain(FactRecord::MARK, mark.word()));
     }
@@ -74,7 +75,7 @@ pub fn read_records(records: &[FactRecord]) -> StoredAnalysis {
     }
 }
 
-/// A line that a search asks for.
+/// A line that `mail.db` understands as well.
 fn plain(kind: &str, word: &str) -> FactRecord {
     FactRecord {
         kind: kind.to_owned(),

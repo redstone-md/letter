@@ -3,8 +3,8 @@ use std::{collections::HashMap, sync::Mutex};
 use chrono::NaiveDate;
 use letter_core::{AccountId, Place, PortError};
 use letter_mail::{
-    AnalysisRecord, DailyTraffic, FolderHealth, HealthLog, Intake, Origin, PendingMessage,
-    Progress, SyncEvent, SyncObserver,
+    AnalysisRecord, DailyTraffic, FolderHealth, HealthLog, Intake, MailboxSpace, Origin,
+    PendingMessage, Progress, SyncEvent, SyncObserver,
 };
 
 /// Health as `work.db` keeps it, for the time of a test.
@@ -12,6 +12,7 @@ use letter_mail::{
 pub struct MemoryHealth {
     folders: Mutex<HashMap<String, FolderHealth>>,
     traffic: Mutex<HashMap<NaiveDate, u64>>,
+    space: Mutex<Option<MailboxSpace>>,
 }
 
 impl MemoryHealth {
@@ -55,6 +56,15 @@ impl HealthLog for MemoryHealth {
     fn traffic(&self, _: &AccountId, day: NaiveDate) -> Result<u64, PortError> {
         let days = self.traffic.lock().expect("the traffic");
         Ok(days.get(&day).copied().unwrap_or_default())
+    }
+
+    fn save_space(&self, _: &AccountId, space: &MailboxSpace) -> Result<(), PortError> {
+        *self.space.lock().expect("the space") = Some(*space);
+        Ok(())
+    }
+
+    fn space(&self, _: &AccountId) -> Result<Option<MailboxSpace>, PortError> {
+        Ok(*self.space.lock().expect("the space"))
     }
 }
 

@@ -18,6 +18,7 @@ use crate::{
         error::MailError,
         folder::FolderRole,
         health::{DailyTraffic, Failure, FolderHealth},
+        space::MailboxSpace,
     },
     infrastructure::imap::{DailyBudget, RemoteFolder},
 };
@@ -123,6 +124,13 @@ impl HealthBook {
             tracing::warn!(%error, "the health of a folder was not stored");
         }
         self.observer.observe(SyncEvent::Health(health));
+    }
+
+    pub async fn save_space(&self, space: MailboxSpace) {
+        let saved = self.ask(move |log, account| log.save_space(account, &space));
+        if let Err(error) = saved.await {
+            tracing::warn!(%error, "the fill level of a mailbox was not stored");
+        }
     }
 
     pub async fn add_traffic(&self, bytes: u64) {

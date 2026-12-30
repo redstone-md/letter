@@ -223,7 +223,8 @@ impl Organisations<'_> {
     }
 }
 
-fn read(row: &Row<'_>) -> rusqlite::Result<Organisation> {
+/// Without its domains.
+pub(super) fn read(row: &Row<'_>) -> rusqlite::Result<Organisation> {
     Ok(Organisation {
         id: OrganisationId::new(&row.get::<_, String>("id")?),
         name: row.get("name")?,

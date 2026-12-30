@@ -202,6 +202,10 @@ fn store_all(
         let is_further = *was_here && remote.stage > ReadStage::Headers;
         is_further.then_some((*id, message, remote.stage))
     }))?;
+    store.keep_for_documents(here.iter().filter_map(|(id, remote, message, _)| {
+        let is_whole = remote.stage == ReadStage::Complete;
+        (is_whole && !message.content.attachments.is_empty()).then_some((*id, &remote.raw[..]))
+    }))?;
     for (id, remote, _, was_here) in here {
         if was_here && store.analysis_state(id)? != AnalysisState::Waiting {
             continue;

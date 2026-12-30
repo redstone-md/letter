@@ -155,6 +155,14 @@ impl Cases<'_> {
         self.drop_empty(id)
     }
 
+    /// With its mail, which is then in no case.
+    pub fn remove(&self, id: CaseId) -> Result<(), WorkError> {
+        self.0
+            .prepare_cached("DELETE FROM case_messages WHERE case_id = ?1")?
+            .execute([id.0])?;
+        self.drop_empty(id)
+    }
+
     /// Open cases that hold no mail. Nobody could open one.
     fn empty(&self) -> Result<Vec<CaseId>, WorkError> {
         let mut statement = self.0.prepare_cached(

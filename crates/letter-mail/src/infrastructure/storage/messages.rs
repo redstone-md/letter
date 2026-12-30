@@ -11,9 +11,10 @@ use super::{
     folders::account_number,
     html::insert_html,
     ids::{next_at, position},
+    later_parts::note_parts,
     own_mail::is_from_user,
     rows::{role_code, source_code, stamp_of},
-    search::index_message,
+    search::{Indexed, index_message},
 };
 use crate::domain::{
     conversation::ConversationKeys,
@@ -131,13 +132,14 @@ fn insert_in(
     if let Some(html) = &message.html {
         insert_html(transaction, id, html)?;
     }
-    index_message(
-        transaction,
-        id,
-        place.account,
-        &message.content.subject,
-        message,
-    )?;
+    note_parts(transaction, id, &message.content, state.stage)?;
+    let indexed = Indexed {
+        account: place.account,
+        subject: &message.content.subject,
+        content: &message.content,
+        body: &message.body,
+    };
+    index_message(transaction, id, &indexed)?;
     if place.role == role_code(FolderRole::Trash) {
         settle_deleted(transaction, place.account, &place.stamp)?;
     }

@@ -1,9 +1,11 @@
 //! The address book: `People`.
 
 mod book;
+mod cards;
+pub(crate) mod import;
 mod search;
 mod spelling;
-mod tree;
+pub(super) mod tree;
 
 use chrono::Utc;
 use letter_core::{AccountId, Address, PortError};

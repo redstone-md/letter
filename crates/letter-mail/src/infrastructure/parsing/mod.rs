@@ -1,6 +1,7 @@
 mod alphabet;
 mod alternatives;
 mod calendar;
+mod calendar_time;
 mod charset;
 mod draft;
 mod failure;
@@ -8,12 +9,14 @@ mod files;
 mod headers;
 pub(crate) mod html;
 mod links;
+mod meeting_notes;
 mod names;
 mod protected;
 mod reading;
 mod received;
 mod tidy;
 
+use calcard::icalendar::ICalendar;
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_core::{Arrival, ArrivalSource, Gap, MessageContent, Protection};
 use mail_parser::{Message, MessageParser, MessageRef, PartFlags};
@@ -21,7 +24,7 @@ use mail_parser::{Message, MessageParser, MessageRef, PartFlags};
 pub(crate) use self::draft::FoundDraft;
 use self::{
     alternatives::{Displayed, markup_of},
-    calendar::{calendar_of, is_calendar},
+    calendar::{calendar_of, invitation_in, is_calendar},
     failure::failure_of,
     files::Files,
     headers::headers_of,
@@ -88,7 +91,8 @@ impl MimeParser {
             let displayed = Displayed::read(root, Stance::of(&content), stage, &mut reading);
             content.attachments = files.list();
             content.embedded = files.embedded();
-            content.calendar = calendar_of(root, stage == ReadStage::Complete, &mut reading);
+            (content.calendar, content.meetings) =
+                calendar_of(root, stage == ReadStage::Complete, &mut reading);
             content.failure = failure_of(root);
             Self::miss_files(root, &content, displayed.has_text(), &mut reading);
             content.alternatives = displayed.alternatives;
@@ -123,6 +127,11 @@ impl MimeParser {
         let parsed = Self::open(raw)?;
         let markup = markup_of(parsed.root());
         Files::new(parsed.root(), markup.as_deref()).get(index)
+    }
+
+    /// The calendar that invites to a meeting, as its organiser wrote it.
+    pub(crate) fn invitation(self, raw: &[u8]) -> Option<ICalendar> {
+        invitation_in(Self::open(raw)?.root())
     }
 
     fn open(raw: &[u8]) -> Option<Message<'_>> {

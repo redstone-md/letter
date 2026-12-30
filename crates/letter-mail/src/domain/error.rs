@@ -38,6 +38,12 @@ pub enum MailError {
     /// before its draft can be sent anew.
     #[error("the draft was already handed over as message {}", .0.0)]
     AlreadyPosted(super::outgoing::OutgoingId),
+    /// It keeps its moment: it is on its way or out.
+    #[error("message {} is being sent or was sent", .0.0)]
+    TooLate(super::outgoing::OutgoingId),
+    /// It was sent once and may go out again only when the user says so.
+    #[error("message {} may have arrived already", .0.0)]
+    MayHaveArrived(super::outgoing::OutgoingId),
     #[error("the server does not have the message")]
     NotOnServer,
     #[error("the account has no {0:?} folder")]

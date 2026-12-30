@@ -5,6 +5,7 @@ use serde_json::Value;
 
 use super::{
     MailStore,
+    documents::add_documents,
     packing::{pack, pack_json, unpack, unpack_json},
 };
 use crate::domain::{
@@ -20,24 +21,36 @@ const TEXTS: [(AlternativeKind, &str, i64); 2] = [
 ];
 
 impl MailStore {
-    /// What the message says, as it was parsed.
+    /// What the message says, as it was parsed, with the text of its documents
+    /// as far as it was read.
     pub fn content(&self, id: MessageId) -> Result<MessageContent, MailError> {
-        self.reader()
-            .prepare_cached("SELECT envelope, plain, html FROM contents WHERE message = ?1")?
-            .query_row([id.0], |row| {
-                let mut content: MessageContent = unpack_json(row, "envelope")?;
-                for (kind, column, _) in TEXTS {
-                    if let Some(text) = unpack(row, column)?
-                        && let Some(part) = first_of(&mut content, kind)
-                    {
-                        *part = text;
-                    }
-                }
-                Ok(content)
-            })
-            .optional()?
-            .ok_or(MailError::MessageNotFound(id.0))
+        content_of(&self.reader(), id.0)?.ok_or(MailError::MessageNotFound(id.0))
     }
+}
+
+pub(super) fn content_of(
+    connection: &Connection,
+    message: i64,
+) -> rusqlite::Result<Option<MessageContent>> {
+    let content = connection
+        .prepare_cached("SELECT envelope, plain, html FROM contents WHERE message = ?1")?
+        .query_row([message], |row| {
+            let mut content: MessageContent = unpack_json(row, "envelope")?;
+            for (kind, column, _) in TEXTS {
+                if let Some(text) = unpack(row, column)?
+                    && let Some(part) = first_of(&mut content, kind)
+                {
+                    *part = text;
+                }
+            }
+            Ok(content)
+        })
+        .optional()?;
+    let Some(mut content) = content else {
+        return Ok(None);
+    };
+    add_documents(connection, message, &mut content)?;
+    Ok(Some(content))
 }
 
 fn first_of(content: &mut MessageContent, kind: AlternativeKind) -> Option<&mut String> {

@@ -1,7 +1,6 @@
 //! What a query means for the tables.
 
 use chrono::{Local, NaiveDate, NaiveTime, TimeDelta, TimeZone, Utc};
-use letter_core::fold;
 use rusqlite::Connection;
 
 use super::{
@@ -245,7 +244,6 @@ fn state_limit(state: Trait, query: &SearchQuery) -> String {
 
 /// The numbers of the folders that are shown under this name.
 fn folders_named(connection: &Connection, name: &str) -> rusqlite::Result<Vec<String>> {
-    let name = fold(name).into_owned();
     let mut statement = connection.prepare_cached("SELECT id, display_name FROM folders")?;
     let folders = statement
         .query_map([], |row| {
@@ -254,13 +252,7 @@ fn folders_named(connection: &Connection, name: &str) -> rusqlite::Result<Vec<St
         .collect::<Result<Vec<_>, _>>()?;
     Ok(folders
         .into_iter()
-        .filter(|(_, shown)| {
-            let shown = fold(shown);
-            shown == name
-                || shown
-                    .strip_suffix(name.as_str())
-                    .is_some_and(|before| before.ends_with(['/', '.']))
-        })
+        .filter(|(_, shown)| SearchedFolder::is_name(name, shown))
         .map(|(id, _)| id.to_string())
         .collect())
 }

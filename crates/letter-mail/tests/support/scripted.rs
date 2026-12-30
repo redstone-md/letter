@@ -7,8 +7,11 @@ use std::sync::{
 };
 
 use tokio::{
-    io::{AsyncBufReadExt, AsyncWriteExt, BufReader},
-    net::{TcpListener, TcpStream},
+    io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader},
+    net::{
+        TcpListener, TcpStream,
+        tcp::{OwnedReadHalf, OwnedWriteHalf},
+    },
 };
 
 /// A folder with its attribute, its name and its messages; UIDs start at 1.
@@ -29,6 +32,10 @@ struct State {
     /// The beginning of commands that are refused for want of room.
     refused: Mutex<Option<&'static str>>,
     commands: Mutex<Vec<String>>,
+    /// Searches as they came, and the only charset that they may have.
+    searches: Mutex<Vec<Vec<u8>>>,
+    charset: Mutex<Option<&'static str>>,
+    quota: Mutex<&'static str>,
 }
 
 pub struct ScriptedServer {
@@ -63,6 +70,27 @@ impl ScriptedServer {
         *self.state.refused.lock().expect("the command") = Some(command);
     }
 
+    /// Searches in any other charset are refused from now on.
+    pub fn read_only_charset(&self, charset: &'static str) {
+        *self.state.charset.lock().expect("the charset") = Some(charset);
+    }
+
+    /// The lines before the end of the answer about the fill level.
+    pub fn answer_quota(&self, lines: &'static str) {
+        *self.state.quota.lock().expect("the lines") = lines;
+    }
+
+    /// How many commands began like this.
+    pub fn count_of(&self, beginning: &str) -> usize {
+        let commands = self.state.commands.lock().expect("the commands");
+        let is_meant = |command: &&String| command.starts_with(beginning);
+        commands.iter().filter(is_meant).count()
+    }
+
+    pub fn searches(&self) -> Vec<Vec<u8>> {
+        self.state.searches.lock().expect("the searches").clone()
+    }
+
     /// Commands that change something, in order, without their tags.
     pub fn changes(&self) -> Vec<String> {
         let commands = self.state.commands.lock().expect("the commands");
@@ -95,14 +123,28 @@ impl ScriptedServer {
 
 async fn converse(stream: TcpStream, state: Arc<State>) -> std::io::Result<()> {
     let (reader, mut writer) = stream.into_split();
-    let mut lines = BufReader::new(reader).lines();
+    let mut reader = BufReader::new(reader);
     writer.write_all(b"* OK ready\r\n").await?;
     let mut open = String::new();
-    while let Some(line) = lines.next_line().await? {
+    while let Some(raw) = read_command(&mut reader, &mut writer).await? {
+        let line = String::from_utf8_lossy(&raw).into_owned();
         let (tag, command) = line.split_once(' ').unwrap_or((&line, ""));
         if command == "IDLE" {
             writer.write_all(b"+ idling\r\n").await?;
-            lines.next_line().await?;
+            read_command(&mut reader, &mut writer).await?;
+        }
+        if command.starts_with("UID SEARCH") {
+            let mut searches = state.searches.lock().expect("the searches");
+            searches.push(raw[tag.len() + 1..].to_vec());
+        }
+        let charset = *state.charset.lock().expect("the charset");
+        if let Some(charset) = charset
+            && command.contains(" CHARSET ")
+            && !command.contains(charset)
+        {
+            let answer = format!("{tag} NO [BADCHARSET ({charset})] unknown\r\n");
+            writer.write_all(answer.as_bytes()).await?;
+            continue;
         }
         let commands = &state.commands;
         commands.lock().expect("the commands").push(command.into());
@@ -136,6 +178,31 @@ async fn converse(stream: TcpStream, state: Arc<State>) -> std::io::Result<()> {
     Ok(())
 }
 
+/// A line with the literals that it announces, or `None` at the end.
+async fn read_command(
+    reader: &mut BufReader<OwnedReadHalf>,
+    writer: &mut OwnedWriteHalf,
+) -> std::io::Result<Option<Vec<u8>>> {
+    let mut command = Vec::new();
+    loop {
+        let start = command.len();
+        if reader.read_until(b'\n', &mut command).await? == 0 {
+            return Ok(None);
+        }
+        let line = String::from_utf8_lossy(&command[start..]).into_owned();
+        let announced = line.trim_end().strip_suffix('}');
+        let size = announced.and_then(|line| line.rsplit_once('{')?.1.parse().ok());
+        let Some(size): Option<usize> = size else {
+            command.truncate(command.trim_ascii_end().len());
+            return Ok(Some(command));
+        };
+        writer.write_all(b"+ go on\r\n").await?;
+        let mut literal = vec![0; size];
+        reader.read_exact(&mut literal).await?;
+        command.extend(literal);
+    }
+}
+
 fn quoted(command: &str) -> String {
     command.split('"').nth(1).unwrap_or_default().to_owned()
 }
@@ -148,7 +215,8 @@ fn answer(command: &str, open: &str, state: &State) -> String {
     };
     let word = command.split(' ').next().unwrap_or_default();
     match word {
-        "CAPABILITY" => "* CAPABILITY IMAP4rev1 IDLE X-GM-EXT-1\r\n".to_owned(),
+        "CAPABILITY" => "* CAPABILITY IMAP4rev1 IDLE QUOTA X-GM-EXT-1\r\n".to_owned(),
+        "GETQUOTAROOT" => (*state.quota.lock().expect("the lines")).to_owned(),
         "LIST" => folders
             .iter()
             .map(|(attribute, name, _)| format!("* LIST ({attribute}) \"/\" \"{name}\"\r\n"))

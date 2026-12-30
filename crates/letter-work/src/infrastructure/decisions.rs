@@ -143,11 +143,12 @@ impl Decisions<'_> {
         Ok(decisions.collect::<Result<_, _>>()?)
     }
 
+    /// By the moment: older ones may have come from another computer later.
     pub fn journal(&self, limit: usize) -> Result<Vec<Decision>, WorkError> {
         let limit = i64::try_from(limit).unwrap_or(i64::MAX);
         let mut statement = self
             .0
-            .prepare_cached(&format!("{SELECT} ORDER BY id DESC LIMIT ?1"))?;
+            .prepare_cached(&format!("{SELECT} ORDER BY at DESC, id DESC LIMIT ?1"))?;
         let decisions = statement.query_map([limit], read)?;
         Ok(decisions.collect::<Result<_, _>>()?)
     }

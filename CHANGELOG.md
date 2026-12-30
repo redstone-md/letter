@@ -183,3 +183,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   More than 50, or any out of sight, ask first.
 - Spam of all mailboxes is one list that says who set it aside. Mail in the trash can be
   deleted for ever, and taken back for 10 seconds.
+- Groundwork for the next interface. Nothing of it is in the window yet:
+  - Export and import of everything in one file: cases, dates, decisions, approvals, drafts,
+    address book, saved searches and replies, settings, themes and accounts without their
+    passwords. A preview shows what is added and which accounts need a sign-in. Queued letters
+    arrive as drafts, so two computers never both send one. A folder of your choice can get
+    such a file every day.
+  - Updates: Letter can look for a newer version once a day when you allow it, and believes
+    only releases signed by its owner. Altered, expired and older ones are refused.
+    `letter-release` describes and signs a release.
+  - Send later: a letter goes out at the time you chose, also after a restart, sleep or a
+    journey. If Letter was away for more than two hours after that time, it asks first.
+  - Saved replies with blanks for the name of the recipient and for your answers.
+  - Leaving a newsletter with one click. The request goes only to a sender who signed for it;
+    otherwise Letter writes to the list or shows its page. If it still writes after ten days,
+    Letter says so.
+  - Answers to invitations with their changes and cancellations, people from vCard files, the
+    text of PDF files for search, search on the server, the fill level of a mailbox, and saved
+    searches.
