@@ -24,8 +24,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Import of all accounts from Thunderbird and Mailspring at once.
 - A first look after the first start: how far each mailbox is, what may still need you
   among old mail, and "Start from today", which keeps the rest out of the count. The
-  old mail stands there as a pile, with a yellow sheet for each find. Ctrl+K opens it
-  again.
+  old mail stands there as a pile, and yellow sheets show where the finds lie, in
+  proportion to the rest. Ctrl+K opens it again.
 - Reads faults, debts, dates and denials in English, Russian, Ukrainian and Czech, and
   what neighbouring languages say in similar words.
 - A second opinion for mail that no word list understands, in 39 languages. It works on
@@ -38,7 +38,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Modules that load without a restart, and a built-in AI assistant.
 - Read-only MCP server for other programs, `letter mcp`. You tick each account that
   programs may read; codes and security mail stay out, and a page shows what was read.
-- Every undo says what it took back, also after a restart and for many mails at once.
+- Every undo says what it took back, also after a restart and for many mails at once. While
+  thousands of mails come back Letter says so, and a second Ctrl+Z waits for them.
 - When no program opens a file, Letter says so and offers to save it.
 - The plan of an act names mail whose text was not read yet, and the quiet preview keeps
   a text that came once on a line of its own.
@@ -127,6 +128,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   sender writes the same again and again and it never mattered. In the last blind proof 6 of
   652 important mails were lost when nobody decided, 8 before. The one that was new among
   them, a payout to another account, is noticed since.
+- A month is read in the language of the mail: Czech "do 23. prosince" is December, also in
+  a mail of one line. Where two languages disagree, the earlier date counts as uncertain.
+- A newsletter that says "calls went down" starts no outage, and the case of a trouble
+  without its end counts from the mail that told of it and not from today.
+- A mailbox believes its own mail about which server checks senders, not a neighbour on the
+  same host.
+- The Messenger shows all chats again after a search.
 - Another account, card or IBAN ending than a sender wrote before stands in Unclear, however
   alike the numbers are, in all 39 languages. Numbers of invoices, orders, parcels and
   tickets may change.
@@ -137,7 +145,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the alerts can leave such guesses to the digest.
 - "How Letter decides", in the settings and behind a button of the sheet that W opens.
 - "About Letter" in the settings shows the licences of the font, the icons, the second opinion
-  and all libraries. The package for Windows has them in the folder `licences`.
+  and all libraries, the Rust standard library and mingw-w64. The package for Windows has them in the folder `licences`.
 - A train at 05:52 instead of 08:52, a freezer that thaws and "2100 GB" count as unusual
   numbers.
 - News for you in the usual frame of a newsletter reaches Unclear sooner.
