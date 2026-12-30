@@ -52,7 +52,9 @@ jobs:
       - name: Test against a real IMAP server
         if: runner.os == 'Linux'
         run: |
+          # The sudo of newer images takes no whole environment along.
+          as_root=(sudo env "PATH=$PATH" "HOME=$HOME" "CARGO_PROFILE_DEV_DEBUG=$CARGO_PROFILE_DEV_DEBUG")
           cargo test -p letter-mail --test servers --locked --no-run
-          sudo -E env "PATH=$PATH" cargo test -p letter-mail --test servers --locked -- --ignored
+          "${as_root[@]}" cargo test -p letter-mail --test servers --locked -- --ignored
           cargo test -p letter-app --locked --no-run
-          sudo -E env "PATH=$PATH" cargo test -p letter-app --locked dry_run -- --ignored
+          "${as_root[@]}" cargo test -p letter-app --locked dry_run -- --ignored
