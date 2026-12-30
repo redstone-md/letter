@@ -51,10 +51,11 @@ impl Session {
         account: Account,
         password: SecretString,
         cx: &mut Context<Self>,
-        finish: impl FnOnce(bool, &mut Context<Self>) + 'static,
+        finish: impl FnOnce(&Outcome, &mut Context<Self>) + 'static,
     ) {
         self.try_password(account, password, cx, move |session, outcome, cx| {
-            finish(session.arrive(outcome, cx), cx);
+            session.arrive(&outcome, cx);
+            finish(&outcome, cx);
         });
     }
 
@@ -80,13 +81,13 @@ impl Session {
     }
 
     /// Says what went wrong, or goes to the new mail. True when it is there.
-    fn arrive(&mut self, outcome: Outcome, cx: &mut Context<Self>) -> bool {
-        match &outcome {
+    fn arrive(&mut self, outcome: &Outcome, cx: &mut Context<Self>) -> bool {
+        match outcome {
             Ok(false) => {}
             Ok(true) => self.show_new_mail(cx),
             Err(refusal) => self.notice = Some(Notice::error(&refusal.words)),
         }
-        outcome == Ok(true)
+        *outcome == Ok(true)
     }
 
     /// Where somebody goes who just connected a mailbox.
@@ -130,7 +131,7 @@ impl Session {
         finish: impl FnOnce(bool, &mut Context<Self>) + 'static,
     ) {
         self.try_browser(service, (name, address), cx, move |session, outcome, cx| {
-            finish(session.arrive(outcome, cx), cx);
+            finish(session.arrive(&outcome, cx), cx);
         });
     }
 
