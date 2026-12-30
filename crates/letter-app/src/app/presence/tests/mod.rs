@@ -6,3 +6,4 @@ mod digest;
 mod faults;
 mod reminders;
 mod support;
+mod vanishing;

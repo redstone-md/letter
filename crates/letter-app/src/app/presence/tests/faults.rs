@@ -76,3 +76,18 @@ fn in_one_hour_rings_at_night_when_the_case_ends_before_the_morning() {
     assert_eq!(computer.tell(at("2 22:30")).len(), 1);
     assert!(computer.tell(at("2 22:31")).is_empty());
 }
+
+#[test]
+fn a_case_that_ends_while_it_is_told_does_not_stop_the_other_marks() {
+    let mut computer = Computer::new();
+    computer.receive(1, at("2 09:00"), None);
+    computer.receive(2, at("2 09:00"), None);
+    let told = computer.plan(at("2 09:01")).signals;
+    assert!(computer.work.withdraw_case(&key(1)).expect("withdrawn"));
+
+    for signal in &told {
+        let marked = signal.marks.write(&computer.work, at("2 09:01"));
+        marked.expect("the rest is marked");
+    }
+    assert!(computer.tell(at("2 09:05")).is_empty(), "it was told");
+}
