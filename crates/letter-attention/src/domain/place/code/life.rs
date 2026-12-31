@@ -13,7 +13,7 @@ use crate::domain::{
     demand::Packs,
     expression::Expression,
     mask::within,
-    wording::{List, Part, Phrase, Text},
+    wording::{List, Part, Phrase, Text, is_word},
 };
 
 /// For a mail that names no time. Most codes end between five and fifteen
@@ -29,6 +29,8 @@ const LIKELY: RangeInclusive<TimeDelta> = TimeDelta::minutes(5)..=TimeDelta::min
 /// Bytes behind the code, and before it.
 const BEHIND: usize = 400;
 const BEFORE: usize = 200;
+/// A time with its unit is no longer.
+const NEAR: usize = 60;
 
 /// "10 minutes", in Romanian "20 de minute".
 static TIME: LazyLock<Expression> = LazyLock::new(|| {
@@ -39,7 +41,7 @@ static TIME: LazyLock<Expression> = LazyLock::new(|| {
     }
     let either = |words: BTreeSet<String>| Vec::from_iter(words).join("|");
     compile(&format!(
-        r"\b(?P<number>\d{{1,3}})[\s-]{{0,2}}(?:de\s+)?(?:(?P<minutes>{})|(?P<hours>{}))\b",
+        r"^(?P<number>\d{{1,3}})[\s-]{{0,2}}(?:de\s+)?(?:(?P<minutes>{})|(?P<hours>{}))\b",
         either(minutes),
         either(hours)
     ))
@@ -116,11 +118,16 @@ pub(super) fn ends_within_the_hour(text: &Text<'_>, code: Range<usize>) -> bool 
     said.into_iter().any(|time| time <= TimeDelta::hours(1))
 }
 
+/// The times of a text. The pattern is long, so it is only asked where a number
+/// begins.
 fn times(text: &str) -> impl Iterator<Item = TimeDelta> {
-    // Most sentences have no number, which is seen sooner than that no time is there.
-    let has_number = text.contains(char::is_numeric);
-    let found = has_number.then(|| TIME.captures_iter(text));
-    found.into_iter().flatten().filter_map(|found| {
+    let mut before = None;
+    let beginnings = text.char_indices().filter(move |(_, sign)| {
+        let is_inside = before.replace(*sign).is_some_and(is_word);
+        sign.is_numeric() && !is_inside
+    });
+    beginnings.filter_map(|(at, _)| {
+        let found = TIME.captures(within(&text[at..], NEAR))?;
         let number: i64 = found.name("number")?.as_str().parse().ok()?;
         Some(if found.name("minutes").is_some() {
             TimeDelta::minutes(number)

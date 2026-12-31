@@ -68,13 +68,14 @@ sign_in = [
   "segurtasun*", "sarbide*", "berresp*", "saioa", "egiaztatze*", "egiaztap*", "aktibazio*",
   "aktibatze*", "autentifikazio*", "autentikazio*", "bi faktore*", "bi urrats*", "saio-hasier*",
   "saio hasier*", "baieztap*", "erabilera bakarre*", "behin-behineko sarrera*", "sartzeko",
-  "saioa hasteko", "identifikazio*", "berrezartze*",
+  "saioa hasteko", "identifikazio*", "berrezartze*", "berreskurat*", "berrezarp*",
 ]
 behind = ["kodea", "kode", "kodearekin", "kodeaz", "zure kodea"]
 enter = [
   "saioa hasteko", "saioa hasi", "hasi saioa", "hasteko saioa", "sartzeko", "sartu", "egiazta*",
   "berrest*", "berret*", "baiezta*", "aktiba*", "izen-emate*", "izen emate*", "erregistr*",
-  "berrezarri*",
+  "berrezarri*", "berreskura*", "aldatzeko pasahitza", "pasahitza aldatzeko",
+  "pasahitza berrezartzeko",
 ]
 password = ["pasahitz*"]
 your = ["zure", "zuen"]
@@ -84,14 +85,19 @@ other = [
   "eskaer*", "erreserba*", "bezero*", "opari*", "kupoi*", "bidalketa*", "pakete*", "jarraipen*",
   "faktura*", "bazkide*", "aseguru*", "ziurtagiri*", "atearen", "ateko", "eraikin*", "artikulu*",
   "promozio*", "eskaintza*", "sukurtsal*", "zenbaki honetara", "telefono honetara", "zergaren",
-  "zergen", "zerga-kode*", "jasotze*",
+  "zergen", "zerga-kode*", "jasotze*", "suitea*", "suiteko",
 ]
 pickup = [
   "biltzeko puntu*", "kutxatil*", "jasotzeko puntu*", "jasotzeko", "bulegoan jaso*", "pakete*",
 ]
-till = ["kutxan", "deskontu*", "kupoi*", "opari-txartel*", "harreran", "bale"]
+till = ["kutxan", "harreran"]
+discount = ["deskontu*", "kupoi*", "opari-txartel*", "bale"]
+redeem = ["erakutsi ezazu", "erabil ezazu", "horrekin", "harekin"]
 sent = ["bidali", "bidalia", "bidalitako"]
-valid = ["balio", "baliozko*", "iraungi*", "indarrean", "baliagarri*"]
+valid = [
+  "balio", "baliozko*", "iraungi*", "indarrean", "baliagarri*", "ez du balioko",
+  "funtzionatzeari utziko",
+]
 confirm_address = [
   "(berretsi|egiaztatu|baieztatu) (helbide elektronikoa|zure helbide elektronikoa)",
   "(berretsi|egiaztatu|baieztatu) posta elektronikoa",
@@ -104,23 +110,58 @@ purchase = [
   "bidalket*", "entrega*", "eskaer*", "eskari*", "ordainket*", "faktur*", "erosket*", "pakete*",
 ]
 lasting = [
-  "egonaldi*", "lagun", "iristean", "hotel*", "etxebizitza*", "apartamentu*", "zure erreserba",
-  "zure eskaera", "bilera*", "webinar*", "kontratu*", "dokumentu*", "errezeta*", "mediku*",
-  "farmazia*", "laborategi*", "emaitzak", "lizentzia*", "hurrengo erosketa*", "saski*",
-  "opari-txartel*", "opari bat", "inkesta*", "galdetegi*", "zure galdera*", "galdera honetarako",
-  "eskaera honetarako", "armairu*", "mahaia", "jatetxe*", "gimnasio*", "zure zain gaude",
-  "txartelak", "sarrerak", "bideratzaile*",
+  "lagun", "iristean", "hotel*", "etxebizitza*", "apartamentu*", "zure erreserba", "zure eskaera",
+  "kontratu*", "dokumentu*", "errezeta*", "mediku*", "farmazia*", "laborategi*", "emaitzak",
+  "lizentzia*", "hurrengo erosketa*", "saski*", "opari-txartel*", "opari bat", "inkesta*",
+  "galdetegi*", "zure galdera*", "galdera honetarako", "eskaera honetarako", "armairu*", "mahaia",
+  "jatetxe*", "gimnasio*", "zure zain gaude", "txartelak", "sarrerak", "bideratzaile*",
 ]
 told = [
   "norbait", "norbaitek", "deitu", "iruzurgile*", "gelditzen", "eten", "huts egin", "errore*",
   "iraungi da", "iraungita", "erabilita dago", "bezeroek", "jada ez du balio", "ez du balio",
 ]
-typing = ["idatzi", "sartu", "sar ezazu", "erabili", "tekleatu"]
+typing = [
+  "idatzi", "sartu", "sar ezazu", "erabili", "tekleatu", "idatz ezazu", "sar itzazu", "kopiatu",
+  "tekleatu ezazu", "erabil ezazu", "itsatsi", "jarri",
+]
 threat = [
   "(itxiko|blokeatuko|ezabatuko|etengo) da", "(blokeatuta|itxita|etenda|mugatuta) dago",
   "ohiz kanpoko", "susmagarri*",
 ]
 copy = ["kopiatu", "kopiatu kodea"]
 card = ["txartel*", "karta"]
-whole = ["erabilera bakarreko pasahitza", "erabilera bakarreko pasahitz"]
+whole = [
+  "erabilera bakarreko pasahitza", "erabilera bakarreko pasahitz", "segurtasun-kode*",
+  "egiaztapen-kode*", "egiaztatze-kode*", "berrespen-kode*", "berrezartze-kode*",
+  "berreskuratze-kode*",
+]
 access = ["sarbide*"]
+page = [
+  "orri*", "webgune*", "aplikazio*", "app*", "leiho*", "eremu*", "lauki*", "nabigatzaile*",
+  "pantaila*", "formulario*", "gailu*", "ordenagailu*", "mugikorre*", "nabigatzailearen leiho*",
+]
+digits = ["digitu*", "zifra*", "zenbakiak", "zenbaki hauek"]
+number = ["zenbakia", "zenbaki hau"]
+filler = ["hemen", "orain", "besterik gabe", "mesedez"]
+account = [
+  "kontu*", "posta elektroniko*", "helbide elektroniko*", "posta*", "profil*", "pasahitz*", "saioa",
+  "erregistro*", "izen-emate*",
+]
+figure = [
+  "zenbateko*", "kontagailu*", "irakurketa*", "bilaketa*", "telefonoz", "deitu", "alarma*",
+  "teklatu*", "serie*", "gure erantzun*", "erantzuna", "erantzun", "autobus*", "geltoki*",
+  "tranbia*", "ordutegi*", "aparkaleku*", "zozketa*", "asmakizun*", "lehiaketa*", "galdera-sort*",
+  "dohaintza*",
+]
+event = [
+  "egonaldi*", "bilera*", "webinar*", "konferentzi*", "mintegi*", "azterketa*", "ikasgel*",
+  "ikastaro*", "klasera", "klaseko", "tailer*", "bideokonferentzi*",
+]
+record = [
+  "eskaera*", "kasu*", "kontsulta*", "erabiltzaile-izen*", "erabiltzaile izen*", "bezero-zenbaki*",
+  "bezero zenbaki*", "erreferentzia*",
+]
+renew = [
+  "berri*", "berrezar*", "aldatu*", "aldatze*", "aukeratze*", "sortu*", "sortze*", "ahaztu*",
+  "berreskura*", "ezarri*", "gabe",
+]

@@ -64,18 +64,42 @@ pub struct CodeWords {
     /// Where a parcel waits to be collected, and collecting it: "locker",
     /// "pick-up". Its code is good for days.
     pub pickup: Vec<String>,
-    /// Where a voucher is shown, and what it brings: "checkout", "discount".
+    /// Where a voucher is shown: "checkout".
     pub till: Vec<String>,
+    /// What it brings: "discount".
+    pub discount: Vec<String>,
+    /// What is done with it, in a sentence of its own: "show it", "with it".
+    pub redeem: Vec<String>,
     /// "Access": a door has such a code as well as an account.
     pub access: Vec<String>,
-    /// What has codes that are good for days: a stay, a meeting, a licence, a
-    /// document, a survey.
+    /// What has codes that are good for days: a hotel, a licence, a document, a
+    /// survey. A sender may be called by such a word.
     pub lasting: Vec<String>,
+    /// The same, but nobody's name: a stay, a meeting, an exam, a class. Beside
+    /// the code it refuses even one that ends in minutes.
+    pub event: Vec<String>,
     /// What only tells about a code: somebody signed in with it, it has expired,
     /// "call us and name it", "stops with code 50058".
     pub told: Vec<String>,
     /// Bringing a number to a page: "enter", "type".
     pub typing: Vec<String>,
+    /// Where a number is brought to: "page", "app", "field".
+    pub page: Vec<String>,
+    /// How a bare number is called: "digits", and in the singular "number", which
+    /// only counts right beside its verb, because a customer has a number too.
+    pub digits: Vec<String>,
+    pub number: Vec<String>,
+    /// What may stand between a verb and its number: "please", "now".
+    pub filler: Vec<String>,
+    /// What people sign in to or register with: "account", "e-mail".
+    pub account: Vec<String>,
+    /// What else a mail asks to type or to count: "amount", "meter", "search".
+    pub figure: Vec<String>,
+    /// What has a number that people type to find it: a request, a case, the name
+    /// of a user.
+    pub record: Vec<String>,
+    /// What says that a password is to be a new one: "reset", "choose", "forgot".
+    pub renew: Vec<String>,
     /// "Card": its PIN is none to sign in with.
     pub card: Vec<String>,
     /// The words of a button that copies a code.

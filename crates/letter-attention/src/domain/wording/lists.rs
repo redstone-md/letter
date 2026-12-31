@@ -3,14 +3,14 @@
 use std::{collections::BTreeMap, fmt};
 
 use super::fold::fold;
-use crate::domain::demand::{CodeWords, Packs};
+use crate::domain::demand::{Head, Packs};
 
 /// One bit for each language.
 pub(crate) type Languages = u64;
 
 pub(crate) const EVERY_LANGUAGE: Languages = Languages::MAX;
 
-/// A list of `CodeWords`, with the words of all languages.
+/// A list of `CodeWords`, or the weekdays, with the words of all languages.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum List {
     Code,
@@ -22,10 +22,19 @@ pub(crate) enum List {
     Your,
     Is,
     Other,
-    /// A locker or a till.
+    /// A locker, a till or a discount.
     Place,
+    /// A locker alone.
+    Pickup,
+    /// A till alone.
+    Till,
+    Discount,
+    Redeem,
     Access,
+    /// Also the events.
     Lasting,
+    /// A stay, a meeting or an exam.
+    Event,
     Told,
     Typing,
     Card,
@@ -33,6 +42,18 @@ pub(crate) enum List {
     Valid,
     Enter,
     Copy,
+    Page,
+    Digits,
+    Number,
+    Filler,
+    Account,
+    Figure,
+    /// A request, a case or the name of a user.
+    Record,
+    /// That a password is to be a new one.
+    Renew,
+    Weekday,
+    Purchase,
 }
 
 /// Private signs, which no mail means: the first list, and what follows it so
@@ -41,7 +62,7 @@ const FIRST: u32 = 0xE000;
 pub(super) const END: char = '\u{F8FF}';
 
 impl List {
-    pub const ALL: [Self; 19] = [
+    pub const ALL: [Self; 34] = [
         Self::Code,
         Self::SignIn,
         Self::Whole,
@@ -52,8 +73,13 @@ impl List {
         Self::Is,
         Self::Other,
         Self::Place,
+        Self::Pickup,
+        Self::Till,
+        Self::Discount,
+        Self::Redeem,
         Self::Access,
         Self::Lasting,
+        Self::Event,
         Self::Told,
         Self::Typing,
         Self::Card,
@@ -61,9 +87,20 @@ impl List {
         Self::Valid,
         Self::Enter,
         Self::Copy,
+        Self::Page,
+        Self::Digits,
+        Self::Number,
+        Self::Filler,
+        Self::Account,
+        Self::Figure,
+        Self::Record,
+        Self::Renew,
+        Self::Weekday,
+        Self::Purchase,
     ];
 
-    fn of(self, words: &CodeWords) -> [&[String]; 2] {
+    fn of(self, head: &Head) -> [&[String]; 3] {
+        let words = &head.code;
         let one = match self {
             Self::Code => &words.code,
             Self::SignIn => &words.sign_in,
@@ -74,9 +111,14 @@ impl List {
             Self::Your => &words.your,
             Self::Is => &words.is,
             Self::Other => &words.other,
-            Self::Place => return [&words.pickup, &words.till],
+            Self::Place => return [&words.pickup, &words.till, &words.discount],
+            Self::Pickup => &words.pickup,
+            Self::Till => &words.till,
+            Self::Discount => &words.discount,
+            Self::Redeem => &words.redeem,
             Self::Access => &words.access,
-            Self::Lasting => &words.lasting,
+            Self::Lasting => return [&words.lasting, &words.event, &[]],
+            Self::Event => &words.event,
             Self::Told => &words.told,
             Self::Typing => &words.typing,
             Self::Card => &words.card,
@@ -84,8 +126,18 @@ impl List {
             Self::Valid => &words.valid,
             Self::Enter => &words.enter,
             Self::Copy => &words.copy,
+            Self::Page => &words.page,
+            Self::Digits => &words.digits,
+            Self::Number => &words.number,
+            Self::Filler => &words.filler,
+            Self::Account => &words.account,
+            Self::Figure => &words.figure,
+            Self::Record => &words.record,
+            Self::Renew => &words.renew,
+            Self::Weekday => &head.weekdays,
+            Self::Purchase => &words.purchase,
         };
-        [one, &[]]
+        [one, &[], &[]]
     }
 
     pub(super) fn from_sign(sign: char) -> Option<Self> {
@@ -105,7 +157,7 @@ impl List {
         let mut known: BTreeMap<(bool, &str), Languages> = BTreeMap::new();
         let packs = Packs::shared();
         for (index, (_, head)) in packs.heads().enumerate() {
-            for word in self.of(&head.code).into_iter().flatten() {
+            for word in self.of(head).into_iter().flatten() {
                 *known.entry((!word.ends_with('*'), word)).or_default() |= 1 << index;
             }
         }

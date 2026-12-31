@@ -66,13 +66,17 @@ sign_in = [
   "verifika", "sigurtà", "aċċess", "konferma", "awtentikazzjoni", "dħul", "verifikazzjoni",
   "konfermazzjoni", "attivazzjoni", "awtorizzazzjoni", "login", "illoggjar", "żewġ fatturi",
   "żewġ passi", "użu ta' darba", "użu wieħed", "ta' darba", "is-sigurtà", "l-aċċess", "il-verifika",
-  "validazzjoni", "risettjar", "irkupru",
+  "validazzjoni", "risettjar", "irkupru", "l-irkupru", "reset", "il-konferma",
 ]
-whole = ["password ta' darba", "password ta’ darba", "kodiċi ta' konferma", "kodiċi ta' verifika"]
+whole = [
+  "password ta' darba", "password ta’ darba", "kodiċi ta' konferma", "kodiċi ta' verifika",
+  "kodiċi ta' rkupru", "kodiċi tas-sigurtà", "kodiċi ta' sigurtà", "kodiċi ta' darba",
+]
 enter = [
   "tidħol", "idħol", "illoggja", "tilloggja", "tikkonferma", "ikkonferma", "tivverifika",
   "ivverifika", "attiva", "tattiva", "id-dħul", "dħul", "reġistrazzjoni", "r-reġistrazzjoni",
-  "tirreġistra", "tirrisettja", "irrisettja",
+  "tirreġistra", "tirrisettja", "irrisettja", "irkupra", "tirkupra", "ibdel il-password",
+  "tibdel il-password",
 ]
 password = ["password"]
 your = ["tiegħek", "tiegħekom"]
@@ -82,15 +86,14 @@ other = [
   "promozzjonali", "vawċer", "kupun", "rigal", "pakkett", "konsenja", "prenotazzjoni",
   "riżervazzjoni", "klijent", "oġġett", "artiklu", "bieb", "bini", "membru", "sħubija",
   "assigurazzjoni", "ċertifikat", "fattura", "traċċar", "taxxa", "fergħa", "biljett", "offerta",
-  "ordnijiet", "l-ordni", "tal-ordni", "l-iskont", "prodotti", "ġbir",
+  "ordnijiet", "l-ordni", "tal-ordni", "l-iskont", "prodotti", "ġbir", "suite", "is-suite",
 ]
 pickup = ["post tal-ġbir", "ġbir", "tiġbor", "locker*", "jinġabar", "uffiċċju postali", "pakkett*"]
-till = [
-  "skont", "l-iskont", "vawċer", "kupun", "kard tar-rigal", "riċeviment", "iskont",
-  "fil-kaxxa",
-]
+till = ["riċeviment", "fil-kaxxa"]
+discount = ["skont", "l-iskont", "vawċer", "kupun", "kard tar-rigal", "iskont"]
+redeem = ["urih", "użah", "uri dan", "uża dan", "bih"]
 sent = ["intbagħat", "bgħatna", "mibgħut", "ntbagħat", "ntbagħtet"]
-valid = ["validu", "valida", "jiskadi", "tiskadi", "skadenza"]
+valid = ["validu", "valida", "jiskadi", "tiskadi", "skadenza", "ma jibqax jaħdem", "jieqaf jaħdem"]
 confirm_address = [
   "(ikkonferma|ivverifika|ikkonfermaw|ikkonferma l-|tikkonferma) (l-email|email|l-email tiegħek)",
   "(ikkonferma|ivverifika|ikkonfermaw) (l-indirizz tal-email|l-indirizz tal-email tiegħek)",
@@ -105,11 +108,10 @@ purchase = [
   "konsenja", "kunsinna", "ordni", "l-ordni", "ħlas", "il-ħlas", "fattura", "xiri", "pakkett",
 ]
 lasting = [
-  "soġġorn", "mistednin", "meta tasal", "wasla mis", "lukanda", "appartament",
-  "il-prenotazzjoni tiegħek", "l-ordni tiegħek", "laqgħa", "laqgħat", "tal-laqgħa", "webinar*",
-  "konferenza", "kuntratt", "dokument", "riċetta", "tabib", "spiżerija", "laboratorju", "riżultati",
-  "liċenzja", "xirja li jmiss", "ix-xirja li jmiss", "basket", "il-basket", "fil-basket",
-  "gift card*", "il-gift card*", "rigal", "stħarriġ", "l-istħarriġ", "kwestjonarju",
+  "mistednin", "meta tasal", "wasla mis", "lukanda", "appartament", "il-prenotazzjoni tiegħek",
+  "l-ordni tiegħek", "kuntratt", "dokument", "riċetta", "tabib", "spiżerija", "laboratorju",
+  "riżultati", "liċenzja", "xirja li jmiss", "ix-xirja li jmiss", "basket", "il-basket",
+  "fil-basket", "gift card*", "il-gift card*", "rigal", "stħarriġ", "l-istħarriġ", "kwestjonarju",
   "il-mistoqsija tiegħek", "l-mistoqsija tiegħek", "għal din il-(mistoqsija|talba)", "fil-locker",
   "locker", "mejda għal", "ristorant", "gym", "nistennewk", "biljett*", "router",
 ]
@@ -117,7 +119,10 @@ told = [
   "xi ħadd", "ċempel", "ċemplilna", "frodisti", "il-frodisti", "jieqaf", "falla", "żball", "skada",
   "diġà ntuża", "klijenti", "m'għadux validu", "ma għadux validu",
 ]
-typing = ["daħħal", "ddaħħal", "ikteb", "uża", "ittajpja"]
+typing = [
+  "daħħal", "ddaħħal", "ikteb", "uża", "ittajpja", "iddaħħal", "daħħlu", "iktbu", "użaw", "ikkopja",
+  "tittajpja", "tikteb", "ittajpjaw", "dħħal", "imla", "ittajpa",
+]
 threat = [
   "(se|ser) (tingħalaq|jingħalaq|jitħassar|jiġi sospiż|jiġi mblukkat)",
   "ġie (mblukkat|magħluq|sospiż|limitat)", "sospensjoni", "għeluq", "mhux tas-soltu", "suspettuż*",
@@ -125,3 +130,34 @@ threat = [
 copy = ["ikkopja", "ikkopja l-kodiċi"]
 card = ["karta", "kard"]
 access = ["aċċess", "l-aċċess"]
+page = [
+  "paġna", "il-paġna", "fil-paġna", "sit", "is-sit", "fis-sit", "app", "l-app", "fl-app",
+  "applikazzjoni", "l-applikazzjoni", "tieqa", "fit-tieqa", "kaxxa", "fil-kaxxa", "browser",
+  "skrin", "l-iskrin", "websajt", "apparat", "kompjuter", "mowbajl",
+]
+digits = ["ċifri", "numri"]
+number = ["in-numru", "numru", "dan in-numru"]
+filler = ["hawn", "issa", "sempliċement", "jekk jogħġbok", "il"]
+account = [
+  "kont", "il-kont", "kontijiet", "email", "l-email", "e-mail", "indirizz elettroniku",
+  "indirizz tal-email", "profil", "il-profil", "password", "il-password", "reġistrazzjoni",
+  "r-reġistrazzjoni",
+]
+figure = [
+  "ammont", "somma", "meter", "qari", "tfittxija", "bit-telefown", "ċempel", "allarm", "serje",
+  "ir-risposta tagħna", "ir-risposta", "risposta", "karozza tal-linja", "tal-linja", "stejġ",
+  "waqfa", "skeda", "parkeġġ", "il-parkeġġ", "lotterija", "tombla", "kwizz", "donazzjoni",
+  "donazzjonijiet",
+]
+event = [
+  "soġġorn", "laqgħa", "laqgħat", "tal-laqgħa", "webinar*", "konferenza", "seminar", "eżami",
+  "l-eżami", "il-klassi", "tal-klassi", "il-kors", "tal-kors", "lezzjoni", "il-lezzjoni",
+]
+record = [
+  "talba", "it-talba", "każ", "il-każ", "isem tal-utent", "l-isem tal-utent", "numru tal-klijent",
+  "referenza", "il-biljett",
+]
+renew = [
+  "ġdida", "ġdid", "irrisettja*", "reset", "tibdel", "biddel", "ibdel", "agħżel", "tagħżel",
+  "oħloq", "toħloq", "insejt", "nsejt", "tirkupra", "irkupra", "mingħajr",
+]

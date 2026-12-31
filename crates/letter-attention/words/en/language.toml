@@ -76,7 +76,8 @@ enter = [
   "sign in", "log in", "signing in", "logging in", "verify*", "confirm*", "activat*", "signin",
   "sign-in", "sign on", "authenticat*", "validat*", "authoris*", "authoriz*", "two-factor",
   "finish signing up", "complete your registration", "complete your sign-up", "registration",
-  "registering", "sign up", "signing up", "reset*", "recover*",
+  "registering", "sign up", "signing up", "reset*", "recover*", "get into your account",
+  "get back into your account",
 ]
 password = ["password", "passwords", "passcodes", "passphrase", "pin"]
 your = ["your"]
@@ -90,18 +91,26 @@ other = [
   "invoice", "delivery", "sku", "barcode", "ticket", "reference", "house", "room", "seat", "dress",
   "source", "dialling", "dialing", "licence plate", "postage", "flight", "hotel", "refund",
   "the door", "your door", "front door", "door code*", "door access", "pick-up", "pickup",
-  "collection", "package",
+  "collection", "package", "suite",
 ]
 pickup = [
   "pick-up", "pickup", "pick up", "locker*", "collection point", "to collect", "parcel*",
   "your package",
 ]
 till = [
-  "checkout", "cashier", "cash desk", "discount*", "voucher*", "coupon*", "gift card*", "in store",
-  "check-in desk", "reception", "the till", "front desk", "at the counter", "promo*",
+  "checkout", "cashier", "cash desk", "in store", "check-in desk", "reception", "the till",
+  "front desk", "at the counter",
+]
+discount = ["discount*", "voucher*", "coupon*", "gift card*", "promo*"]
+redeem = [
+  "(use|show|present|redeem|apply|enter|type|give|bring|quote) it", "with it", "it gives you",
+  "it gets you", "it is worth", "it's worth",
 ]
 sent = ["sent", "texted", "sending", "delivered"]
-valid = ["valid", "expir*", "good for", "active for", "invalid after"]
+valid = [
+  "valid", "expir*", "good for", "active for", "invalid after", "stops working", "stop working",
+  "runs out",
+]
 confirm_address = [
   "confirm email", "confirm your email address", "confirm my email address", "verify email",
   "verify your email address", "verify my email address", "validate email", "activate email",
@@ -116,13 +125,13 @@ purchase = [
   "purchase", "parcel", "parcels", "booking", "checkout", "refund",
 ]
 lasting = [
-  "your stay", "guests", "arrival", "hotel", "flat", "apartment", "check-in", "your booking",
-  "your reservation", "your order", "meeting", "webinar*", "conference", "contract", "document",
-  "prescription", "doctor", "pharmacy", "laboratory", "your results", "licence", "license",
-  "next purchase", "next order", "basket", "shopping cart", "gift card*", "a present", "a gift",
-  "survey", "questionnaire", "your question", "for this (request|question|enquiry|inquiry|case)",
-  "table for", "restaurant", "gym", "fitness", "turnstile", "membership", "we look forward to",
-  "we expect you", "your ticket to", "ticket to", "router",
+  "guests", "arrival", "hotel", "flat", "apartment", "check-in", "your booking", "your reservation",
+  "your order", "contract", "document", "prescription", "doctor", "pharmacy", "laboratory",
+  "your results", "licence", "license", "next purchase", "next order", "basket", "shopping cart",
+  "gift card*", "a present", "a gift", "survey", "questionnaire", "your question",
+  "for this (request|question|enquiry|inquiry|case)", "table for", "restaurant", "gym", "fitness",
+  "turnstile", "membership", "we look forward to", "we expect you", "your ticket to", "ticket to",
+  "router",
 ]
 told = [
   "somebody", "someone", "call us", "call now", "call at once", "please call", "phone us",
@@ -130,7 +139,10 @@ told = [
   "cannot (sign|log) in", "has expired", "was used", "already used", "customers", "no longer works",
   "no longer valid", "not valid any more", "blocked", "used the code",
 ]
-typing = ["enter", "type", "type in", "key in", "input", "put", "pop", "use"]
+typing = [
+  "enter", "type", "type in", "key in", "input", "put", "pop", "use", "typing", "enters", "copy",
+  "fill in", "paste",
+]
 threat = [
   "will be (closed|deleted|locked|suspended|blocked|disabled|deactivated)",
   "(is|was|been) (locked|suspended|blocked|closed|limited|restricted)",
@@ -140,3 +152,36 @@ threat = [
 copy = ["copy", "copy code"]
 card = ["card", "cards"]
 access = ["access"]
+page = [
+  "page", "app", "application", "website", "site", "window", "box", "field", "screen", "browser",
+  "device", "computer", "laptop", "tablet", "phone", "tab", "prompt", "login page", "sign-in page",
+]
+digits = ["digits", "figures", "numerals"]
+number = ["number", "the number", "this number"]
+filler = ["in", "please", "just", "simply", "now", "here", "then", "the"]
+account = [
+  "account", "accounts", "email", "e-mail", "inbox", "mailbox", "profile", "login", "log in",
+  "sign in", "signing in", "password", "registration", "registering", "sign-up", "sign up",
+  "signing up", "username", "request to (sign in|log in|reset)", "(sign-in|login) request",
+]
+figure = [
+  "amount", "sum", "meter", "meter reading", "search", "by phone", "hotline", "extension",
+  "call us", "alarm", "panel", "keypad", "serial", "our answer", "our reply", "the answer",
+  "your answer", "bus", "buses", "bus stop", "tram", "next train", "timetable", "parking",
+  "car park", "prize draw", "raffle", "puzzle", "quiz", "riddle", "donation*", "donate", "pledge",
+  "your gift", "your bid",
+]
+event = [
+  "your stay", "meeting", "webinar*", "conference", "workshop*", "seminar*", "lecture", "exam",
+  "exams", "examination", "your test", "a class", "the class", "your class", "join class",
+  "this class", "class code", "the course", "your course", "lesson", "lessons",
+]
+record = [
+  "request", "your case", "the case", "case number", "case no", "enquiry", "inquiry", "ticket",
+  "username", "user name", "user id", "user number", "login name", "customer number",
+  "account number", "student number", "staff number", "card number", "reference", "incident",
+]
+renew = [
+  "new", "reset*", "chang*", "choose", "choosing", "set", "setting", "create", "creating",
+  "forgot*", "recover*", "restor*", "replac*", "lost", "without",
+]

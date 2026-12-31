@@ -88,19 +88,21 @@ sign_in = [
   "ühekordne", "ühekordse", "kinnitus*", "turva*", "sisselogimis*", "kontroll*", "ühekordset",
   "ühekordseks", "kahefaktoril*", "kaheastmeli*", "aktiveerimis*", "autentimis*",
   "verifitseerimis*", "ligipääsu*", "juurdepääsu*", "tuvastamis*", "tuvastus*", "kinnitamis*",
-  "lähtestami*", "taastami*",
+  "lähtestami*", "taastami*", "taaste*", "autoriseerimis*", "sisselogimise", "logimis*",
 ]
 whole = [
   "kinnituskood*", "turvakood*", "pin-kood*", "sisselogimiskood*", "aktiveerimiskood*",
   "kontrollkood*", "autentimiskood*", "tuvastuskood*", "ühekordne parool", "ühekordse parooli",
-  "sms-kood*", "ligipääsukood*", "verifitseerimiskood*",
+  "sms-kood*", "ligipääsukood*", "verifitseerimiskood*", "lähtestamiskood*", "taastekood*",
+  "taastamiskood*", "ühekordne kood", "ühekordse koodi", "autoriseerimiskood*", "kinnitamiskood*",
+  "logimiskood*",
 ]
 pin = ["pin-kood*", "pinkood*"]
 behind = ["koodi", "koodiga"]
 enter = [
   "logi sisse", "logida sisse", "logige sisse", "sisse logida", "sisselogimi*", "sisenemi*",
   "siseneda", "sisene", "kinnita*", "aktiveeri*", "tuvasta*", "registreerimi*", "registreeru*",
-  "lähtesta*",
+  "lähtesta*", "taasta*", "muuta parool*", "vahetada parool*", "registreeri*", "autenti*",
 ]
 password = ["parool*", "salasõna*"]
 your = ["teie", "sinu", "sinu uus", "oma"]
@@ -110,15 +112,19 @@ other = [
   "postikood*", "posti kood*", "saadetis*", "paki", "pakk", "broneeri*", "kliendi*", "kingi*",
   "kinke*", "kupongi*", "vautšer*", "liikme*", "kindlustus*", "sertifikaadi*", "jälgimis*", "arve*",
   "viite*", "veakood*", "maakood*", "tellimiskood*", "hoone*", "filiaali*", "riigikood*", "kauba*",
-  "pileti*", "väljastus*", "kättesaami*",
+  "pileti*", "väljastus*", "kättesaami*", "sviit*",
 ]
 pickup = [
   "pakiautomaa*", "väljastuspunkt*", "postkontor*", "kapi number", "pakk", "paki", "pakki",
   "saadetis*",
 ]
-till = ["kassas", "kassasse", "soodustus*", "allahindlus*", "kinkekaar*", "vautšer*", "vastuvõtus"]
+till = ["kassas", "kassasse", "vastuvõtus"]
+discount = ["soodustus*", "allahindlus*", "kinkekaar*", "vautšer*"]
+redeem = ["(näita|näidake|kasuta|kasutage|sisesta|sisestage) seda", "sellega"]
 sent = ["saadetud", "saadeti", "saatsime"]
-valid = ["kehtib", "kehtiv*", "aegub", "aegumi*"]
+valid = [
+  "kehtib", "kehtiv*", "aegub", "aegumi*", "lakkab töötamast", "ei tööta enam", "kaotab kehtivuse",
+]
 confirm_address = [
   "(kinnita|kinnitage|kinnitan|kinnitada) (e-post|e-posti|e-posti aadress)",
   "(kinnita|kinnitage|kinnitan|kinnitada) (e-posti aadressi|oma e-post|oma e-posti)",
@@ -131,12 +137,12 @@ purchase = [
   "tarne*", "kohaletoimetami*", "tellimus*", "makse*", "arve*", "ostu*", "ost", "saadetis*",
 ]
 lasting = [
-  "peatumi*", "külalist", "külalised", "saabumi*", "hotell*", "korter*", "teie broneering",
-  "sinu broneering", "teie tellimus", "sinu tellimus", "koosolek*", "webinar*", "veebiseminar*",
-  "konverents*", "leping*", "dokument*", "retsept*", "arst", "apteek*", "labor*", "tulemused",
-  "litsents*", "järgmine ost", "ostukorv*", "kinkekaar*", "kingitus", "küsimustik*", "küsitlus*",
-  "teie küsimus*", "sinu küsimus*", "selle (küsimuse|päringu) jaoks", "kapis", "laud neljale",
-  "lauabroneering*", "restoran*", "jõusaal*", "ootame teid", "pilet", "piletid", "ruuter*",
+  "külalist", "külalised", "saabumi*", "hotell*", "korter*", "teie broneering", "sinu broneering",
+  "teie tellimus", "sinu tellimus", "leping*", "dokument*", "retsept*", "arst", "apteek*", "labor*",
+  "tulemused", "litsents*", "järgmine ost", "ostukorv*", "kinkekaar*", "kingitus", "küsimustik*",
+  "küsitlus*", "teie küsimus*", "sinu küsimus*", "selle (küsimuse|päringu) jaoks", "kapis",
+  "laud neljale", "lauabroneering*", "restoran*", "jõusaal*", "ootame teid", "pilet", "piletid",
+  "ruuter*",
 ]
 told = [
   "keegi", "helista", "helistage", "petturid", "katkeb", "peatub", "ebaõnnestu*", "viga", "aegus",
@@ -144,7 +150,8 @@ told = [
 ]
 typing = [
   "sisesta", "sisestage", "sisestada", "tippige", "tipi", "kirjutage", "kirjuta", "kasuta",
-  "kasutage",
+  "kasutage", "trüki", "trükkige", "trükkida", "sisestades", "tippida", "kirjutada", "kasutada",
+  "kopeeri", "kopeerige", "kleebi", "pane", "pange", "toksi",
 ]
 threat = [
   "(suletakse|kustutatakse|blokeeritakse|peatatakse)",
@@ -153,3 +160,34 @@ threat = [
 copy = ["kopeeri", "kopeeri kood"]
 card = ["kaart", "kaardi", "pangakaar*"]
 access = ["ligipääsu*", "juurdepääsu*"]
+page = [
+  "leh*", "veebileh*", "rakendus*", "äpp*", "äppi", "akna*", "aken", "välja*", "väli", "lahtrisse",
+  "kasti", "brauseri*", "ekraani*", "vormi*", "seadme*", "arvuti*", "telefoni*", "sisselogimisleh*",
+  "registreerimisleh*",
+]
+digits = ["numbrid", "numbrit"]
+number = ["number", "numbri", "see number", "arv"]
+filler = ["palun", "nüüd", "siia", "lihtsalt", "siis"]
+account = [
+  "konto", "kontot", "kontole", "kontoga", "kasutajakonto*", "e-post", "e-posti", "e-posti aadress",
+  "e-posti aadressi", "meiliaadress*", "postkast*", "parool*", "salasõna*", "registreerimi*",
+  "sisselogimi*", "profiil*", "sisse logida", "sisselogimise (taotlus|taotluse|päring|päringu)",
+]
+figure = [
+  "summa*", "näit*", "arvest*", "mõõtja*", "otsing*", "telefoni teel", "helista*",
+  "valvesignalisatsioon*", "seerianumb*", "meie vastus*", "vastus", "vastust", "buss*", "peatus*",
+  "tramm*", "sõiduplaan*", "parkimi*", "parkla*", "loos*", "loosimi*", "võistlus*", "mõistatus*",
+  "viktoriin*", "annetus*", "anneta*",
+]
+event = [
+  "peatumi*", "koosolek*", "webinar*", "veebiseminar*", "konverents*", "seminar*", "eksam*",
+  "klassi", "klassiga", "kursus*", "loeng*", "tunni kood", "videokoosolek*", "töötu*",
+]
+record = [
+  "taotlus*", "päring*", "pöördumi*", "juhtum*", "kasutajanim*", "kliendinumb*", "liikmenumb*",
+  "kasutajatunnus*",
+]
+renew = [
+  "uus", "uue", "uut", "lähtesta*", "muuta*", "muutmi*", "vaheta*", "vali", "valida", "valige",
+  "loo", "luua", "looge", "määra*", "unusta*", "taasta*", "ilma",
+]

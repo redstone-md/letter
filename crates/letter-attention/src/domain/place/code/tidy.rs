@@ -4,7 +4,7 @@ use std::{borrow::Cow, sync::LazyLock};
 
 use regex::Regex;
 
-use super::words::any;
+use super::{typed, words::any};
 use crate::domain::wording::{List, Words};
 
 /// What a page draws around or between the digits.
@@ -115,13 +115,13 @@ fn begins_code(sign: char) -> bool {
 /// The name of a code. A text without one brings none, as most mail does.
 static NAMES: LazyLock<Words> = LazyLock::new(|| Words::of([List::Code, List::Whole, List::Pin]));
 
-/// The text as a reader sees it, or nothing when it names no code at all. This is
-/// asked of every mail, so it is the first look and a cheap one.
+/// The text as a reader sees it, or nothing when it names no code and asks to type
+/// nothing. This is asked of every mail, so it is the first look and a cheap one.
 pub(super) fn tidied(text: &str) -> Option<String> {
     let has_signs = text
         .bytes()
         .any(|sign| sign.is_ascii_digit() || sign.is_ascii_uppercase());
-    if !has_signs || !NAMES.stand_in(text) {
+    if !has_signs || !(NAMES.stand_in(text) || typed::may_stand_in(text)) {
         return None;
     }
     let signs = text.chars().filter(|sign| !is_invisible(*sign));

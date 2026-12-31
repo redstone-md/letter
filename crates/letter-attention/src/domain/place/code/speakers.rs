@@ -2,7 +2,7 @@
 //! Bulgarian and "go back" in Macedonian, so only the languages that name the
 //! code are asked.
 
-use std::sync::LazyLock;
+use std::{ops::Range, sync::LazyLock};
 
 use super::whole_words;
 use crate::domain::wording::{EVERY_LANGUAGE, Languages, List, Part, Phrase};
@@ -21,14 +21,48 @@ static OTHER: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Other));
 static OF_ANOTHER_KIND: LazyLock<Phrase> = LazyLock::new(|| tied_to_name(List::Other));
 static PLACE: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Place));
 static ACCESS: LazyLock<Phrase> = LazyLock::new(|| tied_to_name(List::Access));
-static LASTING: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Lasting));
 static TOLD: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Told));
-
 /// The languages that name a code in a text. "Code" is one in five of them.
 #[derive(Clone, Copy)]
 pub(super) struct Speakers(Languages);
 
 impl Speakers {
+    pub const NONE: Self = Self(0);
+
+    pub fn or(self, other: Self) -> Self {
+        Self(self.0 | other.0)
+    }
+
+    /// The languages that ask to type something, for a number without a name.
+    pub fn asking(text: Part<'_>) -> Self {
+        Self(text.languages_of(List::Typing))
+    }
+
+    /// Whether a word of a list stands in a part, as a word of its own. "Your
+    /// customer account" is an account.
+    pub fn name_beside_accounts(self, list: List, part: Part<'_>) -> bool {
+        let mut words = part.words_of(list, self.0).peekable();
+        if words.peek().is_none() {
+            return false;
+        }
+        let accounts: Vec<_> = part.words_of(List::Account, EVERY_LANGUAGE).collect();
+        words.any(|word| {
+            !is_app(part, word.end)
+                && !accounts
+                    .iter()
+                    .any(|account| account.start < word.end && word.start < account.end)
+        })
+    }
+
+    /// The words of a list in these languages.
+    pub fn words_of(self, list: List, part: Part<'_>) -> impl Iterator<Item = Range<usize>> {
+        part.words_of(list, self.0)
+    }
+
+    pub fn name(self, list: List, part: Part<'_>) -> bool {
+        self.words_of(list, part).next().is_some()
+    }
+
     pub fn of(text: Part<'_>) -> Self {
         if PIN.is_match(text) {
             return Self(EVERY_LANGUAGE);
@@ -54,10 +88,9 @@ impl Speakers {
     /// A locker or a till, where a code is shown some day. People sign in to "the
     /// locker app".
     pub fn name_a_place(self, text: Part<'_>) -> bool {
-        let is_place = |end| !text.as_str()[end - text.start()..].starts_with(" app");
         each(self.0 & text.languages_of(List::Place)).any(|language| {
             let mut places = PLACE.find_iter_in(text, language);
-            places.any(|place| is_place(place.range().end))
+            places.any(|place| !is_app(text, place.range().end))
         })
     }
 
@@ -66,9 +99,18 @@ impl Speakers {
         self.tie(line, List::Access, &ACCESS)
     }
 
-    /// A stay, a meeting, a licence: their codes are good for days.
-    pub fn name_something_lasting(self, text: Part<'_>) -> bool {
-        LASTING.is_match_in(text, self.0)
+    /// A stay, a meeting, a licence: their codes are good for days. The names of
+    /// senders whose accounts the mail speaks of are none of them.
+    pub fn name_something_lasting(self, part: Part<'_>, names: &[&str]) -> bool {
+        let mut words = part.words_of(List::Lasting, self.0);
+        words.any(|word| !names.contains(&part.part(word).as_str()))
+    }
+
+    /// "The passcode of your meeting". The code may be named in another language
+    /// than the event: "Passcode riunione".
+    pub fn events(part: Part<'_>) -> impl Iterator<Item = Range<usize>> {
+        let words = part.words_of(List::Event, EVERY_LANGUAGE);
+        words.filter(move |word| !is_app(part, word.end))
     }
 
     /// "Somebody signed in with the code", "the code has expired".
@@ -82,21 +124,18 @@ impl Speakers {
     }
 }
 
+/// "The locker app".
+fn is_app(text: Part<'_>, end: usize) -> bool {
+    text.as_str()[end - text.start()..].starts_with(" app")
+}
+
 fn each(languages: Languages) -> impl Iterator<Item = Languages> {
     let bits = (0..Languages::BITS).map(|index| 1 << index);
     bits.filter(move |language| languages & language != 0)
 }
 
 pub(super) fn prepare() {
-    for phrase in [
-        &PIN,
-        &OTHER,
-        &OF_ANOTHER_KIND,
-        &PLACE,
-        &ACCESS,
-        &LASTING,
-        &TOLD,
-    ] {
+    for phrase in [&PIN, &OTHER, &OF_ANOTHER_KIND, &PLACE, &ACCESS, &TOLD] {
         LazyLock::force(phrase);
     }
 }

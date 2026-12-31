@@ -3,12 +3,17 @@
 use std::{ops::Range, sync::LazyLock};
 
 use super::{
-    AUTHORISES, COUNTED, Candidates, GAP, NUMBER, QUOTES, around::is_ornament, beside, is_year,
-    sign_in, whole_words, written::stands_alone,
+    AUTHORISES, COUNTED, Candidates, GAP, NUMBER, QUOTES,
+    around::{Around, is_ornament},
+    beside::{self, ENTER},
+    is_year,
+    sentences::sentences,
+    sign_in, whole_words,
+    written::stands_alone,
 };
 use crate::domain::{
     demand::Packs,
-    wording::{Found, List, Phrase, Text},
+    wording::{Found, List, Phrase, Text, is_word},
 };
 
 /// "Your sign-in code is 482913", "Код подтверждения: 4829": the number stands
@@ -19,7 +24,7 @@ static NAMED: LazyLock<Phrase> = LazyLock::new(|| {
     let (auth, code, whole) = (sign_in(), List::Code, List::Whole);
     let (your, is, pin) = (List::Your, List::Is, List::Pin);
     Phrase::new(&format!(
-        r"(?:{auth}(?:{GAP}[\w-]+){{0,3}}?{GAP}\b(?:{code}|{pin}\b)|\b(?:{code}|{pin}){GAP}(?:[\w-]+{GAP}){{0,2}}?{auth}|(?:^|[.!?\n]\s*|\b{your}\s+){code}|\b{whole})(?:\s*(?:\b(?P<is>{is})\s*:?|[:—–-])?\s*|(?P<between>(?:{GAP}[\w-]+){{1,3}}?)(?:\s*(?:\b(?P<then_is>{is})\s*:?|(?P<mark>[:—–-]))\s*|[^\S\n]*(?P<line>\n)\s*)){QUOTES}{NUMBER}"
+        r"(?:{auth}(?:{GAP}[\w-]+){{0,3}}?{GAP}\b(?:{code}|{pin}\b)|\b(?:{code}|{pin}){GAP}(?:[\w-]+{GAP}){{0,2}}?{auth}|(?:^|[.!?\n]\s*|\b{your}\s+){code}|\b{whole})(?:\s*(?:\b(?P<is>{is})\s*:?|[:—–-])?\s*|(?P<between>(?:{GAP}{QUOTES}[\w-]+{QUOTES}){{1,3}}?)(?:\s*(?:\b(?P<then_is>{is})\s*:?|(?P<mark>[:—–-]))\s*|[^\S\n]*(?P<line>\n)\s*)){QUOTES}{NUMBER}"
     ))
 });
 
@@ -39,12 +44,30 @@ const BRAND: &str =
 
 /// "482913 is your verification code".
 static LEADING: LazyLock<Phrase> = LazyLock::new(|| {
-    let (is, your) = (List::Is, List::Your);
-    let (whole, code) = (List::Whole, List::Code);
-    Phrase::new(&format!(
-        r"{NUMBER}{QUOTES}[^\S\n]*(?:\b{is}(?:\b|[^\S\n])|[—–-])[^\S\n]*(?:{your}[^\S\n]+)?{BRAND}(?:\b{code}|\b{whole})\b"
-    ))
+    let is = List::Is;
+    let named = leading(&format!(r"\b{is}(?:\b|[^\S\n])|[—–-]"));
+    Phrase::new(&format!("{NUMBER}{named}"))
 });
+
+/// "482913: your verification code". Elsewhere than at the start of its line the
+/// number belongs to the words before it: "Order 4829: your code".
+static LEADING_LINE: LazyLock<Phrase> = LazyLock::new(|| {
+    let named = leading(":");
+    Phrase::new(&format!(r"(?m)^[^\S\n]*{NUMBER}{named}"))
+});
+
+/// What stands behind a code with letters that leads its line: " is your code".
+pub(super) static NAMED_BEHIND: LazyLock<Phrase> = LazyLock::new(|| {
+    let is = List::Is;
+    let named = leading(&format!(r"\b{is}(?:\b|[^\S\n])|[—–:-]"));
+    Phrase::new(&format!("^{named}"))
+});
+
+/// " is your verification code", with one of these signs instead of "is".
+fn leading(sign: &str) -> String {
+    let (your, whole, code) = (List::Your, List::Whole, List::Code);
+    format!(r"{QUOTES}[^\S\n]*(?:{sign})[^\S\n]*(?:{your}[^\S\n]+)?{BRAND}(?:\b{code}|\b{whole})\b")
+}
 
 /// "482913 Example doğrulama kodunuz", "482913 a belépési kódod": Turkish and
 /// Hungarian need no "is". It has to be the whole line.
@@ -86,16 +109,30 @@ pub(super) fn found_in(text: &Text<'_>, numbers: &Candidates) -> Candidates {
         if !names.into_iter().any(|name| words.has_beginning_of(name)) {
             continue;
         }
-        for pattern in [&*NAMED, &*BRANDED, &*LEADING, &*HEADLINE] {
+        for pattern in [&*NAMED, &*BRANDED, &*LEADING, &*LEADING_LINE, &*HEADLINE] {
             codes.extend(pattern.find_iter(words).filter_map(|found| {
                 // What stands before a cut is not known.
                 let is_whole = found.range().start > part.start || part.start == 0;
                 let at = found.name("number")?;
-                (is_whole && is_code(text, &found, &at)).then_some(at)
+                let is_plain =
+                    !std::ptr::eq(pattern, &*LEADING_LINE) || is_headline(text, &found, &at);
+                (is_whole && is_plain && is_code(text, &found, &at)).then_some(at)
             }));
         }
     }
     codes
+}
+
+/// "482913: your code", "482913: code to sign in", but not "4821: code review
+/// requested".
+fn is_headline(text: &Text<'_>, found: &Found<'_>, at: &Range<usize>) -> bool {
+    let line = Around::of(text, at).behind;
+    let rest = text.part(found.range().end..line.end().max(found.range().end));
+    let headline = sentences(line)[0];
+    !rest.as_str().trim_start().starts_with(is_word)
+        || [&*AUTHORISES, &*ENTER]
+            .into_iter()
+            .any(|it| it.is_match(headline))
 }
 
 /// Whether nothing speaks against the number at this place that a phrase names.
@@ -141,7 +178,15 @@ fn ends_line(behind: &str) -> bool {
 }
 
 pub(super) fn prepare() {
-    for pattern in [&NAMED, &BRANDED, &LEADING, &HEADLINE, &SENT] {
+    for pattern in [
+        &NAMED,
+        &BRANDED,
+        &LEADING,
+        &LEADING_LINE,
+        &NAMED_BEHIND,
+        &HEADLINE,
+        &SENT,
+    ] {
         LazyLock::force(pattern);
     }
 }

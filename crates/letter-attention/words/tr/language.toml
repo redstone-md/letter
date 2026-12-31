@@ -80,12 +80,16 @@ sign_in = [
   "doğrulama", "güvenlik", "giriş", "onay", "tek kullanımlık", "erişim", "doğrulaması",
   "oturum açma", "oturum", "girişi", "onaylama", "aktivasyon", "etkinleştirme", "iki faktörlü",
   "iki adımlı", "iki aşamalı", "kimlik doğrulama", "tek seferlik", "geçici giriş", "yetkilendirme",
-  "teyit", "üyelik onay", "İki faktörlü", "İki adımlı", "İki aşamalı", "sıfırlama",
+  "teyit", "üyelik onay", "İki faktörlü", "İki adımlı", "İki aşamalı", "sıfırlama", "sıfırlama*",
+  "kurtarma", "kurtarma*", "hesap doğrulama",
 ]
 whole = [
   "tek kullanımlık şifre", "tek kullanımlık şifreniz", "tek kullanımlık parola",
   "tek kullanımlık parolanız", "tek seferlik şifre", "tek seferlik şifreniz", "sms kodu",
-  "sms şifresi", "onay kodu", "onay kodunu", "onay kodunuz", "onay kodun",
+  "sms şifresi", "onay kodu", "onay kodunu", "onay kodunuz", "onay kodun", "doğrulama kodu",
+  "doğrulama kodunu", "doğrulama kodunuz", "güvenlik kodu", "güvenlik kodunu", "güvenlik kodunuz",
+  "sıfırlama kodu", "sıfırlama kodunu", "sıfırlama kodunuz", "tek kullanımlık kod",
+  "tek kullanımlık kodu", "tek kullanımlık kodunuz",
 ]
 pin = ["pin kodu"]
 behind = [
@@ -94,24 +98,34 @@ behind = [
 ]
 enter = [
   "giriş", "oturum aç*", "doğrula*", "onayla*", "etkinleştir*", "aktive*", "teyit*", "kayıt",
-  "kaydınızı", "kaydını", "üyelik*", "sıfırla*", "belirle*",
+  "kaydınızı", "kaydını", "üyelik*", "sıfırla*", "belirle*", "sıfırlam*", "şifre değiştir*",
+  "kurtar*", "üye ol*", "kaydol*", "kaydı*",
 ]
 password = ["şifre*", "parola*"]
 is = ["şudur", "şu"]
 other = [
-  "indirim*", "ürün*", "sipariş*", "banka", "kapı*", "kasa*", "posta kod*", "promosyon*", "kupon*",
+  "indirim*", "ürün*", "sipariş*", "kapı*", "kasa*", "posta kod*", "promosyon*", "kupon*",
   "hediye*", "kargo*", "takip*", "paket*", "rezervasyon*", "müşteri*", "fatura*", "sigorta*",
   "poliçe*", "sertifika*", "bina*", "şube*", "ülke*", "alan kodu", "bölge*", "vergi*", "hata*",
   "barkod*", "referans*", "bilet*", "stok*", "davet*", "apartman*", "kampanya*", "İndirim*",
-  "teslim*", "belge*", "gönderi", "gönderinin", "gönderiniz", "gönderinizin",
+  "teslim*", "belge*", "gönderi", "gönderinin", "gönderiniz", "gönderinizin", "banka kodu",
+  "bankanın kodu", "banka şube", "süit*", "suit*",
 ]
 pickup = [
   "teslim noktası*", "teslim alma*", "dolab*", "teslim alabil*", "teslimat noktası*", "kargo*",
   "paket*",
 ]
-till = ["kasada", "indirim*", "kupon*", "hediye kart*", "hediye çek*", "resepsiyon*", "İndirim*"]
+till = ["kasada", "resepsiyon*"]
+discount = ["indirim*", "kupon*", "hediye kart*", "hediye çek*", "İndirim*"]
+redeem = [
+  "bunu (gösterin|göster|kullanın|kullan|girin|gir)",
+  "(kasada|sepette) (gösterin|kullanın|girin|gir|kullan|göster)", "bununla", "onunla",
+]
 sent = ["gönderildi", "gönderdik", "gönderilen", "gönderilmiştir", "iletildi"]
-valid = ["geçerli*", "süresi dolar", "süresi", "dolacak*", "sona erer"]
+valid = [
+  "geçerli*", "süresi dolar", "süresi", "dolacak*", "sona erer", "geçersiz*", "geçerliliğini",
+  "artık çalışmaz", "çalışmayacak", "kullanılamaz", "kullanılabilir", "içinde kullan*",
+]
 confirm_address = [
   "(e-posta|e-postayı|e-postanı) (onayla|onaylayın|doğrula|doğrulayın|onaylama)",
   "(e-postanızı|e-posta adresini) (onayla|onaylayın|doğrula|doğrulayın|onaylama)",
@@ -124,19 +138,24 @@ confirm_address = [
 confirm = ["onayla", "onaylayın", "doğrula", "doğrulayın"]
 purchase = ["teslim*", "kargo*", "sipariş*", "ödeme*", "fatura*", "satın al*", "alışveriş*"]
 lasting = [
-  "konaklama*", "misafir", "misafirler", "varışta", "varış", "otel*", "daire", "daireye",
-  "dairenin", "rezervasyonunuz", "siparişiniz", "toplantı*", "webinar*", "konferans*", "sözleşme*",
-  "belge", "belgenin", "reçete*", "doktor*", "eczane*", "laboratuvar*", "sonuçlarınız", "lisans*",
-  "sonraki alışveriş*", "sepet*", "hediye kart*", "hediye", "anket*", "sorunuzu", "sorunuz",
-  "bu (soru|talep) için", "talebiniz", "dolap*", "kişilik masa", "masanız", "restoran*",
-  "spor salon*", "turnike*", "sizi bekliyoruz", "biletiniz", "bilet", "yönlendirici*",
+  "misafir", "misafirler", "varışta", "varış", "otel*", "daire", "daireye", "dairenin",
+  "rezervasyonunuz", "siparişiniz", "sözleşme*", "belge", "belgenin", "reçete*", "doktor*",
+  "eczane*", "laboratuvar*", "sonuçlarınız", "lisans*", "sonraki alışveriş*", "sepet*",
+  "hediye kart*", "hediye", "anket*", "sorunuzu", "sorunuz", "bu (soru|talep) için", "dolap*",
+  "kişilik masa", "masanız", "restoran*", "spor salon*", "turnike*", "sizi bekliyoruz", "biletiniz",
+  "bilet", "yönlendirici*",
 ]
 told = [
   "biri", "birisi", "arayın", "bizi arayın", "dolandırıcılar", "durduğunu", "durdu", "kesiliyor",
   "başarısız", "hata", "süresi doldu", "zaten kullanıldı", "müşteriler", "artık geçerli değil",
   "artık geçersiz",
 ]
-typing = ["girin", "gir", "yazın", "yaz", "girerek", "yazarak", "kullanın", "kullan"]
+typing = [
+  "girin", "gir", "yazın", "yaz", "girerek", "yazarak", "kullanın", "kullan", "yazınız", "giriniz",
+  "kullanınız", "yazıp", "girip", "kullanarak", "tuşlayın", "tuşla", "tuşlayınız", "kopyalayın",
+  "kopyala", "yapıştırın", "yapıştır", "yazmanız", "girmeniz", "kullanmanız", "yazman", "girmen",
+  "girebilirsiniz", "belirtin",
+]
 threat = [
   "(kapatılacak|silinecek|engellenecek|askıya alınacak|kilitlenecek)",
   "(kilitlendi|kapatıldı|engellendi|askıya alındı|kısıtlandı)", "olağan dışı", "olağandışı",
@@ -145,3 +164,37 @@ threat = [
 copy = ["kopyala", "kodu kopyala"]
 card = ["kart", "kartı", "kartınız", "kartınızın"]
 access = ["erişim", "giriş"]
+page = [
+  "sayfa*", "uygulama*", "pencere*", "alana", "alanına", "alanda", "kutu*", "kutucu*", "tarayıcı*",
+  "ekran*", "site", "siteye", "sitesine", "sitede", "sitesinde", "forma", "cihaz*", "bilgisayar*",
+  "telefonunuz*", "sekme*",
+]
+digits = ["rakam*", "haneyi", "haneli"]
+number = ["sayısını", "sayıyı", "numarayı", "numarasını", "sayı"]
+filler = [
+  "lütfen", "şimdi", "buraya", "sadece", "şu", "olarak", "açık", "ardından", "oraya", "olan",
+  "açık olan",
+]
+account = [
+  "hesap", "hesabı*", "hesabınız*", "hesabın*", "hesaba", "hesabına", "e-posta*", "eposta*",
+  "e-mail*", "profil*", "şifre*", "parola*", "giriş*", "kayıt", "kaydı*", "üyelik*", "posta kutu*",
+  "(giriş|oturum açma) (talep|talebi)",
+]
+figure = [
+  "tutar*", "miktar*", "sayaç*", "sayac*", "endeks*", "arama kutu*", "telefonla", "arayın",
+  "dahili", "alarm*", "tuş takım*", "seri", "yanıtımız*", "cevabımız*", "yanıtı", "cevabı",
+  "otobüs*", "durak*", "durağ*", "tramvay*", "sefer saat*", "otopark*", "park yeri*", "park yer*",
+  "çekiliş*", "bulmaca*", "bilmece*", "yarışma*", "bağış*",
+]
+event = [
+  "konaklama*", "toplantı*", "webinar*", "konferans*", "seminer*", "sınav*", "ders", "dersi",
+  "dersin", "derse", "sınıfa", "sınıfı", "sınıfın", "kursa", "kursu", "kurs", "atölye*",
+]
+record = [
+  "talep", "talebi", "talebiniz*", "başvuru*", "vaka*", "destek kaydı", "kullanıcı adı*",
+  "müşteri numara*", "üye numara*", "öğrenci numara*",
+]
+renew = [
+  "yeni", "sıfırla*", "değiştir*", "belirlemek", "belirleyin", "belirleyebilir*", "oluştur*",
+  "unut*", "kurtar*", "seç", "seçin", "seçmek", "yenile*", "olmadan", "parolasız", "şifresiz",
+]

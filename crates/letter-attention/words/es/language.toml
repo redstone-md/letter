@@ -77,13 +77,14 @@ sign_in = [
   "verificación", "seguridad", "acceso", "confirmación", "autenticación", "inicio de sesión",
   "un solo uso", "único", "activación", "validación", "autorización", "identificación",
   "dos factores", "doble factor", "dos pasos", "un único uso", "uso único", "restablecimiento",
-  "recuperación",
+  "recuperación", "restablecer",
 ]
 whole = ["contraseña de un solo uso", "clave de un solo uso", "contraseña temporal de un solo uso"]
 enter = [
   "iniciar sesión", "inicia sesión", "inicie sesión", "iniciar la sesión", "acceder", "accede",
   "acceda", "inicio de sesión", "entrar", "confirm*", "verific*", "activar", "activa", "active",
-  "validar", "identific*", "registro", "registrarte", "registrarse", "restablec*",
+  "validar", "identific*", "registro", "registrarte", "registrarse", "restablec*", "recuper*",
+  "completar el registro", "autentic*",
 ]
 password = ["contraseña", "contraseñas"]
 your = ["su", "tu", "vuestro"]
@@ -95,20 +96,22 @@ other = [
   "descuentos", "cupones", "referencia", "reservas", "artículos", "productos", "envíos", "paquetes",
   "factura", "póliza", "matrícula", "wifi", "localizador", "impuesto", "oferta", "entrada",
   "billete", "habitación", "(de|del|su|tu|este|código|número de|n.º de) (pedido|pedidos)",
-  "recogida",
+  "recogida", "suite",
 ]
 pickup = [
   "punto de recogida", "recogida", "recoger", "taquilla*", "consigna", "recogerlo", "recógelo",
   "recójalo", "oficina de correos", "paquete*",
 ]
-till = [
-  "descuento*", "cupón", "tarjeta regalo", "en caja", "la caja", "cupones", "tarjeta de regalo",
-  "recepción",
+till = ["en caja", "la caja", "recepción"]
+discount = ["descuento*", "cupón", "tarjeta regalo", "cupones", "tarjeta de regalo"]
+redeem = [
+  "enséñalo", "enséñelo", "muéstralo", "muéstrelo", "úsalo", "úselo", "utilízalo", "utilícelo",
+  "preséntalo", "preséntelo", "introdúcelo", "introdúzcalo", "canjéalo", "canjéelo", "con él",
 ]
 sent = ["enviado", "enviada", "enviamos", "hemos enviado", "mandado", "mandamos"]
 valid = [
   "válido", "válida", "caduca*", "expira*", "vence", "vigencia", "válidos", "validez", "valido",
-  "vencer*", "vencimiento", "caducidad",
+  "vencer*", "vencimiento", "caducidad", "deja de funcionar", "dejará de funcionar", "dejará de",
 ]
 confirm_address = [
   "confirmar mi correo",
@@ -138,12 +141,11 @@ purchase = [
   "entrega", "envío", "pedido*", "pago*", "factura*", "compra*", "entregas", "envíos", "paquete*",
 ]
 lasting = [
-  "estancia", "huéspedes", "personas", "al llegar", "llegada", "hotel", "piso", "apartamento",
-  "su reserva", "tu reserva", "su pedido", "tu pedido", "reunión", "reuniones", "seminario web",
-  "webinar*", "conferencia", "contrato", "certificado", "documento", "receta", "médico", "farmacia",
-  "laboratorio", "sus resultados", "tus resultados", "licencia", "próxima compra", "cesta",
-  "carrito", "tarjeta regalo", "tarjeta de regalo", "un regalo", "encuesta", "cuestionario",
-  "su pregunta", "tu pregunta", "su consulta", "tu consulta",
+  "huéspedes", "personas", "al llegar", "llegada", "hotel", "piso", "apartamento", "su reserva",
+  "tu reserva", "su pedido", "tu pedido", "seminario web", "contrato", "certificado", "documento",
+  "receta", "médico", "farmacia", "laboratorio", "sus resultados", "tus resultados", "licencia",
+  "próxima compra", "cesta", "carrito", "tarjeta regalo", "tarjeta de regalo", "un regalo",
+  "encuesta", "cuestionario", "su pregunta", "tu pregunta", "su consulta", "tu consulta",
   "para esta (consulta|pregunta|solicitud)", "taquilla", "mesa para", "restaurante*", "gimnasio",
   "torno", "le esperamos", "te esperamos", "los esperamos", "billete", "billetes", "entradas",
   "router",
@@ -155,7 +157,9 @@ told = [
 ]
 typing = [
   "introduce", "introduzca", "introducir", "escribe", "escriba", "escribir", "teclea", "teclee",
-  "pon", "ponga", "ingresa", "ingrese", "usa", "use", "utiliza", "utilice",
+  "pon", "ponga", "ingresa", "ingrese", "usa", "use", "utiliza", "utilice", "copia", "copie",
+  "copiar", "marca", "marque", "rellena", "rellene", "anota", "anote", "pega", "pegue", "indica",
+  "indique", "poner", "usar", "utilizar", "ingresar", "introduzcas",
 ]
 threat = [
   "se (cerrará|eliminará|bloqueará|suspenderá)",
@@ -166,3 +170,37 @@ threat = [
 copy = ["copiar", "copiar código"]
 card = ["tarjeta", "tarjetas"]
 access = ["acceso"]
+page = [
+  "página", "pagina", "web", "sitio", "aplicación", "app", "ventana", "campo", "casilla",
+  "navegador", "pantalla", "formulario", "recuadro", "dispositivo", "ordenador", "computadora",
+  "teléfono", "móvil", "pestaña",
+]
+digits = ["dígitos", "cifras", "números"]
+number = ["el número", "número", "este número"]
+filler = ["aquí", "ahora", "simplemente", "solo", "el", "los", "entonces", "por favor"]
+account = [
+  "cuenta", "cuentas", "correo", "email", "e-mail", "correo electrónico", "perfil", "contraseña",
+  "inicio de sesión", "iniciar sesión", "registro", "registrarte", "registrarse", "buzón",
+  "solicitud (de|para) (inicio de sesión|iniciar sesión)",
+]
+figure = [
+  "importe", "cantidad", "contador", "lectura", "búsqueda", "buscador", "por teléfono", "extensión",
+  "llame", "alarma", "teclado", "serie", "nuestra respuesta", "la respuesta", "tu respuesta",
+  "su respuesta", "autobús", "autobuses", "parada", "paradas", "tranvía", "horarios",
+  "aparcamiento", "estacionamiento", "sorteo", "acertijo", "concurso", "quiz", "donación",
+  "donaciones", "donar", "donativo", "tu puja",
+]
+event = [
+  "estancia", "reunión", "reuniones", "seminario*", "webinar*", "conferencia", "taller", "examen",
+  "exámenes", "la clase", "tu clase", "su clase", "esta clase", "el curso", "tu curso", "su curso",
+  "videoconferencia*",
+]
+record = [
+  "solicitud", "su caso", "tu caso", "el caso", "incidencia", "expediente", "nombre de usuario",
+  "número de usuario", "(su|tu|el|de) usuario", "número de cliente", "número de socio",
+  "número de tarjeta", "referencia", "tique",
+]
+renew = [
+  "nuevo", "nueva", "restablec*", "cambi*", "elegir", "elige", "elija", "crear", "crea", "cree",
+  "olvid*", "recuper*", "definir", "sin",
+]

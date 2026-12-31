@@ -73,14 +73,15 @@ sign_in = [
   "fíoraithe", "slándála", "logála", "deimhnithe", "aonuaire", "rochtana", "fíorú",
   "fíordheimhnithe", "logáil", "dearbhaithe", "dearbhú", "deimhniú", "slándáil", "aon uaire",
   "aon-uaire", "gníomhachtaithe", "gníomhachtú", "dhá fhachtóir", "dhá chéim", "rochtain",
-  "sínithe", "athshocraithe",
+  "sínithe", "athshocraithe", "athshocrú", "aisghabhála",
 ]
 pin = ["uimhir phearsanta"]
 behind = ["do chód", "an cód", "bhur gcód"]
 enter = [
   "logáil isteach", "logála isteach", "fíoraigh", "fhíorú", "fíorú", "deimhnigh", "dheimhniú",
   "dearbhaigh", "dhearbhú", "gníomhachtaigh", "ghníomhachtú", "síniú isteach", "síneadh isteach",
-  "clárú", "chlárú", "clárúchán", "athshocr*",
+  "clárú", "chlárú", "clárúchán", "athshocr*", "síniú", "athrú do phasfhocail",
+  "athraigh do phasfhocal", "aisghabháil", "fíor*",
 ]
 password = ["focal faire", "pasfhocal*"]
 your = ["do", "bhur"]
@@ -91,14 +92,16 @@ other = [
   "rianaithe", "rianú", "áirithinte", "áirithint", "custaiméara", "custaiméir", "bronntanais",
   "dorais", "doras", "geata", "foirgnimh", "ball", "ballraíochta", "árachais", "sonraisc", "cánach",
   "réigiúin", "tairisceana", "earráid", "miondíola", "margaíochta", "dearbháin", "na háirithinte",
-  "an ordaithe", "bailithe", "bailiúcháin",
+  "an ordaithe", "bailithe", "bailiúcháin", "svuít", "sraith seomraí",
 ]
 pickup = [
   "pointe bailiúcháin", "bailiúchá*", "a bhailiú", "taisceadán", "beartán", "beartáin", "pacáiste",
 ]
-till = ["ag an scipéad", "scipéad", "lascaine", "dearbhán", "cárta bronntanais", "fáiltiú"]
+till = ["ag an scipéad", "scipéad", "fáiltiú"]
+discount = ["lascaine", "dearbhán", "cárta bronntanais"]
+redeem = ["taispeáin é", "úsáid é", "leis an gcód"]
 sent = ["seoladh chuig", "sheolamar", "curtha", "chuig", "chuig an uimhir"]
-valid = ["bailí", "bhailí", "éag", "rachaidh as feidhm", "as feidhm"]
+valid = ["bailí", "bhailí", "éag", "rachaidh as feidhm", "as feidhm", "ní oibreoidh", "stopfaidh"]
 confirm_address = [
   "(deimhnigh|fíoraigh|dearbhaigh) (ríomhphost|do ríomhphost|seoladh ríomhphoist)",
   "(deimhnigh|fíoraigh|dearbhaigh) (do sheoladh ríomhphoist|an seoladh ríomhphoist)",
@@ -109,21 +112,24 @@ purchase = [
   "seachadadh", "seachadta", "ordú", "íocaíocht", "íocaíochta", "sonrasc", "ceannachán", "beartán",
 ]
 lasting = [
-  "thréimhse i", "aíonna", "nuair a thagann tú", "teacht isteach ó", "óstán", "óstáin", "árasán",
-  "árasáin", "d'áirithint", "d'ordú", "cruinniú", "chruinnithe", "cruinnithe", "seimineár gréasáin",
-  "comhdháil", "conradh", "conartha", "doiciméad", "cáipéis", "oideas", "dochtúir", "cógaslann",
-  "saotharlann", "torthaí", "ceadúnas", "cheadúnas", "cheannachán eile", "chéad cheannach",
-  "chiseán", "ciseán", "chárta bronntanais", "cárta bronntanais", "bronntanas", "suirbhé",
-  "ceistneoir", "do cheist", "don (cheist|iarratas) seo", "taisceadán", "dtaisceadán",
-  "taisceadáin", "bord do", "bialann", "bialainne", "giomnáisiam", "táimid ag súil", "ticéad",
-  "ticéid", "ródaire",
+  "aíonna", "nuair a thagann tú", "teacht isteach ó", "óstán", "óstáin", "árasán", "árasáin",
+  "d'áirithint", "d'ordú", "seimineár gréasáin", "conradh", "conartha", "doiciméad", "cáipéis",
+  "oideas", "dochtúir", "cógaslann", "saotharlann", "torthaí", "ceadúnas", "cheadúnas",
+  "cheannachán eile", "chéad cheannach", "chiseán", "ciseán", "chárta bronntanais",
+  "cárta bronntanais", "bronntanas", "suirbhé", "ceistneoir", "do cheist",
+  "don (cheist|iarratas) seo", "taisceadán", "dtaisceadán", "taisceadáin", "bord do", "bialann",
+  "bialainne", "giomnáisiam", "táimid ag súil", "ticéad", "ticéid", "ródaire",
 ]
 told = [
   "duine éigin", "glaoigh", "cuir glaoch", "caimiléirí", "stopann", "stop", "theip", "earráid",
   "as feidhm cheana", "úsáidte cheana", "custaiméirí", "níl sé bailí a thuilleadh",
   "níl feidhm leis",
 ]
-typing = ["cuir isteach", "clóscríobh", "iontráil", "úsáid", "scríobh"]
+typing = [
+  "cuir isteach", "clóscríobh", "iontráil", "úsáid", "scríobh", "cuirigí isteach", "clóscríobhaigí",
+  "iontrálaigí", "chur isteach", "cóipeáil", "líon isteach", "scríobhaigí", "úsáidigí",
+  "a chlóscríobh", "a iontráil",
+]
 threat = [
   "(dúnfar|scriosfar|cuirfear ar fionraí|glasálfar)", "faoi ghlas", "(dúnadh|cuireadh ar fionraí)",
   "fionraí", "neamhghnách", "amhrasach",
@@ -132,6 +138,37 @@ copy = ["cóipeáil", "cóipeáil an cód"]
 card = ["cárta", "chárta"]
 whole = [
   "focal faire aonuaire", "pasfhocal aonuaire", "cód deimhnithe", "cód fíoraithe",
-  "chód deimhnithe", "chód fíoraithe",
+  "chód deimhnithe", "chód fíoraithe", "chód slándála", "cód slándála", "cód aonuaire",
+  "cód athshocraithe", "chód athshocraithe", "gcód deimhnithe", "gcód fíoraithe", "cód aisghabhála",
 ]
 access = ["rochtana", "rochtain"]
+page = [
+  "leathanach", "leathanaigh", "suíomh", "suíomh gréasáin", "aip", "fheidhmchlár", "feidhmchlár",
+  "bhfuinneog", "fuinneog", "bosca", "mbosca", "réimse", "scáileán", "brabhsálaí", "fhuinneog",
+  "fhoirm", "gléas", "ngléas", "ríomhaire", "fón",
+]
+digits = ["digití", "figiúirí", "uimhreacha"]
+number = ["an uimhir", "uimhir", "an uimhir seo"]
+filler = ["anseo", "anois", "go simplí", "le do thoil", "ansin", "na"]
+account = [
+  "cuntas", "chuntas", "gcuntas", "chuntais", "ríomhphost", "ríomhphoist", "seoladh ríomhphoist",
+  "phróifíl", "próifíl", "focal faire", "fhocal faire", "phasfhocal", "pasfhocal", "clárú",
+  "chlárú", "logáil isteach",
+]
+figure = [
+  "méid", "suim", "méadar", "méadair", "léamh", "cuardach", "ar an nguthán", "glaoigh", "aláram",
+  "aláraim", "sraithuimhir", "ár bhfreagra", "freagra", "bus", "busanna", "stad bus", "tram",
+  "amchlár", "páirceáil", "crannchur", "puzal", "tráth na gceist", "síntiús", "síntiúis", "bronn",
+]
+event = [
+  "thréimhse i", "cruinniú", "chruinnithe", "cruinnithe", "seimineár*", "comhdháil", "scrúdú",
+  "scrúdaithe", "an rang", "rang", "ranga", "an cúrsa", "chúrsa", "ceardlann",
+]
+record = [
+  "iarratas", "t-iarratas", "cás", "cháis", "fiosrúchán", "ainm úsáideora", "uimhir chustaiméara",
+  "uimhir bhallraíochta", "tagairt",
+]
+renew = [
+  "nua", "athshocr*", "athraigh", "athrú", "roghnaigh", "roghnú", "cruthaigh", "dearmad",
+  "dhearmad", "athbhunú", "gan",
+]

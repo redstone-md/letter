@@ -48,6 +48,10 @@ impl Expression {
         found.into_iter()
     }
 
+    pub fn captures<'t>(&self, text: &'t str) -> Option<Captures<'t>> {
+        self.regex().captures(text)
+    }
+
     pub fn captures_iter<'t>(&self, text: &'t str) -> impl Iterator<Item = Captures<'t>> + use<'t> {
         let found: Vec<_> = self.regex().captures_iter(text).collect();
         found.into_iter()

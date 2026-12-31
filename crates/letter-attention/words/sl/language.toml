@@ -65,12 +65,17 @@ sign_in = [
   "enkratn*", "potrditven*", "varnostn*", "preverit*", "prijav*", "dostop*", "potrjevaln*",
   "preverjanj*", "preverb*", "avtentikac*", "avtorizac*", "overitven*", "overovitven*",
   "aktivacij*", "dvostopenjsk*", "dvofaktorsk*", "verifikac*", "potrditev", "potrditve",
-  "ponastavitev", "obnovitev",
+  "ponastavitev", "obnovitev", "ponastavi*", "obnovitv*", "potrjevanj*", "potrditv*",
+  "identifikacij*",
 ]
-whole = ["enkratno geslo", "enkratnega gesla"]
+whole = [
+  "enkratno geslo", "enkratnega gesla", "enkratna koda", "enkratno kodo", "enkratne kode",
+  "sms-koda", "sms-kodo", "sms koda", "sms kodo",
+]
 enter = [
   "prijavi*", "prijava", "prijave", "prijavo", "potrdi*", "preveri*", "aktiviraj*", "registracij*",
-  "registrir*", "ponastavi*",
+  "registrir*", "ponastavi*", "spremembo gesla", "sprememba gesla", "spremeniti geslo", "obnov*",
+  "ponastavit*", "dokončati registracijo", "zaključiti registracijo", "vpiši se",
 ]
 password = ["gesl*"]
 your = ["vaša", "tvoja", "vaš", "vašo", "tvojo", "tvoj"]
@@ -81,12 +86,19 @@ other = [
   "paket*", "rezervacij*", "kupc*", "strank*", "daril*", "kupon*", "vavčer*", "vavcer*", "artikl*",
   "blago", "blaga", "sledenj*", "zavarov*", "certifikat*", "potrdil*", "stavb*", "vrata", "vratih",
   "ključavnic*", "ključev*", "poslovalnic*", "wifi", "vstopnic*", "akcij*", "članska številka",
-  "članske številke", "članstv*", "prevzem*",
+  "članske številke", "članstv*", "prevzem*", "apartmaja",
 ]
 pickup = ["prevzem*", "prevzet*", "paket*", "pošiljk*"]
-till = ["blagajn*", "popust*", "kupon*", "darilni bon", "darilno kartic*", "recepcij*"]
+till = ["blagajn*", "recepcij*"]
+discount = ["popust*", "kupon*", "darilni bon", "darilno kartic*"]
+redeem = [
+  "(pokažite|pokaži|uporabite|uporabi|unovčite|unovči|vnesite|vnesi) (jo|ga)", "z njo", "z njim",
+]
 sent = ["poslan*", "poslal*", "pošiljam*"]
-valid = ["velja", "veljavn*", "veljala", "poteč*", "potek*", "preneha"]
+valid = [
+  "velja", "veljavn*", "veljala", "poteč*", "potek*", "preneha", "neha delovati", "ne bo več",
+  "bo prenehala", "velja še",
+]
 confirm_address = [
   "(potrdi|potrdite|potrditev|preveri|preverite) (e-pošto|e-naslov|svojo e-pošto|svoj e-naslov)",
   "(potrdi|potrdite|potrditev|preveri|preverite) (e-poštni naslov|svoj e-poštni naslov)",
@@ -98,18 +110,23 @@ confirm_address = [
 confirm = ["potrdi", "potrdite", "potrditev"]
 purchase = ["dostav*", "naročil*", "plačil*", "račun*", "nakup*", "pošiljk*", "paket*"]
 lasting = [
-  "bivanj*", "gosta", "gostje", "gostov", "ob prihodu", "prihod od", "hotel*", "stanovanj*",
-  "vaša rezervacija", "vaše naročilo", "sestan*", "webinar*", "spletni seminar", "konferenc*",
-  "pogodb*", "dokument*", "recept", "recepta", "zdravnik*", "lekarn*", "laboratorij*", "izvidi",
-  "licenc*", "naslednji nakup", "košaric*", "darilna kartica", "darilo", "anket*", "vprašalnik*",
-  "vaše vprašanje", "za to (vprašanje|zahtevo)", "omarici", "miza za", "mizo za", "restavracij*",
-  "telovadnic*", "veselimo se", "vozovnic*", "vstopnic*", "usmerjevalnik*",
+  "gosta", "gostje", "gostov", "ob prihodu", "prihod od", "hotel*", "stanovanj*",
+  "vaša rezervacija", "vaše naročilo", "pogodb*", "dokument*", "recept", "recepta", "zdravnik*",
+  "lekarn*", "laboratorij*", "izvidi", "licenc*", "naslednji nakup", "košaric*", "darilna kartica",
+  "darilo", "anket*", "vprašalnik*", "vaše vprašanje", "za to (vprašanje|zahtevo)", "omarici",
+  "miza za", "mizo za", "restavracij*", "telovadnic*", "veselimo se", "vozovnic*", "vstopnic*",
+  "usmerjevalnik*",
 ]
 told = [
   "nekdo", "pokličite", "pokliči", "goljufi", "ustavi", "prekine", "ni uspel*", "napaka", "potekla",
   "že uporabljena", "stranke", "ne velja več", "ni več veljavna",
 ]
-typing = ["vnesite", "vnesi", "vnesti", "vpišite", "vpiši", "vtipkajte", "uporabite", "uporabi"]
+typing = [
+  "vnesite", "vnesi", "vnesti", "vpišite", "vpiši", "vtipkajte", "uporabite", "uporabi", "vpisati",
+  "vtipkaj", "vtipkati", "uporabiti", "napišite", "napiši", "prepišite", "prepiši", "prepisati",
+  "kopirajte", "kopiraj", "prilepite", "prilepi", "natipkajte", "natipkaj", "vpisom", "vnosom",
+  "izpolnite",
+]
 threat = [
   "bo (zaprt|zaprta|izbrisan|blokiran|zaklenjen|onemogočen)",
   "je (zaklenjen|zaprt|blokiran|omejen|onemogočen)",
@@ -119,3 +136,34 @@ threat = [
 copy = ["kopiraj", "kopiraj kodo"]
 card = ["kartica", "kartice", "kartico", "kartici"]
 access = ["dostop*"]
+page = [
+  "strani", "stran", "aplikacijo", "aplikaciji", "aplikacije", "okno", "oknu", "okna", "okence",
+  "polje", "polju", "brskalniku", "spletni strani", "zaslonu", "obrazcu", "napravi", "računalniku",
+  "telefonu", "zavihku",
+]
+digits = ["številke", "števke", "številk", "cifre"]
+number = ["številko", "število", "to številko"]
+filler = ["prosimo", "prosim", "samo", "preprosto", "zdaj", "tukaj", "sem", "te", "nato"]
+account = [
+  "račun", "računa", "računu", "računom", "e-pošta", "e-pošto", "e-pošte", "e-naslov", "e-naslova",
+  "e-poštni naslov", "elektronski naslov", "profil", "profila", "geslo", "gesla", "prijav*",
+  "registracij*", "nabiralnik*", "(zahtevek|zahtevka|zahteva|zahteve) za (prijavo|ponastavitev)",
+]
+figure = [
+  "znesek", "zneska", "znesku", "števec", "števca", "števcu", "odčit*", "stanje števca", "iskan*",
+  "iskal*", "po telefonu", "pokličite", "alarm*", "tipkovnic*", "serijsk*", "naš odgovor",
+  "odgovor", "avtobus*", "postaj*", "tramvaj*", "vozni red", "parkirišč*", "parkiranj*", "žrebanj*",
+  "nagradn*", "ugank*", "kviz*", "donacij*", "doniraj*",
+]
+event = [
+  "bivanj*", "sestan*", "webinar*", "spletni seminar", "konferenc*", "seminar*", "izpit*",
+  "učilnic*", "tečaj*", "predavanj*", "videokonferenc*",
+]
+record = [
+  "zahtevek", "zahtevka", "zahteva", "zahteve", "primer", "primera", "vloga", "vloge", "zadeva",
+  "zadeve", "uporabniško ime", "številka stranke", "uporabniška številka",
+]
+renew = [
+  "novo", "novega", "ponastavi", "nastaviti", "nastavite", "nastavitev", "sprem*", "menja*",
+  "izber*", "izbrati", "nastavi", "pozab*", "obnov*", "ustvar*", "brez",
+]

@@ -20,15 +20,22 @@ impl fmt::Debug for OneTimeCode {
     }
 }
 
+/// What senders put before the hyphen to say what the number is. No page wants it
+/// typed.
+const LABELS: [&str; 7] = ["FB", "PIN", "TAN", "OTP", "ID", "No", "Code"];
+
 impl OneTimeCode {
     /// What belongs on the clipboard. Fields for digits often take only so many
     /// signs, so spaces, hyphens and the letter of "G-482913", which the page
-    /// itself shows, are left out. A code with letters is given as it stands.
+    /// itself shows, are left out, and so are the labels. A code with letters is
+    /// given as it stands, and any others in front are part of it: "KX-90417".
     pub fn copied(&self) -> String {
         let has_letters = |part: &str| part.contains(|sign: char| sign.is_ascii_alphabetic());
+        let is_label = |mark: &str| LABELS.iter().any(|label| mark.eq_ignore_ascii_case(label));
         let digits = match self.written.split_once('-') {
             Some((mark, number))
-                if number.len() >= 5 && !mark.contains(|sign: char| sign.is_ascii_digit()) =>
+                if is_label(mark)
+                    || (number.len() >= 5 && mark.len() == 1 && has_letters(mark)) =>
             {
                 number
             }
@@ -95,6 +102,10 @@ mod tests {
             ("48 29 13", "482913", "482 913"),
             ("4829-1345", "48291345", "4829 1345"),
             ("G-482913", "482913", "482 913"),
+            ("FB-48291", "48291", "48291"),
+            ("Code-482913", "482913", "482 913"),
+            ("PIN-4829", "4829", "4829"),
+            ("KX-90417", "KX-90417", "KX-90417"),
             ("4829", "4829", "4829"),
             ("5F3KP", "5F3KP", "5F3KP"),
             ("ABCD-EFGH", "ABCD-EFGH", "ABCD-EFGH"),

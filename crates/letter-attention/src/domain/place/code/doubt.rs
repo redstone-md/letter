@@ -3,14 +3,56 @@
 
 use std::{cell::LazyCell, ops::Range, sync::LazyLock};
 
-use super::{around, beside::ENTER, life, sentences, speakers::Speakers};
-use crate::domain::{expression::Expression, mask::within, wording::Text};
+use super::{
+    AUTHORISES, around,
+    beside::ENTER,
+    life,
+    names::{is_of_a_sender, names_of_accounts},
+    sentences,
+    speakers::Speakers,
+    typed::ACCOUNT,
+};
+use crate::domain::{
+    expression::Expression,
+    mask::within,
+    wording::{EVERY_LANGUAGE, List, Part, Text},
+};
 
 /// So far before a code the thing may be named that it belongs to: "It waits in
 /// locker 12 until Friday. Code: 482913". The subject counts as well.
 const BEFORE: usize = 300;
 /// "Your code: 482913. Show it at the till."
 const BEHIND: usize = 160;
+
+/// So far behind a code it may be told what the code belongs to. In a mail about an
+/// account a paragraph of its own is a greeting or an advertisement, "Free delivery
+/// this week", unless it speaks of codes, an event, a locker or a till, or of a
+/// discount to be had with the code: "Show it and save ten euros".
+pub(super) fn end_of_doubt(text: &Text<'_>, at: &Range<usize>) -> usize {
+    let whole = text.as_str();
+    let until = at.end + within(&whole[at.end..], BEHIND).len();
+    let Some(end) = whole[at.end..until].find("\n\n") else {
+        return until;
+    };
+    let (own, next) = (at.end + end, text.part(at.end + end..until));
+    let (line, neighbours) = around::with_neighbours(text, at);
+    let subject = text.part(0..end_of_subject(whole));
+    let is_for_an_account = || {
+        let mut parts = neighbours.iter().chain([&subject, &line]);
+        parts.any(|it| ACCOUNT.is_match(*it))
+    };
+    let names = |list| next.words_of(list, EVERY_LANGUAGE).next().is_some();
+    let is_telling = !Speakers::of(next).are_silent()
+        || [List::Event, List::Pickup, List::Till]
+            .into_iter()
+            .any(names)
+        || (names(List::Discount) && names(List::Redeem));
+    if is_telling || !is_for_an_account() {
+        until
+    } else {
+        own
+    }
+}
 
 /// The number of a hotline: "800-482", "0800 7301".
 static HOTLINE: LazyLock<Expression> =
@@ -22,7 +64,7 @@ pub(super) fn speaks_against(text: &Text<'_>, at: &Range<usize>) -> bool {
         return true;
     }
     let from = whole.floor_char_boundary(at.start.saturating_sub(BEFORE));
-    let until = at.end + within(&whole[at.end..], BEHIND).len();
+    let until = end_of_doubt(text, at);
     let speakers = Speakers::of(text.part(from..until));
     if speakers.are_silent() {
         return false;
@@ -33,8 +75,20 @@ pub(super) fn speaks_against(text: &Text<'_>, at: &Range<usize>) -> bool {
     let (line, neighbours) = around::with_neighbours(text, at);
     // Nobody books a room or opens a licence with a code that ends in minutes.
     let is_brief = LazyCell::new(|| life::ends_within_the_hour(text, at.clone()));
-    let lasts = |part| speakers.name_something_lasting(part) || speakers.name_a_place(part);
+    let names = LazyCell::new(|| names_of_accounts(text));
+    let lasts = |part| speakers.name_something_lasting(part, &names) || speakers.name_a_place(part);
+    let near = || neighbours.iter().chain([&sentence]);
+    let is_to_sign_in = LazyCell::new(|| {
+        *is_brief && near().any(|it| AUTHORISES.is_match(*it) || ENTER.is_match(*it))
+    });
+    let is_event = |part: &Part<'_>| {
+        Speakers::events(*part).any(|word| {
+            !names.contains(&part.part(word.clone()).as_str())
+                && !(*is_to_sign_in && is_of_a_sender(*part, &word))
+        })
+    };
     speakers.only_tell(sentence)
+        || near().any(is_event)
         || speakers.name_another_kind(line)
         || neighbours
             .into_iter()
@@ -43,7 +97,7 @@ pub(super) fn speaks_against(text: &Text<'_>, at: &Range<usize>) -> bool {
         || ([subject, before, behind].into_iter().any(lasts) && !*is_brief)
 }
 
-fn end_of_subject(text: &str) -> usize {
+pub(super) fn end_of_subject(text: &str) -> usize {
     text.find('\n').unwrap_or(text.len())
 }
 

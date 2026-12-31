@@ -83,13 +83,16 @@ sign_in = [
   "pieslēgšanās", "apstiprināšanas", "verificēšanas", "autentifikācijas", "aktivizācijas",
   "aktivizēšanas", "aktivācijas", "pierakstīšanās", "ielogošanās", "ieejas", "pārbaudes",
   "divfaktoru", "divpakāpju", "divu faktoru", "vienreiz*", "autorizēšanās", "atiestatīšanas",
-  "atjaunošanas",
+  "atjaunošanas", "paroles maiņas", "atkopšanas", "autentificēšanas",
 ]
-whole = ["vienreizējā parole", "vienreizējo paroli", "vienreizlietojama parole"]
+whole = [
+  "vienreizējā parole", "vienreizējo paroli", "vienreizlietojama parole", "vienreizējs kods",
+  "vienreizējais kods", "vienreizējo kodu",
+]
 enter = [
   "pierakstīt*", "pierakstie*", "pieteikt*", "piesakie*", "pieslēg*", "ielogo*", "ieiet",
   "apstiprin*", "verific*", "aktiviz*", "autoriz*", "autentific*", "reģistrācij*", "reģistrēt*",
-  "atiestat*", "atjaun*",
+  "atiestat*", "atjaun*", "atkop*", "atiestatī*", "nomainīt parol*", "mainīt parol*", "pieslēdz*",
 ]
 password = ["parole", "paroli", "paroles"]
 your = ["jūsu", "tavs", "tavu"]
@@ -100,15 +103,20 @@ other = [
   "klienta", "dāvan*", "kupon*", "vaučer*", "akcij*", "reklām*", "izstrādājum*", "preču",
   "pasūtījum*", "rēķina", "izsekošan*", "biedra", "dalībnieka", "apdrošināšan*", "sertifikāt*",
   "ēkas", "kāpņu", "filiāles", "reģiona", "durvīm", "vārtu", "biļetes", "kampaņas", "atsauces",
-  "noliktavas", "saņemšan*", "izņemšan*",
+  "noliktavas", "saņemšan*", "izņemšan*", "luksusa numur*",
 ]
 pickup = [
   "pakomāt*", "saņemšanas viet*", "izņemt sūtījum*", "saņemt paku", "skapīt*", "sūtījum*", "paka",
   "pakas", "paku",
 ]
-till = ["kasē", "atlaid*", "dāvanu kart*", "kupon*", "reģistratūr*"]
+till = ["kasē", "reģistratūr*"]
+discount = ["atlaid*", "dāvanu kart*", "kupon*"]
+redeem = ["(parādiet|parādi|izmantojiet|izmanto|ievadiet|ievadi) to", "ar to"]
 sent = ["nosūtīt*", "nosūtījām", "izsūtīt*"]
-valid = ["derīgs", "derīga", "derīgum*", "spēkā", "beidzas", "beigsies"]
+valid = [
+  "derīgs", "derīga", "derīgum*", "spēkā", "beidzas", "beigsies", "pārstās darboties",
+  "vairs nedarbosies", "vairs nebūs", "zaudēs spēku",
+]
 confirm_address = [
   "(apstiprināt|apstipriniet|apstiprini|verificēt) (e-pastu|e-pasta adresi)",
   "(apstiprināt|apstipriniet|apstiprini|verificēt) (savu e-pastu|savu e-pasta adresi)",
@@ -118,18 +126,21 @@ confirm_address = [
 confirm = ["apstiprināt", "apstipriniet", "apstiprini"]
 purchase = ["piegād*", "sūtījum*", "pasūtījum*", "maksājum*", "apmaks*", "rēķin*", "pirkum*"]
 lasting = [
-  "uzturēšan*", "viesi", "viesiem", "ierodoties", "ierašan*", "viesnīc*", "dzīvok*",
-  "jūsu rezervācija", "jūsu pasūtījums", "sapulc*", "vebinār*", "konferenc*", "līgum*", "dokument*",
-  "recept*", "ārst*", "aptiek*", "laboratorij*", "rezultāti", "licenc*", "nākamais pirkums",
-  "nākamajam pirkumam", "groz*", "dāvanu kart*", "dāvana", "aptauj*", "anket*", "jūsu jautājum*",
-  "šim (jautājumam|pieprasījumam)", "skapīt*", "galdiņ*", "restorān*", "sporta zāl*", "gaidīsim",
-  "biļet*", "maršrutētāj*",
+  "viesi", "viesiem", "ierodoties", "ierašan*", "viesnīc*", "dzīvok*", "jūsu rezervācija",
+  "jūsu pasūtījums", "līgum*", "dokument*", "recept*", "ārst*", "aptiek*", "laboratorij*",
+  "rezultāti", "licenc*", "nākamais pirkums", "nākamajam pirkumam", "groz*", "dāvanu kart*",
+  "dāvana", "aptauj*", "anket*", "jūsu jautājum*", "šim (jautājumam|pieprasījumam)", "skapīt*",
+  "galdiņ*", "restorān*", "sporta zāl*", "gaidīsim", "biļet*", "maršrutētāj*",
 ]
 told = [
   "kāds", "zvaniet", "zvani", "piezvaniet", "krāpnieki", "apstājas", "pārtrūkst", "neizdodas",
   "neizdevās", "kļūda", "beidzies", "jau izmantots", "klienti", "vairs nav derīgs", "vairs neder",
 ]
-typing = ["ievadi", "ievadiet", "ievadīt", "ierakstiet", "ieraksti", "izmantojiet", "izmanto"]
+typing = [
+  "ievadi", "ievadiet", "ievadīt", "ierakstiet", "ieraksti", "izmantojiet", "izmanto", "ievadot",
+  "ierakstīt", "izmantot", "rakstiet", "raksti", "uzrakstiet", "uzraksti", "nokopējiet", "nokopē",
+  "ielīmējiet", "ielīmē", "lietojiet", "lieto", "ievadāt",
+]
 threat = [
   "tiks (slēgta|slēgts|dzēsta|dzēsts|bloķēts|bloķēta|apturēts)",
   "ir (bloķēts|bloķēta|slēgts|slēgta|apturēts|ierobežots)", "bloķēšan*", "slēgšan*", "neparast*",
@@ -138,3 +149,35 @@ threat = [
 copy = ["kopēt", "kopēt kodu"]
 card = ["karte", "kartes", "karti", "bankas karte"]
 access = ["piekļuves"]
+page = [
+  "lapā", "lapa", "lapu", "vietnē", "tīmekļa vietnē", "tīmekļvietnē", "lietotnē", "lietotne",
+  "lietotni", "lietotnes", "logā", "lodziņā", "laukā", "laukumā", "pārlūkā", "ekrānā", "veidlapā",
+  "ierīcē", "ierīces", "datorā", "tālrunī", "cilnē", "pārlūka logā", "pieteikšanās lapā",
+]
+digits = ["ciparus", "cipari", "ciparu"]
+number = ["numuru", "skaitli", "šo skaitli", "šo numuru"]
+filler = ["lūdzu", "tagad", "šeit", "vienkārši", "tad", "tikai"]
+account = [
+  "konts", "kontu", "konta", "kontā", "kontam", "lietotāja kontu", "e-pasts", "e-pastu", "e-pasta",
+  "e-pasta adresi", "e-pasta adrese", "profils", "profilu", "profilā", "parole", "paroli",
+  "paroles", "reģistrācij*", "pieteikšan*", "pierakstīšan*",
+  "(pieteikšanās|pieslēgšanās) (pieprasījums|pieprasījumu)",
+]
+figure = [
+  "summa", "summu", "summas", "skaitītāj*", "rādījum*", "meklēšan*", "pa tālruni", "zvaniet",
+  "signalizācij*", "tastatūr*", "sērijas", "mūsu atbild*", "atbilde", "atbildi", "autobus*",
+  "pietur*", "tramvaj*", "sarakst*", "autostāvviet*", "stāvviet*", "izloz*", "konkurs*", "mīkl*",
+  "viktorīn*", "ziedojum*", "ziedo*",
+]
+event = [
+  "uzturēšan*", "sapulc*", "vebinār*", "konferenc*", "seminār*", "eksāmen*", "klasei", "klasē",
+  "kursa", "kursam", "kurss", "lekcij*", "videokonferenc*", "nodarbīb*",
+]
+record = [
+  "pieprasījum*", "pieteikum*", "lieta", "lietas", "lietu", "lietotājvārd*", "klienta numur*",
+  "biļete*", "iesniegum*",
+]
+renew = [
+  "jaunu", "jauna", "jaunā", "jauno", "atiestat*", "maini*", "nomain*", "mainī*", "izvēlies",
+  "izvēlieties", "izvēlēties", "izveid*", "iestat*", "aizmirs*", "atjaun*", "atgū*", "bez",
+]

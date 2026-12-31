@@ -67,7 +67,7 @@ sign_in = [
   "vérification", "sécurité", "connexion", "confirmation", "authentification", "accès",
   "validation", "usage unique", "activation", "identification", "autorisation",
   "double authentification", "deux facteurs", "deux étapes", "à usage unique",
-  "temporaire de connexion", "réinitialisation",
+  "temporaire de connexion", "réinitialisation", "récupération", "double facteur",
 ]
 whole = [
   "mot de passe à usage unique", "mot de passe temporaire à usage unique",
@@ -77,7 +77,7 @@ enter = [
   "connecter", "connectez-vous", "connecte-toi", "connexion", "accéder", "confirm*", "vérifi*",
   "activer", "activez", "activation", "valider", "validez", "authentifi*", "identifier",
   "finaliser votre inscription", "finaliser l'inscription", "inscription", "inscrire",
-  "réinitialis*",
+  "réinitialis*", "réinitialisation", "récupér*", "s'inscrire", "s'identifier",
 ]
 password = ["mot de passe", "mots de passe"]
 your = ["votre", "ton", "vos", "votre nouveau"]
@@ -88,18 +88,26 @@ other = [
   "réservation", "client", "cadeau", "suivi", "bâtiment", "agence", "abonné", "certificat", "colis",
   "adhérent", "assuré", "postaux", "réductions", "parrainage", "coupon", "livraison", "retrait",
   "relais", "facture", "référence", "barres", "étage", "clé", "clef", "assurance", "contrat",
-  "billet", "chambre", "wifi", "offre", "remise", "commandes", "dossier",
+  "billet", "chambre", "wifi", "offre", "remise", "commandes", "dossier", "votre suite", "la suite",
 ]
 pickup = [
   "point relais", "relais colis", "consigne automatique", "relais", "retirer votre colis",
   "retrait", "casier*", "bureau de poste", "colis",
 ]
-till = [
-  "en caisse", "réduction*", "remise*", "bon d'achat", "carte cadeau", "caisse*",
-  "bon de réduction", "code promo", "chèque cadeau", "à l'accueil", "réception",
+till = ["en caisse", "caisse*", "à l'accueil", "réception"]
+discount = [
+  "réduction*", "remise*", "bon d'achat", "carte cadeau", "bon de réduction", "code promo",
+  "chèque cadeau",
+]
+redeem = [
+  "(présentez|montrez|utilisez|saisissez|présente|montre|utilise|saisis)-le", "grâce à lui",
+  "avec lui", "il vous donne",
 ]
 sent = ["envoyé", "envoyée", "envoyés", "envoyées", "envoyons", "transmis", "adressé"]
-valid = ["valable*", "valide*", "expire*", "expiration", "validité", "expiré"]
+valid = [
+  "valable*", "valide*", "expire*", "expiration", "validité", "expiré", "ne fonctionnera plus",
+  "ne sera plus", "cessera",
+]
 confirm_address = [
   "confirmer mon e-mail",
   "(confirmer|confirmez|je confirme|vérifier) (l'adresse email|mon adresse email)",
@@ -125,14 +133,13 @@ purchase = [
   "livraison*", "commande*", "paiement*", "facture*", "achat*", "colis", "expédition*", "envoi*",
 ]
 lasting = [
-  "séjour", "invités", "personnes", "arrivée", "hôtel", "appartement", "logement",
-  "votre réservation", "votre commande", "réunion*", "webinaire*", "conférence*", "contrat",
-  "document", "documents", "ordonnance", "médecin", "pharmacie", "laboratoire", "vos résultats",
-  "licence", "prochain achat", "prochains achats", "panier", "carte cadeau", "cartes cadeaux",
-  "un cadeau", "questionnaire", "sondage", "enquête", "votre question",
-  "pour cette (demande|question)", "casier", "consigne", "table pour", "restaurant*",
-  "salle de sport", "tourniquet*", "abonnement*", "au plaisir de vous", "nous vous attendons",
-  "à samedi", "billet", "billets", "routeur",
+  "invités", "personnes", "arrivée", "hôtel", "appartement", "logement", "votre réservation",
+  "votre commande", "contrat", "document", "documents", "ordonnance", "médecin", "pharmacie",
+  "laboratoire", "vos résultats", "licence", "prochain achat", "prochains achats", "panier",
+  "carte cadeau", "cartes cadeaux", "un cadeau", "questionnaire", "sondage", "enquête",
+  "votre question", "pour cette (demande|question)", "casier", "consigne", "table pour",
+  "restaurant*", "salle de sport", "tourniquet*", "abonnement*", "au plaisir de vous",
+  "nous vous attendons", "à samedi", "billet", "billets", "routeur",
 ]
 told = [
   "quelqu'un", "appelez", "appelez-nous", "téléphonez", "escrocs", "fraudeurs", "s'arrête",
@@ -141,7 +148,8 @@ told = [
 ]
 typing = [
   "saisissez", "saisir", "saisis", "entrez", "entrer", "entre", "tapez", "taper", "tape",
-  "indiquez", "utilisez", "utilise",
+  "indiquez", "utilisez", "utilise", "recopiez", "recopie", "recopier", "copiez", "copie", "copier",
+  "renseignez", "renseigner", "inscrivez", "reportez", "insérez", "insérer", "indique",
 ]
 threat = [
   "sera (fermée|fermé|supprimé|supprimée|bloqué|bloquée|suspendu|suspendue|désactivé)",
@@ -151,3 +159,37 @@ threat = [
 copy = ["copier", "copier le code"]
 card = ["carte", "cartes"]
 access = ["accès"]
+page = [
+  "page", "site", "application", "appli", "app", "fenêtre", "champ", "case", "navigateur", "écran",
+  "formulaire", "appareil", "ordinateur", "téléphone", "tablette", "onglet",
+]
+digits = ["chiffres"]
+number = ["le nombre", "le numéro", "nombre", "ce nombre", "ce numéro"]
+filler = ["simplement", "ici", "maintenant", "juste", "le", "les", "alors"]
+account = [
+  "compte", "comptes", "e-mail", "mail", "email", "adresse mail", "adresse e-mail",
+  "adresse électronique", "courriel", "messagerie", "boîte mail", "profil", "mot de passe",
+  "connexion", "inscription", "identifiant", "demande de (connexion|réinitialisation)",
+  "demande d'authentification",
+]
+figure = [
+  "montant", "somme", "compteur", "relevé", "recherche", "par téléphone", "poste", "appelez",
+  "alarme", "clavier", "numéro de série", "notre réponse", "la réponse", "votre réponse", "bus",
+  "arrêt", "arrêts", "tramway", "horaires", "parking", "stationnement", "tirage au sort", "énigme",
+  "quiz", "concours", "don", "dons", "votre geste", "votre enchère",
+]
+event = [
+  "séjour", "réunion*", "webinaire*", "conférence*", "séminaire*", "(votre|cet|un|en) atelier", "ateliers en ligne", "code de l'atelier",
+  "atelier en ligne", "examen",
+  "examens", "la classe", "votre classe", "le cours", "votre cours", "ce cours",
+  "au cours en ligne", "visioconférence*",
+]
+record = [
+  "demande", "votre dossier", "dossier", "ticket", "incident", "nom d'utilisateur",
+  "numéro d'utilisateur", "identifiant", "numéro client", "numéro de client", "numéro d'adhérent",
+  "numéro de carte", "référence",
+]
+renew = [
+  "nouveau", "nouvel", "nouvelle", "réinitialis*", "chang*", "modifi*", "choisissez", "choisir",
+  "définir", "définissez", "créer", "créez", "oubli*", "récupér*", "perdu", "sans",
+]

@@ -77,7 +77,7 @@ sign_in = [
   "verificação", "segurança", "acesso", "confirmação", "autenticação", "uso único", "login",
   "validação", "ativação", "activação", "autorização", "identificação", "início de sessão",
   "utilização única", "um único uso", "dois fatores", "dois factores", "duas etapas", "dois passos",
-  "redefinição", "reposição", "recuperação",
+  "redefinição", "reposição", "recuperação", "recuperar", "redefinir",
 ]
 whole = [
   "senha de uso único", "senha descartável", "palavra-passe de utilização única",
@@ -87,7 +87,7 @@ enter = [
   "iniciar sessão", "inicie sessão", "inicia sessão", "aceder", "aceda", "acessar", "acesse",
   "entrar", "fazer login", "faça login", "login", "confirm*", "verific*", "ativar", "ative",
   "ativação", "activar", "validar", "autentic*", "registo", "registro", "registar", "redefinir",
-  "repor a",
+  "repor a", "recuper*", "cadastro", "concluir o registo", "concluir o cadastro", "redefini*",
 ]
 password = ["senha", "senhas", "palavra-passe"]
 your = ["seu", "teu", "sua", "o seu", "o teu"]
@@ -99,18 +99,25 @@ other = [
   "volume", "rastreio", "rastreamento", "seguimento", "presente", "edifício", "prédio", "sócio",
   "associado", "apólice", "certificado", "fatura", "agência", "balcão", "indicação", "referência",
   "imposto", "bilhete", "cep", "wifi", "matrícula", "portão",
-  "(de|do|dos|o|seu|teu|código) (pedido|pedidos)", "recolha", "levantamento",
+  "(de|do|dos|o|seu|teu|código) (pedido|pedidos)", "recolha", "levantamento", "suíte", "suite",
 ]
 pickup = [
   "ponto de recolha", "recolha", "cacifo*", "levantar a encomenda", "retirar o pedido", "retirada",
   "estação de correios", "encomenda*", "volume",
 ]
-till = [
-  "na caixa", "no caixa", "desconto*", "cupão", "cupom", "cupões", "cartão-presente",
-  "cartão presente", "vale-presente", "receção", "recepção",
+till = ["na caixa", "no caixa", "receção", "recepção"]
+discount = [
+  "desconto*", "cupão", "cupom", "cupões", "cartão-presente", "cartão presente", "vale-presente",
+]
+redeem = [
+  "mostre-o", "mostra-o", "use-o", "usa-o", "utilize-o", "utiliza-o", "apresente-o", "apresenta-o",
+  "introduza-o", "insira-o", "com ele",
 ]
 sent = ["enviado", "enviada", "enviámos", "enviamos"]
-valid = ["válido", "válida", "validade", "expira*", "caduca*", "vence"]
+valid = [
+  "válido", "válida", "validade", "expira*", "caduca*", "vence", "deixa de funcionar",
+  "deixará de funcionar", "deixa de ser", "vencerá",
+]
 confirm_address = [
   "(confirmar|confirme|confirma|verificar) (e-mail|email|o e-mail|o email|o seu e-mail)",
   "(verifique|validar|valide) (e-mail|email|o e-mail|o email|o seu e-mail)",
@@ -133,15 +140,14 @@ purchase = [
   "entrega*", "envio*", "encomenda*", "pedido*", "pagamento*", "fatura*", "factura*", "compra*",
 ]
 lasting = [
-  "estadia", "hóspedes", "duas pessoas", "à chegada", "chegada", "hotel", "apartamento",
-  "a sua reserva", "sua reserva", "a sua encomenda", "seu pedido", "reunião", "reuniões",
-  "webinar*", "conferência", "contrato", "documento", "receita médica", "médico", "farmácia",
-  "laboratório", "resultados", "licença", "próxima compra", "carrinho", "cartão-presente",
-  "cartão presente", "um presente", "questionário", "inquérito", "pesquisa de satisfação",
-  "a sua pergunta", "sua pergunta", "para este (pedido|assunto)", "para esta (pergunta|questão)",
-  "cacifo", "mesa para", "restaurante*", "ginásio", "academia", "torniquete", "catraca",
-  "esperamos por si", "esperamos por você", "contamos consigo", "bilhete", "bilhetes", "ingressos",
-  "router", "roteador",
+  "hóspedes", "duas pessoas", "à chegada", "chegada", "hotel", "apartamento", "a sua reserva",
+  "sua reserva", "a sua encomenda", "seu pedido", "contrato", "documento", "receita médica",
+  "médico", "farmácia", "laboratório", "resultados", "licença", "próxima compra", "carrinho",
+  "cartão-presente", "cartão presente", "um presente", "questionário", "inquérito",
+  "pesquisa de satisfação", "a sua pergunta", "sua pergunta", "para este (pedido|assunto)",
+  "para esta (pergunta|questão)", "cacifo", "mesa para", "restaurante*", "ginásio", "academia",
+  "torniquete", "catraca", "esperamos por si", "esperamos por você", "contamos consigo", "bilhete",
+  "bilhetes", "ingressos", "router", "roteador",
 ]
 told = [
   "alguém", "ligue", "telefone", "ligue-nos", "burlões", "golpistas", "criminosos", "para com",
@@ -150,7 +156,9 @@ told = [
 ]
 typing = [
   "introduza", "introduz", "introduzir", "insira", "insere", "inserir", "escreva", "escreve",
-  "digite", "digita", "digitar", "use", "usa", "utilize",
+  "digite", "digita", "digitar", "use", "usa", "utilize", "copie", "copia", "copiar", "informe",
+  "informa", "informar", "preencha", "preenche", "coloque", "coloca", "colocar", "indique",
+  "indica", "marque", "usar", "utilizar", "utiliza", "escrever",
 ]
 threat = [
 
@@ -161,3 +169,38 @@ threat = [
 copy = ["copiar", "copiar código"]
 card = ["cartão", "cartões"]
 access = ["acesso"]
+page = [
+  "página", "site", "app", "aplicação", "aplicativo", "janela", "campo", "caixa", "navegador",
+  "ecrã", "tela", "formulário", "dispositivo", "aparelho", "computador", "telemóvel", "celular",
+  "separador", "aba",
+]
+digits = ["dígitos", "algarismos", "números"]
+number = ["o número", "número", "este número"]
+filler = ["aqui", "agora", "simplesmente", "o", "os", "só", "por favor", "então"]
+account = [
+  "conta", "contas", "e-mail", "email", "correio eletrónico", "perfil", "senha", "palavra-passe",
+  "registo", "registro", "cadastro", "sessão", "caixa de entrada",
+  "pedido (de|para) (início de sessão|iniciar sessão|login|entrar)",
+  "solicitação (de|para) (login|entrar)",
+]
+figure = [
+  "valor", "quantia", "montante", "contador", "leitura", "pesquisa", "busca", "por telefone",
+  "ramal", "extensão", "ligue", "alarme", "teclado", "série", "nossa resposta", "a resposta",
+  "sua resposta", "autocarro*", "ônibus", "paragem", "paragens", "ponto de ônibus", "elétrico",
+  "horários", "estacionamento", "sorteio", "enigma", "concurso", "quiz", "doação", "doações",
+  "doar", "donativo", "seu lance",
+]
+event = [
+  "estadia", "reunião", "reuniões", "webinar*", "conferência", "seminário*", "workshop*",
+  "oficina online", "exame", "exames", "turma", "a aula", "sua aula", "aulas", "o curso",
+  "seu curso", "videoconferência*",
+]
+record = [
+  "pedido", "solicitação", "o caso", "seu caso", "processo", "chamado", "ticket",
+  "nome de utilizador", "nome de usuário", "(seu|teu|o|de) utilizador", "(seu|teu|o|de) usuário",
+  "número de cliente", "número de utilizador", "número de sócio", "número do cartão", "referência",
+]
+renew = [
+  "nova", "novo", "redefin*", "repor", "alter*", "mudar", "trocar", "escolher", "escolha",
+  "escolhe", "criar", "crie", "definir", "defina", "esquec*", "recuper*", "sem",
+]

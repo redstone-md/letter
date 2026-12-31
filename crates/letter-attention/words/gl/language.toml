@@ -74,13 +74,13 @@ sign_in = [
   "verificación", "seguridade", "acceso", "confirmación", "autenticación", "un só uso",
   "activación", "validación", "autorización", "identificación", "inicio de sesión", "un único uso",
   "uso único", "dous factores", "dobre factor", "dous pasos", "unha soa vez", "restablecemento",
-  "recuperación",
+  "recuperación", "recuperar", "restablecer",
 ]
 whole = ["contrasinal dun só uso", "contrasinal de uso único", "contrasinal dun único uso"]
 enter = [
   "iniciar sesión", "inicie sesión", "inicia sesión", "acceder", "acceda", "accede", "entrar",
   "confirm*", "verific*", "activar", "activa", "active", "validar", "rexistro", "rexistrarte",
-  "rexistrarse", "restablec*",
+  "rexistrarse", "restablec*", "recuper*", "autentic*",
 ]
 password = ["contrasinal", "contrasinais"]
 your = ["seu", "teu", "o seu", "o teu", "súa", "túa"]
@@ -91,17 +91,23 @@ other = [
   "reserva", "cliente", "agasallo", "regalo", "seguimento", "porta", "portal", "edificio", "socio",
   "socia", "certificado", "factura", "abonado", "sucursal", "referencia", "oferta", "imposto",
   "fiscal", "erros", "matrícula", "wifi", "(de|do|dos|o|seu|teu|código) (pedido|pedidos)",
-  "recollida",
+  "recollida", "suite",
 ]
 pickup = [
   "punto de recollida", "recollida", "recoller", "recollelo", "recollela", "consigna", "taquilla",
   "paquete*",
 ]
-till = [
-  "na caixa", "desconto*", "cupón", "cupóns", "tarxeta agasallo", "tarxeta regalo", "recepción",
+till = ["na caixa", "recepción"]
+discount = ["desconto*", "cupón", "cupóns", "tarxeta agasallo", "tarxeta regalo"]
+redeem = [
+  "amósao", "amóseo", "ensínao", "úsao", "úseo", "utilízao", "utilíceo", "preséntao", "introdúceo",
+  "con el",
 ]
 sent = ["enviado", "enviada", "enviamos"]
-valid = ["válido", "válida", "caduca*", "expira*", "vence", "validez", "vixencia"]
+valid = [
+  "válido", "válida", "caduca*", "expira*", "vence", "validez", "vixencia", "deixa de funcionar",
+  "deixará de funcionar", "deixa de",
+]
 confirm_address = [
   "(confirmar|confirma|confirme) (correo|o correo|correo electrónico)",
   "(verificar|verifica|verifique) (correo|o correo|correo electrónico)",
@@ -124,10 +130,9 @@ confirm_address = [
 confirm = ["confirmar", "confirma", "confirme", "verificar", "verifique"]
 purchase = ["entrega*", "envío*", "pedido*", "pagamento*", "factura*", "compra*"]
 lasting = [
-  "estadía", "hóspedes", "persoas", "ao chegar", "chegada", "hotel", "piso", "apartamento",
-  "a súa reserva", "a túa reserva", "o seu pedido", "o teu pedido", "reunión", "reunións",
-  "webinar*", "conferencia", "contrato", "documento", "receita", "médico", "farmacia",
-  "laboratorio", "resultados", "licenza", "próxima compra", "no carro", "carriño",
+  "hóspedes", "persoas", "ao chegar", "chegada", "hotel", "piso", "apartamento", "a súa reserva",
+  "a túa reserva", "o seu pedido", "o teu pedido", "contrato", "documento", "receita", "médico",
+  "farmacia", "laboratorio", "resultados", "licenza", "próxima compra", "no carro", "carriño",
   "tarxeta agasallo", "tarxeta regalo", "un agasallo", "enquisa", "cuestionario", "a súa pregunta",
   "a túa pregunta", "a súa consulta", "para esta (consulta|pregunta|solicitude)", "armario",
   "mesa para", "restaurante*", "ximnasio", "torno", "agardámoste", "agardámolo", "billete",
@@ -139,7 +144,8 @@ told = [
 ]
 typing = [
   "introduce", "introduza", "introducir", "escribe", "escriba", "escribir", "teclea", "pon", "poña",
-  "usa", "use", "utiliza",
+  "usa", "use", "utiliza", "copia", "copie", "copiar", "marca", "marque", "tecle", "teclee", "pór",
+  "usar", "utilice", "indica", "indique", "encha", "enche", "insira",
 ]
 threat = [
   "(pecharase|eliminarase|bloquearase|suspenderase)",
@@ -150,3 +156,34 @@ threat = [
 copy = ["copiar", "copiar código"]
 card = ["tarxeta", "tarxetas"]
 access = ["acceso"]
+page = [
+  "páxina", "web", "sitio", "aplicación", "app", "xanela", "campo", "caixa", "navegador",
+  "pantalla", "formulario", "recadro", "dispositivo", "ordenador", "móbil", "pestana",
+]
+digits = ["díxitos", "cifras", "números"]
+number = ["o número", "número", "este número"]
+filler = ["aquí", "agora", "simplemente", "só", "o", "os", "por favor", "entón"]
+account = [
+  "conta", "contas", "correo", "correo electrónico", "enderezo electrónico", "email", "e-mail",
+  "perfil", "contrasinal", "rexistro", "sesión", "caixa de correo",
+  "solicitude (de|para) (inicio de sesión|iniciar sesión)",
+]
+figure = [
+  "importe", "cantidade", "contador", "lectura", "busca", "buscador", "por teléfono", "extensión",
+  "chame", "alarma", "teclado", "serie", "nosa resposta", "a resposta", "túa resposta", "autobús",
+  "autobuses", "parada", "paradas", "horarios", "aparcadoiro", "aparcamento", "sorteo", "adiviña",
+  "concurso", "quiz", "doazón", "doazóns", "doar",
+]
+event = [
+  "estadía", "reunión", "reunións", "webinar*", "conferencia", "seminario*", "obradoiro", "exame",
+  "exames", "a clase", "túa clase", "súa clase", "o curso", "teu curso", "videoconferencia*",
+]
+record = [
+  "solicitude", "o caso", "o teu caso", "incidencia", "expediente", "nome de usuario",
+  "número de usuario", "(teu|seu|o|de) usuario", "número de cliente", "número de socio",
+  "referencia",
+]
+renew = [
+  "novo", "nova", "restablec*", "cambi*", "elixir", "elixa", "elixe", "crear", "crea", "esquec*",
+  "recuper*", "definir", "sen",
+]
