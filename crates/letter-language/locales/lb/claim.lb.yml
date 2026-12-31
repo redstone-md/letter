@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} Postkëscht"
+    other: "%{count} Postkëschten"
+  some_never_checked:
+    one: "%{count} Postkëscht gëtt net ofgeruff a gouf et nach ni."
+    other: "%{count} Postkëschte ginn net ofgeruff, e puer dovu goufen et nach ni."
+  no_mailbox: "Nach keng Postkëscht"
+  no_mailbox_hint: "Letter liest Är Postkëschten a weist hei, wat eng Äntwert oder eng Decisioun brauch."
+  add_mailbox: "Postkëscht dobäisetzen"
+  open_accounts: "Konten opmaachen"
+  unexamined:
+    one: "%{count} Noriicht ass ukomm a gouf nach net gekuckt."
+    other: "%{count} Noriichte sinn ukomm a goufen nach net gekuckt."
+  unexamined_hint: "Letter probéiert et vum selwen nach eng Kéier."
+  catching_up: "Letter war zou, Zäitraum: %{from} bis %{to}. %{read} vun insgesamt %{total} kontrolléiert."
+  not_read:
+    one: "Näischt an %{count} Postkëscht."
+    other: "Näischt an de Postkëschten (%{count})."
+  none_read: "Keng Postkëscht gëtt ofgeruff."
+  never_checked: "%{account} gouf nach ni ofgeruff."
+  not_found_yet: "Bis elo näischt fonnt."
+  history: "%{percent} % vun den Noriichte sinn ofgeruff."
+  history_unknown: "E puer Postkëschte goufen nach net kontrolléiert."
+  not_certain: "Näischt Sécheres."
+  pressing:
+    one: "Näischt Sécheres, mä %{count} dréngend Noriicht ass onkloer."
+    other: "Näischt Sécheres, mä %{count} dréngend Noriichte sinn onkloer."
+  unclear:
+    one: "%{count} onkloer."
+    other: "%{count} onkloer."
+  proved: "Näischt brauch eng Äntwert oder eng Decisioun."
+  checked:
+    one: "%{count} Postkëscht kontrolléiert, %{age}."
+    other: "All %{count} Postkëschte kontrolléiert, %{age}."
+  next: "Duerno: %{date}, %{title}."
+  unreadable: "Et ass net bekannt, wat op Iech waart."
+  loading: "Et gëtt gekuckt, wat op Iech waart…"
+  all_checked_at:
+    one: "%{count} Postkëscht gouf fir d’lescht um %{time} kontrolléiert."
+    other: "%{count} Postkëschte goufe fir d’lescht um %{time} kontrolléiert."
+  all_checked_on:
+    one: "%{count} Postkëscht, fir d’lescht kontrolléiert: %{date}."
+    other: "%{count} Postkëschten, fir d’lescht kontrolléiert: %{date}."
+  last_checked_at: "%{account} gouf fir d’lescht um %{time} kontrolléiert."
+  last_checked_on: "%{account}, fir d’lescht kontrolléiert: %{date}."

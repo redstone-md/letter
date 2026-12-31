@@ -1,0 +1,118 @@
+_version: 1
+quiet:
+  title:
+    like_this: "Esou Noriichte stomm schalten?"
+    newsletter: "Dësen Newsletter stomm schalten?"
+    every_newsletter: "All d’Newslettere stomm schalten?"
+    impossible: "Esou Noriichte bleiwe siichtbar"
+    agreed: "Dat hei ass scho stomm"
+    rare:
+      one: "Eemol gesinn. Vun elo u genee dësen Text stomm schalten?"
+      other: "%{count} Mol gesinn. Vun elo u genee dësen Text stomm schalten?"
+    reading: "Stomm schalten?"
+  last_90_days: "lescht 90 Deeg"
+  based_on:
+    one: "Basis: Noriichte vun %{count} Dag"
+    other: "Basis: Noriichten aus %{count} Deeg"
+  reading: "Gëtt un den Noriichte vun de leschten 90 Deeg probéiert…"
+  reading_mail: "D’Noriicht gëtt gelies…"
+  no_text: "Hei ass keen Text."
+  failed: "D’Virschau konnt net gemaach ginn, näischt gouf geännert. %{reason}"
+  gone: "Dës Noriicht ass net méi hei."
+  back: "Zeréck op d’Noriichten"
+  of: "%{some} vun insgesamt %{all}"
+  start: "Stéierung fänkt un"
+  end: "Stéierung hält op"
+  seen_only:
+    one: "just eemol gesinn"
+    other: "just %{count} Mol gesinn"
+  along:
+    one: "%{count} geet mat deenen ugekräizte mat"
+    other: "%{count} gi mat deenen ugekräizte mat"
+  other_mail: "Aner Noriichte vun dësem Ofsender"
+  sentences: "Muss an all esou Noriicht stoen"
+  may_differ: "Op der Plaz vun # däerfen aner Zuelen, Nimm an Datumer stoen"
+  missing_in: "huet gefeelt: %{some} vun insgesamt %{all}"
+  may_be_missing: "däerf feelen"
+  stays:
+    one: "Bleift siichtbar, %{count} Noriicht"
+    other: "Bleiwe siichtbar, %{count} Noriichten"
+  why:
+    you_decided: "Dir hutt anescht decidéiert"
+    from_person: "vun enger Persoun, där Dir geschriwwen hutt"
+    raised: "eng Fro, en Datum oder eng Fuerderung steet dran"
+    unknown_end: "Letter weess net, wéi eng Noriicht d’Enn mellt. Si bleift siichtbar, bis eng kënnt"
+    not_confirmed: "Ofsender net bestätegt"
+    unclear_state: "schwätzt vun enger Stéierung, mä net kloer vu wéi enger"
+    other_subject: "anere Sujet"
+    new_sentence: "huet en neie Saz"
+    missing_sentence: "et feelt e Saz"
+    new_part: "huet en neie Fichier, Link oder en neit Bild"
+    other_name: "aneren Ofsendernumm"
+    not_ticked:
+      one: "uewen net ugekräizt"
+      other: "uewen net ugekräizt"
+    needs_you:
+      one: "waart op Iech"
+      other: "waarden op Iech"
+    not_only_to_read:
+      one: "net just do, fir gelies ze ginn"
+      other: "net just do, fir gelies ze ginn"
+    invitation:
+      one: "ass eng Invitatioun"
+      other: "sinn Invitatiounen"
+    not_delivered:
+      one: "mellt, datt Är Noriicht net zougestallt gouf"
+      other: "mellen, datt Är Noriicht net zougestallt gouf"
+    answers_you:
+      one: "äntwert op Är Noriicht"
+      other: "äntweren op Är Noriicht"
+    may_matter:
+      one: "betrëfft Iech vläicht"
+      other: "betreffen Iech vläicht"
+    rare:
+      one: "koum ze seelen, fir sécher ze sinn"
+      other: "koumen ze seelen, fir sécher ze sinn"
+    not_read:
+      one: "Letter konnt se net ganz liesen"
+      other: "Letter konnt se net all ganz liesen"
+    points_elsewhere:
+      one: "seet just, datt soss enzwousch eppes waart"
+      other: "soe just, datt soss enzwousch eppes waart"
+    not_loaded: "Text nach net gelueden. D’Decisioun gëllt och hei, soubal en do ass"
+  already:
+    one: "%{count} Noriicht vun dësem Ofsender ass scho stomm."
+    other: "%{count} Noriichte vun dësem Ofsender si scho stomm."
+  forward:
+    title: "Gëtt vum selwen erëm siichtbar"
+    trouble: "en neie Saz oder ee, dee feelt, eng Fro, en Datum, e Fichier, eng Stéierung, déi net zäiteg ophält"
+    notice: "en neie Saz oder ee, dee feelt, eng Fro, en Datum, e Fichier"
+    newsletter: "eng Fuerderung oder en Datum, deen Iech betrëfft, en Ofsender, deen net bestätegt ass"
+  server: "Server: et ännert sech näischt"
+  cancel: "Ofbriechen"
+  close: "Zoumaachen"
+  only_try: "Just 7 Deeg probéieren"
+  counting: "Gëtt gezielt…"
+  tick_first: "Kräizt en Text un"
+  agree: "Stomm: %{quiet}, bleiwen: %{kept}"
+  agree_all: "%{quiet} stomm schalten"
+  stop: "Net méi stomm schalten"
+  end_trial: "Prouf ofschléissen"
+  one_at_a_time: "Stomm schalte gëllt fir eng Zort Noriicht. Kräizt just eng un"
+  agreed:
+    like_this: "Dir hutt esou Noriichte stomm geschalt: %{date}."
+    newsletter: "Dir hutt dësen Newsletter stomm geschalt: %{date}."
+    every_newsletter: "Dir hutt all d’Newslettere stomm geschalt: %{date}."
+  bar:
+    no_longer: "Net méi stomm: %{who}"
+    quiet_again: "Erëm stomm"
+    agreed: "Elo stomm: esou Noriichte vum Ofsender %{who}, och déi eeler"
+    newsletter: "Stomm: alles vum Ofsender %{who}"
+    every_newsletter: "Stomm: all d’Newsletteren"
+    trial: "Op Prouf bis %{date}. Alles bleift siichtbar"
+    stopped: "Erëm siichtbar"
+    still_with_all: "Nach ëmmer stomm, zesumme mat all den Newsletteren"
+    trial_ended: "D’Prouf ass eriwwer"
+  trying_on:
+    one: "Gëtt un %{count} Noriicht vun de leschten 90 Deeg probéiert…"
+    other: "Gëtt probéiert, %{count} Noriichte vun de leschten 90 Deeg…"

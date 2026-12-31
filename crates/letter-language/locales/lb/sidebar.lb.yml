@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Postkëscht dobäisetzen"
+  settings: "Astellungen"
+  sync: "E-Mailen ofruffen"
+sidebar:
+  fold: "Säiteläischt zouklappen"
+  syncing:
+    one: "%{count} Kont gëtt ofgeruff"
+    other: "%{count} Konte ginn ofgeruff"
+window:
+  minimize: "Minimiséieren"
+  maximize: "Maximiséieren"
+  close: "Zoumaachen"
+tree:
+  all: "All d’Konten"
+  no_sign_in: "ausgeloggt"
+  not_read: "net ofgeruff"
+safety:
+  more_cases:
+    one: "an nach %{count} Fall"
+    other: "an nach %{count} Fäll"
+  not_read_since: "%{account} net ofgeruff zënter %{since}"
+  never_read: "%{account} nach net ofgeruff"
+  never_read_because: "%{account} net ofgeruff: %{reason}"
+  none_read: "Kee Kont gëtt ofgeruff: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} Kont gëtt net ofgeruff"
+    other: "%{count} Konte ginn net ofgeruff"
+status:
+  no_accounts: "Nach keng Konten"
+  all_read:
+    one: "%{count} Kont ofgeruff"
+    other: "%{count} Konten ofgeruff"
+  some_read: "%{read} vun insgesamt %{total} ofgeruff"
+  few_read: "%{read}/%{total} Konten ofgeruff"
+  of_mailboxes:
+    one: "%{count} Kont"
+    other: "%{count} Konten"
+  ago: "%{time} hier"
+  just_now: "grad elo"
+  oldest: "eelst Kontroll: %{time} hier"
+  reading_old: "Eeler Noriichte gi gelueden"
+  judging: "D’Beräicher ginn aktualiséiert"
+  oldest_short: "Kontroll: %{time} hier"
+  missing:
+    one: "nach %{count} Noriicht"
+    other: "nach %{count} Noriichten"
+due:
+  none: "ouni Datum"
+  unsure: "Datum onkloer"
+  this_day: "haut"
+  passed: "%{time} ze spéit"
+  minutes:
+    one: "%{count} Min."
+    other: "%{count} Min."
+  hours:
+    one: "%{count} St."
+    other: "%{count} St."
+  days:
+    one: "%{count} Dag"
+    other: "%{count} Deeg"
+  today: "Haut, %{date}"
+  yesterday: "Gëschter, %{date}"
+  at_today: "um %{time}"
+  at_tomorrow: "muer, %{time}"
+  said: "%{time} hier"
+  year: "%{year}"
+moved:
+  inbox: "An den Agank geréckelt"
+  archive: "Archivéiert"
+  spam: "An de Spam geréckelt"
+  trash: "An d’Poubelle geréckelt"

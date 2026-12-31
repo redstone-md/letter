@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Hei erschénge Gespréicher, wann Iech ee schreift."
+  choose: "Wielt e Gespréich, fir et ze liesen"
+  placeholder: "Schreift eng Noriicht"
+  you: "Dir: %{text}"
+  leaving: "Gëtt geschéckt"
+  not_sent: "Net geschéckt"
+  unclear: "De Server huet et net bestätegt"
+  retry: "Nach eng Kéier probéieren"
+  edit: "Zeréckhuelen"

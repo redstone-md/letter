@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "%{name} ewechhuelen"
+  broken: "Dat ass keng Adress"
+  more_later: "Et komme méi Leit dobäi, wärend al Noriichte gelies ginn."
+  name: "Numm"
+  rename: "Numm späicheren"
+  renamed: "%{address} heescht elo %{name}"
+  as_before: "D’Adressbuch ass erëm wéi virdrun"
+  same_as: "Déi selwecht Persoun wéi…"
+  merged: "%{name} an %{other} sinn eng Persoun"
+  separate: "Trennen"
+  separated: "%{address} ass erëm eng eege Persoun"
+  forget: "Net méi virschloen"
+  forgotten: "%{address} gëtt net méi virgeschloen"
+  take_out: "Aus der Noriicht ewechhuelen"
+  new: "Dir hutt nach ni un dës Adress geschriwwen"

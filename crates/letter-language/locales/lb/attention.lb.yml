@@ -1,0 +1,258 @@
+_version: 1
+view:
+  now: "Elo"
+  mail: "E-Mailen"
+  messenger: "Messenger"
+  accounts: "Konten"
+place:
+  needs_me: "Ze maachen"
+  needs_me_short: "Ze maachen"
+  unclear: "Onkloer"
+  later: "Méi spéit"
+  quiet: "Stomm"
+  spam: "Spam"
+thing:
+  notices: "automatesch Meldungen"
+  newsletters: "Newsletteren"
+act:
+  clear: "Gelies, alles kloer"
+  done: "Erleedegt"
+  later: "Méi spéit"
+  needs_me: "Ze maachen"
+  stay_visible: "Siichtbar loossen"
+  quiet: "Stomm schalten"
+  spam: "Spam"
+  not_spam: "Kee Spam"
+  archive: "Archivéieren"
+  delete: "Läschen"
+  why: "Firwat"
+  undo: "Réckgängeg"
+  open: "Opmaachen"
+  sort_out: "Klären"
+now:
+  title:
+    one: "%{count} Fall waart op Iech"
+    other: "%{count} Fäll waarden op Iech"
+  nearest_in: "deen nächste bannent %{time}"
+  nearest_on: "deen nächsten: %{time}"
+  late:
+    one: "%{count} ass ze spéit"
+    other: "%{count} sinn ze spéit"
+  new:
+    one: "%{count} neie weisen"
+    other: "%{count} neier weisen"
+  no_place:
+    one: "%{count} Noriicht ass a kengem Beräich"
+    other: "%{count} Noriichte sinn a kengem Beräich"
+  closed: "zou"
+  more_unclear:
+    one: "nach %{count}, déi eelst %{time} al"
+    other: "nach %{count}, déi eelst %{time} al"
+  people: "Vu Leit, deenen Dir geschriwwen hutt"
+  people_new:
+    one: "%{count} nei:"
+    other: "%{count} nei:"
+  people_left:
+    one: "%{count} gelies, net beäntwert:"
+    other: "%{count} gelies, net beäntwert:"
+  people_none: "näischt Neies"
+  and_more: "an nach %{count}"
+  unreadable: "Letter konnt seng Fichieren net liesen: dës Säit ass vläicht net méi aktuell. Letter probéiert all Minutt nach eng Kéier."
+  later_none: "näischt zeréckgestallt"
+  later_today:
+    one: "%{count} haut fälleg:"
+    other: "%{count} haut fälleg:"
+  later_next: "déi nächst, %{date}:"
+  since: "%{count} zënter gëschter, %{time}"
+  need_sign_in:
+    one: "Bei %{count} Postkëscht feelt de Login"
+    other: "Bei %{count} Postkëschte feelt de Login"
+  common_fault: "%{cause}: %{count}"
+  alike:
+    one: "%{who}: nach %{count} wéi dës"
+    other: "%{who}: nach %{count} wéi dës"
+  old:
+    one: "%{count} méi ale Fall ouni Neiegkeete weisen"
+    other: "%{count} méi al Fäll ouni Neiegkeete weisen"
+  old_open:
+    one: "%{count} méi ale Fall ouni Neiegkeete verstoppen"
+    other: "%{count} méi al Fäll ouni Neiegkeete verstoppen"
+  more_pressing:
+    one: "%{count} schwätzt vun engem Verloscht oder engem Datum"
+    other: "%{count} schwätze vun engem Verloscht oder engem Datum"
+case:
+  open_panel: "Zum Clientsberäich"
+  reply: "Äntweren"
+  answer_leaving: "Är Äntwert gëtt geschéckt"
+  answer_stuck: "Är Äntwert gouf net geschéckt"
+  answer_unclear: "Är Äntwert ass vläicht net ukomm"
+group:
+  text:
+    one: "%{count} Noriicht mat dësem Text, nach net decidéiert"
+    other: "%{count} Noriichte mam selwechten Text, nach net decidéiert"
+  first_seen:
+    one: "%{count} neien Text, nach net decidéiert"
+    other: "%{count} verschidden Texter, nach net decidéiert"
+  unconfirmed:
+    one: "%{count} dréngend Noriicht, Ofsender net bestätegt"
+    other: "%{count} dréngend Noriichten, Ofsender net bestätegt"
+  urgent_bulk:
+    one: "%{count} Massemail mat dréngende Wierder"
+    other: "%{count} Massemaile mat dréngende Wierder"
+  bulk:
+    one: "%{count} Newsletter: eng Demande oder eng aner Sprooch"
+    other: "%{count} Newsletteren: Demanden oder eng aner Sprooch"
+  people:
+    one: "%{count} nei Persoun huet geschriwwen"
+    other: "%{count} nei Persounen hu geschriwwen"
+  services:
+    one: "%{count} neien Déngscht huet geschriwwen"
+    other: "%{count} nei Déngschter hu geschriwwen"
+  unnoticed:
+    one: "%{count} Noriicht vun engem bekannten Ofsender, näischt opgefall"
+    other: "%{count} Noriichte vu bekannten Ofsender, näischt opgefall"
+  doubted:
+    one: "%{count} Noriicht vun engem bekannten Ofsender, eppes dran ass vläicht wichteg"
+    other: "%{count} Noriichte vu bekannten Ofsender, eppes dran ass vläicht wichteg"
+unclear:
+  position: "%{index} vun insgesamt %{total}"
+  why: "Wat net kloer ass"
+  to: "un: %{account}"
+  next: "Duerno: %{names}"
+  last: "Dat ass déi lescht"
+  whole: "Ganz Noriicht"
+  links: "D’Linke féieren op %{domains}"
+  no_text: "Hei ass keen Text. Maacht déi ganz Noriicht op."
+  nothing: "Näischt Onkloeres."
+  cut: "De ganzen Text steet an der Noriicht selwer."
+  finish:
+    one: "Gelies: %{count}"
+    other: "Gelies: all %{count}"
+  answer_by: "Frist an der Noriicht: %{date}"
+  was_due: "Den Datum an der Noriicht ass eriwwer: %{date}"
+  loading: "Gëtt nach gelueden: %{count}"
+  sorting: "gëtt nach zortéiert"
+  older: "Aus der Zäit virum Start: %{count}, opmaachen"
+waiting:
+  until_answer: "Bis eng Äntwert kënnt"
+  until_date: "Bis zu engem Datum"
+  asked: "Gefrot, keng Äntwert"
+  asked_note: "Är Froen, déi méi al si wéi 3 Aarbechtsdeeg"
+  since: "zënter %{date}"
+  asked_on: "gefrot: %{date}"
+  today: "haut"
+  tomorrow: "muer"
+  write: "Schreiwen"
+  nothing: "Näischt ass zeréckgestallt."
+  no_mail: "Noriicht, déi nach net hei ass"
+later:
+  title: "Bis wéini?"
+  date_title: "Wéi en Datum stëmmt?"
+  today: "Méi spéit haut"
+  tomorrow: "Muer"
+  monday: "Méindeg"
+  working_days: "An 3 Aarbechtsdeeg"
+  before: "2 Deeg virum Datum"
+  other: "Eng aner Zäit"
+  example: "14. Feb. 9:00, Fre, 18:30"
+  answer: "oder wann eng Äntwert kënnt"
+  note: "Notiz fir dee Moment"
+  put_away: "Zeréckstellen"
+  set_date: "Datum festleeën"
+  past: "Dës Zäit ass schonn eriwwer."
+  too_late: "De Fall hält op: %{date}. Wielt eng méi fréi Zäit."
+  small_words: "um den de"
+  not_understood: "Gitt en Dag, eng Auerzäit oder béides an."
+  late_case: "Den Datum vun dësem Fall ass no oder schonn eriwwer. E sollt net waarden."
+  stated: "An der Noriicht steet: %{date}"
+  after_date: "nom Datum"
+bar:
+  done_mail: "Alles kloer: just dës Noriicht"
+  done: "Erleedegt"
+  back: "Zeréckgestallt, erëm do: %{date}"
+  back_or_answer: "Zeréckgestallt, erëm do: %{date}, oder wann eng Äntwert kënnt"
+  now_a_case: "Elo e Fall. Esou Noriichten ëmmer no vir huelen?"
+  always:
+    one: "Gëtt ëmmer no vir geholl: bis elo %{count} wéi dës"
+    other: "Ginn ëmmer no vir geholl: bis elo %{count} wéi dës"
+  always_not: "Just dës Noriicht: si huet keen Text, un deem een anerer erkenne kéint"
+  no_case:
+    one: "Kee Fall: %{count} wéi dës"
+    other: "Kee Fall: %{count} wéi dës"
+  no_case_one: "Kee Fall: just dës Noriicht"
+  visible:
+    one: "Bleift siichtbar: %{count} wéi dës"
+    other: "Bleift siichtbar: %{count} wéi dës"
+  visible_sender: "Bleift siichtbar: alles vum Ofsender %{who}"
+  visible_one: "Bleift siichtbar: just dës Noriicht"
+  spam_sender: "Spam: alles vum Ofsender %{who}"
+  spam_domain: "Spam: alles vum Domain @%{who}"
+  spam_text: "Spam: just dësen Text. %{who} bleift siichtbar"
+  spam_text_only: "Spam: just dësen Text"
+  spam_one: "Spam: just dës Noriicht"
+  not_spam: "Kee Spam"
+  date: "Den Datum ass festgeluecht: %{date}"
+  case_stays: "De Fall bleift op"
+  unclear_stays: "D’Noriicht bleift ënner „Onkloer“"
+  not_a_case: "Kee Fall, et gëtt näischt zouzemaachen"
+  case_visible: "En oppene Fall bleift siichtbar. Just „Erleedegt“ mécht en zou"
+  is_a_case: "Dat ass schonn e Fall"
+  not_here: "D’Noriichte vun dësem Fall sinn net op dësem Computer"
+  no_panel: "Dir hutt keng Adress vum Clientsberäich gespäichert"
+  gone: "D’Noriicht virdru gouf soss enzwousch erleedegt"
+  typed: "Dat huet no Tippen ausgesinn, näischt gouf geännert"
+  undone:
+    decision: "D’Decisioun ass zeréckgeholl"
+    mail: "Waart erëm op Äre Bléck"
+    case: "Erëm ze maachen"
+    later: "Net méi zeréckgestallt"
+    needs_me: "Dach kee Fall"
+    visible: "Net méi ëmmer siichtbar"
+    spam: "Kee Spam méi"
+    not_spam: "Erëm Spam"
+    date: "Dee fréieren Datum gëllt erëm"
+  done_group:
+    one: "Gelies: %{count} Noriicht"
+    other: "Gelies: %{count} Noriichten"
+offer:
+  remind: "Mech erënneren, wa keng Bestätegung kënnt"
+  always: "Jo"
+  close: "Och erleedegt"
+  search: "No „%{text}“ sichen"
+  save: "Späicheren"
+keys:
+  then: "dann"
+  drafts: "Brouillonen"
+  top: "Ufank vun der Lëscht"
+shelf:
+  total:
+    one: "Noriicht zënter gëschter, %{time}"
+    other: "Noriichten zënter gëschter, %{time}"
+  none: "Zënter gëschter, %{time}, ass näischt ukomm"
+  now: "elo"
+  needs_me:
+    one: "ze maachen"
+    other: "ze maachen"
+  unclear:
+    one: "onkloer"
+    other: "onkloer"
+  later:
+    one: "méi spéit"
+    other: "méi spéit"
+  ordinary:
+    one: "aner"
+    other: "anerer"
+  quiet:
+    one: "stomm"
+    other: "stomm"
+  spam:
+    one: "Spam"
+    other: "Spam"
+  mails:
+    one: "%{count} Noriicht"
+    other: "%{count} Noriichten"
+  shared:
+    one: "1 Sträif ass %{count} Noriicht"
+    other: "1 Sträif steet fir bis zu %{count} Noriichten"
+  show: "Regal weisen"
+  fold: "Regal zouklappen"
