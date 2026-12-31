@@ -1,0 +1,23 @@
+# Published at https://redstone-md.github.io/letter/ by .github/workflows/pages.yml.
+
+[site]
+name = "Letter"
+url = "https://redstone-md.github.io"
+language = "en"
+
+[build]
+# Also written in features/site/site.ts; scripts/check-export.mjs fails when the two differ.
+base_path = "/letter"
+trailing_slash = true
+
+[seo]
+sitemap = true
+# Crawlers read robots.txt only at the root of the host, which is not ours.
+robots = false
+llms = false
+
+[i18n]
+locales = ["en", "ru"]
+default_locale = "en"
+# Needs a server.
+locale_detection = false

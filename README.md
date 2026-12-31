@@ -28,9 +28,9 @@ It reads all your mailboxes and puts first what needs an answer or an action, wi
 </p>
 
 <p>Which Mac? Apple menu, <b>About This Mac</b>: the line <b>Chip</b> says Apple M…, or <b>Processor</b> says Intel.<br>
-<a href="#download"><b>What to press after the download</b></a></p>
+<a href="#download"><b>What to press after the download</b></a> · <a href="https://redstone-md.github.io/letter/"><b>See Letter at work on its website</b></a></p>
 
-[How&nbsp;it&nbsp;works](#how-it-works) · [Download](#download) · [Features](#features) · [Quick&nbsp;start](#quick-start) · [Usage](#usage) · [Configuration](#configuration)<br>
+[Website](https://redstone-md.github.io/letter/) · [How&nbsp;it&nbsp;works](#how-it-works) · [Download](#download) · [Features](#features) · [Quick&nbsp;start](#quick-start) · [Usage](#usage) · [Configuration](#configuration)<br>
 [Privacy](#privacy) · [Project&nbsp;structure](#project-structure) · [Documentation](#documentation) · [Contributing](#contributing) · [License](#license)
 
 </div>
@@ -85,7 +85,9 @@ Without installing: [`letter-0.0.2-windows-x64.zip`](https://github.com/redstone
 
 1. Open the file. In its window drag Letter along the arrow into **Applications**.
 2. Start Letter. macOS says that it cannot verify the program: press **Done**.
-3. Open **System Settings**, **Privacy & Security**, scroll down and press **Open Anyway** beside Letter.
+3. Open **System Settings**, **Privacy & Security**, scroll down and press **Open Anyway** beside Letter. The button is there for about an hour after step 2.
+
+On macOS 14 or older press Letter in **Applications** with the right mouse button and choose **Open** instead.
 
 ### Linux
 
@@ -253,6 +255,7 @@ crates/
 └── letter-core/      # paths and files
 examples/modules/     # a module to copy
 packaging/            # packages for all systems and their tests
+site/                 # website, built with volt.rs
 ```
 
 ## Documentation

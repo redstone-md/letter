@@ -1,0 +1,220 @@
+.evidence {
+  position: relative;
+  padding-inline: var(--edge);
+  background: var(--page);
+}
+
+/* The heap above ends in haze, not at a hard line. The phone's story ends with the window alone. */
+@media (min-aspect-ratio: 4 / 5) {
+  .evidence::before {
+    position: absolute;
+    inset: auto 0 100%;
+    height: clamp(5rem, 16svh, 10rem);
+    background: linear-gradient(transparent, color-mix(in srgb, var(--page) 55%, transparent) 55%, var(--page));
+    content: "";
+    pointer-events: none;
+  }
+}
+
+.figure {
+  /* In the empty lower half of the message. */
+  --badge: auto auto 22% 2.2%;
+}
+
+.head {
+  display: grid;
+  gap: 1rem 4rem;
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+.head p {
+  max-width: 28rem;
+  font-size: 1.2rem;
+}
+
+.pane,
+.card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shadow);
+}
+
+.pane img,
+.card img {
+  width: 100%;
+}
+
+.pane svg,
+.card svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pane g,
+.card g {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.pane g[data-lit],
+.card g[data-lit] {
+  opacity: 1;
+}
+
+.shade {
+  fill: rgb(10 17 48 / 0.5);
+}
+
+.ring {
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
+.leaders {
+  display: none;
+}
+
+.notes {
+  display: grid;
+  gap: 0.5rem 2.5rem;
+  margin-top: 1.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.notes button {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  border: 0;
+  cursor: default;
+}
+
+.notes button:focus-visible {
+  outline-offset: 0.4rem;
+}
+
+.notes b {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.35;
+  transition: color 0.2s;
+}
+
+.notes button[aria-pressed="true"] b {
+  color: var(--link);
+}
+
+@media (max-width: 43.99rem) {
+  .pane {
+    display: none;
+  }
+
+  .card {
+    max-width: 26rem;
+    margin-inline: auto;
+  }
+
+  .figure {
+    --badge: auto 0 -2.6rem auto;
+  }
+
+  .notes {
+    margin-top: 3.25rem;
+  }
+}
+
+@media (min-width: 44rem) {
+  .card {
+    display: none;
+  }
+
+  .figure {
+    /* In the empty lower half of the message. */
+    --badge: auto auto 22% 2.2%;
+  }
+
+  .notes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Room beside the picture: each note stands at the end of a line from its part. */
+@media (min-width: 74rem) {
+  .head {
+    grid-template-columns: auto minmax(0, 28rem);
+    justify-content: space-between;
+    align-items: end;
+  }
+
+  .figure {
+    --leader: 4rem;
+    /* On a wide screen the notes take the room, so that the picture stays lower than the window. */
+    --notes: max(17rem, 100% - 78rem);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--notes);
+    gap: var(--leader);
+  }
+
+  .notes {
+    position: relative;
+    display: block;
+    margin: 0;
+  }
+
+  .notes li {
+    position: absolute;
+    inset-inline: 0;
+    max-width: 24rem;
+    margin-top: -1.35rem;
+  }
+
+  .leaders {
+    position: absolute;
+    top: 0;
+    right: calc(var(--notes) + 0.7rem);
+    display: block;
+    width: calc(var(--leader) + 1.6vw);
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .leaders path {
+    fill: none;
+    stroke: var(--link);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.55;
+    transition: opacity 0.2s;
+  }
+
+  .leaders path[data-lit] {
+    stroke-width: 3;
+    opacity: 1;
+  }
+
+  /* Uncovered from left to right: a dash would be measured in screen pixels here. */
+  .leaders {
+    clip-path: inset(0 -1rem 0 -1rem);
+    transition: clip-path 0.9s var(--ease);
+  }
+
+  .figure[data-wait] .leaders {
+    clip-path: inset(0 calc(100% + 1rem) 0 -1rem);
+  }
+}

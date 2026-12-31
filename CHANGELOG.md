@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-31
+
+The first minutes are easier: a setup program, a welcome, and guides for signing in.
+
 ### Added
 
 - A welcome for somebody new: a short intro that any key ends, with the language and the light
@@ -25,12 +29,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   iCloud lets in.
 - Connecting a mailbox also tries the server for sending, and says so when mail can be read but
   not sent.
-- Import from another mail program can now bring the saved passwords along.
-  "Import with passwords" reads the passwords stored by Mailspring (Windows,
-  macOS, and Linux where the keyring allows it, including the older keytar
-  format) and puts them straight into the system keychain. Passwords are read
-  only on that click, never during the scan, and whatever cannot be read leaves
-  its mailbox with the field open to type. Thunderbird is still imported
+- Accounts from Mailspring can come over with their passwords: press "Import with passwords".
+  Letter reads them only after that press and puts them into the keychain of the system. Where a
+  password cannot be read, its field stays open to type. Accounts from Thunderbird still come
   without passwords.
 - A setup program for Windows, in 23 languages and without an administrator. It asks a running
   Letter to close once its letters are out, updates an older version and keeps mail and settings.
@@ -42,6 +43,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `letter quit` ends the running Letter after its letters are out, and `letter forget-passwords`
   deletes its passwords from the keychain.
 - The package for Debian and Ubuntu describes Letter to the software centre.
+- A [website](https://redstone-md.github.io/letter/) in English and Russian.
 
 ### Fixed
 
@@ -144,5 +146,6 @@ The rest:
 - Signing in to Outlook needs a client ID from Microsoft.
 - There is no automatic update.
 
-[Unreleased]: https://github.com/redstone-md/letter/compare/v0.0.1...HEAD
+[Unreleased]: https://github.com/redstone-md/letter/compare/v0.0.2...HEAD
+[0.0.2]: https://github.com/redstone-md/letter/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/redstone-md/letter/releases/tag/v0.0.1

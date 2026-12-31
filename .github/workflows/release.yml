@@ -1,10 +1,10 @@
 name: Release
 
 # A branch release/** builds and tries the packages and keeps them for some days.
-# A tag v* publishes them as well.
+# On main a version without a release is published as well, and so is a tag v*.
 on:
   push:
-    branches: ["release/**"]
+    branches: [main, "release/**"]
     tags: ["v*"]
 
 permissions:
@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/heads/release/') }}
 
 defaults:
   run:
@@ -30,6 +30,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       version: ${{ steps.version.outputs.version }}
+      wanted: ${{ steps.wanted.outputs.wanted }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,13 +44,23 @@ jobs:
             exit 1
           fi
           echo "version=$version" >>"$GITHUB_OUTPUT"
+      - name: See whether main has a version to publish
+        id: wanted
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          wanted=$(packaging/release-wanted.sh "$VERSION")
+          echo "wanted=$wanted" | tee -a "$GITHUB_OUTPUT"
       - name: Write the notes
+        if: steps.wanted.outputs.wanted == 'true'
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           command -v pandoc || { sudo apt-get update; sudo apt-get install -y pandoc; }
           packaging/release-notes.sh "$VERSION" | tee release-notes.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.wanted.outputs.wanted == 'true'
         with:
           name: release-notes
           path: release-notes.md
@@ -57,6 +68,7 @@ jobs:
   build:
     name: Build for ${{ matrix.package }}
     needs: plan
+    if: needs.plan.outputs.wanted == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -156,7 +168,7 @@ jobs:
     name: Try ${{ matrix.package }} on ${{ matrix.os }}
     needs: [plan, build]
     # A system that failed to build does not keep the others from being tried.
-    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    if: ${{ !cancelled() && needs.plan.outputs.wanted == 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -268,13 +280,16 @@ jobs:
 
   publish:
     name: Publish on GitHub
-    needs: collect
-    if: github.ref_type == 'tag'
+    needs: [plan, collect]
+    if: github.ref_type == 'tag' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: letter-all
@@ -285,16 +300,6 @@ jobs:
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          (cd packages && sha256sum --check SHA256SUMS)
-          title="Letter ${GITHUB_REF_NAME#v}"
-          export GH_REPO=$GITHUB_REPOSITORY
-          # A tag made on the web page of GitHub comes with a release that has no files.
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" packages/* --clobber
-            gh release edit "$GITHUB_REF_NAME" --prerelease --title "$title" \
-              --notes-file release-notes.md
-          else
-            gh release create "$GITHUB_REF_NAME" packages/* --verify-tag --prerelease \
-              --title "$title" --notes-file release-notes.md
-          fi
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: packaging/publish.sh "$VERSION" release-notes.md packages

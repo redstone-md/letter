@@ -1,0 +1,163 @@
+/* The desk the dialog stands on, equally high for all steps of a ticket. */
+.frame {
+  display: grid;
+  align-items: center;
+  height: 100%;
+  min-height: 9.5rem;
+  padding: 0.9rem;
+  background: var(--panel);
+  border-radius: 0.5rem;
+}
+
+.drawing {
+  width: 100%;
+  max-width: 19rem;
+  margin-inline: auto;
+  padding: 0.5rem;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.3;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  box-shadow: 0 6px 16px -10px rgb(11 23 64 / 0.5);
+}
+
+.drawing strong {
+  font-weight: 600;
+}
+
+.drawing svg,
+.drawing i {
+  flex: none;
+  width: 1.4rem;
+}
+
+.drawing svg {
+  filter: drop-shadow(0 0 1px rgb(17 26 60 / 0.55));
+}
+
+.press {
+  font-weight: 600;
+  border-radius: 0.3rem;
+  outline: 2.5px solid var(--link);
+  outline-offset: 1px;
+}
+
+.menu {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.menu span {
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.6rem;
+}
+
+.menu .press {
+  color: var(--ink);
+}
+
+/* The blue sheet of SmartScreen. */
+.screen {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  background: #1a5aa6;
+  color: #ffffff;
+  border-color: #1a5aa6;
+  border-radius: 0.2rem;
+}
+
+.screen .press {
+  outline-color: #ffffff;
+}
+
+.screen .more {
+  justify-self: start;
+  padding-inline: 0.2rem;
+  text-decoration: underline;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.row span {
+  padding: 0.25rem 0.55rem;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.drag {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.9rem 0.5rem;
+}
+
+.drag > span {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+}
+
+.drag span svg,
+.drag i {
+  width: 2.4rem;
+}
+
+.drag i {
+  height: 1.9rem;
+  background: #6f9bee;
+  border-radius: 0.2rem 0.5rem 0.3rem 0.3rem;
+}
+
+.drawing .way {
+  width: 3rem;
+  filter: none;
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.alert {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 14rem;
+  text-align: center;
+}
+
+.alert span {
+  padding: 0.25rem;
+  background: var(--panel);
+  border-radius: 0.3rem;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem;
+}
+
+.setting strong {
+  flex: 1;
+  font-weight: 400;
+}
+
+.setting .press {
+  flex: 0 1 auto;
+  max-width: 7rem;
+  padding: 0.3rem 0.5rem;
+  background: var(--panel);
+  text-align: center;
+}

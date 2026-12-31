@@ -1,0 +1,75 @@
+.download {
+  padding-inline: var(--edge);
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+  background: linear-gradient(var(--wall-top), var(--wall) 60%);
+}
+
+.head {
+  display: grid;
+  gap: 1rem 4rem;
+  margin-bottom: clamp(1.75rem, 3vw, 2.75rem);
+}
+
+.head h2 {
+  font-size: clamp(2.6rem, 1.3rem + 5.4vw, 6.5rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.head p {
+  max-width: 27rem;
+  font-size: 1.2rem;
+}
+
+.phone {
+  display: none;
+}
+
+:global([data-system="phone"]) .phone {
+  display: block;
+  margin-bottom: 1.5rem;
+}
+
+.send {
+  font-weight: 600;
+}
+
+.tickets {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* One of the small tickets is unfolded: the other one keeps its height. */
+.tickets:has([data-open]) {
+  align-items: start;
+}
+
+.after {
+  max-width: 48rem;
+  margin-top: 1.75rem;
+}
+
+@media (min-width: 58rem) {
+  .head {
+    grid-template-columns: auto minmax(0, 27rem);
+    justify-content: space-between;
+    align-items: end;
+  }
+
+  .head p {
+    padding-bottom: 0.4em;
+  }
+}
+
+/* The visitor's ticket across the whole width, the two others below it. */
+@media (min-width: 74rem) {
+  :global(:is([data-system="windows"], [data-system="mac"], [data-system="linux"])) .tickets {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  :global([data-system="windows"] [data-ticket="windows"]),
+  :global([data-system="mac"] [data-ticket="mac"]),
+  :global([data-system="linux"] [data-ticket="linux"]) {
+    grid-column: 1 / -1;
+  }
+}

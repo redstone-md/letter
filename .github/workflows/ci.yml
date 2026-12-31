@@ -3,9 +3,9 @@ name: CI
 on:
   push:
     branches: [main, "release/**"]
-    paths-ignore: ["**.md", "docs/**"]
+    paths-ignore: ["**.md", "docs/**", "site/**", ".github/workflows/pages.yml"]
   pull_request:
-    paths-ignore: ["**.md", "docs/**"]
+    paths-ignore: ["**.md", "docs/**", "site/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:

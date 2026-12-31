@@ -1,0 +1,228 @@
+/* The page without motion: every moment is a finished picture with its words beside it. */
+.beat {
+  position: relative;
+  padding: 5rem var(--side) 0;
+}
+
+.words {
+  width: min(34rem, 100%);
+}
+
+.framed picture img {
+  width: 100%;
+}
+
+/* The ground of the last picture is the edge of the next section; this one ends inside the wall. */
+.framed:not(:last-child) picture img {
+  mask-image: linear-gradient(#000 86%, transparent);
+}
+
+.framed .words {
+  position: absolute;
+  top: 9rem;
+  left: var(--side);
+  width: min(22.5rem, 26vw);
+}
+
+.beat h2 {
+  font-size: clamp(1.9rem, min(2.9vw, 5.4svh), 3.2rem);
+}
+
+.beat p {
+  margin-top: 0.9rem;
+  font-size: 1.1rem;
+}
+
+/* On the free ground below the window. */
+.quotes {
+  position: absolute;
+  top: 70%;
+  left: 70%;
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  background: color-mix(in srgb, var(--wall) 88%, transparent);
+  font-size: clamp(0.9rem, 1.2vw, 1.1rem);
+  line-height: 1.4;
+  border-radius: 0.6rem;
+  list-style: none;
+}
+
+.quotes q {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline 0.16em var(--date);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.16em;
+}
+
+.quotes span {
+  display: block;
+}
+
+.get {
+  display: inline-block;
+  margin-top: 1.4rem;
+  padding: 0.8rem 2.2rem 0.8rem 1.3rem;
+  background: var(--act);
+  color: var(--on-act);
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 0.6rem 0 0 0.6rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1rem) 100%, 0 100%);
+}
+
+.get:hover {
+  background: var(--act-strong);
+}
+
+.get:focus-visible {
+  outline-color: var(--on-act);
+  outline-offset: -5px;
+}
+
+:global([data-story="live"]) .beat {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  visibility: hidden;
+  opacity: 0;
+}
+
+:global([data-story="live"]) .beat .words {
+  position: absolute;
+  top: clamp(5.5rem, 15svh, 9rem);
+  left: var(--side);
+  /* Clear of the first ribbon. */
+  width: clamp(16rem, 23.5vw, 22.5rem);
+}
+
+:global([data-story="live"]) .beat picture {
+  display: none;
+}
+
+/* What the drawn window shows, for a screen reader: the picture with the same words is away then. */
+.spoken {
+  display: none;
+}
+
+:global([data-story="live"]) .beat .spoken {
+  position: absolute;
+  display: block;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (min-aspect-ratio: 4 / 5) and (max-width: 1100px) {
+  .framed p {
+    font-size: 1rem;
+  }
+}
+
+/* The phone's story: words above, picture below. */
+@media (max-aspect-ratio: 4 / 5) {
+  .beat {
+    padding-top: 3.5rem;
+  }
+
+  .framed {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .framed .words {
+    position: static;
+    width: auto;
+  }
+
+  .framed picture {
+    order: 1;
+    margin-top: 1.5rem;
+    margin-inline: calc(var(--side) * -1);
+  }
+
+  .beat h2 {
+    font-size: clamp(1.65rem, 7.4vw, 3rem);
+  }
+
+  .beat p {
+    margin-top: 0.5rem;
+    font-size: clamp(0.98rem, 4.1vw, 1.3rem);
+    line-height: 1.42;
+  }
+
+  .quotes {
+    position: static;
+    gap: 0.35rem;
+    padding: 0;
+    background: none;
+    margin-top: 0.7rem;
+    font-size: clamp(0.92rem, 3.7vw, 1.15rem);
+  }
+
+  .get {
+    margin-top: 0.8rem;
+  }
+
+  :global([data-story="live"]) .beat {
+    inset: 4.6rem var(--side) auto;
+    display: block;
+    max-width: 38rem;
+  }
+
+  :global([data-story="live"]) .beat .words {
+    position: static;
+    width: auto;
+  }
+}
+
+/* No room between the words and the window; the header keeps its own download button. */
+@media (max-aspect-ratio: 4 / 5) and (min-aspect-ratio: 11 / 20) and (max-width: 600px) {
+  :global([data-story="live"]) .get {
+    display: none;
+  }
+}
+
+@media (max-aspect-ratio: 4 / 5) and (min-aspect-ratio: 11 / 20) and (max-width: 600px) {
+  :global([data-story="live"]) .beat {
+    top: 4.3rem;
+    line-height: 1.35;
+  }
+
+  .beat h2 {
+    font-size: 1.5rem;
+  }
+
+  .beat p,
+  .quotes {
+    margin-top: 0.4rem;
+    line-height: 1.35;
+  }
+}
+
+/* A phone held sideways: too narrow for words beside the picture. */
+@media (min-aspect-ratio: 4 / 5) and (max-width: 940px) {
+  :global(html:not([data-story="live"])) .framed .words {
+    position: static;
+    width: min(34rem, 100%);
+    margin-bottom: 1rem;
+  }
+
+  :global(html:not([data-story="live"])) .framed {
+    display: flex;
+    flex-direction: column;
+  }
+
+  :global(html:not([data-story="live"])) .framed picture {
+    order: 1;
+  }
+
+  :global(html:not([data-story="live"])) .quotes {
+    position: static;
+    padding-inline: 0;
+  }
+}

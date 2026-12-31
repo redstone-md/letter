@@ -1,0 +1,28 @@
+{
+  "title": "And a mail program for every day",
+  "views": [
+    {
+      "id": "messenger",
+      "name": "Mail or chats",
+      "text": "Folders and threads, or one chat for each person. Both show the date of a case.",
+      "alt": "Messenger view: people on the left, a chat about a magazine layout on the right, with a flag for Thursday below the last message"
+    },
+    {
+      "id": "bulk",
+      "name": "Five hundred at once",
+      "text": "Before 531 messages go to the archive, a plan says whose they are and which 21 stay because they may still need you. You can take it back for 30 days.",
+      "alt": "Archive 531 of 552: newsletters, notices and other mail are ticked; 21 messages that may need you are left out"
+    },
+    {
+      "id": "invitation",
+      "name": "Invitations",
+      "text": "Accept or decline from the card. A meeting set in Tokyo shows the time where you are, and what it was before it moved.",
+      "alt": "Invitation card with the time converted from Tokyo, the earlier time, and the buttons Accept, Maybe and Decline"
+    }
+  ],
+  "privacy": {
+    "title": "Your mail stays with you",
+    "text": "Letter has no server of its own and no telemetry. It talks to your mail servers, and to others only when you sign in, switch something on or press a button. Passwords are kept in the keychain of your system; the local copy of your mail is not encrypted. The AI assistant is off until you switch it on.",
+    "link": "Every connection it makes"
+  }
+}

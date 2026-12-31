@@ -1,0 +1,79 @@
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.button {
+  display: none;
+  align-items: center;
+  gap: 1.1rem;
+  width: min(26rem, 100%);
+  min-height: 4.75rem;
+  padding: 0.8rem 3rem 0.8rem 1.4rem;
+  background: var(--act);
+  color: var(--on-act);
+  line-height: 1.25;
+  text-decoration: none;
+  border-radius: var(--round) 0 0 var(--round);
+  clip-path: var(--flag);
+  transition:
+    background 0.15s,
+    translate 0.15s;
+}
+
+.button:hover {
+  background: var(--act-strong);
+}
+
+.arrow {
+  flex: none;
+  width: 2rem;
+  transition: translate 0.25s var(--ease);
+}
+
+.button:hover .arrow {
+  translate: 0 3px;
+}
+
+.button b {
+  display: block;
+  color: inherit;
+  font-size: 1.28rem;
+}
+
+.button small {
+  font-size: 0.95rem;
+}
+
+.button:active {
+  translate: 0 1px;
+}
+
+.button:focus-visible {
+  outline-color: var(--on-act);
+  outline-offset: -6px;
+}
+
+:global(html:not([data-system])) .any,
+:global([data-system="windows"]) .windows,
+:global([data-system="mac"]:not([data-chip="x86"])) .macArm,
+:global([data-system="mac"]:not([data-chip="arm"])) .macIntel,
+:global([data-system="linux"]) .deb,
+:global([data-system="phone"]) .phone {
+  display: flex;
+}
+
+.terms {
+  flex-basis: 100%;
+}
+
+.terms a {
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:hover .arrow {
+    translate: none;
+  }
+}
