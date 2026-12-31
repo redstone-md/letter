@@ -54,7 +54,9 @@ impl AccountForm {
         }
         let wants_own = choice
             .provider()
-            .is_some_and(|it| it.hides_login_of("name@another.example"));
+            .filter(|it| it.hides_login_of("name@another.example"))
+            // Nobody who typed one has to be told.
+            .is_some_and(|it| !address.contains('@') || it.hides_login_of(address));
         wants_own.then(|| t!("welcome.guide.icloud_address").into_owned())
     }
 

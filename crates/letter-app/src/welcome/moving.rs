@@ -42,6 +42,9 @@ impl Welcome {
             return plural("welcome.moved.title_all", total as u64);
         }
         let here = (total - left) as u64;
+        if here == 0 {
+            return t!("welcome.moved.title_none").into_owned();
+        }
         plural_with(
             "welcome.moved.title",
             here,

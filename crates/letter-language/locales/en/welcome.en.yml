@@ -42,9 +42,9 @@ welcome:
     title:
       one: "Found %{count} mailbox"
       other: "Found %{count} mailboxes"
-    hint: "They are set up in %{program}. Letter brings over the addresses, servers and passwords. Nothing changes in %{program} itself."
-    hint_without: "They are set up in %{program}. Letter brings over the addresses and servers and asks you for the passwords. Nothing changes in %{program} itself."
-    hint_several: "They are set up in %{programs}. Letter brings over the addresses and servers, and the passwords where it can. Nothing changes in those programs."
+    hint: "Letter brings over addresses, servers and passwords from %{program}. Nothing changes in %{program} itself."
+    hint_without: "Letter brings over addresses and servers from %{program} and asks you for the passwords. Nothing changes in %{program} itself."
+    hint_several: "Letter brings over addresses and servers from %{programs}, and the passwords where it can. Nothing changes in those programs."
     with_password: "with its password"
     needs_sign_in: "we ask for the password"
     already: "already in Letter"
@@ -68,14 +68,15 @@ welcome:
     title:
       one: "%{count} of %{total} is connected"
       other: "%{count} of %{total} are connected"
+    title_none: "Nothing is connected yet"
     hint:
-      one: "The other one needs a password. Enter it now, or later on the Accounts page."
-      other: "The other %{count} need a password. Enter it now, or later on the Accounts page."
+      one: "One mailbox needs a password. Enter it now, or later on the Accounts page."
+      other: "%{count} mailboxes need a password. Enter it now, or later on the Accounts page."
     hint_silent: "Some servers did not answer. Try again now, or later on the Accounts page."
     title_all:
       one: "The mailbox is connected"
       other: "All %{count} mailboxes are connected"
-    hint_all: "Their mail is already coming in."
+    hint_all: "Mail is already coming in."
     enter: "Enter password"
     retry: "Try again"
   where:
