@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Προσθήκη λογαριασμού"
+  settings: "Ρυθμίσεις"
+  sync: "Έλεγχος για νέα μηνύματα"
+sidebar:
+  fold: "Σύμπτυξη πλαϊνής στήλης"
+  syncing:
+    one: "Έλεγχος %{count} λογαριασμού"
+    other: "Έλεγχος %{count} λογαριασμών"
+window:
+  minimize: "Ελαχιστοποίηση"
+  maximize: "Μεγιστοποίηση"
+  close: "Κλείσιμο"
+tree:
+  all: "Όλοι οι λογαριασμοί"
+  no_sign_in: "χωρίς σύνδεση"
+  not_read: "δεν διαβάζεται"
+safety:
+  more_cases:
+    one: "και %{count} ακόμη εκκρεμότητα"
+    other: "και %{count} ακόμη εκκρεμότητες"
+  not_read_since: "%{account}: δεν διαβάζεται από %{since}"
+  never_read: "%{account}: δεν έχει διαβαστεί ακόμη"
+  never_read_because: "%{account}, δεν διαβάζεται: %{reason}"
+  none_read: "Κανένας λογαριασμός δεν διαβάζεται: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} λογαριασμός δεν διαβάζεται"
+    other: "%{count} λογαριασμοί δεν διαβάζονται"
+status:
+  no_accounts: "Δεν υπάρχουν ακόμη λογαριασμοί"
+  all_read:
+    one: "Διαβάστηκε %{count} λογαριασμός"
+    other: "Διαβάστηκαν %{count} λογαριασμοί"
+  some_read: "Διαβάστηκαν %{read} από %{total}"
+  few_read: "Διαβάστηκαν %{read} από %{total}"
+  of_mailboxes:
+    one: "%{count} λογαριασμός"
+    other: "%{count} λογαριασμοί"
+  ago: "πριν από %{time}"
+  just_now: "μόλις τώρα"
+  oldest: "παλιότερος έλεγχος: πριν από %{time}"
+  reading_old: "Φόρτωση παλιότερων μηνυμάτων"
+  judging: "Ενημέρωση των θέσεων"
+  oldest_short: "έλεγχος πριν από %{time}"
+  missing:
+    one: "απομένει %{count} μήνυμα"
+    other: "απομένουν %{count} μηνύματα"
+due:
+  none: "χωρίς ημ/νία"
+  unsure: "αβέβαιη ημ/νία"
+  this_day: "σήμερα"
+  passed: "έληξε πριν %{time}"
+  minutes:
+    one: "%{count} λ."
+    other: "%{count} λ."
+  hours:
+    one: "%{count} ώ."
+    other: "%{count} ώ."
+  days:
+    one: "%{count} ημέρα"
+    other: "%{count} ημέρες"
+  today: "Σήμερα, %{date}"
+  yesterday: "Χθες, %{date}"
+  at_today: "στις %{time}"
+  at_tomorrow: "αύριο, %{time}"
+  said: "πριν από %{time}"
+  year: "%{year}"
+moved:
+  inbox: "Μετακινήθηκε στα Εισερχόμενα"
+  archive: "Αρχειοθετήθηκε"
+  spam: "Μετακινήθηκε στα Ανεπιθύμητα"
+  trash: "Μετακινήθηκε στον Κάδο"
