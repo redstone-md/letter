@@ -61,6 +61,7 @@ impl Session {
         if self.is_example() {
             return self.begin_tour(cx);
         }
+        self.inform(t!("welcome.tour.opening"), cx);
         let language = Language::from_tag(&rust_i18n::locale());
         let theme = self.settings.appearance.theme.clone();
         let running = cx.background_spawn(async move {

@@ -191,7 +191,7 @@ impl AccountForm {
         cx.notify();
     }
 
-    fn settle(&mut self, id: AccountId, outcome: Outcome, cx: &mut Context<Self>) {
+    pub(super) fn settle(&mut self, id: AccountId, outcome: Outcome, cx: &mut Context<Self>) {
         let is_saved = outcome == Ok(true);
         self.refusal = outcome.err();
         // What was guessed from the address may be wrong.

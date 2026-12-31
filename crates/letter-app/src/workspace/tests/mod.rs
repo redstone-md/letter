@@ -15,6 +15,7 @@ mod replies;
 mod room;
 mod rules;
 mod unclear;
+mod welcome;
 
 use super::{Workspace, key_guard::BURST};
 use crate::{

@@ -49,7 +49,9 @@ impl Welcome {
     /// Whether another program knows a mailbox that is not here.
     pub(super) fn can_bring_over(&self, cx: &Context<Self>) -> bool {
         let found = self.import.read(cx).found(cx);
-        found.iter().any(|it| it.state != Move::Known)
+        found
+            .iter()
+            .any(|it| !matches!(it.state, Move::Known | Move::Connected))
     }
 
     pub(super) fn follow_search(&mut self, import: Entity<ImportList>, cx: &mut Context<Self>) {

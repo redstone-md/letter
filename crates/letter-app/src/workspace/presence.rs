@@ -50,6 +50,7 @@ impl Workspace {
                 let words = format!("{}. {place}", t!("welcome.unfinished.title"));
                 question(
                     words,
+                    session.shows_first_look(),
                     [t!("welcome.unfinished.go"), t!("welcome.setup.later")],
                     |session, goes_on, cx| {
                         if goes_on {
@@ -63,6 +64,7 @@ impl Workspace {
             }
             PresenceLine::TakeTour => question(
                 t!("welcome.tour.offer").into_owned(),
+                false,
                 [t!("presence.yes"), t!("presence.no")],
                 |session, is_wanted, cx| {
                     if is_wanted {
@@ -74,12 +76,14 @@ impl Workspace {
             ),
             PresenceLine::WasItHeard => question(
                 t!("presence.heard").into_owned(),
+                false,
                 [t!("presence.yes"), t!("presence.no_help")],
                 Session::confirm_alerts,
                 cx,
             ),
             PresenceLine::KeepWatching => question(
                 t!("presence.keep_watching").into_owned(),
+                false,
                 [t!("presence.yes"), t!("presence.no")],
                 Session::answer_keep_watching,
                 cx,
@@ -90,6 +94,7 @@ impl Workspace {
                     host = session.update_host().unwrap_or_default()
                 )
                 .into_owned(),
+                false,
                 [t!("presence.yes"), t!("presence.no")],
                 Session::set_daily_updates,
                 cx,
@@ -237,14 +242,21 @@ fn closing_sheet<const BUTTONS: usize>(
 
 fn question(
     text: String,
+    is_on_desk: bool,
     [yes, no]: [impl Into<gpui::SharedString>; 2],
     answer: fn(&mut Session, bool, &mut Context<Session>),
     cx: &Context<Workspace>,
 ) -> AnyElement {
     let palette = Palette::of(cx);
+    let ink = if is_on_desk {
+        palette.desk_text
+    } else {
+        palette.ink
+    };
     let button = |id: &'static str, label: gpui::SharedString, is_yes: bool| {
         Button::new(id, label)
             .small()
+            .when(is_on_desk, Button::on_desk)
             .on_click(cx.listener(move |this, _, _, cx| {
                 this.update(cx, |session, cx| answer(session, is_yes, cx));
             }))
@@ -257,9 +269,14 @@ fn question(
         .flex_none()
         .items_center()
         .gap(dp(8.))
-        .border_t_1()
-        .border_color(palette.border)
-        .child(icon(IconName::Info, dp(16.), palette.ink))
+        .map(|it| {
+            if is_on_desk {
+                it.text_color(palette.desk_text)
+            } else {
+                it.border_t_1().border_color(palette.border)
+            }
+        })
+        .child(icon(IconName::Info, dp(16.), ink))
         .child(div().flex_1().min_w_0().child(text))
         .child(button("answer-yes", yes.into(), true))
         .child(button("answer-no", no.into(), false))

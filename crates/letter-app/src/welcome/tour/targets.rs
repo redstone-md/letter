@@ -61,5 +61,9 @@ pub fn target(target: Target, cx: &App) -> Option<impl IntoElement> {
 
 /// The same around something that takes no children.
 pub fn marked(which: Target, element: impl IntoElement, cx: &App) -> Div {
-    div().relative().child(element).children(target(which, cx))
+    div()
+        .debug_selector(|| format!("tour {which:?}"))
+        .relative()
+        .child(element)
+        .children(target(which, cx))
 }

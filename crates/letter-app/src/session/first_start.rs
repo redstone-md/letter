@@ -48,7 +48,11 @@ impl Session {
 
     /// Whether the first look is on screen, and no mail over it.
     pub fn shows_first_look(&self) -> bool {
-        self.ground == Page::Now && self.shows_attention() && self.first_look().is_some()
+        self.ground == Page::Now
+            && self.shows_attention()
+            // Without a mailbox there is a page that helps to connect one.
+            && !self.accounts.is_empty()
+            && self.first_look().is_some()
     }
 
     /// What the board measures old mail against. An undecided first look keeps

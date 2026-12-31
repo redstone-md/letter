@@ -223,6 +223,7 @@ welcome:
     step: "%{step} of %{steps}"
     leave: "End the tour"
     back: "Back to the tour"
+    opening: "The example opens in a window of its own"
     failed: "The example does not start. Try again from %{keys}."
     sample: "Example: all mail here is invented"
     row:

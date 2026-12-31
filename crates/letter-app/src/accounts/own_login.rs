@@ -92,10 +92,15 @@ mod tests {
     use std::sync::Arc;
 
     use gpui::{Entity, TestAppContext};
+    use letter_mail::FailureKind;
     use letter_settings::Settings;
 
     use super::*;
-    use crate::{app::services::Services, session::Session, shared::ui::TextField};
+    use crate::{
+        app::services::Services,
+        session::{Refusal, Session},
+        shared::ui::TextField,
+    };
 
     fn write(field: &Entity<TextField>, text: &str, cx: &mut Context<AccountForm>) {
         field.update(cx, |field, cx| field.set_text(text, cx));
@@ -167,5 +172,36 @@ mod tests {
                 assert_ne!(t!(key), key, "no text");
             }
         }
+    }
+
+    #[gpui::test]
+    fn a_refusal_keeps_what_was_typed(cx: &mut TestAppContext) {
+        cx.executor().allow_parking();
+        let home = tempfile::tempdir().expect("a folder");
+        let services = Services::in_home(home.path()).expect("services");
+        let session = cx.new(|cx| Session::new(Arc::new(services), Settings::default(), cx));
+        let form = cx.new(|cx| AccountForm::new(session, cx));
+        form.update(cx, |form, cx| {
+            form.set_card(true, cx);
+            write(&form.address, "ann@icloud.com", cx);
+            write(&form.password, "not-this-one", cx);
+            let id = form.account(cx).expect("an account").id;
+            let refusal = Refusal {
+                is_login: true,
+                kind: Some(FailureKind::PasswordRefused),
+                ..Refusal::of_entry("no")
+            };
+            form.settle(id, Err(refusal), cx);
+            assert_eq!(form.address.read(cx).text(), "ann@icloud.com");
+            assert_eq!(form.password.read(cx).text(), "not-this-one");
+            let standing = form.standing(cx);
+            assert!(standing.refusal.is_some_and(|it| it.is_login));
+            let guide = standing.provider.and_then(|it| it.guide);
+            let checks = guide.expect("what to check at iCloud").checks;
+            assert!(
+                checks.iter().all(|key| key.contains("icloud")),
+                "{checks:?}"
+            );
+        });
     }
 }
