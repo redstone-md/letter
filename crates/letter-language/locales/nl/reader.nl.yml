@@ -118,6 +118,13 @@ letter:
   save_as: "Opslaan als…"
   save_files: "Bestanden opslaan…"
   show_original: "Origineel tonen"
+  lost_letters: "Het programma van de afzender is letters kwijtgeraakt."
+  arrived_so: "Het bericht is zo aangekomen."
+  filled_in:
+    one: "Letter heeft één woord aangevuld."
+    other: "Letter heeft %{count} woorden aangevuld."
+  fill_in: "Woorden aanvullen"
+  translation_unsure: "De vertaling kan onjuist zijn."
 fold:
   quoted:
     one: "Geciteerde tekst, %{count} regel"

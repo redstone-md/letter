@@ -118,6 +118,13 @@ letter:
   save_as: "Spara som…"
   save_files: "Spara filerna…"
   show_original: "Visa originalet"
+  lost_letters: "Avsändarens program har tappat bokstäver."
+  arrived_so: "Meddelandet kom så här."
+  filled_in:
+    one: "Letter har fyllt i ett ord."
+    other: "Letter har fyllt i %{count} ord."
+  fill_in: "Fyll i orden"
+  translation_unsure: "Översättningen kan vara fel."
 fold:
   quoted:
     one: "Citerad text, %{count} rad"

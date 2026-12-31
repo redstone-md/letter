@@ -118,6 +118,13 @@ letter:
   save_as: "Farklı kaydet…"
   save_files: "Dosyaları kaydet…"
   show_original: "Özgün iletiyi göster"
+  lost_letters: "Gönderenin programı harfleri kaybetmiş."
+  arrived_so: "İleti böyle geldi."
+  filled_in:
+    one: "Letter bir sözcüğü tamamladı."
+    other: "Letter %{count} sözcüğü tamamladı."
+  fill_in: "Sözcükleri tamamla"
+  translation_unsure: "Çeviri yanlış olabilir."
 fold:
   quoted:
     one: "Alıntılanan metin, %{count} satır"

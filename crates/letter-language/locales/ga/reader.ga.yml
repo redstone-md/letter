@@ -124,6 +124,16 @@ letter:
   save_as: "Sábháil mar…"
   save_files: "Sábháil na comhaid…"
   show_original: "Taispeáin an bunleagan"
+  lost_letters: "Chaill ríomhchlár an tseoltóra litreacha."
+  arrived_so: "Is mar seo a tháinig an teachtaireacht."
+  filled_in:
+    one: "Líon Letter isteach focal amháin."
+    two: "Líon Letter isteach dhá fhocal."
+    few: "Líon Letter isteach %{count} fhocal."
+    many: "Líon Letter isteach %{count} bhfocal."
+    other: "Líon Letter isteach %{count} focal."
+  fill_in: "Líon isteach na focail"
+  translation_unsure: "D’fhéadfadh an t-aistriúchán a bheith mícheart."
 fold:
   quoted:
     one: "Téacs athluaite, %{count} líne"

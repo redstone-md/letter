@@ -124,6 +124,16 @@ letter:
   save_as: "Issejvja bħala…"
   save_files: "Issejvja l-fajls…"
   show_original: "Uri l-oriġinal"
+  lost_letters: "Il-programm tal-mittent tilef xi ittri."
+  arrived_so: "Il-messaġġ wasal hekk."
+  filled_in:
+    one: "Letter imla kelma waħda."
+    two: "Letter imla żewġ kelmiet."
+    few: "Letter imla %{count} kelmiet."
+    many: "Letter imla %{count}-il kelma."
+    other: "Letter imla %{count} kelma."
+  fill_in: "Imla l-kliem"
+  translation_unsure: "It-traduzzjoni tista’ tkun ħażina."
 fold:
   quoted:
     one: "Test ikkwotat, linja waħda"

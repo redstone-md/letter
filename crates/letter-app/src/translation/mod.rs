@@ -16,6 +16,7 @@ mod work;
 use gpui::{AnyView, App, Context, Div, Entity, actions, prelude::*};
 use letter_mail::MessageId;
 
+pub use languages::hear;
 pub use line::translation_line;
 pub use service::{Translation, is_helper};
 pub use state::Translations;

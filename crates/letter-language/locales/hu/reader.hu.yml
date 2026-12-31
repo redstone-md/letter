@@ -118,6 +118,13 @@ letter:
   save_as: "Mentés másként…"
   save_files: "Fájlok mentése…"
   show_original: "Eredeti megjelenítése"
+  lost_letters: "A feladó programja betűket veszített el."
+  arrived_so: "Az üzenet így érkezett."
+  filled_in:
+    one: "A Letter egy szót egészített ki."
+    other: "A Letter %{count} szót egészített ki."
+  fill_in: "Szavak kiegészítése"
+  translation_unsure: "A fordítás hibás lehet."
 fold:
   quoted:
     one: "Idézett szöveg, %{count} sor"

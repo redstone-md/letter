@@ -120,6 +120,14 @@ letter:
   save_as: "Zapisz jako…"
   save_files: "Zapisz pliki…"
   show_original: "Pokaż oryginał"
+  lost_letters: "Program nadawcy zgubił litery."
+  arrived_so: "Wiadomość przyszła w tej postaci."
+  filled_in:
+    one: "Letter uzupełnił jedno słowo."
+    few: "Letter uzupełnił %{count} słowa."
+    many: "Letter uzupełnił %{count} słów."
+  fill_in: "Uzupełnij słowa"
+  translation_unsure: "Tłumaczenie może być błędne."
 fold:
   quoted:
     one: "Cytat, %{count} wiersz"

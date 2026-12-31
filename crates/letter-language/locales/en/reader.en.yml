@@ -118,6 +118,13 @@ letter:
   save_as: "Save as…"
   save_files: "Save the files…"
   show_original: "Show original"
+  lost_letters: "The sender's program lost letters."
+  arrived_so: "The message arrived like this."
+  filled_in:
+    one: "Letter filled in one word."
+    other: "Letter filled in %{count} words."
+  fill_in: "Fill in the words"
+  translation_unsure: "The translation may be wrong."
 fold:
   quoted:
     one: "Quoted text, %{count} line"

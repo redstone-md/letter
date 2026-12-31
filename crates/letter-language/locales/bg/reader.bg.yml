@@ -118,6 +118,13 @@ letter:
   save_as: "Запазване като…"
   save_files: "Запазване на файловете…"
   show_original: "Показване на оригинала"
+  lost_letters: "Програмата на подателя е загубила букви."
+  arrived_so: "Писмото пристигна така."
+  filled_in:
+    one: "Letter възстанови една дума."
+    other: "Letter възстанови %{count} думи."
+  fill_in: "Възстановяване на думите"
+  translation_unsure: "Преводът може да е грешен."
 fold:
   quoted:
     one: "Цитиран текст, %{count} ред"

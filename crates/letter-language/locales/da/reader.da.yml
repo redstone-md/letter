@@ -118,6 +118,13 @@ letter:
   save_as: "Gem som…"
   save_files: "Gem filerne…"
   show_original: "Vis originalen"
+  lost_letters: "Afsenderens program har mistet bogstaver."
+  arrived_so: "Mailen ankom sådan."
+  filled_in:
+    one: "Letter har udfyldt ét ord."
+    other: "Letter har udfyldt %{count} ord."
+  fill_in: "Udfyld ordene"
+  translation_unsure: "Oversættelsen kan være forkert."
 fold:
   quoted:
     one: "Citeret tekst, %{count} linje"

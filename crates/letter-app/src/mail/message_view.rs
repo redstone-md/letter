@@ -1,6 +1,9 @@
+use std::rc::Rc;
+
 use gpui::{AnyElement, ClipboardItem, Context, Div, FontWeight, Window, div, prelude::*};
 use letter_attention::MailKind;
-use letter_core::{Alternative, AlternativeKind, TextPart};
+use letter_core::{Alternative, AlternativeKind, Section, TextPart};
+use letter_language::Mended;
 use letter_mail::{Message, ReplyText};
 use rust_i18n::t;
 
@@ -145,10 +148,15 @@ impl Reader {
         }
         let text = div().pt(dp(16.)).max_w(dp(TEXT));
         let original = self.letter_of(message.id).and_then(shown_text);
-        if let Some(shown) = self.translated_text(message.id).or(original).cloned() {
+        if let Some(mut shown) = self.translated_text(message.id).or(original).cloned() {
+            let mut signs = self.signs_of(message.id, &shown, cx);
+            let is_original = self.translated_text(message.id).is_none();
+            if is_original && let Some(mended) = self.mended(message.id, &shown.text, cx) {
+                signs = Rc::new(signs.moved(|range| mended.range(range)));
+                shown = with_words(&shown, &mended);
+            }
             let part = TextPart::from(shown.kind);
             let marks = self.marks_unless_translated(message.id, part, &shown.text, cx);
-            let signs = self.signs_of(message.id, &shown, cx);
             let missing = signs.missing(&t!("letter.links_of_design"));
             let missing = missing.map(|(words, signs)| {
                 let id = format!("missing-{}", message.id.0).into();
@@ -176,7 +184,8 @@ impl Reader {
             .map(|person| person.display_name())
             .collect::<Vec<_>>()
             .join(", ");
-        let body = message.body.clone();
+        let mended = self.mended(message.id, &message.body, cx);
+        let body = mended.map_or_else(|| message.body.clone(), |mended| mended.text.clone());
         let names = div()
             .flex_1()
             .min_w_0()
@@ -265,6 +274,20 @@ impl Reader {
             .bg(palette.raised)
             .child(icon(symbol, dp(16.), palette.ink))
             .into_any_element()
+    }
+}
+
+/// A text with the letters that were put back.
+fn with_words(text: &Alternative, mended: &Mended) -> Alternative {
+    let sections = text.sections.iter().map(|section| Section {
+        kind: section.kind,
+        start: mended.place(section.start),
+        end: mended.place(section.end),
+    });
+    Alternative {
+        sections: sections.collect(),
+        text: mended.text.clone(),
+        ..text.clone()
     }
 }
 

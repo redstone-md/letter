@@ -12,9 +12,8 @@ use crate::{
     attention::TextLink,
     session::Session,
     shared::{
-        palette::Palette,
         size::size,
-        ui::{IconName, TypeScale, dp, icon},
+        ui::{IconName, TypeScale, dp, quiet_line},
     },
 };
 
@@ -116,27 +115,7 @@ impl Line<'_> {
         links: impl IntoIterator<Item = TextLink>,
         cx: &App,
     ) -> Div {
-        let palette = Palette::of(cx);
-        let icon = icon(IconName::Languages, dp(16.), palette.muted);
-        let words = div()
-            .flex_1()
-            .min_w_0()
-            .min_h(dp(28.))
-            .flex()
-            .flex_wrap()
-            .items_center()
-            .gap_x(dp(16.))
-            .child(div().max_w_full().child(words.into()))
-            .children(links);
-        // Beside the first line, when there are several.
-        let icon = div()
-            .h(dp(28.))
-            .flex()
-            .flex_none()
-            .items_center()
-            .child(icon);
-        let line = div().flex().gap(dp(8.)).child(icon).child(words);
-        div().type_body().text_color(palette.muted).child(line)
+        quiet_line(IconName::Languages, words, links, cx)
     }
 
     fn offer(&self, language: &str, cx: &App) -> Div {

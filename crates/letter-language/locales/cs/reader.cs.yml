@@ -120,6 +120,14 @@ letter:
   save_as: "Uložit jako…"
   save_files: "Uložit soubory…"
   show_original: "Zobrazit originál"
+  lost_letters: "Program odesílatele ztratil písmena."
+  arrived_so: "Zpráva takto přišla."
+  filled_in:
+    one: "Letter doplnil jedno slovo."
+    few: "Letter doplnil %{count} slova."
+    other: "Letter doplnil %{count} slov."
+  fill_in: "Doplnit slova"
+  translation_unsure: "Překlad může být chybný."
 fold:
   quoted:
     one: "Citovaný text, %{count} řádek"

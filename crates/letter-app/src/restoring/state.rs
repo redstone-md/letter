@@ -1,0 +1,82 @@
+use std::{collections::HashMap, sync::Arc};
+
+use letter_language::{LostLetters, Mended, Vocabulary};
+use letter_mail::MessageId;
+
+/// `Session::area::<Restorations>`. In memory only, like a translation.
+#[derive(Default)]
+pub struct Restorations {
+    /// Mail that was looked at, with the length of its text then.
+    pub(super) seen: HashMap<MessageId, Seen>,
+    pub(super) words: HashMap<String, Arc<Vocabulary>>,
+    /// Grows whenever a view may have to show something else.
+    pub revision: u64,
+}
+
+pub(super) struct Seen {
+    pub length: usize,
+    pub state: State,
+}
+
+pub(super) enum State {
+    Looking,
+    Intact,
+    Damaged(Damage),
+}
+
+/// What is known of a mail that lacks letters.
+#[derive(Default)]
+pub struct Damage {
+    /// The rest of the letters and known words, once both are there. `None`
+    /// also for a language whose words Letter does not put back.
+    pub(super) known: Option<(LostLetters, Arc<Vocabulary>)>,
+    /// Its texts with their words, by the text that came.
+    pub(super) mended: HashMap<String, Arc<Mended>>,
+    /// Words that were put back.
+    pub(super) count: usize,
+    /// Words are still being looked for.
+    pub(super) is_looking: bool,
+    /// The user wants to see what came.
+    pub(super) is_as_sent: bool,
+}
+
+impl Restorations {
+    pub fn damage(&self, message: MessageId) -> Option<&Damage> {
+        match &self.seen.get(&message)?.state {
+            State::Damaged(damage) => Some(damage),
+            State::Looking | State::Intact => None,
+        }
+    }
+
+    /// Whether more may be known in a moment.
+    pub fn is_looking(&self, message: MessageId) -> bool {
+        self.seen
+            .get(&message)
+            .is_some_and(|seen| match &seen.state {
+                State::Looking => true,
+                State::Intact => false,
+                State::Damaged(damage) => damage.is_looking,
+            })
+    }
+
+    /// A text of a mail with the words that were put back, when they are to
+    /// be shown now and differ from it.
+    pub fn mended(&self, message: MessageId, text: &str) -> Option<Arc<Mended>> {
+        let damage = self.damage(message)?;
+        if damage.is_as_sent || damage.count == 0 {
+            return None;
+        }
+        let mended = damage.mended.get(text).cloned().or_else(|| {
+            let (letters, words) = damage.known.as_ref()?;
+            Some(Arc::new(letters.restore(text, words)))
+        });
+        mended.filter(|mended| mended.count() > 0)
+    }
+
+    /// The best that can be made of a text for a translator, who cannot do
+    /// anything with half a word. Nobody may see it.
+    pub fn for_translator(&self, message: MessageId, text: &str) -> Option<Mended> {
+        let (letters, words) = self.damage(message)?.known.as_ref()?;
+        Some(letters.guess(text, words))
+    }
+}

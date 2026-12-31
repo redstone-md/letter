@@ -118,6 +118,13 @@ letter:
   save_as: "Guardar como…"
   save_files: "Guardar los archivos…"
   show_original: "Mostrar el original"
+  lost_letters: "El programa del remitente perdió letras."
+  arrived_so: "El mensaje llegó así."
+  filled_in:
+    one: "Letter ha completado una palabra."
+    other: "Letter ha completado %{count} palabras."
+  fill_in: "Completar las palabras"
+  translation_unsure: "La traducción puede ser incorrecta."
 fold:
   quoted:
     one: "Texto citado, %{count} línea"

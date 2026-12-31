@@ -122,6 +122,15 @@ letter:
   save_as: "Shrani kot …"
   save_files: "Shrani datoteke …"
   show_original: "Pokaži izvirnik"
+  lost_letters: "Program pošiljatelja je izgubil črke."
+  arrived_so: "Sporočilo je prispelo takšno."
+  filled_in:
+    one: "Letter je dopolnil %{count} besedo."
+    two: "Letter je dopolnil %{count} besedi."
+    few: "Letter je dopolnil %{count} besede."
+    other: "Letter je dopolnil %{count} besed."
+  fill_in: "Dopolni besede"
+  translation_unsure: "Prevod je lahko napačen."
 fold:
   quoted:
     one: "Navedeno besedilo, %{count} vrstica"

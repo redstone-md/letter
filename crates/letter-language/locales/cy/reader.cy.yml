@@ -126,6 +126,17 @@ letter:
   save_as: "Cadw fel…"
   save_files: "Cadw’r ffeiliau…"
   show_original: "Dangos y gwreiddiol"
+  lost_letters: "Collodd rhaglen yr anfonwr lythrennau."
+  arrived_so: "Fel hyn y cyrhaeddodd y neges."
+  filled_in:
+    zero: "Ni lenwodd Letter yr un gair."
+    one: "Llenwodd Letter un gair."
+    two: "Llenwodd Letter ddau air."
+    few: "Llenwodd Letter %{count} gair."
+    many: "Llenwodd Letter %{count} gair."
+    other: "Llenwodd Letter %{count} gair."
+  fill_in: "Llenwi’r geiriau"
+  translation_unsure: "Gall y cyfieithiad fod yn anghywir."
 fold:
   quoted:
     zero: "Testun wedi’i ddyfynnu, %{count} llinell"

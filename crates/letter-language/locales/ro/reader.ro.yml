@@ -120,6 +120,14 @@ letter:
   save_as: "Salvează ca…"
   save_files: "Salvează fișierele…"
   show_original: "Arată originalul"
+  lost_letters: "Programul expeditorului a pierdut litere."
+  arrived_so: "Mesajul a sosit așa."
+  filled_in:
+    one: "Letter a completat un cuvânt."
+    few: "Letter a completat %{count} cuvinte."
+    other: "Letter a completat %{count} de cuvinte."
+  fill_in: "Completează cuvintele"
+  translation_unsure: "Traducerea poate fi greșită."
 fold:
   quoted:
     one: "Text citat, %{count} rând"

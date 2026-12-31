@@ -118,6 +118,13 @@ letter:
   save_as: "Lagre som…"
   save_files: "Lagre filene…"
   show_original: "Vis originalen"
+  lost_letters: "Avsenderens program har mistet bokstaver."
+  arrived_so: "Meldingen kom slik."
+  filled_in:
+    one: "Letter har fylt ut ett ord."
+    other: "Letter har fylt ut %{count} ord."
+  fill_in: "Fyll ut ordene"
+  translation_unsure: "Oversettelsen kan være feil."
 fold:
   quoted:
     one: "Sitert tekst, %{count} linje"

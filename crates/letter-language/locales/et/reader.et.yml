@@ -118,6 +118,13 @@ letter:
   save_as: "Salvesta kui…"
   save_files: "Salvesta failid…"
   show_original: "Näita algset kirja"
+  lost_letters: "Saatja programm kaotas tähti."
+  arrived_so: "Kiri saabus sellisena."
+  filled_in:
+    one: "Letter täiendas ühte sõna."
+    other: "Letter täiendas %{count} sõna."
+  fill_in: "Täienda sõnu"
+  translation_unsure: "Tõlge võib olla vale."
 fold:
   quoted:
     one: "Tsiteeritud tekst, %{count} rida"

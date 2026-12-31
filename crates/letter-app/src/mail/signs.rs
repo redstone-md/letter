@@ -90,6 +90,18 @@ impl Signs {
         (!self.missing.is_empty()).then_some((text, signs))
     }
 
+    /// The same in a text whose words have moved.
+    pub fn moved(&self, to: impl Fn(&Range<usize>) -> Range<usize>) -> Self {
+        let links = self.links.iter();
+        Self {
+            headings: self.headings.iter().map(&to).collect(),
+            links: links
+                .map(|(range, address)| (to(range), address.clone()))
+                .collect(),
+            missing: self.missing.clone(),
+        }
+    }
+
     /// Those that stand in a part of the text, counted from its beginning.
     pub fn within(&self, part: &Range<usize>) -> Self {
         let inside = |range: &Range<usize>| {

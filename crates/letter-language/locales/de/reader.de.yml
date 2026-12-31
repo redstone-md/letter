@@ -118,6 +118,13 @@ letter:
   save_as: "Speichern unter …"
   save_files: "Dateien speichern …"
   show_original: "Original anzeigen"
+  lost_letters: "Das Programm des Absenders hat Buchstaben verloren."
+  arrived_so: "Die Nachricht kam so an."
+  filled_in:
+    one: "Letter hat ein Wort ergänzt."
+    other: "Letter hat %{count} Wörter ergänzt."
+  fill_in: "Wörter ergänzen"
+  translation_unsure: "Die Übersetzung kann falsch sein."
 fold:
   quoted:
     one: "Zitierter Text, %{count} Zeile"

@@ -6,6 +6,7 @@ use letter_mail::{Message, MessageId, ReplyText};
 use crate::{
     attention::Decision,
     mail::received_files,
+    restoring::{Restorations, lost_letters_line},
     session::Session,
     shared::{
         dates::DateLabel,
@@ -64,7 +65,11 @@ pub(super) fn bubble(
     let translations = state.area::<Translations>();
     let in_place = |text: String| match translations {
         Some(all) if all.shown(message.id).is_some() => text_in(all, message.id, &text),
-        _ => text,
+        _ => {
+            let restorations = state.area::<Restorations>();
+            let mended = restorations.and_then(|all| all.mended(message.id, &text));
+            mended.map_or(text, |mended| mended.text.clone())
+        }
     };
     // An offer below each bubble would be a wall of them.
     let is_begun = translations.is_some_and(|all| all.mails.contains_key(&message.id));
@@ -102,6 +107,7 @@ pub(super) fn bubble(
             this.child(linked_text(("bubble", index), in_place(text), cx))
         })
         .children(received_files(message, session, open, cx))
+        .children(lost_letters_line(message, session, cx))
         .children(translation)
         .children(case_line(message, session, cx))
         .child(
