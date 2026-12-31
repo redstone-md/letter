@@ -91,6 +91,9 @@ jobs:
       PACKAGE: ${{ matrix.package }}
       VERSION: ${{ needs.plan.outputs.version }}
       MACOSX_DEPLOYMENT_TARGET: "12.0"
+      # How Letter is known to Google. Without them only the app password is offered.
+      LETTER_GOOGLE_CLIENT_ID: ${{ vars.LETTER_GOOGLE_CLIENT_ID }}
+      LETTER_GOOGLE_CLIENT_SECRET: ${{ secrets.LETTER_GOOGLE_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -109,34 +112,7 @@ jobs:
       - name: Build
         run: cargo build --release --locked -p letter-app
       - name: Look at what the programs need
-        run: |
-          mkdir dist
-          cd target/release
-          case $RUNNER_OS in
-            Windows)
-              for program in letter.exe letter-cli.exe; do
-                needed=$("/c/Program Files/LLVM/bin/llvm-objdump.exe" -p "$program" | grep 'DLL Name')
-                echo "$program" && echo "$needed"
-                if grep -iE 'vcruntime|msvcp|api-ms-win-crt' <<<"$needed"; then
-                  echo "::error::$program needs the runtime of Visual C++"
-                  exit 1
-                fi
-              done
-              # Without the manifest of GPUI the window is blurred or does not open.
-              grep -qaF PerMonitorV2 letter.exe || { echo "::error::no manifest"; exit 1; }
-              ;;
-            macOS)
-              otool -L letter letter-cli
-              if otool -L letter letter-cli | grep '^[[:space:]]' | grep -vE '^[[:space:]]+(/usr/lib|/System)/'; then
-                echo "::error::a library is not part of macOS"
-                exit 1
-              fi
-              ;;
-            Linux)
-              ldd letter
-              echo "glibc: $(objdump -T letter letter-cli | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -1)"
-              ;;
-          esac
+        run: mkdir dist && packaging/needs.sh target/release
       - name: Pack for Windows
         if: runner.os == 'Windows'
         run: |

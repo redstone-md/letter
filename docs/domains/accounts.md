@@ -129,6 +129,10 @@ Enter them on the account page, or build them in for everyone:
 LETTER_MICROSOFT_CLIENT_ID=<id> LETTER_GOOGLE_CLIENT_ID=<id> LETTER_GOOGLE_CLIENT_SECRET=<secret> cargo build --release
 ```
 
+The [release workflow](../releasing.md) takes them for Google from the settings of the repository, **Secrets and
+variables**, **Actions**: the variable `LETTER_GOOGLE_CLIENT_ID` and the secret
+`LETTER_GOOGLE_CLIENT_SECRET`. Without them Letter offers the app password only.
+
 ## Import
 
 | Client | Read from | Imported | Passwords |
