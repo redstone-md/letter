@@ -143,7 +143,7 @@ impl Session {
         for task in self.sync_tasks.accounts.values() {
             task.wake.wake();
         }
-        self.show_all_new(cx);
+        self.reload(cx);
     }
 
     /// Asks the worker of one account to synchronise now.

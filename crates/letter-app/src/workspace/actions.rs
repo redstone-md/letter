@@ -88,7 +88,7 @@ impl Workspace {
             .on_action(|_: &CancelGo, _, _| {});
         let root = Self::pages(root, cx);
         let root = Self::decisions(root, cx);
-        let root = Self::on::<Synchronize>(root, Session::synchronize, cx);
+        let root = Self::on::<Synchronize>(root, Session::ask_for_mail, cx);
         let root = Self::on::<ToggleSidebar>(root, Session::toggle_sidebar, cx);
         let root = Self::on::<Search>(root, Session::search_here, cx);
         let root = Self::on::<Undo>(root, Session::undo, cx);

@@ -191,6 +191,7 @@ fn mail_that_waited_is_listed_when_the_settings_are_left(cx: &mut TestAppContext
     });
     settle(&session, cx);
     session.update(cx, |session, cx| {
+        session.synchronize(cx);
         assert_eq!(session.unlisted(), 1);
         session.show(Page::Settings, cx);
         session.show_home(cx);

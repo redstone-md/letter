@@ -49,14 +49,14 @@ impl Session {
     }
 
     /// Whoever asks for new mail wants to see what is here already.
-    pub(super) fn show_all_new(&mut self, cx: &mut Context<Self>) {
+    pub fn ask_for_mail(&mut self, cx: &mut Context<Self>) {
+        self.synchronize(cx);
         if self.page.is_attention() && self.unshown() > 0 {
             self.lay_rows(cx);
         }
         if self.shows_mail() && self.unlisted() > 0 {
-            return self.list_new(cx);
+            self.list_new(cx);
         }
-        self.reload(cx);
     }
 
     /// The page of the lists was opened. What waited is shown now, and the rows
