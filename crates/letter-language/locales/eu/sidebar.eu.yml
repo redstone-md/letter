@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Gehitu postontzia"
+  settings: "Ezarpenak"
+  sync: "Eguneratu posta"
+sidebar:
+  fold: "Tolestu alboko barra"
+  syncing:
+    one: "Kontu bat egiaztatzen"
+    other: "%{count} kontu egiaztatzen"
+window:
+  minimize: "Minimizatu"
+  maximize: "Maximizatu"
+  close: "Itxi"
+tree:
+  all: "Kontu guztiak"
+  no_sign_in: "saiorik gabe"
+  not_read: "irakurri gabe"
+safety:
+  more_cases:
+    one: "eta beste kasu bat"
+    other: "eta beste %{count} kasu"
+  not_read_since: "%{account} ez da irakurri data honetatik: %{since}"
+  never_read: "%{account} ez da oraindik irakurri"
+  never_read_because: "%{account} ez da irakurri: %{reason}"
+  none_read: "Ez da konturik irakurtzen: %{reason}"
+  mailboxes_not_read:
+    one: "Kontu bat ez da irakurtzen"
+    other: "%{count} kontu ez dira irakurtzen"
+status:
+  no_accounts: "Oraindik ez dago konturik"
+  all_read:
+    one: "Kontu bat irakurrita"
+    other: "%{count} kontu irakurrita"
+  some_read: "%{read}/%{total} irakurrita"
+  few_read: "%{read}/%{total} kontu irakurrita"
+  of_mailboxes:
+    one: "kontu bat"
+    other: "%{count} kontu"
+  ago: "duela %{time}"
+  just_now: "oraintxe"
+  oldest: "egiaztapen zaharrena: duela %{time}"
+  reading_old: "Posta zaharra kargatzen"
+  judging: "Atalak eguneratzen"
+  oldest_short: "irakurrita duela %{time}"
+  missing:
+    one: "mezu bat falta da"
+    other: "%{count} mezu falta dira"
+due:
+  none: "datarik gabe"
+  unsure: "data zalantzan"
+  this_day: "gaur"
+  passed: "%{time} berandu"
+  minutes:
+    one: "%{count} min"
+    other: "%{count} min"
+  hours:
+    one: "%{count} h"
+    other: "%{count} h"
+  days:
+    one: "%{count} egun"
+    other: "%{count} egun"
+  today: "Gaur, %{date}"
+  yesterday: "Atzo, %{date}"
+  at_today: "gaur, %{time}"
+  at_tomorrow: "bihar, %{time}"
+  said: "duela %{time}"
+  year: "%{year}"
+moved:
+  inbox: "Sarrera-ontzira mugituta"
+  archive: "Artxibatuta"
+  spam: "Zabor-postara mugituta"
+  trash: "Zakarrontzira mugituta"

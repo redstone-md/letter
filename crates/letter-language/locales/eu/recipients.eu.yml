@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Kendu %{name}"
+  broken: "Hau ez da helbide bat"
+  more_later: "Jende gehiago agertuko da posta zaharra irakurri ahala."
+  name: "Izena"
+  rename: "Gorde izena"
+  renamed: "%{address} helbidearen izen berria: %{name}"
+  as_before: "Helbide-liburua lehen bezala dago"
+  same_as: "Pertsona bera da…"
+  merged: "%{name} eta %{other} pertsona bera dira"
+  separate: "Bereizi"
+  separated: "%{address} berriro pertsona bereizi bat da"
+  forget: "Ez proposatu gehiago"
+  forgotten: "%{address} ez da gehiago proposatuko"
+  take_out: "Kendu mezutik"
+  new: "Inoiz ez duzu helbide honetara idatzi"

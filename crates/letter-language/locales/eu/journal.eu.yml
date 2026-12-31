@@ -1,0 +1,97 @@
+_version: 1
+journal:
+  title: "Historia"
+  terms: "egunkaria erregistroa desegin zer gertatu den"
+  hint: "Zer egin den, nork eta zergatik. 30 egunez dena desegin daiteke, eta urtebetez irakur daiteke."
+  open: "Ireki historia"
+  reading: "Historia irakurtzen…"
+  failed: "Ezin izan da historia irakurri"
+  again: "Irakurri berriro"
+  empty: "Ez da ezer gertatu denbora horretan"
+  cut: "Denbora horretako ekintza zaharrenak ez dira erakusten. Aukeratu tarte laburrago bat."
+  period:
+    today: "Gaur"
+    week: "7 egun"
+    month: "30 egun"
+    year: "Urtea"
+  by:
+    all: "Denek"
+    you: "Zuk"
+    letter: "Letterrek"
+    programs: "Programek"
+  received:
+    one: "%{count} jasota"
+    other: "%{count} jasota"
+  place:
+    needs_me:
+      one: "%{count} nire esku"
+      other: "%{count} nire esku"
+    unclear:
+      one: "%{count} argitzeke"
+      other: "%{count} argitzeke"
+    later:
+      one: "%{count} gerorako"
+      other: "%{count} gerorako"
+    quiet:
+      one: "%{count} isilduta"
+      other: "%{count} isilduta"
+    spam:
+      one: "%{count} zabor-postan"
+      other: "%{count} zabor-postan"
+    ordinary:
+      one: "gainerako %{count}"
+      other: "gainerako %{count}"
+  adds_up: "Kontuak ondo datoz, ez da mezurik falta"
+  missing:
+    one: "Mezu bat ez dago bere lekuan"
+    other: "%{count} mezu ez daude beren lekuan"
+  made_quiet: "Isilduak"
+  bulk: "buletinak eta eskaintzak"
+  no_reason: "arrazoirik gabe"
+  new_senders: "Buletin berriak"
+  senders:
+    one: "igorle bat"
+    other: "%{count} igorle"
+  spam: "Zabortzat hartuta"
+  found_in_spam: "Zabor-karpetan aurkituta"
+  read: "Programa batek irakurrita"
+  keys_locked: "ordenagailu honetako pasahitz-biltegia blokeatuta zegoen"
+  not_sent: "Bidali gabe"
+  sent_unclear: "Bidalita, berretsi gabe"
+  sent_again: "Saiakera berri baten ondoren bidalita"
+  acts:
+    one: "ekintza bat"
+    other: "%{count} ekintza"
+  decisions:
+    one: "erabaki bat"
+    other: "%{count} erabaki"
+  every_newsletter: "buletin guztiak"
+  gone: "Mezu hau ez dago jada hemen"
+  act:
+    done: "Eginda"
+    later: "Gerorako utzita"
+    needs_me: "Nire esku"
+    forward: "Beti aurrera ekarrita"
+    visible: "Bistan utzita"
+    quiet: "Isilduta"
+    spam: "Zabor gisa markatuta"
+    not_spam: "Ez da zaborra"
+    no_case: "Ez da kasu bat"
+    date: "Data berretsita"
+    pin: "Garrantzitsutzat markatuta"
+  reach:
+    text: "testu hau duten mezu guztietarako balio du"
+    sender: "igorle honentzat balio du"
+    organisation: "erakunde honentzat balio du"
+    newsletter: "buletin honentzat balio du"
+  outcome:
+    refused: "zerbitzariak ez du onartu"
+    refused_because: "zerbitzariak ez du onartu: %{reason}"
+    elsewhere: "bitartean beste nonbait aldatu da, aldaketa berriena geratuko da"
+    gone: "ez dago jada zerbitzarian"
+    ambiguous: "ezin izan da beste mezu batetik bereizi, eta ez da ukitu"
+  until: "Desegiteko epea: %{date}"
+  taken_back: "deseginda"
+  final: "ezin da desegin"
+  expired: "30 egun baino zaharragoa"
+  sent: "Bidalita"
