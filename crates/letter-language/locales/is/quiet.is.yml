@@ -1,0 +1,118 @@
+_version: 1
+quiet:
+  title:
+    like_this: "Þagga svona póst?"
+    newsletter: "Þagga þetta fréttabréf?"
+    every_newsletter: "Þagga öll fréttabréf?"
+    impossible: "Svona póstur helst sýnilegur"
+    agreed: "Þetta er þegar þaggað"
+    rare:
+      one: "Hefur sést %{count} sinni. Þagga héðan í frá nákvæmlega þennan texta?"
+      other: "Hefur sést %{count} sinnum. Þagga héðan í frá nákvæmlega þennan texta?"
+    reading: "Hafa þetta þaggað?"
+  last_90_days: "síðustu 90 dagar"
+  based_on:
+    one: "byggt á %{count} degi af pósti"
+    other: "byggt á %{count} dögum af pósti"
+  reading: "Prófa þetta á pósti síðustu 90 daga…"
+  reading_mail: "Les póstinn…"
+  no_text: "Hér er enginn texti."
+  failed: "Ekki tókst að búa til forskoðunina, engu var breytt. %{reason}"
+  gone: "Þessi póstur er ekki lengur hér."
+  back: "Aftur í póstinn"
+  of: "%{some} af %{all}"
+  start: "bilun hefst"
+  end: "bilun lýkur"
+  seen_only:
+    one: "sást aðeins %{count} sinni"
+    other: "sást aðeins %{count} sinnum"
+  along:
+    one: "%{count} fylgir þeim sem hakað er við"
+    other: "%{count} fylgja þeim sem hakað er við"
+  other_mail: "Annar póstur frá þessum sendanda"
+  sentences: "Verður að vera í öllum slíkum pósti"
+  may_differ: "Aðrar tölur, nöfn og dagsetningar mega vera í stað #"
+  missing_in: "vantaði í %{some} af %{all}"
+  may_be_missing: "má vanta"
+  stays:
+    one: "Helst sýnilegt, %{count} póstur"
+    other: "Helst sýnilegt, %{count} póstar"
+  why:
+    you_decided: "þú ákvaðst annað"
+    from_person: "frá einhverjum sem þú hefur skrifað"
+    raised: "þar er spurning, dagsetning eða krafa"
+    unknown_end: "Letter veit ekki hvaða póstur bindur enda á þetta. Þetta er sýnilegt þar til hann berst"
+    not_confirmed: "sendandi ekki staðfestur"
+    unclear_state: "segir frá bilun, en ekki skýrt hvaða bilun"
+    other_subject: "annað efni"
+    new_sentence: "í honum er ný setning"
+    missing_sentence: "setningu vantar"
+    new_part: "í honum er ný skrá, tengill eða mynd"
+    other_name: "annað nafn sendanda"
+    not_ticked:
+      one: "ekki hakað við hér fyrir ofan"
+      other: "ekki hakað við hér fyrir ofan"
+    needs_you:
+      one: "bíður þín"
+      other: "bíða þín"
+    not_only_to_read:
+      one: "ekki aðeins til að lesa"
+      other: "ekki aðeins til að lesa"
+    invitation:
+      one: "er fundarboð"
+      other: "eru fundarboð"
+    not_delivered:
+      one: "segir að póstur þinn hafi ekki komist til skila"
+      other: "segja að póstur þinn hafi ekki komist til skila"
+    answers_you:
+      one: "svarar pósti þínum"
+      other: "svara pósti þínum"
+    may_matter:
+      one: "gæti varðað þig"
+      other: "gætu varðað þig"
+    rare:
+      one: "barst of sjaldan til að vera öruggt"
+      other: "bárust of sjaldan til að vera öruggt"
+    not_read:
+      one: "Letter gat ekki lesið hann allan"
+      other: "Letter gat ekki lesið þá alla"
+    points_elsewhere:
+      one: "segir aðeins að eitthvað bíði annars staðar"
+      other: "segja aðeins að eitthvað bíði annars staðar"
+    not_loaded: "textinn er ekki kominn enn. Ákvörðunin nær til hans þegar hann kemur"
+  already:
+    one: "%{count} póstur frá þessum sendanda er þegar þaggaður."
+    other: "%{count} póstar frá þessum sendanda eru þegar þaggaðir."
+  forward:
+    title: "Kemur fram af sjálfu sér"
+    trouble: "ný setning eða setning sem vantar, spurning, dagsetning, skrá, bilun sem lýkur ekki í tæka tíð"
+    notice: "ný setning eða setning sem vantar, spurning, dagsetning, skrá"
+    newsletter: "krafa eða dagsetning sem varðar þig, sendandi sem er ekki staðfestur"
+  server: "Þjónn: ekkert breytist"
+  cancel: "Hætta við"
+  close: "Loka"
+  only_try: "Aðeins prófa í 7 daga"
+  counting: "Tel…"
+  tick_first: "Hakaðu við texta"
+  agree: "Þagga %{quiet}, halda %{kept}"
+  agree_all: "Þagga %{quiet}"
+  stop: "Hætta að þagga"
+  end_trial: "Ljúka prófun"
+  one_at_a_time: "Þöggun er ákveðin fyrir eina tegund pósts í einu. Hakaðu aðeins við eina"
+  agreed:
+    like_this: "Þú þaggaðir svona póst %{date}."
+    newsletter: "Þú þaggaðir þetta fréttabréf %{date}."
+    every_newsletter: "Þú þaggaðir öll fréttabréf %{date}."
+  bar:
+    no_longer: "Ekki lengur þaggað: %{who}"
+    quiet_again: "Aftur þaggað"
+    agreed: "Nú þaggað: svona póstur, líka eldri. Sendandi: %{who}"
+    newsletter: "Þaggað: allt frá sendandanum %{who}"
+    every_newsletter: "Þaggað: öll fréttabréf"
+    trial: "Til reynslu til %{date}. Allt helst sýnilegt"
+    stopped: "Aftur sýnilegt"
+    still_with_all: "Enn þaggað, ásamt öllum fréttabréfum"
+    trial_ended: "Prófuninni er lokið"
+  trying_on:
+    one: "Prófa á %{count} pósti síðustu 90 daga…"
+    other: "Prófa á %{count} póstum síðustu 90 daga…"

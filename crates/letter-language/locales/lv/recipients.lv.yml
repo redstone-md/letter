@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Noņemt %{name}"
+  broken: "Tā nav adrese"
+  more_later: "Lasot seno pastu, parādīsies vēl citi cilvēki."
+  name: "Vārds"
+  rename: "Saglabāt vārdu"
+  renamed: "%{address} tagad saucas %{name}"
+  as_before: "Adrešu grāmata ir tāda, kā bija"
+  same_as: "Tas pats cilvēks, kas…"
+  merged: "%{name} un %{other} ir viens cilvēks"
+  separate: "Atdalīt"
+  separated: "%{address} atkal ir atsevišķs cilvēks"
+  forget: "Vairs nepiedāvāt"
+  forgotten: "%{address} vairs netiek piedāvāta"
+  take_out: "Izņemt no vēstules"
+  new: "Uz šo adresi jūs nekad nerakstījāt"

@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Updaten"
+  daily: "All Dag no Update sichen"
+  daily_hint: "Eemol den Dag freet Letter bei %{host}, wéi eng Versioun déi neist ass. De Server gesäit d’Internetadress vun dësem Computer a soss näischt iwwer Iech."
+  now: "Dëst ass Letter %{version}"
+  checking: "%{host} gëtt gefrot…"
+  never_asked: "Zënter dem Start gouf nach net gefrot."
+  fault:
+    not_a_release: "Dat ass keng Versioun vu Letter. Näischt dovu gouf benotzt."
+    older: "De Server bitt eng méi al Versioun un ewéi virdrun. Si gouf refuséiert."
+    incomplete: "Den Download ass ofgebrach. Probéiert nach eng Kéier."
+    disk: "%{path} konnt net geschriwwe ginn."
+    server: "De Server fir d’Updaten huet net richteg geäntwert."
+    unreachable: "De Server fir d’Updaten ass net z’erreechen. Probéiert méi spéit nach eng Kéier."

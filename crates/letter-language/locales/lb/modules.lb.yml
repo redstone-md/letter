@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Adress vun enger API, déi mat OpenAI kompatibel ass"
+  description: "Resuméen an Entwërf fir Äntwerten. Benotzt e lokalen Ollama-Server, ausser Dir stellt en aneren an."
+  key: "API-Schlëssel, wann de Server ee brauch"
+  model: "Modell"
+  name: "KI-Assistent"
+  reply: "Äntwert virschreiwen"
+  save: "Späicheren"
+  saved: "KI-Astellunge gespäichert"
+  summarize: "Resuméieren"
+modules:
+  access: "Zougrëff: %{list}"
+  hint: "Kopéiert den Dossier vun engem Modul an den Dossier mat de Moduler, da steet en direkt hei. E Modul ass e Programm, dee mat Äre Benotzerrechter leeft. Schalt dofir just Moduler an, deenen Dir vertraut."
+  open_folder: "Dossier mat de Moduler opmaachen"
+  running: "Schafft…"
+  title: "Moduler"
+permission:
+  network: "Netzwierk"
+  read_body: "Text vun der oppener Noriicht"
+  read_headers: "Ofsender, Sujet an Datum"

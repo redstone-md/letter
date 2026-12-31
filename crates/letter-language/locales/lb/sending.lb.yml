@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Schécken"
+  undo: "Zäit fir zeréckzehuelen"
+  undo_hint: "Sou laang waart eng Noriicht no „Schécken“. Wann Dir Letter virdrun zoumaacht, bleift se hei, a beim nächste Start freet Letter no."
+  at_once: "Keng"
+  seconds: "%{count} s"
+  awaits: "Op eng Äntwert waarden, wann ech eppes froen"
+  awaits_hint: "Wann an enger Noriicht eng Fro steet, proposéiert Letter, se erëm ze weisen, wa keen äntwert. Dir kënnt dat bei all Noriicht änneren."
+  signs: "Ënnerschrëft ënner Äntwerten"
+  signs_hint: "Eng nei Noriicht huet ëmmer d’Ënnerschrëft vun hirer Adress."

@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Udazkeneko alearen maketa"
+    fair: "Arratsaldea inprimaketa-azokan"
+    place: "Estudioa, lehen solairua"
+    invitation: "Gonbidapena: %{title}"
+    called_off: "Bertan behera: %{title}"
+  cover:
+    subject: "Azala, hirugarren bertsioa"
+    body: "Kaixo, Mira:\n\nIzenburua gorago jarri dut eta itsasargiari arnasa pixka bat gehiago eman diot. Urdina karteleko bera da orain, beraz biak ederki geratuko dira apalean elkarren ondoan.\n\nBegiratuko diozu bizkarrari inprentara bidali baino lehen? Proba hemen dago: https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Larunbata"
+    body: "Trena 8:12an ateratzen da 4. nasatik. Bi txartelak nik dauzkat, ekarri termoa besterik ez."
+  review-1:
+    subject: "Udazkeneko aleari buruzko oharrak"
+    body: "Elkarrizketa indartsua da. Nik bigarren orriaren herena kenduko nuke eta ekaitzarekin hasiko nintzateke, hor pizten baita."
+  review-2:
+    subject: "Re: Udazkeneko aleari buruzko oharrak"
+    body: "Ados ekaitzarekin. Portuaren paragrafoa ere kentzen badugu, argazkiak orri osoa har dezake.\n\n> Nik bigarren orriaren herena kenduko nuke eta ekaitzarekin hasiko nintzateke"
+  review-3:
+    subject: "Re: Udazkeneko aleari buruzko oharrak"
+    body: "Bai, egin hori. Ostegunerako bidaliko didazu maketa berria? Ostiralean hegazkinean izango naiz."
+  news:
+    subject: "Urtarrila liburutegian"
+    button: "Ekitaldi guztiak"
+    body: "Arratsalde luzeak irakurtzeko eginak daude. Hona hemen urte berrirako prestatu duguna.\n\nItsasargiko zaindariaren egunerokoa\nTomas Lindek liburuko pasarteak irakurriko ditu eta galderei erantzungo die. Urtarrilak 16, 19:00, areto nagusia.\n\nMapak eskuz\nTailerra, inoiz gustura galdu den edonorentzat. Urtarrilak 21, 18:00, bigarren solairua.\n\nGaua liburutegian\nMantak, tea eta mamu-istorioak goizera arte. Urtarrilak 30, ekarri zeure linterna."
+  library:
+    subject: "Zure liburua jasotzeko prest dago"
+    body: "«Itsasargiko zaindariaren egunerokoa» sarrerako mahaian gordeko dizugu urtarrilaren 14ra arte."
+  print:
+    subject: "1187 aurrekontua"
+    body: "Arratsalde on:\n\n120 g-ko estali gabeko paperean 500 ale 1.140 dira, bidalketa barne. Prezioak bi astez balio du. Aurrekontua erantsita doa.\n\nHarbour Print"
+  tent-1:
+    subject: "Kanpin-denda"
+    body: "Baduzu oraindik kanpin-denda berdea? Nireak ez zuen abuztua gainditu."
+  tent-2:
+    subject: "Re: Kanpin-denda"
+    body: "Bai, eta ziri guztiak ere bai. Larunbatean eramango dut."
+  palette-1:
+    subject: "Neguko alearen koloreak"
+    body: "Zalantzan nabil: urdin hotza ukitu gorri batekin, edo kraft paper beroa. Zeinek dakarkizu negua gogora?"
+  palette-2:
+    subject: "Re: Neguko alearen koloreak"
+    body: "Urdina gorriarekin. Aireko postaren gutun-azalak gogorarazten dizkit."
+  lottery:
+    subject: "Saria irabazi duzu, eskatu 24 orduko epean"
+    body: "Zorionak! Zure helbidea hautatu dugu. Bidali zure txartelaren datuak saria jasotzeko."
+  weekly:
+    tools:
+      subject: "%{number}. alea: tailer txiki baterako tresnak"
+      body: "Hiru arrabota alderatuta, nola eduki zizela zorrotz urtebetez, eta tolestu eta gorde daitekeen lanmahai bat."
+    prints:
+      subject: "Aste honetako grabatu berriak, %{number}. zk."
+      body: "Kostaldeko xilografiak, antzinako ferryen mapa bat, eta udaberrian agortu ziren markoak."
+    fonts:
+      subject: "Letra-ohar bilduma, %{number}. zk."
+      body: "Zergatik hazi ziren letra xeheak, testu luzeetarako serifdun letra-tipo libre bat, eta irakurleek ateratako bost errotuluren argazkiak."
+    trains:
+      subject: "Asteburuko prezioak, %{number}. astea"
+      body: "Itsasorako gaueko trenak, 29tik gora. Ibaiertzeko linea geldoa berriro dabil igandeetan."
+    books:
+      subject: "Apaletik, %{number}. zk."
+      body: "Itsasargi bati buruzko eleberri bat, ogiaren historia, eta irakurleek itzuli dizkiguten bi liburu."
+    talks:
+      subject: "Arratseko Hitzaldiak, %{number}. laburpena"
+      body: "Sei grabazio berri: teilatuetako lorategiak, irratiak konpontzea, eta puntua egitearen matematika."

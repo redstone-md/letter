@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Adresa API-ja kompatibilnog sa OpenAI"
+  description: "Sažeci i nacrti odgovora. Koristi Ollama na ovom računaru ako ne navedete drugi server."
+  key: "Ključ za API, ako ga server traži"
+  model: "Model"
+  name: "Pomoćnik s vještačkom inteligencijom"
+  reply: "Sastavi nacrt odgovora"
+  save: "Sačuvaj"
+  saved: "Postavke pomoćnika su sačuvane"
+  summarize: "Sažmi"
+modules:
+  access: "Pristup: %{list}"
+  hint: "Kopirajte folder modula u folder za module i odmah će se pojaviti ovdje. Modul je program koji radi s vašim korisničkim pravima, zato uključite samo one kojima vjerujete."
+  open_folder: "Otvori folder za module"
+  running: "Radim…"
+  title: "Moduli"
+permission:
+  network: "mreža"
+  read_body: "tekst otvorene poruke"
+  read_headers: "pošiljalac, naslov i datum"

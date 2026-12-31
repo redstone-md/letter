@@ -1,0 +1,30 @@
+_version: 1
+programs:
+  title: "Verbonne Programmer"
+  serve: "Programmer d’E-Maile liese loossen"
+  serve_hint: "De Programm, deen Dir verbannt, kann dës Noriichte liesen an u säin eegenen Ubidder schécken. E kann näischt änneren, schécken oder decidéieren."
+  accounts: "Konten, déi Programmer liesen däerfen"
+  none: "Et ass kee Kont ugekräizt, d’Programmer kréien also keng Noriichten."
+  others: "Programmer liese just déi ugekräizt Konten."
+  security: "Och Coden a Sécherheetsnoriichten"
+  security_hint: "Eemolcoden, Loginen a Passwierder. Ouni d’Kräiz léisst Letter se eraus, an och Noriichten, déi et nach net gekuckt huet."
+  connect: "E Programm verbannen"
+  connect_hint: "Gitt dem Programm dëse Befeel. E funktionéiert mat all Programm, dee MCP schwätzt."
+  copy: "Befeel kopéieren"
+  copied: "Befeel kopéiert"
+  log: "Wat Programmer liesen"
+  log_hint: "Eng Zeil pro Programm an Dag, gëtt e Joer laang behalen."
+  log_note: "Den Numm ass deen, deen de Programm sech selwer gëtt."
+  log_empty: "Nach huet kee Programm Noriichte gelies"
+  log_reading: "D’Lëscht gëtt gelies"
+  log_failed: "D’Lëscht konnt net gelies ginn"
+  again: "Nach eng Kéier liesen"
+  searches:
+    one: "%{count} Sich"
+    other: "%{count} Sichen"
+  mails:
+    one: "%{count} Noriicht gelies"
+    other: "%{count} Noriichte gelies"
+  gone:
+    one: "%{count} ewechgeholle Kont"
+    other: "%{count} ewechgeholl Konten"

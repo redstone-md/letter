@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Aktualizace"
+  daily: "Kontrolovat aktualizace každý den"
+  daily_hint: "Jednou denně se Letter zeptá %{host}, která verze je nejnovější. Server uvidí internetovou adresu tohoto počítače a nic jiného o vás."
+  now: "Toto je Letter %{version}"
+  checking: "Dotaz na %{host}…"
+  never_asked: "Od spuštění se ještě nekontrolovalo."
+  fault:
+    not_a_release: "Toto není vydání programu Letter. Nic se nepoužilo."
+    older: "Server nabízí starší verzi než předtím. Letter ji odmítl."
+    incomplete: "Stahování se přerušilo. Zkuste to znovu."
+    disk: "%{path} se nepodařilo zapsat."
+    server: "Aktualizační server neodpověděl správně."
+    unreachable: "K aktualizačnímu serveru se nelze připojit. Zkuste to později."

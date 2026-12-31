@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Treu %{name}"
+  broken: "Això no és una adreça"
+  more_later: "Sortiran més persones a mesura que es llegeixi el correu antic."
+  name: "Nom"
+  rename: "Desa el nom"
+  renamed: "%{address} ara es diu %{name}"
+  as_before: "La llibreta d’adreces torna a ser com abans"
+  same_as: "La mateixa persona que…"
+  merged: "%{name} i %{other} són una sola persona"
+  separate: "Separa"
+  separated: "%{address} torna a ser una persona a part"
+  forget: "No la tornis a proposar"
+  forgotten: "%{address} ja no es proposa"
+  take_out: "Treu del missatge"
+  new: "No has escrit mai a aquesta adreça"

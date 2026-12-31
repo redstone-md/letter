@@ -1,0 +1,258 @@
+_version: 1
+view:
+  now: "Tani"
+  mail: "Posta"
+  messenger: "Bisedat"
+  accounts: "Llogaritë"
+place:
+  needs_me: "Pret nga unë"
+  needs_me_short: "Pret nga unë"
+  unclear: "Të paqarta"
+  later: "Të shtyra"
+  quiet: "Të heshtura"
+  spam: "Spam"
+thing:
+  notices: "mesazhe automatike"
+  newsletters: "buletine"
+act:
+  clear: "E lexova, në rregull"
+  done: "U krye"
+  later: "Shty"
+  needs_me: "Pret nga unë"
+  stay_visible: "Mbaje të dukshëm"
+  quiet: "Hesht"
+  spam: "Spam"
+  not_spam: "Nuk është spam"
+  archive: "Arkivo"
+  delete: "Fshi"
+  why: "Pse"
+  undo: "Zhbëj"
+  open: "Hap"
+  sort_out: "Sqaro"
+now:
+  title:
+    one: "%{count} çështje pret nga ju"
+    other: "%{count} çështje presin nga ju"
+  nearest_in: "më e afërta pas %{time}"
+  nearest_on: "më e afërta: %{time}"
+  late:
+    one: "%{count} me vonesë"
+    other: "%{count} me vonesë"
+  new:
+    one: "Shfaq të rejat: %{count}"
+    other: "Shfaq të rejat: %{count}"
+  no_place:
+    one: "%{count} mesazh nuk ka vend"
+    other: "%{count} mesazhe nuk kanë vend"
+  closed: "u mbyll"
+  more_unclear:
+    one: "edhe %{count}, më i vjetri %{time}"
+    other: "edhe %{count}, më i vjetri %{time}"
+  people: "Nga ata që u keni shkruar"
+  people_new:
+    one: "%{count} i ri:"
+    other: "%{count} të reja:"
+  people_left:
+    one: "%{count} i lexuar, pa përgjigje:"
+    other: "%{count} të lexuara, pa përgjigje:"
+  people_none: "asgjë e re"
+  and_more: "dhe %{count} të tjera"
+  unreadable: "Letter nuk arriti t’i lexonte skedarët e vet: kjo faqe mund të jetë e vjetruar. Provon përsëri çdo minutë."
+  later_none: "asgjë e shtyrë"
+  later_today:
+    one: "%{count} kthehet sot:"
+    other: "%{count} kthehen sot:"
+  later_next: "i radhës %{date}:"
+  since: "%{count} që dje, %{time}"
+  need_sign_in:
+    one: "%{count} llogari kërkon hyrje"
+    other: "%{count} llogari kërkojnë hyrje"
+  common_fault: "%{cause}: %{count}"
+  alike:
+    one: "%{who}: edhe %{count} i ngjashëm"
+    other: "%{who}: edhe %{count} të ngjashme"
+  old:
+    one: "Shfaq %{count} çështje më të vjetër pa lajme"
+    other: "Shfaq %{count} çështje më të vjetra pa lajme"
+  old_open:
+    one: "Fshih %{count} çështje më të vjetër pa lajme"
+    other: "Fshih %{count} çështje më të vjetra pa lajme"
+  more_pressing:
+    one: "%{count} përmend një humbje ose një datë"
+    other: "%{count} përmendin një humbje ose një datë"
+case:
+  open_panel: "Hap panelin"
+  reply: "Përgjigju"
+  answer_leaving: "përgjigjja juaj po niset"
+  answer_stuck: "përgjigjja juaj nuk u dërgua"
+  answer_unclear: "përgjigjja juaj mund të mos ketë mbërritur"
+group:
+  text:
+    one: "%{count} mesazh me këtë tekst, ende pa vendim"
+    other: "%{count} mesazhe me të njëjtin tekst, ende pa vendim"
+  first_seen:
+    one: "%{count} tekst i ri, ende pa vendim"
+    other: "%{count} tekste të ndryshme, ende pa vendim"
+  unconfirmed:
+    one: "%{count} mesazh urgjent, dërguesi i pakonfirmuar"
+    other: "%{count} mesazhe urgjente, dërguesit të pakonfirmuar"
+  urgent_bulk:
+    one: "%{count} mesazh masiv me fjalë urgjente"
+    other: "%{count} mesazhe masive me fjalë urgjente"
+  bulk:
+    one: "%{count} buletin: një kërkesë ose gjuhë tjetër"
+    other: "%{count} buletine: kërkesa ose gjuhë tjetër"
+  people:
+    one: "Shkroi %{count} person i ri"
+    other: "Shkruan %{count} persona të rinj"
+  services:
+    one: "Shkroi %{count} shërbim i ri"
+    other: "Shkruan %{count} shërbime të reja"
+  unnoticed:
+    one: "%{count} mesazh nga një dërgues i njohur, asgjë nuk ra në sy"
+    other: "%{count} mesazhe nga dërgues të njohur, asgjë nuk ra në sy"
+  doubted:
+    one: "%{count} mesazh nga një dërgues i njohur, diçka në të mund të jetë e rëndësishme"
+    other: "%{count} mesazhe nga dërgues të njohur, diçka në to mund të jetë e rëndësishme"
+unclear:
+  position: "%{index} nga %{total}"
+  why: "Çfarë nuk është e qartë"
+  to: "për %{account}"
+  next: "Më pas: %{names}"
+  last: "Ky është i fundit"
+  whole: "I gjithë mesazhi"
+  links: "Lidhjet çojnë te %{domains}"
+  no_text: "Këtu nuk ka tekst. Hapeni të gjithë mesazhin."
+  nothing: "Asgjë e paqartë."
+  cut: "Teksti i plotë është te vetë mesazhi."
+  finish:
+    one: "U lexua: %{count}"
+    other: "U lexuan: të gjitha, %{count}"
+  answer_by: "Afati në mesazh: %{date}"
+  was_due: "Data në mesazh ka kaluar: %{date}"
+  loading: "Ende po ngarkohen: %{count}"
+  sorting: "klasifikimi vazhdon"
+  older: "Para fillimit: %{count}, hap"
+waiting:
+  until_answer: "Derisa të përgjigjen"
+  until_date: "Deri në një datë"
+  asked: "Pyetur, pa përgjigje"
+  asked_note: "pyetjet tuaja më të vjetra se 3 ditë pune"
+  since: "që nga %{date}"
+  asked_on: "pyetur: %{date}"
+  today: "sot"
+  tomorrow: "nesër"
+  write: "Shkruaj"
+  nothing: "Asgjë e shtyrë."
+  no_mail: "Mesazhi nuk është ende këtu"
+later:
+  title: "Deri kur?"
+  date_title: "Cila datë është e saktë?"
+  today: "Më vonë sot"
+  tomorrow: "Nesër"
+  monday: "Të hënën"
+  working_days: "Pas 3 ditësh pune"
+  before: "2 ditë para afatit"
+  other: "Një kohë tjetër"
+  example: "14 shk 9:00, pre, 18:30"
+  answer: "ose kur të përgjigjen"
+  note: "Shënim për atë çast"
+  put_away: "Shty"
+  set_date: "Cakto datën"
+  past: "Kjo kohë ka kaluar."
+  too_late: "Afati i çështjes: %{date}. Zgjidhni një kohë më të hershme."
+  small_words: "në orën më ora të"
+  not_understood: "Shkruani një ditë, një orë ose të dyja."
+  late_case: "Data e kësaj çështjeje është afër ose ka kaluar. Nuk duhet të presë."
+  stated: "Mesazhi thotë: %{date}"
+  after_date: "pas afatit"
+bar:
+  done_mail: "Në rregull: vetëm ky mesazh"
+  done: "U krye"
+  back: "U shty, kthehet: %{date}"
+  back_or_answer: "U shty, kthehet: %{date} ose kur të përgjigjen"
+  now_a_case: "Tani është çështje. Të nxirren gjithmonë në krye mesazhet e ngjashme?"
+  always:
+    one: "Gjithmonë në krye: %{count} i ngjashëm deri tani"
+    other: "Gjithmonë në krye: %{count} të ngjashme deri tani"
+  always_not: "Vetëm ky mesazh: nuk ka tekst për të njohur të tjerët"
+  no_case:
+    one: "Nuk është çështje: %{count} i ngjashëm"
+    other: "Nuk është çështje: %{count} të ngjashme"
+  no_case_one: "Nuk është çështje: vetëm ky mesazh"
+  visible:
+    one: "Mbetet i dukshëm: %{count} i ngjashëm"
+    other: "Mbeten të dukshme: %{count} të ngjashme"
+  visible_sender: "Mbetet e dukshme: gjithçka nga %{who}"
+  visible_one: "Mbetet i dukshëm: vetëm ky mesazh"
+  spam_sender: "Spam: gjithçka nga %{who}"
+  spam_domain: "Spam: gjithçka nga @%{who}"
+  spam_text: "Spam: vetëm ky tekst. %{who} mbetet në pamje"
+  spam_text_only: "Spam: vetëm ky tekst"
+  spam_one: "Spam: vetëm ky mesazh"
+  not_spam: "Nuk është spam"
+  date: "Data u caktua: %{date}"
+  case_stays: "Çështja mbetet e hapur"
+  unclear_stays: "Mbetet te “Të paqarta”"
+  not_a_case: "Nuk është çështje, nuk ka çfarë të mbyllet"
+  case_visible: "Një çështje e hapur mbetet në pamje. E mbyll vetëm “U krye”"
+  is_a_case: "Kjo është tashmë çështje"
+  not_here: "Mesazhi i kësaj çështjeje nuk është në këtë kompjuter"
+  no_panel: "Nuk keni ruajtur adresë të panelit të tyre"
+  gone: "Mesazhi i mëparshëm u zgjidh diku tjetër"
+  typed: "Duket si shkrim teksti, asgjë nuk u ndryshua"
+  undone:
+    decision: "Vendimi u zhbë"
+    mail: "Pret përsëri t’i hidhni një sy"
+    case: "Pret përsëri nga ju"
+    later: "Nuk është më i shtyrë"
+    needs_me: "Nuk është më çështje"
+    visible: "Nuk mbetet më gjithmonë i dukshëm"
+    spam: "Nuk është më spam"
+    not_spam: "Përsëri spam"
+    date: "U kthye data e mëparshme"
+  done_group:
+    one: "U lexua: %{count} mesazh"
+    other: "U lexuan: %{count} mesazhe"
+offer:
+  remind: "Më kujto nëse nuk e konfirmojnë"
+  always: "Po"
+  close: "Mbyll dhe këtë"
+  search: "Kërko “%{text}”"
+  save: "Ruaj"
+keys:
+  then: "pastaj"
+  drafts: "Skica"
+  top: "Kreu i listës"
+shelf:
+  total:
+    one: "mesazh që dje, %{time}"
+    other: "mesazhe që dje, %{time}"
+  none: "Asnjë mesazh që dje, %{time}"
+  now: "tani"
+  needs_me:
+    one: "pret nga unë"
+    other: "presin nga unë"
+  unclear:
+    one: "i paqartë"
+    other: "të paqarta"
+  later:
+    one: "i shtyrë"
+    other: "të shtyra"
+  ordinary:
+    one: "tjetër"
+    other: "të tjera"
+  quiet:
+    one: "i heshtur"
+    other: "të heshtura"
+  spam:
+    one: "në spam"
+    other: "në spam"
+  mails:
+    one: "%{count} mesazh"
+    other: "%{count} mesazhe"
+  shared:
+    one: "1 shtyllë është %{count} mesazh"
+    other: "1 shtyllë është deri në %{count} mesazhe"
+  show: "Shfaq raftin"
+  fold: "Palos raftin"

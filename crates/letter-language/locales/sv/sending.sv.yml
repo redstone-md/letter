@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Skicka"
+  undo: "Tid för att ta tillbaka ett mejl"
+  undo_hint: "Så länge väntar ett mejl efter ”Skicka”. Om du stänger Letter hålls det kvar, och du får frågan vid nästa start."
+  at_once: "Ingen"
+  seconds: "%{count} s"
+  awaits: "Vänta på svar på en fråga"
+  awaits_hint: "När ett mejl innehåller en fråga föreslår Letter att ta upp det igen om ingen svarar. Du kan ändra det för varje mejl."
+  signs: "Signatur under svar"
+  signs_hint: "Ett nytt mejl får alltid adressens signatur."

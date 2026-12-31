@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Siuntimas"
+  undo: "Laikas laiškui atšaukti"
+  undo_hint: "Tiek laiškas laukia paspaudus „Siųsti“. Užvėrus „Letter“ jis neišsiunčiamas, ir kitą kartą paleista ji apie jį paklaus."
+  at_once: "Nėra"
+  seconds: "%{count} s"
+  awaits: "Laukti atsakymo į klausimą"
+  awaits_hint: "Kai laiške ko nors klausiama, „Letter“ siūlo jį sugrąžinti, jei niekas neatsakys. Tai galite pakeisti kiekvienam laiškui."
+  signs: "Parašas po atsakymais"
+  signs_hint: "Naujame laiške visada yra jo adreso parašas."

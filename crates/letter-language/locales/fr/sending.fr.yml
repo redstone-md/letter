@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Envoi"
+  undo: "Délai pour annuler l’envoi d’un message"
+  undo_hint: "Un message attend ce temps après « Envoyer ». Si vous fermez Letter entre-temps, il ne part pas, et Letter vous pose la question au prochain démarrage."
+  at_once: "Aucun"
+  seconds: "%{count} s"
+  awaits: "Attendre la réponse à une question"
+  awaits_hint: "Quand un message pose une question, Letter propose de vous le remontrer si personne ne répond. Vous pouvez changer cela pour chaque message."
+  signs: "Signature sous les réponses"
+  signs_hint: "Un nouveau message porte toujours la signature de son adresse."

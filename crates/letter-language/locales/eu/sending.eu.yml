@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Bidalketa"
+  undo: "Mezu bat atzera botatzeko denbora"
+  undo_hint: "Denbora horretan zain geratzen da mezua «Bidali» sakatu ondoren. Letter itxiz gero ez da bidaltzen, eta hurrengo abioan galdetuko dizu."
+  at_once: "Bat ere ez"
+  seconds: "%{count} s"
+  awaits: "Itxaron galdera baten erantzunari"
+  awaits_hint: "Mezu batek zerbait galdetzen duenean, Letterrek berriro ekartzea proposatzen du inork erantzuten ez badu. Mezu bakoitzean alda dezakezu."
+  signs: "Sinadura erantzunen azpian"
+  signs_hint: "Mezu berri batek beti darama bere helbidearen sinadura."

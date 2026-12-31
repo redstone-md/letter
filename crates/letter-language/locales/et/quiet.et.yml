@@ -1,0 +1,118 @@
+_version: 1
+quiet:
+  title:
+    like_this: "Kas vaigistada sellised kirjad?"
+    newsletter: "Kas vaigistada see uudiskiri?"
+    every_newsletter: "Kas vaigistada kõik uudiskirjad?"
+    impossible: "Sellised kirjad jäävad nähtavale"
+    agreed: "See on juba vaigistatud"
+    rare:
+      one: "Nähtud üks kord. Kas vaigistada edaspidi täpselt see tekst?"
+      other: "Nähtud %{count} korda. Kas vaigistada edaspidi täpselt see tekst?"
+    reading: "Kas vaigistada?"
+  last_90_days: "viimased 90 päeva"
+  based_on:
+    one: "%{count} päeva kirjade põhjal"
+    other: "%{count} päeva kirjade põhjal"
+  reading: "Proovimine viimase 90 päeva kirjadel…"
+  reading_mail: "Kirja lugemine…"
+  no_text: "Siin pole teksti."
+  failed: "Eelvaadet ei saanud teha, midagi ei muudetud. %{reason}"
+  gone: "Seda kirja pole enam siin."
+  back: "Tagasi kirjade juurde"
+  of: "%{some}/%{all}"
+  start: "rike algab"
+  end: "rike lõpeb"
+  seen_only:
+    one: "nähtud ainult üks kord"
+    other: "nähtud ainult %{count} korda"
+  along:
+    one: "%{count} läheb märgitutega kaasa"
+    other: "%{count} läheb märgitutega kaasa"
+  other_mail: "Muud kirjad sellelt saatjalt"
+  sentences: "Peab olema igas sellises kirjas"
+  may_differ: "Märgi # asemel võivad olla teised arvud, nimed ja kuupäevad"
+  missing_in: "puudus %{some}/%{all} kirjast"
+  may_be_missing: "võib puududa"
+  stays:
+    one: "Jääb nähtavale, %{count} kiri"
+    other: "Jääb nähtavale, %{count} kirja"
+  why:
+    you_decided: "otsustasite teisiti"
+    from_person: "inimeselt, kellele olete kirjutanud"
+    raised: "selles on küsimus, tähtaeg või nõue"
+    unknown_end: "Letter ei tea, milline kiri selle lõpetab. See jääb nähtavale, kuni selline tuleb"
+    not_confirmed: "saatja kinnitamata"
+    unclear_state: "räägib rikkest, kuid pole selge, millisest"
+    other_subject: "teine teema"
+    new_sentence: "selles on uus lause"
+    missing_sentence: "selles puudub lause"
+    new_part: "selles on uus fail, link või pilt"
+    other_name: "teine saatja nimi"
+    not_ticked:
+      one: "ülal märkimata"
+      other: "ülal märkimata"
+    needs_you:
+      one: "ootab teid"
+      other: "ootavad teid"
+    not_only_to_read:
+      one: "pole mõeldud ainult lugemiseks"
+      other: "pole mõeldud ainult lugemiseks"
+    invitation:
+      one: "see on kutse"
+      other: "need on kutsed"
+    not_delivered:
+      one: "teatab, et teie kiri ei jõudnud kohale"
+      other: "teatavad, et teie kiri ei jõudnud kohale"
+    answers_you:
+      one: "see vastab teie kirjale"
+      other: "need vastavad teie kirjale"
+    may_matter:
+      one: "see võib teid puudutada"
+      other: "need võivad teid puudutada"
+    rare:
+      one: "tuli kindluse jaoks liiga harva"
+      other: "tulid kindluse jaoks liiga harva"
+    not_read:
+      one: "Letter ei saanud seda tervenisti lugeda"
+      other: "Letter ei saanud neid tervenisti lugeda"
+    points_elsewhere:
+      one: "ütleb ainult, et midagi ootab mujal"
+      other: "ütlevad ainult, et midagi ootab mujal"
+    not_loaded: "tekst on veel laadimata. Otsus jõuab selleni, kui tekst on laaditud"
+  already:
+    one: "%{count} kiri sellelt saatjalt on juba vaigistatud."
+    other: "%{count} kirja sellelt saatjalt on juba vaigistatud."
+  forward:
+    title: "Tuleb ise esile"
+    trouble: "uus või puuduv lause, küsimus, tähtaeg, fail, rike, mis ei lõpe õigel ajal"
+    notice: "uus või puuduv lause, küsimus, tähtaeg, fail"
+    newsletter: "teid puudutav nõue või tähtaeg, kinnitamata saatja"
+  server: "Server: midagi ei muutu"
+  cancel: "Loobu"
+  close: "Sulge"
+  only_try: "Proovi ainult 7 päeva"
+  counting: "Loendamine…"
+  tick_first: "Märkige tekst"
+  agree: "Vaigista %{quiet}, jäta nähtavale %{kept}"
+  agree_all: "Vaigista %{quiet}"
+  stop: "Lõpeta vaigistamine"
+  end_trial: "Lõpeta proov"
+  one_at_a_time: "Vaigistamine otsustatakse ühte liiki kirjade kohta. Märkige ainult üks"
+  agreed:
+    like_this: "Vaigistasite sellised kirjad %{date}."
+    newsletter: "Vaigistasite selle uudiskirja %{date}."
+    every_newsletter: "Vaigistasite kõik uudiskirjad %{date}."
+  bar:
+    no_longer: "Pole enam vaigistatud: %{who}"
+    quiet_again: "Taas vaigistatud"
+    agreed: "Vaigistatud: sellised kirjad, ka vanemad, saatjalt %{who}"
+    newsletter: "Vaigistatud: kõik saatjalt %{who}"
+    every_newsletter: "Vaigistatud: kõik uudiskirjad"
+    trial: "Proov lõpeb %{date}. Kõik jääb nähtavale"
+    stopped: "Taas nähtav"
+    still_with_all: "Endiselt vaigistatud koos kõigi uudiskirjadega"
+    trial_ended: "Proov on läbi"
+  trying_on:
+    one: "Proovimine %{count} kirjal viimasest 90 päevast…"
+    other: "Proovimine %{count} kirjal viimasest 90 päevast…"

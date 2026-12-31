@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Aġġornamenti"
+  daily: "Iċċekkja għal aġġornamenti kuljum"
+  daily_hint: "Darba kuljum Letter jistaqsi lil %{host} liema hija l-aktar verżjoni ġdida. Is-server jara l-indirizz tal-internet ta’ dan il-kompjuter u xejn aktar dwarek."
+  now: "Dan huwa Letter %{version}"
+  checking: "Qed jistaqsi lil %{host}…"
+  never_asked: "Minn meta nfetaħ Letter għadha ma saret l-ebda verifika."
+  fault:
+    not_a_release: "Dan mhux verżjoni ta’ Letter. Ma ntuża xejn."
+    older: "Is-server qed joffri verżjoni eqdem minn ta’ qabel. Ġiet irrifjutata."
+    incomplete: "It-tniżżil inqata’. Erġa’ pprova."
+    disk: "%{path} ma setax jinkiteb."
+    server: "Is-server tal-aġġornamenti ma wieġebx kif suppost."
+    unreachable: "Is-server tal-aġġornamenti ma jistax jintlaħaq. Erġa’ pprova aktar tard."

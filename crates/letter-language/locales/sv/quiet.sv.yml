@@ -1,0 +1,118 @@
+_version: 1
+quiet:
+  title:
+    like_this: "Tysta sådana här mejl?"
+    newsletter: "Tysta det här nyhetsbrevet?"
+    every_newsletter: "Tysta alla nyhetsbrev?"
+    impossible: "Sådana här mejl hålls synliga"
+    agreed: "Det här är redan tystat"
+    rare:
+      one: "Sett en gång. Tysta exakt den här texten från och med nu?"
+      other: "Sett %{count} gånger. Tysta exakt den här texten från och med nu?"
+    reading: "Ska det tystas?"
+  last_90_days: "senaste 90 dagarna"
+  based_on:
+    one: "baserat på %{count} dags mejl"
+    other: "baserat på %{count} dagars mejl"
+  reading: "Prövar på mejlen från de senaste 90 dagarna…"
+  reading_mail: "Läser mejlet…"
+  no_text: "Det finns ingen text här."
+  failed: "Förhandsvisningen gick inte att göra, inget ändrades. %{reason}"
+  gone: "Mejlet finns inte längre här."
+  back: "Tillbaka till mejlen"
+  of: "%{some} av %{all}"
+  start: "störningen börjar"
+  end: "störningen slutar"
+  seen_only:
+    one: "sett bara en gång"
+    other: "sett bara %{count} gånger"
+  along:
+    one: "%{count} följer med de ikryssade"
+    other: "%{count} följer med de ikryssade"
+  other_mail: "Andra mejl från den här avsändaren"
+  sentences: "Måste finnas i varje sådant mejl"
+  may_differ: "Andra tal, namn och datum kan stå i stället för #"
+  missing_in: "saknades i %{some} av %{all}"
+  may_be_missing: "får saknas"
+  stays:
+    one: "Hålls synligt, %{count} mejl"
+    other: "Hålls synliga, %{count} mejl"
+  why:
+    you_decided: "du har bestämt annat"
+    from_person: "från en person du har skrivit till"
+    raised: "innehåller en fråga, ett datum eller ett krav"
+    unknown_end: "Letter vet inte vilket mejl som avslutar det här. Det hålls synligt tills ett sådant kommer"
+    not_confirmed: "avsändaren är inte bekräftad"
+    unclear_state: "handlar om en störning, men det är oklart vilken"
+    other_subject: "ett annat ämne"
+    new_sentence: "har en ny mening"
+    missing_sentence: "saknar en mening"
+    new_part: "har en ny fil, länk eller bild"
+    other_name: "ett annat avsändarnamn"
+    not_ticked:
+      one: "inte ikryssat ovan"
+      other: "inte ikryssade ovan"
+    needs_you:
+      one: "väntar på dig"
+      other: "väntar på dig"
+    not_only_to_read:
+      one: "är inte bara till för att läsas"
+      other: "är inte bara till för att läsas"
+    invitation:
+      one: "är en inbjudan"
+      other: "är inbjudningar"
+    not_delivered:
+      one: "säger att ditt mejl inte kom fram"
+      other: "säger att ditt mejl inte kom fram"
+    answers_you:
+      one: "svarar på ditt mejl"
+      other: "svarar på ditt mejl"
+    may_matter:
+      one: "kan röra dig"
+      other: "kan röra dig"
+    rare:
+      one: "kom för sällan för en säker bedömning"
+      other: "kom för sällan för en säker bedömning"
+    not_read:
+      one: "Letter kunde inte läsa hela"
+      other: "Letter kunde inte läsa dem helt"
+    points_elsewhere:
+      one: "säger bara att något väntar någon annanstans"
+      other: "säger bara att något väntar någon annanstans"
+    not_loaded: "texten är inte hämtad än. Beslutet gäller mejlet så snart den är det"
+  already:
+    one: "%{count} mejl från den här avsändaren är redan tystat."
+    other: "%{count} mejl från den här avsändaren är redan tystade."
+  forward:
+    title: "Lyfts fram av sig självt"
+    trouble: "en ny eller saknad mening, en fråga, ett datum, en fil, en störning som inte slutar i tid"
+    notice: "en ny eller saknad mening, en fråga, ett datum, en fil"
+    newsletter: "ett krav eller ett datum som rör dig, en avsändare som inte är bekräftad"
+  server: "Server: inget ändras"
+  cancel: "Avbryt"
+  close: "Stäng"
+  only_try: "Pröva först i 7 dagar"
+  counting: "Räknar…"
+  tick_first: "Kryssa i en text"
+  agree: "Tysta %{quiet}, behåll %{kept}"
+  agree_all: "Tysta %{quiet}"
+  stop: "Sluta tysta"
+  end_trial: "Avsluta provperioden"
+  one_at_a_time: "Du tystar en sorts mejl i taget. Markera ett enda"
+  agreed:
+    like_this: "Du tystade sådana här mejl %{date}."
+    newsletter: "Du tystade det här nyhetsbrevet %{date}."
+    every_newsletter: "Du tystade alla nyhetsbrev %{date}."
+  bar:
+    no_longer: "Inte längre tystat: %{who}"
+    quiet_again: "Tystat igen"
+    agreed: "Nu tystat: sådana här mejl från %{who}, även äldre"
+    newsletter: "Tystat: allt från %{who}"
+    every_newsletter: "Tystat: alla nyhetsbrev"
+    trial: "På prov till %{date}. Allt hålls synligt"
+    stopped: "Synligt igen"
+    still_with_all: "Fortfarande tystat, tillsammans med alla nyhetsbrev"
+    trial_ended: "Provperioden är över"
+  trying_on:
+    one: "Prövar på %{count} mejl från de senaste 90 dagarna…"
+    other: "Prövar på %{count} mejl från de senaste 90 dagarna…"

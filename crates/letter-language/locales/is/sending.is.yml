@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Sending"
+  undo: "Tími til að taka bréf til baka"
+  undo_hint: "Svona lengi bíður bréf eftir „Senda“. Ef Letter er lokað fer bréfið ekki og spurt er við næstu ræsingu."
+  at_once: "Enginn"
+  seconds: "%{count} s"
+  awaits: "Bíða eftir svari við spurningu"
+  awaits_hint: "Þegar spurt er um eitthvað í bréfi býðst Letter til að minna á það ef enginn svarar. Þú getur breytt þessu fyrir hvert bréf."
+  signs: "Undirskrift undir svörum"
+  signs_hint: "Nýtt bréf er alltaf með undirskrift netfangs síns."

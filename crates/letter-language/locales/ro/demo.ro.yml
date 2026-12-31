@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Macheta numărului de toamnă"
+    fair: "Seară la târgul de tipar"
+    place: "Studio, etajul întâi"
+    invitation: "Invitație: %{title}"
+    called_off: "Anulat: %{title}"
+  cover:
+    subject: "Coperta, a treia versiune"
+    body: "Bună, Mira,\n\nam mutat titlul mai sus și i-am lăsat farului mai mult aer. Albastrul este acum cel de pe afiș, așa că vor sta bine împreună pe raft.\n\nTe uiți, te rog, la cotor înainte să trimit coperta la tipografie? Proba este la https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Sâmbătă"
+    body: "Trenul pleacă la 8:12 de la linia 4. Biletele sunt la mine, tu adu doar termosul."
+  review-1:
+    subject: "Note despre numărul de toamnă"
+    body: "Interviul e puternic. Aș scurta a doua pagină cu o treime și aș începe cu furtuna, acolo prinde viață."
+  review-2:
+    subject: "Re: Note despre numărul de toamnă"
+    body: "De acord cu furtuna. Dacă tăiem și paragraful despre port, fotografia poate ocupa toată pagina.\n\n> Aș scurta a doua pagină cu o treime și aș începe cu furtuna"
+  review-3:
+    subject: "Re: Note despre numărul de toamnă"
+    body: "Da, așa să faci. Îmi poți trimite noua machetă până joi? Vineri sunt în avion."
+  news:
+    subject: "Ianuarie la bibliotecă"
+    button: "Toate evenimentele"
+    body: "Serile lungi sunt făcute pentru citit. Iată ce am pregătit pentru noul an.\n\nJurnalul paznicului de far\nTomas Lind citește din carte și răspunde la întrebări. 16 ianuarie, ora 19:00, sala mare.\n\nHărți desenate de mână\nUn atelier pentru oricine s-a rătăcit vreodată cu plăcere. 21 ianuarie, ora 18:00, etajul al doilea.\n\nNoapte la bibliotecă\nPături, ceai și povești cu fantome până dimineața. 30 ianuarie, adu-ți lanterna."
+  library:
+    subject: "Cartea ta te așteaptă"
+    body: "„Jurnalul paznicului de far” este păstrată pentru tine la recepție până pe 14 ianuarie."
+  print:
+    subject: "Oferta 1187"
+    body: "Bună ziua,\n\n500 de exemplare pe hârtie necretată de 120 g costă 1.140, cu livrare inclusă. Prețul este valabil două săptămâni. Oferta este atașată.\n\nHarbour Print"
+  tent-1:
+    subject: "Cort"
+    body: "Mai ai cortul verde? Al meu nu a supraviețuit lunii august."
+  tent-2:
+    subject: "Re: Cort"
+    body: "Da, și toți țărușii. Îl aduc sâmbătă."
+  palette-1:
+    subject: "Culori pentru numărul de iarnă"
+    body: "Ezit între un albastru rece cu accent roșu și hârtia kraft, caldă. Care ți se pare mai de iarnă?"
+  palette-2:
+    subject: "Re: Culori pentru numărul de iarnă"
+    body: "Albastru cu roșu. Îmi amintește de plicurile par avion."
+  lottery:
+    subject: "Ai câștigat, revendică premiul în 24 de ore"
+    body: "Felicitări! Adresa ta a fost aleasă. Trimite datele cardului ca să primești premiul."
+  weekly:
+    tools:
+      subject: "Numărul %{number}: unelte pentru un atelier mic"
+      body: "Trei rindele comparate, cum ții o daltă ascuțită un an întreg și un banc de lucru pliabil."
+    prints:
+      subject: "Gravurile săptămânii, nr. %{number}"
+      body: "Xilogravuri de pe coastă, o hartă a vechilor feriboturi și ramele epuizate în primăvară."
+    fonts:
+      subject: "Note de tipografie %{number}"
+      body: "De ce au crescut literele mici, un font cu serife gratuit pentru texte lungi și cinci firme fotografiate de cititori."
+    trains:
+      subject: "Tarife de weekend, săptămâna %{number}"
+      body: "Trenuri de noapte la mare de la 29. Linia lentă de-a lungul râului circulă din nou duminica."
+    books:
+      subject: "De pe raft, nr. %{number}"
+      body: "Un roman despre un far, o istorie a pâinii și două cărți pe care cititorii ni le-au trimis înapoi."
+    talks:
+      subject: "Evening Talks, rezumatul %{number}"
+      body: "Șase înregistrări noi: grădini pe acoperișuri, reparatul radiourilor și matematica tricotatului."

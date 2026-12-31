@@ -1,0 +1,97 @@
+_version: 1
+journal:
+  title: "Historial"
+  terms: "rexistro desfacer actividade que pasou"
+  hint: "Que se fixo, quen e por que. Durante 30 días todo se pode desfacer e durante un ano pódese consultar."
+  open: "Abrir o historial"
+  reading: "Lendo o historial…"
+  failed: "Non se puido ler o historial"
+  again: "Ler de novo"
+  empty: "Non pasou nada neste período"
+  cut: "Non se amosan as accións máis antigas deste período. Escolla un máis curto."
+  period:
+    today: "Hoxe"
+    week: "7 días"
+    month: "30 días"
+    year: "Ano"
+  by:
+    all: "Todos"
+    you: "Vostede"
+    letter: "Letter"
+    programs: "Programas"
+  received:
+    one: "%{count} recibido"
+    other: "%{count} recibidos"
+  place:
+    needs_me:
+      one: "%{count} agarda por min"
+      other: "%{count} agardan por min"
+    unclear:
+      one: "%{count} sen aclarar"
+      other: "%{count} sen aclarar"
+    later:
+      one: "%{count} adiado"
+      other: "%{count} adiados"
+    quiet:
+      one: "%{count} silenciado"
+      other: "%{count} silenciados"
+    spam:
+      one: "%{count} en spam"
+      other: "%{count} en spam"
+    ordinary:
+      one: "%{count} outro"
+      other: "%{count} outros"
+  adds_up: "As contas cadran, non falta ningún correo"
+  missing:
+    one: "%{count} correo non está onde debe"
+    other: "%{count} correos non están onde deben"
+  made_quiet: "Silenciado"
+  bulk: "boletíns e ofertas"
+  no_reason: "sen motivo"
+  new_senders: "Boletíns novos"
+  senders:
+    one: "%{count} remitente"
+    other: "%{count} remitentes"
+  spam: "Considerado spam"
+  found_in_spam: "Atopado no cartafol de spam"
+  read: "Lido por un programa"
+  keys_locked: "o chaveiro deste equipo estaba bloqueado"
+  not_sent: "Non enviado"
+  sent_unclear: "Enviado, sen confirmar"
+  sent_again: "Enviado tras un novo intento"
+  acts:
+    one: "%{count} acción"
+    other: "%{count} accións"
+  decisions:
+    one: "%{count} decisión"
+    other: "%{count} decisións"
+  every_newsletter: "todos os boletíns"
+  gone: "Este correo xa non está aquí"
+  act:
+    done: "Feito"
+    later: "Adiado"
+    needs_me: "Agarda por min"
+    forward: "Amosar sempre primeiro"
+    visible: "Non silenciar"
+    quiet: "Silenciado"
+    spam: "Marcado como spam"
+    not_spam: "Non é spam"
+    no_case: "Non é un caso"
+    date: "Data confirmada"
+    pin: "Marcado como importante"
+  reach:
+    text: "vale para todos os correos con este texto"
+    sender: "vale para o remitente"
+    organisation: "vale para a organización"
+    newsletter: "vale para o boletín"
+  outcome:
+    refused: "o servidor rexeitouno"
+    refused_because: "o servidor rexeitouno: %{reason}"
+    elsewhere: "mentres tanto cambiouse noutro sitio; vale o cambio máis recente"
+    gone: "xa non está no servidor"
+    ambiguous: "non se podía distinguir doutro correo, así que non se tocou"
+  until: "Pódese desfacer ata: %{date}"
+  taken_back: "desfeito"
+  final: "non se pode desfacer"
+  expired: "de hai máis de 30 días"
+  sent: "Enviado"

@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Senden"
+  undo: "Zeit zum Zurückholen"
+  undo_hint: "So lange wartet eine Nachricht nach „Senden“. Wenn Sie Letter vorher schließen, bleibt sie hier, und beim nächsten Start fragt Letter nach."
+  at_once: "Keine"
+  seconds: "%{count} s"
+  awaits: "Auf Antwort warten, wenn ich etwas frage"
+  awaits_hint: "Enthält eine Nachricht eine Frage, schlägt Letter vor, sie wieder vorzulegen, wenn niemand antwortet. Sie können das bei jeder Nachricht ändern."
+  signs: "Signatur unter Antworten"
+  signs_hint: "Eine neue Nachricht enthält immer die Signatur ihrer Adresse."

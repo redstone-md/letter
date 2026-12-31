@@ -1,0 +1,97 @@
+_version: 1
+journal:
+  title: "Journal"
+  terms: "historique annuler activité que s’est-il passé"
+  hint: "Ce qui a été fait, par qui et pourquoi. Tout peut être annulé pendant 30 jours et relu pendant un an."
+  open: "Ouvrir le journal"
+  reading: "Lecture du journal…"
+  failed: "Impossible de lire le journal"
+  again: "Relire"
+  empty: "Rien ne s’est passé pendant cette période"
+  cut: "Les actions plus anciennes de cette période ne sont pas affichées. Choisissez une période plus courte."
+  period:
+    today: "Ce jour"
+    week: "7 jours"
+    month: "30 jours"
+    year: "Un an"
+  by:
+    all: "Tous"
+    you: "Vous"
+    letter: "Letter"
+    programs: "Programmes"
+  received:
+    one: "%{count} reçu"
+    other: "%{count} reçus"
+  place:
+    needs_me:
+      one: "%{count} à traiter"
+      other: "%{count} à traiter"
+    unclear:
+      one: "%{count} incertain"
+      other: "%{count} incertains"
+    later:
+      one: "%{count} plus tard"
+      other: "%{count} plus tard"
+    quiet:
+      one: "%{count} en sourdine"
+      other: "%{count} en sourdine"
+    spam:
+      one: "%{count} dans le spam"
+      other: "%{count} dans le spam"
+    ordinary:
+      one: "%{count} autre"
+      other: "%{count} autres"
+  adds_up: "Le compte est bon, aucun message ne manque"
+  missing:
+    one: "%{count} message n’est pas à sa place"
+    other: "%{count} messages ne sont pas à leur place"
+  made_quiet: "En sourdine"
+  bulk: "newsletters et offres"
+  no_reason: "sans raison"
+  new_senders: "Nouvelles newsletters"
+  senders:
+    one: "%{count} expéditeur"
+    other: "%{count} expéditeurs"
+  spam: "Pris pour du spam"
+  found_in_spam: "Trouvé dans le dossier Spam"
+  read: "Lu par un programme"
+  keys_locked: "le trousseau de cet ordinateur était verrouillé"
+  not_sent: "Non envoyé"
+  sent_unclear: "Envoyé, non confirmé"
+  sent_again: "Envoyé après un nouvel essai"
+  acts:
+    one: "%{count} action"
+    other: "%{count} actions"
+  decisions:
+    one: "%{count} décision"
+    other: "%{count} décisions"
+  every_newsletter: "toutes les newsletters"
+  gone: "Ce message n’est plus ici"
+  act:
+    done: "Terminé"
+    later: "Remis à plus tard"
+    needs_me: "À traiter"
+    forward: "Toujours mis en avant"
+    visible: "Gardé visible"
+    quiet: "Mis en sourdine"
+    spam: "Marqué comme spam"
+    not_spam: "Non-spam"
+    no_case: "Pas une affaire"
+    date: "Date confirmée"
+    pin: "Marqué comme important"
+  reach:
+    text: "vaut pour tous les messages avec ce texte"
+    sender: "vaut pour l’expéditeur"
+    organisation: "vaut pour l’organisation"
+    newsletter: "vaut pour la newsletter"
+  outcome:
+    refused: "le serveur a refusé"
+    refused_because: "le serveur a refusé : %{reason}"
+    elsewhere: "modifié ailleurs entre-temps, la modification la plus récente reste"
+    gone: "n’est plus sur le serveur"
+    ambiguous: "impossible à distinguer d’un autre message, donc laissé tel quel"
+  until: "Peut être annulé jusqu’au %{date}"
+  taken_back: "annulé"
+  final: "ne peut pas être annulé"
+  expired: "plus de 30 jours"
+  sent: "Envoyé"

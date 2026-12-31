@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Adresa unui API compatibil cu OpenAI"
+  description: "Rezumate și ciorne de răspuns. Folosește un server Ollama local dacă nu stabilești altul."
+  key: "Cheie API, dacă serverul o cere"
+  model: "Modelul"
+  name: "Asistent IA"
+  reply: "Schițează un răspuns"
+  save: "Salvează"
+  saved: "Setările IA au fost salvate"
+  summarize: "Rezumă"
+modules:
+  access: "Acces: %{list}"
+  hint: "Copiază dosarul unui modul în dosarul de module și apare imediat aici. Un modul este un program care rulează cu drepturile tale de utilizator, așa că activează-le doar pe cele în care ai încredere."
+  open_folder: "Deschide dosarul de module"
+  running: "Se lucrează…"
+  title: "Module"
+permission:
+  network: "rețea"
+  read_body: "textul mesajului deschis"
+  read_headers: "expeditor, subiect și dată"

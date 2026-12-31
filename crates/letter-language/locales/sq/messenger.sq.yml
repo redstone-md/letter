@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Bisedat shfaqen këtu kur ju shkruan dikush."
+  choose: "Zgjidhni një bisedë për ta lexuar"
+  placeholder: "Shkruani një mesazh"
+  you: "Ju: %{text}"
+  leaving: "Po niset"
+  not_sent: "Nuk u dërgua"
+  unclear: "Serveri nuk e konfirmoi"
+  retry: "Provo përsëri"
+  edit: "Tërhiqe"

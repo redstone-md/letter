@@ -1,0 +1,82 @@
+_version: 1
+rail:
+  add: "Додај сандуче"
+  settings: "Подешавања"
+  sync: "Провери пошту"
+sidebar:
+  fold: "Скупи бочну траку"
+  syncing:
+    one: "Проверавам %{count} сандуче"
+    few: "Проверавам %{count} сандучета"
+    other: "Проверавам %{count} сандучића"
+window:
+  minimize: "Умањи"
+  maximize: "Увећај"
+  close: "Затвори"
+tree:
+  all: "Сви сандучићи"
+  no_sign_in: "без пријаве"
+  not_read: "без провере"
+safety:
+  more_cases:
+    one: "и још %{count} обавеза"
+    few: "и још %{count} обавезе"
+    other: "и још %{count} обавеза"
+  not_read_since: "%{account} се не проверава од: %{since}"
+  never_read: "%{account} још није проверено"
+  never_read_because: "%{account} се не проверава: %{reason}"
+  none_read: "Ниједно сандуче се не проверава: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} сандуче се не проверава"
+    few: "%{count} сандучета се не проверавају"
+    other: "%{count} сандучића се не проверава"
+status:
+  no_accounts: "Још нема сандучића"
+  all_read:
+    one: "Проверено %{count} сандуче"
+    few: "Проверена %{count} сандучета"
+    other: "Проверено %{count} сандучића"
+  some_read: "Проверено %{read} од %{total}"
+  few_read: "Проверено %{read} од %{total}"
+  of_mailboxes:
+    one: "%{count} сандуче"
+    few: "%{count} сандучета"
+    other: "%{count} сандучића"
+  ago: "пре %{time}"
+  just_now: "управо сада"
+  oldest: "најстарија провера: пре %{time}"
+  reading_old: "Преузимам старију пошту"
+  judging: "Распоређујем пошту"
+  oldest_short: "провера пре %{time}"
+  missing:
+    one: "још %{count} порука"
+    few: "још %{count} поруке"
+    other: "још %{count} порука"
+due:
+  none: "без рока"
+  unsure: "рок нејасан"
+  this_day: "данас"
+  passed: "касни %{time}"
+  minutes:
+    one: "%{count} мин"
+    few: "%{count} мин"
+    other: "%{count} мин"
+  hours:
+    one: "%{count} сат"
+    few: "%{count} сата"
+    other: "%{count} сати"
+  days:
+    one: "%{count} дан"
+    few: "%{count} дана"
+    other: "%{count} дана"
+  today: "Данас, %{date}"
+  yesterday: "Јуче, %{date}"
+  at_today: "у %{time}"
+  at_tomorrow: "сутра у %{time}"
+  said: "пре %{time}"
+  year: "%{year}"
+moved:
+  inbox: "Премештено у Примљено"
+  archive: "Архивирано"
+  spam: "Премештено у спам"
+  trash: "Премештено у отпад"

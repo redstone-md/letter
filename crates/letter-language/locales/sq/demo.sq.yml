@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Faqosja e numrit të vjeshtës"
+    fair: "Mbrëmje në panairin e grafikës"
+    place: "Studio, kati i parë"
+    invitation: "Ftesë: %{title}"
+    called_off: "U anulua: %{title}"
+  cover:
+    subject: "Kopertina, versioni i tretë"
+    body: "Përshëndetje Mira,\n\ne ngrita titullin dhe i lashë më shumë hapësirë farit. Bluja tani është ajo e posterit, kështu që të dyja do të rrinë bukur bashkë në raft.\n\nA mund t’i hedhësh një sy shpinës para se ta dërgoj në shtypshkronjë? Prova është këtu: https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "E shtuna"
+    body: "Treni niset në 8:12 nga platforma 4. I kam unë të dyja biletat, ti sill vetëm termosin."
+  review-1:
+    subject: "Shënime për numrin e vjeshtës"
+    body: "Intervista është e fortë. Do ta shkurtoja faqen e dytë me një të tretën dhe do ta hapja me stuhinë, aty merr jetë."
+  review-2:
+    subject: "Përgj: Shënime për numrin e vjeshtës"
+    body: "Jam dakord për stuhinë. Nëse heqim edhe paragrafin për portin, fotografia mund të zërë të gjithë faqen.\n\n> Do ta shkurtoja faqen e dytë me një të tretën dhe do ta hapja me stuhinë"
+  review-3:
+    subject: "Përgj: Shënime për numrin e vjeshtës"
+    body: "Po, bëje kështu. A mund të ma dërgosh faqosjen e re deri të enjten? Të premten do të jem në avion."
+  news:
+    subject: "Janari në bibliotekë"
+    button: "Të gjitha ngjarjet"
+    body: "Mbrëmjet e gjata janë bërë për të lexuar. Ja çfarë kemi përgatitur për vitin e ri.\n\nDitari i rojtarit të farit\nTomas Lind lexon nga libri dhe u përgjigjet pyetjeve. 16 janar, 19:00, salla kryesore.\n\nHarta me dorë\nPunëtori për këdo që është humbur ndonjëherë me kënaqësi. 21 janar, 18:00, kati i dytë.\n\nNatë në bibliotekë\nBatanije, çaj dhe histori me fantazma deri në mëngjes. 30 janar, sillni elektrikun tuaj të dorës."
+  library:
+    subject: "Libri juaj është gati për t’u marrë"
+    body: "“Ditari i rojtarit të farit” ju pret te recepsioni deri më 14 janar."
+  print:
+    subject: "Oferta 1187"
+    body: "Mirëdita,\n\n500 kopje në letër 120 g pa shtresë kushtojnë 1 140, përfshirë dorëzimin. Çmimi vlen dy javë. Ofertën e keni bashkëngjitur.\n\nHarbour Print"
+  tent-1:
+    subject: "Çadra"
+    body: "E ke ende çadrën e gjelbër? Imja nuk i mbijetoi gushtit."
+  tent-2:
+    subject: "Përgj: Çadra"
+    body: "E kam, bashkë me të gjithë kunjat. E sjell të shtunën."
+  palette-1:
+    subject: "Ngjyrat për numrin e dimrit"
+    body: "Jam mes një bluje të ftohtë me një theks të kuq dhe letrës së ngrohtë kraft. Cila të duket më shumë dimër?"
+  palette-2:
+    subject: "Përgj: Ngjyrat për numrin e dimrit"
+    body: "Blu me të kuqe. Më kujton zarfet e postës ajrore."
+  lottery:
+    subject: "Jeni fitues, merreni çmimin brenda 24 orësh"
+    body: "Urime! Adresa juaj u përzgjodh. Dërgoni të dhënat e kartës për të marrë çmimin."
+  weekly:
+    tools:
+      subject: "Numri %{number}: vegla për një punishte të vogël"
+      body: "Krahasim i tri zdrukthave, si ta mbani daltën të mprehtë për një vit dhe një tezgë pune që paloset."
+    prints:
+      subject: "Grafika të reja këtë javë, nr. %{number}"
+      body: "Ksilografi nga bregdeti, një hartë e trageteve të vjetra dhe korniza që u shitën të gjitha në pranverë."
+    fonts:
+      subject: "Shënime për shkronjat %{number}"
+      body: "Pse u rritën shkronjat e vogla, një font falas me serifa për tekste të gjata dhe pesë tabela të fotografuara nga lexuesit."
+    trains:
+      subject: "Biletat e fundjavës, java %{number}"
+      body: "Trena nate drejt detit, çmime nga 29. Linja e ngadaltë buzë lumit punon përsëri të dielave."
+    books:
+      subject: "Nga rafti, nr. %{number}"
+      body: "Një roman për një far, një histori e bukës dhe dy libra që na i kthyen lexuesit."
+    talks:
+      subject: "Bisedat e mbrëmjes, përmbledhja %{number}"
+      body: "Gjashtë regjistrime të reja: kopshte në çati, riparimi i radiove dhe matematika e thurjes."

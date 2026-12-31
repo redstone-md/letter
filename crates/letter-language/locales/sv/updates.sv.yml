@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Uppdateringar"
+  daily: "Sök efter uppdateringar varje dag"
+  daily_hint: "En gång om dagen frågar Letter %{host} vilken version som är den senaste. Servern ser datorns internetadress och inget annat om dig."
+  now: "Det här är Letter %{version}"
+  checking: "Frågar %{host}…"
+  never_asked: "Ingen kontroll har gjorts sedan starten."
+  fault:
+    not_a_release: "Det här är ingen utgåva av Letter. Inget användes."
+    older: "Servern erbjuder en äldre version än tidigare. Den avvisades."
+    incomplete: "Nedladdningen avbröts. Försök igen."
+    disk: "Det gick inte att skriva till %{path}."
+    server: "Uppdateringsservern svarade inte som den ska."
+    unreachable: "Uppdateringsservern går inte att nå. Försök igen senare."

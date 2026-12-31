@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Ajouter une boîte mail"
+  settings: "Paramètres"
+  sync: "Relever le courrier"
+sidebar:
+  fold: "Replier la barre latérale"
+  syncing:
+    one: "Relève de %{count} compte"
+    other: "Relève de %{count} comptes"
+window:
+  minimize: "Réduire"
+  maximize: "Agrandir"
+  close: "Fermer"
+tree:
+  all: "Tous les comptes"
+  no_sign_in: "non connecté"
+  not_read: "non relevé"
+safety:
+  more_cases:
+    one: "et encore %{count} affaire"
+    other: "et encore %{count} affaires"
+  not_read_since: "%{account} n’est plus relevé, dernière fois : %{since}"
+  never_read: "%{account} n’a pas encore été relevé"
+  never_read_because: "%{account} n’est pas relevé : %{reason}"
+  none_read: "Aucun compte n’est relevé : %{reason}"
+  mailboxes_not_read:
+    one: "%{count} compte n’est pas relevé"
+    other: "%{count} comptes ne sont pas relevés"
+status:
+  no_accounts: "Aucun compte pour l’instant"
+  all_read:
+    one: "%{count} compte relevé"
+    other: "%{count} comptes relevés"
+  some_read: "%{read} sur %{total} relevés"
+  few_read: "%{read} sur %{total} relevés"
+  of_mailboxes:
+    one: "%{count} compte"
+    other: "%{count} comptes"
+  ago: "il y a %{time}"
+  just_now: "à l’instant"
+  oldest: "relève la plus ancienne : il y a %{time}"
+  reading_old: "Chargement des anciens messages"
+  judging: "Mise à jour des rubriques"
+  oldest_short: "relève il y a %{time}"
+  missing:
+    one: "encore %{count} message"
+    other: "encore %{count} messages"
+due:
+  none: "sans date"
+  unsure: "date douteuse"
+  this_day: "aujourd’hui"
+  passed: "échu il y a %{time}"
+  minutes:
+    one: "%{count} min"
+    other: "%{count} min"
+  hours:
+    one: "%{count} h"
+    other: "%{count} h"
+  days:
+    one: "%{count} j"
+    other: "%{count} j"
+  today: "Aujourd’hui, %{date}"
+  yesterday: "Hier, %{date}"
+  at_today: "à %{time}"
+  at_tomorrow: "demain à %{time}"
+  said: "il y a %{time}"
+  year: "%{year}"
+moved:
+  inbox: "Déplacé vers la boîte de réception"
+  archive: "Archivé"
+  spam: "Déplacé vers le spam"
+  trash: "Placé dans la corbeille"

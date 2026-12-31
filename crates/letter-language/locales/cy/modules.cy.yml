@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Cyfeiriad API sy’n gydnaws ag OpenAI"
+  description: "Crynodebau ac atebion drafft. Mae’n defnyddio gweinydd Ollama lleol oni bai eich bod chi’n gosod un arall."
+  key: "Allwedd API, os oes ei hangen ar y gweinydd"
+  model: "Model iaith"
+  name: "Cynorthwyydd AI"
+  reply: "Drafftio ateb"
+  save: "Cadw"
+  saved: "Gosodiadau AI wedi’u cadw"
+  summarize: "Crynhoi"
+modules:
+  access: "Mynediad: %{list}"
+  hint: "Copïwch ffolder modiwl i’r ffolder modiwlau a bydd yn ymddangos yma ar unwaith. Rhaglen sy’n rhedeg â’ch hawliau defnyddiwr chi yw modiwl, felly galluogwch y rhai rydych chi’n ymddiried ynddyn nhw yn unig."
+  open_folder: "Agor y ffolder modiwlau"
+  running: "Yn gweithio…"
+  title: "Modiwlau"
+permission:
+  network: "rhwydwaith"
+  read_body: "testun y neges sydd ar agor"
+  read_headers: "anfonwr, pwnc a dyddiad"

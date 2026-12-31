@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Naujinimai"
+  daily: "Kasdien tikrinti, ar yra naujinimų"
+  daily_hint: "Kartą per dieną „Letter“ klausia serverio %{host}, kuri versija naujausia. Serveris mato šio kompiuterio interneto adresą ir nieko daugiau apie jus."
+  now: "Tai „Letter“ %{version}"
+  checking: "Klausiama serverio %{host}…"
+  never_asked: "Nuo paleidimo dar neklausta."
+  fault:
+    not_a_release: "Tai ne „Letter“ leidimas. Nieko nepanaudota."
+    older: "Serveris siūlo senesnę versiją nei anksčiau. Ji atmesta."
+    incomplete: "Atsisiuntimas nutrūko. Bandykite dar kartą."
+    disk: "Nepavyko įrašyti %{path}."
+    server: "Naujinimų serveris atsakė netinkamai."
+    unreachable: "Naujinimų serveris nepasiekiamas. Bandykite vėliau."

@@ -1,0 +1,97 @@
+_version: 1
+journal:
+  title: "Tapahtumat"
+  terms: "historia loki kumoa mitä tapahtui"
+  hint: "Mitä tehtiin, kuka teki ja miksi. Kaiken voi kumota 30 päivän ajan, ja luettavissa se on vuoden."
+  open: "Avaa tapahtumat"
+  reading: "Luetaan tapahtumia…"
+  failed: "Tapahtumia ei voitu lukea"
+  again: "Lue uudelleen"
+  empty: "Tänä aikana ei tapahtunut mitään"
+  cut: "Tämän ajan vanhempia toimia ei näytetä. Valitse lyhyempi aika."
+  period:
+    today: "Tänään"
+    week: "7 päivää"
+    month: "30 päivää"
+    year: "Vuosi"
+  by:
+    all: "Kaikki"
+    you: "Sinä"
+    letter: "Letter"
+    programs: "Ohjelmat"
+  received:
+    one: "%{count} saapunut"
+    other: "%{count} saapunutta"
+  place:
+    needs_me:
+      one: "%{count} odottaa minua"
+      other: "%{count} odottaa minua"
+    unclear:
+      one: "%{count} epäselvä"
+      other: "%{count} epäselvää"
+    later:
+      one: "%{count} myöhemmin"
+      other: "%{count} myöhemmin"
+    quiet:
+      one: "%{count} hiljennetty"
+      other: "%{count} hiljennettyä"
+    spam:
+      one: "%{count} roskapostissa"
+      other: "%{count} roskapostissa"
+    ordinary:
+      one: "%{count} muu"
+      other: "%{count} muuta"
+  adds_up: "Täsmää, yhtään viestiä ei puutu"
+  missing:
+    one: "%{count} viesti ei ole paikallaan"
+    other: "%{count} viestiä ei ole paikallaan"
+  made_quiet: "Hiljennetyt"
+  bulk: "uutiskirjeet ja tarjoukset"
+  no_reason: "ilman syytä"
+  new_senders: "Uudet uutiskirjeet"
+  senders:
+    one: "%{count} lähettäjä"
+    other: "%{count} lähettäjää"
+  spam: "Tulkittu roskapostiksi"
+  found_in_spam: "Löytyi roskapostikansiosta"
+  read: "Ohjelman lukemat"
+  keys_locked: "tietokoneen avainnippu oli lukittu"
+  not_sent: "Ei lähetetty"
+  sent_unclear: "Lähetetty, ei vahvistettu"
+  sent_again: "Lähetetty uudella yrityksellä"
+  acts:
+    one: "%{count} toimi"
+    other: "%{count} toimea"
+  decisions:
+    one: "%{count} päätös"
+    other: "%{count} päätöstä"
+  every_newsletter: "kaikki uutiskirjeet"
+  gone: "Tätä viestiä ei enää ole täällä"
+  act:
+    done: "Valmis"
+    later: "Siirretty myöhemmäksi"
+    needs_me: "Odottaa minua"
+    forward: "Nostetaan aina esiin"
+    visible: "Pidetty näkyvissä"
+    quiet: "Hiljennetty"
+    spam: "Merkitty roskapostiksi"
+    not_spam: "Ei roskapostia"
+    no_case: "Ei vaadi toimia"
+    date: "Määräaika vahvistettu"
+    pin: "Merkitty tärkeäksi"
+  reach:
+    text: "koskee kaikkia viestejä, joissa on tämä teksti"
+    sender: "koskee lähettäjää"
+    organisation: "koskee organisaatiota"
+    newsletter: "koskee uutiskirjettä"
+  outcome:
+    refused: "palvelin kieltäytyi"
+    refused_because: "palvelin kieltäytyi: %{reason}"
+    elsewhere: "muuttui sillä välin muualla, uudempi muutos jää voimaan"
+    gone: "ei enää palvelimella"
+    ambiguous: "ei erottunut toisesta viestistä, joten siihen ei koskettu"
+  until: "Voi kumota %{date} asti"
+  taken_back: "kumottu"
+  final: "ei voi kumota"
+  expired: "yli 30 päivää vanha"
+  sent: "Lähetetty"

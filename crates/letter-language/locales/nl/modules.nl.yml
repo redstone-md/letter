@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Adres van een OpenAI-compatibele API"
+  description: "Samenvattingen en concepten voor antwoorden. Gebruikt een lokale Ollama-server, tenzij je een andere instelt."
+  key: "API-sleutel, als de server er een nodig heeft"
+  model: "Model"
+  name: "AI-assistent"
+  reply: "Antwoord opstellen"
+  save: "Opslaan"
+  saved: "AI-instellingen opgeslagen"
+  summarize: "Samenvatten"
+modules:
+  access: "Toegang: %{list}"
+  hint: "Kopieer de map van een module naar de modulemap en hij verschijnt hier meteen. Een module is een programma dat met jouw gebruikersrechten draait, schakel dus alleen modules in die je vertrouwt."
+  open_folder: "Modulemap openen"
+  running: "Bezig…"
+  title: "Modules"
+permission:
+  network: "netwerk"
+  read_body: "tekst van het geopende bericht"
+  read_headers: "afzender, onderwerp en datum"

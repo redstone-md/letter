@@ -1,0 +1,97 @@
+_version: 1
+journal:
+  title: "Logg"
+  terms: "historik journal ångra vad hände"
+  hint: "Vad som har gjorts, av vem och varför. I 30 dagar går allt att ångra och i ett år går det att läsa."
+  open: "Öppna loggen"
+  reading: "Läser loggen…"
+  failed: "Loggen gick inte att läsa"
+  again: "Läs igen"
+  empty: "Inget hände under den här tiden"
+  cut: "Äldre åtgärder från den här tiden visas inte. Välj en kortare period."
+  period:
+    today: "I dag"
+    week: "7 dagar"
+    month: "30 dagar"
+    year: "År"
+  by:
+    all: "Alla"
+    you: "Du"
+    letter: "Letter"
+    programs: "Program"
+  received:
+    one: "%{count} mottaget"
+    other: "%{count} mottagna"
+  place:
+    needs_me:
+      one: "%{count} väntar på mig"
+      other: "%{count} väntar på mig"
+    unclear:
+      one: "%{count} oklart"
+      other: "%{count} oklara"
+    later:
+      one: "%{count} uppskjutet"
+      other: "%{count} uppskjutna"
+    quiet:
+      one: "%{count} tystat"
+      other: "%{count} tystade"
+    spam:
+      one: "%{count} i skräpposten"
+      other: "%{count} i skräpposten"
+    ordinary:
+      one: "%{count} övrigt"
+      other: "%{count} övriga"
+  adds_up: "Summan stämmer, inga mejl saknas"
+  missing:
+    one: "%{count} mejl är inte där det hör hemma"
+    other: "%{count} mejl är inte där de hör hemma"
+  made_quiet: "Tystat"
+  bulk: "nyhetsbrev och erbjudanden"
+  no_reason: "utan angivet skäl"
+  new_senders: "Nya nyhetsbrev"
+  senders:
+    one: "%{count} avsändare"
+    other: "%{count} avsändare"
+  spam: "Bedömt som skräppost"
+  found_in_spam: "Hittat i skräppostmappen"
+  read: "Läst av ett program"
+  keys_locked: "datorns nyckelring var låst"
+  not_sent: "Inte skickat"
+  sent_unclear: "Skickat, inte bekräftat"
+  sent_again: "Skickat efter ett nytt försök"
+  acts:
+    one: "%{count} åtgärd"
+    other: "%{count} åtgärder"
+  decisions:
+    one: "%{count} beslut"
+    other: "%{count} beslut"
+  every_newsletter: "alla nyhetsbrev"
+  gone: "Mejlet finns inte längre här"
+  act:
+    done: "Klart"
+    later: "Uppskjutet"
+    needs_me: "Väntar på mig"
+    forward: "Lyfts alltid fram"
+    visible: "Hålls synligt"
+    quiet: "Tystat"
+    spam: "Markerat som skräppost"
+    not_spam: "Inte skräppost"
+    no_case: "Inget ärende"
+    date: "Datumet bekräftat"
+    pin: "Markerat som viktigt"
+  reach:
+    text: "gäller alla mejl med den här texten"
+    sender: "gäller avsändaren"
+    organisation: "gäller organisationen"
+    newsletter: "gäller nyhetsbrevet"
+  outcome:
+    refused: "servern nekade"
+    refused_because: "servern nekade: %{reason}"
+    elsewhere: "har under tiden ändrats någon annanstans, den senare ändringen gäller"
+    gone: "finns inte längre på servern"
+    ambiguous: "gick inte att skilja från ett annat mejl och lämnades därför orört"
+  until: "Går att ångra till %{date}"
+  taken_back: "ångrat"
+  final: "går inte att ångra"
+  expired: "äldre än 30 dagar"
+  sent: "Skickat"

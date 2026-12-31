@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Här visas konversationer när en person skriver till dig."
+  choose: "Välj en chatt för att läsa den"
+  placeholder: "Skriv ett meddelande"
+  you: "Du: %{text}"
+  leaving: "Skickas"
+  not_sent: "Inte skickat"
+  unclear: "Servern bekräftade det inte"
+  retry: "Försök igen"
+  edit: "Ta tillbaka"

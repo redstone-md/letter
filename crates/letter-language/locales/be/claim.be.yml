@@ -1,0 +1,56 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} скрынка"
+    few: "%{count} скрынкі"
+    many: "%{count} скрынак"
+  some_never_checked:
+    one: "%{count} скрынка не чытаецца, і яна яшчэ ні разу не прачытана."
+    few: "%{count} скрынкі не чытаюцца, некаторыя яшчэ ні разу не прачытаны."
+    many: "%{count} скрынак не чытаюцца, некаторыя яшчэ ні разу не прачытаны."
+  no_mailbox: "Яшчэ няма ніводнай скрынкі"
+  no_mailbox_hint: "Letter чытае вашы скрынкі і паказвае тут тое, што патрабуе адказу або рашэння."
+  add_mailbox: "Дадаць скрынку"
+  open_accounts: "Адкрыць скрынкі"
+  unexamined:
+    one: "%{count} ліст прыйшоў і яшчэ не разгледжаны."
+    few: "%{count} лісты прыйшлі і яшчэ не разгледжаны."
+    many: "%{count} лістоў прыйшлі і яшчэ не разгледжаны."
+  unexamined_hint: "Letter паспрабуе яшчэ раз сам."
+  catching_up: "Letter быў закрыты з %{from} да %{to}. Праверана %{read} з %{total}."
+  not_read:
+    one: "У %{count} скрынцы нічога."
+    few: "У %{count} скрынках нічога."
+    many: "У %{count} скрынках нічога."
+  none_read: "Ніводная скрынка не чытаецца."
+  never_checked: "%{account} яшчэ ні разу не прачытана."
+  not_found_yet: "Пакуль нічога не знойдзена."
+  history: "Прачытана %{percent} % пошты."
+  history_unknown: "Некаторыя скрынкі яшчэ не правераны."
+  not_certain: "Нічога пэўнага."
+  pressing:
+    one: "Нічога пэўнага, але %{count} тэрміновы ліст няясны."
+    few: "Нічога пэўнага, але %{count} тэрміновыя лісты няясныя."
+    many: "Нічога пэўнага, але %{count} тэрміновых лістоў няясныя."
+  unclear:
+    one: "Няясных: %{count}."
+    few: "Няясных: %{count}."
+    many: "Няясных: %{count}."
+  proved: "Нічога не патрабуе адказу або рашэння."
+  checked:
+    one: "Праверана %{count} скрынка, %{age}."
+    few: "Правераны ўсе %{count} скрынкі, %{age}."
+    many: "Правераны ўсе %{count} скрынак, %{age}."
+  next: "Далей: %{date}, %{title}."
+  unreadable: "Невядома, што вас чакае."
+  loading: "Letter глядзіць, што вас чакае…"
+  all_checked_at:
+    one: "%{count} скрынка: апошняя праверка а %{time}."
+    few: "%{count} скрынкі: апошняя праверка а %{time}."
+    many: "%{count} скрынак: апошняя праверка а %{time}."
+  all_checked_on:
+    one: "%{count} скрынка: апошняя праверка %{date}."
+    few: "%{count} скрынкі: апошняя праверка %{date}."
+    many: "%{count} скрынак: апошняя праверка %{date}."
+  last_checked_at: "%{account}: апошняя праверка а %{time}."
+  last_checked_on: "%{account}: апошняя праверка %{date}."

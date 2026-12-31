@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Odosielanie"
+  undo: "Čas na vzatie správy späť"
+  undo_hint: "Tak dlho správa čaká po stlačení „Odoslať“. Keď Letter zavriete, správa neodíde a pri ďalšom spustení dostanete otázku."
+  at_once: "Žiadny"
+  seconds: "%{count} s"
+  awaits: "Čakať na odpoveď na otázku"
+  awaits_hint: "Keď sa v správe na niečo pýtate, Letter ponúkne, že ju pripomenie, ak nikto neodpovie. Pri každej správe to môžete zmeniť."
+  signs: "Podpis pod odpoveďami"
+  signs_hint: "Nová správa má vždy podpis svojej adresy."

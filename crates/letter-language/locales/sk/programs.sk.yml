@@ -1,0 +1,33 @@
+_version: 1
+programs:
+  title: "Pripojené programy"
+  serve: "Povoliť programom čítať poštu"
+  serve_hint: "Pripojený program môže túto poštu čítať a posielať ju svojmu poskytovateľovi. Nič nemôže meniť, odosielať ani o ničom rozhodovať."
+  accounts: "Schránky, ktoré programy smú čítať"
+  none: "Nie je zaškrtnutá žiadna schránka, takže programy nedostanú žiadnu poštu."
+  others: "Programy čítajú len zaškrtnuté schránky."
+  security: "Aj kódy a správy o zabezpečení"
+  security_hint: "Jednorazové kódy, prihlásenia a heslá. Bez zaškrtnutia ich Letter vynechá, rovnako ako správy, ktoré ešte neposúdil."
+  connect: "Pripojiť program"
+  connect_hint: "Zadajte programu tento príkaz. Funguje s každým programom, ktorý podporuje MCP."
+  copy: "Kopírovať príkaz"
+  copied: "Príkaz je skopírovaný"
+  log: "Čo programy čítali"
+  log_hint: "Jeden riadok pre každý program a deň, uchováva sa rok."
+  log_note: "Názov si program udáva sám."
+  log_empty: "Žiadny program ešte poštu nečítal"
+  log_reading: "Načítava sa zoznam"
+  log_failed: "Zoznam sa nepodarilo načítať"
+  again: "Načítať znova"
+  searches:
+    one: "%{count} hľadanie"
+    few: "%{count} hľadania"
+    other: "%{count} hľadaní"
+  mails:
+    one: "%{count} prečítaná správa"
+    few: "%{count} prečítané správy"
+    other: "%{count} prečítaných správ"
+  gone:
+    one: "%{count} odobratá schránka"
+    few: "%{count} odobraté schránky"
+    other: "%{count} odobratých schránok"

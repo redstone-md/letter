@@ -1,0 +1,91 @@
+_version: 1
+rail:
+  add: "Dodaj predal"
+  settings: "Nastavitve"
+  sync: "Preveri pošto"
+sidebar:
+  fold: "Strni stransko vrstico"
+  syncing:
+    one: "Preverjanje: %{count} predal"
+    two: "Preverjanje: %{count} predala"
+    few: "Preverjanje: %{count} predali"
+    other: "Preverjanje: %{count} predalov"
+window:
+  minimize: "Pomanjšaj"
+  maximize: "Povečaj"
+  close: "Zapri"
+tree:
+  all: "Vsi predali"
+  no_sign_in: "ni prijave"
+  not_read: "se ne bere"
+safety:
+  more_cases:
+    one: "in še %{count} opravilo"
+    two: "in še %{count} opravili"
+    few: "in še %{count} opravila"
+    other: "in še %{count} opravil"
+  not_read_since: "%{account} se ne bere od %{since}"
+  never_read: "%{account} še ni prebran"
+  never_read_because: "%{account} se ne bere: %{reason}"
+  none_read: "Noben predal se ne bere: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} predal se ne bere"
+    two: "%{count} predala se ne bereta"
+    few: "%{count} predali se ne berejo"
+    other: "%{count} predalov se ne bere"
+status:
+  no_accounts: "Predalov še ni"
+  all_read:
+    one: "Prebran %{count} predal"
+    two: "Prebrana %{count} predala"
+    few: "Prebrani %{count} predali"
+    other: "Prebranih %{count} predalov"
+  some_read: "Prebrano: %{read} od %{total}"
+  few_read: "Prebrani predali: %{read} od %{total}"
+  of_mailboxes:
+    one: "%{count} predal"
+    two: "%{count} predala"
+    few: "%{count} predali"
+    other: "%{count} predalov"
+  ago: "pred %{time}"
+  just_now: "pravkar"
+  oldest: "najstarejše preverjanje: pred %{time}"
+  reading_old: "Nalaganje starejše pošte"
+  judging: "Osveževanje razvrstitve"
+  oldest_short: "preverjanje pred %{time}"
+  missing:
+    one: "še %{count} sporočilo"
+    two: "še %{count} sporočili"
+    few: "še %{count} sporočila"
+    other: "še %{count} sporočil"
+due:
+  none: "brez roka"
+  unsure: "rok negotov"
+  this_day: "danes"
+  passed: "zamuja %{time}"
+  minutes:
+    one: "%{count} min"
+    two: "%{count} min"
+    few: "%{count} min"
+    other: "%{count} min"
+  hours:
+    one: "%{count} h"
+    two: "%{count} h"
+    few: "%{count} h"
+    other: "%{count} h"
+  days:
+    one: "%{count} d"
+    two: "%{count} d"
+    few: "%{count} d"
+    other: "%{count} d"
+  today: "Danes, %{date}"
+  yesterday: "Včeraj, %{date}"
+  at_today: "ob %{time}"
+  at_tomorrow: "jutri ob %{time}"
+  said: "pred %{time}"
+  year: "%{year}"
+moved:
+  inbox: "Premaknjeno v Prejeto"
+  archive: "Arhivirano"
+  spam: "Premaknjeno med vsiljeno pošto"
+  trash: "Premaknjeno v koš"

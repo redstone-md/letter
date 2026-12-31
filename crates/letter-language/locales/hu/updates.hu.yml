@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Frissítések"
+  daily: "Frissítések keresése naponta"
+  daily_hint: "A Letter naponta egyszer megkérdezi, melyik a legújabb verzió. Kiszolgáló: %{host}. A kiszolgáló ennek a számítógépnek az internetcímét látja, mást nem tud meg Önről."
+  now: "Ez a Letter %{version}"
+  checking: "Lekérdezés: %{host}…"
+  never_asked: "Az indítás óta nem volt lekérdezés."
+  fault:
+    not_a_release: "Ez nem a Letter kiadása. Semmi sem lett felhasználva."
+    older: "A kiszolgáló a korábbinál régebbi verziót kínál. A Letter elutasította."
+    incomplete: "A letöltés megszakadt. Próbálja újra."
+    disk: "Nem írható: %{path}."
+    server: "A frissítési kiszolgáló nem megfelelően válaszolt."
+    unreachable: "A frissítési kiszolgáló nem érhető el. Próbálja újra később."

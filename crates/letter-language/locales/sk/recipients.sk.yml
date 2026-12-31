@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Odobrať: %{name}"
+  broken: "Toto nie je adresa"
+  more_later: "Ďalší ľudia sa objavia, ako sa bude načítavať stará pošta."
+  name: "Meno"
+  rename: "Uložiť meno"
+  renamed: "%{address} sa teraz volá %{name}"
+  as_before: "Adresár je taký ako predtým"
+  same_as: "Ten istý človek ako…"
+  merged: "%{name} a %{other} sú jeden človek"
+  separate: "Oddeliť"
+  separated: "%{address} je opäť samostatný človek"
+  forget: "Už neponúkať"
+  forgotten: "Adresa %{address} sa už nebude ponúkať"
+  take_out: "Odobrať zo správy"
+  new: "Na túto adresu ste ešte nepísali"

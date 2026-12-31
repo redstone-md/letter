@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Il-konverżazzjonijiet jidhru hawn meta tiktiblek persuna."
+  choose: "Agħżel konverżazzjoni biex taqraha"
+  placeholder: "Ikteb messaġġ"
+  you: "Int: %{text}"
+  leaving: "Qed jintbagħat"
+  not_sent: "Ma ntbagħatx"
+  unclear: "Is-server ma kkonfermax li ntbagħat"
+  retry: "Erġa’ pprova"
+  edit: "Ħu lura"

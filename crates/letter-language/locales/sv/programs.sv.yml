@@ -1,0 +1,30 @@
+_version: 1
+programs:
+  title: "Anslutna program"
+  serve: "Låt program läsa e-post"
+  serve_hint: "Programmet du ansluter kan läsa e-posten och kan skicka den vidare till sin egen leverantör. Det kan inte ändra, skicka eller bestämma något."
+  accounts: "Konton som program får läsa"
+  none: "Inget konto är ikryssat, så programmen får inga mejl."
+  others: "Programmen läser bara de ikryssade kontona."
+  security: "Även koder och säkerhetsmejl"
+  security_hint: "Engångskoder, inloggningar och lösenord. Utan krysset utelämnar Letter dem, liksom mejl som inte har granskats än."
+  connect: "Anslut ett program"
+  connect_hint: "Ge programmet det här kommandot. Det fungerar med alla program som talar MCP."
+  copy: "Kopiera kommandot"
+  copied: "Kommandot kopierades"
+  log: "Vad programmen läser"
+  log_hint: "En rad för varje program och dag, sparas i ett år."
+  log_note: "Namnet är det som programmet uppger själv."
+  log_empty: "Inget program har läst e-post än"
+  log_reading: "Läser listan"
+  log_failed: "Listan gick inte att läsa"
+  again: "Läs igen"
+  searches:
+    one: "%{count} sökning"
+    other: "%{count} sökningar"
+  mails:
+    one: "%{count} mejl läst"
+    other: "%{count} mejl lästa"
+  gone:
+    one: "%{count} borttaget konto"
+    other: "%{count} borttagna konton"

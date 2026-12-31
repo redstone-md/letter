@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Enderezo dunha API compatible con OpenAI"
+  description: "Resumos e borradores de resposta. Usa un servidor local de Ollama se non indica outro."
+  key: "Clave de API, se o servidor a precisa"
+  model: "Modelo"
+  name: "Asistente de IA"
+  reply: "Redactar unha resposta"
+  save: "Gardar"
+  saved: "Axustes de IA gardados"
+  summarize: "Resumir"
+modules:
+  access: "Acceso: %{list}"
+  hint: "Copie o cartafol dun módulo no cartafol de módulos e aparecerá aquí ao instante. Un módulo é un programa que se executa cos seus permisos de usuario, así que active só os que sexan de confianza."
+  open_folder: "Abrir o cartafol de módulos"
+  running: "Traballando…"
+  title: "Módulos"
+permission:
+  network: "rede"
+  read_body: "texto da mensaxe aberta"
+  read_headers: "remitente, asunto e data"

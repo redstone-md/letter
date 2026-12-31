@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} postkast"
+    other: "%{count} postkasti"
+  some_never_checked:
+    one: "%{count} postkasti kirju ei laadita ja pole kunagi laaditud."
+    other: "%{count} postkasti kirju ei laadita, osa neist pole kunagi laaditud."
+  no_mailbox: "Postkasti veel pole"
+  no_mailbox_hint: "Letter loeb teie postkaste ja näitab siin, mis vajab vastust või otsust."
+  add_mailbox: "Lisa postkast"
+  open_accounts: "Ava kontod"
+  unexamined:
+    one: "%{count} kiri saabus ja on veel läbi vaatamata."
+    other: "%{count} kirja saabus ja on veel läbi vaatamata."
+  unexamined_hint: "Letter proovib ise uuesti."
+  catching_up: "Letter oli suletud: %{from} – %{to}. Kontrollitud %{read}/%{total}."
+  not_read:
+    one: "Mitte midagi %{count} postkastis."
+    other: "Mitte midagi %{count} postkastis."
+  none_read: "Ühegi postkasti kirju ei laadita."
+  never_checked: "%{account}: kirju pole kunagi laaditud."
+  not_found_yet: "Seni pole midagi leitud."
+  history: "Kirjadest on laaditud %{percent}%."
+  history_unknown: "Osa postkaste on veel kontrollimata."
+  not_certain: "Midagi kindlat pole."
+  pressing:
+    one: "Midagi kindlat pole, kuid %{count} kiireloomuline kiri on selgusetu."
+    other: "Midagi kindlat pole, kuid %{count} kiireloomulist kirja on selgusetud."
+  unclear:
+    one: "%{count} selgusetu."
+    other: "%{count} selgusetut."
+  proved: "Miski ei vaja vastust ega otsust."
+  checked:
+    one: "%{count} postkast kontrollitud, %{age}."
+    other: "Kõik %{count} postkasti kontrollitud, %{age}."
+  next: "Järgmisena: %{date}, %{title}."
+  unreadable: "Pole teada, mis teid ootab."
+  loading: "Vaadatakse, mis teid ootab…"
+  all_checked_at:
+    one: "%{count} postkast, viimati kontrollitud kell %{time}."
+    other: "%{count} postkasti, viimati kontrollitud kell %{time}."
+  all_checked_on:
+    one: "%{count} postkast, viimati kontrollitud %{date}."
+    other: "%{count} postkasti, viimati kontrollitud %{date}."
+  last_checked_at: "%{account}: viimati kontrollitud kell %{time}."
+  last_checked_on: "%{account}: viimati kontrollitud %{date}."

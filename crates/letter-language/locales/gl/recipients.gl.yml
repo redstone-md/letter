@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Quitar %{name}"
+  broken: "Isto non é un enderezo"
+  more_later: "Aparecerán máis persoas a medida que se lea o correo antigo."
+  name: "Nome"
+  rename: "Gardar o nome"
+  renamed: "%{address} agora chámase %{name}"
+  as_before: "O caderno de enderezos está como antes"
+  same_as: "É a mesma persoa ca…"
+  merged: "%{name} e %{other} son a mesma persoa"
+  separate: "Separar"
+  separated: "%{address} volve ser unha persoa á parte"
+  forget: "Non volver suxerir"
+  forgotten: "%{address} xa non se suxire"
+  take_out: "Quitar da mensaxe"
+  new: "Nunca escribiu a este enderezo"

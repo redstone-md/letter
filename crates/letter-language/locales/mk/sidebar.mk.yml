@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Додади сметка"
+  settings: "Поставки"
+  sync: "Провери пошта"
+sidebar:
+  fold: "Собери ја страничната лента"
+  syncing:
+    one: "Се проверува %{count} сметка"
+    other: "Се проверуваат %{count} сметки"
+window:
+  minimize: "Намали"
+  maximize: "Зголеми"
+  close: "Затвори"
+tree:
+  all: "Сите сметки"
+  no_sign_in: "без најава"
+  not_read: "не се чита"
+safety:
+  more_cases:
+    one: "и уште %{count} задача"
+    other: "и уште %{count} задачи"
+  not_read_since: "%{account} не се чита од %{since}"
+  never_read: "%{account}: сѐ уште не е читана"
+  never_read_because: "%{account} не се чита: %{reason}"
+  none_read: "Ниту една сметка не се чита: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} сметка не се чита"
+    other: "%{count} сметки не се читаат"
+status:
+  no_accounts: "Сѐ уште нема сметки"
+  all_read:
+    one: "%{count} сметка е прочитана"
+    other: "%{count} сметки се прочитани"
+  some_read: "%{read} од %{total} се прочитани"
+  few_read: "Прочитани %{read} од %{total}"
+  of_mailboxes:
+    one: "%{count} сметка"
+    other: "%{count} сметки"
+  ago: "пред %{time}"
+  just_now: "штотуку"
+  oldest: "најстара проверка: пред %{time}"
+  reading_old: "Се вчитува постарата пошта"
+  judging: "Пораките се распоредуваат одново"
+  oldest_short: "проверка пред %{time}"
+  missing:
+    one: "останува %{count} порака"
+    other: "остануваат %{count} пораки"
+due:
+  none: "без рок"
+  unsure: "нејасен рок"
+  this_day: "денес"
+  passed: "доцни %{time}"
+  minutes:
+    one: "%{count} мин."
+    other: "%{count} мин."
+  hours:
+    one: "%{count} ч."
+    other: "%{count} ч."
+  days:
+    one: "%{count} ден"
+    other: "%{count} дена"
+  today: "Денес, %{date}"
+  yesterday: "Вчера, %{date}"
+  at_today: "во %{time}"
+  at_tomorrow: "утре, %{time}"
+  said: "пред %{time}"
+  year: "%{year}"
+moved:
+  inbox: "Преместено во „Дојдовни“"
+  archive: "Архивирано"
+  spam: "Преместено во спам"
+  trash: "Преместено во корпата"

@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Bæta við pósthólfi"
+  settings: "Stillingar"
+  sync: "Sækja póst"
+sidebar:
+  fold: "Fella hliðarstikuna saman"
+  syncing:
+    one: "Sæki póst í %{count} pósthólf"
+    other: "Sæki póst í %{count} pósthólf"
+window:
+  minimize: "Minnka"
+  maximize: "Stækka"
+  close: "Loka"
+tree:
+  all: "Öll pósthólf"
+  no_sign_in: "óinnskráð"
+  not_read: "ekki lesið"
+safety:
+  more_cases:
+    one: "og %{count} mál í viðbót"
+    other: "og %{count} mál í viðbót"
+  not_read_since: "%{account} ekki lesið síðan %{since}"
+  never_read: "%{account} ekki lesið enn"
+  never_read_because: "%{account} ekki lesið: %{reason}"
+  none_read: "Ekkert pósthólf er lesið: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} pósthólf er ekki lesið"
+    other: "%{count} pósthólf eru ekki lesin"
+status:
+  no_accounts: "Engin pósthólf enn"
+  all_read:
+    one: "%{count} pósthólf lesið"
+    other: "%{count} pósthólf lesin"
+  some_read: "%{read} af %{total} lesin"
+  few_read: "%{read} af %{total} pósthólfum lesin"
+  of_mailboxes:
+    one: "%{count} pósthólf"
+    other: "%{count} pósthólf"
+  ago: "fyrir %{time}"
+  just_now: "rétt í þessu"
+  oldest: "elst athugað: fyrir %{time}"
+  reading_old: "Sæki eldri póst"
+  judging: "Uppfæri staðina"
+  oldest_short: "athugað fyrir %{time}"
+  missing:
+    one: "%{count} póstur eftir"
+    other: "%{count} póstar eftir"
+due:
+  none: "án dags."
+  unsure: "dags. óviss"
+  this_day: "í dag"
+  passed: "liðið fyrir %{time}"
+  minutes:
+    one: "%{count} mín."
+    other: "%{count} mín."
+  hours:
+    one: "%{count} klst."
+    other: "%{count} klst."
+  days:
+    one: "%{count} d."
+    other: "%{count} d."
+  today: "Í dag, %{date}"
+  yesterday: "Í gær, %{date}"
+  at_today: "kl. %{time}"
+  at_tomorrow: "á morgun, %{time}"
+  said: "fyrir %{time}"
+  year: "%{year}"
+moved:
+  inbox: "Fært í innhólfið"
+  archive: "Sett í geymslu"
+  spam: "Fært í ruslpóst"
+  trash: "Fært í ruslið"

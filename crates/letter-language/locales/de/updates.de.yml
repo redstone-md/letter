@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Updates"
+  daily: "Täglich nach Updates suchen"
+  daily_hint: "Einmal am Tag fragt Letter bei %{host} nach der neuesten Version. Der Server sieht die Internetadresse dieses Computers und sonst nichts über Sie."
+  now: "Dies ist Letter %{version}"
+  checking: "%{host} wird gefragt …"
+  never_asked: "Seit dem Start wurde noch nicht gefragt."
+  fault:
+    not_a_release: "Dies ist keine Version von Letter. Nichts davon wurde verwendet."
+    older: "Der Server bietet eine ältere Version an als zuvor. Sie wurde abgelehnt."
+    incomplete: "Der Download ist abgebrochen. Versuchen Sie es erneut."
+    disk: "%{path} konnte nicht geschrieben werden."
+    server: "Der Update-Server hat nicht richtig geantwortet."
+    unreachable: "Der Update-Server ist nicht erreichbar. Versuchen Sie es später erneut."

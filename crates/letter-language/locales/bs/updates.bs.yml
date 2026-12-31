@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Ažuriranja"
+  daily: "Provjeravaj ažuriranja svaki dan"
+  daily_hint: "Letter jednom dnevno pita %{host} koja je verzija najnovija. Server vidi internet adresu ovog računara i ništa drugo o vama."
+  now: "Ovo je Letter %{version}"
+  checking: "Pitam %{host}…"
+  never_asked: "Od pokretanja još nije provjeravano."
+  fault:
+    not_a_release: "Ovo nije izdanje programa Letter. Ništa nije upotrijebljeno."
+    older: "Server nudi stariju verziju nego ranije. Odbijena je."
+    incomplete: "Preuzimanje je prekinuto. Pokušajte ponovo."
+    disk: "Zapisivanje nije uspjelo: %{path}."
+    server: "Server za ažuriranja nije ispravno odgovorio."
+    unreachable: "Server za ažuriranja nije dostupan. Pokušajte kasnije."

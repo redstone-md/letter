@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Güncellemeler"
+  daily: "Güncellemeleri her gün denetle"
+  daily_hint: "Letter günde bir kez %{host} sunucusuna en yeni sürümün hangisi olduğunu sorar. Sunucu bu bilgisayarın internet adresini görür, sizinle ilgili başka bir şey görmez."
+  now: "Bu, Letter %{version}"
+  checking: "%{host} sunucusuna soruluyor…"
+  never_asked: "Letter açıldığından beri denetlenmedi."
+  fault:
+    not_a_release: "Bu bir Letter sürümü değil. Hiçbir şey kullanılmadı."
+    older: "Sunucu öncekinden daha eski bir sürüm sunuyor. Reddedildi."
+    incomplete: "İndirme yarıda kaldı. Yeniden deneyin."
+    disk: "Yazılamadı: %{path}."
+    server: "Güncelleme sunucusu düzgün yanıt vermedi."
+    unreachable: "Güncelleme sunucusuna ulaşılamıyor. Daha sonra yeniden deneyin."

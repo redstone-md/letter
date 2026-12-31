@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "%{name} entfernen"
+  broken: "Das ist keine Adresse"
+  more_later: "Weitere Personen erscheinen, während alte Nachrichten geladen werden."
+  name: "Name"
+  rename: "Namen speichern"
+  renamed: "%{address} heißt jetzt %{name}"
+  as_before: "Das Adressbuch ist wieder wie zuvor"
+  same_as: "Dieselbe Person wie …"
+  merged: "%{name} und %{other} sind eine Person"
+  separate: "Trennen"
+  separated: "%{address} ist wieder eine eigene Person"
+  forget: "Nicht mehr vorschlagen"
+  forgotten: "%{address} wird nicht mehr vorgeschlagen"
+  take_out: "Aus der Nachricht entfernen"
+  new: "An diese Adresse haben Sie noch nie geschrieben"

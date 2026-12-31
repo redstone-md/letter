@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Elimină %{name}"
+  broken: "Aceasta nu este o adresă"
+  more_later: "Apar mai multe persoane pe măsură ce se citesc mesajele vechi."
+  name: "Nume"
+  rename: "Salvează numele"
+  renamed: "%{address} se numește acum %{name}"
+  as_before: "Agenda este ca înainte"
+  same_as: "Aceeași persoană ca…"
+  merged: "%{name} și %{other} sunt o singură persoană"
+  separate: "Separă"
+  separated: "%{address} este din nou o persoană separată"
+  forget: "Nu mai propune"
+  forgotten: "%{address} nu mai este propusă"
+  take_out: "Scoate din mesaj"
+  new: "Nu ai scris niciodată la această adresă"

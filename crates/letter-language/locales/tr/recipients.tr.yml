@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "%{name} kişisini kaldır"
+  broken: "Bu bir adres değil"
+  more_later: "Eski iletiler okundukça daha çok kişi görünür."
+  name: "Ad"
+  rename: "Adı kaydet"
+  renamed: "%{address} adresinin yeni adı: %{name}"
+  as_before: "Adres defteri eski hâlinde"
+  same_as: "Şununla aynı kişi…"
+  merged: "%{name} ve %{other} aynı kişi"
+  separate: "Ayır"
+  separated: "%{address} yeniden ayrı bir kişi"
+  forget: "Bir daha önerme"
+  forgotten: "%{address} artık önerilmiyor"
+  take_out: "İletiden çıkar"
+  new: "Bu adrese hiç yazmadınız"

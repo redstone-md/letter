@@ -1,0 +1,33 @@
+_version: 1
+programs:
+  title: "Prijungtos programos"
+  serve: "Leisti programoms skaityti laiškus"
+  serve_hint: "Jūsų prijungta programa gali skaityti šiuos laiškus ir gali juos siųsti savo paslaugos teikėjui. Ji negali nieko keisti, siųsti ar spręsti."
+  accounts: "Paskyros, kurias programos gali skaityti"
+  none: "Nepažymėta jokia paskyra, todėl programos laiškų negauna."
+  others: "Programos skaito tik pažymėtas paskyras."
+  security: "Ir kodai bei saugos laiškai"
+  security_hint: "Vienkartiniai kodai, prisijungimai ir slaptažodžiai. Nepažymėjus „Letter“ jų nepateikia, kaip ir laiškų, kurių dar neperžiūrėjo."
+  connect: "Prijungti programą"
+  connect_hint: "Duokite programai šią komandą. Ji tinka visoms programoms, kurios supranta MCP."
+  copy: "Kopijuoti komandą"
+  copied: "Komanda nukopijuota"
+  log: "Ką programos skaito"
+  log_hint: "Viena eilutė kiekvienai programai ir dienai, saugoma metus."
+  log_note: "Pavadinimą programa nurodo pati."
+  log_empty: "Dar jokia programa laiškų neskaitė"
+  log_reading: "Skaitomas sąrašas"
+  log_failed: "Sąrašo perskaityti nepavyko"
+  again: "Skaityti dar kartą"
+  searches:
+    one: "%{count} paieška"
+    few: "%{count} paieškos"
+    other: "%{count} paieškų"
+  mails:
+    one: "perskaitytas %{count} laiškas"
+    few: "perskaityti %{count} laiškai"
+    other: "perskaityta %{count} laiškų"
+  gone:
+    one: "%{count} pašalinta paskyra"
+    few: "%{count} pašalintos paskyros"
+    other: "%{count} pašalintų paskyrų"

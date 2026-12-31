@@ -1,0 +1,118 @@
+_version: 1
+quiet:
+  title:
+    like_this: "Buna benzer iletiler sessize alınsın mı?"
+    newsletter: "Bu bülten sessize alınsın mı?"
+    every_newsletter: "Tüm bültenler sessize alınsın mı?"
+    impossible: "Buna benzer iletiler görünür kalır"
+    agreed: "Bu zaten sessizde"
+    rare:
+      one: "Bir kez görüldü. Bundan sonra tam olarak bu metin sessize alınsın mı?"
+      other: "%{count} kez görüldü. Bundan sonra tam olarak bu metin sessize alınsın mı?"
+    reading: "Sessizde kalsın mı?"
+  last_90_days: "son 90 gün"
+  based_on:
+    one: "%{count} günlük iletiye göre"
+    other: "%{count} günlük iletiye göre"
+  reading: "Son 90 günün iletilerinde deneniyor…"
+  reading_mail: "İleti okunuyor…"
+  no_text: "Burada metin yok."
+  failed: "Önizleme hazırlanamadı, hiçbir şey değiştirilmedi. %{reason}"
+  gone: "Bu ileti artık burada değil."
+  back: "İletilere dön"
+  of: "%{some} / %{all}"
+  start: "arıza başlıyor"
+  end: "arıza bitiyor"
+  seen_only:
+    one: "yalnızca bir kez görüldü"
+    other: "yalnızca %{count} kez görüldü"
+  along:
+    one: "%{count} tanesi işaretlilerle birlikte gidiyor"
+    other: "%{count} tanesi işaretlilerle birlikte gidiyor"
+  other_mail: "Bu gönderenin diğer iletileri"
+  sentences: "Böyle her iletide bulunması gerekenler"
+  may_differ: "# yerinde başka sayılar, adlar ve tarihler olabilir"
+  missing_in: "%{all} iletiden %{some} tanesinde yoktu"
+  may_be_missing: "olmayabilir"
+  stays:
+    one: "Görünür kalıyor, %{count} ileti"
+    other: "Görünür kalıyor, %{count} ileti"
+  why:
+    you_decided: "siz başka türlü karar verdiniz"
+    from_person: "yazdığınız birinden"
+    raised: "içinde bir soru, tarih ya da talep var"
+    unknown_end: "Letter bunu hangi iletinin bitirdiğini bilmiyor. Biri gelene kadar görünür kalır"
+    not_confirmed: "gönderen doğrulanmadı"
+    unclear_state: "bir arızadan söz ediyor ama hangisi olduğu açık değil"
+    other_subject: "konusu farklı"
+    new_sentence: "yeni bir cümle var"
+    missing_sentence: "bir cümle eksik"
+    new_part: "yeni bir dosya, bağlantı ya da resim var"
+    other_name: "gönderen adı farklı"
+    not_ticked:
+      one: "yukarıda işaretlenmedi"
+      other: "yukarıda işaretlenmedi"
+    needs_you:
+      one: "sizi bekliyor"
+      other: "sizi bekliyor"
+    not_only_to_read:
+      one: "yalnızca okunmak için değil"
+      other: "yalnızca okunmak için değil"
+    invitation:
+      one: "bir davet"
+      other: "bir davet"
+    not_delivered:
+      one: "iletinizin ulaşmadığını söylüyor"
+      other: "iletinizin ulaşmadığını söylüyor"
+    answers_you:
+      one: "iletinize yanıt veriyor"
+      other: "iletinize yanıt veriyor"
+    may_matter:
+      one: "sizi ilgilendiriyor olabilir"
+      other: "sizi ilgilendiriyor olabilir"
+    rare:
+      one: "emin olmak için çok seyrek geldi"
+      other: "emin olmak için çok seyrek geldi"
+    not_read:
+      one: "Letter tamamını okuyamadı"
+      other: "Letter tamamını okuyamadı"
+    points_elsewhere:
+      one: "yalnızca başka yerde bir şeyin beklediğini söylüyor"
+      other: "yalnızca başka yerde bir şeyin beklediğini söylüyor"
+    not_loaded: "metin henüz yüklenmedi. Karar, yüklenince geçerli olur"
+  already:
+    one: "Bu gönderenin %{count} iletisi zaten sessizde."
+    other: "Bu gönderenin %{count} iletisi zaten sessizde."
+  forward:
+    title: "Kendiliğinden öne çıkanlar"
+    trouble: "yeni ya da eksik bir cümle, bir soru, bir tarih, bir dosya, zamanında bitmeyen bir arıza"
+    notice: "yeni ya da eksik bir cümle, bir soru, bir tarih, bir dosya"
+    newsletter: "sizi ilgilendiren bir talep ya da tarih, doğrulanmamış bir gönderen"
+  server: "Sunucu: hiçbir şey değişmez"
+  cancel: "Vazgeç"
+  close: "Kapat"
+  only_try: "Yalnızca 7 gün dene"
+  counting: "Sayılıyor…"
+  tick_first: "Bir metin işaretleyin"
+  agree: "Sessiz: %{quiet}, görünür: %{kept}"
+  agree_all: "Sessize al: %{quiet}"
+  stop: "Artık sessizde tutma"
+  end_trial: "Denemeyi bitir"
+  one_at_a_time: "Sessize alma tek tür ileti için kararlaştırılır. Yalnızca birini işaretleyin"
+  agreed:
+    like_this: "Buna benzer iletileri sessize aldığınız tarih: %{date}."
+    newsletter: "Bu bülteni sessize aldığınız tarih: %{date}."
+    every_newsletter: "Tüm bültenleri sessize aldığınız tarih: %{date}."
+  bar:
+    no_longer: "Artık sessizde değil: %{who}"
+    quiet_again: "Yeniden sessizde"
+    agreed: "Artık sessizde: %{who} adlı gönderenin buna benzer iletileri, eskiler de"
+    newsletter: "Sessizde: %{who} adlı gönderenin her iletisi"
+    every_newsletter: "Sessizde: tüm bültenler"
+    trial: "Denemede, bitiş: %{date}. Hepsi görünür kalıyor"
+    stopped: "Yeniden görünür"
+    still_with_all: "Tüm bültenlerle birlikte hâlâ sessizde"
+    trial_ended: "Deneme bitti"
+  trying_on:
+    one: "Son 90 günün %{count} iletisinde deneniyor…"
+    other: "Son 90 günün %{count} iletisinde deneniyor…"

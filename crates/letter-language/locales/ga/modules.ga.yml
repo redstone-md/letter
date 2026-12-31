@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Seoladh API atá comhoiriúnach le OpenAI"
+  description: "Achoimrí agus dréachtfhreagraí. Úsáideann sé freastalaí Ollama ar an ríomhaire seo mura socraíonn tú ceann eile."
+  key: "Eochair API, má tá sí ag teastáil ón bhfreastalaí"
+  model: "Samhail"
+  name: "Cúntóir IS"
+  reply: "Dréachtaigh freagra"
+  save: "Sábháil"
+  saved: "Socruithe IS sábháilte"
+  summarize: "Achoimrigh"
+modules:
+  access: "Rochtain: %{list}"
+  hint: "Cóipeáil fillteán modúil isteach i bhfillteán na modúl agus beidh sé anseo láithreach. Is ríomhchlár é modúl a ritheann le do chearta úsáideora, mar sin ná cumasaigh ach na cinn a bhfuil muinín agat astu."
+  open_folder: "Oscail fillteán na modúl"
+  running: "Ag obair…"
+  title: "Modúil"
+permission:
+  network: "líonra"
+  read_body: "téacs na teachtaireachta atá oscailte"
+  read_headers: "seoltóir, ábhar agus dáta"

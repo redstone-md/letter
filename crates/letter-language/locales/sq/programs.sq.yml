@@ -1,0 +1,30 @@
+_version: 1
+programs:
+  title: "Programe të lidhura"
+  serve: "Lejo programet të lexojnë postën"
+  serve_hint: "Programi që lidhni mund t’i lexojë këto mesazhe dhe mund t’ia dërgojë ofruesit të vet. Nuk mund të ndryshojë, të dërgojë ose të vendosë asgjë."
+  accounts: "Llogaritë që programet mund t’i lexojnë"
+  none: "Asnjë llogari nuk është shënuar, prandaj programet nuk marrin mesazhe."
+  others: "Programet lexojnë vetëm llogaritë e shënuara."
+  security: "Edhe kodet dhe mesazhet e sigurisë"
+  security_hint: "Kode për një përdorim, hyrje dhe fjalëkalime. Pa këtë shenjë Letter i lë jashtë, si edhe mesazhet që nuk i ka shqyrtuar ende."
+  connect: "Lidh një program"
+  connect_hint: "Jepini programit këtë komandë. Punon me çdo program që njeh MCP."
+  copy: "Kopjo komandën"
+  copied: "Komanda u kopjua"
+  log: "Çfarë lexuan programet"
+  log_hint: "Një rresht për çdo program dhe ditë, ruhet një vit."
+  log_note: "Emri është ai që ia jep vetes programi."
+  log_empty: "Ende asnjë program nuk ka lexuar mesazhe"
+  log_reading: "Po lexohet lista"
+  log_failed: "Lista nuk u lexua dot"
+  again: "Lexo përsëri"
+  searches:
+    one: "%{count} kërkim"
+    other: "%{count} kërkime"
+  mails:
+    one: "%{count} mesazh i lexuar"
+    other: "%{count} mesazhe të lexuara"
+  gone:
+    one: "%{count} llogari e hequr"
+    other: "%{count} llogari të hequra"

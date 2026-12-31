@@ -1,0 +1,124 @@
+_version: 1
+now:
+  title:
+    one: "Čaka vas %{count} opravilo"
+    two: "Čakata vas %{count} opravili"
+    few: "Čakajo vas %{count} opravila"
+    other: "Čaka vas %{count} opravil"
+  nearest_in: "najbližje čez %{time}"
+  nearest_on: "najbližje: %{time}"
+  late:
+    one: "%{count} zamuja"
+    two: "%{count} zamujata"
+    few: "%{count} zamujajo"
+    other: "%{count} zamuja"
+  new:
+    one: "Pokaži %{count} novo"
+    two: "Pokaži %{count} novi"
+    few: "Pokaži %{count} nova"
+    other: "Pokaži %{count} novih"
+  no_place:
+    one: "%{count} sporočilo nima mesta"
+    two: "%{count} sporočili nimata mesta"
+    few: "%{count} sporočila nimajo mesta"
+    other: "%{count} sporočil nima mesta"
+  closed: "zaključeno"
+  more_unclear:
+    one: "še %{count}, najstarejše: %{time}"
+    two: "še %{count}, najstarejše: %{time}"
+    few: "še %{count}, najstarejše: %{time}"
+    other: "še %{count}, najstarejše: %{time}"
+  people: "Od tistih, ki ste jim pisali"
+  people_new:
+    one: "%{count} novo:"
+    two: "%{count} novi:"
+    few: "%{count} nova:"
+    other: "%{count} novih:"
+  people_left:
+    one: "%{count} prebrano, brez odgovora:"
+    two: "%{count} prebrani, brez odgovora:"
+    few: "%{count} prebrana, brez odgovora:"
+    other: "%{count} prebranih, brez odgovora:"
+  people_none: "nič novega"
+  and_more: "in še %{count}"
+  unreadable: "Letter ni mogel prebrati svojih datotek: ta stran je morda zastarela. Vsako minuto poskusi znova."
+  later_none: "nič ni preloženo"
+  later_today:
+    one: "%{count} se vrne danes:"
+    two: "%{count} se vrneta danes:"
+    few: "%{count} se vrnejo danes:"
+    other: "%{count} se vrne danes:"
+  later_next: "naslednje %{date}:"
+  since: "%{count} od včeraj ob %{time}"
+  need_sign_in:
+    one: "%{count} predal čaka na prijavo"
+    two: "%{count} predala čakata na prijavo"
+    few: "%{count} predali čakajo na prijavo"
+    other: "%{count} predalov čaka na prijavo"
+  common_fault: "%{cause}: %{count}"
+  alike:
+    one: "%{who}: še %{count} takšno"
+    two: "%{who}: še %{count} takšni"
+    few: "%{who}: še %{count} takšna"
+    other: "%{who}: še %{count} takšnih"
+  old:
+    one: "Pokaži %{count} starejše opravilo brez novosti"
+    two: "Pokaži %{count} starejši opravili brez novosti"
+    few: "Pokaži %{count} starejša opravila brez novosti"
+    other: "Pokaži %{count} starejših opravil brez novosti"
+  old_open:
+    one: "Skrij %{count} starejše opravilo brez novosti"
+    two: "Skrij %{count} starejši opravili brez novosti"
+    few: "Skrij %{count} starejša opravila brez novosti"
+    other: "Skrij %{count} starejših opravil brez novosti"
+  more_pressing:
+    one: "%{count} omenja izgubo ali rok"
+    two: "%{count} omenjata izgubo ali rok"
+    few: "%{count} omenjajo izgubo ali rok"
+    other: "%{count} omenja izgubo ali rok"
+group:
+  text:
+    one: "%{count} sporočilo s tem besedilom, o njem še niste odločili"
+    two: "%{count} sporočili z enakim besedilom, o njem še niste odločili"
+    few: "%{count} sporočila z enakim besedilom, o njem še niste odločili"
+    other: "%{count} sporočil z enakim besedilom, o njem še niste odločili"
+  first_seen:
+    one: "%{count} novo besedilo, o njem še niste odločili"
+    two: "%{count} različni besedili, o njiju še niste odločili"
+    few: "%{count} različna besedila, o njih še niste odločili"
+    other: "%{count} različnih besedil, o njih še niste odločili"
+  unconfirmed:
+    one: "%{count} nujno sporočilo, pošiljatelj ni potrjen"
+    two: "%{count} nujni sporočili, pošiljatelj ni potrjen"
+    few: "%{count} nujna sporočila, pošiljatelj ni potrjen"
+    other: "%{count} nujnih sporočil, pošiljatelj ni potrjen"
+  urgent_bulk:
+    one: "%{count} množično sporočilo, ki poudarja nujnost"
+    two: "%{count} množični sporočili, ki poudarjata nujnost"
+    few: "%{count} množična sporočila, ki poudarjajo nujnost"
+    other: "%{count} množičnih sporočil, ki poudarjajo nujnost"
+  bulk:
+    one: "%{count} novičnik: prošnja ali drug jezik"
+    two: "%{count} novičnika: prošnje ali drug jezik"
+    few: "%{count} novičniki: prošnje ali drug jezik"
+    other: "%{count} novičnikov: prošnje ali drug jezik"
+  people:
+    one: "Pisala je %{count} nova oseba"
+    two: "Pisali sta %{count} novi osebi"
+    few: "Pisale so %{count} nove osebe"
+    other: "Pisalo je %{count} novih oseb"
+  services:
+    one: "Pisala je %{count} nova storitev"
+    two: "Pisali sta %{count} novi storitvi"
+    few: "Pisale so %{count} nove storitve"
+    other: "Pisalo je %{count} novih storitev"
+  unnoticed:
+    one: "%{count} sporočilo znanega pošiljatelja, nič ne izstopa"
+    two: "%{count} sporočili znanih pošiljateljev, nič ne izstopa"
+    few: "%{count} sporočila znanih pošiljateljev, nič ne izstopa"
+    other: "%{count} sporočil znanih pošiljateljev, nič ne izstopa"
+  doubted:
+    one: "%{count} sporočilo znanega pošiljatelja, v njem je morda kaj pomembnega"
+    two: "%{count} sporočili znanih pošiljateljev, v njiju je morda kaj pomembnega"
+    few: "%{count} sporočila znanih pošiljateljev, v njih je morda kaj pomembnega"
+    other: "%{count} sporočil znanih pošiljateljev, v njih je morda kaj pomembnega"

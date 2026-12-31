@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Lisää postilaatikko"
+  settings: "Asetukset"
+  sync: "Nouda viestit"
+sidebar:
+  fold: "Piilota sivupalkki"
+  syncing:
+    one: "Tarkistetaan %{count} tiliä"
+    other: "Tarkistetaan %{count} tiliä"
+window:
+  minimize: "Pienennä"
+  maximize: "Suurenna"
+  close: "Sulje"
+tree:
+  all: "Kaikki tilit"
+  no_sign_in: "ei kirjautunut"
+  not_read: "ei haeta"
+safety:
+  more_cases:
+    one: "ja vielä %{count} asia"
+    other: "ja vielä %{count} asiaa"
+  not_read_since: "%{account}: ei haeta, viimeksi haettu %{since}"
+  never_read: "%{account}: viestejä ei ole vielä haettu"
+  never_read_because: "%{account}: viestejä ei haeta, %{reason}"
+  none_read: "Minkään tilin viestejä ei haeta: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} tilin viestejä ei haeta"
+    other: "%{count} tilin viestejä ei haeta"
+status:
+  no_accounts: "Ei vielä tilejä"
+  all_read:
+    one: "%{count} tili tarkistettu"
+    other: "%{count} tiliä tarkistettu"
+  some_read: "%{read}/%{total} tarkistettu"
+  few_read: "%{read}/%{total} tiliä tarkistettu"
+  of_mailboxes:
+    one: "%{count} tili"
+    other: "%{count} tiliä"
+  ago: "%{time} sitten"
+  just_now: "juuri äsken"
+  oldest: "vanhin tarkistus: %{time} sitten"
+  reading_old: "Haetaan vanhoja viestejä"
+  judging: "Päivitetään paikkoja"
+  oldest_short: "tarkistus %{time} sitten"
+  missing:
+    one: "%{count} viesti jäljellä"
+    other: "%{count} viestiä jäljellä"
+due:
+  none: "ei määräaikaa"
+  unsure: "aika epävarma"
+  this_day: "tänään"
+  passed: "myöhässä %{time}"
+  minutes:
+    one: "%{count} min"
+    other: "%{count} min"
+  hours:
+    one: "%{count} t"
+    other: "%{count} t"
+  days:
+    one: "%{count} pv"
+    other: "%{count} pv"
+  today: "Tänään, %{date}"
+  yesterday: "Eilen, %{date}"
+  at_today: "klo %{time}"
+  at_tomorrow: "huomenna klo %{time}"
+  said: "%{time} sitten"
+  year: "%{year}"
+moved:
+  inbox: "Siirretty saapuneisiin"
+  archive: "Arkistoitu"
+  spam: "Siirretty roskapostiin"
+  trash: "Siirretty roskakoriin"

@@ -1,0 +1,118 @@
+_version: 1
+quiet:
+  title:
+    like_this: "Mettre en sourdine les messages similaires ?"
+    newsletter: "Mettre cette newsletter en sourdine ?"
+    every_newsletter: "Mettre toutes les newsletters en sourdine ?"
+    impossible: "Les messages similaires restent visibles"
+    agreed: "C’est déjà en sourdine"
+    rare:
+      one: "Vu %{count} fois. Mettre désormais en sourdine exactement ce texte ?"
+      other: "Vu %{count} fois. Mettre désormais en sourdine exactement ce texte ?"
+    reading: "Mettre en sourdine ?"
+  last_90_days: "90 derniers jours"
+  based_on:
+    one: "d’après %{count} jour de courrier"
+    other: "d’après %{count} jours de courrier"
+  reading: "Essai sur les messages des 90 derniers jours…"
+  reading_mail: "Lecture du message…"
+  no_text: "Il n’y a pas de texte ici."
+  failed: "L’aperçu n’a pas pu être préparé, rien n’a été modifié. %{reason}"
+  gone: "Ce message n’est plus ici."
+  back: "Retour aux messages"
+  of: "%{some} sur %{all}"
+  start: "début de l’incident"
+  end: "fin de l’incident"
+  seen_only:
+    one: "vu seulement %{count} fois"
+    other: "vu seulement %{count} fois"
+  along:
+    one: "%{count} part avec ceux qui sont cochés"
+    other: "%{count} partent avec ceux qui sont cochés"
+  other_mail: "Autres messages de cet expéditeur"
+  sentences: "Doit figurer dans chacun de ces messages"
+  may_differ: "D’autres nombres, noms et dates peuvent remplacer #"
+  missing_in: "absent dans %{some} sur %{all}"
+  may_be_missing: "peut manquer"
+  stays:
+    one: "Reste visible, %{count} message"
+    other: "Restent visibles, %{count} messages"
+  why:
+    you_decided: "vous en avez décidé autrement"
+    from_person: "d’une personne à qui vous avez écrit"
+    raised: "contient une question, une date ou une demande"
+    unknown_end: "Letter ne sait pas quel message y met fin. Reste visible jusqu’à ce qu’il en arrive un"
+    not_confirmed: "expéditeur non confirmé"
+    unclear_state: "parle d’un incident, sans dire clairement lequel"
+    other_subject: "un autre objet"
+    new_sentence: "contient une nouvelle phrase"
+    missing_sentence: "il manque une phrase"
+    new_part: "contient un nouveau fichier, lien ou une nouvelle image"
+    other_name: "un autre nom d’expéditeur"
+    not_ticked:
+      one: "non coché plus haut"
+      other: "non cochés plus haut"
+    needs_you:
+      one: "vous attend"
+      other: "vous attendent"
+    not_only_to_read:
+      one: "pas seulement à lire"
+      other: "pas seulement à lire"
+    invitation:
+      one: "c’est une invitation"
+      other: "ce sont des invitations"
+    not_delivered:
+      one: "dit que votre message n’a pas été remis"
+      other: "disent que votre message n’a pas été remis"
+    answers_you:
+      one: "répond à votre message"
+      other: "répondent à votre message"
+    may_matter:
+      one: "vous concerne peut-être"
+      other: "vous concernent peut-être"
+    rare:
+      one: "trop rare pour conclure"
+      other: "trop rares pour conclure"
+    not_read:
+      one: "Letter n’a pas pu le lire en entier"
+      other: "Letter n’a pas pu les lire en entier"
+    points_elsewhere:
+      one: "dit seulement que quelque chose attend ailleurs"
+      other: "disent seulement que quelque chose attend ailleurs"
+    not_loaded: "texte pas encore chargé. La décision s’y appliquera ensuite"
+  already:
+    one: "%{count} message de cet expéditeur est déjà en sourdine."
+    other: "%{count} messages de cet expéditeur sont déjà en sourdine."
+  forward:
+    title: "Sera mis en avant de lui-même"
+    trouble: "une phrase nouvelle ou manquante, une question, une date, un fichier, un incident qui ne finit pas à temps"
+    notice: "une phrase nouvelle ou manquante, une question, une date, un fichier"
+    newsletter: "une demande ou une date qui vous concerne, un expéditeur non confirmé"
+  server: "Serveur : rien ne change"
+  cancel: "Annuler"
+  close: "Fermer"
+  only_try: "Essayer seulement pendant 7 jours"
+  counting: "Comptage…"
+  tick_first: "Cochez un texte"
+  agree: "Sourdine : %{quiet}, visibles : %{kept}"
+  agree_all: "Mettre en sourdine : %{quiet}"
+  stop: "Ne plus mettre en sourdine"
+  end_trial: "Terminer l’essai"
+  one_at_a_time: "La mise en sourdine se décide pour un seul type de message. N’en cochez qu’un"
+  agreed:
+    like_this: "Vous avez mis en sourdine les messages similaires : %{date}."
+    newsletter: "Vous avez mis cette newsletter en sourdine : %{date}."
+    every_newsletter: "Vous avez mis toutes les newsletters en sourdine : %{date}."
+  bar:
+    no_longer: "N’est plus en sourdine : %{who}"
+    quiet_again: "De nouveau en sourdine"
+    agreed: "En sourdine : messages similaires de %{who}, anciens compris"
+    newsletter: "En sourdine : tout ce que %{who} envoie"
+    every_newsletter: "En sourdine : toutes les newsletters"
+    trial: "À l’essai, fin : %{date}. Tout reste visible"
+    stopped: "De nouveau visible"
+    still_with_all: "Toujours en sourdine, avec toutes les newsletters"
+    trial_ended: "L’essai est terminé"
+  trying_on:
+    one: "Essai sur %{count} message des 90 derniers jours…"
+    other: "Essai sur %{count} messages des 90 derniers jours…"

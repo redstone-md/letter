@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Sūtīšana"
+  undo: "Laiks vēstules atsaukšanai"
+  undo_hint: "Tik ilgi vēstule gaida pēc “Sūtīt”. Ja Letter aizver, vēstule netiek nosūtīta, un nākamajā palaišanas reizē Letter par to pajautās."
+  at_once: "Nav"
+  seconds: "%{count} s"
+  awaits: "Gaidīt atbildi uz jautājumu"
+  awaits_hint: "Ja vēstulē kaut kas ir jautāts, Letter piedāvā to atgriezt, ja neviens neatbild. To var mainīt katrai vēstulei."
+  signs: "Paraksts zem atbildēm"
+  signs_hint: "Jaunā vēstulē vienmēr ir tās adreses paraksts."

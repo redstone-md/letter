@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Fjarlægja %{name}"
+  broken: "Þetta er ekki netfang"
+  more_later: "Fleira fólk birtist á meðan gamall póstur er lesinn."
+  name: "Nafn"
+  rename: "Vista nafnið"
+  renamed: "%{address} heitir nú %{name}"
+  as_before: "Netfangaskráin er eins og hún var"
+  same_as: "Sama manneskja og…"
+  merged: "%{name} og %{other} eru ein manneskja"
+  separate: "Aðgreina"
+  separated: "%{address} er aftur sérstök manneskja"
+  forget: "Ekki stinga upp á aftur"
+  forgotten: "Ekki er lengur stungið upp á %{address}"
+  take_out: "Fjarlægja úr bréfinu"
+  new: "Þú hefur aldrei skrifað á þetta netfang"

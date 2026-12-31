@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Eguneraketak"
+  daily: "Bilatu eguneraketak egunero"
+  daily_hint: "Egunean behin Letterrek %{host} zerbitzariari galdetzen dio zein den bertsio berriena. Zerbitzariak ordenagailu honen interneteko helbidea ikusten du, eta zuri buruz beste ezer ez."
+  now: "Hau Letter %{version} da"
+  checking: "%{host} zerbitzariari galdetzen…"
+  never_asked: "Abiarazi denetik ez zaio inori galdetu."
+  fault:
+    not_a_release: "Hau ez da Letterren bertsio bat. Ez da ezer erabili."
+    older: "Zerbitzariak lehengoa baino bertsio zaharragoa eskaintzen du. Baztertu egin da."
+    incomplete: "Deskarga eten egin da. Saiatu berriro."
+    disk: "Ezin izan da idatzi: %{path}."
+    server: "Eguneraketa-zerbitzariak ez du behar bezala erantzun."
+    unreachable: "Ezin da eguneraketa-zerbitzariarekin konektatu. Saiatu berriro geroago."

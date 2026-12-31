@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Eltávolítás: %{name}"
+  broken: "Ez nem cím"
+  more_later: "A régi levelek beolvasása közben további emberek jelennek meg."
+  name: "Név"
+  rename: "Név mentése"
+  renamed: "%{address} új neve: %{name}"
+  as_before: "A címjegyzék újra a korábbi állapotában van"
+  same_as: "Ugyanaz a személy, mint…"
+  merged: "%{name} és %{other} egy személy"
+  separate: "Szétválasztás"
+  separated: "%{address} újra önálló személy"
+  forget: "Ne javasolja többé"
+  forgotten: "%{address} többé nem szerepel a javaslatok között"
+  take_out: "Eltávolítás a levélből"
+  new: "Erre a címre még sosem írt"

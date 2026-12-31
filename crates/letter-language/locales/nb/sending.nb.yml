@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Sending"
+  undo: "Tid til å trekke tilbake en e-post"
+  undo_hint: "Så lenge venter en e-post etter «Send». Lukker du Letter, holdes den tilbake, og du blir spurt ved neste start."
+  at_once: "Ingen"
+  seconds: "%{count} s"
+  awaits: "Vent på svar på et spørsmål"
+  awaits_hint: "Når en e-post stiller et spørsmål, foreslår Letter å hente den frem igjen hvis ingen svarer. Du kan endre det for hver e-post."
+  signs: "Signatur under svar"
+  signs_hint: "En ny e-post har alltid signaturen til adressen."

@@ -1,0 +1,30 @@
+_version: 1
+programs:
+  title: "Tengd forrit"
+  serve: "Leyfa forritum að lesa póst"
+  serve_hint: "Forritið sem þú tengir getur lesið þennan póst og kann að senda hann til þjónustu sinnar. Það getur engu breytt, ekkert sent og ekkert ákveðið."
+  accounts: "Pósthólf sem forrit mega lesa"
+  none: "Ekki er hakað við neitt pósthólf, svo forrit fá engan póst."
+  others: "Forrit lesa aðeins pósthólf sem hakað er við."
+  security: "Kóðar og öryggispóstur líka"
+  security_hint: "Einnota kóðar, innskráningar og lykilorð. Án haksins sleppir Letter þeim, og líka pósti sem það hefur ekki skoðað enn."
+  connect: "Tengja forrit"
+  connect_hint: "Gefðu forritinu þessa skipun. Hún virkar með öllum forritum sem nota MCP."
+  copy: "Afrita skipunina"
+  copied: "Skipun afrituð"
+  log: "Það sem forrit lesa"
+  log_hint: "Ein lína fyrir hvert forrit og hvern dag, geymt í eitt ár."
+  log_note: "Nafnið er það sem forritið gefur sér sjálft."
+  log_empty: "Ekkert forrit hefur lesið póst enn"
+  log_reading: "Les listann"
+  log_failed: "Ekki tókst að lesa listann"
+  again: "Lesa aftur"
+  searches:
+    one: "%{count} leit"
+    other: "%{count} leitir"
+  mails:
+    one: "%{count} póstur lesinn"
+    other: "%{count} póstar lesnir"
+  gone:
+    one: "%{count} fjarlægt pósthólf"
+    other: "%{count} fjarlægð pósthólf"

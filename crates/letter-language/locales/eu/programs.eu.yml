@@ -1,0 +1,30 @@
+_version: 1
+programs:
+  title: "Konektatutako programak"
+  serve: "Utzi programei posta irakurtzen"
+  serve_hint: "Konektatzen duzun programak posta hau irakur dezake, eta bere hornitzaileari bidal diezaioke. Ezin du ezer aldatu, bidali edo erabaki."
+  accounts: "Programek irakur ditzaketen kontuak"
+  none: "Ez dago konturik markatuta, beraz programek ez dute postarik jasotzen."
+  others: "Programek markatutako kontuak bakarrik irakurtzen dituzte."
+  security: "Kodeak eta segurtasun-mezuak ere bai"
+  security_hint: "Erabilera bakarreko kodeak, saio-hasierak eta pasahitzak. Markarik gabe Letterrek kanpoan uzten ditu, baita oraindik aztertu ez duen posta ere."
+  connect: "Konektatu programa bat"
+  connect_hint: "Eman programari agindu hau. MCP erabiltzen duen edozein programarekin dabil."
+  copy: "Kopiatu agindua"
+  copied: "Agindua kopiatu da"
+  log: "Programek zer irakurtzen duten"
+  log_hint: "Lerro bat programa eta egun bakoitzeko, urtebetez gordeta."
+  log_note: "Izena programak bere buruari ematen diona da."
+  log_empty: "Oraindik ez du programa batek ere posta irakurri"
+  log_reading: "Zerrenda irakurtzen"
+  log_failed: "Ezin izan da zerrenda irakurri"
+  again: "Irakurri berriro"
+  searches:
+    one: "bilaketa bat"
+    other: "%{count} bilaketa"
+  mails:
+    one: "mezu bat irakurrita"
+    other: "%{count} mezu irakurrita"
+  gone:
+    one: "kendutako kontu bat"
+    other: "kendutako %{count} kontu"

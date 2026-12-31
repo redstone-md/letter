@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Pošiljanje"
+  undo: "Čas za preklic pošiljanja"
+  undo_hint: "Toliko časa sporočilo počaka po kliku „Pošlji“. Če Letter zaprete, se sporočilo ne pošlje, ob naslednjem zagonu pa vas Letter vpraša, kaj z njim."
+  at_once: "Brez"
+  seconds: "%{count} s"
+  awaits: "Počakaj na odgovor na vprašanje"
+  awaits_hint: "Kadar sporočilo kaj sprašuje, Letter predlaga, da se vrne, če nihče ne odgovori. To lahko spremenite pri vsakem sporočilu."
+  signs: "Podpis pod odgovori"
+  signs_hint: "Novo sporočilo ima vedno podpis svojega naslova."

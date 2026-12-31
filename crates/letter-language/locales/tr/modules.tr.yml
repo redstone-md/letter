@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "OpenAI uyumlu bir API adresi"
+  description: "Özetler ve yanıt taslakları. Başka bir sunucu belirtmezseniz yerel bir Ollama sunucusu kullanılır."
+  key: "API anahtarı, sunucu istiyorsa"
+  model: "Dil modeli"
+  name: "Yapay zekâ yardımcısı"
+  reply: "Yanıt taslağı yaz"
+  save: "Kaydet"
+  saved: "Yapay zekâ ayarları kaydedildi"
+  summarize: "Özetle"
+modules:
+  access: "Erişim: %{list}"
+  hint: "Bir eklentinin klasörünü eklentiler klasörüne kopyalayın, hemen burada görünür. Eklenti, sizin kullanıcı haklarınızla çalışan bir programdır, bu yüzden yalnızca güvendiklerinizi etkinleştirin."
+  open_folder: "Eklentiler klasörünü aç"
+  running: "Çalışıyor…"
+  title: "Eklentiler"
+permission:
+  network: "ağ"
+  read_body: "açık iletinin metni"
+  read_headers: "gönderen, konu ve tarih"

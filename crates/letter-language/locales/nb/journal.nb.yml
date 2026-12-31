@@ -1,0 +1,97 @@
+_version: 1
+journal:
+  title: "Logg"
+  terms: "historikk journal angre hva skjedde"
+  hint: "Hva som er gjort, av hvem og hvorfor. I 30 dager kan alt angres, og i et år kan det leses."
+  open: "Åpne loggen"
+  reading: "Leser loggen…"
+  failed: "Loggen kunne ikke leses"
+  again: "Les på nytt"
+  empty: "Ingenting skjedde i denne perioden"
+  cut: "Eldre handlinger fra denne perioden vises ikke. Velg en kortere."
+  period:
+    today: "I dag"
+    week: "7 dager"
+    month: "30 dager"
+    year: "År"
+  by:
+    all: "Alle"
+    you: "Du"
+    letter: "Letter"
+    programs: "Programmer"
+  received:
+    one: "%{count} mottatt"
+    other: "%{count} mottatt"
+  place:
+    needs_me:
+      one: "%{count} venter på meg"
+      other: "%{count} venter på meg"
+    unclear:
+      one: "%{count} uavklart"
+      other: "%{count} uavklarte"
+    later:
+      one: "%{count} utsatt"
+      other: "%{count} utsatte"
+    quiet:
+      one: "%{count} dempet"
+      other: "%{count} dempede"
+    spam:
+      one: "%{count} i søppelpost"
+      other: "%{count} i søppelpost"
+    ordinary:
+      one: "%{count} annen"
+      other: "%{count} andre"
+  adds_up: "Tallene stemmer, ingen e-post mangler"
+  missing:
+    one: "%{count} e-post er ikke der den hører hjemme"
+    other: "%{count} e-poster er ikke der de hører hjemme"
+  made_quiet: "Dempet"
+  bulk: "nyhetsbrev og tilbud"
+  no_reason: "uten oppgitt grunn"
+  new_senders: "Nye nyhetsbrev"
+  senders:
+    one: "%{count} avsender"
+    other: "%{count} avsendere"
+  spam: "Regnet som søppelpost"
+  found_in_spam: "Funnet i søppelpostmappen"
+  read: "Lest av et program"
+  keys_locked: "nøkkelringen på datamaskinen var låst"
+  not_sent: "Ikke sendt"
+  sent_unclear: "Sendt, ikke bekreftet"
+  sent_again: "Sendt etter et nytt forsøk"
+  acts:
+    one: "%{count} handling"
+    other: "%{count} handlinger"
+  decisions:
+    one: "%{count} beslutning"
+    other: "%{count} beslutninger"
+  every_newsletter: "alle nyhetsbrev"
+  gone: "E-posten er ikke her lenger"
+  act:
+    done: "Ferdig"
+    later: "Utsatt"
+    needs_me: "Venter på meg"
+    forward: "Løftes alltid frem"
+    visible: "Holdes synlig"
+    quiet: "Dempet"
+    spam: "Merket som søppelpost"
+    not_spam: "Ikke søppelpost"
+    no_case: "Ikke en sak"
+    date: "Dato bekreftet"
+    pin: "Merket som viktig"
+  reach:
+    text: "gjelder all e-post med denne teksten"
+    sender: "gjelder avsenderen"
+    organisation: "gjelder organisasjonen"
+    newsletter: "gjelder nyhetsbrevet"
+  outcome:
+    refused: "serveren avviste"
+    refused_because: "serveren avviste: %{reason}"
+    elsewhere: "endret et annet sted i mellomtiden, den nyeste endringen gjelder"
+    gone: "finnes ikke lenger på serveren"
+    ambiguous: "kunne ikke skilles fra en annen e-post og ble derfor latt i fred"
+  until: "Kan angres til %{date}"
+  taken_back: "angret"
+  final: "kan ikke angres"
+  expired: "eldre enn 30 dager"
+  sent: "Sendt"

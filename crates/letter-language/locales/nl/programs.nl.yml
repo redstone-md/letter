@@ -1,0 +1,30 @@
+_version: 1
+programs:
+  title: "Verbonden programma’s"
+  serve: "Programma’s mail laten lezen"
+  serve_hint: "Het programma dat je verbindt, kan deze mail lezen en naar zijn eigen aanbieder sturen. Het kan niets wijzigen, verzenden of beslissen."
+  accounts: "Accounts die programma’s mogen lezen"
+  none: "Er is geen account aangevinkt, dus programma’s krijgen geen mail."
+  others: "Programma’s lezen alleen de aangevinkte accounts."
+  security: "Ook codes en beveiligingsberichten"
+  security_hint: "Eenmalige codes, logins en wachtwoorden. Zonder het vinkje laat Letter die weg, net als mail die het nog niet heeft bekeken."
+  connect: "Een programma verbinden"
+  connect_hint: "Geef het programma deze opdracht. Het werkt met elk programma dat MCP spreekt."
+  copy: "Opdracht kopiëren"
+  copied: "Opdracht gekopieerd"
+  log: "Wat programma’s lezen"
+  log_hint: "Eén regel per programma en dag, een jaar lang bewaard."
+  log_note: "De naam is die waarmee het programma zich voorstelt."
+  log_empty: "Nog geen enkel programma heeft mail gelezen"
+  log_reading: "De lijst wordt gelezen"
+  log_failed: "De lijst kon niet worden gelezen"
+  again: "Opnieuw lezen"
+  searches:
+    one: "%{count} zoekopdracht"
+    other: "%{count} zoekopdrachten"
+  mails:
+    one: "%{count} bericht gelezen"
+    other: "%{count} berichten gelezen"
+  gone:
+    one: "%{count} verwijderd account"
+    other: "%{count} verwijderde accounts"

@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Bain %{name}"
+  broken: "Ní seoladh é seo"
+  more_later: "Beidh tuilleadh daoine anseo de réir mar a léitear seanphost."
+  name: "Ainm"
+  rename: "Sábháil an t-ainm"
+  renamed: "%{name} a thugtar ar %{address} anois"
+  as_before: "Tá an leabhar seoltaí mar a bhí"
+  same_as: "An duine céanna le…"
+  merged: "Is duine amháin iad %{name} agus %{other}"
+  separate: "Scar"
+  separated: "Is duine ar leith é %{address} arís"
+  forget: "Ná mol arís é"
+  forgotten: "Ní mholtar %{address} a thuilleadh"
+  take_out: "Bain as an litir"
+  new: "Níor scríobh tú chuig an seoladh seo riamh"

@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Sazba podzimního čísla"
+    fair: "Večer na veletrhu grafiky"
+    place: "Ateliér, první patro"
+    invitation: "Pozvánka: %{title}"
+    called_off: "Zrušeno: %{title}"
+  cover:
+    subject: "Obálka, třetí verze"
+    body: "Ahoj Miro,\n\nposunula jsem název výš a dala majáku víc prostoru. Modrá je teď ta z plakátu, takže se k sobě budou na polici hodit.\n\nMrkneš na hřbet, než to pošlu do tiskárny? Nátisk je tady: https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Sobota"
+    body: "Vlak jede v 8:12 ze 4. nástupiště. Oba lístky mám, vezmi jen termosku."
+  review-1:
+    subject: "Poznámky k podzimnímu číslu"
+    body: "Ten rozhovor je silný. Druhou stránku je potřeba zkrátit o třetinu a začít bouřkou, tam text opravdu ožívá."
+  review-2:
+    subject: "Re: Poznámky k podzimnímu číslu"
+    body: "S tou bouřkou souhlas. Když vyškrtneme i odstavec o přístavu, může mít fotka celou stránku.\n\n> Druhou stránku je potřeba zkrátit o třetinu a začít bouřkou"
+  review-3:
+    subject: "Re: Poznámky k podzimnímu číslu"
+    body: "Ano, udělejme to tak. Můžeš mi poslat novou sazbu do čtvrtka? V pátek budu v letadle."
+  news:
+    subject: "Leden v knihovně"
+    button: "Všechny akce"
+    body: "Dlouhé večery jsou na čtení jako stvořené. Tohle jsme pro vás připravili na nový rok.\n\nDeník strážce majáku\nTomas Lind čte ze své knihy a odpovídá na otázky. 16. ledna, 19:00, hlavní sál.\n\nMapy kreslené rukou\nDílna pro každého, kdo někdy s radostí zabloudil. 21. ledna, 18:00, druhé patro.\n\nNoc v knihovně\nDeky, čaj a strašidelné příběhy až do rána. 30. ledna, baterku si vezměte s sebou."
+  library:
+    subject: "Vaše kniha je připravená k vyzvednutí"
+    body: "„Deník strážce majáku“ na vás čeká u pultu do 14. ledna."
+  print:
+    subject: "Nabídka 1187"
+    body: "Dobrý den,\n\n500 výtisků na nenatíraném papíru 120 g vyjde na 1 140 včetně dopravy. Cena platí dva týdny. Nabídku posíláme v příloze.\n\nHarbour Print"
+  tent-1:
+    subject: "Stan"
+    body: "Máš ještě ten zelený stan? Můj srpen nepřežil."
+  tent-2:
+    subject: "Re: Stan"
+    body: "Mám, i se všemi kolíky. V sobotu ho přivezu."
+  palette-1:
+    subject: "Barvy zimního čísla"
+    body: "Váhám mezi studenou modrou s červeným akcentem a teplým balicím papírem. Co ti víc připomíná zimu?"
+  palette-2:
+    subject: "Re: Barvy zimního čísla"
+    body: "Modrá s červenou. Připomíná mi letecké obálky."
+  lottery:
+    subject: "Máte výhru, vyzvedněte si ji do 24 hodin"
+    body: "Gratulujeme! Vaše adresa byla vylosována. Pošlete údaje o kartě a výhra je vaše."
+  weekly:
+    tools:
+      subject: "Číslo %{number}: nářadí do malé dílny"
+      body: "Srovnání tří hoblíků, jak udržet dláto rok ostré a ponk, který se dá složit."
+    prints:
+      subject: "Nové grafiky tohoto týdne, č. %{number}"
+      body: "Dřevoryty od moře, mapa starých přívozů a rámy, které byly na jaře vyprodané."
+    fonts:
+      subject: "Poznámky o písmu %{number}"
+      body: "Proč malá písmena povyrostla, bezplatné patkové písmo pro dlouhé texty a pět vývěsních štítů, které vyfotili čtenáři."
+    trains:
+      subject: "Víkendové jízdenky, týden %{number}"
+      body: "Noční vlaky k moři od 29. Pomalá trať podél řeky je zase v provozu každou neděli."
+    books:
+      subject: "Přímo z police, č. %{number}"
+      body: "Román o majáku, dějiny chleba a dvě knihy, které nám čtenáři poslali zpátky."
+    talks:
+      subject: "Večerní rozhovory, přehled %{number}"
+      body: "Šest nových nahrávek: zahrady na střechách, opravy rádií a matematika pletení."

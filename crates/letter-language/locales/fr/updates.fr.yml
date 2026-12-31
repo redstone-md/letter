@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Mises à jour"
+  daily: "Rechercher les mises à jour chaque jour"
+  daily_hint: "Une fois par jour, Letter demande à %{host} quelle est la dernière version. Le serveur voit l’adresse Internet de cet ordinateur et rien d’autre sur vous."
+  now: "Vous utilisez Letter %{version}"
+  checking: "Interrogation de %{host}…"
+  never_asked: "Aucune vérification depuis le démarrage."
+  fault:
+    not_a_release: "Ce n’est pas une version publiée de Letter. Rien n’a été utilisé."
+    older: "Le serveur propose une version plus ancienne qu’auparavant. Elle a été refusée."
+    incomplete: "Le téléchargement s’est interrompu. Réessayez."
+    disk: "Impossible d’écrire %{path}."
+    server: "Le serveur de mises à jour n’a pas répondu correctement."
+    unreachable: "Impossible de joindre le serveur de mises à jour. Réessayez plus tard."

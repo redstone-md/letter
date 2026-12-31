@@ -1,0 +1,33 @@
+_version: 1
+programs:
+  title: "Povezani programi"
+  serve: "Dozvoli programima da čitaju poštu"
+  serve_hint: "Program koji povežete može čitati ovu poštu i slati je svom provajderu. Ne može ništa mijenjati, slati ni odlučivati."
+  accounts: "Sandučići koje programi smiju čitati"
+  none: "Nijedan sandučić nije označen, pa programi ne dobijaju poštu."
+  others: "Programi čitaju samo označene sandučiće."
+  security: "I kodovi i sigurnosne poruke"
+  security_hint: "Jednokratni kodovi, prijave i lozinke. Ako ovo nije označeno, Letter ih izostavlja, kao i poštu koju još nije pregledao."
+  connect: "Poveži program"
+  connect_hint: "Dajte programu ovu komandu. Radi sa svakim programom koji podržava MCP."
+  copy: "Kopiraj komandu"
+  copied: "Komanda je kopirana"
+  log: "Šta programi čitaju"
+  log_hint: "Jedan red za svaki program i dan, čuva se godinu dana."
+  log_note: "Ime je ono kojim se program sam predstavlja."
+  log_empty: "Nijedan program još nije čitao poštu"
+  log_reading: "Čitam spisak"
+  log_failed: "Spisak se ne može pročitati"
+  again: "Pročitaj ponovo"
+  searches:
+    one: "%{count} pretraga"
+    few: "%{count} pretrage"
+    other: "%{count} pretraga"
+  mails:
+    one: "%{count} poruka pročitana"
+    few: "%{count} poruke pročitane"
+    other: "%{count} poruka pročitano"
+  gone:
+    one: "%{count} uklonjeni sandučić"
+    few: "%{count} uklonjena sandučića"
+    other: "%{count} uklonjenih sandučića"

@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Nuashonruithe"
+  daily: "Lorg nuashonruithe gach lá"
+  daily_hint: "Uair sa lá fiafraíonn Letter de %{host} cén leagan is nuaí. Feiceann an freastalaí seoladh idirlín an ríomhaire seo agus ní fheiceann sé aon rud eile fút."
+  now: "Seo Letter %{version}"
+  checking: "Ag fiafraí de %{host}…"
+  never_asked: "Níor fiafraíodh d’aon duine ón tosú."
+  fault:
+    not_a_release: "Ní eisiúint de Letter é seo. Níor úsáideadh aon rud."
+    older: "Tairgeann an freastalaí leagan níos sine ná roimhe seo. Diúltaíodh dó."
+    incomplete: "Briseadh an íoslódáil. Bain triail eile as."
+    disk: "Níorbh fhéidir %{path} a scríobh."
+    server: "Níor fhreagair an freastalaí nuashonraithe i gceart."
+    unreachable: "Ní féidir teacht ar an bhfreastalaí nuashonraithe. Bain triail eile as ar ball."

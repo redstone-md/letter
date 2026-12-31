@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Seoladh post"
+  undo: "Am chun litir a tharraingt siar"
+  undo_hint: "Fanann litir an fhad seo tar éis “Seol”. Má dhúntar Letter coinnítear siar í, agus cuireann sé ceist ort nuair a thosaíonn sé arís."
+  at_once: "Gan aon am"
+  seconds: "%{count} s"
+  awaits: "Fan le freagra ar cheist"
+  awaits_hint: "Nuair a chuireann litir ceist, molann Letter í a thabhairt ar ais mura bhfreagraíonn aon duine. Is féidir leat é sin a athrú do gach litir."
+  signs: "Síniú faoi fhreagraí"
+  signs_hint: "Bíonn síniú a seoladh i gcónaí le litir nua."

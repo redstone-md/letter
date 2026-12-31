@@ -1,0 +1,258 @@
+_version: 1
+view:
+  now: "Most"
+  mail: "Levelek"
+  messenger: "Csevegés"
+  accounts: "Postafiókok"
+place:
+  needs_me: "Rám vár"
+  needs_me_short: "Rám vár"
+  unclear: "Tisztázandó"
+  later: "Elhalasztva"
+  quiet: "Elnémítva"
+  spam: "Spam"
+thing:
+  notices: "gépi levelek"
+  newsletters: "hírlevelek"
+act:
+  clear: "Elolvasva, rendben"
+  done: "Kész"
+  later: "Elhalasztás"
+  needs_me: "Rám vár"
+  stay_visible: "Maradjon látható"
+  quiet: "Némítás"
+  spam: "Spam"
+  not_spam: "Nem spam"
+  archive: "Archiválás"
+  delete: "Törlés"
+  why: "Miért"
+  undo: "Visszavonás"
+  open: "Megnyitás"
+  sort_out: "Átnézés"
+now:
+  title:
+    one: "%{count} ügy vár Önre"
+    other: "%{count} ügy vár Önre"
+  nearest_in: "a legközelebbi %{time} múlva"
+  nearest_on: "a legközelebbi: %{time}"
+  late:
+    one: "%{count} lejárt"
+    other: "%{count} lejárt"
+  new:
+    one: "%{count} új megjelenítése"
+    other: "%{count} új megjelenítése"
+  no_place:
+    one: "%{count} levélnek nincs helye"
+    other: "%{count} levélnek nincs helye"
+  closed: "lezárva"
+  more_unclear:
+    one: "még %{count}, a legrégebbi: %{time}"
+    other: "még %{count}, a legrégebbi: %{time}"
+  people: "Azoktól, akiknek Ön már írt"
+  people_new:
+    one: "%{count} új:"
+    other: "%{count} új:"
+  people_left:
+    one: "%{count} elolvasva, válasz nélkül:"
+    other: "%{count} elolvasva, válasz nélkül:"
+  people_none: "nincs új"
+  and_more: "és még %{count}"
+  unreadable: "A Letter nem tudta beolvasni a fájljait: ez az oldal elavult lehet. Percenként újrapróbálja."
+  later_none: "nincs elhalasztva semmi"
+  later_today:
+    one: "%{count} ma esedékes:"
+    other: "%{count} ma esedékes:"
+  later_next: "a következő %{date}:"
+  since: "%{count} tegnap %{time} óta"
+  need_sign_in:
+    one: "%{count} postafiókba be kell jelentkezni"
+    other: "%{count} postafiókba be kell jelentkezni"
+  common_fault: "%{cause}: %{count}"
+  alike:
+    one: "%{who}: még %{count} hasonló"
+    other: "%{who}: még %{count} hasonló"
+  old:
+    one: "%{count} régebbi, változatlan ügy megjelenítése"
+    other: "%{count} régebbi, változatlan ügy megjelenítése"
+  old_open:
+    one: "%{count} régebbi, változatlan ügy elrejtése"
+    other: "%{count} régebbi, változatlan ügy elrejtése"
+  more_pressing:
+    one: "%{count} veszteséget vagy határidőt említ"
+    other: "%{count} veszteséget vagy határidőt említ"
+case:
+  open_panel: "Portál megnyitása"
+  reply: "Válasz"
+  answer_leaving: "a válasza küldés alatt áll"
+  answer_stuck: "a válasza nem ment el"
+  answer_unclear: "a válasza talán nem érkezett meg"
+group:
+  text:
+    one: "%{count} levél ezzel a szöveggel, még nincs róla döntés"
+    other: "%{count} levél azonos szöveggel, még nincs róluk döntés"
+  first_seen:
+    one: "%{count} új szöveg, még nincs róla döntés"
+    other: "%{count} különböző szöveg, még nincs róluk döntés"
+  unconfirmed:
+    one: "%{count} sürgős levél, a feladó nem igazolt"
+    other: "%{count} sürgős levél, a feladó nem igazolt"
+  urgent_bulk:
+    one: "%{count} tömeges levél sürgető szavakkal"
+    other: "%{count} tömeges levél sürgető szavakkal"
+  bulk:
+    one: "%{count} hírlevél: kérés vagy más nyelv"
+    other: "%{count} hírlevél: kérés vagy más nyelv"
+  people:
+    one: "%{count} új személy írt"
+    other: "%{count} új személy írt"
+  services:
+    one: "%{count} új szolgáltatás írt"
+    other: "%{count} új szolgáltatás írt"
+  unnoticed:
+    one: "%{count} levél ismert feladótól, semmi feltűnő"
+    other: "%{count} levél ismert feladóktól, semmi feltűnő"
+  doubted:
+    one: "%{count} levél ismert feladótól, lehet benne fontos"
+    other: "%{count} levél ismert feladóktól, lehet bennük fontos"
+unclear:
+  position: "%{index} / %{total}"
+  why: "Mi nem világos"
+  to: "ide: %{account}"
+  next: "Következő: %{names}"
+  last: "Ez az utolsó"
+  whole: "Teljes levél"
+  links: "A hivatkozások ide vezetnek: %{domains}"
+  no_text: "Itt nincs szöveg. Nyissa meg a teljes levelet."
+  nothing: "Nincs tisztázandó levél."
+  cut: "A teljes szöveg magában a levélben van."
+  finish:
+    one: "Elolvasva: %{count}"
+    other: "Elolvasva: mind, %{count}"
+  answer_by: "Határidő a levélben: %{date}"
+  was_due: "A levélben szereplő határidő lejárt: %{date}"
+  loading: "Betöltés alatt: %{count}"
+  sorting: "a besorolás még tart"
+  older: "A kezdés előttről: %{count}, megnyitás"
+waiting:
+  until_answer: "Válaszig"
+  until_date: "Dátumig"
+  asked: "Megkérdezve, nincs válasz"
+  asked_note: "a 3 munkanapnál régebbi kérdései"
+  since: "%{date} óta"
+  asked_on: "megkérdezve: %{date}"
+  today: "ma"
+  tomorrow: "holnap"
+  write: "Levélírás"
+  nothing: "Nincs elhalasztva semmi."
+  no_mail: "Még be nem töltött levél"
+later:
+  title: "Meddig?"
+  date_title: "Melyik dátum a helyes?"
+  today: "Ma később"
+  tomorrow: "Holnap"
+  monday: "Hétfőn"
+  working_days: "3 munkanap múlva"
+  before: "2 nappal a határidő előtt"
+  other: "Más időpont"
+  example: "febr. 14. 9:00, péntek, 18:30"
+  answer: "vagy ha válaszolnak"
+  note: "Jegyzet arra az időre"
+  put_away: "Elhalasztás"
+  set_date: "Dátum beállítása"
+  past: "Ez az időpont már elmúlt."
+  too_late: "Az ügy határideje: %{date}. Válasszon korábbi időpontot."
+  small_words: "ekkor kor órakor"
+  not_understood: "Írjon be napot, időpontot vagy mindkettőt."
+  late_case: "Az ügy határideje közel van vagy már elmúlt. Nem jó várni vele."
+  stated: "A levél szerint: %{date}"
+  after_date: "a határidő után"
+bar:
+  done_mail: "Rendben: csak ez a levél"
+  done: "Kész"
+  back: "Elhalasztva, visszatér: %{date}"
+  back_or_answer: "Elhalasztva, visszatér: %{date}, vagy ha válaszolnak"
+  now_a_case: "Mostantól ügy. Mindig kerüljön előre az ilyen levél?"
+  always:
+    one: "Mindig előre: eddig %{count} ilyen volt"
+    other: "Mindig előre: eddig %{count} ilyen volt"
+  always_not: "Csak ez a levél: nincs olyan szövege, amelyről a többi felismerhető"
+  no_case:
+    one: "Nem számít ügynek: %{count} ilyen"
+    other: "Nem számít ügynek: %{count} ilyen"
+  no_case_one: "Nem számít ügynek: csak ez a levél"
+  visible:
+    one: "Látható marad: %{count} ilyen"
+    other: "Látható marad: %{count} ilyen"
+  visible_sender: "Látható marad: minden tőle: %{who}"
+  visible_one: "Látható marad: csak ez a levél"
+  spam_sender: "Spam: minden tőle: %{who}"
+  spam_domain: "Spam: minden innen: @%{who}"
+  spam_text: "Spam: csak ez a szöveg. %{who} látható marad"
+  spam_text_only: "Spam: csak ez a szöveg"
+  spam_one: "Spam: csak ez a levél"
+  not_spam: "Nem spam"
+  date: "Határidő beállítva: %{date}"
+  case_stays: "Az ügy nyitva marad"
+  unclear_stays: "Továbbra is a Tisztázandó helyen van"
+  not_a_case: "Ez nem ügy, nincs mit lezárni"
+  case_visible: "A nyitott ügy szem előtt marad. Csak a Kész gomb zárja le"
+  is_a_case: "Ez már ügy"
+  not_here: "Ennek az ügynek a levele nincs ezen a számítógépen"
+  no_panel: "Nincs mentve a portáljuk címe"
+  gone: "Az előző levelet máshol már elintézték"
+  typed: "Ez gépelésnek tűnik, semmi sem változott"
+  undone:
+    decision: "A döntés visszavonva"
+    mail: "Újra átnézésre vár"
+    case: "Újra Önre vár"
+    later: "Már nincs elhalasztva"
+    needs_me: "Már nem ügy"
+    visible: "Már nem marad mindig látható"
+    spam: "Már nem spam"
+    not_spam: "Újra spam"
+    date: "A korábbi dátum visszaállítva"
+  done_group:
+    one: "Elolvasva: %{count} levél"
+    other: "Elolvasva: %{count} levél"
+offer:
+  remind: "Emlékeztessen, ha nem erősítik meg"
+  always: "Igen"
+  close: "Ez is kész"
+  search: "Keresés: „%{text}”"
+  save: "Mentés"
+keys:
+  then: "majd"
+  drafts: "Piszkozatok"
+  top: "A lista elejére"
+shelf:
+  total:
+    one: "levél tegnap %{time} óta"
+    other: "levél tegnap %{time} óta"
+  none: "Tegnap %{time} óta nem jött levél"
+  now: "most"
+  needs_me:
+    one: "rám vár"
+    other: "rám vár"
+  unclear:
+    one: "tisztázandó"
+    other: "tisztázandó"
+  later:
+    one: "elhalasztva"
+    other: "elhalasztva"
+  ordinary:
+    one: "egyéb"
+    other: "egyéb"
+  quiet:
+    one: "elnémítva"
+    other: "elnémítva"
+  spam:
+    one: "spam"
+    other: "spam"
+  mails:
+    one: "%{count} levél"
+    other: "%{count} levél"
+  shared:
+    one: "1 oszlop %{count} levél"
+    other: "1 oszlop legfeljebb %{count} levél"
+  show: "Polc megjelenítése"
+  fold: "Polc összecsukása"

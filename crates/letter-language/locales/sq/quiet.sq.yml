@@ -1,0 +1,118 @@
+_version: 1
+quiet:
+  title:
+    like_this: "Të heshten mesazhet e ngjashme?"
+    newsletter: "Të heshtet ky buletin?"
+    every_newsletter: "Të heshten të gjitha buletinet?"
+    impossible: "Mesazhet e ngjashme mbeten të dukshme"
+    agreed: "Kjo është tashmë e heshtur"
+    rare:
+      one: "U pa një herë. Të heshtet tani e tutje pikërisht ky tekst?"
+      other: "U pa %{count} herë. Të heshtet tani e tutje pikërisht ky tekst?"
+    reading: "Të mbetet e heshtur?"
+  last_90_days: "90 ditët e fundit"
+  based_on:
+    one: "sipas postës së %{count} dite"
+    other: "sipas postës së %{count} ditëve"
+  reading: "Po provohet te posta e 90 ditëve të fundit…"
+  reading_mail: "Po lexohet mesazhi…"
+  no_text: "Këtu nuk ka tekst."
+  failed: "Pamja paraprake nuk u bë dot, asgjë nuk u ndryshua. %{reason}"
+  gone: "Ky mesazh nuk është më këtu."
+  back: "Kthehu te mesazhet"
+  of: "%{some} nga %{all}"
+  start: "problemi nis"
+  end: "problemi mbaron"
+  seen_only:
+    one: "u pa vetëm një herë"
+    other: "u pa vetëm %{count} herë"
+  along:
+    one: "%{count} shkon bashkë me të shënuarat"
+    other: "%{count} shkojnë bashkë me të shënuarat"
+  other_mail: "Mesazhe të tjera nga ky dërgues"
+  sentences: "Duhet të jetë në çdo mesazh të tillë"
+  may_differ: "Në vend të # mund të ketë numra, emra dhe data të tjera"
+  missing_in: "mungonte në %{some} nga %{all}"
+  may_be_missing: "mund të mungojë"
+  stays:
+    one: "Mbetet i dukshëm, %{count} mesazh"
+    other: "Mbeten të dukshme, %{count} mesazhe"
+  why:
+    you_decided: "vendosët ndryshe"
+    from_person: "nga një person që i keni shkruar"
+    raised: "ka një pyetje, një datë ose një kërkesë"
+    unknown_end: "Letter nuk e di cili mesazh e mbyll këtë. Mbetet i dukshëm derisa të vijë një"
+    not_confirmed: "dërguesi i pakonfirmuar"
+    unclear_state: "flet për një problem, por jo qartë për cilin"
+    other_subject: "subjekt tjetër"
+    new_sentence: "ka një fjali të re"
+    missing_sentence: "i mungon një fjali"
+    new_part: "ka skedar, lidhje ose figurë të re"
+    other_name: "emër tjetër i dërguesit"
+    not_ticked:
+      one: "nuk është shënuar më sipër"
+      other: "nuk janë shënuar më sipër"
+    needs_you:
+      one: "pret nga ju"
+      other: "presin nga ju"
+    not_only_to_read:
+      one: "nuk është vetëm për t’u lexuar"
+      other: "nuk janë vetëm për t’u lexuar"
+    invitation:
+      one: "është ftesë"
+      other: "janë ftesa"
+    not_delivered:
+      one: "thotë se mesazhi juaj nuk u dorëzua"
+      other: "thonë se mesazhi juaj nuk u dorëzua"
+    answers_you:
+      one: "i përgjigjet mesazhit tuaj"
+      other: "i përgjigjen mesazhit tuaj"
+    may_matter:
+      one: "mund të ketë të bëjë me ju"
+      other: "mund të kenë të bëjnë me ju"
+    rare:
+      one: "erdhi tepër rrallë për të qenë e sigurt"
+      other: "erdhën tepër rrallë për të qenë e sigurt"
+    not_read:
+      one: "Letter nuk arriti ta lexonte të plotë"
+      other: "Letter nuk arriti t’i lexonte të plota"
+    points_elsewhere:
+      one: "thotë vetëm se diçka pret diku tjetër"
+      other: "thonë vetëm se diçka pret diku tjetër"
+    not_loaded: "teksti ende nuk është ngarkuar. Vendimi vlen sapo të ngarkohet"
+  already:
+    one: "%{count} mesazh nga ky dërgues është tashmë i heshtur."
+    other: "%{count} mesazhe nga ky dërgues janë tashmë të heshtura."
+  forward:
+    title: "Del vetë në krye"
+    trouble: "një fjali e re ose që mungon, një pyetje, një datë, një skedar, një problem që nuk mbaron në kohë"
+    notice: "një fjali e re ose që mungon, një pyetje, një datë, një skedar"
+    newsletter: "një kërkesë ose datë që ju përket, një dërgues i pakonfirmuar"
+  server: "Serveri: nuk ndryshon asgjë"
+  cancel: "Anulo"
+  close: "Mbyll"
+  only_try: "Vetëm provoje për 7 ditë"
+  counting: "Po numërohet…"
+  tick_first: "Shënoni një tekst"
+  agree: "Hesht %{quiet}, mbaj %{kept}"
+  agree_all: "Hesht %{quiet}"
+  stop: "Mos e hesht më"
+  end_trial: "Mbylle provën"
+  one_at_a_time: "Heshtja vendoset për një lloj mesazhesh. Shënoni vetëm një"
+  agreed:
+    like_this: "I heshtët mesazhet e ngjashme: %{date}."
+    newsletter: "E heshtët këtë buletin: %{date}."
+    every_newsletter: "I heshtët të gjitha buletinet: %{date}."
+  bar:
+    no_longer: "Nuk heshtet më: %{who}"
+    quiet_again: "Përsëri e heshtur"
+    agreed: "Tani të heshtura: mesazhet e ngjashme nga %{who}, edhe ato të vjetra"
+    newsletter: "E heshtur: gjithçka nga %{who}"
+    every_newsletter: "Të heshtura: të gjitha buletinet"
+    trial: "Në provë deri %{date}. Gjithçka mbetet e dukshme"
+    stopped: "Përsëri e dukshme"
+    still_with_all: "Ende e heshtur, bashkë me të gjitha buletinet"
+    trial_ended: "Prova mbaroi"
+  trying_on:
+    one: "Po provohet te %{count} mesazh i 90 ditëve të fundit…"
+    other: "Po provohet te %{count} mesazhe të 90 ditëve të fundit…"

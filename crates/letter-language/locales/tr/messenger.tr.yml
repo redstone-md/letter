@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Biri size yazdığında yazışmalar burada görünür."
+  choose: "Okumak için bir yazışma seçin"
+  placeholder: "İleti yazın"
+  you: "Siz: %{text}"
+  leaving: "Gönderiliyor"
+  not_sent: "Gönderilmedi"
+  unclear: "Sunucu onaylamadı"
+  retry: "Yeniden dene"
+  edit: "Geri çek"

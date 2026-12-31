@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Rudens numura makets"
+    fair: "Vakars grafikas tirdziņā"
+    place: "Studija, otrais stāvs"
+    invitation: "Ielūgums: %{title}"
+    called_off: "Atcelts: %{title}"
+  cover:
+    subject: "Vāks, trešā versija"
+    body: "Sveika, Mira!\n\nPacēlu virsrakstu augstāk un devu bākai vairāk gaisa. Zilā tagad ir tā pati, kas plakātā, tāpēc plauktā abi labi izskatīsies blakus.\n\nVai vari apskatīt muguriņu, pirms sūtu uz tipogrāfiju? Paraugs ir šeit: https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Sestdiena"
+    body: "Vilciens atiet 8:12 no 4. perona. Abas biļetes ir pie manis, paņem tikai termosu."
+  review-1:
+    subject: "Piezīmes par rudens numuru"
+    body: "Intervija ir spēcīga. Es saīsinātu otro lappusi par trešdaļu un sāktu ar vētru, tur teksts atdzīvojas."
+  review-2:
+    subject: "Re: Piezīmes par rudens numuru"
+    body: "Par vētru piekrītu. Ja izsvītrosim arī rindkopu par ostu, fotogrāfija varēs aizņemt visu lappusi.\n\n> Es saīsinātu otro lappusi par trešdaļu un sāktu ar vētru"
+  review-3:
+    subject: "Re: Piezīmes par rudens numuru"
+    body: "Jā, dari tā. Vai vari atsūtīt jauno maketu līdz ceturtdienai? Piektdien būšu lidmašīnā."
+  news:
+    subject: "Janvāris bibliotēkā"
+    button: "Visi pasākumi"
+    body: "Garie vakari ir radīti lasīšanai. Lūk, ko esam ieplānojuši jaunajam gadam.\n\nBākas sarga žurnāls\nTomas Lind lasa fragmentus no grāmatas un atbild uz jautājumiem. 16. janvārī 19:00, lielā zāle.\n\nAr roku zīmētas kartes\nDarbnīca ikvienam, kurš kādreiz ar prieku apmaldījies. 21. janvārī 18:00, trešais stāvs.\n\nNakts bibliotēkā\nSegas, tēja un spoku stāsti līdz rītam. 30. janvārī, lukturīti ņemiet līdzi."
+  library:
+    subject: "Jūsu grāmatu var saņemt"
+    body: "Grāmata “Bākas sarga žurnāls” jūs gaida pie informācijas galda līdz 14. janvārim."
+  print:
+    subject: "Piedāvājums 1187"
+    body: "Labdien!\n\n500 eksemplāri uz nekrītota 120 g papīra maksā 1140, piegāde iekļauta. Cena ir spēkā divas nedēļas. Piedāvājums ir pielikumā.\n\nHarbour Print"
+  tent-1:
+    subject: "Telts"
+    body: "Vai tev vēl ir tā zaļā telts? Manējā augustu nepārdzīvoja."
+  tent-2:
+    subject: "Re: Telts"
+    body: "Ir gan, un visi mietiņi arī. Sestdien atvedīšu."
+  palette-1:
+    subject: "Ziemas numura krāsas"
+    body: "Svārstos starp aukstu zilu ar sarkanu akcentu un siltu kraftpapīru. Kurš tev vairāk atgādina ziemu?"
+  palette-2:
+    subject: "Re: Ziemas numura krāsas"
+    body: "Zilais ar sarkano. Tas man atgādina aviopasta aploksnes."
+  lottery:
+    subject: "Jūs laimējāt, piesakieties 24 stundu laikā"
+    body: "Apsveicam! Jūsu adrese ir izlozēta. Lai saņemtu balvu, atsūtiet savas kartes datus."
+  weekly:
+    tools:
+      subject: "%{number}. numurs: instrumenti mazai darbnīcai"
+      body: "Trīs ēveļu salīdzinājums, kā noturēt kaltu asu visu gadu, un darbgalds, ko var salocīt."
+    prints:
+      subject: "Šīs nedēļas jaunās grafikas, nr. %{number}"
+      body: "Kokgriezumi no piekrastes, senu prāmju karte un rāmji, kas pavasarī bija izpārdoti."
+    fonts:
+      subject: "Burtu piezīmes %{number}"
+      body: "Kāpēc mazie burti kļuva lielāki, bezmaksas fonts ar serifiem gariem tekstiem un piecas lasītāju fotografētas izkārtnes."
+    trains:
+      subject: "Nedēļas nogales cenas, %{number}. nedēļa"
+      body: "Nakts vilcieni uz jūru no 29. Lēnā līnija gar upi svētdienās atkal kursē."
+    books:
+      subject: "No plaukta, nr. %{number}"
+      body: "Romāns par bāku, maizes vēsture un divas grāmatas, ko lasītāji atsūtīja atpakaļ."
+    talks:
+      subject: "Vakara sarunu apskats %{number}"
+      body: "Seši jauni ieraksti: dārzi uz jumtiem, radio remonts un adīšanas matemātika."

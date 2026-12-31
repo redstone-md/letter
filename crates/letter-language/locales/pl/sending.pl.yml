@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Wysyłanie"
+  undo: "Czas na cofnięcie wysłania"
+  undo_hint: "Tyle czasu wiadomość czeka po naciśnięciu „Wyślij”. Zamknięcie programu Letter ją zatrzymuje, a przy następnym uruchomieniu pojawi się pytanie."
+  at_once: "Brak"
+  seconds: "%{count} s"
+  awaits: "Czekaj na odpowiedź na pytanie"
+  awaits_hint: "Gdy w wiadomości jest pytanie, Letter proponuje, że przypomni o niej, jeśli nikt nie odpowie. Możesz to zmienić dla każdej wiadomości."
+  signs: "Podpis pod odpowiedziami"
+  signs_hint: "Nowa wiadomość zawsze ma podpis swojego adresu."

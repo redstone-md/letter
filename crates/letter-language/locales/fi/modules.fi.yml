@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "OpenAI-yhteensopivan API-rajapinnan osoite"
+  description: "Tiivistelmiä ja vastausluonnoksia. Käyttää paikallista Ollama-palvelinta, ellet aseta toista."
+  key: "API-avain, jos palvelin vaatii sen"
+  model: "Malli"
+  name: "Tekoälyavustaja"
+  reply: "Luonnostele vastaus"
+  save: "Tallenna"
+  saved: "Tekoälyn asetukset tallennettu"
+  summarize: "Tiivistä"
+modules:
+  access: "Käyttöoikeudet: %{list}"
+  hint: "Kopioi moduulin kansio moduulikansioon, niin se ilmestyy tänne heti. Moduuli on ohjelma, joka toimii sinun käyttöoikeuksillasi, joten ota käyttöön vain ne, joihin luotat."
+  open_folder: "Avaa moduulikansio"
+  running: "Työskennellään…"
+  title: "Moduulit"
+permission:
+  network: "verkko"
+  read_body: "avatun viestin teksti"
+  read_headers: "lähettäjä, aihe ja päivä"

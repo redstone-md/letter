@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Actualizări"
+  daily: "Caută actualizări în fiecare zi"
+  daily_hint: "O dată pe zi Letter întreabă %{host} care este cea mai nouă versiune. Serverul vede adresa de internet a acestui computer și nimic altceva despre tine."
+  now: "Acesta este Letter %{version}"
+  checking: "Se verifică la %{host}…"
+  never_asked: "De la pornire nu s-a verificat încă."
+  fault:
+    not_a_release: "Aceasta nu este o versiune de Letter. Nu s-a folosit nimic."
+    older: "Serverul oferă o versiune mai veche decât înainte. A fost refuzată."
+    incomplete: "Descărcarea s-a întrerupt. Încearcă din nou."
+    disk: "%{path} nu a putut fi scris."
+    server: "Serverul de actualizări nu a răspuns corect."
+    unreachable: "Nu se poate ajunge la serverul de actualizări. Încearcă mai târziu."

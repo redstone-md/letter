@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Dërgimi"
+  undo: "Koha për ta tërhequr një mesazh"
+  undo_hint: "Kaq pret një mesazh pas “Dërgo”. Nëse e mbyllni Letter, mesazhi nuk niset dhe në nisjen tjetër do t’ju pyesë."
+  at_once: "Asnjë"
+  seconds: "%{count} s"
+  awaits: "Prit përgjigje për një pyetje"
+  awaits_hint: "Kur një mesazh pyet diçka, Letter propozon ta kthejë nëse askush nuk përgjigjet. Mund ta ndryshoni për çdo mesazh."
+  signs: "Nënshkrim nën përgjigjet"
+  signs_hint: "Një mesazh i ri ka gjithmonë nënshkrimin e adresës së vet."

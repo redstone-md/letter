@@ -224,7 +224,7 @@ On macOS use <kbd>Cmd</kbd> instead of <kbd>Ctrl</kbd>. [All keys](docs/getting-
 
 ## Configuration
 
-The settings page covers themes, density, text size, language, alerts, modules and AI. The interface is in English and Russian. The files can also be edited by hand while Letter is closed:
+The settings page covers themes, density, text size, language, alerts, modules and AI. The interface speaks [39 European languages](docs/interface-languages.md), at first that of your system. The files can also be edited by hand while Letter is closed:
 
 | System | Configuration | Data |
 |---|---|---|

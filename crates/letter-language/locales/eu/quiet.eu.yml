@@ -1,0 +1,118 @@
+_version: 1
+quiet:
+  title:
+    like_this: "Honen antzeko mezuak isildu?"
+    newsletter: "Buletin hau isildu?"
+    every_newsletter: "Buletin guztiak isildu?"
+    impossible: "Honen antzeko mezuak bistan geratuko dira"
+    agreed: "Hau isilduta dago jada"
+    rare:
+      one: "Behin ikusi da. Hemendik aurrera testu hauxe duten mezuak isildu?"
+      other: "%{count} aldiz ikusi da. Hemendik aurrera testu hauxe duten mezuak isildu?"
+    reading: "Isildu?"
+  last_90_days: "azken 90 egunak"
+  based_on:
+    one: "egun bateko postaren arabera"
+    other: "%{count} eguneko postaren arabera"
+  reading: "Azken 90 egunetako postarekin probatzen…"
+  reading_mail: "Mezua irakurtzen…"
+  no_text: "Hemen ez dago testurik."
+  failed: "Ezin izan da aurrebista egin, ez da ezer aldatu. %{reason}"
+  gone: "Mezu hau ez dago jada hemen."
+  back: "Itzuli mezuetara"
+  of: "%{some}/%{all}"
+  start: "arazoaren hasiera"
+  end: "arazoaren amaiera"
+  seen_only:
+    one: "behin bakarrik ikusita"
+    other: "%{count} aldiz bakarrik ikusita"
+  along:
+    one: "beste %{count} markatutakoekin batera doa"
+    other: "beste %{count} markatutakoekin batera doaz"
+  other_mail: "Igorle honen beste mezu batzuk"
+  sentences: "Horrelako mezu guztietan egon behar du"
+  may_differ: "# dagoen lekuan beste zenbaki, izen eta data batzuk egon daitezke"
+  missing_in: "falta zen: %{some}/%{all}"
+  may_be_missing: "falta daiteke"
+  stays:
+    one: "Bistan geratuko da, mezu bat"
+    other: "Bistan geratuko dira, %{count} mezu"
+  why:
+    you_decided: "zuk bestela erabaki duzu"
+    from_person: "idatzi diozun pertsona batena"
+    raised: "galdera, data edo eskaera bat du"
+    unknown_end: "Letterrek ez daki zein mezuk amaitzen duen hau. Bistan geratuko da halako bat iritsi arte"
+    not_confirmed: "igorlea berretsi gabe"
+    unclear_state: "arazo bat aipatzen du, baina ez argi zein"
+    other_subject: "beste gai bat"
+    new_sentence: "esaldi berri bat du"
+    missing_sentence: "esaldi bat falta zaio"
+    new_part: "fitxategi, esteka edo irudi berri bat du"
+    other_name: "igorlearen beste izen bat"
+    not_ticked:
+      one: "goian markatu gabe"
+      other: "goian markatu gabe"
+    needs_you:
+      one: "zure zain dago"
+      other: "zure zain daude"
+    not_only_to_read:
+      one: "ez da irakurtzeko bakarrik"
+      other: "ez dira irakurtzeko bakarrik"
+    invitation:
+      one: "gonbidapen bat da"
+      other: "gonbidapenak dira"
+    not_delivered:
+      one: "zure mezua iritsi ez dela dio"
+      other: "zure mezua iritsi ez dela diote"
+    answers_you:
+      one: "zure mezuari erantzuten dio"
+      other: "zure mezuari erantzuten diote"
+    may_matter:
+      one: "baliteke zuri eragitea"
+      other: "baliteke zuri eragitea"
+    rare:
+      one: "gutxiegitan iritsi da ziur egoteko"
+      other: "gutxiegitan iritsi dira ziur egoteko"
+    not_read:
+      one: "Letterrek ezin izan du osorik irakurri"
+      other: "Letterrek ezin izan ditu osorik irakurri"
+    points_elsewhere:
+      one: "zerbait beste nonbait zain dagoela baino ez dio"
+      other: "zerbait beste nonbait zain dagoela baino ez diote"
+    not_loaded: "testua oraindik kargatu gabe. Erabakiak kargatutakoan izango du eragina"
+  already:
+    one: "Igorle honen mezu bat isilduta dago jada."
+    other: "Igorle honen %{count} mezu isilduta daude jada."
+  forward:
+    title: "Bere kabuz aurrera etorriko dena"
+    trouble: "esaldi berri bat edo falta den bat, galdera bat, data bat, fitxategi bat, garaiz amaitzen ez den arazo bat"
+    notice: "esaldi berri bat edo falta den bat, galdera bat, data bat, fitxategi bat"
+    newsletter: "zuri dagokizun eskaera edo data bat, berretsi gabeko igorle bat"
+  server: "Zerbitzaria: ez da ezer aldatuko"
+  cancel: "Utzi"
+  close: "Itxi"
+  only_try: "Probatu 7 egunez bakarrik"
+  counting: "Zenbatzen…"
+  tick_first: "Markatu testu bat"
+  agree: "Isildu %{quiet}, utzi bistan %{kept}"
+  agree_all: "Isildu %{quiet}"
+  stop: "Ez isildu gehiago"
+  end_trial: "Amaitu proba"
+  one_at_a_time: "Mezu mota bakarra isil daiteke aldiko. Markatu bakar bat"
+  agreed:
+    like_this: "Honen antzeko mezuak isildu dituzu: %{date}."
+    newsletter: "Buletin hau isildu duzu: %{date}."
+    every_newsletter: "Buletin guztiak isildu dituzu: %{date}."
+  bar:
+    no_longer: "Ez dago jada isilduta: %{who}"
+    quiet_again: "Berriro isilduta"
+    agreed: "Isilduta: %{who} igorlearen honelako mezuak, zaharrak ere bai"
+    newsletter: "Isilduta, igorle honen guztia: %{who}"
+    every_newsletter: "Isilduta: buletin guztiak"
+    trial: "Proban, epea: %{date}. Dena bistan geratuko da"
+    stopped: "Berriro bistan"
+    still_with_all: "Oraindik isilduta, buletin guztiekin batera"
+    trial_ended: "Proba amaitu da"
+  trying_on:
+    one: "Azken 90 egunetako mezu batekin probatzen…"
+    other: "Azken 90 egunetako %{count} mezurekin probatzen…"

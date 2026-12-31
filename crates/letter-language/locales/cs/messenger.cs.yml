@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Konverzace se tu objeví, až vám někdo napíše."
+  choose: "Vyberte konverzaci, kterou chcete číst"
+  placeholder: "Napište zprávu"
+  you: "Vy: %{text}"
+  leaving: "Odesílá se"
+  not_sent: "Neodesláno"
+  unclear: "Server to nepotvrdil"
+  retry: "Zkusit znovu"
+  edit: "Vzít zpět"

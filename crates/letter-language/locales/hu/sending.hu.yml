@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Küldés"
+  undo: "Ennyi ideig vonható vissza a levél"
+  undo_hint: "Ennyit vár a levél a „Küldés” után. Ha bezárja a Lettert, a levél nem megy el, és a következő indításkor a Letter rákérdez."
+  at_once: "Nincs"
+  seconds: "%{count} mp"
+  awaits: "Várakozás a kérdésre adott válaszra"
+  awaits_hint: "Ha egy levélben kérdés van, a Letter felajánlja, hogy visszahozza, ha senki sem válaszol. Levelenként módosítható."
+  signs: "Aláírás a válaszok alatt"
+  signs_hint: "Az új levélen mindig ott van a címéhez tartozó aláírás."

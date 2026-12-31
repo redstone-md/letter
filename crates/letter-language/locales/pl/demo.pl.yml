@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Układ jesiennego numeru"
+    fair: "Wieczór na targach grafiki"
+    place: "Pracownia, pierwsze piętro"
+    invitation: "Zaproszenie: %{title}"
+    called_off: "Odwołane: %{title}"
+  cover:
+    subject: "Okładka, trzecia wersja"
+    body: "Cześć Mira,\n\nprzesunęłam tytuł wyżej i dałam latarni morskiej więcej powietrza. Niebieski jest teraz ten sam co na plakacie, więc na półce będą do siebie pasować.\n\nRzucisz okiem na grzbiet, zanim wyślę całość do drukarni? Próbny wydruk jest tutaj: https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Sobota"
+    body: "Pociąg odjeżdża o 8:12 z peronu 4. Mam oba bilety, weź tylko termos."
+  review-1:
+    subject: "Uwagi do jesiennego numeru"
+    body: "Wywiad jest mocny. Drugą stronę trzeba by skrócić o jedną trzecią i zacząć od burzy, bo tam tekst naprawdę ożywa."
+  review-2:
+    subject: "Re: Uwagi do jesiennego numeru"
+    body: "Co do burzy, zgoda. Jeśli wytniemy też akapit o porcie, zdjęcie może zająć całą stronę.\n\n> Drugą stronę trzeba by skrócić o jedną trzecią i zacząć od burzy"
+  review-3:
+    subject: "Re: Uwagi do jesiennego numeru"
+    body: "Tak, zróbmy to. Czy możesz mi przysłać nowy układ do czwartku? W piątek lecę samolotem."
+  news:
+    subject: "Styczeń w bibliotece"
+    button: "Wszystkie wydarzenia"
+    body: "Długie wieczory są stworzone do czytania. Oto, co przygotowaliśmy na nowy rok.\n\nDziennik latarnika\nTomas Lind czyta fragmenty książki i odpowiada na pytania. 16 stycznia, 19:00, sala główna.\n\nMapy rysowane ręcznie\nWarsztaty dla każdego, kto choć raz z przyjemnością się zgubił. 21 stycznia, 18:00, drugie piętro.\n\nNoc w bibliotece\nKoce, herbata i historie o duchach do samego rana. 30 stycznia, latarkę weź ze sobą."
+  library:
+    subject: "Twoja książka czeka na odbiór"
+    body: "Książka „Dziennik latarnika” czeka na ciebie przy ladzie do 14 stycznia."
+  print:
+    subject: "Oferta 1187"
+    body: "Dzień dobry,\n\n500 egzemplarzy na papierze niepowlekanym 120 g kosztuje 1140, razem z dostawą. Cena obowiązuje przez dwa tygodnie. Ofertę przesyłamy w załączniku.\n\nHarbour Print"
+  tent-1:
+    subject: "Namiot"
+    body: "Masz jeszcze ten zielony namiot? Mój nie przeżył sierpnia."
+  tent-2:
+    subject: "Re: Namiot"
+    body: "Mam, i wszystkie śledzie też. Wezmę go w sobotę."
+  palette-1:
+    subject: "Kolory zimowego numeru"
+    body: "Waham się między zimnym niebieskim z czerwonym akcentem a ciepłym papierem pakowym. Co bardziej kojarzy ci się z zimą?"
+  palette-2:
+    subject: "Re: Kolory zimowego numeru"
+    body: "Niebieski z czerwonym. Przypomina mi koperty poczty lotniczej."
+  lottery:
+    subject: "Wygrana czeka, odbierz ją w ciągu 24 godzin"
+    body: "Gratulacje! Twój adres został wylosowany. Prześlij dane karty, aby otrzymać nagrodę."
+  weekly:
+    tools:
+      subject: "Numer %{number}: narzędzia do małego warsztatu"
+      body: "Porównanie trzech strugów, dłuto ostre przez cały rok i stół warsztatowy, który można złożyć."
+    prints:
+      subject: "Nowe grafiki w tym tygodniu, nr %{number}"
+      body: "Drzeworyty znad morza, mapa dawnych promów i ramy, które wiosną były wyprzedane."
+    fonts:
+      subject: "Notatki o typografii %{number}"
+      body: "Dlaczego małe litery urosły, darmowy krój szeryfowy do długich tekstów i pięć szyldów sfotografowanych przez czytelników."
+    trains:
+      subject: "Bilety weekendowe, tydzień %{number}"
+      body: "Nocne pociągi nad morze od 29. Powolna linia wzdłuż rzeki znów kursuje w niedziele."
+    books:
+      subject: "Prosto z półki, nr %{number}"
+      body: "Powieść o latarni morskiej, historia chleba i dwie książki, które odesłali nam czytelnicy."
+    talks:
+      subject: "Wieczorne rozmowy, przegląd %{number}"
+      body: "Sześć nowych nagrań: ogrody na dachach, naprawianie radioodbiorników i matematyka robienia na drutach."

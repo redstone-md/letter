@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Uppfærslur"
+  daily: "Leita að uppfærslum daglega"
+  daily_hint: "Einu sinni á dag spyr Letter %{host} hver nýjasta útgáfan er. Þjónninn sér vistfang tölvunnar á netinu og ekkert annað um þig."
+  now: "Þetta er Letter %{version}"
+  checking: "Spyr %{host}…"
+  never_asked: "Enginn hefur verið spurður síðan forritið var ræst."
+  fault:
+    not_a_release: "Þetta er ekki útgáfa af Letter. Ekkert var notað."
+    older: "Þjónninn býður eldri útgáfu en áður. Henni var hafnað."
+    incomplete: "Niðurhalið rofnaði. Reyndu aftur."
+    disk: "Ekki tókst að skrifa %{path}."
+    server: "Uppfærsluþjónninn svaraði ekki rétt."
+    unreachable: "Ekki næst samband við uppfærsluþjóninn. Reyndu aftur síðar."

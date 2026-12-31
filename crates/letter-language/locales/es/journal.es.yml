@@ -1,0 +1,97 @@
+_version: 1
+journal:
+  title: "Historial"
+  terms: "registro deshacer actividad qué ha pasado"
+  hint: "Qué se ha hecho, quién y por qué. Durante 30 días todo se puede deshacer y durante un año se puede consultar."
+  open: "Abrir el historial"
+  reading: "Leyendo el historial…"
+  failed: "No se ha podido leer el historial"
+  again: "Leer de nuevo"
+  empty: "No ha pasado nada en este periodo"
+  cut: "No se muestran las acciones más antiguas de este periodo. Elige uno más corto."
+  period:
+    today: "Hoy"
+    week: "7 días"
+    month: "30 días"
+    year: "Año"
+  by:
+    all: "Todos"
+    you: "Tú"
+    letter: "Letter"
+    programs: "Programas"
+  received:
+    one: "%{count} recibido"
+    other: "%{count} recibidos"
+  place:
+    needs_me:
+      one: "%{count} me toca"
+      other: "%{count} me tocan"
+    unclear:
+      one: "%{count} por aclarar"
+      other: "%{count} por aclarar"
+    later:
+      one: "%{count} pospuesto"
+      other: "%{count} pospuestos"
+    quiet:
+      one: "%{count} silenciado"
+      other: "%{count} silenciados"
+    spam:
+      one: "%{count} en spam"
+      other: "%{count} en spam"
+    ordinary:
+      one: "%{count} otro"
+      other: "%{count} otros"
+  adds_up: "Las cuentas cuadran, no falta ningún correo"
+  missing:
+    one: "%{count} correo no está donde debe"
+    other: "%{count} correos no están donde deben"
+  made_quiet: "Silenciado"
+  bulk: "boletines y ofertas"
+  no_reason: "sin motivo"
+  new_senders: "Boletines nuevos"
+  senders:
+    one: "%{count} remitente"
+    other: "%{count} remitentes"
+  spam: "Considerado spam"
+  found_in_spam: "Encontrado en la carpeta de spam"
+  read: "Leído por un programa"
+  keys_locked: "el llavero de este equipo estaba bloqueado"
+  not_sent: "No enviado"
+  sent_unclear: "Enviado, sin confirmar"
+  sent_again: "Enviado tras un nuevo intento"
+  acts:
+    one: "%{count} acción"
+    other: "%{count} acciones"
+  decisions:
+    one: "%{count} decisión"
+    other: "%{count} decisiones"
+  every_newsletter: "todos los boletines"
+  gone: "Este correo ya no está aquí"
+  act:
+    done: "Hecho"
+    later: "Pospuesto"
+    needs_me: "Me toca"
+    forward: "Mostrar siempre primero"
+    visible: "No silenciar"
+    quiet: "Silenciado"
+    spam: "Marcado como spam"
+    not_spam: "No es spam"
+    no_case: "No es un caso"
+    date: "Fecha confirmada"
+    pin: "Marcado como importante"
+  reach:
+    text: "vale para todos los correos con este texto"
+    sender: "vale para el remitente"
+    organisation: "vale para la organización"
+    newsletter: "vale para el boletín"
+  outcome:
+    refused: "el servidor lo ha rechazado"
+    refused_because: "el servidor lo ha rechazado: %{reason}"
+    elsewhere: "mientras tanto se ha cambiado en otro sitio; vale el cambio más reciente"
+    gone: "ya no está en el servidor"
+    ambiguous: "no se podía distinguir de otro correo, así que no se ha tocado"
+  until: "Se puede deshacer hasta: %{date}"
+  taken_back: "deshecho"
+  final: "no se puede deshacer"
+  expired: "de hace más de 30 días"
+  sent: "Enviado"

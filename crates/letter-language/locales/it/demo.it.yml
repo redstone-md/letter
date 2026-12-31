@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Impaginazione del numero d'autunno"
+    fair: "Serata alla fiera della stampa"
+    place: "Studio, primo piano"
+    invitation: "Invito: %{title}"
+    called_off: "Annullato: %{title}"
+  cover:
+    subject: "Copertina, terza versione"
+    body: "Ciao Mira,\n\nho spostato il titolo più in alto e dato più respiro al faro. Il blu adesso è quello del manifesto, così i due staranno bene insieme su uno scaffale.\n\nPuoi dare un'occhiata al dorso prima che lo mandi in tipografia? La bozza è su https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Sabato"
+    body: "Il treno parte alle 8:12 dal binario 4. I biglietti li ho io, tu porta solo il thermos."
+  review-1:
+    subject: "Appunti sul numero d'autunno"
+    body: "L'intervista è forte. Taglierei di un terzo la seconda pagina e aprirei con la tempesta: è lì che prende vita."
+  review-2:
+    subject: "Re: Appunti sul numero d'autunno"
+    body: "D'accordo sulla tempesta. Se tagliamo anche il paragrafo sul porto, la foto può prendersi tutta la pagina.\n\n> Taglierei di un terzo la seconda pagina e aprirei con la tempesta"
+  review-3:
+    subject: "Re: Appunti sul numero d'autunno"
+    body: "Sì, fai così. Riesci a mandarmi la nuova impaginazione entro giovedì? Venerdì sono in aereo."
+  news:
+    subject: "Gennaio in biblioteca"
+    button: "Tutti gli eventi"
+    body: "Le serate lunghe sono fatte per leggere. Ecco che cosa abbiamo in programma per il nuovo anno.\n\nIl diario del guardiano del faro\nTomas Lind legge brani del libro e risponde alle domande. 16 gennaio, ore 19:00, sala grande.\n\nMappe a mano\nUn laboratorio per chi almeno una volta si è perso con piacere. 21 gennaio, ore 18:00, secondo piano.\n\nNotte in biblioteca\nCoperte, tè e storie di fantasmi fino al mattino. 30 gennaio, porta la tua torcia."
+  library:
+    subject: "Il tuo libro è pronto per il ritiro"
+    body: "«Il diario del guardiano del faro» ti aspetta al banco fino al 14 gennaio."
+  print:
+    subject: "Preventivo 1187"
+    body: "Buongiorno,\n\n500 copie su carta non patinata da 120 g costano 1.140, consegna inclusa. Il prezzo è valido per due settimane. In allegato il preventivo.\n\nHarbour Print"
+  tent-1:
+    subject: "Tenda"
+    body: "Hai ancora la tenda verde? La mia non è sopravvissuta ad agosto."
+  tent-2:
+    subject: "Re: Tenda"
+    body: "Sì, e anche tutti i picchetti. La porto sabato."
+  palette-1:
+    subject: "Colori per il numero d'inverno"
+    body: "Sono in dubbio tra un blu freddo con un tocco di rosso e una calda carta kraft. Quale ti fa pensare all'inverno?"
+  palette-2:
+    subject: "Re: Colori per il numero d'inverno"
+    body: "Blu e rosso. Mi ricorda le buste della posta aerea."
+  lottery:
+    subject: "Hai vinto, ritira il premio entro 24 ore"
+    body: "Congratulazioni! Il tuo indirizzo è stato estratto. Invia i dati della tua carta per ricevere il premio."
+  weekly:
+    tools:
+      subject: "Numero %{number}: attrezzi per una piccola officina"
+      body: "Tre pialle a confronto, come tenere affilato uno scalpello per un anno e un banco da lavoro pieghevole."
+    prints:
+      subject: "Le nuove stampe della settimana, n. %{number}"
+      body: "Xilografie dalla costa, una mappa di vecchi traghetti e le cornici andate esaurite in primavera."
+    fonts:
+      subject: "Appunti di tipografia %{number}"
+      body: "Perché le minuscole sono cresciute, un carattere con grazie gratuito per testi lunghi e cinque insegne fotografate dai lettori."
+    trains:
+      subject: "Tariffe del fine settimana, settimana %{number}"
+      body: "Treni notturni per il mare da 29. La linea lenta lungo il fiume riprende la domenica."
+    books:
+      subject: "Dallo scaffale, n. %{number}"
+      body: "Un romanzo su un faro, una storia del pane e due libri che i nostri lettori ci hanno rispedito."
+    talks:
+      subject: "Evening Talks, riepilogo %{number}"
+      body: "Sei nuove registrazioni: giardini sui tetti, radio da riparare e la matematica del lavoro a maglia."

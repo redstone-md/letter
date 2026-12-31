@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Umbrot hausttölublaðsins"
+    fair: "Kvöld á prentmessunni"
+    place: "Vinnustofan, önnur hæð"
+    invitation: "Fundarboð: %{title}"
+    called_off: "Aflýst: %{title}"
+  cover:
+    subject: "Kápan, þriðja útgáfa"
+    body: "Hæ Mira,\n\nég færði titilinn ofar og gaf vitanum meira rými. Blái liturinn er nú sá sami og á veggspjaldinu, svo þau fara vel saman í hillu.\n\nGætirðu litið á kjölinn áður en ég sendi þetta í prentsmiðjuna? Próförkin er á https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Laugardagur"
+    body: "Lestin fer kl. 8:12 frá brautarpalli 4. Ég er með báða miðana, taktu bara með þér hitabrúsann."
+  review-1:
+    subject: "Athugasemdir við hausttölublaðið"
+    body: "Viðtalið er sterkt. Ég myndi stytta aðra síðuna um þriðjung og byrja á storminum, þar lifnar það við."
+  review-2:
+    subject: "Re: Athugasemdir við hausttölublaðið"
+    body: "Sammála með storminn. Ef við sleppum líka málsgreininni um höfnina getur ljósmyndin fyllt alla síðuna.\n\n> Ég myndi stytta aðra síðuna um þriðjung og byrja á storminum"
+  review-3:
+    subject: "Re: Athugasemdir við hausttölublaðið"
+    body: "Já, gerum það. Geturðu sent mér nýja umbrotið í síðasta lagi á fimmtudag? Ég verð í flugvél á föstudaginn."
+  news:
+    subject: "Janúar á bókasafninu"
+    button: "Allir viðburðir"
+    body: "Löng kvöld eru til þess að lesa. Þetta er á dagskrá hjá okkur á nýju ári.\n\nDagbók vitavarðarins\nTomas Lind les úr bókinni og svarar spurningum. 16. janúar, kl. 19:00, aðalsalur.\n\nHandteiknuð kort\nVinnustofa fyrir öll sem hafa einhvern tíma villst með ánægju. 21. janúar, kl. 18:00, þriðja hæð.\n\nNótt á bókasafninu\nTeppi, te og draugasögur fram á morgun. 30. janúar, komið með vasaljós."
+  library:
+    subject: "Bókin þín er tilbúin til afhendingar"
+    body: "„Dagbók vitavarðarins“ bíður þín í afgreiðslunni til 14. janúar."
+  print:
+    subject: "Tilboð 1187"
+    body: "Góðan dag,\n\n500 eintök á óhúðaðan 120 g pappír kosta 1.140, sending innifalin. Verðið gildir í tvær vikur. Tilboðið er í viðhengi.\n\nHarbour Print"
+  tent-1:
+    subject: "Tjald"
+    body: "Áttu enn græna tjaldið? Mitt lifði ágúst ekki af."
+  tent-2:
+    subject: "Re: Tjald"
+    body: "Já, og alla hælana líka. Ég kem með það á laugardaginn."
+  palette-1:
+    subject: "Litir fyrir vetrartölublaðið"
+    body: "Ég er að velja á milli kaldblás litar með rauðum áherslulit og hlýlegs kraftpappírs. Hvort er meiri vetur í þínum huga?"
+  palette-2:
+    subject: "Re: Litir fyrir vetrartölublaðið"
+    body: "Blátt með rauðu. Það minnir mig á flugpóstumslög."
+  lottery:
+    subject: "Þú vannst, sæktu vinninginn innan 24 klukkustunda"
+    body: "Til hamingju! Netfangið þitt var dregið út. Sendu kortaupplýsingarnar þínar til að fá vinninginn."
+  weekly:
+    tools:
+      subject: "%{number}. tölublað: verkfæri fyrir lítið verkstæði"
+      body: "Þrír heflar bornir saman, hvernig sporjárn helst beitt í heilt ár og bekkur sem má leggja saman."
+    prints:
+      subject: "Ný prentverk í þessari viku, nr. %{number}"
+      body: "Tréristur frá ströndinni, kort af gömlum ferjum og rammar sem seldust upp í vor."
+    fonts:
+      subject: "Leturpunktar %{number}"
+      body: "Hvers vegna lágstafir stækkuðu, ókeypis þverendaletur fyrir langa texta og fimm skilti sem lesendur mynduðu."
+    trains:
+      subject: "Helgarfargjöld, vika %{number}"
+      body: "Næturlestir að sjónum frá 29. Hæga lestin meðfram ánni gengur aftur á sunnudögum."
+    books:
+      subject: "Úr hillunni, nr. %{number}"
+      body: "Skáldsaga um vita, saga brauðsins og tvær bækur sem lesendur okkar skiluðu."
+    talks:
+      subject: "Kvöldspjall, samantekt %{number}"
+      body: "Sex nýjar upptökur: garðar á þökum, viðgerðir á útvörpum og stærðfræði prjónaskapar."

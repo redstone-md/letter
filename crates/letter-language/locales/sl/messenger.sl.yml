@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Pogovori se prikažejo tukaj, ko vam piše oseba."
+  choose: "Izberite pogovor za branje"
+  placeholder: "Napišite sporočilo"
+  you: "Vi: %{text}"
+  leaving: "Se pošilja"
+  not_sent: "Ni poslano"
+  unclear: "Strežnik tega ni potrdil"
+  retry: "Poskusi znova"
+  edit: "Prekliči pošiljanje"

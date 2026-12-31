@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Uuendused"
+  daily: "Kontrolli uuendusi iga päev"
+  daily_hint: "Kord päevas küsib Letter serverist %{host}, milline versioon on uusim. Server näeb selle arvuti IP-aadressi ega saa teie kohta midagi muud teada."
+  now: "See on Letter %{version}"
+  checking: "Päring serverile %{host}…"
+  never_asked: "Pärast käivitamist pole veel küsitud."
+  fault:
+    not_a_release: "See ei ole Letteri väljalase. Midagi ei võetud kasutusele."
+    older: "Server pakub varasemast vanemat versiooni. See lükati tagasi."
+    incomplete: "Allalaadimine katkes. Proovige uuesti."
+    disk: "Faili %{path} ei saanud kirjutada."
+    server: "Uuendusserver ei vastanud korralikult."
+    unreachable: "Uuendusserveriga ei saa ühendust. Proovige hiljem uuesti."

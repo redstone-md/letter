@@ -1,0 +1,97 @@
+_version: 1
+journal:
+  title: "Günlük"
+  terms: "geçmiş kayıt geri al ne oldu"
+  hint: "Ne yapıldı, kim yaptı ve neden. Hepsi 30 gün boyunca geri alınabilir, bir yıl boyunca okunabilir."
+  open: "Günlüğü aç"
+  reading: "Günlük okunuyor…"
+  failed: "Günlük okunamadı"
+  again: "Yeniden oku"
+  empty: "Bu sürede bir şey olmadı"
+  cut: "Bu sürenin daha eski işlemleri gösterilmiyor. Daha kısa bir süre seçin."
+  period:
+    today: "Bugün"
+    week: "7 gün"
+    month: "30 gün"
+    year: "Yıl"
+  by:
+    all: "Herkes"
+    you: "Siz"
+    letter: "Letter"
+    programs: "Programlar"
+  received:
+    one: "%{count} alındı"
+    other: "%{count} alındı"
+  place:
+    needs_me:
+      one: "%{count} beni bekliyor"
+      other: "%{count} beni bekliyor"
+    unclear:
+      one: "%{count} belirsiz"
+      other: "%{count} belirsiz"
+    later:
+      one: "%{count} ertelendi"
+      other: "%{count} ertelendi"
+    quiet:
+      one: "%{count} sessizde"
+      other: "%{count} sessizde"
+    spam:
+      one: "%{count} spam klasöründe"
+      other: "%{count} spam klasöründe"
+    ordinary:
+      one: "%{count} diğer"
+      other: "%{count} diğer"
+  adds_up: "Toplam tutuyor, eksik ileti yok"
+  missing:
+    one: "%{count} ileti olması gereken yerde değil"
+    other: "%{count} ileti olması gereken yerde değil"
+  made_quiet: "Sessize alınanlar"
+  bulk: "bültenler ve kampanyalar"
+  no_reason: "neden belirtilmedi"
+  new_senders: "Yeni bültenler"
+  senders:
+    one: "%{count} gönderen"
+    other: "%{count} gönderen"
+  spam: "Spam sayılanlar"
+  found_in_spam: "Spam klasöründe bulunanlar"
+  read: "Bir programın okudukları"
+  keys_locked: "bu bilgisayarın anahtarlığı kilitliydi"
+  not_sent: "Gönderilmedi"
+  sent_unclear: "Gönderildi, onaylanmadı"
+  sent_again: "Yeni bir denemeyle gönderildi"
+  acts:
+    one: "%{count} işlem"
+    other: "%{count} işlem"
+  decisions:
+    one: "%{count} karar"
+    other: "%{count} karar"
+  every_newsletter: "tüm bültenler"
+  gone: "Bu ileti artık burada değil"
+  act:
+    done: "Tamamlandı"
+    later: "Ertelendi"
+    needs_me: "Beni bekliyor"
+    forward: "Her zaman öne çıkarılıyor"
+    visible: "Görünür tutuldu"
+    quiet: "Sessize alındı"
+    spam: "Spam olarak işaretlendi"
+    not_spam: "Spam değil"
+    no_case: "Yapılacak bir şey yok"
+    date: "Tarih onaylandı"
+    pin: "Önemli olarak işaretlendi"
+  reach:
+    text: "bu metni taşıyan tüm iletiler için geçerli"
+    sender: "gönderen için geçerli"
+    organisation: "kuruluş için geçerli"
+    newsletter: "bülten için geçerli"
+  outcome:
+    refused: "sunucu reddetti"
+    refused_because: "sunucu reddetti: %{reason}"
+    elsewhere: "bu arada başka yerde değişti, yeni değişiklik kalıyor"
+    gone: "artık sunucuda yok"
+    ambiguous: "başka bir iletiden ayırt edilemedi, bu yüzden dokunulmadı"
+  until: "Geri almak için son tarih: %{date}"
+  taken_back: "geri alındı"
+  final: "geri alınamaz"
+  expired: "30 günden eski"
+  sent: "Gönderildi"

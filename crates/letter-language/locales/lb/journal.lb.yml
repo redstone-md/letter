@@ -1,0 +1,97 @@
+_version: 1
+journal:
+  title: "Verlaf"
+  terms: "historique log protokoll réckgängeg wat ass geschitt"
+  hint: "Wat gemaach gouf, vu wiem a firwat. 30 Deeg laang kënnt Dir alles réckgängeg maachen, an e Joer laang kënnt Dir et noliesen."
+  open: "Verlaf opmaachen"
+  reading: "De Verlaf gëtt gelies…"
+  failed: "De Verlaf konnt net gelies ginn"
+  again: "Nach eng Kéier liesen"
+  empty: "An dëser Zäit ass näischt geschitt"
+  cut: "Eeler Aktiounen aus dëser Zäit ginn net gewisen. Wielt e méi kuerzen Zäitraum."
+  period:
+    today: "Haut"
+    week: "7 Deeg"
+    month: "30 Deeg"
+    year: "Joer"
+  by:
+    all: "Jiddereen"
+    you: "Dir"
+    letter: "Letter"
+    programs: "Programmer"
+  received:
+    one: "%{count} ukomm"
+    other: "%{count} ukomm"
+  place:
+    needs_me:
+      one: "%{count} ze maachen"
+      other: "%{count} ze maachen"
+    unclear:
+      one: "%{count} onkloer"
+      other: "%{count} onkloer"
+    later:
+      one: "%{count} méi spéit"
+      other: "%{count} méi spéit"
+    quiet:
+      one: "%{count} stomm"
+      other: "%{count} stomm"
+    spam:
+      one: "%{count} am Spam"
+      other: "%{count} am Spam"
+    ordinary:
+      one: "%{count} aner"
+      other: "%{count} anerer"
+  adds_up: "D’Rechnung geet op, et feelt keng Noriicht"
+  missing:
+    one: "%{count} Noriicht ass net do, wou se higehéiert"
+    other: "%{count} Noriichte sinn net do, wou se higehéieren"
+  made_quiet: "Stomm geschalt"
+  bulk: "Newsletteren an Offeren"
+  no_reason: "ouni Grond"
+  new_senders: "Nei Newsletteren"
+  senders:
+    one: "%{count} Ofsender"
+    other: "%{count} Ofsender"
+  spam: "Als Spam agestuft"
+  found_in_spam: "Am Spamdossier fonnt"
+  read: "Vun engem Programm gelies"
+  keys_locked: "de Schlësselbond vun dësem Computer war gespaart"
+  not_sent: "Net geschéckt"
+  sent_unclear: "Geschéckt, net bestätegt"
+  sent_again: "Geschéckt no engem neie Versuch"
+  acts:
+    one: "%{count} Aktioun"
+    other: "%{count} Aktiounen"
+  decisions:
+    one: "%{count} Decisioun"
+    other: "%{count} Decisiounen"
+  every_newsletter: "all d’Newsletteren"
+  gone: "Dës Noriicht ass net méi hei"
+  act:
+    done: "Erleedegt"
+    later: "Zeréckgestallt"
+    needs_me: "Ze maachen"
+    forward: "Gëtt ëmmer no vir geholl"
+    visible: "Siichtbar gelooss"
+    quiet: "Stomm geschalt"
+    spam: "Als Spam markéiert"
+    not_spam: "Kee Spam"
+    no_case: "Kee Fall"
+    date: "Datum bestätegt"
+    pin: "Als wichteg markéiert"
+  reach:
+    text: "gëllt fir all d’Noriichte mat dësem Text"
+    sender: "gëllt fir den Ofsender"
+    organisation: "gëllt fir d’Organisatioun"
+    newsletter: "gëllt fir den Newsletter"
+  outcome:
+    refused: "de Server huet refuséiert"
+    refused_because: "de Server huet refuséiert: %{reason}"
+    elsewhere: "an der Zwëschenzäit soss enzwousch geännert, déi méi nei Ännerung bleift"
+    gone: "net méi um Server"
+    ambiguous: "net vun enger anerer Noriicht z’ënnerscheeden, dofir gouf se a Rou gelooss"
+  until: "Réckgängeg ze maache bis %{date}"
+  taken_back: "réckgängeg gemaach"
+  final: "kann net réckgängeg gemaach ginn"
+  expired: "méi al wéi 30 Deeg"
+  sent: "Geschéckt"

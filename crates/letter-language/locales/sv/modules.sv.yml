@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Adress till ett OpenAI-kompatibelt API"
+  description: "Sammanfattningar och svarsutkast. Använder en lokal Ollama-server om du inte anger en annan."
+  key: "API-nyckel, om servern kräver en"
+  model: "Modell"
+  name: "AI-assistent"
+  reply: "Skriv ett svarsutkast"
+  save: "Spara"
+  saved: "AI-inställningarna sparades"
+  summarize: "Sammanfatta"
+modules:
+  access: "Åtkomst: %{list}"
+  hint: "Kopiera en moduls mapp till modulmappen, så visas den här direkt. En modul är ett program som körs med dina användarrättigheter, så aktivera bara sådana du litar på."
+  open_folder: "Öppna modulmappen"
+  running: "Arbetar…"
+  title: "Moduler"
+permission:
+  network: "nätverk"
+  read_body: "texten i det öppna mejlet"
+  read_headers: "avsändare, ämne och datum"

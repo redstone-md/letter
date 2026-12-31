@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Atjauninājumi"
+  daily: "Katru dienu pārbaudīt atjauninājumus"
+  daily_hint: "Reizi dienā Letter vaicā serverim %{host}, kura versija ir jaunākā. Serveris redz šī datora interneta adresi un neko citu par jums."
+  now: "Šī ir Letter %{version}"
+  checking: "Vaicā serverim %{host}…"
+  never_asked: "Kopš palaišanas vēl nav vaicāts."
+  fault:
+    not_a_release: "Šis nav Letter laidiens. Nekas netika izmantots."
+    older: "Serveris piedāvā vecāku versiju nekā iepriekš. Tā tika noraidīta."
+    incomplete: "Lejupielāde pārtrūka. Mēģiniet vēlreiz."
+    disk: "%{path} neizdevās ierakstīt."
+    server: "Atjauninājumu serveris neatbildēja, kā nākas."
+    unreachable: "Atjauninājumu serveri nevar sasniegt. Mēģiniet vēlāk."

@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Naslov API, združljivega z OpenAI"
+  description: "Povzetki in osnutki odgovorov. Uporablja krajevni strežnik Ollama, če ne nastavite drugega."
+  key: "Ključ API, če ga strežnik zahteva"
+  model: "Model"
+  name: "Pomočnik z UI"
+  reply: "Pripravi osnutek odgovora"
+  save: "Shrani"
+  saved: "Nastavitve UI so shranjene"
+  summarize: "Povzemi"
+modules:
+  access: "Dostop: %{list}"
+  hint: "Kopirajte mapo modula v mapo modulov in takoj se prikaže tukaj. Modul je program, ki deluje z vašimi uporabniškimi pravicami, zato omogočite le tiste, ki jim zaupate."
+  open_folder: "Odpri mapo modulov"
+  running: "V delu …"
+  title: "Moduli"
+permission:
+  network: "omrežje"
+  read_body: "besedilo odprtega sporočila"
+  read_headers: "pošiljatelj, zadeva in datum"

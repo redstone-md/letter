@@ -1,0 +1,258 @@
+_version: 1
+view:
+  now: "Orain"
+  mail: "Posta"
+  messenger: "Elkarrizketak"
+  accounts: "Kontuak"
+place:
+  needs_me: "Nire esku"
+  needs_me_short: "Nire esku"
+  unclear: "Argitzeke"
+  later: "Gerorako"
+  quiet: "Isilduak"
+  spam: "Zabor-posta"
+thing:
+  notices: "abisuak"
+  newsletters: "buletinak"
+act:
+  clear: "Irakurrita, garbi"
+  done: "Eginda"
+  later: "Utzi gerorako"
+  needs_me: "Nire esku"
+  stay_visible: "Utzi bistan"
+  quiet: "Isildu"
+  spam: "Zabor-posta"
+  not_spam: "Ez da zaborra"
+  archive: "Artxibatu"
+  delete: "Ezabatu"
+  why: "Zergatik"
+  undo: "Desegin"
+  open: "Ireki"
+  sort_out: "Argitu"
+now:
+  title:
+    one: "Kasu bat dago zure zain"
+    other: "%{count} kasu daude zure zain"
+  nearest_in: "hurbilena, epea: %{time}"
+  nearest_on: "hurbilena: %{time}"
+  late:
+    one: "%{count} berandu"
+    other: "%{count} berandu"
+  new:
+    one: "Erakutsi berri bat"
+    other: "Erakutsi %{count} berri"
+  no_place:
+    one: "Mezu bat ez dago inongo atalean"
+    other: "%{count} mezu ez daude inongo atalean"
+  closed: "itxita"
+  more_unclear:
+    one: "beste %{count}, zaharrena: %{time}"
+    other: "beste %{count}, zaharrena: %{time}"
+  people: "Idatzi diezunengandik"
+  people_new:
+    one: "berri bat:"
+    other: "%{count} berri:"
+  people_left:
+    one: "%{count} irakurrita, erantzun gabe:"
+    other: "%{count} irakurrita, erantzun gabe:"
+  people_none: "ezer berririk ez"
+  and_more: "eta beste %{count}"
+  unreadable: "Letterrek ezin izan ditu bere fitxategiak irakurri: baliteke orri hau zaharkituta egotea. Minuturo saiatzen da berriro."
+  later_none: "ez dago ezer gerorako utzita"
+  later_today:
+    one: "%{count} gaur itzuliko da:"
+    other: "%{count} gaur itzuliko dira:"
+  later_next: "hurrengoa, %{date}:"
+  since: "%{count} atzotik, %{time}"
+  need_sign_in:
+    one: "Postontzi batean hasi behar da saioa"
+    other: "%{count} postontzitan hasi behar da saioa"
+  common_fault: "%{cause}: %{count}"
+  alike:
+    one: "%{who}: honelako beste %{count}"
+    other: "%{who}: honelako beste %{count}"
+  old:
+    one: "Erakutsi berririk gabeko kasu zahar bat"
+    other: "Erakutsi berririk gabeko %{count} kasu zahar"
+  old_open:
+    one: "Ezkutatu berririk gabeko kasu zahar bat"
+    other: "Ezkutatu berririk gabeko %{count} kasu zahar"
+  more_pressing:
+    one: "%{count} mezuk galera edo data bat aipatzen du"
+    other: "%{count} mezuk galera edo data bat aipatzen dute"
+case:
+  open_panel: "Ireki panela"
+  reply: "Erantzun"
+  answer_leaving: "zure erantzuna bidaltzen ari da"
+  answer_stuck: "zure erantzuna ez da bidali"
+  answer_unclear: "baliteke zure erantzuna ez iritsi izana"
+group:
+  text:
+    one: "testu hau duen mezu bat, oraindik erabaki gabe"
+    other: "testu bera duten %{count} mezu, oraindik erabaki gabe"
+  first_seen:
+    one: "testu berri bat, oraindik erabaki gabe"
+    other: "%{count} testu desberdin, oraindik erabaki gabe"
+  unconfirmed:
+    one: "premiazko mezu bat, igorlea berretsi gabe"
+    other: "%{count} premiazko mezu, igorlea berretsi gabe"
+  urgent_bulk:
+    one: "mezu masibo bat, premiazko hitzekin"
+    other: "%{count} mezu masibo, premiazko hitzekin"
+  bulk:
+    one: "buletin bat: eskaera bat edo beste hizkuntza bat"
+    other: "%{count} buletin: eskaerak edo beste hizkuntza bat"
+  people:
+    one: "pertsona berri batek idatzi du"
+    other: "%{count} pertsona berrik idatzi dute"
+  services:
+    one: "zerbitzu berri batek idatzi du"
+    other: "%{count} zerbitzu berrik idatzi dute"
+  unnoticed:
+    one: "igorle ezagun baten mezu bat, ezer deigarririk ez"
+    other: "igorle ezagunen %{count} mezu, ezer deigarririk ez"
+  doubted:
+    one: "igorle ezagun baten mezu bat, baliteke zerbait garrantzitsua izatea"
+    other: "igorle ezagunen %{count} mezu, baliteke zerbait garrantzitsua izatea"
+unclear:
+  position: "%{index}/%{total}"
+  why: "Zer dagoen argitzeke"
+  to: "nori: %{account}"
+  next: "Hurrengoa: %{names}"
+  last: "Hau azkena da"
+  whole: "Mezu osoa"
+  links: "Esteken helmuga: %{domains}"
+  no_text: "Hemen ez dago testurik. Ireki mezu osoa."
+  nothing: "Ez dago ezer argitzeke."
+  cut: "Testu osoa mezuan bertan dago."
+  finish:
+    one: "Irakurrita: %{count}"
+    other: "Denak irakurrita: %{count}"
+  answer_by: "Mezuak epe bat ematen du: %{date}"
+  was_due: "Mezuko data igaro da: %{date}"
+  loading: "Oraindik kargatzen: %{count}"
+  sorting: "oraindik sailkatzen"
+  older: "Hasiera baino lehenagokoak: %{count}, ireki"
+waiting:
+  until_answer: "Erantzun arte"
+  until_date: "Data bat iritsi arte"
+  asked: "Galdetuta, erantzunik ez"
+  asked_note: "duela 3 lanegun baino gehiagoko zure galderak"
+  since: "noiztik: %{date}"
+  asked_on: "galdetuta: %{date}"
+  today: "gaur"
+  tomorrow: "bihar"
+  write: "Idatzi"
+  nothing: "Ez dago ezer gerorako utzita."
+  no_mail: "Oraindik hemen ez dagoen mezua"
+later:
+  title: "Noiz arte?"
+  date_title: "Zein da data zuzena?"
+  today: "Gaur, geroago"
+  tomorrow: "Bihar"
+  monday: "Astelehenean"
+  working_days: "3 lanegun barru"
+  before: "Epea baino 2 egun lehenago"
+  other: "Beste une bat"
+  example: "otsaila 14 9:00, ostirala, 18:30"
+  answer: "edo erantzuten dutenean"
+  note: "Une horretarako oharra"
+  put_away: "Utzi gerorako"
+  set_date: "Ezarri data"
+  past: "Une hori igaro da jada."
+  too_late: "Kasuaren amaiera: %{date}. Aukeratu lehenagoko une bat."
+  small_words: "etan ean tan an"
+  not_understood: "Idatzi eguna, ordua edo biak."
+  late_case: "Kasu honen data hurbil dago edo igaro da. Hobe ez uztea zain."
+  stated: "Mezuan dioenez: %{date}"
+  after_date: "epea igarota"
+bar:
+  done_mail: "Garbi: mezu hau bakarrik"
+  done: "Eginda"
+  back: "Gerorako utzita. Itzulera: %{date}"
+  back_or_answer: "Gerorako utzita. Itzulera: %{date}, edo erantzuten dutenean"
+  now_a_case: "Orain kasu bat da. Ekarri beti aurrera honen antzeko mezuak?"
+  always:
+    one: "Beti ekarriko dira aurrera: honelako %{count} orain arte"
+    other: "Beti ekarriko dira aurrera: honelako %{count} orain arte"
+  always_not: "Mezu hau bakarrik: ez du besteak ezagutzeko testurik"
+  no_case:
+    one: "Ez da kasu bat: honelako %{count}"
+    other: "Ez da kasu bat: honelako %{count}"
+  no_case_one: "Ez da kasu bat: mezu hau bakarrik"
+  visible:
+    one: "Bistan geratuko da: honelako %{count}"
+    other: "Bistan geratuko da: honelako %{count}"
+  visible_sender: "Bistan geratuko da igorle honen guztia: %{who}"
+  visible_one: "Bistan geratuko da: mezu hau bakarrik"
+  spam_sender: "Zaborra, igorle honen guztia: %{who}"
+  spam_domain: "Zaborra, domeinu honen guztia: @%{who}"
+  spam_text: "Zaborra: testu hau bakarrik. Bistan geratuko da: %{who}"
+  spam_text_only: "Zaborra: testu hau bakarrik"
+  spam_one: "Zaborra: mezu hau bakarrik"
+  not_spam: "Ez da zaborra"
+  date: "Data ezarrita: %{date}"
+  case_stays: "Kasuak irekita jarraitzen du"
+  unclear_stays: "Oraindik «Argitzeke» atalean dago"
+  not_a_case: "Ez da kasu bat, ez dago zer itxirik"
+  case_visible: "Kasu irekiak bistan geratzen dira. «Eginda» botoiak bakarrik ixten ditu"
+  is_a_case: "Hau kasu bat da jada"
+  not_here: "Kasu honen mezua ez dago ordenagailu honetan"
+  no_panel: "Ez duzu haien panelaren helbiderik gorde"
+  gone: "Aurreko mezua beste nonbait ebatzi da"
+  typed: "Testua idazten ari zarela dirudi, ez da ezer aldatu"
+  undone:
+    decision: "Erabakia bertan behera geratu da"
+    mail: "Berriro zure begiradaren zain"
+    case: "Berriro zure esku"
+    later: "Ez dago jada gerorako utzita"
+    needs_me: "Ez da jada kasu bat"
+    visible: "Ez dago jada beti bistan"
+    spam: "Ez da jada zaborra"
+    not_spam: "Berriro zaborra"
+    date: "Lehengo data itzuli da"
+  done_group:
+    one: "Irakurrita: mezu bat"
+    other: "Irakurrita: %{count} mezu"
+offer:
+  remind: "Gogorarazi berresten ez badute"
+  always: "Bai"
+  close: "Hau ere eginda"
+  search: "Bilatu «%{text}»"
+  save: "Gorde"
+keys:
+  then: "gero"
+  drafts: "Zirriborroak"
+  top: "Zerrendaren hasiera"
+shelf:
+  total:
+    one: "mezu atzotik, %{time}"
+    other: "mezu atzotik, %{time}"
+  none: "Ez da postarik iritsi atzotik, %{time}"
+  now: "orain"
+  needs_me:
+    one: "nire esku"
+    other: "nire esku"
+  unclear:
+    one: "argitzeke"
+    other: "argitzeke"
+  later:
+    one: "gerorako"
+    other: "gerorako"
+  ordinary:
+    one: "gainerakoa"
+    other: "gainerakoak"
+  quiet:
+    one: "isilduta"
+    other: "isilduak"
+  spam:
+    one: "zaborra"
+    other: "zaborra"
+  mails:
+    one: "mezu bat"
+    other: "%{count} mezu"
+  shared:
+    one: "Barra bat mezu bat da"
+    other: "Barra bat gehienez %{count} mezu da"
+  show: "Erakutsi apala"
+  fold: "Tolestu apala"

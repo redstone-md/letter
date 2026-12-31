@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Aktualizacje"
+  daily: "Codziennie sprawdzaj aktualizacje"
+  daily_hint: "Raz dziennie Letter pyta %{host}, która wersja jest najnowsza. Serwer widzi adres internetowy tego komputera i nic więcej o tobie."
+  now: "To jest Letter %{version}"
+  checking: "Łączenie z %{host}…"
+  never_asked: "Od uruchomienia jeszcze nie sprawdzano."
+  fault:
+    not_a_release: "To nie jest wydanie programu Letter. Niczego nie użyto."
+    older: "Serwer proponuje starszą wersję niż przedtem. Została odrzucona."
+    incomplete: "Pobieranie zostało przerwane. Spróbuj ponownie."
+    disk: "Nie udało się zapisać %{path}."
+    server: "Serwer aktualizacji nie odpowiedział prawidłowo."
+    unreachable: "Nie można połączyć się z serwerem aktualizacji. Spróbuj ponownie później."

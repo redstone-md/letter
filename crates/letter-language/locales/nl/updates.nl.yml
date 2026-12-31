@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Updates"
+  daily: "Elke dag controleren op updates"
+  daily_hint: "Eén keer per dag vraagt Letter aan %{host} wat de nieuwste versie is. De server ziet het internetadres van deze computer en verder niets over jou."
+  now: "Dit is Letter %{version}"
+  checking: "%{host} wordt gevraagd…"
+  never_asked: "Sinds de start is er nog niets gevraagd."
+  fault:
+    not_a_release: "Dit is geen uitgave van Letter. Er is niets van gebruikt."
+    older: "De server biedt een oudere versie aan dan eerder. Die is geweigerd."
+    incomplete: "De download is afgebroken. Probeer het opnieuw."
+    disk: "%{path} kon niet worden geschreven."
+    server: "De updateserver gaf geen goed antwoord."
+    unreachable: "De updateserver is niet bereikbaar. Probeer het later opnieuw."

@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} сметка"
+    other: "%{count} сметки"
+  some_never_checked:
+    one: "%{count} сметка не се чита, а дел од поштата никогаш не е читан."
+    other: "%{count} сметки не се читаат, некои никогаш не се читани."
+  no_mailbox: "Сѐ уште нема сметка"
+  no_mailbox_hint: "Letter ги чита вашите сметки и тука покажува што бара одговор или одлука."
+  add_mailbox: "Додади сметка"
+  open_accounts: "Отвори „Сметки“"
+  unexamined:
+    one: "Дојде %{count} порака што сѐ уште не е прегледана."
+    other: "Дојдоа %{count} пораки што сѐ уште не се прегледани."
+  unexamined_hint: "Letter ќе се обиде повторно сам."
+  catching_up: "Letter беше затворен од %{from} до %{to}. Проверени се %{read} од %{total}."
+  not_read:
+    one: "Нема ништо во %{count} сметка."
+    other: "Нема ништо во %{count} сметки."
+  none_read: "Ниту една сметка не се чита."
+  never_checked: "%{account}: сметката никогаш не е читана."
+  not_found_yet: "Засега не е најдено ништо."
+  history: "Прочитани се %{percent} % од поштата."
+  history_unknown: "Некои сметки сѐ уште не се проверени."
+  not_certain: "Нема ништо сигурно."
+  pressing:
+    one: "Нема ништо сигурно, но %{count} итна порака е нејасна."
+    other: "Нема ништо сигурно, но %{count} итни пораки се нејасни."
+  unclear:
+    one: "%{count} нејасна."
+    other: "%{count} нејасни."
+  proved: "Ништо не бара одговор или одлука."
+  checked:
+    one: "Проверена е %{count} сметка, %{age}."
+    other: "Проверени се сите %{count} сметки, %{age}."
+  next: "Следно: %{date}, %{title}."
+  unreadable: "Не се знае што ве чека."
+  loading: "Се проверува што ве чека…"
+  all_checked_at:
+    one: "%{count} сметка: последна проверка во %{time}."
+    other: "%{count} сметки: последна проверка во %{time}."
+  all_checked_on:
+    one: "%{count} сметка: последна проверка на %{date}."
+    other: "%{count} сметки: последна проверка на %{date}."
+  last_checked_at: "%{account}: последна проверка во %{time}."
+  last_checked_on: "%{account}: последна проверка на %{date}."

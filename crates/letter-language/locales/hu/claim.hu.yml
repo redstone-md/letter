@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} postafiók"
+    other: "%{count} postafiók"
+  some_never_checked:
+    one: "%{count} postafiókból nem jön levél, és eddig sosem volt lekérés."
+    other: "%{count} postafiókból nem jön levél, némelyikből eddig sosem volt lekérés."
+  no_mailbox: "Még nincs postafiók"
+  no_mailbox_hint: "A Letter beolvassa a postafiókjait, és itt mutatja meg, mi vár válaszra vagy döntésre."
+  add_mailbox: "Postafiók hozzáadása"
+  open_accounts: "Postafiókok megnyitása"
+  unexamined:
+    one: "%{count} levél érkezett, amelyet a Letter még nem vizsgált meg."
+    other: "%{count} levél érkezett, amelyet a Letter még nem vizsgált meg."
+  unexamined_hint: "A Letter magától újrapróbálja."
+  catching_up: "A Letter zárva volt: %{from} – %{to}. Ellenőrizve: %{read} / %{total}."
+  not_read:
+    one: "%{count} postafiókban nincs semmi."
+    other: "%{count} postafiókban nincs semmi."
+  none_read: "Egyik postafiókból sem jön levél."
+  never_checked: "%{account}: még sosem volt lekérés."
+  not_found_yet: "Eddig nincs találat."
+  history: "A levelek %{percent}%-a beolvasva."
+  history_unknown: "Néhány postafiók még nincs ellenőrizve."
+  not_certain: "Semmi biztos."
+  pressing:
+    one: "Biztos nincs, de %{count} sürgős levél tisztázandó."
+    other: "Biztos nincs, de %{count} sürgős levél tisztázandó."
+  unclear:
+    one: "%{count} tisztázandó."
+    other: "%{count} tisztázandó."
+  proved: "Semmi sem vár válaszra vagy döntésre."
+  checked:
+    one: "%{count} postafiók ellenőrizve, %{age}."
+    other: "Minden postafiók ellenőrizve (%{count}), %{age}."
+  next: "Következő: %{date}, %{title}."
+  unreadable: "Nem tudni, melyik ügyek várnak Önre."
+  loading: "Az Önre váró ügyek beolvasása…"
+  all_checked_at:
+    one: "%{count} postafiók utolsó ellenőrzése: %{time}."
+    other: "%{count} postafiók utolsó ellenőrzése: %{time}."
+  all_checked_on:
+    one: "%{count} postafiók utolsó ellenőrzése: %{date}"
+    other: "%{count} postafiók utolsó ellenőrzése: %{date}"
+  last_checked_at: "%{account}, utolsó ellenőrzés: %{time}."
+  last_checked_on: "%{account}, utolsó ellenőrzés: %{date}"

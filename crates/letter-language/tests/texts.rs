@@ -184,6 +184,17 @@ fn every_language_has_the_places_and_forms_of_the_english_texts() {
     assert!(mistakes.is_empty(), "\n{}", mistakes.join("\n"));
 }
 
+/// A language that falls behind the English texts leaves the settings without
+/// a word, and its readers get another one.
+#[test]
+fn the_settings_offer_every_language() {
+    let offered = Language::offered();
+    let lost: Vec<_> = Language::all()
+        .filter(|language| !offered.contains(language))
+        .collect();
+    assert!(lost.is_empty(), "not offered: {lost:?}");
+}
+
 #[test]
 fn no_text_begins_or_ends_with_a_space() {
     for language in Language::all().filter(|language| language.has_texts()) {

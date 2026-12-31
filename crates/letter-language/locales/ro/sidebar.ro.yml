@@ -1,0 +1,82 @@
+_version: 1
+rail:
+  add: "Adaugă o căsuță poștală"
+  settings: "Setări"
+  sync: "Verifică dacă ai mesaje noi"
+sidebar:
+  fold: "Restrânge bara laterală"
+  syncing:
+    one: "Se verifică %{count} cont"
+    few: "Se verifică %{count} conturi"
+    other: "Se verifică %{count} de conturi"
+window:
+  minimize: "Minimizează"
+  maximize: "Maximizează"
+  close: "Închide"
+tree:
+  all: "Toate conturile"
+  no_sign_in: "fără conectare"
+  not_read: "neactualizat"
+safety:
+  more_cases:
+    one: "și încă %{count} caz"
+    few: "și încă %{count} cazuri"
+    other: "și încă %{count} de cazuri"
+  not_read_since: "%{account} neactualizat, ultima verificare: %{since}"
+  never_read: "%{account} încă neverificat"
+  never_read_because: "%{account} neactualizat: %{reason}"
+  none_read: "Niciun cont nu se actualizează: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} cont nu se actualizează"
+    few: "%{count} conturi nu se actualizează"
+    other: "%{count} de conturi nu se actualizează"
+status:
+  no_accounts: "Încă niciun cont"
+  all_read:
+    one: "%{count} cont actualizat"
+    few: "%{count} conturi actualizate"
+    other: "%{count} de conturi actualizate"
+  some_read: "%{read} din %{total} actualizate"
+  few_read: "Actualizate: %{read} din %{total}"
+  of_mailboxes:
+    one: "%{count} cont"
+    few: "%{count} conturi"
+    other: "%{count} de conturi"
+  ago: "acum %{time}"
+  just_now: "chiar acum"
+  oldest: "cea mai veche verificare: acum %{time}"
+  reading_old: "Se încarcă mesajele mai vechi"
+  judging: "Se actualizează secțiunile"
+  oldest_short: "verificare acum %{time}"
+  missing:
+    one: "încă %{count} mesaj"
+    few: "încă %{count} mesaje"
+    other: "încă %{count} de mesaje"
+due:
+  none: "fără dată"
+  unsure: "dată incertă"
+  this_day: "astăzi"
+  passed: "depășit: %{time}"
+  minutes:
+    one: "%{count} min."
+    few: "%{count} min."
+    other: "%{count} min."
+  hours:
+    one: "%{count} oră"
+    few: "%{count} ore"
+    other: "%{count} de ore"
+  days:
+    one: "%{count} zi"
+    few: "%{count} zile"
+    other: "%{count} de zile"
+  today: "Astăzi, %{date}"
+  yesterday: "Ieri, %{date}"
+  at_today: "la %{time}"
+  at_tomorrow: "mâine, %{time}"
+  said: "acum %{time}"
+  year: "%{year}"
+moved:
+  inbox: "Mutat în Primite"
+  archive: "Arhivat"
+  spam: "Mutat în spam"
+  trash: "Mutat în coșul de gunoi"

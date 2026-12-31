@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} boîte mail"
+    other: "%{count} boîtes mail"
+  some_never_checked:
+    one: "%{count} boîte mail n’est pas relevée et ne l’a jamais été."
+    other: "%{count} boîtes mail ne sont pas relevées, certaines ne l’ont jamais été."
+  no_mailbox: "Aucune boîte mail pour l’instant"
+  no_mailbox_hint: "Letter lit vos boîtes mail et montre ici ce qui demande une réponse ou une décision."
+  add_mailbox: "Ajouter une boîte mail"
+  open_accounts: "Ouvrir les comptes"
+  unexamined:
+    one: "%{count} message est arrivé et n’a pas encore été examiné."
+    other: "%{count} messages sont arrivés et n’ont pas encore été examinés."
+  unexamined_hint: "Letter réessaie tout seul."
+  catching_up: "Letter était fermé (%{from} – %{to}). %{read} messages examinés sur %{total}."
+  not_read:
+    one: "Rien dans %{count} boîte mail."
+    other: "Rien dans %{count} boîtes mail."
+  none_read: "Aucune boîte mail n’est relevée."
+  never_checked: "%{account} n’a jamais été relevé."
+  not_found_yet: "Rien trouvé jusqu’ici."
+  history: "Letter a lu %{percent} % du courrier."
+  history_unknown: "Certaines boîtes mail n’ont pas encore été relevées."
+  not_certain: "Rien de certain."
+  pressing:
+    one: "Rien de certain, mais %{count} message urgent est incertain."
+    other: "Rien de certain, mais %{count} messages urgents sont incertains."
+  unclear:
+    one: "%{count} incertain."
+    other: "%{count} incertains."
+  proved: "Rien ne demande de réponse ni de décision."
+  checked:
+    one: "%{count} boîte mail relevée, %{age}."
+    other: "Les %{count} boîtes mail relevées, %{age}."
+  next: "Ensuite : %{date}, %{title}."
+  unreadable: "Impossible de savoir ce qui vous attend."
+  loading: "Lecture de ce qui vous attend…"
+  all_checked_at:
+    one: "%{count} boîte mail, dernière relève à %{time}."
+    other: "%{count} boîtes mail, dernière relève à %{time}."
+  all_checked_on:
+    one: "%{count} boîte mail, dernière relève : %{date}."
+    other: "%{count} boîtes mail, dernière relève : %{date}."
+  last_checked_at: "%{account}, dernière relève à %{time}."
+  last_checked_on: "%{account}, dernière relève : %{date}."

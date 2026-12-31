@@ -1,0 +1,30 @@
+_version: 1
+programs:
+  title: "Yhdistetyt ohjelmat"
+  serve: "Anna ohjelmien lukea viestejä"
+  serve_hint: "Yhdistämäsi ohjelma voi lukea näitä viestejä ja saattaa lähettää ne omalle palveluntarjoajalleen. Se ei voi muuttaa, lähettää eikä päättää mitään."
+  accounts: "Tilit, joita ohjelmat saavat lukea"
+  none: "Yhtään tiliä ei ole valittu, joten ohjelmat eivät saa viestejä."
+  others: "Ohjelmat lukevat vain valittuja tilejä."
+  security: "Myös koodit ja turvallisuusviestit"
+  security_hint: "Kertakäyttöiset koodit, kirjautumiset ja salasanat. Ilman valintaa Letter jättää pois ne ja viestit, joita se ei ole vielä käynyt läpi."
+  connect: "Yhdistä ohjelma"
+  connect_hint: "Anna ohjelmalle tämä komento. Se toimii kaikissa ohjelmissa, jotka tukevat MCP:tä."
+  copy: "Kopioi komento"
+  copied: "Komento kopioitu"
+  log: "Mitä ohjelmat ovat lukeneet"
+  log_hint: "Yksi rivi ohjelmaa ja päivää kohden, säilytetään vuoden."
+  log_note: "Nimi on se, jonka ohjelma itse ilmoittaa."
+  log_empty: "Mikään ohjelma ei ole vielä lukenut viestejä"
+  log_reading: "Luetaan luetteloa"
+  log_failed: "Luetteloa ei voitu lukea"
+  again: "Lue uudelleen"
+  searches:
+    one: "%{count} haku"
+    other: "%{count} hakua"
+  mails:
+    one: "%{count} viesti luettu"
+    other: "%{count} viestiä luettu"
+  gone:
+    one: "%{count} poistettu tili"
+    other: "%{count} poistettua tiliä"

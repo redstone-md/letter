@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Su „OpenAI“ suderinamos API adresas"
+  description: "Santraukos ir atsakymų juodraščiai. Naudojamas vietinis „Ollama“ serveris, jei nenurodote kito."
+  key: "API raktas, jei jo reikia serveriui"
+  model: "Modelis"
+  name: "DI pagalbininkas"
+  reply: "Parengti atsakymą"
+  save: "Įrašyti"
+  saved: "DI nustatymai įrašyti"
+  summarize: "Parengti santrauką"
+modules:
+  access: "Prieiga: %{list}"
+  hint: "Nukopijuokite modulio aplanką į modulių aplanką, ir jis iškart atsiras čia. Modulis yra programa, veikianti jūsų naudotojo teisėmis, todėl įjunkite tik tuos, kuriais pasitikite."
+  open_folder: "Atverti modulių aplanką"
+  running: "Dirbama…"
+  title: "Moduliai"
+permission:
+  network: "tinklas"
+  read_body: "atverto laiško tekstas"
+  read_headers: "siuntėjas, tema ir data"

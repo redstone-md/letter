@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Layout vun der Hierschtausgab"
+    fair: "Owend op der Dréckereismess"
+    place: "Atelier, éischte Stack"
+    invitation: "Invitatioun: %{title}"
+    called_off: "Ofgesot: %{title}"
+  cover:
+    subject: "Titelblat, drëtt Versioun"
+    body: "Moie Mira,\n\nech hunn den Titel méi héich gesat an dem Liichttuerm méi Loft ginn. De Blo ass elo dee vum Plakat, sou passen déi zwee gutt zesummen op e Regal.\n\nKéints du dir de Réck ukucken, ier ech en un d’Dréckerei schécken? De Prouwendrock ass op https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Samschdeg"
+    body: "Den Zuch fiert um 8:12 um Quai 4. Ech hu béid Ticketen, bréng just d’Thermosfläsch mat."
+  review-1:
+    subject: "Notizen zu der Hierschtausgab"
+    body: "Den Interview ass staark. Ech géif déi zweet Säit ëm en Drëttel kierzen a mam Stuerm ufänken, do gëtt et lieweg."
+  review-2:
+    subject: "Re: Notizen zu der Hierschtausgab"
+    body: "Mam Stuerm sinn ech d’accord. Wa mir och den Abschnitt iwwer den Hafe sträichen, kann d’Foto déi ganz Säit kréien.\n\n> Ech géif déi zweet Säit ëm en Drëttel kierzen a mam Stuerm ufänken"
+  review-3:
+    subject: "Re: Notizen zu der Hierschtausgab"
+    body: "Jo, maach dat. Kanns du mir deen neie Layout bis en Donneschdeg schécken? E Freideg sëtzen ech am Fliger."
+  news:
+    subject: "Januar an der Bibliothéik"
+    button: "All d’Evenementer"
+    body: "Laang Owenter si fir ze liesen do. Dat hei hu mir fir dat neit Joer geplangt.\n\nD’Logbuch vum Liichttuermwiechter\nTomas Lind liest aus dem Buch an äntwert op Froen. 16. Januar, 19:00, grousse Sall.\n\nKaarte vun Hand\nEn Atelier fir jiddereen, dee sech schonn eemol mat Freed verlaf huet. 21. Januar, 18:00, zweete Stack.\n\nNuecht an der Bibliothéik\nDecken, Téi a Geeschtergeschichte bis moies. 30. Januar, bréngt Är eegen Täscheluucht mat."
+  library:
+    subject: "Äert Buch läit fir Iech prett"
+    body: "„D’Logbuch vum Liichttuermwiechter“ läit bis de 14. Januar um Empfang fir Iech prett."
+  print:
+    subject: "Offer 1187"
+    body: "Gudde Mëtteg,\n\n500 Exemplairen op ongestrachenem Pabeier vun 120 g kaschten 1.140, d’Liwwerung ass abegraff. De Präis gëllt zwou Wochen. D’Offer hänkt un.\n\nHarbour Print"
+  tent-1:
+    subject: "Zelt"
+    body: "Hues du dat gréngt Zelt nach? Mäint huet den August net iwwerlieft."
+  tent-2:
+    subject: "Re: Zelt"
+    body: "Jo, an och all d’Heringen. Ech bréngen et e Samschdeg mat."
+  palette-1:
+    subject: "Faarwe fir d’Wanterausgab"
+    body: "Ech schwanken tëschent kalem Blo mat engem rouden Akzent a waarmem Packpabeier. Wat fillt sech fir dech no Wanter un?"
+  palette-2:
+    subject: "Re: Faarwe fir d’Wanterausgab"
+    body: "Blo mat Rout. Dat erënnert mech u Loftpost-Enveloppen."
+  lottery:
+    subject: "Dir hutt gewonnen, mellt Iech bannent 24 Stonnen"
+    body: "Félicitatiounen! Är Adress gouf ausgewielt. Schéckt eis d’Donnéeë vun Ärer Kaart, fir de Präis ze kréien."
+  weekly:
+    tools:
+      subject: "Ausgab %{number}: Handwierksgeschir fir eng kleng Wierkstat"
+      body: "Dräi Hubbelen am Vergläich, wéi e Meessel e Joer laang schaarf bleift, an eng Wierkbänk fir ewechzeklappen."
+    prints:
+      subject: "Nei Drécker dës Woch, Nr. %{number}"
+      body: "Holzschnëtter vun der Küst, eng Kaart vun ale Fären, a Kaderen, déi am Fréijoer ausverkaaft waren."
+    fonts:
+      subject: "Schrëftnotizen %{number}"
+      body: "Firwat kleng Buschtawe gewuess sinn, eng gratis Serifeschrëft fir laang Texter, a fënnef Schëlter, fotograféiert vun eise Lieser."
+    trains:
+      subject: "Weekend-Präisser, Woch %{number}"
+      body: "Nuetszich un d’Mier vun 29 un. De luesen Zuch laanscht de Floss fiert sonndes erëm."
+    books:
+      subject: "Vum Regal, Nr. %{number}"
+      body: "E Roman iwwer e Liichttuerm, eng Geschicht vum Brout, an zwee Bicher, déi eis Lieser zeréckgeschéckt hunn."
+    talks:
+      subject: "Evening Talks, Iwwersiicht %{number}"
+      body: "Sechs nei Opnamen: Gäert op Diech, Radioe flécken, an d’Mathematik vum Strécken."

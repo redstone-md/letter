@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Postfach hinzufügen"
+  settings: "Einstellungen"
+  sync: "Nachrichten abrufen"
+sidebar:
+  fold: "Seitenleiste einklappen"
+  syncing:
+    one: "%{count} Konto wird abgerufen"
+    other: "%{count} Konten werden abgerufen"
+window:
+  minimize: "Minimieren"
+  maximize: "Maximieren"
+  close: "Schließen"
+tree:
+  all: "Alle Konten"
+  no_sign_in: "abgemeldet"
+  not_read: "kein Abruf"
+safety:
+  more_cases:
+    one: "und %{count} weiterer Fall"
+    other: "und %{count} weitere Fälle"
+  not_read_since: "%{account} nicht abgerufen seit %{since}"
+  never_read: "%{account} noch nicht abgerufen"
+  never_read_because: "%{account} nicht abgerufen: %{reason}"
+  none_read: "Kein Konto wird abgerufen: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} Konto wird nicht abgerufen"
+    other: "%{count} Konten werden nicht abgerufen"
+status:
+  no_accounts: "Noch keine Konten"
+  all_read:
+    one: "%{count} Konto abgerufen"
+    other: "%{count} Konten abgerufen"
+  some_read: "%{read} von %{total} abgerufen"
+  few_read: "%{read} von %{total} abgerufen"
+  of_mailboxes:
+    one: "%{count} Konto"
+    other: "%{count} Konten"
+  ago: "vor %{time}"
+  just_now: "gerade eben"
+  oldest: "ältester Abruf: vor %{time}"
+  reading_old: "Ältere Nachrichten werden geladen"
+  judging: "Die Bereiche werden aktualisiert"
+  oldest_short: "Abruf vor %{time}"
+  missing:
+    one: "noch %{count} Nachricht"
+    other: "noch %{count} Nachrichten"
+due:
+  none: "ohne Datum"
+  unsure: "Datum unklar"
+  this_day: "heute"
+  passed: "%{time} überfällig"
+  minutes:
+    one: "%{count} Min."
+    other: "%{count} Min."
+  hours:
+    one: "%{count} Std."
+    other: "%{count} Std."
+  days:
+    one: "%{count} Tg."
+    other: "%{count} Tg."
+  today: "Heute, %{date}"
+  yesterday: "Gestern, %{date}"
+  at_today: "um %{time}"
+  at_tomorrow: "morgen, %{time}"
+  said: "vor %{time}"
+  year: "%{year}"
+moved:
+  inbox: "In den Posteingang verschoben"
+  archive: "Archiviert"
+  spam: "In den Spam verschoben"
+  trash: "In den Papierkorb verschoben"

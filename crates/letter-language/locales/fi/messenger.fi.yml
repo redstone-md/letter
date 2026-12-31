@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Keskustelut näkyvät täällä, kun joku kirjoittaa sinulle."
+  choose: "Valitse luettava keskustelu"
+  placeholder: "Kirjoita viesti"
+  you: "Sinä: %{text}"
+  leaving: "Lähdössä"
+  not_sent: "Ei lähetetty"
+  unclear: "Palvelin ei vahvistanut lähetystä"
+  retry: "Yritä uudelleen"
+  edit: "Peru lähetys"

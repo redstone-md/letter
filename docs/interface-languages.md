@@ -5,14 +5,24 @@ rules for numbers, dates, lists and order, and the choice between them. The
 languages in which Letter reads mail are another matter: [languages of
 mail](languages.md).
 
-English and Russian are complete. The other 37 of the 39 languages have their
-rules, their letters and a reminder, and wait for a translation.
+All 39 are complete. English and Russian are written with the code; the other 37
+were translated from English and checked by the tests and on the screen, but
+no native speaker has read them yet.
+
+## Correcting a text
+
+If you speak one of these languages and a text sounds wrong or strange, please
+tell us: [open an issue](https://github.com/redstone-md/letter/issues/new) with
+the language, the text as you see it and the words you would use, or change the
+file in [`crates/letter-language/locales`](https://github.com/redstone-md/letter/tree/main/crates/letter-language/locales)
+on GitHub and send a pull request. One word is welcome, too, and you need no
+knowledge of programming.
 
 ## Adding a language
 
-The 39 languages are known to the program, so a translation is only files:
+A language that the program knows needs only files:
 
-1. Copy an area, such as `locales/en/nav.en.yml` to `locales/de/nav.de.yml`,
+1. Copy an area, such as `locales/en/sidebar.en.yml` to `locales/de/sidebar.de.yml`,
    and translate the texts. Nothing lists the files; the next build finds them.
 2. `letter --demo --language de` shows the result with invented mail. What is
    not translated yet stands there in English.
@@ -47,7 +57,8 @@ in `letter-language` go before it.
   `letter --demo --language en-XA`.
 
 The build packs each language by itself. The program unpacks a language when it
-is first spoken.
+is first spoken. The 37 translations made the program 1.0 MB larger and added
+about 0.5 MB to its memory.
 
 ### Texts that go out
 

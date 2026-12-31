@@ -1,0 +1,30 @@
+_version: 1
+programs:
+  title: "Programas conectados"
+  serve: "Permitir que os programas lean o correo"
+  serve_hint: "O programa que conecte pode ler este correo e envialo ao seu propio provedor. Non pode cambiar, enviar no seu nome nin decidir nada."
+  accounts: "Contas que os programas poden ler"
+  none: "Non hai ningunha conta marcada, así que os programas non reciben correo."
+  others: "Os programas só len as contas marcadas."
+  security: "Tamén códigos e correos de seguridade"
+  security_hint: "Códigos dun só uso, inicios de sesión e contrasinais. Sen a marca, Letter exclúeos, igual ca o correo que aínda non examinou."
+  connect: "Conectar un programa"
+  connect_hint: "Dea esta orde ao programa. Funciona con calquera programa compatible con MCP."
+  copy: "Copiar a orde"
+  copied: "Copiouse a orde"
+  log: "Que leron os programas"
+  log_hint: "Unha liña por programa e día, conservada durante un ano."
+  log_note: "O nome é o que se dá o propio programa."
+  log_empty: "Ningún programa leu correo aínda"
+  log_reading: "Lendo a lista"
+  log_failed: "Non se puido ler a lista"
+  again: "Ler de novo"
+  searches:
+    one: "%{count} busca"
+    other: "%{count} buscas"
+  mails:
+    one: "%{count} mensaxe lida"
+    other: "%{count} mensaxes lidas"
+  gone:
+    one: "%{count} conta quitada"
+    other: "%{count} contas quitadas"

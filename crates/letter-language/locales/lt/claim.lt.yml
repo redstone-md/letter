@@ -1,0 +1,56 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} pašto dėžutė"
+    few: "%{count} pašto dėžutės"
+    other: "%{count} pašto dėžučių"
+  some_never_checked:
+    one: "Neskaitoma %{count} pašto dėžutė, dalis pašto dar niekada neskaityta."
+    few: "Neskaitomos %{count} pašto dėžutės, kai kurios dar niekada neskaitytos."
+    other: "Neskaitoma %{count} pašto dėžučių, kai kurios dar niekada neskaitytos."
+  no_mailbox: "Pašto dėžutės dar nėra"
+  no_mailbox_hint: "„Letter“ skaito jūsų pašto dėžutes ir čia rodo, kur reikia atsakymo arba sprendimo."
+  add_mailbox: "Pridėti pašto dėžutę"
+  open_accounts: "Atverti paskyras"
+  unexamined:
+    one: "Atėjo %{count} laiškas, jis dar neperžiūrėtas."
+    few: "Atėjo %{count} laiškai, jie dar neperžiūrėti."
+    other: "Atėjo %{count} laiškų, jie dar neperžiūrėti."
+  unexamined_hint: "„Letter“ pati bandys dar kartą."
+  catching_up: "„Letter“ neveikė nuo %{from} iki %{to}. Patikrinta %{read} iš %{total}."
+  not_read:
+    one: "%{count} pašto dėžutėje nieko nėra."
+    few: "%{count} pašto dėžutėse nieko nėra."
+    other: "Pašto dėžutėse (%{count}) nieko nėra."
+  none_read: "Neskaitoma nė viena pašto dėžutė."
+  never_checked: "Pašto dėžutė %{account} dar niekada neskaityta."
+  not_found_yet: "Kol kas nieko nerasta."
+  history: "Perskaityta %{percent} % pašto."
+  history_unknown: "Kai kurios pašto dėžutės dar nepatikrintos."
+  not_certain: "Nieko skubaus nematyti."
+  pressing:
+    one: "Aiškių reikalų nėra, bet yra %{count} neaiškus skubus laiškas."
+    few: "Aiškių reikalų nėra, bet yra %{count} neaiškūs skubūs laiškai."
+    other: "Aiškių reikalų nėra, bet yra %{count} neaiškių skubių laiškų."
+  unclear:
+    one: "%{count} neaiškus."
+    few: "%{count} neaiškūs."
+    other: "%{count} neaiškių."
+  proved: "Niekas nelaukia atsakymo ar sprendimo."
+  checked:
+    one: "Patikrinta %{count} pašto dėžutė, %{age}."
+    few: "Patikrintos visos %{count} pašto dėžutės, %{age}."
+    other: "Patikrintos visos pašto dėžutės (%{count}), %{age}."
+  next: "Toliau: %{date}, %{title}."
+  unreadable: "Nežinoma, kas jūsų laukia."
+  loading: "Žiūrima, kas jūsų laukia…"
+  all_checked_at:
+    one: "%{count} pašto dėžutė paskutinį kartą tikrinta %{time}."
+    few: "%{count} pašto dėžutės paskutinį kartą tikrintos %{time}."
+    other: "%{count} pašto dėžučių paskutinį kartą tikrinta %{time}."
+  all_checked_on:
+    one: "%{count} pašto dėžutė paskutinį kartą tikrinta %{date}."
+    few: "%{count} pašto dėžutės paskutinį kartą tikrintos %{date}."
+    other: "%{count} pašto dėžučių paskutinį kartą tikrinta %{date}."
+  last_checked_at: "%{account} paskutinį kartą tikrinta %{time}."
+  last_checked_on: "%{account} paskutinį kartą tikrinta %{date}."

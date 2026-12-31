@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "%{name} verwijderen"
+  broken: "Dit is geen adres"
+  more_later: "Er verschijnen meer mensen terwijl oude mail wordt gelezen."
+  name: "Naam"
+  rename: "Naam opslaan"
+  renamed: "%{address} heet nu %{name}"
+  as_before: "Het adresboek is weer zoals het was"
+  same_as: "Dezelfde persoon als…"
+  merged: "%{name} en %{other} zijn één persoon"
+  separate: "Splitsen"
+  separated: "%{address} is weer een eigen persoon"
+  forget: "Niet meer voorstellen"
+  forgotten: "%{address} wordt niet meer voorgesteld"
+  take_out: "Uit het bericht verwijderen"
+  new: "Je hebt nog nooit naar dit adres geschreven"

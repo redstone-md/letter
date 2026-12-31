@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "postontzi bat"
+    other: "%{count} postontzi"
+  some_never_checked:
+    one: "Postontzi bat ez da irakurtzen, eta ez da inoiz irakurri."
+    other: "%{count} postontzi ez dira irakurtzen, eta batzuk ez dira inoiz irakurri."
+  no_mailbox: "Oraindik ez dago postontzirik"
+  no_mailbox_hint: "Letterrek zure postontziak irakurtzen ditu, eta erantzuna edo erabakia behar duena hemen erakusten du."
+  add_mailbox: "Gehitu postontzia"
+  open_accounts: "Ireki kontuak"
+  unexamined:
+    one: "Mezu bat iritsi da eta oraindik ez da aztertu."
+    other: "%{count} mezu iritsi dira eta oraindik ez dira aztertu."
+  unexamined_hint: "Letter bere kabuz saiatuko da berriro."
+  catching_up: "Letter itxita egon da: %{from} – %{to}. Egiaztatuta: %{read}/%{total}."
+  not_read:
+    one: "Ezer ez postontzi batean."
+    other: "Ezer ez %{count} postontzitan."
+  none_read: "Ez da postontzirik irakurtzen ari."
+  never_checked: "%{account} ez da inoiz irakurri."
+  not_found_yet: "Orain arte ez da ezer aurkitu."
+  history: "Postaren % %{percent} irakurri da."
+  history_unknown: "Postontzi batzuk oraindik ez dira egiaztatu."
+  not_certain: "Ezer ziurrik ez."
+  pressing:
+    one: "Ezer ziurrik ez, baina premiazko mezu bat argitzeke dago."
+    other: "Ezer ziurrik ez, baina %{count} premiazko mezu argitzeke daude."
+  unclear:
+    one: "%{count} argitzeke."
+    other: "%{count} argitzeke."
+  proved: "Ezerk ez du erantzunik edo erabakirik behar."
+  checked:
+    one: "Postontzi bat egiaztatuta, %{age}."
+    other: "%{count} postontziak egiaztatuta, %{age}."
+  next: "Hurrengoa: %{date}, %{title}."
+  unreadable: "Ezin da jakin zer dagoen zure zain."
+  loading: "Zure zain dagoena irakurtzen…"
+  all_checked_at:
+    one: "Postontzi bat, azken egiaztapena: %{time}."
+    other: "%{count} postontzi, azken egiaztapena: %{time}."
+  all_checked_on:
+    one: "Postontzi bat, azken egiaztapena: %{date}."
+    other: "%{count} postontzi, azken egiaztapena: %{date}."
+  last_checked_at: "%{account}, azken egiaztapena: %{time}."
+  last_checked_on: "%{account}, azken egiaztapena: %{date}."

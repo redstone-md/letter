@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Leagan amach eagrán an fhómhair"
+    fair: "Tráthnóna ag an aonach priontála"
+    place: "Stiúideo, an chéad urlár"
+    invitation: "Cuireadh: %{title}"
+    called_off: "Curtha ar ceal: %{title}"
+  cover:
+    subject: "Clúdach, an tríú leagan"
+    body: "Haigh, a Mhira,\n\nBhog mé an teideal suas agus thug mé níos mó spáis don teach solais. Is é gorm an phóstaeir atá ann anois, mar sin beidh cuma mhaith ar an dá cheann taobh le taobh ar sheilf.\n\nAn bhféachfá ar an droim sula gcuirfidh mé chuig an gclódóir é? Tá an profa ag https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Dé Sathairn"
+    body: "Fágann an traein ag 8:12 ó ardán 4. Tá an dá thicéad agam, ná tabhair leat ach an teirmeas."
+  review-1:
+    subject: "Nótaí ar eagrán an fhómhair"
+    body: "Tá an t-agallamh láidir. Ghearrfainn an tríú cuid den dara leathanach agus thosóinn leis an stoirm, is ansin a thagann beocht ann."
+  review-2:
+    subject: "Re: Nótaí ar eagrán an fhómhair"
+    body: "Aontaím leat faoin stoirm. Má ghearraimid an t-alt faoin gcuan freisin, féadfaidh an grianghraf an leathanach ar fad a líonadh.\n\n> Ghearrfainn an tríú cuid den dara leathanach agus thosóinn leis an stoirm"
+  review-3:
+    subject: "Re: Nótaí ar eagrán an fhómhair"
+    body: "Déanaimis é sin. An féidir leat an leagan amach nua a sheoladh chugam faoi Dhéardaoin? Beidh mé ar eitleán Dé hAoine."
+  news:
+    subject: "Eanáir sa leabharlann"
+    button: "Gach imeacht"
+    body: "Tá tráthnónta fada ann don léitheoireacht. Seo a bhfuil beartaithe againn don bhliain nua.\n\nDialann Choimeádaí an Tí Solais\nLéann Tomas Lind as an leabhar agus freagraíonn sé ceisteanna. 16 Eanáir, 19:00, an príomhhalla.\n\nLéarscáileanna de láimh\nCeardlann d’aon duine a chuaigh amú riamh agus a bhain sult as. 21 Eanáir, 18:00, an dara hurlár.\n\nOíche sa leabharlann\nPluideanna, tae agus scéalta taibhsí go maidin. 30 Eanáir, tabhair do thóirse féin leat."
+  library:
+    subject: "Tá do leabhar réidh le bailiú"
+    body: "Tá “Dialann Choimeádaí an Tí Solais” á coinneáil duit go dtí 14 Eanáir ag an deasc tosaigh."
+  print:
+    subject: "Luachan 1187"
+    body: "A chara,\n\n1,140 an praghas ar 500 cóip ar pháipéar neamhbhrataithe 120 g, seachadadh san áireamh. Tá an praghas bailí ar feadh coicíse. Tá an luachan ceangailte leis seo.\n\nHarbour Print"
+  tent-1:
+    subject: "Puball"
+    body: "An bhfuil an puball glas agat fós? Níor tháinig mo cheannsa slán ó Lúnasa."
+  tent-2:
+    subject: "Re: Puball"
+    body: "Tá, agus na pionnaí go léir freisin. Tabharfaidh mé liom é Dé Sathairn."
+  palette-1:
+    subject: "Dathanna d’eagrán an gheimhridh"
+    body: "Táim idir dhá chomhairle: gorm fuar le blúire dearg, nó páipéar donn teolaí. Cé acu is geimhriúla, dar leat?"
+  palette-2:
+    subject: "Re: Dathanna d’eagrán an gheimhridh"
+    body: "Gorm le dearg. Cuireann sé clúdaigh aerphoist i gcuimhne dom."
+  lottery:
+    subject: "Bhuaigh tú, éiligh do dhuais laistigh de 24 uair an chloig"
+    body: "Comhghairdeas! Roghnaíodh do sheoladh. Seol sonraí do chárta chun an duais a fháil."
+  weekly:
+    tools:
+      subject: "Eagrán %{number}: uirlisí do cheardlann bheag"
+      body: "Trí phlána i gcomparáid lena chéile, conas siséal a choinneáil géar ar feadh bliana, agus binse is féidir a fhilleadh."
+    prints:
+      subject: "Priontaí nua na seachtaine, uimh. %{number}"
+      body: "Gearrthóga adhmaid ón gcósta, léarscáil de sheanbháid farantóireachta, agus frámaí a díoladh amach san earrach."
+    fonts:
+      subject: "Nótaí cló %{number}"
+      body: "Cén fáth ar fhás na litreacha beaga, cló serif saor in aisce do théacsanna fada, agus cúig chomhartha a ghrianghraf léitheoirí."
+    trains:
+      subject: "Táillí deireadh seachtaine, seachtain %{number}"
+      body: "Traenacha oíche chun na farraige ó 29. Tá an líne mhall cois abhann ar siúl arís ar an Domhnach."
+    books:
+      subject: "Ón tseilf, uimh. %{number}"
+      body: "Úrscéal faoi theach solais, stair an aráin, agus dhá leabhar a chuir ár léitheoirí ar ais."
+    talks:
+      subject: "Cainteanna tráthnóna, achoimre %{number}"
+      body: "Sé thaifeadadh nua: gairdíní ar dhíonta, deisiú raidiónna, agus matamaitic na cniotála."

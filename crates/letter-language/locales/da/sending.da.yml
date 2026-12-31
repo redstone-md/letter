@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Afsendelse"
+  undo: "Tid til at trække en mail tilbage"
+  undo_hint: "Så længe venter en mail efter “Send”. Lukker du Letter, holdes den tilbage, og du bliver spurgt ved næste start."
+  at_once: "Ingen"
+  seconds: "%{count} s"
+  awaits: "Vent på svar på et spørgsmål"
+  awaits_hint: "Når en mail stiller et spørgsmål, foreslår Letter at hente den frem igen, hvis ingen svarer. Du kan ændre det for hver mail."
+  signs: "Signatur under svar"
+  signs_hint: "En ny mail har altid adressens signatur."

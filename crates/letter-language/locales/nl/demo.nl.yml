@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Opmaak van het herfstnummer"
+    fair: "Avond op de drukkersbeurs"
+    place: "Atelier, eerste verdieping"
+    invitation: "Uitnodiging: %{title}"
+    called_off: "Afgezegd: %{title}"
+  cover:
+    subject: "Omslag, derde versie"
+    body: "Hoi Mira,\n\nIk heb de titel omhoog gezet en de vuurtoren meer lucht gegeven. Het blauw is nu dat van de poster, dus die twee staan straks mooi naast elkaar op een plank.\n\nWil je nog naar de rug kijken voordat ik het naar de drukker stuur? De proef staat op https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Zaterdag"
+    body: "De trein vertrekt om 8:12 van spoor 4. Ik heb beide kaartjes, jij hoeft alleen de thermosfles mee te nemen."
+  review-1:
+    subject: "Opmerkingen bij het herfstnummer"
+    body: "Het interview is sterk. Ik zou de tweede pagina met een derde inkorten en met de storm beginnen, daar komt het tot leven."
+  review-2:
+    subject: "Re: Opmerkingen bij het herfstnummer"
+    body: "Eens over de storm. Als we ook de alinea over de haven schrappen, kan de foto de hele pagina krijgen.\n\n> Ik zou de tweede pagina met een derde inkorten en met de storm beginnen"
+  review-3:
+    subject: "Re: Opmerkingen bij het herfstnummer"
+    body: "Ja, doe dat. Kun je me de nieuwe opmaak uiterlijk donderdag sturen? Vrijdag zit ik in het vliegtuig."
+  news:
+    subject: "Januari in de bibliotheek"
+    button: "Alle activiteiten"
+    body: "Lange avonden zijn gemaakt om te lezen. Dit hebben we voor het nieuwe jaar gepland.\n\nHet logboek van de vuurtorenwachter\nTomas Lind leest voor uit het boek en beantwoordt vragen. 16 januari, 19:00, grote zaal.\n\nKaarten met de hand\nEen workshop voor iedereen die weleens met plezier is verdwaald. 21 januari, 18:00, tweede verdieping.\n\nNacht in de bibliotheek\nDekens, thee en spookverhalen tot de ochtend. 30 januari, neem je eigen zaklamp mee."
+  library:
+    subject: "Je boek ligt klaar"
+    body: "‘Het logboek van de vuurtorenwachter’ ligt tot 14 januari voor je klaar bij de balie."
+  print:
+    subject: "Offerte 1187"
+    body: "Goedemiddag,\n\n500 exemplaren op ongestreken papier van 120 g kosten 1.140, inclusief bezorging. De prijs geldt twee weken. De offerte zit in de bijlage.\n\nHarbour Print"
+  tent-1:
+    subject: "Tent"
+    body: "Heb jij de groene tent nog? De mijne heeft augustus niet overleefd."
+  tent-2:
+    subject: "Re: Tent"
+    body: "Ja, en alle haringen ook. Ik neem hem zaterdag mee."
+  palette-1:
+    subject: "Kleuren voor het winternummer"
+    body: "Ik twijfel tussen koud blauw met een rood accent en warm pakpapier. Welke voelt voor jou als winter?"
+  palette-2:
+    subject: "Re: Kleuren voor het winternummer"
+    body: "Blauw met rood. Dat doet me denken aan luchtpostenveloppen."
+  lottery:
+    subject: "Je hebt gewonnen, reageer binnen 24 uur"
+    body: "Gefeliciteerd! Je adres is uitgekozen. Stuur je kaartgegevens om de prijs te ontvangen."
+  weekly:
+    tools:
+      subject: "Nummer %{number}: gereedschap voor een kleine werkplaats"
+      body: "Drie schaven vergeleken, hoe je een beitel een jaar lang scherp houdt, en een werkbank die je kunt wegklappen."
+    prints:
+      subject: "Nieuwe prenten deze week, nr. %{number}"
+      body: "Houtsneden van de kust, een kaart van oude veerboten, en lijsten die in het voorjaar uitverkocht waren."
+    fonts:
+      subject: "Letternotities %{number}"
+      body: "Waarom kleine letters groter werden, een gratis schreefletter voor lange teksten, en vijf borden gefotografeerd door lezers."
+    trains:
+      subject: "Weekendtarieven, week %{number}"
+      body: "Nachttreinen naar zee vanaf 29. Het boemeltje langs de rivier rijdt weer op zondag."
+    books:
+      subject: "Van de plank, nr. %{number}"
+      body: "Een roman over een vuurtoren, een geschiedenis van het brood, en twee boeken die lezers ons terugstuurden."
+    talks:
+      subject: "Overzicht Evening Talks %{number}"
+      body: "Zes nieuwe opnames: tuinen op daken, radio’s repareren, en de wiskunde van het breien."

@@ -1,0 +1,258 @@
+_version: 1
+view:
+  now: "Nu"
+  mail: "Mail"
+  messenger: "Chat"
+  accounts: "Konti"
+place:
+  needs_me: "Venter på mig"
+  needs_me_short: "Venter på mig"
+  unclear: "Uafklaret"
+  later: "Udsat"
+  quiet: "Dæmpet"
+  spam: "Spam"
+thing:
+  notices: "beskeder fra tjenester"
+  newsletters: "nyhedsbreve"
+act:
+  clear: "Læst, alt i orden"
+  done: "Færdig"
+  later: "Udsæt"
+  needs_me: "Venter på mig"
+  stay_visible: "Hold synlig"
+  quiet: "Dæmp"
+  spam: "Spam"
+  not_spam: "Ikke spam"
+  archive: "Arkivér"
+  delete: "Slet"
+  why: "Hvorfor"
+  undo: "Fortryd"
+  open: "Åbn"
+  sort_out: "Afklar"
+now:
+  title:
+    one: "%{count} sag venter på dig"
+    other: "%{count} sager venter på dig"
+  nearest_in: "nærmeste om %{time}"
+  nearest_on: "nærmeste: %{time}"
+  late:
+    one: "%{count} er over fristen"
+    other: "%{count} er over fristen"
+  new:
+    one: "Vis %{count} ny"
+    other: "Vis %{count} nye"
+  no_place:
+    one: "%{count} mail har ingen placering"
+    other: "%{count} mails har ingen placering"
+  closed: "afsluttet"
+  more_unclear:
+    one: "%{count} mere, ældste %{time}"
+    other: "%{count} mere, ældste %{time}"
+  people: "Fra dem, du har skrevet til"
+  people_new:
+    one: "%{count} ny:"
+    other: "%{count} nye:"
+  people_left:
+    one: "%{count} læst, ikke besvaret:"
+    other: "%{count} læst, ikke besvaret:"
+  people_none: "intet nyt"
+  and_more: "og %{count} mere"
+  unreadable: "Letter kunne ikke læse sine filer, så denne side kan være forældet. Letter prøver igen hvert minut."
+  later_none: "intet er udsat"
+  later_today:
+    one: "%{count} kommer tilbage i dag:"
+    other: "%{count} kommer tilbage i dag:"
+  later_next: "næste %{date}:"
+  since: "%{count} siden i går %{time}"
+  need_sign_in:
+    one: "%{count} postkasse kræver, at du logger på"
+    other: "%{count} postkasser kræver, at du logger på"
+  common_fault: "%{cause}: %{count}"
+  alike:
+    one: "%{who}: %{count} mere som denne"
+    other: "%{who}: %{count} mere som denne"
+  old:
+    one: "Vis %{count} ældre sag uden nyt"
+    other: "Vis %{count} ældre sager uden nyt"
+  old_open:
+    one: "Skjul %{count} ældre sag uden nyt"
+    other: "Skjul %{count} ældre sager uden nyt"
+  more_pressing:
+    one: "%{count} nævner et tab eller en dato"
+    other: "%{count} nævner et tab eller en dato"
+case:
+  open_panel: "Åbn kundeportalen"
+  reply: "Svar"
+  answer_leaving: "dit svar er på vej"
+  answer_stuck: "dit svar blev ikke sendt"
+  answer_unclear: "dit svar er måske ikke nået frem"
+group:
+  text:
+    one: "%{count} mail med denne tekst, endnu ikke besluttet"
+    other: "%{count} mails med samme tekst, endnu ikke besluttet"
+  first_seen:
+    one: "%{count} ny tekst, endnu ikke besluttet"
+    other: "%{count} forskellige tekster, endnu ikke besluttet"
+  unconfirmed:
+    one: "%{count} hastende mail, afsenderen er ikke bekræftet"
+    other: "%{count} hastende mails, afsenderne er ikke bekræftet"
+  urgent_bulk:
+    one: "%{count} massemail, der lyder hastende"
+    other: "%{count} massemails, der lyder hastende"
+  bulk:
+    one: "%{count} nyhedsbrev: en opfordring eller et andet sprog"
+    other: "%{count} nyhedsbreve: opfordringer eller et andet sprog"
+  people:
+    one: "%{count} ny person har skrevet"
+    other: "%{count} nye personer har skrevet"
+  services:
+    one: "%{count} ny tjeneste har skrevet"
+    other: "%{count} nye tjenester har skrevet"
+  unnoticed:
+    one: "%{count} mail fra en afsender, du kender, intet faldt i øjnene"
+    other: "%{count} mails fra afsendere, du kender, intet faldt i øjnene"
+  doubted:
+    one: "%{count} mail fra en afsender, du kender, noget i den kan være vigtigt"
+    other: "%{count} mails fra afsendere, du kender, noget i dem kan være vigtigt"
+unclear:
+  position: "%{index} af %{total}"
+  why: "Hvad der er uklart"
+  to: "til %{account}"
+  next: "Næste: %{names}"
+  last: "Dette er den sidste"
+  whole: "Hele mailen"
+  links: "Links fører til %{domains}"
+  no_text: "Der er ingen tekst her. Åbn hele mailen."
+  nothing: "Intet er uafklaret."
+  cut: "Hele teksten står i selve mailen."
+  finish:
+    one: "Læst: %{count}"
+    other: "Læst: alle %{count}"
+  answer_by: "Mailen siger senest %{date}"
+  was_due: "Datoen i mailen er overskredet: %{date}"
+  loading: "Hentes stadig: %{count}"
+  sorting: "sorteres stadig"
+  older: "Fra før startdatoen: %{count}, åbn"
+waiting:
+  until_answer: "Indtil de svarer"
+  until_date: "Indtil en dato"
+  asked: "Spurgt, intet svar"
+  asked_note: "dine spørgsmål, der er ældre end 3 arbejdsdage"
+  since: "siden %{date}"
+  asked_on: "spurgt %{date}"
+  today: "i dag"
+  tomorrow: "i morgen"
+  write: "Skriv"
+  nothing: "Intet er udsat."
+  no_mail: "Mail, der ikke er hentet endnu"
+later:
+  title: "Indtil hvornår?"
+  date_title: "Hvilken dato er rigtig?"
+  today: "Senere i dag"
+  tomorrow: "I morgen"
+  monday: "På mandag"
+  working_days: "Om 3 arbejdsdage"
+  before: "2 dage før datoen"
+  other: "Et andet tidspunkt"
+  example: "14. feb. 9.00, fre., 18.30"
+  answer: "eller når de svarer"
+  note: "Note til det tidspunkt"
+  put_away: "Udsæt"
+  set_date: "Angiv datoen"
+  past: "Det tidspunkt er allerede passeret."
+  too_late: "Sagen udløber %{date}. Vælg et tidligere tidspunkt."
+  small_words: "kl klokken den på om"
+  not_understood: "Skriv en dag, et klokkeslæt eller begge dele."
+  late_case: "Sagens dato er tæt på eller overskredet. Den bør ikke vente."
+  stated: "Mailen siger: %{date}"
+  after_date: "efter datoen"
+bar:
+  done_mail: "I orden: kun denne mail"
+  done: "Færdig"
+  back: "Udsat: tilbage %{date}"
+  back_or_answer: "Udsat: tilbage %{date}, eller når de svarer"
+  now_a_case: "Nu en sag. Skal mails som denne altid fremhæves?"
+  always:
+    one: "Fremhæves altid: %{count} som denne indtil nu"
+    other: "Fremhæves altid: %{count} som denne indtil nu"
+  always_not: "Kun denne mail: den har ingen tekst at genkende andre på"
+  no_case:
+    one: "Ikke en sag: %{count} som denne"
+    other: "Ikke en sag: %{count} som denne"
+  no_case_one: "Ikke en sag: kun denne mail"
+  visible:
+    one: "Holdes synlig: %{count} som denne"
+    other: "Holdes synlige: %{count} som denne"
+  visible_sender: "Holdes synligt: alt fra %{who}"
+  visible_one: "Holdes synlig: kun denne mail"
+  spam_sender: "Spam: alt fra %{who}"
+  spam_domain: "Spam: alt fra @%{who}"
+  spam_text: "Spam: kun denne tekst. %{who} holdes synlig"
+  spam_text_only: "Spam: kun denne tekst"
+  spam_one: "Spam: kun denne mail"
+  not_spam: "Ikke spam"
+  date: "Datoen er angivet: %{date}"
+  case_stays: "Sagen er stadig åben"
+  unclear_stays: "Den står stadig under Uafklaret"
+  not_a_case: "Ikke en sag, der er intet at afslutte"
+  case_visible: "En åben sag er altid synlig. Kun Færdig afslutter den"
+  is_a_case: "Dette er allerede en sag"
+  not_here: "Sagens mail ligger ikke på denne computer"
+  no_panel: "Du har ikke gemt nogen adresse til deres kundeportal"
+  gone: "Den forrige mail blev klaret et andet sted"
+  typed: "Det ligner almindelig tekst, intet blev ændret"
+  undone:
+    decision: "Beslutningen er fortrudt"
+    mail: "Venter på, at du ser på den igen"
+    case: "Venter på dig igen"
+    later: "Ikke længere udsat"
+    needs_me: "Ikke længere en sag"
+    visible: "Holdes ikke længere altid synlig"
+    spam: "Ikke længere spam"
+    not_spam: "Spam igen"
+    date: "Den tidligere dato er tilbage"
+  done_group:
+    one: "Læst: %{count} mail"
+    other: "Læst: %{count} mails"
+offer:
+  remind: "Påmind mig, hvis de ikke bekræfter"
+  always: "Ja"
+  close: "Også færdig"
+  search: "Søg efter “%{text}”"
+  save: "Gem"
+keys:
+  then: "derefter"
+  drafts: "Kladder"
+  top: "Øverst på listen"
+shelf:
+  total:
+    one: "mail siden i går, %{time}"
+    other: "mails siden i går, %{time}"
+  none: "Der er ikke kommet mails siden i går, %{time}"
+  now: "nu"
+  needs_me:
+    one: "venter på mig"
+    other: "venter på mig"
+  unclear:
+    one: "uafklaret"
+    other: "uafklarede"
+  later:
+    one: "udsat"
+    other: "udsatte"
+  ordinary:
+    one: "øvrig"
+    other: "øvrige"
+  quiet:
+    one: "dæmpet"
+    other: "dæmpede"
+  spam:
+    one: "spam"
+    other: "spam"
+  mails:
+    one: "%{count} mail"
+    other: "%{count} mails"
+  shared:
+    one: "1 søjle er %{count} mail"
+    other: "1 søjle er op til %{count} mails"
+  show: "Vis hylden"
+  fold: "Fold hylden sammen"

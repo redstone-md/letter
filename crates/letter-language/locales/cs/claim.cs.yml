@@ -1,0 +1,56 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} schránka"
+    few: "%{count} schránky"
+    other: "%{count} schránek"
+  some_never_checked:
+    one: "%{count} schránka se nenačítá a nikdy se nenačetla."
+    few: "%{count} schránky se nenačítají, některé se ještě nikdy nenačetly."
+    other: "%{count} schránek se nenačítá, některé se ještě nikdy nenačetly."
+  no_mailbox: "Zatím žádná schránka"
+  no_mailbox_hint: "Letter čte vaše schránky a ukáže tady, co potřebuje odpověď nebo rozhodnutí."
+  add_mailbox: "Přidat schránku"
+  open_accounts: "Otevřít schránky"
+  unexamined:
+    one: "%{count} zpráva přišla a ještě nebyla posouzena."
+    few: "%{count} zprávy přišly a ještě nebyly posouzeny."
+    other: "%{count} zpráv přišlo a ještě nebylo posouzeno."
+  unexamined_hint: "Letter to sám zkusí znovu."
+  catching_up: "Letter byl zavřený od %{from} do %{to}. Zkontrolováno %{read} z %{total}."
+  not_read:
+    one: "V %{count} schránce nic."
+    few: "Ve %{count} schránkách nic."
+    other: "V %{count} schránkách nic."
+  none_read: "Žádná schránka se nenačítá."
+  never_checked: "Schránka %{account} se nikdy nenačetla."
+  not_found_yet: "Zatím se nic nenašlo."
+  history: "Načteno %{percent} % pošty."
+  history_unknown: "Některé schránky ještě nebyly zkontrolovány."
+  not_certain: "Nic jistého."
+  pressing:
+    one: "Nic jistého, ale %{count} naléhavá zpráva je nejasná."
+    few: "Nic jistého, ale %{count} naléhavé zprávy jsou nejasné."
+    other: "Nic jistého, ale %{count} naléhavých zpráv je nejasných."
+  unclear:
+    one: "Nejasné: %{count}."
+    few: "Nejasné: %{count}."
+    other: "Nejasné: %{count}."
+  proved: "Nic nečeká na odpověď ani rozhodnutí."
+  checked:
+    one: "Zkontrolována %{count} schránka, %{age}."
+    few: "Zkontrolovány všechny %{count} schránky, %{age}."
+    other: "Zkontrolováno všech %{count} schránek, %{age}."
+  next: "Další: %{date}, %{title}."
+  unreadable: "Není známo, co na vás čeká."
+  loading: "Zjišťuje se, co na vás čeká…"
+  all_checked_at:
+    one: "%{count} schránka, poslední kontrola v %{time}."
+    few: "%{count} schránky, poslední kontrola v %{time}."
+    other: "%{count} schránek, poslední kontrola v %{time}."
+  all_checked_on:
+    one: "%{count} schránka, poslední kontrola %{date}."
+    few: "%{count} schránky, poslední kontrola %{date}."
+    other: "%{count} schránek, poslední kontrola %{date}."
+  last_checked_at: "Schránka %{account}, poslední kontrola v %{time}."
+  last_checked_on: "Schránka %{account}, poslední kontrola %{date}."

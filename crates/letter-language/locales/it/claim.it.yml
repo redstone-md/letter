@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} casella"
+    other: "%{count} caselle"
+  some_never_checked:
+    one: "%{count} casella non viene controllata e non lo è mai stata."
+    other: "%{count} caselle non vengono controllate, alcune non lo sono mai state."
+  no_mailbox: "Ancora nessuna casella"
+  no_mailbox_hint: "Letter legge le tue caselle e mostra qui ciò che richiede una risposta o una decisione."
+  add_mailbox: "Aggiungi una casella"
+  open_accounts: "Apri gli account"
+  unexamined:
+    one: "È arrivato %{count} messaggio non ancora esaminato."
+    other: "Sono arrivati %{count} messaggi non ancora esaminati."
+  unexamined_hint: "Letter riprova da solo."
+  catching_up: "Letter è rimasto chiuso: %{from} – %{to}. Controllati %{read} di %{total}."
+  not_read:
+    one: "Niente in %{count} casella."
+    other: "Niente in %{count} caselle."
+  none_read: "Nessuna casella viene controllata."
+  never_checked: "%{account} non è mai stata controllata."
+  not_found_yet: "Finora non è emerso nulla."
+  history: "Letto il %{percent}% della posta."
+  history_unknown: "Alcune caselle non sono ancora state controllate."
+  not_certain: "Niente di certo."
+  pressing:
+    one: "Niente di certo, ma %{count} messaggio urgente è da chiarire."
+    other: "Niente di certo, ma %{count} messaggi urgenti sono da chiarire."
+  unclear:
+    one: "%{count} da chiarire."
+    other: "%{count} da chiarire."
+  proved: "Niente richiede una risposta o una decisione."
+  checked:
+    one: "%{count} casella controllata, %{age}."
+    other: "Tutte le %{count} caselle controllate, %{age}."
+  next: "Prossima: %{date}, %{title}."
+  unreadable: "Impossibile sapere che cosa ti aspetta."
+  loading: "Ricerca di ciò che ti aspetta…"
+  all_checked_at:
+    one: "Ultimo controllo di %{count} casella alle %{time}."
+    other: "Ultimo controllo di %{count} caselle alle %{time}."
+  all_checked_on:
+    one: "Ultimo controllo di %{count} casella: %{date}."
+    other: "Ultimo controllo di %{count} caselle: %{date}."
+  last_checked_at: "%{account}: ultimo controllo alle %{time}."
+  last_checked_on: "%{account}: ultimo controllo %{date}."

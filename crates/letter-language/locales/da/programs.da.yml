@@ -1,0 +1,30 @@
+_version: 1
+programs:
+  title: "Tilsluttede programmer"
+  serve: "Lad programmer læse mails"
+  serve_hint: "Programmet, du tilslutter, kan læse disse mails og kan sende dem til sin egen udbyder. Det kan ikke ændre, sende eller beslutte noget."
+  accounts: "Konti, som programmer må læse"
+  none: "Ingen konto er valgt, så programmer får ingen mails."
+  others: "Programmer læser kun de valgte konti."
+  security: "Også koder og sikkerhedsmails"
+  security_hint: "Engangskoder, login og adgangskoder. Uden flueben udelader Letter dem samt mails, der ikke er gennemgået endnu."
+  connect: "Tilslut et program"
+  connect_hint: "Giv programmet denne kommando. Den virker med alle programmer, der taler MCP."
+  copy: "Kopiér kommandoen"
+  copied: "Kommandoen er kopieret"
+  log: "Hvad programmer læser"
+  log_hint: "Én linje for hvert program og hver dag, gemmes i et år."
+  log_note: "Navnet er det, som programmet selv oplyser."
+  log_empty: "Intet program har læst mails endnu"
+  log_reading: "Læser listen"
+  log_failed: "Listen kunne ikke læses"
+  again: "Læs igen"
+  searches:
+    one: "%{count} søgning"
+    other: "%{count} søgninger"
+  mails:
+    one: "%{count} mail læst"
+    other: "%{count} mails læst"
+  gone:
+    one: "%{count} fjernet konto"
+    other: "%{count} fjernede konti"

@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Rimuovi %{name}"
+  broken: "Questo non è un indirizzo"
+  more_later: "Compariranno altre persone man mano che viene letta la posta vecchia."
+  name: "Nome"
+  rename: "Salva il nome"
+  renamed: "%{address} ora si chiama %{name}"
+  as_before: "La rubrica è com'era prima"
+  same_as: "La stessa persona di…"
+  merged: "%{name} e %{other} sono una sola persona"
+  separate: "Separa"
+  separated: "%{address} è di nuovo una persona a sé"
+  forget: "Non proporre più"
+  forgotten: "%{address} non viene più proposto"
+  take_out: "Rimuovi dal messaggio"
+  new: "Non hai mai scritto a questo indirizzo"

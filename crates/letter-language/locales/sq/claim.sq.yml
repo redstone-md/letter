@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} llogari"
+    other: "%{count} llogari"
+  some_never_checked:
+    one: "%{count} llogari nuk lexohet dhe nuk është lexuar kurrë."
+    other: "%{count} llogari nuk lexohen, disa nuk janë lexuar kurrë."
+  no_mailbox: "Ende pa llogari"
+  no_mailbox_hint: "Letter lexon llogaritë tuaja dhe tregon këtu çfarë kërkon përgjigje ose vendim."
+  add_mailbox: "Shto llogari"
+  open_accounts: "Hap llogaritë"
+  unexamined:
+    one: "Erdhi %{count} mesazh dhe ende nuk është shqyrtuar."
+    other: "Erdhën %{count} mesazhe dhe ende nuk janë shqyrtuar."
+  unexamined_hint: "Letter provon përsëri vetë."
+  catching_up: "Letter ishte i mbyllur nga %{from} deri %{to}. U kontrolluan %{read} nga %{total}."
+  not_read:
+    one: "Asgjë në %{count} llogari."
+    other: "Asgjë në %{count} llogari."
+  none_read: "Asnjë llogari nuk po lexohet."
+  never_checked: "Llogaria %{account} nuk është lexuar kurrë."
+  not_found_yet: "Asgjë deri tani."
+  history: "Është lexuar %{percent}% e postës."
+  history_unknown: "Disa llogari nuk janë kontrolluar ende."
+  not_certain: "Asgjë e sigurt."
+  pressing:
+    one: "Asgjë e sigurt, por %{count} mesazh urgjent është i paqartë."
+    other: "Asgjë e sigurt, por %{count} mesazhe urgjente janë të paqarta."
+  unclear:
+    one: "%{count} i paqartë."
+    other: "%{count} të paqarta."
+  proved: "Asgjë nuk kërkon përgjigje ose vendim."
+  checked:
+    one: "U kontrollua %{count} llogari, %{age}."
+    other: "U kontrolluan të %{count} llogaritë, %{age}."
+  next: "Më pas: %{date}, %{title}."
+  unreadable: "Nuk dihet çfarë pret nga ju."
+  loading: "Po lexohet çfarë pret nga ju…"
+  all_checked_at:
+    one: "%{count} llogari u kontrollua së fundi në orën %{time}."
+    other: "%{count} llogari u kontrolluan së fundi në orën %{time}."
+  all_checked_on:
+    one: "%{count} llogari, kontrolli i fundit: %{date}."
+    other: "%{count} llogari, kontrolli i fundit: %{date}."
+  last_checked_at: "%{account} u kontrollua së fundi në orën %{time}."
+  last_checked_on: "%{account}, kontrolli i fundit: %{date}."

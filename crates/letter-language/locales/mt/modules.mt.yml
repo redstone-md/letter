@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Indirizz ta’ API kompatibbli ma’ OpenAI"
+  description: "Sommarji u abbozzi ta’ risposti. Juża server lokali ta’ Ollama sakemm ma tissettjax ieħor."
+  key: "Ċavetta tal-API, jekk is-server jeħtieġha"
+  model: "Mudell"
+  name: "Assistent tal-AI"
+  reply: "Ħejji risposta"
+  save: "Issejvja"
+  saved: "Is-settings tal-AI ġew issejvjati"
+  summarize: "Agħmel sommarju"
+modules:
+  access: "Aċċess: %{list}"
+  hint: "Ikkopja l-fowlder ta’ modulu fil-fowlder tal-moduli u jidher hawn minnufih. Modulu huwa programm li jaħdem bid-drittijiet tal-utent tiegħek, għalhekk ixgħel biss dawk li tafda."
+  open_folder: "Iftaħ il-fowlder tal-moduli"
+  running: "Qed jaħdem…"
+  title: "Moduli"
+permission:
+  network: "netwerk"
+  read_body: "test tal-messaġġ miftuħ"
+  read_headers: "mittent, suġġett u data"

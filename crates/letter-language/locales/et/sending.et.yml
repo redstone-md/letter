@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Saatmine"
+  undo: "Aeg kirja tagasivõtmiseks"
+  undo_hint: "Nii kaua ootab kiri pärast nupu „Saada“ vajutamist. Kui sulgete Letteri, jääb kiri saatmata ja järgmisel käivitamisel küsitakse selle kohta."
+  at_once: "Puudub"
+  seconds: "%{count} s"
+  awaits: "Oota küsimusele vastust"
+  awaits_hint: "Kui kirjas midagi küsitakse, pakub Letter, et toob selle tagasi, kui keegi ei vasta. Saate seda iga kirja puhul muuta."
+  signs: "Allkiri vastuste all"
+  signs_hint: "Uuel kirjal on alati selle aadressi allkiri."

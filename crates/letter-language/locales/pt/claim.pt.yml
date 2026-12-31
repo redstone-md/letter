@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} caixa de correio"
+    other: "%{count} caixas de correio"
+  some_never_checked:
+    one: "%{count} caixa de correio não é verificada e nunca o foi."
+    other: "%{count} caixas de correio não são verificadas; algumas nunca o foram."
+  no_mailbox: "Ainda não há nenhuma caixa de correio"
+  no_mailbox_hint: "O Letter lê as suas caixas de correio e mostra aqui o que precisa de uma resposta ou de uma decisão."
+  add_mailbox: "Adicionar uma caixa de correio"
+  open_accounts: "Abrir as contas"
+  unexamined:
+    one: "Chegou %{count} mensagem que ainda não foi analisada."
+    other: "Chegaram %{count} mensagens que ainda não foram analisadas."
+  unexamined_hint: "O Letter volta a tentar sozinho."
+  catching_up: "O Letter esteve fechado (%{from} – %{to}). Verificados: %{read} de %{total}."
+  not_read:
+    one: "Nada em %{count} caixa de correio."
+    other: "Nada em %{count} caixas de correio."
+  none_read: "Nenhuma caixa de correio está a ser verificada."
+  never_checked: "%{account} nunca foi verificada."
+  not_found_yet: "Até agora, nada."
+  history: "%{percent} % do correio já foi lido."
+  history_unknown: "Algumas caixas de correio ainda não foram verificadas."
+  not_certain: "Nada de certo."
+  pressing:
+    one: "Nada de certo, mas há %{count} e-mail urgente por esclarecer."
+    other: "Nada de certo, mas há %{count} e-mails urgentes por esclarecer."
+  unclear:
+    one: "%{count} por esclarecer."
+    other: "%{count} por esclarecer."
+  proved: "Nada precisa de uma resposta ou de uma decisão."
+  checked:
+    one: "%{count} caixa de correio verificada, %{age}."
+    other: "Todas as %{count} caixas de correio verificadas, %{age}."
+  next: "Próximo: %{date}, %{title}."
+  unreadable: "Não se sabe o que está à sua espera."
+  loading: "A ler o que está à sua espera…"
+  all_checked_at:
+    one: "Última verificação de %{count} caixa de correio: %{time}."
+    other: "Última verificação das %{count} caixas de correio: %{time}."
+  all_checked_on:
+    one: "Última verificação de %{count} caixa de correio: %{date}."
+    other: "Última verificação das %{count} caixas de correio: %{date}."
+  last_checked_at: "Última verificação de %{account}: %{time}."
+  last_checked_on: "Última verificação de %{account}: %{date}."

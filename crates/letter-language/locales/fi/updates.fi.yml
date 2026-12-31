@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Päivitykset"
+  daily: "Tarkista päivitykset joka päivä"
+  daily_hint: "Letter kysyy kerran päivässä palvelimelta %{host}, mikä versio on uusin. Palvelin näkee tämän tietokoneen IP-osoitteen eikä mitään muuta sinusta."
+  now: "Tämä on Letter %{version}"
+  checking: "Kysytään palvelimelta %{host}…"
+  never_asked: "Käynnistyksen jälkeen ei ole vielä kysytty."
+  fault:
+    not_a_release: "Tämä ei ole Letterin julkaisu. Mitään ei otettu käyttöön."
+    older: "Palvelin tarjoaa vanhempaa versiota kuin aiemmin. Se hylättiin."
+    incomplete: "Lataus katkesi. Yritä uudelleen."
+    disk: "Tiedostoa %{path} ei voitu kirjoittaa."
+    server: "Päivityspalvelin ei vastannut kunnolla."
+    unreachable: "Päivityspalvelimeen ei saada yhteyttä. Yritä myöhemmin uudelleen."

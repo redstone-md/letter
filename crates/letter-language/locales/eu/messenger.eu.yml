@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Elkarrizketak hemen agertuko dira pertsona batek idazten dizunean."
+  choose: "Aukeratu elkarrizketa bat irakurtzeko"
+  placeholder: "Idatzi mezu bat"
+  you: "Zuk: %{text}"
+  leaving: "Bidaltzen"
+  not_sent: "Bidali gabe"
+  unclear: "Zerbitzariak ez du berretsi"
+  retry: "Saiatu berriro"
+  edit: "Atzera bota"

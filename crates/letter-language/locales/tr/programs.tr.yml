@@ -1,0 +1,30 @@
+_version: 1
+programs:
+  title: "Bağlı programlar"
+  serve: "Programlar iletileri okuyabilsin"
+  serve_hint: "Bağladığınız program bu iletileri okuyabilir ve kendi sağlayıcısına gönderebilir. Hiçbir şeyi değiştiremez, gönderemez ve karar veremez."
+  accounts: "Programların okuyabileceği hesaplar"
+  none: "Hiçbir hesap işaretli değil, bu yüzden programlar ileti almaz."
+  others: "Programlar yalnızca işaretli hesapları okur."
+  security: "Kodlar ve güvenlik iletileri de"
+  security_hint: "Tek kullanımlık kodlar, oturum açmalar ve parolalar. İşaretlemezseniz Letter bunları ve henüz bakmadığı iletileri dışarıda bırakır."
+  connect: "Program bağla"
+  connect_hint: "Programa bu komutu verin. MCP destekleyen her programla çalışır."
+  copy: "Komutu kopyala"
+  copied: "Komut kopyalandı"
+  log: "Programların okudukları"
+  log_hint: "Her program ve gün için bir satır, bir yıl saklanır."
+  log_note: "Ad, programın kendisine verdiği addır."
+  log_empty: "Henüz hiçbir program ileti okumadı"
+  log_reading: "Liste okunuyor"
+  log_failed: "Liste okunamadı"
+  again: "Yeniden oku"
+  searches:
+    one: "%{count} arama"
+    other: "%{count} arama"
+  mails:
+    one: "%{count} ileti okundu"
+    other: "%{count} ileti okundu"
+  gone:
+    one: "%{count} kaldırılmış hesap"
+    other: "%{count} kaldırılmış hesap"

@@ -1,0 +1,118 @@
+_version: 1
+quiet:
+  title:
+    like_this: "Elnémítja az ilyen leveleket?"
+    newsletter: "Elnémítja ezt a hírlevelet?"
+    every_newsletter: "Elnémítja az összes hírlevelet?"
+    impossible: "Az ilyen levelek láthatók maradnak"
+    agreed: "Ez már el van némítva"
+    rare:
+      one: "Eddig egyszer jött. Mostantól el legyen némítva pontosan ez a szöveg?"
+      other: "Eddig %{count} alkalommal jött. Mostantól el legyen némítva pontosan ez a szöveg?"
+    reading: "Elnémítja?"
+  last_90_days: "utolsó 90 nap"
+  based_on:
+    one: "%{count} nap levelei alapján"
+    other: "%{count} nap levelei alapján"
+  reading: "Kipróbálás az utolsó 90 nap levelein…"
+  reading_mail: "Levél beolvasása…"
+  no_text: "Itt nincs szöveg."
+  failed: "Az előnézet nem készült el, semmi sem változott. %{reason}"
+  gone: "Ez a levél már nincs itt."
+  back: "Vissza a levelekhez"
+  of: "%{some} / %{all}"
+  start: "hiba kezdete"
+  end: "hiba vége"
+  seen_only:
+    one: "csak egyszer jött"
+    other: "csak %{count} alkalommal jött"
+  along:
+    one: "%{count} a bejelöltekkel együtt megy"
+    other: "%{count} a bejelöltekkel együtt megy"
+  other_mail: "A feladó többi levele"
+  sentences: "Minden ilyen levélben benne kell lennie"
+  may_differ: "A # helyén más számok, nevek és dátumok állhatnak"
+  missing_in: "%{all} levél közül %{some} nem tartalmazta"
+  may_be_missing: "hiányozhat"
+  stays:
+    one: "Látható marad, %{count} levél"
+    other: "Látható marad, %{count} levél"
+  why:
+    you_decided: "Ön másként döntött"
+    from_person: "olyan személytől, akinek Ön már írt"
+    raised: "kérdés, dátum vagy követelés van benne"
+    unknown_end: "a Letter nem tudja, melyik levél jelzi a végét. Látható marad, amíg nem jön ilyen"
+    not_confirmed: "a feladó nem igazolt"
+    unclear_state: "hibáról ír, de nem világos, melyikről"
+    other_subject: "más tárgy"
+    new_sentence: "új mondat van benne"
+    missing_sentence: "hiányzik belőle egy mondat"
+    new_part: "új fájl, hivatkozás vagy kép van benne"
+    other_name: "más feladónév"
+    not_ticked:
+      one: "fent nincs bejelölve"
+      other: "fent nincs bejelölve"
+    needs_you:
+      one: "Önre vár"
+      other: "Önre vár"
+    not_only_to_read:
+      one: "nem csak elolvasni való"
+      other: "nem csak elolvasni való"
+    invitation:
+      one: "ez egy meghívó"
+      other: "ezek meghívók"
+    not_delivered:
+      one: "azt írja, hogy az Ön levele nem érkezett meg"
+      other: "azt írják, hogy az Ön levele nem érkezett meg"
+    answers_you:
+      one: "az Ön levelére válaszol"
+      other: "az Ön levelére válaszolnak"
+    may_matter:
+      one: "Önt érintheti"
+      other: "Önt érinthetik"
+    rare:
+      one: "túl ritkán jött a biztos döntéshez"
+      other: "túl ritkán jöttek a biztos döntéshez"
+    not_read:
+      one: "a Letter nem tudta teljesen beolvasni"
+      other: "a Letter nem tudta teljesen beolvasni őket"
+    points_elsewhere:
+      one: "csak annyit ír, hogy valami máshol vár"
+      other: "csak annyit írnak, hogy valami máshol vár"
+    not_loaded: "a szöveg még nincs betöltve. Ha megjön, a döntés arra is érvényes lesz"
+  already:
+    one: "A feladó %{count} levele már el van némítva."
+    other: "A feladó %{count} levele már el van némítva."
+  forward:
+    title: "Magától előre kerül"
+    trouble: "új vagy hiányzó mondat, kérdés, dátum, fájl, időben véget nem érő hiba"
+    notice: "új vagy hiányzó mondat, kérdés, dátum, fájl"
+    newsletter: "Önt érintő követelés vagy dátum, nem igazolt feladó"
+  server: "Kiszolgáló: semmi sem változik"
+  cancel: "Mégse"
+  close: "Bezárás"
+  only_try: "Csak próba 7 napig"
+  counting: "Számolás…"
+  tick_first: "Jelöljön be egy szöveget"
+  agree: "%{quiet} némítása, %{kept} marad"
+  agree_all: "%{quiet} némítása"
+  stop: "Némítás megszüntetése"
+  end_trial: "Próba befejezése"
+  one_at_a_time: "Egyszerre csak egyfajta levelet lehet elnémítani. Csak egyet jelöljön be"
+  agreed:
+    like_this: "Ön ekkor némította el az ilyen leveleket: %{date}"
+    newsletter: "Ön ekkor némította el ezt a hírlevelet: %{date}"
+    every_newsletter: "Ön ekkor némította el az összes hírlevelet: %{date}"
+  bar:
+    no_longer: "Már nincs elnémítva: %{who}"
+    quiet_again: "Újra elnémítva"
+    agreed: "Elnémítva: az ilyen levelek, a régebbiek is. Feladó: %{who}"
+    newsletter: "Elnémítva minden tőle: %{who}"
+    every_newsletter: "Elnémítva: minden hírlevél"
+    trial: "Próbaidőn eddig: %{date}. Minden látható marad"
+    stopped: "Újra látható"
+    still_with_all: "Továbbra is elnémítva, az összes hírlevéllel együtt"
+    trial_ended: "A próbaidő véget ért"
+  trying_on:
+    one: "Kipróbálás az utolsó 90 nap %{count} levelén…"
+    other: "Kipróbálás az utolsó 90 nap %{count} levelén…"

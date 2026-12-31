@@ -1,0 +1,15 @@
+_version: 1
+updates:
+  title: "Posodobitve"
+  daily: "Vsak dan preveri posodobitve"
+  daily_hint: "Letter enkrat na dan vpraša %{host}, katera različica je najnovejša. Strežnik vidi internetni naslov tega računalnika in nič drugega o vas."
+  now: "To je Letter %{version}"
+  checking: "Preverjanje pri %{host} …"
+  never_asked: "Od zagona še ni preverjeno."
+  fault:
+    not_a_release: "To ni izdaja programa Letter. Nič ni bilo uporabljeno."
+    older: "Strežnik ponuja starejšo različico kot prej. Zavrnjena je bila."
+    incomplete: "Prenos se je prekinil. Poskusite znova."
+    disk: "Datoteke %{path} ni bilo mogoče zapisati."
+    server: "Strežnik za posodobitve ni pravilno odgovoril."
+    unreachable: "Strežnik za posodobitve ni dosegljiv. Poskusite znova pozneje."

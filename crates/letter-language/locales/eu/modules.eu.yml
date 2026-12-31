@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "OpenAI zerbitzuarekin bateragarria den API baten helbidea"
+  description: "Laburpenak eta erantzun-zirriborroak. Ollama zerbitzari lokal bat erabiltzen du, beste bat ezarri ezean."
+  key: "API gakoa, zerbitzariak behar badu"
+  model: "Eredua"
+  name: "AA laguntzailea"
+  reply: "Prestatu erantzunaren zirriborroa"
+  save: "Gorde"
+  saved: "AA ezarpenak gorde dira"
+  summarize: "Laburtu"
+modules:
+  access: "Sarbidea: %{list}"
+  hint: "Kopiatu moduluaren karpeta moduluen karpetara, eta berehala agertuko da hemen. Modulu bat zure erabiltzaile-baimenekin dabilen programa da; beraz, gaitu fidagarriak zaizkizunak bakarrik."
+  open_folder: "Ireki moduluen karpeta"
+  running: "Lanean…"
+  title: "Moduluak"
+permission:
+  network: "sarea"
+  read_body: "irekitako mezuaren testua"
+  read_headers: "igorlea, gaia eta data"

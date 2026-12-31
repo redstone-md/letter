@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} postkasse"
+    other: "%{count} postkasser"
+  some_never_checked:
+    one: "%{count} postkasse læses ikke og er aldrig blevet læst."
+    other: "%{count} postkasser læses ikke, og nogle af dem er aldrig blevet læst."
+  no_mailbox: "Ingen postkasse endnu"
+  no_mailbox_hint: "Letter læser dine postkasser og viser her, hvad der kræver et svar eller en beslutning."
+  add_mailbox: "Tilføj en postkasse"
+  open_accounts: "Gå til Konti"
+  unexamined:
+    one: "%{count} mail er kommet, men er ikke gennemgået endnu."
+    other: "%{count} mails er kommet, men er ikke gennemgået endnu."
+  unexamined_hint: "Letter prøver igen af sig selv."
+  catching_up: "Letter var lukket fra %{from} til %{to}. Tjekket: %{read} af %{total}."
+  not_read:
+    one: "Intet i %{count} postkasse."
+    other: "Intet i %{count} postkasser."
+  none_read: "Ingen postkasser læses."
+  never_checked: "%{account} er aldrig blevet læst."
+  not_found_yet: "Intet fundet indtil nu."
+  history: "%{percent} % af mailene er læst."
+  history_unknown: "Nogle postkasser er ikke tjekket endnu."
+  not_certain: "Intet sikkert."
+  pressing:
+    one: "Intet sikkert, men %{count} hastende mail er uafklaret."
+    other: "Intet sikkert, men %{count} hastende mails er uafklarede."
+  unclear:
+    one: "%{count} uafklaret."
+    other: "%{count} uafklarede."
+  proved: "Intet kræver et svar eller en beslutning."
+  checked:
+    one: "%{count} postkasse tjekket, %{age}."
+    other: "Alle %{count} postkasser tjekket, %{age}."
+  next: "Næste: %{date}, %{title}."
+  unreadable: "Det er ikke til at vide, hvad der venter på dig."
+  loading: "Ser, hvad der venter på dig…"
+  all_checked_at:
+    one: "%{count} postkasse blev sidst tjekket kl. %{time}."
+    other: "%{count} postkasser blev sidst tjekket kl. %{time}."
+  all_checked_on:
+    one: "%{count} postkasse blev sidst tjekket %{date}."
+    other: "%{count} postkasser blev sidst tjekket %{date}."
+  last_checked_at: "%{account} blev sidst tjekket kl. %{time}."
+  last_checked_on: "%{account} blev sidst tjekket %{date}."

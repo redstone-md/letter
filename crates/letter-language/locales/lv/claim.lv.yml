@@ -1,0 +1,56 @@
+_version: 1
+claim:
+  mailboxes:
+    zero: "%{count} pastkastu"
+    one: "%{count} pastkaste"
+    other: "%{count} pastkastes"
+  some_never_checked:
+    zero: "Netiek lasītas %{count} pastkastu, dažas vēl ne reizi."
+    one: "Netiek lasīta %{count} pastkaste, daļa pasta vēl ne reizi."
+    other: "Netiek lasītas %{count} pastkastes, dažas vēl ne reizi."
+  no_mailbox: "Pastkastu vēl nav"
+  no_mailbox_hint: "Letter lasa jūsu pastkastes un šeit rāda, kur vajadzīga atbilde vai lēmums."
+  add_mailbox: "Pievienot pastkasti"
+  open_accounts: "Atvērt kontus"
+  unexamined:
+    zero: "Pienākušas %{count} vēstuļu, kas vēl nav izskatītas."
+    one: "Pienākusi %{count} vēstule, kas vēl nav izskatīta."
+    other: "Pienākušas %{count} vēstules, kas vēl nav izskatītas."
+  unexamined_hint: "Letter pati mēģinās vēlreiz."
+  catching_up: "Letter nedarbojās: %{from} – %{to}. Pārbaudītas %{read} no %{total}."
+  not_read:
+    zero: "%{count} pastkastēs nekā nav."
+    one: "%{count} pastkastē nekā nav."
+    other: "%{count} pastkastēs nekā nav."
+  none_read: "Neviena pastkaste netiek lasīta."
+  never_checked: "Pastkaste %{account} vēl nav lasīta ne reizi."
+  not_found_yet: "Pagaidām nekas nav atrasts."
+  history: "Izlasīti %{percent}% pasta."
+  history_unknown: "Dažas pastkastes vēl nav pārbaudītas."
+  not_certain: "Nekas steidzams nav redzams."
+  pressing:
+    zero: "Skaidru lietu nav, bet %{count} steidzamu vēstuļu ir neskaidras."
+    one: "Skaidru lietu nav, bet %{count} steidzama vēstule ir neskaidra."
+    other: "Skaidru lietu nav, bet %{count} steidzamas vēstules ir neskaidras."
+  unclear:
+    zero: "%{count} neskaidru."
+    one: "%{count} neskaidra."
+    other: "%{count} neskaidras."
+  proved: "Nekas negaida atbildi vai lēmumu."
+  checked:
+    zero: "Pārbaudītas visas %{count} pastkastes, %{age}."
+    one: "Pārbaudīta %{count} pastkaste, %{age}."
+    other: "Pārbaudītas visas %{count} pastkastes, %{age}."
+  next: "Tālāk: %{date}, %{title}."
+  unreadable: "Nav zināms, kas jūs gaida."
+  loading: "Lasa, kas jūs gaida…"
+  all_checked_at:
+    zero: "%{count} pastkastu pēdējoreiz pārbaudītas plkst. %{time}."
+    one: "%{count} pastkaste pēdējoreiz pārbaudīta plkst. %{time}."
+    other: "%{count} pastkastes pēdējoreiz pārbaudītas plkst. %{time}."
+  all_checked_on:
+    zero: "%{count} pastkastu, pēdējā pārbaude: %{date}."
+    one: "%{count} pastkaste, pēdējā pārbaude: %{date}."
+    other: "%{count} pastkastes, pēdējā pārbaude: %{date}."
+  last_checked_at: "%{account}: pēdējā pārbaude plkst. %{time}."
+  last_checked_on: "%{account}, pēdējā pārbaude: %{date}."
