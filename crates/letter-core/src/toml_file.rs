@@ -8,6 +8,8 @@ use std::{
 use serde::{Serialize, de::DeserializeOwned};
 use thiserror::Error;
 
+use crate::busy_file::past_readers;
+
 #[derive(Debug, Error)]
 pub enum StorageError {
     #[error("cannot access {path}: {source}")]
@@ -119,7 +121,7 @@ impl<T: Serialize + DeserializeOwned + Default> TomlFile<T> {
             fs::create_dir_all(parent).map_err(|source| self.io_error(source))?;
         }
         if matches!(read::<T>(&self.path), Err(StorageError::Parse { .. })) {
-            fs::rename(&self.path, self.beside("broken"))
+            past_readers(|| fs::rename(&self.path, self.beside("broken")))
                 .map_err(|source| self.io_error(source))?;
         }
         replace(&self.path, &text).map_err(|source| self.io_error(source))?;
@@ -155,7 +157,7 @@ impl<T: Serialize + DeserializeOwned + Default> TomlFile<T> {
 
 /// `None` for a missing file.
 fn read<T: DeserializeOwned>(path: &Path) -> Result<Option<T>, StorageError> {
-    match fs::read_to_string(path) {
+    match past_readers(|| fs::read_to_string(path)) {
         Ok(text) => toml::from_str(&text).map(Some).map_err(|source| {
             let before = source.span().and_then(|span| text.get(..span.start));
             StorageError::Parse {
@@ -174,8 +176,8 @@ fn read<T: DeserializeOwned>(path: &Path) -> Result<Option<T>, StorageError> {
 
 fn replace(path: &Path, text: &str) -> io::Result<()> {
     let staged = path.with_extension("toml.new");
-    write_through(&staged, text)?;
-    fs::rename(&staged, path)
+    past_readers(|| write_through(&staged, text))?;
+    past_readers(|| fs::rename(&staged, path))
 }
 
 /// The new name can reach the disk before the text does. After a power cut the

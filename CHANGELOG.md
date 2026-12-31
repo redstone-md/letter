@@ -101,6 +101,8 @@ The first minutes are easier: a setup program, a welcome, and guides for signing
 
 ### Fixed
 
+- On Windows a file that somebody else has open for a moment, often a virus scanner, no longer
+  fails the settings that are saved or an update that is brought. Letter tries again for a second.
 - On Windows "Sign in with Google" could open no page and say nothing. Letter now starts the
   default browser itself, and says so when a page does not open, with the link to copy. This holds
   for every link.

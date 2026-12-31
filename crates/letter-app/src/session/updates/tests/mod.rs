@@ -17,7 +17,7 @@ use letter_updates::{
 };
 use tempfile::TempDir;
 
-use super::{Obstacle, Placing};
+use super::{Obstacle, Placing, download::COUNTING};
 use crate::{
     app::{
         keys::bind_keys,
@@ -28,10 +28,7 @@ use crate::{
         Session,
         writing::{Letter, Sending, Slot},
     },
-    workspace::{
-        Workspace,
-        tests::{settle, wait_for},
-    },
+    workspace::{Workspace, tests::settle},
 };
 
 const PROGRAM: &[u8] = b"the new Letter";
@@ -166,11 +163,23 @@ impl Desk<'_> {
     }
 
     fn wait_for(&mut self, is_there: impl Fn(&Session) -> bool) {
-        wait_for(&self.session, self.cx, &is_there);
-        let is_there = self
-            .session
-            .read_with(self.cx, |session, _| is_there(session));
-        assert!(is_there, "it never came");
+        for _ in 0..50 {
+            settle(&self.session, self.cx);
+            if self
+                .session
+                .read_with(self.cx, |session, _| is_there(session))
+            {
+                break;
+            }
+            // The clock of a test stands, and a download that takes a moment to
+            // reach the disk is only looked at again after a pause.
+            self.cx.executor().advance_clock(COUNTING);
+        }
+        self.session.read_with(self.cx, |session, _| {
+            let state = &session.updates;
+            let faults = (&state.question_fault, &state.fault);
+            assert!(is_there(session), "it never came: {faults:?}");
+        });
     }
 }
 
