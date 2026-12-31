@@ -4,7 +4,7 @@
   #error "give the version with /DVersion=0.0.0"
 #endif
 #ifndef Programs
-  #error "give the folder with letter.exe, letter-cli.exe and licences with /DPrograms="
+  #error "give the folder with letter.exe, letter-cli.exe, letter-translator.exe and licences with /DPrograms="
 #endif
 #define Site "https://github.com/redstone-md/letter"
 #define MailKey "Software\Clients\Mail\Letter"
@@ -73,6 +73,7 @@ Type: filesandordirs; Name: "{app}\licences"
 ; First, because running.iss takes it out before the others.
 Source: "{#Programs}\letter-cli.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Programs}\letter.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Programs}\letter-translator.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Programs}\licences\*"; DestDir: "{app}\licences"; Flags: ignoreversion
 
 [Icons]

@@ -31,6 +31,31 @@ begin
   Log(Format('letter quit: %d', [Code]));
 end;
 
+// What translates mail ends after Letter, when its sentence is done. A program
+// that runs cannot be opened for writing, and not be replaced or deleted either.
+procedure WaitForProgram(const Name: String);
+var
+  Stream: TFileStream;
+  IsFree: Boolean;
+  Tries: Integer;
+begin
+  IsFree := not FileExists(Name);
+  Tries := 0;
+  while not IsFree and (Tries < 40) do
+  begin
+    try
+      Stream := TFileStream.Create(Name, fmOpenReadWrite or fmShareExclusive);
+      Stream.Free;
+      IsFree := True;
+    except
+      Sleep(250);
+    end;
+    Tries := Tries + 1;
+  end;
+  if not IsFree then
+    Log(Name + ' still runs');
+end;
+
 // Asks until Letter has ended or the user gives up.
 function HasLetterEnded(const Tool: String): Boolean;
 begin
@@ -41,6 +66,8 @@ begin
       Exit;
     Result := EndLetter(Tool);
   end;
+  WaitForProgram(ExpandConstant('{app}\letter.exe'));
+  WaitForProgram(ExpandConstant('{app}\letter-translator.exe'));
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;

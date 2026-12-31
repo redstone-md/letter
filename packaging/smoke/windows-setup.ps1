@@ -43,6 +43,7 @@ function Install([string]$For, [string]$Tasks) {
     Assert ($code -eq 0) "the setup ends well for $For, code $code"
     $told = & "$($places[$For].App)\letter-cli.exe" --version
     Assert ($told -eq "letter $Version") "the installed program says 'letter $Version', it said '$told'"
+    Assert (Test-Path "$($places[$For].App)\letter-translator.exe") 'the program that translates is there'
 }
 
 # Everything that the setup puts on the computer.

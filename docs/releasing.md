@@ -19,8 +19,8 @@
    [website](../site/README.md#publishing) at once, so before the release its buttons would lead nowhere.
 
 What is published is a prerelease on GitHub with the section of the changelog and `SHA256SUMS`. The
-workflow stops when the tag and `Cargo.toml` disagree, when a program lacks a part, or when the demo
-opens no window. On a Mac without Metal the window
+workflow stops when the tag and `Cargo.toml` disagree, when a program lacks a part, when a
+helper does not translate, or when the demo opens no window. On a Mac without Metal the window
 cannot be tried, which stands as a warning in the run.
 
 Every Letter that runs [offers the new version](domains/updates.md) within a day, as soon as its
@@ -77,6 +77,6 @@ build by GitHub from the sources. What only the owner can do:
    a published release.
 4. After the answer, create the project in SignPath, install its app for GitHub, and store the
    token as the secret `SIGNPATH_API_TOKEN`.
-5. Then the workflow changes: `letter.exe` and `letter-cli.exe` are signed between "Build" and
-   "Pack for Windows", and the setup after it. Each release waits until a person approves it in
+5. Then the workflow changes: `letter.exe`, `letter-cli.exe` and `letter-translator.exe` are signed
+   between "Build the fast translator" and "Pack for Windows", and the setup after it. Each release waits until a person approves it in
    SignPath.

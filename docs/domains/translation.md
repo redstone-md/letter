@@ -96,8 +96,10 @@ last sentence at the latest. It gets no environment, has no code for a network, 
 
 `letter` started with `--translate-lines` is this process, so that no package can lack it. That
 form runs on every processor. `packaging/translator.sh` builds `letter-translator` for x86-64
-processors since about 2013; Letter takes it when it lies beside `letter` and the processor can
-run it. 132 words from Czech to Russian took about 3 seconds with it and about 8 without.
+processors since about 2013. The packages for Windows, Linux and Macs with Intel have it beside
+`letter`, and Letter takes it when the processor can run it. 132 words from Czech to Russian took
+about 3 seconds with it and about 8 without. `packaging/smoke/translator.sh` lets both forms in a
+package translate a sentence.
 
 One JSON line at a time, first the models, then the sentences:
 

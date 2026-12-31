@@ -108,49 +108,15 @@ jobs:
         run: xcodebuild -version && xcrun metal --version
       - name: Build
         run: cargo build --release --locked -p letter-app
+      # Processors of Apple have one kind of helper, and it is inside of Letter.
       - name: Build the fast translator
-        if: runner.os != 'macOS'
+        if: matrix.package != 'macos-arm64'
         run: packaging/translator.sh
       - name: Look at what the programs need
-        run: |
-          mkdir dist
-          cd target/release
-          case $RUNNER_OS in
-            Windows)
-              for program in letter.exe letter-cli.exe letter-translator.exe; do
-                needed=$("/c/Program Files/LLVM/bin/llvm-objdump.exe" -p "$program" | grep 'DLL Name')
-                echo "$program" && echo "$needed"
-                if grep -iE 'vcruntime|msvcp|api-ms-win-crt' <<<"$needed"; then
-                  echo "::error::$program needs the runtime of Visual C++"
-                  exit 1
-                fi
-              done
-              # Without the manifest of GPUI the window is blurred or does not open.
-              grep -qaF PerMonitorV2 letter.exe || { echo "::error::no manifest"; exit 1; }
-              ;;
-            macOS)
-              otool -L letter letter-cli
-              if otool -L letter letter-cli | grep '^[[:space:]]' | grep -vE '^[[:space:]]+(/usr/lib|/System)/'; then
-                echo "::error::a library is not part of macOS"
-                exit 1
-              fi
-              ;;
-            Linux)
-              ldd letter
-              echo "glibc: $(objdump -T letter letter-cli letter-translator | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -1)"
-              ;;
-          esac
+        run: mkdir dist && packaging/needs.sh target/release
       - name: Pack for Windows
         if: runner.os == 'Windows'
-        run: |
-          folder=letter-$VERSION
-          mkdir "$folder"
-          cp target/release/letter.exe target/release/letter-cli.exe "$folder"
-          cp target/release/letter-translator.exe "$folder"
-          cp packaging/windows/README.release.txt "$folder/README.txt"
-          packaging/notices.sh "$folder/licences"
-          7z a -tzip -mx=9 "dist/letter-$VERSION-windows-x64.zip" "$folder"
-          packaging/windows/setup.sh "$VERSION" "$folder" dist
+        run: packaging/windows/package.sh "$VERSION" dist
       - name: Pack for macOS
         if: runner.os == 'macOS'
         run: |
@@ -198,41 +164,13 @@ jobs:
           name: package-${{ matrix.package }}
           path: dist
       - name: Unpack
-        run: |
-          mkdir pictures
-          case $RUNNER_OS in
-            Windows)
-              7z x "dist/letter-$VERSION-windows-x64.zip"
-              echo "PROGRAMS=letter-$VERSION" >>"$GITHUB_ENV"
-              ;;
-            macOS)
-              hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/image" dist/*.dmg
-              ls -A "$RUNNER_TEMP/image"
-              [ -s "$RUNNER_TEMP/image/.DS_Store" ] && [ -s "$RUNNER_TEMP/image/.background.tiff" ] ||
-                { echo "::error::the window of the image has no picture"; exit 1; }
-              codesign --verify --strict --verbose=2 "$RUNNER_TEMP/image/Letter.app"
-              cp -R "$RUNNER_TEMP/image/Letter.app" .
-              hdiutil detach "$RUNNER_TEMP/image"
-              codesign --verify --strict --verbose=2 Letter.app
-              echo "PROGRAMS=Letter.app/Contents/MacOS" >>"$GITHUB_ENV"
-              ;;
-            Linux)
-              sudo apt-get update
-              sudo apt-get install -y --no-install-recommends appstream desktop-file-utils \
-                imagemagick mesa-vulkan-drivers xauth xdotool xvfb
-              tar -xzf dist/*.tar.gz
-              packaging/smoke/commands.sh "$VERSION" "letter-$VERSION/letter-cli"
-              sudo apt-get install -y --no-install-recommends ./dist/*.deb
-              desktop-file-validate /usr/share/applications/md.redstone.letter.desktop
-              # The one of Ubuntu 22.04 is older than some of the words.
-              [ "$ImageOS" = ubuntu22 ] || appstreamcli validate --no-net /usr/share/metainfo/md.redstone.letter.metainfo.xml
-              echo "PROGRAMS=/usr/bin" >>"$GITHUB_ENV"
-              ;;
-          esac
+        run: packaging/smoke/unpack.sh "$VERSION"
       - name: Version and help
         run: |
           suffix=$([ "$RUNNER_OS" != Windows ] || echo .exe)
           packaging/smoke/commands.sh "$VERSION" "$PROGRAMS/letter-cli$suffix"
+      - name: Translate a sentence
+        run: packaging/smoke/translator.sh "$PROGRAMS"
       - name: Open the demo on Windows
         if: runner.os == 'Windows'
         shell: pwsh

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Makes Letter.app and a disk image of the programs that
-# `cargo build --release --locked -p letter-app` left. It needs macOS,
+# `cargo build --release --locked -p letter-app` left, with the one of
+# packaging/translator.sh when it is there. It needs macOS,
 # cargo-bundle and Python 3.10 or newer.
 # Usage: packaging/macos/package.sh <version> <arm64 or x64> <folder for the image>
 set -euo pipefail
@@ -19,11 +20,17 @@ trap 'rm -r "$work"' EXIT
 app=$work/Letter.app
 cp -R "$programs/bundle/osx/Letter.app" "$app"
 # cargo-bundle takes one program, and signs only with a certificate.
-cp "$programs/letter-cli" "$app/Contents/MacOS"
+others=(letter-cli)
+[ ! -f "$programs/letter-translator" ] || others+=(letter-translator)
+for program in "${others[@]}"; do
+    cp "$programs/$program" "$app/Contents/MacOS"
+done
 "$root/packaging/notices.sh" "$app/Contents/Resources/licences"
 plutil -lint "$app/Contents/Info.plist"
 # "-" is the signature without a name. Apple silicon starts nothing unsigned.
-codesign --force --sign - --identifier md.redstone.letter.cli "$app/Contents/MacOS/letter-cli"
+for program in "${others[@]}"; do
+    codesign --force --sign - --identifier "md.redstone.letter.${program#letter-}" "$app/Contents/MacOS/$program"
+done
 codesign --force --sign - "$app"
 codesign --verify --strict --verbose=2 "$app"
 

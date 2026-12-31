@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Makes the setup program out of a folder with letter.exe, letter-cli.exe and
-# licences. It fetches Inno Setup in the version below and keeps it out of the
-# system. Works in the bash of Git for Windows.
+# Makes the setup program out of a folder with letter.exe, letter-cli.exe,
+# letter-translator.exe and licences. It fetches Inno Setup in the version below
+# and keeps it out of the system. Works in the bash of Git for Windows.
 # Usage: packaging/windows/setup.sh <version> <folder with the programs> <folder for the setup>
 set -euo pipefail
 

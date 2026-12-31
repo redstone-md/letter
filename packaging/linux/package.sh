@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Packs the programs that `cargo build --release --locked -p letter-app` left, as
-# a .tar.gz and as a .deb, with the one of packaging/translator.sh. It needs cargo-deb and dpkg-dev.
+# a .tar.gz and as a .deb, with the one of packaging/translator.sh. It needs
+# cargo-deb and dpkg-dev.
 # Usage: packaging/linux/package.sh <version> <folder for the packages>
 set -euo pipefail
 
