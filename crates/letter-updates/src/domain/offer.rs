@@ -1,60 +1,74 @@
 use chrono::{DateTime, Utc};
 use semver::Version;
 
-use super::{description::Description, error::UpdateError, package::Package, platform::Platform};
+use super::{
+    error::UpdateError,
+    installation::Installation,
+    release::{Release, ReleaseFile},
+    signature::TrustedKeys,
+    sums::Sums,
+};
 
-/// A newer version that has a file for this computer.
+/// A newer version whose file for this computer is known and proved as far as
+/// it can be before the download.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Offer {
-    description: Description,
-    package: Package,
+    version: Version,
+    published: DateTime<Utc>,
+    notes: String,
+    file: ReleaseFile,
 }
 
 impl Offer {
-    /// `None` when the version is not newer than the running one.
+    /// What the server says of the files and what `sums` says have to agree.
     pub(crate) fn of(
-        description: Description,
-        running: &Version,
-        platform: &Platform,
-    ) -> Result<Option<Self>, UpdateError> {
-        if description.version().cmp_precedence(running).is_le() {
-            return Ok(None);
+        release: &Release,
+        sums: &Sums,
+        installation: Installation,
+        keys: Option<&TrustedKeys>,
+    ) -> Result<Self, UpdateError> {
+        let parts = release.parts(installation, keys.is_some());
+        let parts = parts.ok_or_else(|| UpdateError::NoFile {
+            version: release.version.clone(),
+        })?;
+        let changed = |file: &ReleaseFile| UpdateError::Changed {
+            name: file.name.clone(),
+        };
+        if !sums.is_the_file(&parts.sums.sha256) {
+            return Err(changed(parts.sums));
         }
-        match description.package_for(platform) {
-            Some(package) => Ok(Some(Self {
-                package: package.clone(),
-                description,
-            })),
-            None => Err(UpdateError::OtherSystem {
-                version: description.version().clone(),
-                platform: platform.clone(),
-            }),
+        sums.check_signature(keys)?;
+        if sums.of(&parts.file.name).as_ref() != Some(&parts.file.sha256) {
+            return Err(changed(parts.file));
         }
+        Ok(Self {
+            version: release.version.clone(),
+            published: release.published,
+            notes: release.notes.clone(),
+            file: parts.file.clone(),
+        })
     }
 
     pub fn version(&self) -> &Version {
-        self.description.version()
+        &self.version
     }
 
     pub fn published(&self) -> DateTime<Utc> {
-        self.description.published()
+        self.published
     }
 
-    /// Plain text in the language asked for, or in English.
-    pub fn notes(&self, language: &str) -> Option<&str> {
-        self.description.notes(language)
+    /// The release notes in Markdown, as they were written. Not to be trusted
+    /// with more than being shown as text.
+    pub fn notes(&self) -> &str {
+        &self.notes
     }
 
     /// How much [`Updates::fetch`](crate::Updates::fetch) will download.
     pub fn size(&self) -> u64 {
-        self.package.size
+        self.file.size
     }
 
-    pub(crate) fn description(&self) -> &Description {
-        &self.description
-    }
-
-    pub(crate) fn package(&self) -> &Package {
-        &self.package
+    pub(crate) fn file(&self) -> &ReleaseFile {
+        &self.file
     }
 }

@@ -44,6 +44,7 @@ letter-settings.workspace = true
 letter-spam.workspace = true
 letter-updates.workspace = true
 letter-work.workspace = true
+pulldown-cmark.workspace = true
 regex.workspace = true
 rust-embed.workspace = true
 rust-i18n.workspace = true

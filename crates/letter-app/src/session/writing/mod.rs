@@ -135,7 +135,7 @@ pub fn planned(letter: &Outgoing) -> Option<SendPlan> {
 }
 
 /// It goes out by itself, and as fast as it can.
-fn leaves_soon(letter: &Outgoing) -> bool {
+pub fn leaves_soon(letter: &Outgoing) -> bool {
     goes_by_itself(letter) && planned(letter).is_none()
 }
 

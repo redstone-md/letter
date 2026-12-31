@@ -4720,6 +4720,7 @@ dependencies = [
  "letter-work",
  "mimalloc",
  "notify-rust",
+ "pulldown-cmark",
  "regex",
  "rust-embed",
  "rust-i18n",
@@ -4908,7 +4909,6 @@ dependencies = [
 name = "letter-release"
 version = "0.0.1"
 dependencies = [
- "chrono",
  "clap",
  "letter-updates",
  "minisign",
@@ -7050,6 +7050,17 @@ name = "psl-types"
 version = "2.0.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "33cb294fe86a74cbcf50d4445b37da762029549ebeea341421c7c70370f86cac"
+
+[[package]]
+name = "pulldown-cmark"
+version = "0.13.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3db2be46835f013dd3f4fa7f5f7402c537787b54ebb6fe2b94bbdd7e2669bb7b"
+dependencies = [
+ "bitflags 2.13.2",
+ "memchr",
+ "unicase",
+]
 
 [[package]]
 name = "pure-rust-locales"

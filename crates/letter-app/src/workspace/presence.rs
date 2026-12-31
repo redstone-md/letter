@@ -52,16 +52,6 @@ impl Workspace {
                 Session::answer_keep_watching,
                 cx,
             ),
-            PresenceLine::AskForUpdates => question(
-                t!(
-                    "updates.question",
-                    host = session.update_host().unwrap_or_default()
-                )
-                .into_owned(),
-                [t!("presence.yes"), t!("presence.no")],
-                Session::set_daily_updates,
-                cx,
-            ),
         })
     }
 

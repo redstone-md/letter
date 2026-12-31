@@ -23,6 +23,7 @@ use crate::{
         palette::Palette,
         ui::{TypeScale, dp},
     },
+    updates::update_line,
 };
 
 /// From this width on a mail can stand beside its list.
@@ -191,6 +192,7 @@ impl Render for Workspace {
                                     .children(progress_line(&self.session, cx))
                                     .children(self.outbox_line(cx))
                                     .children(self.presence_line(cx))
+                                    .children(update_line(&self.session, cx))
                                     .children(
                                         (!is_on_desk)
                                             .then(|| sheet_corners(SHEET_RADIUS, palette.desk_end)),

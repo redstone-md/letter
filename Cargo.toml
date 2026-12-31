@@ -79,6 +79,7 @@ minisign = "0.11"
 minisign-verify = "0.3"
 notify = "9.0"
 notify-rust = "4.19"
+pulldown-cmark = { version = "0.13", default-features = false }
 oauth2 = { version = "5.0", default-features = false }
 parking_lot = "0.12"
 # Runs only in the child process that reads one file (`letter-document-reader`).

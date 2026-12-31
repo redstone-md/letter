@@ -6,11 +6,12 @@ use std::{
 
 use futures::StreamExt;
 
-use super::ports::{Body, UpdateSource};
+use super::ports::{Body, ReleaseSource, SourceError};
 use crate::domain::{
     checksum::{Checksum, Hasher},
     error::UpdateError,
-    package::Package,
+    offer::Offer,
+    release::ReleaseFile,
 };
 
 /// The folder for the file of a version. Nothing else lies in it, and a file
@@ -27,19 +28,19 @@ impl Delivery {
 
     /// Reads the file from its first to its last byte, because hours may lie
     /// between the download and the use.
-    pub fn find(&self, package: &Package) -> Result<Option<PathBuf>, UpdateError> {
-        let path = self.folder.join(&package.name);
+    pub fn find(&self, wanted: &ReleaseFile) -> Result<Option<PathBuf>, UpdateError> {
+        let path = self.folder.join(&wanted.name);
         let file = match File::open(&path) {
             Ok(file) => file,
             Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
             Err(error) => return Err(UpdateError::disk(path)(error)),
         };
         let size = file.metadata().map_err(UpdateError::disk(&path))?.len();
-        if size != package.size {
+        if size != wanted.size {
             return Ok(None);
         }
         let (sum, size) = Checksum::of(file).map_err(UpdateError::disk(&path))?;
-        Ok((size == package.size && sum == package.sha256).then_some(path))
+        Ok((size == wanted.size && sum == wanted.sha256).then_some(path))
     }
 
     pub fn clear(&self) -> Result<(), UpdateError> {
@@ -55,10 +56,11 @@ impl Delivery {
     /// came so far with it.
     pub async fn fetch(
         &self,
-        source: &dyn UpdateSource,
-        package: &Package,
+        source: &dyn ReleaseSource,
+        offer: &Offer,
         mut on_progress: impl FnMut(u64) + Send,
     ) -> Result<PathBuf, UpdateError> {
+        let wanted = offer.file();
         let failed = || UpdateError::disk(&self.folder);
         fs::create_dir_all(&self.folder).map_err(failed())?;
         let mut partial = tempfile::Builder::new()
@@ -66,33 +68,33 @@ impl Delivery {
             .tempfile_in(&self.folder)
             .map_err(failed())?;
         let changed = || UpdateError::Changed {
-            name: package.name.clone(),
+            name: wanted.name.clone(),
         };
 
-        let mut body = source.open(&package.name).await?;
+        let mut body = source.open(offer.version(), &wanted.name).await?;
         let mut hasher = Hasher::default();
         let mut received = 0;
         while let Some(bytes) = body.next().await {
             let bytes = bytes?;
             received += bytes.len() as u64;
-            if received > package.size {
+            if received > wanted.size {
                 return Err(changed());
             }
             hasher.update(&bytes);
             partial.write_all(&bytes).map_err(failed())?;
             on_progress(received);
         }
-        if received < package.size {
+        if received < wanted.size {
             return Err(UpdateError::Incomplete {
                 received,
-                expected: package.size,
+                expected: wanted.size,
             });
         }
-        if hasher.finish() != package.sha256 {
+        if hasher.finish() != wanted.sha256 {
             return Err(changed());
         }
         partial.as_file().sync_all().map_err(failed())?;
-        let path = self.folder.join(&package.name);
+        let path = self.folder.join(&wanted.name);
         partial
             .persist(&path)
             .map_err(|error| UpdateError::disk(&path)(error.error))?;
@@ -105,19 +107,16 @@ pub async fn read_short(
     mut body: Body,
     what: &'static str,
     limit: usize,
-) -> Result<String, UpdateError> {
+) -> Result<String, SourceError> {
     let mut content = Vec::new();
     while let Some(bytes) = body.next().await {
         let bytes = bytes?;
         if content.len() + bytes.len() > limit {
-            return Err(UpdateError::TooLarge {
-                what,
-                limit: limit as u64,
-            });
+            return Err(SourceError::TooLarge { what, limit });
         }
         content.extend_from_slice(&bytes);
     }
-    String::from_utf8(content).map_err(|_| UpdateError::NotSigned)
+    String::from_utf8(content).map_err(|_| SourceError::Unreadable(format!("{what} is no text")))
 }
 
 /// The folder for the files, below the one of the state.

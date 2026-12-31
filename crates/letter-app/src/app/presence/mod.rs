@@ -24,6 +24,7 @@ mod linux_toast;
 mod look;
 mod marks;
 mod moments;
+mod newer;
 mod plan;
 mod reading;
 mod reminders;
@@ -40,6 +41,8 @@ mod watch;
 #[cfg(windows)]
 mod windows_toast;
 mod words;
+
+use std::path::PathBuf;
 
 use futures::channel::mpsc;
 
@@ -65,6 +68,8 @@ pub enum Wish {
     /// Shows a notification, so that the user can see whether it works.
     Test,
     Quit,
+    /// Ends like `Quit`, and then starts what stands here: a newer Letter.
+    StartAgain(PathBuf),
     /// The icon beside the clock shall show this.
     Show(TrayState),
 }

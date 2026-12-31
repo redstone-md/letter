@@ -1,174 +1,149 @@
 # Updates
 
-`letter-updates` finds out whether there is a newer Letter and brings its file. It installs
-nothing. `packaging/release` holds `letter-release`, which describes and signs a release.
+`letter-updates` finds out whether there is a newer Letter, brings its file and puts it in place.
+It asks the public [releases](https://github.com/redstone-md/letter/releases) of the repository;
+nobody has to sign in for that. `packaging/release` holds `letter-release`, which can sign a release.
 
-**State:** the crate and the tool are finished and tested against a server on the same computer.
-`app/updates.rs` makes the one `Updates` of the window, but only when the program has a built-in
-key and `updates.address` is set. No release was published and neither exists yet, so until then
-Letter asks nobody and shows nothing about updates.
+## What the user sees
 
-**In the window:** a question at the bottom of Now asks once whether Letter may look every day,
-from the second start on and never right after another question. Until the answer is yes only
-the button "Check now" asks. The settings name the address and what its server sees. A download
-starts with a button and can be stopped. The complete file is shown in its folder; **nothing
-installs it yet**, the user does.
+- Letter asks once a day, for the first time three minutes after the start. "Look for a new version
+  every day" in the settings switches that off. "Check now" beside it always asks.
+- A line at the lower edge of the window names a newer version, with "What is new", "Later" and
+  "Update". It never takes the focus. "Later" is quiet about this version for three days; the settings go
+  on showing it. When nobody looks at the window, one notification tells of a version, once and
+  not in quiet hours.
+- The download shows how far it is and can be stopped. What comes then depends on how Letter came
+  onto the computer:
+
+| Installation | What Letter does |
+|---|---|
+| Setup of Windows | Starts the new setup without a window. The setup asks Letter to end, replaces it and starts it again |
+| `Letter.app` | Checks the application in the image, exchanges it for the old one and starts again. Where it may not write, it opens the image and says what to do |
+| `.deb` | Opens the package with the installer of the system, which asks for the password |
+| `.zip`, `.tar.gz` | Shows the file and says what to do with it |
+
+- Letter does not end for an update while a letter goes out, mails are being changed, or data is
+  exported, imported or copied. It says what has to be finished. Drafts are saved before.
+- The first start of the new version says so in one line.
+- `letter --demo` asks nobody.
+
+A daily question that failed is only in the log. A fault is shown to whoever pressed a button.
 
 ## What is believed
 
-A server only holds files. A file counts when an unbroken line leads to a public key built
-into the program:
-
-1. `letter-update.json` describes the newest version. `letter-update.json.minisig` is its
-   [minisign](https://jedisct1.github.io/minisign/) signature, which is checked before the text
-   is read.
-2. The description names each file with its system, size and SHA-256.
-3. The file has its name on the disk only when size and SHA-256 are right.
+1. The list of releases comes over HTTPS from `api.github.com`. Drafts do not count, and all others do,
+   also prereleases. The highest [SemVer](https://semver.org) whose files are all there is the
+   offer. Files arrive over up to an hour; until then Letter names the version and offers nothing.
+2. The list gives a size and a SHA-256 for each file, which GitHub measured itself. `SHA256SUMS` of
+   the release gives another, which the workflow wrote. Both have to agree.
+3. The file has its name on the disk only when size and SHA-256 are right. Right before the
+   installation all of it is read again.
+4. A Letter that was built with `LETTER_UPDATE_KEYS` also wants `SHA256SUMS.minisig`, a
+   [minisign](https://jedisct1.github.io/minisign/) signature of `SHA256SUMS` by one of these keys.
 
 | Refused | Because |
 |---|---|
-| No signature, one of another key, a changed text | Only the owner of the key makes releases |
-| A version or a publishing time below those seen before | A server could serve an old release with a known fault. The limit is kept in `updates/state.toml`; the running version is a limit too |
-| An expired description | A server could hide newer versions by never changing |
-| One from more than a day ahead | It would be the lower limit for all that follow |
-| No file for this system and processor | Letter names the version and offers nothing |
-| A description above 256 KiB, a file above 512 MiB or above its stated size | The download stops there |
-| Another format or another product | The words may mean something else |
-| A redirect to an address without encryption, or more than five | The files are safe by their signature, but what is fetched is nobody's business |
+| Checksums that disagree, a file that differs | Something was exchanged or broke on the way |
+| A version below one that was offered before | It could have a known fault. The limit is kept in `updates/state.toml`; the running version is a limit too |
+| A redirect to any host but those of GitHub, one without encryption, more than five | Files come from GitHub or not at all |
+| A list above 4 MiB, a file above 512 MiB or above its stated size | The download stops there |
+| On macOS: another application, another version, a broken seal | The old one stays |
 
-What lies on the disk is not believed either: `known` checks the signature again and `ready`
-reads the whole file again.
+### What this protects from, and what not
+
+It protects from a broken or a changed download, from a network that listens or changes what it
+carries, from a file that was exchanged after its release was made, and from a way back to an old
+version.
+
+**It does not protect from somebody who controls the repository on GitHub**, for example with the
+stolen account of a maintainer. Whoever can make a release writes the file and both checksums, and
+every Letter offers it. Such a person can also hide newer versions, which nobody would notice.
+Installing always takes a click, but the click looks the same.
+
+A key that lies outside GitHub closes the first gap: with `LETTER_UPDATE_KEYS` in the build a
+release without its signature is refused. The published programs have **no** such key today.
+
+## What GitHub learns
+
+Once a day a request for the list goes to `api.github.com`. When there is a newer version, one more
+fetches `SHA256SUMS`, and "Update" fetches the file; these go to `github.com`, which leads to
+`objects.githubusercontent.com` or `release-assets.githubusercontent.com`. GitHub sees:
+
+- the internet address of the computer and the time, as with every connection;
+- `user-agent: Letter`, without a version. The name of the file tells the system and the processor;
+- the mark (`ETag`) of the last list, so that it can answer "unchanged".
+
+No account, no cookie, no address of a mailbox. A proxy set in the system is used.
 
 ## Asking
 
-- `ask_daily` asks at most once in 24 hours, and only when `updates.daily` is `true`. The time
-  is written down before the question, so a crash or a restart does not ask again. A question
-  that failed counts as well.
-- When no server could be reached at all, it tries again after an hour: computers wake up
-  before their network does.
-- `ask_now` is for the button. The daily question waits a day from then.
+- `ask_daily` asks at most once in 24 hours, also over restarts: the time is written down before
+  the question. When nobody could be reached, it tries again after an hour, because computers wake
+  up before their network does. While a fresh release still lacks files, it asks after two hours.
+- GitHub answers 60 questions an hour for one internet address without an account. When it takes no
+  more, Letter waits as long as GitHub says, at least an hour.
+- `ask_now` is for the button; the daily question waits a day from then.
 - `known` gives the last answer without a network.
-
-## What leaves the computer
-
-Nothing before the user agrees. Then, once a day, two requests go to the host of
-`updates.address`, for `letter-update.json` and `letter-update.json.minisig`. When the user wants the
-new version, a third one asks for its file. A request holds:
-
-- the path of the file. That of the third one contains the version, the system and the processor;
-- `user-agent: Letter`, without a version, and `accept: */*`.
-
-No cookie, no identifier, no address of a mailbox. As with every connection, the server sees the
-internet address of the computer. A server may redirect to a host of its own choice, as release
-pages do; that one sees the same. A proxy set in the system is used.
 
 ## Interface for the program
 
-```rust
-let Some(keys) = TrustedKeys::built_in()? else { /* no updates in this build */ };
-let Some(address) = settings.updates.address else { /* nobody to ask */ };
-let updates = Updates::new(Setup {
-    source: Arc::new(HttpSource::new(address.parse()?)?),
-    clock: Arc::new(SystemClock),
-    keys,
-    running: Version::parse(env!("CARGO_PKG_VERSION"))?,
-    platform: Platform::current(),
-    folder: paths.updates_dir(),
-});
-```
+`app/updates.rs` makes the one `Updates` of the window; `session/updates` holds what the window
+knows; `updates` draws it.
 
 | Call | Use |
 |---|---|
+| `note_start()` | First of all: tells once that this version took the place of another |
 | `tidy()` | At the start: removes the file of a version that runs by now |
 | `ask_daily(settings.updates.daily)` | Now and then; `None` when it is not time |
 | `ask_now()` | "Check now": `UpToDate` or `Newer(offer)` |
-| `next_question()` | When to call `ask_daily` again |
-| `known()` | The offer after a restart |
+| `known()` | The offer after a restart, and whether it was put off |
+| `put_off(version)`, `may_announce(version)` | "Later", and the one notification |
 | `fetch(&offer, progress)` | Downloads. Dropping the future stops it |
-| `ready()` | The file, checked right before it is installed. Never install while the outbox sends or a job runs |
+| `ready()` | The file, checked right before it is installed |
+| `install(&file, installation)` | Blocks. Says whether to end, to start again, or to open or show the file |
 
-Make one `Updates` for the program that holds `letter.lock`. All calls belong off the interface
-thread; the asynchronous ones need Tokio. Everything in `updates_dir` belongs to the crate.
+All calls belong off the interface thread; the asynchronous ones need Tokio. Everything in
+`updates_dir` belongs to the crate.
 
-## The description
+The setup is started with `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS`. It calls
+`letter quit` and starts Letter again only when it was running, so Letter waits to be asked. A
+folder with `unins000.exe` beside the program counts as installed by the setup.
 
-```json
-{
-  "format": 1,
-  "product": "letter",
-  "version": "1.2.0",
-  "published": "2027-03-01T09:00:00Z",
-  "expires": "2027-05-30T09:00:00Z",
-  "notes": { "en": "Finds more.", "ru": "Находит больше." },
-  "packages": [
-    {
-      "system": "windows",
-      "architecture": "x86_64",
-      "name": "letter-1.2.0-windows-x86_64.zip",
-      "size": 48123456,
-      "sha256": "64 hexadecimal digits"
-    }
-  ]
-}
-```
+## Trying it
 
-- Versions follow [SemVer](https://semver.org) without build metadata. `1.2.0-beta.1` is older than
-  `1.2.0`. There is one line of releases: what is described as newest is offered to everybody.
-- `system` and `architecture` are those of Rust: `windows`, `macos`, `linux`; `x86_64`, `aarch64`.
-  One file for each pair.
-- `name` is `letter-<version>-<system>-<architecture>.<ending>`. The file lies beside the
-  description, so a description cannot send Letter to another server.
-- New fields may be added. Programs that are out read only `format` 1, so a new format needs a
-  description of the old one beside it until nobody has them.
+`LETTER_UPDATE_SERVER=http://127.0.0.1:8000/owner/name` names a server on the same computer that
+speaks like GitHub. No other address is taken. It answers three paths:
+
+- `/repos/owner/name/releases` with the JSON of the
+  [releases API](https://docs.github.com/en/rest/releases/releases#list-releases);
+- `/owner/name/releases/download/v<version>/SHA256SUMS`, and the same with the name of the file.
 
 ## Making a release
 
-Nothing here starts by itself: there is no workflow for it, and `letter-release` uploads nothing.
+[Releasing](../releasing.md) is all it takes: Letter reads the names that the workflow gives its files.
+**Never exchange the files of a published release.** A bad one is answered with a higher version;
+taking it back does nothing, because programs do not go back.
 
-**Once, by the owner:**
+### Signing, when there is a key
 
-1. Make the key on a computer of your own, outside every repository, and give it a password:
+1. Make the key on a computer of your own, outside every repository, and give it a password. Keep
+   a second copy and the password apart from each other.
 
    ```bash
    cargo run --release -p letter-release -- new-key --key ~/letter-keys/release.key
    ```
-
-   The tool refuses a place inside a Git repository. Keep a second copy and the password apart
-   from each other. **Whoever has both can make every Letter install a program. Without
-   them no installed Letter accepts a release again.**
-2. Set the public key that it prints as `LETTER_UPDATE_KEYS` in every build that goes out. It is no
-   secret.
-3. Decide on the address, an `https` folder that always holds the newest release. For releases on
-   GitHub that is `https://github.com/<owner>/<repository>/releases/latest/download/`. It becomes
-   `updates.address`.
-
-**For each version:**
-
-1. Raise `version` in `Cargo.toml`, close the section in `CHANGELOG.md`, and commit.
-2. Build for each system with `LETTER_UPDATE_KEYS` set. Collect the files in an empty folder, each
-   named `letter-<version>-<system>-<architecture>.<ending>`. `packaging/windows/build.sh` names its zip
-   otherwise, so rename it. Sign them for Windows and macOS before the next step: that changes them.
-3. Write the notes as plain text, in English at least.
-4. Describe and sign:
+2. Set the public key that it prints as `LETTER_UPDATE_KEYS` in every build that goes out. **From then
+   on these programs accept no release without a signature**, so this cannot be forgotten.
+3. For each version, download the files of the release into an empty folder, sign, check, and upload
+   `SHA256SUMS.minisig` to the release:
 
    ```bash
-   cargo run --release -p letter-release -- describe --key ~/letter-keys/release.key \
-       --folder upload --version 1.2.0 --notes en=notes.en.txt --notes ru=notes.ru.txt
-   ```
-5. Read it as Letter will, with the public key of the builds:
-
-   ```bash
+   cargo run --release -p letter-release -- sign --key ~/letter-keys/release.key --folder upload
    cargo run --release -p letter-release -- check --folder upload --public-keys RWQ...
    ```
-6. Upload the files first, and description and signature last, together. On GitHub, fill a draft and
-   publish it: then all of it appears at once.
-7. Install the version before, let it find the new one, and look.
 
-**Every 90 days without a new version:** programs refuse an expired description. `renew` makes the same
-release valid again; upload the two small files that it changes. `--days` sets another time, up to 365.
+   Compare the files with your own build before: a signature says that they are yours. Until it is
+   there Letter offers nothing.
 
 **A new key:** build with both public keys, `LETTER_UPDATE_KEYS=old,new`. Sign with the old key until
 everybody has such a build, then with the new one.
-
-**A bad release:** publish a higher version. Taking the old one back does nothing, because programs do
-not go back.

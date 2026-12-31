@@ -24,6 +24,10 @@ changelog and `SHA256SUMS`. The workflow stops when the tag and `Cargo.toml` dis
 program lacks a part, or when the demo opens no window. On a Mac without Metal the window
 cannot be tried, which stands as a warning in the run.
 
+Every Letter that runs [offers the new version](domains/updates.md) within a day, as soon as its
+file and `SHA256SUMS` are there. It looks for the names that the workflow gives. Never exchange
+the files of a published release; make a higher version.
+
 ## How the packages are made
 
 | Package | Tool |

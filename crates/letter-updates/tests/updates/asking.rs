@@ -1,44 +1,49 @@
 use chrono::TimeDelta;
-use letter_updates::{
-    Answer, DESCRIPTION_FILE, InvalidAddress, SourceError, UpdateAddress, UpdateError,
-};
+use letter_updates::{Answer, SourceError, UpdateError, Updates};
 
 use crate::{
     server::Reply,
-    world::{RUNNING, Release, World, new_keys},
+    world::{LISTING, RUNNING, Release, World},
 };
 
-#[tokio::test]
-async fn asks_once_a_day_and_only_with_consent() {
-    let world = World::new().await;
-    world.publish(&Release::default());
-    let asked = |world: &World| world.server.requests().len() / 2;
-
-    for consent in [None, Some(false)] {
-        let answer = world.letter(RUNNING).ask_daily(consent).await;
-        assert_eq!(answer.expect("no question"), None);
+/// The offered version, or what was said instead.
+async fn answer(letter: &Updates) -> String {
+    match letter.ask_now().await {
+        Ok(Answer::UpToDate) => "nothing".to_owned(),
+        Ok(Answer::Newer(offer)) => offer.version().to_string(),
+        Err(error) => error.to_string(),
     }
-    assert_eq!(asked(&world), 0);
+}
 
+#[tokio::test]
+async fn asks_once_a_day_unless_the_user_switched_it_off() {
+    let world = World::new().await;
+    world.publish(&[Release::new("1.10.0")]);
     let letter = world.letter(RUNNING);
-    let answer = letter.ask_daily(Some(true)).await.expect("an answer");
+    assert_eq!(letter.ask_daily(false).await.expect("no question"), None);
+    assert_eq!(world.questions(), 0);
+
+    let answer = letter.ask_daily(true).await.expect("an answer");
     assert!(matches!(answer, Some(Answer::Newer(_))));
+    // The release was just published, but nothing is missing.
     world.wait(TimeDelta::hours(23));
     // Another start is no reason to ask again.
     let letter = world.letter(RUNNING);
-    assert_eq!(letter.ask_daily(Some(true)).await.expect("a rest"), None);
-    assert_eq!(asked(&world), 1);
-    let version = letter
-        .known()
-        .expect("the earlier answer")
-        .version()
-        .clone();
+    assert_eq!(letter.ask_daily(true).await.expect("a rest"), None);
+    assert_eq!(world.questions(), 1);
+    let known = letter.known();
+    let version = known.offer.expect("the earlier answer").version().clone();
     assert_eq!(version.to_string(), "1.10.0");
+    assert!(known.answered.is_some());
 
+    // The server says "unchanged", and the checksums are known already.
+    let requests = world.asked().len();
     world.wait(TimeDelta::hours(1));
-    let answer = letter.ask_daily(Some(true)).await.expect("an answer");
-    assert!(answer.is_some());
-    assert_eq!(asked(&world), 2);
+    let answer = letter.ask_daily(true).await.expect("an answer");
+    assert!(matches!(answer, Some(Answer::Newer(_))));
+    assert_eq!(world.asked().len(), requests + 1);
+    let last = world.server.requests().pop().expect("a request");
+    assert!(last.contains("if-none-match"), "{last}");
 
     // A clock that was wrong for a while does not silence Letter.
     world.wait(TimeDelta::days(-30));
@@ -49,192 +54,175 @@ async fn asks_once_a_day_and_only_with_consent() {
 }
 
 #[tokio::test]
-async fn a_request_tells_nothing_but_the_name_of_a_file() {
+async fn a_question_tells_nothing_about_the_user() {
     let world = World::new().await;
-    world.publish(&Release::default());
+    world.publish(&[Release::new("1.10.0")]);
     world.letter(RUNNING).ask_now().await.expect("an answer");
-    let told = "accept: */*, user-agent: Letter";
     assert_eq!(
         world.server.requests(),
         [
-            format!("/releases/letter-update.json {told}"),
-            format!("/releases/letter-update.json.minisig {told}"),
+            "/repos/owner/letter/releases?per_page=20 accept: application/vnd.github+json, \
+             user-agent: Letter, x-github-api-version: 2022-11-28",
+            "/owner/letter/releases/download/v1.10.0/SHA256SUMS accept: */*, user-agent: Letter",
         ]
     );
 }
 
+/// The list as GitHub gave it on 30 December 2026, with one prerelease.
 #[tokio::test]
-async fn without_a_network_it_tries_again_after_an_hour() {
+async fn reads_the_real_list_of_github() {
     let world = World::new().await;
-    // Nobody listens on the port for "nothing".
-    let letter = world.letter_asking("http://127.0.0.1:9/", RUNNING);
-    let error = letter.ask_daily(Some(true)).await.expect_err("no network");
-    assert!(
-        matches!(error, UpdateError::Source(SourceError::Unreachable(_))),
-        "{error:?}"
-    );
-    assert_eq!(letter.ask_daily(Some(true)).await.expect("a rest"), None);
-    world.wait(TimeDelta::hours(1));
+    let list = include_bytes!("releases.json").to_vec();
+    world.server.put(LISTING, Reply::Content(list));
+    let sums = include_bytes!("releases.sha256").to_vec();
+    let path = "/owner/letter/releases/download/v0.0.1/SHA256SUMS";
+    world.server.put(path, Reply::Content(sums));
+    assert_eq!(answer(&world.letter("0.0.1")).await, "nothing");
+    assert_eq!(answer(&world.letter("0.0.0")).await, "0.0.1");
+}
 
-    // A server that answers with an error was asked, so the day counts.
+#[tokio::test]
+async fn takes_the_highest_version_whose_files_are_there() {
+    let world = World::new().await;
     let letter = world.letter(RUNNING);
-    let error = letter.ask_daily(Some(true)).await.expect_err("no release");
-    assert!(matches!(
-        error,
-        UpdateError::Source(SourceError::Status(404))
-    ));
-    world.wait(TimeDelta::hours(23));
-    assert_eq!(letter.ask_daily(Some(true)).await.expect("a rest"), None);
+    let draft = Release {
+        is_draft: true,
+        ..Release::new("3.0.0")
+    };
+    let half = Release {
+        is_uploaded: false,
+        ..Release::new("2.1.0")
+    };
+    let without_sums = Release {
+        has_sums: false,
+        ..Release::new("2.0.0")
+    };
+    world.publish(&[
+        Release::new("1.9.0"),
+        draft.clone(),
+        half.clone(),
+        Release::new("1.10.0-beta.1"),
+        without_sums,
+        Release::new("1.10.0"),
+    ]);
+    assert_eq!(answer(&letter).await, "1.10.0");
+    // The release that is being filled is looked for again soon.
+    world.wait(TimeDelta::hours(2));
+    world.publish(&[draft, Release::new("2.1.0")]);
+    let answer = letter.ask_daily(true).await.expect("an answer");
+    let Some(Answer::Newer(offer)) = answer else {
+        panic!("no offer");
+    };
+    assert_eq!(offer.version().to_string(), "2.1.0");
+    assert_eq!(offer.notes(), "### Added\n\n- What is new in 2.1.0.");
+}
+
+#[tokio::test]
+async fn an_unfinished_release_is_named_but_not_offered() {
+    let world = World::new().await;
+    world.publish(&[Release {
+        is_uploaded: false,
+        ..Release::new("1.10.0")
+    }]);
+    let letter = world.letter(RUNNING);
+    let error = letter.ask_now().await.expect_err("no file");
+    assert!(matches!(error, UpdateError::NoFile { .. }), "{error:?}");
+    assert_eq!(letter.known().offer, None);
 }
 
 #[tokio::test]
 async fn an_older_or_equal_version_is_no_news() {
     let world = World::new().await;
-    world.publish(&Release::default());
+    world.publish(&[Release::new("1.10.0")]);
     for running in ["1.10.0", "1.11.0", "2.0.0-beta.1"] {
-        let answer = world.letter(running).ask_now().await.expect("an answer");
-        assert_eq!(answer, Answer::UpToDate, "{running}");
+        assert_eq!(answer(&world.letter(running)).await, "nothing", "{running}");
     }
 }
 
 #[tokio::test]
-async fn refuses_what_the_owner_did_not_sign() {
+async fn does_not_go_back_to_a_version_below_one_that_was_offered() {
     let world = World::new().await;
-    world.publish_text(&world.describe(&Release::default()), &new_keys());
-    let error = world.letter(RUNNING).ask_now().await.expect_err("a forger");
-    assert!(matches!(error, UpdateError::NotSigned), "{error:?}");
-
-    world.publish(&Release::default());
-    let changed = world
-        .describe(&Release::default())
-        .replace("Finds", "Loses");
-    world
-        .server
-        .put(DESCRIPTION_FILE, Reply::Content(changed.into_bytes()));
-    let error = world.letter(RUNNING).ask_now().await.expect_err("a change");
-    assert!(matches!(error, UpdateError::NotSigned), "{error:?}");
-    assert_eq!(world.letter(RUNNING).known(), None);
+    let letter = world.letter(RUNNING);
+    world.publish(&[Release::new("1.10.0"), Release::new("1.9.0")]);
+    assert_eq!(answer(&letter).await, "1.10.0");
+    world.publish(&[Release::new("1.9.0")]);
+    let error = letter.ask_now().await.expect_err("a way back");
+    assert!(matches!(error, UpdateError::Older { .. }), "{error:?}");
+    assert_eq!(letter.known().offer, None);
 }
 
 #[tokio::test]
-async fn refuses_a_description_out_of_its_time() {
+async fn list_and_checksums_have_to_agree() {
     let world = World::new().await;
-    let release = Release {
-        published: 2,
-        ..Release::default()
-    };
-    world.publish(&release);
-    let error = world.letter(RUNNING).ask_now().await.expect_err("too soon");
+    world.publish(&[Release {
+        digest: Some("0".repeat(64)),
+        ..Release::new("1.10.0")
+    }]);
+    let letter = world.letter(RUNNING);
+    let error = letter.ask_now().await.expect_err("two answers");
+    assert!(matches!(error, UpdateError::Changed { .. }), "{error:?}");
+    assert_eq!(letter.known().offer, None);
+
+    // Files that were replaced for the same version are read anew.
+    world.publish(&[Release::new("1.10.0")]);
+    assert_eq!(answer(&letter).await, "1.10.0");
+}
+
+#[tokio::test]
+async fn without_an_answer_it_tries_again_after_an_hour() {
+    let world = World::new().await;
+    // Nobody listens on the port for "nothing".
+    let letter = world.letter_with("http://127.0.0.1:9/owner/letter", RUNNING, None);
+    let error = letter.ask_daily(true).await.expect_err("no network");
     assert!(
-        matches!(error, UpdateError::FromTheFuture { .. }),
+        matches!(error, UpdateError::Source(SourceError::Unreachable(_))),
         "{error:?}"
     );
-
-    world.publish(&Release::default());
-    let letter = world.letter(RUNNING);
-    letter.ask_now().await.expect("an answer");
-    world.wait(TimeDelta::days(60));
-    let error = letter.ask_now().await.expect_err("too late");
-    assert!(matches!(error, UpdateError::Expired { .. }), "{error:?}");
-    assert_eq!(letter.known(), None);
-}
-
-#[tokio::test]
-async fn does_not_go_back() {
-    let world = World::new().await;
-    let old = Release {
-        version: "1.9.0",
-        ..Release::default()
-    };
-    let earlier = world.describe(&Release::default());
+    assert_eq!(letter.ask_daily(true).await.expect("a rest"), None);
     world.wait(TimeDelta::hours(1));
-    world.publish(&Release::default());
+
+    // Everybody behind one address shares the questions of an hour.
+    let reset = letter_updates::Clock::now(world.clock.as_ref()) + TimeDelta::minutes(90);
+    let refusal = Reply::Refusal(403, "x-ratelimit-reset", reset.timestamp().to_string());
+    world.server.put(LISTING, refusal);
     let letter = world.letter(RUNNING);
-    letter.ask_now().await.expect("an answer");
-
-    // An older version, and the same version as it was described before.
-    for text in [world.describe(&old), earlier] {
-        world.publish_text(&text, &world.keys);
-        let error = letter.ask_now().await.expect_err("a way back");
-        assert!(matches!(error, UpdateError::Older { .. }), "{error:?}");
-        let known = letter.known().expect("the newer one");
-        assert_eq!(known.version().to_string(), "1.10.0");
-    }
-}
-
-#[tokio::test]
-async fn names_a_version_that_has_no_file_for_this_computer() {
-    let world = World::new().await;
-    world.publish(&Release {
-        system: "windows",
-        ..Release::default()
-    });
-    let error = world.letter(RUNNING).ask_now().await.expect_err("no file");
-    assert_eq!(
-        error.to_string(),
-        "version 1.10.0 has no file for linux-x86_64"
+    let error = letter
+        .ask_daily(true)
+        .await
+        .expect_err("too many questions");
+    assert!(
+        matches!(error, UpdateError::Source(SourceError::Busy { .. })),
+        "{error:?}"
     );
+    assert_eq!(letter.next_question().expect("a moment"), reset);
+    world.wait(TimeDelta::minutes(90));
+
+    // A server that answers with an error was asked, so the day counts.
+    world
+        .server
+        .put(LISTING, Reply::Refusal(500, "x-none", String::new()));
+    let error = letter.ask_daily(true).await.expect_err("no list");
+    assert!(matches!(
+        error,
+        UpdateError::Source(SourceError::Status(500))
+    ));
+    world.wait(TimeDelta::hours(23));
+    assert_eq!(letter.ask_daily(true).await.expect("a rest"), None);
 }
 
 #[tokio::test]
-async fn refuses_signed_mistakes_without_harm() {
+async fn nonsense_and_an_endless_list_are_refused() {
     let world = World::new().await;
-    let text = world.describe(&Release::default());
-    let file = Release::default().file();
-    let mistakes = [
-        ("\"format\": 1", "\"format\": 2"),
-        ("\"product\": \"letter\"", "\"product\": \"other\""),
-        (file.as_str(), "../../letter-1.10.0-linux-x86_64.zip"),
-        (file.as_str(), "letter-1.10.0-linux-x86_64.zip?a=b"),
-        ("\"size\": 120000", "\"size\": 9000000000000"),
-        ("\"linux\"", "\"windows\""),
-    ];
-    for (right, wrong) in mistakes {
-        assert!(text.contains(right), "{right}");
-        world.publish_text(&text.replace(right, wrong), &world.keys);
-        let error = world.letter(RUNNING).ask_now().await.expect_err(wrong);
-        let is_named = matches!(
-            error,
-            UpdateError::UnknownFormat(2) | UpdateError::Unreadable(_)
-        );
-        assert!(is_named, "{error:?}");
-    }
-
-    // A later Letter may add fields, and an editor on Windows other line ends,
-    // which must reach the disk and come back unchanged.
-    let more = text
-        .replace("\"format\": 1", "\"format\": 1, \"channel\": \"calm\"")
-        .replace('\n', "\r\n");
-    world.publish_text(&more, &world.keys);
     let letter = world.letter(RUNNING);
-    let answer = letter.ask_now().await.expect("an answer");
-    assert!(matches!(answer, Answer::Newer(_)));
-    assert!(letter.known().is_some());
-}
-
-#[tokio::test]
-async fn an_endless_description_is_cut_off() {
-    let world = World::new().await;
-    world.server.put(DESCRIPTION_FILE, Reply::Endless);
-    let error = world.letter(RUNNING).ask_now().await.expect_err("too much");
-    assert!(matches!(error, UpdateError::TooLarge { .. }), "{error:?}");
-}
-
-#[test]
-fn an_address_is_encrypted_and_holds_no_secret() {
-    let address: UpdateAddress = "https://example.com/letter".parse().expect("an address");
-    assert_eq!(address.to_string(), "https://example.com/letter/");
-    assert_eq!(address.host(), "example.com");
-    let refusals = [
-        ("http://example.com/letter/", InvalidAddress::NotEncrypted),
-        (
-            "file:///tmp/",
-            InvalidAddress::NotAnAddress("file:///tmp/".into()),
-        ),
-        ("https://me:word@example.com/", InvalidAddress::TooMuch),
-        ("https://example.com/?user=me", InvalidAddress::TooMuch),
-    ];
-    for (text, refusal) in refusals {
-        assert_eq!(text.parse::<UpdateAddress>(), Err(refusal));
-    }
+    world.server.put(LISTING, Reply::Endless);
+    let error = letter.ask_now().await.expect_err("too much");
+    let is_cut = matches!(error, UpdateError::Source(SourceError::TooLarge { .. }));
+    assert!(is_cut, "{error:?}");
+    world.server.put(
+        LISTING,
+        Reply::Content(b"<html>Sign in to the hotel".to_vec()),
+    );
+    let error = letter.ask_now().await.expect_err("no list");
+    let is_named = matches!(error, UpdateError::Source(SourceError::Unreadable(_)));
+    assert!(is_named, "{error:?}");
 }

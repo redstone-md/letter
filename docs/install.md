@@ -82,8 +82,12 @@ run](getting-started.md#dry-run) tries the rules on your real mail and only read
 
 ## Updating and removing
 
-Letter does not look for updates. Close it, then replace the programs or install the newer
-package. Copy its [folders](configuration.md) before, because an older Letter cannot read the data
+Letter looks once a day for a newer version and offers it at the lower edge of its window. On
+Windows after the setup, and on macOS, one button does the rest; elsewhere it brings the file and
+says what to do. [Updates](domains/updates.md) tells what GitHub sees and what is checked. By
+hand: close Letter, then replace the programs or install the newer package.
+
+Copy its [folders](configuration.md) before, because an older Letter cannot read the data
 of a newer one.
 
 To remove Letter, switch off its start with the computer in the settings, quit it, and delete the

@@ -1,10 +1,9 @@
 //! From a new key to a release that Letter accepts.
 
-use std::{collections::BTreeMap, fs, path::Path};
+use std::{fs, path::Path};
 
-use chrono::{DateTime, TimeDelta, Utc};
-use letter_release::{KeyFile, NewRelease, ReleaseError, ReleaseFolder};
-use letter_updates::{TrustedKeys, UpdateError, Version};
+use letter_release::{KeyFile, ReleaseError, ReleaseFolder};
+use letter_updates::{Checksum, TrustedKeys, UpdateError};
 use tempfile::TempDir;
 
 const PASSWORD: &str = "invented for this test";
@@ -14,7 +13,7 @@ fn password() -> Option<String> {
 }
 
 #[test]
-fn a_release_is_signed_checked_and_renewed() {
+fn a_release_is_signed_and_checked() {
     let home = TempDir::new().expect("a folder");
     let key = KeyFile::at(&home.path().join("release.key")).expect("a place");
     let public = key.create(password()).expect("a key");
@@ -25,51 +24,31 @@ fn a_release_is_signed_checked_and_renewed() {
     let wrong = key.unlock(Some("another".to_owned()));
     assert!(matches!(wrong, Err(ReleaseError::Key(_))));
 
-    let files = home.path().join("upload");
+    let files = home.path().join("release");
     fs::create_dir(&files).expect("a folder");
-    let windows = files.join("letter-1.2.0-windows-x86_64.zip");
-    fs::write(&windows, "for Windows").expect("a file");
-    fs::write(files.join("letter-1.2.0-linux-aarch64.tar.gz"), "for Linux").expect("a file");
-    fs::write(files.join("letter-1.1.0-linux-x86_64.tar.gz"), "old").expect("a file");
-
-    let start: DateTime<Utc> = "2027-03-01T09:00:00Z".parse().expect("a time");
-    let release = |version: &str| NewRelease {
-        version: Version::parse(version).expect("a version"),
-        notes: BTreeMap::from([("en".to_owned(), "Finds more.".to_owned())]),
-        published: start,
-        lifetime: TimeDelta::days(90),
-    };
+    let name = "letter-1.2.0-windows-x64.zip";
+    let write = |name: &str, content: &str| fs::write(files.join(name), content).expect("a file");
+    write(name, "for Windows");
+    write("SHA256SUMS", "");
     let folder = ReleaseFolder::new(&files);
     let signer = key.unlock(password()).expect("the key");
-    let none = folder.describe(release("3.0.0"), &signer);
-    assert!(matches!(none, Err(ReleaseError::NoFiles { .. })));
-    let checked = folder.describe(release("1.2.0"), &signer).expect("signed");
-    assert_eq!(
-        checked.files,
-        [
-            "letter-1.2.0-linux-aarch64.tar.gz",
-            "letter-1.2.0-windows-x86_64.zip"
-        ]
-    );
+    assert!(matches!(
+        folder.sign(&signer),
+        Err(ReleaseError::NoFiles(_))
+    ));
+    let (sum, _) = Checksum::of("for Windows".as_bytes()).expect("a checksum");
+    write("SHA256SUMS", &format!("{sum}  {name}\n"));
+    assert_eq!(folder.sign(&signer).expect("signed"), [name]);
 
     let keys = TrustedKeys::parse(&public).expect("the public key");
-    let later = start + TimeDelta::days(90);
-    let expired = folder.check(&keys, later).expect_err("too late");
-    assert!(matches!(
-        expired,
-        ReleaseError::Description(UpdateError::Expired { .. })
-    ));
-    folder
-        .renew(later, TimeDelta::days(30), &signer)
-        .expect("renewed");
-    assert_eq!(folder.check(&keys, later).expect("valid"), checked);
-
-    fs::write(&windows, "for Winters").expect("a change");
-    let changed = folder.check(&keys, later).expect_err("changed");
-    assert!(matches!(
-        changed,
-        ReleaseError::Description(UpdateError::Changed { .. })
-    ));
+    assert_eq!(folder.check(&keys).expect("valid"), [name]);
+    write(name, "for Winters");
+    for changed in [folder.check(&keys), folder.sign(&signer)] {
+        assert!(matches!(
+            changed,
+            Err(ReleaseError::Release(UpdateError::Changed { .. }))
+        ));
+    }
 }
 
 #[test]

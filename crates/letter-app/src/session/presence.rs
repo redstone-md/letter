@@ -41,8 +41,6 @@ pub enum PresenceLine {
     WasItHeard,
     /// "Keep watching for mail?", for those who never close the window.
     KeepWatching,
-    /// Once, and only when there is somebody to ask.
-    AskForUpdates,
 }
 
 impl Session {
@@ -79,11 +77,8 @@ impl Session {
         }
         // The first start asks enough already.
         let is_second_start = self.attention.closed_since.is_some();
-        if is_second_start && settings.keep_watching.is_none() {
-            return Some(PresenceLine::KeepWatching);
-        }
-        self.wants_word_on_updates()
-            .then_some(PresenceLine::AskForUpdates)
+        let is_open = is_second_start && settings.keep_watching.is_none();
+        is_open.then_some(PresenceLine::KeepWatching)
     }
 
     /// Whether the window may close now. The first time a question comes

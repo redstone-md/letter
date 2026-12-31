@@ -45,7 +45,7 @@ flowchart TD
 | `letter-language` | The languages of the interface: texts, plurals, numbers, dates, lists | [languages](interface-languages.md) |
 | `letter-import` | Accounts from Thunderbird and Mailspring | [accounts](domains/accounts.md) |
 | `letter-modules` | Modules, AI assistant, MCP client and server | [modules](domains/modules.md) |
-| `letter-updates` | Newer versions of Letter: signed descriptions, the daily question, the download | [updates](domains/updates.md) |
+| `letter-updates` | Newer versions of Letter: the daily question, the download, the installation | [updates](domains/updates.md) |
 | `letter-app` | Windows, views, own components, dependency wiring | below |
 
 ## Layers

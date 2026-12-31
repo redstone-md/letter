@@ -1,18 +1,12 @@
 //! The command line of `letter-release`.
 
-use std::{
-    collections::BTreeMap,
-    fs,
-    path::{Path, PathBuf},
-    process::ExitCode,
-};
+use std::{path::PathBuf, process::ExitCode};
 
-use chrono::{DateTime, DurationRound, TimeDelta, Utc};
-use clap::{Args, Parser, Subcommand};
-use letter_release::{Checked, KeyFile, NewRelease, ReleaseError, ReleaseFolder};
-use letter_updates::{TrustedKeys, Version};
+use clap::{Parser, Subcommand};
+use letter_release::{KeyFile, ReleaseError, ReleaseFolder};
+use letter_updates::TrustedKeys;
 
-/// Describes and signs a release of Letter. Uploads nothing.
+/// Signs a release of Letter. Uploads nothing.
 #[derive(Parser)]
 #[command(name = "letter-release", version)]
 struct Cli {
@@ -28,22 +22,16 @@ enum Act {
         #[arg(long, env = "LETTER_RELEASE_KEY")]
         key: PathBuf,
     },
-    /// Describes and signs the files of a version.
-    Describe {
-        #[command(flatten)]
-        signing: Signing,
+    /// Checks the files of a release against SHA256SUMS and signs that.
+    Sign {
+        /// The private key.
+        #[arg(long, env = "LETTER_RELEASE_KEY")]
+        key: PathBuf,
+        /// Holds all files of the release.
         #[arg(long)]
-        version: Version,
-        /// Plain text that Letter shows, by language: en=notes.en.txt
-        #[arg(long)]
-        notes: Vec<String>,
+        folder: PathBuf,
     },
-    /// Signs an unchanged release for another time.
-    Renew {
-        #[command(flatten)]
-        signing: Signing,
-    },
-    /// Reads a release as Letter will read it.
+    /// Reads a signed release as Letter will read it.
     Check {
         /// The public key, or several with commas between them.
         #[arg(long, env = "LETTER_UPDATE_KEYS")]
@@ -51,19 +39,6 @@ enum Act {
         #[arg(long)]
         folder: PathBuf,
     },
-}
-
-#[derive(Args)]
-struct Signing {
-    /// The private key.
-    #[arg(long, env = "LETTER_RELEASE_KEY")]
-    key: PathBuf,
-    /// Holds the files called letter-<version>-<system>-<architecture>.<ending>.
-    #[arg(long)]
-    folder: PathBuf,
-    /// Letter refuses the description after so many days.
-    #[arg(long, default_value_t = 90, value_parser = clap::value_parser!(i64).range(1..=365))]
-    days: i64,
 }
 
 fn main() -> ExitCode {
@@ -77,63 +52,25 @@ fn main() -> ExitCode {
 }
 
 fn run(act: Act) -> Result<(), ReleaseError> {
-    let now = whole_second(Utc::now());
-    let checked = match act {
+    let files = match act {
         Act::NewKey { key } => {
             let public = KeyFile::at(&key)?.create(None)?;
             println!("Private key: {}", key.display());
             println!("Public key, for LETTER_UPDATE_KEYS: {public}");
             return Ok(());
         }
-        Act::Describe {
-            signing,
-            version,
-            notes,
-        } => {
-            let release = NewRelease {
-                version,
-                notes: notes
-                    .iter()
-                    .map(|notes| read_notes(notes))
-                    .collect::<Result<BTreeMap<_, _>, _>>()?,
-                published: now,
-                lifetime: TimeDelta::days(signing.days),
-            };
-            let signer = KeyFile::at(&signing.key)?.unlock(None)?;
-            ReleaseFolder::new(signing.folder).describe(release, &signer)?
-        }
-        Act::Renew { signing } => {
-            let signer = KeyFile::at(&signing.key)?.unlock(None)?;
-            ReleaseFolder::new(signing.folder).renew(now, TimeDelta::days(signing.days), &signer)?
+        Act::Sign { key, folder } => {
+            let signer = KeyFile::at(&key)?.unlock(None)?;
+            ReleaseFolder::new(folder).sign(&signer)?
         }
         Act::Check {
             public_keys,
             folder,
-        } => ReleaseFolder::new(folder).check(&TrustedKeys::parse(&public_keys)?, now)?,
+        } => ReleaseFolder::new(folder).check(&TrustedKeys::parse(&public_keys)?)?,
     };
-    report(&checked);
-    Ok(())
-}
-
-fn report(checked: &Checked) {
-    println!("Letter {} is signed and complete:", checked.version);
-    for file in &checked.files {
+    println!("Signed and complete:");
+    for file in &files {
         println!("  {file}");
     }
-}
-
-fn read_notes(text: &str) -> Result<(String, String), ReleaseError> {
-    let (language, path) = text
-        .split_once('=')
-        .filter(|(language, path)| !language.is_empty() && !path.is_empty())
-        .ok_or_else(|| ReleaseError::Notes(text.to_owned()))?;
-    let notes = fs::read_to_string(path).map_err(|source| ReleaseError::File {
-        path: Path::new(path).to_path_buf(),
-        source,
-    })?;
-    Ok((language.to_owned(), notes.trim().to_owned()))
-}
-
-fn whole_second(now: DateTime<Utc>) -> DateTime<Utc> {
-    now.duration_trunc(TimeDelta::seconds(1)).unwrap_or(now)
+    Ok(())
 }

@@ -70,7 +70,7 @@ fn settle_board(session: &Entity<Session>, cx: &mut VisualTestContext) {
 }
 
 /// Waits for what the threads of a slow computer still bring.
-fn wait_for(
+pub(crate) fn wait_for(
     session: &Entity<Session>,
     cx: &mut VisualTestContext,
     is_there: impl Fn(&Session) -> bool,

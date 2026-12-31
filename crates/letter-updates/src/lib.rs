@@ -1,31 +1,32 @@
-//! Finds out whether there is a newer Letter and brings its file.
+//! Finds out whether there is a newer Letter, brings its file and puts it in
+//! place.
 //!
-//! Nothing here is believed because of where it came from. A server only holds
-//! files: the description of the newest version must carry a signature of a key
-//! that was built into the program, and the file must be the one it names.
+//! Releases lie on GitHub. A file counts when the list of releases and the
+//! checksums of the release agree on it. A Letter that was built with a key
+//! also wants the signature of that key.
 //!
-//! [`Updates`] is the whole interface. It never installs anything.
+//! [`Updates`] finds and brings, [`install`] hands over.
 
 mod application;
 mod domain;
 mod infrastructure;
 
 pub use application::{
-    ports::{Body, Clock, SourceError, UpdateSource},
-    updates::{Answer, CompleteFile, Setup, Updates},
+    ports::{Body, Clock, Listing, ReleaseSource, SourceError},
+    updates::{Answer, Arrived, CompleteFile, Known, Setup, Updates},
 };
 pub use domain::{
     checksum::{Checksum, Hasher},
-    description::{DESCRIPTION_FILE, Description, SIGNATURE_FILE},
     error::UpdateError,
+    installation::Installation,
     offer::Offer,
-    package::Package,
-    platform::Platform,
-    signature::{SignedDescription, TrustedKeys},
+    release::{Release, ReleaseFile},
+    signature::TrustedKeys,
+    sums::{SUMS_FILE, SUMS_SIGNATURE_FILE, Sums},
 };
 pub use infrastructure::{
-    address::{InvalidAddress, UpdateAddress},
-    http_source::HttpSource,
+    github::{GitHub, InvalidRepository, Repository},
+    installing::{Handover, install},
     system_clock::SystemClock,
 };
 pub use semver::Version;

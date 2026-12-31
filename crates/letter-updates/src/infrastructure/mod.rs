@@ -1,3 +1,3 @@
-pub mod address;
-pub mod http_source;
+pub mod github;
+pub mod installing;
 pub mod system_clock;

@@ -1,6 +1,6 @@
 [package]
 name = "letter-release"
-description = "Describes and signs a release of Letter"
+description = "Signs a release of Letter"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,7 +11,6 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-chrono.workspace = true
 clap.workspace = true
 letter-updates.workspace = true
 minisign.workspace = true

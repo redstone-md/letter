@@ -16,7 +16,6 @@ pub mod row;
 pub mod sending;
 mod start_date;
 mod times;
-pub mod updates;
 
 pub use deciding::how_letter_decides;
 pub use page::SettingsPage;

@@ -15,12 +15,10 @@ async fn offer(letter: &Updates) -> Offer {
 #[tokio::test]
 async fn brings_the_file_and_forgets_it_after_the_installation() {
     let world = World::new().await;
-    let release = Release::default();
-    world.publish(&release);
+    let release = Release::new("1.10.0");
+    world.publish(std::slice::from_ref(&release));
     let letter = world.letter(RUNNING);
     let offer = offer(&letter).await;
-    assert_eq!(offer.notes("ru-RU"), Some("Находит больше."));
-    assert_eq!(offer.notes("cs"), Some("Finds more."));
     assert_eq!(letter.ready().await.expect("no error"), None);
 
     let mut progress = Vec::new();
@@ -53,8 +51,8 @@ async fn brings_the_file_and_forgets_it_after_the_installation() {
 #[tokio::test]
 async fn a_file_that_was_changed_or_cut_is_never_handed_over() {
     let world = World::new().await;
-    let release = Release::default();
-    world.publish(&release);
+    let release = Release::new("1.10.0");
+    world.publish(std::slice::from_ref(&release));
     let letter = world.letter(RUNNING);
     let offer = offer(&letter).await;
 
@@ -62,12 +60,14 @@ async fn a_file_that_was_changed_or_cut_is_never_handed_over() {
     other[70_000] ^= 1;
     let short = release.content()[..70_000].to_vec();
     for reply in [Reply::Content(other), Reply::Endless] {
-        world.server.put(&release.file(), reply);
+        world.server.put(&release.path(&release.file()), reply);
         let error = letter.fetch(&offer, |_| ()).await.expect_err("a change");
         assert!(matches!(error, UpdateError::Changed { .. }), "{error:?}");
         assert_eq!(world.files(), Vec::<String>::new());
     }
-    world.server.put(&release.file(), Reply::Content(short));
+    world
+        .server
+        .put(&release.path(&release.file()), Reply::Content(short));
     let error = letter.fetch(&offer, |_| ()).await.expect_err("a piece");
     let is_cut = matches!(
         error,
@@ -84,7 +84,7 @@ async fn a_file_that_was_changed_or_cut_is_never_handed_over() {
 #[tokio::test]
 async fn a_file_that_was_changed_on_the_disk_is_not_ready() {
     let world = World::new().await;
-    world.publish(&Release::default());
+    world.publish(&[Release::new("1.10.0")]);
     let letter = world.letter(RUNNING);
     let file = letter
         .fetch(&offer(&letter).await, |_| ())
@@ -99,42 +99,43 @@ async fn a_file_that_was_changed_on_the_disk_is_not_ready() {
 #[tokio::test]
 async fn an_offer_that_was_overtaken_is_not_fetched() {
     let world = World::new().await;
-    world.publish(&Release::default());
+    world.publish(&[Release::new("1.10.0")]);
     let letter = world.letter(RUNNING);
     let first = offer(&letter).await;
-    world.publish(&Release {
-        version: "1.11.0",
-        ..Release::default()
-    });
+    world.publish(&[Release::new("1.11.0")]);
     offer(&letter).await;
     let error = letter.fetch(&first, |_| ()).await.expect_err("too old");
     assert!(matches!(error, UpdateError::Older { .. }), "{error:?}");
 }
 
 #[tokio::test]
-async fn follows_the_server_to_its_store_but_never_without_encryption() {
+async fn follows_the_server_to_its_store_and_nowhere_else() {
     let world = World::new().await;
-    let release = Release::default();
-    world.publish(&release);
+    let release = Release::new("1.10.0");
+    world.publish(std::slice::from_ref(&release));
     let letter = world.letter(RUNNING);
     let offer = offer(&letter).await;
 
-    let file = release.file();
+    let file = release.path(&release.file());
     let to = |url: &str| Reply::Redirect(url.to_owned());
-    world.server.put(&file, to("http://192.0.2.1/letter.zip"));
-    let error = letter
-        .fetch(&offer, |_| ())
-        .await
-        .expect_err("no encryption");
-    let is_refused = matches!(&error, UpdateError::Source(SourceError::Broken(reason))
-        if reason.contains("without encryption"));
-    assert!(is_refused, "{error:?}");
+    for elsewhere in [
+        "http://github.com/letter.zip",
+        "https://192.0.2.1/letter.zip",
+    ] {
+        world.server.put(&file, to(elsewhere));
+        let error = letter.fetch(&offer, |_| ()).await.expect_err(elsewhere);
+        let is_refused = matches!(&error, UpdateError::Source(SourceError::Broken(reason))
+            if reason.contains("not one of GitHub"));
+        assert!(is_refused, "{error:?}");
+    }
 
-    world.server.put(&file, to(&format!("/releases/{file}")));
+    world.server.put(&file, to(&file));
     let error = letter.fetch(&offer, |_| ()).await.expect_err("a circle");
     assert!(error.to_string().contains("too often"), "{error}");
 
-    world.server.put("store", Reply::Content(release.content()));
-    world.server.put(&file, to("/releases/store"));
+    world
+        .server
+        .put("/store", Reply::Content(release.content()));
+    world.server.put(&file, to("/store"));
     letter.fetch(&offer, |_| ()).await.expect("the file");
 }

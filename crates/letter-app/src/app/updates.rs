@@ -1,46 +1,56 @@
-//! Whom this Letter may ask for a newer version of itself.
+//! Whom this Letter asks for a newer version of itself.
 
-use std::sync::Arc;
+use std::{env, sync::Arc};
 
 use letter_core::AppPaths;
-use letter_settings::Settings;
 use letter_updates::{
-    HttpSource, Platform, Setup, SystemClock, TrustedKeys, UpdateAddress, Updates, Version,
+    Arrived, GitHub, Installation, Repository, Setup, SystemClock, TrustedKeys, Updates, Version,
 };
 
-/// Exists only when the program was built with a key and somebody named an
-/// address. Without either nobody is asked, and nothing speaks of updates.
+/// The page of the source text, which also holds the releases.
+const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
+/// For tests: a server on this computer that speaks like GitHub, as in
+/// `http://127.0.0.1:8000/owner/name`. No other address is taken.
+const TEST_SERVER: &str = "LETTER_UPDATE_SERVER";
+
 pub struct Updater {
-    pub address: UpdateAddress,
+    pub repository: Repository,
     pub updates: Arc<Updates>,
+    /// This is the first start of a new version.
+    pub arrived: Option<Arrived>,
 }
 
 impl Updater {
-    pub fn of(paths: &AppPaths, settings: &Settings) -> Option<Self> {
-        let address = settings.updates.address.as_deref()?;
-        let updater = Self::build(paths, address);
-        updater.unwrap_or_else(|error| {
-            tracing::error!(%error, "nobody is asked for updates");
-            None
-        })
+    pub fn new(paths: &AppPaths) -> Option<Self> {
+        Self::asking(&repository(), paths)
+            .inspect_err(|error| tracing::error!(%error, "nobody is asked for updates"))
+            .ok()
     }
 
-    fn build(paths: &AppPaths, address: &str) -> anyhow::Result<Option<Self>> {
-        let Some(keys) = TrustedKeys::built_in()? else {
-            return Ok(None);
-        };
-        let address: UpdateAddress = address.parse()?;
+    fn asking(repository: &str, paths: &AppPaths) -> anyhow::Result<Self> {
+        let repository: Repository = repository.parse()?;
         let updates = Updates::new(Setup {
-            source: Arc::new(HttpSource::new(address.clone())?),
+            source: Arc::new(GitHub::new(repository.clone())?),
             clock: Arc::new(SystemClock),
-            keys,
+            keys: TrustedKeys::built_in()?,
             running: Version::parse(env!("CARGO_PKG_VERSION"))?,
-            platform: Platform::current(),
+            installation: Installation::current(),
             folder: paths.updates_dir(),
         });
-        Ok(Some(Self {
-            address,
+        let arrived = updates.note_start().unwrap_or_else(|error| {
+            tracing::warn!(%error, "nobody knows which version ran before");
+            None
+        });
+        Ok(Self {
+            repository,
             updates: Arc::new(updates),
-        }))
+            arrived,
+        })
     }
+}
+
+fn repository() -> String {
+    let server = env::var(TEST_SERVER).ok();
+    let server = server.filter(|server| server.starts_with("http://127.0.0.1:"));
+    server.unwrap_or_else(|| REPOSITORY.to_owned())
 }

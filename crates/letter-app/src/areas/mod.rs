@@ -17,7 +17,7 @@ use crate::{
     command::{self, Command},
     journal, mail,
     session::{Page, Session},
-    settings,
+    settings, updates,
     workspace::Workspace,
 };
 
@@ -110,7 +110,7 @@ pub const ALL: [&dyn Area; 12] = [
     &settings::sending::SendingArea,
     &settings::programs::ProgramsArea,
     &settings::data::DataArea,
-    &settings::updates::UpdatesArea,
+    &updates::UpdatesArea,
     &command::CommandArea,
 ];
 

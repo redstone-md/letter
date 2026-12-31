@@ -40,6 +40,13 @@ impl Running {
             .map(|(account, halt)| (held.len(), *account, *halt))
     }
 
+    /// Whether a server is being told of something right now. What is paused or
+    /// waits for a server goes on after the next start.
+    pub fn is_going_on(&self) -> bool {
+        let mut jobs = self.jobs.iter();
+        jobs.any(|running| !running.job.is_paused && self.halt_of(running).is_none())
+    }
+
     /// The mailbox that a job waits for. None as long as another one goes on.
     pub fn halt_of<'a>(&self, running: &'a RunningJob) -> Option<(&'a AccountId, Halt)> {
         let halts = running.left.iter().map(|account| self.halts.get(account));

@@ -19,6 +19,10 @@ use tokio::net::TcpListener;
 #[derive(Clone)]
 pub enum Reply {
     Content(Vec<u8>),
+    /// A list of releases, or 304 for whoever knows its mark.
+    Marked(Vec<u8>, String),
+    /// Status, and one more header.
+    Refusal(u16, &'static str, String),
     /// The same piece without an end.
     Endless,
     Redirect(String),
@@ -46,12 +50,12 @@ impl Server {
         tokio::spawn(listen(listener, desk.clone()));
         Self {
             desk,
-            address: format!("http://127.0.0.1:{port}/releases"),
+            address: format!("http://127.0.0.1:{port}/owner/letter"),
         }
     }
 
-    pub fn put(&self, name: &str, reply: Reply) {
-        let path = format!("/releases/{name}");
+    pub fn put(&self, path: &str, reply: Reply) {
+        let path = path.to_owned();
         self.desk
             .replies
             .lock()
@@ -107,6 +111,22 @@ fn answer(desk: &Desk, request: &Request<Incoming>) -> Response<BoxBody<Bytes, I
             .status(StatusCode::NOT_FOUND)
             .body(full(b"nothing here".to_vec())),
         Some(Reply::Content(content)) => builder.body(full(content)),
+        Some(Reply::Marked(content, mark)) => {
+            let known = request.headers().get(header::IF_NONE_MATCH);
+            let is_known = known.is_some_and(|it| it.as_bytes() == mark.as_bytes());
+            let builder = builder.header(header::ETAG, mark);
+            if is_known {
+                builder
+                    .status(StatusCode::NOT_MODIFIED)
+                    .body(full(Vec::new()))
+            } else {
+                builder.body(full(content))
+            }
+        }
+        Some(Reply::Refusal(status, name, value)) => builder
+            .status(status)
+            .header(name, value)
+            .body(full(Vec::new())),
         Some(Reply::Redirect(to)) => builder
             .status(StatusCode::FOUND)
             .header(header::LOCATION, to)

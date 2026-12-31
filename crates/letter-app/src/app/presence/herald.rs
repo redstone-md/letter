@@ -163,6 +163,7 @@ impl Herald {
         self.follow_clock(now);
         self.tell_unexamined(cx).await;
         self.tell_troubles(cx).await;
+        self.tell_newer(cx).await;
         let (glance, words) = self.glance(now, cx);
         self.recent.retain(|at| now - *at < TimeDelta::hours(1));
         let (recent, last_bundle) = (self.recent.clone(), self.last_bundle);

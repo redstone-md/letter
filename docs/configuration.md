@@ -65,8 +65,7 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `start.first-look` | not set | The day on which the first look took the place of Now; set with the first mailbox, removed by its buttons |
 | `notifications.is-checked` | `false` | You answered whether you saw and heard an alert |
 | `sending.undo-seconds` | `10` | How long a letter waits after "Send", `0` for not at all |
-| `updates.address` | not set | The `https` folder that holds the [releases](domains/updates.md). Not set: nobody is asked |
-| `updates.daily` | not set | Whether Letter asks that address once a day for a new version. Nobody is asked until you answered |
+| `updates.daily` | `true` | Asks GitHub once a day for a [new version](domains/updates.md) |
 | `sign-in.microsoft-client-id` | `""` | [Client ID](domains/accounts.md#registering-letter) for Microsoft; empty uses the built-in one |
 | `sign-in.google-client-id`, `sign-in.google-client-secret` | `""` | The same for Google |
 | `data.copy-folder` | not set | Folder that gets [a copy of everything](domains/transfer.md#the-daily-copy-into-a-folder) once a day |
@@ -139,8 +138,9 @@ it and restart Letter. A broken theme is reported and skipped.
 |---|---|---|
 | `LETTER_HOME` | not set | Keeps configuration and data under this directory, for portable use. Such a Letter does not start with the computer |
 | `LETTER_LOG` | `warn` | Log filter, for example `letter_app=debug`. Logs go to stderr; `letter.exe` writes them to `letter.log` in the data folder. What is sent to servers is never logged, because passwords are in it |
+| `LETTER_UPDATE_SERVER` | not set | For tests: a [server on this computer](domains/updates.md#trying-it) in place of GitHub |
 
 While building, `LETTER_MICROSOFT_CLIENT_ID`, `LETTER_GOOGLE_CLIENT_ID` and
 `LETTER_GOOGLE_CLIENT_SECRET` set the built-in ones, and `LETTER_UPDATE_KEYS` the public keys of
-[releases](domains/updates.md#making-a-release). `letter-release` takes the place of the private key from
+[releases](domains/updates.md#signing-when-there-is-a-key). `letter-release` takes the place of the private key from
 `LETTER_RELEASE_KEY`.

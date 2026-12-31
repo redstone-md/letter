@@ -69,7 +69,7 @@ An import only adds. The same file adds nothing a second time.
 - **Accounts** that are here keep servers and sign-in. New ones need a sign-in and come as
   they stand in the file.
 - **Settings** are taken over if the user wants that. The folder for
-  copies and the [address for updates](updates.md) with its consent belong to one computer.
+  copies and the daily question for [updates](updates.md) belong to one computer.
 - **Trust** changes only with a consent of its own, and `ImportPreview::access` names each
   piece of it: programs and modules that read mail, senders whose pictures are shown, another
   registration for signing in, own addresses, forwarders and a signature for an account that

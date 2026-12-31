@@ -85,7 +85,11 @@ impl Desk {
                 return cx.update(|cx| cx.quit());
             }
         }
+        let mut successor = None;
         while let Some(wish) = wished.next().await {
+            if let Wish::StartAgain(program) = &wish {
+                successor = Some(program.clone());
+            }
             match wish {
                 Wish::Open(target) => self.open(target, cx).await,
                 Wish::CheckMail => {
@@ -101,7 +105,9 @@ impl Desk {
                         tray.show(self.state.clone());
                     }
                 }
-                Wish::Quit => {
+                // Who gives letters up afterwards says only `Quit`, and still
+                // wants the newer Letter.
+                Wish::Quit | Wish::StartAgain(_) => {
                     let saving = cx.update(|cx| {
                         self.session
                             .update(cx, |session, cx| session.save_before_end(cx))
@@ -118,7 +124,13 @@ impl Desk {
         // first.
         drop(wished);
         drop(tray);
-        cx.update(|cx| cx.quit());
+        cx.update(|cx| match successor {
+            Some(program) => {
+                cx.set_restart_path(program);
+                cx.restart();
+            }
+            None => cx.quit(),
+        });
     }
 
     /// Waits for the window, so that the next wish finds it instead of opening

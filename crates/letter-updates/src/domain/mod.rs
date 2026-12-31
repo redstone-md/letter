@@ -1,7 +1,7 @@
 pub mod checksum;
-pub mod description;
 pub mod error;
+pub mod installation;
 pub mod offer;
-pub mod package;
-pub mod platform;
+pub mod release;
 pub mod signature;
+pub mod sums;

@@ -98,7 +98,7 @@ sudo apt install ./letter-0.0.1-linux-x64.deb
 - Windows и macOS предупреждают, потому что программы не подписаны: подпись стоит денег каждый год. На [странице выпуска](https://github.com/redstone-md/letter/releases/tag/v0.0.1) лежит `SHA256SUMS` для проверки скачанного файла.
 - Letter не запускается или окно пустое? Подробности для каждой системы есть в разделе [Installing](docs/install.md) (на английском).
 - Для входа в Outlook нужен [собственный идентификатор клиента](docs/domains/accounts.md#registering-letter) от Microsoft.
-- Автоматического обновления нет.
+- Версия 0.0.1 сама не обновляется. Следующие раз в день ищут [новую версию](docs/domains/updates.md) и предлагают её.
 
 ## Возможности
 
@@ -245,7 +245,7 @@ crates/
 ├── letter-import/    # Thunderbird и Mailspring
 ├── letter-settings/  # настройки и темы
 ├── letter-language/  # языки интерфейса
-├── letter-updates/   # новые версии с подписью
+├── letter-updates/   # новые версии: поиск, проверка, установка
 └── letter-core/      # пути и файлы
 examples/modules/     # модуль, который можно скопировать
 packaging/            # пакеты для всех систем и их проверка

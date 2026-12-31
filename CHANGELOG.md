@@ -4,6 +4,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Letter looks for a new version on GitHub once a day and offers it in a line at the lower edge of
+  the window, with what is new. "Later" is quiet for three days. The settings show when it looked
+  last and switch it off.
+- One button brings the file, which is checked against two checksums, and puts it in place: with the
+  setup on Windows and in `Letter.app`. For the other packages Letter opens or shows the file and
+  says what to do. It never ends for an update while a letter goes out.
+
+### Changed
+
+- `updates.daily` is on unless you switched it off, and `updates.address` is gone. Nothing asks for
+  consent on the page Now any more.
+
 ## [0.0.1] - 2026-12-30
 
 The first release: an early version for people who want to try Letter. The programs have no

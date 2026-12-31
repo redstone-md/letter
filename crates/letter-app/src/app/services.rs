@@ -52,6 +52,7 @@ pub struct Services {
     pub dispatch: Arc<Dispatch>,
     /// Copies of everything that no server has.
     pub backup: Arc<Backup>,
+    /// `None` in the demo, which asks nobody.
     pub updates: Option<Updater>,
     /// Texts the user writes again and again.
     pub replies: Arc<ReplyBook>,
@@ -213,7 +214,9 @@ impl Services {
             replies.clone(),
             paths.clone(),
         );
-        let updates = is_online.then(|| Updater::of(&paths, settings)).flatten();
+        // Tests ask nobody.
+        let has_updates = is_online && !cfg!(test);
+        let updates = has_updates.then(|| Updater::new(&paths)).flatten();
         Ok(Self {
             runtime,
             settings_file: TomlFile::new(paths.settings_file()),

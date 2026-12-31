@@ -1,9 +1,8 @@
 use std::fmt;
 
 use minisign_verify::{PublicKey, Signature};
-use serde::{Deserialize, Serialize};
 
-use super::{description::Description, error::UpdateError};
+use super::error::UpdateError;
 
 /// The public keys that Letter was built with, see `docs/domains/updates.md`.
 const BUILT_IN: Option<&str> = option_env!("LETTER_UPDATE_KEYS");
@@ -14,8 +13,8 @@ const BUILT_IN: Option<&str> = option_env!("LETTER_UPDATE_KEYS");
 pub struct TrustedKeys(Vec<PublicKey>);
 
 impl TrustedKeys {
-    /// `None` when Letter was built without a key. Such a program cannot check
-    /// a release and must not offer to look for one.
+    /// `None` when Letter was built without a key. Such a program believes what
+    /// GitHub serves.
     pub fn built_in() -> Result<Option<Self>, UpdateError> {
         BUILT_IN
             .filter(|keys| !keys.trim().is_empty())
@@ -38,40 +37,17 @@ impl TrustedKeys {
         }
         Ok(Self(keys))
     }
+
+    pub fn verify(&self, text: &str, signature: &str) -> Result<(), UpdateError> {
+        let signature = Signature::decode(signature).map_err(|_| UpdateError::NotSigned)?;
+        let mut keys = self.0.iter();
+        let is_signed = keys.any(|key| key.verify(text.as_bytes(), &signature, false).is_ok());
+        is_signed.then_some(()).ok_or(UpdateError::NotSigned)
+    }
 }
 
 impl fmt::Debug for TrustedKeys {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(formatter, "TrustedKeys({})", self.0.len())
-    }
-}
-
-/// A description as it came, with its signature. It is kept in this form, so
-/// what lies on the disk is checked again each time it is used.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct SignedDescription {
-    text: String,
-    signature: String,
-}
-
-impl SignedDescription {
-    pub fn new(text: impl Into<String>, signature: impl Into<String>) -> Self {
-        Self {
-            text: text.into(),
-            signature: signature.into(),
-        }
-    }
-
-    /// The only way to a description: nothing is read before it is proved.
-    pub fn open(&self, keys: &TrustedKeys) -> Result<Description, UpdateError> {
-        let signature = Signature::decode(&self.signature).map_err(|_| UpdateError::NotSigned)?;
-        let is_signed = keys
-            .0
-            .iter()
-            .any(|key| key.verify(self.text.as_bytes(), &signature, false).is_ok());
-        if !is_signed {
-            return Err(UpdateError::NotSigned);
-        }
-        Description::read(&self.text)
     }
 }

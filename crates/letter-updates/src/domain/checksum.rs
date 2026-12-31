@@ -12,6 +12,12 @@ use sha2::{Digest, Sha256};
 pub struct Checksum(String);
 
 impl Checksum {
+    pub fn of_text(text: &str) -> Self {
+        let mut hasher = Hasher::default();
+        hasher.update(text.as_bytes());
+        hasher.finish()
+    }
+
     /// Reads to the end, and says how much that was.
     pub fn of(mut reader: impl Read) -> io::Result<(Self, u64)> {
         let mut hasher = Hasher::default();
