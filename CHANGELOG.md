@@ -14,6 +14,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A code with two or more letters in front is copied whole ("KX-90417"), except for labels such as
   "FB-", "PIN-" and "Code-", which are left out. Codes of meetings, exams and classes are no longer
   offered when they end in minutes.
+- Codes of a course, a service or a parking zone are no longer offered ("Zone code is 610512").
+
+### Known limits
+
+- In a blind test on 373 new invented mails in 38 languages Letter found 139 of 168 codes; 0.0.3 finds
+  103 of them. It offered three wrong codes in 205 mails without one, of a course, a service and a
+  parking zone; all three are repaired since. A number typed after signing in, such as that of a poll,
+  may still be taken for a code.
 
 ## [0.0.3] - 2026-12-31
 

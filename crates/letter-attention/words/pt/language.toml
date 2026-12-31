@@ -100,6 +100,7 @@ other = [
   "associado", "apólice", "certificado", "fatura", "agência", "balcão", "indicação", "referência",
   "imposto", "bilhete", "cep", "wifi", "matrícula", "portão",
   "(de|do|dos|o|seu|teu|código) (pedido|pedidos)", "recolha", "levantamento", "suíte", "suite",
+  "curso", "serviço",
 ]
 pickup = [
   "ponto de recolha", "recolha", "cacifo*", "levantar a encomenda", "retirar o pedido", "retirada",

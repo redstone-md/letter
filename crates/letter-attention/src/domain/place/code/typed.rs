@@ -10,7 +10,7 @@ use super::{
     around::{Around, is_ornament},
     beside::{ENTER, PASSWORD, is_like_a_voucher, letters},
     doubt::{end_of_doubt, end_of_subject, sentence},
-    elsewhere::{is_example, is_for_something_else},
+    elsewhere::{is_example, is_for_something_else, is_of_a_user},
     is_year, whole_words,
     written::stands_alone,
 };
@@ -105,6 +105,7 @@ fn is_code(text: &Text<'_>, at: &Range<usize>) -> bool {
         subject,
         near(at.end + within(behind, BEHIND).len()),
     ) && !is_for_something_else(text, at, &asking, near(end_of_doubt(text, at)))
+        && !is_of_a_user(text, at)
 }
 
 /// The sentences that ask to type the number.

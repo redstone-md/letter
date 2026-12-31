@@ -105,6 +105,7 @@ other = [
   "rechnung*", "warencode*", "warennummer*", "lieferung*", "storn*", "tracking*", "empfehlung*",
   "wlan*", "wifi", "ticket*", "voucher*", "vorwahl*", "eintritt*", "sitzplatz*", "haustür*",
   "qr-code*", "abhol*", "bankleitzahl*", "bankcode*", "suite",
+  "kurses", "zonen*",
 ]
 pickup = ["packstation*", "abhol*", "paket*", "päckchen", "sendung*"]
 till = ["kasse*", "rezeption", "empfang vorzeigen"]

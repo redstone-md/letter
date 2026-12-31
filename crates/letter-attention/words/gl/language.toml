@@ -92,6 +92,7 @@ other = [
   "socia", "certificado", "factura", "abonado", "sucursal", "referencia", "oferta", "imposto",
   "fiscal", "erros", "matrícula", "wifi", "(de|do|dos|o|seu|teu|código) (pedido|pedidos)",
   "recollida", "suite",
+  "curso", "servizo",
 ]
 pickup = [
   "punto de recollida", "recollida", "recoller", "recollelo", "recollela", "consigna", "taquilla",

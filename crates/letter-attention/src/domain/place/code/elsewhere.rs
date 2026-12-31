@@ -7,6 +7,7 @@ use std::ops::Range;
 use super::{
     around::Around,
     doubt::{end_of_subject, sentence},
+    life,
     sentences::sentences,
     speakers::Speakers,
 };
@@ -19,7 +20,10 @@ use crate::domain::{
 const BESIDE: usize = 60;
 /// So far from a weekday stand the figures of its date.
 const DATE: usize = 25;
-
+/// So much of the next sentence tells that a number is a user's.
+const NEXT: usize = 160;
+/// So far before a number stands what it was asked for: "You want a new password".
+const BEFORE: usize = 240;
 /// In so many places a number is looked at, so that a hostile mail costs no time.
 const PLACES: usize = 10;
 
@@ -69,6 +73,38 @@ pub(super) fn is_for_something_else(
     })
 }
 
+/// So many figures in a row are the number of a customer or a device rather than a
+/// code, when no word calls them one and no password is chosen anew.
+const LONG: usize = 8;
+
+/// "Enter 40718835 on the login page. Your password arrives in a separate letter":
+/// the name of a user. A code that ends in minutes is none.
+pub(super) fn is_of_a_user(text: &Text<'_>, at: &Range<usize>) -> bool {
+    let whole = text.as_str();
+    let next = next_sentence(text, sentence(whole, at).end, NEXT);
+    let number = &whole[at.clone()];
+    let is_long = number.len() >= LONG && number.bytes().all(|sign| sign.is_ascii_digit());
+    let from = whole.floor_char_boundary(at.start.saturating_sub(BEFORE));
+    let near = text.part(from..next.end());
+    let renews = || {
+        let subject = text.part(0..end_of_subject(whole));
+        [subject, near].into_iter().any(|part| {
+            let speakers = Speakers::asking(part);
+            speakers.name(List::Password, part) && speakers.name(List::Renew, part)
+        })
+    };
+    ((is_long && !renews()) || asks_for_a_password(Speakers::asking(next), next))
+        && !life::ends_within_the_hour(text, at.clone())
+}
+
+/// The sentence that begins behind a place, up to so many bytes.
+fn next_sentence<'t>(text: &'t Text<'_>, end: usize, reach: usize) -> Part<'t> {
+    let whole = text.as_str();
+    let behind = whole[end..].trim_start_matches(|sign| !is_word(sign));
+    let from = whole.len() - behind.len();
+    sentences(text.part(from..from + within(behind, reach).len()))[0]
+}
+
 /// Whether a user types the number at a place again and again, or finds something
 /// by it.
 pub(super) fn is_known(text: &Text<'_>, at: &Range<usize>, asking: Part<'_>) -> bool {
@@ -91,9 +127,6 @@ fn waits_for_a_day(
     asking: Part<'_>,
 ) -> bool {
     let whole = text.as_str();
-    let behind = &whole[asking.end()..];
-    let next = whole.len() - behind.trim_start_matches(|sign| !is_word(sign)).len();
-    let next = text.part(next..next + within(&whole[next..], BESIDE).len());
     let is_day = |day: Range<usize>| {
         let from = whole.floor_char_boundary(day.start.saturating_sub(DATE));
         let until = whole.ceil_char_boundary((day.end + DATE).min(whole.len()));
@@ -109,7 +142,7 @@ fn waits_for_a_day(
         };
         !whole[from..until].contains(|sign: char| sign.is_ascii_digit())
     };
-    [asking, sentences(next)[0]]
+    [asking, next_sentence(text, asking.end(), BESIDE)]
         .into_iter()
         .any(|part| speakers.words_of(List::Weekday, part).any(is_day))
 }

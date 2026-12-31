@@ -128,3 +128,38 @@ fn only_a_headline_about_signing_in_leads_with_its_code() {
     assert_eq!(copied(headline).as_deref(), Some("482913"));
     assert_eq!(copied(ticket), None);
 }
+
+#[test]
+fn a_number_of_a_user_is_no_code() {
+    for text in [
+        "Your login details\nYour account is ready. To sign in, enter 407188 on the login page. Your password arrives in a separate letter.",
+        "Ihre Zugangsdaten\nIhr Konto ist bereit. Geben Sie 407188 auf der Anmeldeseite ein, um sich anzumelden. Ihr Passwort kommt mit der Post.",
+        "Your login details\nYour account is ready.\n\nTo sign in, enter 40718835 on the login page. You will use it every time.",
+    ] {
+        assert_eq!(copied(text), None, "{text}");
+    }
+    let renewed =
+        "New password\nTo choose a new password, copy the digits 58310729 to the open page.";
+    assert_eq!(copied(renewed).as_deref(), Some("58310729"));
+    let brief = "Sign in\nTo sign in to your account, enter 482913 on the page. It expires in 10 minutes. We never ask for your password.";
+    assert_eq!(copied(brief).as_deref(), Some("482913"));
+}
+
+#[test]
+fn a_registration_for_a_stay_brings_no_code_to_sign_in() {
+    let stay = "Your registration\nYour confirmation code: 730184\n\nWe look forward to welcoming you to our hotel.";
+    assert_eq!(copied(stay), None);
+}
+
+#[test]
+fn a_class_behind_a_verification_code_does_not_hide_it() {
+    let class =
+        "Your account\nYour verification code is 482913. Enter it to sign in to your class.";
+    assert_eq!(copied(class).as_deref(), Some("482913"));
+    for other in [
+        "Codi del curs\nCodi del curs: 270318",
+        "Parking\nZone code is 610512. Confirm the new plate in your account.",
+    ] {
+        assert_eq!(copied(other), None, "{other}");
+    }
+}

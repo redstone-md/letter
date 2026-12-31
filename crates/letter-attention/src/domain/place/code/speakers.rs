@@ -113,6 +113,14 @@ impl Speakers {
         words.filter(move |word| !is_app(part, word.end))
     }
 
+    /// Whether every word for something lasting is a class or a meeting. People have
+    /// accounts at schools, while a hotel or a locker shows another kind of code.
+    pub fn name_only_events(self, part: Part<'_>) -> bool {
+        let events: Vec<_> = part.words_of(List::Event, EVERY_LANGUAGE).collect();
+        let mut lasting = self.words_of(List::Lasting, part);
+        !self.name_a_place(part) && lasting.all(|word| events.contains(&word))
+    }
+
     /// "Somebody signed in with the code", "the code has expired".
     pub fn only_tell(self, sentence: Part<'_>) -> bool {
         TOLD.is_match_in(sentence, self.0)
