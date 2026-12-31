@@ -6,6 +6,7 @@ pub mod dispatch;
 pub mod dry_run;
 pub mod gateway;
 pub mod groups;
+mod guests;
 pub mod keys;
 pub mod launch;
 pub mod leaving;

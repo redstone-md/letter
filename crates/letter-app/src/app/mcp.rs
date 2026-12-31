@@ -8,6 +8,8 @@ use letter_modules::{MailMcpServer, ProgramAccess, ProgramRights};
 use letter_settings::Settings;
 use letter_work::WorkStore;
 
+use super::guests::Guest;
+
 /// Runs `letter mcp`. The user must have allowed it in the settings.
 pub fn serve() -> anyhow::Result<()> {
     let paths = AppPaths::discover()?;
@@ -23,11 +25,19 @@ pub fn serve() -> anyhow::Result<()> {
     let store = Arc::new(MailStore::open(&paths.mail_database())?);
     let work = WorkStore::open(&paths.work_database(), &paths.work_copies_dir())?;
     let server = MailMcpServer::with_access(store, rights, Arc::new(work));
-    tokio::runtime::Builder::new_current_thread()
+    let guest = Guest::enter(paths.data_dir())?;
+    let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
-        .build()?
-        .block_on(server.serve_stdio())?;
-    Ok(())
+        .build()?;
+    let served = runtime.block_on(async {
+        tokio::select! {
+            served = server.serve_stdio() => served,
+            () = guest.called() => Ok(()),
+        }
+    });
+    // A read from the client cannot be broken off, and would be waited for.
+    runtime.shutdown_background();
+    Ok(served?)
 }
 
 /// Reads the files again for every request, because the window changes them
