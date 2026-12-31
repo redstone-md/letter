@@ -1,0 +1,7 @@
+{
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "ignoreUnknown": true, "includes": ["**", "!package-lock.json"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 120 },
+  "linter": { "rules": { "suspicious": { "noConsole": "error" } } },
+  "overrides": [{ "includes": ["scripts/**"], "linter": { "rules": { "suspicious": { "noConsole": "off" } } } }]
+}

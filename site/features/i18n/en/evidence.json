@@ -1,0 +1,15 @@
+{
+  "title": "See why it is there",
+  "text": "The card beside a message quotes the words that made it a case.",
+  "alt": "A complaint from Host Nord and its card: 21 hours left, the quoted deadline, what happens otherwise, where to answer and the reasons",
+  "parts": [
+    {
+      "id": "until",
+      "name": "Until",
+      "text": "“Please send us your statement within 24 hours.” Counted from the arrival, with two reminders before."
+    },
+    { "id": "otherwise", "name": "Otherwise", "text": "“the IP address may be locked”" },
+    { "id": "answer", "name": "Answer", "text": "In the panel of the sender. One button opens it." },
+    { "id": "wrong", "name": "Not right?", "text": "Correct the date, or say that this is no case." }
+  ]
+}

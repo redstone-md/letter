@@ -6,6 +6,7 @@
 - [Getting started](getting-started.md): build, run, connect a mailbox, dry run, shortcuts, checks
 - [Configuration](configuration.md): files, settings, themes, environment variables
 - [Releasing](releasing.md): version, packages, tag
+- [Website](../site/README.md): build, checks, publishing
 - [Architecture](architecture.md): crates, layers, the path of a message
 - [What needs you](attention.md): the order of decision, unusual numbers, the second opinion, what is missed
 - [Languages of mail](languages.md): word packs, how a language is recognised, trust

@@ -1,0 +1,11 @@
+{
+  "case": { "source": "case", "crop": null, "widths": [1920, 2560] },
+  "case-pane": { "source": "case", "crop": [482, 82, 2060, 1716], "widths": [720, 1080, 1440, 2060] },
+  "case-card": { "source": "case", "crop": [1764, 204, 732, 1074], "widths": [732] },
+  "messenger-part": { "source": "messenger", "crop": [1212, 876, 1322, 864], "widths": [720, 1322] },
+  "messenger": { "source": "messenger", "crop": null, "widths": [960, 1440, 1920, 2560] },
+  "bulk-part": { "source": "bulk", "crop": [694, 262, 1636, 1232], "widths": [720, 1440] },
+  "bulk": { "source": "bulk", "crop": null, "widths": [960, 1440, 1920, 2560] },
+  "invitation-part": { "source": "invitation", "crop": [1238, 292, 1264, 716], "widths": [720, 1264] },
+  "invitation": { "source": "invitation", "crop": null, "widths": [960, 1440, 1920, 2560] }
+}

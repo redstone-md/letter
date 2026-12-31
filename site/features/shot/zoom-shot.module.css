@@ -1,0 +1,107 @@
+.link {
+  position: relative;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: zoom-in;
+}
+
+.badge {
+  position: absolute;
+  inset: var(--badge, 0.35rem 0.35rem auto auto);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.7rem;
+  background: var(--night);
+  color: #ffffff;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22);
+  transition: background 0.15s;
+}
+
+.badge svg {
+  width: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.link:hover .badge {
+  background: var(--act);
+}
+
+.viewer {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  background: #0a1130;
+  border: 0;
+}
+
+:global(html):has(.viewer[open]) {
+  overflow: hidden;
+}
+
+.viewer[open] {
+  animation: appear 0.2s var(--ease);
+}
+
+.scroller {
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* As large as the window, and never so small that the text in it cannot be read. */
+.scroller img {
+  width: max(100%, 80rem);
+  max-width: none;
+}
+
+.scroller:focus-visible {
+  outline-offset: -4px;
+}
+
+.close {
+  position: fixed;
+  top: 1rem;
+  right: 1.5rem;
+  z-index: 1;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.2rem;
+  background: var(--act);
+  color: var(--on-act);
+  font: inherit;
+  font-weight: 600;
+  border: 0;
+  border-radius: 0.5rem;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--act-strong);
+}
+
+.close:focus-visible {
+  outline-color: #ffffff;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer[open] {
+    animation: none;
+  }
+}
