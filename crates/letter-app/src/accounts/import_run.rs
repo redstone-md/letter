@@ -1,15 +1,12 @@
 //! Connecting the chosen mailboxes of other programs.
 
 use gpui::{App, AppContext, Context};
-use letter_accounts::{Account, AccountId, MailProvider, SignIn, typed_password};
+use letter_accounts::{Account, AccountId, MailProvider, typed_password};
 use letter_import::{FoundSecrets, ImportService, SecretReadError};
 use secrecy::{ExposeSecret, SecretString};
 
 use super::import_list::{Candidate, ImportList, Secrets};
-use crate::{
-    app::registrations::{is_built_in, registration},
-    session::{Outcome, Session},
-};
+use crate::session::{Outcome, Session};
 
 /// Servers of one service ask for patience when many sign in together.
 const AT_ONCE: usize = 4;
@@ -42,23 +39,27 @@ impl ImportList {
         self.session.read(cx).services.is_online && !self.filled(cx).is_empty()
     }
 
-    /// Whether this build or the user is registered with the service.
-    pub(super) fn is_registered(&self, service: SignIn, cx: &Context<Self>) -> bool {
-        let settings = &self.session.read(cx).settings;
-        is_built_in(service) || !registration(service, settings).client_id.is_empty()
-    }
-
     /// Tries every filled password, some of them at once. One that is refused
     /// does not keep the others.
     pub(super) fn connect(&mut self, cx: &mut Context<Self>) {
+        self.connect_those(|_| true, cx);
+    }
+
+    pub(super) fn connect_those(
+        &mut self,
+        is_meant: impl Fn(&Candidate) -> bool,
+        cx: &mut Context<Self>,
+    ) {
         if !self.can_connect(cx) {
             return;
         }
         for (id, _) in self.filled(cx) {
-            if let Some(known) = self.candidates.iter_mut().find(|it| it.account.id == id) {
-                known.is_queued = true;
-                known.fault = None;
-            }
+            let mut known = self.candidates.iter_mut();
+            let Some(known) = known.find(|it| it.account.id == id && is_meant(it)) else {
+                continue;
+            };
+            known.is_queued = true;
+            known.fault = None;
             self.queue.push_back(id);
         }
         self.connect_next(cx);

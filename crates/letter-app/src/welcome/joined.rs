@@ -13,9 +13,12 @@ use super::{
     MailPage, Welcome,
     frame::{Page, heading},
 };
-use crate::shared::{
-    palette::Palette,
-    ui::{TallStamp, TypeScale, dp},
+use crate::{
+    accounts::account_stamp,
+    shared::{
+        palette::Palette,
+        ui::{TallStamp, TypeScale, dp},
+    },
 };
 
 const LANDING: Duration = Duration::from_millis(180);
@@ -43,8 +46,13 @@ impl Welcome {
         let account = id.and_then(|id| session.account(id));
         let cannot_send = id.and_then(|id| session.cannot_send.get(id).cloned());
         let stamp = account.map(|account| {
-            let letters: String = account.stamp.short_name().chars().take(4).collect();
-            TallStamp::new(letters, account.stamp.color(), 88., 108.)
+            let letters = account_stamp(session, &account.id, 88.).map(|it| it.letters());
+            TallStamp::new(
+                letters.unwrap_or_default(),
+                account.stamp.color(),
+                88.,
+                108.,
+            )
         });
         let landing = Animation::new(LANDING).with_easing(ease_out_quint());
         let stamp =

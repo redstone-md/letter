@@ -5,7 +5,6 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use gpui::{App, Context, Entity, EventEmitter, prelude::*};
 use letter_accounts::{Account, AccountId, MailProvider, SignIn, complete_stamps};
 use letter_import::{ImportError, ImportService, ImportedAccounts};
-use letter_mail::{AccountState, FailureKind};
 use rust_i18n::t;
 
 use crate::{
@@ -210,15 +209,7 @@ impl ImportList {
     /// One that only came along still waits for its sign-in here.
     pub(super) fn is_signed_in(candidate: &Candidate, session: &Session) -> bool {
         let id = &candidate.account.id;
-        let state = session.health.mailbox(id).map(|mailbox| &mailbox.state);
-        let is_waiting = matches!(
-            state,
-            Some(AccountState::NotRead {
-                reason: FailureKind::NotSignedIn,
-                ..
-            })
-        );
-        session.account(id).is_some() && !is_waiting
+        session.account(id).is_some() && !session.lacks_sign_in(id)
     }
 }
 

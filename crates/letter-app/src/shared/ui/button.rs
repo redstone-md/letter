@@ -126,6 +126,8 @@ impl RenderOnce for Button {
         } else if self.is_on_desk {
             let clear = gpui::transparent_black();
             (clear, palette.desk_text, palette.desk_muted)
+        } else if self.is_quiet {
+            (gpui::transparent_black(), palette.text, palette.muted)
         } else {
             (palette.surface, palette.text, palette.muted)
         };

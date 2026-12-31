@@ -34,9 +34,11 @@ pub(super) const ADDRESSES: [&str; 12] = [
 /// A visible name and an address.
 pub(super) type Person = (&'static str, &'static str);
 
+const SCHOOL: Person = ("Hill School", "office@hill-school.example");
 const HOST: Person = ("Host Nord", "support@host-nord.example");
 /// Marked as important, with their domains.
-pub(super) const IMPORTANT: [(&str, &str); 3] = [
+pub(super) const IMPORTANT: [(&str, &str); 4] = [
+    ("Hill School", "hill-school.example"),
     ("Host Nord", "host-nord.example"),
     ("Маяк Домены", "mayak-registrar.example"),
     ("Причал Хостинг", "prychal.example"),
@@ -91,6 +93,7 @@ pub(super) use letter;
 /// Everything except the notices of the provider.
 pub(super) fn letters() -> Vec<Letter> {
     vec![
+        letter!("school", PERSONAL, SCHOOL, 2 * HOUR - 5),
         letter!("ticket", OPS, HOST, 3 * HOUR - 10),
         read(letter!("disk_earlier", OPS, HOST, 140 * DAY)),
         read(letter!("disk", OPS, HOST, 30 * HOUR)),

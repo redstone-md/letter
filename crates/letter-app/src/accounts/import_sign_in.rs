@@ -5,9 +5,18 @@ use gpui::Context;
 use letter_accounts::SignIn;
 
 use super::import_list::{ImportList, usual_service};
-use crate::session::Session;
+use crate::{
+    app::registrations::{is_built_in, registration},
+    session::Session,
+};
 
 impl ImportList {
+    /// Whether this build or the user is registered with the service.
+    pub(super) fn is_registered(&self, service: SignIn, cx: &Context<Self>) -> bool {
+        let settings = &self.session.read(cx).settings;
+        is_built_in(service) || !registration(service, settings).client_id.is_empty()
+    }
+
     /// Signs in to every chosen mailbox of a service, one page after another.
     pub(super) fn sign_in(&mut self, service: SignIn, cx: &mut Context<Self>) {
         let open = self.open(cx).filter(|it| it.service == service);

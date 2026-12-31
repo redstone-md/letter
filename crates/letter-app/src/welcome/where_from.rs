@@ -1,6 +1,6 @@
 //! "Where is your mail?": the address, or else the service by name.
 
-use gpui::{App, Context, Div, FontWeight, Stateful, div, prelude::*, px};
+use gpui::{App, Context, Div, FontWeight, Stateful, Window, div, prelude::*, px};
 use rust_i18n::t;
 
 use super::{
@@ -13,12 +13,12 @@ use crate::{
     session::Session,
     shared::{
         palette::Palette,
-        ui::{Button, TallStamp, TypeScale, dp, focus_ring},
+        ui::{Button, IconName, TallStamp, TypeScale, dp, focus_ring, tall_field},
     },
 };
 
 impl Welcome {
-    pub(super) fn where_from(&self, cx: &Context<Self>) -> Page {
+    pub(super) fn where_from(&self, window: &Window, cx: &Context<Self>) -> Page {
         let palette = Palette::of(cx);
         let import = self.import.read(cx);
         let has_nothing = import.was_searched() && !import.is_searching();
@@ -57,10 +57,17 @@ impl Welcome {
                     .flex()
                     .items_center()
                     .gap(dp(8.))
-                    .child(div().flex_1().min_w_0().child(self.address.clone()))
+                    .child(div().flex_1().min_w_0().child(tall_field(
+                        &self.address,
+                        Some(IconName::Mail),
+                        None,
+                        window,
+                        cx,
+                    )))
                     .child(
                         Button::new("find", t!("welcome.where.go"))
                             .primary()
+                            .large()
                             .on_click(cx.listener(|this, _, window, cx| {
                                 this.find_service(window, cx);
                             })),
@@ -89,6 +96,7 @@ impl Welcome {
                 t!("welcome.where.copy"),
                 cx.listener(|this, _, _, cx| this.session.update(cx, Session::choose_import)),
             )
+            .icon(IconName::Import)
         });
         let links = div()
             .mt(dp(16.))

@@ -2,6 +2,7 @@
 //! nothing is locked.
 
 mod card;
+mod spot;
 mod targets;
 
 use gpui::{

@@ -1,6 +1,7 @@
 //! The first minutes: the welcome, the setting up with one question per page,
 //! and the tour. All of it can be left at any moment.
 
+mod answers;
 mod area;
 mod choices;
 mod choosing;
@@ -13,8 +14,10 @@ mod keys;
 mod moving;
 mod opening;
 mod opening_choices;
+mod opening_sheet;
 mod refused;
 mod scene;
+mod side;
 pub mod tour;
 mod ways;
 mod where_from;
@@ -29,7 +32,7 @@ use letter_accounts::AccountId;
 use letter_settings::SetupStep;
 
 pub use area::{SetUpAgain, TakeTour, WelcomeArea};
-pub use frame::{place_of, step_name};
+pub use side::{place_of, step_name};
 
 use self::{
     choices::Choices,
@@ -79,6 +82,8 @@ pub struct Welcome {
     is_no_address: bool,
     /// The steps instead of what to check after a refusal.
     shows_steps: bool,
+    /// So many refusals were seen.
+    refusals: u8,
     joined: Option<AccountId>,
     /// A password is typed for a mailbox of the list.
     is_from_list: bool,
@@ -111,6 +116,7 @@ impl Welcome {
         cx.subscribe(&form, |this, _, Joined(id), cx| this.arrive_with(id, cx))
             .detach();
         let address = cx.new(|cx| TextField::new("welcome.where.address", cx).labelled());
+        address.update(cx, |field, _| field.set_framed(false));
         cx.subscribe_in(&address, window, |this, _, event, window, cx| match event {
             TextFieldEvent::Submitted => this.find_service(window, cx),
             TextFieldEvent::Changed => {
@@ -138,6 +144,7 @@ impl Welcome {
             address,
             is_no_address: false,
             shows_steps: false,
+            refusals: 0,
             joined: None,
             is_from_list: false,
             has_moved: false,
@@ -214,7 +221,7 @@ impl Welcome {
         let page = match (step, self.page) {
             (SetupStep::Mail, MailPage::Found) => self.found(cx),
             (SetupStep::Mail, MailPage::Moving) => self.moving(cx),
-            (SetupStep::Mail, MailPage::Where) => self.where_from(cx),
+            (SetupStep::Mail, MailPage::Where) => self.where_from(window, cx),
             (SetupStep::Mail, MailPage::Guide) => self.guide(window, cx),
             (SetupStep::Mail, MailPage::Joined) => self.joined(cx),
             (SetupStep::Start, _) => self.start(cx),
@@ -229,7 +236,10 @@ impl Render for Welcome {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let palette = Palette::of(cx);
         let layer = self.session.read(cx).welcome.layer;
-        if std::mem::take(&mut self.is_arriving) {
+        // A new password takes the place of the refused one.
+        let refusals = self.form.read(cx).standing(cx).refusals;
+        let was_refused = refusals > std::mem::replace(&mut self.refusals, refusals);
+        if std::mem::take(&mut self.is_arriving) || was_refused {
             self.settle_focus(window, cx);
         }
         let content = layer.map(|layer| self.content(layer, window, cx));

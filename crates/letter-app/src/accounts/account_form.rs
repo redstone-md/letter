@@ -1,4 +1,4 @@
-use gpui::{Context, Entity, SharedString, Window, div, prelude::*};
+use gpui::{Context, Entity, Window, div, prelude::*};
 use letter_accounts::{Account, AccountId, SignIn, typed_password};
 use letter_mail::FailureKind;
 use rust_i18n::t;
@@ -15,7 +15,7 @@ use crate::{
     shared::{
         errors::describe,
         palette::Palette,
-        ui::{TextField, TextFieldEvent, TypeScale, dp, page_head},
+        ui::{TextField, TextFieldEvent, dp, page_head},
     },
 };
 
@@ -213,22 +213,6 @@ impl AccountForm {
         if is_saved {
             cx.emit(Joined(id));
         }
-    }
-
-    pub(super) fn label(text: impl Into<SharedString>, cx: &Context<Self>) -> gpui::Div {
-        div()
-            .type_note()
-            .text_color(Palette::of(cx).muted)
-            .child(text.into())
-    }
-
-    pub(super) fn labelled(key: &str, field: &Entity<TextField>, cx: &Context<Self>) -> gpui::Div {
-        div()
-            .flex()
-            .flex_col()
-            .gap(dp(4.))
-            .child(Self::label(t!(key).into_owned(), cx))
-            .child(field.clone())
     }
 }
 

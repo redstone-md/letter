@@ -1,13 +1,13 @@
 //! How the card with the fields of a mailbox looks.
 
-use gpui::{Context, Div, Entity, Focusable, Window, div, prelude::*, px};
+use gpui::{Context, Div, Entity, SharedString, Window, div, prelude::*, px};
 use letter_accounts::{AppPassword, MailProvider};
 use rust_i18n::t;
 
 use super::{AccountForm, provider_choice::ProviderChoice};
 use crate::shared::{
     palette::Palette,
-    ui::{Button, IconButton, IconName, TextField, TypeScale, dp, inner_ring},
+    ui::{Button, IconButton, IconName, TextField, TypeScale, dp, tall_field},
 };
 
 impl AccountForm {
@@ -19,30 +19,18 @@ impl AccountForm {
         window: &Window,
         cx: &Context<Self>,
     ) -> Div {
-        let palette = Palette::of(cx);
-        let is_here = field.focus_handle(cx).is_focused(window);
-        let edge = if is_here { palette.accent } else { palette.bar };
         div()
             .flex()
             .flex_col()
             .gap(dp(4.))
             .child(Self::label(t!(label).into_owned(), cx))
-            .child(
-                div()
-                    .h(dp(40.))
-                    .pl(dp(12.))
-                    .pr(dp(if eye.is_some() { 6. } else { 12. }))
-                    .flex()
-                    .items_center()
-                    .gap(dp(8.))
-                    .rounded(px(7.))
-                    .border_1()
-                    .border_color(edge)
-                    .when(is_here, |this| this.shadow(inner_ring(edge)))
-                    .bg(palette.surface)
-                    .child(div().flex_1().min_w_0().child(field.clone()))
-                    .children(eye),
-            )
+            .child(tall_field(
+                field,
+                None,
+                eye.map(IntoElement::into_any_element),
+                window,
+                cx,
+            ))
     }
 
     /// What follows from the address, below it.
@@ -56,7 +44,7 @@ impl AccountForm {
                 let words = t!("welcome.own.keeper", service = keeper.name);
                 return (!known).then(|| words.into_owned());
             }
-            let (imap, smtp) = self.endpoints(cx);
+            let (imap, smtp) = self.servers_to_ask(cx);
             let (imap, smtp) = (imap.host, smtp.host);
             return Some(t!("welcome.own.servers", imap = imap, smtp = smtp).into_owned());
         }
@@ -193,5 +181,21 @@ impl AccountForm {
         let host = self.endpoints(cx).0.host;
         let service = self.provider(cx).map_or(host.as_str(), |it| it.name);
         t!("welcome.guide.asking", service = service).into_owned()
+    }
+
+    pub(super) fn label(text: impl Into<SharedString>, cx: &Context<Self>) -> Div {
+        div()
+            .type_note()
+            .text_color(Palette::of(cx).muted)
+            .child(text.into())
+    }
+
+    pub(super) fn labelled(key: &str, field: &Entity<TextField>, cx: &Context<Self>) -> Div {
+        div()
+            .flex()
+            .flex_col()
+            .gap(dp(4.))
+            .child(Self::label(t!(key).into_owned(), cx))
+            .child(field.clone())
     }
 }

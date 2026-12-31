@@ -1,6 +1,6 @@
 //! The same form as a card beside the steps of a service, for the setting up.
 
-use gpui::{App, Context, Entity, EventEmitter, Focusable, Window};
+use gpui::{App, AppContext as _, Context, Entity, EventEmitter, Focusable, Window};
 use letter_accounts::{Account, AccountId, MailProvider, SignIn};
 
 use super::{AccountForm, provider_choice::ProviderChoice};
@@ -37,11 +37,32 @@ impl AccountForm {
                 .map(|account| account.name.clone())
                 .unwrap_or_default()
         };
+        if name.is_empty() {
+            self.ask_the_system(cx);
+        }
         self.name.update(cx, |field, cx| field.set_text(&name, cx));
         self.address.update(cx, |field, cx| {
             field.set_text(address, cx);
             field.place_cursor(address.find('@').unwrap_or(address.len()));
         });
+    }
+
+    /// The computer often knows how its user is called.
+    fn ask_the_system(&self, cx: &mut Context<Self>) {
+        let asking = cx.background_spawn(async { whoami::realname().unwrap_or_default() });
+        let field = self.name.downgrade();
+        cx.spawn(async move |_, cx| {
+            let name = asking.await;
+            field
+                .update(cx, |field, cx| {
+                    // One word is the name of a login, not of a person.
+                    if field.text().is_empty() && name.trim().contains(' ') {
+                        field.set_text(name.trim(), cx);
+                    }
+                })
+                .ok();
+        })
+        .detach();
     }
 
     /// A mailbox of another program, for which only the password is missing.
@@ -92,7 +113,7 @@ impl AccountForm {
 
     /// The server that is asked for mail.
     pub fn host(&self, cx: &App) -> String {
-        self.endpoints(cx).0.host
+        self.servers_to_ask(cx).0.host
     }
 
     /// The main button of the card.

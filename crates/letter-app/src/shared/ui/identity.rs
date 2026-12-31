@@ -112,6 +112,11 @@ impl Stamp {
         self
     }
 
+    /// What stands on it.
+    pub fn letters(&self) -> SharedString {
+        self.letter.clone()
+    }
+
     /// On white paper and higher than wide, where the mailboxes are the topic.
     pub fn large(mut self) -> Self {
         self.is_large = true;

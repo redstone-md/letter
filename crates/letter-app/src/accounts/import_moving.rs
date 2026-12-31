@@ -127,6 +127,13 @@ impl ImportList {
         cx.notify();
     }
 
+    /// Asks the servers again that gave no answer. A refused password would
+    /// only be refused once more.
+    pub fn try_silent(&mut self, cx: &mut Context<Self>) {
+        let is_silent = |it: &Candidate| it.fault.as_ref().is_some_and(|fault| !fault.is_login);
+        self.connect_those(is_silent, cx);
+    }
+
     pub fn stop_moving(&mut self, cx: &mut Context<Self>) {
         self.stop(cx);
     }

@@ -2,6 +2,8 @@
 //! window until they are over or left.
 
 use gpui::{Context, WindowAppearance};
+use letter_accounts::AccountId;
+use letter_mail::{AccountState, FailureKind};
 use letter_settings::SetupStep;
 
 use super::{Page, Session};
@@ -142,6 +144,7 @@ impl Session {
     /// old mail who has next to none.
     pub fn setup_steps(&self, current: SetupStep) -> Vec<SetupStep> {
         let has_old_mail = current == SetupStep::Start
+            || self.accounts.is_empty()
             || self.is_reading_old_mail()
             || !self.health.is_everything_read()
             || self.unread_mail() >= WORTH_ASKING;
@@ -153,6 +156,18 @@ impl Session {
         ];
         steps.retain(|step| *step != SetupStep::Start || has_old_mail);
         steps
+    }
+
+    /// Kept from another program, but nobody has given its password yet.
+    pub fn lacks_sign_in(&self, id: &AccountId) -> bool {
+        let mailbox = self.health.mailbox(id);
+        mailbox.is_some_and(|it| {
+            let why = match &it.state {
+                AccountState::NotRead { reason, .. } => Some(reason),
+                _ => None,
+            };
+            why == Some(&FailureKind::NotSignedIn)
+        })
     }
 
     /// Whether to offer the tour to somebody who used Letter before it had one.

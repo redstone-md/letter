@@ -56,14 +56,14 @@ impl Welcome {
         let mut moved = self.moved(cx);
         let without = |state: Move| matches!(state, Move::NeedsPassword | Move::Refused);
         let lacking = moved.iter().filter(|it| without(it.state)).count() as u64;
-        let has_left = moved.iter().any(|it| it.state.needs_user());
+        let left = moved.iter().filter(|it| it.state.needs_user()).count() as u64;
         let hint = if self.import.read(cx).is_reading_passwords() {
             t!("welcome.moving.reading").into_owned()
         } else if is_moving {
             t!("welcome.moving.hint").into_owned()
-        } else if lacking > 0 {
+        } else if lacking > 0 && lacking == left {
             plural("welcome.moved.hint", lacking)
-        } else if has_left {
+        } else if left > 0 {
             t!("welcome.moved.hint_silent").into_owned()
         } else {
             t!("welcome.moved.hint_all").into_owned()
@@ -98,6 +98,18 @@ impl Welcome {
         })
     }
 
+    /// The other mailboxes of the list, so that no two stamps look the same.
+    pub(super) fn stamps_beside<'a>(
+        &self,
+        mailbox: &Found,
+        cx: &'a App,
+    ) -> Vec<&'a letter_accounts::Stamp> {
+        let all = self.import.read(cx).found(cx).into_iter();
+        all.filter(|other| other.account.id != mailbox.account.id)
+            .map(|other| &other.account.stamp)
+            .collect()
+    }
+
     fn moving_row(&self, index: usize, mailbox: &Found, cx: &Context<Self>) -> Div {
         let palette = Palette::of(cx);
         let state = |words: String, color: Hsla| {
@@ -117,7 +129,7 @@ impl Welcome {
             .border_b_1()
             .border_color(palette.border)
             .when(mailbox.state == Move::Queued, |row| row.text_color(muted))
-            .child(Stamp::new(&mailbox.account.stamp, 22.))
+            .child(Stamp::new(&mailbox.account.stamp, 22.).beside(&self.stamps_beside(mailbox, cx)))
             .child(
                 div()
                     .flex_1()
@@ -152,7 +164,7 @@ impl Welcome {
                 let again = Button::new(("again", index), t!("welcome.moved.retry"))
                     .small()
                     .on_click(cx.listener(|this, _, _, cx| {
-                        this.import.update(cx, ImportList::bring_over);
+                        this.import.update(cx, ImportList::try_silent);
                     }));
                 row.child(state(
                     t!("welcome.moving.silent").into_owned(),

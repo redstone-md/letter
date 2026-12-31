@@ -58,6 +58,7 @@ tracing.workspace = true
 tray-icon.workspace = true
 unicode-segmentation.workspace = true
 url.workspace = true
+whoami.workspace = true
 
 [target.'cfg(target_os = "linux")'.dependencies]
 mimalloc.workspace = true

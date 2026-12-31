@@ -44,6 +44,13 @@ impl AccountForm {
         provider.endpoints(address)
     }
 
+    /// Those that will be asked: what stands in the fields counts more.
+    pub(super) fn servers_to_ask(&self, cx: &App) -> (Endpoint, Endpoint) {
+        let proposed = self.endpoints(cx);
+        let asked = self.servers.read(proposed.clone(), cx);
+        asked.unwrap_or(proposed)
+    }
+
     /// Asks for the address at the service, when it is needed and not there.
     pub(super) fn missing_login(&self, cx: &Context<Self>) -> Option<String> {
         let provider = self.provider(cx)?;
