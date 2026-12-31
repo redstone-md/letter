@@ -3,15 +3,18 @@
 mod row;
 
 use gpui::{
-    AnyElement, App, Context, Entity, ListAlignment, ListState, Window, div, list, prelude::*, px,
+    AnyElement, App, Context, Div, Entity, ListAlignment, ListState, Window, div, list, prelude::*,
+    px,
 };
 use letter_attention::ReturnItem;
 use rust_i18n::t;
 
 use self::row::WaitingLine;
 use super::{
+    new_rows::show_new,
     now_lines::{Visit, renew},
     page_top::page_top,
+    row_frame::SETTLED,
     summary_lines::{below, section_line},
 };
 use crate::{
@@ -62,7 +65,7 @@ impl LaterPage {
     fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
         let session = session.read(cx);
         let attention = &session.attention;
-        let lines = lines(&attention.board);
+        let lines = lines(&attention.laid);
         let is_visit = self.visit.begins(session, &self.list, &self.smooth);
         renew(&self.list, &mut self.lines, lines);
         if attention.cursor != self.cursor {
@@ -81,7 +84,8 @@ impl LaterPage {
     }
 
     fn line(&self, index: usize, cx: &App) -> AnyElement {
-        let board = &self.session.read(cx).attention.board;
+        let attention = &self.session.read(cx).attention;
+        let (board, laid) = (&attention.board, &attention.laid);
         let session = self.session.clone();
         match self.lines.get(index) {
             Some(Line::Head { key, count }) => {
@@ -96,19 +100,31 @@ impl LaterPage {
                 below(head.children(note)).into_any_element()
             }
             Some(Line::Waiting(item)) => {
-                let row = board.later.iter().find(|row| &row.item == item);
-                let row = row.map(|row| WaitingLine::of(session, row, cx));
-                div().children(row).into_any_element()
+                let find = |board: &Board| {
+                    let row = board.later.iter().find(|row| &row.item == item);
+                    row.map(|row| WaitingLine::of(session.clone(), row, cx))
+                };
+                settling(find(board), || find(laid)).into_any_element()
             }
             Some(Line::Asked(item)) => {
                 let is_it = |row: &&AskedRow| ReturnItem::Mail(row.key.clone()) == *item;
-                let row = board.asked.iter().find(is_it);
-                let row = row.map(|row| WaitingLine::asked(session, row));
-                div().children(row).into_any_element()
+                let find = |board: &Board| {
+                    let row = board.asked.iter().find(is_it);
+                    row.map(|row| WaitingLine::asked(session.clone(), row))
+                };
+                settling(find(board), || find(laid)).into_any_element()
             }
             None => div().into_any_element(),
         }
     }
+}
+
+/// A row as it is now, or dimmed as it was before it was settled elsewhere.
+fn settling(row: Option<WaitingLine>, before: impl Fn() -> Option<WaitingLine>) -> Div {
+    let is_over = row.is_none();
+    div()
+        .when(is_over, |line| line.opacity(SETTLED))
+        .children(row.or_else(before))
 }
 
 fn lines(board: &Board) -> Vec<Line> {
@@ -137,12 +153,10 @@ impl Render for LaterPage {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let count = self.session.read(cx).attention.board.later.len();
         let title = t!("place.later").into_owned();
-        let page = div().size_full().flex().flex_col().child(page_top(
-            &self.session,
-            title,
-            Some(grouped(count as u64)),
-            cx,
-        ));
+        let top = page_top(&self.session, title, Some(grouped(count as u64)), cx)
+            .child(div().flex_1())
+            .children(show_new(&self.session, cx));
+        let page = div().size_full().flex().flex_col().child(top);
         if self.lines.is_empty() {
             let nothing = t!("waiting.nothing").into_owned();
             return page.child(

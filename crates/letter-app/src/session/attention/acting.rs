@@ -103,7 +103,6 @@ impl Session {
     /// Decides about what is on screen, which then leaves it. A line that
     /// stands for several mails opens instead.
     pub fn decide_about(&mut self, item: ReturnItem, command: Command, cx: &mut Context<Self>) {
-        self.release_rows(cx);
         if self.open_group(cx) {
             return;
         }
@@ -129,7 +128,6 @@ impl Session {
         question: fn(ReturnItem) -> Asking,
         cx: &mut Context<Self>,
     ) {
-        self.release_rows(cx);
         if self.open_group(cx) {
             return;
         }
@@ -140,7 +138,6 @@ impl Session {
 
     /// Explains where the current mail stands.
     pub fn explain_current(&mut self, cx: &mut Context<Self>) {
-        self.release_rows(cx);
         if self.open_group(cx) {
             return;
         }

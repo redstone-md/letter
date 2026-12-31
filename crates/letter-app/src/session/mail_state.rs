@@ -10,7 +10,10 @@ use letter_mail::{
     Chat, FolderId, FolderRole, ListedDraft, MailFolder, MailScope, Message, MessageId,
 };
 
-use super::{Holdings, ListChips, ListKey, MailRows, moves::Moves, standpoint::Standpoint};
+use super::{
+    Holdings, ListChips, ListKey, MailRows, list_hold::ListHold, moves::Moves,
+    standpoint::Standpoint,
+};
 
 pub struct OpenChat {
     pub chat: Chat,
@@ -33,6 +36,7 @@ pub struct MailState {
     pub missing: HashMap<FolderId, u64>,
     /// The messages of the list on screen.
     pub rows: MailRows,
+    pub(super) hold: ListHold,
     /// The rows on the screen, by position.
     pub view: Range<usize>,
     /// What narrows the list.
@@ -94,6 +98,7 @@ impl Default for MailState {
             holdings: HashMap::new(),
             missing: HashMap::new(),
             rows: MailRows::default(),
+            hold: ListHold::default(),
             view: 0..0,
             chips: ListChips::default(),
             chats: Vec::new(),

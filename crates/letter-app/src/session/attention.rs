@@ -1,7 +1,6 @@
 //! Decisions of the user, their undo, and the board that shows what is left.
 
 use std::{
-    collections::HashSet,
     sync::Arc,
     time::{Duration, Instant},
 };
@@ -12,10 +11,7 @@ use gpui::{AppContext, Context};
 use letter_attention::ReturnItem;
 use letter_mail::AccountState;
 
-use super::{
-    Mailbox, Page, Session,
-    attention_state::{Board, CaseRow},
-};
+use super::{Mailbox, Session, attention_state::Board};
 use crate::{
     app::triage::{Command, Fault},
     areas,
@@ -30,9 +26,9 @@ mod comeback;
 mod deciding;
 mod focus;
 mod later;
+mod laying;
 mod lookup;
 mod people;
-mod pointing;
 mod ranking;
 mod taking_back;
 mod thread;
@@ -44,7 +40,7 @@ mod unclear_order;
 pub(crate) use board::BoardReader;
 pub(crate) use cases::due_time;
 pub use claim::Claim;
-pub use pointing::RowPointed;
+pub use laying::RowPointed;
 pub(in crate::session) use taking_back::Given;
 
 /// The clock never waits longer, because a computer that slept wakes late.
@@ -88,6 +84,7 @@ impl Session {
         }
         board.leave_out(&self.attention.leaving);
         self.attention.board = Arc::new(board);
+        self.attention.lay();
         cx.notify();
     }
 
@@ -96,7 +93,7 @@ impl Session {
     pub fn waiting_cases(&self) -> Option<u64> {
         let state = &self.attention;
         state.is_read.then(|| match self.first_look() {
-            Some(_) => self.found_cases().len() as u64,
+            Some(_) => state.board.needs_me.len() as u64,
             None => state.fresh_cases().count() as u64,
         })
     }
@@ -128,38 +125,18 @@ impl Session {
             cx.notify();
         }
         board.leave_out(&self.attention.leaving);
+        let counted_from = self.attention.counted_from;
         self.mark_found(&mut board);
+        let is_moved = self.attention.counted_from != counted_from;
         self.wait_for_change(&board, cx);
         let is_awaited = self.attention.returning.is_some();
         if !self.attention.is_read || is_awaited || *self.attention.board != board {
             let before = self.attention_items();
-            self.withhold(&board);
-            self.attention.board = Arc::new(board);
-            self.attention.is_read = true;
+            self.take_board(board, is_moved);
             self.follow_board(&before, cx);
             self.follow_up_early(cx);
             cx.notify();
         }
-    }
-
-    /// New cases wait while the pointer is over the list that shows them.
-    fn withhold(&mut self, board: &Board) {
-        let state = &mut self.attention;
-        if !state.is_read || state.pointed_at.is_none() || self.page != Page::Now {
-            return state.withheld.clear();
-        }
-        let known: HashSet<_> = state.board.needs_me.iter().map(|case| case.id).collect();
-        let is_new = |case: &&CaseRow| !known.contains(&case.id);
-        let returning = state.returning.as_ref();
-        let arrived = board.needs_me.iter().filter(is_new);
-        let arrived = arrived.map(|case| ReturnItem::Case(case.id));
-        let arrived = arrived.filter(|item| Some(item) != returning);
-        state.withheld.extend(arrived);
-        // One that was settled elsewhere does not wait any more.
-        let standing: HashSet<_> = board.needs_me.iter().map(|case| case.id).collect();
-        state
-            .withheld
-            .retain(|item| matches!(item, ReturnItem::Case(id) if standing.contains(id)));
     }
 
     fn read_again_soon(&mut self, cx: &mut Context<Self>) {

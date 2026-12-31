@@ -1,36 +1,19 @@
 //! Which lines Now consists of, from top to bottom.
 
 use gpui::{ListOffset, ListState};
-use letter_accounts::AccountId;
 use letter_attention::{CaseId, MessageKey};
 use letter_core::Place;
-use letter_mail::FailureKind;
 
 use super::case_row::RowForm;
 use crate::{
-    session::{NowCase, Session, attention::Claim},
+    session::{NowCase, Session},
     shared::ui::SmoothScroll,
 };
 
 /// One line, told from the others by what it shows and how high it is.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Line {
-    /// This page itself could not be read again.
-    Unreadable,
-    /// A mailbox that is not read.
-    Fault(AccountId),
-    /// Several that fail for one reason.
-    CommonFault(FailureKind, Vec<AccountId>),
-    /// A mailbox that soon takes no new mail.
-    Full(AccountId),
-    /// The folder of the user got no copy for days.
-    NoCopy,
-    /// Mail that got lost between the places.
-    NoPlace(u64),
-    CatchingUp(Claim),
     CasesHead,
-    /// Cases that wait until the pointer leaves the list.
-    Withheld(usize),
     Case(CaseId, RowForm),
     /// So many more alerts of the kind of this one.
     Alike(CaseId, usize),
@@ -44,21 +27,17 @@ pub enum Line {
     People,
     Later,
     Aside(Place),
-    /// How far all of this can be trusted, while the sidebar has no room for
-    /// it.
-    Trust,
+    /// The way to the journal, while the sidebar has no room for it.
+    Journal,
     /// Room below the last line.
     Edge,
 }
 
 pub fn lines(session: &Session) -> Vec<Line> {
     let state = &session.attention;
-    let board = &state.board;
+    let board = &state.laid;
     let density = session.settings.appearance.density;
     let mut lines = vec![Line::CasesHead];
-    if !state.withheld.is_empty() {
-        lines.push(Line::Withheld(state.withheld.len()));
-    }
     let cases = state.now_cases().into_iter().enumerate();
     lines.extend(cases.map(|(index, line)| match line {
         NowCase::Row(id) => Line::Case(id, RowForm::open(index, density)),
@@ -81,7 +60,8 @@ pub fn lines(session: &Session) -> Vec<Line> {
         let entries = board.unclear.on_now();
         let first = entries.filter_map(|entry| entry.rows.first());
         lines.extend(first.map(|row| Line::Unclear(row.key.clone())));
-        if more_unclear(session) > 0 || board.unclear.loading > 0 {
+        let shown = board.unclear.on_now().map(|entry| entry.rows.len());
+        if board.unclear.total > shown.sum::<usize>() as u64 {
             lines.push(Line::MoreUnclear);
         }
     }
@@ -89,47 +69,20 @@ pub fn lines(session: &Session) -> Vec<Line> {
     let aside = [Place::Quiet, Place::Spam].into_iter();
     lines.extend(
         aside
-            .filter(|place| since_yesterday(session, *place) > 0)
+            .filter(|place| board.day.count(*place) > 0)
             .map(Line::Aside),
     );
     if session.has_rail() {
-        lines.push(Line::Trust);
+        lines.push(Line::Journal);
     }
     lines.push(Line::Edge);
-    lines
-}
-
-/// What is broken stands in the head, where it cannot be scrolled away.
-pub fn faults(session: &Session) -> Vec<Line> {
-    let health = session.health.summary();
-    let mut lines = Vec::new();
-    if session.attention.is_unreadable {
-        lines.push(Line::Unreadable);
-    }
-    for (reason, accounts) in health.faults {
-        lines.push(match accounts.as_slice() {
-            [alone] => Line::Fault(alone.clone()),
-            _ => Line::CommonFault(reason, accounts),
-        });
-    }
-    lines.extend(session.nearly_full().cloned().map(Line::Full));
-    lines.extend(session.overdue_copy().map(|_| Line::NoCopy));
-    let missing = session.attention.balance.missing();
-    // Without cases the claim says both of these.
-    let has_claim = session.attention.board.needs_me.is_empty();
-    if missing > 0 && !has_claim {
-        lines.push(Line::NoPlace(missing));
-    }
-    if !has_claim {
-        lines.extend(session.catching_up().map(Line::CatchingUp));
-    }
     lines
 }
 
 /// Mails of Unclear that no line of Now stands for.
 pub fn more_unclear(session: &Session) -> u64 {
     let unclear = &session.attention.board.unclear;
-    let shown = unclear.on_now();
+    let shown = session.attention.laid.unclear.on_now();
     let shown: usize = shown.map(|entry| entry.rows.len()).sum();
     unclear.ready().saturating_sub(shown as u64)
 }
@@ -137,7 +90,8 @@ pub fn more_unclear(session: &Session) -> u64 {
 /// How many of them name a loss or a date.
 pub fn more_pressing(session: &Session) -> u64 {
     let unclear = &session.attention.board.unclear;
-    let shown = unclear.on_now().flat_map(|entry| &entry.rows);
+    let shown = session.attention.laid.unclear.on_now();
+    let shown = shown.flat_map(|entry| &entry.rows);
     let shown = shown.filter(|row| row.is_pressing()).count();
     unclear.pressing().saturating_sub(shown as u64)
 }
@@ -179,7 +133,7 @@ pub fn renew<L: PartialEq>(list: &ListState, old: &mut Vec<L>, new: Vec<L>) {
 
 /// The lines that two states share at both ends: only what is between them is
 /// measured again, and the rest keeps its place on the screen.
-fn changed<L: PartialEq>(old: &[L], new: &[L]) -> (std::ops::Range<usize>, usize) {
+pub fn changed<L: PartialEq>(old: &[L], new: &[L]) -> (std::ops::Range<usize>, usize) {
     let same = |pair: &(&L, &L)| pair.0 == pair.1;
     let start = old.iter().zip(new).take_while(same).count();
     let (old_rest, new_rest) = (&old[start..], &new[start..]);
@@ -194,28 +148,7 @@ fn changed<L: PartialEq>(old: &[L], new: &[L]) -> (std::ops::Range<usize>, usize
 
 #[cfg(test)]
 mod tests {
-    use letter_mail::{MailboxSpace, Usage};
-
     use super::*;
-
-    #[gpui::test]
-    fn a_mailbox_is_named_once_it_is_nearly_full(cx: &mut gpui::TestAppContext) {
-        let (session, cx) = crate::workspace::tests::open(cx);
-        session.update(cx, |session, _| {
-            let ids: Vec<_> = session.accounts.iter().map(|it| it.id.clone()).collect();
-            for (id, used) in ids.iter().zip([96, 97]) {
-                let space = MailboxSpace {
-                    measured_at: chrono::Utc::now(),
-                    bytes: Some(Usage { used, limit: 100 }),
-                    messages: None,
-                };
-                session.upkeep.seen.spaces.insert(id.clone(), space);
-            }
-            let faults = faults(session);
-            let full = faults.iter().filter(|line| matches!(line, Line::Full(_)));
-            assert_eq!(full.collect::<Vec<_>>(), [&Line::Full(ids[1].clone())]);
-        });
-    }
 
     #[test]
     fn only_what_changed_is_measured_again() {

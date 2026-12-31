@@ -11,6 +11,7 @@ use crate::{
     session::Session,
     shared::{
         palette::Palette,
+        plural::plural,
         ui::{Button, Chip, IconButton, IconName, TypeScale, dp},
     },
 };
@@ -51,6 +52,7 @@ impl ListPane {
                     .children(has_chips_beside.then(|| self.chips(cx).py(dp(6.))))
                     .child(div().flex_1()),
             })
+            .child(self.new_mail(session, true))
             .children(self.switches(session, cx))
             .when(!session.is_cramped, |this| {
                 this.child(self.layout_switch(cx))
@@ -63,6 +65,7 @@ impl ListPane {
                     this.child(self.title(session, cx).flex_1())
                 }
             })
+            .child(self.new_mail(session, false))
             .children(self.switches(session, cx))
             .when(!session.is_messenger() && !session.is_cramped, |this| {
                 this.child(self.layout_switch(cx))
@@ -88,6 +91,24 @@ impl ListPane {
             .border_color(Palette::of(cx).border)
             .child(line)
             .children(below)
+    }
+
+    /// Lists what came since the list was opened. Its room is always kept beside
+    /// chips, which would go on in a second line otherwise.
+    fn new_mail(&self, session: &Session, is_reserved: bool) -> Div {
+        let count = session.unlisted();
+        let shown = self.session.clone();
+        let button = (count > 0).then(|| {
+            Button::new("list-new", plural("now.new", count as u64))
+                .small()
+                .on_click(move |_, _, cx| shown.update(cx, Session::list_new))
+        });
+        div()
+            .flex()
+            .flex_none()
+            .justify_end()
+            .when(is_reserved, |this| this.min_w(dp(132.)))
+            .children(button)
     }
 
     fn title(&self, session: &Session, cx: &Context<Self>) -> Div {

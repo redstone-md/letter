@@ -120,8 +120,30 @@ impl Order {
         Arc::make_mut(&mut self.shown).splice(rows, of_day);
     }
 
+    pub fn quiet(&self) -> &[MessageId] {
+        &self.quiet
+    }
+
+    pub fn knows(&self, id: MessageId) -> bool {
+        let is_quiet = || self.quiet.binary_search_by(|other| id.cmp(other)).is_ok();
+        self.position(id).is_some() || is_quiet()
+    }
+
+    /// Messages above `last` that `old` does not list. One walk along both,
+    /// because either may hold half a million.
+    pub fn unknown_above(&self, old: &Self, last: MessageId) -> Vec<MessageId> {
+        let mut known = old.shown.iter().peekable();
+        let above = self.shown.iter().take_while(|id| **id > last);
+        let unknown = above.filter(|id| {
+            while known.next_if(|other| other > id).is_some() {}
+            known.next_if_eq(id).is_none()
+        });
+        unknown.copied().collect()
+    }
+
     /// Lists a message in its place, also when a reading did not find it.
     pub fn keep(&mut self, id: MessageId) {
+        self.quiet.retain(|quiet| *quiet != id);
         if let Err(place) = self.shown.binary_search_by(|other| id.cmp(other)) {
             Arc::make_mut(&mut self.shown).insert(place, id);
         }

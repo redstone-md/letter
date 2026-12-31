@@ -2,7 +2,7 @@
 
 use chrono::{DateTime, Utc};
 use letter_accounts::AccountId;
-use letter_attention::{MessageKey, Reason, ReasonValue, Rule, TextKey, UnclearGroup};
+use letter_attention::{MessageKey, Reason, ReasonValue, ReturnItem, Rule, TextKey, UnclearGroup};
 use letter_mail::MessageId;
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -31,6 +31,15 @@ impl Unclear {
 
     pub fn on_now(&self) -> impl Iterator<Item = &UnclearEntry> {
         self.entries.iter().take(self.shown)
+    }
+
+    /// The line that holds a mail.
+    pub fn entry(&self, item: &ReturnItem) -> Option<&UnclearEntry> {
+        let ReturnItem::Mail(key) = item else {
+            return None;
+        };
+        let holds = |entry: &&UnclearEntry| entry.rows.iter().any(|row| &row.key == key);
+        self.entries.iter().find(holds)
     }
 
     /// Mails that name a loss or a date.

@@ -2,12 +2,13 @@
 //! rest.
 
 mod parts;
+mod state_line;
 
 use std::time::Duration;
 
 use chrono::{Local, Timelike, Utc};
 use gpui::{
-    AnyElement, Context, Div, Entity, ListAlignment, ListState, Stateful, Task, Window, div, list,
+    AnyElement, Context, Div, Entity, ListAlignment, ListState, Task, Window, div, list,
     prelude::*, px,
 };
 use letter_attention::ReturnItem;
@@ -15,22 +16,22 @@ use rust_i18n::t;
 
 use self::parts::title;
 use super::{
-    case_row::CaseLine,
-    claim::{catching_up_words, claim_block},
+    case_row::{CaseLine, RowForm},
+    claim::claim_block,
     links::TextLink,
-    now_lines::{Line, Visit, faults, lines, renew},
+    new_rows::show_new,
+    now_lines::{Line, Visit, lines, renew},
+    row_frame::SETTLED,
     summary_lines::{aside_line, below, later_line, people_line, section_line},
-    unclear_row::UnclearLine,
+    unclear_row::unclear_on_screen,
 };
 use crate::{
-    accounts::{fault_line, full_line, summary},
     journal::ShowJournal,
     session::Session,
     shared::{
         dates::DateLabel,
         palette::Palette,
-        plural::plural,
-        ui::{FaultLine, SmoothScroll, TypeScale, dp},
+        ui::{SmoothScroll, TypeScale, dp},
     },
     welcome::tour::{Target, target},
 };
@@ -44,6 +45,7 @@ pub struct NowPage {
     pub smooth: SmoothScroll,
     cursor: Option<ReturnItem>,
     visit: Visit,
+    shows_troubles: bool,
     /// Clock, ages and times left go on by themselves, once a minute.
     _minute: Task<()>,
 }
@@ -59,6 +61,7 @@ impl NowPage {
             list,
             cursor: None,
             visit: Visit::default(),
+            shows_troubles: false,
             _minute: Self::each_minute(cx),
         };
         page.follow_session(session, cx);
@@ -72,11 +75,7 @@ impl NowPage {
                 cx.background_executor()
                     .timer(Duration::from_secs(left))
                     .await;
-                let ticked = this.update(cx, |page, cx| {
-                    page.session.update(cx, Session::release_idle_rows);
-                    cx.notify();
-                });
-                if ticked.is_err() {
+                if this.update(cx, |_, cx| cx.notify()).is_err() {
                     return;
                 }
             }
@@ -131,6 +130,7 @@ impl NowPage {
                     .type_title()
                     .child(title(session)),
             )
+            .children(show_new(&self.session, cx))
             .child(
                 div()
                     .flex_none()
@@ -138,17 +138,6 @@ impl NowPage {
                     .text_color(palette.muted)
                     .child(format!("{}, {}", now.long_day(), now.time())),
             )
-    }
-
-    /// What is wrong. It stays in sight while the list below is scrolled.
-    fn faults(&self, cx: &Context<Self>) -> Stateful<Div> {
-        let faults = faults(self.session.read(cx));
-        div()
-            .id("faults")
-            .flex_none()
-            .max_h(dp(200.))
-            .overflow_y_scroll()
-            .children(faults.iter().map(|line| self.line(line, cx)))
     }
 
     /// Whether lines are hidden above and below.
@@ -164,52 +153,33 @@ impl NowPage {
 
     fn line(&self, line: &Line, cx: &Context<Self>) -> AnyElement {
         let state = self.session.read(cx);
-        let board = &state.attention.board;
-        let padded = |line: FaultLine| div().px(dp(12.)).pb(dp(8.)).child(line);
         match line {
-            Line::Fault(id) => {
-                let fault = fault_line(&self.session, id, cx);
-                div().children(fault.map(padded)).into_any_element()
-            }
-            Line::Unreadable => padded(FaultLine::new(t!("now.unreadable"))).into_any_element(),
-            Line::CommonFault(reason, accounts) => {
-                padded(self.common_fault(*reason, accounts, cx)).into_any_element()
-            }
-            Line::Full(id) => div()
-                .children(full_line(&self.session, id, cx).map(padded))
-                .into_any_element(),
-            Line::NoCopy => div()
-                .children(self.no_copy(cx).map(padded))
-                .into_any_element(),
-            Line::NoPlace(count) => {
-                padded(FaultLine::new(plural("now.no_place", *count))).into_any_element()
-            }
-            Line::CatchingUp(claim) => div()
-                .px(dp(24.))
-                .pb(dp(8.))
-                .type_body()
-                .text_color(Palette::of(cx).muted)
-                .children(catching_up_words(claim))
-                .into_any_element(),
             Line::CasesHead => {
                 let title = t!("place.needs_me").into_owned();
                 let head = section_line(title, state.waiting_cases(), cx);
                 head.into_any_element()
             }
-            Line::Withheld(count) => self.withheld(*count, cx).into_any_element(),
             Line::Case(id, form) => {
-                let mut cases = board.needs_me.iter().chain(&board.closed_by_them);
-                let case = cases.find(|case| case.id == *id).cloned();
-                let row = case.map(|case| CaseLine {
+                let case = state.attention.case_on_screen(*id);
+                let is_over = case.is_some_and(|(_, is_over)| is_over);
+                let row = case.map(|(case, _)| CaseLine {
                     session: self.session.clone(),
-                    case,
+                    case: case.clone(),
                     form: *form,
                     now: Utc::now(),
                 });
-                let is_first = board.needs_me.first().is_some_and(|it| it.id == *id);
+                let first = state.attention.laid.needs_me.first();
+                let is_first = first.is_some_and(|it| it.id == *id);
                 let mark = is_first.then(|| target(Target::Row, cx)).flatten();
-                let row = div().relative().children(row).children(mark);
-                row.into_any_element()
+                div()
+                    .relative()
+                    .debug_selector(|| format!("case {}", id.0))
+                    .when(is_over && *form != RowForm::Closed, |row| {
+                        row.opacity(SETTLED)
+                    })
+                    .children(row)
+                    .children(mark)
+                    .into_any_element()
             }
             Line::Alike(id, count) => self.alike(*id, *count, cx).into_any_element(),
             Line::OldCases(count, is_open) => {
@@ -218,29 +188,20 @@ impl NowPage {
             Line::Claim => claim_block(&self.session, cx).into_any_element(),
             Line::UnclearHead => self.unclear_head(cx).into_any_element(),
             Line::Unclear(key) => {
-                let entry = state
-                    .attention
-                    .unclear_entry(&ReturnItem::Mail(key.clone()));
-                let row = entry.cloned().map(|entry| UnclearLine {
-                    session: self.session.clone(),
-                    entry,
-                });
-                div().children(row).into_any_element()
+                let item = ReturnItem::Mail(key.clone());
+                unclear_on_screen(&self.session, &item, cx).into_any_element()
             }
             Line::MoreUnclear => self.more_unclear(cx).into_any_element(),
             Line::People => below(people_line(&self.session, cx)).into_any_element(),
             Line::Later => later_line(&self.session, cx).into_any_element(),
             Line::Aside(place) => aside_line(&self.session, *place, cx).into_any_element(),
             Line::Edge => div().h(dp(16.)).into_any_element(),
-            Line::Trust => div()
+            Line::Journal => div()
                 .px(dp(24.))
                 .py(dp(4.))
                 .flex()
-                .items_center()
-                .gap(dp(12.))
+                .justify_end()
                 .type_note()
-                .text_color(Palette::of(cx).muted)
-                .child(div().flex_1().min_w_0().child(summary(state)))
                 .child(
                     TextLink::new("open-journal", t!("journal.title"), |_, window, cx| {
                         window.dispatch_action(Box::new(ShowJournal), cx);
@@ -262,7 +223,6 @@ impl Render for NowPage {
             }),
         )
         .size_full();
-        let session = self.session.clone();
         let (has_more_above, has_more_below) = self.hidden();
         let line = Palette::of(cx).border;
         let edge = |is_shown: bool| {
@@ -275,7 +235,7 @@ impl Render for NowPage {
             .flex_col()
             .type_body()
             .child(self.head(cx))
-            .child(self.faults(cx))
+            .child(self.state_line(cx))
             .child(edge(has_more_above))
             .child(
                 div()
@@ -284,15 +244,6 @@ impl Render for NowPage {
                     .flex_1()
                     .min_h_0()
                     .overflow_hidden()
-                    .on_mouse_move({
-                        let session = session.clone();
-                        move |_, _, cx| session.update(cx, |session, _| session.hold_rows())
-                    })
-                    .on_hover(move |is_over, _, cx| {
-                        if !is_over {
-                            session.update(cx, Session::release_rows);
-                        }
-                    })
                     .child(self.smooth.wrap_faded(rows, Palette::of(cx).surface)),
             )
             .child(edge(has_more_below))

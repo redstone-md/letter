@@ -201,6 +201,7 @@ pub(super) fn has_days(session: &Session) -> bool {
 impl Render for ListPane {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let bar = self.bulk_bar(window, cx);
+        self.place.follow_end(self.has_bar);
         let filter = self.session.read(cx).mail.account_filter.clone();
         let fault = filter.and_then(|id| fault_line(&self.session, &id, cx));
         div()
@@ -209,7 +210,6 @@ impl Render for ListPane {
             .flex_col()
             .type_body()
             .child(self.head(cx))
-            .children(fault.map(|fault| div().flex_none().p(dp(8.)).child(fault)))
             .child(
                 div()
                     .flex_1()
@@ -217,6 +217,8 @@ impl Render for ListPane {
                     .overflow_hidden()
                     .child(self.list(cx)),
             )
+            // Below the rows: it comes and goes by itself.
+            .children(fault.map(|fault| div().flex_none().p(dp(8.)).child(fault)))
             .children(bar)
     }
 }

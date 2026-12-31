@@ -15,7 +15,7 @@ use super::mailbox::Mailbox;
 pub struct HealthState {
     /// Accounts that are being read right now.
     pub syncing: HashSet<AccountId>,
-    mailboxes: HashMap<AccountId, Mailbox>,
+    pub(crate) mailboxes: HashMap<AccountId, Mailbox>,
 }
 
 /// One line for the state of all mailboxes: "11 of 12 accounts read, oldest

@@ -47,6 +47,10 @@ impl Reading {
         })
     }
 
+    pub fn is_wide(self) -> bool {
+        self.is_wide
+    }
+
     pub fn height(self) -> f32 {
         let cards = HEADING + 3. * CARD + FOOT;
         let columns = match (self.is_wide, self.has_facts) {

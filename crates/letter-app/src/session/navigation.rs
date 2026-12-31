@@ -11,6 +11,7 @@ impl Session {
     pub fn go_to(&mut self, page: Page, cx: &mut Context<Self>) {
         self.visits += 1;
         self.attention.cursor = None;
+        self.attention.lay();
         self.show(page, cx);
         if page.is_attention() {
             self.settle_cursor();
@@ -23,14 +24,17 @@ impl Session {
     pub fn show(&mut self, page: Page, cx: &mut Context<Self>) {
         self.attention.asking = None;
         if self.page != page {
-            // No pointer rests on rows that are not there.
-            self.release_rows(cx);
+            self.attention.lay();
         }
         if page.is_ground() {
             if page != Page::Mail {
                 self.mail.before_search = None;
             }
+            let is_visit = self.ground != page;
             self.stand_on(page);
+            if is_visit && page == Page::Mail {
+                self.visit_list(cx);
+            }
         }
         self.page = page;
         cx.notify();

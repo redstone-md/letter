@@ -17,6 +17,12 @@ Settings in categories, a sidebar that unfolds again, and more one-time codes.
 ### Fixed
 
 - A folded sidebar has the button that unfolds it. Until now only Ctrl+B did.
+- Tables no longer move by themselves. On Now, Unclear, Later, in lists of mail and in the messenger the
+  rows stay where they are while a mailbox is checked, a fault comes or goes, or mail arrives. What is
+  new is counted on a button in the head, "Show 2 new", and appears with a click or when the page is
+  opened again. A case that was settled on another device stays dimmed until then.
+- Now has one line below its title that is always there: how far the mailboxes were read, or what is
+  wrong and what helps. Several faults open over the list instead of pushing it down.
 - The offer of an update and the questions at the lower edge wait until a page is opened.
 - The rows of the accounts page and the line about the mailboxes in the sidebar keep their height. In an
   opened mail the text appears together with the notes above it.

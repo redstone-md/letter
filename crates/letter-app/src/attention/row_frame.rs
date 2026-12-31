@@ -10,6 +10,9 @@ use crate::{
     },
 };
 
+/// How strong a row stays that somebody else settled while it was in sight.
+pub const SETTLED: f32 = 0.5;
+
 /// Columns of Now, measured from the left edge of the sheet.
 #[derive(Debug, Clone, Copy)]
 pub struct Columns {

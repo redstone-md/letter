@@ -1,7 +1,7 @@
 //! A line of Unclear on Now, with the same columns as a case.
 
 use chrono::Utc;
-use gpui::{App, Entity, SharedString, Window, div, prelude::*};
+use gpui::{App, Div, Entity, SharedString, Window, div, prelude::*};
 use letter_attention::{ReasonValue, ReturnItem};
 use rust_i18n::t;
 
@@ -9,7 +9,7 @@ use super::{
     action_bar::Decision,
     group_words::group_words,
     reasons::answered_words,
-    row_frame::{Columns, reasons_beside, row_frame},
+    row_frame::{Columns, SETTLED, reasons_beside, row_frame},
     statements::{doubt_symbol, in_row, of_unclear},
 };
 use crate::{
@@ -52,8 +52,24 @@ pub fn decisions(row: &UnclearRow) -> impl Iterator<Item = Decision> {
 /// One mail, or a group as one line that says how many it holds.
 #[derive(IntoElement)]
 pub struct UnclearLine {
-    pub session: Entity<Session>,
-    pub entry: UnclearEntry,
+    session: Entity<Session>,
+    /// What the cursor calls the line, whichever of its mails is the first now.
+    item: ReturnItem,
+    entry: UnclearEntry,
+}
+
+/// The line that a page has laid out for this mail.
+pub fn unclear_on_screen(session: &Entity<Session>, item: &ReturnItem, cx: &App) -> Div {
+    let line = session.read(cx).attention.unclear_on_screen(item);
+    let is_over = line.as_ref().is_some_and(|(_, is_over)| *is_over);
+    let row = line.map(|(entry, _)| UnclearLine {
+        session: session.clone(),
+        item: item.clone(),
+        entry,
+    });
+    div()
+        .when(is_over, |line| line.opacity(SETTLED))
+        .children(row)
 }
 
 impl RenderOnce for UnclearLine {
@@ -62,7 +78,7 @@ impl RenderOnce for UnclearLine {
         let Some(row) = self.entry.rows.first().cloned() else {
             return div().into_any_element();
         };
-        let item = ReturnItem::Mail(row.key.clone());
+        let item = self.item.clone();
         let session = self.session.read(cx);
         let is_focused = session.attention.cursor.as_ref() == Some(&item);
         let columns = Columns::of(session);

@@ -22,6 +22,8 @@ struct Place {
     lines: usize,
     line_height: f64,
     view_height: f64,
+    /// Whether the last line stays in sight when the list gets lower.
+    follows_end: bool,
 }
 
 impl Place {
@@ -56,6 +58,11 @@ impl LongList {
     /// So many lines, each of a height in units of the text size.
     pub fn set_lines(&self, lines: usize) {
         self.0.borrow_mut().lines = lines;
+    }
+
+    /// For a bar that the user calls up: it must not cover the row it is about.
+    pub fn follow_end(&self, is_followed: bool) {
+        self.0.borrow_mut().follows_end = is_followed;
     }
 
     /// The first line that is in sight, with the part of it that is not.
@@ -175,8 +182,7 @@ impl LongList {
         place.line_height = line_height;
         let was_at_end = place.view_height > 0. && place.top > 0. && place.top >= place.end();
         place.view_height = f64::from(f32::from(bounds.size.height));
-        if was_at_end {
-            // The last line stays in sight when a bar comes in below.
+        if was_at_end && place.follows_end {
             place.top = place.end();
         }
         place.top = place.top.clamp(0., place.end());
@@ -212,6 +218,7 @@ mod tests {
             lines,
             line_height: 36.,
             view_height: 800.,
+            follows_end: false,
         })))
     }
 

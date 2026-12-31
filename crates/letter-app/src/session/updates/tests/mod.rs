@@ -1,3 +1,4 @@
+mod offering;
 mod placing;
 
 use std::sync::{

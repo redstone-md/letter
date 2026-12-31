@@ -30,8 +30,15 @@ pub fn claim_block(session: &Entity<Session>, cx: &App) -> Div {
     let palette = Palette::of(cx);
     let state = session.read(cx);
     let claim = state.claim();
+    let unshown = state.unshown();
+    let has_cases = !state.attention.board.needs_me.is_empty();
     let way = way_out(session, claim.as_ref());
     let words = match claim {
+        // They came while the page said that there are none.
+        None if has_cases && unshown > 0 => Words {
+            title: plural("now.title", state.waiting_cases().unwrap_or_default()),
+            detail: String::new(),
+        },
         Some(claim) => words(claim, state),
         None if state.attention.is_unreadable => Words {
             title: t!("claim.unreadable").into_owned(),
@@ -46,6 +53,8 @@ pub fn claim_block(session: &Entity<Session>, cx: &App) -> Div {
         .px(dp(24.))
         .pt(dp(16.))
         .pb(dp(28.))
+        // As high as two lines of explanation and a button, whatever is said.
+        .min_h(dp(172.))
         .flex()
         .items_center()
         .gap(dp(36.))

@@ -14,6 +14,7 @@ mod planned;
 mod replies;
 mod room;
 mod rules;
+pub(crate) mod steady;
 mod unclear;
 mod welcome;
 

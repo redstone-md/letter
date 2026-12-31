@@ -2,9 +2,7 @@
 
 use chrono::Utc;
 use gpui::{Context, Div, SharedString, div, prelude::*};
-use letter_accounts::AccountId;
 use letter_attention::CaseId;
-use letter_mail::FailureKind;
 use rust_i18n::t;
 
 use super::{
@@ -17,108 +15,23 @@ use super::{
     NowPage,
 };
 use crate::{
-    accounts::reason_words,
-    session::{Page, Session, data::DataState},
-    settings::data::fault_words,
+    session::{Page, Session},
     shared::{
-        dates::DateLabel,
         due::{Urgency, span},
-        plural::{capitalized, plural, plural_with},
-        ui::{Button, FaultLine, dp},
+        plural::{plural, plural_with},
+        ui::dp,
     },
 };
 
 impl NowPage {
-    /// Several mailboxes fail for the same reason, which is one line.
-    pub(super) fn common_fault(
-        &self,
-        reason: FailureKind,
-        accounts: &[AccountId],
-        cx: &Context<Self>,
-    ) -> FaultLine {
-        let session = self.session.read(cx);
-        let failing = accounts.iter().filter_map(|id| session.account(id));
-        let cause = reason_words(reason, failing);
-        let total = accounts.len() as u64;
-        let count = plural("claim.mailboxes", total);
-        let needs_form = reason.needs_user() || reason == FailureKind::ServerNotFound;
-        let label = if needs_form {
-            t!("claim.open_accounts")
-        } else {
-            t!("health.try_again")
-        };
-        let accounts = accounts.to_vec();
-        let act = cx.listener(move |this, _, _, cx| {
-            this.session.update(cx, |session, cx| {
-                if needs_form {
-                    return session.show(Page::Accounts, cx);
-                }
-                for account in &accounts {
-                    session.synchronize_account(account);
-                }
-            });
-        });
-        let words = if reason == FailureKind::NotSignedIn {
-            plural("now.need_sign_in", total)
-        } else {
-            t!(
-                "now.common_fault",
-                cause = capitalized(&cause),
-                count = count
-            )
-            .into_owned()
-        };
-        FaultLine::new(words).action(Button::new("common-fault", label).small().on_click(act))
-    }
-
-    /// The disk with the user's own copies may be lying in a drawer.
-    pub(super) fn no_copy(&self, cx: &Context<Self>) -> Option<FaultLine> {
-        let session = self.session.read(cx);
-        let (copies, last) = session.overdue_copy()?;
-        let folder = copies.folder.display();
-        let mut words = match last {
-            Some(last) => {
-                let date = DateLabel::new(last).full();
-                t!("data.overdue", folder = folder, date = date)
-            }
-            None => t!("data.overdue_first", folder = folder),
-        }
-        .into_owned();
-        let state = session.area::<DataState>();
-        let last_try = state.and_then(|state| state.copying.as_ref());
-        if let Some(Err(fault)) = last_try {
-            words = format!("{words}. {}", fault_words(fault));
-        }
-        let folder = copies.folder.clone();
-        let again = Button::new("copy-now", t!("data.copy_now"))
-            .small()
-            .disabled(state.is_some_and(|state| state.is_copying))
-            .on_click(cx.listener(move |this, _, _, cx| {
-                let folder = Some(folder.clone());
-                this.session
-                    .update(cx, |session, cx| session.copy_into(folder, cx));
-            }));
-        Some(FaultLine::new(words).action(again))
-    }
-
-    pub(super) fn withheld(&self, count: usize, cx: &Context<Self>) -> Div {
-        let show = cx.listener(|this, _, _, cx| {
-            this.session
-                .update(cx, |session, cx| session.release_rows(cx));
-        });
-        let words = plural("now.new", count as u64);
-        folded_line(TextLink::new("withheld", words, show))
-    }
-
     /// Stands below the newest alerts of one kind.
     pub(super) fn alike(&self, id: CaseId, count: usize, cx: &Context<Self>) -> Div {
         let show = cx.listener(move |this, _, _, cx| {
             this.session
                 .update(cx, |session, cx| session.unfold_alike(id, cx));
         });
-        let mut cases = self.session.read(cx).attention.board.needs_me.iter();
-        let who = cases.find(|case| case.id == id).map(|case| &case.who);
-        let who = who.map_or("", String::as_str);
+        let case = self.session.read(cx).attention.case_on_screen(id);
+        let who = case.map_or("", |(case, _)| case.who.as_str());
         let words = plural_with("now.alike", count as u64, &[("who", who)]);
         let id = SharedString::from(format!("alike {}", id.0));
         folded_line(TextLink::new(id, words, show))

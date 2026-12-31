@@ -186,6 +186,7 @@ pub fn open_window(
         window.on_window_should_close(cx, move |_, cx| {
             closing.update(cx, |session, cx| session.may_close(cx))
         });
+        session.update(cx, Session::look_anew);
         cx.new(|cx| Workspace::new(session, window, cx))
     })
 }

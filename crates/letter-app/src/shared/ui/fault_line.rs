@@ -3,6 +3,7 @@ use gpui::{AnyElement, App, IntoElement, RenderOnce, SharedString, Window, div, 
 use super::{
     icon::{IconName, icon},
     measure::{TypeScale, dp},
+    tooltip::{TOOLTIP_DELAY, Tooltip},
 };
 use crate::shared::palette::Palette;
 
@@ -12,6 +13,10 @@ use crate::shared::palette::Palette;
 pub struct FaultLine {
     text: SharedString,
     action: Option<AnyElement>,
+    /// Its name when it must not grow: words without room are cut, and the
+    /// pointer shows them whole.
+    single: Option<&'static str>,
+    children: Vec<AnyElement>,
 }
 
 impl FaultLine {
@@ -19,12 +24,26 @@ impl FaultLine {
         Self {
             text: text.into(),
             action: None,
+            single: None,
+            children: Vec::new(),
         }
+    }
+
+    pub fn single(mut self, id: &'static str) -> Self {
+        self.single = Some(id);
+        self
     }
 
     pub fn action(mut self, action: impl IntoElement) -> Self {
         self.action = Some(action.into_any_element());
         self
+    }
+}
+
+impl ParentElement for FaultLine {
+    /// Before the action.
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.children.extend(elements);
     }
 }
 
@@ -44,7 +63,19 @@ impl RenderOnce for FaultLine {
             .bg(palette.signal_background)
             .type_body()
             .child(icon(IconName::Alert, dp(16.), palette.signal))
-            .child(div().flex_1().min_w_0().child(self.text))
+            .child(match self.single {
+                Some(id) => div()
+                    .id(id)
+                    .flex_1()
+                    .min_w_0()
+                    .truncate()
+                    .tooltip_show_delay(TOOLTIP_DELAY)
+                    .tooltip(Tooltip::of(self.text.clone(), None))
+                    .child(self.text)
+                    .into_any_element(),
+                None => div().flex_1().min_w_0().child(self.text).into_any_element(),
+            })
+            .children(self.children)
             .children(self.action)
     }
 }

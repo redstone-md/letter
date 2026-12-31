@@ -16,10 +16,13 @@ use letter_attention::ReturnItem;
 use rust_i18n::t;
 
 use self::{
-    lines::{Line, height, lines},
+    lines::{Line, height, lines, settled},
     pile::Figure,
 };
-use super::now_lines::{Visit, renew};
+use super::{
+    new_rows::show_new,
+    now_lines::{Visit, renew},
+};
 use crate::{
     session::Session,
     shared::{
@@ -81,8 +84,11 @@ impl FirstLookPage {
                 *reached = mailboxes::reach(*reached, &mailbox.state);
             }
         }
-        let lines = lines(session, self.is_wide);
         let is_visit = self.visit.begins(session, &self.list, &self.smooth);
+        let mut lines = lines(session, self.is_wide);
+        if !is_visit {
+            lines = settled(&self.lines, lines);
+        }
         renew(&self.list, &mut self.lines, lines);
         let cursor = &session.attention.cursor;
         if *cursor != self.cursor {
@@ -146,15 +152,14 @@ impl FirstLookPage {
                     .text_color(palette.muted)
                     .child(parts.join(", ")),
             )
+            .children(show_new(&self.session, cx))
     }
 
     /// As high as its lines, and shorter when the window is.
     fn sheet(&self, cx: &mut Context<Self>) -> Div {
         const EDGE: f32 = 8.;
-        let session = self.session.clone();
         let progress = self.progress(cx);
-        let bar = if progress.is_some() { BAR } else { 0. };
-        let full = HEAD + bar + EDGE + self.lines.iter().map(height).sum::<f32>();
+        let full = HEAD + BAR + EDGE + self.lines.iter().map(height).sum::<f32>();
         let rows = list(
             self.list.clone(),
             cx.processor(|this, index: usize, _, cx| this.line(index, cx)),
@@ -171,7 +176,13 @@ impl FirstLookPage {
             .rounded(px(10.))
             .bg(Palette::of(cx).surface)
             .child(self.head(progress.as_ref().map(|(words, _)| words), cx))
-            .children(progress.map(|(_, bar)| div().h(dp(BAR)).flex_none().child(bar)))
+            // Its room stays when everything is read.
+            .child(
+                div()
+                    .h(dp(BAR))
+                    .flex_none()
+                    .children(progress.map(|(_, bar)| bar)),
+            )
             .child(
                 div()
                     .id("first-look")
@@ -179,15 +190,6 @@ impl FirstLookPage {
                     .flex_1()
                     .min_h_0()
                     .overflow_hidden()
-                    .on_mouse_move({
-                        let session = session.clone();
-                        move |_, _, cx| session.update(cx, |session, _| session.hold_rows())
-                    })
-                    .on_hover(move |is_over, _, cx| {
-                        if !is_over {
-                            session.update(cx, Session::release_rows);
-                        }
-                    })
                     .child(self.smooth.wrap_faded(rows, Palette::of(cx).surface)),
             )
     }
