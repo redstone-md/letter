@@ -21,7 +21,8 @@
     "body": "Open this page on the computer and press Download:"
   },
   "files": {
-    "windows": { "name": "Windows", "note": "zip file" },
+    "windows": { "name": "Windows", "note": "installs Letter" },
+    "windowsZip": { "name": "Without installing", "note": "zip file: extract all of it" },
     "macArm": { "name": "M chip", "note": "Apple M1 or later" },
     "macIntel": { "name": "Intel", "note": "Older Macs" },
     "deb": { "name": "Ubuntu, Debian", "note": "deb package" },
@@ -32,9 +33,12 @@
       "name": "Windows",
       "needs": "Windows 10 (1903 or newer) and 11, 64 bit",
       "steps": [
-        { "id": "extract", "text": "Press the file with the right mouse button and choose [Extract All]." },
-        { "id": "start", "text": "Open the new folder and start [letter.exe]. Leave both programs together." },
-        { "id": "smartscreen", "text": "“Windows protected your PC” appears. Press [More info], then [Run anyway]." }
+        {
+          "id": "smartscreen",
+          "text": "Open the file. “Windows protected your PC” appears. Press [More info], then [Run anyway]."
+        },
+        { "id": "me", "text": "Choose [Install for me only]. It needs no administrator." },
+        { "id": "install", "text": "Press [Next], then [Install]. Letter starts at the end." }
       ],
       "besides": {
         "text": "No [Run anyway] button? Smart App Control may be on. Then Windows does not start Letter.",
@@ -74,7 +78,8 @@
     }
   },
   "dialogs": {
-    "extract": { "other": "Open", "press": "Extract All…" },
+    "me": { "press": "Install for me only", "other": "Install for all users" },
+    "install": { "press": "Install", "other": "Cancel" },
     "smartscreen": {
       "title": "Windows protected your PC",
       "first": "More info",
