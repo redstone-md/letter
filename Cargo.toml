@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*", "packaging/release"]
 
 [workspace.package]
-version = "0.0.3"
+version = "0.0.4"
 edition = "2024"
 repository = "https://github.com/redstone-md/letter"
 license = "GPL-3.0-only"

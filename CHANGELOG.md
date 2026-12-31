@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-12-31
+
+More one-time codes are found, and fewer other numbers are taken for one.
+
 ### Fixed
 
 - More one-time codes are found, in all 39 languages: a number that a mail only asks to type ("Type
@@ -18,7 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Known limits
 
-- In a blind test on 373 new invented mails in 38 languages Letter found 139 of 168 codes; 0.0.3 finds
+- In a blind test on 373 new invented mails in 37 languages Letter found 139 of 168 codes; 0.0.3 finds
   103 of them. It offered three wrong codes in 205 mails without one, of a course, a service and a
   parking zone; all three are repaired since. A number typed after signing in, such as that of a poll,
   may still be taken for a code.
@@ -256,7 +260,8 @@ The rest:
 - Signing in to Outlook needs a client ID from Microsoft.
 - There is no automatic update.
 
-[Unreleased]: https://github.com/redstone-md/letter/compare/v0.0.3...HEAD
+[Unreleased]: https://github.com/redstone-md/letter/compare/v0.0.4...HEAD
+[0.0.4]: https://github.com/redstone-md/letter/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/redstone-md/letter/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/redstone-md/letter/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/redstone-md/letter/releases/tag/v0.0.1
