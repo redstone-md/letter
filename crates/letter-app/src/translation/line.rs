@@ -117,28 +117,26 @@ impl Line<'_> {
         cx: &App,
     ) -> Div {
         let palette = Palette::of(cx);
-        div().type_body().text_color(palette.muted).child(
-            div()
-                .min_h(dp(28.))
-                .flex()
-                .flex_wrap()
-                .items_center()
-                .gap_x(dp(16.))
-                .child(
-                    div()
-                        .max_w_full()
-                        .flex()
-                        .gap(dp(8.))
-                        // Beside the first line, when there are several.
-                        .child(div().h(dp(20.)).flex().items_center().child(icon(
-                            IconName::Languages,
-                            dp(16.),
-                            palette.muted,
-                        )))
-                        .child(div().min_w_0().child(words.into())),
-                )
-                .children(links),
-        )
+        let icon = icon(IconName::Languages, dp(16.), palette.muted);
+        let words = div()
+            .flex_1()
+            .min_w_0()
+            .min_h(dp(28.))
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap_x(dp(16.))
+            .child(div().max_w_full().child(words.into()))
+            .children(links);
+        // Beside the first line, when there are several.
+        let icon = div()
+            .h(dp(28.))
+            .flex()
+            .flex_none()
+            .items_center()
+            .child(icon);
+        let line = div().flex().gap(dp(8.)).child(icon).child(words);
+        div().type_body().text_color(palette.muted).child(line)
     }
 
     fn offer(&self, language: &str, cx: &App) -> Div {

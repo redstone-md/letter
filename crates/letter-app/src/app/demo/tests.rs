@@ -25,8 +25,12 @@ fn what_runs_out_first_stands_first_and_the_notices_nowhere() {
     let services = Services::demo(&Settings::default()).expect("the demo");
     let board = board(&services);
 
-    assert_eq!(board.needs_me[0].title, "Sign the consent for the trip");
-    let ticket = &board.needs_me[1];
+    // "By Thursday" runs out before the ticket only on a Thursday.
+    let is_fixed = |row: &&CaseRow| row.title != "Notes on the autumn issue";
+    let mut first = board.needs_me.iter().filter(is_fixed);
+    let consent = first.next().map(|row| row.title.as_str());
+    assert_eq!(consent, Some("Sign the consent for the trip"));
+    let ticket = first.next().expect("the ticket");
     assert_eq!(ticket.title, "Copyright complaint, web-1 [Ticket#40217]");
     assert!(matches!(ticket.due, DueTime::At { .. }) && ticket.has_countdown);
     let quote = ticket.consequence.as_ref().expect("a consequence");
