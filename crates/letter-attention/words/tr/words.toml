@@ -782,6 +782,8 @@ numbers = ["bir|tek", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", 
 tens = ["kırk"]
 # A span after these belongs to its own sentence: "yaklaşık on dakika".
 loose = ["yaklaşık", "ortalama", "ilk", "en", "son"]
+lasted = ["başarısız"]
+linking = ["ve"]
 noon = ["öğlen", "öğle", "öğlene", "öğleye"]
 before_noon = ["öö"]
 after_noon = ["ös"]

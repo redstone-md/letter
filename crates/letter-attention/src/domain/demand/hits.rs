@@ -2,7 +2,7 @@
 
 use super::{
     lexicon::Lexicon,
-    tokens::{Span, Text},
+    tokens::{Span, Text, Token},
     topic::Topic,
 };
 use crate::model::finding::Loss;
@@ -36,6 +36,11 @@ pub struct Hits<'a> {
     pub settled: Vec<Span>,
     /// The sentences that ask only a reader who did not do it himself.
     pub not_you: Vec<bool>,
+    /// The notice of an ordinary sign-in: nothing says that it was a stranger,
+    /// or that anything happened after it.
+    pub is_plain_sign_in: bool,
+    /// An amount stands somewhere in the mail.
+    pub names_money: bool,
     denied: Vec<Span>,
 }
 
@@ -44,7 +49,7 @@ const BEHIND: usize = 3;
 
 impl<'a> Hits<'a> {
     /// `mine` are the names of the user's own servers and addresses.
-    pub fn find(lexicon: &'a Lexicon, text: &'a Text, mine: &[Span]) -> Self {
+    pub fn find(lexicon: &'a Lexicon, text: &'a Text, mine: &[Span], names_money: bool) -> Self {
         let mut refusals = Refusals::find(lexicon, text);
         for object in mine {
             refusals.things[object.first..=object.last].fill(Some(Thing::Service));
@@ -101,9 +106,7 @@ impl<'a> Hits<'a> {
                 || tells_of_somebody(lexicon, text, span)
                 || is_polite
                 || refusals.is_disclaimer(text, span)
-                || [&offers, &not_you]
-                    .iter()
-                    .any(|spared| spared.get(text.sentence_of(span)) == Some(&true)))
+                || offers.get(text.sentence_of(span)) == Some(&true))
         });
         let mut promises = lexicon.find(Topic::Promise, text);
         // "Our team will respond within" is a promise, "we need a reply
@@ -130,7 +133,9 @@ impl<'a> Hits<'a> {
             promises,
             unrelated,
             settled,
+            is_plain_sign_in: !names_money && is_plain_sign_in(lexicon, text, &not_you),
             not_you,
+            names_money,
             denied: refusals.denied,
         }
     }
@@ -148,26 +153,41 @@ impl<'a> Hits<'a> {
     }
 }
 
-/// "If you do not recognise this sign-in, reset your password", and the second
-/// sentence of "If this was you, there is nothing to do. If not, reset it." Only
-/// in the notice of an ordinary sign-in: "suspicious" and "someone else" mean
-/// that it was not the reader.
+/// "If you do not recognise it, reset your password", the sentence behind "Not
+/// you?", and "If not, reset it" behind "If this was you, all is well".
 fn asked_if_not_you(lexicon: &Lexicon, text: &Text) -> Vec<bool> {
-    let alarming = &lexicon.vocabulary.alarming;
-    let mut words = (0..text.tokens().len()).filter_map(|at| text.word(at));
-    if !lexicon.has(Topic::SignIn, text) || words.any(|word| alarming.has(word)) {
-        return Vec::new();
-    }
     let mut asked = sentences_with(lexicon, Topic::NotYou, text);
-    let conditions = lexicon.find(Topic::Condition, text);
+    for question in lexicon.find(Topic::NotYou, text) {
+        let sentence = text.sentence_of(question);
+        let last = text.sentence(sentence).next_back();
+        if last.and_then(|at| text.word(at)) == Some("?")
+            && let Some(next) = asked.get_mut(sentence + 1)
+        {
+            *next = true;
+        }
+    }
+    let if_not = lexicon.find(Topic::IfNot, text);
     for was_you in lexicon.find(Topic::WasYou, text) {
-        let next = text.sentence_of(was_you) + 1;
-        let begins = |word: &Span| word.first == text.sentence(next).start;
-        if next < asked.len() && conditions.iter().any(begins) {
-            asked[next] = true;
+        // "Was that you? Then ignore this mail. If not, change it."
+        let after = text.sentence_of(was_you);
+        for next in after + 1..asked.len().min(after + 3) {
+            let begins = |word: &Span| word.first == text.sentence(next).start;
+            asked[next] |= if_not.iter().any(begins);
         }
     }
     asked
+}
+
+/// "Suspicious", "someone else" and "your recovery address was changed" mean
+/// more than a sign-in, unless they stand behind "if this was not you".
+fn is_plain_sign_in(lexicon: &Lexicon, text: &Text, not_you: &[bool]) -> bool {
+    let alarming = &lexicon.vocabulary.alarming;
+    let mut said = text.tokens().iter().enumerate();
+    let mut is_alarm = |(at, token): (usize, &Token)| {
+        not_you.get(token.sentence) != Some(&true)
+            && text.word(at).is_some_and(|word| alarming.has(word))
+    };
+    lexicon.has(Topic::SignIn, text) && !said.any(&mut is_alarm)
 }
 
 /// "Il pense à toi": whoever does it stands before the verb, so nobody is asked.

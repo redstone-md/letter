@@ -134,6 +134,7 @@ youcan = ["(kun|kan|kon|zou|wil|wilde|wou) (je|jij|ge|gij|u)", "(kunt|zoudt|wilt
 notyet = ["nog (steeds|altijd)? (geen|niet|niets)", "(tot op heden|tot nu toe|tot nog toe|helaas|tot dusver|vooralsnog) (nog)? (geen|niet|niets)"]
 
 [words]
+not_you = ["(als|indien) (jij|je|u) (dit|dat|het) niet (was|bent|waart)", "was (jij|u) (dit|dat) niet"]
 suspended = [
   "{modal} ~~ {locked} ~ (worden|zijn|raken)", "{modal} ~~ (worden|zijn) ~ {locked}", "{be} ~~ {locked}", "{thing} ~~ {locked}", "{locked} ~ {thing}",
   "(is|wordt|zijn|worden|werd) {locked}", "{locked} (is|wordt|zijn|worden|werd|raakt)", "(heeft|hebben|hebt|heb) ~~ {thing} ~~ {locked}",
@@ -458,6 +459,8 @@ numbers = ["een|ene", "twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "n
 tens = ["twintig", "dertig", "veertig"]
 # A span after these belongs to its own sentence: "over tien minuten".
 loose = ["in", "na", "over", "voor", "sinds", "gedurende", "minimaal", "minstens"]
+lasted = ["mislukt", "mislukte"]
+linking = ["en"]
 noon = ["middag"]
 before_noon = ["ochtends", "voormiddag", "smorgens", "ochtend"]
 after_noon = ["middags", "avonds", "namiddag", "smiddags", "savonds"]

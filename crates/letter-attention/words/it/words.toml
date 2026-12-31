@@ -156,6 +156,9 @@ place = [
 ]
 
 [words]
+not_you = ["se non (sei stato|eri|è stato|sei stata|è stata) (tu|lei)"]
+was_you = ["se (eri|sei stato|sei stata) tu"]
+if_not = ["^ in caso contrario", "^ altrimenti", "^ se no"]
 suspended = [
   "(dovuto|dobbiamo|dovremo|costretti a|siamo costretti a) ~ (sospendere|fermare|bloccare|interrompere|disattivare|chiudere)", "(sospeso|fermato|bloccato|interrotto) ~ (lavori|cantiere|consegne|consegna|produzione|fornitura)",
   "(lo|la|li|le|l'|l) (abbiamo|ho|hanno|ha) ~ ({locked}|{closed}|mess<o> offline|mess<o> fuori servizio)", "(mess<o>|tolt<o>|portat<o>|tenut<o>) (offline|fuori servizio|fuori linea)", "non (sarà|saranno|verrà|verranno|è|sono) più ~ (accettat<o>|valid<o>|riconosciut<o>|copert<o>|assicurat<o>)", "{job} ~~ non (è|sono|si è|si sono) (stat<o>)? (partit<o>|avviat<o>|eseguit<o>|complet*|finit<o>)",
@@ -416,6 +419,8 @@ months = [
 numbers = ["un|uno|una", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci"]
 # A span after these belongs to its own sentence: "tra dieci minuti".
 loose = ["tra", "fra", "nei", "nelle", "per", "da", "dopo", "durante", "in", "ogni", "almeno", "trascorsi", "decorsi"]
+lasted = ["fallita", "fallito", "fallite", "falliti"]
+linking = ["e", "ed"]
 noon = ["mezzogiorno"]
 before_noon = ["mattina", "mattino", "am"]
 after_noon = ["pomeriggio", "sera", "pm"]

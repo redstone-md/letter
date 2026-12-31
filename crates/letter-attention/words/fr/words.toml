@@ -136,6 +136,9 @@ form = [
 harm = ["phishing", "hameçonnage", "malware", "logiciel<s> malveillant<s>", "spam<s>", "pourriel<s>", "attaque<s>", "scan<s>", "scan de ports", "scans de ports", "force brute", "trafic malveillant", "courriels indésirables", "botnet", "intrusion<s>"]
 
 [words]
+not_you = ["si (ce|cela) (n'était|n'est) pas vous", "si vous n'êtes pas à l'origine ~", "si vous (n'avez) pas ~ (créé|demandé|ajouté|effectué|généré) ~"]
+was_you = ["si c'était vous"]
+if_not = ["^ sinon", "^ dans le cas contraire"]
 suspended = [
   "(dépassé|épuisé|consommé) ~ (forfait|data|crédit|volume|enveloppe|franchise)", "(données|base|fichier<s>|disque|sauvegarde<s>) ~~ (corrompu<e>|illisible<s>|irrécupérable<s>)", "(ne|n') ~ (peut|pouvons|peux|arrive|arrivons) ~ (restaurer|récupérer ~ (données|fichiers|sauvegarde<s>))",
   "(message|mail|courriel|e mail|email) ~~ (n'a|n'ont) pas ~ (être)? ~ (remis|distribué<e>|délivré<e>|livré<e>|acheminé<e>)", "(assurance|mutuelle|garantie|contrat|police) ~ ne ~ (couvre|couvrira|couvrent|garantit|protège) (plus|pas) ~", "(incident|panne|problème|bug|souci) ~~ (toujours pas|encore pas|n'est pas encore|n'est toujours) ~", "(incident|panne|problème) ~ (sur|avec|de) ~ {yours} {thing} ~ n'est pas ~",
@@ -406,6 +409,8 @@ months = [
 ordinal = ["er", "ère", "e", "ème"]
 numbers = ["un|une", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"]
 loose = ["dans", "en", "après", "pendant", "durant", "depuis", "encore", "plus"]
+lasted = ["échoué", "échouée"]
+linking = ["et"]
 noon = ["midi"]
 before_noon = ["matin"]
 after_noon = ["soir"]

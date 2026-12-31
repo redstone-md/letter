@@ -27,6 +27,7 @@ use super::{
 };
 use crate::{
     domain::{
+        amount::names_amount,
         dates::{self, Clock},
         figures,
         language::{Heard, Listener},
@@ -106,6 +107,7 @@ impl LanguageRules for WordRules {
             objects: ObjectIndex::new(objects),
             clock: Clock::new(evidence),
             by_machine: is_by_machine(content),
+            names_money: names_amount(content),
             is_over: structure::is_marked_over(&content.subject)
                 || reports::needs_nothing(lexicon, &zones),
         };
@@ -153,6 +155,7 @@ struct Reading<'a> {
     objects: ObjectIndex<'a>,
     clock: Clock,
     by_machine: bool,
+    names_money: bool,
     /// The subject says that the reported fault is over, or the text that the
     /// reader has nothing to do about it.
     is_over: bool,
@@ -167,7 +170,7 @@ impl Reading<'_> {
             .filter(|(object, _)| object.kind != ObjectKind::Domain)
             .filter_map(|(_, bytes)| text.span_of(bytes))
             .collect();
-        let mut hits = Hits::find(self.lexicon, text, &mine);
+        let mut hits = Hits::find(self.lexicon, text, &mine, self.names_money);
         let endings: Vec<_> = self
             .lexicon
             .find(Topic::Ended, text)

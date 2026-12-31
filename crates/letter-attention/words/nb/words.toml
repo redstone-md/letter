@@ -87,6 +87,7 @@ pay = [
 not = ["ikke", "ikkje", "ei", "ikke lenger", "ennå ikke", "enda ikke", "fortsatt ikke", "fremdeles ikke", "ikke ~ lenger", "ikke mer"]
 
 [words]
+not_you = ["hvis (det|dette) ikke var deg"]
 suspended = [
   "(viser|gir|får) ~ (feilmelding*)", "(på vei til|holder på|i ferd med|på veg til) ~ å ~ {lock}", "({thing}|det) ~ (er|er blitt|blir) ~ (treg|tregt|trege|sein|treige)", "({thing}|{job}|{form}|kassa|det) ~ (kødder|krangler|henger|tuller|streiker)", "(epost*|e post*|mailen|mailene|meldinger|sms) ~~ (ikke|ikkje) ~ (fram|frem|gjennom|leveres)", "{job} ~~ ikke ~ (gått|kjørt|skjedd)", "(tollen|tolletaten|posten|speditøren) ~ (holder|holder tilbake|stoppet)", "(vi|kunder*|kundene) ~ får ikke ~ (betalt|logget|bestilt|kjøpt|åpnet)", "(neste (steg|skritt|trinn)|nødt til|tvunget til|besluttet|planlegger|måtte) ~ å ~ {lock} ~ {thing}", "(måtte|må) ~ (ta|tatt) (ned|offline) ~", "(måtte|nødt til å|tvunget til å) ~ ta ~~ (ned|offline|av nett|av nettet)", "(tar|tok) ~ {thing} ~ (av nett|av nettet|ned|offline)", "(tar|tok) (vi|de) ~ (maskinen|serveren|siden|sida) ~ (av nett|ned|av nettet|offline)", "(den|det|de|alt) (ligger|er|var) ~ (nede|offline)", "(mistet|mista|ingen|brutt) ~ (kontakt|kontakten|forbindelse|forbindelsen) ~ (med|til)", "(er|står) ~ (ikke|ikkje) ~ (beskyttet|sikret|overvåket|dekket|tilkoblet)", "{thing} ~~ {not} ~ aktiv<t>", "(igjen|ledig) av ~ (plass|plassen|*plass|*plassen|kvote*)", "(ingen|ikke) ~ (flere|nye|lenger) ~ ({job}|sikkerhetskopier|sikkerhetskopiar)", "(dagpenge*|sykepenge*|foreldrepenge*|sosialhjelp*|bostøtte*|lønn|lønna|lønnen|pensjon*|ytelsen|støtten) ~~ (stopper|stoppes|stanses|stoppet|reduseres|bortfaller|faller bort|opphører|holdes tilbake|settes i bero|utbetales ikke|blir ikke utbetalt)", "{thing} ~~ (har vært|vært|har ligget) ~ (nede|utilgjengelig*|offline|borte)", "(kobler|stenger|slår|skrur|tar|trekker|kutter) (vi|de) ~ (fra|av|ned|ut|inn|for) ~ {thing}", "{thing} ~~ {locked}", "{locked} ~ {thing}", "{modal} ~~ {lock} ~ {thing}", "{modal} ~~ {thing} ~~ {lock}", "{lock} (vi|dere|de) ~ {thing}", "(vi|og|eller|derfor) {lock} ~ {thing}", "vi ~~ {locked} ~ {thing}", "(har|hadde) (vi|banken|de) ~~ {locked}", "{modal} (vi|de|banken) ~~ {lock}", "(ellers|så|i motsatt fall) ~~ ({lock}|{locked})",
   "(stenger|stenges|stengt|stenge|slås av|skrus av|kuttes|kutter|kuttet) ~ (av)? ~ (strømmen|vannet|varmtvannet|varmen|gassen|strømforsyning*|nettet|tilgang*|internett*)", "{thing} ~~ (stenges|stengt|kuttes|kuttet|avslått)", "{locking} av ~ {thing}", "{thing} {locking}", "(unngå|forhindre|hindre|fare for|risiko for|risikerer|trussel om|melding om|varsel om|beskjed om|advarsel om) ~ {locking}", "{locking} ~ (skjer|finner sted|gjennomføres|iverksettes|planlagt|trer i kraft|vil skje)",
@@ -289,6 +290,8 @@ numbers = ["en|et|ett|én|ei", "to", "tre", "fire", "fem", "seks", "sju|syv", "�
 tens = ["tjue", "tretti", "førti", "tyve", "tredve"]
 # A span after these belongs to its own sentence: "om ti minutter".
 loose = ["om", "etter", "i", "på", "under", "minst", "siden"]
+lasted = ["feilet", "mislyktes"]
+linking = ["og"]
 bare_day = ["den"]
 through = ["til", "og"]
 not_by = ["med"]

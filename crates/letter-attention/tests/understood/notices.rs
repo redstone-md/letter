@@ -49,6 +49,9 @@ fn new_terms_with_a_loss_a_demand_or_a_price_keep_their_date() {
          Free accounts will be closed.",
         "You must accept the new terms by March 7 2027.",
         "Our new terms take effect on March 20 2027. Please confirm your address by March 7 2027.",
+        "Please move your files before the new policy takes effect on March 7 2027.",
+        "Please review our new terms, which take effect March 7 2027. You will pay $5 more.",
+        "If you do not accept the new rent, please write to us before March 7 2027.",
     ] {
         let (place, due) = placed("Our terms", text);
         assert_eq!(place, Place::NeedsMe, "{text}");
@@ -84,10 +87,31 @@ fn a_stolen_account_is_a_case_whatever_the_rest_says() {
         "New sign-in, and your recovery address was changed. If you don't recognize this \
          activity, reset your password immediately.",
         "New sign-in. If this was not you, your account may be locked within 24 hours.",
+        "New login from an unknown device. If this was not you, reset your password immediately.",
+        "New login. 900 EUR went to Peru. If this was not you, reset your password immediately.",
         "Your password was changed. If you did not do this, contact us immediately.",
     ] {
         assert_eq!(placed("Your account", text).0, Place::NeedsMe, "{text}");
     }
+}
+
+/// Nobody knows yet whether it was the user, so nothing is overdue on arrival.
+#[test]
+fn what_only_a_stranger_would_have_to_answer_has_no_hour() {
+    for text in [
+        "A key was added. If you did not add it, remove it immediately and change your password.",
+        "An app password was created.\n\nNot you? Change your password immediately.",
+        "Ein App-Passwort wurde erstellt. Wenn Sie das nicht waren, ändern Sie sofort Ihr Passwort.",
+        "Создан пароль приложения. Если это были не вы, немедленно смените пароль.",
+    ] {
+        assert_eq!(
+            placed("Your account", text),
+            (Place::NeedsMe, None),
+            "{text}"
+        );
+    }
+    let (_, due) = placed("Your account", "Pay the open invoice immediately.");
+    assert_eq!(due, Some(0));
 }
 
 /// "At least 30 days after this notice" is counted from the mail.

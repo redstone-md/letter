@@ -102,7 +102,7 @@ in one that nobody expected. Keep words out that mean something else elsewhere: 
 "at the till". The lists `common` of the other languages show what is frequent there.
 
 `trust = "full"` needs a phrase list for every topic except `renews_itself`,
-`called_off`, `takes_effect`, `granted`, `by_after`, `sign_in`, `not_you`, `was_you`,
+`called_off`, `takes_effect`, `granted`, `by_after`, `sign_in`, `not_you`, `was_you`, `if_not`,
 `missing_goods` and `exposed`. The check names what is missing.
 
 ## Notation
@@ -213,9 +213,10 @@ What takes a warning back.
 | `offer` | help lines and advertising: "if you have questions, write to us", "buy now" |
 | `service_question` | questions nobody answers: "Any questions?", "Forgot your password?" |
 | `missing_goods` | "Something missing in your parcel?" The next sentence is then an offer. Without this list that sentence is read as a request, and the mail stays in sight |
-| `sign_in` | the notice of a new sign-in. `not_you` and `was_you` count only in such a mail, and only without a word of `alarming` |
-| `not_you` | "If this was not you", "if you do not recognise this sign-in". The sentence asks for nothing at once of a reader who did it himself. A loss in it stays one |
-| `was_you` | "If this was you, there is nothing to do". The next sentence then asks as in `not_you` if it begins with a word of `condition` |
+| `sign_in` | the notice of a new sign-in. Without a word of `alarming` outside "if this was not you", and without money, it sets no date |
+| `not_you` | "If this was not you", "if you did not create this key", "Not you?". "Immediately" in the sentence, or behind the question, then names no moment. A loss in it stays one |
+| `was_you` | "If this was you, there is nothing to do". One of the next two sentences then asks as in `not_you` if it begins with `if_not` |
+| `if_not` | "^ if not", "^ otherwise" |
 | `disclaimer` | small print. Takes back the whole sentence |
 | `advice` | articles about a danger. Takes back the whole sentence |
 | `promise` | what the *sender* will do: "we reply within 24 hours" |
@@ -250,7 +251,7 @@ Time. The date itself is found without a list.
 | `by_after` | behind a date: Turkish `kadar`, Hungarian `előtt` |
 | `ends` | before the date of an event: "expires on", "from" |
 | `called_off` | days that are no deadline: "on 5 May has been cancelled", "since today", "as of this morning", "to this day" |
-| `takes_effect` | "our new terms take effect on". A day beside it is no deadline of a mere request in a text without a loss, a demand or a word of `costs` |
+| `takes_effect` | "our new terms take effect on". A day beside it is no deadline in a text without a loss, a demand, money or a word of `costs`, if every request there has a word of `look` |
 | `granted` | "you have at least 30 days". These days then count, and not the day on which the sender changes something |
 | `today`, `tomorrow`, `after_tomorrow` | |
 | `day_end`, `week_end`, `month_end`, `year_end` | "end of the month", "close of business" |
@@ -298,8 +299,10 @@ do not. `a|b` belongs together in the lists with a fixed length.
 | `ago` | behind a span in the past |
 | `loose` | before a span that starts no deadline by itself: "in ten minutes" |
 | `alarming` | words that say that a sign-in was not the reader, or that more has happened: suspicious, else, stolen, changed |
-| `costs` | words that say that new terms may cost more: price, fee, EUR |
-| `lasted` | right before a word of `loose`, for something that is over: "failed *in* 3 minutes" says how long it took. Words that also stand in a threat are missing: "will be cancelled in 3 days" |
+| `costs` | words that say that new terms may cost more or give less: price, fee, rise, paid, longer |
+| `look` | words of a request that asks for no more than a look: review, read, check |
+| `linking` | "and" between two halves of a sentence: "issued today *and* valid until 1 March", "failed in 3 hours *and* 12 minutes" |
+| `lasted` | for something that is over, up to two words before a span or right behind minutes and hours: "failed *in* 3 minutes" says how long it took. Words that also stand in a threat are missing: "will be cancelled in 3 days" |
 | `not_by` | before a span that is an amount: "overdue *by* 30 days" |
 | `price` | before a unit that is a price: "500 Kč *za* hodinu" |
 | `leads_to_day` | "do dne 5. 1." leads to a date and is no span of a day |

@@ -77,6 +77,22 @@ fn code_in_the_talk_of_people_has_no_date_in_either_text() {
     assert_ne!(deliver(&letter).place, Place::NeedsMe);
 }
 
+/// Words between three backticks on one line are no block, and people paste the
+/// notice of a registrar into one.
+#[test]
+fn what_a_person_says_beside_code_or_quotes_in_it_counts() {
+    for text in [
+        "```npm test``` is red.\n\nYour account will be suspended on 20 February 2027.",
+        "```\nerror 7\n\nYour certificate expires tomorrow, please renew it.",
+        "The registrar writes:\n\n```\nbirch.example expires on 20 February 2027.\n```",
+    ] {
+        let placement = deliver(&notice("Mira", "mention", text));
+        assert_eq!(placement.place, Place::NeedsMe, "{text}");
+    }
+    let pasted = "```\nDear operator, your account will be suspended.\n```\nFYI";
+    assert_in_sight(&deliver(&notice("Mira", "mention", pasted)), pasted);
+}
+
 #[test]
 fn what_waits_for_the_user_stays_in_sight() {
     let failed = "Deployment failed. The build of project shop exited with code 1.";

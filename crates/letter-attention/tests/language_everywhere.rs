@@ -81,7 +81,8 @@ fn small_print_for_somebody_else_asks_nothing_of_the_reader() {
 fn the_foot_that_names_the_owner_of_the_text_is_no_complaint() {
     let mut wrong = Vec::new();
     for (language, foot) in sentences(include_str!("corpus/imprint.tsv")) {
-        let found = labels(&read(plain("Info", foot)));
+        let text = format!("Order 1182 is on its way.\n\n{foot}");
+        let found = labels(&read(plain("Info", &text)));
         if found.contains("abuse") || found.contains("legal") {
             wrong.push((language, foot, found));
         }

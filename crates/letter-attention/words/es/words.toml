@@ -76,6 +76,9 @@ failed = ["rechazad<o>", "fallid<o>", "fallado", "falló", "denegad<o>", "devuel
 your = ["su", "sus", "tu", "tus", "vuestr<o>", "suy<o>", "tuy<o>"]
 
 [words]
+not_you = ["si no (has sido|fuiste|eras|ha sido|fue) (tú|usted)"]
+was_you = ["si (has sido|fuiste|eras) tú"]
+if_not = ["^ si no", "^ de lo contrario", "^ en caso contrario"]
 suspended = [
   "{be} ~ {locked} ~", "{thing} ~~ {locked}", "{locked} ~ {thing}", "se ~ {locks} ~~ {thing}", "{thing} ~~ {locks}", "{locks} ~ {thing}", "(se|le|les|te|os) (le|les|te|os|nos|me)? ({locks}|{stops}) ~", "se ~ {stops} ~~ {thing}", "{modal} ~ {lock} ~", "{lock} ~ {thing}", "{locking} (temporal|definitiv<o>|inmediat<o>|automátic<o>|parcial|total)? (de|del|en) ~ {thing}", "{thing} ~ {locking}", "(evitar|evite|evita|impedir|prevenir|riesgo de|aviso de|orden de|amenaza de|proceder|procederemos|procederá) ~ {locking}", "{locking} (inminente|inmediat<o>|programad<o>|previst<o>|efectiv<o>)", "(aviso|orden|fecha) de (corte|suspensión|desconexión|bloqueo)", "corte (de|del) (luz|agua|gas|suministro|servicio|corriente|internet)", "corte* programad<o>", "(perderá|perderán|perderás|perderéis|perder|pierde|pierdes|pérdida) ~ (acceso|cobertura|servicio|derecho|prestación)",
   "(sin|no tendrá|no tendrás|no tendremos|no habrá|no hay|no tenemos|no tengo|quedarse sin|quedaremos sin|quedará sin) ~ (acceso al|acceso a|agua|agua caliente|luz|gas|calefacción|suministro|corriente|internet|cobertura|conexión|línea)", "{thing} ~~ (no está|no estará|ya no está|no estarán|no están|no se encuentra) ~ (disponible|disponibles|accesible|accesibles|operativ<o>|activ<o>|conectad<o>|en línea)", "{thing} ~ (inaccesible|inactiv<o>|inoperativ<o>|inutilizable|offline|no disponible)", "{thing} ~~ (dejará|dejarán|deja|dejado|dejó) de (funcionar|estar|responder|prestarse|recibir|enviar|ser)", "(dejará|dejarás|dejaréis|dejarán) de (tener|poder|recibir|estar)", "no ~ (podrá|podrás|podréis|podrán|puede|puedes|pueden|podemos|podremos|podré|puedo) ~~ (acceder|entrar|iniciar sesión|usar|utilizar|usarlo|enviar|recibir|operar|publicar|conectar|conectarse|viajar|volar|embarcar|circular|pagar|comprar|vender|cobrar|facturar|trabajar)",
@@ -276,6 +279,8 @@ numbers = ["un|uno|una", "dos", "tres", "cuatro", "cinco", "seis", "siete", "och
 tens = []
 # A span after these belongs to its own sentence: "en diez minutos".
 loose = ["en", "dentro", "tras", "durante", "por", "cabo", "menos"]
+lasted = ["falló", "fallado", "fallaron"]
+linking = ["y"]
 noon = ["mediodía"]
 before_noon = ["am", "a.m"]
 after_noon = ["pm", "p.m"]

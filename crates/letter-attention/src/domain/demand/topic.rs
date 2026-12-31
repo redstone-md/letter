@@ -41,6 +41,8 @@ topics! {
     NotYou,
     /// "If this was you, there is nothing to do."
     WasYou,
+    /// "If not, change your password", right behind it.
+    IfNot,
     /// "Something missing in your parcel?"
     MissingGoods,
     ServiceQuestion,
@@ -141,6 +143,7 @@ impl Topic {
                     | Self::SignIn
                     | Self::NotYou
                     | Self::WasYou
+                    | Self::IfNot
             )
     }
 
@@ -157,8 +160,9 @@ impl Topic {
                 | Self::TakesEffect
                 | Self::Granted
                 | Self::SignIn
-                    | Self::NotYou
-                    | Self::WasYou
+                | Self::NotYou
+                | Self::WasYou
+                | Self::IfNot
         )
     }
 }

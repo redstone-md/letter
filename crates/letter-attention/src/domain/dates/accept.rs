@@ -10,10 +10,13 @@ const NEAR: usize = 2;
 /// How many words may stand between a request and its day.
 const DIRECTLY: usize = 3;
 
+/// How far apart "takes effect" and its day may stand.
+const BESIDE: usize = 3;
+
 /// What a date was accepted for.
 #[derive(Debug, Clone, Copy)]
 pub struct Anchor {
-    words: Span,
+    pub words: Span,
     kind: Kind,
     /// Something ends on that day, so its beginning counts.
     pub is_ending: bool,
@@ -21,6 +24,8 @@ pub struct Anchor {
     pub is_event: bool,
     /// The sender ends something of his: "free plans are being retired".
     pub is_closing: bool,
+    /// Something of the reader runs out: "the certificate expires".
+    pub is_expiry: bool,
     /// Nobody has to do it, and nothing is lost: "please review".
     pub is_request: bool,
 }
@@ -68,6 +73,7 @@ impl<'a> Context<'a> {
                 is_ending: false,
                 is_event: false,
                 is_closing: false,
+                is_expiry: false,
                 is_request: kind == Kind::Request,
             }
         };
@@ -76,7 +82,8 @@ impl<'a> Context<'a> {
             kind: Kind::Loss,
             is_ending: matches!(loss, Loss::Suspended | Loss::Closed | Loss::Expires),
             is_event: *loss == Loss::PaymentFailed,
-            is_closing: matches!(loss, Loss::Closed | Loss::Expires),
+            is_closing: *loss == Loss::Closed,
+            is_expiry: *loss == Loss::Expires,
             is_request: false,
         });
         let anchors = losses
@@ -183,28 +190,43 @@ impl<'a> Context<'a> {
     }
 
     /// "Our updated terms take effect on 7 January", in a text that threatens
-    /// and demands nothing and speaks of no price. The day is worth a look, but
-    /// the reader has nothing to do by then.
+    /// and demands nothing, speaks of no price and asks only for a look. The
+    /// reader has nothing to do by then. "Sign it before the agreement takes
+    /// effect" does ask for something.
     pub fn starts_terms(&self, date: Span) -> bool {
         let text = self.hits.text;
         let sentence = text.sentence_of(date);
-        let costs = &self.hits.lexicon.vocabulary.costs;
-        let mut starts = self.hits.lexicon.find(Topic::TakesEffect, text).into_iter();
-        starts.any(|words| text.sentence_of(words) == sentence)
+        let vocabulary = &self.hits.lexicon.vocabulary;
+        let is_near = |words: &Span| {
+            let first = words.last.min(date.last);
+            let second = words.first.max(date.first);
+            text.sentence_of(*words) == sentence && second.saturating_sub(first) <= BESIDE
+        };
+        let starts = self.hits.lexicon.find(Topic::TakesEffect, text);
+        let is_look = |request: &Span| {
+            let mut words = (request.first..=request.last).filter_map(|at| text.word(at));
+            words.any(|word| vocabulary.look.has(word))
+        };
+        starts.iter().any(is_near)
             && self.hits.losses.is_empty()
             && self.hits.demands.is_empty()
-            && !(0..text.tokens().len())
-                .filter_map(|at| text.word(at))
-                .any(|word| costs.has(word))
+            && !self.hits.names_money
+            && self.hits.requests.iter().all(is_look)
+            && !text.words().any(|word| vocabulary.costs.has(word))
     }
 
     /// "Immediately" says something only about its own sentence, and nothing to
     /// a reader who knows that he signed in himself.
     pub fn belongs_to_sentence(&self, words: Span) -> bool {
+        !(self.hits.is_plain_sign_in && self.is_if_not_you(words))
+            && self.anchor(words, Manner::Plain).is_some()
+    }
+
+    /// "If you did not add this key, remove it immediately": nobody knows yet
+    /// whether that is so, and no hour has passed.
+    pub fn is_if_not_you(&self, words: Span) -> bool {
         let sentence = self.hits.text.sentence_of(words);
-        let is_if_not_you =
-            self.hits.not_you.get(sentence) == Some(&true) && !self.has_loss_beside(words);
-        !is_if_not_you && self.anchor(words, Manner::Plain).is_some()
+        self.hits.not_you.get(sentence) == Some(&true) && !self.has_loss_beside(words)
     }
 
     fn in_sentence(&self, index: usize) -> impl Iterator<Item = &Anchor> {

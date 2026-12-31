@@ -127,7 +127,7 @@ impl<'a> Reader<'a> {
                 .filter(|words| !self.names_a_day(words.last + 1))
                 .map(|words| Found {
                     words,
-                    at: self.clock.from,
+                    at: self.clock.from.filter(|_| !context.is_if_not_you(words)),
                     other_reading: None,
                     basis: DeadlineBasis::AtOnce,
                     is_uncertain: self.clock.is_uncertain,
