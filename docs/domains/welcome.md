@@ -1,6 +1,7 @@
 # Welcome, setup and tour
 
-What somebody sees who starts Letter for the first time. The code is in
+What somebody sees who starts Letter for the first time, on Windows from the last page of the
+[setup program](../install.md#windows). The code is in
 `crates/letter-app/src/welcome/`, its state in `session/welcome.rs` and `session/tour.rs`.
 
 ## When it is shown

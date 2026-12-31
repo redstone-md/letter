@@ -121,7 +121,8 @@ VK_ICD_FILENAMES=/nonexistent VK_DRIVER_FILES=/nonexistent letter
 
 `letter --demo` opens invented mail and writes no mail to disk. A [dry
 run](getting-started.md#dry-run) tries the rules on your real mail and only reads.
-[Connecting a mailbox](getting-started.md#connecting-a-mailbox) comes after that.
+Without `--demo` Letter greets you and helps to [set up your mail](domains/welcome.md). On Windows the
+setup starts it at the end.
 
 ## Updating and removing
 
