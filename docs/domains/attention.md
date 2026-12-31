@@ -153,6 +153,10 @@ If a server checks nobody, the route of earlier mail has to do, or
 - **A new mail** in the thread or with the number brings a finished or put-away case back.
 - **A reply without a thread**, "Re: Checkout is down" from the person of the open case with
   this title, joins that case. Some programs do not name the mail they answer.
+- **The same failure again** joins the oldest open case of its sender with the same title, and the
+  commit in brackets at its end does not count: "Run failed: CI - main (abc1234)". The sender must be
+  confirmed, and the mail may say nothing but the failure: no other loss, date, number of a case or
+  thing of yours. It does not ring again; the case keeps its reminders.
 - **Later** ends at its moment, or when they answer. Automatic receipts and absence notes end
   no wait.
 - The first mail of a case with a ticket number, a thread or both is joined by later ones, also

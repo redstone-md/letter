@@ -128,6 +128,11 @@ impl Mailbox {
         case.expect("the mail is in a case")
     }
 
+    pub fn open_cases(&self) -> Vec<Case> {
+        let end = DateTime::<Utc>::MAX_UTC;
+        self.book.cases(CaseState::NeedsMe, end).expect("asked")
+    }
+
     pub fn put(&self, letter: &Letter, state: CaseState, at: DateTime<Utc>) {
         let case = self.case_of(letter).id;
         let by = ClosedBy::You;

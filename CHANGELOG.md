@@ -13,6 +13,9 @@ Fewer false cases, and no important mail less.
 - The line at the foot of a mail that names the owner of its text ("Copyright © 2026 ...") is no
   complaint about rights, in all 39 languages. A real complaint, a lock and a date still count, also
   right beside it.
+- The same work that fails again joins its open case and does not ring again: twelve failed runs of
+  one workflow on one branch are one case with twelve mails. A mail that says more than the failure
+  (a payment, a lock, a deletion, a date) has a case of its own.
 
 ## [0.0.4] - 2026-12-31
 

@@ -19,6 +19,7 @@ mod letters;
 mod own_servers;
 #[path = "buried_ticket/strangers.rs"]
 mod strangers;
+#[allow(dead_code, reason = "shared with another test program")]
 #[path = "buried_ticket/world.rs"]
 mod world;
 

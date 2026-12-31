@@ -4,10 +4,12 @@ use chrono::{DateTime, Utc};
 use letter_core::{CalendarMethod, MessageKey, PortError};
 
 mod draft;
+mod repeated;
 mod update;
 
 use draft::replied_title;
 pub(crate) use draft::{draft, repeats_title, title};
+use repeated::failed_again;
 pub(crate) use update::update;
 
 use crate::{
@@ -42,6 +44,8 @@ pub(crate) enum Tie {
     Person,
     /// A reply under the title of the case that does not name the mail it answers.
     Title,
+    /// One more report of a program about work that failed already.
+    Repeat,
 }
 
 pub(crate) struct Joined {
@@ -96,7 +100,8 @@ impl Joined {
                 return Ok(Some(Self::other(case, &evidence.key, Tie::Title)));
             }
         }
-        Ok(None)
+        let again = failed_again(evidence, facts, &numbers, ledger)?;
+        Ok(again.map(|case| Self::other(case, &evidence.key, Tie::Repeat)))
     }
 
     /// The same message in another account, looked for before a second case

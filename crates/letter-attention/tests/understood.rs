@@ -26,6 +26,8 @@ mod people;
 mod plain_words;
 #[path = "understood/providers.rs"]
 mod providers;
+#[path = "understood/repeated.rs"]
+mod repeated;
 #[path = "understood/routine.rs"]
 mod routine;
 #[path = "understood/waiting.rs"]

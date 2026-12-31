@@ -3,7 +3,9 @@
 use letter_core::{Gap, Place, PortError, TextPart};
 
 use super::{
-    Decided, alert,
+    Decided,
+    again::repeated_draft,
+    alert,
     context::{Context, fact},
     unraised,
 };
@@ -14,7 +16,7 @@ use crate::{
         rules::{self, Hits},
     },
     model::{
-        case::{Case, CaseChange, CaseDraft, CaseState, ClosedBy},
+        case::{Case, CaseChange, CaseState, ClosedBy},
         finding::{AutomaticAnswer, Finding, Loss, What},
         reason::{Reason, ReasonValue, Rule},
     },
@@ -91,7 +93,10 @@ fn news(context: &Context, joined: &Joined, hits: &Hits) -> Decided {
         }
         // The threat may be read after the harmless reminder that opened the
         // case, and was never announced.
-        let is_threat = is_older && hits.is_urgent() && joined.case.state == CaseState::NeedsMe;
+        let is_threat = is_older
+            && hits.is_urgent()
+            && joined.tie != Tie::Repeat
+            && joined.case.state == CaseState::NeedsMe;
         return Decided {
             case: joined.change(update),
             alert: is_threat.then(|| alert::for_case(context, hits, false)),
@@ -133,7 +138,9 @@ fn news(context: &Context, joined: &Joined, hits: &Hits) -> Decided {
     update.reasons.clone_from(&reasons);
     Decided {
         case: joined.change(update),
-        alert: Some(alert::for_case(context, hits, is_answer(context, joined))),
+        // The first failure rang, and the case is open since.
+        alert: (joined.tie != Tie::Repeat)
+            .then(|| alert::for_case(context, hits, is_answer(context, joined))),
         ..Decided::plain(Place::NeedsMe, reasons)
     }
 }
@@ -144,7 +151,7 @@ fn may_join(context: &Context, joined: &Joined) -> bool {
     match joined.tie {
         Tie::Member | Tie::Copy => true,
         Tie::Thread => !context.is_contradicted(),
-        Tie::Number | Tie::Person | Tie::Title => context.is_proven(),
+        Tie::Number | Tie::Person | Tie::Title | Tie::Repeat => context.is_proven(),
         Tie::Invitation => {
             context.is_proven() && joined.case.content.party == context.facts.sender.party
         }
@@ -194,33 +201,6 @@ fn known_news(context: &Context, joined: &Joined, hits: &Hits) -> Decided {
             .then(|| alert::for_case(context, hits, was_answer(context, &joined.case))),
         ..Decided::plain(place_of(state), reasons)
     }
-}
-
-/// Keeps what the user or later mail made of the case.
-fn repeated_draft(context: &Context, case: &Case, hits: &Hits) -> CaseDraft {
-    let mut draft = cases::draft(context, hits);
-    let joined = Joined {
-        case: case.clone(),
-        tie: Tie::Member,
-    };
-    let update = cases::update(context, &joined, hits);
-    draft.title.clone_from(&case.content.title);
-    draft.due = update.due.or_else(|| case.content.due.clone());
-    draft.consequence = update.consequence.or(case.content.consequence.clone());
-    // The draft counts down for its own date. One that an unconfirmed mail added
-    // later does not become sure because the first mail was.
-    draft.has_countdown = draft.due.is_some()
-        && (draft.has_countdown || context.decisions.confirms_date || case.content.has_countdown);
-    if draft.invitation.is_none() {
-        draft.invitation.clone_from(&case.content.invitation);
-    }
-    if draft.case_number.is_none() {
-        draft.case_number.clone_from(&case.content.case_number);
-    }
-    if draft.reasons.is_empty() {
-        draft.reasons.clone_from(&case.content.reasons);
-    }
-    draft
 }
 
 fn place_of(state: CaseState) -> Place {
