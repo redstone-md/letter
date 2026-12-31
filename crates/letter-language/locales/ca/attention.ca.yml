@@ -1,0 +1,258 @@
+_version: 1
+view:
+  now: "Ara"
+  mail: "Correu"
+  messenger: "Converses"
+  accounts: "Comptes"
+place:
+  needs_me: "Em toca a mi"
+  needs_me_short: "Em toca a mi"
+  unclear: "Per aclarir"
+  later: "Posposats"
+  quiet: "Silenciats"
+  spam: "Correu brossa"
+thing:
+  notices: "avisos"
+  newsletters: "butlletins"
+act:
+  clear: "Llegit, tot clar"
+  done: "Fet"
+  later: "Posposa"
+  needs_me: "Em toca"
+  stay_visible: "Mantén visible"
+  quiet: "Silencia"
+  spam: "Correu brossa"
+  not_spam: "No és brossa"
+  archive: "Arxiva"
+  delete: "Suprimeix"
+  why: "Per què"
+  undo: "Desfés"
+  open: "Obre"
+  sort_out: "Aclareix"
+now:
+  title:
+    one: "%{count} cas t’espera"
+    other: "%{count} casos t’esperen"
+  nearest_in: "el més proper, d’aquí a %{time}"
+  nearest_on: "el més proper: %{time}"
+  late:
+    one: "%{count} amb retard"
+    other: "%{count} amb retard"
+  new:
+    one: "Mostra %{count} novetat"
+    other: "Mostra %{count} novetats"
+  no_place:
+    one: "%{count} correu no és a cap apartat"
+    other: "%{count} correus no són a cap apartat"
+  closed: "tancat"
+  more_unclear:
+    one: "%{count} més, el més antic: %{time}"
+    other: "%{count} més, el més antic: %{time}"
+  people: "De persones a qui has escrit"
+  people_new:
+    one: "%{count} de nou:"
+    other: "%{count} de nous:"
+  people_left:
+    one: "%{count} llegit, sense resposta:"
+    other: "%{count} llegits, sense resposta:"
+  people_none: "res de nou"
+  and_more: "i %{count} més"
+  unreadable: "Letter no ha pogut llegir els seus fitxers: pot ser que aquesta pàgina no estigui al dia. Ho torna a provar cada minut."
+  later_none: "no hi ha res posposat"
+  later_today:
+    one: "%{count} torna avui:"
+    other: "%{count} tornen avui:"
+  later_next: "el pròxim, %{date}:"
+  since: "%{count} des d’ahir, %{time}"
+  need_sign_in:
+    one: "Cal iniciar la sessió a %{count} bústia"
+    other: "Cal iniciar la sessió a %{count} bústies"
+  common_fault: "%{cause}: %{count}"
+  alike:
+    one: "%{who}: %{count} més com aquest"
+    other: "%{who}: %{count} més com aquest"
+  old:
+    one: "Mostra %{count} cas antic sense novetats"
+    other: "Mostra %{count} casos antics sense novetats"
+  old_open:
+    one: "Amaga %{count} cas antic sense novetats"
+    other: "Amaga %{count} casos antics sense novetats"
+  more_pressing:
+    one: "%{count} parla d’una pèrdua o d’una data"
+    other: "%{count} parlen d’una pèrdua o d’una data"
+case:
+  open_panel: "Àrea de client"
+  reply: "Respon"
+  answer_leaving: "la teva resposta s’està enviant"
+  answer_stuck: "la teva resposta no s’ha enviat"
+  answer_unclear: "potser la teva resposta no ha arribat"
+group:
+  text:
+    one: "%{count} correu amb aquest text, encara sense decidir"
+    other: "%{count} correus amb un mateix text, encara sense decidir"
+  first_seen:
+    one: "%{count} text nou, encara sense decidir"
+    other: "%{count} textos diferents, encara sense decidir"
+  unconfirmed:
+    one: "%{count} correu urgent, remitent sense confirmar"
+    other: "%{count} correus urgents, remitent sense confirmar"
+  urgent_bulk:
+    one: "%{count} enviament massiu amb to d’urgència"
+    other: "%{count} enviaments massius amb to d’urgència"
+  bulk:
+    one: "%{count} butlletí: una petició o una altra llengua"
+    other: "%{count} butlletins: peticions o una altra llengua"
+  people:
+    one: "%{count} persona nova t’ha escrit"
+    other: "%{count} persones noves t’han escrit"
+  services:
+    one: "%{count} servei nou t’ha escrit"
+    other: "%{count} serveis nous t’han escrit"
+  unnoticed:
+    one: "%{count} correu d’un remitent conegut, sense res que destaqui"
+    other: "%{count} correus de remitents coneguts, sense res que destaqui"
+  doubted:
+    one: "%{count} correu d’un remitent conegut, potser hi ha alguna cosa important"
+    other: "%{count} correus de remitents coneguts, potser hi ha alguna cosa important"
+unclear:
+  position: "%{index} de %{total}"
+  why: "Què no queda clar"
+  to: "per a %{account}"
+  next: "Després: %{names}"
+  last: "Aquest és l’últim"
+  whole: "Correu sencer"
+  links: "Els enllaços porten a %{domains}"
+  no_text: "Aquí no hi ha text. Obre el correu sencer."
+  nothing: "No hi ha res per aclarir."
+  cut: "El text complet és al correu mateix."
+  finish:
+    one: "Llegit: %{count}"
+    other: "Llegits: tots els %{count}"
+  answer_by: "Termini segons el correu: %{date}"
+  was_due: "La data que diu el correu ja ha passat: %{date}"
+  loading: "Encara s’estan carregant: %{count}"
+  sorting: "encara s’està classificant"
+  older: "D’abans de la data d’inici: %{count}, obre’ls"
+waiting:
+  until_answer: "Fins que responguin"
+  until_date: "Fins a una data"
+  asked: "Preguntat, sense resposta"
+  asked_note: "les teves preguntes de fa més de 3 dies feiners"
+  since: "des de: %{date}"
+  asked_on: "preguntat: %{date}"
+  today: "avui"
+  tomorrow: "demà"
+  write: "Escriu"
+  nothing: "No hi ha res posposat."
+  no_mail: "Correu que encara no és aquí"
+later:
+  title: "Fins quan?"
+  date_title: "Quina data és la correcta?"
+  today: "Avui, més tard"
+  tomorrow: "Demà"
+  monday: "Dilluns"
+  working_days: "D’aquí a 3 dies feiners"
+  before: "2 dies abans del termini"
+  other: "Un altre moment"
+  example: "14 febrer 9:00, dv., 18:30"
+  answer: "o quan responguin"
+  note: "Nota per a aquell moment"
+  put_away: "Posposa"
+  set_date: "Fixa la data"
+  past: "Aquest moment ja ha passat."
+  too_late: "Termini del cas: %{date}. Tria un moment anterior."
+  small_words: "a les la el de del"
+  not_understood: "Escriu un dia, una hora o totes dues coses."
+  late_case: "El termini d’aquest cas és a prop o ja ha passat. No hauria d’esperar."
+  stated: "El correu diu: %{date}"
+  after_date: "després del termini"
+bar:
+  done_mail: "Tot clar: només aquest correu"
+  done: "Fet"
+  back: "Posposat, torna: %{date}"
+  back_or_answer: "Posposat, torna: %{date}, o quan responguin"
+  now_a_case: "Ara és un cas. Vols mostrar sempre primer els correus com aquest?"
+  always:
+    one: "Sempre primer: de moment %{count} com aquest"
+    other: "Sempre primer: de moment %{count} com aquest"
+  always_not: "Només aquest correu: el text no permet reconèixer-ne d’altres"
+  no_case:
+    one: "No és un cas: %{count} com aquest"
+    other: "No és un cas: %{count} com aquest"
+  no_case_one: "No és un cas: només aquest correu"
+  visible:
+    one: "Es manté visible: %{count} com aquest"
+    other: "Es mantenen visibles: %{count} com aquest"
+  visible_sender: "Es manté visible: tot el que envia %{who}"
+  visible_one: "Es manté visible: només aquest correu"
+  spam_sender: "Brossa: tot el que envia %{who}"
+  spam_domain: "Brossa: tot el que ve de @%{who}"
+  spam_text: "Brossa: només aquest text. %{who} es manté visible"
+  spam_text_only: "Brossa: només aquest text"
+  spam_one: "Brossa: només aquest correu"
+  not_spam: "No és brossa"
+  date: "Data fixada: %{date}"
+  case_stays: "El cas continua obert"
+  unclear_stays: "Continua a «Per aclarir»"
+  not_a_case: "No és un cas, no hi ha res per tancar"
+  case_visible: "Un cas obert sempre és a la vista. Només «Fet» el tanca"
+  is_a_case: "Això ja és un cas"
+  not_here: "El correu d’aquest cas no és en aquest ordinador"
+  no_panel: "No has desat l’adreça de la seva àrea de client"
+  gone: "El correu anterior ja s’ha resolt en un altre lloc"
+  typed: "Sembla que estaves escrivint, no s’ha canviat res"
+  undone:
+    decision: "S’ha desfet la decisió"
+    mail: "Torna a esperar que el miris"
+    case: "Et torna a tocar"
+    later: "Ja no està posposat"
+    needs_me: "Ja no és un cas"
+    visible: "Ja no és sempre visible"
+    spam: "Ja no és brossa"
+    not_spam: "Torna a ser brossa"
+    date: "Torna a valer la data anterior"
+  done_group:
+    one: "Llegit: %{count} correu"
+    other: "Llegits: %{count} correus"
+offer:
+  remind: "Recorda-m’ho si no ho confirmen"
+  always: "Sí"
+  close: "Tanca’l també"
+  search: "Cerca «%{text}»"
+  save: "Desa"
+keys:
+  then: "després"
+  drafts: "Esborranys"
+  top: "Principi de la llista"
+shelf:
+  total:
+    one: "correu des d’ahir, %{time}"
+    other: "correus des d’ahir, %{time}"
+  none: "Cap correu des d’ahir, %{time}"
+  now: "ara"
+  needs_me:
+    one: "em toca"
+    other: "em toquen"
+  unclear:
+    one: "per aclarir"
+    other: "per aclarir"
+  later:
+    one: "posposat"
+    other: "posposats"
+  ordinary:
+    one: "altre"
+    other: "altres"
+  quiet:
+    one: "silenciat"
+    other: "silenciats"
+  spam:
+    one: "brossa"
+    other: "brossa"
+  mails:
+    one: "%{count} correu"
+    other: "%{count} correus"
+  shared:
+    one: "1 barra és %{count} correu"
+    other: "1 barra són fins a %{count} correus"
+  show: "Mostra el prestatge"
+  fold: "Plega el prestatge"

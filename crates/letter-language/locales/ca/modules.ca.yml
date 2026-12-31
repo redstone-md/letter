@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Adreça d’una API compatible amb OpenAI"
+  description: "Resums i esborranys de resposta. Fa servir un servidor Ollama local si no n’indiques un altre."
+  key: "Clau d’API, si el servidor en necessita una"
+  model: "Model"
+  name: "Assistent d’IA"
+  reply: "Proposa una resposta"
+  save: "Desa"
+  saved: "Configuració de la IA desada"
+  summarize: "Resumeix"
+modules:
+  access: "Accés: %{list}"
+  hint: "Copia la carpeta d’un mòdul a la carpeta de mòduls i sortirà aquí a l’instant. Un mòdul és un programa que s’executa amb els teus permisos d’usuari, per tant, activa només els que et mereixin confiança."
+  open_folder: "Obre la carpeta de mòduls"
+  running: "S’està treballant…"
+  title: "Mòduls"
+permission:
+  network: "xarxa"
+  read_body: "text del correu obert"
+  read_headers: "remitent, assumpte i data"

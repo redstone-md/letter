@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Afegeix una bústia"
+  settings: "Configuració"
+  sync: "Comprova el correu"
+sidebar:
+  fold: "Plega la barra lateral"
+  syncing:
+    one: "S’està comprovant %{count} compte"
+    other: "S’estan comprovant %{count} comptes"
+window:
+  minimize: "Minimitza"
+  maximize: "Maximitza"
+  close: "Tanca"
+tree:
+  all: "Tots els comptes"
+  no_sign_in: "sense sessió"
+  not_read: "no es comprova"
+safety:
+  more_cases:
+    one: "i %{count} cas més"
+    other: "i %{count} casos més"
+  not_read_since: "%{account} no es comprova, última vegada: %{since}"
+  never_read: "%{account} encara no s’ha comprovat"
+  never_read_because: "%{account} no es comprova: %{reason}"
+  none_read: "No es comprova cap compte: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} compte no es comprova"
+    other: "%{count} comptes no es comproven"
+status:
+  no_accounts: "Encara no hi ha cap compte"
+  all_read:
+    one: "%{count} compte comprovat"
+    other: "%{count} comptes comprovats"
+  some_read: "%{read} de %{total} comprovats"
+  few_read: "%{read} de %{total} comprovats"
+  of_mailboxes:
+    one: "%{count} compte"
+    other: "%{count} comptes"
+  ago: "fa %{time}"
+  just_now: "ara mateix"
+  oldest: "comprovació més antiga: fa %{time}"
+  reading_old: "Es carreguen els correus antics"
+  judging: "S’actualitzen els apartats"
+  oldest_short: "comprovació fa %{time}"
+  missing:
+    one: "falta %{count} correu"
+    other: "falten %{count} correus"
+due:
+  none: "sense data"
+  unsure: "data incerta"
+  this_day: "avui"
+  passed: "vençut fa %{time}"
+  minutes:
+    one: "%{count} min"
+    other: "%{count} min"
+  hours:
+    one: "%{count} h"
+    other: "%{count} h"
+  days:
+    one: "%{count} dia"
+    other: "%{count} dies"
+  today: "Avui, %{date}"
+  yesterday: "Ahir, %{date}"
+  at_today: "avui, %{time}"
+  at_tomorrow: "demà, %{time}"
+  said: "fa %{time}"
+  year: "%{year}"
+moved:
+  inbox: "Mogut a la safata d’entrada"
+  archive: "Arxivat"
+  spam: "Mogut al correu brossa"
+  trash: "Mogut a la paperera"

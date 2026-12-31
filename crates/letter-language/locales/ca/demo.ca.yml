@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Maquetació del número de tardor"
+    fair: "Vespre a la fira del gravat"
+    place: "Estudi, primer pis"
+    invitation: "Invitació: %{title}"
+    called_off: "Cancel·lat: %{title}"
+  cover:
+    subject: "Portada, tercera versió"
+    body: "Hola, Mira:\n\nHe pujat el títol i he donat més aire al far. Ara el blau és el del cartell, i així quedaran bé l’un al costat de l’altre en un prestatge.\n\nPots mirar el llom abans que ho enviï a la impremta? La prova és a https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Dissabte"
+    body: "El tren surt a les 8:12 de la via 4. Tinc els dos bitllets, tu porta només el termos."
+  review-1:
+    subject: "Notes sobre el número de tardor"
+    body: "L’entrevista és molt bona. Jo retallaria un terç de la segona pàgina i començaria amb la tempesta, que és on agafa vida."
+  review-2:
+    subject: "Re: Notes sobre el número de tardor"
+    body: "D’acord amb la tempesta. Si també traiem el paràgraf del port, la foto pot ocupar tota la pàgina.\n\n> Jo retallaria un terç de la segona pàgina i començaria amb la tempesta"
+  review-3:
+    subject: "Re: Notes sobre el número de tardor"
+    body: "Sí, fes-ho. Em pots enviar la maquetació nova abans de dijous? Divendres seré en un avió."
+  news:
+    subject: "Gener a la biblioteca"
+    button: "Totes les activitats"
+    body: "Els vespres llargs són fets per llegir. Això és el que hem preparat per a l’any nou.\n\nEl diari del faroner\nTomas Lind llegeix fragments del llibre i respon preguntes. 16 de gener, 19:00, sala gran.\n\nMapes a mà\nUn taller per a tothom qui s’hagi perdut mai amb gust. 21 de gener, 18:00, segon pis.\n\nNit a la biblioteca\nMantes, te i històries de fantasmes fins al matí. 30 de gener, porta la teva llanterna."
+  library:
+    subject: "Ja pots recollir el teu llibre"
+    body: "Et guardem «El diari del faroner» al taulell d’entrada fins al 14 de gener."
+  print:
+    subject: "Pressupost 1187"
+    body: "Bona tarda,\n\n500 exemplars en paper sense estucar de 120 g costen 1.140, amb el lliurament inclòs. El preu es manté dues setmanes. Adjuntem el pressupost.\n\nHarbour Print"
+  tent-1:
+    subject: "Tenda"
+    body: "Encara tens la tenda verda? La meva no va sobreviure a l’agost."
+  tent-2:
+    subject: "Re: Tenda"
+    body: "Sí, i totes les estaques també. La portaré dissabte."
+  palette-1:
+    subject: "Colors per al número d’hivern"
+    body: "Dubto entre un blau fred amb un toc de vermell i un paper kraft càlid. Quin et fa pensar més en l’hivern?"
+  palette-2:
+    subject: "Re: Colors per al número d’hivern"
+    body: "El blau amb vermell. Em recorda els sobres de correu aeri."
+  lottery:
+    subject: "Has guanyat, reclama-ho abans de 24 hores"
+    body: "Enhorabona! La teva adreça ha estat seleccionada. Envia les dades de la teva targeta per rebre el premi."
+  weekly:
+    tools:
+      subject: "Número %{number}: eines per a un taller petit"
+      body: "Tres ribots comparats, com mantenir un enformador esmolat tot un any i un banc de treball que es plega."
+    prints:
+      subject: "Gravats nous d’aquesta setmana, núm. %{number}"
+      body: "Xilografies de la costa, un mapa de transbordadors antics i uns marcs que es van exhaurir a la primavera."
+    fonts:
+      subject: "Notes de tipografia %{number}"
+      body: "Per què van créixer les minúscules, una lletra amb gràcies, gratuïta, per a textos llargs i cinc rètols fotografiats pels lectors."
+    trains:
+      subject: "Tarifes de cap de setmana, setmana %{number}"
+      body: "Trens nocturns cap al mar des de 29. La línia lenta de vora el riu torna a circular els diumenges."
+    books:
+      subject: "Del prestatge, núm. %{number}"
+      body: "Una novel·la sobre un far, una història del pa i dos llibres que ens han tornat els lectors."
+    talks:
+      subject: "Resum de les Xerrades del vespre %{number}"
+      body: "Sis gravacions noves: jardins als terrats, reparació de ràdios i les matemàtiques de fer mitja."

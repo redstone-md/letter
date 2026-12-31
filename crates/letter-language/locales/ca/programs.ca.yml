@@ -1,0 +1,30 @@
+_version: 1
+programs:
+  title: "Programes connectats"
+  serve: "Deixa que els programes llegeixin el correu"
+  serve_hint: "El programa que connectis pot llegir aquest correu i pot enviar-lo al seu propi proveïdor. No pot canviar, enviar ni decidir res."
+  accounts: "Comptes que poden llegir els programes"
+  none: "No hi ha cap compte marcat, i per això els programes no reben correu."
+  others: "Els programes només llegeixen els comptes marcats."
+  security: "També codis i correus de seguretat"
+  security_hint: "Codis d’un sol ús, inicis de sessió i contrasenyes. Si no ho marques, Letter els exclou, igual que el correu que encara no ha mirat."
+  connect: "Connecta un programa"
+  connect_hint: "Dona aquesta ordre al programa. Funciona amb qualsevol programa que parli MCP."
+  copy: "Copia l’ordre"
+  copied: "S’ha copiat l’ordre"
+  log: "Què han llegit els programes"
+  log_hint: "Una línia per programa i dia, que es conserva un any."
+  log_note: "El nom és el que es dona el mateix programa."
+  log_empty: "Encara cap programa no ha llegit correu"
+  log_reading: "S’està llegint la llista"
+  log_failed: "No s’ha pogut llegir la llista"
+  again: "Torna-la a llegir"
+  searches:
+    one: "%{count} cerca"
+    other: "%{count} cerques"
+  mails:
+    one: "%{count} correu llegit"
+    other: "%{count} correus llegits"
+  gone:
+    one: "%{count} compte tret"
+    other: "%{count} comptes trets"

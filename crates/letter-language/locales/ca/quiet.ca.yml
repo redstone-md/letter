@@ -1,0 +1,118 @@
+_version: 1
+quiet:
+  title:
+    like_this: "Vols silenciar els correus com aquest?"
+    newsletter: "Vols silenciar aquest butlletí?"
+    every_newsletter: "Vols silenciar tots els butlletins?"
+    impossible: "Els correus com aquest es mantenen visibles"
+    agreed: "Això ja està silenciat"
+    rare:
+      one: "Vist una vegada. Vols silenciar a partir d’ara exactament aquest text?"
+      other: "Vist %{count} vegades. Vols silenciar a partir d’ara exactament aquest text?"
+    reading: "Vols silenciar-ho?"
+  last_90_days: "últims 90 dies"
+  based_on:
+    one: "segons %{count} dia de correu"
+    other: "segons %{count} dies de correu"
+  reading: "S’està provant amb el correu dels últims 90 dies…"
+  reading_mail: "S’està llegint el correu…"
+  no_text: "Aquí no hi ha text."
+  failed: "No s’ha pogut fer la vista prèvia, no s’ha canviat res. %{reason}"
+  gone: "Aquest correu ja no és aquí."
+  back: "Torna als correus"
+  of: "%{some} de %{all}"
+  start: "comença la incidència"
+  end: "acaba la incidència"
+  seen_only:
+    one: "vist només una vegada"
+    other: "vist només %{count} vegades"
+  along:
+    one: "%{count} va amb els marcats"
+    other: "%{count} van amb els marcats"
+  other_mail: "Altres correus d’aquest remitent"
+  sentences: "Ha de ser en tots aquests correus"
+  may_differ: "En lloc de # hi pot haver altres números, noms i dates"
+  missing_in: "faltava en %{some} de %{all}"
+  may_be_missing: "pot faltar"
+  stays:
+    one: "Es manté visible, %{count} correu"
+    other: "Es mantenen visibles, %{count} correus"
+  why:
+    you_decided: "ho has decidit d’una altra manera"
+    from_person: "d’una persona a qui has escrit"
+    raised: "hi ha una pregunta, una data o una exigència"
+    unknown_end: "Letter no sap quin correu hi posa fi. Es manté visible fins que n’arribi un"
+    not_confirmed: "remitent sense confirmar"
+    unclear_state: "parla d’una incidència, però no queda clar de quina"
+    other_subject: "un altre assumpte"
+    new_sentence: "té una frase nova"
+    missing_sentence: "li falta una frase"
+    new_part: "té un fitxer, un enllaç o una imatge nous"
+    other_name: "un altre nom de remitent"
+    not_ticked:
+      one: "no està marcat a dalt"
+      other: "no estan marcats a dalt"
+    needs_you:
+      one: "t’espera"
+      other: "t’esperen"
+    not_only_to_read:
+      one: "no és només per llegir"
+      other: "no són només per llegir"
+    invitation:
+      one: "és una invitació"
+      other: "són invitacions"
+    not_delivered:
+      one: "diu que el teu correu no s’ha lliurat"
+      other: "diuen que el teu correu no s’ha lliurat"
+    answers_you:
+      one: "respon al teu correu"
+      other: "responen al teu correu"
+    may_matter:
+      one: "pot afectar-te"
+      other: "poden afectar-te"
+    rare:
+      one: "ha arribat massa poc per poder-ho assegurar"
+      other: "han arribat massa poc per poder-ho assegurar"
+    not_read:
+      one: "Letter no l’ha pogut llegir sencer"
+      other: "Letter no els ha pogut llegir sencers"
+    points_elsewhere:
+      one: "només diu que hi ha alguna cosa en un altre lloc"
+      other: "només diuen que hi ha alguna cosa en un altre lloc"
+    not_loaded: "el text encara no s’ha carregat. La decisió s’hi aplicarà quan hi sigui"
+  already:
+    one: "%{count} correu d’aquest remitent ja està silenciat."
+    other: "%{count} correus d’aquest remitent ja estan silenciats."
+  forward:
+    title: "Es mostrarà primer automàticament"
+    trouble: "una frase nova o que falta, una pregunta, una data, un fitxer, una incidència que no acaba a temps"
+    notice: "una frase nova o que falta, una pregunta, una data, un fitxer"
+    newsletter: "una exigència o una data que t’afecta, un remitent sense confirmar"
+  server: "Servidor: no canvia res"
+  cancel: "Cancel·la"
+  close: "Tanca"
+  only_try: "Només prova-ho 7 dies"
+  counting: "S’està comptant…"
+  tick_first: "Marca un text"
+  agree: "Silencia %{quiet}, mantén %{kept}"
+  agree_all: "Silencia %{quiet}"
+  stop: "Deixa de silenciar"
+  end_trial: "Acaba la prova"
+  one_at_a_time: "Se silencia un sol tipus de correu cada vegada. Marca’n només un"
+  agreed:
+    like_this: "Vas silenciar els correus com aquest: %{date}."
+    newsletter: "Vas silenciar aquest butlletí: %{date}."
+    every_newsletter: "Vas silenciar tots els butlletins: %{date}."
+  bar:
+    no_longer: "Ja no està silenciat: %{who}"
+    quiet_again: "Torna a estar silenciat"
+    agreed: "Silenciats: els correus com aquest, també els antics: %{who}"
+    newsletter: "Silenciat: tot el que envia %{who}"
+    every_newsletter: "Silenciats: tots els butlletins"
+    trial: "A prova, acaba: %{date}. Tot es manté visible"
+    stopped: "Torna a ser visible"
+    still_with_all: "Continua silenciat, juntament amb tots els butlletins"
+    trial_ended: "La prova s’ha acabat"
+  trying_on:
+    one: "S’està provant amb %{count} correu dels últims 90 dies…"
+    other: "S’està provant amb %{count} correus dels últims 90 dies…"

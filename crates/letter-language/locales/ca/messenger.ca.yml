@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Les converses surten aquí quan t’escriu una persona."
+  choose: "Tria una conversa per llegir-la"
+  placeholder: "Escriu un missatge"
+  you: "Tu: %{text}"
+  leaving: "S’està enviant"
+  not_sent: "No enviat"
+  unclear: "El servidor no ho ha confirmat"
+  retry: "Torna-ho a provar"
+  edit: "Torna’l a esborrany"

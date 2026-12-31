@@ -1,0 +1,97 @@
+_version: 1
+journal:
+  title: "Historial"
+  terms: "registre desfer activitat què ha passat"
+  hint: "Què s’ha fet, qui ho ha fet i per què. Durant 30 dies es pot desfer tot, i durant un any es pot consultar."
+  open: "Obre l’historial"
+  reading: "S’està llegint l’historial…"
+  failed: "No s’ha pogut llegir l’historial"
+  again: "Torna-ho a llegir"
+  empty: "En aquest període no ha passat res"
+  cut: "Les accions més antigues d’aquest període no es mostren. Tria’n un de més curt."
+  period:
+    today: "Avui"
+    week: "7 dies"
+    month: "30 dies"
+    year: "Un any"
+  by:
+    all: "Tothom"
+    you: "Tu"
+    letter: "Letter"
+    programs: "Programes"
+  received:
+    one: "%{count} rebut"
+    other: "%{count} rebuts"
+  place:
+    needs_me:
+      one: "%{count} em toca"
+      other: "%{count} em toquen"
+    unclear:
+      one: "%{count} per aclarir"
+      other: "%{count} per aclarir"
+    later:
+      one: "%{count} posposat"
+      other: "%{count} posposats"
+    quiet:
+      one: "%{count} silenciat"
+      other: "%{count} silenciats"
+    spam:
+      one: "%{count} a la brossa"
+      other: "%{count} a la brossa"
+    ordinary:
+      one: "%{count} altre"
+      other: "%{count} altres"
+  adds_up: "Els números quadren, no falta cap correu"
+  missing:
+    one: "%{count} correu no és on hauria de ser"
+    other: "%{count} correus no són on haurien de ser"
+  made_quiet: "Silenciats"
+  bulk: "butlletins i ofertes"
+  no_reason: "sense motiu"
+  new_senders: "Butlletins nous"
+  senders:
+    one: "%{count} remitent"
+    other: "%{count} remitents"
+  spam: "Considerats brossa"
+  found_in_spam: "Trobat a la carpeta de correu brossa"
+  read: "Llegit per un programa"
+  keys_locked: "el clauer d’aquest ordinador estava blocat"
+  not_sent: "No enviat"
+  sent_unclear: "Enviat, sense confirmar"
+  sent_again: "Enviat després d’un nou intent"
+  acts:
+    one: "%{count} acció"
+    other: "%{count} accions"
+  decisions:
+    one: "%{count} decisió"
+    other: "%{count} decisions"
+  every_newsletter: "tots els butlletins"
+  gone: "Aquest correu ja no és aquí"
+  act:
+    done: "Fet"
+    later: "Posposat"
+    needs_me: "Em toca"
+    forward: "Sempre primer"
+    visible: "Mantingut visible"
+    quiet: "Silenciat"
+    spam: "Marcat com a brossa"
+    not_spam: "No és brossa"
+    no_case: "No és un cas"
+    date: "Data confirmada"
+    pin: "Marcat com a important"
+  reach:
+    text: "val per a tots els correus amb aquest text"
+    sender: "val per al remitent"
+    organisation: "val per a l’organització"
+    newsletter: "val per al butlletí"
+  outcome:
+    refused: "el servidor ho ha rebutjat"
+    refused_because: "el servidor ho ha rebutjat: %{reason}"
+    elsewhere: "mentrestant s’ha canviat en un altre lloc, es manté el canvi més nou"
+    gone: "ja no és al servidor"
+    ambiguous: "no s’ha pogut distingir d’un altre correu, i per això no s’ha tocat"
+  until: "Termini per desfer-ho: %{date}"
+  taken_back: "desfet"
+  final: "no es pot desfer"
+  expired: "fa més de 30 dies"
+  sent: "Enviat"

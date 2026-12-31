@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} bústia"
+    other: "%{count} bústies"
+  some_never_checked:
+    one: "%{count} bústia no es comprova ni s’ha comprovat mai."
+    other: "%{count} bústies no es comproven, i algunes no s’han comprovat mai."
+  no_mailbox: "Encara no hi ha cap bústia"
+  no_mailbox_hint: "Letter llegeix les teves bústies i mostra aquí el que necessita una resposta o una decisió."
+  add_mailbox: "Afegeix una bústia"
+  open_accounts: "Obre els comptes"
+  unexamined:
+    one: "Ha arribat %{count} correu que encara no s’ha examinat."
+    other: "Han arribat %{count} correus que encara no s’han examinat."
+  unexamined_hint: "Letter ho torna a provar tot sol."
+  catching_up: "Letter ha estat tancat (%{from} – %{to}). Examinats %{read} de %{total}."
+  not_read:
+    one: "Res en %{count} bústia."
+    other: "Res en %{count} bústies."
+  none_read: "No es comprova cap bústia."
+  never_checked: "%{account} no s’ha comprovat mai."
+  not_found_yet: "De moment no s’ha trobat res."
+  history: "Letter ha llegit el %{percent} % del correu."
+  history_unknown: "Algunes bústies encara no s’han comprovat."
+  not_certain: "Cap cas clar."
+  pressing:
+    one: "Cap cas clar, però hi ha %{count} correu urgent per aclarir."
+    other: "Cap cas clar, però hi ha %{count} correus urgents per aclarir."
+  unclear:
+    one: "%{count} per aclarir."
+    other: "%{count} per aclarir."
+  proved: "Res no necessita cap resposta ni cap decisió."
+  checked:
+    one: "%{count} bústia comprovada, %{age}."
+    other: "Les %{count} bústies comprovades, %{age}."
+  next: "Després: %{date}, %{title}."
+  unreadable: "No es pot saber què t’espera."
+  loading: "S’està llegint què t’espera…"
+  all_checked_at:
+    one: "%{count} bústia, última comprovació: %{time}."
+    other: "%{count} bústies, última comprovació: %{time}."
+  all_checked_on:
+    one: "%{count} bústia, última comprovació: %{date}."
+    other: "%{count} bústies, última comprovació: %{date}."
+  last_checked_at: "%{account}, última comprovació: %{time}."
+  last_checked_on: "%{account}, última comprovació: %{date}."

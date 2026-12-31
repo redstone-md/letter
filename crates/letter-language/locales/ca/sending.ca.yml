@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Enviament"
+  undo: "Temps per anul·lar l’enviament d’un missatge"
+  undo_hint: "És el temps que un missatge espera després de prémer «Envia». Si tanques Letter, el missatge no surt, i Letter t’ho pregunta quan el tornis a iniciar."
+  at_once: "Cap"
+  seconds: "%{count} s"
+  awaits: "Espera la resposta a una pregunta"
+  awaits_hint: "Quan un missatge pregunta alguna cosa, Letter proposa tornar-te’l a mostrar si ningú no respon. Ho pots canviar en cada missatge."
+  signs: "Signatura sota les respostes"
+  signs_hint: "Un missatge nou sempre porta la signatura de la seva adreça."
