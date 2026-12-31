@@ -4774,7 +4774,7 @@ checksum = "7a79a3332a6609480d7d0c9eab957bca6b455b91bb84e66d19f5ff66294b85b8"
 
 [[package]]
 name = "letter-accounts"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "base64 0.23.1",
  "bytes",
@@ -4797,7 +4797,7 @@ dependencies = [
 
 [[package]]
 name = "letter-app"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "anyhow",
  "arboard",
@@ -4856,7 +4856,7 @@ dependencies = [
 
 [[package]]
 name = "letter-attention"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "aho-corasick",
  "base64 0.23.1",
@@ -4883,7 +4883,7 @@ dependencies = [
 
 [[package]]
 name = "letter-core"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "chrono",
  "directories",
@@ -4897,7 +4897,7 @@ dependencies = [
 
 [[package]]
 name = "letter-html"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "anyrender",
  "anyrender_vello_cpu",
@@ -4921,7 +4921,7 @@ dependencies = [
 
 [[package]]
 name = "letter-import"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm",
@@ -4950,7 +4950,7 @@ dependencies = [
 
 [[package]]
 name = "letter-language"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "chrono",
  "flate2",
@@ -4971,7 +4971,7 @@ dependencies = [
 
 [[package]]
 name = "letter-mail"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "async-imap",
  "base64 0.23.1",
@@ -5015,7 +5015,7 @@ dependencies = [
 
 [[package]]
 name = "letter-modules"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "async-trait",
  "chrono",
@@ -5038,7 +5038,7 @@ dependencies = [
 
 [[package]]
 name = "letter-release"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "clap",
  "letter-updates",
@@ -5049,7 +5049,7 @@ dependencies = [
 
 [[package]]
 name = "letter-settings"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "chrono",
  "letter-core",
@@ -5061,7 +5061,7 @@ dependencies = [
 
 [[package]]
 name = "letter-spam"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "serde",
  "unicode-segmentation",
@@ -5069,7 +5069,7 @@ dependencies = [
 
 [[package]]
 name = "letter-translate"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "async-trait",
  "icu_segmenter",
@@ -5089,7 +5089,7 @@ dependencies = [
 
 [[package]]
 name = "letter-translator"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "fxtranslate",
  "letter-translate",
@@ -5101,7 +5101,7 @@ dependencies = [
 
 [[package]]
 name = "letter-updates"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "async-trait",
  "bytes",
@@ -5127,7 +5127,7 @@ dependencies = [
 
 [[package]]
 name = "letter-work"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "calcard",
  "chrono",

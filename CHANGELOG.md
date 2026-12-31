@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-12-31
+
+Letter in 39 languages, translation of mail on your computer, and codes one key away.
+
 ### Added
 
 - One-time codes lie ready as a button in the list and in the opened mail, and Shift+C or "Copy
@@ -226,6 +230,7 @@ The rest:
 - Signing in to Outlook needs a client ID from Microsoft.
 - There is no automatic update.
 
-[Unreleased]: https://github.com/redstone-md/letter/compare/v0.0.2...HEAD
+[Unreleased]: https://github.com/redstone-md/letter/compare/v0.0.3...HEAD
+[0.0.3]: https://github.com/redstone-md/letter/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/redstone-md/letter/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/redstone-md/letter/releases/tag/v0.0.1
