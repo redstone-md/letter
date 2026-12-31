@@ -133,6 +133,9 @@ it and restart Letter. A broken theme is reported and skipped.
 |---|---|
 | `letter` | Opens the window, or brings the one of the running Letter to the front |
 | `letter --background` | Starts without a window, with an icon beside the clock; used when Letter starts with the computer |
+| `letter mailto:eva@example.com` | Opens a new letter to this address, as a link on a page does. Subject, text, Cc and Bcc of the link are taken; nothing is sent by itself |
+| `letter quit` | Asks the running Letter to end and waits up to 90 seconds until its letters are out. Prints `ended`, or `absent` when none runs; any other end is an error |
+| `letter forget-passwords` | Deletes the passwords of all accounts and of the AI module from the keychain |
 | `letter --demo` | Sample mail, without alerts and without a second start |
 | `letter --demo --tour` | The same, beginning with the [tour](domains/welcome.md#the-tour) |
 | `letter --demo --theme <ID>`, `--language <TAG>` | The look and the language of the demo |

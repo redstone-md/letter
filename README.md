@@ -20,11 +20,11 @@ Letter is a native mail client for Windows, macOS and Linux, written in Rust wit
 It reads all your mailboxes and puts first what needs an answer or an action, with the date and the reason.
 
 <p>
-<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-windows-x64.zip"><img src="docs/assets/download/windows-en.svg" alt="Download for Windows 10 and 11" width="300"></a>
-<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-arm64.dmg"><img src="docs/assets/download/mac-apple-en.svg" alt="Download for a Mac with an M chip" width="300"></a>
-<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-x64.dmg"><img src="docs/assets/download/mac-intel-en.svg" alt="Download for a Mac with Intel" width="300"></a>
-<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.deb"><img src="docs/assets/download/ubuntu-en.svg" alt="Download for Ubuntu and Debian" width="300"></a>
-<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.tar.gz"><img src="docs/assets/download/linux-en.svg" alt="Download for other Linux" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-windows-x64-setup.exe"><img src="docs/assets/download/windows-en.svg" alt="Download for Windows 10 and 11" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-macos-arm64.dmg"><img src="docs/assets/download/mac-apple-en.svg" alt="Download for a Mac with an M chip" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-macos-x64.dmg"><img src="docs/assets/download/mac-intel-en.svg" alt="Download for a Mac with Intel" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-linux-x64.deb"><img src="docs/assets/download/ubuntu-en.svg" alt="Download for Ubuntu and Debian" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-linux-x64.tar.gz"><img src="docs/assets/download/linux-en.svg" alt="Download for other Linux" width="300"></a>
 </p>
 
 <p>Which Mac? Apple menu, <b>About This Mac</b>: the line <b>Chip</b> says Apple M…, or <b>Processor</b> says Intel.<br>
@@ -36,7 +36,7 @@ It reads all your mailboxes and puts first what needs an answer or an action, wi
 </div>
 
 > [!IMPORTANT]
-> **0.0.1 is an early version.** Keep your current mail program as well.
+> **0.0.2 is an early version.** Keep your current mail program as well.
 >
 > - Letter can miss important mail. In the last test, on invented mail, 6 of 652 important messages went unnoticed. Make a [dry run](#dry-run) before you rely on it.
 > - Of about 60 messages a day, 7 to 18 lines stay in Unclear and wait for your decision.
@@ -69,33 +69,37 @@ The buttons at the top of the page start the download. Then:
 
 ### Windows
 
-[`letter-0.0.1-windows-x64.zip`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-windows-x64.zip) for Windows 10 (1903 or newer) and 11, x64
+[`letter-0.0.2-windows-x64-setup.exe`](https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-windows-x64-setup.exe) for Windows 10 (1903 or newer) and 11, x64
 
-1. Press the zip with the right mouse button, **Extract All**.
-2. Open the new folder and start **letter.exe**.
-3. "Windows protected your PC" appears: press **More info**, then **Run anyway**.
+1. Open the downloaded file.
+2. "Windows protected your PC" appears: press **More info**, then **Run anyway**.
+3. Press **Next** until **Finish**. Letter starts, and stands in the Start menu from then on.
+
+A newer version goes over the old one in the same way; mail and settings stay. You remove Letter in the Windows settings under **Apps**.
+
+Without installing: [`letter-0.0.2-windows-x64.zip`](https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-windows-x64.zip) is the portable version. Extract it and start **letter.exe**.
 
 ### Mac
 
-[`letter-0.0.1-macos-arm64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-arm64.dmg) for M chips, [`letter-0.0.1-macos-x64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-x64.dmg) for Intel, both for macOS 12 or newer
+[`letter-0.0.2-macos-arm64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-macos-arm64.dmg) for M chips, [`letter-0.0.2-macos-x64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-macos-x64.dmg) for Intel, both for macOS 12 or newer
 
-1. Open the file and drag Letter into **Applications**.
+1. Open the file. In its window drag Letter along the arrow into **Applications**.
 2. Start Letter. macOS says that it cannot verify the program: press **Done**.
 3. Open **System Settings**, **Privacy & Security**, scroll down and press **Open Anyway** beside Letter.
 
 ### Linux
 
-[`letter-0.0.1-linux-x64.deb`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.deb) for Ubuntu 22.04, Debian 12 or newer, x64. In the folder of the download:
+[`letter-0.0.2-linux-x64.deb`](https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-linux-x64.deb) for Ubuntu 22.04, Debian 12 or newer, x64. In the folder of the download:
 
 ```bash
-sudo apt install ./letter-0.0.1-linux-x64.deb
+sudo apt install ./letter-0.0.2-linux-x64.deb
 ```
 
-[`letter-0.0.1-linux-x64.tar.gz`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.tar.gz) for other systems with glibc 2.35 or newer: extract it and start `letter`.
+[`letter-0.0.2-linux-x64.tar.gz`](https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-linux-x64.tar.gz) for other systems with glibc 2.35 or newer: extract it and start `letter`.
 
 ### Good to know
 
-- Windows and macOS warn because the programs are not signed: a signature costs money each year. The [release page](https://github.com/redstone-md/letter/releases/tag/v0.0.1) holds `SHA256SUMS` to check a download.
+- Windows and macOS warn because the programs are not signed yet: a signature costs money each year. The [release page](https://github.com/redstone-md/letter/releases/tag/v0.0.2) holds `SHA256SUMS` to check a download.
 - Letter does not start, or its window is empty? [Installing](docs/install.md) has the details for each system.
 - Signing in to Outlook needs a [client ID of your own](docs/domains/accounts.md#registering-letter) from Microsoft.
 - There is no automatic update.

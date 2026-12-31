@@ -1,5 +1,7 @@
 //! The one task that owns the window and the icon beside the clock.
 
+use std::time::Duration;
+
 use futures::{
     StreamExt as _,
     channel::mpsc::{self, UnboundedReceiver},
@@ -19,7 +21,7 @@ use super::{
 };
 use crate::{
     app::launch::{self, open_window},
-    session::Session,
+    session::{Session, writing::Rest},
 };
 
 /// Answers wishes until the user quits. Without a window at first when Letter
@@ -59,6 +61,13 @@ pub fn watch(
     .detach();
 }
 
+/// So many seconds a letter may take to its server before Letter ends for
+/// another program. Else it goes on.
+const LONGEST_SENDING: u64 = 80;
+/// The same for letters that wait for their undo time or for the network. They
+/// are safe on the disk.
+const LONGEST_HOLDING: u64 = 30;
+
 struct Desk {
     session: Entity<Session>,
     errands: Errands,
@@ -88,6 +97,13 @@ impl Desk {
         while let Some(wish) = wished.next().await {
             match wish {
                 Wish::Open(target) => self.open(target, cx).await,
+                Wish::Write(link) => {
+                    self.open(None, cx).await;
+                    cx.update(|cx| {
+                        self.session
+                            .update(cx, |session, cx| session.write_from_link(&link, cx));
+                    });
+                }
                 Wish::CheckMail => {
                     cx.update(|cx| self.session.update(cx, Session::synchronize));
                 }
@@ -101,6 +117,7 @@ impl Desk {
                         tray.show(self.state.clone());
                     }
                 }
+                Wish::Leave => self.leave_after_letters(&wishes, cx),
                 Wish::Quit => {
                     let saving = cx.update(|cx| {
                         self.session
@@ -119,6 +136,37 @@ impl Desk {
         drop(wished);
         drop(tray);
         cx.update(|cx| cx.quit());
+    }
+
+    /// A letter whose sending is cut off may arrive or not, and one in its undo
+    /// time would wait for the next start.
+    fn leave_after_letters(&self, wishes: &Wishes, cx: &mut AsyncApp) {
+        let waiting = cx.update(|cx| self.session.read(cx).services.dispatch.clone());
+        let wishes = wishes.clone();
+        cx.spawn(async move |cx| {
+            let executor = cx.background_executor().clone();
+            for seconds in 0..LONGEST_SENDING {
+                let dispatch = waiting.clone();
+                let looking = executor.spawn(async move { dispatch.unsent() });
+                let rest = match looking.await {
+                    Ok(letters) => Rest::of(&letters),
+                    // Quitting looks after what can be saved.
+                    Err(_) => Rest::Nothing,
+                };
+                let is_over = match rest {
+                    Rest::Nothing => true,
+                    Rest::Held => seconds >= LONGEST_HOLDING,
+                    Rest::Sending => false,
+                };
+                if is_over {
+                    let _closed = wishes.unbounded_send(Wish::Quit);
+                    return;
+                }
+                executor.timer(Duration::from_secs(1)).await;
+            }
+            tracing::warn!("Letter goes on, because a letter is still being sent");
+        })
+        .detach();
     }
 
     /// Waits for the window, so that the next wish finds it instead of opening

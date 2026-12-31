@@ -104,6 +104,7 @@ assets = [
     ["target/release/letter", "usr/bin/", "755"],
     ["target/release/letter-cli", "usr/bin/", "755"],
     ["../../packaging/linux/md.redstone.letter.desktop", "usr/share/applications/", "644"],
+    ["../../packaging/linux/md.redstone.letter.metainfo.xml", "usr/share/metainfo/", "644"],
     ["../../packaging/icon.svg", "usr/share/icons/hicolor/scalable/apps/md.redstone.letter.svg", "644"],
     ["../../packaging/linux/README.txt", "usr/share/doc/letter/", "644"],
     ["../../LICENSE", "usr/share/doc/letter/licences/letter.txt", "644"],

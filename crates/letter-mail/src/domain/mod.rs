@@ -7,6 +7,7 @@ pub mod error;
 pub mod folder;
 pub mod health;
 pub mod job;
+mod mailto;
 pub mod meeting;
 pub mod message;
 pub mod outgoing;

@@ -32,6 +32,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   only on that click, never during the scan, and whatever cannot be read leaves
   its mailbox with the field open to type. Thunderbird is still imported
   without passwords.
+- A setup program for Windows, in 23 languages and without an administrator. It asks a running
+  Letter to close once its letters are out, updates an older version and keeps mail and settings.
+  Uninstalling asks whether local mail, settings and passwords go as well. The zip stays as the
+  portable version.
+- The disk image for macOS opens as a window with an arrow from Letter to Applications.
+- `mailto:` links open a new letter. On Windows and Linux Letter can be chosen as the program for
+  mail.
+- `letter quit` ends the running Letter after its letters are out, and `letter forget-passwords`
+  deletes its passwords from the keychain.
+- The package for Debian and Ubuntu describes Letter to the software centre.
 
 ### Fixed
 

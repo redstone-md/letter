@@ -134,6 +134,7 @@ jobs:
           cp packaging/windows/README.release.txt "$folder/README.txt"
           packaging/notices.sh "$folder/licences"
           7z a -tzip -mx=9 "dist/letter-$VERSION-windows-x64.zip" "$folder"
+          packaging/windows/setup.sh "$VERSION" "$folder" dist
       - name: Pack for macOS
         if: runner.os == 'macOS'
         run: |
@@ -190,6 +191,10 @@ jobs:
               ;;
             macOS)
               hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/image" dist/*.dmg
+              ls -A "$RUNNER_TEMP/image"
+              [ -s "$RUNNER_TEMP/image/.DS_Store" ] && [ -s "$RUNNER_TEMP/image/.background.tiff" ] ||
+                { echo "::error::the window of the image has no picture"; exit 1; }
+              codesign --verify --strict --verbose=2 "$RUNNER_TEMP/image/Letter.app"
               cp -R "$RUNNER_TEMP/image/Letter.app" .
               hdiutil detach "$RUNNER_TEMP/image"
               codesign --verify --strict --verbose=2 Letter.app
@@ -197,12 +202,14 @@ jobs:
               ;;
             Linux)
               sudo apt-get update
-              sudo apt-get install -y --no-install-recommends desktop-file-utils \
+              sudo apt-get install -y --no-install-recommends appstream desktop-file-utils \
                 imagemagick mesa-vulkan-drivers xauth xdotool xvfb
               tar -xzf dist/*.tar.gz
               packaging/smoke/commands.sh "$VERSION" "letter-$VERSION/letter-cli"
               sudo apt-get install -y --no-install-recommends ./dist/*.deb
               desktop-file-validate /usr/share/applications/md.redstone.letter.desktop
+              # The one of Ubuntu 22.04 is older than some of the words.
+              [ "$ImageOS" = ubuntu22 ] || appstreamcli validate --no-net /usr/share/metainfo/md.redstone.letter.metainfo.xml
               echo "PROGRAMS=/usr/bin" >>"$GITHUB_ENV"
               ;;
           esac
@@ -214,6 +221,10 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: packaging/smoke/windows.ps1 (Resolve-Path "$env:PROGRAMS/letter.exe") "$PWD/pictures/demo.png"
+      - name: Install, update and remove with the setup
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: packaging/smoke/windows-setup.ps1 (Resolve-Path "dist/letter-$env:VERSION-windows-x64-setup.exe") $env:VERSION "$PWD/pictures"
       - name: Open the demo on macOS
         if: runner.os == 'macOS'
         run: packaging/smoke/macos.sh "$PROGRAMS/letter" pictures/demo.png

@@ -1,37 +1,41 @@
 //! One running program for each data folder.
 
 use std::{
-    ffi::OsStr,
     fs::{self, File, TryLockError},
-    io::{Read as _, Write as _},
-    path::{Path, PathBuf},
-    sync::mpsc,
+    io::ErrorKind,
+    path::Path,
     thread,
     time::{Duration, Instant},
 };
 
-use interprocess::local_socket::{
-    GenericFilePath, ListenerOptions, Name, Stream, ToFsName as _, prelude::*,
+use super::{
+    Wish, Wishes,
+    visit::{ask, listen},
 };
-use sha2::{Digest as _, Sha256};
-
-use super::{Wish, Wishes};
 
 /// What a start found.
 pub enum Claim {
     First(Owner),
-    /// The running program opens its window.
+    /// The running program does what was wished.
     Passed,
     /// Another one holds the folder and does not answer. The user has to be
     /// told, or the start would seem to do nothing.
     Unheard(anyhow::Error),
 }
 
+/// What became of the wish that the running program ends.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Parting {
+    /// There was none.
+    Absent,
+    Ended,
+    /// It has a question about letters that would be lost, or still sends one.
+    Stays,
+}
+
 /// Long enough for a program that is just starting or ending.
 const PATIENCE: Duration = Duration::from_secs(5);
 const PAUSE: Duration = Duration::from_millis(50);
-const OPEN: &[u8; 5] = b"open\n";
-const HEARD: &[u8; 5] = b"done\n";
 
 /// Holds the folder. The system frees it when the process ends, however it
 /// ends.
@@ -39,8 +43,8 @@ pub struct Owner {
     _lock: File,
 }
 
-/// Takes the data folder, or asks its owner to open the window.
-pub fn claim(data: &Path, wishes: &Wishes) -> anyhow::Result<Claim> {
+/// Takes the data folder, or passes the wish of this start to its owner.
+pub fn claim(data: &Path, wish: &Wish, wishes: &Wishes) -> anyhow::Result<Claim> {
     fs::create_dir_all(data)?;
     let data = data.canonicalize()?;
     let lock = File::options()
@@ -62,7 +66,7 @@ pub fn claim(data: &Path, wishes: &Wishes) -> anyhow::Result<Claim> {
             Err(TryLockError::WouldBlock) => {}
         }
         let left = PATIENCE.saturating_sub(started.elapsed());
-        match ask(&data, left.max(PAUSE)) {
+        match ask(&data, wish, left.max(PAUSE)) {
             Ok(()) => return Ok(Claim::Passed),
             // It does not listen yet, or it is just ending.
             Err(_) if started.elapsed() < PATIENCE => thread::sleep(PAUSE),
@@ -71,79 +75,37 @@ pub fn claim(data: &Path, wishes: &Wishes) -> anyhow::Result<Claim> {
     }
 }
 
-/// Passes the wish and waits for the answer, which a program that is ending
-/// does not give. On a thread, because pipes on Windows know no time limit.
-fn ask(data: &Path, limit: Duration) -> anyhow::Result<()> {
-    let name = name(data)?;
-    let (done, answer) = mpsc::channel();
-    thread::spawn(move || {
-        let talk = || {
-            let mut stream = Stream::connect(name)?;
-            stream.write_all(OPEN)?;
-            let mut word = [0; HEARD.len()];
-            stream.read_exact(&mut word)?;
-            anyhow::ensure!(&word == HEARD, "unknown answer");
-            Ok(())
-        };
-        // Nobody waits any more after the limit.
-        let _late = done.send(talk());
-    });
-    answer.recv_timeout(limit)?
-}
-
-fn listen(data: &Path, wishes: Wishes) -> anyhow::Result<()> {
-    let listener = ListenerOptions::new()
-        .name(name(data)?)
-        // The lock proves that a socket found here is a leftover.
-        .try_overwrite(true)
-        .create_sync()?;
-    thread::Builder::new()
-        .name("instance".into())
-        .spawn(move || {
-            for visit in listener.incoming() {
-                let wishes = wishes.clone();
-                // A visitor who says nothing must not keep others waiting.
-                let heard = thread::Builder::new().spawn(move || {
-                    let heard = visit.map_err(Into::into);
-                    if let Err(error) = heard.and_then(|visit| hear(visit, &wishes)) {
-                        tracing::debug!(%error, "a visitor was not understood");
-                    }
-                });
-                if let Err(error) = heard {
-                    tracing::warn!(%error, "a second start was not heard");
-                }
-            }
-        })?;
-    Ok(())
-}
-
-fn hear(mut visit: Stream, wishes: &Wishes) -> anyhow::Result<()> {
-    let mut word = [0; OPEN.len()];
-    visit.read_exact(&mut word)?;
-    anyhow::ensure!(&word == OPEN, "unknown word");
-    // Fails while the program is ending; the visitor becomes the first then.
-    wishes.unbounded_send(Wish::Open(None))?;
-    Ok(visit.write_all(HEARD)?)
-}
-
-/// Short on purpose: the path of a socket may hold about 100 bytes.
-fn name(data: &Path) -> anyhow::Result<Name<'static>> {
-    let digest = Sha256::digest(data.as_os_str().as_encoded_bytes());
-    let id: String = digest
-        .iter()
-        .take(8)
-        .map(|byte| format!("{byte:02x}"))
-        .collect();
-    let path = if cfg!(windows) {
-        PathBuf::from(format!(r"\\.\pipe\letter-{id}"))
-    } else {
-        std::env::var_os("XDG_RUNTIME_DIR")
-            .as_deref()
-            .map(OsStr::new)
-            .map_or_else(std::env::temp_dir, PathBuf::from)
-            .join(format!("letter-{id}.sock"))
+/// Asks the owner of the folder to end, and waits until it has. An error means
+/// that it does not understand, as those before 0.0.2, or does not answer.
+pub fn end_owner(data: &Path, limit: Duration) -> anyhow::Result<Parting> {
+    // Looking must not leave a folder behind.
+    let lock = match File::options().write(true).open(data.join("letter.lock")) {
+        Ok(lock) => lock,
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(Parting::Absent),
+        Err(error) => return Err(error.into()),
     };
-    Ok(path.to_fs_name::<GenericFilePath>()?)
+    let data = data.canonicalize()?;
+    let started = Instant::now();
+    let mut is_heard = false;
+    loop {
+        match lock.try_lock() {
+            Ok(()) if is_heard => return Ok(Parting::Ended),
+            Ok(()) => return Ok(Parting::Absent),
+            Err(TryLockError::Error(error)) => return Err(error.into()),
+            Err(TryLockError::WouldBlock) => {}
+        }
+        if is_heard && started.elapsed() >= limit {
+            return Ok(Parting::Stays);
+        }
+        if !is_heard {
+            match ask(&data, &Wish::Leave, PATIENCE) {
+                Ok(()) => is_heard = true,
+                Err(error) if started.elapsed() >= PATIENCE => return Err(error),
+                Err(_) => {}
+            }
+        }
+        thread::sleep(PAUSE);
+    }
 }
 
 #[cfg(test)]
@@ -156,12 +118,16 @@ mod tests {
     fn a_second_start_opens_the_first_one_and_a_later_one_takes_over() {
         let folder = tempfile::tempdir().expect("folder");
         let (wishes, mut wished) = unbounded();
-        let Ok(Claim::First(owner)) = claim(folder.path(), &wishes) else {
+        let open = Wish::Open(None);
+        let Ok(Claim::First(owner)) = claim(folder.path(), &open, &wishes) else {
             panic!("the first start");
         };
-        let second = claim(folder.path(), &wishes).expect("an answer");
-        assert!(matches!(second, Claim::Passed));
-        assert_eq!(wished.try_recv().ok(), Some(Wish::Open(None)));
+        let letter = Wish::Write("mailto:eva@example.com?subject=Да".into());
+        for wish in [&open, &letter] {
+            let second = claim(folder.path(), wish, &wishes).expect("an answer");
+            assert!(matches!(second, Claim::Passed));
+            assert_eq!(wished.try_recv().ok().as_ref(), Some(wish));
+        }
 
         // It is ending: it hears nothing any more and lets go a moment later.
         drop(wished);
@@ -170,8 +136,34 @@ mod tests {
             drop(owner);
         });
         let (wishes, _wished) = unbounded();
-        let third = claim(folder.path(), &wishes).expect("an answer");
+        let third = claim(folder.path(), &open, &wishes).expect("an answer");
         assert!(matches!(third, Claim::First(_)));
         ending.join().expect("ended");
+    }
+
+    #[test]
+    fn a_setup_program_hears_whether_letter_has_ended() {
+        let folder = tempfile::tempdir().expect("folder");
+        let end = || end_owner(folder.path(), PAUSE * 2).expect("an answer");
+        assert_eq!(end(), Parting::Absent);
+        assert_eq!(folder.path().read_dir().expect("folder").count(), 0);
+
+        let (wishes, mut wished) = unbounded();
+        let Ok(Claim::First(owner)) = claim(folder.path(), &Wish::Open(None), &wishes) else {
+            panic!("the first start");
+        };
+        assert_eq!(end(), Parting::Stays, "it asks its user");
+        assert_eq!(wished.try_recv().ok(), Some(Wish::Leave));
+
+        let ending = thread::spawn(move || {
+            while wished.try_recv().is_err() {
+                thread::sleep(PAUSE);
+            }
+            drop(owner);
+        });
+        let ended = end_owner(folder.path(), PATIENCE).expect("an answer");
+        assert_eq!(ended, Parting::Ended);
+        ending.join().expect("ended");
+        assert_eq!(end(), Parting::Absent);
     }
 }

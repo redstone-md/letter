@@ -2,6 +2,7 @@
 //! outbox, brought back by undo.
 
 mod answering;
+mod beginning;
 pub mod checks;
 mod ending;
 mod follow_up;
@@ -132,6 +133,31 @@ pub fn planned(letter: &Outgoing) -> Option<SendPlan> {
     let plan = letter.content.plan?;
     let is_ahead = letter.state == OutgoingState::Held && plan.at > Utc::now();
     is_ahead.then_some(plan)
+}
+
+/// What of the outbox an end of Letter would hold up.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Rest {
+    Nothing,
+    /// Letters that leave in a moment, or once a server answers.
+    Held,
+    /// One is on its way to the server.
+    Sending,
+}
+
+impl Rest {
+    pub fn of(unsent: &[Outgoing]) -> Self {
+        if unsent
+            .iter()
+            .any(|letter| letter.state == OutgoingState::Sending)
+        {
+            Self::Sending
+        } else if unsent.iter().any(leaves_soon) {
+            Self::Held
+        } else {
+            Self::Nothing
+        }
+    }
 }
 
 /// It goes out by itself, and as fast as it can.
