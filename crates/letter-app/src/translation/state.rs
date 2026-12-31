@@ -38,8 +38,8 @@ pub struct MailTranslation {
     pub limit: usize,
     pub asked: HashSet<Paragraph>,
     pub letters: usize,
-    /// More than `limit` is there.
-    pub has_rest: bool,
+    /// The length of a paragraph that is beyond `limit`.
+    pub rest: Option<usize>,
     pub waiting: Vec<Paragraph>,
     pub work: Option<Work>,
 }
@@ -113,7 +113,7 @@ impl MailTranslation {
             limit: PORTION,
             asked: HashSet::new(),
             letters: 0,
-            has_rest: false,
+            rest: None,
             waiting: Vec::new(),
             work: None,
         }
@@ -129,7 +129,13 @@ impl MailTranslation {
         self.asked.clear();
         self.waiting.clear();
         self.letters = 0;
-        self.has_rest = false;
+        self.rest = None;
+    }
+
+    /// Allows one more portion, and a paragraph that is longer than that.
+    pub fn allow_rest(&mut self) {
+        let next = self.rest.take().unwrap_or_default();
+        self.limit += PORTION.max(next);
     }
 
     /// Takes a paragraph unless it was asked for or is beyond the limit.
@@ -137,11 +143,12 @@ impl MailTranslation {
         if self.asked.contains(&paragraph) {
             return;
         }
-        if self.letters > self.limit {
-            self.has_rest = true;
+        let length = paragraph.text.len();
+        if self.letters + length > self.limit {
+            self.rest.get_or_insert(length);
             return;
         }
-        self.letters += paragraph.text.len();
+        self.letters += length;
         self.asked.insert(paragraph.clone());
         self.waiting.push(paragraph);
     }
@@ -208,16 +215,27 @@ mod tests {
     fn a_long_mail_stops_at_its_portion_and_goes_on_when_asked() {
         let mut mail = MailTranslation::new(Some("cs".into()), "ru".into());
         let paragraph = |sign: &str| Paragraph {
-            text: sign.repeat(PORTION / 2 + 1),
+            text: sign.repeat(PORTION / 2),
             links: Vec::new(),
         };
         for sign in ["a", "a", "b", "c"] {
             mail.ask(paragraph(sign));
         }
         assert_eq!(mail.waiting.len(), 2);
-        assert!(mail.has_rest);
-        mail.limit += PORTION;
+        assert!(mail.rest.is_some());
+        mail.allow_rest();
         mail.ask(paragraph("c"));
         assert_eq!(mail.waiting.len(), 3);
+
+        let mut mail = MailTranslation::new(Some("cs".into()), "ru".into());
+        let endless = Paragraph {
+            text: "a".repeat(PORTION * 4),
+            links: Vec::new(),
+        };
+        mail.ask(endless.clone());
+        assert!(mail.waiting.is_empty(), "nobody has agreed to it yet");
+        mail.allow_rest();
+        mail.ask(endless);
+        assert_eq!(mail.waiting.len(), 1);
     }
 }

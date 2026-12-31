@@ -7,7 +7,7 @@ use letter_translate::Paragraph;
 use super::{
     Translations,
     download::COUNTING,
-    state::{MailTranslation, Phase},
+    state::{Choice, MailTranslation, Phase},
 };
 use crate::{
     session::{Page, Session},
@@ -62,6 +62,15 @@ fn a_czech_mail_is_offered_downloaded_for_and_read_in_english(cx: &mut TestAppCo
     assert!(is_so(&session, cx, |it| state(it, id).is_some_and(
         |mail| matches!(mail.phase, Phase::Missing(bytes) if bytes > 0)
     )));
+    // A wrong guess is put right before anything is downloaded, and stays so.
+    session.update(cx, |session, cx| {
+        for language in ["de", "cs"] {
+            session.choose_translation((id, Choice::From), language, cx);
+            assert_eq!(offered(session).as_deref(), Some(language));
+            let from = state(session, id).and_then(|mail| mail.from.clone());
+            assert_eq!(from.as_deref(), Some(language));
+        }
+    });
     session.update(cx, |session, cx| session.download_languages(id, cx));
     let sentence = Paragraph {
         text: "můžete mi prosím poslat podepsanou nabídku? Potřebuji ji pro účetní.".into(),

@@ -6,6 +6,7 @@ translation:
   show_original: "Show original"
   translate: "Translate %{language}"
   offer: "This mail is %{language}."
+  offer_guess: "This mail seems to be %{language}."
   never: "Never %{language}"
   never_done: "Letter no longer offers to translate %{language}. You can change that in Settings."
   other: "Another language"

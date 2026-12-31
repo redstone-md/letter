@@ -50,6 +50,12 @@ pub fn read_by_user(settings: &ReadingSettings) -> Vec<String> {
     languages
 }
 
+/// Bosnian, Croatian and Serbian share most of their words, so that a short
+/// mail in one of them is often taken for another.
+pub fn has_double(code: &str) -> bool {
+    ["bs", "hr", "sr"].contains(&code)
+}
+
 pub fn wants_offer(settings: &ReadingSettings, code: &str) -> bool {
     !read_by_user(settings).iter().any(|known| known == code)
         && !settings.never_offer.iter().any(|never| never == code)

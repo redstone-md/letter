@@ -44,7 +44,11 @@ impl Session {
             let heard = hearing.await;
             this.update(cx, |session, cx| {
                 let translations = session.area_mut::<Translations>();
-                translations.languages.extend(heard);
+                for (id, language) in heard {
+                    // The user may have said it meanwhile.
+                    let known = translations.languages.entry(id).or_default();
+                    *known = known.take().or(language);
+                }
                 translations.revision += 1;
                 cx.notify();
             })
@@ -97,7 +101,13 @@ impl Session {
         cx: &mut Context<Self>,
     ) {
         let usual = languages::target(&self.settings.reading);
-        let known = self.area_mut::<Translations>().mails.remove(&id);
+        // It would bring the language that was not meant.
+        self.stop_language_download(id);
+        let translations = self.area_mut::<Translations>();
+        if choice == Choice::From {
+            translations.languages.insert(id, Some(language.to_owned()));
+        }
+        let known = translations.mails.remove(&id);
         let (from, to) = known.map_or((None, usual), |mail| (mail.from.clone(), mail.to.clone()));
         let (from, to) = match choice {
             Choice::From => (Some(language.to_owned()), to),

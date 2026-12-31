@@ -6,7 +6,7 @@ use letter_translate::{Order, Paragraph, TranslationError};
 use tokio::sync::mpsc::unbounded_channel;
 
 use super::{
-    state::{MailTranslation, PORTION, Phase, Translations, Work},
+    state::{MailTranslation, Phase, Translations, Work},
     words::missing_in_chat,
 };
 use crate::session::Session;
@@ -30,13 +30,13 @@ impl Session {
         let Some(mail) = translations.mails.get_mut(&id) else {
             return;
         };
-        let had_rest = mail.has_rest;
+        let had_rest = mail.rest.is_some();
         for paragraph in paragraphs {
             if paragraph.text.trim() != name {
                 mail.ask(paragraph);
             }
         }
-        if had_rest != mail.has_rest {
+        if had_rest != mail.rest.is_some() {
             cx.notify();
         }
         let mut waiting = std::mem::take(&mut mail.waiting);
@@ -150,8 +150,7 @@ impl Session {
         let translations = self.area_mut::<Translations>();
         translations.revision += 1;
         if let Some(mail) = translations.mails.get_mut(&id) {
-            mail.limit += PORTION;
-            mail.has_rest = false;
+            mail.allow_rest();
         }
         cx.notify();
     }

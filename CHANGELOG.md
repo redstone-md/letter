@@ -9,8 +9,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Translation of mail on your computer, with T, from the menu or with Ctrl+K, in the reader and in
   the messenger. A mail in a language that you do not read offers it in one line. 34 European
   languages; each is downloaded once, after a yes. Links, numbers and account numbers stay what
-  they are, HTML mail keeps its design, and the original is one key away. The settings hold the
-  languages you read and the downloaded ones.
+  they are, sums are written as you are used to ("12.500 €" becomes "12 500 €"), HTML mail keeps its design, and the original is one key away. A language that was
+  guessed wrong can be put right. The settings hold the languages you read and the downloaded ones.
 
 ## [0.0.1] - 2026-12-30
 

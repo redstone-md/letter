@@ -5,7 +5,7 @@ use letter_mail::{Message, MessageId};
 use rust_i18n::t;
 
 use super::{
-    languages::{name_in, own_name},
+    languages::{has_double, name_in, own_name},
     state::{Choice, MailTranslation, Phase, Translations},
 };
 use crate::{
@@ -33,11 +33,7 @@ pub fn translation_line(message: &Message, session: &Entity<Session>, cx: &App) 
     if !mail.is_shown {
         let from = mail.from.as_deref()?;
         let to = [line.show_again(&mail.to)];
-        return Some(line.row(
-            t!("translation.offer", language = name_in("in", from)),
-            to,
-            cx,
-        ));
+        return Some(line.row(guess(from), to, cx));
     }
     let head = match mail.phase {
         Phase::Listening => line.row(t!("translation.working"), [], cx),
@@ -58,6 +54,16 @@ pub fn translation_line(message: &Message, session: &Entity<Session>, cx: &App) 
     };
     let choices = mail.choice.map(|choice| line.choices(choice, cx));
     Some(head.children(choices))
+}
+
+/// What a mail is written in, as sure as Letter can be.
+fn guess(language: &str) -> SharedString {
+    let name = name_in("in", language);
+    if has_double(language) {
+        t!("translation.offer_guess", language = name).into()
+    } else {
+        t!("translation.offer", language = name).into()
+    }
 }
 
 struct Line<'a> {
@@ -147,8 +153,7 @@ impl Line<'_> {
                 });
             })
         };
-        let words = t!("translation.offer", language = name_in("in", language));
-        self.row(words, [self.show_again(&to), never], cx)
+        self.row(guess(language), [self.show_again(&to), never], cx)
     }
 
     fn no_way(&self, mail: &MailTranslation, cx: &App) -> Div {
@@ -194,7 +199,8 @@ impl Line<'_> {
             session.download_languages(id, cx);
         });
         let words = t!("translation.missing", size = size(bytes), host = host);
-        self.row(words, [fetch, self.dismiss("cancel")], cx)
+        let links = [fetch, self.choose(Choice::From), self.dismiss("cancel")];
+        self.row(words, links, cx)
     }
 
     fn open(&self, mail: &MailTranslation, all: &Translations, cx: &App) -> Div {
@@ -208,7 +214,7 @@ impl Line<'_> {
         } else {
             done.into_owned()
         };
-        let rest = mail.has_rest.then(|| {
+        let rest = mail.rest.map(|_| {
             self.link("rest", t!("translation.rest"), |session, id, cx| {
                 session.translate_rest(id, cx);
             })
@@ -217,6 +223,7 @@ impl Line<'_> {
             Some(self.dismiss("show_original")),
             rest,
             Some(self.choose(Choice::To)),
+            Some(self.choose(Choice::From)),
         ];
         let kept = all.kept(self.id);
         let kept = (kept > 0).then(|| {

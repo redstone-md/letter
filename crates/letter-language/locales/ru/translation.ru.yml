@@ -6,6 +6,7 @@ translation:
   show_original: "Показать оригинал"
   translate: "Перевести %{language}"
   offer: "Письмо %{language}."
+  offer_guess: "Похоже, письмо %{language}."
   never: "Не предлагать %{language}"
   never_done: "Letter больше не предлагает перевод %{language}. Вернуть можно в настройках."
   other: "Другой язык"
