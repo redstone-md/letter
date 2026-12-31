@@ -44,6 +44,12 @@ jobs:
             exit 1
           fi
           echo "version=$version" >>"$GITHUB_OUTPUT"
+      # Half a registration lets nobody in, and Letter would quietly leave it out.
+      - name: Check the registration at Google
+        env:
+          GOOGLE_CLIENT_ID: ${{ vars.LETTER_GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.LETTER_GOOGLE_CLIENT_SECRET }}
+        run: packaging/check-google.sh
       - name: See whether main has a version to publish
         id: wanted
         env:

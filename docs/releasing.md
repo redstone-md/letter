@@ -4,17 +4,21 @@
    `cargo update --workspace`, and turn "Unreleased" in `CHANGELOG.md` into
    `[<version>] - <date>` with its link at the foot and a new empty "Unreleased" above. Put the version into
    every link to a file in `README.md` and `README.ru.md`, buttons and "Download"; the links work
-   once the release is published, about an hour after the merge. Leave the website alone until step 5.
+   once the release is published, about an hour after the merge. Leave the website alone until step 6.
 2. After a change of `Cargo.lock` renew the [notices of the libraries](getting-started.md#checks).
-3. Push the branch. The workflow [Release](../.github/workflows/release.yml) builds all packages,
+3. Look at the project of Letter in the [Google console](https://console.cloud.google.com): its publishing
+   status has to be "In production", or everybody who is to sign in has to be among the test
+   users. Otherwise Google turns people away with `access_denied`, and this build offers them no other way.
+   The ID and its secret are [settings of the repository](domains/accounts.md#using-the-ids).
+4. Push the branch. The workflow [Release](../.github/workflows/release.yml) builds all packages,
    tries them and keeps them as `letter-all`, without publishing anything. Look at the pictures it
    keeps as `picture-*`.
-4. Merge into `main`. The same workflow sees that the version in `Cargo.toml` has no release yet,
+5. Merge into `main`. The same workflow sees that the version in `Cargo.toml` has no release yet,
    builds and tries everything again and publishes it with the tag `v<version>` on that commit. So a
    new version number belongs on `main` only together with the wish to publish it. Pushing a tag
    `v<version>`, or a [new release](https://github.com/redstone-md/letter/releases/new) with that tag,
    does the same.
-5. When the release is published and its files can be downloaded, change `VERSION` in
+6. When the release is published and its files can be downloaded, change `VERSION` in
    `site/features/release/release.ts` in a commit of its own on `main`. That publishes the
    [website](../site/README.md#publishing) at once, so before the release its buttons would lead nowhere.
    Once, for 0.0.2, the same commit also gives Windows its setup: `FILES.windows` ends in
@@ -22,7 +26,8 @@
    (`download.json` in each language, `dialogs.tsx`) tell of the setup in place of **Extract All**.
 
 What is published is a prerelease on GitHub with the section of the changelog and `SHA256SUMS`. The
-workflow stops when the tag and `Cargo.toml` disagree, when a program lacks a part, or when the demo
+workflow stops when the tag and `Cargo.toml` disagree, when only one of
+the ID and the secret for Google is set or the ID is none of Google, when a program lacks a part, or when the demo
 opens no window. On a Mac without Metal the window
 cannot be tried, which stands as a warning in the run.
 
