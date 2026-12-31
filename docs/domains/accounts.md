@@ -86,21 +86,46 @@ LETTER_MICROSOFT_CLIENT_ID=<id> LETTER_GOOGLE_CLIENT_ID=<id> LETTER_GOOGLE_CLIEN
 
 ## Import
 
-| Client | Read from | Imported |
-|---|---|---|
-| Thunderbird | `prefs.js` of the profile in use | Name, address, IMAP and SMTP servers |
-| Mailspring | `config.json` | Name, address, IMAP and SMTP servers |
+| Client | Read from | Imported | Passwords |
+|---|---|---|---|
+| Thunderbird | `prefs.js` of the profile in use | Name, address, IMAP and SMTP servers | not yet |
+| Mailspring | `config.json` | Name, address, IMAP and SMTP servers | yes |
 
 An empty Letter looks for them by itself. Every ticked mailbox is connected at once; one
 whose sign-in fails does not keep the others, and one without a sign-in comes along and is
 shown as not read. The first look follows, see `start` in
 [configuration](../configuration.md).
 
-Passwords are not imported: both clients encrypt them for themselves.
 Accounts of other kinds, such as POP3, are listed as skipped.
+
+## Importing passwords
+
+"Import with passwords" is a separate button. Only when it is pressed does Letter read the
+saved passwords of the other program; the scan never touches them. A password that is read
+is put straight into the system keychain, never written to a file, a log or a message, and
+whatever cannot be read leaves the mailbox with its field open to type.
+
+Mailspring (and other Electron apps) protect their passwords with Chromium's `os_crypt`,
+which Letter reads like this:
+
+- **Windows:** `config.json` holds the encrypted keyset; `Local State` next to it holds a
+  32-byte key wrapped with DPAPI. Letter unwraps the key (same user and machine only) and
+  decrypts the keyset with AES-256-GCM.
+- **macOS:** the key is a PBKDF2-HMAC-SHA1 derivation (1003 rounds) of the keychain item
+  "Mailspring Safe Storage"; the keyset is AES-128-CBC.
+- **Linux:** the real key lives in the desktop keyring under attributes Letter cannot match,
+  so only passwords written with Chromium's fallback key (`v10`, "peanuts") can be read.
+- Mailspring 1.11 and earlier used keytar; Letter also reads that keychain entry.
+
+Mailspring's OAuth refresh tokens belong to Mailspring's own client registration and are
+never taken: such an account needs its own sign-in in Letter.
+
+Thunderbird keeps its passwords in `logins.json` with the key in `key4.db` (NSS). Reading
+those is not implemented yet, so Thunderbird mailboxes are imported without passwords.
 
 The mailboxes stand in the order of the other program, whichever server answers first.
 Accounts can be moved up and down on their page.
 
 To support another client, implement `MailClientImporter` in `letter-import`
-and add it to `ImportService`.
+and add it to `ImportService`. Override `read_secrets` to bring its passwords
+over too; the default reads none.

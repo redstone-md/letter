@@ -4,6 +4,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Import from another mail program can now bring the saved passwords along.
+  "Import with passwords" reads the passwords stored by Mailspring (Windows,
+  macOS, and Linux where the keyring allows it, including the older keytar
+  format) and puts them straight into the system keychain. Passwords are read
+  only on that click, never during the scan, and whatever cannot be read leaves
+  its mailbox with the field open to type. Thunderbird is still imported
+  without passwords.
+
 ## [0.0.1] - 2026-12-30
 
 The first release: an early version for people who want to try Letter. The programs have no

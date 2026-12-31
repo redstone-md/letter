@@ -91,3 +91,62 @@ fn imports_mailspring_accounts() {
     assert_eq!(imported.accounts[0].address, "bob@example.com");
     assert_eq!(imported.accounts[0].smtp.security, Security::StartTls);
 }
+
+/// A Mailspring `config.json` blob encrypted with Chromium's hard-coded "v10"
+/// key (PBKDF2-HMAC-SHA1 of "peanuts"), which is what Letter uses on Linux when
+/// the desktop keyring is not reachable. It holds an IMAP and an SMTP password
+/// for bob@example.com and a refresh token that must not be taken.
+#[cfg(all(unix, not(target_os = "macos")))]
+const MAILSPRING_V10_CREDENTIALS: &[u8] = &[
+    118, 49, 48, 166, 98, 92, 143, 26, 49, 115, 254, 70, 134, 34, 138, 13, 96, 141, 238, 33, 235,
+    60, 98, 247, 172, 108, 82, 73, 20, 223, 128, 168, 111, 169, 128, 138, 193, 83, 214, 95, 210,
+    35, 13, 69, 108, 37, 241, 25, 231, 39, 180, 118, 39, 154, 56, 131, 70, 182, 176, 134, 113, 216,
+    175, 207, 164, 116, 9, 158, 182, 171, 163, 222, 68, 251, 222, 6, 225, 43, 6, 191, 66, 241, 49,
+    234, 117, 66, 58, 181, 69, 64, 226, 113, 116, 32, 77, 169, 103, 209, 64, 0, 245, 4, 156, 8,
+    102, 35, 107, 191, 255, 117, 150, 137, 253, 246, 94, 114, 62, 151, 73, 114, 61, 191, 251, 189,
+    156, 115, 145, 240, 195, 133, 211, 86, 167, 39, 100, 109, 51, 175, 180, 174, 194, 102, 89, 124,
+    124, 46, 43,
+];
+
+#[cfg(all(unix, not(target_os = "macos")))]
+#[test]
+fn reads_mailspring_passwords_into_secrets() {
+    use letter_accounts::AccountId;
+    use letter_import::MailClientImporter;
+    use secrecy::ExposeSecret;
+    use serde_json::json;
+
+    let directory = tempfile::tempdir().unwrap();
+    let config = directory.path().join("config.json");
+    let bytes: Vec<i64> = MAILSPRING_V10_CREDENTIALS
+        .iter()
+        .map(|b| i64::from(*b))
+        .collect();
+    let document = json!({"*": {"accounts": [], "credentials": {"type": "Buffer", "data": bytes}}});
+    fs::write(&config, serde_json::to_vec(&document).unwrap()).unwrap();
+
+    let found = MailspringImporter::from_config(&config)
+        .read_secrets()
+        .expect("passwords read");
+
+    let account = AccountId::from_address("bob@example.com");
+    let secret = found
+        .secrets
+        .iter()
+        .find(|s| s.account == account)
+        .expect("an account");
+    assert_eq!(
+        secret.imap.as_ref().map(ExposeSecret::expose_secret),
+        Some("imap-secret-1")
+    );
+    assert_eq!(
+        secret.smtp.as_ref().map(ExposeSecret::expose_secret),
+        Some("smtp-secret-2")
+    );
+    assert_eq!(
+        found
+            .password_for(&account)
+            .map(ExposeSecret::expose_secret),
+        Some("imap-secret-1")
+    );
+}

@@ -1,0 +1,41 @@
+//! The small lines shown in the import list: notes about the whole list and
+//! the state word beside one mailbox.
+
+use gpui::{Context, Div, SharedString, div, prelude::*};
+use rust_i18n::t;
+
+use super::import_list::{Candidate, ImportList};
+use crate::shared::{
+    palette::Palette,
+    ui::{TypeScale, dp},
+};
+
+/// Words about the whole list.
+pub(super) fn plain(words: String, cx: &Context<ImportList>) -> Div {
+    note(cx).pl_0().child(div().min_w_0().child(words))
+}
+
+/// A line under a mailbox.
+pub(super) fn note(cx: &Context<ImportList>) -> Div {
+    div()
+        .pl(dp(26.))
+        .pb(dp(4.))
+        .flex()
+        .items_center()
+        .gap(dp(8.))
+        .type_note()
+        .text_color(Palette::of(cx).muted)
+}
+
+/// The state of one mailbox, or nothing when it needs no word.
+pub(super) fn state_words(known: &Candidate, is_connected: bool) -> Option<SharedString> {
+    let key = match known {
+        _ if is_connected => "import.connected",
+        known if known.is_checking && known.password.is_none() => "sign_in.waiting",
+        known if known.is_checking => "account.checking",
+        // A password was brought over and has not been refused yet.
+        known if known.has_password && known.fault.is_none() => "import.ready",
+        _ => return None,
+    };
+    Some(t!(key).into_owned().into())
+}
