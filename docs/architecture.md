@@ -148,7 +148,9 @@ really has.
 ## Outside the window
 
 `presence::watch` runs one task that owns the window and the icon beside the
-clock; everything else sends it a `Wish`. The `Herald` looks every half minute,
+clock; everything else sends it a `Wish`. A second start does so too, through the
+socket of `presence::visit`: to open the window, to write from a `mailto:` link, or to
+end once the letters are out, which the setup for Windows asks for. The `Herald` looks every half minute,
 and after each change, at both stores: `Look::take` reads them, `Look::plan`
 decides without side effects, and the herald shows the result. An alert is
 marked as told only after the desktop took it. A crash in between shows it
