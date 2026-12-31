@@ -13,10 +13,12 @@ jobs:
           set +e
           w=$(mktemp -d); touch "$w/inno.exe"; cygpath -w "$w/inno"
           set -e
-          mkdir -p programs/licences dist
+          mkdir -p programs dist
           cp /c/Windows/System32/where.exe programs/letter.exe
           cp /c/Windows/System32/where.exe programs/letter-cli.exe
           cp packaging/windows/README.release.txt programs/README.txt
           packaging/notices.sh programs/licences
           packaging/windows/setup.sh 0.0.2 programs dist
           ls -l dist
+          "./dist/letter-0.0.2-windows-x64-setup.exe" --nothing /VERYSILENT /SUPPRESSMSGBOXES "/DIR=$(cygpath -w "$PWD/there")" "/LOG=$(cygpath -w "$PWD/there.log")" || true
+          tail -30 there.log
