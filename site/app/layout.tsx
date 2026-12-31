@@ -10,7 +10,7 @@ import "./globals.css";
 export function generateMetadata({ locale }: { locale: string }): Metadata {
   const language = toLocale(locale);
   const { title, description, socialAlt } = wordsOf(language).site;
-  const image = { url: ORIGIN + asset("social.png"), width: 1280, height: 640, alt: socialAlt };
+  const image = { url: ORIGIN + asset("social.jpg"), width: 1280, height: 640, alt: socialAlt };
   return {
     title,
     description,
