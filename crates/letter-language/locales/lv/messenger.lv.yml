@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Sarakste parādīsies šeit, kad jums rakstīs kāds cilvēks."
+  choose: "Izvēlieties saraksti, lai to lasītu"
+  placeholder: "Rakstiet ziņu"
+  you: "Jūs: %{text}"
+  leaving: "Tiek sūtīta"
+  not_sent: "Nav nosūtīta"
+  unclear: "Serveris to neapstiprināja"
+  retry: "Mēģināt vēlreiz"
+  edit: "Atsaukt"

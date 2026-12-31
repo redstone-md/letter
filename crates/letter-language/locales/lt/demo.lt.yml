@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Rudens numerio maketas"
+    fair: "Vakaras grafikos mugėje"
+    place: "Studija, antras aukštas"
+    invitation: "Kvietimas: %{title}"
+    called_off: "Atšaukta: %{title}"
+  cover:
+    subject: "Viršelis, trečia versija"
+    body: "Labas, Mira,\n\npakėliau antraštę aukščiau ir daviau švyturiui daugiau oro. Mėlyna dabar tokia pat kaip plakate, tad lentynoje jie gražiai derės.\n\nGal gali pažiūrėti nugarėlę, kol dar neišsiunčiau į spaustuvę? Bandomasis atspaudas čia: https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Šeštadienis"
+    body: "Traukinys išvyksta 8:12 iš 4 kelio. Abu bilietai pas mane, pasiimk tik termosą."
+  review-1:
+    subject: "Pastabos dėl rudens numerio"
+    body: "Interviu stiprus. Antrą puslapį trumpinčiau trečdaliu ir pradėčiau nuo audros, ten tekstas atgyja."
+  review-2:
+    subject: "Re: Pastabos dėl rudens numerio"
+    body: "Dėl audros sutinku. Jei išbrauksime ir pastraipą apie uostą, nuotrauka galės užimti visą puslapį.\n\n> Antrą puslapį trumpinčiau trečdaliu ir pradėčiau nuo audros"
+  review-3:
+    subject: "Re: Pastabos dėl rudens numerio"
+    body: "Taip ir padaryk. Ar gali atsiųsti naują maketą iki ketvirtadienio? Penktadienį būsiu lėktuve."
+  news:
+    subject: "Sausis bibliotekoje"
+    button: "Visi renginiai"
+    body: "Ilgi vakarai sukurti skaityti. Štai ką suplanavome naujiems metams.\n\nŠvyturio prižiūrėtojo žurnalas\nTomas Lind skaito knygos ištraukas ir atsako į klausimus. Sausio 16 d., 19:00, didžioji salė.\n\nRanka piešti žemėlapiai\nDirbtuvės visiems, kam yra tekę su malonumu pasiklysti. Sausio 21 d., 18:00, trečias aukštas.\n\nNaktis bibliotekoje\nPledai, arbata ir vaiduoklių istorijos iki ryto. Sausio 30 d., pasiimkite žibintuvėlį."
+  library:
+    subject: "Jūsų knygą jau galima atsiimti"
+    body: "Knyga „Švyturio prižiūrėtojo žurnalas“ laukia jūsų prie informacijos stalo iki sausio 14 d."
+  print:
+    subject: "Pasiūlymas 1187"
+    body: "Laba diena,\n\n500 egzempliorių ant nekreidinio 120 g popieriaus kainuoja 1140, pristatymas įskaičiuotas. Kaina galioja dvi savaites. Pasiūlymas pridėtas.\n\nHarbour Print"
+  tent-1:
+    subject: "Palapinė"
+    body: "Ar dar turi tą žalią palapinę? Manoji rugpjūčio neatlaikė."
+  tent-2:
+    subject: "Re: Palapinė"
+    body: "Turiu, ir visus kuoliukus taip pat. Atvešiu šeštadienį."
+  palette-1:
+    subject: "Žiemos numerio spalvos"
+    body: "Renkuosi tarp šaltos mėlynos su raudonu akcentu ir šilto kraftpopieriaus. Kas tau labiau primena žiemą?"
+  palette-2:
+    subject: "Re: Žiemos numerio spalvos"
+    body: "Mėlyna su raudona. Man tai primena oro pašto vokus."
+  lottery:
+    subject: "Jūs laimėjote, atsiimkite per 24 valandas"
+    body: "Sveikiname! Jūsų adresas buvo atrinktas. Kad gautumėte prizą, atsiųskite savo kortelės duomenis."
+  weekly:
+    tools:
+      subject: "%{number} numeris: įrankiai mažoms dirbtuvėms"
+      body: "Trijų oblių palyginimas, kaip ištisus metus išlaikyti aštrų kaltą, ir sulankstomas darbastalis."
+    prints:
+      subject: "Nauji šios savaitės atspaudai, nr. %{number}"
+      body: "Medžio raižiniai iš pajūrio, senų keltų žemėlapis ir rėmai, kurie pavasarį buvo išparduoti."
+    fonts:
+      subject: "Šriftų užrašai %{number}"
+      body: "Kodėl mažosios raidės paaugo, nemokamas šriftas su serifais ilgiems tekstams ir penkios skaitytojų nufotografuotos iškabos."
+    trains:
+      subject: "Savaitgalio bilietai, %{number} savaitė"
+      body: "Naktiniai traukiniai prie jūros nuo 29. Lėtoji linija palei upę sekmadieniais vėl veikia."
+    books:
+      subject: "Iš lentynos, nr. %{number}"
+      body: "Romanas apie švyturį, duonos istorija ir dvi knygos, kurias skaitytojai atsiuntė atgal."
+    talks:
+      subject: "Vakaro pokalbių apžvalga %{number}"
+      body: "Šeši nauji įrašai: sodai ant stogų, radijo imtuvų taisymas ir mezgimo matematika."

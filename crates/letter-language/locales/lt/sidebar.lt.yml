@@ -1,0 +1,82 @@
+_version: 1
+rail:
+  add: "Pridėti pašto dėžutę"
+  settings: "Nustatymai"
+  sync: "Tikrinti paštą"
+sidebar:
+  fold: "Suskleisti šoninę juostą"
+  syncing:
+    one: "Tikrinama %{count} paskyra"
+    few: "Tikrinamos %{count} paskyros"
+    other: "Tikrinama %{count} paskyrų"
+window:
+  minimize: "Sumažinti"
+  maximize: "Išdidinti"
+  close: "Užverti"
+tree:
+  all: "Visos paskyros"
+  no_sign_in: "neprisijungta"
+  not_read: "neskaitoma"
+safety:
+  more_cases:
+    one: "ir dar %{count} reikalas"
+    few: "ir dar %{count} reikalai"
+    other: "ir dar %{count} reikalų"
+  not_read_since: "%{account} neskaitoma nuo %{since}"
+  never_read: "%{account} dar neskaityta"
+  never_read_because: "%{account} neskaitoma: %{reason}"
+  none_read: "Neskaitoma nė viena paskyra: %{reason}"
+  mailboxes_not_read:
+    one: "Neskaitoma %{count} paskyra"
+    few: "Neskaitomos %{count} paskyros"
+    other: "Neskaitoma %{count} paskyrų"
+status:
+  no_accounts: "Paskyrų dar nėra"
+  all_read:
+    one: "Perskaityta %{count} paskyra"
+    few: "Perskaitytos %{count} paskyros"
+    other: "Perskaityta %{count} paskyrų"
+  some_read: "Perskaityta %{read}, iš viso %{total}"
+  few_read: "Perskaityta %{read} iš %{total}"
+  of_mailboxes:
+    one: "%{count} paskyra"
+    few: "%{count} paskyros"
+    other: "%{count} paskyrų"
+  ago: "prieš %{time}"
+  just_now: "ką tik"
+  oldest: "seniausias tikrinimas prieš %{time}"
+  reading_old: "Įkeliami senesni laiškai"
+  judging: "Skirstoma į skiltis"
+  oldest_short: "tikrinta prieš %{time}"
+  missing:
+    one: "liko %{count} laiškas"
+    few: "liko %{count} laiškai"
+    other: "liko %{count} laiškų"
+due:
+  none: "be datos"
+  unsure: "data neaiški"
+  this_day: "šiandien"
+  passed: "vėluoja %{time}"
+  minutes:
+    one: "%{count} min."
+    few: "%{count} min."
+    other: "%{count} min."
+  hours:
+    one: "%{count} val."
+    few: "%{count} val."
+    other: "%{count} val."
+  days:
+    one: "%{count} d."
+    few: "%{count} d."
+    other: "%{count} d."
+  today: "Šiandien, %{date}"
+  yesterday: "Vakar, %{date}"
+  at_today: "%{time} val."
+  at_tomorrow: "rytoj, %{time}"
+  said: "prieš %{time}"
+  year: "%{year}"
+moved:
+  inbox: "Perkelta į gautuosius"
+  archive: "Suarchyvuota"
+  spam: "Perkelta į šlamštą"
+  trash: "Perkelta į šiukšliadėžę"

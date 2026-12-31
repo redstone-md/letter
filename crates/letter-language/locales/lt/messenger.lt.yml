@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Pokalbiai atsiras čia, kai jums parašys žmogus."
+  choose: "Pasirinkite pokalbį, kurį norite skaityti"
+  placeholder: "Rašykite žinutę"
+  you: "Jūs: %{text}"
+  leaving: "Siunčiama"
+  not_sent: "Neišsiųsta"
+  unclear: "Serveris to nepatvirtino"
+  retry: "Bandyti dar kartą"
+  edit: "Atšaukti"

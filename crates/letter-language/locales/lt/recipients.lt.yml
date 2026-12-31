@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Pašalinti %{name}"
+  broken: "Tai ne adresas"
+  more_later: "Skaitant senus laiškus atsiras daugiau žmonių."
+  name: "Vardas"
+  rename: "Įrašyti vardą"
+  renamed: "%{address} dabar vadinasi %{name}"
+  as_before: "Adresų knyga vėl tokia, kokia buvo"
+  same_as: "Tas pats žmogus kaip…"
+  merged: "%{name} ir %{other} yra vienas žmogus"
+  separate: "Atskirti"
+  separated: "%{address} vėl yra atskiras žmogus"
+  forget: "Daugiau nesiūlyti"
+  forgotten: "%{address} daugiau nesiūlomas"
+  take_out: "Pašalinti iš laiško"
+  new: "Šiuo adresu niekada nerašėte"

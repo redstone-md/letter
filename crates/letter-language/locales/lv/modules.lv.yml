@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Ar OpenAI saderīga API adrese"
+  description: "Kopsavilkumi un atbilžu melnraksti. Izmanto vietējo Ollama serveri, ja vien nenorādāt citu."
+  key: "API atslēga, ja serverim tā vajadzīga"
+  model: "Modelis"
+  name: "MI palīgs"
+  reply: "Sagatavot atbildi"
+  save: "Saglabāt"
+  saved: "MI iestatījumi saglabāti"
+  summarize: "Izveidot kopsavilkumu"
+modules:
+  access: "Piekļuve: %{list}"
+  hint: "Iekopējiet moduļa mapi moduļu mapē, un tas uzreiz parādīsies šeit. Modulis ir programma, kas darbojas ar jūsu lietotāja tiesībām, tāpēc ieslēdziet tikai tos, kam uzticaties."
+  open_folder: "Atvērt moduļu mapi"
+  running: "Strādā…"
+  title: "Moduļi"
+permission:
+  network: "tīkls"
+  read_body: "atvērtās vēstules teksts"
+  read_headers: "sūtītājs, temats un datums"

@@ -1,0 +1,33 @@
+_version: 1
+programs:
+  title: "Pievienotās programmas"
+  serve: "Ļaut programmām lasīt pastu"
+  serve_hint: "Programma, ko pievienojat, var lasīt šo pastu un, iespējams, nosūtīt to savam pakalpojuma sniedzējam. Tā neko nevar mainīt, sūtīt vai izlemt."
+  accounts: "Konti, ko programmas drīkst lasīt"
+  none: "Neviens konts nav atzīmēts, tāpēc programmas pastu nesaņem."
+  others: "Programmas lasa tikai atzīmētos kontus."
+  security: "Arī kodi un drošības vēstules"
+  security_hint: "Vienreizēji kodi, pierakstīšanās un paroles. Ja nav atzīmēts, Letter tos izlaiž, tāpat kā vēstules, ko vēl nav apskatījusi."
+  connect: "Pievienot programmu"
+  connect_hint: "Iedodiet programmai šo komandu. Tā der visām programmām, kas prot MCP."
+  copy: "Kopēt komandu"
+  copied: "Komanda nokopēta"
+  log: "Ko programmas lasa"
+  log_hint: "Viena rinda katrai programmai un dienai, glabājas gadu."
+  log_note: "Nosaukums ir tas, ko programma dod sev pati."
+  log_empty: "Neviena programma vēl nav lasījusi pastu"
+  log_reading: "Lasa sarakstu"
+  log_failed: "Sarakstu neizdevās nolasīt"
+  again: "Lasīt vēlreiz"
+  searches:
+    zero: "%{count} meklējumu"
+    one: "%{count} meklējums"
+    other: "%{count} meklējumi"
+  mails:
+    zero: "%{count} vēstuļu izlasītas"
+    one: "%{count} vēstule izlasīta"
+    other: "%{count} vēstules izlasītas"
+  gone:
+    zero: "%{count} noņemtu kontu"
+    one: "%{count} noņemts konts"
+    other: "%{count} noņemti konti"

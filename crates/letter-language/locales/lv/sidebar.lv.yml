@@ -1,0 +1,82 @@
+_version: 1
+rail:
+  add: "Pievienot pastkasti"
+  settings: "Iestatījumi"
+  sync: "Pārbaudīt pastu"
+sidebar:
+  fold: "Sakļaut sānjoslu"
+  syncing:
+    zero: "Pārbauda %{count} kontu"
+    one: "Pārbauda %{count} kontu"
+    other: "Pārbauda %{count} kontus"
+window:
+  minimize: "Minimizēt"
+  maximize: "Maksimizēt"
+  close: "Aizvērt"
+tree:
+  all: "Visi konti"
+  no_sign_in: "jāpierakstās"
+  not_read: "netiek lasīts"
+safety:
+  more_cases:
+    zero: "un vēl %{count} lietu"
+    one: "un vēl %{count} lieta"
+    other: "un vēl %{count} lietas"
+  not_read_since: "%{account} netiek lasīts, pēdējoreiz: %{since}"
+  never_read: "%{account} vēl nav lasīts"
+  never_read_because: "%{account} netiek lasīts: %{reason}"
+  none_read: "Neviens konts netiek lasīts: %{reason}"
+  mailboxes_not_read:
+    zero: "%{count} kontu netiek lasīti"
+    one: "%{count} konts netiek lasīts"
+    other: "%{count} konti netiek lasīti"
+status:
+  no_accounts: "Kontu vēl nav"
+  all_read:
+    zero: "Nolasīti %{count} kontu"
+    one: "Nolasīts %{count} konts"
+    other: "Nolasīti %{count} konti"
+  some_read: "Nolasīti %{read}, kopā %{total}"
+  few_read: "Nolasīti konti: %{read} no %{total}"
+  of_mailboxes:
+    zero: "%{count} kontu"
+    one: "%{count} konts"
+    other: "%{count} konti"
+  ago: "pirms %{time}"
+  just_now: "tikko"
+  oldest: "senākā pārbaude pirms %{time}"
+  reading_old: "Ielādē senāku pastu"
+  judging: "Kārto pa sadaļām"
+  oldest_short: "pārbaude pirms %{time}"
+  missing:
+    zero: "atlikušas %{count} vēstuļu"
+    one: "atlikusi %{count} vēstule"
+    other: "atlikušas %{count} vēstules"
+due:
+  none: "bez datuma"
+  unsure: "šaubīgs datums"
+  this_day: "šodien"
+  passed: "nokavēts %{time}"
+  minutes:
+    zero: "%{count} min"
+    one: "%{count} min"
+    other: "%{count} min"
+  hours:
+    zero: "%{count} st."
+    one: "%{count} st."
+    other: "%{count} st."
+  days:
+    zero: "%{count} d."
+    one: "%{count} d."
+    other: "%{count} d."
+  today: "Šodien, %{date}"
+  yesterday: "Vakar, %{date}"
+  at_today: "plkst. %{time}"
+  at_tomorrow: "rīt, %{time}"
+  said: "pirms %{time}"
+  year: "%{year}"
+moved:
+  inbox: "Pārvietota uz iesūtni"
+  archive: "Arhivēta"
+  spam: "Pārvietota uz mēstulēm"
+  trash: "Pārvietota uz atkritni"
