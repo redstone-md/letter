@@ -17,6 +17,7 @@ Settings in categories, a sidebar that unfolds again, and more one-time codes.
 ### Fixed
 
 - A folded sidebar has the button that unfolds it. Until now only Ctrl+B did.
+- The offer of an update and the questions at the lower edge wait until a page is opened.
 - The rows of the accounts page and the line about the mailboxes in the sidebar keep their height. In an
   opened mail the text appears together with the notes above it.
 - More one-time codes are found, in all 39 languages: a number that a mail only asks to type ("Type
