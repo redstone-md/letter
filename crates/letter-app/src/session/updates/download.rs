@@ -9,7 +9,7 @@ use super::Placing;
 use crate::session::Session;
 
 /// So often the line counts what has arrived.
-const COUNTING: Duration = Duration::from_millis(200);
+pub(super) const COUNTING: Duration = Duration::from_millis(200);
 
 /// Dropping it stops the download and leaves nothing of it.
 pub struct Download {
