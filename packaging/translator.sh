@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Builds the program that translates mail for processors since about 2013 and
+# lays it beside the others. Letter starts it only when the processor can run
+# it, and translates by itself elsewhere, at about a third of the speed.
+# Usage: packaging/translator.sh [folder of the programs]
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+target=${CARGO_TARGET_DIR:-$root/target}
+programs=${1:-$target/release}
+suffix=$([ "${OS:-}" != Windows_NT ] || echo .exe)
+
+cd "$root"
+# The settings of .cargo/config.toml count only while RUSTFLAGS is not set.
+RUSTFLAGS="${RUSTFLAGS:-} -C target-cpu=x86-64-v3${suffix:+ -C target-feature=+crt-static}" \
+  cargo build --release --locked -p letter-translator --target-dir "$target/v3"
+cp "$target/v3/release/letter-translator$suffix" "$programs/letter-translator$suffix"

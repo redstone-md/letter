@@ -1,0 +1,158 @@
+//! Orders words and takes them in as they come.
+
+use gpui::Context;
+use letter_mail::MessageId;
+use letter_translate::{Order, Paragraph, TranslationError};
+use tokio::sync::mpsc::unbounded_channel;
+
+use super::{
+    state::{MailTranslation, PORTION, Phase, Translations, Work},
+    words::missing_in_chat,
+};
+use crate::session::Session;
+
+impl Session {
+    /// Wants paragraphs of a mail translated. What is known or on its way
+    /// already costs nothing, so the views may ask whenever they like.
+    pub fn want_words(
+        &mut self,
+        id: MessageId,
+        paragraphs: impl IntoIterator<Item = Paragraph>,
+        cx: &mut Context<Self>,
+    ) {
+        // Below a letter stands who wrote it, and a name has no translation.
+        let sender = self.open_messages().iter().find(|it| it.id == id);
+        let name = sender.map_or(String::new(), |it| it.from.display_name().to_owned());
+        let translations = self.area_mut::<Translations>();
+        let Some(pair) = translations.shown(id).and_then(MailTranslation::pair) else {
+            return;
+        };
+        let Some(mail) = translations.mails.get_mut(&id) else {
+            return;
+        };
+        let had_rest = mail.has_rest;
+        for paragraph in paragraphs {
+            if paragraph.text.trim() != name {
+                mail.ask(paragraph);
+            }
+        }
+        if had_rest != mail.has_rest {
+            cx.notify();
+        }
+        let mut waiting = std::mem::take(&mut mail.waiting);
+        waiting.retain(|paragraph| !translations.has_words(&pair, paragraph));
+        if let Some(mail) = translations.mails.get_mut(&id) {
+            mail.waiting = waiting;
+        }
+        self.translate_waiting(id, cx);
+    }
+
+    /// Wants the words of the open chat that somebody asked to translate.
+    pub fn translate_chat(&mut self, cx: &mut Context<Self>) {
+        self.hear_languages(cx);
+        let Some(translations) = self.area::<Translations>() else {
+            return;
+        };
+        let messages = self.open_messages().iter();
+        let messages = messages.filter(|it| translations.shown(it.id).is_some());
+        let wanted: Vec<_> = messages
+            .map(|message| (message.id, missing_in_chat(translations, message)))
+            .collect();
+        for (id, missing) in wanted {
+            self.want_words(id, missing, cx);
+        }
+    }
+
+    /// One helper for each mail at a time.
+    fn translate_waiting(&mut self, id: MessageId, cx: &mut Context<Self>) {
+        let Some(service) = self.services.translation.clone() else {
+            return;
+        };
+        let runtime = self.services.runtime.handle().clone();
+        let Some(mail) = self.area_mut::<Translations>().mails.get_mut(&id) else {
+            return;
+        };
+        let Some(pair) = mail.pair().filter(|_| mail.work.is_none()) else {
+            return;
+        };
+        let paragraphs = std::mem::take(&mut mail.waiting);
+        if paragraphs.is_empty() {
+            return;
+        }
+        let order = Order {
+            pair: pair.clone(),
+            paragraphs: paragraphs.clone(),
+        };
+        let (sink, mut words) = unbounded_channel();
+        let (tell, told) = futures::channel::oneshot::channel();
+        let worker = runtime.spawn(async move {
+            let result = service.translator.translate(order, sink).await;
+            // Nobody listens when the mail was given up.
+            let _closed = tell.send(result);
+        });
+        let listening = cx.spawn(async move |this, cx| {
+            while let Some(first) = words.recv().await {
+                let mut arrived = vec![first];
+                while let Ok(next) = words.try_recv() {
+                    arrived.push(next);
+                }
+                let is_there = this.update(cx, |session, cx| {
+                    let translations = session.area_mut::<Translations>();
+                    for words in arrived {
+                        if let Some(paragraph) = paragraphs.get(words.index) {
+                            translations.keep(&pair, paragraph.clone(), words);
+                        }
+                    }
+                    cx.notify();
+                });
+                if is_there.is_err() {
+                    return;
+                }
+            }
+            let result = told.await.unwrap_or(Err(TranslationError::Ended));
+            this.update(cx, |session, cx| session.end_work(id, result, cx))
+                .ok();
+        });
+        mail.work = Some(Work {
+            worker,
+            _listening: listening,
+        });
+        cx.notify();
+    }
+
+    fn end_work(
+        &mut self,
+        id: MessageId,
+        result: Result<(), TranslationError>,
+        cx: &mut Context<Self>,
+    ) {
+        let translations = self.area_mut::<Translations>();
+        translations.revision += 1;
+        if let Some(mail) = translations.mails.get_mut(&id) {
+            mail.work = None;
+            match result {
+                Ok(()) => {}
+                // Somebody removed the language meanwhile.
+                Err(TranslationError::Missing) => return self.look_for_way(id, cx),
+                Err(error) => {
+                    tracing::warn!(%error, "a mail stays in its language");
+                    mail.start_over();
+                    mail.phase = Phase::Failed;
+                }
+            }
+        }
+        cx.notify();
+        self.translate_waiting(id, cx);
+    }
+
+    /// "Translate the rest".
+    pub fn translate_rest(&mut self, id: MessageId, cx: &mut Context<Self>) {
+        let translations = self.area_mut::<Translations>();
+        translations.revision += 1;
+        if let Some(mail) = translations.mails.get_mut(&id) {
+            mail.limit += PORTION;
+            mail.has_rest = false;
+        }
+        cx.notify();
+    }
+}

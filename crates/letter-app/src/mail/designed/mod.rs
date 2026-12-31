@@ -5,6 +5,7 @@ mod letter;
 mod marks;
 mod reading;
 mod view;
+mod words;
 
 pub use letter::{DesignedLetter, LetterEvent, LetterOptions};
 

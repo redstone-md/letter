@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Packs the programs that `cargo build --release --locked -p letter-app` left, as
-# a .tar.gz and as a .deb. It needs cargo-deb and dpkg-dev.
+# a .tar.gz and as a .deb, with the one of packaging/translator.sh. It needs cargo-deb and dpkg-dev.
 # Usage: packaging/linux/package.sh <version> <folder for the packages>
 set -euo pipefail
 
@@ -14,7 +14,8 @@ trap 'rm -r "$work"' EXIT
 
 folder=$work/letter-$version
 mkdir "$folder"
-cp "$programs/letter" "$programs/letter-cli" "$here/README.txt" "$folder"
+cp "$programs/letter" "$programs/letter-cli" "$programs/letter-translator" "$folder"
+cp "$here/README.txt" "$folder"
 cp "$here/md.redstone.letter.desktop" "$folder"
 cp "$root/packaging/icon.svg" "$folder/md.redstone.letter.svg"
 "$root/packaging/notices.sh" "$folder/licences"

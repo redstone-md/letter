@@ -86,6 +86,7 @@ impl Reader {
                     Ok(dossier) => {
                         this.dossier = Some(dossier);
                         this.looking_up = this.look_up_links(cx);
+                        this.translate_open(cx);
                     }
                     // A missing card would look like a mail without a date.
                     Err(fault) => {

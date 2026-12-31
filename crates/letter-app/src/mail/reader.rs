@@ -123,6 +123,7 @@ impl Reader {
             answer.follow(thread, cx);
         });
         self.follow_dossier(cx);
+        self.follow_translations(cx);
         cx.notify();
     }
 

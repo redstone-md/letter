@@ -126,6 +126,7 @@ Folders and threads, or one chat for each person. Both show the date of a case.
 
 ### More
 
+- **Mail in other languages.** <kbd>T</kbd> [translates a message](docs/domains/translation.md) on your computer, from and into 34 European languages. Each language is downloaded once, after you agree. It is a machine translation: good for understanding, and the original is one key away.
 - **Many messages at once.** A plan says how many, whose, and what is left out because it may still need you. You can take it back for 30 days.
 - **Letters with a time.** Send later, while Letter is running. Answer invitations from their card, or start from a saved reply. Each letter waits 10 seconds and can be taken back.
 - **One field for everything.** <kbd>Ctrl</kbd>+<kbd>K</kbd> finds mail, files, people and commands, on any keyboard layout and despite typing mistakes.
@@ -224,6 +225,7 @@ Letter has no telemetry and no server of its own. It connects to:
 | Microsoft or Google | When you sign in on their page, and to renew that sign-in |
 | DNS | To recognise the mail service of a domain. For keys of senders, when you switch on the check of signatures or unsubscribe |
 | Servers named in a message | For pictures, styles and fonts after you allow the pictures, and to unsubscribe when you press it |
+| The server of the translation languages | When you translate from a new language for the first time and press "Download". It learns nothing about your mail |
 | The address of the AI | Only when the assistant is on. By default this is a model on your computer |
 
 Modules and connected programs are off until you switch them on. A module is a program with your rights and is [not sandboxed](docs/domains/modules.md#install).
@@ -246,6 +248,8 @@ crates/
 ├── letter-settings/  # preferences and themes
 ├── letter-language/  # languages of the interface
 ├── letter-updates/   # newer versions, signed
+├── letter-translate/ # mail in another language
+├── letter-translator/ # its helper process
 └── letter-core/      # paths and files
 examples/modules/     # a module to copy
 packaging/            # packages for all systems and their tests

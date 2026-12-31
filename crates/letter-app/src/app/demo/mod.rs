@@ -20,11 +20,13 @@ mod server_search;
 mod servers;
 #[cfg(test)]
 mod tests;
+mod translation;
 mod weekly;
 mod world;
 
 pub use newsletter::Pictures;
 pub use server_search::ask_server;
+pub use translation::translation;
 
 use self::{
     post::{Envelope, SERVER},
@@ -124,7 +126,9 @@ impl World<'_> {
         let raw = match account.filter(|_| !sample.files.is_empty()) {
             Some(account) => envelope.with_files(account, &body, sample.files)?,
             None if sample.is_newsletter => {
-                envelope.designed(&body, &newsletter::design(&subject, &body))
+                let button = t!("demo.news.button");
+                let button = (button.as_ref(), "https://library.example");
+                envelope.designed(&body, &newsletter::design(&subject, &body, button))
             }
             None => envelope.plain(&body),
         };
@@ -149,7 +153,7 @@ impl World<'_> {
             let (name, email) = letter.person;
             (Address::new(name, email), letter.account)
         };
-        let raw = Envelope {
+        let envelope = Envelope {
             name,
             from,
             to,
@@ -158,8 +162,14 @@ impl World<'_> {
             answers: letter.answers,
             is_proven: (!is_sent).then_some(letter.is_proven),
             is_newsletter: letter.is_newsletter,
-        }
-        .plain(body.trim());
+        };
+        let raw = match letter.button {
+            Some(button) => {
+                let design = newsletter::design(envelope.subject, body.trim(), button);
+                envelope.designed(body.trim(), &design)
+            }
+            None => envelope.plain(body.trim()),
+        };
         Mail {
             name: name.to_owned(),
             account: letter.account,
@@ -223,6 +233,8 @@ impl World<'_> {
             ("meeting-moved", Command::Done),
             ("fair", Command::Done),
             ("palette-1", Command::Done),
+            ("kiln", Command::Done),
+            ("spring", Command::Done),
         ];
         let morning = NaiveTime::from_hms_opt(9, 0, 0).unwrap_or_default();
         let tomorrow = self.now.with_timezone(&local_zone()).date_naive() + TimeDelta::days(1);

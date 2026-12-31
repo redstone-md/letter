@@ -4735,6 +4735,7 @@ dependencies = [
  "rust-embed",
  "rust-i18n",
  "secrecy",
+ "serde",
  "serde_json",
  "sha2 0.11.3",
  "strsim",

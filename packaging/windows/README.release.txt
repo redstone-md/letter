@@ -2,8 +2,9 @@ Letter for Windows 10 (1903 or newer) and Windows 11, 64 bit
 
   letter.exe       Letter with its window
   letter-cli.exe   the same commands for a terminal, such as letter-cli dry-run
+  letter-translator.exe   Letter starts it by itself to translate mail faster
 
-Nothing has to be installed. Extract the whole folder and keep both programs
+Nothing has to be installed. Extract the whole folder and keep all programs
 together. The programs have no paid signature. When Windows shows "Windows
 protected your PC", choose "More info" and "Run anyway".
 
@@ -18,8 +19,9 @@ Letter для Windows 10 (1903 или новее) и Windows 11, 64 бита
 
   letter.exe       Letter с окном
   letter-cli.exe   те же команды для терминала, например letter-cli dry-run
+  letter-translator.exe   Letter сам запускает её, чтобы переводить письма быстрее
 
-Устанавливать ничего не нужно. Извлеките всю папку и держите обе программы
+Устанавливать ничего не нужно. Извлеките всю папку и держите все программы
 вместе. Платной подписи у программ нет. Если Windows покажет «Система Windows
 защитила ваш компьютер», нажмите «Подробнее» и «Выполнить в любом случае».
 

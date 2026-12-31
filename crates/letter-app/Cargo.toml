@@ -42,12 +42,15 @@ letter-mail.workspace = true
 letter-modules.workspace = true
 letter-settings.workspace = true
 letter-spam.workspace = true
+letter-translate.workspace = true
+letter-translator.workspace = true
 letter-updates.workspace = true
 letter-work.workspace = true
 regex.workspace = true
 rust-embed.workspace = true
 rust-i18n.workspace = true
 secrecy.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 strsim.workspace = true
@@ -102,6 +105,7 @@ recommends = "libvulkan1, mesa-vulkan-drivers, gnome-keyring | kwalletmanager"
 assets = [
     ["target/release/letter", "usr/bin/", "755"],
     ["target/release/letter-cli", "usr/bin/", "755"],
+    ["target/release/letter-translator", "usr/bin/", "755"],
     ["../../packaging/linux/md.redstone.letter.desktop", "usr/share/applications/", "644"],
     ["../../packaging/icon.svg", "usr/share/icons/hicolor/scalable/apps/md.redstone.letter.svg", "644"],
     ["../../packaging/linux/README.txt", "usr/share/doc/letter/", "644"],

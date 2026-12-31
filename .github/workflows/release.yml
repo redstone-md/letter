@@ -96,13 +96,16 @@ jobs:
         run: xcodebuild -version && xcrun metal --version
       - name: Build
         run: cargo build --release --locked -p letter-app
+      - name: Build the fast translator
+        if: runner.os != 'macOS'
+        run: packaging/translator.sh
       - name: Look at what the programs need
         run: |
           mkdir dist
           cd target/release
           case $RUNNER_OS in
             Windows)
-              for program in letter.exe letter-cli.exe; do
+              for program in letter.exe letter-cli.exe letter-translator.exe; do
                 needed=$("/c/Program Files/LLVM/bin/llvm-objdump.exe" -p "$program" | grep 'DLL Name')
                 echo "$program" && echo "$needed"
                 if grep -iE 'vcruntime|msvcp|api-ms-win-crt' <<<"$needed"; then
@@ -122,7 +125,7 @@ jobs:
               ;;
             Linux)
               ldd letter
-              echo "glibc: $(objdump -T letter letter-cli | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -1)"
+              echo "glibc: $(objdump -T letter letter-cli letter-translator | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -1)"
               ;;
           esac
       - name: Pack for Windows
@@ -131,6 +134,7 @@ jobs:
           folder=letter-$VERSION
           mkdir "$folder"
           cp target/release/letter.exe target/release/letter-cli.exe "$folder"
+          cp target/release/letter-translator.exe "$folder"
           cp packaging/windows/README.release.txt "$folder/README.txt"
           packaging/notices.sh "$folder/licences"
           7z a -tzip -mx=9 "dist/letter-$VERSION-windows-x64.zip" "$folder"

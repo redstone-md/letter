@@ -100,6 +100,11 @@ impl AppPaths {
         self.data.join("updates")
     }
 
+    /// The languages that translate mail on this computer.
+    pub fn translation_dir(&self) -> PathBuf {
+        self.data.join("translation")
+    }
+
     /// The user's own folder for downloads.
     pub fn downloads_dir() -> PathBuf {
         UserDirs::new()

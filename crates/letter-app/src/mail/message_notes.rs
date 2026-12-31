@@ -11,9 +11,12 @@ use super::{
     dossier::{Letter, Trust},
     link_card::trust_words,
 };
-use crate::shared::{
-    palette::Palette,
-    ui::{Button, FaultLine, IconName, TypeScale, dp, icon},
+use crate::{
+    shared::{
+        palette::Palette,
+        ui::{Button, FaultLine, IconName, TypeScale, dp, icon},
+    },
+    translation::translation_line,
 };
 
 impl Reader {
@@ -38,10 +41,21 @@ impl Reader {
             .has_gap(&Gap::BrokenCalendar)
             .then(|| note(IconName::Calendar, t!("meeting.broken").into_owned(), cx));
         let newsletter = self.newsletter_note(message, cx);
-        [doubt, lost, elsewhere, undrawn, broken, newsletter]
-            .into_iter()
-            .flatten()
-            .collect()
+        // Below every doubt: a translation must not cover one.
+        let translation = translation_line(message, &self.session, cx);
+        let translation = translation.map(IntoElement::into_any_element);
+        [
+            doubt,
+            lost,
+            elsewhere,
+            undrawn,
+            broken,
+            newsletter,
+            translation,
+        ]
+        .into_iter()
+        .flatten()
+        .collect()
     }
 
     fn lost(&self, message: &Message, cx: &Context<Self>) -> AnyElement {

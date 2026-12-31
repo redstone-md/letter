@@ -191,6 +191,7 @@ command:
     needs_me: "case todo raise"
     quiet: "mute hide silence preview"
     groups: "notices newsletters quiet series"
+    translate: "language foreign original"
     stay_visible: "keep quiet"
     spam: "junk"
     why: "reason explain"
